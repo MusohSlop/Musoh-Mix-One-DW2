@@ -283,3 +283,20 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   (4) on -edetach-easm, 65535 in place of zz, barrier and =m asm dropped: MATCH. Lever for any row: a hard-register local
   (FAKEMATCH) adds sched1 dependences on that register without any instruction. The edetach-easmdel request was withdrawn.
   OMakeMsgVifgt was the last s3 row; claim held until recorded.
+- 11-26 (07:50Z-08:45Z, round 55 cont.): OMakeMsgVifgt gated and recorded (tip 2ffa178c, after main's gate change d54d487d). Then KMakeSp
+  help (s2 owns the row; nothing recorded by s3): docs/local/s3_tools/kp/ = s2's guarded annealer as hcp.py + mut4.py (var pins as
+  `//PIN v N` marker lines rendered next to the declaration; unsigned short HI pins on shifted store lines; HC_NOVAR=1 = HI pins only;
+  s2 owns int var pins since 08:10Z) and sem.py with register/asm("$N") stripped. Guest copy /home/dw2/dw2-cache/s3/kp (t.py = s2's
+  with its tmp dir in s3/kp/tmp, run with WT=/home/dw2/wt/s3). Result: s2's b105 + HI pin `h_ asm("$17") = u0 << 4` on the
+  vertex[2]/[0] uv.u store = 101 (s3/kp/out/kmakesp_101.c, sent to s2). Flat at 101: four annealing runs (r21/r22 with int pins ~900
+  steps, h31/h32 HI only 2,000 steps) and a 384-variant grid of HI pins on the original's registers (u0 a1, v0 a0, v1 v0, u1 v1,
+  left/top a0, right v0, bottom v1).
+- 11-26 (08:35Z-08:55Z, round 55 end; context at cap): KMakeSp uv block (coordinator's lever for s3; s2 owns the main block and int pins).
+  Base = 101 draft (guest s3/kp/b105h.c = s3/kp/out/kmakesp_101.c). Grid of 66 distinct variants (fr/fc/lr/lc and u0/v0/u1/v1
+  declaration orders, `v0 = fr*size; v0 += 1` splits, `+r` asms on fc/fr after their last use): all 101, no change at all. Cause
+  found in the -dg dump: the uv pseudos are NOT local-alloc qtys; global alloc takes them (sorted: v0 98 3/7, u0 97 3/8, fr*24 377
+  2/7, fr 358 3/11, fc 359 3/12, fc*24 384 2/8), so local-alloc ties and qty-order levers cannot move them. Original: fr*24 t1 and
+  fc*24 a2 (u0 shares a2 by copy preference). Next: make the uv pseudos local (block-local and lower pressure, e.g. fewer live values
+  across the uv block) or change their global priorities/conflicts (refs or live lengths of 377/384/358/359) and read the greg
+  dispositions after each try (scratch kdump.py pattern: t.py ... --flag=-dl --flag=-dg). Tip: name-collision bug in my grid script
+  overwrote variants (use unique names). s3 rows: none; KMakeSp is s2's.

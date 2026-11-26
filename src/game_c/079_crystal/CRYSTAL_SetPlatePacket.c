@@ -1,4 +1,5 @@
 #include "ee_macros.h"
+#include "region.h"
 #include "247_libvu0.h"
 #include "069_setprim.h"
 
@@ -23,6 +24,9 @@ extern int CrystalPlateZ[3];
 extern PlatePacket CrystalPlatePkt[2][3];
 extern CrystalManager CrystalManage[3];
 extern u_long64 TitleModeTex0, TitleContTex0;
+#if DW2_REGION >= DW2_REGION_US
+extern u_long64 TitleCont2Tex0;
+#endif
 
 
 static inline void Coordinates(GsprmSprtPacket *packet, int v[2][4])
@@ -64,10 +68,20 @@ void CRYSTAL_SetPlatePacket(int index)
     if (mode < 3) {
         sprite->tex0 = TitleModeTex0;
         row = mode * 48;
+#if DW2_REGION >= DW2_REGION_US
+    } else if (mode < 5) {
+        sprite->tex0 = TitleContTex0;
+        row = (mode - 3) * 48;
+    } else {
+        sprite->tex0 = TitleCont2Tex0;
+        row = (mode - 5) * 48;
+    }
+#else
     } else {
         sprite->tex0 = TitleContTex0;
         row = (mode - 3) * 48;
     }
+#endif
     sprite->env.clamp.data = ((u_long64)row << 24) | 0x3fc00aULL | ((u_long64)(row + 47) << 34);
     sprite->uv0.v = row << 4;
     sprite->uv1.u = 0x1000;

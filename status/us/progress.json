@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-26T21:44:59+00:00",
+  "generated_utc": "2026-11-26T21:59:07+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/mainus"
   ],
-  "units": 2747,
+  "units": 2782,
   "units_by_kind": {
     "legacy": {
       "units": 996,
@@ -13,10 +13,10 @@
       "counted_functions": 1490
     },
     "wave": {
-      "units": 1637,
+      "units": 1672,
       "units_failed": 5,
-      "claimed_functions": 2219,
-      "counted_functions": 1977
+      "claimed_functions": 2255,
+      "counted_functions": 2028
     },
     "sdk": {
       "units": 114,
@@ -35,71 +35,71 @@
   "overall": {
     "functions": 3737,
     "bytes": 1201788,
-    "exact_functions": 2915,
-    "exact_bytes": 780900,
-    "exact_macro_functions": 450,
-    "exact_macro_bytes": 273876,
+    "exact_functions": 2964,
+    "exact_bytes": 810480,
+    "exact_macro_functions": 452,
+    "exact_macro_bytes": 278184,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 167,
-    "todo_bytes": 136084,
-    "exact_percent_bytes": 64.978,
-    "exact_or_macro_percent_bytes": 87.767,
-    "byte_matched_percent_bytes": 88.677
+    "todo_functions": 116,
+    "todo_bytes": 102196,
+    "exact_percent_bytes": 67.44,
+    "exact_or_macro_percent_bytes": 90.587,
+    "byte_matched_percent_bytes": 91.496
   },
   "game": {
     "functions": 2617,
     "bytes": 1019564,
-    "exact_functions": 2066,
-    "exact_bytes": 626816,
-    "exact_macro_functions": 380,
-    "exact_macro_bytes": 256236,
+    "exact_functions": 2115,
+    "exact_bytes": 656396,
+    "exact_macro_functions": 382,
+    "exact_macro_bytes": 260544,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 167,
-    "todo_bytes": 136084,
-    "exact_percent_bytes": 61.479,
-    "exact_or_macro_percent_bytes": 86.611,
-    "byte_matched_percent_bytes": 86.653
+    "todo_functions": 116,
+    "todo_bytes": 102196,
+    "exact_percent_bytes": 64.38,
+    "exact_or_macro_percent_bytes": 89.935,
+    "byte_matched_percent_bytes": 89.976
   },
   "groups": {
     "game_c": {
       "functions": 1887,
       "bytes": 831300,
-      "exact_functions": 1354,
-      "exact_bytes": 451608,
-      "exact_macro_functions": 373,
-      "exact_macro_bytes": 250140,
+      "exact_functions": 1396,
+      "exact_bytes": 474656,
+      "exact_macro_functions": 375,
+      "exact_macro_bytes": 254448,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 160,
-      "todo_bytes": 129552,
-      "exact_percent_bytes": 54.326,
-      "exact_or_macro_percent_bytes": 84.416,
-      "byte_matched_percent_bytes": 84.416
+      "todo_functions": 116,
+      "todo_bytes": 102196,
+      "exact_percent_bytes": 57.098,
+      "exact_or_macro_percent_bytes": 87.706,
+      "byte_matched_percent_bytes": 87.706
     },
     "game_cpp": {
       "functions": 730,
       "bytes": 188264,
-      "exact_functions": 712,
-      "exact_bytes": 175208,
+      "exact_functions": 719,
+      "exact_bytes": 181740,
       "exact_macro_functions": 7,
       "exact_macro_bytes": 6096,
       "exact_asm_functions": 4,
       "exact_asm_bytes": 428,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 7,
-      "todo_bytes": 6532,
-      "exact_percent_bytes": 93.065,
-      "exact_or_macro_percent_bytes": 96.303,
-      "byte_matched_percent_bytes": 96.53
+      "todo_functions": 0,
+      "todo_bytes": 0,
+      "exact_percent_bytes": 96.535,
+      "exact_or_macro_percent_bytes": 99.773,
+      "byte_matched_percent_bytes": 100.0
     },
     "library": {
       "functions": 1120,
@@ -135,20 +135,6 @@
       "reason": "MISMATCH @0x0"
     },
     {
-      "address": "0x22da28",
-      "symbol": "action",
-      "unit": "legacy:A/slot_A233@991111-01+as991111-01.G8.c.R+slot_A233_bindings",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1c"
-    },
-    {
-      "address": "0x2006a0",
-      "symbol": "main",
-      "unit": "legacy:A/slot_A308@990721+as991111.G8.c.R+bindings",
-      "tier": "exact",
-      "reason": "INVALID local section requires explicit binding: .rodata"
-    },
-    {
       "address": "0x21fcc0",
       "symbol": "init_player_pos",
       "unit": "legacy:A/slot_A328@991111-01+as991111-01.G8.c.R+slot_A328",
@@ -161,13 +147,6 @@
       "unit": "legacy:A/slot_A34@991111+as991111.G8.c.R",
       "tier": "exact",
       "reason": "MISMATCH @0x34"
-    },
-    {
-      "address": "0x2ceb88",
-      "symbol": "ClearFrameBuffEffect__9CEffect2D",
-      "unit": "legacy:A/slot_A78@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0xe8"
     },
     {
       "address": "0x25fed8",
@@ -254,20 +233,6 @@
       "reason": "MISMATCH @0x4"
     },
     {
-      "address": "0x25d338",
-      "symbol": "KPutsR2LChk",
-      "unit": "legacy:B/slot_B_r2l@991111+as991111.G0.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2"
-    },
-    {
-      "address": "0x253940",
-      "symbol": "read_mainsprt",
-      "unit": "legacy:B/slot_B_readsprite@991111+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
       "address": "0x25eb68",
       "symbol": "KPutsReStart",
       "unit": "legacy:B/slot_B_restart@991111+as991111.G0.c.R",
@@ -310,13 +275,6 @@
       "reason": "MISMATCH @0x0"
     },
     {
-      "address": "0x25fbe0",
-      "symbol": "KPutsPlconXYGet",
-      "unit": "legacy:B/slot_B_xyget@991111+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
       "address": "0x268f88",
       "symbol": "scenario_koroukan_enemy",
       "unit": "legacy:C/slot_C140@990721+as991111a.G8.c.R+slot_C140",
@@ -345,25 +303,11 @@
       "reason": "MISMATCH @0xad"
     },
     {
-      "address": "0x260dd0",
-      "symbol": "LoadBankSet",
-      "unit": "legacy:C/slot_C18@991111-01+as991111-01.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x5c"
-    },
-    {
       "address": "0x25b790",
       "symbol": "PutKanji",
       "unit": "legacy:C/slot_C203@990721+as991111a.G8.c++.fno-exceptions.R+slot_C203",
       "tier": "exact",
       "reason": "INVALID unbound reference symbol/address: knjfont"
-    },
-    {
-      "address": "0x25ee40",
-      "symbol": "KPutsPlAnimeSet",
-      "unit": "legacy:C/slot_C235@990721+as991111a.G8.c.R+slot_B_anime_bindings",
-      "tier": "exact",
-      "reason": "MISMATCH @0xc"
     },
     {
       "address": "0x287a90",
@@ -443,39 +387,11 @@
       "reason": "MISMATCH @0x20"
     },
     {
-      "address": "0x2601b0",
-      "symbol": "_luspr",
-      "unit": "legacy:C/slot_C80@990721+as991111.G8.c.R+slot_C80",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1c"
-    },
-    {
-      "address": "0x2c3af8",
-      "symbol": "STGTL_ReadData",
-      "unit": "legacy:D/slot_D109@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x18"
-    },
-    {
-      "address": "0x2c7158",
-      "symbol": "TITLE_ReadData",
-      "unit": "legacy:D/slot_D110@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
       "address": "0x21d1e0",
       "symbol": "set_unit_kind",
       "unit": "legacy:D/slot_D141@990721+as991111.G8.c.R+slot_D141",
       "tier": "exact",
       "reason": "MISMATCH @0x10"
-    },
-    {
-      "address": "0x213b20",
-      "symbol": "load_stage_light",
-      "unit": "legacy:D/slot_D171@990721+as991111.G8.c.R+slot_D170",
-      "tier": "exact",
-      "reason": "MISMATCH"
     },
     {
       "address": "0x21c458",
@@ -506,37 +422,9 @@
       "reason": "MISMATCH @0x8"
     },
     {
-      "address": "0x2936e8",
-      "symbol": "EnidingEnd",
-      "unit": "legacy:D/slot_D30@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x48"
-    },
-    {
-      "address": "0x2c6708",
-      "symbol": "TITLE_StartManage",
-      "unit": "legacy:D/slot_D627@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x84"
-    },
-    {
-      "address": "0x293dd8",
-      "symbol": "still_anime_set",
-      "unit": "legacy:E/slot_E105@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x34"
-    },
-    {
       "address": "0x2b7d38",
       "symbol": "load_briefing_stage",
       "unit": "legacy:E/slot_E114@990721+as991111.G8.c.R+slot_E114",
-      "tier": "exact",
-      "reason": "MISMATCH"
-    },
-    {
-      "address": "0x290288",
-      "symbol": "load_farscene",
-      "unit": "legacy:E/slot_E115@990721+as991111.G8.c.R+slot_E115",
       "tier": "exact",
       "reason": "MISMATCH"
     },
@@ -560,27 +448,6 @@
       "unit": "legacy:E/slot_E122@991111+as991111.G8.c.R",
       "tier": "exact",
       "reason": "MISMATCH @0x0"
-    },
-    {
-      "address": "0x290da8",
-      "symbol": "ending_funccall",
-      "unit": "legacy:E/slot_E125@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "INVALID unbound reference symbol/address: EcArgControl"
-    },
-    {
-      "address": "0x290a10",
-      "symbol": "StillControl",
-      "unit": "legacy:E/slot_E126@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x74"
-    },
-    {
-      "address": "0x2935a8",
-      "symbol": "EnidingInit",
-      "unit": "legacy:E/slot_E128@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "INVALID unbound reference symbol/address: KPutsStbSet"
     },
     {
       "address": "0x2a9928",
@@ -611,13 +478,6 @@
       "reason": "INVALID unbound reference symbol/address: KWindowPutType"
     },
     {
-      "address": "0x2bb9d0",
-      "symbol": "stgclear2_set_goei",
-      "unit": "legacy:E/slot_E152@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "INVALID unbound reference symbol/address: KWindowPutType"
-    },
-    {
       "address": "0x2a53d0",
       "symbol": "set_j_moji",
       "unit": "legacy:E/slot_E157@990721+as991111.G8.c.R",
@@ -625,32 +485,11 @@
       "reason": "INVALID unbound reference symbol/address: KWindowPutType"
     },
     {
-      "address": "0x290b78",
-      "symbol": "MojiControl",
-      "unit": "legacy:E/slot_E162@990721+as991111.G8.c.R+slot_E162",
-      "tier": "exact",
-      "reason": "INVALID local section requires explicit binding: .sdata"
-    },
-    {
       "address": "0x2b7130",
       "symbol": "load_stage_graph_data",
       "unit": "legacy:E/slot_E175@990721+as991111.G8.c.R+slot_E175",
       "tier": "exact",
       "reason": "MISMATCH @0x26c"
-    },
-    {
-      "address": "0x2baad0",
-      "symbol": "stgclear1_init",
-      "unit": "legacy:E/slot_E178@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x0"
-    },
-    {
-      "address": "0x2bbab8",
-      "symbol": "stgclear2_init",
-      "unit": "legacy:E/slot_E181@990721+as991111a.G8.c.R+slot_E181",
-      "tier": "exact",
-      "reason": "MISMATCH @0x418"
     },
     {
       "address": "0x2a7ce0",
@@ -702,13 +541,6 @@
       "reason": "INVALID local section requires explicit binding: .strings.sonkenJr_str (sonkenJr_str: local static in unsupported section .strings.sonkenJr_str)"
     },
     {
-      "address": "0x298230",
-      "symbol": "InitAimingTarget",
-      "unit": "legacy:E/slot_E223@990721+as991111a.G8.c.R+slot_E223",
-      "tier": "exact",
-      "reason": "INVALID LITERAL bytes differ from bound original data"
-    },
-    {
       "address": "0x21dfb0",
       "symbol": "set_army_data",
       "unit": "legacy:E/slot_E245@990721+as991111a.G8.c.R",
@@ -730,13 +562,6 @@
       "reason": "MISMATCH @0x0"
     },
     {
-      "address": "0x2c1df0",
-      "symbol": "SMES_ReadStageData",
-      "unit": "legacy:E/slot_E361@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x24"
-    },
-    {
       "address": "0x2636b0",
       "symbol": "init_situation",
       "unit": "legacy:E/slot_E398@990721+as991111a.G8.c.R",
@@ -751,39 +576,11 @@
       "reason": "INVALID section binding outside allocated reference section"
     },
     {
-      "address": "0x243f60",
-      "symbol": "setup_loat_tex",
-      "unit": "legacy:F/slot_F136@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
       "address": "0x271d08",
       "symbol": "scenario_iryou_go",
       "unit": "legacy:F/slot_F162@990721+as991111.G8.c.R+slot_F162",
       "tier": "exact",
       "reason": "MISMATCH @0x7b4"
-    },
-    {
-      "address": "0x2e1db0",
-      "symbol": "VSyncStartHandler__16_GLOBAL_$N$g_padi",
-      "unit": "legacy:F/slot_F219@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x18"
-    },
-    {
-      "address": "0x2fb1b0",
-      "symbol": "Update__6CKzPad",
-      "unit": "legacy:F/slot_F301@990721+as991111a.G8.c++.fno-exceptions.R+slot_F301",
-      "tier": "exact",
-      "reason": "MISMATCH @0x180"
-    },
-    {
-      "address": "0x2c7718",
-      "symbol": "TITLE_Main",
-      "unit": "legacy:G/slot_G05@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x90"
     },
     {
       "address": "0x2c6fe0",
@@ -793,46 +590,11 @@
       "reason": "MISMATCH @0x0"
     },
     {
-      "address": "0x2c5e50",
-      "symbol": "GOVER_Main",
-      "unit": "legacy:G/slot_G10@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2c"
-    },
-    {
-      "address": "0x2218b8",
-      "symbol": "init_minimap",
-      "unit": "main:src/game_c/017_minimap/init_minimap.c",
-      "tier": "exact-macro",
-      "reason": "MISMATCH @0xbc9"
-    },
-    {
-      "address": "0x2216d0",
-      "symbol": "set_situation_minimap",
-      "unit": "main:src/game_c/017_minimap/set_situation_minimap.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x40"
-    },
-    {
       "address": "0x234be8",
       "symbol": "battle_algo_unit_range1_attack",
       "unit": "main:src/game_c/026_unitalgo/battle_algo_unit_range1_attack.c",
       "tier": "exact",
       "reason": "MISMATCH @0xa2"
-    },
-    {
-      "address": "0x25c8a8",
-      "symbol": "KPrintf",
-      "unit": "main:src/game_c/044_kanji/KPrintf.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
-      "address": "0x25d3b8",
-      "symbol": "KPutsClearL2L",
-      "unit": "main:src/game_c/044_kanji/KPutsClearL2L.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x24"
     },
     {
       "address": "0x25d558",
@@ -898,27 +660,6 @@
       "reason": "INVALID unbound reference symbol/address: knjfont"
     },
     {
-      "address": "0x260260",
-      "symbol": "_xuspr",
-      "unit": "main:src/game_c/044_kanji/_xuspr.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1c"
-    },
-    {
-      "address": "0x260398",
-      "symbol": "InitSnd",
-      "unit": "main:src/game_c/045_msnd/InitSnd.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x38"
-    },
-    {
-      "address": "0x260998",
-      "symbol": "LoadBankData",
-      "unit": "main:src/game_c/045_msnd/LoadBankData.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x34"
-    },
-    {
       "address": "0x2636b0",
       "symbol": "init_situation",
       "unit": "main:src/game_c/046_situmes/init_situation.c",
@@ -933,11 +674,11 @@
       "reason": "INVALID unbound reference symbol/address: situ_name"
     },
     {
-      "address": "0x297fc8",
-      "symbol": "InitWeaponTexture",
-      "unit": "main:src/game_c/055_weapon/InitWeaponTexture.c",
+      "address": "0x292d08",
+      "symbol": "EndingPreMsgMake_Soukatsu",
+      "unit": "main:src/game_c/053_ending/EndingPreMsgMake_Soukatsu.c",
       "tier": "exact",
-      "reason": "MISMATCH @0x74"
+      "reason": "MISMATCH @0x38"
     },
     {
       "address": "0x299be0",
@@ -1024,20 +765,6 @@
       "reason": "INVALID local section requires explicit binding: .sdata.eof (eof_str385: local static in unsupported section .sdata.eof)"
     },
     {
-      "address": "0x2b6938",
-      "symbol": "engi_mode_flow",
-      "unit": "main:src/game_c/066_gameflow/engi_mode_flow.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x0"
-    },
-    {
-      "address": "0x2b6c40",
-      "symbol": "free_mode_flow",
-      "unit": "main:src/game_c/066_gameflow/free_mode_flow.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x14"
-    },
-    {
       "address": "0x2b6f18",
       "symbol": "load_stage_texture",
       "unit": "main:src/game_c/067_stage_init/load_stage_texture.c",
@@ -1045,18 +772,18 @@
       "reason": "MISMATCH"
     },
     {
-      "address": "0x2bc4a0",
-      "symbol": "stgclear3_init",
-      "unit": "main:src/game_c/068_stgclear/stgclear3_init.c",
+      "address": "0x2bb070",
+      "symbol": "stgclear1_set",
+      "unit": "main:src/game_c/068_stgclear/stgclear1_set.c",
       "tier": "exact",
-      "reason": "MISMATCH @0x5d8"
+      "reason": "MISMATCH @0x148"
     },
     {
-      "address": "0x2befc8",
-      "symbol": "KCNT_InitCount",
-      "unit": "main:src/game_c/070_killcnt/KCNT_InitCount.c",
+      "address": "0x2bb768",
+      "symbol": "stgclear2_set_bu_kai",
+      "unit": "main:src/game_c/068_stgclear/stgclear2_set_bu_kai.c",
       "tier": "exact",
-      "reason": "MISMATCH @0x0"
+      "reason": "INVALID local section requires explicit binding: .sdata"
     },
     {
       "address": "0x2c0118",
@@ -1101,60 +828,11 @@
       "reason": "MISMATCH @0xcc"
     },
     {
-      "address": "0x2c27d0",
-      "symbol": "SMES_ReadMessData",
-      "unit": "main:src/game_c/074_stopmess/SMES_ReadMessData.c",
+      "address": "0x2c6fe0",
+      "symbol": "TITLE_ContManage",
+      "unit": "main:src/game_c/081_title/TITLE_ContManage.c",
       "tier": "exact",
-      "reason": "MISMATCH @0x7c"
-    },
-    {
-      "address": "0x2c4108",
-      "symbol": "STGTL_Main",
-      "unit": "main:src/game_c/077_stgtitle/STGTL_Main.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1a1"
-    },
-    {
-      "address": "0x2c5638",
-      "symbol": "CRYSTAL_SetPlatePacket",
-      "unit": "main:src/game_c/079_crystal/CRYSTAL_SetPlatePacket.c",
-      "tier": "exact-macro",
-      "reason": "MISMATCH @0x16e"
-    },
-    {
-      "address": "0x2c78c0",
-      "symbol": "Create__10CBaseSceness",
-      "unit": "main:src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp",
-      "tier": "exact",
-      "reason": "MISMATCH @0x5a0"
-    },
-    {
-      "address": "0x2ce158",
-      "symbol": "AddStripSpr__9CEffect2DPUiUi",
-      "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
-      "tier": "exact",
-      "reason": "INVALID local section requires explicit binding: .lit4"
-    },
-    {
-      "address": "0x2ceb88",
-      "symbol": "ClearFrameBuffEffect__9CEffect2D",
-      "unit": "main:src/game_cpp/098_feffect/ClearFrameBuffEffect__9CEffect2D.cpp",
-      "tier": "exact",
-      "reason": "MISMATCH @0xe8"
-    },
-    {
-      "address": "0x2cfd18",
-      "symbol": "OnHandleVSync__Fi",
-      "unit": "main:src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp",
-      "tier": "exact",
-      "reason": "MISMATCH @0x188"
-    },
-    {
-      "address": "0x2e23d8",
-      "symbol": "RunOpening",
-      "unit": "main:src/game_cpp/135_OpeningManager/RunOpening.cpp",
-      "tier": "exact",
-      "reason": "MISMATCH @0x108"
+      "reason": "MISMATCH @0x74"
     },
     {
       "address": "0x203a78",
@@ -1171,7 +849,7 @@
       "reason": "MISMATCH @0xe"
     }
   ],
-  "failed_claims_covered_elsewhere": 101,
+  "failed_claims_covered_elsewhere": 131,
   "unexpected_matches": [],
   "region": {
     "region": "us",
@@ -1246,6 +924,9 @@
       "legacy:F/slot_F35@991111+as991111.G8.c.R+slot_F270": [
         "NOT DERIVED: symbols Trace__FPCce"
       ],
+      "main:src/game_c/002_main/main.c": [
+        "NOT DERIVED: sections .rodata"
+      ],
       "main:src/game_c/026_unitalgo/battle_algo_unit.c": [
         "NOT DERIVED: sections .lit4"
       ],
@@ -1267,6 +948,12 @@
       "main:src/game_c/053_ending/EndingPreMsgMake.c": [
         "NOT DERIVED: sections .sdata"
       ],
+      "main:src/game_c/053_ending/EndingPreMsgMake_Soukatsu.c": [
+        "NOT DERIVED: sections .rodata, sections .sdata"
+      ],
+      "main:src/game_c/055_weapon/InitAimingTarget.c": [
+        "NOT DERIVED: sections .lit4"
+      ],
       "main:src/game_c/060_briefing/Bri_set.c": [
         "NOT DERIVED: symbols counter_345 (region instruction differs at 3 of 3 sites)"
       ],
@@ -1283,9 +970,7 @@
         "NOT DERIVED: sections .sdata.eof (region instruction differs at 6 of 6 sites), sections .sdata.sonkenJr (region instruction differs at 4 of 4 sites), sections .sdata.sonkenPp (region instruction differs at 4 of 4 sites)"
       ],
       "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp": [
-        "explicit_section:.lit4: sites disagree (1)",
-        "explicit_section:.rodata: sites disagree (2)",
-        "NOT DERIVED: sections .lit4 (region instruction differs at 1 of 1 sites)"
+        "explicit_section:.rodata: sites disagree (1)"
       ],
       "main:src/library/250_playmov/CheckAbort.c": [
         "NOT DERIVED: sections .sdata"
@@ -1320,10 +1005,10 @@
       "main:src/library/254_videodec/kpmVideoDecBeginPut.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
+      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
+      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/kpmVideoDecEndPut.c": [
@@ -1353,19 +1038,19 @@
       "main:src/library/254_videodec/kpmVideoDecSetDecodeMode.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecSetStream.c": [
+      "main:src/library/254_videodec/kpmVideoDecSetState.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecSetState.c": [
+      "main:src/library/254_videodec/kpmVideoDecSetStream.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/mpegBackground.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/mpegNodata.c": [
+      "main:src/library/254_videodec/mpegError.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/mpegError.c": [
+      "main:src/library/254_videodec/mpegNodata.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/mpegRestartDMA.c": [
@@ -1512,20 +1197,20 @@
       "main:src/library/370_sifrpc/_search_svdata.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifCallRpc.c": [
+      "main:src/library/370_sifrpc/sceSifBindRpc.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifBindRpc.c": [
+      "main:src/library/370_sifrpc/sceSifCallRpc.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifCheckStatRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifExitRpc.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
-      ],
       "main:src/library/370_sifrpc/sceSifExecRequest.c": [
         "NOT DERIVED: symbols _packet_buffer"
+      ],
+      "main:src/library/370_sifrpc/sceSifExitRpc.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifGetNextRequest.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
@@ -1570,18 +1255,18 @@
   },
   "excluded": [],
   "reconstructed_toolchain": {
-    "functions": 532,
-    "bytes": 392208,
+    "functions": 548,
+    "bytes": 409660,
     "by_profile": {
-      "2.9-ee-990721-divnop-1104": 399,
-      "2.9-ee-991111-01-swap": 398,
+      "2.9-ee-990721-divnop-1104": 409,
+      "2.9-ee-991111-01-swap": 408,
       "2.9-ee-990721-divnop-1104-edetach": 1,
-      "2.9-ee-990721-divnop": 64,
-      "2.9-ee-990721-shortloop": 32,
+      "2.9-ee-990721-divnop": 67,
+      "2.9-ee-990721-shortloop": 35,
       "2.9-ee-990721-shortloop-recount": 1,
       "2.9-ee-990721-divnop-1104-edetach-easm": 1
     }
   },
   "warnings": [],
-  "seconds": 383.0
+  "seconds": 398.1
 }

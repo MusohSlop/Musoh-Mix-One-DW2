@@ -1,5 +1,13 @@
 /* killcnt.c: KCNT_InitCount */
+#include "region.h"
 typedef unsigned long long u64;
+
+#if DW2_REGION >= DW2_REGION_US
+/* US: the KO counter starts from the player's stage KO count (maindata.player, halfword at 0x30). */
+struct KcntUnit { unsigned char pad0[0x30]; unsigned short ko; };
+struct KcntMainData { unsigned char pad0[0x3e30]; struct KcntUnit *player; };
+extern struct KcntMainData maindata;
+#endif
 
 struct TextureInfo { int x, y, u, v, width, height, palette, other; };
 struct Sprite { u64 data[26]; };
@@ -24,10 +32,21 @@ void KCNT_InitCount(void)
     struct Sprite *s;
     struct TextureInfo *t;
 
+#if DW2_REGION >= DW2_REGION_US
+    {
+        int ko = maindata.player->ko;
+
+        KCntTimer = 0;
+        KCntBackUp = ko < 10000 ? ko : 9999;
+        KCntFlushTime = 0;
+        KCntFlushNum = (KCntBackUp / 50 + 1) * 50;
+    }
+#else
     KCntFlushNum = 50;
     KCntTimer = 0;
     KCntBackUp = 0;
     KCntFlushTime = 0;
+#endif
     for (i = 0; i < 2; i++) {
         p = &KCntPkt[i];
         GSPRM_InitVif1Code(p, 299);

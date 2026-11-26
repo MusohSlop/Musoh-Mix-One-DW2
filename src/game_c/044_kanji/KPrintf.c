@@ -1,10 +1,38 @@
 /* Full-width Japanese character formatter. The L modifier consumes an eight-byte
  * argument and retains its signed low word, matching the EE implementation. */
 #include "newlib.h"
+#include "region.h"
 extern int KPutsStrLen(const unsigned char *);
 extern int ToUpper(unsigned char);
 extern int _luspr(unsigned char **,long long);
 extern int _xuspr(unsigned char **,unsigned long long);
+#if DW2_REGION >= DW2_REGION_US
+/* US: half-width ASCII digits, one byte each. */
+static inline int Decimal(unsigned char **out,long long value){
+ int n;unsigned int character;
+ if(value<10){character=(int)value+'0';*(*out)++=character;return 1;}
+ n=_luspr(out,value/10);_luspr(out,value%10);return n+1;
+}
+static inline int Hex(unsigned char **out, unsigned long long value)
+{
+    int n;
+    unsigned int character;
+
+    if (value < 16) {
+        if (value < 10) {
+            character = (int)value + 0x20;
+            *(*out)++ = character;
+        } else {
+            character = (int)value + 0x41;
+            *(*out)++ = character;
+        }
+        return 1;
+    }
+    n = _xuspr(out, value >> 4);
+    _xuspr(out, value & 15);
+    return n + 1;
+}
+#else
 static inline int Decimal(unsigned char **out,long long value){
  int n;unsigned int character;
  if(value<10){
@@ -36,11 +64,74 @@ static inline int Hex(unsigned char **out, unsigned long long value)
     return n + 2;
 }
 
+#endif
 static inline int Number(const signed char **text){
  int result=0;unsigned int digit;
  while((digit=**text-'0')<10){result=result*10+digit;(*text)++;}
  return result;
 }
+#if DW2_REGION >= DW2_REGION_US
+/* US: ASCII formatter (one byte per character, no Shift-JIS lead bytes). */
+void KPrintf(unsigned char *out,const signed char *format,...){
+ unsigned char buffer[512];
+ signed char padding[3];
+ unsigned char *text;
+ va_list args;
+ signed char ch,code;
+ int width,precision,left,limited,longarg,value;
+ va_start(args,format);
+ padding[0]=' ';padding[1]=0;
+ while((ch=*format++)){
+  if(ch=='%'){
+   text=buffer;precision=6;left=0;limited=0;longarg=0;
+   ch=*format;
+   if(ch=='-'){left=1;format++;ch=*format;}
+   if(ch=='0')padding[0]=ch;
+   else padding[0]=0x40;
+   if((unsigned)(ch-'0')<10)width=Number(&format);
+   else width=0;
+   ch=*format++;
+   if(ch=='.'){precision=Number(&format);limited=1;ch=*format++;}
+   code=ToUpper(ch);
+   if(code=='L'){const signed char *p=format;unsigned char next=*p;longarg=1;ch=*p++;format=p;code=ToUpper(next);}
+   switch(code){
+    case 0:return;
+    case 'D':
+     if(longarg){
+      value=va_arg(args,long long);
+      if(value<0){value=-value;*text++='-';width--;}
+      width-=Decimal(&text,value);
+     }else{
+      value=va_arg(args,int);
+      if(value<0){value=-value;*text++='-';width--;}
+      width-=Decimal(&text,value);
+     }
+     goto number_done;
+    case 'U':
+     if(longarg){value=va_arg(args,long long);width-=Decimal(&text,value);}
+     else width-=Decimal(&text,va_arg(args,int));
+     goto number_done;
+    case 'X':
+     if(longarg){value=va_arg(args,long long);width-=Hex(&text,value);}
+     else width-=Hex(&text,va_arg(args,int));
+     goto number_done;
+    case 'S':text=va_arg(args,unsigned char *);width-=KPutsStrLen(text);goto text_done;
+    case 'C':*text++=va_arg(args,int);width--;
+number_done:
+     *text=0;text=buffer;limited=0;
+text_done:
+   if(!left){while(width-->0)*out++=padding[0];}
+   while(*(signed char *)text){if(!limited||precision>0){precision--;*out++=*text;}text++;}
+   if(left){while(width-->0){*out++=' ';width--;}}
+   break;
+   default:*out++=ch;break;
+   }
+  }else
+   *out++=ch;
+ }
+ *out=0;va_end(args);
+}
+#else
 void KPrintf(unsigned char *out,const signed char *format,...){
  unsigned char buffer[512];
  signed char padding[3];
@@ -102,3 +193,4 @@ text_done:
  }
  *out=0;va_end(args);
 }
+#endif
