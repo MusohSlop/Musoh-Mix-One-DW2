@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 /* Option message/image activation. Native 144-byte packet traversal and GS
    primitive/alpha/rectangle helpers follow the exact option-screen siblings.
    Command.code preserves both the original word tag reads and low-half type reads. */
@@ -35,7 +37,7 @@ typedef struct Option {
     unsigned char gap[0x38db0 - 0x35180];
     int bgm;
     unsigned int text;
-    unsigned char gap1[0x38eec - 0x38db8];
+    unsigned char gap1[(0x38eec + OC_GROW) - 0x38db8];
     List list[173];
     Message pool[754];
 } Option;
@@ -68,7 +70,11 @@ typedef struct OptionStatus {
 extern Option *ocp;
 extern Menu ost[8];
 extern Image oid[96];
+#if DW2_REGION >= DW2_REGION_US
+extern char bgmtest_title[19][39];
+#else
 extern char bgmtest_title[19][23];
+#endif
 extern OptionStatus gstatus;
 extern void OCommandMsgSetPos(int,int,int,int,int),OCommandKageMake(int,Command*),OBGMTestKPutsEria(int);
 extern int KPuts(const char*);

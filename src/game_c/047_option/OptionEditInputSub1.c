@@ -1,5 +1,7 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 struct Message74{int value,previous,handle;};
-struct Option74{unsigned char pad0[0x38e24];struct Message74 messages[8];unsigned char pad1[16];int selected;};
+struct Option74{unsigned char pad0[(0x38e24 + OC_GROW)];struct Message74 messages[8];unsigned char pad1[16];int selected;};
 extern struct Option74 *ocp;
 void OptionEditInputSub1(unsigned long long input)
 {

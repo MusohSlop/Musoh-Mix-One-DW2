@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 enum {
     MENU_COUNT = 8,
     MENU_ROW_COUNT = 8,
@@ -7,7 +9,7 @@ enum {
     STYLE_ID_OFFSET = 4,
     FADE_OUT = 1,
     FADE_FRAMES = 16,
-    NO_TEXT_HANDLE = 256,
+    NO_TEXT_HANDLE = OC_NO_TEXT,
     SHADOW_LIST_INDEX = 96,
     SHADOW_MESSAGE_COUNT = 18
 };
@@ -49,7 +51,7 @@ typedef struct OptionBgmTitle {
 typedef struct OptionWork {
     unsigned char prefix[0x38db0];
     OptionBgmTitle bgm_title;
-    unsigned char gap[0x38eec - 0x38db8];
+    unsigned char gap[(0x38eec + OC_GROW) - 0x38db8];
     OptionMessageList list[173];
     OptionMessage pool[754];
 } OptionWork;

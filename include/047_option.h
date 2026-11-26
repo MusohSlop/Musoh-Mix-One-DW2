@@ -1,3 +1,27 @@
+#ifndef DW2_047_OPTION_REGION
+#define DW2_047_OPTION_REGION
+/* Region layout of the option work area. The US build (SLUS_200.79) grows the KPuts handle array at
+   0x38dcc from 11 to 41 entries, so every field from 0x38df8 on moves by OC_GROW; KPuts handles
+   are "free" at 128 instead of 256. Units that keep their own ocp struct include this part alone
+   with OC_REGION_ONLY defined. */
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+#define OC_TEXT_COUNT 41
+#define OC_GROW       0x78
+#define OC_NO_TEXT    128
+#define OC_ALLOC_SIZE 0x4aff0
+#define OC_RECORD_PARAMS int, int, int   /* category, row, column: the records page is 10 x 4 */
+#else
+#define OC_TEXT_COUNT 11
+#define OC_GROW       0
+#define OC_NO_TEXT    256
+#define OC_ALLOC_SIZE 0x4af80
+#define OC_RECORD_PARAMS int, int        /* category, row */
+#endif
+#define OC_TEXT_STAGE (OC_TEXT_COUNT - 1)   /* last handle: the stage name on the records page */
+#endif
+
+#ifndef OC_REGION_ONLY
 #ifndef DW2_047_OPTION_H
 #define DW2_047_OPTION_H
 /* Shared declarations for /home/asuzuki/act3/sc/option.c (TU 047). Names are reconstructions;
@@ -19,9 +43,9 @@ extern u8 *ocp;
 #define OC_PAGE       0x38d7c   /* int: menu page */
 #define OC_TIP        0x38d84   /* int: menu row */
 #define OC_DIRTY      0x38dc4   /* u32: redraw state, kept to 4 bits */
-#define OC_TEXT       0x38dcc   /* int[11]: KPuts handles */
-#define OC_ABORT      0x38ee8   /* int: soft-reset abort flag */
-typedef struct { u8 pad[OC_TEXT]; int text[11]; } OcTextArea;
+#define OC_TEXT       0x38dcc   /* int[OC_TEXT_COUNT]: KPuts handles */
+#define OC_ABORT      (0x38ee8 + OC_GROW)   /* int: soft-reset abort flag */
+typedef struct { u8 pad[OC_TEXT]; int text[OC_TEXT_COUNT]; } OcTextArea;
 #define OC_TEXTS(i)   (((OcTextArea *)ocp)->text[i])
 
 typedef struct {
@@ -52,8 +76,8 @@ extern void OptionRecordsInit(int, int);
 extern void OptionRecordEnd(int, int);
 extern void OptionRecordCommonPut(int, int);
 extern int OptionRecordInput(int, int);
-extern void ORecordKPutsEria(int, int);
-extern void ORecordKPuts(int, int);
+extern void ORecordKPutsEria(OC_RECORD_PARAMS);
+extern void ORecordKPuts(OC_RECORD_PARAMS);
 extern void KPutsPlconClear(int);
 extern void KPutsPlMozaikuOnOff(int, int);
 extern int KPuts(const char *);
@@ -80,3 +104,4 @@ z:
 }
 
 #endif
+#endif /* OC_REGION_ONLY */
