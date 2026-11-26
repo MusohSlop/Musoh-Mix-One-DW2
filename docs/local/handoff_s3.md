@@ -150,3 +150,8 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   to its sum; asm life extension 105+. SetGraphicMode asm drafts 58 / 52 (notes_s3_setgraphicmode_asm58/asm52.c.txt; lever: `__asm__("" : "+r"(w) : : "memory")`
   makes the loads depend on it, prio 14, so it issues first and the qty tie flips; block 4 head matches). Left there: mask prio, -512 too early, tail order.
   Exact: OptionAnimeCommandMove 412 B (helper 2 from the asm-40 draft, plain C: corner temps BR.x, BR.y, TL.x, TL.y with the shift, then width/height; TL.x store first; arm-2 x right after sx). Main let gate.py accept zero-byte asm with a FAKEMATCH tag (c45777ef). tb.py prints nothing if any variant fails.
+  OMakeMsgVifgt asm diagnostic 79 -> 12 (notes_s3_omakemsgvifgt_asm12.c.txt: input asm `"r"(x)` after KPutsSetRGBAll gives x a 6th ref; z order z1, z2,
+  height, z0, z3). Left: local-alloc priority of the gResV_div/quotient qty (1818) above the OFontUVSize address (1739); needs the quotient's use 2+ insns
+  later, the address life 42 or less, or a 5th address ref (sidecar s3_r43b). SetGraphicMode helper 3 leads _mka97 / _dhasm90 (sidecar s3_r43b).
+  Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make (all four 047/003 rows untouched by others). Weekly 30% at 01:40Z. Next: OMakeMsgVifgt
+  (closest, 12), then Ls5Make 17, then SetGraphicMode on mka97.
