@@ -173,7 +173,6 @@ void MKNJ_DrawName(void)
         ee_vu0_rot_matrix_y(rotm, rotm, ry);
     }
     lm = local;
-    m1 = -1;
     {
         u64 base = sprt_tex0 & 0xfff8001fffffffffULL;
 
@@ -193,6 +192,7 @@ void MKNJ_DrawName(void)
         MknjNameText *nt;
         int alpha, t, k;
 
+        m1 = -1;
         if (!cd->active)
             continue;
         info = cd->info;
