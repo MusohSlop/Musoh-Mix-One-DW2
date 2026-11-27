@@ -85,13 +85,22 @@ void SMES_StartMess(void)
     SMES_LineXY[0][0] = 320;
     SMES_LineWH[0] = 0;
     SMES_LineXY[1][0] = 320;
-    SMES_LineCol[0] = 255;
+#if DW2_REGION >= DW2_REGION_EU
+    /* Europe sets both line y values (now 255, the colour value) before the colours. */
     SMES_LineXY[0][1] = SMES_Y(223);
+    SMES_LineXY[1][1] = SMES_Y(223);
+#endif
+    SMES_LineCol[0] = 255;
+#if DW2_REGION < DW2_REGION_EU
+    SMES_LineXY[0][1] = SMES_Y(223);
+#endif
     SMES_LineCol[3] = 0;
     SMES_LineWH[1] = 2;
     SMES_LineCol[1] = 255;
     SMES_LineCol[2] = 255;
+#if DW2_REGION < DW2_REGION_EU
     SMES_LineXY[1][1] = SMES_Y(223);
+#endif
     SMES_HideWH[0] = 0;
     SMES_HideWH[1] = SMES_Y(160);
     SMES_HideXY[1][1] = SMES_Y(288);
