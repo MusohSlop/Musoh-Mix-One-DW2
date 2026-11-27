@@ -1,5 +1,11 @@
 /* mainknj.c: MKNJ_DrawName. */
 #include "ee_macros.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU /* 50 Hz: 3 s name fade */
+#define MKNJ_FADE_T 150
+#else
+#define MKNJ_FADE_T 180
+#endif
 #include "009_gsfunc.h"
 #include "069_setprim.h"
 #include "072_mainknj.h"
@@ -240,7 +246,7 @@ void MKNJ_DrawName(void)
                 l->v[3].xyz.y = 0;
                 l->v[3].xyz.z = 0;
             } else if (info->kind >= 200
-                || (!MKNJ_NameDisp && (info->kind == 127 || (t = cd->timer) > 180))) {
+                || (!MKNJ_NameDisp && (info->kind == 127 || (t = cd->timer) > MKNJ_FADE_T))) {
                 MknjLetter *l = LETTER(nt, k);
 
                 l->v[0].xyz.x = 0;
@@ -261,10 +267,10 @@ void MKNJ_DrawName(void)
                 u64 a;
                 MknjLetter *l, *m;
 
-                if (!MKNJ_NameDisp && t > 148) {
+                if (!MKNJ_NameDisp && t > MKNJ_FADE_T - 32) {
                     /* FAKEMATCH: alpha = (180 - t) * alpha / 32 with the sign test against a loop-wide -1 (m1),
                        which the original keeps as a spilled loop constant (as in the Japanese body). */
-                    int mm = (180 - t) * alpha, n = mm + 31;
+                    int mm = (MKNJ_FADE_T - t) * alpha, n = mm + 31;
 
                     if (m1 < mm)
                         n = mm;

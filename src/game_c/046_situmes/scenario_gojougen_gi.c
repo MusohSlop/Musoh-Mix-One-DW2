@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 static __inline__ void situ_wake(SituGroupInfo *group, int kind, unsigned int order)
 {
@@ -21,7 +27,7 @@ void scenario_gojougen_gi(void)
         index = situ_push_message_index(229, 0, 0, 22500.0f, 55000.0f);
         situ_push_point(index, 47500.0f, 50000.0f);
     }
-    if (!algo_buff.flag[6] && (maindata.time == 10800 || maindata.player->kills >= 100)) {
+    if (!algo_buff.flag[6] && (maindata.time == FR(10800) || maindata.player->kills >= 100)) {
         algo_buff.flag[6] = 1;
         algo_buff.time = maindata.time;
         leader = &group_info[1][1];
@@ -39,7 +45,7 @@ void scenario_gojougen_gi(void)
             }
         }
     }
-    if (!algo_buff.flag[7] && algo_buff.flag[6] && maindata.time >= algo_buff.time + 18000) {
+    if (!algo_buff.flag[7] && algo_buff.flag[6] && maindata.time >= algo_buff.time + FR(18000)) {
         algo_buff.flag[7] = 1;
         situ_push_message(230, 0, 0, 0, 0);
         situ_push_message(231, 0, 0, 0, 0);
