@@ -1,5 +1,12 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION == DW2_REGION_FR
+#define SA_TITLE_X 164   /* FR: title moves to x 164 */
+#elif DW2_REGION == DW2_REGION_DE
+#define SA_TITLE_X 200
+#else
+#define SA_TITLE_X 112
+#endif
 struct Message171{int active,style,packet,fade[10],move[10];struct Message171*next;};
 struct List171{int flags;struct Message171*head;};
 struct Option171{char p0[OC_OFS(0x38d70)];int ended;unsigned ticks;int value78,value7c,value80,value84,value88;char p1[OC_OFS(0x38e9c + OC_GROW)-OC_OFS(0x38d8c)];int text1,text2,seat;char p2[OC_OFS(0x38ee8 + OC_GROW)-OC_OFS(0x38ea8 + OC_GROW)];int abort;struct List171 list[173];};
@@ -31,7 +38,7 @@ void OptionScreenAdjustInit(int frame){
  ocp->seat=4;ocp->text2=OC_NO_TEXT;ocp->text1=OC_NO_TEXT;
 #endif
  OptionCsr1Put(frame,0);OptionCsr23Put(frame,0);OptionAdviceOnOff(frame,0,65535);
- title=GetCommand171(ost,5);OptionSetAnimeCommandFade(frame,1,0,title->id+97);OCommandMsgSetAnime(frame,title->id+97,4,48,SA_TITLE_Y,112,48);Enable171(title->id+97,1);
+ title=GetCommand171(ost,5);OptionSetAnimeCommandFade(frame,1,0,title->id+97);OCommandMsgSetAnime(frame,title->id+97,4,48,SA_TITLE_Y,SA_TITLE_X,48);Enable171(title->id+97,1);
  first=0;while(ocp->list[title->id+97].head->move[0]){
   if(first){frame=wait_vsync();if(Abort171())break;}else first=1;
   OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);
