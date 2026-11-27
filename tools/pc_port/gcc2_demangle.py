@@ -119,12 +119,16 @@ class P:
             t = self.type() + '*'
         elif c == 'R':
             self.take()
-            t = self.type() + '&'
+            inner = self.type()
+            m = re.match(r'(.*?) ((?:\[\d+\])+)$', inner)
+            t = '%s (&) %s' % (m.group(1), m.group(2)) if m else inner + '&'
         elif c == 'A':
             self.take()
-            n = self.number()
+            n = self.number() + 1                   # GCC 2.x encodes the maximum index
             self.take()   # '_'
-            t = '%s [%d]' % (self.type(), n)
+            inner = self.type()
+            m = re.match(r'(.*?) ((?:\[\d+\])+)$', inner)
+            t = '%s [%d]%s' % (m.group(1), n, m.group(2)) if m else '%s [%d]' % (inner, n)
         elif c == 'F':
             self.take()
             ps = self.arglist(stop='_')
@@ -272,6 +276,7 @@ def normalize(sig):
     if sig is None:
         return None
     s = re.sub(r'\s+', ' ', sig).strip()
+    s = re.sub(r'_GLOBAL_\$N\$\w+?::', '(anonymous namespace)::', s)    # GCC 2.9's file-named anonymous namespace
     s = s.replace('unsigned int __vector(4)', 'unsigned __int128').replace('int __vector(4)', '__int128')
     s = re.sub(r'\s*([*&,()<>\[\]])\s*', r'\1', s)
     s = re.sub(r'\bconst\b(\w)', r'const \1', s)
