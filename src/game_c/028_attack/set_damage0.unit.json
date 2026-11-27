@@ -16,5 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "bindings_eu": "src/game_c/028_attack/set_damage0.bindings_eu.json",
+ "eu_s3c": "PAL knock-back: velocities x1.2 (PV), heights x1.1 (PH) under EU guard; bindings_eu .lit4 0xb34"
 }
