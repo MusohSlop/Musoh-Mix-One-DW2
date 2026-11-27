@@ -1,0 +1,576 @@
+# DW2 PC port: build plan
+
+Status: plan only, written 2026-11-27. Nothing in this document has been built or run.
+Numbers marked *measured* come from the ledger, the link reports, the cheat inventory or the
+data-sizing pass. Effort figures marked *guess* are guesses.
+
+Related documents: [LINKING.md](../LINKING.md) (what is linked from source today),
+[cheat_inventory.md](cheat_inventory.md) and [cheat_inventory.json](cheat_inventory.json) (474 PCSX2
+cheats mapped to named US functions), `docs/local/handoff_main.md` (state of the matching project).
+
+## 1. Goal and ground rules
+
+**Goal.** A native Windows build of Dynasty Warriors 2 from the matched source, drawing with
+Vulkan (Daniel, 2026-11-26), that plays the same as the PS2 game and adds PC options: any
+resolution and aspect ratio, high refresh rates, remappable input, and the community cheats as
+menu options. Linux should fall out of the same code because every dependency below is portable.
+
+**Long-term goal.** "Musou Mix": one PC program in which characters from several Warriors games
+(later: HW:DE, FEW, OP PW3, WO4U and others) fight on each other's stages while each character
+keeps the look and feel of its source game. Section 12 says what that requires of the DW2 port.
+The standing rule from the HW:DE inventory applies: a visiting character keeps its own shaders
+and is lit by the host stage.
+
+**Ground rules.**
+
+1. The PS2 build stays byte-exact in all five regions. Every change to `src/` or `include/` made
+   for the port must vanish in the PS2 build and is re-proved by the normal full proof before it
+   merges. The port never weakens the matching project.
+2. One source tree. Game code is shared between the PS2 build and the PC build. PC-only code lives
+   in a new top-level `port/` directory that the PS2 tools never compile.
+3. No game data in the repository. The PC program reads the user's own disc image (or a folder
+   extracted from it). This matches the existing rule in `AGENTS.md`.
+4. Local commits only, no push, no model names in files or commits.
+5. Each phase below has an exit test. A phase is not finished until its test passes.
+
+**Approvals this plan needs from Daniel before the step that uses them** (`AGENTS.md` still
+forbids these for the matching work):
+
+* Installing a PC toolchain and running the first PC builds (phase 3).
+* Extracting and inspecting more disc files than the executables (phase 0).
+* Emulator work, used as the reference for comparison tests (section 11).
+
+## 2. Where the project stands (measured)
+
+| Item | State |
+|---|---|
+| Functions | JP 3,704 and US/EU/FR/DE 3,737, all exact, all five executables link SHA-identical |
+| Code split (JP) | game C 1,854 functions / 813 KB, game C++ 730 / 188 KB, library 1,120 / 182 KB |
+| How functions matched | 3,040 plain C/C++, 459 with reviewed macros, 205 original assembly |
+| The 205 assembly functions | 135 `klib` (EE kernel calls), 35 `libvu0` (vector maths), 18 `mpc` (MPEG colour conversion), 9 libc string/memory, 3 `crt0`, 1 `sifcmd`, and 4 game C++ (3 `CoreShader`, 1 `NdimGeometry`) |
+| Header-inline copies | 332 (JP/US) or 336 (EU/FR/DE), all from source |
+| Data | still copied from the originals: `.data` 489 KB (only 40.7 KB non-zero), `.rodata` 78 KB, `.lit4` 6.6 KB, `.sdata` 5.8 KB, `.bss` 752 KB (JP). About 1,700 pointer words in `.data` and pointer tables in `.rodata` need typed definitions |
+| Already emitted by matched objects | 28.5 KB of `.rodata`, all of `.lit4`, 9.5 KB of `.data`, 442 B of `.sdata` (checked, not yet used by the link) |
+| VU microcode | `.vutext` 16.2 KB + `.vudata` 7.7 KB, byte-identical in all five regions, copied |
+| Region timing | Europe stores 60 Hz frame counts as n*5/6 and per-frame speeds as x*1.2: `DW2_FRAMES` 19 uses, `PAL_SCALE` 70 uses, in 17 files (`include/region.h`) |
+| Cheats | 474 entries, about 150 distinct effects, nearly all code patches with a named function |
+
+What "100% matched" does not give us: the data as source, a whole-program link, anything from the
+IOP side (sound driver modules on the disc are separate programs and are not decompiled), the VU1
+microcode as readable code, or a single line that runs on a PC.
+
+## 3. What a PC port has to replace
+
+The game code calls a fixed boundary of PS2 services. The port replaces everything below that
+boundary and keeps everything above it.
+
+| PS2 piece | Where it is in the tree | PC replacement |
+|---|---|---|
+| Start-up, threads, interrupts, semaphores, vblank | `000_crt0`, `klib`, `thread`, `intr`, `003_system` | `port/platform`: normal `main`, a frame loop, and stubs or host threads |
+| Disc reading | `eecdvd`, `006_cdlib`, the file table in `.data` (US 0x36d584) | `port/vfs`: reads by file name from a disc image or folder; LBA table becomes a lookup |
+| GS, GIF, VIF, DMA, VU1 | `graphdev` (21 units), `libdma`, `libgifpk`, `libvifpk`, `devvu1`, `devvif1`, game side `009_gsfunc`, `069_setprim`, `185_PacketUtils`, `166_CoreShader`, `draw_model_vu1` | `port/gfx`: Vulkan renderer, section 6 |
+| VU0 vector maths | `libvu0`, `031_vu0lib`, inline COP2 in game code (`config/cop2_census.json`) | `port/vu0`: C implementations, section 5.4 |
+| Sound | `kessound`, `koeiads`, `045_msnd`, `sifrpc`/`sifcmd`, plus the IOP sound modules on disc | `port/audio`: SPU2-style mixer and stream player, section 8 |
+| Movies | `mpeg`, `libipu`, `ipuinit`, `playmov`, `videodec`, `audiodec`, `mpc`, `csc`, `057_movie` | `port/movie`: MPEG-2 decoder library drawing to a texture |
+| Pad | `libpad`, `013_padfunc`, `189_KzPad` | SDL gamepad and keyboard, pressure and rumble mapped |
+| Memory card | `libmc`, `050_memcard` | save files in the user profile folder; import of PS2 saves |
+| C library | newlib units (`malloc`, `printf`, maths, string) | host C library, with `rand` kept bit-identical (section 5.5) |
+
+Rule of thumb: the whole `library` group (1,120 functions) is **not compiled** on PC. Its public
+functions are re-implemented in `port/` with the same names and signatures, so game code does not
+change. This is the single most important scoping decision; it removes 201 of the 205 assembly
+functions from the problem at once.
+
+## 4. Phases
+
+Each phase lists what to do, in order, and the test that ends it. Phases 1 and 2 can overlap with
+phase 0. Phases 6 to 8 can run in parallel once phase 5 passes.
+
+### Phase 0. Inventories (reading only)
+
+1. **Disc inventory.** List every file on the US disc with size and type: archives, models,
+   textures, motions, stage data, sound banks, streams, movies, IOP modules (`.IRX`). Record the
+   container formats. Output `docs/pc_port/disc_inventory.md`. (`tools/extract_disc.py` exists.)
+2. **SDK boundary.** From the JP link map, list every library function that game code calls
+   directly, grouped by service (table in section 3). That list is the exact API `port/` must
+   provide. Expect a few hundred of the 1,120. Output `docs/pc_port/sdk_boundary.md`.
+3. **COP2 census.** Extend `config/cop2_census.json` into a list of every VU0 macro instruction
+   form used in game code and how many times. That fixes the size of `port/vu0`.
+4. **VU1 programs.** Split `.vutext` into its microprograms, find which draw routine uploads and
+   calls each, and write one paragraph per program on what it does (transform, lighting, fog,
+   clipping, output primitive type). Output `docs/pc_port/vu1_programs.md`.
+5. **Hardware touch list.** Grep game code for direct hardware access that bypasses the
+   libraries: fixed addresses (0x10000000 timers, 0x12000000 GS privileged registers, scratchpad
+   0x70000000), `DI`/`EI`, cache flushes, `lq`/`sq` 128-bit moves, `long` used as 64-bit.
+6. **Global data list.** For each data address the cheat inventory touches, and each pointer
+   table, record the owning unit. This seeds phase 1.
+
+Exit test: the five documents exist and every cheat-inventory "data 0x..." address has an owner.
+
+### Phase 1. Data sections as source
+
+This is the job sized on 2026-11-27 at 6 to 10 sessions for all five regions (*measured basis,
+estimated effort*). The port needs it for JP and US only; the other regions can follow.
+
+1. Switch the link stage from "link code fragments into the original layout" to a real
+   whole-program link in which every unit contributes its own `.data`, `.rodata`, `.sdata`,
+   `.lit4`, `.bss` in original order. This is the largest single cost.
+2. Define the zero-filled globals and `.bss`/`.sbss` in order (easy: about 448 KB of `.data` is
+   zero).
+3. Type the roughly 1,700 pointer words in `.data` and the `.rodata` pointer tables as structs
+   and arrays with real symbol references. Do the tables named by the cheat inventory first
+   (bodyguard table 0x368d48, motion table 0x359160, CPU inventory 0x341e94, event tables
+   0x36eb84, unlock flags 0x3a78c4, pad map 0x3a5ba8, clip constants 0x3503c8).
+4. Strings: Shift-JIS in JP, translated text in the others. Keep them as byte-exact escaped
+   strings in source; a readable comment beside each is enough.
+5. Leave `.mdebug`/`.stab`/`.symtab` copied. The port does not need them.
+6. Leave `.vutext`/`.vudata` copied. The port re-implements VU1 (section 6) and never runs it.
+
+Exit test: `SLPM_620.05` and `SLUS_200.79` link SHA-identical with `.data`, `.rodata`, `.sdata`
+and `.lit4` coming from source, and the link report shows 0 retained bytes in those sections.
+
+Why the port waits for this: on a PC every global must have a C definition with a type, and a
+pointer stored in data must be a real pointer the linker fills in. A copied blob cannot provide
+that on a 64-bit machine.
+
+### Phase 2. Make the source portable (PS2 build unchanged)
+
+Work entirely in headers and macros so the PS2 bytes do not move. Run the full proof after each
+header change, as today.
+
+1. **Platform switch.** One macro, `DW2_PLATFORM` (`PS2` default, `PC`), set by the build. All
+   port conditionals test it. No `#ifdef _WIN32` in game code.
+2. **Types.** A `ps2types.h` for PC that defines the SDK's fixed-size types exactly:
+   `u_long`/`long` as 64-bit (EE `long` is 64-bit; Windows `long` is 32-bit, so every `long` in
+   game code must go through a typedef), `u_long128` as a 16-byte aligned struct, `sceVu0FVECTOR`
+   as 16-byte aligned `float[4]`.
+3. **Compiler.** Use clang for the PC build (clang-cl on Windows). The source uses GNU C
+   extensions and 1999-era C++ that MSVC will not accept. Flags: `-fno-strict-aliasing -fwrapv
+   -fno-delete-null-pointer-checks -fsigned-char`, because the original compiler was forgiving
+   about all four and the matched source was written to reproduce its output, not to be clean.
+4. **Matching macros.** The 459 macro-matched functions and the `FAKEMATCH` tricks need a PC
+   definition of each macro that keeps the meaning and drops the trick. Empty-template
+   `__asm__("" : ...)` barriers become nothing. List them all first (`grep` for `asm(` and the
+   macro headers), then give each a PC branch.
+5. **The four game assembly functions** (3 in `166_CoreShader`, 1 in `165_NdimGeometry`) need a C
+   equivalent used only on PC. Write each from the assembly and test it against the original with
+   random inputs (section 11).
+6. **Pointer size.** See section 5.1. Add `static_assert(sizeof(T) == N)` for every struct that
+   is read from a disc file or laid over a byte buffer, with N taken from the PS2 build.
+
+Exit test: the full five-region proof still passes, and a syntax-only PC compile
+(`clang -fsyntax-only`) of every game unit reports no errors.
+
+### Phase 3. First PC build, no graphics or sound
+
+1. `port/CMakeLists.txt` builds all `src/game_c` and `src/game_cpp` units plus `port/` into
+   `dw2.exe`. Nothing from `src/library`.
+2. Implement the SDK boundary from phase 0 step 2 as stubs that log once and return success.
+3. Implement `port/platform` (entry, frame loop, timing), `port/vfs` and the C library pieces.
+4. Run headless: boot, load the title screen's files, enter a battle from a scripted pad
+   recording, run 60 seconds of game logic, exit.
+5. Run the same under AddressSanitizer and UndefinedBehaviorSanitizer and fix what they report in
+   PC-only branches (never by changing PS2 bytes).
+
+Exit test: the scripted run finishes with no crash and no sanitizer report, and the unit count,
+positions and HP after N frames are logged (they become the baseline for section 11).
+
+### Phase 4. Assets from the user's disc
+
+1. `port/vfs` mounts a `.iso`/`.bin` image or an extracted folder chosen on first run.
+   Support the 2048-byte and raw 2352-byte sector layouts.
+2. Replace the LBA/size table lookups with name lookups, keeping the original table as the index
+   so region differences stay data.
+3. Check the image by hashing the executable inside it against the five known SHA-256 values in
+   `LINKING.md` and refuse unknown discs with a clear message.
+4. Loaded files that contain 32-bit offsets or pointers are fixed up by the game's own loaders;
+   confirm each loader against the `static_assert` list from phase 2.
+
+Exit test: every file the game opens during a full battle and the menus is served from the image.
+
+### Phase 5. Picture: first playable
+
+Section 6 has the design. Order of bring-up: 2D sprites and text (title, menus), then stage
+geometry, then units, then effects, shadows and fog, then post effects (feedback blur, fades).
+Add the pad (SDL) and saves at the same time so the game can be played.
+
+Exit test: Yellow Turban Rebellion can be played from character select to the results screen at
+640x448 with correct picture, compared by eye and by screenshot against the emulator.
+
+### Phase 6. Sound and movies
+
+Section 8. Exit test: music, effects, voices and all movies play in the right places with no
+drift over a 30-minute battle.
+
+### Phase 7. PC features
+
+Sections 7, 9 and 10: resolution and widescreen, high refresh rates by interpolation, the
+options menu, the cheat system, key rebinding, save import.
+
+Exit test: every option in section 10's "options" and "modifiers" lists works from the menu, and
+a battle at 16:9, 1440p, 144 Hz looks and plays right.
+
+### Phase 8. Clean-up for the long term
+
+64-bit build if phase 3 started 32-bit (section 5.1), a native mesh path in the renderer
+(section 6.3), and the module seams for Musou Mix (section 12).
+
+Rough effort (*guess*, in the same "sessions" used for the data estimate): phase 0 one, phase 1
+six to ten, phase 2 three to five, phase 3 three to five, phase 4 one or two, phase 5 eight to
+fifteen, phase 6 four to eight, phase 7 four to six, phase 8 open-ended. The renderer and the
+sound driver carry the most risk.
+
+## 5. Portability problems and how to handle each
+
+### 5.1 32-bit pointers
+
+The game assumes 4-byte pointers: in struct layouts, in files with embedded pointers, in
+pointer-sized integer casts, and in packet words that hold addresses.
+
+**Recommendation: build 32-bit x86 first, 64-bit later.** A 32-bit Windows build keeps every
+struct layout and every file format valid, so phases 3 to 7 need no data-layout work. Vulkan,
+SDL and the movie decoder all exist for 32-bit Windows. The 64-bit conversion is then a bounded
+clean-up (phase 8) done on a game that already runs, using the `static_assert` list to find every
+layout that changed.
+
+64-bit is required before Musou Mix, because later game modules come from 64-bit platforms and
+must share one process. The 64-bit conversion converts stored pointers in file-backed structs to
+32-bit offsets behind accessor macros that are the plain pointer on PS2.
+
+### 5.2 Integer and float behaviour
+
+* `long` is 64-bit on EE: typedef it (phase 2).
+* The EE float unit is not IEEE: no NaN, infinity or denormals; overflow clamps; divide by zero
+  gives the largest value. Most code never notices. Where it matters (normalising a zero vector,
+  dividing by a zero distance) the PC build gets NaN and the game does not. Add PC-only guarded
+  helpers at the places sanitizer or play-testing finds, and set flush-to-zero/denormals-are-zero
+  at start-up.
+* Float-to-int conversion and `min`/`max` on EE clamp; x86 returns 0x80000000 on overflow. Wrap
+  conversions in the VU0 layer; watch for it in gameplay code.
+
+### 5.3 Undefined behaviour the old compiler tolerated
+
+Uninitialised locals, reads one past an array, signed overflow, and type-punning are all
+"working" in the matched source because the bytes say so. The flags in phase 2 remove most of the
+danger. For the rest, sanitizer runs in phase 3 find them; fix with PC-only initialisers.
+
+### 5.4 VU0 (COP2) code in game source
+
+Game code uses VU0 macro instructions inline. Provide `port/vu0/vu0.h` with a register file
+(`vf[32]` as four floats, `vi[16]`, `ACC`, `Q`, `I`) and one inline C function per instruction
+form in the phase 0 census, honouring the destination mask (`.xyzw` subsets). The existing
+macros in the source that emit COP2 get a PC branch that calls these. `libvu0`'s 35 functions
+(`sceVu0MulMatrix` and friends) are re-written in plain C in the same directory.
+
+Test each instruction form and each `sceVu0*` function against the emulator with random inputs.
+
+### 5.5 Randomness
+
+Keep `rand`/`srand` bit-identical to the PS2 library (re-use the matched C from the newlib
+unit). Identical random numbers make comparison testing possible and keep AI behaviour the same.
+
+### 5.6 Scratchpad and fixed addresses
+
+The scratchpad (0x70000000) becomes a static 16 KB buffer; a macro maps the address. Timer and GS
+privileged registers become variables in `port/platform`, fed by the frame loop.
+
+## 6. Renderer (Vulkan)
+
+### 6.1 Choice of boundary
+
+Two ways to get pictures:
+
+* **A. Interpret the packets.** Let the game build its DMA/VIF/GIF packets exactly as on PS2 and
+  write a small interpreter in `port/gfx` that walks the chain, runs a C++ re-implementation of
+  whichever VU1 microprogram the packet calls, and turns the resulting GS primitives and register
+  writes into Vulkan draws.
+* **B. Replace the draw routines.** Rewrite each game routine that builds packets so it calls a
+  mesh-level renderer instead.
+
+**Recommendation: A first, then move selected paths to B.** A is guaranteed to show exactly what
+the game draws with no knowledge of each draw routine, so the first picture arrives early and
+every later mismatch is a bug in one small, testable interpreter. B is needed only where A
+cannot give a PC-quality result (section 6.3).
+
+### 6.2 Stage A design
+
+1. **Packet walker.** DMA tags (`cnt`, `next`, `ref`, `call`, `ret`, `end`), VIF codes (`UNPACK`
+   with all formats and masks, `STCYCL`, `MSCAL`, `MSCNT`, `FLUSH`, `DIRECT`, `MPG`, `ITOP`,
+   `BASE`, `OFFSET`), GIF tags (`PACKED`, `REGLIST`, `IMAGE`). The `libdma`/`libgifpk`/`libvifpk`
+   sources in the tree document every form the game uses.
+2. **VU1 programs as C++.** One function per microprogram from phase 0 step 4, reading the same
+   VU memory layout the packets fill. On `MPG` upload, hash the microcode and select the matching
+   C++ function; an unknown hash is a hard error. (The microcode is identical in all regions, so
+   one set covers everything.)
+3. **GS state to Vulkan.** Map the GS registers the game sets: `PRIM`, `RGBAQ`, `ST`/`UV`,
+   `XYZ2/3`, `XYZF`, `TEX0/1/2`, `CLAMP`, `ALPHA` (blend equations, including the ones that need
+   dual-source or a destination-alpha workaround), `TEST` (alpha test, destination alpha test,
+   depth test), `FOGCOL`, `SCISSOR`, `FRAME`, `ZBUF`, `FBA`, `PABE`. Pipelines are created on
+   demand from a hashed state key and cached.
+4. **Textures.** Decode PSMCT32/24/16, PSMT8/4 with CLUT (and CSM1 swizzle) at upload time into
+   RGBA8 Vulkan images, keyed by address and format. Track writes into GS memory so render-to-
+   texture effects (the feedback blur used by the stage intro, shadows) read the right image.
+5. **Depth.** GS depth is 24-bit or 32-bit integer with "greater-equal" tests. Use a reversed
+   float depth buffer and keep the game's ordering.
+6. **Frame.** Field rendering and half-pixel offsets are dropped: always render full progressive
+   frames (this is the "No Interlacing" cheat by construction).
+
+### 6.3 Stage B: where to go native
+
+* **Internal resolution and aspect.** Scale GS coordinates at the XYZ stage (the 2048,2048
+  offset and 4-bit fraction are known), so any resolution works under stage A. Widescreen
+  changes the projection in `SetView` and the clip tests (`stage_clip_and_draw`, `bInViewVolume*`,
+  `CheckDispUnit`), exactly where the widescreen cheat patches.
+* **2D layout.** HUD and menus are placed in 640x448 space. In widescreen, anchor HUD groups to
+  screen edges and keep full-screen backgrounds stretched or pillar-boxed (option).
+* **Models.** For interpolation (section 7) and for Musou Mix the renderer needs unit transforms
+  and skeleton poses as data, not as packets. Add a mesh path for stage geometry and unit models
+  that takes vertex/index buffers plus matrices, with the VU1 lighting re-written as a GLSL
+  vertex shader. Keep stage A for everything else.
+
+### 6.4 Libraries
+
+SDL3 (window, input, audio device), Vulkan through `volk`, Vulkan Memory Allocator, shaders in
+GLSL compiled to SPIR-V at build time, Dear ImGui for the developer overlay and the first version
+of the options and cheat menus. All are permissively licensed.
+
+## 7. Frame rate
+
+Facts: NTSC logic runs one tick per 1/60 s (item lifetime is 1,200 ticks for 20 s). Europe runs
+50 ticks per second and Koei converted 89 constants by hand (x5/6 timers, x1.2 speeds), some
+rounded by hand. Those 89 sites are a map of where time constants live, but they are only the
+ones Koei chose to convert, so they are not a complete list.
+
+**Recommendation: keep a fixed 60 Hz simulation and interpolate the picture.**
+
+1. The PC build always uses the NTSC constants (`DW2_REGION` JP or US), never the PAL ones.
+2. The frame loop accumulates real time and runs zero, one or more 60 Hz ticks per displayed
+   frame (cap at 4 to avoid a spiral after a stall).
+3. For display rates above 60, the renderer keeps the previous and current tick's camera, unit
+   root transforms and bone matrices, particle positions and 2D sprite positions, and draws a
+   blend between them. Camera cuts, teleports and newly spawned objects set a "snap" flag so they
+   do not smear. This needs the mesh path of section 6.3 for models; packets from stage A can be
+   interpolated only for the camera, which is already a large improvement.
+4. Options: 60 (exact), display rate with interpolation, and a tick-rate multiplier for a
+   "turbo/slow" modifier.
+
+A true variable time step is **not recommended**: cloth (`ClothObj`, `EulerClothObj` use fixed
+step integration), hit detection per tick, AI timers and the random number sequence all assume one
+tick, and a fixed tick keeps replays, comparison tests and any future netplay possible. If a
+native 120 Hz simulation is ever wanted, the route is to generalise `DW2_FRAMES`/`PAL_SCALE` into
+run-time scale factors and audit every per-tick constant, with the PAL build as a worked example.
+
+## 8. Sound and movies
+
+**Sound.** On PS2 the EE-side libraries (`kessound`, `koeiads`, `045_msnd`) send commands by
+SIF RPC to driver modules running on the IOP, which program the SPU2. The IOP modules are on the
+disc and are not part of the decomp.
+
+1. Phase 0 identifies the modules, the RPC numbers and the command layouts (the EE side is fully
+   matched, so the commands are known).
+2. Re-implement at the RPC boundary: `port/audio` receives the same command buffers and acts on
+   them. This keeps all game sound code unchanged.
+3. Mixer: 48 kHz, 48 voices, VAG ADPCM decode, SPU2 ADSR envelopes, pitch, per-voice volume and
+   pan, and reverb (start without reverb, add it after everything else is right).
+4. Streams (music, voice): decode the disc's ADPCM/PCM stream format from the VFS on a worker
+   thread with the same looping points.
+5. If music is sequenced on the IOP rather than streamed, the sequencer must be understood from
+   the driver module (read as assembly, non-matching). Phase 0 answers this; it is the main
+   unknown in the sound work.
+
+**Movies.** The game's MPEG path (`mpeg`, `libipu`, `playmov`, `videodec`, `audiodec`, `mpc`)
+is replaced whole. `port/movie` demuxes the `.PSS` stream, decodes MPEG-2 video with a library
+(FFmpeg's libavcodec, LGPL, or libmpeg2) into a texture and plays the audio track through
+`port/audio`. `057_movie`'s control flow (start, skip, end callback) stays.
+
+## 9. Input and saves
+
+* **Pad.** SDL gamepad mapped to the DualShock 2 layout the game reads, including analog sticks,
+  rumble, and pressure-sensitive buttons reported as full pressure. Keyboard and mouse get a
+  default map. Rebinding lives in the port's own settings, below `get_pad_data`.
+* **Saves.** `libmc` calls become file operations in `%APPDATA%\dw2port\saves\<region>\`. The
+  save payload format stays byte-identical, so an importer for PS2 save exports (`.psu`, `.max`,
+  PCSX2 `.ps2` cards) is a small tool. `050_memcard`'s screens stay, with waits shortened.
+* **Settings.** One `dw2port.toml` holds video, audio, input, options, modifiers and cheats.
+
+## 10. Options, modifiers and cheats
+
+The cheat inventory already names the function for nearly every effect. Each becomes a field in
+one `PortConfig` struct and a conditional at the named site.
+
+**How to write them without moving PS2 bytes.** Three macros, defined in a port header:
+
+* `PC_TUNE(original, field)`: the original constant on PS2, `g_cfg.field` on PC. Example: item
+  lifetime in `AppearUnitItem` and `BobjCont` becomes `PC_TUNE(1200, item_life_ticks)`.
+* `PC_ORIG_UNLESS(field, expr)`: plain `expr` on PS2; on PC, `expr` unless `g_cfg.field` is set.
+  This covers the many cheats that replace a load with a constant or skip one statement.
+* Anything larger is a PC-only block under `#if DW2_PLATFORM == DW2_PLATFORM_PC`, which the PS2
+  compiler never sees.
+
+Every such edit is proved exact for all five regions before it merges, like any header change.
+
+**Three tiers.**
+
+* **Options**: presentation and convenience. Always available, no effect on records.
+* **Modifiers**: change game balance or rules. Available from a "Modifiers" menu; results
+  screens show a mark when any is active.
+* **Cheats**: remove challenge or break rules. Behind a "Cheats" menu; while any is active,
+  unlock progress and records are not saved.
+
+**Classified now (clear cases).** Numbers are the `#` in the inventory.
+
+| Tier | Effects |
+|---|---|
+| Options | Widescreen/FOV (8, 9; one aspect + one FOV setting), draw distance (4), max units drawn (5), no distance-based model removal (6), no black bars in events (7), higher camera angle (10), stage intro blur fix (11), no HUD (12), health-bar style (13), Name/Life always on (14), L1 camera centre while fighting (17), skip logos and events (22), no idle demo timer (23), hit sparks for CPU (25), no item glow (27), officers on minimap (28), allied health bars (33), disable meet/defeat events (31), restore He Jin meet event (32), "Defeated" message and CPU-only messages (60, 61), anti-air bug fix (46), skip movies (378). No Interlacing (3) is always on by design |
+| Modifiers | Aggressive AI v2 (36), higher AI level (37), AI full musou (38), scaling override (39), scaling as if Musou cleared (40), Very Hard (41), AI attacks instead of walking (44), officers get more KOs (45), better archers (47), AI full strings (53), the old "more offensive / defensive / frenzy / super challenge" set (364, 370, 379-381, 473), enemy troops use musou on any difficulty (393), bodyguards get horses (389) |
+| Cheats | Infinite health and infinite musou (all 64 per-stage codes become two switches, player and optionally allies), musou any time (371), musou stays full (450), infinite arrows (429), enemies don't attack (384), idiot AI (397), deactivate troops (377), forced health drops (382, 383, 385, 386, 390-392, 394), alter button attacks (369), image and fighting-style swaps (372, 375), all special troop events (366), moon jump (466), "game thinks you're an AI" (395) |
+| Dropped | Master code (467), unconverted "Infinite Health" (432), weather 6 and 7 (author marks unusable), duplicates |
+
+Mutual exclusions from the inventory carry over: CPU juggle vs player juggle; Aggressive AI v2
+contains 37, 39, 53, 47 and 46.
+
+**Waiting on Daniel.** These change gameplay but read like quality-of-life or restoration, so
+they could be options, modifiers or cheats. My suggested tier is in brackets.
+
+1. Disable turnlock (15) [modifier]
+2. Disable musou pause (16) [option]
+3. Ride through inaccessible areas on horse (18) [cheat]
+4. Pick up items while mounted (19) [option]
+5. Infinite time limit (20) [modifier]
+6. No knockdown damage, prevents KO steal (21) [option]
+7. Items last 60 seconds (24) [option]
+8. CPU juggle / player juggle for everyone (29, 30) [modifier]
+9. No item use after standing up (35) and rebalanced CPU inventory (34) [modifier]
+10. Army advance (48), officers and guards do not retreat (42, 49) [modifier]
+11. Reveal hidden units from the start (50) [modifier]
+12. Gates never stop / everyone resurrects from gates (51, 52) [modifier]
+13. Disable guard breaking (43) [modifier]
+14. The "CPU features" group for the player: AI walk (54), CPU guards (55, 367), bodyguard
+    formation (56), walk through gates (57), some CPU features (58), player can be knocked down
+    (59), CPU stats (62) [56 and 59 modifiers, the rest cheats]
+15. Play as non-playable characters (226 choices), bodyguard customiser (model 39, motion 24),
+    weather changer (6 usable) [an "Extras" menu treated as modifiers, with the save warning
+    removed by never writing the override into the save]
+16. Character select and stage select unlocks (373, 396, 470) [cheats]
+
+Also to confirm: whether cheats should block saving of unlocks and records at all.
+
+## 11. Testing the port against the original
+
+The PS2 build is exact, so an emulator running the original disc is the reference.
+
+1. **Unit comparisons.** For pure functions (VU0 instruction forms, `sceVu0*`, the four game
+   assembly functions, VU1 programs, texture decode), run random inputs through both and compare
+   results bit for bit.
+2. **Replay comparison.** Record pad input per tick from a fixed start (same save, same stage,
+   same seed). Run it in the PC build and in the emulator and compare a per-tick digest of unit
+   positions, HP, the random seed and the KO count, read from the emulator through its memory
+   interface. Float differences will make long runs drift; use windows of a few hundred ticks.
+3. **Screenshot comparison.** At 640x448 with enhancements off, compare frames against emulator
+   software-renderer output with a tolerance.
+4. **Soak.** Unattended battles with scripted input under sanitizers.
+5. The five-region proof keeps running on every shared-source change.
+
+## 12. Musou Mix: what the DW2 port must do now
+
+The requirement "each character keeps the look and feel of its source game" decides the
+architecture: a visiting character is not converted into the host game's systems. It runs **its
+own game's code** for movement, attacks, animation, cloth and effects, and is drawn with **its
+own game's materials**, inside a world the host game provides.
+
+### 12.1 Shape
+
+* **Mix host** (shared, built once): process, window, Vulkan device and frame graph, audio
+  device and mixer, input, VFS with one mount per game, settings, saves, the options/modifier/
+  cheat framework. Everything in `port/` except the PS2 service re-implementations.
+* **Game module** (one per game, built from that game's decomp): its simulation tick, its unit
+  and character code, its asset loaders, its material shaders. DW2 is the first module.
+* **Two roles a module can play.** *Stage provider*: geometry, collision, lights, fog, weather,
+  enemy population, objectives, camera rules. *Character provider*: one playable or AI character
+  given a world to stand in.
+
+### 12.2 The seam between a character and its world
+
+A character's code asks its world a small set of questions and tells it a small set of things:
+
+* asks: ground height and walls at a position, targets in range, pad or AI command, light and
+  fog environment, time step
+* tells: pose and draw items, effect draw items, sound events, attack volumes with damage
+  descriptors, its own hurt volumes, camera hints
+* receives: hit results (damage, reaction class, launch vector), status changes, KO
+
+In DW2 the code on the character side of this seam is mostly `010_motion`, `026_unitalgo`,
+`028_attack`, `029_effect`, `033_locus`, `034_horse`, `055_weapon`; the world side is
+`019_stage2`/`020_stage`, `036_collisionf`, `016_comalgo`, `027_grpalgo`, `004_view`,
+`025_dispunit`. **Action for the DW2 port:** during phases 3 to 7, do not add PC code that
+reaches across this line directly, and write down each cross-line call found (phase 0 can list
+them from the link map). Do not refactor yet; just keep the line visible.
+
+### 12.3 Translation tables between games
+
+* **Space.** A unit-length factor per game (DW2 world units to metres) and axis convention.
+* **Time.** Each module keeps its own fixed tick (DW2 60 Hz). The host steps each module by
+  accumulator and interpolates for display (section 7 is therefore a Mix requirement too).
+* **Damage and health.** A per-game mapping from native attack power and HP to a common scale
+  and back, so a DW2 character's hits mean something to a HW:DE enemy.
+* **Hit reactions.** A common list (flinch, stagger, launch, knockdown, guard break, grab) with
+  each game mapping its own reactions in and out.
+* **Light.** The host stage publishes a light/fog/shadow block. Each game's materials consume it:
+  DW2's lighting (the VU1 programs re-written as shaders, section 6.3) takes the host's
+  directional lights and ambient; later games' translated shaders take the same block.
+
+### 12.4 Technical requirements this places on the DW2 port
+
+1. **64-bit** before any second module (section 5.1).
+2. **Symbol isolation.** Each game module is its own DLL (`dw2.dll`), so two games' globals and
+   function names cannot collide and each keeps its singletons.
+3. **A renderer API that is not PS2-shaped.** By phase 8 the host accepts mesh + material + pose
+   draw items; the GS packet interpreter becomes a DW2-private back end for 2D and effects.
+4. **Host-owned services.** Window, audio device, input and files are never opened by a module.
+5. **Per-module registration** of options, modifiers and cheats with the host menu.
+
+### 12.5 Later games and prior-art tools
+
+Later Koei Tecmo games share engine formats (G1M models, G1T textures, G1A/G2A animations,
+archive containers), so tooling written for one helps the next. The three tools named for this
+project are format references and offline inspectors (roles as understood today; confirm each
+when that work starts):
+
+* **fdata_dump**: unpacks the large archive containers of recent titles.
+* **Cethleann**: a library and tool set for the engine's formats (models, textures, audio,
+  archives).
+* **Project-G1M**: a model/animation importer for G1M-family files.
+
+Use them to inspect assets and to check our understanding; at run time each module should load
+assets with its own game's loaders from its decomp wherever those exist, because that is what
+keeps "look and feel". Titles whose only decomp target is a stripped PC executable (OP PW3,
+WO4U) are a much harder matching problem and need their own plan; nothing in the DW2 port
+depends on them.
+
+Legal position for the whole project: no game code output or assets are distributed; every user
+supplies their own copy of each game.
+
+## 13. Open decisions
+
+Recommended answers are stated; under the standing approval they are taken unless Daniel says
+otherwise. Items marked **ask** have no clear recommendation or need an explicit yes.
+
+| # | Decision | Recommendation |
+|---|---|---|
+| 1 | Base region for the PC build | US first (English, and the cheat table addresses are US), JP second from the same tree; EU/FR/DE text later as language packs; never the PAL timing |
+| 2 | 32-bit first or 64-bit from the start | 32-bit first, 64-bit in phase 8 |
+| 3 | Renderer boundary | Packet interpreter first, native mesh path later |
+| 4 | Frame-rate method | Fixed 60 Hz tick with interpolation |
+| 5 | PC compiler | clang (clang-cl), CMake, SDL3, volk, VMA, Dear ImGui |
+| 6 | Data decomp before the port | Yes, JP and US `.data`/`.rodata`/`.sdata`; debug sections stay copied |
+| 7 | Where port code lives | `port/` in this repository |
+| 8 | Cheat tiers for the 16 items in section 10 | **ask** |
+| 9 | Approvals in section 1 (toolchain install and builds, disc extraction, emulator reference) | **ask**, each when its phase starts |
+| 10 | Whether cheats block saving records | **ask** (suggested: yes) |
+
+## 14. First three work items
+
+1. Phase 0 inventories (reading only; needs the disc-extraction approval for step 1).
+2. Phase 1 data sections for JP, then US.
+3. Phase 2 portability headers, proved exact, ending in a clean syntax-only PC compile (the first
+   step that needs the toolchain approval).
