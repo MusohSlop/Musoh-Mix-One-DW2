@@ -1,0 +1,8 @@
+{
+ "region": "eu",
+ "title": "Dynasty Warriors 2 (Europe, English)",
+ "elf": "inputs/extracted/SLES_500.57",
+ "sha256": "189d8b4713341b0226da3edf9a4efc0fd82f327e55ed83f5186e246adf994b7c",
+ "define": "DW2_REGION=2",
+ "parent": "us"
+}

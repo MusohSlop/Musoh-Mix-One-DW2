@@ -15,6 +15,9 @@
  "functions_us": [
   "0x2c1c48"
  ],
+ "functions_eu": [
+  "0x2c1de8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: 15-quad strip variant of GSPRM_InitGourTexPacket (US 0x2c1c48); GSPRM_InitGourTexPacket's profile"

@@ -12,7 +12,7 @@ typedef struct FontSlots {
 typedef struct BriefingBuf {
     unsigned char pad0[0x3ec0 - BRI_SHIFT];
     FontSlots fonts;            /* 0x3ec0 (US 0x3e20) */
-    unsigned char pad4050[0x6a18 - (0x4050 - BRI_SHIFT)];
+    unsigned char pad4050[0x6a18 + BRI_TAIL - (0x4050 - BRI_SHIFT)];
     int text_slots[8];          /* 0x6a18 */
 } BriefingBuf;
 

@@ -1,7 +1,7 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
 extern unsigned OFontSize[3];
-struct Option63 {unsigned char pad[0x38db0];int kind,handle;};
+struct Option63 {unsigned char pad[OC_OFS(0x38db0)];int kind,handle;};
 extern struct Option63 *ocp;
 extern void KPutsStbSet(int,int),KWindowPos(int,int),KWindowSize(int,int),KWindowMCol(int),KWindowFCol(int),KWindowSetCentering(int),KWindowMojiSize(OC_MOJI_PARAMS),KPutsPlconClear(int),KPutsStandard(void);
 #if DW2_REGION >= DW2_REGION_US

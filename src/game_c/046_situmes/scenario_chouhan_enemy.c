@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 void scenario_chouhan_enemy(void)
 {
@@ -74,7 +80,7 @@ void scenario_chouhan_enemy(void)
     if (!algo_buff.flag[5]) {
         group = &group_info[1][0];
         if ((group->map_x == 12 && group->map_y == 6) || check_dead_for_leader_down(&group_info[0][2])
-            || check_dead_for_leader_down(&group_info[0][3]) || maindata.time >= 36000) {
+            || check_dead_for_leader_down(&group_info[0][3]) || maindata.time >= FR(36000)) {
             algo_buff.flag[5] = 1;
             situ_push_message(128, 0, 0, 0, 0);
             index = situ_push_message_index(272, 0, 0, 37500.0f, 75000.0f);

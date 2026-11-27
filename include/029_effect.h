@@ -1,7 +1,20 @@
 #ifndef DW2_029_EFFECT_H
 #define DW2_029_EFFECT_H
 #include "ee_macros.h"
+#include "region.h"
 /* effect.c (029_effect.c): billboard sheet effects. Layout from set_sheet_obj / draw_sheet. */
+
+/* SLES_500.57: 50 Hz (frame counts 5/6, per-frame steps 6/5, exact European float literals) and a 512-line
+   screen (draw_sheet clips y to 2048 +- 128, the 448-line builds to 2048 +- 112). */
+#if DW2_REGION >= DW2_REGION_EU
+#define EFFECT_HZ(ntsc, pal) (pal)
+#define SHEET_CLIP_YMIN 1920.0f
+#define SHEET_CLIP_YMAX 2176.0f
+#else
+#define EFFECT_HZ(ntsc, pal) (ntsc)
+#define SHEET_CLIP_YMIN 1936.0f
+#define SHEET_CLIP_YMAX 2160.0f
+#endif
 
 typedef unsigned int u32;
 typedef unsigned long long u64;

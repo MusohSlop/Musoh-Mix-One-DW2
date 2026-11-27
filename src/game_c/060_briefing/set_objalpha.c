@@ -7,7 +7,7 @@ typedef struct BriefingBuf {
     float obj_alpha[30];        /* 0x64c8 */
     unsigned char pad6540[0x6674 - 0x6540];
     int select[2];              /* 0x6674 */
-    unsigned char pad667c[0x6720 - 0x667c - BRI_MID];
+    unsigned char pad667c[0x6720 - 0x667c - BRI_MID + BRI_TAIL];
     int state[24];              /* 0x6720 */
     unsigned char pad6780[0x69b8 - 0x6780];
     int group[24];              /* 0x69b8: group_info index per general */

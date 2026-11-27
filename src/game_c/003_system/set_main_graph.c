@@ -1,3 +1,14 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_RES_V 256
+#else
+#define DW2_RES_V 216
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_GS_MODE 3
+#else
+#define DW2_GS_MODE 2
+#endif
 #include "003_system.h"
 #include "194_graphdev.h"
 
@@ -12,13 +23,13 @@ extern void init_texture_buffer(void);
 void set_main_graph(void)
 {
     gResH = 640;
-    gResV = 216;
+    gResV = DW2_RES_V;
     gInterraceMode = 1;
     gpDBuffPtr = (Config *)((int)&gDBuff | 0x20000000);
     gResV_div = (gInterraceMode ^ 1) ? 1 : 2;
     gScreenX = 0x800 - gResH / 2;
     gScreenY = 0x800 - gResV / 2;
-    sceGsResetGraph(0, 1, 2, gInterraceMode);
+    sceGsResetGraph(0, 1, DW2_GS_MODE, gInterraceMode);
     sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, 2, gResH, gResV, 2, 50, 1);
     {
         sceGsDBuffDc *buffer = (sceGsDBuffDc *)gpDBuffPtr;

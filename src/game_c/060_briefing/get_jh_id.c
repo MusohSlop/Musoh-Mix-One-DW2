@@ -1,4 +1,6 @@
 /* briefing.c: get_jh_id (step to the next selectable general) */
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 typedef unsigned char u8;
 
 typedef struct GroupDef { u8 pad0[16]; u8 alive; } GroupDef;
@@ -10,7 +12,7 @@ typedef struct MainData {
     u8 debug;                   /* 0x3e38 */
 } MainData;
 typedef struct BriefingBuf {
-    u8 pad0[0x66a8];
+    u8 pad0[0x66a8 + BRI_TAIL];
     int leader[2];              /* 0x66a8 */
 } BriefingBuf;
 

@@ -4,7 +4,7 @@ typedef unsigned long long u64;
 struct Packet617{u64 word[16];};
 struct Frame617{unsigned char prefix[0x800];struct Packet617 packet[8];};
 struct Message617{int value,previous,handle;};
-struct Option617{unsigned char pad[0x35180];struct Frame617 frame[2];unsigned char gap[0x23f4];unsigned tick;unsigned char gap2[0xac + OC_GROW];struct Message617 message[8];};
+struct Option617{unsigned char pad[OC_OFS(0x35180)];struct Frame617 frame[2];unsigned char gap[0x23f4];unsigned tick;unsigned char gap2[0xac + OC_GROW];struct Message617 message[8];};
 extern struct Option617 *ocp;
 extern int Kajyuu(int,int,int,int);
 extern int KPutsPlRGBSet(int,int,int,int);

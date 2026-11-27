@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/029_effect/set_charge_part.bindings.json",
+ "functions": [
+  "0x246968"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "migrated_from": "sdk:slot-C/C338_partnew.check.json"
+}

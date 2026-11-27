@@ -1,9 +1,15 @@
 #include "053_ending.h"
 #include "069_setprim.h"
 
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)    /* 50 Hz frame counts */
+#else
+#define FR(n) (n)
+#endif
+
 enum {
-    STILL_FADE_FRAMES = 60,
-    STILL_HOLD_FRAMES = 120,
+    STILL_FADE_FRAMES = FR(60),
+    STILL_HOLD_FRAMES = FR(120),
     STILL_FADE_OUT_START = STILL_FADE_FRAMES + STILL_HOLD_FRAMES,
     STILL_OPAQUE = 128
 };
@@ -28,7 +34,7 @@ void still_anime(int frame, unsigned int sequence_time, unsigned int index)
         fade_in_frames = STILL_FADE_FRAMES;
         if ((unsigned)elapsed < STILL_FADE_FRAMES)
             alpha = Kajyuu(0, fade_in_frames - elapsed, STILL_OPAQUE, elapsed);
-        else if ((unsigned)(elapsed - STILL_FADE_FRAMES) < 120)
+        else if ((unsigned)(elapsed - STILL_FADE_FRAMES) < FR(120))
             alpha = STILL_OPAQUE;
         else {
             int fade_elapsed = elapsed - STILL_FADE_OUT_START;

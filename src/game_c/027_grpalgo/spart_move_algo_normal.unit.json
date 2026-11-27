@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-A/artifacts/slot_A236_bindings.json"
+ ],
+ "functions": [
+  "0x23b3a8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:A/slot_A236@991111-01+as991111-01.G8.c.R+slot_A236_bindings",
+ "bindings": "src/game_c/027_grpalgo/spart_move_algo_normal.bindings.json"
+}

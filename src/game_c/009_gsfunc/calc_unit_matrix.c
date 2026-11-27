@@ -2,6 +2,16 @@
    Loop 4 counts up in the source: loop.c reverses it and leaves a dead final value for i after the last loop, so
    the function ends in a leaf block and haifa's find_rgns schedules every block on its own (no interblock motion). */
 #include "ee_macros.h"
+#include "region.h"
+/* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
+   times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
+#ifndef PAL_SCALE
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
+#endif
 
 #define CU_FRAME (*(int *)0x70003ffc)
 #define CU_PI 3.1415927f
@@ -18,7 +28,7 @@
     dist = ee_vu0_sqrt(dx_ * dx_ + dz_ * dz_); \
     if (dist < 1.0f) m->dir = m->coord.angles[0]; \
     else m->dir = ee_vu0_atan2(dx_, dz_); \
-    m->velocity = CU_MAX(CU_MIN(dist,12.0f),4.0f); \
+    m->velocity = CU_MAX(CU_MIN(dist,PAL_SCALE(12.0f)),PAL_SCALE(4.0f)); \
     if (dist == 0.0f) dist = 1.0f; \
     frame_ = m->frame; \
     m->coord.trans[0] += from[0] * 20.0f / dist; \
@@ -248,7 +258,7 @@ void calc_unit_matrix(void)
                 hit[3] = 1.0f;
                 EINF_SetBan(hit, 1);
             } else if (*m->flags & 0x400) {
-                if (m->velocity >= 14.0f) {
+                if (m->velocity >= PAL_SCALE(14.0f)) {
                     float ref, dir;
                     no = *m->flags & 0x1000000 ? 40 : 39;
                     set_motion(0.0f, no, m);

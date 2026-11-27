@@ -30,7 +30,7 @@ void OptionMCardLoop(int frame,int mode)
         done=MemoryCardProcess(card_mode);
         OptionAnimeBackElastic(frame);
         OptionAnimeCommandMsg(frame);
-        (*(int *)(ocp+0x38d74))++;
+        (*(int *)(ocp+OC_OFS(0x38d74)))++;
         OptionVifTrans(frame);
         InpYNVifTrans(frame);
         KPutsVifTrans();

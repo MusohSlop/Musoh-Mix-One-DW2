@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "0",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [],
+ "functions": [
+  "0x297fc0",
+  "0x29ad40",
+  "0x2a9a48",
+  "0x2a9c08",
+  "0x2a9c38",
+  "0x2ab298"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:D/slot_D02@991111+as991111.G0.c"
+}

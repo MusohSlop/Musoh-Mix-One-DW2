@@ -1,9 +1,11 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef unsigned int u32;
 typedef struct {int unused,id,x,y,width,height;unsigned short type,special;} Command;
 typedef struct {Command main,sub[7];} Row;
 typedef struct {Command title;Row rows[8];} Menu;
 extern Menu ost[8];
-typedef struct {char prefix[0x38d74];int frame,previous,menu,next;u32 row;int history[15];u32 state;int timer;} Option;
+typedef struct {char prefix[OC_OFS(0x38d74)];int frame,previous,menu,next;u32 row;int history[15];u32 state;int timer;} Option;
 extern Option *ocp;
 extern void OptionSetAnimeCommandFade(int,int,int,int),OCommandMsgSetAnime(int,int,int,int,int,int,int),OCommandMsgOnOff(int,int,int,int,int);
 static inline int OldId(int menu,u32 row){int id;if(menu>=8||row>=8)return 97;if(menu==0)id=ost[0].rows[row].main.id;else id=ost[menu].title.id;return id+97;}

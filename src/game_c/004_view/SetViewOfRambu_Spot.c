@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define RS_SPIN 0.0761598274f
+#else
+#define RS_SPIN 0.083775803f
+#endif
 #include "004_view.h"
 
 int SetViewOfRambu_Spot(const ViewVec *effect_origin, const ViewVec *actor_rotation, int enable)
@@ -62,7 +68,7 @@ int SetViewOfRambu_Spot(const ViewVec *effect_origin, const ViewVec *actor_rotat
                 dst = &StackView[index];
                 COPY_VIEW(dst, &GameView);
                 StackViewID = index + 1;
-                view->fb0 = 0.083775803f;
+                view->fb0 = RS_SPIN;
                 view->fac = 500.0f;
                 view->pos.v.y = view->v70.v.y - 30.0f;
                 view->mode = 105;

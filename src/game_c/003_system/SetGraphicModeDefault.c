@@ -1,0 +1,30 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_RES_V 256
+#else
+#define DW2_RES_V 216
+#endif
+typedef unsigned long long u64;
+extern int sceGsSyncPath(int,int);
+void WaitLoadImage(void) {sceGsSyncPath(0,0);}
+extern void SetGraphicMode(int,int,int,int),msSeOff(int);
+void SetGraphicModeDefault(void) {SetGraphicMode(640,DW2_RES_V,2,1);}
+void IntoBriefingPlayer(void) {msSeOff(0);}
+unsigned int get_attack_se(unsigned short se) {return se;}
+typedef struct ModelData {unsigned char unknown[32];} ModelData;
+extern ModelData gModelData[39];
+ModelData *GetModelData(int index) {return &gModelData[index];}
+void UnlinkList(unsigned short *list) {*list=3;}
+int SetTest(u64 *p,u64 test) {p[1]=0x47;p[0]=test;return 4;}
+typedef struct FogInfo {float unknown[2];float near_value,far_value;float unknown_tail[2];} FogInfo;
+extern FogInfo Fog_inf;
+void set_fog_param(float near_value,float far_value) {Fog_inf.near_value=near_value;Fog_inf.far_value=far_value;}
+void get_fog_param(float *near_value,float *far_value) {*near_value=Fog_inf.near_value;*far_value=Fog_inf.far_value;}
+typedef struct PlayerData {unsigned char unknown0[0x12];short arrow_count;unsigned char unknown1[0x10];void *motion;unsigned char unknown2[8];} PlayerData;
+extern PlayerData gPlayerData;
+int check_player_arrow(void) {return gPlayerData.arrow_count>0;}
+extern void sceVu0TransMatrix(void *,void *,void *);
+void TransMatrix(void *matrix,void *translation) {sceVu0TransMatrix(matrix,matrix,translation);}
+extern unsigned char part_convP[80];
+extern void *memset(void *,int,unsigned int);
+void clear_part_convP(void) {memset(part_convP,0,80);}

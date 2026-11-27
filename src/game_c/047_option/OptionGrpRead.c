@@ -3,7 +3,7 @@
 typedef unsigned long long u64;
 typedef struct Model87 {u64 texture;char pad[24];} Model87;
 typedef struct Motion87 {char pad[0x40];float position[4],rotation[4];char tail[0x190];} Motion87;
-typedef struct Option87 {char pad[0x36980];Model87 model;Motion87 motion;char draw[0x21d8];int mode;} Option87;
+typedef struct Option87 {char pad[OC_OFS(0x36980)];Model87 model;Motion87 motion;char draw[0x21d8];int mode;} Option87;
 extern Option87 *ocp;
 extern int OptionGrp[5],gGameMode;
 extern u64 *gulTexData,bg1_tex0,bg2_tex0,bg3_tex0,bg4_tex0;

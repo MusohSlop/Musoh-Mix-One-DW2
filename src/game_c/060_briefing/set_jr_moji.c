@@ -1,5 +1,7 @@
 /* briefing.c: set_jr_moji (general name labels, pushed apart vertically) */
 #include "region.h"
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 typedef struct FontSlots {
     int handles[50];
     int used[50];
@@ -20,7 +22,7 @@ typedef struct BriefingBuf {
     FontSlots fonts;            /* 0x3e20 */
     unsigned char pad3fb0[0x62d0 - 0x3fb0];
     JrPos pos[3];               /* 0x62d0 */
-    JrRect rect[44];            /* 0x6300 */
+    JrRect rect[44 + BRI_TAIL / 8]; /* 0x6300 (EU: 256-byte text buffers) */
     char *text[3];              /* 0x6460 */
     unsigned char pad646c[0x6694 - 0x646c];
     int count;                  /* 0x6694 */

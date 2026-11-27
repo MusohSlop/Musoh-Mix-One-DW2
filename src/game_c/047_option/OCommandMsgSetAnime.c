@@ -5,7 +5,7 @@ typedef struct Animation92 {int enabled,type,x0,y0,x1,y1,half,pad,duration,time;
 typedef struct Message92 {int pad[2],packet;Animation92 fade,move;struct Message92 *next;} Message92;
 typedef struct Packet92 {char pad[8];u64 alpha;char gap[16];unsigned short x,y;} Packet92;
 typedef struct FullPacket92 {char pad[0x20];Packet92 data;char tail[0x48];} FullPacket92;
-typedef struct Option92 {char header[0x140];FullPacket92 packet[2][754];char gap[0x3d70 + OC_GROW];struct {Message92 *head;int other;} message[173];} Option92;
+typedef struct Option92 {char header[0x140];FullPacket92 packet[2][OC_PACKETS];char gap[0x3d70 + OC_GROW];struct {Message92 *head;int other;} message[173];} Option92;
 extern Option92 *ocp;
 extern unsigned int OFontSize[3];
 extern int gScreenX,gScreenY,gResV_div;

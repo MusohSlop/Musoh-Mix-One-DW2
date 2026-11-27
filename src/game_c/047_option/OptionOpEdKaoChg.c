@@ -15,7 +15,7 @@ typedef struct OpeningCast {
 } OpeningCast;
 
 typedef struct OptionOpening {
-    unsigned char prefix[(0x38ea4 + OC_GROW)];
+    unsigned char prefix[OC_OFS(0x38ea4 + OC_GROW)];
     unsigned int mode, group;
     int previous_group;
     unsigned int position;

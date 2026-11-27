@@ -1,5 +1,11 @@
 /* mainknj.c: MKNJ_DrawName. */
 #include "ee_macros.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU /* 50 Hz: 3 s name fade */
+#define MKNJ_FADE_T 150
+#else
+#define MKNJ_FADE_T 180
+#endif
 #include "009_gsfunc.h"
 #include "069_setprim.h"
 #include "072_mainknj.h"
@@ -29,11 +35,32 @@ typedef struct MknjIcon {
     u64 padc8;
 } MknjIcon;
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: the name is drawn per letter, up to 15 16x28 cells from the ASCII atlas (GSPRM_InitGourTexPacket_EXT),
+   each letter its own TEX0/PRIM and four vertices (112 bytes); 2672 bytes per plate. */
+typedef struct MknjLetter {
+    u64 tex0;
+    u64 prim;
+    GsprmGourTexVtx v[4];       /* 0x10 */
+} MknjLetter;
+
+typedef struct MknjNameText {
+    GsprmEnv env;
+    MknjLetter letter[15];      /* 0x90 */
+} MknjNameText;
+
+typedef struct MknjNamePacket {
+    u64 tag[2];
+    MknjNameText name;          /* 0x10 */
+    MknjIcon icon[4];           /* 0x730 */
+} MknjNamePacket;
+#else
 typedef struct MknjNamePacket {
     u64 tag[2];
     GsprmGourTexPacket name;    /* 0x10 */
     MknjIcon icon[4];           /* 0x110 */
 } MknjNamePacket;
+#endif
 
 typedef struct MknjCharInfo {
     u8 pad0[12];
@@ -74,6 +101,11 @@ extern MknjFog Fog_inf;
 extern sceVif1Packet gVif1Packet[2];
 
 extern void GetViewRot(float *);
+#if DW2_REGION >= DW2_REGION_US
+extern unsigned char *chara_name[256];
+extern char mojimember[3][48];
+extern int ToUpper(int);
+#endif
 
 #define MKNJ_DBUF (*(int *)0x70003ffc)
 #define H(n) r.h[(n) * 2]
@@ -97,6 +129,260 @@ static __inline__ void ProjectName(int *iv, float (*screen)[4])
         sceVu0FTOI4Vector(iv, v);
 }
 
+#if DW2_REGION >= DW2_REGION_US
+static __inline__ unsigned int MojiIndex(int ch)
+{
+    char c = ToUpper(ch);
+    unsigned int j;
+
+    for (j = 0; j < 48; j++)
+        if (c == mojimember[2][j])
+            break;
+    if (j >= 48)
+        j = 47;
+    return j;
+}
+
+/* The original forms each letter address as (k * 112 + nt) + 144: the product first, then nt, then the offset of
+   letter[] (integer arithmetic gives that order; &nt->letter[k] adds nt + 144 first). */
+#define LETTER(nt, k) ((MknjLetter *)((k) * 112 + (int)(nt) + 144))
+
+void MKNJ_DrawName(void)
+{
+    sceVu0FVECTOR rot;
+    sceVu0FVECTOR pos;
+    sceVu0IVECTOR iv;
+    MknjRect r;
+    sceVu0FMATRIX rotm;
+    sceVu0FMATRIX local;
+    sceVu0FMATRIX screen;
+    u64 tex0[2];
+    MknjTex *tex;
+    int player;
+    float (*lm)[4];
+    int i, m1;
+
+    if (gGameMode & 0x802)
+        return;
+    player = maindata.player->kind;
+    GetViewRot(pos);
+    {
+        float rx = pos[0], ry = pos[1];
+
+        rot[3] = 1.0f;
+        rot[0] = rx;
+        rot[1] = ry;
+        rot[2] = 0.0f;
+        ee_unit_matrix(rotm);
+        ee_vu0_rot_matrix_z(rotm, rotm, rot[2]);
+        ee_vu0_rot_matrix_x(rotm, rotm, rx);
+        ee_vu0_rot_matrix_y(rotm, rotm, ry);
+    }
+    lm = local;
+    {
+        u64 base = sprt_tex0 & 0xfff8001fffffffffULL;
+
+        tex0[0] = base | ((gulClutData[516] >> 6) << 37);
+        tex0[1] = base | ((gulClutData[520] >> 6) << 37);
+    }
+    for (i = 0; i < 28; i++) {
+        int dbuf = MKNJ_DBUF;
+        MknjChar *cd = &gDData[i];
+        MknjNamePacket *pkt = &MKNJ_NamePkt[dbuf][i];
+        MknjCharInfo *info;
+        GsCoord *coordinates;
+        GsCoord *nameCoord;
+        float (*world)[4];
+        float *trans;
+        unsigned char *s;
+        MknjNameText *nt;
+        int alpha, t, k;
+
+        m1 = -1;
+        if (!cd->active)
+            continue;
+        info = cd->info;
+        if (info->kind == player && !info->color)
+            continue;
+        tex = &MKNJ_Tex[info->kind];
+        coordinates = cd->coordinates;
+        if (!coordinates)
+            continue;
+        nameCoord = &coordinates[11];
+        if (!nameCoord)
+            continue;
+        world = nameCoord->workm[dbuf];
+        if (!world)
+            continue;
+        trans = world[3];
+        if (!trans)
+            continue;
+        pos[0] = trans[0];
+        pos[1] = trans[1] - 40.0f;
+        pos[2] = trans[2];
+        pos[3] = 1.0f;
+        sceVu0TransMatrix(lm, rotm, pos);
+        sceVu0MulMatrix(screen, GsWSMATRIX, lm);
+        if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, &pos, 1))
+            continue;
+        ProjectName(iv, screen);
+        s = chara_name[info->kind % 256];
+        alpha = (iv[3] + 1) / 2;
+        nt = &pkt->name;
+        for (k = 0; k < 15; k++, s++) {
+            if (k >= tex->width) {
+                MknjLetter *l = LETTER(nt, k);
+
+                l->v[0].xyz.x = 0;
+                l->v[0].xyz.y = 0;
+                l->v[0].xyz.z = 0;
+                l->v[1].xyz.x = 0;
+                l->v[1].xyz.y = 0;
+                l->v[1].xyz.z = 0;
+                l->v[2].xyz.x = 0;
+                l->v[2].xyz.y = 0;
+                l->v[2].xyz.z = 0;
+                l->v[3].xyz.x = 0;
+                l->v[3].xyz.y = 0;
+                l->v[3].xyz.z = 0;
+            } else if (info->kind >= 200
+                || (!MKNJ_NameDisp && (info->kind == 127 || (t = cd->timer) > MKNJ_FADE_T))) {
+                MknjLetter *l = LETTER(nt, k);
+
+                l->v[0].xyz.x = 0;
+                l->v[0].xyz.y = 0;
+                l->v[0].xyz.z = 0;
+                l->v[1].xyz.x = 0;
+                l->v[1].xyz.y = 0;
+                l->v[1].xyz.z = 0;
+                l->v[2].xyz.x = 0;
+                l->v[2].xyz.y = 0;
+                l->v[2].xyz.z = 0;
+                l->v[3].xyz.x = 0;
+                l->v[3].xyz.y = 0;
+                l->v[3].xyz.z = 0;
+            } else {
+                int *c;
+                unsigned int j;
+                u64 a;
+                MknjLetter *l, *m;
+
+                if (!MKNJ_NameDisp && t > MKNJ_FADE_T - 32) {
+                    /* FAKEMATCH: alpha = (180 - t) * alpha / 32 with the sign test against a loop-wide -1 (m1),
+                       which the original keeps as a spilled loop constant (as in the Japanese body). */
+                    int mm = (MKNJ_FADE_T - t) * alpha, n = mm + 31;
+
+                    if (m1 < mm)
+                        n = mm;
+                    alpha = n >> 5;
+                }
+                r.i[0] = iv[0] + k * 256;
+                r.i[5] = iv[1];
+                r.i[4] = r.i[0] + 256;
+                r.i[1] = iv[1] - 448 / gResV_div;
+                l = LETTER(nt, k);
+                l->v[0].xyz.x = H(0);
+                l->v[0].xyz.y = H(1);
+                l->v[0].xyz.z = iv[2];
+                l->v[1].xyz.x = H(4);
+                l->v[1].xyz.y = H(1);
+                l->v[1].xyz.z = iv[2];
+                l->v[2].xyz.x = H(0);
+                l->v[2].xyz.y = H(5);
+                l->v[2].xyz.z = iv[2];
+                l->v[3].xyz.x = H(4);
+                l->v[3].xyz.y = H(5);
+                l->v[3].xyz.z = iv[2];
+                j = MojiIndex(*s);
+                m = LETTER(nt, k);
+                a = (u64)alpha << 24;
+                r.i[0] = j % 8 * 32 + 1;
+                r.i[1] = j / 8 * 32 + 1;
+                r.i[4] = j % 8 * 32 + 31;
+                r.i[5] = j / 8 * 32 + 31;
+                m->v[0].uv.u = H(0) << 4;
+                m->v[0].uv.v = H(1) << 4;
+                m->v[1].uv.u = H(4) << 4;
+                m->v[1].uv.v = H(1) << 4;
+                m->v[2].uv.u = H(0) << 4;
+                m->v[2].uv.v = H(5) << 4;
+                m->v[3].uv.u = H(4) << 4;
+                m->v[3].uv.v = H(5) << 4;
+                m->v[0].rgbaq = (m->v[0].rgbaq & 0xffffffff00ffffffULL) | a;
+                m->v[1].rgbaq = (m->v[1].rgbaq & 0xffffffff00ffffffULL) | a;
+                c = (int *)&MKNJ_NameColor[info->color].rgba[8];
+                m->v[2].rgbaq = GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1);
+                c = (int *)&MKNJ_NameColor[info->color].rgba[12];
+                m->v[3].rgbaq = GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1);
+            }
+        }
+        if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
+            int j;
+
+            for (j = 0; j < 4; j++) {
+                MknjIcon *ic = &pkt->icon[j];
+                ic->xyz0.x = 0;
+                ic->xyz0.y = 0;
+                ic->xyz0.z = 0;
+                ic->xyz1.x = 0;
+                ic->xyz1.y = 0;
+                ic->xyz1.z = 0;
+            }
+        } else {
+            u64 rgba;
+            u64 tx;
+            int n, never;
+            MknjIcon *ic;
+
+            r.i[0] = iv[0];
+            rgba = GSPRM_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
+            /* FAKEMATCH: the added index is always 0; as in the Japanese body, combine's (use never) takes one sched2
+               slot, and here it also gives the original's 576-byte frame (its unused 16-byte slot at sp+336). */
+            never = alpha & 1;
+            ic = &pkt->icon[(never << 1) & 1];
+            r.i[4] = iv[0] + info->icon0 * 4;
+            r.i[8] = iv[0] + info->icon1 * 4;
+            r.i[1] = iv[1];
+            n = 96 / gResV_div;
+            ic->xyz0.x = H(0) - 64;
+            ic->xyz0.y = H(1);
+            r.i[9] = r.i[5] = iv[1] + n;
+            ic->xyz0.z = iv[2];
+            ic->xyz1.x = H(0);
+            ic->xyz1.y = H(5);
+            ic->xyz1.z = iv[2];
+            ic->rgbaq = rgba;
+            ic = &pkt->icon[1];
+            ic->xyz0.x = H(8);
+            ic->xyz0.y = H(1);
+            ic->xyz0.z = iv[2];
+            ic->xyz1.x = H(8) + 64;
+            ic->xyz1.y = H(9);
+            ic->xyz1.z = iv[2];
+            ic->rgbaq = rgba;
+            ic = &pkt->icon[2];
+            ic->xyz0.x = H(0);
+            ic->xyz0.y = H(1);
+            ic->xyz0.z = iv[2];
+            ic->xyz1.x = H(8);
+            ic->xyz1.y = H(9);
+            ic->xyz1.z = iv[2];
+            ic->rgbaq = rgba;
+            ic = &pkt->icon[3];
+            ic->xyz0.x = H(0);
+            ic->xyz0.y = H(1);
+            ic->xyz0.z = iv[2];
+            ic->xyz1.x = H(4);
+            ic->xyz1.y = H(5);
+            ic->xyz1.z = iv[2];
+            tx = tex0[info->color]; ic->tex0 = tx;
+            ic->rgbaq = rgba;
+        }
+        sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
+                     sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
+    }
+}
+#else
 void MKNJ_DrawName(void)
 {
     sceVu0FVECTOR rot;
@@ -309,3 +595,4 @@ void MKNJ_DrawName(void)
                      sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
     }
 }
+#endif
