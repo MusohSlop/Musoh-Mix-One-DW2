@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T00:50:25+00:00",
+ "generated_utc": "2026-11-27T01:02:21+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -12767,8 +12767,8 @@
    "size": 860,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtIcoMakeWrite2048.c",
    "jp_address": null
   },
   {
@@ -12817,8 +12817,8 @@
    "size": 932,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtGameMakeWrite2048.c",
    "jp_address": null
   },
   {
@@ -12927,8 +12927,8 @@
    "size": 952,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtGameMakeWrite2_2048.c",
    "jp_address": null
   },
   {

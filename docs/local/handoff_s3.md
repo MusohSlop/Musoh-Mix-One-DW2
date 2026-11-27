@@ -1,4 +1,4 @@
-# s3 handoff (US lane, 2026-11-26 night)
+# s3 handoff (US lane, 2026-11-26 night, updated 23:15Z)
 
 Branch matching-s3 tip 879cbbc0 = main (50e6b81d+) merged + s3 work. Full rtry of all units in 053_ending, 060_briefing,
 068_stgclear, 081_title at 879cbbc0: every JP function MATCH; US MATCH everywhere except the rows below.
@@ -26,3 +26,15 @@ set_j_bu, set_BriLoopMoji, g_kPutNum stay s3 (MATCH; main fixing us_owners).
 - counter_345 binds to US counter.348 (0x3e2f10) by that name. US .sdata 0x3e1b80, .rodata 0x3cba00.
 - g_sonken_strcpy US: scenario_data[stage][side]==1 (u8 [8][272] at 0x36eb00), "Sun Quan"/"Sun Jian" 8-byte compare.
 - Migrated g_set_font_moji/2/3 moved to the common 990721-divnop-1104 + 991111-01-swap profile (JP still exact).
+
+## 23:15Z update (tip after this commit)
+All s3 rows in 053/060/068/081 US MATCH in rtry (set_menu_VS: guarded early return in army_name; Soukatsu: e=ecp in both arms
++ FAKEMATCH string-order inline). 044_kanji: KPutsVifTrans, KWindowCentering, KPutsMain (PutKanji declared void in US),
+KPutsLoop, KPutsR2L (edetach-easm + FAKEMATCH input asm), US-only KPutsDotStrLen, mojidumewx (ternary), tango_tani_kaigyou
+(edetach-easm + FAKEMATCH input asm; moji_w read into a local first) all MATCH.
+Open: 050_memcard Write2048 trio (taken from s6). Drafts in docs/local/drafts_050_trio_s3/ (score 13 each with the
+HandleCardResult(card) form; s6's are on branch s6-050-trio-drafts 36d347f2). The only diff: the original's card (&Mc2Data,
+= cmd-12) gets no hard register, so its setup is deleted (nop in the jal Mc2GetMcType slot) and `la` appears at the join.
+Ruled out: register pressure, setjmp, regclass NO_REGS, all 14 990721 builds (991111 much worse), reload spill (per insn in
+this reload; retry_global_alloc would re-place it). Untested: local-alloc update_equiv_regs (refs==2, unsplit
+`(set card (symbol_ref Mc2Data))` moved next to its use). US permuter: branch s6-tool-us-export 38943cb7.

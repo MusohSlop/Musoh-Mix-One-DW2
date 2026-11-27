@@ -123,6 +123,12 @@ legacy local-GP biases without changing the shared checker. A validated legacy
 LITERAL relocation is represented as equivalent GPREL16 with the already
 adjusted explicit addend. Unsupported or conflicting relocations fail closed.
 
+Official US link 2026-11-27 01:03Z at 3,737/3,737 (run link-20261127-010306-8675076c, main 59353c5a, status verified):
+rebuilt SLUS_200.79 SHA-256 bf00877b182803d77ad27f524f27746e5e1187d577973dfb4af5c2b43cbf5abd, identical to the original.
+3,737 functions (1,201,788 B) + 332 inline copies from source; independent check (local-runtime/link/verify_link.py ORIG OUTDIR
+SLUS_200.79): 0 differing bytes, 4,069 linked ranges equal to the original, retained .text non-zero ranges 0 (zero padding only).
+Data, VU, headers and debug sections are still copied from the original, as for JP.
+
 ## Outputs and accounting
 
 The official 100% link was verified on 2026-11-26 (run `link-20261126-212327-14877cb3`, main
