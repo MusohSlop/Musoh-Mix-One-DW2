@@ -7,7 +7,7 @@ from pathlib import Path
 REPO = Path(os.environ.get('WT', '/home/dw2/wt/f1'))
 TC = REPO / 'tools/ee-gcc'
 VAR = REPO / 'tools/ee-gcc-variants'
-ORIGS = {'us': ('SLUS_200.79', '1'), 'eu': ('SLES_500.57', '2'), 'jp': ('SLPM_620.05', '0')}
+ORIGS = {'us': ('SLUS_200.79', '1'), 'eu': ('SLES_500.57', '2'), 'jp': ('SLPM_620.05', '0'), 'fr': ('SLES_500.58', '3'), 'de': ('SLES_500.59', '4')}
 ORIG = None
 ASM = {'2.9-ee-991111-01-swap': VAR / 'ee-gcc2.9-991111-01-swap/ee/bin/as',
        '2.10-ee-001003-1': VAR / 'ee-gcc2.96/ee/bin/as'}
