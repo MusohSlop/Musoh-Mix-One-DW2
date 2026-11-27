@@ -1,3 +1,4 @@
+#include "region.h"
 class CModelData;
 struct Obj {char pad[92];virtual ~Obj();virtual void Update();};
 struct Header {char pad[28];int frames;};
@@ -7,10 +8,18 @@ struct Model {char pad[0x80b0];bool active;};
 struct Matrix247{float values[16];};
 struct Vector247{float x,y,z,w;};
 struct BaseObj247{Matrix247 root;Vector247 position;float scale;short texture;unsigned char visible,active,enabled;char pad[3];virtual~BaseObj247();void Visible(bool b){visible=b;}void Enable(bool b){enabled=b;}};
-struct PrimaryMotion247{Motion*data;int first,last,counter;};
+struct PrimaryMotion247{Motion*data;int first,last,counter;
+#if DW2_REGION >= DW2_REGION_EU
+void Set(Motion*m,int f){data=m;int l=m->header->frames;first=f;last=l;counter=f;}
+#endif
+};
 struct MatrixSet247{Matrix247 local,related,world;};
 struct BaseMatrix247{Matrix247 matrix;Vector247 vector;};
-struct BaseModel247:BaseObj247{Matrix247 world[2];BaseModel247*parent;int bone;PrimaryMotion247 primary,previous;MatrixSet247*matrices[2];BaseMatrix247*base;CModelData*model;int current;bool active;virtual~BaseModel247();void SetActive(bool b){active=b;}BaseModel247&ExchangeModel(CModelData*&previous,CModelData*replacement){previous=model;model=replacement;return*this;}};
+struct BaseModel247:BaseObj247{Matrix247 world[2];BaseModel247*parent;int bone;PrimaryMotion247 primary,previous;MatrixSet247*matrices[2];BaseMatrix247*base;CModelData*model;int current;bool active;virtual~BaseModel247();void SetActive(bool b){active=b;}BaseModel247&ExchangeModel(CModelData*&previous,CModelData*replacement){previous=model;model=replacement;return*this;}
+#if DW2_REGION >= DW2_REGION_EU
+void SetMotionAt(Motion*m,int f);
+#endif
+};
 struct Part:BaseModel247{char lightTail[32];};
 struct Actor:Part{MotionState motion;Part sub[2];int pad976;Model*models[4];int count;void SetExtra(Motion*m){motion.data=m;if(m)motion.Start(m);}};
 class CScene03 { public: int unknown,phase,deadlines[3],finish,type;Actor*a,*b;int Update(); };
@@ -36,6 +45,34 @@ int GetWeaponPosition__6CLocusiPf(Obj*,int,Vector*);
 void CreateSun__9CEffect3DPf(Obj*,Vector*);void SetSunColor__9CEffect3DPUc(Obj*,Color*);
 void SetPlane__9CEffect3DPfiP13CBaseModelObj(Obj*,Vector*,int,Actor*);
 }
+#if DW2_REGION >= DW2_REGION_EU
+/* SLES_500.57: case 3 starts motion 42 at frame 21 and rebuilds the base matrices from the skeleton nodes. */
+struct Node247{char pad[16];float scale[3];float pad1;float rotate[3];float pad2;float translate[3];};
+struct Skeleton247{char pad[128];Node247*node;char pad2[12];};
+struct ModelHeader247{char pad[16];int count;};
+struct ModelData247{union{ModelHeader247*header;char*raw;};int pad;Skeleton247*skeleton;int GetNodeCount(){return header->count;}Skeleton247*GetSkeleton(int i){return &skeleton[i];}};
+extern "C" {
+void*memset(void*,int,unsigned int);
+void RotateX__7CMatrixf(Matrix247*,float);void RotateY__7CMatrixf(Matrix247*,float);void RotateZ__7CMatrixf(Matrix247*,float);
+void Translate__7CMatrixRC7CVector(Matrix247*,const Vector&);
+}
+inline void BaseModel247::SetMotionAt(Motion*m,int f){
+  primary.Set(m,f);
+  for(int i=0;i<((ModelData247*)model)->GetNodeCount();i++){
+   Matrix247*mat=&base[i].matrix;
+   Node247*node=((ModelData247*)model)->GetSkeleton(i)->node;
+   float sx=node->scale[0],sy=node->scale[1],sz=node->scale[2];
+   memset(mat,0,sizeof(Matrix247));
+   mat->values[0]=sx;mat->values[5]=sy;mat->values[10]=sz;mat->values[15]=1.0f;
+   RotateX__7CMatrixf(mat,node->rotate[0]);RotateY__7CMatrixf(mat,node->rotate[1]);RotateZ__7CMatrixf(mat,node->rotate[2]);
+   Translate__7CMatrixRC7CVector(mat,Vector(node->translate[0],node->translate[1],node->translate[2],0));
+   BaseMatrix247*bm=&base[i];bm->vector.x=node->scale[0];bm->vector.y=node->scale[1];bm->vector.z=node->scale[2];
+  }
+}
+#define SCENE03_ACT_TICK 53
+#else
+#define SCENE03_ACT_TICK 64
+#endif
 int CScene03::Update(){
  CScene03*s=this;
  if(s->phase==0){if(tick==1)s->a->primary.counter=0;else if(tick==2)s->a->primary.counter=2;}
@@ -60,7 +97,13 @@ int CScene03::Update(){
   for (int i = 0; i < a->count; i++) a->models[i]->active = true;
  }
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(5,cloth);s->a->Enable(true);
- if(s->type==20||s->type==4)SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[53]);else SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[42]);
+ if(s->type==20||s->type==4)SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[53]);else{
+#if DW2_REGION >= DW2_REGION_EU
+  s->a->SetMotionAt(motions[42],21);
+#else
+  SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[42]);
+#endif
+ }
  Actor*a=s->a;Part*p=&a->sub[0];p->Visible(false);p->active=false;p->parent=0;Part*q=&a->sub[1];q->Visible(false);q->active=false;
  Actor *b = s->b;
  CModelData *restoredModel = savedModel;
@@ -75,7 +118,7 @@ int CScene03::Update(){
  Update__10CBaseScene(s);
  switch(s->phase){case 0:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[37],tick);break;case 1:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[40],tick);break;case 2:SetCamera__7CCameraR7CVectorT1f(camera,p,at,0);break;case 3:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[45],tick);break;}
  if(s->phase==2&&tick>=5){Vector p0,p1;p0.y=10;p0.x=p0.z=p1.x=p1.z=0;p0.w=p1.w=1;p1.y=tick*4.0f/29.0f;SetLocusEdgePosition__6CLocusiPfT2(locus,0,&p0,&p1);Vector pos;GetWeaponPosition__6CLocusiPf(locus,0,&pos);CreateSun__9CEffect3DPf(effect3d,&pos);Color sc=white;SetSunColor__9CEffect3DPUc(effect3d,&sc);if(tick==15)SetPlane__9CEffect3DPfiP13CBaseModelObj(effect3d,&pos,0,0);}
- effect3d->Update();locus->Update();effect2d->Update();tick++;if(s->phase==0&&tick==64)s->a->SetExtra(motions[46]);
+ effect3d->Update();locus->Update();effect2d->Update();tick++;if(s->phase==0&&tick==SCENE03_ACT_TICK)s->a->SetExtra(motions[46]);
  if (s->phase == 3 && tick == s->finish) return 0;
  return 1;
 }
