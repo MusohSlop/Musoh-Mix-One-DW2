@@ -38,6 +38,13 @@
 #define MC2_SAVE_CLUSTERS 128
 #endif
 
+/* Default message window y (Mc2Data.win_y): the European executable opens it 20 lines lower. */
+#if DW2_REGION >= DW2_REGION_EU
+#define MC2_WIN_Y 84
+#else
+#define MC2_WIN_Y 64
+#endif
+
 typedef volatile struct {
     int state;            /* 0x00 */
     int pending;          /* 0x04 */

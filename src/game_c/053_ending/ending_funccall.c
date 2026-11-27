@@ -20,8 +20,8 @@ void ending_funccall(int frame,unsigned int tick) {
     unsigned int i;
     int buffer,j;
     VifPacket *vif;
-    if(tick<260 || tick>=2100)return;
-    tick-=260;
+    if(tick<DW2_FRAMES(260) || tick>=DW2_FRAMES(2100))return;
+    tick-=DW2_FRAMES(260);
 #if DW2_REGION >= DW2_REGION_US
     /* US: the line counter is set here (one line per 40 frames, at most 50) instead of in EcArgControl. */
     {

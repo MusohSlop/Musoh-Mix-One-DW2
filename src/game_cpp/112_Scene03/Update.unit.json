@@ -14,6 +14,7 @@
     "--relocate"
   ],
   "bindings": "src/game_cpp/112_Scene03/Update.bindings.json",
+  "bindings_eu": "src/game_cpp/112_Scene03/Update.bindings_eu.json",
   "functions": [
     "0x2d5888"
   ],

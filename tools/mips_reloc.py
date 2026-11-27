@@ -19,6 +19,10 @@ containing it (Resolver.code_target): V = orig(F) + (S + A - F.st_value).
 A section bound by "section_ranges" is split into whole-object ranges, each with
 its own original address: a target D = S + A in range R gives
 V = R.address + (D - R.offset); see section_ranges() for the validity rules.
+With the unit's assembly (compile.py --keep-asm; check.py --asm), a range that
+starts at a named symbol and whose every relocation target lies inside a named
+symbol keeps the alignment the compiler gave those symbols (.align before their
+labels) instead of the whole section's (asm_alignments, range_alignment).
 """
 import hashlib
 import re
@@ -101,9 +105,53 @@ def original_files(ref):
     ref._mdebug_files=_MDEBUG_CACHE[key]
     return ref._mdebug_files
 
+# Assembler section directives -> object section names (EE gas maps .rdata to .rodata).
+ASM_SECTIONS={'.text':'.text','.data':'.data','.rdata':'.rodata','.sdata':'.sdata','.bss':'.bss','.sbss':'.sbss',
+              '.lit4':'.lit4','.lit8':'.lit8'}
+# Directives that emit bytes: they end the run of alignment directives in front of a label.
+ASM_DATA={'.ascii','.asciiz','.string','.byte','.half','.hword','.short','.2byte','.word','.int','.long','.4byte',
+          '.dword','.quad','.8byte','.float','.single','.double','.space','.skip','.zero','.gpword','.fill'}
+ASM_LABEL=re.compile(r'^\s*([A-Za-z_.$][\w.$]*):')
+ASM_DIRECTIVE=re.compile(r'^\s*(\.[A-Za-z_][\w.]*)(?![\w.])\s*(.*)$')
+
+def asm_alignments(text):
+    """{object section name: {label: alignment in bytes}} from compiler assembly.
+
+    A label's alignment is the largest .align (2^n), .p2align (2^n) or .balign (n)
+    since the previous data directive of its section (1 when there is none)."""
+    out={};current=None;previous=None;pending={}
+    for line in text.splitlines():
+        line=line.split('#',1)[0]
+        while True:
+            m=ASM_LABEL.match(line)
+            if not m:break
+            if current is not None:
+                out.setdefault(current,{})[m.group(1)]=max(1,pending.get(current,1))
+            line=line[m.end():]
+        m=ASM_DIRECTIVE.match(line)
+        if not m:
+            if line.strip() and current is not None:pending[current]=1   # an instruction emits bytes
+            continue
+        d,arg=m.group(1),m.group(2).strip()
+        if d in ASM_SECTIONS or d=='.section':
+            name=ASM_SECTIONS.get(d) or arg.split(',')[0].strip().strip('"')
+            previous,current=current,ASM_SECTIONS.get(name,name)
+        elif d=='.previous':
+            previous,current=current,previous
+        elif d in ('.align','.p2align','.balign') and current is not None:
+            try:n=int(arg.split(',')[0],0)
+            except ValueError:continue
+            a=n if d=='.balign' else 1<<n
+            pending[current]=max(pending.get(current,1),a)
+        elif d in ASM_DATA and current is not None:
+            pending[current]=1
+    return out
+
 class Resolver:
-    def __init__(self,ref,obj,target,candidate,object_name,bindings):
+    def __init__(self,ref,obj,target,candidate,object_name,bindings,asm=None):
         self.ref=ref;self.obj=obj;self.target=target;self.candidate=candidate;self.object_name=object_name
+        # asm: None, the unit's assembly text, or asm_alignments() of it (parsed once by check.compare).
+        self.asm=asm_alignments(asm) if isinstance(asm,str) else asm
         self.symbols=all_symbols(ref)
         self.bindings=bindings or {}
         if not isinstance(self.bindings,dict) or set(self.bindings)-{'symbols','sections','section_ranges'}:
@@ -383,7 +431,11 @@ def section_ranges(resolver):
     Per object section X (allocated, non-executable, unique name, not also in
     "sections"), each range {offset, size, address} must satisfy:
       * 0 <= offset, 0 < size, offset + size <= sh_size; ranges are disjoint;
-      * address = offset (mod sh_addralign), so every object keeps its alignment;
+      * address = offset (mod A), so every object keeps its alignment: A is
+        sh_addralign, or with the assembly (Resolver.asm) the largest alignment
+        the compiler gave the named symbols in a range that starts at a named
+        symbol and whose relocation targets all lie inside named symbols
+        (range_alignment);
       * [address, address + size) lies in one allocated, non-executable original
         section of the same name, and no two ranges share original bytes;
       * offset and offset + size are boundaries: 0, sh_size, a named symbol's
@@ -411,14 +463,17 @@ def section_ranges(resolver):
         size=sec[5];align=max(1,sec[8])
         if not isinstance(items,list) or not items:raise RelocationError(label+'must be a nonempty list')
         ranges=[]
+        named=[s for s in resolver.object_symbols() if s['section']==index and s['name'] and s['type'] in (0,1)]
+        refs=section_references(resolver,index)
         for item in items:
             if not isinstance(item,dict) or set(item)!={'offset','size','address'}:
                 raise RelocationError(label+'each range needs exactly offset, size and address')
             offset=number(item['offset']);length=number(item['size']);address=u32(number(item['address']),'range address')
             if offset<0 or length<=0 or offset+length>size:raise RelocationError(label+'range 0x%x+0x%x outside the 0x%x-byte section'%(offset,length,size))
             u32(address+length-1,'range end')
-            if (address-offset)%align:
-                raise RelocationError(label+'range 0x%x at 0x%x breaks the section alignment %d'%(offset,address,align))
+            A,source=range_alignment(resolver,name,align,named,refs,offset,offset+length)
+            if (address-offset)%A:
+                raise RelocationError(label+'range 0x%x at 0x%x breaks the %s alignment %d'%(offset,address,source,A))
             hosts=[i for i,r in enumerate(ref.sections) if r[1] in (1,8) and r[2]&2 and not r[2]&4
                    and section_name(ref,i)==name and r[3]<=address and address+length<=r[3]+r[5]]
             if len(hosts)!=1:raise RelocationError(label+'range 0x%x at 0x%x outside original %s'%(offset,address,name))
@@ -429,12 +484,10 @@ def section_ranges(resolver):
         spans=sorted((r['address'],r['address']+r['size']) for r in ranges)
         for a,b in zip(spans,spans[1:]):
             if b[0]<a[1]:raise RelocationError(label+'two ranges bound to overlapping original bytes at 0x%x'%b[0])
-        named=[s for s in resolver.object_symbols() if s['section']==index and s['name'] and s['type'] in (0,1)]
         strong={0,size}
         for s in named:
             strong.add(s['value'])
             if s['size']:strong.add(s['value']+s['size'])
-        refs=section_references(resolver,index)
         escaping={r['target'] for r in refs if r['kind']=='address'}
         boundaries=strong|{r['target'] for r in refs}
         for r in ranges:
@@ -473,6 +526,23 @@ def section_ranges(resolver):
         result[index]=ranges
     return result
 
+def range_alignment(resolver,name,align,named,refs,start,end):
+    """(A, source) for the range [start, end) of object section `name` (sh_addralign `align`).
+
+    With the unit's assembly, A is the largest alignment the compiler gave the named
+    symbols in the range, when the range starts at a named symbol, every relocation
+    target into the range lies inside a named symbol's [value, value + size) and each
+    of those symbols has a label in the assembly's section. Otherwise A = sh_addralign."""
+    labels=(resolver.asm or {}).get(name)
+    if not labels:return align,'section'
+    inside=[s for s in named if start<=s['value']<end]
+    if not any(s['value']==start for s in inside):return align,'section'
+    for r in refs:
+        if start<=r['target']<end and not any(s['size'] and s['value']<=r['target']<s['value']+s['size'] for s in inside):
+            return align,'section'
+    if any(s['name'] not in labels for s in inside):return align,'section'
+    return min(align,max(labels[s['name']] for s in inside)),'symbol'
+
 def range_base(resolver,sym,target):
     """(S, source) with S + (target - st_value) = R.address + (target - R.offset)."""
     ranges=resolver.ranges[sym['section']];name=section_name(resolver.obj,sym['section'])
@@ -493,9 +563,9 @@ def range_base(resolver,sym,target):
     return u32(base+sym['value'],'section range binding'),'section_range:%s+0x%x@0x%x'%(name,r['offset'],r['address'])
 
 
-def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
+def relocate_function(ref,obj,target,candidate,object_name,bindings=None,asm=None):
     if obj.typ!=1:raise RelocationError('--relocate requires a relocatable ET_REL object')
-    resolver=Resolver(ref,obj,target,candidate,object_name,bindings)
+    resolver=Resolver(ref,obj,target,candidate,object_name,bindings,asm)
     start=candidate['offset'];end=start+candidate['size'];data=bytearray(candidate['data'])
     rows=[];symbol_tables={};tables=[]
     for i,sec in enumerate(obj.sections):

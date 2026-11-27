@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/061_eveffect/ExecSplashFallsSmokeRise.bindings.json",
+ "functions": [
+  "0x2ac7f0"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "migrated_from": "sdk:slot-E/E439_riseorder_check.json"
+}
