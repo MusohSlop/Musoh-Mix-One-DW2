@@ -12,11 +12,13 @@
   ],
   "bindings": null,
   "bindings_us": "src/game_c/044_kanji/KPutsMain.bindings_us.json",
+  "bindings_eu": "src/game_c/044_kanji/KPutsMain.bindings_eu.json",
   "functions": [
     "0x25ba88"
   ],
   "tier": "exact",
   "state": "exact",
   "score": 0,
-  "note": "Keep the caller text address for the atlas span check and start the unsigned byte cursor after atlas selection. The pinned relocation-aware checker matches all 1420 original bytes with all 35 code relocations resolved."
+  "note": "Keep the caller text address for the atlas span check and start the unsigned byte cursor after atlas selection. The pinned relocation-aware checker matches all 1420 original bytes with all 35 code relocations resolved.",
+  "eu_s3a": "EU arm: 8-bit glyph test AsciiValid (32..125, 177..196) and KMojiWidth cell = i <= 93 ? c - 32 : c - 83; bindings_eu gAsciiCell 0x370910"
 }

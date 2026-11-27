@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define MM_Y0 1920.0f
+#else
+#define MM_Y0 1940.0f
+#endif
 #include "017_minimap.h"
 void set_minimap_unit(void)
 {
@@ -6,7 +12,7 @@ void set_minimap_unit(void)
  MiniMatrix matrix;
  float *data=mini_map_data[mm_data.size];
  origin[0]=data[2]+1728.0f+data[0]*0.5f;
- origin[1]=data[3]+1940.0f+data[1]*0.5f;
+ origin[1]=data[3]+MM_Y0+data[1]*0.5f;
  GetViewRotStability(&rotation);
  rotation.v[1]=-rotation.v[1];
  ee_unit_matrix(&matrix);

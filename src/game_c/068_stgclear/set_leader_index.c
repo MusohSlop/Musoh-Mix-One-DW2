@@ -1,3 +1,10 @@
+#include "region.h"
+/* Europe runs at 50 Hz: frame counts are x5/6 there. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n)*5/6)
+#else
+#define FR(n) (n)
+#endif
 #include "042_maindata.h"
 
 typedef float ReplayVector[4] __attribute__((aligned(16)));
@@ -34,7 +41,7 @@ void set_leader_index(int army, int time)
             if (cl0buf->replay_index[army][replay_slot] >= 11)
                 goto next;
         }
-        if (entry->appeared / 1800 <= time && get_group(army, entry->leader)->data->appear != 4)
+        if (entry->appeared / FR(1800) <= time && get_group(army, entry->leader)->data->appear != 4)
             cl0buf->indices[army][replay_slot] = leader_count++;
     next:
         if (++replay_slot >= 12)

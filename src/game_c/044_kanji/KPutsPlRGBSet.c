@@ -1,8 +1,13 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define KC_ENTRY 0x48e68
+#else
+#define KC_ENTRY 0x27268
+#endif
 typedef unsigned long long U64;
 typedef struct PrintEntry {unsigned int active,pad,start,end,unk10,unk14;} PrintEntry;
-typedef struct PrintColorState {unsigned char pad[0x27268];PrintEntry entry[128];} PrintColorState;
+typedef struct PrintColorState {unsigned char pad[KC_ENTRY];PrintEntry entry[128];} PrintColorState;
 typedef struct ColorVertex {unsigned char pad[16];U64 color;} ColorVertex;
 typedef struct PrintColorObject {unsigned char pad[0x20];ColorVertex vertex[4];} PrintColorObject;
 extern PrintColorState kc;

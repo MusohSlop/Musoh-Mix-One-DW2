@@ -1,4 +1,11 @@
 /* scene05.cpp: CScene05::Update */
+#include "region.h"
+/* Europe (50 Hz): frame numbers x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#else
+#define FR(n) (n)
+#endif
 class CMotionData;
 class CClothObj;
 namespace CU { template <class T, int N> class CPtrArray; }
@@ -56,11 +63,11 @@ extern int _nWeaponHitFrame[6];
 
 bool CScene05::Update()
 {
-    if (m_nCurrentTick == 50)
+    if (m_nCurrentTick == FR(50))
         Scene05ResetCloth(m_clothArray);
     CBaseScene::Update();
     SetCameraMotion(m_pCameraMotion, m_nCurrentTick);
-    if (m_nCurrentTick == _nWeaponHitFrame[_nHitCnt])
+    if (m_nCurrentTick == FR(_nWeaponHitFrame[_nHitCnt]))
         _nHitCnt++;
     m_pEffect3D->Update();
     m_pEffect2D->Update();

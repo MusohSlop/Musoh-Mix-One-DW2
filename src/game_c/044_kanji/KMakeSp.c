@@ -39,7 +39,11 @@ void KMakeSp(unsigned int handle, int mode, int c)
     packet->tag[1] = VGT_TAG[1];
     sprite = &packet->sprite;
     {
+#if DW2_REGION >= DW2_REGION_EU
+        u64 t = TEX0(gTex[2].address >> 6, 8, 0x14, 9, 8, 1, 0, 0, 2, 0, 0, 4);  /* 512-wide glyph sheet */
+#else
         u64 t = TEX0(gTex[2].address >> 6, 16, 0x14, 10, 8, 1, 0, 0, 2, 0, 0, 4);
+#endif
 
         t = (t & 0xfff8001fffffffffULL) | ((gClut[280 + kc.main_color].address >> 6) << 37);
         sprite->tex0 = t;
@@ -47,7 +51,17 @@ void KMakeSp(unsigned int handle, int mode, int c)
     }
     KPutsSetRGBAll(sprite, kc.frame_color);
 
+#if DW2_REGION >= DW2_REGION_EU
+    /* Europe: 8-bit codes; the accented letters 177..196 use cells 94..113 (as in mojidumewx). */
+    {
+        unsigned char ch = c;
+        unsigned char k = ch - 32;
+
+        i = k <= 93 ? ch - 32 : ch - 83;
+    }
+#else
     i = c - 32;
+#endif
     x = gScreenX + kc.offset_x + kc.cursor_x;
     y = gScreenY + kc.offset_y / gResV_div + kc.cursor_y;
     w = kc.moji_w;
@@ -73,10 +87,18 @@ void KMakeSp(unsigned int handle, int mode, int c)
         unsigned int u0 = x << 4, v0 = y << 4;
         unsigned int u1 = (x + 22) << 4, v1 = (y + 30) << 4;
 
+#if DW2_REGION >= DW2_REGION_EU
+        sprite->vertex[0].uv.u = u0;
+        sprite->vertex[1].uv.v = sprite->vertex[0].uv.v = v0;
+        sprite->vertex[2].uv.u = u0;
+        sprite->vertex[3].uv.u = sprite->vertex[1].uv.u = u1;
+        sprite->vertex[3].uv.v = sprite->vertex[2].uv.v = v1;
+#else
         sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = u0;
         sprite->vertex[3].uv.u = sprite->vertex[1].uv.u = u1;
         sprite->vertex[1].uv.v = sprite->vertex[0].uv.v = v0;
         sprite->vertex[3].uv.v = sprite->vertex[2].uv.v = v1;
+#endif
     }
 
     if (mode)

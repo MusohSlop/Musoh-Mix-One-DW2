@@ -11,10 +11,12 @@
   "--relocate"
  ],
  "bindings": "src/game_c/049_item/MoveItem.bindings.json",
+ "bindings_eu": "src/game_c/049_item/MoveItem.bindings_eu.json",
  "functions": [
   "0x286200"
  ],
  "tier": "exact-macro",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "eu_s3d": "EU spin 0.020943952f (0x3cab92a7) and fall 1.2f; bindings_eu .lit4 0x1328"
 }

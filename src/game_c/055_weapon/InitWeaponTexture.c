@@ -1,7 +1,9 @@
 #include "055_weapon.h"
 #include "region.h"
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define LOCUS_SEC 0xe419
+#elif DW2_REGION >= DW2_REGION_US
 #define LOCUS_SEC 0xebb0
 #else
 #define LOCUS_SEC 0xec94

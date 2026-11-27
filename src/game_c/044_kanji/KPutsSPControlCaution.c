@@ -1,9 +1,18 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define KC_SPR 0x49a68
+#define KC_SPRITES 1024
+#define KC_SP_EN 0x52b1c
+#else
+#define KC_SPR 0x27e68
+#define KC_SPRITES 544
+#define KC_SP_EN 0x2cb9c
+#endif
 typedef unsigned long long U64;
 typedef struct Anim{int active,mode,pad[6],time,counter;}Anim;
 typedef struct Entry{int active,frame,index,color,pad[4];}Entry;
-typedef struct State{unsigned char pad[0x27e68];Entry entry[544];unsigned char pad2[0x2cb9c-0x2c268];int enabled;Anim anim[256][2];}State;
+typedef struct State{unsigned char pad[KC_SPR];Entry entry[KC_SPRITES];unsigned char pad2[KC_SP_EN-(KC_SPR+KC_SPRITES*32)];int enabled;Anim anim[256][2];}State;
 typedef struct RGB{unsigned int r,g,b;}RGB;
 typedef struct Packet{unsigned char pad[0x20];U64 vertex[12];}Packet;
 extern State kc;extern RGB grd_rgb[16];extern Packet*KspbufSelect(int,int);extern int Kajyuu(int,int,int,int);extern void KPutsSetRGBAll(U64*,int);

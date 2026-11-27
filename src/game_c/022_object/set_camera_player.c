@@ -1,4 +1,12 @@
 #include "022_object.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+extern int fptosi(float);
+/* EU: the hit-spot camera fires on the 50 Hz frame count (frame / 1.2 == 1) instead of frame == speed */
+#define AT_SPOT_FRAME(a) (fptosi((a)->frame / 1.2f) == 1)
+#else
+#define AT_SPOT_FRAME(a) ((a)->frame == (a)->speed)
+#endif
 
 void set_camera_player(Player *p)
 {
@@ -18,7 +26,7 @@ void set_camera_player(Player *p)
     }
     if (!p->shift && a->ground - a->aim.f[1] >= 1000.0f)
         SetViewOfFall_Spot(&a->aim, &a->rot);
-    else if (a->frame == a->speed) {
+    else if (AT_SPOT_FRAME(a)) {
         if (a->motion == 132 || a->motion == 135)
             SetViewOfCharge_Spot(&a->aim, &a->rot);
         else if (a->motion == 103 || a->motion == 105)

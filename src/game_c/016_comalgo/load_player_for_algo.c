@@ -62,6 +62,12 @@ void load_player_for_algo(void)
     maindata.kind = (group_def_data + maindata.player)->kind - save->player.kind + gstatus.player[maindata.player_no].kind;
     maindata.type = (group_def_data + maindata.player)->type - save->player.type + gstatus.player[maindata.player_no].type;
     maindata.power = (group_def_data + maindata.player)->power - save->player.power + gstatus.player[maindata.player_no].power;
+#if DW2_REGION >= DW2_REGION_EU
+    /* EU clamps the restored values */
+    maindata.kind = maindata.kind > 255 ? 255 : maindata.kind;
+    maindata.type = maindata.type > 255 ? 255 : maindata.type;
+    maindata.power = maindata.power > 400 ? 400 : maindata.power;
+#endif
     (group_def_data + maindata.player)->kind = maindata.kind;
     (group_def_data + maindata.player)->type = maindata.type;
     (group_def_data + maindata.player)->power = maindata.power;

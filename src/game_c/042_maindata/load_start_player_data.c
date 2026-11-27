@@ -8,6 +8,13 @@ typedef struct SavedStatus {
 #define SAVED_PLAYER_RECORDS (((SavedStatus *)&gstatus)->record)
 #define OFFICER_STAT_OFFSET ((unsigned long)&((GameStatus *)0)->kill[0].w0)
 
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define TICKS_PER_SEC 50   /* EU: 50 Hz play clock */
+#else
+#define TICKS_PER_SEC 60
+#endif
+
 int load_start_player_data(int *clock)
 {
     int i, t, sec, frac, total, minute, second, centi;
@@ -40,8 +47,8 @@ int load_start_player_data(int *clock)
         int elapsed_minutes, elapsed_seconds;
 
         t = gstatus.time[i];
-        sec = t / 60;
-        frac = (t % 60) * 100 / 60 + centi;
+        sec = t / TICKS_PER_SEC;
+        frac = (t % TICKS_PER_SEC) * 100 / TICKS_PER_SEC + centi;
         elapsed_seconds = sec % 60;
         elapsed_minutes = (sec / 60) % 60;
         second += frac / 100;

@@ -21,5 +21,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:C/slot_C235@990721+as991111a.G8.c.R+slot_B_anime_bindings",
- "bindings": "src/game_c/044_kanji/KPutsPlAnimeSet.bindings.json"
+ "bindings": "src/game_c/044_kanji/KPutsPlAnimeSet.bindings.json",
+ "eu_s3c": "lines 0x48e68, str_anim gap 0x1d0b8 under EU guard"
 }
