@@ -38,3 +38,14 @@
 - Float-first callee prototype puts the $f12 move before the int argument moves (RunFaceMotion, normal_action).
 - A buffer that grows needs a separate tail-shift macro (060 BRI_TAIL).
 - A loop base pointer set twice per iteration keeps a separate offset counter (moving_cut_disposal).
+
+## France / Germany (11-27 04:24Z, not started: weekly usage at 80%, the lane cap)
+- main-frde 5678b330 merged into matching-s7 at de83844a. Set: 50 FR + 50 DE rows (docs/census/fr_owners.tsv,
+  de_owners.tsv, owner s7): 021_frame 8, 101_Scene00 1, 050_memcard 15, 072_mainknj 4, 071_gagedisp 4, 034_horse 3,
+  029_effect 6, 008_mdlview 1, 058_mobcon 5, 022_object 1, 007_gmain 1, 010_motion 1; plus EU set_motion_effect.
+- Guards: `#if DW2_REGION == DW2_REGION_FR / #elif == DW2_REGION_DE / #elif >= DW2_REGION_EU ...` (or `>= DW2_REGION_FR`
+  for a change both made); a bindings_eu override needs bindings_fr / bindings_de. rtry checks all 5 regions; gate after
+  eu6 or with --region-base 5678b330.
+- Start: one helper per TU group in worktrees/s7a/b/c (re-create the helper worktrees from matching-s7; their guest dirs
+  were pruned 11-27 04:30Z for inodes), brief tu_helper_brief.md + eu_addendum_s7.md plus the FR/DE section above.
+  Biggest first: 050_memcard (15, language text likely), 021_frame (8), 029_effect (6), 058_mobcon (5).
