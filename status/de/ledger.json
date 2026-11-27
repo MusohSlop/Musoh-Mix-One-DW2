@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T06:08:27+00:00",
+ "generated_utc": "2026-11-27T06:44:15+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -4547,8 +4547,8 @@
    "size": 2404,
    "tu": "021_frame.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/021_frame/set_motion_effect.c",
    "jp_address": "0x229860"
   },
   {
@@ -15927,8 +15927,8 @@
    "size": 1872,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_butaijyoho.c",
    "jp_address": "0x2a6280"
   },
   {
@@ -17917,8 +17917,8 @@
    "size": 1636,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear0_init.c",
    "jp_address": "0x2b9cd8"
   },
   {

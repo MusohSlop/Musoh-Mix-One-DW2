@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T06:01:54+00:00",
+ "generated_utc": "2026-11-27T06:37:10+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -4547,8 +4547,8 @@
    "size": 2404,
    "tu": "021_frame.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/021_frame/set_motion_effect.c",
    "jp_address": "0x229860"
   },
   {

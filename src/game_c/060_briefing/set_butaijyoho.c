@@ -56,13 +56,18 @@ static inline int num_col(FontSlots*f,char*t,const short*r,int n){g_kWindowCol(r
 #if DW2_REGION >= DW2_REGION_US
 static char space_str[] __attribute__((section(".strings.space_str")))=" ";
 #if DW2_REGION == DW2_REGION_DE
-/* SLES_500.59: no space before the rank word after the German titles Obergeneral and Untergeneral */
-static inline int differ(const char*t,const char*s){for(;;){if(*t!=*s)return 1;if(!*t)return 0;t++;s++;}}
-#define BRI_GENERAL_SEP(t) do{if(differ(t,"Obergeneral")&&differ(t,"Untergeneral"))append(t,space_str);}while(0)
+/* SLES_500.59: the German titles Obergeneral and Untergeneral get neither the space nor the rank word.
+ * differ() tests at the bottom and its one early return is the only jump out of the loop: loop.c moves that
+ * block behind an earlier BARRIER, which needs the call site outside any do{}while(0) wrapper. */
+static inline int differ(const char*t,const char*s){char c,e;do{e=*s;c=*t;if(c!=e)return 1;s++;t++;}while(c);return 0;}
+#define BRI_GENERAL_IF(t) if(differ(t,"Obergeneral")&&differ(t,"Untergeneral"))
+#define BRI_GENERAL_SEP(t) append(t,space_str)
 #else
+#define BRI_GENERAL_IF(t)
 #define BRI_GENERAL_SEP(t) append(t,space_str)
 #endif
 #else
+#define BRI_GENERAL_IF(t)
 #define BRI_GENERAL_SEP(t) ((void)0)
 #endif
 void set_butaijyoho(void){int i=0,j=0;short*r;
@@ -71,7 +76,7 @@ void set_butaijyoho(void){int i=0,j=0;short*r;
  else{copy(brbuf->text,bf_bj_moji[i]);num_col(&brbuf->font,brbuf->text,r,brbuf->numbers[j]);j++;}
  }
  font_col(&brbuf->font,chara_name[brbuf->character],bf_mj_xy[9],0);
- if(brbuf->general<46){copy(brbuf->text,general_name[brbuf->general]);BRI_GENERAL_SEP(brbuf->text);append(brbuf->text,general_char);font_col(&brbuf->font,brbuf->text,bf_mj_xy[10],0);}
+ if(brbuf->general<46){copy(brbuf->text,general_name[brbuf->general]);BRI_GENERAL_IF(brbuf->text){BRI_GENERAL_SEP(brbuf->text);append(brbuf->text,general_char);}font_col(&brbuf->font,brbuf->text,bf_mj_xy[10],0);}
  font_col(&brbuf->font,chara_name[mem_lev_to[brbuf->level][0]],bf_mj_xy[11],0);
  font_col(&brbuf->font,mem_lev_skill_name[brbuf->skill],bf_mj_xy[12],0);
 }
