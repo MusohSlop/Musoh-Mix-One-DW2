@@ -44,7 +44,7 @@ static __inline__ int set_font_col(FontSlots *slots,const char *text,const short
     return set_font(slots,text,rect,center);
 }
 
-typedef struct {char pad[16064 - BRI_SHIFT];FontSlots fonts;} Briefing;
+typedef struct {char pad[16064 - BRI_SHIFT + BRI_BASE];FontSlots fonts;} Briefing;
 extern Briefing *brbuf;
 extern const char *bf_moji[4];
 extern short bf_j_xy[15][BRI_XY_W];

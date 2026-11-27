@@ -22,5 +22,7 @@
  "state": "exact",
  "migrated_from": "legacy:B/slot_B_charge_converge@990721+as991111a.G8.c.R+slot_B_converge_bindings",
  "bindings": "src/game_c/029_effect/effect_charge_converge.bindings.json",
- "bindings_eu": "src/game_c/029_effect/effect_charge_converge.bindings_eu.json"
+ "bindings_eu": "src/game_c/029_effect/effect_charge_converge.bindings_eu.json",
+ "bindings_de": "src/game_c/029_effect/effect_charge_converge.bindings_de.json",
+ "bindings_fr": "src/game_c/029_effect/effect_charge_converge.bindings_fr.json"
 }

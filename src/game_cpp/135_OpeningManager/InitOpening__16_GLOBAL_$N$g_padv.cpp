@@ -1,4 +1,8 @@
 #include "135_OpeningManager.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+extern void g_SetBlurPCRTC(int);
+#endif
 
 CKzPad g_pad;
 
@@ -30,6 +34,9 @@ namespace {
         g_nVSyncCount = 1;
         g_nVSyncHandlerID = AddIntcHandler(2, VSyncStartHandler, 0);
         g_InitPCRTC(&g_gsDBuff);
+#if DW2_REGION >= DW2_REGION_EU
+        g_SetBlurPCRTC(0);                      /* SLES_500.57 */
+#endif
         return 1;
     }
 }

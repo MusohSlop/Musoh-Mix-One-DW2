@@ -494,7 +494,66 @@ Restart it after it exits. Disable the task only through Daniel.
   024/079/135/255/256/091/096 (eca6ceac), 021 -> s7 and 054 -> s8 (af1e8db6). eu3 RUNNING (02:37Z): main-ccfix a6f6bf7a (rangealign +
   control_cont_proc) 4265c8c8 f53083c0 (s6b, 050_memcard.h) 51d5e9a6 (s8, 024_ddinit.h 255_vobuf.h) 87d9540f (s3) 9985f22b (s7).
   eu4 next: matching-f1 070eb580 (Fable: KPutsStandard a9aa3811 for s3, __8CGrayOutii 763d7f38 for s7) + newer tips.
+- 11-27 03:10Z eu3 MERGED: JP 3,704, 0 failed claims (JP proof 651 s); US 3,737; EU 3,708/3,737 (96.94% B, +31). PROOF BASE 1307c8f3.
+  Gate fix + section_ranges --asm checker on main: lanes re-gate. eu4 RUNNING (03:12Z): 9d930761 (s2) theirs:af8091f7 (f1: GrayOut ctor,
+  KPutsStandard, SetupObjects, StageClear; theirs: = f1's note wins the KPutsStandard.unit.json note conflict) a0386e11 (s6) 6773b94e (s7)
+  89762ab8 (s8). When local-runtime/eu/chain_eu4.out shows "merge: C" + exit 0: `git merge --no-ff C`, `merge_all.py --set-base C`.
+  Open after eu4 (lane reports): s6 TITLE_Init (Fable), s7 set_motion_effect, s2 SMES_StartMess / STGTL_MoveDraw (maybe done in 9d930761).
+  Then: EU link (run_link_build.ps1 -BuildArguments @('--region','eu','--out','build/link','--jobs','6'); needs config/regions/eu
+  inline_copies.json like the US one, and verify_link.py ... SLES_500.57). FR/DE prep is Daniel's call (coordinator asked 03:12Z).
+- THIS MAIN THREAD STOPS after merging eu4 (about 260k total, weekly 75%). cycle_loop watcher pid 31092 still runs (not this thread's).
+- 11-27 03:38Z eu4 MERGED: JP 3,704, 0 failed claims; US 3,737; EU 3,732/3,737 (99.48% B, +24). PROOF BASE 7dc5f542.
+  Open EU rows: s7 set_motion_effect (WIP on matching-s7), s8 SMES_ActOutMess (922b4ea0), s2 SMES_StartMess + STGTL_MoveDraw (862fe70a,
+  gated), s6 TITLE_Init (f1 parked at 2, notes on matching-f1 50f7b948). eu5 RUNNING (03:39Z, started by the stopping thread):
+  862fe70a 922b4ea0. FRESH MAIN: when local-runtime/eu/chain_eu5.out ends "merge: C" + "exit 0", `git merge --no-ff C` and
+  `merge_all.py --set-base C` (expect EU 3,735). If it died, rerun: bash local-runtime/eu/chain.sh eu5 862fe70a 922b4ea0. Then Next -6
+  (EU link, then FR/DE prep). cycle_loop watcher pid 31092 runs (check it with Get-CimInstance Win32_Process).
+- 11-27 03:31Z fresh main thread (watcher pid 31092 kept). eu5 proof passed (JP 3,704, 0 failed claims; US 3,737; EU 3,735, status
+  961bb2dd) but NOT merged: the 03:5xZ cycle merged s2 862fe70a, s6 4d2aa789, s7 68a5d4af, s8 0a69c5f9 itself (main 18dd7942, EU 3,734).
+  FR/DE PREP DONE on branch main-frde 5678b330 (worktree s5): region.h FR 3 / DE 4 (== rule), config/regions/fr|de, 33 region-only
+  sidecars with functions_fr/de, inline_copies.json for eu/fr/de (tools/inline_copies.py REGION_OVERRIDES), baselines status/fr
+  3,548/3,737 (84.66% B) and status/de 3,534/3,737 (83.94% B), fr/de_queue + owners (local-runtime/frde/mkqueue.py, baseline.py).
+  ELFs in decomp/inputs/extracted, worktrees/s5 and guest full158/checkout/inputs/extracted. Lane file sets sent to the coordinator 04:3xZ.
+  eu6 RUNNING (04:25Z): `bash local-runtime/eu/chainx.sh eu6 922b4ea0 main-frde 05f4c6f1` (chainx = chain.sh + FR and DE proofs;
+  out local-runtime/eu/chain_eu6.out). When it ends "merge: C" + "exit 0": `git merge --no-ff C`, `merge_all.py --set-base C`.
+  set_motion_effect: divnop-1104 trial still EU MISMATCH @0x168 (s7 keeps it). Next: EU link at 3,737 (inline copies now on main-frde).
+- 11-27 05:00Z eu6 MERGED (967f5c94): JP 3,704, 0 failed claims; US 3,737; EU 3,736/3,737 (99.80% B); first FR 3,551/3,737 (84.88% B)
+  and DE 3,537/3,737 (84.17% B) proofs. PROOF BASE 0b56dd87. status/fr|de are on main now, so lane gates and the cycle cover FR/DE.
+  eu7 RUNNING (05:00Z): `bash local-runtime/eu/chainx.sh eu7 main-sector 620d7af9 6d018c86 bf3a960a` (out local-runtime/eu/chain_eu7.out;
+  about 45 min). main-sector b9b7210e = region.h DW2_SECTOR(n) (FR +0xf2c, DE +0xe44; s6's DW2_FRDE_SECTOR dropped, coordinator's call)
+  + fr/de_owners moves (s2 -> s3 stgclear0_init DE, StageClear FR/DE; s2 -> s8 SMES_ActOutMess FR/DE). s2 620d7af9 (068/074/... FR/DE),
+  s6 6d018c86 (060_briefing.h BRI_BASE +0x900 FR/DE, 053_ending.h, contains s3 fb379552 and the 081 re-profile), s7 bf3a960a (050_memcard.h,
+  072_mainknj.h, 071_gagedisp.h; 48/50 FR and DE). s7's newer eb2597b4 only merges main on top of bf3a960a: nothing to add.
+  When it ends "merge: C" + "exit 0": `git merge --no-ff C`, `merge_all.py --set-base C`. Open after eu7 (lane reports): EU set_motion_effect
+  (s7, last EU row), DE set_butaijyoho (s6, parked at 65), s3's two s2 rows, s8's SMES_ActOutMess FR/DE, s8's own FR/DE tip. Then the EU
+  link (Next -6 a; inline_copies.json for eu/fr/de is on main now). This thread stopped at about 265k total, weekly 82%.
 ## Next
+
+-6. OPEN JOB (Daniel, via the coordinator 11-27 03:15Z: "yes to France and Germany after Europe"). FR (SLES_500.58) and DE
+   (SLES_500.59) were both built from the EU build as siblings (memory dw2-regions: EU->FR 91.4%, EU->DE 90.8% of bytes unchanged or
+   address-only). Start it once EU is at 3,737; FR/DE prep can run next to the EU link. The EU recipe to copy is main-eu1 (part 1 94049363,
+   part 2 a848f166, merged in us24 bc7a701b): `git show --stat` both before starting.
+   a. EU close-out first: the last EU rows (lane reports), then the EU link. config/regions/eu has no inline_copies.json yet (the US one
+      came from tools/inline_copies.py --region us). Run run_link_build.ps1 -BuildArguments @('--region','eu','--out','build/link','--jobs','6')
+      and then verify_link.py ... SLES_500.57.
+   b. include/region.h: DW2_REGION_FR 3 and DW2_REGION_DE 4, and widen the #error check. Every existing guard is `>= DW2_REGION_US/EU` or
+      `< DW2_REGION_EU` (checked 03:15Z: no == or != guards), so FR and DE take the EU side with no source edits. A French- or German-only
+      change nests like this: `#if DW2_REGION == DW2_REGION_FR ... #elif DW2_REGION == DW2_REGION_DE ... #elif DW2_REGION >= DW2_REGION_EU`
+      (EU code) `... #elif >= US ...`. Write that rule into region.h's comment and into WORKFLOW_V2 "Region work". DW2_FRAMES/PAL_SCALE
+      use `>= EU`, which is right for both (PAL).
+   c. config/regions/fr and de: region.json (region, title "Dynasty Warriors 2 (France)"/"(Germany)", elf inputs/extracted/SLES_500.58/.59,
+      sha256 of each, define DW2_REGION=3/4, parent "eu"), and functions.csv from each symtab (the same region.py step euprep used for eu).
+      Copy the ELFs from F:\Claude Decomps\DW2-regions\France and \Germany into inputs/extracted/ (gitignored) in root, in every
+      worktree that runs rtry, and in the guest checkouts (wt/main*, wt/<lane>). Set up guest wt/mainfr and wt/mainde the way wt/maineu was.
+   d. Baselines: region_proof.py --region fr --commit, then --region de (each about 7 min), merge the status commits. Expect about 90%
+      exact each, since most EU guards carry over. Units whose bindings cannot be derived (progress.json region.binding_problems) get
+      sidecar bindings_fr/bindings_de. Text data moves between the languages, so expect many .rodata/.data overrides in 044_kanji,
+      047_option, 060_briefing, 046_situmes and 053_ending.
+   e. Queue and owners: fr_queue/fr_owners and de_queue/de_owners the way eu_queue/eu_owners were made. Give each TU's FR and DE rows to
+      the SAME lane (one guarded edit serves both), split by bytes over s2 s3 s6 s7 s8. Post the TU sets to the coordinator.
+   f. chain.sh: add fr and de proofs after eu (local-runtime/eu/chain.sh, same chaining: each status commit on the previous one). gate
+      step 8, rtry, cycle and region_proof already loop over every config/regions/<r> that has a status ledger, so check that after b-d.
+   g. Proof cost per batch grows by about 15 min (two more region proofs). Keep batches large.
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
    local-runtime/us2/tu_helper_brief.md, one per worktree s4/s5) find the US struct/constant differences; main commits the guarded header, full JP proof (pin15 proof.py), refresh,

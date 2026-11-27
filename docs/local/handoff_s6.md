@@ -41,29 +41,71 @@ folded into matching-s6 by merge, so main merges only matching-s6. No Qwen scrip
 - Write2048 trio handed to s3 (branch s6-050-trio-drafts 36d347f2).
 
 ## EU lane (11-27 01:25Z-): 89 rows over 18 TUs (docs/census/eu_owners.tsv owner s6)
-Gate OK + recorded: tip 62f7a1dc (eu +53 vs main). Work runs in two worktrees: s6 (TUs 025 027 042 046 051 052 071 072)
-and s6b (050 053 061 081 098 099 114 123 164 250); s6b is merged into matching-s6 before each gate.
-- Branch s6-eu-headers c9524e83 (NOT gated, include/ change for main to re-prove): include/053_ending.h EU sector arm,
-  cherry-pick of s8's 254_videodec.h (9299f8c9), and 12 rows (053 x7, 250 x5). rtry over all includers JP/US exact.
-- 098_feffect Update__9CEffect2D migration (matching-s6b 74595585) is reverted on matching-s6 (62f7a1dc): the gate
-  wants a full proof ("function ownership changed 0x2ceca0", 66-function legacy file). To bring it back after main's
-  proof: `git revert <the revert>` (a plain re-merge of s6b will not re-add it).
-- Patterns: frame counts x5/6 via per-file guarded `#define FR(n)` (not always: follow the diff values; killcnt 120->104);
-  per-frame steps go up (alpha 4->5); 50 ticks/s clocks; PAL sizes 448->512 and x/y origins; disc sectors; float
-  literals that become .lit4 loads; bindings_eu (EU .rodata ~+0x3840..0x3860 vs US, .data ~+0x3900; scratchpad
-  eubind2.py, gpl.py for gp-relative .lit4). Suggest main: DW2_FRAMES(n) in region.h; MC2_WIN_Y in 050_memcard.h.
-- Open: 046 scenario_chouhan_allies (@0xc0a, EU loop keeps i dead: a1 base, bne not bnel; draft scratchpad chou_fr.c);
-  081 TITLE_Init (score 2 @0x2b4, two-instruction order before GSPRM_InitTilePacket); 061 ExecSplashFallsSmokeRise
-  (unmatched in JP too; float K at gp-27452 US / gp-27136 EU unread); 050 control_cont_proc (EU 1380 B: 11-case
-  switch + BGM fade-out), MusouMCardGameStartKakunin (.rodata shift ambiguous); 053 EnidingInit, MojiControl,
-  StillControl, ending_funccall, still_anime_set; 098/099/114/123 rows (s6b round 4 was running at handoff).
-- matching-s6b tip 6a0b3819 (NOT merged into matching-s6, NOT gated): 10 more EU rows (098 x8 incl. new Init__9CEffect2D,
-  099 _GLOBAL_$I, 123 Update__8CScene07). They migrate from multi-function legacy files (slot_A 66 fns, slot_A299,
-  slot_D273), which the gate sends to a full proof like 74595585; hand to main with 74595585. Patterns: PAL 640x512
-  frame buffers 0x8c000->0xa0000, ZBUF page 0x8c->0xa0, 3 buffers 0x1a4000->0x1e0000; fixed screen sizes replaced by
-  g_pDisplayInfo reads (signed /2, /4); alpha start moved to a multiple of the new step (96->95).
-  Left in s6b TUs: 098 AddChunkFrameBuffSpr (needs bindings_eu .rodata), 114 Translate/RotateZ (new), 050 Kakunin.
-- Note TITLE_ContManage's ISR volatile now carries a FAKEMATCH "not a device" tag (gate rule for moved lines).
+State 11-27 03:15Z: main eu3 (bd7097c7) merged all of it (tool branch and control_cont_proc included); ending_main
+gated + recorded on matching-s6 7d0694ee. 88 of 89 s6 rows EU-exact; only 081 TITLE_Init open (below).
+Earlier state 02:45Z (fresh s6 thread): 88 of 89 rows EU-exact in rtry on branches.
+Worktrees: s6 (matching-s6) and s6b (matching-s6b); s6b is merged into matching-s6 (042722af), so matching-s6 is the
+lane tip, except the tool branch below. Gate: every lane gate failed ~02:15-03:15Z with FULL_VERIFICATION_REQUIRED (a
+check_changed.py bug; main's fix lands with eu3); re-gate after eu3.
+- On matching-s6b (main's eu2 proves through 8a670ff0): 59a2697f 114_Camera new EU-only unit (Translate__7CMatrixRC7CVector,
+  RotateZ__7CMatrixf: tail calls sceVu0TransMatrix(m, m, v) / sceVu0RotMatrixZ(m, m, a)); ecdbe69d AddChunkFrameBuffSpr
+  (EU calls Init__9CEffect2D first, 0x1e0000 save buffer, bindings_eu .rodata 58128); 8a670ff0 Kakunin (EU text, window
+  110/116, KWindowMojiSize(14, 22), bindings_eu .rodata 27984); then 5d9e7074 merge main 613d944f; f106fa14 + 8baa14e7
+  053 StillControl, EnidingInit, MojiControl, ending_funccall, still_anime_set (PAL credits y 346/166/146, 50 Hz stills
+  67/150/200, DW2_FRAMES(260/2100)); 176498d6 HEADER COMMIT include/050_memcard.h MC2_WIN_Y (EU 84, else 64) + its 4 users
+  (MusouMCardGameStartInit keeps a local copy: it does not include the header); f53083c0 061 ExecSplashFallsSmokeRise as a
+  src copy of SDK record slot-E/E439 (migrated_from sdk, DW2_FRAMES(60)).
+- On matching-s6: 4265c8c8 046 scenario_chouhan_allies (the whole fix was DW2_FRAMES(36000) on the reinforce delay; the
+  "i dead" loop shape followed by itself), 80c870b3 053 ending_main (migrated from legacy slot_E124, EU movie index +1).
+  Earlier (in c7f643bc): 025 set_disp_model/init_motion_table, 042, 051 rows.
+- Tool branch s6-tool-rangealign af3a6427 (off main eca6ceac, main's spec 11-27 02:22Z): section_ranges per-range alignment
+  from the compiler's .align (check.py --asm; verify_all keeps --keep-asm only for section_ranges units; link_build parses
+  once). tests/test_section_ranges.py part 3; status/checker_extension3.md rule (c). Branch s6-eu-ccp a6f6bf7a on top:
+  050 control_cont_proc EU (case 10 BGM fade: NowBgmVolumGet -> MCARD_GameVol, Kajyuu(vol, 7 - n, 0, n) for 8 frames;
+  seat y 46, win_y 54; kSndWrapBGMvolume returns int; bindings_eu .sdata 1656 + .rodata ranges 0x0+0x30 -> 0x3d6120,
+  0x30+0xf -> 0x3d6108). Main proves both next batch.
+- 03:45Z SOLVED by profile: branch s6-081-reprofile 05f4c6f1 (off main) moves all 9 src/game_c/081_title units from
+  2.9-ee-990721 to 2.9-ee-990721-divnop-1104 (assemblers unchanged): rtry JP 9/9, US 9/9, EU 9/9 incl. TITLE_Init. For
+  main (compile-line change). Found because f1's diagnostic cc1 (~/dw2-cache/f1/bd) already produced the original order.
+  (I added a diagnostic DW2_PRE_KEEP=uid,... env to that tree's gcse.c pre_delete; backup gcse.c.prekeep; no effect unset.)
+- Was open: 081 TITLE_Init score 2 @0x2b4 (a0 = &fade->tile scheduled after the la of TitleBgTexInfo). Cause found with
+  -dL: loop.c hoists reg 230 (&TitleBgTexInfo.x, fade block, life 4) out of the title loop (165 insns, threshold left
+  after 6 earlier moves * 4 >= 165); it gets no hard reg, so reload rematerializes it as one la (lui+addiu together),
+  while the original kept the split high/lo_sum inside the loop (lui a1 / addiu a0,s0,16 / addiu a1). One more earlier
+  movable moved (threshold -3) or a few more loop insns would stop the hoist. Tried: tile pointer local, (int *) cast,
+  TitleFadePkt[i].vif, an inline corner setter (20-38); guest permuter /tmp/tiperm (EU target, 25 min) found nothing.
+  03:2xZ more (after f1's FINDINGS.md, worktrees/f1 50f7b948, last section): in the original TU TitleBgTexInfo,
+  TitleStartTexInfo, TitleLoadCharaData are file-scope statics ('d' in nm, 0x3ac9c0/9e0/a00); defining TitleBgTexInfo
+  static here changes nothing (2). The bg block's `lui v1 ... addiu a2,v1,lo` is a reload of the PRE register for
+  high(TitleBgTexInfo); the fade block must keep its own in-block HIGH (lui a1, tied to the a1 lo_sum) for the original
+  order (sched2: lui a1 and a0 in one cycle, lo_sum next). Giving bg a different address expression
+  ((GsprmTexInfo *)(&TitleBgTexInfo.u - k), k = 2) does NOT keep fade's high(sym) in the loop (still one la: PRE/loop
+  hoist a lone invariant too; 36). Address forms that fold at tree level (&u - 2, &w - 4, casts) give 2; forms with a
+  local k that leave sym+8/sym+16 expressions produce in-block lui but extra insns (23-27). Not tried: a diagnostic cc1
+  that disables PRE for one expression (f1's ~/dw2-cache/f1/bd has gcse overrides) to confirm the in-block HIGH alone
+  gives the original bytes, then look for the source shape that makes PRE skip it.
+- Patterns: frame counts DW2_FRAMES(n) (region.h, on main since eu1); not always (StillControl's 67/150 schedule is
+  start + 8 periods); PAL y origins; bindings_eu offsets from the EU objdump (.rodata start 0x3cf300, .sdata 0x3e5580,
+  _gp 0x3eba70). Scratch tools: this thread's scratchpad od.sh (guest objdump of a region range), ue.sh (US vs EU
+  normalized diff of one function), rd.py (bytes at an address).
+- Note TITLE_ContManage's ISR volatile carries a FAKEMATCH "not a device" tag (gate rule for moved lines).
+
+## France and Germany (11-27 04:24Z-): 37 FR / 40 DE rows (fr_owners/de_owners owner s6)
+State 05:10Z: tip matching-s6 (after the Soukatsu commit) for main's eu7, not gated (include/ + compile lines).
+All rows MATCH in rtry (JP/US/EU unchanged) except set_butaijyoho DE.
+- 060_briefing.h BRI_BASE: the help-line ("loading") glyph packets at brbuf+0x1440 hold 19 (FR) / 17 (DE) glyphs (EU 11),
+  and the German mode-name packets at brbuf+0x20 12 glyphs of 16x20 (EU 10 of 20x20), so everything from the EU 0x20a0
+  sits 0x900 higher in both. Every view's first pad and every raw absolute brbuf offset carries + BRI_BASE (relative
+  pads do not); BRI_MODE_SIZE/BRI_LOOP_OFS/BRI_LOOP_SIZE for the glyph areas. briefing_se's BRI_SE_MODE +0x900.
+- Bri_main loading text FR "CHARGEMENT EN COURS", DE "LADEVORGANG L[UFT" ([ = A umlaut); set_etc_moji outline glyphs
+  12x28 (EU 16x28), arrow width FR 91 / DE 78; set_menu_moji DE menu width 132; Soukatsu FR swaps the first two args.
+- Title: loading sprites 19/17 glyphs at x 304/302 step 16/18 (TITLE_Init, TITLE_LoadDraw migrated from slot_G04);
+  TU 081 on divnop-1104 (s6-081-reprofile merged). Disc sectors: region.h DW2_SECTOR (main d6bbbd53).
+- bindings_fr/de: scratchpad frbind.py derives them from bindings_eu by site deltas; .sdata eof/space strings take the
+  minority delta (+0x40 FR, +0x50 DE more); Bri_main symbols voice_wait/counter.351 from nm.
+- Open: set_butaijyoho DE (score 65). Germany skips the space after "Obergeneral"/"Untergeneral" (strings at DE .rodata
+  0x3dcbb8/0x3dcbc8, bindings_de .rodata 54968); our differ() inline is right but the original puts the two
+  "return 1" stubs (b X; li v0,1) at 0x258, before the font-reserve loop, ours after each compare loop.
 
 # s6: the local model worker (Qwen)
 

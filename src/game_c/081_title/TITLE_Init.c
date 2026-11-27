@@ -12,6 +12,22 @@
 #define TITLE_LOAD_Y 384
 #endif
 
+/* SLES_500.58 / SLES_500.59: the loading text has 19 / 17 glyphs (EU 11) at x 304 / 302, 16 / 18 apart (EU 344, 24);
+   each glyph is 13 quadwords of the load packet (TITLE_LoadDraw.c). */
+#if DW2_REGION == DW2_REGION_FR
+#define TITLE_LOAD_GLYPHS 19
+#define TITLE_LOAD_X 304
+#define TITLE_LOAD_STEP 16
+#elif DW2_REGION == DW2_REGION_DE
+#define TITLE_LOAD_GLYPHS 17
+#define TITLE_LOAD_X 302
+#define TITLE_LOAD_STEP 18
+#else
+#define TITLE_LOAD_GLYPHS 11
+#define TITLE_LOAD_X 344
+#define TITLE_LOAD_STEP 24
+#endif
+
 typedef unsigned long long u64;
 
 typedef GsprmTexInfo TitleTexInfo;
@@ -34,7 +50,7 @@ typedef struct TitleStartPacket {
 
 typedef struct TitleLoadPacket {
     unsigned int vif[4];
-    TitleSprite sprites[11];
+    TitleSprite sprites[TITLE_LOAD_GLYPHS];
 } TitleLoadPacket;
 
 typedef struct TitleFadePacket {
@@ -112,16 +128,16 @@ void TITLE_Init(int mode, int flag)
         GSPRM_InitSprtPacket(&st->sprite.gs, TitleStartTex0, &TitleStartTexInfo, 0x8000);
         ld = &TitleLoadPkt[i];
         st->sprite.gs.env.alpha.data = 0x8000000044ULL;
-        GSPRM_InitVif1Code(ld->vif, 143);
-        for (j = 0; j < 11; j++) {
+        GSPRM_InitVif1Code(ld->vif, TITLE_LOAD_GLYPHS * 13);
+        for (j = 0; j < TITLE_LOAD_GLYPHS; j++) {
             spr = &ld->sprites[j].gs;
-            tex.x = 344 + j * 24;
+            tex.x = TITLE_LOAD_X + j * TITLE_LOAD_STEP;
             tex.y = TITLE_LOAD_Y;
             tex.u = (TitleLoadCharaData[j] % 8) * 32;
             tex.v = (TitleLoadCharaData[j] / 8) * 32;
             GSPRM_InitSprtPacket(spr, tex0, &tex, 0x8000);
             {
-                int sx = gScreenX + 24;
+                int sx = gScreenX + TITLE_LOAD_STEP;
                 spr->xyz1.x = (sx + (unsigned short)tex.x) << 4;
             }
             spr->xyz1.y = (gScreenY + (tex.y + 24) / gResV_div) << 4;

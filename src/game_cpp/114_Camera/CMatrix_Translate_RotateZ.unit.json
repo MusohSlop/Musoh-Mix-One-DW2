@@ -19,6 +19,14 @@
   "0x2db038",
   "0x2db048"
  ],
+ "functions_fr": [
+  "0x2db2b8",
+  "0x2db2c8"
+ ],
+ "functions_de": [
+  "0x2db1d8",
+  "0x2db1e8"
+ ],
  "tier": "exact",
  "state": "exact",
  "eu_only": "EU-only unit (SLES_500.57 0x2db038, 0x2db048): Math3D.h's CMatrix::Translate and CMatrix::RotateZ out of line (tail calls to sceVu0TransMatrix(m, m, v) and sceVu0RotMatrixZ(m, m, angle)); JP and US inline them."

@@ -1,5 +1,12 @@
 typedef struct {int active,unused,x,y,target_x,target_y,dx,dy,duration,tick;} StillAnime;
 #include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define STILL_PAN 200      /* EU: 50 Hz pan, PAL 640x512 screen */
+#define STILL_SCREEN_H 512
+#else
+#define STILL_PAN 240
+#define STILL_SCREEN_H 448
+#endif
 #if DW2_REGION >= DW2_REGION_US
 typedef struct {unsigned char pad[2920];StillAnime anime[8];} Ending;   /* US: anime at 0xb68 */
 #else
@@ -13,10 +20,10 @@ void still_anime_set(unsigned int index) {
     a=&ecp->anime[index];
     a->active=1;
     a->x=640-still_wxy[index][0];
-    a->y=(index&1)?448-still_wxy[index][1]:0;
+    a->y=(index&1)?STILL_SCREEN_H-still_wxy[index][1]:0;
     a->target_x=160;
-    a->target_y=224-still_wxy[index][1]/2;
-    a->duration=240;
+    a->target_y=STILL_SCREEN_H/2-still_wxy[index][1]/2;
+    a->duration=STILL_PAN;
     a->dx=0;
     a->dy=0;
     a->tick=0;

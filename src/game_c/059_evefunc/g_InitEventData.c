@@ -1,14 +1,20 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
 #define EVE_WINDOW_X 16
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION >= DW2_REGION_FR
+#define EVE_WINDOW_Y 432
+#elif DW2_REGION >= DW2_REGION_EU
 #define EVE_WINDOW_Y 416
 #else
 #define EVE_WINDOW_Y 352
 #endif
 #define EVE_WINDOW_CENTER 1
 #define EVE_WINDOW_W 608
+#if DW2_REGION >= DW2_REGION_FR
+#define EVE_WINDOW_H 96
+#else
 #define EVE_WINDOW_H 112
+#endif
 #else
 #define EVE_WINDOW_X 0
 #define EVE_WINDOW_Y 388

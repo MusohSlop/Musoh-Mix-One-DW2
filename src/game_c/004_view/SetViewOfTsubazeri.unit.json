@@ -18,5 +18,7 @@
  "state": "exact",
  "score": 0,
  "bindings_eu": "src/game_c/004_view/SetViewOfTsubazeri.bindings_eu.json",
- "eu_s3": "EU: spin step 0.0418879017f and 150 frames (US 0.034906585f, 180), fb0 stored before fac (the literal load first); bindings_eu .lit4 0x224"
+ "eu_s3": "EU: spin step 0.0418879017f and 150 frames (US 0.034906585f, 180), fb0 stored before fac (the literal load first); bindings_eu .lit4 0x224",
+ "bindings_fr": "src/game_c/004_view/SetViewOfTsubazeri.bindings_fr.json",
+ "bindings_de": "src/game_c/004_view/SetViewOfTsubazeri.bindings_de.json"
 }

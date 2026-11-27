@@ -24,5 +24,7 @@
  "bindings": "src/game_c/002_main/main.bindings.json",
  "bindings_us": "src/game_c/002_main/main.bindings_us.json",
  "bindings_eu": "src/game_c/002_main/main.bindings_eu.json",
- "eu_s3": "EU: case 0 plays the logo movies through the inlined OpeningLogoPlay(!first), then movies 2 and 3; the demo ending movie is 4 (US 3); bindings_eu .rodata 0"
+ "eu_s3": "EU: case 0 plays the logo movies through the inlined OpeningLogoPlay(!first), then movies 2 and 3; the demo ending movie is 4 (US 3); bindings_eu .rodata 0",
+ "bindings_fr": "src/game_c/002_main/main.bindings_fr.json",
+ "bindings_de": "src/game_c/002_main/main.bindings_de.json"
 }

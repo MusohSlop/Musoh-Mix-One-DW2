@@ -1,6 +1,14 @@
 #include "region.h"
+/* France and Germany: the disc data after the European files starts 0xf2c / 0xe44 sectors later. */
+#if DW2_REGION == DW2_REGION_FR
+#define FRDE_SEC(n) ((n) + 0xf2c)
+#elif DW2_REGION == DW2_REGION_DE
+#define FRDE_SEC(n) ((n) + 0xe44)
+#else
+#define FRDE_SEC(n) (n)
+#endif
 #if DW2_REGION >= DW2_REGION_EU
-#define EVE_COMMON_SECTOR 0xe4df
+#define EVE_COMMON_SECTOR FRDE_SEC(0xe4df)
 #elif DW2_REGION >= DW2_REGION_US
 #define EVE_COMMON_SECTOR 0xec76
 #else

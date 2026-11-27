@@ -40,6 +40,13 @@ enum {
     NAME_CELL_SIZE = 24
 };
 
+#if DW2_REGION == DW2_REGION_DE /* Germany: 22 name cells */
+#define SCN_CELLS 22
+#elif DW2_REGION == DW2_REGION_FR /* France: 21 name cells */
+#define SCN_CELLS 21
+#else
+#define SCN_CELLS 15
+#endif
 #if DW2_REGION >= DW2_REGION_US
 /* US: the name is printed letter by letter (up to 15 cells of 32x32 from the ASCII row of
    mojimember, clamped to cell 47), squeezed to 3/4 pitch past 12 letters; one 256-byte packet per
@@ -69,7 +76,7 @@ void MKNJ_SetCharaName(unsigned char *packet, int index, int color, int x, int y
     GsprmTexInfo *ti;
 
     ti = &MKNJ_NameTexInfo;
-    for (k = 0; k < 15; k++, s++) {
+    for (k = 0; k < SCN_CELLS; k++, s++) {
         if (len < 13)
             ti->x = x + k * size;
         else

@@ -23,5 +23,7 @@
  "migrated_from": "legacy:B/slot_B_hitpartcontrol_v2@990721+as991111a.G8.c.R+slot_B_hitpartcontrol_bindings",
  "bindings": "src/game_c/035_particle/hit_vu1_part_cont.bindings.json",
  "bindings_eu": "src/game_c/035_particle/hit_vu1_part_cont.bindings_eu.json",
- "eu_s3": "EU: gravity speed*0.12f (US 0.1f, 50 Hz); bindings_eu .lit4 0xf28"
+ "eu_s3": "EU: gravity speed*0.12f (US 0.1f, 50 Hz); bindings_eu .lit4 0xf28",
+ "bindings_fr": "src/game_c/035_particle/hit_vu1_part_cont.bindings_fr.json",
+ "bindings_de": "src/game_c/035_particle/hit_vu1_part_cont.bindings_de.json"
 }

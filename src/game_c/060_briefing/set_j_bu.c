@@ -86,7 +86,7 @@ typedef struct {
 } GroupInfo;
 
 typedef struct {
-    char pad0[0x3ec0 - BRI_SHIFT];
+    char pad0[0x3ec0 - BRI_SHIFT + BRI_BASE];
     FontSlots fonts;
     char pad4050[0x6618 + BRI_MID - (0x4050 - BRI_SHIFT)];
     int mode;

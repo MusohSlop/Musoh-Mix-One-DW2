@@ -51,7 +51,7 @@ static inline int g_set_font_moji3(FontSlots *slots,const char *text,const short
 
 #define BRI_FONT_OFS (16064 - BRI_SHIFT)
 #define BRI_TYPE_OFS (0x6618 + BRI_MID)
-struct Briefing {char pre[BRI_FONT_OFS];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN],number[BRI_TEXT_LEN];char gap2[BRI_TYPE_OFS-(BRI_TEXT_OFS+2*BRI_TEXT_LEN)];int type;char gap3[27160+BRI_TAIL-(BRI_TYPE_OFS+4)];int timefont;};
+struct Briefing {char pre[BRI_FONT_OFS + BRI_BASE];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN],number[BRI_TEXT_LEN];char gap2[BRI_TYPE_OFS-(BRI_TEXT_OFS+2*BRI_TEXT_LEN)];int type;char gap3[27160+BRI_TAIL-(BRI_TYPE_OFS+4)];int timefont;};
 extern struct Briefing *brbuf;
 extern struct {char pre[15972];int time;} maindata;
 extern const char *bf_jikan_moji[];

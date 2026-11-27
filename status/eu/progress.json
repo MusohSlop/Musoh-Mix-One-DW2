@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-27T02:37:41+00:00",
+  "generated_utc": "2026-11-27T04:44:54+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/maineu"
   ],
-  "units": 2909,
+  "units": 2924,
   "units_by_kind": {
     "legacy": {
       "units": 996,
@@ -13,10 +13,10 @@
       "counted_functions": 1422
     },
     "wave": {
-      "units": 1799,
+      "units": 1814,
       "units_failed": 0,
-      "claimed_functions": 2510,
-      "counted_functions": 2157
+      "claimed_functions": 2539,
+      "counted_functions": 2216
     },
     "sdk": {
       "units": 114,
@@ -29,88 +29,88 @@
   "overall": {
     "functions": 3737,
     "bytes": 1203488,
-    "exact_functions": 3022,
-    "exact_bytes": 852440,
-    "exact_macro_functions": 450,
-    "exact_macro_bytes": 285068,
+    "exact_functions": 3074,
+    "exact_bytes": 892840,
+    "exact_macro_functions": 457,
+    "exact_macro_bytes": 297316,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 60,
-    "todo_bytes": 55052,
-    "exact_percent_bytes": 70.831,
-    "exact_or_macro_percent_bytes": 94.518,
-    "byte_matched_percent_bytes": 95.426
+    "todo_functions": 1,
+    "todo_bytes": 2404,
+    "exact_percent_bytes": 74.188,
+    "exact_or_macro_percent_bytes": 98.892,
+    "byte_matched_percent_bytes": 99.8
   },
   "game": {
     "functions": 2615,
     "bytes": 1021284,
-    "exact_functions": 2175,
-    "exact_bytes": 699212,
-    "exact_macro_functions": 381,
-    "exact_macro_bytes": 267544,
+    "exact_functions": 2223,
+    "exact_bytes": 738776,
+    "exact_macro_functions": 387,
+    "exact_macro_bytes": 279676,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 55,
-    "todo_bytes": 54100,
-    "exact_percent_bytes": 68.464,
-    "exact_or_macro_percent_bytes": 94.661,
-    "byte_matched_percent_bytes": 94.703
+    "todo_functions": 1,
+    "todo_bytes": 2404,
+    "exact_percent_bytes": 72.338,
+    "exact_or_macro_percent_bytes": 99.723,
+    "byte_matched_percent_bytes": 99.765
   },
   "groups": {
     "game_c": {
       "functions": 1886,
       "bytes": 832092,
-      "exact_functions": 1467,
-      "exact_bytes": 527100,
-      "exact_macro_functions": 374,
-      "exact_macro_bytes": 261448,
+      "exact_functions": 1505,
+      "exact_bytes": 556108,
+      "exact_macro_functions": 380,
+      "exact_macro_bytes": 273580,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 45,
-      "todo_bytes": 43544,
-      "exact_percent_bytes": 63.346,
-      "exact_or_macro_percent_bytes": 94.767,
-      "byte_matched_percent_bytes": 94.767
+      "todo_functions": 1,
+      "todo_bytes": 2404,
+      "exact_percent_bytes": 66.833,
+      "exact_or_macro_percent_bytes": 99.711,
+      "byte_matched_percent_bytes": 99.711
     },
     "game_cpp": {
       "functions": 729,
       "bytes": 189192,
-      "exact_functions": 708,
-      "exact_bytes": 172112,
+      "exact_functions": 718,
+      "exact_bytes": 182668,
       "exact_macro_functions": 7,
       "exact_macro_bytes": 6096,
       "exact_asm_functions": 4,
       "exact_asm_bytes": 428,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 10,
-      "todo_bytes": 10556,
-      "exact_percent_bytes": 90.972,
-      "exact_or_macro_percent_bytes": 94.194,
-      "byte_matched_percent_bytes": 94.42
+      "todo_functions": 0,
+      "todo_bytes": 0,
+      "exact_percent_bytes": 96.552,
+      "exact_or_macro_percent_bytes": 99.774,
+      "byte_matched_percent_bytes": 100.0
     },
     "library": {
       "functions": 1120,
       "bytes": 182184,
-      "exact_functions": 845,
-      "exact_bytes": 153208,
-      "exact_macro_functions": 69,
-      "exact_macro_bytes": 17524,
+      "exact_functions": 849,
+      "exact_bytes": 154044,
+      "exact_macro_functions": 70,
+      "exact_macro_bytes": 17640,
       "exact_asm_functions": 201,
       "exact_asm_bytes": 10500,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 5,
-      "todo_bytes": 952,
-      "exact_percent_bytes": 84.095,
-      "exact_or_macro_percent_bytes": 93.714,
-      "byte_matched_percent_bytes": 99.477
+      "todo_functions": 0,
+      "todo_bytes": 0,
+      "exact_percent_bytes": 84.554,
+      "exact_or_macro_percent_bytes": 94.237,
+      "byte_matched_percent_bytes": 100.0
     },
     "unmapped": {
       "functions": 2,
@@ -132,483 +132,14 @@
   },
   "failed_claims": [
     {
-      "address": "0x2c9598",
-      "symbol": "SetZBuffGSReg__9CEffect3DPUi",
-      "unit": "legacy:A/slot_A07@991111+as991111.G0.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x44"
-    },
-    {
-      "address": "0x2c9610",
-      "symbol": "ResetZBuffGSReg__9CEffect3DPUi",
-      "unit": "legacy:A/slot_A07@991111+as991111.G0.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x38"
-    },
-    {
-      "address": "0x2cd650",
-      "symbol": "_ResetLocusGSReg__FPUi",
-      "unit": "legacy:A/slot_A07@991111+as991111.G0.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x38"
-    },
-    {
-      "address": "0x2cd5c0",
-      "symbol": "_SetLocusGSReg__FPUi",
-      "unit": "legacy:A/slot_A08@991111+as991111.G0.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x44"
-    },
-    {
-      "address": "0x22e680",
-      "symbol": "init_stage_model",
-      "unit": "legacy:A/slot_A173@990721+as991111a.G8.c.R+slot_A173_bindings",
-      "tier": "exact",
-      "reason": "MISMATCH"
-    },
-    {
-      "address": "0x201980",
-      "symbol": "SetFeedBack",
-      "unit": "legacy:A/slot_A190@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0xd5"
-    },
-    {
-      "address": "0x22de98",
-      "symbol": "init_model_texture2",
-      "unit": "legacy:A/slot_A194@990721+as991111a.G8.c.R+slot_A194_bindings",
-      "tier": "exact",
-      "reason": "MISMATCH @0x45"
-    },
-    {
-      "address": "0x22b7b8",
-      "symbol": "bow_action",
-      "unit": "legacy:A/slot_A198@990721+as991111a.G8.c.R+slot_A198_bindings",
-      "tier": "exact",
-      "reason": "INVALID LITERAL bytes differ from bound original data"
-    },
-    {
-      "address": "0x26bba8",
-      "symbol": "scenario_chouhan_allies",
-      "unit": "legacy:C/slot_C144@990721+as991111a.G8.c.R+slot_C144",
-      "tier": "exact",
-      "reason": "MISMATCH @0x404"
-    },
-    {
-      "address": "0x2c2c10",
-      "symbol": "SMES_MoveMess",
-      "unit": "legacy:D/slot_D101@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x54"
-    },
-    {
-      "address": "0x2c3af8",
-      "symbol": "STGTL_ReadData",
-      "unit": "legacy:D/slot_D109@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x18"
-    },
-    {
-      "address": "0x2ebd30",
-      "symbol": "__8CGrayOutii",
-      "unit": "legacy:E/slot_E06@991111+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x0"
-    },
-    {
-      "address": "0x293dd8",
-      "symbol": "still_anime_set",
-      "unit": "legacy:E/slot_E105@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x34"
-    },
-    {
-      "address": "0x293ce0",
-      "symbol": "ending_main",
-      "unit": "legacy:E/slot_E124@991111+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x90"
-    },
-    {
-      "address": "0x290da8",
-      "symbol": "ending_funccall",
-      "unit": "legacy:E/slot_E125@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "INVALID unbound reference symbol/address: EcArgControl"
-    },
-    {
-      "address": "0x290a10",
-      "symbol": "StillControl",
-      "unit": "legacy:E/slot_E126@990721+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
-      "address": "0x2935a8",
-      "symbol": "EnidingInit",
-      "unit": "legacy:E/slot_E128@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "INVALID unbound reference symbol/address: KPutsStbSet"
-    },
-    {
-      "address": "0x290b78",
-      "symbol": "MojiControl",
-      "unit": "legacy:E/slot_E162@990721+as991111.G8.c.R+slot_E162",
-      "tier": "exact",
-      "reason": "INVALID local section requires explicit binding: .sdata"
-    },
-    {
-      "address": "0x2b53e8",
-      "symbol": "SetEvSandSmoke0",
-      "unit": "legacy:E/slot_E225@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x50"
-    },
-    {
-      "address": "0x2e1d18",
-      "symbol": "InitScene__16_GLOBAL_$N$g_padv",
-      "unit": "legacy:E/slot_E29@991111+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x0"
-    },
-    {
-      "address": "0x2c1df0",
-      "symbol": "SMES_ReadStageData",
-      "unit": "legacy:E/slot_E361@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x24"
-    },
-    {
-      "address": "0x2c4c48",
-      "symbol": "TDSP_MoveNum",
-      "unit": "legacy:F/slot_F92@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
-      "address": "0x2c5e50",
-      "symbol": "GOVER_Main",
-      "unit": "legacy:G/slot_G10@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x0"
-    },
-    {
-      "address": "0x2c1ee0",
-      "symbol": "SMES_InitStage",
-      "unit": "legacy:G/slot_G12@990721+as991111a.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4c"
-    },
-    {
-      "address": "0x201980",
-      "symbol": "SetFeedBack",
-      "unit": "main:src/game_c/003_system/SetFeedBack.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0xd5"
-    },
-    {
-      "address": "0x22bc88",
-      "symbol": "check_move",
-      "unit": "main:src/game_c/021_frame/check_move.c",
-      "tier": "exact-macro",
-      "reason": "INVALID LITERAL bytes differ from bound original data"
-    },
-    {
-      "address": "0x22a888",
-      "symbol": "normal_action",
-      "unit": "main:src/game_c/021_frame/normal_action.c",
-      "tier": "exact-macro",
-      "reason": "MISMATCH @0x7d4"
-    },
-    {
       "address": "0x229860",
       "symbol": "set_motion_effect",
       "unit": "main:src/game_c/021_frame/set_motion_effect.c",
       "tier": "exact-macro",
-      "reason": "MISMATCH @0xa"
-    },
-    {
-      "address": "0x22edf0",
-      "symbol": "ReadSelectCharaModels",
-      "unit": "main:src/game_c/024_ddinit/ReadSelectCharaModels.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x50"
-    },
-    {
-      "address": "0x22f830",
-      "symbol": "init_common_motion",
-      "unit": "main:src/game_c/024_ddinit/init_common_motion.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
-      "address": "0x22ed80",
-      "symbol": "init_disp_model",
-      "unit": "main:src/game_c/024_ddinit/init_disp_model.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
-      "address": "0x25dbb8",
-      "symbol": "KPutsStandard",
-      "unit": "main:src/game_c/044_kanji/KPutsStandard.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2c"
-    },
-    {
-      "address": "0x26bba8",
-      "symbol": "scenario_chouhan_allies",
-      "unit": "main:src/game_c/046_situmes/scenario_chouhan_allies.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x460"
-    },
-    {
-      "address": "0x2935a8",
-      "symbol": "EnidingInit",
-      "unit": "main:src/game_c/053_ending/EnidingInit.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0xbc"
-    },
-    {
-      "address": "0x290b78",
-      "symbol": "MojiControl",
-      "unit": "main:src/game_c/053_ending/MojiControl.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x58"
-    },
-    {
-      "address": "0x290a10",
-      "symbol": "StillControl",
-      "unit": "main:src/game_c/053_ending/StillControl.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
-      "address": "0x290da8",
-      "symbol": "ending_funccall",
-      "unit": "main:src/game_c/053_ending/ending_funccall.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x4"
-    },
-    {
-      "address": "0x293dd8",
-      "symbol": "still_anime_set",
-      "unit": "main:src/game_c/053_ending/still_anime_set.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x5c"
-    },
-    {
-      "address": "0x295ec8",
-      "symbol": "init_charsel",
-      "unit": "main:src/game_c/054_charsel/init_charsel.c",
-      "tier": "exact-macro",
-      "reason": "INVALID local section requires explicit binding: .sdata"
-    },
-    {
-      "address": "0x294180",
-      "symbol": "init_stagesel",
-      "unit": "main:src/game_c/054_charsel/init_stagesel.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0xe4"
-    },
-    {
-      "address": "0x2969c0",
-      "symbol": "set_charsel",
-      "unit": "main:src/game_c/054_charsel/set_charsel.c",
-      "tier": "exact-macro",
-      "reason": "INVALID local section requires explicit binding: .sdata"
-    },
-    {
-      "address": "0x294d00",
-      "symbol": "set_stagesel",
-      "unit": "main:src/game_c/054_charsel/set_stagesel.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x464"
-    },
-    {
-      "address": "0x2b53e8",
-      "symbol": "SetEvSandSmoke0",
-      "unit": "main:src/game_c/063_evefcty/SetEvSandSmoke0.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x50"
-    },
-    {
-      "address": "0x2bce80",
-      "symbol": "StageClear",
-      "unit": "main:src/game_c/068_stgclear/StageClear.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0xc"
-    },
-    {
-      "address": "0x2c20e8",
-      "symbol": "SMES_ActInMess",
-      "unit": "main:src/game_c/074_stopmess/SMES_ActInMess.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0xc"
-    },
-    {
-      "address": "0x2c2268",
-      "symbol": "SMES_ActOutMess",
-      "unit": "main:src/game_c/074_stopmess/SMES_ActOutMess.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x44"
-    },
-    {
-      "address": "0x2c27d0",
-      "symbol": "SMES_ReadMessData",
-      "unit": "main:src/game_c/074_stopmess/SMES_ReadMessData.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x7c"
-    },
-    {
-      "address": "0x2c1df0",
-      "symbol": "SMES_ReadStageData",
-      "unit": "main:src/game_c/074_stopmess/SMES_ReadStageData.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x24"
-    },
-    {
-      "address": "0x2c2558",
-      "symbol": "SMES_StartMess",
-      "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x55"
-    },
-    {
-      "address": "0x2c4108",
-      "symbol": "STGTL_Main",
-      "unit": "main:src/game_c/077_stgtitle/STGTL_Main.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1ac"
-    },
-    {
-      "address": "0x2c3c50",
-      "symbol": "STGTL_MoveDraw",
-      "unit": "main:src/game_c/077_stgtitle/STGTL_MoveDraw.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x24"
-    },
-    {
-      "address": "0x2c3af8",
-      "symbol": "STGTL_ReadData",
-      "unit": "main:src/game_c/077_stgtitle/STGTL_ReadData.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x18"
-    },
-    {
-      "address": "0x2c44f0",
-      "symbol": "TDSP_DrawNum",
-      "unit": "main:src/game_c/078_timedisp/TDSP_DrawNum.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x30"
-    },
-    {
-      "address": "0x2c4330",
-      "symbol": "TDSP_InitNum",
-      "unit": "main:src/game_c/078_timedisp/TDSP_InitNum.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x10"
-    },
-    {
-      "address": "0x2c4db0",
-      "symbol": "CRYSTAL_MakeCubePacket",
-      "unit": "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c",
-      "tier": "exact-macro",
-      "reason": "INVALID local section requires explicit binding: .lit4"
-    },
-    {
-      "address": "0x2c5e50",
-      "symbol": "GOVER_Main",
-      "unit": "main:src/game_c/080_gameover/GOVER_Main.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x0"
-    },
-    {
-      "address": "0x2c7300",
-      "symbol": "TITLE_Init",
-      "unit": "main:src/game_c/081_title/TITLE_Init.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2b4"
-    },
-    {
-      "address": "0x2d10f8",
-      "symbol": "SetupObjects__8CScene00",
-      "unit": "main:src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp",
-      "tier": "exact",
-      "reason": "INVALID ambiguous reference symbol: Trace__FPCce"
-    },
-    {
-      "address": "0x2d5888",
-      "symbol": "Update__8CScene03",
-      "unit": "main:src/game_cpp/112_Scene03/Update.cpp",
-      "tier": "exact",
-      "reason": "INVALID local section requires explicit binding: .color0 (yellow: local static in unsupported section .color0)"
-    },
-    {
-      "address": "0x2e2068",
-      "symbol": "InitGraphics__16_GLOBAL_$N$g_padbib",
-      "unit": "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp",
-      "tier": "exact",
-      "reason": "INVALID ambiguous reference symbol: Trace__FPCce"
-    },
-    {
-      "address": "0x2e1fa8",
-      "symbol": "InitOpening__16_GLOBAL_$N$g_padv",
-      "unit": "main:src/game_cpp/135_OpeningManager/InitOpening__16_GLOBAL_$N$g_padv.cpp",
-      "tier": "exact",
-      "reason": "MISMATCH @0x5c"
-    },
-    {
-      "address": "0x2ebd30",
-      "symbol": "__8CGrayOutii",
-      "unit": "main:src/game_cpp/154_GrayOut/__8CGrayOutii.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x10"
-    },
-    {
-      "address": "0x306800",
-      "symbol": "kpmVoBufCreate",
-      "unit": "main:src/library/255_vobuf/kpmVoBufCreate.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1d"
-    },
-    {
-      "address": "0x3068e8",
-      "symbol": "kpmVoBufGetData",
-      "unit": "main:src/library/255_vobuf/kpmVoBufGetData.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x14"
-    },
-    {
-      "address": "0x306940",
-      "symbol": "kpmVoBufGetTag",
-      "unit": "main:src/library/255_vobuf/kpmVoBufGetTag.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x29"
-    },
-    {
-      "address": "0x306870",
-      "symbol": "kpmVoBufIncCount",
-      "unit": "main:src/library/255_vobuf/kpmVoBufIncCount.c",
-      "tier": "exact-macro",
-      "reason": "MISMATCH @0x2d"
-    },
-    {
-      "address": "0x3069c8",
-      "symbol": "kpmDispCreate",
-      "unit": "main:src/library/256_disp/kpmDispCreate.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x98"
-    },
-    {
-      "address": "0x2ac7f0",
-      "symbol": "ExecSplashFallsSmokeRise",
-      "unit": "sdk:slot-E/E439_riseorder_check.json",
-      "tier": "exact-macro",
-      "reason": "MISMATCH @0x4"
+      "reason": "MISMATCH @0x3a"
     }
   ],
-  "failed_claims_covered_elsewhere": 248,
+  "failed_claims_covered_elsewhere": 273,
   "unexpected_matches": [],
   "region": {
     "region": "eu",
@@ -761,8 +292,11 @@
       "main:src/game_c/017_minimap/set_minimap_unit_compass.c": [
         "NOT DERIVED: sections .lit4"
       ],
+      "main:src/game_c/021_frame/bow_action.c": [
+        "NOT DERIVED: sections .lit4"
+      ],
       "main:src/game_c/021_frame/check_move.c": [
-        "NOT DERIVED: sections .lit4 (region instruction differs at 3 of 3 sites)"
+        "NOT DERIVED: sections .lit4"
       ],
       "main:src/game_c/021_frame/check_status.c": [
         "NOT DERIVED: sections .lit4"
@@ -854,9 +388,6 @@
       "main:src/game_c/054_charsel/init_charsel.c": [
         "NOT DERIVED: sections .lit4, sections .sdata"
       ],
-      "main:src/game_c/054_charsel/set_charsel.c": [
-        "NOT DERIVED: sections .sdata (region instruction differs at 2 of 2 sites)"
-      ],
       "main:src/game_c/055_weapon/InitAimingTarget.c": [
         "NOT DERIVED: sections .lit4"
       ],
@@ -906,11 +437,6 @@
       "main:src/game_c/065_loading/NowLoadingSub.c": [
         "NOT DERIVED: symbols loading_width, symbols loading_x, symbols loading_y, symbols loading_size, symbols loading_color"
       ],
-      "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c": [
-        "explicit_section:.rodata: sites disagree (3)",
-        "explicit_section:.lit4: sites disagree (1)",
-        "NOT DERIVED: sections .lit4 (region instruction differs at 1 of 1 sites)"
-      ],
       "main:src/game_cpp/098_feffect/AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc.cpp": [
         "NOT DERIVED: sections .rodata"
       ],
@@ -918,10 +444,7 @@
         "explicit_section:.rodata: sites disagree (1)"
       ],
       "main:src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp": [
-        "NOT DERIVED: symbols Trace__FPCce (region instruction differs at 15 of 15 sites), symbols MODEL2FTX_TABLE (region instruction differs at 8 of 10 sites)"
-      ],
-      "main:src/game_cpp/112_Scene03/Update.cpp": [
-        "NOT DERIVED: sections .rodata (region instruction differs at 2 of 2 sites), sections .color0 (region instruction differs at 2 of 2 sites), sections .color1 (region instruction differs at 2 of 2 sites), symbols savedModel (region instruction differs at 2 of 2 sites)"
+        "NOT DERIVED: symbols Trace__FPCce (region instruction differs at 15 of 15 sites)"
       ],
       "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp": [
         "NOT DERIVED: symbols Trace__FPCce (region instruction differs at 6 of 6 sites)"
@@ -959,10 +482,10 @@
       "main:src/library/254_videodec/kpmVideoDecBeginPut.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
+      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
+      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/kpmVideoDecEndPut.c": [
@@ -1106,37 +629,37 @@
       "main:src/library/369_sifcmd/sceSifGetSreg.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifSendCmd.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
-      ],
       "main:src/library/369_sifcmd/sceSifRemoveCmdHandler.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifSetCmdBuffer.c": [
-        "NOT DERIVED: symbols _packet_buffer"
+      "main:src/library/369_sifcmd/sceSifSendCmd.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifSetSysCmdBuffer.c": [
+      "main:src/library/369_sifcmd/sceSifSetCmdBuffer.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/sceSifSetSreg.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifWriteBackDCache.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      "main:src/library/369_sifcmd/sceSifSetSysCmdBuffer.c": [
+        "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_call.c": [
+      "main:src/library/369_sifcmd/sceSifWriteBackDCache.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/_request_bind.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
+      "main:src/library/370_sifrpc/_request_call.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      ],
       "main:src/library/370_sifrpc/_request_end.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_sceRpcFreePacket.c": [
+      "main:src/library/370_sifrpc/_request_rdata.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_rdata.c": [
+      "main:src/library/370_sifrpc/_sceRpcFreePacket.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/_sceRpcGetFPacket.c": [
@@ -1178,11 +701,11 @@
       "main:src/library/370_sifrpc/sceSifRemoveRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifRemoveRpcQueue.c": [
-        "NOT DERIVED: symbols _packet_buffer"
-      ],
       "main:src/library/370_sifrpc/sceSifRpcLoop.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      ],
+      "main:src/library/370_sifrpc/sceSifRemoveRpcQueue.c": [
+        "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifSetRpcQueue.c": [
         "NOT DERIVED: symbols _packet_buffer"
@@ -1212,18 +735,18 @@
   },
   "excluded": [],
   "reconstructed_toolchain": {
-    "functions": 581,
-    "bytes": 431864,
+    "functions": 607,
+    "bytes": 467864,
     "by_profile": {
-      "2.9-ee-990721-divnop-1104": 445,
-      "2.9-ee-991111-01-swap": 443,
+      "2.9-ee-990721-divnop-1104": 465,
+      "2.9-ee-991111-01-swap": 456,
       "2.9-ee-990721-divnop-1104-edetach": 1,
-      "2.9-ee-990721-divnop": 64,
-      "2.9-ee-990721-shortloop": 34,
+      "2.9-ee-990721-divnop": 69,
+      "2.9-ee-990721-shortloop": 35,
       "2.9-ee-990721-shortloop-recount": 1,
       "2.9-ee-990721-divnop-1104-edetach-easm": 3
     }
   },
   "warnings": [],
-  "seconds": 460.2
+  "seconds": 422.2
 }

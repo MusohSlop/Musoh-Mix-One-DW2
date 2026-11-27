@@ -15,6 +15,27 @@
 #endif
 
 typedef unsigned long long u64;
+/* Text buffers: France 1440/1008, Germany 1728/1728, 1440/864 elsewhere (later members move 288 / 2304 B). */
+#if DW2_REGION == DW2_REGION_FR
+#define STG0_MODE_N 1440
+#define STG0_MOJI_N 1008
+#elif DW2_REGION == DW2_REGION_DE
+#define STG0_MODE_N 1728
+#define STG0_MOJI_N 1728
+#else
+#define STG0_MODE_N 1440
+#define STG0_MOJI_N 864
+#endif
+#if DW2_REGION == DW2_REGION_FR
+#define STG0_REPLAY "REJOUER"
+#define STG0_REPLAY_X 485
+#else
+#define STG0_REPLAY "REPLAY"
+#define STG0_REPLAY_X 505
+#endif
+#if DW2_REGION == DW2_REGION_DE
+extern void g_make_moji_vifgt2(u64 *, int, int, int, int, int, const char *, int, u64);
+#endif
 typedef float Matrix[4][4] __attribute__((aligned(16)));
 typedef BfVec4 Vector;
 typedef struct {u64 position,color;} GourVertex;
@@ -23,7 +44,7 @@ typedef struct {u64 prefix[2],color,tail[5];} Sprite;
 typedef struct {char vif[16];u64 tag[2];Sprite sprites[192];u64 gour_tag[2];char background[160];Gour gour[4];} Packet;
 typedef struct {int handles[50],used[50];} Font;
 typedef struct {
- char mode[2][1440],moji[2][864],env[2][144];Packet packet[2];char back[2][112];Font font;
+ char mode[2][STG0_MODE_N],moji[2][STG0_MOJI_N],env[2][144];Packet packet[2];char back[2][112];Font font;
  Matrix stage,stage_light,stage_color;Vector stage_rotation,stage_translation,camera,target;
  Matrix matrices[54];Vector rotation[54],position[54];Matrix light_matrices[54];
  float scale[54];
@@ -87,7 +108,12 @@ void stgclear0_init(void){
   Sprite *sprite;
   g_set_DefMenuEnv(cl0buf->env[i]);
   g_make_mode_moji_vifgt(cl0buf->mode[i]);
-  g_make_moji_vifgt((u64 *)cl0buf->moji[i],1,505,48,"REPLAY",6,81);
+  #if DW2_REGION == DW2_REGION_DE
+  /* Germany: the longer title uses g_make_moji_vifgt2 with a 14 x 20 glyph size. */
+  g_make_moji_vifgt2((u64 *)cl0buf->moji[i],1,457,48,14,20,"WIEDERHOLUNG",12,81);
+#else
+  g_make_moji_vifgt((u64 *)cl0buf->moji[i],1,STG0_REPLAY_X,48,STG0_REPLAY,sizeof(STG0_REPLAY)-1,81);
+#endif
   packet=&cl0buf->packet[i];
   g_set_vifcode4(packet,sizeof(Packet));
   packet->gour_tag[0]=GR_TAG[0]+6;packet->gour_tag[1]=GR_TAG[1];

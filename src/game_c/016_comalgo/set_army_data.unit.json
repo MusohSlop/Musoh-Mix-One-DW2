@@ -21,5 +21,7 @@
  "state": "exact",
  "migrated_from": "legacy:E/slot_E245@990721+as991111a.G8.c.R",
  "bindings_eu": "src/game_c/016_comalgo/set_army_data.bindings_eu.json",
- "eu_s3": "EU: player army length 300000 (US 360000, 50 Hz); bindings_eu .lit4 940"
+ "eu_s3": "EU: player army length 300000 (US 360000, 50 Hz); bindings_eu .lit4 940",
+ "bindings_fr": "src/game_c/016_comalgo/set_army_data.bindings_fr.json",
+ "bindings_de": "src/game_c/016_comalgo/set_army_data.bindings_de.json"
 }

@@ -1,0 +1,190 @@
+fr_address	symbol	size	tu	kind	diff_class	jp_address	jp_state	jp_unit	fr_result	eu_address	eu_state
+0x2006a0	main	972	002_main.c	changed	same_size	0x2006a0	exact	legacy:A/slot_A308@990721+as991111.G8.c.R+bindings	INVALID local section requires explicit binding: .rodata	0x2006a0	exact
+0x204e10	ChaseOfView	7976	004_view.c	changed	same_size	0x204c40	exact-macro	main:src/game_c/004_view/ChaseOfView.c	INVALID local section requires explicit binding: .lit4	0x204e10	exact-macro
+0x207cf8	SetViewOfRambu_Spot	1048	004_view.c	changed	same_size	0x207b30	exact-macro	main:src/game_c/004_view/SetViewOfRambu_Spot.c	INVALID local section requires explicit binding: .lit4	0x207cf8	exact-macro
+0x208770	ShiftOfView_Target	80	004_view.c	changed	identical	0x2085a8	exact-macro	main:src/game_c/004_view/ShiftOfView_Target.c	INVALID LITERAL bytes differ from bound original data	0x208770	exact-macro
+0x2087c0	ShiftOfView_Target_h	80	004_view.c	changed	identical	0x2085f8	exact-macro	main:src/game_c/004_view/ShiftOfView_Target_h.c	INVALID LITERAL bytes differ from bound original data	0x2087c0	exact-macro
+0x208e00	SetViewOfTsubazeri	340	004_view.c	changed	same_size	0x208c38	exact-macro	main:src/game_c/004_view/SetViewOfTsubazeri.c	INVALID local section requires explicit binding: .lit4	0x208e00	exact-macro
+0x208fb8	load_win_camdata	80	004_view.c	changed	same_size	0x208df0	exact	legacy:A/slot_A34@991111+as991111.G8.c.R	MISMATCH @0x34	0x208fb8	exact
+0x20ea28	GameMain	816	007_gmain.c	changed	same_size	0x20e8e0	exact-macro	main:src/game_c/007_gmain/GameMain.c	INVALID local section requires explicit binding: .data (gBGM_Num: no original file static for gBGM_Num)	0x20ea28	exact-macro
+0x20f6c0	set_effects	1616	008_mdlview.c	changed	same_size	0x20f548	exact-macro	main:src/game_c/008_mdlview/set_effects.c	INVALID local section requires explicit binding: .lit4	0x20f6c0	exact-macro
+0x2107e8	CheckInvolve	1964	009_gsfunc.c	changed	same_size	0x210660	exact-macro	main:src/game_c/009_gsfunc/CheckInvolve.c	INVALID local section requires explicit binding: .lit4	0x2107e8	exact-macro
+0x2114b0	calc_unit_matrix	3316	009_gsfunc.c	changed	same_size	0x211338	exact-macro	main:src/game_c/009_gsfunc/calc_unit_matrix.c	INVALID local section requires explicit binding: .lit4	0x2114b0	exact-macro
+0x212b18	RunFaceMotion	548	010_motion.c	changed	identical	0x2129b8	exact-macro	main:src/game_c/010_motion/RunFaceMotion.c	INVALID local section requires explicit binding: .lit4	0x212b18	exact-macro
+0x21e3e0	set_army_data	1632	016_comalgo.c	changed	same_size	0x21dfb0	exact	legacy:E/slot_E245@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .lit4	0x21e3e0	exact
+0x2213a0	save_comalgo	1188	016_comalgo.c	region-only	same_size				todo	0x2213a0	exact
+0x225ec8	set_minimap_unit_compass	844	017_minimap.c	changed	same_size	0x224c80	exact-macro	main:src/game_c/017_minimap/set_minimap_unit_compass.c	INVALID local section requires explicit binding: .lit4	0x225ec8	exact-macro
+0x22aaa8	set_motion_effect	2404	021_frame.c	changed	same_size	0x229860	exact-macro	main:src/game_c/021_frame/set_motion_effect.c	INVALID local section requires explicit binding: .lit4	0x22aaa8	todo
+0x22b5e0	set_motion	420	021_frame.c	changed	identical	0x22a270	exact-macro	main:src/game_c/021_frame/set_motion.c	INVALID local section requires explicit binding: .lit4	0x22b5e0	exact-macro
+0x22bc18	normal_action	3920	021_frame.c	changed	same_size	0x22a888	exact-macro	main:src/game_c/021_frame/normal_action.c	INVALID local section requires explicit binding: .lit4	0x22bc18	exact-macro
+0x22cb68	bow_action	816	021_frame.c	changed	identical	0x22b7b8	exact	legacy:A/slot_A198@990721+as991111a.G8.c.R+slot_A198_bindings	INVALID local section requires explicit binding: .lit4	0x22cb68	exact
+0x22d038	check_move	1924	021_frame.c	changed	same_size	0x22bc88	exact-macro	main:src/game_c/021_frame/check_move.c	INVALID local section requires explicit binding: .lit4	0x22d038	exact-macro
+0x22d7c0	check_status	524	021_frame.c	changed	same_size	0x22c470	exact-macro	main:src/game_c/021_frame/check_status.c	INVALID local section requires explicit binding: .lit4	0x22d7c0	exact-macro
+0x22d9d0	run_frame0	1392	021_frame.c	changed	same_size	0x22c680	exact-macro	main:src/game_c/021_frame/run_frame0.c	INVALID LITERAL bytes differ from bound original data	0x22d9d0	exact-macro
+0x22df48	renew_frame	716	021_frame.c	changed	identical	0x22cc00	exact-macro	main:src/game_c/021_frame/renew_frame.c	INVALID local section requires explicit binding: .lit4	0x22df48	exact-macro
+0x22e470	set_camera_player	880	022_object.c	changed	same_size	0x22d128	exact-macro	main:src/game_c/022_object/set_camera_player.c	INVALID local section requires explicit binding: .lit4	0x22e470	exact-macro
+0x230f58	init_motion_table	740	025_dispunit.c	changed	same_size	0x22fc00	exact	main:src/game_c/025_dispunit/init_motion_table.c	INVALID local section requires explicit binding: .lit4	0x230f58	exact
+0x2334b8	rotate_force	372	026_unitalgo.c	changed	identical	0x232128	exact	main:src/game_c/026_unitalgo/rotate_force.c	INVALID local section requires explicit binding: .lit4	0x2334b8	exact
+0x233630	rotate_direction_unit	436	026_unitalgo.c	changed	same_size	0x2322a0	exact-macro	main:src/game_c/026_unitalgo/rotate_direction_unit.c	INVALID local section requires explicit binding: .lit4	0x233630	exact-macro
+0x236b50	battle_algo_unit	2220	026_unitalgo.c	changed	same_size	0x235998	exact-macro	main:src/game_c/026_unitalgo/battle_algo_unit.c	INVALID local section requires explicit binding: .lit4	0x236b50	exact-macro
+0x23ec30	set_damage0	3000	028_attack.c	changed	same_size	0x23d918	exact-macro	main:src/game_c/028_attack/set_damage0.c	INVALID local section requires explicit binding: .lit4	0x23ec30	exact-macro
+0x245278	setup_loat_tex	1296	029_effect.c	changed	same_size	0x243f60	exact	legacy:F/slot_F136@990721+as991111a.G8.c.R	MISMATCH @0x4	0x245278	exact
+0x245b28	set_effect_rambu	900	029_effect.c	changed	same_size	0x244810	exact-macro	main:src/game_c/029_effect/set_effect_rambu.c	INVALID local section requires explicit binding: .lit4	0x245b28	exact-macro
+0x246ce0	effect_charge_converge	112	029_effect.c	changed	identical	0x2459d0	exact	legacy:B/slot_B_charge_converge@990721+as991111a.G8.c.R+slot_B_converge_bindings	INVALID local section requires explicit binding: .lit4	0x246ce0	exact
+0x246d50	effect_charge_converge_slow	116	029_effect.c	changed	identical	0x245a48	exact	legacy:F/slot_F126@990721+as991111a.G8.c.R+slot_F126	INVALID local section requires explicit binding: .lit4	0x246d50	exact
+0x246dc8	effect_charge_converge_bow	112	029_effect.c	changed	identical	0x245ac0	exact	legacy:F/slot_F126@990721+as991111a.G8.c.R+slot_F126	INVALID local section requires explicit binding: .lit4	0x246dc8	exact
+0x2480c8	rambu_smoke	324	029_effect.c	changed	same_size	0x246dc8	exact-macro	main:src/game_c/029_effect/rambu_smoke.c	INVALID local section requires explicit binding: .lit4	0x2480c8	exact-macro
+0x24b8a0	SetWeaponLocus	760	033_locus.c	changed	same_size	0x24a5a0	exact	main:src/game_c/033_locus/SetWeaponLocus.c	INVALID local section requires explicit binding: .lit4	0x24b8a0	exact
+0x24c338	set_motion_effect_horse	1484	034_horse.c	changed	same_size	0x24b038	exact	main:src/game_c/034_horse/set_motion_effect_horse.c	INVALID local section requires explicit binding: .lit4	0x24c338	exact
+0x24c908	normal_action	1056	034_horse.c	changed	same_size	0x24b558	exact-macro	main:src/game_c/034_horse/normal_action.c	INVALID local section requires explicit binding: .lit4	0x24c908	exact-macro
+0x24cf38	renew_frame_horse	1100	034_horse.c	changed	identical	0x24bb68	exact-macro	main:src/game_c/037_stageclp/renew_frame_horse.c	INVALID local section requires explicit binding: .lit4	0x24cf38	exact-macro
+0x24e070	hit_vu1_part_cont	460	035_particle.c	changed	same_size	0x24cca0	exact	legacy:B/slot_B_hitpartcontrol_v2@990721+as991111a.G8.c.R+slot_B_hitpartcontrol_bindings	INVALID LITERAL bytes differ from bound original data	0x24e070	exact
+0x24e358	common_vu1_part_cont	544	035_particle.c	changed	same_size	0x24cf78	exact	legacy:B/slot_B_commonpartcontrol_v2@990721+as991111a.G8.c.R+slot_B_commonpartcontrol_bindings	INVALID local section requires explicit binding: .lit4	0x24e358	exact
+0x254d20	read_mainsprt	88	038_mainsprt.c	changed	same_size	0x253940	exact	legacy:B/slot_B_readsprite@991111+as991111.G8.c.R	MISMATCH @0x4	0x254d20	exact
+0x256648	SetArrow2	456	041_arrow.c	changed	same_size	0x255268	exact-macro	main:src/game_c/041_arrow/SetArrow2.c	INVALID local section requires explicit binding: .rodata	0x256648	exact-macro
+0x25c8b0	KMakeSp	668	044_kanji.c	changed	same_size	0x25b448	exact	main:src/game_c/044_kanji/KMakeSp.c	INVALID unbound reference symbol/address: gAsciiCell	0x25c8b0	exact
+0x25ccb8	KPutsDotStrLen	348	044_kanji.c	region-only	same_size				todo	0x25ccb8	exact
+0x25ce18	tango_tani_kaigyou	512	044_kanji.c	region-only	same_size				todo	0x25ce18	exact
+0x25d018	KPutsMain	888	044_kanji.c	changed	same_size	0x25ba88	exact	main:src/game_c/044_kanji/KPutsMain.c	INVALID unbound reference symbol/address: gAsciiCell	0x25d018	exact
+0x25fc48	KPutsTexPalInit	76	044_kanji.c	changed	same_size	0x25ea98	exact	legacy:B/slot_B_palinit@991111+as991111.G8.c.R+slot_B_palinit_bindings	MISMATCH @0x4	0x25fc48	exact
+0x260f90	mojidumewx	160	044_kanji.c	region-only	same_size				todo	0x260f90	exact
+0x267d38	scenario_load_stage_status	568	046_situmes.c	region-only	same_size				todo	0x267d38	exact
+0x277ce8	OMsg2Vifgt	908	047_option.c	changed	size_change	0x2767a0	exact	legacy:C/slot_C96@990721+as991111.G8.c.R+slot_C96	INVALID local section requires explicit binding: .rodata	0x277ce8	exact
+0x279578	OptionAnimeCommandTSMove	876	047_option.c	changed	size_change	0x278028	exact	main:src/game_c/047_option/OptionAnimeCommandTSMove.c	MISMATCH @0x3c	0x279570	exact
+0x279be0	OCommandMsgSetAnime	752	047_option.c	changed	size_change	0x278658	exact	main:src/game_c/047_option/OCommandMsgSetAnime.c	MISMATCH @0x2c	0x279ba0	exact
+0x27a188	OptionGrpRead	480	047_option.c	changed	same_size	0x278bf0	exact	legacy:C/slot_C187@990721+as991111a.G8.c.R+slot_C87	MISMATCH @0x1c	0x27a130	exact
+0x27a368	OCommandMsgSetPosMcps2	384	047_option.c	changed	size_change	0x278de0	exact	main:src/game_c/047_option/OCommandMsgSetPosMcps2.c	MISMATCH @0x0	0x27a310	exact
+0x27a4e8	OCommandMsgSetPos	392	047_option.c	changed	size_change	0x278f50	exact	main:src/game_c/047_option/OCommandMsgSetPos.c	MISMATCH @0x0	0x27a480	exact
+0x27a8a0	OBGMTestKPutsEria	176	047_option.c	changed	same_size	0x279300	exact	legacy:D/slot_D616@991111+as991111.G8.c.R	MISMATCH @0x2c	0x27a828	exact
+0x27a950	OBGMTestPlayingKPuts	560	047_option.c	changed	same_size	0x279400	exact	legacy:C/slot_C101@990721+as991111.G8.c.R+slot_C101	INVALID local section requires explicit binding: .rodata	0x27a8d8	exact
+0x27ab80	OCommandMsgOnOff	3572	047_option.c	changed	same_size	0x279638	exact	main:src/game_c/047_option/OCommandMsgOnOff.c	MISMATCH @0xa64	0x27ab08	exact
+0x27bd88	OptionInit	2112	047_option.c	changed	same_size	0x27a878	exact	main:src/game_c/047_option/OptionInit.c	MISMATCH @0x410	0x27bd10	exact
+0x27cbe0	OptionCsr23Put	748	047_option.c	changed	size_change	0x27b718	exact	main:src/game_c/047_option/OptionCsr23Put.c	MISMATCH @0x4	0x27cb68	exact
+0x27d900	OptionEditMessagePutSub	128	047_option.c	changed	same_size	0x27c448	exact	legacy:C/slot_C16@991111+as991111.G8.c.R	MISMATCH @0x2c	0x27d868	exact
+0x27e140	OptionEditSubWindow	452	047_option.c	changed	same_size	0x27cd08	exact	legacy:C/slot_C49@990721+as991111.G8.c.R	MISMATCH @0x60	0x27e0a8	exact
+0x27e898	ORecordKPutsEria	260	047_option.c	changed	same_size	0x27d4a0	exact	legacy:D/slot_D64@990721+as991111.G8.c.R+slot_D63	INVALID unbound reference symbol/address: recordColumn63	0x27e800	exact
+0x27e9a0	ORecordKPuts	1860	047_option.c	changed	same_size	0x27d578	exact	main:src/game_c/047_option/ORecordKPuts.c	INVALID local section requires explicit binding: .sdata	0x27e908	exact
+0x27f700	OptionRecordCommonPut	1172	047_option.c	changed	same_size	0x27e058	exact	main:src/game_c/047_option/OptionRecordCommonPut.c	MISMATCH	0x27f668	exact
+0x280000	OptionScreenAdjustInit	1140	047_option.c	changed	same_size	0x27e988	exact	main:src/game_c/047_option/OptionScreenAdjustInit.c	MISMATCH @0xa0	0x27ff68	exact
+0x280478	OptionScreenAdjustEnd	988	047_option.c	changed	same_size	0x27ee18	exact	main:src/game_c/047_option/OptionScreenAdjustEnd.c	MISMATCH @0x2b0	0x2803e0	exact
+0x284488	OptionSpecialCommand2	392	047_option.c	changed	same_size	0x282f58	exact	legacy:D/slot_D82@990721+as991111.G8.c.R+slot_D81	MISMATCH @0x13c	0x2843f0	exact
+0x284fe8	OptionMCardLoop	264	047_option.c	changed	same_size	0x283ad0	exact	legacy:B/slot_B_mcardloop@990721+as991111a.G8.c.R	MISMATCH @0x3c	0x284f50	exact
+0x2853b8	OptionMCardInit	88	047_option.c	changed	same_size	0x283e98	exact	legacy:C/slot_C05@990721+as991111a.G8.c.R	MISMATCH @0x1c	0x285320	exact
+0x285410	Optionsec_read	32	047_option.c	changed	same_size	0x283ee8	exact	legacy:C/slot_C04@991111+as991111.G8.c.R	MISMATCH @0x4	0x285378	exact
+0x285878	_SetEvScheduler	5264	048_event.c	changed	same_size	0x284318	exact-macro	main:src/game_c/048_event/_SetEvScheduler.c	INVALID local section requires explicit binding: .rodata	0x2857e0	exact-macro
+0x2877c8	MoveItem	576	049_item.c	changed	same_size	0x286200	exact-macro	main:src/game_c/049_item/MoveItem.c	INVALID local section requires explicit binding: .lit4	0x287730	exact-macro
+0x287e68	InitItem	268	049_item.c	changed	same_size	0x2868a8	exact-macro	main:src/game_c/049_item/InitItem.c	MISMATCH @0x4	0x287dd0	exact-macro
+0x288290	Mc2InitData	232	050_memcard.c	changed	same_size	0x286c38	exact	main:src/game_c/050_memcard/Mc2InitData.c	MISMATCH @0x80	0x2881f8	exact
+0x28f490	MMcSaveIco0	224	050_memcard.c	changed	same_size	0x28d508	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x28f3f8	exact
+0x28f570	MMcSaveIco2	224	050_memcard.c	changed	same_size	0x28d670	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x28f4d8	exact
+0x2904f0	MusouMCardGameStartInit	204	050_memcard.c	changed	same_size	0x28c048	exact	legacy:C/slot_C297@990721+as991111a.G8.c.R	MISMATCH @0x70	0x290458	exact
+0x2905c0	MusouMCardGameStartKakunin	712	050_memcard.c	changed	same_size	0x28c100	exact	main:src/game_c/050_memcard/MusouMCardGameStartKakunin.c	INVALID local section requires explicit binding: .rodata	0x290528	exact
+0x290af8	MCardInitGame	204	050_memcard.c	changed	same_size	0x28db18	exact	legacy:C/slot_C297@990721+as991111a.G8.c.R	MISMATCH @0x70	0x290a60	exact
+0x290bc8	MCardInitGame2048	220	050_memcard.c	region-only	same_size				todo	0x290b30	exact
+0x290ca8	MusouLoadPMake	1380	050_memcard.c	changed	same_size	0x28c628	exact	legacy:E/slot_E300@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .rodata	0x290c10	exact
+0x2915e8	control_cont_proc	1380	050_memcard.c	region-only	same_size				todo	0x291550	exact
+0x291f28	MusouMCardKPutsEria	136	050_memcard.c	changed	same_size	0x28cf28	exact	main:src/game_c/050_memcard/MusouMCardKPutsEria.c	MISMATCH @0x3c	0x291e90	exact
+0x2925f0	MMcSaveGame0	220	050_memcard.c	changed	same_size	0x28d7d0	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x292558	exact
+0x292780	MMcSaveGame2	220	050_memcard.c	changed	same_size	0x28d928	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x2926e8	exact
+0x292908	MMcSave2Game0	220	050_memcard.c	region-only	same_size				todo	0x292870	exact
+0x292a98	MMcSave2Game2	220	050_memcard.c	region-only	same_size				todo	0x292a00	exact
+0x292d78	MCardEndGame	188	050_memcard.c	changed	same_size	0x28dc80	exact	main:src/game_c/050_memcard/MCardEndGame.c	MISMATCH @0xc	0x292ce0	exact
+0x2933a0	InpYNPutFadeIn	668	051_inpyn.c	changed	same_size	0x28e290	exact	main:src/game_c/051_inpyn/InpYNPutFadeIn.c	MISMATCH	0x293308	exact
+0x295ed0	still_load	364	053_ending.c	changed	same_size	0x290ef8	exact	main:src/game_c/053_ending/still_load.c	MISMATCH @0x4c	0x295e38	exact
+0x296040	EndingPreMsgMake_Soukatsu	888	053_ending.c	changed	same_size	0x292d08	exact	legacy:C/slot_C149@990721+as991111a.G8.c.R+slot_C125	INVALID local section requires explicit binding: .rodata	0x295fa8	exact
+0x296de8	KoeiLogo	712	053_ending.c	changed	same_size	0x293a18	exact	main:src/game_c/053_ending/KoeiLogo.c	MISMATCH @0x4	0x296d50	exact
+0x2972c8	ss_set_stname_marker_def	200	054_charsel.c	changed	same_size	0x293ef8	exact	main:src/game_c/054_charsel/ss_set_stname_marker_def.c	MISMATCH @0x10	0x297230	exact
+0x297550	init_stagesel	2496	054_charsel.c	changed	same_size	0x294180	exact	main:src/game_c/054_charsel/init_stagesel.c	INVALID local section requires explicit binding: .sdata	0x2974b8	exact
+0x297f10	pad_stagesel	488	054_charsel.c	changed	same_size	0x294b18	exact	main:src/game_c/054_charsel/pad_stagesel.c	MISMATCH @0x40	0x297e78	exact
+0x2980f8	set_stagesel	1608	054_charsel.c	changed	same_size	0x294d00	exact	main:src/game_c/054_charsel/set_stagesel.c	MISMATCH @0x44	0x298060	exact
+0x298740	draw_stagesel	476	054_charsel.c	changed	same_size	0x295348	exact	legacy:E/slot_E135@990721+as991111.G8.c.R	MISMATCH @0x24	0x2986a8	exact
+0x298c10	cs_set_rgb0	192	054_charsel.c	changed	size_change	0x295818	exact	legacy:E/slot_E104@991111+as991111.G8.c.R+slot_E104	MISMATCH @0x10	0x298b78	exact
+0x298cd0	set_ps_cursor	196	054_charsel.c	changed	size_change	0x2958d0	exact	legacy:E/slot_E422@990721+as991111a.G8.c.R	MISMATCH @0x0	0x298c30	exact
+0x298d98	set_pc_pos	1416	054_charsel.c	changed	size_change	0x295980	exact-macro	main:src/game_c/054_charsel/set_pc_pos.c	MISMATCH @0x0	0x298ce0	exact-macro
+0x299320	init_charsel	2052	054_charsel.c	changed	size_change	0x295ec8	exact-macro	main:src/game_c/054_charsel/init_charsel.c	INVALID local section requires explicit binding: .lit4	0x299228	exact-macro
+0x299b28	pad_charsel	988	054_charsel.c	changed	size_change	0x296668	exact	main:src/game_c/054_charsel/pad_charsel.c	MISMATCH @0x0	0x2999e8	exact
+0x299f08	set_charsel	2668	054_charsel.c	changed	size_change	0x2969c0	exact-macro	main:src/game_c/054_charsel/set_charsel.c	INVALID local section requires explicit binding: .sdata	0x299d40	exact-macro
+0x29a978	set_end_charsel	620	054_charsel.c	changed	size_change	0x2973b8	exact	main:src/game_c/054_charsel/set_end_charsel.c	MISMATCH @0x0	0x29a760	exact
+0x29abe8	draw_charsel	512	054_charsel.c	changed	size_change	0x297600	exact	main:src/game_c/054_charsel/draw_charsel.c	MISMATCH @0x0	0x29a9a8	exact
+0x29af70	stagesel_main_loop	472	054_charsel.c	changed	same_size	0x297970	exact	legacy:E/slot_E423@990721+as991111a.G8.c.fno-gcse.R	MISMATCH @0x1a8	0x29ad18	exact
+0x29b148	charsel_main_loop	724	054_charsel.c	changed	size_change	0x297b48	exact	legacy:C/slot_C123@990721+as991111.G8.c.R	MISMATCH @0x34	0x29aef0	exact
+0x29b420	charsel_main	444	054_charsel.c	changed	size_change	0x297e00	exact	legacy:E/slot_E137@990721+as991111.G8.c.R	MISMATCH @0x0	0x29b1a8	exact
+0x29b600	InitWeaponTexture	340	055_weapon.c	changed	same_size	0x297fc8	exact	main:src/game_c/055_weapon/InitWeaponTexture.c	MISMATCH @0x74	0x29b370	exact
+0x29b868	InitAimingTarget	448	055_weapon.c	changed	same_size	0x298230	exact	legacy:E/slot_E223@990721+as991111a.G8.c.R+slot_E223	INVALID local section requires explicit binding: .lit4	0x29b5d8	exact
+0x29c498	SetFallenMobj	948	058_mobcon.c	changed	same_size	0x298e60	exact-macro	main:src/game_c/058_mobcon/SetFallenMobj.c	INVALID local section requires explicit binding: .lit4	0x29c208	exact-macro
+0x29e078	SetRevolvingDoorCW	36	058_mobcon.c	changed	same_size	0x29aa40	exact	legacy:A/slot_A260@990721+as991111a.G8.c.R+slot_A260_bindings	INVALID local section requires explicit binding: .lit4	0x29dde8	exact
+0x29e0a0	SetRevolvingDoorCC	36	058_mobcon.c	changed	same_size	0x29aa68	exact	legacy:A/slot_A260@990721+as991111a.G8.c.R+slot_A260_bindings	INVALID local section requires explicit binding: .lit4	0x29de10	exact
+0x29e178	SetBridge	120	058_mobcon.c	changed	same_size	0x29ab40	exact	legacy:D/slot_D58@990721+as991111.G8.c.R+slot_D58	INVALID local section requires explicit binding: .lit4	0x29dee8	exact
+0x29e1f0	SetUpDownMobj	248	058_mobcon.c	changed	same_size	0x29abb8	exact-macro	main:src/game_c/058_mobcon/SetUpDownMobj.c	INVALID local section requires explicit binding: .lit4	0x29df60	exact-macro
+0x29e9d0	g_ReadEventCommonData	392	059_evefunc.c	changed	same_size	0x29b388	exact	legacy:E/slot_E201@990721+as991111a.G8.c.R	MISMATCH @0x158	0x29e740	exact
+0x29f078	g_InitEventData	588	059_evefunc.c	changed	same_size	0x29ba30	exact	legacy:E/slot_E170@990721+as991111a.G8.c.R	MISMATCH @0x38	0x29ede8	exact
+0x2a1088	g_EventRunArc	380	059_evefunc.c	changed	same_size	0x29da40	exact-macro	main:src/game_c/059_evefunc/g_EventRunArc.c	INVALID local section requires explicit binding: .lit4	0x2a0df8	exact-macro
+0x2a2250	g_SetEventSuper	480	059_evefunc.c	changed	size_change	0x29ec10	exact	main:src/game_c/059_evefunc/g_SetEventSuper.c	MISMATCH @0x26	0x2a1fc0	exact
+0x2a2430	g_SetEventName	300	059_evefunc.c	changed	same_size	0x29ee10	exact	main:src/game_c/059_evefunc/g_SetEventName.c	MISMATCH @0xec	0x2a21b0	exact
+0x2a25a0	g_ReadEventMessageData	68	059_evefunc.c	changed	same_size	0x29f0a8	exact	legacy:D/slot_D27@990721+as991111.G8.c.R	MISMATCH @0x4	0x2a2320	exact
+0x2a2f00	g_SetEventNameDynamic	244	059_evefunc.c	changed	same_size	0x29ef58	exact	main:src/game_c/059_evefunc/g_SetEventNameDynamic.c	MISMATCH @0xb4	0x2a2c80	exact
+0x2a3280	briefing_se	52	060_briefing.c	changed	same_size	0x29fc90	exact	legacy:D/slot_D27@990721+as991111.G8.c.R	MISMATCH @0x9	0x2a3000	exact
+0x2a3538	g_kPutNum	468	060_briefing.c	changed	same_size	0x29ff48	exact	main:src/game_c/060_briefing/g_kPutNum.c	INVALID local section requires explicit binding: .sdata.number_fmt (number_fmt: local static in unsupported section .sdata.number_fmt)	0x2a32b8	exact
+0x2a4360	get_jh_id	352	060_briefing.c	changed	same_size	0x2a0f00	exact	main:src/game_c/060_briefing/get_jh_id.c	MISMATCH @0x39	0x2a40e0	exact
+0x2a44c0	set_objalpha	432	060_briefing.c	changed	same_size	0x2a1060	exact	main:src/game_c/060_briefing/set_objalpha.c	MISMATCH @0x55	0x2a4240	exact
+0x2a4670	set_briefing_model	868	060_briefing.c	changed	same_size	0x2a1210	exact-macro	main:src/game_c/060_briefing/set_briefing_model.c	MISMATCH @0xa9	0x2a43f0	exact-macro
+0x2a49d8	Bri_init	7200	060_briefing.c	changed	same_size	0x2a1578	exact-macro	main:src/game_c/060_briefing/Bri_init.c	MISMATCH @0x5d	0x2a4758	exact-macro
+0x2a65f8	set_seigenjikan	1548	060_briefing.c	changed	same_size	0x2a32b0	exact	legacy:E/slot_E208@990721+as991111a.G8.c.R	MISMATCH @0x2d	0x2a6378	exact
+0x2a6c08	set_menu_VS	1712	060_briefing.c	changed	same_size	0x2a3870	exact	main:src/game_c/060_briefing/set_menu_VS.c	MISMATCH @0x5d	0x2a6988	exact
+0x2a72b8	set_menu_moji	1376	060_briefing.c	changed	same_size	0x2a3ed8	exact	legacy:E/slot_E204@990721+as991111a.G8.c.R	MISMATCH @0x31	0x2a7038	exact
+0x2a7818	set_menu_item_moji	32	060_briefing.c	changed	same_size	0x2a4408	exact	legacy:D/slot_D20@991111+as991111.G8.c.R	MISMATCH @0x11	0x2a7598	exact
+0x2a7838	set_etc_moji	2040	060_briefing.c	changed	same_size	0x2a4428	exact	legacy:A/slot_A203@990721+as991111a.G8.c.R+slot_A203_bindings	INVALID local section requires explicit binding: .strings.eof_text (eof_text: local static in unsupported section .strings.eof_text)	0x2a75b8	exact
+0x2a8030	set_sh_moji	2128	060_briefing.c	changed	same_size	0x2a4bd8	exact	main:src/game_c/060_briefing/set_sh_moji.c	INVALID local section requires explicit binding: .sdata.eof (eof_str385: local static in unsupported section .sdata.eof)	0x2a7db0	exact
+0x2a8880	set_j_moji	1016	060_briefing.c	changed	same_size	0x2a53d0	exact	legacy:E/slot_E157@990721+as991111.G8.c.R	MISMATCH @0x51	0x2a8600	exact
+0x2a8c78	set_j_gun	448	060_briefing.c	changed	same_size	0x2a5790	exact	main:src/game_c/060_briefing/set_j_gun.c	MISMATCH @0xcd	0x2a89f8	exact
+0x2a8e38	set_j_syo	424	060_briefing.c	changed	same_size	0x2a5950	exact	main:src/game_c/060_briefing/set_j_syo.c	MISMATCH @0x65	0x2a8bb8	exact
+0x2a8fe0	set_j_bu	884	060_briefing.c	changed	same_size	0x2a5af0	exact	main:src/game_c/060_briefing/set_j_bu.c	MISMATCH @0x51	0x2a8d60	exact
+0x2a9358	set_jr_moji	1340	060_briefing.c	changed	same_size	0x2a5ef8	exact	main:src/game_c/060_briefing/set_jr_moji.c	MISMATCH @0x31	0x2a90d8	exact
+0x2a9898	set_butaijyoho	1760	060_briefing.c	changed	same_size	0x2a6280	exact	legacy:A/slot_A204@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .strings.space_str (space_str: local static in unsupported section .strings.space_str)	0x2a9618	exact
+0x2a9f78	moving_cut_disposal	212	060_briefing.c	region-only	same_size				todo	0x2a9cf8	exact
+0x2aa050	Bri_set	4468	060_briefing.c	changed	same_size	0x2a68b0	exact	main:src/game_c/060_briefing/Bri_set.c	MISMATCH @0x59	0x2a9dd0	exact
+0x2ab1c8	Bri_draw	704	060_briefing.c	changed	same_size	0x2a7a20	exact	main:src/game_c/060_briefing/Bri_draw.c	MISMATCH @0x35	0x2aaf48	exact
+0x2ab488	Bri_fade_loop	420	060_briefing.c	changed	same_size	0x2a7ce0	exact	legacy:E/slot_E199@990721+as991111.G8.c.R	MISMATCH @0x7d	0x2ab208	exact
+0x2ab630	set_BriLoopMoji	580	060_briefing.c	changed	same_size	0x2a7e88	exact	main:src/game_c/060_briefing/set_BriLoopMoji.c	INVALID local section requires explicit binding: .rodata	0x2ab3b0	exact
+0x2ab878	Bri_main	7980	060_briefing.c	changed	same_size	0x2a8070	exact-macro	main:src/game_c/060_briefing/Bri_main.c	INVALID local section requires explicit binding: .rodata	0x2ab5f8	exact-macro
+0x2ad7a8	g_Briefing	300	060_briefing.c	changed	same_size	0x2a9928	exact	legacy:E/slot_E143@991111+as991111.G8.c.R	MISMATCH @0x29	0x2ad528	exact
+0x2aefb0	g_stage_name	192	060_briefing.c	changed	same_size	0x2aafd0	exact	legacy:E/slot_E96@990721+as991111.G8.c.R+slot_E96	MISMATCH	0x2aed30	exact
+0x2af070	g_sonken_strcpy	240	060_briefing.c	changed	same_size	0x2ab090	exact	legacy:E/slot_E220@990721+as991111a.G8.c.R+slot_A203_bindings	INVALID local section requires explicit binding: .rodata (sonkenJr_str: original static sonkenJr_str is sdata, candidate is .rodata)	0x2aedf0	exact
+0x2b9510	SetEvSandSmoke0	364	063_evefcty.c	changed	same_size	0x2b53e8	exact	legacy:E/slot_E225@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .lit4	0x2b9290	exact
+0x2bb5e0	init_briefing_object	372	067_stage_init.c	changed	same_size	0x2b7600	exact	legacy:E/slot_E203@990721+as991111.G8.c.R	MISMATCH @0x4	0x2bb360	exact
+0x2bc3b0	set_leader_index	484	068_stgclear.c	changed	same_size	0x2b83d0	exact	main:src/game_c/068_stgclear/set_leader_index.c	MISMATCH @0xc	0x2bc130	exact
+0x2bc598	get_replaydata1	1732	068_stgclear.c	changed	same_size	0x2b85b8	exact	main:src/game_c/068_stgclear/get_replaydata1.c	MISMATCH @0x44	0x2bc318	exact
+0x2bcc60	get_replaydata	2020	068_stgclear.c	changed	same_size	0x2b8c80	exact	main:src/game_c/068_stgclear/get_replaydata.c	MISMATCH @0x48	0x2bc9e0	exact
+0x2bd448	set_leader_name	628	068_stgclear.c	changed	same_size	0x2b9468	exact	main:src/game_c/068_stgclear/set_leader_name.c	MISMATCH @0x54	0x2bd1c8	exact
+0x2bd6c0	set_complement_pos	920	068_stgclear.c	changed	same_size	0x2b9718	exact	main:src/game_c/068_stgclear/set_complement_pos.c	MISMATCH @0x78	0x2bd440	exact
+0x2bda58	set_complement_rot	552	068_stgclear.c	changed	same_size	0x2b9ab0	exact	main:src/game_c/068_stgclear/set_complement_rot.c	MISMATCH @0x58	0x2bd7d8	exact
+0x2bdc80	stgclear0_init	1580	068_stgclear.c	changed	same_size	0x2b9cd8	exact	main:src/game_c/068_stgclear/stgclear0_init.c	MISMATCH @0xc	0x2bda00	exact
+0x2be2b0	stgclear0_set	1444	068_stgclear.c	changed	same_size	0x2ba308	exact	legacy:E/slot_E185@990721+as991111a.G8.c.R+slot_E185	MISMATCH @0x50	0x2be030	exact
+0x2be858	stgclear0_draw	544	068_stgclear.c	changed	same_size	0x2ba8b0	exact	legacy:E/slot_E166@990721+as991111.G8.c.R	MISMATCH @0x48	0x2be5d8	exact
+0x2bea78	stgclear1_init	1440	068_stgclear.c	changed	same_size	0x2baad0	exact	legacy:E/slot_E178@990721+as991111a.G8.c.R	MISMATCH @0x544	0x2be7f8	exact
+0x2bf720	stgclear2_set_bu_kai	212	068_stgclear.c	changed	same_size	0x2bb768	exact	legacy:E/slot_E151@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .sdata	0x2bf4a0	exact
+0x2c0e38	StageClear	2352	068_stgclear.c	changed	same_size	0x2bce80	exact	main:src/game_c/068_stgclear/StageClear.c	MISMATCH @0x3b0	0x2c0bb8	exact
+0x2c2068	GSPRM_InitGourTexPacket_EXT	952	069_setprim.c	region-only	same_size				todo	0x2c1de8	exact
+0x2c36a8	GDISP_InitPlayer	844	071_gagedisp.c	changed	same_size	0x2bf268	exact	legacy:E/slot_E291@990721+as991111a.G8.c.R	MISMATCH @0xd5	0x2c3428	exact
+0x2c3bf0	GDISP_DrawPlayer	1344	071_gagedisp.c	changed	same_size	0x2bf7a8	exact	main:src/game_c/071_gagedisp/GDISP_DrawPlayer.c	MISMATCH @0x25	0x2c3970	exact
+0x2c4130	GDISP_InitEnemy	676	071_gagedisp.c	changed	same_size	0x2bfce8	exact	main:src/game_c/071_gagedisp/GDISP_InitEnemy.c	MISMATCH @0x89	0x2c3eb0	exact
+0x2c4600	GDISP_DrawEnemy	864	071_gagedisp.c	changed	same_size	0x2c0118	exact	main:src/game_c/071_gagedisp/GDISP_DrawEnemy.c	MISMATCH @0x65	0x2c4380	exact
+0x2c4c48	MKNJ_InitName	388	072_mainknj.c	changed	same_size	0x2c0818	exact	main:src/game_c/072_mainknj/MKNJ_InitName.c	MISMATCH @0x48	0x2c49c8	exact
+0x2c4dd0	MKNJ_DrawName	2324	072_mainknj.c	changed	same_size	0x2c09c8	exact-macro	main:src/game_c/072_mainknj/MKNJ_DrawName.c	MISMATCH @0x1a8	0x2c4b50	exact-macro
+0x2c56e8	MKNJ_SetCharaName	760	072_mainknj.c	changed	same_size	0x2c1228	exact	main:src/game_c/072_mainknj/MKNJ_SetCharaName.c	MISMATCH @0x25c	0x2c5468	exact
+0x2c59e0	MKNJ_ChgCharaName	624	072_mainknj.c	changed	same_size	0x2c1308	exact	main:src/game_c/072_mainknj/MKNJ_ChgCharaName.c	MISMATCH @0x21c	0x2c5760	exact
+0x2c65f8	SMES_ReadStageData	236	074_stopmess.c	changed	same_size	0x2c1df0	exact	legacy:E/slot_E361@990721+as991111a.G8.c.R	MISMATCH @0x24	0x2c6378	exact
+0x2c6a60	SMES_ActOutMess	740	074_stopmess.c	changed	same_size	0x2c2268	exact	main:src/game_c/074_stopmess/SMES_ActOutMess.c	MISMATCH @0x298	0x2c67e0	todo
+0x2c6d48	SMES_StartMess	624	074_stopmess.c	changed	same_size	0x2c2558	exact	main:src/game_c/074_stopmess/SMES_StartMess.c	MISMATCH @0x5e	0x2c6ac8	todo
+0x2c6fb8	SMES_ReadMessData	624	074_stopmess.c	changed	same_size	0x2c27d0	exact	main:src/game_c/074_stopmess/SMES_ReadMessData.c	MISMATCH @0x7c	0x2c6d38	exact
+0x2c8030	DMES_InitFont	456	076_demomess.c	changed	same_size	0x2c3848	exact	main:src/game_c/076_demomess/DMES_InitFont.c	MISMATCH @0x44	0x2c7db0	exact
+0x2c81f8	DMES_MoveDrawFont	228	076_demomess.c	changed	same_size	0x2c3a10	exact	legacy:D/slot_D108@990721+as991111a.G8.c.R	MISMATCH @0x1c	0x2c7f78	exact
+0x2c82e0	STGTL_ReadData	340	077_stgtitle.c	changed	same_size	0x2c3af8	exact	legacy:D/slot_D109@990721+as991111.G8.c.R	MISMATCH @0x18	0x2c8060	exact
+0x2c8438	STGTL_MoveDraw	1368	077_stgtitle.c	changed	same_size	0x2c3c50	exact	main:src/game_c/077_stgtitle/STGTL_MoveDraw.c	MISMATCH @0x38	0x2c81b8	todo
+0x2ca670	GOVER_Init	296	080_gameover.c	region-only	same_size				todo	0x2ca3f0	exact
+0x2cab28	TITLE_LoadDraw	316	081_title.c	changed	same_size	0x2c6228	exact	legacy:G/slot_G04@990721+as991111a.G8.c.R	MISMATCH @0x18	0x2ca8a8	exact
+0x2cbc78	TITLE_ReadData	496	081_title.c	changed	same_size	0x2c7158	exact	legacy:D/slot_D110@990721+as991111.G8.c.R	MISMATCH @0x4	0x2cb9f8	exact
+0x2cbe68	TITLE_Init	1164	081_title.c	changed	same_size	0x2c7300	exact	main:src/game_c/081_title/TITLE_Init.c	MISMATCH @0x10c	0x2cbbe8	todo
+0x2d4060	AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc	704	098_feffect.cpp	changed	same_size	0x2cf200	exact	legacy:A/slot_A168@990721+as991111a.G8.c++.fno-exceptions.R+slot_A168_bindings	INVALID local section requires explicit binding: .rodata	0x2d3de0	exact
+0x2d5f88	SetupObjects__8CScene00	6776	101_Scene00.cpp	changed	same_size	0x2d10f8	exact	main:src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp	INVALID ambiguous reference symbol: Trace__FPCce	0x2d5d08	exact
+0x2e7078	InitGraphics__16_GLOBAL_$N$g_padbib	860	135_OpeningManager.cpp	changed	same_size	0x2e2068	exact	main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp	INVALID ambiguous reference symbol: Trace__FPCce	0x2e6df8	exact

@@ -14,6 +14,8 @@
   "--relocate"
  ],
  "bindings_eu": "src/game_cpp/098_feffect/AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc.bindings_eu.json",
+ "bindings_de": "src/game_cpp/098_feffect/AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc.bindings_de.json",
+ "bindings_fr": "src/game_cpp/098_feffect/AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc.bindings_fr.json",
  "bindings": "src/game_cpp/098_feffect/AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc.bindings.json",
  "functions": [
   "0x2cf200"

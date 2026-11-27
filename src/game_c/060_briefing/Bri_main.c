@@ -58,7 +58,13 @@ extern s32 counter_345;
 extern unsigned char gVif1Packet[2][32];
 extern u64 (*gulClutData)[4];
 extern unsigned char maindata[];
+#if DW2_REGION == DW2_REGION_FR
+static const char loading_text[] __attribute__((section(".rodata.loading"))) = "CHARGEMENT EN COURS";
+#elif DW2_REGION == DW2_REGION_DE
+static const char loading_text[] __attribute__((section(".rodata.loading"))) = "LADEVORGANG L[UFT"; /* [ is the font's A umlaut */
+#else
 static const char loading_text[] __attribute__((section(".rodata.loading"))) = "NOW LOADING";
+#endif
 
 static __inline__ float cos_position(float start, float end, float rate)
 {
@@ -154,7 +160,7 @@ static __inline__ void us_set_gour_xyz(BriInitGour *p, int *v, int z)
 { p->v[0].x = v[0]; p->v[0].y = v[1]; p->v[0].z = z; p->v[1].x = v[2]; p->v[1].y = v[1]; p->v[1].z = z;
   p->v[2].x = v[0]; p->v[2].y = v[3]; p->v[2].z = z; p->v[3].x = v[2]; p->v[3].y = v[3]; p->v[3].z = z; }
 static __inline__ void us_set_sprt_uv(BriInitSprt *p, int *v) { p->u0 = v[0]; p->v0 = v[1]; p->u1 = v[2]; p->v1 = v[3]; }
-#define BRI_US_PACKET ((BriInitPacket *)((char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0)))
+#define BRI_US_PACKET ((BriInitPacket *)((char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0 + BRI_BASE)))
 #define BRI_US_SPRITES(colour) \
     for (us_i = 0; us_i < 3; us_i++) { \
         BriInitSprt *s = &p->spr[us_i]; \
@@ -444,7 +450,7 @@ block_16:
                     bri_voice_wait = -1;
 #endif
                     if (brbuf->text_start == 0) {
-                        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
                         set_menu_item_moji();
                         if (brbuf->text_limit < BRI_TEXT_LIMIT) {
                             brbuf->text_limit = -1;
@@ -479,8 +485,8 @@ block_83:
                     update_text = 1;
                     set_menu_VS(0);
                     menu_changed = 1;
-                    g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
-                    g_set_briefing_stagename((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                    g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
+                    g_set_briefing_stagename((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
                     brbuf->next_stage = 0;
                     brbuf->menu_fade = -0xA;
                 }
@@ -531,7 +537,7 @@ block_83:
                     } else if (pad_tr & BRI_PAD_DECIDE) {
                         if (brbuf->item_wait == 0) {
                             if (brbuf->item_selection < 4) {
-                                g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                                g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
                                 set_menu_item_moji();
                                 set_seigenjikan(1);
                                 brbuf->item_selection = -1;
@@ -577,7 +583,7 @@ block_117:
                     brbuf->to_camera[0] = 420.0f;
                     brbuf->to_camera[1] = 220.0f;
                     brbuf->to_camera[2] = brbuf->camera[2];
-                    ee_copy16_nomem(brbuf->to_target, (char *)(((i * 0x10) + (char *)brbuf)) + 0x5210 - BRI_SHIFT);
+                    ee_copy16_nomem(brbuf->to_target, (char *)(((i * 0x10) + (char *)brbuf)) + 0x5210 - BRI_SHIFT + BRI_BASE);
                     brbuf->to_target[1] += -50.0f;
                     brbuf->camera_state++;
                     break;
@@ -617,7 +623,7 @@ block_117:
                             get_jh_id(side, 1);
                         }
                         if (brbuf->selection_anim == 10) {
-                            g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                            g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
                             set_menu_item_moji();
                             set_j_moji();
                             set_j_gun(side);
@@ -652,7 +658,7 @@ block_117:
                 switch (temp_v1_8) {                /* switch 5; irregular */
                 case 0:                             /* switch 5 */
 #if DW2_REGION >= DW2_REGION_US
-                    g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                    g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
                     for (temp_a1_2 = 11; temp_a1_2 >= 0; temp_a1_2--) brbuf->general_name[temp_a1_2] = -1;
                     { s32 none = -1; for (temp_a1_2 = 7; temp_a1_2 >= 0; temp_a1_2--) brbuf->text_handle[temp_a1_2] = none; }
                     { s32 none = -1; for (temp_a1_2 = 1; temp_a1_2 >= 0; temp_a1_2--) (&brbuf->item_id)[temp_a1_2] = none; }   /* item_id, item_old */
@@ -669,7 +675,7 @@ block_117:
 #endif
                 case 1:                             /* switch 5 */
                     if (pad_tr & BRI_PAD_CANCEL) {
-                        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
                         set_menu_item_moji();
                         briefing_se(4, 0x70);
 #if DW2_REGION < DW2_REGION_US
@@ -728,13 +734,13 @@ block_176:
                 brbuf->to_camera[1] = 0;
                 brbuf->to_camera[2] = (f32) brbuf->camera[2];
                 general_count = general_marker(0, temp_s2_3);
-                ee_copy16_nomem(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210 - BRI_SHIFT);
+                ee_copy16_nomem(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210 - BRI_SHIFT + BRI_BASE);
                 brbuf->loading_state = (u32) (brbuf->loading_state + 1);
                 brbuf->loading_time = 0;
             default:                                /* switch 6 */
                 break;
             case 1:                                 /* switch 6 */
-                temp_a6 = (char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0);
+                temp_a6 = (char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0 + BRI_BASE);
                 temp_a1_2 = brbuf->loading_time;
                 if (temp_a1_2 < 0x1E) {
                     side = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
@@ -769,7 +775,7 @@ block_176:
                 g->v[2].rgba = (g-1)->v[2].rgba;
                 g->v[3].rgba = (g-1)->v[0].rgba;
                 }
-                font = (char *)brbuf + 0x3EC0 - BRI_SHIFT;
+                font = (char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE;
                 {
                     typedef struct BriFontRows {
                         int handles[50];
@@ -783,8 +789,8 @@ block_176:
                     }
                 }
                 temp_a1_4 = ((u64)side << 0x18) | 0x100808080ULL;
-                for (i = 0; i < 10; i++) {
-                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * 0x5A0 + ((int)brbuf + 0x20) + i * 0x90);
+                for (i = 0; i < BRI_MODE_GLYPHS; i++) {
+                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * BRI_MODE_SIZE + ((int)brbuf + 0x20) + i * 0x90);
                     glyph->reg[2] = temp_a1_4;
                     glyph->reg[5] = temp_a1_4;
                     glyph->reg[8] = temp_a1_4;
@@ -797,16 +803,16 @@ block_176:
                 break;
             case 2:                                 /* switch 6 */
                 for (side = 0; side < 2; side++) {
-                    temp_a1_5 = (side * 0x630) + (char *)brbuf;
-                    temp_a1_5 = (char *)temp_a1_5 + 0x1440;
+                    temp_a1_5 = (side * BRI_LOOP_SIZE) + (char *)brbuf;
+                    temp_a1_5 = (char *)temp_a1_5 + BRI_LOOP_OFS;
                     text_length = 0;
                     for (var_v1_4 = loading_text; *var_v1_4 != 0; var_v1_4++) text_length++;
                     make_loading_glyphs((u64 *)temp_a1_5, 1,
                                         0x270 - text_length * 0x14, BRI_LOADING_Y,
-                                        loading_text, 11, 81);
+                                        loading_text, BRI_LOOP_GLYPHS, 81);
                     temp_a3_2 = 0x100808080ULL;
-                    for (i = 0; i < 11; i++) {
-                        BriGlyph *glyph = (BriGlyph *)(side * 0x630 + ((int)brbuf + 0x1460) + i * 0x90);
+                    for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
+                        BriGlyph *glyph = (BriGlyph *)(side * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
                         glyph->reg[2] = temp_a3_2;
                         glyph->reg[5] = temp_a3_2;
                         glyph->reg[8] = temp_a3_2;
@@ -821,8 +827,8 @@ block_176:
                 temp_hi_2 = brbuf->loading_time % temp_a2;
                 if ((brbuf->loading_time / temp_a2) & 1) temp_hi_2 = temp_a2 - temp_hi_2;
                 temp_a0_8 = ((s64)temp_hi_2 << 0x18) | 0x100808080ULL;
-                for (i = 0; i < 11; i++) {
-                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * 0x630 + ((int)brbuf + 0x1460) + i * 0x90);
+                for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
+                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
                     glyph->reg[2] = temp_a0_8;
                     glyph->reg[5] = temp_a0_8;
                     glyph->reg[8] = temp_a0_8;
@@ -873,7 +879,7 @@ block_176:
             temp_s2_4 = ((s64)0xC000 << 0x11);
             brbuf->loading_time = (s32) (brbuf->loading_time + 1);
             set_briefing_model(1);
-            temp_s0 = (void *)(*(s32 *)0x70003FFC * 0x70 + (int)brbuf + 0x3C00 - BRI_SHIFT);
+            temp_s0 = (void *)(*(s32 *)0x70003FFC * 0x70 + (int)brbuf + 0x3C00 - BRI_SHIFT + BRI_BASE);
             temp_s1 = (s32) counter_345 >> 3;
             BRI_FIELD(temp_s0, s64 *, 8) = (s64) (((u64)(g_get_blink(temp_s1, 0x40) + 0x10) << 0x10) | temp_s2_4);
             BRI_FIELD(temp_s0, s64 *, 0x18) = (s64) (((u64)(g_get_blink(temp_s1 + 0x20, 0x40) + 0x10) << 0x10) | temp_s2_4);
@@ -882,9 +888,9 @@ block_176:
             counter_345 += 1;
             Bri_draw(1);
             if (brbuf->loading_state == 3) {
-                for (i = 0; i < 11; i++) {
+                for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
                     sceVif1PkRef(gVif1Packet[*(s32 *)0x70003FFC],
-                        &((BriGlyph (*)[11])((char *)brbuf + 0x1440))[*(s32 *)0x70003FFC][i], 9, 0, 0, 0);
+                        &((BriGlyph (*)[BRI_LOOP_GLYPHS])((char *)brbuf + BRI_LOOP_OFS))[*(s32 *)0x70003FFC][i], 9, 0, 0, 0);
                 }
             }
             KPutsVifTrans();
@@ -914,7 +920,7 @@ block_176:
         if (brbuf->mode6618 == 1) {
             KPutsSeatFlagChg(loop_text >> 0x10, 0);
         }
-        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT + BRI_BASE);
     }
     wait_vsync();
     wait_vsync();

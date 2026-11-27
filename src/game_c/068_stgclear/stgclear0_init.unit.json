@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/068_stgclear/stgclear0_init.bindings.json",
+ "bindings_de": "src/game_c/068_stgclear/stgclear0_init.bindings_de.json",
  "functions": [
   "0x2b9cd8"
  ],

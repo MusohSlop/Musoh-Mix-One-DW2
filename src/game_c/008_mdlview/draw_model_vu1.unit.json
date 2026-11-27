@@ -27,5 +27,7 @@
   "r5_s5_r18": "s5 r18 helper AQ: 151 -> 91 plain: clamp loop as an indexed for (loop reversal gives the count-down), ambient blocks on var_s1_2 split from the clamp/reference counter var_s1 (arg0 to s2), block 3 as if/else (bgtz s1 + delay-slot copy). Left: fptosi v0 -> v1 -> a0 copy chain x3 (a1-before-a0 arg order), addu operand order at 0x40.",
   "s4_r31": "Stays 151: inline add_item_ambient forms 161; {int c} / {int value = converted} copies 151; block-boundary label after the first fptosi with a do{nb=0}while(0) goto restores one copy (v0->a0) of the original's two (v0->v1->a0), 166; other label placements 166-235.",
   "s3_r37": "s3 r37: 91 -> 0 MATCH (helper, 13 calls). Native / instead of ee_div_s; one variable timer for the s16 timer, the ternary and the converted value with the ternary as the direct operand of (int)(float)(...) ; second block as if (s1 <= 0) ... else timer = s1; ((MdlUnitPk *)arg0)->packet[idx] member array.",
-  "bindings_eu": "src/game_c/008_mdlview/draw_model_vu1.bindings_eu.json"
+  "bindings_eu": "src/game_c/008_mdlview/draw_model_vu1.bindings_eu.json",
+  "bindings_de": "src/game_c/008_mdlview/draw_model_vu1.bindings_de.json",
+  "bindings_fr": "src/game_c/008_mdlview/draw_model_vu1.bindings_fr.json"
 }

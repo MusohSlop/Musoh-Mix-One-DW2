@@ -18,5 +18,7 @@
  "tier": "exact-macro",
  "state": "exact",
  "score": 0,
- "eu_s3d": "EU spin 0.020943952f (0x3cab92a7) and fall 1.2f; bindings_eu .lit4 0x1328"
+ "eu_s3d": "EU spin 0.020943952f (0x3cab92a7) and fall 1.2f; bindings_eu .lit4 0x1328",
+ "bindings_fr": "src/game_c/049_item/MoveItem.bindings_fr.json",
+ "bindings_de": "src/game_c/049_item/MoveItem.bindings_de.json"
 }

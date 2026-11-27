@@ -1,5 +1,17 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+#define SMES_SEC_CHARA 0xeedc
+#define SMES_SEC_FORCE1 0xeff4
+#define SMES_SEC_FORCE2 0xf04e
+#elif DW2_REGION == DW2_REGION_DE
+#define SMES_SEC_CHARA 0xedf4
+#define SMES_SEC_FORCE1 0xef0c
+#define SMES_SEC_FORCE2 0xef66
+#elif DW2_REGION >= DW2_REGION_EU
+#define SMES_SEC_CHARA 0xdfb0
+#define SMES_SEC_FORCE1 0xe0c8
+#define SMES_SEC_FORCE2 0xe122
+#elif DW2_REGION >= DW2_REGION_US
 #define SMES_SEC_CHARA 0xe747
 #define SMES_SEC_FORCE1 0xe85f
 #define SMES_SEC_FORCE2 0xe8b9

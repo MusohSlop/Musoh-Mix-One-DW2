@@ -1,0 +1,28 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-A/docs/slot_A198_bindings.json"
+ ],
+ "functions": [
+  "0x22b7b8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:A/slot_A198@990721+as991111a.G8.c.R+slot_A198_bindings",
+ "bindings": "src/game_c/021_frame/bow_action.bindings.json",
+ "bindings_eu": "src/game_c/021_frame/bow_action.bindings_eu.json",
+ "bindings_de": "src/game_c/021_frame/bow_action.bindings_de.json",
+ "bindings_fr": "src/game_c/021_frame/bow_action.bindings_fr.json"
+}

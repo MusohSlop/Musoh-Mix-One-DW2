@@ -1,4 +1,12 @@
 #include "region.h"
+/* France and Germany: the disc data after the European files starts 0xf2c / 0xe44 sectors later. */
+#if DW2_REGION == DW2_REGION_FR
+#define FRDE_SEC(n) ((n) + 0xf2c)
+#elif DW2_REGION == DW2_REGION_DE
+#define FRDE_SEC(n) ((n) + 0xe44)
+#else
+#define FRDE_SEC(n) (n)
+#endif
 typedef unsigned long long u64;
 typedef struct {unsigned header,type,qwords;char pad[36];u64 texture;} Command;
 typedef struct {unsigned qwords;char pad[28];int count;char pad2[12];} Primitive;
@@ -42,7 +50,7 @@ static inline void relocate_file(ObjectFile *file,u64 *textures) {
 }
 void init_briefing_object(void) {
 #if DW2_REGION >= DW2_REGION_EU
- Briefing_objp=sec_read(0xde3d,5);
+ Briefing_objp=sec_read(FRDE_SEC(0xde3d),5);
 #elif DW2_REGION >= DW2_REGION_US
  Briefing_objp=sec_read(58836,5);
 #else

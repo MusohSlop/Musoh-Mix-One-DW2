@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:A/slot_A190@990721+as991111a.G8.c.R"
+ "migrated_from": "legacy:A/slot_A190@990721+as991111a.G8.c.R",
+ "eu_s3e": "EU: DISPLAY2 halves dh too (PAL), US halves dy only"
 }

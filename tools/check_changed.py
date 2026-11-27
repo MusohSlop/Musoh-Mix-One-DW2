@@ -72,10 +72,10 @@ def metadata(paths, read):
         if not funcs or len(set(funcs)) != len(funcs):
             raise FullVerification('empty or duplicate function ownership: ' + side)
         flags, flag_binding = verify.strip_check_flags(d.get('check', []))
-        # Additional checker modes / include paths need dependency analysis first.
-        if flags != ['--relocate'] or any(x == '-I' or x.startswith('-I') or
-                                         'include' in x for x in d.get('compile', [])):
-            raise FullVerification('unsupported build/check options: ' + side)
+        # Additional checker modes / include paths need dependency analysis first: such a unit is refused only when a
+        # change selects it (affected_units), so one migrated legacy unit (e.g. "check": []) does not block every gate.
+        unsupported = flags != ['--relocate'] or any(x == '-I' or x.startswith('-I') or
+                                                     'include' in x for x in d.get('compile', []))
         binding = d.get('bindings') or flag_binding
         binding = local_path(binding) if binding else None
         if binding and binding not in paths:
@@ -85,7 +85,7 @@ def metadata(paths, read):
             raise FullVerification('unsupported claim: ' + side)
         # a region's bindings override (sidecar "bindings_<region>", e.g. bindings_us) belongs to its unit too
         result[side] = dict(source=sources[0], functions=funcs, bindings=binding,
-                            state=state, tier=tier,
+                            state=state, tier=tier, unsupported=unsupported,
                             region_files=sorted(local_path(v) for k, v in d.items() if k.startswith('bindings_')
                                                 and k != 'bindings_sha256' and isinstance(v, str)))
     return result
@@ -152,6 +152,9 @@ def affected_units(changed, current):
         if not affected:
             raise FullVerification('changed source/sidecar/bindings has no wave owner: ' + path)
         selected.update(side for side in affected if not current[side].get('region_only'))
+    for side in sorted(selected):
+        if current[side].get('unsupported'):
+            raise FullVerification('unsupported build/check options: ' + side)
     return selected
 
 

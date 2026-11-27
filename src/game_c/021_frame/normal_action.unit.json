@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111-01-swap"
  ],
@@ -12,6 +12,8 @@
  ],
  "bindings": "src/game_c/021_frame/normal_action.bindings.json",
  "bindings_eu": "src/game_c/021_frame/normal_action.bindings_eu.json",
+ "bindings_de": "src/game_c/021_frame/normal_action.bindings_de.json",
+ "bindings_fr": "src/game_c/021_frame/normal_action.bindings_fr.json",
  "functions": [
   "0x22a888"
  ],

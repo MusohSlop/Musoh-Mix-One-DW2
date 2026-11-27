@@ -64,7 +64,7 @@ typedef struct BriRect {
 } BriRect;
 
 typedef struct BriefingBuf {
-    u8 pad0[0x21c0];
+    u8 pad0[0x21c0 + BRI_BASE];
     BriPacket pk[2];                /* 0x21c0 */
     u8 pad3be0[0x3c00 - 0x3be0];
     BriGour back[2];                /* 0x3c00: 0x70 per frame */
@@ -226,6 +226,26 @@ void moving_cut_disposal(void)
     int rect[4];
     int i;
 
+#if DW2_REGION >= DW2_REGION_EU
+    /* Europe: the jr block address is the packet base plus a byte offset (jr at 0xbd0, 0x50 per block)
+       formed separately, so the offset is its own induction variable and the add stays in the loop. */
+    for (i = 0; i < BRI_EVENTS; i++) {
+        int ofs = 0xbd0 + i * 0x50;
+        u8 *p = (u8 *)pk;
+
+        p += ofs;
+        brbuf->rect[i].x = 0;
+        brbuf->rect[i].y0 = 0;
+        brbuf->rect[i].w = 0;
+        brbuf->rect[i].y = 0;
+        rect[0] = 0;
+        rect[1] = 0;
+        rect[3] = 0;
+        rect[2] = 0;
+        set_gour_xyz((BriGour *)p, rect, 0xfff8);
+        set_gour_col((BriGour *)p, RGBAQ(0, 0, 0, 0));
+    }
+#else
     for (i = 0; i < BRI_EVENTS; i++) {
         brbuf->rect[i].x = 0;
         brbuf->rect[i].y0 = 0;
@@ -238,5 +258,6 @@ void moving_cut_disposal(void)
         set_gour_xyz(&pk->jr[i], rect, 0xfff8);
         set_gour_col(&pk->jr[i], RGBAQ(0, 0, 0, 0));
     }
+#endif
 }
 #endif

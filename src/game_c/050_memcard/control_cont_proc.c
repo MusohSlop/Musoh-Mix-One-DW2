@@ -27,9 +27,36 @@ extern void KPutsSeatFlagChg(int, int);
 extern void KPutsPlconClear(int);
 extern void KPrintf(char *, const char *, ...);
 extern int continue_main(void);
+#if DW2_REGION >= DW2_REGION_EU
+/* EU: the BGM fades out over 8 frames before the save prompt is answered (case 10). */
+extern int MCARD_GameVol;
+extern int MCARD_VolCounter;
+extern int NowBgmVolumGet(void);
+extern int kSndWrapBGMvolume(int);
+extern int Kajyuu(int, int, int, int);
+#define CONT_SEAT_Y 46
+#define CONT_WIN_Y 54
+#else
+#define CONT_SEAT_Y 40
+#define CONT_WIN_Y 48
+#endif
 /* Defined after control_cont_proc: the original puts this string 8 bytes before the 16-aligned jump
    table (the bytes before it are MCardInitGame2048's table in the whole TU). */
-static const char save_msg[15];
+#if DW2_REGION >= DW2_REGION_FR /* France, Germany: 12x16 continue text */
+#define CONT_MOJI_SIZE 12
+#define CONT_MOJI_PITCH 16
+#else
+#define CONT_MOJI_SIZE 14
+#define CONT_MOJI_PITCH 20
+#endif
+#if DW2_REGION == DW2_REGION_FR
+#define SAVE_MSG_LEN 14
+#elif DW2_REGION == DW2_REGION_DE
+#define SAVE_MSG_LEN 23
+#else
+#define SAVE_MSG_LEN 15
+#endif
+static const char save_msg[SAVE_MSG_LEN];
 
 int control_cont_proc(void)
 {
@@ -44,8 +71,24 @@ int control_cont_proc(void)
     case 1:
         InpYnReset();
         InpYN2Wait(save_msg, 200, 200, 1);
+#if DW2_REGION >= DW2_REGION_EU
+        MCARD_GameVol = NowBgmVolumGet();
+        continue_process = 10;
+        MCARD_VolCounter = 0;
+        break;
+    case 10:
+        if (MCARD_VolCounter >= 8) {
+            kSndWrapBGMstop();
+            kSndWrapBGMvolume(NowBgmVolumGet());
+            continue_process = 2;
+        } else {
+            kSndWrapBGMvolume(Kajyuu(MCARD_GameVol, 7 - MCARD_VolCounter, 0, MCARD_VolCounter));
+            MCARD_VolCounter++;
+        }
+#else
         kSndWrapBGMstop();
         continue_process = 2;
+#endif
         break;
     case 2:
         switch (InpYNRet()) {
@@ -54,13 +97,13 @@ int control_cont_proc(void)
             save_comalgo();
             MCardInitGame2048(*(int *)0x70003ffc, 6, maindata.w3e88);
             KWindowBCol(0);
-            continue_sno = KPutsSeatXYWHT(16, 40, 608, 132, 0);
+            continue_sno = KPutsSeatXYWHT(16, CONT_SEAT_Y, 608, 132, 0);
             KWindowBCol(0);
             Mc2Data.language = 0;
-            Mc2Data.moji_size = 14;
-            Mc2Data.moji_pitch = 20;
+            Mc2Data.moji_size = CONT_MOJI_SIZE;
+            Mc2Data.moji_pitch = CONT_MOJI_PITCH;
             Mc2Data.win_x = 32;
-            Mc2Data.win_y = 48;
+            Mc2Data.win_y = CONT_WIN_Y;
             Mc2Data.win_w = 576;
             Mc2Data.win_h = 50;
             Mc2Data.inputx = 200;
@@ -182,5 +225,11 @@ int control_cont_proc(void)
     return 0;
 }
 
-static const char save_msg[15] = "Will you Save?";
+#if DW2_REGION == DW2_REGION_FR
+static const char save_msg[SAVE_MSG_LEN] = "Enregistrer ?";
+#elif DW2_REGION == DW2_REGION_DE
+static const char save_msg[SAVE_MSG_LEN] = "M}chten Sie speichern?"; /* '}' is o-umlaut in the font */
+#else
+static const char save_msg[SAVE_MSG_LEN] = "Will you Save?";
+#endif
 #endif

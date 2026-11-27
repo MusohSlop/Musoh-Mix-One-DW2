@@ -15,6 +15,8 @@
   ],
   "bindings": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.bindings.json",
   "bindings_eu": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.bindings_eu.json",
+  "bindings_de": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.bindings_de.json",
+  "bindings_fr": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.bindings_fr.json",
   "functions": [
     "0x2d10f8"
   ],

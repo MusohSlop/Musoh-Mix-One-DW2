@@ -38,6 +38,32 @@
 #define MC2_SAVE_CLUSTERS 128
 #endif
 
+/* France and Germany print 12x18 text (pitch 18) in a wider, taller message window. */
+#if DW2_REGION >= DW2_REGION_FR
+#undef MC2_WIN_X
+#undef MC2_WIN_W
+#undef MC2_MOJI_PITCH
+#define MC2_WIN_X 232
+#define MC2_WIN_W 388
+#define MC2_MOJI_PITCH 18
+#define MC2_MOJI_SIZE 12
+#define MC2_WIN_H 108
+#define MC2_INPUT_Y 320
+#else
+#define MC2_MOJI_SIZE 16
+#define MC2_WIN_H 64
+#define MC2_INPUT_Y 236
+#endif
+
+/* Default message window y (Mc2Data.win_y): the European executable opens it 20 lines lower. */
+#if DW2_REGION >= DW2_REGION_FR
+#define MC2_WIN_Y 80
+#elif DW2_REGION >= DW2_REGION_EU
+#define MC2_WIN_Y 84
+#else
+#define MC2_WIN_Y 64
+#endif
+
 typedef volatile struct {
     int state;            /* 0x00 */
     int pending;          /* 0x04 */

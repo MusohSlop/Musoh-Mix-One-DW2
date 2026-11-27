@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define TDSP_NUM_Y 44 /* PAL */
+#else
+#define TDSP_NUM_Y 40
+#endif
 #include "078_timedisp.h"
 
 static __inline__ void TDSP_SetTexSize(struct TDspTex *t, int clut, int flag, int w, int h)
@@ -24,7 +30,7 @@ void TDSP_InitNum(void)
         for (j = 0; j < 8; j++) {
             spr = &pkt->spr[j];
             tex.x = pos[0] = 480 + j * 16;
-            tex.y = pos[1] = 40;
+            tex.y = pos[1] = TDSP_NUM_Y;
             tex.u = (TDspCharaData[j] % 8) * 32;
             tex.v = (TDspCharaData[j] / 8) * 32;
             TDSP_SetTexSize(&tex, 1, 1, 32, 32);

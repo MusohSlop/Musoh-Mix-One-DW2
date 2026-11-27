@@ -1,14 +1,5 @@
 #include "050_memcard.h"
 #include "region.h"
-/* EU (SLES_500.57): the default message window sits 20 lines lower. */
-#if DW2_REGION >= DW2_REGION_EU
-#define MC2_WIN_Y_EU 84
-#elif DW2_REGION >= DW2_REGION_US
-#define MC2_WIN_Y_EU 64
-#else
-#define MC2_WIN_Y_EU 64
-#endif
-
 void Mc2InitData(void)
 {
     int i;
@@ -37,16 +28,16 @@ void Mc2InitData(void)
     Mc2Data.message2 = 26;
     Mc2Data.msg_text2 = MC2_TEXT_NONE;
     Mc2Data.language = 0;
-    Mc2Data.moji_size = 16;
+    Mc2Data.moji_size = MC2_MOJI_SIZE;
 #if DW2_REGION >= DW2_REGION_US
     Mc2Data.moji_pitch = MC2_MOJI_PITCH;
 #endif
     Mc2Data.win_x = MC2_WIN_X;
-    Mc2Data.win_y = MC2_WIN_Y_EU;
+    Mc2Data.win_y = MC2_WIN_Y;
     Mc2Data.win_w = MC2_WIN_W;
-    Mc2Data.win_h = 64;
+    Mc2Data.win_h = MC2_WIN_H;
     Mc2Data.inputx = 196;
-    Mc2Data.inputy = 236;
+    Mc2Data.inputy = MC2_INPUT_Y;
 #if DW2_REGION >= DW2_REGION_US
     Mc2Data.us_extra[0] = 0;
     Mc2Data.us_extra[1] = 0;

@@ -7,9 +7,9 @@
 /* SLES_500.57: the US layout; the logo and still files sit at other disc sectors again. */
 #define ENDING_GAP_A40_SIZE         0xc8
 #define ENDING_BUFFER_SIZE          0x17a8
-#define ENDING_STILL_SECTOR         0xea12
-#define ENDING_LOGO_SECTOR_LEFT     0xe5d6
-#define ENDING_LOGO_SECTOR_RIGHT    0xe6a9
+#define ENDING_STILL_SECTOR         DW2_SECTOR(0xea12)
+#define ENDING_LOGO_SECTOR_LEFT     DW2_SECTOR(0xe5d6)
+#define ENDING_LOGO_SECTOR_RIGHT    DW2_SECTOR(0xe6a9)
 #elif DW2_REGION >= DW2_REGION_US
 /* SLUS_200.79: the still slots start 4 bytes earlier, the message buffer holds 6056 bytes of
    English text (word wrapped), and the logo and still files sit at other disc sectors. */

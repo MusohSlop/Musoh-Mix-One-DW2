@@ -12,6 +12,8 @@
   ],
   "bindings": "src/game_c/026_unitalgo/rotate_direction_unit.bindings.json",
   "bindings_eu": "src/game_c/026_unitalgo/rotate_direction_unit.bindings_eu.json",
+  "bindings_fr": "src/game_c/026_unitalgo/rotate_direction_unit.bindings_fr.json",
+  "bindings_de": "src/game_c/026_unitalgo/rotate_direction_unit.bindings_de.json",
   "functions": [
     "0x2322a0"
   ],

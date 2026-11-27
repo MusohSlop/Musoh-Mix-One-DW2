@@ -1,0 +1,12 @@
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 3888
+  },
+  ".lit4": {
+   "section": ".lit4",
+   "offset": "0xe70"
+  }
+ }
+}

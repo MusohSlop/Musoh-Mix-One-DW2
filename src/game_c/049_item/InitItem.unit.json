@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "exact",
  "score": 0,
- "eu_s3d": "EU sectors 0xdf6d/0xdecf (local override of include/049_item.h)"
+ "eu_s3d": "EU sectors 0xdf6d/0xdecf (local override of include/049_item.h)",
+ "frde_s3": "FR/DE: disc sectors FRDE_SEC(n) = n + 0xf2c (FR), + 0xe44 (DE)"
 }

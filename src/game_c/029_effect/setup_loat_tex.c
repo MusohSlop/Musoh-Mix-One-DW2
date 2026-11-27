@@ -3,7 +3,7 @@ typedef unsigned long long U64;
 /* the US disc moves these files 0xe4 sectors down */
 /* the European disc 0x797 sectors further down; its first three effect textures take CLUT 576.. (US 688..) */
 #if DW2_REGION >= DW2_REGION_EU
-#define SEC(s) ((s) - 0xe4 - 0x797)
+#define SEC(s) DW2_SECTOR((s) - 0xe4 - 0x797)
 #define FX_CLUT 576
 #elif DW2_REGION >= DW2_REGION_US
 #define SEC(s) ((s) - 0xe4)

@@ -20,5 +20,7 @@
  "state": "exact",
  "migrated_from": "legacy:E/slot_E300@990721+as991111a.G8.c.R",
  "bindings_us": "src/game_c/050_memcard/MusouLoadPMake.bindings_us.json",
- "bindings_eu": "src/game_c/050_memcard/MusouLoadPMake.bindings_eu.json"
+ "bindings_eu": "src/game_c/050_memcard/MusouLoadPMake.bindings_eu.json",
+ "bindings_de": "src/game_c/050_memcard/MusouLoadPMake.bindings_de.json",
+ "bindings_fr": "src/game_c/050_memcard/MusouLoadPMake.bindings_fr.json"
 }

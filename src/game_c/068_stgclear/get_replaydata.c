@@ -1,9 +1,17 @@
+#include "region.h"
+#if DW2_REGION == DW2_REGION_FR
+#define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
+#elif DW2_REGION == DW2_REGION_DE
+#define CL0_GROW 0x900 /* Germany: 2304 B larger */
+#else
+#define CL0_GROW 0
+#endif
 /* Preserve the displayed and sampled replay rows across frame updates. */
 #include "042_maindata.h"
 typedef float Matrix[4][4] __attribute__((aligned(16)));
 typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
- char prefix[0x7ab0];
+ char prefix[0x7ab0 + CL0_GROW];
  Matrix matrices[54];Vector rotation[54],position[54];Matrix light_matrices[54];float scale[54];
  int state,x,y,time,has_player,counts[2];
  int replay_index[2][12],leader_font_slots[2][12],indices[2][12],ranks[2][12],opponent[2][12];

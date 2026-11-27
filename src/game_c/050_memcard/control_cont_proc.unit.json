@@ -12,11 +12,24 @@
  ],
  "bindings": null,
  "bindings_us": "src/game_c/050_memcard/control_cont_proc.bindings_us.json",
+ "bindings_eu": "src/game_c/050_memcard/control_cont_proc.bindings_eu.json",
  "functions": [],
  "functions_us": [
   "0x291480"
  ],
+ "functions_eu": [
+  "0x291550"
+ ],
  "tier": "exact",
  "state": "exact",
- "us_only": "US-only unit: continue screen control (returns 1 after the restart tail); decisive: max = 284 kept in a variable (divisor reg loaded before the min), KPutsPlconClear void / kSndWrapBGMstop int (v0/v1 choice), \"Will you Save?\" as a static defined after the function so section_ranges binds the jump table and the string at their US addresses"
+ "us_only": "US-only unit: continue screen control (returns 1 after the restart tail); decisive: max = 284 kept in a variable (divisor reg loaded before the min), KPutsPlconClear void / kSndWrapBGMstop int (v0/v1 choice), \"Will you Save?\" as a static defined after the function so section_ranges binds the jump table and the string at their US addresses",
+ "eu": "EU (SLES_500.57 0x291550, 1380 B): case 1 saves NowBgmVolumGet() in MCARD_GameVol and goes to the new case 10, which fades the BGM over 8 frames (Kajyuu(vol, 7 - n, 0, n)) before kSndWrapBGMstop and case 2; seat y 46, window y 54. The 11-entry jump table (0x3d6120) and the string (0x3d6108, 8 mod 16) need section_ranges with the assembly's per-symbol alignment (check.py --asm).",
+ "functions_fr": [
+  "0x2915e8"
+ ],
+ "bindings_fr": "src/game_c/050_memcard/control_cont_proc.bindings_fr.json",
+ "functions_de": [
+  "0x2915e8"
+ ],
+ "bindings_de": "src/game_c/050_memcard/control_cont_proc.bindings_de.json"
 }

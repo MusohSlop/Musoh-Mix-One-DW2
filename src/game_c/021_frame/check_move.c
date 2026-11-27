@@ -1,4 +1,13 @@
 #include "021_frame.h"
+#include "region.h"
+
+/* Europe (50 Hz): horizontal steps are the US value times 1.2 (PAL_SCALE), the jump and landing
+   speeds (vy) the US value times 1.1 (folded in single precision: 7.0f * 1.1f is 0x40f66667). */
+#if DW2_REGION >= DW2_REGION_EU
+#define VY_SCALE(x) ((x) * 1.1f)
+#else
+#define VY_SCALE(x) (x)
+#endif
 
 void check_move(Frame *f)
 {
@@ -18,7 +27,7 @@ void check_move(Frame *f)
         int i = ix + (int)((f->pivot_z) / (1000.0f));
 
         if (area && i >= 0 && i < 6400 && (area[i] & 0x80))
-            mv[2] -= 8.0f;
+            mv[2] -= PAL_SCALE(8.0f);
     }
     flags = f->entry->flags;
     e = f->entry;
@@ -29,21 +38,30 @@ void check_move(Frame *f)
         if (f->motion < 128) {
             if (e->flags & 0x80) {
                 if (((gGameMode & 6) && !(gGameMode & 0x10)) || f == gPlayerData.frame)
-                    k = 12.0f;
+                    k = PAL_SCALE(12.0f);
                 else
-                    k = 11.0f;
+                    k = PAL_SCALE(12.0f) - 1.0f;
                 ee_vu0_sincos(f->angle, &s, &c);
                 mv[0] += s * k;
                 mv[2] += c * k;
             } else if (f->input_direction != 6.2831855f && (e->flags & 0x100)) {
-                k = 8.0f;
+                k = PAL_SCALE(8.0f);
                 ee_vu0_sincos(f->input_direction, &s, &c);
                 mv[0] += s * k;
                 mv[2] += c * k;
             } else if (f->input_direction != 6.2831855f && (e->flags & 0x200000)) {
+#if DW2_REGION < DW2_REGION_EU
                 ee_vu0_sincos(f->input_direction, &s, &c);
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+                k = PAL_SCALE(2.0f);
+                ee_vu0_sincos(f->input_direction, &s, &c);
+                mv[0] += s * k;
+                mv[2] += c * k;
+#else
                 mv[0] += s + s;
                 mv[2] += c + c;
+#endif
             }
         }
     }
@@ -69,11 +87,11 @@ void check_move(Frame *f)
                 mv[0] += push * nx * 1.2f;
                 mv[2] += push * nz * 1.2f;
                 if (f->vy >= 0.0f)
-                    f->vy = -1.0f;
+                    f->vy = VY_SCALE(-1.0f);
                 else
                     f->move_speed = 0.0f;
-                f->vy -= 1.0f;
-                f->vy = f->vy > -60.0f ? f->vy : -60.0f;
+                f->vy -= PAL_SCALE(1.0f);
+                f->vy = f->vy > PAL_SCALE(-60.0f) ? f->vy : PAL_SCALE(-60.0f);
             } else {
                 if (f->kind != 26 && (unsigned)((unsigned short)f->motion - 43) < 2) {
                     next = -1;
@@ -81,13 +99,13 @@ void check_move(Frame *f)
                 } else if (f->entry->flags & 0x400) {
                     float sp = f->move_speed;
 
-                    if (sp >= 14.0f || f->vy <= -20.0f) {
+                    if (sp >= PAL_SCALE(14.0f) || f->vy <= PAL_SCALE(-20.0f)) {
                         f->move_speed = sp * 0.5f;
-                        f->vy = 7.0f;
+                        f->vy = VY_SCALE(7.0f);
                         next = (f->entry->flags & 0x1000000) ? 46 : 45;
                     } else {
                         f->move_speed = sp * 0.75f;
-                        f->vy = 5.0f;
+                        f->vy = VY_SCALE(5.0f);
                         next = (f->entry->flags & 0x1000000) ? 44 : 43;
                     }
                     if (f->active)
@@ -96,7 +114,7 @@ void check_move(Frame *f)
                     next = 140;
                     if (f->motion < 128) {
                         next = 14;
-                        if (f->vy <= -24.0f)
+                        if (f->vy <= VY_SCALE(-24.0f))
                             next = 15;
                     }
                     f->vy = 0.0f;
@@ -112,10 +130,10 @@ void check_move(Frame *f)
             }
         } else {
             if ((f->entry->flags & 0x400) || f->motion == 138)
-                f->vy -= 0.5f;
+                f->vy -= PAL_SCALE(0.5f);
             else
-                f->vy -= 1.0f;
-            f->vy = f->vy > -60.0f ? f->vy : -60.0f;
+                f->vy -= PAL_SCALE(1.0f);
+            f->vy = f->vy > PAL_SCALE(-60.0f) ? f->vy : PAL_SCALE(-60.0f);
         }
         f->x += mv[0];
         f->z += mv[2];
