@@ -550,6 +550,13 @@ Restart it after it exits. Disable the task only through Daniel.
   (then 'de'), verify_link.py inputs/extracted/SLES_500.58|59 OUTDIR SLES_500.58|59, LINKING.md. Pipe the wrapper to Out-File, never 2>&1.
   cycle_loop restarted 05:08Z by this thread (background task of this session; check with Get-CimInstance for cycle_loop.py).
   Weekly 85% at 07:25Z; this thread stops at about 225k.
+- 11-27 07:55Z eu11 MERGED (af4ef64f, status 4f88c425): s8 1b9bc804; FR 3,728, DE 3,723.
+- 11-27 08:30Z eu12 MERGED (07e9195f, status cd983691): s3 dbdfa4f2 (068) + f2 34ce188d (046/051/060). JP 3,704 (0 failed claims),
+  US 3,737, EU 3,737, FR 3,737/3,737 (1,204,136 B, 100%), DE 3,737/3,737 (1,203,904 B, 100%). PROOF BASE cd983691.
+- 11-27 08:31-08:43Z OFFICIAL FR AND DE LINKS DONE: SLES_500.58 (run link-20261127-083110-50ebf051) and SLES_500.59 (run
+  link-20261127-083706-087cd7f5) SHA-256 identical, 3,737 + 336 inline copies each, retained .text zero only (LINKING.md).
+  ALL FIVE REGIONS MATCHED AND LINKED. Open for a fresh main: reports/linking-latest.json (gitignored, by hand) if wanted; the
+  closing audit items in Next 4; whatever Daniel picks next (PC port memory dw2-pc-port, DW3). This thread stopped here (~210k, weekly ~87%).
 ## Next
 
 -6. OPEN JOB (Daniel, via the coordinator 11-27 03:15Z: "yes to France and Germany after Europe"). FR (SLES_500.58) and DE

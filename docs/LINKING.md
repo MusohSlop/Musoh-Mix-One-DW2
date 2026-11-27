@@ -137,6 +137,12 @@ ranges 0. `run_link_build.ps1` shares SLES_500.57/58/59 (092d5e91). The first at
 unit, EU control_cont_proc (.rodata section_ranges at 0x3d6108 checked against the section alignment 16): link_build --region did
 not set verify_all.REGION, so build() kept no assembly for units whose only section_ranges are in a region sidecar (fixed c8e40b51).
 
+Official FR and DE links 2026-11-27 08:31Z / 08:37Z at 3,737/3,737 each (main 07e9195f, proof base cd983691, status verified):
+FR run link-20261127-083110-50ebf051 rebuilt SLES_500.58 SHA-256 1749ca34dbfd0712dbda5c46a72894fb9006e4187e4c80f665ec0608524fdb28 and
+DE run link-20261127-083706-087cd7f5 rebuilt SLES_500.59 SHA-256 a28e41c57936bb1028c5ca1df819000521a6020966cbc8aba031ca744ee18e22, both
+identical to the originals: 3,737 functions + 336 inline copies (26,796 B) each; verify_link.py: 0 differing bytes, 4,073 linked
+ranges equal, retained .text non-zero ranges 0. All five executables (JP, US, EU, FR, DE) now link SHA-identical from source.
+
 ## Outputs and accounting
 
 The official 100% link was verified on 2026-11-26 (run `link-20261126-212327-14877cb3`, main
