@@ -1,8 +1,8 @@
 # DW2 PC port phase 2: portable source (PS2 build unchanged)
 
-Status 2026-11-27: **exit test passed: every built game unit and every data unit compiles syntax-only for 32-bit x86
-in all five regions, and the five-region PS2 proof still passes.** A real compile to x86 objects still fails in 367 JP units, all in sources that go through the
-preprocessor; 348 of those failures are inline MIPS assembly. Plan: [BUILD_PLAN.md](BUILD_PLAN.md) phase 2.
+Status 2026-11-27: **exit test passed, and more: every built game unit and every data unit now compiles to real
+32-bit x86 objects (`--compile`, not only `-fsyntax-only`) in all five regions.** Before the `ee_macros.h` PC branch,
+367 JP units failed that real compile. The five-region PS2 proof is re-run after each change. Plan: [BUILD_PLAN.md](BUILD_PLAN.md) phase 2.
 Numbers are *measured*.
 
 ## Harness
@@ -42,34 +42,58 @@ each have 0 non-zero retained data bytes. EU `link-20261127-180235-299fe48c`, FR
 and DE `link-20261127-182737-a93c92dd` link 3,737 functions each. So the phase 2 exit test passes at this point:
 the five-region proof passes, and the syntax-only PC compile passes.
 
-## Real compile (`--compile`), JP: what phase 2 still has to do
+## The PC branch of `include/ee_macros.h`
 
-1,690 of 2,057 units compile to x86 objects. The 367 that fail:
+`include/ee_macros.h` (92 primitives, each one `asm` statement modelling an EE/VU0 instruction sequence) now
+starts with `#include "platform.h"`. On the PC it includes `port/include/ee_macros_pc.h`; its PS2 text sits
+unchanged in the `#else /* PS2 */` branch.
 
-| Cause | Units | Where |
-|---|---|---|
-| MIPS register names in `asm` (clobbers `$8`/`$9`/`$10`, register variables) | 288 | `include/ee_macros.h` (222 `src/game_c`, 65 SDK-assisted, 1 C++) |
-| VU0 instructions inline (`lqc2`, `vsub.xyzw`, `vcallms`, …) | 71 | `include/ee_macros.h` and a few sources |
-| Other (output constraints, `sync`) | 8 | `src/game_c` |
+* **`port/include/dw2_vu0.h`**: the VU0/EE state as C, header-only. It has VF0..VF31 (VF0 fixed at (0,0,0,1)),
+  ACC, VI0..VI31 (status, MAC, CLIP, I, Q and the other control registers), the EE GPRs the primitives name, LO/HI
+  and the 4 KB VU0 data memory. On it, one function per instruction family: FMAC (add/sub/mul/madd/msub/max/mini
+  with ACC, broadcast, Q and I forms, MAC Z/S flags), VOPMULA/VOPMSUB, VMOVE/VMR32/VABS, VFTOI/VITOF, VCLIPw
+  (24-bit CLIP history), VDIV/VSQRT/VRSQRT into Q, VMTIR, VIADD, VSQI/VLQI, QMTC2/QMFC2/CFC2/CTC2, PROT3W and
+  the EE FPU divide. Arithmetic follows the VU rules as far as they are portable: denormal operands read as 0,
+  Inf/NaN patterns read as the largest finite value, and results round toward zero, flush and clamp. The product
+  of VMADD/VMSUB is rounded before the add. This is a model to be measured against the original (plan
+  section 11), not a proven bit-exact one.
+* **`tools/pc_port/ee_macros_pc.py`** generates `ee_macros_pc.h` from the PS2 header. It expands the
+  function-defining macros the header instantiates and #undefs, substitutes the `EE_VSQRT_*` string macros,
+  drops the `register ... __asm__("$N")` bindings, and replaces every `asm` statement by C that runs the same
+  instructions in the same order on that state. Operands become locals, outputs are written back. The one
+  hand-scheduled loop (`1:` ... `bnez`, with its delay slot) becomes a C loop that keeps the delay-slot order.
+  Persistent registers (clip matrices in VF1..VF8, the cloth pipeline, the VU0 constants VF21..VF31) therefore
+  behave as on the PS2. An unknown instruction is an error. `--check` reports whether the generated file is
+  current. Regenerate after any edit to `ee_macros.h`.
+* **VU0 microprogram calls** (`vcallms` 0x0..0x80: sin, cos, sincos, atan2, rotation matrices) call
+  `dw2_vu0_callms(address)`. That function, the EE kernel hooks (`dw2_ee_syscall`, `dw2_ee_status`,
+  `dw2_ee_di`/`ei`) and the `dw2_vu0` state object are declared but not yet defined: they belong to the port
+  runtime (phase 3). The microprogram must compute exactly what `VU0_MPG_Start` computes (see `vu1_programs.md`);
+  the natural form is a small VU0 micro-mode interpreter running the program read from the user's executable.
+* **The four whole-function assembly sources** (`165_NdimGeometry` MulAdd, `166_CoreShader` ClipCheck,
+  sceVu0ViewVolumeClip, InterpolateNode) gained a hand-written `#if DW2_PLATFORM == DW2_PLATFORM_PC` branch.
+  It performs the same VU0/MMI operations in the same order on the emulator, including MulAdd's
+  one-vector-at-least behaviour and InterpolateNode's PROT3W loop. The PS2 text is unchanged in `#else`.
+* **Harness**: `pc_syntax.py` adds `-I port/include` and, for SDK-assisted units, compiles a copy whose
+  `sdk_*.h` includes read `ee_macros.h`, exactly as `verify_all.build` does for the PS2.
 
-No legacy source fails. Every failing unit is preprocessed, so `#if DW2_PLATFORM` branches can fix it without
-touching the PS2 text. `include/ee_macros.h` holds 92 primitives, each with one `asm` statement: 16-byte copies,
-dot products, VU0 micro-routine calls (sin, cos, atan2, rotation matrices), syscalls.
+Result of `--compile`: 0 failures in JP (2,057 units), US (2,109), EU, FR and DE (2,121 each), including the 180
+data units.
+
+PS2 proof of this change (2026-11-27): all five regions rebuild SHA-identical from fresh compiles of every unit.
+JP `link-20261127-185343-98d859ec` and US `link-20261127-185841-b2c84dd4` ran with `--data`; EU
+`link-20261127-190444-b514b321`, FR `link-20261127-191041-ecc60668`, DE `link-20261127-191700-3881d294`.
 
 ## Next steps
 
-1. **PC branch of `include/ee_macros.h`.** A C body for each of the 92 primitives, selected by `DW2_PLATFORM`.
-   The VU0 routines must compute exactly what the game's VU0 program computes (see `vu1_programs.md`:
-   `VU0_MPG_Start` uses custom polynomials set by `init_vu0_regs`). They are tested against the original with
-   random inputs (plan section 11). The register-clobber barriers become nothing on PC.
-2. **The 8 other units.**
-3. **`long` is 64-bit on the EE and 32-bit on x86** (551 uses in 60 units, `hardware_touch.md`). A syntax check
-   cannot see the size change, so add `static_assert(sizeof(T) == N)` for every struct that is read from disc or
-   laid over a buffer, with N from the PS2 build, then typedef the 64-bit uses.
-4. **Linking the C++ units on PC.** The matched C++ sources declare classes per file and call each other by
-   their GCC 2.9 mangled names through `extern "C"` (for example `Unit__7CVector`). A PC link needs those names
-   to resolve: either define the PC symbols under the same names, or map them at link time. GCC 2.9 also places
-   the vtable pointer after a class's first members, where modern GCC puts it at offset 0. Any code that relies
-   on raw offsets inside such classes must be found before phase 3.
-5. Exit test for phase 2: the full five-region PS2 proof passes, and the syntax-only PC compile passes. The
-   second part passes today; the first is re-run after each change.
+1. **Port runtime for VU0** (phase 3): define `dw2_vu0`, `dw2_vu0_callms` (run `VU0_MPG_Start`, loaded from the
+   user's executable), and the kernel hooks. Then test every primitive with random inputs against the original
+   (the header's `EE_MACROS_PROBE` functions are a ready list), which measures the arithmetic model.
+2. **`long` is 64-bit on the EE and 32-bit on x86** (551 uses in 60 units, `hardware_touch.md`). Add
+   `static_assert(sizeof(T) == N)` for every struct that is read from disc or laid over a buffer, with N from the
+   PS2 build, then typedef the 64-bit uses.
+3. **Linking the C++ units on PC.** The matched C++ sources declare classes per file and call each other by their
+   GCC 2.9 mangled names through `extern "C"` (for example `Unit__7CVector`, and the new PC MulAdd). A PC link
+   needs those names to resolve: either define the PC symbols under the same names, or map them at link time.
+   GCC 2.9 also places the vtable pointer after a class's first members, where modern GCC puts it at offset 0.
+   Any code that relies on raw offsets inside such classes must be found before phase 3.

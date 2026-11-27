@@ -1,5 +1,11 @@
 #ifndef DW2_EE_MACROS_H
 #define DW2_EE_MACROS_H
+#include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* PC build: the same primitives replayed in C on the VU0/EE state of port/include/dw2_vu0.h,
+   generated from this file by tools/pc_port/ee_macros_pc.py. */
+#include "ee_macros_pc.h"
+#else /* PS2 */
 /*
  * Shared EE / VU0 macro-mode primitives for the `exact-macro` tier (docs/PROCESS.md 2-3).
  *
@@ -1523,4 +1529,5 @@ int ee_probe_vu0_half_project_flag(const void *d, void *v) { int f; EE_VU0_HALF_
 void ee_probe_vu0_project_xyz(const void *d, void *v) { EE_VU0_PROJECT_XYZ(d, v); }
 #endif
 
+#endif /* PS2 */
 #endif /* DW2_EE_MACROS_H */

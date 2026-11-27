@@ -1,3 +1,27 @@
+#include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* PC: the same VU0 sequence on port/include/dw2_vu0.h (matrix in VF4..VF7, vector VF8, result VF12). */
+#include "dw2_vu0.h"
+namespace CS {
+int sceVu0ViewVolumeClip(float *out, float m[][4], float *v);
+}
+
+int CS::sceVu0ViewVolumeClip(float *out, float m[][4], float *v)
+{
+    dw2_vf_load(4, m[0]);
+    dw2_vf_load(5, m[1]);
+    dw2_vf_load(6, m[2]);
+    dw2_vf_load(7, m[3]);
+    dw2_vf_load(8, v);
+    dw2_vu_fmac(DW2_VU_MUL, 15, DW2_ACC, 4, 8, DW2_BC_X);
+    dw2_vu_fmac(DW2_VU_MADD, 15, DW2_ACC, 5, 8, DW2_BC_Y);
+    dw2_vu_fmac(DW2_VU_MADD, 15, DW2_ACC, 6, 8, DW2_BC_Z);
+    dw2_vu_fmac(DW2_VU_MADD, 15, 12, 7, 8, DW2_BC_W);
+    dw2_vu_clipw(12, 12);
+    dw2_vf_store(12, out);
+    return (int)dw2_cfc2(18);
+}
+#else /* PS2 */
 /* CS::sceVu0ViewVolumeClip(float *out, float m[][4], float *v): out = m * v, returns the CLIP
  * flags of out against its w.
  * exact-asm (PROCESS.md 3, whole-function asm): the original body is one hand-scheduled VU0
@@ -21,3 +45,4 @@ int CS::sceVu0ViewVolumeClip(float *out, float m[][4], float *v)
         : "=r"(flags) : "r"(out), "r"(m), "r"(v) : "memory");
     return flags;
 }
+#endif /* PS2 */

@@ -1,3 +1,49 @@
+#include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* PC: CVector3N::MulAdd as the PS2 block computes it, on port/include/dw2_vu0.h: for every vector,
+   ACC = this[i] + VF0 (xyz), this[i].xyz = ACC + other[i] * I with I = scale. As in the original a
+   count below 2 (also 0) processes exactly one vector; the software pipeline order is kept. The
+   symbol is the GCC 2.9 mangled name, as the other sources call it. */
+#include "dw2_vu0.h"
+extern "C" void MulAdd__9CVector3NfRC9CVector3N(void *self, float scale, const void *other)
+{
+    unsigned int count = *(unsigned int *)((char *)self + 8);
+    char *p = *(char **)self;
+    char *q = *(char *const *)other;
+    dw2_ctc2(21, dw2_fbits(scale));
+    if (count < 2) {
+        dw2_vf_load(1, p);
+        dw2_vf_load(2, q);
+        dw2_vu_fmac(DW2_VU_ADD, 14, DW2_ACC, 1, 0, DW2_BC_VEC);
+        dw2_vu_fmac(DW2_VU_MADD, 14, 1, 2, 0, DW2_BC_I);
+        dw2_vf_store(1, p);
+        return;
+    }
+    dw2_vu_move(15, 3, 0, 0);
+    count--;
+    dw2_vf_load(1, p);
+    p += 16;
+    dw2_vf_load(2, q);
+    q += 16;
+    dw2_vu_fmac(DW2_VU_ADD, 14, DW2_ACC, 1, 0, DW2_BC_VEC);
+    dw2_vu_fmac(DW2_VU_MADD, 14, 3, 2, 0, DW2_BC_I);
+    for (;;) {
+        int taken;
+        count--;
+        dw2_vf_load(1, p);
+        p += 16;
+        dw2_vf_load(2, q);
+        q += 16;
+        dw2_vu_fmac(DW2_VU_ADD, 14, DW2_ACC, 1, 0, DW2_BC_VEC);
+        dw2_vf_store(3, p - 32);
+        taken = count != 0;
+        dw2_vu_fmac(DW2_VU_MADD, 14, 3, 2, 0, DW2_BC_I);
+        if (!taken)
+            break;
+    }
+    dw2_vf_store(3, p - 16);
+}
+#else /* PS2 */
 /* NdimGeometry.cpp: CVector3N::MulAdd(float, const CVector3N &)  (this += scale * other, n vectors)
  *
  * Whole-function asm (docs/PROCESS.md 3, tier exact-asm). Evidence that the original body is one
@@ -60,3 +106,4 @@ __asm__(
 "	.end	MulAdd__9CVector3NfRC9CVector3N\n"
 "	.size	MulAdd__9CVector3NfRC9CVector3N, .-MulAdd__9CVector3NfRC9CVector3N\n"
 );
+#endif /* PS2 */

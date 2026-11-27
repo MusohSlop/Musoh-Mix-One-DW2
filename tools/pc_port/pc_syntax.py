@@ -47,7 +47,7 @@ def command(unit, args):
     mode = ['-c', '-O1', '-o', '/dev/null'] if getattr(args, 'compile', False) else ['-fsyntax-only']
     cmd = [args.cxx if cxx else args.cc, '-m32'] + mode + ['-w', '-nostdinc', '-x', 'c++' if cxx else 'c']
     cmd += CXX_FLAGS if cxx else C_FLAGS
-    cmd += ['-I', str(ROOT / 'include'), '-I', str(src.parent), '-D', 'DW2_PLATFORM=1']
+    cmd += ['-I', str(ROOT / 'include'), '-I', str(ROOT / 'port/include'), '-I', str(src.parent), '-D', 'DW2_PLATFORM=1']
     # The EE's 128-bit integer (`__attribute__((mode(TI)))`, u_long128 and its many local names) has no
     # 32-bit x86 equivalent. Mapping the mode to V4SI makes every such typedef a 16-byte, 16-aligned vector
     # of four ints on the PC with no source change: copies and sizeof work; a zero store is written
@@ -84,8 +84,29 @@ def kind(msg):
     return 'other'
 
 
+def sdk_copy(unit):
+    """SDK-assisted units build from a copy whose sdk_*.h includes read ee_macros.h (verify_all.build);
+    the PC compile does the same. Returns the path to compile (the source itself for other units)."""
+    import os, tempfile
+    src = Path(unit['source'])
+    if unit['build'].get('tool') != 'sdk':
+        return src
+    lines = src.read_text(errors='replace').splitlines(keepends=True)
+    out = ''.join('#include "ee_macros.h"\n' if (verify_all.SDK_INCLUDE.match(l) and
+                  os.path.basename(verify_all.SDK_INCLUDE.match(l).group(1)).startswith('sdk_')) else l for l in lines)
+    d = Path(tempfile.mkdtemp(prefix='pc_sdk_'))
+    p = d / src.name
+    p.write_text(out)
+    return p
+
+
 def run_one(item, args):
-    cmd, cxx = command(item['unit'], args)
+    unit = item['unit']
+    src = sdk_copy(unit)
+    if src != Path(unit['source']):
+        unit = dict(unit, source=src, build=dict(unit['build'], include=list(unit['build'].get('include', [])) +
+                                                     [str(Path(item['unit']['source']).parent)]))
+    cmd, cxx = command(unit, args)
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT))
     errs = [l for l in r.stderr.splitlines() if ': error:' in l or ': fatal error:' in l]
     # Assembler diagnostics (inline MIPS assembly reaching the x86 assembler) look like "file.s:12: Error: ..."
