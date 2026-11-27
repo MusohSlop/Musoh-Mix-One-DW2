@@ -1,6 +1,16 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
 #if DW2_REGION == DW2_REGION_FR
+#define SA_TEXT1 "La luminosit\262 est optimale lorsque l'\262chelle des gris \261 gauche"
+#define SA_TEXT2 "du centre de l'\262cran est visible"
+#elif DW2_REGION == DW2_REGION_DE
+#define SA_TEXT1 "Die Helligkeitseinstellung ist ideal, wenn die Graustufenkala"
+#define SA_TEXT2 "links neben der Bildschirmmitte sichtbar ist."
+#else
+#define SA_TEXT1 "Brightness is at its best when the gray scale to the left"
+#define SA_TEXT2 "of screen center can be seen."
+#endif
+#if DW2_REGION == DW2_REGION_FR
 #define SA_TITLE_X 164   /* FR: title moves to x 164 */
 #elif DW2_REGION == DW2_REGION_DE
 #define SA_TITLE_X 200
@@ -48,7 +58,7 @@ void OptionScreenAdjustInit(int frame){
  for(i=39;i<44;i++){ocp->list[i].flags=1;OCommandMsgSetAnime(frame,i,5,oid[i].x+640,oid[i].y,oid[i].x,oid[i].y);}
 #if DW2_REGION >= DW2_REGION_US
  KPutsStandard();KWindowSize(640,32);KWindowPos(0,SA_Y);KWindowSetCentering(1);KWindowMojiSize(12,28);
- ocp->text1=KPuts("Brightness is at its best when the gray scale to the left");KWindowPos(0,SA_Y2);ocp->text2=KPuts("of screen center can be seen.");KWindowBCol(1);ocp->seat=KPutsSeatXYWHT(0,SA_Y,640,64,0);
+ ocp->text1=KPuts(SA_TEXT1);KWindowPos(0,SA_Y2);ocp->text2=KPuts(SA_TEXT2);KWindowBCol(1);ocp->seat=KPutsSeatXYWHT(0,SA_Y,640,64,0);
 #else
  KPutsStandard();KWindowSize(640,32);KWindowPos(0,256);KWindowSetCentering(1);KWindowMojiSize(22);
  ocp->text1=KPuts("\x83\x65\x83\x8c\x83\x72\x82\xcc\x96\xbe\x82\xe9\x82\xb3\x92\xb2\x90\xdf\x82\xc5\x81\x41\x89\xe6\x96\xca\x92\x86\x89\x9b\x82\xe6\x82\xe8\x89\x45\x91\xa4\x82\xcc\x83\x4f\x83\x8c\x81\x5b\x83\x58\x83\x50\x81\x5b\x83\x8b\x82\xaa");KWindowPos(0,288);ocp->text2=KPuts("\x8c\xa9\x82\xa6\x82\xe9\x82\xe6\x82\xa4\x82\xc9\x82\xc8\x82\xea\x82\xce\x81\x41\x82\xb1\x82\xcc\x83\x51\x81\x5b\x83\x80\x82\xc9\x8d\xc5\x93\x4b\x82\xc8\x96\xbe\x82\xe9\x82\xb3\x82\xc5\x82\xb7\x81\x42");KWindowBCol(1);ocp->seat=KPutsSeatXYWHT(0,256,640,64,0);
