@@ -470,6 +470,12 @@ Restart it after it exits. Disable the task only through Daniel.
   in gates.jsonl (session s5, head 6c064f24, throwaway). us24 RUNNING: chain.sh us24 a848f166. After it: merge status commit (or the
   refresh commit if US unchanged), set-base, then `python -B docs/wf/region_proof.py --region eu --commit --rev HEAD-ish` (status/eu is
   stale, from d1534070), merge it, then send the coordinator the lane TU sets from docs/census/eu_owners.tsv.
+- 11-27 01:30Z us24 MERGED (bc7a701b): EU setup on main (JP 3,704, 0 failed claims; US 3,737 unchanged). First EU proof merged:
+  EU 3,272/3,737 (69.88% B), PROOF BASE 8e6e676a. Lane TU sets posted in main's thread 01:2xZ (eu_owners.tsv, 465 rows; s2 78,
+  s3 133, s6 89, s7 81, s8 84). Daniel 01:23Z: five lanes on EU; coordinator briefs them. Main: prove EU lane tips in batches with
+  chain.sh (it runs the US proof only; then run region_proof.py --region eu --commit --rev <refresh> under withlock and merge both
+  status commits), or extend chain.sh with the EU step. Weekly 67%.
+- This main thread stops at about 215k (cap 225k). Fresh main next: nothing in flight; check for cycle_loop.py (Get-CimInstance Win32_Process, it was this thread's background task since 23:40Z) and start one only if none runs.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
