@@ -41,7 +41,9 @@ folded into matching-s6 by merge, so main merges only matching-s6. No Qwen scrip
 - Write2048 trio handed to s3 (branch s6-050-trio-drafts 36d347f2).
 
 ## EU lane (11-27 01:25Z-): 89 rows over 18 TUs (docs/census/eu_owners.tsv owner s6)
-State 11-27 02:45Z (fresh s6 thread): 88 of 89 rows EU-exact in rtry on branches; only 081 TITLE_Init open.
+State 11-27 03:15Z: main eu3 (bd7097c7) merged all of it (tool branch and control_cont_proc included); ending_main
+gated + recorded on matching-s6 7d0694ee. 88 of 89 s6 rows EU-exact; only 081 TITLE_Init open (below).
+Earlier state 02:45Z (fresh s6 thread): 88 of 89 rows EU-exact in rtry on branches.
 Worktrees: s6 (matching-s6) and s6b (matching-s6b); s6b is merged into matching-s6 (042722af), so matching-s6 is the
 lane tip, except the tool branch below. Gate: every lane gate failed ~02:15-03:15Z with FULL_VERIFICATION_REQUIRED (a
 check_changed.py bug; main's fix lands with eu3); re-gate after eu3.
@@ -62,12 +64,26 @@ check_changed.py bug; main's fix lands with eu3); re-gate after eu3.
   050 control_cont_proc EU (case 10 BGM fade: NowBgmVolumGet -> MCARD_GameVol, Kajyuu(vol, 7 - n, 0, n) for 8 frames;
   seat y 46, win_y 54; kSndWrapBGMvolume returns int; bindings_eu .sdata 1656 + .rodata ranges 0x0+0x30 -> 0x3d6120,
   0x30+0xf -> 0x3d6108). Main proves both next batch.
-- Open: 081 TITLE_Init score 2 @0x2b4 (a0 = &fade->tile scheduled after the la of TitleBgTexInfo). Cause found with
+- 03:45Z SOLVED by profile: branch s6-081-reprofile 05f4c6f1 (off main) moves all 9 src/game_c/081_title units from
+  2.9-ee-990721 to 2.9-ee-990721-divnop-1104 (assemblers unchanged): rtry JP 9/9, US 9/9, EU 9/9 incl. TITLE_Init. For
+  main (compile-line change). Found because f1's diagnostic cc1 (~/dw2-cache/f1/bd) already produced the original order.
+  (I added a diagnostic DW2_PRE_KEEP=uid,... env to that tree's gcse.c pre_delete; backup gcse.c.prekeep; no effect unset.)
+- Was open: 081 TITLE_Init score 2 @0x2b4 (a0 = &fade->tile scheduled after the la of TitleBgTexInfo). Cause found with
   -dL: loop.c hoists reg 230 (&TitleBgTexInfo.x, fade block, life 4) out of the title loop (165 insns, threshold left
   after 6 earlier moves * 4 >= 165); it gets no hard reg, so reload rematerializes it as one la (lui+addiu together),
   while the original kept the split high/lo_sum inside the loop (lui a1 / addiu a0,s0,16 / addiu a1). One more earlier
   movable moved (threshold -3) or a few more loop insns would stop the hoist. Tried: tile pointer local, (int *) cast,
   TitleFadePkt[i].vif, an inline corner setter (20-38); guest permuter /tmp/tiperm (EU target, 25 min) found nothing.
+  03:2xZ more (after f1's FINDINGS.md, worktrees/f1 50f7b948, last section): in the original TU TitleBgTexInfo,
+  TitleStartTexInfo, TitleLoadCharaData are file-scope statics ('d' in nm, 0x3ac9c0/9e0/a00); defining TitleBgTexInfo
+  static here changes nothing (2). The bg block's `lui v1 ... addiu a2,v1,lo` is a reload of the PRE register for
+  high(TitleBgTexInfo); the fade block must keep its own in-block HIGH (lui a1, tied to the a1 lo_sum) for the original
+  order (sched2: lui a1 and a0 in one cycle, lo_sum next). Giving bg a different address expression
+  ((GsprmTexInfo *)(&TitleBgTexInfo.u - k), k = 2) does NOT keep fade's high(sym) in the loop (still one la: PRE/loop
+  hoist a lone invariant too; 36). Address forms that fold at tree level (&u - 2, &w - 4, casts) give 2; forms with a
+  local k that leave sym+8/sym+16 expressions produce in-block lui but extra insns (23-27). Not tried: a diagnostic cc1
+  that disables PRE for one expression (f1's ~/dw2-cache/f1/bd has gcse overrides) to confirm the in-block HIGH alone
+  gives the original bytes, then look for the source shape that makes PRE skip it.
 - Patterns: frame counts DW2_FRAMES(n) (region.h, on main since eu1); not always (StillControl's 67/150 schedule is
   start + 8 periods); PAL y origins; bindings_eu offsets from the EU objdump (.rodata start 0x3cf300, .sdata 0x3e5580,
   _gp 0x3eba70). Scratch tools: this thread's scratchpad od.sh (guest objdump of a region range), ue.sh (US vs EU
