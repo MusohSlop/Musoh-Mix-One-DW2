@@ -11,6 +11,10 @@
   re-gate matching-s7 after eu3. Earlier gate: only include/ headers blocked (main proves those).
 
 ## Open (parked)
+- set_motion_effect (021_frame, 2404 B, came from s2 11-27): EU same size, MISMATCH @0x168. Left: `lwc1 $f20` (cur)
+  before the `lhu` (unsigned motion) at 0x168/0x170, and sound-block regs (original entry s0 / se target s1 / ch s3).
+  History keys eu_s7a, eu_s7a_r2 in the sidecar; scorer scratchpad\s7atS.py (DUMP=1 + ana.py = global-alloc order).
+- __8CGrayOutii and SetupObjects__8CScene00 went to the Fable session 11-27 02:25Z (GrayOut matched at matching-f1 763d7f38).
 - __8CGrayOutii (154_GrayOut, src/game_cpp/154_GrayOut/__8CGrayOutii.c): EU score 2. The EU original schedules
   `move v0,a0` before `sw 256,4(a0)`; every store order, base type, ctor form, volatile and 7 compilers tried (eu_note
   in the sidecar).
