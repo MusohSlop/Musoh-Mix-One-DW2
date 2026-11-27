@@ -12,6 +12,14 @@
 #define CSEL_PKT_OFS 0x2550
 #define CSEL_PS_CURSOR_DX_FRDE 336
 #define CSEL_TITLE_N 10
+#define SSEL_TITLE_N 6
+#define SSEL_SUB_N 12
+#define SSEL_MODE_N 10
+#define SEL_TITLE_SIZE 28                 /* title glyph size */
+#define SEL_SUB_X 96
+#define CSEL_TITLE_TEXT "PERSONNAGE"
+#define SEL_SUB_TEXT "SELECTIONNER"
+#define SSEL_TITLE_TEXT "PARTIE"
 #define CSEL_SUB_N 12
 #define CSEL_MODE_N 10
 #define SSEL_CURRENT_OFS 13912
@@ -19,6 +27,14 @@
 #define CSEL_PKT_OFS 0x1c50
 #define CSEL_PS_CURSOR_DX_FRDE 320
 #define CSEL_TITLE_N 6
+#define SSEL_TITLE_N 9
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 12
+#define SEL_TITLE_SIZE 32
+#define SEL_SUB_X 0x80
+#define CSEL_TITLE_TEXT "PERSON"
+#define SEL_SUB_TEXT "W[HLEN"
+#define SSEL_TITLE_TEXT "ABSCHNITT"
 #define CSEL_SUB_N 6
 #define CSEL_MODE_N 12
 #define SSEL_CURRENT_OFS 13624
@@ -26,6 +42,14 @@
 #define CSEL_PKT_OFS 0x1d70
 #define SSEL_CURRENT_OFS 11896
 #define CSEL_TITLE_N 9                /* 144-byte font packets per frame before pkt */
+#define SSEL_TITLE_N 5                /* the same in ssel_buff */
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 10
+#define SEL_TITLE_SIZE 32
+#define SEL_SUB_X 0x80
+#define CSEL_TITLE_TEXT "CHARACTER"
+#define SEL_SUB_TEXT "SELECT"
+#define SSEL_TITLE_TEXT "STAGE"
 #define CSEL_SUB_N 6
 #define CSEL_MODE_N 10
 #endif
