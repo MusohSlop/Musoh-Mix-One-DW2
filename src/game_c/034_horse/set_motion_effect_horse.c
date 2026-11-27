@@ -1,5 +1,13 @@
 #include "034_horse.h"
 
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)                     /* Europe: 50 Hz frame numbers */
+#define SMEH_FRAME(h) fptosi((h)->frame / 1.2f) /* Europe: the 60 Hz motion frame in 50 Hz frames */
+#else
+#define FR(n) (n)
+#define SMEH_FRAME(h) fptosi((h)->frame)
+#endif
+
 /* The rider/link object seen from here: model bones of 0x90 bytes, two matrix pointers each. */
 typedef struct { char pad0[0x80]; float *matrix[2]; char pad88[8]; } SmehBone;
 typedef struct { SmehBone bone[20]; } SmehModel;
@@ -33,7 +41,13 @@ void set_motion_effect_horse(HorseInfo *h)
 
     if (!h->displayed || !link || link->life <= 0) return;
     ground = (link->flags & 0x60) >> 5;
+#if DW2_REGION >= DW2_REGION_EU
+    se = FR(((SmehMotion *)h->motion)->se_frame);
+    if (se == 0) se = 1;
+    if (SMEH_FRAME(h) == se) {
+#else
     if (fptosi(h->frame) == ((SmehMotion *)h->motion)->se_frame) {
+#endif
         id = ((SmehMotion *)h->motion)->se;
         msSeOn3D(0, id, rand() % 4 + 58, h->previous);
     }
@@ -65,11 +79,11 @@ void set_motion_effect_horse(HorseInfo *h)
         }
     }
     if (h->motion->flags & 0x80) {
-        switch (fptosi(h->frame)) {
-        case 2: se = 60; bone = 16; break;
-        case 8: se = 61; bone = 19; break;
-        case 13: se = 62; bone = 4; break;
-        case 25: se = 63; bone = 7; break;
+        switch (SMEH_FRAME(h)) {
+        case FR(2): se = 60; bone = 16; break;
+        case FR(8): se = 61; bone = 19; break;
+        case FR(13): se = 62; bone = 4; break;
+        case FR(25): se = 63; bone = 7; break;
         default: se = -1; bone = 0; break;
         }
         if (se == -1) return;
@@ -95,42 +109,42 @@ void set_motion_effect_horse(HorseInfo *h)
         }
         }
     } else if (h->motion->flags & 0x100) {
-        switch (fptosi(h->frame)) {
-        case 21: se = 62; break;
+        switch (SMEH_FRAME(h)) {
+        case FR(21): se = 62; break;
         default: se = -1; break;
         case 1: se = 61; break;
         }
     } else {
         if (h->current == 3) {
-            switch (fptosi(h->frame)) {
-            case 15: se = 60; break;
-            case 25: se = 61; break;
-            case 33: se = 62; break;
-            case 45: se = 63; break;
+            switch (SMEH_FRAME(h)) {
+            case FR(15): se = 60; break;
+            case FR(25): se = 61; break;
+            case FR(33): se = 62; break;
+            case FR(45): se = 63; break;
             default: se = -1; break;
             }
         } else if (h->current == 4) {
-            switch (fptosi(h->frame)) {
-            case 15: case 45: se = 60; break;
-            case 23: case 50: se = 61; break;
-            case 26: case 62: se = 62; break;
-            case 40: se = 63; break;
+            switch (SMEH_FRAME(h)) {
+            case FR(15): case FR(45): se = 60; break;
+            case FR(23): case FR(50): se = 61; break;
+            case FR(26): case FR(62): se = 62; break;
+            case FR(40): se = 63; break;
             default: se = -1; break;
             }
         } else if (h->current == 5) {
-            switch (fptosi(h->frame)) {
-            case 10: case 36: se = 60; break;
-            case 19: case 49: se = 61; break;
-            case 24: case 56: se = 62; break;
-            case 31: se = 63; break;
+            switch (SMEH_FRAME(h)) {
+            case FR(10): case FR(36): se = 60; break;
+            case FR(19): case FR(49): se = 61; break;
+            case FR(24): case FR(56): se = 62; break;
+            case FR(31): se = 63; break;
             default: se = -1; break;
             }
         } else if (h->current == 6) {
-            switch (fptosi(h->frame)) {
-            case 8: case 34: se = 60; break;
-            case 14: case 37: se = 61; break;
-            case 21: case 49: se = 62; break;
-            case 26: se = 63; break;
+            switch (SMEH_FRAME(h)) {
+            case FR(8): case FR(34): se = 60; break;
+            case FR(14): case FR(37): se = 61; break;
+            case FR(21): case FR(49): se = 62; break;
+            case FR(26): se = 63; break;
             default: se = -1; break;
             }
         } else {
