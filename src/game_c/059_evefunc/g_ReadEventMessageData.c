@@ -1,4 +1,12 @@
 #include "region.h"
+/* France and Germany: the disc data after the European files starts 0xf2c / 0xe44 sectors later. */
+#if DW2_REGION == DW2_REGION_FR
+#define FRDE_SEC(n) ((n) + 0xf2c)
+#elif DW2_REGION == DW2_REGION_DE
+#define FRDE_SEC(n) ((n) + 0xe44)
+#else
+#define FRDE_SEC(n) (n)
+#endif
 #if DW2_REGION >= DW2_REGION_US
 #define EVE_MESSAGE_SECTOR 0xec6b
 #define EVE_MESSAGE_COUNT 7
@@ -17,8 +25,8 @@
 #if DW2_REGION >= DW2_REGION_EU
 #undef EVE_MESSAGE_SECTOR
 #undef EVE_MESSAGE2_SECTOR
-#define EVE_MESSAGE_SECTOR 0xe4d4
-#define EVE_MESSAGE2_SECTOR 0xe4db
+#define EVE_MESSAGE_SECTOR FRDE_SEC(0xe4d4)
+#define EVE_MESSAGE2_SECTOR FRDE_SEC(0xe4db)
 #endif
 typedef unsigned long long u64;
 extern unsigned char *brbuf;

@@ -20,5 +20,7 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:E/slot_E225@990721+as991111a.G8.c.R",
- "eu_s3e": "EU: motion time /1.2f (PAL), key 21->17; indexed loop keeps 1.0f in the loop; divnop-1104 profile for the div.s nops; bindings_eu .lit4"
+ "eu_s3e": "EU: motion time /1.2f (PAL), key 21->17; indexed loop keeps 1.0f in the loop; divnop-1104 profile for the div.s nops; bindings_eu .lit4",
+ "bindings_fr": "src/game_c/063_evefcty/SetEvSandSmoke0.bindings_fr.json",
+ "bindings_de": "src/game_c/063_evefcty/SetEvSandSmoke0.bindings_de.json"
 }

@@ -1,11 +1,19 @@
 #include "ee_macros.h"
 #include "049_item.h"
 #include "region.h"
+/* France and Germany: the disc data after the European files starts 0xf2c / 0xe44 sectors later. */
+#if DW2_REGION == DW2_REGION_FR
+#define FRDE_SEC(n) ((n) + 0xf2c)
+#elif DW2_REGION == DW2_REGION_DE
+#define FRDE_SEC(n) ((n) + 0xe44)
+#else
+#define FRDE_SEC(n) (n)
+#endif
 #if DW2_REGION >= DW2_REGION_EU /* include/049_item.h has JP and US only */
 #undef ITEM_TIS_SECTOR
 #undef ITEM_MODEL_SECTOR
-#define ITEM_TIS_SECTOR 0xdf6d
-#define ITEM_MODEL_SECTOR 0xdecf
+#define ITEM_TIS_SECTOR FRDE_SEC(0xdf6d)
+#define ITEM_MODEL_SECTOR FRDE_SEC(0xdecf)
 #endif
 
 static void *pgItemModelData = 0;

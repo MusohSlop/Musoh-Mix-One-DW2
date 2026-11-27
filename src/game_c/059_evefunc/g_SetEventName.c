@@ -55,7 +55,9 @@ void g_SetEventName(int no, int fade)
         memcpy(buffer, text, length);
         buffer[length] = 0;
         KWindowMojiSize(13, 24);
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION >= DW2_REGION_FR
+        KWindowPos(16, 384);
+#elif DW2_REGION >= DW2_REGION_EU
         KWindowPos(16, 360);
 #else
         KWindowPos(16, 296);

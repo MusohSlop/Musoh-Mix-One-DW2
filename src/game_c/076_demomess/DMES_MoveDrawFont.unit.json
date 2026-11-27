@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:D/slot_D108@990721+as991111a.G8.c.R"
+ "migrated_from": "legacy:D/slot_D108@990721+as991111a.G8.c.R",
+ "frde_s3": "FR/DE: 15 / 12 letters (9 elsewhere)"
 }

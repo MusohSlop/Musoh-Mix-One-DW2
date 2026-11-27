@@ -19,5 +19,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:E/slot_E203@990721+as991111.G8.c.R",
- "eu_s3d": "EU sector 0xde3d"
+ "eu_s3d": "EU sector 0xde3d",
+ "frde_s3": "FR/DE: disc sectors FRDE_SEC(n) = n + 0xf2c (FR), + 0xe44 (DE)"
 }
