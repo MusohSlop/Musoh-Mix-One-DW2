@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_seatselect@990721+as991111.G0.c.R"
+ "migrated_from": "legacy:B/slot_B_seatselect@990721+as991111.G0.c.R",
+ "eu_s3c": "seat 0x48e28, used 0x51a68 under EU guard"
 }
