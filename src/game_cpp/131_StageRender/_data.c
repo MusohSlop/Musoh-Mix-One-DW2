@@ -1,6 +1,7 @@
-/* Data of 131_StageRender.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 131_StageRender.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -25,11 +26,11 @@ static u_char g_fogColor[4];
 static u_char g_planeObj[128];
 static u_char g_planeData[16];
 
-/* 0x3b4cd0 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_11CPlaneData2[4] __asm__("_vt$11CPlaneData2") = {
     0x00000000, (u_int)__tf11CPlaneData2, 0x00000000, (u_int)sym____11CPlaneData2
 };
-/* 0x3b4d28 .rodata 600 B */
+/* .rodata 600 B */
 static const u_int POSTBL_KANTO1_KANTO_TREE[150] = {
     0x00000000, 0x00000000, 0x00000000, 0x44262094,
     0x00000000, 0xc20b7b40, 0x00000000, 0xc0490fdc,
@@ -70,7 +71,7 @@ static const u_int POSTBL_KANTO1_KANTO_TREE[150] = {
     0x00000000, 0x3fd33333, 0x00000000, 0xc5b40002,
     0x00000000, 0xc31d8a80
 };
-/* 0x3b4f80 .rodata 192 B */
+/* .rodata 192 B */
 static const u_int POSTBL_KANTO1_KANTO_POT[48] = {
     0x00000000, 0x40490fdc, 0x00000000, 0x43d1fffc,
     0x00000000, 0x437be1d2, 0x00000000, 0x40490fdc,
@@ -85,7 +86,7 @@ static const u_int POSTBL_KANTO1_KANTO_POT[48] = {
     0x00000000, 0x450cbe1f, 0x00000000, 0x00000000,
     0x00000000, 0xc3d20054, 0x00000000, 0x449c7c3e
 };
-/* 0x3b5040 .rodata 264 B */
+/* .rodata 264 B */
 static const u_int POSTBL_KOUKIN1_KOUKIN_TREE[66] = {
     0x00000000, 0x00000000, 0x00000000, 0x443b8000,
     0x00000000, 0xc57a0000, 0x00000000, 0x00000000,
@@ -105,7 +106,7 @@ static const u_int POSTBL_KOUKIN1_KOUKIN_TREE[66] = {
     0x00000000, 0x00000000, 0x00000000, 0xc50ca000,
     0x00000000, 0x451f6000
 };
-/* 0x3b5148 .rodata 192 B */
+/* .rodata 192 B */
 static const u_int POSTBL_KOUKIN1_KOUKIN_TENT[48] = {
     0x00000000, 0xbfc90fd8, 0x00000000, 0x454b2000,
     0xbd179075, 0x43fa0000, 0x00000000, 0xbfc90fd8,
@@ -120,7 +121,7 @@ static const u_int POSTBL_KOUKIN1_KOUKIN_TENT[48] = {
     0xbd179075, 0xc55ac000, 0x00000000, 0xbfc90fd8,
     0x00000000, 0x454b2000, 0xbd179075, 0xc3fa0000
 };
-/* 0x3b5208 .rodata 144 B */
+/* .rodata 144 B */
 static const u_int POSTBL_CHOUHAN1_CHOUHAN_TREE[36] = {
     0x00000000, 0x00000000, 0x00000000, 0x44116311,
     0x00000000, 0xc3d34842, 0x00000000, 0x00000000,
@@ -132,7 +133,7 @@ static const u_int POSTBL_CHOUHAN1_CHOUHAN_TREE[36] = {
     0x00000000, 0xc42a7102, 0x00000000, 0x00000000,
     0x00000000, 0xc4933bf8, 0x00000000, 0x42b92473
 };
-/* 0x3b5298 .rodata 144 B */
+/* .rodata 144 B */
 static const u_int POSTBL_KOROUKAN_KOROUKAN_HATA[36] = {
     0x00000000, 0xc0490fdc, 0x00000000, 0xc4bb8001,
     0x44820334, 0x44fa0002, 0x00000000, 0xc0490fdc,
@@ -144,7 +145,7 @@ static const u_int POSTBL_KOROUKAN_KOROUKAN_HATA[36] = {
     0x44820334, 0x44dac000, 0x00000000, 0xc0490fdc,
     0x00000000, 0x453b8000, 0x44820334, 0x44fa0000
 };
-/* 0x3b5328 .rodata 168 B */
+/* .rodata 168 B */
 static const u_int POSTBL_KOROUKAN_KOROUKAN_TREE[42] = {
     0x00000000, 0x00000000, 0x00000000, 0x450ca000,
     0x00000000, 0x449c4000, 0x00000000, 0x00000000,
@@ -158,7 +159,7 @@ static const u_int POSTBL_KOROUKAN_KOROUKAN_TREE[42] = {
     0x00000000, 0x00000000, 0x00000000, 0x455ac000,
     0x00000000, 0x449c4000
 };
-/* 0x3b53d0 .rodata 192 B */
+/* .rodata 192 B */
 static const u_int POSTBL_SEKIHEKI_SEKIHEKI_SHIP1[48] = {
     0x00000000, 0x00000000, 0x00000000, 0xc4cd0000,
     0x00000000, 0xc51c4000, 0x00000000, 0xbf860a96,
@@ -173,7 +174,7 @@ static const u_int POSTBL_SEKIHEKI_SEKIHEKI_SHIP1[48] = {
     0x00000000, 0xc51c4000, 0x00000000, 0xbf5f66f9,
     0x00000000, 0xc5408000, 0x00000000, 0xc576e000
 };
-/* 0x3b5490 .rodata 72 B */
+/* .rodata 72 B */
 static const u_int POSTBL_SEKIHEKI_SEKIHEKI_SHIP2[18] = {
     0x00000000, 0x00000000, 0x00000000, 0xc53b8000,
     0x419ccf00, 0xc4dac006, 0x00000000, 0x00000000,
@@ -181,7 +182,7 @@ static const u_int POSTBL_SEKIHEKI_SEKIHEKI_SHIP2[18] = {
     0x00000000, 0x00000000, 0x00000000, 0xc5e10000,
     0x419ccf00, 0x4395ffe7
 };
-/* 0x3b54d8 .rodata 240 B */
+/* .rodata 240 B */
 static const u_int POSTBL_JYOUNAI_OKI_JOUNAI_OKI[60] = {
     0x00000000, 0x00000000, 0x00000000, 0xc37f0001,
     0x00000000, 0x43af0000, 0x00000000, 0x00000000,
@@ -199,24 +200,90 @@ static const u_int POSTBL_JYOUNAI_OKI_JOUNAI_OKI[60] = {
     0x00000000, 0x43aeffff, 0x00000000, 0x00000000,
     0x00000000, 0xc43cc000, 0x00000000, 0xc3af0001
 };
-/* 0x3bc954 .sdata 4 B */
+/* .sdata 4 B */
 static u_int g_nStageID[1] = {
     0xffffffff
 };
-/* 0x3bc958 .sdata 4 B */
+/* .sdata 4 B */
 static u_int g_fRotate[1] = {
     0
 };
-/* 0x3bc95c .sdata 4 B */
+/* .sdata 4 B */
 static u_int g_bVisible[1] = {
     0
 };
-/* 0x3bcf20 .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char g_fogColor[4];
-/* 0x46e090 .bss 128 B, size from next symbol */
+/* .bss 128 B, size from next symbol */
 static u_char g_planeObj[128];
-/* 0x46e110 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char g_planeData[16];
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3db1e0 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db1e0[] = "16CCollisionObject";
+/* 0x3db1f8 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db1f8[] = "10CSdfReader";
+/* 0x3db208 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db208[] = "7CCamera";
+/* 0x3dbac0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbac0[] = "bad_alloc";
+/* 0x3dbaf0 .rodata 11 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbaf0[] = "(DAYTIME  ";
+/* 0x3dbb00 .rodata 11 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbb00[] = "(EVENING  ";
+/* 0x3dbb10 .rodata 11 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbb10[] = "(TWILIGHT ";
+/* 0x3dbb20 .rodata 11 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbb20[] = "(NIGHT    ";
+/* 0x3dbb30 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbb30[] = "--- Light Type ---\n";
+/* 0x3dbb48 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbb48[] = "PARALLEL\n";
+/* 0x3dbb58 .rodata 14 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbb58[] = "VERTEX COLOR\n";
+/* 0x3dbe58 .rodata 21 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbe58[] = "--- Camera Info ---\n";
+/* 0x3dbeb0 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbeb0[] = "[ORTHO]\n";
+/* 0x3dbec0 .rodata 15 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbec0[] = "[PERSPECTIVE]\n";
+/* 0x3dbee8 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbee8[] = "PERSPECTIVE\n";
+/* 0x3dbf10 .rodata 21 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbf10[] = "--- Screen Info ---\n";
+/* 0x3dbf38 .rodata 21 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbf38[] = "TRUE COLOR (RGBA32)\n";
+/* 0x3dbf50 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbf50[] = "HI COLOR (RGBA16)\n";
+/* 0x3dbf78 .rodata 23 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbf78[] = "[TRUE COLOR (RGBA32)]\n";
+/* 0x3dbf90 .rodata 21 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbf90[] = "[HI COLOR (RGBA16)]\n";
+/* 0x3dbfa8 .rodata 24 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbfa8[] = "--- Screen Capture ---\n";
+/* 0x3dbfc0 .rodata 32 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbfc0[] = "Push UP button to print screen\n";
+/* 0x3dbfe0 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dbfe0[] = "--- Debug Info ---\n";
+/* 0x3dc030 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc030[] = "--- FOG ---\n";
+/* 0x3dc118 .rodata 28 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc118[] = "--- Save Light Setting ---\n";
+/* 0x3dc138 .rodata 30 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc138[] = "Push UP button to save light\n";
+/* 0x3dc590 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc590[] = "16CCollisionObject";
+/* 0x3dc5a8 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc5a8[] = "10CSdfReader";
+/* 0x3dc5b8 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc5b8[] = "7CCamera";
+/* 0x3dc5c8 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc5c8[] = "Q22FU5CFile";
+/* 0x3dc5d8 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc5d8[] = "bad_alloc";
+/* 0x3e2a20 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e2a20[1] = { 0x7f808080 };
+#else
 /* 0x3b4cf0 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b4cf0[] = "16CCollisionObject";
 /* 0x3b4d08 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
@@ -281,3 +348,4 @@ const char anon_3b60d8[] = "Q22FU5CFile";
 const char anon_3b60e8[] = "bad_alloc";
 /* 0x3bc960 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 u_int anon_3bc960[1] = { 0x7f808080 };
+#endif

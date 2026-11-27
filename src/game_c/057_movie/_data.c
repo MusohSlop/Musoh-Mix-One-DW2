@@ -1,6 +1,6 @@
-/* Data of 057_movie.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 057_movie.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -9,7 +9,7 @@ extern u_int sMovieInfo[34];
 static u_int movie_abortfunc[1];
 static u_int movie_appfunc[1];
 
-/* 0x376370 .data 136 B */
+/* .data 136 B */
 u_int sMovieInfo[34] = {
     (u_int)"\\MOVIE\\KOEILOGO.PSS;1", 0x00000000, (u_int)"\\MOVIE\\OMEGA.PSS;1", 0x00000000,
     (u_int)"\\MOVIE\\OPENING.PSS;1", 0x00000000, (u_int)"\\MOVIE\\TITLE.PSS;1", 0x00000000,
@@ -21,11 +21,11 @@ u_int sMovieInfo[34] = {
     (u_int)"\\MOVIE\\ADDMOV09.PSS;1", 0x00000000, (u_int)"\\MOVIE\\ADDMOV10.PSS;1", 0x00000000,
     (u_int)"\\MOVIE\\ADDMOV11.PSS;1"
 };
-/* 0x3bc1e0 .sdata 4 B */
+/* .sdata 4 B */
 static u_int movie_abortfunc[1] = {
     0
 };
-/* 0x3bc1e4 .sdata 4 B */
+/* .sdata 4 B */
 static u_int movie_appfunc[1] = {
     0
 };

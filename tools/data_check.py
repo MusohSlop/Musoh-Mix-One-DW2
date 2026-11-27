@@ -97,7 +97,7 @@ def check(src, region, out, sidecar=None):
     # File-scope data, plus function statics that a data source may define (data_units.defined_here).
     mine = [r for r in inv if r['tu'] == tu and not r.get('compiler_generated') and r['section'] in data_units.SECTIONS]
     # Unnamed unreferenced pieces the data source defines under a synthetic name (sidecar "anonymous").
-    for x in meta.get('anonymous', []):
+    for x in meta.get('anonymous' if region == 'jp' else 'anonymous_' + region, []):
         mine.append(dict(name=x['symbol'], address=x['address'], size=x['size'], section=x['section'],
                          cls='rdata' if x['section'] == '.rodata' else x['section'].lstrip('.'), bind='global',
                          function_static=False, size_from='sidecar', tu=tu))

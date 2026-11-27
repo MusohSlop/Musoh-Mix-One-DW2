@@ -1,9 +1,9 @@
 # DW2 PC port phase 1: data sections as source
 
-Status 2026-11-27: **JP data sources proven per symbol and linked by GNU ld (`link_build.py --data`); the rebuilt
-`SLPM_620.05` is SHA-identical, and no non-zero byte of `.data`, `.rodata`, `.sdata` or `.lit4` is copied from
-the original (only alignment padding is retained). JP meets the phase 1 exit test; US does not yet.**
-Plan: [BUILD_PLAN.md](BUILD_PLAN.md) phase 1. Numbers are *measured*.
+Status 2026-11-27: **Phase 1 exit test met for Japan and the US.** One set of data sources (region guards
+where the releases differ) is proven per symbol and linked by GNU ld (`link_build.py --data`). `SLPM_620.05` and
+`SLUS_200.79` both rebuild SHA-identical, and no non-zero byte of `.data`, `.rodata`, `.sdata` or `.lit4` is copied
+from either original. Only alignment padding is retained.
 
 ## Method
 
@@ -93,7 +93,28 @@ draft defines each piece as a global `anon_<addr>`, and the sidecar's `"anonymou
 address. `data_check.py` then proves it like any other symbol. A const string of at most `-G` bytes
 uses a brace initialiser, because a string initialiser puts even an unsized array in small data.
 
-## Result (JP)
+## Two regions in one source (`data_units.py draft-regions`)
+
+`draft-regions` drafts every unit for Japan and for the US (each with its own inventory, orphan statics and
+unreferenced literals) and merges the two drafts line by line. Shared lines appear once. Each differing run
+becomes `#if DW2_REGION >= DW2_REGION_US` (US) / `#else` (Japan) / `#endif`, the chain convention of
+`include/region.h`. The sidecar keeps the Japanese unreferenced literals as `anonymous` and the US ones as
+`anonymous_us`. Per-symbol comments carry no address, so that only real differences are guarded: 67 of the
+180 units have guards (367 in all). `data_check.py --region us` compiles with `-D DW2_REGION=1`.
+
+## Result (Japan and US, final)
+
+| | Japan `SLPM_620.05` | US `SLUS_200.79` |
+|---|---|---|
+| Link run (`--data`) | `link-20261127-172446-71d04c74` | `link-20261127-171712-fe1f6768` |
+| Status, SHA-256 | verified, `e78b7c84…` | verified, `bf00877b…` |
+| Data units, symbols | 180/180, 1,741 | 180/180, 1,752 |
+| `.data` linked / retained (non-zero) | 487,997 / 915 (**0**) | 621,749 / 859 (**0**) |
+| `.rodata` | 72,637 / 5,612 (**0**) | 77,306 / 6,047 (**0**) |
+| `.sdata` | 4,456 / 1,324 (**0**) | 3,972 / 720 (**0**) |
+| `.lit4` | 6,592 / 0 | 6,568 / 0 |
+
+## Result (JP, before the US merge)
 
 Link run `link-20261127-165835-a375b3d6`: **verified**, 3,704 functions plus 332 inline copies plus data. The rebuilt executable
 has SHA-256 `e78b7c84…` (the original). Data units: 180/180 exact, 1,741 symbols. Data pieces: 1,006 from
@@ -130,13 +151,12 @@ sources with the owned data proved by link run `link-20261126-212327-14877cb3`
 
 ## What is left for phase 1
 
-1. **US.** Drafts are for JP. US needs `#if DW2_REGION` arms in the data sources whose values or sizes
-   differ, its own anonymous-piece list, a proof with `--region us`, and then `link_build.py --region us --data`.
-   The exit test needs `SLUS_200.79` too.
-2. **Typing (step 3).** Replace raw arrays with typed definitions, cheat-inventory tables first.
-3. **29 pointer words are still plain numbers.** The bytes match, but they are not yet symbol references.
-   20 point to another unit's static (`unit_buff`, `group_def_data`, `_arsStgEfctBuff`, `kc`, `group_buff`,
-   `gArrowBuf`, `DMesPktFont`). 9 point to C++ exception tables. Each draft lists its own in the header comment.
+1. **Typing (step 3).** Replace raw arrays with typed definitions, cheat-inventory tables first. The PS2 bytes
+   are proven, but the PC build needs real types for every table that code reads through a struct.
+2. **29 pointer words per region are still plain numbers.** The bytes match, but they are not yet symbol
+   references. 20 point to another unit's static (`unit_buff`, `group_def_data`, `_arsStgEfctBuff`, `kc`,
+   `group_buff`, `gArrowBuf`, `DMesPktFont`), and 9 point to C++ exception tables. Each draft lists its own.
+3. **Europe, France, Germany** (not needed for the port's first release): add the EU/FR/DE arms the same way.
 
 ### Earlier list (kept for reference)
 

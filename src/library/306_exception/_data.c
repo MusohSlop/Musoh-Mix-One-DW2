@@ -1,11 +1,16 @@
-/* Data of 306_exception.cc (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 306_exception.cc (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+#if DW2_REGION >= DW2_REGION_US
+ *   _GLOBAL_$F$terminate__Fv+0xc: pointer 0x3e0000 into anonymous .gcc_except_table
+#else
  *   _GLOBAL_$F$terminate__Fv+0xc: pointer 0x3b9b00 into anonymous .gcc_except_table
+#endif
  */
 
 extern u_char __13bad_exception[];
@@ -39,14 +44,18 @@ extern u_int sym__GLOBAL__F_terminate__Fv[231] __asm__("_GLOBAL_$F$terminate__Fv
 extern const u_int sym__vt_13bad_exception[6] __asm__("_vt$13bad_exception");
 extern const u_int sym__vt_9exception[6] __asm__("_vt$9exception");
 
-/* __EXCEPTION_TABLE__ (.data, 4 B at 0x3a34cc): emitted by the compiler (C++ type_info node or exception frame table) */
-/* 0x3a34cc .data 4 B */
+/* __EXCEPTION_TABLE__ (.data, 4 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* .data 4 B */
 static u_int __unexpected_func[] = {
     (u_int)__default_unexpected__Fv
 };
-/* 0x3a34d0 .data 924 B, size from next symbol */
+/* .data 924 B, size from next symbol */
 u_int sym__GLOBAL__F_terminate__Fv[231] __asm__("_GLOBAL_$F$terminate__Fv") = {
+#if DW2_REGION >= DW2_REGION_US
+    0x00000018, 0x00000000, 0x00686501, 0x003e0000,
+#else
     0x00000018, 0x00000000, 0x00686501, 0x003b9b00,
+#endif
     0x0c407801, 0x4009001d, 0x0000001f, 0x0000001c,
     0x00000020, (u_int)terminate__Fv, 0x00000018, 0x00000804,
     0x04100e00, 0x00000008, 0x00024005, 0x0000001c,
@@ -105,16 +114,16 @@ u_int sym__GLOBAL__F_terminate__Fv[231] __asm__("_GLOBAL_$F$terminate__Fv") = {
     0x00000404, 0x04200e00, 0x00000008, 0x10040490,
     0x05000000, 0x00000240
 };
-/* __FRAME_BEGIN__ (.data, 924 B at 0x3a34d0): emitted by the compiler (C++ type_info node or exception frame table) */
-/* 0x3b8f50 .rodata 24 B */
+/* __FRAME_BEGIN__ (.data, 924 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* .rodata 24 B */
 const u_int sym__vt_13bad_exception[6] __asm__("_vt$13bad_exception") = {
     0x00000000, (u_int)__tf13bad_exception, 0x00000000, (u_int)sym____13bad_exception,
     0x00000000, (u_int)what__C9exception
 };
-/* 0x3b8f68 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_9exception[6] __asm__("_vt$9exception") = {
     0x00000000, (u_int)__tf9exception, 0x00000000, (u_int)sym____9exception,
     0x00000000, (u_int)what__C9exception
 };
-/* __ti9exception (.sbss, 8 B at 0x3bcf90): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti13bad_exception (.bss, 12 B at 0x474838): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti9exception (.sbss, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti13bad_exception (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */

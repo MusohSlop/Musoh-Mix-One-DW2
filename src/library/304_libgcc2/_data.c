@@ -1,13 +1,13 @@
-/* Data of 304_libgcc2.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 304_libgcc2.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
 static const u_int __clz_tab[64];
 
-/* 0x3b8e50 .rodata 256 B */
+/* .rodata 256 B */
 static const u_int __clz_tab[64] = {
     0x02020100, 0x03030303, 0x04040404, 0x04040404,
     0x05050505, 0x05050505, 0x05050505, 0x05050505,

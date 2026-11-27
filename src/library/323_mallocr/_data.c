@@ -1,6 +1,6 @@
-/* Data of 323_mallocr.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 323_mallocr.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -13,7 +13,7 @@ extern u_int __malloc_max_sbrked_mem[2];
 extern u_int __malloc_max_total_mem[2];
 extern u_int __malloc_current_mallinfo[10];
 
-/* 0x3a45b0 .data 1032 B */
+/* .data 1032 B */
 u_int __malloc_av_[258] = {
     0x00000000, 0x00000000, (u_int)__malloc_av_, (u_int)__malloc_av_,
     (u_int)__malloc_av_ + 0x8, (u_int)__malloc_av_ + 0x8, (u_int)__malloc_av_ + 0x10, (u_int)__malloc_av_ + 0x10,
@@ -81,27 +81,27 @@ u_int __malloc_av_[258] = {
     (u_int)__malloc_av_ + 0x3e8, (u_int)__malloc_av_ + 0x3e8, (u_int)__malloc_av_ + 0x3f0, (u_int)__malloc_av_ + 0x3f0,
     (u_int)__malloc_av_ + 0x3f8, (u_int)__malloc_av_ + 0x3f8
 };
-/* 0x3a49b8 .data 8 B */
+/* .data 8 B */
 u_int __malloc_trim_threshold[2] = {
     0x00020000
 };
-/* 0x3a49c0 .data 8 B */
+/* .data 8 B */
 u_int __malloc_top_pad[2] = {
     0
 };
-/* 0x3a49c8 .data 4 B */
+/* .data 4 B */
 u_int __malloc_sbrk_base[1] = {
     0xffffffff
 };
-/* 0x3a49d0 .data 8 B */
+/* .data 8 B */
 u_int __malloc_max_sbrked_mem[2] = {
     0
 };
-/* 0x3a49d8 .data 8 B */
+/* .data 8 B */
 u_int __malloc_max_total_mem[2] = {
     0
 };
-/* 0x3a49e0 .data 40 B */
+/* .data 40 B */
 u_int __malloc_current_mallinfo[10] = {
     0
 };

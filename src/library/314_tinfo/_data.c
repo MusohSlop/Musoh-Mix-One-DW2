@@ -1,6 +1,7 @@
-/* Data of 314_tinfo.cc (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 314_tinfo.cc (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -41,7 +42,7 @@ extern const u_int sym__vt_10bad_typeid[6] __asm__("_vt$10bad_typeid");
 extern const u_int sym__vt_8bad_cast[6] __asm__("_vt$8bad_cast");
 extern const u_int sym__vt_9type_info[4] __asm__("_vt$9type_info");
 
-/* 0x3a3a3c .data 900 B, size from next symbol */
+/* .data 900 B, size from next symbol */
 u_int sym__GLOBAL__F____9type_info[225] __asm__("_GLOBAL_$F$_$_9type_info") = {
     0x00000010, 0x00000000, 0x78010001, 0x001d0c40,
     0x001f4009, 0x0000001c, 0x00000018, (u_int)sym____9type_info,
@@ -100,41 +101,46 @@ u_int sym__GLOBAL__F____9type_info[225] __asm__("_GLOBAL_$F$_$_9type_info") = {
     (u_int)__tf9type_info, 0x00000040, 0x00000404, 0x04200e00,
     0x00000008, 0x10040490, 0x05000000, 0x00000240
 };
-/* __FRAME_BEGIN__ (.data, 900 B at 0x3a3a3c): emitted by the compiler (C++ type_info node or exception frame table) */
-/* 0x3b9100 .rodata 24 B */
+/* __FRAME_BEGIN__ (.data, 900 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* .rodata 24 B */
 const u_int sym__vt_17__class_type_info[6] __asm__("_vt$17__class_type_info") = {
     0x00000000, (u_int)__tf17__class_type_info, 0x00000000, (u_int)sym____17__class_type_info,
     0x00000000, (u_int)dcast__C17__class_type_infoRC9type_infoiPvPC9type_infoT3
 };
-/* 0x3b9118 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_14__si_type_info[6] __asm__("_vt$14__si_type_info") = {
     0x00000000, (u_int)__tf14__si_type_info, 0x00000000, (u_int)sym____14__si_type_info,
     0x00000000, (u_int)dcast__C14__si_type_infoRC9type_infoiPvPC9type_infoT3
 };
-/* 0x3b9130 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_16__user_type_info[6] __asm__("_vt$16__user_type_info") = {
     0x00000000, (u_int)__tf16__user_type_info, 0x00000000, (u_int)sym____16__user_type_info,
     0x00000000, (u_int)dcast__C16__user_type_infoRC9type_infoiPvPC9type_infoT3
 };
-/* 0x3b9148 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_10bad_typeid[6] __asm__("_vt$10bad_typeid") = {
     0x00000000, (u_int)__tf10bad_typeid, 0x00000000, (u_int)sym____10bad_typeid,
     0x00000000, (u_int)what__C9exception
 };
-/* 0x3b9160 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_8bad_cast[6] __asm__("_vt$8bad_cast") = {
     0x00000000, (u_int)__tf8bad_cast, 0x00000000, (u_int)sym____8bad_cast,
     0x00000000, (u_int)what__C9exception
 };
-/* 0x3b9178 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_9type_info[4] __asm__("_vt$9type_info") = {
     0x00000000, (u_int)__tf9type_info, 0x00000000, (u_int)sym____9type_info
 };
-/* __ti9type_info (.sbss, 8 B at 0x3bcf98): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti10bad_typeid (.bss, 12 B at 0x474858): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti8bad_cast (.bss, 12 B at 0x474868): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti16__user_type_info (.bss, 12 B at 0x474878): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti14__si_type_info (.bss, 12 B at 0x474888): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti17__class_type_info (.bss, 12 B at 0x474898): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti9type_info (.sbss, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti10bad_typeid (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti8bad_cast (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti16__user_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti14__si_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti17__class_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3df6f0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df6f0[] = "bad_alloc";
+#else
 /* 0x3b9200 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b9200[] = "bad_alloc";
+#endif

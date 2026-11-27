@@ -1,14 +1,19 @@
-/* Data of 042_maindata.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 042_maindata.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
+#if DW2_REGION >= DW2_REGION_US
+extern u_char sym__10CBaseScene_m_stageArray[] __asm__("_10CBaseScene$m_stageArray");
+#else
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
  *   pc_first_status+0x8c: pointer to static group_def_data of 016_comalgo.c (+0x175c)
  *   pc_first_status+0xdc: pointer to static group_def_data of 016_comalgo.c (+0x175d)
  */
 
+#endif
 
 extern u_int stage_file_name[8];
 extern u_int chara_name[256];
@@ -26,13 +31,47 @@ extern u_int maindata[4008];
 extern u_int general_char[1];
 static u_int demo_use_stage_table[2];
 
-/* 0x368000 .data 32 B */
+/* .data 32 B */
 u_int stage_file_name[8] = {
     (u_int)"koukin", (u_int)"koroukan", (u_int)"kanto", (u_int)"chouhan",
     (u_int)"sekiheki", (u_int)"gappi", (u_int)"iryou", (u_int)"gojougen"
 };
-/* 0x368020 .data 1024 B */
+/* .data 1024 B */
 u_int chara_name[256] = {
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)"Zhao Yun", (u_int)"Guan Yu", (u_int)"Zhang Fei", (u_int)"Xiahou Dun",
+    (u_int)"Dian Wei", (u_int)"Xu Zhu", (u_int)"Zhou Yu", (u_int)"Lu Xun",
+    (u_int)"Taishi Ci", (u_int)"Diao Chan", (u_int)"Zhuge Liang", (u_int)"Cao Cao",
+    (u_int)"Lu Bu", (u_int)"Sun Shang Xiang", (u_int)"Liu Bei", (u_int)"Sun Jian",
+    (u_int)"Sun Quan", (u_int)"Dong Zhuo", (u_int)"Yuan Shao", (u_int)"Ma Chao",
+    (u_int)"Huang Zhong", (u_int)"Xiahou Yuan", (u_int)"Zhang Liao", (u_int)"Sima Yi",
+    (u_int)"Lu Meng", (u_int)"Gan Ning", (u_int)"Jiang Wei", (u_int)"Zhang Jiao",
+    (u_int)"Cao Ren", (u_int)"Cheng Pu", (u_int)"Huang Gai", (u_int)"Han Dang",
+    (u_int)"Zhang Bao", (u_int)"Zhang Liang", (u_int)"Zhang Man Cheng", (u_int)"Bo Zhang",
+    (u_int)"Cao Hong", (u_int)"Yan Liang", (u_int)"Wen Chou", (u_int)"Zhang He",
+    (u_int)"Gongsun Zan", (u_int)"Hua Xiong", (u_int)"Xu Rong", (u_int)"Gao Shun",
+    (u_int)"Li Ru", (u_int)"Li Jue", (u_int)"Jia Xu", (u_int)"Guo Si",
+    (u_int)"Hu Zhen", (u_int)"Xu Huang", (u_int)"Yu Jin", (u_int)"Chun Yuqiong",
+    (u_int)"Yue Jin", (u_int)"Li Dian", (u_int)"Xiahou En", (u_int)"Cheng Yu",
+    (u_int)"Xun You", (u_int)"Zhou Tai", (u_int)"Ling Tong", (u_int)"Xu Sheng",
+    (u_int)"Ding Feng", (u_int)"Pang De", (u_int)"Huang Quan", (u_int)"Guan Xing",
+    (u_int)"Zhang Bao", (u_int)"Shamoke", (u_int)"Deng Ai", (u_int)"Zhong Hui",
+    (u_int)"Wei Yan", (u_int)"Ma Dai", (u_int)"Guan Suo", (u_int)"Yuan Tan",
+    (u_int)"Yuan Xi", (u_int)"Yuan Shang", (u_int)"Ju Shou", (u_int)"Gao Lan",
+    (u_int)"Zhao Cen", (u_int)"Niou Fu", (u_int)"Fan Chou", (u_int)"Wang Fang",
+    (u_int)"Li Meng", (u_int)"He Jin", (u_int)"Zhu Jun", (u_int)"Lu Zhi",
+    (u_int)"Huangfu Song", (u_int)"Zhang Chao", (u_int)"Liu Yan", (u_int)"Zou Jing",
+    (u_int)"Cheng Yuanzhi", (u_int)"Deng Mao", (u_int)"Guan Hai", (u_int)"Pei Yuan Shao",
+    (u_int)"He Yi", (u_int)"Yan Zheng", (u_int)"Gao Sheng", (u_int)"Liu Yan",
+    (u_int)"Song Xian", (u_int)"Wei Xu", (u_int)"Shi Huan", (u_int)"Lu Wei Kuang",
+    (u_int)"Xun Chen", (u_int)"Han Meng", (u_int)"Han Xun", (u_int)"Zhou Cang",
+    (u_int)"Guan Ping", (u_int)"Sun Qian", (u_int)"Mi Zhu", (u_int)"Mi Fang",
+    (u_int)"Liu Feng", (u_int)"Chen Dao", (u_int)"Liao Hua", (u_int)"Liu Qi",
+    (u_int)"Cao Pi", (u_int)"Cao Zhang", (u_int)"Zhu Huan", (u_int)"Zhu Ran",
+    (u_int)"Jiang Qin", (u_int)"Dong Xi", (u_int)"Pan Zhang", (u_int)"Yan Yan",
+    (u_int)"Wu Lan", (u_int)"Lei Tong", (u_int)"Zhang Ji", (u_int)"",
+    (u_int)"", (u_int)"Catapult Chief", (u_int)"Gate Captain", (u_int)"Bodyguard",
+#else
     (u_int)"\346\342\211_", (u_int)"\212\326\211H", (u_int)"\222\243\224\362", (u_int)"\211\304\214\362\223\325",
     (u_int)"\223T\350\350", (u_int)"\213\226\222\226", (u_int)"\216\374\340\357", (u_int)"\227\244\221\273",
     (u_int)"\221\276\216j\216\234", (u_int)"\346\270\220\344", (u_int)"\217\224\212\213\227\272", (u_int)"\221\202\221\200",
@@ -65,6 +104,7 @@ u_int chara_name[256] = {
     (u_int)"\217\323\213\324", (u_int)"\223\237\217P", (u_int)"\340N\340\366", (u_int)"\214\265\212\347",
     (u_int)"\214\340\227\226", (u_int)"\227\213\223\272", (u_int)"\222\243\215\317", (u_int)"",
     (u_int)"", (u_int)"\224\255\220\316\216\324\225\272\222\267", (u_int)"\213\222\223_\225\272\222\267", (u_int)"\214\354\211q\225\272",
+#endif
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
@@ -83,12 +123,21 @@ u_int chara_name[256] = {
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)"Private", (u_int)"Corporal", (u_int)"Sergeant", (u_int)"Major",
+    (u_int)"Captain", (u_int)"Guard", (u_int)"Guard Captain", (u_int)"Lady Guard",
+    (u_int)"Lady Captain", (u_int)"Bowman", (u_int)"First Bow", (u_int)"Archer",
+    (u_int)"First Archer", (u_int)"Crossbow", (u_int)"First Crossbow", (u_int)"Arbalester",
+    (u_int)"Gate Guard", (u_int)"Trooper", (u_int)"Captain", (u_int)"General",
+    (u_int)"Bowman", (u_int)"First Bow", (u_int)"Lady Bowman", (u_int)"First Lady Bow",
+#else
     (u_int)"\225\272\221\262", (u_int)"\214\336\222\267", (u_int)"\217Y\222\267", (u_int)"\221\262\224\214",
     (u_int)"\225\224\213\310\217\253", (u_int)"\220e\211q\221\340", (u_int)"\220e\211q\221\340\222\267", (u_int)"\213\337\211q\225\272",
     (u_int)"\213\337\211q\225\272\222\267", (u_int)"\213|\225\272", (u_int)"\213|\225\272\222\267", (u_int)"\213\255\213|\225\272",
     (u_int)"\213\255\213|\225\272\222\267", (u_int)"\234W\225\272", (u_int)"\234W\225\272\222\267", (u_int)"\230A\234W\225\272",
     (u_int)"\213\222\223_\225\272", (u_int)"\211\251\213\320\225\272", (u_int)"\211\251\213\320\225\272\222\267", (u_int)"\211\251\213\320\217\253",
     (u_int)"\211\251\213\320\213|\225\272", (u_int)"\211\251\213\320\213|\225\272\222\267", (u_int)"\213\337\211q\213|\225\272", (u_int)"\213\337\211q\213|\225\272\222\267",
+#endif
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
@@ -98,8 +147,17 @@ u_int chara_name[256] = {
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)""
 };
-/* 0x368420 .data 100 B */
+/* .data 100 B */
 u_int point_name[25] = {
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)"North Gate", (u_int)"West Gate", (u_int)"South Gate", (u_int)"Wind Gate",
+    (u_int)"Lightning Gate", (u_int)"Iron Gate Pass", (u_int)"Fan Shui Gate", (u_int)"Hu Lao Gate",
+    (u_int)"Qinglong Stronghold", (u_int)"Baihu Stronghold", (u_int)"Zhuque Stronghold", (u_int)"Xuanwu Stronghold",
+    (u_int)"Yan Jin Stronghold Gate", (u_int)"Wu Chao Outer Gate", (u_int)"Wu Chao Stronghold", (u_int)"Central Stronghold",
+    (u_int)"He Fei, Outer West Gate", (u_int)"He Fei, Outer South Gate", (u_int)"He Fei, Inner West Gate", (u_int)"He Fei, Inner South Gate",
+    (u_int)"Wu Zhang, West Stronghold", (u_int)"Wu Zhang, East Stronghold", (u_int)"Wu Zhang, West Gate", (u_int)"Wu Zhang, East Gate",
+    (u_int)"Dragon Gate"
+#else
     (u_int)"\226k\226\345", (u_int)"\220\274\226\345", (u_int)"\223\354\226\345", (u_int)"\225\227\220_\226\345",
     (u_int)"\227\213\220_\226\345", (u_int)"\223S\226\345\213\254", (u_int)"\372\366\220\205\212\326", (u_int)"\214\325\230S\212\326",
     (u_int)"\220\302\227\264\215\324", (u_int)"\224\222\214\325\215\324", (u_int)"\216\351\220\235\215\324", (u_int)"\214\272\225\220\215\324",
@@ -107,19 +165,20 @@ u_int point_name[25] = {
     (u_int)"\215\207\224\354\217\351\220\274\212O\226\345", (u_int)"\215\207\224\354\217\351\223\354\212O\226\345", (u_int)"\215\207\224\354\217\351\220\274\223\340\226\345", (u_int)"\215\207\224\354\217\351\223\354\223\340\226\345",
     (u_int)"\214\334\217\344\214\264\220\274\215\324", (u_int)"\214\334\217\344\214\264\223\214\215\324", (u_int)"\214\334\217\344\214\264\220\274\226\345", (u_int)"\214\334\217\344\214\264\223\214\226\345",
     (u_int)"\211\347\227\264\226\345"
+#endif
 };
-/* 0x368490 .data 28 B */
+/* .data 28 B */
 u_int char_homeland[7] = {
     0x00020202, 0x01010000, 0x00020301, 0x01020103,
     0x02040301, 0x00000002, 0x05020101
 };
-/* 0x3684b0 .data 48 B */
+/* .data 48 B */
 u_int stage_homeland[12] = {
     0x02000000, 0x00000102, 0x02000100, 0x02020200,
     0x02010201, 0x02020200, 0x02020001, 0x00010202,
     0x02020202, 0x02010002, 0x02010202, 0x02020200
 };
-/* 0x3684e0 .data 224 B */
+/* .data 224 B */
 u_int pc_first_status[56] = {
     0x006100f0, 0x00000059, 0x00620118, 0x00000054,
     0x00630118, 0x00000053, 0x006100fa, 0x00000058,
@@ -129,22 +188,44 @@ u_int pc_first_status[56] = {
     0x005a00c8, 0x00000064, 0x005d00f0, 0x000a0062,
     0x0080012c, 0x00140080, 0x005e00c8, 0x00000060,
     0x005800dc, 0x0001005a, 0x005d00fa, 0x0004005c,
+#if DW2_REGION >= DW2_REGION_US
+    0x005c00e6, 0x0004005a, 0x005c0104, (u_int)sym__10CBaseScene_m_stageArray + 0x2e9c,
+#else
     0x005c00e6, 0x0004005a, 0x005c0104, 0x003c005c,
+#endif
     0x005800dc, 0x0014005a, 0x006200fa, 0x00000057,
     0x005f00dc, 0x0000005d, 0x005f00fa, 0x0000005a,
     0x005e00f0, 0x0000005c, 0x005900dc, 0x00000063,
     0x005c00dc, 0x00000060, 0x006200f0, 0x00000058,
+#if DW2_REGION >= DW2_REGION_US
+    0x005e00dc, 0x0000005e, 0x005300f0, (u_int)sym__10CBaseScene_m_stageArray + 0x2e9d
+#else
     0x005e00dc, 0x0000005e, 0x005300f0, 0x003c005d
+#endif
 };
-/* 0x3685c0 .data 47 B */
+/* .data 47 B */
 static u_char general_rank[47] = {
     0x10, 0x10, 0x0f, 0x0f, 0x0f, 0x0e, 0x0e, 0x0e, 0x0e, 0x0d, 0x0d, 0x0d,
     0x0d, 0x0c, 0x0c, 0x0c, 0x0c, 0x0b, 0x0b, 0x0b, 0x0b, 0x0a, 0x0a, 0x0a,
     0x0a, 0x09, 0x09, 0x09, 0x09, 0x08, 0x08, 0x07, 0x07, 0x06, 0x06, 0x05,
     0x05, 0x04, 0x04, 0x03, 0x03, 0x02, 0x02, 0x02, 0x02, 0x01, 0x00
 };
-/* 0x3685f0 .data 188 B */
+/* .data 188 B */
 u_int general_name[47] = {
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)"Grand", (u_int)"Lord", (u_int)"Knight", (u_int)"Chariot",
+    (u_int)"Perimeter", (u_int)"1st East", (u_int)"1st South", (u_int)"1st West",
+    (u_int)"1st North", (u_int)"2nd East", (u_int)"2nd South", (u_int)"2nd West",
+    (u_int)"2nd North", (u_int)"3rd East", (u_int)"3rd South", (u_int)"3rd West",
+    (u_int)"3rd North", (u_int)"4th East", (u_int)"4th South", (u_int)"4th West",
+    (u_int)"4th North", (u_int)"Left", (u_int)"Right", (u_int)"Front",
+    (u_int)"Rear", (u_int)"1st Elite", (u_int)"2nd Elite", (u_int)"3rd Elite",
+    (u_int)"4th Elite", (u_int)"1st Lance", (u_int)"2nd Lance", (u_int)"3rd Lance",
+    (u_int)"4th Lance", (u_int)"1st Horse", (u_int)"2nd Horse", (u_int)"3rd Horse",
+    (u_int)"4th Horse", (u_int)"1st Spear", (u_int)"2nd Spear", (u_int)"3rd Spear",
+    (u_int)"4th Spear", (u_int)"1st Foot", (u_int)"2nd Foot", (u_int)"3rd Foot",
+    (u_int)"4th Foot", (u_int)"Sub", (u_int)""
+#else
     (u_int)"\221\345", (u_int)"\223V\214\366", (u_int)"\351~\213R", (u_int)"\216\324\213R",
     (u_int)"\211q", (u_int)"\220\252\223\214", (u_int)"\220\252\223\354", (u_int)"\220\252\220\274",
     (u_int)"\220\252\226k", (u_int)"\222\301\223\214", (u_int)"\222\301\223\354", (u_int)"\222\301\220\274",
@@ -157,23 +238,28 @@ u_int general_name[47] = {
     (u_int)"\227g\225\220", (u_int)"\217\272\225\220", (u_int)"\217\272\225\266", (u_int)"\223\242\213t",
     (u_int)"\224j\227\270", (u_int)"\210\320\223\214", (u_int)"\210\320\223\354", (u_int)"\210\320\220\274",
     (u_int)"\210\320\226k", (u_int)"\225\316", (u_int)""
+#endif
 };
-/* 0x3686b0 .data 16 B */
+/* .data 16 B */
 u_int mem_lev_skill_name[4] = {
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)"Peon", (u_int)"Fighters", (u_int)"Warriors", (u_int)"Elite"
+#else
     (u_int)"\216G\225\272", (u_int)"\213\255\216\322", (u_int)"\222B\220l", (u_int)"\217C\227\205"
+#endif
 };
-/* 0x3686c0 .data 12 B */
+/* .data 12 B */
 u_int mem_lev_to[3] = {
     0xca101cc8, 0x1dcb101f, 0x1125cd11
 };
-/* 0x3686d0 .data 80 B */
+/* .data 80 B */
 static u_int demo_use_pc_stage[20] = {
     0x01020009, 0x06050403, 0x00090d07, 0x04030102,
     0x0d070605, 0x00000000, 0x00000000, 0x02040000,
     0x00050401, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x00000000, 0x00000601
 };
-/* 0x368720 .data 80 B */
+/* .data 80 B */
 static u_int demo_use_pc_table[20] = {
     0x01010101, 0x01010101, 0x01010101, 0x01010101,
     0x01010101, 0x01010101, 0x01010101, 0x01010101,
@@ -181,15 +267,19 @@ static u_int demo_use_pc_table[20] = {
     0x01010101, 0x01010101, 0x01010101, 0x01010101,
     0x01010101, 0x01010101, 0x01010101, 0x01010101
 };
-/* 0x368770 .data 16032 B */
+/* .data 16032 B */
 u_int maindata[4008] = {
     0
 };
-/* 0x3bbea0 .sdata 4 B */
+/* .sdata 4 B */
 u_int general_char[1] = {
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)"General"
+#else
     (u_int)"\217\253\214R"
+#endif
 };
-/* 0x3bc040 .sdata 8 B */
+/* .sdata 8 B */
 static u_int demo_use_stage_table[2] = {
     0x01010101, 0x01010101
 };

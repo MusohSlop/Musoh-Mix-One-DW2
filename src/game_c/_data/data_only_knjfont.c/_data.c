@@ -1,13 +1,16 @@
-/* Data of data-only knjfont.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of data-only knjfont.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+#else
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
 extern u_int knjfont[1252];
 
-/* 0x36ca50 .data 5008 B */
+/* .data 5008 B */
 u_int knjfont[1252] = {
     0x00008140, 0x00008141, 0x00008142, 0x00008144,
     0x00008145, 0x00008146, 0x00008148, 0x00008149,
@@ -323,3 +326,4 @@ u_int knjfont[1252] = {
     0x0000e982, 0x0000e999, 0x0000e9b0, 0x0000fa63,
     0x0000faf6, 0x0000fb67, 0x0000fbaa, 0x0000fbb9
 };
+#endif

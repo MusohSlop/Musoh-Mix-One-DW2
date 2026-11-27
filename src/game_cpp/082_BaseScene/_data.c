@@ -1,6 +1,7 @@
-/* Data of 082_BaseScene.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 082_BaseScene.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -35,31 +36,31 @@ extern u_int sym__10CBaseScene_m_pLightMotion[1] __asm__("_10CBaseScene$m_pLight
 extern u_int sym__10CBaseScene_m_pCameraMotion[1] __asm__("_10CBaseScene$m_pCameraMotion");
 static u_char ALPHA_RSQRT3[4];
 
-/* 0x3840b0 .data 16396 B */
+/* .data 16396 B */
 u_int sym__10CBaseScene_m_leaderArray[4099] __asm__("_10CBaseScene$m_leaderArray") = {
     0
 };
-/* 0x3880c0 .data 16396 B */
+/* .data 16396 B */
 u_int sym__10CBaseScene_m_horseArray[4099] __asm__("_10CBaseScene$m_horseArray") = {
     0
 };
-/* 0x38c0d0 .data 16396 B */
+/* .data 16396 B */
 u_int sym__10CBaseScene_m_soldierArray[4099] __asm__("_10CBaseScene$m_soldierArray") = {
     0
 };
-/* 0x3900e0 .data 16396 B */
+/* .data 16396 B */
 u_int sym__10CBaseScene_m_clothDataArray[4099] __asm__("_10CBaseScene$m_clothDataArray") = {
     0
 };
-/* 0x3940f0 .data 16396 B */
+/* .data 16396 B */
 u_int sym__10CBaseScene_m_clothArray[4099] __asm__("_10CBaseScene$m_clothArray") = {
     0
 };
-/* 0x398100 .data 16396 B */
+/* .data 16396 B */
 u_int sym__10CBaseScene_m_stageArray[4099] __asm__("_10CBaseScene$m_stageArray") = {
     0
 };
-/* 0x3b35b0 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_10CBaseScene[24] __asm__("_vt$10CBaseScene") = {
     0x00000000, (u_int)__tf10CBaseScene, 0x00000000, (u_int)sym____10CBaseScene,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -68,40 +69,56 @@ const u_int sym__vt_10CBaseScene[24] __asm__("_vt$10CBaseScene") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual
 };
-/* 0x3b3610 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_7CCamera[4] __asm__("_vt$7CCamera") = {
     0x00000000, (u_int)__tf7CCamera, 0x00000000, (u_int)sym____7CCamera
 };
-/* 0x3bc7f4 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__10CBaseScene_m_pData[1] __asm__("_10CBaseScene$m_pData") = {
     0
 };
-/* 0x3bc7f8 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__10CBaseScene_m_pOpeningInfo[1] __asm__("_10CBaseScene$m_pOpeningInfo") = {
     0
 };
-/* 0x3bc7fc .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__10CBaseScene_m_pLocus[1] __asm__("_10CBaseScene$m_pLocus") = {
     0
 };
-/* 0x3bc800 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__10CBaseScene_m_pEffect2D[1] __asm__("_10CBaseScene$m_pEffect2D") = {
     0
 };
-/* 0x3bc804 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__10CBaseScene_m_pEffect3D[1] __asm__("_10CBaseScene$m_pEffect3D") = {
     0
 };
-/* 0x3bc808 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__10CBaseScene_m_pLightMotion[1] __asm__("_10CBaseScene$m_pLightMotion") = {
     0
 };
-/* 0x3bc80c .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__10CBaseScene_m_pCameraMotion[1] __asm__("_10CBaseScene$m_pCameraMotion") = {
     0
 };
-/* 0x3bcefc .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char ALPHA_RSQRT3[4];
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3d9b20 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9b20[] = "16CCollisionObject";
+/* 0x3d9b38 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9b38[] = "10CSdfReader";
+/* 0x3e28d0 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e28d0[5] = "\200\200\200\177";
+/* 0x3e28e0 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e28e0[5] = "\200\200\200\177";
+/* 0x3e2910 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e2910[5] = "\200\200\200\177";
+/* 0x3e2918 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e2918[5] = "\200\200\200\177";
+/* 0x3e2938 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e2938[1] = { 0x7f808080 };
+#else
 /* 0x3b3630 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b3630[] = "16CCollisionObject";
 /* 0x3b3648 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
@@ -116,3 +133,4 @@ char anon_3bc850[5] = "\200\200\200\177";
 char anon_3bc858[5] = "\200\200\200\177";
 /* 0x3bc878 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 u_int anon_3bc878[1] = { 0x7f808080 };
+#endif

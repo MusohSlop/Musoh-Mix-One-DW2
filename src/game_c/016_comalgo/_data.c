@@ -1,20 +1,37 @@
-/* Data of 016_comalgo.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 016_comalgo.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+#if DW2_REGION >= DW2_REGION_US
+ *   unit_data_table+0x1cc: pointer to static unit_buff of 017_minimap.c (+0xd0c1)
+ *   unit_data_table+0x1e8: pointer to static gItemBuf of 049_item.c (+0x1f3)
+#else
  *   unit_data_table+0x1cc: pointer to static kc of 044_kanji.c (+0x1c291)
  *   unit_data_table+0x1e8: pointer to static DMesPktFont of 076_demomess.c (+0xd53)
+#endif
  */
 
+#if DW2_REGION >= DW2_REGION_US
+extern u_char CheckHitFallenObject[];
+extern u_char Init__8CScene09RC13_SOpeningInfo[];
+extern u_char SearchLine[];
+extern u_char end_comalgo[];
+#else
 extern u_char CalcPolyCamera[];
 extern u_char draw_sheet2D[];
+#endif
 extern u_char gHorseInfoBack[];
+#if DW2_REGION >= DW2_REGION_US
+extern u_char release_chara_data[];
+#else
 extern u_char init_draw_model[];
 extern u_char init_minimap[];
 extern u_char sym_InitOpening__16_GLOBAL__N_g_padv[] __asm__("InitOpening__16_GLOBAL_$N$g_padv");
+#endif
 
 extern u_int dir_to_block[9];
 static u_int algo_file_sec[160];
@@ -36,13 +53,55 @@ static u_char search_map_data[864];
 static u_char mutual_dist_low[2928];
 static u_char mutual_dist_high[2928];
 
-/* 0x33d560 .data 36 B */
+/* .data 36 B */
 u_int dir_to_block[9] = {
     0x00010000, 0x00010001, 0x00000001, 0xffff0001,
     0xffff0000, 0xffffffff, 0x0000ffff, 0x0001ffff
 };
-/* 0x33d588 .data 640 B */
+/* .data 640 B */
 static u_int algo_file_sec[160] = {
+#if DW2_REGION >= DW2_REGION_US
+    0x0000e455, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e459, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e45a, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e45e, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e462, 0x00000002, 0x00000000, 0x00000000,
+    0x0000e464, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e468, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e469, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e46d, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e471, 0x00000002, 0x00000000, 0x00000000,
+    0x0000e473, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e477, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e478, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e47c, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e480, 0x00000002, 0x00000000, 0x00000000,
+    0x0000e482, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e486, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e487, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e48b, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e48f, 0x00000002, 0x00000000, 0x00000000,
+    0x0000e491, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e495, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e496, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e49a, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e49e, 0x00000002, 0x00000000, 0x00000000,
+    0x0000e4a0, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4a4, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e4a5, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4a9, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4ad, 0x00000002, 0x00000000, 0x00000000,
+    0x0000e4af, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4b3, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e4b4, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4b8, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4bc, 0x00000002, 0x00000000, 0x00000000,
+    0x0000e4be, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4c2, 0x00000001, 0x00000000, 0x00000000,
+    0x0000e4c3, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4c7, 0x00000004, 0x00000000, 0x00000000,
+    0x0000e4cb, 0x00000002
+#else
     0x0000e552, 0x00000004, 0x00000000, 0x00000000,
     0x0000e556, 0x00000001, 0x00000000, 0x00000000,
     0x0000e557, 0x00000004, 0x00000000, 0x00000000,
@@ -83,8 +142,9 @@ static u_int algo_file_sec[160] = {
     0x0000e5c0, 0x00000004, 0x00000000, 0x00000000,
     0x0000e5c4, 0x00000004, 0x00000000, 0x00000000,
     0x0000e5c8, 0x00000002
+#endif
 };
-/* 0x33d810 .data 1792 B */
+/* .data 1792 B */
 u_int unit_data_table[448] = {
     0x00000000, 0x01730900, 0x01000101, 0x01027307,
     0x06020002, 0x03010373, 0x73060300, 0x00040004,
@@ -98,18 +158,35 @@ u_int unit_data_table[448] = {
     0x15730911, 0x11001501, 0x01167308, 0x09170016,
     0x17001773, 0x7e061200, 0x00180118, 0x197b0617,
     0x11001901, 0x001a7308, 0x0615001a, 0x1b031b4b,
+#if DW2_REGION >= DW2_REGION_US
+    0x67091200, (u_int)CheckHitFallenObject + 0x2c, 0x1d310111, 0x17032401,
+#else
     0x67091200, (u_int)draw_sheet2D + 0x34, 0x1d310111, 0x17032401,
+#endif
     0x011e3203, 0x04150325, 0x24011f31, 0x32011104,
+#if DW2_REGION >= DW2_REGION_US
+    0x0c260020, 0x21220311, 0x110d2600, (u_int)end_comalgo + 0x1fc,
+    0x01110c25, 0x25002311, 0x0103110d, (u_int)SearchLine + 0x2bc,
+#else
     0x0c260020, 0x21220311, 0x110d2600, (u_int)init_minimap + 0x84c,
     0x01110c25, 0x25002311, 0x0103110d, (u_int)CalcPolyCamera + 0x234,
+#endif
     0x25310411, 0x150c2501, 0x01266101, 0x03170d25,
     0x24012761, 0x7104150c, 0x06250328, 0x294a0512,
     0x15092501, 0x012a5101, 0x03110924, 0x25002b21,
     0x3104150a, 0x0926012c, 0x2d060112, 0x110b2501,
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)Init__8CScene09RC13_SOpeningInfo + 0xad3, 0x04120926, 0x25012f26, 0x10011109,
+#else
     (u_int)sym_InitOpening__16_GLOBAL__N_g_padv + 0x5b, 0x04120926, 0x25012f26, 0x10011109,
+#endif
     0x0a250130, 0x31100311, 0x17012400, 0x01327104,
     0x01150125, 0x24013331, 0x1103150d, 0x02250034,
+#if DW2_REGION >= DW2_REGION_US
+    0x35310415, 0x11002501, (u_int)gHorseInfoBack + 0x15b1, 0x03110025,
+#else
     0x35310415, 0x11002501, (u_int)gHorseInfoBack + 0x3c31, 0x03110025,
+#endif
     0x26003727, 0x26041201, 0x02260038, 0x39260112,
     0x17042501, 0x013a6103, 0x04150524, 0x24013b31,
     0x20011703, 0x0325013c, 0x3d200311, 0x17022400,
@@ -189,7 +266,11 @@ u_int unit_data_table[448] = {
     0xd500010e, 0x0f0a2100, 0x00d60003, 0x040f0b21,
     0x1d00d800, 0x02011509, 0x0a1d007e, 0xd9120317,
     0x10002200, 0x00d90004, 0x01140122, 0x2200d900,
+#if DW2_REGION >= DW2_REGION_US
+    0x00031602, (u_int)release_chara_data + 0x72, 0xda000411, 0x15012300,
+#else
     0x00031602, (u_int)init_draw_model + 0x1f2, 0xda000411, 0x15012300,
+#endif
     0x00da0001, 0x03170223, 0x2300db00, 0x00041101,
     0x022300db, 0xdb000115, 0x17002300, 0x00dc0003,
     0x040e0022, 0x2200dd00, 0x00010e01, 0x012200dc,
@@ -199,7 +280,7 @@ u_int unit_data_table[448] = {
     0x02041300, 0x011e00de, 0xdf00010e, 0x0e001e00,
     0x007f0003, 0x04000000, 0x00000000, 0x00010000
 };
-/* 0x33df10 .data 288 B */
+/* .data 288 B */
 u_int formation_data[72] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x43160000, 0x00000000, 0xc3960000, 0x00000000,
@@ -220,12 +301,12 @@ u_int formation_data[72] = {
     0x43610000, 0x00000000, 0xc3480000, 0x00000000,
     0xc3610000, 0x00000000, 0xc3480000
 };
-/* 0x33e030 .data 24 B */
+/* .data 24 B */
 static u_int revision_data[6] = {
     0x1e280000, 0x000a3232, 0x3c322828, 0x1e280000,
     0x00003232, 0x32321e28
 };
-/* 0x33e050 .data 1089 B */
+/* .data 1089 B */
 u_char field_wall_data[1089] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -319,47 +400,47 @@ u_char field_wall_data[1089] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
-/* 0x33e4a0 .data 1024 B */
+/* .data 1024 B */
 u_int map_target_index[256] = {
     0
 };
-/* 0x33e8a0 .data 2560 B */
+/* .data 2560 B */
 u_int map_target_data[640] = {
     0
 };
-/* 0x33f2a0 .data 4096 B */
+/* .data 4096 B */
 u_int map_info[1024] = {
     0
 };
-/* 0x3402a0 .data 40800 B */
+/* .data 40800 B */
 u_int group_info[10200] = {
     0
 };
-/* 0x34a200 .data 6400 B */
+/* .data 6400 B */
 u_int block_data[1600] = {
     0
 };
-/* 0x34bb00 .data 80 B */
+/* .data 80 B */
 u_int algo_buff[20] = {
     0
 };
-/* 0x3bb790 .sdata 4 B */
+/* .sdata 4 B */
 u_int enemy_for_check_org[1] = {
     0x70000000
 };
-/* 0x3bb794 .sdata 4 B */
+/* .sdata 4 B */
 u_int unit_group[1] = {
     0
 };
-/* 0x3bb798 .sdata 4 B */
+/* .sdata 4 B */
 u_int enemy_for_check[1] = {
     0
 };
-/* 0x3be900 .bss 16320 B, size from next symbol */
+/* .bss 16320 B, size from next symbol */
 static u_char group_def_data[16320];
-/* 0x3c28c0 .bss 864 B, size from next symbol */
+/* .bss 864 B, size from next symbol */
 static u_char search_map_data[864];
-/* 0x3c2c20 .bss 2928 B, size from next symbol */
+/* .bss 2928 B, size from next symbol */
 static u_char mutual_dist_low[2928];
-/* 0x3c3790 .bss 2928 B, size from next symbol */
+/* .bss 2928 B, size from next symbol */
 static u_char mutual_dist_high[2928];

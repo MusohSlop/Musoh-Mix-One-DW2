@@ -214,5 +214,5 @@ integration check that normalized relocations resolve to the expected bytes.
 `tools/data_check.py` proves symbol by symbol. These are ET_REL fragments placed at their original
 addresses by GNU ld, and the whole image is compared as before. The report adds `data_units`,
 `data_pieces` and `data_sections` (linked, retained and retained non-zero bytes for `.data`, `.rodata`,
-`.sdata` and `.lit4`). JP run `link-20261127-165835-a375b3d6` (2026-11-27) is verified SHA-identical, with 0 non-zero retained bytes in
-all four sections (only alignment padding is retained). Details: `docs/pc_port/phase1_data.md`.
+`.sdata` and `.lit4`). JP run `link-20261127-172446-71d04c74` and US run `link-20261127-171712-fe1f6768` (`--region us --data`, 2026-11-27) are verified SHA-identical,
+with 0 non-zero retained bytes in all four sections (only alignment padding is retained). Details: `docs/pc_port/phase1_data.md`.

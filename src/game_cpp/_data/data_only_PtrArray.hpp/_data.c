@@ -1,6 +1,7 @@
-/* Data of data-only PtrArray.hpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of data-only PtrArray.hpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -148,21 +149,21 @@ extern const u_int sym__vt_8CBaseObj[14] __asm__("_vt$8CBaseObj");
 static u_char sym__16_GLOBAL__N_g_pad_g_fDelta[4] __asm__("_16_GLOBAL_$N$g_pad$g_fDelta");
 static u_char vOldLegPosition[32];
 
-/* 0x3b3668 .rodata 56 B */
+/* .rodata 56 B */
 const u_int sym__vt_9CEffect3D[14] __asm__("_vt$9CEffect3D") = {
     0x00000000, (u_int)__tf9CEffect3D, 0x00000000, (u_int)sym____9CEffect3D,
     0x00000000, (u_int)Update__9CEffect3D, 0x00000000, (u_int)AddChunkNormalPacket__9CEffect3DPUiP15CTextureManager,
     0x00000000, (u_int)AddChunkAlphaPacket__9CEffect3DPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
-/* 0x3b3750 .rodata 56 B */
+/* .rodata 56 B */
 const u_int sym__vt_6CLocus[14] __asm__("_vt$6CLocus") = {
     0x00000000, (u_int)__tf6CLocus, 0x00000000, (u_int)sym____6CLocus,
     0x00000000, (u_int)Update__6CLocus, 0x00000000, (u_int)AddChunkNormalPacket__6CLocusPUiP15CTextureManager,
     0x00000000, (u_int)AddChunkAlphaPacket__6CLocusPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
-/* 0x3b3fc0 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene01[24] __asm__("_vt$8CScene01") = {
     0x00000000, (u_int)__tf8CScene01, 0x00000000, (u_int)sym____8CScene01,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -171,7 +172,7 @@ const u_int sym__vt_8CScene01[24] __asm__("_vt$8CScene01") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene01RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene01
 };
-/* 0x3b40d0 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene02[24] __asm__("_vt$8CScene02") = {
     0x00000000, (u_int)__tf8CScene02, 0x00000000, (u_int)sym____8CScene02,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -180,7 +181,7 @@ const u_int sym__vt_8CScene02[24] __asm__("_vt$8CScene02") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene02RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene02
 };
-/* 0x3b4250 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene03[24] __asm__("_vt$8CScene03") = {
     0x00000000, (u_int)__tf8CScene03, 0x00000000, (u_int)sym____8CScene03,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -189,7 +190,7 @@ const u_int sym__vt_8CScene03[24] __asm__("_vt$8CScene03") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene03RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene03
 };
-/* 0x3b4460 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene05[24] __asm__("_vt$8CScene05") = {
     0x00000000, (u_int)__tf8CScene05, 0x00000000, (u_int)sym____8CScene05,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -198,7 +199,7 @@ const u_int sym__vt_8CScene05[24] __asm__("_vt$8CScene05") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene05RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene05
 };
-/* 0x3b4578 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene06[24] __asm__("_vt$8CScene06") = {
     0x00000000, (u_int)__tf8CScene06, 0x00000000, (u_int)sym____8CScene06,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -207,7 +208,7 @@ const u_int sym__vt_8CScene06[24] __asm__("_vt$8CScene06") = {
     0x00000000, (u_int)RenderScene__8CScene06PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene06RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene06
 };
-/* 0x3b4690 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene07[24] __asm__("_vt$8CScene07") = {
     0x00000000, (u_int)__tf8CScene07, 0x00000000, (u_int)sym____8CScene07,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -216,7 +217,7 @@ const u_int sym__vt_8CScene07[24] __asm__("_vt$8CScene07") = {
     0x00000000, (u_int)RenderScene__8CScene07PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene07RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene07
 };
-/* 0x3b47d8 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene08[24] __asm__("_vt$8CScene08") = {
     0x00000000, (u_int)__tf8CScene08, 0x00000000, (u_int)sym____8CScene08,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -225,7 +226,7 @@ const u_int sym__vt_8CScene08[24] __asm__("_vt$8CScene08") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene08RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene08
 };
-/* 0x3b49c8 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene09[24] __asm__("_vt$8CScene09") = {
     0x00000000, (u_int)__tf8CScene09, 0x00000000, (u_int)sym____8CScene09,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -234,7 +235,7 @@ const u_int sym__vt_8CScene09[24] __asm__("_vt$8CScene09") = {
     0x00000000, (u_int)RenderScene__8CScene09PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene09RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene09
 };
-/* 0x3b4b50 .rodata 96 B */
+/* .rodata 96 B */
 const u_int sym__vt_8CScene10[24] __asm__("_vt$8CScene10") = {
     0x00000000, (u_int)__tf8CScene10, 0x00000000, (u_int)sym____8CScene10,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
@@ -243,7 +244,7 @@ const u_int sym__vt_8CScene10[24] __asm__("_vt$8CScene10") = {
     0x00000000, (u_int)RenderScene__8CScene09PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene10RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene10
 };
-/* 0x3b6bb0 .rodata 88 B */
+/* .rodata 88 B */
 const u_int sym__vt_9CHorseObj[22] __asm__("_vt$9CHorseObj") = {
     0x00000000, (u_int)__tf9CHorseObj, 0x00000000, (u_int)sym____9CHorseObj,
     0x00000000, (u_int)Update__9CHorseObj, 0x00000000, (u_int)AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager,
@@ -252,7 +253,7 @@ const u_int sym__vt_9CHorseObj[22] __asm__("_vt$9CHorseObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
-/* 0x3b6c28 .rodata 88 B */
+/* .rodata 88 B */
 const u_int sym__vt_9CHumanObj[22] __asm__("_vt$9CHumanObj") = {
     0x00000000, (u_int)__tf9CHumanObj, 0x00000000, (u_int)sym____9CHumanObj,
     0x00000000, (u_int)Update__9CHumanObj, 0x00000000, (u_int)AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager,
@@ -261,20 +262,20 @@ const u_int sym__vt_9CHumanObj[22] __asm__("_vt$9CHumanObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
-/* 0x3b6ca8 .rodata 56 B */
+/* .rodata 56 B */
 const u_int sym__vt_10CPlaneObj2[14] __asm__("_vt$10CPlaneObj2") = {
     0x00000000, (u_int)__tf10CPlaneObj2, 0x00000000, (u_int)sym____10CPlaneObj2,
     0x00000000, (u_int)Update__10CPlaneObj2, 0x00000000, (u_int)AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager,
     0x00000000, (u_int)AddChunkAlphaPacket__10CPlaneObj2PUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
-/* 0x3b6d00 .rodata 48 B */
+/* .rodata 48 B */
 const u_int sym__vt_13CM2TexManager[12] __asm__("_vt$13CM2TexManager") = {
     0x00000000, (u_int)__tf13CM2TexManager, 0x00000000, (u_int)sym____13CM2TexManager,
     0x00000000, (u_int)Init__15CTextureManagerii, 0x00000000, (u_int)Clear__15CTextureManager,
     0x00000000, (u_int)AddTextureFromFTX__13CM2TexManagerPUI80, 0x00000000, (u_int)AddTextureFromDIB__15CTextureManagerPCc
 };
-/* 0x3b6fd8 .rodata 88 B */
+/* .rodata 88 B */
 const u_int sym__vt_9CModelObj[22] __asm__("_vt$9CModelObj") = {
     0x00000000, (u_int)__tf9CModelObj, 0x00000000, (u_int)sym____9CModelObj,
     0x00000000, (u_int)Update__14CLightModelObj, 0x00000000, (u_int)AddChunkNormalPacket__9CModelObjPUiP15CTextureManager,
@@ -283,7 +284,7 @@ const u_int sym__vt_9CModelObj[22] __asm__("_vt$9CModelObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
-/* 0x3b7030 .rodata 88 B */
+/* .rodata 88 B */
 const u_int sym__vt_14CLightModelObj[22] __asm__("_vt$14CLightModelObj") = {
     0x00000000, (u_int)__tf14CLightModelObj, 0x00000000, (u_int)sym____14CLightModelObj,
     0x00000000, (u_int)Update__14CLightModelObj, 0x00000000, (u_int)AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager,
@@ -292,7 +293,7 @@ const u_int sym__vt_14CLightModelObj[22] __asm__("_vt$14CLightModelObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
-/* 0x3b7088 .rodata 88 B */
+/* .rodata 88 B */
 const u_int sym__vt_13CBaseModelObj[22] __asm__("_vt$13CBaseModelObj") = {
     0x00000000, (u_int)__tf13CBaseModelObj, 0x00000000, (u_int)sym____13CBaseModelObj,
     0x00000000, (u_int)Update__13CBaseModelObj, 0x00000000, (u_int)AddChunkNormalPacket__13CBaseModelObjPUiP15CTextureManager,
@@ -301,27 +302,153 @@ const u_int sym__vt_13CBaseModelObj[22] __asm__("_vt$13CBaseModelObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
-/* 0x3b70e0 .rodata 32 B */
+/* .rodata 32 B */
 const u_int sym__vt_13CFixModelObj2[8] __asm__("_vt$13CFixModelObj2") = {
     0x00000000, (u_int)__tf13CFixModelObj2, 0x00000000, (u_int)sym____13CFixModelObj2,
     0x00000000, (u_int)AddChunkNormalPacket__13CFixModelObj2PUiP15CTextureManager, 0x00000000, (u_int)AddChunkAlphaPacket__13CFixModelObj2PUiP15CTextureManager
 };
-/* 0x3b7100 .rodata 32 B */
+/* .rodata 32 B */
 const u_int sym__vt_12CFixModelObj[8] __asm__("_vt$12CFixModelObj") = {
     0x00000000, (u_int)__tf12CFixModelObj, 0x00000000, (u_int)sym____12CFixModelObj,
     0x00000000, (u_int)AddChunkNormalPacket__12CFixModelObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkAlphaPacket__12CFixModelObjPUiP15CTextureManager
 };
-/* 0x3b7188 .rodata 56 B */
+/* .rodata 56 B */
 const u_int sym__vt_8CBaseObj[14] __asm__("_vt$8CBaseObj") = {
     0x00000000, (u_int)__tf8CBaseObj, 0x00000000, (u_int)sym____8CBaseObj,
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual,
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
-/* 0x3bcf24 .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char sym__16_GLOBAL__N_g_pad_g_fDelta[4] __asm__("_16_GLOBAL_$N$g_pad$g_fDelta");
-/* 0x46e050 .bss 32 B, size from next symbol */
+/* .bss 32 B, size from next symbol */
 static u_char vOldLegPosition[32];
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3d9b90 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9b90[] = "10CSdfReader";
+/* 0x3d9ba0 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9ba0[] = "7CCamera";
+/* 0x3d9bc0 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9bc0[] = "10CSdfReader";
+/* 0x3d9bd0 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9bd0[] = "7CCamera";
+/* 0x3d9bf0 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9bf0[] = "10CSdfReader";
+/* 0x3d9c00 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9c00[] = "7CCamera";
+/* 0x3d9c78 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9c78[] = "10CSdfReader";
+/* 0x3d9c88 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3d9c88[] = "7CCamera";
+/* 0x3da510 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da510[] = "17CEulerInteraction";
+/* 0x3da538 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da538[] = "16CCollisionObject";
+/* 0x3da550 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da550[] = "10CSdfReader";
+/* 0x3da560 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da560[] = "7CCamera";
+/* 0x3da570 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da570[] = "bad_alloc";
+/* 0x3da620 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da620[] = "17CEulerInteraction";
+/* 0x3da648 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da648[] = "16CCollisionObject";
+/* 0x3da660 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da660[] = "10CSdfReader";
+/* 0x3da670 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da670[] = "7CCamera";
+/* 0x3da680 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da680[] = "bad_alloc";
+/* 0x3da7a0 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da7a0[] = "17CEulerInteraction";
+/* 0x3da7c8 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da7c8[] = "16CCollisionObject";
+/* 0x3da7e0 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da7e0[] = "10CSdfReader";
+/* 0x3da7f0 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da7f0[] = "7CCamera";
+/* 0x3da800 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da800[] = "bad_alloc";
+/* 0x3da9b0 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da9b0[] = "17CEulerInteraction";
+/* 0x3da9d8 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da9d8[] = "16CCollisionObject";
+/* 0x3da9f0 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3da9f0[] = "10CSdfReader";
+/* 0x3daa00 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daa00[] = "7CCamera";
+/* 0x3daa10 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daa10[] = "bad_alloc";
+/* 0x3daac8 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daac8[] = "17CEulerInteraction";
+/* 0x3daaf0 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daaf0[] = "16CCollisionObject";
+/* 0x3dab08 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dab08[] = "10CSdfReader";
+/* 0x3dab18 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dab18[] = "7CCamera";
+/* 0x3dab28 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dab28[] = "bad_alloc";
+/* 0x3dabe0 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dabe0[] = "17CEulerInteraction";
+/* 0x3dac08 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dac08[] = "16CCollisionObject";
+/* 0x3dac20 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dac20[] = "10CSdfReader";
+/* 0x3dac30 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dac30[] = "7CCamera";
+/* 0x3dac40 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dac40[] = "bad_alloc";
+/* 0x3dad28 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dad28[] = "17CEulerInteraction";
+/* 0x3dad50 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dad50[] = "16CCollisionObject";
+/* 0x3dad68 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dad68[] = "10CSdfReader";
+/* 0x3dad78 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dad78[] = "7CCamera";
+/* 0x3dad90 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dad90[] = "bad_alloc";
+/* 0x3daf18 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daf18[] = "17CEulerInteraction";
+/* 0x3daf40 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daf40[] = "16CCollisionObject";
+/* 0x3daf58 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daf58[] = "10CSdfReader";
+/* 0x3daf68 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daf68[] = "7CCamera";
+/* 0x3daf80 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3daf80[] = "bad_alloc";
+/* 0x3db0a0 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db0a0[] = "17CEulerInteraction";
+/* 0x3db0c8 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db0c8[] = "16CCollisionObject";
+/* 0x3db0e0 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db0e0[] = "10CSdfReader";
+/* 0x3db0f0 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db0f0[] = "7CCamera";
+/* 0x3db100 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3db100[] = "bad_alloc";
+/* 0x3dd108 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd108[] = "bad_alloc";
+/* 0x3dd180 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd180[] = "16CCollisionObject";
+/* 0x3dd1e0 .rodata 14 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd1e0[] = "11CPlaneData2";
+/* 0x3dd230 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd230[] = "10CSdfReader";
+/* 0x3dd240 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd240[] = "7CCamera";
+/* 0x3dd250 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd250[] = "bad_alloc";
+/* 0x3dd270 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd270[] = "10CSdfReader";
+/* 0x3dd280 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd280[] = "7CCamera";
+/* 0x3dd610 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dd610[] = "Q22FU5CFile";
+#else
 /* 0x3b36a0 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b36a0[] = "10CSdfReader";
 /* 0x3b36b0 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
@@ -446,3 +573,4 @@ const char anon_3b6d80[] = "10CSdfReader";
 const char anon_3b6d90[] = "7CCamera";
 /* 0x3b7120 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b7120[] = "Q22FU5CFile";
+#endif

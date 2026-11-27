@@ -1,6 +1,6 @@
-/* Data of 110_Scene02.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 110_Scene02.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -9,7 +9,7 @@ static u_int _nWeaponHitFrame[81];
 static u_char _nHitCnt[4];
 static u_char _nPairPatern[4];
 
-/* 0x39d600 .data 324 B */
+/* .data 324 B */
 static u_int _nWeaponHitFrame[81] = {
     0x00000038, 0x0000004e, 0x00000064, 0x00000082,
     0x000000a8, 0x000000da, 0x0000011b, 0x0000015d,
@@ -32,7 +32,7 @@ static u_int _nWeaponHitFrame[81] = {
     0x0000004f, 0x00000075, 0x000000ae, 0x000000dc,
     0x00000126, 0x00000159
 };
-/* 0x3bcf08 .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char _nHitCnt[4];
-/* 0x3bcf0c .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char _nPairPatern[4];

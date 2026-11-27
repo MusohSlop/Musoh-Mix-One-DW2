@@ -1,0 +1,45 @@
+{
+ "region": "us",
+ "link_run": "link-20261127-171712-fe1f6768",
+ "status": "verified",
+ "rebuilt_sha256": "bf00877b182803d77ad27f524f27746e5e1187d577973dfb4af5c2b43cbf5abd",
+ "data_units": {
+  "total": 180,
+  "exact": 180,
+  "failed": []
+ },
+ "data_pieces": {
+  "from_functions": 1011,
+  "from_data_sources": 3066,
+  "linked": 3347,
+  "duplicates": 730,
+  "overlaps_trimmed": 3,
+  "partial_overlaps_set_aside": 0
+ },
+ "data_sections": {
+  ".data": {
+   "size": 622608,
+   "linked_from_source": 621749,
+   "retained": 859,
+   "retained_nonzero": 0
+  },
+  ".rodata": {
+   "size": 83353,
+   "linked_from_source": 77306,
+   "retained": 6047,
+   "retained_nonzero": 0
+  },
+  ".sdata": {
+   "size": 4692,
+   "linked_from_source": 3972,
+   "retained": 720,
+   "retained_nonzero": 0
+  },
+  ".lit4": {
+   "size": 6568,
+   "linked_from_source": 6568,
+   "retained": 0,
+   "retained_nonzero": 0
+  }
+ }
+}

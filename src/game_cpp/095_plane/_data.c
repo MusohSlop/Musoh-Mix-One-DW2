@@ -1,13 +1,13 @@
-/* Data of 095_plane.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 095_plane.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
 static u_int uiFlareSize[32];
 
-/* 0x39c110 .data 128 B */
+/* .data 128 B */
 static u_int uiFlareSize[32] = {
     0x0000001a, 0x0000000a, 0x0000002a, 0x0000000f,
     0x00000023, 0x00000012, 0x00000040, 0x00000014,

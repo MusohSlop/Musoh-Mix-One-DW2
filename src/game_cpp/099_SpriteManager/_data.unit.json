@@ -29,5 +29,25 @@
    "size": 10,
    "section": ".rodata"
   }
+ ],
+ "anonymous_us": [
+  {
+   "symbol": "anon_3d9d40",
+   "address": "0x3d9d40",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3d9d50",
+   "address": "0x3d9d50",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3d9d70",
+   "address": "0x3d9d70",
+   "size": 10,
+   "section": ".rodata"
+  }
  ]
 }

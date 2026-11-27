@@ -1,6 +1,7 @@
-/* Data of 004_view.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 004_view.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -22,7 +23,7 @@ static u_char pLoseCamData[8];
 static u_char StackView[768];
 static u_char ViewBaseMATRIX[64];
 
-/* 0x32d9c0 .data 192 B */
+/* .data 192 B */
 static u_int GameView[48] = {
     0x00000000, 0x3f800000, 0x00000000, 0x00000000,
     0x00000000, 0x00000000, 0x3f800000, 0x00000000,
@@ -35,8 +36,24 @@ static u_int GameView[48] = {
     0x00000000, 0x00000000, 0x00000000, 0x3f800000,
     0x00000000, 0x422627f0
 };
-/* 0x32da80 .data 224 B */
+/* .data 224 B */
 static u_int _nWinCam[56] = {
+#if DW2_REGION >= DW2_REGION_US
+    0x0000ec78, 0x00000001, 0x0000ec78, 0x00000001,
+    0x0000ec79, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec7a, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec7a, 0x00000001, 0x0000ec78, 0x00000001,
+    0x0000ec7a, 0x00000001, 0x0000ec78, 0x00000001,
+    0x0000ec78, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec78, 0x00000001, 0x0000ec78, 0x00000001,
+    0x0000ec78, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec7a, 0x00000001, 0x0000ec78, 0x00000001,
+    0x0000ec7a, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec78, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec7b, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec7a, 0x00000001, 0x0000ec7a, 0x00000001,
+    0x0000ec7a, 0x00000001, 0x0000ec78, 0x00000001
+#else
     0x0000ed5a, 0x00000001, 0x0000ed5a, 0x00000001,
     0x0000ed5b, 0x00000001, 0x0000ed5c, 0x00000001,
     0x0000ed5c, 0x00000001, 0x0000ed5c, 0x00000001,
@@ -51,57 +68,58 @@ static u_int _nWinCam[56] = {
     0x0000ed5d, 0x00000001, 0x0000ed5c, 0x00000001,
     0x0000ed5c, 0x00000001, 0x0000ed5c, 0x00000001,
     0x0000ed5c, 0x00000001, 0x0000ed5a, 0x00000001
+#endif
 };
-/* zd.228 (.data, 16 B at 0x32db60): function-local static, defined by its function source */
-/* yd.229 (.data, 16 B at 0x32db70): function-local static, defined by its function source */
-/* zd.233 (.data, 16 B at 0x32db80): function-local static, defined by its function source */
-/* yd.234 (.data, 16 B at 0x32db90): function-local static, defined by its function source */
-/* view_pos.322 (.data, 16 B at 0x32dba0): function-local static, defined by its function source */
-/* 0x32dbb0 .data 64 B */
+/* zd.228 (.data, 16 B): function-local static, defined by its function source */
+/* yd.229 (.data, 16 B): function-local static, defined by its function source */
+/* zd.233 (.data, 16 B): function-local static, defined by its function source */
+/* yd.234 (.data, 16 B): function-local static, defined by its function source */
+/* view_pos.322 (.data, 16 B): function-local static, defined by its function source */
+/* .data 64 B */
 u_int GsWVMATRIX[16] = {
     0
 };
-/* 0x32dbf0 .data 64 B */
+/* .data 64 B */
 u_int GsWSMATRIX[16] = {
     0
 };
-/* 0x32dc30 .data 64 B */
+/* .data 64 B */
 u_int GsWCMATRIX[16] = {
     0
 };
-/* 0x32dc70 .data 64 B */
+/* .data 64 B */
 u_int GsVCMATRIX[16] = {
     0
 };
-/* 0x32dcb0 .data 64 B */
+/* .data 64 B */
 u_int GsVWMATRIX[16] = {
     0
 };
-/* 0x3bb718 .sdata 4 B */
+/* .sdata 4 B */
 static u_int StackViewID[1] = {
     0
 };
-/* 0x3bb71c .sdata 4 B */
+/* .sdata 4 B */
 u_int ViewDebFlag[1] = {
     0
 };
-/* 0x3bb724 .sdata 4 B */
+/* .sdata 4 B */
 u_int PROJECTION[1] = {
     0
 };
-/* 0x3bb728 .sdata 4 B */
+/* .sdata 4 B */
 u_int MAX_XZANG[1] = {
     0
 };
-/* 0x3bb72c .sdata 4 B */
+/* .sdata 4 B */
 u_int MAX_YZANG[1] = {
     0
 };
-/* 0x3bcd84 .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char pWinCamData[4];
-/* 0x3bcd88 .sbss 8 B, size from next symbol */
+/* .sbss 8 B, size from next symbol */
 static u_char pLoseCamData[8];
-/* 0x3bd1a0 .bss 768 B, size from next symbol */
+/* .bss 768 B, size from next symbol */
 static u_char StackView[768];
-/* 0x3bd4a0 .bss 64 B, size from next symbol */
+/* .bss 64 B, size from next symbol */
 static u_char ViewBaseMATRIX[64];

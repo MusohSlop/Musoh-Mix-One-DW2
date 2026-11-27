@@ -1,6 +1,7 @@
-/* Data of 049_item.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 049_item.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -13,18 +14,30 @@ extern u_char ItemResultMAX_UP[];
 extern u_char ItemResultSERVICE_UP[];
 extern u_char ItemResultSET_STATUS[];
 extern u_char ItemResultSP_UP[];
+#if DW2_REGION >= DW2_REGION_US
+extern u_char ItemResultSaveGame[];
+#endif
 
 static u_int gItemResultTime[3];
+#if DW2_REGION >= DW2_REGION_US
+static u_int gItemData[75];
+#else
 static u_int gItemData[72];
+#endif
 static u_int pgItemModelData[1];
 static u_char gItemBuf[63536];
 
-/* 0x370ef0 .data 12 B */
+/* .data 12 B */
 static u_int gItemResultTime[3] = {
     0x00000708, 0x00000708, 0x00000258
 };
-/* 0x370f00 .data 288 B */
+#if DW2_REGION >= DW2_REGION_US
+/* .data 300 B */
+static u_int gItemData[75] = {
+#else
+/* .data 288 B */
 static u_int gItemData[72] = {
+#endif
     0x00000000, 0x00000032, (u_int)ItemResultHP_UP, 0x00000001,
     0x00000064, (u_int)ItemResultHP_UP, 0x00000002, 0x000000c8,
     (u_int)ItemResultHP_UP, 0x00000003, 0x00000190, (u_int)ItemResultHP_UP,
@@ -42,11 +55,16 @@ static u_int gItemData[72] = {
     (u_int)ItemResultKADA, 0x00000013, 0x00000000, (u_int)ItemResultSET_STATUS,
     0x00000014, 0x00000001, (u_int)ItemResultSET_STATUS, 0x00000015,
     0x00000002, (u_int)ItemResultSET_STATUS, 0x00000016, 0x0000000a,
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)ItemResultATK_UP, 0x00000017, 0x000007d0, (u_int)ItemResultSERVICE_UP,
+    0x00000018, 0x00000000, (u_int)ItemResultSaveGame
+#else
     (u_int)ItemResultATK_UP, 0x00000017, 0x000007d0, (u_int)ItemResultSERVICE_UP
+#endif
 };
-/* 0x3bc0d0 .sdata 4 B */
+/* .sdata 4 B */
 static u_int pgItemModelData[1] = {
     0
 };
-/* 0x426490 .bss 63536 B, size from next symbol */
+/* .bss 63536 B, size from next symbol */
 static u_char gItemBuf[63536];

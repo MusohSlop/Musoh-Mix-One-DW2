@@ -1,6 +1,6 @@
-/* Data of 276_kf_rem_pio2.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 276_kf_rem_pio2.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -12,29 +12,29 @@ static const u_int one[1];
 static const u_int two8[1];
 static const u_int twon8[1];
 
-/* 0x3b83a8 .rodata 12 B */
+/* .rodata 12 B */
 static const u_int init_jk[3] = {
     0x00000004, 0x00000007, 0x00000009
 };
-/* 0x3b83b8 .rodata 44 B */
+/* .rodata 44 B */
 static const u_int PIo2[11] = {
     0x3fc90000, 0x39f00000, 0x37da0000, 0x33a20000,
     0x2e840000, 0x2b500000, 0x27c20000, 0x22d00000,
     0x1fc40000, 0x1bc60000, 0x17440000
 };
-/* 0x3b83e4 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int zero[1] = {
     0
 };
-/* 0x3b83e8 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int one[1] = {
     0x3f800000
 };
-/* 0x3b83ec .rodata 4 B */
+/* .rodata 4 B */
 static const u_int two8[1] = {
     0x43800000
 };
-/* 0x3b83f0 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int twon8[1] = {
     0x3b800000
 };

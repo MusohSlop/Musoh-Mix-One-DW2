@@ -1,6 +1,7 @@
-/* Data of 141_ClothObj.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 141_ClothObj.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -26,26 +27,33 @@ extern const u_int sym__vt_9CClothObj[16] __asm__("_vt$9CClothObj");
 extern const u_int sym__vt_24CCylinderCollisionObject[12] __asm__("_vt$24CCylinderCollisionObject");
 extern const u_int sym__vt_16CCollisionObject[12] __asm__("_vt$16CCollisionObject");
 
-/* 0x3b60f8 .rodata 64 B */
+/* .rodata 64 B */
 const u_int sym__vt_9CClothObj[16] __asm__("_vt$9CClothObj") = {
     0x00000000, (u_int)__tf9CClothObj, 0x00000000, (u_int)sym____9CClothObj,
     0x00000000, (u_int)Update__9CClothObj, 0x00000000, (u_int)AddChunkNormalPacket__9CClothObjPUiP15CTextureManager,
     0x00000000, (u_int)AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__9CClothObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)__pure_virtual
 };
-/* 0x3b6138 .rodata 48 B */
+/* .rodata 48 B */
 const u_int sym__vt_24CCylinderCollisionObject[12] __asm__("_vt$24CCylinderCollisionObject") = {
     0x00000000, (u_int)__tf24CCylinderCollisionObject, 0x00000000, (u_int)sym____24CCylinderCollisionObject,
     0x00000000, (u_int)GetScale__C24CCylinderCollisionObjectUi, 0x00000000, (u_int)CheckConsistencyInInitialState__24CCylinderCollisionObjectR7CVector,
     0x00000000, (u_int)CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f, 0x00000000, (u_int)CorrectScale__24CCylinderCollisionObjectf
 };
-/* 0x3b6168 .rodata 48 B */
+/* .rodata 48 B */
 const u_int sym__vt_16CCollisionObject[12] __asm__("_vt$16CCollisionObject") = {
     0x00000000, (u_int)__tf16CCollisionObject, 0x00000000, (u_int)sym____16CCollisionObject,
     0x00000000, (u_int)GetScale__C16CCollisionObjectUi, 0x00000000, (u_int)__pure_virtual,
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual
 };
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3dc6d0 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc6d0[] = "Q22FU5CFile";
+/* 0x3dc6e0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc6e0[] = "bad_alloc";
+#else
 /* 0x3b61e0 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b61e0[] = "Q22FU5CFile";
 /* 0x3b61f0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b61f0[] = "bad_alloc";
+#endif

@@ -171,10 +171,11 @@ estimated effort*). The port needs it for JP and US only; the other regions can 
 Exit test: `SLPM_620.05` and `SLUS_200.79` link SHA-identical with `.data`, `.rodata`, `.sdata`
 and `.lit4` coming from source, and the link report shows 0 retained bytes in those sections.
 
-**Phase 1 progress (2026-11-27):** [phase1_data.md](phase1_data.md). **JP meets the exit test.**
-`link_build.py --data` (run `link-20261127-165835-a375b3d6`) links all 180 data units (1,741 symbols, each proven exact) together
-with the function objects' owned data. The rebuilt `SLPM_620.05` is SHA-identical, and `.data`, `.rodata`,
-`.sdata` and `.lit4` keep only zero alignment padding from the original. Next: US, then typing.
+**Phase 1 result (2026-11-27): exit test passed for JP and US.** [phase1_data.md](phase1_data.md).
+`link_build.py --data` links 180 data units from one region-guarded source set, proven per symbol (JP 1,741
+symbols, run `link-20261127-172446-71d04c74`; US 1,752, run `link-20261127-171712-fe1f6768`), together with the function objects' owned data.
+Both executables rebuild SHA-identical, and `.data`, `.rodata`, `.sdata` and `.lit4` keep only zero alignment
+padding from the originals. Left for later: typing (step 3), 29 pointer words still written as numbers, and EU/FR/DE.
 
 Why the port waits for this: on a PC every global must have a C definition with a type, and a
 pointer stored in data must be a real pointer the linker fills in. A copied blob cannot provide

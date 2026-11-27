@@ -1,6 +1,6 @@
-/* Data of 357_mprec.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 357_mprec.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -10,12 +10,12 @@ extern const u_int __mprec_tens[50];
 extern const u_int __mprec_bigtens[10];
 extern const u_int __mprec_tinytens[10];
 
-/* 0x3b9770 .rodata 16 B, size from next symbol */
+/* .rodata 16 B, size from next symbol */
 static const u_int p05[4] = {
     0x00000005, 0x00000019, 0x0000007d
 };
-/* p05.27 (.rodata, 12 B at 0x3b9770): function-local static, defined by its function source */
-/* 0x3b9780 .rodata 200 B */
+/* p05.27 (.rodata, 12 B): function-local static, defined by its function source */
+/* .rodata 200 B */
 const u_int __mprec_tens[50] = {
     0x00000000, 0x3ff00000, 0x00000000, 0x40240000,
     0x00000000, 0x40590000, 0x00000000, 0x408f4000,
@@ -31,13 +31,13 @@ const u_int __mprec_tens[50] = {
     0x064dd592, 0x4480f0cf, 0xc7e14af6, 0x44b52d02,
     0x79d99db4, 0x44ea7843
 };
-/* 0x3b9848 .rodata 40 B */
+/* .rodata 40 B */
 const u_int __mprec_bigtens[10] = {
     0x37e08000, 0x4341c379, 0xb5056e17, 0x4693b8b5,
     0xe93ff9f5, 0x4d384f03, 0xf9301d32, 0x5a827748,
     0x7f73bf3c, 0x75154fdd
 };
-/* 0x3b9870 .rodata 40 B */
+/* .rodata 40 B */
 const u_int __mprec_tinytens[10] = {
     0x97d889bc, 0x3c9cd2b2, 0xd5a8a733, 0x3949f623,
     0x44f4a73d, 0x32a50ffd, 0xcf8c979d, 0x255bba08,

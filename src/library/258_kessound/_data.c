@@ -1,6 +1,6 @@
-/* Data of 258_kessound.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 258_kessound.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -9,11 +9,11 @@ static u_int gInitialized[1];
 static u_char buff[832];
 static u_char gCd[64];
 
-/* 0x3bcae8 .sdata 4 B */
+/* .sdata 4 B */
 static u_int gInitialized[1] = {
     0
 };
-/* 0x470ac0 .bss 832 B */
+/* .bss 832 B */
 static u_char buff[832];
-/* 0x470e00 .bss 64 B, size from next symbol */
+/* .bss 64 B, size from next symbol */
 static u_char gCd[64];

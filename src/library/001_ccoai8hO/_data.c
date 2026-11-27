@@ -1,6 +1,7 @@
-/* Data of 001_ccoai8hO.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 001_ccoai8hO.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -42,26 +43,31 @@ extern u_int __CTOR_LIST__[15];
 extern u_int __DTOR_LIST__[8];
 extern u_int __main_reference[1];
 
-/* 0x32d480 .data 40 B */
+/* .data 40 B */
 static u_int frame_table[10] = {
+#if DW2_REGION >= DW2_REGION_US
+    (u_int)sym__GLOBAL__F_terminate__Fv, 0x003c89d4, 0x003c8a1c, 0x003c8a6c,
+    0x003c8ab4, (u_int)sym__GLOBAL__F____9type_info, (u_int)sym__GLOBAL__F_before__C9type_infoRC9type_info, (u_int)sym__GLOBAL__F___default_terminate,
+#else
     (u_int)sym__GLOBAL__F_terminate__Fv, 0x003a3914, 0x003a395c, 0x003a39ac,
     0x003a39f4, (u_int)sym__GLOBAL__F____9type_info, (u_int)sym__GLOBAL__F_before__C9type_infoRC9type_info, (u_int)sym__GLOBAL__F___default_terminate,
+#endif
     (u_int)sym__GLOBAL__F_nothrow
 };
-/* 0x32d4a8 .data 60 B */
+/* .data 60 B */
 u_int __CTOR_LIST__[15] = {
     0x0000000d, (u_int)sym__GLOBAL__I_g_pad, (u_int)sym__GLOBAL__I__10CBaseScene_m_leaderArray, (u_int)sym__GLOBAL__I_g_SetActiveBuffForEffect__Fii,
     (u_int)sym__GLOBAL__I_g_sprite, (u_int)sym__GLOBAL__I_S04_SOLDIER_NUM, (u_int)sym__GLOBAL__I_CreateStage__2SRv, (u_int)sym__GLOBAL__I___14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs,
     (u_int)sym__GLOBAL__I_s_flagDefs, (u_int)sym__GLOBAL__I__2CS_g_matL2C, (u_int)sym__GLOBAL__I__13CSceneManager_m_motionArray, (u_int)sym__GLOBAL__I__2PU_g_enableAlphaEnv,
     (u_int)sym__GLOBAL__I_g_displayInfo, (u_int)reg_frame
 };
-/* 0x32d4e8 .data 32 B */
+/* .data 32 B */
 u_int __DTOR_LIST__[8] = {
     0x00000006, (u_int)sym__GLOBAL__D_g_pad, (u_int)sym__GLOBAL__D__10CBaseScene_m_leaderArray, (u_int)sym__GLOBAL__D_g_sprite,
     (u_int)sym__GLOBAL__D_CreateStage__2SRv, (u_int)sym__GLOBAL__D__13CSceneManager_m_motionArray, (u_int)dereg_frame
 };
-/* 0x3bb680 .sdata 4 B */
+/* .sdata 4 B */
 u_int __main_reference[1] = {
     (u_int)__main
 };
-/* ob.3 (.bss, 24 B at 0x3bd148): function-local static, defined by its function source */
+/* ob.3 (.bss, 24 B): function-local static, defined by its function source */

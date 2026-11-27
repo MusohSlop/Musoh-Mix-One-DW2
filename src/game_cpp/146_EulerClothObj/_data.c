@@ -1,6 +1,7 @@
-/* Data of 146_EulerClothObj.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 146_EulerClothObj.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -29,36 +30,46 @@ extern const u_int sym__vt_23CEulerGlobalInteraction[6] __asm__("_vt$23CEulerGlo
 extern const u_int sym__vt_14CEulerClothObj[16] __asm__("_vt$14CEulerClothObj");
 extern u_int sym__23CEulerGlobalInteraction_s_bUseWorldWind[1] __asm__("_23CEulerGlobalInteraction$s_bUseWorldWind");
 
-/* 0x39de70 .data 16 B */
+/* .data 16 B */
 u_int sym__23CEulerGlobalInteraction_s_vecWorldWind[4] __asm__("_23CEulerGlobalInteraction$s_vecWorldWind") = {
     0
 };
-/* 0x3b6200 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_28CEulerFixedNormalInteraction[6] __asm__("_vt$28CEulerFixedNormalInteraction") = {
     0x00000000, (u_int)__tf28CEulerFixedNormalInteraction, 0x00000000, (u_int)sym____28CEulerFixedNormalInteraction,
     0x00000000, (u_int)Calculate__28CEulerFixedNormalInteractionR14CEulerClothObj
 };
-/* 0x3b6218 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_23CEulerSpringInteraction[6] __asm__("_vt$23CEulerSpringInteraction") = {
     0x00000000, (u_int)__tf23CEulerSpringInteraction, 0x00000000, (u_int)sym____23CEulerSpringInteraction,
     0x00000000, (u_int)Calculate__23CEulerSpringInteractionR14CEulerClothObj
 };
-/* 0x3b6230 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_23CEulerGlobalInteraction[6] __asm__("_vt$23CEulerGlobalInteraction") = {
     0x00000000, (u_int)__tf23CEulerGlobalInteraction, 0x00000000, (u_int)sym____23CEulerGlobalInteraction,
     0x00000000, (u_int)Calculate__23CEulerGlobalInteractionR14CEulerClothObj
 };
-/* 0x3b6248 .rodata 64 B */
+/* .rodata 64 B */
 const u_int sym__vt_14CEulerClothObj[16] __asm__("_vt$14CEulerClothObj") = {
     0x00000000, (u_int)__tf14CEulerClothObj, 0x00000000, (u_int)sym____14CEulerClothObj,
     0x00000000, (u_int)Update__9CClothObj, 0x00000000, (u_int)AddChunkNormalPacket__9CClothObjPUiP15CTextureManager,
     0x00000000, (u_int)AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__9CClothObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)Tick__14CEulerClothObjf
 };
-/* 0x3bca04 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__23CEulerGlobalInteraction_s_bUseWorldWind[1] __asm__("_23CEulerGlobalInteraction$s_bUseWorldWind") = {
     0
 };
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3dc808 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc808[] = "16CCollisionObject";
+/* 0x3e2ac8 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e2ac8[5] = "\200\200\200\177";
+/* 0x3e2ad0 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e2ad0[5] = "\200\200\200\177";
+/* 0x3e2ad8 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e2ad8[1] = { 0x7f808080 };
+#else
 /* 0x3b6318 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b6318[] = "16CCollisionObject";
 /* 0x3bca08 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
@@ -67,3 +78,4 @@ char anon_3bca08[5] = "\200\200\200\177";
 char anon_3bca10[5] = "\200\200\200\177";
 /* 0x3bca18 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 u_int anon_3bca18[1] = { 0x7f808080 };
+#endif

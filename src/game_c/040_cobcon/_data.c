@@ -1,6 +1,7 @@
-/* Data of 040_cobcon.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 040_cobcon.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -11,30 +12,43 @@ extern u_int pCobjHeap[1];
 extern u_int pCobjHead[1];
 extern u_int pCobjTail[1];
 
-/* 0x3676d0 .data 128 B */
+/* .data 128 B */
 static u_int cobjFile[32] = {
+#if DW2_REGION >= DW2_REGION_US
+    0x00006ff0, 0x00000095, 0x00000000, 0x00000000,
+#else
     0x00006ff3, 0x00000094, 0x00000000, 0x00000000,
+#endif
     0x00005632, 0x00000042, 0x00000000, 0x00000000,
+#if DW2_REGION >= DW2_REGION_US
+    0x00009897, 0x000000d3, 0x00000000, 0x00000000,
+    0x0000a59c, 0x00000038, 0x00000000, 0x00000000,
+    0x000087ff, 0x0000005d, 0x00000000, 0x00000000,
+    0x00006321, 0x000000b9, 0x00000000, 0x00000000,
+    0x0000b12b, 0x00000080, 0x00000000, 0x00000000,
+    0x00007cb7, 0x00000089
+#else
     0x00009895, 0x000000d3, 0x00000000, 0x00000000,
     0x0000a59a, 0x00000038, 0x00000000, 0x00000000,
     0x000087ff, 0x0000005c, 0x00000000, 0x00000000,
     0x00006322, 0x000000bb, 0x00000000, 0x00000000,
     0x0000b129, 0x0000007f, 0x00000000, 0x00000000,
     0x00007cb8, 0x00000089
+#endif
 };
-/* 0x3bb978 .sdata 4 B */
+/* .sdata 4 B */
 u_int pCobjHeapHead[1] = {
     0
 };
-/* 0x3bb97c .sdata 4 B */
+/* .sdata 4 B */
 u_int pCobjHeap[1] = {
     0
 };
-/* 0x3bb980 .sdata 4 B */
+/* .sdata 4 B */
 u_int pCobjHead[1] = {
     0
 };
-/* 0x3bb984 .sdata 4 B */
+/* .sdata 4 B */
 u_int pCobjTail[1] = {
     0
 };

@@ -16,5 +16,13 @@
    "size": 4,
    "section": ".sdata"
   }
+ ],
+ "anonymous_us": [
+  {
+   "symbol": "anon_3e2a10",
+   "address": "0x3e2a10",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

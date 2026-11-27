@@ -1,11 +1,16 @@
-/* Data of 011_light.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 011_light.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+#if DW2_REGION >= DW2_REGION_US
+ *   gLocalLightColor+0x10: pointer to static group_buff of 017_minimap.c (+0xbcc0)
+#else
  *   gLocalLightColor+0x10: pointer to static gArrowBuf of 041_arrow.c (+0xab0)
+#endif
  */
 
 
@@ -25,7 +30,7 @@ static u_char Light_stgeffd[16];
 static u_char gLightInfo[96];
 static u_char gLocalLight[48];
 
-/* 0x3369c0 .data 384 B */
+/* .data 384 B */
 static u_int cof_buff[96] = {
     0x3f800000, 0x3f800000, 0x3f800000, 0x3f6b851f,
     0x3f6b851f, 0x3f6b851f, 0x3f51eb85, 0x3f428f5c,
@@ -52,44 +57,44 @@ static u_int cof_buff[96] = {
     0x3f8ccccd, 0x3f99999a, 0x3ee147ae, 0x3ee147ae,
     0x3eeb851f, 0x3f800000, 0x3f800000, 0x3f800000
 };
-/* 0x336b40 .data 28 B */
+/* .data 28 B */
 static u_int gLocalLightColor[7] = {
     0x00000080, 0x00008000, 0x00800000, 0x00008080,
     0x00404080, 0x00808080, 0x00f3f3f3
 };
-/* 0x336b60 .data 64 B */
+/* .data 64 B */
 u_int Light_cof[16] = {
     0
 };
-/* 0x336ba0 .data 64 B */
+/* .data 64 B */
 u_int NLMATRIX[16] = {
     0
 };
-/* 0x336be0 .data 64 B */
+/* .data 64 B */
 u_int NCMATRIX[16] = {
     0
 };
-/* 0x3bb768 .sdata 4 B */
+/* .sdata 4 B */
 u_int Stage_lightp[1] = {
     0
 };
-/* 0x3bb76c .sdata 4 B */
+/* .sdata 4 B */
 u_int Now_lightp[1] = {
     0
 };
-/* 0x3be540 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char Light_chara0[16];
-/* 0x3be550 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char Light_stage0[16];
-/* 0x3be560 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char Ambient[16];
-/* 0x3be570 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char Ambient_stage[16];
-/* 0x3be580 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char Light_stgeffc[16];
-/* 0x3be590 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char Light_stgeffd[16];
-/* 0x3be5a0 .bss 96 B, size from next symbol */
+/* .bss 96 B, size from next symbol */
 static u_char gLightInfo[96];
-/* 0x3be600 .bss 48 B, size from next symbol */
+/* .bss 48 B, size from next symbol */
 static u_char gLocalLight[48];

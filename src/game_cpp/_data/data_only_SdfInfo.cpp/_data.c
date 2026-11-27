@@ -1,6 +1,6 @@
-/* Data of data-only SdfInfo.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of data-only SdfInfo.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -10,7 +10,7 @@ extern u_int g_sdfModelInfo[174];
 extern u_int g_sdfMotionInfo[636];
 extern u_int g_sdfUserDataInfo[44];
 
-/* 0x39deb8 .data 456 B */
+/* .data 456 B */
 u_int g_sdfTexInfo[114] = {
     0x00000000, 0x000001d8, 0x000001d8, 0x00000105,
     0x000002dd, 0x0000000c, 0x000002e9, 0x00000028,
@@ -42,7 +42,7 @@ u_int g_sdfTexInfo[114] = {
     0x00000da5, 0x00000032, 0x00000dd7, 0x00000021,
     0x00000df8, 0x00000041
 };
-/* 0x39e080 .data 696 B */
+/* .data 696 B */
 u_int g_sdfModelInfo[174] = {
     0x00000e39, 0x00000058, 0x00000e91, 0x0000005e,
     0x00000eef, 0x00000052, 0x00000f41, 0x00000058,
@@ -89,7 +89,7 @@ u_int g_sdfModelInfo[174] = {
     0x00002446, 0x00000001, 0x00002447, 0x00000003,
     0x0000244a, 0x00000001
 };
-/* 0x39e338 .data 2544 B */
+/* .data 2544 B */
 u_int g_sdfMotionInfo[636] = {
     0x0000244b, 0x00000032, 0x0000247d, 0x00000006,
     0x00002483, 0x0000000b, 0x0000248e, 0x00000039,
@@ -251,7 +251,7 @@ u_int g_sdfMotionInfo[636] = {
     0x00003632, 0x00000001, 0x00003633, 0x00000001,
     0x00003634, 0x00000001, 0x00003635, 0x00000002
 };
-/* 0x39ed28 .data 176 B */
+/* .data 176 B */
 u_int g_sdfUserDataInfo[44] = {
     0x00003637, 0x00000002, 0x00003639, 0x00000002,
     0x0000363b, 0x00000001, 0x0000363c, 0x00000001,

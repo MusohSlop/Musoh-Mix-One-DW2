@@ -22,5 +22,19 @@
    "size": 5,
    "section": ".sdata"
   }
+ ],
+ "anonymous_us": [
+  {
+   "symbol": "anon_3e2970",
+   "address": "0x3e2970",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3e2978",
+   "address": "0x3e2978",
+   "size": 5,
+   "section": ".sdata"
+  }
  ]
 }

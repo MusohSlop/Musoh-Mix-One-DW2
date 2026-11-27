@@ -1,6 +1,7 @@
-/* Data of data-only effcttbl.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of data-only effcttbl.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -20,7 +21,7 @@ extern u_int vBgFireStq[512];
 extern u_int vBgFireLightStq[16];
 extern u_int vSparkColor[1];
 
-/* 0x39ede0 .data 128 B */
+/* .data 128 B */
 u_int vSpark[32] = {
     0xbf800000, 0xbf800000, 0x00000000, 0x3f800000,
     0x3f800000, 0xbf800000, 0x00000000, 0x3f800000,
@@ -31,14 +32,14 @@ u_int vSpark[32] = {
     0xc0400000, 0x40400000, 0x00000000, 0x3f800000,
     0x40400000, 0x40400000, 0x00000000, 0x3f800000
 };
-/* 0x39ee60 .data 64 B */
+/* .data 64 B */
 u_int vSmoke[16] = {
     0xc2480000, 0xc2480000, 0x00000000, 0x3f800000,
     0x42480000, 0xc2480000, 0x00000000, 0x3f800000,
     0xc2480000, 0x42480000, 0x00000000, 0x3f800000,
     0x42480000, 0x42480000, 0x00000000, 0x3f800000
 };
-/* 0x39eea0 .data 2048 B */
+/* .data 2048 B */
 u_int vSmokeStq[512] = {
     0x00000000, 0x00000000, 0x3f800000, 0x00000000,
     0x3e000000, 0x00000000, 0x3f800000, 0x00000000,
@@ -169,42 +170,42 @@ u_int vSmokeStq[512] = {
     0x3f600000, 0x3f800000, 0x3f800000, 0x00000000,
     0x3f800000, 0x3f800000, 0x3f800000
 };
-/* 0x39f6a0 .data 64 B */
+/* .data 64 B */
 u_int vDustStq[16] = {
     0x00000000, 0x00000000, 0x00000000, 0x3f800000,
     0x3f800000, 0x00000000, 0x00000000, 0x3f800000,
     0x00000000, 0x3f800000, 0x00000000, 0x3f800000,
     0x3f800000, 0x3f800000, 0x00000000, 0x3f800000
 };
-/* 0x39f6e0 .data 64 B */
+/* .data 64 B */
 u_int vDust[16] = {
     0xbf800000, 0xbf800000, 0x00000000, 0x3f800000,
     0x3f800000, 0xbf800000, 0x00000000, 0x3f800000,
     0xbf800000, 0x3f800000, 0x00000000, 0x3f800000,
     0x3f800000, 0x3f800000, 0x00000000, 0x3f800000
 };
-/* 0x39f720 .data 64 B */
+/* .data 64 B */
 u_int vPlane[16] = {
     0xc1a00000, 0xc1a00000, 0x00000000, 0x3f800000,
     0x41a00000, 0xc1a00000, 0x00000000, 0x3f800000,
     0xc1a00000, 0x41a00000, 0x00000000, 0x3f800000,
     0x41a00000, 0x41a00000, 0x00000000, 0x3f800000
 };
-/* 0x39f760 .data 64 B */
+/* .data 64 B */
 u_int vPlaneLight[16] = {
     0xc2700000, 0xc2700000, 0x00000000, 0x3f800000,
     0x42700000, 0xc2700000, 0x00000000, 0x3f800000,
     0xc2700000, 0x42700000, 0x00000000, 0x3f800000,
     0x42700000, 0x42700000, 0x00000000, 0x3f800000
 };
-/* 0x39f7a0 .data 64 B */
+/* .data 64 B */
 u_int vNormalStq[16] = {
     0x00000000, 0x00000000, 0x3f800000, 0x00000000,
     0x3f800000, 0x00000000, 0x3f800000, 0x00000000,
     0x00000000, 0x3f800000, 0x3f800000, 0x00000000,
     0x3f800000, 0x3f800000, 0x3f800000
 };
-/* 0x39f7e0 .data 1024 B */
+/* .data 1024 B */
 u_int vHitStq[256] = {
     0x00000000, 0x00000000, 0x3f800000, 0x00000000,
     0x3e000000, 0x00000000, 0x3f800000, 0x00000000,
@@ -271,7 +272,7 @@ u_int vHitStq[256] = {
     0x3f600000, 0x3f800000, 0x3f800000, 0x00000000,
     0x3f800000, 0x3f800000, 0x3f800000
 };
-/* 0x39fbe0 .data 128 B */
+/* .data 128 B */
 u_int vSunStq[32] = {
     0x00000000, 0x00000000, 0x3f800000, 0x00000000,
     0x3f000000, 0x00000000, 0x3f800000, 0x00000000,
@@ -282,7 +283,7 @@ u_int vSunStq[32] = {
     0x3f000000, 0x3f800000, 0x3f800000, 0x00000000,
     0x3f800000, 0x3f800000, 0x3f800000
 };
-/* 0x39fc60 .data 512 B */
+/* .data 512 B */
 u_int vFlareStq[128] = {
     0x3e800000, 0x00000000, 0x3f800000, 0x00000000,
     0x3f000000, 0x00000000, 0x3f800000, 0x00000000,
@@ -317,7 +318,7 @@ u_int vFlareStq[128] = {
     0x00000000, 0x3f000000, 0x3f800000, 0x00000000,
     0x3e800000, 0x3f000000, 0x3f800000
 };
-/* 0x39fe60 .data 2048 B */
+/* .data 2048 B */
 u_int vBgFireStq[512] = {
     0x00000000, 0x00000000, 0x3f800000, 0x00000000,
     0x3e000000, 0x00000000, 0x3f800000, 0x00000000,
@@ -448,18 +449,25 @@ u_int vBgFireStq[512] = {
     0x3f600000, 0x3f000000, 0x3f800000, 0x00000000,
     0x3f800000, 0x3f000000, 0x3f800000
 };
-/* 0x3a0660 .data 64 B */
+/* .data 64 B */
 u_int vBgFireLightStq[16] = {
     0x00000000, 0x3f000000, 0x3f800000, 0x00000000,
     0x3f000000, 0x3f000000, 0x3f800000, 0x00000000,
     0x00000000, 0x3f800000, 0x3f800000, 0x00000000,
     0x3f000000, 0x3f800000, 0x3f800000
 };
-/* 0x3bca20 .sdata 4 B */
+/* .sdata 4 B */
 u_int vSparkColor[1] = {
     0x40ffffff
 };
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3e2ae8 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e2ae8[5] = "\200\200\200\177";
+/* 0x3e2af0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e2af0[1] = { 0x7f808080 };
+#else
 /* 0x3bca28 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 char anon_3bca28[5] = "\200\200\200\177";
 /* 0x3bca30 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 u_int anon_3bca30[1] = { 0x7f808080 };
+#endif

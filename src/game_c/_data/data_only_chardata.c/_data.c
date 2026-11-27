@@ -1,6 +1,6 @@
-/* Data of data-only chardata.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of data-only chardata.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -9,11 +9,11 @@ extern u_char gHitPartID[];
 extern u_int gMotionModelID[24];
 extern u_int gCharaParam[2964];
 
-/* 0x3734b0 .data 7 B */
+/* .data 7 B */
 u_char gHitPartID[] = {
     0x20, 0x10, 0x10, 0x04, 0x04, 0x0a, 0x0b
 };
-/* 0x3734b8 .data 96 B */
+/* .data 96 B */
 u_int gMotionModelID[24] = {
     0x00000000, 0x00000001, 0x00000002, 0x00000003,
     0x00000004, 0x00000005, 0x00000006, 0x00000007,
@@ -22,7 +22,7 @@ u_int gMotionModelID[24] = {
     0x0000001c, 0x0000001c, 0x00000026, 0x0000001e,
     0x0000001c, 0x0000001c, 0x0000001c, 0x0000001c
 };
-/* 0x373520 .data 11856 B */
+/* .data 11856 B */
 u_int gCharaParam[2964] = {
     [8] = 0xc1600000, 0xc1800000, 0xc1a80000, 0x42800000,
     0x42000000, 0x42000000, 0x00000000, 0x00000000,

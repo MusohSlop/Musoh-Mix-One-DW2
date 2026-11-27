@@ -1,6 +1,6 @@
-/* Data of 315_tinfo2.cc (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 315_tinfo2.cc (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -55,24 +55,24 @@ extern const u_int sym__vt_19__builtin_type_info[4] __asm__("_vt$19__builtin_typ
 extern const u_int sym__vt_16__attr_type_info[4] __asm__("_vt$16__attr_type_info");
 extern const u_int sym__vt_19__pointer_type_info[4] __asm__("_vt$19__pointer_type_info");
 
-/* __tiv (.data, 8 B at 0x3a3dc0): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tix (.data, 8 B at 0x3a3dc8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __til (.data, 8 B at 0x3a3dd0): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tii (.data, 8 B at 0x3a3dd8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tis (.data, 8 B at 0x3a3de0): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tib (.data, 8 B at 0x3a3de8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tic (.data, 8 B at 0x3a3df0): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tiw (.data, 8 B at 0x3a3df8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tir (.data, 8 B at 0x3a3e00): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tid (.data, 8 B at 0x3a3e08): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tif (.data, 8 B at 0x3a3e10): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tiUi (.data, 8 B at 0x3a3e18): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tiUl (.data, 8 B at 0x3a3e20): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tiUx (.data, 8 B at 0x3a3e28): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tiUs (.data, 8 B at 0x3a3e30): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tiUc (.data, 8 B at 0x3a3e38): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __tiSc (.data, 8 B at 0x3a3e40): emitted by the compiler (C++ type_info node or exception frame table) */
-/* 0x3a3e48 .data 1144 B, size from next symbol */
+/* __tiv (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tix (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __til (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tii (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tis (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tib (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tic (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tiw (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tir (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tid (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tif (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tiUi (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tiUl (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tiUx (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tiUs (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tiUc (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __tiSc (.data, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* .data 1144 B, size from next symbol */
 u_int sym__GLOBAL__F_before__C9type_infoRC9type_info[286] __asm__("_GLOBAL_$F$before__C9type_infoRC9type_info") = {
     0x00000010, 0x00000000, 0x78010001, 0x001d0c40,
     0x001f4009, 0x0000001c, 0x00000018, (u_int)before__C9type_infoRC9type_info,
@@ -147,39 +147,39 @@ u_int sym__GLOBAL__F_before__C9type_infoRC9type_info[286] __asm__("_GLOBAL_$F$be
     0x0000001c, 0x00000404, 0x04100e00, 0x00000004,
     0x00024005
 };
-/* __FRAME_BEGIN__ (.data, 1144 B at 0x3a3e48): emitted by the compiler (C++ type_info node or exception frame table) */
-/* 0x3b9298 .rodata 16 B */
+/* __FRAME_BEGIN__ (.data, 1144 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* .rodata 16 B */
 const u_int sym__vt_17__array_type_info[4] __asm__("_vt$17__array_type_info") = {
     0x00000000, (u_int)__tf17__array_type_info, 0x00000000, (u_int)sym____17__array_type_info
 };
-/* 0x3b92a8 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_16__ptmd_type_info[4] __asm__("_vt$16__ptmd_type_info") = {
     0x00000000, (u_int)__tf16__ptmd_type_info, 0x00000000, (u_int)sym____16__ptmd_type_info
 };
-/* 0x3b92b8 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_16__ptmf_type_info[4] __asm__("_vt$16__ptmf_type_info") = {
     0x00000000, (u_int)__tf16__ptmf_type_info, 0x00000000, (u_int)sym____16__ptmf_type_info
 };
-/* 0x3b92c8 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_16__func_type_info[4] __asm__("_vt$16__func_type_info") = {
     0x00000000, (u_int)__tf16__func_type_info, 0x00000000, (u_int)sym____16__func_type_info
 };
-/* 0x3b92d8 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_19__builtin_type_info[4] __asm__("_vt$19__builtin_type_info") = {
     0x00000000, (u_int)__tf19__builtin_type_info, 0x00000000, (u_int)sym____19__builtin_type_info
 };
-/* 0x3b92e8 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_16__attr_type_info[4] __asm__("_vt$16__attr_type_info") = {
     0x00000000, (u_int)__tf16__attr_type_info, 0x00000000, (u_int)sym____16__attr_type_info
 };
-/* 0x3b92f8 .rodata 16 B */
+/* .rodata 16 B */
 const u_int sym__vt_19__pointer_type_info[4] __asm__("_vt$19__pointer_type_info") = {
     0x00000000, (u_int)__tf19__pointer_type_info, 0x00000000, (u_int)sym____19__pointer_type_info
 };
-/* __ti16__func_type_info (.bss, 12 B at 0x4748a8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti16__attr_type_info (.bss, 12 B at 0x4748b8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti16__ptmf_type_info (.bss, 12 B at 0x4748c8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti17__array_type_info (.bss, 12 B at 0x4748d8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti19__pointer_type_info (.bss, 12 B at 0x4748e8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti16__ptmd_type_info (.bss, 12 B at 0x4748f8): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti19__builtin_type_info (.bss, 12 B at 0x474908): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti16__func_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti16__attr_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti16__ptmf_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti17__array_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti19__pointer_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti16__ptmd_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti19__builtin_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */

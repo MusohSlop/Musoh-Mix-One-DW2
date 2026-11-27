@@ -1,6 +1,6 @@
-/* Data of 298_libgcc2.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 298_libgcc2.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -33,15 +33,15 @@ extern u_int __terminate_func[];
 static u_int get_eh_context[];
 extern u_int sym__GLOBAL__F___default_terminate[380] __asm__("_GLOBAL_$F$__default_terminate");
 
-/* 0x3a2ed4 .data 4 B */
+/* .data 4 B */
 u_int __terminate_func[] = {
     (u_int)__default_terminate
 };
-/* 0x3a2ed8 .data 4 B */
+/* .data 4 B */
 static u_int get_eh_context[] = {
     (u_int)eh_context_initialize
 };
-/* 0x3a2edc .data 1520 B, size from next symbol */
+/* .data 1520 B, size from next symbol */
 u_int sym__GLOBAL__F___default_terminate[380] __asm__("_GLOBAL_$F$__default_terminate") = {
     0x00000010, 0x00000000, 0x78010001, 0x001d0c40,
     0x001f4009, 0x0000001c, 0x00000018, (u_int)__default_terminate,
@@ -139,7 +139,7 @@ u_int sym__GLOBAL__F___default_terminate[380] __asm__("_GLOBAL_$F$__default_term
     0x00000404, 0x0409b700, 0x00000004, 0x04040ab6,
     0xb5000000, 0x0004040b, 0x0cb40000
 };
-/* __FRAME_BEGIN__ (.data, 1520 B at 0x3a2edc): emitted by the compiler (C++ type_info node or exception frame table) */
-/* eh.39 (.bss, 16 B at 0x471c18): function-local static, defined by its function source */
-/* initialized.40 (.bss, 8 B at 0x471c28): function-local static, defined by its function source */
-/* top_elt.41 (.bss, 8 B at 0x471c30): function-local static, defined by its function source */
+/* __FRAME_BEGIN__ (.data, 1520 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* eh.39 (.bss, 16 B): function-local static, defined by its function source */
+/* initialized.40 (.bss, 8 B): function-local static, defined by its function source */
+/* top_elt.41 (.bss, 8 B): function-local static, defined by its function source */

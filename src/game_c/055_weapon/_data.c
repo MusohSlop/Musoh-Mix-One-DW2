@@ -1,6 +1,6 @@
-/* Data of 055_weapon.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 055_weapon.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -16,12 +16,12 @@ extern u_int gWeaponTex0[2];
 extern u_int gLocusTex0[2];
 static u_char gAimingTarget[192];
 
-/* 0x372700 .data 24 B */
+/* .data 24 B */
 u_int gLocusColor[6] = {
     0x00ffc0c0, 0x00c0c0ff, 0x00c0ffc0, 0x00ffc0ff,
     0x00ffffc0, 0x00ffffc0
 };
-/* 0x372720 .data 1600 B */
+/* .data 1600 B */
 u_int gWeaponRange[400] = {
     0x423c0000, 0xc0a00000, 0xc0a00000, 0x43480000,
     0x41200000, 0x41200000, 0x00000000, 0x00000000,
@@ -124,7 +124,7 @@ u_int gWeaponRange[400] = {
     0x41500000, 0xc0000000, 0xc1900000, 0x42c60000,
     0x40800000, 0x41b80000
 };
-/* 0x372d60 .data 112 B */
+/* .data 112 B */
 static u_int gOriginalWeaponID[28] = {
     0x00000000, 0x00000001, 0x00000002, 0x00000003,
     0x00000004, 0x00000005, 0x00000006, 0x00000007,
@@ -134,7 +134,7 @@ static u_int gOriginalWeaponID[28] = {
     0x00000011, 0x00000011, 0x00000001, 0x00000012,
     0x00000017, 0x00000011, 0x00000015, 0x00000012
 };
-/* 0x372dd0 .data 400 B */
+/* .data 400 B */
 static u_int weapon_mdl_sec[100] = {
     0x00004735, 0x00000007, 0x00000000, 0x00000000,
     0x0000473c, 0x0000000b, 0x00000000, 0x00000000,
@@ -162,25 +162,25 @@ static u_int weapon_mdl_sec[100] = {
     0x000047c8, 0x00000006, 0x00000000, 0x00000000,
     0x000047ce, 0x00000002
 };
-/* 0x372f60 .data 16 B */
+/* .data 16 B */
 static u_int weapon_tim[4] = {
     0x0000470b, 0x00000021
 };
-/* 0x372f70 .data 16 B */
+/* .data 16 B */
 static u_int locus_tim[4] = {
     0x0000472c, 0x00000009
 };
-/* 0x372f80 .data 800 B */
+/* .data 800 B */
 u_int gModelWeapon[200] = {
     0
 };
-/* 0x3bc1d0 .sdata 8 B */
+/* .sdata 8 B */
 u_int gWeaponTex0[2] = {
     0
 };
-/* 0x3bc1d8 .sdata 8 B */
+/* .sdata 8 B */
 u_int gLocusTex0[2] = {
     0
 };
-/* 0x436200 .bss 192 B, size from next symbol */
+/* .bss 192 B, size from next symbol */
 static u_char gAimingTarget[192];

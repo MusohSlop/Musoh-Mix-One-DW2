@@ -1,6 +1,6 @@
-/* Data of 041_arrow.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 041_arrow.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -11,7 +11,7 @@ static u_char gArrowNowNum[4];
 static u_char gArrowBuf[3200];
 static u_char gArrowLW[8096];
 
-/* 0x367750 .data 2128 B */
+/* .data 2128 B */
 static u_int gArrowModel[532] = {
     [16] = 0x3f5a0008, 0x3f400000, 0x3f800000, 0x00000000,
     0xbe9db22d, 0xbe3645a2, 0x80000000, 0x3f800000,
@@ -140,7 +140,7 @@ static u_int gArrowModel[532] = {
     0x3f800000, 0x3f800000, 0x00000000, 0x00000000,
     0x3f800000, 0xc2e40000, 0x3f800000
 };
-/* 0x367fa0 .data 96 B */
+/* .data 96 B */
 static u_int gAtkDataArrow[24] = {
     0x00000000, 0x00004800, 0xff001e00, 0x00000000,
     0x00110014, 0x0c00001b, 0x00000000, 0x00000000,
@@ -149,9 +149,9 @@ static u_int gAtkDataArrow[24] = {
     0x00000000, 0x00004808, 0xff001400, 0x00000000,
     0x00110014, 0x0c00001b
 };
-/* 0x3bcddc .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char gArrowNowNum[4];
-/* 0x4035d0 .bss 3200 B, size from next symbol */
+/* .bss 3200 B, size from next symbol */
 static u_char gArrowBuf[3200];
-/* 0x404250 .bss 8096 B, size from next symbol */
+/* .bss 8096 B, size from next symbol */
 static u_char gArrowLW[8096];

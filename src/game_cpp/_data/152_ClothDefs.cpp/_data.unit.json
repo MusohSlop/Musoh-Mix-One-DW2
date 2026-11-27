@@ -63,5 +63,61 @@
    "size": 12,
    "section": ".rodata"
   }
+ ],
+ "anonymous_us": [
+  {
+   "symbol": "anon_3dcff8",
+   "address": "0x3dcff8",
+   "size": 20,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd010",
+   "address": "0x3dd010",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd028",
+   "address": "0x3dd028",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd038",
+   "address": "0x3dd038",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd048",
+   "address": "0x3dd048",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd058",
+   "address": "0x3dd058",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd070",
+   "address": "0x3dd070",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd080",
+   "address": "0x3dd080",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3dd090",
+   "address": "0x3dd090",
+   "size": 12,
+   "section": ".rodata"
+  }
  ]
 }

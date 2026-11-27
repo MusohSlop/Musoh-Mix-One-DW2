@@ -1,6 +1,6 @@
-/* Data of 273_ef_rem_pio2.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 273_ef_rem_pio2.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -18,7 +18,7 @@ static const u_int pio2_2t[1];
 static const u_int pio2_3[1];
 static const u_int pio2_3t[1];
 
-/* 0x3b7fc0 .rodata 792 B */
+/* .rodata 792 B */
 static const u_int two_over_pi[198] = {
     0x000000a2, 0x000000f9, 0x00000083, 0x0000006e,
     0x0000004e, 0x00000044, 0x00000015, 0x00000029,
@@ -71,7 +71,7 @@ static const u_int two_over_pi[198] = {
     0x00000060, 0x000000e2, 0x0000007b, 0x000000c0,
     0x0000008c, 0x0000006b
 };
-/* 0x3b82d8 .rodata 128 B */
+/* .rodata 128 B */
 static const u_int npio2_hw[32] = {
     0x3fc90f00, 0x40490f00, 0x4096cb00, 0x40c90f00,
     0x40fb5300, 0x4116cb00, 0x412fed00, 0x41490f00,
@@ -82,43 +82,43 @@ static const u_int npio2_hw[32] = {
     0x421d1400, 0x42235c00, 0x4229a500, 0x422fed00,
     0x42363600, 0x423c7e00, 0x4242c700, 0x42490f00
 };
-/* 0x3b8358 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int zero[1] = {
     0
 };
-/* 0x3b835c .rodata 4 B */
+/* .rodata 4 B */
 static const u_int half[1] = {
     0x3f000000
 };
-/* 0x3b8360 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int two8[1] = {
     0x43800000
 };
-/* 0x3b8364 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int invpio2[1] = {
     0x3f22f984
 };
-/* 0x3b8368 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int pio2_1[1] = {
     0x3fc90f80
 };
-/* 0x3b836c .rodata 4 B */
+/* .rodata 4 B */
 static const u_int pio2_1t[1] = {
     0x37354443
 };
-/* 0x3b8370 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int pio2_2[1] = {
     0x37354400
 };
-/* 0x3b8374 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int pio2_2t[1] = {
     0x2e85a308
 };
-/* 0x3b8378 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int pio2_3[1] = {
     0x2e85a300
 };
-/* 0x3b837c .rodata 4 B */
+/* .rodata 4 B */
 static const u_int pio2_3t[1] = {
     0x248d3132
 };

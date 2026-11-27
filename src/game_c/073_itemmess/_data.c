@@ -1,18 +1,23 @@
-/* Data of 073_itemmess.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 073_itemmess.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
 static u_int IMES_Tex[112];
+#if DW2_REGION >= DW2_REGION_US
+static u_int IMES_DispTable[100];
+#else
 static u_int IMES_DispTable[96];
+#endif
 static u_int IMES_InfoVert[32];
 static u_char IMES_InfoCash[4];
 static u_char IMES_InfoMan[96];
 static u_char IMES_InfoPkt[5088];
 
-/* 0x383890 .data 448 B */
+/* .data 448 B */
 static u_int IMES_Tex[112] = {
     0x00000000, 0x000000a0, 0x00000028, 0x00000010,
     0x00000028, 0x000000a0, 0x00000044, 0x00000010,
@@ -43,8 +48,13 @@ static u_int IMES_Tex[112] = {
     0x0000009c, 0x000000e0, 0x0000002c, 0x00000010,
     0x00000000, 0x000000a0, 0x00000000, 0x00000010
 };
-/* 0x383a50 .data 384 B */
+#if DW2_REGION >= DW2_REGION_US
+/* .data 400 B */
+static u_int IMES_DispTable[100] = {
+#else
+/* .data 384 B */
 static u_int IMES_DispTable[96] = {
+#endif
     0x00000000, 0x00000008, 0x0000000b, 0x0000000d,
     0x00000000, 0x00000008, 0x0000000b, 0x0000000e,
     0x00000000, 0x00000008, 0x0000000b, 0x0000000f,
@@ -70,7 +80,7 @@ static u_int IMES_DispTable[96] = {
     0x00000002, 0x0000000a, 0x0000000b, 0x00000016,
     0x00000009, 0x00000007, 0x0000000b, 0x0000001a
 };
-/* 0x383bd0 .data 128 B */
+/* .data 128 B */
 static u_int IMES_InfoVert[32] = {
     0x00000000, 0x00000000, 0x00000000, 0x3f800000,
     0x00000000, 0x41800000, 0x00000000, 0x3f800000,
@@ -81,9 +91,9 @@ static u_int IMES_InfoVert[32] = {
     0x00000000, 0x41800000, 0x00000000, 0x3f800000,
     0x00000000, 0x42000000, 0x00000000, 0x3f800000
 };
-/* 0x3bcec8 .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char IMES_InfoCash[4];
-/* 0x462cb0 .bss 96 B, size from next symbol */
+/* .bss 96 B, size from next symbol */
 static u_char IMES_InfoMan[96];
-/* 0x462d10 .bss 5088 B, size from next symbol */
+/* .bss 5088 B, size from next symbol */
 static u_char IMES_InfoPkt[5088];

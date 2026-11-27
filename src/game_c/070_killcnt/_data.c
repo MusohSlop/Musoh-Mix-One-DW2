@@ -1,6 +1,7 @@
-/* Data of 070_killcnt.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 070_killcnt.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -19,14 +20,27 @@ static u_int KComBackUp[1];
 static u_char KCntPkt[9600];
 static u_char KComPkt[4544];
 
-/* 0x382d50 .data 736 B */
+/* .data 736 B */
 static u_int KCntTexInfo[184] = {
+#if DW2_REGION >= DW2_REGION_US
+    0x00000214, 0x00000178, 0x00000180, 0x00000038,
+#else
     0x00000214, 0x00000178, 0x00000138, 0x00000068,
+#endif
     0x00000050, 0x00000038, 0x00000007, 0x00000001,
+#if DW2_REGION >= DW2_REGION_US
+    0x00000244, 0x00000174, 0x000001d0, 0x00000058,
+#else
     0x00000244, 0x00000178, 0x00000180, 0x00000020,
+#endif
     0x00000030, 0x00000020, 0x00000008, 0x00000001,
+#if DW2_REGION >= DW2_REGION_US
+    0x00000226, 0x00000195, 0x000001b0, 0x000000a8,
+    0x00000050, 0x00000010, 0x00000009, 0x00000001,
+#else
     0x00000226, 0x00000198, 0x000001b0, 0x000000a0,
     0x00000050, 0x0000000c, 0x00000009, 0x00000001,
+#endif
     0x000001a4, 0x00000164, 0x00000100, 0x000000d0,
     0x00000030, 0x00000030, 0x00000002, 0x00000001,
     0x000001a4, 0x00000164, 0x00000100, 0x000000d0,
@@ -68,24 +82,29 @@ static u_int KCntTexInfo[184] = {
     0x00000044, 0x00000090, 0x00000100, 0x000000d0,
     0x00000030, 0x00000030, 0x00000002, 0x00000001
 };
-/* 0x383030 .data 32 B */
+/* .data 32 B */
 static u_int KComTexInfoSprt[8] = {
+#if DW2_REGION >= DW2_REGION_US
+    0x00000070, 0x00000070, 0x00000180, 0x00000020,
+    0x00000050, 0x00000010, 0x0000000a, 0x00000001
+#else
     0x00000070, 0x00000070, 0x000000e0, 0x000000a0,
     0x00000020, 0x00000020, 0x0000000a, 0x00000001
+#endif
 };
-/* 0x383050 .data 32 B */
+/* .data 32 B */
 static u_int KComTexInfoGtex[8] = {
     0x00000018, 0x00000060, 0x00000100, 0x000000d0,
     0x00000030, 0x00000030, 0x00000002, 0x00000001
 };
-/* 0x383070 .data 64 B */
+/* .data 64 B */
 static u_int KComNumXYPos[16] = {
     0x00000018, 0x00000060, 0x00000048, 0x00000060,
     0x00000018, 0x00000090, 0x00000048, 0x00000090,
     0x00000040, 0x00000060, 0x00000070, 0x00000060,
     0x00000040, 0x00000090, 0x00000070, 0x00000090
 };
-/* 0x3830b0 .data 256 B */
+/* .data 256 B */
 static u_int KComNumColor[64] = {
     0x00000020, 0x00000020, 0x00000080, 0x00000080,
     0x00000020, 0x00000020, 0x00000080, 0x00000080,
@@ -104,31 +123,31 @@ static u_int KComNumColor[64] = {
     0x00000080, 0x00000080, 0x00000000, 0x00000080,
     0x00000080, 0x00000080, 0x00000000, 0x00000080
 };
-/* 0x3bc700 .sdata 4 B */
+/* .sdata 4 B */
 static u_int KCntTimer[1] = {
     0
 };
-/* 0x3bc704 .sdata 4 B */
+/* .sdata 4 B */
 static u_int KCntBackUp[1] = {
     0
 };
-/* 0x3bc708 .sdata 4 B */
+/* .sdata 4 B */
 static u_int KCntFlushTime[1] = {
     0
 };
-/* 0x3bc70c .sdata 4 B */
+/* .sdata 4 B */
 static u_int KCntFlushNum[1] = {
     0x00000032
 };
-/* 0x3bc710 .sdata 4 B */
+/* .sdata 4 B */
 static u_int KComTimer[1] = {
     0
 };
-/* 0x3bc714 .sdata 4 B */
+/* .sdata 4 B */
 static u_int KComBackUp[1] = {
     0
 };
-/* 0x44bb60 .bss 9600 B, size from next symbol */
+/* .bss 9600 B, size from next symbol */
 static u_char KCntPkt[9600];
-/* 0x44e0e0 .bss 4544 B, size from next symbol */
+/* .bss 4544 B, size from next symbol */
 static u_char KComPkt[4544];

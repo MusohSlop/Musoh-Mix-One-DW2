@@ -1,6 +1,7 @@
-/* Data of 149_EulerClothObj.h (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 149_EulerClothObj.h (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -10,14 +11,19 @@ extern u_char sym____17CEulerInteraction[] __asm__("_$_17CEulerInteraction");
 
 extern const u_int sym__vt_17CEulerInteraction[6] __asm__("_vt$17CEulerInteraction");
 
-/* 0x3b6330 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_17CEulerInteraction[6] __asm__("_vt$17CEulerInteraction") = {
     0x00000000, (u_int)__tf17CEulerInteraction, 0x00000000, (u_int)sym____17CEulerInteraction,
     0x00000000, (u_int)__pure_virtual
 };
-/* __ti23CEulerSpringInteraction (.bss, 12 B at 0x474778): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti23CEulerGlobalInteraction (.bss, 12 B at 0x474788): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti14CEulerClothObj (.bss, 12 B at 0x474798): emitted by the compiler (C++ type_info node or exception frame table) */
-/* __ti28CEulerFixedNormalInteraction (.bss, 12 B at 0x4747a8): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti23CEulerSpringInteraction (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti23CEulerGlobalInteraction (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti14CEulerClothObj (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti28CEulerFixedNormalInteraction (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3dc838 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3dc838[] = "bad_alloc";
+#else
 /* 0x3b6348 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3b6348[] = "bad_alloc";
+#endif

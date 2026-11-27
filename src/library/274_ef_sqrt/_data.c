@@ -1,6 +1,6 @@
-/* Data of 274_ef_sqrt.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 274_ef_sqrt.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -8,11 +8,11 @@ typedef unsigned char u_char;
 static const u_int one[1];
 static const u_int tiny[1];
 
-/* 0x3b8380 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int one[1] = {
     0x3f800000
 };
-/* 0x3b8384 .rodata 4 B */
+/* .rodata 4 B */
 static const u_int tiny[1] = {
     0x0da24260
 };

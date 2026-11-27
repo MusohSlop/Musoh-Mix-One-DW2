@@ -15,5 +15,13 @@
    "size": 10,
    "section": ".rodata"
   }
+ ],
+ "anonymous_us": [
+  {
+   "symbol": "anon_3df6f0",
+   "address": "0x3df6f0",
+   "size": 10,
+   "section": ".rodata"
+  }
  ]
 }

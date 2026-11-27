@@ -1,15 +1,29 @@
-/* Data of 112_Scene03.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 112_Scene03.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
+#if DW2_REGION >= DW2_REGION_US
+static u_int sym_pModelData_1632[1] __asm__("pModelData.1632");
+#else
 static u_int sym_pModelData_1635[1] __asm__("pModelData.1635");
+#endif
 
-/* 0x3bc8c4 .sdata 4 B */
+/* .sdata 4 B */
+#if DW2_REGION >= DW2_REGION_US
+static u_int sym_pModelData_1632[1] __asm__("pModelData.1632") = {
+#else
 static u_int sym_pModelData_1635[1] __asm__("pModelData.1635") = {
+#endif
     0
 };
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3e2990 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e2990[1] = { 0x7f808080 };
+#else
 /* 0x3bc8d0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 u_int anon_3bc8d0[1] = { 0x7f808080 };
+#endif

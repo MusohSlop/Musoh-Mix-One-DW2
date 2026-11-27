@@ -1,6 +1,6 @@
-/* Data of 062_evefctt.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 062_evefctt.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -9,7 +9,7 @@ static u_int _arnForcePos[40];
 static u_int _bUnlinkPillar[1];
 static u_char _pfPos[8];
 
-/* 0x379140 .data 160 B */
+/* .data 160 B */
 static u_int _arnForcePos[40] = {
     0xfffff298, 0xffffefdd, 0xfffff2ac, 0xfffff815,
     0xfffff287, 0x00000098, 0xfffff286, 0x000009e6,
@@ -22,9 +22,9 @@ static u_int _arnForcePos[40] = {
     0xffffdcc0, 0xffffefe0, 0xffffdcc1, 0xfffff81c,
     0xffffdcc5, 0x0000006d, 0xffffdcaf, 0x000009e4
 };
-/* 0x3bc378 .sdata 4 B */
+/* .sdata 4 B */
 static u_int _bUnlinkPillar[1] = {
     0
 };
-/* 0x3bceb0 .sbss 8 B, size from next symbol */
+/* .sbss 8 B, size from next symbol */
 static u_char _pfPos[8];

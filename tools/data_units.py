@@ -361,13 +361,14 @@ def draft(region, tu, out, loaded=None, small=8):
         if not defined_here(r):
             what = 'function-local static, defined by its function source' if r['function_static'] else \
                 'emitted by the compiler (C++ type_info node or exception frame table)'
-            lines.append(f'/* {r["name"]} ({r["section"]}, {r["size"]} B at {r["address"]:#x}): {what} */')
+            lines.append(f'/* {r["name"]} ({r["section"]}, {r["size"]} B): {what} */')
             continue
         ident, label = named[r['name']], cname(r['name'], used)[1]
         storage = '' if r['bind'] == 'global' else 'static '
         const = 'const ' if r['section'] == '.rodata' else ''
         size = r['size']
-        note = f'/* {r["address"]:#x} {r["section"]} {size} B{"" if r["size_from"] == "symtab" else ", size from next symbol"} */'
+        # No address in the note: it differs between regions and would split merged sources needlessly.
+        note = f'/* {r["section"]} {size} B{"" if r["size_from"] == "symtab" else ", size from next symbol"} */'
         if r['section'] in ('.bss', '.sbss'):
             if r['cls'] in ('common', 'scommon'):
                 lines.append(f'{note}\nu_char {ident}[{size}]{label};')
@@ -563,6 +564,83 @@ def draft_all(region, overwrite=False):
     print(f'{written} drafts written, {skipped} existing kept')
 
 
+def merge_regions(jp, us):
+    """One source for Japan and the US: lines both drafts share once, differing runs as
+    `#if DW2_REGION >= DW2_REGION_US` (US) / `#else` (Japan) / `#endif` (include/region.h chain)."""
+    import difflib
+    out, guarded = [], False
+    sm = difflib.SequenceMatcher(a=jp, b=us, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == 'equal':
+            out += jp[i1:i2]
+            continue
+        guarded = True
+        out.append('#if DW2_REGION >= DW2_REGION_US')
+        out += us[j1:j2]
+        if i2 > i1:
+            out.append('#else')
+            out += jp[i1:i2]
+        out.append('#endif')
+    return out, guarded
+
+
+def draft_regions(overwrite_flags=True):
+    """Draft every unit for Japan and the US and write the merged source plus its sidecar."""
+    import tempfile
+    loaded = {}
+    for region in ('jp', 'us'):
+        img, rows = inventory(region)
+        mark_orphans(region, rows)
+        loaded[region] = (img, rows)
+    tus = collections.OrderedDict()
+    for region in ('jp', 'us'):
+        for r in loaded[region][1]:
+            if r['section'] in SECTIONS and defined_here(r):
+                tus.setdefault(r['tu'], r['group'])
+        path = ANON_PATH.get(region, ROOT / f'config/regions/{region}/data_anonymous.json')
+        for a in (json.loads(path.read_text())['pieces'] if path.exists() else []):
+            tus.setdefault(a['tu'], a['group'])
+    tmp = Path(tempfile.mkdtemp(prefix='data_regions_'))
+    stats = collections.Counter()
+    for tu, group in tus.items():
+        d = unit_dir(tu, group)
+        d.mkdir(parents=True, exist_ok=True)
+        flags = unit_flags(d)
+        if '--small-data' not in flags and any(r['tu'] == tu and r['section'] in ('.sdata', '.sbss')
+                                               for reg in loaded for r in loaded[reg][1]):
+            flags += ['--small-data', '8']
+        g = int(flags[flags.index('--small-data') + 1]) if '--small-data' in flags else 8
+        texts = {}
+        for region in ('jp', 'us'):
+            rows = loaded[region][1]
+            has = any(r['tu'] == tu and r['section'] in SECTIONS and defined_here(r) for r in rows) or \
+                anonymous_for(region, tu)
+            if not has:
+                texts[region] = []
+                continue
+            f = tmp / f'{region}.c'
+            draft(region, tu, f, loaded[region], g)
+            lines = f.read_text().splitlines()
+            texts[region] = lines[3:]        # drop the three-line header comment (it names the region)
+        body, guarded = merge_regions(texts['jp'], texts['us'])
+        head = [f'/* Data of {tu} (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.',
+                ' * Pointer words are symbol references; replace the raw arrays with typed definitions',
+                ' * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */']
+        if guarded:
+            head.append('#include "region.h"')
+        (d / '_data.c').write_text('\n'.join(head + body) + '\n', newline='\n')
+        side = dict(tu=tu, compile=flags)
+        for region, key in (('jp', 'anonymous'), ('us', 'anonymous_us')):
+            anon = anonymous_for(region, tu)
+            if anon:
+                side[key] = [dict(symbol=x['symbol'], address=x['address'], size=x['size'], section=x['section'])
+                             for x in anon]
+        (d / '_data.unit.json').write_text(json.dumps(side, indent=1) + '\n', newline='\n')
+        stats['guarded' if guarded else 'same'] += 1
+        stats['jp only' if not texts['us'] else 'us only' if not texts['jp'] else 'both'] += 1
+    print(f'{len(tus)} units: {dict(stats)}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -576,6 +654,7 @@ def main():
     an = sub.add_parser('anonymous')
     an.add_argument('--region', default='jp')
     an.add_argument('--layout', required=True)
+    sub.add_parser('draft-regions')
     da = sub.add_parser('draft-all')
     da.add_argument('--region', default='jp')
     da.add_argument('--overwrite', action='store_true')
@@ -584,6 +663,8 @@ def main():
         cmd_inventory(a)
     elif a.cmd == 'anonymous':
         cmd_anonymous(a)
+    elif a.cmd == 'draft-regions':
+        draft_regions()
     elif a.cmd == 'draft-all':
         draft_all(a.region, a.overwrite)
     else:

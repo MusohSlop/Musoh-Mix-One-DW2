@@ -1,6 +1,7 @@
-/* Data of 168_SceneManager.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 168_SceneManager.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -33,19 +34,19 @@ extern u_int sym__13CSceneManager_m_pTexManager[1] __asm__("_13CSceneManager$m_p
 extern u_int sym__13CSceneManager_m_pLightManager[1] __asm__("_13CSceneManager$m_pLightManager");
 extern u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera");
 
-/* 0x3a0960 .data 2060 B */
+/* .data 2060 B */
 u_int sym__13CSceneManager_m_motionArray[515] __asm__("_13CSceneManager$m_motionArray") = {
     0
 };
-/* 0x3a1170 .data 2060 B */
+/* .data 2060 B */
 u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelArray") = {
     0
 };
-/* 0x3a1980 .data 2060 B */
+/* .data 2060 B */
 u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray") = {
     0
 };
-/* 0x3b6db0 .rodata 80 B */
+/* .rodata 80 B */
 const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager") = {
     0x00000000, (u_int)__tf13CSceneManager, 0x00000000, (u_int)sym____13CSceneManager,
     0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__13CSceneManagerss,
@@ -53,41 +54,48 @@ const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager") = {
     0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__13CSceneManager,
     0x00000000, (u_int)RenderScene__13CSceneManagerPUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager
 };
-/* 0x3b6e00 .rodata 24 B */
+/* .rodata 24 B */
 const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader") = {
     0x00000000, (u_int)__tf10CSdfReader, 0x00000000, (u_int)sym____10CSdfReader,
     0x00000000, (u_int)Clear__10CSdfReader
 };
-/* 0x3bca34 .sdata 4 B */
+/* .sdata 4 B */
 static u_int sym_nH_1050[1] __asm__("nH.1050") = {
     0x000000e0
 };
-/* 0x3bca38 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurrentTick") = {
     0
 };
-/* 0x3bca3c .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__13CSceneManager_m_pSceneReader[1] __asm__("_13CSceneManager$m_pSceneReader") = {
     0
 };
-/* 0x3bca40 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__13CSceneManager_m_pSpriteManager[1] __asm__("_13CSceneManager$m_pSpriteManager") = {
     0
 };
-/* 0x3bca44 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__13CSceneManager_m_pTexManager[1] __asm__("_13CSceneManager$m_pTexManager") = {
     0
 };
-/* 0x3bca48 .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__13CSceneManager_m_pLightManager[1] __asm__("_13CSceneManager$m_pLightManager") = {
     0
 };
-/* 0x3bca4c .sdata 4 B */
+/* .sdata 4 B */
 u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera") = {
     0
 };
-/* __ti13CSceneManager (.sbss, 8 B at 0x3bcf70): emitted by the compiler (C++ type_info node or exception frame table) */
+/* __ti13CSceneManager (.sbss, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
+#if DW2_REGION >= DW2_REGION_US
+/* 0x3dd30c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const u_int anon_3dd30c[] = { (u_int)__tf7CCamera };
+/* 0x3dd314 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const u_int anon_3dd314[] = { (u_int)sym____7CCamera };
+#else
 /* 0x3b6e1c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const u_int anon_3b6e1c[] = { (u_int)__tf7CCamera };
 /* 0x3b6e24 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const u_int anon_3b6e24[] = { (u_int)sym____7CCamera };
+#endif

@@ -1,6 +1,6 @@
-/* Data of 024_ddinit.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 024_ddinit.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -19,7 +19,7 @@ static u_int gFreeTexBuff[2];
 static u_int sym_head_size_192[1] __asm__("head_size.192");
 static u_int sym_one_clut_size_193[1] __asm__("one_clut_size.193");
 
-/* 0x3530e0 .data 624 B */
+/* .data 624 B */
 static u_int tim_file_sec[156] = {
     0x00000000, 0x00000022, 0x00000000, 0x00000000,
     0x00000022, 0x00000022, 0x00000000, 0x00000000,
@@ -61,7 +61,7 @@ static u_int tim_file_sec[156] = {
     0x00000544, 0x00000030, 0x00000000, 0x00000000,
     0x00000574, 0x00000030
 };
-/* 0x353350 .data 624 B */
+/* .data 624 B */
 static u_int model_file_sec[156] = {
     0x000005c8, 0x000000a4, 0x00000000, 0x00000000,
     0x0000066d, 0x0000009d, 0x00000000, 0x00000000,
@@ -103,7 +103,7 @@ static u_int model_file_sec[156] = {
     0x00001c21, 0x00000099, 0x00000000, 0x00000000,
     0x00001cbb, 0x00000087
 };
-/* 0x3535c0 .data 400 B */
+/* .data 400 B */
 static u_int motion_file_sec[100] = {
     0x000020db, 0x000000ff, 0x00000000, 0x00000000,
     0x000021dd, 0x00000101, 0x00000000, 0x00000000,
@@ -131,7 +131,7 @@ static u_int motion_file_sec[100] = {
     0x00003732, 0x00000106, 0x00000000, 0x00000000,
     0x0000383b, 0x00000034
 };
-/* 0x353750 .data 400 B */
+/* .data 400 B */
 static u_int mov_file_sec[100] = {
     0x000021da, 0x00000002, 0x00000c00, 0x00000000,
     0x000022de, 0x00000002, 0x00000c00, 0x00000000,
@@ -159,7 +159,7 @@ static u_int mov_file_sec[100] = {
     0x00003838, 0x00000002, 0x00000c00, 0x00000000,
     0x0000386f, 0x00000001, 0x00000400
 };
-/* 0x3538e0 .data 400 B */
+/* .data 400 B */
 static u_int atk_file_sec[100] = {
     0x000021dc, 0x00000001, 0x00000000, 0x00000000,
     0x000022e0, 0x00000001, 0x00000000, 0x00000000,
@@ -187,7 +187,7 @@ static u_int atk_file_sec[100] = {
     0x0000383a, 0x00000001, 0x00000000, 0x00000000,
     0x00003870, 0x00000001
 };
-/* 0x353a70 .data 448 B */
+/* .data 448 B */
 static u_int player_motion_file[112] = {
     0x00001e6f, 0x0000001c, 0x00000000, 0x00000000,
     0x00001e8b, 0x00000020, 0x00000000, 0x00000000,
@@ -218,7 +218,7 @@ static u_int player_motion_file[112] = {
     0x000020ae, 0x00000014, 0x00000000, 0x00000000,
     0x000020c2, 0x00000019
 };
-/* 0x353c30 .data 608 B */
+/* .data 608 B */
 static u_int gStageMotionTable[152] = {
     0x0000000e, 0x00000010, 0x00000011, 0x00000012,
     0x00000014, 0x00000015, 0x00000016, 0x00000017,
@@ -259,7 +259,7 @@ static u_int gStageMotionTable[152] = {
     0x00000004, 0x00000005, 0x00000000, 0x00000001,
     0x00000002, 0x0000000a, 0xffffffff
 };
-/* 0x353e90 .data 736 B */
+/* .data 736 B */
 static u_int gStageModelTable[184] = {
     0x0000001c, 0x0000001d, 0x0000001f, 0x00000020,
     0x00000021, 0x00000022, 0x00000023, 0x00000024,
@@ -308,24 +308,24 @@ static u_int gStageModelTable[184] = {
     0x0000000e, 0x00000013, 0x00000014, 0x00000015,
     0x00000016, 0x00000017, 0x0000001a, 0xffffffff
 };
-/* 0x354170 .data 32 B */
+/* .data 32 B */
 static u_int gReadClutType[8] = {
     0x00000000, 0x00000000, 0x00000001, 0x00000002,
     0x00000003, 0x00000003, 0x00000004, 0x00000002
 };
-/* 0x3bb7e0 .sdata 4 B */
+/* .sdata 4 B */
 static u_int gPlayerMotion[1] = {
     0
 };
-/* 0x3bb7e8 .sdata 8 B */
+/* .sdata 8 B */
 static u_int gFreeTexBuff[2] = {
     0
 };
-/* 0x3bb7f0 .sdata 4 B */
+/* .sdata 4 B */
 static u_int sym_head_size_192[1] __asm__("head_size.192") = {
     0x00000014
 };
-/* 0x3bb7f4 .sdata 4 B */
+/* .sdata 4 B */
 static u_int sym_one_clut_size_193[1] __asm__("one_clut_size.193") = {
     0x00001800
 };

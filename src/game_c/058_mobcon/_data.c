@@ -1,6 +1,6 @@
-/* Data of 058_mobcon.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 058_mobcon.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -48,19 +48,19 @@ static u_char fragPotTableState[8];
 static u_char fragBoxTableState[8];
 static u_char rockSeTable[16];
 
-/* 0x376400 .data 48 B */
+/* .data 48 B */
 static u_int MoveMobjAct[12] = {
     (u_int)SetRevolvingDoorCW, (u_int)SetRevolvingDoorCC, (u_int)SetSlidingDoorH, (u_int)SetSlidingDoorV,
     (u_int)SetBridge, (u_int)SetFallenMobj, (u_int)SetUpDownMobj, (u_int)SetBrokenMobj,
     (u_int)SetConnectedMobj, (u_int)SetAppearance, (u_int)SetDisappearance, (u_int)SetMoving
 };
-/* 0x376430 .data 48 B */
+/* .data 48 B */
 static u_int MoveMobjPreAct[12] = {
     (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)MobjNoAct,
     (u_int)MobjNoAct, (u_int)SetFallenMobjPre, (u_int)MobjNoAct, (u_int)MobjNoAct,
     (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)SetMovingPre
 };
-/* 0x376460 .data 80 B */
+/* .data 80 B */
 static u_int fragRockAc[20] = {
     0x40933333, 0xc1200000, 0x400ccccd, 0x00000000,
     0x40f33333, 0xc1200000, 0x40800000, 0x00000000,
@@ -68,7 +68,7 @@ static u_int fragRockAc[20] = {
     0xc0f9999a, 0xc1200000, 0x40333333, 0x00000000,
     0x400ccccd, 0xc1200000, 0x40e00000
 };
-/* 0x3764b0 .data 80 B */
+/* .data 80 B */
 static u_int fragRockOffset[20] = {
     0x41bc0000, 0x41a4cccd, 0x41333333, 0x3f800000,
     0x421a0000, 0x4114cccd, 0x41a00000, 0x3f800000,
@@ -76,7 +76,7 @@ static u_int fragRockOffset[20] = {
     0xc21e0000, 0x3fa66666, 0x4169999a, 0x3f800000,
     0x413ccccd, 0xc0d00000, 0x420c0000, 0x3f800000
 };
-/* 0x376500 .data 80 B */
+/* .data 80 B */
 static u_int fragRockRot[20] = {
     0xbd56774f, 0x00000000, 0x3debe9a4, 0x00000000,
     0xbdd6774f, 0x00000000, 0x3e4bbe24, 0x00000000,
@@ -84,7 +84,7 @@ static u_int fragRockRot[20] = {
     0xbd962051, 0x00000000, 0xbe4bbe24, 0x00000000,
     0xbe364bd0, 0x00000000, 0x3d56774f
 };
-/* 0x376550 .data 256 B */
+/* .data 256 B */
 static u_int fragBoxAc[64] = {
     0x00000000, 0xc11b3333, 0xbff33333, 0x00000000,
     0x3e99999a, 0xc0b33333, 0xc0200000, 0x00000000,
@@ -103,7 +103,7 @@ static u_int fragBoxAc[64] = {
     0xc0133333, 0xc119999a, 0x00000000, 0x00000000,
     0x00000000, 0xc11b3333, 0x3fc00000
 };
-/* 0x376650 .data 256 B */
+/* .data 256 B */
 static u_int fragBoxRot[64] = {
     0x3dab92a6, 0x00000000, 0x00000000, 0x00000000,
     0x3e00adfd, 0x00000000, 0x00000000, 0x00000000,
@@ -122,7 +122,7 @@ static u_int fragBoxRot[64] = {
     0x80000000, 0x00000000, 0xbdebe9a4, 0x00000000,
     0xbd962051
 };
-/* 0x376750 .data 256 B */
+/* .data 256 B */
 static u_int fragBoxOffset[64] = {
     0xbf800000, 0xc2c20000, 0xc218cccd, 0x3f800000,
     0x40d66666, 0xc2626666, 0xc2480000, 0x3f800000,
@@ -141,7 +141,7 @@ static u_int fragBoxOffset[64] = {
     0xc23acccd, 0xc2c00000, 0x00000000, 0x3f800000,
     0xbecccccd, 0xc2c33333, 0x41f4cccd, 0x3f800000
 };
-/* 0x376850 .data 128 B */
+/* .data 128 B */
 static u_int fragPotAc[32] = {
     0xc0000000, 0xc0a00000, 0xbf800000, 0x00000000,
     0xbf800000, 0xc1000000, 0xc0400000, 0x00000000,
@@ -152,7 +152,7 @@ static u_int fragPotAc[32] = {
     0xc0200000, 0xc1000000, 0x40000000, 0x00000000,
     0xbf000000, 0xc0400000, 0x40200000
 };
-/* 0x3768d0 .data 128 B */
+/* .data 128 B */
 static u_int fragPotOffset[32] = {
     0xc1f00000, 0xc2340000, 0xc12ccccd, 0x3f800000,
     0xc14b3333, 0xc2a76666, 0xc1cf3333, 0x3f800000,
@@ -163,7 +163,7 @@ static u_int fragPotOffset[32] = {
     0xc181999a, 0xc29e999a, 0x41ae6666, 0x3f800000,
     0xc0c00000, 0xc1d0cccd, 0x41accccd, 0x3f800000
 };
-/* 0x376950 .data 128 B */
+/* .data 128 B */
 static u_int fragPotRot[32] = {
     0x3dd6774f, 0x00000000, 0xbdd6774f, 0x00000000,
     0x3e20d97b, 0x00000000, 0xbdd6774f, 0x00000000,
@@ -174,49 +174,49 @@ static u_int fragPotRot[32] = {
     0xbdd6774f, 0x00000000, 0xbdd6774f, 0x00000000,
     0xbdd6774f, 0x00000000, 0xbd56774f
 };
-/* 0x3769d0 .data 16 B */
+/* .data 16 B */
 u_int nullVector[4] = {
     0x00000000, 0x00000000, 0x00000000, 0x3f800000
 };
-/* 0x3bc1e8 .sdata 4 B */
+/* .sdata 4 B */
 u_int shipSpeed[1] = {
     0
 };
-/* 0x3bc1ec .sdata 4 B */
+/* .sdata 4 B */
 static u_int pMovingMobj[1] = {
     0
 };
-/* 0x3bc1f0 .sdata 4 B */
+/* .sdata 4 B */
 u_int pMobjHead[1] = {
     0
 };
-/* 0x3bc1f4 .sdata 4 B */
+/* .sdata 4 B */
 u_int pMobjTail[1] = {
     0
 };
-/* 0x3bc1f8 .sdata 4 B */
+/* .sdata 4 B */
 u_int pBobjHead[1] = {
     0
 };
-/* 0x3bc1fc .sdata 4 B */
+/* .sdata 4 B */
 u_int pBobjTail[1] = {
     0
 };
-/* 0x3bce70 .sbss 8 B, size from next symbol */
+/* .sbss 8 B, size from next symbol */
 static u_char eventTable[8];
-/* 0x3bce78 .sbss 4 B, size from next symbol */
+/* .sbss 4 B, size from next symbol */
 static u_char eventInitFlag[4];
-/* 0x3bce7c .sbss 1 B, size from next symbol */
+/* .sbss 1 B, size from next symbol */
 static u_char fragRockTable[1];
-/* 0x3bce7d .sbss 1 B, size from next symbol */
+/* .sbss 1 B, size from next symbol */
 static u_char fragPotTable[1];
-/* 0x3bce7e .sbss 2 B, size from next symbol */
+/* .sbss 2 B, size from next symbol */
 static u_char fragBoxTable[2];
-/* 0x3bce80 .sbss 8 B, size from next symbol */
+/* .sbss 8 B, size from next symbol */
 static u_char fragRockTableState[8];
-/* 0x3bce88 .sbss 8 B, size from next symbol */
+/* .sbss 8 B, size from next symbol */
 static u_char fragPotTableState[8];
-/* 0x3bce90 .sbss 8 B, size from next symbol */
+/* .sbss 8 B, size from next symbol */
 static u_char fragBoxTableState[8];
-/* 0x4362c0 .bss 16 B, size from next symbol */
+/* .bss 16 B, size from next symbol */
 static u_char rockSeTable[16];

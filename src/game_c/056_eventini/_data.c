@@ -1,6 +1,6 @@
-/* Data of 056_eventini.c (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 056_eventini.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -9,7 +9,7 @@ static u_int event_motion_sec[64];
 static u_int event_mov_sec[64];
 extern u_int gEventMotion[4];
 
-/* 0x3732a0 .data 256 B */
+/* .data 256 B */
 static u_int event_motion_sec[64] = {
     0x00003a1e, 0x00000049, 0x000245e0, 0x00000000,
     0x00004056, 0x000000b2, 0x00058f10, 0x00000000,
@@ -28,7 +28,7 @@ static u_int event_motion_sec[64] = {
     0x00003f98, 0x000000bd, 0x0005e590, 0x00000000,
     0x0000462e, 0x000000dc, 0x0006dac0
 };
-/* 0x3733a0 .data 256 B */
+/* .data 256 B */
 static u_int event_mov_sec[64] = {
     0x00003a67, 0x00000001, 0x000006d0, 0x00000000,
     0x00004108, 0x00000001, 0x000006d0, 0x00000000,
@@ -47,7 +47,7 @@ static u_int event_mov_sec[64] = {
     0x00004055, 0x00000001, 0x000006d0, 0x00000000,
     0x0000470a, 0x00000001, 0x000006d0
 };
-/* 0x3734a0 .data 16 B */
+/* .data 16 B */
 u_int gEventMotion[4] = {
     0
 };
