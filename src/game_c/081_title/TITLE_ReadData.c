@@ -3,7 +3,7 @@
  * texture (TitleCont2Tex0, sector 0xe5c7) is read into [17]. */
 /* EU (SLES_500.57): other sectors again, and the start plate is 17 sectors long. */
 #if DW2_REGION >= DW2_REGION_EU
-#define RD_SEC(jp, us, eu) DW2_FRDE_SECTOR(eu)
+#define RD_SEC(jp, us, eu) DW2_SECTOR(eu)
 #define RD_PAL 18
 #define RD_START_LEN 17
 #elif DW2_REGION >= DW2_REGION_US

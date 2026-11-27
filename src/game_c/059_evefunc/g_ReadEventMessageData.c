@@ -19,8 +19,8 @@
 #if DW2_REGION >= DW2_REGION_EU
 #undef EVE_MESSAGE_SECTOR
 #undef EVE_MESSAGE2_SECTOR
-#define EVE_MESSAGE_SECTOR DW2_FRDE_SECTOR(0xe4d4)
-#define EVE_MESSAGE2_SECTOR DW2_FRDE_SECTOR(0xe4db)
+#define EVE_MESSAGE_SECTOR DW2_SECTOR(0xe4d4)
+#define EVE_MESSAGE2_SECTOR DW2_SECTOR(0xe4db)
 #endif
 typedef unsigned long long u64;
 extern unsigned char *brbuf;

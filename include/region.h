@@ -52,15 +52,15 @@
 #define PAL_SCALE(x) (x)
 #endif
 
-/* DW2_FRDE_SECTOR(s): a European disc sector s as the French and German discs have it. Their translated files
-   sit ahead of the late game data, so those files start 0xf2c (France) / 0xe44 (Germany) sectors later
-   (measured on the event message, title, ending logo and still files). Plain s in every other region. */
+/* A CD sector number as the European build stores it, n, for France and Germany: their discs hold the same files
+   further on, at Europe's sector + 0xf2c (SLES_500.58) and + 0xe44 (SLES_500.59). Plain n everywhere else, so it
+   only belongs inside the EU side of a guard, around a value the French and German executables show shifted. */
 #if DW2_REGION == DW2_REGION_FR
-#define DW2_FRDE_SECTOR(s) ((s) + 0xf2c)
+#define DW2_SECTOR(n) ((n) + 0xf2c)
 #elif DW2_REGION == DW2_REGION_DE
-#define DW2_FRDE_SECTOR(s) ((s) + 0xe44)
+#define DW2_SECTOR(n) ((n) + 0xe44)
 #else
-#define DW2_FRDE_SECTOR(s) (s)
+#define DW2_SECTOR(n) (n)
 #endif
 
 #endif
