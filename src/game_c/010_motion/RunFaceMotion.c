@@ -46,12 +46,20 @@ void RunFaceMotion(FaceMotionModel *model)
             int *data = face->data;
             int first = face->first;
             int last = face->last;
+#if DW2_REGION >= DW2_REGION_EU
+            float step;
+#endif
 
             if (frame < 0.0f) {
                 if (interpolated == 0) {
                     set_interpolate_motion(data, model, first, last, 0, rate);
                     done = 1;
                 }
+#if DW2_REGION >= DW2_REGION_EU
+                step = MOTION_FRAME_STEP;
+                if (-frame < step)
+                    step = -frame;
+#endif
                 {
                     int index = first;
                     int component;
@@ -63,11 +71,11 @@ void RunFaceMotion(FaceMotionModel *model)
                         next = bone + 1;
                         for (p = bone->rot; component < 3; p++) {
                             if ((bone->mask >> (component++ + 3)) & 1)
-                                *p += ee_div_s(p[8] - *p, -frame);
+                                *p += ee_div_s(MOTION_STEP_MUL(p[8] - *p, step), -frame);
                         }
                         for (component = 0, q = bone->trans; component < 3; q++) {
                             if ((bone->mask >> component++) & 1)
-                                *q += ee_div_s(q[8] - *q, -frame);
+                                *q += ee_div_s(MOTION_STEP_MUL(q[8] - *q, step), -frame);
                         }
                         bone->dirty = 0;
                         bone = next;
@@ -78,7 +86,7 @@ void RunFaceMotion(FaceMotionModel *model)
             }
             if (done)
                 face->interpolated = 1;
-            face->frame += 1.0f;
+            face->frame += MOTION_FRAME_STEP;
         }
         i = next_index;
     }
