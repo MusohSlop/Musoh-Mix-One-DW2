@@ -4,7 +4,9 @@
   "bindings": null,
   "functions": [],
   "functions_us": ["0x21cf70"],
+  "functions_eu": ["0x21ce88"],
   "tier": "exact",
   "state": "exact",
-  "us_only": "US-only unit (SLUS_200.79 0x21cf70): restores the player's kind/type/power from the gstatus2 suspend block; init_player_for_algo's profile"
+  "us_only": "US-only unit (SLUS_200.79 0x21cf70): restores the player's kind/type/power from the gstatus2 suspend block; init_player_for_algo's profile",
+  "eu_s3b": "EU: US body unchanged, then three plain clamps (kind/type >255 -> 255, power >400 -> 400) on maindata; flow drops the dead first type/power stores, the kind store survives the char loads"
 }
