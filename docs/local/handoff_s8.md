@@ -46,3 +46,12 @@ Main merged bc9ad96b + headers (613d944f); 2018f62a in eu2 proof; 109c0a96 OMake
 Causes: 047 work area grows (OC_OFS map, packets 754 -> 1150), 50 Hz counts (OC_FR, inclusive loops OC_FR(n)+1), PAL y,
 254_videodec PlayMovWork sizes; killcnt timers not x5/6. Gate on 6e286d1e: SetMovingPre (main's) unsupported options;
 ORecordKPuts/ORecordKPutsEria "proof says not checked" - asked main.
+
+FR/DE round (11-27 04:25Z-06:00Z, worked directly, no helpers past 80% usage): tip 0df32f52.
+DE 40/40, FR 36/40 in rtry. Open FR: draw_charsel (regs, score 7), pad_charsel (confirm block placed before the
+side-select chain in FR), set_charsel (scheduling, 73), set_pc_pos (FR float multiply from .lit4 at -27792(gp)).
+Causes: csel/ssel work areas (CSEL_PKT_OFS, font packet counts per region), glyph width 24/32 (OC_GW), sectors
+(DW2_SECTOR), FR/DE strings (octal escapes for accented bytes; section_ranges when strings land in two places),
+bgmtest_title rows 45. Tools: scratchpad/frde/rd.py (A=eu B=fr diff), nd.sh (register-masked), refmap.py (EU data
+refs -> FR/DE section offsets by alignment; needs GPA/GPB: eu 3eba70, fr 3ed270, de 3ed070), octr2.py (struct map).
+Note: grep -v "MATCH *$" also hides MISMATCH lines; count MATCH/MISMATCH explicitly.
