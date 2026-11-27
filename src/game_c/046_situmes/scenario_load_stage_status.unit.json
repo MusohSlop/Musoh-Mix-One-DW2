@@ -22,5 +22,13 @@
  "state": "exact",
  "us_only": "US-only unit: switch on maindata.mode with a jump table at US 0x3d1200 (.rodata+0x5800, bindings_us from lui 0x3d/addiu 0x1200); scenario_open_door_init's profile; the callees need their void prototypes (059_evefunc.h): an implicit int g_EventShowObject makes the call set v0 and moves the loop compare slti v0 -> v1",
  "bindings_us": "src/game_c/046_situmes/scenario_load_stage_status.bindings_us.json",
- "bindings_eu": "src/game_c/046_situmes/scenario_load_stage_status.bindings_eu.json"
+ "bindings_eu": "src/game_c/046_situmes/scenario_load_stage_status.bindings_eu.json",
+ "functions_fr": [
+  "0x267d38"
+ ],
+ "functions_de": [
+  "0x267d38"
+ ],
+ "bindings_fr": "src/game_c/046_situmes/scenario_load_stage_status.bindings_fr.json",
+ "bindings_de": "src/game_c/046_situmes/scenario_load_stage_status.bindings_de.json"
 }

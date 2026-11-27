@@ -20,5 +20,11 @@
  ],
  "tier": "exact",
  "state": "exact",
- "us_only": "US-only unit: moving_cut_disposal; Bri_set's types and profile"
+ "us_only": "US-only unit: moving_cut_disposal; Bri_set's types and profile",
+ "functions_fr": [
+  "0x2a9f78"
+ ],
+ "functions_de": [
+  "0x2a9de0"
+ ]
 }
