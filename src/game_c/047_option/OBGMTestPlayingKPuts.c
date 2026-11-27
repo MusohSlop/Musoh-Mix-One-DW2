@@ -1,6 +1,6 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
-extern struct {char pad[0x38db0];int track,other,text[3];} *ocp;
+extern struct {char pad[OC_OFS(0x38db0)];int track,other,text[3];} *ocp;
 extern char bgmtest_title[19][OC_BGM_TITLE];
 extern const char *bgmplay_msg[19];
 extern void KWindowSize(int,int),KWindowMCol(int),KWindowSetCentering(int),KWindowMojiSize(OC_MOJI_PARAMS),KPutsPlconClear(int),KWindowFCol(int),KWindowPos(int,int),KPutsCaution(int,int);

@@ -26,7 +26,7 @@ enum {
     OPTION_MENU_END = 76,
     OPTION_LINE_SHAPES = 16,
     OPTION_LINE_COUNT = 24,
-    OPTION_MESSAGE_COUNT = 754
+    OPTION_MESSAGE_COUNT = OC_PACKETS
 };
 
 typedef struct {
@@ -69,7 +69,7 @@ typedef struct {
 
 static __inline__ OptionMessage *OMsgNode(int index)
 {
-    return ((OptionMessageList *)(ocp + (0x38eec + OC_GROW)))[index].head;
+    return ((OptionMessageList *)(ocp+OC_OFS(0x38eec + OC_GROW)))[index].head;
 }
 
 extern OStage ost[OPTION_MENU_COUNT];
@@ -89,7 +89,7 @@ extern void KPutsStandard(void);
 extern void OBGMTestKPutsEria(int);
 extern void Ls5Make(int, unsigned int, int, int, int, int, int, int, int, int, int, int, int);
 
-#define OMSG(item) OMsg2Vifgt(0, omenu[(item)->msg], (item)->font_size, (item)->font, (item)->x, (item)->y, 0, 1, (item)->msg + 97, 114)
+#define OMSG(item) OMsg2Vifgt(0, omenu[(item)->msg], (item)->font_size, (item)->font, (item)->x, (item)->y, 0, 1, (item)->msg + 97, OC_POOL_SPLIT)
 
 void OptionInit(u32 mode)
 {
@@ -123,18 +123,18 @@ void OptionInit(u32 mode)
         }
     }
 
-    OMsg2Vifgt(0, omenu[55], 0, 0, 48, 368, 0, 1, 152, 114);
-    OMsg2Vifgt(0, omenu[56], 2, 0, 216, 368, 0, 1, 153, 114);
-    OMsg2Vifgt(0, omenu[57], 2, 0, 216, 368, 0, 1, 154, 114);
-    OMsg2Vifgt(0, omenu[58], 2, 0, 216, 368, 0, 1, 155, 114);
-    OMsg2Vifgt(0, omenu[59], 2, 0, 216, 368, 0, 1, 156, 114);
-    OMsg2Vifgt(0, omenu[60], 2, 0, 216, 368, 0, 1, 157, 114);
-    OMsg2Vifgt(0, omenu[61], 0, 0, 216, 368, 0, 1, 158, 114);
+    OMsg2Vifgt(0, omenu[55], 0, 0, 48, 368, 0, 1, 152, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[56], 2, 0, 216, 368, 0, 1, 153, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[57], 2, 0, 216, 368, 0, 1, 154, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[58], 2, 0, 216, 368, 0, 1, 155, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[59], 2, 0, 216, 368, 0, 1, 156, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[60], 2, 0, 216, 368, 0, 1, 157, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[61], 0, 0, 216, 368, 0, 1, 158, OC_POOL_SPLIT);
     for (i = 62; i < 73; i++)
-        OMsg2Vifgt(0, omenu[i], 1, 2, 112, 86, 0, 1, i + 97, 114);
-    OMsg2Vifgt(0, omenu[73], 1, 2, 496, 308, 0, 1, 170, 114);
-    OMsg2Vifgt(0, omenu[74], 0, 2, 48, 142, 0, 1, 171, 114);
-    OMsg2Vifgt(0, omenu[75], 0, 0, 176, 366, 0, 1, 172, 114);
+        OMsg2Vifgt(0, omenu[i], 1, 2, 112, 86, 0, 1, i + 97, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[73], 1, 2, 496, 308, 0, 1, 170, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[74], 0, 2, 48, 142, 0, 1, 171, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[75], 0, 0, 176, 366, 0, 1, 172, OC_POOL_SPLIT);
 
     InpYnReset();
     KPutsSeatClearFast();

@@ -48,7 +48,7 @@ typedef struct OptionPacket {
 
 typedef struct OptionWork {
     unsigned char header[0x140];
-    OptionPacket packets[2][754];
+    OptionPacket packets[2][OC_PACKETS];
     unsigned char gap[0x38d7c - 0x35180];
     int menu;
     int next_menu;

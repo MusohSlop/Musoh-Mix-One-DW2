@@ -62,6 +62,6 @@ void ItemResultSERVICE_UP(int amount, unsigned char *actor)
 }
 void OptionScreenAdjustCommonPut(void *context)
 {
-    OCommandMsgOnOff(context, *(int *)(ocp + 0x38d7c),
-                    *(int *)(ocp + 0x38d84), 1, 0);
+    OCommandMsgOnOff(context, *(int *)(ocp+OC_OFS(0x38d7c)),
+                    *(int *)(ocp+OC_OFS(0x38d84)), 1, 0);
 }

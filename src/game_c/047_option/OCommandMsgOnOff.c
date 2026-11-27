@@ -33,13 +33,13 @@ typedef struct Packet {
 
 typedef struct Option {
     unsigned char header[0x140];
-    Packet packets[2][754];
+    Packet packets[2][OC_PACKETS];
     unsigned char gap[0x38db0 - 0x35180];
     int bgm;
     unsigned int text;
     unsigned char gap1[(0x38eec + OC_GROW) - 0x38db8];
     List list[173];
-    Message pool[754];
+    Message pool[OC_PACKETS];
 } Option;
 
 typedef struct Command {
@@ -78,7 +78,7 @@ extern char bgmtest_title[19][23];
 extern OptionStatus gstatus;
 extern void OCommandMsgSetPos(int,int,int,int,int),OCommandKageMake(int,Command*),OBGMTestKPutsEria(int);
 extern int KPuts(const char*);
-static inline Packet *GetPacket(int frame,int index){return (Packet*)((char*)ocp+(frame*0x1a820+0x140))+index;}
+static inline Packet *GetPacket(int frame,int index){return (Packet*)((char*)ocp+(frame*OC_FRAME_SIZE+0x140))+index;}
 static __inline__ void Enable(int id,int enabled){
  if(id>=173)return;
  if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}

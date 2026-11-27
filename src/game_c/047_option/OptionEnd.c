@@ -9,4 +9,4 @@ void OptionEnd(void){if(KPutsLoopChk())KPutsLoopClear();
 #else
 KPutsStbSet(0,0);   /* JP only: the US build has no KPutsStbSet */
 #endif
-KPutsSeatClearFast();KPutsClear();KPutsStandard();gGameMode=0;FreeModelData(ocp+0x36980);FreeDispData(ocp+0x36b90);InpYnReset();kSndWrapBGMstop();OBGMTestPlayingKPuts(0);kSndWrapFlush(1);*(int*)(ocp+0x38ee8+OC_GROW)=0;free(ocp);}
+KPutsSeatClearFast();KPutsClear();KPutsStandard();gGameMode=0;FreeModelData(ocp+OC_OFS(0x36980));FreeDispData(ocp+OC_OFS(0x36b90));InpYnReset();kSndWrapBGMstop();OBGMTestPlayingKPuts(0);kSndWrapFlush(1);*(int*)(ocp+OC_OFS(0x38ee8)+OC_GROW)=0;free(ocp);}

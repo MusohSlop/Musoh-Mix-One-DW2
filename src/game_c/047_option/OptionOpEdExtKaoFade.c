@@ -41,7 +41,7 @@ typedef struct Packet {
 
 typedef struct Option {
     char header[320];
-    Packet packets[2][754];
+    Packet packets[2][OC_PACKETS];
     char gap[(0x38eb0 + OC_GROW) - 0x35180];
     unsigned int position;
     char tail[(0x38eec + OC_GROW) - (0x38eb4 + OC_GROW)];

@@ -5,8 +5,8 @@ void OptionPlayStart(int frame)
     u32 count = 0;
     int started = 0;
 
-    fade_start(16, 0, 1);
-    while (count < 17) {
+    fade_start(OC_FR(16), 0, 1);
+    while (count < OC_FR(17)) {
         if (started) {
             frame = wait_vsync();
             if (OptionAbort())

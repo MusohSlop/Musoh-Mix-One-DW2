@@ -3,7 +3,7 @@
 typedef unsigned long long u64;
 extern volatile u64 pad_tr,pad_rp;
 extern u64 opad[14];
-struct Option48 { unsigned char prefix[0x38dc4];int changed;unsigned char gap[0x110 + OC_GROW];u64 pressed,repeated;};
+struct Option48 { unsigned char prefix[OC_OFS(0x38dc4)];int changed;unsigned char gap[0x110 + OC_GROW];u64 pressed,repeated;};
 extern struct Option48 *ocp;
 extern struct { unsigned char prefix[0x80];unsigned int record[3]; } gstatus;
 extern void OSeBatsu(void),OSeMove(void);
