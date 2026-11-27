@@ -12,6 +12,8 @@
  ],
  "bindings": "src/game_c/058_mobcon/SetUpDownMobj.bindings.json",
  "bindings_eu": "src/game_c/058_mobcon/SetUpDownMobj.bindings_eu.json",
+ "bindings_de": "src/game_c/058_mobcon/SetUpDownMobj.bindings_de.json",
+ "bindings_fr": "src/game_c/058_mobcon/SetUpDownMobj.bindings_fr.json",
  "functions": [
   "0x29abb8"
  ],

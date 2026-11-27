@@ -38,7 +38,18 @@ extern u64 *gulClutData;
 extern MknjTex MKNJ_Tex[256];
 /* US (SLUS_200.79): plates are printed from an ASCII atlas, so the VIF packet per plate grows
    (68 -> 166 qwords, 1104 -> 2672 bytes, HP sprites from 272 -> 1840) and KPutsReStart takes no cursor. */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_DE /* Germany: 22 name cells (7 more 112-byte letters) */
+#define MKNJ_PLATE_QWC 215
+#define MKNJ_PLATE_SIZE 3456
+#define MKNJ_PLATE_HP 2624
+#define MKNJ_NAME_CELLS 22
+#elif DW2_REGION == DW2_REGION_FR /* France: 21 name cells (6 more 112-byte letters) */
+#define MKNJ_PLATE_QWC 208
+#define MKNJ_PLATE_SIZE 3344
+#define MKNJ_PLATE_HP 2512
+#define MKNJ_NAME_CELLS 21
+#elif DW2_REGION >= DW2_REGION_US
+#define MKNJ_NAME_CELLS 15
 #define MKNJ_PLATE_QWC 166
 #define MKNJ_PLATE_SIZE 2672
 #define MKNJ_PLATE_HP 1840

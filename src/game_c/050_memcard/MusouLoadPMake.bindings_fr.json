@@ -1,0 +1,13 @@
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 30560
+  }
+ },
+ "symbols": {
+  "situ_stage_save": {
+   "address": "0x383e60"
+  }
+ }
+}

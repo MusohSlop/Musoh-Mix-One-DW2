@@ -23,5 +23,7 @@
  "state": "exact",
  "migrated_from": "legacy:F/slot_F126@990721+as991111a.G8.c.R+slot_F126",
  "bindings": "src/game_c/029_effect/effect_charge_converge_slow.bindings.json",
- "bindings_eu": "src/game_c/029_effect/effect_charge_converge_slow.bindings_eu.json"
+ "bindings_eu": "src/game_c/029_effect/effect_charge_converge_slow.bindings_eu.json",
+ "bindings_de": "src/game_c/029_effect/effect_charge_converge_slow.bindings_de.json",
+ "bindings_fr": "src/game_c/029_effect/effect_charge_converge_slow.bindings_fr.json"
 }

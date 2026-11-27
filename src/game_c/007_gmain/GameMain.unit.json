@@ -13,6 +13,8 @@
  "bindings": "src/game_c/007_gmain/GameMain.bindings.json",
  "bindings_us": "src/game_c/007_gmain/GameMain.bindings_us.json",
  "bindings_eu": "src/game_c/007_gmain/GameMain.bindings_eu.json",
+ "bindings_de": "src/game_c/007_gmain/GameMain.bindings_de.json",
+ "bindings_fr": "src/game_c/007_gmain/GameMain.bindings_fr.json",
  "functions": [
   "0x20e8e0"
  ],

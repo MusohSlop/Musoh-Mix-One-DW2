@@ -3,6 +3,16 @@
 #include "069_setprim.h"
 #include "230_libvifpk.h"
 
+#if DW2_REGION == DW2_REGION_DE /* Germany: longer name text, packet +0x700 */
+#define GD_PL_NAME_US 0x1500
+#define GD_PL_QWC 573
+#elif DW2_REGION == DW2_REGION_FR /* France: longer name text, packet +0x600 */
+#define GD_PL_NAME_US 0x1400
+#define GD_PL_QWC 557
+#else
+#define GD_PL_NAME_US 0xe00
+#define GD_PL_QWC 461
+#endif
 typedef struct PlayerGaugeSprite {
     GsprmSprtPacket gs;
     u_long64 padding;
@@ -13,7 +23,7 @@ typedef struct PlayerGaugePacket {
     PlayerGaugeSprite sprite[17];
     GsprmGourTexPacket name;
 #if DW2_REGION >= DW2_REGION_US
-    unsigned char name_us[0xe00];   /* US: packet 0xee0 -> 0x1ce0 bytes (wider ASCII name text) */
+    unsigned char name_us[GD_PL_NAME_US];   /* US: packet 0xee0 -> 0x1ce0 bytes (wider ASCII name text) */
 #endif
 } PlayerGaugePacket;
 

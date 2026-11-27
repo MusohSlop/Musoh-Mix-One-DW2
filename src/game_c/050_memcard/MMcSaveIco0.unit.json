@@ -21,5 +21,7 @@
  "migrated_from": "legacy:C/slot_C13@991111+as991111.G8.c.R",
  "bindings_us": "src/game_c/050_memcard/MMcSaveIco0.bindings_us.json",
  "bindings": "src/game_c/050_memcard/MMcSaveIco0.bindings.json",
- "bindings_eu": "src/game_c/050_memcard/MMcSaveIco0.bindings_eu.json"
+ "bindings_eu": "src/game_c/050_memcard/MMcSaveIco0.bindings_eu.json",
+ "bindings_de": "src/game_c/050_memcard/MMcSaveIco0.bindings_de.json",
+ "bindings_fr": "src/game_c/050_memcard/MMcSaveIco0.bindings_fr.json"
 }

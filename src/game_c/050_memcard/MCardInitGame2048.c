@@ -18,13 +18,13 @@ void MCardInitGame2048(void)
     }
     Mc2Data.free_true = 0;
     Mc2Data.language = 0;
-    Mc2Data.moji_size = 16;
+    Mc2Data.moji_size = MC2_MOJI_SIZE;
     Mc2Data.moji_pitch = MC2_MOJI_PITCH;
     Mc2Data.win_x = MC2_WIN_X;
     Mc2Data.win_y = MC2_WIN_Y;
     Mc2Data.win_w = MC2_WIN_W;
-    Mc2Data.win_h = 64;
+    Mc2Data.win_h = MC2_WIN_H;
     Mc2Data.inputx = 196;
-    Mc2Data.inputy = 236;
+    Mc2Data.inputy = MC2_INPUT_Y;
 }
 #endif
