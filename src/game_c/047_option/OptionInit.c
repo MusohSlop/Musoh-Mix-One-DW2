@@ -1,4 +1,11 @@
 #include "047_option.h"
+#if DW2_REGION == DW2_REGION_FR
+#define OC_INIT_X(us, fr, de) (fr)   /* FR/DE: other message x positions */
+#elif DW2_REGION == DW2_REGION_DE
+#define OC_INIT_X(us, fr, de) (de)
+#else
+#define OC_INIT_X(us, fr, de) (us)
+#endif
 #if DW2_REGION >= DW2_REGION_EU
 #define OC_INIT_Y(us, eu) (eu)   /* option screen message positions (PAL screen) */
 #else
@@ -137,9 +144,9 @@ void OptionInit(u32 mode)
     OMsg2Vifgt(0, omenu[61], 0, 0, 216, 368, 0, 1, 158, OC_POOL_SPLIT);
     for (i = 62; i < 73; i++)
         OMsg2Vifgt(0, omenu[i], 1, 2, 112, OC_INIT_Y(86, 106), 0, 1, i + 97, OC_POOL_SPLIT);
-    OMsg2Vifgt(0, omenu[73], 1, 2, 496, OC_INIT_Y(308, 328), 0, 1, 170, OC_POOL_SPLIT);
-    OMsg2Vifgt(0, omenu[74], 0, 2, 48, OC_INIT_Y(142, 162), 0, 1, 171, OC_POOL_SPLIT);
-    OMsg2Vifgt(0, omenu[75], 0, 0, OC_INIT_Y(176, 120), OC_INIT_Y(366, 386), 0, 1, 172, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[73], 1, 2, OC_INIT_X(496, 510, 482), OC_INIT_Y(308, 328), 0, 1, 170, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[74], 0, 2, OC_INIT_X(48, 38, 98), OC_INIT_Y(142, 162), 0, 1, 171, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[75], 0, 0, OC_INIT_X(OC_INIT_Y(176, 120), 80, 146), OC_INIT_Y(366, 386), 0, 1, 172, OC_POOL_SPLIT);
 
     InpYnReset();
     KPutsSeatClearFast();
@@ -180,8 +187,8 @@ void OptionInit(u32 mode)
     for (; i < OPTION_LINE_COUNT; i++) {
         int x = cote_msg_xy[i - OPTION_LINE_SHAPES].x;
         int y = cote_msg_xy[i - OPTION_LINE_SHAPES].y;
-        Ls5Make(0, i, 0, x - 1, y - 2, x + 85, y - 2, x + 85, y + 14, x - 1, y + 14, 14, 128);
-        Ls5Make(1, i, 0, x - 1, y - 2, x + 85, y - 2, x + 85, y + 14, x - 1, y + 14, 14, 128);
+        Ls5Make(0, i, 0, x - 1, y - 2, x + OC_INIT_X(85, 97, 133), y - 2, x + OC_INIT_X(85, 97, 133), y + 14, x - 1, y + 14, 14, 128);
+        Ls5Make(1, i, 0, x - 1, y - 2, x + OC_INIT_X(85, 97, 133), y - 2, x + OC_INIT_X(85, 97, 133), y + 14, x - 1, y + 14, 14, 128);
     }
 
     switch (mode) {

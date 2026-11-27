@@ -11,8 +11,17 @@ extern struct {char pad[0x1e1c];int unlocked,opening;} gstatus;
 typedef struct Command103 {int unused,id,x,y,width,height;unsigned short type,special;} Command103;
 typedef struct Menu103 {Command103 title;Command103 rows[8][8];} Menu103;
 extern Menu103 ost[8];
+#if DW2_REGION == DW2_REGION_FR
+#define REC_X5 104
+#elif DW2_REGION == DW2_REGION_DE
+#define REC_X5 182
+#endif
 static int record_positions[3][6][2] = {
-#if DW2_REGION >= DW2_REGION_EU   /* Europe: the record columns sit at y 72 (PAL screen) */
+#if DW2_REGION >= DW2_REGION_FR   /* FR/DE: the last column at x 104 / 182 */
+    {{32,72},{112,72},{320,72},{464,72},{640,512},{REC_X5,408}},
+    {{32,72},{112,72},{496,72},{312,72},{640,512},{REC_X5,408}},
+    {{32,72},{112,72},{640,512},{640,512},{344,72},{REC_X5,408}},
+#elif DW2_REGION >= DW2_REGION_EU   /* Europe: the record columns sit at y 72 (PAL screen) */
     {{32,72},{112,72},{320,72},{464,72},{640,512},{152,408}},
     {{32,72},{112,72},{496,72},{312,72},{640,512},{152,408}},
     {{32,72},{112,72},{640,512},{640,512},{344,72},{152,408}},
