@@ -475,7 +475,7 @@ Restart it after it exits. Disable the task only through Daniel.
   s3 133, s6 89, s7 81, s8 84). Daniel 01:23Z: five lanes on EU; coordinator briefs them. Main: prove EU lane tips in batches with
   chain.sh (it runs the US proof only; then run region_proof.py --region eu --commit --rev <refresh> under withlock and merge both
   status commits), or extend chain.sh with the EU step. Weekly 67%.
-- This main thread stops at about 215k (cap 225k). Fresh main next: watcher (cycle_loop) runs since 23:40Z, nothing in flight.
+- This main thread stops at about 215k (cap 225k). Fresh main next: nothing in flight; check for cycle_loop.py (Get-CimInstance Win32_Process, it was this thread's background task since 23:40Z) and start one only if none runs.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
