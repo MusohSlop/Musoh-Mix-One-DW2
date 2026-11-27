@@ -27,5 +27,7 @@
   "s2_r103_hB": "53->4 plain C: dv = view->v80.f declared in each arm of if (speed < 15.0f) (the addiu in each arm is the missing sched2 partner; reorg merges them) 27; norm_angle instead of fptosi + wrap_angle in MOVE_REAR (removes the zero-byte parameter copy in base_'s life, f23/f24 swap) 7; TU-local inline vu0_add_vector for the near clamp (asm in a PARALLEL is not cse-canonicalised; replaces the nomem device) 4. Left: circle inline li s0,1 at 0xb0/0x34c, original 0x154/0x3f0 just before sw s0,240(sp); same item as ShiftOfView's last 2. Idea untested: the original's li is a reload rematerialisation of a spilled REG_EQUIV constant pseudo (s0 as reload reg, inherited by the later bne), so `one` must fail global-alloc.",
   "s2_r104_hD": "4->MATCH: the inlined circle = the standalone CircleOfView_Target body (y = pos.y after the cos line, pos.y = y after the vadd) with ee_vadd_xyzw_nomem (existing header helper, MATCH-only rule); int one removed. reload_cse drops the pos.y store and flow2 the load; sched1 sees the busy memory unit, which gives li s0,1 at 0x154/0x3f0. ",
   "bindings_eu": "src/game_c/004_view/ChaseOfView.bindings_eu.json",
-  "eu_s3": "EU: per-frame step 0.01f (US 1/120), spin 33 frames (US 40), /25.0f (US /30.0f), ShiftOfView dist 375 rate 0.18450184 (US 450, 2/13); bindings_eu .lit4 at EU offset 228"
+  "eu_s3": "EU: per-frame step 0.01f (US 1/120), spin 33 frames (US 40), /25.0f (US /30.0f), ShiftOfView dist 375 rate 0.18450184 (US 450, 2/13); bindings_eu .lit4 at EU offset 228",
+  "bindings_fr": "src/game_c/004_view/ChaseOfView.bindings_fr.json",
+  "bindings_de": "src/game_c/004_view/ChaseOfView.bindings_de.json"
 }

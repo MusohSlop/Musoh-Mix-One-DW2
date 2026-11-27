@@ -1,5 +1,13 @@
 /* US-only (SLUS_200.79 0x2c1c48): the Japanese build has no GSPRM_InitGourTexPacket_EXT. */
 #include "region.h"
+/* Quads in the strip: 21 in France, 22 in Germany (longer text), 15 elsewhere. */
+#if DW2_REGION == DW2_REGION_FR
+#define GT_N 21
+#elif DW2_REGION == DW2_REGION_DE
+#define GT_N 22
+#else
+#define GT_N 15
+#endif
 
 #if DW2_REGION >= DW2_REGION_US
 #include "069_setprim.h"
@@ -13,7 +21,7 @@ typedef struct GsprmGourTexQuad {
 
 typedef struct GsprmGourTexStrip {
     GsprmEnv env;
-    GsprmGourTexQuad q[15];     /* 0x90 */
+    GsprmGourTexQuad q[GT_N];     /* 0x90 */
 } GsprmGourTexStrip;
 
 void GSPRM_InitGourTexPacket_EXT(GsprmGourTexStrip *p, u_long64 tex0, GsprmTexInfo *t, int z, int (*col)[4])
@@ -36,9 +44,9 @@ void GSPRM_InitGourTexPacket_EXT(GsprmGourTexStrip *p, u_long64 tex0, GsprmTexIn
     p->env.test.addr = 0x48;
     p->env.dthe.data = 0;
     p->env.dthe.addr = 0x45;
-    p->env.ptag[0] = GT_TAG[0] + 15;
+    p->env.ptag[0] = GT_TAG[0] + GT_N;
     p->env.ptag[1] = (GT_TAG[1] & ~0xfULL) | 7;
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < GT_N; i++) {
         GsprmGourTexQuad *q;
 
         init_gourtex(&p->q[i].tex0, tex0, 1);

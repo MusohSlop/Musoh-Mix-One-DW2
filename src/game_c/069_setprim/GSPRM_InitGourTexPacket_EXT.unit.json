@@ -20,5 +20,12 @@
  ],
  "tier": "exact",
  "state": "exact",
- "us_only": "US-only unit: 15-quad strip variant of GSPRM_InitGourTexPacket (US 0x2c1c48); GSPRM_InitGourTexPacket's profile"
+ "us_only": "US-only unit: 15-quad strip variant of GSPRM_InitGourTexPacket (US 0x2c1c48); GSPRM_InitGourTexPacket's profile",
+ "functions_fr": [
+  "0x2c2068"
+ ],
+ "functions_de": [
+  "0x2c1f88"
+ ],
+ "frde_s3": "FR/DE: 21 / 22 quads in the strip (15 elsewhere)"
 }

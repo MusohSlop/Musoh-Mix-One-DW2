@@ -1,7 +1,15 @@
 #include "region.h"
+/* France and Germany: the disc data after the European files starts 0xf2c / 0xe44 sectors later. */
+#if DW2_REGION == DW2_REGION_FR
+#define FRDE_SEC(n) ((n) + 0xf2c)
+#elif DW2_REGION == DW2_REGION_DE
+#define FRDE_SEC(n) ((n) + 0xe44)
+#else
+#define FRDE_SEC(n) (n)
+#endif
 /* Sector of the lose-camera data (load_win_camdata): moved on the US disc. */
 #if DW2_REGION >= DW2_REGION_EU
-#define LOSE_CAM_SECTOR 0xe430
+#define LOSE_CAM_SECTOR FRDE_SEC(0xe430)
 #elif DW2_REGION >= DW2_REGION_US
 #define LOSE_CAM_SECTOR 0xebc7
 #else
