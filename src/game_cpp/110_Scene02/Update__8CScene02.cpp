@@ -1,0 +1,27 @@
+struct Motion243{int pad[2],current,end;};
+struct Obj243{char pad[92];virtual ~Obj243();virtual void Update();};
+struct Actor243:Obj243{char pad2[136];Motion243 motion;};
+struct Scene243{int unknown;Actor243*actor;};
+extern Obj243 *_10CBaseScene$m_pEffect3D,*_10CBaseScene$m_pEffect2D;
+extern void *_10CBaseScene$m_pCameraMotion;
+extern void *_13CSceneManager$m_motionArray[515];
+extern Obj243 *_10CBaseScene$m_pLocus;
+extern int _13CSceneManager$m_nCurrentTick,hit_count244,pair244,hit_frames244[9][9];
+extern "C" int Update__10CBaseScene(Scene243*);
+extern "C" void SetCameraMotion__13CSceneManagerP11CMotionDatai(Scene243*,void*,int);
+extern "C" void GetWeaponPosition__6CLocusiPf(Obj243*,int,float*);
+extern "C" void SetSpark__9CEffect3DPf(Obj243*,float*);
+extern "C" void SetPlane__9CEffect3DPfiP13CBaseModelObj(Obj243*,float*,int,void*);
+extern "C" int Update__8CScene02(Scene243*s){
+ float point[4];
+ Update__10CBaseScene(s);
+ SetCameraMotion__13CSceneManagerP11CMotionDatai(s,_13CSceneManager$m_motionArray[34],_13CSceneManager$m_nCurrentTick);
+ if(_13CSceneManager$m_nCurrentTick==hit_frames244[pair244][hit_count244]){
+  GetWeaponPosition__6CLocusiPf(_10CBaseScene$m_pLocus,0,point);
+  SetSpark__9CEffect3DPf(_10CBaseScene$m_pEffect3D,point);
+  SetPlane__9CEffect3DPfiP13CBaseModelObj(_10CBaseScene$m_pEffect3D,point,0,0);
+  hit_count244++;
+ }
+ _10CBaseScene$m_pEffect3D->Update();_10CBaseScene$m_pLocus->Update();_10CBaseScene$m_pEffect2D->Update();
+ Motion243*m=&s->actor->motion;_13CSceneManager$m_nCurrentTick++;return m->end!=m->current;
+}
