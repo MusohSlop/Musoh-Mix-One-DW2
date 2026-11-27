@@ -22,5 +22,7 @@
  "state": "exact",
  "migrated_from": "legacy:C/slot_C96@990721+as991111.G8.c.R+slot_C96",
  "bindings_eu": "src/game_c/047_option/OMsg2Vifgt.bindings_eu.json",
+ "bindings_fr": "src/game_c/047_option/OMsg2Vifgt.bindings_fr.json",
+ "bindings_de": "src/game_c/047_option/OMsg2Vifgt.bindings_de.json",
  "bindings": "src/game_c/047_option/OMsg2Vifgt.bindings.json"
 }
