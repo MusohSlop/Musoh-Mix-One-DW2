@@ -19,5 +19,6 @@
  "r2_volatile_crt_color": "MATCH: gbCrtBCol_R/G/B declared volatile unsigned char, grounded in the legacy exact SetCrtOnOff (slot_B_smallnext.c).",
  "blocker": "scheduling: sb gbCrtBCol_R hoists above volatile sw gbCrtOnFlag; original keeps strict order of all 5 stores (needs gbCrtBCol_R/G/B volatile, not accepted)",
  "note": "wave5/g2b: gClearColor+gbCrtOnFlag volatile (route A2, header) -> still 2; all 48 store-order permutations tried (set_main_graph best 2), inline/macro SetCrtOnOff, profile matrix: no gain | wave6/NM2: sched2 t=65: sb gbCrtBCol_R (class 3) beats sw gbCrtOnFlag (class 2: output dep on the volatile sd gClearColor, cost 0). With both volatile the original sd,sw,sb order needs R/G/B dependent on the sd too; with neither/one volatile sw moves above sd (still 2)",
- "graphics_buffer_layout": "Use the verified 816-byte GS double-buffer layout, both PMODE words and all four DTHE words. Identical relocated code to the previous build; MISMATCH score 2, 368/368 bytes."
+ "graphics_buffer_layout": "Use the verified 816-byte GS double-buffer layout, both PMODE words and all four DTHE words. Identical relocated code to the previous build; MISMATCH score 2, 368/368 bytes.",
+ "eu_s3": "EU: gResV 256 and sceGsResetGraph mode 3 (PAL)"
 }

@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_GS_MODE 3
+#else
+#define DW2_GS_MODE 2
+#endif
 #include "003_system.h"
 #include "ee_macros.h"
 typedef struct GifPacket { u32 word[4]; } GifPacket;
@@ -56,7 +62,7 @@ int main_callback(int cause)
         sceDevVif1Reset();
         sceDevVu1Reset();
         sceGsResetPath();
-        sceGsResetGraph(1, 1, 2, gInterraceMode);
+        sceGsResetGraph(1, 1, DW2_GS_MODE, gInterraceMode);
     }
     if (gInterraceMode == 1) {
         sceGsSetHalfOffset(giDispFrame ? (char *)gpDBuffPtr + 0x1d0 : (char *)gpDBuffPtr + 0x60, 0x800, 0x800, giDispFrame);

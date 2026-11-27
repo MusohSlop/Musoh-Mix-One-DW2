@@ -1,5 +1,11 @@
 #include "053_ending.h"
 
+#if DW2_REGION >= DW2_REGION_EU
+#define KL_SCREEN_HEIGHT 512   /* PAL screen */
+#else
+#define KL_SCREEN_HEIGHT 448
+#endif
+
 void KLMake(u64 left, u64 right)
 {
     int frame, half;
@@ -15,7 +21,7 @@ void KLMake(u64 left, u64 right)
             p->texture = half ? right : left;
             p->primitive = 0x35c;
             still_color(p, 0x180808080ULL);
-            still_coordinates(p, x, gScreenY + 0 / gResV_div, 320, 448 / gResV_div);
+            still_coordinates(p, x, gScreenY + 0 / gResV_div, 320, KL_SCREEN_HEIGHT / gResV_div);
             still_uv(p, 320, 448);
         }
     }

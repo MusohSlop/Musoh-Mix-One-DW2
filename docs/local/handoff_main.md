@@ -470,6 +470,23 @@ Restart it after it exits. Disable the task only through Daniel.
   in gates.jsonl (session s5, head 6c064f24, throwaway). us24 RUNNING: chain.sh us24 a848f166. After it: merge status commit (or the
   refresh commit if US unchanged), set-base, then `python -B docs/wf/region_proof.py --region eu --commit --rev HEAD-ish` (status/eu is
   stale, from d1534070), merge it, then send the coordinator the lane TU sets from docs/census/eu_owners.tsv.
+- 11-27 01:30Z us24 MERGED (bc7a701b): EU setup on main (JP 3,704, 0 failed claims; US 3,737 unchanged). First EU proof merged:
+  EU 3,272/3,737 (69.88% B), PROOF BASE 8e6e676a. Lane TU sets posted in main's thread 01:2xZ (eu_owners.tsv, 465 rows; s2 78,
+  s3 133, s6 89, s7 81, s8 84). Daniel 01:23Z: five lanes on EU; coordinator briefs them. Main: prove EU lane tips in batches with
+  chain.sh (it runs the US proof only; then run region_proof.py --region eu --commit --rev <refresh> under withlock and merge both
+  status commits), or extend chain.sh with the EU step. Weekly 67%.
+- This main thread stops at about 215k (cap 225k). Fresh main next: nothing in flight; check for cycle_loop.py (Get-CimInstance Win32_Process, it was this thread's background task since 23:40Z) and start one only if none runs.
+- 11-27 01:45Z fresh main thread (EU). cycle_loop watcher already runs (pid 31092 since 23:37Z): not restarted. EU batch tool:
+  `bash "/f/Claude Decomps/DW2/local-runtime/eu/chain.sh" LABEL TIPS` = candm, JP full proof, refresh, US proof, EU proof on the US
+  status commit; its last line "merge: C" is the one commit to `git merge --no-ff` + `merge_all.py --set-base`. Logs local-runtime/eu/.
+  region.h DW2_FRAMES(n)/PAL_SCALE(x) on branch main-eumacros, region-conditional (n*5/6, x*1.2f in EU; n, x in JP/US), same as s2's
+  #ifndef PAL_SCALE copy. eu1 RUNNING (01:58Z): main-eumacros 10f78f4f (s3 044_kanji.h) bc9ad96b (s8, incl 673fd140/9299f8c9 and
+  047_option.h) c9524e83 (s6-eu-headers, 053_ending.h) 02d68a26 (s7, 029/034/058/060 headers) a9deece4 (s2) 1b9f27a1 (s3); trial merge clean.
+- 11-27 02:12Z eu1 MERGED (613d944f): JP 3,704, 0 failed claims; US 3,737; EU 3,463/3,737 (84.85% B, +191). PROOF BASE 2e9121f5.
+  local-runtime/eu/candm.py adds `ours:REV` (merge with -X ours) and `keep:PATH` (PATH back to main's blob in one more commit).
+  eu2 RUNNING (02:20Z): 2ff6c5b9 (s2) 33c77ad7 (s3) 39adf4e3 (s3a kanji, ungated) ours:main-s6reapply (matching-s6 c7f643bc + reapply of
+  its revert 62f7a1dc, Update__9CEffect2D migration 0x2ceca0) 8a670ff0 (s6b) 193cfc1b (s7, 010_motion.h 066_gameflow.h) 2018f62a (s8)
+  keep:src/game_c/053_ending/still_gtmake.c (s6 had the same guard twice: 2936294b on main, 912fa62f on s6b).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief

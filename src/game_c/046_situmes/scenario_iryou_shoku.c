@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 static __inline__ void apply_reinforcement_orders(SituGroupInfo *group,
                                                   unsigned char guard,
@@ -88,7 +94,7 @@ void scenario_iryou_shoku(void)
         if (algo_buff.flag[3]) {
             group = &group_info[1][2];
             if (!check_dead_for_leader(group)) {
-                if (maindata.time >= algo_buff.time + 3600) {
+                if (maindata.time >= algo_buff.time + FR(3600)) {
                     algo_buff.flag[4] = 1;
                     situ_push_message(209, 0, 0, 0, 0);
                     situ_push_message(210, 0, 0, 0, 0);

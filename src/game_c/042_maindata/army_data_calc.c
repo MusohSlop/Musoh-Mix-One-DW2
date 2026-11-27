@@ -1,4 +1,14 @@
 #include "042_maindata.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU /* 50 Hz frame counts */
+#define ARMY_CALC_MIN 1500
+#define ARMY_CALC_2MIN 3000
+#define ARMY_CALC_2S 100
+#else
+#define ARMY_CALC_MIN 1800
+#define ARMY_CALC_2MIN 3600
+#define ARMY_CALC_2S 120
+#endif
 extern int check_dead_for_leader(GroupInfo *group);
 typedef struct PlayerCell {
     unsigned char pad0[8];
@@ -31,8 +41,8 @@ void army_data_calc(void)
  unsigned short mor;
  Army *a,*e;
  GroupInfo *g;
- if(maindata.time%1800==0){
-  t=maindata.time/1800;
+ if(maindata.time%ARMY_CALC_MIN==0){
+  t=maindata.time/ARMY_CALC_MIN;
   if(t<200){
    for(side=0;side<2;side++){
     for(i=0;i<11;i++){
@@ -70,7 +80,7 @@ void army_data_calc(void)
       }
       else if((rand()&3)==0&&side==0)set_situation_data(rand()%3+28,g->data->name,0,g->x,g->z);
      }
-     a->w26c=(a->w26c+1)%3600;
+     a->w26c=(a->w26c+1)%ARMY_CALC_2MIN;
     }
     else a->kind=2;
    }
@@ -81,7 +91,7 @@ void army_data_calc(void)
   for(i=0;i<12;i++,a++){
    if(a->engaged){
     a->w268++;
-    if(a->w268>a->w25c*120)a->w268-=a->w25c*120;
+    if(a->w268>a->w25c*ARMY_CALC_2S)a->w268-=a->w25c*ARMY_CALC_2S;
    }
    else a->w268=0;
   }

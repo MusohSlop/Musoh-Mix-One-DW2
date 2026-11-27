@@ -6,7 +6,7 @@ struct Vertex640 {u64 rgba,uv,xyz;};
 struct Payload640 {u64 texture,primitive;struct Vertex640 vertex[4];};
 struct Packet640 {char header[32];struct Payload640 payload;};
 struct Line640 {char header[40];struct {u64 color,position;} vertex[5];char tail[8];};
-struct Option640 {char header[320];struct Packet640 packets[2][754];struct Line640 lines[2][24];char gap[(0x38eec + OC_GROW)-0x36980];struct {int active;struct Message640 *head;} lists[173];struct Message640 pool[754];int visible[24];};
+struct Option640 {char header[320];struct Packet640 packets[2][OC_PACKETS];struct Line640 lines[2][24];char gap[(0x38eec + OC_GROW)-0x36980];struct {int active;struct Message640 *head;} lists[173];struct Message640 pool[OC_PACKETS];int visible[24];};
 extern struct Option640 *ocp;
 extern int Kajyuu(int,int,int,int);
 static __inline__ void ApplyQuadAlpha640(struct Payload640 *p,unsigned alpha){
