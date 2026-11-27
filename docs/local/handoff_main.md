@@ -420,12 +420,56 @@ Restart it after it exits. Disable the task only through Daniel.
   Write2048 trio s6 -> s3 (e678c674).
 - 11-26 23:08Z us19 list: s2 f658a232 (KPutsVifcodeSort, KPutsLoopPlConvert, KPutsStandard; gated + recorded; KPutsPlconClear back to s2), s8 41487776 (set_jr_moji; all 5 s8 060 rows), s6 4259fac5 (Bri_main, plain C) + newer tips. PutKanji, KPutsPlconClear s2 -> s8. s3 9729b508 (tango_tani_kaigyou on -edetach-easm FAKEMATCH asm, mojidumewx) also for us19. s7 81d5c4f8 also for us19 (27/28; MKNJ_DrawName -> s6). s6 38943cb7 (branch s6-tool-us-export: export_target_o --region, PERMUTE_REGION=us) also for us19. s6 writes a US tools/export_target_o.py
   (permuter on US targets): a tools/ change, so prove it in a batch.
+- 11-26 23:20Z us18 MERGED: JP 3,704, 0 failed claims, US 3,724 / 98.58% (+8), PROOF BASE 67e695be. us19 RUNNING:
+  2500e82c (s2, replaces f658a232; +KPutsPlconClear, KPutsClear) 41487776 4259fac5 9729b508 81d5c4f8 38943cb7 (trial merge clean).
+- 11-26 23:28Z us19 MERGED: JP 3,704, 0 failed claims, US 3,732/3,737 / 99.55% (+8), PROOF BASE 5bd2b7bc. Nothing in flight.
+  The 23:23Z line's "us19 RUNNING" part is done; the open rows it lists stand (5 US functions left).
+- 11-26 23:23Z THIS MAIN THREAD STOPS (234k total, weekly 64%). us19 RUNNING (bash chain, started 23:21Z, ~15 min): when
+  .git/dw2-ledger/region_us.json shows commit = us19 refresh and status_commit_unmerged, check lost == [] and JP 0 failed claims in
+  local-runtime/us2/proof_us19.log, then `git merge --no-ff` that status commit + `python -B docs/wf/merge_all.py --set-base` it.
+  If the chain died, rerun the us19 command (list above). Open US rows after us19 (lane trials): s8 PutKanji, s6 MKNJ_DrawName,
+  s3 Write2048 trio (permuter on US targets once 38943cb7 is merged); s7 and s2 have no rows. One cycle_loop watcher runs (pid 28948
+  since 19:14Z); main commits on main are docs/us_owners/docs/wf only, tools/ changes go through chain batches.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
   worktrees/s4 is only a reference for s8 (do not prove it separately).
 - Daniel 21:36Z: the future PC port renderer will be Vulkan (memory dw2-pc-port).
 - This main thread stopped at about 220k total (fresh main next; restart cycle_loop.py).
+- 11-26 23:40Z fresh main thread. No cycle_loop was running (pid 28948 gone): watcher restarted. Guest inodes were 98% (ALERT 23:14Z):
+  main removed 17 of its own merged fp_* proof dirs in dw2-cache/main (kept fp_fc9789f4 = us19 proof), now 86%. Helper 'uslink' (worktree s5,
+  branch main-uslink from 3bb67fd9, guest wt/s5 + dw2-cache/main/uslink): link_build --region us + US inline copies + rehearsal at 3,732
+  with --allow-partial. Open US rows: s8 PutKanji (f265ad1a, migrated, US rewrite next), s6 MKNJ_DrawName (e7d584e7 WIP), s3 Write2048 trio.
+- 11-26 23:5xZ uslink DONE: branch main-uslink a0fef8ec (worktree s5; tools/link_build.py --region, verify_all region_unit_bindings(),
+  inline_copies.py --region, config/regions/us/inline_copies.json 332 copies, run_link_build.ps1 shares SLUS_200.79, 2 tests, LINKING.md).
+  JP --plan identical. US rehearsal at 3,732 (--allow-partial): SLUS_200.79 SHA-identical, retained .text = 7,244 B zero padding + the 5
+  open rows. Prove it in the next chain batch (tools/ change). Official US link at 3,737: run_link_build.ps1 ... -BuildArguments
+  @('--region','us','--out','build/link','--jobs','6') (no --allow-partial); verify_link.py hardcodes SLPM_620.05 (use SLUS_200.79).
+  us20 RUNNING (23:41Z): s8 d6636379 (PutKanji).
+- 11-26 23:57Z us20 MERGED (d58371ac): JP 3,704, 0 failed claims, US 3,733/3,737 / 99.58% (+1 PutKanji), PROOF BASE ae103497.
+  us21 RUNNING: main-uslink a0fef8ec (US link mode). verify_link.py takes an optional 3rd arg (ELF name, e.g. SLUS_200.79).
+- 11-27 00:12Z us21 MERGED (1daa0e60): US link mode on main (JP 3,704, 0 failed claims; US 3,733 unchanged), PROOF BASE 05fec9ed.
+  Nothing in flight. Waiting on s6 MKNJ_DrawName and s3 Write2048 trio; at 3,737 run the official US link (line 23:5xZ).
+- 11-27 00:52Z us22 MERGED (fad64415, MKNJ_DrawName s6 f01e4103): US 3,734. 01:03Z us23 MERGED (59353c5a, Write2048 trio s3 530a52af,
+  matched by Fable f1 08cb1f6a): JP 3,704, 0 failed claims, US 3,737/3,737 (100%), PROOF BASE a3a070b7. Official US link RUNNING
+  (01:05Z, mainscratch synced to 59353c5a; logs local-runtime/link/uslink_official.log/.err). Then verify_link.py SLUS_200.79 ORIG OUTDIR SLUS_200.79.
+  Daniel 00:48Z: after the US link, Opus sessions match all of EU (SLES_500.57). Helper 'euprep' (worktree s5, branch main-eu1) builds
+  config/regions/eu, region.h guard plan, EU baseline, eu_queue/eu_owners for s2 s3 s6 s7 s8; main then proves (JP + US exact) and hands
+  the TU sets to the coordinator.
+- 11-27 01:15Z OFFICIAL US LINK DONE (link-20261127-010306-8675076c, main 59353c5a): SLUS_200.79 SHA-identical (bf00877b), 3,737 + 332
+  copies, verify_link 0 differing bytes, retained .text zero padding only; LINKING.md updated. Guest copy deleted (archived on PC).
+  euprep part 1 DONE: main-eu1 94049363 (on fad64415): region.h DW2_REGION_EU 2, config/regions/eu, region.py name matching, 36 US-only
+  sidecars functions_eu, status/eu baseline 3,268/3,737 (69.69% B), eu_queue/eu_owners (469 rows; s2 78, s3 134, s6 92, s7 81, s8 84).
+  euprep part 2 RUNNING (same branch): gate step 8 / rtry / cycle EU, wt/maineu, bindings_eu for 8 US-only units. When it reports:
+  chain.sh us24 <tip> (JP full + US proof), merge, set-base, then region_proof.py --region eu --commit, merge status/eu, then give the
+  coordinator each lane's TU set (from eu_owners.tsv) for briefing. Guest inodes 88% after main's pruning (s2 156k, compiler-research 115k).
+- 11-27 01:4xZ euprep part 2 DONE: main-eu1 a848f166 (merged main 476af5bc). rtry --region repeatable (default: every region with a
+  status ledger), gate --region-base REV; gate step 8 / check_changed / cycle / region_proof already loop over config/regions/<r> with a
+  ledger, so EU joins on merge (guest wt/maineu set up). bindings_eu: save_comalgo, scenario_load_stage_status, MMcSave2Game0/2 now EU
+  MATCH (465 EU rows left); functions_eu removed from 9 US-only units that differ in EU (still eu_queue us-only rows). Stray FAIL row
+  in gates.jsonl (session s5, head 6c064f24, throwaway). us24 RUNNING: chain.sh us24 a848f166. After it: merge status commit (or the
+  refresh commit if US unchanged), set-base, then `python -B docs/wf/region_proof.py --region eu --commit --rev HEAD-ish` (status/eu is
+  stale, from d1534070), merge it, then send the coordinator the lane TU sets from docs/census/eu_owners.tsv.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief

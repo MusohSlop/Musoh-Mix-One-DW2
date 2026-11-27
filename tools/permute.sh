@@ -4,6 +4,9 @@
 #   tools/permute.sh FUNC SRC.c DIR [compile.py profile flags...]
 #   DECOMP_PERMUTER=/path/to/decomp-permuter  (vendor checkout, not part of this repo)
 #   PERMUTE_RUN="-j2 --stop-on-zero"         (optional: run permuter.py DIR with these flags)
+#   PERMUTE_REGION=us                        (optional: target from that region's executable; FUNC is
+#                                             its name or region address; pass --flag=-DDW2_REGION=1
+#                                             in the profile flags unless SRC is already preprocessed)
 #
 # DIR gets base.c (copy of SRC.c), target.o (tools/export_target_o.py, verified against the
 # original bytes), compile.sh (tools/ee-gcc/compile.py with the given profile flags) and
@@ -11,12 +14,12 @@
 # a candidate counts only after tools/check.py reports MATCH for it with the same profile,
 # and it must be plain C (no asm, register variables or nonsense constructs, else FAKEMATCH).
 set -euo pipefail
-[ $# -ge 3 ] || { sed -n '2,13p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '2,16p' "$0"; exit 2; }
 func=$1; src=$2; dir=$3; shift 3
 root=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$dir"
 cp "$src" "$dir/base.c"
-python3 "$root/tools/export_target_o.py" "$func" -o "$dir/target.o" --asm-out "$dir/target.s"
+python3 "$root/tools/export_target_o.py" "$func" -o "$dir/target.o" --asm-out "$dir/target.s"   ${PERMUTE_REGION:+--region "$PERMUTE_REGION"}
 {
   echo '#!/bin/bash'
   echo '# invoked by the permuter as: compile.sh input.c -o output.o'

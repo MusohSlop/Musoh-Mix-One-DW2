@@ -11,10 +11,14 @@
     "--relocate"
   ],
   "bindings_us": "src/game_c/016_comalgo/save_comalgo.bindings_us.json",
+  "bindings_eu": "src/game_c/016_comalgo/save_comalgo.bindings_eu.json",
   "bindings": null,
   "functions": [],
   "functions_us": [
     "0x2214c8"
+  ],
+  "functions_eu": [
+    "0x2213a0"
   ],
   "tier": "exact",
   "state": "exact",

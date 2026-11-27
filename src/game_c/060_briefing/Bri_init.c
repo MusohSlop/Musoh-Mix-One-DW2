@@ -462,6 +462,9 @@ void Bri_init(int mode)
     brbuf->memory_count=MD_INT(0x3e10);
     clip_ptr(&brbuf->memory_count,0,3);
 #if DW2_REGION >= DW2_REGION_US
+    /* FAKEMATCH: (route B) US: the mode-0 level formula is gone; the leftover first store is dead (flow deletes it) but its insns
+       are still counted when gcse sizes its hash table, which orders the spill slots */
+    j=group_info[0][maindata[0x3e38]].count-1;
     j=group_info[0][maindata[0x3e38]].count-1;clip_ptr(&j,0,9);
 #else
     if(brbuf->mode6618==0){j=brbuf->memory_count*2+2;clip_ptr(&j,2,9);}

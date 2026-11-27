@@ -16,6 +16,10 @@
   "0x291de0",
   "0x291df0"
  ],
+ "functions_eu": [
+  "0x291f18",
+  "0x291f28"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: continue_process(gp) store/load in the jr ra delay slot"

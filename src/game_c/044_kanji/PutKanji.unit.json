@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c++",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-C/bindings/slot_C203.json"
+ ],
+ "functions": [
+  "0x25b790"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:C/slot_C203@990721+as991111a.G8.c++.fno-exceptions.R+slot_C203",
+ "bindings": "src/game_c/044_kanji/PutKanji.bindings.json"
+}

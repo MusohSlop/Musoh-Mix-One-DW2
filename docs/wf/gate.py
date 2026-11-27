@@ -145,6 +145,8 @@ def main():
     ap.add_argument('--tool-lane', action='store_true', help='tool lane: allow tools/ and new pinned profiles')
     ap.add_argument('--jobs', type=int, default=3)
     ap.add_argument('--no-region', action='store_true', help='skip the region check (step 8)')
+    ap.add_argument('--region-base', help='step 8: read config/regions, status/<r>/ledger.json and '
+                    'docs/census/<r>_owners.tsv from this commit instead of main (a region not yet on main)')
     a = ap.parse_args()
     sess = C.session_info(a.session)[0]
     head = C.git('rev-parse', 'HEAD')
@@ -203,7 +205,7 @@ def main():
         for path, j in lst:
             if j.get('state') in C.EXACT:
                 tu_profiles.setdefault(C.tu_of(path), set()).add(C.profile_of(j))
-    regions = {} if a.no_region else region_bases(main_rev)
+    regions = {} if a.no_region else region_bases(C.git('rev-parse', a.region_base) if a.region_base else main_rev)
     # A region-only unit (sidecar "functions": [], "functions_<region>"): no Japanese change (the JP proof skips
     # it); only step 8 proves it, so it needs that region's check.
     for p, j in head_side.items():
