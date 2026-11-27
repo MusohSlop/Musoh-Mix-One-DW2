@@ -42,10 +42,19 @@ static __inline__ int GameStartResult(void)
     return Mc2Data.result;
 }
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define KAKUNIN_TEXT "There is insufficient free memory on the Memory Card (8MB) (for PlayStation 2). Dynasty Warriors II requires %d KB of free memory to save."
+#define KAKUNIN_PROMPT "Will you begin?"
+#define KAKUNIN_WIN_H 110 /* EU: smaller window, 14/22 glyphs */
+#define KAKUNIN_WIN_Y 116
+#elif DW2_REGION >= DW2_REGION_US
 #define KAKUNIN_TEXT "There is insufficient free memory on the memory card (PS2). Dynasty Warriors 2 requires %d KB of free memory to save."
 #define KAKUNIN_PROMPT "Will you begin?"
+#define KAKUNIN_WIN_H 112
+#define KAKUNIN_WIN_Y 124
 #else
+#define KAKUNIN_WIN_H 112
+#define KAKUNIN_WIN_Y 124
 #define KAKUNIN_TEXT "\203\201\203\202\203\212\201\133\203\112\201\133\203\150\201\151\202\157\202\162\202\121\201\152\202\314\213\363\202\253\227\145\227\312\202\252\225\163\221\253\202\265\202\304\202\242\202\334\202\267\201\102\012\220\136\201\105\216\117\232\240\226\263\221\157\202\314\203\146\201\133\203\136\202\360\203\132\201\133\203\165\202\267\202\351\202\311\202\315\045\144\202\152\202\141\210\310\217\343\225\113\227\166\202\305\202\267\201\102"
 #define KAKUNIN_PROMPT "\202\261\202\314\202\334\202\334\202\305\212\112\216\156\202\265\202\334\202\267\202\251\201\110"
 #endif
@@ -57,8 +66,11 @@ int MusouMCardGameStartKakunin(void)
     int text, result, active, frame, status;
     KPutsClear();
     KPutsStandard();
-    KWindowSize(420, 112);
-    KWindowPos(110, 124);
+    KWindowSize(420, KAKUNIN_WIN_H);
+    KWindowPos(110, KAKUNIN_WIN_Y);
+#if DW2_REGION >= DW2_REGION_EU
+    KWindowMojiSize(14, 22);
+#endif
     KWindowFCol(1);
     sprintf(buffer, KAKUNIN_TEXT, SAVE_CLUSTERS_REQUIRED);
     text = KPuts(buffer);
