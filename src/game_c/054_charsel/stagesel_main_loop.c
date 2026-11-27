@@ -9,7 +9,7 @@
 typedef unsigned long long u64;
 typedef struct {unsigned char data[32];} VifPacket;
 extern VifPacket gVif1Packet[2];
-extern volatile u64 pad_data;
+extern volatile u64 pad_data;   /* FAKEMATCH: none: copied unchanged from the legacy unit (pad_data is written by the pad callback) */
 extern unsigned char *ssel_buff;
 extern void *ss_explain;
 extern void fade_start(int,int,int),set_stagesel(void),draw_stagesel(void),KPutsVifTrans(void);
