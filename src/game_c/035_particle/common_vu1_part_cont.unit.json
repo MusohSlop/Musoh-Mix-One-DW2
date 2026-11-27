@@ -21,5 +21,7 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:B/slot_B_commonpartcontrol_v2@990721+as991111a.G8.c.R+slot_B_commonpartcontrol_bindings",
- "bindings": "src/game_c/035_particle/common_vu1_part_cont.bindings.json"
+ "bindings": "src/game_c/035_particle/common_vu1_part_cont.bindings.json",
+ "bindings_eu": "src/game_c/035_particle/common_vu1_part_cont.bindings_eu.json",
+ "eu_s3": "EU: gravity speed*0.48f (US 0.4f), bounce -0.78 (US -0.65); bindings_eu .lit4 0xf40 .rodata 0x1138"
 }
