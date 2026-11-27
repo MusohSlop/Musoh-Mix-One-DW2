@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T07:17:32+00:00",
+ "generated_utc": "2026-11-27T07:53:06+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11717,8 +11717,8 @@
    "size": 128,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNKPutsEria.c",
    "jp_address": "0x27c448"
   },
   {
@@ -14137,8 +14137,8 @@
    "size": 192,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/cs_set_rgb0.c",
    "jp_address": "0x295818"
   },
   {
@@ -14227,8 +14227,8 @@
    "size": 472,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/stagesel_main_loop.c",
    "jp_address": "0x297970"
   },
   {

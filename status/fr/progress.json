@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-27T07:17:32+00:00",
+  "generated_utc": "2026-11-27T07:53:06+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/mainfr"
   ],
-  "units": 2925,
+  "units": 2927,
   "units_by_kind": {
     "legacy": {
       "units": 996,
@@ -13,10 +13,10 @@
       "counted_functions": 1415
     },
     "wave": {
-      "units": 1815,
+      "units": 1817,
       "units_failed": 0,
-      "claimed_functions": 2540,
-      "counted_functions": 2212
+      "claimed_functions": 2542,
+      "counted_functions": 2215
     },
     "sdk": {
       "units": 114,
@@ -29,54 +29,54 @@
   "overall": {
     "functions": 3737,
     "bytes": 1204136,
-    "exact_functions": 3062,
-    "exact_bytes": 886116,
+    "exact_functions": 3065,
+    "exact_bytes": 886908,
     "exact_macro_functions": 458,
     "exact_macro_bytes": 299932,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 12,
-    "todo_bytes": 7160,
-    "exact_percent_bytes": 73.589,
-    "exact_or_macro_percent_bytes": 98.498,
-    "byte_matched_percent_bytes": 99.405
+    "todo_functions": 9,
+    "todo_bytes": 6368,
+    "exact_percent_bytes": 73.655,
+    "exact_or_macro_percent_bytes": 98.564,
+    "byte_matched_percent_bytes": 99.471
   },
   "game": {
     "functions": 2615,
     "bytes": 1021932,
-    "exact_functions": 2211,
-    "exact_bytes": 732052,
+    "exact_functions": 2214,
+    "exact_bytes": 732844,
     "exact_macro_functions": 388,
     "exact_macro_bytes": 282292,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 12,
-    "todo_bytes": 7160,
-    "exact_percent_bytes": 71.634,
-    "exact_or_macro_percent_bytes": 99.257,
-    "byte_matched_percent_bytes": 99.299
+    "todo_functions": 9,
+    "todo_bytes": 6368,
+    "exact_percent_bytes": 71.712,
+    "exact_or_macro_percent_bytes": 99.335,
+    "byte_matched_percent_bytes": 99.377
   },
   "groups": {
     "game_c": {
       "functions": 1886,
       "bytes": 832740,
-      "exact_functions": 1493,
-      "exact_bytes": 549384,
+      "exact_functions": 1496,
+      "exact_bytes": 550176,
       "exact_macro_functions": 381,
       "exact_macro_bytes": 276196,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 12,
-      "todo_bytes": 7160,
-      "exact_percent_bytes": 65.973,
-      "exact_or_macro_percent_bytes": 99.14,
-      "byte_matched_percent_bytes": 99.14
+      "todo_functions": 9,
+      "todo_bytes": 6368,
+      "exact_percent_bytes": 66.068,
+      "exact_or_macro_percent_bytes": 99.235,
+      "byte_matched_percent_bytes": 99.235
     },
     "game_cpp": {
       "functions": 729,
@@ -132,20 +132,6 @@
   },
   "failed_claims": [
     {
-      "address": "0x27c448",
-      "symbol": "OptionEditMessagePutSub",
-      "unit": "legacy:C/slot_C16@991111+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2c"
-    },
-    {
-      "address": "0x295818",
-      "symbol": "cs_set_rgb0",
-      "unit": "legacy:E/slot_E104@991111+as991111.G8.c.R+slot_E104",
-      "tier": "exact",
-      "reason": "MISMATCH @0x10"
-    },
-    {
       "address": "0x2ba8b0",
       "symbol": "stgclear0_draw",
       "unit": "legacy:E/slot_E166@990721+as991111.G8.c.R",
@@ -160,25 +146,11 @@
       "reason": "MISMATCH @0x50"
     },
     {
-      "address": "0x297970",
-      "symbol": "stagesel_main_loop",
-      "unit": "legacy:E/slot_E423@990721+as991111a.G8.c.fno-gcse.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1a8"
-    },
-    {
       "address": "0x2aafd0",
       "symbol": "g_stage_name",
       "unit": "legacy:E/slot_E96@990721+as991111.G8.c.R+slot_E96",
       "tier": "exact",
       "reason": "INVALID section binding outside allocated reference section"
-    },
-    {
-      "address": "0x27c448",
-      "symbol": "OptionEditMessagePutSub",
-      "unit": "main:src/game_c/051_inpyn/InpYNKPutsEria.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2c"
     },
     {
       "address": "0x28e290",
@@ -216,7 +188,7 @@
       "reason": "MISMATCH"
     }
   ],
-  "failed_claims_covered_elsewhere": 274,
+  "failed_claims_covered_elsewhere": 277,
   "unexpected_matches": [],
   "region": {
     "region": "fr",
@@ -285,11 +257,11 @@
       "legacy:C/slot_C96@990721+as991111.G8.c.R+slot_C96": [
         "NOT DERIVED: sections .rodata (region instruction differs at 2 of 2 sites)"
       ],
-      "legacy:D/slot_D243@990721+as991111.G8.c++.fno-exceptions.R+slot_D243": [
-        "NOT DERIVED: symbols hit_count243 (region instruction differs at 2 of 2 sites), symbols hit_frames243 (region instruction differs at 2 of 2 sites)"
-      ],
       "legacy:D/slot_D244@990721+as991111.G8.c++.fno-exceptions.R+slot_D244": [
         "NOT DERIVED: symbols hit_count244 (region instruction differs at 3 of 3 sites), symbols hit_frames244 (region instruction differs at 2 of 2 sites)"
+      ],
+      "legacy:D/slot_D243@990721+as991111.G8.c++.fno-exceptions.R+slot_D243": [
+        "NOT DERIVED: symbols hit_count243 (region instruction differs at 2 of 2 sites), symbols hit_frames243 (region instruction differs at 2 of 2 sites)"
       ],
       "legacy:D/slot_D255@990721+as991111.G8.c++.fno-exceptions.R+slot_D245": [
         "NOT DERIVED: sections .lit4"
@@ -345,10 +317,10 @@
       "main:src/game_c/004_view/SetViewOfTsubazeri.c": [
         "NOT DERIVED: sections .lit4"
       ],
-      "main:src/game_c/004_view/ShiftOfView_Target.c": [
+      "main:src/game_c/004_view/ShiftOfView_Target_h.c": [
         "NOT DERIVED: sections .lit4"
       ],
-      "main:src/game_c/004_view/ShiftOfView_Target_h.c": [
+      "main:src/game_c/004_view/ShiftOfView_Target.c": [
         "NOT DERIVED: sections .lit4"
       ],
       "main:src/game_c/009_gsfunc/CheckInvolve.c": [
@@ -390,10 +362,10 @@
       "main:src/game_c/026_unitalgo/check_jump_attack.c": [
         "NOT DERIVED: sections .lit4"
       ],
-      "main:src/game_c/026_unitalgo/rotate_direction_unit.c": [
+      "main:src/game_c/026_unitalgo/rotate_force.c": [
         "NOT DERIVED: sections .lit4"
       ],
-      "main:src/game_c/026_unitalgo/rotate_force.c": [
+      "main:src/game_c/026_unitalgo/rotate_direction_unit.c": [
         "NOT DERIVED: sections .lit4"
       ],
       "main:src/game_c/028_attack/set_damage0.c": [
@@ -559,10 +531,10 @@
       "main:src/library/254_videodec/kpmVideoDecBeginPut.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
+      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
+      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/kpmVideoDecEndPut.c": [
@@ -601,10 +573,10 @@
       "main:src/library/254_videodec/mpegBackground.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/mpegNodata.c": [
+      "main:src/library/254_videodec/mpegError.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/mpegError.c": [
+      "main:src/library/254_videodec/mpegNodata.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/mpegRestartDMA.c": [
@@ -613,10 +585,10 @@
       "main:src/library/254_videodec/mpegStopDMA.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/mpegTS.c": [
+      "main:src/library/254_videodec/proceedAudio.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/proceedAudio.c": [
+      "main:src/library/254_videodec/mpegTS.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/286_libpad/scePadEnd.c": [
@@ -640,19 +612,19 @@
       "main:src/library/286_libpad/scePadGetReqState.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadGetSlotMax.c": [
+      "main:src/library/286_libpad/scePadGetState.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadGetState.c": [
+      "main:src/library/286_libpad/scePadGetSlotMax.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/286_libpad/scePadInfoAct.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadInfoComb.c": [
+      "main:src/library/286_libpad/scePadInfoMode.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadInfoMode.c": [
+      "main:src/library/286_libpad/scePadInfoComb.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/286_libpad/scePadInfoPressMode.c": [
@@ -673,10 +645,10 @@
       "main:src/library/286_libpad/scePadSetButtonInfo.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadSetMainMode.c": [
+      "main:src/library/286_libpad/scePadSetReqState.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadSetReqState.c": [
+      "main:src/library/286_libpad/scePadSetMainMode.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/369_sifcmd/_change_addr.c": [
@@ -712,28 +684,28 @@
       "main:src/library/369_sifcmd/sceSifSendCmd.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifSetSreg.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      "main:src/library/369_sifcmd/sceSifSetSysCmdBuffer.c": [
+        "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/sceSifSetCmdBuffer.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifSetSysCmdBuffer.c": [
-        "NOT DERIVED: symbols _packet_buffer"
-      ],
-      "main:src/library/369_sifcmd/sceSifWriteBackDCache.c": [
+      "main:src/library/369_sifcmd/sceSifSetSreg.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_bind.c": [
+      "main:src/library/369_sifcmd/sceSifWriteBackDCache.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/_request_call.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_end.c": [
+      "main:src/library/370_sifrpc/_request_bind.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/_request_rdata.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      ],
+      "main:src/library/370_sifrpc/_request_end.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/_sceRpcFreePacket.c": [
@@ -754,14 +726,11 @@
       "main:src/library/370_sifrpc/sceSifBindRpc.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifCheckStatRpc.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
-      ],
       "main:src/library/370_sifrpc/sceSifCallRpc.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifExecRequest.c": [
-        "NOT DERIVED: symbols _packet_buffer"
+      "main:src/library/370_sifrpc/sceSifCheckStatRpc.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifExitRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
@@ -769,20 +738,23 @@
       "main:src/library/370_sifrpc/sceSifGetNextRequest.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifGetOtherData.c": [
+      "main:src/library/370_sifrpc/sceSifExecRequest.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifRegisterRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifRemoveRpc.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      "main:src/library/370_sifrpc/sceSifGetOtherData.c": [
+        "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifRpcLoop.c": [
+      "main:src/library/370_sifrpc/sceSifRemoveRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifRemoveRpcQueue.c": [
         "NOT DERIVED: symbols _packet_buffer"
+      ],
+      "main:src/library/370_sifrpc/sceSifRpcLoop.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifSetRpcQueue.c": [
         "NOT DERIVED: symbols _packet_buffer"
@@ -825,5 +797,5 @@
     }
   },
   "warnings": [],
-  "seconds": 360.3
+  "seconds": 356.6
 }

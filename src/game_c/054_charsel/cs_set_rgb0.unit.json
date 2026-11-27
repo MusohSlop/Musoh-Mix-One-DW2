@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-E/bindings/slot_E104.json"
+ ],
+ "functions": [
+  "0x295818"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E104@991111+as991111.G8.c.R+slot_E104",
+ "bindings": "src/game_c/054_charsel/cs_set_rgb0.bindings.json"
+}
