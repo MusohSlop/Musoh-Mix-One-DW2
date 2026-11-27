@@ -24,11 +24,24 @@ typedef struct {
 typedef struct { void *data; void *tag; volatile int write; volatile int count; int size; } VoBuf; /* write/count volatile: busy-waited (PROCESS.md VoBuf ruling) */
 typedef struct { unsigned char pad[0x54]; } AudioDec;
 #include "252_readbuf.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+/* Europe: 640x512 output frame; voTag and the sceMpeg work area grow with it, so every field from readBuf on
+   is 0x32000 further (EU initAll: viTag 0x17c240, mpegWork 0x17d280 size 0x168800, readBuf 0x2e5a80,
+   videoDec 0x376618, audioDec 0x3766d0). */
+#define PMW_VODATA_SIZE 0x140000
+#define PMW_VITAG 0x17c240
+#define PMW_MPEGWORK_SIZE 0x168800
+#else
+#define PMW_VODATA_SIZE 0x12c000
+#define PMW_VITAG 0x160a40
+#define PMW_MPEGWORK_SIZE 0x152000
+#endif
 typedef struct {
-    unsigned char voData[0x12c000]; /* 0x000000 video output frame (used uncached) */
-    unsigned char voTag[0x160a40 - 0x12c000]; /* 0x12c000 */
+    unsigned char voData[PMW_VODATA_SIZE]; /* 0x000000 video output frame (used uncached) */
+    unsigned char voTag[PMW_VITAG - PMW_VODATA_SIZE]; /* 0x12c000 */
     unsigned char viTag[0x161a80 - 0x160a40]; /* 0x160a40 video input DMA tags */
-    unsigned char mpegWork[0x152000]; /* 0x161a80 sceMpeg work area */
+    unsigned char mpegWork[PMW_MPEGWORK_SIZE]; /* 0x161a80 sceMpeg work area */
     ReadBuf readBuf;                /* 0x2b3a80 */
     unsigned char pad0b[0x2bbac0 - 0x2b3a80 - sizeof(ReadBuf)];
     unsigned char viData[0x80000];  /* 0x2bbac0 video input buffer */

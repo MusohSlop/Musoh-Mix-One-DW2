@@ -1,5 +1,11 @@
 #include "250_playmov.h"
 
+#if DW2_REGION >= DW2_REGION_EU
+#define PLAYMOV_DISP_HEIGHT 512    /* PAL screen */
+#else
+#define PLAYMOV_DISP_HEIGHT 448
+#endif
+
 typedef struct { unsigned int lsn; unsigned int size; char name[16]; unsigned char date[8]; } sceCdlFILE;
 struct ThreadParam {
     int status;
@@ -93,14 +99,14 @@ int initAll(int mode, int file, int size, unsigned char trycount, int (*abortFun
     pPlayMovWork->lsn = file;
     iStrMode = 2;
     sceGsSyncV(0);
-    kpmDispCreate(pPlayMovWork->dbuff, 640, 448, dx, dy);
+    kpmDispCreate(pPlayMovWork->dbuff, 640, PLAYMOV_DISP_HEIGHT, dx, dy);
     if (!(mode & 1))
         kpmDispClear(pPlayMovWork->dbuff, 0);
     *(volatile unsigned int *)0x1000e000 |= 3;
     *(volatile unsigned int *)0x1000e010 = 4;
     kpmReadBufCreate(&pPlayMovWork->readBuf);
     sceMpegInit();
-    kpmVideoDecCreate(&pPlayMovWork->videoDec, pPlayMovWork->mpegWork, 0x152000, pPlayMovWork->viData,
+    kpmVideoDecCreate(&pPlayMovWork->videoDec, pPlayMovWork->mpegWork, PMW_MPEGWORK_SIZE, pPlayMovWork->viData,
                       pPlayMovWork->viTag, 256, pPlayMovWork->ts, 512);
     kpmAudioDecCreate(&pPlayMovWork->audioDec, pPlayMovWork->audioBuf, hostSize * 2, hostSize);
     kpmVideoDecSetStream(&pPlayMovWork->videoDec, 0, 0, kpmVideoCallback, &pPlayMovWork->readBuf);
