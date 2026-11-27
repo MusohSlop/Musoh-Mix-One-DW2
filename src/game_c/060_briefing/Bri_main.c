@@ -58,7 +58,13 @@ extern s32 counter_345;
 extern unsigned char gVif1Packet[2][32];
 extern u64 (*gulClutData)[4];
 extern unsigned char maindata[];
+#if DW2_REGION == DW2_REGION_FR
+static const char loading_text[] __attribute__((section(".rodata.loading"))) = "CHARGEMENT EN COURS";
+#elif DW2_REGION == DW2_REGION_DE
+static const char loading_text[] __attribute__((section(".rodata.loading"))) = "LADEVORGANG L[UFT"; /* [ is the font's A umlaut */
+#else
 static const char loading_text[] __attribute__((section(".rodata.loading"))) = "NOW LOADING";
+#endif
 
 static __inline__ float cos_position(float start, float end, float rate)
 {
@@ -783,7 +789,7 @@ block_176:
                     }
                 }
                 temp_a1_4 = ((u64)side << 0x18) | 0x100808080ULL;
-                for (i = 0; i < 10; i++) {
+                for (i = 0; i < BRI_MODE_GLYPHS; i++) {
                     BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * BRI_MODE_SIZE + ((int)brbuf + 0x20) + i * 0x90);
                     glyph->reg[2] = temp_a1_4;
                     glyph->reg[5] = temp_a1_4;
@@ -803,9 +809,9 @@ block_176:
                     for (var_v1_4 = loading_text; *var_v1_4 != 0; var_v1_4++) text_length++;
                     make_loading_glyphs((u64 *)temp_a1_5, 1,
                                         0x270 - text_length * 0x14, BRI_LOADING_Y,
-                                        loading_text, 11, 81);
+                                        loading_text, BRI_LOOP_GLYPHS, 81);
                     temp_a3_2 = 0x100808080ULL;
-                    for (i = 0; i < 11; i++) {
+                    for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
                         BriGlyph *glyph = (BriGlyph *)(side * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
                         glyph->reg[2] = temp_a3_2;
                         glyph->reg[5] = temp_a3_2;
@@ -821,7 +827,7 @@ block_176:
                 temp_hi_2 = brbuf->loading_time % temp_a2;
                 if ((brbuf->loading_time / temp_a2) & 1) temp_hi_2 = temp_a2 - temp_hi_2;
                 temp_a0_8 = ((s64)temp_hi_2 << 0x18) | 0x100808080ULL;
-                for (i = 0; i < 11; i++) {
+                for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
                     BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
                     glyph->reg[2] = temp_a0_8;
                     glyph->reg[5] = temp_a0_8;
@@ -882,7 +888,7 @@ block_176:
             counter_345 += 1;
             Bri_draw(1);
             if (brbuf->loading_state == 3) {
-                for (i = 0; i < 11; i++) {
+                for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
                     sceVif1PkRef(gVif1Packet[*(s32 *)0x70003FFC],
                         &((BriGlyph (*)[BRI_LOOP_GLYPHS])((char *)brbuf + BRI_LOOP_OFS))[*(s32 *)0x70003FFC][i], 9, 0, 0, 0);
                 }

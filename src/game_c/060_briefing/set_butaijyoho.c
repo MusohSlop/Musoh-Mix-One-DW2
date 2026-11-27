@@ -55,7 +55,13 @@ static inline void append(char*d,const char*s){while(*d)d++;while((*d++=*s++));}
 static inline int num_col(FontSlots*f,char*t,const short*r,int n){g_kWindowCol(r[4],r[5]);return g_kPutNum(f,t,r,n);}
 #if DW2_REGION >= DW2_REGION_US
 static char space_str[] __attribute__((section(".strings.space_str")))=" ";
+#if DW2_REGION == DW2_REGION_DE
+/* SLES_500.59: no space before the rank word after the German titles Obergeneral and Untergeneral */
+static inline int differ(const char*t,const char*s){for(;;){if(*t!=*s)return 1;if(!*t)return 0;t++;s++;}}
+#define BRI_GENERAL_SEP(t) do{if(differ(t,"Obergeneral")&&differ(t,"Untergeneral"))append(t,space_str);}while(0)
+#else
 #define BRI_GENERAL_SEP(t) append(t,space_str)
+#endif
 #else
 #define BRI_GENERAL_SEP(t) ((void)0)
 #endif

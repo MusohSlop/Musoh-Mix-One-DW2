@@ -72,7 +72,11 @@ static inline void clear_font(FontSlots*s,int i){if((unsigned)i<50&&s->used[i]>0
 #define BRI_GAIYO_ROWS 8
 #define BRI_GAIYO_W 480
 #define BRI_GAIYO_H bf_gaiyo_xy[3]
+#if DW2_REGION >= DW2_REGION_FR
+#define BRI_GAIYO_SIZE 12,28, /* SLES_500.58/59: narrower glyphs for the longer French and German outlines */
+#else
 #define BRI_GAIYO_SIZE 16,28,
+#endif
 /* US: the arrow text goes through the g_set_font_moji body (16x28 glyph scaled from the height) */
 static inline int put_moji(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
     int index;
@@ -90,7 +94,13 @@ static inline int put_moji(FontSlots *slots,const char *text,int x,int y,int wid
     return index;
 }
 #define BRI_OKURI_PUT put_moji
+#if DW2_REGION == DW2_REGION_FR
+#define BRI_OKURI_W 91
+#elif DW2_REGION == DW2_REGION_DE
+#define BRI_OKURI_W 78
+#else
 #define BRI_OKURI_W 52
+#endif
 #else
 #define BRI_GAIYO_ROWS 10
 #define BRI_GAIYO_W 504

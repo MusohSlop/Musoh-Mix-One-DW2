@@ -1,0 +1,1 @@
+{"sections": {".rodata": {"section": ".rodata", "offset": 55056}, ".rodata.loading": {"section": ".rodata", "offset": 54904}}, "symbols": {"counter_345": {"symbol": "counter.351", "address": "0x3e8090"}, "bri_voice_wait": {"symbol": "voice_wait", "address": "0x3e74e0"}}}
