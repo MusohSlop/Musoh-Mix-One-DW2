@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_us": [
+  "0x28cbe8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "us_only": "US-only unit: Mc2ExtGameMakeWrite2048 for the second save file",
+ "match_f1": "f1 (11-27): MATCH. The result inline is written one arm per case label (case 0, 1, 2, 3, default each with its own 'result = Mc2Data.result' or -11, as CalcMcSize's CalcResult) and the sync is plain sceMcSync(0, &Mc2Data.command, &Mc2Data.result) with no cmd/card locals. cse follows the single-use case-0 and case-2 labels, so their &Mc2Data becomes '&Mc2Data.command - 12' (this keeps the command address in s0 across both calls); the default arm keeps lo_sum on the shared HIGH. After reload jump2's cross-jump sees the arms differ only in that insn, both with REG_EQUIV Mc2Data, and rewrites both sources to the constant: one unsplit 'la v0,Mc2Data' at the merged join (not a delay-slot candidate). No pseudo is left unallocated; the earlier card/cmd drafts (score 13) had a single merged arm, so nothing to cross-jump."
+}
