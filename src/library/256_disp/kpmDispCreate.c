@@ -1,4 +1,13 @@
 #include "256_disp.h"
+#include "region.h"
+
+#if DW2_REGION >= DW2_REGION_EU
+#define KPM_GS_OMODE 3      /* SCE_GS_PAL */
+#define KPM_DISP_HEIGHT 512
+#else
+#define KPM_GS_OMODE 2      /* SCE_GS_NTSC */
+#define KPM_DISP_HEIGHT 448
+#endif
 
 typedef unsigned long u_long;
 typedef struct {
@@ -78,9 +87,9 @@ void kpmDispCreate(KpmDisp *d, int width, int height, int ofx, int ofy)
 	d->width = width;
 	d->height = height;
 	sceGsResetPath();
-	sceGsResetGraph(1, 1, 2, 0);
+	sceGsResetGraph(1, 1, KPM_GS_OMODE, 0);
 	sceGsFFMode = 0;
-	sceGsSetDefDBuffDc(db, 0, 640, 448, 0, 50, 0);
+	sceGsSetDefDBuffDc(db, 0, 640, KPM_DISP_HEIGHT, 0, 50, 0);
 	db->draw11.dthe.DTHE = 0;
 	zbp = db->draw01.zbuf.ZBP;
 	db->draw01.dthe.DTHE = 0;

@@ -40,3 +40,9 @@ except Bri_main (s6) and set_menu_VS (s3).
 - Bri_init 6c9a44c3: spill order = gcse PRE reaching regs in hash-bucket order, hash (14029+P+K) mod S, S=max_cuid/2|1;
   a dead duplicated group_info store (FAKEMATCH route B) raises S 971 -> 975. Main judges the tag.
 Tools (session scratch, may vanish): scratchpad bt3.py/dmp.py (S/P per variant, RTL dumps), jr2/fd.py (full diff).
+
+EU round (11-27 01:25Z-02:15Z): 84 eu_owners rows (047_option 75 + 038/045/057/070/110/115/251). All EU MATCH in rtry, JP/US kept.
+Main merged bc9ad96b + headers (613d944f); 2018f62a in eu2 proof; 109c0a96 OMakeMsgVifgt2 (first functions_eu-only unit) waits.
+Causes: 047 work area grows (OC_OFS map, packets 754 -> 1150), 50 Hz counts (OC_FR, inclusive loops OC_FR(n)+1), PAL y,
+254_videodec PlayMovWork sizes; killcnt timers not x5/6. Gate on 6e286d1e: SetMovingPre (main's) unsupported options;
+ORecordKPuts/ORecordKPutsEria "proof says not checked" - asked main.

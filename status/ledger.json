@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T02:22:20+00:00",
+ "generated_utc": "2026-11-27T02:50:35+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -14624,7 +14624,7 @@
    "tu": "061_eveffect.c",
    "group": "game_c",
    "state": "exact-macro",
-   "unit": "sdk:slot-E/E439_riseorder_check.json"
+   "unit": "main:src/game_c/061_eveffect/ExecSplashFallsSmokeRise.c"
   },
   {
    "address": "0x2ac858",

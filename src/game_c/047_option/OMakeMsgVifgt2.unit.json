@@ -1,0 +1,22 @@
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop-1104",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [],
+  "functions_eu": [
+    "0x277a98"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "eu_only": "EU-only unit (SLES_500.57 0x277a98, 588 B; no JP/US counterpart): OMakeMsgVifgt with a height argument (a3, kept in s6) for the quad's vertical size, size (s7) still the width; OMsg2Vifgt's EU branch calls it with 7 args. Profile 990721-divnop-1104 + 991111-01-swap (the 047_option common profile); no bindings needed.",
+  "s8b_eu1": "From OMakeMsgVifgt's exact source (s3 r55): MATCH as-is on -edetach-easm. In the EU unit the three zero-byte asms (x, glyph, &OFontUVSize[font]) are not needed (all three dropped: MATCH; glyph alone dropped: @0x20), so plain 1104. The v0 register local for the right edge is replaced by two plain bit-field stores, vertex[1] before vertex[3] (vertex[3] first swaps the two sh; an unsigned short local adds an andi; unsigned short views @0x106). Still load-bearing: the dead glyph = 0 (@0x8 without it) and the unsigned short views for the vertex 0/2 x stores (plain bit-field stores @0x10a in either order)."
+}

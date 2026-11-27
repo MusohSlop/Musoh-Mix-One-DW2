@@ -1,32 +1,21 @@
-# s3 handoff (EU lane start, 2026-11-27 01:30Z)
+# s3 handoff (EU lane, 2026-11-27 ~02:45Z)
 
 ## State
-- US: every s3 row is US-exact; last recorded tip 530a52af (Write2048 trio, Fable's fix). US is 100% and linked.
-- matching-s3 = main bc7a701b (EU setup) merged; nothing open. Helper worktrees s3a..s3d (branches matching-s3a..d)
-  exist and can be fast-forwarded to matching-s3 (`git -C ../s3X merge --ff-only matching-s3`).
-- Next: EU (SLES_500.57). s3 owns 133 rows in docs/census/eu_owners.tsv: 044_kanji 73, 059_evefunc 10, 004_view 9,
-  003_system 8, 067_stage_init 6, 016_comalgo 5, 049_item 4, 002_main 3, 017_minimap 3, and 1-2 each in 028, 035, 037,
-  048, 063, 118_Scene05, 129_Scene10, 253_audiodec. Loop: docs/WORKFLOW_V2.md "Region work: Europe" (gate and rtry have
-  an EU mode). Guards nest: `#if DW2_REGION >= DW2_REGION_EU ... #elif DW2_REGION >= DW2_REGION_US ... #else ... #endif`.
+- EU: tip 33c77ad7 gated + recorded (108 newly EU-exact s3 rows; JP/US unchanged).
+- Kanji header: branch s3-eu-kanji-header (10f78f4f, include/044_kanji.h EU kc layout: KC_FRONT 0x48de0, 1024 sprites,
+  KC_SPRITE_END 0x51a68, KC_SP_ENABLED 0x52b1c, KC_SEAT_FADES 0x52a7c) landed on main in eu1 (613d944f). matching-s3a (merged into matching-s3) has
+  merged plus 10 header-unit EU matches (KPutsSeat, KPutsVifTrans, KPutsLoop, mojidumewx, KWindowCentering, KPutsMain,
+  KPutsDotStrLen, tango_tani_kaigyou, KMakeSp); 15 more header users match with the header alone. Proof:
+  header: main eu2 proves 33c77ad7 + s3a 39adf4e3. Next: re-gate matching-s3 after eu3 (check_changed fix), record.
+- Open: KPutsStandard only (score 2, sidecar key eu_s3_open). SetFeedBack and SetEvSandSmoke0 matched (s3d 14aa4620,
+  5e5936f9; SetEvSandSmoke0 moved to profile 990721-divnop-1104 + 991111a, JP/US stay MATCH).
+- Helpers' worktrees s3a..s3d; s3b/s3c/s3d merged into matching-s3.
 
-## How s3 ran the US lane (worked well)
-- Me: merge/route only; 3-4 helpers in worktrees s3a..s3d, one TU group each, ~25 tool calls per round, resumed
-  with SendMessage for follow-up rounds (they keep context). Brief template (copy into docs/local/ when starting):
-  helper works only in its worktree, reads WORKFLOW_V2 region section, guards only, migrate.py for legacy units,
-  rtry one at a time per worktree, no include/ edits (report header needs), commit each MATCH locally, short report.
-  Helpers write CRLF with Windows Python unless told to write bytes/LF.
-- Gate: commit, merge main (proof base must be an ancestor), `python -B docs/wf/gate.py`, then `--record` on GATE OK.
-  The gate fails on untracked files under docs/ and on non-src paths (keep drafts as .c.txt or in scratchpad).
-
-## Levers that closed US rows (reuse for EU)
-- Register ties: declaration types matter (KPutsMain: callee declared `void` fixed two spots); an early `return` in an
-  inline changed reload's round-robin spare reg (set_menu_VS); `int m = kc.moji_w;` local reordered hoisted constants.
-- Zero-byte FAKEMATCH `__asm__("" : : "r"(v));` after a value's last use lengthens its life and flips a local-alloc tie;
-  needs profile 2.9-ee-990721-divnop-1104-edetach-easm (on plain divnop-1104 it is a sched barrier). KPutsR2L, tango.
-- /28 trap pattern in 060: the inlined TU function with the divisor as a parameter (g_set_font_moji US body).
-- Delay-slot copy (Soukatsu): assign the pointer local in both arms of the if.
-- Write2048 trio (Fable): an inline result with one arm per case label + sceMcSync(0,&Mc2Data.command,&Mc2Data.result),
-  no cmd/card locals; cross-jumping makes the unsplit la.
-- Struct widths/offsets change per region: guarded members/array dims (stgclear1_set: rows of 8 shorts in US).
-- bindings_us/.sdata offsets: compute from the region's .sdata/.rodata start; static counters bind by the region's
-  symbol name (counter.348).
+## EU levers (all rows so far)
+- PAL/50 Hz: frame counts x5/6 (FR(n)), but seconds->minutes divisors stay 60 (end_comalgo); per-frame steps x1.2
+  (0.1->0.12, 1/120->1/100), heights x1.1 (set_damage0); sceGsResetGraph mode 3; heights 216->256, 448->512; display
+  origin 656/72; minimap/screen y shifts; some floats not derivable (use the EU literal, %.9g).
+- Literal changes break bindings derivation: write bindings_eu (EU .lit4 0x3e3a80, .rodata 0x3cf300, gp 0x3eba70);
+  tools: scratchpad survey/litcmp.py (US vs EU literal values), cmpasm.py (US vs EU listing), kcmap.py (struct offsets).
+- Migrated units must not re-own functions another src unit owns (check_changed ownership -> full verification).
+- gcc 2.x defers inline functions to the end of the TU: EU OpeningLogoPlay is an inline in main.c, emitted last.
