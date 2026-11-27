@@ -1,4 +1,12 @@
 #include "068_stgclear.h"
+/* Europe: the stage-clear work areas (cl1buf, cl2buf, cl3buf) have a 256-byte text buffer
+ * (64 in Japan and the US), so every member after it is 192 bytes further on. */
+#if DW2_REGION >= DW2_REGION_EU
+#define STG_TEXT_N 256
+#else
+#define STG_TEXT_N 64
+#endif
+#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64)
 typedef struct SCMainData {
     unsigned char pad0[0x3e88];
     int mcard;
@@ -30,6 +38,10 @@ extern int KPutsSeatXYWHT(int, int, int, int, int);
 #if DW2_REGION >= DW2_REGION_US
 extern void MusouMCardKPutsEria(int, int, int, int, int, int, int, int, int, int);
 extern void kSndWrapBGMstop(void);
+#if DW2_REGION >= DW2_REGION_EU
+extern int NowBgmVolumGet(void), Kajyuu(int, int, int, int);
+extern void kSndWrapBGMvolume(int);
+#endif
 #else
 extern void MusouMCardKPutsEria(int, int, int, int, int, int, int, int, int);
 #endif
@@ -49,12 +61,20 @@ extern void ClearDispUnitAll(void), free(void *), g_exit_font_moji(void *, int);
 int StageClear(int mode)
 {
     static int snum[3] = {4, 3, 5};
+    unsigned int wait;
     int msg = 0;
+#if DW2_REGION >= DW2_REGION_EU
+    int step = 0; /* Europe fades the BGM out over 8 frames before the save question */
+#endif
     int seat = 0;
-    unsigned int wait = 0;
+#if DW2_REGION >= DW2_REGION_EU
+    int faded = 0, volume = 0;
+#endif
     int skip, end, fade, opened, asked, sno;
     unsigned int mc;
+    int skip2;
 
+    wait = 0;
     switch (mode) {
     case 0:
         stgclear0_init();
@@ -120,11 +140,28 @@ int StageClear(int mode)
             if (asked == 0) {
                 asked = 1;
                 InpYnReset();
+#if DW2_REGION >= DW2_REGION_EU
+                InpYN2Wait(STG_SAVE_ASK, 376, 316, 1);
+                step = 0;
+                faded = 0;
+                volume = NowBgmVolumGet();
+            } else if (faded == 0) {
+                if (step >= 8) {
+                    kSndWrapBGMstop();
+                    faded = 1;
+                    kSndWrapBGMvolume(NowBgmVolumGet());
+                } else {
+                    kSndWrapBGMvolume(Kajyuu(volume, 7 - step, 0, step));
+                    step++;
+                }
+            }
+#else
                 InpYN2Wait(STG_SAVE_ASK, 376, 300, 1);
 #if DW2_REGION >= DW2_REGION_US
                 kSndWrapBGMstop();
 #endif
             }
+#endif
             InpYNVifTrans(BUF);
             break;
         case 5:
@@ -134,11 +171,17 @@ int StageClear(int mode)
                 opened = 1;
                 MCardInitGame(BUF, sno, maindata.mcard);
                 KWindowBCol(10);
+#if DW2_REGION >= DW2_REGION_EU
+                seat = KPutsSeatXYWHT(360, 134, 276, 170, 0);
+                KWindowBCol(0);
+                MusouMCardKPutsEria(1, 1, 14, 14, 372, 134, 252, 85, 376, 316);
+#elif DW2_REGION >= DW2_REGION_US
                 seat = KPutsSeatXYWHT(360, 110, 276, 178, 0);
                 KWindowBCol(0);
-#if DW2_REGION >= DW2_REGION_US
                 MusouMCardKPutsEria(1, 1, 14, 14, 372, 110, 252, 89, 376, 300);
 #else
+                seat = KPutsSeatXYWHT(360, 110, 276, 178, 0);
+                KWindowBCol(0);
                 MusouMCardKPutsEria(1, 1, 14, 372, 110, 252, 89, 376, 300);
 #endif
             }
@@ -164,8 +207,8 @@ int StageClear(int mode)
             break;
         case 1:
             if ((pad_tr & STG_PAD_NEXT) || (pad_tr & 8)) {
-                if (*(int *)(cl1buf + 0x125c) != -1) {
-                    *(int *)(cl1buf + 0x125c) = 10;
+                if (*(int *)(cl1buf + STG_AFTER_TEXT(0x125c)) != -1) {
+                    *(int *)(cl1buf + STG_AFTER_TEXT(0x125c)) = 10;
                 } else {
                     end = 2;
                     break;
@@ -175,8 +218,8 @@ int StageClear(int mode)
             break;
         case 2:
             if ((pad_tr & STG_PAD_NEXT) || (pad_tr & 8)) {
-                if (*(int *)(cl2buf + 0x1b18) != -1) {
-                    *(int *)(cl2buf + 0x1b18) = 10;
+                if (*(int *)(cl2buf + STG_AFTER_TEXT(0x1b18)) != -1) {
+                    *(int *)(cl2buf + STG_AFTER_TEXT(0x1b18)) = 10;
                 } else {
                     end = 2;
                     break;
@@ -191,6 +234,10 @@ int StageClear(int mode)
             }
             break;
         case 4:
+#if DW2_REGION >= DW2_REGION_EU
+            if (faded == 0)
+                break;
+#endif
             switch (InpYNRet()) {
             case 1:
                 mode = 5;
@@ -212,11 +259,23 @@ int StageClear(int mode)
             case 0:
             default:
                 break;
+#if DW2_REGION >= DW2_REGION_EU
+            case 1:
+                mode = 6;
+                wait = 0;
+                break;
+            case 2:
+                InpYnReset();
+                mode = 6;
+                wait = 0;
+                break;
+#else
             case 1:
             case 2:
                 mode = 6;
                 wait = 0;
                 break;
+#endif
             }
             break;
         case 6:
@@ -247,7 +306,7 @@ int StageClear(int mode)
             break;
         }
     }
-    skip = 0;
+    skip2 = 0;
     fade_start(10, 0, 1);
     fade = 0;
     while (fade != 1) {
@@ -257,11 +316,11 @@ int StageClear(int mode)
         fade = fade_proc(gVif1Packet + BUF * 32, BUF);
         wait_vsync();
         if ((pad_data & 8) && (int)(pad_data & 1)) {
-            skip = 1;
+            skip2 = 1;
             break;
         }
     }
-    end = skip;
+    end = skip2;
     kSndWrapFlush(1);
     wait_vsync();
     wait_vsync();
