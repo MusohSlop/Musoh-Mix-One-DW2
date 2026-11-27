@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_spfade@990721+as991111.G0.c.R"
+ "migrated_from": "legacy:B/slot_B_spfade@990721+as991111.G0.c.R",
+ "eu_s3c": "sp_enabled 0x52b1c under EU guard"
 }
