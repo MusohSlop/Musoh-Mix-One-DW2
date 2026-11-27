@@ -1,4 +1,19 @@
 #include "region.h"
+#if DW2_REGION == DW2_REGION_FR
+#define SSEL_TITLE_N 6
+#define SSEL_SUB_N 12
+#define SSEL_MODE_N 10
+#elif DW2_REGION == DW2_REGION_DE
+#define SSEL_TITLE_N 9
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 12
+#else
+#define SSEL_TITLE_N 5    /* 144-byte font packets per frame (as 054_charsel.h) */
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 10
+#endif
+#define SSEL_MODE_OFS (5440 + 288 * (SSEL_TITLE_N + SSEL_SUB_N))
+#define SSEL_TIMER_OFS (SSEL_MODE_OFS + 288 * SSEL_MODE_N + 400)   /* 11888 in JP/US/EU */
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long long u64;
@@ -27,7 +42,7 @@ typedef struct {
 typedef struct {
     char environment[2][144];
     char packets[2][0xa10];
-    char title[2][5][144], subtitle[2][6][144], mode[2][10][144];
+    char title[2][SSEL_TITLE_N][144], subtitle[2][SSEL_SUB_N][144], mode[2][SSEL_MODE_N][144];
     struct FontSlots {
         int handles[50], active[50];
     } font;
