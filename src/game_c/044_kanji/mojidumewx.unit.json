@@ -23,5 +23,11 @@
  "functions_eu": [
   "0x260f90"
  ],
+ "functions_fr": [
+  "0x260f90"
+ ],
+ "functions_de": [
+  "0x260f90"
+ ],
  "eu_s3a": "EU arm: 8-bit codes 32..125 and 177..196 (cells 94..113), validity as if-return inline"
 }

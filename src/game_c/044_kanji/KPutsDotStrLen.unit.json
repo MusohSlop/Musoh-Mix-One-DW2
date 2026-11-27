@@ -23,5 +23,11 @@
  "functions_eu": [
   "0x25ccb8"
  ],
+ "functions_fr": [
+  "0x25ccb8"
+ ],
+ "functions_de": [
+  "0x25ccb8"
+ ],
  "eu_s3a": "EU arm: 8-bit glyph test as in mojidumewx; GlyphAdvance(short c) (int c hoists the 12)"
 }

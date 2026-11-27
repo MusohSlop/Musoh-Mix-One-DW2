@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x289e38"
  ],
+ "functions_fr": [
+  "0x289ed0"
+ ],
+ "functions_de": [
+  "0x289ed0"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2ExtIcoMakeOpen clone (sec_read size 2, us_extra[0] = 0)"

@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28d048"
  ],
+ "functions_fr": [
+  "0x28d0e0"
+ ],
+ "functions_de": [
+  "0x28d0e0"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: blocking memory-card probe of port 0 slot 0"

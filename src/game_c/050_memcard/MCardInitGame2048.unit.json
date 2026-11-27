@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x290b30"
  ],
+ "functions_fr": [
+  "0x290bc8"
+ ],
+ "functions_de": [
+  "0x290bc8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: MCardInitGame with the 4 KB work buffer; Mc2InitData's profile (the common one fails to assemble)"
