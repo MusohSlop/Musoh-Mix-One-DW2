@@ -52,4 +52,15 @@
 #define PAL_SCALE(x) (x)
 #endif
 
+/* A CD sector number as the European build stores it, n, for France and Germany: their discs hold the same files
+   further on, at Europe's sector + 0xf2c (SLES_500.58) and + 0xe44 (SLES_500.59). Plain n everywhere else, so it
+   only belongs inside the EU side of a guard, around a value the French and German executables show shifted. */
+#if DW2_REGION == DW2_REGION_FR
+#define DW2_SECTOR(n) ((n) + 0xf2c)
+#elif DW2_REGION == DW2_REGION_DE
+#define DW2_SECTOR(n) ((n) + 0xe44)
+#else
+#define DW2_SECTOR(n) (n)
+#endif
+
 #endif
