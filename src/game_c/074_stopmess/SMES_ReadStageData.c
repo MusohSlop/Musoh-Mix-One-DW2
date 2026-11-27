@@ -1,5 +1,7 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define SMES_SEC_STAGE 0xe17c
+#elif DW2_REGION >= DW2_REGION_US
 #define SMES_SEC_STAGE 0xe913
 #else
 #define SMES_SEC_STAGE 0xe9ff
