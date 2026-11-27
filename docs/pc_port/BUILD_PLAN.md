@@ -500,7 +500,7 @@ development only).
    help line at the bottom of the screen, where the original shows option help.
 
 The working tiers used in the table (Options / Modifiers / Cheats) map onto these menus as said
-above. While any cheat is active, unlock progress and records are not saved (to confirm).
+above. While any cheat is active, unlock progress and records are not saved (confirmed).
 
 **Classified now (clear cases).** Numbers are the `#` in the inventory.
 
@@ -514,8 +514,9 @@ above. While any cheat is active, unlock progress and records are not saved (to 
 Mutual exclusions from the inventory carry over: CPU juggle vs player juggle; Aggressive AI v2
 contains 37, 39, 53, 47 and 46.
 
-**Waiting on Daniel.** These change gameplay but read like quality-of-life or restoration, so
-they could be options, modifiers or cheats. My suggested tier is in brackets.
+**Decided by Daniel, 2026-11-27 15:09Z.** The bracketed tier of each item below is confirmed
+([option] and [modifier] both mean the Gameplay Options menu, [cheat] the Cheats menu), and an
+active cheat blocks saving of records and unlocks. These were the unclear cases.
 
 1. Disable turnlock (15) [modifier]
 2. Disable musou pause (16) [option]
@@ -537,8 +538,6 @@ they could be options, modifiers or cheats. My suggested tier is in brackets.
     weather changer (6 usable) [an "Extras" menu treated as modifiers, with the save warning
     removed by never writing the override into the save]
 16. Character select and stage select unlocks (373, 396, 470) [cheats]
-
-Also to confirm: whether cheats should block saving of unlocks and records at all.
 
 ## 11. Testing the port against the original
 
@@ -675,9 +674,9 @@ otherwise. Items marked **ask** have no clear recommendation or need an explicit
 | 5 | PC compiler | clang (clang-cl), CMake, SDL3, volk, VMA, Dear ImGui |
 | 6 | Data decomp before the port | Yes, JP and US `.data`/`.rodata`/`.sdata`; debug sections stay copied |
 | 7 | Where port code lives | `port/` in this repository |
-| 8 | Cheat tiers for the 16 items in section 10 | **ask** |
+| 8 | Cheat tiers for the 16 items in section 10 | Decided 2026-11-27: as bracketed |
 | 9 | Approvals in section 1 (toolchain install and builds, disc extraction, emulator reference) | **ask**, each when its phase starts |
-| 10 | Whether cheats block saving records | **ask** (suggested: yes) |
+| 10 | Whether cheats block saving records | Decided 2026-11-27: yes |
 
 ## 14. First three work items
 
