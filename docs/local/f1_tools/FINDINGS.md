@@ -139,8 +139,11 @@ All rtry MATCH in JP, US, EU, FR, DE unless noted; source-only commits on matchi
   `x = call()` the call is expanded first and the address is recomputed after the branches. (2) The first placement
   loop reads `(float)csel_buff->count` inside the loop expression (loop.c hoists it together with the loop's
   address), the second one uses the local `cnt`.
-- **draw_charsel (054, FR): open at 7.** France needs the same-register sign extension of a1 (as in Japan's FAKEMATCH)
-  but issued after `a3 = 0` in sched1, and csel_buff in v1. Without the device: 18, registers right. A 15 minute
-  permuter run (5,000 iterations) found nothing.
+- **draw_charsel (054, FR): MATCH with a France-only FAKEMATCH.** On top of Japan's `never` device: a
+  `do { } while (0)` around everything up to the mode text (puts csel_buff in v1) and a `frame = frame`
+  self-assignment before kiri_move (the a1 extension then follows `a3 = 0`). In sched1 the tie between the extension
+  and `a3 = 0` is decided by INSN_REG_WEIGHT (the extension has a REG_DEAD, so it normally wins), not by LUID. Found by
+  the permuter in seconds once it started from the wrapped draft; from the plain draft it found nothing in 15 minutes,
+  so restart the permuter from each better base. The natural source is not known.
 - Tools: `rs.sh REGION SYM ADDR UNITDIR name...` (any region, FULL=1 diff, DUMP=1 dumps), `u.py` knows fr and de,
   `climb_pp.py` (statement-order climb for one block).
