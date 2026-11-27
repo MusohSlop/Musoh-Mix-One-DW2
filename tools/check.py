@@ -10,6 +10,8 @@ COMMON symbol to its same-named, same-size original in .bss/.sbss.
 Bindings "section_ranges" map whole-object sub-ranges of one object data section
 to separate original addresses; each range's bytes are compared at its address
 and a relocation into an unbound part of that section is INVALID.
+--asm (the object's compile.py --keep-asm assembly) lets a range that starts at a named
+symbol keep the alignment the compiler gave its symbols (mips_reloc.range_alignment).
 """
 import argparse
 import json
@@ -109,17 +111,19 @@ class Elf:
                     raise Invalid('unresolved relocation touches compared function')
 
 
-def compare(original,compiled,symbol,object_symbol,original_address=None,relocate=False,bindings=None):
+def compare(original,compiled,symbol,object_symbol,original_address=None,relocate=False,bindings=None,asm=None):
+    """asm: the object's assembly (path, or mips_reloc.asm_alignments of it) for section_ranges alignment."""
     ref=Elf(original);obj=Elf(compiled)
     if ref.typ!=2:raise Invalid('original must be an executable ELF')
     target=ref.symbol(symbol,original_address);candidate=obj.symbol(object_symbol or symbol)
     ref.reject_relocations(target)
     relocation_details=[];data_checks=[]
     if relocate:
-        from mips_reloc import relocate_function
-        b,relocation_details=relocate_function(ref,obj,target,candidate,object_symbol or symbol,bindings)
+        from mips_reloc import asm_alignments,relocate_function
+        if asm is not None and not isinstance(asm,dict):asm=asm_alignments(Path(asm).read_text(errors='replace'))
+        b,relocation_details=relocate_function(ref,obj,target,candidate,object_symbol or symbol,bindings,asm)
         from data_verify import verify_owned_data
-        data_checks=verify_owned_data(ref,obj,target,candidate,object_symbol or symbol,bindings)
+        data_checks=verify_owned_data(ref,obj,target,candidate,object_symbol or symbol,bindings,asm)
     else:
         obj.reject_relocations(candidate)
         b=candidate['data']
@@ -148,6 +152,7 @@ def main():
     ap.add_argument('--address-map',type=Path,help='JSON object mapping function names to original addresses')
     ap.add_argument('--relocate',action='store_true',help='apply supported grounded MIPS REL/RELA relocations (code, owned data, COMMON) before comparison')
     ap.add_argument('--bindings',type=Path,help='JSON explicit symbols/sections/section_ranges relocation bindings; requires --relocate')
+    ap.add_argument('--asm',type=Path,help="the object's assembly (compile.py --keep-asm): section_ranges ranges of named symbols keep the compiler's .align; requires --relocate")
     a=ap.parse_args()
     try:
         names=Elf(a.object).function_names() if a.all else a.symbol
@@ -159,10 +164,15 @@ def main():
         addresses={k:(int(v,0) if isinstance(v,str) else v) for k,v in addresses.items()}
         if any(not isinstance(k,str) or type(v) is not int or not 0<=v<=0xffffffff for k,v in addresses.items()):raise Invalid('invalid address map entry')
         if a.bindings and not a.relocate:raise Invalid('--bindings requires --relocate')
+        if a.asm and not a.relocate:raise Invalid('--asm requires --relocate')
+        asm=None
+        if a.asm:
+            from mips_reloc import asm_alignments
+            asm=asm_alignments(a.asm.read_text(errors='replace'))
         bindings=json.loads(a.bindings.read_text()) if a.bindings else None
         results=[];codes=[]
         for name in names:
-            try:code,result=compare(a.original,a.object,name,a.object_symbol,a.original_address if a.original_address is not None else addresses.get(name),a.relocate,bindings)
+            try:code,result=compare(a.original,a.object,name,a.object_symbol,a.original_address if a.original_address is not None else addresses.get(name),a.relocate,bindings,asm)
             except (ValueError,OSError,struct.error) as exc:code,result=2,dict(status='INVALID',symbol=name,error=str(exc))
             codes.append(code);results.append(result)
         code=max(codes)

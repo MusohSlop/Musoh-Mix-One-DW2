@@ -221,6 +221,33 @@ def load_sdk(results_path):
 
 # ---------------------------------------------------------------- build + check
 
+def has_section_ranges(bindings):
+    return isinstance(bindings, dict) and bool(bindings.get('section_ranges'))
+
+
+def wants_asm(unit):
+    """True when the unit's bindings for the region being checked (JP: "bindings"; --region: the JP
+    bindings it re-bases plus the sidecar "bindings_<region>") use section_ranges; build() then keeps
+    the assembly for check.py --asm (mips_reloc.range_alignment)."""
+    paths = [unit.get('bindings')]
+    if REGION is not None:
+        paths.append((unit.get('region_bindings') or {}).get(REGION.region))
+    for p in paths:
+        if p and Path(p).is_file():
+            try:
+                if has_section_ranges(json.loads(Path(p).read_text())):
+                    return True
+            except ValueError:
+                pass
+    return False
+
+
+def asm_args(obj, bindings):
+    """['--asm', path] when bindings use section_ranges and build() kept the object's assembly."""
+    s = Path(obj).with_suffix('.s')
+    return ['--asm', str(s)] if has_section_ranges(bindings) and s.is_file() else []
+
+
 def build(unit, out):
     """Compile one unit into out/obj; returns (object path, error)."""
     src = Path(unit['source'])
@@ -244,6 +271,11 @@ def build(unit, out):
         for d in b['defines']:
             cmd += ['-D', d]
         cmd += b['args']
+    asm = obj.with_suffix('.s')
+    if asm.exists():
+        asm.unlink()   # never a stale assembly from an earlier build
+    if wants_asm(unit):
+        cmd += ['--keep-asm']   # compile.py writes OBJ.s (cc.py passes the flag on)
     if REGION_DEFINE and b['tool'] in ('cc', 'sdk'):
         cmd += ['-D', REGION_DEFINE]   # include/region.h: DW2_REGION (Japan when undefined)
     if b['tool'] in ('cc', 'compile') and not (Path(b.get('compile', COMPILE)).parent / 'qemu-i386').exists():
@@ -280,6 +312,10 @@ def check_unit(unit, out, inventory):
         if unit.get('bindings_sha256') and sha256(bp) != unit['bindings_sha256']:
             res['warnings'].append('bindings changed since recovery (sha256 differs)')
         args += ['--bindings', str(bp)]
+        try:
+            args += asm_args(obj, json.loads(bp.read_text()))
+        except ValueError:
+            pass
     # one invocation per round; a name appears at most once per round (statics that share a
     # name in the original are checked against each claimed address separately)
     by_name = collections.defaultdict(list)
@@ -399,7 +435,7 @@ def check_region(unit, out, inventory, obj, args, res, t0):
         rb = out / 'region_bindings' / (safe(unit['id']) + '.json')
         rb.parent.mkdir(parents=True, exist_ok=True)
         rb.write_text(json.dumps(derived, indent=1, sort_keys=True))
-        args += ['--bindings', str(rb)]
+        args += ['--bindings', str(rb)] + asm_args(obj, derived)
     by_name = collections.defaultdict(list)
     for n, a, ra in pairs + only:
         by_name[n].append((a, ra))

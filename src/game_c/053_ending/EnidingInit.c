@@ -1,4 +1,9 @@
 #include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define ENDING_MOJI_Y 346 /* EU: credit lines start higher on the PAL screen */
+#else
+#define ENDING_MOJI_Y 364
+#endif
 #if DW2_REGION >= DW2_REGION_US
 /* US: 50 line handles ("none" 128), a 0x17a8-byte message buffer, the work area 0x24a0 bytes. */
 typedef struct {unsigned char pad[2624];int lines[50];unsigned char pad2[416];void *text,*cursor;unsigned char pad3[0x17a4];int line;unsigned char tail[0x48];} Ending;
@@ -32,7 +37,7 @@ void EnidingInit(void) {
     memset(ecp->text,0,6050);
     ecp->cursor=ecp->text;
     KPutsClear();KPutsSeatClearFast();KPutsHdSet(7);KPutsStandard();
-    KWindowSize(520,20);KWindowPos(24,364);KWindowMojiSize(16,20);KWindowSetRetwy(20);KWindowMCol(15);
+    KWindowSize(520,20);KWindowPos(24,ENDING_MOJI_Y);KWindowMojiSize(16,20);KWindowSetRetwy(20);KWindowMCol(15);
 #else
     ecp=memalign(16,3808);
     memset(ecp,0,3808);

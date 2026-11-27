@@ -1,9 +1,27 @@
 /* OpeningManager.cpp: configure the GS buffers, depth format and display offsets. */
 #pragma interface
 #include "168_SceneManager.h"
+#include "region.h"
+/* SLES_500.57 (PAL): InitGraphics no longer sets the screen height, the GS runs in PAL mode (3) and the
+   display origin moves to DX 656, DY 72 (NTSC 636, 50). */
+#if DW2_REGION >= DW2_REGION_EU
+#define GS_VMODE 3
+#define DISP_DX 656
+#define DISP_DY 72
+#else
+#define GS_VMODE 2
+#define DISP_DX 636
+#define DISP_DY 50
+#endif
 typedef unsigned long u_long;
 extern "C" {
+#if DW2_REGION >= DW2_REGION_EU
+    /* SLES_500.57: sceGsResetPath declared void; with the int return the field temporary takes v1 (the original has v0). */
+    int sceGsSyncV(int),sceGsSyncPath(int,unsigned short);
+    void sceGsResetPath(void);
+#else
     int sceGsSyncV(int),sceGsSyncPath(int,unsigned short),sceGsResetPath(void);
+#endif
     void sceGsResetGraph(short,short,short,short),sceGsSetDefDBuff(void*,short,short,short,short,short,short);
     void FlushCache(int),sceDmaSend(void*,void*);
     unsigned *SetupDefaultDTHE__2PUPUi(unsigned *);
@@ -40,7 +58,9 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     sceGsSyncV(0);
     sceGsResetPath();
     field=wait==1;
+#if DW2_REGION < DW2_REGION_EU
     H=wait==1?224:448;
+#endif
     if(interlace)mode=0;
     else mode=1;
     if(depth32)PF=0;
@@ -53,7 +73,7 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     else MAXZ=32767.0f;
     ASP=H*1.3f/640.0f;
     Trace__FPCce("g_fMaxZ = %f\n",(double)MAXZ);
-    sceGsResetGraph(mode,1,2,field);
+    sceGsResetGraph(mode,1,GS_VMODE,field);
     sceGsSetDefDBuff(&g_gsDBuff,PF,640,(short)H,2,zformat,1);
     bytes=H*(PF==0?2560:1280);
     if(!field) {
@@ -81,7 +101,7 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
         sceGsSyncPath(0,0);
     }
     for(int i=0;i<2;i++) {
-        g_gsDBuff.disp[i].display.DX=_16_GLOBAL_$N$g_pad$nOffsetX*4+636;
-        g_gsDBuff.disp[i].display.DY=_16_GLOBAL_$N$g_pad$nOffsetY/2*2+50;
+        g_gsDBuff.disp[i].display.DX=_16_GLOBAL_$N$g_pad$nOffsetX*4+DISP_DX;
+        g_gsDBuff.disp[i].display.DY=_16_GLOBAL_$N$g_pad$nOffsetY/2*2+DISP_DY;
     }
 }
