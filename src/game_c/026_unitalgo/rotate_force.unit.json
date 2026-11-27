@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/026_unitalgo/rotate_force.bindings.json",
+ "bindings_eu": "src/game_c/026_unitalgo/rotate_force.bindings_eu.json",
  "functions": [
   "0x232128"
  ],

@@ -1,5 +1,15 @@
 /* frame.c: check_status. Musou gauge, guard/charge counters and the run speed of motion 77. */
 #include "021_frame.h"
+#include "region.h"
+/* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
+   times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
+#ifndef PAL_SCALE
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
+#endif
 
 #define HP(u) (*(short *)&(u)->bytes[12])
 #define LIFE(u) (*(short *)&(u)->bytes[18])
@@ -32,7 +42,7 @@ void check_status(FrameUnit *u)
     else
         f->press = 0;
     if (f->motion == 77 && f->current == 0.0f)
-        f->speed = 1.0f / (150000.0f / (float)(u->bytes[30] * u->bytes[30]));
+        f->speed = PAL_SCALE(1.0f) / (150000.0f / (float)(u->bytes[30] * u->bytes[30]));
     if ((f->entry->flags & 0x40) || f->motion == 51) {
         if (++f->hold == 1)
             f->count = 0;

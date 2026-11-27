@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "exact",
  "score": 0,
- "note": "wave5/g2c: EE_EXIT_HANDLER; pad_* volatile (written here, async); rgbaq stores via scalar casts (no in-struct alias exemption vs volatile gClearColor); offset-select local; sceGsSwapDBuffDc returns int (library 207_graphdev)"
+ "note": "wave5/g2c: EE_EXIT_HANDLER; pad_* volatile (written here, async); rgbaq stores via scalar casts (no in-struct alias exemption vs volatile gClearColor); offset-select local; sceGsSwapDBuffDc returns int (library 207_graphdev)",
+ "eu_s3": "EU: sceGsResetGraph mode 3 (PAL), US 2"
 }

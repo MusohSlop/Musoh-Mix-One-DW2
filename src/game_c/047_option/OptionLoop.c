@@ -1,7 +1,7 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
 typedef struct OptionState {
-    char pad[0x38d70];
+    char pad[OC_OFS(0x38d70)];
     int ended, ticks, pad78, menu, pad80, selection;
     char pad88[0x3c];
     int dirty;

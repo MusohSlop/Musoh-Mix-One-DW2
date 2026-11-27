@@ -5,7 +5,7 @@ typedef unsigned long long u64;
 typedef struct Msg {int active,style,packet,animation[20];struct Msg*next;} Msg;
 typedef struct {int flags;Msg*head;} List;
 typedef struct {char header[40];u64 primitive;char tail[96];} Packet;
-typedef struct {char prefix[0x140];Packet packets[2][754];char gap[0x3bf4];int ticks,previous,menu,next,row,history[8];char gap2[0xfc + OC_GROW];int mode,group,selection,position,character,timer,text[2];char gap3[0x24];int abort;List list[173];} Option;
+typedef struct {char prefix[0x140];Packet packets[2][OC_PACKETS];char gap[0x3bf4];int ticks,previous,menu,next,row,history[8];char gap2[0xfc + OC_GROW];int mode,group,selection,position,character,timer,text[2];char gap3[0x24];int abort;List list[173];} Option;
 extern Option *ocp;
 typedef struct {int unused,id,x,y,width,height;unsigned short type,special;} Command;
 typedef struct {Command main,sub[7];} Row;
@@ -18,7 +18,7 @@ extern void OptionCsr1Put(int,int),OptionCsr23Put(int,int),OptionAdviceOnOff(int
 static inline int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
 static inline Command *GetCommand(Menu *menu,int row){return &menu->rows[row].main;}
 static inline void Enable(int id,int enabled){if(id>=173)return;if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}ocp->list[id].flags=enabled;}
-static inline Packet *GetPacket(int frame,int packet){return (Packet *)((char *)ocp+(frame*0x1a820+0x140))+packet;}
+static inline Packet *GetPacket(int frame,int packet){return (Packet *)((char *)ocp+(frame*OC_FRAME_SIZE+0x140))+packet;}
 static inline void SetPrimitive(int frame,int id,int value){if(id<173){Msg *msg=ocp->list[id].head;while(msg){Packet *packet=GetPacket(frame,msg->packet);packet->primitive=value;msg=msg->next;}}}
 void OptionOpEdInit(int frame){
  int i,model,first;unsigned int counter,index;Command *command;

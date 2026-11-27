@@ -3,7 +3,7 @@
 typedef struct Message96 {int active,style,packet;int fade[10],move[10];struct Message96 *next;} Message96;
 typedef struct Packet96 {char bytes[0x90];} Packet96;
 typedef struct List96 {int flags;Message96 *head;} List96;
-typedef struct Option96 {char header[0x140];Packet96 packet[2][754];char gap[0x3d6c + OC_GROW];List96 list[173];Message96 pool[754];} Option96;
+typedef struct Option96 {char header[0x140];Packet96 packet[2][OC_PACKETS];char gap[0x3d6c + OC_GROW];List96 list[173];Message96 pool[OC_PACKETS];} Option96;
 extern Option96 *ocp;
 extern unsigned int OFontSize[3];
 extern unsigned char ToUpper(unsigned char);
@@ -13,8 +13,8 @@ static __inline__ Message96 *GetMessage(unsigned int preset)
  unsigned int begin=0,end=0,i;
  Message96 *message;
  if(preset<96)return &ocp->pool[preset];
- if(preset-96<18) {begin=96;end=114;}
- else if(preset-114<640) {begin=114;end=754;}
+ if(preset-96<OC_POOL_SPLIT-96) {begin=96;end=OC_POOL_SPLIT;}
+ else if(preset-OC_POOL_SPLIT<OC_PACKETS-OC_POOL_SPLIT) {begin=OC_POOL_SPLIT;end=OC_PACKETS;}
  message=&ocp->pool[begin];
  for(i=begin;i<end;i++,message++)if(!message->active)return message;
  return &ocp->pool[begin];

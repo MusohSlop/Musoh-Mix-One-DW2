@@ -4,7 +4,7 @@ typedef struct Message97 {int active,style,packet;int fade[10],move[10];struct M
 typedef struct Packet97 {char bytes[0x90];} Packet97;
 typedef struct Extra97 {char bytes[0x80];} Extra97;
 typedef struct List97 {int flags;Message97 *head;} List97;
-typedef struct Option97 {char header[2][0xa0];Packet97 packet[2][754];Extra97 extra[2][24];char gap[0x256c + OC_GROW];List97 list[173];Message97 pool[754];int visible[24];} Option97;
+typedef struct Option97 {char header[2][0xa0];Packet97 packet[2][OC_PACKETS];Extra97 extra[2][24];char gap[0x256c + OC_GROW];List97 list[173];Message97 pool[OC_PACKETS];int visible[24];} Option97;
 extern Option97 *ocp;
 extern char gVif1Packet[2][32];
 extern void sceVif1PkRef(void*,void*,int,int,int,int);

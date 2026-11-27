@@ -3,10 +3,20 @@
 /* horse.c: horse objects (gHorseInfoTop[HORSE_MAX], 0x200 bytes each) and the rider's frame. */
 #include "region.h"
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define HORSE_MAX 64                    /* Europe: 64 again (slti 64 / addiu 63 in RideHorse, SearchHorse) */
+#elif DW2_REGION >= DW2_REGION_US
 #define HORSE_MAX 48                    /* US: 48 horse slots (slti 48 / addiu 47 in RideHorse, SearchHorse) */
 #else
 #define HORSE_MAX 64
+#endif
+/* Per-frame horse move speeds (renew_frame_horse): Europe runs at 50 Hz, so 1.2 times the 60 Hz steps. */
+#if DW2_REGION >= DW2_REGION_EU
+#define HORSE_RUN_SPEED 24.0f
+#define HORSE_WALK_SPEED 9.6f
+#else
+#define HORSE_RUN_SPEED 20.0f
+#define HORSE_WALK_SPEED 8.0f
 #endif
 typedef float HorseVector[4] __attribute__((aligned(16)));
 

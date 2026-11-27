@@ -3,6 +3,6 @@
 int mpegError(sceMpeg *mp, void *cbdata, void *anyData)
 {
     kpmVideoDecAbort(&pPlayMovWork->videoDec);
-    *(int *)((char *)pPlayMovWork + 0x344748) = -1;
+    pPlayMovWork->error = -1;
     return 1;
 }
