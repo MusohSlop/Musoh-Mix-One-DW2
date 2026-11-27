@@ -21,5 +21,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:B/slot_B_kpinit@991111+as991111.G8.c.R+slot_B_kpinit_bindings",
- "bindings": "src/game_c/044_kanji/KPutsInit.bindings.json"
+ "bindings": "src/game_c/044_kanji/KPutsInit.bindings.json",
+ "eu_s3c": "kc size 0x389b0 -> 0x67f30, loop 0x48e24, window 0x48d40 under EU guard"
 }

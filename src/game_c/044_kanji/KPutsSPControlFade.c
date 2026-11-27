@@ -1,5 +1,7 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define KC_SP_EN 0x52b1c
+#elif DW2_REGION >= DW2_REGION_US
 #define KC_SP_EN 0x2cb9c
 #else
 #define KC_SP_EN 0x176c4
