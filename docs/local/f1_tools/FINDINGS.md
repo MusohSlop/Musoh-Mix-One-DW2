@@ -85,3 +85,27 @@ Not matched. What was established (all with the stock 2.9-ee-990721 cc1 and dump
   (not a movable in either run; split lui/addiu appear, but the HIGH is still the PRE register, so it is a reload into a0: 17).
 - So the open question is narrow: why is the HIGH of the tile call's address a real in-block insn in the EU original,
   i.e. why did PRE not replace it. `-fno-gcse` is far off (228), so gcse runs. Not explained.
+
+# set_motion_effect (021_frame, EU/FR/DE): MATCH (f2, 2026-11-27 05:35Z-06:35Z)
+
+Source commit on matching-f2 (source only, row owned by s7). rtry: JP, US, EU, FR, DE MATCH.
+
+- **The lwc1 cur / lhu motion order at 0x168 is not a sched1 choice to fight.** lcm.c here is the block-based Muchnick
+  LCM with latein == delayin: a block that holds the earliest read of an expression keeps its own read AND gets a second
+  load inserted at its end (before the jump) for the later redundant reads. Insertions go in expression-index order.
+  The original's order (HImode f->motion load, then f->current) is that insertion order, so f->current must also be a
+  PRE insertion in the first block. A read is only in gcse's table when its destination is a pseudo: `fptosi(f->current)`
+  loads straight into $f12 (a simple MEM costs 2, not more, so expand_call makes no pseudo) and is invisible to PRE.
+  Source: keep `cur = f->current` and its uses in the 110 and 103 arms, and read the 105 arm as
+  `fptosi(cur105 = f->current)`. gcse deletes the 105 read and inserts `r = M[f]` after the motion load; cse2 turns that
+  into `r = cur`, makes r the class head (its last use is later than cur's) and rewrites cur's uses to r; combine then
+  merges `cur = M[f]` into the copy, which sits at the inserted position.
+- **Sound block registers (entry s0, target s1, ch s3) and f in s2.** Global alloc is by priority
+  (floor_log2(refs) * refs / live length), first fit from s0. voice, a, se and entry all sit in s0 in the original, the
+  two frame targets in s1. A target variable that only lives over its own five insns has the top priority and takes s0.
+  It takes s1 only if it conflicts with voice (priority 24705) and ranks below it but above f (5314). One variable
+  `frame` for both targets plus a zero-byte `__asm__("" : : "r"(frame))` after `f->voice = voice` (FAKEMATCH) does that.
+  The natural source that keeps the target live across the voice switch is not known.
+- Tools: `sme.sh` (EU score of variants), `smed.sh` (same with gcse/lreg/greg/sched dumps kept), `ga.py DIR` (global
+  alloc order with hard reg, refs, live length, priority and first set of every pseudo). Read `ga.py` before trying
+  variable-role permutations: 176 blind permutations found nothing, the priority table gave the answer in one step.
