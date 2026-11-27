@@ -15,6 +15,22 @@ Vulkan (Daniel, 2026-11-26), that plays the same as the PS2 game and adds PC opt
 resolution and aspect ratio, high refresh rates, remappable input, and the community cheats as
 menu options. Linux should fall out of the same code because every dependency below is portable.
 
+**Required features (Daniel, 2026-11-27).**
+
+1. Vulkan renderer.
+2. A game files folder: the user drops their own copy of the game there and the port takes every
+   resource other than code from it. Nothing from the game ships with the port (section 4,
+   phase 4).
+3. Native widescreen as an option, and selectable resolutions (section 6.3).
+4. Text language and audio language chosen separately, from the regions whose files are in the
+   folder. English is the default for both (section 9.1).
+5. Frame rate choices: locked 30, 60, 120, 240, and unlocked (section 7).
+6. The inventoried cheats in two in-game menus, **Gameplay Options** and **Cheats**, built from
+   the game's own menu code and art so they look like part of the original (section 10).
+7. Ready for Musou Mix: adding characters from other games later must not break anything, and
+   the character select must work whether they join the existing screen or a new one
+   (section 12.6).
+
 **Long-term goal.** "Musou Mix": one PC program in which characters from several Warriors games
 (later: HW:DE, FEW, OP PW3, WO4U and others) fight on each other's stages while each character
 keeps the look and feel of its source game. Section 12 says what that requires of the DW2 port.
@@ -177,7 +193,15 @@ positions and HP after N frames are logged (they become the baseline for section
 
 ### Phase 4. Assets from the user's disc
 
-1. `port/vfs` mounts a `.iso`/`.bin` image or an extracted folder chosen on first run.
+0. **The game files folder.** A folder named `gamefiles` beside the program, one subfolder per
+   region the user owns (`gamefiles/us`, `gamefiles/jp`, `gamefiles/eu`, `gamefiles/fr`,
+   `gamefiles/de`). Each may hold a disc image or the files copied off the disc. On start the
+   port scans the folder, identifies each region by the hash of its executable, and reports
+   what it found. With nothing in the folder it shows one screen saying what to put where.
+   US is required for the first release; the others add languages (section 9.1).
+   Text and fonts that live inside the game's executable are also read from the user's copy at
+   run time, not compiled into the port (section 9.1).
+1. `port/vfs` mounts each `.iso`/`.bin` image or extracted folder found there.
    Support the 2048-byte and raw 2352-byte sector layouts.
 2. Replace the LBA/size table lookups with name lookups, keeping the original table as the index
    so region differences stay data.
@@ -207,7 +231,8 @@ drift over a 30-minute battle.
 Sections 7, 9 and 10: resolution and widescreen, high refresh rates by interpolation, the
 options menu, the cheat system, key rebinding, save import.
 
-Exit test: every option in section 10's "options" and "modifiers" lists works from the menu, and
+Exit test: every entry of the Gameplay Options and Cheats menus works from the in-game menu, both
+language settings and all five frame rate settings work, and
 a battle at 16:9, 1440p, 144 Hz looks and plays right.
 
 ### Phase 8. Clean-up for the long term
@@ -351,8 +376,18 @@ ones Koei chose to convert, so they are not a complete list.
    blend between them. Camera cuts, teleports and newly spawned objects set a "snap" flag so they
    do not smear. This needs the mesh path of section 6.3 for models; packets from stage A can be
    interpolated only for the camera, which is already a large improvement.
-4. Options: 60 (exact), display rate with interpolation, and a tick-rate multiplier for a
-   "turbo/slow" modifier.
+4. The menu offers the five required choices. The simulation is 60 ticks per second in all of
+   them, so the game plays the same at every setting:
+
+   | Setting | What is displayed |
+   |---|---|
+   | Locked 30 | every second tick (logic still 60, so speed and inputs are unchanged) |
+   | Locked 60 | every tick, no interpolation: identical to the PS2 game |
+   | Locked 120, 240 | interpolated frames between ticks, paced by a frame limiter |
+   | Unlocked | interpolated frames as fast as the machine draws them; v-sync is a separate switch |
+
+   Until the mesh path exists, 120/240/unlocked interpolate the camera only; units still move in
+   60 Hz steps. That limit is removed in section 6.3's stage B.
 
 A true variable time step is **not recommended**: cloth (`ClothObj`, `EulerClothObj` use fixed
 step integration), hit detection per tick, AI timers and the random number sequence all assume one
@@ -391,7 +426,34 @@ is replaced whole. `port/movie` demuxes the `.PSS` stream, decodes MPEG-2 video 
 * **Saves.** `libmc` calls become file operations in `%APPDATA%\dw2port\saves\<region>\`. The
   save payload format stays byte-identical, so an importer for PS2 save exports (`.psu`, `.max`,
   PCSX2 `.ps2` cards) is a small tool. `050_memcard`'s screens stay, with waits shortened.
-* **Settings.** One `dw2port.toml` holds video, audio, input, options, modifiers and cheats.
+* **Settings.** One `dw2port.toml` holds video, audio, language, input, gameplay options and
+  cheats. Every setting in it is also reachable from the in-game menus.
+
+### 9.1 Text language and audio language
+
+Two separate settings, each listing only the languages whose region files are in the game files
+folder. English is the default for both. Expected sources (confirm in phase 0): text in Japanese
+(JP), English (US or EU), French (FR), German (DE); voices in Japanese (JP) and English (US/EU),
+and whatever the FR and DE discs carry.
+
+* **Audio language** is the simpler one: voices and voiced movies are disc files, so the VFS
+  serves them from the chosen region's mount. Phase 0 must check that voice file layout and
+  timing tables agree between regions; where they differ the table comes from the audio region.
+* **Text language** is harder, because the regions differ in code as well as in strings: the
+  text, message and font units (`044_kanji`, `046_situmes`, `047_option`, `060_briefing`,
+  `053_ending`, `050_memcard`, `051`, `068` hold most region differences) are guarded with
+  `#if DW2_REGION`. Plan:
+  1. Game logic is built once, from the US source.
+  2. The region-dependent text units are built once per language with a symbol suffix
+     (`_jp`, `_us`, `_fr`, `_de`), and the port calls them through a small table indexed by the
+     text language. Phase 0 lists exactly which units differ; the port's cost grows with that
+     list, so it is measured before this design is fixed.
+  3. String tables, fonts and glyph data are read at run time from the chosen region's
+     executable and disc files in the game files folder, at offsets known from the decomp.
+     The port's own binary carries no game text.
+  4. Changing text language takes effect from the title screen (a reload), not mid-battle.
+* The data-section work (phase 1) is therefore needed for every region whose text is offered,
+  at least for the text units. JP and US come first; FR and DE follow.
 
 ## 10. Options, modifiers and cheats
 
@@ -409,13 +471,36 @@ one `PortConfig` struct and a conditional at the named site.
 
 Every such edit is proved exact for all five regions before it merges, like any header change.
 
-**Three tiers.**
+**Two in-game menus (Daniel, 2026-11-27).** Both sit in the game's own Options screen and in
+the pause menu, as new pages beside the original ones.
 
-* **Options**: presentation and convenience. Always available, no effect on records.
-* **Modifiers**: change game balance or rules. Available from a "Modifiers" menu; results
-  screens show a mark when any is active.
-* **Cheats**: remove challenge or break rules. Behind a "Cheats" menu; while any is active,
-  unlock progress and records are not saved.
+* **Gameplay Options**: changes to how the game plays (aggressive enemies, no musou pause).
+  In the table below this is the "Options" rows that affect play plus all "Modifiers" rows.
+* **Cheats**: things that remove the challenge or unlock content (unlimited health, unlock all
+  characters).
+* Pure presentation settings (widescreen, resolution, frame rate, draw distance, HUD, camera,
+  languages) go on a **Display** page and a **Language** page of the same Options screen, not
+  in either menu above.
+
+**Making the menus look original.** No overlay UI in the shipped game (Dear ImGui is for
+development only).
+
+1. Build the pages with the option screen's own code in `047_option`: the same window frames,
+   cursor, highlight, fonts, scroll arrows and sounds, drawn through the same sprite and text
+   calls. A page is a table of rows (label, kind: on/off, list, number; pointer to the
+   `PortConfig` field), so adding an entry is one table line.
+2. Long lists (226 non-playable characters, 39 bodyguard models) use the game's list scrolling
+   as in the existing name lists; phase 0 picks the closest existing screen to copy.
+3. Labels are drawn with the game's own font. English labels work with the US font as is.
+   Japanese, French and German labels are limited to the glyphs each region's font has; phase 0
+   lists the available glyphs, and any label that cannot be written falls back to English.
+4. Options that are unsafe together are greyed out with the game's disabled-row colour, using
+   the exclusions below.
+5. Risk warnings from the cheat authors ("only if the unit exists in the stage") appear in the
+   help line at the bottom of the screen, where the original shows option help.
+
+The working tiers used in the table (Options / Modifiers / Cheats) map onto these menus as said
+above. While any cheat is active, unlock progress and records are not saved (to confirm).
 
 **Classified now (clear cases).** Numbers are the `#` in the inventory.
 
@@ -547,6 +632,31 @@ keeps "look and feel". Titles whose only decomp target is a stripped PC executab
 WO4U) are a much harder matching problem and need their own plan; nothing in the DW2 port
 depends on them.
 
+### 12.6 Roster and character select
+
+Whether guest characters join the existing character select or get a new screen is undecided,
+so the port must allow both. What makes that safe:
+
+1. **A roster list instead of fixed numbers.** Today a character is one byte (0x00-0x1b
+   playable, up to 0xfd for everyone; the selection is saved at offset 16016). The port adds a
+   host-side roster: each entry has a source game, that game's own character number, a display
+   name, a portrait and a provider. DW2's 28 characters are the first entries. `054_charsel`
+   reads its grid from the roster on PC and from the original table on PS2.
+2. **Both menu choices are the same data.** "Add to the existing screen" means the DW2 grid
+   shows extra roster pages; "new menu" means a separate screen lists the same roster filtered
+   by game. Nothing below the menu changes.
+3. **Guests never enter DW2's own numbering or saves.** A guest is identified by (game,
+   number) in a separate Mix save file. DW2's save keeps only real DW2 values, so removing a
+   guest game can never corrupt a save, and a DW2 save stays valid on a PS2.
+4. **One spawn path.** `set_player_num` and the unit set-up it feeds get a single PC hook where
+   "which character" is resolved through the roster. It is the same hook the "play as
+   non-playable character" option uses, so that option is the first test of the mechanism.
+5. **Missing games are harmless.** Roster entries whose game files are not in the game files
+   folder are hidden.
+
+With only DW2 installed all of this is invisible; it costs one indirection in character select
+and spawn.
+
 Legal position for the whole project: no game code output or assets are distributed; every user
 supplies their own copy of each game.
 
@@ -557,7 +667,8 @@ otherwise. Items marked **ask** have no clear recommendation or need an explicit
 
 | # | Decision | Recommendation |
 |---|---|---|
-| 1 | Base region for the PC build | US first (English, and the cheat table addresses are US), JP second from the same tree; EU/FR/DE text later as language packs; never the PAL timing |
+| 1 | Base region for the PC build | Game logic from US (English default, and the cheat table addresses are US); text units built per language and audio served per region (section 9.1); never the PAL timing |
+| 1a | Guest characters in the existing character select or a new menu | Daniel, undecided; the roster in section 12.6 supports both |
 | 2 | 32-bit first or 64-bit from the start | 32-bit first, 64-bit in phase 8 |
 | 3 | Renderer boundary | Packet interpreter first, native mesh path later |
 | 4 | Frame-rate method | Fixed 60 Hz tick with interpolation |
