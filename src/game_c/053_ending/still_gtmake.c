@@ -1,12 +1,4 @@
 #include "053_ending.h"
-#include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
-#define ENDING_STILL_HEIGHT 512
-#elif DW2_REGION >= DW2_REGION_US
-#define ENDING_STILL_HEIGHT 448
-#else
-#define ENDING_STILL_HEIGHT 448
-#endif
 
 #if DW2_REGION >= DW2_REGION_EU
 #define STILL_SCREEN_HEIGHT 512    /* PAL screen */
