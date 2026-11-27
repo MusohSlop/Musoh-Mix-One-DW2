@@ -45,7 +45,7 @@ static inline int font_col(FontSlots *slots,const char *text,const short *rect,i
 }
 
 #define BRI_FONT_OFS (16064 - BRI_SHIFT)
-struct Briefing{char pre[BRI_FONT_OFS];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[27244-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int numbers[2];char gap3[8];int character;char gap4[12];int general;char gap5[20];int level,skill;};
+struct Briefing{char pre[BRI_FONT_OFS];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[27244+BRI_TAIL-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int numbers[2];char gap3[8];int character;char gap4[12];int general;char gap5[20];int level,skill;};
 extern struct Briefing*brbuf;
 extern short bf_mj_xy[][BRI_XY_W];extern char *bf_bj_moji[],*chara_name[],*general_name[],*mem_lev_skill_name[];
 extern unsigned char mem_lev_to[][3];extern char*general_char;

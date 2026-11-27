@@ -1,4 +1,10 @@
 /* briefing.c: g_init_briefing_back */
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define BACK_H 256 /* SLES_500.57: PAL screen */
+#else
+#define BACK_H 216
+#endif
 typedef unsigned long long u64;
 typedef unsigned short u16;
 typedef unsigned char u8;
@@ -49,7 +55,7 @@ void g_init_briefing_back(BackPacket *packet)
     rect[0] = gScreenX * 16;
     rect[1] = gScreenY * 16;
     rect[2] = (gScreenX + 640) * 16;
-    rect[3] = (gScreenY + 216) * 16;
+    rect[3] = (gScreenY + BACK_H) * 16;
     set_gour_xyz(gour, rect, 0);
     gour->vertex[2].rgbaq = 1ULL << 32;
     gour->vertex[1].rgbaq = 1ULL << 32;

@@ -1,10 +1,12 @@
 /* briefing.c: set_BriLoopMoji */
 #include "region.h"
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 #if DW2_REGION >= DW2_REGION_US
 typedef struct BriefingBuf {
     unsigned char pad0[0x6320];
     char text[0x40];            /* 0x6320: help line */
-    unsigned char pad6360[0x661c - 0x6360];
+    unsigned char pad6360[0x661c + BRI_TAIL - 0x6360];
     int mode6618;               /* 0x661c */
     unsigned char pad6620[0x662c - 0x6620];
     int stage6628;              /* 0x662c */
@@ -77,6 +79,6 @@ int set_BriLoopMoji(void)
     }
     text = brbuf->text;
     KPutsStandard();
-    KWindowPos(0x260, 0x190);
+    KWindowPos(0x260, BRI_LOOP_Y);
     return KPutsLoop(text);
 }

@@ -165,6 +165,11 @@ static __inline__ void us_set_sprt_uv(BriInitSprt *p, int *v) { p->u0 = v[0]; p-
         colour; \
     }
 #endif
+#if DW2_REGION >= DW2_REGION_EU
+#define BRI_LOADING_Y 0x1c8 /* SLES_500.57: PAL screen */
+#else
+#define BRI_LOADING_Y 0x190
+#endif
 #if DW2_REGION >= DW2_REGION_US
 #define BRI_TEXT_LIMIT 8      /* text_limit start / page-done test */
 #define BRI_PAD_DECIDE 0x4000 /* cross decides, circle cancels */
@@ -797,7 +802,7 @@ block_176:
                     text_length = 0;
                     for (var_v1_4 = loading_text; *var_v1_4 != 0; var_v1_4++) text_length++;
                     make_loading_glyphs((u64 *)temp_a1_5, 1,
-                                        0x270 - text_length * 0x14, 0x190,
+                                        0x270 - text_length * 0x14, BRI_LOADING_Y,
                                         loading_text, 11, 81);
                     temp_a3_2 = 0x100808080ULL;
                     for (i = 0; i < 11; i++) {
