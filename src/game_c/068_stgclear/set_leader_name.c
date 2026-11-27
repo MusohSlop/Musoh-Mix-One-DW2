@@ -1,3 +1,11 @@
+#include "region.h"
+#if DW2_REGION == DW2_REGION_FR
+#define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
+#elif DW2_REGION == DW2_REGION_DE
+#define CL0_GROW 0x900 /* Germany: 2304 B larger */
+#else
+#define CL0_GROW 0
+#endif
 #include "042_maindata.h"
 #include "068_stgclear.h"
 
@@ -6,7 +14,7 @@ typedef float ReplayVector[4] __attribute__((aligned(16)));
 typedef float ReplayMatrix[4][4] __attribute__((aligned(16)));
 
 typedef struct {
-    char pad[0x7820];
+    char pad[0x7820 + CL0_GROW];
     FontSlots font;
     char pad2[0x7ab0 - 0x79b0];
     ReplayMatrix matrix[54];
