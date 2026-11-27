@@ -66,3 +66,22 @@ All four are MATCH in rtry for JP, US and EU (source commits on matching-f1: 763
 
 Tools added: `cc.py` (cpp + cc1/cc1plus with dumps), `u.py --region`, `slots.py` (slot -> pseudo), `socmp.py`, `sc.sh`.
 Diagnostic tree with cc1plus: guest ~/dw2-cache/f1/bd (divs-1104 + gcsepatch.py).
+
+# TITLE_Init (081_title, EU): parked at score 2 (f1, 2026-11-27 03:05Z-03:50Z)
+
+Not matched. What was established (all with the stock 2.9-ee-990721 cc1 and dumps; base = matching-s6 a0386e11):
+
+- The original's `lui a1,0x3b` at +0x2b0 is an ordinary insn that sets a block-local pseudo (allocated a1 by its tie
+  with the lo_sum), not a reload insn: order_regs_for_reload marks a register that is live after the insn as a bad spill
+  register, so a reload for `a1 = lo_sum(X, sym)` can never pick a1 (a draft with the lo_sum kept in the loop reloads
+  the HIGH into a0 instead and scores 17). So at local-alloc time the tile block holds `rH = high(TitleBgTexInfo)` or a
+  copy of it, then `rL = lo_sum(rH, sym)`, and haifa issues rH with `a0 = fade + 16` in the same cycle.
+- In our RTL gcse PRE hoists `high(TitleBgTexInfo)` to the loop preheader (reaching reg, no hard register, REG_EQUIV),
+  loop.c then substitutes the single-use copy into the lo_sum and hoists the lo_sum as well (run 1: threshold 44 after
+  six moves, 44 * life 4 = 176 >= 165 insns; with more insns run 2 moves it anyway, 56 * 6 >= 141). Reload turns the
+  argument copy `a1 = r230` into one unsplit `la`.
+- Things that keep the lo_sum in the loop but do not match: a `col` pointer local (life 3, removes the insn whose slot
+  the order needs: score 2), +14 loop insns from dead sets (run 2 still hoists: 2), the address in a twice-set local
+  (not a movable in either run; split lui/addiu appear, but the HIGH is still the PRE register, so it is a reload into a0: 17).
+- So the open question is narrow: why is the HIGH of the tile call's address a real in-block insn in the EU original,
+  i.e. why did PRE not replace it. `-fno-gcse` is far off (228), so gcse runs. Not explained.
