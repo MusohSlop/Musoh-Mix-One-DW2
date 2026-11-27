@@ -1,5 +1,7 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define EVE_COMMON_SECTOR 0xe4df
+#elif DW2_REGION >= DW2_REGION_US
 #define EVE_COMMON_SECTOR 0xec76
 #else
 #define EVE_COMMON_SECTOR 60760

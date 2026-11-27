@@ -19,5 +19,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:E/slot_E201@990721+as991111a.G8.c.R",
- "us_s4_r1": "US (s4 helper, 11-26): migrated copy; common event sector 0xec76 (JP 60760)."
+ "us_s4_r1": "US (s4 helper, 11-26): migrated copy; common event sector 0xec76 (JP 60760).",
+ "eu_s3d": "EU sector 0xe4df"
 }

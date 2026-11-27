@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define CINE_Y_SHIFT 0x140 /* PAL: bars 20 lines further out */
+#else
+#define CINE_Y_SHIFT 0
+#endif
 #include "059_evefunc.h"
 
 typedef struct CineTile {
@@ -38,20 +44,20 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
             CineTile *lower = &_sCineData[index].tile[1];
 
             upper->x1 = 0x9400;
-            upper->y1 = 0x7b40 - _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
+            upper->y1 = 0x7b40 - CINE_Y_SHIFT - _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
             upper->z1 = 0xffff;
             lower->x0 = 0x6c00;
-            lower->y0 = 0x84c0 + _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
+            lower->y0 = 0x84c0 + CINE_Y_SHIFT + _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
             lower->z0 = 0xffff;
         } else {
             CineTile *upper = &_sCineData[index].tile[0];
             CineTile *lower = &_sCineData[index].tile[1];
 
             upper->x1 = 0x6c00;
-            upper->y1 = 0x7940 + _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
+            upper->y1 = 0x7940 - CINE_Y_SHIFT + _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
             upper->z1 = 0xffff;
             lower->x0 = 0x6c00;
-            lower->y0 = 0x84c0 - _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
+            lower->y0 = 0x84c0 + CINE_Y_SHIFT - _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step * GS_XY_PIXEL;
             lower->z0 = 0xffff;
         }
     }

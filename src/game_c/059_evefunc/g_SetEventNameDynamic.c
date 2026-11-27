@@ -51,7 +51,11 @@ void g_SetEventNameDynamic(int fade, int unused, int index)
         memcpy(buffer, text, length);
         buffer[length] = 0;
         KWindowMojiSize(13, 24);
+#if DW2_REGION >= DW2_REGION_EU
+        KWindowPos(16, 360);
+#else
         KWindowPos(16, 296);
+#endif
 #else
         _sMotEveData.plcon_on[1] = 1;
         /* FAKEMATCH: (never << 1) & 1 is always 0. cse cannot fold it; combine folds it by nonzero

@@ -1,9 +1,18 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define EVE_MESSAGE_SECTOR 0xe4d4
+#define EVE_MESSAGE2_SECTOR 0xe4db
+#else
 #define EVE_MESSAGE_SECTOR 0xec6b
-#define EVE_MESSAGE_COUNT 7
 #define EVE_MESSAGE2_SECTOR 0xec72
+#endif
+#define EVE_MESSAGE_COUNT 7
+#if DW2_REGION >= DW2_REGION_EU
+#define BRI_SE_MODE 0x66dc /* EU brbuf field +0xc0 from the US */
+#else
 #define BRI_SE_MODE 0x661c /* 060_briefing.h: 0x6468..0x6698 move +4 in the US (BRI_MID) */
+#endif
 #else
 #define EVE_MESSAGE_SECTOR 0xed4f
 #define EVE_MESSAGE_COUNT 5
