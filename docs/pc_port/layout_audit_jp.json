@@ -1,0 +1,196 @@
+{
+ "region": "jp",
+ "units": 2057,
+ "status": {
+  "none": 881,
+  "same": 1170,
+  "differ": 6
+ },
+ "types": 6535,
+ "differing": [
+  {
+   "unit": "main:src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp",
+   "diffs": [
+    {
+     "type": "class CBaseObj",
+     "ee": [
+      96,
+      16
+     ],
+     "pc": [
+      112,
+      16
+     ]
+    },
+    {
+     "type": "class CEffect2D",
+     "ee": [
+      2384,
+      16
+     ],
+     "pc": [
+      2400,
+      16
+     ]
+    },
+    {
+     "type": "class CEffect3D",
+     "ee": [
+      53584,
+      16
+     ],
+     "pc": [
+      53600,
+      16
+     ]
+    },
+    {
+     "type": "class CLocus",
+     "ee": [
+      4512,
+      16
+     ],
+     "pc": [
+      4528,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "unit": "main:src/game_cpp/131_StageRender/CreateStage__2SRv.cpp",
+   "diffs": [
+    {
+     "type": "class CBaseObj",
+     "ee": [
+      96,
+      16
+     ],
+     "pc": [
+      112,
+      16
+     ]
+    },
+    {
+     "type": "class CFixModelObj",
+     "ee": [
+      80,
+      16
+     ],
+     "pc": [
+      96,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "unit": "main:src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb.cpp",
+   "diffs": [
+    {
+     "type": "class CBaseObj",
+     "ee": [
+      96,
+      16
+     ],
+     "pc": [
+      112,
+      16
+     ]
+    },
+    {
+     "type": "class CFixModelObj",
+     "ee": [
+      80,
+      16
+     ],
+     "pc": [
+      96,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "unit": "main:src/game_cpp/131_StageRender/RenderStage__2SRPUi.cpp",
+   "diffs": [
+    {
+     "type": "class CBaseObj",
+     "ee": [
+      96,
+      16
+     ],
+     "pc": [
+      112,
+      16
+     ]
+    },
+    {
+     "type": "class CFixModelObj",
+     "ee": [
+      80,
+      16
+     ],
+     "pc": [
+      96,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "unit": "main:src/game_cpp/131_StageRender/RenderObject__2SRPUi.cpp",
+   "diffs": [
+    {
+     "type": "class CBaseObj",
+     "ee": [
+      96,
+      16
+     ],
+     "pc": [
+      112,
+      16
+     ]
+    },
+    {
+     "type": "class CFixModelObj",
+     "ee": [
+      80,
+      16
+     ],
+     "pc": [
+      96,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "unit": "main:src/game_cpp/131_StageRender/_GLOBAL_$I$CreateStage__2SRv.cpp",
+   "diffs": [
+    {
+     "type": "class CBaseObj",
+     "ee": [
+      96,
+      16
+     ],
+     "pc": [
+      112,
+      16
+     ]
+    },
+    {
+     "type": "class CFixModelObj",
+     "ee": [
+      80,
+      16
+     ],
+     "pc": [
+      96,
+      16
+     ]
+    }
+   ]
+  }
+ ]
+}

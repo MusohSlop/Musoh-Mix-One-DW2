@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import verify_all  # noqa: E402
+sys.path.insert(0, str(ROOT / 'tools/pc_port'))
 
 PC_DEFINES = ['-D', 'TI=V4SI']
 C_FLAGS = ['-std=gnu89', '-fno-strict-aliasing', '-fwrapv', '-fno-delete-null-pointer-checks', '-fsigned-char']
@@ -100,6 +101,27 @@ def sdk_copy(unit):
     return p
 
 
+def compile_with_model(cmd, cxx, compiler='2.9-ee-991111'):
+    """Preprocess with the host compiler, apply the EE data model (pc_model.rewrite: 64-bit long), then compile
+    the rewritten text with -malign-double (8-byte members 8-aligned, as on the EE)."""
+    import tempfile
+    import pc_model
+    lang = 'c++' if cxx else 'c'
+    mode_end = cmd.index('-w')
+    pre = cmd[:2] + ['-E'] + cmd[mode_end:]
+    r = subprocess.run(pre, capture_output=True, text=True, cwd=str(ROOT))
+    if r.returncode:
+        return r
+    with tempfile.NamedTemporaryFile('w', suffix='.ii' if cxx else '.i', delete=False, encoding='latin1') as f:
+        f.write(pc_model.rewrite(r.stdout, compiler, cxx))
+        name = f.name
+    std = [x for x in cmd if x.startswith('-std=') or x.startswith('-f')]
+    comp = cmd[:mode_end] + ['-w', '-malign-double', '-x', 'c++-cpp-output' if cxx else 'cpp-output'] + std + [name]
+    r2 = subprocess.run(comp, capture_output=True, text=True, cwd=str(ROOT))
+    Path(name).unlink()
+    return r2
+
+
 def run_one(item, args):
     unit = item['unit']
     src = sdk_copy(unit)
@@ -107,7 +129,11 @@ def run_one(item, args):
         unit = dict(unit, source=src, build=dict(unit['build'], include=list(unit['build'].get('include', [])) +
                                                      [str(Path(item['unit']['source']).parent)]))
     cmd, cxx = command(unit, args)
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT))
+    if getattr(args, 'model', True):
+        import pc_model
+        r = compile_with_model(cmd, cxx, pc_model.compiler_of(unit['build'].get('args')))
+    else:
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT))
     errs = [l for l in r.stderr.splitlines() if ': error:' in l or ': fatal error:' in l]
     # Assembler diagnostics (inline MIPS assembly reaching the x86 assembler) look like "file.s:12: Error: ..."
     errs += ['asm: ' + l.split(': Error: ', 1)[1] for l in r.stderr.splitlines() if ': Error: ' in l]
@@ -127,6 +153,8 @@ def main():
     ap.add_argument('--group', action='append')
     ap.add_argument('--data', action='store_true', help='also every src/**/_data.c')
     ap.add_argument('--extra-flag', action='append')
+    ap.add_argument('--no-model', dest='model', action='store_false',
+                    help='compile as the host sees the source (32-bit long, 4-aligned 8-byte members)')
     ap.add_argument('--compile', action='store_true',
                     help='compile to a discarded 32-bit x86 object (-c -O1) instead of -fsyntax-only')
     a = ap.parse_args()
@@ -134,7 +162,8 @@ def main():
     items = units_for(groups, a.region)
     if a.data:
         for p in sorted((ROOT / 'src').rglob('_data.c')):
-            items.append(dict(unit=dict(id='data:' + str(p.relative_to(ROOT)), source=p, build=dict(args=[])),
+            side = json.loads(p.with_name('_data.unit.json').read_text())
+            items.append(dict(unit=dict(id='data:' + str(p.relative_to(ROOT)), source=p, build=dict(args=side.get('compile', []))),
                               group='data', functions=[]))
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         res = list(ex.map(lambda i: run_one(i, a), items))

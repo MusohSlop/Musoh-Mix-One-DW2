@@ -84,16 +84,45 @@ PS2 proof of this change (2026-11-27): all five regions rebuild SHA-identical fr
 JP `link-20261127-185343-98d859ec` and US `link-20261127-185841-b2c84dd4` ran with `--data`; EU
 `link-20261127-190444-b514b321`, FR `link-20261127-191041-ecc60668`, DE `link-20261127-191700-3881d294`.
 
+## The EE data model on the PC (`long`, alignment, `bool`)
+
+The EE compilers do not lay data out like a 32-bit x86 GCC. The PC build reproduces the EE layout without editing
+any source, legacy files included: `tools/pc_port/pc_model.py` rewrites each unit's preprocessed text, and the PC
+compile adds `-malign-double`. Each rule below was measured on the EE compilers.
+
+| EE rule | PC treatment |
+|---|---|
+| `long` is 64-bit (ILP32 with 64-bit long); `1L` is 64-bit | the keyword `long` becomes `long long` (not in `long long` / `long double`); literal suffixes `L`/`UL` become `LL`/`ULL` |
+| 8-byte members are 8-aligned | `-malign-double` |
+| `typedef struct T {...} Name __attribute__((aligned(N)));` aligns the struct type, not only the typedef | the attribute is moved in front of the declarator, where modern GCC gives it to the type |
+| 2.9-ee-990721 frontends only: `typedef T Name[N] __attribute__((aligned(A)));` sets the alignment of the shared array type `T[N]`, so every later `T[N]` (and `T[k][N]`) in the unit is A-aligned; the 991111 frontends fixed this | for units built with a 990721 frontend, later array declarations of that type get the attribute explicitly |
+| C++ `bool` is 4 bytes, 4-aligned | each `bool` declaration (also in comma lists) takes a 4-aligned slot with 3 padding bytes; the value stays a native bool in the low byte |
+| local register bindings `asm("$N")` | dropped on the PC |
+
+**Verification** (`tools/pc_port/layout_audit.py`, build guest). For every built unit, every struct, union and
+class defined at file scope in both preprocessings gets a `sizeof`/`__alignof__` probe. The probe is compiled
+with the unit's own EE compiler and flags, and with the PC compiler under the model. JP: 6,535 type definitions
+in 2,057 units; US: 6,761 in 2,109 (`docs/pc_port/layout_audit_jp.json`, `layout_audit_us.json`). Without the
+model (`--no-model`, `-malign-double` still on), 59 distinct types differ in 117 units. With it, only **5
+polymorphic C++ classes** differ: `CBaseObj`, `CFixModelObj`, `CEffect2D`, `CEffect3D` and `CLocus`, each 16
+bytes larger on the PC. That is the vtable-pointer placement difference: GCC 2.9 puts the vptr after the first
+members, modern GCC puts it at offset 0. It is the C++ ABI item below. Sizes and alignments are compared, not
+every member offset. A shift that keeps both size and alignment equal would not show here.
+
+All five regions still compile to x86 objects with the model on (`pc_syntax.py --compile`, the model is the
+default; `--no-model` disables it).
+
 ## Next steps
 
 1. **Port runtime for VU0** (phase 3): define `dw2_vu0`, `dw2_vu0_callms` (run `VU0_MPG_Start`, loaded from the
    user's executable), and the kernel hooks. Then test every primitive with random inputs against the original
    (the header's `EE_MACROS_PROBE` functions are a ready list), which measures the arithmetic model.
-2. **`long` is 64-bit on the EE and 32-bit on x86** (551 uses in 60 units, `hardware_touch.md`). Add
-   `static_assert(sizeof(T) == N)` for every struct that is read from disc or laid over a buffer, with N from the
-   PS2 build, then typedef the 64-bit uses.
+2. **Member offsets.** Extend the layout audit from size/alignment to every member offset (`offsetof` probes),
+   and keep it as a regression check for later PC-only changes.
 3. **Linking the C++ units on PC.** The matched C++ sources declare classes per file and call each other by their
    GCC 2.9 mangled names through `extern "C"` (for example `Unit__7CVector`, and the new PC MulAdd). A PC link
    needs those names to resolve: either define the PC symbols under the same names, or map them at link time.
    GCC 2.9 also places the vtable pointer after a class's first members, where modern GCC puts it at offset 0.
-   Any code that relies on raw offsets inside such classes must be found before phase 3.
+   Any code that relies on raw offsets inside such classes must be found before phase 3. The layout audit names
+   the five classes affected (`CBaseObj`, `CFixModelObj`, `CEffect2D`, `CEffect3D`, `CLocus`); the matched
+   sources' per-file "view" structs with padding arrays (`char pad[0x80b0]`) depend on the PS2 offsets.
