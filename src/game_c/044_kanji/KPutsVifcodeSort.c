@@ -4,9 +4,15 @@ extern void *memcpy(void *,const void *,unsigned int);
 extern void *memset(void *,int,unsigned int);
 void KPutsVifcodeSort(void)
 {
+#if DW2_REGION >= DW2_REGION_US
+    unsigned int i,j,count;
+    kc.sp_enabled=0;
+    for(i=0,count=0;i<KC_ENTRIES;i++) {
+#else
     unsigned int i,j,count=0;
     kc.sp_enabled=0;
-    for(i=0;i<256;i++) {
+    for(i=0;i<KC_ENTRIES;i++) {
+#endif
         if(kc.entry[i].active) tmpno[count++]=i;
     }
     if(count) {

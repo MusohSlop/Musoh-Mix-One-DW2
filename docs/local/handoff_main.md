@@ -418,14 +418,38 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 22:52Z us18 list: s3 e17a1c6e (KPutsVifTrans, KWindowCentering, KPutsLoop, set_menu_VS, KPutsMain, KPutsDotStrLen, KPutsR2L on -edetach-easm FAKEMATCH asm barrier: accepted if JP MATCH), s8 6c9a44c3 (Bri_init, FAKEMATCH dead duplicate statement for gcse PRE reg order: accepted) + newer tips. 044 US-only trio stays s3.
 - 11-26 23:05Z us17 MERGED: JP 3,704, 0 failed claims, US 3,716 / 97.47% (+7), PROOF BASE f8890d4a. us18 RUNNING: e17a1c6e 6c9a44c3.
   Write2048 trio s6 -> s3 (e678c674).
-- 11-26 23:08Z us19 list: s2 49c27e1f (KPutsVifcodeSort, KPutsLoopPlConvert; gated + recorded), s8 41487776 (set_jr_moji; all 5 s8 060 rows), s6 4259fac5 (Bri_main, plain C) + newer tips. PutKanji, KPutsPlconClear s2 -> s8. s3 9729b508 (tango_tani_kaigyou on -edetach-easm FAKEMATCH asm, mojidumewx) also for us19. s7 81d5c4f8 also for us19 (27/28; MKNJ_DrawName -> s6). s6 writes a US tools/export_target_o.py
+- 11-26 23:08Z us19 list: s2 f658a232 (KPutsVifcodeSort, KPutsLoopPlConvert, KPutsStandard; gated + recorded; KPutsPlconClear back to s2), s8 41487776 (set_jr_moji; all 5 s8 060 rows), s6 4259fac5 (Bri_main, plain C) + newer tips. PutKanji, KPutsPlconClear s2 -> s8. s3 9729b508 (tango_tani_kaigyou on -edetach-easm FAKEMATCH asm, mojidumewx) also for us19. s7 81d5c4f8 also for us19 (27/28; MKNJ_DrawName -> s6). s6 38943cb7 (branch s6-tool-us-export: export_target_o --region, PERMUTE_REGION=us) also for us19. s6 writes a US tools/export_target_o.py
   (permuter on US targets): a tools/ change, so prove it in a batch.
+- 11-26 23:20Z us18 MERGED: JP 3,704, 0 failed claims, US 3,724 / 98.58% (+8), PROOF BASE 67e695be. us19 RUNNING:
+  2500e82c (s2, replaces f658a232; +KPutsPlconClear, KPutsClear) 41487776 4259fac5 9729b508 81d5c4f8 38943cb7 (trial merge clean).
+- 11-26 23:28Z us19 MERGED: JP 3,704, 0 failed claims, US 3,732/3,737 / 99.55% (+8), PROOF BASE 5bd2b7bc. Nothing in flight.
+  The 23:23Z line's "us19 RUNNING" part is done; the open rows it lists stand (5 US functions left).
+- 11-26 23:23Z THIS MAIN THREAD STOPS (234k total, weekly 64%). us19 RUNNING (bash chain, started 23:21Z, ~15 min): when
+  .git/dw2-ledger/region_us.json shows commit = us19 refresh and status_commit_unmerged, check lost == [] and JP 0 failed claims in
+  local-runtime/us2/proof_us19.log, then `git merge --no-ff` that status commit + `python -B docs/wf/merge_all.py --set-base` it.
+  If the chain died, rerun the us19 command (list above). Open US rows after us19 (lane trials): s8 PutKanji, s6 MKNJ_DrawName,
+  s3 Write2048 trio (permuter on US targets once 38943cb7 is merged); s7 and s2 have no rows. One cycle_loop watcher runs (pid 28948
+  since 19:14Z); main commits on main are docs/us_owners/docs/wf only, tools/ changes go through chain batches.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
   worktrees/s4 is only a reference for s8 (do not prove it separately).
 - Daniel 21:36Z: the future PC port renderer will be Vulkan (memory dw2-pc-port).
 - This main thread stopped at about 220k total (fresh main next; restart cycle_loop.py).
+- 11-26 23:40Z fresh main thread. No cycle_loop was running (pid 28948 gone): watcher restarted. Guest inodes were 98% (ALERT 23:14Z):
+  main removed 17 of its own merged fp_* proof dirs in dw2-cache/main (kept fp_fc9789f4 = us19 proof), now 86%. Helper 'uslink' (worktree s5,
+  branch main-uslink from 3bb67fd9, guest wt/s5 + dw2-cache/main/uslink): link_build --region us + US inline copies + rehearsal at 3,732
+  with --allow-partial. Open US rows: s8 PutKanji (f265ad1a, migrated, US rewrite next), s6 MKNJ_DrawName (e7d584e7 WIP), s3 Write2048 trio.
+- 11-26 23:5xZ uslink DONE: branch main-uslink a0fef8ec (worktree s5; tools/link_build.py --region, verify_all region_unit_bindings(),
+  inline_copies.py --region, config/regions/us/inline_copies.json 332 copies, run_link_build.ps1 shares SLUS_200.79, 2 tests, LINKING.md).
+  JP --plan identical. US rehearsal at 3,732 (--allow-partial): SLUS_200.79 SHA-identical, retained .text = 7,244 B zero padding + the 5
+  open rows. Prove it in the next chain batch (tools/ change). Official US link at 3,737: run_link_build.ps1 ... -BuildArguments
+  @('--region','us','--out','build/link','--jobs','6') (no --allow-partial); verify_link.py hardcodes SLPM_620.05 (use SLUS_200.79).
+  us20 RUNNING (23:41Z): s8 d6636379 (PutKanji).
+- 11-26 23:57Z us20 MERGED (d58371ac): JP 3,704, 0 failed claims, US 3,733/3,737 / 99.58% (+1 PutKanji), PROOF BASE ae103497.
+  us21 RUNNING: main-uslink a0fef8ec (US link mode). verify_link.py takes an optional 3rd arg (ELF name, e.g. SLUS_200.79).
+- 11-27 00:12Z us21 MERGED (1daa0e60): US link mode on main (JP 3,704, 0 failed claims; US 3,733 unchanged), PROOF BASE 05fec9ed.
+  Nothing in flight. Waiting on s6 MKNJ_DrawName and s3 Write2048 trio; at 3,737 run the official US link (line 23:5xZ).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
