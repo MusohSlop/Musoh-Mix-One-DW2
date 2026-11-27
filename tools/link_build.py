@@ -51,6 +51,7 @@ def set_region(name):
     JP_INVENTORY.clear()
     JP_INVENTORY.update({int(row['address'], 0): row for row in csv.DictReader(open(ROOT / 'functions.csv', encoding='utf-8'))})
     verify_all.REGION_DEFINE = REGION_CFG.get('define')
+    verify_all.REGION = REGION   # verify_all.build keeps the assembly for region section_ranges (wants_asm)
 
 
 def region_name():
