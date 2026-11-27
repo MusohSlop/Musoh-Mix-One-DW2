@@ -64,7 +64,11 @@ check_changed.py bug; main's fix lands with eu3); re-gate after eu3.
   050 control_cont_proc EU (case 10 BGM fade: NowBgmVolumGet -> MCARD_GameVol, Kajyuu(vol, 7 - n, 0, n) for 8 frames;
   seat y 46, win_y 54; kSndWrapBGMvolume returns int; bindings_eu .sdata 1656 + .rodata ranges 0x0+0x30 -> 0x3d6120,
   0x30+0xf -> 0x3d6108). Main proves both next batch.
-- Open: 081 TITLE_Init score 2 @0x2b4 (a0 = &fade->tile scheduled after the la of TitleBgTexInfo). Cause found with
+- 03:45Z SOLVED by profile: branch s6-081-reprofile 05f4c6f1 (off main) moves all 9 src/game_c/081_title units from
+  2.9-ee-990721 to 2.9-ee-990721-divnop-1104 (assemblers unchanged): rtry JP 9/9, US 9/9, EU 9/9 incl. TITLE_Init. For
+  main (compile-line change). Found because f1's diagnostic cc1 (~/dw2-cache/f1/bd) already produced the original order.
+  (I added a diagnostic DW2_PRE_KEEP=uid,... env to that tree's gcse.c pre_delete; backup gcse.c.prekeep; no effect unset.)
+- Was open: 081 TITLE_Init score 2 @0x2b4 (a0 = &fade->tile scheduled after the la of TitleBgTexInfo). Cause found with
   -dL: loop.c hoists reg 230 (&TitleBgTexInfo.x, fade block, life 4) out of the title loop (165 insns, threshold left
   after 6 earlier moves * 4 >= 165); it gets no hard reg, so reload rematerializes it as one la (lui+addiu together),
   while the original kept the split high/lo_sum inside the loop (lui a1 / addiu a0,s0,16 / addiu a1). One more earlier
