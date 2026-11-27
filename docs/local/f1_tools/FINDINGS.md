@@ -132,11 +132,13 @@ All rtry MATCH in JP, US, EU, FR, DE unless noted; source-only commits on matchi
   now serves all regions (found with climb_pp.py, adjacent moves, two rounds).
 - **pad_charsel (054, FR), 97eb0ba4.** The confirm test is written out in both arms (no shared `confirm:` label);
   cross-jump merges the copies where the tails are equal, which they are not in France (timer store base).
-- **set_charsel (054, FR): open at 59.** Text and layout constants are in. Left @0x3d4: the original copies the
-  `csel_buff + 0x8000` register (v1 = v0) after the slot and count loads, reads previous and timer and stores target
-  through the copy, and recomputes the address for the placement loop. The copy sits in mid-block, so it is not a
-  gcse insertion at a block end as the block stands now. Reading everything through csel_buff (no `b`) gives 46 in
-  France but breaks the other four.
+- **set_charsel (054, FR): MATCH.** Besides the text and layout constants, two source facts that only France
+  shows. (1) `b->target = (d = b->previous - target, f = b->timer, get_target(d, f, target));`: a right-hand side that
+  is not a bare call makes expand_assignment form the store address (`b + 0x8000`) before the operands, cse turns it
+  into a copy of the slot/count address register, and the previous and timer loads then go through the copy. With
+  `x = call()` the call is expanded first and the address is recomputed after the branches. (2) The first placement
+  loop reads `(float)csel_buff->count` inside the loop expression (loop.c hoists it together with the loop's
+  address), the second one uses the local `cnt`.
 - **draw_charsel (054, FR): open at 7.** France needs the same-register sign extension of a1 (as in Japan's FAKEMATCH)
   but issued after `a3 = 0` in sched1, and csel_buff in v1. Without the device: 18, registers right. A 15 minute
   permuter run (5,000 iterations) found nothing.

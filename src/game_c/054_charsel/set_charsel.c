@@ -78,6 +78,20 @@ static inline void PaintSelection(SelectionGouraud *packet,u64 rgba)
   if(can_use_char[g_csel_char_table[i][0]])n++; \
  } \
  }
+#define PLACE_CHARS_IN(B,C) { \
+ o=(B)->obj;i=0;n=0; \
+ for(;i<28;i++,o++){ \
+  m=&o->model; \
+  {float r; \
+  target=3.1415927f-(float)n*6.2831855f/(C)+(B)->target; \
+  ee_vu0_sincos_nomem(target,&s,&c); \
+  r=(B)->radius; \
+  m->rot[1]=target;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0; \
+  m->pos[0]=r*s;m->pos[2]=r*c;m->rot[2]=0;m->rot[3]=1.0f; \
+  } \
+  if(can_use_char[g_csel_char_table[i][0]])n++; \
+ } \
+ }
 static inline float get_target(float d,float f,float target)
 {
   if(d>3.1415927f)return (d-6.2831855f)*f/10.0f+target;
@@ -141,8 +155,8 @@ void set_charsel(void)
    U64(q0,0x58)=c64;U64(q0,0x40)=c64;U64(q0,0x28)=c64;U64(q0,0x10)=c64;
    U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;U64(p1,0x10)=0x180404040ULL;
   }
-  {CselBuff *b=csel_buff;target=(float)b->slot*6.2831855f/(float)b->count;d=b->previous-target;f=b->timer;b->target=get_target(d,f,target);}
-  PLACE_CHARS(csel_buff,(float)csel_buff->count);
+  {CselBuff *b=csel_buff;target=(float)b->slot*6.2831855f/(float)b->count;b->target=(d=b->previous-target,f=b->timer,get_target(d,f,target));}
+  PLACE_CHARS_IN(csel_buff,(float)csel_buff->count);
  }
  else{
   float cnt=(float)csel_buff->count;
