@@ -1,3 +1,12 @@
+#include "region.h"
+/* EU (SLES_500.57): the icon file written is 4 bytes shorter. */
+#if DW2_REGION >= DW2_REGION_EU
+#define MC2_ICO_WRITE_SIZE 0x18388
+#elif DW2_REGION >= DW2_REGION_US
+#define MC2_ICO_WRITE_SIZE 0x1838c
+#else
+#define MC2_ICO_WRITE_SIZE 0x1838c
+#endif
 /* Migrated from legacy slot_C28 (docs/wf/migrate.py) for the US guards: the US Mc2Data keeps one
    more save file (work at 0x64, include/050_memcard.h), Mc2ExtSysMakeWrite sets us_extra[1] = 2 once
    icon.sys is written, and the game write is 8192 bytes (JP 0x6800). */
@@ -100,7 +109,7 @@ int Mc2ExtIcoMakeWrite(int step)
         i=0;
         do {
             i++;
-            result=sceMcWrite(Mc2Data.handle,Mc2Data.work,0x1838c);
+            result=sceMcWrite(Mc2Data.handle,Mc2Data.work,MC2_ICO_WRITE_SIZE);
             if (!result) break;
         } while (i<2);
         if (result) {
