@@ -15,7 +15,7 @@ void set_motion(float blend, int motion, Frame *frame)
     else
         frame->motion_set = (MotionSet *)frame->entry->param;
     if ((float)frame->motion_set->frames <= blend)
-        blend = (float)frame->motion_set->frames - 1.0f;
+        blend = (float)frame->motion_set->frames - PAL_SCALE(1.0f);
     set = frame->motion_set;
     frame->next_motion = 511;
     frame->current = blend;
@@ -23,7 +23,7 @@ void set_motion(float blend, int motion, Frame *frame)
     if ((!(gGameMode & 6) || (gGameMode & 0x10)) && motion == 76)
         frame->speed = 2.5f;
     else
-        frame->speed = 1.0f;
+        frame->speed = PAL_SCALE(1.0f);
     frame->end = (float)set->frames;
     frame->animation = motion < 128 ? frame->animations : frame->animations + motion - 128;
     frame->input.half[0] &= ~2;

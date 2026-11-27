@@ -4,6 +4,16 @@
  * renew_frame: 990721 frontend with ee_div_s (matches); revise_angle scores best under
  * 991111-01 -fno-gcse (nonmatching). */
 #include "ee_macros.h"
+#include "region.h"
+/* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
+   times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
+#ifndef PAL_SCALE
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
+#endif
 
 typedef struct Animation {
     int cond;                    /* 0x00: >= 0 control bits required, < 0 bits (<<10) that must be clear */

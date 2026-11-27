@@ -1,6 +1,15 @@
 /* frame.c: attack_action. Searches the current animation's 64 chain entries (last first) for one
    whose conditions hold and queues it as the next motion. */
 #include "021_frame.h"
+#include "region.h"
+
+#if DW2_REGION >= DW2_REGION_EU
+extern int fptosi(float);
+/* Europe (50 Hz): the speed step is fractional, so the end frame is compared with the truncated next frame. */
+#define NEXT_FRAME(f) ((float)fptosi((f)->current + (f)->speed))
+#else
+#define NEXT_FRAME(f) ((f)->current + (f)->speed)
+#endif
 
 #define LIFE(u) (*(short *)&(u)->bytes[18])
 #define LIFE_MAX(u) (*(short *)&(u)->bytes[16])
@@ -104,7 +113,7 @@ int attack_action(FrameUnit *unit)
             }
         }
     }
-    if (f->end == f->current + f->speed && f->next_motion != 511
+    if (f->end == NEXT_FRAME(f) && f->next_motion != 511
         && (f->animations[f->next_motion - 128].flags & 0x2000) && !(f->input.half[0] & 2)) {
         f->next_motion = 511;
         f->end = (float)f->motion_set->frames;

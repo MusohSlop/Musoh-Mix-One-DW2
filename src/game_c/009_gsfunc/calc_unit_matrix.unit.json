@@ -11,6 +11,7 @@
     "--relocate"
   ],
   "bindings": "src/game_c/009_gsfunc/calc_unit_matrix.bindings.json",
+  "bindings_eu": "src/game_c/009_gsfunc/calc_unit_matrix.bindings_eu.json",
   "functions": [
     "0x211338"
   ],

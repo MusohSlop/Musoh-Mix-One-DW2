@@ -32,7 +32,7 @@ void check_status(FrameUnit *u)
     else
         f->press = 0;
     if (f->motion == 77 && f->current == 0.0f)
-        f->speed = 1.0f / (150000.0f / (float)(u->bytes[30] * u->bytes[30]));
+        f->speed = PAL_SCALE(1.0f) / (150000.0f / (float)(u->bytes[30] * u->bytes[30]));
     if ((f->entry->flags & 0x40) || f->motion == 51) {
         if (++f->hold == 1)
             f->count = 0;

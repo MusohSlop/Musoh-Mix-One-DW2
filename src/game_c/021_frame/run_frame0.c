@@ -19,7 +19,7 @@ void run_frame0(Frame *f)
     float blend, add;
 
     if (f->wait > 0.0f)
-        f->wait -= 1.0f;
+        f->wait -= PAL_SCALE(1.0f);
     else {
         f->wait = 0.0f;
         f->current += f->speed;

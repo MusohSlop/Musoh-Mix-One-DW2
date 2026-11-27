@@ -1,4 +1,14 @@
 #include "ee_macros.h"
+#include "region.h"
+/* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
+   times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
+#ifndef PAL_SCALE
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
+#endif
 
 /* CheckInvolve: (1) while the player's unit runs its sweeping attack (motion flags 0x420 set,
    frame >= 14) every enemy officer within 100 is knocked away (damage gAtkDataInvolve scaled
@@ -105,7 +115,7 @@ void CheckInvolve(void)
     for (i = 0; i < 28; i++, unit++) {
         if (!unit->active) continue;
         if ((*unit->motion->flags & 0x420) != 0x420) continue;
-        if (unit->motion->frame < 14.0f) continue;
+        if (unit->motion->frame < PAL_SCALE(14.0f)) continue;
         m = unit->coords->world[IV_FRAME ^ 1];
         own[0] = m[3][0];
         own[1] = m[3][1];
@@ -138,7 +148,7 @@ void CheckInvolve(void)
                 if (angle > IV_PI / 6.0f) angle = IV_PI / 6.0f;
                 else if (angle < -IV_PI / 6.0f) angle = -IV_PI / 6.0f;
                 target->motion->angle = unit->motion->angle + angle;
-                target->motion->speed = 8.0f;
+                target->motion->speed = PAL_SCALE(8.0f);
                 target->motion->frame = unit->motion->frame * 0.75f;
             }
         }
