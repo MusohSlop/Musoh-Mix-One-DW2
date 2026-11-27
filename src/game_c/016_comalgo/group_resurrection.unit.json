@@ -21,5 +21,6 @@
   "r1_L1": "36 -> 8: reserve read directly from maindata.reserve (keeps the base+0x3e40 pointer in s1), reserve>=units arm first (native fallthrough subtract arm, bnel to the zero arm), spawn coordinates stored z before x. Left: spawn.x/z load order vs local-alloc register pairing (x loaded first but in v0).",
   "r3_Q2_spawn_store_order": "8 -> 6: spawn copies written from.z, destination.z, destination.x, from.x (best of all 24 orders); sb stores now issue 30,31,34 in original order. Left: spawn.z is still loaded before spawn.x and the destination.z store issues early; u8/int x/z locals regress to 22.",
   "r4_V4_wait_in_spawn_block": "6 -> MATCH: permuting the group->wait=0 store together with the four spawn stores; order destination.x, from.x, wait, destination.z, from.z gives x the shorter local-alloc life (v0) and the original store order.",
-  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20).",
+  "eu_s3": "EU: timer2 FR(240)=200 (50 Hz)"
 }
