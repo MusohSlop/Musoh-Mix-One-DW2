@@ -17,6 +17,7 @@
   "0x2bb768"
  ],
  "bindings_us": "src/game_c/068_stgclear/stgclear2_set_bu_kai.bindings_us.json",
+ "bindings_eu": "src/game_c/068_stgclear/stgclear2_set_bu_kai.bindings_eu.json",
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:E/slot_E151@991111+as991111.G8.c.R"

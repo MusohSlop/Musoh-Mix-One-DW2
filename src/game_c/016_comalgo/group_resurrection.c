@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n)*5/6)
+#else
+#define FR(n) (n)
+#endif
 typedef unsigned char u8;
 struct Point {u8 x,z;};
 struct Definition {unsigned short x,z;u8 facing,p5,spawn,p7;unsigned short hp;u8 character,type,attack,defence,units,parent,kind,style,active,behavior,pad14[12];};
@@ -38,7 +44,7 @@ void group_resurrection(struct Group *group){
  }else{
   group->units=maindata.reserve[group->team];maindata.reserve[group->team]=0;
  }
- group->timer2=240;group->mode=145;group->targetUnit=255;group->moveMask=0;group->dead=0;group->unknown=0;group->timer=0;
+ group->timer2=FR(240);group->mode=145;group->targetUnit=255;group->moveMask=0;group->dead=0;group->unknown=0;group->timer=0;
  map_info[group->from.x*16+group->from.z].groups[group->team]++;
  map_info[group->from.x*16+group->from.z].units[group->team]+=group->units;
  map_info[group->destination.x*16+group->destination.z].departures[group->team]++;

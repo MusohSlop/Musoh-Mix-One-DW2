@@ -1,3 +1,11 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FOG_Y0 30720 /* PAL: full 512-line screen */
+#define FOG_Y1 34816
+#else
+#define FOG_Y0 30976
+#define FOG_Y1 34560
+#endif
 typedef unsigned long long u64;
 typedef unsigned int u32;
 typedef struct {unsigned short x,y;u32 z;} XYVertex;
@@ -15,10 +23,10 @@ void _InitStgEfctObj(void *unused,int mode) {
   fog->vif[0]=0;fog->vif[1]=0;fog->vif[2]=0;fog->vif[3]=0x50000004;
   fog->tag=0x6400000000008001ULL;fog->registers=0x555510;fog->primitive=0x244;fog->color=0x3f80000000808080ULL;
   fog->vertices[0].x=fog->vertices[2].x=27648;
-  fog->vertices[0].y=fog->vertices[1].y=30976;
+  fog->vertices[0].y=fog->vertices[1].y=FOG_Y0;
   fog->vertices[0].z=fog->vertices[1].z=fog->vertices[2].z=fog->vertices[3].z=65535;
   fog->vertices[3].x=fog->vertices[1].x=37888;
-  fog->vertices[3].y=fog->vertices[2].y=34560;
+  fog->vertices[3].y=fog->vertices[2].y=FOG_Y1;
   packet->vif[0]=0;packet->vif[1]=0;packet->vif[2]=0;packet->vif[3]=0x50000804;
   packet->tag=0x4400000000008001ULL;
   switch(mode) {

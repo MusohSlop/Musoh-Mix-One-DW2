@@ -10,7 +10,7 @@ typedef struct {
 typedef struct {
     unsigned char pad0[OC_OFS(0x38e24 + OC_GROW)];
     EditMessage messages[8];    /* 0x38e24 */
-    unsigned char pad1[0x12090];
+    unsigned char pad1[OC_OFS(0x4af14 + OC_GROW) - OC_OFS(0x38e84 + OC_GROW)];
     int enabled[24];            /* 0x4af14 */
 } EditOption;
 

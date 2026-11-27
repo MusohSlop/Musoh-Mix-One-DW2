@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T01:56:07+00:00",
+ "generated_utc": "2026-11-27T02:22:20+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -7001,7 +7001,7 @@
    "tu": "034_horse.c",
    "group": "game_c",
    "state": "exact-macro",
-   "unit": "sdk:slot-A/vector_math/horse_normal_explicit_defaults.check.json"
+   "unit": "main:src/game_c/034_horse/normal_action.c"
   },
   {
    "address": "0x24b958",

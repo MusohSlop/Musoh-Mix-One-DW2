@@ -1,5 +1,10 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_ROW_PITCH 32   /* menu row pitch (PAL screen) */
+#else
+#define OC_ROW_PITCH 28
+#endif
 typedef unsigned long long u64;
 struct Message639 {int active,style,packet,animation[20];struct Message639 *next;};
 struct Vertex639 {u64 rgba,uv,xyz;};
@@ -31,8 +36,8 @@ void OCommandKageMake(int frame,struct Command639 *command){
  int width,height;struct Message639 *message;
  Clone639(frame,command->id+97,96,96);
  width=command->width;height=command->height;
- if(!gstatus.opening&&command->id<9&&command->id>=7)height-=28;
- if(!gstatus.unlocked&&command->id<32&&command->id>=29)height-=28;
+ if(!gstatus.opening&&command->id<9&&command->id>=7)height-=OC_ROW_PITCH;
+ if(!gstatus.unlocked&&command->id<32&&command->id>=29)height-=OC_ROW_PITCH;
  OCommandMsgSetPos(frame,command->id+97,width-1,height-1,command->type);
  OCommandMsgSetPosMcps2(frame,96,width+2,height+2,command->type,command->id+97==102);
  for(message=ocp->lists[96].head;message;message=message->next){

@@ -6,7 +6,11 @@ extern u64 load_tis_file_main(u64,u64 *,void *,int,int,int);
 extern void free(void *);
 void load_farscene(int stage) {
     int files[8][4]={
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+        /* EU: the far-scene files sit at different sectors on the EU disc */
+        {26885,33,0,0},{20208,34,0,0},{37363,34,0,0},{40518,34,0,0},
+        {32994,34,0,0},{23648,34,0,0},{43563,52,0,0},{30145,19,0,0}
+#elif DW2_REGION >= DW2_REGION_US
         /* US: the far-scene files sit at different sectors on the US disc */
         {28838,33,0,0},{22161,34,0,0},{39316,34,0,0},{42471,34,0,0},
         {34947,34,0,0},{25601,34,0,0},{45516,52,0,0},{32098,19,0,0}

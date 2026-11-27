@@ -1,4 +1,14 @@
 #include "098_feffect.h"
+#include "region.h"
+
+/* EU (SLES_500.57): ZBUF base page: PAL buffers are 640x512 (2 * 0xa0000 / 8K = 0xa0; US/JP 0x8c). */
+#if DW2_REGION >= DW2_REGION_EU
+#define FEFFECT_ZBP 0xa0
+#elif DW2_REGION >= DW2_REGION_US
+#define FEFFECT_ZBP 0x8c
+#else
+#define FEFFECT_ZBP 0x8c
+#endif
 
 unsigned int *CEffect2D::SetFrameBuffGSReg(unsigned int *pkt)
 {
@@ -17,7 +27,7 @@ unsigned int *CEffect2D::SetFrameBuffGSReg(unsigned int *pkt)
     p[5] = 71;
     p[6] = 96;
     p[7] = 20;
-    p[8] = 0x10100008cULL;
+    p[8] = (0x101000000ULL | FEFFECT_ZBP);
     p[9] = 78;
     return (unsigned int *)(p + 10);
 }

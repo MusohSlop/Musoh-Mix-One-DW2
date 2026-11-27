@@ -1,5 +1,13 @@
 /* Effect dispatch draft with the original VU0 transform family restored. */
 #include "004_view.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+extern int fptosi(float) __attribute__((const));
+/* EU: the rambu camera starts on the first 50 Hz frame (current / 1.2 == 1) */
+#define RAMBU_FIRST_FRAME(f) (fptosi((f)->current / 1.2f) == 1)
+#else
+#define RAMBU_FIRST_FRAME(f) ((f)->current == 1.0f)
+#endif
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -85,8 +93,13 @@ void set_effects(void) {
     float sp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
     float *matrix;
+#if DW2_REGION >= DW2_REGION_EU
+    s32 sp24; /* EU: the loop counter takes the first spill slot (32) */
+    s8 *sp20;
+#else
     s8 *sp20;
     s32 sp24;
+#endif
     int enable_rambu_camera;
     f32 temp_f0;
     s16 temp_v1_2;
@@ -197,7 +210,7 @@ void set_effects(void) {
                 }
             } else {
                 M2C_FIELD(var_s1, s8 *, 0x29) = -1;
-                if (frame->wait == 0.0f && (frame->motion == 0x8D || frame->motion == 0x99) && frame->current == 1.0f) {
+                if (frame->wait == 0.0f && (frame->motion == 0x8D || frame->motion == 0x99) && RAMBU_FIRST_FRAME(frame)) {
                     enable_rambu_camera = 0;
                     if (!(frame->controls & 0x4000) || !(frame->entry->flags & 0x08000000)) {
                         enable_rambu_camera = 1;

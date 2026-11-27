@@ -18,8 +18,10 @@ void GameLoopSave(void)
 
     if (gGameMode & 8)
         return;
-    if (gGameMode & 0xf2)
+#if DW2_REGION < DW2_REGION_EU
+    if (gGameMode & 0xf2)   /* Europe has no such check */
         return;
+#endif
     if (!(gGameMode & 1))
         return;
     if (!now_continue_process())

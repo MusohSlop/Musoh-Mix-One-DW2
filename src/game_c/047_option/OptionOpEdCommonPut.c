@@ -46,19 +46,19 @@ typedef struct OptionWork {
     unsigned char header[0x140];
     OptionPacket packets[2][OC_PACKETS];
     LinePacket lines[2][24];
-    unsigned char gap0[0x38d70 - 0x36980];
+    unsigned char gap0[OC_OFS(0x38d70)-OC_OFS(0x36980)];
     int ended;
     unsigned int ticks;
     int previous_menu, menu, pending;
     unsigned int selected;
-    unsigned char gap1[(0x38ea4 + OC_GROW) - 0x38d88];
+    unsigned char gap1[OC_OFS(0x38ea4 + OC_GROW)-OC_OFS(0x38d88)];
     unsigned int mode, group;
     int pad38eac;
     unsigned int position;
     int character, timer;
-    unsigned char gap2[(0x38eec + OC_GROW) - (0x38ebc + OC_GROW)];
+    unsigned char gap2[OC_OFS(0x38eec + OC_GROW)-OC_OFS(0x38ebc + OC_GROW)];
     OptionMessageList lists[173];
-    unsigned char gap3[(0x4af14 + OC_GROW) - (0x39454 + OC_GROW)];
+    unsigned char gap3[OC_OFS(0x4af14 + OC_GROW)-OC_OFS(0x39454 + OC_GROW)];
     int effect[24];
 } OptionWork;
 

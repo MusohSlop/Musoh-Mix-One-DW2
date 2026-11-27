@@ -1,5 +1,10 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_ARMY_LEN 300000
+#else
+#define DW2_ARMY_LEN 360000
+#endif
 /* US: a suspended game (maindata.resume) is restored from its gstatus2 block instead of being set up, and the
    group positions and headings are set here. */
 typedef unsigned char u8;
@@ -21,7 +26,7 @@ extern int get_army_id(int,int);
 static inline float NormalAngle(float a){if(a>3.1415927410125732f)a-=6.2831854820251465f;else if(a<=-3.1415927410125732f)a+=6.2831854820251465f;return a;}
 static inline Group *get_group(int side,int index){return (Group*)((char*)&group_info+(side*sizeof(group_info.g[0])+index*sizeof(Group)));}
 static inline Army *get_army(int side,int index){return (Army*)((char*)&maindata+(side*sizeof(maindata.armies[0])+index*sizeof(Army)));}
-static inline void reset_player_army(void){int player=maindata.player,j;Army *a=&maindata.armies[0][11];a->group=player;for(j=0;j<200;j++){a->unitflags[j]=0;a->units[j]=0;}a->pointer=0;a->length=360000;}
+static inline void reset_player_army(void){int player=maindata.player,j;Army *a=&maindata.armies[0][11];a->group=player;for(j=0;j<200;j++){a->unitflags[j]=0;a->units[j]=0;}a->pointer=0;a->length=DW2_ARMY_LEN;}
 void set_army_data(void) {
  unsigned char pos[2],army;int side,index;Group *g,*leader;Def *d;int count;
  if(maindata.resume){

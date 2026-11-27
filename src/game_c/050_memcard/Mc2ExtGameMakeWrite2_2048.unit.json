@@ -15,6 +15,9 @@
  "functions_us": [
   "0x28cbe8"
  ],
+ "functions_eu": [
+  "0x28cc90"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2ExtGameMakeWrite2048 for the second save file",

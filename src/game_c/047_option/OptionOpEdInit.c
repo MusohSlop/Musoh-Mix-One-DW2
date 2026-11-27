@@ -27,12 +27,12 @@ void OptionOpEdInit(int frame){
  ocp->text[1]=OC_NO_TEXT;ocp->character=i;ocp->selection=11;ocp->timer=28;ocp->text[0]=OC_NO_TEXT;
  OptionCsr1Put(frame,0);OptionCsr23Put(frame,0);OptionAdviceOnOff(frame,1,4);
  command=GetCommand(&ost[7],0);OptionSetAnimeCommandFade(frame,1,7,command->id+97);OCommandMsgSetAnime(frame,command->id+97,4,48,80,16,20);Enable(command->id+97,1);
- first=0;counter=0;while(counter<19){if(first){frame=wait_vsync();if(Abort())break;}else first=1;
- OptionOpEdInitAnime(frame,0,counter,16);counter++;OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);}
+ first=0;counter=0;while(counter<OC_FR(18)+1){if(first){frame=wait_vsync();if(Abort())break;}else first=1;
+ OptionOpEdInitAnime(frame,0,counter,OC_FR(16));counter++;OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);}
  OCommandMsgOnOff(frame,ocp->menu,ocp->row,0,1);Enable(command->id+97,1);SetPrimitive(frame,command->id+97,0x31c);
  ocp->list[2].flags=1;
  for(index=44;index<72;index++)Enable(index,1);
  for(index=72;index<96;index++)Enable(index,1);
  Enable(159,1);Enable(170,1);Enable(171,1);Enable(172,1);
- counter=0;while(counter<18){frame=wait_vsync();if(Abort())break;OptionOpEdCommonPut(frame);OptionOpEdInitAnime(frame,1,counter,16);counter++;OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);}
+ counter=0;while(counter<OC_FR(18)){frame=wait_vsync();if(Abort())break;OptionOpEdCommonPut(frame);OptionOpEdInitAnime(frame,1,counter,OC_FR(16));counter++;OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);}
 }

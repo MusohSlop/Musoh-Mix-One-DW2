@@ -20,5 +20,6 @@
  "state": "exact",
  "migrated_from": "legacy:C/slot_C13@991111+as991111.G8.c.R",
  "bindings_us": "src/game_c/050_memcard/MMcSaveIco2.bindings_us.json",
- "bindings": "src/game_c/050_memcard/MMcSaveIco2.bindings.json"
+ "bindings": "src/game_c/050_memcard/MMcSaveIco2.bindings.json",
+ "bindings_eu": "src/game_c/050_memcard/MMcSaveIco2.bindings_eu.json"
 }

@@ -1,3 +1,11 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define S10_FADE 25
+#define S10_FB 9
+#else
+#define S10_FADE 30
+#define S10_FB 10
+#endif
 struct Header251{char pad0[16];int bones;char pad1[8];int frames;};
 struct Data251{Header251*data;};
 struct Motion251{Data251*data;int first,end,current;void Assign(Data251*m){data=m;if(m){int last=m->data->frames-1;current=0;first=0;end=last;}}};
@@ -32,9 +40,9 @@ extern "C" int Update__8CScene10(Scene251*s){
   }
   _13CSceneManager$m_nCurrentTick=0;
  }
- if(s->cut==2&&_13CSceneManager$m_nCurrentTick==30)SetFade__9CEffect2Di(_10CBaseScene$m_pEffect2D,1);
- if(s->cut==2&&_13CSceneManager$m_nCurrentTick==10)SetFrameBuffEffectInfo__9CEffect2DUcUci(_10CBaseScene$m_pEffect2D,3,2,1);
- if(_13CSceneManager$m_nCurrentTick>30){SetScaleNum__9CEffect2Di(_10CBaseScene$m_pEffect2D,_nScaleNum);if(_13CSceneManager$m_nCurrentTick%10==0)_nScaleNum++;}
+ if(s->cut==2&&_13CSceneManager$m_nCurrentTick==S10_FADE)SetFade__9CEffect2Di(_10CBaseScene$m_pEffect2D,1);
+ if(s->cut==2&&_13CSceneManager$m_nCurrentTick==S10_FB)SetFrameBuffEffectInfo__9CEffect2DUcUci(_10CBaseScene$m_pEffect2D,3,2,1);
+ if(_13CSceneManager$m_nCurrentTick>S10_FADE){SetScaleNum__9CEffect2Di(_10CBaseScene$m_pEffect2D,_nScaleNum);if(_13CSceneManager$m_nCurrentTick%10==0)_nScaleNum++;}
  Update__10CBaseScene(s);
  Data251*motion;
  switch(s->cut){case 0:motion=_13CSceneManager$m_motionArray[264];break;case 1:motion=_13CSceneManager$m_motionArray[267];break;default:motion=_13CSceneManager$m_motionArray[308];break;}

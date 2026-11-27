@@ -11,9 +11,11 @@
     "--relocate"
   ],
   "bindings": "src/game_c/059_evefunc/g_EventRunArc.bindings.json",
+  "bindings_eu": "src/game_c/059_evefunc/g_EventRunArc.bindings_eu.json",
   "functions": [
     "0x29da40"
   ],
   "tier": "exact-macro",
-  "state": "exact"
+  "state": "exact",
+  "eu_s3d": "EU steps x1.2f (8/12/20 -> 9.6/14.4/24, single-precision fold); bindings_eu .lit4 5244"
 }

@@ -1,5 +1,10 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_COMPACT_LIST(x) 0   /* Europe: no half-size glyph run in message 102 */
+#else
+#define OC_COMPACT_LIST(x) (x)
+#endif
 #include "003_system.h"
 #include "069_setprim.h"
 
@@ -49,7 +54,7 @@ void OCommandMsgSetPosMcps2(int frame, int index, int startx, int starty, int fo
     if (index < 173) {
         OptionMessage *message = ocp->lists[index].head;
         int count = 0;
-        int allow_compact = special != 0;
+        int allow_compact = OC_COMPACT_LIST(special != 0);
 
         if (message) {
             OptionPacket *base = ocp->packets[frame];

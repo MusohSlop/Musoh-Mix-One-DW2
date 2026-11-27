@@ -1,9 +1,16 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define KC_ENTRY 0x48e68
+#define KC_SPRITES 1024
+#else
+#define KC_ENTRY 0x27268
+#define KC_SPRITES 544
+#endif
 typedef struct Line{unsigned int active,pad,start,end,unk10,unk14;}Line;
 typedef struct Sprite{unsigned int active,pad,index,pad2,start,end,unk18,unk1c;}Sprite;
 typedef struct Anim{unsigned int active;unsigned char pad[36];}Anim;
-typedef struct State{unsigned char pad[0x27268];Line entry[128];Sprite sprite[544];unsigned char pad2[16];unsigned int used[544];unsigned char pad3[0x2cba0-0x2caf8];Anim anim[544][2];Anim str[256];}State;
+typedef struct State{unsigned char pad[KC_ENTRY];Line entry[128];Sprite sprite[KC_SPRITES];unsigned char pad2[16];unsigned int used[KC_SPRITES];unsigned char pad3[0x2cba0-0x2caf8];Anim anim[KC_SPRITES][2];Anim str[256];}State;
 extern State kc;
 extern void KPutsVifcodeSort(void);
 /* The US original keeps a frame and calls KPutsVifcodeSort with jal instead of a tail call:

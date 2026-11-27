@@ -14,7 +14,10 @@ typedef union LoopHandle {
     unsigned int packed;
     struct { unsigned short id, seat; } halves;
 } LoopHandle;
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define LOOP_HANDLE_OFFSET 0x48e24
+#define LOOP_KEEP 2
+#elif DW2_REGION >= DW2_REGION_US
 #define LOOP_HANDLE_OFFSET 0x27224
 #define LOOP_KEEP 2             /* strings left fading out */
 #else
