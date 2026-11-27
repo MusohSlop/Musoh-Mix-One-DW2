@@ -191,8 +191,13 @@ each one with no edit, and Japan and the US preprocess as before. Inputs: `input
   `#if DW2_REGION >= DW2_REGION_EU` with `"functions_eu"`.
 - **Library.** The EU SDK libcdvd/libkernl are release 1530 (JP and US: 1510); the EU .mdebug has one more file
   (`../Math3D.h`, two C++ inline functions with no TU of their own; eu_queue gives the neighbouring TU).
-- **Trials.** `python -B docs/wf/rtry.py SRC --region eu`. Until main extends gate step 8 and the cycle's region proof to
-  `eu`, they still check the US only.
+- **Lane loop (EU).** Take your rows from eu_owners.tsv (whole TUs; no claim.py). Edit under the EU guard, then
+  `python -B docs/wf/rtry.py SRC` (checks JP, US and EU: every region with a status/<r>; `--region eu` for EU only).
+  JP and US must stay MATCH where they were. Commit, `python -B docs/wf/gate.py` (step 8 checks US and EU: no
+  region-exact function lost, a newly EU-exact row must be yours in eu_owners.tsv), then `gate.py --record`.
+  main merges; the cycle's EU proof (region_proof.py, guest wt/maineu) refreshes status/eu.
+- **US-only units in Europe.** A sidecar that lists `"functions_eu"` claims the unit exact in Europe too (step 8
+  requires MATCH there), so add `functions_eu` (and `bindings_eu`) only when rtry shows EU MATCH.
 
 ## Layout
 
