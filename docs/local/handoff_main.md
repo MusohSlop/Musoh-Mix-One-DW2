@@ -456,6 +456,13 @@ Restart it after it exits. Disable the task only through Daniel.
   Daniel 00:48Z: after the US link, Opus sessions match all of EU (SLES_500.57). Helper 'euprep' (worktree s5, branch main-eu1) builds
   config/regions/eu, region.h guard plan, EU baseline, eu_queue/eu_owners for s2 s3 s6 s7 s8; main then proves (JP + US exact) and hands
   the TU sets to the coordinator.
+- 11-27 01:15Z OFFICIAL US LINK DONE (link-20261127-010306-8675076c, main 59353c5a): SLUS_200.79 SHA-identical (bf00877b), 3,737 + 332
+  copies, verify_link 0 differing bytes, retained .text zero padding only; LINKING.md updated. Guest copy deleted (archived on PC).
+  euprep part 1 DONE: main-eu1 94049363 (on fad64415): region.h DW2_REGION_EU 2, config/regions/eu, region.py name matching, 36 US-only
+  sidecars functions_eu, status/eu baseline 3,268/3,737 (69.69% B), eu_queue/eu_owners (469 rows; s2 78, s3 134, s6 92, s7 81, s8 84).
+  euprep part 2 RUNNING (same branch): gate step 8 / rtry / cycle EU, wt/maineu, bindings_eu for 8 US-only units. When it reports:
+  chain.sh us24 <tip> (JP full + US proof), merge, set-base, then region_proof.py --region eu --commit, merge status/eu, then give the
+  coordinator each lane's TU set (from eu_owners.tsv) for briefing. Guest inodes 88% after main's pruning (s2 156k, compiler-research 115k).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
