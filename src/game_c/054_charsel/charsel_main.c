@@ -18,15 +18,15 @@ int charsel_main(void) {
         result=0;
         if(maindata.game_mode==CSEL_STAGE_FREE)result=stagesel_main_loop();
         if(!result)result=charsel_main_loop();
-        if(maindata.game_mode==CSEL_STAGE_FREE && !result)maindata.side=*(int *)(csel_buff+31424);
+        if(maindata.game_mode==CSEL_STAGE_FREE && !result)maindata.side=*(int *)(csel_buff+CSEL_VEC_OFS+0x40);
     } while(result && result!=2);
     g_kPutsLoopClear();kSndWrapBGMstop();kSndWrapFlush(1);clearList();
-    g_exit_font_moji(csel_buff+14384,1);FreeSelectCharaModels();
-    if(result!=2)maindata.leader=g_csel_char_table[*(int *)(csel_buff+31396)][0];
+    g_exit_font_moji(csel_buff+CSEL_PKT_OFS+0x1ac0,1);FreeSelectCharaModels();
+    if(result!=2)maindata.leader=g_csel_char_table[*(int *)(csel_buff+CSEL_VEC_OFS+0x24)][0];
     free(csel_buff);csel_buff=0;gGameMode=0;
     if(maindata.game_mode==CSEL_STAGE_FREE) {
-        g_exit_font_moji((u8 *)ssel_buff+11488,1);
-        maindata.stage=((u8 *)ssel_buff)[11896];
+        g_exit_font_moji((u8 *)ssel_buff+SSEL_CURRENT_OFS-408,1);
+        maindata.stage=((u8 *)ssel_buff)[SSEL_CURRENT_OFS];
         free(ssel_buff);ssel_buff=0;
     }
     change_gulbufdata(1);

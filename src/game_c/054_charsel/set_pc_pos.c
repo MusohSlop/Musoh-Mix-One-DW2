@@ -13,7 +13,7 @@ typedef struct CselCharacter {
  CselMotion m;
 } CselCharacter;
 typedef struct CselPositionBuff {
- CVec pos,interest,base;unsigned char pad30[0x39c0-0x30];
+ CVec pos,interest,base;unsigned char pad30[CSEL_PKT_OFS+0x1c50-0x30];
  CselCharacter chars[28];
  unsigned char pad[0x7a90-0x39c0-28*0x250];
  int w7a90,w7a94;unsigned char pad7a98[8];int sel,cur,w7aa8,count;float radius;unsigned char pad7ab4[12];int w7ac0;

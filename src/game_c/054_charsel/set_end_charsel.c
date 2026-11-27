@@ -1,10 +1,11 @@
+#include "054_charsel.h"
 #define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 typedef unsigned long long u64;
 typedef struct {u64 data[10];} Cursor122;
 typedef struct {char header[0xc20];Cursor122 cursor[4];} Frame122;
 typedef struct {float frame,end;char rest[0x1f8];} Motion122;
 typedef struct {char header[0x26];unsigned char action;char gap[0x29];Motion122 motion;} Model122;
-typedef struct {char header[0x1d70];Frame122 frames[2];char gap[0x190];Model122 models[28];char gap2[0x10];int phase;char gap3[0x10];int selected;char gap4[0xc];int voice,ticks;} Select122;
+typedef struct {char header[CSEL_PKT_OFS];Frame122 frames[2];char gap[0x190];Model122 models[28];char gap2[0x10];int phase;char gap3[0x10];int selected;char gap4[0xc];int voice,ticks;} Select122;
 extern Select122 *csel_buff;
 extern int menuLoadVoice,play_side_select;
 extern unsigned char g_csel_char_table[28][2];

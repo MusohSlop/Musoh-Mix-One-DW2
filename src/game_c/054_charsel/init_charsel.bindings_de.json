@@ -1,0 +1,22 @@
+{
+ "sections": {
+  ".lit4": {
+   "section": ".lit4",
+   "offset": 4972
+  }
+ },
+ "section_ranges": {
+  ".sdata": [
+   {
+    "offset": "0x0",
+    "size": "0x8",
+    "address": "0x3e7310"
+   },
+   {
+    "offset": "0x8",
+    "size": "0x7",
+    "address": "0x3e7300"
+   }
+  ]
+ }
+}

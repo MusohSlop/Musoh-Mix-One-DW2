@@ -19,7 +19,7 @@ typedef struct {
 typedef struct {
     u8 prefix[48];
     MenuPacket environment[2];
-    FontPacket title[2][9], subtitle[2][6], mode[2][10];
+    FontPacket title[2][CSEL_TITLE_N], subtitle[2][CSEL_SUB_N], mode[2][CSEL_MODE_N];
 } FontBlocks;
 
 extern sceVif1Packet gVif1Packet[2];
@@ -51,9 +51,9 @@ void draw_charsel(void)
 
     sceVif1PkRef(vif, (u_long128 *)&((FontBlocks *)csel_buff)->environment[ACTIVE_FRAME], 9, 0, 0, 0);
     qwc = 9;
-    for (i = 0; i < 9; ++i)
+    for (i = 0; i < CSEL_TITLE_N; ++i)
         sceVif1PkRef(vif, (u_long128 *)&((FontBlocks *)csel_buff)->title[ACTIVE_FRAME][i], qwc, 0, 0, 0);
-    for (i = 0; i < 6; ++i)
+    for (i = 0; i < CSEL_SUB_N; ++i)
         sceVif1PkRef(vif, (u_long128 *)&((FontBlocks *)csel_buff)->subtitle[ACTIVE_FRAME][i], qwc, 0, 0, 0);
     g_draw_mode_moji_vifgt(vif, ((FontBlocks *)csel_buff)->mode[ACTIVE_FRAME]);
     sceVif1PkRef(vif, (u_long128 *)csel_buff->pkt[ACTIVE_FRAME], 214, 0, 0, 0);

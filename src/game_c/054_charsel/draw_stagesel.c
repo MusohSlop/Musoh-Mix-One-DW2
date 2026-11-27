@@ -1,0 +1,36 @@
+#include "region.h"
+#if DW2_REGION == DW2_REGION_FR
+#define SSEL_TITLE_N 6
+#define SSEL_SUB_N 12
+#define SSEL_MODE_N 10
+#elif DW2_REGION == DW2_REGION_DE
+#define SSEL_TITLE_N 9
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 12
+#else
+#define SSEL_TITLE_N 5    /* 144-byte font packets per frame (as 054_charsel.h) */
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 10
+#endif
+#define SSEL_MODE_OFS (5440 + 288 * (SSEL_TITLE_N + SSEL_SUB_N))
+#define SSEL_TIMER_OFS (SSEL_MODE_OFS + 288 * SSEL_MODE_N + 400)   /* 11888 in JP/US/EU */
+typedef unsigned char u8;
+typedef struct {u8 data[32];} VifPacket;
+typedef struct {u8 prefix[5440];u8 fonts_a[2][SSEL_TITLE_N][144];u8 fonts_b[2][SSEL_SUB_N][144];} FontBlocks;
+extern VifPacket gVif1Packet[2];
+extern u8 *ssel_buff;
+extern void kiri_move(void *,void *,int,int),g_SelLR_move(void *,int,int,int);
+extern void sceVif1PkRef(void *,void *,int,int,int,int),g_draw_mode_moji_vifgt(void *,void *);
+void draw_stagesel(void) {
+    int i,qwc=9;
+    VifPacket *vif;
+    kiri_move((void *)(*(int *)0x70003ffc*2576+(unsigned int)ssel_buff+1760),ssel_buff+SSEL_TIMER_OFS+88,*(int *)(ssel_buff+SSEL_TIMER_OFS+16),65524);
+    g_SelLR_move((void *)(*(int *)0x70003ffc*2576+(unsigned int)ssel_buff+2544),*(int *)(ssel_buff+SSEL_TIMER_OFS),10,*(int *)(ssel_buff+SSEL_TIMER_OFS+12));
+    vif=&gVif1Packet[*(int *)0x70003ffc];
+    sceVif1PkRef(vif,ssel_buff+*(int *)0x70003ffc*144,9,0,0,0);
+    sceVif1PkRef(vif,ssel_buff+288+*(int *)0x70003ffc*2576,161,0,0,0);
+    for(i=0;i<SSEL_TITLE_N;++i)sceVif1PkRef(vif,((FontBlocks *)ssel_buff)->fonts_a[*(int *)0x70003ffc][i],qwc,0,0,0);
+    for(i=0;i<SSEL_SUB_N;++i)sceVif1PkRef(vif,((FontBlocks *)ssel_buff)->fonts_b[*(int *)0x70003ffc][i],qwc,0,0,0);
+    g_draw_mode_moji_vifgt(vif,ssel_buff+SSEL_MODE_OFS+*(int *)0x70003ffc*(SSEL_MODE_N*144));
+    ++*(int *)(ssel_buff+SSEL_TIMER_OFS+16);
+}

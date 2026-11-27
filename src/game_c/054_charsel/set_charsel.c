@@ -1,5 +1,22 @@
 #include "ee_macros.h"
 #include "054_charsel.h"
+#if DW2_REGION == DW2_REGION_DE
+#define CS_NAME_W 0x160   /* DE: wider name line, "GEGEN", 14-dot stage names */
+#define CS_VS_TEXT "GEGEN"
+#define CS_VS_X 0x118
+#define CS_VS_W 0x50
+#define CS_ST_X0 0x2e
+#define CS_ST_X1 0x16e
+#define CS_ST_G 14
+#else
+#define CS_NAME_W 0xf0
+#define CS_VS_TEXT "V.S."
+#define CS_VS_X 0x120
+#define CS_VS_W 0x40
+#define CS_ST_X0 0x36
+#define CS_ST_X1 0x166
+#define CS_ST_G 16
+#endif
 #include "042_maindata.h"
 typedef unsigned long long u64;
 #define U64(p,off) (*(u64 *)((char *)(p) + (off)))
@@ -138,7 +155,7 @@ void set_charsel(void)
  CSEL_PUT_TYPE(2);g_kWindowCol(15,15);
 #if DW2_REGION >= DW2_REGION_EU
  /* Europe: the name goes through g_set_font_mojiF (16 x 28 glyphs) and sits lower on the PAL screen. */
- g_set_font_mojiF(csel_buff->font,chara_name[chara],0xd4,0x19a,0xf0,0x1c,16,28,0,0);
+ g_set_font_mojiF(csel_buff->font,chara_name[chara],0xd4,0x19a,CS_NAME_W,0x1c,16,28,0,0);
 #elif DW2_REGION >= DW2_REGION_US
  g_set_font_moji(csel_buff->font,chara_name[chara],0xd0,0x16c,0xf0,0x1c,0);
 #else
@@ -153,12 +170,12 @@ void set_charsel(void)
 #if DW2_REGION >= DW2_REGION_EU
  /* Europe: "V.S." in colour (15, 1), then (15, 15) again; the stage names 2 lines lower (0xf0). */
  g_kWindowCol(15,1);
- g_set_font_mojiF(csel_buff->font,"V.S.",0x120,0xf2,0x40,0x18,16,24,1,0);
+ g_set_font_mojiF(csel_buff->font,CS_VS_TEXT,CS_VS_X,0xf2,CS_VS_W,0x18,16,24,1,0);
  g_kWindowCol(15,15);
  if(maindata.stage==CSEL_STAGE_FREE)i=ssel_buff->current;else i=maindata.scenario;
- if(chara==15&&csel_buff->side==1)g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,16,0),0x36,0xf0,0xe4,0x18,16,24,1,0);
- else g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,chara,0),0x36,0xf0,0xe4,0x18,16,24,1,0);
- g_set_font_mojiF(csel_buff->font,g_stage_name(1,i,chara,0),0x166,0xf0,0xe4,0x18,16,24,1,0);
+ if(chara==15&&csel_buff->side==1)g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,16,0),CS_ST_X0,0xf0,0xe4,0x18,CS_ST_G,24,1,0);
+ else g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,chara,0),CS_ST_X0,0xf0,0xe4,0x18,CS_ST_G,24,1,0);
+ g_set_font_mojiF(csel_buff->font,g_stage_name(1,i,chara,0),CS_ST_X1,0xf0,0xe4,0x18,CS_ST_G,24,1,0);
 #elif DW2_REGION >= DW2_REGION_US
  g_kWindowCol(15,15);
  /* US: the VS line is drawn with g_set_font_mojiF and its 16 x 24 glyph size. */

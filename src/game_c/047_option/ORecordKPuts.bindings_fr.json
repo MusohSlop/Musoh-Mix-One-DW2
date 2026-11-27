@@ -1,0 +1,21 @@
+{
+ "symbols": {
+  "msg172": {
+   "address": "0x49a4c8"
+  }
+ },
+ "sections": {
+  ".data": {
+   "section": ".data",
+   "offset": 268232
+  },
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 25968
+  },
+  ".sdata": {
+   "section": ".sdata",
+   "offset": 1512
+  }
+ }
+}

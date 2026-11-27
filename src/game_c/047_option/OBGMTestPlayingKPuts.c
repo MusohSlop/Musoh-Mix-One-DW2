@@ -18,7 +18,11 @@ void OBGMTestPlayingKPuts(int enabled)
   KWindowSize(640,20);KWindowMCol(15);KWindowSetCentering(1);OC_MOJI_SIZE(11, 20);
   if(ocp->text[0])KPutsPlconClear(ocp->text[0]);
   KWindowFCol(15);KWindowPos(0,OC_PLAY_Y);
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+  KPrintf(text,"Th\263me musical de %s",bgmtest_title[ocp->track]);
+#elif DW2_REGION == DW2_REGION_DE
+  KPrintf(text,"Erkennungsmelodie f|r %s",bgmtest_title[ocp->track]);
+#elif DW2_REGION >= DW2_REGION_US
   KPrintf(text,"Theme song for %s",bgmtest_title[ocp->track]);
 #else
   KPrintf(text,"%s\202\314\203\145\201\133\203\175\213\310",bgmtest_title[ocp->track]);
@@ -31,7 +35,11 @@ void OBGMTestPlayingKPuts(int enabled)
   KPutsCaution(ocp->text[1],1);
   if(ocp->text[2])KPutsPlconClear(ocp->text[2]);
   KWindowFCol(6);KWindowPos(0,OC_PLAY_Y+48);
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+  ocp->text[2]=KPuts("Lecture");
+#elif DW2_REGION == DW2_REGION_DE
+  ocp->text[2]=KPuts("Spielen");
+#elif DW2_REGION >= DW2_REGION_US
   ocp->text[2]=KPuts("Playing");
 #else
   ocp->text[2]=KPuts("\202\157\202\153\202\140\202\170\222\206");

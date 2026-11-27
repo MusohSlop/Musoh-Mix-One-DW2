@@ -39,6 +39,22 @@
 #define OC_BGM_Y      164
 #define OC_FR(n)      (n)
 #endif
+/* France (SLES_500.58) and Germany (SLES_500.59), made from the European build: other option-file sectors and the
+   memory-card window of OptionMCardInit. */
+#if DW2_REGION >= DW2_REGION_FR
+#undef OC_SECTOR
+#undef OC_MC_ERIA_ARGS
+#define OC_MC_ERIA_ARGS 0, 0, 12, 18, 232, 80, 388, 108, 196, 320
+#define OC_GW(w)      ((w) * 24 >> 5)   /* FR/DE: a glyph is 24/32 of the font size wide */
+#if DW2_REGION == DW2_REGION_FR
+#define OC_SECTOR     0xf412
+#else
+#define OC_SECTOR     0xf32a
+#endif
+#endif
+#ifndef OC_GW
+#define OC_GW(w)      (w)
+#endif
 #define OC_FRAME_SIZE (OC_PACKETS * 0x90)   /* one KPuts packet frame: 0x1a820 in Japan and the US */
 #if DW2_REGION >= DW2_REGION_US
 #define OC_TEXT_COUNT 41
@@ -47,7 +63,11 @@
 #define OC_ALLOC_SIZE OC_OFS(0x4aff0)
 #define OC_RECORD_PARAMS int, int, int   /* category, row, column: the records page is 10 x 4 */
 #define OC_ADVICE_X   16        /* OptionAdviceStandard window x */
+#if DW2_REGION >= DW2_REGION_FR
+#define OC_BGM_TITLE  45        /* FR/DE: longer BGM test titles */
+#else
 #define OC_BGM_TITLE  39        /* bgmtest_title row length */
+#endif
 #define OC_BGM_TEXT   64        /* OBGMTestPlayingKPuts line buffer */
 #define OC_MOJI_PARAMS int, int /* KWindowMojiSize takes a second argument */
 #define OC_MOJI_SIZE(us, size) KWindowMojiSize(us, size)

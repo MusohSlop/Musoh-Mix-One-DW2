@@ -38,7 +38,11 @@ typedef struct OptionWork {
 
 enum {
     COMPACT_GLYPH_LIST = 102,
+#if DW2_REGION >= DW2_REGION_FR
+    FULL_SIZE_GLYPHS = 13,
+#else
     FULL_SIZE_GLYPHS = 11,
+#endif
     GLYPH_DEPTH = 65535
 };
 
@@ -71,6 +75,18 @@ void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontind
 
                 if (has_compact_glyphs && count >= FULL_SIZE_GLYPHS)
                     small = 1;
+#if DW2_REGION >= DW2_REGION_FR
+                /* FR/DE: glyphs are 24/32 of the font size wide */
+                if (small) {
+                    height = *font >> 1;
+                    width = *font * 24 >> 6;
+                    y = starty + height;
+                } else {
+                    width = *font * 24 >> 5;
+                    height = *font;
+                    y = starty;
+                }
+#else
                 if (small) {
                     width = *font >> 1;
                     height = width;
@@ -80,6 +96,7 @@ void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontind
                     height = width;
                     y = starty;
                 }
+#endif
                 {
                     int x0 = gScreenX + startx;
                     int x1 = x0 + width;
