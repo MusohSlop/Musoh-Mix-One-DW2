@@ -11,6 +11,8 @@
   "--relocate"
  ],
  "bindings_eu": "src/game_c/050_memcard/MusouMCardGameStartKakunin.bindings_eu.json",
+ "bindings_de": "src/game_c/050_memcard/MusouMCardGameStartKakunin.bindings_de.json",
+ "bindings_fr": "src/game_c/050_memcard/MusouMCardGameStartKakunin.bindings_fr.json",
  "bindings": "src/game_c/050_memcard/MusouMCardGameStartKakunin.bindings.json",
  "functions": [
   "0x28c100"
