@@ -48,9 +48,15 @@ extern unsigned int OFontSize[3];
 void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontindex)
 {
     if (index < 173) {
+#if DW2_REGION >= DW2_REGION_EU
+        OptionMessage *message = ocp->lists[index].head;
+        int count = 0;
+        int has_compact_glyphs = 0;   /* Europe: no half-size glyph run in message 102 */
+#else
         int has_compact_glyphs = index == COMPACT_GLYPH_LIST;
         OptionMessage *message = ocp->lists[index].head;
         int count = 0;
+#endif
         const unsigned int *table = OFontSize;
         const unsigned int *sizes = &table[fontindex];
 

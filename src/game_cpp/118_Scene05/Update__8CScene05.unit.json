@@ -19,5 +19,7 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "bindings_eu": "src/game_cpp/118_Scene05/Update__8CScene05.bindings_eu.json",
+ "eu_s3c": "FR(n)=n*5/6 on tick 50 and the weapon hit frame; bindings_eu _nHitCnt 0x3e698c, _nWeaponHitFrame 0x3c61a8"
 }

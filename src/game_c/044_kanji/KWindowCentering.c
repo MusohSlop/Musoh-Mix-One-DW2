@@ -5,6 +5,9 @@
 typedef struct { int u, v, w; } AsciiCell;
 extern AsciiCell gAsciiCell[];
 extern unsigned char ToUpper(unsigned char);
+#if DW2_REGION >= DW2_REGION_EU
+extern int KPutsDotStrLen(char *);
+#endif
 
 static __inline__ int KMojiWidth(int c)
 {
@@ -23,6 +26,9 @@ void KWindowCentering(char *text)
     kc.cursor_x = 0;
     kc.cursor_y = 0;
     if (kc.centering) {
+#if DW2_REGION >= DW2_REGION_EU
+        len = KPutsDotStrLen(text);
+#else
         len = 0;
         for (p = text; *p; p++) {
             if (*p == 0x1b) {
@@ -36,6 +42,7 @@ void KWindowCentering(char *text)
             } else
                 len += KMojiWidth(*p);
         }
+#endif
         cols = kc.win_w;
         if (cols <= 0)
             cols = 1;

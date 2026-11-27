@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define MM_Y0 1920.0f
+#else
+#define MM_Y0 1940.0f
+#endif
 #include "017_minimap.h"
 /* FAKEMATCH: the original passes the step vector address fresh at each of the three group calls
    (addiu a1,sp,16 in every delay slot). Inlining a helper turns its step parameter into a constant
@@ -21,7 +27,7 @@ void draw_minimap(void)
   float *data=mini_map_data[mm_data.size];
   origin[0]=data[2]+1728.0f;
   step[0]=data[0]*0.0625f;
-  origin[1]=data[3]+1940.0f;
+  origin[1]=data[3]+MM_Y0;
   step[1]=data[1]*0.0625f;
   set_minimap_groups(origin,step);
   set_minimap_unit_compass(0.0f);

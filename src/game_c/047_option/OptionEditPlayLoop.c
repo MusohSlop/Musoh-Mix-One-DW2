@@ -37,7 +37,7 @@ void OptionEditPlayLoop(int frame){
  for(index=72;index<96;index++)Enable(index,1);
  Enable(159,1);Enable(170,1);Enable(171,1);Enable(172,1);
  OptionAdviceOnOff(frame,1,4);first=0;counter=0;
- while(counter<18){if(first){frame=wait_vsync();if(Abort())break;}else first=1;
- OptionOpEdCommonPut(frame);OptionOpEdInitAnime(frame,0,16,16);OptionOpEdInitAnime(frame,1,counter,16);counter++;
+ while(counter<OC_FR(18)){if(first){frame=wait_vsync();if(Abort())break;}else first=1;
+ OptionOpEdCommonPut(frame);OptionOpEdInitAnime(frame,0,OC_FR(16),OC_FR(16));OptionOpEdInitAnime(frame,1,counter,OC_FR(16));counter++;
  OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);fade_proc(gVif1Packet[frame],frame);}
 }

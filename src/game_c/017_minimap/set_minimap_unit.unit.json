@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "eu_s3": "EU: minimap origin y 1920.0f (US 1940.0f; lui, no literal)"
 }

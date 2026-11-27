@@ -22,5 +22,7 @@
  "state": "exact",
  "migrated_from": "legacy:B/slot_B_spcontrol@990721+as991111.G0.c.R+slot_B_spcontrol_bindings",
  "bindings": "src/game_c/044_kanji/KPutsSpControl.bindings.json",
- "bindings_us": "src/game_c/044_kanji/KPutsSpControl.bindings_us.json"
+ "bindings_us": "src/game_c/044_kanji/KPutsSpControl.bindings_us.json",
+ "bindings_eu": "src/game_c/044_kanji/KPutsSpControl.bindings_eu.json",
+ "eu_s3c": "sp_enabled 0x52b1c, 1024 sprites; bindings_eu .rodata 0x1dc0"
 }

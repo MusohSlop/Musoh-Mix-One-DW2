@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "eu_s3d": "EU sectors 0xdf6d/0xdecf (local override of include/049_item.h)"
 }

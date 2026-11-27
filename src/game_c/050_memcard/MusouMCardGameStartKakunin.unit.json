@@ -10,6 +10,7 @@
  "check": [
   "--relocate"
  ],
+ "bindings_eu": "src/game_c/050_memcard/MusouMCardGameStartKakunin.bindings_eu.json",
  "bindings": "src/game_c/050_memcard/MusouMCardGameStartKakunin.bindings.json",
  "functions": [
   "0x28c100"

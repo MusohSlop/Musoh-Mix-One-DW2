@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "eu_s3": "EU: clip half height 280.0f (US 240.0f)"
 }

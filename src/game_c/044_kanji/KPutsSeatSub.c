@@ -10,9 +10,16 @@ typedef struct {
 
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
-#define SC_BACK_COLOR 0x2720c   /* kc.back_color */
-#define SC_SEAT       0x27228   /* kc.seat */
-#define SC_SEAT_COUNT 0x2caf8
+#if DW2_REGION >= DW2_REGION_EU
+/* EU kc layout: US offset -> EU offset (window/seat +0x21c00, after sprites +0x25800,
+   fades/sp_anim +0x25f80, after sp_anim +0x2f580) */
+#define KCO(o) ((o)>=0x375a0?(o)+0x2f580:(o)>=0x2caf8?(o)+0x25f80:(o)>=0x2c268?(o)+0x25800:(o)+0x21c00)
+#else
+#define KCO(o) (o)
+#endif
+#define SC_BACK_COLOR KCO(0x2720c)   /* kc.back_color */
+#define SC_SEAT       KCO(0x27228)   /* kc.seat */
+#define SC_SEAT_COUNT KCO(0x2caf8)
 #else
 #define SC_BACK_COLOR 0x12e10
 #define SC_SEAT       0x12e40

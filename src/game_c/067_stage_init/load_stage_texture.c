@@ -1,5 +1,10 @@
 /* stage_init.c: load_stage_texture */
 #include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define STAGE_TIM2_ID 568 /* EU texture id base */
+#else
+#define STAGE_TIM2_ID 680
+#endif
 typedef unsigned long long u64;
 
 typedef struct StageTexFile {
@@ -42,7 +47,10 @@ extern void free(void *);
 void load_stage_texture(int stage, u64 *tex)
 {
     StageTexFile files[8] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+        { 0x633a, 0x18a }, { 0x4932, 0x190 }, { 0x8b3f, 0x13c }, { 0x98c6, 0x167 },
+        { 0x7a1f, 0x181 }, { 0x54a5, 0x196 }, { 0xa4ee, 0x167 }, { 0x6f48, 0x17d },
+#elif DW2_REGION >= DW2_REGION_US
         { 0x6adb, 0x18a }, { 0x50d3, 0x190 }, { 0x92e0, 0x13c }, { 0xa067, 0x167 },
         { 0x81c0, 0x181 }, { 0x5c46, 0x196 }, { 0xac8f, 0x167 }, { 0x76e9, 0x17d },
 #else
@@ -66,7 +74,7 @@ void load_stage_texture(int stage, u64 *tex)
     for (i = 0; i < count; i++, entry++) {
         void *tim = (char *)data + entry->offset;
         if (entry->type == 6) {
-            result = load_tim2_to_adr(tim, adr, tim2++ + 680);
+            result = load_tim2_to_adr(tim, adr, tim2++ + STAGE_TIM2_ID);
             adr = get_next_tbuff_adr(result);
             tex[entry->id] = result;
         } else {

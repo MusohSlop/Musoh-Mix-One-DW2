@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_seatcaution@991111+as991111.G0.c.R"
+ "migrated_from": "legacy:B/slot_B_seatcaution@991111+as991111.G0.c.R",
+ "eu_s3b": "EU kc offsets via guarded KCO() in the local struct"
 }

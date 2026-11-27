@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_unititem_v2@990721+as991111.G8.c.R"
+ "migrated_from": "legacy:B/slot_B_unititem_v2@990721+as991111.G8.c.R",
+ "eu_s3": "EU: item life 1000 frames (US 1200)"
 }

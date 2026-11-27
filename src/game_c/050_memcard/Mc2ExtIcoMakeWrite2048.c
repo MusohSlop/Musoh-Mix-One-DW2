@@ -3,6 +3,15 @@
    block (us_extra[1] += 2 for the progress display), reads the next two sectors of the icon into the
    work buffer and goes back to step 0 until 0x1838c bytes are written. */
 #include "050_memcard.h"
+#include "region.h"
+/* EU (SLES_500.57): the icon file written is 4 bytes shorter. */
+#if DW2_REGION >= DW2_REGION_EU
+#define MC2_ICO_WRITE_SIZE 0x18388
+#elif DW2_REGION >= DW2_REGION_US
+#define MC2_ICO_WRITE_SIZE 0x1838c
+#else
+#define MC2_ICO_WRITE_SIZE 0x1838c
+#endif
 
 #if DW2_REGION >= DW2_REGION_US
 typedef struct { unsigned int w[4096 / 4]; } MC_BLOCK2048;
@@ -62,8 +71,8 @@ int Mc2ExtIcoMakeWrite2048(int step)
         Mc2Data.pending = 0;
         Mc2Data.command = 0;
         Mc2Data.result = -10;
-        size = (0x1838c - Mc2Data.us_extra[0] * 4096 < 4096)
-            ? 0x1838c - Mc2Data.us_extra[0] * 4096 : 4096;
+        size = (MC2_ICO_WRITE_SIZE - Mc2Data.us_extra[0] * 4096 < 4096)
+            ? MC2_ICO_WRITE_SIZE - Mc2Data.us_extra[0] * 4096 : 4096;
         i = 0;
         do {
             i++;
@@ -86,7 +95,7 @@ int Mc2ExtIcoMakeWrite2048(int step)
                 save = musou_loadp;
                 Mc2Data.us_extra[0]++;
                 Mc2Data.us_extra[1] += 2;
-                if (Mc2Data.us_extra[0] * 4096 < 0x1838c) {
+                if (Mc2Data.us_extra[0] * 4096 < MC2_ICO_WRITE_SIZE) {
                     if (Mc2Data.work) {
                         free(Mc2Data.work);
                         Mc2Data.work = 0;

@@ -2,7 +2,7 @@
 #include "047_option.h"
 typedef unsigned long long u64;
 extern volatile u64 pad_tr,pad_rp;extern u64 opad[14];
-extern struct {char pad[0x38ed8 + OC_GROW];u64 pressed,repeated;} *ocp;
+extern struct {char pad[OC_OFS(0x38ed8 + OC_GROW)];u64 pressed,repeated;} *ocp;
 extern struct {char pad[0x15e0];int x,y;} gstatus,gstatus_init;
 extern void OSeMaru(void),OSeBatsu(void),SetDisplayPosition(int,int);
 static __inline__ int Down(int value) {value-=2;return value>=-24?value:-24;}
