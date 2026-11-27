@@ -177,11 +177,11 @@ void set_motion_effect(FrameUnit *u)
     {
         ch = u->bytes[23] != 0;
 #if DW2_REGION >= DW2_REGION_EU
-        se = DW2_FRAMES(f->entry->se_frame);
-        if (se <= 0)
-            se = 1;
+        bone = DW2_FRAMES(f->entry->se_frame);
+        if (bone <= 0)
+            bone = 1;
         t = SME_NOW(f);
-        if (t == se) {
+        if (t == bone) {
 #else
         t = fptosi(f->current);
         if (t == f->entry->se_frame) {
