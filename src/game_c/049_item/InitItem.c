@@ -1,5 +1,12 @@
 #include "ee_macros.h"
 #include "049_item.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU /* include/049_item.h has JP and US only */
+#undef ITEM_TIS_SECTOR
+#undef ITEM_MODEL_SECTOR
+#define ITEM_TIS_SECTOR 0xdf6d
+#define ITEM_MODEL_SECTOR 0xdecf
+#endif
 
 static void *pgItemModelData = 0;
 static ItemBuf gItemBuf[64];
