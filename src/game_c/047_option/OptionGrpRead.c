@@ -42,8 +42,13 @@ void OptionGrpRead(void)
   ocp->motion.rotation[0]=0;
   ocp->motion.rotation[1]=0;
   ocp->motion.rotation[2]=0;
+#if DW2_REGION >= DW2_REGION_EU
+  ocp->mode=2;
+  ocp->motion.rotation[3]=1;
+#else
   ocp->motion.rotation[3]=1;
   ocp->mode=2;
+#endif
   InitMotTbl(&ocp->motion);
   set_draw_model(ocp->draw,&ocp->model,&ocp->motion,0);
  }

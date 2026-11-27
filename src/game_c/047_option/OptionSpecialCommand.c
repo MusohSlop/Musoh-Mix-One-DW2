@@ -12,7 +12,11 @@ int OptionSpecialCommand(int frame,struct Command46 *command) {
  switch(command->special) {
  case 1: OptionScreenAdjustLoop(frame);return 1;
  case 2:
+#if DW2_REGION >= DW2_REGION_EU
+  for(i=0;i<8;i++) gstatus.words[ocp->menu][i]=gstatus_init.words[ocp->menu][i];
+#else
   for(i=0;i<8;i++) { int slot=ocp->menu; gstatus.words[slot][i]=gstatus_init.words[slot][i]; }
+#endif
   return 0;
  case 3: OptionEditLoop(frame);return 1;
  case 8: kSndWrapBGMplay(gstatus.fields.bgm,-1);OBGMTestPlayingKPuts(1);return 0;
