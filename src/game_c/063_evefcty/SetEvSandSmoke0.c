@@ -1,3 +1,4 @@
+#include "region.h"
 typedef struct {char pad[48];float position[4];} Transform;
 typedef struct {char pad[128];Transform *matrices[2];char tail[8];} Bone;
 typedef struct {char pad[12];Bone *bones;} Model;
@@ -11,16 +12,26 @@ void SetEvSandSmoke0(Effect *effect,int buffer) {
  float position[4];int i,bone,key;Unit **cursor,*unit;Frame *frame;Model *model;float *source;
  effect->timer++;
  if(!g_bEventNow){UnlinkList(effect);return;}
+#if DW2_REGION >= DW2_REGION_EU
+ for(i=0;i<50;i++) {
+  unit=EvrobLiveID[i];
+#else
  for(cursor=EvrobLiveID,i=0;i<50;cursor++,i++) {
   unit=*cursor;
+#endif
   if(!unit)continue;
   frame=&unit->frame;
   if(!bInViewVolume((char*)unit+432))continue;
   if(!frame->active)continue;
   model=frame->model;
   if(frame->motion!=5)continue;
+#if DW2_REGION >= DW2_REGION_EU
+  key=fptosi(frame->time/1.2f); /* PAL: motion time in 60 Hz frames */
+  switch(key){case 1:bone=9;break;case 17:bone=8;break;default:continue;}
+#else
   key=fptosi(frame->time);
   switch(key){case 1:bone=9;break;case 21:bone=8;break;default:continue;}
+#endif
   source=model->bones[bone].matrices[buffer^1]->position;
   position[0]=source[0];position[1]=source[1];position[2]=source[2];position[3]=1;
   _SetEvSandSmoke0Sub(position,effect->timer);
