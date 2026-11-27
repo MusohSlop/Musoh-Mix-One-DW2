@@ -3,10 +3,10 @@
 ## State
 - EU: tip 33c77ad7 gated + recorded (108 newly EU-exact s3 rows; JP/US unchanged).
 - Kanji header: branch s3-eu-kanji-header (10f78f4f, include/044_kanji.h EU kc layout: KC_FRONT 0x48de0, 1024 sprites,
-  KC_SPRITE_END 0x51a68, KC_SP_ENABLED 0x52b1c, KC_SEAT_FADES 0x52a7c) sent to main for a full proof. matching-s3a has it
+  KC_SPRITE_END 0x51a68, KC_SP_ENABLED 0x52b1c, KC_SEAT_FADES 0x52a7c) landed on main in eu1 (613d944f). matching-s3a (merged into matching-s3) has
   merged plus 10 header-unit EU matches (KPutsSeat, KPutsVifTrans, KPutsLoop, mojidumewx, KWindowCentering, KPutsMain,
-  KPutsDotStrLen, tango_tani_kaigyou, KMakeSp); 15 more header users match with the header alone. After main lands the
-  header: merge main + matching-s3a into matching-s3, gate, record.
+  KPutsDotStrLen, tango_tani_kaigyou, KMakeSp); 15 more header users match with the header alone. Proof:
+  header: main eu2 proves 33c77ad7 + s3a 39adf4e3. Next: re-gate matching-s3 after eu3 (check_changed fix), record.
 - Open: KPutsStandard only (score 2, sidecar key eu_s3_open). SetFeedBack and SetEvSandSmoke0 matched (s3d 14aa4620,
   5e5936f9; SetEvSandSmoke0 moved to profile 990721-divnop-1104 + 991111a, JP/US stay MATCH).
 - Helpers' worktrees s3a..s3d; s3b/s3c/s3d merged into matching-s3.
