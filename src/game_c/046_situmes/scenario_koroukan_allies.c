@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 /* The player shares the actor's map cell, block coordinates and status word. */
 typedef struct KoroukanPlayer {
@@ -181,7 +187,7 @@ void scenario_koroukan_allies(void)
     }
     if (!algo_buff.flag[14] && algo_buff.flag[12]) {
         if (algo_buff.flag[7]) {
-            if (maindata.time >= algo_buff.time + 3600) {
+            if (maindata.time >= algo_buff.time + FR(3600)) {
                 algo_buff.flag[14] = 1;
                 situ_push_message(73, 0, 0, 0, 0);
             }

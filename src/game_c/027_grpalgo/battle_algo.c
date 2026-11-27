@@ -1,3 +1,4 @@
+#include "region.h"
 #include "042_maindata.h"
 
 typedef unsigned char u8;
@@ -50,7 +51,11 @@ void battle_algo(Group *group, Group *enemy)
     to[0] = group->targetX;
     to[2] = group->targetZ;
     get_direction(&group->direction, from, to);
+#if DW2_REGION >= DW2_REGION_EU
+    if (group->timer >= 200) {
+#else
     if (group->timer >= 240) {
+#endif
         Army *mine, *other;
         mine = &maindata.army[group->side][group->army];
         other = &maindata.army[enemy->side][enemy->army];

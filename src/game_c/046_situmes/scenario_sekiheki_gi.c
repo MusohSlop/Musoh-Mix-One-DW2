@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU /* 50 Hz: 5 min */
+#define SEKIHEKI_GI_TIME 15000
+#else
+#define SEKIHEKI_GI_TIME 18000
+#endif
 
 void scenario_sekiheki_gi(void)
 {
@@ -9,7 +15,7 @@ void scenario_sekiheki_gi(void)
         algo_buff.flag[0] = 1;
         situ_push_message(153, 0, 0, 0, 0);
     }
-    if (!algo_buff.flag[1] && maindata.time >= 18000) {
+    if (!algo_buff.flag[1] && maindata.time >= SEKIHEKI_GI_TIME) {
         algo_buff.flag[1] = 1;
         situ_push_message(271, 0, 0, 0, 0);
         group = &group_info[1][2];

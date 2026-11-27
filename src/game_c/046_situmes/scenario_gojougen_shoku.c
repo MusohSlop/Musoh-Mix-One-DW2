@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 void scenario_gojougen_shoku(void)
 {
@@ -141,7 +147,7 @@ void scenario_gojougen_shoku(void)
     }
     if (!algo_buff.flag[15]) {
         if (maindata.map != 26 && !check_dead_for_leader(&group_info[0][4])) {
-            if (algo_buff.flag[11] && maindata.time >= algo_buff.time + 1800) {
+            if (algo_buff.flag[11] && maindata.time >= algo_buff.time + FR(1800)) {
                 algo_buff.flag[15] = 1;
                 index = situ_push_message_index(227, 0, 0, 67500.0f, 47500.0f);
                 situ_push_point(index, 18500.0f, 52500.0f);
