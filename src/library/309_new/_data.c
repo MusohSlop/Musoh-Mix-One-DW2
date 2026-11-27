@@ -44,3 +44,13 @@ const u_int sym__vt_9bad_alloc[6] __asm__("_vt$9bad_alloc") = {
     0x00000000, (u_int)what__C9bad_alloc
 };
 /* __ti9bad_alloc (.bss, 12 B at 0x474848): emitted by the compiler (C++ type_info node or exception frame table) */
+/* 0x3b90b0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b90b0[] = "bad_alloc";
+/* 0x3b90c0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b90c0[] = "bad_alloc";
+/* 0x3b90d0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b90d0[] = "bad_alloc";
+/* 0x3b90e0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b90e0[] = "bad_alloc";
+/* 0x3b90f0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b90f0[] = "bad_alloc";

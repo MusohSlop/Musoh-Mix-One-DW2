@@ -32,3 +32,7 @@ u_int S04_SOLDIER_NUM[1] = {
 };
 /* 0x3bcf10 .sbss 4 B, size from next symbol */
 static u_char _nHitCnt[4];
+/* 0x3bc8e8 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc8e8[5] = "\200\200\200\177";
+/* 0x3bc8f0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bc8f0[1] = { 0x7f808080 };

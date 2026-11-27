@@ -187,3 +187,7 @@ static u_char TitleCrystalPos[48];
 static u_char TitleCrystalCol[48];
 /* 0x46d730 .bss 64 B, size from next symbol */
 static u_char TitlePadDataTable[64];
+/* 0x3b35a0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b35a0[] = "bad_alloc";
+/* 0x3bc7f0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bc7f0[1] = { 0x7f808080 };

@@ -7,5 +7,19 @@
   "2.9-ee-990721-divnop-1104",
   "--assembler-version",
   "2.9-ee-991111a"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b35a0",
+   "address": "0x3b35a0",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3bc7f0",
+   "address": "0x3bc7f0",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

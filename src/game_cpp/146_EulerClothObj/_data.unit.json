@@ -8,5 +8,31 @@
   "2.9-ee-991111",
   "--assembler-version",
   "2.9-ee-991111"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b6318",
+   "address": "0x3b6318",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3bca08",
+   "address": "0x3bca08",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3bca10",
+   "address": "0x3bca10",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3bca18",
+   "address": "0x3bca18",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

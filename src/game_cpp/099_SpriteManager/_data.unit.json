@@ -9,5 +9,25 @@
   "--assembler-version",
   "2.9-ee-991111a",
   "--flag=-fno-exceptions"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b3850",
+   "address": "0x3b3850",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b3860",
+   "address": "0x3b3860",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b3880",
+   "address": "0x3b3880",
+   "size": 10,
+   "section": ".rodata"
+  }
  ]
 }

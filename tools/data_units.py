@@ -399,9 +399,98 @@ def draft(region, tu, out, loaded=None, small=8):
     if todo:
         head += ['/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):'] + \
                 [f' *   {t}' for t in todo] + [' */', '']
-    text = '\n'.join(head + sorted(externs.values()) + [''] + forward + [''] + lines) + '\n'
+    anon_lines = []
+    for a in anonymous_for(region, tu):
+        addr, size, sec = int(a['address'], 16), a['size'], a['section']
+        raw = img.read(addr, size)
+        ident = a['symbol']
+        note = (f'/* {addr:#x} {sec} {size} B: unnamed and referenced by no code (an unused literal the compiler '
+                f'emitted); defined here, bound to its address by _data.unit.json */')
+        if a['kind'] == 'string':
+            text_ = c_string(raw[:-1])
+            if sec == '.rodata' and size <= small:
+                # A short string initialiser goes to small data even unsized; a brace list stays in .rodata.
+                body = ', '.join('%#04x' % b for b in raw)
+                anon_lines.append(f'{note}\nconst char {ident}[] = {{ {body} }};   /* {text_} */')
+            elif sec == '.rodata':
+                anon_lines.append(f'{note}\nconst char {ident}[] = {text_};')        # unsized: stays in .rodata
+            else:
+                anon_lines.append(f'{note}\nchar {ident}[{size}] = {text_};')        # sized: small data
+        else:
+            words = struct.unpack(f'<{size // 4}I', raw)
+            items = [ref(w, f'{ident}+{4 * k:#x}') or f'{w:#010x}' if w else '0x00000000' for k, w in enumerate(words)]
+            const = 'const ' if sec == '.rodata' else ''
+            dim = '' if sec == '.rodata' and size <= small else len(words)
+            anon_lines.append(f'{note}\n{const}u_int {ident}[{dim}] = {{ {", ".join(items)} }};')
+    text = '\n'.join(head + sorted(externs.values()) + [''] + forward + [''] + lines + anon_lines) + '\n'
     Path(out).write_text(text, newline='\n') if out else sys.stdout.write(text)
     return len(mine), len(todo)
+
+
+ANON_PATH = {'jp': ROOT / 'config/data_anonymous.json'}
+
+
+def anonymous_for(region, tu):
+    path = ANON_PATH.get(region, ROOT / f'config/regions/{region}/data_anonymous.json')
+    if not path.exists():
+        return []
+    return [a for a in json.loads(path.read_text())['pieces'] if a['tu'] == tu]
+
+
+def cmd_anonymous(a):
+    """Unnamed, unreferenced non-zero data still retained by a --data link: split into pieces and assign
+    each to the unit owning the nearest preceding data symbol of its section (units are contiguous)."""
+    img, rows = inventory(a.region)
+    layout = json.loads(Path(a.layout).read_text())
+    by_sec = collections.defaultdict(list)
+    for r in rows:
+        if r['section'] in ('.data', '.rodata', '.sdata') and not r.get('compiler_generated'):
+            by_sec[r['section']].append((r['address'], r['tu'], r['group']))
+    for v in by_sec.values():
+        v.sort()
+    pieces = []
+    for e in layout:
+        if e['origin'] != 'retained_reference':
+            continue
+        for sec in ('.data', '.rodata', '.sdata'):
+            x = img.sections[sec]
+            lo, hi = max(e['offset'], x['off']), min(e['offset'] + e['size'], x['off'] + x['size'])
+            if lo >= hi:
+                continue
+            base = x['addr'] - x['off']
+            raw = img.data[lo:hi]
+            i = 0
+            while i < len(raw):
+                if not raw[i]:
+                    i += 1
+                    continue
+                j = i
+                while j < len(raw) and raw[j]:
+                    j += 1
+                start = base + lo + i
+                text = all(b >= 0x20 or b in (9, 10, 13, 0x1b) for b in raw[i:j]) and j < len(raw)
+                if text and start % 4 == 0 and j - i <= 3:
+                    # three bytes and a zero, word-aligned: an address (a code or data pointer), not text
+                    word = struct.unpack_from('<I', img.data, lo + i)[0]
+                    text = img.section_of(word) is None
+                if text:
+                    piece = (start, j - i + 1, 'string')
+                else:
+                    ws = start & ~3
+                    we = (base + lo + j + 3) & ~3
+                    piece = (ws, we - ws, 'words')
+                    j = we - base - lo
+                keys = [t[0] for t in by_sec[sec]]
+                k = bisect.bisect_right(keys, piece[0]) - 1
+                owner = by_sec[sec][k] if k >= 0 else by_sec[sec][0]
+                pieces.append(dict(address=hex(piece[0]), size=piece[1], section=sec, kind=piece[2],
+                                   tu=owner[1], group=owner[2], symbol='anon_%x' % piece[0]))
+                i = j
+    out = ANON_PATH.get(a.region, ROOT / f'config/regions/{a.region}/data_anonymous.json')
+    out.write_text(json.dumps(dict(region=a.region, layout=str(a.layout).replace('\\', '/'), pieces=pieces), indent=1) + '\n',
+                   newline='\n')
+    print(f'{len(pieces)} pieces, {sum(p["size"] for p in pieces)} bytes, {len({p["tu"] for p in pieces})} units ->',
+          out.relative_to(ROOT))
 
 
 DEFAULT_FLAGS = ['--small-data', '8', '--compiler-version', '2.9-ee-990721', '--assembler-version', '2.9-ee-991111a']
@@ -448,6 +537,9 @@ def draft_all(region, overwrite=False):
     for r in rows:
         if r['section'] in SECTIONS and defined_here(r):
             tus.setdefault(r['tu'], r['group'])
+    path =ANON_PATH.get(region, ROOT / f'config/regions/{region}/data_anonymous.json')
+    for a in (json.loads(path.read_text())['pieces'] if path.exists() else []):
+        tus.setdefault(a['tu'], a['group'])
     written = skipped = 0
     for tu, group in tus.items():
         d = unit_dir(tu, group)
@@ -462,6 +554,10 @@ def draft_all(region, overwrite=False):
         g = int(flags[flags.index('--small-data') + 1]) if '--small-data' in flags else 8
         n, t = draft(region, tu, src, (img, rows), g)
         side = dict(tu=tu, compile=flags)
+        anon = anonymous_for(region, tu)
+        if anon:
+            side['anonymous'] = [dict(symbol=x['symbol'], address=x['address'], size=x['size'], section=x['section'])
+                                 for x in anon]
         (d / '_data.unit.json').write_text(json.dumps(side, indent=1) + '\n', newline='\n')
         written += 1
     print(f'{written} drafts written, {skipped} existing kept')
@@ -477,12 +573,17 @@ def main():
     d.add_argument('--region', default='jp')
     d.add_argument('--tu', required=True)
     d.add_argument('--out')
+    an = sub.add_parser('anonymous')
+    an.add_argument('--region', default='jp')
+    an.add_argument('--layout', required=True)
     da = sub.add_parser('draft-all')
     da.add_argument('--region', default='jp')
     da.add_argument('--overwrite', action='store_true')
     a = ap.parse_args()
     if a.cmd == 'inventory':
         cmd_inventory(a)
+    elif a.cmd == 'anonymous':
+        cmd_anonymous(a)
     elif a.cmd == 'draft-all':
         draft_all(a.region, a.overwrite)
     else:

@@ -19,3 +19,5 @@ const u_int sym__vt_17CEulerInteraction[6] __asm__("_vt$17CEulerInteraction") = 
 /* __ti23CEulerGlobalInteraction (.bss, 12 B at 0x474788): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti14CEulerClothObj (.bss, 12 B at 0x474798): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti28CEulerFixedNormalInteraction (.bss, 12 B at 0x4747a8): emitted by the compiler (C++ type_info node or exception frame table) */
+/* 0x3b6348 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b6348[] = "bad_alloc";

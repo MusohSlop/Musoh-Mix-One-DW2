@@ -45,3 +45,7 @@ const u_int sym__vt_16CCollisionObject[12] __asm__("_vt$16CCollisionObject") = {
     0x00000000, (u_int)GetScale__C16CCollisionObjectUi, 0x00000000, (u_int)__pure_virtual,
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual
 };
+/* 0x3b61e0 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b61e0[] = "Q22FU5CFile";
+/* 0x3b61f0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b61f0[] = "bad_alloc";

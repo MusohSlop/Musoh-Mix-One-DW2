@@ -8,5 +8,13 @@
   "--assembler-version",
   "2.9-ee-991111a",
   "--flag=-fno-exceptions"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3bc950",
+   "address": "0x3bc950",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

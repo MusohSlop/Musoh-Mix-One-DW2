@@ -127,3 +127,15 @@ static u_char bUseModel[352];
 static u_char bUseMotion[1272];
 /* 0x46dff0 .bss 96 B, size from next symbol */
 static u_char bUseUserData[96];
+/* 0x3b3db8 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3db8[] = "17CEulerInteraction";
+/* 0x3b3de0 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3de0[] = "16CCollisionObject";
+/* 0x3b3df8 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3df8[] = "10CSdfReader";
+/* 0x3b3e08 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3e08[] = "7CCamera";
+/* 0x3b3f78 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3f78[] = "bad_alloc";
+/* 0x3bc8a8 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bc8a8[1] = { 0x7f808080 };

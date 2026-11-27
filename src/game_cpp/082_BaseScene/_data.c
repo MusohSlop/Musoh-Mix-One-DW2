@@ -102,3 +102,17 @@ u_int sym__10CBaseScene_m_pCameraMotion[1] __asm__("_10CBaseScene$m_pCameraMotio
 };
 /* 0x3bcefc .sbss 4 B, size from next symbol */
 static u_char ALPHA_RSQRT3[4];
+/* 0x3b3630 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3630[] = "16CCollisionObject";
+/* 0x3b3648 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3648[] = "10CSdfReader";
+/* 0x3bc810 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc810[5] = "\200\200\200\177";
+/* 0x3bc820 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc820[5] = "\200\200\200\177";
+/* 0x3bc850 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc850[5] = "\200\200\200\177";
+/* 0x3bc858 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc858[5] = "\200\200\200\177";
+/* 0x3bc878 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bc878[1] = { 0x7f808080 };

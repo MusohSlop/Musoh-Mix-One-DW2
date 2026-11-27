@@ -459,3 +459,7 @@ u_int vBgFireLightStq[16] = {
 u_int vSparkColor[1] = {
     0x40ffffff
 };
+/* 0x3bca28 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bca28[5] = "\200\200\200\177";
+/* 0x3bca30 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bca30[1] = { 0x7f808080 };

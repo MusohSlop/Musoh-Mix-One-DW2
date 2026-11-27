@@ -59,3 +59,11 @@ const u_int sym__vt_14CEulerClothObj[16] __asm__("_vt$14CEulerClothObj") = {
 u_int sym__23CEulerGlobalInteraction_s_bUseWorldWind[1] __asm__("_23CEulerGlobalInteraction$s_bUseWorldWind") = {
     0
 };
+/* 0x3b6318 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b6318[] = "16CCollisionObject";
+/* 0x3bca08 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bca08[5] = "\200\200\200\177";
+/* 0x3bca10 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bca10[5] = "\200\200\200\177";
+/* 0x3bca18 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bca18[1] = { 0x7f808080 };

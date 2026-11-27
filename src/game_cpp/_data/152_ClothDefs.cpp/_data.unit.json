@@ -7,5 +7,61 @@
   "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b6b08",
+   "address": "0x3b6b08",
+   "size": 20,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6b20",
+   "address": "0x3b6b20",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6b38",
+   "address": "0x3b6b38",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6b48",
+   "address": "0x3b6b48",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6b58",
+   "address": "0x3b6b58",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6b68",
+   "address": "0x3b6b68",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6b80",
+   "address": "0x3b6b80",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6b90",
+   "address": "0x3b6b90",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b6ba0",
+   "address": "0x3b6ba0",
+   "size": 12,
+   "section": ".rodata"
+  }
  ]
 }

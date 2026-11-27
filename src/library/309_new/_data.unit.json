@@ -5,5 +5,37 @@
   "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b90b0",
+   "address": "0x3b90b0",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b90c0",
+   "address": "0x3b90c0",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b90d0",
+   "address": "0x3b90d0",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b90e0",
+   "address": "0x3b90e0",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b90f0",
+   "address": "0x3b90f0",
+   "size": 10,
+   "section": ".rodata"
+  }
  ]
 }

@@ -49,3 +49,5 @@ static u_int _pnHitSoldierCut3[2] = {
 };
 /* 0x3bcf18 .sbss 8 B, size from next symbol */
 static u_char _nHitCnt[8];
+/* 0x3bc930 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc930[5] = "\200\200\200\177";

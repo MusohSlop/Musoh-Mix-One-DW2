@@ -11,3 +11,5 @@ static u_int sym_pModelData_1635[1] __asm__("pModelData.1635");
 static u_int sym_pModelData_1635[1] __asm__("pModelData.1635") = {
     0
 };
+/* 0x3bc8d0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bc8d0[1] = { 0x7f808080 };

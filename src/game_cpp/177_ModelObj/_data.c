@@ -21,3 +21,5 @@ u_int sym__10CModelData_ROOT_OBJ_ID[1] __asm__("_10CModelData$ROOT_OBJ_ID") = {
 u_int sym__10CModelData_MAGIC_NUMBER[1] __asm__("_10CModelData$MAGIC_NUMBER") = {
     0x32444d54
 };
+/* 0x3bca68 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bca68[5] = "\200\200\200\177";

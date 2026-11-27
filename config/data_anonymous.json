@@ -1,0 +1,1500 @@
+{
+ "region": "jp",
+ "layout": "artifacts/link-runs/link-20261127-162837-ad9461d9/output/layout.json",
+ "pieces": [
+  {
+   "address": "0x3b35a0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "081_title.c",
+   "group": "game_c",
+   "symbol": "anon_3b35a0"
+  },
+  {
+   "address": "0x3b3630",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "082_BaseScene.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3630"
+  },
+  {
+   "address": "0x3b3648",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "082_BaseScene.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3648"
+  },
+  {
+   "address": "0x3b36a0",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b36a0"
+  },
+  {
+   "address": "0x3b36b0",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b36b0"
+  },
+  {
+   "address": "0x3b36d0",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b36d0"
+  },
+  {
+   "address": "0x3b36e0",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b36e0"
+  },
+  {
+   "address": "0x3b3700",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3700"
+  },
+  {
+   "address": "0x3b3710",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3710"
+  },
+  {
+   "address": "0x3b3788",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3788"
+  },
+  {
+   "address": "0x3b3798",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3798"
+  },
+  {
+   "address": "0x3b3850",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "099_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b3850"
+  },
+  {
+   "address": "0x3b3860",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "099_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b3860"
+  },
+  {
+   "address": "0x3b3880",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "099_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b3880"
+  },
+  {
+   "address": "0x3b3db8",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "101_Scene00.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3db8"
+  },
+  {
+   "address": "0x3b3de0",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "101_Scene00.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3de0"
+  },
+  {
+   "address": "0x3b3df8",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "101_Scene00.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3df8"
+  },
+  {
+   "address": "0x3b3e08",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "101_Scene00.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3e08"
+  },
+  {
+   "address": "0x3b3f78",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "101_Scene00.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b3f78"
+  },
+  {
+   "address": "0x3b4020",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4020"
+  },
+  {
+   "address": "0x3b4048",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4048"
+  },
+  {
+   "address": "0x3b4060",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4060"
+  },
+  {
+   "address": "0x3b4070",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4070"
+  },
+  {
+   "address": "0x3b4080",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4080"
+  },
+  {
+   "address": "0x3b4130",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4130"
+  },
+  {
+   "address": "0x3b4158",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4158"
+  },
+  {
+   "address": "0x3b4170",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4170"
+  },
+  {
+   "address": "0x3b4180",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4180"
+  },
+  {
+   "address": "0x3b4190",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4190"
+  },
+  {
+   "address": "0x3b42b0",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b42b0"
+  },
+  {
+   "address": "0x3b42d8",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b42d8"
+  },
+  {
+   "address": "0x3b42f0",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b42f0"
+  },
+  {
+   "address": "0x3b4300",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4300"
+  },
+  {
+   "address": "0x3b4310",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4310"
+  },
+  {
+   "address": "0x3b43b8",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "116_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b43b8"
+  },
+  {
+   "address": "0x3b43e0",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "116_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b43e0"
+  },
+  {
+   "address": "0x3b43f8",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "116_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b43f8"
+  },
+  {
+   "address": "0x3b4408",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "116_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b4408"
+  },
+  {
+   "address": "0x3b4418",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "116_SpriteManager.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b4418"
+  },
+  {
+   "address": "0x3b44c0",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b44c0"
+  },
+  {
+   "address": "0x3b44e8",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b44e8"
+  },
+  {
+   "address": "0x3b4500",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4500"
+  },
+  {
+   "address": "0x3b4510",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4510"
+  },
+  {
+   "address": "0x3b4520",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4520"
+  },
+  {
+   "address": "0x3b45d8",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b45d8"
+  },
+  {
+   "address": "0x3b4600",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4600"
+  },
+  {
+   "address": "0x3b4618",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4618"
+  },
+  {
+   "address": "0x3b4628",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4628"
+  },
+  {
+   "address": "0x3b4638",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4638"
+  },
+  {
+   "address": "0x3b46f0",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b46f0"
+  },
+  {
+   "address": "0x3b4718",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4718"
+  },
+  {
+   "address": "0x3b4730",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4730"
+  },
+  {
+   "address": "0x3b4740",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4740"
+  },
+  {
+   "address": "0x3b4750",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4750"
+  },
+  {
+   "address": "0x3b4838",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4838"
+  },
+  {
+   "address": "0x3b4860",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4860"
+  },
+  {
+   "address": "0x3b4878",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4878"
+  },
+  {
+   "address": "0x3b4888",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4888"
+  },
+  {
+   "address": "0x3b48a0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b48a0"
+  },
+  {
+   "address": "0x3b4a28",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4a28"
+  },
+  {
+   "address": "0x3b4a50",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4a50"
+  },
+  {
+   "address": "0x3b4a68",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4a68"
+  },
+  {
+   "address": "0x3b4a78",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4a78"
+  },
+  {
+   "address": "0x3b4a90",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4a90"
+  },
+  {
+   "address": "0x3b4bb0",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4bb0"
+  },
+  {
+   "address": "0x3b4bd8",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4bd8"
+  },
+  {
+   "address": "0x3b4bf0",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4bf0"
+  },
+  {
+   "address": "0x3b4c00",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4c00"
+  },
+  {
+   "address": "0x3b4c10",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4c10"
+  },
+  {
+   "address": "0x3b4cf0",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4cf0"
+  },
+  {
+   "address": "0x3b4d08",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4d08"
+  },
+  {
+   "address": "0x3b4d18",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b4d18"
+  },
+  {
+   "address": "0x3b55d0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b55d0"
+  },
+  {
+   "address": "0x3b5600",
+   "size": 11,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5600"
+  },
+  {
+   "address": "0x3b5610",
+   "size": 11,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5610"
+  },
+  {
+   "address": "0x3b5620",
+   "size": 11,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5620"
+  },
+  {
+   "address": "0x3b5630",
+   "size": 11,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5630"
+  },
+  {
+   "address": "0x3b5640",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5640"
+  },
+  {
+   "address": "0x3b5658",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5658"
+  },
+  {
+   "address": "0x3b5668",
+   "size": 14,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5668"
+  },
+  {
+   "address": "0x3b5968",
+   "size": 21,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5968"
+  },
+  {
+   "address": "0x3b59c0",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b59c0"
+  },
+  {
+   "address": "0x3b59d0",
+   "size": 15,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b59d0"
+  },
+  {
+   "address": "0x3b59f8",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b59f8"
+  },
+  {
+   "address": "0x3b5a20",
+   "size": 21,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5a20"
+  },
+  {
+   "address": "0x3b5a48",
+   "size": 21,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5a48"
+  },
+  {
+   "address": "0x3b5a60",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5a60"
+  },
+  {
+   "address": "0x3b5a88",
+   "size": 23,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5a88"
+  },
+  {
+   "address": "0x3b5aa0",
+   "size": 21,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5aa0"
+  },
+  {
+   "address": "0x3b5ab8",
+   "size": 24,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5ab8"
+  },
+  {
+   "address": "0x3b5ad0",
+   "size": 32,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5ad0"
+  },
+  {
+   "address": "0x3b5af0",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5af0"
+  },
+  {
+   "address": "0x3b5b40",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5b40"
+  },
+  {
+   "address": "0x3b5c28",
+   "size": 28,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5c28"
+  },
+  {
+   "address": "0x3b5c48",
+   "size": 30,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b5c48"
+  },
+  {
+   "address": "0x3b60a0",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b60a0"
+  },
+  {
+   "address": "0x3b60b8",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b60b8"
+  },
+  {
+   "address": "0x3b60c8",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b60c8"
+  },
+  {
+   "address": "0x3b60d8",
+   "size": 12,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b60d8"
+  },
+  {
+   "address": "0x3b60e8",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b60e8"
+  },
+  {
+   "address": "0x3b61e0",
+   "size": 12,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "141_ClothObj.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b61e0"
+  },
+  {
+   "address": "0x3b61f0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "141_ClothObj.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b61f0"
+  },
+  {
+   "address": "0x3b6318",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "146_EulerClothObj.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6318"
+  },
+  {
+   "address": "0x3b6348",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "149_EulerClothObj.h",
+   "group": "game_cpp",
+   "symbol": "anon_3b6348"
+  },
+  {
+   "address": "0x3b6b08",
+   "size": 20,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b08"
+  },
+  {
+   "address": "0x3b6b20",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b20"
+  },
+  {
+   "address": "0x3b6b38",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b38"
+  },
+  {
+   "address": "0x3b6b48",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b48"
+  },
+  {
+   "address": "0x3b6b58",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b58"
+  },
+  {
+   "address": "0x3b6b68",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b68"
+  },
+  {
+   "address": "0x3b6b80",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b80"
+  },
+  {
+   "address": "0x3b6b90",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6b90"
+  },
+  {
+   "address": "0x3b6ba0",
+   "size": 12,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "152_ClothDefs.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6ba0"
+  },
+  {
+   "address": "0x3b6c18",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6c18"
+  },
+  {
+   "address": "0x3b6c90",
+   "size": 19,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6c90"
+  },
+  {
+   "address": "0x3b6cf0",
+   "size": 14,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6cf0"
+  },
+  {
+   "address": "0x3b6d40",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6d40"
+  },
+  {
+   "address": "0x3b6d50",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6d50"
+  },
+  {
+   "address": "0x3b6d60",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6d60"
+  },
+  {
+   "address": "0x3b6d80",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6d80"
+  },
+  {
+   "address": "0x3b6d90",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6d90"
+  },
+  {
+   "address": "0x3b6e1c",
+   "size": 4,
+   "section": ".rodata",
+   "kind": "words",
+   "tu": "168_SceneManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6e1c"
+  },
+  {
+   "address": "0x3b6e24",
+   "size": 4,
+   "section": ".rodata",
+   "kind": "words",
+   "tu": "168_SceneManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b6e24"
+  },
+  {
+   "address": "0x3b7120",
+   "size": 12,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "data-only PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b7120"
+  },
+  {
+   "address": "0x3b72c0",
+   "size": 12,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "183_PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b72c0"
+  },
+  {
+   "address": "0x3b72d0",
+   "size": 13,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "183_PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b72d0"
+  },
+  {
+   "address": "0x3b7390",
+   "size": 12,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "183_PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b7390"
+  },
+  {
+   "address": "0x3b7460",
+   "size": 12,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "183_PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b7460"
+  },
+  {
+   "address": "0x3b74a8",
+   "size": 9,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "183_PtrArray.hpp",
+   "group": "game_cpp",
+   "symbol": "anon_3b74a8"
+  },
+  {
+   "address": "0x3b8490",
+   "size": 27,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "284_sf_scalbn.c",
+   "group": "library",
+   "symbol": "anon_3b8490"
+  },
+  {
+   "address": "0x3b90b0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "309_new.cc",
+   "group": "library",
+   "symbol": "anon_3b90b0"
+  },
+  {
+   "address": "0x3b90c0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "309_new.cc",
+   "group": "library",
+   "symbol": "anon_3b90c0"
+  },
+  {
+   "address": "0x3b90d0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "309_new.cc",
+   "group": "library",
+   "symbol": "anon_3b90d0"
+  },
+  {
+   "address": "0x3b90e0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "309_new.cc",
+   "group": "library",
+   "symbol": "anon_3b90e0"
+  },
+  {
+   "address": "0x3b90f0",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "309_new.cc",
+   "group": "library",
+   "symbol": "anon_3b90f0"
+  },
+  {
+   "address": "0x3b9200",
+   "size": 10,
+   "section": ".rodata",
+   "kind": "string",
+   "tu": "314_tinfo.cc",
+   "group": "library",
+   "symbol": "anon_3b9200"
+  },
+  {
+   "address": "0x3bc7f0",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "081_title.c",
+   "group": "game_c",
+   "symbol": "anon_3bc7f0"
+  },
+  {
+   "address": "0x3bc810",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "082_BaseScene.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc810"
+  },
+  {
+   "address": "0x3bc820",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "082_BaseScene.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc820"
+  },
+  {
+   "address": "0x3bc850",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "082_BaseScene.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc850"
+  },
+  {
+   "address": "0x3bc858",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "082_BaseScene.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc858"
+  },
+  {
+   "address": "0x3bc878",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "082_BaseScene.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc878"
+  },
+  {
+   "address": "0x3bc8a8",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "101_Scene00.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc8a8"
+  },
+  {
+   "address": "0x3bc8b0",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "108_Scene01.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc8b0"
+  },
+  {
+   "address": "0x3bc8b8",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "108_Scene01.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc8b8"
+  },
+  {
+   "address": "0x3bc8d0",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "112_Scene03.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc8d0"
+  },
+  {
+   "address": "0x3bc8e8",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "115_Scene04.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc8e8"
+  },
+  {
+   "address": "0x3bc8f0",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "115_Scene04.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc8f0"
+  },
+  {
+   "address": "0x3bc900",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "120_Scene06.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc900"
+  },
+  {
+   "address": "0x3bc918",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "123_Scene07.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc918"
+  },
+  {
+   "address": "0x3bc930",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "125_Scene08.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc930"
+  },
+  {
+   "address": "0x3bc940",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "127_Scene09.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc940"
+  },
+  {
+   "address": "0x3bc950",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "129_Scene10.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc950"
+  },
+  {
+   "address": "0x3bc960",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "131_StageRender.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc960"
+  },
+  {
+   "address": "0x3bc9b0",
+   "size": 7,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "135_OpeningManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc9b0"
+  },
+  {
+   "address": "0x3bc9b8",
+   "size": 8,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "135_OpeningManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc9b8"
+  },
+  {
+   "address": "0x3bc9c0",
+   "size": 7,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "135_OpeningManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc9c0"
+  },
+  {
+   "address": "0x3bc9c8",
+   "size": 7,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "135_OpeningManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc9c8"
+  },
+  {
+   "address": "0x3bc9d0",
+   "size": 7,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "135_OpeningManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc9d0"
+  },
+  {
+   "address": "0x3bc9d8",
+   "size": 7,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "135_OpeningManager.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bc9d8"
+  },
+  {
+   "address": "0x3bca08",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "146_EulerClothObj.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bca08"
+  },
+  {
+   "address": "0x3bca10",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "146_EulerClothObj.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bca10"
+  },
+  {
+   "address": "0x3bca18",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "146_EulerClothObj.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bca18"
+  },
+  {
+   "address": "0x3bca28",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "data-only effcttbl.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bca28"
+  },
+  {
+   "address": "0x3bca30",
+   "size": 4,
+   "section": ".sdata",
+   "kind": "words",
+   "tu": "data-only effcttbl.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bca30"
+  },
+  {
+   "address": "0x3bca68",
+   "size": 5,
+   "section": ".sdata",
+   "kind": "string",
+   "tu": "177_ModelObj.cpp",
+   "group": "game_cpp",
+   "symbol": "anon_3bca68"
+  }
+ ]
+}

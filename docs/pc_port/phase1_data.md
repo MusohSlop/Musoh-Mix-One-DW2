@@ -1,7 +1,8 @@
 # DW2 PC port phase 1: data sections as source
 
 Status 2026-11-27: **JP data sources proven per symbol and linked by GNU ld (`link_build.py --data`); the rebuilt
-`SLPM_620.05` is SHA-identical. `.data` and `.lit4` have no non-zero byte left from the original.**
+`SLPM_620.05` is SHA-identical, and no non-zero byte of `.data`, `.rodata`, `.sdata` or `.lit4` is copied from
+the original (only alignment padding is retained). JP meets the phase 1 exit test; US does not yet.**
 Plan: [BUILD_PLAN.md](BUILD_PLAN.md) phase 1. Numbers are *measured*.
 
 ## Method
@@ -80,22 +81,35 @@ Function-local statics that no function source defines ("orphans": the function 
 get a definition in the data source under their exact symbol name (`__asm__("water_env.198")`). An
 inventory made with `--objects` marks them. There are 41 in JP, 1,658 bytes.
 
+## Unreferenced literals (`data_units.py anonymous`)
+
+After the first data links, 1,889 non-zero bytes were left, all referenced by no code. They are C++ RTTI
+type names (`bad_alloc`, `16CCollisionObject`, … repeated per unit), debug strings of functions that
+no longer use them, and small `.sdata` constants (`0x7f808080`). `data_units.py anonymous --layout
+RUN/output/layout.json` splits the retained non-zero ranges into pieces (strings through their NUL; word
+runs otherwise, or when three bytes and a zero form an address) and gives each to the unit of the
+nearest preceding data symbol (`config/data_anonymous.json`, 166 pieces, 2,044 bytes, 27 units). The
+draft defines each piece as a global `anon_<addr>`, and the sidecar's `"anonymous"` list binds it to its
+address. `data_check.py` then proves it like any other symbol. A const string of at most `-G` bytes
+uses a brace initialiser, because a string initialiser puts even an unsized array in small data.
+
 ## Result (JP)
 
-Link run `link-20261127-162837-ad9461d9`: **verified**, 3,704 functions plus 332 inline copies plus data.
-The rebuilt executable has SHA-256 `e78b7c84…` (the original). Data units: 180/180 exact, 1,575 symbols.
-Data pieces: 1,006 from function objects and 2,790 from data sources, giving 3,123 fragments linked
-(673 duplicates, 2 overlaps trimmed, 0 set aside).
+Link run `link-20261127-165835-a375b3d6`: **verified**, 3,704 functions plus 332 inline copies plus data. The rebuilt executable
+has SHA-256 `e78b7c84…` (the original). Data units: 180/180 exact, 1,741 symbols. Data pieces: 1,006 from
+function objects and 2,956 from data sources, giving 3,289 fragments linked (673 duplicates, 2 overlaps
+trimmed, 0 set aside).
 
-| Section | Size | Linked from source | Retained | Retained, non-zero |
+| Section | Size | Linked from source | Retained (all zero padding) | Retained, non-zero |
 |---|---|---|---|---|
 | `.data` | 488,912 | 487,997 | 915 | **0** |
-| `.rodata` | 78,249 | 70,745 | 7,504 | 1,756 |
-| `.sdata` | 5,780 | 4,304 | 1,476 | 133 |
+| `.rodata` | 78,249 | 72,637 | 5,612 | **0** |
+| `.sdata` | 5,780 | 4,456 | 1,324 | **0** |
 | `.lit4` | 6,592 | 6,592 | 0 | **0** |
 
-The retained all-zero bytes are alignment padding between objects, the same standard the code link
-accepts for `.text`.
+The retained bytes are alignment padding between objects, the same standard the code link accepts for
+`.text`. Earlier run (before the unreferenced literals): `link-20261127-162837-ad9461d9`, which left 1,756 B of
+`.rodata` and 133 B of `.sdata`.
 
 ### Before linking (`data_check_all.py` with `data_coverage.py`)
 
@@ -116,15 +130,11 @@ sources with the owned data proved by link run `link-20261126-212327-14877cb3`
 
 ## What is left for phase 1
 
-1. **`.rodata` 1,756 B and `.sdata` 133 B non-zero, all on the function side.** Two kinds: C++ RTTI
-   type-name strings (`16CCollisionObject`, `10CSdfReader` and others), which the header-inline `__tf*` copies
-   emit but which are not proved as their owned data; and literals in C++ units, such as
-   `131_StageRender`'s debug-menu strings, that their functions bind by address instead of compiling. Each
-   function's source must emit them and the checker must prove them.
-2. **US.** Drafts are for JP. US needs `#if DW2_REGION` arms in the data sources whose values or sizes
-   differ, proved with `--region us`, then `link_build.py --region us --data`.
-3. **Typing (step 3).** Replace raw arrays with typed definitions, cheat-inventory tables first.
-4. **29 pointer words are still plain numbers.** The bytes match, but they are not yet symbol references.
+1. **US.** Drafts are for JP. US needs `#if DW2_REGION` arms in the data sources whose values or sizes
+   differ, its own anonymous-piece list, a proof with `--region us`, and then `link_build.py --region us --data`.
+   The exit test needs `SLUS_200.79` too.
+2. **Typing (step 3).** Replace raw arrays with typed definitions, cheat-inventory tables first.
+3. **29 pointer words are still plain numbers.** The bytes match, but they are not yet symbol references.
    20 point to another unit's static (`unit_buff`, `group_def_data`, `_arsStgEfctBuff`, `kc`, `group_buff`,
    `gArrowBuf`, `DMesPktFont`). 9 point to C++ exception tables. Each draft lists its own in the header comment.
 

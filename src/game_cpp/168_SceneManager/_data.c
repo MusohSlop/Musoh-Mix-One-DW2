@@ -15,8 +15,10 @@ extern u_char SetDisplayInfo__13CSceneManageriiiiffs[];
 extern u_char Update__13CSceneManager[];
 extern u_char __tf10CSdfReader[];
 extern u_char __tf13CSceneManager[];
+extern u_char __tf7CCamera[];
 extern u_char sym____10CSdfReader[] __asm__("_$_10CSdfReader");
 extern u_char sym____13CSceneManager[] __asm__("_$_13CSceneManager");
+extern u_char sym____7CCamera[] __asm__("_$_7CCamera");
 
 extern u_int sym__13CSceneManager_m_motionArray[515] __asm__("_13CSceneManager$m_motionArray");
 extern u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelArray");
@@ -85,3 +87,7 @@ u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera") = 
     0
 };
 /* __ti13CSceneManager (.sbss, 8 B at 0x3bcf70): emitted by the compiler (C++ type_info node or exception frame table) */
+/* 0x3b6e1c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const u_int anon_3b6e1c[] = { (u_int)__tf7CCamera };
+/* 0x3b6e24 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const u_int anon_3b6e24[] = { (u_int)sym____7CCamera };

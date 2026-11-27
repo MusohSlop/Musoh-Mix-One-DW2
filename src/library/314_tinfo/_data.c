@@ -136,3 +136,5 @@ const u_int sym__vt_9type_info[4] __asm__("_vt$9type_info") = {
 /* __ti16__user_type_info (.bss, 12 B at 0x474878): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti14__si_type_info (.bss, 12 B at 0x474888): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti17__class_type_info (.bss, 12 B at 0x474898): emitted by the compiler (C++ type_info node or exception frame table) */
+/* 0x3b9200 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b9200[] = "bad_alloc";

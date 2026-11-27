@@ -173,3 +173,15 @@ u_int sym__16_GLOBAL__N_g_pad_nSceneTime[1] __asm__("_16_GLOBAL_$N$g_pad$nSceneT
 u_int sym__16_GLOBAL__N_g_pad_nSceneWeather[1] __asm__("_16_GLOBAL_$N$g_pad$nSceneWeather") = {
     0
 };
+/* 0x3bc9b0 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc9b0[7] = "FINE)\n";
+/* 0x3bc9b8 .sdata 8 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc9b8[8] = "CLOUD)\n";
+/* 0x3bc9c0 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc9c0[7] = "RAIN)\n";
+/* 0x3bc9c8 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc9c8[7] = "SNOW)\n";
+/* 0x3bc9d0 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc9d0[7] = "POINT\n";
+/* 0x3bc9d8 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc9d8[7] = "ORTHO\n";

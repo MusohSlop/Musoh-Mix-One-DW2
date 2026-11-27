@@ -8,5 +8,49 @@
   "--assembler-version",
   "2.9-ee-991111a",
   "--flag=-fno-exceptions"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b3630",
+   "address": "0x3b3630",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3b3648",
+   "address": "0x3b3648",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3bc810",
+   "address": "0x3bc810",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3bc820",
+   "address": "0x3bc820",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3bc850",
+   "address": "0x3bc850",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3bc858",
+   "address": "0x3bc858",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3bc878",
+   "address": "0x3bc878",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

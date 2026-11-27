@@ -11,3 +11,7 @@ static u_int nMotionStop[1];
 static u_int nMotionStop[1] = {
     0
 };
+/* 0x3bc8b0 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc8b0[5] = "\200\200\200\177";
+/* 0x3bc8b8 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc8b8[5] = "\200\200\200\177";

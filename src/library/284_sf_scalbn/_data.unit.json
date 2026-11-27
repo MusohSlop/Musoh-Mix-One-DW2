@@ -8,5 +8,13 @@
   "--small-data",
   "0",
   "--flag=-fno-builtin"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b8490",
+   "address": "0x3b8490",
+   "size": 27,
+   "section": ".rodata"
+  }
  ]
 }

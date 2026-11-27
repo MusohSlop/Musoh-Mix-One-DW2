@@ -16,3 +16,5 @@ u_int bGrayStart[1] = {
 u_int nMaxSoldier[1] = {
     0x00000010
 };
+/* 0x3bc918 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3bc918[5] = "\200\200\200\177";

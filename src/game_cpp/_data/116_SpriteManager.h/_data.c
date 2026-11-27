@@ -28,3 +28,13 @@ const u_int sym__vt_8CScene04[24] __asm__("_vt$8CScene04") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene04RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene04
 };
+/* 0x3b43b8 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b43b8[] = "17CEulerInteraction";
+/* 0x3b43e0 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b43e0[] = "16CCollisionObject";
+/* 0x3b43f8 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b43f8[] = "10CSdfReader";
+/* 0x3b4408 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b4408[] = "7CCamera";
+/* 0x3b4418 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b4418[] = "bad_alloc";

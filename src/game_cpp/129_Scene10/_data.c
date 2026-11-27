@@ -16,3 +16,5 @@ static u_int _nScaleNum[1] = {
 static u_int sym_nLastWait_1635[1] __asm__("nLastWait.1635") = {
     0
 };
+/* 0x3bc950 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bc950[1] = { 0x7f808080 };

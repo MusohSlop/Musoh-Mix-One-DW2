@@ -20,3 +20,13 @@ const u_int sym__vt_15CTextureManager[12] __asm__("_vt$15CTextureManager") = {
     0x00000000, (u_int)AddTextureFromFTX__15CTextureManagerPUI80, 0x00000000, (u_int)AddTextureFromDIB__15CTextureManagerPCc
 };
 /* __ti15CTextureManager (.sbss, 8 B at 0x3bcf88): emitted by the compiler (C++ type_info node or exception frame table) */
+/* 0x3b72c0 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b72c0[] = "Q22FU5CFile";
+/* 0x3b72d0 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b72d0[] = "10CSdfReader";
+/* 0x3b7390 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b7390[] = "Q22FU5CFile";
+/* 0x3b7460 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b7460[] = "Q22FU5CFile";
+/* 0x3b74a8 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b74a8[] = "7CCamera";

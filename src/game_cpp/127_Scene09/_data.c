@@ -11,3 +11,5 @@ static u_int _vFadeColor[1];
 static u_int _vFadeColor[1] = {
     0x80000000
 };
+/* 0x3bc940 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3bc940[1] = { 0x7f808080 };

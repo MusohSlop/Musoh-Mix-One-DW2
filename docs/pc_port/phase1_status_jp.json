@@ -1,6 +1,6 @@
 {
  "region": "jp",
- "link_run": "link-20261127-162837-ad9461d9",
+ "link_run": "link-20261127-165835-a375b3d6",
  "rebuilt_sha256": "e78b7c84f80a598af2366556139f2e0460dba63b6aed224aa785e91ec46a025e",
  "status": "verified",
  "data_units": {
@@ -10,8 +10,8 @@
  },
  "data_pieces": {
   "from_functions": 1006,
-  "from_data_sources": 2790,
-  "linked": 3123,
+  "from_data_sources": 2956,
+  "linked": 3289,
   "duplicates": 673,
   "overlaps_trimmed": 2,
   "partial_overlaps_set_aside": 0
@@ -25,15 +25,15 @@
   },
   ".rodata": {
    "size": 78249,
-   "linked_from_source": 70745,
-   "retained": 7504,
-   "retained_nonzero": 1756
+   "linked_from_source": 72637,
+   "retained": 5612,
+   "retained_nonzero": 0
   },
   ".sdata": {
    "size": 5780,
-   "linked_from_source": 4304,
-   "retained": 1476,
-   "retained_nonzero": 133
+   "linked_from_source": 4456,
+   "retained": 1324,
+   "retained_nonzero": 0
   },
   ".lit4": {
    "size": 6592,

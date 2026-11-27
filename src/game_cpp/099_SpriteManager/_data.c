@@ -21,3 +21,9 @@ const u_int sym__vt_9CEffect2D[14] __asm__("_vt$9CEffect2D") = {
     0x00000000, (u_int)AddChunkAlphaPacket__9CEffect2DPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
+/* 0x3b3850 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3850[] = "10CSdfReader";
+/* 0x3b3860 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3860[] = "7CCamera";
+/* 0x3b3880 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b3880[] = "bad_alloc";

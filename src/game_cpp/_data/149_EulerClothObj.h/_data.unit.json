@@ -7,5 +7,13 @@
   "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
+ ],
+ "anonymous": [
+  {
+   "symbol": "anon_3b6348",
+   "address": "0x3b6348",
+   "size": 10,
+   "section": ".rodata"
+  }
  ]
 }

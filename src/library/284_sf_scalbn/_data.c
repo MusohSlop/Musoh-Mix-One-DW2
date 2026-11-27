@@ -26,3 +26,5 @@ static const u_int huge[1] = {
 static const u_int tiny[1] = {
     0x0da24260
 };
+/* 0x3b8490 .rodata 27 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3b8490[] = "tPadDma Structure Invalid\n";
