@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""PC port phase 3: build the game's PC objects and link them (build guest, 32-bit Linux first).
+
+    python3 tools/pc_port/pc_link.py --out DIR --evidence LINKRUN/build/link [--region us] [--jobs 12] [--stage N]
+
+Stage 1 (now): compile every built game unit (the units the PS2 link selects) and every data unit with the PC
+data model (pc_syntax / pc_model) to a 32-bit x86 object in DIR/obj, then report the symbol picture: which
+names are defined by more than one object and which references nothing defines, grouped by kind.
+
+The evidence directory is a verified `link_build.py --data` run of the same region (its objects.json: each
+function's EE object symbol and address, and every relocation's symbol and resolved original address).
+"""
+import argparse, collections, concurrent.futures as cf, csv, json, re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools/pc_port'))
+import pc_syntax  # noqa: E402
+import pc_model  # noqa: E402
+import gcc2_demangle  # noqa: E402
+
+PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections']
+
+
+def safe(uid):
+    return re.sub(r'[^A-Za-z0-9_.+-]+', '_', uid)[-90:] + '_' + format(abs(hash(uid)) % (1 << 32), '08x')
+
+
+def compile_unit(item, args, objdir):
+    unit = item['unit']
+    src = pc_syntax.sdk_copy(unit)
+    if src != Path(unit['source']):
+        unit = dict(unit, source=src, build=dict(unit['build'], include=list(unit['build'].get('include', [])) +
+                                                 [str(Path(item['unit']['source']).parent)]))
+    a = argparse.Namespace(**vars(args))
+    a.compile, a.extra_flag = True, list(PC_EXTRA)
+    if item['group'] == 'data':
+        # A data unit holds only file-scope definitions, and nothing in it uses them: the PC compiler would drop the
+        # static ones. Defining `static` away keeps every definition as a global (renamed canonically in stage 2).
+        a.extra_flag.append('-Dstatic=')
+    cmd, cxx = pc_syntax.command(unit, a)
+    obj = objdir / (safe(item['unit']['id']) + '.o')
+    cmd = [str(obj) if x == '/dev/null' else x for x in cmd]
+    r = pc_syntax.compile_with_model(cmd, cxx, pc_model.compiler_of(unit['build'].get('args')))
+    ok = r.returncode == 0 and obj.exists()
+    return dict(unit=item['unit']['id'], group=item['group'], object=str(obj) if ok else None,
+                error=None if ok else (r.stderr or r.stdout)[-400:])
+
+
+def nm(obj):
+    out = subprocess.run(['nm', '--defined-only', '-g', obj], capture_output=True, text=True).stdout
+    undef = subprocess.run(['nm', '-u', obj], capture_output=True, text=True).stdout
+    defined = [(l.split()[1], l.split()[2]) for l in out.splitlines() if len(l.split()) == 3]
+    return defined, [l.split()[-1] for l in undef.splitlines() if l.strip()]
+
+
+# ---------------------------------------------------------------- stage 2: canonical symbols
+
+class Canon:
+    """One name per original address: the executable's own name where it is unique, else name__<addr>."""
+
+    def __init__(self, region):
+        rows = []
+        for r in csv.DictReader((ROOT / f'config/regions/{region}/functions.csv').open()):
+            rows.append((int(r['address'], 0), r['name'], 'func', int(r['size'])))
+        inv_path = ROOT / ('config/data_inventory.json' if region == 'jp' else f'config/regions/{region}/data_inventory.json')
+        self.data = json.loads(inv_path.read_text())['symbols']
+        for s in self.data:
+            if s['section']:
+                rows.append((int(s['address'], 16), s['name'], 'data', s['size']))
+        count = collections.Counter(n for a, n, k, z in rows)
+        self.by_addr = {}
+        self.starts = []
+        for a, n, k, z in sorted(rows):
+            name = n if count[n] == 1 else '%s__%x' % (n, a)
+            if a not in self.by_addr or k == 'func':
+                self.by_addr[a] = (name, k, z)
+        self.starts = sorted(self.by_addr)
+        self.aliases = {}
+
+    def name(self, address):
+        """Canonical symbol for an address: a symbol's own name at its start, else an alias base+offset."""
+        if address in self.by_addr:
+            return self.by_addr[address][0]
+        import bisect
+        i = bisect.bisect_right(self.starts, address) - 1
+        if i >= 0:
+            base = self.starts[i]
+            n, k, z = self.by_addr[base]
+            if address < base + max(z, 1):
+                alias = 'dw2_at_%x' % address
+                self.aliases[alias] = (n, address - base)
+                return alias
+        alias = 'dw2_abs_%x' % address
+        self.aliases[alias] = (None, address)
+        return alias
+
+
+def evidence_units(evidence):
+    """{unit id: (EE object path, [ledger functions (symbol, address)], [(symbol, address) references])}."""
+    out = {}
+    for o in json.loads((Path(evidence) / 'objects.json').read_text()):
+        if o.get('error'):
+            continue
+        funcs, refs = [], []
+        for f in o['functions']:
+            c = f['checker']
+            if f.get('tier') == 'inline-copy':
+                continue
+            funcs.append((c.get('object_symbol') or f['symbol'], f['address']))
+            for r in c.get('relocations', []):
+                kind = r['binding'].split(':')[0]
+                if r.get('symbol') and kind in ('reference_symbol', 'explicit_symbol', 'common_symbol'):
+                    refs.append((r['symbol'], int(r['symbol_address'], 16)))
+        out[o['id']] = (o.get('object'), funcs, refs)
+    return out
+
+
+def objcopy(obj, renames, localize=(), weaken=(), globalize=()):
+    args = []
+    if renames:
+        f = Path(str(obj) + '.ren')
+        f.write_text(''.join('%s %s\n' % kv for kv in renames.items()))
+        args += ['--redefine-syms=' + str(f)]
+    for n in localize:
+        args += ['--localize-symbol=' + n]
+    for n in weaken:
+        args += ['--weaken-symbol=' + n]
+    if args:
+        r = subprocess.run(['objcopy'] + args + [str(obj)], capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError('objcopy: ' + r.stderr[-300:])
+    if globalize:
+        g = Path(str(obj) + '.glob')
+        g.write_text(''.join(n + '\n' for n in globalize))
+        r = subprocess.run(['objcopy', '--globalize-symbols=' + str(g), str(obj)], capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError('objcopy: ' + r.stderr[-300:])
+
+
+def symbols(obj):
+    """[(name, bind, type, defined)] from readelf -s (locals included)."""
+    out = subprocess.run(['readelf', '-sW', obj], capture_output=True, text=True).stdout
+    res = []
+    for l in out.splitlines():
+        p = l.split()
+        if len(p) >= 8 and p[0].rstrip(':').isdigit():
+            res.append((p[7], p[4], p[3], p[6] != 'UND'))
+    return res
+
+
+def stage2(built, a, out):
+    canon = Canon(a.region)
+    ev = evidence_units(a.evidence)
+    owned_funcs = {}
+    for uid, (eo, funcs, refs) in ev.items():
+        for sym, addr in funcs:
+            owned_funcs[canon.name(addr)] = uid
+    # data units: TU -> {symbol name: address}
+    data_by_tu = collections.defaultdict(dict)
+    for s in canon.data:
+        if s['section']:
+            data_by_tu[s['tu']][s['name']] = int(s['address'], 16)
+    stats = collections.Counter()
+    # C++: pair the PC (Itanium) names with the executable's GCC 2.9 names by demangled signature.
+    cache = {b['object']: symbols(b['object']) for b in built if b['object']}
+    itanium = sorted({n for syms in cache.values() for n, bind, t, d in syms if n.startswith('_Z')})
+    filt = subprocess.run(['c++filt'], input='\n'.join(itanium), capture_output=True, text=True).stdout.splitlines()
+    pc_sig = {n: gcc2_demangle.normalize(d) for n, d in zip(itanium, filt)}
+    by_sig, by_qual = {}, collections.defaultdict(set)
+    for addr, (name, kind, size) in canon.by_addr.items():
+        base = re.sub(r'__[0-9a-f]+$', '', name) if name not in canon.by_addr else name
+        dm = gcc2_demangle.demangle(name) or gcc2_demangle.demangle(re.sub(r'__[0-9a-f]+$', '', name))
+        if not dm:
+            continue
+        sig = gcc2_demangle.normalize(dm)
+        by_sig.setdefault(sig, name)
+        by_qual[re.sub(r'\(.*$', '', sig).replace('void ', '', 1)].add(name)
+    def cxx_target(n):
+        sig = pc_sig.get(n)
+        if not sig:
+            return None
+        if sig in by_sig:
+            return by_sig[sig]
+        q = by_qual.get(re.sub(r'\(.*$', '', sig).replace('void ', '', 1))
+        if q and len(q) == 1:
+            return next(iter(q))
+        return None
+    for b in built:
+        if not b['object']:
+            continue
+        obj = b['object']
+        syms = cache[obj]
+        names = {n for n, bind, t, d in syms}
+        if b['group'] == 'data':
+            tu = json.loads(Path(b['unit'][len('data:'):]).with_name('_data.unit.json').read_text())['tu']
+            ren, glob = {}, []
+            for n, bind, t, d in syms:
+                base = n.split('.')[0] if n not in data_by_tu[tu] else n
+                if d and t == 'OBJECT' and n in data_by_tu[tu]:
+                    target = canon.name(data_by_tu[tu][n])
+                    if target in ren.values():      # two original names at one address: keep the second apart
+                        target = '%s__%x' % (n, data_by_tu[tu][n])
+                    ren[n] = target
+                    if bind == 'LOCAL':
+                        glob.append(ren[n])
+            objcopy(obj, ren, globalize=glob)
+            stats['data symbols renamed'] += len(ren)
+            continue
+        e = ev.get(b['unit'])
+        if not e:
+            stats['units without evidence'] += 1
+            continue
+        eo, funcs, refs = e
+        ren = {}
+        mine = set()
+        for sym, addr in funcs:
+            if sym in names and canon.name(addr) not in ren.values():
+                ren[sym] = canon.name(addr)
+                mine.add(ren[sym])
+            elif sym not in names:
+                stats['ledger function under a C++ name (paired below)'] += 1
+        for sym, addr in refs:
+            if sym in names and sym not in ren:
+                target = canon.name(addr)
+                if target in ren.values() and ren.get(sym) != target:
+                    # two names of this object bound to one address: alias the second through the linker script
+                    alias = 'dw2_alias_%s_%x' % (re.sub(r'[^A-Za-z0-9_]', '_', sym), addr)
+                    canon.aliases[alias] = (target, 0)
+                    target = alias
+                ren[sym] = target
+        # Complete-object constructor/destructor variants (C1, D1) first: they take the GCC 2.9 name (which has a
+        # single constructor and destructor); C2/D0/D2 keep their Itanium names.
+        order = sorted(syms, key=lambda x: (0 if re.search(r'(C1|D1)E', x[0]) else 1, x[0]))
+        for n, bind, t, d in order:
+            if n.startswith('_Z') and n not in ren:
+                target = cxx_target(n)
+                if target and target in ren.values():
+                    continue
+                if target:
+                    ren[n] = target
+                    stats['C++ names mapped'] += 1
+                    if d and any(target == canon.name(addr) for sym, addr in funcs):
+                        mine.add(target)
+        # Helpers this unit defines but does not own: local if another unit owns them, else weak.
+        localize, weaken = [], []
+        for n, bind, t, d in syms:
+            if not d or bind != 'GLOBAL':
+                continue
+            final = ren.get(n, n)
+            if final in mine:
+                continue
+            if t == 'FUNC':
+                (localize if final in owned_funcs or n.startswith('_Z') else weaken).append(final)
+            elif t == 'OBJECT':
+                weaken.append(final)
+        objcopy(obj, ren)
+        objcopy(obj, {}, localize=localize, weaken=weaken)
+        stats['references renamed'] += len(ren)
+        stats['helpers localized'] += len(localize)
+        stats['definitions weakened'] += len(weaken)
+    lines = ['/* Aliases for references into the middle of an object or to absolute addresses. */']
+    for alias, (base, off) in sorted(canon.aliases.items()):
+        lines.append('%s = %s;' % (alias, '%s + %d' % (base, off) if base else '0x%x' % off))
+    (out / 'aliases.ld').write_text('\n'.join(lines) + '\n')
+    print('stage 2:', dict(stats), ' aliases:', len(canon.aliases))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--evidence', required=True)
+    ap.add_argument('--region', default='us')
+    ap.add_argument('--jobs', type=int, default=12)
+    ap.add_argument('--cc', default='gcc')
+    ap.add_argument('--cxx', default='g++')
+    ap.add_argument('--no-rename', action='store_true', help='stage 1 only: report the symbols as compiled')
+    a = ap.parse_args()
+    a.model = True
+    out = Path(a.out)
+    objdir = out / 'obj'
+    objdir.mkdir(parents=True, exist_ok=True)
+    items = pc_syntax.units_for(['game_c', 'game_cpp'], a.region)
+    for p in sorted((ROOT / 'src').rglob('_data.c')):
+        side = json.loads(p.with_name('_data.unit.json').read_text())
+        items.append(dict(unit=dict(id='data:' + str(p.relative_to(ROOT)), source=p,
+                                    build=dict(tool='cc', args=side.get('compile', []))), group='data'))
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        built = list(ex.map(lambda i: compile_unit(i, a, objdir), items))
+    bad = [b for b in built if not b['object']]
+    print('compiled', len(built) - len(bad), 'of', len(built), 'units;', len(bad), 'failed')
+    if not a.no_rename:
+        stage2(built, a, out)
+    for b in bad[:5]:
+        print('  FAIL', b['unit'], b['error'][-200:].replace('\n', ' | '))
+    defs = collections.defaultdict(list)
+    refs = collections.defaultdict(list)
+    for b in built:
+        if not b['object']:
+            continue
+        d, u = nm(b['object'])
+        for kind, name in d:
+            defs[name].append((b['unit'], kind))
+        for name in u:
+            refs[name].append(b['unit'])
+    strong = {n: v for n, v in defs.items() if any(k not in 'VWvwC' for u, k in v)}
+    dup = {n: v for n, v in defs.items() if sum(1 for u, k in v if k in 'TtDdBbRr') > 1}
+    aliases = set()
+    if (out / 'aliases.ld').exists():
+        aliases = {l.split(' = ')[0] for l in (out / 'aliases.ld').read_text().splitlines() if ' = ' in l}
+    unresolved = {n: v for n, v in refs.items() if n not in defs and n not in aliases}
+    sdk = set()
+    for r in csv.DictReader((ROOT / f'config/regions/{a.region}/functions.csv').open()):
+        if r['group'] == 'library':
+            sdk.add(r['name'])
+    def kind(n):
+        if n in sdk:
+            return 'library function (port/ must provide)'
+        if n.startswith('dw2_'):
+            return 'port runtime'
+        if n.startswith('_Z'):
+            return 'C++ Itanium name (needs the GCC 2.9 name map)'
+        if n.startswith('dw2_at_') or n.startswith('dw2_abs_'):
+            return 'alias'
+        return 'other (name differs from the definition, or data not yet defined)'
+    kinds = collections.Counter(kind(n) for n in unresolved)
+    report = dict(region=a.region, units=len(built), failed=[b for b in bad], defined=len(defs),
+                  duplicates={n: v for n, v in sorted(dup.items())}, unresolved={n: sorted(set(v))[:5] for n, v in sorted(unresolved.items())},
+                  unresolved_kinds=dict(kinds))
+    (out / 'stage1.json').write_text(json.dumps(report, indent=1) + '\n')
+    print('defined global names:', len(defs), ' multiply defined (strong):', len(dup))
+    print('unresolved names:', len(unresolved))
+    for k, v in kinds.most_common():
+        print(f'  {v:5}  {k}')
+    for n, v in sorted(unresolved.items(), key=lambda kv: -len(kv[1]))[:15]:
+        print('   e.g.', n, len(v), 'units')
+    for n, v in sorted(dup.items(), key=lambda kv: -len(kv[1]))[:10]:
+        print('   dup', n, len(v))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,657 @@
+[
+ {
+  "unit": "legacy:F/slot_F139@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F139.cpp",
+  "lines": 3,
+  "virtual": 1,
+  "functions": [
+   "_$_Q22FU5CFile"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F140@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F140.cpp",
+  "lines": 4,
+  "virtual": 1,
+  "functions": [
+   "_GLOBAL_$D$g_sprite"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:A/slot_A140@990721+as991111a.G8.c++.fno-exceptions.R+slot_A140_bindings",
+  "source": "src/legacy/slot-A/src/slot_A140.cpp",
+  "lines": 5,
+  "virtual": 2,
+  "functions": [
+   "Update__10CBaseScene"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F34@991111+as991111.G8.c++.fno-exceptions.R+slot_F34",
+  "source": "src/legacy/slot-F/src/slot_F34.cpp",
+  "lines": 5,
+  "virtual": 2,
+  "functions": [
+   "Read__10CSdfReaderPCc"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D512@991111-01+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D512.cpp",
+  "lines": 8,
+  "virtual": 2,
+  "functions": [
+   "Initialize__16CCollisionObject"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F121@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F121.cpp",
+  "lines": 8,
+  "virtual": 2,
+  "functions": [
+   "__24CCylinderCollisionObjectRC17SCollisionObjData"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F28@991111+as991111.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F28.cpp",
+  "lines": 8,
+  "virtual": 3,
+  "functions": [
+   "Clear__13CSceneManager"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F120@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F120.cpp",
+  "lines": 9,
+  "virtual": 2,
+  "functions": [
+   "_$_14CEulerClothObj"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F66@990721+as991111.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F66.cpp",
+  "lines": 10,
+  "virtual": 4,
+  "functions": [
+   "CreateFromSdfReader__13CSceneManager"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F77@990721+as991111a.G0.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F77.cpp",
+  "lines": 10,
+  "virtual": 1,
+  "functions": [
+   "DeleteAll__H2Z10CModelDatai512__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "DeleteAll__H2Z11CMotionDatai512__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "DeleteAll__H2Z8CBaseObji512__2CURQ22CUt9CPtrArray2ZX01iY11_v"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:A/slot_A146@990721+as991111.G8.c++.fno-exceptions.R+slot_A146_bindings",
+  "source": "src/legacy/slot-A/src/slot_A146.cpp",
+  "lines": 11,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene01"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:A/slot_A142@990721+as991111.G8.c++.fno-exceptions.R+slot_A142_bindings",
+  "source": "src/legacy/slot-A/src/slot_A142.cpp",
+  "lines": 11,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene09"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F289@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F289.cpp",
+  "lines": 11,
+  "virtual": 3,
+  "functions": [
+   "Init__15CTextureManagerii"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:A/slot_A176@990721+as991111a.G8.c++.fno-exceptions.R+slot_A176_bindings",
+  "source": "src/legacy/slot-A/src/slot_A176.cpp",
+  "lines": 12,
+  "virtual": 1,
+  "functions": [
+   "_GLOBAL_$I$g_sprite"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F29@990721+as991111.G0.c++.fno-strict-aliasing.fno-exceptions.R",
+  "source": "src/legacy/slot-F/artifacts/slot_F_trials/slot_F29.cpp",
+  "lines": 12,
+  "virtual": 7,
+  "functions": [
+   "AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager",
+   "AddChunkNormalPacket__9CModelObjPUiP15CTextureManager"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F79@990721+as991111a.G0.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F79.cpp",
+  "lines": 13,
+  "virtual": 2,
+  "functions": [
+   "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "DeleteAll__H2Z10CClothDatai4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "DeleteAll__H2Z9CClothObji4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "DeleteAll__H2Z12CFixModelObji4096__2CURQ22CUt9CPtrArray2ZX01iY11_v"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F59@991111+as991111.G8.c++.fno-exceptions.fno-gcse.R",
+  "source": "src/legacy/slot-F/src/slot_F59.cpp",
+  "lines": 14,
+  "virtual": 10,
+  "functions": [
+   "SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D564@991111-01+as991111a.G8.c++.fno-exceptions.fno-gcse.R",
+  "source": "src/legacy/slot-D/src/slot_D564.cpp",
+  "lines": 15,
+  "virtual": 2,
+  "functions": [
+   "Initialize__16CCollisionObjectRC13CBaseModelObjUi"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F46@990721+as991111.G0.c++.fno-strict-aliasing.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F46.cpp",
+  "lines": 15,
+  "virtual": 7,
+  "functions": [
+   "AddChunkAlphaPacket__14CLightModelObjPUiP15CTextureManager",
+   "AddChunkAlphaPacket__9CModelObjPUiP15CTextureManager"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/packet_cursor@990721+as991111.G8.c++.R",
+  "source": "src/legacy/slot-F/artifacts/slot_F_trials/F246/packet_cursor.cpp",
+  "lines": 17,
+  "virtual": 3,
+  "functions": [
+   "AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D243@990721+as991111.G8.c++.fno-exceptions.R+slot_D243",
+  "source": "src/legacy/slot-D/src/slot_D243.cpp",
+  "lines": 20,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene05"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D326@990721+as991111.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D326.cpp",
+  "lines": 20,
+  "virtual": 2,
+  "functions": [
+   "CreateCollisionObject__16CCollisionObjectRC17SCollisionObjData"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "main:src/game_cpp/156_HorseObj/__9CHorseObjP10CModelDatai.cpp",
+  "source": "src/game_cpp/156_HorseObj/__9CHorseObjP10CModelDatai.cpp",
+  "lines": 20,
+  "virtual": 1,
+  "functions": [
+   "__9CHorseObjP10CModelDatai"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "legacy:F/call_header@990721+as991111.G8.c++.R",
+  "source": "src/legacy/slot-F/artifacts/slot_F_trials/F247/call_header.cpp",
+  "lines": 21,
+  "virtual": 4,
+  "functions": [
+   "RenderScene__13CSceneManagerPUi"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:A/slot_A171@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-A/src/slot_A171.cpp",
+  "lines": 22,
+  "virtual": 4,
+  "functions": [
+   "RenderScene__10CBaseScenePUi"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F195@991111-01+as991111a.G8.c++.fno-gcse.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F195.cpp",
+  "lines": 22,
+  "virtual": 2,
+  "functions": [
+   "Tick__16CCollisionObject"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D311@990721+as991111.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D311.cpp",
+  "lines": 23,
+  "virtual": 3,
+  "functions": [
+   "RecoverInitialState__9CClothObj"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D536@991111-01+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D536.cpp",
+  "lines": 23,
+  "virtual": 2,
+  "functions": [
+   "CheckConsistencyInInitialState__24CCylinderCollisionObjectR7CVector"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/slot_F142@990721+as991111a.G8.c++.fno-exceptions.R+slot_F142",
+  "source": "src/legacy/slot-F/src/slot_F142.cpp",
+  "lines": 25,
+  "virtual": 1,
+  "functions": [
+   "SetupOpeningTexture__Fv"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:F/vector_constructor@990721+as991111.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/artifacts/slot_F_trials/F249/vector_constructor.cpp",
+  "lines": 25,
+  "virtual": 2,
+  "functions": [
+   "__13CBaseModelObjP10CModelDataP11CMotionDatai"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D244@990721+as991111.G8.c++.fno-exceptions.R+slot_D244",
+  "source": "src/legacy/slot-D/src/slot_D244.cpp",
+  "lines": 28,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene02"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D245@990721+as991111.G8.c++.fno-exceptions.R+slot_D245",
+  "source": "src/legacy/slot-D/src/slot_D245.cpp",
+  "lines": 33,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene06"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D586@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D586.cpp",
+  "lines": 34,
+  "virtual": 1,
+  "functions": [
+   "SetupCut5__8CScene08"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D587@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D587.cpp",
+  "lines": 36,
+  "virtual": 1,
+  "functions": [
+   "SetupCut2__8CScene08"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "main:src/game_cpp/168_SceneManager/Create__13CSceneManagerss.cpp",
+  "source": "src/game_cpp/168_SceneManager/Create__13CSceneManagerss.cpp",
+  "lines": 36,
+  "virtual": 8,
+  "functions": [
+   "Create__13CSceneManagerss"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "legacy:B/slot_B_scene00_update@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-B/src/slot_B_scene00_update.cpp",
+  "lines": 37,
+  "virtual": 1,
+  "functions": [
+   "Update__8CScene00"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D273@990721+as991111.G8.c++.fno-exceptions.R+slot_D266",
+  "source": "src/legacy/slot-D/src/slot_D273.cpp",
+  "lines": 38,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene07"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D319@990721+as991111.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D319.cpp",
+  "lines": 38,
+  "virtual": 3,
+  "functions": [
+   "Activate__9CClothObjb"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D588@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-D/src/slot_D588.cpp",
+  "lines": 41,
+  "virtual": 1,
+  "functions": [
+   "SetupCut3__8CScene08"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "main:src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp",
+  "source": "src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp",
+  "lines": 42,
+  "virtual": 13,
+  "functions": [
+   "Create__10CBaseSceness"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "legacy:D/slot_D255@990721+as991111.G8.c++.fno-exceptions.R+slot_D245",
+  "source": "src/legacy/slot-D/src/slot_D255.cpp",
+  "lines": 42,
+  "virtual": 4,
+  "functions": [
+   "RenderScene__8CScene06PUi"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D265@990721+as991111.G8.c++.fno-exceptions.R+slot_D259",
+  "source": "src/legacy/slot-D/src/slot_D265.cpp",
+  "lines": 42,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene08"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D284@990721+as991111.G8.c++.fno-exceptions.R+slot_D282",
+  "source": "src/legacy/slot-D/src/slot_D284.cpp",
+  "lines": 43,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene04"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "main:src/game_cpp/182_TextureManager/FixTexture.cpp",
+  "source": "src/game_cpp/182_TextureManager/FixTexture.cpp",
+  "lines": 44,
+  "virtual": 3,
+  "functions": [
+   "FixTexture__15CTextureManageri"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "legacy:F/slot_F293@990721+as991111a.G8.c++.fno-exceptions.R",
+  "source": "src/legacy/slot-F/src/slot_F293.cpp",
+  "lines": 45,
+  "virtual": 4,
+  "functions": [
+   "Clear__10CBaseScene"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D287@990721+as991111a.G8.c++.fno-exceptions.R+slot_D286",
+  "source": "src/legacy/slot-D/src/slot_D287.cpp",
+  "lines": 49,
+  "virtual": 2,
+  "functions": [
+   "Update__8CScene10"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "legacy:D/slot_D285@990721+as991111.G8.c++.fno-exceptions.R+slot_D285",
+  "source": "src/legacy/slot-D/src/slot_D285.cpp",
+  "lines": 56,
+  "virtual": 4,
+  "functions": [
+   "RenderScene__8CScene09PUi"
+  ],
+  "legacy": true
+ },
+ {
+  "unit": "main:src/game_cpp/135_OpeningManager/_GLOBAL_$I$g_pad.cpp",
+  "source": "src/game_cpp/135_OpeningManager/_GLOBAL_$I$g_pad.cpp",
+  "lines": 72,
+  "virtual": 13,
+  "functions": [
+   "_GLOBAL_$I$g_pad"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/123_Scene07/RenderScene__8CScene07PUi.cpp",
+  "source": "src/game_cpp/123_Scene07/RenderScene__8CScene07PUi.cpp",
+  "lines": 81,
+  "virtual": 4,
+  "functions": [
+   "RenderScene__8CScene07PUi"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/135_OpeningManager/RunOpening.cpp",
+  "source": "src/game_cpp/135_OpeningManager/RunOpening.cpp",
+  "lines": 83,
+  "virtual": 11,
+  "functions": [
+   "RunOpening"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/082_BaseScene/RenderShadow__10CBaseScenePUi.cpp",
+  "source": "src/game_cpp/082_BaseScene/RenderShadow__10CBaseScenePUi.cpp",
+  "lines": 87,
+  "virtual": 5,
+  "functions": [
+   "RenderShadow__10CBaseScenePUi"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/141_ClothObj/_$_9CClothObj.cpp",
+  "source": "src/game_cpp/141_ClothObj/_$_9CClothObj.cpp",
+  "lines": 100,
+  "virtual": 13,
+  "functions": [
+   "_$_9CClothObj"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/141_ClothObj/AddChunk__9CClothObj.cpp",
+  "source": "src/game_cpp/141_ClothObj/AddChunk__9CClothObj.cpp",
+  "lines": 106,
+  "virtual": 1,
+  "functions": [
+   "AddChunk__9CClothObjPUiRQ22CUt9CPtrArray2ZQ29CClothObj10CClothPrimi4096P15CTextureManager"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/141_ClothObj/CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f.cpp",
+  "source": "src/game_cpp/141_ClothObj/CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f.cpp",
+  "lines": 111,
+  "virtual": 1,
+  "functions": [
+   "CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/library/314_tinfo/tinfo.cpp",
+  "source": "src/library/314_tinfo/tinfo.cpp",
+  "lines": 113,
+  "virtual": 2,
+  "functions": [
+   "_$_9type_info",
+   "__eq__C9type_infoRC9type_info",
+   "__rtti_class",
+   "__rtti_si",
+   "__rtti_user",
+   "dcast__C16__user_type_infoRC9type_infoiPvPC9type_infoT3",
+   "dcast__C14__si_type_infoRC9type_infoiPvPC9type_infoT3",
+   "dcast__C17__class_type_infoRC9type_infoiPvPC9type_infoT3",
+   "__17__class_type_infoPCcPCQ217__class_type_info9base_infoUi",
+   "__tf17__class_type_info",
+   "_$_17__class_type_info",
+   "__14__si_type_infoPCcRC16__user_type_info",
+   "__tf14__si_type_info",
+   "_$_14__si_type_info",
+   "__16__user_type_infoPCc",
+   "__tf16__user_type_info",
+   "_$_16__user_type_info",
+   "_$_10bad_typeid",
+   "__10bad_typeid",
+   "__tf10bad_typeid",
+   "_$_8bad_cast",
+   "__8bad_cast",
+   "__tf8bad_cast",
+   "__ne__C9type_infoRC9type_info",
+   "name__C9type_info",
+   "__9type_infoPCc",
+   "__tf9type_info"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/112_Scene03/Update.cpp",
+  "source": "src/game_cpp/112_Scene03/Update.cpp",
+  "lines": 125,
+  "virtual": 4,
+  "functions": [
+   "Update__8CScene03"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp",
+  "source": "src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp",
+  "lines": 145,
+  "virtual": 2,
+  "functions": [
+   "Init__8CScene04RC13_SOpeningInfo"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.cpp",
+  "source": "src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.cpp",
+  "lines": 163,
+  "virtual": 1,
+  "functions": [
+   "Init__8CScene02RC13_SOpeningInfo"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/146_EulerClothObj/Tick__14CEulerClothObjf.cpp",
+  "source": "src/game_cpp/146_EulerClothObj/Tick__14CEulerClothObjf.cpp",
+  "lines": 206,
+  "virtual": 8,
+  "functions": [
+   "Tick__14CEulerClothObjf"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp",
+  "source": "src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp",
+  "lines": 210,
+  "virtual": 10,
+  "functions": [
+   "__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp",
+  "source": "src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp",
+  "lines": 213,
+  "virtual": 1,
+  "functions": [
+   "Init__8CScene08RC13_SOpeningInfo"
+  ],
+  "legacy": false
+ },
+ {
+  "unit": "main:src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp",
+  "source": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp",
+  "lines": 735,
+  "virtual": 11,
+  "functions": [
+   "SetupObjects__8CScene00"
+  ],
+  "legacy": false
+ }
+]
