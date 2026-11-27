@@ -39,9 +39,16 @@ void OMsg2Vifgt(int frame,char *text,int font_size,int font,int x,int y,int flag
   int draw_font,draw_y;
   int character=ToUpper((unsigned char)*text);
   draw_font=font;draw_y=y;
+#if DW2_REGION >= DW2_REGION_FR
+  size=OFontSize[font_size]*24>>5;   /* FR/DE: glyphs 24/32 of the font size wide */
+  height=OFontSize[font_size];
+#else
   size=OFontSize[font_size];
+#endif
 #if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION < DW2_REGION_FR
   height=size;
+#endif
   if(draw_font==2)switch(character) {
    case 0x28:height>>=1;character=0x21;size>>=1;draw_font=0;draw_y=y+height;break;
    case 0x23:height>>=1;character=0x50;size>>=1;draw_font=0;draw_y=y+height;break;

@@ -80,7 +80,9 @@ typedef struct OptionStatus {
 extern Option *ocp;
 extern Menu ost[8];
 extern Image oid[96];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_FR
+extern char bgmtest_title[19][45];
+#elif DW2_REGION >= DW2_REGION_US
 extern char bgmtest_title[19][39];
 #else
 extern char bgmtest_title[19][23];

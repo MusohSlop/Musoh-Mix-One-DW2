@@ -1,27 +1,29 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop-1104",
-    "--assembler-version",
-    "2.9-ee-991111-01-swap"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/054_charsel/init_charsel.bindings.json",
-  "functions": [
-    "0x295ec8"
-  ],
-  "tier": "exact-macro",
-  "state": "exact",
-  "note": "Use the original double-buffered glyph and menu packet banks, three captured fog state entries, and the four-short fog coordinate rows. Callee-verified packet pointer types and owned literal data are preserved. Use the verified TIM loader coordinate widths and DMA header pointer. Code, relocations and owned data are unchanged.",
-  "s3_r19": "480 to 453 (560 s blk.py climb, seed 171; compiles are slow here, so only 92 trials ran).",
-  "s3_r30_helperAG": "Moved to legal 990721-divnop + 991111a (all 6 exact 054 units). 453->336: fog inner loop test (unsigned)k < 4 (no loop reversal, slti) 418; pointer q = pk + 0x710 just before the U64(pk,0x4e0) GT_TAG store and the 0x718 store as U64(q, 8) (the original spills pk+0x710 at 72(sp)) 336. Left (-40 B): GourTex k loop has three givs (d, d+4, d+8, +18 each) from a runtime mult 18*19 (biv j continuing from 19; j-indexed forms 513), phase pointer spilled at 56(sp), fog p (pk+0x720) early in s8, renumbering.",
-  "s4_r30": "336 -> 260 (s4 helper; 1908 B): fog outer loop with its own counter m, not shared with the TIM-load i (294); indexed cursor loop char *c = (char *)((SelGour *)(pk + 0xb80) + k); with a local typedef struct SelGour { u64 w[10]; } (stops PRE hoisting pk+0xb80 into a spill; 275); fp = fog; just before the fog loop, read as fp[m] (fog base s8 via daddu s8,sp,zero, phase spills to 56(sp); 260). Lead at 274 kept as s4 scratch init_charsel_cand274_keep.c: typedef short Row[9]; row index n across both sprite loops gives the original li 18; li 19; mult and the three +18 GourTex givs; left there: loop 1's surviving giv is base (lh 16(s1)) where the original keeps base+16 (addiu s3,a1,16; offsets -16/-8), loop-2 register permutation, the extra p = pk+0x20 placement.",
-  "s4_r30b": "260 -> 207 (s4 helper round 2; 1956 B, from the 274 Row/n lead): loop-1 giv base+16 via sb = cs_init_data; at loop entry and e = &sb[n * 9 + 8]; with *e, &sb[n * 9], &sb[n * 9 + 4] (loop 1 matches but register numbers) 251; q = pk + 0x20; right after g_set_vifcode4 and p = q; before loop 1 (211); loop 1 p = q + k * 0x40 (207). Plain +8 pointer forms 320. Left: s-register numbering, loop-2 preheader order, f-loop spill slots.",
-  "s4_r32": "207 -> 162 (s4 helper), 1948 B: before the fog loop p = q + 0x10; instead of p = pk + 0x720; (drops an extra spilled address) 163; U64(pk, 0x718) instead of U64(q, 8) 162. Left: s4/s5 loop counter, s8/s1 swap, loop-2 giv base (cs+16 vs cs+0), fog loop sltiu vs slti, col[2] at 8(s4) vs 40(sp).",
-  "s3_1125_helper": "162->0, plain C: rewrite on init_stagesel idioms (typed Packet with pk in the frame block, sprt_fog/sptex_tag/fog_init inlines, fog_init sets tag3), pk->tag5 direct, g = &pk->cursor[j] inside the loop, file loop i and frame loop f, cs_init_data short [][9] indexed by one r running through both sprite loops, fog-off qword as a statement-expression macro with an aligned float fog[4] (its slot is freed for sprt_fog). Earlier notes superseded.",
-  "bindings_eu": "src/game_c/054_charsel/init_charsel.bindings_eu.json"
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop-1104",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/054_charsel/init_charsel.bindings.json",
+ "functions": [
+  "0x295ec8"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "note": "Use the original double-buffered glyph and menu packet banks, three captured fog state entries, and the four-short fog coordinate rows. Callee-verified packet pointer types and owned literal data are preserved. Use the verified TIM loader coordinate widths and DMA header pointer. Code, relocations and owned data are unchanged.",
+ "s3_r19": "480 to 453 (560 s blk.py climb, seed 171; compiles are slow here, so only 92 trials ran).",
+ "s3_r30_helperAG": "Moved to legal 990721-divnop + 991111a (all 6 exact 054 units). 453->336: fog inner loop test (unsigned)k < 4 (no loop reversal, slti) 418; pointer q = pk + 0x710 just before the U64(pk,0x4e0) GT_TAG store and the 0x718 store as U64(q, 8) (the original spills pk+0x710 at 72(sp)) 336. Left (-40 B): GourTex k loop has three givs (d, d+4, d+8, +18 each) from a runtime mult 18*19 (biv j continuing from 19; j-indexed forms 513), phase pointer spilled at 56(sp), fog p (pk+0x720) early in s8, renumbering.",
+ "s4_r30": "336 -> 260 (s4 helper; 1908 B): fog outer loop with its own counter m, not shared with the TIM-load i (294); indexed cursor loop char *c = (char *)((SelGour *)(pk + 0xb80) + k); with a local typedef struct SelGour { u64 w[10]; } (stops PRE hoisting pk+0xb80 into a spill; 275); fp = fog; just before the fog loop, read as fp[m] (fog base s8 via daddu s8,sp,zero, phase spills to 56(sp); 260). Lead at 274 kept as s4 scratch init_charsel_cand274_keep.c: typedef short Row[9]; row index n across both sprite loops gives the original li 18; li 19; mult and the three +18 GourTex givs; left there: loop 1's surviving giv is base (lh 16(s1)) where the original keeps base+16 (addiu s3,a1,16; offsets -16/-8), loop-2 register permutation, the extra p = pk+0x20 placement.",
+ "s4_r30b": "260 -> 207 (s4 helper round 2; 1956 B, from the 274 Row/n lead): loop-1 giv base+16 via sb = cs_init_data; at loop entry and e = &sb[n * 9 + 8]; with *e, &sb[n * 9], &sb[n * 9 + 4] (loop 1 matches but register numbers) 251; q = pk + 0x20; right after g_set_vifcode4 and p = q; before loop 1 (211); loop 1 p = q + k * 0x40 (207). Plain +8 pointer forms 320. Left: s-register numbering, loop-2 preheader order, f-loop spill slots.",
+ "s4_r32": "207 -> 162 (s4 helper), 1948 B: before the fog loop p = q + 0x10; instead of p = pk + 0x720; (drops an extra spilled address) 163; U64(pk, 0x718) instead of U64(q, 8) 162. Left: s4/s5 loop counter, s8/s1 swap, loop-2 giv base (cs+16 vs cs+0), fog loop sltiu vs slti, col[2] at 8(s4) vs 40(sp).",
+ "s3_1125_helper": "162->0, plain C: rewrite on init_stagesel idioms (typed Packet with pk in the frame block, sprt_fog/sptex_tag/fog_init inlines, fog_init sets tag3), pk->tag5 direct, g = &pk->cursor[j] inside the loop, file loop i and frame loop f, cs_init_data short [][9] indexed by one r running through both sprite loops, fog-off qword as a statement-expression macro with an aligned float fog[4] (its slot is freed for sprt_fog). Earlier notes superseded.",
+ "bindings_eu": "src/game_c/054_charsel/init_charsel.bindings_eu.json",
+ "bindings_de": "src/game_c/054_charsel/init_charsel.bindings_de.json",
+ "bindings_fr": "src/game_c/054_charsel/init_charsel.bindings_fr.json"
 }

@@ -1,4 +1,26 @@
 #include "region.h"
+#if DW2_REGION == DW2_REGION_FR
+#define SSEL_TITLE_N 6
+#define SSEL_SUB_N 12
+#define SSEL_MODE_N 10
+#elif DW2_REGION == DW2_REGION_DE
+#define SSEL_TITLE_N 9
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 12
+#else
+#define SSEL_TITLE_N 5    /* 144-byte font packets per frame (as 054_charsel.h) */
+#define SSEL_SUB_N 6
+#define SSEL_MODE_N 10
+#endif
+#if DW2_REGION == DW2_REGION_FR
+#define SSEL_TEAM_W 504   /* team-name line width */
+#elif DW2_REGION == DW2_REGION_DE
+#define SSEL_TEAM_W 564
+#else
+#define SSEL_TEAM_W 480
+#endif
+#define SSEL_MODE_OFS (5440 + 288 * (SSEL_TITLE_N + SSEL_SUB_N))
+#define SSEL_TIMER_OFS (SSEL_MODE_OFS + 288 * SSEL_MODE_N + 400)   /* 11888 in JP/US/EU */
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long long u64;
@@ -27,7 +49,7 @@ typedef struct {
 typedef struct {
     char environment[2][144];
     char packets[2][0xa10];
-    char title[2][5][144], subtitle[2][6][144], mode[2][10][144];
+    char title[2][SSEL_TITLE_N][144], subtitle[2][SSEL_SUB_N][144], mode[2][SSEL_MODE_N][144];
     struct FontSlots {
         int handles[50], active[50];
     } font;
@@ -221,7 +243,7 @@ void set_stagesel(void)
 #if DW2_REGION >= DW2_REGION_EU
         /* Europe: g_set_font_mojiF with a 12 x 22 glyph size, y + 16 (PAL). */
         g_set_font_mojiF(&ssel_buff->font, stage_team_data[ssel_buff->current], x,
-                         stage_point_data[ssel_buff->current][1] + 16, 480, 22, 12, 22, 0, 0);
+                         stage_point_data[ssel_buff->current][1] + 16, SSEL_TEAM_W, 22, 12, 22, 0, 0);
 #else
         g_set_font_moji(&ssel_buff->font, stage_team_data[ssel_buff->current], x,
                         stage_point_data[ssel_buff->current][1] + 12, 480, 22, 1);

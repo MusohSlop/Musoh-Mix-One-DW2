@@ -39,15 +39,25 @@ void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
   case 3:case 4: {
    message->fade.enabled=0;
    anime=&message->move;
+#if DW2_REGION >= DW2_REGION_FR
+   anime->half=small&&count>=13;
+#else
    anime->half=small&&count>=11;
+#endif
    if(anime->half) {start_y=y0+(type==3?16:10);end_y=y1+(type==3?10:16);}
    else {start_y=y0;end_y=y1;}
    anime->enabled=1;
    anime->x0=x0+offset0;anime->y0=start_y;
    anime->x1=x1+offset1;anime->y1=end_y;
    anime->duration=OC_FR(16);anime->type=type;anime->time=0;
+#if DW2_REGION >= DW2_REGION_FR
+   /* FR/DE: the glyphs advance at 24/32 of the font size */
+   if(anime->half) {offset0+=OFontSize[type==3?2:1]*24>>6;offset1+=OFontSize[type==3?1:2]*24>>6;}
+   else {offset0+=OFontSize[type==3?2:1]*24>>5;offset1+=OFontSize[type==3?1:2]*24>>5;}
+#else
    if(anime->half) {offset0+=OFontSize[type==3?2:1]>>1;offset1+=OFontSize[type==3?1:2]>>1;}
    else {offset0+=OFontSize[type==3?2:1];offset1+=OFontSize[type==3?1:2];}
+#endif
    count++;break;}
   case 5: {
    anime=&message->move;
