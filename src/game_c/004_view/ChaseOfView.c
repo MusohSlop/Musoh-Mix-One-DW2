@@ -1,4 +1,18 @@
 #include "004_view.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define CV_STEP 0.01f
+#define CV_SHIFT_DIST 375.0f
+#define CV_SHIFT_RATE 0.18450184f
+#define CV_SPIN_FRAMES 33
+#define CV_HALF_SEC 25.0f
+#else
+#define CV_STEP 0.008333334f
+#define CV_SHIFT_DIST 450.0f
+#define CV_SHIFT_RATE 0.15384616f
+#define CV_SPIN_FRAMES 40
+#define CV_HALF_SEC 30.0f
+#endif
 
 extern void LevelContOfView(View *view, VuVector target, float off, float range);
 extern void GuideOfView(View *view);
@@ -225,7 +239,7 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
                 ee_copy16(&view->pos, &view->v50);
             }
             view_atp2rt(view);
-            if ((unsigned int)view->mode < 40)
+            if ((unsigned int)view->mode < CV_SPIN_FRAMES)
                 view->fb0 *= 0.9f;
         } else {
             if (view->fac != 0.0f)
@@ -261,9 +275,9 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
 
             ee_copy16(v, dir);
             v[1] = ang = ee_vu0_atan2(d[0], d[2]);
-            MOVE_REAR_OF_TARGET(view, target, v, ang, (near + far) * 0.5f, 0.008333334f)
+            MOVE_REAR_OF_TARGET(view, target, v, ang, (near + far) * 0.5f, CV_STEP)
         } else
-            MOVE_REAR_OF_TARGET(view, target, dir, dir[1], (near + far) * 0.5f, 0.008333334f)
+            MOVE_REAR_OF_TARGET(view, target, dir, dir[1], (near + far) * 0.5f, CV_STEP)
     }
     if (ee_vu0_dist2d(&view->pos, target) > far) {
         clamp_view_far(view, target, far);
@@ -294,9 +308,9 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             if (b < 1.5f)
                 b = 0.35f;
             if (speed < 15.0f)
-                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ((b) / (30.0f)))
+                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ((b) / (CV_HALF_SEC)))
             else
-                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ((b) / (30.0f)))
+                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ((b) / (CV_HALF_SEC)))
             ee_copy16(&view->v80, v);
             view->f90 = b;
             view->i9c = 10;
@@ -306,7 +320,7 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
 
                 ee_copy16(t, target);
                 ee_copy16(u, dir);
-                ShiftOfView(t, u, -8.0f, -70.0f, 450.0f, 0.15384616f);
+                ShiftOfView(t, u, -8.0f, -70.0f, CV_SHIFT_DIST, CV_SHIFT_RATE);
             }
             view_camera_matrix(view);
             RangeOfView_Target(view, target);
@@ -315,11 +329,11 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         if (speed < 15.0f) {
             float *dv = view->v80.f;
 
-            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
+            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (CV_HALF_SEC)))
         } else {
             float *dv = view->v80.f;
 
-            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
+            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (CV_HALF_SEC)))
         }
     } else if (c0)
         found = colli_check_transparent(target, view->pos.f, hit, n0);
