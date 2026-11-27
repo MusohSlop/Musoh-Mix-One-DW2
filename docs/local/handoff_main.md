@@ -517,6 +517,16 @@ Restart it after it exits. Disable the task only through Daniel.
   eu6 RUNNING (04:25Z): `bash local-runtime/eu/chainx.sh eu6 922b4ea0 main-frde 05f4c6f1` (chainx = chain.sh + FR and DE proofs;
   out local-runtime/eu/chain_eu6.out). When it ends "merge: C" + "exit 0": `git merge --no-ff C`, `merge_all.py --set-base C`.
   set_motion_effect: divnop-1104 trial still EU MISMATCH @0x168 (s7 keeps it). Next: EU link at 3,737 (inline copies now on main-frde).
+- 11-27 05:00Z eu6 MERGED (967f5c94): JP 3,704, 0 failed claims; US 3,737; EU 3,736/3,737 (99.80% B); first FR 3,551/3,737 (84.88% B)
+  and DE 3,537/3,737 (84.17% B) proofs. PROOF BASE 0b56dd87. status/fr|de are on main now, so lane gates and the cycle cover FR/DE.
+  eu7 RUNNING (05:00Z): `bash local-runtime/eu/chainx.sh eu7 main-sector 620d7af9 6d018c86 bf3a960a` (out local-runtime/eu/chain_eu7.out;
+  about 45 min). main-sector b9b7210e = region.h DW2_SECTOR(n) (FR +0xf2c, DE +0xe44; s6's DW2_FRDE_SECTOR dropped, coordinator's call)
+  + fr/de_owners moves (s2 -> s3 stgclear0_init DE, StageClear FR/DE; s2 -> s8 SMES_ActOutMess FR/DE). s2 620d7af9 (068/074/... FR/DE),
+  s6 6d018c86 (060_briefing.h BRI_BASE +0x900 FR/DE, 053_ending.h, contains s3 fb379552 and the 081 re-profile), s7 bf3a960a (050_memcard.h,
+  072_mainknj.h, 071_gagedisp.h; 48/50 FR and DE). s7's newer eb2597b4 only merges main on top of bf3a960a: nothing to add.
+  When it ends "merge: C" + "exit 0": `git merge --no-ff C`, `merge_all.py --set-base C`. Open after eu7 (lane reports): EU set_motion_effect
+  (s7, last EU row), DE set_butaijyoho (s6, parked at 65), s3's two s2 rows, s8's SMES_ActOutMess FR/DE, s8's own FR/DE tip. Then the EU
+  link (Next -6 a; inline_copies.json for eu/fr/de is on main now). This thread stopped at about 265k total, weekly 82%.
 ## Next
 
 -6. OPEN JOB (Daniel, via the coordinator 11-27 03:15Z: "yes to France and Germany after Europe"). FR (SLES_500.58) and DE
