@@ -10,7 +10,7 @@ void rambu_smoke(float *position)
 
     for (i = 0; i < 64; i++) {
         speed = rand() * (1.0f / 2147483648.0f);
-        speed *= 18.0f;
+        speed *= EFFECT_HZ(18.0f, 21.6f);
         angle = rand() * 6.2831854820251465f * (1.0f / 2147483648.0f);
         velocity[0] = ee_vu0_cos(angle);
         velocity[1] = 0.0f;

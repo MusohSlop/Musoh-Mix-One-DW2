@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-A/artifacts/slot_A201_bindings.json"
+ ],
+ "functions": [
+  "0x29aa90"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:A/slot_A260@990721+as991111a.G8.c.R+slot_A201_bindings",
+ "bindings": "src/game_c/058_mobcon/SetSlidingDoorH.bindings.json"
+}

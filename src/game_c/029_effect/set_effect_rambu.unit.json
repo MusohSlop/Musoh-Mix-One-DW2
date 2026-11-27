@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/029_effect/set_effect_rambu.bindings.json",
+ "bindings_eu": "src/game_c/029_effect/set_effect_rambu.bindings_eu.json",
  "functions": [
   "0x244810"
  ],

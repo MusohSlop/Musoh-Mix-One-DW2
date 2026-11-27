@@ -90,7 +90,7 @@ typedef struct {
     FontSlots fonts;
     char pad4050[0x6618 + BRI_MID - (0x4050 - BRI_SHIFT)];
     int mode;
-    char pad661c[0x66a8 - 0x661c - BRI_MID];
+    char pad661c[0x66a8 - 0x661c - BRI_MID + BRI_TAIL];
     int selected_army[2];
     char pad66b0[0x66b8 - 0x66b0];
     int lines[2];

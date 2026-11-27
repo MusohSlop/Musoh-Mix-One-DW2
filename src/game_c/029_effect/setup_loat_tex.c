@@ -1,10 +1,16 @@
 #include "region.h"
 typedef unsigned long long U64;
 /* the US disc moves these files 0xe4 sectors down */
-#if DW2_REGION >= DW2_REGION_US
+/* the European disc 0x797 sectors further down; its first three effect textures take CLUT 576.. (US 688..) */
+#if DW2_REGION >= DW2_REGION_EU
+#define SEC(s) ((s) - 0xe4 - 0x797)
+#define FX_CLUT 576
+#elif DW2_REGION >= DW2_REGION_US
 #define SEC(s) ((s) - 0xe4)
+#define FX_CLUT 688
 #else
 #define SEC(s) (s)
+#define FX_CLUT 688
 #endif
 typedef struct { U64 base; U64 words[3]; } Clut;
 extern Clut *gulClutData;
@@ -16,9 +22,9 @@ extern void free(void *);
 #define COLOR(name,sector,palette) p=sec_read(SEC(sector),1);name=load_color(p,palette,RAMWA_Y_TEX);free(p)
 void setup_loat_tex(void){
  void *p;
- LOAD(FIRE1_TEX,0xec45,17,load_tim2,0,0,46,688);
- LOAD(SMOKE1_TEX,0xec56,17,load_tim2,0,0,47,689);
- LOAD(SIBUKI_TEX,0xec67,9,load_tim2,0,128,44,690);
+ LOAD(FIRE1_TEX,0xec45,17,load_tim2,0,0,46,FX_CLUT);
+ LOAD(SMOKE1_TEX,0xec56,17,load_tim2,0,0,47,FX_CLUT + 1);
+ LOAD(SIBUKI_TEX,0xec67,9,load_tim2,0,128,44,FX_CLUT + 2);
  LOAD(HIT_TEX,0xec70,5,load_tim,0,0,44,297);
  LOAD(PART_RED,0xec75,1,load_tim,0,0,45,298);
  PART_BLU=(PART_RED&0xfff8001fffffffffULL)|((gulClutData[299].base>>6)<<37);

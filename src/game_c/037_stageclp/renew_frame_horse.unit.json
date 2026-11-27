@@ -10,7 +10,7 @@
  "check": [
   "--relocate"
  ],
- "bindings": "src/game_c/037_stageclp/renew_frame_horse.bindings.json",
+ "bindings": "src/game_c/037_stageclp/renew_frame_horse.bindings.json", "bindings_eu": "src/game_c/037_stageclp/renew_frame_horse.bindings_eu.json",
  "functions": [
   "0x24bb68"
  ],

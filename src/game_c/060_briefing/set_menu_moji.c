@@ -50,7 +50,7 @@ static inline int menu_glyph(int pitch){return 336/pitch;}
 #define BRI_MENU_W 88
 #define BRI_MENU_SLIDE 112
 #endif
-struct Briefing{char prefix[16064 - BRI_SHIFT];FontSlots font;char gap[0x6618+BRI_MID-(16064-BRI_SHIFT+400)];int type,unknown,count,unknown2,open,unknown3,oldopen;char gap2[76];int selection_y,timer;char gap3[56-BRI_MID];int selected[6],previous[6],menu_ids[32];};
+struct Briefing{char prefix[16064 - BRI_SHIFT];FontSlots font;char gap[0x6618+BRI_MID-(16064-BRI_SHIFT+400)];int type,unknown,count,unknown2,open,unknown3,oldopen;char gap2[76];int selection_y,timer;char gap3[56-BRI_MID+BRI_TAIL];int selected[6],previous[6],menu_ids[32];};
 extern struct Briefing*brbuf;extern const char**bf_menu[];extern void KWindowPutType(int);extern void KPutsPlconClear(int),g_kWindowCol(int,int);
 static inline void clear_font(FontSlots*slots,int index){if((unsigned)index<50&&slots->used[index]>0){KPutsPlconClear(slots->handles[index]);slots->used[index]=0;}}
 static inline int interpolate(int t,int scale,int total){return t*scale/total;}

@@ -2,7 +2,7 @@
 #include "060_briefing.h"
 typedef unsigned long long u64;
 typedef struct {char data[32];} VifPacket;
-typedef struct {char pad[26140+BRI_MID];int ticks;char pad2[1088-BRI_MID];int target,start,current;} Briefing;
+typedef struct {char pad[26140+BRI_MID];int ticks;char pad2[1088-BRI_MID+BRI_TAIL];int target,start,current;} Briefing;
 extern Briefing *brbuf;
 extern VifPacket gVif1Packet[2];
 extern volatile u64 pad_data;

@@ -13,7 +13,7 @@ void InitMobjData(Mobj *object)
         cobj->flags &= ~1;
         ee_copy16(object->vel, nullVector);
         object->phase = 0;
-        object->timer = (rand() % 6) * 60;
+        object->timer = (rand() % 6) * MOBCON_HZ(60, 50);
         ee_copy16(object->pos, gobj->pos);
         ee_copy16(object->min, gobj->min);
         ee_copy16(object->max, gobj->max);

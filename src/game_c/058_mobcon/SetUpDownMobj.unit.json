@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/058_mobcon/SetUpDownMobj.bindings.json",
+ "bindings_eu": "src/game_c/058_mobcon/SetUpDownMobj.bindings_eu.json",
  "functions": [
   "0x29abb8"
  ],
