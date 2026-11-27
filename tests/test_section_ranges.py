@@ -15,6 +15,13 @@ Part 2: compile two game units with their pinned profiles. The three named
 Dropping its EOF binding is INVALID. BobjCont (058_mobcon) still exercises
 two ranges in one .rodata section, at 0x3aee40 and 0x3aee70.
 
+Part 3: alignment from the assembly (check.py --asm). A fixture `pick` takes the
+address of an 8-aligned named static `msg` and jumps through a 16-aligned table;
+the candidate's 16-aligned .rodata has msg at 0, the original has it at 8 mod 16.
+Without the assembly the range at msg breaks the section alignment (INVALID);
+with it the range keeps msg's own .align 3 (MATCH). An assembly that gives msg
+.align 4, or a range that also covers the unnamed table, stays INVALID.
+
 Nothing is written into the repository.
 """
 import json
@@ -98,14 +105,14 @@ def assemble(p, name, text):
     return o
 
 
-def run(label, ref, obj, name, expected, bindings, error=None, mutate=None, p=None):
+def run(label, ref, obj, name, expected, bindings, error=None, mutate=None, p=None, asm=None):
     if mutate:
         raw = bytearray(obj.read_bytes())
         mutate(Elf(obj), raw)
         obj = p / (label + '.o')
         obj.write_bytes(raw)
     try:
-        code, result = compare(ref, obj, name, None, relocate=True, bindings=bindings)
+        code, result = compare(ref, obj, name, None, relocate=True, bindings=bindings, asm=asm)
     except ValueError as exc:
         code, result = 2, dict(status='INVALID', error=str(exc))
     assert code == expected, (label, code, result)
@@ -236,6 +243,63 @@ def part1(p):
     run('jump_relocation_into_data', ref, obj, 'use', 2, ranges(*GOOD), p=p, mutate=jal, error='R_MIPS_26')
 
 
+PICK = '''	.text
+	.align	2
+	.globl	pick
+	.ent	pick
+pick:
+	.set	noreorder
+	lui	$3,%hi(msg)
+	addiu	$3,$3,%lo(msg)
+	lui	$4,%hi($LC9)
+	addiu	$4,$4,%lo($LC9)
+	sll	$5,$5,2
+	addu	$4,$4,$5
+	lw	$4,0($4)
+	jr	$4
+	nop
+$L5:
+	jr	$31
+	nop
+$L6:
+	jr	$31
+	nop
+	.set	reorder
+	.end	pick
+'''
+MSG = '\t.align\t3\n\t.type\tmsg,@object\n\t.size\tmsg,8\nmsg:\n\t.ascii\t"abcdefg\000"\n'
+TABLE9 = '\t.align\t4\n$LC9:\n\t.word\t$L5\n\t.word\t$L6\n'
+# Candidate: msg (0, .align 3), table (0x10, .align 4); the section is 16-aligned.
+PICK_CANDIDATE = PICK + '\t.rdata\n' + MSG + TABLE9
+# Original: 8 bytes of other data first, so msg is at 0x300008 and the table at 0x300010.
+# (msg is global there: the legacy assembler misorders a local .type/.size symbol for GNU ld.)
+PICK_ORIGINAL = PICK + '\t.rdata\n\t.align\t4\n' + OTHER % (0x11111111, 0x22222222) + '\t.globl\tmsg\n' + MSG + TABLE9
+PICK_RANGES = [dict(offset=0, size=8, address='0x300008'), dict(offset=0x10, size=8, address='0x300010')]
+
+
+def part3(p):
+    obj = assemble(p, 'pick', PICK_CANDIDATE)
+    original = assemble(p, 'pick_original', PICK_ORIGINAL)
+    (p / 'link.ld').write_text(LINK)
+    ref = p / 'pick_original.elf'
+    subprocess.run(BINUTILS + ['ld', '-T', str(p / 'link.ld'), str(original), '-o', str(ref)], check=True)
+    o = Elf(obj)
+    assert o.sections[section(o, '.rodata')][8] == 16 and o.section_bytes(section(o, '.rodata'))[:8] == b'abcdefg\0'
+    asm = p / 'pick.s'
+    run('asm:symbol_range_without_asm', ref, obj, 'pick', 2, ranges(*PICK_RANGES),
+        error='range 0x0 at 0x300008 breaks the section alignment 16')
+    result = run('asm:symbol_range_with_asm', ref, obj, 'pick', 0, ranges(*PICK_RANGES), asm=asm)
+    assert [(d['range_offset'], d['original_address'], d['status']) for d in result['owned_data']] == [
+        ('0x0', '0x300008', 'MATCH'), ('0x10', '0x300010', 'MATCH')], result['owned_data']
+    wide = p / 'pick_align4.s'
+    wide.write_text(PICK_CANDIDATE.replace('\t.align\t3\n\t.type\tmsg', '\t.align\t4\n\t.type\tmsg'))
+    run('asm:symbol_aligned_16', ref, obj, 'pick', 2, ranges(*PICK_RANGES), asm=wide,
+        error='breaks the symbol alignment 16')
+    # One range over msg and the unnamed table: the table's target lies in no named symbol.
+    run('asm:unnamed_target_in_range', ref, obj, 'pick', 2,
+        ranges(dict(offset=0, size=0x18, address='0x300008')), asm=asm, error='breaks the section alignment 16')
+
+
 BOBJCONT = {'section_ranges': {'.rodata': [
     {'offset': '0x0', 'size': '0x10', 'address': '0x3aee40'},
     {'offset': '0x10', 'size': '0x14', 'address': '0x3aee70'}]}}
@@ -272,4 +336,5 @@ def part2(p):
 with tempfile.TemporaryDirectory(prefix='dw2-section-ranges-') as temporary:
     part1(Path(temporary))
     part2(Path(temporary))
+    part3(Path(temporary))
 print(json.dumps({'passed': len(passed), 'tests': passed}, indent=1))
