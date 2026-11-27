@@ -12,6 +12,7 @@ typedef struct {char pad[64];float direction[4],position[4];} Frame;
 typedef struct {char pad[80];Frame frame;} Unit;
 extern Clear3 *cl3buf;
 extern Unit *stgclear_unit;
+/* FAKEMATCH: (tag only) volatile pad_data carried unchanged from the legacy unit (slot_E210). */
 extern volatile u64 pad_data;
 extern int gGameMode;
 extern void run_frame0(Frame*),SetCameraPos(float*),SetCameraInt(float*),SetView(void),make_stage_clip_matrix(void),SetLight(void),calc_unit_matrix(void),disp_unit(void),g_set_briefing_back(void*);
