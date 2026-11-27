@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 void scenario_kanto_allies(void)
 {
@@ -17,7 +23,7 @@ void scenario_kanto_allies(void)
     }
     if (!algo_buff.flag[4]) {
         other = &group_info[1][2];
-        if (maindata.time == 18000 || maindata.army[1][other->army].contact) {
+        if (maindata.time == FR(18000) || maindata.army[1][other->army].contact) {
             algo_buff.flag[4] = 1;
             if (!check_dead_for_leader(other)) {
                 situ_push_message(88, 0, 0, other->x, other->z);
@@ -53,7 +59,7 @@ void scenario_kanto_allies(void)
                     if (!other->hidden && other->map_x == 8 && other->map_y == 3)
                         found = 1;
                 }
-                if (maindata.time >= algo_buff.time + 7200 && found) {
+                if (maindata.time >= algo_buff.time + FR(7200) && found) {
                     other = &group_info[1][0];
                     algo_buff.flag[6] = 1;
                     algo_buff.time = maindata.time;
@@ -148,7 +154,7 @@ void scenario_kanto_allies(void)
                 algo_buff.flag[13] = 1;
             } else {
                 other = group - 6;
-                if (maindata.time >= algo_buff.time + 3600) {
+                if (maindata.time >= algo_buff.time + FR(3600)) {
                     if (!(rand() & 1)) {
                         situ_push_message(272, 0, 0, 49200.0f, 14500.0f);
                         situ_push_message(259, 1, 21, 0, 0);

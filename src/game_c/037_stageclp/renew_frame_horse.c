@@ -116,12 +116,12 @@ void renew_frame_horse(RHorse *h)
     move.z = 0;
     move.w = 0;
     if (h->motion->flags & 0x80) {
-        speed = 20.0f;
+        speed = HORSE_RUN_SPEED;
         ee_vu0_sincos(h->rot.y, &s, &c);
         move.x = s * speed;
         move.z = c * speed;
     } else if (h->angle != 6.2831855f && (h->motion->flags & 0x100)) {
-        speed = 8.0f;
+        speed = HORSE_WALK_SPEED;
         ee_vu0_sincos(h->angle, &s, &c);
         move.x = s * speed;
         move.z = c * speed;

@@ -20,5 +20,6 @@
  "checkpoint112": "The guarded font reservation helper restores original 176-byte frame, digit index and magnitude registers, and complete original code through +0x148. Eight bounded checks: single-return reservation 59, guarded reservation with failed-slot exit 51 retained, block-local padding 117, flat caller body 84, separate result 238, and explicit handle pointer variants 97/86. Whole 612/616 B MISMATCH, both owned strings MATCH. Remaining font-result and handle-pointer lifetime.",
  "checkpoint140": "Exact briefing font setup and the original local box stores establish four signed window coordinates. Type the input and adjusted rectangle and preserve the original width, x, y, height store order. Identical diff at score 51, 612/616 B MISMATCH. Both owned strings MATCH. Eight bounded checks.",
  "r2_match": "set_font taken from exact set_j_bu (int coordinates, early -1 returns) behind a rect wrapper; box fields assigned x, y, width, height.",
- "bindings_us": "src/game_c/060_briefing/g_kPutNum.bindings_us.json"
+ "bindings_us": "src/game_c/060_briefing/g_kPutNum.bindings_us.json",
+ "bindings_eu": "src/game_c/060_briefing/g_kPutNum.bindings_eu.json"
 }

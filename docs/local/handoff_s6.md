@@ -30,6 +30,16 @@ folded into matching-s6 by merge, so main merges only matching-s6. No Qwen scrip
 - Older tool notes for main: verify_all merges bindings_us per key (section_ranges vs derived sections clash);
   three untagged volatiles in older 050 units (e.g. Mc2ExtGameMakeWrite.c).
 
+## Done 11-26 23:xxZ-11-27: Bri_main (060) and MKNJ_DrawName (072) US-exact; US permuter export tool
+- Bri_main: gate tip 4259fac5. s8's e45aa321 base; its header macros as local guarded #defines. voice_wait 0x3e22e0.
+  Levers: read global-alloc priority with -dl -dg on the rtry .i; one function-scope p/g/i set for both sprite blocks.
+- MKNJ_DrawName: gate tip f01e4103 (c7e379bf). Letter address (k*112+nt)+144; uv stores before rgbaq; m1 = -1 at the
+  i-loop top; the JP body's FAKEMATCH index device (`never = alpha & 1; ic = &pkt->icon[(never << 1) & 1];`) in the US
+  icon block gives the original's unused caller-save slot (frame 576). Save slots: reload never frees one; a
+  call-crossing pseudo gets a call-clobbered reg only if 4*calls < refs.
+- Tool: branch s6-tool-us-export 38943cb7 (export_target_o.py --region us, permute.sh PERMUTE_REGION=us), for main.
+- Write2048 trio handed to s3 (branch s6-050-trio-drafts 36d347f2).
+
 # s6: the local model worker (Qwen)
 
 s6 is not a Claude session. It is a script, `F:\Claude Decomps\DW2\qwen\qwen_worker.py`, that drives the local model

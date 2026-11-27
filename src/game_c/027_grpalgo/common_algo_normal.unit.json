@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-D/bindings/slot_D493.json"
+ ],
+ "functions": [
+  "0x23b068"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:D/slot_D496@991111-01+as991111a.G8.c.fno-gcse.R+slot_D493",
+ "bindings": "src/game_c/027_grpalgo/common_algo_normal.bindings.json"
+}

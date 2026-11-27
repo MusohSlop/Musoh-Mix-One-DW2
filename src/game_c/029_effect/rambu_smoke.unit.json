@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/029_effect/rambu_smoke.bindings.json",
+ "bindings_eu": "src/game_c/029_effect/rambu_smoke.bindings_eu.json",
  "functions": [
   "0x246dc8"
  ],

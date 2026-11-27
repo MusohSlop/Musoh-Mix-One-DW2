@@ -9,23 +9,36 @@
    puts 0x6468..0x6698 4 bytes higher; the gap before leader[] is 4 bytes shorter, so 0x66a8 on
    agrees again. Window text rects (bf_j_xy) hold 8 shorts in the US: x y w h col col size pitch,
    KWindowMojiSize takes (size, pitch), and KWindowPutType does not exist.
-   Units with their own BriefingBuf view define BRI_LAYOUT_ONLY to take only these macros. */
-#if DW2_REGION >= DW2_REGION_US
+   Units with their own BriefingBuf view define BRI_LAYOUT_ONLY to take only these macros.
+   SLES_500.57: the two text buffers are 256 bytes (US 160), so everything from the US 0x6460 on
+   sits 0xc0 higher (BRI_TAIL: leader[] US 0x66a8, EU 0x6768). */
+#if DW2_REGION >= DW2_REGION_EU
+#define BRI_EVENTS 3
+#define BRI_TEXT_LEN 256
+#define BRI_XY_W 8
+#define BRI_PUT_TYPE(type) ((void)0)
+#define BRI_TAIL 0xc0
+#define BRI_LOOP_Y 0x1ca /* help line y (PAL screen) */
+#elif DW2_REGION >= DW2_REGION_US
 #define BRI_EVENTS 3
 #define BRI_TEXT_LEN 160
 #define BRI_XY_W 8
 #define BRI_PUT_TYPE(type) ((void)0)
+#define BRI_TAIL 0
+#define BRI_LOOP_Y 0x190
 #else
 #define BRI_EVENTS 4
 #define BRI_TEXT_LEN 64
 #define BRI_XY_W 6
 #define BRI_PUT_TYPE(type) KWindowPutType(type)
+#define BRI_TAIL 0
+#define BRI_LOOP_Y 0x190
 #endif
 #define BRI_SHIFT ((4 - BRI_EVENTS) * 0xa0)                         /* 0x3be0..0x6370 sit this much lower */
 #define BRI_PACKET_QWC (209 - (4 - BRI_EVENTS) * 5)                 /* quadwords of one frame packet at 0x21c0 */
 #define BRI_RECT_OFS (0x63b0 - BRI_SHIFT - (4 - BRI_EVENTS) * 0x10) /* frame_rect (US 0x6300) */
 #define BRI_TEXT_OFS (BRI_RECT_OFS + BRI_EVENTS * 8 + 8)              /* first text buffer (US 0x6320) */
-#define BRI_MID (BRI_TEXT_OFS + 2 * BRI_TEXT_LEN + BRI_EVENTS * 4 - 0x6468) /* 0x6468..0x6698 move (US +4) */
+#define BRI_MID (BRI_TEXT_OFS + 2 * BRI_TEXT_LEN + BRI_EVENTS * 4 - 0x6468) /* 0x6468..0x6698 move (US +4, EU +0xc4) */
 #endif
 
 #ifndef BRI_LAYOUT_ONLY
@@ -75,7 +88,7 @@ typedef struct BriefingBuf {
     int camera_time; /* 0x668c */
     int frame_count; /* 0x6690 */
     int general_state; /* 0x6694 */
-    unsigned char gap6698[16 - BRI_MID];
+    unsigned char gap6698[16 - BRI_MID + BRI_TAIL];
     int leader[2], player, enemy_player, lines[2], menu[6];
     int old_menu[6];            /* 0x66d8 */
     int general_name[12];       /* 0x66f0 */

@@ -9,6 +9,11 @@
 #define SND_BRIEF_IOP 0x1040
 #define SND_IOP_ROUND(x) (x)
 #endif
+#if DW2_REGION >= DW2_REGION_EU
+#define SND_MOVIE_COUNT 18              /* EU: slti v0,s3,18; sMovieInfo is 144 bytes */
+#else
+#define SND_MOVIE_COUNT 17
+#endif
 typedef unsigned int U;
 typedef struct {int core;U mask;short left,right;int delay,feedback;short depthleft,depthright;} EffectAttr;
 typedef struct {U lsn,size;char name[16];unsigned char date[8];} FileInfo;
@@ -27,7 +32,7 @@ extern int g_fInitialized,g_fMonoral,g_fBgmEnable,g_fSeEnable,g_iBgmVolume,stage
 extern U g_seLocation,g_bgmLocation,uSndBatchCnt;
 extern char*pSeName,*pBgmName,*pIOPbuffer;
 extern U gBgmReq[4],snd_init_batch[];
-extern Movie sMovieInfo[17];
+extern Movie sMovieInfo[SND_MOVIE_COUNT];
 extern Bank bankData[7];
 extern const SoundFile msMenuHdFile[6], msMenuBdFile[6];
 extern SoundFile msCommonHdFile[4], msCommonBdFile[4];
@@ -53,7 +58,7 @@ int InitSnd(int mode){
   kesSndSdProcBatch(1,snd_init_batch,11);
   sceCdSearchFile(&file,pSeName);g_seLocation=file.lsn;
   sceCdSearchFile(&file,pBgmName);g_bgmLocation=file.lsn;
-  for(i=0;i<17;i++){if(!sceCdSearchFile(&file,sMovieInfo[i].id.name))break;sMovieInfo[i].id.lsn=file.lsn;sMovieInfo[i].size=file.size;}
+  for(i=0;i<SND_MOVIE_COUNT;i++){if(!sceCdSearchFile(&file,sMovieInfo[i].id.name))break;sMovieInfo[i].id.lsn=file.lsn;sMovieInfo[i].size=file.size;}
   g_fInitialized=1;
  }else{kSndWrapSetMasterVolume(0);uSndBatchCnt=0;gBgmReq[0]=0;koeiAdsStop(1);msSeAllOff();}
  g_fMonoral=0;g_fBgmEnable=1;g_fSeEnable=1;g_iBgmVolume=0;

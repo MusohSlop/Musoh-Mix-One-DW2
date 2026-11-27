@@ -22,5 +22,6 @@
  "state": "exact",
  "migrated_from": "legacy:C/slot_C101@990721+as991111.G8.c.R+slot_C101",
  "bindings": "src/game_c/047_option/OBGMTestPlayingKPuts.bindings.json",
+ "bindings_eu": "src/game_c/047_option/OBGMTestPlayingKPuts.bindings_eu.json",
  "bindings_us": "src/game_c/047_option/OBGMTestPlayingKPuts.bindings_us.json"
 }

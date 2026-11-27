@@ -21,8 +21,8 @@ int SetFallenMobj(Mobj *object)
     }
     if (!stop && cobj->u.pos[1] + object->vel[1] + 40.0f < height) {
         object->vel[1] += 0.535529125;
-        gobj->rot[0] += -object->vel[2] * 0.10471975058317184f * 0.05;
-        gobj->rot[2] += object->vel[0] * 0.10471975058317184f * 0.05;
+        gobj->rot[0] += -object->vel[2] * MOBCON_HZ(0.10471975058317184f, 0.12566371262073517f) * 0.05;
+        gobj->rot[2] += object->vel[0] * MOBCON_HZ(0.10471975058317184f, 0.12566371262073517f) * 0.05;
         ClampVectorRot(gobj->rot);
         ee_vadd_xyzw(gobj->pos, gobj->pos, object->vel);
         ee_vadd_xyzw(cobj->u.pos, cobj->u.pos, object->vel);
@@ -33,7 +33,7 @@ int SetFallenMobj(Mobj *object)
     }
     effect_smoke(gobj->pos, 166, 153, 134, 160, 80.0f);
     object->phase = 0;
-    object->timer = (rand() % 6) * 60 + 180;
+    object->timer = (rand() % 6) * MOBCON_HZ(60, 50) + MOBCON_HZ(180, 150);
     object->vel[0] = 0.0f;
     object->vel[1] = 0.0f;
     object->vel[2] = 0.0f;

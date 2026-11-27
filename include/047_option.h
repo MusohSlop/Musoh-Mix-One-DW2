@@ -5,21 +5,54 @@
    are "free" at 128 instead of 256. Units that keep their own ocp struct include this part alone
    with OC_REGION_ONLY defined. */
 #include "region.h"
+/* Europe (SLES_500.57, made from the US build): the two KPuts packet frames at 0x140 hold 1150 packets of 0x90
+   bytes instead of 754, and so does the message pool at 0x394cc (US offset), so every field after frame 0 moves:
+   OC_OFS maps a US offset to this region's (frame 1 by 0xdec0, the rest by 0x1bd80, after the pool by 0x25200). */
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_PACKETS    1150
+#define OC_POOL_SPLIT 126       /* OMsg2Vifgt: first message of the general pool range */
+#define OC_OFS(o) ((o) >= 0x4af8c ? (o) + 0x25200 : (o) >= 0x35180 ? (o) + 0x1bd80 : (o) >= 0x1a960 ? (o) + 0xdec0 : (o))
+#define OC_SECTOR     0xe4e6    /* disc sector base of the option files (OptionGrpRead, Optionsec_read) */
+#define OC_ADVICE_Y6  384       /* OptionAdviceStandard window y on page 6 */
+#define OC_ADVICE_Y   458       /* OptionAdviceStandard window y on the other pages */
+#define OC_MC_ERIA_ARGS 0, 0, 16, 20, 200, 84, 420, 64, 196, 236
+#define OC_BGM_Y      176       /* OBGMTestKPutsEria window y (PAL screen) */
+#define OC_FR(n)      ((n) * 5 / 6)   /* a 60 Hz frame count at 50 Hz */
+#elif DW2_REGION >= DW2_REGION_US
+#define OC_PACKETS    754
+#define OC_POOL_SPLIT 114
+#define OC_OFS(o)     (o)
+#define OC_SECTOR     0xec7d
+#define OC_ADVICE_Y6  336
+#define OC_ADVICE_Y   400
+#define OC_MC_ERIA_ARGS 0, 0, 16, 20, 200, 64, 420, 64, 196, 236   /* MC2_MOJI_PITCH, MC2_WIN_X, MC2_WIN_W */
+#define OC_BGM_Y      164
+#define OC_FR(n)      (n)
+#else
+#define OC_PACKETS    754
+#define OC_POOL_SPLIT 114
+#define OC_OFS(o)     (o)
+#define OC_SECTOR     0xed5f
+#define OC_ADVICE_Y6  336
+#define OC_ADVICE_Y   400
+#define OC_MC_ERIA_ARGS 0, 0, 16, 300, 64, 320, 64, 196, 236
+#define OC_BGM_Y      164
+#define OC_FR(n)      (n)
+#endif
+#define OC_FRAME_SIZE (OC_PACKETS * 0x90)   /* one KPuts packet frame: 0x1a820 in Japan and the US */
 #if DW2_REGION >= DW2_REGION_US
 #define OC_TEXT_COUNT 41
 #define OC_GROW       0x78
 #define OC_NO_TEXT    128
-#define OC_ALLOC_SIZE 0x4aff0
+#define OC_ALLOC_SIZE OC_OFS(0x4aff0)
 #define OC_RECORD_PARAMS int, int, int   /* category, row, column: the records page is 10 x 4 */
 #define OC_ADVICE_X   16        /* OptionAdviceStandard window x */
-#define OC_SECTOR     0xec7d    /* disc sector base of the option files (OptionGrpRead, Optionsec_read) */
 #define OC_BGM_TITLE  39        /* bgmtest_title row length */
 #define OC_BGM_TEXT   64        /* OBGMTestPlayingKPuts line buffer */
 #define OC_MOJI_PARAMS int, int /* KWindowMojiSize takes a second argument */
 #define OC_MOJI_SIZE(us, size) KWindowMojiSize(us, size)
 #define OC_MC_STATE_END 105     /* = MC2_STATE_END (050_memcard.h) */
 #define OC_MC_ERIA_PARAMS int, int, int, int, int, int, int, int, int, int
-#define OC_MC_ERIA_ARGS 0, 0, 16, 20, 200, 64, 420, 64, 196, 236   /* MC2_MOJI_PITCH, MC2_WIN_X, MC2_WIN_W */
 #else
 #define OC_TEXT_COUNT 11
 #define OC_GROW       0
@@ -27,14 +60,12 @@
 #define OC_ALLOC_SIZE 0x4af80
 #define OC_RECORD_PARAMS int, int        /* category, row */
 #define OC_ADVICE_X   0
-#define OC_SECTOR     0xed5f
 #define OC_BGM_TITLE  23
 #define OC_BGM_TEXT   48
 #define OC_MOJI_PARAMS int
 #define OC_MOJI_SIZE(us, size) KWindowMojiSize(size)
 #define OC_MC_STATE_END 81
 #define OC_MC_ERIA_PARAMS int, int, int, int, int, int, int, int, int
-#define OC_MC_ERIA_ARGS 0, 0, 16, 300, 64, 320, 64, 196, 236
 #endif
 #define OC_TEXT_STAGE (OC_TEXT_COUNT - 1)   /* last handle: the stage name on the records page */
 #endif
@@ -54,7 +85,7 @@ typedef unsigned int u32;
 typedef unsigned long long u64;
 
 extern u8 *ocp;
-#define OC(type, offset) (*(type *)(ocp + (offset)))
+#define OC(type, offset) (*(type *)(ocp + OC_OFS(offset)))
 
 #define OC_TICKS      0x38d74   /* int: frame counter, incremented by every loop */
 #define OC_ENDED      0x38d70   /* int */
@@ -63,7 +94,7 @@ extern u8 *ocp;
 #define OC_DIRTY      0x38dc4   /* u32: redraw state, kept to 4 bits */
 #define OC_TEXT       0x38dcc   /* int[OC_TEXT_COUNT]: KPuts handles */
 #define OC_ABORT      (0x38ee8 + OC_GROW)   /* int: soft-reset abort flag */
-typedef struct { u8 pad[OC_TEXT]; int text[OC_TEXT_COUNT]; } OcTextArea;
+typedef struct { u8 pad[OC_OFS(OC_TEXT)]; int text[OC_TEXT_COUNT]; } OcTextArea;
 #define OC_TEXTS(i)   (((OcTextArea *)ocp)->text[i])
 
 typedef struct {
