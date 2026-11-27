@@ -1,6 +1,6 @@
 #include "054_charsel.h"
 typedef unsigned char u8;
-typedef struct { u8 pad[31360];int cursor[4];u8 pad2[48];int mode; } Selection;
+typedef struct { u8 pad[CSEL_VEC_OFS];int cursor[4];u8 pad2[48];int mode; } Selection;
 extern Selection *csel_buff;
 extern short cs_ps_cursor[6][4];
 extern void g_ivector_SetInitData(void *,void *,int);
