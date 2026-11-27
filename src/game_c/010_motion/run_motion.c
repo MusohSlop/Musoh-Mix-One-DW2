@@ -13,7 +13,9 @@ typedef struct RunMotionModel {
 
 typedef struct MotionPlayer {
     float frame;                /* 0x00 */
-    unsigned char pad4[0x20];
+    unsigned char pad4[4];
+    float step;                 /* 0x08 EU: frames per tick, read by the interpolation */
+    unsigned char padc[0x18];
     int *flags;                 /* 0x24 */
     unsigned char pad28[8];
     int *data;                  /* 0x30 */
@@ -28,6 +30,9 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
 {
     int done, first, last, flag, interpolated;
     float frame;
+#if DW2_REGION >= DW2_REGION_EU
+    float player_step, step;
+#endif
     int *data;
 
     if (model->custom == 0) {
@@ -42,12 +47,20 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
     frame = player->frame;
     done = 0;
     interpolated = model->interpolated;
+#if DW2_REGION >= DW2_REGION_EU
+    player_step = player->step;
+#endif
     data = player->data;
     if (frame < 0.0f) {
         if (interpolated == 0) {
             set_interpolate_motion(data, model, first, last, flag, 0.0f);
             done = 1;
         }
+#if DW2_REGION >= DW2_REGION_EU
+        step = player_step;
+        if (-frame < step)
+            step = -frame;
+#endif
         {
             int index = first;
             int component;
@@ -57,14 +70,14 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
                 float divisor;
                 for (component = 0, p = bone->rot; component < 3; p++) {
                     if ((bone->mask >> (component++ + 3)) & 1)
-                        *p += ee_div_s(p[8] - *p, -frame);
+                        *p += ee_div_s(MOTION_STEP_MUL(p[8] - *p, step), -frame);
                 }
                 component = 0;
                 divisor = -frame;
                 q = bone->trans;
                 for (; component < 3; q++) {
                     if ((bone->mask >> component++) & 1)
-                        *q += ee_div_s(q[8] - *q, divisor);
+                        *q += ee_div_s(MOTION_STEP_MUL(q[8] - *q, step), divisor);
                 }
                 bone->dirty = 0;
             }

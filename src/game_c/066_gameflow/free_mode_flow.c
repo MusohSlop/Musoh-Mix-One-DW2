@@ -38,8 +38,8 @@ int free_mode_flow(void)
                         int frames = maindata.engi_frames;
                         int secs, score;
 
-                        maindata.csec = frames % 60 * 100 / 60;
-                        secs = frames / 60;
+                        maindata.csec = GAMEFLOW_CSEC(frames);
+                        secs = frames / GAMEFLOW_FPS;
                         maindata.sec = secs % 60;
 #if DW2_REGION >= DW2_REGION_US
                         maindata.min = secs / 60;
