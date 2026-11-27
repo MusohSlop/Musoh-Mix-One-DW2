@@ -116,6 +116,10 @@ void OptionCsr23Put(int frame, int enabled)
                 int px, py;
 
                 OptionGcXYGet(frame, id, &position.x, &position.y, i == 0);
+#if DW2_REGION >= DW2_REGION_FR
+                if (command->info.half.type == 4)
+                    position.y += 6;   /* FR/DE: the type-4 cursor sits 6 lower */
+#endif
                 sprite = &ocp->packets[frame][i + 4].sprite;
                 { int x = oid[i + 4].x0 + position.x; px = i ? x + 8 : x - 28; }
                 py = oid[i + 4].y0 / gResV_div + position.y - 2;

@@ -1,6 +1,14 @@
 #include "003_system.h"
 #include "region.h"
 
+#if DW2_REGION == DW2_REGION_FR
+#define SSEL_CURRENT_OFS 13912
+#elif DW2_REGION == DW2_REGION_DE
+#define SSEL_CURRENT_OFS 13624
+#else
+#define SSEL_CURRENT_OFS 11896           /* as 054_charsel.h */
+#endif
+
 enum {
     PAD_SELECT = 0x0001,
     PAD_START = 0x0008,
@@ -28,7 +36,7 @@ enum {
 };
 
 typedef struct StageSelectWork {
-    unsigned char pad[0x2e70];
+    unsigned char pad[SSEL_CURRENT_OFS-8];
     int transition_frames;
     int previous_stage;
     int current_stage;

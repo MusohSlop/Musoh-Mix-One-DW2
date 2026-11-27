@@ -1,5 +1,12 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION == DW2_REGION_FR
+#define SA_TITLE_X 164   /* FR: title moves to x 164 */
+#elif DW2_REGION == DW2_REGION_DE
+#define SA_TITLE_X 200
+#else
+#define SA_TITLE_X 112
+#endif
 typedef struct Msg {int active,style,packet,animation[20];struct Msg*next;} Msg;
 typedef struct {int flags;Msg*head;} List;
 typedef struct {char prefix[OC_OFS(0x38d74)];int ticks,previous,menu,next,row,history[8];char gap[0xf4 + OC_GROW];int text[2],seat;char gap2[64];int abort;List list[173];char gap3[0xed4];int busy;} Option;
@@ -29,7 +36,7 @@ void OptionScreenAdjustEnd(int frame){
  {unsigned int index;for(index=0;index<8&&(command=GetCommand(&ost[6],index))->id!=76;index++)ocp->list[command->id+97].flags=0;}
  command=GetCommand(&ost[0],5);
  OptionSetAnimeCommandFade(frame,2,0,command->id+97);
- OCommandMsgSetAnime(frame,command->id+97,3,112,48,command->width-1,command->height-1);
+ OCommandMsgSetAnime(frame,command->id+97,3,SA_TITLE_X,48,command->width-1,command->height-1);
  while(ocp->list[command->id+97].head->animation[10]){
   frame=wait_vsync();if(Abort())break;
   OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);

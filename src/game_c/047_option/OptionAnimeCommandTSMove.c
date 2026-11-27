@@ -1,5 +1,11 @@
 #include "044_kanji.h"
 #include "069_setprim.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_FR
+#define OC_GW(w) ((w) * 24 >> 5)   /* FR/DE: a glyph is 24/32 of the font size wide (as 047_option.h) */
+#else
+#define OC_GW(w) (w)
+#endif
 
 typedef struct OptionAnimation {
     int active, type;
@@ -48,17 +54,17 @@ void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprit
             font_divisor = 2;
         switch (animation->type) {
         case SHRINK_GLYPH:
-            width = Kajyuu(OFontSize[LARGE_FONT] / font_divisor,
+            width = Kajyuu(OC_GW(OFontSize[LARGE_FONT]) / font_divisor,
                            animation->duration - animation->time,
-                           OFontSize[MEDIUM_FONT] / font_divisor, animation->time);
+                           OC_GW(OFontSize[MEDIUM_FONT]) / font_divisor, animation->time);
             height = Kajyuu(OFontSize[LARGE_FONT] / font_divisor,
                             animation->duration - animation->time,
                             OFontSize[MEDIUM_FONT] / font_divisor, animation->time);
             break;
         case ENLARGE_GLYPH:
-            width = Kajyuu(OFontSize[MEDIUM_FONT] / font_divisor,
+            width = Kajyuu(OC_GW(OFontSize[MEDIUM_FONT]) / font_divisor,
                            animation->duration - animation->time,
-                           OFontSize[LARGE_FONT] / font_divisor, animation->time);
+                           OC_GW(OFontSize[LARGE_FONT]) / font_divisor, animation->time);
             height = Kajyuu(OFontSize[MEDIUM_FONT] / font_divisor,
                             animation->duration - animation->time,
                             OFontSize[LARGE_FONT] / font_divisor, animation->time);
@@ -95,10 +101,20 @@ void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprit
         y = animation->y1;
         switch (animation->type) {
         case SHRINK_GLYPH:
+#if DW2_REGION >= DW2_REGION_FR
+            width = OC_GW(OFontSize[MEDIUM_FONT]) / font_divisor;
+            height = OFontSize[MEDIUM_FONT] / font_divisor;
+#else
             width = height = OFontSize[MEDIUM_FONT] / font_divisor;
+#endif
             break;
         case ENLARGE_GLYPH:
+#if DW2_REGION >= DW2_REGION_FR
+            width = OC_GW(OFontSize[LARGE_FONT]) / font_divisor;
+            height = OFontSize[LARGE_FONT] / font_divisor;
+#else
             width = height = OFontSize[LARGE_FONT] / font_divisor;
+#endif
             break;
         }
 

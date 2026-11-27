@@ -3,9 +3,9 @@
 /* Europe: the disc sectors moved (header 054_charsel.h holds the JP/US values). */
 #if DW2_REGION >= DW2_REGION_EU
 #undef SSEL_BACK_SECTOR
-#define SSEL_BACK_SECTOR 0xe2cf
+#define SSEL_BACK_SECTOR DW2_SECTOR(0xe2cf)
 #undef SSEL_NAME_SECTOR
-#define SSEL_NAME_SECTOR 0xe2be
+#define SSEL_NAME_SECTOR DW2_SECTOR(0xe2be)
 #endif
 typedef unsigned long long u64;
 typedef struct GlyphPacket { u64 words[18]; } GlyphPacket;
@@ -36,7 +36,7 @@ typedef struct Packet {
 typedef struct StageSelectWork {
  MenuPacket environment[2];
  Packet packet[2];
- GlyphPacket title[2][5], subtitle[2][6], mode[2][10];
+ GlyphPacket title[2][SSEL_TITLE_N], subtitle[2][SSEL_SUB_N], mode[2][SSEL_MODE_N];
  char font[0x190];
  int timer, previous, current, direction, frame, pad;
  u64 texture[8];
@@ -138,7 +138,7 @@ void init_stagesel(void)
     and given stack slots in the original order. */
  j=0;n=0;p=0;g=0;t=0;file=0;tim_a=0;tim_b=0;
 #endif
- ssel_buff=memalign(16,0x2ee0);
+ ssel_buff=memalign(16,0x2ee0 + 288 * (SSEL_TITLE_N + SSEL_SUB_N + SSEL_MODE_N - 21));
  FlushCache(0);
  stage_work->frame=30;
  file=sec_read(SSEL_BACK_SECTOR,0x61);FlushCache(0);tim_a=load_tim(file,0,0,0x22,0x105,0);free(file);
@@ -162,8 +162,8 @@ void init_stagesel(void)
   g_set_DefMenuEnv(&stage_work->environment[i]);
 #if DW2_REGION >= DW2_REGION_EU
   /* Europe: the titles use g_make_moji_vifgt2 with an explicit 32 x 32 glyph size. */
-  g_make_moji_vifgt2(stage_work->title[i][0].words,2,0x10,0x14,32,32,"STAGE",5,0x51);
-  g_make_moji_vifgt2(stage_work->subtitle[i][0].words,2,0x80,0x38,32,32,"SELECT",6,0x51);
+  g_make_moji_vifgt2(stage_work->title[i][0].words,2,0x10,0x14,SEL_TITLE_SIZE,32,SSEL_TITLE_TEXT,SSEL_TITLE_N,0x51);
+  g_make_moji_vifgt2(stage_work->subtitle[i][0].words,2,SEL_SUB_X,0x38,SEL_TITLE_SIZE,32,SEL_SUB_TEXT,SSEL_SUB_N,0x51);
 #else
   g_make_moji_vifgt(stage_work->title[i][0].words,2,0x10,0x14,"STAGE",5,0x51);
   g_make_moji_vifgt(stage_work->subtitle[i][0].words,2,0x80,0x38,"SELECT",6,0x51);
