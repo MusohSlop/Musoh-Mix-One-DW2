@@ -1,0 +1,8 @@
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 29136
+  }
+ }
+}

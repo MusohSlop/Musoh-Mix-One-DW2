@@ -22,5 +22,7 @@
  "state": "exact",
  "migrated_from": "legacy:D/slot_D58@990721+as991111.G8.c.R+slot_D58",
  "bindings": "src/game_c/058_mobcon/SetBridge.bindings.json",
- "bindings_eu": "src/game_c/058_mobcon/SetBridge.bindings_eu.json"
+ "bindings_eu": "src/game_c/058_mobcon/SetBridge.bindings_eu.json",
+ "bindings_de": "src/game_c/058_mobcon/SetBridge.bindings_de.json",
+ "bindings_fr": "src/game_c/058_mobcon/SetBridge.bindings_fr.json"
 }

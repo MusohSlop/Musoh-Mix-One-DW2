@@ -18,5 +18,11 @@
  "state": "exact",
  "functions_eu": [
   "0x2ca3f0"
+ ],
+ "functions_fr": [
+  "0x2ca670"
+ ],
+ "functions_de": [
+  "0x2ca590"
  ]
 }

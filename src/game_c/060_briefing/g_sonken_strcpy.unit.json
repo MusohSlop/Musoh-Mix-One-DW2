@@ -23,5 +23,7 @@
  "migrated_from": "legacy:E/slot_E220@990721+as991111a.G8.c.R+slot_A203_bindings",
  "bindings": "src/game_c/060_briefing/g_sonken_strcpy.bindings.json",
  "bindings_us": "src/game_c/060_briefing/g_sonken_strcpy.bindings_us.json",
- "bindings_eu": "src/game_c/060_briefing/g_sonken_strcpy.bindings_eu.json"
+ "bindings_eu": "src/game_c/060_briefing/g_sonken_strcpy.bindings_eu.json",
+ "bindings_de": "src/game_c/060_briefing/g_sonken_strcpy.bindings_de.json",
+ "bindings_fr": "src/game_c/060_briefing/g_sonken_strcpy.bindings_fr.json"
 }

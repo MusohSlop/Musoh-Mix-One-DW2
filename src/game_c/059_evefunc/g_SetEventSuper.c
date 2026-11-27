@@ -75,10 +75,16 @@ void g_SetEventSuper(int no, int mode, int group, int range, int chara, int fade
         _sMotEveData.plcon_on[0] = 1;
         memcpy(buffer, text, length);
         buffer[length] = 0;
+#if DW2_REGION >= DW2_REGION_FR
+        KWindowMojiSize(13, 24);
+        KWindowPos(16, 432);
+#else
         if ((length - 2) * 16 < 624) {
             KWindowMojiSize(16, 28);
         }
-#if DW2_REGION >= DW2_REGION_EU
+#endif
+#if DW2_REGION >= DW2_REGION_FR
+#elif DW2_REGION >= DW2_REGION_EU
         KWindowPos(16, 416);
 #else
         KWindowPos(16, 352);

@@ -1,5 +1,15 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION == DW2_REGION_FR
+#define STGTL_SEC_BG 0xf1b8
+#define STGTL_SEC_FONT 0xf0e8
+#define STGTL_BG_TEX 47
+#define STGTL_BG_CLUT 1
+#elif DW2_REGION == DW2_REGION_DE
+#define STGTL_SEC_BG 0xf0d0
+#define STGTL_SEC_FONT 0xf000
+#define STGTL_BG_TEX 47
+#define STGTL_BG_CLUT 1
+#elif DW2_REGION >= DW2_REGION_EU
 #define STGTL_SEC_BG 0xe28c
 #define STGTL_SEC_FONT 0xe1bc
 #define STGTL_BG_TEX 47

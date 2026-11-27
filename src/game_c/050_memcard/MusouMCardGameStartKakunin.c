@@ -42,7 +42,17 @@ static __inline__ int GameStartResult(void)
     return Mc2Data.result;
 }
 
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION == DW2_REGION_FR /* French: 0xb2 is e-acute in the font */
+#define KAKUNIN_TEXT "M\262moire libre insuffisante sur la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2). Dynasty Warriors II utilise %d Ko de m\262moire libre pour l'enregistrement."
+#define KAKUNIN_PROMPT "Voulez-vous commencer ?"
+#define KAKUNIN_WIN_H 110
+#define KAKUNIN_WIN_Y 116
+#elif DW2_REGION == DW2_REGION_DE /* German: '|' is u-umlaut, '}' o-umlaut in the font */
+#define KAKUNIN_TEXT "Auf der Memory Card (8MB) (f|r PlayStation 2) ist nicht gen|gend Speicherplatz verf|gbar. F|r Dynasty Warriors II wird %d KB verf|gbarer Speicherplatz ben}tigt."
+#define KAKUNIN_PROMPT "M}chten Sie beginnen?"
+#define KAKUNIN_WIN_H 110
+#define KAKUNIN_WIN_Y 116
+#elif DW2_REGION >= DW2_REGION_EU
 #define KAKUNIN_TEXT "There is insufficient free memory on the Memory Card (8MB) (for PlayStation 2). Dynasty Warriors II requires %d KB of free memory to save."
 #define KAKUNIN_PROMPT "Will you begin?"
 #define KAKUNIN_WIN_H 110 /* EU: smaller window, 14/22 glyphs */

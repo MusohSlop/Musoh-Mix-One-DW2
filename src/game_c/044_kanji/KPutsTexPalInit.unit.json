@@ -22,5 +22,6 @@
  "state": "exact",
  "migrated_from": "legacy:B/slot_B_palinit@991111+as991111.G8.c.R+slot_B_palinit_bindings",
  "bindings": "src/game_c/044_kanji/KPutsTexPalInit.bindings.json",
- "eu_s3c": "EU arm: sec_read(0xe92d,33), result of load_tim_to_adr stored to KanjiTex0"
+ "eu_s3c": "EU arm: sec_read(0xe92d,33), result of load_tim_to_adr stored to KanjiTex0",
+ "frde_s3": "FR/DE: disc sectors FRDE_SEC(n) = n + 0xf2c (FR), + 0xe44 (DE)"
 }

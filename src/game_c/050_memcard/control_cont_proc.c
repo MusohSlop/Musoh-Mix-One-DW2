@@ -42,7 +42,21 @@ extern int Kajyuu(int, int, int, int);
 #endif
 /* Defined after control_cont_proc: the original puts this string 8 bytes before the 16-aligned jump
    table (the bytes before it are MCardInitGame2048's table in the whole TU). */
-static const char save_msg[15];
+#if DW2_REGION >= DW2_REGION_FR /* France, Germany: 12x16 continue text */
+#define CONT_MOJI_SIZE 12
+#define CONT_MOJI_PITCH 16
+#else
+#define CONT_MOJI_SIZE 14
+#define CONT_MOJI_PITCH 20
+#endif
+#if DW2_REGION == DW2_REGION_FR
+#define SAVE_MSG_LEN 14
+#elif DW2_REGION == DW2_REGION_DE
+#define SAVE_MSG_LEN 23
+#else
+#define SAVE_MSG_LEN 15
+#endif
+static const char save_msg[SAVE_MSG_LEN];
 
 int control_cont_proc(void)
 {
@@ -86,8 +100,8 @@ int control_cont_proc(void)
             continue_sno = KPutsSeatXYWHT(16, CONT_SEAT_Y, 608, 132, 0);
             KWindowBCol(0);
             Mc2Data.language = 0;
-            Mc2Data.moji_size = 14;
-            Mc2Data.moji_pitch = 20;
+            Mc2Data.moji_size = CONT_MOJI_SIZE;
+            Mc2Data.moji_pitch = CONT_MOJI_PITCH;
             Mc2Data.win_x = 32;
             Mc2Data.win_y = CONT_WIN_Y;
             Mc2Data.win_w = 576;
@@ -211,5 +225,11 @@ int control_cont_proc(void)
     return 0;
 }
 
-static const char save_msg[15] = "Will you Save?";
+#if DW2_REGION == DW2_REGION_FR
+static const char save_msg[SAVE_MSG_LEN] = "Enregistrer ?";
+#elif DW2_REGION == DW2_REGION_DE
+static const char save_msg[SAVE_MSG_LEN] = "M}chten Sie speichern?"; /* '}' is o-umlaut in the font */
+#else
+static const char save_msg[SAVE_MSG_LEN] = "Will you Save?";
+#endif
 #endif

@@ -143,10 +143,12 @@ void set_motion_effect(FrameUnit *u)
 
 #if DW2_REGION >= DW2_REGION_EU
         a = f->animation;
-        bone = DW2_FRAMES(a->voice_frame);
-        if (bone <= 0)
-            bone = 1;
-        if (SME_NOW(f) == bone) {
+        /* the voice frame target is kept in ch (set again below) and the sound frame target in se:
+           Europe's register choice (f in s2, targets in s1) needs both as function-scope variables */
+        ch = DW2_FRAMES(a->voice_frame);
+        if (ch <= 0)
+            ch = 1;
+        if (SME_NOW(f) == ch) {
 #else
         if (fptosi(f->current) == (bone = (a = f->animation)->voice_frame)) {
 #endif

@@ -61,5 +61,7 @@
   "bindings_us": "src/game_c/044_kanji/KMakeSp.bindings_us.json",
   "bindings_eu": "src/game_c/044_kanji/KMakeSp.bindings_eu.json",
   "s2_r131_us": "US MATCH 0x25c808 (plain C, s2 11-26): a different function in the US build (one ASCII glyph from the 12-byte cell table gAsciiCell at 0x36d010, index c - 32), body under DW2_REGION >= US. Needed the US kc layout fix (entry[128] x 24 B at 0x27268, sprite[544] x 32 B at 0x27e68), i = c - 32 as its own variable (else fold distributes the -32 into the base), and x = cell.u; x += 1 (a new pseudo would let cse fold the +22 into +23).",
-  "eu_s3a": "EU arm: TEX0 tbw 8 / tw 9 (512-wide sheet); 8-bit cell index i = (u8)(c-32) <= 93 ? c-32 : c-83; UV stores v0.u, v1.v=v0.v, v2.u, then the u1/v1 chains (sched order); bindings_eu gAsciiCell 0x370910"
+  "eu_s3a": "EU arm: TEX0 tbw 8 / tw 9 (512-wide sheet); 8-bit cell index i = (u8)(c-32) <= 93 ? c-32 : c-83; UV stores v0.u, v1.v=v0.v, v2.u, then the u1/v1 chains (sched order); bindings_eu gAsciiCell 0x370910",
+  "bindings_fr": "src/game_c/044_kanji/KMakeSp.bindings_fr.json",
+  "bindings_de": "src/game_c/044_kanji/KMakeSp.bindings_de.json"
 }

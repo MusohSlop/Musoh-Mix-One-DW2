@@ -1,11 +1,24 @@
 {
-  "compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"],
-  "check": ["--relocate"],
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
   "bindings": "src/game_c/004_view/ShiftOfView_Target.bindings.json",
   "bindings_eu": "src/game_c/004_view/ShiftOfView_Target.bindings_eu.json",
-  "functions": ["0x2085a8"],
+  "functions": [
+    "0x2085a8"
+  ],
   "tier": "exact-macro",
   "state": "exact",
   "migrated_from": "sdk:slot-C/C302_check.json",
-  "eu_s3": "EU: ShiftOfView rate 0.18450184 (US 2/13); moved from the SDK-assisted unit for the region guard; bindings_eu .lit4 536"
+  "eu_s3": "EU: ShiftOfView rate 0.18450184 (US 2/13); moved from the SDK-assisted unit for the region guard; bindings_eu .lit4 536",
+  "bindings_fr": "src/game_c/004_view/ShiftOfView_Target.bindings_fr.json",
+  "bindings_de": "src/game_c/004_view/ShiftOfView_Target.bindings_de.json"
 }

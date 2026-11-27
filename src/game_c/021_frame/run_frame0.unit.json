@@ -12,6 +12,8 @@
   ],
   "bindings": "src/game_c/021_frame/run_frame0.bindings.json",
   "bindings_eu": "src/game_c/021_frame/run_frame0.bindings_eu.json",
+  "bindings_de": "src/game_c/021_frame/run_frame0.bindings_de.json",
+  "bindings_fr": "src/game_c/021_frame/run_frame0.bindings_fr.json",
   "functions": [
     "0x22c680"
   ],

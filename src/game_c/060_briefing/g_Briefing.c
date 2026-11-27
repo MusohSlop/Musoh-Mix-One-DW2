@@ -9,21 +9,21 @@ extern int NowBgmVolumGet(void),Bri_main(void);
 int g_Briefing(void) {
     int result,volume;
     Bri_init();volume=NowBgmVolumGet();
-    *(int*)(brbuf+27232+BRI_TAIL)=volume;*(int*)(brbuf+27236+BRI_TAIL)=volume/2;
-    if(!*(int*)(brbuf+26136+BRI_MID)) {kSndWrapBGMplay(13,-1);wait_vsync();ReadMainGameData();StartSectorReadList();}
+    *(int*)(brbuf+27232+BRI_TAIL+BRI_BASE)=volume;*(int*)(brbuf+27236+BRI_TAIL+BRI_BASE)=volume/2;
+    if(!*(int*)(brbuf+26136+BRI_MID+BRI_BASE)) {kSndWrapBGMplay(13,-1);wait_vsync();ReadMainGameData();StartSectorReadList();}
     else kSndWrapBGMvolume(volume/2);
     do {result=Bri_main();}while(!result);
-    if(!*(int*)(brbuf+26136+BRI_MID)) {
+    if(!*(int*)(brbuf+26136+BRI_MID+BRI_BASE)) {
         if(result==3)StopSectorReadList();else WaitSectorReadList();
         kSndWrapBGMstop();
-    }else kSndWrapBGMvolume(*(int*)(brbuf+27232+BRI_TAIL));
+    }else kSndWrapBGMvolume(*(int*)(brbuf+27232+BRI_TAIL+BRI_BASE));
     kSndWrapFlush(1);
-    if(!*(int*)(brbuf+26136+BRI_MID)){
+    if(!*(int*)(brbuf+26136+BRI_MID+BRI_BASE)){
 #if DW2_REGION >= DW2_REGION_EU
         g_kPutsLoopClear();
 #endif
-        g_exit_font_moji(brbuf+16064-BRI_SHIFT,1);
+        g_exit_font_moji(brbuf+16064-BRI_SHIFT+BRI_BASE,1);
     }
-    else g_exit_font_moji(brbuf+16064-BRI_SHIFT,0);
+    else g_exit_font_moji(brbuf+16064-BRI_SHIFT+BRI_BASE,0);
     free(brbuf);brbuf=0;return result!=3;
 }

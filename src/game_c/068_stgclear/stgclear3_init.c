@@ -9,7 +9,14 @@ typedef struct { int handles[50], used[50]; } FontSlots;
 #else
 #define STG_TEXT_N 64
 #endif
-#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64)
+/* Germany: each mode-text buffer is 1728 bytes (1440 elsewhere), so later members move 576 bytes. */
+#if DW2_REGION == DW2_REGION_DE
+#define STG_MODE_N 1728
+#else
+#define STG_MODE_N 1440
+#endif
+#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64 + 2 * (STG_MODE_N - 1440))
+#define STG_AFTER_MODES(o) ((o) + 2 * (STG_MODE_N - 1440))
 #if DW2_REGION >= DW2_REGION_US
 typedef union { short v[STG_XY_W]; u64 words64[2]; } Cl3Pos;
 #else
@@ -17,7 +24,7 @@ typedef union { short v[STG_XY_W]; unsigned int words[3]; } Cl3Pos;
 #endif
 struct Cl3Packet { char vif[16]; u64 tag[2]; char background[160]; };
 struct Clear3 {
-    char modes[2][1440], env[2][144];
+    char modes[2][STG_MODE_N], env[2][144];
     struct Cl3Packet packets[2];
     char backs[2][112];
     FontSlots font;

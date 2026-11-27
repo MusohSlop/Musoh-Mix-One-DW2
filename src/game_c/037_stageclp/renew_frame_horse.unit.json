@@ -10,7 +10,8 @@
  "check": [
   "--relocate"
  ],
- "bindings": "src/game_c/037_stageclp/renew_frame_horse.bindings.json", "bindings_eu": "src/game_c/037_stageclp/renew_frame_horse.bindings_eu.json",
+ "bindings": "src/game_c/037_stageclp/renew_frame_horse.bindings.json",
+ "bindings_eu": "src/game_c/037_stageclp/renew_frame_horse.bindings_eu.json",
  "functions": [
   "0x24bb68"
  ],
@@ -19,5 +20,7 @@
  "score": 0,
  "note": "B recovered the shared angle-wrap and original literal extent. The shared HorseInfo rider view and HorseFrame output fields recover the original s3 base copy, 160 B frame, save/restore, and the three rider lookups. The int normal_action return and signed-short collision mode declarations agree with the original callees. Fresh whole MISMATCH with 19 grounded relocations and the contiguous .lit4 MATCH. Shared headers and profile unchanged.",
  "record_abi": "Original input reads at 0x24bb8c\u20130x24bba0 use the same wide flag/signed axes layout as the exact actor frame. The paired HorseInput views keep the two halfword reads within their declared storage. The native HorseMotion pointer, 0x200 record stride, typed run_frame_horse and set_motion_effect_horse calls and aligned float collision buffers preserve all 1108 relocated instruction bytes, score 31 and owned 52-byte .lit4 MATCH. Eight compiler checks including baseline; the final predicate is unchanged.",
- "match_note": "Separate signed rider motion guards for 80 and 79 reproduce the original independent comparisons and shared epilogue. Pinned check.py MATCH 1104 code bytes, 19 resolved relocations and all 52 owned .lit4 bytes. The VU0 primitives, profile and shared declarations are unchanged."
+ "match_note": "Separate signed rider motion guards for 80 and 79 reproduce the original independent comparisons and shared epilogue. Pinned check.py MATCH 1104 code bytes, 19 resolved relocations and all 52 owned .lit4 bytes. The VU0 primitives, profile and shared declarations are unchanged.",
+ "bindings_fr": "src/game_c/037_stageclp/renew_frame_horse.bindings_fr.json",
+ "bindings_de": "src/game_c/037_stageclp/renew_frame_horse.bindings_de.json"
 }

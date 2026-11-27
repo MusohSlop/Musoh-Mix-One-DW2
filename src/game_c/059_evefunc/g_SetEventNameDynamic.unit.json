@@ -27,5 +27,6 @@
   "s4_r32b": "Round 2 stays 4: the USE device fixes the tie whenever never lands in a2/s3 or a stack slot (only v0 fails), but copies of fade/index into never are propagated away by cse so never takes a stack slot (+16 frame, 15). The inlined helper's p (pseudo 100, global) gets a v0 preference (prefs 2 3 6); a separate never parameter and length local move the address to v1 but swap text/length s0/s1 (19, s4 scratch helper136/sd_split_param_addr_v1_19.c). Next: make text conflict with the parameter so text gets s1.",
   "s2_r112_hZ": "hZ: MATCH (FAKEMATCH device). 4 -> 0: separate length (address prefs {3,6} -> v1) + never = *entry; text += never (v1) reused as never = length & 1; memcpy(.., length + ((never << 1) & 1)): zero-byte USE at the block head fixes the plcon_on sw / a1 tie, its two insns rank length above text (s0/s1). Entry-pointer form of g_SetEventSuper, no inline helper. Profile 990721-divnop-olddor + 991111-01-swap. Without the device 19.",
   "us_s4_r1": "US (s4 helper, 11-26): as g_SetEventName: buffer 272, plain memcpy, KWindowMojiSize(13, 24), KWindowPos(16, 296); bindings_us .sdata 1872 (0x3e22d0).",
-  "eu_s3d": "EU KWindowPos(16, 360) (PAL +64)"
+  "eu_s3d": "EU KWindowPos(16, 360) (PAL +64)",
+  "frde_s3": "FR/DE: name window y 384 (EU 360)"
 }

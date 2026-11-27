@@ -55,7 +55,7 @@ static inline int put_font_fade(FontSlots *slots,const char *text,int x,int y,in
 extern void KPutsPlconClear(int);
 static inline void clear_font(FontSlots*s,int n){if((unsigned)n<50&&s->used[n]>0){KPutsPlconClear(s->handles[n]);s->used[n]=0;}}
 /* US: 0x3be0..0x6370 sit BRI_SHIFT lower, the text block starts at BRI_TEXT_OFS and type..labels sit BRI_MID higher */
-struct Briefing{char prefix[16064-BRI_SHIFT];FontSlots font;char gap1[21008-16464];float position[1][4];char gap2[BRI_TEXT_OFS-(21024-BRI_SHIFT)];char text[26136+BRI_MID-BRI_TEXT_OFS];int type,pad1[2],variant,mode,pad2[12],line,timer,count,end,ids[2],labels[2];char gap3[27064-26236-BRI_MID+BRI_TAIL];int groups[1];};
+struct Briefing{char prefix[16064-BRI_SHIFT+BRI_BASE];FontSlots font;char gap1[21008-16464];float position[1][4];char gap2[BRI_TEXT_OFS-(21024-BRI_SHIFT)];char text[26136+BRI_MID-BRI_TEXT_OFS];int type,pad1[2],variant,mode,pad2[12],line,timer,count,end,ids[2],labels[2];char gap3[27064-26236-BRI_MID+BRI_TAIL];int groups[1];};
 extern struct Briefing*brbuf;
 /* briefing.c .sdata literals: "EOF" (0x3bc2a0) and the initialisers of sonkenJr_str/sonkenPp_str (0x3bc350/0x3bc368),
    each in its own section so that the bindings can place it at its original address (precedent: 248_eecdvd sceCdStream). */

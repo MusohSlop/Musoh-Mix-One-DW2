@@ -21,5 +21,7 @@
  "checkpoint140": "Exact briefing font setup and the original local box stores establish four signed window coordinates. Type the input and adjusted rectangle and preserve the original width, x, y, height store order. Identical diff at score 51, 612/616 B MISMATCH. Both owned strings MATCH. Eight bounded checks.",
  "r2_match": "set_font taken from exact set_j_bu (int coordinates, early -1 returns) behind a rect wrapper; box fields assigned x, y, width, height.",
  "bindings_us": "src/game_c/060_briefing/g_kPutNum.bindings_us.json",
- "bindings_eu": "src/game_c/060_briefing/g_kPutNum.bindings_eu.json"
+ "bindings_eu": "src/game_c/060_briefing/g_kPutNum.bindings_eu.json",
+ "bindings_de": "src/game_c/060_briefing/g_kPutNum.bindings_de.json",
+ "bindings_fr": "src/game_c/060_briefing/g_kPutNum.bindings_fr.json"
 }

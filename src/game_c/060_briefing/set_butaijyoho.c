@@ -45,7 +45,7 @@ static inline int font_col(FontSlots *slots,const char *text,const short *rect,i
 }
 
 #define BRI_FONT_OFS (16064 - BRI_SHIFT)
-struct Briefing{char pre[BRI_FONT_OFS];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[27244+BRI_TAIL-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int numbers[2];char gap3[8];int character;char gap4[12];int general;char gap5[20];int level,skill;};
+struct Briefing{char pre[BRI_FONT_OFS + BRI_BASE];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[27244+BRI_TAIL-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int numbers[2];char gap3[8];int character;char gap4[12];int general;char gap5[20];int level,skill;};
 extern struct Briefing*brbuf;
 extern short bf_mj_xy[][BRI_XY_W];extern char *bf_bj_moji[],*chara_name[],*general_name[],*mem_lev_skill_name[];
 extern unsigned char mem_lev_to[][3];extern char*general_char;
@@ -55,7 +55,13 @@ static inline void append(char*d,const char*s){while(*d)d++;while((*d++=*s++));}
 static inline int num_col(FontSlots*f,char*t,const short*r,int n){g_kWindowCol(r[4],r[5]);return g_kPutNum(f,t,r,n);}
 #if DW2_REGION >= DW2_REGION_US
 static char space_str[] __attribute__((section(".strings.space_str")))=" ";
+#if DW2_REGION == DW2_REGION_DE
+/* SLES_500.59: no space before the rank word after the German titles Obergeneral and Untergeneral */
+static inline int differ(const char*t,const char*s){for(;;){if(*t!=*s)return 1;if(!*t)return 0;t++;s++;}}
+#define BRI_GENERAL_SEP(t) do{if(differ(t,"Obergeneral")&&differ(t,"Untergeneral"))append(t,space_str);}while(0)
+#else
 #define BRI_GENERAL_SEP(t) append(t,space_str)
+#endif
 #else
 #define BRI_GENERAL_SEP(t) ((void)0)
 #endif

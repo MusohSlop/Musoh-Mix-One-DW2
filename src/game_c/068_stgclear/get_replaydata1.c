@@ -1,4 +1,11 @@
 #include "region.h"
+#if DW2_REGION == DW2_REGION_FR
+#define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
+#elif DW2_REGION == DW2_REGION_DE
+#define CL0_GROW 0x900 /* Germany: 2304 B larger */
+#else
+#define CL0_GROW 0
+#endif
 /* Europe runs at 50 Hz: frame counts are x5/6 there. */
 #if DW2_REGION >= DW2_REGION_EU
 #define FR(n) ((n)*5/6)
@@ -7,7 +14,7 @@
 #endif
 /* Draft from root_assist replay1_reverse.c (self-contained layout). */
 typedef float Vec[4] __attribute__((aligned(16)));typedef unsigned char u8;typedef unsigned short u16;
-struct Clear0{char prefix[0x7ab0];float matrices[54][16];Vec rotation[54],position[54];float objects[54][16],scale[54];int state,x,y,time,unknown,counts[2],replay_index[2][12],leaders[2][12],indices[2][12],ranks[2][12],opponent[2][12],stars[2][12];char gap[192];int code[2][12];char gap2[96];int direction[2][12];char gap3[96];int power[2];char gap4[16];int flags[54],models[54];};
+struct Clear0{char prefix[0x7ab0 + CL0_GROW];float matrices[54][16];Vec rotation[54],position[54];float objects[54][16],scale[54];int state,x,y,time,unknown,counts[2],replay_index[2][12],leaders[2][12],indices[2][12],ranks[2][12],opponent[2][12],stars[2][12];char gap[192];int code[2][12];char gap2[96];int direction[2][12];char gap3[96];int power[2];char gap4[16];int flags[54],models[54];};
 struct Replay{u16 health[200];u8 point[200];int group,unknown,death,leave;char tail[40];};
 struct MainData{struct Replay records[2][12];};
 struct GroupState{char prefix[4];u8 direction;char gap[11];u8 special;};

@@ -42,7 +42,11 @@ static inline int put_font(FontSlots *slots,const char *text,int x,int y,int wid
 static inline int menu_glyph(int pitch){return 336/pitch;}
 #define BRI_MENU_SIZE menu_glyph(28),22,
 #define BRI_MENU_X 484
+#if DW2_REGION == DW2_REGION_DE
+#define BRI_MENU_W 132 /* SLES_500.59: wider German menu words */
+#else
 #define BRI_MENU_W 120
+#endif
 #define BRI_MENU_SLIDE 156
 #else
 #define BRI_MENU_SIZE
@@ -50,7 +54,7 @@ static inline int menu_glyph(int pitch){return 336/pitch;}
 #define BRI_MENU_W 88
 #define BRI_MENU_SLIDE 112
 #endif
-struct Briefing{char prefix[16064 - BRI_SHIFT];FontSlots font;char gap[0x6618+BRI_MID-(16064-BRI_SHIFT+400)];int type,unknown,count,unknown2,open,unknown3,oldopen;char gap2[76];int selection_y,timer;char gap3[56-BRI_MID+BRI_TAIL];int selected[6],previous[6],menu_ids[32];};
+struct Briefing{char prefix[16064 - BRI_SHIFT + BRI_BASE];FontSlots font;char gap[0x6618+BRI_MID-(16064-BRI_SHIFT+400)];int type,unknown,count,unknown2,open,unknown3,oldopen;char gap2[76];int selection_y,timer;char gap3[56-BRI_MID+BRI_TAIL];int selected[6],previous[6],menu_ids[32];};
 extern struct Briefing*brbuf;extern const char**bf_menu[];extern void KWindowPutType(int);extern void KPutsPlconClear(int),g_kWindowCol(int,int);
 static inline void clear_font(FontSlots*slots,int index){if((unsigned)index<50&&slots->used[index]>0){KPutsPlconClear(slots->handles[index]);slots->used[index]=0;}}
 static inline int interpolate(int t,int scale,int total){return t*scale/total;}
