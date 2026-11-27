@@ -16,5 +16,6 @@
   "0x25c7e0"
  ],
  "tier": "exact",
- "state": "exact"
+ "state": "exact",
+ "eu_s3a": "EU: line width from KPutsDotStrLen(text) instead of the inline glyph loop (no gAsciiCell use, no bindings_eu)"
 }
