@@ -37,7 +37,6 @@ eu_address	symbol	size	tu	kind	diff_class	jp_address	jp_state	jp_unit	eu_result	
 0x21ce88	load_player_for_algo	348	016_comalgo.c	us-only	structural			main:src/game_c/016_comalgo/load_player_for_algo.c	todo	0x21cf70	exact	
 0x21e3e0	set_army_data	1632	016_comalgo.c	changed	operand	0x21dfb0	exact	legacy:E/slot_E245@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .lit4	0x21e508	exact	
 0x21f050	init_comalgo	2176	016_comalgo.c	changed	operand	0x21e330	exact	main:src/game_c/016_comalgo/init_comalgo.c	MISMATCH @0x1f8	0x21f178	exact	
-0x2213a0	save_comalgo	1188	016_comalgo.c	us-only	operand			main:src/game_c/016_comalgo/save_comalgo.c	todo	0x2214c8	exact	
 0x221de0	end_comalgo	596	016_comalgo.c	changed	moderate	0x220c00	exact	main:src/game_c/016_comalgo/end_comalgo.c	MISMATCH @0x14	0x221f08	exact	
 0x225ec8	set_minimap_unit_compass	844	017_minimap.c	changed	operand	0x224c80	exact-macro	main:src/game_c/017_minimap/set_minimap_unit_compass.c	INVALID LITERAL bytes differ from bound original data	0x226000	exact-macro	
 0x2266b0	set_minimap_unit	408	017_minimap.c	changed	small_edit	0x225468	exact-macro	main:src/game_c/017_minimap/set_minimap_unit.c	INVALID local section requires explicit binding: .lit4	0x2267e8	exact-macro	
@@ -175,7 +174,6 @@ eu_address	symbol	size	tu	kind	diff_class	jp_address	jp_state	jp_unit	eu_result	
 0x260f90	mojidumewx	160	044_kanji.c	us-only	structural			main:src/game_c/044_kanji/mojidumewx.c	todo	0x260e80	exact	
 0x2611f8	InitSnd	1004	045_msnd.c	changed	operand	0x260398	exact	main:src/game_c/045_msnd/InitSnd.c	MISMATCH @0x18c	0x2610b0	exact	
 0x267598	player_isolation_check_and_mes	908	046_situmes.c	changed	operand	0x266600	exact	main:src/game_c/046_situmes/player_isolation_check_and_mes.c	MISMATCH @0x118	0x267450	exact	
-0x267d38	scenario_load_stage_status	568	046_situmes.c	us-only	operand			main:src/game_c/046_situmes/scenario_load_stage_status.c	todo	0x267bf0	exact	
 0x269188	scenario_koroukan_allies	4336	046_situmes.c	changed	operand	0x267e98	exact	main:src/game_c/046_situmes/scenario_koroukan_allies.c	MISMATCH @0xf00	0x269040	exact	
 0x26aa48	scenario_kanto_allies	4780	046_situmes.c	changed	operand	0x269748	exact	main:src/game_c/046_situmes/scenario_kanto_allies.c	MISMATCH @0x1d8	0x26a900	exact	
 0x26cea0	scenario_chouhan_allies	4592	046_situmes.c	changed	small_edit	0x26bba8	exact	legacy:C/slot_C144@990721+as991111a.G8.c.R+slot_C144	MISMATCH @0x460	0x26cd58	exact	
@@ -286,8 +284,6 @@ eu_address	symbol	size	tu	kind	diff_class	jp_address	jp_state	jp_unit	eu_result	
 0x291e90	MusouMCardKPutsEria	136	050_memcard.c	changed	moderate	0x28cf28	exact	main:src/game_c/050_memcard/MusouMCardKPutsEria.c	MISMATCH @0x54	0x291d58	exact	
 0x292558	MMcSaveGame0	220	050_memcard.c	changed	operand	0x28d7d0	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x292420	exact	
 0x2926e8	MMcSaveGame2	220	050_memcard.c	changed	operand	0x28d928	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x2925b0	exact	
-0x292870	MMcSave2Game0	220	050_memcard.c	us-only	operand			main:src/game_c/050_memcard/MMcSave2Game0.c	todo	0x292738	exact	
-0x292a00	MMcSave2Game2	220	050_memcard.c	us-only	operand			main:src/game_c/050_memcard/MMcSave2Game2.c	todo	0x2928c8	exact	
 0x292ce0	MCardEndGame	188	050_memcard.c	changed	small_edit	0x28dc80	exact	main:src/game_c/050_memcard/MCardEndGame.c	MISMATCH @0x2c	0x292ba8	exact	
 0x293250	InpYNKPutsEria	184	051_inpyn.c	changed	operand	0x28e1e0	exact	legacy:C/slot_C16@991111+as991111.G8.c.R	MISMATCH @0x30	0x293110	exact	
 0x2952f8	load_farscene	308	052_farscene.c	changed	operand	0x290288	exact	legacy:E/slot_E115@990721+as991111.G8.c.R+slot_E115	MISMATCH	0x2951b8	exact	

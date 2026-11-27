@@ -37,7 +37,6 @@ eu_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x21ce88	s3	load_player_for_algo	348	016_comalgo.c	structural	main
 0x21e3e0	s3	set_army_data	1632	016_comalgo.c	operand	legacy
 0x21f050	s3	init_comalgo	2176	016_comalgo.c	operand	main
-0x2213a0	s3	save_comalgo	1188	016_comalgo.c	operand	main
 0x221de0	s3	end_comalgo	596	016_comalgo.c	moderate	main
 0x225ec8	s3	set_minimap_unit_compass	844	017_minimap.c	operand	main
 0x2266b0	s3	set_minimap_unit	408	017_minimap.c	small_edit	main
@@ -175,7 +174,6 @@ eu_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x260f90	s3	mojidumewx	160	044_kanji.c	structural	main
 0x2611f8	s8	InitSnd	1004	045_msnd.c	operand	main
 0x267598	s6	player_isolation_check_and_mes	908	046_situmes.c	operand	main
-0x267d38	s6	scenario_load_stage_status	568	046_situmes.c	operand	main
 0x269188	s6	scenario_koroukan_allies	4336	046_situmes.c	operand	main
 0x26aa48	s6	scenario_kanto_allies	4780	046_situmes.c	operand	main
 0x26cea0	s6	scenario_chouhan_allies	4592	046_situmes.c	small_edit	legacy
@@ -286,8 +284,6 @@ eu_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x291e90	s6	MusouMCardKPutsEria	136	050_memcard.c	moderate	main
 0x292558	s6	MMcSaveGame0	220	050_memcard.c	operand	legacy
 0x2926e8	s6	MMcSaveGame2	220	050_memcard.c	operand	legacy
-0x292870	s6	MMcSave2Game0	220	050_memcard.c	operand	main
-0x292a00	s6	MMcSave2Game2	220	050_memcard.c	operand	main
 0x292ce0	s6	MCardEndGame	188	050_memcard.c	small_edit	main
 0x293250	s6	InpYNKPutsEria	184	051_inpyn.c	operand	legacy
 0x2952f8	s6	load_farscene	308	052_farscene.c	operand	legacy
