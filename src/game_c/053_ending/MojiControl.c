@@ -6,6 +6,16 @@ typedef struct {char prefix[2624];unsigned handles[50];char pad[416];char *text,
 typedef struct {char prefix[2624];unsigned handles[51];char pad[420];char *text,*cursor;} EndingData;
 #endif
 extern EndingData *ecp;
+#if DW2_REGION >= DW2_REGION_EU
+/* EU: credit lines start at y 346 on the PAL screen, fade from 166 and clear at 146. */
+#define MOJI_Y 346
+#define MOJI_Y_CLEAR 146
+#define MOJI_Y_FADE 166
+#else
+#define MOJI_Y 364
+#define MOJI_Y_CLEAR 84
+#define MOJI_Y_FADE 104
+#endif
 extern void KWindowPos(int,int),KPutsPlAnimeSet2(unsigned,int,int,int,int,int,int,int,int),KPutsPlconXYGet(unsigned,int,int*,int*),KPutsPlconClear(unsigned);
 extern int KPuts(const char*);
 extern char *strcat(char*,const char*);
@@ -16,7 +26,7 @@ void MojiControl(int frame) {
  unsigned i;
  if(line<50 && frame%40==0) {
   unsigned j;
-  KWindowPos(24,364);out=buffer;*out=0;
+  KWindowPos(24,MOJI_Y);out=buffer;*out=0;
   for(j=0;j<120;j++) {
    if(*ecp->cursor=='\n') {
     if(j==0){strcat(out," ");out++;}
@@ -27,14 +37,14 @@ void MojiControl(int frame) {
   }
   *out=0;
   ecp->handles[line]=KPuts(buffer);
-  KPutsPlAnimeSet2(ecp->handles[line],10,728,0,-1,2,0,0,0);
+  KPutsPlAnimeSet2(ecp->handles[line],10,MOJI_Y*2,0,-1,2,0,0,0);
   KPutsPlAnimeSet2(ecp->handles[line],11,40,0,0,0,0,0,0);
  }
  for(i=0;i<50;i++) {
   if(ecp->handles[i]<128) {
    KPutsPlconXYGet(ecp->handles[i],0,&x,&y);
-   if(y==84){KPutsPlconClear(ecp->handles[i]);ecp->handles[i]=128;}
-   else if(y==104)KPutsPlAnimeSet2(ecp->handles[i],12,40,0,0,0,0,0,0);
+   if(y==MOJI_Y_CLEAR){KPutsPlconClear(ecp->handles[i]);ecp->handles[i]=128;}
+   else if(y==MOJI_Y_FADE)KPutsPlAnimeSet2(ecp->handles[i],12,40,0,0,0,0,0,0);
   }
  }
 }
