@@ -1,3 +1,11 @@
+
+#include "region.h"
+/* Europe (50 Hz): frame counts are x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#else
+#define FR(n) (n)
+#endif
 typedef unsigned long long U64;
 
 typedef union MotionStatus {
@@ -140,7 +148,7 @@ int check_can_action(Unit *u)
             } else {
                 u->recovery = 255;
             }
-        } else if (u->age >= u->recovery * 60) {
+        } else if (u->age >= u->recovery * FR(60)) {
             u->control = 0x401;
         }
     } else if ((unsigned short)(u->motion - 17) < 6) {
