@@ -1,6 +1,16 @@
 /* frame.c: normal_action. Rewritten from the wave-2 m2c draft on the original control flow
    (switch on the current motion through a 125-entry jump table). */
 #include "021_frame.h"
+#include "region.h"
+/* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
+   times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
+#ifndef PAL_SCALE
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
+#endif
 
 #if DW2_REGION >= DW2_REGION_EU
 #define TURN_MAX 0.20943951f   /* Europe: 12 degrees a frame (US 10) */
