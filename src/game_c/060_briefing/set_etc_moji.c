@@ -99,7 +99,7 @@ static inline int put_moji(FontSlots *slots,const char *text,int x,int y,int wid
 #define BRI_OKURI_PUT put_font
 #define BRI_OKURI_W 48
 #endif
-struct Briefing{char pre[BRI_FONT_OFS];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[BRI_TYPE_OFS-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int type;char gap3[12];int selected;char gap4[16];int line,timer,row,ended,count,handle,arrow;char gap5[27192+BRI_TAIL-(BRI_TYPE_OFS+64)];int arrowx,arrowy;};
+struct Briefing{char pre[BRI_FONT_OFS + BRI_BASE];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[BRI_TYPE_OFS-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int type;char gap3[12];int selected;char gap4[16];int line,timer,row,ended,count,handle,arrow;char gap5[27192+BRI_TAIL-(BRI_TYPE_OFS+64)];int arrowx,arrowy;};
 extern struct Briefing*brbuf;
 struct MainData{char pre[16016];unsigned char leader,stage;char gap[6];int side;};extern struct MainData maindata;
 extern char group_info[];extern int get_locus_id(void*);

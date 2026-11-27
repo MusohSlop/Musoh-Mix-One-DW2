@@ -4,7 +4,7 @@
 #include "060_briefing.h"
 #if DW2_REGION >= DW2_REGION_US
 typedef struct BriefingBuf {
-    unsigned char pad0[0x6320];
+    unsigned char pad0[0x6320 + BRI_BASE];
     char text[0x40];            /* 0x6320: help line */
     unsigned char pad6360[0x661c + BRI_TAIL - 0x6360];
     int mode6618;               /* 0x661c */
@@ -15,7 +15,7 @@ typedef struct BriefingBuf {
 } BriefingBuf;
 #else
 typedef struct BriefingBuf {
-    unsigned char pad0[0x63d8];
+    unsigned char pad0[0x63d8 + BRI_BASE];
     char text[0x40];            /* 0x63d8: help line */
     unsigned char pad6418[0x6618 - 0x6418];
     int mode6618;               /* 0x6618 */

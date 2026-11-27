@@ -2,7 +2,7 @@
 #include "060_briefing.h"
 typedef unsigned long long u64;
 typedef struct {char data[32];} VifPacket;
-typedef struct {char pad[26140+BRI_MID];int ticks;char pad2[1088-BRI_MID+BRI_TAIL];int target,start,current;} Briefing;
+typedef struct {char pad[26140+BRI_MID+BRI_BASE];int ticks;char pad2[1088-BRI_MID+BRI_TAIL];int target,start,current;} Briefing;
 extern Briefing *brbuf;
 extern VifPacket gVif1Packet[2];
 extern volatile u64 pad_data;
@@ -21,7 +21,7 @@ int Bri_fade_loop(int out) {
   int frame;
   u64 keys;
   if(menu && --menu==0 && !out) {
-   set_menu_VS(0);g_all_clear_font_moji((char*)brbuf+16064-BRI_SHIFT);set_menu_item_moji();set_menu_VS(1);
+   set_menu_VS(0);g_all_clear_font_moji((char*)brbuf+16064-BRI_SHIFT+BRI_BASE);set_menu_item_moji();set_menu_VS(1);
   }
   Bri_set();Bri_draw(1);KPutsVifTrans();kSndWrapFlush(1);
   frame=*(int*)0x70003ffc;

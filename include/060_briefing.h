@@ -34,6 +34,23 @@
 #define BRI_TAIL 0
 #define BRI_LOOP_Y 0x190
 #endif
+/* SLES_500.58 / SLES_500.59: the French and German help-line glyph packets at 0x1440 are longer (two frames of
+   19 / 17 glyphs, 0x90 bytes each, EU 11), and the German mode-name packets at 0x20 hold 12 glyphs (EU 10), so
+   everything from the EU 0x20a0 on sits BRI_BASE (0x900) higher in both. */
+#if DW2_REGION == DW2_REGION_FR
+#define BRI_MODE_GLYPHS 10
+#define BRI_LOOP_GLYPHS 19
+#elif DW2_REGION == DW2_REGION_DE
+#define BRI_MODE_GLYPHS 12
+#define BRI_LOOP_GLYPHS 17
+#else
+#define BRI_MODE_GLYPHS 10
+#define BRI_LOOP_GLYPHS 11
+#endif
+#define BRI_MODE_SIZE (BRI_MODE_GLYPHS * 0x90)                     /* g_make_mode_moji_vifgt packet per frame */
+#define BRI_LOOP_OFS (0x1440 + 2 * (BRI_MODE_SIZE - 0x5a0))        /* help-line packets, BRI_LOOP_SIZE per frame */
+#define BRI_LOOP_SIZE (BRI_LOOP_GLYPHS * 0x90)
+#define BRI_BASE (BRI_LOOP_OFS + 2 * BRI_LOOP_SIZE - 0x20a0)          /* 0x20a0 and on: 0 here, 0x900 FR/DE */
 #define BRI_SHIFT ((4 - BRI_EVENTS) * 0xa0)                         /* 0x3be0..0x6370 sit this much lower */
 #define BRI_PACKET_QWC (209 - (4 - BRI_EVENTS) * 5)                 /* quadwords of one frame packet at 0x21c0 */
 #define BRI_RECT_OFS (0x63b0 - BRI_SHIFT - (4 - BRI_EVENTS) * 0x10) /* frame_rect (US 0x6300) */
@@ -46,7 +63,7 @@
 #define DW2_060_BRIEFING_H
 /* briefing.c: pre-battle briefing screen. Only the fields used so far are named. */
 typedef struct BriefingBuf {
-    unsigned char pad0[0x62f0 - BRI_SHIFT];
+    unsigned char pad0[0x62f0 - BRI_SHIFT + BRI_BASE];
     float camera[4], target[4], saved_camera[4], saved_target[4];
     float from_camera[4], from_target[4], to_camera[4], to_target[4];
     float event_position[BRI_EVENTS][4]; /* 0x6370 (US 0x62d0) */

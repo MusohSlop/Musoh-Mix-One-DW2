@@ -61,7 +61,7 @@ typedef struct BriRect {
 } BriRect;
 
 typedef struct BriefingBuf {
-    u8 pad0[0x21c0];
+    u8 pad0[0x21c0 + BRI_BASE];
     BriPacket pk[2];                /* 0x21c0 */
     u8 pad3be0[0x3c00 - 0x3be0];
     BriGour back[2];                /* 0x3c00: 0x70 per frame */
@@ -501,7 +501,7 @@ void Bri_set(void)
         u64 c = RGBAQ(0, 0, 0, 128);
         int t = x >> 3;
 
-        g = (BriGour *)((char *)brbuf + SPR_FRAME * 0x70 + 0x3c00 - BRI_SHIFT);
+        g = (BriGour *)((char *)brbuf + SPR_FRAME * 0x70 + 0x3c00 - BRI_SHIFT + BRI_BASE);
         g->v[0].rgba = (u64)(g_get_blink(t, 64) + 16) << 16 | c;
         g->v[1].rgba = (u64)(g_get_blink(t + 32, 64) + 16) << 16 | c;
         g->v[2].rgba = (u64)(g_get_blink(t + 64, 64) + 16) << 16 | c;

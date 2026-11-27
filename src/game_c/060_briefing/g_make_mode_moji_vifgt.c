@@ -1,4 +1,11 @@
 #include "region.h"
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
+#if DW2_REGION == DW2_REGION_DE
+#define BRI_MODE_PITCH 16
+#else
+#define BRI_MODE_PITCH 20
+#endif
 #if DW2_REGION >= DW2_REGION_US
 #define BRI_MODE_VS 7
 #else
@@ -9,7 +16,12 @@ typedef struct {char header[32];u64 texture,registers;char rest[96];} FontPacket
 extern int OFontSize[3];extern u64 (*gulClutData)[4];
 extern int g_strlen2(const char*);
 extern void FlushCache(int),OMakeMsgVifgt(unsigned char,void*,int,int,int,int);
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION == DW2_REGION_DE
+/* SLES_500.59: twelve 16x20 cells (German mode names are longer; 060_briefing.h BRI_MODE_GLYPHS) */
+extern void OMakeMsgVifgt2(unsigned char,void*,int,int,int,int,int);
+#define BRI_MOJI(ch,packet,font,x,y) OMakeMsgVifgt2(ch,packet,16,20,font,x,y)
+#define BRI_MOJI_PITCH(font) 16
+#elif DW2_REGION >= DW2_REGION_EU
 /* SLES_500.57: 20x20 cells through OMakeMsgVifgt2 (width, height, font, x, y) */
 extern void OMakeMsgVifgt2(unsigned char,void*,int,int,int,int,int);
 #define BRI_MOJI(ch,packet,font,x,y) OMakeMsgVifgt2(ch,packet,20,20,font,x,y)
@@ -37,7 +49,7 @@ extern char *mode_moji[];
 void g_make_mode_moji_vifgt(u64 *packet) {
     const char *text;
     int mode=maindata.game_mode==BRI_MODE_VS;
-    int x=624-g_strlen2(mode_moji[mode])*20;
+    int x=624-g_strlen2(mode_moji[mode])*BRI_MODE_PITCH;
     text=mode_moji[mode];
-    make_moji(packet,1,x,20,text,10,81);
+    make_moji(packet,1,x,20,text,BRI_MODE_GLYPHS,81);
 }

@@ -2,7 +2,7 @@
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
 typedef struct BriefingBuf {
-    unsigned char pad0[0x6468 + BRI_MID];
+    unsigned char pad0[0x6468 + BRI_MID + BRI_BASE];
     float gen_alpha[24];        /* 0x6468: per-general marker alpha */
     float obj_alpha[30];        /* 0x64c8 */
     unsigned char pad6540[0x6674 - 0x6540];
