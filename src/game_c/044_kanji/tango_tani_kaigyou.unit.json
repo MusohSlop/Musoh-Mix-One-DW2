@@ -19,5 +19,9 @@
  "state": "exact",
  "us_only": "US-only: word-wrap test. MATCH needs len = 0 before s = text, an if(*text ...) for(;;) loop with the exit tests as break at the bottom, int m = kc.moji_w inside the glyph-width branch (22 hoisted before 12), and a FAKEMATCH zero-byte asm input on text and s before the return (easm profile) for the s2/s3 allocation.",
  "bindings_us": "src/game_c/044_kanji/tango_tani_kaigyou.bindings_us.json",
- "bindings_eu": "src/game_c/044_kanji/tango_tani_kaigyou.bindings_eu.json"
+ "bindings_eu": "src/game_c/044_kanji/tango_tani_kaigyou.bindings_eu.json",
+ "functions_eu": [
+  "0x25ce18"
+ ],
+ "eu_s3a": "EU arm: 8-bit glyph test as in mojidumewx, GlyphAdvance(short c); two separate s == text tests (no asm device needed)"
 }
