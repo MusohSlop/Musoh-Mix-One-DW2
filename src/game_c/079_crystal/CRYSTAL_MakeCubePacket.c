@@ -1,6 +1,18 @@
 #include "ee_macros.h"
 #include "247_libvu0.h"
 #include "069_setprim.h"
+#include "region.h"
+
+/* the screen-space bottom clamp and y centre: Europe's PAL frame is 40 lines taller */
+#if DW2_REGION >= DW2_REGION_EU
+#define CUBE_Y_MAX 255.0f
+#define CUBE_Y_CENTER 128.0f
+#define CUBE_Y_LIMIT 254
+#else
+#define CUBE_Y_MAX 215.0f
+#define CUBE_Y_CENTER 108.0f
+#define CUBE_Y_LIMIT 214
+#endif
 /* crystal.c: CRYSTAL_MakeCubePacket - per face: lighting, screen projection and the
    GS packet (local->local transfer of the work buffer area + textured strip). */
 typedef unsigned long long U64;
@@ -138,14 +150,14 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         bbox[0] = 639.0f;
         trxpos = &pkt->transfer_position;
         trxreg = &pkt->transfer_size;
-        bbox[1] = 215.0f;
+        bbox[1] = CUBE_Y_MAX;
         bbox[2] = 0.0f;
         bbox[3] = 0.0f;
         for (v = 0; v < 4; v++) {
             sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[CrystalCubeFace[face][v]]);
             sceVu0ScaleVector(scr[v], scr[v], (1.0f / scr[v][3]));
             x = scr[v][0] - 2048.0f + 320.0f - normal[0] * 4.0f;
-            y = scr[v][1] - 2048.0f + 108.0f - normal[1] * 4.0f;
+            y = scr[v][1] - 2048.0f + CUBE_Y_CENTER - normal[1] * 4.0f;
             if (frame == 0)
                 y -= 0.5f;
             if (x < bbox[0])
@@ -176,8 +188,8 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
             ibox[1] = 1;
         if (ibox[2] >= 638)
             ibox[2] = 637;
-        if (ibox[3] >= 214)
-            ibox[3] = 213;
+        if (ibox[3] >= CUBE_Y_LIMIT)
+            ibox[3] = CUBE_Y_LIMIT - 1;
         /* Select the source frame page before setting up the copy to the work page. */
         source_page = frame ? CrystalAlternateFrameBase : 0;
         /* The signed work-page word feeds both BITBLTBUF and TEX0. */

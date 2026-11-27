@@ -3,7 +3,7 @@
 void init_common_motion(void)
 {
     Motion *motion = &gCommonMotion;
-    unsigned short *data = sec_read(0x3871, 0x49);
+    unsigned short *data = sec_read(DDINIT_COMMON_MOTION_SEC, DDINIT_COMMON_MOTION_CNT);
 
     motion->data = (char *)data;
     motion->count = *data;

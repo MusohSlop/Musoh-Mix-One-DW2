@@ -15,7 +15,7 @@ void ReadSelectCharaModels(void)
     }
     *table = -1;
     model = gModelData;
-    SetSectorReadList(0x5c8, 0x11ca, &model->data);
+    SetSectorReadList(DDINIT_CHARA_MODEL_SEC, 0x11ca, &model->data);
     model->face = (char *)model->data + 0x52000;
     size = 0xa5;
     model = &gModelData[1];
@@ -28,7 +28,7 @@ void ReadSelectCharaModels(void)
     *table++ = 0;
     *table = -1;
     motion = gMotionData;
-    SetSectorReadList(0x38ba, 0x164, &motion->data);
+    SetSectorReadList(DDINIT_CHARA_MOTION_SEC, DDINIT_CHARA_MOTION_CNT, &motion->data);
     motion->attacks = 0;
-    motion->moves = motion->data + 0xb1800;
+    motion->moves = motion->data + DDINIT_CHARA_MOVES;
 }

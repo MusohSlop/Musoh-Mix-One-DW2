@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/079_crystal/CRYSTAL_MakeCubePacket.bindings.json",
+ "bindings_eu": "src/game_c/079_crystal/CRYSTAL_MakeCubePacket.bindings_eu.json",
  "functions": [
   "0x2c4db0"
  ],
