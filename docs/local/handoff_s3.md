@@ -7,8 +7,8 @@
   merged plus 10 header-unit EU matches (KPutsSeat, KPutsVifTrans, KPutsLoop, mojidumewx, KWindowCentering, KPutsMain,
   KPutsDotStrLen, tango_tani_kaigyou, KMakeSp); 15 more header users match with the header alone. After main lands the
   header: merge main + matching-s3a into matching-s3, gate, record.
-- Open: SetFeedBack (EU halves dy and dh; register tie at +0x80), SetEvSandSmoke0 (36, wants divnop-1104 + 1.0f not
-  hoisted; drafts in scratchpad s3d), KPutsStandard (2, put_mode/y store order). Helper s3e was on them.
+- Open: KPutsStandard only (score 2, sidecar key eu_s3_open). SetFeedBack and SetEvSandSmoke0 matched (s3d 14aa4620,
+  5e5936f9; SetEvSandSmoke0 moved to profile 990721-divnop-1104 + 991111a, JP/US stay MATCH).
 - Helpers' worktrees s3a..s3d; s3b/s3c/s3d merged into matching-s3.
 
 ## EU levers (all rows so far)
