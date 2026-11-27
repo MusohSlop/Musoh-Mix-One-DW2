@@ -20,5 +20,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_windowsize@991111+as991111.G8.c.R"
+ "migrated_from": "legacy:B/slot_B_windowsize@991111+as991111.G8.c.R",
+ "eu_s3b": "EU kc offsets via guarded KCO(); KWindowSize height cap 512 (PAL)"
 }
