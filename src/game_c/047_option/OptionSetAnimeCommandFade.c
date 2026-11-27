@@ -1,5 +1,10 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_POOL_COUNT 30   /* messages in the shadow pool from OC_POOL_SPLIT */
+#else
+#define OC_POOL_COUNT 18
+#endif
 enum {
     MENU_COUNT = 8,
     MENU_ROW_COUNT = 8,
@@ -8,10 +13,10 @@ enum {
     LABEL_ID_OFFSET = 97,
     STYLE_ID_OFFSET = 4,
     FADE_OUT = 1,
-    FADE_FRAMES = 16,
+    FADE_FRAMES = OC_FR(16),
     NO_TEXT_HANDLE = OC_NO_TEXT,
     SHADOW_LIST_INDEX = 96,
-    SHADOW_MESSAGE_COUNT = 18
+    SHADOW_MESSAGE_COUNT = OC_POOL_COUNT
 };
 
 typedef struct OptionCommand {

@@ -1,4 +1,9 @@
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_INIT_Y(us, eu) (eu)   /* option screen message positions (PAL screen) */
+#else
+#define OC_INIT_Y(us, eu) (us)
+#endif
 
 typedef struct {
     u32 count;
@@ -123,7 +128,7 @@ void OptionInit(u32 mode)
         }
     }
 
-    OMsg2Vifgt(0, omenu[55], 0, 0, 48, 368, 0, 1, 152, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[55], 0, 0, 48, OC_INIT_Y(368, 400), 0, 1, 152, OC_POOL_SPLIT);
     OMsg2Vifgt(0, omenu[56], 2, 0, 216, 368, 0, 1, 153, OC_POOL_SPLIT);
     OMsg2Vifgt(0, omenu[57], 2, 0, 216, 368, 0, 1, 154, OC_POOL_SPLIT);
     OMsg2Vifgt(0, omenu[58], 2, 0, 216, 368, 0, 1, 155, OC_POOL_SPLIT);
@@ -131,10 +136,10 @@ void OptionInit(u32 mode)
     OMsg2Vifgt(0, omenu[60], 2, 0, 216, 368, 0, 1, 157, OC_POOL_SPLIT);
     OMsg2Vifgt(0, omenu[61], 0, 0, 216, 368, 0, 1, 158, OC_POOL_SPLIT);
     for (i = 62; i < 73; i++)
-        OMsg2Vifgt(0, omenu[i], 1, 2, 112, 86, 0, 1, i + 97, OC_POOL_SPLIT);
-    OMsg2Vifgt(0, omenu[73], 1, 2, 496, 308, 0, 1, 170, OC_POOL_SPLIT);
-    OMsg2Vifgt(0, omenu[74], 0, 2, 48, 142, 0, 1, 171, OC_POOL_SPLIT);
-    OMsg2Vifgt(0, omenu[75], 0, 0, 176, 366, 0, 1, 172, OC_POOL_SPLIT);
+        OMsg2Vifgt(0, omenu[i], 1, 2, 112, OC_INIT_Y(86, 106), 0, 1, i + 97, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[73], 1, 2, 496, OC_INIT_Y(308, 328), 0, 1, 170, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[74], 0, 2, 48, OC_INIT_Y(142, 162), 0, 1, 171, OC_POOL_SPLIT);
+    OMsg2Vifgt(0, omenu[75], 0, 0, OC_INIT_Y(176, 120), OC_INIT_Y(366, 386), 0, 1, 172, OC_POOL_SPLIT);
 
     InpYnReset();
     KPutsSeatClearFast();
@@ -189,7 +194,7 @@ void OptionInit(u32 mode)
     {
         OptionAnimation *fade;
 
-        fade_start(16, 0, 0);
+        fade_start(OC_FR(16), 0, 0);
         fade = &OMsgNode(1)->animation[0];
         fade->active = 1;
         fade->mode = 0;
