@@ -44,21 +44,21 @@ typedef struct LinePacket {
 
 typedef struct OptionWork {
     unsigned char header[0x140];
-    OptionPacket packets[2][754];
+    OptionPacket packets[2][OC_PACKETS];
     LinePacket lines[2][24];
-    unsigned char gap0[0x38d70 - 0x36980];
+    unsigned char gap0[OC_OFS(0x38d70)-OC_OFS(0x36980)];
     int ended;
     unsigned int ticks;
     int previous_menu, menu, pending;
     unsigned int selected;
-    unsigned char gap1[(0x38ea4 + OC_GROW) - 0x38d88];
+    unsigned char gap1[OC_OFS(0x38ea4 + OC_GROW)-OC_OFS(0x38d88)];
     unsigned int mode, group;
     int pad38eac;
     unsigned int position;
     int character, timer;
-    unsigned char gap2[(0x38eec + OC_GROW) - (0x38ebc + OC_GROW)];
+    unsigned char gap2[OC_OFS(0x38eec + OC_GROW)-OC_OFS(0x38ebc + OC_GROW)];
     OptionMessageList lists[173];
-    unsigned char gap3[(0x4af14 + OC_GROW) - (0x39454 + OC_GROW)];
+    unsigned char gap3[OC_OFS(0x4af14 + OC_GROW)-OC_OFS(0x39454 + OC_GROW)];
     int effect[24];
 } OptionWork;
 
@@ -92,7 +92,7 @@ extern void Ls5MakeRGB(int,unsigned,int),OptionOpEdSelKaoPut(int),OptionOpEdExtK
 static __inline__ u64 Color630(u64 r,u64 g,u64 b,u64 a,u64 q){return r|(g<<8)|(b<<16)|(a<<24)|(q<<32);}
 static inline LinePacket *GetLine(int frame, int index)
 {
-    return (LinePacket *)((char *)ocp + (frame * 0xc00 + 0x35180)) + index;
+    return (LinePacket *)((char *)ocp + (frame * 0xc00 + OC_OFS(0x35180))) + index;
 }
 static __inline__ void Pulse630(int frame,unsigned index,int r0,int g0,int b0,int r1,int g1,int b1){
  if(index<16){LinePacket *p=GetLine(frame,index);int n=ocp->ticks%160;int part=n<=80?n:160-n;int rest=80-part;int r,g,b;u64 color;
@@ -135,7 +135,7 @@ static __inline__ void Enable630(int id,int on){
  if(!gstatus.unlocked&&(id==14||id==126)){ocp->lists[id].enabled=0;return;}
  ocp->lists[id].enabled=on;
 }
-static inline OptionPacket *GetPacket(int frame,int packet){return (OptionPacket *)((char *)ocp+(frame*0x1a820+0x140))+packet;}
+static inline OptionPacket *GetPacket(int frame,int packet){return (OptionPacket *)((char *)ocp+(frame*OC_FRAME_SIZE+0x140))+packet;}
 static inline void SetMode(int frame,int id,int mode){if(id<173){OptionMessage *node=ocp->lists[id].head;while(node){OptionPacket *p=GetPacket(frame,node->packet);p->sprite.primitive=mode;node=node->next;}}}
 static inline void SetAlpha(int frame,int id,u64 alpha){
  OptionMessage *node;

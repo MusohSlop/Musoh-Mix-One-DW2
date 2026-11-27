@@ -1,4 +1,12 @@
 #include "081_title.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define TITLE_WORLD_TIME 750
+#elif DW2_REGION >= DW2_REGION_US
+#define TITLE_WORLD_TIME 900
+#else
+#define TITLE_WORLD_TIME 900
+#endif
 
 enum {
     PAD_UP = 0x10,
@@ -20,7 +28,7 @@ int TITLE_ModeManage(int *result)
     TitleCrystalTimer = 0;
     TITLE_CRYSTAL_INOUT(0, 1);
     while (1) {
-        if (TitleWorldTimer > 900) {
+        if (TitleWorldTimer > TITLE_WORLD_TIME) {
             next = TITLE_FINISHED;
             break;
         }

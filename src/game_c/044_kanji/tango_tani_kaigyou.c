@@ -7,6 +7,27 @@ typedef struct { int u, v, w; } AsciiCell;
 extern AsciiCell gAsciiCell[];
 extern int ToUpper(unsigned char);
 
+#if DW2_REGION >= DW2_REGION_EU
+/* Europe: 8-bit codes; 32..125 and the accented letters 177..196 (cells 94..113), as in mojidumewx. */
+static __inline__ int AsciiValid(unsigned char c)
+{
+    if ((c >= 32 && c <= 125) || (c >= 177 && c <= 196))
+        return 1;
+    return 0;
+}
+
+static __inline__ int GlyphAdvance(short c)
+{
+    unsigned char ch = c;
+
+    if (AsciiValid(ch)) {
+        unsigned char i = ch - 32;
+        int cell = i <= 93 ? ch - 32 : ch - 83;
+        return gAsciiCell[cell].w * (int)kc.moji_w / 22 + 2;
+    }
+    return 0;
+}
+#else
 /* mojidumewx: pen advance of one ASCII glyph. */
 static __inline__ int GlyphAdvance(int c)
 {
@@ -19,6 +40,7 @@ static __inline__ int GlyphAdvance(int c)
     }
     return 0;
 }
+#endif
 
 /* Word wrap (tango tani kaigyou: line break by word): nonzero when the word at text, drawn from
    pen x, would pass the right edge limit. A leading space counts one space; a leading newline wraps. */
@@ -45,6 +67,13 @@ int tango_tani_kaigyou(unsigned int x, unsigned int limit, char *text)
         if (*s == 0 || *s == '\n' || *s == ' ')
             break;
     }
+#if DW2_REGION >= DW2_REGION_EU
+    if (s == text && *s == ' ')
+        len = GlyphAdvance(' ');
+    if (s == text && *s == '\n')
+        return 1;
+    return limit < x + len;
+#else
     if (s == text) {
         if (*s == ' ')
             len = GlyphAdvance(' ');
@@ -53,5 +82,6 @@ int tango_tani_kaigyou(unsigned int x, unsigned int limit, char *text)
     }
     __asm__("" : : "r"(text), "r"(s)); /* FAKEMATCH: keeps text in a register (s2) */
     return limit < x + len;
+#endif
 }
 #endif

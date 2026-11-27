@@ -3,6 +3,15 @@
 /* Shared declarations for /home/asuzuki/act3/sc/gameflow.c (TU 066). */
 #include "region.h"
 
+/* Play time is counted in frames: Europe runs at 50 Hz. GAMEFLOW_CSEC gives the hundredths of a second. */
+#if DW2_REGION >= DW2_REGION_EU
+#define GAMEFLOW_FPS 50
+#define GAMEFLOW_CSEC(frames) ((frames) % 50 * 2)
+#else
+#define GAMEFLOW_FPS 60
+#define GAMEFLOW_CSEC(frames) ((frames) % 60 * 100 / 60)
+#endif
+
 #if DW2_REGION >= DW2_REGION_US
 /* US: the whole maindata (0x3ea0 bytes) is copied back from a save block with doubleword moves. */
 #define GAMEFLOW_MAINDATA_ALIGN __attribute__((aligned(8)))

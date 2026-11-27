@@ -2,7 +2,7 @@
 #include "047_option.h"
 struct Message170{int active,style,packet,animation[20];struct Message170*next;};
 struct List170{int flags;struct Message170*head;};
-struct Option170{char p0[0x38d70];int ended;unsigned ticks;char p1[(0x38ee8 + OC_GROW)-0x38d78];int abort;struct List170 list[173];char p2[(0x4af14 + OC_GROW)-(0x39454 + OC_GROW)];int effect[24];};
+struct Option170{char p0[OC_OFS(0x38d70)];int ended;unsigned ticks;char p1[OC_OFS(0x38ee8 + OC_GROW)-OC_OFS(0x38d78)];int abort;struct List170 list[173];char p2[OC_OFS(0x4af14 + OC_GROW)-OC_OFS(0x39454 + OC_GROW)];int effect[24];};
 struct Command170{int unused,id,arg,y,xpos,ypos;unsigned short type,special;};
 struct Menu170{struct Command170 title,row[8][8];};
 extern struct Option170*ocp;extern struct Menu170 ost[8];
@@ -17,9 +17,9 @@ static inline struct Command170*GetCommand170(struct Menu170*menu,int row){retur
 void OptionOpEdEnd(int frame){
  unsigned i,index;int first;struct Command170*command;
  OptionAdviceOnOff(frame,0,65535);
- for(i=0;i<18;i++){
+ for(i=0;i<OC_FR(18);i++){
   frame=wait_vsync();if(Abort170())break;
-  OptionOpEdCommonPut(frame);OptionOpEdInitAnime(frame,1,16-Minimum170(16,i),16);
+  OptionOpEdCommonPut(frame);OptionOpEdInitAnime(frame,1,OC_FR(16)-Minimum170(OC_FR(16),i),OC_FR(16));
   OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);
  }
  OptionOpEdKPuts(0);ocp->list[2].flags=0;
@@ -31,8 +31,8 @@ void OptionOpEdEnd(int frame){
  OptionSetAnimeCommandFade(frame,2,7,command->id+97);
  OCommandMsgSetAnime(frame,command->id+97,3,16,20,48,80);Enable170(command->id+97,1);
  first=0;
- for(i=0;i<19;i++){
+ for(i=0;i<OC_FR(18)+1;i++){
   if(first){frame=wait_vsync();if(Abort170())break;}else first=1;
-  OptionOpEdInitAnime(frame,0,16-Minimum170(16,i),16);OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);
+  OptionOpEdInitAnime(frame,0,OC_FR(16)-Minimum170(OC_FR(16),i),OC_FR(16));OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);
  }
 }

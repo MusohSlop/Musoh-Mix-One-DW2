@@ -4,8 +4,15 @@ typedef struct {int active,mode;char parameters[24];int time,counter;} Animation
 #if DW2_REGION >= DW2_REGION_US
 /* US: 128 24-byte lines at 0x27268; the string animations at 0x375a0. */
 #define ANIME_IDS 128
+#if DW2_REGION >= DW2_REGION_EU
+#define KC_LINES 0x48e68
+#define KC_GAP 0x1d0b8
+#else
+#define KC_LINES 0x27268
+#define KC_GAP 0xf738
+#endif
 typedef struct {U active,reserved,first,last,unk10,unk14;} Line;
-typedef struct {char prefix[0x27268];Line lines[128];char gap[0xf738];Animation animation[256];} TextState;
+typedef struct {char prefix[KC_LINES];Line lines[128];char gap[KC_GAP];Animation animation[256];} TextState;
 #else
 #define ANIME_IDS 256
 typedef struct {U active,reserved,first,last;} Line;

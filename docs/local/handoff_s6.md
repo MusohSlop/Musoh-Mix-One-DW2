@@ -30,6 +30,41 @@ folded into matching-s6 by merge, so main merges only matching-s6. No Qwen scrip
 - Older tool notes for main: verify_all merges bindings_us per key (section_ranges vs derived sections clash);
   three untagged volatiles in older 050 units (e.g. Mc2ExtGameMakeWrite.c).
 
+## Done 11-26 23:xxZ-11-27: Bri_main (060) and MKNJ_DrawName (072) US-exact; US permuter export tool
+- Bri_main: gate tip 4259fac5. s8's e45aa321 base; its header macros as local guarded #defines. voice_wait 0x3e22e0.
+  Levers: read global-alloc priority with -dl -dg on the rtry .i; one function-scope p/g/i set for both sprite blocks.
+- MKNJ_DrawName: gate tip f01e4103 (c7e379bf). Letter address (k*112+nt)+144; uv stores before rgbaq; m1 = -1 at the
+  i-loop top; the JP body's FAKEMATCH index device (`never = alpha & 1; ic = &pkt->icon[(never << 1) & 1];`) in the US
+  icon block gives the original's unused caller-save slot (frame 576). Save slots: reload never frees one; a
+  call-crossing pseudo gets a call-clobbered reg only if 4*calls < refs.
+- Tool: branch s6-tool-us-export 38943cb7 (export_target_o.py --region us, permute.sh PERMUTE_REGION=us), for main.
+- Write2048 trio handed to s3 (branch s6-050-trio-drafts 36d347f2).
+
+## EU lane (11-27 01:25Z-): 89 rows over 18 TUs (docs/census/eu_owners.tsv owner s6)
+Gate OK + recorded: tip 62f7a1dc (eu +53 vs main). Work runs in two worktrees: s6 (TUs 025 027 042 046 051 052 071 072)
+and s6b (050 053 061 081 098 099 114 123 164 250); s6b is merged into matching-s6 before each gate.
+- Branch s6-eu-headers c9524e83 (NOT gated, include/ change for main to re-prove): include/053_ending.h EU sector arm,
+  cherry-pick of s8's 254_videodec.h (9299f8c9), and 12 rows (053 x7, 250 x5). rtry over all includers JP/US exact.
+- 098_feffect Update__9CEffect2D migration (matching-s6b 74595585) is reverted on matching-s6 (62f7a1dc): the gate
+  wants a full proof ("function ownership changed 0x2ceca0", 66-function legacy file). To bring it back after main's
+  proof: `git revert <the revert>` (a plain re-merge of s6b will not re-add it).
+- Patterns: frame counts x5/6 via per-file guarded `#define FR(n)` (not always: follow the diff values; killcnt 120->104);
+  per-frame steps go up (alpha 4->5); 50 ticks/s clocks; PAL sizes 448->512 and x/y origins; disc sectors; float
+  literals that become .lit4 loads; bindings_eu (EU .rodata ~+0x3840..0x3860 vs US, .data ~+0x3900; scratchpad
+  eubind2.py, gpl.py for gp-relative .lit4). Suggest main: DW2_FRAMES(n) in region.h; MC2_WIN_Y in 050_memcard.h.
+- Open: 046 scenario_chouhan_allies (@0xc0a, EU loop keeps i dead: a1 base, bne not bnel; draft scratchpad chou_fr.c);
+  081 TITLE_Init (score 2 @0x2b4, two-instruction order before GSPRM_InitTilePacket); 061 ExecSplashFallsSmokeRise
+  (unmatched in JP too; float K at gp-27452 US / gp-27136 EU unread); 050 control_cont_proc (EU 1380 B: 11-case
+  switch + BGM fade-out), MusouMCardGameStartKakunin (.rodata shift ambiguous); 053 EnidingInit, MojiControl,
+  StillControl, ending_funccall, still_anime_set; 098/099/114/123 rows (s6b round 4 was running at handoff).
+- matching-s6b tip 6a0b3819 (NOT merged into matching-s6, NOT gated): 10 more EU rows (098 x8 incl. new Init__9CEffect2D,
+  099 _GLOBAL_$I, 123 Update__8CScene07). They migrate from multi-function legacy files (slot_A 66 fns, slot_A299,
+  slot_D273), which the gate sends to a full proof like 74595585; hand to main with 74595585. Patterns: PAL 640x512
+  frame buffers 0x8c000->0xa0000, ZBUF page 0x8c->0xa0, 3 buffers 0x1a4000->0x1e0000; fixed screen sizes replaced by
+  g_pDisplayInfo reads (signed /2, /4); alpha start moved to a multiple of the new step (96->95).
+  Left in s6b TUs: 098 AddChunkFrameBuffSpr (needs bindings_eu .rodata), 114 Translate/RotateZ (new), 050 Kakunin.
+- Note TITLE_ContManage's ISR volatile now carries a FAKEMATCH "not a device" tag (gate rule for moved lines).
+
 # s6: the local model worker (Qwen)
 
 s6 is not a Claude session. It is a script, `F:\Claude Decomps\DW2\qwen\qwen_worker.py`, that drives the local model

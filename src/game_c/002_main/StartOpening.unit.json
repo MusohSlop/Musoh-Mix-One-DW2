@@ -18,5 +18,6 @@
   "state": "exact",
   "note": " | D API audit: exact kSndWrapBGMstop returns int; exact sceGsSyncPath timeout is unsigned short. Corrected local prototypes, code-neutral66; whole MISMATCH500/496 B,26relocs. Original call instructions explicitly pass four arguments to SetCrtOnOff, so preserved that caller ABI despite one-argument reconstructed callee. Two checks inclbaseline; no further supported ABI change.",
   "r5_s5_row_counter": "s5: the original keeps an int row counter (s2, slti 480) plus a reduced i<<16 giv (s1 += 0x10000, sra for the short argument) and rematerialises &load (addiu sp,240) at each call. int i with (short)i/(i<<16)>>16/short copies 73, parallel short y++ 77; short i (66) reduces the giv but compares through it.",
-  "r5_s5_hC": "s5 r15 helper C: MATCH. The clear loop body is a static inline ClearLine(short y) with its own ImageLoad, called through inline ClearLines(0,480): &load is rematerialised at each call (no cse/gcse-hoisted pseudo), and the inlined top+i giv step raises the i<<16 giv's benefit so loop.c strength-reduces it (s1 += 0x10000)."
+  "r5_s5_hC": "s5 r15 helper C: MATCH. The clear loop body is a static inline ClearLine(short y) with its own ImageLoad, called through inline ClearLines(0,480): &load is rematerialised at each call (no cse/gcse-hoisted pseudo), and the inlined top+i giv step raises the i<<16 giv's benefit so loop.c strength-reduces it (s1 += 0x10000).",
+  "eu_s3": "EU: ClearLines(0,512) (PAL), US 480"
 }

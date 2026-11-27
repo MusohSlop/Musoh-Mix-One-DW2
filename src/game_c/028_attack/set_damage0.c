@@ -2,6 +2,15 @@
    wave6/big5d: first draft from m2c, layouts from kill_unit (026) and the 028 Motion block.
    big5f: damage/rate are separate addressable scalars and stagger a register local (reload spills it to 24(sp)). */
 #include "ee_macros.h"
+#include "region.h"
+/* Europe (50 Hz): knock-back velocities x1.2, heights x1.1. */
+#if DW2_REGION >= DW2_REGION_EU
+#define PV(x) ((x) * 1.2f)
+#define PH(x) ((x) * 1.1f)
+#else
+#define PV(x) (x)
+#define PH(x) (x)
+#endif
 #define WRAP_ANGLE(result, value)              \
     if ((value) > 3.1415927f)                  \
         result = (value) - 6.2831855f;         \
@@ -129,7 +138,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         anim = 96;
         if (!(*vm->state & 0x8000000)) {
             anim = damage <= 40 ? 16 : 49;
-            vm->velocity = atk->guardvel;
+            vm->velocity = PV(atk->guardvel);
             vm->dir = angle;
         }
     } else {
@@ -148,31 +157,31 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         guard = 0;
         if (!(gGameMode & 0x10)) ChangeHP(v, -damage);
         vm->dir = angle;
-        vm->velocity = atk->velocity;
-        vm->height = atk->height;
+        vm->velocity = PV(atk->velocity);
+        vm->height = PH(atk->height);
         if ((*vm->state & 0x40000) && !(vm->anims[atk->anim].flags & 0x400)) {
             anim = back ? 37 : 38;
-            vm->height = 10.0f;
+            vm->height = PH(10.0f);
             vm->velocity = vm->velocity / 10.0f;
         } else if (*vm->state & 0x8000000) {
             anim = 92;
             if (vm->anims[atk->anim].flags & 0x400) {
                 anim = 37;
                 if (!atk->height) {
-                    vm->velocity = 12.0f;
-                    vm->height = 3.0f;
+                    vm->velocity = PV(12.0f);
+                    vm->height = PH(3.0f);
                 }
             }
         } else if (*vm->state & 0x20) {
             anim = atk->anim2;
             if (atk->flags & 0x800) {
                 vm->velocity = vm->velocity / 10.0f;
-                vm->height = !u->type ? 7.0f : 2.0f;
+                vm->height = !u->type ? PH(7.0f) : PH(2.0f);
             } else if ((unsigned)(atk->anim - 25) < 2) {
-                vm->height = vm->height - 20.0f;
-                vm->velocity = 16.0f;
+                vm->height = vm->height - PH(20.0f);
+                vm->velocity = PV(16.0f);
             } else {
-                vm->height = atk->height * 0.5f;
+                vm->height = PH(atk->height) * 0.5f;
             }
         } else {
             anim = atk->anim;
@@ -188,24 +197,24 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
             st = *vm->state;
             if (st & 0x8000000) {
                 anim = back ? 37 : 38;
-                vm->velocity = 10.0f;
-                vm->height = 8.0f;
+                vm->velocity = PV(10.0f);
+                vm->height = PH(8.0f);
             } else if (!(st & 0x40020) && !(vm->anims[anim].flags & 0x400)) {
                 switch (rand() % 3) {
                 case 0:
                     anim = 37;
-                    vm->velocity = 10.0f;
-                    vm->height = 8.0f;
+                    vm->velocity = PV(10.0f);
+                    vm->height = PH(8.0f);
                     break;
                 case 1:
                     anim = 116;
                     vm->height = 0.0f;
-                    vm->velocity = 30.0f;
+                    vm->velocity = PV(30.0f);
                     break;
                 default:
                     anim = 118;
                     vm->height = 0.0f;
-                    vm->velocity = 30.0f;
+                    vm->velocity = PV(30.0f);
                     break;
                 }
                 if (!back) anim++;
@@ -215,27 +224,27 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
             if (fl & 0x4000) {
                 if (*vm->state & 0x40820) {
                     anim = back ? 37 : 38;
-                    vm->velocity = 3.0f;
-                    if ((unsigned)((unsigned short)vm->kind - 37) < 2) vm->height = 3.0f;
-                    else vm->height = 8.0f;
+                    vm->velocity = PV(3.0f);
+                    if ((unsigned)((unsigned short)vm->kind - 37) < 2) vm->height = PH(3.0f);
+                    else vm->height = PH(8.0f);
                 } else if (fl & 1) {
                     if (*vm->state & 0x40020) {
                         anim = back ? 35 : 36;
-                        vm->velocity = 10.0f;
-                        vm->height = 8.0f;
+                        vm->velocity = PV(10.0f);
+                        vm->height = PH(8.0f);
                     }
                 } else if (rate >= 2.0f || (*vm->state & 0x8000000)) {
                     anim = back ? 35 : 36;
-                    vm->velocity = 10.0f;
-                    vm->height = 8.0f;
+                    vm->velocity = PV(10.0f);
+                    vm->height = PH(8.0f);
                 }
             } else if (rate <= 0.5f && !(*vm->state & 0x8040020) && !(fl & 0xc000)) {
                 if ((fl & 1) || (vm->anims[atk->anim].flags & 0x400)) {
                     anim = back ? 17 : 18;
-                    vm->velocity = 30.0f;
+                    vm->velocity = PV(30.0f);
                 } else {
                     anim = -1;
-                    vm->velocity = 20.0f;
+                    vm->velocity = PV(20.0f);
                     vm->stun = 5.0f;
                 }
                 vm->height = 0.0f;

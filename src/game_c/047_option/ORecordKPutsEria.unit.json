@@ -22,5 +22,6 @@
  "state": "exact",
  "migrated_from": "legacy:D/slot_D64@990721+as991111.G8.c.R+slot_D63",
  "bindings": "src/game_c/047_option/ORecordKPutsEria.bindings.json",
- "bindings_us": "src/game_c/047_option/ORecordKPutsEria.bindings_us.json"
+ "bindings_us": "src/game_c/047_option/ORecordKPutsEria.bindings_us.json",
+ "bindings_eu": "src/game_c/047_option/ORecordKPutsEria.bindings_eu.json"
 }

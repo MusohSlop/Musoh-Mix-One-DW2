@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 #include "069_setprim.h"
 
 typedef struct LineColor {
@@ -19,7 +21,7 @@ typedef struct LinePacket {
 
 enum {
     OPTION_FRAME_COUNT = 2,
-    OPTION_MESSAGE_COUNT = 754,
+    OPTION_MESSAGE_COUNT = OC_PACKETS,
     OPTION_LINE_COUNT = 24,
     GS_OPAQUE_ALPHA = 128,
     LINE_Q = 1

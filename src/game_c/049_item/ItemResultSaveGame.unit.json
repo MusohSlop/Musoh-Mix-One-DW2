@@ -15,7 +15,11 @@
  "functions_us": [
   "0x2880b8"
  ],
+ "functions_eu": [
+  "0x288160"
+ ],
  "tier": "exact",
  "state": "exact",
- "us_only": "US-only unit: save-game gate after the item result (US 0x2880b8); GetItem's profile"
+ "us_only": "US-only unit: save-game gate after the item result (US 0x2880b8); GetItem's profile",
+ "eu_s3d": "EU time cap 299998 (US 359998); functions_eu 0x288160"
 }

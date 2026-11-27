@@ -3,7 +3,7 @@
 #include "ee_macros.h"
 typedef unsigned long long u64;
 typedef struct {char pad[64];float angle;char gap[16];float position;char gap2[116];unsigned char dirty;} Model;
-typedef struct {char pad[0x36ba8];Model *model;char gap[0x22dc + OC_GROW];u64 button;unsigned state;int unused;unsigned frame;} Option;
+typedef struct {char pad[OC_OFS(0x36ba8)];Model *model;char gap[0x22dc + OC_GROW];u64 button;unsigned state;int unused;unsigned frame;} Option;
 extern Option *ocp;
 extern void OptionEditAnimeSub(int,int);
 extern int Kajyuu(int,int,int,int);

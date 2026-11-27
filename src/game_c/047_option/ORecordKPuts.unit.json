@@ -12,6 +12,7 @@
  ],
  "bindings": "src/game_c/047_option/ORecordKPuts.bindings.json",
  "bindings_us": "src/game_c/047_option/ORecordKPuts.bindings_us.json",
+ "bindings_eu": "src/game_c/047_option/ORecordKPuts.bindings_eu.json",
  "functions": [
   "0x27d578"
  ],

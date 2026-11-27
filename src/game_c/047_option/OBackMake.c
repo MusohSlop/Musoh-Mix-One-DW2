@@ -40,10 +40,10 @@ typedef struct OptionMessageList {
 
 typedef struct Option {
     char prefix[0x140];
-    Packet packet[2][754];
+    Packet packet[2][OC_PACKETS];
     char gap[0x3d6c + OC_GROW];
     OptionMessageList list[173];
-    OptionMessage pool[754];
+    OptionMessage pool[OC_PACKETS];
 } Option;
 
 typedef struct Image {

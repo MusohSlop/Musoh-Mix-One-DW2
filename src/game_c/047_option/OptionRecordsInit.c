@@ -1,8 +1,22 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_ROW_PITCH 32   /* menu row pitch (PAL screen) */
+#else
+#define OC_ROW_PITCH 28
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_SEAT_Y 104   /* records window (PAL screen) */
+#define OC_SEAT_H 286
+#define OC_SEAT_T 26
+#else
+#define OC_SEAT_Y 96
+#define OC_SEAT_H 264
+#define OC_SEAT_T 32
+#endif
 typedef struct Msg131 {int active,style,packet,animation[20];struct Msg131*next;} Msg131;
 typedef struct List131 {int flags;Msg131*head;} List131;
-typedef struct Option131 {char pad[0x38d70];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[173];} Option131;
+typedef struct Option131 {char pad[OC_OFS(0x38d70)];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[173];} Option131;
 typedef struct Command131 {int unused,id,x,y,width,height;unsigned short type,special;} Command131;
 typedef struct Row131 {Command131 main,sub[7];} Row131;
 typedef struct Menu131 {Command131 title;Row131 rows[8];} Menu131;
@@ -40,12 +54,12 @@ void OptionRecordsInit(int frame,int category)
  OptionCsr1Put(frame,0);OptionCsr23Put(frame,0);OptionAdviceOnOff(frame,0,65535);
  command=GetCommand(&ost[4],category);
  OptionSetAnimeCommandFade(frame,1,4,command->id+97);
- OCommandMsgSetAnime(frame,command->id+97,4,48,category*28+80,16,20);
+ OCommandMsgSetAnime(frame,command->id+97,4,48,category*OC_ROW_PITCH+80,16,20);
  for(;i<OC_TEXT_COUNT;i++)ocp->text[i]=OC_NO_TEXT;
  gstatus.record[category]%=11;record=gstatus.record[category];
  PutText(category,record);
- for(i=0;i<OC_TEXT_COUNT;i++)KPutsPlAnimeSet(ocp->text[i],1,i+16);
- KWindowBCol(4);ocp->window=KPutsSeatXYWHT(0,96,640,264,32);KWindowBCol(0);
+ for(i=0;i<OC_TEXT_COUNT;i++)KPutsPlAnimeSet(ocp->text[i],1,i+OC_FR(16));
+ KWindowBCol(4);ocp->window=KPutsSeatXYWHT(0,OC_SEAT_Y,640,OC_SEAT_H,OC_SEAT_T);KWindowBCol(0);
  first=0;
  while(ocp->list[command->id+97].head->animation[10]){
   if(first){frame=wait_vsync();if(Abort())break;}else first=1;

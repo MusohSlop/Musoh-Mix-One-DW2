@@ -1,3 +1,11 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FOG_STAGE_TIME 50
+#elif DW2_REGION >= DW2_REGION_US
+#define FOG_STAGE_TIME 60
+#else
+#define FOG_STAGE_TIME 60
+#endif
 typedef unsigned short u16;
 typedef struct {char pad[502];u16 alpha;} Sheet;
 typedef struct {char pad[16];u16 ticks;char pad2[4];u16 time;char pad3[56];float normal,target,speed;Sheet *sheet,*other;} Fog;
@@ -30,7 +38,7 @@ void ExecFogStageParam(Fog *fog){
  get_fog_param(&fog_near,&fog_far);
  if(g_bEventNow){
   if(!g_IsStgEfctEvent(fog->sheet))enabled=0;
-  else enabled=fog->time>=60;
+  else enabled=fog->time>=FOG_STAGE_TIME;
  }else{
   int active=0,time;
   switch(g_GetWeatherType(gPlayerData.state+336)){
@@ -39,9 +47,9 @@ void ExecFogStageParam(Fog *fog){
    case 5:active=1;fog->target=1500.0f;break;
   }
   time=fog->time*active+active;
-  if(time>60)time=60;
+  if(time>FOG_STAGE_TIME)time=FOG_STAGE_TIME;
   fog->time=time;
-  enabled=fog->time>=60;
+  enabled=fog->time>=FOG_STAGE_TIME;
  }
  if(!enabled){if(sheet->alpha)--sheet->alpha;}
  else if(sheet->alpha<44)++sheet->alpha;

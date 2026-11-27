@@ -2,7 +2,7 @@
 #include "047_option.h"
 typedef struct Msg131 {int active,style,packet,animation[20];struct Msg131*next;} Msg131;
 typedef struct List131 {int flags;Msg131*head;} List131;
-typedef struct Option131 {char pad[0x38d70];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[173];} Option131;
+typedef struct Option131 {char pad[OC_OFS(0x38d70)];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[173];} Option131;
 typedef struct Command131 {int unused,id,x,y,width,height;unsigned short type,special;} Command131;
 typedef struct Row131 {Command131 main,sub[7];} Row131;
 typedef struct Menu131 {Command131 title;Row131 rows[8];} Menu131;
@@ -31,7 +31,7 @@ void OptionRecordEnd(int frame,int category)
  OptionCsr23FreePut(frame,0,416,24,184);OptionAdviceOnOff(frame,0,65535);
  for(i=56;i<62;i++)Enable(i+97,0);
  for(i=0;i<OC_TEXT_STAGE;i++){
-  KPutsPlAnimeSet(ocp->text[i],2,i+16);KPutsPlAnimeSet(ocp->text[i],3,i+16);ocp->text[i]=OC_NO_TEXT;
+  KPutsPlAnimeSet(ocp->text[i],2,i+OC_FR(16));KPutsPlAnimeSet(ocp->text[i],3,i+OC_FR(16));ocp->text[i]=OC_NO_TEXT;
  }
  KPutsPlconClear(ocp->text[OC_TEXT_STAGE]);ocp->text[OC_TEXT_STAGE]=OC_NO_TEXT;
  KPutsSeatNoClear(ocp->window);ocp->window=4;

@@ -1,3 +1,4 @@
+#include "region.h"
 #include "021_frame.h"
 #include "024_ddinit.h"
 
@@ -68,6 +69,9 @@ static __inline__ void convert_model(int *model, int *palette, int stage)
         *palette = *palette % 3 + gStageClutTable[*palette / 3 + stage * 5] * 3;
         break;
     }
+#if DW2_REGION >= DW2_REGION_EU
+    *palette = *palette % 2 + *palette / 3 * 2;
+#endif
     for (i = 0; i < 39 && gModelTable[i] != -1; i++) {
         if (gModelTable[i] == *model) {
             *model = i;

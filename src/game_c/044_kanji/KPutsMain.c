@@ -22,6 +22,26 @@ static inline void NewLine(void)
  kc.offset_x=kc.x;
  kc.offset_y+=kc.moji_h;
 }
+#if DW2_REGION >= DW2_REGION_EU
+/* Europe: 8-bit codes; 32..125 and the accented letters 177..196 (cells 94..113), as in mojidumewx. */
+static __inline__ int AsciiValid(unsigned char c)
+{
+ if ((c >= 32 && c <= 125) || (c >= 177 && c <= 196))
+  return 1;
+ return 0;
+}
+static __inline__ int KMojiWidth(short c)
+{
+ unsigned char ch = c;
+
+ if (AsciiValid(ch)) {
+  unsigned char i = ch - 32;
+  int cell = i <= 93 ? ch - 32 : ch - 83;
+  return gAsciiCell[cell].w * (int)kc.moji_w / 22 + 2;
+ }
+ return 0;
+}
+#else
 static __inline__ int KMojiWidth(short c)
 {
  unsigned char i = c - 32;
@@ -30,6 +50,7 @@ static __inline__ int KMojiWidth(short c)
   return gAsciiCell[i].w * (int)kc.moji_w / 22 + 2;
  return 0;
 }
+#endif
 static inline unsigned int FindHandle(void){unsigned int i;for(i=0;i<KC_ENTRIES;i++)if(!kc.entry[i].active)return i;return 0;}
 int KPutsMain(char *text,int mode,int requested,int wrap)
 {
@@ -66,7 +87,11 @@ int KPutsMain(char *text,int mode,int requested,int wrap)
    }
    }
   }
+#if DW2_REGION >= DW2_REGION_EU
+  else if(AsciiValid(c)){PutKanji(c,handle,mode);kc.offset_x+=KMojiWidth(c);}
+#else
   else if((unsigned int)(c-32)<96){PutKanji(c,handle,mode);kc.offset_x+=KMojiWidth(c);}
+#endif
   cursor++;
  }
  return handle;

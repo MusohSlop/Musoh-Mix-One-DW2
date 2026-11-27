@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:A/slot_A34@991111+as991111.G8.c.R"
+ "migrated_from": "legacy:A/slot_A34@991111+as991111.G8.c.R",
+ "eu_s3": "EU: lose-camera sector 0xe430"
 }

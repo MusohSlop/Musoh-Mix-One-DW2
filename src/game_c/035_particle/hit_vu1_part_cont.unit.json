@@ -1,0 +1,27 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-B/build/slot_B_hitpartcontrol_bindings.json"
+ ],
+ "functions": [
+  "0x24cca0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:B/slot_B_hitpartcontrol_v2@990721+as991111a.G8.c.R+slot_B_hitpartcontrol_bindings",
+ "bindings": "src/game_c/035_particle/hit_vu1_part_cont.bindings.json",
+ "bindings_eu": "src/game_c/035_particle/hit_vu1_part_cont.bindings_eu.json",
+ "eu_s3": "EU: gravity speed*0.12f (US 0.1f, 50 Hz); bindings_eu .lit4 0xf28"
+}

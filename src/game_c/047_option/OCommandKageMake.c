@@ -1,12 +1,17 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_ROW_PITCH 32   /* menu row pitch (PAL screen) */
+#else
+#define OC_ROW_PITCH 28
+#endif
 typedef unsigned long long u64;
 struct Message639 {int active,style,packet,animation[20];struct Message639 *next;};
 struct Vertex639 {u64 rgba,uv,xyz;};
 struct Payload639 {u64 texture,primitive;struct Vertex639 vertex[4];};
 struct Packet639 {char header[32];struct Payload639 payload;};
 struct List639 {int active;struct Message639 *head;};
-struct Option639 {char header[320];struct Packet639 packets[2][754];char gap[(0x38eec + OC_GROW)-0x35180];struct List639 lists[173];struct Message639 pool[754];};
+struct Option639 {char header[320];struct Packet639 packets[2][OC_PACKETS];char gap[(0x38eec + OC_GROW)-0x35180];struct List639 lists[173];struct Message639 pool[OC_PACKETS];};
 struct Command639 {int count,id,type,y,width,height;unsigned short flags,special;};
 extern struct Option639 *ocp;
 extern struct {char prefix[0x1e1c];int unlocked,opening;}gstatus;
@@ -31,8 +36,8 @@ void OCommandKageMake(int frame,struct Command639 *command){
  int width,height;struct Message639 *message;
  Clone639(frame,command->id+97,96,96);
  width=command->width;height=command->height;
- if(!gstatus.opening&&command->id<9&&command->id>=7)height-=28;
- if(!gstatus.unlocked&&command->id<32&&command->id>=29)height-=28;
+ if(!gstatus.opening&&command->id<9&&command->id>=7)height-=OC_ROW_PITCH;
+ if(!gstatus.unlocked&&command->id<32&&command->id>=29)height-=OC_ROW_PITCH;
  OCommandMsgSetPos(frame,command->id+97,width-1,height-1,command->type);
  OCommandMsgSetPosMcps2(frame,96,width+2,height+2,command->type,command->id+97==102);
  for(message=ocp->lists[96].head;message;message=message->next){

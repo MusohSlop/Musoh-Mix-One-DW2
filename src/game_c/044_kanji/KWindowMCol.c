@@ -1,14 +1,21 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* EU kc layout: US offset -> EU offset (window/seat +0x21c00, after sprites +0x25800,
+   fades/sp_anim +0x25f80, after sp_anim +0x2f580) */
+#define KCO(o) ((o)>=0x375a0?(o)+0x2f580:(o)>=0x2caf8?(o)+0x25f80:(o)>=0x2c268?(o)+0x25800:(o)+0x21c00)
+#else
+#define KCO(o) (o)
+#endif
 typedef struct WindowContext {
- unsigned char unknown[0x271e4];
+ unsigned char unknown[KCO(0x271e4)];
  unsigned int centering,field_12dec,field_12df0;
  unsigned char unknown_271f0[0x18];
  unsigned int main_color,background_color,frame_color;
  unsigned int field_27214,field_27218,return_width;
  unsigned int field_27220;
  unsigned int loop_state;
- unsigned char unknown_27228[0x389a0-0x27228];
+ unsigned char unknown_27228[KCO(0x389a0)-KCO(0x27228)];
  unsigned int mosaic;
 } WindowContext;
 extern WindowContext kc;

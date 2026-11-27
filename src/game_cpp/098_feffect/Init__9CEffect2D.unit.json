@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop-1104",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_eu": [
+  "0x2d2768"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "eu_only": "EU-only unit (SLES_500.57 0x2d2768): the US/JP builds have no CEffect2D::Init; Europe sets uiBordPos, vcRgba, uiUV, uiFlushUV, uiMaskTop and uiMaskBottom from g_pDisplayInfo at run time. Decisive: the border's (w/2 + 1) goes through a local (an inline cx - (w/2 + 1) folds to (cx - 1) - w/2)."
+}

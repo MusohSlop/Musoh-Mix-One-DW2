@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_kputs_more@991111+as991111.G8.c.R"
+ "migrated_from": "legacy:B/slot_B_kputs_more@991111+as991111.G8.c.R",
+ "eu_s3c": "kc window block offset 0x271e0 -> 0x48de0 under EU guard"
 }

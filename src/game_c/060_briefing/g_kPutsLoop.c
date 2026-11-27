@@ -1,4 +1,6 @@
 /* briefing.c: g_kPutsLoop */
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 extern void KPutsStandard(void);
 extern void KWindowPos(int x, int y);
 extern int KPutsLoop(char *text);
@@ -7,6 +9,6 @@ extern int KPutsLoop(char *text);
 int g_kPutsLoop(char *text)
 {
     KPutsStandard();
-    KWindowPos(0x260, 0x190);
+    KWindowPos(0x260, BRI_LOOP_Y);
     return KPutsLoop(text);
 }

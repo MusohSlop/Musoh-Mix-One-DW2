@@ -2,7 +2,7 @@
 #include "047_option.h"
 struct Model405{char pad[64];float rx,ry,rz,rw,x,y,z;char pad2[204-92];unsigned char dirty;};
 struct Edit405{unsigned int key;int selected,font;};
-struct Option405{char prefix[0x36ba8];struct Model405*model;char gap0[0x38d70-0x36bac];int ended,ticks;char gap1[(0x38dfc + OC_GROW)-0x38d78];int text[9],seat;struct Edit405 edit[8];int pad84;long long state88;int state90,state94,state98;char gap2[(0x38ee8 + OC_GROW)-(0x38e9c + OC_GROW)];int abort;char gap3[(0x393ac + OC_GROW)-(0x38eec + OC_GROW)];int active;char gap4[(0x4af14 + OC_GROW)-(0x393b0 + OC_GROW)];int effect[24];};
+struct Option405{char prefix[OC_OFS(0x36ba8)];struct Model405*model;char gap0[OC_OFS(0x38d70)-OC_OFS(0x36bac)];int ended,ticks;char gap1[OC_OFS(0x38dfc + OC_GROW)-OC_OFS(0x38d78)];int text[9],seat;struct Edit405 edit[8];int pad84;long long state88;int state90,state94,state98;char gap2[OC_OFS(0x38ee8 + OC_GROW)-OC_OFS(0x38e9c + OC_GROW)];int abort;char gap3[OC_OFS(0x393ac + OC_GROW)-OC_OFS(0x38eec + OC_GROW)];int active;char gap4[OC_OFS(0x4af14 + OC_GROW)-OC_OFS(0x393b0 + OC_GROW)];int effect[24];};
 extern struct Option405*ocp;
 extern struct {char pad[256];unsigned int key[32];} gstatus;
 extern int cote_key_conv[8],g_bSoftReset;
@@ -28,9 +28,9 @@ void OptionEditEnd(int frame){
  ocp->model->x=48;ocp->model->y=43;ocp->model->z=-40;ocp->model->dirty=0;
  for(i=16;i<24;i++)ocp->effect[i]=0;
  first=0;
- for(step=0;step<19;step++){
+ for(step=0;step<OC_FR(18)+1;step++){
   if(first){frame=wait_vsync();if(Abort405())break;}else first=1;
   OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);
-  ocp->model->x=Kajyuu(48,18-step,500,step);ocp->model->dirty=0;OModelPut();KPutsVifTrans();kSndWrapFlush(1);
+  ocp->model->x=Kajyuu(48,OC_FR(18)-step,500,step);ocp->model->dirty=0;OModelPut();KPutsVifTrans();kSndWrapFlush(1);
  }
 }

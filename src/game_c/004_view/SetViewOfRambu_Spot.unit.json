@@ -18,5 +18,7 @@
  "state": "exact",
  "blocker": "view-copy tail scheduling: GameView base CSE and scalar load/store ordering",
  "note": "wave091/D: baseline60; inline push/copy helpers60; tail source orders75/100; no-gcse390. Seven iterations, baseline retained.",
- "r4_V1_view_pointer": "MATCH: sibling-style View *view = &GameView at function scope (spilled, so the original rematerializes the address) for the tail field stores, COPY_VIEW from &GameView, tail order fb0, fac, pos.y, mode, fov."
+ "r4_V1_view_pointer": "MATCH: sibling-style View *view = &GameView at function scope (spilled, so the original rematerializes the address) for the tail field stores, COPY_VIEW from &GameView, tail order fb0, fac, pos.y, mode, fov.",
+ "bindings_eu": "src/game_c/004_view/SetViewOfRambu_Spot.bindings_eu.json",
+ "eu_s3": "EU: spin step 0.0761598274f (US 0.083775803f); bindings_eu .lit4 0x1ec"
 }

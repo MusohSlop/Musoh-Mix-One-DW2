@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop-1104",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_eu": [
+  "0x2db038",
+  "0x2db048"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "eu_only": "EU-only unit (SLES_500.57 0x2db038, 0x2db048): Math3D.h's CMatrix::Translate and CMatrix::RotateZ out of line (tail calls to sceVu0TransMatrix(m, m, v) and sceVu0RotMatrixZ(m, m, angle)); JP and US inline them."
+}

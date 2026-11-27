@@ -12,6 +12,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/058_mobcon/SetFallenMobj.bindings.json",
+ "bindings_eu": "src/game_c/058_mobcon/SetFallenMobj.bindings_eu.json",
  "functions": [
   "0x298e60"
  ],

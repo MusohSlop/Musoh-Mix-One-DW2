@@ -9,16 +9,25 @@ typedef struct {char header[32];u64 texture,registers;char rest[96];} FontPacket
 extern int OFontSize[3];extern u64 (*gulClutData)[4];
 extern int g_strlen2(const char*);
 extern void FlushCache(int),OMakeMsgVifgt(unsigned char,void*,int,int,int,int);
+#if DW2_REGION >= DW2_REGION_EU
+/* SLES_500.57: 20x20 cells through OMakeMsgVifgt2 (width, height, font, x, y) */
+extern void OMakeMsgVifgt2(unsigned char,void*,int,int,int,int,int);
+#define BRI_MOJI(ch,packet,font,x,y) OMakeMsgVifgt2(ch,packet,20,20,font,x,y)
+#define BRI_MOJI_PITCH(font) 20
+#else
+#define BRI_MOJI(ch,packet,font,x,y) OMakeMsgVifgt(ch,packet,OFontSize[font],font,x,y)
+#define BRI_MOJI_PITCH(font) OFontSize[font]
+#endif
 static __inline__ void make_moji(u64 *packet,int font,int x,int y,const char *text,int count,u64 palette) {
     int i,length;char ch;
     length=g_strlen2(text);
     for(i=0;i<count;i++) {
         if(i<length)ch=*text++;else ch=32;
         FlushCache(0);
-        OMakeMsgVifgt(ch,packet,OFontSize[font],font,x,y);
+        BRI_MOJI(ch,packet,font,x,y);
         packet[5]=860;
         packet[4]=(packet[4]&0xfff8001fffffffffULL)|((gulClutData[(int)palette][0]>>6)<<37);
-        x+=OFontSize[font];packet+=18;
+        x+=BRI_MOJI_PITCH(font);packet+=18;
     }
 }
 
