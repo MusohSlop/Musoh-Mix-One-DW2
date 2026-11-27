@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-A/docs/slot_A50_bindings.json"
+ ],
+ "functions": [
+  "0x2ceca0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:A/slot_A50@990721+as991111.G8.c.R+slot_A50_bindings",
+ "bindings": "src/game_cpp/098_feffect/Update__9CEffect2D_2.bindings.json"
+}

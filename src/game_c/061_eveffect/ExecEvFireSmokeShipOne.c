@@ -1,5 +1,14 @@
 #include "ee_macros.h"
 #include "061_eveffect.h"
+#include "region.h"
+/* EU (SLES_500.57): 50 Hz, the smoke lives 5/6 as long (120 -> 100). */
+#if DW2_REGION >= DW2_REGION_EU
+#define FIRE_SMOKE_LIFE 100
+#elif DW2_REGION >= DW2_REGION_US
+#define FIRE_SMOKE_LIFE 120
+#else
+#define FIRE_SMOKE_LIFE 120
+#endif
 
 static __inline__ unsigned int pack_color(unsigned int r, unsigned int g, unsigned int b, unsigned int a)
 {
@@ -24,7 +33,7 @@ void ExecEvFireSmokeShipOne(SplashSheet *sheet)
     unsigned int age = sheet->life;
     unsigned int tint;
 
-    if (age > 120 || !g_bEventNow) {
+    if (age > FIRE_SMOKE_LIFE || !g_bEventNow) {
         UnlinkList(sheet);
         return;
     }

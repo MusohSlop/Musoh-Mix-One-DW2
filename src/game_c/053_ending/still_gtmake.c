@@ -1,4 +1,12 @@
 #include "053_ending.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define ENDING_STILL_HEIGHT 512
+#elif DW2_REGION >= DW2_REGION_US
+#define ENDING_STILL_HEIGHT 448
+#else
+#define ENDING_STILL_HEIGHT 448
+#endif
 
 void still_gtmake(int index)
 {
@@ -26,7 +34,7 @@ void still_gtmake(int index)
             w->packet[0][0].body.vertex[2].color = color;
             w->packet[0][0].body.vertex[3].color = color;
         }
-        y = gScreenY + ((index & 1) ? 448 - still_wxy[index][1] : 0) / gResV_div;
+        y = gScreenY + ((index & 1) ? ENDING_STILL_HEIGHT - still_wxy[index][1] : 0) / gResV_div;
         {
             int cx = x, cy = y, height, x1, y1;
 

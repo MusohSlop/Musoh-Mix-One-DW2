@@ -1,5 +1,16 @@
 #include "081_title.h"
 #include "069_setprim.h"
+#include "region.h"
+
+/* EU (SLES_500.57): the background sprite is stretched over the 512-line PAL screen and the
+ * loading glyphs sit 48 lines lower. */
+#if DW2_REGION >= DW2_REGION_EU
+#define TITLE_LOAD_Y 432
+#elif DW2_REGION >= DW2_REGION_US
+#define TITLE_LOAD_Y 384
+#else
+#define TITLE_LOAD_Y 384
+#endif
 
 typedef unsigned long long u64;
 
@@ -90,6 +101,11 @@ void TITLE_Init(int mode, int flag)
         bg = &TitleBgPkt[i];
         GSPRM_InitVif1Code(bg->vif, 13);
         GSPRM_InitSprtPacket(&bg->sprite.gs, TitleBgTex0, &TitleBgTexInfo, 1);
+#if DW2_REGION >= DW2_REGION_EU
+        bg->sprite.gs.xyz1.x = (gScreenX + 640) << 4;
+        bg->sprite.gs.xyz1.y = (gScreenY + 512 / gResV_div) << 4;
+        bg->sprite.gs.xyz1.z = 1;
+#endif
         bg->sprite.gs.env.dthe.data = 1;
         st = &TitleStartPkt[i];
         GSPRM_InitVif1Code(st->vif, 13);
@@ -100,7 +116,7 @@ void TITLE_Init(int mode, int flag)
         for (j = 0; j < 11; j++) {
             spr = &ld->sprites[j].gs;
             tex.x = 344 + j * 24;
-            tex.y = 384;
+            tex.y = TITLE_LOAD_Y;
             tex.u = (TitleLoadCharaData[j] % 8) * 32;
             tex.v = (TitleLoadCharaData[j] / 8) * 32;
             GSPRM_InitSprtPacket(spr, tex0, &tex, 0x8000);
@@ -115,6 +131,11 @@ void TITLE_Init(int mode, int flag)
         fade = &TitleFadePkt[i];
         GSPRM_InitVif1Code(fade->vif, 11);
         GSPRM_InitTilePacket(&fade->tile, &TitleBgTexInfo.x, 0xffff, &TitleBgTexInfo.w, col);
+#if DW2_REGION >= DW2_REGION_EU
+        fade->tile.xyz[1].x = (gScreenX + 640) << 4;
+        fade->tile.xyz[1].y = (gScreenY + 512 / gResV_div) << 4;
+        fade->tile.xyz[1].z = 0xffff;
+#endif
         fade->tile.env.alpha.data = 0x8000000044ULL;
     }
     TitleCrystalDisp = TITLE_CRYSTAL_OFF;

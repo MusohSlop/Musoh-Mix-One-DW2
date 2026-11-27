@@ -1,4 +1,11 @@
 #include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#elif DW2_REGION >= DW2_REGION_US
+#define FR(n) (n)
+#else
+#define FR(n) (n)
+#endif
 #if DW2_REGION >= DW2_REGION_US
 #include "081_title.h"
 /* US: which = 2 (first continue menu), 3 (second crystal set) or 4 (Free Mode); Cross decides,
@@ -12,7 +19,7 @@ int TITLE_ContManage(int *mode, int which)
         TitleCrystalSelect = 1; TitleCrystalTimer = 0; TITLE_CrystalInOut(1, 1, 0);
     }
     while (1) {
-        if (TitleWorldTimer > 900) { result = 5; break; }
+        if (TitleWorldTimer > FR(900)) { result = 5; break; }
         if (pad_data) {
             TitleWorldTimer = 0;
             if (pad_tr & 0x4000) {
