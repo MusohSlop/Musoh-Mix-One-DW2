@@ -11,7 +11,7 @@ int sceDevVu1PutCnd(sceDevVu1Cnd *cnd)
 		data = cnd->vf[i];
 		sceVu0MemWriteQ(0x400 + i, &data);
 	}
-	data = 0;
+	data = (u_long128){0};
 	*(u_long *)&data = cnd->status;
 	sceVu0MemWriteQ(0x430, &data);
 	*(u_long *)&data = cnd->mac;

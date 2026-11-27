@@ -22,6 +22,16 @@ import gcc2_demangle  # noqa: E402
 
 PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections']
 
+# SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
+# writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
+# kernel, the C runtime and the SIF RPC services stay with port/. Where port/src defines the same function, the
+# port's wins (stage 3 weakens the library copy).
+PC_LIBRARY_TUS = ('graphdev', 'devvu0', 'devvu1', 'devvif0', 'devvif1', 'libgifpk', 'libvifpk')
+
+
+def pc_library_tu(tu):
+    return any(k in tu for k in PC_LIBRARY_TUS)
+
 
 def safe(uid):
     return re.sub(r'[^A-Za-z0-9_.+-]+', '_', uid)[-90:] + '_' + format(abs(hash(uid)) % (1 << 32), '08x')
@@ -324,12 +334,20 @@ def stage3(built, a, out, defs, unresolved):
     r = subprocess.run([a.cc, '-m32', '-g', '-fno-pie', '-w', '-c', str(out / 'stubs.c'), '-o', str(so)], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError('stub compile failed: ' + r.stderr[-600:])
+    # The port's definitions override the library units built for PC (and any game copy): weaken those.
+    for b in built:
+        if b['object']:
+            mine = {n for k, n in nm(b['object'])[0]} & provided
+            if mine:
+                objcopy(b['object'], {}, weaken=sorted(mine))
     with open(out / 'aliases.ld', 'a') as f:
         f.write('\n'.join(aliases) + '\n')
     objs = [b['object'] for b in built if b['object']]
     (out / 'objects.txt').write_text('\n'.join(objs + [str(o) for o in port_objs] + [str(so)]) + '\n')
     cmd = [a.cc, '-m32', '-no-pie', '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
-           '/usr/lib32/libstdc++.so.6', '-lm', '-Wl,--no-warn-rwx-segments']
+           '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
+           # inside the emulated PS2 RAM window (port/src/ps2mem.c), above the game's fixed buffers
+           '-Wl,-Ttext-segment=0x00400000']
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
     errs = [l for l in r.stderr.splitlines() if 'undefined reference' in l or 'multiple definition' in l]
@@ -358,9 +376,10 @@ def main():
     objdir = out / 'obj'
     objdir.mkdir(parents=True, exist_ok=True)
     items = pc_syntax.units_for(['game_c', 'game_cpp'], a.region)
+    items += pc_syntax.units_for(['library'], a.region, pc_library_tu)
     for p in sorted((ROOT / 'src').rglob('_data.c')):
-        if 'src/library/' in p.as_posix():
-            continue   # the SDK/C library is replaced by port/, its data with it
+        if 'src/library/' in p.as_posix() and not pc_library_tu(p.parent.name):
+            continue   # the SDK/C library is replaced by port/, its data with it (except the libraries built for PC)
         side = json.loads(p.with_name('_data.unit.json').read_text())
         items.append(dict(unit=dict(id='data:' + str(p.relative_to(ROOT)), source=p,
                                     build=dict(tool='cc', args=side.get('compile', []))), group='data'))

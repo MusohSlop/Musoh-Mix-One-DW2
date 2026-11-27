@@ -70,7 +70,7 @@ int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm,
 		printf("sceGsSetDefLoadImage: too big size\r\n");
 		return 0;
 	}
-	*(u_long128 *)&lp->giftag0 = 0;
+	*(u_long128 *)&lp->giftag0 = (u_long128){0};
 	lp->giftag0.NLOOP = 4;
 	lp->giftag0.NREG = 1;
 	lp->giftag0.REGS0 = 0xe;
@@ -82,7 +82,7 @@ int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm,
 	lp->trxregaddr = 0x52;
 	lp->trxdir = SCE_GS_SET_TRXDIR(0);
 	lp->trxdiraddr = 0x53;
-	*(u_long128 *)&lp->giftag1 = 0;
+	*(u_long128 *)&lp->giftag1 = (u_long128){0};
 	lp->giftag1.NLOOP = size;
 	lp->giftag1.EOP = 1;
 	lp->giftag1.FLG = 2;

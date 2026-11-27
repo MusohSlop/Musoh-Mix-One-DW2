@@ -42,7 +42,7 @@ int sceGsSetDefStoreImage(sceGsStoreImage *sp, short sbp, short sbw, short spsm,
 	sp->vifcode[1] = 0x06008000;		/* MSKPATH3 */
 	sp->vifcode[2] = 0x13000000;		/* FLUSHA */
 	sp->vifcode[3] = 0x50000006;		/* DIRECT 6 */
-	*(u_long128 *)&sp->giftag = 0;
+	*(u_long128 *)&sp->giftag = (u_long128){0};
 	sp->giftag.NLOOP = 5;
 	sp->giftag.EOP = 1;
 	sp->giftag.NREG = 1;

@@ -1,0 +1,162 @@
+/* port/src/dmac.c: the EE DMA controller (PC build only).
+
+   The game and the GS library program DMA channels through their registers (mapped at their PS2 addresses
+   by ps2mem.c) and poll CHCR.STR until a transfer ends. A background thread does what the DMAC does: when a
+   channel's STR bit is set it runs the transfer, giving each block of quadwords to that channel's consumer,
+   then clears STR and QWC and raises the channel's bit in D_STAT.
+
+   Modes (CHCR.MOD): 0 normal (QWC quadwords from MADR), 1 source chain (DMAtags: refe cnt next ref refs call ret
+   end, with TTE for the VIF channels), 2 interleave (treated as normal). Consumers: channel 1 (VIF1) and 2 (GIF)
+   feed the renderer (port/gfx, phase 5); until then they are counted. */
+#include "ps2mem.h"
+
+typedef unsigned int dw2_size_t;
+typedef unsigned long dw2_pthread_t;
+int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
+struct dw2_timespec { long tv_sec, tv_nsec; };
+int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
+void dw2_log(const char *a, const char *b);
+
+#define CHCR 0x00
+#define MADR 0x10
+#define QWC 0x20
+#define TADR 0x30
+#define ASR0 0x40
+#define ASR1 0x50
+#define D_STAT 0x1000e010u
+
+static const unsigned int base[10] = {
+    0x10008000u, 0x10009000u, 0x1000a000u, 0x1000b000u, 0x1000b400u,
+    0x1000c000u, 0x1000c400u, 0x1000c800u, 0x1000d000u, 0x1000d400u };
+
+unsigned int dw2_dma_qwords[10];       /* transferred per channel, for development reports */
+
+/* Where a channel's data goes. The GIF and VIF1 consumers become the renderer's input (phase 5). */
+void dw2_gif_data(const void *qw, unsigned int count) __attribute__((weak));
+void dw2_vif1_data(const void *qw, unsigned int count, int tte) __attribute__((weak));
+void dw2_gif_data(const void *qw, unsigned int count) { (void)qw; (void)count; }
+void dw2_vif1_data(const void *qw, unsigned int count, int tte) { (void)qw; (void)count; (void)tte; }
+
+static const void *addr(unsigned int a)
+{
+    if (a & 0x80000000u)               /* SPR bit: scratchpad */
+        return (const void *)(0x70000000u + (a & 0x3fffu));
+    return (const void *)(a & 0x01ffffffu);
+}
+
+static void deliver(int ch, unsigned int madr, unsigned int qwc)
+{
+    if (!qwc)
+        return;
+    dw2_dma_qwords[ch] += qwc;
+    if (ch == 2)
+        dw2_gif_data(addr(madr), qwc);
+    else if (ch == 1)
+        dw2_vif1_data(addr(madr), qwc, 0);
+}
+
+static void run_normal(int ch)
+{
+    unsigned int b = base[ch];
+    deliver(ch, DW2_REG32(b + MADR), DW2_REG32(b + QWC) & 0xffff);
+    DW2_REG32(b + MADR) += (DW2_REG32(b + QWC) & 0xffff) * 16;
+    DW2_REG32(b + QWC) = 0;
+}
+
+static void run_chain(int ch)
+{
+    unsigned int b = base[ch], chcr = DW2_REG32(b + CHCR);
+    unsigned int tadr = DW2_REG32(b + TADR), asr[2], asp = 0;
+    int tte = (chcr >> 6) & 1, guard = 0;
+    /* a pending QWC from MADR is sent first, as the DMAC does when STR is set with QWC != 0 */
+    if (DW2_REG32(b + QWC) & 0xffff)
+        run_normal(ch);
+    while (guard++ < 1000000) {
+        const unsigned int *tag = (const unsigned int *)addr(tadr);
+        unsigned int qwc = tag[0] & 0xffff, id = (tag[0] >> 28) & 7, a = tag[1], irq = tag[0] >> 31;
+        if (tte && ch == 1)
+            dw2_vif1_data(tag, 1, 1);  /* the tag's upper 64 bits are VIF codes */
+        switch (id) {
+        case 0:  /* refe */
+            deliver(ch, a, qwc);
+            tadr += 16;
+            goto done;
+        case 1:  /* cnt */
+            deliver(ch, tadr + 16, qwc);
+            tadr = tadr + 16 + qwc * 16;
+            break;
+        case 2:  /* next */
+            deliver(ch, tadr + 16, qwc);
+            tadr = a;
+            break;
+        case 3:  /* ref */
+        case 4:  /* refs */
+            deliver(ch, a, qwc);
+            tadr += 16;
+            break;
+        case 5:  /* call */
+            deliver(ch, tadr + 16, qwc);
+            if (asp < 2)
+                asr[asp++] = tadr + 16 + qwc * 16;
+            tadr = a;
+            break;
+        case 6:  /* ret */
+            deliver(ch, tadr + 16, qwc);
+            if (!asp) {
+                tadr = tadr + 16 + qwc * 16;
+                goto done;
+            }
+            tadr = asr[--asp];
+            break;
+        default: /* end */
+            deliver(ch, tadr + 16, qwc);
+            tadr = tadr + 16 + qwc * 16;
+            goto done;
+        }
+        if (irq && (chcr & 0x80))     /* TIE with an IRQ tag stops the transfer */
+            break;
+    }
+done:
+    DW2_REG32(b + TADR) = tadr;
+    DW2_REG32(b + QWC) = 0;
+}
+
+static void *dmac_thread(void *arg)
+{
+    struct dw2_timespec nap = { 0, 20000 };
+    (void)arg;
+    for (;;) {
+        int ch, busy = 0;
+        for (ch = 0; ch < 10; ch++) {
+            unsigned int b = base[ch], chcr = DW2_REG32(b + CHCR);
+            if (!(chcr & 0x100))
+                continue;
+            busy = 1;
+            if (((chcr >> 2) & 3) == 1)
+                run_chain(ch);
+            else
+                run_normal(ch);
+            DW2_REG32(b + CHCR) = DW2_REG32(b + CHCR) & ~0x100u;
+            DW2_REG32(D_STAT) |= 1u << ch;
+        }
+        if (!busy)
+            nanosleep(&nap, 0);
+    }
+    return 0;
+}
+
+__attribute__((constructor(103))) static void dw2_dmac_init(void)
+{
+    dw2_pthread_t t;
+    if (pthread_create(&t, 0, dmac_thread, 0))
+        dw2_log("cannot start the DMA controller thread", 0);
+}
+
+/* The DMA library calls the game uses directly: sceDmaSend starts the channel the way the library does. */
+void sceDmaSend(void *chan, void *tag)
+{
+    unsigned int b = (unsigned int)chan;
+    DW2_REG32(b + QWC) = 0;
+    DW2_REG32(b + TADR) = (unsigned int)tag & 0x8fffffffu;
+    DW2_REG32(b + CHCR) = (DW2_REG32(b + CHCR) & 0xffff0000u) | 0x105u;   /* chain mode, STR */
+}

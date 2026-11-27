@@ -25,7 +25,8 @@ CXX_FLAGS = ['-std=gnu++98', '-fpermissive', '-fno-strict-aliasing', '-fwrapv', 
              '-fsigned-char']
 
 
-def units_for(groups, region):
+def units_for(groups, region, tus=None):
+    """tus: optional predicate on the ledger row's translation unit (to take part of a group)."""
     inventory = {}
     units, _ = verify_all.load_legacy(ROOT / 'config/units.json', None)
     wave, _ = verify_all.load_wave(ROOT, inventory, None if region == 'jp' else region)
@@ -35,7 +36,7 @@ def units_for(groups, region):
     rows = json.loads(ledger_path.read_text())['functions']
     chosen = collections.OrderedDict()
     for r in rows:
-        if r['state'] in verify_all.TIER_RANK and r['group'] in groups and r['unit'] in by_id:
+        if r['state'] in verify_all.TIER_RANK and r['group'] in groups and r['unit'] in by_id and (tus is None or tus(r['tu'])):
             chosen.setdefault(r['unit'], dict(unit=by_id[r['unit']], group=r['group'], functions=[]))['functions'].append(r['symbol'])
     return list(chosen.values())
 

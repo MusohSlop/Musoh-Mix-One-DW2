@@ -76,8 +76,8 @@ void sceGsSetDefDBuffDc(sceGsDBuffDcF *db, short psm, short w, short h, short zt
 		sceGsSetDefClear(&db->clear0, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
 		sceGsSetDefClear(&db->clear1, ztest, 2048 - (w >> 1), 2048 - (h >> 1), w, h, 0, 0, 0, 0, 0);
 	}
-	*(u_long128 *)&db->giftag0 = 0;
-	*(u_long128 *)&db->giftag1 = 0;
+	*(u_long128 *)&db->giftag0 = (u_long128){0};
+	*(u_long128 *)&db->giftag1 = (u_long128){0};
 	db->giftag0.NLOOP = clear ? 22 : 16;
 	db->giftag0.EOP = 1;
 	db->giftag0.NREG = 1;
