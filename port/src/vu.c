@@ -28,7 +28,7 @@ void dw2_log(const char *a, const char *b);
 char *getenv(const char *name);
 void dw2_gif_data(const void *qw, unsigned int count);
 void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int size);
-extern unsigned int dw2_gs_stats[8];
+extern unsigned int dw2_gs_stats[8], dw2_gs_path, dw2_gs_path_info;
 float sqrtf(float);
 float sinf(float);
 float atanf(float);
@@ -128,24 +128,40 @@ static void set_flags(vu *v, const float *r, int mask)
 
 /* one FMAC operation; op: 0 add 1 sub 2 mul 3 madd 4 msub 5 max 6 mini; bc: -1 vector, 0-3 lane, 4 Q, 5 I.
    fd < 0 writes ACC. Results go to out[] (written by the caller after the pair). */
+/* VU operands and results in single precision. The thread runs with the EE's MXCSR (round toward zero, denormals
+   flushed in and out: dw2_fpu_mode), so only Inf/NaN patterns need handling: the VU reads and writes them as the
+   largest finite value of their sign. */
+static __inline__ float vin(float f)
+{
+    u32 u = dw2_fbits(f);
+    return (u & 0x7f800000u) == 0x7f800000u ? dw2_bitsf((u & 0x80000000u) | 0x7f7fffffu) : f;
+}
+
+static __inline__ float vout(float r)
+{
+    u32 u = dw2_fbits(r);
+    return (u & 0x7f800000u) == 0x7f800000u ? dw2_bitsf((u & 0x80000000u) | 0x7f7fffffu) : r;
+}
+
 static void fmac(vu *v, int op, int mask, int fs, int ft, int bc, float *out, int flags)
 {
+    float bq = 0;
     int lane;
+    if (bc == 4) bq = vin(qreg(v));
+    else if (bc == 5) bq = vin(dw2_bitsf(v->vi[21]));
+    else if (bc >= 0) bq = vin(vf(v, ft, bc));
     for (lane = 0; lane < 4; lane++) {
-        double a = dw2_vu_in(vf(v, fs, lane)), b, r;
-        if (bc == 4) b = dw2_vu_in(qreg(v));
-        else if (bc == 5) b = dw2_vu_in(dw2_bitsf(v->vi[21]));
-        else b = dw2_vu_in(vf(v, ft, bc < 0 ? lane : bc));
+        float a = vin(vf(v, fs, lane)), b = bc < 0 ? vin(vf(v, ft, lane)) : bq, r;
         switch (op) {
         case 0: r = a + b; break;
         case 1: r = a - b; break;
         case 2: r = a * b; break;
-        case 3: r = dw2_vu_in(v->acc->f[lane]) + (double)dw2_vu_out(a * b); break;
-        case 4: r = dw2_vu_in(v->acc->f[lane]) - (double)dw2_vu_out(a * b); break;
+        case 3: r = vin(v->acc->f[lane]) + vout(a * b); break;
+        case 4: r = vin(v->acc->f[lane]) - vout(a * b); break;
         case 5: r = a > b ? a : b; break;
         default: r = a < b ? a : b; break;
         }
-        out[lane] = dw2_vu_out(r);
+        out[lane] = vout(r);
     }
     if (flags)
         set_flags(v, out, mask);
@@ -651,6 +667,7 @@ static void run_program(vif *x, u32 start, int cont)
         x->dbf ^= 1;
         dw2_gs_stats[3]++;
     }
+    dw2_gs_path_info = cont ? v->pc | 0x80000000u : start * 8;
     vu_run(v, cont ? v->pc : start * 8);
 }
 
@@ -660,7 +677,7 @@ static void vif_word(vif *x, u32 w)
         switch (x->cmd) {
         case 0x50: case 0x51:
             x->fill[x->nfill++] = w;
-            if (x->nfill == 4) { dw2_gif_data(x->fill, 1); x->nfill = 0; }
+            if (x->nfill == 4) { dw2_gs_path = 2; dw2_gif_data(x->fill, 1); dw2_gs_path = 0; x->nfill = 0; }
             break;
         case 0x4a:
             *(u32 *)(x->v->micro + ((u32)x->addr & (x->v->microsize - 1) & ~3u)) = w;
@@ -745,7 +762,9 @@ static void vif_data(vif *x, const u32 *w, unsigned int count, int tte)
         if ((x->cmd == 0x50 || x->cmd == 0x51) && x->nfill == 0 && (i & 3) == 0 && n - i >= 4 && x->left >= 4) {
             unsigned int qn = (n - i) / 4, want = (unsigned int)x->left / 4;
             if (qn > want) qn = want;
+            dw2_gs_path = 2;
             dw2_gif_data(w + i, qn);
+            dw2_gs_path = 0;
             x->left -= (int)qn * 4;
             i += qn * 4 - 1;
             if (!x->left) x->cmd = -1;

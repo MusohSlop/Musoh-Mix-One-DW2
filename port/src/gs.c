@@ -27,7 +27,7 @@ int open(const char *path, int flags, ...);
 long write(int fd, const void *buf, unsigned int n);
 int close(int fd);
 void dw2_log(const char *a, const char *b);
-float floorf(float);
+static int ifloor(float f) { int i = (int)f; return i - (f < (float)i); }
 
 /* ---------------------------------------------------------------- local memory and its swizzles */
 
@@ -245,6 +245,8 @@ static struct {
     u64 last_cbp;
 } gs;
 
+unsigned int dw2_gs_path;              /* who feeds the GIF now: 1 XGKICK, 2 VIF1 DIRECT, 3 DMA (debug) */
+unsigned int dw2_gs_path_info;         /* XGKICK: the VU1 program's start address */
 unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown regs, VU1 calls (vu.c), ... */
 
 static u32 bits(u64 v, int lo, int n) { return (u32)((v >> lo) & ((1ull << n) - 1)); }
@@ -333,11 +335,11 @@ static u32 tex_sample(ctx *c, float u, float v)
     int minu = bits(c->clamp, 4, 10), maxu = bits(c->clamp, 14, 10), minv = bits(c->clamp, 24, 10), maxv = bits(c->clamp, 34, 10);
     int linear = bits(c->tex1, 5, 1);
     if (!linear) {
-        int x = wrap((int)floorf(u), tw, wms, minu, maxu), y = wrap((int)floorf(v), th, wmt, minv, maxv);
+        int x = wrap(ifloor(u), tw, wms, minu, maxu), y = wrap(ifloor(v), th, wmt, minv, maxv);
         return tex_fetch(t0, x, y);
     } else {
         float fu = u - 0.5f, fv = v - 0.5f;
-        int x0 = (int)floorf(fu), y0 = (int)floorf(fv);
+        int x0 = ifloor(fu), y0 = ifloor(fv);
         u32 a = (u32)((fu - x0) * 256), b = (u32)((fv - y0) * 256), out = 0, k;
         u32 p00 = tex_fetch(t0, wrap(x0, tw, wms, minu, maxu), wrap(y0, th, wmt, minv, maxv));
         u32 p10 = tex_fetch(t0, wrap(x0 + 1, tw, wms, minu, maxu), wrap(y0, th, wmt, minv, maxv));
@@ -404,10 +406,17 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         zwrite = 0;              /* ZTE=0: no depth buffer access */
     }
     if (fbwrite) {
-        if (fpsm == PSMCT16 || fpsm == PSMCT16S)
-            dst = c16to32(vram_read(fpsm, fbp, fbw, (u32)x, (u32)y), 0, 0, 0x80);
-        else
-            dst = vram_read(fpsm == PSMCT24 ? PSMCT32 : fpsm, fbp, fbw, (u32)x, (u32)y);
+        /* the framebuffer word or halfword, addressed once for the read and the write */
+        int is16 = fpsm == PSMCT16 || fpsm == PSMCT16S;
+        u16 *f16 = 0;
+        u32 *f32 = 0;
+        if (is16) {
+            f16 = &((u16 *)vram)[addr16(fbp, fbw, (u32)x, (u32)y, block16_for((int)fpsm))];
+            dst = c16to32(*f16, 0, 0, 0x80);
+        } else {
+            f32 = &vram[addr32(fbp, fbw, (u32)x, (u32)y, 0)];
+            dst = *f32;
+        }
         /* destination alpha test */
         if (bits(test, 14, 1)) {
             u32 da = (fpsm == PSMCT16 || fpsm == PSMCT16S) ? (dst >> 31) : (dst >> 31);
@@ -442,10 +451,12 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         if (bits(c->fba, 0, 1))
             out |= 0x80000000u;
         out = (out & ~fbmsk) | (dst & fbmsk);
-        if (fpsm == PSMCT16 || fpsm == PSMCT16S)
-            vram_write(fpsm, fbp, fbw, (u32)x, (u32)y, c32to16(out));
+        if (is16)
+            *f16 = (u16)c32to16(out);
+        else if (fpsm == PSMCT24)
+            *f32 = (*f32 & 0xff000000u) | (out & 0xffffff);
         else
-            vram_write(fpsm, fbp, fbw, (u32)x, (u32)y, out);
+            *f32 = out;
     }
     if (zwrite)
         vram_write(zpsm, zbp, fbw, (u32)x, (u32)y, z);
@@ -523,6 +534,25 @@ static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx 
     if (p1.y < p0.y) { float t; t = p0.y; p0.y = p1.y; p1.y = t; t = p0.t; p0.t = p1.t; p1.t = t; }
     x0 = (int)(p0.x + 0.9375f); x1 = (int)(p1.x + 0.9375f);       /* pixel centres at integer + 0 */
     y0 = (int)(p0.y + 0.9375f); y1 = (int)(p1.y + 0.9375f);
+    if (x0 < (int)bits(c->scissor, 0, 11)) x0 = (int)bits(c->scissor, 0, 11);
+    if (x1 > (int)bits(c->scissor, 16, 11) + 1) x1 = (int)bits(c->scissor, 16, 11) + 1;
+    if (y0 < (int)bits(c->scissor, 32, 11)) y0 = (int)bits(c->scissor, 32, 11);
+    if (y1 > (int)bits(c->scissor, 48, 11) + 1) y1 = (int)bits(c->scissor, 48, 11) + 1;
+    if ((x1 - x0) * (y1 - y0) > 1024 * 1024) {      /* larger than any screen: report the first few */
+        static int reported;
+        if (reported++ < 6) {
+            static const char hx[] = "0123456789abcdef";
+            char line[96];
+            u32 v[6] = { (u32)a->x, (u32)a->y, (u32)b->x, (u32)b->y, (u32)c->xyoffset, (u32)(c->xyoffset >> 32) };
+            int k = 0, i, d;
+            for (i = 0; i < 6; i++) {
+                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(v[i] >> d) & 15];
+                line[k++] = ' ';
+            }
+            line[k] = 0;
+            dw2_log("gs: huge sprite x0 y0 x1 y1 ofx ofy: ", line);
+        }
+    }
     du = p1.x > p0.x ? (p1.s / p1.q - p0.s / p0.q) / (p1.x - p0.x) : 0;
     dv = p1.y > p0.y ? (p1.t / p1.q - p0.t / p0.q) / (p1.y - p0.y) : 0;
     for (y = y0; y < y1; y++) {
@@ -547,46 +577,51 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
     area = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[2].x - p[0].x) * (p[1].y - p[0].y);
     if (area == 0.0f)
         return;
-    minx = (int)floorf(p[0].x); maxx = minx; miny = (int)floorf(p[0].y); maxy = miny;
+    minx = ifloor(p[0].x); maxx = minx; miny = ifloor(p[0].y); maxy = miny;
     for (i = 1; i < 3; i++) {
-        int fx = (int)floorf(p[i].x), fy = (int)floorf(p[i].y);
+        int fx = ifloor(p[i].x), fy = ifloor(p[i].y);
         if (fx < minx) minx = fx;
         if (fx > maxx) maxx = fx;
         if (fy < miny) miny = fy;
         if (fy > maxy) maxy = fy;
     }
-    if (minx < 0) minx = 0;
-    if (miny < 0) miny = 0;
-    if (maxx > 2047) maxx = 2047;
-    if (maxy > 2047) maxy = 2047;
-    for (y = miny; y <= maxy + 1; y++)
-        for (x = minx; x <= maxx + 1; x++) {
-            float px = (float)x, py = (float)y;
-            float w0 = ((p[1].x - px) * (p[2].y - py) - (p[2].x - px) * (p[1].y - py)) / area;
-            float w1 = ((p[2].x - px) * (p[0].y - py) - (p[0].x - px) * (p[2].y - py)) / area;
-            float w2 = 1.0f - w0 - w1;
-            u32 col;
-            float z, q;
-            if (w0 < 0 || w1 < 0 || w2 < 0) {
-                /* top-left rule: include edges with exactly zero weight only on the left/top */
+    maxx++;
+    maxy++;
+    /* only the scissor rectangle can be written */
+    if (minx < (int)bits(c->scissor, 0, 11)) minx = (int)bits(c->scissor, 0, 11);
+    if (maxx > (int)bits(c->scissor, 16, 11)) maxx = (int)bits(c->scissor, 16, 11);
+    if (miny < (int)bits(c->scissor, 32, 11)) miny = (int)bits(c->scissor, 32, 11);
+    if (maxy > (int)bits(c->scissor, 48, 11)) maxy = (int)bits(c->scissor, 48, 11);
+    {
+        /* barycentric weights stepped per pixel: w0 and w1 are affine in (x, y) */
+        float a0x = (p[1].y - p[2].y) / area, a0y = (p[2].x - p[1].x) / area;
+        float a1x = (p[2].y - p[0].y) / area, a1y = (p[0].x - p[2].x) / area;
+        float b0 = ((p[1].x - minx) * (p[2].y - miny) - (p[2].x - minx) * (p[1].y - miny)) / area;
+        float b1 = ((p[2].x - minx) * (p[0].y - miny) - (p[0].x - minx) * (p[2].y - miny)) / area;
+        for (y = miny; y <= maxy; y++, b0 += a0y, b1 += a1y) {
+            float w0 = b0, w1 = b1;
+            for (x = minx; x <= maxx; x++, w0 += a0x, w1 += a1x) {
+                float w2 = 1.0f - w0 - w1, q;
+                double z;
+                u32 col;
                 if (w0 < -1e-6f || w1 < -1e-6f || w2 < -1e-6f)
                     continue;
+                if (w0 == 0 && w1 == 0)
+                    continue;
+                z = (double)w0 * p[0].z + (double)w1 * p[1].z + (double)w2 * p[2].z;
+                q = w0 * p[0].q + w1 * p[1].q + w2 * p[2].q;
+                if (iip)
+                    col = shade(c, attr, w0 * p[0].r + w1 * p[1].r + w2 * p[2].r, w0 * p[0].g + w1 * p[1].g + w2 * p[2].g,
+                                w0 * p[0].b + w1 * p[1].b + w2 * p[2].b, w0 * p[0].a + w1 * p[1].a + w2 * p[2].a,
+                                w0 * p[0].s + w1 * p[1].s + w2 * p[2].s, w0 * p[0].t + w1 * p[1].t + w2 * p[2].t, q);
+                else
+                    col = shade(c, attr, p[2].r, p[2].g, p[2].b, p[2].a, w0 * p[0].s + w1 * p[1].s + w2 * p[2].s,
+                                w0 * p[0].t + w1 * p[1].t + w2 * p[2].t, q);
+                pixel(c, attr, x, y, z < 0 ? 0 : z > 4294967295.0 ? 0xffffffffu : (u32)z, col,
+                      (u32)(w0 * p[0].f + w1 * p[1].f + w2 * p[2].f));
             }
-            if (w0 == 0 || w1 == 0 || w2 == 0) {
-                if (w0 == 0 && w1 == 0) continue;
-            }
-            z = w0 * p[0].z + w1 * p[1].z + w2 * p[2].z;
-            q = w0 * p[0].q + w1 * p[1].q + w2 * p[2].q;
-            if (iip)
-                col = shade(c, attr, w0 * p[0].r + w1 * p[1].r + w2 * p[2].r, w0 * p[0].g + w1 * p[1].g + w2 * p[2].g,
-                            w0 * p[0].b + w1 * p[1].b + w2 * p[2].b, w0 * p[0].a + w1 * p[1].a + w2 * p[2].a,
-                            w0 * p[0].s + w1 * p[1].s + w2 * p[2].s, w0 * p[0].t + w1 * p[1].t + w2 * p[2].t, q);
-            else
-                col = shade(c, attr, p[2].r, p[2].g, p[2].b, p[2].a, w0 * p[0].s + w1 * p[1].s + w2 * p[2].s,
-                            w0 * p[0].t + w1 * p[1].t + w2 * p[2].t, q);
-            pixel(c, attr, x, y, z < 0 ? 0 : z > 4294967040.0f ? 0xffffffffu : (u32)z, col,
-                  (u32)(w0 * p[0].f + w1 * p[1].f + w2 * p[2].f));
         }
+    }
     dw2_gs_stats[0]++;
 }
 
@@ -749,7 +784,21 @@ static void reg_write(int r, u64 v)
         load_clut(c->tex0);
         break;
     }
-    case 0x18: case 0x19: gs.c[r - 0x18].xyoffset = v; break;
+    case 0x18: case 0x19:
+        if ((v & 0xffff0000ffff0000ull) && dw2_gs_stats[6]++ < 4) {   /* fields only in bits 0-15 and 32-47 */
+            static const char hx[] = "0123456789abcdef";
+            char line[64];
+            u32 vals[3] = { dw2_gs_path, dw2_gs_path_info, (u32)v };
+            int k = 0, i, d;
+            for (i = 0; i < 3; i++) {
+                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
+                line[k++] = ' ';
+            }
+            line[k] = 0;
+            dw2_log("gs: bad XYOFFSET write, path info value: ", line);
+        }
+        gs.c[r - 0x18].xyoffset = v;
+        break;
     case 0x1a: gs.prmodecont = v; break;
     case 0x1b: gs.prmode = v; break;
     case 0x1c: gs.texclut = v; break;
@@ -851,28 +900,111 @@ static void gif_qwords(const u32 *q, unsigned int n)
     }
 }
 
-void dw2_gif_data(const void *qw, unsigned int count)
+/* ---------------------------------------------------------------- the GS thread
+
+   The EE sees a transfer end when its data has gone to the GS, not when the GS has drawn it. Every path puts
+   its GIF data in a queue, and a GS thread draws from it in order (and writes the frame dumps), so DMA
+   transfers and VU1 programs never wait for the rasterizer. dw2_gs_drain waits until the queue is empty. */
+
+typedef unsigned long dw2_pthread_t;
+int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
+int pthread_sigmask(int how, const void *set, void *old);
+struct dw2_ts { long tv_sec, tv_nsec; };
+int nanosleep(const struct dw2_ts *req, struct dw2_ts *rem);
+void dw2_gs_poll(void);
+void dw2_fpu_mode(void);
+
+#define QUEUE_QW (1u << 20)                 /* 16 MB of quadwords */
+static u32 *queue;
+static volatile u32 q_head, q_tail;          /* written by producers / by the GS thread, in quadwords */
+
+static void *gs_thread(void *arg)
 {
-    if (!vram)
-        make_columns();
-    gif_qwords((const u32 *)qw, count);
+    struct dw2_ts nap = { 0, 50000 };
+    unsigned int all[32];
+    int i;
+    (void)arg;
+    for (i = 0; i < 32; i++)
+        all[i] = 0xffffffffu;
+    all[0] &= ~(1u << (27 - 1));            /* SIGPROF: the profiler and the watchdog */
+    pthread_sigmask(0, all, 0);
+    dw2_fpu_mode();                         /* the EE's float rounding for this thread */
+    for (;;) {
+        u32 h = q_head, t = q_tail;
+        if (h != t) {
+            u32 n = h > t ? h - t : QUEUE_QW - t;
+            if (n > 4096) n = 4096;
+            gif_qwords(queue + t * 4, n);
+            __sync_synchronize();
+            q_tail = (t + n) & (QUEUE_QW - 1);
+            dw2_gs_poll();                  /* frame dumps also while busy */
+            continue;
+        }
+        dw2_gs_poll();
+        nanosleep(&nap, 0);
+    }
+    return 0;
 }
 
-/* PATH1: XGKICK from VU1 memory. GIF tags are read from mem at qword address addr (wrapping at size bytes)
-   until the packet whose tag has EOP set is complete. */
+static void gs_start(void)
+{
+    static volatile int started;
+    dw2_pthread_t th;
+    if (started || __sync_lock_test_and_set(&started, 1))
+        return;
+    make_columns();
+    queue = dw2_big_alloc(QUEUE_QW * 16);
+    pthread_create(&th, 0, gs_thread, 0);
+}
+
+static void enqueue(const u32 *qw, unsigned int count)
+{
+    struct dw2_ts nap = { 0, 50000 };
+    while (count) {
+        u32 h = q_head, t = q_tail, room = (t - h - 1) & (QUEUE_QW - 1), n, i;
+        if (!room) {
+            nanosleep(&nap, 0);
+            continue;
+        }
+        n = count < room ? count : room;
+        if (n > QUEUE_QW - h) n = QUEUE_QW - h;
+        for (i = 0; i < n * 4; i++)
+            queue[h * 4 + i] = qw[i];
+        __sync_synchronize();
+        q_head = (h + n) & (QUEUE_QW - 1);
+        qw += n * 4;
+        count -= n;
+    }
+}
+
+void dw2_gs_drain(void)
+{
+    struct dw2_ts nap = { 0, 50000 };
+    while (queue && q_head != q_tail)
+        nanosleep(&nap, 0);
+}
+
+void dw2_gif_data(const void *qw, unsigned int count)
+{
+    gs_start();
+    enqueue((const u32 *)qw, count);
+}
+
+/* PATH1: XGKICK from VU1 memory. The packet is taken from mem at qword address addr (wrapping at size bytes):
+   GIF tags and their data up to the end of the tag with EOP set, measured from the tags themselves. */
 void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int size)
 {
-    int eop = 0, guard = 0;
-    if (!vram)
-        make_columns();
-    while (guard++ < 65536) {
-        const u32 *q = (const u32 *)(mem + ((addr * 16) & (size - 1)));
-        int starting = !gif.active;
-        if (starting)
-            eop = (int)((q[0] >> 15) & 1);
-        gif_qwords(q, 1);
-        addr++;
-        if (!gif.active && eop)
+    int guard = 0;
+    gs_start();
+    while (guard++ < 1024) {
+        const u32 *tag = (const u32 *)(mem + ((addr * 16) & (size - 1)));
+        u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28, n, k;
+        if (!nreg) nreg = 16;
+        n = flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
+        for (k = 0; k <= n; k++)
+            enqueue((const u32 *)(mem + (((addr + k) * 16) & (size - 1))), 1);
+        addr += n + 1;
+        if (eop)
             break;
     }
 }

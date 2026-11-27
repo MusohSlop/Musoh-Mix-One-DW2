@@ -15,8 +15,11 @@ typedef unsigned long dw2_pthread_t;
 int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
 struct dw2_timespec { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
+int pthread_sigmask(int how, const void *set, void *old);
 void dw2_log(const char *a, const char *b);
 void dw2_gs_poll(void);
+void dw2_field_update(void);
+void dw2_fpu_mode(void);
 char *getenv(const char *name);
 
 #define CHCR 0x00
@@ -31,6 +34,7 @@ static const unsigned int base[10] = {
     0x10008000u, 0x10009000u, 0x1000a000u, 0x1000b000u, 0x1000b400u,
     0x1000c000u, 0x1000c400u, 0x1000c800u, 0x1000d000u, 0x1000d400u };
 
+extern unsigned int dw2_gs_path;
 unsigned int dw2_dma_qwords[10];       /* transferred per channel, for development reports */
 
 /* Where a channel's data goes. The GIF and VIF1 consumers become the renderer's input (phase 5). */
@@ -53,8 +57,11 @@ static void deliver(int ch, unsigned int madr, unsigned int qwc)
     if (!qwc)
         return;
     dw2_dma_qwords[ch] += qwc;
-    if (ch == 2)
+    if (ch == 2) {
+        dw2_gs_path = 3;
         dw2_gif_data(addr(madr), qwc);
+        dw2_gs_path = 0;
+    }
     else if (ch == 1)
         dw2_vif1_data(addr(madr), qwc, 0);
     else if (ch == 0)
@@ -159,7 +166,16 @@ static void trace_start(int ch, unsigned int chcr)
 static void *dmac_thread(void *arg)
 {
     struct dw2_timespec nap = { 0, 20000 };
+    unsigned int all[32];
+    int i;
     (void)arg;
+    /* signals (the vertical blank, the watchdog, crashes of the game thread) go to the game's thread: the
+       interrupt handlers are game code and must not run here */
+    for (i = 0; i < 32; i++)
+        all[i] = 0xffffffffu;
+    all[0] &= ~(1u << (27 - 1));                 /* SIGPROF stays: the profiler and the watchdog are port code */
+    pthread_sigmask(0, all, 0);                  /* SIG_BLOCK */
+    dw2_fpu_mode();                              /* the EE's float rounding (VU1 runs on this thread) */
     for (;;) {
         int ch, busy = 0;
         for (ch = 0; ch < 10; ch++) {
@@ -175,9 +191,10 @@ static void *dmac_thread(void *arg)
             DW2_REG32(b + CHCR) = DW2_REG32(b + CHCR) & ~0x100u;
             DW2_REG32(D_STAT) |= 1u << ch;
         }
-        dw2_gs_poll();                 /* a frame the vertical blank asked for (gs.c) */
+        dw2_field_update();            /* GS CSR FIELD follows real time (platform.c) */
         if (!busy)
-            nanosleep(&nap, 0);
+            dw2_field_update();
+        nanosleep(&nap, 0);
     }
     return 0;
 }
@@ -190,9 +207,26 @@ __attribute__((constructor(103))) static void dw2_dmac_init(void)
 }
 
 /* The DMA library calls the game uses directly: sceDmaSend starts the channel the way the library does. */
+/* wait until a channel's transfer has ended (the library's dma_wait_stop) */
+int dw2_dma_wait(unsigned int b)
+{
+    struct dw2_timespec nap = { 0, 20000 };
+    int n = 0;
+    while (DW2_REG32(b + CHCR) & 0x100u) {
+        if (++n > 250000) {             /* 5 seconds: report and go on, as the library does */
+            dw2_log("DMA channel does not terminate", 0);
+            return -1;
+        }
+        dw2_field_update();
+        nanosleep(&nap, 0);
+    }
+    return 0;
+}
+
 void sceDmaSend(void *chan, void *tag)
 {
     unsigned int b = (unsigned int)chan;
+    dw2_dma_wait(b);                       /* a send never overwrites a transfer in progress */
     DW2_REG32(b + QWC) = 0;
     DW2_REG32(b + TADR) = (unsigned int)tag & 0x8fffffffu;
     /* chain mode and STR; TTE and TIE stay as the caller set them (VIF chains carry codes in their tags) */

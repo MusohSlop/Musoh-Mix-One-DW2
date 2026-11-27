@@ -45,20 +45,119 @@ static void run_handlers(int cause)
             handlers[i].fn(cause);
 }
 
+/* DW2_PEEK=name[,name...]: the first word of each named global (the program is linked -rdynamic) */
+void *dlsym(void *handle, const char *name);
+static void peek(void)
+{
+    const char *p = getenv("DW2_PEEK");
+    static const char hx[] = "0123456789abcdef";
+    while (p && *p) {
+        char name[96], line[128];
+        int k = 0, n = 0, d;
+        unsigned int *a;
+        while (*p && *p != ',' && k < 95)
+            name[k++] = *p++;
+        name[k] = 0;
+        if (*p == ',')
+            p++;
+        a = (unsigned int *)dlsym(0, name);
+        while (name[n]) { line[n] = name[n]; n++; }
+        line[n++] = ' ';
+        line[n++] = '=';
+        line[n++] = ' ';
+        if (a)
+            for (d = 28; d >= 0; d -= 4) line[n++] = hx[(*a >> d) & 15];
+        else
+            line[n++] = '?';
+        line[n] = 0;
+        dw2_log("peek: ", line);
+    }
+}
+
+/* GS CSR FIELD follows real time, as on the hardware: it changes once per field (16.683 ms), at the end of
+   vertical blank, about 1.4 ms after the vertical-blank-start interrupt. During that interrupt FIELD still shows
+   the field that just ended; set_main_callback starts its counter at FIELD, and main_callback spins until FIELD
+   differs from the counter's parity, which holds at every tick in steady state. When it does not (ticks were
+   missed), the handler waits until FIELD changes, at most 1.4 ms, and they agree again. A clock thread keeps
+   FIELD current during such waits. */
+struct dw2_timespec { long tv_sec, tv_nsec; };
+int clock_gettime(int clock, struct dw2_timespec *ts);
+#define FIELD_US 16683LL
+static volatile long long field_epoch;
+
+static long long now_us(void)
+{
+    struct dw2_timespec ts;
+    clock_gettime(1, &ts);                    /* CLOCK_MONOTONIC */
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+}
+
+void dw2_field_update(void)
+{
+    volatile unsigned int *csr = (volatile unsigned int *)DW2_GS_CSR;
+    long long e = field_epoch;
+    if (!e)
+        return;
+    if (((now_us() - e + 1000 * FIELD_US) / FIELD_US) & 1)
+        __sync_fetch_and_or(csr, 1u << 13);
+    else
+        __sync_fetch_and_and(csr, ~(1u << 13));
+}
+
+/* the GS clock: a thread that keeps FIELD current, so it also changes while an interrupt handler on the game's
+   thread waits for it */
+typedef unsigned long dw2_pthread_t;
+int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
+int pthread_sigmask(int how, const void *set, void *old);
+int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
+
+static void *gs_clock(void *arg)
+{
+    struct dw2_timespec nap = { 0, 100000 };
+    unsigned int all[32];
+    int i;
+    (void)arg;
+    for (i = 0; i < 32; i++)
+        all[i] = 0xffffffffu;
+    pthread_sigmask(0, all, 0);               /* SIG_BLOCK: interrupts belong to the game's thread */
+    for (;;) {
+        dw2_field_update();
+        nanosleep(&nap, 0);
+    }
+    return 0;
+}
+
 static void vblank_tick(int sig)
 {
+    static long long last_end;
     (void)sig;
     if (in_tick)
+        return;
+    /* A tick that was already pending when the previous handler ended (the handler overran the field, e.g.
+       waiting on a slow VIF1 transfer) is dropped, as the INTC drops a vertical blank that arrives during its
+       handler on the PS2; otherwise the game's thread would never run between handlers. */
+    if (last_end && now_us() - last_end < 3000)
         return;
     in_tick = 1;
     dw2_fpu_mode();
     vblank_count++;
-    DW2_REG64(DW2_GS_CSR) |= 1ull << 3;       /* VSINT */
-    /* During the vblank-start interrupt FIELD still reads the field that just ended (main_callback waits for
-       FIELD to differ from its counter's parity); it flips after the handlers. */
+    if (!field_epoch)
+        field_epoch = now_us() + 1400;          /* FIELD changes at the end of vertical blank, 1.4 ms after a tick */
+    dw2_field_update();
+    __sync_fetch_and_or((volatile unsigned int *)DW2_GS_CSR, 1u << 3);   /* VSINT */
+    {   /* DW2_PEEK_BEFORE=N: the peek list also before the handlers of vertical blank N */
+        static int pb = -2;
+        if (pb == -2) {
+            const char *e = getenv("DW2_PEEK_BEFORE");
+            pb = e ? atoi(e) : -1;
+        }
+        if (pb >= 0 && (unsigned int)pb == vblank_count) {
+            dw2_log("peek before the handlers:", 0);
+            peek();
+        }
+    }
     run_handlers(2);
     run_handlers(3);
-    DW2_REG64(DW2_GS_CSR) ^= 1ull << 13;      /* FIELD */
     dw2_gs_vsync();
     {   /* DW2_BACKTRACE_AT=N[,M...]: where the game is at those vertical blanks (keeps running) */
         static const char *at = (const char *)1;
@@ -76,9 +175,11 @@ static void vblank_tick(int sig)
                 int k = backtrace(frames, 64);
                 dw2_log("backtrace at the requested vertical blank:", 0);
                 backtrace_symbols_fd(frames, k, 2);
+                peek();
             }
         }
     }
+    last_end = now_us();
     in_tick = 0;
 }
 
@@ -93,10 +194,81 @@ static void watchdog(int sig)
     _exit(3);
 }
 
+/* DW2_PROFILE=1: sample the running thread's EIP 250 times per CPU second; on SIGTERM (the end of a timed run)
+   print the 40 busiest 64-byte code ranges with their symbols. */
+#define PROF_BINS 65536
+static unsigned int prof_addr[PROF_BINS], prof_count[PROF_BINS], prof_total;
+
+static void prof_sample(int sig, void *info, void *context)
+{
+    unsigned int eip = ((unsigned int *)((char *)context + 20))[14] & ~63u, h = (eip >> 6) * 2654435761u >> 16, i;
+    (void)sig;
+    (void)info;
+    for (i = 0; i < 64; i++, h = (h + 1) & (PROF_BINS - 1))
+        if (prof_addr[h] == eip || !prof_addr[h]) {
+            prof_addr[h] = eip;
+            prof_count[h]++;
+            prof_total++;
+            return;
+        }
+}
+
+static void prof_report(int sig)
+{
+    int n, i, best;
+    (void)sig;
+    dw2_log("profile: busiest code ranges (samples, address):", 0);
+    for (n = 0; n < 40; n++) {
+        void *frame[1];
+        char line[16];
+        unsigned int c;
+        int d, k = 0;
+        best = -1;
+        for (i = 0; i < PROF_BINS; i++)
+            if (prof_count[i] && (best < 0 || prof_count[i] > prof_count[best]))
+                best = i;
+        if (best < 0)
+            break;
+        c = prof_count[best];
+        for (d = 1000000; d; d /= 10)
+            if (c / d || d == 1 || k) line[k++] = (char)('0' + (c / d) % 10);
+        line[k] = 0;
+        dw2_log("  ", line);
+        frame[0] = (void *)prof_addr[best];
+        backtrace_symbols_fd(frame, 1, 2);
+        prof_count[best] = 0;
+    }
+    _exit(0);
+}
+
+struct dw2_sigaction_p {
+    void (*action)(int, void *, void *);
+    unsigned int mask[32];
+    int flags;
+    void (*restorer)(void);
+};
+int sigaction(int sig, const struct dw2_sigaction_p *act, struct dw2_sigaction_p *old);
+
 __attribute__((constructor(102))) static void dw2_platform_init(void)
 {
     struct dw2_itimerval t;
     const char *w = getenv("DW2_WATCHDOG");
+    if (getenv("DW2_PROFILE")) {
+        struct dw2_sigaction_p sa;
+        struct dw2_itimerval d;
+        int i;
+        for (i = 0; i < 32; i++) sa.mask[i] = 0;
+        sa.action = prof_sample;
+        sa.flags = 4 | 0x10000000;            /* SA_SIGINFO | SA_RESTART */
+        sa.restorer = 0;
+        sigaction(27, &sa, 0);                /* SIGPROF */
+        signal(15, prof_report);              /* SIGTERM */
+        d.interval.tv_sec = 0;
+        d.interval.tv_usec = 4000;
+        d.value = d.interval;
+        setitimer(2, &d, 0);
+        w = 0;
+    }
     if (w) {
         struct dw2_itimerval d;
         d.interval.tv_sec = d.interval.tv_usec = 0;
@@ -110,6 +282,10 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
     t.interval.tv_usec = 16683;               /* NTSC field rate, 59.94 Hz */
     t.value = t.interval;
     setitimer(0, &t, 0);                      /* ITIMER_REAL */
+    {
+        dw2_pthread_t th;
+        pthread_create(&th, 0, gs_clock, 0);
+    }
 }
 
 int AddIntcHandler(int cause, int (*fn)(int), int next)
@@ -164,7 +340,21 @@ int sceGsSyncV(int mode)
     return (int)((DW2_REG64(DW2_GS_CSR) >> 13) & 1);
 }
 
-int sceGsSyncPath(int mode, unsigned short timeout) { (void)mode; (void)timeout; return 0; }
+/* mode 0: wait until PATH1-3 are idle (the VIF1 and GIF channels have ended; the VU1 programs run inside the
+   VIF1 transfer) and the GS has drawn what it was given; mode 1: report whether the DMA paths are busy. The
+   GS draws from a queue on its own thread (gs.c), so transfers end at PS2 speed. */
+int dw2_dma_wait(unsigned int b);
+void dw2_gs_drain(void);
+int sceGsSyncPath(int mode, unsigned short timeout)
+{
+    (void)timeout;
+    if (mode)
+        return ((DW2_REG32(0x10009000u) | DW2_REG32(0x1000a000u)) & 0x100u) ? 1 : 0;
+    if (dw2_dma_wait(0x10009000u) | dw2_dma_wait(0x1000a000u))
+        return -1;
+    dw2_gs_drain();                    /* and the GS has drawn everything (gs.c queue) */
+    return 0;
+}
 void sceGsResetPath(void) { }
 /* The rest of the GS library (sceGsResetGraph, sceGsSetDef*, sceGsSwapDBuff*, ...) is the matched library source,
    built for PC (tools/pc_port/pc_link.py PC_LIBRARY_TUS): it writes the GS registers mapped by ps2mem.c. */

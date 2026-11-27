@@ -397,7 +397,7 @@ def stage3(built, a, out, defs, unresolved):
     for src in sorted((ROOT / 'port/src').rglob('*.c')) + sorted((ROOT / 'port/src').rglob('*.cpp')):
         o = pobj / (src.stem + '.o')
         cc = a.cxx if src.suffix == '.cpp' else a.cc
-        r = subprocess.run([cc, '-m32', '-g', '-O1', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
+        r = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
                             '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-c', str(src), '-o', str(o)],
                            capture_output=True, text=True)
         if r.returncode:

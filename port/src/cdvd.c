@@ -170,9 +170,37 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, void *mode)
 {
     unsigned int i;
     (void)mode;
-    for (i = 0; i < sectors; i++)
-        if (read_sector(lsn + i, (unsigned char *)buf + i * 2048))
+    {
+        static const unsigned char z[16];
+        unsigned char hdr[16];
+        unsigned int k;
+        for (k = 0; k < 4; k++) { hdr[k] = (unsigned char)(sectors >> (8 * k)); hdr[4 + k] = (unsigned char)((unsigned int)buf >> (8 * k)); }
+        for (k = 8; k < 16; k++) hdr[k] = 0;
+        (void)z;
+        trace_read(lsn, 0xffff, hdr);   /* entry: sector count and buffer, little-endian */
+    }
+    disc_open();
+    if (lsn >= disc_sectors || sectors > disc_sectors - lsn)
+        return 0;
+    if (!raw_sectors) {
+        if (pread(disc_fd, buf, sectors * 2048, (long)lsn * 2048) != (long)(sectors * 2048))
             return 0;
+    } else {
+        /* raw sectors: up to 256 per read, then each 2048-byte payload into place */
+        static unsigned char chunk[256 * 2352];
+        for (i = 0; i < sectors;) {
+            unsigned int n = sectors - i > 256 ? 256 : sectors - i, k, j;
+            if (pread(disc_fd, chunk, n * 2352, (long)(lsn + i) * 2352) != (long)(n * 2352))
+                return 0;
+            for (k = 0; k < n; k++) {
+                const unsigned char *src = chunk + k * 2352 + 24;
+                unsigned char *dst = (unsigned char *)buf + (i + k) * 2048;
+                for (j = 0; j < 2048; j++)
+                    dst[j] = src[j];
+            }
+            i += n;
+        }
+    }
     trace_read(lsn, sectors, (const unsigned char *)buf);
     return 1;
 }
