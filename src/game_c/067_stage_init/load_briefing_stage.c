@@ -6,7 +6,10 @@ extern void init_free_model_data(void *,unsigned long long *);
 extern void init_renew_zbuff_env(void);
 void load_briefing_stage(int stage) {
     int files[8][4]={
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+        {26940,52,0,0},{20260,85,0,0},{37398,57,0,0},{40554,56,0,0},
+        {33033,75,0,0},{23686,66,0,0},{43617,60,0,0},{30166,57,0,0}
+#elif DW2_REGION >= DW2_REGION_US
         {28893,52,0,0},{22213,85,0,0},{39351,57,0,0},{42507,56,0,0},
         {34986,75,0,0},{25639,66,0,0},{45570,60,0,0},{32119,57,0,0}
 #else

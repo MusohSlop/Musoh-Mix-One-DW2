@@ -8,6 +8,7 @@
    the out-of-line copies (0x2f7020, 0x2f6a40, 0x2f6668). Layout from the instructions;
    old g++ places the vtable pointer after the members of the first polymorphic class (0x5c).
    Field names are descriptive. */
+#include "region.h"
 #pragma interface
 
 extern "C" void exit(int);
@@ -686,7 +687,9 @@ void CScene00::SetupObjects()
     FlushCache(0);
     sceGsSyncPath(0, 0);
     for (int i = 31; i < 53; i++) {
+#if DW2_REGION < DW2_REGION_EU  /* SLES_500.57 only flushes here: no FixTexture in this loop */
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[i]]);
+#endif
         FlushCache(0);
         sceGsSyncPath(0, 0);
     }

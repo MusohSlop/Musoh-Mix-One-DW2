@@ -18,5 +18,6 @@
   "state": "exact",
   "score": 0,
   "note": "legacy draft from end_comalgo_stores.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave3/c1: base[i].f -> (base + i)->f form lowers score | nov17/E (8 iterations): 114->17, same616 B. Put <=36000 simple arm first, use player-scoped group pointer and >=10000 simple clamp arm, scope defeat quotient independently, split service/defeat and time/other partial sums, and inline Clamp(maximum,value). All through +0x200 now exact; tail maindata base versus time sum a1/v1 allocation and final store ordering remain. Second bounded pass:17->MATCH616 B. Store maindata.total before player group score in C; scheduler emits the original reverse store order and restores maindata/time-sum a1/v1 allocation. Four new attempts; other variable scope, explicit main pointer and inline FinishScores unchanged17. Whole-object verified, no owned data.",
-  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20).",
+  "eu_s3": "EU: time limit FR(36000)=30000 and frames/50 to seconds; the minutes divisor stays 60"
 }

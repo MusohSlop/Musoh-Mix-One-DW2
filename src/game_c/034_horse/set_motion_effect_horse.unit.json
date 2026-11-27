@@ -3,19 +3,20 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": "src/game_c/034_horse/set_motion_effect_horse.bindings.json",
+ "bindings": "src/game_c/034_horse/set_motion_effect_horse.bindings.json", "bindings_eu": "src/game_c/034_horse/set_motion_effect_horse.bindings_eu.json",
  "functions": [
   "0x24b038"
  ],
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "Nov17 B: bone byte offset evaluated before model address, and effect scale argument recovered between green and blue in the independent EE FP argument bank. Eight source trials, then whole check.py MATCH: 1312 text bytes plus552 owned .rodata bytes. No shared header/profile changes."
+ "note": "Nov17 B: bone byte offset evaluated before model address, and effect scale argument recovered between green and blue in the independent EE FP argument bank. Eight source trials, then whole check.py MATCH: 1312 text bytes plus552 owned .rodata bytes. No shared header/profile changes.",
+ "eu_note": "EU 11-27 (s7a): MATCH with -divnop (the EU nop;nop div.s before each frame/1.2f; JP/US have no div.s and stay MATCH), se_frame*5/6 (at least 1) and FR(n) case labels; bindings_eu .rodata 3888 (lui 0x3d/addiu 560) and .lit4 3696 (lwc1 -29056(gp), seven 1.2f)."
 }

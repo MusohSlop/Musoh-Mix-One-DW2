@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T02:11:47+00:00",
+ "generated_utc": "2026-11-27T03:06:00+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -127,8 +127,8 @@
    "size": 972,
    "tu": "002_main.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/002_main/main.c",
    "jp_address": "0x2006a0"
   },
   {
@@ -277,8 +277,8 @@
    "size": 344,
    "tu": "003_system.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/003_system/SetFeedBack.c",
    "jp_address": "0x201980"
   },
   {
@@ -1237,8 +1237,8 @@
    "size": 4180,
    "tu": "005_texture.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/005_texture/init_texture_buffer.c",
    "jp_address": "0x20a060"
   },
   {
@@ -1677,8 +1677,8 @@
    "size": 332,
    "tu": "007_gmain.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/007_gmain/GameLoopSave.c",
    "jp_address": null
   },
   {
@@ -1687,8 +1687,8 @@
    "size": 2192,
    "tu": "007_gmain.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/007_gmain/GameLoop.c",
    "jp_address": "0x20dfa0"
   },
   {
@@ -1717,8 +1717,8 @@
    "size": 816,
    "tu": "007_gmain.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/007_gmain/GameMain.c",
    "jp_address": "0x20e8e0"
   },
   {
@@ -1737,8 +1737,8 @@
    "size": 1356,
    "tu": "008_mdlview.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/008_mdlview/draw_model_vu1.c",
    "jp_address": "0x20ed40"
   },
   {
@@ -1757,8 +1757,8 @@
    "size": 1616,
    "tu": "008_mdlview.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/008_mdlview/set_effects.c",
    "jp_address": "0x20f548"
   },
   {
@@ -1927,8 +1927,8 @@
    "size": 548,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/010_motion/RunFaceMotion.c",
    "jp_address": "0x2129b8"
   },
   {
@@ -1937,8 +1937,8 @@
    "size": 508,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/010_motion/run_motion.c",
    "jp_address": "0x212bc0"
   },
   {
@@ -1977,8 +1977,8 @@
    "size": 248,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/010_motion/interpolate_motion.c",
    "jp_address": "0x2130a0"
   },
   {
@@ -2087,8 +2087,8 @@
    "size": 232,
    "tu": "011_light.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/011_light/load_stage_light.c",
    "jp_address": "0x213b20"
   },
   {
@@ -2277,8 +2277,8 @@
    "size": 788,
    "tu": "012_moji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/012_moji/write_char.c",
    "jp_address": "0x214370"
   },
   {
@@ -3037,8 +3037,8 @@
    "size": 524,
    "tu": "015_fade.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/015_fade/init_fade.c",
    "jp_address": "0x217148"
   },
   {
@@ -3307,8 +3307,8 @@
    "size": 768,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/group_resurrection.c",
    "jp_address": "0x21b0b0"
   },
   {
@@ -3417,8 +3417,8 @@
    "size": 348,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/load_player_for_algo.c",
    "jp_address": null
   },
   {
@@ -3487,8 +3487,8 @@
    "size": 1632,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/set_army_data.c",
    "jp_address": "0x21dfb0"
   },
   {
@@ -3507,8 +3507,8 @@
    "size": 2176,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/init_comalgo.c",
    "jp_address": "0x21e330"
   },
   {
@@ -3647,8 +3647,8 @@
    "size": 596,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/end_comalgo.c",
    "jp_address": "0x220c00"
   },
   {
@@ -3937,8 +3937,8 @@
    "size": 844,
    "tu": "017_minimap.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/017_minimap/set_minimap_unit_compass.c",
    "jp_address": "0x224c80"
   },
   {
@@ -3967,8 +3967,8 @@
    "size": 408,
    "tu": "017_minimap.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/017_minimap/set_minimap_unit.c",
    "jp_address": "0x225468"
   },
   {
@@ -3987,8 +3987,8 @@
    "size": 1540,
    "tu": "017_minimap.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/017_minimap/draw_minimap.c",
    "jp_address": "0x2256f0"
   },
   {
@@ -4737,8 +4737,8 @@
    "size": 880,
    "tu": "022_object.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/022_object/set_camera_player.c",
    "jp_address": "0x22d128"
   },
   {
@@ -4857,8 +4857,8 @@
    "size": 1652,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/init_model_texture2.c",
    "jp_address": "0x22de98"
   },
   {
@@ -4877,8 +4877,8 @@
    "size": 472,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/init_stage_model.c",
    "jp_address": "0x22e680"
   },
   {
@@ -4957,8 +4957,8 @@
    "size": 72,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/init_disp_model.c",
    "jp_address": "0x22ed80"
   },
   {
@@ -4977,8 +4977,8 @@
    "size": 296,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/ReadSelectCharaModels.c",
    "jp_address": "0x22edf0"
   },
   {
@@ -5087,8 +5087,8 @@
    "size": 68,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/init_common_motion.c",
    "jp_address": "0x22f830"
   },
   {
@@ -5117,8 +5117,8 @@
    "size": 740,
    "tu": "025_dispunit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/025_dispunit/init_motion_table.c",
    "jp_address": "0x22fc00"
   },
   {
@@ -5167,8 +5167,8 @@
    "size": 1244,
    "tu": "025_dispunit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/025_dispunit/set_disp_model.c",
    "jp_address": "0x2304b0"
   },
   {
@@ -6017,8 +6017,8 @@
    "size": 348,
    "tu": "028_attack.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/028_attack/AppearUnitItem.c",
    "jp_address": "0x23d7b8"
   },
   {
@@ -6027,8 +6027,8 @@
    "size": 3000,
    "tu": "028_attack.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/028_attack/set_damage0.c",
    "jp_address": "0x23d918"
   },
   {
@@ -7737,8 +7737,8 @@
    "size": 760,
    "tu": "033_locus.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/033_locus/SetWeaponLocus.c",
    "jp_address": "0x24a5a0"
   },
   {
@@ -7817,8 +7817,8 @@
    "size": 1484,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/034_horse/set_motion_effect_horse.c",
    "jp_address": "0x24b038"
   },
   {
@@ -7827,8 +7827,8 @@
    "size": 1056,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/034_horse/normal_action.c",
    "jp_address": "0x24b558"
   },
   {
@@ -7987,8 +7987,8 @@
    "size": 460,
    "tu": "035_particle.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/035_particle/hit_vu1_part_cont.c",
    "jp_address": "0x24cca0"
   },
   {
@@ -8007,8 +8007,8 @@
    "size": 544,
    "tu": "035_particle.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/035_particle/common_vu1_part_cont.c",
    "jp_address": "0x24cf78"
   },
   {
@@ -8407,8 +8407,8 @@
    "size": 372,
    "tu": "037_stageclp.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/037_stageclp/make_stage_clip_matrix.c",
    "jp_address": "0x251870"
   },
   {
@@ -8847,8 +8847,8 @@
    "size": 456,
    "tu": "041_arrow.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/041_arrow/SetArrow2.c",
    "jp_address": "0x255268"
   },
   {
@@ -8867,8 +8867,8 @@
    "size": 368,
    "tu": "041_arrow.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/041_arrow/MoveArrow.c",
    "jp_address": "0x255440"
   },
   {
@@ -8877,8 +8877,8 @@
    "size": 592,
    "tu": "041_arrow.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/041_arrow/DrawArrow.c",
    "jp_address": "0x2555b0"
   },
   {
@@ -8927,8 +8927,8 @@
    "size": 584,
    "tu": "042_maindata.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/042_maindata/load_start_player_data.c",
    "jp_address": "0x255d48"
   },
   {
@@ -9507,8 +9507,8 @@
    "size": 564,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KspbufSelect.c",
    "jp_address": "0x259588"
   },
   {
@@ -9517,8 +9517,8 @@
    "size": 548,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/SeatspSelect.c",
    "jp_address": "0x259798"
   },
   {
@@ -9547,8 +9547,8 @@
    "size": 640,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSPControlCaution.c",
    "jp_address": "0x259c98"
   },
   {
@@ -9567,8 +9567,8 @@
    "size": 352,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSPControlFade.c",
    "jp_address": "0x25a0a0"
   },
   {
@@ -9587,8 +9587,8 @@
    "size": 464,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSPControlUpDown.c",
    "jp_address": "0x25a3e0"
   },
   {
@@ -9607,8 +9607,8 @@
    "size": 364,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSpControl.c",
    "jp_address": "0x25a7c0"
   },
   {
@@ -9617,8 +9617,8 @@
    "size": 892,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSpAnimeSet.c",
    "jp_address": "0x25a930"
   },
   {
@@ -9637,8 +9637,8 @@
    "size": 672,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatControlCaution.c",
    "jp_address": "0x25af40"
   },
   {
@@ -9647,8 +9647,8 @@
    "size": 640,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatControlFade.c",
    "jp_address": "0x25b1d8"
   },
   {
@@ -9657,8 +9657,8 @@
    "size": 668,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KMakeSp.c",
    "jp_address": "0x25b448"
   },
   {
@@ -9677,8 +9677,8 @@
    "size": 348,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsDotStrLen.c",
    "jp_address": null
   },
   {
@@ -9687,8 +9687,8 @@
    "size": 512,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/tango_tani_kaigyou.c",
    "jp_address": null
   },
   {
@@ -9697,8 +9697,8 @@
    "size": 888,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsMain.c",
    "jp_address": "0x25ba88"
   },
   {
@@ -9717,8 +9717,8 @@
    "size": 748,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatSub.c",
    "jp_address": "0x25c150"
   },
   {
@@ -9737,8 +9737,8 @@
    "size": 244,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowCentering.c",
    "jp_address": "0x25c7e0"
   },
   {
@@ -9767,8 +9767,8 @@
    "size": 228,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatFlagChg.c",
    "jp_address": "0x25cfa0"
   },
   {
@@ -9777,8 +9777,8 @@
    "size": 340,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsCaution.c",
    "jp_address": "0x25d080"
   },
   {
@@ -9787,8 +9787,8 @@
    "size": 352,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsFade.c",
    "jp_address": "0x25d1d8"
   },
   {
@@ -9797,8 +9797,8 @@
    "size": 144,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsR2LChk.c",
    "jp_address": "0x25d338"
   },
   {
@@ -9817,8 +9817,8 @@
    "size": 664,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsLoop.c",
    "jp_address": "0x25d558"
   },
   {
@@ -9837,8 +9837,8 @@
    "size": 224,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsLeftFadein.c",
    "jp_address": "0x25d9c0"
   },
   {
@@ -9847,8 +9847,8 @@
    "size": 276,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlconClear.c",
    "jp_address": "0x25f910"
   },
   {
@@ -9867,8 +9867,8 @@
    "size": 120,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsInit.c",
    "jp_address": "0x25dc50"
   },
   {
@@ -9897,8 +9897,8 @@
    "size": 1764,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsVifTrans.c",
    "jp_address": "0x25e358"
   },
   {
@@ -9907,8 +9907,8 @@
    "size": 76,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsTexPalInit.c",
    "jp_address": "0x25ea98"
   },
   {
@@ -9927,8 +9927,8 @@
    "size": 272,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsReStart.c",
    "jp_address": "0x25eb68"
   },
   {
@@ -9937,8 +9937,8 @@
    "size": 344,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlAnimeSet.c",
    "jp_address": "0x25ee40"
   },
   {
@@ -9947,8 +9947,8 @@
    "size": 292,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlAnimeSet2.c",
    "jp_address": "0x25ef90"
   },
   {
@@ -9957,8 +9957,8 @@
    "size": 168,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatCaution.c",
    "jp_address": "0x25f0b0"
   },
   {
@@ -9967,8 +9967,8 @@
    "size": 120,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatFade.c",
    "jp_address": "0x25f158"
   },
   {
@@ -9977,8 +9977,8 @@
    "size": 100,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeat.c",
    "jp_address": "0x25f1d0"
   },
   {
@@ -9987,8 +9987,8 @@
    "size": 112,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatClear.c",
    "jp_address": "0x25f230"
   },
   {
@@ -9997,8 +9997,8 @@
    "size": 116,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatNoClear.c",
    "jp_address": "0x25f2a0"
   },
   {
@@ -10007,8 +10007,8 @@
    "size": 120,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatClearFast.c",
    "jp_address": "0x25f318"
   },
   {
@@ -10017,8 +10017,8 @@
    "size": 64,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowSize.c",
    "jp_address": "0x25f390"
   },
   {
@@ -10027,8 +10027,8 @@
    "size": 52,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowSize.c",
    "jp_address": "0x25f400"
   },
   {
@@ -10037,8 +10037,8 @@
    "size": 48,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowSize.c",
    "jp_address": "0x25f450"
   },
   {
@@ -10047,8 +10047,8 @@
    "size": 40,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowMCol.c",
    "jp_address": "0x25f4b0"
   },
   {
@@ -10057,8 +10057,8 @@
    "size": 40,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowMCol.c",
    "jp_address": "0x25f4d8"
   },
   {
@@ -10067,8 +10067,8 @@
    "size": 40,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowMCol.c",
    "jp_address": "0x25f500"
   },
   {
@@ -10077,8 +10077,8 @@
    "size": 36,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowMCol.c",
    "jp_address": "0x25f550"
   },
   {
@@ -10087,8 +10087,8 @@
    "size": 24,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowMCol.c",
    "jp_address": "0x25f570"
   },
   {
@@ -10097,8 +10097,8 @@
    "size": 36,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowMCol.c",
    "jp_address": "0x25f590"
   },
   {
@@ -10107,8 +10107,8 @@
    "size": 72,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowSetPuttype.c",
    "jp_address": "0x25f5b0"
   },
   {
@@ -10117,8 +10117,8 @@
    "size": 192,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsLeftFade.c",
    "jp_address": "0x25f5f0"
   },
   {
@@ -10127,8 +10127,8 @@
    "size": 44,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowMCol.c",
    "jp_address": "0x25f6a8"
   },
   {
@@ -10137,8 +10137,8 @@
    "size": 188,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsLoopClear.c",
    "jp_address": "0x25f6d0"
   },
   {
@@ -10147,8 +10147,8 @@
    "size": 64,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowSetPuttype.c",
    "jp_address": "0x25f788"
   },
   {
@@ -10157,8 +10157,8 @@
    "size": 140,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPuts3.c",
    "jp_address": "0x25f7c0"
   },
   {
@@ -10197,8 +10197,8 @@
    "size": 160,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsVIFGTCopy.c",
    "jp_address": "0x25fa40"
   },
   {
@@ -10217,8 +10217,8 @@
    "size": 192,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlconXYGet.c",
    "jp_address": "0x25fbe0"
   },
   {
@@ -10237,8 +10237,8 @@
    "size": 112,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowSetPuttype.c",
    "jp_address": "0x25fd18"
   },
   {
@@ -10257,8 +10257,8 @@
    "size": 292,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlAlphaSet.c",
    "jp_address": "0x25fdb8"
   },
   {
@@ -10267,8 +10267,8 @@
    "size": 224,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlRGBSet.c",
    "jp_address": "0x25fed8"
   },
   {
@@ -10287,8 +10287,8 @@
    "size": 68,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlMozaikuOnOff.c",
    "jp_address": "0x260050"
   },
   {
@@ -10297,8 +10297,8 @@
    "size": 64,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlMozaikuOnOff.c",
    "jp_address": "0x2600f0"
   },
   {
@@ -10307,8 +10307,8 @@
    "size": 64,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlMozaikuOnOff.c",
    "jp_address": "0x260130"
   },
   {
@@ -10317,8 +10317,8 @@
    "size": 64,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlMozaikuOnOff.c",
    "jp_address": "0x260170"
   },
   {
@@ -10327,8 +10327,8 @@
    "size": 160,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/mojidumewx.c",
    "jp_address": null
   },
   {
@@ -11147,8 +11147,8 @@
    "size": 4592,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_chouhan_allies.c",
    "jp_address": "0x26bba8"
   },
   {
@@ -11367,8 +11367,8 @@
    "size": 588,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OMakeMsgVifgt2.c",
    "jp_address": null
   },
   {
@@ -11377,8 +11377,8 @@
    "size": 900,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OMsg2Vifgt.c",
    "jp_address": "0x2767a0"
   },
   {
@@ -11477,8 +11477,8 @@
    "size": 724,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OCommandMsgSetAnime.c",
    "jp_address": "0x278658"
   },
   {
@@ -11487,8 +11487,8 @@
    "size": 692,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionSetAnimeCommandFade.c",
    "jp_address": "0x278930"
   },
   {
@@ -11497,8 +11497,8 @@
    "size": 480,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionGrpRead.c",
    "jp_address": "0x278bf0"
   },
   {
@@ -11507,8 +11507,8 @@
    "size": 364,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OCommandMsgSetPosMcps2.c",
    "jp_address": "0x278de0"
   },
   {
@@ -11517,8 +11517,8 @@
    "size": 372,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OCommandMsgSetPos.c",
    "jp_address": "0x278f50"
   },
   {
@@ -11527,8 +11527,8 @@
    "size": 556,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OCommandKageMake.c",
    "jp_address": "0x2790c8"
   },
   {
@@ -11547,8 +11547,8 @@
    "size": 560,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OBGMTestPlayingKPuts.c",
    "jp_address": "0x279400"
   },
   {
@@ -11557,8 +11557,8 @@
    "size": 3572,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OCommandMsgOnOff.c",
    "jp_address": "0x279638"
   },
   {
@@ -11567,8 +11567,8 @@
    "size": 768,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionCommandChenger.c",
    "jp_address": "0x27a440"
   },
   {
@@ -11587,8 +11587,8 @@
    "size": 2112,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionInit.c",
    "jp_address": "0x27a878"
   },
   {
@@ -11697,8 +11697,8 @@
    "size": 824,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditInit.c",
    "jp_address": "0x27bd90"
   },
   {
@@ -11707,8 +11707,8 @@
    "size": 852,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditEnd.c",
    "jp_address": "0x27c0e0"
   },
   {
@@ -11727,8 +11727,8 @@
    "size": 268,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditMessagePut.c",
    "jp_address": "0x27c4c8"
   },
   {
@@ -11767,8 +11767,8 @@
    "size": 284,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditInputSub2.c",
    "jp_address": "0x27cbc8"
   },
   {
@@ -11777,8 +11777,8 @@
    "size": 452,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditSubWindow.c",
    "jp_address": "0x27cd08"
   },
   {
@@ -11807,8 +11807,8 @@
    "size": 260,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/ORecordKPutsEria.c",
    "jp_address": "0x27d4a0"
   },
   {
@@ -11817,8 +11817,8 @@
    "size": 1860,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/ORecordKPuts.c",
    "jp_address": "0x27d578"
   },
   {
@@ -11827,8 +11827,8 @@
    "size": 836,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionRecordsInit.c",
    "jp_address": "0x27da38"
   },
   {
@@ -11837,8 +11837,8 @@
    "size": 720,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionRecordEnd.c",
    "jp_address": "0x27dd78"
   },
   {
@@ -11847,8 +11847,8 @@
    "size": 1172,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionRecordCommonPut.c",
    "jp_address": "0x27e058"
   },
   {
@@ -11877,8 +11877,8 @@
    "size": 1140,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionScreenAdjustInit.c",
    "jp_address": "0x27e988"
   },
   {
@@ -11907,8 +11907,8 @@
    "size": 520,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionScreenAdjustInput.c",
    "jp_address": "0x27f230"
   },
   {
@@ -11997,8 +11997,8 @@
    "size": 628,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdKPuts.c",
    "jp_address": "0x280150"
   },
   {
@@ -12027,8 +12027,8 @@
    "size": 2248,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdCommonPut.c",
    "jp_address": "0x280660"
   },
   {
@@ -12057,8 +12057,8 @@
    "size": 1088,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditPlayLoop.c",
    "jp_address": "0x281428"
   },
   {
@@ -12067,8 +12067,8 @@
    "size": 548,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/scene_move.c",
    "jp_address": "0x281880"
   },
   {
@@ -12077,8 +12077,8 @@
    "size": 420,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/possel_move.c",
    "jp_address": "0x281ac8"
   },
   {
@@ -12087,8 +12087,8 @@
    "size": 232,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/chrsel_move.c",
    "jp_address": "0x281c80"
   },
   {
@@ -12097,8 +12097,8 @@
    "size": 1084,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdInput.c",
    "jp_address": "0x281d78"
   },
   {
@@ -12107,8 +12107,8 @@
    "size": 1472,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdInit.c",
    "jp_address": "0x2821b8"
   },
   {
@@ -12117,8 +12117,8 @@
    "size": 1152,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdEnd.c",
    "jp_address": "0x2827a0"
   },
   {
@@ -12137,8 +12137,8 @@
    "size": 456,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionSpecialCommand.c",
    "jp_address": "0x282d88"
   },
   {
@@ -12297,8 +12297,8 @@
    "size": 284,
    "tu": "048_event.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/048_event/set_evrob.c",
    "jp_address": "0x283f08"
   },
   {
@@ -12327,8 +12327,8 @@
    "size": 5264,
    "tu": "048_event.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
    "jp_address": "0x284318"
   },
   {
@@ -12487,8 +12487,8 @@
    "size": 576,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/049_item/MoveItem.c",
    "jp_address": "0x286200"
   },
   {
@@ -12507,8 +12507,8 @@
    "size": 596,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/049_item/DrawItem.c",
    "jp_address": "0x2865c0"
   },
   {
@@ -12537,8 +12537,8 @@
    "size": 268,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/049_item/InitItem.c",
    "jp_address": "0x2868a8"
   },
   {
@@ -12597,8 +12597,8 @@
    "size": 152,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/049_item/ItemResultSaveGame.c",
    "jp_address": null
   },
   {
@@ -12607,8 +12607,8 @@
    "size": 232,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2InitData.c",
    "jp_address": "0x286c38"
   },
   {
@@ -12747,8 +12747,8 @@
    "size": 416,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtGameMakeWrite.c",
    "jp_address": "0x288470"
   },
   {
@@ -12777,8 +12777,8 @@
    "size": 860,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtIcoMakeWrite2048.c",
    "jp_address": null
   },
   {
@@ -12827,8 +12827,8 @@
    "size": 932,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtGameMakeWrite2048.c",
    "jp_address": null
   },
   {
@@ -12937,8 +12937,8 @@
    "size": 952,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtGameMakeWrite2_2048.c",
    "jp_address": null
   },
   {
@@ -13087,8 +13087,8 @@
    "size": 224,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcSaveIco0.c",
    "jp_address": "0x28d508"
   },
   {
@@ -13097,8 +13097,8 @@
    "size": 224,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcSaveIco2.c",
    "jp_address": "0x28d670"
   },
   {
@@ -13197,8 +13197,8 @@
    "size": 204,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MusouMCardGameStartInit.c",
    "jp_address": "0x28c048"
   },
   {
@@ -13207,8 +13207,8 @@
    "size": 712,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MusouMCardGameStartKakunin.c",
    "jp_address": "0x28c100"
   },
   {
@@ -13227,8 +13227,8 @@
    "size": 204,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MusouMCardGameStartInit.c",
    "jp_address": "0x28db18"
   },
   {
@@ -13237,8 +13237,8 @@
    "size": 220,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MCardInitGame2048.c",
    "jp_address": null
   },
   {
@@ -13247,8 +13247,8 @@
    "size": 1380,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MusouLoadPMake.c",
    "jp_address": "0x28c628"
   },
   {
@@ -13277,8 +13277,8 @@
    "size": 1380,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/control_cont_proc.c",
    "jp_address": null
   },
   {
@@ -13397,8 +13397,8 @@
    "size": 136,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MusouMCardKPutsEria.c",
    "jp_address": "0x28cf28"
   },
   {
@@ -13517,8 +13517,8 @@
    "size": 220,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcSaveGame0.c",
    "jp_address": "0x28d7d0"
   },
   {
@@ -13537,8 +13537,8 @@
    "size": 220,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcSaveGame2.c",
    "jp_address": "0x28d928"
   },
   {
@@ -13627,8 +13627,8 @@
    "size": 188,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MCardEndGame.c",
    "jp_address": "0x28dc80"
   },
   {
@@ -13657,8 +13657,8 @@
    "size": 184,
    "tu": "051_inpyn.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNKPutsEria.c",
    "jp_address": "0x28e1e0"
   },
   {
@@ -13857,8 +13857,8 @@
    "size": 308,
    "tu": "052_farscene.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/052_farscene/load_farscene.c",
    "jp_address": "0x290288"
   },
   {
@@ -13917,8 +13917,8 @@
    "size": 356,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/StillControl.c",
    "jp_address": "0x290a10"
   },
   {
@@ -13927,8 +13927,8 @@
    "size": 536,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/MojiControl.c",
    "jp_address": "0x290b78"
   },
   {
@@ -13937,8 +13937,8 @@
    "size": 376,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/ending_funccall.c",
    "jp_address": "0x290da8"
   },
   {
@@ -13987,8 +13987,8 @@
    "size": 292,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/EnidingInit.c",
    "jp_address": "0x2935a8"
   },
   {
@@ -14047,8 +14047,8 @@
    "size": 188,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/still_anime_set.c",
    "jp_address": "0x293dd8"
   },
   {
@@ -14077,8 +14077,8 @@
    "size": 448,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/kiri_move.c",
    "jp_address": "0x293fc0"
   },
   {
@@ -14277,8 +14277,8 @@
    "size": 340,
    "tu": "055_weapon.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/055_weapon/InitWeaponTexture.c",
    "jp_address": "0x297fc8"
   },
   {
@@ -14297,8 +14297,8 @@
    "size": 448,
    "tu": "055_weapon.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/055_weapon/InitAimingTarget.c",
    "jp_address": "0x298230"
   },
   {
@@ -14967,8 +14967,8 @@
    "size": 392,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_ReadEventCommonData.c",
    "jp_address": "0x29b388"
   },
   {
@@ -15007,8 +15007,8 @@
    "size": 280,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_GetEventDataPtr.c",
    "jp_address": "0x29b780"
   },
   {
@@ -15037,8 +15037,8 @@
    "size": 588,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_InitEventData.c",
    "jp_address": "0x29ba30"
   },
   {
@@ -15167,8 +15167,8 @@
    "size": 380,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/059_evefunc/g_EventRunArc.c",
    "jp_address": "0x29da40"
   },
   {
@@ -15237,8 +15237,8 @@
    "size": 480,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_EventInitCinemaScope.c",
    "jp_address": "0x29e900"
   },
   {
@@ -15247,8 +15247,8 @@
    "size": 304,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_EventSetCinemaScope.c",
    "jp_address": "0x29eae0"
   },
   {
@@ -15257,8 +15257,8 @@
    "size": 496,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_SetEventSuper.c",
    "jp_address": "0x29ec10"
   },
   {
@@ -15267,8 +15267,8 @@
    "size": 300,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_SetEventName.c",
    "jp_address": "0x29ee10"
   },
   {
@@ -15287,8 +15287,8 @@
    "size": 68,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_ReadEventMessageData.c",
    "jp_address": "0x29f0a8"
   },
   {
@@ -15557,8 +15557,8 @@
    "size": 244,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_SetEventNameDynamic.c",
    "jp_address": "0x29ef58"
   },
   {
@@ -15937,8 +15937,8 @@
    "size": 212,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/moving_cut_disposal.c",
    "jp_address": null
   },
   {
@@ -16507,8 +16507,8 @@
    "size": 456,
    "tu": "061_eveffect.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/061_eveffect/InitEventFogOne.c",
    "jp_address": "0x2ab7d0"
   },
   {
@@ -16557,8 +16557,8 @@
    "size": 448,
    "tu": "061_eveffect.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/061_eveffect/ExecFogStageParam.c",
    "jp_address": "0x2ac4e8"
   },
   {
@@ -16587,8 +16587,8 @@
    "size": 100,
    "tu": "061_eveffect.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/061_eveffect/ExecSplashFallsSmokeRise.c",
    "jp_address": "0x2ac7f0"
   },
   {
@@ -16647,8 +16647,8 @@
    "size": 392,
    "tu": "061_eveffect.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/061_eveffect/ExecEvFireSmokeShipOne.c",
    "jp_address": "0x2ad8e0"
   },
   {
@@ -17117,8 +17117,8 @@
    "size": 584,
    "tu": "063_evefcty.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/063_evefcty/_InitStgEfctObj.c",
    "jp_address": "0x2b1dd8"
   },
   {
@@ -17347,8 +17347,8 @@
    "size": 364,
    "tu": "063_evefcty.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/063_evefcty/SetEvSandSmoke0.c",
    "jp_address": "0x2b53e8"
   },
   {
@@ -17607,8 +17607,8 @@
    "size": 184,
    "tu": "066_gameflow.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/066_gameflow/game_flow_movie_play.c",
    "jp_address": "0x2b6538"
   },
   {
@@ -17627,8 +17627,8 @@
    "size": 200,
    "tu": "066_gameflow.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/066_gameflow/engi_time_calc.c",
    "jp_address": "0x2b6860"
   },
   {
@@ -17647,8 +17647,8 @@
    "size": 592,
    "tu": "066_gameflow.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/066_gameflow/free_mode_flow.c",
    "jp_address": "0x2b6c40"
   },
   {
@@ -17677,8 +17677,8 @@
    "size": 532,
    "tu": "067_stage_init.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/067_stage_init/load_stage_texture.c",
    "jp_address": "0x2b6f18"
   },
   {
@@ -17687,8 +17687,8 @@
    "size": 1228,
    "tu": "067_stage_init.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/067_stage_init/load_stage_graph_data.c",
    "jp_address": "0x2b7130"
   },
   {
@@ -17697,8 +17697,8 @@
    "size": 372,
    "tu": "067_stage_init.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/067_stage_init/init_briefing_object.c",
    "jp_address": "0x2b7600"
   },
   {
@@ -17737,8 +17737,8 @@
    "size": 328,
    "tu": "067_stage_init.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/067_stage_init/load_tis_file.c",
    "jp_address": "0x2b78d0"
   },
   {
@@ -17787,8 +17787,8 @@
    "size": 256,
    "tu": "067_stage_init.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/067_stage_init/load_briefing_stage.c",
    "jp_address": "0x2b7d38"
   },
   {
@@ -17807,8 +17807,8 @@
    "size": 312,
    "tu": "067_stage_init.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/067_stage_init/load_tis_file_main.c",
    "jp_address": "0x2b7ec0"
   },
   {
@@ -17857,8 +17857,8 @@
    "size": 484,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/set_leader_index.c",
    "jp_address": "0x2b83d0"
   },
   {
@@ -17867,8 +17867,8 @@
    "size": 1732,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/get_replaydata1.c",
    "jp_address": "0x2b85b8"
   },
   {
@@ -17917,8 +17917,8 @@
    "size": 1580,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear0_init.c",
    "jp_address": "0x2b9cd8"
   },
   {
@@ -17947,8 +17947,8 @@
    "size": 1440,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear1_init.c",
    "jp_address": "0x2baad0"
   },
   {
@@ -17957,8 +17957,8 @@
    "size": 1172,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear1_set.c",
    "jp_address": "0x2bb070"
   },
   {
@@ -17977,8 +17977,8 @@
    "size": 408,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear2_set_gauge.c",
    "jp_address": "0x2bb5e8"
   },
   {
@@ -17987,8 +17987,8 @@
    "size": 212,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear2_set_bu_kai.c",
    "jp_address": "0x2bb768"
   },
   {
@@ -17997,8 +17997,8 @@
    "size": 388,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear2_set_go_param.c",
    "jp_address": "0x2bb848"
   },
   {
@@ -18007,8 +18007,8 @@
    "size": 216,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear2_set_goei.c",
    "jp_address": "0x2bb9d0"
   },
   {
@@ -18017,8 +18017,8 @@
    "size": 1464,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear2_init.c",
    "jp_address": "0x2bbab8"
   },
   {
@@ -18027,8 +18027,8 @@
    "size": 876,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear2_set.c",
    "jp_address": "0x2bc058"
   },
   {
@@ -18047,8 +18047,8 @@
    "size": 1920,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear3_init.c",
    "jp_address": "0x2bc4a0"
   },
   {
@@ -18397,8 +18397,8 @@
    "size": 404,
    "tu": "073_itemmess.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/073_itemmess/IMES_InitInfo.c",
    "jp_address": "0x2c1470"
   },
   {
@@ -18667,8 +18667,8 @@
    "size": 1616,
    "tu": "079_crystal.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c",
    "jp_address": "0x2c4db0"
   },
   {
@@ -18837,8 +18837,8 @@
    "size": 284,
    "tu": "081_title.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/081_title/TITLE_StartManage.c",
    "jp_address": "0x2c6708"
   },
   {
@@ -18867,8 +18867,8 @@
    "size": 556,
    "tu": "081_title.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/081_title/TITLE_ModeManage.c",
    "jp_address": "0x2c6e00"
   },
   {
@@ -18877,8 +18877,8 @@
    "size": 728,
    "tu": "081_title.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/081_title/TITLE_ContManage.c",
    "jp_address": "0x2c6fe0"
   },
   {
@@ -18887,8 +18887,8 @@
    "size": 496,
    "tu": "081_title.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/081_title/TITLE_ReadData.c",
    "jp_address": "0x2c7158"
   },
   {
@@ -19357,8 +19357,8 @@
    "size": 116,
    "tu": "091_beffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/091_beffect/SetZBuffGSReg__9CEffect3DPUi.c",
    "jp_address": "0x2c9598"
   },
   {
@@ -19367,8 +19367,8 @@
    "size": 104,
    "tu": "091_beffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/091_beffect/SetZBuffGSReg__9CEffect3DPUi.c",
    "jp_address": "0x2c9610"
   },
   {
@@ -19887,8 +19887,8 @@
    "size": 140,
    "tu": "096_locus.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/096_locus/_SetLocusGSReg__FPUi.c",
    "jp_address": "0x2cd5c0"
   },
   {
@@ -19897,8 +19897,8 @@
    "size": 120,
    "tu": "096_locus.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/091_beffect/SetZBuffGSReg__9CEffect3DPUi.c",
    "jp_address": "0x2cd650"
   },
   {
@@ -19957,8 +19957,8 @@
    "size": 28,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/g_SetActiveBuffForEffect__Fii.cpp",
    "jp_address": "0x2cdb78"
   },
   {
@@ -19967,8 +19967,8 @@
    "size": 168,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/SetFrameBuffGSReg__9CEffect2DPUi.cpp",
    "jp_address": "0x2cdb98"
   },
   {
@@ -19997,8 +19997,8 @@
    "size": 124,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/ResetFrameBuffGSReg__9CEffect2DPUi.cpp",
    "jp_address": "0x2cdd60"
   },
   {
@@ -20007,8 +20007,8 @@
    "size": 484,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/Init__9CEffect2D.cpp",
    "jp_address": null
   },
   {
@@ -20087,8 +20087,8 @@
    "size": 12,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/SetFlash__9CEffect2D_2.c",
    "jp_address": "0x2ceb40"
   },
   {
@@ -20127,8 +20127,8 @@
    "size": 112,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/Update__9CEffect2D_2.c",
    "jp_address": "0x2ceca0"
   },
   {
@@ -20157,8 +20157,8 @@
    "size": 124,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/AddFrameBuffEffectSave__9CEffect2DPUi.cpp",
    "jp_address": "0x2cee58"
   },
   {
@@ -20167,8 +20167,8 @@
    "size": 100,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/AddFrameBuffEffectLoad__9CEffect2DPUi.cpp",
    "jp_address": "0x2ceed8"
   },
   {
@@ -20177,8 +20177,8 @@
    "size": 380,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/AddFrameBuffEffectDefocus__9CEffect2DPUi.cpp",
    "jp_address": "0x2cef40"
   },
   {
@@ -20227,8 +20227,8 @@
    "size": 704,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc.cpp",
    "jp_address": "0x2cf200"
   },
   {
@@ -20237,8 +20237,8 @@
    "size": 440,
    "tu": "099_SpriteManager.h",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/099_SpriteManager/_GLOBAL_$I$g_SetActiveBuffForEffect__Fii.cpp",
    "jp_address": "0x2cf658"
   },
   {
@@ -20737,8 +20737,8 @@
    "size": 2092,
    "tu": "112_Scene03.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/112_Scene03/Update.cpp",
    "jp_address": "0x2d5888"
   },
   {
@@ -20797,8 +20797,8 @@
    "size": 12,
    "tu": null,
    "group": "unmapped",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/114_Camera/CMatrix_Translate_RotateZ.cpp",
    "jp_address": null
   },
   {
@@ -20807,8 +20807,8 @@
    "size": 8,
    "tu": null,
    "group": "unmapped",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/114_Camera/CMatrix_Translate_RotateZ.cpp",
    "jp_address": null
   },
   {
@@ -20917,8 +20917,8 @@
    "size": 236,
    "tu": "118_Scene05.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/118_Scene05/Update__8CScene05.cpp",
    "jp_address": "0x2d8348"
   },
   {
@@ -21157,8 +21157,8 @@
    "size": 856,
    "tu": "123_Scene07.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/123_Scene07/Update__8CScene07.cpp",
    "jp_address": "0x2dab90"
   },
   {
@@ -21437,8 +21437,8 @@
    "size": 936,
    "tu": "129_Scene10.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/129_Scene10/Update__8CScene10.cpp",
    "jp_address": "0x2df368"
   },
   {
@@ -21697,8 +21697,8 @@
    "size": 108,
    "tu": "135_OpeningManager.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/135_OpeningManager/InitScene__16_GLOBAL_$N$g_padv.c",
    "jp_address": "0x2e1d18"
   },
   {
@@ -21727,8 +21727,8 @@
    "size": 196,
    "tu": "135_OpeningManager.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/135_OpeningManager/InitOpening__16_GLOBAL_$N$g_padv.cpp",
    "jp_address": "0x2e1fa8"
   },
   {
@@ -21737,8 +21737,8 @@
    "size": 860,
    "tu": "135_OpeningManager.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp",
    "jp_address": "0x2e2068"
   },
   {
@@ -23647,8 +23647,8 @@
    "size": 152,
    "tu": "164_effctlow.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/164_effctlow/g_InitPCRTC__FP10sceGsDBuff.c",
    "jp_address": "0x2eee80"
   },
   {
@@ -23657,8 +23657,8 @@
    "size": 264,
    "tu": "164_effctlow.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_cpp/164_effctlow/g_FeedBackPCRTC__Fi.cpp",
    "jp_address": "0x2eef18"
   },
   {
@@ -28627,8 +28627,8 @@
    "size": 180,
    "tu": "253_audiodec.c",
    "group": "library",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/library/253_audiodec/kpmAudioDecEndPut.c",
    "jp_address": "0x305be8"
   },
   {
@@ -28927,8 +28927,8 @@
    "size": 68,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/library/255_vobuf/kpmVoBufCreate.c",
    "jp_address": "0x306800"
   },
   {
@@ -28957,8 +28957,8 @@
    "size": 116,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/library/255_vobuf/kpmVoBufIncCount.c",
    "jp_address": "0x306870"
   },
   {
@@ -28967,8 +28967,8 @@
    "size": 64,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/library/255_vobuf/kpmVoBufGetData.c",
    "jp_address": "0x3068e8"
   },
   {
@@ -28987,8 +28987,8 @@
    "size": 100,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/library/255_vobuf/kpmVoBufGetTag.c",
    "jp_address": "0x306940"
   },
   {
@@ -29007,8 +29007,8 @@
    "size": 604,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/library/256_disp/kpmDispCreate.c",
    "jp_address": "0x3069c8"
   },
   {

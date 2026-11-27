@@ -24,5 +24,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:D/slot_D27@990721+as991111.G8.c.R",
- "us_s4_r1": "US (s4 helper, 11-26): migrated copy; message sectors 0xec6b x7 and 0xec72 x4 (JP 0xed4f x5, 0xed54); briefing_se (060_briefing, s5) in this unit stays US MISMATCH @0x8, not edited."
+ "us_s4_r1": "US (s4 helper, 11-26): migrated copy; message sectors 0xec6b x7 and 0xec72 x4 (JP 0xed4f x5, 0xed54); briefing_se (060_briefing, s5) in this unit stays US MISMATCH @0x8, not edited.",
+ "eu_s3d": "EU sectors 0xe4d4/0xe4db (briefing_se still needs BRI_SE_MODE 0x66dc, edited on s7)"
 }

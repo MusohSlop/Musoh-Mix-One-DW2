@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "eu_s3b": "EU passes hdr.rate unscaled (JP/US scale by 5994/6000)"
 }

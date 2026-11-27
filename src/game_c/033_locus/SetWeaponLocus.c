@@ -1,4 +1,12 @@
 #include "033_locus.h"
+#include "region.h"
+
+/* Europe (PAL, 50 Hz): per-frame rates are x1.2. */
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
 
 /* Weapon trail update with native motion, attack, and trace records. */
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
@@ -108,7 +116,7 @@ void SetWeaponLocus(void) {
             if (*temp_s8->state >= 0) {
                 if (temp_s8->motion >= 0x80) {
                     const WeaponAttack *frame_attack = temp_s8->attack;
-                    float limit = (f32)frame_attack->end_frame + 8.0f;
+                    float limit = (f32)frame_attack->end_frame + PAL_SCALE(8.0f);
                     temp_v0 = frame_attack;
                     if (!(temp_s8->frame <= limit))
                         goto block_28;

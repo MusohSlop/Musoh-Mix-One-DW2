@@ -18,4 +18,22 @@ extern void InitWeaponModel(void), InitHorseModel(void);
 extern void FreeModelData(Model *), FreeMotionData(Motion *), FreeDispBuffer(void), free(void *);
 extern void release_event_motion(void);
 extern void SetSectorReadList(int sector, int count, void *destination);
+#include "region.h"
+/* CD sectors and counts of the select-character model/motion files and the common motion: Europe's disc
+   layout differs (Japan and the US share theirs) */
+#if DW2_REGION >= DW2_REGION_EU
+#define DDINIT_CHARA_MODEL_SEC   0x59d
+#define DDINIT_CHARA_MOTION_SEC  0x35de
+#define DDINIT_CHARA_MOTION_CNT  0xdd
+#define DDINIT_CHARA_MOVES       0x6e000
+#define DDINIT_COMMON_MOTION_SEC 0x35a0
+#define DDINIT_COMMON_MOTION_CNT 0x3e
+#else
+#define DDINIT_CHARA_MODEL_SEC   0x5c8
+#define DDINIT_CHARA_MOTION_SEC  0x38ba
+#define DDINIT_CHARA_MOTION_CNT  0x164
+#define DDINIT_CHARA_MOVES       0xb1800
+#define DDINIT_COMMON_MOTION_SEC 0x3871
+#define DDINIT_COMMON_MOTION_CNT 0x49
+#endif
 #endif

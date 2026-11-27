@@ -1,7 +1,12 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define KC_WIN 0x48de0
+#else
+#define KC_WIN 0x271e0
+#endif
 typedef struct Entry{unsigned int active,pad,start,end,unk10,unk14;}Entry;
-typedef struct State{unsigned char pad[0x271e0];unsigned int mode;unsigned char pad2[0x27268-0x271e4];Entry entry[128];}State;
+typedef struct State{unsigned char pad[KC_WIN];unsigned int mode;unsigned char pad2[0x27268-0x271e4];Entry entry[128];}State;
 extern State kc;
 extern void KPutsSpAnimeSet(unsigned int,int,int,int,int,int,int,int,int);
 static __inline__ void fade(unsigned int id,int time){if(id<128&&kc.entry[id].active){unsigned int i;for(i=kc.entry[id].start;i<=kc.entry[id].end;i++)KPutsSpAnimeSet(i,14,time,0,0,0,0,0,0);}}

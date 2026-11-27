@@ -1,4 +1,10 @@
 #include "049_item.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define ITEM_FADE 100 /* PAL: 120 frames x 5/6 */
+#else
+#define ITEM_FADE 120
+#endif
 
 static void *pgItemModelData = 0;
 static ItemBuf gItemBuf[64];
@@ -43,12 +49,12 @@ void DrawItem(void)
             data[0] = 0x1000000000008001ULL;
             data[1] = 14;
             sceVif1PkAddDirectDataN(packet, data, 1);
-            if (item->timer >= 120) {
+            if (item->timer >= ITEM_FADE) {
                 data[0] = 136;
                 scale = 128.0f;
             } else {
                 data[0] = 68;
-                scale = item->timer * 128.0f / 120.0f;
+                scale = item->timer * 128.0f / ITEM_FADE;
             }
             data[1] = 67;
             sceVif1PkAddDirectDataN(packet, data, 1);

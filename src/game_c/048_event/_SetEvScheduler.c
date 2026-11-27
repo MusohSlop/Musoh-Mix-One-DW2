@@ -1,4 +1,5 @@
 /* Event command dispatch and camera playback. Layouts and VU operations follow the Japanese ELF. */
+#include "region.h"
 #include "004_view.h"
 typedef signed char s8; typedef unsigned char u8;
 typedef short s16; typedef unsigned short u16;
@@ -250,7 +251,11 @@ void _SetEvScheduler(EventScript *arg0) {
                 EndEventDeadFlag_rob = temp_v0;
                 EndEventDeadFlag_evcont[event->id] = temp_v0;
             } else {
+#if DW2_REGION >= DW2_REGION_EU
+                while (event->frame > event->next_frame * 50 / 60) {   /* PAL: 60 Hz script frames */
+#else
                 while (event->frame > event->next_frame) {
+#endif
                     switch (command[0]) {
                         case 0x0:
                             basepos[3] = 1.0f;
@@ -476,8 +481,13 @@ publish_actor:
                                 publish_event_actor(actor);
                             }
                             break;
+#if DW2_REGION >= DW2_REGION_EU
+                        case 0x4:
+                        do { /* FAKEMATCH: as below, opened after the case label so no label follows LOOP_BEG (no loop alignment) */
+#else
                         do { /* FAKEMATCH: loop notes weight the actor lookup and fence the motion-type store */
                         case 0x4:
+#endif
                             c4_actor = EvrobLiveID[FIELD(command, u8 *, 2)];
                             c4_type = FIELD(command, s8 *, 4);
                             motion_id = FIELD(command, u8 *, 6);
@@ -805,10 +815,17 @@ apply_actor_bounds:
                 }
             }
             temp_a0_7 = event->camera;
+#if DW2_REGION >= DW2_REGION_EU
+            var_f2_2 = (float)FIELD(temp_a0_7, u32 *, 8) * 60.0f / 50.0f;   /* PAL: camera keys in 50 Hz frames */
+            if (manager->camera_running != 0) {
+                manager->camera_frame = (f32) (manager->camera_frame + 1.2f);
+            }
+#else
             var_f2_2 = (float)FIELD(temp_a0_7, u32 *, 8);
             if (manager->camera_running != 0) {
                 manager->camera_frame = (f32) (manager->camera_frame + 1.0f);
             }
+#endif
             var_f12 = manager->camera_frame;
             if (var_f2_2 <= var_f12) {
                 var_f12 = var_f2_2 - 1.0f;

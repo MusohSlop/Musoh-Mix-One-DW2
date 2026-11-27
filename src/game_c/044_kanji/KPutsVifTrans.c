@@ -39,7 +39,9 @@ typedef struct {
     RegisterPacket restore_dither[2];
     EnvironmentPacket sprite_env;
     RegisterPacket mosaic[2], normal[2];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+    char before_final[0x48d40 - 0xd40];
+#elif DW2_REGION >= DW2_REGION_US
     char before_final[0x27140 - 0xd40];
 #else
     char before_final[0x12d40 - 0xd40];
@@ -65,7 +67,16 @@ typedef struct {
     int time, counter;
 } SeatAnimation;
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* Europe: the US layout with 1024 sprites (seat fades +0x25f80, mosaic +0x2f580). */
+typedef struct {
+    unsigned char prefix[0x52a78];
+    unsigned int seat_count;
+    SeatAnimation seat_anim[4];
+    unsigned char before_mosaic[0x67f20 - 0x52b1c];
+    int mosaic;
+} ExtendedContext;
+#elif DW2_REGION >= DW2_REGION_US
 /* US: no glyph cell table (no first_cell/occupied/table_max). */
 typedef struct {
     unsigned char prefix[0x2caf8];

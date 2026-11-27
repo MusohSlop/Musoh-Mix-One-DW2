@@ -47,5 +47,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:E/slot_E06@991111+as991111.G8.c.R"
+ "migrated_from": "legacy:E/slot_E06@991111+as991111.G8.c.R",
+ "eu_note": "EU 11-27 (s7a) __8CGrayOutii score 2: EU puts move v0,a0 before sw 256,4(a0); every form tried puts it after: store orders (256 first/last/middle, bGrayStart first), p[1]=b then 256 (dead store), b=256, struct/int*/char* bases, C++ ctor body and mem-initializers, unsigned, volatile p[0]/p[1] or all, compilers 991111/991111a/991111-01/-swap/990721/divnop-1104."
 }

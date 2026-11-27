@@ -2,6 +2,14 @@ typedef unsigned long long u64;
 typedef float ModelVector[4] __attribute__((aligned(16)));
 typedef struct { int handles[50], used[50]; } FontSlots;
 #include "068_stgclear.h"
+/* Europe: the stage-clear work areas (cl1buf, cl2buf, cl3buf) have a 256-byte text buffer
+ * (64 in Japan and the US), so every member after it is 192 bytes further on. */
+#if DW2_REGION >= DW2_REGION_EU
+#define STG_TEXT_N 256
+#else
+#define STG_TEXT_N 64
+#endif
+#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64)
 #if DW2_REGION >= DW2_REGION_US
 typedef union { short v[STG_XY_W]; u64 words64[2]; } Cl3Pos;
 #else
@@ -15,7 +23,7 @@ struct Clear3 {
     FontSlots font;
     char font_tail[64];
     ModelVector direction, position, camera, target;
-    char text[64];
+    char text[STG_TEXT_N];
     int rank[510 * 3];
     int order[10];
     int shown, count;
