@@ -41,7 +41,9 @@ folded into matching-s6 by merge, so main merges only matching-s6. No Qwen scrip
 - Write2048 trio handed to s3 (branch s6-050-trio-drafts 36d347f2).
 
 ## EU lane (11-27 01:25Z-): 89 rows over 18 TUs (docs/census/eu_owners.tsv owner s6)
-State 11-27 02:45Z (fresh s6 thread): 88 of 89 rows EU-exact in rtry on branches; only 081 TITLE_Init open.
+State 11-27 03:15Z: main eu3 (bd7097c7) merged all of it (tool branch and control_cont_proc included); ending_main
+gated + recorded on matching-s6 7d0694ee. 88 of 89 s6 rows EU-exact; only 081 TITLE_Init open (below).
+Earlier state 02:45Z (fresh s6 thread): 88 of 89 rows EU-exact in rtry on branches.
 Worktrees: s6 (matching-s6) and s6b (matching-s6b); s6b is merged into matching-s6 (042722af), so matching-s6 is the
 lane tip, except the tool branch below. Gate: every lane gate failed ~02:15-03:15Z with FULL_VERIFICATION_REQUIRED (a
 check_changed.py bug; main's fix lands with eu3); re-gate after eu3.
