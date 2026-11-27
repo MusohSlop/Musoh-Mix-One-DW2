@@ -79,7 +79,11 @@ static __inline__ const char *army_name(int side) {
         army = side ^ 1;
     name = bf_guntaiC[stage][army];
     if (maindata.versus == 0 && stage < 7 && stage >= 4 && army == 0 && chara == 15)
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+        name = "Troupes de Sun Jian\x1b" "F3";
+#elif DW2_REGION == DW2_REGION_DE
+        name = "Armee von Sun Jian\x1b" "F3";
+#elif DW2_REGION >= DW2_REGION_US
         name = "Sun Jian's \x1b" "F3Forces";
 #else
         name = "\x91\xb7\x8c\x98\x1b" "F3\x8c" "R";

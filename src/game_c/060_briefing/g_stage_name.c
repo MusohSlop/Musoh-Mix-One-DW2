@@ -3,7 +3,13 @@ typedef unsigned char u8;
 typedef struct { u8 pad[16016];u8 leader,stage,pad2[6];int mode;u8 tail[4]; } MainData;
 extern MainData maindata;
 extern char *bf_guntai[8][2],*bf_guntaiC[8][2];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+static const char sonken_name[]="Troupes de Sun Jian";
+static const char sonken_nameC[]="Troupes de Sun Jian\x1b" "F3";
+#elif DW2_REGION == DW2_REGION_DE
+static const char sonken_name[]="Armee von Sun Jian";
+static const char sonken_nameC[]="Armee von Sun Jian\x1b" "F3";
+#elif DW2_REGION >= DW2_REGION_US
 static const char sonken_name[]="Sun Jian's Forces";
 static const char sonken_nameC[]="Sun Jian's \x1b" "F3Forces";
 #endif
