@@ -70,6 +70,16 @@ check_changed.py bug; main's fix lands with eu3); re-gate after eu3.
   while the original kept the split high/lo_sum inside the loop (lui a1 / addiu a0,s0,16 / addiu a1). One more earlier
   movable moved (threshold -3) or a few more loop insns would stop the hoist. Tried: tile pointer local, (int *) cast,
   TitleFadePkt[i].vif, an inline corner setter (20-38); guest permuter /tmp/tiperm (EU target, 25 min) found nothing.
+  03:2xZ more (after f1's FINDINGS.md, worktrees/f1 50f7b948, last section): in the original TU TitleBgTexInfo,
+  TitleStartTexInfo, TitleLoadCharaData are file-scope statics ('d' in nm, 0x3ac9c0/9e0/a00); defining TitleBgTexInfo
+  static here changes nothing (2). The bg block's `lui v1 ... addiu a2,v1,lo` is a reload of the PRE register for
+  high(TitleBgTexInfo); the fade block must keep its own in-block HIGH (lui a1, tied to the a1 lo_sum) for the original
+  order (sched2: lui a1 and a0 in one cycle, lo_sum next). Giving bg a different address expression
+  ((GsprmTexInfo *)(&TitleBgTexInfo.u - k), k = 2) does NOT keep fade's high(sym) in the loop (still one la: PRE/loop
+  hoist a lone invariant too; 36). Address forms that fold at tree level (&u - 2, &w - 4, casts) give 2; forms with a
+  local k that leave sym+8/sym+16 expressions produce in-block lui but extra insns (23-27). Not tried: a diagnostic cc1
+  that disables PRE for one expression (f1's ~/dw2-cache/f1/bd has gcse overrides) to confirm the in-block HIGH alone
+  gives the original bytes, then look for the source shape that makes PRE skip it.
 - Patterns: frame counts DW2_FRAMES(n) (region.h, on main since eu1); not always (StillControl's 67/150 schedule is
   start + 8 periods); PAL y origins; bindings_eu offsets from the EU objdump (.rodata start 0x3cf300, .sdata 0x3e5580,
   _gp 0x3eba70). Scratch tools: this thread's scratchpad od.sh (guest objdump of a region range), ue.sh (US vs EU
