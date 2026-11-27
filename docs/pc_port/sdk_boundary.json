@@ -1,0 +1,3118 @@
+{
+ "source": "inputs/extracted/SLUS_200.79 + config/regions/us/functions.csv",
+ "library_functions": 1120,
+ "boundary_functions": 215,
+ "services": {
+  "C library (newlib)": [
+   {
+    "name": "free",
+    "unit": "322_malloc.c",
+    "kinds": {
+     "call": 77,
+     "tail jump": 29
+    },
+    "caller_functions": 96,
+    "caller_units": [
+     "002_main.c",
+     "004_view.c",
+     "005_texture.c",
+     "006_cdlib.c",
+     "011_light.c",
+     "016_comalgo.c",
+     "017_minimap.c",
+     "024_ddinit.c",
+     "025_dispunit.c",
+     "029_effect.c",
+     "030_gobcon.c",
+     "032_fobcon.c",
+     "034_horse.c",
+     "038_mainsprt.c",
+     "040_cobcon.c",
+     "043_miyalist.c",
+     "044_kanji.c",
+     "047_option.c",
+     "049_item.c",
+     "050_memcard.c",
+     "051_inpyn.c",
+     "052_farscene.c",
+     "053_ending.c",
+     "054_charsel.c",
+     "055_weapon.c",
+     "056_eventini.c",
+     "059_evefunc.c",
+     "060_briefing.c",
+     "067_stage_init.c",
+     "068_stgclear.c",
+     "074_stopmess.c",
+     "077_stgtitle.c",
+     "080_gameover.c",
+     "081_title.c",
+     "089_MemoryManager.h",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "malloc",
+    "unit": "322_malloc.c",
+    "kinds": {
+     "call": 9
+    },
+    "caller_functions": 9,
+    "caller_units": [
+     "030_gobcon.c",
+     "032_fobcon.c",
+     "040_cobcon.c",
+     "101_Scene00.cpp"
+    ]
+   },
+   {
+    "name": "memalign",
+    "unit": "320_malign.c",
+    "kinds": {
+     "call": 44
+    },
+    "caller_functions": 44,
+    "caller_units": [
+     "002_main.c",
+     "003_system.c",
+     "016_comalgo.c",
+     "043_miyalist.c",
+     "047_option.c",
+     "050_memcard.c",
+     "051_inpyn.c",
+     "053_ending.c",
+     "054_charsel.c",
+     "060_briefing.c",
+     "068_stgclear.c",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp",
+     "141_ClothObj.cpp",
+     "146_EulerClothObj.cpp",
+     "154_GrayOut.cpp",
+     "177_ModelObj.cpp",
+     "182_TextureManager.cpp",
+     "187_FileUtils.cpp",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "memcpy",
+    "unit": "324_memcpy.S",
+    "kinds": {
+     "call": 12
+    },
+    "caller_functions": 12,
+    "caller_units": [
+     "005_texture.c",
+     "016_comalgo.c",
+     "040_cobcon.c",
+     "044_kanji.c",
+     "059_evefunc.c",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "memmove",
+    "unit": "325_memmove.S",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "033_locus.c",
+     "047_option.c"
+    ]
+   },
+   {
+    "name": "memset",
+    "unit": "326_memset.S",
+    "kinds": {
+     "call": 61,
+     "tail jump": 3
+    },
+    "caller_functions": 64,
+    "caller_units": [
+     "002_main.c",
+     "004_view.c",
+     "008_mdlview.c",
+     "029_effect.c",
+     "035_particle.c",
+     "043_miyalist.c",
+     "044_kanji.c",
+     "047_option.c",
+     "050_memcard.c",
+     "051_inpyn.c",
+     "053_ending.c",
+     "054_charsel.c",
+     "058_mobcon.c",
+     "063_evefcty.c",
+     "067_stage_init.c",
+     "081_title.c",
+     "082_BaseScene.cpp",
+     "096_locus.cpp",
+     "101_Scene00.cpp",
+     "108_Scene01.cpp",
+     "110_Scene02.cpp",
+     "112_Scene03.cpp",
+     "129_Scene10.cpp",
+     "135_OpeningManager.cpp",
+     "141_ClothObj.cpp",
+     "144_NdimGeometry.h",
+     "146_EulerClothObj.cpp",
+     "153_SpriteManager.h",
+     "162_M2TexManager.h",
+     "168_SceneManager.cpp",
+     "177_ModelObj.cpp",
+     "178_ModelObj.h",
+     "184_TextureManager.h"
+    ]
+   },
+   {
+    "name": "qsort",
+    "unit": "329_qsort.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "093_kind.cpp"
+    ]
+   },
+   {
+    "name": "rand",
+    "unit": "330_rand.c",
+    "kinds": {
+     "call": 137
+    },
+    "caller_functions": 137,
+    "caller_units": [
+     "004_view.c",
+     "008_mdlview.c",
+     "009_gsfunc.c",
+     "016_comalgo.c",
+     "019_stage2.c",
+     "021_frame.c",
+     "025_dispunit.c",
+     "026_unitalgo.c",
+     "027_grpalgo.c",
+     "028_attack.c",
+     "029_effect.c",
+     "034_horse.c",
+     "035_particle.c",
+     "041_arrow.c",
+     "042_maindata.c",
+     "045_msnd.c",
+     "046_situmes.c",
+     "047_option.c",
+     "058_mobcon.c",
+     "059_evefunc.c",
+     "061_eveffect.c",
+     "062_evefctt.c",
+     "063_evefcty.c",
+     "093_kind.cpp",
+     "098_feffect.cpp",
+     "101_Scene00.cpp",
+     "108_Scene01.cpp",
+     "110_Scene02.cpp",
+     "120_Scene06.cpp",
+     "123_Scene07.cpp",
+     "125_Scene08.cpp",
+     "129_Scene10.cpp",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "realloc",
+    "unit": "331_realloc.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sprintf",
+    "unit": "336_sprintf.c",
+    "kinds": {
+     "call": 5
+    },
+    "caller_functions": 5,
+    "caller_units": [
+     "012_moji.c",
+     "046_situmes.c",
+     "050_memcard.c",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "srand",
+    "unit": "330_rand.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "002_main.c",
+     "016_comalgo.c",
+     "042_maindata.c"
+    ]
+   },
+   {
+    "name": "strcat",
+    "unit": "338_strcat.S",
+    "kinds": {
+     "call": 12
+    },
+    "caller_functions": 12,
+    "caller_units": [
+     "003_system.c",
+     "006_cdlib.c",
+     "053_ending.c",
+     "187_FileUtils.cpp",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "strcpy",
+    "unit": "340_strcpy.S",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "006_cdlib.c",
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "strlen",
+    "unit": "341_strlen.S",
+    "kinds": {
+     "call": 6
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "006_cdlib.c",
+     "072_mainknj.c"
+    ]
+   },
+   {
+    "name": "strstr",
+    "unit": "343_strstr.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "059_evefunc.c"
+    ]
+   }
+  ],
+  "C maths (newlib libm)": [
+   {
+    "name": "acosf",
+    "unit": "264_wf_acos.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "036_collisionf.c",
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "asinf",
+    "unit": "265_wf_asin.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "atanf",
+    "unit": "260_sf_atan.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "004_view.c"
+    ]
+   },
+   {
+    "name": "fmodf",
+    "unit": "266_wf_fmod.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "010_motion.c",
+     "021_frame.c"
+    ]
+   },
+   {
+    "name": "powf",
+    "unit": "267_wf_pow.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "033_locus.c",
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "sinf",
+    "unit": "262_sf_sin.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "sqrtf",
+    "unit": "268_wf_sqrt.c",
+    "kinds": {
+     "call": 13
+    },
+    "caller_functions": 13,
+    "caller_units": [
+     "082_BaseScene.cpp",
+     "135_OpeningManager.cpp",
+     "141_ClothObj.cpp",
+     "145_Math3D.h",
+     "146_EulerClothObj.cpp",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "tanf",
+    "unit": "263_sf_tan.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "004_view.c",
+     "037_stageclp.c",
+     "190_Camera.cpp"
+    ]
+   }
+  ],
+  "Compiler runtime (libgcc, C++ support)": [
+   {
+    "name": "__builtin_delete",
+    "unit": "310_new2.cc",
+    "kinds": {
+     "call": 1,
+     "tail jump": 38
+    },
+    "caller_functions": 39,
+    "caller_units": [
+     "083_PtrArray.hpp",
+     "087_Camera.h",
+     "088_TextureManager.h",
+     "103_FileUtils.h",
+     "133_PlaneObj2.h",
+     "137_GrayOut.h",
+     "139_KzPad.h",
+     "142_PtrArray.hpp",
+     "143_ClothObj.h",
+     "144_NdimGeometry.h",
+     "147_PtrArray.hpp",
+     "149_EulerClothObj.h",
+     "150_NdimGeometry.h",
+     "168_SceneManager.cpp",
+     "169_PtrArray.hpp",
+     "171_SdfReader.h",
+     "172_SpriteManager.h",
+     "173_LightManager.h",
+     "175_ModelObj.h",
+     "178_ModelObj.h",
+     "180_BaseObj.h",
+     "183_PtrArray.hpp",
+     "184_TextureManager.h",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "__builtin_new",
+    "unit": "311_new1.cc",
+    "kinds": {
+     "call": 13
+    },
+    "caller_functions": 13,
+    "caller_units": [
+     "082_BaseScene.cpp",
+     "101_Scene00.cpp",
+     "131_StageRender.cpp",
+     "141_ClothObj.cpp",
+     "146_EulerClothObj.cpp",
+     "161_M2TexManager.cpp",
+     "168_SceneManager.cpp",
+     "182_TextureManager.cpp"
+    ]
+   },
+   {
+    "name": "__builtin_vec_delete",
+    "unit": "312_new2.cc",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "088_TextureManager.h",
+     "131_StageRender.cpp",
+     "133_PlaneObj2.h",
+     "159_PlaneObj2.cpp",
+     "175_ModelObj.h",
+     "177_ModelObj.cpp",
+     "178_ModelObj.h"
+    ]
+   },
+   {
+    "name": "__builtin_vec_new",
+    "unit": "313_new2.cc",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "101_Scene00.cpp",
+     "156_HorseObj.h",
+     "158_HumanObj.h",
+     "159_PlaneObj2.cpp",
+     "177_ModelObj.cpp",
+     "178_ModelObj.h",
+     "182_TextureManager.cpp"
+    ]
+   },
+   {
+    "name": "__divdi3",
+    "unit": "297_libgcc2.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "044_kanji.c"
+    ]
+   },
+   {
+    "name": "__main",
+    "unit": "296_libgcc2.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "002_main.c"
+    ]
+   },
+   {
+    "name": "__moddi3",
+    "unit": "300_libgcc2.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "044_kanji.c"
+    ]
+   },
+   {
+    "name": "__muldi3",
+    "unit": "301_libgcc2.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "012_moji.c"
+    ]
+   },
+   {
+    "name": "__rtti_si",
+    "unit": "314_tinfo.cc",
+    "kinds": {
+     "call": 29
+    },
+    "caller_functions": 29,
+    "caller_units": [
+     "084_BaseScene.h",
+     "092_beffect.h",
+     "097_beffect.h",
+     "100_beffect.h",
+     "104_BaseScene.h",
+     "109_BaseScene.h",
+     "111_BaseScene.h",
+     "113_BaseScene.h",
+     "117_BaseScene.h",
+     "119_BaseScene.h",
+     "121_BaseScene.h",
+     "124_BaseScene.h",
+     "126_BaseScene.h",
+     "128_BaseScene.h",
+     "130_BaseScene.h",
+     "143_ClothObj.h",
+     "149_EulerClothObj.h",
+     "156_HorseObj.h",
+     "158_HumanObj.h",
+     "160_PlaneObj2.h",
+     "162_M2TexManager.h",
+     "178_ModelObj.h"
+    ]
+   },
+   {
+    "name": "__rtti_user",
+    "unit": "314_tinfo.cc",
+    "kinds": {
+     "call": 10
+    },
+    "caller_functions": 10,
+    "caller_units": [
+     "087_Camera.h",
+     "103_FileUtils.h",
+     "133_PlaneObj2.h",
+     "143_ClothObj.h",
+     "149_EulerClothObj.h",
+     "170_SceneManager.h",
+     "171_SdfReader.h",
+     "178_ModelObj.h",
+     "180_BaseObj.h",
+     "184_TextureManager.h"
+    ]
+   },
+   {
+    "name": "__udivdi3",
+    "unit": "303_libgcc2.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "012_moji.c"
+    ]
+   },
+   {
+    "name": "__umoddi3",
+    "unit": "304_libgcc2.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "012_moji.c"
+    ]
+   },
+   {
+    "name": "exit",
+    "unit": "299_libgcc2.c",
+    "kinds": {
+     "call": 8
+    },
+    "caller_functions": 8,
+    "caller_units": [
+     "101_Scene00.cpp",
+     "156_HorseObj.h",
+     "158_HumanObj.h",
+     "178_ModelObj.h"
+    ]
+   }
+  ],
+  "Disc": [
+   {
+    "name": "sceCdBreak",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "006_cdlib.c"
+    ]
+   },
+   {
+    "name": "sceCdDiskReady",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 9
+    },
+    "caller_functions": 9,
+    "caller_units": [
+     "006_cdlib.c",
+     "187_FileUtils.cpp"
+    ]
+   },
+   {
+    "name": "sceCdGetError",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "006_cdlib.c",
+     "187_FileUtils.cpp"
+    ]
+   },
+   {
+    "name": "sceCdInit",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceCdRead",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "006_cdlib.c",
+     "187_FileUtils.cpp"
+    ]
+   },
+   {
+    "name": "sceCdReadClock",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "002_main.c"
+    ]
+   },
+   {
+    "name": "sceCdSearchFile",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 7
+    },
+    "caller_functions": 7,
+    "caller_units": [
+     "006_cdlib.c",
+     "045_msnd.c",
+     "187_FileUtils.cpp"
+    ]
+   },
+   {
+    "name": "sceCdSeek",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "006_cdlib.c"
+    ]
+   },
+   {
+    "name": "sceCdSync",
+    "unit": "248_eecdvd.c",
+    "kinds": {
+     "call": 12
+    },
+    "caller_functions": 12,
+    "caller_units": [
+     "006_cdlib.c",
+     "187_FileUtils.cpp"
+    ]
+   }
+  ],
+  "Graphics (GS, DMA, VIF, VU1 device)": [
+   {
+    "name": "sceDevVif0Reset",
+    "unit": "218_devvif0.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceDevVif1Pause",
+    "unit": "219_devvif1.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceDevVif1Reset",
+    "unit": "219_devvif1.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceDevVu0Reset",
+    "unit": "216_devvu0.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceDevVu1Reset",
+    "unit": "217_devvu1.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceDmaGetChan",
+    "unit": "215_libdma.c",
+    "kinds": {
+     "call": 9
+    },
+    "caller_functions": 9,
+    "caller_units": [
+     "002_main.c",
+     "003_system.c",
+     "035_particle.c",
+     "067_stage_init.c",
+     "082_BaseScene.cpp",
+     "135_OpeningManager.cpp",
+     "168_SceneManager.cpp",
+     "182_TextureManager.cpp"
+    ]
+   },
+   {
+    "name": "sceDmaPause",
+    "unit": "215_libdma.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceDmaReset",
+    "unit": "215_libdma.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "003_system.c",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceDmaSend",
+    "unit": "215_libdma.c",
+    "kinds": {
+     "call": 11,
+     "tail jump": 2
+    },
+    "caller_functions": 12,
+    "caller_units": [
+     "002_main.c",
+     "003_system.c",
+     "035_particle.c",
+     "067_stage_init.c",
+     "082_BaseScene.cpp",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp",
+     "182_TextureManager.cpp"
+    ]
+   },
+   {
+    "name": "sceGifPkAddGsDataN",
+    "unit": "229_libgifpk.c",
+    "kinds": {
+     "call": 12
+    },
+    "caller_functions": 12,
+    "caller_units": [
+     "014_sprite.c"
+    ]
+   },
+   {
+    "name": "sceGifPkCloseGifTag",
+    "unit": "228_libgifpk.c",
+    "kinds": {
+     "call": 9
+    },
+    "caller_functions": 9,
+    "caller_units": [
+     "003_system.c",
+     "005_texture.c",
+     "014_sprite.c"
+    ]
+   },
+   {
+    "name": "sceGifPkCnt",
+    "unit": "223_libgifpk.c",
+    "kinds": {
+     "call": 15
+    },
+    "caller_functions": 15,
+    "caller_units": [
+     "003_system.c",
+     "005_texture.c",
+     "014_sprite.c"
+    ]
+   },
+   {
+    "name": "sceGifPkEnd",
+    "unit": "225_libgifpk.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "003_system.c",
+     "065_loading.c"
+    ]
+   },
+   {
+    "name": "sceGifPkInit",
+    "unit": "220_libgifpk.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceGifPkOpenGifTag",
+    "unit": "227_libgifpk.c",
+    "kinds": {
+     "call": 9
+    },
+    "caller_functions": 9,
+    "caller_units": [
+     "003_system.c",
+     "005_texture.c",
+     "014_sprite.c"
+    ]
+   },
+   {
+    "name": "sceGifPkRef",
+    "unit": "224_libgifpk.c",
+    "kinds": {
+     "tail jump": 16
+    },
+    "caller_functions": 16,
+    "caller_units": [
+     "014_sprite.c"
+    ]
+   },
+   {
+    "name": "sceGifPkReserve",
+    "unit": "226_libgifpk.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "003_system.c",
+     "005_texture.c"
+    ]
+   },
+   {
+    "name": "sceGifPkReset",
+    "unit": "221_libgifpk.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceGifPkTerminate",
+    "unit": "222_libgifpk.c",
+    "kinds": {
+     "call": 5,
+     "tail jump": 12
+    },
+    "caller_functions": 17,
+    "caller_units": [
+     "003_system.c",
+     "005_texture.c",
+     "014_sprite.c",
+     "065_loading.c"
+    ]
+   },
+   {
+    "name": "sceGsExecLoadImage",
+    "unit": "202_graphdev.c",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "002_main.c",
+     "005_texture.c",
+     "135_OpeningManager.cpp",
+     "154_GrayOut.cpp"
+    ]
+   },
+   {
+    "name": "sceGsExecStoreImage",
+    "unit": "203_graphdev.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "154_GrayOut.cpp"
+    ]
+   },
+   {
+    "name": "sceGsResetGraph",
+    "unit": "194_graphdev.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "003_system.c",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceGsResetPath",
+    "unit": "195_graphdev.c",
+    "kinds": {
+     "call": 5
+    },
+    "caller_functions": 5,
+    "caller_units": [
+     "003_system.c",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceGsSetDefDBuff",
+    "unit": "196_graphdev.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceGsSetDefDBuffDc",
+    "unit": "206_graphdev.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceGsSetDefLoadImage",
+    "unit": "200_graphdev.c",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "002_main.c",
+     "005_texture.c",
+     "135_OpeningManager.cpp",
+     "154_GrayOut.cpp"
+    ]
+   },
+   {
+    "name": "sceGsSetDefStoreImage",
+    "unit": "201_graphdev.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "154_GrayOut.cpp"
+    ]
+   },
+   {
+    "name": "sceGsSetHalfOffset",
+    "unit": "204_graphdev.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "003_system.c",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceGsSetHalfOffset2",
+    "unit": "205_graphdev.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceGsSwapDBuff",
+    "unit": "197_graphdev.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceGsSwapDBuffDc",
+    "unit": "207_graphdev.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceGsSyncPath",
+    "unit": "199_graphdev.c",
+    "kinds": {
+     "call": 17,
+     "tail jump": 2
+    },
+    "caller_functions": 19,
+    "caller_units": [
+     "002_main.c",
+     "003_system.c",
+     "005_texture.c",
+     "067_stage_init.c",
+     "082_BaseScene.cpp",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp",
+     "154_GrayOut.cpp",
+     "182_TextureManager.cpp"
+    ]
+   },
+   {
+    "name": "sceGsSyncV",
+    "unit": "198_graphdev.c",
+    "kinds": {
+     "call": 8
+    },
+    "caller_functions": 8,
+    "caller_units": [
+     "003_system.c",
+     "013_padfunc.c",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceVif1PkAddCode",
+    "unit": "242_libvifpk.c",
+    "kinds": {
+     "call": 6
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "008_mdlview.c",
+     "020_stage.c",
+     "041_arrow.c",
+     "049_item.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkAddDataN",
+    "unit": "243_libvifpk.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "035_particle.c",
+     "061_eveffect.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkAddDirectDataN",
+    "unit": "246_libvifpk.c",
+    "kinds": {
+     "call": 10
+    },
+    "caller_functions": 10,
+    "caller_units": [
+     "003_system.c",
+     "008_mdlview.c",
+     "020_stage.c",
+     "041_arrow.c",
+     "049_item.c",
+     "063_evefcty.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkAddUpkData32",
+    "unit": "244_libvifpk.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "008_mdlview.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkAddUpkData32N",
+    "unit": "245_libvifpk.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "008_mdlview.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkAlign",
+    "unit": "241_libvifpk.c",
+    "kinds": {
+     "call": 14
+    },
+    "caller_functions": 14,
+    "caller_units": [
+     "003_system.c",
+     "008_mdlview.c",
+     "020_stage.c",
+     "035_particle.c",
+     "041_arrow.c",
+     "049_item.c",
+     "061_eveffect.c",
+     "063_evefcty.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkCloseDirectCode",
+    "unit": "239_libvifpk.c",
+    "kinds": {
+     "call": 10
+    },
+    "caller_functions": 10,
+    "caller_units": [
+     "003_system.c",
+     "008_mdlview.c",
+     "020_stage.c",
+     "041_arrow.c",
+     "049_item.c",
+     "063_evefcty.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkCloseUpkCode",
+    "unit": "237_libvifpk.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "008_mdlview.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkCnt",
+    "unit": "233_libvifpk.c",
+    "kinds": {
+     "call": 14
+    },
+    "caller_functions": 14,
+    "caller_units": [
+     "003_system.c",
+     "008_mdlview.c",
+     "020_stage.c",
+     "035_particle.c",
+     "041_arrow.c",
+     "049_item.c",
+     "061_eveffect.c",
+     "063_evefcty.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkEnd",
+    "unit": "235_libvifpk.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "003_system.c",
+     "065_loading.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkInit",
+    "unit": "230_libvifpk.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkOpenDirectCode",
+    "unit": "238_libvifpk.c",
+    "kinds": {
+     "call": 10
+    },
+    "caller_functions": 10,
+    "caller_units": [
+     "003_system.c",
+     "008_mdlview.c",
+     "020_stage.c",
+     "041_arrow.c",
+     "049_item.c",
+     "063_evefcty.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkOpenUpkCode",
+    "unit": "236_libvifpk.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "008_mdlview.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkRef",
+    "unit": "234_libvifpk.c",
+    "kinds": {
+     "call": 54,
+     "tail jump": 16
+    },
+    "caller_functions": 67,
+    "caller_units": [
+     "008_mdlview.c",
+     "015_fade.c",
+     "017_minimap.c",
+     "020_stage.c",
+     "029_effect.c",
+     "033_locus.c",
+     "039_shadow.c",
+     "041_arrow.c",
+     "043_miyalist.c",
+     "044_kanji.c",
+     "047_option.c",
+     "051_inpyn.c",
+     "053_ending.c",
+     "054_charsel.c",
+     "055_weapon.c",
+     "059_evefunc.c",
+     "060_briefing.c",
+     "061_eveffect.c",
+     "068_stgclear.c",
+     "070_killcnt.c",
+     "071_gagedisp.c",
+     "072_mainknj.c",
+     "073_itemmess.c",
+     "074_stopmess.c",
+     "075_etcinfo.c",
+     "076_demomess.c",
+     "077_stgtitle.c",
+     "078_timedisp.c",
+     "079_crystal.c",
+     "080_gameover.c",
+     "081_title.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkReserve",
+    "unit": "240_libvifpk.c",
+    "kinds": {
+     "call": 25
+    },
+    "caller_functions": 25,
+    "caller_units": [
+     "020_stage.c",
+     "052_farscene.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkReset",
+    "unit": "231_libvifpk.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceVif1PkTerminate",
+    "unit": "232_libvifpk.c",
+    "kinds": {
+     "call": 14,
+     "tail jump": 3
+    },
+    "caller_functions": 17,
+    "caller_units": [
+     "003_system.c",
+     "008_mdlview.c",
+     "020_stage.c",
+     "035_particle.c",
+     "041_arrow.c",
+     "049_item.c",
+     "061_eveffect.c",
+     "063_evefcty.c",
+     "065_loading.c"
+    ]
+   }
+  ],
+  "Kernel, threads, interrupts": [
+   {
+    "name": "AddIntcHandler",
+    "unit": "363_klib.s",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "003_system.c",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "DisableIntc",
+    "unit": "365_intr.c",
+    "kinds": {
+     "call": 5
+    },
+    "caller_functions": 5,
+    "caller_units": [
+     "003_system.c",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "EnableIntc",
+    "unit": "365_intr.c",
+    "kinds": {
+     "tail jump": 2,
+     "call": 1
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "003_system.c",
+     "101_Scene00.cpp"
+    ]
+   },
+   {
+    "name": "FlushCache",
+    "unit": "363_klib.s",
+    "kinds": {
+     "call": 43,
+     "tail jump": 5
+    },
+    "caller_functions": 47,
+    "caller_units": [
+     "002_main.c",
+     "003_system.c",
+     "005_texture.c",
+     "006_cdlib.c",
+     "007_gmain.c",
+     "016_comalgo.c",
+     "054_charsel.c",
+     "060_briefing.c",
+     "068_stgclear.c",
+     "082_BaseScene.cpp",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp",
+     "154_GrayOut.cpp",
+     "168_SceneManager.cpp",
+     "182_TextureManager.cpp"
+    ]
+   },
+   {
+    "name": "RemoveIntcHandler",
+    "unit": "363_klib.s",
+    "kinds": {
+     "tail jump": 1,
+     "call": 3
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "003_system.c",
+     "101_Scene00.cpp",
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "iFlushCache",
+    "unit": "363_klib.s",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "065_loading.c",
+     "101_Scene00.cpp"
+    ]
+   }
+  ],
+  "Memory card": [
+   {
+    "name": "sceMcChdir",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcClose",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcFormat",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcGetDir",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcGetInfo",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcInit",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcMkdir",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcOpen",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 10
+    },
+    "caller_functions": 10,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcRead",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcSeek",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcSync",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 40
+    },
+    "caller_functions": 40,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   },
+   {
+    "name": "sceMcWrite",
+    "unit": "249_libmc.c",
+    "kinds": {
+     "call": 8
+    },
+    "caller_functions": 8,
+    "caller_units": [
+     "050_memcard.c"
+    ]
+   }
+  ],
+  "Movies (MPEG / IPU)": [
+   {
+    "name": "dpadd",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "011_light.c",
+     "019_stage2.c",
+     "058_mobcon.c"
+    ]
+   },
+   {
+    "name": "dpcmp",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "011_light.c",
+     "012_moji.c",
+     "016_comalgo.c"
+    ]
+   },
+   {
+    "name": "dpdiv",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "004_view.c"
+    ]
+   },
+   {
+    "name": "dpmul",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "017_minimap.c",
+     "019_stage2.c",
+     "035_particle.c",
+     "058_mobcon.c"
+    ]
+   },
+   {
+    "name": "dpsub",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "011_light.c",
+     "019_stage2.c",
+     "035_particle.c"
+    ]
+   },
+   {
+    "name": "dptofp",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 6
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "004_view.c",
+     "011_light.c",
+     "019_stage2.c",
+     "035_particle.c",
+     "058_mobcon.c"
+    ]
+   },
+   {
+    "name": "dptoli",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "017_minimap.c"
+    ]
+   },
+   {
+    "name": "dptoul",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "035_particle.c"
+    ]
+   },
+   {
+    "name": "fptodp",
+    "unit": "307_fp-bit.c",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "004_view.c",
+     "011_light.c",
+     "016_comalgo.c",
+     "017_minimap.c",
+     "019_stage2.c",
+     "035_particle.c",
+     "058_mobcon.c",
+     "135_OpeningManager.cpp",
+     "168_SceneManager.cpp"
+    ]
+   },
+   {
+    "name": "fptosi",
+    "unit": "307_fp-bit.c",
+    "kinds": {
+     "call": 95
+    },
+    "caller_functions": 95,
+    "caller_units": [
+     "004_view.c",
+     "008_mdlview.c",
+     "009_gsfunc.c",
+     "016_comalgo.c",
+     "017_minimap.c",
+     "021_frame.c",
+     "022_object.c",
+     "023_gamepad.c",
+     "025_dispunit.c",
+     "026_unitalgo.c",
+     "027_grpalgo.c",
+     "028_attack.c",
+     "029_effect.c",
+     "034_horse.c",
+     "035_particle.c",
+     "036_collisionf.c",
+     "040_cobcon.c",
+     "045_msnd.c",
+     "048_event.c",
+     "058_mobcon.c",
+     "059_evefunc.c",
+     "061_eveffect.c",
+     "063_evefcty.c",
+     "079_crystal.c",
+     "093_kind.cpp",
+     "095_plane.cpp",
+     "098_feffect.cpp"
+    ]
+   },
+   {
+    "name": "fptoui",
+    "unit": "307_fp-bit.c",
+    "kinds": {
+     "call": 33
+    },
+    "caller_functions": 33,
+    "caller_units": [
+     "008_mdlview.c",
+     "029_effect.c",
+     "030_gobcon.c",
+     "039_shadow.c",
+     "045_msnd.c",
+     "058_mobcon.c",
+     "061_eveffect.c",
+     "063_evefcty.c",
+     "082_BaseScene.cpp",
+     "095_plane.cpp",
+     "096_locus.cpp",
+     "098_feffect.cpp"
+    ]
+   },
+   {
+    "name": "koeiPlayMovie",
+    "unit": "250_playmov.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "057_movie.c"
+    ]
+   },
+   {
+    "name": "litodp",
+    "unit": "305_dp-bit.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "035_particle.c"
+    ]
+   }
+  ],
+  "Pad": [
+   {
+    "name": "scePadEnd",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "tail jump": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "013_padfunc.c"
+    ]
+   },
+   {
+    "name": "scePadGetReqState",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "scePadGetState",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "003_system.c",
+     "013_padfunc.c",
+     "189_KzPad.cpp"
+    ]
+   },
+   {
+    "name": "scePadInfoAct",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "013_padfunc.c",
+     "189_KzPad.cpp"
+    ]
+   },
+   {
+    "name": "scePadInfoMode",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "013_padfunc.c",
+     "189_KzPad.cpp"
+    ]
+   },
+   {
+    "name": "scePadInit",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "013_padfunc.c",
+     "189_KzPad.cpp"
+    ]
+   },
+   {
+    "name": "scePadPortClose",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "013_padfunc.c"
+    ]
+   },
+   {
+    "name": "scePadPortOpen",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "013_padfunc.c",
+     "189_KzPad.cpp"
+    ]
+   },
+   {
+    "name": "scePadRead",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "013_padfunc.c",
+     "189_KzPad.cpp"
+    ]
+   },
+   {
+    "name": "scePadSetActAlign",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "013_padfunc.c",
+     "189_KzPad.cpp"
+    ]
+   },
+   {
+    "name": "scePadSetActDirect",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "tail jump": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "013_padfunc.c"
+    ]
+   },
+   {
+    "name": "scePadSetMainMode",
+    "unit": "286_libpad.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "003_system.c",
+     "189_KzPad.cpp"
+    ]
+   }
+  ],
+  "SIF / IOP control": [
+   {
+    "name": "sceClose",
+    "unit": "371_filestub.c",
+    "kinds": {
+     "call": 3,
+     "tail jump": 1
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "187_FileUtils.cpp",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "sceFsReset",
+    "unit": "371_filestub.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceLseek",
+    "unit": "371_filestub.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "187_FileUtils.cpp",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "sceOpen",
+    "unit": "371_filestub.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "187_FileUtils.cpp",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "sceRead",
+    "unit": "371_filestub.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "187_FileUtils.cpp",
+     "188_WinDib.cpp"
+    ]
+   },
+   {
+    "name": "sceSifAllocIopHeap",
+    "unit": "372_iopheap.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "sceSifInitIopHeap",
+    "unit": "372_iopheap.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "sceSifInitRpc",
+    "unit": "370_sifrpc.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceSifLoadModule",
+    "unit": "373_eeloadfile.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceSifRebootIop",
+    "unit": "374_iopreset.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceSifSyncIop",
+    "unit": "374_iopreset.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "003_system.c"
+    ]
+   },
+   {
+    "name": "sceWrite",
+    "unit": "371_filestub.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "187_FileUtils.cpp"
+    ]
+   }
+  ],
+  "Sound (EE side, talks to IOP by SIF RPC)": [
+   {
+    "name": "kesSndGetRemoteStatus",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynAllSoundOff",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynChNoteOff",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "tail jump": 2,
+     "call": 1
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynChNoteOn",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynChProgram",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynChVolume",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynGetChStat",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynLoad",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynReserveVoice",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynSetEffectAttr",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynSetOutputMode",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndHSynSetVolume",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndInit",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndLoadToMem",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndLoadVoice",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndProcessBatch",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 24
+    },
+    "caller_functions": 24,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "kesSndSdProcBatch",
+    "unit": "258_kessound.c",
+    "kinds": {
+     "call": 1,
+     "tail jump": 1
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsAlloc",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsDefChannel",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsFree",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsGetRemoteStatus",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsGetStatus",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsInit",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsLock",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsPlay",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsSetLoop",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsSetVolume",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 5
+    },
+    "caller_functions": 5,
+    "caller_units": [
+     "045_msnd.c",
+     "057_movie.c"
+    ]
+   },
+   {
+    "name": "koeiAdsStop",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   },
+   {
+    "name": "koeiAdsUnlock",
+    "unit": "259_koeiads.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "045_msnd.c"
+    ]
+   }
+  ],
+  "VU0 maths": [
+   {
+    "name": "sceVpu0Reset",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "135_OpeningManager.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0AddVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 2,
+     "tail jump": 1
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "141_ClothObj.cpp",
+     "145_Math3D.h",
+     "177_ModelObj.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0ApplyMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 100,
+     "tail jump": 1
+    },
+    "caller_functions": 101,
+    "caller_units": [
+     "004_view.c",
+     "007_gmain.c",
+     "011_light.c",
+     "016_comalgo.c",
+     "017_minimap.c",
+     "021_frame.c",
+     "023_gamepad.c",
+     "025_dispunit.c",
+     "026_unitalgo.c",
+     "028_attack.c",
+     "029_effect.c",
+     "033_locus.c",
+     "034_horse.c",
+     "035_particle.c",
+     "040_cobcon.c",
+     "041_arrow.c",
+     "045_msnd.c",
+     "048_event.c",
+     "059_evefunc.c",
+     "061_eveffect.c",
+     "063_evefcty.c",
+     "072_mainknj.c",
+     "073_itemmess.c",
+     "075_etcinfo.c",
+     "079_crystal.c",
+     "090_Math3D.h",
+     "093_kind.cpp",
+     "095_plane.cpp",
+     "096_locus.cpp",
+     "108_Scene01.cpp",
+     "110_Scene02.cpp",
+     "129_Scene10.cpp",
+     "141_ClothObj.cpp",
+     "166_CoreShader.cpp",
+     "177_ModelObj.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0CameraMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "004_view.c",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0ClampVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 4
+    },
+    "caller_functions": 4,
+    "caller_units": [
+     "011_light.c",
+     "052_farscene.c",
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0ClipAll",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 12
+    },
+    "caller_functions": 12,
+    "caller_units": [
+     "029_effect.c",
+     "061_eveffect.c",
+     "063_evefcty.c",
+     "072_mainknj.c",
+     "073_itemmess.c",
+     "075_etcinfo.c"
+    ]
+   },
+   {
+    "name": "sceVu0ClipScreen",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "061_eveffect.c"
+    ]
+   },
+   {
+    "name": "sceVu0ClipScreen3",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 3
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "061_eveffect.c"
+    ]
+   },
+   {
+    "name": "sceVu0CopyMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 48
+    },
+    "caller_functions": 48,
+    "caller_units": [
+     "020_stage.c",
+     "035_particle.c",
+     "063_evefcty.c",
+     "093_kind.cpp",
+     "095_plane.cpp",
+     "096_locus.cpp",
+     "115_Scene04.cpp",
+     "125_Scene08.cpp",
+     "141_ClothObj.cpp",
+     "143_ClothObj.h",
+     "159_PlaneObj2.cpp",
+     "164_effctlow.cpp",
+     "166_CoreShader.cpp",
+     "177_ModelObj.cpp",
+     "179_BaseObj.cpp",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0CopyVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 37,
+     "tail jump": 2
+    },
+    "caller_functions": 37,
+    "caller_units": [
+     "093_kind.cpp",
+     "095_plane.cpp",
+     "096_locus.cpp",
+     "115_Scene04.cpp",
+     "125_Scene08.cpp",
+     "135_OpeningManager.cpp",
+     "141_ClothObj.cpp",
+     "146_EulerClothObj.cpp",
+     "149_EulerClothObj.h",
+     "166_CoreShader.cpp",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0DivVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 7,
+     "tail jump": 1
+    },
+    "caller_functions": 8,
+    "caller_units": [
+     "036_collisionf.c",
+     "063_evefcty.c",
+     "095_plane.cpp",
+     "096_locus.cpp",
+     "145_Math3D.h"
+    ]
+   },
+   {
+    "name": "sceVu0DivVectorXYZ",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 6
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "059_evefunc.c",
+     "061_eveffect.c",
+     "063_evefcty.c",
+     "146_EulerClothObj.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0DropShadowMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "082_BaseScene.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0FTOI0Vector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 10
+    },
+    "caller_functions": 10,
+    "caller_units": [
+     "011_light.c",
+     "018_stagechk.c",
+     "032_fobcon.c",
+     "040_cobcon.c",
+     "052_farscene.c",
+     "079_crystal.c",
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0FTOI4Vector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 28,
+     "tail jump": 1
+    },
+    "caller_functions": 29,
+    "caller_units": [
+     "017_minimap.c",
+     "029_effect.c",
+     "052_farscene.c",
+     "055_weapon.c",
+     "061_eveffect.c",
+     "063_evefcty.c",
+     "072_mainknj.c",
+     "073_itemmess.c",
+     "075_etcinfo.c",
+     "079_crystal.c",
+     "096_locus.cpp",
+     "107_Math3D.h",
+     "166_CoreShader.cpp",
+     "177_ModelObj.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0ITOF0Vector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 7
+    },
+    "caller_functions": 7,
+    "caller_units": [
+     "018_stagechk.c",
+     "032_fobcon.c",
+     "040_cobcon.c",
+     "052_farscene.c"
+    ]
+   },
+   {
+    "name": "sceVu0InnerProduct",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 7
+    },
+    "caller_functions": 7,
+    "caller_units": [
+     "093_kind.cpp",
+     "146_EulerClothObj.cpp",
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0InterVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 2
+    },
+    "caller_functions": 2,
+    "caller_units": [
+     "141_ClothObj.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0InversMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 9
+    },
+    "caller_functions": 9,
+    "caller_units": [
+     "004_view.c",
+     "020_stage.c",
+     "023_gamepad.c",
+     "141_ClothObj.cpp",
+     "145_Math3D.h",
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0LightColorMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "tail jump": 1,
+     "call": 5
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "011_light.c",
+     "020_stage.c",
+     "060_briefing.c"
+    ]
+   },
+   {
+    "name": "sceVu0MulMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 44,
+     "tail jump": 2
+    },
+    "caller_functions": 46,
+    "caller_units": [
+     "004_view.c",
+     "008_mdlview.c",
+     "017_minimap.c",
+     "020_stage.c",
+     "029_effect.c",
+     "037_stageclp.c",
+     "039_shadow.c",
+     "059_evefunc.c",
+     "060_briefing.c",
+     "061_eveffect.c",
+     "072_mainknj.c",
+     "073_itemmess.c",
+     "075_etcinfo.c",
+     "079_crystal.c",
+     "093_kind.cpp",
+     "095_plane.cpp",
+     "141_ClothObj.cpp",
+     "145_Math3D.h",
+     "155_HorseObj.cpp",
+     "157_HumanObj.cpp",
+     "166_CoreShader.cpp",
+     "177_ModelObj.cpp",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0MulVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 6
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "011_light.c",
+     "020_stage.c",
+     "052_farscene.c",
+     "166_CoreShader.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0NormalLightMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 8
+    },
+    "caller_functions": 8,
+    "caller_units": [
+     "011_light.c",
+     "020_stage.c",
+     "060_briefing.c"
+    ]
+   },
+   {
+    "name": "sceVu0Normalize",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 60,
+     "tail jump": 3
+    },
+    "caller_functions": 62,
+    "caller_units": [
+     "004_view.c",
+     "018_stagechk.c",
+     "028_attack.c",
+     "029_effect.c",
+     "032_fobcon.c",
+     "035_particle.c",
+     "036_collisionf.c",
+     "040_cobcon.c",
+     "059_evefunc.c",
+     "061_eveffect.c",
+     "079_crystal.c",
+     "093_kind.cpp",
+     "141_ClothObj.cpp",
+     "145_Math3D.h",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0OuterProduct",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 18,
+     "tail jump": 1
+    },
+    "caller_functions": 19,
+    "caller_units": [
+     "004_view.c",
+     "018_stagechk.c",
+     "032_fobcon.c",
+     "035_particle.c",
+     "036_collisionf.c",
+     "040_cobcon.c",
+     "079_crystal.c",
+     "151_Math3D.h",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0RotMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 11
+    },
+    "caller_functions": 11,
+    "caller_units": [
+     "030_gobcon.c",
+     "040_cobcon.c",
+     "060_briefing.c",
+     "063_evefcty.c"
+    ]
+   },
+   {
+    "name": "sceVu0RotMatrixX",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "tail jump": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "090_Math3D.h"
+    ]
+   },
+   {
+    "name": "sceVu0RotMatrixY",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "tail jump": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "090_Math3D.h"
+    ]
+   },
+   {
+    "name": "sceVu0RotMatrixZ",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 2,
+     "tail jump": 1
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "095_plane.cpp",
+     "134_Math3D.h"
+    ]
+   },
+   {
+    "name": "sceVu0RotTransPers",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 6
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "033_locus.c",
+     "039_shadow.c",
+     "060_briefing.c"
+    ]
+   },
+   {
+    "name": "sceVu0ScaleVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 75,
+     "tail jump": 1
+    },
+    "caller_functions": 76,
+    "caller_units": [
+     "004_view.c",
+     "008_mdlview.c",
+     "011_light.c",
+     "018_stagechk.c",
+     "028_attack.c",
+     "029_effect.c",
+     "035_particle.c",
+     "036_collisionf.c",
+     "058_mobcon.c",
+     "061_eveffect.c",
+     "062_evefctt.c",
+     "063_evefcty.c",
+     "072_mainknj.c",
+     "073_itemmess.c",
+     "075_etcinfo.c",
+     "079_crystal.c",
+     "145_Math3D.h",
+     "166_CoreShader.cpp",
+     "177_ModelObj.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0ScaleVectorXYZ",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 4,
+     "tail jump": 1
+    },
+    "caller_functions": 5,
+    "caller_units": [
+     "145_Math3D.h",
+     "146_EulerClothObj.cpp",
+     "166_CoreShader.cpp",
+     "191_Math3D.h"
+    ]
+   },
+   {
+    "name": "sceVu0SubVector",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 5,
+     "tail jump": 1
+    },
+    "caller_functions": 6,
+    "caller_units": [
+     "141_ClothObj.cpp",
+     "145_Math3D.h",
+     "166_CoreShader.cpp",
+     "190_Camera.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0TransMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "tail jump": 3,
+     "call": 31
+    },
+    "caller_functions": 34,
+    "caller_units": [
+     "004_view.c",
+     "007_gmain.c",
+     "017_minimap.c",
+     "029_effect.c",
+     "030_gobcon.c",
+     "031_vu0lib.c",
+     "039_shadow.c",
+     "040_cobcon.c",
+     "048_event.c",
+     "058_mobcon.c",
+     "060_briefing.c",
+     "061_eveffect.c",
+     "072_mainknj.c",
+     "073_itemmess.c",
+     "075_etcinfo.c",
+     "079_crystal.c",
+     "134_Math3D.h"
+    ]
+   },
+   {
+    "name": "sceVu0UnitMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "tail jump": 1,
+     "call": 2
+    },
+    "caller_functions": 3,
+    "caller_units": [
+     "090_Math3D.h",
+     "095_plane.cpp"
+    ]
+   },
+   {
+    "name": "sceVu0ViewScreenMatrix",
+    "unit": "247_libvu0.c",
+    "kinds": {
+     "call": 1
+    },
+    "caller_functions": 1,
+    "caller_units": [
+     "004_view.c"
+    ]
+   }
+  ]
+ },
+ "library_data_used_by_game": [
+  {
+   "name": "__CTOR_LIST__",
+   "unit": "001_ccoai8hO.c",
+   "caller_functions": 5
+  },
+  {
+   "name": "_args",
+   "unit": "000_crt0.s",
+   "caller_functions": 1
+  },
+  {
+   "name": "_ctype_",
+   "unit": "data-only ctype_.c",
+   "caller_functions": 4
+  },
+  {
+   "name": "giKoeiAdsStatus",
+   "unit": "259_koeiads.c",
+   "caller_functions": 1
+  },
+  {
+   "name": "one:S12",
+   "unit": "276_kf_rem_pio2.c",
+   "caller_functions": 1
+  },
+  {
+   "name": "sceGsFFMode",
+   "unit": "194_graphdev.c",
+   "caller_functions": 1
+  },
+  {
+   "name": "tiny:S12",
+   "unit": "284_sf_scalbn.c",
+   "caller_functions": 1
+  },
+  {
+   "name": "two8:S12",
+   "unit": "276_kf_rem_pio2.c",
+   "caller_functions": 1
+  },
+  {
+   "name": "twon8:S12",
+   "unit": "276_kf_rem_pio2.c",
+   "caller_functions": 1
+  }
+ ]
+}

@@ -1,0 +1,1071 @@
+{
+ "source": "inputs/extracted/SLUS_200.79 game_c + game_cpp functions",
+ "total_instructions": 7349,
+ "forms": {
+  "cfc2.ni": {
+   "count": 105,
+   "functions": 52,
+   "units": {
+    "004_view.c": 45,
+    "037_stageclp.c": 18,
+    "009_gsfunc.c": 11,
+    "021_frame.c": 5,
+    "028_attack.c": 4,
+    "011_light.c": 3,
+    "036_collisionf.c": 3,
+    "017_minimap.c": 2,
+    "035_particle.c": 2,
+    "166_CoreShader.cpp": 2,
+    "022_object.c": 1,
+    "026_unitalgo.c": 1,
+    "034_horse.c": 1,
+    "041_arrow.c": 1,
+    "048_event.c": 1,
+    "049_item.c": 1,
+    "059_evefunc.c": 1,
+    "063_evefcty.c": 1,
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "ctc2.ni": {
+   "count": 11,
+   "functions": 2,
+   "units": {
+    "141_ClothObj.cpp": 9,
+    "165_NdimGeometry.cpp": 2
+   }
+  },
+  "lqc2": {
+   "count": 1748,
+   "functions": 223,
+   "units": {
+    "004_view.c": 428,
+    "036_collisionf.c": 190,
+    "029_effect.c": 174,
+    "037_stageclp.c": 113,
+    "061_eveffect.c": 113,
+    "058_mobcon.c": 110,
+    "009_gsfunc.c": 64,
+    "063_evefcty.c": 50,
+    "026_unitalgo.c": 40,
+    "008_mdlview.c": 38,
+    "031_vu0lib.c": 34,
+    "059_evefunc.c": 32,
+    "141_ClothObj.cpp": 29,
+    "017_minimap.c": 28,
+    "035_particle.c": 26,
+    "040_cobcon.c": 24,
+    "011_light.c": 23,
+    "079_crystal.c": 22,
+    "146_EulerClothObj.cpp": 19,
+    "020_stage.c": 16,
+    "028_attack.c": 16,
+    "034_horse.c": 16,
+    "039_shadow.c": 16,
+    "021_frame.c": 14,
+    "166_CoreShader.cpp": 13,
+    "048_event.c": 12,
+    "072_mainknj.c": 12,
+    "073_itemmess.c": 12,
+    "075_etcinfo.c": 12,
+    "032_fobcon.c": 8,
+    "043_miyalist.c": 8,
+    "049_item.c": 6,
+    "165_NdimGeometry.cpp": 6,
+    "041_arrow.c": 5,
+    "007_gmain.c": 4,
+    "016_comalgo.c": 4,
+    "022_object.c": 4,
+    "081_title.c": 4,
+    "025_dispunit.c": 2,
+    "054_charsel.c": 1
+   }
+  },
+  "qmfc2.i": {
+   "count": 439,
+   "functions": 142,
+   "units": {
+    "004_view.c": 140,
+    "029_effect.c": 40,
+    "059_evefunc.c": 31,
+    "061_eveffect.c": 31,
+    "026_unitalgo.c": 20,
+    "058_mobcon.c": 17,
+    "009_gsfunc.c": 15,
+    "017_minimap.c": 15,
+    "035_particle.c": 15,
+    "021_frame.c": 14,
+    "060_briefing.c": 14,
+    "081_title.c": 14,
+    "048_event.c": 7,
+    "031_vu0lib.c": 6,
+    "039_shadow.c": 6,
+    "034_horse.c": 5,
+    "054_charsel.c": 5,
+    "020_stage.c": 4,
+    "025_dispunit.c": 3,
+    "040_cobcon.c": 3,
+    "045_msnd.c": 3,
+    "063_evefcty.c": 3,
+    "072_mainknj.c": 3,
+    "073_itemmess.c": 3,
+    "075_etcinfo.c": 3,
+    "079_crystal.c": 3,
+    "008_mdlview.c": 2,
+    "016_comalgo.c": 2,
+    "022_object.c": 2,
+    "028_attack.c": 2,
+    "043_miyalist.c": 2,
+    "007_gmain.c": 1,
+    "019_stage2.c": 1,
+    "023_gamepad.c": 1,
+    "036_collisionf.c": 1,
+    "041_arrow.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "qmfc2.ni": {
+   "count": 76,
+   "functions": 37,
+   "units": {
+    "036_collisionf.c": 23,
+    "021_frame.c": 9,
+    "026_unitalgo.c": 9,
+    "017_minimap.c": 8,
+    "054_charsel.c": 5,
+    "004_view.c": 3,
+    "009_gsfunc.c": 3,
+    "034_horse.c": 3,
+    "025_dispunit.c": 2,
+    "032_fobcon.c": 2,
+    "039_shadow.c": 2,
+    "040_cobcon.c": 2,
+    "079_crystal.c": 2,
+    "166_CoreShader.cpp": 2,
+    "020_stage.c": 1
+   }
+  },
+  "qmtc2.ni": {
+   "count": 572,
+   "functions": 147,
+   "units": {
+    "004_view.c": 212,
+    "029_effect.c": 42,
+    "061_eveffect.c": 32,
+    "059_evefunc.c": 28,
+    "009_gsfunc.c": 24,
+    "021_frame.c": 22,
+    "026_unitalgo.c": 22,
+    "035_particle.c": 19,
+    "058_mobcon.c": 18,
+    "017_minimap.c": 17,
+    "060_briefing.c": 14,
+    "081_title.c": 14,
+    "063_evefcty.c": 12,
+    "048_event.c": 10,
+    "036_collisionf.c": 8,
+    "034_horse.c": 7,
+    "031_vu0lib.c": 6,
+    "039_shadow.c": 6,
+    "045_msnd.c": 6,
+    "054_charsel.c": 6,
+    "028_attack.c": 5,
+    "020_stage.c": 4,
+    "022_object.c": 4,
+    "008_mdlview.c": 3,
+    "016_comalgo.c": 3,
+    "040_cobcon.c": 3,
+    "072_mainknj.c": 3,
+    "073_itemmess.c": 3,
+    "075_etcinfo.c": 3,
+    "079_crystal.c": 3,
+    "166_CoreShader.cpp": 3,
+    "023_gamepad.c": 2,
+    "025_dispunit.c": 2,
+    "043_miyalist.c": 2,
+    "007_gmain.c": 1,
+    "011_light.c": 1,
+    "019_stage2.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "sqc2": {
+   "count": 1601,
+   "functions": 213,
+   "units": {
+    "004_view.c": 387,
+    "029_effect.c": 181,
+    "061_eveffect.c": 139,
+    "058_mobcon.c": 105,
+    "026_unitalgo.c": 80,
+    "036_collisionf.c": 74,
+    "017_minimap.c": 56,
+    "009_gsfunc.c": 51,
+    "059_evefunc.c": 49,
+    "063_evefcty.c": 45,
+    "060_briefing.c": 44,
+    "031_vu0lib.c": 32,
+    "020_stage.c": 28,
+    "048_event.c": 28,
+    "039_shadow.c": 24,
+    "040_cobcon.c": 24,
+    "035_particle.c": 23,
+    "079_crystal.c": 23,
+    "008_mdlview.c": 22,
+    "072_mainknj.c": 16,
+    "073_itemmess.c": 16,
+    "075_etcinfo.c": 16,
+    "021_frame.c": 14,
+    "034_horse.c": 14,
+    "043_miyalist.c": 12,
+    "049_item.c": 12,
+    "037_stageclp.c": 10,
+    "141_ClothObj.cpp": 10,
+    "011_light.c": 9,
+    "007_gmain.c": 8,
+    "016_comalgo.c": 8,
+    "030_gobcon.c": 8,
+    "146_EulerClothObj.cpp": 7,
+    "028_attack.c": 5,
+    "041_arrow.c": 5,
+    "025_dispunit.c": 4,
+    "166_CoreShader.cpp": 4,
+    "165_NdimGeometry.cpp": 3,
+    "032_fobcon.c": 2,
+    "081_title.c": 2,
+    "022_object.c": 1
+   }
+  },
+  "vabs.x": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vabs.xyzw": {
+   "count": 2,
+   "functions": 1,
+   "units": {
+    "166_CoreShader.cpp": 2
+   }
+  },
+  "vadd.w": {
+   "count": 116,
+   "functions": 91,
+   "units": {
+    "004_view.c": 25,
+    "061_eveffect.c": 12,
+    "060_briefing.c": 11,
+    "026_unitalgo.c": 10,
+    "029_effect.c": 9,
+    "017_minimap.c": 7,
+    "058_mobcon.c": 5,
+    "048_event.c": 4,
+    "063_evefcty.c": 4,
+    "020_stage.c": 3,
+    "030_gobcon.c": 2,
+    "031_vu0lib.c": 2,
+    "037_stageclp.c": 2,
+    "039_shadow.c": 2,
+    "040_cobcon.c": 2,
+    "049_item.c": 2,
+    "079_crystal.c": 2,
+    "007_gmain.c": 1,
+    "008_mdlview.c": 1,
+    "009_gsfunc.c": 1,
+    "016_comalgo.c": 1,
+    "021_frame.c": 1,
+    "034_horse.c": 1,
+    "035_particle.c": 1,
+    "043_miyalist.c": 1,
+    "059_evefunc.c": 1,
+    "072_mainknj.c": 1,
+    "073_itemmess.c": 1,
+    "075_etcinfo.c": 1
+   }
+  },
+  "vadd.xyz": {
+   "count": 3,
+   "functions": 3,
+   "units": {
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1,
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vadd.xyzw": {
+   "count": 167,
+   "functions": 90,
+   "units": {
+    "004_view.c": 42,
+    "029_effect.c": 22,
+    "036_collisionf.c": 22,
+    "058_mobcon.c": 20,
+    "063_evefcty.c": 19,
+    "061_eveffect.c": 15,
+    "011_light.c": 10,
+    "008_mdlview.c": 4,
+    "035_particle.c": 3,
+    "166_CoreShader.cpp": 3,
+    "034_horse.c": 2,
+    "009_gsfunc.c": 1,
+    "021_frame.c": 1,
+    "028_attack.c": 1,
+    "041_arrow.c": 1,
+    "059_evefunc.c": 1
+   }
+  },
+  "vadda.xyz": {
+   "count": 5,
+   "functions": 3,
+   "units": {
+    "165_NdimGeometry.cpp": 3,
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vaddq.x": {
+   "count": 2,
+   "functions": 2,
+   "units": {
+    "009_gsfunc.c": 1,
+    "034_horse.c": 1
+   }
+  },
+  "vaddq.xyzw": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vaddw.x": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vaddw.xyzw": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "031_vu0lib.c": 1
+   }
+  },
+  "vaddy.x": {
+   "count": 38,
+   "functions": 19,
+   "units": {
+    "036_collisionf.c": 23,
+    "004_view.c": 3,
+    "032_fobcon.c": 2,
+    "040_cobcon.c": 2,
+    "079_crystal.c": 2,
+    "141_ClothObj.cpp": 2,
+    "146_EulerClothObj.cpp": 2,
+    "009_gsfunc.c": 1,
+    "034_horse.c": 1
+   }
+  },
+  "vaddz.x": {
+   "count": 38,
+   "functions": 19,
+   "units": {
+    "036_collisionf.c": 23,
+    "004_view.c": 3,
+    "032_fobcon.c": 2,
+    "040_cobcon.c": 2,
+    "079_crystal.c": 2,
+    "141_ClothObj.cpp": 2,
+    "146_EulerClothObj.cpp": 2,
+    "009_gsfunc.c": 1,
+    "034_horse.c": 1
+   }
+  },
+  "vcallms": {
+   "count": 439,
+   "functions": 142,
+   "units": {
+    "004_view.c": 140,
+    "029_effect.c": 40,
+    "059_evefunc.c": 31,
+    "061_eveffect.c": 31,
+    "026_unitalgo.c": 20,
+    "058_mobcon.c": 17,
+    "009_gsfunc.c": 15,
+    "017_minimap.c": 15,
+    "035_particle.c": 15,
+    "021_frame.c": 14,
+    "060_briefing.c": 14,
+    "081_title.c": 14,
+    "048_event.c": 7,
+    "031_vu0lib.c": 6,
+    "039_shadow.c": 6,
+    "034_horse.c": 5,
+    "054_charsel.c": 5,
+    "020_stage.c": 4,
+    "025_dispunit.c": 3,
+    "040_cobcon.c": 3,
+    "045_msnd.c": 3,
+    "063_evefcty.c": 3,
+    "072_mainknj.c": 3,
+    "073_itemmess.c": 3,
+    "075_etcinfo.c": 3,
+    "079_crystal.c": 3,
+    "008_mdlview.c": 2,
+    "016_comalgo.c": 2,
+    "022_object.c": 2,
+    "028_attack.c": 2,
+    "043_miyalist.c": 2,
+    "007_gmain.c": 1,
+    "019_stage2.c": 1,
+    "023_gamepad.c": 1,
+    "036_collisionf.c": 1,
+    "041_arrow.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "vclipw": {
+   "count": 65,
+   "functions": 10,
+   "units": {
+    "037_stageclp.c": 60,
+    "166_CoreShader.cpp": 3,
+    "141_ClothObj.cpp": 2
+   }
+  },
+  "vdiv": {
+   "count": 3,
+   "functions": 3,
+   "units": {
+    "009_gsfunc.c": 1,
+    "034_horse.c": 1,
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vftoi0.xyzw": {
+   "count": 3,
+   "functions": 3,
+   "units": {
+    "008_mdlview.c": 1,
+    "037_stageclp.c": 1,
+    "054_charsel.c": 1
+   }
+  },
+  "viadd": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "054_charsel.c": 1
+   }
+  },
+  "vmaddax.xyz": {
+   "count": 2,
+   "functions": 2,
+   "units": {
+    "146_EulerClothObj.cpp": 2
+   }
+  },
+  "vmadday.x": {
+   "count": 14,
+   "functions": 12,
+   "units": {
+    "004_view.c": 7,
+    "011_light.c": 3,
+    "022_object.c": 1,
+    "028_attack.c": 1,
+    "041_arrow.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "vmadday.xyz": {
+   "count": 5,
+   "functions": 4,
+   "units": {
+    "146_EulerClothObj.cpp": 4,
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vmadday.xyzw": {
+   "count": 74,
+   "functions": 13,
+   "units": {
+    "037_stageclp.c": 60,
+    "009_gsfunc.c": 6,
+    "141_ClothObj.cpp": 4,
+    "008_mdlview.c": 3,
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vmaddaz.xyzw": {
+   "count": 74,
+   "functions": 13,
+   "units": {
+    "037_stageclp.c": 60,
+    "009_gsfunc.c": 6,
+    "141_ClothObj.cpp": 4,
+    "008_mdlview.c": 3,
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vmaddi.xyz": {
+   "count": 3,
+   "functions": 1,
+   "units": {
+    "165_NdimGeometry.cpp": 3
+   }
+  },
+  "vmaddi.xyzw": {
+   "count": 3,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 3
+   }
+  },
+  "vmaddq.xyz": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmaddw.xyzw": {
+   "count": 74,
+   "functions": 13,
+   "units": {
+    "037_stageclp.c": 60,
+    "009_gsfunc.c": 6,
+    "141_ClothObj.cpp": 4,
+    "008_mdlview.c": 3,
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vmaddz.x": {
+   "count": 39,
+   "functions": 20,
+   "units": {
+    "004_view.c": 26,
+    "009_gsfunc.c": 3,
+    "011_light.c": 3,
+    "028_attack.c": 3,
+    "022_object.c": 1,
+    "034_horse.c": 1,
+    "041_arrow.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "vmaddz.xyz": {
+   "count": 4,
+   "functions": 4,
+   "units": {
+    "146_EulerClothObj.cpp": 3,
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vmax.xz": {
+   "count": 4,
+   "functions": 1,
+   "units": {
+    "037_stageclp.c": 4
+   }
+  },
+  "vmaxx.xyzw": {
+   "count": 6,
+   "functions": 3,
+   "units": {
+    "011_light.c": 5,
+    "037_stageclp.c": 1
+   }
+  },
+  "vmini.xz": {
+   "count": 4,
+   "functions": 1,
+   "units": {
+    "037_stageclp.c": 4
+   }
+  },
+  "vminiw.xyzw": {
+   "count": 5,
+   "functions": 2,
+   "units": {
+    "011_light.c": 5
+   }
+  },
+  "vminiy.xyzw": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "037_stageclp.c": 1
+   }
+  },
+  "vmove.xyz": {
+   "count": 4,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 4
+   }
+  },
+  "vmove.xyzw": {
+   "count": 3,
+   "functions": 3,
+   "units": {
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1,
+    "165_NdimGeometry.cpp": 1
+   }
+  },
+  "vmr32.xw": {
+   "count": 2,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 2
+   }
+  },
+  "vmr32.xyzw": {
+   "count": 348,
+   "functions": 91,
+   "units": {
+    "004_view.c": 75,
+    "061_eveffect.c": 36,
+    "060_briefing.c": 33,
+    "026_unitalgo.c": 30,
+    "029_effect.c": 27,
+    "017_minimap.c": 21,
+    "058_mobcon.c": 15,
+    "048_event.c": 12,
+    "063_evefcty.c": 12,
+    "020_stage.c": 9,
+    "030_gobcon.c": 6,
+    "031_vu0lib.c": 6,
+    "037_stageclp.c": 6,
+    "039_shadow.c": 6,
+    "040_cobcon.c": 6,
+    "049_item.c": 6,
+    "079_crystal.c": 6,
+    "007_gmain.c": 3,
+    "008_mdlview.c": 3,
+    "009_gsfunc.c": 3,
+    "016_comalgo.c": 3,
+    "021_frame.c": 3,
+    "034_horse.c": 3,
+    "035_particle.c": 3,
+    "043_miyalist.c": 3,
+    "059_evefunc.c": 3,
+    "072_mainknj.c": 3,
+    "073_itemmess.c": 3,
+    "075_etcinfo.c": 3
+   }
+  },
+  "vmr32.yw": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "037_stageclp.c": 1
+   }
+  },
+  "vmsubax.xyz": {
+   "count": 2,
+   "functions": 2,
+   "units": {
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmsubay.xyz": {
+   "count": 2,
+   "functions": 2,
+   "units": {
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmsubz.xyz": {
+   "count": 2,
+   "functions": 2,
+   "units": {
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmtir": {
+   "count": 2,
+   "functions": 2,
+   "units": {
+    "008_mdlview.c": 1,
+    "054_charsel.c": 1
+   }
+  },
+  "vmul.xyz": {
+   "count": 42,
+   "functions": 21,
+   "units": {
+    "036_collisionf.c": 23,
+    "146_EulerClothObj.cpp": 5,
+    "004_view.c": 3,
+    "141_ClothObj.cpp": 3,
+    "032_fobcon.c": 2,
+    "040_cobcon.c": 2,
+    "079_crystal.c": 2,
+    "009_gsfunc.c": 1,
+    "034_horse.c": 1
+   }
+  },
+  "vmulai.xyzw": {
+   "count": 3,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 3
+   }
+  },
+  "vmulaw.xyz": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmulax.x": {
+   "count": 39,
+   "functions": 20,
+   "units": {
+    "004_view.c": 26,
+    "009_gsfunc.c": 3,
+    "011_light.c": 3,
+    "028_attack.c": 3,
+    "022_object.c": 1,
+    "034_horse.c": 1,
+    "041_arrow.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "vmulax.xyz": {
+   "count": 3,
+   "functions": 3,
+   "units": {
+    "146_EulerClothObj.cpp": 2,
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vmulax.xyzw": {
+   "count": 74,
+   "functions": 13,
+   "units": {
+    "037_stageclp.c": 60,
+    "009_gsfunc.c": 6,
+    "141_ClothObj.cpp": 4,
+    "008_mdlview.c": 3,
+    "166_CoreShader.cpp": 1
+   }
+  },
+  "vmulay.xyz": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmuli.xyz": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vmuli.yz": {
+   "count": 2,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 2
+   }
+  },
+  "vmulq.xyz": {
+   "count": 4,
+   "functions": 3,
+   "units": {
+    "141_ClothObj.cpp": 2,
+    "009_gsfunc.c": 1,
+    "034_horse.c": 1
+   }
+  },
+  "vmulw.x": {
+   "count": 6,
+   "functions": 3,
+   "units": {
+    "037_stageclp.c": 6
+   }
+  },
+  "vmulw.xyw": {
+   "count": 6,
+   "functions": 3,
+   "units": {
+    "037_stageclp.c": 6
+   }
+  },
+  "vmulw.xzw": {
+   "count": 6,
+   "functions": 3,
+   "units": {
+    "037_stageclp.c": 6
+   }
+  },
+  "vmulw.y": {
+   "count": 6,
+   "functions": 3,
+   "units": {
+    "037_stageclp.c": 6
+   }
+  },
+  "vmulw.yzw": {
+   "count": 6,
+   "functions": 3,
+   "units": {
+    "037_stageclp.c": 6
+   }
+  },
+  "vmulw.z": {
+   "count": 6,
+   "functions": 3,
+   "units": {
+    "037_stageclp.c": 6
+   }
+  },
+  "vmulx.w": {
+   "count": 2,
+   "functions": 1,
+   "units": {
+    "166_CoreShader.cpp": 2
+   }
+  },
+  "vmulx.xyz": {
+   "count": 16,
+   "functions": 9,
+   "units": {
+    "063_evefcty.c": 8,
+    "036_collisionf.c": 4,
+    "059_evefunc.c": 2,
+    "061_eveffect.c": 1,
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmulx.xyzw": {
+   "count": 8,
+   "functions": 6,
+   "units": {
+    "166_CoreShader.cpp": 3,
+    "009_gsfunc.c": 1,
+    "011_light.c": 1,
+    "034_horse.c": 1,
+    "037_stageclp.c": 1,
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vmuly.x": {
+   "count": 14,
+   "functions": 12,
+   "units": {
+    "004_view.c": 7,
+    "011_light.c": 3,
+    "022_object.c": 1,
+    "028_attack.c": 1,
+    "041_arrow.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "vmuly.xyz": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vmulz.x": {
+   "count": 39,
+   "functions": 20,
+   "units": {
+    "004_view.c": 26,
+    "009_gsfunc.c": 3,
+    "011_light.c": 3,
+    "028_attack.c": 3,
+    "022_object.c": 1,
+    "034_horse.c": 1,
+    "041_arrow.c": 1,
+    "049_item.c": 1
+   }
+  },
+  "vmulz.xyz": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vnop": {
+   "count": 432,
+   "functions": 37,
+   "units": {
+    "004_view.c": 201,
+    "037_stageclp.c": 60,
+    "141_ClothObj.cpp": 33,
+    "009_gsfunc.c": 27,
+    "028_attack.c": 23,
+    "011_light.c": 21,
+    "146_EulerClothObj.cpp": 15,
+    "041_arrow.c": 10,
+    "166_CoreShader.cpp": 9,
+    "034_horse.c": 8,
+    "022_object.c": 7,
+    "049_item.c": 7,
+    "008_mdlview.c": 6,
+    "054_charsel.c": 5
+   }
+  },
+  "vopmsub.xyz": {
+   "count": 2,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 2
+   }
+  },
+  "vopmula.xyz": {
+   "count": 2,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 2
+   }
+  },
+  "vrsqrt": {
+   "count": 3,
+   "functions": 2,
+   "units": {
+    "141_ClothObj.cpp": 2,
+    "146_EulerClothObj.cpp": 1
+   }
+  },
+  "vsqi.xyzw": {
+   "count": 2,
+   "functions": 2,
+   "units": {
+    "008_mdlview.c": 1,
+    "054_charsel.c": 1
+   }
+  },
+  "vsqrt": {
+   "count": 85,
+   "functions": 42,
+   "units": {
+    "004_view.c": 45,
+    "009_gsfunc.c": 12,
+    "021_frame.c": 5,
+    "028_attack.c": 4,
+    "011_light.c": 3,
+    "036_collisionf.c": 3,
+    "017_minimap.c": 2,
+    "034_horse.c": 2,
+    "035_particle.c": 2,
+    "022_object.c": 1,
+    "026_unitalgo.c": 1,
+    "041_arrow.c": 1,
+    "048_event.c": 1,
+    "049_item.c": 1,
+    "059_evefunc.c": 1,
+    "063_evefcty.c": 1
+   }
+  },
+  "vsub.xyz": {
+   "count": 4,
+   "functions": 3,
+   "units": {
+    "141_ClothObj.cpp": 2,
+    "146_EulerClothObj.cpp": 2
+   }
+  },
+  "vsub.xyzw": {
+   "count": 321,
+   "functions": 167,
+   "units": {
+    "004_view.c": 92,
+    "036_collisionf.c": 48,
+    "061_eveffect.c": 19,
+    "029_effect.c": 16,
+    "009_gsfunc.c": 15,
+    "060_briefing.c": 11,
+    "026_unitalgo.c": 10,
+    "058_mobcon.c": 10,
+    "017_minimap.c": 7,
+    "028_attack.c": 7,
+    "011_light.c": 6,
+    "021_frame.c": 6,
+    "040_cobcon.c": 6,
+    "063_evefcty.c": 6,
+    "034_horse.c": 5,
+    "035_particle.c": 5,
+    "079_crystal.c": 5,
+    "008_mdlview.c": 4,
+    "048_event.c": 4,
+    "020_stage.c": 3,
+    "031_vu0lib.c": 3,
+    "049_item.c": 3,
+    "059_evefunc.c": 3,
+    "141_ClothObj.cpp": 3,
+    "166_CoreShader.cpp": 3,
+    "022_object.c": 2,
+    "030_gobcon.c": 2,
+    "032_fobcon.c": 2,
+    "037_stageclp.c": 2,
+    "039_shadow.c": 2,
+    "081_title.c": 2,
+    "146_EulerClothObj.cpp": 2,
+    "007_gmain.c": 1,
+    "016_comalgo.c": 1,
+    "041_arrow.c": 1,
+    "043_miyalist.c": 1,
+    "072_mainknj.c": 1,
+    "073_itemmess.c": 1,
+    "075_etcinfo.c": 1
+   }
+  },
+  "vsubw.x": {
+   "count": 1,
+   "functions": 1,
+   "units": {
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vsubw.xyzw": {
+   "count": 3,
+   "functions": 2,
+   "units": {
+    "166_CoreShader.cpp": 2,
+    "141_ClothObj.cpp": 1
+   }
+  },
+  "vwaitq": {
+   "count": 90,
+   "functions": 45,
+   "units": {
+    "004_view.c": 45,
+    "009_gsfunc.c": 13,
+    "021_frame.c": 5,
+    "028_attack.c": 4,
+    "011_light.c": 3,
+    "034_horse.c": 3,
+    "036_collisionf.c": 3,
+    "017_minimap.c": 2,
+    "035_particle.c": 2,
+    "022_object.c": 1,
+    "026_unitalgo.c": 1,
+    "041_arrow.c": 1,
+    "048_event.c": 1,
+    "049_item.c": 1,
+    "059_evefunc.c": 1,
+    "063_evefcty.c": 1,
+    "141_ClothObj.cpp": 1,
+    "146_EulerClothObj.cpp": 1,
+    "166_CoreShader.cpp": 1
+   }
+  }
+ }
+}

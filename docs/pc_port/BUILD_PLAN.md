@@ -1,6 +1,6 @@
 # DW2 PC port: build plan
 
-Status: plan only, written 2026-11-27. Nothing in this document has been built or run.
+Status: plan written 2026-11-27; phase 0 (inventories) done the same day, nothing built or run yet.
 Numbers marked *measured* come from the ledger, the link reports, the cheat inventory or the
 data-sizing pass. Effort figures marked *guess* are guesses.
 
@@ -122,6 +122,32 @@ phase 0. Phases 6 to 8 can run in parallel once phase 5 passes.
    table, record the owning unit. This seeds phase 1.
 
 Exit test: the five documents exist and every cheat-inventory "data 0x..." address has an owner.
+
+**Phase 0 result (2026-11-27): exit test passed.** Documents: [disc_inventory.md](disc_inventory.md),
+[sdk_boundary.md](sdk_boundary.md), [cop2_forms.md](cop2_forms.md) (the step 3 census, kept beside the
+matching census instead of extending it), [vu1_programs.md](vu1_programs.md),
+[hardware_touch.md](hardware_touch.md), [data_owners.md](data_owners.md). Tools: `tools/pc_port/phase0_scan.py`,
+`disc_inventory.py`, `vu1_programs.py`. All US-based, *measured*. What changes the plan:
+
+* **Boundary:** 215 of the 1,120 library functions are reached from game code (graphics 50, VU0 maths 36,
+  Koei sound 29, newlib 15, compiler runtime 13, movies 13, pad 12, SIF 12, memory card 12, disc 9, libm 8,
+  kernel 6), plus 4 library globals. The Koei sound libraries (`kessound`, `koeiads`) are library units,
+  so section 8's boundary moves to their 29 public functions.
+* **Sound (section 8 step 5 answered):** no sequence data on the disc. Music is 19 streamed SPU ADPCM tracks
+  in `BGM.BNS`; effects and voices are Sony HD/BD banks in `LINKDATA.BNS`, played through `kesSndHSyn*`.
+  The port needs an HD/BD bank player and an ADPCM stream player, no IOP sequencer.
+* **Disc:** `LINKDATA.BNS` has no index; the executable addresses it by sector tables (78.6% of sectors in
+  named tables, the rest from code constants still to list). Textures are TIM; models use a `"PS2 "`
+  container; the opening scenes use `SCENE.SDF` (TMD/TOD/FTX).
+* **Languages (section 9.1):** voice banks come in four languages (JP, English = US/EU, FR, DE).
+* **VU:** 17 programs: 16 VU1 plus one VU0 program of sin/cos/atan2 and rotation matrices, called 439 times
+  by `vcallms` from game C. Those must be reproduced exactly, not with libm. Several VU1 programs share
+  address 0 and are re-sent every frame, so the packet interpreter keys programs by source address.
+* **COP2:** 7,349 instructions in 83 forms (56 mnemonics) in game code.
+* **Hardware:** game code touches the scratchpad (101 functions), GS privileged registers (9) and timers (5)
+  directly; `long` appears 551 times in 60 game units, `asm` 16 times in 7.
+* **Data:** all 246 cheat data addresses have an owner (2 in `.sbss` are nearest-symbol owners). The initialised
+  data has 2,684 real pointer words (1,665 `.data`, 975 `.rodata`, 44 `.sdata`) plus 2,866 switch jump-table words.
 
 ### Phase 1. Data sections as source
 
