@@ -72,7 +72,11 @@ static inline void clear_font(FontSlots*s,int i){if((unsigned)i<50&&s->used[i]>0
 #define BRI_GAIYO_ROWS 8
 #define BRI_GAIYO_W 480
 #define BRI_GAIYO_H bf_gaiyo_xy[3]
+#if DW2_REGION >= DW2_REGION_FR
+#define BRI_GAIYO_SIZE 12,28, /* SLES_500.58/59: narrower glyphs for the longer French and German outlines */
+#else
 #define BRI_GAIYO_SIZE 16,28,
+#endif
 /* US: the arrow text goes through the g_set_font_moji body (16x28 glyph scaled from the height) */
 static inline int put_moji(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
     int index;
@@ -90,7 +94,13 @@ static inline int put_moji(FontSlots *slots,const char *text,int x,int y,int wid
     return index;
 }
 #define BRI_OKURI_PUT put_moji
+#if DW2_REGION == DW2_REGION_FR
+#define BRI_OKURI_W 91
+#elif DW2_REGION == DW2_REGION_DE
+#define BRI_OKURI_W 78
+#else
 #define BRI_OKURI_W 52
+#endif
 #else
 #define BRI_GAIYO_ROWS 10
 #define BRI_GAIYO_W 504
@@ -99,7 +109,7 @@ static inline int put_moji(FontSlots *slots,const char *text,int x,int y,int wid
 #define BRI_OKURI_PUT put_font
 #define BRI_OKURI_W 48
 #endif
-struct Briefing{char pre[BRI_FONT_OFS];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[BRI_TYPE_OFS-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int type;char gap3[12];int selected;char gap4[16];int line,timer,row,ended,count,handle,arrow;char gap5[27192+BRI_TAIL-(BRI_TYPE_OFS+64)];int arrowx,arrowy;};
+struct Briefing{char pre[BRI_FONT_OFS + BRI_BASE];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[BRI_TYPE_OFS-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int type;char gap3[12];int selected;char gap4[16];int line,timer,row,ended,count,handle,arrow;char gap5[27192+BRI_TAIL-(BRI_TYPE_OFS+64)];int arrowx,arrowy;};
 extern struct Briefing*brbuf;
 struct MainData{char pre[16016];unsigned char leader,stage;char gap[6];int side;};extern struct MainData maindata;
 extern char group_info[];extern int get_locus_id(void*);

@@ -58,7 +58,7 @@ typedef struct MainData {
     int versus;                 /* 0x3e98 */
 } MainData;
 typedef struct BriefingBuf {
-    u8 pad0[0x3ec0 - BRI_SHIFT];
+    u8 pad0[0x3ec0 - BRI_SHIFT + BRI_BASE];
     FontSlots font;             /* 0x3ec0 */
 } BriefingBuf;
 

@@ -12,7 +12,7 @@ typedef struct MainData {
     u8 debug;                   /* 0x3e38 */
 } MainData;
 typedef struct BriefingBuf {
-    u8 pad0[0x66a8 + BRI_TAIL];
+    u8 pad0[0x66a8 + BRI_TAIL + BRI_BASE];
     int leader[2];              /* 0x66a8 */
 } BriefingBuf;
 

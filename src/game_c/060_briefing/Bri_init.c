@@ -54,7 +54,7 @@ typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
 
 typedef float BriMatrix[4][4] __attribute__((aligned(16)));
 typedef struct BriModels {
-    unsigned char prefix[0x4050 - BRI_SHIFT];
+    unsigned char prefix[0x4050 - BRI_SHIFT + BRI_BASE];
     BriMatrix stage, stage_light, stage_color;
     BfVec4 stage_rot, stage_pos;
     BriMatrix model[54];
@@ -100,7 +100,7 @@ typedef struct BriMainView { int w[0x1000]; } BriMainView;
 
 typedef struct BriSitu { signed char active; unsigned char prefix[0xff]; float x, z; unsigned char rest[8]; } BriSitu;
 typedef struct BriStatus { unsigned char prefix[0x17b0]; short hp; unsigned char attack,defense,rest[0x2c]; } BriStatus;
-typedef struct BriEvents { unsigned char prefix[0x6370 - BRI_SHIFT]; BfVec4 event_position[BRI_EVENTS]; } BriEvents;
+typedef struct BriEvents { unsigned char prefix[0x6370 - BRI_SHIFT + BRI_BASE]; BfVec4 event_position[BRI_EVENTS]; } BriEvents;
 static __inline__ BriModels *models(void) { return (BriModels *)brbuf; }
 static __inline__ void init_stage(float m[4][4],float *rot,float *trans,float light[4][4],float color[4][4])
 {
@@ -258,7 +258,7 @@ static __inline__ void set_sprt_uv(BriSprt *p,int *v)
 static __inline__ void clear_font(void)
 {
     int i;
-    int *flags=(int *)((char *)brbuf+0x3f88-BRI_SHIFT);
+    int *flags=(int *)((char *)brbuf+0x3f88-BRI_SHIFT+BRI_BASE);
     KPutsStandard();
     for(i=49;i>=0;i--)flags[i]=0;
 }
@@ -487,10 +487,10 @@ void Bri_init(int mode)
         BriPacket *p;
         int rect[4];
         BriGour *g;
-        g_set_DefMenuEnv((char *)brbuf+0x20a0+j*0x90);
-        SetAlphaEnv((u64 *)((char *)brbuf+0x20a0+j*0x90)+8,2,128,128,1);
-        g_make_mode_moji_vifgt((char *)brbuf+j*0x5a0);
-        p=(BriPacket *)((char *)brbuf+0x21c0+j*sizeof(BriPacket));
+        g_set_DefMenuEnv((char *)brbuf+0x20a0+BRI_BASE+j*0x90);
+        SetAlphaEnv((u64 *)((char *)brbuf+0x20a0+BRI_BASE+j*0x90)+8,2,128,128,1);
+        g_make_mode_moji_vifgt((char *)brbuf+j*BRI_MODE_SIZE);
+        p=(BriPacket *)((char *)brbuf+0x21c0+BRI_BASE+j*sizeof(BriPacket));
         FlushCache(0);
         init_vif(p->vif,BRI_PACKET_QWC-1);
         set_sptex_tag(p->gif,14);
@@ -533,7 +533,7 @@ void Bri_init(int mode)
 
             g=&p->gour[7+i];
             init_gour(g,1);set_init_data(rect,bf_g_xy[3+i],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
-            line=&((BriLine (*)[2])((char *)brbuf+0x3cc0-BRI_SHIFT))[j][i];
+            line=&((BriLine (*)[2])((char *)brbuf+0x3cc0-BRI_SHIFT+BRI_BASE))[j][i];
 
             line->vif[0]=0x11000000;
             line->vif[1]=0;
@@ -585,6 +585,6 @@ void Bri_init(int mode)
         }
 
         sel_lr_init(p->tagb10,p->sel,(SelStyle *)bf_sp_data[3],2,0xffff);
-        g_init_briefing_back((char *)brbuf+0x3be0-BRI_SHIFT+j*0x70);
+        g_init_briefing_back((char *)brbuf+0x3be0-BRI_SHIFT+BRI_BASE+j*0x70);
     }
 }

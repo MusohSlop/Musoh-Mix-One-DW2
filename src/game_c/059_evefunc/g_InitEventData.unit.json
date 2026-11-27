@@ -20,5 +20,6 @@
  "state": "exact",
  "migrated_from": "legacy:E/slot_E170@990721+as991111a.G8.c.R",
  "us_s4_r1": "US (s4 helper, 11-26): migrated copy; KWindowPos(16, 352), KWindowSetCentering(1), KWindowSize(608, 112).",
- "eu_s3d": "EU KWindowPos y 416 (PAL +64)"
+ "eu_s3d": "EU KWindowPos y 416 (PAL +64)",
+ "frde_s3": "FR/DE: event window y 432, height 96 (EU 416, 112)"
 }

@@ -18,5 +18,7 @@
  "state": "exact",
  "score": 0,
  "bindings_eu": "src/game_c/017_minimap/set_minimap_unit_compass.bindings_eu.json",
- "eu_s3": "EU: compass y 2021.0f (US 2041.0f, PAL); bindings_eu .lit4 0x450"
+ "eu_s3": "EU: compass y 2021.0f (US 2041.0f, PAL); bindings_eu .lit4 0x450",
+ "bindings_fr": "src/game_c/017_minimap/set_minimap_unit_compass.bindings_fr.json",
+ "bindings_de": "src/game_c/017_minimap/set_minimap_unit_compass.bindings_de.json"
 }

@@ -51,7 +51,7 @@ typedef struct GroupInfo { u8 pad0[76]; GroupDef *def; } GroupInfo;
 typedef struct General { u8 pad0[0x258]; int group; u8 pad25c[0x290 - 0x25c]; } General;
 typedef struct MainData { General general[2][12]; } MainData;
 typedef struct BriefingBuf {
-    u8 pad0[0x3ec0 - BRI_SHIFT];
+    u8 pad0[0x3ec0 - BRI_SHIFT + BRI_BASE];
     FontSlots font;             /* 0x3ec0 */
     u8 pad4050[0x66a8 + BRI_TAIL - (0x4050 - BRI_SHIFT)];
     int leader[2];              /* 0x66a8 */

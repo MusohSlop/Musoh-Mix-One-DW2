@@ -19,5 +19,7 @@
  "state": "exact",
  "score": 0,
  "note": "wave6/big2 from legacy slot_D403 (201): volatile screen globals 123, group address form 38, .sdata binding at EOF 12; wave6/big2b: the three .sdata literals as section-attributed arrays bound to 0x3bc2a0/0x3bc350/0x3bc368 (sceCdStream precedent)",
- "bindings_eu": "src/game_c/060_briefing/set_sh_moji.bindings_eu.json"
+ "bindings_eu": "src/game_c/060_briefing/set_sh_moji.bindings_eu.json",
+ "bindings_de": "src/game_c/060_briefing/set_sh_moji.bindings_de.json",
+ "bindings_fr": "src/game_c/060_briefing/set_sh_moji.bindings_fr.json"
 }

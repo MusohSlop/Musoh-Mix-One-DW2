@@ -18,7 +18,7 @@ typedef struct JrRect {
 
 /* SLUS_200.79 layout (060_briefing.h): fonts 0xa0 lower, three event markers, count 4 higher */
 typedef struct BriefingBuf {
-    unsigned char pad0[0x3e20];
+    unsigned char pad0[0x3e20 + BRI_BASE];
     FontSlots fonts;            /* 0x3e20 */
     unsigned char pad3fb0[0x62d0 - 0x3fb0];
     JrPos pos[3];               /* 0x62d0 */
@@ -33,7 +33,7 @@ typedef struct JrRect {
 } JrRect;
 
 typedef struct BriefingBuf {
-    unsigned char pad0[0x3ec0];
+    unsigned char pad0[0x3ec0 + BRI_BASE];
     FontSlots fonts;            /* 0x3ec0 */
     unsigned char pad3f88[0x6370 - 0x3f88 - 200];
     JrPos pos[4];               /* 0x6370 */
@@ -108,7 +108,7 @@ void set_jr_moji(void)
     short y;
 
     for (i = 0; i < brbuf->count; i++) {
-        sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x62d0), 0);
+        sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x62d0 + BRI_BASE), 0);
         v[0] = (v[0] >> 4) - gScreenX;
         t = ((v[1] >> 4) - gScreenY) * gResV_div;
         v[1] = t;
@@ -187,7 +187,7 @@ void set_jr_moji(void)
     for (i = 0; i < brbuf->count; i++) {
         /* integer address form: the original adds i*16 to brbuf before the 0x6370 offset
            (sll; addu idx,brbuf; addiu) and loop.c does not strength-reduce it */
-        sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x6370), 0);
+        sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x6370 + BRI_BASE), 0);
         v[0] = (v[0] >> 4) - gScreenX;
         v[1] = ((v[1] >> 4) - gScreenY) * gResV_div;
         brbuf->rect[i].w = KPutsStrLen(brbuf->text[i]) * 18;

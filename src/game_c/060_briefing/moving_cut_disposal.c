@@ -64,7 +64,7 @@ typedef struct BriRect {
 } BriRect;
 
 typedef struct BriefingBuf {
-    u8 pad0[0x21c0];
+    u8 pad0[0x21c0 + BRI_BASE];
     BriPacket pk[2];                /* 0x21c0 */
     u8 pad3be0[0x3c00 - 0x3be0];
     BriGour back[2];                /* 0x3c00: 0x70 per frame */

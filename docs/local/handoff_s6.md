@@ -90,6 +90,23 @@ check_changed.py bug; main's fix lands with eu3); re-gate after eu3.
   normalized diff of one function), rd.py (bytes at an address).
 - Note TITLE_ContManage's ISR volatile carries a FAKEMATCH "not a device" tag (gate rule for moved lines).
 
+## France and Germany (11-27 04:24Z-): 37 FR / 40 DE rows (fr_owners/de_owners owner s6)
+State 05:10Z: tip matching-s6 (after the Soukatsu commit) for main's eu7, not gated (include/ + compile lines).
+All rows MATCH in rtry (JP/US/EU unchanged) except set_butaijyoho DE.
+- 060_briefing.h BRI_BASE: the help-line ("loading") glyph packets at brbuf+0x1440 hold 19 (FR) / 17 (DE) glyphs (EU 11),
+  and the German mode-name packets at brbuf+0x20 12 glyphs of 16x20 (EU 10 of 20x20), so everything from the EU 0x20a0
+  sits 0x900 higher in both. Every view's first pad and every raw absolute brbuf offset carries + BRI_BASE (relative
+  pads do not); BRI_MODE_SIZE/BRI_LOOP_OFS/BRI_LOOP_SIZE for the glyph areas. briefing_se's BRI_SE_MODE +0x900.
+- Bri_main loading text FR "CHARGEMENT EN COURS", DE "LADEVORGANG L[UFT" ([ = A umlaut); set_etc_moji outline glyphs
+  12x28 (EU 16x28), arrow width FR 91 / DE 78; set_menu_moji DE menu width 132; Soukatsu FR swaps the first two args.
+- Title: loading sprites 19/17 glyphs at x 304/302 step 16/18 (TITLE_Init, TITLE_LoadDraw migrated from slot_G04);
+  TU 081 on divnop-1104 (s6-081-reprofile merged). Disc sectors: region.h DW2_SECTOR (main d6bbbd53).
+- bindings_fr/de: scratchpad frbind.py derives them from bindings_eu by site deltas; .sdata eof/space strings take the
+  minority delta (+0x40 FR, +0x50 DE more); Bri_main symbols voice_wait/counter.351 from nm.
+- Open: set_butaijyoho DE (score 65). Germany skips the space after "Obergeneral"/"Untergeneral" (strings at DE .rodata
+  0x3dcbb8/0x3dcbc8, bindings_de .rodata 54968); our differ() inline is right but the original puts the two
+  "return 1" stubs (b X; li v0,1) at 0x258, before the font-reserve loop, ours after each compare loop.
+
 # s6: the local model worker (Qwen)
 
 s6 is not a Claude session. It is a script, `F:\Claude Decomps\DW2\qwen\qwen_worker.py`, that drives the local model
