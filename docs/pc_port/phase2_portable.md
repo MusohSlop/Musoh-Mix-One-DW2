@@ -119,7 +119,7 @@ default; `--no-model` disables it).
    (the header's `EE_MACROS_PROBE` functions are a ready list), which measures the arithmetic model.
 2. **Member offsets.** Extend the layout audit from size/alignment to every member offset (`offsetof` probes),
    and keep it as a regression check for later PC-only changes.
-3. **Linking the C++ units on PC.** The matched C++ sources declare classes per file and call each other by their
+3. **Linking the C++ units on PC** (measured and planned in [cxx_abi.md](cxx_abi.md)). The matched C++ sources declare classes per file and call each other by their
    GCC 2.9 mangled names through `extern "C"` (for example `Unit__7CVector`, and the new PC MulAdd). A PC link
    needs those names to resolve: either define the PC symbols under the same names, or map them at link time.
    GCC 2.9 also places the vtable pointer after a class's first members, where modern GCC puts it at offset 0.
