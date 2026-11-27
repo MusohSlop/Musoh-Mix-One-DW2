@@ -476,6 +476,12 @@ Restart it after it exits. Disable the task only through Daniel.
   chain.sh (it runs the US proof only; then run region_proof.py --region eu --commit --rev <refresh> under withlock and merge both
   status commits), or extend chain.sh with the EU step. Weekly 67%.
 - This main thread stops at about 215k (cap 225k). Fresh main next: nothing in flight; check for cycle_loop.py (Get-CimInstance Win32_Process, it was this thread's background task since 23:40Z) and start one only if none runs.
+- 11-27 01:45Z fresh main thread (EU). cycle_loop watcher already runs (pid 31092 since 23:37Z): not restarted. EU batch tool:
+  `bash "/f/Claude Decomps/DW2/local-runtime/eu/chain.sh" LABEL TIPS` = candm, JP full proof, refresh, US proof, EU proof on the US
+  status commit; its last line "merge: C" is the one commit to `git merge --no-ff` + `merge_all.py --set-base`. Logs local-runtime/eu/.
+  region.h DW2_FRAMES(n)/PAL_SCALE(x) on branch main-eumacros, region-conditional (n*5/6, x*1.2f in EU; n, x in JP/US), same as s2's
+  #ifndef PAL_SCALE copy. eu1 RUNNING (01:58Z): main-eumacros 10f78f4f (s3 044_kanji.h) bc9ad96b (s8, incl 673fd140/9299f8c9 and
+  047_option.h) c9524e83 (s6-eu-headers, 053_ending.h) 02d68a26 (s7, 029/034/058/060 headers) a9deece4 (s2) 1b9f27a1 (s3); trial merge clean.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
