@@ -32,6 +32,7 @@ Japanese reference. config/regions/<region>/region.json names the file and its S
 import argparse
 import collections
 import csv
+import difflib
 import json
 import os
 import re
@@ -104,14 +105,20 @@ def build_map(region):
     cfg = region_config(region)
     jp_elf, re_elf = Elf(JP_ELF), Elf(ROOT / cfg['elf'])
     jfiles, rfiles = decode(jp_elf.data), decode(re_elf.data)
-    if len(jfiles) != len(rfiles):
-        raise SystemExit('.mdebug file count differs: %d vs %d' % (len(jfiles), len(rfiles)))
     def tmp(n):  # compiler temporaries such as /tmp/ccoai8hO.c
         return re.fullmatch(r'cc[A-Za-z0-9]{6}\.[cs]', os.path.basename(n)) is not None
-    for a, b in zip(jfiles, rfiles):
-        if os.path.basename(a['file']) != os.path.basename(b['file']) and not (tmp(a['file']) and tmp(b['file'])):
-            raise SystemExit('.mdebug file %d differs: %s vs %s' % (a['fd'], a['file'], b['file']))
+    fdmap = None
+    if len(jfiles) != len(rfiles):   # Europe has one more SDK object file: match the files by name, in order
+        fdmap = align_files(jfiles, rfiles)
+        print('.mdebug files %d vs %d; region files without a Japanese file: %s' % (len(jfiles), len(rfiles), ', '.join(
+            f['file'] for f in rfiles if f['fd'] not in fdmap)))
+    else:
+        for a, b in zip(jfiles, rfiles):
+            if os.path.basename(a['file']) != os.path.basename(b['file']) and not (tmp(a['file']) and tmp(b['file'])):
+                raise SystemExit('.mdebug file %d differs: %s vs %s' % (a['fd'], a['file'], b['file']))
     jkey, rkey = proc_keys(jfiles), proc_keys(rfiles)
+    if fdmap is not None:   # region keys in Japanese file numbers (a region-only file keeps its own)
+        rkey = {a: (fdmap.get(k[0], ('region', k[0])),) + k[1:] for a, k in rkey.items()}
     raddr = {k: a for a, k in rkey.items()}
     rfuncs = functions(re_elf)
     rsize = {a: s for n, a, s in rfuncs}
@@ -163,6 +170,13 @@ def build_map(region):
             t, g = c.most_common(1)[0][0] if c else ('', 'unmapped')
         out.append(dict(name=n, address='%#x' % a, size=s, section='.text', jp_address='%#x' % j if j is not None else '',
                         tu=t, group=g))
+    parent = cfg.get('parent')   # Europe was made from the US build: each row also names its parent-region address
+    if parent:
+        back_parent = {b: a for a, b in parent_map(Elf(ROOT / region_config(parent)['elf']), re_elf).items()}
+        for r in out:
+            a = back_parent.get(int(r['address'], 0))
+            r[parent + '_address'] = '%#x' % a if a is not None else ''
+        how['parent ' + parent] = len(back_parent)
     d = region_dir(region)
     d.mkdir(parents=True, exist_ok=True)
     with open(d / 'functions.csv', 'w', newline='') as f:
@@ -173,6 +187,37 @@ def build_map(region):
     print(json.dumps(dict(region=region, functions=len(out), mapped=len(mapped), how=how, region_only=len(new),
                           region_only_bytes=sum(int(r['size']) for r in new),
                           jp_only=len(inv) - len(mapped)), indent=1))
+
+
+def align_files(af, bf):
+    """{b fd: a fd} for the .mdebug files of two builds, matched by name in order (compiler temporaries match)."""
+    def nm(f):
+        b = os.path.basename(f['file'])
+        return '/tmp' if re.fullmatch(r'cc[A-Za-z0-9]{6}\.[cs]', b) else b
+    sm = difflib.SequenceMatcher(None, [nm(f) for f in af], [nm(f) for f in bf], autojunk=False)
+    return {bf[m.b + i]['fd']: af[m.a + i]['fd'] for m in sm.get_matching_blocks() for i in range(m.size)}
+
+
+def parent_map(a_elf, b_elf):
+    """{a address: b address} between two region builds (region.json "parent"): the same .mdebug procedure (files
+    matched by name), else for a function without a procedure the k-th function of its name in address order."""
+    af, bf = decode(a_elf.data), decode(b_elf.data)
+    fdm = align_files(af, bf)
+    bfun = {a for n, a, s in functions(b_elf)}
+    bk = {(fdm[k[0]],) + k[1:]: a for a, k in proc_keys(bf).items() if k[0] in fdm}
+    akeys = proc_keys(af)
+    out = {a: bk[k] for a, k in akeys.items() if k in bk and bk[k] in bfun}
+    aby, bby = collections.defaultdict(list), collections.defaultdict(list)
+    for n, a, s in functions(a_elf):
+        aby[n].append(a)
+    for n, a, s in functions(b_elf):
+        bby[n].append(a)
+    for n, al in aby.items():
+        if len(al) == len(bby.get(n, [])):
+            for i, a in enumerate(al):
+                if a not in akeys and bby[n][i] not in out.values():
+                    out[a] = bby[n][i]
+    return out
 
 
 # ---------------------------------------------------------------- bindings

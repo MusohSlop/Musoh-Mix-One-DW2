@@ -18,8 +18,12 @@
  "functions_us": [
   "0x2928c8"
  ],
+ "functions_eu": [
+  "0x292a00"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: MMcSaveGame2 clone; jump table at US .rodata 0x3d2950",
- "bindings_us": "src/game_c/050_memcard/MMcSave2Game2.bindings_us.json"
+ "bindings_us": "src/game_c/050_memcard/MMcSave2Game2.bindings_us.json",
+ "bindings_eu": "src/game_c/050_memcard/MMcSave2Game2.bindings_eu.json"
 }
