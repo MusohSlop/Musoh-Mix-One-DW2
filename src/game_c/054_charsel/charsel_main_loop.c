@@ -1,5 +1,5 @@
 #include "054_charsel.h"
-typedef struct {char pad[0x7aa4];int selected;char gap[0x14];int side_prompt,army;} Select123;
+typedef struct {char pad[CSEL_VEC_OFS+0x24];int selected;char gap[0x14];int side_prompt,army;} Select123;
 extern Select123 *csel_buff;
 extern struct {char pad[0x3e91];unsigned char scenario;char gap[2];int stage;} maindata;
 extern struct {char pad[0x1e24];int side_unlocked;} gstatus;
@@ -29,5 +29,5 @@ int charsel_main_loop(void)
   if(!result){do{set_List_control(*(int*)0x70003ffc);done=set_end_charsel();disp_unit();draw_charsel();draw_List_control(*(int*)0x70003ffc);KPutsVifTrans();kSndWrapFlush(1);wait_vsync();if(pad_data&8)if(ResetPressed()){result=2;break;}}while(!done);}
   if(result!=2){if(result==1){result=charsel_fade_loop(1,1);if(result!=2)result=1;}else result=charsel_fade_loop(1,result);}
  }
- g_all_clear_font_moji((char*)csel_buff+0x3830);wait_vsync();wait_vsync();return result;
+ g_all_clear_font_moji((char*)csel_buff+CSEL_PKT_OFS+0x1ac0);wait_vsync();wait_vsync();return result;
 }
