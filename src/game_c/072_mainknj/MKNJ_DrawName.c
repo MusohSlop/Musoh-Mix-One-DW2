@@ -46,7 +46,7 @@ typedef struct MknjLetter {
 
 typedef struct MknjNameText {
     GsprmEnv env;
-    MknjLetter letter[15];      /* 0x90 */
+    MknjLetter letter[MKNJ_NAME_CELLS]; /* 0x90 */
 } MknjNameText;
 
 typedef struct MknjNamePacket {
@@ -229,7 +229,7 @@ void MKNJ_DrawName(void)
         s = chara_name[info->kind % 256];
         alpha = (iv[3] + 1) / 2;
         nt = &pkt->name;
-        for (k = 0; k < 15; k++, s++) {
+        for (k = 0; k < MKNJ_NAME_CELLS; k++, s++) {
             if (k >= tex->width) {
                 MknjLetter *l = LETTER(nt, k);
 

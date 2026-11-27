@@ -4,6 +4,13 @@ struct Name124 {unsigned char used,width;unsigned short tile;};
 extern struct Name124 MKNJ_Tex[256];
 extern volatile int gScreenX;
 #include "region.h"
+#if DW2_REGION == DW2_REGION_DE /* Germany: 22 name cells */
+#define SCN_CELLS 22
+#elif DW2_REGION == DW2_REGION_FR /* France: 21 name cells */
+#define SCN_CELLS 21
+#else
+#define SCN_CELLS 15
+#endif
 #if DW2_REGION >= DW2_REGION_US
 /* US: up to 15 ASCII cells (32x32, mojimember row 2, clamped to cell 47), one 256-byte packet each;
    each UV word is read from rect just before its store, then the CLAMP word; new 5th argument unused. */
@@ -23,7 +30,7 @@ static inline unsigned int MKNJ_MojiIndex(int ch)
     return j < 48 ? j : 47;
 }
 void MKNJ_ChgCharaName(unsigned char*p,int name,int x,int size,int unused,int container){
- unsigned cells=15; /* FAKEMATCH: cell count as a local: its spilled constant orders the loop-invariant setup (mojimember bases s1/s7) */
+ unsigned cells=SCN_CELLS; /* FAKEMATCH: cell count as a local: its spilled constant orders the loop-invariant setup (mojimember bases s1/s7) */
  unsigned char *s=chara_name[(unsigned char)name];
  unsigned len=strlen(s),i,j;
  struct Name124 *tex=&MKNJ_Tex[name];
