@@ -1,0 +1,470 @@
+eu_address	symbol	size	tu	kind	diff_class	jp_address	jp_state	jp_unit	eu_result	us_address	us_state	tu_note
+0x2004b0	StartOpening	496	002_main.c	changed	operand	0x2004b0	exact	main:src/game_c/002_main/StartOpening.c	MISMATCH @0x148	0x2004b0	exact	
+0x2006a0	main	972	002_main.c	changed	small_edit	0x2006a0	exact	legacy:A/slot_A308@990721+as991111.G8.c.R+bindings	INVALID local section requires explicit binding: .rodata	0x2006a0	exact	
+0x200b88	OpeningLogoPlay	128	002_main.c	new	new				todo			
+0x200e10	main_callback	1116	003_system.c	changed	operand	0x200c40	exact-macro	main:src/game_c/003_system/main_callback.c	MISMATCH @0xd4	0x200d38	exact-macro	
+0x2013b0	SetGraphicMode	652	003_system.c	changed	operand	0x2011e0	exact	main:src/game_c/003_system/SetGraphicMode.c	MISMATCH @0x22c	0x2012d8	exact	
+0x201640	SetGraphicModeDefault	20	003_system.c	changed	operand	0x201470	exact	legacy:B/slot_B_memwrap@991111+as991111.G0.c.R	MISMATCH @0x4	0x201568	exact	
+0x201658	set_main_graph	368	003_system.c	changed	operand	0x201488	exact	main:src/game_c/003_system/set_main_graph.c	MISMATCH @0x4	0x201580	exact	
+0x201a38	InitFeedBack	276	003_system.c	changed	operand	0x201868	exact	main:src/game_c/003_system/InitFeedBack.c	MISMATCH @0x88	0x201960	exact	
+0x201b50	SetFeedBack	344	003_system.c	changed	moderate	0x201980	exact	legacy:A/slot_A190@990721+as991111a.G8.c.R	MISMATCH @0xd5	0x201a78	exact	
+0x201de0	SetDisplayPosition	108	003_system.c	changed	operand	0x201c10	exact	legacy:A/slot_A378@990721+as991111a.G8.c.R	MISMATCH @0x14	0x201d08	exact	
+0x201e50	SetDisplaySizeH	172	003_system.c	changed	operand	0x201c80	exact	main:src/game_c/003_system/SetDisplaySizeH.c	MISMATCH @0x4	0x201d78	exact	
+0x2026b8	SetView	1468	004_view.c	changed	operand	0x2024e8	exact-macro	main:src/game_c/004_view/SetView.c	MISMATCH @0x54	0x2025e0	exact-macro	
+0x203350	LevelContOfView	1140	004_view.c	changed	operand	0x203180	exact-macro	main:src/game_c/004_view/LevelContOfView.c	MISMATCH @0x20c	0x203278	exact-macro	
+0x204e10	ChaseOfView	7976	004_view.c	changed	small_edit	0x204c40	exact-macro	main:src/game_c/004_view/ChaseOfView.c	INVALID local section requires explicit binding: .lit4	0x204d38	exact-macro	
+0x207080	DeadOfView_Target	732	004_view.c	changed	operand	0x206eb8	exact	main:src/game_c/004_view/DeadOfView_Target.c	MISMATCH @0x12c	0x206fb0	exact	
+0x207cf8	SetViewOfRambu_Spot	1048	004_view.c	changed	operand	0x207b30	exact-macro	main:src/game_c/004_view/SetViewOfRambu_Spot.c	INVALID LITERAL bytes differ from bound original data	0x207c28	exact-macro	
+0x208770	ShiftOfView_Target	80	004_view.c	changed	reloc_only	0x2085a8	exact-macro	sdk:slot-C/C302_check.json	INVALID LITERAL bytes differ from bound original data	0x2086a0	exact-macro	
+0x2087c0	ShiftOfView_Target_h	80	004_view.c	changed	reloc_only	0x2085f8	exact-macro	sdk:slot-A/A404.check.json	INVALID LITERAL bytes differ from bound original data	0x2086f0	exact-macro	
+0x208e00	SetViewOfTsubazeri	340	004_view.c	changed	small_edit	0x208c38	exact-macro	main:src/game_c/004_view/SetViewOfTsubazeri.c	INVALID local section requires explicit binding: .lit4	0x208d30	exact-macro	
+0x208fb8	load_win_camdata	80	004_view.c	changed	operand	0x208df0	exact	legacy:A/slot_A34@991111+as991111.G8.c.R	MISMATCH @0x34	0x208ee8	exact	
+0x20a228	init_texture_buffer	4180	005_texture.c	changed	moderate	0x20a060	exact	main:src/game_c/005_texture/init_texture_buffer.c	MISMATCH @0x0	0x20a158	exact	
+0x20df70	GameLoopSave	332	007_gmain.c	us-only	small_edit			main:src/game_c/007_gmain/GameLoopSave.c	todo	0x20e098	exact	
+0x20e0c0	GameLoop	2192	007_gmain.c	changed	operand	0x20dfa0	exact-macro	main:src/game_c/007_gmain/GameLoop.c	MISMATCH @0x10c	0x20e1f8	exact-macro	
+0x20ea28	GameMain	816	007_gmain.c	changed	operand	0x20e8e0	exact-macro	main:src/game_c/007_gmain/GameMain.c	INVALID local section requires explicit binding: .data (gBGM_Num: no original file static for gBGM_Num)	0x20eb60	exact-macro	
+0x20eeb8	draw_model_vu1	1356	008_mdlview.c	changed	operand	0x20ed40	exact-macro	main:src/game_c/008_mdlview/draw_model_vu1.c	MISMATCH @0xcc	0x20eff0	exact-macro	
+0x20f6c0	set_effects	1616	008_mdlview.c	changed	small_edit	0x20f548	exact-macro	main:src/game_c/008_mdlview/set_effects.c	MISMATCH @0x50	0x20f7f8	exact-macro	
+0x2107e8	CheckInvolve	1964	009_gsfunc.c	changed	small_edit	0x210660	exact-macro	main:src/game_c/009_gsfunc/CheckInvolve.c	INVALID local section requires explicit binding: .lit4	0x210910	exact-macro	
+0x2114b0	calc_unit_matrix	3316	009_gsfunc.c	changed	small_edit	0x211338	exact-macro	main:src/game_c/009_gsfunc/calc_unit_matrix.c	INVALID local section requires explicit binding: .lit4	0x2115e8	exact-macro	
+0x212b18	RunFaceMotion	548	010_motion.c	changed	moderate	0x2129b8	exact-macro	main:src/game_c/010_motion/RunFaceMotion.c	MISMATCH @0x3c	0x212c68	exact-macro	
+0x212d40	run_motion	508	010_motion.c	changed	moderate	0x212bc0	exact-macro	main:src/game_c/010_motion/run_motion.c	MISMATCH @0x20	0x212e70	exact-macro	
+0x213250	interpolate_motion	248	010_motion.c	changed	structural	0x2130a0	exact-macro	main:src/game_c/010_motion/interpolate_motion.c	MISMATCH @0x0	0x213350	exact-macro	
+0x213ce8	load_stage_light	232	011_light.c	changed	operand	0x213b20	exact	legacy:D/slot_D171@990721+as991111.G8.c.R+slot_D170	MISMATCH	0x213dd0	exact	
+0x214538	write_char	788	012_moji.c	changed	operand	0x214370	exact	main:src/game_c/012_moji/write_char.c	MISMATCH @0x240	0x214620	exact	
+0x217310	init_fade	524	015_fade.c	changed	operand	0x217148	exact	main:src/game_c/015_fade/init_fade.c	MISMATCH @0x10c	0x2173f8	exact	
+0x21b280	group_resurrection	768	016_comalgo.c	changed	operand	0x21b0b0	exact	main:src/game_c/016_comalgo/group_resurrection.c	MISMATCH @0x218	0x21b368	exact	
+0x21ce88	load_player_for_algo	348	016_comalgo.c	us-only	structural			main:src/game_c/016_comalgo/load_player_for_algo.c	todo	0x21cf70	exact	
+0x21e3e0	set_army_data	1632	016_comalgo.c	changed	operand	0x21dfb0	exact	legacy:E/slot_E245@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .lit4	0x21e508	exact	
+0x21f050	init_comalgo	2176	016_comalgo.c	changed	operand	0x21e330	exact	main:src/game_c/016_comalgo/init_comalgo.c	MISMATCH @0x1f8	0x21f178	exact	
+0x2213a0	save_comalgo	1188	016_comalgo.c	us-only	operand			main:src/game_c/016_comalgo/save_comalgo.c	todo	0x2214c8	exact	
+0x221de0	end_comalgo	596	016_comalgo.c	changed	moderate	0x220c00	exact	main:src/game_c/016_comalgo/end_comalgo.c	MISMATCH @0x14	0x221f08	exact	
+0x225ec8	set_minimap_unit_compass	844	017_minimap.c	changed	operand	0x224c80	exact-macro	main:src/game_c/017_minimap/set_minimap_unit_compass.c	INVALID LITERAL bytes differ from bound original data	0x226000	exact-macro	
+0x2266b0	set_minimap_unit	408	017_minimap.c	changed	small_edit	0x225468	exact-macro	main:src/game_c/017_minimap/set_minimap_unit.c	INVALID local section requires explicit binding: .lit4	0x2267e8	exact-macro	
+0x226938	draw_minimap	1540	017_minimap.c	changed	small_edit	0x2256f0	exact-macro	main:src/game_c/017_minimap/draw_minimap.c	INVALID local section requires explicit binding: .lit4	0x226a70	exact-macro	
+0x22aaa8	set_motion_effect	2404	021_frame.c	changed	moderate	0x229860	exact-macro	main:src/game_c/021_frame/set_motion_effect.c	MISMATCH @0xa	0x22abe0	exact-macro	
+0x22b5e0	set_motion	420	021_frame.c	changed	small_edit	0x22a270	exact-macro	main:src/game_c/021_frame/set_motion.c	MISMATCH @0xac	0x22b5f0	exact-macro	
+0x22b788	attack_action	1164	021_frame.c	changed	moderate	0x22a420	exact-macro	main:src/game_c/021_frame/attack_action.c	MISMATCH @0x0	0x22b7a0	exact-macro	
+0x22bc18	normal_action	3920	021_frame.c	changed	small_edit	0x22a888	exact-macro	main:src/game_c/021_frame/normal_action.c	INVALID local section requires explicit binding: .lit4	0x22bc08	exact-macro	
+0x22cb68	bow_action	816	021_frame.c	changed	reloc_only	0x22b7b8	exact	legacy:A/slot_A198@990721+as991111a.G8.c.R+slot_A198_bindings	INVALID LITERAL bytes differ from bound original data	0x22cb38	exact	
+0x22d038	check_move	1924	021_frame.c	changed	small_edit	0x22bc88	exact-macro	main:src/game_c/021_frame/check_move.c	INVALID local section requires explicit binding: .lit4	0x22d008	exact-macro	
+0x22d7c0	check_status	524	021_frame.c	changed	small_edit	0x22c470	exact-macro	main:src/game_c/021_frame/check_status.c	MISMATCH @0x13c	0x22d7f0	exact-macro	
+0x22d9d0	run_frame0	1392	021_frame.c	changed	small_edit	0x22c680	exact-macro	main:src/game_c/021_frame/run_frame0.c	MISMATCH @0x30	0x22da00	exact-macro	
+0x22df48	renew_frame	716	021_frame.c	changed	reloc_only	0x22cc00	exact-macro	main:src/game_c/021_frame/renew_frame.c	INVALID LITERAL bytes differ from bound original data	0x22df80	exact-macro	
+0x22e470	set_camera_player	880	022_object.c	changed	small_edit	0x22d128	exact-macro	main:src/game_c/022_object/set_camera_player.c	MISMATCH @0x34	0x22e4a8	exact-macro	
+0x22f1f0	init_model_texture2	1652	024_ddinit.c	changed	operand	0x22de98	exact	legacy:A/slot_A194@990721+as991111a.G8.c.R+slot_A194_bindings	MISMATCH @0x45	0x22f218	exact	
+0x22f9d8	init_stage_model	472	024_ddinit.c	changed	operand	0x22e680	exact	legacy:A/slot_A173@990721+as991111a.G8.c.R+slot_A173_bindings	MISMATCH	0x22fa00	exact	
+0x2300d8	init_disp_model	72	024_ddinit.c	changed	operand	0x22ed80	exact	main:src/game_c/024_ddinit/init_disp_model.c	MISMATCH @0x4	0x230100	exact	
+0x230148	ReadSelectCharaModels	296	024_ddinit.c	changed	operand	0x22edf0	exact	main:src/game_c/024_ddinit/ReadSelectCharaModels.c	MISMATCH @0x50	0x230170	exact	
+0x230b88	init_common_motion	68	024_ddinit.c	changed	operand	0x22f830	exact	main:src/game_c/024_ddinit/init_common_motion.c	MISMATCH @0x4	0x230bb0	exact	
+0x230f58	init_motion_table	740	025_dispunit.c	changed	small_edit	0x22fc00	exact	main:src/game_c/025_dispunit/init_motion_table.c	MISMATCH @0x27c	0x230f80	exact	
+0x231808	set_disp_model	1244	025_dispunit.c	changed	moderate	0x2304b0	exact-macro	main:src/game_c/025_dispunit/set_disp_model.c	INVALID local section requires explicit binding: .lit4	0x231830	exact-macro	
+0x2334b8	rotate_force	372	026_unitalgo.c	changed	reloc_only	0x232128	exact	main:src/game_c/026_unitalgo/rotate_force.c	INVALID LITERAL bytes differ from bound original data	0x2334a8	exact	
+0x233630	rotate_direction_unit	436	026_unitalgo.c	changed	reloc_only	0x2322a0	exact-macro	main:src/game_c/026_unitalgo/rotate_direction_unit.c	INVALID LITERAL bytes differ from bound original data	0x233620	exact-macro	
+0x2337e8	unit_use_item	680	026_unitalgo.c	changed	small_edit	0x232458	exact	legacy:B/slot_B_useitem@991111+as991111a.G0.c.R	MISMATCH @0x24	0x2337d8	exact	
+0x233a90	check_can_action	1436	026_unitalgo.c	changed	operand	0x2326f8	exact	main:src/game_c/026_unitalgo/check_can_action.c	MISMATCH @0x40c	0x233a78	exact	
+0x236b50	battle_algo_unit	2220	026_unitalgo.c	changed	operand	0x235998	exact-macro	main:src/game_c/026_unitalgo/battle_algo_unit.c	INVALID local section requires explicit binding: .lit4	0x236b38	exact-macro	
+0x2380b0	leader_algo_normal_unit	1540	026_unitalgo.c	changed	operand	0x236e80	exact-macro	main:src/game_c/026_unitalgo/leader_algo_normal_unit.c	MISMATCH @0x228	0x238098	exact-macro	
+0x2386b8	leader_algo_spart_move_normal_unit	1244	026_unitalgo.c	changed	operand	0x237488	exact-macro	main:src/game_c/026_unitalgo/leader_algo_spart_move_normal_unit.c	MISMATCH @0x214	0x2386a0	exact-macro	
+0x238b98	leader_algo_attack_unit	856	026_unitalgo.c	changed	operand	0x237968	exact-macro	main:src/game_c/026_unitalgo/leader_algo_attack_unit.c	MISMATCH @0x1e0	0x238b80	exact-macro	
+0x23b480	player_algo_manual	912	026_unitalgo.c	changed	operand	0x23a168	exact-macro	main:src/game_c/026_unitalgo/player_algo_manual.c	MISMATCH @0x300	0x23b468	exact-macro	
+0x23c060	battle_algo	800	027_grpalgo.c	changed	operand	0x23ad48	exact	main:src/game_c/027_grpalgo/battle_algo.c	MISMATCH @0x50	0x23c048	exact	
+0x23c380	common_algo_normal	828	027_grpalgo.c	changed	operand	0x23b068	exact	legacy:D/slot_D496@991111-01+as991111a.G8.c.fno-gcse.R+slot_D493	MISMATCH @0x90	0x23c368	exact	
+0x23c6c0	spart_move_algo_normal	436	027_grpalgo.c	changed	operand	0x23b3a8	exact	legacy:A/slot_A236@991111-01+as991111-01.G8.c.R+slot_A236_bindings	MISMATCH @0x94	0x23c6a8	exact	
+0x23c9e8	common_algo_attack	268	027_grpalgo.c	changed	operand	0x23b6d0	exact	legacy:B/slot_B_commonattack@991111+as991111.G8.c.R	MISMATCH @0xe4	0x23c9d0	exact	
+0x23ead0	AppearUnitItem	348	028_attack.c	changed	operand	0x23d7b8	exact	legacy:B/slot_B_unititem_v2@990721+as991111.G8.c.R	MISMATCH @0x144	0x23eab8	exact	
+0x23ec30	set_damage0	3000	028_attack.c	changed	small_edit	0x23d918	exact-macro	main:src/game_c/028_attack/set_damage0.c	INVALID local section requires explicit binding: .lit4	0x23ec18	exact-macro	
+0x2407d8	draw_sheet	1864	029_effect.c	changed	operand	0x23f4c0	exact-macro	main:src/game_c/029_effect/draw_sheet.c	MISMATCH	0x2407c0	exact-macro	
+0x240f20	draw_sheet_light	1248	029_effect.c	changed	operand	0x23fc08	exact	main:src/game_c/029_effect/draw_sheet_light.c	MISMATCH	0x240f08	exact	
+0x245278	setup_loat_tex	1296	029_effect.c	changed	operand	0x243f60	exact	legacy:F/slot_F136@990721+as991111a.G8.c.R	MISMATCH @0x4	0x245260	exact	
+0x245b28	set_effect_rambu	900	029_effect.c	changed	small_edit	0x244810	exact-macro	main:src/game_c/029_effect/set_effect_rambu.c	INVALID local section requires explicit binding: .lit4	0x245b10	exact-macro	
+0x246ce0	effect_charge_converge	112	029_effect.c	changed	small_edit	0x2459d0	exact	legacy:B/slot_B_charge_converge@990721+as991111a.G8.c.R+slot_B_converge_bindings	MISMATCH @0x14	0x246cd0	exact	
+0x246d50	effect_charge_converge_slow	116	029_effect.c	changed	small_edit	0x245a48	exact	legacy:F/slot_F126@990721+as991111a.G8.c.R+slot_F126	INVALID local section requires explicit binding: .lit4	0x246d48	exact	
+0x246dc8	effect_charge_converge_bow	112	029_effect.c	changed	small_edit	0x245ac0	exact	legacy:F/slot_F126@990721+as991111a.G8.c.R+slot_F126	INVALID local section requires explicit binding: .lit4	0x246dc0	exact	
+0x247c68	set_charge_part	200	029_effect.c	changed	operand	0x246968	exact-macro	sdk:slot-C/C338_partnew.check.json	MISMATCH @0x4c	0x247c68	exact-macro	
+0x2480c8	rambu_smoke	324	029_effect.c	changed	small_edit	0x246dc8	exact-macro	main:src/game_c/029_effect/rambu_smoke.c	INVALID local section requires explicit binding: .lit4	0x2480c8	exact-macro	
+0x24b8a0	SetWeaponLocus	760	033_locus.c	changed	small_edit	0x24a5a0	exact	main:src/game_c/033_locus/SetWeaponLocus.c	MISMATCH @0x80	0x24b8a0	exact	
+0x24be48	RideHorse	388	034_horse.c	changed	operand	0x24ab48	exact-macro	main:src/game_c/034_horse/RideHorse.c	MISMATCH @0x3c	0x24be48	exact-macro	
+0x24c0a8	SearchHorse	656	034_horse.c	changed	operand	0x24ada8	exact-macro	main:src/game_c/034_horse/SearchHorse.c	MISMATCH @0x23c	0x24c0a8	exact-macro	
+0x24c338	set_motion_effect_horse	1484	034_horse.c	changed	moderate	0x24b038	exact	main:src/game_c/034_horse/set_motion_effect_horse.c	INVALID local section requires explicit binding: .rodata	0x24c338	exact	
+0x24c908	normal_action	1056	034_horse.c	changed	moderate	0x24b558	exact-macro	sdk:slot-A/vector_math/horse_normal_explicit_defaults.check.json	INVALID local section requires explicit binding: .lit4	0x24c858	exact-macro	
+0x24cf38	renew_frame_horse	1100	034_horse.c	changed	small_edit	0x24bb68	exact-macro	main:src/game_c/037_stageclp/renew_frame_horse.c	INVALID ambiguous reference symbol: normal_action	0x24ce68	exact-macro	
+0x24e070	hit_vu1_part_cont	460	035_particle.c	changed	small_edit	0x24cca0	exact	legacy:B/slot_B_hitpartcontrol_v2@990721+as991111a.G8.c.R+slot_B_hitpartcontrol_bindings	MISMATCH @0x28	0x24dfa0	exact	
+0x24e358	common_vu1_part_cont	544	035_particle.c	changed	operand	0x24cf78	exact	legacy:B/slot_B_commonpartcontrol_v2@990721+as991111a.G8.c.R+slot_B_commonpartcontrol_bindings	INVALID LITERAL bytes differ from bound original data	0x24e278	exact	
+0x252c50	make_stage_clip_matrix	372	037_stageclp.c	changed	operand	0x251870	exact-macro	main:src/game_c/037_stageclp/make_stage_clip_matrix.c	MISMATCH @0xd8	0x252b70	exact-macro	
+0x254d20	read_mainsprt	88	038_mainsprt.c	changed	operand	0x253940	exact	legacy:B/slot_B_readsprite@991111+as991111.G8.c.R	MISMATCH @0x4	0x254c40	exact	
+0x256648	SetArrow2	456	041_arrow.c	changed	small_edit	0x255268	exact-macro	main:src/game_c/041_arrow/SetArrow2.c	MISMATCH @0xf8	0x256568	exact-macro	
+0x256818	MoveArrow	368	041_arrow.c	changed	operand	0x255440	exact-macro	main:src/game_c/041_arrow/MoveArrow.c	MISMATCH @0xac	0x256740	exact-macro	
+0x256988	DrawArrow	592	041_arrow.c	changed	operand	0x2555b0	exact	main:src/game_c/041_arrow/DrawArrow.c	MISMATCH @0x64	0x2568b0	exact	
+0x257120	load_start_player_data	584	042_maindata.c	changed	structural	0x255d48	exact	main:src/game_c/042_maindata/load_start_player_data.c	MISMATCH @0xa	0x257048	exact	
+0x257440	init_army_data	432	042_maindata.c	changed	operand	0x256078	exact	main:src/game_c/042_maindata/init_army_data.c	MISMATCH @0x108	0x257378	exact	
+0x257888	army_data_calc	1256	042_maindata.c	changed	operand	0x2564c0	exact	main:src/game_c/042_maindata/army_data_calc.c	MISMATCH @0x14	0x2577c0	exact	
+0x2591f8	morale_auto_inclease	176	042_maindata.c	changed	operand	0x257e30	exact	legacy:B/slot_B_automorale@991111+as991111.G0.c.R	MISMATCH @0xc	0x259130	exact	
+0x25a9a8	KspbufSelect	564	044_kanji.c	changed	moderate	0x259588	exact	legacy:B/slot_B_spbufselect@990721+as991111.G0.c.R	MISMATCH @0x1	0x25a8e0	exact	
+0x25abe0	SeatspSelect	548	044_kanji.c	changed	moderate	0x259798	exact	legacy:B/slot_B_seatselect@990721+as991111.G0.c.R	MISMATCH @0x1	0x25ab10	exact	
+0x25ae08	KPutsSPControlMove	340	044_kanji.c	changed	small_edit	0x2599a8	exact	main:src/game_c/044_kanji/KPutsSPControlMove.c	MISMATCH @0x12	0x25ad30	exact	
+0x25af60	KPutsSPControlMove2	408	044_kanji.c	changed	small_edit	0x259b00	exact	main:src/game_c/044_kanji/KPutsSPControlMove2.c	MISMATCH @0x12	0x25ae88	exact	
+0x25b0f8	KPutsSPControlCaution	640	044_kanji.c	changed	small_edit	0x259c98	exact	legacy:B/slot_B_spcontrolcaution_v2@990721+as991111.G8.c.R	MISMATCH @0xe	0x25b028	exact	
+0x25b378	KPutsSPControlLoop	392	044_kanji.c	changed	small_edit	0x259f18	exact	main:src/game_c/044_kanji/KPutsSPControlLoop.c	MISMATCH @0x12	0x25b2b0	exact	
+0x25b500	KPutsSPControlFade	352	044_kanji.c	changed	small_edit	0x25a0a0	exact	legacy:B/slot_B_spfade@990721+as991111.G0.c.R	MISMATCH @0x12	0x25b440	exact	
+0x25b660	KPutsSPControlExtFade	476	044_kanji.c	changed	small_edit	0x25a200	exact	main:src/game_c/044_kanji/KPutsSPControlExtFade.c	MISMATCH @0x12	0x25b5a8	exact	
+0x25b840	KPutsSPControlUpDown	464	044_kanji.c	changed	small_edit	0x25a3e0	exact	legacy:B/slot_B_spupdown_v2@990721+as991111.G8.c.R	MISMATCH @0x12	0x25b788	exact	
+0x25ba10	KPutsSPControlLeftFade	528	044_kanji.c	changed	small_edit	0x25a5b0	exact	main:src/game_c/044_kanji/KPutsSPControlLeftFade.c	MISMATCH @0x12	0x25b960	exact	
+0x25bc20	KPutsSpControl	364	044_kanji.c	changed	moderate	0x25a7c0	exact	legacy:B/slot_B_spcontrol@990721+as991111.G0.c.R+slot_B_spcontrol_bindings	INVALID local section requires explicit binding: .rodata	0x25bb78	exact	
+0x25bd90	KPutsSpAnimeSet	892	044_kanji.c	changed	operand	0x25a930	exact	legacy:B/slot_B_spanimeset_v2@991111+as991111.G8.c.R+slot_B_spanimeset_bindings	MISMATCH @0x80	0x25bcf0	exact	
+0x25c110	KPutsLoopPlConvert	636	044_kanji.c	changed	small_edit	0x25acb0	exact	main:src/game_c/044_kanji/KPutsLoopPlConvert.c	MISMATCH @0x4	0x25c070	exact	
+0x25c390	KPutsSeatControlCaution	672	044_kanji.c	changed	small_edit	0x25af40	exact	legacy:B/slot_B_seatcaution_v5@990721+as991111.G8.c.R	MISMATCH @0x4	0x25c2e8	exact	
+0x25c630	KPutsSeatControlFade	640	044_kanji.c	changed	small_edit	0x25b1d8	exact	legacy:B/slot_B_seatcontrolfade_v5@990721+as991111.G8.c.R	MISMATCH @0xe	0x25c588	exact	
+0x25c8b0	KMakeSp	668	044_kanji.c	changed	moderate	0x25b448	exact	main:src/game_c/044_kanji/KMakeSp.c	INVALID unbound reference symbol/address: gAsciiCell	0x25c808	exact	
+0x25cb50	PutKanji	356	044_kanji.c	changed	moderate	0x25b790	exact	legacy:C/slot_C203@990721+as991111a.G8.c++.fno-exceptions.R+slot_C203	MISMATCH @0x19	0x25ca90	exact	
+0x25ccb8	KPutsDotStrLen	348	044_kanji.c	us-only	moderate			main:src/game_c/044_kanji/KPutsDotStrLen.c	todo	0x2607a8	exact	
+0x25ce18	tango_tani_kaigyou	512	044_kanji.c	us-only	structural			main:src/game_c/044_kanji/tango_tani_kaigyou.c	todo	0x25cbf8	exact	
+0x25d018	KPutsMain	888	044_kanji.c	changed	moderate	0x25ba88	exact	main:src/game_c/044_kanji/KPutsMain.c	INVALID unbound reference symbol/address: gAsciiCell	0x25cdc0	exact	
+0x25d390	KPutsSeatColor	312	044_kanji.c	changed	moderate	0x25c018	exact	main:src/game_c/044_kanji/KPutsSeatColor.c	MISMATCH @0x4	0x25d0e0	exact	
+0x25d4c8	KPutsSeatSub	748	044_kanji.c	changed	small_edit	0x25c150	exact	main:src/game_c/044_kanji/KPutsSeatSub.c	MISMATCH @0x44	0x25d218	exact	
+0x25d7b8	KPutsVifcodeSort	712	044_kanji.c	changed	small_edit	0x25c428	exact	main:src/game_c/044_kanji/KPutsVifcodeSort.c	MISMATCH @0x4	0x25d510	exact	
+0x25da80	KWindowCentering	244	044_kanji.c	changed	structural	0x25c7e0	exact	main:src/game_c/044_kanji/KWindowCentering.c	INVALID unbound reference symbol/address: gAsciiCell	0x25d7d8	exact	
+0x25e1b0	KPutsSeatFlagChg	228	044_kanji.c	changed	moderate	0x25cfa0	exact	legacy:B/slot_B_seatflag@991111+as991111.G0.c.R	MISMATCH @0x0	0x25e008	exact	
+0x25e298	KPutsCaution	340	044_kanji.c	changed	moderate	0x25d080	exact	legacy:B/slot_B_caution@990721+as991111.G0.c.R	MISMATCH @0x4	0x25e0f0	exact	
+0x25e3f0	KPutsFade	352	044_kanji.c	changed	moderate	0x25d1d8	exact	legacy:B/slot_B_printfade@990721+as991111.G0.c.R	MISMATCH @0x4	0x25e240	exact	
+0x25e550	KPutsR2LChk	144	044_kanji.c	changed	structural	0x25d338	exact	legacy:B/slot_B_r2l@991111+as991111.G0.c.R	MISMATCH @0x2	0x25e398	exact	
+0x25e5e0	KPutsClearL2L	420	044_kanji.c	changed	moderate	0x25d3b8	exact	main:src/game_c/044_kanji/KPutsClearL2L.c	MISMATCH @0x36	0x25e428	exact	
+0x25e788	KPutsLoop	664	044_kanji.c	changed	moderate	0x25d558	exact	main:src/game_c/044_kanji/KPutsLoop.c	MISMATCH @0x8	0x25e5d0	exact	
+0x25ea20	KPutsR2L	480	044_kanji.c	changed	small_edit	0x25d7c8	exact	main:src/game_c/044_kanji/KPutsR2L.c	MISMATCH @0xc	0x25e858	exact	
+0x25ec00	KPutsLeftFadein	224	044_kanji.c	changed	moderate	0x25d9c0	exact	legacy:B/slot_B_leftfadein@990721+as991111.G0.c.R	MISMATCH @0x3e	0x25ea30	exact	
+0x25ece0	KPutsPlconClear	276	044_kanji.c	changed	small_edit	0x25f910	exact	legacy:B/slot_B_plconclear@990721+as991111.G0.c.R	MISMATCH @0x24	0x25eb10	exact	
+0x25edf8	KPutsStandard	116	044_kanji.c	changed	small_edit	0x25dbb8	exact	main:src/game_c/044_kanji/KPutsStandard.c	MISMATCH @0x4	0x25ec28	exact	
+0x25ee70	KPutsInit	120	044_kanji.c	changed	small_edit	0x25dc50	exact	legacy:B/slot_B_kpinit@991111+as991111.G8.c.R+slot_B_kpinit_bindings	MISMATCH @0x4	0x25ec98	exact	
+0x25f560	KPutsVifTrans	1764	044_kanji.c	changed	small_edit	0x25e358	exact	main:src/game_c/044_kanji/KPutsVifTrans.c	MISMATCH @0x1c	0x25f388	exact	
+0x25fc48	KPutsTexPalInit	76	044_kanji.c	changed	small_edit	0x25ea98	exact	legacy:B/slot_B_palinit@991111+as991111.G8.c.R+slot_B_palinit_bindings	MISMATCH @0x4	0x25fa70	exact	
+0x25fcd0	KPutsReStart	272	044_kanji.c	changed	small_edit	0x25eb68	exact	legacy:B/slot_B_restart@991111+as991111.G0.c.R	MISMATCH @0x28	0x25faf0	exact	
+0x25fde0	KPutsPlAnimeSet	344	044_kanji.c	changed	small_edit	0x25ee40	exact	legacy:C/slot_C235@990721+as991111a.G8.c.R+slot_B_anime_bindings	MISMATCH @0x3c	0x25fc00	exact	
+0x25ff38	KPutsPlAnimeSet2	292	044_kanji.c	changed	moderate	0x25ef90	exact	legacy:B/slot_B_anime2@991111+as991111.G0.c.R	MISMATCH @0x4	0x25fd58	exact	
+0x260060	KPutsSeatCaution	168	044_kanji.c	changed	structural	0x25f0b0	exact	legacy:B/slot_B_seatcaution@991111+as991111.G0.c.R	MISMATCH @0x2	0x25fe78	exact	
+0x260108	KPutsSeatFade	120	044_kanji.c	changed	operand	0x25f158	exact	legacy:B/slot_B_seatfade@991111+as991111.G0.c.R	MISMATCH @0x8	0x25ff20	exact	
+0x260180	KPutsSeat	100	044_kanji.c	changed	structural	0x25f1d0	exact	main:src/game_c/044_kanji/KPutsSeat.c	MISMATCH @0x2	0x25ff98	exact	
+0x2601e8	KPutsSeatClear	112	044_kanji.c	changed	operand	0x25f230	exact	legacy:B/e1@991111+as991111.G8.c.R	MISMATCH @0x4	0x25fff8	exact	
+0x260258	KPutsSeatNoClear	116	044_kanji.c	changed	operand	0x25f2a0	exact	legacy:B/n1@991111+as991111.G8.c.R	MISMATCH @0x10	0x260068	exact	
+0x2602d0	KPutsSeatClearFast	120	044_kanji.c	changed	moderate	0x25f318	exact	legacy:B/slot_B_seatclearfast@991111+as991111.G0.c.R	MISMATCH @0x4	0x2600e0	exact	
+0x260348	KWindowSize	64	044_kanji.c	changed	structural	0x25f390	exact	legacy:B/slot_B_windowsize@991111+as991111.G8.c.R	MISMATCH @0x4	0x260160	exact	
+0x260388	KWindowMojiSize	52	044_kanji.c	changed	structural	0x25f400	exact	legacy:B/slot_B_windowsize@991111+as991111.G8.c.R	MISMATCH @0x4	0x2601a0	exact	
+0x2603c0	KWindowPos	48	044_kanji.c	changed	moderate	0x25f450	exact	legacy:B/slot_B_windowsize@991111+as991111.G8.c.R	MISMATCH @0x4	0x2601d0	exact	
+0x2603f0	KWindowMCol	40	044_kanji.c	changed	structural	0x25f4b0	exact	legacy:B/slot_B_kc@991111+as991111.G0.c.R	MISMATCH @0x2	0x260200	exact	
+0x260418	KWindowBCol	40	044_kanji.c	changed	structural	0x25f4d8	exact	legacy:B/slot_B_kc@991111+as991111.G0.c.R	MISMATCH @0x2	0x260228	exact	
+0x260440	KWindowFCol	40	044_kanji.c	changed	structural	0x25f500	exact	legacy:B/slot_B_kc@991111+as991111.G0.c.R	MISMATCH @0x2	0x260250	exact	
+0x260468	KWindowSetCentering	36	044_kanji.c	changed	small_edit	0x25f550	exact	legacy:B/slot_B_kc@991111+as991111.G0.c.R	MISMATCH @0x4	0x260278	exact	
+0x260490	KWindowSetMozaiku	24	044_kanji.c	changed	structural	0x25f570	exact	legacy:B/slot_B_kc@991111+as991111.G0.c.R	MISMATCH @0x2	0x260298	exact	
+0x2604a8	KWindowSetRetwy	36	044_kanji.c	changed	structural	0x25f590	exact	legacy:B/slot_B_kc@991111+as991111.G0.c.R	MISMATCH @0x2	0x2602b8	exact	
+0x2604d0	KWindowSetPuttype	72	044_kanji.c	changed	structural	0x25f5b0	exact	legacy:B/slot_B_windowextra@991111+as991111.G0.c.R	MISMATCH @0x8	0x2602d8	exact	
+0x260518	KPutsLeftFade	192	044_kanji.c	changed	moderate	0x25f5f0	exact	legacy:B/slot_B_leftfade@991111+as991111.G0.c.R	MISMATCH @0x4	0x260318	exact	
+0x2605d8	KPutsLoopChk	44	044_kanji.c	changed	structural	0x25f6a8	exact	legacy:B/slot_B_kc@991111+as991111.G0.c.R	MISMATCH @0x2	0x2603d8	exact	
+0x260608	KPutsLoopClear	188	044_kanji.c	changed	moderate	0x25f6d0	exact	legacy:B/lc1@990721+as991111.G8.c.R	MISMATCH @0x4	0x260400	exact	
+0x2606c8	KPutsPlconFChg	64	044_kanji.c	changed	operand	0x25f788	exact	legacy:B/slot_B_windowextra@991111+as991111.G0.c.R	MISMATCH @0x18	0x2604b8	exact	
+0x260708	KPuts3	140	044_kanji.c	changed	small_edit	0x25f7c0	exact	legacy:B/slot_B_kputs_more@991111+as991111.G8.c.R	MISMATCH @0x28	0x2604f8	exact	
+0x260798	KPuts2	112	044_kanji.c	changed	moderate	0x25f850	exact	main:src/game_c/044_kanji/KPuts2.c	MISMATCH @0x6	0x260580	exact	
+0x260878	KPutsVIFGTCopy	160	044_kanji.c	changed	small_edit	0x25fa40	exact	legacy:B/slot_B_vifcopy@990721+as991111.G0.c.R	MISMATCH @0xc	0x260660	exact	
+0x2609c0	KPutsPlconXYGet	192	044_kanji.c	changed	small_edit	0x25fbe0	exact	legacy:B/slot_B_xyget@991111+as991111.G8.c.R	MISMATCH @0x8	0x2608d0	exact	
+0x260af8	ToUpper	112	044_kanji.c	changed	structural	0x25fd18	exact	legacy:B/slot_B_windowextra@991111+as991111.G0.c.R	MISMATCH @0xc	0x260a08	exact	
+0x260be0	KPutsPlAlphaSet	292	044_kanji.c	changed	moderate	0x25fdb8	exact	legacy:B/slot_B_printalpha@991111+as991111.G0.c.R	MISMATCH @0x4	0x260aa8	exact	
+0x260d08	KPutsPlRGBSet	224	044_kanji.c	changed	moderate	0x25fed8	exact	legacy:B/slot_B_printrgb_v7@991111+as991111.G8.c.R	MISMATCH @0x4	0x260bd0	exact	
+0x260de8	KPutsSeatXYWHT	156	044_kanji.c	changed	operand	0x25ffb0	exact	main:src/game_c/044_kanji/KPutsSeatXYWHT.c	MISMATCH @0x8	0x260ca8	exact	
+0x260e88	KPutsPlMozaikuOnOff	68	044_kanji.c	changed	structural	0x260050	exact	legacy:C/slot_C07@991111+as991111.G8.c.R	MISMATCH @0x0	0x260d48	exact	
+0x260ed0	KPutsSspfSpace	64	044_kanji.c	changed	operand	0x2600f0	exact	legacy:C/slot_C07@991111+as991111.G8.c.R	MISMATCH @0x4	0x260dc0	exact	
+0x260f10	KPutsKspfSpace	64	044_kanji.c	changed	operand	0x260130	exact	legacy:C/slot_C07@991111+as991111.G8.c.R	MISMATCH @0x4	0x260e00	exact	
+0x260f50	KPutsPlconSpace	64	044_kanji.c	changed	operand	0x260170	exact	legacy:C/slot_C07@991111+as991111.G8.c.R	MISMATCH @0x4	0x260e40	exact	
+0x260f90	mojidumewx	160	044_kanji.c	us-only	structural			main:src/game_c/044_kanji/mojidumewx.c	todo	0x260e80	exact	
+0x2611f8	InitSnd	1004	045_msnd.c	changed	operand	0x260398	exact	main:src/game_c/045_msnd/InitSnd.c	MISMATCH @0x18c	0x2610b0	exact	
+0x267598	player_isolation_check_and_mes	908	046_situmes.c	changed	operand	0x266600	exact	main:src/game_c/046_situmes/player_isolation_check_and_mes.c	MISMATCH @0x118	0x267450	exact	
+0x267d38	scenario_load_stage_status	568	046_situmes.c	us-only	operand			main:src/game_c/046_situmes/scenario_load_stage_status.c	todo	0x267bf0	exact	
+0x269188	scenario_koroukan_allies	4336	046_situmes.c	changed	operand	0x267e98	exact	main:src/game_c/046_situmes/scenario_koroukan_allies.c	MISMATCH @0xf00	0x269040	exact	
+0x26aa48	scenario_kanto_allies	4780	046_situmes.c	changed	operand	0x269748	exact	main:src/game_c/046_situmes/scenario_kanto_allies.c	MISMATCH @0x1d8	0x26a900	exact	
+0x26cea0	scenario_chouhan_allies	4592	046_situmes.c	changed	small_edit	0x26bba8	exact	legacy:C/slot_C144@990721+as991111a.G8.c.R+slot_C144	MISMATCH @0x460	0x26cd58	exact	
+0x26e090	scenario_chouhan_enemy	4484	046_situmes.c	changed	small_edit	0x26cd90	exact	main:src/game_c/046_situmes/scenario_chouhan_enemy.c	MISMATCH @0x78e	0x26df50	exact	
+0x26f218	scenario_sekiheki_go	5320	046_situmes.c	changed	small_edit	0x26df18	exact	main:src/game_c/046_situmes/scenario_sekiheki_go.c	MISMATCH @0x1ac	0x26f0d8	exact	
+0x2706e0	scenario_sekiheki_gi	2412	046_situmes.c	changed	operand	0x26f3e8	exact	main:src/game_c/046_situmes/scenario_sekiheki_gi.c	MISMATCH @0xc0	0x2705a8	exact	
+0x271050	scenario_gappi_go	4676	046_situmes.c	changed	operand	0x26fd58	exact	main:src/game_c/046_situmes/scenario_gappi_go.c	MISMATCH @0x318	0x270f18	exact	
+0x272298	scenario_gappi_gi	3432	046_situmes.c	changed	operand	0x270fa0	exact	main:src/game_c/046_situmes/scenario_gappi_gi.c	MISMATCH @0x1b8	0x272160	exact	
+0x273000	scenario_iryou_go	4408	046_situmes.c	changed	operand	0x271d08	exact	legacy:F/slot_F162@990721+as991111.G8.c.R+slot_F162	MISMATCH @0x5ac	0x272ec8	exact	
+0x274138	scenario_iryou_shoku	4824	046_situmes.c	changed	operand	0x272e40	exact	main:src/game_c/046_situmes/scenario_iryou_shoku.c	MISMATCH @0x768	0x274000	exact	
+0x275410	scenario_gojougen_shoku	4328	046_situmes.c	changed	operand	0x274118	exact	main:src/game_c/046_situmes/scenario_gojougen_shoku.c	MISMATCH @0xd9c	0x2752d8	exact	
+0x2764f8	scenario_gojougen_gi	3076	046_situmes.c	changed	operand	0x275200	exact	main:src/game_c/046_situmes/scenario_gojougen_gi.c	MISMATCH @0x1dc	0x2763c0	exact	
+0x277258	check_game_end	476	046_situmes.c	changed	operand	0x275f60	exact	legacy:C/slot_C57@990721+as991111.G8.c.R	MISMATCH @0x184	0x277120	exact	
+0x277a98	OMakeMsgVifgt2	588	047_option.c	new	new				todo			
+0x277ce8	OMsg2Vifgt	900	047_option.c	changed	moderate	0x2767a0	exact	legacy:C/slot_C96@990721+as991111.G8.c.R+slot_C96	INVALID local section requires explicit binding: .rodata	0x277960	exact	
+0x278070	Ls5Make	728	047_option.c	changed	operand	0x276b20	exact	main:src/game_c/047_option/Ls5Make.c	MISMATCH @0x64	0x277ce0	exact	
+0x278348	Ls5MakeRGB	356	047_option.c	changed	operand	0x276df8	exact	main:src/game_c/047_option/Ls5MakeRGB.c	MISMATCH @0x44	0x277fb8	exact	
+0x2784b0	OBackMake	2208	047_option.c	changed	small_edit	0x276f60	exact	main:src/game_c/047_option/OBackMake.c	INVALID local section requires explicit binding: .rodata	0x278120	exact	
+0x278d50	OptionVifTrans	548	047_option.c	changed	small_edit	0x277808	exact	legacy:C/slot_C97@990721+as991111.G8.c.R	MISMATCH @0x4	0x2789c8	exact	
+0x278f78	OptionAnimeBackElastic	1148	047_option.c	changed	small_edit	0x277a30	exact	main:src/game_c/047_option/OptionAnimeBackElastic.c	MISMATCH @0x8	0x278bf0	exact	
+0x279a48	OptionAnimeCommandMsg	340	047_option.c	changed	operand	0x278500	exact	legacy:D/slot_D93@990721+as991111.G8.c.R+slot_D92	MISMATCH @0x24	0x2796c0	exact	
+0x279ba0	OCommandMsgSetAnime	724	047_option.c	changed	moderate	0x278658	exact	main:src/game_c/047_option/OCommandMsgSetAnime.c	MISMATCH @0xc	0x279818	exact	
+0x279e78	OptionSetAnimeCommandFade	692	047_option.c	changed	small_edit	0x278930	exact	main:src/game_c/047_option/OptionSetAnimeCommandFade.c	MISMATCH @0x3c	0x279af0	exact	
+0x27a130	OptionGrpRead	480	047_option.c	changed	moderate	0x278bf0	exact	legacy:C/slot_C187@990721+as991111a.G8.c.R+slot_C87	MISMATCH @0x4	0x279db0	exact	
+0x27a310	OCommandMsgSetPosMcps2	364	047_option.c	changed	structural	0x278de0	exact	main:src/game_c/047_option/OCommandMsgSetPosMcps2.c	MISMATCH @0x5	0x279fa0	exact	
+0x27a480	OCommandMsgSetPos	372	047_option.c	changed	small_edit	0x278f50	exact	main:src/game_c/047_option/OCommandMsgSetPos.c	MISMATCH @0x28	0x27a110	exact	
+0x27a5f8	OCommandKageMake	556	047_option.c	changed	small_edit	0x2790c8	exact	main:src/game_c/047_option/OCommandKageMake.c	MISMATCH @0xc	0x27a288	exact	
+0x27a828	OBGMTestKPutsEria	176	047_option.c	changed	small_edit	0x279300	exact	legacy:D/slot_D616@991111+as991111.G8.c.R	MISMATCH @0xc	0x27a4c0	exact	
+0x27a8d8	OBGMTestPlayingKPuts	560	047_option.c	changed	small_edit	0x279400	exact	legacy:C/slot_C101@990721+as991111.G8.c.R+slot_C101	INVALID local section requires explicit binding: .rodata	0x27a578	exact	
+0x27ab08	OCommandMsgOnOff	3572	047_option.c	changed	small_edit	0x279638	exact	main:src/game_c/047_option/OCommandMsgOnOff.c	INVALID local section requires explicit binding: .rodata	0x27a7b0	exact	
+0x27b900	OptionCommandChenger	768	047_option.c	changed	moderate	0x27a440	exact	main:src/game_c/047_option/OptionCommandChenger.c	MISMATCH @0x6	0x27b5b8	exact	
+0x27bc00	OptionOcInit	272	047_option.c	changed	moderate	0x27a760	exact	main:src/game_c/047_option/OptionOcInit.c	MISMATCH @0x4	0x27b8d8	exact	
+0x27bd10	OptionInit	2112	047_option.c	changed	small_edit	0x27a878	exact	main:src/game_c/047_option/OptionInit.c	MISMATCH @0x3c	0x27b9f0	exact	
+0x27c550	OptionEnd	160	047_option.c	changed	small_edit	0x27b0c8	exact	legacy:D/slot_D89@990721+as991111.G8.c.R	MISMATCH @0x3c	0x27c240	exact	
+0x27c5f0	OptionDefaultSound	212	047_option.c	changed	small_edit	0x27b178	exact	legacy:C/slot_C20@991111+as991111.G8.c.R	MISMATCH @0xc	0x27c2e8	exact	
+0x27c6c8	OptionAdviceStandard	76	047_option.c	changed	moderate	0x27b258	exact	legacy:C/slot_C09@991111+as991111.G8.c.R	MISMATCH @0x12	0x27c3c8	exact	
+0x27c718	OptionAdviceOnOff	344	047_option.c	changed	moderate	0x27b2a8	exact	main:src/game_c/047_option/OptionAdviceOnOff.c	MISMATCH @0xc	0x27c418	exact	
+0x27c870	OptionGcXYGet	352	047_option.c	changed	operand	0x27b418	exact	main:src/game_c/047_option/OptionGcXYGet.c	MISMATCH @0x10	0x27c588	exact	
+0x27c9d0	OptionCsr1Put	408	047_option.c	changed	moderate	0x27b578	exact	main:src/game_c/047_option/OptionCsr1Put.c	MISMATCH @0x2	0x27c6e8	exact	
+0x27cb68	OptionCsr23Put	720	047_option.c	changed	small_edit	0x27b718	exact	main:src/game_c/047_option/OptionCsr23Put.c	MISMATCH @0x2	0x27c888	exact	
+0x27ce38	OptionCsr23FreePut	524	047_option.c	changed	small_edit	0x27b9e8	exact	main:src/game_c/047_option/OptionCsr23FreePut.c	MISMATCH @0x4	0x27cb58	exact	
+0x27d170	OModelPut	100	047_option.c	changed	operand	0x27bd28	exact	legacy:C/slot_C10@991111+as991111.G8.c.R	MISMATCH @0xc	0x27ce98	exact	
+0x27d1d8	OptionEditInit	824	047_option.c	changed	moderate	0x27bd90	exact	main:src/game_c/047_option/OptionEditInit.c	INVALID local section requires explicit binding: .lit4	0x27cf00	exact	
+0x27d510	OptionEditEnd	852	047_option.c	changed	moderate	0x27c0e0	exact	main:src/game_c/047_option/OptionEditEnd.c	INVALID local section requires explicit binding: .lit4	0x27d250	exact	
+0x27d8e8	OptionEditMessagePut	268	047_option.c	changed	moderate	0x27c4c8	exact	main:src/game_c/047_option/OptionEditMessagePut.c	MISMATCH @0x8	0x27d638	exact	
+0x27d9f8	OptionEditAnimeSub	352	047_option.c	changed	moderate	0x27c5e0	exact	main:src/game_c/047_option/OptionEditAnimeSub.c	MISMATCH @0x28	0x27d750	exact	
+0x27db58	OptionEditAnime	752	047_option.c	changed	moderate	0x27c748	exact-macro	main:src/game_c/047_option/OptionEditAnime.c	MISMATCH @0x0	0x27d8b8	exact-macro	
+0x27de48	OptionEditInputSub1	320	047_option.c	changed	small_edit	0x27ca68	exact	main:src/game_c/047_option/OptionEditInputSub1.c	MISMATCH @0x4	0x27dbd8	exact	
+0x27df88	OptionEditInputSub2	284	047_option.c	changed	small_edit	0x27cbc8	exact	legacy:D/slot_D614@991111+as991111.G8.c.fno-gcse.R	MISMATCH @0x4	0x27dd38	exact	
+0x27e0a8	OptionEditSubWindow	452	047_option.c	changed	moderate	0x27cd08	exact	legacy:C/slot_C49@990721+as991111.G8.c.R	MISMATCH @0x8	0x27de78	exact	
+0x27e270	OptionEditInput	1052	047_option.c	changed	moderate	0x27cee0	exact	main:src/game_c/047_option/OptionEditInput.c	MISMATCH @0x8	0x27e048	exact	
+0x27e690	OptionEditLoop	368	047_option.c	changed	moderate	0x27d328	exact	main:src/game_c/047_option/OptionEditLoop.c	MISMATCH @0x4	0x27e490	exact	
+0x27e800	ORecordKPutsEria	260	047_option.c	changed	operand	0x27d4a0	exact	legacy:D/slot_D64@990721+as991111.G8.c.R+slot_D63	INVALID unbound reference symbol/address: recordColumn63	0x27e608	exact	
+0x27e908	ORecordKPuts	1860	047_option.c	changed	operand	0x27d578	exact	main:src/game_c/047_option/ORecordKPuts.c	INVALID local section requires explicit binding: .sdata	0x27e710	exact	
+0x27f050	OptionRecordsInit	836	047_option.c	changed	moderate	0x27da38	exact	main:src/game_c/047_option/OptionRecordsInit.c	MISMATCH @0x0	0x27ee58	exact	
+0x27f398	OptionRecordEnd	720	047_option.c	changed	moderate	0x27dd78	exact	main:src/game_c/047_option/OptionRecordEnd.c	MISMATCH @0x1c	0x27f1c8	exact	
+0x27f668	OptionRecordCommonPut	1172	047_option.c	changed	moderate	0x27e058	exact	main:src/game_c/047_option/OptionRecordCommonPut.c	MISMATCH @0x38	0x27f4a8	exact	
+0x27fb00	OptionRecordInput	396	047_option.c	changed	moderate	0x27e508	exact	legacy:D/slot_D624@990721+as991111.G8.c.R	MISMATCH @0x4	0x27f958	exact	
+0x27fc90	OptionRecordsLoop	724	047_option.c	changed	moderate	0x27e6b0	exact	main:src/game_c/047_option/OptionRecordsLoop.c	MISMATCH @0x38	0x27faf0	exact	
+0x27ff68	OptionScreenAdjustInit	1140	047_option.c	changed	moderate	0x27e988	exact	main:src/game_c/047_option/OptionScreenAdjustInit.c	INVALID local section requires explicit binding: .rodata	0x27fde8	exact	
+0x2803e0	OptionScreenAdjustEnd	988	047_option.c	changed	small_edit	0x27ee18	exact	main:src/game_c/047_option/OptionScreenAdjustEnd.c	MISMATCH @0xc	0x280278	exact	
+0x2807c0	OptionScreenAdjustCommonPut	32	047_option.c	changed	structural	0x27f208	exact	legacy:C/slot_C04@991111+as991111.G8.c.R	MISMATCH @0x2	0x280668	exact	
+0x2807e0	OptionScreenAdjustInput	520	047_option.c	changed	moderate	0x27f230	exact	legacy:D/slot_D625@990721+as991111.G8.c.R	MISMATCH @0x0	0x280690	exact	
+0x2809e8	OptionScreenAdjustLoop	256	047_option.c	changed	moderate	0x27f458	exact	main:src/game_c/047_option/OptionScreenAdjustLoop.c	MISMATCH @0x4	0x2808a0	exact	
+0x2811a8	OptionPlayStart	424	047_option.c	changed	small_edit	0x27fc20	exact	main:src/game_c/047_option/OptionPlayStart.c	MISMATCH @0x1c	0x281068	exact	
+0x2813a8	OptionOpEdInitAnime	784	047_option.c	changed	small_edit	0x27fe30	exact	main:src/game_c/047_option/OptionOpEdInitAnime.c	MISMATCH @0x18	0x281278	exact	
+0x2816b8	OptionOpEdKPuts	628	047_option.c	changed	moderate	0x280150	exact	legacy:C/slot_C90@990721+as991111.G8.c.R	MISMATCH @0xc	0x281598	exact	
+0x281930	OptionOpEdSelKaoPut	388	047_option.c	changed	operand	0x280388	exact	main:src/game_c/047_option/OptionOpEdSelKaoPut.c	MISMATCH @0x0	0x2817d0	exact	
+0x281ab8	OptionOpEdExtKaoFade	324	047_option.c	changed	moderate	0x280510	exact	main:src/game_c/047_option/OptionOpEdExtKaoFade.c	MISMATCH @0x0	0x281958	exact	
+0x281c00	OptionOpEdCommonPut	2248	047_option.c	changed	moderate	0x280660	exact	main:src/game_c/047_option/OptionOpEdCommonPut.c	MISMATCH @0xc	0x281aa8	exact	
+0x2824c8	OptionOpEdKaoChg	852	047_option.c	changed	moderate	0x280f58	exact	main:src/game_c/047_option/OptionOpEdKaoChg.c	MISMATCH @0x2	0x2823a0	exact	
+0x282820	OptionEditPlayStart	328	047_option.c	changed	small_edit	0x2812d0	exact	main:src/game_c/047_option/OptionEditPlayStart.c	MISMATCH @0x1c	0x282718	exact	
+0x282968	OptionEditPlayLoop	1088	047_option.c	changed	moderate	0x281428	exact	main:src/game_c/047_option/OptionEditPlayLoop.c	MISMATCH @0xc	0x282870	exact	
+0x282da8	scene_move	548	047_option.c	changed	moderate	0x281880	exact	legacy:C/slot_C51@990721+as991111.G8.c.R+slot_C51	INVALID local section requires explicit binding: .rodata	0x282cc8	exact	
+0x282fd0	possel_move	420	047_option.c	changed	small_edit	0x281ac8	exact	legacy:C/slot_C50@990721+as991111.G8.c.R	MISMATCH @0x4	0x282f10	exact	
+0x283178	chrsel_move	232	047_option.c	changed	small_edit	0x281c80	exact	legacy:D/slot_D67@990721+as991111.G8.c.R	MISMATCH @0x4	0x2830c8	exact	
+0x283260	OptionOpEdInput	1084	047_option.c	changed	small_edit	0x281d78	exact	legacy:D/slot_D626@990721+as991111.G8.c.R	MISMATCH @0x4	0x2831c0	exact	
+0x2836a0	OptionOpEdInit	1472	047_option.c	changed	moderate	0x2821b8	exact	main:src/game_c/047_option/OptionOpEdInit.c	MISMATCH @0x4	0x283608	exact	
+0x283c60	OptionOpEdEnd	1152	047_option.c	changed	moderate	0x2827a0	exact	main:src/game_c/047_option/OptionOpEdEnd.c	MISMATCH @0x8	0x283bf0	exact	
+0x2840e0	OptionOpEdLoop	328	047_option.c	changed	small_edit	0x282c38	exact	main:src/game_c/047_option/OptionOpEdLoop.c	MISMATCH @0x8	0x284088	exact	
+0x284228	OptionSpecialCommand	456	047_option.c	changed	small_edit	0x282d88	exact	legacy:C/slot_C46@991111+as991111.G8.c.R+slot_C46	MISMATCH @0x14	0x2841d8	exact	
+0x2843f0	OptionSpecialCommand2	392	047_option.c	changed	small_edit	0x282f58	exact	legacy:D/slot_D82@990721+as991111.G8.c.R+slot_D81	MISMATCH @0x1c	0x2843a8	exact	
+0x284578	OptionMainInput	1292	047_option.c	changed	moderate	0x2830e8	exact	main:src/game_c/047_option/OptionMainInput.c	MISMATCH @0x2	0x284538	exact	
+0x284a88	OptionLoop	392	047_option.c	changed	moderate	0x2835f8	exact	main:src/game_c/047_option/OptionLoop.c	MISMATCH @0xc	0x284a50	exact	
+0x284d70	OptionMCardCommonPut	148	047_option.c	changed	moderate	0x2838f0	exact	legacy:C/slot_C20@991111+as991111.G8.c.R	MISMATCH @0x8	0x284d48	exact	
+0x284f50	OptionMCardLoop	264	047_option.c	changed	moderate	0x283ad0	exact	legacy:B/slot_B_mcardloop@990721+as991111a.G8.c.R	MISMATCH @0x4	0x284f28	exact	
+0x285320	OptionMCardInit	88	047_option.c	changed	operand	0x283e98	exact	legacy:C/slot_C05@990721+as991111a.G8.c.R	MISMATCH @0x3c	0x2852f8	exact	
+0x285378	Optionsec_read	32	047_option.c	changed	operand	0x283ee8	exact	legacy:C/slot_C04@991111+as991111.G8.c.R	MISMATCH @0x4	0x285350	exact	
+0x285398	set_evrob	284	048_event.c	changed	moderate	0x283f08	exact	main:src/game_c/048_event/set_evrob.c	MISMATCH @0x8	0x285370	exact	
+0x2857e0	_SetEvScheduler	5264	048_event.c	changed	small_edit	0x284318	exact-macro	main:src/game_c/048_event/_SetEvScheduler.c	INVALID local section requires explicit binding: .rodata	0x285780	exact-macro	
+0x287730	MoveItem	576	049_item.c	changed	small_edit	0x286200	exact-macro	main:src/game_c/049_item/MoveItem.c	INVALID LITERAL bytes differ from bound original data	0x287680	exact-macro	
+0x287ae8	DrawItem	596	049_item.c	changed	operand	0x2865c0	exact	main:src/game_c/049_item/DrawItem.c	MISMATCH @0x1b4	0x287a40	exact	
+0x287dd0	InitItem	268	049_item.c	changed	operand	0x2868a8	exact-macro	main:src/game_c/049_item/InitItem.c	MISMATCH @0x4	0x287d28	exact-macro	
+0x288160	ItemResultSaveGame	152	049_item.c	us-only	operand			main:src/game_c/049_item/ItemResultSaveGame.c	todo	0x2880b8	exact	
+0x2881f8	Mc2InitData	232	050_memcard.c	changed	moderate	0x286c38	exact	main:src/game_c/050_memcard/Mc2InitData.c	MISMATCH @0x82	0x288150	exact	
+0x289a68	Mc2ExtIcoMakeWrite	416	050_memcard.c	changed	operand	0x288470	exact	legacy:C/slot_C28@990721+as991111.G8.c.R	MISMATCH @0x6c	0x2899c0	exact	
+0x28a100	Mc2ExtIcoMakeWrite2048	860	050_memcard.c	us-only	operand				todo	0x28a058	todo	
+0x28ae98	Mc2ExtGameMakeWrite2048	932	050_memcard.c	us-only	operand				todo	0x28adf0	todo	
+0x28cc90	Mc2ExtGameMakeWrite2_2048	952	050_memcard.c	us-only	operand				todo	0x28cbe8	todo	
+0x28f3f8	MMcSaveIco0	224	050_memcard.c	changed	operand	0x28d508	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x28f350	exact	
+0x28f4d8	MMcSaveIco2	224	050_memcard.c	changed	operand	0x28d670	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x28f430	exact	
+0x290458	MusouMCardGameStartInit	204	050_memcard.c	changed	small_edit	0x28c048	exact	legacy:C/slot_C297@990721+as991111a.G8.c.R	MISMATCH @0x88	0x2903b0	exact	
+0x290528	MusouMCardGameStartKakunin	712	050_memcard.c	changed	small_edit	0x28c100	exact	main:src/game_c/050_memcard/MusouMCardGameStartKakunin.c	INVALID local section requires explicit binding: .rodata	0x290478	exact	
+0x290a60	MCardInitGame	204	050_memcard.c	changed	small_edit	0x28db18	exact	legacy:C/slot_C297@990721+as991111a.G8.c.R	MISMATCH @0x88	0x2909a0	exact	
+0x290b30	MCardInitGame2048	220	050_memcard.c	us-only	small_edit			main:src/game_c/050_memcard/MCardInitGame2048.c	todo	0x290a68	exact	
+0x290c10	MusouLoadPMake	1380	050_memcard.c	changed	operand	0x28c628	exact	legacy:E/slot_E300@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .rodata	0x290b40	exact	
+0x291550	control_cont_proc	1380	050_memcard.c	us-only	small_edit			main:src/game_c/050_memcard/control_cont_proc.c	todo	0x291480	exact	
+0x291e90	MusouMCardKPutsEria	136	050_memcard.c	changed	moderate	0x28cf28	exact	main:src/game_c/050_memcard/MusouMCardKPutsEria.c	MISMATCH @0x54	0x291d58	exact	
+0x292558	MMcSaveGame0	220	050_memcard.c	changed	operand	0x28d7d0	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x292420	exact	
+0x2926e8	MMcSaveGame2	220	050_memcard.c	changed	operand	0x28d928	exact	legacy:C/slot_C13@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .rodata	0x2925b0	exact	
+0x292870	MMcSave2Game0	220	050_memcard.c	us-only	operand			main:src/game_c/050_memcard/MMcSave2Game0.c	todo	0x292738	exact	
+0x292a00	MMcSave2Game2	220	050_memcard.c	us-only	operand			main:src/game_c/050_memcard/MMcSave2Game2.c	todo	0x2928c8	exact	
+0x292ce0	MCardEndGame	188	050_memcard.c	changed	small_edit	0x28dc80	exact	main:src/game_c/050_memcard/MCardEndGame.c	MISMATCH @0x2c	0x292ba8	exact	
+0x293250	InpYNKPutsEria	184	051_inpyn.c	changed	operand	0x28e1e0	exact	legacy:C/slot_C16@991111+as991111.G8.c.R	MISMATCH @0x30	0x293110	exact	
+0x2952f8	load_farscene	308	052_farscene.c	changed	operand	0x290288	exact	legacy:E/slot_E115@990721+as991111.G8.c.R+slot_E115	MISMATCH	0x2951b8	exact	
+0x295560	still_gtmake	468	053_ending.c	changed	operand	0x2904f0	exact	main:src/game_c/053_ending/still_gtmake.c	MISMATCH @0x84	0x295420	exact	
+0x295738	still_anime	516	053_ending.c	changed	operand	0x2906c8	exact	main:src/game_c/053_ending/still_anime.c	MISMATCH @0x7c	0x2955f8	exact	
+0x295940	StillControl	356	053_ending.c	changed	operand	0x290a10	exact	legacy:E/slot_E126@990721+as991111.G8.c.R	MISMATCH @0x4	0x295800	exact	
+0x295aa8	MojiControl	536	053_ending.c	changed	operand	0x290b78	exact	legacy:E/slot_E162@990721+as991111.G8.c.R+slot_E162	MISMATCH @0x58	0x295968	exact	
+0x295cc0	ending_funccall	376	053_ending.c	changed	operand	0x290da8	exact	legacy:E/slot_E125@990721+as991111.G8.c.R	MISMATCH @0x4	0x295b80	exact	
+0x295e38	still_load	364	053_ending.c	changed	operand	0x290ef8	exact	main:src/game_c/053_ending/still_load.c	MISMATCH @0x4c	0x295cf8	exact	
+0x295fa8	EndingPreMsgMake_Soukatsu	888	053_ending.c	changed	operand	0x292d08	exact	legacy:C/slot_C149@990721+as991111a.G8.c.R+slot_C125	INVALID local section requires explicit binding: .rodata	0x295e68	exact	
+0x296320	EndingPreMsgMake	912	053_ending.c	changed	operand	0x293038	exact	main:src/game_c/053_ending/EndingPreMsgMake.c	INVALID local section requires explicit binding: .sdata	0x2961e0	exact	
+0x2968f8	EnidingInit	292	053_ending.c	changed	operand	0x2935a8	exact	legacy:E/slot_E128@990721+as991111a.G8.c.R	MISMATCH @0xbc	0x2967b8	exact	
+0x296aa8	KLMake	456	053_ending.c	changed	operand	0x293770	exact	main:src/game_c/053_ending/KLMake.c	MISMATCH @0x68	0x296968	exact	
+0x296d50	KoeiLogo	712	053_ending.c	changed	operand	0x293a18	exact	main:src/game_c/053_ending/KoeiLogo.c	MISMATCH @0x4	0x296c10	exact	
+0x297018	ending_main	248	053_ending.c	changed	operand	0x293ce0	exact	legacy:E/slot_E124@991111+as991111.G8.c.R	MISMATCH @0x90	0x296ed8	exact	
+0x297110	still_anime_set	188	053_ending.c	changed	operand	0x293dd8	exact	legacy:E/slot_E105@990721+as991111.G8.c.R	MISMATCH @0x5c	0x296fd0	exact	
+0x2972f8	kiri_move	448	054_charsel.c	changed	small_edit	0x293fc0	exact	main:src/game_c/054_charsel/kiri_move.c	MISMATCH @0x50	0x2971b8	exact	
+0x2974b8	init_stagesel	2496	054_charsel.c	changed	moderate	0x294180	exact	main:src/game_c/054_charsel/init_stagesel.c	MISMATCH @0x0	0x297378	exact	
+0x298060	set_stagesel	1608	054_charsel.c	changed	moderate	0x294d00	exact	main:src/game_c/054_charsel/set_stagesel.c	MISMATCH @0x0	0x297ef8	exact	
+0x299228	init_charsel	1980	054_charsel.c	changed	small_edit	0x295ec8	exact-macro	main:src/game_c/054_charsel/init_charsel.c	INVALID local section requires explicit binding: .lit4	0x2990b0	exact-macro	
+0x299d40	set_charsel	2592	054_charsel.c	changed	small_edit	0x2969c0	exact-macro	main:src/game_c/054_charsel/set_charsel.c	INVALID local section requires explicit binding: .sdata	0x299ba8	exact-macro	
+0x29b370	InitWeaponTexture	340	055_weapon.c	changed	operand	0x297fc8	exact	main:src/game_c/055_weapon/InitWeaponTexture.c	MISMATCH @0x74	0x29b1b8	exact	
+0x29b5d8	InitAimingTarget	448	055_weapon.c	changed	operand	0x298230	exact	legacy:E/slot_E223@990721+as991111a.G8.c.R+slot_E223	INVALID local section requires explicit binding: .lit4	0x29b420	exact	
+0x29bb18	msPlayMovie	388	057_movie.c	changed	operand	0x298770	exact	legacy:E/slot_E133@990721+as991111.G8.c.R	MISMATCH @0x14	0x29b960	exact	
+0x29c208	SetFallenMobj	948	058_mobcon.c	changed	operand	0x298e60	exact-macro	main:src/game_c/058_mobcon/SetFallenMobj.c	INVALID LITERAL bytes differ from bound original data	0x29c050	exact-macro	
+0x29cf88	BobjCont	1568	058_mobcon.c	changed	operand	0x299be0	exact-macro	main:src/game_c/058_mobcon/BobjCont.c	MISMATCH @0x598	0x29cdd0	exact-macro	
+0x29d5a8	InitMobjData	760	058_mobcon.c	changed	operand	0x29a200	exact-macro	main:src/game_c/058_mobcon/InitMobjData.c	MISMATCH @0xa4	0x29d3f0	exact-macro	
+0x29dde8	SetRevolvingDoorCW	36	058_mobcon.c	changed	operand	0x29aa40	exact	legacy:A/slot_A260@990721+as991111a.G8.c.R+slot_A260_bindings	INVALID LITERAL bytes differ from bound original data	0x29dc30	exact	
+0x29de10	SetRevolvingDoorCC	36	058_mobcon.c	changed	operand	0x29aa68	exact	legacy:A/slot_A260@990721+as991111a.G8.c.R+slot_A260_bindings	INVALID LITERAL bytes differ from bound original data	0x29dc58	exact	
+0x29de38	SetSlidingDoorH	40	058_mobcon.c	changed	operand	0x29aa90	exact	legacy:A/slot_A260@990721+as991111a.G8.c.R+slot_A201_bindings	MISMATCH @0x18	0x29dc80	exact	
+0x29dee8	SetBridge	120	058_mobcon.c	changed	operand	0x29ab40	exact	legacy:D/slot_D58@990721+as991111.G8.c.R+slot_D58	INVALID LITERAL bytes differ from bound original data	0x29dd30	exact	
+0x29df60	SetUpDownMobj	248	058_mobcon.c	changed	operand	0x29abb8	exact-macro	main:src/game_c/058_mobcon/SetUpDownMobj.c	INVALID LITERAL bytes differ from bound original data	0x29dda8	exact-macro	
+0x29e0e8	SetMovingPre	48	058_mobcon.c	changed	operand	0x29ad40	exact	legacy:D/slot_D02@991111+as991111.G0.c	MISMATCH @0xc	0x29df30	exact	
+0x29e740	g_ReadEventCommonData	392	059_evefunc.c	changed	operand	0x29b388	exact	legacy:E/slot_E201@990721+as991111a.G8.c.R	MISMATCH @0x158	0x29e588	exact	
+0x29eb38	g_GetEventDataPtr	280	059_evefunc.c	changed	small_edit	0x29b780	exact	legacy:E/slot_E116@991111+as991111.G8.c.R	MISMATCH @0xc	0x29e980	exact	
+0x29ede8	g_InitEventData	588	059_evefunc.c	changed	operand	0x29ba30	exact	legacy:E/slot_E170@990721+as991111a.G8.c.R	MISMATCH @0x38	0x29ec30	exact	
+0x2a0df8	g_EventRunArc	380	059_evefunc.c	changed	small_edit	0x29da40	exact-macro	main:src/game_c/059_evefunc/g_EventRunArc.c	INVALID local section requires explicit binding: .lit4	0x2a0c40	exact-macro	
+0x2a1cb0	g_EventInitCinemaScope	480	059_evefunc.c	changed	operand	0x29e900	exact	main:src/game_c/059_evefunc/g_EventInitCinemaScope.c	MISMATCH @0x104	0x2a1b00	exact	
+0x2a1e90	g_EventSetCinemaScope	304	059_evefunc.c	changed	operand	0x29eae0	exact	main:src/game_c/059_evefunc/g_EventSetCinemaScope.c	MISMATCH @0x54	0x2a1ce0	exact	
+0x2a1fc0	g_SetEventSuper	496	059_evefunc.c	changed	operand	0x29ec10	exact	main:src/game_c/059_evefunc/g_SetEventSuper.c	MISMATCH @0x180	0x2a1e10	exact	
+0x2a21b0	g_SetEventName	300	059_evefunc.c	changed	operand	0x29ee10	exact	main:src/game_c/059_evefunc/g_SetEventName.c	MISMATCH @0xec	0x2a2000	exact	
+0x2a2320	g_ReadEventMessageData	68	059_evefunc.c	changed	operand	0x29f0a8	exact	legacy:D/slot_D27@990721+as991111.G8.c.R	MISMATCH @0x4	0x2a2170	exact	
+0x2a2c80	g_SetEventNameDynamic	244	059_evefunc.c	changed	operand	0x29ef58	exact	main:src/game_c/059_evefunc/g_SetEventNameDynamic.c	MISMATCH @0xb4	0x2a2ad0	exact	
+0x2a3000	briefing_se	52	060_briefing.c	changed	operand	0x29fc90	exact	legacy:D/slot_D27@990721+as991111.G8.c.R	MISMATCH @0x8	0x2a2e50	exact	
+0x2a32b8	g_kPutNum	468	060_briefing.c	changed	operand	0x29ff48	exact	main:src/game_c/060_briefing/g_kPutNum.c	INVALID local section requires explicit binding: .sdata.number_fmt (number_fmt: local static in unsupported section .sdata.number_fmt)	0x2a3108	exact	
+0x2a3810	g_make_mode_moji_vifgt	320	060_briefing.c	changed	moderate	0x2a0620	exact	legacy:E/slot_E146@990721+as991111.G8.c.R	MISMATCH @0x0	0x2a3660	exact	
+0x2a3fc0	g_init_briefing_back	264	060_briefing.c	changed	operand	0x2a0de0	exact	main:src/game_c/060_briefing/g_init_briefing_back.c	MISMATCH @0x8c	0x2a3e20	exact	
+0x2a40e0	get_jh_id	352	060_briefing.c	changed	operand	0x2a0f00	exact	main:src/game_c/060_briefing/get_jh_id.c	MISMATCH @0x38	0x2a3f40	exact	
+0x2a4240	set_objalpha	432	060_briefing.c	changed	operand	0x2a1060	exact	main:src/game_c/060_briefing/set_objalpha.c	MISMATCH @0x54	0x2a40a0	exact	
+0x2a43f0	set_briefing_model	868	060_briefing.c	changed	operand	0x2a1210	exact-macro	main:src/game_c/060_briefing/set_briefing_model.c	MISMATCH @0xa8	0x2a4250	exact-macro	
+0x2a4758	Bri_init	7200	060_briefing.c	changed	operand	0x2a1578	exact-macro	main:src/game_c/060_briefing/Bri_init.c	MISMATCH @0x5c	0x2a45b8	exact-macro	
+0x2a6378	set_seigenjikan	1548	060_briefing.c	changed	moderate	0x2a32b0	exact	legacy:E/slot_E208@990721+as991111a.G8.c.R	MISMATCH @0x11	0x2a61d8	exact	
+0x2a6988	set_menu_VS	1712	060_briefing.c	changed	operand	0x2a3870	exact	main:src/game_c/060_briefing/set_menu_VS.c	MISMATCH @0x168	0x2a67f0	exact	
+0x2a7038	set_menu_moji	1376	060_briefing.c	changed	operand	0x2a3ed8	exact	legacy:E/slot_E204@990721+as991111a.G8.c.R	MISMATCH @0x30	0x2a6ea0	exact	
+0x2a75b8	set_etc_moji	2040	060_briefing.c	changed	operand	0x2a4428	exact	legacy:A/slot_A203@990721+as991111a.G8.c.R+slot_A203_bindings	INVALID local section requires explicit binding: .strings.eof_text (eof_text: local static in unsupported section .strings.eof_text)	0x2a7420	exact	
+0x2a7db0	set_sh_moji	2128	060_briefing.c	changed	operand	0x2a4bd8	exact	main:src/game_c/060_briefing/set_sh_moji.c	INVALID local section requires explicit binding: .sdata.eof (eof_str385: local static in unsupported section .sdata.eof)	0x2a7c18	exact	
+0x2a8bb8	set_j_syo	424	060_briefing.c	changed	operand	0x2a5950	exact	main:src/game_c/060_briefing/set_j_syo.c	MISMATCH @0x68	0x2a8a20	exact	
+0x2a8d60	set_j_bu	884	060_briefing.c	changed	operand	0x2a5af0	exact	main:src/game_c/060_briefing/set_j_bu.c	MISMATCH @0x50	0x2a8bc8	exact	
+0x2a90d8	set_jr_moji	1340	060_briefing.c	changed	operand	0x2a5ef8	exact	main:src/game_c/060_briefing/set_jr_moji.c	MISMATCH @0x30	0x2a8f40	exact	
+0x2a9618	set_butaijyoho	1760	060_briefing.c	changed	operand	0x2a6280	exact	legacy:A/slot_A204@990721+as991111a.G8.c.R	INVALID local section requires explicit binding: .strings.space_str (space_str: local static in unsupported section .strings.space_str)	0x2a9480	exact	
+0x2a9cf8	moving_cut_disposal	212	060_briefing.c	us-only	structural			main:src/game_c/060_briefing/moving_cut_disposal.c	todo	0x2a9b60	exact	
+0x2a9dd0	Bri_set	4468	060_briefing.c	changed	operand	0x2a68b0	exact	main:src/game_c/060_briefing/Bri_set.c	MISMATCH @0x1d8	0x2a9c30	exact	
+0x2aaf48	Bri_draw	704	060_briefing.c	changed	operand	0x2a7a20	exact	main:src/game_c/060_briefing/Bri_draw.c	MISMATCH @0xc0	0x2aada8	exact	
+0x2ab208	Bri_fade_loop	420	060_briefing.c	changed	operand	0x2a7ce0	exact	legacy:E/slot_E199@990721+as991111.G8.c.R	MISMATCH @0xe0	0x2ab068	exact	
+0x2ab3b0	set_BriLoopMoji	580	060_briefing.c	changed	operand	0x2a7e88	exact	main:src/game_c/060_briefing/set_BriLoopMoji.c	INVALID local section requires explicit binding: .rodata	0x2ab210	exact	
+0x2ab5f8	Bri_main	7980	060_briefing.c	changed	operand	0x2a8070	exact-macro	main:src/game_c/060_briefing/Bri_main.c	INVALID local section requires explicit binding: .rodata	0x2ab458	exact-macro	
+0x2ad528	g_Briefing	300	060_briefing.c	changed	small_edit	0x2a9928	exact	legacy:E/slot_E143@991111+as991111.G8.c.R	MISMATCH @0x28	0x2ad388	exact	
+0x2ad818	g_make_moji_vifgt2	308	060_briefing.c	new	new				todo			
+0x2ae160	g_kPutsLoop	56	060_briefing.c	changed	operand	0x2aa3a8	exact	main:src/game_c/060_briefing/g_kPutsLoop.c	MISMATCH @0x14	0x2ade78	exact	
+0x2aedf0	g_sonken_strcpy	240	060_briefing.c	changed	operand	0x2ab090	exact	legacy:E/slot_E220@990721+as991111a.G8.c.R+slot_A203_bindings	INVALID local section requires explicit binding: .rodata (sonkenJr_str: original static sonkenJr_str is sdata, candidate is .rodata)	0x2aeb08	exact	
+0x2af678	InitEventFogOne	456	061_eveffect.c	changed	operand	0x2ab7d0	exact	legacy:E/slot_E193@990721+as991111.G8.c.R+slot_E193	MISMATCH @0x18c	0x2af390	exact	
+0x2b0390	ExecFogStageParam	448	061_eveffect.c	changed	operand	0x2ac4e8	exact	main:src/game_c/061_eveffect/ExecFogStageParam.c	MISMATCH @0x5c	0x2b00a8	exact	
+0x2b0698	ExecSplashFallsSmokeRise	100	061_eveffect.c	changed	operand	0x2ac7f0	exact-macro	sdk:slot-E/E439_riseorder_check.json	MISMATCH @0x4	0x2b03b0	exact-macro	
+0x2b1788	ExecEvFireSmokeShipOne	392	061_eveffect.c	changed	operand	0x2ad8e0	exact-macro	main:src/game_c/061_eveffect/ExecEvFireSmokeShipOne.c	MISMATCH @0x1c	0x2b14a0	exact-macro	
+0x2b5c80	_InitStgEfctObj	584	063_evefcty.c	changed	operand	0x2b1dd8	exact	legacy:E/slot_E171@990721+as991111.G8.c.R	MISMATCH @0x59	0x2b5998	exact	
+0x2b9290	SetEvSandSmoke0	364	063_evefcty.c	changed	moderate	0x2b53e8	exact	legacy:E/slot_E225@990721+as991111a.G8.c.R	MISMATCH @0x50	0x2b8fa8	exact	
+0x2ba218	game_flow_movie_play	184	066_gameflow.c	changed	operand	0x2b6538	exact	legacy:D/slot_D51@990721+as991111.G8.c.R+slot_D50	MISMATCH @0x4c	0x2ba110	exact	
+0x2ba540	engi_time_calc	200	066_gameflow.c	changed	structural	0x2b6860	exact	main:src/game_c/066_gameflow/engi_time_calc.c	MISMATCH @0x2	0x2ba438	exact	
+0x2ba960	free_mode_flow	592	066_gameflow.c	changed	moderate	0x2b6c40	exact	main:src/game_c/066_gameflow/free_mode_flow.c	MISMATCH @0xa8	0x2ba868	exact	
+0x2bac78	load_stage_texture	532	067_stage_init.c	changed	operand	0x2b6f18	exact	main:src/game_c/067_stage_init/load_stage_texture.c	MISMATCH @0x144	0x2bab90	exact	
+0x2bae90	load_stage_graph_data	1228	067_stage_init.c	changed	operand	0x2b7130	exact	legacy:E/slot_E175@990721+as991111.G8.c.R+slot_E175	MISMATCH @0x26c	0x2bada8	exact	
+0x2bb360	init_briefing_object	372	067_stage_init.c	changed	operand	0x2b7600	exact	legacy:E/slot_E203@990721+as991111.G8.c.R	MISMATCH @0x4	0x2bb278	exact	
+0x2bb630	load_tis_file	328	067_stage_init.c	changed	operand	0x2b78d0	exact	legacy:E/slot_E113@991111+as991111.G8.c.R	MISMATCH @0x84	0x2bb548	exact	
+0x2bba98	load_briefing_stage	256	067_stage_init.c	changed	operand	0x2b7d38	exact	legacy:E/slot_E114@990721+as991111.G8.c.R+slot_E114	MISMATCH	0x2bb9b0	exact	
+0x2bbc20	load_tis_file_main	312	067_stage_init.c	changed	operand	0x2b7ec0	exact	legacy:E/slot_E112@991111+as991111.G8.c.R	MISMATCH @0x74	0x2bbb38	exact	
+0x2bc130	set_leader_index	484	068_stgclear.c	changed	operand	0x2b83d0	exact	main:src/game_c/068_stgclear/set_leader_index.c	MISMATCH @0xb0	0x2bc048	exact	
+0x2bc318	get_replaydata1	1732	068_stgclear.c	changed	operand	0x2b85b8	exact	main:src/game_c/068_stgclear/get_replaydata1.c	MISMATCH @0x3e0	0x2bc230	exact	
+0x2bda00	stgclear0_init	1580	068_stgclear.c	changed	small_edit	0x2b9cd8	exact	main:src/game_c/068_stgclear/stgclear0_init.c	MISMATCH @0x4bc	0x2bd918	exact	
+0x2be7f8	stgclear1_init	1440	068_stgclear.c	changed	operand	0x2baad0	exact	legacy:E/slot_E178@990721+as991111a.G8.c.R	MISMATCH @0xc	0x2be710	exact	
+0x2bed98	stgclear1_set	1172	068_stgclear.c	changed	operand	0x2bb070	exact	legacy:E/slot_E212@990721+as991111a.G8.c.R+slot_E212	MISMATCH @0x158	0x2becb0	exact	
+0x2bf308	stgclear2_set_gauge	408	068_stgclear.c	changed	small_edit	0x2bb5e8	exact	legacy:E/slot_E209@990721+as991111a.G8.c.R+slot_E209	INVALID local section requires explicit binding: .rodata	0x2bf220	exact	
+0x2bf4a0	stgclear2_set_bu_kai	212	068_stgclear.c	changed	operand	0x2bb768	exact	legacy:E/slot_E151@991111+as991111.G8.c.R	INVALID local section requires explicit binding: .sdata	0x2bf3a0	exact	
+0x2bf578	stgclear2_set_go_param	388	068_stgclear.c	changed	operand	0x2bb848	exact	main:src/game_c/068_stgclear/stgclear2_set_go_param.c	MISMATCH @0x1c	0x2bf478	exact	
+0x2bf700	stgclear2_set_goei	216	068_stgclear.c	changed	operand	0x2bb9d0	exact	legacy:E/slot_E152@990721+as991111a.G8.c.R	MISMATCH @0x20	0x2bf600	exact	
+0x2bf7d8	stgclear2_init	1464	068_stgclear.c	changed	small_edit	0x2bbab8	exact	legacy:E/slot_E181@990721+as991111a.G8.c.R+slot_E181	INVALID local section requires explicit binding: .rodata	0x2bf6d8	exact	
+0x2bfd90	stgclear2_set	876	068_stgclear.c	changed	operand	0x2bc058	exact	main:src/game_c/068_stgclear/stgclear2_set.c	MISMATCH @0x158	0x2bfc78	exact	
+0x2c01d8	stgclear3_init	1920	068_stgclear.c	changed	operand	0x2bc4a0	exact	main:src/game_c/068_stgclear/stgclear3_init.c	MISMATCH @0xc	0x2c00c0	exact	
+0x2c0bb8	StageClear	2352	068_stgclear.c	changed	small_edit	0x2bce80	exact	main:src/game_c/068_stgclear/StageClear.c	INVALID local section requires explicit binding: .rodata	0x2c0aa0	exact	
+0x2c2d50	KCNT_DrawCombo	1428	070_killcnt.c	changed	operand	0x2bea30	exact	main:src/game_c/070_killcnt/KCNT_DrawCombo.c	MISMATCH @0x78	0x2c2bb0	exact	
+0x2c3378	KCNT_SetCombo	12	070_killcnt.c	changed	operand	0x2bf1b8	exact	legacy:D/slot_D16@991111+as991111.G8.c.R	MISMATCH @0x0	0x2c31d8	exact	
+0x2c3428	GDISP_InitPlayer	844	071_gagedisp.c	changed	operand	0x2bf268	exact	legacy:E/slot_E291@990721+as991111a.G8.c.R	MISMATCH @0x2f8	0x2c3288	exact	
+0x2c3eb0	GDISP_InitEnemy	676	071_gagedisp.c	changed	operand	0x2bfce8	exact	main:src/game_c/071_gagedisp/GDISP_InitEnemy.c	MISMATCH @0x214	0x2c3d10	exact	
+0x2c4b50	MKNJ_DrawName	2324	072_mainknj.c	changed	operand	0x2c09c8	exact-macro	main:src/game_c/072_mainknj/MKNJ_DrawName.c	MISMATCH @0x418	0x2c49b0	exact-macro	
+0x2c59f8	IMES_InitInfo	404	073_itemmess.c	changed	operand	0x2c1470	exact	legacy:F/slot_F95@990721+as991111a.G8.c.R	MISMATCH @0x104	0x2c5858	exact	
+0x2c6378	SMES_ReadStageData	236	074_stopmess.c	changed	operand	0x2c1df0	exact	legacy:E/slot_E361@990721+as991111a.G8.c.R	MISMATCH @0x24	0x2c61d8	exact	
+0x2c6468	SMES_InitStage	332	074_stopmess.c	changed	small_edit	0x2c1ee0	exact	legacy:G/slot_G12@990721+as991111a.G8.c.R	MISMATCH @0x4c	0x2c62c8	exact	
+0x2c6668	SMES_ActInMess	376	074_stopmess.c	changed	structural	0x2c20e8	exact	main:src/game_c/074_stopmess/SMES_ActInMess.c	MISMATCH @0xc	0x2c64d0	exact	
+0x2c67e0	SMES_ActOutMess	740	074_stopmess.c	changed	moderate	0x2c2268	exact	main:src/game_c/074_stopmess/SMES_ActOutMess.c	MISMATCH @0x44	0x2c6650	exact	
+0x2c6ac8	SMES_StartMess	624	074_stopmess.c	changed	moderate	0x2c2558	exact	main:src/game_c/074_stopmess/SMES_StartMess.c	MISMATCH @0x55	0x2c6940	exact	
+0x2c6d38	SMES_ReadMessData	624	074_stopmess.c	changed	operand	0x2c27d0	exact	main:src/game_c/074_stopmess/SMES_ReadMessData.c	MISMATCH @0x7c	0x2c6bb8	exact	
+0x2c7178	SMES_MoveMess	232	074_stopmess.c	changed	operand	0x2c2c10	exact	legacy:D/slot_D101@990721+as991111.G8.c.R	MISMATCH @0x54	0x2c6ff8	exact	
+0x2c8060	STGTL_ReadData	340	077_stgtitle.c	changed	operand	0x2c3af8	exact	legacy:D/slot_D109@990721+as991111.G8.c.R	MISMATCH @0x18	0x2c7ee0	exact	
+0x2c81b8	STGTL_MoveDraw	1368	077_stgtitle.c	changed	moderate	0x2c3c50	exact	main:src/game_c/077_stgtitle/STGTL_MoveDraw.c	MISMATCH @0x24	0x2c8038	exact	
+0x2c8710	STGTL_Main	552	077_stgtitle.c	changed	operand	0x2c4108	exact	main:src/game_c/077_stgtitle/STGTL_Main.c	MISMATCH @0x1ac	0x2c84f0	exact	
+0x2c8938	TDSP_InitNum	448	078_timedisp.c	changed	operand	0x2c4330	exact	main:src/game_c/078_timedisp/TDSP_InitNum.c	MISMATCH @0x10	0x2c8718	exact	
+0x2c8af8	TDSP_DrawNum	1852	078_timedisp.c	changed	small_edit	0x2c44f0	exact	main:src/game_c/078_timedisp/TDSP_DrawNum.c	MISMATCH @0x30	0x2c88d8	exact	
+0x2c9238	TDSP_MoveNum	148	078_timedisp.c	changed	operand	0x2c4c48	exact	legacy:F/slot_F92@990721+as991111a.G8.c.R	MISMATCH @0x4	0x2c9030	exact	
+0x2c93a0	CRYSTAL_MakeCubePacket	1616	079_crystal.c	changed	moderate	0x2c4db0	exact-macro	main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c	INVALID local section requires explicit binding: .lit4	0x2c9198	exact-macro	
+0x2ca3f0	GOVER_Init	296	080_gameover.c	new	new				todo			
+0x2ca588	GOVER_Main	252	080_gameover.c	changed	moderate	0x2c5e50	exact	legacy:G/slot_G10@990721+as991111a.G8.c.R	MISMATCH @0x0	0x2ca258	exact	
+0x2cada0	TITLE_StartManage	284	081_title.c	changed	operand	0x2c6708	exact	legacy:D/slot_D627@990721+as991111.G8.c.R	MISMATCH @0x7c	0x2cab28	exact	
+0x2cb4f0	TITLE_ModeManage	556	081_title.c	changed	operand	0x2c6e00	exact	main:src/game_c/081_title/TITLE_ModeManage.c	MISMATCH @0x3c	0x2cb278	exact	
+0x2cb720	TITLE_ContManage	728	081_title.c	changed	operand	0x2c6fe0	exact	legacy:G/slot_G08@990721+as991111a.G8.c.R	MISMATCH @0x70	0x2cb4a8	exact	
+0x2cb9f8	TITLE_ReadData	496	081_title.c	changed	operand	0x2c7158	exact	legacy:D/slot_D110@990721+as991111.G8.c.R	MISMATCH @0x4	0x2cb780	exact	
+0x2cbbe8	TITLE_Init	1164	081_title.c	changed	moderate	0x2c7300	exact	main:src/game_c/081_title/TITLE_Init.c	MISMATCH @0x90	0x2cb970	exact	
+0x2cdf20	SetZBuffGSReg__9CEffect3DPUi	116	091_beffect.cpp	changed	operand	0x2c9598	exact	legacy:A/slot_A07@991111+as991111.G0.c	MISMATCH @0x44	0x2cdc30	exact	
+0x2cdf98	ResetZBuffGSReg__9CEffect3DPUi	104	091_beffect.cpp	changed	operand	0x2c9610	exact	legacy:A/slot_A07@991111+as991111.G0.c	MISMATCH @0x38	0x2cdca8	exact	
+0x2d1f48	_SetLocusGSReg__FPUi	140	096_locus.cpp	changed	operand	0x2cd5c0	exact	legacy:A/slot_A08@991111+as991111.G0.c	MISMATCH @0x44	0x2d1c58	exact	
+0x2d1fd8	_ResetLocusGSReg__FPUi	120	096_locus.cpp	changed	operand	0x2cd650	exact	legacy:A/slot_A07@991111+as991111.G0.c	MISMATCH @0x38	0x2d1ce8	exact	
+0x2d2500	g_SetActiveBuffForEffect__Fii	28	098_feffect.cpp	changed	structural	0x2cdb78	exact	legacy:A/slot_A12@990721+as991111.G8.c.R	MISMATCH @0x3	0x2d2210	exact	
+0x2d2520	SetFrameBuffGSReg__9CEffect2DPUi	168	098_feffect.cpp	changed	operand	0x2cdb98	exact	legacy:A/slot_A08@991111+as991111.G0.c	MISMATCH @0x70	0x2d2230	exact	
+0x2d26e8	ResetFrameBuffGSReg__9CEffect2DPUi	124	098_feffect.cpp	changed	operand	0x2cdd60	exact	legacy:A/slot_A07@991111+as991111.G0.c	MISMATCH @0x4c	0x2d23f8	exact	
+0x2d2768	Init__9CEffect2D	484	098_feffect.cpp	new	new				todo			
+0x2d36b0	SetFlash__9CEffect2D	12	098_feffect.cpp	changed	operand	0x2ceb40	exact	legacy:A/slot_A@991111+as991111.G0.c	MISMATCH @0x0	0x2d31d8	exact	
+0x2d3810	Update__9CEffect2D	112	098_feffect.cpp	changed	operand	0x2ceca0	exact	legacy:A/slot_A50@990721+as991111.G8.c.R+slot_A50_bindings	MISMATCH @0xc	0x2d3338	exact	
+0x2d39c8	AddFrameBuffEffectSave__9CEffect2DPUi	124	098_feffect.cpp	changed	small_edit	0x2cee58	exact	legacy:A/slot_A51@991111+as991111.G8.c.R	MISMATCH @0x4	0x2d34f0	exact	
+0x2d3a48	AddFrameBuffEffectLoad__9CEffect2DPUi	100	098_feffect.cpp	changed	small_edit	0x2ceed8	exact	legacy:A/slot_A51@991111+as991111.G8.c.R	MISMATCH @0x28	0x2d3570	exact	
+0x2d3ab0	AddFrameBuffEffectDefocus__9CEffect2DPUi	380	098_feffect.cpp	changed	structural	0x2cef40	exact	legacy:A/slot_A69@990721+as991111.G8.c.R	MISMATCH @0x0	0x2d35d8	exact	
+0x2d3de0	AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc	704	098_feffect.cpp	changed	moderate	0x2cf200	exact	legacy:A/slot_A168@990721+as991111a.G8.c++.fno-exceptions.R+slot_A168_bindings	INVALID local section requires explicit binding: .rodata	0x2d3898	exact	
+0x2d4270	_GLOBAL_$I$g_SetActiveBuffForEffect__Fii	440	099_SpriteManager.h	changed	small_edit	0x2cf658	exact	legacy:A/slot_A299@990721+as991111a.G8.c++.fno-exceptions.R+slot_A299_bindings	MISMATCH @0x15e	0x2d3cf0	exact	
+0x2d5d08	SetupObjects__8CScene00	6776	101_Scene00.cpp	changed	small_edit	0x2d10f8	exact	main:src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp	INVALID ambiguous reference symbol: Trace__FPCce	0x2d5790	exact	
+0x2d9bb8	Update__8CScene02	304	110_Scene02.cpp	changed	moderate	0x2d4fe0	exact	legacy:D/slot_D244@990721+as991111.G8.c++.fno-exceptions.R+slot_D244	INVALID unbound reference symbol/address: hit_count244	0x2d9678	exact	
+0x2da478	Update__8CScene03	2092	112_Scene03.cpp	changed	moderate	0x2d5888	exact	main:src/game_cpp/112_Scene03/Update.cpp	INVALID local section requires explicit binding: .color0 (yellow: local static in unsupported section .color0)	0x2d9f20	exact	
+0x2db038	Translate__7CMatrixRC7CVector	12	114_Camera.h	new	new				todo			no TU in .mdebug (../Math3D.h): neighbour TU
+0x2db048	RotateZ__7CMatrixf	8	114_Camera.h	new	new				todo			no TU in .mdebug (../Math3D.h): neighbour TU
+0x2dc2e0	Update__8CScene04	1032	115_Scene04.cpp	changed	small_edit	0x2d7570	exact	legacy:D/slot_D284@990721+as991111.G8.c++.fno-exceptions.R+slot_D282	INVALID unbound reference symbol/address: hit_count282	0x2dbc08	exact	
+0x2dd0d0	Update__8CScene05	236	118_Scene05.cpp	changed	moderate	0x2d8348	exact	legacy:D/slot_D243@990721+as991111.G8.c++.fno-exceptions.R+slot_D243	INVALID ambiguous reference symbol: _nHitCnt	0x2dc9e0	exact	
+0x2df938	Update__8CScene07	856	123_Scene07.cpp	changed	operand	0x2dab90	exact	legacy:D/slot_D273@990721+as991111.G8.c++.fno-exceptions.R+slot_D266	MISMATCH @0x200	0x2df228	exact	
+0x2e4110	Update__8CScene10	936	129_Scene10.cpp	changed	operand	0x2df368	exact	legacy:D/slot_D287@990721+as991111a.G8.c++.fno-exceptions.R+slot_D286	MISMATCH @0x230	0x2e3a00	exact	
+0x2e6ac0	InitScene__16_GLOBAL_$N$g_padv	108	135_OpeningManager.cpp	changed	structural	0x2e1d18	exact	legacy:E/slot_E29@991111+as991111.G8.c.R	MISMATCH @0x0	0x2e63b0	exact	
+0x2e6d30	InitOpening__16_GLOBAL_$N$g_padv	196	135_OpeningManager.cpp	changed	small_edit	0x2e1fa8	exact	main:src/game_cpp/135_OpeningManager/InitOpening__16_GLOBAL_$N$g_padv.cpp	MISMATCH @0x5c	0x2e6648	exact	
+0x2e6df8	InitGraphics__16_GLOBAL_$N$g_padbib	860	135_OpeningManager.cpp	changed	small_edit	0x2e2068	exact	main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp	INVALID ambiguous reference symbol: Trace__FPCce	0x2e6708	exact	
+0x2f0ab0	__8CGrayOutii	44	154_GrayOut.cpp	changed	moderate	0x2ebd30	exact	legacy:E/slot_E06@991111+as991111.G8.c.R	MISMATCH @0x0	0x2f03d0	exact	
+0x2f0b40	GrayGetScene__8CGrayOuts	172	154_GrayOut.cpp	changed	moderate	0x2ebdb8	exact	legacy:E/slot_E22@991111+as991111.G8.c.R	MISMATCH @0xc	0x2f0458	exact	
+0x2f0bf0	GrayOut__8CGrayOuts	424	154_GrayOut.cpp	changed	operand	0x2ebe70	exact	legacy:F/advance_compare@990721+as991111.G8.c.R	MISMATCH @0x54	0x2f0510	exact	
+0x2f0d98	Init__8CGrayOut	64	154_GrayOut.cpp	changed	moderate	0x2ec018	exact	legacy:E/slot_E09@991111+as991111.G8.c.R	MISMATCH @0x4	0x2f06b8	exact	
+0x2f3c00	g_InitPCRTC__FP10sceGsDBuff	152	164_effctlow.cpp	changed	operand	0x2eee80	exact	legacy:F/slot_F222@990721+as991111a.G8.c.fno-strict-aliasing.R	MISMATCH @0x58	0x2f3520	exact	
+0x2f3c98	g_FeedBackPCRTC__Fi	264	164_effctlow.cpp	changed	operand	0x2eef18	exact	main:src/game_cpp/164_effctlow/g_FeedBackPCRTC__Fi.cpp	MISMATCH @0x84	0x2f35b8	exact	
+0x309a08	koeiPlayMovie	160	250_playmov.c	changed	operand	0x304c88	exact	main:src/library/250_playmov/koeiPlayMovie.c	MISMATCH @0x40	0x309328	exact	
+0x309aa8	CheckAbort	100	250_playmov.c	changed	operand	0x304d28	exact	main:src/library/250_playmov/CheckAbort.c	MISMATCH @0xc	0x3093c8	exact	
+0x309b10	readMpeg	772	250_playmov.c	changed	operand	0x304d90	exact	main:src/library/250_playmov/readMpeg.c	MISMATCH @0xfc	0x309430	exact	
+0x309e28	initAll	1220	250_playmov.c	changed	small_edit	0x3050a8	exact	main:src/library/250_playmov/initAll.c	MISMATCH @0x4c	0x309748	exact	
+0x30a2f0	termAll	284	250_playmov.c	changed	operand	0x305570	exact	main:src/library/250_playmov/termAll.c	MISMATCH @0x18	0x309c10	exact	
+0x30a428	kpmVideoCallback	272	251_read.c	changed	operand	0x3056a8	exact	main:src/library/251_read/kpmVideoCallback.c	MISMATCH @0x2c	0x309d48	exact	
+0x30a538	kpmAudioCallback	220	251_read.c	changed	operand	0x3057b8	exact	main:src/library/251_read/kpmAudioCallback.c	MISMATCH @0x24	0x309e58	exact	
+0x30a968	kpmAudioDecEndPut	180	253_audiodec.c	changed	moderate	0x305be8	exact	main:src/library/253_audiodec/kpmAudioDecEndPut.c	MISMATCH @0x1c	0x30a288	exact	
+0x30af40	kpmVideoDecMain	112	254_videodec.c	changed	operand	0x3061e0	exact	main:src/library/254_videodec/kpmVideoDecMain.c	MISMATCH @0x1c	0x30a880	exact	
+0x30afb0	decBs0	788	254_videodec.c	changed	small_edit	0x306250	exact	main:src/library/254_videodec/decBs0.c	MISMATCH @0x4	0x30a8f0	exact	
+0x30b2c8	mpegError	64	254_videodec.c	changed	operand	0x306568	exact	main:src/library/254_videodec/mpegError.c	MISMATCH @0x4	0x30ac08	exact	
+0x30b308	mpegNodata	60	254_videodec.c	changed	operand	0x3065a8	exact	main:src/library/254_videodec/mpegNodata.c	MISMATCH @0x1c	0x30ac48	exact	
+0x30b348	mpegStopDMA	44	254_videodec.c	changed	operand	0x3065e8	exact	main:src/library/254_videodec/mpegStopDMA.c	MISMATCH @0x4	0x30ac88	exact	
+0x30b378	mpegRestartDMA	44	254_videodec.c	changed	operand	0x306618	exact	main:src/library/254_videodec/mpegRestartDMA.c	MISMATCH @0x4	0x30acb8	exact	
+0x30b3c8	mpegTS	76	254_videodec.c	changed	operand	0x306668	exact	main:src/library/254_videodec/mpegTS.c	MISMATCH @0xc	0x30ad08	exact	
+0x30b548	proceedAudio	20	254_videodec.c	changed	operand	0x3067e8	exact	main:src/library/254_videodec/proceedAudio.c	MISMATCH @0x4	0x30ae88	exact	
+0x30b560	kpmVoBufCreate	68	255_vobuf.c	changed	operand	0x306800	exact	main:src/library/255_vobuf/kpmVoBufCreate.c	MISMATCH @0x1d	0x30aea0	exact	
+0x30b5d0	kpmVoBufIncCount	116	255_vobuf.c	changed	operand	0x306870	exact-macro	main:src/library/255_vobuf/kpmVoBufIncCount.c	MISMATCH @0x2d	0x30af10	exact-macro	
+0x30b648	kpmVoBufGetData	64	255_vobuf.c	changed	moderate	0x3068e8	exact	main:src/library/255_vobuf/kpmVoBufGetData.c	MISMATCH @0x14	0x30af88	exact	
+0x30b698	kpmVoBufGetTag	100	255_vobuf.c	changed	operand	0x306940	exact	main:src/library/255_vobuf/kpmVoBufGetTag.c	MISMATCH @0x29	0x30afe0	exact	
+0x30b720	kpmDispCreate	604	256_disp.c	changed	operand	0x3069c8	exact	main:src/library/256_disp/kpmDispCreate.c	MISMATCH @0x98	0x30b068	exact	
+0x30c328	kpmVblankHandler	152	256_disp.c	changed	operand	0x3075d0	exact-macro	main:src/library/256_disp/kpmVblankHandler.c	MISMATCH @0x58	0x30bc70	exact-macro	

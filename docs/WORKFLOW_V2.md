@@ -176,6 +176,24 @@ its US address in SLUS_200.79 (`inputs/extracted/`, ignored by Git) with binding
   (`docs/wf/region_proof.py`, about 7 min) and fast-forwards main to a `status/us` refresh commit when the US-exact
   set grew. A lost US-exact function is an ALERT.
 
+## Region work: Europe (SLES_500.57, made from the US build)
+
+`include/region.h` `DW2_REGION_EU` 2; `config/regions/eu/region.json` (`"parent": "us"`; functions.csv also gives each
+row its `us_address`). Every existing guard is `>= DW2_REGION_US` / `< DW2_REGION_US`, so Europe builds the US side of
+each one with no edit, and Japan and the US preprocess as before. Inputs: `inputs/extracted/SLES_500.57`.
+
+- **Rows.** `docs/census/eu_queue.tsv` (the open EU rows of the first EU proof; `diff_class` is US to EU, since the
+  source builds the US code) with owners in `docs/census/eu_owners.tsv` (whole TUs over s2, s3, s6, s7, s8).
+- **The edit.** Keep the Japanese and US code byte-identical. A European difference goes inside the US side:
+  `#if DW2_REGION >= DW2_REGION_EU ... (Europe) #elif DW2_REGION >= DW2_REGION_US ... (US) #else ... (Japan) #endif`.
+- **`us-only` rows** are the US-only units: their sidecars now list `"functions_eu"`; the ones with `"bindings_us"`
+  need a `"bindings_eu"` (EU addresses). **`new` rows** (no US counterpart) are region-only units under
+  `#if DW2_REGION >= DW2_REGION_EU` with `"functions_eu"`.
+- **Library.** The EU SDK libcdvd/libkernl are release 1530 (JP and US: 1510); the EU .mdebug has one more file
+  (`../Math3D.h`, two C++ inline functions with no TU of their own; eu_queue gives the neighbouring TU).
+- **Trials.** `python -B docs/wf/rtry.py SRC --region eu`. Until main extends gate step 8 and the cycle's region proof to
+  `eu`, they still check the US only.
+
 ## Layout
 
 | Thing | Where |
