@@ -42,6 +42,10 @@ OVERRIDES = {
 # the namesake at 0x2cd710 uses 0x3d9b48 (.rodata + 0xe148).
 REGION_OVERRIDES = {
     'us': {'0x2f7450': {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x11938'}}}},
+    # the same literal (the 24th "7CCamera" string of .rodata in every build, JP .rodata + 0x10548)
+    'eu': {'0x2f7b30': {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x11978'}}}},
+    'fr': {'0x2f7db0': {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x12e38'}}}},
+    'de': {'0x2f7cd0': {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x12d68'}}}},
 }
 
 

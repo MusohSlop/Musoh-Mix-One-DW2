@@ -22,6 +22,16 @@
   "0x28feb8",
   "0x290320"
  ],
+ "functions_fr": [
+  "0x28fe18",
+  "0x28ff50",
+  "0x2903b8"
+ ],
+ "functions_de": [
+  "0x28fe18",
+  "0x28ff50",
+  "0x2903b8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: MMcLoadGame0/1/3 clones"

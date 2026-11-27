@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x2af198"
  ],
+ "functions_fr": [
+  "0x2af418"
+ ],
+ "functions_de": [
+  "0x2af280"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: g_set_font_moji_special"

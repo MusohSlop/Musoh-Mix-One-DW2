@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28c950"
  ],
+ "functions_fr": [
+  "0x28c9e8"
+ ],
+ "functions_de": [
+  "0x28c9e8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2ExtGameMakeOpen2048 for file2name; decisive: the copy source is gstatus2 (US 0x380270, lui/addiu), not musou_loadp"
