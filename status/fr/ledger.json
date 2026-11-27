@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T06:37:10+00:00",
+ "generated_utc": "2026-11-27T07:17:32+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -14157,8 +14157,8 @@
    "size": 1416,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/054_charsel/set_pc_pos.c",
    "jp_address": "0x295980"
   },
   {
@@ -14177,8 +14177,8 @@
    "size": 988,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/pad_charsel.c",
    "jp_address": "0x296668"
   },
   {
@@ -14187,8 +14187,8 @@
    "size": 2668,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/054_charsel/set_charsel.c",
    "jp_address": "0x2969c0"
   },
   {
@@ -14207,8 +14207,8 @@
    "size": 512,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/draw_charsel.c",
    "jp_address": "0x297600"
   },
   {

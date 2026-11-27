@@ -1,6 +1,14 @@
 #include "ee_macros.h"
 #include "054_charsel.h"
-#if DW2_REGION == DW2_REGION_DE
+#if DW2_REGION == DW2_REGION_FR
+#define CS_NAME_W 0x150   /* FR: wider name line, "CONTRE", 14-dot stage names */
+#define CS_VS_TEXT "CONTRE"
+#define CS_VS_X 0x110
+#define CS_VS_W 0x60
+#define CS_ST_X0 0x26
+#define CS_ST_X1 0x176
+#define CS_ST_G 14
+#elif DW2_REGION == DW2_REGION_DE
 #define CS_NAME_W 0x160   /* DE: wider name line, "GEGEN", 14-dot stage names */
 #define CS_VS_TEXT "GEGEN"
 #define CS_VS_X 0x118
@@ -62,6 +70,20 @@ static inline void PaintSelection(SelectionGouraud *packet,u64 rgba)
   m=&o->model; \
   {float r; \
   target=3.1415927f-(float)n*6.2831855f/count+(B)->target; \
+  ee_vu0_sincos_nomem(target,&s,&c); \
+  r=(B)->radius; \
+  m->rot[1]=target;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0; \
+  m->pos[0]=r*s;m->pos[2]=r*c;m->rot[2]=0;m->rot[3]=1.0f; \
+  } \
+  if(can_use_char[g_csel_char_table[i][0]])n++; \
+ } \
+ }
+#define PLACE_CHARS_IN(B,C) { \
+ o=(B)->obj;i=0;n=0; \
+ for(;i<28;i++,o++){ \
+  m=&o->model; \
+  {float r; \
+  target=3.1415927f-(float)n*6.2831855f/(C)+(B)->target; \
   ee_vu0_sincos_nomem(target,&s,&c); \
   r=(B)->radius; \
   m->rot[1]=target;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0; \
@@ -133,8 +155,8 @@ void set_charsel(void)
    U64(q0,0x58)=c64;U64(q0,0x40)=c64;U64(q0,0x28)=c64;U64(q0,0x10)=c64;
    U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;U64(p1,0x10)=0x180404040ULL;
   }
-  {CselBuff *b=csel_buff;target=(float)b->slot*6.2831855f/(float)b->count;d=b->previous-target;f=b->timer;b->target=get_target(d,f,target);}
-  PLACE_CHARS(csel_buff,(float)csel_buff->count);
+  {CselBuff *b=csel_buff;target=(float)b->slot*6.2831855f/(float)b->count;b->target=(d=b->previous-target,f=b->timer,get_target(d,f,target));}
+  PLACE_CHARS_IN(csel_buff,(float)csel_buff->count);
  }
  else{
   float cnt=(float)csel_buff->count;
