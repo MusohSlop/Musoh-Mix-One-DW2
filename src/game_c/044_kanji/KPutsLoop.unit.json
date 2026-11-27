@@ -1,27 +1,28 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop-1104",
-    "--assembler-version",
-    "2.9-ee-991111-01-swap"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x25d558"
-  ],
-  "tier": "exact",
-  "state": "exact",
-  "score": 0,
-  "continue_b_phase": "B native-handle/helper phase: baseline202; free-seat helper170; final animation pointer148; native word/halfword handle union104. Getter canonical104 and conditional getter220 rejected. Six checks. Native union removes extra saved address register. Remaining animation setup/scan copies and shared-base CFG;608/624B.",
-  "checkpoint132": "Bri_main consumes the result of exact set_BriLoopMoji, which returns KPutsLoop directly. Return the same packed handle written to kc and retain the original old-handle reload after KPutsFade. Score 104 to 98, 608/624-byte MISMATCH. Fade setter and scan cursor variants were rejected.",
-  "prior_loop_id": "The original loads the previous string ID as an unsigned halfword before and after KPutsFade. Keep the local at that width and preserve the two separate reads, the 0x100 sentinel, and the packed return. Score 98 to 88, MISMATCH 608/624 bytes.",
-  "caller_guard_setter": "Previous-string clear uses the KPutsR2L caller-guard setter (entry test inside, active/mode/time arguments), which matches the original string-block constants and stores. Score 88 to 66. The original also has a 96-byte frame (16 bytes more) and cc1 nops at +0x114 and +0x18c that no source has reproduced.",
-  "s3_r27_helperW": "66: the original's 96-B frame comes back by writing the return through a local LoopHandle (h.halves.id/.seat; 16 B at sp+0..15, saves at 16..80) but costs an extra s4: 131-200 (helperW/kp/a/r2.c, kp/d/k3.c). do/while(0) around the PlConvert/StringAnimeSet guards doesn't produce the +0x114/+0x18c nops. Scan loop: the original copies p into v1 and beq's to the shared i++; ours beql.",
-  "s3_r29_helperVV": "66->39: one function-scope SpAnim *p shared by the scan loop and the count >= 4 block keeps the original's daddu v1,a0 copy and the scan loop's beq/beql/delay-slot shape. Left: frame 80 vs 96 B, cc1 nops at +0x114/+0x18c missing, count/entry pointer a2/a3 swap (12/48 vs 14/50). Diagnostic only (FAKEMATCH devices, not installed): scratch helperVV/klq.c scores 10 with an unused char spare[16] (96-B frame), do do count++ while(0)x2 (fixes a2/a3, adds a stray nop) and { KPutsLoopPlConvert(id,180); do do ; while(0); while(0); } which exactly reproduces +0x110..0x118; the 0x18c nop is left (a do-do there flips branch prediction). The original may have loop-note constructs near both joins.",
-  "s3_r29_helperVV_b": "MATCH (four FAKEMATCH devices, tagged): unused char spare[16] (96-B frame); do do ; while(0)x2 at the end of the PlConvert arm (join 0x110-0x118); do ; while(0) in StringAnimeSet after p = &kc.str_anim[id] (join 0x190); do do c4 = count < 4 while(0)x2 with if (!c4) (count weight without a scheduling barrier). Plus the shared function-scope SpAnim *p and for (i = 0, maximum = 0, oldest = 0, count = 0; i < 257; i++)."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop-1104",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x25d558"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0,
+ "continue_b_phase": "B native-handle/helper phase: baseline202; free-seat helper170; final animation pointer148; native word/halfword handle union104. Getter canonical104 and conditional getter220 rejected. Six checks. Native union removes extra saved address register. Remaining animation setup/scan copies and shared-base CFG;608/624B.",
+ "checkpoint132": "Bri_main consumes the result of exact set_BriLoopMoji, which returns KPutsLoop directly. Return the same packed handle written to kc and retain the original old-handle reload after KPutsFade. Score 104 to 98, 608/624-byte MISMATCH. Fade setter and scan cursor variants were rejected.",
+ "prior_loop_id": "The original loads the previous string ID as an unsigned halfword before and after KPutsFade. Keep the local at that width and preserve the two separate reads, the 0x100 sentinel, and the packed return. Score 98 to 88, MISMATCH 608/624 bytes.",
+ "caller_guard_setter": "Previous-string clear uses the KPutsR2L caller-guard setter (entry test inside, active/mode/time arguments), which matches the original string-block constants and stores. Score 88 to 66. The original also has a 96-byte frame (16 bytes more) and cc1 nops at +0x114 and +0x18c that no source has reproduced.",
+ "s3_r27_helperW": "66: the original's 96-B frame comes back by writing the return through a local LoopHandle (h.halves.id/.seat; 16 B at sp+0..15, saves at 16..80) but costs an extra s4: 131-200 (helperW/kp/a/r2.c, kp/d/k3.c). do/while(0) around the PlConvert/StringAnimeSet guards doesn't produce the +0x114/+0x18c nops. Scan loop: the original copies p into v1 and beq's to the shared i++; ours beql.",
+ "s3_r29_helperVV": "66->39: one function-scope SpAnim *p shared by the scan loop and the count >= 4 block keeps the original's daddu v1,a0 copy and the scan loop's beq/beql/delay-slot shape. Left: frame 80 vs 96 B, cc1 nops at +0x114/+0x18c missing, count/entry pointer a2/a3 swap (12/48 vs 14/50). Diagnostic only (FAKEMATCH devices, not installed): scratch helperVV/klq.c scores 10 with an unused char spare[16] (96-B frame), do do count++ while(0)x2 (fixes a2/a3, adds a stray nop) and { KPutsLoopPlConvert(id,180); do do ; while(0); while(0); } which exactly reproduces +0x110..0x118; the 0x18c nop is left (a do-do there flips branch prediction). The original may have loop-note constructs near both joins.",
+ "s3_r29_helperVV_b": "MATCH (four FAKEMATCH devices, tagged): unused char spare[16] (96-B frame); do do ; while(0)x2 at the end of the PlConvert arm (join 0x110-0x118); do ; while(0) in StringAnimeSet after p = &kc.str_anim[id] (join 0x190); do do c4 = count < 4 while(0)x2 with if (!c4) (count weight without a scheduling barrier). Plus the shared function-scope SpAnim *p and for (i = 0, maximum = 0, oldest = 0, count = 0; i < 257; i++).",
+ "eu_s3a": "EU loop handle offset 0x48e24"
 }
