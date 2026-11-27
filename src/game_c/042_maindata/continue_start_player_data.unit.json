@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x2599b0"
  ],
+ "functions_fr": [
+  "0x2599b0"
+ ],
+ "functions_de": [
+  "0x2599b0"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit (SLUS_200.79 0x2598e8, 84 B); load_start_player_data's profile"

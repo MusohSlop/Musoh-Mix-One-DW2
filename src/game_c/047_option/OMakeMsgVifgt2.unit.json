@@ -15,6 +15,12 @@
   "functions_eu": [
     "0x277a98"
   ],
+  "functions_fr": [
+    "0x277a98"
+  ],
+  "functions_de": [
+    "0x277a98"
+  ],
   "tier": "exact",
   "state": "exact",
   "eu_only": "EU-only unit (SLES_500.57 0x277a98, 588 B; no JP/US counterpart): OMakeMsgVifgt with a height argument (a3, kept in s6) for the quad's vertical size, size (s7) still the width; OMsg2Vifgt's EU branch calls it with 7 args. Profile 990721-divnop-1104 + 991111-01-swap (the 047_option common profile); no bindings needed.",

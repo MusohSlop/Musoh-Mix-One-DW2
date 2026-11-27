@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x288160"
  ],
+ "functions_fr": [
+  "0x2881f8"
+ ],
+ "functions_de": [
+  "0x2881f8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: save-game gate after the item result (US 0x2880b8); GetItem's profile",

@@ -61,18 +61,20 @@ extern void ClearDispUnitAll(void), free(void *), g_exit_font_moji(void *, int);
 int StageClear(int mode)
 {
     static int snum[3] = {4, 3, 5};
-#if DW2_REGION >= DW2_REGION_EU
-    int faded = 0, volume = 0, step = 0; /* Europe fades the BGM out over 8 frames before the save question */
-#define SKIP2 step /* Europe: the closing fade loop reuses step as its skip flag */
-#else
-#define SKIP2 skip
-#endif
+    unsigned int wait;
     int msg = 0;
+#if DW2_REGION >= DW2_REGION_EU
+    int step = 0; /* Europe fades the BGM out over 8 frames before the save question */
+#endif
     int seat = 0;
-    unsigned int wait = 0;
+#if DW2_REGION >= DW2_REGION_EU
+    int faded = 0, volume = 0;
+#endif
     int skip, end, fade, opened, asked, sno;
     unsigned int mc;
+    int skip2;
 
+    wait = 0;
     switch (mode) {
     case 0:
         stgclear0_init();
@@ -304,7 +306,7 @@ int StageClear(int mode)
             break;
         }
     }
-    SKIP2 = 0;
+    skip2 = 0;
     fade_start(10, 0, 1);
     fade = 0;
     while (fade != 1) {
@@ -314,11 +316,11 @@ int StageClear(int mode)
         fade = fade_proc(gVif1Packet + BUF * 32, BUF);
         wait_vsync();
         if ((pad_data & 8) && (int)(pad_data & 1)) {
-            SKIP2 = 1;
+            skip2 = 1;
             break;
         }
     }
-    end = SKIP2;
+    end = skip2;
     kSndWrapFlush(1);
     wait_vsync();
     wait_vsync();

@@ -6,6 +6,12 @@
 #if DW2_REGION >= DW2_REGION_EU
 #undef CSEL_TIM_SECTOR
 #define CSEL_TIM_SECTOR 0xe2ad
+/* Europe (PAL): the selection frame (csel_buff->vec[1], vec[3]) sits 46 lines lower (US 0x130 / 0x188). */
+#undef CSEL_VEC1_START
+#define CSEL_VEC1_START 0x15e
+#define CSEL_VEC3_END 0x1b6
+#else
+#define CSEL_VEC3_END 0x188
 #endif
 typedef unsigned long long u64;
 typedef struct GlyphPacket { u64 words[18]; } GlyphPacket;
@@ -148,18 +154,27 @@ void init_charsel(void)
         g_make_mode_moji_vifgt(work->mode[f][0].words);
         pk = &work->packet[f];
         g_set_vifcode4(pk, 0xd60);
+#if DW2_REGION >= DW2_REGION_EU
+        /* Europe: the tag2 and tag0 GIF tags are written in place, like tag1 and tag5 (not through gr_tag / sptex_tag). */
+        pk->tag2[0] = GR_TAG[0] + 1; pk->tag2[1] = GR_TAG[1];
+#else
         gr_tag(pk->tag2, 1);
+#endif
         g = &pk->waku;
         init_gour(g, 1);
         work->vec[0] = 0x82;
         work->vec[1] = CSEL_VEC1_START / gResV_div;
         work->vec[2] = 0x1fe;
-        work->vec[3] = 0x188 / gResV_div;
+        work->vec[3] = CSEL_VEC3_END / gResV_div;
         g_ivector_ADD_gScreen(work->vec);
         g_ivector_SLL_4(work->vec);
         g_set_GourXYZ(g, work->vec, 0xfff0);
         cs_set_rgb0(g);
+#if DW2_REGION >= DW2_REGION_EU
+        pk->tag0[0] = SPTEX_TAG[0] + 19; pk->tag0[1] = (SPTEX_TAG[1] & ~15ULL) | 7;
+#else
         sptex_tag(pk->tag0, 19);
+#endif
         p = pk->spr;
         r = 0;
         for (j = 0; j < 19; j++, p++) {

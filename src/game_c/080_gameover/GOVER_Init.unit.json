@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [],
+ "tier": "exact",
+ "state": "exact",
+ "functions_eu": [
+  "0x2ca3f0"
+ ]
+}

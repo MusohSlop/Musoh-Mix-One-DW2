@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28ba08"
  ],
+ "functions_fr": [
+  "0x28baa0"
+ ],
+ "functions_de": [
+  "0x28baa0"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2ExtGameMakeOpen for file2name; decisive: gstatus2 (0x25830 B, US .data) struct-copied into the 0x2c800 work buffer"
