@@ -28,7 +28,7 @@ from pathlib import Path
 
 import check
 from data_verify import verify_owned_data
-from mips_reloc import NAMES, all_symbols, reference_value, relocate_function
+from mips_reloc import NAMES, all_symbols, asm_alignments, reference_value, relocate_function
 import verify_all
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -353,7 +353,7 @@ def merged_bindings(base, override, one_way=False):
     return merged
 
 
-def compare_copy(ref, obj, symbol, address, bindings):
+def compare_copy(ref, obj, symbol, address, bindings, asm=None):
     """check.compare for a copy: the original has no symtab entry there, only its .mdebug procedure.
 
     The extent is the compiled function's size at the copy's address in the original's executable
@@ -368,8 +368,8 @@ def compare_copy(ref, obj, symbol, address, bindings):
     offset = address - section[3]
     target = dict(value=address, size=candidate['size'], section=hosts[0], offset=offset,
                   data=ref.section_bytes(hosts[0])[offset:offset + candidate['size']])
-    data, relocations = relocate_function(ref, obj, target, candidate, symbol, bindings)
-    checks = verify_owned_data(ref, obj, target, candidate, symbol, bindings)
+    data, relocations = relocate_function(ref, obj, target, candidate, symbol, bindings, asm)
+    checks = verify_owned_data(ref, obj, target, candidate, symbol, bindings, asm)
     exact = data == target['data'] and all(row['status'] == 'MATCH' for row in checks)
     report = dict(status='MATCH' if exact else 'MISMATCH', symbol=symbol, original_address=hex(address),
                   original_size=len(target['data']), compiled_size=len(data), relocations=relocations,
@@ -403,10 +403,15 @@ def compile_unit(unit, rows, out, copies=None):
             bindings = json.loads(Path(unit['bindings']).read_text()) if unit.get('bindings') else None
         else:
             bindings = region_bindings(unit, obj_path, out, evidence)
+        # The kept assembly (verify_all.build: units whose bindings use section_ranges), parsed once.
+        asm = verify_all.asm_args(obj_path, bindings)
+        asm = asm_alignments(Path(asm[1]).read_text(errors='replace')) if asm else None
+        if asm is not None:
+            evidence['asm_sha256'] = digest(obj_path.with_suffix('.s').read_bytes())
         for row in rows:
             address = int(row['address'], 0)
             code, report = check.compare(reference_path(), obj_path, row['symbol'], None,
-                                         original_address=address, relocate=True, bindings=bindings)
+                                         original_address=address, relocate=True, bindings=bindings, asm=asm)
             if code != 0 or report['status'] != 'MATCH':
                 raise ValueError('fresh checker rejected %s: %s' % (row['symbol'], json.dumps(report)))
             candidate = obj.symbol(row['symbol'])
@@ -425,7 +430,7 @@ def compile_unit(unit, rows, out, copies=None):
                 ref = ref or check.Elf(reference_path())
                 at = number(entry['address'])
                 _, copy_report = compare_copy(ref, obj, row['symbol'], at,
-                                              merged_bindings(bindings, entry.get('bindings'), REGION is not None))
+                                              merged_bindings(bindings, entry.get('bindings'), REGION is not None), asm)
                 if copy_report['status'] != 'MATCH':
                     raise ValueError('fresh checker rejected inline copy %s of %s: %s'
                                      % (entry['address'], row['symbol'], json.dumps(copy_report)))
