@@ -132,6 +132,12 @@ void init_stagesel(void)
  Gour *g;
  GourT *t;
  Triangle *tri;
+#if DW2_REGION >= DW2_REGION_EU
+ /* FAKEMATCH: dead stores (flow deletes them) that only raise the insn count at gcse time, so the PRE hash
+    table has 301 buckets and the spilled reaching registers (pk+1456, fog, tag6, sel, iv, i+1) are created
+    and given stack slots in the original order. */
+ j=0;n=0;p=0;g=0;t=0;file=0;tim_a=0;tim_b=0;
+#endif
  ssel_buff=memalign(16,0x2ee0);
  FlushCache(0);
  stage_work->frame=30;
@@ -149,7 +155,9 @@ void init_stagesel(void)
  stage_work->timer=0;
  stage_work->current=0;
  for(i=0;i<2;i++){
+#if DW2_REGION < DW2_REGION_EU
   Packet *pk;
+#endif
   FlushCache(0);
   g_set_DefMenuEnv(&stage_work->environment[i]);
 #if DW2_REGION >= DW2_REGION_EU
@@ -161,6 +169,11 @@ void init_stagesel(void)
   g_make_moji_vifgt(stage_work->subtitle[i][0].words,2,0x80,0x38,"SELECT",6,0x51);
 #endif
   g_make_mode_moji_vifgt(stage_work->mode[i][0].words);
+#if DW2_REGION >= DW2_REGION_EU
+  /* Europe: pk lives in an inner block opened after the title packets (its pseudo follows theirs). */
+  {
+  Packet *pk;
+#endif
   pk=&stage_work->packet[i];
   g_set_vifcode4(pk,0xa10);
   sptex_tag(pk->tag0,1);
@@ -217,6 +230,9 @@ tri->prim=0x34b;  tri->c0=0x18080ffffULL;tri->c1=0x14080ffffULL;tri->c2=0x14080f
   triangle_rect(tri);
   fog_init(pk->fog,fog,stage_work->fog_phase,pk->tag5);
   g_SelLR_init(pk->tag6,pk->sel,ss_init_data+0x6c,4,0xffff);
+#if DW2_REGION >= DW2_REGION_EU
+  }
+#endif
  }
  g_init_font_moji(stage_work->font);
 }
