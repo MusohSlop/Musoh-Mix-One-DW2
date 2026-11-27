@@ -22,5 +22,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:D/slot_D284@990721+as991111.G8.c++.fno-exceptions.R+slot_D282",
- "bindings": "src/game_cpp/115_Scene04/Update__8CScene04.bindings.json"
+ "bindings": "src/game_cpp/115_Scene04/Update__8CScene04.bindings.json",
+ "bindings_eu": "src/game_cpp/115_Scene04/Update__8CScene04.bindings_eu.json"
 }

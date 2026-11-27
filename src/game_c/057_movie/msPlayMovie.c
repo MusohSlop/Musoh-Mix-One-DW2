@@ -1,3 +1,11 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define MOVIE_COUNT 18                  /* EU: slti v0,s1,18; sMovieInfo is 144 bytes */
+#define MOVIE_HEIGHT 512                /* EU: SetGraphicMode(640,512,0,0) */
+#else
+#define MOVIE_COUNT 17
+#define MOVIE_HEIGHT 448
+#endif
 extern int iGetMonoral(void);
 extern int iGetBgmVolume(void);
 extern void koeiAdsSetVolume(int,int);
@@ -13,15 +21,15 @@ static inline int play_movie(void *path,int mode,int volume,int a,int b) {
 }
 
 typedef struct {void *path;int mode;} MovieInfo;
-extern MovieInfo sMovieInfo[17];
+extern MovieInfo sMovieInfo[MOVIE_COUNT];
 extern void stop_main_callback(void),set_main_callback(void),wait_vsync(void),SetGraphicModeDefault(void);
 extern void SetGraphicMode(int,int,int,int),SetDisplayPosition(int,int),kSndWrapBGMstop(void),kSndWrapFlush(int);
 extern int msAbortCallback(void),msFrameCallback(void);
 int msPlayMovie(int index) {
     int result;
-    if(index>=17)return -1;
+    if(index>=MOVIE_COUNT)return -1;
     stop_main_callback();
-    SetGraphicMode(640,448,0,0);SetDisplayPosition(gstatus[1400],gstatus[1401]);
+    SetGraphicMode(640,MOVIE_HEIGHT,0,0);SetDisplayPosition(gstatus[1400],gstatus[1401]);
     kSndWrapBGMstop();kSndWrapFlush(1);
     *(volatile unsigned int *)0x10000010=131;
     do {

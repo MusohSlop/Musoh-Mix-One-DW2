@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define S04_TICK(t) ((t)*5/6)              /* EU (50 Hz): sll/addu (x5), div by 6 */
+#else
+#define S04_TICK(t) (t)
+#endif
 struct Obj282{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];virtual ~Obj282();virtual void Update();};
 struct Motion282{void*data;int first,end,current;};
 struct Actor282{char pad0[86];unsigned char visible,pad1,draw;char pad2[143];Motion282 motion;char pad3[16];char*matrices[2];char pad4[8];int selected;bool active;void Visible(bool b){visible=b;}void Active(bool b){active=b;}void Draw(bool b){draw=b;}void Enable(bool b){draw=b;active=b;}};
@@ -19,7 +25,7 @@ extern "C" int Update__8CScene04(Scene282*s){
    {Actor282*a=_10CBaseScene$m_soldierArray[i];a->Draw(i<S04_SOLDIER_NUM/2-1||(s->id==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2));}
   }
  }
- if(_13CSceneManager$m_nCurrentTick==153){
+ if(_13CSceneManager$m_nCurrentTick==S04_TICK(153)){
   s->actor->Visible(true);s->actor->Enable(true);s->actor->motion.current=_13CSceneManager$m_nCurrentTick;
   for(int i=0;i<S04_SOLDIER_NUM;i++){
    {Actor282*a=_10CBaseScene$m_soldierArray[i];a->Visible(i>=S04_SOLDIER_NUM/2-1&&(s->id==13?i!=S04_SOLDIER_NUM/2+1:i!=S04_SOLDIER_NUM/2));}
@@ -31,7 +37,7 @@ extern "C" int Update__8CScene04(Scene282*s){
  Update__10CBaseScene(s);
  SetCameraMotion__13CSceneManagerP11CMotionDatai(s,_13CSceneManager$m_motionArray[77],_13CSceneManager$m_nCurrentTick);
  int pattern=s->id!=13;
- if(_13CSceneManager$m_nCurrentTick==hit_frames282[pattern][hit_count282]){
+ if(_13CSceneManager$m_nCurrentTick==S04_TICK(hit_frames282[pattern][hit_count282])){
   float mat[16],pos[4];Actor282*a=_10CBaseScene$m_soldierArray[hit_soldiers282[pattern][hit_count282]];
   sceVu0CopyMatrix(mat,__opRA3_A3_f__7CMatrix(a->matrices[a->selected]+512));sceVu0CopyVector(pos,&mat[12]);
   SetSpark__9CEffect3DPf(_10CBaseScene$m_pEffect3D,pos);SetPlane__9CEffect3DPfiP13CBaseModelObj(_10CBaseScene$m_pEffect3D,pos,2,0);
