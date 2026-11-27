@@ -109,3 +109,36 @@ Source commit on matching-f2 (source only, row owned by s7). rtry: JP, US, EU, F
 - Tools: `sme.sh` (EU score of variants), `smed.sh` (same with gcse/lreg/greg/sched dumps kept), `ga.py DIR` (global
   alloc order with hard reg, refs, live length, priority and first set of every pseudo). Read `ga.py` before trying
   variable-role permutations: 176 blind permutations found nothing, the priority table gave the answer in one step.
+
+# DE/FR hard cases (f2, 2026-11-27 06:35Z-09:10Z)
+
+All rtry MATCH in JP, US, EU, FR, DE unless noted; source-only commits on matching-f2, plain C.
+
+- **stgclear0_init (068, DE), 61c73858.** Germany's nine-argument g_make_moji_vifgt2 call adds 16 bytes of outgoing
+  arguments, so the xy array is at sp+16 instead of sp+0. A caller array passed to an inline helper is then a pseudo
+  `r = fp+16` (in the other regions it is a plain copy of sp), gcse and loop.c hoist it, and it is spilled. The original
+  has `addiu aN,sp,16` at every use: the helpers (MakePanel, and a MakeStar for the star loop body) own their
+  `int xy[4]`. An inlined function's frame is one stack temporary whose address integrate.c substitutes into each use,
+  and the two helpers reuse the same slot. Lesson: when a region grows the outgoing-argument area, look for helper
+  locals instead of caller arrays passed down.
+- **set_butaijyoho (060, DE), f4fb5d24.** The two out-of-line `b X; li v0,1` stubs are loop.c moving a loop's exit
+  block (find_and_verify_loops) behind the nearest BARRIER at the loop depth of the jump target. That needs (1) a
+  bottom-tested differ() whose only jump out of the loop is the early return, and (2) the call site at loop depth 0:
+  a `do { } while (0)` macro around it counts as a loop and blocks the move. Also a real code difference: the two
+  German titles skip the rank word as well as the space.
+- **set_pc_pos (054, FR), 0462612e.** France's CselBuff members sit above 0x7fff, so their addresses are
+  `base + 0x8000` in another register and cse can no longer prove that the base[] stores do not alias the radius
+  store. The source order shows through: radius is stored first and read back after base[0] and base[1]. One block order
+  now serves all regions (found with climb_pp.py, adjacent moves, two rounds).
+- **pad_charsel (054, FR), 97eb0ba4.** The confirm test is written out in both arms (no shared `confirm:` label);
+  cross-jump merges the copies where the tails are equal, which they are not in France (timer store base).
+- **set_charsel (054, FR): open at 59.** Text and layout constants are in. Left @0x3d4: the original copies the
+  `csel_buff + 0x8000` register (v1 = v0) after the slot and count loads, reads previous and timer and stores target
+  through the copy, and recomputes the address for the placement loop. The copy sits in mid-block, so it is not a
+  gcse insertion at a block end as the block stands now. Reading everything through csel_buff (no `b`) gives 46 in
+  France but breaks the other four.
+- **draw_charsel (054, FR): open at 7.** France needs the same-register sign extension of a1 (as in Japan's FAKEMATCH)
+  but issued after `a3 = 0` in sched1, and csel_buff in v1. Without the device: 18, registers right. A 15 minute
+  permuter run (5,000 iterations) found nothing.
+- Tools: `rs.sh REGION SYM ADDR UNITDIR name...` (any region, FULL=1 diff, DUMP=1 dumps), `u.py` knows fr and de,
+  `climb_pp.py` (statement-order climb for one block).
