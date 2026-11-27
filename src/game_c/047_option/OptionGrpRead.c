@@ -1,5 +1,12 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_GRP_MODEL   16431   /* sector offsets of the option model and texture files */
+#define OC_GRP_TEXTURE 16655
+#else
+#define OC_GRP_MODEL   18384
+#define OC_GRP_TEXTURE 18608
+#endif
 typedef unsigned long long u64;
 typedef struct Model87 {u64 texture;char pad[24];} Model87;
 typedef struct Motion87 {char pad[0x40];float position[4],rotation[4];char tail[0x190];} Motion87;
@@ -22,8 +29,8 @@ void OptionGrpRead(void)
  bg4_tex0=load_tim_to_adr(data,gulTexData[16],408,0);
  free(data);}
  {
-  int model[4]={18384,224,0,0};
-  int texture[4]={18608,33,0,0};
+  int model[4]={OC_GRP_MODEL,224,0,0};
+  int texture[4]={OC_GRP_TEXTURE,33,0,0};
   gGameMode=4;
   init_model_data(&ocp->model,model);
   ocp->model.texture=init_model_texture(texture,5,409);
@@ -35,8 +42,13 @@ void OptionGrpRead(void)
   ocp->motion.rotation[0]=0;
   ocp->motion.rotation[1]=0;
   ocp->motion.rotation[2]=0;
+#if DW2_REGION >= DW2_REGION_EU
+  ocp->mode=2;
+  ocp->motion.rotation[3]=1;
+#else
   ocp->motion.rotation[3]=1;
   ocp->mode=2;
+#endif
   InitMotTbl(&ocp->motion);
   set_draw_model(ocp->draw,&ocp->model,&ocp->motion,0);
  }

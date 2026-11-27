@@ -22,5 +22,6 @@
  "state": "exact",
  "migrated_from": "legacy:E/slot_E223@990721+as991111a.G8.c.R+slot_E223",
  "bindings": "src/game_c/055_weapon/InitAimingTarget.bindings.json",
- "bindings_us": "src/game_c/055_weapon/InitAimingTarget.bindings_us.json"
+ "bindings_us": "src/game_c/055_weapon/InitAimingTarget.bindings_us.json",
+ "bindings_eu": "src/game_c/055_weapon/InitAimingTarget.bindings_eu.json"
 }

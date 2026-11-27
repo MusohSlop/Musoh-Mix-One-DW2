@@ -41,7 +41,9 @@ static inline void relocate_file(ObjectFile *file,u64 *textures) {
  }
 }
 void init_briefing_object(void) {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+ Briefing_objp=sec_read(0xde3d,5);
+#elif DW2_REGION >= DW2_REGION_US
  Briefing_objp=sec_read(58836,5);
 #else
  Briefing_objp=sec_read(59076,5);

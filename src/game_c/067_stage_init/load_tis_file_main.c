@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define STAGE_TIM2_ID 568 /* EU texture id base */
+#else
+#define STAGE_TIM2_ID 680
+#endif
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned long long u64;
@@ -14,7 +20,7 @@ u64 load_tis_file_main(u64 next,u64 *table,TextureFile *file,int unused,int colo
         void *image=(char *)file+entry->offset;
         u64 tex;
         if(entry->type==6) {
-            tex=load_tim2_to_adr(image,next,680+serial++);
+            tex=load_tim2_to_adr(image,next,STAGE_TIM2_ID+serial++);
             next=get_next_tbuff_adr(tex);
             table[entry->index]=tex;
         } else {

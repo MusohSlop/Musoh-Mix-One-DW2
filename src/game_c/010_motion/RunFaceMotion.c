@@ -25,7 +25,12 @@ typedef struct FaceMotionModel {
 } FaceMotionModel;
 
 extern void set_interpolate_motion(int *motion, FaceMotionModel *model, int first, int last, int flag, float rate);
+#if DW2_REGION >= DW2_REGION_EU
+/* Europe: the float precedes integer setup at this call site (as in run_motion); the EE uses separate argument banks. */
+extern void run_frame_motion(float frame, int *motion, FaceMotionModel *model, int first, int last);
+#else
 extern void run_frame_motion(int *motion, FaceMotionModel *model, int first, int last, float frame);
+#endif
 
 void RunFaceMotion(FaceMotionModel *model)
 {
@@ -36,8 +41,14 @@ void RunFaceMotion(FaceMotionModel *model)
     if (model->custom == 1)
         return;
     faces = &model->faces;
+#if DW2_REGION >= DW2_REGION_EU
+    for (i = 0, face = faces->face; i < faces->count;) {
+        FaceMotion *next_face = face + 1;
+        int next_index = i + 1;
+#else
     for (i = 0, face = faces->face; i < faces->count; face++) {
         int next_index = i + 1;
+#endif
         if (face->frame < 0.0f) {
             int interpolated = face->interpolated;
             float frame = face->frame;
@@ -46,12 +57,20 @@ void RunFaceMotion(FaceMotionModel *model)
             int *data = face->data;
             int first = face->first;
             int last = face->last;
+#if DW2_REGION >= DW2_REGION_EU
+            float step;
+#endif
 
             if (frame < 0.0f) {
                 if (interpolated == 0) {
                     set_interpolate_motion(data, model, first, last, 0, rate);
                     done = 1;
                 }
+#if DW2_REGION >= DW2_REGION_EU
+                step = MOTION_FRAME_STEP;
+                if (-frame < step)
+                    step = -frame;
+#endif
                 {
                     int index = first;
                     int component;
@@ -59,27 +78,47 @@ void RunFaceMotion(FaceMotionModel *model)
                     for (; index <= last; index++) {
                         MotionBone *next;
                         float *p, *q;
+#if DW2_REGION >= DW2_REGION_EU
+                        float divisor;
+#endif
                         component = 0;
                         next = bone + 1;
                         for (p = bone->rot; component < 3; p++) {
                             if ((bone->mask >> (component++ + 3)) & 1)
-                                *p += ee_div_s(p[8] - *p, -frame);
+                                *p += ee_div_s(MOTION_STEP_MUL(p[8] - *p, step), -frame);
                         }
+#if DW2_REGION >= DW2_REGION_EU
+                        component = 0;
+                        divisor = -frame;
+                        q = bone->trans;
+                        for (; component < 3; q++) {
+                            if ((bone->mask >> component++) & 1)
+                                *q += ee_div_s(MOTION_STEP_MUL(q[8] - *q, step), divisor);
+                        }
+#else
                         for (component = 0, q = bone->trans; component < 3; q++) {
                             if ((bone->mask >> component++) & 1)
-                                *q += ee_div_s(q[8] - *q, -frame);
+                                *q += ee_div_s(MOTION_STEP_MUL(q[8] - *q, step), -frame);
                         }
+#endif
                         bone->dirty = 0;
                         bone = next;
                     }
                 }
             } else {
+#if DW2_REGION >= DW2_REGION_EU
+                run_frame_motion(frame, data, model, first, last);
+#else
                 run_frame_motion(data, model, first, last, frame);
+#endif
             }
             if (done)
                 face->interpolated = 1;
-            face->frame += 1.0f;
+            face->frame += MOTION_FRAME_STEP;
         }
         i = next_index;
+#if DW2_REGION >= DW2_REGION_EU
+        face = next_face;
+#endif
     }
 }

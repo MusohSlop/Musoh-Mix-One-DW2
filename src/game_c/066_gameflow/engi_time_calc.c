@@ -5,8 +5,8 @@ void engi_time_calc(void)
     int frames = maindata.engi_frames;
     int secs, csec, sec, min;
 
-    maindata.csec = frames % 60 * 100 / 60;
-    secs = frames / 60;
+    maindata.csec = GAMEFLOW_CSEC(frames);
+    secs = frames / GAMEFLOW_FPS;
     maindata.sec = secs % 60;
     maindata.min = secs / 60;
     csec = maindata.csec + maindata.total_csec;

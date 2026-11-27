@@ -18,7 +18,11 @@ void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
  if(id>=173)return;
  message=ocp->message[id].head;
  base=ocp;
+#if DW2_REGION >= DW2_REGION_EU
+ count=0;offset1=0;offset0=0;small=0;   /* Europe: no half-size glyph run in message 102 */
+#else
  count=0;offset1=0;small=id==102;offset0=0;
+#endif
  while(message) {
   Packet92 *packet=&base->packet[frame][message->packet].data;
   int start_y,end_y;
@@ -30,7 +34,7 @@ void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
    anime->x0=type==1?128:0;
    anime->y0=type==1?0:128;
    anime->x1=packet->alpha&2047;
-   anime->duration=16;anime->type=type;anime->time=0;
+   anime->duration=OC_FR(16);anime->type=type;anime->time=0;
    break;}
   case 3:case 4: {
    message->fade.enabled=0;
@@ -41,7 +45,7 @@ void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
    anime->enabled=1;
    anime->x0=x0+offset0;anime->y0=start_y;
    anime->x1=x1+offset1;anime->y1=end_y;
-   anime->duration=16;anime->type=type;anime->time=0;
+   anime->duration=OC_FR(16);anime->type=type;anime->time=0;
    if(anime->half) {offset0+=OFontSize[type==3?2:1]>>1;offset1+=OFontSize[type==3?1:2]>>1;}
    else {offset0+=OFontSize[type==3?2:1];offset1+=OFontSize[type==3?1:2];}
    count++;break;}
@@ -52,7 +56,7 @@ void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
    anime->y0=y0==65535?((packet->y>>4)-gScreenY)*gResV_div:y0;
    anime->x1=x0==65535?anime->x0+x1:x1;
    anime->y1=y0==65535?anime->y0+y1:y1;
-   anime->duration=16;anime->time=0;break;}
+   anime->duration=OC_FR(16);anime->time=0;break;}
   }
   message=message->next;
  }

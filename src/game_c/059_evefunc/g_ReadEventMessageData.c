@@ -14,6 +14,12 @@
 #define EVE_MESSAGE2_SECTOR 0xed54
 #define BRI_SE_MODE 0x6618
 #endif
+#if DW2_REGION >= DW2_REGION_EU
+#undef EVE_MESSAGE_SECTOR
+#undef EVE_MESSAGE2_SECTOR
+#define EVE_MESSAGE_SECTOR 0xe4d4
+#define EVE_MESSAGE2_SECTOR 0xe4db
+#endif
 typedef unsigned long long u64;
 extern unsigned char *brbuf;
 extern void msSeOn(int,int,int,int,int),msSeOnMenu(int,int);

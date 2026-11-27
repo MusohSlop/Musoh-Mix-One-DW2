@@ -1,6 +1,14 @@
 /* Model packet draft; ambient vectors use the original shared VU0 family. */
 #include "ee_macros.h"
 #include "230_libvifpk.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define MDL_FRAME_MAX 1500 /* EU: 50 Hz (60 Hz 1800 x 5/6) */
+#define MDL_FRAME_MAX_U 1500U
+#else
+#define MDL_FRAME_MAX 0x708
+#define MDL_FRAME_MAX_U 0x708U
+#endif
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -67,8 +75,8 @@ void draw_model_vu1(void *arg0) {
         ((MdlPacketWord *)temp_s4)[13].w[3] = 0x80;
         ((MdlPacketWord *)temp_s4)[4].w[3] = (s32) ((((M2C_FIELD(arg0, s16 *, 0x22) * 4) + 9) << 0x10) | 0x6C000004);
         ((MdlPacketWord *)temp_s4)[13].w[2] = (s32) M2C_FIELD(arg0, s16 *, 0x22);
-    } else if ((short)temp_v1 >= 0x708) {
-        M2C_FIELD(arg0, u16 *, 0x2C) = 0x708U;
+    } else if ((short)temp_v1 >= MDL_FRAME_MAX) {
+        M2C_FIELD(arg0, u16 *, 0x2C) = MDL_FRAME_MAX_U;
     }
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u8 *, 0x191) != 0) {
         temp_v1_2 = (s16) M2C_FIELD(arg0, u16 *, 0x2C);

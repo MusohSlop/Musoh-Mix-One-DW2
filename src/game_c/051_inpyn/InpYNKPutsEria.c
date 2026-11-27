@@ -51,6 +51,15 @@ extern void KWindowMojiSize(int size);
 #define OEMP_MOJI_SIZE() KWindowMojiSize(12)
 #define IYN_MOJI_SIZE() KWindowMojiSize(20)
 #endif
+#if DW2_REGION >= DW2_REGION_EU
+#define IYN_H0 60
+#define IYN_Y1 72
+#define IYN0_MOJI_SIZE() KWindowMojiSize(12, 20)
+#else
+#define IYN_H0 40
+#define IYN_Y1 52
+#define IYN0_MOJI_SIZE() IYN_MOJI_SIZE()
+#endif
 extern void KPuts(const char*);
 extern const char *cote_msg[9];
 void OptionEditMessagePutSub(int slot, int message, int x, int y)
@@ -69,15 +78,15 @@ void InpYNKPutsEria(int mode)
     switch (mode) {
     case 0:
         KPutsStandard();
-        KWindowSize(200,40);
+        KWindowSize(200,IYN_H0);
         KWindowPos(iyncp->x+24,iyncp->y+12);
         KWindowSetCentering(1);
-        IYN_MOJI_SIZE();
+        IYN0_MOJI_SIZE();
         break;
     case 1:
         KPutsStandard();
         KWindowSize(200,24);
-        KWindowPos(iyncp->x+24,iyncp->y+52);
+        KWindowPos(iyncp->x+24,iyncp->y+IYN_Y1);
         KWindowSetCentering(1);
         IYN_MOJI_SIZE();
         break;

@@ -9,7 +9,7 @@
 #define OPED_ON_16384 oped_trigger_c4096
 #endif
 typedef unsigned long long u64;
-struct Option145 {unsigned char prefix[0x38ea4 + OC_GROW];unsigned int mode,group;int unused;unsigned int position;int character,timer;unsigned char gap[0x1c];u64 pressed,repeated;};
+struct Option145 {unsigned char prefix[OC_OFS(0x38ea4 + OC_GROW)];unsigned int mode,group;int unused;unsigned int position;int character,timer;unsigned char gap[0x1c];u64 pressed,repeated;};
 extern struct Option145*ocp;
 extern struct {unsigned char prefix[0x1e34];int edit[24];}gstatus;
 extern volatile u64 pad_tr,pad_rp;extern u64 opad[14];

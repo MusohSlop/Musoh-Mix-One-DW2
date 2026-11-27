@@ -31,6 +31,7 @@ int msPlayMovie(int index) {
     stop_main_callback();
     SetGraphicMode(640,MOVIE_HEIGHT,0,0);SetDisplayPosition(gstatus[1400],gstatus[1401]);
     kSndWrapBGMstop();kSndWrapFlush(1);
+    /* FAKEMATCH: none: hardware register (timer 0 mode), unchanged from the legacy unit */
     *(volatile unsigned int *)0x10000010=131;
     do {
         result=play_movie(sMovieInfo[index].path,sMovieInfo[index].mode,16383,(int)msAbortCallback,(int)msFrameCallback);

@@ -1,6 +1,12 @@
 /* GameLoop (0x20dfa0). Self-contained declarations; TODO move into include/007_gmain.h. */
 #include "ee_macros.h"
 #include "region.h"
+/* Europe runs at 50 Hz: frame counts are 5/6 of the 60 Hz values. */
+#if DW2_REGION >= DW2_REGION_EU
+#define GLOOP_FR(n) ((n) * 5 / 6)
+#else
+#define GLOOP_FR(n) (n)
+#endif
 extern int wait_vsync(void);
 typedef unsigned int Quad __attribute__((mode(TI)));
 struct Actor459 {char p0[0x44];float angle;char p1[8];Quad position;char p2[0xf0];Quad previous,base;char p3[0x24];int flags;short state;};
@@ -40,7 +46,7 @@ int GameLoop(void)
   if(!(gGameMode&0x9fa)){if(gPlayerData.actor->flags&0x80)Toggle(1);}
   if(gGameMode&8){
    if(gGameMode&0xc0){if(fade_set_time())gGameModeSet|=0x100;}
-   else if(maindata.time>=3600||(pad_tr&0x80008)){
+   else if(maindata.time>=GLOOP_FR(3600)||(pad_tr&0x80008)){
     if(pad_tr&0x80008){msSeOn(8,2,112,64,60);gGameModeSet|=0x40;}else gGameModeSet|=0x80;
     fade_start(30,0,1);
    }

@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "eu_s3d": "EU fade 100 frames (US 120)"
 }

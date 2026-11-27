@@ -21,5 +21,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:E/slot_E175@990721+as991111.G8.c.R+slot_E175",
- "bindings": "src/game_c/067_stage_init/load_stage_graph_data.bindings.json"
+ "bindings": "src/game_c/067_stage_init/load_stage_graph_data.bindings.json",
+ "eu_s3d": "EU sector tables (from EU .rodata and the tani immediates)"
 }

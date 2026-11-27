@@ -1,7 +1,13 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n)*5/6)
+#else
+#define FR(n) (n)
+#endif
 #include "016_comalgo.h"
 typedef unsigned char u8;typedef unsigned short u16;
 enum { GROUPS_PER_SIDE = 255, ARMIES_PER_SIDE = 12, PLAYER_ARMY = 11,
-       ARMY_ROSTER_SIZE = 200, ARMY_TIME_PENDING = 360000,
+       ARMY_ROSTER_SIZE = 200, ARMY_TIME_PENDING = FR(360000),
        PLAYER_DEPLOYMENT_SLOT = 144, NO_DEPLOYMENT_SLOT = 145,
        NO_GROUP_INDEX = 255 };
 typedef struct Def {
@@ -32,7 +38,7 @@ static inline float NormalAngle(float a){if(a>3.1415927410125732f)a-=6.283185482
 static inline void InitializeGroup(Group*g,int side,int i,float x,float z){g->field=0;g->move=0;g->side=side;g->index=i;g->kills=0;g->totalKills=0;g->score=0;
    g->targetx = g->x = g->oldx = x;
    g->targetz = g->z = g->oldz = z;
-   g->target=255;g->timer2=240;}
+   g->target=255;g->timer2=FR(240);}
 static inline void MakePoint(float x,float z,u8*point){point[0]=fptosi(x)/5000;point[1]=fptosi(z)/5000;}
 /* Use 32-bit EE addresses to keep the record scan linear across both rows. */
 static inline void *AdvanceRecord(void *record, unsigned int size){

@@ -1,4 +1,13 @@
 #include "015_fade.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+/* EU: the fade tile covers the 512-line PAL screen (y 1920..2176) */
+#define FADE_TILE_Y0 0x7800
+#define FADE_TILE_Y1 0x8800
+#else
+#define FADE_TILE_Y0 0x7940
+#define FADE_TILE_Y1 0x86c0
+#endif
 
 enum {
     VIF_FLUSH = 0x11000000,
@@ -40,11 +49,11 @@ void init_fade(void)
         t = &fade_buff[i].tile;
         init_tile_tag(t, 1);
         t->x0 = 0x6c00;
-        t->y0 = 0x7940;
+        t->y0 = FADE_TILE_Y0;
         t->z0 = 65535;
         t->z1 = 65535;
         t->x1 = 0x9400;
-        t->y1 = 0x86c0;
+        t->y1 = FADE_TILE_Y1;
     }
     for (i = 0; i < 2; i++) {
         fade_buff_NoPri[i] = fade_buff[i];

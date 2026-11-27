@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/034_horse/normal_action.bindings.json", "bindings_eu": "src/game_c/034_horse/normal_action.bindings_eu.json",
+ "functions": [
+  "0x24b558"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "migrated_from": "sdk:slot-A/vector_math/horse_normal_explicit_defaults.check.json",
+ "eu_note": "EU 11-27 (s7b): MATCH with an EU-only float-first set_next_motion(float,int,Horse*) prototype and call (the move order follows parameter order; EE float and int args use separate banks). Earlier (s7a): fptosi(current)>=fptosi(end) end test, turn step 0x3d2b92a7, const fptosi (keeps h->action in s2 across the calls; a short local loads lh and drops the second lhu), compilers 990721/-divnop/-divnop-1104/991111-01-swap, h->frame for current, early return 0. bindings_eu .lit4 3724 (lwc1 -29028(gp)) and .rodata 4352 (addiu 1024)."
+}

@@ -1,4 +1,12 @@
 #include "ee_macros.h"
+#include "region.h"
+
+/* Europe (PAL, 50 Hz): frame counts are x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#else
+#define FR(n) (n)
+#endif
 typedef struct ArrowMove {
     float velocity[4],position[4],previous[4];
     void *owner; int frame,attack;
@@ -26,7 +34,7 @@ void MoveArrow(void)
             ee_vadd_inplace_xyzw_wait(p,arrow->velocity);
             if(CollisionDetectFobj(hit,normal,arrow->previous,p)) {
                 float hx=hit[0],hy=hit[1],hz=hit[2];
-                arrow->frame=240;
+                arrow->frame=FR(240);
                 arrow->velocity[0]=0.0f;
                 arrow->velocity[1]=0.0f;
                 arrow->velocity[2]=0.0f;
