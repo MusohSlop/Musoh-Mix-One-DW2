@@ -1,4 +1,14 @@
 #include "021_frame.h"
+#include "region.h"
+/* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
+   times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
+#ifndef PAL_SCALE
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
+#endif
 
 #define WRAP_ANGLE(result, value)              \
     if ((value) > 3.1415927f)                  \
@@ -19,7 +29,7 @@ void run_frame0(Frame *f)
     float blend, add;
 
     if (f->wait > 0.0f)
-        f->wait -= 1.0f;
+        f->wait -= PAL_SCALE(1.0f);
     else {
         f->wait = 0.0f;
         f->current += f->speed;

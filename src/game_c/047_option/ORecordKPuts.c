@@ -13,7 +13,7 @@ typedef struct OptionRecordStatus {
 } OptionRecordStatus;
 
 typedef struct OptionRecordText {
-    unsigned char prefix[0x38dcc];
+    unsigned char prefix[OC_OFS(0x38dcc)];
     int text[OC_TEXT_COUNT];
 } OptionRecordText;
 

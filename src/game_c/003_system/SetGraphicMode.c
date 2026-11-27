@@ -1,3 +1,14 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_DISP_Y0 72
+#else
+#define DW2_DISP_Y0 50
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_DISP_X0 656
+#else
+#define DW2_DISP_X0 636
+#endif
 #include "003_system.h"
 #include "194_graphdev.h"
 
@@ -76,9 +87,9 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
     {
         Config *disp;
         int i, w, h;
-        w = gstatus.offset_x * 4 + 636;
+        w = gstatus.offset_x * 4 + DW2_DISP_X0;
         disp = gpDBuffPtr;
-        h = gstatus.offset_y / 2 * 2 + 50;
+        h = gstatus.offset_y / 2 * 2 + DW2_DISP_Y0;
         for (i = 0; i < 2; i++) {
             disp[i].dx = w;
             disp[i].dy = h;

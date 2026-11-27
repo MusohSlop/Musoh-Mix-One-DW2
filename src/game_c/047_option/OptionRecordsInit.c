@@ -2,7 +2,7 @@
 #include "047_option.h"
 typedef struct Msg131 {int active,style,packet,animation[20];struct Msg131*next;} Msg131;
 typedef struct List131 {int flags;Msg131*head;} List131;
-typedef struct Option131 {char pad[0x38d70];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[173];} Option131;
+typedef struct Option131 {char pad[OC_OFS(0x38d70)];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[173];} Option131;
 typedef struct Command131 {int unused,id,x,y,width,height;unsigned short type,special;} Command131;
 typedef struct Row131 {Command131 main,sub[7];} Row131;
 typedef struct Menu131 {Command131 title;Row131 rows[8];} Menu131;

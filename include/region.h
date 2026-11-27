@@ -28,4 +28,20 @@
 #error "unknown DW2_REGION (config/regions/<region>/region.json)"
 #endif
 
+/* Europe runs at 50 Hz on the PAL screen. For a European value that is the US value rescaled:
+     DW2_FRAMES(n)  a 60 Hz frame count n as Europe stores it, n * 5 / 6 in integer arithmetic (constant n
+                    folds; a variable n compiles to a multiply by 5 and a divide by 6);
+     PAL_SCALE(x)   a per-frame speed or step x as Europe stores it, x * 1.2f folded in single precision
+                    (14.0f * 1.2f is 16.8f's 0x41866667).
+   Both are plain n and x in Japan and the US, so one expression serves every region. Use them only where the
+   European executable shows the rescaled value: not every timer or step changed (some keep the US count, some
+   were rounded by hand). A unit's own #ifndef PAL_SCALE copy is the same definition. */
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_FRAMES(n) ((n) * 5 / 6)
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define DW2_FRAMES(n) (n)
+#define PAL_SCALE(x) (x)
+#endif
+
 #endif

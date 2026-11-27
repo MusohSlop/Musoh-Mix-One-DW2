@@ -1,6 +1,12 @@
 /* killcnt.c: KCNT_DrawCombo */
 #include "069_setprim.h"
 #include "230_libvifpk.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define KCNT_SETTLED_TIMER 96           /* EU (50 Hz): slti v1,a2,97; KCNT_SetCombo sets 104 */
+#else
+#define KCNT_SETTLED_TIMER 112
+#endif
 
 typedef unsigned long long u64;
 
@@ -8,7 +14,7 @@ enum {
     COMBO_DIGITS = 2,
     COMBO_TRAILS = 4,
     COMBO_MINIMUM = 5,
-    COMBO_SETTLED_TIMER = 112,
+    COMBO_SETTLED_TIMER = KCNT_SETTLED_TIMER,
     BLANK_DIGIT = 10
 };
 

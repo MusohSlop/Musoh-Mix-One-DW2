@@ -1,0 +1,34 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "0",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x201470",
+  "0x209dc8",
+  "0x20c560",
+  "0x228938",
+  "0x228e00",
+  "0x22d0b8",
+  "0x22d4e8",
+  "0x22dbe0",
+  "0x22f7b0",
+  "0x247bc8",
+  "0x24d198",
+  "0x2593a0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:B/slot_B_memwrap@991111+as991111.G0.c.R",
+ "eu_s3": "EU: PAL height 256 (DW2_RES_V), US 216"
+}

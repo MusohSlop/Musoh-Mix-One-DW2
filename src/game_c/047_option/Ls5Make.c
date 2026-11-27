@@ -8,9 +8,9 @@ typedef struct LinePacket {
 } LinePacket;
 typedef struct OptionLineWork {
     unsigned char environment[2][0xa0];
-    unsigned char messages[2][754][0x90];
+    unsigned char messages[2][OC_PACKETS][0x90];
     LinePacket packets[2][24];
-    unsigned char gap[(0x4af14 + OC_GROW) - 0x36980];
+    unsigned char gap[OC_OFS(0x4af14 + OC_GROW) - OC_OFS(0x36980)];
     int active[24];
 } OptionLineWork;
 extern LineColor opedl_rgb[16];

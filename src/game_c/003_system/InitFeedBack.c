@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_FB_PAGES 80
+#else
+#define DW2_FB_PAGES 70
+#endif
 #include "003_system.h"
 
 extern int FeedBackID;
@@ -17,7 +23,7 @@ void InitFeedBack(u64 fbp_bits)
             p = (void *)&Crtc1DispEnv[i][j];
             {
                 GsDispFb fb = ((DispEnv *)p)->dispfb;
-                fb.fbp = fbp + (i * 2 + j) * 70;
+                fb.fbp = fbp + (i * 2 + j) * DW2_FB_PAGES;
                 fb.fbw = 10;
                 fb.psm = 0;
                 fb.dbx = 0;
