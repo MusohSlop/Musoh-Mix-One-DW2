@@ -1,0 +1,47 @@
+/* Data of 141_ClothObj.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+ * Pointer words are symbol references; replace the raw arrays with typed definitions
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+typedef unsigned int u_int;
+typedef unsigned char u_char;
+
+extern u_char AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__9CClothObjPUiP15CTextureManager[];
+extern u_char AddChunkShadowPacket__9CClothObjPUiPA3_f[];
+extern u_char CheckConsistencyInInitialState__24CCylinderCollisionObjectR7CVector[];
+extern u_char ClipTest__8CBaseObjR7CMatrix[];
+extern u_char CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f[];
+extern u_char CorrectScale__24CCylinderCollisionObjectf[];
+extern u_char GetScale__C16CCollisionObjectUi[];
+extern u_char GetScale__C24CCylinderCollisionObjectUi[];
+extern u_char Update__9CClothObj[];
+extern u_char __pure_virtual[];
+extern u_char __tf16CCollisionObject[];
+extern u_char __tf24CCylinderCollisionObject[];
+extern u_char __tf9CClothObj[];
+extern u_char sym____16CCollisionObject[] __asm__("_$_16CCollisionObject");
+extern u_char sym____24CCylinderCollisionObject[] __asm__("_$_24CCylinderCollisionObject");
+extern u_char sym____9CClothObj[] __asm__("_$_9CClothObj");
+
+extern const u_int sym__vt_9CClothObj[16] __asm__("_vt$9CClothObj");
+extern const u_int sym__vt_24CCylinderCollisionObject[12] __asm__("_vt$24CCylinderCollisionObject");
+extern const u_int sym__vt_16CCollisionObject[12] __asm__("_vt$16CCollisionObject");
+
+/* 0x3b60f8 .rodata 64 B */
+const u_int sym__vt_9CClothObj[16] __asm__("_vt$9CClothObj") = {
+    0x00000000, (u_int)__tf9CClothObj, 0x00000000, (u_int)sym____9CClothObj,
+    0x00000000, (u_int)Update__9CClothObj, 0x00000000, (u_int)AddChunkNormalPacket__9CClothObjPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__9CClothObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)__pure_virtual
+};
+/* 0x3b6138 .rodata 48 B */
+const u_int sym__vt_24CCylinderCollisionObject[12] __asm__("_vt$24CCylinderCollisionObject") = {
+    0x00000000, (u_int)__tf24CCylinderCollisionObject, 0x00000000, (u_int)sym____24CCylinderCollisionObject,
+    0x00000000, (u_int)GetScale__C24CCylinderCollisionObjectUi, 0x00000000, (u_int)CheckConsistencyInInitialState__24CCylinderCollisionObjectR7CVector,
+    0x00000000, (u_int)CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f, 0x00000000, (u_int)CorrectScale__24CCylinderCollisionObjectf
+};
+/* 0x3b6168 .rodata 48 B */
+const u_int sym__vt_16CCollisionObject[12] __asm__("_vt$16CCollisionObject") = {
+    0x00000000, (u_int)__tf16CCollisionObject, 0x00000000, (u_int)sym____16CCollisionObject,
+    0x00000000, (u_int)GetScale__C16CCollisionObjectUi, 0x00000000, (u_int)__pure_virtual,
+    0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual
+};

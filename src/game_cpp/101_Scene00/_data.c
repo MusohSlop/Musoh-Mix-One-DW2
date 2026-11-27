@@ -1,0 +1,129 @@
+/* Data of 101_Scene00.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+ * Pointer words are symbol references; replace the raw arrays with typed definitions
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+typedef unsigned int u_int;
+typedef unsigned char u_char;
+
+extern u_char Clear__10CBaseScene[];
+extern u_char CreateFromSDF__13CSceneManagerPUI80[];
+extern u_char CreateFromSdfReader__13CSceneManager[];
+extern u_char Create__10CBaseSceness[];
+extern u_char Finish__8CScene00[];
+extern u_char Init__8CScene00RC13_SOpeningInfo[];
+extern u_char ReadFromSDF__13CSceneManagerPCc[];
+extern u_char RenderScene__8CScene00PUi[];
+extern u_char SetDisplayInfo__13CSceneManageriiiiffs[];
+extern u_char Update__8CScene00[];
+extern u_char __tf8CScene00[];
+extern u_char __tfQ22FU5CFile[];
+extern u_char sym____8CScene00[] __asm__("_$_8CScene00");
+extern u_char sym____Q22FU5CFile[] __asm__("_$_Q22FU5CFile");
+
+extern u_int g_sprite[52];
+extern u_int g_fileLoading[10];
+extern u_int g_fileMain[10];
+extern u_int g_sdfRange[968];
+extern const u_int sym__vt_Q22FU5CFile[4] __asm__("_vt$Q22FU5CFile");
+extern const u_int sym__vt_8CScene00[24] __asm__("_vt$8CScene00");
+static const u_int MODEL2FTX_TABLE[87];
+static u_int g_nFadeIn[1];
+static u_int g_nFadeOut[1];
+static u_int g_nFadeStep[1];
+static u_int g_nLoadRangeNum[1];
+static u_int g_nLoadCount[1];
+static u_char g_pArena[4];
+static u_char g_pCurrentArena[4];
+static u_char g_displayList[256];
+static u_char bUseTexture[232];
+static u_char bUseModel[352];
+static u_char bUseMotion[1272];
+static u_char bUseUserData[96];
+
+/* 0x39c5c0 .data 208 B */
+u_int g_sprite[52] = {
+    0
+};
+/* 0x39c690 .data 40 B */
+u_int g_fileLoading[10] = {
+    0
+};
+/* 0x39c6b8 .data 40 B */
+u_int g_fileMain[10] = {
+    0
+};
+/* 0x39c6e0 .data 3872 B */
+u_int g_sdfRange[968] = {
+    0
+};
+/* 0x3b3d38 .rodata 16 B */
+const u_int sym__vt_Q22FU5CFile[4] __asm__("_vt$Q22FU5CFile") = {
+    0x00000000, (u_int)__tfQ22FU5CFile, 0x00000000, (u_int)sym____Q22FU5CFile
+};
+/* 0x3b3d48 .rodata 96 B */
+const u_int sym__vt_8CScene00[24] __asm__("_vt$8CScene00") = {
+    0x00000000, (u_int)__tf8CScene00, 0x00000000, (u_int)sym____8CScene00,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene00,
+    0x00000000, (u_int)RenderScene__8CScene00PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene00RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene00
+};
+/* 0x3b3e18 .rodata 348 B */
+static const u_int MODEL2FTX_TABLE[87] = {
+    0x00000005, 0x00000006, 0x00000007, 0x00000008,
+    0x00000009, 0x0000000a, 0x0000000b, 0x0000000c,
+    0x0000000d, 0x0000000e, 0x0000000f, 0x00000010,
+    0x00000011, 0x00000012, 0x00000013, 0x00000014,
+    0x00000015, 0x00000016, 0x00000017, 0x00000018,
+    0x00000019, 0x0000001a, 0x0000001b, 0x0000001c,
+    0x0000001d, 0x0000001e, 0x0000001f, 0x00000020,
+    0x00000021, 0x00000022, 0x00000023, 0x00000003,
+    0x00000003, 0x00000003, 0x00000003, 0x00000003,
+    0x00000003, 0x00000003, 0x00000003, 0x00000003,
+    0x00000003, 0x00000003, 0x00000003, 0x00000003,
+    0x00000003, 0x00000003, 0x00000003, 0x00000003,
+    0x00000003, 0x00000003, 0x00000003, 0x00000003,
+    0x00000003, 0x00000004, 0x00000024, 0x00000025,
+    0x00000026, 0x00000027, 0x00000028, 0x00000029,
+    0x0000002a, 0x0000002b, 0x00000001, 0x0000002c,
+    0x0000002d, 0x00000025, 0x0000002e, 0x00000026,
+    0x00000027, 0x0000002f, 0x00000030, 0x00000028,
+    0x00000031, 0x00000032, 0x00000029, 0x00000033,
+    0x00000034, 0x0000002a, 0x00000035, 0x0000002b,
+    0x00000002, 0x00000036, 0x0000002a, 0x00000037,
+    0x00000038, 0x00000000, 0x00000003
+};
+/* 0x3bc894 .sdata 4 B */
+static u_int g_nFadeIn[1] = {
+    0
+};
+/* 0x3bc898 .sdata 4 B */
+static u_int g_nFadeOut[1] = {
+    0
+};
+/* 0x3bc89c .sdata 4 B */
+static u_int g_nFadeStep[1] = {
+    0
+};
+/* 0x3bc8a0 .sdata 4 B */
+static u_int g_nLoadRangeNum[1] = {
+    0
+};
+/* 0x3bc8a4 .sdata 4 B */
+static u_int g_nLoadCount[1] = {
+    0
+};
+/* 0x3bcf00 .sbss 4 B, size from next symbol */
+static u_char g_pArena[4];
+/* 0x3bcf04 .sbss 4 B, size from next symbol */
+static u_char g_pCurrentArena[4];
+/* 0x46d7b0 .bss 256 B, size from next symbol */
+static u_char g_displayList[256];
+/* 0x46d8b0 .bss 232 B, size from next symbol */
+static u_char bUseTexture[232];
+/* 0x46d998 .bss 352 B, size from next symbol */
+static u_char bUseModel[352];
+/* 0x46daf8 .bss 1272 B, size from next symbol */
+static u_char bUseMotion[1272];
+/* 0x46dff0 .bss 96 B, size from next symbol */
+static u_char bUseUserData[96];

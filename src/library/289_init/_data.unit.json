@@ -1,0 +1,11 @@
+{
+ "tu": "289_init.c",
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "tu": "108_Scene01.cpp",
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-exceptions"
+ ]
+}

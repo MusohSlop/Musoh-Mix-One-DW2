@@ -1,0 +1,324 @@
+/* Data of data-only PtrArray.hpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+ * Pointer words are symbol references; replace the raw arrays with typed definitions
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+typedef unsigned int u_int;
+typedef unsigned char u_char;
+
+extern u_char AddChunkAlphaPacket__10CPlaneObj2PUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__12CFixModelObjPUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__13CBaseModelObjPUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__13CFixModelObj2PUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__14CLightModelObjPUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__6CLocusPUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__9CEffect3DPUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__9CHumanObjPUiP15CTextureManager[];
+extern u_char AddChunkAlphaPacket__9CModelObjPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__12CFixModelObjPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__13CBaseModelObjPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__13CFixModelObj2PUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__6CLocusPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__9CEffect3DPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager[];
+extern u_char AddChunkNormalPacket__9CModelObjPUiP15CTextureManager[];
+extern u_char AddChunkShadowPacket__14CLightModelObjPUiPA3_f[];
+extern u_char AddChunkShadowPacket__8CBaseObjPUiPA3_f[];
+extern u_char AddChunkShadowPacket__9CHumanObjPUiPA3_f[];
+extern u_char AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager[];
+extern u_char AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager[];
+extern u_char AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager[];
+extern u_char AddTextureFromDIB__15CTextureManagerPCc[];
+extern u_char AddTextureFromFTX__13CM2TexManagerPUI80[];
+extern u_char Clear__10CBaseScene[];
+extern u_char Clear__15CTextureManager[];
+extern u_char ClipTest__8CBaseObjR7CMatrix[];
+extern u_char CreateFromSDF__13CSceneManagerPUI80[];
+extern u_char CreateFromSdfReader__13CSceneManager[];
+extern u_char Create__10CBaseSceness[];
+extern u_char Finish__8CScene01[];
+extern u_char Finish__8CScene02[];
+extern u_char Finish__8CScene03[];
+extern u_char Finish__8CScene05[];
+extern u_char Finish__8CScene06[];
+extern u_char Finish__8CScene07[];
+extern u_char Finish__8CScene08[];
+extern u_char Finish__8CScene09[];
+extern u_char Finish__8CScene10[];
+extern u_char Init__15CTextureManagerii[];
+extern u_char Init__8CScene01RC13_SOpeningInfo[];
+extern u_char Init__8CScene02RC13_SOpeningInfo[];
+extern u_char Init__8CScene03RC13_SOpeningInfo[];
+extern u_char Init__8CScene05RC13_SOpeningInfo[];
+extern u_char Init__8CScene06RC13_SOpeningInfo[];
+extern u_char Init__8CScene07RC13_SOpeningInfo[];
+extern u_char Init__8CScene08RC13_SOpeningInfo[];
+extern u_char Init__8CScene09RC13_SOpeningInfo[];
+extern u_char Init__8CScene10RC13_SOpeningInfo[];
+extern u_char ReadFromSDF__13CSceneManagerPCc[];
+extern u_char RenderScene__10CBaseScenePUi[];
+extern u_char RenderScene__8CScene06PUi[];
+extern u_char RenderScene__8CScene07PUi[];
+extern u_char RenderScene__8CScene09PUi[];
+extern u_char SetBaseFrame__13CBaseModelObj[];
+extern u_char SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader[];
+extern u_char SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader[];
+extern u_char SetDisplayInfo__13CSceneManageriiiiffs[];
+extern u_char Update__10CPlaneObj2[];
+extern u_char Update__13CBaseModelObj[];
+extern u_char Update__14CLightModelObj[];
+extern u_char Update__6CLocus[];
+extern u_char Update__8CScene01[];
+extern u_char Update__8CScene02[];
+extern u_char Update__8CScene03[];
+extern u_char Update__8CScene05[];
+extern u_char Update__8CScene06[];
+extern u_char Update__8CScene07[];
+extern u_char Update__8CScene08[];
+extern u_char Update__8CScene09[];
+extern u_char Update__8CScene10[];
+extern u_char Update__9CEffect3D[];
+extern u_char Update__9CHorseObj[];
+extern u_char Update__9CHumanObj[];
+extern u_char __pure_virtual[];
+extern u_char __tf10CPlaneObj2[];
+extern u_char __tf12CFixModelObj[];
+extern u_char __tf13CBaseModelObj[];
+extern u_char __tf13CFixModelObj2[];
+extern u_char __tf13CM2TexManager[];
+extern u_char __tf14CLightModelObj[];
+extern u_char __tf6CLocus[];
+extern u_char __tf8CBaseObj[];
+extern u_char __tf8CScene01[];
+extern u_char __tf8CScene02[];
+extern u_char __tf8CScene03[];
+extern u_char __tf8CScene05[];
+extern u_char __tf8CScene06[];
+extern u_char __tf8CScene07[];
+extern u_char __tf8CScene08[];
+extern u_char __tf8CScene09[];
+extern u_char __tf8CScene10[];
+extern u_char __tf9CEffect3D[];
+extern u_char __tf9CHorseObj[];
+extern u_char __tf9CHumanObj[];
+extern u_char __tf9CModelObj[];
+extern u_char sym____10CPlaneObj2[] __asm__("_$_10CPlaneObj2");
+extern u_char sym____12CFixModelObj[] __asm__("_$_12CFixModelObj");
+extern u_char sym____13CBaseModelObj[] __asm__("_$_13CBaseModelObj");
+extern u_char sym____13CFixModelObj2[] __asm__("_$_13CFixModelObj2");
+extern u_char sym____13CM2TexManager[] __asm__("_$_13CM2TexManager");
+extern u_char sym____14CLightModelObj[] __asm__("_$_14CLightModelObj");
+extern u_char sym____6CLocus[] __asm__("_$_6CLocus");
+extern u_char sym____8CBaseObj[] __asm__("_$_8CBaseObj");
+extern u_char sym____8CScene01[] __asm__("_$_8CScene01");
+extern u_char sym____8CScene02[] __asm__("_$_8CScene02");
+extern u_char sym____8CScene03[] __asm__("_$_8CScene03");
+extern u_char sym____8CScene05[] __asm__("_$_8CScene05");
+extern u_char sym____8CScene06[] __asm__("_$_8CScene06");
+extern u_char sym____8CScene07[] __asm__("_$_8CScene07");
+extern u_char sym____8CScene08[] __asm__("_$_8CScene08");
+extern u_char sym____8CScene09[] __asm__("_$_8CScene09");
+extern u_char sym____8CScene10[] __asm__("_$_8CScene10");
+extern u_char sym____9CEffect3D[] __asm__("_$_9CEffect3D");
+extern u_char sym____9CHorseObj[] __asm__("_$_9CHorseObj");
+extern u_char sym____9CHumanObj[] __asm__("_$_9CHumanObj");
+extern u_char sym____9CModelObj[] __asm__("_$_9CModelObj");
+
+extern const u_int sym__vt_9CEffect3D[14] __asm__("_vt$9CEffect3D");
+extern const u_int sym__vt_6CLocus[14] __asm__("_vt$6CLocus");
+extern const u_int sym__vt_8CScene01[24] __asm__("_vt$8CScene01");
+extern const u_int sym__vt_8CScene02[24] __asm__("_vt$8CScene02");
+extern const u_int sym__vt_8CScene03[24] __asm__("_vt$8CScene03");
+extern const u_int sym__vt_8CScene05[24] __asm__("_vt$8CScene05");
+extern const u_int sym__vt_8CScene06[24] __asm__("_vt$8CScene06");
+extern const u_int sym__vt_8CScene07[24] __asm__("_vt$8CScene07");
+extern const u_int sym__vt_8CScene08[24] __asm__("_vt$8CScene08");
+extern const u_int sym__vt_8CScene09[24] __asm__("_vt$8CScene09");
+extern const u_int sym__vt_8CScene10[24] __asm__("_vt$8CScene10");
+extern const u_int sym__vt_9CHorseObj[22] __asm__("_vt$9CHorseObj");
+extern const u_int sym__vt_9CHumanObj[22] __asm__("_vt$9CHumanObj");
+extern const u_int sym__vt_10CPlaneObj2[14] __asm__("_vt$10CPlaneObj2");
+extern const u_int sym__vt_13CM2TexManager[12] __asm__("_vt$13CM2TexManager");
+extern const u_int sym__vt_9CModelObj[22] __asm__("_vt$9CModelObj");
+extern const u_int sym__vt_14CLightModelObj[22] __asm__("_vt$14CLightModelObj");
+extern const u_int sym__vt_13CBaseModelObj[22] __asm__("_vt$13CBaseModelObj");
+extern const u_int sym__vt_13CFixModelObj2[8] __asm__("_vt$13CFixModelObj2");
+extern const u_int sym__vt_12CFixModelObj[8] __asm__("_vt$12CFixModelObj");
+extern const u_int sym__vt_8CBaseObj[14] __asm__("_vt$8CBaseObj");
+static u_char sym__16_GLOBAL__N_g_pad_g_fDelta[4] __asm__("_16_GLOBAL_$N$g_pad$g_fDelta");
+static u_char vOldLegPosition[32];
+
+/* 0x3b3668 .rodata 56 B */
+const u_int sym__vt_9CEffect3D[14] __asm__("_vt$9CEffect3D") = {
+    0x00000000, (u_int)__tf9CEffect3D, 0x00000000, (u_int)sym____9CEffect3D,
+    0x00000000, (u_int)Update__9CEffect3D, 0x00000000, (u_int)AddChunkNormalPacket__9CEffect3DPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__9CEffect3DPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
+};
+/* 0x3b3750 .rodata 56 B */
+const u_int sym__vt_6CLocus[14] __asm__("_vt$6CLocus") = {
+    0x00000000, (u_int)__tf6CLocus, 0x00000000, (u_int)sym____6CLocus,
+    0x00000000, (u_int)Update__6CLocus, 0x00000000, (u_int)AddChunkNormalPacket__6CLocusPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__6CLocusPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
+};
+/* 0x3b3fc0 .rodata 96 B */
+const u_int sym__vt_8CScene01[24] __asm__("_vt$8CScene01") = {
+    0x00000000, (u_int)__tf8CScene01, 0x00000000, (u_int)sym____8CScene01,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene01,
+    0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene01RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene01
+};
+/* 0x3b40d0 .rodata 96 B */
+const u_int sym__vt_8CScene02[24] __asm__("_vt$8CScene02") = {
+    0x00000000, (u_int)__tf8CScene02, 0x00000000, (u_int)sym____8CScene02,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene02,
+    0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene02RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene02
+};
+/* 0x3b4250 .rodata 96 B */
+const u_int sym__vt_8CScene03[24] __asm__("_vt$8CScene03") = {
+    0x00000000, (u_int)__tf8CScene03, 0x00000000, (u_int)sym____8CScene03,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene03,
+    0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene03RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene03
+};
+/* 0x3b4460 .rodata 96 B */
+const u_int sym__vt_8CScene05[24] __asm__("_vt$8CScene05") = {
+    0x00000000, (u_int)__tf8CScene05, 0x00000000, (u_int)sym____8CScene05,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene05,
+    0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene05RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene05
+};
+/* 0x3b4578 .rodata 96 B */
+const u_int sym__vt_8CScene06[24] __asm__("_vt$8CScene06") = {
+    0x00000000, (u_int)__tf8CScene06, 0x00000000, (u_int)sym____8CScene06,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene06,
+    0x00000000, (u_int)RenderScene__8CScene06PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene06RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene06
+};
+/* 0x3b4690 .rodata 96 B */
+const u_int sym__vt_8CScene07[24] __asm__("_vt$8CScene07") = {
+    0x00000000, (u_int)__tf8CScene07, 0x00000000, (u_int)sym____8CScene07,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene07,
+    0x00000000, (u_int)RenderScene__8CScene07PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene07RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene07
+};
+/* 0x3b47d8 .rodata 96 B */
+const u_int sym__vt_8CScene08[24] __asm__("_vt$8CScene08") = {
+    0x00000000, (u_int)__tf8CScene08, 0x00000000, (u_int)sym____8CScene08,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene08,
+    0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene08RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene08
+};
+/* 0x3b49c8 .rodata 96 B */
+const u_int sym__vt_8CScene09[24] __asm__("_vt$8CScene09") = {
+    0x00000000, (u_int)__tf8CScene09, 0x00000000, (u_int)sym____8CScene09,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene09,
+    0x00000000, (u_int)RenderScene__8CScene09PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene09RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene09
+};
+/* 0x3b4b50 .rodata 96 B */
+const u_int sym__vt_8CScene10[24] __asm__("_vt$8CScene10") = {
+    0x00000000, (u_int)__tf8CScene10, 0x00000000, (u_int)sym____8CScene10,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene10,
+    0x00000000, (u_int)RenderScene__8CScene09PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene10RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene10
+};
+/* 0x3b6bb0 .rodata 88 B */
+const u_int sym__vt_9CHorseObj[22] __asm__("_vt$9CHorseObj") = {
+    0x00000000, (u_int)__tf9CHorseObj, 0x00000000, (u_int)sym____9CHorseObj,
+    0x00000000, (u_int)Update__9CHorseObj, 0x00000000, (u_int)AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__14CLightModelObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__14CLightModelObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager,
+    0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
+    0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
+};
+/* 0x3b6c28 .rodata 88 B */
+const u_int sym__vt_9CHumanObj[22] __asm__("_vt$9CHumanObj") = {
+    0x00000000, (u_int)__tf9CHumanObj, 0x00000000, (u_int)sym____9CHumanObj,
+    0x00000000, (u_int)Update__9CHumanObj, 0x00000000, (u_int)AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__9CHumanObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__9CHumanObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager,
+    0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
+    0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
+};
+/* 0x3b6ca8 .rodata 56 B */
+const u_int sym__vt_10CPlaneObj2[14] __asm__("_vt$10CPlaneObj2") = {
+    0x00000000, (u_int)__tf10CPlaneObj2, 0x00000000, (u_int)sym____10CPlaneObj2,
+    0x00000000, (u_int)Update__10CPlaneObj2, 0x00000000, (u_int)AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__10CPlaneObj2PUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
+};
+/* 0x3b6d00 .rodata 48 B */
+const u_int sym__vt_13CM2TexManager[12] __asm__("_vt$13CM2TexManager") = {
+    0x00000000, (u_int)__tf13CM2TexManager, 0x00000000, (u_int)sym____13CM2TexManager,
+    0x00000000, (u_int)Init__15CTextureManagerii, 0x00000000, (u_int)Clear__15CTextureManager,
+    0x00000000, (u_int)AddTextureFromFTX__13CM2TexManagerPUI80, 0x00000000, (u_int)AddTextureFromDIB__15CTextureManagerPCc
+};
+/* 0x3b6fd8 .rodata 88 B */
+const u_int sym__vt_9CModelObj[22] __asm__("_vt$9CModelObj") = {
+    0x00000000, (u_int)__tf9CModelObj, 0x00000000, (u_int)sym____9CModelObj,
+    0x00000000, (u_int)Update__14CLightModelObj, 0x00000000, (u_int)AddChunkNormalPacket__9CModelObjPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__9CModelObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__14CLightModelObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager,
+    0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
+    0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
+};
+/* 0x3b7030 .rodata 88 B */
+const u_int sym__vt_14CLightModelObj[22] __asm__("_vt$14CLightModelObj") = {
+    0x00000000, (u_int)__tf14CLightModelObj, 0x00000000, (u_int)sym____14CLightModelObj,
+    0x00000000, (u_int)Update__14CLightModelObj, 0x00000000, (u_int)AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__14CLightModelObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__14CLightModelObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager,
+    0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
+    0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
+};
+/* 0x3b7088 .rodata 88 B */
+const u_int sym__vt_13CBaseModelObj[22] __asm__("_vt$13CBaseModelObj") = {
+    0x00000000, (u_int)__tf13CBaseModelObj, 0x00000000, (u_int)sym____13CBaseModelObj,
+    0x00000000, (u_int)Update__13CBaseModelObj, 0x00000000, (u_int)AddChunkNormalPacket__13CBaseModelObjPUiP15CTextureManager,
+    0x00000000, (u_int)AddChunkAlphaPacket__13CBaseModelObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager,
+    0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
+    0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
+};
+/* 0x3b70e0 .rodata 32 B */
+const u_int sym__vt_13CFixModelObj2[8] __asm__("_vt$13CFixModelObj2") = {
+    0x00000000, (u_int)__tf13CFixModelObj2, 0x00000000, (u_int)sym____13CFixModelObj2,
+    0x00000000, (u_int)AddChunkNormalPacket__13CFixModelObj2PUiP15CTextureManager, 0x00000000, (u_int)AddChunkAlphaPacket__13CFixModelObj2PUiP15CTextureManager
+};
+/* 0x3b7100 .rodata 32 B */
+const u_int sym__vt_12CFixModelObj[8] __asm__("_vt$12CFixModelObj") = {
+    0x00000000, (u_int)__tf12CFixModelObj, 0x00000000, (u_int)sym____12CFixModelObj,
+    0x00000000, (u_int)AddChunkNormalPacket__12CFixModelObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkAlphaPacket__12CFixModelObjPUiP15CTextureManager
+};
+/* 0x3b7188 .rodata 56 B */
+const u_int sym__vt_8CBaseObj[14] __asm__("_vt$8CBaseObj") = {
+    0x00000000, (u_int)__tf8CBaseObj, 0x00000000, (u_int)sym____8CBaseObj,
+    0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual,
+    0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
+    0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
+};
+/* 0x3bcf24 .sbss 4 B, size from next symbol */
+static u_char sym__16_GLOBAL__N_g_pad_g_fDelta[4] __asm__("_16_GLOBAL_$N$g_pad$g_fDelta");
+/* 0x46e050 .bss 32 B, size from next symbol */
+static u_char vOldLegPosition[32];

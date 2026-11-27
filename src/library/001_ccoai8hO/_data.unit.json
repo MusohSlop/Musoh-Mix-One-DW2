@@ -1,0 +1,10 @@
+{
+ "tu": "001_ccoai8hO.c",
+ "compile": [
+  "--opt=-O0",
+  "--assembler-version",
+  "2.10-ee-001003-1",
+  "--small-data",
+  "8"
+ ]
+}

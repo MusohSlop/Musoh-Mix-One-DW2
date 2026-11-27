@@ -1,0 +1,12 @@
+{
+ "tu": "146_EulerClothObj.cpp",
+ "compile": [
+  "--flag=-fno-exceptions",
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ]
+}

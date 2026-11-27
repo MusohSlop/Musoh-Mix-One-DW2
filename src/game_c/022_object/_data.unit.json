@@ -1,0 +1,11 @@
+{
+ "tu": "022_object.c",
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ]
+}

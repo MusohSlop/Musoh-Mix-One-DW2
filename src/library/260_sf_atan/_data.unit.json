@@ -1,0 +1,12 @@
+{
+ "tu": "260_sf_atan.c",
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ]
+}

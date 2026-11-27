@@ -1,0 +1,9 @@
+{
+ "tu": "303_libgcc2.c",
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ]
+}

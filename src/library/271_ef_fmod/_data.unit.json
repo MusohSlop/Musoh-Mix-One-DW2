@@ -1,0 +1,12 @@
+{
+ "tu": "271_ef_fmod.c",
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ]
+}

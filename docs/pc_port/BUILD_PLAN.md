@@ -171,6 +171,12 @@ estimated effort*). The port needs it for JP and US only; the other regions can 
 Exit test: `SLPM_620.05` and `SLUS_200.79` link SHA-identical with `.data`, `.rodata`, `.sdata`
 and `.lit4` coming from source, and the link report shows 0 retained bytes in those sections.
 
+**Phase 1 progress (2026-11-27):** [phase1_data.md](phase1_data.md). JP has 174/174 data units and
+1,534/1,534 symbols proven exact per symbol at their original addresses. Together with the function
+objects' owned data, that covers 99.5% of `.data`, 76.7% of `.rodata`, 73.7% of `.sdata` and 100% of
+`.lit4`. Still to do: anonymous `.rodata`, function-local statics, inserting the proven data into the
+link, US, and typing.
+
 Why the port waits for this: on a PC every global must have a C definition with a type, and a
 pointer stored in data must be a real pointer the linker fills in. A copied blob cannot provide
 that on a 64-bit machine.

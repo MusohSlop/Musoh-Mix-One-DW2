@@ -1,0 +1,104 @@
+/* Data of 082_BaseScene.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+ * Pointer words are symbol references; replace the raw arrays with typed definitions
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+typedef unsigned int u_int;
+typedef unsigned char u_char;
+
+extern u_char Clear__10CBaseScene[];
+extern u_char CreateFromSDF__13CSceneManagerPUI80[];
+extern u_char CreateFromSdfReader__13CSceneManager[];
+extern u_char Create__10CBaseSceness[];
+extern u_char ReadFromSDF__13CSceneManagerPCc[];
+extern u_char RenderScene__10CBaseScenePUi[];
+extern u_char SetDisplayInfo__13CSceneManageriiiiffs[];
+extern u_char Update__10CBaseScene[];
+extern u_char __pure_virtual[];
+extern u_char __tf10CBaseScene[];
+extern u_char __tf7CCamera[];
+extern u_char sym____10CBaseScene[] __asm__("_$_10CBaseScene");
+extern u_char sym____7CCamera[] __asm__("_$_7CCamera");
+
+extern u_int sym__10CBaseScene_m_leaderArray[4099] __asm__("_10CBaseScene$m_leaderArray");
+extern u_int sym__10CBaseScene_m_horseArray[4099] __asm__("_10CBaseScene$m_horseArray");
+extern u_int sym__10CBaseScene_m_soldierArray[4099] __asm__("_10CBaseScene$m_soldierArray");
+extern u_int sym__10CBaseScene_m_clothDataArray[4099] __asm__("_10CBaseScene$m_clothDataArray");
+extern u_int sym__10CBaseScene_m_clothArray[4099] __asm__("_10CBaseScene$m_clothArray");
+extern u_int sym__10CBaseScene_m_stageArray[4099] __asm__("_10CBaseScene$m_stageArray");
+extern const u_int sym__vt_10CBaseScene[24] __asm__("_vt$10CBaseScene");
+extern const u_int sym__vt_7CCamera[4] __asm__("_vt$7CCamera");
+extern u_int sym__10CBaseScene_m_pData[1] __asm__("_10CBaseScene$m_pData");
+extern u_int sym__10CBaseScene_m_pOpeningInfo[1] __asm__("_10CBaseScene$m_pOpeningInfo");
+extern u_int sym__10CBaseScene_m_pLocus[1] __asm__("_10CBaseScene$m_pLocus");
+extern u_int sym__10CBaseScene_m_pEffect2D[1] __asm__("_10CBaseScene$m_pEffect2D");
+extern u_int sym__10CBaseScene_m_pEffect3D[1] __asm__("_10CBaseScene$m_pEffect3D");
+extern u_int sym__10CBaseScene_m_pLightMotion[1] __asm__("_10CBaseScene$m_pLightMotion");
+extern u_int sym__10CBaseScene_m_pCameraMotion[1] __asm__("_10CBaseScene$m_pCameraMotion");
+static u_char ALPHA_RSQRT3[4];
+
+/* 0x3840b0 .data 16396 B */
+u_int sym__10CBaseScene_m_leaderArray[4099] __asm__("_10CBaseScene$m_leaderArray") = {
+    0
+};
+/* 0x3880c0 .data 16396 B */
+u_int sym__10CBaseScene_m_horseArray[4099] __asm__("_10CBaseScene$m_horseArray") = {
+    0
+};
+/* 0x38c0d0 .data 16396 B */
+u_int sym__10CBaseScene_m_soldierArray[4099] __asm__("_10CBaseScene$m_soldierArray") = {
+    0
+};
+/* 0x3900e0 .data 16396 B */
+u_int sym__10CBaseScene_m_clothDataArray[4099] __asm__("_10CBaseScene$m_clothDataArray") = {
+    0
+};
+/* 0x3940f0 .data 16396 B */
+u_int sym__10CBaseScene_m_clothArray[4099] __asm__("_10CBaseScene$m_clothArray") = {
+    0
+};
+/* 0x398100 .data 16396 B */
+u_int sym__10CBaseScene_m_stageArray[4099] __asm__("_10CBaseScene$m_stageArray") = {
+    0
+};
+/* 0x3b35b0 .rodata 96 B */
+const u_int sym__vt_10CBaseScene[24] __asm__("_vt$10CBaseScene") = {
+    0x00000000, (u_int)__tf10CBaseScene, 0x00000000, (u_int)sym____10CBaseScene,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__10CBaseScene,
+    0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual
+};
+/* 0x3b3610 .rodata 16 B */
+const u_int sym__vt_7CCamera[4] __asm__("_vt$7CCamera") = {
+    0x00000000, (u_int)__tf7CCamera, 0x00000000, (u_int)sym____7CCamera
+};
+/* 0x3bc7f4 .sdata 4 B */
+u_int sym__10CBaseScene_m_pData[1] __asm__("_10CBaseScene$m_pData") = {
+    0
+};
+/* 0x3bc7f8 .sdata 4 B */
+u_int sym__10CBaseScene_m_pOpeningInfo[1] __asm__("_10CBaseScene$m_pOpeningInfo") = {
+    0
+};
+/* 0x3bc7fc .sdata 4 B */
+u_int sym__10CBaseScene_m_pLocus[1] __asm__("_10CBaseScene$m_pLocus") = {
+    0
+};
+/* 0x3bc800 .sdata 4 B */
+u_int sym__10CBaseScene_m_pEffect2D[1] __asm__("_10CBaseScene$m_pEffect2D") = {
+    0
+};
+/* 0x3bc804 .sdata 4 B */
+u_int sym__10CBaseScene_m_pEffect3D[1] __asm__("_10CBaseScene$m_pEffect3D") = {
+    0
+};
+/* 0x3bc808 .sdata 4 B */
+u_int sym__10CBaseScene_m_pLightMotion[1] __asm__("_10CBaseScene$m_pLightMotion") = {
+    0
+};
+/* 0x3bc80c .sdata 4 B */
+u_int sym__10CBaseScene_m_pCameraMotion[1] __asm__("_10CBaseScene$m_pCameraMotion") = {
+    0
+};
+/* 0x3bcefc .sbss 4 B, size from next symbol */
+static u_char ALPHA_RSQRT3[4];

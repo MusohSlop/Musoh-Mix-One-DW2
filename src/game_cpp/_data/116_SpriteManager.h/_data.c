@@ -1,0 +1,30 @@
+/* Data of 116_SpriteManager.h (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+ * Pointer words are symbol references; replace the raw arrays with typed definitions
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+typedef unsigned int u_int;
+typedef unsigned char u_char;
+
+extern u_char Clear__10CBaseScene[];
+extern u_char CreateFromSDF__13CSceneManagerPUI80[];
+extern u_char CreateFromSdfReader__13CSceneManager[];
+extern u_char Create__10CBaseSceness[];
+extern u_char Finish__8CScene04[];
+extern u_char Init__8CScene04RC13_SOpeningInfo[];
+extern u_char ReadFromSDF__13CSceneManagerPCc[];
+extern u_char RenderScene__10CBaseScenePUi[];
+extern u_char SetDisplayInfo__13CSceneManageriiiiffs[];
+extern u_char Update__8CScene04[];
+extern u_char __tf8CScene04[];
+extern u_char sym____8CScene04[] __asm__("_$_8CScene04");
+
+extern const u_int sym__vt_8CScene04[24] __asm__("_vt$8CScene04");
+
+/* 0x3b4358 .rodata 96 B */
+const u_int sym__vt_8CScene04[24] __asm__("_vt$8CScene04") = {
+    0x00000000, (u_int)__tf8CScene04, 0x00000000, (u_int)sym____8CScene04,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__10CBaseSceness,
+    0x00000000, (u_int)Clear__10CBaseScene, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__8CScene04,
+    0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
+    0x00000000, (u_int)Init__8CScene04RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene04
+};

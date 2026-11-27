@@ -1,0 +1,11 @@
+{
+ "tu": "370_sifrpc.c",
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ]
+}

@@ -1,0 +1,83 @@
+/* Data of 168_SceneManager.cpp (JP), drafted by tools/data_units.py: raw byte-exact definitions.
+ * Pointer words are symbol references; replace the raw arrays with typed definitions
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py. */
+typedef unsigned int u_int;
+typedef unsigned char u_char;
+
+extern u_char Clear__10CSdfReader[];
+extern u_char Clear__13CSceneManager[];
+extern u_char CreateFromSDF__13CSceneManagerPUI80[];
+extern u_char CreateFromSdfReader__13CSceneManager[];
+extern u_char Create__13CSceneManagerss[];
+extern u_char ReadFromSDF__13CSceneManagerPCc[];
+extern u_char RenderScene__13CSceneManagerPUi[];
+extern u_char SetDisplayInfo__13CSceneManageriiiiffs[];
+extern u_char Update__13CSceneManager[];
+extern u_char __tf10CSdfReader[];
+extern u_char __tf13CSceneManager[];
+extern u_char sym____10CSdfReader[] __asm__("_$_10CSdfReader");
+extern u_char sym____13CSceneManager[] __asm__("_$_13CSceneManager");
+
+extern u_int sym__13CSceneManager_m_motionArray[515] __asm__("_13CSceneManager$m_motionArray");
+extern u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelArray");
+extern u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray");
+extern const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager");
+extern const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader");
+extern u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurrentTick");
+extern u_int sym__13CSceneManager_m_pSceneReader[1] __asm__("_13CSceneManager$m_pSceneReader");
+extern u_int sym__13CSceneManager_m_pSpriteManager[1] __asm__("_13CSceneManager$m_pSpriteManager");
+extern u_int sym__13CSceneManager_m_pTexManager[1] __asm__("_13CSceneManager$m_pTexManager");
+extern u_int sym__13CSceneManager_m_pLightManager[1] __asm__("_13CSceneManager$m_pLightManager");
+extern u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera");
+
+/* 0x3a0960 .data 2060 B */
+u_int sym__13CSceneManager_m_motionArray[515] __asm__("_13CSceneManager$m_motionArray") = {
+    0
+};
+/* 0x3a1170 .data 2060 B */
+u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelArray") = {
+    0
+};
+/* 0x3a1980 .data 2060 B */
+u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray") = {
+    0
+};
+/* 0x3b6db0 .rodata 80 B */
+const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager") = {
+    0x00000000, (u_int)__tf13CSceneManager, 0x00000000, (u_int)sym____13CSceneManager,
+    0x00000000, (u_int)SetDisplayInfo__13CSceneManageriiiiffs, 0x00000000, (u_int)Create__13CSceneManagerss,
+    0x00000000, (u_int)Clear__13CSceneManager, 0x00000000, (u_int)ReadFromSDF__13CSceneManagerPCc,
+    0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__13CSceneManager,
+    0x00000000, (u_int)RenderScene__13CSceneManagerPUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager
+};
+/* 0x3b6e00 .rodata 24 B */
+const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader") = {
+    0x00000000, (u_int)__tf10CSdfReader, 0x00000000, (u_int)sym____10CSdfReader,
+    0x00000000, (u_int)Clear__10CSdfReader
+};
+/* nH.1050 (.sdata, 4 B at 0x3bca34): function-local static, defined by its function source */
+/* 0x3bca38 .sdata 4 B */
+u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurrentTick") = {
+    0
+};
+/* 0x3bca3c .sdata 4 B */
+u_int sym__13CSceneManager_m_pSceneReader[1] __asm__("_13CSceneManager$m_pSceneReader") = {
+    0
+};
+/* 0x3bca40 .sdata 4 B */
+u_int sym__13CSceneManager_m_pSpriteManager[1] __asm__("_13CSceneManager$m_pSpriteManager") = {
+    0
+};
+/* 0x3bca44 .sdata 4 B */
+u_int sym__13CSceneManager_m_pTexManager[1] __asm__("_13CSceneManager$m_pTexManager") = {
+    0
+};
+/* 0x3bca48 .sdata 4 B */
+u_int sym__13CSceneManager_m_pLightManager[1] __asm__("_13CSceneManager$m_pLightManager") = {
+    0
+};
+/* 0x3bca4c .sdata 4 B */
+u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera") = {
+    0
+};
+/* __ti13CSceneManager (.sbss, 8 B at 0x3bcf70): emitted by the compiler (C++ type_info node or exception frame table) */

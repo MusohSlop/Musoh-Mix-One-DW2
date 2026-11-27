@@ -1,0 +1,11 @@
+{
+ "tu": "055_weapon.c",
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-shortloop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ]
+}
