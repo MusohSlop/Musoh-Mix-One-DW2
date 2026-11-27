@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_CLIP_HH 280.0f
+#else
+#define DW2_CLIP_HH 240.0f
+#endif
 /* stageclp.c: make_stage_clip_matrix */
 #include "037_stageclp.h"
 
@@ -19,7 +25,7 @@ void make_stage_clip_matrix(void)
     height = 2040.0f;
     setScreenClipMatrix(SCRNCLIP2, 2043.0f, height, PROJECTION, gResH / 640.0f, gResV / 480.0f,
                         2048.0f, 2048.0f, 1.0f, 65000.0f, 64.0f, Far_plus + 6000.0f);
-    setViewVolumeClipMatrix(clip, 317.0f, 240.0f, PROJECTION, 64.0f, Far_plus + 5000.0f);
+    setViewVolumeClipMatrix(clip, 317.0f, DW2_CLIP_HH, PROJECTION, 64.0f, Far_plus + 5000.0f);
     sceVu0MulMatrix(GsWCMATRIX1, clip, GsWVMATRIX);
     setViewVolumeClipMatrix(clip, 2043.0f, height, PROJECTION, 64.0f, Far_plus + 6000.0f);
     sceVu0MulMatrix(GsWCMATRIX2, clip, GsWVMATRIX);

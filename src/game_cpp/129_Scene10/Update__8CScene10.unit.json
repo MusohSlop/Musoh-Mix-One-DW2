@@ -22,5 +22,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:D/slot_D287@990721+as991111a.G8.c++.fno-exceptions.R+slot_D286",
- "bindings": "src/game_cpp/129_Scene10/Update__8CScene10.bindings.json"
+ "bindings": "src/game_cpp/129_Scene10/Update__8CScene10.bindings.json",
+ "eu_s3": "EU: fade at tick 25 (US 30), frame-buffer effect at tick 9 (US 10)"
 }
