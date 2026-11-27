@@ -293,6 +293,20 @@ class LinkBuildTests(unittest.TestCase):
             with mock.patch.object(link_build, 'ROOT', root / 'missing'):
                 self.assertEqual(link_build.load_copies(selected), {})
 
+    def test_region_copy_override_binds_a_section_one_way(self):
+        base = {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x10'}},
+                'section_ranges': {'.rodata': {'start': '0x0', 'end': '0x10', 'address': '0x300000'}}}
+        override = {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x20'}}}
+        self.assertIn('.rodata', link_build.merged_bindings(base, override)['section_ranges'])
+        merged = link_build.merged_bindings(base, override, one_way=True)
+        self.assertEqual(merged['sections']['.rodata']['offset'], '0x20')
+        self.assertNotIn('.rodata', merged['section_ranges'])
+        self.assertIn('.rodata', base['section_ranges'])
+
+    def test_region_rows_are_keyed_like_verify_all(self):
+        self.assertEqual(link_build.region_key(dict(address='0x2cd710', jp_address='0x2c9078')), 0x2c9078)
+        self.assertEqual(link_build.region_key(dict(address='0x29e578', jp_address='')), (1 << 32) | 0x29e578)
+
     def test_copy_bindings_override_per_key_without_changing_unit_bindings(self):
         base = {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x10'}}, 'symbols': {'a': 'b'}}
         merged = link_build.merged_bindings(base, {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x20'}}})

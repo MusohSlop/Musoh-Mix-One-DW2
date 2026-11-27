@@ -5,6 +5,13 @@ GNU ld resolves normalized MIPS relocations in compiler-produced function
 fragments. Remaining executable bytes are explicitly retained from the reference.
 This first integration stage does not regenerate data, debug tables or headers.
 Existing sources, matching flags, checker and status ledger are never changed.
+
+--region R links a region executable (config/regions/R/region.json, e.g. us: SLUS_200.79) the same
+way: it selects the exact rows of status/R/ledger.json (region addresses), compiles their units with
+the region's define, checks each function at its region address with the bindings
+tools/verify_all.py --region derives (verify_all.region_unit_bindings), places the header-inline
+copies of config/regions/R/inline_copies.json, and compares the image with the region executable.
+Without --region nothing differs from the Japanese link.
 """
 from __future__ import annotations
 import argparse
@@ -27,6 +34,70 @@ import verify_all
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_SHA256 = 'e78b7c84f80a598af2366556139f2e0460dba63b6aed224aa785e91ec46a025e'
 RELOCATION_TYPES = {name: kind for kind, name in NAMES.items() if kind}
+REGION = None        # tools/region.Region of a --region run; None links the Japanese SLPM_620.05
+REGION_CFG = None    # config/regions/<region>/region.json
+REGION_MAP = {}      # Japanese address -> region address (config/regions/<region>/functions.csv)
+JP_INVENTORY = {}    # Japanese functions.csv rows by address (region binding derivation)
+
+
+def set_region(name):
+    """Link against config/regions/<name> and compile with its define, as tools/verify_all.py --region does."""
+    global REGION, REGION_CFG
+    import region as region_mod
+    REGION_CFG = region_mod.region_config(name)
+    REGION = region_mod.Region(name)
+    REGION_MAP.clear()
+    REGION_MAP.update(region_mod.load_map(name)[1])
+    JP_INVENTORY.clear()
+    JP_INVENTORY.update({int(row['address'], 0): row for row in csv.DictReader(open(ROOT / 'functions.csv', encoding='utf-8'))})
+    verify_all.REGION_DEFINE = REGION_CFG.get('define')
+
+
+def region_name():
+    return None if REGION is None else REGION.region
+
+
+def reference_path():
+    """The executable this run reproduces: SLPM_620.05, or the region executable."""
+    return verify_all.ORIGINAL if REGION is None else ROOT / REGION_CFG['elf']
+
+
+def reference_sha256():
+    return ORIGINAL_SHA256 if REGION is None else REGION_CFG['sha256']
+
+
+def inventory_path():
+    return ROOT / 'functions.csv' if REGION is None else ROOT / 'config/regions' / REGION.region / 'functions.csv'
+
+
+def ledger_path():
+    return ROOT / 'status/ledger.json' if REGION is None else ROOT / 'status' / REGION.region / 'ledger.json'
+
+
+def copies_path():
+    if REGION is None:
+        return ROOT / 'config/inline_copies.json'
+    return ROOT / 'config/regions' / REGION.region / 'inline_copies.json'
+
+
+def region_key(row):
+    """verify_all's results key of a region ledger row: its Japanese address, or REGION_KEY | region address."""
+    return int(row['jp_address'], 0) if row.get('jp_address') else verify_all.REGION_KEY | int(row['address'], 0)
+
+
+def region_bindings(unit, obj_path, out, evidence):
+    """The unit's bindings at region addresses, derived as tools/verify_all.py --region checks the unit.
+
+    They go through a JSON file exactly as verify_all hands them to tools/check.py."""
+    pairs = [(JP_INVENTORY[a]['name'], a, REGION_MAP[a]) for a in unit['functions'] if a in JP_INVENTORY and a in REGION_MAP]
+    derived, notes = verify_all.region_unit_bindings(unit, obj_path, pairs, REGION)
+    if derived is None:
+        return None
+    path = out / 'region_bindings' / (verify_all.safe(unit['id']) + '.json')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(derived, indent=1, sort_keys=True))
+    evidence['region_bindings'] = dict(path=path.relative_to(out).as_posix(), notes=notes, sha256=digest(path.read_bytes()))
+    return json.loads(path.read_text())
 
 
 def digest(data):
@@ -193,7 +264,7 @@ def link_script(fragments, gp, entry):
 def load_selection(args):
     inventory = {int(row['address'], 0): row for row in csv.DictReader(open(ROOT / 'functions.csv', encoding='utf-8'))}
     units, warnings = verify_all.load_legacy(ROOT / 'config/units.json', None)
-    wave, warn = verify_all.load_wave(ROOT, inventory)
+    wave, warn = verify_all.load_wave(ROOT, inventory, region_name())
     units += wave
     warnings += warn
     sdk, warn = verify_all.load_sdk(ROOT / 'build/sdk_rebuild/results.json')
@@ -204,7 +275,7 @@ def load_selection(args):
     by_id = {unit['id']: unit for unit in units}
     if len(by_id) != len(units):
         raise ValueError('duplicate build unit identities')
-    ledger = json.loads((ROOT / 'status/ledger.json').read_text(encoding='utf-8'))['functions']
+    ledger = json.loads(ledger_path().read_text(encoding='utf-8'))['functions']
     selected = [row for row in ledger if row['state'] in verify_all.TIER_RANK]
     if args.address:
         requested = set(args.address)
@@ -225,16 +296,21 @@ def load_selection(args):
         if row['unit'] not in by_id:
             raise ValueError('selected source unit unavailable: ' + row['unit'])
         unit = by_id[row['unit']]
-        validate_selection_row(row, unit, excluded)
-        if int(row['address'], 0) not in unit['functions']:
+        if REGION is None:
+            validate_selection_row(row, unit, excluded)
+            owned = int(row['address'], 0) in unit['functions']
+        else:   # region rows: exclusions and ownership by verify_all's key (the Japanese address)
+            validate_selection_row(row, unit, excluded, region_key(row))
+            owned = region_key(row) in verify_all.claimed(unit, REGION.region)
+        if not owned:
             raise ValueError('ledger ownership differs from current unit: ' + row['symbol'])
         grouped.setdefault(row['unit'], (unit, []))[1].append(row)
     return selected, grouped, warnings
 
 
-def validate_selection_row(row, unit, excluded):
+def validate_selection_row(row, unit, excluded, key=None):
     """Do not reuse stale acceptance or source-tier labels from an old ledger."""
-    if number(row['address']) in excluded:
+    if (number(row['address']) if key is None else key) in excluded:
         raise ValueError('selected function is currently excluded: ' + row['symbol'])
     if unit['claim'] != 'exact':
         raise ValueError('selected source is no longer claimed exact: ' + row['symbol'])
@@ -248,7 +324,7 @@ def load_copies(selected):
     Each copy is a .mdebug procedure of the original that is not an inventory row: GCC emitted the
     same inline header function again in another unit. It is rebuilt from its namesake's source.
     """
-    path = ROOT / 'config/inline_copies.json'
+    path = copies_path()
     if not path.is_file():
         return {}
     chosen = {number(row['address']) for row in selected}
@@ -264,10 +340,16 @@ def load_copies(selected):
     return copies
 
 
-def merged_bindings(base, override):
+def merged_bindings(base, override, one_way=False):
     merged = {key: dict(value) for key, value in (base or {}).items()}
     for key, value in (override or {}).items():
         merged.setdefault(key, {}).update(value)
+    if one_way:   # region runs: an override binds a section one way, as a sidecar "bindings_<region>" does
+        override = override or {}
+        for mine, other in (('section_ranges', 'sections'), ('sections', 'section_ranges')):
+            for name in override.get(mine) or {}:
+                if name not in (override.get(other) or {}) and isinstance(merged.get(other), dict):
+                    merged[other].pop(name, None)
     return merged
 
 
@@ -317,10 +399,13 @@ def compile_unit(unit, rows, out, copies=None):
         evidence['object'] = obj_path.relative_to(out).as_posix()
         evidence['object_sha256'] = digest(obj_path.read_bytes())
         obj = check.Elf(obj_path)
-        bindings = json.loads(Path(unit['bindings']).read_text()) if unit.get('bindings') else None
+        if REGION is None:
+            bindings = json.loads(Path(unit['bindings']).read_text()) if unit.get('bindings') else None
+        else:
+            bindings = region_bindings(unit, obj_path, out, evidence)
         for row in rows:
             address = int(row['address'], 0)
-            code, report = check.compare(verify_all.ORIGINAL, obj_path, row['symbol'], None,
+            code, report = check.compare(reference_path(), obj_path, row['symbol'], None,
                                          original_address=address, relocate=True, bindings=bindings)
             if code != 0 or report['status'] != 'MATCH':
                 raise ValueError('fresh checker rejected %s: %s' % (row['symbol'], json.dumps(report)))
@@ -337,10 +422,10 @@ def compile_unit(unit, rows, out, copies=None):
                 references=sorted({number(item['symbol_address']) for item in report.get('relocations', [])})))
             ref = None
             for entry in copies.get(address, []):
-                ref = ref or check.Elf(verify_all.ORIGINAL)
+                ref = ref or check.Elf(reference_path())
                 at = number(entry['address'])
                 _, copy_report = compare_copy(ref, obj, row['symbol'], at,
-                                              merged_bindings(bindings, entry.get('bindings')))
+                                              merged_bindings(bindings, entry.get('bindings'), REGION is not None))
                 if copy_report['status'] != 'MATCH':
                     raise ValueError('fresh checker rejected inline copy %s of %s: %s'
                                      % (entry['address'], row['symbol'], json.dumps(copy_report)))
@@ -367,6 +452,11 @@ def shared_inputs():
         paths.append(ROOT / 'config/inline_copies.json')
     paths += sorted((ROOT / 'include').rglob('*.h'))
     paths += [ROOT / 'tools' / name for name in ('cc.py', 'check.py', 'mips_reloc.py', 'data_verify.py', 'verify_all.py', 'link_build.py')]
+    if REGION is not None:
+        paths += [ROOT / 'config/regions' / REGION.region / name for name in ('region.json', 'functions.csv')]
+        paths += [ledger_path(), ROOT / 'tools/region.py']
+        if copies_path().is_file():
+            paths.append(copies_path())
     return {path.relative_to(ROOT).as_posix(): digest(path.read_bytes()) for path in paths}
 
 
@@ -380,14 +470,18 @@ def execute(args, cwd, log_path):
 
 def run(args, out, report):
     start = time.monotonic()
-    ref = check.Elf(verify_all.ORIGINAL)
-    if digest(ref.data) != ORIGINAL_SHA256:
-        raise ValueError('reference SHA-256 is not the Japanese SLPM_620.05 target')
+    if getattr(args, 'region', None):
+        set_region(args.region)
+        report.update(region=REGION.region, reference=REGION_CFG['elf'])
+    ref = check.Elf(reference_path())
+    if digest(ref.data) != reference_sha256():
+        raise ValueError('reference SHA-256 is not the Japanese SLPM_620.05 target' if REGION is None else
+                         'reference SHA-256 differs from config/regions/%s/region.json' % REGION.region)
     initial = shared_inputs()
     selected, grouped, warnings = load_selection(args)
     copies = {} if args.no_inline_copies else load_copies(selected)
     report.update(selected_inline_copies=sum(len(items) for items in copies.values()))
-    report.update(original_sha256=ORIGINAL_SHA256, selected_functions=len(selected), selected_units=len(grouped),
+    report.update(original_sha256=reference_sha256(), selected_functions=len(selected), selected_units=len(grouped),
                   source_inputs=initial, warnings=warnings, full_source_decompilation=False,
                   method='fresh source -> checked ET_REL fragments -> GNU ld -> verified original-layout integration')
     (out / 'plan.json').write_text(json.dumps({'functions': selected, 'units': list(grouped), 'warnings': warnings}, indent=2) + '\n')
@@ -437,7 +531,7 @@ def run(args, out, report):
         spans.append(dict(address=fragment['address'], size=fragment['size'], data=symbol['data'], symbol=fragment['symbol'],
                           copy_of=fragment.get('copy_of')))
     image = rebuild_image(ref, spans)
-    if shared_inputs() != initial or digest(verify_all.ORIGINAL.read_bytes()) != ORIGINAL_SHA256:
+    if shared_inputs() != initial or digest(reference_path().read_bytes()) != reference_sha256():
         raise ValueError('shared inputs/reference changed during build')
     for item in results:
         if item['error']:
@@ -447,7 +541,8 @@ def run(args, out, report):
             raise ValueError('source inputs changed after compilation: ' + item['id'])
     if image != ref.data:
         raise ValueError('reconstructed executable differs from reference')
-    target = out / 'SLPM_620.05'
+    output_name = reference_path().name
+    target = out / output_name
     target.write_bytes(image)
     by_tier = {tier: {'functions': 0, 'bytes': 0} for tier in verify_all.TIER_RANK}
     copy_fragments = [fragment for fragment in fragments if fragment['tier'] == 'inline-copy']
@@ -457,7 +552,7 @@ def run(args, out, report):
         by_tier[fragment['tier']]['bytes'] += fragment['size']
     linked_bytes = sum(fragment['size'] for fragment in fragments)
     copy_bytes = sum(fragment['size'] for fragment in copy_fragments)
-    total_function_bytes = sum(int(row['size']) for row in csv.DictReader(open(ROOT / 'functions.csv', encoding='utf-8')))
+    total_function_bytes = sum(int(row['size']) for row in csv.DictReader(open(inventory_path(), encoding='utf-8')))
     layout = []
     cursor = 0
     for span in sorted(spans, key=lambda row: reference_file_offset(ref, row['address'], row['size'], True)):
@@ -475,12 +570,13 @@ def run(args, out, report):
         linked_functions=len(fragments), linked_function_bytes=linked_bytes,
         linked_function_bytes_percent=round(100 * linked_bytes / total_function_bytes, 6), tiers=by_tier,
         inline_copies=dict(functions=len(copy_fragments), bytes=copy_bytes,
-                           note='header-inline copies of linked functions (config/inline_copies.json); not inventory rows'),
+                           note='header-inline copies of linked functions (%s); not inventory rows'
+                                % copies_path().relative_to(ROOT).as_posix()),
         original_bytes=len(ref.data), retained_reference_bytes=len(ref.data) - linked_bytes - copy_bytes,
         retained_function_bytes=total_function_bytes - linked_bytes,
         source_owned_data='checked by existing checker, retained from reference in this stage',
         linked_elf_sha256=digest(linked_path.read_bytes()), rebuilt_sha256=digest(image),
-        output='SLPM_620.05', linkage_output='linked_functions.elf',
+        output=output_name, linkage_output='linked_functions.elf',
         seconds=round(time.monotonic() - start, 2))
 
 
@@ -493,8 +589,10 @@ def main(argv=None):
     parser.add_argument('--limit', type=int)
     parser.add_argument('--plan', action='store_true', help='Resolve source selection without compiling')
     parser.add_argument('--allow-partial', action='store_true', help='Explicitly retain reference code for failed units; report partial and exit 1')
+    parser.add_argument('--region', help='link a region executable (config/regions/<region>, e.g. us); '
+                        '--address then takes region addresses. Default: Japan (SLPM_620.05)')
     parser.add_argument('--no-inline-copies', action='store_true',
-                        help='Retain the original bytes of header-inline copies (config/inline_copies.json)')
+                        help='Retain the original bytes of header-inline copies (config/inline_copies.json, or the region\'s)')
     args = parser.parse_args(argv)
     out = args.out.resolve()
     if args.limit is not None and args.limit <= 0:

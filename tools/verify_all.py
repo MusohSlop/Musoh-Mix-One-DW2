@@ -332,6 +332,42 @@ def run_rounds_check(res, obj, args, mp, batch, original, keys):
                     r.returncode, (doc.get('error') or r.stderr or '').strip()[-200:])
 
 
+class RegionBindingError(ValueError):
+    """A unit's region bindings could not be formed (missing file or failed derivation)."""
+
+
+def region_unit_bindings(unit, obj, pairs, region):
+    """A unit's bindings at region addresses: (bindings, notes), or (None, None) without any bindings.
+
+    Its Japanese bindings are re-based by region.derive_bindings (pairs = [(object symbol, jp address, region
+    address)] of the unit's functions the region has); then its sidecar "bindings_<region>" entries replace them.
+    tools/link_build.py --region links with the same bindings."""
+    over = (unit.get('region_bindings') or {}).get(region.region)
+    if not (unit.get('bindings') or over):
+        return None, None
+    derived, notes = {}, []
+    if unit.get('bindings'):
+        bp = Path(unit['bindings'])
+        if not bp.is_file():
+            raise RegionBindingError('bindings missing: %s' % bp)
+        try:
+            derived, notes = region.derive_bindings(obj, pairs, json.loads(bp.read_text()))
+        except Exception as e:
+            raise RegionBindingError('region bindings failed: %s: %s' % (type(e).__name__, str(e)[:300]))
+    if over:   # sidecar "bindings_<region>": applies with or without JP bindings (a region-only table)
+        ov = json.loads(Path(over).read_text())
+        for k, v in ov.items():
+            derived.setdefault(k, {}).update(v)
+        # The override binds a section one way: drop a derived binding of it the other way
+        # ("sections" vs "section_ranges"), unless the override itself names it both ways.
+        for mine, other in (('section_ranges', 'sections'), ('sections', 'section_ranges')):
+            for name in (ov.get(mine) or {}):
+                if name not in (ov.get(other) or {}) and isinstance(derived.get(other), dict):
+                    derived[other].pop(name, None)
+        notes.append('override ' + over)
+    return derived, notes
+
+
 def check_region(unit, out, inventory, obj, args, res, t0):
     """--region: check the unit's functions at their region addresses with derived bindings.
 
@@ -353,30 +389,12 @@ def check_region(unit, out, inventory, obj, args, res, t0):
             res['functions'][k] = 'INVALID Japan has it at %s: list that address in "functions"' % row['jp_address']
         else:
             only.append((row['name'], k, ra))
-    over = (unit.get('region_bindings') or {}).get(REGION.region)
-    if unit.get('bindings') or over:
-        derived, notes = {}, []
-        if unit.get('bindings'):
-            bp = Path(unit['bindings'])
-            if not bp.is_file():
-                res['error'] = 'bindings missing: %s' % bp
-                return res
-            try:
-                derived, notes = REGION.derive_bindings(obj, pairs, json.loads(bp.read_text()))
-            except Exception as e:
-                res['error'] = 'region bindings failed: %s: %s' % (type(e).__name__, str(e)[:300])
-                return res
-        if over:   # sidecar "bindings_<region>": applies with or without JP bindings (a region-only table)
-            ov = json.loads(Path(over).read_text())
-            for k, v in ov.items():
-                derived.setdefault(k, {}).update(v)
-            # The override binds a section one way: drop a derived binding of it the other way
-            # ("sections" vs "section_ranges"), unless the override itself names it both ways.
-            for mine, other in (('section_ranges', 'sections'), ('sections', 'section_ranges')):
-                for name in (ov.get(mine) or {}):
-                    if name not in (ov.get(other) or {}) and isinstance(derived.get(other), dict):
-                        derived[other].pop(name, None)
-            notes.append('override ' + over)
+    try:
+        derived, notes = region_unit_bindings(unit, obj, pairs, REGION)
+    except RegionBindingError as e:
+        res['error'] = str(e)
+        return res
+    if derived is not None:
         res['region_notes'] = notes
         rb = out / 'region_bindings' / (safe(unit['id']) + '.json')
         rb.parent.mkdir(parents=True, exist_ok=True)
