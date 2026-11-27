@@ -1,0 +1,22 @@
+{
+ "sections": {
+  ".lit4": {
+   "section": ".lit4",
+   "offset": 4972
+  }
+ },
+ "section_ranges": {
+  ".rodata": [
+   {
+    "offset": "0x0",
+    "size": "0x10",
+    "address": "0x3d97c0"
+   },
+   {
+    "offset": "0x10",
+    "size": "0xd",
+    "address": "0x3d9758"
+   }
+  ]
+ }
+}

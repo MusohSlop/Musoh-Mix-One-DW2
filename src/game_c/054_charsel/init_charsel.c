@@ -34,7 +34,7 @@ typedef struct Packet {
 typedef struct CharSelectWork {
     char prefix[0x30];
     MenuPacket environment[2];
-    GlyphPacket title[2][9], subtitle[2][6], mode[2][10];
+    GlyphPacket title[2][CSEL_TITLE_N], subtitle[2][CSEL_SUB_N], mode[2][CSEL_MODE_N];
     Packet packet[2];
     char font[0x39c0 - 0x3830];
     CselObj obj[28];
@@ -145,8 +145,8 @@ void init_charsel(void)
         g_set_DefMenuEnv(&work->environment[f]);
 #if DW2_REGION >= DW2_REGION_EU
         /* Europe: the titles use g_make_moji_vifgt2 with an explicit 32 x 32 glyph size. */
-        g_make_moji_vifgt2(work->title[f][0].words, 2, 0x10, 0x14, 32, 32, "CHARACTER", 9, 0x51);
-        g_make_moji_vifgt2(work->subtitle[f][0].words, 2, 0x80, 0x38, 32, 32, "SELECT", 6, 0x51);
+        g_make_moji_vifgt2(work->title[f][0].words, 2, 0x10, 0x14, SEL_TITLE_SIZE, 32, CSEL_TITLE_TEXT, CSEL_TITLE_N, 0x51);
+        g_make_moji_vifgt2(work->subtitle[f][0].words, 2, SEL_SUB_X, 0x38, SEL_TITLE_SIZE, 32, SEL_SUB_TEXT, CSEL_SUB_N, 0x51);
 #else
         g_make_moji_vifgt(work->title[f][0].words, 2, 0x10, 0x14, "CHARACTER", 9, 0x51);
         g_make_moji_vifgt(work->subtitle[f][0].words, 2, 0x80, 0x38, "SELECT", 6, 0x51);
