@@ -57,6 +57,12 @@ and s6b (050 053 061 081 098 099 114 123 164 250); s6b is merged into matching-s
   (unmatched in JP too; float K at gp-27452 US / gp-27136 EU unread); 050 control_cont_proc (EU 1380 B: 11-case
   switch + BGM fade-out), MusouMCardGameStartKakunin (.rodata shift ambiguous); 053 EnidingInit, MojiControl,
   StillControl, ending_funccall, still_anime_set; 098/099/114/123 rows (s6b round 4 was running at handoff).
+- matching-s6b tip 6a0b3819 (NOT merged into matching-s6, NOT gated): 10 more EU rows (098 x8 incl. new Init__9CEffect2D,
+  099 _GLOBAL_$I, 123 Update__8CScene07). They migrate from multi-function legacy files (slot_A 66 fns, slot_A299,
+  slot_D273), which the gate sends to a full proof like 74595585; hand to main with 74595585. Patterns: PAL 640x512
+  frame buffers 0x8c000->0xa0000, ZBUF page 0x8c->0xa0, 3 buffers 0x1a4000->0x1e0000; fixed screen sizes replaced by
+  g_pDisplayInfo reads (signed /2, /4); alpha start moved to a multiple of the new step (96->95).
+  Left in s6b TUs: 098 AddChunkFrameBuffSpr (needs bindings_eu .rodata), 114 Translate/RotateZ (new), 050 Kakunin.
 - Note TITLE_ContManage's ISR volatile now carries a FAKEMATCH "not a device" tag (gate rule for moved lines).
 
 # s6: the local model worker (Qwen)
