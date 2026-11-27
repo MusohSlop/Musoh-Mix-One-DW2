@@ -70,7 +70,12 @@ extern void g_init_briefing_stagename_back(void*),init_gour(Gour*,int),g_ivector
 extern void g_init_SpriTex(Sprite*,int),g_set_SprtXYZ(Sprite*,int*,unsigned),g_set_SprtUV(Sprite*,int*),g_init_briefing_back(void*),g_set_briefing_stagename(Font*),g_IntMinMaxClip(int*,int,int),get_replaydata(int),set_leader_name(int);
 extern int g_set_font_moji3(Font*,const char*,const short*,int);
 extern char *g_stage_name(int,int,int,int);
-static inline void MakePanel(Gour *gour,const short *bounds,int *xy,int colored){
+/* MakePanel and MakeStar each own their int xy[4]: an inlined function's frame is a stack temporary whose
+ * address is substituted into every use (Germany, with 16 bytes of outgoing arguments, shows addiu aN,sp,16 at
+ * each call), and the two helpers reuse the one slot. A caller array passed as a parameter becomes a pseudo that
+ * gcse and loop.c hoist and spill there. */
+static inline void MakePanel(Gour *gour,const short *bounds,int colored){
+ int xy[4];
  init_gour(gour,1);
  g_ivector_SetInitData(xy,bounds,gResV_div);
  g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);
@@ -88,8 +93,29 @@ static inline void MakePanel(Gour *gour,const short *bounds,int *xy,int colored)
   gour->vertex[0].color=0x100000000ULL;
  }
 }
+static inline void MakeStar(Sprite *sprite,int side,int j,int k){
+ int xy[4];
+     g_init_SpriTex(sprite, cl0_star_xy[side].texture + 80);
+     g_ivector_SetInitData(xy, cl0_star_xy[side].xy, gResV_div);
+     if (side == 0) {
+      xy[0] += k * 8;
+      xy[2] += k * 8;
+     } else {
+      xy[0] -= k * 8;
+      xy[2] -= k * 8;
+     }
+     xy[1] += j * 24 / gResV_div;
+     xy[3] += j * 24 / gResV_div;
+     g_ivector_ADD_gScreen(xy);
+     g_ivector_SLL_4(xy);
+     g_set_SprtXYZ(sprite, xy, 0xfff8);
+     g_ivector_SetInitData(xy, cl0_star_xy[side].uv, 1);
+     g_ivector_SLL_4(xy);
+     g_set_SprtUV(sprite, xy);
+     sprite->color = 0x100000000ULL;
+}
 void stgclear0_init(void){
- int xy[4],i,j,side;
+ int i,j,side;
  cl0buf=memalign(16,sizeof(StageClear));
  FlushCache(0);
  g_init_font_moji(&cl0buf->font);
@@ -120,8 +146,8 @@ void stgclear0_init(void){
   g_init_briefing_stagename_back(packet->background);
   {
    Gour *gour;
-   for(j=0,gour=&packet->gour[0];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j],xy,1);
-   for(j=0,gour=&packet->gour[2];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j+2],xy,0);
+   for(j=0,gour=&packet->gour[0];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j],1);
+   for(j=0,gour=&packet->gour[2];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j+2],0);
   }
   packet->tag[0]=SPTEX_TAG[0]+192;
   packet->tag[1]=(SPTEX_TAG[1]&~15ULL)|7;
@@ -130,24 +156,7 @@ void stgclear0_init(void){
    for (j = 0; j < 12; j++) {
     int k;
     for (k = 0; k < 8; k++) {
-     g_init_SpriTex(sprite, cl0_star_xy[side].texture + 80);
-     g_ivector_SetInitData(xy, cl0_star_xy[side].xy, gResV_div);
-     if (side == 0) {
-      xy[0] += k * 8;
-      xy[2] += k * 8;
-     } else {
-      xy[0] -= k * 8;
-      xy[2] -= k * 8;
-     }
-     xy[1] += j * 24 / gResV_div;
-     xy[3] += j * 24 / gResV_div;
-     g_ivector_ADD_gScreen(xy);
-     g_ivector_SLL_4(xy);
-     g_set_SprtXYZ(sprite, xy, 0xfff8);
-     g_ivector_SetInitData(xy, cl0_star_xy[side].uv, 1);
-     g_ivector_SLL_4(xy);
-     g_set_SprtUV(sprite, xy);
-     sprite->color = 0x100000000ULL;
+     MakeStar(sprite,side,j,k);
      ++sprite;
     }
    }
