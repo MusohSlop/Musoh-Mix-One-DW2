@@ -8,6 +8,8 @@
   "2.9-ee-991111a"
  ],
  "bindings_eu": "src/game_c/021_frame/set_motion_effect.bindings_eu.json",
+ "bindings_de": "src/game_c/021_frame/set_motion_effect.bindings_de.json",
+ "bindings_fr": "src/game_c/021_frame/set_motion_effect.bindings_fr.json",
  "check": [
   "--relocate"
  ],
