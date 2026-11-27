@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 extern unsigned char *ocp;
 extern void OCommandMsgOnOff(int,int,int,int,int);
 extern void OptionCsr1Put(int,int);
@@ -5,10 +7,10 @@ extern void OptionCsr23Put(int,int);
 extern void OptionAdviceOnOff(int,int,int);
 void OptionMCardCommonPut(int mode)
 {
-    OCommandMsgOnOff(mode,*(int *)(ocp+0x38d7c),*(int *)(ocp+0x38d84),1,!*(int *)(ocp+0x38dc4));
-    OptionCsr1Put(mode,!*(int *)(ocp+0x38dc4));
-    OptionCsr23Put(mode,!*(int *)(ocp+0x38dc4));
-    OptionAdviceOnOff(mode,!*(int *)(ocp+0x38dc4),65535);
+    OCommandMsgOnOff(mode,*(int *)(ocp+OC_OFS(0x38d7c)),*(int *)(ocp+OC_OFS(0x38d84)),1,!*(int *)(ocp+OC_OFS(0x38dc4)));
+    OptionCsr1Put(mode,!*(int *)(ocp+OC_OFS(0x38dc4)));
+    OptionCsr23Put(mode,!*(int *)(ocp+OC_OFS(0x38dc4)));
+    OptionAdviceOnOff(mode,!*(int *)(ocp+OC_OFS(0x38dc4)),65535);
 }
 extern union {
     int words[253][8];
@@ -25,7 +27,7 @@ void OptionDefaultSound(void)
 {
     unsigned int i;
     for (i=0;i<8;i++) {
-        int slot=*(int *)(ocp+0x38d7c);
+        int slot=*(int *)(ocp+OC_OFS(0x38d7c));
         gstatus.words[slot][i]=gstatus_init.words[slot][i];
     }
     kSndWrapSetOutputMode(gstatus.sound.monoral);

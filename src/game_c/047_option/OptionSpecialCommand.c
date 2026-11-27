@@ -1,7 +1,9 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef unsigned long long u64;
 struct Status46 { unsigned char pad0[0x44];int display0,display1;unsigned char pad1[0x20];int bgm;unsigned char pad2[0x90];struct { u64 values[8]; } control;unsigned char rest[0x1e60];};
 extern union { struct Status46 fields;int words[253][8]; } gstatus,gstatus_init;
-struct Option46 { unsigned char pad[0x38d7c]; int menu; };
+struct Option46 { unsigned char pad[OC_OFS(0x38d7c)]; int menu; };
 extern struct Option46 *ocp;
 struct Command46 {unsigned char pad[0x1a];unsigned short special;};
 extern void OptionScreenAdjustLoop(int),OptionEditLoop(int),OptionDefaultSound(void),OptionRecordsLoop(int,int),OptionMCardLoop(int,int),OptionPlayLoop(int),OptionOpEdLoop(int),kSndWrapBGMplay(int,int),OBGMTestPlayingKPuts(int);

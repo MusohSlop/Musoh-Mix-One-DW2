@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 extern struct {
     int state,pending,field08,command,result;
     unsigned char rest[132];
@@ -30,11 +32,11 @@ void OptionPlayLoop(void)
 }
 void OModelPut(void)
 {
-    set_coord_matrix(*(unsigned char **)(ocp+0x36ba8)+64);
-    set_coordinate(ocp+0x36b90);
-    calc_lwm(ocp+0x36b90);
+    set_coord_matrix(*(unsigned char **)(ocp+OC_OFS(0x36ba8))+64);
+    set_coordinate(ocp+OC_OFS(0x36b90));
+    calc_lwm(ocp+OC_OFS(0x36b90));
     InitDrawVU1();
-    draw_model_vu1(ocp+0x36b90);
+    draw_model_vu1(ocp+OC_OFS(0x36b90));
 }
 void SetItemResult(int item,unsigned char *actor)
 {
