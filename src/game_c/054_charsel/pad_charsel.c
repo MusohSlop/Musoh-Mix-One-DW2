@@ -76,8 +76,10 @@ int pad_charsel(void)
                 }
             }
             csel_buff->slot = (csel_buff->slot + 1) % csel_buff->count;
-        } else {
-            goto confirm;
+        } else if (pad_tr & (PAD_CIRCLE | PAD_START)) {
+            msSeOnMenu(7, 112);
+            result = 0;
+            csel_buff->timer = 0;
         }
     } else {
         if ((pad_tr & PAD_LEFT) && csel_buff->side == 1) {
@@ -91,17 +93,14 @@ int pad_charsel(void)
             result = 1;
             csel_buff->timer = 0;
             play_side_select = 0;
-        } else {
-            goto confirm;
+        } else if (pad_tr & (PAD_CIRCLE | PAD_START)) {
+            msSeOnMenu(7, 112);
+            result = 0;
+            csel_buff->timer = 0;
         }
     }
     goto done;
 
-confirm:
-    if (!(pad_tr & (PAD_CIRCLE | PAD_START)))
-        goto done;
-    msSeOnMenu(7, 112);
-    result = 0;
 reset:
     csel_buff->timer = 0;
 done:
