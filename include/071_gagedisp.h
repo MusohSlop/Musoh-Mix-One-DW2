@@ -8,7 +8,13 @@ typedef unsigned long long u64;
    MKNJ_SetCharaName / MKNJ_ChgCharaName take a glyph width and height). */
 #if DW2_REGION >= DW2_REGION_US
 #define GD_EN_SPRITES 16
+#if DW2_REGION == DW2_REGION_DE
+#define GD_EN_TEXT 0x1600
+#elif DW2_REGION == DW2_REGION_FR
+#define GD_EN_TEXT 0x1500
+#else
 #define GD_EN_TEXT 0xf00
+#endif
 #define GD_EN_MORALE0 8
 #define GD_EN_MORALE_X 222
 #define GD_EN_NAME_SET 16, 28           /* MKNJ_SetCharaName glyph args */
