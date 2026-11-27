@@ -1,4 +1,17 @@
 #include "068_stgclear.h"
+/* France and Germany: the save prompt is translated (the German text uses the font's } for o-umlaut)
+   and in Germany sits lower. */
+#if DW2_REGION == DW2_REGION_FR
+#undef STG_SAVE_ASK
+#define STG_SAVE_ASK "Enregistrer ?"
+#define STG_SAVE_ASK_Y 316
+#elif DW2_REGION == DW2_REGION_DE
+#undef STG_SAVE_ASK
+#define STG_SAVE_ASK "M}chten Sie speichern?"
+#define STG_SAVE_ASK_Y 340
+#else
+#define STG_SAVE_ASK_Y 316
+#endif
 /* Europe: the stage-clear work areas (cl1buf, cl2buf, cl3buf) have a 256-byte text buffer
  * (64 in Japan and the US), so every member after it is 192 bytes further on. */
 #if DW2_REGION >= DW2_REGION_EU
@@ -6,7 +19,14 @@
 #else
 #define STG_TEXT_N 64
 #endif
+/* Germany: the two mode buffers before the text are 1728 bytes each (1440 elsewhere), as in stgclear1_init. */
+#if DW2_REGION == DW2_REGION_DE
+#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64 + 2 * (1728 - 1440))
+#define STG_AFTER_MODES(o) ((o) + 2 * (1728 - 1440))
+#else
 #define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64)
+#define STG_AFTER_MODES(o) (o)
+#endif
 typedef struct SCMainData {
     unsigned char pad0[0x3e88];
     int mcard;
@@ -141,7 +161,7 @@ int StageClear(int mode)
                 asked = 1;
                 InpYnReset();
 #if DW2_REGION >= DW2_REGION_EU
-                InpYN2Wait(STG_SAVE_ASK, 376, 316, 1);
+                InpYN2Wait(STG_SAVE_ASK, 376, STG_SAVE_ASK_Y, 1);
                 step = 0;
                 faded = 0;
                 volume = NowBgmVolumGet();
@@ -171,7 +191,15 @@ int StageClear(int mode)
                 opened = 1;
                 MCardInitGame(BUF, sno, maindata.mcard);
                 KWindowBCol(10);
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION == DW2_REGION_FR
+                seat = KPutsSeatXYWHT(360, 78, 276, 226, 0);
+                KWindowBCol(0);
+                MusouMCardKPutsEria(1, 1, 12, 12, 372, 78, 252, 113, 376, 316);
+#elif DW2_REGION == DW2_REGION_DE
+                seat = KPutsSeatXYWHT(360, 138, 276, 190, 0);
+                KWindowBCol(0);
+                MusouMCardKPutsEria(1, 1, 12, 12, 372, 138, 252, 95, 376, 340);
+#elif DW2_REGION >= DW2_REGION_EU
                 seat = KPutsSeatXYWHT(360, 134, 276, 170, 0);
                 KWindowBCol(0);
                 MusouMCardKPutsEria(1, 1, 14, 14, 372, 134, 252, 85, 376, 316);
@@ -327,7 +355,13 @@ int StageClear(int mode)
     g_kPutsLoopClear();
     switch (mode) {
     case 0:
+#if DW2_REGION == DW2_REGION_FR
+        g_exit_font_moji(cl0buf + 0x7820 + 0x120, 1);
+#elif DW2_REGION == DW2_REGION_DE
+        g_exit_font_moji(cl0buf + 0x7820 + 0x900, 1);
+#else
         g_exit_font_moji(cl0buf + 0x7820, 1);
+#endif
         free(cl0buf);
         cl0buf = 0;
         break;
@@ -335,7 +369,7 @@ int StageClear(int mode)
         ClearDispUnitAll();
         free(stgclear_unit);
         stgclear_unit = 0;
-        g_exit_font_moji(cl1buf + 0xf60, 1);
+        g_exit_font_moji(cl1buf + STG_AFTER_MODES(0xf60), 1);
         free(cl1buf);
         cl1buf = 0;
         break;
@@ -343,7 +377,7 @@ int StageClear(int mode)
         ClearDispUnitAll();
         free(stgclear_unit);
         stgclear_unit = 0;
-        g_exit_font_moji(cl2buf + 0x1880, 1);
+        g_exit_font_moji(cl2buf + STG_AFTER_MODES(0x1880), 1);
         free(cl2buf);
         cl2buf = 0;
         break;
@@ -351,7 +385,7 @@ int StageClear(int mode)
         ClearDispUnitAll();
         free(stgclear_unit);
         stgclear_unit = 0;
-        g_exit_font_moji(cl3buf + 0xec0, 1);
+        g_exit_font_moji(cl3buf + STG_AFTER_MODES(0xec0), 1);
         free(cl3buf);
         cl3buf = 0;
         break;
