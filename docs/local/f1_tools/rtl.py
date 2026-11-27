@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rtl.py DUMP [FUNC] [lo hi]: one line per insn of an RTL dump (uid, kind, compact pattern, notes)."""
 import re, sys
-txt = open(sys.argv[1]).read()
+txt = open(sys.argv[1], errors='replace').read()
 func = sys.argv[2] if len(sys.argv) > 2 else None
 if func:
     i = txt.rfind(';; Function ' + func + '\n')

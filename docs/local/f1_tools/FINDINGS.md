@@ -37,3 +37,32 @@ duplicated arms in the source, not for an unallocated pseudo. `lascan.py` lists 
 - `gpatch.py`: adds DW2_NOALLOC="regno,..." to global.c; plain-990721 tree at guest ~/dw2-cache/f1/bp (cc1 in bp/gcc).
 - `rtl.py DUMP FUNC`: one line per insn of an RTL dump. `lascan.py DIR...`: unsplit la in every unit's .s.
 - `put.py`, `run.sh`, `show.sh`: copy variants to the guest and score or diff them.
+
+# DW2 Europe hard cases: findings of the f1 thread (2026-11-27, 02:25Z-03:25Z)
+
+All four are MATCH in rtry for JP, US and EU (source commits on matching-f1: 763d7f38, a9aa3811, 6d592279, a7d47cf3).
+
+- **__8CGrayOutii (154_GrayOut).** sched1 already had `v0 = self` after the first store; sched2 moved it. With an int
+  `bGrayStart` its store may alias the int member stores, so its store depends on them and they get priority 3 against the
+  move's 2. Declaring `bGrayStart` with its own 4-byte type (an enum) puts it in another alias set: all are
+  priority 2 and the lower LUID (the move) goes first. Read the sched2 dump's priority column before trying store orders.
+- **KPutsStandard (044_kanji).** haifa ranks ready insns by priority, then INSN_REG_WEIGHT (minus one per REG_DEAD note),
+  then LUID. The last statement's store also carries the base register's death (weight -2) and jumps the queue; whether an
+  earlier store slips in first depends on the parity of the ALU insn count (US 11, EU 12 with the lui+ori base). One order
+  works for both: locals `width, height, top` set after put_mode (keeps the li order), `kc.y = top` right after them, and
+  `kc.offset_y = 0` as the last statement.
+- **SetupObjects__8CScene00 (101_Scene00).** The spilled values are gcse PRE reaching registers. They are created in
+  hash-bucket order, hash = sum of codes + regno + constants, bucket = hash mod (insn count / 2 | 1); reload hands out stack
+  slots in pseudo-number order. `gcsepatch.py` adds DW2_GCSE_EXPR (forced table size), DW2_GCSE_REGSHIFT / DW2_GCSE_REGFROM
+  (shift the regno term for pseudos from a number on) and DW2_GCSE_DIAG; `sosize.py` scans them against the original's
+  slot use, `preexp.py` lists reaching regs with expression and bucket, `sotry.py` measures source variants. The scan said:
+  table 853 or 855 (ours 851) and the second loop's pseudos 2 to 6 lower. Source: an index local before two `?:` array
+  lookups (one pseudo fewer each, all regions) and six EU-only dead zero-initialisations (FAKEMATCH, +1 insn each at gcse).
+- **StageClear (068_stgclear).** Register choice follows global-alloc priority (floor_log2(refs) * refs / live length) and
+  first-fit over s0..s7, fp; stack slots follow pseudo numbers. From the original: step in s7 means its priority sits just
+  below the first loop's constants, so the closing loop's skip flag is its own variable (skip2), not step; slots 16, 20, 24, 28
+  = wait, seat, faded, volume means wait is declared first, and its `sw zero` in the delay slot means it is assigned last.
+  One declaration list now serves all regions.
+
+Tools added: `cc.py` (cpp + cc1/cc1plus with dumps), `u.py --region`, `slots.py` (slot -> pseudo), `socmp.py`, `sc.sh`.
+Diagnostic tree with cc1plus: guest ~/dw2-cache/f1/bd (divs-1104 + gcsepatch.py).
