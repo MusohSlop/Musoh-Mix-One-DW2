@@ -39,13 +39,14 @@
 - A buffer that grows needs a separate tail-shift macro (060 BRI_TAIL).
 - A loop base pointer set twice per iteration keeps a separate offset counter (moving_cut_disposal).
 
-## France / Germany (11-27 04:24Z, not started: weekly usage at 80%, the lane cap)
-- main-frde 5678b330 merged into matching-s7 at de83844a. Set: 50 FR + 50 DE rows (docs/census/fr_owners.tsv,
-  de_owners.tsv, owner s7): 021_frame 8, 101_Scene00 1, 050_memcard 15, 072_mainknj 4, 071_gagedisp 4, 034_horse 3,
-  029_effect 6, 008_mdlview 1, 058_mobcon 5, 022_object 1, 007_gmain 1, 010_motion 1; plus EU set_motion_effect.
-- Guards: `#if DW2_REGION == DW2_REGION_FR / #elif == DW2_REGION_DE / #elif >= DW2_REGION_EU ...` (or `>= DW2_REGION_FR`
-  for a change both made); a bindings_eu override needs bindings_fr / bindings_de. rtry checks all 5 regions; gate after
-  eu6 or with --region-base 5678b330.
-- Start: one helper per TU group in worktrees/s7a/b/c (re-create the helper worktrees from matching-s7; their guest dirs
-  were pruned 11-27 04:30Z for inodes), brief tu_helper_brief.md + eu_addendum_s7.md plus the FR/DE section above.
-  Biggest first: 050_memcard (15, language text likely), 021_frame (8), 029_effect (6), 058_mobcon (5).
+## France / Germany (11-27 04:25Z-05:20Z, done directly without helpers)
+- matching-s7 24105810 (main-frde 5678b330 and main-sector merged). 48 of 50 FR and 48 of 50 DE s7 rows MATCH in rtry,
+  JP/US/EU unchanged: 050_memcard 15 (59e7387f: 12x18 text in a 232/80/388x108 window, French/German strings, US-only units
+  functions_fr/de), 021_frame 7, 029/058/034/008/022/007/010 (a5faa804: bindings_fr/de + DW2_SECTOR in setup_loat_tex),
+  072_mainknj 4 (da4ea7ef: 21-cell FR / 22-cell DE name plates), 071_gagedisp 4 (24105810: gauge packets +0x600/+0x700).
+  Open: set_motion_effect (021) and SetupObjects__8CScene00 (101), both still EU-open.
+- Gate: with main not yet containing main-frde it reports every main-frde path as outside the area; re-gate after main
+  merges main-frde (eu6).
+- Tools (session scratchpadrde): w.py (region ELF words), bmap.py (bindings_<r> from bindings_eu by pairing hi/lo, gp
+  and jal references of the EU and region code), rebind.py (runs bmap over sidecars via status/<r>/ledger.json).
+  Text encodings: French 0xb2 = e-acute; German '|' = u-umlaut, '}' = o-umlaut (write non-ASCII as octal escapes).
