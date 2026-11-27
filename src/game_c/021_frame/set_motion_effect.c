@@ -56,6 +56,10 @@ void set_motion_effect(FrameUnit *u)
     float *p;
     int se, t, bone, ch;
     float cur;
+#if DW2_REGION >= DW2_REGION_EU
+    float cur105;
+    int frame;                   /* 50 Hz frame target of the voice and of the motion sound */
+#endif
 
     if (u->bytes[40] == 26)
         return;
@@ -87,7 +91,9 @@ void set_motion_effect(FrameUnit *u)
 #if DW2_REGION >= DW2_REGION_EU
     if ((f->motion == 110 && fptosi(cur / 1.2f) == 1)
         || (f->motion == 103 && fptosi(cur) >= fptosi(FRAMES(f) - f->speed))
-        || (f->motion == 105 && fptosi(cur) >= fptosi(FRAMES(f) - f->speed))
+        /* the 105 arm reads f->current into its own variable: gcse then inserts one load of f->current at
+           the end of the first block (after its f->motion load) and cse2 folds the cur load into it */
+        || (f->motion == 105 && fptosi(cur105 = f->current) >= fptosi(FRAMES(f) - f->speed))
         || (f->motion == 107 && SME_NOW(f) == DW2_FRAMES(27))) {
 #else
     if ((f->motion == 110 && cur == f->speed)
@@ -143,12 +149,11 @@ void set_motion_effect(FrameUnit *u)
 
 #if DW2_REGION >= DW2_REGION_EU
         a = f->animation;
-        /* the voice frame target is kept in ch (set again below) and the sound frame target in se:
-           Europe's register choice (f in s2, targets in s1) needs both as function-scope variables */
-        ch = DW2_FRAMES(a->voice_frame);
-        if (ch <= 0)
-            ch = 1;
-        if (SME_NOW(f) == ch) {
+        /* the voice and sound frame targets share one function-scope variable */
+        frame = DW2_FRAMES(a->voice_frame);
+        if (frame <= 0)
+            frame = 1;
+        if (SME_NOW(f) == frame) {
 #else
         if (fptosi(f->current) == (bone = (a = f->animation)->voice_frame)) {
 #endif
@@ -169,6 +174,10 @@ void set_motion_effect(FrameUnit *u)
             if (voice >= 0)
                 SetCharaVoice(u->bytes, voice);
             f->voice = voice;
+#if DW2_REGION >= DW2_REGION_EU
+            /* FAKEMATCH: zero-byte use; frame stays live across voice, so voice keeps s0 and frame takes s1 */
+            __asm__("" : : "r"(frame));
+#endif
             a = f->animation;
         }
         if ((a->flags & 1) && SME_NOW(f) == 1)
@@ -177,11 +186,11 @@ void set_motion_effect(FrameUnit *u)
     {
         ch = u->bytes[23] != 0;
 #if DW2_REGION >= DW2_REGION_EU
-        bone = DW2_FRAMES(f->entry->se_frame);
-        if (bone <= 0)
-            bone = 1;
+        frame = DW2_FRAMES(f->entry->se_frame);
+        if (frame <= 0)
+            frame = 1;
         t = SME_NOW(f);
-        if (t == bone) {
+        if (t == frame) {
 #else
         t = fptosi(f->current);
         if (t == f->entry->se_frame) {
