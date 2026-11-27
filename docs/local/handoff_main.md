@@ -482,6 +482,11 @@ Restart it after it exits. Disable the task only through Daniel.
   region.h DW2_FRAMES(n)/PAL_SCALE(x) on branch main-eumacros, region-conditional (n*5/6, x*1.2f in EU; n, x in JP/US), same as s2's
   #ifndef PAL_SCALE copy. eu1 RUNNING (01:58Z): main-eumacros 10f78f4f (s3 044_kanji.h) bc9ad96b (s8, incl 673fd140/9299f8c9 and
   047_option.h) c9524e83 (s6-eu-headers, 053_ending.h) 02d68a26 (s7, 029/034/058/060 headers) a9deece4 (s2) 1b9f27a1 (s3); trial merge clean.
+- 11-27 02:12Z eu1 MERGED (613d944f): JP 3,704, 0 failed claims; US 3,737; EU 3,463/3,737 (84.85% B, +191). PROOF BASE 2e9121f5.
+  local-runtime/eu/candm.py adds `ours:REV` (merge with -X ours) and `keep:PATH` (PATH back to main's blob in one more commit).
+  eu2 RUNNING (02:20Z): 2ff6c5b9 (s2) 33c77ad7 (s3) 39adf4e3 (s3a kanji, ungated) ours:main-s6reapply (matching-s6 c7f643bc + reapply of
+  its revert 62f7a1dc, Update__9CEffect2D migration 0x2ceca0) 8a670ff0 (s6b) 193cfc1b (s7, 010_motion.h 066_gameflow.h) 2018f62a (s8)
+  keep:src/game_c/053_ending/still_gtmake.c (s6 had the same guard twice: 2936294b on main, 912fa62f on s6b).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
