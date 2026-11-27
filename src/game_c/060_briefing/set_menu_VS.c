@@ -67,7 +67,13 @@ extern void KWindowMojiSize(int size, int pitch);
 /* US: general name 160x28 at 160 right of label rect side+1 */
 #define VS_GEN_PUT set_font_moji
 #define VS_GEN_RECT(side) bf_menu_VS_xy[side + 1].x + 160, bf_menu_VS_xy[side + 1].y, 160, 28
+#if DW2_REGION == DW2_REGION_FR
+#define VS_SONKEN "Troupes de Sun Jian\x1b" "F3"
+#elif DW2_REGION == DW2_REGION_DE
+#define VS_SONKEN "Armee von Sun Jian\x1b" "F3"
+#else
 #define VS_SONKEN "Sun Jian's \x1b" "F3Forces"
+#endif
 #else
 extern void KWindowMojiSize(int);
 #define VS_LABEL_CENTER 0
