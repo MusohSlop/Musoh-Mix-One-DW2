@@ -39,6 +39,18 @@
 #define OC_BGM_Y      164
 #define OC_FR(n)      (n)
 #endif
+/* France (SLES_500.58) and Germany (SLES_500.59), made from the European build: other option-file sectors and the
+   memory-card window of OptionMCardInit. */
+#if DW2_REGION >= DW2_REGION_FR
+#undef OC_SECTOR
+#undef OC_MC_ERIA_ARGS
+#define OC_MC_ERIA_ARGS 0, 0, 12, 18, 232, 80, 388, 108, 196, 320
+#if DW2_REGION == DW2_REGION_FR
+#define OC_SECTOR     0xf412
+#else
+#define OC_SECTOR     0xf32a
+#endif
+#endif
 #define OC_FRAME_SIZE (OC_PACKETS * 0x90)   /* one KPuts packet frame: 0x1a820 in Japan and the US */
 #if DW2_REGION >= DW2_REGION_US
 #define OC_TEXT_COUNT 41
