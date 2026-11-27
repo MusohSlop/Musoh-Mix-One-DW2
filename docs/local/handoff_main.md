@@ -527,6 +527,11 @@ Restart it after it exits. Disable the task only through Daniel.
   When it ends "merge: C" + "exit 0": `git merge --no-ff C`, `merge_all.py --set-base C`. Open after eu7 (lane reports): EU set_motion_effect
   (s7, last EU row), DE set_butaijyoho (s6, parked at 65), s3's two s2 rows, s8's SMES_ActOutMess FR/DE, s8's own FR/DE tip. Then the EU
   link (Next -6 a; inline_copies.json for eu/fr/de is on main now). This thread stopped at about 265k total, weekly 82%.
+- 11-27 05:35Z eu7 MERGED (main 0009146f, status 4ed2b541): JP 3,704, 0 failed claims; US 3,737; EU 3,736/3,737 (99.80% B);
+  FR 3,686/3,737 (96.23% B, +135), DE 3,679/3,737 (95.89% B, +142). PROOF BASE 4ed2b541. Watcher pid 31092 had exited (04:10Z ALERT
+  line, guest inodes 94%); cycle_loop restarted by this thread at 05:08Z. s3 9833c906 was already in eu7 (via s6 6d018c86), s7 eb2597b4
+  adds nothing. eu8 RUNNING (05:36Z): `chainx.sh eu8 da1510a0 d0550637` (s3a StageClear FR/DE 410607d8; s8 FR/DE tip d0550637 incl
+  054_charsel.h and 047_option.h header commits; candidate 287bfd28 merged clean). Out local-runtime/eu/chain_eu8.out.
 ## Next
 
 -6. OPEN JOB (Daniel, via the coordinator 11-27 03:15Z: "yes to France and Germany after Europe"). FR (SLES_500.58) and DE
