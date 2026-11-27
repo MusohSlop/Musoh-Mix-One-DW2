@@ -10,7 +10,7 @@ extern void FlushCache(int);
 extern int SetAlphaEnv(void *,int,int,int,int);
 void g_set_DefMenuEnv(MenuPacket *packet) {
     FlushCache(0);FlushCache(0);
-    *(u128 *)&packet->tag=0;
+    *(u128 *)&packet->tag=(u128){0};
     packet->command=0x11000000;packet->pad=0;packet->address=0;packet->vif=0x50000008;
     packet->tag.loops=7;packet->tag.eop=1;packet->tag.registers=1;packet->tag.reg0=14;
     packet->registers[0]=0x5000f;packet->registers[1]=72;

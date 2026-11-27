@@ -46,7 +46,7 @@ void g_EventInitCinemaScope(void)
     for (i = 0; i < 2; i++) {
         CineData *frame = &_sCineData[i];
 
-        *(u128 *)&_sCineData[i].giftag = 0;
+        *(u128 *)&_sCineData[i].giftag = (u128){0};
         frame->header[2] = VIF_FLUSH;
         frame->giftag.nloop = 1;
         frame->giftag.eop = 1;

@@ -47,10 +47,10 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
     }
     packet->light[3][0] = 128.0f;
     sceVu0CopyMatrix(packet->clip, GsWCMATRIX2);
-    packet->head.q = 0;
-    packet->unpack.q = 0;
+    packet->head.q = (StageQuad){0};
+    packet->unpack.q = (StageQuad){0};
     packet->head.w[0] = 0x10000012;
-    packet->tail.q = 0;
+    packet->tail.q = (StageQuad){0};
     packet->unpack.w[3] = 0x6c100000;
     packet->light[3][3] = 1.0f;
     if (mode == 0)

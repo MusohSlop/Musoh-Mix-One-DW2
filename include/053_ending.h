@@ -215,20 +215,17 @@ static __inline__ unsigned append_message_us(char *dest, const char *source)
         if (col == 0 && *source == ' ')
             source++;
         if (tango_tani_kaigyou(col, 520, source)) {
-            *dest = '
-';
+            *dest = '\n';
             col = 0;
             dest++;
-            if (*source == '
-')
+            if (*source == '\n')
                 source++;
         } else {
             if (col == 0)
                 lines++;
             if (!*source)
                 break;
-            if (*source == '
-') {
+            if (*source == '\n') {
                 *dest = *source;
                 col = 0;
                 source++;

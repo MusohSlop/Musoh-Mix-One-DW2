@@ -36,14 +36,14 @@ static __inline__ Quad *stage_base_head(void *packet, int addr)
     Quad *p = sceVif1PkReserve(packet, 24);
     unsigned int unpack;
 
-    p[0].q = 0;
+    p[0].q = (u128){0};
     unpack = Pinf.b | 0x6c000000;
     p[0].w[3] = unpack | 0x58000;
-    p[1].q = 0;
+    p[1].q = (u128){0};
     p[2].l[0] = 0x1000000000000002ULL;
     p[2].l[1] = 14;
-    p[3].q = 0;
-    p[4].q = 0;
+    p[3].q = (u128){0};
+    p[4].q = (u128){0};
     p[5].l[0] = addr | (0xc479ULL << 46);
     p[5].l[1] = 0x412;
     p[1].w[1] = 1;
@@ -62,16 +62,16 @@ static inline void FlushCells(void *packet)
     int size = end - p;
     unsigned int tag = size | 0x10000000;
     ((unsigned int *)Pinf.last)[20] |= 0x8000;
-    p->q = 0;
+    p->q = (u128){0};
     p->w[0] = tag;
     p->w[3] = 0x01000404;
     p++;
-    p->q = 0;
+    p->q = (u128){0};
     p->w[3] = 0x6c018000;
     p++;
-    p->q = 0;
+    p->q = (u128){0};
     p->w[0] = Blk_num;
-    end->q = 0;
+    end->q = (u128){0};
     end->w[0] = 0x17000000;
     Blk_num = 0;
 }

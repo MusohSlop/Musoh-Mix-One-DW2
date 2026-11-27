@@ -119,7 +119,7 @@ void init_minimap(void)
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[436] >> 6) << 37);
 
     for (i = 0; i < 2; i++) {
-        ENV[i].tag.q = 0;
+        ENV[i].tag.q = (u128){0};
         ENV[i].vif[0] = 0x11000000;
         ENV[i].vif[1] = 0;
         ENV[i].vif[2] = 0;

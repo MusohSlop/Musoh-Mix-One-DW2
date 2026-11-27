@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""PC port phase 2: syntax-only compile of every built game unit with a host compiler.
+
+    python3 tools/pc_port/pc_syntax.py --out DIR [--jobs 12] [--cc gcc] [--cxx g++] [--region jp]
+        [--group game_c --group game_cpp] [--data] [--extra-flag FLAG ...]
+
+Selects the units the link builds (config/units.json legacy units, src/**/<name>.unit.json, SDK-assisted
+units; the ledger's exact rows of the chosen groups), plus every src/**/_data.c with --data, and runs each
+source through the host compiler with -fsyntax-only for a 32-bit target (-m32), with the PS2 project's
+include path and defines and -D DW2_PLATFORM=DW2_PLATFORM_PC. Nothing is built or linked; no project
+file is written. DIR/summary.json gets per-unit status and the first diagnostics; the console gets the
+counts and the most common error kinds.
+"""
+import argparse, collections, concurrent.futures as cf, json, re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import verify_all  # noqa: E402
+
+PC_DEFINES = ['-D', 'TI=V4SI']
+C_FLAGS = ['-std=gnu89', '-fno-strict-aliasing', '-fwrapv', '-fno-delete-null-pointer-checks', '-fsigned-char']
+CXX_FLAGS = ['-std=gnu++98', '-fpermissive', '-fno-strict-aliasing', '-fwrapv', '-fno-delete-null-pointer-checks',
+             '-fsigned-char']
+
+
+def units_for(groups, region):
+    inventory = {}
+    units, _ = verify_all.load_legacy(ROOT / 'config/units.json', None)
+    wave, _ = verify_all.load_wave(ROOT, inventory, None if region == 'jp' else region)
+    sdk, _ = verify_all.load_sdk(ROOT / 'build/sdk_rebuild/results.json')
+    by_id = {u['id'].replace('\\', '/'): u for u in units + wave + sdk}
+    ledger_path = ROOT / ('status/ledger.json' if region == 'jp' else f'status/{region}/ledger.json')
+    rows = json.loads(ledger_path.read_text())['functions']
+    chosen = collections.OrderedDict()
+    for r in rows:
+        if r['state'] in verify_all.TIER_RANK and r['group'] in groups and r['unit'] in by_id:
+            chosen.setdefault(r['unit'], dict(unit=by_id[r['unit']], group=r['group'], functions=[]))['functions'].append(r['symbol'])
+    return list(chosen.values())
+
+
+def command(unit, args):
+    b = unit['build']
+    src = Path(unit['source'])
+    flags = b.get('args', [])
+    cxx = src.suffix in ('.cpp', '.cc', '.cxx') or 'c++' in flags or '--language=c++' in flags
+    mode = ['-c', '-O1', '-o', '/dev/null'] if getattr(args, 'compile', False) else ['-fsyntax-only']
+    cmd = [args.cxx if cxx else args.cc, '-m32'] + mode + ['-w', '-nostdinc', '-x', 'c++' if cxx else 'c']
+    cmd += CXX_FLAGS if cxx else C_FLAGS
+    cmd += ['-I', str(ROOT / 'include'), '-I', str(src.parent), '-D', 'DW2_PLATFORM=1']
+    # The EE's 128-bit integer (`__attribute__((mode(TI)))`, u_long128 and its many local names) has no
+    # 32-bit x86 equivalent. Mapping the mode to V4SI makes every such typedef a 16-byte, 16-aligned vector
+    # of four ints on the PC with no source change: copies and sizeof work; a zero store is written
+    # `(u128){0}`, which the EE compilers compile to the same code as `= 0`.
+    cmd += PC_DEFINES
+    for d in b.get('include', []):
+        cmd += ['-I', d]
+    for d in b.get('defines', []):
+        cmd += ['-D', d]
+    if args.region != 'jp':
+        cfg = json.loads((ROOT / f'config/regions/{args.region}/region.json').read_text())
+        cmd += ['-D', cfg['define']]
+    cmd += args.extra_flag or []
+    cmd.append(str(src))
+    return cmd, cxx
+
+
+KIND = [(re.compile(p), k) for p, k in [
+    (r"impossible constraint|invalid 'asm'|unknown register name|asm operand|no such instruction|Error:|unsupported .* register|invalid instruction suffix|bad register name|too many memory references|junk", 'inline asm (MIPS)'),
+    (r'unknown type name|does not name a type|has not been declared|not declared in this scope', 'undeclared type/name'),
+    (r'implicit declaration', 'implicit declaration'),
+    (r'conflicting types|redefinition|redeclar|previous declaration', 'conflicting/redeclared'),
+    (r'invalid conversion|cannot convert|incompatible|invalid cast', 'type conversion'),
+    (r'expected', 'parse error'),
+    (r'size of array|narrowing|constant expression|initializer', 'initializer/constant'),
+    (r'No such file|cannot find', 'missing include'),
+]]
+
+
+def kind(msg):
+    for rx, k in KIND:
+        if rx.search(msg):
+            return k
+    return 'other'
+
+
+def run_one(item, args):
+    cmd, cxx = command(item['unit'], args)
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT))
+    errs = [l for l in r.stderr.splitlines() if ': error:' in l or ': fatal error:' in l]
+    # Assembler diagnostics (inline MIPS assembly reaching the x86 assembler) look like "file.s:12: Error: ..."
+    errs += ['asm: ' + l.split(': Error: ', 1)[1] for l in r.stderr.splitlines() if ': Error: ' in l]
+    src = Path(item['unit']['source'])
+    return dict(unit=item['unit']['id'], source=str(src.relative_to(ROOT)) if src.is_relative_to(ROOT) else str(src),
+                group=item['group'], language='c++' if cxx else 'c', status='ok' if r.returncode == 0 else 'error',
+                errors=len(errs), first=[e.split(': error: ', 1)[-1].split(': fatal error: ', 1)[-1][:200] for e in errs[:3]])
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--jobs', type=int, default=12)
+    ap.add_argument('--cc', default='gcc')
+    ap.add_argument('--cxx', default='g++')
+    ap.add_argument('--region', default='jp')
+    ap.add_argument('--group', action='append')
+    ap.add_argument('--data', action='store_true', help='also every src/**/_data.c')
+    ap.add_argument('--extra-flag', action='append')
+    ap.add_argument('--compile', action='store_true',
+                    help='compile to a discarded 32-bit x86 object (-c -O1) instead of -fsyntax-only')
+    a = ap.parse_args()
+    groups = a.group or ['game_c', 'game_cpp']
+    items = units_for(groups, a.region)
+    if a.data:
+        for p in sorted((ROOT / 'src').rglob('_data.c')):
+            items.append(dict(unit=dict(id='data:' + str(p.relative_to(ROOT)), source=p, build=dict(args=[])),
+                              group='data', functions=[]))
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        res = list(ex.map(lambda i: run_one(i, a), items))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'summary.json').write_text(json.dumps(dict(groups=groups, region=a.region, units=res), indent=1) + '\n')
+    by = collections.Counter((r['group'], r['language'], r['status']) for r in res)
+    print('units:', len(res))
+    for k, v in sorted(by.items()):
+        print(' ', k, v)
+    kinds = collections.Counter()
+    for r in res:
+        for f in r['first'][:1]:
+            kinds[kind(f)] += 1
+    print('first-error kinds:', dict(kinds.most_common()))
+    msgs = collections.Counter(re.sub(r"'[^']*'", "'X'", f) for r in res for f in r['first'][:1])
+    for m, n in msgs.most_common(15):
+        print(f'  {n:5} {m}')
+
+
+if __name__ == '__main__':
+    main()

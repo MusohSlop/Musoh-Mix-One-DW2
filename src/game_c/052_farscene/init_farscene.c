@@ -32,13 +32,13 @@ void init_farscene(void){
  for(frame=0;frame<2;frame++){
   g=&Fscenes[frame].sky;
   x=gScreenX;
-  Fscenes[frame].h0.quad=0;
+  Fscenes[frame].h0.quad=(u128){0};
   top=Fscenes[frame].top;
-  Fscenes[frame].h1.quad=0;
+  Fscenes[frame].h1.quad=(u128){0};
   bottom=Fscenes[frame].bottom;
   corner=&Fscenes[frame].corner;
-  Fscenes[frame].h2.quad=0;
-  Fscenes[frame].h3.quad=0;
+  Fscenes[frame].h2.quad=(u128){0};
+  Fscenes[frame].h3.quad=(u128){0};
   Fscenes[frame].h0.code[3]=0x50000006;
   Fscenes[frame].h2.code[3]=0x50000005;
   Fscenes[frame].h1.code[3]=0x5000000f;

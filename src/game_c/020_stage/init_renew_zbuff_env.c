@@ -14,7 +14,7 @@ void init_renew_zbuff_env(void)
     union Quad *packet = &Brief_stgenv.header;
     struct Tile *tile;
 
-    packet->all = 0;
+    packet->all = (u128){0};
     packet->words[0] = 0x11000000;
     packet->words[3] = 0x50000005;
     ++packet;

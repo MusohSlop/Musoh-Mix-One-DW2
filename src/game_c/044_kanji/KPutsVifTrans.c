@@ -57,7 +57,7 @@ extern void KPutsPlconClear(unsigned),KPutsVifcodeSort(void),KPutsSeatControlFad
 static int mosaic_masks[16]={0,1,1,1,3,3,3,7,7,3,3,3,1,1,1,0};
 static inline void InitRegister(RegisterPacket *p){
  p->vif[0]=0x11000000;p->vif[1]=0;p->vif[2]=0;p->vif[3]=0x50000002;
- p->tag.q=0;
+ p->tag.q=(u_long128){0};
  p->tag.b.nloop=1;p->tag.b.eop=1;p->tag.b.nreg=1;p->tag.b.reg0=14;
 }
 typedef struct {

@@ -63,7 +63,7 @@ void draw_farscene(void){
    h->dword[1]=0;
    h->code[0]=0x10000003;
    h++;
-   h->quad=0;
+   h->quad=(u128){0};
    h->code[3]=0x50000002;
    h->code[0]=0x11000000;
    h++;
@@ -79,7 +79,7 @@ void draw_farscene(void){
    g->vertex[3].xy.y=fixed[0];
    g->vertex[0].xy.y=fixed[2];
    g->vertex[1].xy.y=fixed[2];
-   {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|(7);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h0;}
+   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(7);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h0;}
    g->vertex[0].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[1].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[2].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
@@ -108,7 +108,7 @@ void draw_farscene(void){
     }
     size=count*80;
    Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|(size/16);
-    {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
+    {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
    }
    {
     float sun_y;
@@ -118,7 +118,7 @@ void draw_farscene(void){
      float right=width-offset;
      if(horizontal<offset+64.0f||horizontal>1024.0f-right){
       q=&Fscenes[*(int*)0x70003ffc].corner;
-      {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|(6);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
+      {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(6);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
       q->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
       if(horizontal>1024.0f-right)v[0]=screenx+(offset+1024.0f-horizontal);
       else v[0]=screenx+(offset-horizontal);
@@ -152,7 +152,7 @@ void draw_farscene(void){
    }
    size=count*80;
    Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|(size/16);
-   {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
+   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
   }
  }
 }

@@ -34,7 +34,7 @@ void init_fade(void)
     for (i = 0; i < 2; i++) {
         p = &fade_buff[i];
         p->dma[0] = VIF_FLUSH;
-        *(u128 *)&fade_buff[i].tag = 0;
+        *(u128 *)&fade_buff[i].tag = (u128){0};
         a = fade_buff[i].alpha;
         p->tag.loops = FADE_ENV_WRITES;
         fade_buff[i].tag.eop = 1;

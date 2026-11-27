@@ -209,6 +209,14 @@ header change, as today.
 Exit test: the full five-region proof still passes, and a syntax-only PC compile
 (`clang -fsyntax-only`) of every game unit reports no errors.
 
+**Phase 2 result (2026-11-27): exit test passed** ([phase2_portable.md](phase2_portable.md)). Every built
+game unit and data unit compiles with `-fsyntax-only` for 32-bit x86 (guest GCC 14) in all five regions, and all
+five regions still rebuild SHA-identical. Changes: `include/platform.h`; `-D TI=V4SI` for the EE 128-bit type;
+60 zero stores written `(u128){0}` (same EE code); three `'
+'` constants in `053_ending.h`. A real x86 compile
+still fails in 367 JP units, 359 of them on MIPS inline assembly in `include/ee_macros.h`. That header's PC branch
+is the first job before phase 3, together with the `long` size audit.
+
 ### Phase 3. First PC build, no graphics or sound
 
 1. `port/CMakeLists.txt` builds all `src/game_c` and `src/game_cpp` units plus `port/` into

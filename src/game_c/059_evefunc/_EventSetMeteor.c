@@ -47,7 +47,7 @@ void _EventSetMeteor(short endpoints[6], float translation[4])
     for (i = 0, off = 0; i < 2; i++, off += sizeof(MeteorData)) {
         p = &_sMeteorData[i];
         q = (MeteorData *)((char *)base + off);
-        *(u128 *)&q->giftag = 0;
+        *(u128 *)&q->giftag = (u128){0};
         p->dma[2] = VIF_FLUSH;
         p->dma[3] = VIF_DIRECT | METEOR_GIF_QWORDS;
         p->giftag.nloop = sizeof(p->ad) / sizeof(u128);

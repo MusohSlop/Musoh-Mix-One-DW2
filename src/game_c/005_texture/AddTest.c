@@ -7,7 +7,7 @@ void AddTest(void *packet)
     u64 *data;
 
     sceGifPkCnt(packet, 0, 0, 0);
-    tag.q = 0;
+    tag.q = (u128){0};
     tag.b.eop = 1;
     tag.b.nreg = 1;
     tag.b.reg0 = 14;

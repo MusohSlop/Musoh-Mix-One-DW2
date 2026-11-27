@@ -21,14 +21,14 @@ Quad *init_stbase_head(void *packet, int addr)
     Quad *p = sceVif1PkReserve(packet, 24);
     unsigned int unpack;
 
-    p[0].q = 0;
+    p[0].q = (u128){0};
     unpack = Pinf.b | 0x6c000000;
     p[0].w[3] = unpack | 0x58000;
-    p[1].q = 0;
+    p[1].q = (u128){0};
     p[2].l[0] = 0x1000000000000002ULL;
     p[2].l[1] = 14;
-    p[3].q = 0;
-    p[4].q = 0;
+    p[3].q = (u128){0};
+    p[4].q = (u128){0};
     p[5].l[0] = addr | (0xc479ULL << 46);
     p[5].l[1] = 0x412;
     p[1].w[1] = 1;
