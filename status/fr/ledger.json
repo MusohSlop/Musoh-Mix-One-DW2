@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T07:53:06+00:00",
+ "generated_utc": "2026-11-27T08:24:31+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11047,8 +11047,8 @@
    "size": 568,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_load_stage_status.c",
    "jp_address": null
   },
   {
@@ -13667,8 +13667,8 @@
    "size": 668,
    "tu": "051_inpyn.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNPutFadeIn.c",
    "jp_address": "0x28e290"
   },
   {
@@ -15827,8 +15827,8 @@
    "size": 1712,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
    "jp_address": "0x2a3870"
   },
   {
@@ -15887,8 +15887,8 @@
    "size": 448,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_j_gun.c",
    "jp_address": "0x2a5790"
   },
   {
@@ -15937,8 +15937,8 @@
    "size": 212,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/moving_cut_disposal.c",
    "jp_address": null
   },
   {
@@ -15977,8 +15977,8 @@
    "size": 580,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_BriLoopMoji.c",
    "jp_address": "0x2a7e88"
   },
   {
@@ -16357,8 +16357,8 @@
    "size": 192,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/g_stage_name.c",
    "jp_address": "0x2aafd0"
   },
   {
@@ -17927,8 +17927,8 @@
    "size": 1444,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear0_set.c",
    "jp_address": "0x2ba308"
   },
   {
@@ -17937,8 +17937,8 @@
    "size": 544,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/stgclear0_draw.c",
    "jp_address": "0x2ba8b0"
   },
   {
