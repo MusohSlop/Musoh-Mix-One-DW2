@@ -1,12 +1,18 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
 #define PLCON_N 128
+#if DW2_REGION >= DW2_REGION_EU
+#define KSPF_N  1024
+#define KC_PREFIX 0x48e68
+#else
 #define KSPF_N  544
+#define KC_PREFIX 0x27268
+#endif
 typedef struct { int present; int mosaic; int unknown[4]; } PlconEntry;
 extern struct {
-    unsigned char prefix[0x27268];
+    unsigned char prefix[KC_PREFIX];
     PlconEntry plcon[PLCON_N];
-    unsigned char gap[0x4400];
+    unsigned char gap[KSPF_N*32];
     unsigned int sspf[4];
     unsigned int kspf[KSPF_N];
 } kc;
