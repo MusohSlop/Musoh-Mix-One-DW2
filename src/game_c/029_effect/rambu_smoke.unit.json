@@ -12,6 +12,8 @@
  ],
  "bindings": "src/game_c/029_effect/rambu_smoke.bindings.json",
  "bindings_eu": "src/game_c/029_effect/rambu_smoke.bindings_eu.json",
+ "bindings_de": "src/game_c/029_effect/rambu_smoke.bindings_de.json",
+ "bindings_fr": "src/game_c/029_effect/rambu_smoke.bindings_fr.json",
  "functions": [
   "0x246dc8"
  ],
