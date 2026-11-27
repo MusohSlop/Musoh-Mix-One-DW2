@@ -2,7 +2,7 @@
  "sections": {
   ".rodata": {
    "section": ".rodata",
-   "offset": 24948
+   "offset": 24928
   }
  }
 }
