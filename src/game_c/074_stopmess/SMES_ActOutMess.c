@@ -116,17 +116,17 @@ void SMES_ActOutMess(void)
         int line_left;
 
         t = 96 - SMES_Timer;
+        SMES_LineXY[0][1] = SMES_Y(223);
         c = t * 80;
         line_left = 320 - c / 2;
         SMES_LineXY[0][0] = line_left;
         SMES_LineXY[1][0] = line_left;
+        SMES_LineXY[1][1] = SMES_Y(223);
         a = t * 16;
         SMES_LineCol[3] = a;
         SMES_LineWH[1] = 2;
-        SMES_LineXY[0][1] = SMES_Y(223);
         SMES_LineCol[0] = 255;
         SMES_LineCol[1] = 255;
-        SMES_LineXY[1][1] = SMES_Y(223);
         SMES_LineCol[2] = 255;
         SMES_LineWH[0] = c;
     }

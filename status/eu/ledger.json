@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T03:30:10+00:00",
+ "generated_utc": "2026-11-27T04:44:54+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -18477,8 +18477,8 @@
    "size": 740,
    "tu": "074_stopmess.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/074_stopmess/SMES_ActOutMess.c",
    "jp_address": "0x2c2268"
   },
   {
@@ -18487,8 +18487,8 @@
    "size": 624,
    "tu": "074_stopmess.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c",
    "jp_address": "0x2c2558"
   },
   {
@@ -18607,8 +18607,8 @@
    "size": 1368,
    "tu": "077_stgtitle.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/077_stgtitle/STGTL_MoveDraw.c",
    "jp_address": "0x2c3c50"
   },
   {
@@ -18897,8 +18897,8 @@
    "size": 1164,
    "tu": "081_title.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/081_title/TITLE_Init.c",
    "jp_address": "0x2c7300"
   },
   {
