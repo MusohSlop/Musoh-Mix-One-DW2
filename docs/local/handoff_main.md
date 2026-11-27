@@ -450,6 +450,26 @@ Restart it after it exits. Disable the task only through Daniel.
   us21 RUNNING: main-uslink a0fef8ec (US link mode). verify_link.py takes an optional 3rd arg (ELF name, e.g. SLUS_200.79).
 - 11-27 00:12Z us21 MERGED (1daa0e60): US link mode on main (JP 3,704, 0 failed claims; US 3,733 unchanged), PROOF BASE 05fec9ed.
   Nothing in flight. Waiting on s6 MKNJ_DrawName and s3 Write2048 trio; at 3,737 run the official US link (line 23:5xZ).
+- 11-27 00:52Z us22 MERGED (fad64415, MKNJ_DrawName s6 f01e4103): US 3,734. 01:03Z us23 MERGED (59353c5a, Write2048 trio s3 530a52af,
+  matched by Fable f1 08cb1f6a): JP 3,704, 0 failed claims, US 3,737/3,737 (100%), PROOF BASE a3a070b7. Official US link RUNNING
+  (01:05Z, mainscratch synced to 59353c5a; logs local-runtime/link/uslink_official.log/.err). Then verify_link.py SLUS_200.79 ORIG OUTDIR SLUS_200.79.
+  Daniel 00:48Z: after the US link, Opus sessions match all of EU (SLES_500.57). Helper 'euprep' (worktree s5, branch main-eu1) builds
+  config/regions/eu, region.h guard plan, EU baseline, eu_queue/eu_owners for s2 s3 s6 s7 s8; main then proves (JP + US exact) and hands
+  the TU sets to the coordinator.
+- 11-27 01:15Z OFFICIAL US LINK DONE (link-20261127-010306-8675076c, main 59353c5a): SLUS_200.79 SHA-identical (bf00877b), 3,737 + 332
+  copies, verify_link 0 differing bytes, retained .text zero padding only; LINKING.md updated. Guest copy deleted (archived on PC).
+  euprep part 1 DONE: main-eu1 94049363 (on fad64415): region.h DW2_REGION_EU 2, config/regions/eu, region.py name matching, 36 US-only
+  sidecars functions_eu, status/eu baseline 3,268/3,737 (69.69% B), eu_queue/eu_owners (469 rows; s2 78, s3 134, s6 92, s7 81, s8 84).
+  euprep part 2 RUNNING (same branch): gate step 8 / rtry / cycle EU, wt/maineu, bindings_eu for 8 US-only units. When it reports:
+  chain.sh us24 <tip> (JP full + US proof), merge, set-base, then region_proof.py --region eu --commit, merge status/eu, then give the
+  coordinator each lane's TU set (from eu_owners.tsv) for briefing. Guest inodes 88% after main's pruning (s2 156k, compiler-research 115k).
+- 11-27 01:4xZ euprep part 2 DONE: main-eu1 a848f166 (merged main 476af5bc). rtry --region repeatable (default: every region with a
+  status ledger), gate --region-base REV; gate step 8 / check_changed / cycle / region_proof already loop over config/regions/<r> with a
+  ledger, so EU joins on merge (guest wt/maineu set up). bindings_eu: save_comalgo, scenario_load_stage_status, MMcSave2Game0/2 now EU
+  MATCH (465 EU rows left); functions_eu removed from 9 US-only units that differ in EU (still eu_queue us-only rows). Stray FAIL row
+  in gates.jsonl (session s5, head 6c064f24, throwaway). us24 RUNNING: chain.sh us24 a848f166. After it: merge status commit (or the
+  refresh commit if US unchanged), set-base, then `python -B docs/wf/region_proof.py --region eu --commit --rev HEAD-ish` (status/eu is
+  stale, from d1534070), merge it, then send the coordinator the lane TU sets from docs/census/eu_owners.tsv.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief

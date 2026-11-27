@@ -19,6 +19,10 @@
   "0x292818",
   "0x2929a8"
  ],
+ "functions_eu": [
+  "0x292950",
+  "0x292ae0"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: MMcSaveGame1/3 clones"
