@@ -5,7 +5,7 @@
 /* Europe: the disc sectors moved (header 054_charsel.h holds the JP/US values). */
 #if DW2_REGION >= DW2_REGION_EU
 #undef CSEL_TIM_SECTOR
-#define CSEL_TIM_SECTOR 0xe2ad
+#define CSEL_TIM_SECTOR DW2_SECTOR(0xe2ad)
 /* Europe (PAL): the selection frame (csel_buff->vec[1], vec[3]) sits 46 lines lower (US 0x130 / 0x188). */
 #undef CSEL_VEC1_START
 #define CSEL_VEC1_START 0x15e
@@ -122,7 +122,7 @@ void init_charsel(void)
     Sprite *p;
     GourT *t;
     Gour *g;
-    csel_buff = memalign(16, 0x7ad0);
+    csel_buff = memalign(16, CSEL_VEC_OFS + 0x50);
     FlushCache(0);
     work->frame = 30;
     work->side = 0;
