@@ -119,6 +119,17 @@ def wide_bools(text):
 REGISTER_BINDING = re.compile(r'\s*\b(?:__asm__|asm)\s*\(\s*"\$\d+"\s*\)(?=\s*[=;,)])')
 
 
+def named_anonymous_namespace(text):
+    """`namespace {` -> `namespace dw2_anon_<hash> {} using namespace dw2_anon_<hash>; namespace dw2_anon_<hash> {`,
+    which is how the standard defines an unnamed namespace, with the unique name spelled out. GCC 2.9 gave
+    anonymous-namespace members external names (`InitOpening__16_GLOBAL_$N$g_padv`) that other files call; modern
+    C++ makes them internal and drops the ones the file itself does not use. A per-file name keeps them external
+    and apart; gcc2_demangle.normalize reads `dw2_anon_<hash>::` as the anonymous namespace when pairing names."""
+    import hashlib
+    tag = 'dw2_anon_' + hashlib.sha1(text.encode('latin1', 'replace')).hexdigest()[:10]
+    return re.sub(r'\bnamespace(\s*)\{', 'namespace %s {} using namespace %s; namespace %s {' % (tag, tag, tag), text)
+
+
 def rewrite(text, compiler='2.9-ee-991111', cxx=False):
     """compiler: the unit's EE frontend, which decides whether the aligned-array-typedef rule applies;
     cxx: the unit is C++ (4-byte bool)."""
@@ -126,6 +137,7 @@ def rewrite(text, compiler='2.9-ee-991111', cxx=False):
     text = REGISTER_BINDING.sub('', text)
     if cxx:
         text = wide_bools(text)
+        text = named_anonymous_namespace(text)
     if array_typedef_quirk(compiler):
         text = align_array_types(text)
     toks = [(m.lastgroup, m.group()) for m in TOKEN.finditer(text)]

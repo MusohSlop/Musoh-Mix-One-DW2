@@ -277,6 +277,7 @@ def normalize(sig):
         return None
     s = re.sub(r'\s+', ' ', sig).strip()
     s = re.sub(r'_GLOBAL_\$N\$\w+?::', '(anonymous namespace)::', s)    # GCC 2.9's file-named anonymous namespace
+    s = re.sub(r'\bdw2_anon_[0-9a-f]+::', '(anonymous namespace)::', s)   # the PC model's name for it (pc_model.py)
     s = s.replace('unsigned int __vector(4)', 'unsigned __int128').replace('int __vector(4)', '__int128')
     s = re.sub(r'\s*([*&,()<>\[\]])\s*', r'\1', s)
     s = re.sub(r'\bconst\b(\w)', r'const \1', s)

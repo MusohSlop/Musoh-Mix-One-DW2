@@ -69,19 +69,72 @@ void dw2_ee_ei(void)
 {
 }
 
-static void dw2_crash(int sig)
+static void dw2_hex(char *out, unsigned int v)
+{
+    static const char hx[] = "0123456789abcdef";
+    int k;
+    for (k = 0; k < 8; k++)
+        out[k] = hx[(v >> (28 - 4 * k)) & 15];
+    out[8] = 0;
+}
+
+extern char __executable_start[], etext[];
+
+/* i386 Linux: siginfo's si_addr at +12; ucontext's gregs at +20 (EBP 6, ESP 7, EIP 14). */
+static void dw2_crash(int sig, void *info, void *context)
 {
     void *frames[64];
-    int n = backtrace(frames, 64);
-    dw2_log(sig == 11 ? "crash: SIGSEGV, backtrace" : "crash: signal, backtrace", 0);
+    char line[64];
+    unsigned int *g = (unsigned int *)((char *)context + 20), eip = g[14], esp = g[7], *sp = (unsigned int *)esp;
+    unsigned int lo = (unsigned int)__executable_start, hi = (unsigned int)etext;
+    int n = backtrace(frames, 64), i, m = 0;
+    dw2_log(sig == 11 ? "crash: SIGSEGV" : sig == 8 ? "crash: SIGFPE (integer divide by zero?)" :
+            sig == 4 ? "crash: SIGILL" : "crash: SIGBUS", 0);
+    dw2_hex(line, *(unsigned int *)((char *)info + 12));
+    dw2_log("  fault address ", line);
+    dw2_hex(line, eip);
+    dw2_log("  eip ", line);
+    dw2_log("backtrace:", 0);
     backtrace_symbols_fd(frames, n, 2);
+    /* the unwinder stops at a bad PC (a call through a null pointer): code addresses on the stack instead */
+    frames[m++] = (void *)eip;
+    for (i = 0; i < 256 && m < 24; i++)
+        if (sp[i] >= lo && sp[i] < hi)
+            frames[m++] = (void *)sp[i];
+    dw2_log("code addresses on the stack (newest first):", 0);
+    backtrace_symbols_fd(frames, m, 2);
     _exit(4);
+}
+
+struct dw2_sigaction {
+    void (*action)(int, void *, void *);
+    unsigned int mask[32];
+    int flags;
+    void (*restorer)(void);
+};
+int sigaction(int sig, const struct dw2_sigaction *act, struct dw2_sigaction *old);
+
+/* The EE FPU and the VUs are single precision, round toward zero and flush denormals. The PC build computes
+   in SSE (pc_link: -msse2 -mfpmath=sse, no x87 extended intermediates); MXCSR gets the EE's rounding and
+   flushing: RC = toward zero (bits 13-14), FTZ (bit 15), DAZ (bit 6), all exceptions masked. Linux starts a
+   signal handler with the default MXCSR, so the vblank handler calls this too. */
+void dw2_fpu_mode(void)
+{
+    unsigned int m = 0x1f80u | (3u << 13) | (1u << 15) | (1u << 6);
+    __asm__ volatile("ldmxcsr %0" : : "m"(m));
 }
 
 __attribute__((constructor)) static void dw2_runtime_init(void)
 {
-    signal(11, dw2_crash);   /* SIGSEGV */
-    signal(7, dw2_crash);    /* SIGBUS */
-    signal(4, dw2_crash);    /* SIGILL */
-    signal(8, dw2_crash);    /* SIGFPE */
+    static const int sigs[4] = { 11, 7, 4, 8 };       /* SIGSEGV SIGBUS SIGILL SIGFPE */
+    struct dw2_sigaction sa;
+    int i;
+    dw2_fpu_mode();
+    for (i = 0; i < 32; i++)
+        sa.mask[i] = 0;
+    sa.action = dw2_crash;
+    sa.flags = 4;                                     /* SA_SIGINFO */
+    sa.restorer = 0;
+    for (i = 0; i < 4; i++)
+        sigaction(sigs[i], &sa, 0);
 }

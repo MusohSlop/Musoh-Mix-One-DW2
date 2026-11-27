@@ -19,8 +19,11 @@ sys.path.insert(0, str(ROOT / 'tools/pc_port'))
 import pc_syntax  # noqa: E402
 import pc_model  # noqa: E402
 import gcc2_demangle  # noqa: E402
+import abi_shims  # noqa: E402
 
-PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections']
+# SSE arithmetic: single-precision floats stay single (x87 would keep 80-bit intermediates; the EE does not).
+PC_FP = ['-msse2', '-mfpmath=sse']
+PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections'] + PC_FP
 
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
 # writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
@@ -34,7 +37,21 @@ def pc_library_tu(tu):
 
 
 def safe(uid):
-    return re.sub(r'[^A-Za-z0-9_.+-]+', '_', uid)[-90:] + '_' + format(abs(hash(uid)) % (1 << 32), '08x')
+    import hashlib     # a stable name (Python's hash() changes per run, which left stale objects behind)
+    return re.sub(r'[^A-Za-z0-9_.+-]+', '_', uid)[-90:] + '_' + hashlib.sha1(uid.encode()).hexdigest()[:8]
+
+
+def link_items(region):
+    """Every unit the PC link compiles: the built game units, the SDK libraries built for PC, and the data units."""
+    items = pc_syntax.units_for(['game_c', 'game_cpp'], region)
+    items += pc_syntax.units_for(['library'], region, pc_library_tu)
+    for p in sorted((ROOT / 'src').rglob('_data.c')):
+        if 'src/library/' in p.as_posix() and not pc_library_tu(p.parent.name):
+            continue   # the SDK/C library is replaced by port/, its data with it (except the libraries built for PC)
+        side = json.loads(p.with_name('_data.unit.json').read_text())
+        items.append(dict(unit=dict(id='data:' + str(p.relative_to(ROOT)), source=p,
+                                    build=dict(tool='cc', args=side.get('compile', []))), group='data'))
+    return items
 
 
 def compile_unit(item, args, objdir):
@@ -44,11 +61,13 @@ def compile_unit(item, args, objdir):
         unit = dict(unit, source=src, build=dict(unit['build'], include=list(unit['build'].get('include', [])) +
                                                  [str(Path(item['unit']['source']).parent)]))
     a = argparse.Namespace(**vars(args))
-    a.compile, a.extra_flag = True, list(PC_EXTRA)
+    a.compile, a.extra_flag = True, list(PC_EXTRA) + list(getattr(args, 'more_flags', []))
     if item['group'] == 'data':
         # A data unit holds only file-scope definitions, and nothing in it uses them: the PC compiler would drop the
         # static ones. Defining `static` away keeps every definition as a global (renamed canonically in stage 2).
         a.extra_flag.append('-Dstatic=')
+        # each object in a section of its own (not COMMON), so stage 2 can give it its original alignment
+        a.extra_flag.append('-fno-common')
     cmd, cxx = pc_syntax.command(unit, a)
     obj = objdir / (safe(item['unit']['id']) + '.o')
     cmd = [str(obj) if x == '/dev/null' else x for x in cmd]
@@ -149,6 +168,21 @@ def objcopy(obj, renames, localize=(), weaken=(), globalize=()):
             raise RuntimeError('objcopy: ' + r.stderr[-300:])
 
 
+def section_of(obj):
+    """{symbol: section name} for the symbols an object defines in a section (COMMON and absolute ones left out)."""
+    secs = {}
+    for l in subprocess.run(['readelf', '-SW', obj], capture_output=True, text=True).stdout.splitlines():
+        m = re.match(r'\s*\[\s*(\d+)\]\s+(\S+)', l)
+        if m:
+            secs[m.group(1)] = m.group(2)
+    out = {}
+    for l in subprocess.run(['readelf', '-sW', obj], capture_output=True, text=True).stdout.splitlines():
+        p = l.split()
+        if len(p) >= 8 and p[0].rstrip(':').isdigit() and p[6].isdigit():
+            out[p[7]] = secs.get(p[6])
+    return out
+
+
 def symbols(obj):
     """[(name, bind, type, defined)] from readelf -s (locals included)."""
     out = subprocess.run(['readelf', '-sW', obj], capture_output=True, text=True).stdout
@@ -216,7 +250,24 @@ def stage2(built, a, out):
                     if bind == 'LOCAL':
                         glob.append(ren[n])
             objcopy(obj, ren, globalize=glob)
+            b['ren'] = ren
             stats['data symbols renamed'] += len(ren)
+            # The definitions are untyped byte arrays: give each object's section the alignment of its original
+            # address (VU0 and DMA code reads 16-byte vectors with aligned instructions), capped at 64.
+            align = {}
+            secmap = section_of(obj)
+            for n, addr in data_by_tu[tu].items():
+                sec = secmap.get(ren.get(n, n))
+                if sec and sec.startswith('.'):
+                    al = min(addr & -addr, 64) if addr else 64
+                    if al > 4:
+                        align[sec] = max(al, align.get(sec, 0))
+            if align:
+                r = subprocess.run(['objcopy'] + ['--set-section-alignment=%s=%d' % kv for kv in sorted(align.items())]
+                                   + [obj], capture_output=True, text=True)
+                if r.returncode:
+                    raise RuntimeError('objcopy: ' + r.stderr[-300:])
+                stats['data sections aligned'] += len(align)
             continue
         e = ev.get(b['unit'])
         if not e:
@@ -267,6 +318,7 @@ def stage2(built, a, out):
                 weaken.append(final)
         objcopy(obj, ren)
         objcopy(obj, {}, localize=localize, weaken=weaken)
+        b['ren'] = ren
         stats['references renamed'] += len(ren)
         stats['helpers localized'] += len(localize)
         stats['definitions weakened'] += len(weaken)
@@ -275,6 +327,64 @@ def stage2(built, a, out):
         lines.append('%s = %s;' % (alias, '%s + %d' % (base, off) if base else '0x%x' % off))
     (out / 'aliases.ld').write_text('\n'.join(lines) + '\n')
     print('stage 2:', dict(stats), ' aliases:', len(canon.aliases))
+
+
+# ---------------------------------------------------------------- stage 2b: argument shims
+
+def abi_stage(built, a, out):
+    """Shim the calls whose declaration disagrees with the definition on i386 (tools/pc_port/abi_shims.py)."""
+    code = [b for b in built if b['object'] and b['group'] != 'data']
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        sigs = list(ex.map(lambda b: abi_shims.object_sigs(b['object']), code))
+    defs = collections.defaultdict(collections.Counter)
+    for b, (d, c) in zip(code, sigs):
+        ren = b.get('ren', {})
+        for n, sig in d.items():
+            defs[ren.get(n, n)][repr(sig)] += 1
+    shims, report, kinds_count = {}, [], collections.Counter()
+    classes = set()
+    for b, (d, c) in zip(code, sigs):
+        ren = b.get('ren', {})
+        redirect = {}
+        for n, csig in c.items():
+            final = ren.get(n, n)
+            if final not in defs:
+                continue
+            dsig = eval(defs[final].most_common(1)[0][0])
+            if not csig[3]:
+                if any(p[0] in 'fs' or p in ('i8s', 'i8u') for p in dsig[1]):
+                    report.append(dict(kind=['unprototyped'], callee=final, unit=b['unit'], definition=dsig, caller=csig))
+                    kinds_count['unprototyped'] += 1
+                continue
+            kinds = abi_shims.compare(dsig, csig)
+            if not kinds:
+                continue
+            for k in kinds:
+                kinds_count[k] += 1
+            report.append(dict(kind=sorted(kinds), callee=final, unit=b['unit'], definition=dsig, caller=csig))
+            if 'struct' in kinds:
+                continue
+            name = abi_shims.shim_name(final, csig)
+            if name not in shims:
+                shims[name] = abi_shims.shim_code(final, dsig, csig, name)
+                classes |= set(dsig[1]) | set(csig[1]) | {dsig[0], csig[0]}
+            redirect[final] = name
+        if redirect:
+            objcopy(b['object'], redirect)
+    text = ['/* GENERATED by tools/pc_port/pc_link.py (abi_shims.py): calls whose declaration disagrees with the',
+            '   definition on i386. Each shim has the caller\'s prototype and converts as the EE registers would. */']
+    text += abi_shims.struct_decls(classes)
+    for name in sorted(shims):
+        text += shims[name]
+    (out / 'abi_shims.c').write_text('\n'.join(text) + '\n')
+    (out / 'abi_report.json').write_text(json.dumps(report, indent=1) + '\n')
+    so = out / 'abi_shims.o'
+    r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w'] + PC_FP + ['-c', str(out / 'abi_shims.c'), '-o', str(so)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError('shim compile failed: ' + r.stderr[-800:])
+    built.append(dict(unit='abi_shims', group='abi', object=str(so), error=None))
+    print('stage 2b: %d shims for %d call pairs; %s' % (len(shims), len(report), dict(kinds_count)))
 
 
 # ---------------------------------------------------------------- stage 3: runtime, stubs, link
@@ -287,7 +397,7 @@ def stage3(built, a, out, defs, unresolved):
     for src in sorted((ROOT / 'port/src').rglob('*.c')) + sorted((ROOT / 'port/src').rglob('*.cpp')):
         o = pobj / (src.stem + '.o')
         cc = a.cxx if src.suffix == '.cpp' else a.cc
-        r = subprocess.run([cc, '-m32', '-g', '-O1', '-fno-pie', '-w', '-nostdinc', '-I', str(ROOT / 'port/include'),
+        r = subprocess.run([cc, '-m32', '-g', '-O1', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
                             '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-c', str(src), '-o', str(o)],
                            capture_output=True, text=True)
         if r.returncode:
@@ -375,20 +485,14 @@ def main():
     out = Path(a.out)
     objdir = out / 'obj'
     objdir.mkdir(parents=True, exist_ok=True)
-    items = pc_syntax.units_for(['game_c', 'game_cpp'], a.region)
-    items += pc_syntax.units_for(['library'], a.region, pc_library_tu)
-    for p in sorted((ROOT / 'src').rglob('_data.c')):
-        if 'src/library/' in p.as_posix() and not pc_library_tu(p.parent.name):
-            continue   # the SDK/C library is replaced by port/, its data with it (except the libraries built for PC)
-        side = json.loads(p.with_name('_data.unit.json').read_text())
-        items.append(dict(unit=dict(id='data:' + str(p.relative_to(ROOT)), source=p,
-                                    build=dict(tool='cc', args=side.get('compile', []))), group='data'))
+    items = link_items(a.region)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         built = list(ex.map(lambda i: compile_unit(i, a, objdir), items))
     bad = [b for b in built if not b['object']]
     print('compiled', len(built) - len(bad), 'of', len(built), 'units;', len(bad), 'failed')
     if not a.no_rename:
         stage2(built, a, out)
+        abi_stage(built, a, out)
     for b in bad[:5]:
         print('  FAIL', b['unit'], b['error'][-200:].replace('\n', ' | '))
     defs = collections.defaultdict(list)

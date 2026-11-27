@@ -116,7 +116,7 @@ def compile_with_model(cmd, cxx, compiler='2.9-ee-991111'):
     with tempfile.NamedTemporaryFile('w', suffix='.ii' if cxx else '.i', delete=False, encoding='latin1') as f:
         f.write(pc_model.rewrite(r.stdout, compiler, cxx))
         name = f.name
-    std = [x for x in cmd if x.startswith('-std=') or x.startswith('-f')]
+    std = [x for x in cmd if x.startswith(('-std=', '-f', '-msse', '-mfpmath=')) or x == '-g']
     comp = cmd[:mode_end] + ['-w', '-malign-double', '-x', 'c++-cpp-output' if cxx else 'cpp-output'] + std + [name]
     r2 = subprocess.run(comp, capture_output=True, text=True, cwd=str(ROOT))
     Path(name).unlink()

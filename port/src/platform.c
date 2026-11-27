@@ -24,6 +24,7 @@ int atoi(const char *s);
 void _exit(int status);
 void dw2_log(const char *a, const char *b);
 int sched_yield(void);
+void dw2_fpu_mode(void);
 
 /* ---------------------------------------------------------------- interrupts and the vertical blank */
 
@@ -49,6 +50,7 @@ static void vblank_tick(int sig)
     if (in_tick)
         return;
     in_tick = 1;
+    dw2_fpu_mode();
     vblank_count++;
     DW2_REG64(DW2_GS_CSR) |= 1ull << 3;       /* VSINT */
     /* During the vblank-start interrupt FIELD still reads the field that just ended (main_callback waits for

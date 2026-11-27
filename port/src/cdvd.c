@@ -142,6 +142,30 @@ int sceCdSearchFile(dw2_cdl_file *file, const char *name)
     return 1;
 }
 
+static void trace_read(unsigned int lsn, unsigned int sectors, const unsigned char *b)
+{
+    static int on = -1;
+    char line[96];
+    static const char hx[] = "0123456789abcdef";
+    int k, n = 0;
+    if (on < 0) {
+        const char *t = getenv("DW2_TRACE");
+        on = 0;
+        for (; t && *t; t++)
+            if (t[0] == 'c' && t[1] == 'd')
+                on = 1;
+    }
+    if (!on)
+        return;
+    for (k = 7; k >= 0; k--) line[n++] = hx[(lsn >> (k * 4)) & 15];
+    line[n++] = ' ';
+    for (k = 3; k >= 0; k--) line[n++] = hx[(sectors >> (k * 4)) & 15];
+    line[n++] = ':';
+    for (k = 0; k < 16; k++) { line[n++] = ' '; line[n++] = hx[b[k] >> 4]; line[n++] = hx[b[k] & 15]; }
+    line[n] = 0;
+    dw2_log("cd read ", line);
+}
+
 int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, void *mode)
 {
     unsigned int i;
@@ -149,6 +173,7 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, void *mode)
     for (i = 0; i < sectors; i++)
         if (read_sector(lsn + i, (unsigned char *)buf + i * 2048))
             return 0;
+    trace_read(lsn, sectors, (const unsigned char *)buf);
     return 1;
 }
 
