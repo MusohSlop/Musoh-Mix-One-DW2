@@ -1,5 +1,12 @@
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "region.h"
+/* Europe (50 Hz): frame counts are x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#else
+#define FR(n) (n)
+#endif
 
 void player_algo_manual(Unit *u, Group *g, Units *units)
 {
@@ -43,7 +50,7 @@ void player_algo_manual(Unit *u, Group *g, Units *units)
             if (found == 255) {
                 if (check_start_battle(g, enemy, 1)) {
                     g->mode = 2;
-                    g->timer = 240;
+                    g->timer = FR(240);
                     u->enemy = group_info[enemy][g->target].unit_index;
                     u->mode = 2;
                     g->mode = 2;

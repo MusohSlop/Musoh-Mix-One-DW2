@@ -1,6 +1,8 @@
 #include "region.h"
 /* Sector of the lose-camera data (load_win_camdata): moved on the US disc. */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+#define LOSE_CAM_SECTOR 0xe430
+#elif DW2_REGION >= DW2_REGION_US
 #define LOSE_CAM_SECTOR 0xebc7
 #else
 #define LOSE_CAM_SECTOR 0xecab

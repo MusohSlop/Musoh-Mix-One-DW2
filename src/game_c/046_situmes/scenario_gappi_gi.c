@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 void scenario_gappi_gi(void)
 {
@@ -16,7 +22,7 @@ void scenario_gappi_gi(void)
     }
     if (!algo_buff.flag[5]) {
         target = &group_info[1][3];
-        if (maindata.army[1][target->army].state != 2 || maindata.time >= 10800) {
+        if (maindata.army[1][target->army].state != 2 || maindata.time >= FR(10800)) {
             algo_buff.flag[5] = 1;
             if (algo_buff.flag[6])
                 algo_buff.time = maindata.time;
@@ -36,7 +42,7 @@ void scenario_gappi_gi(void)
         group = target + 3;
         /* This trigger checks both army IDs in the first army row. */
         if (maindata.army[0][target->army].state != 2 || maindata.army[0][group->army].state != 2
-            || maindata.time >= 18000) {
+            || maindata.time >= FR(18000)) {
             algo_buff.flag[6] = 1;
             if (algo_buff.flag[5])
                 algo_buff.time = maindata.time;
@@ -60,7 +66,7 @@ void scenario_gappi_gi(void)
           int current_time;
 
           if (algo_buff.flag[5] && algo_buff.flag[6]
-              && (current_time = maindata.time) >= algo_buff.time + 3600) {
+              && (current_time = maindata.time) >= algo_buff.time + FR(3600)) {
             algo_buff.flag[7] = 1;
             algo_buff.time = current_time;
             situ_push_message(182, 0, 0, 0, 0);
@@ -88,7 +94,7 @@ void scenario_gappi_gi(void)
     if (!algo_buff.flag[8] && algo_buff.flag[7]) {
         int current_time = maindata.time;
 
-        if (current_time >= algo_buff.time + 18000) {
+        if (current_time >= algo_buff.time + FR(18000)) {
             algo_buff.time = current_time;
             algo_buff.flag[8] = 1;
             situ_push_message(274, 0, 0, 0, 0);
@@ -103,7 +109,7 @@ void scenario_gappi_gi(void)
             }
         }
     }
-    if (!algo_buff.flag[9] && algo_buff.flag[8] && maindata.time >= algo_buff.time + 3600) {
+    if (!algo_buff.flag[9] && algo_buff.flag[8] && maindata.time >= algo_buff.time + FR(3600)) {
         algo_buff.flag[9] = 1;
         name = group_info[1][0].data->name;
         situ_push_message(185, name, 0, 0, 0);

@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 void scenario_gappi_go(void)
 {
@@ -20,7 +26,7 @@ void scenario_gappi_go(void)
         SituGroupInfo *target;
 
         leader = &group_info[0][3];
-        if (maindata.army[0][leader->army].state != 2 || maindata.time >= 10800) {
+        if (maindata.army[0][leader->army].state != 2 || maindata.time >= FR(10800)) {
             algo_buff.flag[5] = 1;
             if (algo_buff.flag[6])
                 algo_buff.time = maindata.time;
@@ -45,7 +51,7 @@ void scenario_gappi_go(void)
         other = leader + 3;
         if ((maindata.army[0][leader->army].state != 2 && maindata.map != 7)
             || (maindata.army[0][other->army].state != 2 && maindata.map != 24)
-            || maindata.time >= 18000) {
+            || maindata.time >= FR(18000)) {
             algo_buff.flag[6] = 1;
             if (algo_buff.flag[5])
                 algo_buff.time = maindata.time;
@@ -70,7 +76,7 @@ void scenario_gappi_go(void)
         }
     }
     if (!algo_buff.flag[7] && algo_buff.flag[5] && algo_buff.flag[6]
-        && maindata.time >= algo_buff.time + 3600) {
+        && maindata.time >= algo_buff.time + FR(3600)) {
         algo_buff.flag[7] = 1;
         situ_push_message(169, 0, 0, 0, 0);
         leader = &group_info[1][5];
@@ -116,7 +122,7 @@ void scenario_gappi_go(void)
             if (algo_buff.flag[7]
                 && ((!map_info[183].groups[1] && !map_info[184].groups[1] && !map_info[199].groups[1]
                      && !map_info[200].groups[1])
-                    || maindata.time >= algo_buff.time + 3600)) {
+                    || maindata.time >= algo_buff.time + FR(3600))) {
                 SituGroupInfo *origin = group_info[0];
                 algo_buff.flag[9] = 1;
                 name = origin->data->name;

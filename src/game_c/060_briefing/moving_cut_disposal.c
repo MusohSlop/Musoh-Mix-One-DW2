@@ -93,7 +93,7 @@ typedef struct BriefingBuf {
     int scroll;                     /* 0x6680 */
     u8 pad6684[0x6690 - 0x6684];
     int count;                      /* 0x6690 */
-    u8 pad6694[0x66a8 - 0x6694 - BRI_MID];
+    u8 pad6694[0x66a8 - 0x6694 - BRI_MID + BRI_TAIL];
     int leader[2];                  /* 0x66a8 */
     u8 pad66b0[0x66b8 - 0x66b0];
     int lines[2];                   /* 0x66b8 */

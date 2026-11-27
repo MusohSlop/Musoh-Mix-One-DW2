@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/021_frame/renew_frame.bindings.json",
+ "bindings_eu": "src/game_c/021_frame/renew_frame.bindings_eu.json",
  "functions": [
   "0x22cc00"
  ],

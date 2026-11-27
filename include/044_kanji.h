@@ -24,7 +24,18 @@ typedef struct SpAnim {
    instead of 0x12de0), a different window block (x/y before the size, no put_type, cols/rows,
    last_x/last_y, sub_table or table_max; a separate glyph height), 512 strings and sprites instead
    of 256, and a smaller area before sp_enabled. */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* Europe (SLES_500.57): window block at 0x48de0 (US + 0x21c00), 1024 sprites (sprite[] at 0x49a68,
+   KMakeSp sltiu 1024), gap before the seat fades 0x780 larger than the US one. */
+#define KC_FRONT      0x48de0
+#define KC_STRINGS    512
+#define KC_ENTRIES    128
+#define KC_SPRITES    1024
+#define KC_SPRITE_END 0x51a68
+#define KC_SP_ENABLED 0x52b1c
+#define KC_SEAT_FADES 0x52a7c
+#elif DW2_REGION >= DW2_REGION_US
+#define KC_FRONT      0x271e0
 #define KC_STRINGS    512
 #define KC_ENTRIES    128   /* KMakeSp US: 24-byte entries at 0x27268 */
 #define KC_SPRITES    544   /* KMakeSp US: 32-byte sprites at 0x27e68 */
@@ -42,7 +53,7 @@ typedef struct SpAnim {
 
 typedef struct KanjiContext {
 #if DW2_REGION >= DW2_REGION_US
-    unsigned char unknown_0[0x271e0];
+    unsigned char unknown_0[KC_FRONT];
     unsigned int put_mode;      /* 0x271e0 (no put_type in the US) */
     unsigned int centering;     /* 0x271e4 */
     unsigned int cursor_x;      /* 0x271e8 */

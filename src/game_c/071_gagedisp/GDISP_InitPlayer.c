@@ -1,11 +1,19 @@
 #include "region.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU /* PAL screen positions */
+#define GD_PL_Y0 428
+#define GD_PL_Y1 28
+#else
+#define GD_PL_Y0 378
+#define GD_PL_Y1 22
+#endif
 typedef unsigned long long u64;
 typedef struct {int x,y,u,v,width,height,palette,other;} TextureInfo;
 typedef struct {char pad[32];u64 clamp;char pad2[8];u64 alpha;char pad3[88];u64 tex0;char pad4[8];u64 color;unsigned short u0,v0;char pad5[12];unsigned short u1,v1;char pad6[20];} Sprite;
 #if DW2_REGION >= DW2_REGION_US
 typedef struct {char header[16];Sprite sprites[17];char name[256];char name_us[0xe00];} Packet; /* US: 0xee0 -> 0x1ce0 */
 #define GDPL_VIF_QWC 461
-#define GDPL_NAME_ARGS 0,70,378,65535,14,22
+#define GDPL_NAME_ARGS 0,70,GD_PL_Y0,65535,14,GD_PL_Y1
 #define GDPL_MKNJ_PARAMS void*,int,int,int,int,int,int,int /* US: extra pitch argument */
 #else
 typedef struct {char header[16];Sprite sprites[17];char name[256];} Packet;

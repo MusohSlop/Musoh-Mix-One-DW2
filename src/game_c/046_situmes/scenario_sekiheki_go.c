@@ -1,4 +1,10 @@
 #include "046_situmes.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
+#else
+#define FR(n) (n)
+#endif
 
 void scenario_sekiheki_go(void)
 {
@@ -24,7 +30,7 @@ void scenario_sekiheki_go(void)
                     && army->state != 2)
                     count++;
             }
-            if (count >= 3 || maindata.time >= 36000) {
+            if (count >= 3 || maindata.time >= FR(36000)) {
                 group = &group_info[0][0];
                 name = group->data->name;
                 situ_push_message(136, name, 0, 0, 0);
@@ -34,7 +40,7 @@ void scenario_sekiheki_go(void)
             algo_buff.flag[1] = 1;
         }
     }
-    if (!algo_buff.flag[2] && (maindata.player->kills >= 100 || maindata.time >= 54000)) {
+    if (!algo_buff.flag[2] && (maindata.player->kills >= 100 || maindata.time >= FR(54000))) {
         algo_buff.flag[2] = 1;
         situ_push_message(271, 0, 0, 0, 0);
         name = group_info[0][0].data->name;
@@ -130,7 +136,7 @@ void scenario_sekiheki_go(void)
         int current_time = maindata.time;
 
         group = &group_info[1][0];
-        if (current_time >= algo_buff.time + 18000 && group->map_x == 5 && group->map_y == 13
+        if (current_time >= algo_buff.time + FR(18000) && group->map_x == 5 && group->map_y == 13
             && maindata.army[1][group->army].state != 2 && group->unit == 145) {
             algo_buff.time = current_time;
             algo_buff.flag[6] = 1;

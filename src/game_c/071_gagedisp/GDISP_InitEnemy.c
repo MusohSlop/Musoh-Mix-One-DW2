@@ -1,4 +1,12 @@
 #include "071_gagedisp.h"
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU /* PAL screen: 2 lines lower */
+#define GD_EN_NAME_Y 52
+#define GD_EN_CORPS_Y 34
+#else
+#define GD_EN_NAME_Y 50
+#define GD_EN_CORPS_Y 32
+#endif
 
 extern EnemyPacket GdEnPkt[2];
 extern TextureInfo GdEnTexInfo[17];
@@ -47,8 +55,8 @@ void GDISP_InitEnemy(void)
 #endif
             }
         }
-        MKNJ_SetCharaName(packet->name, 0, 1, 72, 50, 65535, GD_EN_NAME_SET);
-        MKNJ_SetCharaName(packet->corps, 0, 2, 72, 32, 65535, GD_EN_CORPS_SET);
+        MKNJ_SetCharaName(packet->name, 0, 1, 72, GD_EN_NAME_Y, 65535, GD_EN_NAME_SET);
+        MKNJ_SetCharaName(packet->corps, 0, 2, 72, GD_EN_CORPS_Y, 65535, GD_EN_CORPS_SET);
         GSPRM_InitGourPacket(packet->gage, GdEnCorpsGageXYPos, 65535, GdEnCorpsGageColor);
     }
 }

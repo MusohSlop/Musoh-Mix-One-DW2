@@ -1,0 +1,28 @@
+typedef struct {char pad[48];float position[4];} Transform;
+typedef struct {char pad[128];Transform *matrices[2];char tail[8];} Bone;
+typedef struct {char pad[12];Bone *bones;} Model;
+typedef struct {float time;char pad[48];Model *model;char pad1[4];short motion;char pad2[338];unsigned char active;} Frame;
+typedef struct {char pad[96];Frame frame;} Unit;
+typedef struct {char pad[16];unsigned short timer;} Effect;
+extern Unit *EvrobLiveID[50];extern int g_bEventNow;
+extern int bInViewVolume(void*),fptosi(float);
+extern void UnlinkList(Effect*),_SetEvSandSmoke0Sub(float*,unsigned short);
+void SetEvSandSmoke0(Effect *effect,int buffer) {
+ float position[4];int i,bone,key;Unit **cursor,*unit;Frame *frame;Model *model;float *source;
+ effect->timer++;
+ if(!g_bEventNow){UnlinkList(effect);return;}
+ for(cursor=EvrobLiveID,i=0;i<50;cursor++,i++) {
+  unit=*cursor;
+  if(!unit)continue;
+  frame=&unit->frame;
+  if(!bInViewVolume((char*)unit+432))continue;
+  if(!frame->active)continue;
+  model=frame->model;
+  if(frame->motion!=5)continue;
+  key=fptosi(frame->time);
+  switch(key){case 1:bone=9;break;case 21:bone=8;break;default:continue;}
+  source=model->bones[bone].matrices[buffer^1]->position;
+  position[0]=source[0];position[1]=source[1];position[2]=source[2];position[3]=1;
+  _SetEvSandSmoke0Sub(position,effect->timer);
+ }
+}

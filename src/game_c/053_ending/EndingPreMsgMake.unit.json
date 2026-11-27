@@ -12,6 +12,7 @@
  ],
  "bindings": "src/game_c/053_ending/EndingPreMsgMake.bindings.json",
  "bindings_us": "src/game_c/053_ending/EndingPreMsgMake.bindings_us.json",
+ "bindings_eu": "src/game_c/053_ending/EndingPreMsgMake.bindings_eu.json",
  "functions": [
   "0x293038"
  ],
