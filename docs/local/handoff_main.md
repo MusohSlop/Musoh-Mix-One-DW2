@@ -502,6 +502,12 @@ Restart it after it exits. Disable the task only through Daniel.
   Then: EU link (run_link_build.ps1 -BuildArguments @('--region','eu','--out','build/link','--jobs','6'); needs config/regions/eu
   inline_copies.json like the US one, and verify_link.py ... SLES_500.57). FR/DE prep is Daniel's call (coordinator asked 03:12Z).
 - THIS MAIN THREAD STOPS after merging eu4 (about 260k total, weekly 75%). cycle_loop watcher pid 31092 still runs (not this thread's).
+- 11-27 03:38Z eu4 MERGED: JP 3,704, 0 failed claims; US 3,737; EU 3,732/3,737 (99.48% B, +24). PROOF BASE 7dc5f542.
+  Open EU rows: s7 set_motion_effect (WIP on matching-s7), s8 SMES_ActOutMess (922b4ea0), s2 SMES_StartMess + STGTL_MoveDraw (862fe70a,
+  gated), s6 TITLE_Init (f1 parked at 2, notes on matching-f1 50f7b948). eu5 RUNNING (03:39Z, started by the stopping thread):
+  862fe70a 922b4ea0. FRESH MAIN: when local-runtime/eu/chain_eu5.out ends "merge: C" + "exit 0", `git merge --no-ff C` and
+  `merge_all.py --set-base C` (expect EU 3,735). If it died, rerun: bash local-runtime/eu/chain.sh eu5 862fe70a 922b4ea0. Then Next -6
+  (EU link, then FR/DE prep). cycle_loop watcher pid 31092 runs (check it with Get-CimInstance Win32_Process).
 ## Next
 
 -6. OPEN JOB (Daniel, via the coordinator 11-27 03:15Z: "yes to France and Germany after Europe"). FR (SLES_500.58) and DE
