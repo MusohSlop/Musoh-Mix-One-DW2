@@ -45,11 +45,15 @@
 #undef OC_SECTOR
 #undef OC_MC_ERIA_ARGS
 #define OC_MC_ERIA_ARGS 0, 0, 12, 18, 232, 80, 388, 108, 196, 320
+#define OC_GW(w)      ((w) * 24 >> 5)   /* FR/DE: a glyph is 24/32 of the font size wide */
 #if DW2_REGION == DW2_REGION_FR
 #define OC_SECTOR     0xf412
 #else
 #define OC_SECTOR     0xf32a
 #endif
+#endif
+#ifndef OC_GW
+#define OC_GW(w)      (w)
 #endif
 #define OC_FRAME_SIZE (OC_PACKETS * 0x90)   /* one KPuts packet frame: 0x1a820 in Japan and the US */
 #if DW2_REGION >= DW2_REGION_US
