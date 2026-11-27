@@ -1,10 +1,23 @@
 #include "098_feffect.h"
+#include "region.h"
+
+/* EU (SLES_500.57): the effect globals are set from the display size first (CEffect2D::Init, EU-only),
+   and the strip copy reads the 3-frame PAL save buffer. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FEFFECT_SAVEBUFF 0x1e0000
+extern "C" void Init__9CEffect2D(CEffect2D *self);
+#else
+#define FEFFECT_SAVEBUFF 0x1a4000
+#endif
 
 unsigned int *CEffect2D::AddChunkFrameBuffSpr(unsigned int *pkt, CTextureManager *tex, unsigned char no)
 {
     unsigned char col[4];
     int a;
 
+#if DW2_REGION >= DW2_REGION_EU
+    Init__9CEffect2D(this);
+#endif
     pkt = SetFrameBuffGSReg(pkt);
     switch (m_aFBType[no]) {
     case 1:
@@ -24,7 +37,7 @@ unsigned int *CEffect2D::AddChunkFrameBuffSpr(unsigned int *pkt, CTextureManager
         break;
     case 6:
         pkt = AddFrameBuffEffectSave(pkt);
-        pkt = AddStripSpr(pkt, 0x1a4000);
+        pkt = AddStripSpr(pkt, FEFFECT_SAVEBUFF);
         break;
     }
     if (m_Flash && no == 3) {
