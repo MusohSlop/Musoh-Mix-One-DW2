@@ -6,7 +6,9 @@
 #endif
 typedef unsigned char u8;
 typedef unsigned int u32;
-extern int g_nStageID, g_bVisible, bGrayStart;
+extern int g_nStageID, g_bVisible;
+typedef enum { GRAY_FALSE, GRAY_TRUE } GRAYBOOL;
+extern GRAYBOOL bGrayStart;
 extern float g_fRotate;
 extern u8 g_fogColor[4];
 extern u8 g_planeObj[];
