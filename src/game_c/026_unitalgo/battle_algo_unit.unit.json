@@ -13,6 +13,8 @@
  "bindings": "src/game_c/026_unitalgo/battle_algo_unit.bindings.json",
  "bindings_us": "src/game_c/026_unitalgo/battle_algo_unit.bindings_us.json",
  "bindings_eu": "src/game_c/026_unitalgo/battle_algo_unit.bindings_eu.json",
+ "bindings_fr": "src/game_c/026_unitalgo/battle_algo_unit.bindings_fr.json",
+ "bindings_de": "src/game_c/026_unitalgo/battle_algo_unit.bindings_de.json",
  "functions": [
   "0x235998"
  ],
