@@ -15,6 +15,9 @@
  "functions_us": [
   "0x25cbf8"
  ],
+ "functions_eu": [
+  "0x25ce18"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only: word-wrap test. MATCH needs len = 0 before s = text, an if(*text ...) for(;;) loop with the exit tests as break at the bottom, int m = kc.moji_w inside the glyph-width branch (22 hoisted before 12), and a FAKEMATCH zero-byte asm input on text and s before the return (easm profile) for the s2/s3 allocation.",

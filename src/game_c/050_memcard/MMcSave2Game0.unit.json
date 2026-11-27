@@ -18,6 +18,9 @@
  "functions_us": [
   "0x292738"
  ],
+ "functions_eu": [
+  "0x292870"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: MMcSaveGame0 clone; jump table at US .rodata 0x3d2930",

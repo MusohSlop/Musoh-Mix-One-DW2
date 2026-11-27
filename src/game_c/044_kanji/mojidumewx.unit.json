@@ -15,6 +15,9 @@
  "functions_us": [
   "0x260e80"
  ],
+ "functions_eu": [
+  "0x260f90"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only: pixel width of one ASCII glyph (gAsciiCell w scaled by kc.moji_w / 22, plus 2)",
