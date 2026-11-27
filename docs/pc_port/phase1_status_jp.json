@@ -1,6 +1,47 @@
 {
  "region": "jp",
- "check": "tools/data_check_all.py (build guest), all src/**/_data.c",
+ "link_run": "link-20261127-162837-ad9461d9",
+ "rebuilt_sha256": "e78b7c84f80a598af2366556139f2e0460dba63b6aed224aa785e91ec46a025e",
+ "status": "verified",
+ "data_units": {
+  "total": 180,
+  "exact": 180,
+  "failed": []
+ },
+ "data_pieces": {
+  "from_functions": 1006,
+  "from_data_sources": 2790,
+  "linked": 3123,
+  "duplicates": 673,
+  "overlaps_trimmed": 2,
+  "partial_overlaps_set_aside": 0
+ },
+ "data_sections": {
+  ".data": {
+   "size": 488912,
+   "linked_from_source": 487997,
+   "retained": 915,
+   "retained_nonzero": 0
+  },
+  ".rodata": {
+   "size": 78249,
+   "linked_from_source": 70745,
+   "retained": 7504,
+   "retained_nonzero": 1756
+  },
+  ".sdata": {
+   "size": 5780,
+   "linked_from_source": 4304,
+   "retained": 1476,
+   "retained_nonzero": 133
+  },
+  ".lit4": {
+   "size": 6592,
+   "linked_from_source": 6592,
+   "retained": 0,
+   "retained_nonzero": 0
+  }
+ },
  "units": [
   {
    "unit": "game_c__003_system",
@@ -41,8 +82,8 @@
    "unit": "game_c__008_mdlview",
    "tu": "008_mdlview.c",
    "status": "MATCH",
-   "symbols": 2,
-   "exact": 2
+   "symbols": 6,
+   "exact": 6
   },
   {
    "unit": "game_c__009_gsfunc",
@@ -97,8 +138,8 @@
    "unit": "game_c__019_stage2",
    "tu": "019_stage2.c",
    "status": "MATCH",
-   "symbols": 1,
-   "exact": 1
+   "symbols": 2,
+   "exact": 2
   },
   {
    "unit": "game_c__020_stage",
@@ -125,8 +166,8 @@
    "unit": "game_c__024_ddinit",
    "tu": "024_ddinit.c",
    "status": "MATCH",
-   "symbols": 11,
-   "exact": 11
+   "symbols": 13,
+   "exact": 13
   },
   {
    "unit": "game_c__025_dispunit",
@@ -153,8 +194,8 @@
    "unit": "game_c__029_effect",
    "tu": "029_effect.c",
    "status": "MATCH",
-   "symbols": 47,
-   "exact": 47
+   "symbols": 49,
+   "exact": 49
   },
   {
    "unit": "game_c__030_gobcon",
@@ -195,8 +236,8 @@
    "unit": "game_c__035_particle",
    "tu": "035_particle.c",
    "status": "MATCH",
-   "symbols": 2,
-   "exact": 2
+   "symbols": 3,
+   "exact": 3
   },
   {
    "unit": "game_c__036_collisionf",
@@ -251,15 +292,15 @@
    "unit": "game_c__044_kanji",
    "tu": "044_kanji.c",
    "status": "MATCH",
-   "symbols": 8,
-   "exact": 8
+   "symbols": 9,
+   "exact": 9
   },
   {
    "unit": "game_c__045_msnd",
    "tu": "045_msnd.c",
    "status": "MATCH",
-   "symbols": 49,
-   "exact": 49
+   "symbols": 56,
+   "exact": 56
   },
   {
    "unit": "game_c__046_situmes",
@@ -272,8 +313,8 @@
    "unit": "game_c__047_option",
    "tu": "047_option.c",
    "status": "MATCH",
-   "symbols": 11,
-   "exact": 11
+   "symbols": 14,
+   "exact": 14
   },
   {
    "unit": "game_c__048_event",
@@ -321,8 +362,8 @@
    "unit": "game_c__054_charsel",
    "tu": "054_charsel.c",
    "status": "MATCH",
-   "symbols": 16,
-   "exact": 16
+   "symbols": 18,
+   "exact": 18
   },
   {
    "unit": "game_c__055_weapon",
@@ -363,15 +404,15 @@
    "unit": "game_c__060_briefing",
    "tu": "060_briefing.c",
    "status": "MATCH",
-   "symbols": 56,
-   "exact": 56
+   "symbols": 57,
+   "exact": 57
   },
   {
    "unit": "game_c__061_eveffect",
    "tu": "061_eveffect.c",
    "status": "MATCH",
-   "symbols": 12,
-   "exact": 12
+   "symbols": 14,
+   "exact": 14
   },
   {
    "unit": "game_c__062_evefctt",
@@ -398,8 +439,8 @@
    "unit": "game_c__065_loading",
    "tu": "065_loading.c",
    "status": "MATCH",
-   "symbols": 2,
-   "exact": 2
+   "symbols": 7,
+   "exact": 7
   },
   {
    "unit": "game_c__066_gameflow",
@@ -591,6 +632,13 @@
    "exact": 3
   },
   {
+   "unit": "game_cpp__112_Scene03",
+   "tu": "112_Scene03.cpp",
+   "status": "MATCH",
+   "symbols": 1,
+   "exact": 1
+  },
+  {
    "unit": "game_cpp__115_Scene04",
    "tu": "115_Scene04.cpp",
    "status": "MATCH",
@@ -636,8 +684,8 @@
    "unit": "game_cpp__129_Scene10",
    "tu": "129_Scene10.cpp",
    "status": "MATCH",
-   "symbols": 1,
-   "exact": 1
+   "symbols": 2,
+   "exact": 2
   },
   {
    "unit": "game_cpp__131_StageRender",
@@ -685,8 +733,8 @@
    "unit": "game_cpp__168_SceneManager",
    "tu": "168_SceneManager.cpp",
    "status": "MATCH",
-   "symbols": 11,
-   "exact": 11
+   "symbols": 12,
+   "exact": 12
   },
   {
    "unit": "game_cpp__177_ModelObj",
@@ -1025,6 +1073,13 @@
    "exact": 3
   },
   {
+   "unit": "library__296_libgcc2",
+   "tu": "296_libgcc2.c",
+   "status": "MATCH",
+   "symbols": 1,
+   "exact": 1
+  },
+  {
    "unit": "library__297_libgcc2",
    "tu": "297_libgcc2.c",
    "status": "MATCH",
@@ -1081,6 +1136,34 @@
    "exact": 4
   },
   {
+   "unit": "library__310_new2",
+   "tu": "310_new2.cc",
+   "status": "MATCH",
+   "symbols": 1,
+   "exact": 1
+  },
+  {
+   "unit": "library__311_new1",
+   "tu": "311_new1.cc",
+   "status": "MATCH",
+   "symbols": 1,
+   "exact": 1
+  },
+  {
+   "unit": "library__312_new2",
+   "tu": "312_new2.cc",
+   "status": "MATCH",
+   "symbols": 1,
+   "exact": 1
+  },
+  {
+   "unit": "library__313_new2",
+   "tu": "313_new2.cc",
+   "status": "MATCH",
+   "symbols": 1,
+   "exact": 1
+  },
+  {
    "unit": "library__314_tinfo",
    "tu": "314_tinfo.cc",
    "status": "MATCH",
@@ -1119,8 +1202,8 @@
    "unit": "library__352_locale",
    "tu": "352_locale.c",
    "status": "MATCH",
-   "symbols": 4,
-   "exact": 4
+   "symbols": 6,
+   "exact": 6
   },
   {
    "unit": "library__357_mprec",
@@ -1219,338 +1302,6 @@
    "status": "MATCH",
    "symbols": 1,
    "exact": 1
-  }
- ],
- "coverage": {
-  ".data": {
-   "size": 488912,
-   "by_data_sources": 485655,
-   "by_function_objects": 7052,
-   "covered": 486669,
-   "uncovered": 2243,
-   "uncovered_nonzero": 560
-  },
-  ".rodata": {
-   "size": 78249,
-   "by_data_sources": 37780,
-   "by_function_objects": 26257,
-   "covered": 60041,
-   "uncovered": 18208,
-   "uncovered_nonzero": 12212
-  },
-  ".sdata": {
-   "size": 5780,
-   "by_data_sources": 4053,
-   "by_function_objects": 284,
-   "covered": 4258,
-   "uncovered": 1522,
-   "uncovered_nonzero": 144
-  },
-  ".lit4": {
-   "size": 6592,
-   "by_data_sources": 0,
-   "by_function_objects": 6592,
-   "covered": 6592,
-   "uncovered": 0,
-   "uncovered_nonzero": 0
-  },
-  ".sbss": {
-   "size": 548,
-   "by_data_sources": 420,
-   "by_function_objects": 15,
-   "covered": 424,
-   "uncovered": 124,
-   "uncovered_nonzero": 0
-  },
-  ".bss": {
-   "size": 751892,
-   "by_data_sources": 750516,
-   "by_function_objects": 70276,
-   "covered": 750888,
-   "uncovered": 1004,
-   "uncovered_nonzero": 0
-  }
- },
- "largest_gaps": [
-  {
-   "section": ".rodata",
-   "address": "0x3a97d0",
-   "size": 4128,
-   "nonzero": 3724,
-   "near": "_bind_check (373_eeloadfile.c) +0x4d84"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a86b0",
-   "size": 2280,
-   "nonzero": 2070,
-   "near": "_bind_check (373_eeloadfile.c) +0x3c64"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a8fb0",
-   "size": 1456,
-   "nonzero": 1328,
-   "near": "_bind_check (373_eeloadfile.c) +0x4564"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3aa810",
-   "size": 1008,
-   "nonzero": 864,
-   "near": "_bind_check (373_eeloadfile.c) +0x5dc4"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a8000",
-   "size": 808,
-   "nonzero": 736,
-   "near": "_bind_check (373_eeloadfile.c) +0x35b4"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a9578",
-   "size": 576,
-   "nonzero": 520,
-   "near": "_bind_check (373_eeloadfile.c) +0x4b2c"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a84f8",
-   "size": 416,
-   "nonzero": 380,
-   "near": "_bind_check (373_eeloadfile.c) +0x3aac"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a8340",
-   "size": 416,
-   "nonzero": 368,
-   "near": "_bind_check (373_eeloadfile.c) +0x38f4"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b1600",
-   "size": 360,
-   "nonzero": 248,
-   "near": "bf_shohai (060_briefing.c) +0x140"
-  },
-  {
-   "section": ".data",
-   "address": "0x34bc00",
-   "size": 288,
-   "nonzero": 182,
-   "near": "water_env.198 (019_stage2.c) +0x0"
-  },
-  {
-   "section": ".data",
-   "address": "0x3a3914",
-   "size": 296,
-   "nonzero": 141,
-   "near": "__FRAME_BEGIN__ (310_new2.cc) +0x0"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b5a88",
-   "size": 128,
-   "nonzero": 115,
-   "near": "POSTBL_JYOUNAI_OKI_JOUNAI_OKI (131_StageRender.cpp) +0x5b0"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b6b08",
-   "size": 168,
-   "nonzero": 115,
-   "near": "nCheckClothID.1611 (152_ClothDefs.cpp) +0x20"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a7f80",
-   "size": 104,
-   "nonzero": 96,
-   "near": "_bind_check (373_eeloadfile.c) +0x3534"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b5600",
-   "size": 120,
-   "nonzero": 81,
-   "near": "POSTBL_JYOUNAI_OKI_JOUNAI_OKI (131_StageRender.cpp) +0x128"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3af000",
-   "size": 128,
-   "nonzero": 72,
-   "near": "bf_guntaiC (060_briefing.c) +0x40"
-  },
-  {
-   "section": ".data",
-   "address": "0x36e830",
-   "size": 128,
-   "nonzero": 60,
-   "near": "batch.189 (045_msnd.c) +0x0"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b60a0",
-   "size": 88,
-   "nonzero": 58,
-   "near": "POSTBL_JYOUNAI_OKI_JOUNAI_OKI (131_StageRender.cpp) +0xbc8"
-  },
-  {
-   "section": ".data",
-   "address": "0x379450",
-   "size": 200,
-   "nonzero": 56,
-   "near": "wwx.189 (065_loading.c) +0x0"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b5c28",
-   "size": 72,
-   "nonzero": 56,
-   "near": "POSTBL_JYOUNAI_OKI_JOUNAI_OKI (131_StageRender.cpp) +0x750"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4048",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene01 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4158",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene02 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b42d8",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene03 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b43e0",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene04 (116_SpriteManager.h) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b44e8",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene05 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4600",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene06 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4718",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene07 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4860",
-   "size": 80,
-   "nonzero": 47,
-   "near": "_vt$8CScene08 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4a50",
-   "size": 80,
-   "nonzero": 47,
-   "near": "_vt$8CScene09 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4bd8",
-   "size": 72,
-   "nonzero": 47,
-   "near": "_vt$8CScene10 (data-only PtrArray.hpp) +0x88"
-  },
-  {
-   "section": ".data",
-   "address": "0x379072",
-   "size": 110,
-   "nonzero": 45,
-   "near": "vShipFireOffset.303 (061_eveffect.c) +0x2"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b90b0",
-   "size": 80,
-   "nonzero": 45,
-   "near": "_vt$9bad_alloc (309_new.cc) +0x28"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b3de0",
-   "size": 56,
-   "nonzero": 38,
-   "near": "_vt$8CScene00 (101_Scene00.cpp) +0x98"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b4cf0",
-   "size": 56,
-   "nonzero": 38,
-   "near": "_vt$11CPlaneData2 (131_StageRender.cpp) +0x20"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b5a48",
-   "size": 48,
-   "nonzero": 38,
-   "near": "POSTBL_JYOUNAI_OKI_JOUNAI_OKI (131_StageRender.cpp) +0x570"
-  },
-  {
-   "section": ".sdata",
-   "address": "0x3bc9b0",
-   "size": 48,
-   "nonzero": 37,
-   "near": "_16_GLOBAL_$N$g_pad$g_pSettingFileName (135_OpeningManager.cpp) +0x8"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3a7f38",
-   "size": 40,
-   "nonzero": 34,
-   "near": "_bind_check (373_eeloadfile.c) +0x34ec"
-  },
-  {
-   "section": ".data",
-   "address": "0x3368e2",
-   "size": 62,
-   "nonzero": 30,
-   "near": "amb_item_atk.195 (008_mdlview.c) +0x2"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b3630",
-   "size": 40,
-   "nonzero": 30,
-   "near": "_vt$7CCamera (082_BaseScene.cpp) +0x20"
-  },
-  {
-   "section": ".rodata",
-   "address": "0x3b6d40",
-   "size": 48,
-   "nonzero": 29,
-   "near": "_vt$13CM2TexManager (data-only PtrArray.hpp) +0x40"
   }
  ]
 }

@@ -18,11 +18,13 @@ static u_int cs_ps_cursor[12];
 static u_int can_use_char[7];
 static u_int ststill_file_sec[32];
 static u_int stfog_file_sec[12];
+static u_int sym_count_229[4] __asm__("count.229");
 static u_int play_side_select[1];
 static u_int ss_explain[1];
 static u_int can_use_stage[2];
 static u_int ssel_buff[1];
 static u_int csel_buff[1];
+static u_int sym_counter_213[1] __asm__("counter.213");
 
 /* 0x372260 .data 8 B */
 static u_int cs_explain[] = {
@@ -138,7 +140,10 @@ static u_int stfog_file_sec[12] = {
     0x0000ec38, 0x00000005, 0x00000000, 0x00000000,
     0x0000ec3d, 0x00000005
 };
-/* count.229 (.data, 16 B at 0x3726f0): function-local static, defined by its function source */
+/* 0x3726f0 .data 16 B, size from next symbol */
+static u_int sym_count_229[4] __asm__("count.229") = {
+    0x00800100, 0x00000180
+};
 /* 0x3bc180 .sdata 4 B */
 static u_int play_side_select[1] = {
     0
@@ -159,4 +164,7 @@ static u_int ssel_buff[1] = {
 static u_int csel_buff[1] = {
     0
 };
-/* counter.213 (.sdata, 4 B at 0x3bc1c0): function-local static, defined by its function source */
+/* 0x3bc1c0 .sdata 4 B */
+static u_int sym_counter_213[1] __asm__("counter.213") = {
+    0
+};

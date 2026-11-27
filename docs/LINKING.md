@@ -207,3 +207,12 @@ They cover ELF symbol metadata, relocation field/addend preservation, legacy
 GP/LITERAL normalization, exact placement and comparison, overlap rejection,
 and retention of untouched image bytes. Real GNU ld builds provide the separate
 integration check that normalized relocations resolve to the expected bytes.
+
+## Data stage (`--data`, PC port phase 1)
+
+`--data` also links proven data: the function objects' owned data plus every `src/**/_data.c`, which
+`tools/data_check.py` proves symbol by symbol. These are ET_REL fragments placed at their original
+addresses by GNU ld, and the whole image is compared as before. The report adds `data_units`,
+`data_pieces` and `data_sections` (linked, retained and retained non-zero bytes for `.data`, `.rodata`,
+`.sdata` and `.lit4`). JP run `link-20261127-162837-ad9461d9` (2026-11-27) is verified SHA-identical,
+with 0 non-zero retained bytes in `.data` and `.lit4`. Details: `docs/pc_port/phase1_data.md`.

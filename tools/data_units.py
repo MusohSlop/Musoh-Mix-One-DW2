@@ -170,6 +170,8 @@ def cmd_inventory(a):
                 symbols=[dict(name=r['name'], address='%#x' % r['address'], size=r['size'], size_from=r['size_from'] if 'size_from' in r else None,
                               section=r['section'], cls=r['cls'], bind=r['bind'], tu=r['tu'], group=r['group'],
                               function_static=r.get('function_static', False),
+                              orphan_static=r.get('function_static', False) and 'covered_by_functions' in r
+                              and r['covered_by_functions'] < r['size'],
                               compiler_generated=r.get('compiler_generated', False),
                               **({'covered_by_functions': r['covered_by_functions']} if 'covered_by_functions' in r else {}))
                          for r in rows])
@@ -246,8 +248,32 @@ def cname(name, used):
     return used[name], f' __asm__("{name}")'
 
 
+def defined_here(r):
+    """A data source defines file-scope data, and function-local statics that no function source
+    defines ("orphans": the function source binds them by address instead of defining them)."""
+    if r.get('compiler_generated'):
+        return False
+    return not r['function_static'] or r.get('orphan_static', False)
+
+
+def mark_orphans(region, rows):
+    """Mark function statics not fully proven by function objects (needs an inventory made with --objects)."""
+    path = region_paths(region)[1]
+    if not path.exists():
+        return
+    known = {(r['name'], int(r['address'], 16)): r.get('covered_by_functions')
+             for r in json.loads(path.read_text())['symbols']}
+    for r in rows:
+        if r['function_static'] and r['section'] in SECTIONS:
+            c = known.get((r['name'], r['address']))
+            r['orphan_static'] = c is not None and c < r['size']
+
+
 def draft(region, tu, out, loaded=None, small=8):
-    img, rows = loaded or inventory(region)
+    if loaded is None:
+        loaded = inventory(region)
+        mark_orphans(region, loaded[1])
+    img, rows = loaded
     funcs = functions_table(region)
     fstart = sorted(funcs)
     mine = [r for r in rows if r['tu'] == tu and r['section'] in SECTIONS]
@@ -289,7 +315,7 @@ def draft(region, tu, out, loaded=None, small=8):
         if cand:
             r = sorted(cand, key=lambda r: (r['function_static'], r['bind'] != 'global'))[0]
             delta = v - r['address']
-            if r['tu'] == tu and r in mine and not r['function_static'] and not r.get('compiler_generated'):
+            if r['tu'] == tu and r in mine and defined_here(r):
                 ident = named[r['name']] if r['name'] in named else cname(r['name'], used)[0]
             elif r['bind'] == 'global':
                 ident, label = cname(r['name'], used)
@@ -302,7 +328,7 @@ def draft(region, tu, out, loaded=None, small=8):
             # Anonymous read-only data (short literals sit in .sdata under -G 8): a string literal if NUL-terminated printable/Shift-JIS bytes.
             raw = img.read(v, 4096)
             n = raw.find(b'\0')
-            if n >= 0 and all(b >= 0x20 or b in (9, 10, 13) for b in raw[:n]):
+            if n >= 0 and all(b >= 0x20 or b in (9, 10, 13, 0x1b) for b in raw[:n]):
                 strings[v] = raw[:n]
                 return f'(u_int){c_string(raw[:n])}'
         todo.append(f'{here}: pointer {v:#x} into anonymous {sec}')
@@ -310,7 +336,7 @@ def draft(region, tu, out, loaded=None, small=8):
 
     forward = []
     for r in mine:
-        if r['function_static'] or r.get('compiler_generated'):
+        if not defined_here(r):
             continue
         ident, label = cname(r['name'], used)
         named[r['name']] = ident
@@ -332,7 +358,7 @@ def draft(region, tu, out, loaded=None, small=8):
 
     lines = []
     for r in mine:
-        if r['function_static'] or r.get('compiler_generated'):
+        if not defined_here(r):
             what = 'function-local static, defined by its function source' if r['function_static'] else \
                 'emitted by the compiler (C++ type_info node or exception frame table)'
             lines.append(f'/* {r["name"]} ({r["section"]}, {r["size"]} B at {r["address"]:#x}): {what} */')
@@ -417,9 +443,10 @@ def unit_flags(d):
 
 def draft_all(region, overwrite=False):
     img, rows = inventory(region)
+    mark_orphans(region, rows)
     tus = collections.OrderedDict()
     for r in rows:
-        if r['section'] in SECTIONS and not r['function_static'] and not r.get('compiler_generated'):
+        if r['section'] in SECTIONS and defined_here(r):
             tus.setdefault(r['tu'], r['group'])
     written = skipped = 0
     for tu, group in tus.items():

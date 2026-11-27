@@ -16,6 +16,8 @@ static u_int gStageModelTable[184];
 static u_int gReadClutType[8];
 static u_int gPlayerMotion[1];
 static u_int gFreeTexBuff[2];
+static u_int sym_head_size_192[1] __asm__("head_size.192");
+static u_int sym_one_clut_size_193[1] __asm__("one_clut_size.193");
 
 /* 0x3530e0 .data 624 B */
 static u_int tim_file_sec[156] = {
@@ -319,5 +321,11 @@ static u_int gPlayerMotion[1] = {
 static u_int gFreeTexBuff[2] = {
     0
 };
-/* head_size.192 (.sdata, 4 B at 0x3bb7f0): function-local static, defined by its function source */
-/* one_clut_size.193 (.sdata, 4 B at 0x3bb7f4): function-local static, defined by its function source */
+/* 0x3bb7f0 .sdata 4 B */
+static u_int sym_head_size_192[1] __asm__("head_size.192") = {
+    0x00000014
+};
+/* 0x3bb7f4 .sdata 4 B */
+static u_int sym_one_clut_size_193[1] __asm__("one_clut_size.193") = {
+    0x00001800
+};

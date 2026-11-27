@@ -4,236 +4,6 @@
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
-/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
- *   situation_message+0x0: pointer 0x3aabd0 into anonymous .rodata
- *   situation_message+0x4: pointer 0x3aabb0 into anonymous .rodata
- *   situation_message+0x8: pointer 0x3aab90 into anonymous .rodata
- *   situation_message+0xc: pointer 0x3aab60 into anonymous .rodata
- *   situation_message+0x10: pointer 0x3aab30 into anonymous .rodata
- *   situation_message+0x14: pointer 0x3aab00 into anonymous .rodata
- *   situation_message+0x18: pointer 0x3aaad0 into anonymous .rodata
- *   situation_message+0x1c: pointer 0x3aaaa8 into anonymous .rodata
- *   situation_message+0x20: pointer 0x3aaa78 into anonymous .rodata
- *   situation_message+0x24: pointer 0x3aaa48 into anonymous .rodata
- *   situation_message+0x28: pointer 0x3aaa20 into anonymous .rodata
- *   situation_message+0x2c: pointer 0x3aaa08 into anonymous .rodata
- *   situation_message+0x30: pointer 0x3aa9f0 into anonymous .rodata
- *   situation_message+0x34: pointer 0x3aa9c0 into anonymous .rodata
- *   situation_message+0x38: pointer 0x3aa9a8 into anonymous .rodata
- *   situation_message+0x3c: pointer 0x3aa980 into anonymous .rodata
- *   situation_message+0x40: pointer 0x3aa968 into anonymous .rodata
- *   situation_message+0x44: pointer 0x3aa950 into anonymous .rodata
- *   situation_message+0x48: pointer 0x3aa920 into anonymous .rodata
- *   situation_message+0x4c: pointer 0x3aa8f0 into anonymous .rodata
- *   situation_message+0x50: pointer 0x3aa8c0 into anonymous .rodata
- *   situation_message+0x54: pointer 0x3aa898 into anonymous .rodata
- *   situation_message+0x58: pointer 0x3aa868 into anonymous .rodata
- *   situation_message+0x5c: pointer 0x3aa840 into anonymous .rodata
- *   situation_message+0x60: pointer 0x3aa898 into anonymous .rodata
- *   situation_message+0x64: pointer 0x3aa828 into anonymous .rodata
- *   situation_message+0x68: pointer 0x3aa810 into anonymous .rodata
- *   situation_message+0x70: pointer 0x3aa7c0 into anonymous .rodata
- *   situation_message+0x74: pointer 0x3aa798 into anonymous .rodata
- *   situation_message+0x78: pointer 0x3aa778 into anonymous .rodata
- *   situation_message+0x7c: pointer 0x3aa758 into anonymous .rodata
- *   situation_message+0x80: pointer 0x3aa738 into anonymous .rodata
- *   situation_message+0x84: pointer 0x3aa718 into anonymous .rodata
- *   situation_message+0x88: pointer 0x3aa700 into anonymous .rodata
- *   situation_message+0x8c: pointer 0x3aa6c8 into anonymous .rodata
- *   situation_message+0x90: pointer 0x3aa6a8 into anonymous .rodata
- *   situation_message+0x94: pointer 0x3aa690 into anonymous .rodata
- *   situation_message+0x98: pointer 0x3aa678 into anonymous .rodata
- *   situation_message+0x9c: pointer 0x3aa660 into anonymous .rodata
- *   situation_message+0xa0: pointer 0x3aa648 into anonymous .rodata
- *   situation_message+0xa4: pointer 0x3aa620 into anonymous .rodata
- *   situation_message+0xa8: pointer 0x3aa5f8 into anonymous .rodata
- *   situation_message+0xac: pointer 0x3aa5d8 into anonymous .rodata
- *   situation_message+0xb0: pointer 0x3aa5a0 into anonymous .rodata
- *   situation_message+0xb4: pointer 0x3aa568 into anonymous .rodata
- *   situation_message+0xb8: pointer 0x3aa530 into anonymous .rodata
- *   situation_message+0xbc: pointer 0x3aa508 into anonymous .rodata
- *   situation_message+0xc0: pointer 0x3aa4f0 into anonymous .rodata
- *   situation_message+0xc4: pointer 0x3aa4c0 into anonymous .rodata
- *   situation_message+0xc8: pointer 0x3aa498 into anonymous .rodata
- *   situation_message+0xcc: pointer 0x3aa480 into anonymous .rodata
- *   situation_message+0xd0: pointer 0x3aa468 into anonymous .rodata
- *   situation_message+0xd4: pointer 0x3aa440 into anonymous .rodata
- *   situation_message+0xd8: pointer 0x3aa420 into anonymous .rodata
- *   situation_message+0xdc: pointer 0x3aa3f8 into anonymous .rodata
- *   situation_message+0xe0: pointer 0x3aa3d0 into anonymous .rodata
- *   situation_message+0xe4: pointer 0x3aa3a8 into anonymous .rodata
- *   situation_message+0xe8: pointer 0x3aa380 into anonymous .rodata
- *   situation_message+0xec: pointer 0x3aa358 into anonymous .rodata
- *   situation_message+0xf0: pointer 0x3aa328 into anonymous .rodata
- *   situation_message+0xf4: pointer 0x3aa2f8 into anonymous .rodata
- *   situation_message+0xf8: pointer 0x3aa2c0 into anonymous .rodata
- *   situation_message+0xfc: pointer 0x3aa278 into anonymous .rodata
- *   situation_message+0x100: pointer 0x3aa238 into anonymous .rodata
- *   situation_message+0x104: pointer 0x3aa1f8 into anonymous .rodata
- *   situation_message+0x108: pointer 0x3aa1c0 into anonymous .rodata
- *   situation_message+0x10c: pointer 0x3aa188 into anonymous .rodata
- *   situation_message+0x110: pointer 0x3aa168 into anonymous .rodata
- *   situation_message+0x114: pointer 0x3aa140 into anonymous .rodata
- *   situation_message+0x118: pointer 0x3aa108 into anonymous .rodata
- *   situation_message+0x11c: pointer 0x3aa0e0 into anonymous .rodata
- *   situation_message+0x120: pointer 0x3aa0b8 into anonymous .rodata
- *   situation_message+0x124: pointer 0x3aa088 into anonymous .rodata
- *   situation_message+0x128: pointer 0x3aa048 into anonymous .rodata
- *   situation_message+0x12c: pointer 0x3aa008 into anonymous .rodata
- *   situation_message+0x130: pointer 0x3a9fd8 into anonymous .rodata
- *   situation_message+0x134: pointer 0x3a9fa8 into anonymous .rodata
- *   situation_message+0x138: pointer 0x3a9f68 into anonymous .rodata
- *   situation_message+0x13c: pointer 0x3a9f40 into anonymous .rodata
- *   situation_message+0x140: pointer 0x3a9f00 into anonymous .rodata
- *   situation_message+0x144: pointer 0x3a9ec8 into anonymous .rodata
- *   situation_message+0x148: pointer 0x3a9e90 into anonymous .rodata
- *   situation_message+0x14c: pointer 0x3a9e48 into anonymous .rodata
- *   situation_message+0x150: pointer 0x3a9e18 into anonymous .rodata
- *   situation_message+0x154: pointer 0x3a9dc8 into anonymous .rodata
- *   situation_message+0x158: pointer 0x3a9d88 into anonymous .rodata
- *   situation_message+0x15c: pointer 0x3a9d50 into anonymous .rodata
- *   situation_message+0x160: pointer 0x3a9d20 into anonymous .rodata
- *   situation_message+0x164: pointer 0x3a9cf0 into anonymous .rodata
- *   situation_message+0x168: pointer 0x3a9cb0 into anonymous .rodata
- *   situation_message+0x16c: pointer 0x3a9c80 into anonymous .rodata
- *   situation_message+0x170: pointer 0x3a9c50 into anonymous .rodata
- *   situation_message+0x174: pointer 0x3a9c18 into anonymous .rodata
- *   situation_message+0x178: pointer 0x3a9be8 into anonymous .rodata
- *   situation_message+0x17c: pointer 0x3a9bc0 into anonymous .rodata
- *   situation_message+0x180: pointer 0x3a9b98 into anonymous .rodata
- *   situation_message+0x184: pointer 0x3a9b80 into anonymous .rodata
- *   situation_message+0x188: pointer 0x3a9b58 into anonymous .rodata
- *   situation_message+0x18c: pointer 0x3a9b28 into anonymous .rodata
- *   situation_message+0x190: pointer 0x3a9af8 into anonymous .rodata
- *   situation_message+0x194: pointer 0x3a9ab8 into anonymous .rodata
- *   situation_message+0x198: pointer 0x3a9a68 into anonymous .rodata
- *   situation_message+0x19c: pointer 0x3a9a30 into anonymous .rodata
- *   situation_message+0x1a0: pointer 0x3a9a08 into anonymous .rodata
- *   situation_message+0x1a4: pointer 0x3a99e0 into anonymous .rodata
- *   situation_message+0x1a8: pointer 0x3a99b0 into anonymous .rodata
- *   situation_message+0x1ac: pointer 0x3a9990 into anonymous .rodata
- *   situation_message+0x1b0: pointer 0x3a9978 into anonymous .rodata
- *   situation_message+0x1b4: pointer 0x3a9940 into anonymous .rodata
- *   situation_message+0x1b8: pointer 0x3a9910 into anonymous .rodata
- *   situation_message+0x1bc: pointer 0x3a98f8 into anonymous .rodata
- *   situation_message+0x1c0: pointer 0x3a98b8 into anonymous .rodata
- *   situation_message+0x1c4: pointer 0x3a9888 into anonymous .rodata
- *   situation_message+0x1c8: pointer 0x3a9850 into anonymous .rodata
- *   situation_message+0x1cc: pointer 0x3a9810 into anonymous .rodata
- *   situation_message+0x1d0: pointer 0x3a97d0 into anonymous .rodata
- *   situation_message+0x1d8: pointer 0x3a9780 into anonymous .rodata
- *   situation_message+0x1dc: pointer 0x3a9740 into anonymous .rodata
- *   situation_message+0x1e0: pointer 0x3a9718 into anonymous .rodata
- *   situation_message+0x1e4: pointer 0x3a96e0 into anonymous .rodata
- *   situation_message+0x1e8: pointer 0x3a96b8 into anonymous .rodata
- *   situation_message+0x1ec: pointer 0x3a9680 into anonymous .rodata
- *   situation_message+0x1f0: pointer 0x3a9640 into anonymous .rodata
- *   situation_message+0x1f4: pointer 0x3a9600 into anonymous .rodata
- *   situation_message+0x1f8: pointer 0x3a95b8 into anonymous .rodata
- *   situation_message+0x1fc: pointer 0x3a9578 into anonymous .rodata
- *   situation_message+0x204: pointer 0x3a9528 into anonymous .rodata
- *   situation_message+0x208: pointer 0x3a9500 into anonymous .rodata
- *   situation_message+0x20c: pointer 0x3a94e0 into anonymous .rodata
- *   situation_message+0x210: pointer 0x3a94b8 into anonymous .rodata
- *   situation_message+0x214: pointer 0x3a9480 into anonymous .rodata
- *   situation_message+0x218: pointer 0x3a9440 into anonymous .rodata
- *   situation_message+0x21c: pointer 0x3a9410 into anonymous .rodata
- *   situation_message+0x220: pointer 0x3a93e0 into anonymous .rodata
- *   situation_message+0x224: pointer 0x3a93b0 into anonymous .rodata
- *   situation_message+0x228: pointer 0x3a9360 into anonymous .rodata
- *   situation_message+0x22c: pointer 0x3a9328 into anonymous .rodata
- *   situation_message+0x230: pointer 0x3a92e8 into anonymous .rodata
- *   situation_message+0x234: pointer 0x3a92b0 into anonymous .rodata
- *   situation_message+0x238: pointer 0x3a9270 into anonymous .rodata
- *   situation_message+0x23c: pointer 0x3a9248 into anonymous .rodata
- *   situation_message+0x240: pointer 0x3a9210 into anonymous .rodata
- *   situation_message+0x244: pointer 0x3a91e0 into anonymous .rodata
- *   situation_message+0x248: pointer 0x3a9198 into anonymous .rodata
- *   situation_message+0x24c: pointer 0x3a9158 into anonymous .rodata
- *   situation_message+0x250: pointer 0x3a9120 into anonymous .rodata
- *   situation_message+0x254: pointer 0x3a9100 into anonymous .rodata
- *   situation_message+0x258: pointer 0x3a90c8 into anonymous .rodata
- *   situation_message+0x25c: pointer 0x3a90b0 into anonymous .rodata
- *   situation_message+0x260: pointer 0x3a9088 into anonymous .rodata
- *   situation_message+0x264: pointer 0x3a9050 into anonymous .rodata
- *   situation_message+0x268: pointer 0x3a9030 into anonymous .rodata
- *   situation_message+0x26c: pointer 0x3a8fe8 into anonymous .rodata
- *   situation_message+0x270: pointer 0x3a8fb0 into anonymous .rodata
- *   situation_message+0x278: pointer 0x3a8f60 into anonymous .rodata
- *   situation_message+0x27c: pointer 0x3a8f30 into anonymous .rodata
- *   situation_message+0x280: pointer 0x3a8f10 into anonymous .rodata
- *   situation_message+0x284: pointer 0x3a8ed0 into anonymous .rodata
- *   situation_message+0x288: pointer 0x3a8eb0 into anonymous .rodata
- *   situation_message+0x28c: pointer 0x3a8e78 into anonymous .rodata
- *   situation_message+0x290: pointer 0x3a8e40 into anonymous .rodata
- *   situation_message+0x294: pointer 0x3a8e08 into anonymous .rodata
- *   situation_message+0x298: pointer 0x3a8dc0 into anonymous .rodata
- *   situation_message+0x29c: pointer 0x3a8d80 into anonymous .rodata
- *   situation_message+0x2a0: pointer 0x3a8d48 into anonymous .rodata
- *   situation_message+0x2a4: pointer 0x3a8d08 into anonymous .rodata
- *   situation_message+0x2a8: pointer 0x3a8ce0 into anonymous .rodata
- *   situation_message+0x2ac: pointer 0x3a8cb0 into anonymous .rodata
- *   situation_message+0x2b0: pointer 0x3a8c78 into anonymous .rodata
- *   situation_message+0x2b4: pointer 0x3a8c48 into anonymous .rodata
- *   situation_message+0x2b8: pointer 0x3a8c18 into anonymous .rodata
- *   situation_message+0x2bc: pointer 0x3a8bd8 into anonymous .rodata
- *   situation_message+0x2c0: pointer 0x3a8b90 into anonymous .rodata
- *   situation_message+0x2c4: pointer 0x3a8b70 into anonymous .rodata
- *   situation_message+0x2c8: pointer 0x3a8b28 into anonymous .rodata
- *   situation_message+0x2cc: pointer 0x3a8af8 into anonymous .rodata
- *   situation_message+0x2d0: pointer 0x3a8ad0 into anonymous .rodata
- *   situation_message+0x2d4: pointer 0x3a8aa8 into anonymous .rodata
- *   situation_message+0x2d8: pointer 0x3a8a68 into anonymous .rodata
- *   situation_message+0x2dc: pointer 0x3a8a38 into anonymous .rodata
- *   situation_message+0x2e0: pointer 0x3a8a08 into anonymous .rodata
- *   situation_message+0x2e4: pointer 0x3a89c8 into anonymous .rodata
- *   situation_message+0x2e8: pointer 0x3a89a0 into anonymous .rodata
- *   situation_message+0x2ec: pointer 0x3a8958 into anonymous .rodata
- *   situation_message+0x2f0: pointer 0x3a8940 into anonymous .rodata
- *   situation_message+0x2f4: pointer 0x3a88f8 into anonymous .rodata
- *   situation_message+0x2f8: pointer 0x3a88b0 into anonymous .rodata
- *   situation_message+0x2fc: pointer 0x3a8870 into anonymous .rodata
- *   situation_message+0x300: pointer 0x3a8830 into anonymous .rodata
- *   situation_message+0x304: pointer 0x3a87f0 into anonymous .rodata
- *   situation_message+0x308: pointer 0x3a87b0 into anonymous .rodata
- *   situation_message+0x30c: pointer 0x3a8780 into anonymous .rodata
- *   situation_message+0x310: pointer 0x3a8738 into anonymous .rodata
- *   situation_message+0x314: pointer 0x3a8708 into anonymous .rodata
- *   situation_message+0x318: pointer 0x3a86e8 into anonymous .rodata
- *   situation_message+0x31c: pointer 0x3a86b0 into anonymous .rodata
- *   situation_message+0x324: pointer 0x3a8658 into anonymous .rodata
- *   situation_message+0x328: pointer 0x3a8608 into anonymous .rodata
- *   situation_message+0x32c: pointer 0x3a85c0 into anonymous .rodata
- *   situation_message+0x330: pointer 0x3a8578 into anonymous .rodata
- *   situation_message+0x334: pointer 0x3a8538 into anonymous .rodata
- *   situation_message+0x338: pointer 0x3a84f8 into anonymous .rodata
- *   situation_message+0x340: pointer 0x3a84a0 into anonymous .rodata
- *   situation_message+0x344: pointer 0x3a8468 into anonymous .rodata
- *   situation_message+0x348: pointer 0x3a8428 into anonymous .rodata
- *   situation_message+0x34c: pointer 0x3a8400 into anonymous .rodata
- *   situation_message+0x350: pointer 0x3a83e0 into anonymous .rodata
- *   situation_message+0x354: pointer 0x3a83a8 into anonymous .rodata
- *   situation_message+0x358: pointer 0x3a8380 into anonymous .rodata
- *   situation_message+0x35c: pointer 0x3a8340 into anonymous .rodata
- *   situation_message+0x364: pointer 0x3a82e8 into anonymous .rodata
- *   situation_message+0x368: pointer 0x3a8298 into anonymous .rodata
- *   situation_message+0x36c: pointer 0x3a8250 into anonymous .rodata
- *   situation_message+0x370: pointer 0x3a8220 into anonymous .rodata
- *   situation_message+0x374: pointer 0x3a81e0 into anonymous .rodata
- *   situation_message+0x378: pointer 0x3a81a0 into anonymous .rodata
- *   situation_message+0x37c: pointer 0x3a8178 into anonymous .rodata
- *   situation_message+0x380: pointer 0x3a8140 into anonymous .rodata
- *   situation_message+0x384: pointer 0x3a8100 into anonymous .rodata
- *   situation_message+0x388: pointer 0x3a80c0 into anonymous .rodata
- *   situation_message+0x38c: pointer 0x3a8080 into anonymous .rodata
- *   situation_message+0x390: pointer 0x3a8040 into anonymous .rodata
- *   situation_message+0x394: pointer 0x3a8000 into anonymous .rodata
- *   situation_message+0x39c: pointer 0x3a7fc0 into anonymous .rodata
- *   situation_message+0x3a0: pointer 0x3a7f80 into anonymous .rodata
- *   situation_message+0x3a8: pointer 0x3a7f38 into anonymous .rodata
- *   name_table+0x10: pointer 0x3bc090 into anonymous .sdata
- */
-
 extern u_char OptionOpEdInput[];
 extern u_char _dtoa_r[];
 
@@ -246,70 +16,70 @@ extern u_int situation_data[644];
 
 /* 0x36e8b0 .data 944 B */
 static u_int situation_message[236] = {
-    0x003aabd0, 0x003aabb0, 0x003aab90, 0x003aab60,
-    0x003aab30, 0x003aab00, 0x003aaad0, 0x003aaaa8,
-    0x003aaa78, 0x003aaa48, 0x003aaa20, 0x003aaa08,
-    0x003aa9f0, 0x003aa9c0, 0x003aa9a8, 0x003aa980,
-    0x003aa968, 0x003aa950, 0x003aa920, 0x003aa8f0,
-    0x003aa8c0, 0x003aa898, 0x003aa868, 0x003aa840,
-    0x003aa898, 0x003aa828, 0x003aa810, (u_int)"\226{\220w\213\352\220\355\216\212\213}\227\210\211\207\202\271\202\346\201I\201I",
-    0x003aa7c0, 0x003aa798, 0x003aa778, 0x003aa758,
-    0x003aa738, 0x003aa718, 0x003aa700, 0x003aa6c8,
-    0x003aa6a8, 0x003aa690, 0x003aa678, 0x003aa660,
-    0x003aa648, 0x003aa620, 0x003aa5f8, 0x003aa5d8,
-    0x003aa5a0, 0x003aa568, 0x003aa530, 0x003aa508,
-    0x003aa4f0, 0x003aa4c0, 0x003aa498, 0x003aa480,
-    0x003aa468, 0x003aa440, 0x003aa420, 0x003aa3f8,
-    0x003aa3d0, 0x003aa3a8, 0x003aa380, 0x003aa358,
-    0x003aa328, 0x003aa2f8, 0x003aa2c0, 0x003aa278,
-    0x003aa238, 0x003aa1f8, 0x003aa1c0, 0x003aa188,
-    0x003aa168, 0x003aa140, 0x003aa108, 0x003aa0e0,
-    0x003aa0b8, 0x003aa088, 0x003aa048, 0x003aa008,
-    0x003a9fd8, 0x003a9fa8, 0x003a9f68, 0x003a9f40,
-    0x003a9f00, 0x003a9ec8, 0x003a9e90, 0x003a9e48,
-    0x003a9e18, 0x003a9dc8, 0x003a9d88, 0x003a9d50,
-    0x003a9d20, 0x003a9cf0, 0x003a9cb0, 0x003a9c80,
-    0x003a9c50, 0x003a9c18, 0x003a9be8, 0x003a9bc0,
-    0x003a9b98, 0x003a9b80, 0x003a9b58, 0x003a9b28,
-    0x003a9af8, 0x003a9ab8, 0x003a9a68, 0x003a9a30,
-    0x003a9a08, 0x003a99e0, 0x003a99b0, 0x003a9990,
-    0x003a9978, 0x003a9940, 0x003a9910, 0x003a98f8,
-    0x003a98b8, 0x003a9888, 0x003a9850, 0x003a9810,
-    0x003a97d0, (u_int)"\223G\214\343\213l\202\337\214R\222c\223\236\222\205\201I\201I", 0x003a9780, 0x003a9740,
-    0x003a9718, 0x003a96e0, 0x003a96b8, 0x003a9680,
-    0x003a9640, 0x003a9600, 0x003a95b8, 0x003a9578,
-    (u_int)"\226\241\225\373\214\343\213l\202\337\214R\222c\223\236\222\205\201I\201I", 0x003a9528, 0x003a9500, 0x003a94e0,
-    0x003a94b8, 0x003a9480, 0x003a9440, 0x003a9410,
-    0x003a93e0, 0x003a93b0, 0x003a9360, 0x003a9328,
-    0x003a92e8, 0x003a92b0, 0x003a9270, 0x003a9248,
-    0x003a9210, 0x003a91e0, 0x003a9198, 0x003a9158,
-    0x003a9120, 0x003a9100, 0x003a90c8, 0x003a90b0,
-    0x003a9088, 0x003a9050, 0x003a9030, 0x003a8fe8,
-    0x003a8fb0, (u_int)"\215\266\227\203\221D\222c\211\212\217\343\201I\201I", 0x003a8f60, 0x003a8f30,
-    0x003a8f10, 0x003a8ed0, 0x003a8eb0, 0x003a8e78,
-    0x003a8e40, 0x003a8e08, 0x003a8dc0, 0x003a8d80,
-    0x003a8d48, 0x003a8d08, 0x003a8ce0, 0x003a8cb0,
-    0x003a8c78, 0x003a8c48, 0x003a8c18, 0x003a8bd8,
-    0x003a8b90, 0x003a8b70, 0x003a8b28, 0x003a8af8,
-    0x003a8ad0, 0x003a8aa8, 0x003a8a68, 0x003a8a38,
-    0x003a8a08, 0x003a89c8, 0x003a89a0, 0x003a8958,
-    0x003a8940, 0x003a88f8, 0x003a88b0, 0x003a8870,
-    0x003a8830, 0x003a87f0, 0x003a87b0, 0x003a8780,
-    0x003a8738, 0x003a8708, 0x003a86e8, 0x003a86b0,
-    (u_int)"\223G\211\207\214R\225\224\221\340\223\236\222\205\201I\201I", 0x003a8658, 0x003a8608, 0x003a85c0,
-    0x003a8578, 0x003a8538, 0x003a84f8, (u_int)"\226{\220w\223\214\202\311\223G\225\224\221\340\217\343\227\244\201I\201I",
-    0x003a84a0, 0x003a8468, 0x003a8428, 0x003a8400,
-    0x003a83e0, 0x003a83a8, 0x003a8380, 0x003a8340,
-    (u_int)"\226\241\225\373\211\207\214R\225\224\221\340\223\236\222\205\201I\201I", 0x003a82e8, 0x003a8298, 0x003a8250,
-    0x003a8220, 0x003a81e0, 0x003a81a0, 0x003a8178,
-    0x003a8140, 0x003a8100, 0x003a80c0, 0x003a8080,
-    0x003a8040, 0x003a8000, (u_int)"\215\266\211E\227\274\227\203\220i\214R\217\207\222\262\201I\201I", 0x003a7fc0,
-    0x003a7f80, (u_int)"\215\266\211E\227\274\227\203\214R\214\343\225\373\202\311\223G\225\232\225\272\217o\214\273\201I\201I", 0x003a7f38, (u_int)"\223G\234W\225\272\225\224\221\340\221\275\220\224\212m\224F\201I\201I"
+    (u_int)"\033F5%s\033F3\214R\201A\033F4%s\033F3\214R\202\306\220\355\223\254\212J\216n\201I\201I", (u_int)"\033F5%s\033F3\201u\220V\216\350\202\252\227\210\202\275\202\251\201c\201v", (u_int)"\033F5%s\033F3\201u\215\207\227\254\202\263\202\352\202\275\202\251\201c\201v", (u_int)"\033F5%s\033F3\201u\216\350\213\255\202\242\202\274\201I\201@\220S\202\265\202\304\214\234\202\251\202\352\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\227F\214R\202\252\223\236\222\205\202\267\202\351\202\334\202\305\220[\222\307\202\242\202\267\202\351\202\310\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\202\263\202\267\202\252\202\315\033F4%s\033F3\214R\201I\201@\216\350\213\255\202\242\202\310\201c\201v", (u_int)"\033F4%s\033F3\201u\211\344\202\252\214R\202\360\224\262\202\257\202\351\202\306\202\305\202\340\202\250\202\340\202\301\202\275\202\251\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\210\352\213C\202\311\211\237\202\265\202\302\202\324\202\267\202\274\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\211\344\202\252\214R\202\314\213\255\202\263\201A\214\251\202\271\202\302\202\257\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\223G\217\253\033F4%s\033F3\223\242\202\277\216\346\202\301\202\275\202\350\201I\201I\201v", (u_int)"\033F5%s\033F3\221\340\201A\033F4%s\033F3\221\340\202\360\214\202\224j\201I\201I", (u_int)"\033F4%s\033F3\221\340\221\336\213p\201I\201I",
+    (u_int)"\033F4%s\033F3\214R\217\301\226\305\201I\201I", (u_int)"\033F5%s\033F3\201u\211\344\202\347\202\340\033F5%s\033F3\214R\202\311\214\343\202\352\202\360\216\346\202\351\202\310\201I\201I\201v", (u_int)"\033F6%s\033F3\223\313\224j\201I\201I", (u_int)"\033F5%s\033F3\221\340\201A\223G\220i\223\374\213\222\223_\202\360\225\225\215\275\201I\201I",
+    (u_int)"\033F4%s\033F3\214R\216m\213C\222\341\211\272\201I\201I", (u_int)"\033F5%s\033F3\201A%d\220l\214\202\224j\201I\201I", (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\202\261\202\273\220^\202\314\216O\232\240\226\263\221o\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\211\344\202\261\202\273\202\315\220^\202\314\216O\232\240\226\263\221o\202\310\202\350\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\202\261\202\273\226\234\225v\225s\223\226\202\314\215\213\214\206\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\202\263\202\267\202\252\202\315\033F5%s\033F3\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\221\274\202\314\216\322\202\340\033F5%s\033F3\202\311\214\343\202\352\202\360\202\306\202\351\202\310\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\202\263\202\267\202\252\202\276\202\310\033F5%s\033F3\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\202\263\202\267\202\252\202\315\033F5%s\033F3\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\214R\216m\213C\217\343\217\270\201I\201I", (u_int)"\033F5%s\033F3\214R\213\352\220\355\201I\201I", (u_int)"\226{\220w\213\352\220\355\216\212\213}\227\210\211\207\202\271\202\346\201I\201I",
+    (u_int)"\033F5%s\033F3\201u\211\207\214R\202\252\223\236\222\205\202\267\202\351\202\334\202\305\221\317\202\246\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\202\261\202\314\202\334\202\334\202\305\202\315\202\242\202\251\202\361\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\227}\202\246\202\253\202\352\202\312\202\251\201c\201v", (u_int)"\033F5%s\033F3\201u\202\261\202\352\202\334\202\305\202\251\201c\201v",
+    (u_int)"\033F5%s\033F3\201u\211\207\214R\202\315\227\210\202\312\202\314\202\251\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\212o\214\345\202\360\214\210\202\337\202\351\202\251\201c\201v", (u_int)"\033F4%s\033F3\201A%d\220l\214\202\224j\201I\201I", (u_int)"\033F5%s\033F3\201u\033F4%s\033F3\202\360\216~\202\337\202\347\202\352\202\351\216\322\202\315\202\250\202\347\202\361\202\314\202\251\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\202\250\202\314\202\352\033F4%s\033F3\201I\201I\201v", (u_int)"\033F3\223G\212\357\217P\225\224\221\340\217o\214\273\201I\201I", (u_int)"\033F3\223G\211\207\214R\225\224\221\340\217o\214\273\201I\201I", (u_int)"\033F5%s\033F3\214R\216m\213C\222\341\211\272\201I\201I",
+    (u_int)"\033F5%s\033F3\220\355\216\200\201I\201I", (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\227l\201A\202\262\225\220\211^\202\360\201c\201v", (u_int)"\033F5%s\033F3\201u\220\\\202\265\226\363\202\262\202\264\202\242\202\334\202\271\202\312\201c\201v", (u_int)"\033F5%s\033F3\201u\202\307\202\244\202\251\202\262\226\263\216\226\202\305\201c\201v",
+    (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\227l\201A\223\313\217o\202\265\202\267\202\254\202\251\202\306\221\266\202\266\202\334\202\267\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\227l\201A\227F\214R\202\306\215\207\227\254\202\242\202\275\202\265\202\334\202\265\202\345\202\244\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\201A\217o\211\337\202\254\202\276\202\274\201I\201@\216\251\217d\202\271\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\201A\202\262\216\251\217d\202\255\202\276\202\263\202\352\201I\201v",
+    (u_int)"\033F4%s\033F3\214R\216m\213C\217\343\217\270\201I\201I", (u_int)"\033F4%s\033F3\201u\221\215\221\345\217\253\033F5%s\033F3\223\242\202\277\216\346\202\301\202\275\202\350\201I\201I\201v", (u_int)"\033F5%s\033F3\221\340\201A\033F4%s\033F3\221\340\202\311\202\346\202\350\224s\221\226\201I\201I", (u_int)"\033F5%s\033F3\221\340\221\336\213p\201I\201I",
+    (u_int)"\033F5%s\033F3\214R\217\301\226\305\201I\201I", (u_int)"\033F4%s\033F3\221\340\202\311\202\346\202\350\220i\223\374\213\222\223_\212\327\227\216\201I\201I", (u_int)"\033F5\222\243\224\362\033F3\201u\214Z\216\322\201c\202\267\202\334\202\313\202\245\201c\201v", (u_int)"\033F5\212\326\211H\033F3\201u\033F5\227\203\223\277\033F3\201c\214Z\216\322\202\360\227\212\202\336\201c\201v",
+    (u_int)"\033F5\212\326\211H\033F3\201u\214Z\216\322\201c\220\\\202\265\226\363\202\262\202\264\202\347\202\312\201c\201v", (u_int)"\033F5\211\304\214\362\225\243\033F3\201u\033F5\223\325\214Z\033F3\201c\214\343\202\315\227\212\202\336\201c\201v", (u_int)"\033F5\211\304\214\362\223\325\033F3\201u\033F5\226\320\223\277\033F3\201c\202\267\202\334\202\312\201c\201v", (u_int)"\033F5\211\275\220i\033F3\201u\221S\214R\223\313\214\202\202\271\202\346\202\301\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\216\347\217\253\202\360\223|\202\265\202\304\217\351\226\345\202\360\223\313\224j\202\271\202\346\201I\201I\201v", (u_int)"\033F5\222\243\212p\033F3\201u\215s\202\257\202\242\201I\201@\211\251\213\320\202\314\216q\202\347\202\346\201I\201I\201v", (u_int)"\033F5\222\243\212p\033F3\201u\202\250\202\314\202\352\201c\221_\202\244\202\315\223G\221\215\221\345\217\253\202\275\202\276\210\352\220l\202\266\202\341\201I\201I\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\033F5\221\267\214\230\033F3\201E\033F5\227\253\224\365\033F3\227\274\214R\202\315\033F6\372\366\220\205\212\326\033F3\221O\202\311\217W\214\213\202\271\202\346\201I\201I\201v",
+    (u_int)"\033F5\345\315\217\320\033F3\201u\033F5\221\202\221\200\033F3\214R\202\315\211I\211\361\202\265\202\304\033F6\372\366\220\205\212\326\033F3\227\240\202\360\226\332\216w\202\271\201I\201I\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\033F5\221\202\221\200\033F3\214R\202\315\033F6\372\366\220\205\212\326\033F3\212\327\227\216\202\334\202\305\221\322\213@\202\271\202\346\201I\201I\201v", (u_int)"\033F4\223\237\221\354\033F3\201u\202\250\202\314\202\352\033F5%s\033F3\201I\201@\222\262\216q\202\311\202\314\202\350\202\250\202\301\202\304\201c\201v", (u_int)"\033F4\223\237\221\354\033F3\201u\033F4\230C\225z\033F3\201I\201@\223z\202\314\216\361\202\360\216\235\202\301\202\304\202\334\202\242\202\352\201I\201I\201v",
+    (u_int)"\033F6\372\366\220\205\212\326\033F3\202\311\213|\225\272\221\275\220\224\212m\224F\201I\201I", (u_int)"\033F4%s\033F3\201u\033F6\372\366\220\205\212\326\033F3\202\252\227\216\202\277\202\275\202\276\202\306\201c\201v", (u_int)"\033F4\223\237\221\354\033F3\201u\221\215\221\345\217\253\202\252\202\314\202\261\202\314\202\261\202\306\221O\202\311\217o\202\304\202\253\202\250\202\301\202\304\201c\201v", (u_int)"\033F4\223\237\221\354\033F3\201u\227\341\202\314\215\364\202\360\216\300\215s\202\271\202\346\201I\201I\201v",
+    (u_int)"\211\344\202\252\214R\214\343\225\373\202\311\033F4\223G\225\232\225\272\225\224\221\340\033F3\217o\214\273\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\220i\214R\215\304\212J\201I\201@\226{\221\340\202\306\215\207\227\254\202\267\202\351\202\274\201I\201I\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\033F4\230C\225z\033F3\202\314\215\204\227E\202\315\202\250\202\334\202\246\202\314\221z\221\234\202\360\217\343\211\361\202\351\202\274\201I\201I\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\033F4%s\033F3\201I\201@\226\263\227\235\202\311\223\242\202\277\216\346\202\353\202\244\202\306\202\315\216v\202\244\202\310\201I\201I\201v",
+    (u_int)"\033F5\223\237\221\354\033F3\201u\221O\211q\202\314\212e\214R\222c\201A\215U\214\202\202\360\212J\216n\202\271\202\242\201I\201I\201v", (u_int)"\033F5\223\237\221\354\033F3\201u\202\307\202\242\202\302\202\340\202\261\202\242\202\302\202\340\226\360\202\311\227\247\202\275\202\312\202\355\201I\201I\201v", (u_int)"\033F5\223\237\221\354\033F3\201u\033F5\230C\225z\033F3\201I\201@\202\250\202\334\202\246\202\314\225\220\227E\202\305\211\344\202\252\214R\210\320\202\360\216\246\202\271\201I\201I\201v", (u_int)"\033F5\230C\225z\033F3\214R\201I\201@\221O\220\374\202\311\214\374\202\257\220i\214R\212J\216n\201I\201I",
+    (u_int)"\033F5\223\237\221\354\033F3\201u\033F5\346\270\220\344\033F3\201I\201@\221O\220\374\202\326\214\374\202\251\202\242\225\272\202\314\216m\213C\202\360\214\333\225\221\202\271\202\346\201I\201I\201v", (u_int)"\033F5\230C\225z\033F3\201u\033F5\346\270\220\344\033F3\202\252\216\200\202\361\202\276\202\276\202\306\201c\224n\216\255\202\310\201I\201I\201v", (u_int)"\033F5\230C\225z\033F3\201u\211\275\202\344\202\246\033F5\346\270\220\344\033F3\202\360\221O\220\374\202\311\217o\202\265\202\275\202\314\202\276\201I\201I\201v", (u_int)"\033F4\230C\225z\033F3\201u\202\250\202\314\202\352\033F5\223\237\221\354\033F3\201I\201@\226\273\223y\202\305\033F5\346\270\220\344\033F3\202\311\230l\202\321\202\351\202\252\202\346\202\242\201I\201I\201v",
+    (u_int)"\033F4\230C\225z\033F3\214R\224\275\213t\201I\201@\033F4\230C\225z\033F3\214R\224\275\213t\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\033F5\222\243\227\311\033F3\201A\033F5\213\226\222\226\033F3\201A\033F5\212\326\211H\033F3\214R\202\315\033F6\224\222\224n\217\351\033F3\202\360\213~\202\246\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\033F5\211\304\214\362\223\325\033F3\214R\202\315\033F6\222\206\211\233\215\324\033F3\202\360\216\200\216\347\202\271\202\346\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\033F5\223T\350\350\033F3\214R\202\315\217\351\226\345\202\311\223G\225\272\202\360\213\337\202\303\202\257\202\351\202\310\201I\201I\201v",
+    (u_int)"\033F4\225\266\217X\033F3\214R\033F6\224\222\224n\217\351\033F3\202\326\214\374\202\257\220i\214R\212J\216n\201I\201I", (u_int)"\033F4\345\315\217\320\033F3\214R\226{\221\340\033F6\212\257\223n\217\351\033F3\202\326\214\374\202\257\220i\214R\212J\216n\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\226k\225\224\220\355\220\374\202\314\214R\202\315\033F6\211G\221\203\033F3\202\314\225\272\227\306\214\311\202\360\217P\214\202\202\271\202\346\201I\201I\201v", (u_int)"\033F4\227\253\224\365\033F3\201u\202\310\202\272\033F5\221\202\221\200\033F3\214R\202\311\033F5\212\326\211H\033F3\202\252\201c\201v",
+    (u_int)"\033F4\227\253\224\365\033F3\201u\033F4\227\203\223\277\033F3\201I\201@\202\261\202\261\202\315\221\336\202\255\202\274\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\223G\202\315\225\272\227\306\202\360\216\270\202\242\225\202\202\253\221\253\202\276\202\301\202\304\202\250\202\351\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\221S\214R\033F6\223G\226{\220w\033F3\202\311\223\313\223\374\202\271\202\346\201I\201I\201v", (u_int)"\033F6\212\257\223n\217\351\226\345\221O\033F3\202\311\223G\224\255\220\316\216\324\225\224\221\340\212m\224F\201I\201I",
+    (u_int)"\033F6\212\257\223n\217\351\226\345\221O\033F3\202\311\223G\213|\225\224\221\340\221\275\220\224\212m\224F\201I\201I", (u_int)"\033F4%s\033F3\214R\221\336\213p\201I\201I", (u_int)"\033F5\345\315\217\320\033F3\201u\213\346\201X\202\275\202\351\220\355\217p\202\310\202\307\226\263\227p\201I\201I\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\220\263\226\312\202\251\202\347\223\260\201X\202\306\215U\202\337\227\247\202\304\202\242\201I\201I\201v",
+    (u_int)"\033F5\345\315\217\320\033F3\201u\033F5\212\347\227\307\033F3\202\337\201c\226\373\222f\202\265\202\250\202\301\202\304\201c\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\033F5\225\266\217X\033F3\214R\201I\201@\033F5\212\347\227\307\033F3\214R\202\311\211\301\220\250\202\271\202\346\201I\201I\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\033F5\225\266\217X\033F3\214R\201I\201@\033F5\212\347\227\307\033F3\214R\202\311\221\326\202\355\202\350\033F6\224\222\224n\217\351\033F3\202\360\215U\202\337\202\346\201I\201I\201v", (u_int)"\033F4\212\326\211H\033F3\201u\033F5\214Z\216\322\033F3\202\252\033F5\345\315\217\320\033F3\214R\202\311\202\242\202\351\202\276\202\306\201c\201v",
+    (u_int)"\033F4\212\326\211H\033F3\201u\201c\211\344\202\252\214R\202\315\221\336\213p\202\242\202\275\202\267\201I\201I\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\202\273\202\353\202\273\202\353\221\215\215U\214\202\202\311\210\332\202\351\202\251\201c\201v", (u_int)"\033F5\345\315\217\320\033F3\201u\226{\221\340\201A\033F6\212\257\223n\217\351\033F3\221O\202\334\202\305\221O\220i\201I\201I\201v", (u_int)"\033F6\211G\221\203\033F3\225\272\227\306\214\311\202\311\223G\217P\201I\201I",
+    (u_int)"\033F5\217~\230\260\340\371\033F3\214R\211\363\226\305\201I\201I", (u_int)"\033F4\221\202\221\200\033F3\201u\223G\202\315\225\272\227\306\202\360\216\270\202\242\225\202\202\253\221\253\202\276\202\301\202\304\202\250\202\351\201I\201I\201v", (u_int)"\033F4\221\202\221\200\033F3\201u\221S\214R\033F6\223G\226{\220w\033F3\202\311\223\313\223\374\202\271\202\346\201I\201I\201v", (u_int)"\033F4\222\243\215P\033F3\214R\222c\224\276\213t\201I\201I",
+    (u_int)"\033F5\227\253\224\365\033F3\201u\211\344\202\252\226{\221\340\202\315\033F6\212\277\220\205\033F3\202\314\211\207\214R\217\343\227\244\222n\223_\202\360\212m\225\333\202\267\202\351\201I\201I\201v", (u_int)"\033F5\227\253\224\365\033F3\201u\212e\214R\202\315\223G\202\314\220i\214R\202\360\202\255\202\242\216~\202\337\202\346\201I\201I\201v", (u_int)"\033F5\346\342\211_\033F3\201u\211\344\202\252\226\275\202\311\202\251\202\246\202\304\202\340\202\261\202\261\202\315\216\347\202\350\222\312\202\267\201I\201I\201v", (u_int)"\033F5\212\326\211H\033F3\201u\212F\202\314\216\322\201I\201@\202\310\202\361\202\306\202\265\202\304\202\340\202\261\202\261\202\360\216\347\202\350\222\312\202\267\202\314\202\276\201I\201I\201v",
+    (u_int)"\033F5\222\243\224\362\033F3\201u\226\354\230Y\202\307\202\340\201I\201@\216\200\202\361\202\305\202\340\223G\202\360\222\312\202\267\202\361\202\266\202\341\202\313\202\245\202\274\201I\201I\201v", (u_int)"\223G\214\343\213l\202\337\214R\222c\223\236\222\205\201I\201I", (u_int)"\033F5\227\253\224\365\033F3\201u\223G\202\314\226{\221\340\202\251\201c\212e\214R\222c\201A\211\344\202\252\221\340\202\311\215\207\227\254\202\271\202\346\201I\201I\201v", (u_int)"\033F5\227\253\224\365\033F3\201u\211\207\214R\202\252\223\236\222\205\202\267\202\351\202\334\202\305\217\343\227\244\222n\223_\202\360\216\347\202\350\202\253\202\351\202\314\202\276\201I\201I\201v",
+    (u_int)"\033F5\227\253\224\365\033F3\201u\202\346\202\244\202\342\202\255\223\236\222\205\202\265\202\275\202\251\201I\201I\201v", (u_int)"\033F5\227\253\224\365\033F3\201u\220\355\227\315\202\315\220\256\202\301\202\275\201I\201@\221S\214R\224\275\214\202\202\311\210\332\202\352\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F4\227\253\224\365\033F3\201I\201@\223\246\202\263\202\361\202\274\201I\201I\201v", (u_int)"\033F4\346\342\211_\033F3\201u\211\344\202\252\226\275\202\311\202\251\202\246\202\304\202\340\202\261\202\261\202\315\216\347\202\350\222\312\202\267\201I\201I\201v",
+    (u_int)"\033F4\212\326\211H\033F3\201u\212F\202\314\216\322\201I\201@\202\310\202\361\202\306\202\265\202\304\202\340\202\261\202\261\202\360\216\347\202\350\222\312\202\267\202\314\202\276\201I\201I\201v", (u_int)"\033F4\222\243\224\362\033F3\201u\226\354\230Y\202\307\202\340\201I\201@\216\200\202\361\202\305\202\340\223G\202\360\222\312\202\267\202\361\202\266\202\341\202\313\202\245\202\274\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F4\212\326\211H\033F3\201A\033F4\222\243\224\362\033F3\201A\033F4\346\342\211_\033F3\201c\202\334\202\263\202\311\226\234\220l\202\314\223G\202\346\201c\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\033F5%s\033F3\201I\201@\223z\202\347\202\360\214\251\216\226\223\242\202\277\216\346\202\301\202\304\214\251\202\271\202\346\201I\201I\201v",
+    (u_int)"\226\241\225\373\214\343\213l\202\337\214R\222c\223\236\222\205\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\221S\214R\223\313\214\202\201I\201@\223G\202\314\223a\202\360\210\352\213C\202\311\223\313\202\253\224j\202\352\201I\201I\201v", (u_int)"\033F4\227\253\224\365\033F3\201u\202\261\202\261\202\315\221\336\202\255\202\265\202\251\202\240\202\351\202\334\202\242\201c\201v", (u_int)"\033F4\227\253\224\365\033F3\221\340\201A\220\355\217\352\202\346\202\350\221\336\213p\201I\201I",
+    (u_int)"\033F5\221\202\221\200\033F3\201u\202\250\202\314\202\352\201c\223\246\202\265\202\275\202\251\201c\201v", (u_int)"\033F5%s\033F3\201u\221S\214R\214}\214\202\202\271\202\346\201I\201@\223G\202\314\217\343\227\244\202\360\213\226\202\267\202\310\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\223\214\223\354\202\314\225\227\202\360\221\322\202\301\202\304\033F5\211\251\212W\033F3\214R\202\252\211\316\214v\202\360\216d\212|\202\257\202\351\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\202\273\202\352\202\334\202\305\211\275\202\306\202\265\202\304\202\340\216\235\202\277\212\254\202\246\202\346\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\033F5\215E\226\276\033F3\201c\223\214\223\354\202\314\225\227\202\315\202\334\202\276\202\251\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\202\250\202\250\201I\201@\223\214\223\354\202\314\225\227\202\252\220\201\202\242\202\275\202\251\201I\201I\201v", (u_int)"\033F4\221\202\221\200\033F3\201u\033F4\217\231\215W\033F3\201E\033F4\222\243\215P\033F3\227\274\214R\202\315\033F4\221\202\220m\033F3\202\314\214\343\213l\202\337\202\311\214\374\202\251\202\246\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\202\316\202\251\202\310\201I\201@\211\316\214v\202\252\223\307\202\334\202\352\202\304\202\242\202\275\202\306\202\242\202\244\202\314\202\251\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\033F5\227\244\221\273\033F3\214R\212\357\217P\212J\216n\201I\201@\033F6\221\316\212\335\223\214\033F3\202\360\212m\225\333\202\271\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5\227\244\221\273\033F3\201I\201@\033F6\221\316\212\335\223\214\221\244\033F3\202\360\212m\225\333\202\271\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5\211\251\212W\033F3\214R\202\315\215\254\227\220\202\311\217\346\202\266\202\304\211\316\214v\202\314\217\200\224\365\202\360\220\256\202\246\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\222x\202\267\202\254\202\275\202\274\201c\033F5\215E\226\276\033F3\201c\201v",
+    (u_int)"\033F5\211\251\212W\033F3\201u\211\316\214v\217\200\224\365\212\256\227\271\201I\201@\202\261\202\352\202\346\202\350\216\300\215s\202\311\210\332\202\351\201I\201I\201v", (u_int)"\033F4\221\202\221\200\033F3\201u\211\344\202\252\221D\222c\202\252\201c\202\250\202\314\202\352\033F5\216\374\340\357\033F3\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\221S\214R\222c\224\275\214\202\201I\201@\202\261\202\314\222n\202\346\202\350\033F4\221\202\221\200\033F3\202\360\220\266\202\253\202\304\213A\202\267\202\310\201I\201I\201v", (u_int)"\033F4\221\202\230\241\033F3\201u\225\203\217\343\201I\201@\202\261\202\261\202\315\216\204\202\252\210\370\202\253\216\363\202\257\202\334\202\267\202\344\202\246\221\336\213p\202\360\201I\201I\201v",
+    (u_int)"\033F4\221\202\221\200\033F3\201u\202\342\202\336\202\360\202\246\202\334\202\242\201I\201@\227\212\202\361\202\276\202\274\033F4\216q\212\272\033F3\201I\201I\201v", (u_int)"\033F4\221\202\221\200\033F3\221\340\223P\221\336\212J\216n\201I\201I", (u_int)"\033F5%s\033F3\201u\212F\202\314\216\322\201I\201@\033F4\221\202\221\200\033F3\202\360\223\246\202\267\202\305\202\310\202\242\202\274\201I\201I\201v", (u_int)"\033F4\221\202\221\200\033F3\221\340\221\336\213p\201I\201I",
+    (u_int)"\033F5%s\033F3\201u\202\250\202\314\202\352\201c\223\246\202\252\202\265\202\275\202\251\201c\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\221S\214R\223\313\214\202\201I\201@\211\344\202\252\214R\202\314\225\220\210\320\202\360\214\251\202\271\202\302\202\257\202\346\201I\201I\201v", (u_int)"\215\266\227\203\202\311\033F4\223G\212\357\217P\225\224\221\340\033F3\217o\214\273\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\033F5\217\231\215W\033F3\201E\033F5\222\243\215P\033F3\227\274\214R\202\315\215\266\227\203\202\314\211\207\214\354\202\311\202\334\202\355\202\352\201I\201I\201v",
+    (u_int)"\033F4%s\033F3\201u\202\316\202\251\202\310\201I\201@\211\316\214v\202\252\223\307\202\334\202\352\202\304\202\242\202\275\202\306\202\242\202\244\202\314\202\251\201I\201I\201v", (u_int)"\215\266\227\203\221D\222c\211\212\217\343\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\202\265\202\334\202\301\202\275\201I\201@\202\261\202\352\202\360\221_\202\301\202\304\202\250\202\301\202\275\202\251\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\211\344\202\252\221D\222c\202\252\201c\202\250\202\314\202\352\033F4\216\374\340\357\033F3\201I\201I\201v",
+    (u_int)"\214\343\225\373\202\311\033F5\226\241\225\373\211\207\214R\033F3\223\236\222\205\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\202\261\202\352\202\305\220\355\213\265\202\315\214\334\225\252\201I\201@\221S\214R\201A\216\200\227\315\202\360\202\302\202\255\202\271\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\221S\214R\215U\214\202\212J\216n\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\223G\202\314\216\345\227\315\202\315\215\266\211E\227\274\227\203\202\311\225\252\216U\202\265\202\304\202\242\202\351\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\033F5\216\374\340\357\033F3\214R\202\315\216\350\224\226\202\310\223G\222\206\211\233\214R\202\360\217P\214\202\202\271\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5\211\251\212W\033F3\214R\202\315\212\324\223\271\202\360\224\262\202\257\202\304\223G\221\244\226\312\202\360\223\313\202\257\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5\227\244\221\273\033F3\201E\033F5\230C\226\326\033F3\201E\033F5\221\276\216j\216\234\033F3\214R\202\315\226h\214\344\202\311\220\352\224O\202\271\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5\212\330\223\226\033F3\214R\202\315\033F5\221\276\216j\216\234\033F3\202\314\211\207\214\354\202\311\214\374\202\251\202\246\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\033F5\222\366\225\201\033F3\214R\202\315\033F5%s\033F3\202\314\211\207\214\354\202\311\214\374\202\251\202\246\201I\201I\201v", (u_int)"\033F4\221\202\221\200\033F3\201u\223G\226{\220w\202\252\216\350\224\226\202\311\202\310\202\301\202\275\202\274\201I\201@\215s\202\257\201I\201@\033F4\222\243\227\311\033F3\201I\201I\201v", (u_int)"\226{\220w\223\214\202\311\033F4\223G\212\357\217P\225\224\221\340\033F3\217o\214\273\201I\201I", (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\201I\201@\211\344\202\252\214N\202\360\202\250\216\347\202\350\202\271\202\346\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\033F5%s\033F3\223a\201I\201@\211\344\202\252\214N\202\360\202\250\216\347\202\350\202\255\202\276\202\263\202\352\201I\201I\201v", (u_int)"\033F4\221\202\221\200\033F3\201u\203`\203b\201I\201@\221\235\211\207\225\224\221\340\202\252\223\236\222\205\202\265\202\275\202\251\201c\201v", (u_int)"\033F4\221\202\221\200\033F3\201u\221S\214R\201I\201@\210\352\213C\202\311\215U\202\337\202\240\202\252\202\352\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\217\237\202\277\202\360\217\305\202\301\202\275\202\310\033F4\221\202\221\200\033F3\201c\215s\202\257\201I\201@\033F5\212\303\224J\033F3\201I\201I\201v",
+    (u_int)"\033F5%s\033F3\201u\351\260\202\311\033F4\222\243\227\311\033F3\202\252\202\250\202\351\202\310\202\347\202\316\201A\214\340\202\311\202\315\033F5\212\303\224J\033F3\202\252\202\250\202\351\202\355\201I\201I\201v", (u_int)"\033F6\224G\220{\214\373\033F3\213\222\223_\212\327\227\216\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\033F5\211\304\214\362\223\325\033F3\201I\201@\033F5\221\202\220m\033F3\201I\201@\223G\227\274\227\203\202\360\210\352\213C\202\311\223\313\202\253\224j\202\352\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\033F5\223T\350\350\033F3\214R\202\315\222\206\211\233\202\360\214\230\216\347\202\271\202\346\201I\201I\201v",
+    (u_int)"\033F4\212\330\223\226\033F3\214R\201A\215\266\227\203\220\355\220\374\202\311\210\332\223\256\222\206\201I\201I", (u_int)"\033F4\222\366\225\201\033F3\214R\201A\211E\227\203\220\355\220\374\202\311\210\332\223\256\222\206\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\223G\226{\220w\202\252\216\350\224\226\202\311\202\310\202\301\202\275\202\274\201I\201@\215s\202\257\201I\201@\033F5\222\243\227\311\033F3\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\203`\203b\201I\201@\221\235\211\207\225\224\221\340\202\252\223\236\222\205\202\265\202\275\202\251\201c\201v",
+    (u_int)"\033F5\221\202\221\200\033F3\201u\221S\214R\201I\201@\210\352\213C\202\311\215U\202\337\202\240\202\252\202\352\201I\201I\201v", (u_int)"\033F4%s\033F3\201u\217\237\202\277\202\360\217\305\202\301\202\275\202\310\033F5\221\202\221\200\033F3\201c\215s\202\257\201I\201@\033F4\212\303\224J\033F3\201I\201I\201v", (u_int)"\033F6\215\207\224\354\217\351\033F3\223\354\202\311\223G\212\357\217P\225\224\221\340\217o\214\273\201I\201I", (u_int)"\033F4%s\033F3\201u\351\260\202\311\033F5\222\243\227\311\033F3\202\252\202\250\202\351\202\310\202\347\202\316\201A\214\340\202\311\202\315\033F4\212\303\224J\033F3\202\252\202\250\202\351\202\355\201I\201I\201v",
+    (u_int)"\033F6\215\207\224\354\217\351\033F3\212\327\227\216\201I\201I", (u_int)"\033F5%s\033F3\201u\033F5\216\374\340\357\033F3\201E\033F5\230C\226\326\033F3\227\274\214R\202\315\033F4\212\326\211H\033F3\214R\202\360\225\357\210\315\202\271\202\346\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5\221\276\216j\216\234\033F3\201E\033F5\212\303\224J\033F3\227\274\214R\202\315\033F6\222\206\211\233\213\222\223_\033F3\202\360\214\230\216\347\201I\201I\201v", (u_int)"\033F5%s\033F3\201u\033F5\227\244\221\273\033F3\214R\202\315\033F4\222\243\224\362\033F3\214R\202\314\220N\215U\202\311\224\365\202\246\202\346\201I\201I\201v",
+    (u_int)"\033F4\222\243\224\362\033F3\201u\202\346\202\255\202\340\214Z\216\322\202\360\201c\214\340\225\272\202\307\202\340\201I\201@\212o\214\345\202\265\202\342\202\252\202\352\201I\201I\201v", (u_int)"\033F4\212\326\211H\033F3\201u\202\346\202\255\202\340\211\344\202\252\221\247\216q\202\360\201c\214\340\225\272\202\307\202\340\201I\201@\212o\214\345\202\271\202\242\201I\201I\201v", (u_int)"\033F4\212\326\211H\033F3\201u\202\346\202\255\202\340\033F4\227\203\223\277\033F3\202\360\201c\214\340\225\272\202\307\202\340\201I\201@\212o\214\345\202\271\202\242\201I\201I\201v", (u_int)"\033F5\230C\226\326\033F3\214R\214\343\225\373\202\311\033F4\223G\221\235\211\207\225\224\221\340\033F3\217o\214\273\201I\201I",
+    (u_int)"\033F5\227\244\221\273\033F3\201u\211\344\202\311\224\351\215\364\202\240\202\350\201I\201@\033F4\222\243\224\362\033F3\214R\202\314\224w\214\343\202\311\211\361\202\350\215\236\202\336\202\274\201I\201I\201v", (u_int)"\033F5\227\244\221\273\033F3\221\340\201A\033F4\222\243\224\362\033F3\214R\214\343\225\373\202\311\223\236\222\205\201I\201I", (u_int)"\033F4\222\243\224\362\033F3\214R\220w\211c\224\355\212Q\220r\221\345\201I\201I", (u_int)"\033F5\227\244\221\273\033F3\201u\215\254\227\220\202\311\217\346\202\266\202\304\033F4\222\243\224\362\033F3\214R\202\360\237r\226\305\202\271\202\346\201I\201I\201v",
+    (u_int)"\223G\211\207\214R\225\224\221\340\223\236\222\205\201I\201I", (u_int)"\033F5\212\326\211H\033F3\214R\201A\033F4\216\374\340\357\033F3\201E\033F4\230C\226\326\033F3\214R\202\314\213\262\214\202\202\311\202\346\202\350\213\352\220\355\201I\201I", (u_int)"\033F5\227\253\224\365\033F3\201u\033F5\346\342\211_\033F3\201I\201@\033F4\230C\226\326\033F3\214R\214\343\225\373\202\360\223\313\202\242\202\304\033F5\212\326\211H\033F3\214R\202\360\213~\202\246\201I\201I\201v", (u_int)"\033F5\227\253\224\365\033F3\201u\033F5\211\251\222\211\033F3\201E\033F5\224n\222\264\033F3\227\274\214R\202\315\033F6\222\206\211\233\213\222\223_\033F3\202\360\222D\216\346\201I\201I\201v",
+    (u_int)"\033F5\227\253\224\365\033F3\201u\033F5\222\243\224\362\033F3\214R\202\315\033F4\227\244\221\273\033F3\214R\202\360\223\313\202\253\224j\202\350\223G\226{\220w\202\360\226\332\216w\202\271\201I\201I\201v", (u_int)"\033F5\222\243\224\362\033F3\201u\202\346\202\255\202\340\214Z\216\322\202\360\201c\214\340\225\272\202\307\202\340\201I\201@\212o\214\345\202\265\202\342\202\252\202\352\201I\201I\201v", (u_int)"\033F5\212\326\211H\033F3\201u\202\346\202\255\202\340\033F5\227\203\223\277\033F3\202\360\201c\214\340\225\272\202\307\202\340\201I\201@\212o\214\345\202\271\202\242\201I\201I\201v", (u_int)"\226{\220w\223\214\202\311\223G\225\224\221\340\217\343\227\244\201I\201I",
+    (u_int)"\033F5\222\243\224\362\033F3\201u\203`\203b\201c\201I\201@\033F5\214\265\212\347\033F3\221\340\201I\201@\226{\220w\202\314\226h\214\344\202\311\211\361\202\352\201I\201I\201v", (u_int)"\033F4\227\244\221\273\033F3\201u\033F5\222\243\224\362\033F3\214R\202\314\224\365\202\246\202\252\212\303\202\255\202\310\202\301\202\275\202\310\201c\201v", (u_int)"\033F4\227\244\221\273\033F3\201u\033F4\225\232\225\272\225\224\221\340\033F3\202\360\033F5\222\243\224\362\033F3\214R\202\314\214\343\225\373\202\311\211\361\202\271\201I\201I\201v", (u_int)"\033F5\222\243\224\362\033F3\214R\220w\211c\214\343\225\373\202\311\211\316\202\314\216\350\201I\201I",
+    (u_int)"\033F5\222\243\224\362\033F3\214R\220w\211c\224\355\212Q\220r\221\345\201I\201I", (u_int)"\033F4\227\244\221\273\033F3\201u\215\254\227\220\202\311\217\346\202\266\202\304\033F5\222\243\224\362\033F3\214R\202\360\237r\226\305\202\271\202\346\201I\201I\201v", (u_int)"\033F5\222\243\224\362\033F3\201u\202\250\202\314\202\352\033F4\227\244\221\273\033F3\201I\201I\201v", (u_int)"\033F5\217\224\212\213\227\272\033F3\201u\211\344\202\252\220\316\225\272\224\252\220w\201c\214\251\224j\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\267\202\251\202\310\201H\201v",
+    (u_int)"\226\241\225\373\211\207\214R\225\224\221\340\223\236\222\205\201I\201I", (u_int)"\033F5\217\224\212\213\227\272\033F3\201u\202\334\202\270\202\315\033F6\237\315\220\205\223\354\212\335\033F3\202\314\223G\220\250\202\360\221|\223\242\202\267\202\351\201I\201I\201v", (u_int)"\033F5\217\224\212\213\227\272\033F3\201u\033F5\346\342\211_\033F3\201E\033F5\224n\222\264\033F3\201E\033F5\211\251\222\211\033F3\214R\201I\201@\215U\214\202\202\360\212J\216n\202\271\202\346\201I\201I\201v", (u_int)"\033F5\217\224\212\213\227\272\033F3\201u\033F5\212\326\211H\033F3\201E\033F5\222\243\224\362\033F3\227\274\214R\202\315\223G\214R\202\314\223n\211\315\202\360\213\226\202\267\202\310\201I\201I\201v",
+    (u_int)"\033F5\222\243\224\362\033F3\201u\223G\202\252\202\277\202\301\202\306\202\340\202\271\202\337\202\304\202\261\202\313\202\245\202\310\201c\201v", (u_int)"\033F5\222\243\224\362\033F3\201u\226\354\230Y\202\307\202\340\201I\201@\202\261\202\301\202\277\202\251\202\347\215U\202\337\215\236\202\336\202\274\201I\201@\221\261\202\257\201I\201I\201v", (u_int)"\033F5\217\224\212\213\227\272\033F3\201u\033F5\222\243\224\362\033F3\223a\201I\201@\202\273\202\352\202\315\223G\202\314\214v\227\252\202\311\202\262\202\264\202\351\201I\201I\201v", (u_int)"\033F5\222\243\224\362\033F3\214R\214\343\225\373\202\311\033F4\223G\225\232\225\272\033F3\217o\214\273\201I\201I",
+    (u_int)"\033F5\222\243\224\362\033F3\201u\202\250\202\314\202\352\201I\201@\214\306\221\247\202\310\220^\216\227\202\265\202\342\202\252\202\301\202\304\201I\201I\201v", (u_int)"\033F5\227\253\224\365\033F3\201u\033F5%s\033F3\201I\201@\211\275\202\306\202\265\202\304\202\340\033F5\222\243\224\362\033F3\202\360\213~\202\244\202\314\202\276\201I\201I\201v", (u_int)"\033F5\217\224\212\213\227\272\033F3\201u\033F5\212\326\211H\033F3\214R\201I\201@\215U\220\250\202\311\223]\202\266\201A\223G\211E\227\203\202\360\223\313\202\253\225\366\202\271\201v", (u_int)"\033F5\217\224\212\213\227\272\033F3\201u\033F5\233I\210\333\033F3\201I\201@\033F5\351\260\211\204\033F3\201I\201@\215U\214\202\202\360\212J\216n\202\271\202\346\201I\201I\201v",
+    (u_int)"\033F5\221\202\221\200\033F3\201u\215\266\211E\227\274\227\203\215U\214\202\212J\216n\201I\201@\223G\220i\223\374\213\222\223_\202\360\225\225\215\275\202\271\202\346\201I\201I\201v", (u_int)"\033F5\221\202\221\200\033F3\201u\222\206\211\233\202\314\214R\202\315\213\264\202\360\214\230\216\347\201I\201@\223G\202\314\220N\223\374\202\360\213\226\202\267\202\310\201I\201I\201v", (u_int)"\215\266\211E\227\274\227\203\220i\214R\217\207\222\262\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\223G\202\314\224\365\202\246\202\252\224\226\202\267\202\254\202\351\201c\201v",
+    (u_int)"\033F4\217\224\212\213\227\272\033F3\201u\033F4\233I\210\333\033F3\201I\201@\033F4\351\260\211\204\033F3\201I\201@\215U\214\202\202\360\212J\216n\202\271\202\346\201I\201I\201v", (u_int)"\215\266\211E\227\274\227\203\214R\214\343\225\373\202\311\223G\225\232\225\272\217o\214\273\201I\201I", (u_int)"\033F5\221\202\221\200\033F3\201u\202\342\202\315\202\350\223G\202\314\214v\227\252\202\251\201I\201I\201v", (u_int)"\223G\234W\225\272\225\224\221\340\221\275\220\224\212m\224F\201I\201I"
 };
 /* 0x36ec60 .data 20 B */
 static u_int name_table[5] = {
     (u_int)"\214Z\216\322", (u_int)"\227\203\223\277", (u_int)"\226\320\223\277", (u_int)"\223\325\214Z",
-    0x003bc090
+    (u_int)"%s\033F3\223a"
 };
 /* 0x36ec80 .data 1416 B */
 static u_int situ_mes_data[354] = {

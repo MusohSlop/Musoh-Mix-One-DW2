@@ -34,6 +34,8 @@ static u_int seVol[9];
 static u_int gBgmReq[4];
 static u_int briefingVoiceIndex[8];
 static u_int msSeIdTable[3];
+static u_int sym_batch_189[22] __asm__("batch.189");
+static u_int sym_batch_211[8] __asm__("batch.211");
 static u_int pSeName[1];
 static u_int pBgmName[1];
 extern u_int g_bgmLocation[1];
@@ -48,6 +50,11 @@ static u_int uSndBatchCnt[1];
 static u_int stageNo[1];
 static u_int selectPlayer[1];
 static u_char seAreaNo[1];
+static u_int sym_timer_320[1] __asm__("timer.320");
+static u_char sym_vol_330[1] __asm__("vol.330");
+static u_char sym_volMax_331[1] __asm__("volMax.331");
+static u_int sym_cnt_332[1] __asm__("cnt.332");
+static u_int sym_fadeInFlag_333[1] __asm__("fadeInFlag.333");
 static u_char pIOPbuffer[4];
 static u_char fadeBgmFlag[4];
 static u_char fadeBgmNo[4];
@@ -315,8 +322,20 @@ static u_int briefingVoiceIndex[8] = {
 static u_int msSeIdTable[3] = {
     0
 };
-/* batch.189 (.data, 88 B at 0x36e830): function-local static, defined by its function source */
-/* batch.211 (.data, 32 B at 0x36e888): function-local static, defined by its function source */
+/* 0x36e830 .data 88 B, size from next symbol */
+static u_int sym_batch_189[22] __asm__("batch.189") = {
+    0x000a0004, 0x00000080, 0x1d000003, 0x001fffff,
+    0x1d010003, 0x0001ffff, 0x08000001, 0x00000f00,
+    0x08010001, 0x00000f0c, 0x0d810001, 0x00007fff,
+    0x0e810001, 0x00007fff, 0x0f800001, 0x00000000,
+    0x10800001, 0x00000000, 0x0f810001, 0x00000000,
+    0x10810001
+};
+/* 0x36e888 .data 32 B */
+static u_int sym_batch_211[8] __asm__("batch.211") = {
+    0x09800001, 0x00003fff, 0x0a800001, 0x00003fff,
+    0x09810001, 0x00000000, 0x0a810001
+};
 /* 0x3bc048 .sdata 4 B */
 static u_int pSeName[1] = {
     (u_int)"\\LINKDATA.BNS;1"
@@ -373,11 +392,26 @@ static u_int selectPlayer[1] = {
 static u_char seAreaNo[1] = {
     0xff
 };
-/* timer.320 (.sdata, 4 B at 0x3bc080): function-local static, defined by its function source */
-/* vol.330 (.sdata, 1 B at 0x3bc084): function-local static, defined by its function source */
-/* volMax.331 (.sdata, 1 B at 0x3bc085): function-local static, defined by its function source */
-/* cnt.332 (.sdata, 4 B at 0x3bc088): function-local static, defined by its function source */
-/* fadeInFlag.333 (.sdata, 4 B at 0x3bc08c): function-local static, defined by its function source */
+/* 0x3bc080 .sdata 4 B */
+static u_int sym_timer_320[1] __asm__("timer.320") = {
+    0
+};
+/* 0x3bc084 .sdata 1 B */
+static u_char sym_vol_330[1] __asm__("vol.330") = {
+    0x00
+};
+/* 0x3bc085 .sdata 1 B */
+static u_char sym_volMax_331[1] __asm__("volMax.331") = {
+    0x60
+};
+/* 0x3bc088 .sdata 4 B */
+static u_int sym_cnt_332[1] __asm__("cnt.332") = {
+    0
+};
+/* 0x3bc08c .sdata 4 B */
+static u_int sym_fadeInFlag_333[1] __asm__("fadeInFlag.333") = {
+    0
+};
 /* 0x3bce3c .sbss 4 B, size from next symbol */
 static u_char pIOPbuffer[4];
 /* 0x3bce40 .sbss 4 B, size from next symbol */

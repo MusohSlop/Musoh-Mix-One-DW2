@@ -10,6 +10,7 @@ extern u_int VGT_TAG[4];
 extern u_int grd_rgb[48];
 extern u_int seat_rgb[48];
 static u_int seat_rgb2[48];
+static u_int sym_abcd_444[32] __asm__("abcd.444");
 static u_char KanjiFont[4];
 static u_char kc[126672];
 static u_char tmpno[1024];
@@ -67,7 +68,15 @@ static u_int seat_rgb2[48] = {
     0x00000000, 0x00000080, 0x00000000, 0x00000080,
     0x00000080, 0x00000080, 0x00000080, 0x00000080
 };
-/* abcd.444 (.data, 128 B at 0x36c990): function-local static, defined by its function source */
+/* 0x36c990 .data 128 B */
+static u_int sym_abcd_444[32] __asm__("abcd.444") = {
+    [10] = 0x00000002, 0x00000000, 0x00000000, 0x00000000,
+    0x00000001, 0x00000000, 0x00000000, 0x00000000,
+    0x00000001, 0x00000000, 0x00000000, 0x00000000,
+    0x00000001, 0x00000000, 0x00000002, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000001
+};
 /* msk.451 (.data, 64 B at 0x36ca10): function-local static, defined by its function source */
 /* 0x3bce38 .sbss 4 B, size from next symbol */
 static u_char KanjiFont[4];

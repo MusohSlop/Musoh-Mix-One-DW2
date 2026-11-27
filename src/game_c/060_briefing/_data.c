@@ -14,55 +14,6 @@ typedef unsigned char u_char;
  *   bf_j_xy+0x30: pointer to static unit_buff of 017_minimap.c (+0x10078)
  *   bf_j_xy+0x3c: pointer to static unit_buff of 017_minimap.c (+0x10078)
  *   bf_mj_xy+0x6c: pointer to static _arsStgEfctBuff of 063_evefcty.c (+0x8cc8)
- *   bf_guntaiC+0x0: pointer 0x3af070 into anonymous .rodata
- *   bf_guntaiC+0x4: pointer 0x3af060 into anonymous .rodata
- *   bf_guntaiC+0x8: pointer 0x3af050 into anonymous .rodata
- *   bf_guntaiC+0xc: pointer 0x3af040 into anonymous .rodata
- *   bf_guntaiC+0x10: pointer 0x3af030 into anonymous .rodata
- *   bf_guntaiC+0x14: pointer 0x3af020 into anonymous .rodata
- *   bf_guntaiC+0x18: pointer 0x3af010 into anonymous .rodata
- *   bf_guntaiC+0x1c: pointer 0x3af030 into anonymous .rodata
- *   bf_guntaiC+0x20: pointer 0x3af000 into anonymous .rodata
- *   bf_guntaiC+0x24: pointer 0x3af030 into anonymous .rodata
- *   bf_guntaiC+0x28: pointer 0x3af000 into anonymous .rodata
- *   bf_guntaiC+0x2c: pointer 0x3af030 into anonymous .rodata
- *   bf_guntaiC+0x30: pointer 0x3af000 into anonymous .rodata
- *   bf_guntaiC+0x34: pointer 0x3af010 into anonymous .rodata
- *   bf_guntaiC+0x38: pointer 0x3af010 into anonymous .rodata
- *   bf_guntaiC+0x3c: pointer 0x3af030 into anonymous .rodata
- *   bf_shohai+0x4: pointer 0x3b1778 into anonymous .rodata
- *   bf_shohai+0xc: pointer 0x3b1750 into anonymous .rodata
- *   bf_shohai+0x18: pointer 0x3b1738 into anonymous .rodata
- *   bf_shohai+0x20: pointer 0x3b1720 into anonymous .rodata
- *   bf_shohai+0x2c: pointer 0x3b1708 into anonymous .rodata
- *   bf_shohai+0x34: pointer 0x3b16f0 into anonymous .rodata
- *   bf_shohai+0x40: pointer 0x3b16d8 into anonymous .rodata
- *   bf_shohai+0x48: pointer 0x3b16c0 into anonymous .rodata
- *   bf_shohai+0x54: pointer 0x3b16d8 into anonymous .rodata
- *   bf_shohai+0x5c: pointer 0x3b16a8 into anonymous .rodata
- *   bf_shohai+0x68: pointer 0x3b1690 into anonymous .rodata
- *   bf_shohai+0x70: pointer 0x3b16f0 into anonymous .rodata
- *   bf_shohai+0x7c: pointer 0x3b1690 into anonymous .rodata
- *   bf_shohai+0x84: pointer 0x3b1678 into anonymous .rodata
- *   bf_shohai+0x90: pointer 0x3b1660 into anonymous .rodata
- *   bf_shohai+0x98: pointer 0x3b1630 into anonymous .rodata
- *   bf_shohai+0xa4: pointer 0x3b1690 into anonymous .rodata
- *   bf_shohai+0xac: pointer 0x3b1618 into anonymous .rodata
- *   bf_shohai+0xb8: pointer 0x3b1600 into anonymous .rodata
- *   bf_shohai+0xc0: pointer 0x3b16a8 into anonymous .rodata
- *   bf_shohai+0xcc: pointer 0x3b1690 into anonymous .rodata
- *   bf_shohai+0xd4: pointer 0x3b1618 into anonymous .rodata
- *   bf_shohai+0xe0: pointer 0x3b1600 into anonymous .rodata
- *   bf_shohai+0xe8: pointer 0x3b16a8 into anonymous .rodata
- *   bf_shohai+0xf4: pointer 0x3b1660 into anonymous .rodata
- *   bf_shohai+0xfc: pointer 0x3b1618 into anonymous .rodata
- *   bf_shohai+0x108: pointer 0x3b1600 into anonymous .rodata
- *   bf_shohai+0x110: pointer 0x3b1678 into anonymous .rodata
- *   bf_shohai+0x11c: pointer 0x3b1690 into anonymous .rodata
- *   bf_shohai+0x124: pointer 0x3b1678 into anonymous .rodata
- *   bf_shohai+0x130: pointer 0x3b1660 into anonymous .rodata
- *   bf_shohai+0x138: pointer 0x3b16a8 into anonymous .rodata
- *   bf_guntai_sonkenC+0x0: pointer 0x3af080 into anonymous .rodata
  */
 
 extern u_char CalcPolyCamera[];
@@ -129,6 +80,7 @@ static u_int now_loading_moji[1];
 static u_int brbuf[1];
 static u_int sonkenJr_str[1];
 static u_int sonkenPp_str[1];
+static u_char sym_counter_345[4] __asm__("counter.345");
 static u_char selgifcnt[4];
 
 /* 0x3770e0 .data 32 B */
@@ -308,10 +260,10 @@ const u_int bf_guntai[16] = {
 };
 /* 0x3aefc0 .rodata 64 B */
 const u_int bf_guntaiC[16] = {
-    0x003af070, 0x003af060, 0x003af050, 0x003af040,
-    0x003af030, 0x003af020, 0x003af010, 0x003af030,
-    0x003af000, 0x003af030, 0x003af000, 0x003af030,
-    0x003af000, 0x003af010, 0x003af010, 0x003af030
+    (u_int)"\223\242\224\260\033F3\214R", (u_int)"\211\251\213\320\033F3\223}", (u_int)"\230A\215\207\033F3\214R", (u_int)"\223\237\221\354\033F3\214R",
+    (u_int)"\221\202\221\200\033F3\214R", (u_int)"\345\315\217\320\033F3\214R", (u_int)"\227\253\224\365\033F3\214R", (u_int)"\221\202\221\200\033F3\214R",
+    (u_int)"\221\267\214\240\033F3\214R", (u_int)"\221\202\221\200\033F3\214R", (u_int)"\221\267\214\240\033F3\214R", (u_int)"\221\202\221\200\033F3\214R",
+    (u_int)"\221\267\214\240\033F3\214R", (u_int)"\227\253\224\365\033F3\214R", (u_int)"\227\253\224\365\033F3\214R", (u_int)"\221\202\221\200\033F3\214R"
 };
 /* 0x3af090 .rodata 24 B */
 static const u_int bf_menu0[6] = {
@@ -449,26 +401,26 @@ static const u_int bf_jikan_moji[4] = {
 };
 /* 0x3b14c0 .rodata 320 B */
 static const u_int bf_shohai[80] = {
-    (u_int)"\217\237\227\230\217\360\214\217", 0x003b1778, (u_int)"\224s\226k\217\360\214\217", 0x003b1750,
-    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1738, (u_int)"\224s\226k\217\360\214\217",
-    0x003b1720, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1708,
-    (u_int)"\224s\226k\217\360\214\217", 0x003b16f0, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
-    0x003b16d8, (u_int)"\224s\226k\217\360\214\217", 0x003b16c0, (u_int)"EOF",
-    (u_int)"\217\237\227\230\217\360\214\217", 0x003b16d8, (u_int)"\224s\226k\217\360\214\217", 0x003b16a8,
-    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1690, (u_int)"\224s\226k\217\360\214\217",
-    0x003b16f0, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1690,
-    (u_int)"\224s\226k\217\360\214\217", 0x003b1678, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
-    0x003b1660, (u_int)"\224s\226k\217\360\214\217", 0x003b1630, (u_int)"EOF",
-    (u_int)"\217\237\227\230\217\360\214\217", 0x003b1690, (u_int)"\224s\226k\217\360\214\217", 0x003b1618,
-    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1600, (u_int)"\224s\226k\217\360\214\217",
-    0x003b16a8, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1690,
-    (u_int)"\224s\226k\217\360\214\217", 0x003b1618, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
-    0x003b1600, (u_int)"\224s\226k\217\360\214\217", 0x003b16a8, (u_int)"EOF",
-    (u_int)"\217\237\227\230\217\360\214\217", 0x003b1660, (u_int)"\224s\226k\217\360\214\217", 0x003b1618,
-    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1600, (u_int)"\224s\226k\217\360\214\217",
-    0x003b1678, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", 0x003b1690,
-    (u_int)"\224s\226k\217\360\214\217", 0x003b1678, (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
-    0x003b1660, (u_int)"\224s\226k\217\360\214\217", 0x003b16a8, (u_int)"EOF"
+    (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\222\243\212p\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\211\275\220i\033FF\202\314\224s\226k",
+    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\211\275\220i\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217",
+    (u_int)"\033F5\222\243\212p\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\223\237\221\354\033FF\202\314\224s\226k",
+    (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\345\315\217\320\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
+    (u_int)"\033F4\345\315\217\320\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\223\237\221\354\033FF\202\314\224s\226k", (u_int)"EOF",
+    (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\345\315\217\320\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\221\202\221\200\033FF\202\314\224s\226k",
+    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\221\202\221\200\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217",
+    (u_int)"\033F5\345\315\217\320\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\221\202\221\200\033FF\202\314\224s\226k",
+    (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\227\253\224\365\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
+    (u_int)"\033F4\227\253\224\365\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F4\227\253\224\365\033FF\202\314\221\336\213p\201A\213y\202\321\201A\033F5\221\202\221\200\033FF\202\314\224s\226k", (u_int)"EOF",
+    (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\221\202\221\200\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\221\267\214\240\033FF\202\314\224s\226k",
+    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\221\267\214\240\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217",
+    (u_int)"\033F5\221\202\221\200\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\221\202\221\200\033FF\202\314\224s\226k",
+    (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\221\267\214\240\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
+    (u_int)"\033F4\221\267\214\240\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\221\202\221\200\033FF\202\314\224s\226k", (u_int)"EOF",
+    (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\227\253\224\365\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\221\267\214\240\033FF\202\314\224s\226k",
+    (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\221\267\214\240\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217",
+    (u_int)"\033F5\227\253\224\365\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217", (u_int)"\033F4\221\202\221\200\033FF\202\314\224s\226k",
+    (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\227\253\224\365\033FF\202\314\224s\226k", (u_int)"EOF", (u_int)"\217\237\227\230\217\360\214\217",
+    (u_int)"\033F4\227\253\224\365\033FF\202\314\224s\226k", (u_int)"\224s\226k\217\360\214\217", (u_int)"\033F5\221\202\221\200\033FF\202\314\224s\226k", (u_int)"EOF"
 };
 /* 0x3b17a0 .rodata 16 B */
 static const u_int bf_moji[4] = {
@@ -490,7 +442,7 @@ u_int bf_guntai_sonken[1] = {
 };
 /* 0x3bc270 .sdata 4 B */
 u_int bf_guntai_sonkenC[1] = {
-    0x003af080
+    (u_int)"\221\267\214\230\033F3\214R"
 };
 /* 0x3bc280 .sdata 8 B */
 u_int bf_team[2] = {
@@ -516,6 +468,7 @@ static u_int sonkenJr_str[1] = {
 static u_int sonkenPp_str[1] = {
     (u_int)"\221\267\214\230"
 };
-/* counter.345 (.sbss, 4 B at 0x3bce98): function-local static, defined by its function source */
+/* 0x3bce98 .sbss 4 B, size from next symbol */
+static u_char sym_counter_345[4] __asm__("counter.345");
 /* 0x3bce9c .sbss 4 B, size from next symbol */
 static u_char selgifcnt[4];

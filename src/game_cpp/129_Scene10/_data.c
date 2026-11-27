@@ -6,9 +6,13 @@ typedef unsigned char u_char;
 
 
 static u_int _nScaleNum[1];
+static u_int sym_nLastWait_1635[1] __asm__("nLastWait.1635");
 
 /* 0x3bc944 .sdata 4 B */
 static u_int _nScaleNum[1] = {
     0
 };
-/* nLastWait.1635 (.sdata, 4 B at 0x3bc948): function-local static, defined by its function source */
+/* 0x3bc948 .sdata 4 B */
+static u_int sym_nLastWait_1635[1] __asm__("nLastWait.1635") = {
+    0
+};

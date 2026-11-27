@@ -94,7 +94,8 @@ def check(src, region, out, sidecar=None):
     tu = meta['tu']
     img = data_units.Image(data_units.region_paths(region)[0])
     inv = load_inventory(region)
-    mine = [r for r in inv if r['tu'] == tu and not r['function_static'] and r['section'] in data_units.SECTIONS]
+    # File-scope data, plus function statics that a data source may define (data_units.defined_here).
+    mine = [r for r in inv if r['tu'] == tu and not r.get('compiler_generated') and r['section'] in data_units.SECTIONS]
     by_name = {}
     for r in mine:
         if r['name'] in by_name and by_name[r['name']]['address'] != r['address']:
@@ -171,6 +172,7 @@ def check(src, region, out, sidecar=None):
         else:
             data = bytearray(obj.section_bytes(s['section'])[s['value']:s['value'] + s['size']])
         anon = []
+        words = []
         for off, kind, rsym, add in relocs.get(s['section'], []) if sec != 'COMMON' else []:
             if not s['value'] <= off < s['value'] + s['size']:
                 continue
@@ -194,14 +196,19 @@ def check(src, region, out, sidecar=None):
                 if have != want:
                     entry.update(status='MISMATCH', reason=f'anonymous piece at +{local:#x} differs from original {value:#x}')
                     break
-                anon.append(dict(address=hex(value), size=len(want), section=section_name(obj, psec)))
+                anon.append(dict(address=hex(value), size=len(want), section=section_name(obj, psec),
+                                 object_section_index=psec, object_offset=poff))
             struct.pack_into('<I', data, local, value & 0xffffffff)
+            words.append([local, value & 0xffffffff])
         if 'status' in entry:
             results.append(entry)
             continue
         want = img.read(addr, s['size'])
         if bytes(data) == want:
             entry['status'] = 'MATCH'
+            # Source of the proven bytes, for the data link stage (tools/link_build.py --data).
+            entry.update(object_section_index=None if nobits else s['section'], object_offset=s['value'],
+                         nobits=nobits, resolved_words=words)
             covered.append((addr, s['size'], o['section']))
             covered += [(int(p['address'], 16), p['size'], p['section']) for p in anon]
             if anon:
@@ -211,9 +218,9 @@ def check(src, region, out, sidecar=None):
             entry.update(status='MISMATCH', first_difference=hex(i))
         results.append(entry)
     missing = [dict(symbol=r['name'], address=r['address'], size=r['size'], section=r['section'])
-               for r in mine if r['name'] not in placed]
+               for r in mine if r['name'] not in placed and (not r['function_static'] or r.get('orphan_static'))]
     ok = not problems and all(r['status'] == 'MATCH' for r in results)
-    report = dict(source=str(src.relative_to(ROOT)).replace('\\', '/'), tu=tu, region=region,
+    report = dict(source=str(src.relative_to(ROOT)).replace('\\', '/'), tu=tu, region=region, object=str(obj_path),
                   status='MATCH' if ok else 'MISMATCH', symbols=results, problems=problems, missing=missing,
                   covered=[dict(address=hex(a), size=n, section=sec) for a, n, sec in sorted(set(covered))])
     return report

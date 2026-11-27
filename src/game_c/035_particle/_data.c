@@ -6,12 +6,16 @@ typedef unsigned char u_char;
 
 
 extern u_int PARTENVSET_TAG[4];
+static u_int sym_upVector_201[4] __asm__("upVector.201");
 static u_char part_convP[80];
 
 /* 0x3675d0 .data 16 B */
 u_int PARTENVSET_TAG[4] = {
     0x00008009, 0x10000000, 0x0000000e
 };
-/* upVector.201 (.data, 16 B at 0x3675e0): function-local static, defined by its function source */
+/* 0x3675e0 .data 16 B */
+static u_int sym_upVector_201[4] __asm__("upVector.201") = {
+    0x00000000, 0xbf800000, 0x00000000, 0x3f800000
+};
 /* 0x403570 .bss 80 B, size from next symbol */
 static u_char part_convP[80];

@@ -5,6 +5,7 @@ typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
+static u_int sym_data_429[6] __asm__("data.429");
 static u_int od_man[168];
 static u_int chrsel_udlr[112];
 static const u_int MODEL2FTX_TABLE[87];
@@ -15,9 +16,15 @@ static u_int OP_MODEL_MAX_WEAPON_NUM[1];
 static u_int OP_MODEL_MAX_HORSE_NUM[1];
 static u_int OP_MODEL_MAX_STAGE_NUM[1];
 static u_int OP_MODEL_MAX_ETC_NUM[1];
+static u_char sym_name_437[8] __asm__("name.437");
 static u_char ocp[4];
+static u_char sym_msg_436[256] __asm__("msg.436");
 
-/* data.429 (.data, 24 B at 0x3708e0): function-local static, defined by its function source */
+/* 0x3708e0 .data 24 B */
+static u_int sym_data_429[6] __asm__("data.429") = {
+    0x000001c0, 0x00000018, 0x00000018, 0x00000040,
+    0x00000058, 0x00000018
+};
 /* fmt.438 (.data, 24 B at 0x3708f8): function-local static, defined by its function source */
 /* zahyou.454 (.data, 144 B at 0x370910): function-local static, defined by its function source */
 /* 0x3709a0 .data 672 B */
@@ -151,7 +158,9 @@ static u_int OP_MODEL_MAX_STAGE_NUM[1] = {
 static u_int OP_MODEL_MAX_ETC_NUM[1] = {
     0x00000002
 };
-/* name.437 (.sbss, 8 B at 0x3bce50): function-local static, defined by its function source */
+/* 0x3bce50 .sbss 8 B, size from next symbol */
+static u_char sym_name_437[8] __asm__("name.437");
 /* 0x3bce58 .sbss 4 B, size from next symbol */
 static u_char ocp[4];
-/* msg.436 (.bss, 256 B at 0x426340): function-local static, defined by its function source */
+/* 0x426340 .bss 256 B, size from next symbol */
+static u_char sym_msg_436[256] __asm__("msg.436");

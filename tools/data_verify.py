@@ -22,6 +22,10 @@ Use isolated translation units when a section contains unrelated local data.
 """
 import struct
 
+# tools/link_build.py --data sets this: each owned-data result then also names its object section,
+# offset and resolved words. Off by default, so checker output is unchanged.
+REPORT_SOURCES = False
+
 from mips_reloc import (RelocationError, Resolver, section_name, signed32,
                         symbol_table, u32)
 
@@ -119,6 +123,7 @@ def compare_piece(ref, obj, resolver, index, section, rows, start, size, base, r
     occupied = set()
     count = 0
     targets = []
+    resolved = []   # [offset in this piece, value]: what a linker writes there (report only, no verdict change)
     for offset, kind, symbol, form, explicit in rows:
         if kind == 0:
             continue
@@ -157,6 +162,7 @@ def compare_piece(ref, obj, resolver, index, section, rows, start, size, base, r
             value = u32(address + addend, 'owned-data R_MIPS_32 result')
             own(symbol)
         struct.pack_into('<I', data, local, value)
+        resolved.append([local, value])
         count += 1
     reference_offset = base - reference_section[3]
     expected = (bytes(size) if reference_section[1] == 8 else
@@ -167,6 +173,12 @@ def compare_piece(ref, obj, resolver, index, section, rows, start, size, base, r
                   status='MATCH' if exact else 'MISMATCH')
     if ranged:
         result['range_offset'] = hex(start)
+    if REPORT_SOURCES:
+        # Where the compared bytes come from, for the data link stage (tools/link_build.py --data).
+        result['object_section_index'] = index
+        result['object_offset'] = start
+        result['object_nobits'] = section[1] == 8
+        result['resolved_words'] = resolved
     if targets:
         result['code_targets'] = targets
     if not exact:

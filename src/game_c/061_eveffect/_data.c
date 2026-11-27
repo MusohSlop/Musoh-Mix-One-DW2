@@ -7,9 +7,11 @@ typedef unsigned char u_char;
 
 static u_int g_fFogSpeed[7];
 static u_int g_fFogYPos[7];
+static u_int sym_iVec_231[8] __asm__("iVec.231");
 static u_int g_avFireGObjPos[1568];
 static u_char g_uchFireGObjPosNum[31];
 static u_char g_ushFireGObjPosOffset[62];
+static u_int sym_vShipFireOffset_303[28] __asm__("vShipFireOffset.303");
 extern u_int g_bEventNow[1];
 static u_char g_pFogStage[4];
 static u_char g_pFalls[4];
@@ -28,7 +30,11 @@ static u_int g_fFogYPos[7] = {
     0xc3d18000, 0xc38c8000, 0xc3f78000, 0xc3828000,
     0xc3dd8000, 0xc4144000, 0xc3d38000
 };
-/* iVec.231 (.data, 32 B at 0x377750): function-local static, defined by its function source */
+/* 0x377750 .data 32 B */
+static u_int sym_iVec_231[8] __asm__("iVec.231") = {
+    0x0000d800, 0x0000f200, 0x00012800, 0x0000f200,
+    0x0000d800, 0x00010e00, 0x00012800, 0x00010e00
+};
 /* minv.256 (.data, 16 B at 0x377770): function-local static, defined by its function source */
 /* maxv.257 (.data, 16 B at 0x377780): function-local static, defined by its function source */
 /* 0x377790 .data 6272 B */
@@ -441,7 +447,16 @@ static u_char g_ushFireGObjPosOffset[62] = {
     0x60, 0x01, 0x65, 0x01, 0x6d, 0x01, 0x75, 0x01, 0x7b, 0x01, 0x81, 0x01,
     0x87, 0x01
 };
-/* vShipFireOffset.303 (.data, 112 B at 0x379070): function-local static, defined by its function source */
+/* 0x379070 .data 112 B */
+static u_int sym_vShipFireOffset_303[28] __asm__("vShipFireOffset.303") = {
+    0xc1f00000, 0xc3eb0000, 0x43ff0000, 0x00000000,
+    0x42700000, 0xc4228000, 0x44048000, 0x00000000,
+    0x42dc0000, 0xc4110000, 0x43340000, 0x00000000,
+    0x43340000, 0xc4200000, 0xc3cd0000, 0x00000000,
+    0x42dc0000, 0xc4160000, 0xc3340000, 0x00000000,
+    0xc32a0000, 0xc4318000, 0xc3a00000, 0x00000000,
+    0x42c80000, 0xc4570000, 0xc3af0000
+};
 /* vMin.310 (.data, 16 B at 0x3790e0): function-local static, defined by its function source */
 /* vMax.311 (.data, 16 B at 0x3790f0): function-local static, defined by its function source */
 /* vMin.318 (.data, 16 B at 0x379100): function-local static, defined by its function source */

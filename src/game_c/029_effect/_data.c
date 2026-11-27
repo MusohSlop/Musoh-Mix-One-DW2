@@ -13,6 +13,8 @@ extern u_int REGSET_TAG[4];
 extern u_int REGSET_TAG_EOP[4];
 extern u_int SHEET_TAG[4];
 extern u_int aREGSET_TAG[4];
+static u_int sym_minv_337[4] __asm__("minv.337");
+static u_int sym_maxv_338[4] __asm__("maxv.338");
 extern u_int EffDimxReg[12];
 extern u_int EffDimxRegD[12];
 extern u_int RetDimxReg[12];
@@ -77,8 +79,14 @@ u_int aREGSET_TAG[4] = {
 /* maxv.208 (.data, 16 B at 0x354cd0): function-local static, defined by its function source */
 /* minv.212 (.data, 16 B at 0x354ce0): function-local static, defined by its function source */
 /* maxv.213 (.data, 16 B at 0x354cf0): function-local static, defined by its function source */
-/* minv.337 (.data, 16 B at 0x354d00): function-local static, defined by its function source */
-/* maxv.338 (.data, 16 B at 0x354d10): function-local static, defined by its function source */
+/* 0x354d00 .data 16 B */
+static u_int sym_minv_337[4] __asm__("minv.337") = {
+    0x44d80000, 0x44f20000, 0x00000000, 0x42800000
+};
+/* 0x354d10 .data 16 B */
+static u_int sym_maxv_338[4] __asm__("maxv.338") = {
+    0x45140000, 0x45070000, 0x00000000, 0x463b8000
+};
 /* 0x354d20 .data 48 B */
 u_int EffDimxReg[12] = {
     0

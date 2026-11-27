@@ -28,7 +28,7 @@ from pathlib import Path
 
 import check
 from data_verify import verify_owned_data
-from mips_reloc import NAMES, all_symbols, asm_alignments, reference_value, relocate_function
+from mips_reloc import NAMES, all_symbols, asm_alignments, reference_value, relocate_function, section_name
 import verify_all
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,6 +193,165 @@ def make_fragment(code, relocations, address, flags):
     return bytes(output)
 
 
+DATA_SECTIONS = ('.data', '.rodata', '.sdata', '.lit4')
+
+
+def make_data_fragment(payload, words, section, input_section=None):
+    """ET_REL holding proven data bytes in one input section named like the original section.
+
+    payload: the compiled bytes of a proven data piece (data_check.py or the function checker's owned
+    data); words: [offset, value] for every R_MIPS_32 field the checker resolved. Each field is cleared
+    and becomes an explicit-addend R_MIPS_32 against an absolute address symbol, so GNU ld writes it.
+    """
+    if not payload:
+        raise ValueError('empty data fragment')
+    data = bytearray(payload)
+    symbols = [('', 0, 0, 0, 0), ('', 0, 0, 3, 1)]
+    index = {}
+    rela = bytearray()
+    seen = set()
+    for offset, value in words:
+        if offset < 0 or offset + 4 > len(data) or offset in seen or not 0 <= value <= 0xffffffff:
+            raise ValueError('invalid data relocation')
+        seen.add(offset)
+        if value not in index:
+            index[value] = len(symbols)
+            symbols.append((address_name(value), 0, 0, 0x10, 0))
+        struct.pack_into('<I', data, offset, 0)
+        rela += struct.pack('<IIi', offset, index[value] << 8 | 2, 0)
+    strings = bytearray(b'\0')
+    symtab = bytearray()
+    for name, value, size, info, shndx in symbols:
+        no = len(strings) if name else 0
+        if name:
+            strings += name.encode('ascii') + b'\0'
+        symtab += struct.pack('<IIIBBH', no, value, size, info, 0, shndx)
+    input_section = input_section or section
+    names = ['', input_section, '.rela' + input_section, '.symtab', '.strtab', '.shstrtab']
+    shstr = bytearray(b'\0')
+    offs = [0]
+    for name in names[1:]:
+        offs.append(len(shstr))
+        shstr += name.encode('ascii') + b'\0'
+    flags = 3 if section in ('.data', '.sdata') else 2
+    sections = [(0, 0, 0, 0, 0, 0, b''), (1, flags, 1, 0, 0, 0, bytes(data)), (4, 0, 4, 3, 1, 12, bytes(rela)),
+                (2, 0, 4, 4, 2, 16, bytes(symtab)), (3, 0, 1, 0, 0, 0, bytes(strings)), (3, 0, 1, 0, 0, 0, bytes(shstr))]
+    out = bytearray(52)
+    headers = []
+    for i, (kind, fl, align, link, info, ent, content) in enumerate(sections):
+        if i == 0:
+            headers.append(bytes(40))
+            continue
+        out += bytes((-len(out)) % align)
+        headers.append(struct.pack('<10I', offs[i], kind, fl, 0, len(out), len(content), link, info, align, ent))
+        out += content
+    out += bytes((-len(out)) % 4)
+    shoff = len(out)
+    out += b''.join(headers)
+    struct.pack_into('<16sHHIIIIIHHHHHH', out, 0, b'\x7fELF\x01\x01\x01' + bytes(9), 1, 8, 1, 0, 0,
+                     shoff, 0x20920000, 52, 0, 0, 40, len(sections), 5)
+    return bytes(out), sorted(index)
+
+
+def original_section(ref, address):
+    """Name of the reference's allocated file-backed section holding address (None if none)."""
+    for i, sec in enumerate(ref.sections):
+        if sec[1] == 1 and sec[2] & 2 and sec[3] <= address < sec[3] + sec[5]:
+            return section_name(ref, i)
+    return None
+
+
+def data_pieces(results, out, ref):
+    """Proven data pieces from the function units' owned data: dicts of address, section (the original
+    section at that address), input (the object's section name), data, words, origin."""
+    pieces = []
+    for item in results:
+        if item['error'] or not item.get('object'):
+            continue
+        obj = check.Elf(out / item['object'])
+        for fn in item['functions']:
+            for c in fn['checker'].get('owned_data', []):
+                if c['status'] != 'MATCH' or c.get('object_nobits') or 'object_section_index' not in c:
+                    continue
+                address = int(c['original_address'], 16)
+                orig = original_section(ref, address)
+                if orig not in DATA_SECTIONS:
+                    continue
+                off = c['object_offset']
+                raw = obj.section_bytes(c['object_section_index'])[off:off + c['size']]
+                pieces.append(dict(address=address, section=orig, input=c['section'], data=raw,
+                                   words=c.get('resolved_words', []), origin='function ' + fn['symbol']))
+    return pieces
+
+
+def data_source_pieces(out, jobs):
+    """Proven data pieces from every src/**/_data.c (tools/data_check.py, freshly compiled)."""
+    import data_check
+    region = REGION.region if REGION is not None else 'jp'
+    srcs = sorted((ROOT / 'src').rglob('_data.c'))
+
+    def one(src):
+        name = '__'.join(src.parent.relative_to(ROOT / 'src').parts)
+        work = out / 'data' / name
+        work.mkdir(parents=True, exist_ok=True)
+        try:
+            rep = data_check.check(src, region, work)
+        except data_check.Fail as exc:
+            return dict(unit=name, status='INVALID', error=str(exc)), []
+        found = []
+        if rep['status'] == 'MATCH':
+            obj = check.Elf(Path(rep['object']))
+            for sym in rep['symbols']:
+                if sym['nobits']:
+                    continue
+                off = sym['object_offset']
+                raw = obj.section_bytes(sym['object_section_index'])[off:off + sym['size']]
+                found.append(dict(address=int(sym['address'], 16), section=sym['section'], data=raw,
+                                  words=sym['resolved_words'], origin='data %s:%s' % (rep['tu'], sym['symbol'])))
+                for a in sym.get('anonymous', []):
+                    off = a['object_offset']
+                    raw = obj.section_bytes(a['object_section_index'])[off:off + a['size']]
+                    found.append(dict(address=int(a['address'], 16), section=a['section'], data=raw, words=[],
+                                      origin='data %s:%s literal' % (rep['tu'], sym['symbol'])))
+        return dict(unit=name, tu=rep['tu'], status=rep['status'], symbols=len(rep['symbols'])), found
+    with concurrent.futures.ThreadPoolExecutor(max(1, jobs)) as pool:
+        done = list(pool.map(one, srcs))
+    return [d for d, f in done], [p for d, f in done for p in f]
+
+
+def select_pieces(pieces):
+    """Non-overlapping pieces, the larger first at an address. A piece inside an accepted one is a
+    duplicate (its bytes were proven at the same addresses); a partial overlap is set aside."""
+    accepted, dup, partial, trimmed = [], 0, 0, 0
+    for p in sorted(pieces, key=lambda x: (x['address'], -len(x['data']))):
+        p['size'] = len(p['data'])
+        if accepted and p['address'] < accepted[-1]['address'] + accepted[-1]['size']:
+            last = accepted[-1]
+            end = last['address'] + last['size']
+            if p['address'] + p['size'] <= end:
+                dup += 1
+                continue
+            # Partial overlap: keep the proven tail beyond the accepted piece, unless a relocated word
+            # straddles the cut.
+            cut = end - p['address']
+            if any(o < cut < o + 4 for o, v in p['words']):
+                partial += 1
+                continue
+            p = dict(p, address=end, data=p['data'][cut:], words=[[o - cut, v] for o, v in p['words'] if o >= cut],
+                     origin=p['origin'] + ' (tail)')
+            p['size'] = len(p['data'])
+            trimmed += 1
+        accepted.append(p)
+    return accepted, dup, partial, trimmed
+
+
+def section_by_name(elf, name):
+    for i, sec in enumerate(elf.sections):
+        if section_name(elf, i) == name:
+            return sec, elf.section_bytes(i) if sec[1] != 8 else b''
+    raise ValueError('linked output lacks section ' + name)
+
+
 def reference_file_offset(ref, address, size, executable=False):
     if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
         raise ValueError('invalid address or size')
@@ -219,7 +378,7 @@ def validate_spans(ref, spans):
             raise ValueError('linked function size differs from declared size')
         if address < end:
             raise ValueError('overlapping linked function ranges')
-        offset = reference_file_offset(ref, address, size, executable=True)
+        offset = reference_file_offset(ref, address, size, executable=not span.get('data_section'))
         if data != ref.data[offset:offset + size]:
             raise ValueError('linked bytes differ at 0x%x (%s)' % (address, span.get('symbol', 'unknown')))
         end = address + size
@@ -229,17 +388,17 @@ def validate_spans(ref, spans):
 def rebuild_image(ref, spans):
     output = bytearray(ref.data)
     for span in validate_spans(ref, spans):
-        offset = reference_file_offset(ref, span['address'], span['size'], executable=True)
+        offset = reference_file_offset(ref, span['address'], span['size'], executable=not span.get('data_section'))
         output[offset:offset + span['size']] = span['data']
     return bytes(output)
 
 
-def link_script(fragments, gp, entry):
+def link_script(fragments, gp, entry, data_fragments=()):
     defined = {fragment['address'] for fragment in fragments}
-    references = {address for fragment in fragments for address in fragment.get('references', [])}
+    references = {address for fragment in list(fragments) + list(data_fragments) for address in fragment.get('references', [])}
     lines = ['/* Compiler-produced fragments; addresses grounded by tools/check.py. */',
              'OUTPUT_ARCH(mips)', '_gp = 0x%x;' % gp, 'ENTRY(%s)' % address_name(entry)]
-    for fragment in fragments:
+    for fragment in list(fragments) + list(data_fragments):
         path = str(fragment['path']).replace('\\', '/')
         if any(char in path for char in '\n\r"'):
             raise ValueError('unsupported linker input path')
@@ -258,6 +417,11 @@ def link_script(fragments, gp, entry):
             raise ValueError('unsupported linker input path')
         lines.append('  .text_%08x 0x%x : SUBALIGN(4) { KEEP("%s"(.text)) }' % (address, address, path))
         lines.append('  ASSERT(SIZEOF(.text_%08x) == %d, "function size changed")' % (address, fragment['size']))
+    for fragment in data_fragments:
+        address, path = fragment['address'], str(fragment['path']).replace('\\', '/')
+        lines.append('  .d_%08x 0x%x : SUBALIGN(1) { KEEP("%s"(%s)) }' % (address, address, path,
+                                                                          fragment.get('input') or fragment['section']))
+        lines.append('  ASSERT(SIZEOF(.d_%08x) == %d, "data size changed")' % (address, fragment['size']))
     lines += ['  /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.comment) *(.gnu.attributes) }', '}']
     return '\n'.join(lines) + '\n'
 
@@ -458,6 +622,10 @@ def shared_inputs():
         paths.append(ROOT / 'config/inline_copies.json')
     paths += sorted((ROOT / 'include').rglob('*.h'))
     paths += [ROOT / 'tools' / name for name in ('cc.py', 'check.py', 'mips_reloc.py', 'data_verify.py', 'verify_all.py', 'link_build.py')]
+    # Data stage inputs (--data): the data checker, its inventory and every data source.
+    paths += [ROOT / 'tools' / name for name in ('data_check.py', 'data_units.py', 'mdebug.py')]
+    paths += [p for p in (ROOT / 'config/data_inventory.json',) if p.is_file()]
+    paths += sorted((ROOT / 'src').rglob('_data.*'))
     if REGION is not None:
         paths += [ROOT / 'config/regions' / REGION.region / name for name in ('region.json', 'functions.csv')]
         paths += [ledger_path(), ROOT / 'tools/region.py']
@@ -484,6 +652,9 @@ def run(args, out, report):
         raise ValueError('reference SHA-256 is not the Japanese SLPM_620.05 target' if REGION is None else
                          'reference SHA-256 differs from config/regions/%s/region.json' % REGION.region)
     initial = shared_inputs()
+    if getattr(args, 'data', False):
+        import data_verify
+        data_verify.REPORT_SOURCES = True   # owned-data results also name their object bytes
     selected, grouped, warnings = load_selection(args)
     copies = {} if args.no_inline_copies else load_copies(selected)
     report.update(selected_inline_copies=sum(len(items) for items in copies.values()))
@@ -517,14 +688,44 @@ def run(args, out, report):
         if fragment['address'] < end:
             raise ValueError('overlapping source function ownership')
         end = fragment['address'] + fragment['size']
+    data_fragments = []
+    if args.data:
+        # Data stage: proven data pieces (function objects' owned data and src/**/_data.c) linked at their
+        # original addresses by GNU ld, like the functions.
+        pieces = data_pieces(results, out, ref)
+        units, source_pieces = data_source_pieces(out, args.jobs)
+        for piece in source_pieces:      # a literal may sit in another section than its object section's name
+            piece['input'] = piece['section']
+            piece['section'] = original_section(ref, piece['address'])
+        source_pieces = [piece for piece in source_pieces if piece['section'] in DATA_SECTIONS]
+        bad = [u for u in units if u['status'] != 'MATCH']
+        report['data_units'] = dict(total=len(units), exact=len(units) - len(bad), failed=bad)
+        if bad and not args.allow_partial:
+            raise ValueError('%d data units failed fresh verification; see report.json' % len(bad))
+        accepted, duplicates, partial, trimmed = select_pieces(pieces + source_pieces)
+        report['data_pieces'] = dict(from_functions=len(pieces), from_data_sources=len(source_pieces),
+                                     linked=len(accepted), duplicates=duplicates, overlaps_trimmed=trimmed,
+                                     partial_overlaps_set_aside=partial)
+        (out / 'data_fragments').mkdir()
+        for piece in accepted:
+            blob, refs = make_data_fragment(piece['data'], piece['words'], piece['section'], piece.get('input'))
+            path = out / 'data_fragments' / ('%08x.o' % piece['address'])
+            path.write_bytes(blob)
+            data_fragments.append(dict(address=piece['address'], size=piece['size'], section=piece['section'],
+                                       input=piece.get('input') or piece['section'],
+                                       path=path, references=refs, origin=piece['origin']))
     gp = reference_value(ref, all_symbols(ref), name='_gp')
-    (out / 'functions.ld').write_text(link_script(fragments, gp, ref.entry), encoding='utf-8')
+    (out / 'functions.ld').write_text(link_script(fragments, gp, ref.entry, data_fragments), encoding='utf-8')
     wrapper = ROOT / 'tools/mips-binutils/run.py'
     execute([sys.executable, wrapper, 'ld', '--version'], out, out / 'linker_version.txt')
     # Inputs are in the script so the command line does not exceed Windows/SSH
     # limits when thousands of function objects are linked.
     command = [sys.executable, wrapper, 'ld', '-EL', '--no-undefined', '--fatal-warnings',
                '-T', 'functions.ld', '-Map', 'linked.map', '-o', 'linked_functions.elf']
+    if data_fragments:
+        # Code and writable data share one load segment in this fragment ELF (it is never loaded; only its
+        # section bytes are used), so the RWX segment warning is not a defect here.
+        command.insert(command.index('--fatal-warnings'), '--no-warn-rwx-segments')
     report['link_command'] = [str(item) for item in command]
     execute(command, out, out / 'linker.log')
     linked_path = out / 'linked_functions.elf'
@@ -536,6 +737,12 @@ def run(args, out, report):
             raise ValueError('GNU ld changed function symbol size')
         spans.append(dict(address=fragment['address'], size=fragment['size'], data=symbol['data'], symbol=fragment['symbol'],
                           copy_of=fragment.get('copy_of')))
+    for fragment in data_fragments:
+        sec, raw = section_by_name(linked, '.d_%08x' % fragment['address'])
+        if sec[3] != fragment['address'] or len(raw) != fragment['size']:
+            raise ValueError('GNU ld moved or resized data at 0x%x' % fragment['address'])
+        spans.append(dict(address=fragment['address'], size=fragment['size'], data=raw, symbol=fragment['origin'],
+                          data_section=fragment['section']))
     image = rebuild_image(ref, spans)
     if shared_inputs() != initial or digest(reference_path().read_bytes()) != reference_sha256():
         raise ValueError('shared inputs/reference changed during build')
@@ -561,12 +768,12 @@ def run(args, out, report):
     total_function_bytes = sum(int(row['size']) for row in csv.DictReader(open(inventory_path(), encoding='utf-8')))
     layout = []
     cursor = 0
-    for span in sorted(spans, key=lambda row: reference_file_offset(ref, row['address'], row['size'], True)):
-        offset = reference_file_offset(ref, span['address'], span['size'], True)
+    for span in sorted(spans, key=lambda row: reference_file_offset(ref, row['address'], row['size'], not row.get('data_section'))):
+        offset = reference_file_offset(ref, span['address'], span['size'], not span.get('data_section'))
         if offset > cursor:
             layout.append(dict(offset=cursor, size=offset - cursor, origin='retained_reference'))
         layout.append(dict(offset=offset, size=span['size'], address=hex(span['address']),
-                           symbol=span['symbol'], origin='gnu_linked_source',
+                           symbol=span['symbol'], origin='gnu_linked_source' if not span.get('data_section') else 'gnu_linked_data_source',
                            **({'copy_of': span['copy_of']} if span.get('copy_of') else {})))
         cursor = offset + span['size']
     if cursor < len(image):
@@ -578,12 +785,28 @@ def run(args, out, report):
         inline_copies=dict(functions=len(copy_fragments), bytes=copy_bytes,
                            note='header-inline copies of linked functions (%s); not inventory rows'
                                 % copies_path().relative_to(ROOT).as_posix()),
-        original_bytes=len(ref.data), retained_reference_bytes=len(ref.data) - linked_bytes - copy_bytes,
+        original_bytes=len(ref.data),
+        retained_reference_bytes=len(ref.data) - linked_bytes - copy_bytes - sum(f['size'] for f in data_fragments),
         retained_function_bytes=total_function_bytes - linked_bytes,
-        source_owned_data='checked by existing checker, retained from reference in this stage',
+        source_owned_data=('linked from proven data pieces (--data); see data_sections' if args.data else
+                           'checked by existing checker, retained from reference in this stage'),
         linked_elf_sha256=digest(linked_path.read_bytes()), rebuilt_sha256=digest(image),
         output=output_name, linkage_output='linked_functions.elf',
         seconds=round(time.monotonic() - start, 2))
+    if args.data:
+        per = {}
+        for name in DATA_SECTIONS:
+            index = next(i for i in range(len(ref.sections)) if section_name(ref, i) == name)
+            sec = ref.sections[index]
+            raw = ref.section_bytes(index)
+            have = bytearray(sec[5])
+            for fragment in data_fragments:
+                if fragment['section'] == name:
+                    have[fragment['address'] - sec[3]:fragment['address'] - sec[3] + fragment['size']] = b'\x01' * fragment['size']
+            left = [i for i in range(sec[5]) if not have[i]]
+            per[name] = dict(size=sec[5], linked_from_source=sec[5] - len(left), retained=len(left),
+                             retained_nonzero=sum(1 for i in left if raw[i]))
+        report['data_sections'] = per
 
 
 def main(argv=None):
@@ -597,6 +820,9 @@ def main(argv=None):
     parser.add_argument('--allow-partial', action='store_true', help='Explicitly retain reference code for failed units; report partial and exit 1')
     parser.add_argument('--region', help='link a region executable (config/regions/<region>, e.g. us); '
                         '--address then takes region addresses. Default: Japan (SLPM_620.05)')
+    parser.add_argument('--data', action='store_true',
+                        help='also link proven data (owned data of the function objects and src/**/_data.c) into '
+                             '.data/.rodata/.sdata/.lit4; report retained bytes per section')
     parser.add_argument('--no-inline-copies', action='store_true',
                         help='Retain the original bytes of header-inline copies (config/inline_copies.json, or the region\'s)')
     args = parser.parse_args(argv)

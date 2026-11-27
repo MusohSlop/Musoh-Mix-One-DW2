@@ -23,6 +23,7 @@ extern u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_
 extern u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray");
 extern const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager");
 extern const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader");
+static u_int sym_nH_1050[1] __asm__("nH.1050");
 extern u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurrentTick");
 extern u_int sym__13CSceneManager_m_pSceneReader[1] __asm__("_13CSceneManager$m_pSceneReader");
 extern u_int sym__13CSceneManager_m_pSpriteManager[1] __asm__("_13CSceneManager$m_pSpriteManager");
@@ -55,7 +56,10 @@ const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader") = {
     0x00000000, (u_int)__tf10CSdfReader, 0x00000000, (u_int)sym____10CSdfReader,
     0x00000000, (u_int)Clear__10CSdfReader
 };
-/* nH.1050 (.sdata, 4 B at 0x3bca34): function-local static, defined by its function source */
+/* 0x3bca34 .sdata 4 B */
+static u_int sym_nH_1050[1] __asm__("nH.1050") = {
+    0x000000e0
+};
 /* 0x3bca38 .sdata 4 B */
 u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurrentTick") = {
     0

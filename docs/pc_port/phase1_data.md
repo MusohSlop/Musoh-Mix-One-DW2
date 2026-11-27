@@ -1,6 +1,7 @@
 # DW2 PC port phase 1: data sections as source
 
-Status 2026-11-27: **JP data sources drafted and proven per symbol; not yet used by the link.**
+Status 2026-11-27: **JP data sources proven per symbol and linked by GNU ld (`link_build.py --data`); the rebuilt
+`SLPM_620.05` is SHA-identical. `.data` and `.lit4` have no non-zero byte left from the original.**
 Plan: [BUILD_PLAN.md](BUILD_PLAN.md) phase 1. Numbers are *measured*.
 
 ## Method
@@ -53,7 +54,52 @@ exception is `.bss`/`.sbss`, where linker-allocated commons come last.
    statics (`name.NNN`) belong to their function's source. Both kinds are listed as comments in the drafts.
 5. A unit whose functions build without `-G` but whose data used small data gets `--small-data 8`.
 
+## Linking the data (`tools/link_build.py --data`)
+
+With `--data`, the link stage also collects every proven data piece. That is the owned data the
+function checker proved: `data_verify.compare_piece` now reports the object section, offset and resolved
+words of each piece, with no verdict change. It is also every symbol and string literal that
+`data_check.py` proves, freshly compiled in the run. Each piece becomes an ET_REL fragment
+(`make_data_fragment`): its compiled bytes, with every `R_MIPS_32` field cleared and turned into an
+explicit-addend relocation against an absolute address symbol. GNU ld places each fragment at its
+original address in its own output section (`.d_<addr>`). The linked bytes are then inserted into the
+original layout and the whole executable is compared with the original, as for functions.
+
+* Pieces are classified by the original section at their address, not by their input section name.
+  Matched sources use named sections such as `.rodata.format527_*` and `.strings.*`.
+* Overlapping pieces: a piece inside an accepted one is a duplicate. For a partial overlap, the proven
+  tail beyond the accepted piece is kept, unless a relocated word straddles the cut.
+* `--no-warn-rwx-segments` is added for `--data`, because code and writable data share the never-loaded
+  fragment ELF's segment.
+* Without `--data` the link is unchanged. `data_verify.REPORT_SOURCES` (set only by `--data`) adds the
+  source fields to owned-data results, so default checker output is identical. The checker test scripts
+  give the same results as the unchanged `wt/mainscratch` checkout: `test_owned_data` and
+  `test_cross_function_hi` fail on both.
+
+Function-local statics that no function source defines ("orphans": the function binds them by address)
+get a definition in the data source under their exact symbol name (`__asm__("water_env.198")`). An
+inventory made with `--objects` marks them. There are 41 in JP, 1,658 bytes.
+
 ## Result (JP)
+
+Link run `link-20261127-162837-ad9461d9`: **verified**, 3,704 functions plus 332 inline copies plus data.
+The rebuilt executable has SHA-256 `e78b7c84…` (the original). Data units: 180/180 exact, 1,575 symbols.
+Data pieces: 1,006 from function objects and 2,790 from data sources, giving 3,123 fragments linked
+(673 duplicates, 2 overlaps trimmed, 0 set aside).
+
+| Section | Size | Linked from source | Retained | Retained, non-zero |
+|---|---|---|---|---|
+| `.data` | 488,912 | 487,997 | 915 | **0** |
+| `.rodata` | 78,249 | 70,745 | 7,504 | 1,756 |
+| `.sdata` | 5,780 | 4,304 | 1,476 | 133 |
+| `.lit4` | 6,592 | 6,592 | 0 | **0** |
+
+The retained all-zero bytes are alignment padding between objects, the same standard the code link
+accepts for `.text`.
+
+### Before linking (`data_check_all.py` with `data_coverage.py`)
+
+
 
 `data_check_all.py`: **174/174 data units exact, 1,534/1,534 symbols**. Coverage, combining the data
 sources with the owned data proved by link run `link-20261126-212327-14877cb3`
@@ -69,6 +115,22 @@ sources with the owned data proved by link run `link-20261126-212327-14877cb3`
 | `.bss` | 751,892 | 750,516 | 70,276 | 750,888 | 1,004 | 0 |
 
 ## What is left for phase 1
+
+1. **`.rodata` 1,756 B and `.sdata` 133 B non-zero, all on the function side.** Two kinds: C++ RTTI
+   type-name strings (`16CCollisionObject`, `10CSdfReader` and others), which the header-inline `__tf*` copies
+   emit but which are not proved as their owned data; and literals in C++ units, such as
+   `131_StageRender`'s debug-menu strings, that their functions bind by address instead of compiling. Each
+   function's source must emit them and the checker must prove them.
+2. **US.** Drafts are for JP. US needs `#if DW2_REGION` arms in the data sources whose values or sizes
+   differ, proved with `--region us`, then `link_build.py --region us --data`.
+3. **Typing (step 3).** Replace raw arrays with typed definitions, cheat-inventory tables first.
+4. **29 pointer words are still plain numbers.** The bytes match, but they are not yet symbol references.
+   20 point to another unit's static (`unit_buff`, `group_def_data`, `_arsStgEfctBuff`, `kc`, `group_buff`,
+   `gArrowBuf`, `DMesPktFont`). 9 point to C++ exception tables. Each draft lists its own in the header comment.
+
+### Earlier list (kept for reference)
+
+
 
 1. **Anonymous `.rodata` (12.2 KB non-zero)**, mostly in one block at 0x3a7f80–0x3aac00 before the first
    named `.rodata` symbol. These are switch jump tables, float constants and strings of functions whose
