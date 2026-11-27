@@ -1,5 +1,13 @@
+#include "region.h"
+/* Germany: the two mode buffers at the start are 1728 bytes each (1440 elsewhere), so every member after them is 576 B further on. */
+#if DW2_REGION == DW2_REGION_DE
+#define STG_MODE_N 1728
+#else
+#define STG_MODE_N 1440
+#endif
+#define STG_AFTER_MODES(o) ((o) + 2 * (STG_MODE_N - 1440))
 typedef unsigned long long u64;
-typedef struct {char pad[3552],back[2][112],font[464];float direction[4],position[4],camera[4],target[4];} Clear3;
+typedef struct {char pad[STG_AFTER_MODES(3552)],back[2][112],font[464];float direction[4],position[4],camera[4],target[4];} Clear3;
 typedef struct {char pad[64];float direction[4],position[4];} Frame;
 typedef struct {char pad[80];Frame frame;} Unit;
 extern Clear3 *cl3buf;

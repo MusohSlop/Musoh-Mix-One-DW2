@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:E/slot_E98@991111+as991111.G8.c.R"
+ "migrated_from": "legacy:E/slot_E98@991111+as991111.G8.c.R",
+ "frde_s3": "DE: two 1728-byte mode buffers (1440 elsewhere): later members +576"
 }

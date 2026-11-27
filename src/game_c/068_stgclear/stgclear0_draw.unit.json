@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:E/slot_E166@990721+as991111.G8.c.R"
+ "migrated_from": "legacy:E/slot_E166@990721+as991111.G8.c.R",
+ "frde_s3": "FR/DE: Clear0 text buffers FR 1440/1008, DE 1728/1728 (later members +288/+2304; fonts = moji/144)"
 }

@@ -21,5 +21,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:E/slot_E210@990721+as991111a.G8.c.R+slot_E210",
- "bindings": "src/game_c/068_stgclear/stgclear3_set.bindings.json"
+ "bindings": "src/game_c/068_stgclear/stgclear3_set.bindings.json",
+ "frde_s3": "DE: two 1728-byte mode buffers (1440 elsewhere): later members +576"
 }
