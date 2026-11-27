@@ -25,6 +25,7 @@ void _exit(int status);
 void dw2_log(const char *a, const char *b);
 int sched_yield(void);
 void dw2_fpu_mode(void);
+void dw2_gs_vsync(void);
 
 /* ---------------------------------------------------------------- interrupts and the vertical blank */
 
@@ -58,6 +59,7 @@ static void vblank_tick(int sig)
     run_handlers(2);
     run_handlers(3);
     DW2_REG64(DW2_GS_CSR) ^= 1ull << 13;      /* FIELD */
+    dw2_gs_vsync();
     in_tick = 0;
 }
 

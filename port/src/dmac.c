@@ -7,7 +7,7 @@
 
    Modes (CHCR.MOD): 0 normal (QWC quadwords from MADR), 1 source chain (DMAtags: refe cnt next ref refs call ret
    end, with TTE for the VIF channels), 2 interleave (treated as normal). Consumers: channel 1 (VIF1) and 2 (GIF)
-   feed the renderer (port/gfx, phase 5); until then they are counted. */
+   feed port/src/gs.c (VIF1 front end and software GS); the weak versions here only count. */
 #include "ps2mem.h"
 
 typedef unsigned int dw2_size_t;
@@ -16,6 +16,7 @@ int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void
 struct dw2_timespec { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
 void dw2_log(const char *a, const char *b);
+void dw2_gs_poll(void);
 
 #define CHCR 0x00
 #define MADR 0x10
@@ -139,6 +140,7 @@ static void *dmac_thread(void *arg)
             DW2_REG32(b + CHCR) = DW2_REG32(b + CHCR) & ~0x100u;
             DW2_REG32(D_STAT) |= 1u << ch;
         }
+        dw2_gs_poll();                 /* a frame the vertical blank asked for (gs.c) */
         if (!busy)
             nanosleep(&nap, 0);
     }
