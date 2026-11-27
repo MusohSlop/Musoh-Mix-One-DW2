@@ -16,7 +16,13 @@ extern int fptosi(float) __attribute__((const));
 #else
 #define NA_TURN 0.03490658476948738f
 #endif
-extern int rand(void);extern void set_next_motion(int,Horse*,float);
+extern int rand(void);
+#if DW2_REGION >= DW2_REGION_EU
+/* Europe: the float argument is set up first at this call site (as in 048_event); the EE uses separate argument banks. */
+extern void set_next_motion(float,int,Horse*);
+#else
+extern void set_next_motion(int,Horse*,float);
+#endif
 int normal_action(Horse *h){
  int next=511,active=h->desired!=6.2831854820251465f;
  float delta=h->desired-h->heading,heading=h->heading,frame;
@@ -73,6 +79,10 @@ int normal_action(Horse *h){
   break;
  }
  }}
+#if DW2_REGION >= DW2_REGION_EU
+ if(next!=511){set_next_motion(frame,next,h);return 1;}
+#else
  if(next!=511){set_next_motion(next,h,frame);return 1;}
+#endif
  return 0;
 }
