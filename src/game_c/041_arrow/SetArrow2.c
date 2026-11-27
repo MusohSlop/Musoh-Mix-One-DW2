@@ -1,4 +1,12 @@
 #include "ee_macros.h"
+#include "region.h"
+
+/* Europe (PAL, 50 Hz): per-frame rates are x1.2. */
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
 
 typedef unsigned long long U64;
 
@@ -53,7 +61,7 @@ int SetArrow2(Vector *position, Vector *angles, ArrowOwner *owner, int mode)
     int owner_type;
     float speed;
 
-    Vector velocity = { 0.0f, 0.0f, 64.0f, 1.0f };
+    Vector velocity = { 0.0f, 0.0f, PAL_SCALE(64.0f), 1.0f };
 
     gArrowNowNum = (index + 1) % ARROW_MAX;
     arrow = &gArrowBuf[index];
@@ -75,9 +83,9 @@ int SetArrow2(Vector *position, Vector *angles, ArrowOwner *owner, int mode)
 
     ee_vu0_rotzyx(&base[0].transform[index], angles);
 
-    speed = 64.0f;
+    speed = PAL_SCALE(64.0f);
     if ((gGameMode & 0x12) == 2)
-        speed = 36.0f;
+        speed = PAL_SCALE(36.0f);
     velocity.z = speed;
 
     matrix = &base[0].transform[index];

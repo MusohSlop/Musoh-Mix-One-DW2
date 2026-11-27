@@ -1,4 +1,12 @@
 #include "041_arrow.h"
+#include "region.h"
+
+/* Europe (PAL, 50 Hz): frame counts are x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#else
+#define FR(n) (n)
+#endif
 typedef unsigned long long U64;
 typedef struct {float prefix[23];float visibility;} ArrowDrawRecord;
 extern unsigned char gArrowLW[],gArrowModel[],gVif1Packet[];
@@ -28,7 +36,7 @@ void DrawArrow(void)
             arrow_record(i)->visibility=0.0f;
             continue;
         }
-        if(arrow->frame>=300) {
+        if(arrow->frame>=FR(300)) {
             arrow->active=0;
             arrow->pad3e=0;
             arrow_record(i)->visibility=0.0f;

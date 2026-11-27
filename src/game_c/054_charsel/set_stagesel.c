@@ -52,6 +52,9 @@ extern void KWindowPutType(int), g_kWindowCol(int, int);
 extern int stnm_usa_xy[8];
 #endif
 extern int g_set_font_moji(struct FontSlots *, const char *, int, int, int, int, int);
+#if DW2_REGION >= DW2_REGION_EU
+extern int g_set_font_mojiF(struct FontSlots *, const char *, int, int, int, int, int, int, int, int);
+#endif
 
 static __inline__ void colors(Gour *p, u64 color)
 {
@@ -213,8 +216,14 @@ void set_stagesel(void)
 #if DW2_REGION >= DW2_REGION_US
     {
         int x = stage_point_data[ssel_buff->current][0] + stnm_usa_xy[ssel_buff->current];
+#if DW2_REGION >= DW2_REGION_EU
+        /* Europe: g_set_font_mojiF with a 12 x 22 glyph size, y + 16 (PAL). */
+        g_set_font_mojiF(&ssel_buff->font, stage_team_data[ssel_buff->current], x,
+                         stage_point_data[ssel_buff->current][1] + 16, 480, 22, 12, 22, 0, 0);
+#else
         g_set_font_moji(&ssel_buff->font, stage_team_data[ssel_buff->current], x,
                         stage_point_data[ssel_buff->current][1] + 12, 480, 22, 1);
+#endif
     }
 #else
     g_set_font_moji(&ssel_buff->font, stage_team_data[ssel_buff->current],

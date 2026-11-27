@@ -1,4 +1,12 @@
+#include "region.h"
 #include "054_charsel.h"
+/* Europe: the disc sectors moved (header 054_charsel.h holds the JP/US values). */
+#if DW2_REGION >= DW2_REGION_EU
+#undef SSEL_BACK_SECTOR
+#define SSEL_BACK_SECTOR 0xe2cf
+#undef SSEL_NAME_SECTOR
+#define SSEL_NAME_SECTOR 0xe2be
+#endif
 typedef unsigned long long u64;
 typedef struct GlyphPacket { u64 words[18]; } GlyphPacket;
 typedef struct MenuPacket {
@@ -50,6 +58,9 @@ extern u64 load_tim(void *,unsigned short,unsigned short,int,int,int);
 extern int check_can_play_stage(int);
 extern void g_set_DefMenuEnv(MenuPacket *);
 extern void g_make_moji_vifgt(u64 *,int,int,int,const char *,int,u64),g_make_mode_moji_vifgt(u64 *);
+#if DW2_REGION >= DW2_REGION_EU
+extern void g_make_moji_vifgt2(u64 *,int,int,int,int,int,const char *,int,u64);
+#endif
 extern void g_set_vifcode4(void *,int),init_spritex(void *,u64,int),g_ivector_SetInitData(int *,short *,int),g_ivector_SLL_4(int *);
 extern void g_set_SprtXYZ(void *,int *,int),g_set_SprtUV(void *,int *),init_gour(void *,int),ss_set_waku_def(int *);
 extern void g_set_GourXYZ(void *,int *,int),g_init_SpriTex(void *,int),ss_set_stname_marker_def(int *,int);
@@ -141,8 +152,14 @@ void init_stagesel(void)
   Packet *pk;
   FlushCache(0);
   g_set_DefMenuEnv(&stage_work->environment[i]);
+#if DW2_REGION >= DW2_REGION_EU
+  /* Europe: the titles use g_make_moji_vifgt2 with an explicit 32 x 32 glyph size. */
+  g_make_moji_vifgt2(stage_work->title[i][0].words,2,0x10,0x14,32,32,"STAGE",5,0x51);
+  g_make_moji_vifgt2(stage_work->subtitle[i][0].words,2,0x80,0x38,32,32,"SELECT",6,0x51);
+#else
   g_make_moji_vifgt(stage_work->title[i][0].words,2,0x10,0x14,"STAGE",5,0x51);
   g_make_moji_vifgt(stage_work->subtitle[i][0].words,2,0x80,0x38,"SELECT",6,0x51);
+#endif
   g_make_mode_moji_vifgt(stage_work->mode[i][0].words);
   pk=&stage_work->packet[i];
   g_set_vifcode4(pk,0xa10);
