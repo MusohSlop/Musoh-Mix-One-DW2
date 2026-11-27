@@ -29,5 +29,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_memwrap@991111+as991111.G0.c.R"
+ "migrated_from": "legacy:B/slot_B_memwrap@991111+as991111.G0.c.R",
+ "eu_s3": "EU: PAL height 256 (DW2_RES_V), US 216"
 }

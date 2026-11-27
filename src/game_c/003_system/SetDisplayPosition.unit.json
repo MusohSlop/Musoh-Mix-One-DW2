@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:A/slot_A378@990721+as991111a.G8.c.R"
+ "migrated_from": "legacy:A/slot_A378@990721+as991111a.G8.c.R",
+ "eu_s3": "EU: PAL display origin x 656, y 72 (US 636, 50)"
 }

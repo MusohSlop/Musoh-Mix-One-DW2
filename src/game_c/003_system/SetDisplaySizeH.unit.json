@@ -17,5 +17,6 @@
   "tier": "exact",
   "state": "exact",
   "score": 0,
-  "note": "B: snapshot dy/dby from rounded height, then reuse height for dh before loop. Extends native user-variable lifetime across both phases, recovering original a3 reuse and freeing a2 for the display pointer. Baseline33 then one causal source check0; fresh whole172B MATCH."
+  "note": "B: snapshot dy/dby from rounded height, then reuse height for dh before loop. Extends native user-variable lifetime across both phases, recovering original a3 reuse and freeing a2 for the display pointer. Baseline33 then one causal source check0; fresh whole172B MATCH.",
+  "eu_s3": "EU: 328 - height and (256 - height)/2 (US 266, 216)"
 }

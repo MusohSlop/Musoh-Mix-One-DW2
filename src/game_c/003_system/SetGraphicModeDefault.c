@@ -1,8 +1,14 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_RES_V 256
+#else
+#define DW2_RES_V 216
+#endif
 typedef unsigned long long u64;
 extern int sceGsSyncPath(int,int);
 void WaitLoadImage(void) {sceGsSyncPath(0,0);}
 extern void SetGraphicMode(int,int,int,int),msSeOff(int);
-void SetGraphicModeDefault(void) {SetGraphicMode(640,216,2,1);}
+void SetGraphicModeDefault(void) {SetGraphicMode(640,DW2_RES_V,2,1);}
 void IntoBriefingPlayer(void) {msSeOff(0);}
 unsigned int get_attack_se(unsigned short se) {return se;}
 typedef struct ModelData {unsigned char unknown[32];} ModelData;
