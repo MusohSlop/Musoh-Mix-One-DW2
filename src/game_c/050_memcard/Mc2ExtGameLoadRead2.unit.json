@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28c3c8"
  ],
+ "functions_fr": [
+  "0x28c460"
+ ],
+ "functions_de": [
+  "0x28c460"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2ExtGameLoadRead for file2name: 0x25830-byte read, checksum over 0x25820, memcpy to gstatus2; assembler 2.9-ee-991111a as JP Mc2ExtGameLoadRead (2.10-ee-001003-1 fails to assemble it)"

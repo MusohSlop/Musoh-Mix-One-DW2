@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28ae98"
  ],
+ "functions_fr": [
+  "0x28af30"
+ ],
+ "functions_de": [
+  "0x28af30"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: game save written in two 4096-byte blocks (us_extra[0] block, us_extra[1] progress)",
