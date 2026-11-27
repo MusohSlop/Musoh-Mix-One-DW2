@@ -325,12 +325,15 @@ void MKNJ_DrawName(void)
         } else {
             u64 rgba;
             u64 tx;
-            int n;
+            int n, never;
             MknjIcon *ic;
 
             r.i[0] = iv[0];
             rgba = GSPRM_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
-            ic = &pkt->icon[0];
+            /* FAKEMATCH: the added index is always 0; as in the Japanese body, combine's (use never) takes one sched2
+               slot, and here it also gives the original's 576-byte frame (its unused 16-byte slot at sp+336). */
+            never = alpha & 1;
+            ic = &pkt->icon[(never << 1) & 1];
             r.i[4] = iv[0] + info->icon0 * 4;
             r.i[8] = iv[0] + info->icon1 * 4;
             r.i[1] = iv[1];
