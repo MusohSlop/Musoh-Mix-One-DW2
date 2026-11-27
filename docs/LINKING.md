@@ -129,6 +129,14 @@ rebuilt SLUS_200.79 SHA-256 bf00877b182803d77ad27f524f27746e5e1187d577973dfb4af5
 SLUS_200.79): 0 differing bytes, 4,069 linked ranges equal to the original, retained .text non-zero ranges 0 (zero padding only).
 Data, VU, headers and debug sections are still copied from the original, as for JP.
 
+Official EU link 2026-11-27 06:52Z at 3,737/3,737 (run link-20261127-065211-542ea17d, main c8e40b51 + LF fix, status verified):
+rebuilt SLES_500.57 SHA-256 189d8b4713341b0226da3edf9a4efc0fd82f327e55ed83f5186e246adf994b7c, identical to the original.
+3,737 functions (1,203,488 B) + 336 inline copies (26,796 B, config/regions/eu/inline_copies.json); independent check
+(verify_link.py ORIG OUTDIR SLES_500.57): 0 differing bytes, 4,073 linked ranges equal to the original, retained .text non-zero
+ranges 0. `run_link_build.ps1` shares SLES_500.57/58/59 (092d5e91). The first attempt (link-20261127-064455-ed9b849e) failed one
+unit, EU control_cont_proc (.rodata section_ranges at 0x3d6108 checked against the section alignment 16): link_build --region did
+not set verify_all.REGION, so build() kept no assembly for units whose only section_ranges are in a region sidecar (fixed c8e40b51).
+
 ## Outputs and accounting
 
 The official 100% link was verified on 2026-11-26 (run `link-20261126-212327-14877cb3`, main
