@@ -1,5 +1,12 @@
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "region.h"
+/* Europe (50 Hz): frame counts are x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#else
+#define FR(n) (n)
+#endif
 
 typedef struct { char pad[0x3e64]; int time; } LanuMain;
 extern LanuMain maindata;
@@ -24,7 +31,7 @@ void leader_algo_normal_unit(Group *g, Unit *u, Units *units, int enemy)
             if (move_leader_to(u, target, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f))) {
                 if ((units->data[5] >> 4) == g->cell[0] && (units->data[5] & 0xf) == g->cell[1])
                     g->unknown = 1;
-                if (maindata.time >= *(unsigned short *)(g->data + 24) * 60
+                if (maindata.time >= *(unsigned short *)(g->data + 24) * FR(60)
                     && (!g->unknown || g->data[18] == 1 || g->data[18] == 3 || g->data[18] == 6)) {
                     if (check_can_move_base_supgene(g, enemy, 1)) {
                         int i, ok = 1;
