@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-27T06:44:15+00:00",
+  "generated_utc": "2026-11-27T07:59:09+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/mainde"
   ],
-  "units": 2925,
+  "units": 2927,
   "units_by_kind": {
     "legacy": {
       "units": 996,
@@ -13,10 +13,10 @@
       "counted_functions": 1410
     },
     "wave": {
-      "units": 1815,
+      "units": 1817,
       "units_failed": 0,
-      "claimed_functions": 2540,
-      "counted_functions": 2212
+      "claimed_functions": 2542,
+      "counted_functions": 2215
     },
     "sdk": {
       "units": 114,
@@ -29,54 +29,54 @@
   "overall": {
     "functions": 3737,
     "bytes": 1203904,
-    "exact_functions": 3057,
-    "exact_bytes": 884940,
+    "exact_functions": 3060,
+    "exact_bytes": 885720,
     "exact_macro_functions": 458,
     "exact_macro_bytes": 299712,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 17,
-    "todo_bytes": 8324,
-    "exact_percent_bytes": 73.506,
-    "exact_or_macro_percent_bytes": 98.401,
-    "byte_matched_percent_bytes": 99.309
+    "todo_functions": 14,
+    "todo_bytes": 7544,
+    "exact_percent_bytes": 73.571,
+    "exact_or_macro_percent_bytes": 98.466,
+    "byte_matched_percent_bytes": 99.373
   },
   "game": {
     "functions": 2615,
     "bytes": 1021700,
-    "exact_functions": 2206,
-    "exact_bytes": 730876,
+    "exact_functions": 2209,
+    "exact_bytes": 731656,
     "exact_macro_functions": 388,
     "exact_macro_bytes": 282072,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 17,
-    "todo_bytes": 8324,
-    "exact_percent_bytes": 71.535,
-    "exact_or_macro_percent_bytes": 99.143,
-    "byte_matched_percent_bytes": 99.185
+    "todo_functions": 14,
+    "todo_bytes": 7544,
+    "exact_percent_bytes": 71.612,
+    "exact_or_macro_percent_bytes": 99.22,
+    "byte_matched_percent_bytes": 99.262
   },
   "groups": {
     "game_c": {
       "functions": 1886,
       "bytes": 832508,
-      "exact_functions": 1488,
-      "exact_bytes": 548208,
+      "exact_functions": 1491,
+      "exact_bytes": 548988,
       "exact_macro_functions": 381,
       "exact_macro_bytes": 275976,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 17,
-      "todo_bytes": 8324,
-      "exact_percent_bytes": 65.85,
-      "exact_or_macro_percent_bytes": 99.0,
-      "byte_matched_percent_bytes": 99.0
+      "todo_functions": 14,
+      "todo_bytes": 7544,
+      "exact_percent_bytes": 65.944,
+      "exact_or_macro_percent_bytes": 99.094,
+      "byte_matched_percent_bytes": 99.094
     },
     "game_cpp": {
       "functions": 729,
@@ -132,20 +132,6 @@
   },
   "failed_claims": [
     {
-      "address": "0x27c448",
-      "symbol": "OptionEditMessagePutSub",
-      "unit": "legacy:C/slot_C16@991111+as991111.G8.c.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2c"
-    },
-    {
-      "address": "0x295818",
-      "symbol": "cs_set_rgb0",
-      "unit": "legacy:E/slot_E104@991111+as991111.G8.c.R+slot_E104",
-      "tier": "exact",
-      "reason": "MISMATCH @0x40"
-    },
-    {
       "address": "0x2ba8b0",
       "symbol": "stgclear0_draw",
       "unit": "legacy:E/slot_E166@990721+as991111.G8.c.R",
@@ -165,13 +151,6 @@
       "unit": "legacy:E/slot_E210@990721+as991111a.G8.c.R+slot_E210",
       "tier": "exact",
       "reason": "MISMATCH @0x28"
-    },
-    {
-      "address": "0x297970",
-      "symbol": "stagesel_main_loop",
-      "unit": "legacy:E/slot_E423@990721+as991111a.G8.c.fno-gcse.R",
-      "tier": "exact",
-      "reason": "MISMATCH @0x1a8"
     },
     {
       "address": "0x2aab50",
@@ -209,13 +188,6 @@
       "reason": "MISMATCH @0x4c"
     },
     {
-      "address": "0x27c448",
-      "symbol": "OptionEditMessagePutSub",
-      "unit": "main:src/game_c/051_inpyn/InpYNKPutsEria.c",
-      "tier": "exact",
-      "reason": "MISMATCH @0x2c"
-    },
-    {
       "address": "0x28e290",
       "symbol": "InpYNPutFadeIn",
       "unit": "main:src/game_c/051_inpyn/InpYNPutFadeIn.c",
@@ -251,7 +223,7 @@
       "reason": "MISMATCH"
     }
   ],
-  "failed_claims_covered_elsewhere": 274,
+  "failed_claims_covered_elsewhere": 277,
   "unexpected_matches": [],
   "region": {
     "region": "de",
@@ -374,10 +346,10 @@
       "main:src/game_c/004_view/ChaseOfView.c": [
         "NOT DERIVED: sections .lit4"
       ],
-      "main:src/game_c/004_view/SetViewOfRambu_Spot.c": [
+      "main:src/game_c/004_view/SetViewOfTsubazeri.c": [
         "NOT DERIVED: sections .lit4"
       ],
-      "main:src/game_c/004_view/SetViewOfTsubazeri.c": [
+      "main:src/game_c/004_view/SetViewOfRambu_Spot.c": [
         "NOT DERIVED: sections .lit4"
       ],
       "main:src/game_c/004_view/ShiftOfView_Target.c": [
@@ -413,11 +385,11 @@
       "main:src/game_c/021_frame/check_status.c": [
         "NOT DERIVED: sections .lit4"
       ],
-      "main:src/game_c/021_frame/normal_action.c": [
-        "NOT DERIVED: sections .lit4"
-      ],
       "main:src/game_c/021_frame/renew_frame.c": [
         "NOT DERIVED: sections .lit4, symbols normal_action"
+      ],
+      "main:src/game_c/021_frame/normal_action.c": [
+        "NOT DERIVED: sections .lit4"
       ],
       "main:src/game_c/026_unitalgo/battle_algo_unit.c": [
         "NOT DERIVED: sections .lit4"
@@ -573,10 +545,10 @@
       "main:src/library/250_playmov/defMain.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/250_playmov/koeiPlayMovie.c": [
+      "main:src/library/250_playmov/kpmCdStrWait.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/250_playmov/kpmCdStrWait.c": [
+      "main:src/library/250_playmov/koeiPlayMovie.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/250_playmov/kpmSwitchThread.c": [
@@ -600,10 +572,10 @@
       "main:src/library/254_videodec/kpmVideoDecBeginPut.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
+      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
+      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/kpmVideoDecEndPut.c": [
@@ -690,10 +662,10 @@
       "main:src/library/286_libpad/scePadInfoAct.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadInfoComb.c": [
+      "main:src/library/286_libpad/scePadInfoMode.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadInfoMode.c": [
+      "main:src/library/286_libpad/scePadInfoComb.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/286_libpad/scePadInfoPressMode.c": [
@@ -726,49 +698,49 @@
       "main:src/library/369_sifcmd/_sceSifCmdIntrHdlr.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/_sceSifSendCmd.c": [
-        "NOT DERIVED: symbols _packet_buffer"
-      ],
       "main:src/library/369_sifcmd/_set_sreg.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/isceSifSendCmd.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
+      "main:src/library/369_sifcmd/_sceSifSendCmd.c": [
+        "NOT DERIVED: symbols _packet_buffer"
+      ],
       "main:src/library/369_sifcmd/sceSifAddCmdHandler.c": [
+        "NOT DERIVED: symbols _packet_buffer"
+      ],
+      "main:src/library/369_sifcmd/sceSifGetDataTable.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/sceSifExitCmd.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifGetDataTable.c": [
-        "NOT DERIVED: symbols _packet_buffer"
-      ],
       "main:src/library/369_sifcmd/sceSifGetSreg.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
-      ],
-      "main:src/library/369_sifcmd/sceSifSendCmd.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/sceSifRemoveCmdHandler.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifSetCmdBuffer.c": [
-        "NOT DERIVED: symbols _packet_buffer"
+      "main:src/library/369_sifcmd/sceSifSendCmd.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifSetSysCmdBuffer.c": [
+      "main:src/library/369_sifcmd/sceSifSetCmdBuffer.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/sceSifSetSreg.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
+      "main:src/library/369_sifcmd/sceSifSetSysCmdBuffer.c": [
+        "NOT DERIVED: symbols _packet_buffer"
+      ],
       "main:src/library/369_sifcmd/sceSifWriteBackDCache.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_call.c": [
+      "main:src/library/370_sifrpc/_request_bind.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_bind.c": [
+      "main:src/library/370_sifrpc/_request_call.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/_request_end.c": [
@@ -801,25 +773,25 @@
       "main:src/library/370_sifrpc/sceSifCheckStatRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
+      "main:src/library/370_sifrpc/sceSifGetNextRequest.c": [
+        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      ],
       "main:src/library/370_sifrpc/sceSifExitRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifExecRequest.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifGetNextRequest.c": [
+      "main:src/library/370_sifrpc/sceSifRegisterRpc.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifGetOtherData.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/sceSifRegisterRpc.c": [
+      "main:src/library/370_sifrpc/sceSifRpcLoop.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifRemoveRpc.c": [
-        "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
-      ],
-      "main:src/library/370_sifrpc/sceSifRpcLoop.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/sceSifRemoveRpcQueue.c": [
@@ -834,13 +806,13 @@
       "main:src/library/373_eeloadfile/sceSifLoadElf.c": [
         "NOT DERIVED: symbols cd"
       ],
-      "main:src/library/373_eeloadfile/sceSifLoadElfPart.c": [
+      "main:src/library/373_eeloadfile/sceSifLoadFileReset.c": [
         "NOT DERIVED: symbols cd"
       ],
       "main:src/library/373_eeloadfile/sceSifLoadModule.c": [
         "NOT DERIVED: symbols cd"
       ],
-      "main:src/library/373_eeloadfile/sceSifLoadFileReset.c": [
+      "main:src/library/373_eeloadfile/sceSifLoadElfPart.c": [
         "NOT DERIVED: symbols cd"
       ],
       "sdk:slot-A/vector_math/horse_normal_explicit_defaults.check.json": [
@@ -866,5 +838,5 @@
     }
   },
   "warnings": [],
-  "seconds": 420.0
+  "seconds": 358.7
 }
