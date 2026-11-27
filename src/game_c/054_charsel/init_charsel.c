@@ -6,6 +6,12 @@
 #if DW2_REGION >= DW2_REGION_EU
 #undef CSEL_TIM_SECTOR
 #define CSEL_TIM_SECTOR 0xe2ad
+/* Europe (PAL): the selection frame (csel_buff->vec[1], vec[3]) sits 46 lines lower (US 0x130 / 0x188). */
+#undef CSEL_VEC1_START
+#define CSEL_VEC1_START 0x15e
+#define CSEL_VEC3_END 0x1b6
+#else
+#define CSEL_VEC3_END 0x188
 #endif
 typedef unsigned long long u64;
 typedef struct GlyphPacket { u64 words[18]; } GlyphPacket;
@@ -154,7 +160,7 @@ void init_charsel(void)
         work->vec[0] = 0x82;
         work->vec[1] = CSEL_VEC1_START / gResV_div;
         work->vec[2] = 0x1fe;
-        work->vec[3] = 0x188 / gResV_div;
+        work->vec[3] = CSEL_VEC3_END / gResV_div;
         g_ivector_ADD_gScreen(work->vec);
         g_ivector_SLL_4(work->vec);
         g_set_GourXYZ(g, work->vec, 0xfff0);
