@@ -21,5 +21,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:B/slot_B_spanimeset_v2@991111+as991111.G8.c.R+slot_B_spanimeset_bindings",
- "bindings": "src/game_c/044_kanji/KPutsSpAnimeSet.bindings.json"
+ "bindings": "src/game_c/044_kanji/KPutsSpAnimeSet.bindings.json",
+ "eu_s3c": "sp_anim 0x52b20 [1024][2] under EU guard"
 }
