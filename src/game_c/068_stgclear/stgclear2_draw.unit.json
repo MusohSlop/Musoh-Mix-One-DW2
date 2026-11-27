@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x2bc3c8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E98@991111+as991111.G8.c.R",
+ "frde_s3": "DE: two 1728-byte mode buffers (1440 elsewhere): later members +576"
+}
