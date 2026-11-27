@@ -42,8 +42,8 @@ void msSeOnIdEnv(int index,int id,unsigned char volume,unsigned char pan,
 void OptionAdviceStandard(void)
 {
     KPutsStandard();
-    if (*(int *)(ocp+0x38d7c) == 6) KWindowPos(OC_ADVICE_X,336);
-    else KWindowPos(OC_ADVICE_X,400);
+    if (*(int *)(ocp+OC_OFS(0x38d7c)) == 6) KWindowPos(OC_ADVICE_X,OC_ADVICE_Y6);
+    else KWindowPos(OC_ADVICE_X,OC_ADVICE_Y);
 }
 void draw_evrob(unsigned char *object)
 {

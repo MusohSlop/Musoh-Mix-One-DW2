@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_LV_FRAMES 29
+#else
+#define DW2_LV_FRAMES 35
+#endif
 #include "004_view.h"
 #include "042_maindata.h"
 
@@ -56,7 +62,7 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
     ang = a + -0.2923426628112793f;
     if (ee_fabs_mask(py - ty - t) > 15.0f
         || ee_fabs_mask(ang - view->rot.v.x) > 0.01745329424738884f)
-        view->i98 = 35;
+        view->i98 = DW2_LV_FRAMES;
     else
         view->i98 = 0;
     if (view->i98) {

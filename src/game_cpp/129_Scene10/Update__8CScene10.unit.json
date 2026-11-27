@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c++",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-D/bindings/slot_D286.json"
+ ],
+ "functions": [
+  "0x2df368"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:D/slot_D287@990721+as991111a.G8.c++.fno-exceptions.R+slot_D286",
+ "bindings": "src/game_cpp/129_Scene10/Update__8CScene10.bindings.json"
+}

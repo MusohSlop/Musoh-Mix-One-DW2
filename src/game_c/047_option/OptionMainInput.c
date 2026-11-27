@@ -5,7 +5,7 @@
 typedef struct Command416 {unsigned count;int id,x,y,width,height;unsigned short type,special;} Command416;
 typedef struct Row416 {Command416 main,sub[7];} Row416;
 typedef struct Menu416 {Command416 title;Row416 rows[8];} Menu416;
-typedef struct Option416 {char pad[0x38d70];int ended,ticks,unused,menu,pending;unsigned selected;char gap[(0x38ed8 + OC_GROW)-0x38d88];u64 trigger,repeat;} Option416;
+typedef struct Option416 {char pad[OC_OFS(0x38d70)];int ended,ticks,unused,menu,pending;unsigned selected;char gap[(0x38ed8 + OC_GROW)-0x38d88];u64 trigger,repeat;} Option416;
 extern Option416 *ocp;extern Menu416 ost[];
 extern struct {unsigned values[8][8];char gap[0x1e1c-256];int enabled3,enabled6;} gstatus;
 enum {

@@ -1,6 +1,22 @@
 /* frame.c: normal_action. Rewritten from the wave-2 m2c draft on the original control flow
    (switch on the current motion through a 125-entry jump table). */
 #include "021_frame.h"
+#include "region.h"
+/* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
+   times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
+#ifndef PAL_SCALE
+#if DW2_REGION >= DW2_REGION_EU
+#define PAL_SCALE(x) ((x) * 1.2f)
+#else
+#define PAL_SCALE(x) (x)
+#endif
+#endif
+
+#if DW2_REGION >= DW2_REGION_EU
+#define TURN_MAX 0.20943951f   /* Europe: 12 degrees a frame (US 10) */
+#else
+#define TURN_MAX 0.17453294f
+#endif
 
 #define BUF (*(int *)0x70003ffc)
 #define PI 3.1415927f
@@ -55,13 +71,13 @@ int normal_action(FrameUnit *u)
 
         ee_vu0_sincos(f->move_angle, &ms, &mc);
         ee_vu0_sincos(f->input_direction, &is, &ic);
-        x = f->move_speed * ms + is * 0.2f;
-        z = f->move_speed * mc + ic * 0.2f;
+        x = f->move_speed * ms + is * PAL_SCALE(0.2f);
+        z = f->move_speed * mc + ic * PAL_SCALE(0.2f);
         v[0] = x;
         v[2] = z;
         f->move_angle = ee_vu0_atan2(x, z);
         d = x * x + z * z;
-        f->move_speed = (ee_vu0_sqrt(d) < 12.0f) ? ee_vu0_sqrt(d) : 12.0f;
+        f->move_speed = (ee_vu0_sqrt(d) < PAL_SCALE(12.0f)) ? ee_vu0_sqrt(d) : PAL_SCALE(12.0f);
     }
     if ((f->controls & 0x20) && (f->entry->flags & 8)) {
         float speed, x, y, z;
@@ -81,7 +97,7 @@ int normal_action(FrameUnit *u)
             f->move_speed = speed + 4.0f;
         }
         next = 11;
-        f->vy = 14.0f;
+        f->vy = PAL_SCALE(14.0f);
     }
     if ((f->controls & 4) && LIFE(u) < LIFE_MAX(u)) {
         if (f->entry->flags & 8) {
@@ -155,10 +171,10 @@ int normal_action(FrameUnit *u)
         if (input) {
             float t;
 
-            if (diff > 0.17453294f)
-                t = 0.17453294f;
-            else if (diff < -0.17453294f)
-                t = -0.17453294f;
+            if (diff > TURN_MAX)
+                t = TURN_MAX;
+            else if (diff < -TURN_MAX)
+                t = -TURN_MAX;
             else
                 t = diff;
             f->angle += t;
@@ -187,8 +203,8 @@ int normal_action(FrameUnit *u)
             next = 74;
         } else if (f->next_motion != 75 && (f->controls & 2)) {
             next = 75;
-            f->speed = 0.02f;
-            blend = f->current + 1.0f;
+            f->speed = PAL_SCALE(0.02f);
+            blend = f->current + PAL_SCALE(1.0f);
             msSeOn3D(u->bytes[23] != 0, 22, 60, &f->pivot_x);
         } else if (LIFE(u) == LIFE_MAX(u) && (f->controls & 4)) {
             f->speed = 2.5f;
@@ -281,8 +297,8 @@ int normal_action(FrameUnit *u)
             }
             break;
         case 11:
-            if (f->vy == 13.0f && (f->controls & 0x8000))
-                f->vy = 14.0f;
+            if (f->vy == PAL_SCALE(14.0f) - PAL_SCALE(1.0f) && (f->controls & 0x8000))
+                f->vy = PAL_SCALE(14.0f);
             if (f->current == FRAMES(f) - f->speed) {
                 change = 0;
                 next = f->entry->next;

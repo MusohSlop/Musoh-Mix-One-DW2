@@ -53,7 +53,7 @@ typedef struct MainData { General general[2][12]; } MainData;
 typedef struct BriefingBuf {
     u8 pad0[0x3ec0 - BRI_SHIFT];
     FontSlots font;             /* 0x3ec0 */
-    u8 pad4050[0x66a8 - (0x4050 - BRI_SHIFT)];
+    u8 pad4050[0x66a8 + BRI_TAIL - (0x4050 - BRI_SHIFT)];
     int leader[2];              /* 0x66a8 */
 } BriefingBuf;
 

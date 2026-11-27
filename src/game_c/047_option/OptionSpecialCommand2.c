@@ -3,7 +3,7 @@
 extern int gstatus[2024];
 extern unsigned char pui8OperatingData[26];
 extern char bgmtest_title[19][OC_BGM_TITLE];
-struct Option81{unsigned char pad[0x38db0];int kind,handle;};
+struct Option81{unsigned char pad[OC_OFS(0x38db0)];int kind,handle;};
 extern struct Option81 *ocp;
 extern void SetActuator(int,int,unsigned char*),kSndWrapSetOutputMode(int),kSndWrapBGMvolume(int),kSndWrapFlush(int),msSeSetVolume(int),OBGMTestKPutsEria(int);
 extern int Kajyuu(int,int,int,int),KPuts(char*);

@@ -12,6 +12,14 @@
 #define MOBCON_ITEM_NONE 24
 #endif
 
+/* SLES_500.57 runs at 50 Hz: frame counts are 5/6 of the 60 Hz ones and per-frame steps 6/5 (exact
+   float literals of the European build). */
+#if DW2_REGION >= DW2_REGION_EU
+#define MOBCON_HZ(ntsc, pal) (pal)
+#else
+#define MOBCON_HZ(ntsc, pal) (ntsc)
+#endif
+
 typedef float MobjVector[4] __attribute__((aligned(16)));
 typedef float MobjMatrix[4][4] __attribute__((aligned(16)));
 

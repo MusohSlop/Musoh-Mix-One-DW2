@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_DEAD_FRAMES 240
+#else
+#define DW2_DEAD_FRAMES 288
+#endif
 #include "004_view.h"
 
 extern void RangeOfView_Target(View *view, VuVector target);
@@ -19,9 +25,9 @@ void DeadOfView_Target(VuVector target)
     ee_vadd_xyzw(p, p, target);
     dist = ee_vu0_dist3d(p, &view->pos);
     if (view->ia0 == 0)
-        view->ia0 = 288;
-    else if ((unsigned int)view->ia0 > 288)
-        view->ia0 = 288;
+        view->ia0 = DW2_DEAD_FRAMES;
+    else if ((unsigned int)view->ia0 > DW2_DEAD_FRAMES)
+        view->ia0 = DW2_DEAD_FRAMES;
     dist *= ((-1.0f) / ((float)(unsigned int)view->ia0));
     sceVu0ScaleVector(d, d, dist);
     ee_vadd_xyzw(&view->pos, &view->pos, d);

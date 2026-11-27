@@ -8,7 +8,7 @@ typedef struct {
 } EditMessage;
 
 typedef struct {
-    unsigned char pad0[(0x38e24 + OC_GROW)];
+    unsigned char pad0[OC_OFS(0x38e24 + OC_GROW)];
     EditMessage messages[8];    /* 0x38e24 */
     unsigned char pad1[0x12090];
     int enabled[24];            /* 0x4af14 */

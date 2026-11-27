@@ -49,11 +49,11 @@ typedef struct OptionBgmTitle {
 } OptionBgmTitle;
 
 typedef struct OptionWork {
-    unsigned char prefix[0x38db0];
+    unsigned char prefix[OC_OFS(0x38db0)];
     OptionBgmTitle bgm_title;
     unsigned char gap[(0x38eec + OC_GROW) - 0x38db8];
     OptionMessageList list[173];
-    OptionMessage pool[754];
+    OptionMessage pool[OC_PACKETS];
 } OptionWork;
 
 typedef struct OptionStatus {

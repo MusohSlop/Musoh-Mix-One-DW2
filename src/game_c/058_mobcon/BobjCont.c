@@ -48,7 +48,7 @@ void BobjCont(void)
     /* FAKEMATCH: a constant local instead of the literal 1200. It adds one insn before gcse
        (PRE hash table 181 -> 183 buckets), which numbers the pot stride, base and box stride
        pseudos in the original spill-slot order; gcse propagates the constant back. */
-    int item_range = 1200;
+    int item_range = MOBCON_HZ(1200, 1000);
 
     for (bobj = pBobjHead; bobj; bobj = bobj->next) {
         switch (bobj->flag) {

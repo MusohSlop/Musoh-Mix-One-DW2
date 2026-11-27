@@ -1,5 +1,12 @@
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "region.h"
+/* Europe (50 Hz): frame counts are x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n) * 5 / 6)
+#else
+#define FR(n) (n)
+#endif
 
 typedef struct { char pad[0x3e64]; int time; } LasmMain;
 extern LasmMain maindata;
@@ -24,7 +31,7 @@ void leader_algo_spart_move_normal_unit(Group *g, Unit *u, Units *units, int ene
                 g->unknown = 1;
                 g->data[19] = 0;
             }
-            if (maindata.time >= *(unsigned short *)(g->data + 24) * 60) {
+            if (maindata.time >= *(unsigned short *)(g->data + 24) * FR(60)) {
                 if (!check_field_cant_move(g, g->base, 1, 0, g->health)) {
                     int i, ok = 1;
                     Unit *p;

@@ -14,7 +14,7 @@ typedef struct BriefingBuf {
     float alpha[54];                    /* 0x6468: gen_alpha[24] + obj_alpha[30] */
     unsigned char pad6540[0x661c - 0x6540];
     int time;                           /* 0x661c */
-    unsigned char pad6620[0x6720 - 0x6620 - BRI_MID];
+    unsigned char pad6620[0x6720 - 0x6620 - BRI_MID + BRI_TAIL];
     int state[54];                      /* 0x6720 */
     int kind[54];                       /* 0x67f8 */
 } BriefingBuf;

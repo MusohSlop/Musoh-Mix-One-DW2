@@ -40,8 +40,8 @@ void draw_sheet_light(Sheet *sheet, int index)
     sceVu0FMATRIX world;
     int iv0[4] __attribute__((aligned(16)));
     int iv1[4] __attribute__((aligned(16)));
-    static sceVu0FVECTOR minv = { 1728.0f, 1936.0f, 0.0f, 64.0f };
-    static sceVu0FVECTOR maxv = { 2368.0f, 2160.0f, 0.0f, 12000.0f };
+    static sceVu0FVECTOR minv = { 1728.0f, SHEET_CLIP_YMIN, 0.0f, 64.0f };
+    static sceVu0FVECTOR maxv = { 2368.0f, SHEET_CLIP_YMAX, 0.0f, 12000.0f };
     SheetPacket *packet;
     sceVif1Packet *pk;
     SheetVertexList *body;

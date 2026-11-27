@@ -30,7 +30,7 @@ typedef struct OptionPacket {
 
 typedef struct OptionWork {
     unsigned char header[0x140];
-    OptionPacket packets[2][754];
+    OptionPacket packets[2][OC_PACKETS];
     unsigned char gap[0x38d70 - 0x35180];
     int ended;
     unsigned int ticks;

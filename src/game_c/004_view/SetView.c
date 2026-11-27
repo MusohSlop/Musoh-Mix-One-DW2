@@ -1,3 +1,14 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_CLIP_H 276.0f
+#else
+#define DW2_CLIP_H 236.0f
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_VIEW_H 256.0f
+#else
+#define DW2_VIEW_H 216.0f
+#endif
 #include "004_view.h"
 
 extern float PROJECTION;
@@ -51,7 +62,7 @@ void SetView(void)
     float (*world)[4], (*inverse)[4], (*camera)[4];
 
     w = 320.0f;
-    h = 216.0f;
+    h = DW2_VIEW_H;
     PROJECTION = (w / tanf(view->fov * 3.1415927f / 180.0f * 0.5f));
     MAX_XZANG = ee_fabs_mask(atanf(42.666666666666664 / PROJECTION));
     MAX_YZANG = ee_fabs_mask(atanf(60.0 / PROJECTION));
@@ -81,7 +92,7 @@ void SetView(void)
     sceVu0InversMatrix(world, inverse);
     sceVu0ViewScreenMatrix(sc, PROJECTION, ((float)gResH / 640.0f), ((float)gResV / 480.0f),
                            2048.0f, 2048.0f, zero, 65535.0f, 64.0f, 12000.0f);
-    clip_height = 236.0f;
+    clip_height = DW2_CLIP_H;
     proj = PROJECTION;
     ee_unit_matrix(vc);
     w = (proj / w);

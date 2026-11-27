@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "Matches with reconstructed toolchain profile (2.9-ee-990721-divnop, 2.9-ee-991111-01-swap); see status/toolchain_b.md."
+ "note": "Matches with reconstructed toolchain profile (2.9-ee-990721-divnop, 2.9-ee-991111-01-swap); see status/toolchain_b.md.",
+ "eu_s3": "EU: 240 frames (50 Hz, US 288)"
 }
