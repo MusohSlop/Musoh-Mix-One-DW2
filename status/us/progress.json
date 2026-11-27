@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-27T00:50:25+00:00",
+  "generated_utc": "2026-11-27T01:02:21+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/mainus"
   ],
-  "units": 2856,
+  "units": 2859,
   "units_by_kind": {
     "legacy": {
       "units": 996,
@@ -13,10 +13,10 @@
       "counted_functions": 1490
     },
     "wave": {
-      "units": 1746,
+      "units": 1749,
       "units_failed": 0,
-      "claimed_functions": 2339,
-      "counted_functions": 2141
+      "claimed_functions": 2342,
+      "counted_functions": 2144
     },
     "sdk": {
       "units": 114,
@@ -29,54 +29,54 @@
   "overall": {
     "functions": 3737,
     "bytes": 1201788,
-    "exact_functions": 3071,
-    "exact_bytes": 888916,
+    "exact_functions": 3074,
+    "exact_bytes": 891660,
     "exact_macro_functions": 458,
     "exact_macro_bytes": 299200,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 3,
-    "todo_bytes": 2744,
-    "exact_percent_bytes": 73.966,
-    "exact_or_macro_percent_bytes": 98.862,
-    "byte_matched_percent_bytes": 99.772
+    "todo_functions": 0,
+    "todo_bytes": 0,
+    "exact_percent_bytes": 74.194,
+    "exact_or_macro_percent_bytes": 99.091,
+    "byte_matched_percent_bytes": 100.0
   },
   "game": {
     "functions": 2617,
     "bytes": 1019564,
-    "exact_functions": 2222,
-    "exact_bytes": 734832,
+    "exact_functions": 2225,
+    "exact_bytes": 737576,
     "exact_macro_functions": 388,
     "exact_macro_bytes": 281560,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
     "nonmatching_functions": 0,
     "nonmatching_bytes": 0,
-    "todo_functions": 3,
-    "todo_bytes": 2744,
-    "exact_percent_bytes": 72.073,
-    "exact_or_macro_percent_bytes": 99.689,
-    "byte_matched_percent_bytes": 99.731
+    "todo_functions": 0,
+    "todo_bytes": 0,
+    "exact_percent_bytes": 72.342,
+    "exact_or_macro_percent_bytes": 99.958,
+    "byte_matched_percent_bytes": 100.0
   },
   "groups": {
     "game_c": {
       "functions": 1887,
       "bytes": 831300,
-      "exact_functions": 1503,
-      "exact_bytes": 553092,
+      "exact_functions": 1506,
+      "exact_bytes": 555836,
       "exact_macro_functions": 381,
       "exact_macro_bytes": 275464,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
       "nonmatching_functions": 0,
       "nonmatching_bytes": 0,
-      "todo_functions": 3,
-      "todo_bytes": 2744,
-      "exact_percent_bytes": 66.533,
-      "exact_or_macro_percent_bytes": 99.67,
-      "byte_matched_percent_bytes": 99.67
+      "todo_functions": 0,
+      "todo_bytes": 0,
+      "exact_percent_bytes": 66.863,
+      "exact_or_macro_percent_bytes": 100.0,
+      "byte_matched_percent_bytes": 100.0
     },
     "game_cpp": {
       "functions": 730,
@@ -286,10 +286,10 @@
       "main:src/library/254_videodec/kpmVideoDecBeginPut.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
+      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/254_videodec/kpmVideoDecDelete.c": [
+      "main:src/library/254_videodec/kpmVideoDecCreate.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/254_videodec/kpmVideoDecEndPut.c": [
@@ -355,10 +355,10 @@
       "main:src/library/286_libpad/scePadExitPressMode.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadGetButtonMask.c": [
+      "main:src/library/286_libpad/scePadGetFrameCount.c": [
         "NOT DERIVED: sections .sdata"
       ],
-      "main:src/library/286_libpad/scePadGetFrameCount.c": [
+      "main:src/library/286_libpad/scePadGetButtonMask.c": [
         "NOT DERIVED: sections .sdata"
       ],
       "main:src/library/286_libpad/scePadGetPortMax.c": [
@@ -409,10 +409,10 @@
       "main:src/library/369_sifcmd/_change_addr.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/_sceSifSendCmd.c": [
+      "main:src/library/369_sifcmd/_sceSifCmdIntrHdlr.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/_sceSifCmdIntrHdlr.c": [
+      "main:src/library/369_sifcmd/_sceSifSendCmd.c": [
         "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/_set_sreg.c": [
@@ -433,11 +433,11 @@
       "main:src/library/369_sifcmd/sceSifGetSreg.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/369_sifcmd/sceSifRemoveCmdHandler.c": [
-        "NOT DERIVED: symbols _packet_buffer"
-      ],
       "main:src/library/369_sifcmd/sceSifSendCmd.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
+      ],
+      "main:src/library/369_sifcmd/sceSifRemoveCmdHandler.c": [
+        "NOT DERIVED: symbols _packet_buffer"
       ],
       "main:src/library/369_sifcmd/sceSifSetCmdBuffer.c": [
         "NOT DERIVED: symbols _packet_buffer"
@@ -451,10 +451,10 @@
       "main:src/library/369_sifcmd/sceSifWriteBackDCache.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_call.c": [
+      "main:src/library/370_sifrpc/_request_bind.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
-      "main:src/library/370_sifrpc/_request_bind.c": [
+      "main:src/library/370_sifrpc/_request_call.c": [
         "NOT DERIVED: symbols _data_table, symbols _packet_buffer"
       ],
       "main:src/library/370_sifrpc/_request_end.c": [
@@ -549,5 +549,5 @@
     }
   },
   "warnings": [],
-  "seconds": 331.6
+  "seconds": 346.2
 }
