@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-27T01:03:28+00:00",
+ "generated_utc": "2026-11-27T01:29:19+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -3627,8 +3627,8 @@
    "size": 1188,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/save_comalgo.c",
    "jp_address": null
   },
   {
@@ -11047,8 +11047,8 @@
    "size": 568,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_load_stage_status.c",
    "jp_address": null
   },
   {
@@ -13557,8 +13557,8 @@
    "size": 220,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcSave2Game0.c",
    "jp_address": null
   },
   {
@@ -13577,8 +13577,8 @@
    "size": 220,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcSave2Game2.c",
    "jp_address": null
   },
   {
