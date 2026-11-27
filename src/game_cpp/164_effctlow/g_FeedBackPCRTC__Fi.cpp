@@ -1,3 +1,11 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define PCRTC_FEEDBACK_DISP 0x01429e00
+#elif DW2_REGION >= DW2_REGION_US
+#define PCRTC_FEEDBACK_DISP 0x01429a40
+#else
+#define PCRTC_FEEDBACK_DISP 0x01429a40
+#endif
 typedef unsigned long long u_long64;
 
 /* GS DISPFB / DISPLAY register pair of one frame buffer. */
@@ -50,7 +58,7 @@ void g_FeedBackPCRTC(int frame)
     }
     *GS_DISPFB1 = sSysDisp1[frame].dispfb;
     *GS_DISPLAY1 = sSysDisp1[frame].display.value;
-    *GS_EXTBUF = 0x01429a40;
+    *GS_EXTBUF = PCRTC_FEEDBACK_DISP;
     unsigned int display = sSysDisp1[frame].display.words[0];
     u_long64 extdata = (u_long64)((display & 0xfff) + 8);
     extdata |= (u_long64)(g_pDisplayInfo->height - 1) << 44;
