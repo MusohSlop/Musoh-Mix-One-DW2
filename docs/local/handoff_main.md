@@ -463,6 +463,13 @@ Restart it after it exits. Disable the task only through Daniel.
   euprep part 2 RUNNING (same branch): gate step 8 / rtry / cycle EU, wt/maineu, bindings_eu for 8 US-only units. When it reports:
   chain.sh us24 <tip> (JP full + US proof), merge, set-base, then region_proof.py --region eu --commit, merge status/eu, then give the
   coordinator each lane's TU set (from eu_owners.tsv) for briefing. Guest inodes 88% after main's pruning (s2 156k, compiler-research 115k).
+- 11-27 01:4xZ euprep part 2 DONE: main-eu1 a848f166 (merged main 476af5bc). rtry --region repeatable (default: every region with a
+  status ledger), gate --region-base REV; gate step 8 / check_changed / cycle / region_proof already loop over config/regions/<r> with a
+  ledger, so EU joins on merge (guest wt/maineu set up). bindings_eu: save_comalgo, scenario_load_stage_status, MMcSave2Game0/2 now EU
+  MATCH (465 EU rows left); functions_eu removed from 9 US-only units that differ in EU (still eu_queue us-only rows). Stray FAIL row
+  in gates.jsonl (session s5, head 6c064f24, throwaway). us24 RUNNING: chain.sh us24 a848f166. After it: merge status commit (or the
+  refresh commit if US unchanged), set-base, then `python -B docs/wf/region_proof.py --region eu --commit --rev HEAD-ish` (status/eu is
+  stale, from d1534070), merge it, then send the coordinator the lane TU sets from docs/census/eu_owners.tsv.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
