@@ -3,9 +3,11 @@
 #if DW2_REGION >= DW2_REGION_EU
 #define FR(n) (((n)*5+3)/6)
 #define STGTL_FADE_A(k) ((FR(288) - FR(256) - (k)) * 128 / (FR(288) - FR(256)))
+#define STGTL_BG_Y1 512 /* PAL: 512 lines */
 #else
 #define FR(n) (n)
 #define STGTL_FADE_A(k) ((32 - (k)) * 4)
+#define STGTL_BG_Y1 432
 #endif
 #include "069_setprim.h"
 #include "230_libvifpk.h"
@@ -65,7 +67,9 @@ void STGTL_MoveDraw(int t)
         a = 128;
     } else if (t >= FR(256) && t < FR(288)) {
         k = t - FR(256);
+#if DW2_REGION < DW2_REGION_EU
         a = STGTL_FADE_A(k);
+#endif
         r[0] = d->u + k * 2;
         r[0] = d->u + k * 2;
         r[1] = d->v + k * 2;
@@ -75,6 +79,10 @@ void STGTL_MoveDraw(int t)
         r[3] = d->v + d->h - k * 2;
         spr->uv1.u = (unsigned short)r[2] << 4;
         spr->uv1.v = (unsigned short)r[3] << 4;
+#if DW2_REGION >= DW2_REGION_EU
+        /* Europe computes the fade (a divide) after the coordinates. */
+        a = STGTL_FADE_A(k);
+#endif
     } else {
         a = 0;
     }
@@ -82,7 +90,7 @@ void STGTL_MoveDraw(int t)
     spr->xyz0.y = (gScreenY + -t / gResV_div) << 4;
     spr->xyz0.z = 1;
     spr->xyz1.x = (gScreenX + (t + 640)) << 4;
-    spr->xyz1.y = (gScreenY + (t + 432) / gResV_div) << 4;
+    spr->xyz1.y = (gScreenY + (t + STGTL_BG_Y1) / gResV_div) << 4;
     spr->xyz1.z = 1;
     spr->rgbaq = GSPRM_RGBAQ(128, 128, 128, a, 1);
 
@@ -104,11 +112,17 @@ void STGTL_MoveDraw(int t)
     } else if (t >= FR(256) && t < FR(288)) {
         k = t - FR(256);
         delta = k * 5;
+#if DW2_REGION < DW2_REGION_EU
         a = STGTL_FADE_A(k);
+#endif
         r[0] = d->x - delta;
         r[1] = d->y - delta;
         r[2] = d->x + delta + d->w;
         r[3] = d->y + d->h;
+#if DW2_REGION >= DW2_REGION_EU
+        /* Europe computes the fade (a divide) after the coordinates. */
+        a = STGTL_FADE_A(k);
+#endif
     } else {
         a = 0;
         r[0] = r[1] = 0;
@@ -134,11 +148,17 @@ void STGTL_MoveDraw(int t)
     } else if (t >= FR(256) && t < FR(288)) {
         k = t - FR(256);
         delta = k * 5;
+#if DW2_REGION < DW2_REGION_EU
         a = STGTL_FADE_A(k);
+#endif
         r[0] = d->x - delta;
         r[1] = d->y;
         r[2] = d->x + delta + d->w;
         r[3] = d->y + delta + d->h;
+#if DW2_REGION >= DW2_REGION_EU
+        /* Europe computes the fade (a divide) after the coordinates. */
+        a = STGTL_FADE_A(k);
+#endif
     } else {
         a = 0;
         r[0] = r[1] = 0;
