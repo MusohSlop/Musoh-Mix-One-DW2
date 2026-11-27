@@ -188,10 +188,11 @@ void set_stagesel(void)
     cy = gScreenY + stage_point_data[ssel_buff->current][1] / gResV_div;
     ss_set_waku_def(rect);
     if (ssel_buff->timer) {
-        rect[0] = cx + (rect[0] - cx) / shade;
-        rect[1] = cy + (rect[1] - cy) / shade;
-        rect[2] = cx + (rect[2] - cx) / shade;
-        rect[3] = cy + (rect[3] - cy) / shade;
+        int *r = rect;    /* Europe (rect at sp+16): r[1..3] read through the pointer; JP/US same code */
+        r[0] = cx + (r[0] - cx) / shade;
+        r[1] = cy + (r[1] - cy) / shade;
+        r[2] = cx + (r[2] - cx) / shade;
+        r[3] = cy + (r[3] - cy) / shade;
     }
     g_ivector_SLL_4(rect);
     waku = (GourPacket *)(p + 112);
@@ -201,10 +202,11 @@ void set_stagesel(void)
     g_ivector_SetInitData(rect, ss_init_data + 99, gResV_div);
     g_ivector_ADD_gScreen(rect);
     if (ssel_buff->timer) {
-        rect[0] = cx + (rect[0] - cx) / shade;
-        rect[1] = cy + (rect[1] - cy) / shade;
-        rect[2] = cx + (rect[2] - cx) / shade;
-        rect[3] = cy + (rect[3] - cy) / shade;
+        int *r = rect;    /* Europe (rect at sp+16): r[1..3] read through the pointer; JP/US same code */
+        r[0] = cx + (r[0] - cx) / shade;
+        r[1] = cy + (r[1] - cy) / shade;
+        r[2] = cx + (r[2] - cx) / shade;
+        r[3] = cy + (r[3] - cy) / shade;
     }
     g_ivector_SLL_4(rect);
     g_set_SprtXYZ(spr, rect, 65528);
