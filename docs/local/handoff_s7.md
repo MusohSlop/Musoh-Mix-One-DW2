@@ -14,6 +14,13 @@
 - set_motion_effect (021_frame, 2404 B, came from s2 11-27): EU same size, MISMATCH @0x168. Left: `lwc1 $f20` (cur)
   before the `lhu` (unsigned motion) at 0x168/0x170, and sound-block regs (original entry s0 / se target s1 / ch s3).
   History keys eu_s7a, eu_s7a_r2 in the sidecar; scorer scratchpad\s7atS.py (DUMP=1 + ana.py = global-alloc order).
+- set_motion_effect after 17b2f215 (sound-frame target in bone): EU score 30 @0x168, JP/US MATCH. s6's diagnosis (11-27 03:44Z):
+  score 30 on divnop-1104 too, 174 on plain 990721. The 0x168 swap is a sched1 tie in block 13: gcse PRE inserts the HImode
+  f->motion load (uid 2313) late in the block, after the and of ride->flags; it and the cur load (uid 306) both have priority 2,
+  so the smaller LUID wins. The original needs the lhu earlier in the insn chain than cur; an explicit `unsigned short motion`
+  local is worse, so the form must keep PRE's HImode register. The sound-block s0/s1/s3 permutation (target s1, ch s3, entry s0)
+  is still untried by s6; s7 thinks the target's priority must fall below entry's PRE pseudo (0.16). Diagnostic cc1 with
+  DW2_PRE_KEEP=uid,... at guest ~/dw2-cache/f1/bd.
 - __8CGrayOutii and SetupObjects__8CScene00 went to the Fable session 11-27 02:25Z (GrayOut matched at matching-f1 763d7f38).
 - __8CGrayOutii (154_GrayOut, src/game_cpp/154_GrayOut/__8CGrayOutii.c): EU score 2. The EU original schedules
   `move v0,a0` before `sw 256,4(a0)`; every store order, base type, ctor form, volatile and 7 compilers tried (eu_note
