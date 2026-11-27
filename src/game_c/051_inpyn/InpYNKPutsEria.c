@@ -51,6 +51,10 @@ extern void KWindowMojiSize(int size);
 #define OEMP_MOJI_SIZE() KWindowMojiSize(12)
 #define IYN_MOJI_SIZE() KWindowMojiSize(20)
 #endif
+#if DW2_REGION >= DW2_REGION_FR
+#undef OEMP_MOJI_SIZE
+#define OEMP_MOJI_SIZE() KWindowMojiSize(12, 12)   /* FR/DE: 12-dot pitch, wider row (as OptionEditSubWindow) */
+#endif
 #if DW2_REGION >= DW2_REGION_EU
 #define IYN_H0 60
 #define IYN_Y1 72
@@ -62,11 +66,18 @@ extern void KWindowMojiSize(int size);
 #endif
 extern void KPuts(const char*);
 extern const char *cote_msg[9];
+#if DW2_REGION == DW2_REGION_FR
+#define OEMP_W 96
+#elif DW2_REGION == DW2_REGION_DE
+#define OEMP_W 132
+#else
+#define OEMP_W 84
+#endif
 void OptionEditMessagePutSub(int slot, int message, int x, int y)
 {
     KPutsPlconClear(slot);
     KPutsStandard();
-    KWindowSize(84,12);
+    KWindowSize(OEMP_W,12);
     KWindowPos(x,y);
     KWindowSetCentering(1);
     OEMP_MOJI_SIZE();
