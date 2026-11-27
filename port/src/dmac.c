@@ -17,6 +17,7 @@ struct dw2_timespec { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
 void dw2_log(const char *a, const char *b);
 void dw2_gs_poll(void);
+char *getenv(const char *name);
 
 #define CHCR 0x00
 #define MADR 0x10
@@ -35,6 +36,8 @@ unsigned int dw2_dma_qwords[10];       /* transferred per channel, for developme
 /* Where a channel's data goes. The GIF and VIF1 consumers become the renderer's input (phase 5). */
 void dw2_gif_data(const void *qw, unsigned int count) __attribute__((weak));
 void dw2_vif1_data(const void *qw, unsigned int count, int tte) __attribute__((weak));
+void dw2_vif0_data(const void *qw, unsigned int count, int tte) __attribute__((weak));
+void dw2_vif0_data(const void *qw, unsigned int count, int tte) { (void)qw; (void)count; (void)tte; }
 void dw2_gif_data(const void *qw, unsigned int count) { (void)qw; (void)count; }
 void dw2_vif1_data(const void *qw, unsigned int count, int tte) { (void)qw; (void)count; (void)tte; }
 
@@ -54,6 +57,8 @@ static void deliver(int ch, unsigned int madr, unsigned int qwc)
         dw2_gif_data(addr(madr), qwc);
     else if (ch == 1)
         dw2_vif1_data(addr(madr), qwc, 0);
+    else if (ch == 0)
+        dw2_vif0_data(addr(madr), qwc, 0);
 }
 
 static void run_normal(int ch)
@@ -77,6 +82,8 @@ static void run_chain(int ch)
         unsigned int qwc = tag[0] & 0xffff, id = (tag[0] >> 28) & 7, a = tag[1], irq = tag[0] >> 31;
         if (tte && ch == 1)
             dw2_vif1_data(tag, 1, 1);  /* the tag's upper 64 bits are VIF codes */
+        else if (tte && ch == 0)
+            dw2_vif0_data(tag, 1, 1);
         switch (id) {
         case 0:  /* refe */
             deliver(ch, a, qwc);
@@ -122,6 +129,33 @@ done:
     DW2_REG32(b + QWC) = 0;
 }
 
+/* DW2_TRACE containing "dma": each transfer start as "ch chcr madr qwc tadr tag0 tag1" */
+static void trace_start(int ch, unsigned int chcr)
+{
+    static int on = -1;
+    static const char hx[] = "0123456789abcdef";
+    unsigned int b = base[ch], v[7], i;
+    char line[96];
+    int k = 0, d;
+    if (on < 0) {
+        const char *t = getenv("DW2_TRACE");
+        on = 0;
+        for (; t && *t; t++)
+            if (t[0] == 'd' && t[1] == 'm' && t[2] == 'a')
+                on = 1;
+    }
+    if (!on || ch == 2)
+        return;
+    v[0] = (unsigned int)ch; v[1] = chcr; v[2] = DW2_REG32(b + MADR); v[3] = DW2_REG32(b + QWC); v[4] = DW2_REG32(b + TADR);
+    v[5] = ((const unsigned int *)addr(v[4]))[0]; v[6] = ((const unsigned int *)addr(v[4]))[1];
+    for (i = 0; i < 7; i++) {
+        for (d = 28; d >= 0; d -= 4) line[k++] = hx[(v[i] >> d) & 15];
+        line[k++] = ' ';
+    }
+    line[k] = 0;
+    dw2_log("dma: ", line);
+}
+
 static void *dmac_thread(void *arg)
 {
     struct dw2_timespec nap = { 0, 20000 };
@@ -133,6 +167,7 @@ static void *dmac_thread(void *arg)
             if (!(chcr & 0x100))
                 continue;
             busy = 1;
+            trace_start(ch, chcr);
             if (((chcr >> 2) & 3) == 1)
                 run_chain(ch);
             else
@@ -160,5 +195,6 @@ void sceDmaSend(void *chan, void *tag)
     unsigned int b = (unsigned int)chan;
     DW2_REG32(b + QWC) = 0;
     DW2_REG32(b + TADR) = (unsigned int)tag & 0x8fffffffu;
-    DW2_REG32(b + CHCR) = (DW2_REG32(b + CHCR) & 0xffff0000u) | 0x105u;   /* chain mode, STR */
+    /* chain mode and STR; TTE and TIE stay as the caller set them (VIF chains carry codes in their tags) */
+    DW2_REG32(b + CHCR) = (DW2_REG32(b + CHCR) & 0xffff00c0u) | 0x105u;
 }

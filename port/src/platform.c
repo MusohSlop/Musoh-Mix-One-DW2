@@ -60,6 +60,25 @@ static void vblank_tick(int sig)
     run_handlers(3);
     DW2_REG64(DW2_GS_CSR) ^= 1ull << 13;      /* FIELD */
     dw2_gs_vsync();
+    {   /* DW2_BACKTRACE_AT=N[,M...]: where the game is at those vertical blanks (keeps running) */
+        static const char *at = (const char *)1;
+        const char *p;
+        if (at == (const char *)1)
+            at = getenv("DW2_BACKTRACE_AT");
+        for (p = at; p && *p;) {
+            unsigned int n = 0;
+            while (*p >= '0' && *p <= '9')
+                n = n * 10 + (unsigned int)(*p++ - '0');
+            if (*p == ',')
+                p++;
+            if (n == vblank_count) {
+                void *frames[64];
+                int k = backtrace(frames, 64);
+                dw2_log("backtrace at the requested vertical blank:", 0);
+                backtrace_symbols_fd(frames, k, 2);
+            }
+        }
+    }
     in_tick = 0;
 }
 
@@ -133,6 +152,8 @@ void FlushCache(int mode) { (void)mode; }
 void iFlushCache(int mode) { (void)mode; }
 
 /* ---------------------------------------------------------------- GS */
+
+unsigned int dw2_vblanks(void) { return vblank_count; }
 
 int sceGsSyncV(int mode)
 {

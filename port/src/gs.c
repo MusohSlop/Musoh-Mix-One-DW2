@@ -1,8 +1,7 @@
 /* port/src/gs.c: a software Graphics Synthesizer and the VIF1 front end (PC build only).
 
-   The DMA controller (dmac.c) hands this file the GIF channel's data (PATH3) and the VIF1 channel's data. VIF1
-   DIRECT/DIRECTHL payloads are GIF data too (PATH2); the other VIF codes are decoded, UNPACK/MPG land in VU1
-   memory, and MSCAL/MSCNT calls are counted (the VU1 programs are the next step, BUILD_PLAN 6.2 item 2).
+   The DMA controller (dmac.c) hands this file the GIF channel's data (PATH3); vu.c hands it VIF1 DIRECT/DIRECTHL
+   payloads (PATH2) through dw2_gif_data and VU1 XGKICKs (PATH1) through dw2_gs_xgkick.
 
    GIF: PACKED, REGLIST and IMAGE tags. GS: the drawing registers of both contexts, host-to-local and local-to-
    local transfers, and a rasterizer for points, lines, triangles (list/strip/fan) and sprites with Gouraud
@@ -32,7 +31,8 @@ float floorf(float);
 
 /* ---------------------------------------------------------------- local memory and its swizzles */
 
-static u32 vram[1024 * 1024];          /* 4 MB as words */
+static u32 *vram;                     /* 4 MB as words (gs_init) */
+void *dw2_big_alloc(unsigned int size);
 
 static const u8 block32[4][8] = { { 0, 1, 4, 5, 16, 17, 20, 21 }, { 2, 3, 6, 7, 18, 19, 22, 23 },
                                   { 8, 9, 12, 13, 24, 25, 28, 29 }, { 10, 11, 14, 15, 26, 27, 30, 31 } };
@@ -66,6 +66,8 @@ static u16 column8[16][16], column4[16][32];
 static void make_columns(void)
 {
     int y, x;
+    if (!vram)
+        vram = dw2_big_alloc(4u << 20);
     for (y = 0; y < 16; y++) {
         int c = y >> 2, r = y & 3, swap = (r >> 1) ^ (c & 1);
         for (x = 0; x < 16; x++) {
@@ -243,7 +245,7 @@ static struct {
     u64 last_cbp;
 } gs;
 
-unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown regs, VIF MSCAL, VIF unpack qw, ... */
+unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown regs, VU1 calls (vu.c), ... */
 
 static u32 bits(u64 v, int lo, int n) { return (u32)((v >> lo) & ((1ull << n) - 1)); }
 
@@ -851,112 +853,27 @@ static void gif_qwords(const u32 *q, unsigned int n)
 
 void dw2_gif_data(const void *qw, unsigned int count)
 {
+    if (!vram)
+        make_columns();
     gif_qwords((const u32 *)qw, count);
 }
 
-/* ---------------------------------------------------------------- VIF1 */
-
-static u8 vu1_mem[16384], vu1_micro[16384];
-static struct { u32 cycle, mode, mask, row[4], col[4], base, offset, itop, top; int dbf; } vif1;
-static struct { int cmd, left, num, addr, imm; u32 code; int nfill; u32 fill[4]; } vc;   /* the command being fed */
-
-unsigned int dw2_vu1_calls[1024];     /* MSCAL/MSCNT/MSCALF per start address / 8 */
-
-static void vif1_word(u32 w);
-
-static int unpack_words(u32 code)
+/* PATH1: XGKICK from VU1 memory. GIF tags are read from mem at qword address addr (wrapping at size bytes)
+   until the packet whose tag has EOP set is complete. */
+void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int size)
 {
-    int cmd = (code >> 24) & 0x7f, num = (code >> 16) & 0xff, vn = (cmd >> 2) & 3, vl = cmd & 3;
-    int cl = vif1.cycle & 0xff, wl = (vif1.cycle >> 8) & 0xff, n, bits_per;
-    if (!num) num = 256;
-    if (wl <= cl || !wl)
-        n = num;
-    else
-        n = cl * (num / wl) + (num % wl < cl ? num % wl : cl);
-    bits_per = (vl == 3) ? 16 : (32 >> vl) * (vn + 1);
-    return (n * bits_per + 31) / 32;
-}
-
-void dw2_vif1_data(const void *qw, unsigned int count, int tte)
-{
-    const u32 *w = (const u32 *)qw;
-    unsigned int i, n = count * 4;
-    if (tte) {                         /* a DMA tag's upper half: two VIF codes */
-        vif1_word(w[2]);
-        vif1_word(w[3]);
-        return;
-    }
-    for (i = 0; i < n; i++) {
-        if (vc.cmd == 0x50 || vc.cmd == 0x51) {    /* DIRECT: whole quadwords to the GIF */
-            if (vc.nfill == 0 && (i & 3) == 0 && n - i >= 4 && vc.left >= 4) {
-                unsigned int qn = (n - i) / 4, want = (unsigned int)vc.left / 4;
-                if (qn > want) qn = want;
-                gif_qwords(w + i, qn);
-                vc.left -= (int)qn * 4;
-                i += qn * 4 - 1;
-                if (!vc.left) vc.cmd = -1;
-                continue;
-            }
-        }
-        vif1_word(w[i]);
-    }
-}
-
-static void vif1_word(u32 w)
-{
-    if (vc.cmd >= 0 && vc.left > 0) {
-        switch (vc.cmd) {
-        case 0x50: case 0x51:
-            vc.fill[vc.nfill++] = w;
-            if (vc.nfill == 4) { gif_qwords(vc.fill, 1); vc.nfill = 0; }
+    int eop = 0, guard = 0;
+    if (!vram)
+        make_columns();
+    while (guard++ < 65536) {
+        const u32 *q = (const u32 *)(mem + ((addr * 16) & (size - 1)));
+        int starting = !gif.active;
+        if (starting)
+            eop = (int)((q[0] >> 15) & 1);
+        gif_qwords(q, 1);
+        addr++;
+        if (!gif.active && eop)
             break;
-        case 0x4a:
-            if (vc.addr < 16384) { *(u32 *)&vu1_micro[vc.addr & ~3] = w; vc.addr += 4; }
-            break;
-        case 0x20: vif1.mask = w; break;
-        case 0x30: vif1.row[4 - vc.left] = w; break;
-        case 0x31: vif1.col[4 - vc.left] = w; break;
-        default:   /* UNPACK: raw words into VU memory for now (decoding with the VU1 programs) */
-            if (vc.addr < 16384) { *(u32 *)&vu1_mem[vc.addr & ~3] = w; vc.addr += 4; }
-            dw2_gs_stats[4]++;
-            break;
-        }
-        if (--vc.left == 0)
-            vc.cmd = -1;
-        return;
-    }
-    {
-        int cmd = (w >> 24) & 0x7f, num = (w >> 16) & 0xff, imm = w & 0xffff;
-        vc.cmd = -1;
-        vc.code = w;
-        switch (cmd) {
-        case 0x00: break;
-        case 0x01: vif1.cycle = (u32)imm; break;
-        case 0x02: vif1.offset = imm & 0x3ff; vif1.dbf = 0; break;
-        case 0x03: vif1.base = imm & 0x3ff; break;
-        case 0x04: vif1.itop = imm & 0x3ff; break;
-        case 0x05: vif1.mode = imm & 3; break;
-        case 0x06: case 0x07: break;
-        case 0x10: case 0x11: case 0x13: break;
-        case 0x14: case 0x15: case 0x17:
-            dw2_gs_stats[3]++;
-            if (cmd != 0x17) dw2_vu1_calls[imm & 1023]++;
-            vif1.top = vif1.base + (vif1.dbf ? vif1.offset : 0);
-            vif1.dbf ^= 1;
-            break;
-        case 0x20: vc.cmd = cmd; vc.left = 1; break;
-        case 0x30: case 0x31: vc.cmd = cmd; vc.left = 4; break;
-        case 0x4a: vc.cmd = cmd; vc.left = (num ? num : 256) * 2; vc.addr = imm * 8; break;
-        case 0x50: case 0x51: vc.cmd = cmd; vc.left = (imm ? imm : 65536) * 4; vc.nfill = 0; break;
-        default:
-            if (cmd >= 0x60) {
-                vc.cmd = cmd;
-                vc.left = unpack_words(w);
-                vc.addr = ((imm & 0x3ff) + ((imm & 0x8000) ? (int)vif1.top : 0)) * 16;
-                if (!vc.left) vc.cmd = -1;
-            }
-            break;
-        }
     }
 }
 
@@ -1001,13 +918,17 @@ static void chunk(int fd, const char *type, const u8 *data, u32 n)
 /* an RGB PNG with stored (uncompressed) deflate blocks */
 static void write_png(const char *path, const u8 *rgb, int w, int h)
 {
-    static u8 raw[(640 * 3 + 1) * 1024 + 65536], z[(640 * 3 + 1) * 1024 + 131072];
+    static u8 *raw, *z;
     u8 ihdr[13];
     int fd = open(path, 0x41 | 0x200, 0644);     /* O_WRONLY | O_CREAT | O_TRUNC */
     u32 n = 0, zn = 0, pos, a = 1, b = 0, i;
     int y;
     if (fd < 0)
         return;
+    if (!raw) {
+        raw = dw2_big_alloc((640 * 3 + 1) * 1024 + 65536);
+        z = dw2_big_alloc((640 * 3 + 1) * 1024 + 131072);
+    }
     for (y = 0; y < h; y++) {
         raw[n++] = 0;
         for (i = 0; i < (u32)w * 3; i++)
@@ -1044,8 +965,6 @@ void dw2_gs_vsync(void)
     if (every < 0) {
         const char *e = getenv("DW2_FRAME_EVERY");
         every = getenv("DW2_FRAMES") ? (e ? atoi(e) : 30) : 0;
-        if (!column8[1][0])
-            make_columns();
     }
     if (every > 0 && ++ticks % every == 0)
         frame_request = 1;
@@ -1053,17 +972,19 @@ void dw2_gs_vsync(void)
 
 void dw2_gs_poll(void)
 {
-    static u8 rgb[640 * 1024 * 3];
+    static u8 *rgb;
     u64 pmode, fb, disp;
     int circuit, w, h, x, y, magh, field, rows;
     u32 fbp, fbw, psm, dbx, dby;
     char path[512];
     const char *dir;
-    if (!column8[1][0])
-        make_columns();
     if (!frame_request)
         return;
     frame_request = 0;
+    if (!vram)
+        make_columns();
+    if (!rgb)
+        rgb = dw2_big_alloc(640 * 1024 * 3);
     pmode = DW2_REG64(0x12000000u);
     circuit = (pmode & 2) ? 2 : 1;
     fb = DW2_REG64(0x12000000u + (circuit == 2 ? 0x90 : 0x70));
@@ -1102,4 +1023,22 @@ void dw2_gs_poll(void)
         path[k] = 0;
     }
     write_png(path, rgb, w, rows);
+    {   /* one line per frame: display registers and what was drawn since the last frame */
+        static unsigned int last[8];
+        char line[160];
+        int k = 0, i;
+        unsigned int vals[8] = { (u32)pmode, (u32)fb, fbp, dw2_gs_stats[0] - last[0], dw2_gs_stats[1] - last[1],
+                                 dw2_gs_stats[3] - last[3], dw2_gs_stats[2] - last[2], (u32)bits(gs.c[0].frame, 0, 9) };
+        static const char hx[] = "0123456789abcdef";
+        for (i = 0; i < 8; i++) {
+            int d;
+            line[k++] = ' ';
+            for (d = 28; d >= 0; d -= 4)
+                line[k++] = hx[(vals[i] >> d) & 15];
+        }
+        line[k] = 0;
+        for (i = 0; i < 8; i++)
+            last[i] = dw2_gs_stats[i];
+        dw2_log("frame: pmode dispfb fbp prims xfers vu1calls badregs frame1fbp", line);
+    }
 }

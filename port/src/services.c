@@ -19,6 +19,53 @@ int scePadSetMainMode(int port, int slot, int offs, int lock) { (void)port; (voi
 int scePadInfoAct(int port, int slot, int actno, int term) { (void)port; (void)slot; (void)actno; (void)term; return 0; }
 int scePadSetActAlign(int port, int slot, const unsigned char *data) { (void)port; (void)slot; (void)data; return 1; }
 int scePadSetActDirect(int port, int slot, const unsigned char *data) { (void)port; (void)slot; (void)data; return 1; }
+/* Pad input. DW2_PAD scripts the buttons by vertical blank count for headless runs:
+   DW2_PAD="300:start,310:-,600:cross" holds START from blank 300 to 309, nothing until 600, then CROSS. Names:
+   select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square, joined with '+'. */
+unsigned int dw2_vblanks(void);
+char *getenv(const char *name);
+
+static unsigned int pad_bit(const char *s, int n)
+{
+    static const char *names[16] = { "select", "l3", "r3", "start", "up", "right", "down", "left",
+                                     "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square" };
+    int i, k;
+    for (i = 0; i < 16; i++) {
+        for (k = 0; k < n && names[i][k] == s[k]; k++)
+            ;
+        if (k == n && !names[i][k])
+            return 1u << i;
+    }
+    return 0;
+}
+
+static unsigned int dw2_pad_buttons(void)
+{
+    const char *p = getenv("DW2_PAD");
+    unsigned int now = dw2_vblanks(), state = 0;
+    while (p && *p) {
+        unsigned int at = 0, b = 0;
+        while (*p >= '0' && *p <= '9')
+            at = at * 10 + (unsigned int)(*p++ - '0');
+        if (*p == ':')
+            p++;
+        while (*p && *p != ',') {
+            const char *w = p;
+            while (*p && *p != ',' && *p != '+')
+                p++;
+            b |= pad_bit(w, (int)(p - w));
+            if (*p == '+')
+                p++;
+        }
+        if (*p == ',')
+            p++;
+        if (at > now)
+            break;
+        state = b;
+    }
+    return state;
+}
+
 int scePadRead(int port, int slot, unsigned char *data)
 {
     int i;
@@ -28,8 +75,11 @@ int scePadRead(int port, int slot, unsigned char *data)
     for (i = 0; i < 32; i++)
         data[i] = 0;
     data[1] = 0x73;                      /* analog controller, 3 words of data */
-    data[2] = 0xff;                      /* buttons: active low, none pressed */
-    data[3] = 0xff;
+    {
+        unsigned int b = dw2_pad_buttons();   /* bit set = pressed */
+        data[2] = (unsigned char)~b;     /* buttons: active low */
+        data[3] = (unsigned char)~(b >> 8);
+    }
     data[4] = data[5] = data[6] = data[7] = 0x80;   /* sticks centred */
     return 32;
 }

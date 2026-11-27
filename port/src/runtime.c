@@ -2,8 +2,7 @@
 
    The VU0/EE state the game's primitives run on (port/include/dw2_vu0.h), the EE kernel hooks a few primitives
    contain, the report for stubbed functions, and crash backtraces (the watchdog is in platform.c).
-   The VU0 microprogram (VU0_MPG_Start: sin, cos, atan2, rotation matrices) is not implemented yet:
-   dw2_vu0_callms reports the first call and leaves the registers as they are. */
+   The VU0 microprogram (VU0_MPG_Start) runs in port/src/vu.c. */
 #include "dw2_vu0.h"
 
 /* Host C library, declared here because the port is compiled without system headers. */
@@ -42,13 +41,7 @@ void dw2_stub_report(const char *name)
     dw2_log("stub called: ", name);
 }
 
-void dw2_vu0_callms(unsigned int address)
-{
-    static int reported;
-    (void)address;
-    if (!reported++)
-        dw2_log("VU0 microprogram call (not implemented yet)", 0);
-}
+/* dw2_vu0_callms: port/src/vu.c runs the resident VU0 program. */
 
 int dw2_ee_syscall(int number)
 {

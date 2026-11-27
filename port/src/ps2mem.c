@@ -129,8 +129,21 @@ void dw2_ps2mem_init(void)
     map_fixed(0x11000000u, 0x10000, PROT_RW, -1, 0, "VU memory");
     map_fixed(0x12000000u, 0x2000, PROT_RW, -1, 0, "GS privileged registers");
     map_fixed(0x70000000u, 0x4000, PROT_RW, -1, 0, "scratchpad");
-    heap_lo = image_hi > 0x01000000u ? image_hi : 0x01000000u;   /* fixed game buffers sit below 16 MB */
+    heap_lo = image_hi;          /* as on the PS2: from the end of the program to the top of RAM (fixed game
+                                    buffers are below the image, 0x100000..0x400000) */
     heap_hi = DW2_RAM_SIZE;
+}
+
+/* Large port buffers that need no PS2 address (GS local memory, frame dumps): anonymous memory outside the
+   emulated RAM window, so they do not take the game's heap. */
+void *dw2_big_alloc(dw2_size_t size)
+{
+    void *p = mmap((void *)0x40000000u, size, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == (void *)-1) {
+        dw2_log("cannot allocate a port buffer", 0);
+        _exit(5);
+    }
+    return p;
 }
 
 __attribute__((constructor(101))) static void dw2_ps2mem_ctor(void)
@@ -140,13 +153,25 @@ __attribute__((constructor(101))) static void dw2_ps2mem_ctor(void)
 
 /* ---------------------------------------------------------------- the heap, inside the window
 
-   A first-fit allocator with boundary sizes and a free list, 16-byte aligned. It serves the whole process
-   (libc and libstdc++ included), so it must work before main (dw2_ps2mem_init runs on first use). */
+   A first-fit allocator with boundary tags, 16-byte aligned. Every block starts with a 16-byte header
+   {next, prev, prev_size, size}: size (a multiple of 16, bit 0 = free) and the size of the block physically
+   before it, so free() merges a block with both neighbours, and a free block at the top gives its space back.
+   next/prev link the free list and are only meaningful while the block is free. It serves the whole process
+   (libc and libstdc++ included), so it must work before main (dw2_ps2mem_init runs on first use).
 
-typedef struct dw2_block { unsigned int size; unsigned int free_; struct dw2_block *next, *prev; } dw2_block;
+   memalign beyond 16 bytes over-allocates and stores, just below the aligned address, the block's address and an
+   odd marker (a header's prev_size is never odd), so free() finds the block again. */
+
+typedef struct dw2_block { struct dw2_block *next, *prev; unsigned int prev_size, size; } dw2_block;
 #define HDR 16u
+#define FREE 1u
+#define ALIGNED_MARK 0xa11a11edu
 static dw2_block *free_list;
 static unsigned int heap_top;
+/* No lock: every allocation is on the game's thread (the DMA thread never allocates), and a lock would deadlock
+   when the vertical-blank interrupt, which runs on that same thread, frees or allocates. */
+static void lock(void) { }
+static void unlock(void) { }
 
 static void heap_init(void)
 {
@@ -155,6 +180,26 @@ static void heap_init(void)
         heap_top = heap_lo;
 }
 
+static unsigned int bsize(const dw2_block *b) { return b->size & ~FREE; }
+static dw2_block *after(dw2_block *b) { return (dw2_block *)((char *)b + bsize(b)); }
+
+static void unlink_block(dw2_block *b)
+{
+    if (b->prev) b->prev->next = b->next; else free_list = b->next;
+    if (b->next) b->next->prev = b->prev;
+}
+
+static void push_free(dw2_block *b)
+{
+    b->size |= FREE;
+    b->prev = 0;
+    b->next = free_list;
+    if (free_list) free_list->prev = b;
+    free_list = b;
+}
+
+static unsigned int last_size;           /* size of the block just below heap_top */
+
 static dw2_block *grow(unsigned int size)
 {
     dw2_block *b;
@@ -162,15 +207,10 @@ static dw2_block *grow(unsigned int size)
         return 0;
     b = (dw2_block *)heap_top;
     b->size = size;
-    b->free_ = 0;
+    b->prev_size = last_size;
     heap_top += size;
+    last_size = size;
     return b;
-}
-
-static void unlink_block(dw2_block *b)
-{
-    if (b->prev) b->prev->next = b->next; else free_list = b->next;
-    if (b->next) b->next->prev = b->prev;
 }
 
 static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
@@ -182,31 +222,60 @@ static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
         align = 16;
     need = ((unsigned int)n + HDR + 15u) & ~15u;
     if (align > 16)
-        need += align;
+        need += align + 16;                   /* room for the marker words after the header */
+    lock();
     for (b = free_list; b; b = b->next)
-        if (b->size >= need)
+        if (bsize(b) >= need)
             break;
     if (b) {
         unlink_block(b);
-        if (b->size >= need + 64) {
+        b->size &= ~FREE;
+        if (bsize(b) >= need + 64) {          /* split: the rest stays free */
             dw2_block *rest = (dw2_block *)((char *)b + need);
-            rest->size = b->size - need;
-            rest->free_ = 1;
-            rest->prev = 0;
-            rest->next = free_list;
-            if (free_list) free_list->prev = rest;
-            free_list = rest;
+            rest->size = bsize(b) - need;
+            rest->prev_size = need;
+            if ((unsigned int)after(rest) < heap_top)
+                after(rest)->prev_size = rest->size;
+            else
+                last_size = rest->size;
             b->size = need;
+            push_free(rest);
         }
-        b->free_ = 0;
     } else if (!(b = grow(need))) {
+        unlock();
+        {
+            char line[64];
+            int k = 0, d;
+            for (d = 1000000000; d; d /= 10)
+                if (n / d || d == 1 || k) line[k++] = (char)('0' + (n / d) % 10);
+            line[k] = 0;
+            dw2_log("heap: out of memory for a block of ", line);
+            {
+                dw2_block *f;
+                unsigned int total = 0, largest = 0, count = 0, v[5], i;
+                for (f = free_list; f; f = f->next) {
+                    total += bsize(f);
+                    if (bsize(f) > largest) largest = bsize(f);
+                    count++;
+                }
+                v[0] = heap_lo; v[1] = heap_top; v[2] = total; v[3] = largest; v[4] = count;
+                k = 0;
+                for (i = 0; i < 5; i++) {
+                    int dd;
+                    for (dd = 28; dd >= 0; dd -= 4) line[k++] = "0123456789abcdef"[(v[i] >> dd) & 15];
+                    line[k++] = ' ';
+                }
+                line[k] = 0;
+                dw2_log("heap: lo top free largest blocks: ", line);
+            }
+        }
         return 0;
     }
+    unlock();
     if (align > 16) {
-        unsigned int user = ((unsigned int)b + HDR + align - 1) & ~(align - 1);
-        /* a back pointer just before the aligned address finds the block again */
+        unsigned int user = ((unsigned int)b + HDR + 16 + align - 1) & ~(align - 1);
         ((unsigned int *)user)[-1] = (unsigned int)b;
-        ((unsigned int *)user)[-2] = 0xa11a11edu;
+        ((unsigned int *)user)[-2] = ALIGNED_MARK;
         return (void *)user;
     }
     return (char *)b + HDR;
@@ -215,7 +284,7 @@ static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
 static dw2_block *block_of(void *p)
 {
     unsigned int *w = (unsigned int *)p;
-    if (w[-2] == 0xa11a11edu)
+    if (w[-2] == ALIGNED_MARK)
         return (dw2_block *)w[-1];
     return (dw2_block *)((char *)p - HDR);
 }
@@ -228,15 +297,36 @@ void *valloc(dw2_size_t n) { return alloc_aligned(n, 4096); }
 
 void free(void *p)
 {
-    dw2_block *b;
+    dw2_block *b, *nb;
     if (!p)
         return;
     b = block_of(p);
-    b->free_ = 1;
-    b->prev = 0;
-    b->next = free_list;
-    if (free_list) free_list->prev = b;
-    free_list = b;
+    lock();
+    b->size &= ~FREE;
+    /* merge with the next block */
+    nb = after(b);
+    if ((unsigned int)nb < heap_top && (nb->size & FREE)) {
+        unlink_block(nb);
+        b->size += bsize(nb);
+    }
+    /* merge with the previous block */
+    if ((unsigned int)b > heap_lo && b->prev_size) {
+        dw2_block *pb = (dw2_block *)((char *)b - b->prev_size);
+        if (pb->size & FREE) {
+            unlink_block(pb);
+            pb->size = (pb->size & ~FREE) + bsize(b);
+            b = pb;
+        }
+    }
+    nb = after(b);
+    if ((unsigned int)nb >= heap_top) {      /* the top block: give it back */
+        heap_top = (unsigned int)b;
+        last_size = b->prev_size;
+    } else {
+        nb->prev_size = bsize(b);
+        push_free(b);
+    }
+    unlock();
 }
 
 void *calloc(dw2_size_t a, dw2_size_t b)
