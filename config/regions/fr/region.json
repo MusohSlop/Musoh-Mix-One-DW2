@@ -1,0 +1,8 @@
+{
+ "region": "fr",
+ "title": "Dynasty Warriors 2 (France)",
+ "elf": "inputs/extracted/SLES_500.58",
+ "sha256": "1749ca34dbfd0712dbda5c46a72894fb9006e4187e4c80f665ec0608524fdb28",
+ "define": "DW2_REGION=3",
+ "parent": "eu"
+}

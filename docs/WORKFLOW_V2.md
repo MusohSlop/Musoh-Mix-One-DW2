@@ -199,6 +199,22 @@ each one with no edit, and Japan and the US preprocess as before. Inputs: `input
 - **US-only units in Europe.** A sidecar that lists `"functions_eu"` claims the unit exact in Europe too (step 8
   requires MATCH there), so add `functions_eu` (and `bindings_eu`) only when rtry shows EU MATCH.
 
+## Region work: France and Germany (SLES_500.58, SLES_500.59, both made from the European build)
+
+`include/region.h` `DW2_REGION_FR` 3 and `DW2_REGION_DE` 4; `config/regions/fr` and `config/regions/de` (`"parent": "eu"`;
+functions.csv gives each row its `eu_address`; all 3,737 rows have one). Every guard is `>=`/`<` US or EU, so both build
+the European side of each one with no edit. Inputs: `inputs/extracted/SLES_500.58` and `SLES_500.59`.
+
+- **The edit.** France and Germany are siblings, so a French or German difference tests `==` inside the EU side and
+  keeps the European code last: `#if DW2_REGION == DW2_REGION_FR ... #elif DW2_REGION == DW2_REGION_DE ... #elif
+  DW2_REGION >= DW2_REGION_EU ... (Europe) #elif DW2_REGION >= DW2_REGION_US ... (US) #else ... (Japan) #endif`. A change
+  both made the same way may use `>= DW2_REGION_FR`. Japan, the US and Europe stay byte-identical.
+- **Rows and owners.** `docs/census/fr_queue.tsv` / `de_queue.tsv` with `fr_owners.tsv` / `de_owners.tsv`. A TU's FR and
+  DE rows belong to the same lane (one guarded edit usually serves both).
+- **Region-only units** (`"functions": []`) list `"functions_fr"` / `"functions_de"` only where France / Germany MATCH;
+  a `"bindings_eu"` override needs its own `"bindings_fr"` / `"bindings_de"` (French and German text moves the data).
+- **Lane loop** as for Europe: rtry checks every region with a status ledger (JP, US, EU, FR, DE), gate step 8 the same.
+
 ## Layout
 
 | Thing | Where |

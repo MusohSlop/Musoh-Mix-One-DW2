@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28c720"
  ],
+ "functions_fr": [
+  "0x28c7b8"
+ ],
+ "functions_de": [
+  "0x28c7b8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2ExtGameLoadClose clone"

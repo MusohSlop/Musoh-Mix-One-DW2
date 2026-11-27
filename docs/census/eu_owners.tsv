@@ -391,7 +391,7 @@ eu_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2c6378	s2	SMES_ReadStageData	236	074_stopmess.c	operand	legacy
 0x2c6468	s2	SMES_InitStage	332	074_stopmess.c	small_edit	legacy
 0x2c6668	s2	SMES_ActInMess	376	074_stopmess.c	structural	main
-0x2c67e0	s2	SMES_ActOutMess	740	074_stopmess.c	moderate	main
+0x2c67e0	s8	SMES_ActOutMess	740	074_stopmess.c	moderate	main
 0x2c6ac8	s2	SMES_StartMess	624	074_stopmess.c	moderate	main
 0x2c6d38	s2	SMES_ReadMessData	624	074_stopmess.c	operand	main
 0x2c7178	s2	SMES_MoveMess	232	074_stopmess.c	operand	legacy

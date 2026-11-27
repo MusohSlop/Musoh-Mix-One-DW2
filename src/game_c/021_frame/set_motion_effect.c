@@ -1,5 +1,6 @@
 /* frame.c: set_motion_effect. Arrow release, sparks, hoof smoke/splash and motion sounds. */
 #include "021_frame.h"
+#include "region.h"
 
 #define BUF (*(int *)0x70003ffc)
 #define FRAMES(f) ((float)(f)->motion_set->frames)
@@ -24,7 +25,16 @@ extern void effect_hajiki(float *pos, float *dir);
 extern void effect_hajiki_light(float *pos, float *dir);
 extern void effect_smoke(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
 extern void effect_sibuki(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
+#if DW2_REGION >= DW2_REGION_EU
+/* fptosi is a pure conversion: Europe keeps f->motion in saved registers across the frame tests */
+extern int fptosi(float) __attribute__((const));
+/* Europe (50 Hz): the motion frame counter advances 1.2 a frame, so the sound and effect frames are tested on
+   the 50 Hz frame number fptosi(current / 1.2f), against the 60 Hz frame rescaled (DW2_FRAMES, at least 1). */
+#define SME_NOW(f) fptosi((f)->current / 1.2f)
+#else
 extern int fptosi(float);
+#define SME_NOW(f) fptosi((f)->current)
+#endif
 extern int rand(void);
 extern void msSeOn3D(unsigned int channel, unsigned int id, unsigned char pitch, float *position);
 extern void SetCharaVoice(unsigned char *unit, int voice);
@@ -32,7 +42,12 @@ extern void SetCharaVoice(unsigned char *unit, int voice);
 void set_motion_effect(FrameUnit *u)
 {
     float pos[2][4] __attribute__((aligned(16)));
+#if DW2_REGION >= DW2_REGION_EU
+    SmeVector d;                 /* Europe: the arrow position is built in pos[0] */
+#define arrow pos[0]
+#else
     SmeVector d, arrow;
+#endif
     float m[4][4] __attribute__((aligned(16)));
     Frame *f;
     RideInfo *ride;
@@ -45,7 +60,11 @@ void set_motion_effect(FrameUnit *u)
     if (u->bytes[40] == 26)
         return;
     f = &u->frame;
+#if DW2_REGION >= DW2_REGION_EU
+    if (fptosi(f->current / f->speed) == 1
+#else
     if (f->current == f->speed
+#endif
         && (f->motion == 100 || f->motion == 74 || f->motion == 75 || f->motion == 76)) {
         ee_unit_matrix(m);
         ee_vu0_rotzyx_trans(m, &f->view_count, &f->x);
@@ -65,10 +84,17 @@ void set_motion_effect(FrameUnit *u)
     ride = f->ride;
     ground = (ride->flags & 0x60) >> 5;
     cur = f->current;
+#if DW2_REGION >= DW2_REGION_EU
+    if ((f->motion == 110 && fptosi(cur / 1.2f) == 1)
+        || (f->motion == 103 && fptosi(cur) >= fptosi(FRAMES(f) - f->speed))
+        || (f->motion == 105 && fptosi(cur) >= fptosi(FRAMES(f) - f->speed))
+        || (f->motion == 107 && SME_NOW(f) == DW2_FRAMES(27))) {
+#else
     if ((f->motion == 110 && cur == f->speed)
         || (f->motion == 103 && f->current == FRAMES(f) - f->speed)
         || (f->motion == 105 && f->current == FRAMES(f) - f->speed)
         || (f->motion == 107 && *(p = &f->current) == 27.0f)) {
+#endif
         pos[0][0] = 0.0f;
         pos[0][1] = -50.0f;
         pos[0][2] = -100.0f;
@@ -80,7 +106,11 @@ void set_motion_effect(FrameUnit *u)
         else
             effect_hajiki_light(pos[0], d);
     }
+#if DW2_REGION >= DW2_REGION_EU
+    if (((unsigned short)(f->motion - 14) < 2 && SME_NOW(f) == 1)
+#else
     if (((unsigned short)(f->motion - 14) < 2 && f->current == f->speed)
+#endif
         || (f->motion == 137 && (t = fptosi(f->current)) >= f->entry->se_frame
             && t < f->entry->se_frame + 20 && !(rand() & 7))) {
         SmeBone *bones;
@@ -111,7 +141,15 @@ void set_motion_effect(FrameUnit *u)
     if (f->motion >= 128) {
         Animation *a;
 
+#if DW2_REGION >= DW2_REGION_EU
+        a = f->animation;
+        bone = DW2_FRAMES(a->voice_frame);
+        if (bone <= 0)
+            bone = 1;
+        if (SME_NOW(f) == bone) {
+#else
         if (fptosi(f->current) == (bone = (a = f->animation)->voice_frame)) {
+#endif
             int voice = a->voice;
 
             switch (voice) {
@@ -131,13 +169,21 @@ void set_motion_effect(FrameUnit *u)
             f->voice = voice;
             a = f->animation;
         }
-        if ((a->flags & 1) && fptosi(f->current) == 1)
+        if ((a->flags & 1) && SME_NOW(f) == 1)
             msSeOn3D(u->bytes[23] != 0, 22, 60, &f->pivot_x);
     }
     {
         ch = u->bytes[23] != 0;
+#if DW2_REGION >= DW2_REGION_EU
+        bone = DW2_FRAMES(f->entry->se_frame);
+        if (bone <= 0)
+            bone = 1;
+        t = SME_NOW(f);
+        if (t == bone) {
+#else
         t = fptosi(f->current);
         if (t == f->entry->se_frame) {
+#endif
             se = f->entry->se;
             if (se == 21)
                 msSeOn3D(ch, 21, 60, &f->pivot_x);
@@ -145,12 +191,16 @@ void set_motion_effect(FrameUnit *u)
                 msSeOn3D(ch, se, rand() % 4 + 58, &f->pivot_x);
         }
     }
+#if DW2_REGION >= DW2_REGION_EU
+    if ((unsigned short)(f->motion - 14) < 2 && SME_NOW(f) == 1)
+#else
     if ((unsigned short)(f->motion - 14) < 2 && f->current == f->speed)
+#endif
         se = 1;
     else if (f->motion == 5 || (unsigned short)(f->motion - 7) < 4) {
-        int t = fptosi(f->current);
+        int t = SME_NOW(f);
         if (t != 1) {
-            if (t == 21)
+            if (t == DW2_FRAMES(21))
                 se = 1;
             else
                 se = -1;
@@ -167,10 +217,10 @@ void set_motion_effect(FrameUnit *u)
         msSeOn3D(ch, se, 60, &f->x);
     }
     if (f->motion == 5) {
-        int t = fptosi(f->current);
+        int t = SME_NOW(f);
         if (t == 1)
             bone = ride->side ? 9 : 8;
-        else if (t == 21)
+        else if (t == DW2_FRAMES(21))
             bone = ride->side ? 8 : 9;
         else
             bone = -1;

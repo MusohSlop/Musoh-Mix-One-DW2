@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x20df70"
  ],
+ "functions_fr": [
+  "0x20df70"
+ ],
+ "functions_de": [
+  "0x20df70"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit (SLUS_200.79 0x20e098, 348 B), called from GameLoop; GameLoop's profile"

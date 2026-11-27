@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28a100"
  ],
+ "functions_fr": [
+  "0x28a198"
+ ],
+ "functions_de": [
+  "0x28a198"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: icon file written in 4096-byte blocks",

@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28ab58"
  ],
+ "functions_fr": [
+  "0x28abf0"
+ ],
+ "functions_de": [
+  "0x28abf0"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2ExtGameMakeOpen clone (memalign 4096 copy, us_extra[0] = 0); decisive: musou_loadp read through a void * view (same alias set as Mc2Data.work), so the scheduler keeps lw musou_loadp before sw work"
