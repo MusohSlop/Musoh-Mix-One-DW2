@@ -21,5 +21,6 @@
  "tier": "exact",
  "state": "exact",
  "migrated_from": "legacy:E/slot_E114@990721+as991111.G8.c.R+slot_E114",
- "bindings": "src/game_c/067_stage_init/load_briefing_stage.bindings.json"
+ "bindings": "src/game_c/067_stage_init/load_briefing_stage.bindings.json",
+ "eu_s3d": "EU sector table (from EU .rodata)"
 }
