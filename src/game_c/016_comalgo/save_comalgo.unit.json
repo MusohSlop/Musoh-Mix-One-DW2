@@ -20,12 +20,6 @@
   "functions_eu": [
     "0x2213a0"
   ],
-  "functions_fr": [
-    "0x2213a0"
-  ],
-  "functions_de": [
-    "0x2213a0"
-  ],
   "tier": "exact",
   "state": "exact",
   "us_only": "US-only unit (SLUS_200.79 0x2214c8): suspend save of the battle state into the gstatus2 block; set_army_data's profile (990721-divnop-1104 + 991111-01-swap); .rodata binding = the switch jump table at 0x3cc360 (lui v0,0x3d / addiu v0,v0,-15520 at 0x2215a0/0x2215a8). The 255 heal lives in a variable set before the soldier loop (hoisted to t0); the Bobj list is a do-while under if (p)."

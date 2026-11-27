@@ -23,11 +23,5 @@
  "functions_eu": [
   "0x25ce18"
  ],
- "functions_fr": [
-  "0x25ce18"
- ],
- "functions_de": [
-  "0x25ce18"
- ],
  "eu_s3a": "EU arm: 8-bit glyph test as in mojidumewx, GlyphAdvance(short c); two separate s == text tests (no asm device needed)"
 }

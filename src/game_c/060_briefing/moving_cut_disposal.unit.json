@@ -18,12 +18,6 @@
  "functions_eu": [
   "0x2a9cf8"
  ],
- "functions_fr": [
-  "0x2a9f78"
- ],
- "functions_de": [
-  "0x2a9de0"
- ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: moving_cut_disposal; Bri_set's types and profile"
