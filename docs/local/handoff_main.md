@@ -532,6 +532,24 @@ Restart it after it exits. Disable the task only through Daniel.
   line, guest inodes 94%); cycle_loop restarted by this thread at 05:08Z. s3 9833c906 was already in eu7 (via s6 6d018c86), s7 eb2597b4
   adds nothing. eu8 RUNNING (05:36Z): `chainx.sh eu8 da1510a0 d0550637` (s3a StageClear FR/DE 410607d8; s8 FR/DE tip d0550637 incl
   054_charsel.h and 047_option.h header commits; candidate 287bfd28 merged clean). Out local-runtime/eu/chain_eu8.out.
+- 11-27 06:10Z eu8 MERGED (67273612, status ebf0e4ca): s3a 410607d8 + s8 d0550637; FR 3,720 (98.74% B), DE 3,717 (98.82% B).
+- 11-27 06:45Z eu9 MERGED (96f53323, status 90801de7): matching-f2 f4fb5d24 (Fable: set_motion_effect EU/FR/DE, DE stgclear0_init,
+  DE set_butaijyoho, source-only, owners' claims): EU 3,737/3,737 (100.00% B), FR 3,721 (98.94%), DE 3,720 (99.31%).
+- 11-27 06:52Z OFFICIAL EU LINK DONE (run link-20261127-065211-542ea17d): SLES_500.57 SHA-256 identical (189d8b47...), 3,737 functions
+  + 336 inline copies, retained .text zero only (verify_link.py inputs/extracted/SLES_500.57 OUTDIR SLES_500.57; verify_link_eu.json in
+  the run dir). Fixes on main: run_link_build.ps1 shares SLES_500.57/58/59 (092d5e91); link_build set_region sets verify_all.REGION
+  (c8e40b51; without it build() kept no .s for units whose only section_ranges are in a region sidecar, so EU control_cont_proc failed
+  the .rodata range alignment check). LINKING.md 815d7107. reports/linking-latest.json NOT updated (gitignored, by hand).
+- 11-27 07:24Z eu10 MERGED (90683532, status 4cf1d4bd): matching-f2 1b5071ca (FR set_pc_pos, pad_charsel, set_charsel, draw_charsel
+  France-only FAKEMATCH, no asm). JP 3,704, 0 failed claims; US 3,737; EU 3,737; FR 3,725/3,737 (99.41% B); DE 3,720/3,737 (99.31% B).
+  PROOF BASE 4cf1d4bd. No unmerged lane commits at 07:25Z (s2 s3 s3a s6 s7 s8 f2 all 0). Open rows (status/<r>/ledger.json state todo):
+  FR 12 = scenario_load_stage_status, OptionEditMessagePutSub, InpYNPutFadeIn, cs_set_rgb0, stagesel_main_loop, set_menu_VS, set_j_gun,
+  moving_cut_disposal, set_BriLoopMoji, g_stage_name, stgclear0_set, stgclear0_draw; DE 17 = the same 11 non-068 names + g_draw_mode_moji_vifgt
+  + stgclear0_set/0_draw/1_draw/2_draw/3_set/3_draw. Next: batch the lane tips with chainx.sh (eu11...), then FR and DE links at 3,737:
+  run_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments @('--region','fr','--out','build/link','--jobs','6')
+  (then 'de'), verify_link.py inputs/extracted/SLES_500.58|59 OUTDIR SLES_500.58|59, LINKING.md. Pipe the wrapper to Out-File, never 2>&1.
+  cycle_loop restarted 05:08Z by this thread (background task of this session; check with Get-CimInstance for cycle_loop.py).
+  Weekly 85% at 07:25Z; this thread stops at about 225k.
 ## Next
 
 -6. OPEN JOB (Daniel, via the coordinator 11-27 03:15Z: "yes to France and Germany after Europe"). FR (SLES_500.58) and DE
