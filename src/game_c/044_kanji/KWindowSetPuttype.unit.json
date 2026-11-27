@@ -20,5 +20,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:B/slot_B_windowextra@991111+as991111.G0.c.R"
+ "migrated_from": "legacy:B/slot_B_windowextra@991111+as991111.G0.c.R",
+ "eu_s3b": "EU kc offsets via guarded KCO(); EU ToUpper also maps { } | 0xbb 0xb2, result held in a copy r (needed for the a1 copy)"
 }

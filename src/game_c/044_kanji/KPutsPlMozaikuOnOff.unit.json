@@ -25,5 +25,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:C/slot_C07@991111+as991111.G8.c.R"
+ "migrated_from": "legacy:C/slot_C07@991111+as991111.G8.c.R",
+ "eu_s3b": "EU: plcon prefix 0x48e68, sprite gap and KSPF_N 1024"
 }

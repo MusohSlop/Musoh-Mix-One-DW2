@@ -1,6 +1,11 @@
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
-typedef struct WindowPrint {unsigned char unknown[0x271e0];int put_mode;} WindowPrint;
+#if DW2_REGION >= DW2_REGION_EU
+#define KC_WIN 0x48de0
+#else
+#define KC_WIN 0x271e0
+#endif
+typedef struct WindowPrint {unsigned char unknown[KC_WIN];int put_mode;} WindowPrint;
 extern WindowPrint kc;
 extern void KWindowCentering(char *),KPutsVIFGTCopy(int,int,void *);
 extern int KPutsMain(char *,int,int,int);

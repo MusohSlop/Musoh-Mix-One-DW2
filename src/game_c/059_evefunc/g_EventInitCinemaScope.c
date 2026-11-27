@@ -1,3 +1,9 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define CINE_Y_SHIFT 0x140 /* PAL: bars 20 lines further out */
+#else
+#define CINE_Y_SHIFT 0
+#endif
 #include "059_evefunc.h"
 
 typedef struct CineTile {
@@ -54,8 +60,8 @@ void g_EventInitCinemaScope(void)
         {
             CineTile *upper = &_sCineData[i].tile[0];
             init_tile_tag(upper, 1);
-            upper->y0 = 0x7940;
-            upper->y1 = 0x7b40;
+            upper->y0 = 0x7940 - CINE_Y_SHIFT;
+            upper->y1 = 0x7b40 - CINE_Y_SHIFT;
             upper->color = 0x180010101ULL;
             upper->x0 = 0x6c00;
             upper->z0 = 65535;
@@ -67,10 +73,10 @@ void g_EventInitCinemaScope(void)
             init_tile_tag(lower, 1);
             lower->color = 0x180010101ULL;
             lower->x0 = 0x6c00;
-            lower->y0 = 0x84c0;
+            lower->y0 = 0x84c0 + CINE_Y_SHIFT;
             lower->z0 = 65535;
             lower->x1 = 0x9400;
-            lower->y1 = 0x86c0;
+            lower->y1 = 0x86c0 + CINE_Y_SHIFT;
             lower->z1 = 65535;
         }
         frame->tile[0].primitive = 0x306;
