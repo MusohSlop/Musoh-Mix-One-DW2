@@ -63,7 +63,11 @@
 #define OC_ALLOC_SIZE OC_OFS(0x4aff0)
 #define OC_RECORD_PARAMS int, int, int   /* category, row, column: the records page is 10 x 4 */
 #define OC_ADVICE_X   16        /* OptionAdviceStandard window x */
+#if DW2_REGION >= DW2_REGION_FR
+#define OC_BGM_TITLE  45        /* FR/DE: longer BGM test titles */
+#else
 #define OC_BGM_TITLE  39        /* bgmtest_title row length */
+#endif
 #define OC_BGM_TEXT   64        /* OBGMTestPlayingKPuts line buffer */
 #define OC_MOJI_PARAMS int, int /* KWindowMojiSize takes a second argument */
 #define OC_MOJI_SIZE(us, size) KWindowMojiSize(us, size)
