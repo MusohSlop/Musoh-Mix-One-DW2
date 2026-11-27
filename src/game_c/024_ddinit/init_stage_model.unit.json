@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-A/docs/slot_A173_bindings.json"
+ ],
+ "functions": [
+  "0x22e680"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:A/slot_A173@990721+as991111a.G8.c.R+slot_A173_bindings",
+ "bindings": "src/game_c/024_ddinit/init_stage_model.bindings.json"
+}
