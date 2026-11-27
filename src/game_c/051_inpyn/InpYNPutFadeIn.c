@@ -14,7 +14,11 @@ extern int iynid[168];
 extern int Kajyuu(int,int,int,int),KPuts(const char*);
 extern void InpYNKPutsEria(int);
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+static const char choices[]="@@OUI@@@NON@@";
+#elif DW2_REGION == DW2_REGION_DE
+static const char choices[]="@@JA@@@@NEIN@";
+#elif DW2_REGION >= DW2_REGION_US
 static const char choices[]="@@YES@@@@NO@@";
 #else
 static const char choices[]="\x81\x40\x81\x40\x82\xcd\x82\xa2\x81\x40\x81\x40\x82\xa2\x82\xa2\x82\xa6\x81\x40";

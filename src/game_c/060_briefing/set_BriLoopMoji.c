@@ -64,7 +64,13 @@ int set_BriLoopMoji(void)
             /* US: explanation first, then the stage name and the map hint */
             bri_strcpy(brbuf->text, bf_explain[0]);
             bri_strcat(brbuf->text, bf_stage[maindata.stage]);
+#if DW2_REGION == DW2_REGION_FR
+            bri_strcat(brbuf->text, ". (Touche L1: Afficher la carte )");
+#elif DW2_REGION == DW2_REGION_DE
+            bri_strcat(brbuf->text, " (L1-Taste: Karte anzeigen.)");
+#else
             bri_strcat(brbuf->text, ". (L1 button: View the map.)");
+#endif
 #else
             bri_strcpy(brbuf->text, bf_stage[maindata.stage]);
             bri_strcat(brbuf->text, bf_explain[0]);

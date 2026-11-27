@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x2ba8b0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E166@990721+as991111.G8.c.R",
+ "frde_s3": "FR/DE: Clear0 text buffers FR 1440/1008, DE 1728/1728 (later members +288/+2304; fonts = moji/144)"
+}
