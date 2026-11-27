@@ -102,13 +102,14 @@ void set_jr_moji(void)
 {
     int order[4];
     int v[4];
-    int i, j, k, t;
+    int i, j, t;
     short y;
 
     for (i = 0; i < brbuf->count; i++) {
         sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x62d0), 0);
         v[0] = (v[0] >> 4) - gScreenX;
-        v[1] = ((v[1] >> 4) - gScreenY) * gResV_div;
+        t = ((v[1] >> 4) - gScreenY) * gResV_div;
+        v[1] = t;
         KWindowMojiSize(14, 36);
         brbuf->rect[i].w = KPutsDotStrLen(brbuf->text[i]) <= 608 ? KPutsDotStrLen(brbuf->text[i]) : 608;
         brbuf->rect[i].x = v[0] - (brbuf->rect[i].w >> 1);
@@ -146,9 +147,11 @@ void set_jr_moji(void)
     for (i = 0; i < brbuf->count - 1; i++) {
         y = brbuf->rect[order[i]].y;
         y += brbuf->rect[order[i]].h;
-        for (k = i + 1; k < brbuf->count; k++)
-            if (brbuf->rect[order[k]].y <= y)
-                brbuf->rect[order[k]].y = y;
+        for (j = i + 1; j < brbuf->count; j++) {
+            t = brbuf->rect[order[j]].y;
+            if (t <= y)
+                brbuf->rect[order[j]].y = y;
+        }
     }
     for (i = 0; i < brbuf->count; i++)
         set_font(&brbuf->fonts, brbuf->text[i], brbuf->rect[i].x, brbuf->rect[i].y, brbuf->rect[i].w,

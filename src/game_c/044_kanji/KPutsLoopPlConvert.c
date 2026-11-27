@@ -14,6 +14,66 @@ typedef struct LoopGlyphAnimation {
     int extent, step, time, counter;
 } LoopGlyphAnimation;
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: no loop string is 0x80; each glyph keeps its own screen span (vertex 0 x to vertex 1 x),
+   the band is measured after the glyph loop. */
+#define LOOP_NO_STRING 0x80
+
+void KPutsLoopPlConvert(int id, unsigned int time)
+{
+    int left;
+    int top, bottom, x;
+    unsigned int i;
+    LoopGlyphAnimation *p;
+    unsigned short loop_id = kc.loop_id;
+
+    bottom = 0;
+    top = 0;
+    x = 0;
+    for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
+        const GlyphSprite *glyph = (const GlyphSprite *)KspbufSelect(1, i)->vertex;
+        int x0 = ((unsigned short)glyph->vertex[0].xyz.x >> 4) - gScreenX;
+        int y0 = ((unsigned short)glyph->vertex[0].xyz.y >> 4) - gScreenY;
+        int x1 = ((unsigned short)glyph->vertex[1].xyz.x >> 4) - gScreenX;
+        int y1 = ((unsigned short)glyph->vertex[2].xyz.y >> 4) - gScreenY;
+        int l, r;
+
+        if (top == 0) {
+            top = y0;
+            bottom = y1;
+        }
+        l = x0;
+        r = x1;
+        x = r + 1;
+        p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
+        p->active = 1;
+        p->mode = 6;
+        p->left = l;
+        p->top = top;
+        p->right = r;
+        p->bottom = bottom;
+        p->extent = 0;
+        p->step = 0;
+        p->time = time;
+        p->counter = 0;
+    }
+    if (loop_id == LOOP_NO_STRING) {
+        left = x;
+        x += 640;
+    } else {
+        p = (LoopGlyphAnimation *)&kc.sp_anim[kc.entry[loop_id].start][0];
+        x += 640;
+        left = x - (x < p->time - p->counter ? x : p->time - p->counter);
+    }
+    for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
+        p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
+        p->extent = x;
+        p->step = time ? 640 / time : 640;
+        p->time = x;
+        p->counter = left;
+    }
+}
+#else
 void KPutsLoopPlConvert(int id, unsigned int time)
 {
     int left;
@@ -72,3 +132,4 @@ void KPutsLoopPlConvert(int id, unsigned int time)
         p->counter = left;
     }
 }
+#endif

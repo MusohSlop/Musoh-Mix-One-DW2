@@ -54,7 +54,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x25c588	s2	KPutsSeatControlFade	640	044_kanji.c	moderate	legacy
 0x25c808	s2	KMakeSp	644	044_kanji.c	structural	main
 0x25ca90	s8	PutKanji	360	044_kanji.c	structural	legacy
-0x25cbf8	s6	tango_tani_kaigyou	456	044_kanji.c	new	none
+0x25cbf8	s3	tango_tani_kaigyou	456	044_kanji.c	new	none
 0x25cdc0	s3	KPutsMain	800	044_kanji.c	structural	main
 0x25d0e0	s2	KPutsSeatColor	312	044_kanji.c	operand	main
 0x25d218	s2	KPutsSeatSub	756	044_kanji.c	moderate	main
@@ -69,7 +69,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x25e5d0	s3	KPutsLoop	648	044_kanji.c	moderate	main
 0x25e858	s3	KPutsR2L	472	044_kanji.c	structural	main
 0x25ea30	s2	KPutsLeftFadein	224	044_kanji.c	structural	legacy
-0x25eb10	s8	KPutsPlconClear	276	044_kanji.c	structural	legacy
+0x25eb10	s2	KPutsPlconClear	276	044_kanji.c	structural	legacy
 0x25ec28	s2	KPutsStandard	112	044_kanji.c	structural	main
 0x25ec98	s2	KPutsInit	116	044_kanji.c	moderate	legacy
 0x25f388	s3	KPutsVifTrans	1768	044_kanji.c	structural	main
@@ -113,7 +113,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x260dc0	s2	KPutsSspfSpace	64	044_kanji.c	operand	legacy
 0x260e00	s2	KPutsKspfSpace	64	044_kanji.c	operand	legacy
 0x260e40	s2	KPutsPlconSpace	64	044_kanji.c	operand	legacy
-0x260e80	s6	mojidumewx	100	044_kanji.c	new	none
+0x260e80	s3	mojidumewx	100	044_kanji.c	new	none
 0x260ee8	s2	_luspr	152	044_kanji.c	moderate	legacy
 0x260f80	s2	_xuspr	152	044_kanji.c	moderate	main
 0x2610b0	s7	InitSnd	1004	045_msnd.c	moderate	main
@@ -399,7 +399,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2c46d8	s7	MKNJ_InitTex	324	072_mainknj.c	structural	main
 0x2c4820	s7	MKNJ_EndTex	8	072_mainknj.c	structural	legacy
 0x2c4828	s7	MKNJ_InitName	388	072_mainknj.c	structural	main
-0x2c49b0	s7	MKNJ_DrawName	2324	072_mainknj.c	structural	main
+0x2c49b0	s6	MKNJ_DrawName	2324	072_mainknj.c	structural	main
 0x2c52c8	s7	MKNJ_SetCharaName	760	072_mainknj.c	structural	main
 0x2c55c0	s7	MKNJ_ChgCharaName	624	072_mainknj.c	structural	main
 0x2c61d8	s8	SMES_ReadStageData	236	074_stopmess.c	operand	legacy

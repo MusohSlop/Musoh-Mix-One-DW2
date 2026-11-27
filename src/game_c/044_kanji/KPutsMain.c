@@ -1,5 +1,77 @@
 #include "044_kanji.h"
 extern void KPutsPlconClear(unsigned int);
+#if DW2_REGION >= DW2_REGION_US
+/* US: rewritten for proportional ASCII. No glyph cell table; PutKanji places one glyph at the pen
+   and the pen advances by the glyph width; word wrap (tango_tani_kaigyou) inside the window. */
+extern void PutKanji(unsigned int code, unsigned int handle, int mode);
+extern int tango_tani_kaigyou(int x, int width, const char *text);
+extern unsigned char ToUpper(unsigned char);
+extern void KWindowMCol(unsigned int color);
+extern void KWindowFCol(unsigned int color);
+typedef struct { int u, v, w; } AsciiCell;
+extern AsciiCell gAsciiCell[];
+
+static inline int HexDigit(unsigned char c)
+{
+ int value=c-'0';
+ if((unsigned char)value>=10){int upper=ToUpper(c);value=(unsigned char)(upper-'A')<=5?upper-'7':0;}
+ return value;
+}
+static inline void NewLine(void)
+{
+ kc.offset_x=kc.x;
+ kc.offset_y+=kc.moji_h;
+}
+static __inline__ int KMojiWidth(short c)
+{
+ unsigned char i = c - 32;
+
+ if (i < 96)
+  return gAsciiCell[i].w * (int)kc.moji_w / 22 + 2;
+ return 0;
+}
+static inline unsigned int FindHandle(void){unsigned int i;for(i=0;i<KC_ENTRIES;i++)if(!kc.entry[i].active)return i;return 0;}
+int KPutsMain(char *text,int mode,int requested,int wrap)
+{
+ unsigned int handle;
+ unsigned char c,c1,c2;
+ const unsigned char *cursor;
+ if((unsigned int)requested<KC_ENTRIES){handle=requested;KPutsPlconClear(handle);}
+ else handle=FindHandle();
+ cursor = (const unsigned char *)text;
+ while(*cursor){
+  c=cursor[0];c1=cursor[1];c2=cursor[2];
+  if(c=='\n')NewLine();
+  else if(kc.offset_x>=kc.x+(int)kc.win_w){NewLine();if(wrap)cursor--;else if(c!=' ')cursor--;}
+  else if(kc.offset_y>=kc.y+kc.win_h){kc.offset_x=kc.x;kc.offset_y=kc.y;}
+  else if(tango_tani_kaigyou(kc.offset_x,kc.x+kc.win_w,(const char *)cursor)){NewLine();if(wrap)cursor--;else if(c!=' ')cursor--;}
+  else if(c==0x1b){
+   switch(ToUpper(c1)){
+   case 'C': {
+    int color = HexDigit(c2);
+
+    cursor += 2;
+    KWindowMCol(color);
+    break;
+   }
+   case 'B':
+    cursor += 2;
+    break;
+   case 'F': {
+    int color = HexDigit(c2);
+
+    cursor += 2;
+    KWindowFCol(color);
+    break;
+   }
+   }
+  }
+  else if((unsigned int)(c-32)<96){PutKanji(c,handle,mode);kc.offset_x+=KMojiWidth(c);}
+  cursor++;
+ }
+ return handle;
+}
+#else
 extern void KMakeSp(unsigned int,int,int);
 extern unsigned int PutKanji(unsigned int code, unsigned int handle,
                              unsigned int cell, unsigned int mode);
@@ -127,3 +199,4 @@ advance:
  if(kc.sprite[kc.sp_enabled].used)KMakeSp(handle,mode,0);
  return handle;
 }
+#endif

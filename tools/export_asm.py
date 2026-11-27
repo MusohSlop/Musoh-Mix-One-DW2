@@ -57,16 +57,19 @@ def read_elf(path):
     return d, secs, syms
 
 
-def export(func, o32_names=False, no_data=False, canonical=False):
+def export(func, o32_names=False, no_data=False, canonical=False, elf=None):
     """Return (asm_text, bindings_dict, info). canonical: objdump -M no-aliases, o32 names and
-    unnamed data as local labels in their original section names (for reassembling a target .o)."""
+    unnamed data as local labels in their original section names (for reassembling a target .o).
+    elf: another executable (a region build, e.g. inputs/extracted/SLUS_200.79); default Japan."""
     if canonical:
         o32_names = True
-    data, secs, syms = read_elf(ELF)
-    tu = json.loads((ROOT / 'config/tu_map.json').read_text())
-    for u in tu['units']:
-        for x in u.get('data', []):
-            syms.setdefault(int(x['address'], 16), (x['name'], 0, 1))
+    elf = Path(elf) if elf else ELF
+    data, secs, syms = read_elf(elf)
+    if elf == ELF:  # config/tu_map.json data names are Japanese addresses
+        tu = json.loads((ROOT / 'config/tu_map.json').read_text())
+        for u in tu['units']:
+            for x in u.get('data', []):
+                syms.setdefault(int(x['address'], 16), (x['name'], 0, 1))
     gp = next(v for v, s in syms.items() if s[0] == '_gp')
     funcs = {v: s for v, s in syms.items() if s[2] == 2}
     if re.fullmatch(r'(0x)?[0-9a-fA-F]+', func):
@@ -101,7 +104,7 @@ def export(func, o32_names=False, no_data=False, canonical=False):
         return syms[addr][0]
 
     out = subprocess.run(OBJDUMP + ['-d', '-z', '-m', 'mips:5900'] + (['-M', 'no-aliases'] if canonical else []) + [f'--start-address={start:#x}',
-                                    f'--stop-address={end:#x}', str(ELF)],
+                                    f'--stop-address={end:#x}', str(elf)],
                          check=True, capture_output=True, text=True).stdout
     ins = []
     for line in out.splitlines():
