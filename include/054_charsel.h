@@ -11,14 +11,23 @@
 #if DW2_REGION == DW2_REGION_FR
 #define CSEL_PKT_OFS 0x2550
 #define CSEL_PS_CURSOR_DX_FRDE 336
+#define CSEL_TITLE_N 10
+#define CSEL_SUB_N 12
+#define CSEL_MODE_N 10
 #define SSEL_CURRENT_OFS 13912
 #elif DW2_REGION == DW2_REGION_DE
 #define CSEL_PKT_OFS 0x1c50
 #define CSEL_PS_CURSOR_DX_FRDE 320
+#define CSEL_TITLE_N 6
+#define CSEL_SUB_N 6
+#define CSEL_MODE_N 12
 #define SSEL_CURRENT_OFS 13624
 #else
 #define CSEL_PKT_OFS 0x1d70
 #define SSEL_CURRENT_OFS 11896
+#define CSEL_TITLE_N 9                /* 144-byte font packets per frame before pkt */
+#define CSEL_SUB_N 6
+#define CSEL_MODE_N 10
 #endif
 #define CSEL_VEC_OFS (CSEL_PKT_OFS + 0x5d10)       /* csel_buff->vec: 0x7a80 in JP/US/EU */
 
