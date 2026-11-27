@@ -1,7 +1,13 @@
 /* GOVER_Init: Europe only (SLES_500.57 0x2ca3f0); split out of GOVER_Main, also sets the sprite's lower-right corner for PAL. */
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_EU
+#if DW2_REGION == DW2_REGION_FR
+#define GOVER_SEC_TEX 0xed6e
+#elif DW2_REGION == DW2_REGION_DE
+#define GOVER_SEC_TEX 0xec86
+#else
 #define GOVER_SEC_TEX 0xde42
+#endif
 typedef unsigned long long u64;struct Gul{u64 words[4];};struct Tex{int fields[8];};extern struct Gul game_gulTexData[50];extern struct Tex GOverTexInfo;extern char GOver_Pkt[2][224];
 /* FAKEMATCH: volatile as in the project headers (include/ declares these extern volatile int); gives the full-word loads */
 extern volatile int gScreenX,gScreenY,gResV_div;

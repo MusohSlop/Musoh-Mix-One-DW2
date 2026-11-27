@@ -12,6 +12,8 @@
   ],
   "bindings": "src/game_c/009_gsfunc/CheckInvolve.bindings.json",
   "bindings_eu": "src/game_c/009_gsfunc/CheckInvolve.bindings_eu.json",
+  "bindings_fr": "src/game_c/009_gsfunc/CheckInvolve.bindings_fr.json",
+  "bindings_de": "src/game_c/009_gsfunc/CheckInvolve.bindings_de.json",
   "functions": [
     "0x210660"
   ],

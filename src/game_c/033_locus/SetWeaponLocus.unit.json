@@ -22,5 +22,7 @@
   "trace_records": "Original loads and the verified attack layouts establish named motion and attack fields. Separate frame-window and hand-mask guards preserve both motion snapshots. Direct check.py still reports MISMATCH744/760 B with all eight relocations resolved. The candidate instruction stream and relocations match the prior draft.",
   "frame_attack_snapshot": "Use the guarded frame header to take the update snapshot only after the frame check. The original attack pointer copy and history-loop timing return in normalized alignment. The pinned compare sees 23 of 190 words at original offsets, with eight relocations resolved.",
   "r4_native_part_loop": "Write the part scan as a real do/while loop (original loop-aligned head), compute the part stride only on the clear path, take a fresh motion pointer for the mask with its copy before the test, read the end-frame limit before copying the attack pointer, load s1 before s0 and form the trace base as integer sum plus 0x3B0. MATCH.",
-  "bindings_eu": "src/game_c/033_locus/SetWeaponLocus.bindings_eu.json"
+  "bindings_eu": "src/game_c/033_locus/SetWeaponLocus.bindings_eu.json",
+  "bindings_fr": "src/game_c/033_locus/SetWeaponLocus.bindings_fr.json",
+  "bindings_de": "src/game_c/033_locus/SetWeaponLocus.bindings_de.json"
 }

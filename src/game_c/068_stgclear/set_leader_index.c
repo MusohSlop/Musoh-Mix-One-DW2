@@ -1,4 +1,11 @@
 #include "region.h"
+#if DW2_REGION == DW2_REGION_FR
+#define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
+#elif DW2_REGION == DW2_REGION_DE
+#define CL0_GROW 0x900 /* Germany: 2304 B larger */
+#else
+#define CL0_GROW 0
+#endif
 /* Europe runs at 50 Hz: frame counts are x5/6 there. */
 #if DW2_REGION >= DW2_REGION_EU
 #define FR(n) ((n)*5/6)
@@ -11,7 +18,7 @@ typedef float ReplayVector[4] __attribute__((aligned(16)));
 typedef float ReplayMatrix[4][4] __attribute__((aligned(16)));
 
 struct Clear0 {
-    char prefix[0x7ab0];
+    char prefix[0x7ab0 + CL0_GROW];
     ReplayMatrix matrix[54];
     ReplayVector rotation[54], position[54];
     ReplayMatrix light_matrix[54];

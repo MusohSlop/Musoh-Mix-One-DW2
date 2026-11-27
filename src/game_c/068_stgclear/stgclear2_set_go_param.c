@@ -6,7 +6,14 @@
 #else
 #define STG_TEXT_N 64
 #endif
-#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64)
+/* Germany: each mode-text buffer is 1728 bytes (1440 elsewhere), so later members move 576 bytes. */
+#if DW2_REGION == DW2_REGION_DE
+#define STG_MODE_N 1728
+#else
+#define STG_MODE_N 1440
+#endif
+#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64 + 2 * (STG_MODE_N - 1440))
+#define STG_AFTER_MODES(o) ((o) + 2 * (STG_MODE_N - 1440))
 typedef struct {
     int capacity, level, skill;
     int hp, attack, defense;
