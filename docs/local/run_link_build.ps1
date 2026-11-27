@@ -127,7 +127,7 @@ def share(relative, origin=None):
 for relative in ('tools/ee-gcc/qemu-i386','tools/ee-gcc/ee','tools/ee-gcc/lib','tools/ee-gcc/runtime',
                  'tools/mips-binutils/runtime','inputs/extracted/SLPM_620.05','artifacts/sdk_assisted'):
     share(relative)
-for relative in ('inputs/extracted/SLUS_200.79',):   # region executables (link_build.py --region) when present
+for relative in ('inputs/extracted/SLUS_200.79','inputs/extracted/SLES_500.57','inputs/extracted/SLES_500.58','inputs/extracted/SLES_500.59'):   # region executables (link_build.py --region) when present
     if (source / relative).is_file():
         share(relative)
 sdk = source / 'build/sdk_rebuild'
