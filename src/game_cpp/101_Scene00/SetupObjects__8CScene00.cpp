@@ -573,7 +573,8 @@ void CScene00::SetupObjects()
     Trace("(CBaseScene::Create) Leader %d ... OK\n", 28);
 
     for (int i = 0; i < 33; i++) {
-        CModelData *model = CSceneManager::m_modelArray[i <= 6 ? 53 : 54];
+        int which = i <= 6 ? 53 : 54;
+        CModelData *model = CSceneManager::m_modelArray[which];
 
         if (model) {
             SModelInfo *modelInfo = model->info;
@@ -588,10 +589,20 @@ void CScene00::SetupObjects()
             m_horseArray.Add(0);
     }
 
+#if DW2_REGION >= DW2_REGION_EU
+    int special = 0; /* FAKEMATCH: see the sidecar eu_note_f1 */
+    special = rand() % 16;
+#else
     int special = rand() % 16;
+#endif
     if (special == 4)
         special++;
+#if DW2_REGION >= DW2_REGION_EU
+    int type = 0; /* FAKEMATCH: see the sidecar eu_note_f1 */
+    type = rand() % 15;
+#else
     int type = rand() % 15;
+#endif
 
     for (int i = 0; i < 16; i++) {
         CModelData *model;
@@ -601,7 +612,10 @@ void CScene00::SetupObjects()
         else {
             switch (type) {
             case 1: case 2: case 3: case 4: case 5:
-                model = CSceneManager::m_modelArray[i == special ? 30 : 28 + rand() % 2];
+                {
+                    int which = i == special ? 30 : 28 + rand() % 2;
+                    model = CSceneManager::m_modelArray[which];
+                }
                 break;
             case 6: case 7:
                 if (i == 4)
@@ -659,10 +673,30 @@ void CScene00::SetupObjects()
     SR::CreateStage();
     Trace("(CBaseScene::Create) Stage ... OK\n");
 
+#if DW2_REGION >= DW2_REGION_EU
+    CSpriteManager *spriteManager = 0; /* FAKEMATCH: see the sidecar eu_note_f1 */
+    spriteManager = CSceneManager::m_pSpriteManager;
+#else
     CSpriteManager *spriteManager = CSceneManager::m_pSpriteManager;
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+    CTexture *texture = 0; /* FAKEMATCH: see the sidecar eu_note_f1 */
+    texture = CSceneManager::m_pTexManager->m_textures[1];
+#else
     CTexture *texture = CSceneManager::m_pTexManager->m_textures[1];
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+    short width = 0; /* FAKEMATCH: see the sidecar eu_note_f1 */
+    width = texture->GetWidth();
+#else
     short width = texture->GetWidth();
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+    short height = 0; /* FAKEMATCH: see the sidecar eu_note_f1 */
+    height = texture->GetHeight();
+#else
     short height = texture->GetHeight();
+#endif
     CSprite *sprite = new CSprite(0.0f, 0.0f, 640.0f, 224.0f, width, height, 4);
     spriteManager->m_sprites.Add(sprite);
     CSceneManager::m_pSpriteManager->m_sprites[0]->m_bVisible = 0;

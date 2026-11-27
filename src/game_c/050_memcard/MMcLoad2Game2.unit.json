@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28fff8"
  ],
+ "functions_fr": [
+  "0x290090"
+ ],
+ "functions_de": [
+  "0x290090"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: MMcLoadGame2 clone over gstatus2"

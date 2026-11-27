@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x291468"
  ],
+ "functions_fr": [
+  "0x291500"
+ ],
+ "functions_de": [
+  "0x291500"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: MemoryCardProcessGame clone over mmc_func02 (input 6)"

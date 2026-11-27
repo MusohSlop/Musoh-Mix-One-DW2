@@ -29,24 +29,32 @@ void KPutsStandard(void)
 {
 #if DW2_REGION >= DW2_REGION_US
     unsigned int cell;
+    unsigned int width, height, top;
 
-    kc.offset_y = 0;
     kc.centering = 0;
     kc.put_mode = STANDARD_PUT_MODE;
+    width = 608;
+    height = 56;
+#if DW2_REGION >= DW2_REGION_EU
+    top = 342;
+#else
+    top = 294;
+#endif
+    kc.y = top;
     kc.cursor_x = 0;
     kc.cursor_y = 0;
     kc.x = 16;
     cell = STANDARD_CELL_SIZE;
     kc.main_color = STANDARD_FOREGROUND_COLOR;
     kc.back_color = STANDARD_BACKGROUND_COLOR;
-    kc.win_w = 608;
-    kc.win_h = 56;
+    kc.win_w = width;
+    kc.win_h = height;
     kc.frame_color = STANDARD_FOREGROUND_COLOR;
     kc.glyph_h = cell;
     kc.moji_w = 16;
     kc.offset_x = 0;
     kc.moji_h = cell;
-    kc.y = 294;
+    kc.offset_y = 0;
 #else
     kc.put_mode = STANDARD_PUT_MODE;
     kc.put_type = STANDARD_PUT_TYPE;

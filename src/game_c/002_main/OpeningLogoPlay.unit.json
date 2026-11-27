@@ -4,6 +4,8 @@
   "bindings": null,
   "functions": [],
   "functions_eu": ["0x200b88"],
+  "functions_fr": ["0x200b88"],
+  "functions_de": ["0x200b88"],
   "tier": "exact",
   "state": "exact",
   "eu_only": "EU-only unit (SLES_500.57 0x200b88, 128 B): the logo movies (0, 1) with skip enabled when mode is set; StartOpening's profile."

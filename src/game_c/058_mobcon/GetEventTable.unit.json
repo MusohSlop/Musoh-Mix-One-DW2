@@ -20,6 +20,14 @@
   "0x29e730",
   "0x29e738"
  ],
+ "functions_fr": [
+  "0x29e9c0",
+  "0x29e9c8"
+ ],
+ "functions_de": [
+  "0x29e7c0",
+  "0x29e7c8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: jr ra with ld v0/sd a0 eventTable(gp) in the delay slot; CheckMobjEventFlag's profile"

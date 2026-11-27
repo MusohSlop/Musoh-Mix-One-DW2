@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x267f70"
  ],
+ "functions_fr": [
+  "0x267f70"
+ ],
+ "functions_de": [
+  "0x267f70"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit; scenario_open_door_init's profile"

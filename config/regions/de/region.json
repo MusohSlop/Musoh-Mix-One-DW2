@@ -1,0 +1,8 @@
+{
+ "region": "de",
+ "title": "Dynasty Warriors 2 (Germany)",
+ "elf": "inputs/extracted/SLES_500.59",
+ "sha256": "a28e41c57936bb1028c5ca1df819000521a6020966cbc8aba031ca744ee18e22",
+ "define": "DW2_REGION=4",
+ "parent": "eu"
+}

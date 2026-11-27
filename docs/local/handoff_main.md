@@ -502,7 +502,39 @@ Restart it after it exits. Disable the task only through Daniel.
   Then: EU link (run_link_build.ps1 -BuildArguments @('--region','eu','--out','build/link','--jobs','6'); needs config/regions/eu
   inline_copies.json like the US one, and verify_link.py ... SLES_500.57). FR/DE prep is Daniel's call (coordinator asked 03:12Z).
 - THIS MAIN THREAD STOPS after merging eu4 (about 260k total, weekly 75%). cycle_loop watcher pid 31092 still runs (not this thread's).
+- 11-27 03:38Z eu4 MERGED: JP 3,704, 0 failed claims; US 3,737; EU 3,732/3,737 (99.48% B, +24). PROOF BASE 7dc5f542.
+  Open EU rows: s7 set_motion_effect (WIP on matching-s7), s8 SMES_ActOutMess (922b4ea0), s2 SMES_StartMess + STGTL_MoveDraw (862fe70a,
+  gated), s6 TITLE_Init (f1 parked at 2, notes on matching-f1 50f7b948). eu5 RUNNING (03:39Z, started by the stopping thread):
+  862fe70a 922b4ea0. FRESH MAIN: when local-runtime/eu/chain_eu5.out ends "merge: C" + "exit 0", `git merge --no-ff C` and
+  `merge_all.py --set-base C` (expect EU 3,735). If it died, rerun: bash local-runtime/eu/chain.sh eu5 862fe70a 922b4ea0. Then Next -6
+  (EU link, then FR/DE prep). cycle_loop watcher pid 31092 runs (check it with Get-CimInstance Win32_Process).
 ## Next
+
+-6. OPEN JOB (Daniel, via the coordinator 11-27 03:15Z: "yes to France and Germany after Europe"). FR (SLES_500.58) and DE
+   (SLES_500.59) were both built from the EU build as siblings (memory dw2-regions: EU->FR 91.4%, EU->DE 90.8% of bytes unchanged or
+   address-only). Start it once EU is at 3,737; FR/DE prep can run next to the EU link. The EU recipe to copy is main-eu1 (part 1 94049363,
+   part 2 a848f166, merged in us24 bc7a701b): `git show --stat` both before starting.
+   a. EU close-out first: the last EU rows (lane reports), then the EU link. config/regions/eu has no inline_copies.json yet (the US one
+      came from tools/inline_copies.py --region us). Run run_link_build.ps1 -BuildArguments @('--region','eu','--out','build/link','--jobs','6')
+      and then verify_link.py ... SLES_500.57.
+   b. include/region.h: DW2_REGION_FR 3 and DW2_REGION_DE 4, and widen the #error check. Every existing guard is `>= DW2_REGION_US/EU` or
+      `< DW2_REGION_EU` (checked 03:15Z: no == or != guards), so FR and DE take the EU side with no source edits. A French- or German-only
+      change nests like this: `#if DW2_REGION == DW2_REGION_FR ... #elif DW2_REGION == DW2_REGION_DE ... #elif DW2_REGION >= DW2_REGION_EU`
+      (EU code) `... #elif >= US ...`. Write that rule into region.h's comment and into WORKFLOW_V2 "Region work". DW2_FRAMES/PAL_SCALE
+      use `>= EU`, which is right for both (PAL).
+   c. config/regions/fr and de: region.json (region, title "Dynasty Warriors 2 (France)"/"(Germany)", elf inputs/extracted/SLES_500.58/.59,
+      sha256 of each, define DW2_REGION=3/4, parent "eu"), and functions.csv from each symtab (the same region.py step euprep used for eu).
+      Copy the ELFs from F:\Claude Decomps\DW2-regions\France and \Germany into inputs/extracted/ (gitignored) in root, in every
+      worktree that runs rtry, and in the guest checkouts (wt/main*, wt/<lane>). Set up guest wt/mainfr and wt/mainde the way wt/maineu was.
+   d. Baselines: region_proof.py --region fr --commit, then --region de (each about 7 min), merge the status commits. Expect about 90%
+      exact each, since most EU guards carry over. Units whose bindings cannot be derived (progress.json region.binding_problems) get
+      sidecar bindings_fr/bindings_de. Text data moves between the languages, so expect many .rodata/.data overrides in 044_kanji,
+      047_option, 060_briefing, 046_situmes and 053_ending.
+   e. Queue and owners: fr_queue/fr_owners and de_queue/de_owners the way eu_queue/eu_owners were made. Give each TU's FR and DE rows to
+      the SAME lane (one guarded edit serves both), split by bytes over s2 s3 s6 s7 s8. Post the TU sets to the coordinator.
+   f. chain.sh: add fr and de proofs after eu (local-runtime/eu/chain.sh, same chaining: each status commit on the previous one). gate
+      step 8, rtry, cycle and region_proof already loop over every config/regions/<r> that has a status ledger, so check that after b-d.
+   g. Proof cost per batch grows by about 15 min (two more region proofs). Keep batches large.
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
    local-runtime/us2/tu_helper_brief.md, one per worktree s4/s5) find the US struct/constant differences; main commits the guarded header, full JP proof (pin15 proof.py), refresh,

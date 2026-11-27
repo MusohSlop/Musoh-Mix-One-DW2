@@ -1,3 +1,10 @@
+#include "region.h"
+/* Europe runs at 50 Hz: frame counts x5/6. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n)*5/6)
+#else
+#define FR(n) (n)
+#endif
 #include "078_timedisp.h"
 
 typedef struct TDspSpr {
@@ -51,9 +58,9 @@ void TDSP_DrawNum(void)
             tdsp_set_char((TDspSpr *)&pkt->spr[i], TDspCharaData[i]);
     } else {
         unsigned int t = TDspTime;
-        unsigned int h = t / 3600;
-        unsigned int m = t / 60 % 60;
-        unsigned int c = t % 60 * 100 / 60;
+        unsigned int h = t / FR(3600);
+        unsigned int m = t / FR(60) % 60;
+        unsigned int c = t % FR(60) * 100 / FR(60);
         TDspSpr *spr;
 
         spr = (TDspSpr *)&pkt->spr[0];
