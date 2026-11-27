@@ -161,7 +161,7 @@ de_address	owner	symbol	size	tu	diff_class	kind
 0x2bd2b0	s2	set_leader_name	632	068_stgclear.c	size_change	changed
 0x2bd528	s2	set_complement_pos	908	068_stgclear.c	size_change	changed
 0x2bd8b8	s2	set_complement_rot	548	068_stgclear.c	size_change	changed
-0x2bdae0	s2	stgclear0_init	1636	068_stgclear.c	size_change	changed
+0x2bdae0	s3	stgclear0_init	1636	068_stgclear.c	size_change	changed
 0x2be148	s2	stgclear0_set	1464	068_stgclear.c	size_change	changed
 0x2be700	s2	stgclear0_draw	572	068_stgclear.c	size_change	changed
 0x2be940	s2	stgclear1_init	1440	068_stgclear.c	same_size	changed
@@ -177,7 +177,7 @@ de_address	owner	symbol	size	tu	diff_class	kind
 0x2c0370	s2	stgclear3_init	1920	068_stgclear.c	same_size	changed
 0x2c0af0	s2	stgclear3_set	388	068_stgclear.c	same_size	changed
 0x2c0c78	s2	stgclear3_draw	212	068_stgclear.c	same_size	changed
-0x2c0d50	s2	StageClear	2356	068_stgclear.c	size_change	changed
+0x2c0d50	s3	StageClear	2356	068_stgclear.c	size_change	changed
 0x2c1f88	s3	GSPRM_InitGourTexPacket_EXT	952	069_setprim.c	same_size	region-only
 0x2c35c8	s7	GDISP_InitPlayer	844	071_gagedisp.c	same_size	changed
 0x2c3b10	s7	GDISP_DrawPlayer	1344	071_gagedisp.c	same_size	changed
@@ -188,7 +188,7 @@ de_address	owner	symbol	size	tu	diff_class	kind
 0x2c5608	s7	MKNJ_SetCharaName	760	072_mainknj.c	same_size	changed
 0x2c5900	s7	MKNJ_ChgCharaName	624	072_mainknj.c	same_size	changed
 0x2c6518	s2	SMES_ReadStageData	236	074_stopmess.c	same_size	changed
-0x2c6980	s2	SMES_ActOutMess	740	074_stopmess.c	same_size	changed
+0x2c6980	s8	SMES_ActOutMess	740	074_stopmess.c	same_size	changed
 0x2c6c68	s2	SMES_StartMess	624	074_stopmess.c	same_size	changed
 0x2c6ed8	s2	SMES_ReadMessData	624	074_stopmess.c	same_size	changed
 0x2c7f50	s3	DMES_InitFont	456	076_demomess.c	same_size	changed

@@ -163,7 +163,7 @@ fr_address	owner	symbol	size	tu	diff_class	kind
 0x2be858	s2	stgclear0_draw	544	068_stgclear.c	same_size	changed
 0x2bea78	s2	stgclear1_init	1440	068_stgclear.c	same_size	changed
 0x2bf720	s2	stgclear2_set_bu_kai	212	068_stgclear.c	same_size	changed
-0x2c0e38	s2	StageClear	2352	068_stgclear.c	same_size	changed
+0x2c0e38	s3	StageClear	2352	068_stgclear.c	same_size	changed
 0x2c2068	s3	GSPRM_InitGourTexPacket_EXT	952	069_setprim.c	same_size	region-only
 0x2c36a8	s7	GDISP_InitPlayer	844	071_gagedisp.c	same_size	changed
 0x2c3bf0	s7	GDISP_DrawPlayer	1344	071_gagedisp.c	same_size	changed
@@ -174,7 +174,7 @@ fr_address	owner	symbol	size	tu	diff_class	kind
 0x2c56e8	s7	MKNJ_SetCharaName	760	072_mainknj.c	same_size	changed
 0x2c59e0	s7	MKNJ_ChgCharaName	624	072_mainknj.c	same_size	changed
 0x2c65f8	s2	SMES_ReadStageData	236	074_stopmess.c	same_size	changed
-0x2c6a60	s2	SMES_ActOutMess	740	074_stopmess.c	same_size	changed
+0x2c6a60	s8	SMES_ActOutMess	740	074_stopmess.c	same_size	changed
 0x2c6d48	s2	SMES_StartMess	624	074_stopmess.c	same_size	changed
 0x2c6fb8	s2	SMES_ReadMessData	624	074_stopmess.c	same_size	changed
 0x2c8030	s3	DMES_InitFont	456	076_demomess.c	same_size	changed
