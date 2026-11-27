@@ -1,6 +1,6 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
-struct Option50 {unsigned char prefix[0x38ea8 + OC_GROW];unsigned int group,unused,position;int character;};
+struct Option50 {unsigned char prefix[OC_OFS(0x38ea8 + OC_GROW)];unsigned int group,unused,position;int character;};
 extern struct Option50 *ocp;
 extern int oe_scsel_max[12],oped_char2modelno[28];
 extern struct {unsigned char pad[0x1e34];int edit[24];} gstatus;

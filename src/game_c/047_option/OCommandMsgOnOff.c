@@ -1,5 +1,15 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_POOL_COUNT 30   /* messages in the shadow pool from OC_POOL_SPLIT */
+#else
+#define OC_POOL_COUNT 18
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_ROW_PITCH 32   /* menu row pitch (PAL screen) */
+#else
+#define OC_ROW_PITCH 28
+#endif
 /* Option message/image activation. Native 144-byte packet traversal and GS
    primitive/alpha/rectangle helpers follow the exact option-screen siblings.
    Command.code preserves both the original word tag reads and low-half type reads. */
@@ -156,7 +166,7 @@ static __inline__ void ClearShadow(void)
     list->flags = 0;
     list->head = 0;
     message = &ocp->pool[96];
-    for (n = 17; n >= 0; n--, message++) {
+    for (n = OC_POOL_COUNT - 1; n >= 0; n--, message++) {
         message->active = 0;
         message->style = 0;
         message->next = 0;
@@ -174,16 +184,16 @@ void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
  for(row=0;row<8;row++){
   command=&table->row[row][0];if(command->id==76)break;
   Enable(command->id+97,on);x=command->xpos;y=command->ypos;
-  if(!gstatus.opening&&menu==0&&row>=6){if(row==6)continue;y-=28;}
-  if(!gstatus.unlocked&&menu==3&&row>=3){if(row==3)continue;y-=28;}
+  if(!gstatus.opening&&menu==0&&row>=6){if(row==6)continue;y-=OC_ROW_PITCH;}
+  if(!gstatus.unlocked&&menu==3&&row>=3){if(row==3)continue;y-=OC_ROW_PITCH;}
   if(row==selected)OCommandMsgSetPos(frame,command->id+97,x-1,y-1,command->arg);
   else OCommandMsgSetPos(frame,command->id+97,x,y,command->arg);
   Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);
   value=Value(menu,row,command);
   for(sub=0;sub<7;sub++){
    unsigned commandType;cell=&table->row[row][sub+1];x=cell->xpos;y=cell->ypos;
-   if(!gstatus.opening&&menu==0&&row>=6)y-=28;
-   if(!gstatus.unlocked&&menu==3&&row>=3)y-=28;
+   if(!gstatus.opening&&menu==0&&row>=6)y-=OC_ROW_PITCH;
+   if(!gstatus.unlocked&&menu==3&&row>=3)y-=OC_ROW_PITCH;
    commandType=cell->code.flags;
    switch((unsigned short)commandType){
    case 1:

@@ -12,7 +12,11 @@ typedef struct Command103 {int unused,id,x,y,width,height;unsigned short type,sp
 typedef struct Menu103 {Command103 title;Command103 rows[8][8];} Menu103;
 extern Menu103 ost[8];
 static int record_positions[3][6][2] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU   /* Europe: the record columns sit at y 72 (PAL screen) */
+    {{32,72},{112,72},{320,72},{464,72},{640,512},{152,408}},
+    {{32,72},{112,72},{496,72},{312,72},{640,512},{152,408}},
+    {{32,72},{112,72},{640,512},{640,512},{344,72},{152,408}},
+#elif DW2_REGION >= DW2_REGION_US
  {{32,64},{112,64},{320,64},{464,64},{640,480},{206,376}},
  {{32,64},{112,64},{496,64},{312,64},{640,480},{206,376}},
  {{32,64},{112,64},{640,480},{640,480},{344,64},{206,376}}
