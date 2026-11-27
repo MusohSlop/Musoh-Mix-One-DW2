@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "eu_s3d": "EU case 3: fptosi(frame) >= fptosi((float)(unsigned)frames - motion float +8 (frame step))"
 }
