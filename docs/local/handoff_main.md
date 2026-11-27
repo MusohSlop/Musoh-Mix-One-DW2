@@ -494,6 +494,14 @@ Restart it after it exits. Disable the task only through Daniel.
   024/079/135/255/256/091/096 (eca6ceac), 021 -> s7 and 054 -> s8 (af1e8db6). eu3 RUNNING (02:37Z): main-ccfix a6f6bf7a (rangealign +
   control_cont_proc) 4265c8c8 f53083c0 (s6b, 050_memcard.h) 51d5e9a6 (s8, 024_ddinit.h 255_vobuf.h) 87d9540f (s3) 9985f22b (s7).
   eu4 next: matching-f1 070eb580 (Fable: KPutsStandard a9aa3811 for s3, __8CGrayOutii 763d7f38 for s7) + newer tips.
+- 11-27 03:10Z eu3 MERGED: JP 3,704, 0 failed claims (JP proof 651 s); US 3,737; EU 3,708/3,737 (96.94% B, +31). PROOF BASE 1307c8f3.
+  Gate fix + section_ranges --asm checker on main: lanes re-gate. eu4 RUNNING (03:12Z): 9d930761 (s2) theirs:af8091f7 (f1: GrayOut ctor,
+  KPutsStandard, SetupObjects, StageClear; theirs: = f1's note wins the KPutsStandard.unit.json note conflict) a0386e11 (s6) 6773b94e (s7)
+  89762ab8 (s8). When local-runtime/eu/chain_eu4.out shows "merge: C" + exit 0: `git merge --no-ff C`, `merge_all.py --set-base C`.
+  Open after eu4 (lane reports): s6 TITLE_Init (Fable), s7 set_motion_effect, s2 SMES_StartMess / STGTL_MoveDraw (maybe done in 9d930761).
+  Then: EU link (run_link_build.ps1 -BuildArguments @('--region','eu','--out','build/link','--jobs','6'); needs config/regions/eu
+  inline_copies.json like the US one, and verify_link.py ... SLES_500.57). FR/DE prep is Daniel's call (coordinator asked 03:12Z).
+- THIS MAIN THREAD STOPS after merging eu4 (about 260k total, weekly 75%). cycle_loop watcher pid 31092 still runs (not this thread's).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief

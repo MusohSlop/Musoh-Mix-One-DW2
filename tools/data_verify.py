@@ -26,8 +26,8 @@ from mips_reloc import (RelocationError, Resolver, section_name, signed32,
                         symbol_table, u32)
 
 
-def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None):
-    resolver = Resolver(ref, obj, target, candidate, object_name, bindings)
+def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None, asm=None):
+    resolver = Resolver(ref, obj, target, candidate, object_name, bindings, asm)
     tables = {}
     for index, section in enumerate(obj.sections):
         if section[1] not in (4, 9):
