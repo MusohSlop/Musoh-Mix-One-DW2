@@ -1,6 +1,14 @@
 #include "ee_macros.h"
 #include "054_charsel.h"
-#if DW2_REGION == DW2_REGION_DE
+#if DW2_REGION == DW2_REGION_FR
+#define CS_NAME_W 0x150   /* FR: wider name line, "CONTRE", 14-dot stage names */
+#define CS_VS_TEXT "CONTRE"
+#define CS_VS_X 0x110
+#define CS_VS_W 0x60
+#define CS_ST_X0 0x26
+#define CS_ST_X1 0x176
+#define CS_ST_G 14
+#elif DW2_REGION == DW2_REGION_DE
 #define CS_NAME_W 0x160   /* DE: wider name line, "GEGEN", 14-dot stage names */
 #define CS_VS_TEXT "GEGEN"
 #define CS_VS_X 0x118
