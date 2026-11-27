@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x28bd68"
  ],
+ "functions_fr": [
+  "0x28be00"
+ ],
+ "functions_de": [
+  "0x28be00"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: legacy slot_C28 Mc2ExtGameMakeWrite clone, 0x2c800-byte write, work at US 0x64"

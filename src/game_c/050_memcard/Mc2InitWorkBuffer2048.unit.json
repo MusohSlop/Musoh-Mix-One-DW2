@@ -18,6 +18,12 @@
  "functions_eu": [
   "0x291f30"
  ],
+ "functions_fr": [
+  "0x291fc8"
+ ],
+ "functions_de": [
+  "0x291fc8"
+ ],
  "tier": "exact",
  "state": "exact",
  "us_only": "US-only unit: Mc2InitWorkBuffer variant (free old buffer, memalign 4096)"

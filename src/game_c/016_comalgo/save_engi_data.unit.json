@@ -5,6 +5,8 @@
   "functions": [],
   "functions_us": ["0x2213b8"],
   "functions_eu": ["0x221290"],
+  "functions_fr": ["0x221290"],
+  "functions_de": ["0x221290"],
   "tier": "exact",
   "state": "exact",
   "us_only": "US-only unit (SLUS_200.79 0x2213b8): copies the stage's engineering state from maindata into gstatus; init_player_for_algo's profile"

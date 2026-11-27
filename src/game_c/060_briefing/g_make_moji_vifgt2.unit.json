@@ -15,6 +15,12 @@
  "functions_eu": [
   "0x2ad818"
  ],
+ "functions_fr": [
+  "0x2ada98"
+ ],
+ "functions_de": [
+  "0x2ad900"
+ ],
  "tier": "exact",
  "state": "exact",
  "eu_only": "EU-only unit: g_make_moji_vifgt2 (OMakeMsgVifgt2 glyph row)"

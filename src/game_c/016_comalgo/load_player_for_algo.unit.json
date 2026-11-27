@@ -5,6 +5,8 @@
   "functions": [],
   "functions_us": ["0x21cf70"],
   "functions_eu": ["0x21ce88"],
+  "functions_fr": ["0x21ce88"],
+  "functions_de": ["0x21ce88"],
   "tier": "exact",
   "state": "exact",
   "us_only": "US-only unit (SLUS_200.79 0x21cf70): restores the player's kind/type/power from the gstatus2 suspend block; init_player_for_algo's profile",
