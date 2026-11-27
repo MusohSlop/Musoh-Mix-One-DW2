@@ -1,3 +1,10 @@
+#include "region.h"
+/* Europe runs at 50 Hz: frame counts are x5/6 there. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n)*5/6)
+#else
+#define FR(n) (n)
+#endif
 /* Draft from root_assist replay1_reverse.c (self-contained layout). */
 typedef float Vec[4] __attribute__((aligned(16)));typedef unsigned char u8;typedef unsigned short u16;
 struct Clear0{char prefix[0x7ab0];float matrices[54][16];Vec rotation[54],position[54];float objects[54][16],scale[54];int state,x,y,time,unknown,counts[2],replay_index[2][12],leaders[2][12],indices[2][12],ranks[2][12],opponent[2][12],stars[2][12];char gap[192];int code[2][12];char gap2[96];int direction[2][12];char gap3[96];int power[2];char gap4[16];int flags[54],models[54];};
@@ -29,9 +36,9 @@ void get_replaydata1(int frame,int update){int j;int i;int k;int total;int count
  count++;
  switch(cl0buf->ranks[i][j]){
  case 0:break;case 1:count--;break;
- case 2:if(frame>=r->death/1800){cl0buf->flags[index]=1;cl0buf->ranks[i][j]=5;cl0buf->ranks[i^1][cl0buf->opponent[i][j]]=1;cl0buf->flags[(i^1)*12+cl0buf->opponent[i][j]]=0;set_leader_index(i,frame);}break;
- case 3:count--;if(frame<r->death/1800)cl0buf->flags[index]=0;else{cl0buf->flags[index]=1;cl0buf->ranks[i][j]=5;set_leader_index(i,frame);}break;
- case 4:case 5:if(frame<r->leave/1800)cl0buf->flags[index]=1;else{cl0buf->ranks[i][j]=0;cl0buf->flags[index]=0;}break;
+ case 2:if(frame>=r->death/FR(1800)){cl0buf->flags[index]=1;cl0buf->ranks[i][j]=5;cl0buf->ranks[i^1][cl0buf->opponent[i][j]]=1;cl0buf->flags[(i^1)*12+cl0buf->opponent[i][j]]=0;set_leader_index(i,frame);}break;
+ case 3:count--;if(frame<r->death/FR(1800))cl0buf->flags[index]=0;else{cl0buf->flags[index]=1;cl0buf->ranks[i][j]=5;set_leader_index(i,frame);}break;
+ case 4:case 5:if(frame<r->leave/FR(1800))cl0buf->flags[index]=1;else{cl0buf->ranks[i][j]=0;cl0buf->flags[index]=0;}break;
  }
  }
  if(cl0buf->ranks[i][j]>=4){total=r->health[frame];g_IntMinMaxClip(&total,0,898);cl0buf->stars[i][j]=total/100;g_IntMinMaxClip(&cl0buf->stars[i][j],0,8);cl0buf->power[i]+=total;}else cl0buf->stars[i][j]=0;

@@ -1,6 +1,18 @@
 #include "042_maindata.h"
 #include "060_briefing.h"
 #include "068_stgclear.h"
+/* Europe runs at 50 Hz: frame counts are x5/6 there. */
+#if DW2_REGION >= DW2_REGION_EU
+#define FR(n) ((n)*5/6)
+#define STG0_XY_W 9 /* Europe: cl0_mj_xy rows carry a ninth short */
+/* Europe passes cl0_mj_xy[8] (an address, read as a nonzero flag) as the last argument of the
+ * five heading lines: apparently cl0_mj_xy[i][8] was meant. */
+#define STG0_MOJI_ARG(i) ((int)cl0_mj_xy[8])
+#else
+#define FR(n) (n)
+#define STG0_XY_W STG_XY_W
+#define STG0_MOJI_ARG(i) 0
+#endif
 
 typedef unsigned long long u64;
 typedef float Matrix[4][4] __attribute__((aligned(16)));
@@ -23,7 +35,7 @@ typedef struct {
 typedef struct {short xy[4],uv[4],texture;} StarTemplate;
 extern StageClear *cl0buf;
 extern volatile int gResV_div;
-extern short cl0_mj_xy[7][STG_XY_W],cl0_g_xy[4][4];
+extern short cl0_mj_xy[7][STG0_XY_W],cl0_g_xy[4][4];
 extern StarTemplate cl0_star_xy[2];
 extern const char *cl0_moji[5];
 extern u64 GR_TAG[2],SPTEX_TAG[2];
@@ -117,13 +129,13 @@ void stgclear0_init(void){
   g_init_briefing_back(cl0buf->back[i]);
  }
  g_set_briefing_stagename(&cl0buf->font);
- for(i=0;i<5;++i)g_set_font_moji3(&cl0buf->font,cl0_moji[i],cl0_mj_xy[i],0);
+ for(i=0;i<5;++i)g_set_font_moji3(&cl0buf->font,cl0_moji[i],cl0_mj_xy[i],STG0_MOJI_ARG(i));
  for(i=0;i<2;++i){
   Font *font=&cl0buf->font;
   const char *name=g_stage_name(i,-1,-1,1);
   g_set_font_moji3(font,name,cl0_mj_xy[i+5],STG_STNAME_ARG);
  }
- cl0buf->last_replay_frame=maindata.time/1800;
+ cl0buf->last_replay_frame=maindata.time/FR(1800);
  g_IntMinMaxClip(&cl0buf->last_replay_frame,0,199);
  i = 0;
  do {

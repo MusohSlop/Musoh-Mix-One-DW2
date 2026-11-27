@@ -1,3 +1,12 @@
+#include "region.h"
+/* Europe: the stage-clear work areas (cl1buf, cl2buf, cl3buf) have a 256-byte text buffer
+ * (64 in Japan and the US), so every member after it is 192 bytes further on. */
+#if DW2_REGION >= DW2_REGION_EU
+#define STG_TEXT_N 256
+#else
+#define STG_TEXT_N 64
+#endif
+#define STG_AFTER_TEXT(o) ((o) + STG_TEXT_N - 64)
 typedef struct {
     int capacity, level, skill;
     int hp, attack, defense;
@@ -14,7 +23,7 @@ typedef struct {
 } CombatStats;
 
 typedef struct {
-    char pad[0x1ad0];
+    char pad[STG_AFTER_TEXT(0x1ad0)];
     int exp, count, total_exp, countcopy;
     int text_ids[2], name_id, button;
     int level, skill, member_class, ranking;
