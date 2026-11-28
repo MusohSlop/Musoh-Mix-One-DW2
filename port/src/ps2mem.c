@@ -7,7 +7,8 @@
 
    * Main RAM is one shared memory object of 32 MB, mapped at 0x00100000..0x02000000 and again at the two
      uncached mirrors, so a write through any alias is seen through the others.
-   * The program is linked at 0x00200000 (tools/pc_port/pc_link.py), inside that window, as the PS2 program is. Before anything else
+   * The program's data is linked at 0x00200000 (tools/pc_port/pc_link.py), inside that window, as the PS2 program
+     is; its code is outside it (0x13000000), so that the heap is as large as on the PS2. Before anything else
      runs, the loaded image is copied into the RAM object and every writable page of it is remapped in place from
      the object: the game's globals are then aliased at the mirrors too.
    * The heap (malloc, memalign, free, ... for the whole process) comes from the rest of the window, so heap
@@ -100,8 +101,8 @@ void dw2_ps2mem_init(void)
 {
     if (heap_hi)
         return;
-    heap_lo = ((unsigned int)_end + 0xfffffu) & ~0xfffffu;
-    heap_hi = 0x01e00000u;
+    heap_lo = ((unsigned int)_end + 0xfffu) & ~0xfffu;
+    heap_hi = DW2_HEAP_TOP;
 }
 #else
 void dw2_ps2mem_init(void)
@@ -128,7 +129,7 @@ void dw2_ps2mem_init(void)
     cursor = DW2_RAM_BASE;
     if (image_lo > cursor)
         map_fixed(cursor, image_lo - cursor, PROT_RW, ram_fd, (long)cursor, "main RAM");
-    image_hi = (image_hi + 0xfffffu) & ~0xfffffu;      /* leave the gap after the image to brk */
+    image_hi = (image_hi + 0xfffu) & ~0xfffu;           /* brk is after the code, outside the window */
     if (image_hi < DW2_RAM_SIZE)
         map_fixed(image_hi, DW2_RAM_SIZE - image_hi, PROT_RW, ram_fd, (long)image_hi, "main RAM");
     /* the program's writable pages, in place, from the RAM object */
@@ -143,8 +144,7 @@ void dw2_ps2mem_init(void)
     map_fixed(0x70000000u, 0x4000, PROT_RW, -1, 0, "scratchpad");
     heap_lo = image_hi;          /* as on the PS2: from the end of the program to the top of RAM (fixed game
                                     buffers are below the image, 0x100000..0x200000) */
-    heap_hi = 0x01e00000u;         /* above it: the game thread's stack (runtime.c, 1 MB), then the VU programs
-                                      (cdvd.c) at pc_link.py's VU_RELOCATE */
+    heap_hi = DW2_HEAP_TOP;
 }
 #endif
 
@@ -303,8 +303,56 @@ static dw2_block *block_of(void *p)
     return (dw2_block *)((char *)p - HDR);
 }
 
-void *malloc(dw2_size_t n) { return alloc_aligned(n, 16); }
-void *memalign(dw2_size_t align, dw2_size_t n) { return alloc_aligned(n, align); }
+/* DW2_HEAPLOG=N (debug): report every allocation of N bytes or more with its caller and address */
+char *getenv(const char *name);
+int snprintf(char *out, unsigned int size, const char *format, ...);
+void backtrace_symbols_fd(void *const *buffer, int size, int fd);
+int backtrace(void **buffer, int size);
+static void heap_log(dw2_size_t n, void *p, void *caller)
+{
+    static int limit = -2;
+    if (limit == -2) {
+        const char *e = getenv("DW2_HEAPLOG");
+        limit = -1;
+        if (e) {
+            limit = 0;
+            while (*e >= '0' && *e <= '9')
+                limit = limit * 10 + (*e++ - '0');
+        }
+    }
+    if (limit >= 0 && n >= (dw2_size_t)limit) {
+        char line[96];
+        snprintf(line, sizeof line, "%u bytes at %08x, top %08x, caller:", n, (unsigned int)p, heap_top);
+        dw2_log("heap: ", line);
+        {   /* caller: the frame of the game function that called the allocator (game code keeps frame pointers) */
+            void *frames[5];
+            const unsigned int *fp = (const unsigned int *)caller;
+            int k;
+            for (k = 0; k < 5 && fp && (unsigned int)fp > 0x00100000u && (unsigned int)fp < 0x02000000u; k++) {
+                frames[k] = (void *)fp[1];
+                fp = (const unsigned int *)fp[0];
+            }
+            backtrace_symbols_fd(frames, k, 2);
+        }
+    }
+}
+
+void *malloc(dw2_size_t n)
+{
+    void *fp, *p;
+    __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
+    p = alloc_aligned(n, 16);
+    heap_log(n, p, fp);
+    return p;
+}
+void *memalign(dw2_size_t align, dw2_size_t n)
+{
+    void *fp, *p;
+    __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
+    p = alloc_aligned(n, align);
+    heap_log(n, p, fp);
+    return p;
+}
 void *aligned_alloc(dw2_size_t align, dw2_size_t n) { return alloc_aligned(n, align); }
 int posix_memalign(void **out, dw2_size_t align, dw2_size_t n) { *out = alloc_aligned(n, align); return *out ? 0 : 12; }
 void *valloc(dw2_size_t n) { return alloc_aligned(n, 4096); }

@@ -145,8 +145,9 @@ void dw2_crash_report(int sig, void *info, void *context)
     _exit(4);
 }
 
-/* The game's thread runs on a stack inside the emulated PS2 RAM (0x01e00000-0x01f00000), as on the console,
-   where the stack is at the top of RAM. Game code reads variables it never set: check_move hands
+/* The game's thread runs on a stack inside the emulated PS2 RAM (0x01f80000-0x01fc0000, 256 KB: the gap between
+   the VU programs' .vutext and .vudata, cdvd.c; the PS2's own stack is 64 KB), as on the console, where the
+   stack is at the top of RAM. Game code reads variables it never set: check_move hands
    CollisionDetectCobjUnit a vector whose height is whatever the stack held. On the PS2 a stale stack word is
    usually a PS2 address (0x00200000-0x01ffffff), which as a float is about 1e-38: zero, for the game's purposes.
    The host's stack is near 0xff000000, and such a word as a float is a NaN pattern, the largest negative number to
@@ -162,7 +163,7 @@ static void game_on_its_stack(void)
 
 int __wrap_main(int argc, char **argv)
 {
-    unsigned int top = 0x01f00000u - 64u;
+    unsigned int top = 0x01fc0000u - 64u;
     game_argc = argc;
     game_argv = argv;
     if (getenv("DW2_HOSTSTACK")) {                    /* debug: the host's stack, as before */

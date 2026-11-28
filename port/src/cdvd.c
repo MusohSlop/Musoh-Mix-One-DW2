@@ -298,7 +298,8 @@ int sceFsReset(void) { return 0; }
    their original EE addresses (aliases.ld, dw2_abs_*), which lie in the emulated RAM below the PC image. At
    start-up those two sections are copied there from the boot executable on the user's disc (BOOT2 in
    SYSTEM.CNF). The chains hold no absolute addresses; the PC image occupies their EE addresses, so they go to the
-   top of the emulated RAM instead (EE 0x300000 + k at 0x1f00000 + k), where pc_link points the references. */
+   top of the emulated RAM instead (EE 0x320000 + k at 0x1f50000 + k, so 0x1f594f0..0x1fff600 for the five
+   regions), where pc_link points the references. */
 
 static unsigned int rd32(const unsigned char *p) { return le32(p); }
 
@@ -358,9 +359,9 @@ __attribute__((constructor(110))) static void dw2_load_vu_sections(void)
         unsigned int addr = rd32(s + 12), off = rd32(s + 16), n = rd32(s + 20);
         if ((unsigned int)((const unsigned char *)nm - names) >= 1000)
             continue;
-        /* EE addresses 0x300000..0x400000 are placed at 0x1f00000 + offset (pc_link.py VU_SECTIONS/VU_RELOCATE) */
+        /* EE addresses 0x320000..0x3d0000 are placed at 0x1f50000 + offset (pc_link.py VU_SECTIONS/VU_RELOCATE) */
         if ((nm[0] == '.' && nm[1] == 'v' && nm[2] == 'u' && (nm[3] == 't' || nm[3] == 'd')) &&
-            addr >= 0x00300000u && addr + n <= 0x00400000u)
-            iso_read(lsn, off, n, (unsigned char *)(0x01f00000u + addr - 0x00300000u));
+            addr >= 0x00320000u && addr + n <= 0x003d0000u)
+            iso_read(lsn, off, n, (unsigned char *)(0x01f50000u + addr - 0x00320000u));
     }
 }

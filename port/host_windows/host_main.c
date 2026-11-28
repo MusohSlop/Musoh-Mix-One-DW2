@@ -257,10 +257,23 @@ static void load_elf(void)
     if (memcmp(eh->ident, "\177ELF", 4) || eh->ident[4] != 1 || eh->machine != 3 || eh->type != 2)
         host_fatal("%s is not a 32-bit x86 ELF executable", path);
     ph = (const Elf32_Phdr *)(elf + eh->phoff);
+    {   /* the segments outside the PS2 range (the code, tools/pc_port/pc_link.py CODE_BASE): one region */
+        u32 lo = 0xffffffffu, hi = 0;
+        for (i = 0; i < eh->phnum; i++)
+            if (ph[i].type == 1 && ph[i].vaddr >= 0x02000000u) {
+                if (ph[i].vaddr < lo) lo = ph[i].vaddr;
+                if (ph[i].vaddr + ph[i].memsz > hi) hi = ph[i].vaddr + ph[i].memsz;
+            }
+        lo &= ~0xffffu;
+        hi = (hi + 0xfffu) & ~0xfffu;
+        if (hi && VirtualAlloc((void *)lo, hi - lo, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE) != (void *)lo)
+            host_fatal("dw2.elf: cannot place the code at %08x-%08x (error %lu)", lo, hi, GetLastError());
+    }
     for (i = 0; i < eh->phnum; i++) {
         if (ph[i].type == 1) {           /* PT_LOAD */
-            if (ph[i].vaddr < 0x00100000u || ph[i].vaddr + ph[i].memsz > 0x01e00000u)
-                host_fatal("dw2.elf: a segment lies outside the PS2 RAM window (%08x)", ph[i].vaddr);
+            u32 lo = ph[i].vaddr & ~0xfffu, hi = (ph[i].vaddr + ph[i].memsz + 0xfffu) & ~0xfffu;
+            if (lo < 0x02000000u && (lo < 0x00100000u || hi > 0x01f58000u))   /* ps2mem.h DW2_HEAP_TOP */
+                host_fatal("dw2.elf: a segment overlaps the PS2 RAM layout's fixed parts (%08x)", ph[i].vaddr);
             memcpy((void *)ph[i].vaddr, elf + ph[i].offset, ph[i].filesz);
             memset((u8 *)ph[i].vaddr + ph[i].filesz, 0, ph[i].memsz - ph[i].filesz);
             if (ph[i].vaddr < img_lo) img_lo = ph[i].vaddr;
@@ -414,6 +427,7 @@ extern volatile LONG video_frames;
 static DWORD WINAPI status_thread(void *arg)
 {
     unsigned int (*vblanks)(void) = (unsigned int (*)(void))img_symbol("dw2_vblanks");
+    const unsigned int *heap_top = (const unsigned int *)img_symbol("heap_top");
     int always = GetEnvironmentVariableA("DW2_HOSTSTATUS", 0, 0) != 0;
     (void)arg;
     for (;;) {
@@ -428,8 +442,8 @@ static DWORD WINAPI status_thread(void *arg)
             int k, n = 0;
             eip = sig_game_eip(chain, 8);
             s = img_symbol_at(eip, &off);
-            host_log("status: vblanks %u ticks %ld redirected %ld deferred-run %ld missed %ld frames %ld game at %08x %s+%x",
-                     vblanks ? vblanks() : 0, sig_stats[0], sig_stats[1], sig_stats[2], sig_stats[3], video_frames,
+            host_log("status: heap top %08x vblanks %u ticks %ld redirected %ld deferred-run %ld missed %ld frames %ld game at %08x %s+%x",
+                     heap_top ? *heap_top : 0, vblanks ? vblanks() : 0, sig_stats[0], sig_stats[1], sig_stats[2], sig_stats[3], video_frames,
                      eip, s ? s : "(host or system)", off);
             line[0] = 0;
             for (k = 0; k < 8 && chain[k] && n < 520; k++) {

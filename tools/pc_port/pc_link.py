@@ -25,8 +25,8 @@ import abi_shims  # noqa: E402
 PC_FP = ['-msse2', '-mfpmath=sse']
 # EE address range holding .vutext and .vudata in every region, and where the PC build places it (the top of the
 # emulated RAM, above the heap: port/src/ps2mem.c heap_hi, port/src/cdvd.c)
-VU_SECTIONS = (0x00300000, 0x00400000)
-VU_RELOCATE = 0x01f00000
+VU_SECTIONS = (0x00320000, 0x003d0000)   # .vutext and .vudata lie in 0x3294f0..0x3cf600 in all five regions
+VU_RELOCATE = 0x01f50000                  # so they end below 0x02000000; the game stack is in the gap between them
 # Frame pointers and no sibling calls: an ABI shim reads the calling function's own arguments from its frame
 # where the EE code forwards argument registers without naming them (abi_shims.forward_map), and backtraces
 # walk through game code.
@@ -421,6 +421,41 @@ def abi_stage(built, a, out):
 
 # ---------------------------------------------------------------- stage 3: runtime, stubs, link
 
+# Where the program's code goes: outside the PS2 RAM window, between the GS registers and the uncached mirror.
+CODE_BASE = 0x13000000
+
+
+def link_script(cc):
+    """The linker's default i386 script with the code (.init, .plt, .text, .fini) moved after .bss, to CODE_BASE.
+
+    Everything the game can hand to DMA (read-only data, data, bss, and the heap after them) stays in the RAM
+    window, whose DMA addresses are the low 25 bits. Code is never transferred, and outside the window it leaves the
+    heap as large as on the PS2: the PC image's code is 1.5 MB, its data larger than the PS2's, and the US PS2
+    heap from _end to the stack is 27 MB."""
+    r = subprocess.run([cc, '-m32', '-Wl,--verbose', '-x', 'c', '/dev/null', '-o', '/dev/null'], capture_output=True,
+                       text=True)
+    text = r.stdout
+    lines = text.split('\n')
+    marks = [i for i, l in enumerate(lines) if l.startswith('=====')]
+    if len(marks) < 2:
+        raise RuntimeError('no default linker script from ' + cc)
+    s = '\n'.join(lines[marks[0] + 1:marks[1]])
+
+    def cut(s, first, last_line):
+        """remove the text from `first` to the end of the line that starts with `last_line`; return both"""
+        begin = s.index(first)
+        end = s.index('\n', s.index(last_line, begin)) + 1
+        return s[:begin] + s[end:], s[begin:end]
+    # the dynamic linking tables (large: -rdynamic exports every name), the code, and the unwind tables
+    s, dynamic = cut(s, '  .interp         :', '  .relr.dyn :')
+    s, code = cut(s, '  .init           :', '  PROVIDE (etext = .);')
+    s, unwind = cut(s, '  .eh_frame_hdr   :', '  .exception_ranges   : ONLY_IF_RO')
+    at = s.index('  . = DATA_SEGMENT_END (.);') + len('  . = DATA_SEGMENT_END (.);')
+    return (s[:at] + '\n  . = 0x%08x;\n  PROVIDE (__dw2_code_start = .);\n' % CODE_BASE + dynamic +
+            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + code + '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + unwind +
+            s[at:])
+
+
 def stage3(built, a, out, defs, unresolved):
     """Compile port/src, stub everything still unresolved, alias inline copies, and link DIR/dw2."""
     pobj = out / 'port'
@@ -486,11 +521,13 @@ def stage3(built, a, out, defs, unresolved):
         f.write('\n'.join(aliases) + '\n')
     objs = [b['object'] for b in built if b['object']]
     (out / 'objects.txt').write_text('\n'.join(objs + [str(o) for o in port_objs] + [str(so)]) + '\n')
+    script = out / 'pc.ld'
+    script.write_text(link_script(a.cc))
     cmd = [a.cc, '-m32', '-no-pie', '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
            '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
-           # inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts, above the game's
-           # fixed packet buffers (0x100000-0x1fffff): the heap after it is as large as on the PS2
-           '-Wl,-Ttext-segment=0x00200000',
+           # the data inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts, above the
+           # game's fixed packet buffers (0x100000-0x1fffff); the code outside it (link_script)
+           '-Wl,-T,' + str(script), '-Wl,-Ttext-segment=0x00200000',
            '-Wl,--wrap=main']                       # port/src/runtime.c: the game's main on a stack in PS2 RAM
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
