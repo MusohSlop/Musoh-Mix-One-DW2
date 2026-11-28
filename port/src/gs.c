@@ -359,11 +359,48 @@ static u32 tex_sample(ctx *c, float u, float v)
 static int clampc(int v, int wrapmode) { return wrapmode ? (v & 255) : (v < 0 ? 0 : v > 255 ? 255 : v); }
 
 /* draw one pixel of colour rgba (R in bits 0-7) and depth z at (x, y) in window coordinates */
+/* ---------------------------------------------------------------- framebuffer and depth surfaces
+
+   The GS swizzles are separable: a pixel's address within a buffer is f(x) + g(y) (pages, blocks and columns
+   interleave the bits of x and y). A surface keeps both tables for one (base, width, format), so the pixel
+   pipeline addresses the framebuffer and depth buffer with one addition. Built on first use and checked. */
+typedef struct surf { u32 key; int ok, is16; u32 x[2048], y[2048]; } surf;
+static surf fsurf, zsurf;
+
+static u32 surf_addr(int psm, u32 bp, u32 bw, u32 x, u32 y)
+{
+    if (psm == PSMCT16 || psm == PSMCT16S || psm == PSMZ16 || psm == PSMZ16S)
+        return addr16(bp, bw, x, y, block16_for(psm));
+    return addr32(bp, bw, x, y, psm == PSMZ32 || psm == PSMZ24);
+}
+
+static surf *get_surf(surf *sf, int psm, u32 bp, u32 bw)
+{
+    u32 key = (u32)psm << 24 | bw << 16 | bp, i;
+    if (sf->key == key)
+        return sf;
+    sf->key = key;
+    sf->is16 = psm == PSMCT16 || psm == PSMCT16S || psm == PSMZ16 || psm == PSMZ16S;
+    for (i = 0; i < 2048; i++) {
+        sf->x[i] = surf_addr(psm, 0, bw, i, 0) - surf_addr(psm, 0, bw, 0, 0);   /* relative to (0, 0) */
+        sf->y[i] = surf_addr(psm, bp, bw, 0, i);
+    }
+    sf->ok = 1;
+    for (i = 0; i < 2048 && sf->ok; i += 37)       /* separability spot check */
+        if (((sf->x[(i * 7) & 2047] + sf->y[i]) & (sf->is16 ? 0x1fffff : 0xfffff)) !=
+            surf_addr(psm, bp, bw, (i * 7) & 2047, i))
+            sf->ok = 0;
+    if (!sf->ok) {
+        dw2_log("gs: surface tables not separable for a format; using direct addressing", 0);
+    }
+    return sf;
+}
+
 static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
 {
     u32 fbp = bits(c->frame, 0, 9) * 32, fbw = bits(c->frame, 16, 6), fpsm = bits(c->frame, 24, 6);
     u32 fbmsk = bits(c->frame, 32, 32), zbp = bits(c->zbuf, 0, 9) * 32, zpsm = 0x30 | bits(c->zbuf, 24, 4);
-    u32 zmsk = bits(c->zbuf, 32, 1), test = (u32)c->test, dst = 0, out;
+    u32 zmsk = bits(c->zbuf, 32, 1), test = (u32)c->test, dst = 0, out, za = 0;
     int fbwrite = 1, zwrite = !zmsk, a = rgba >> 24;
     if (x < (int)bits(c->scissor, 0, 11) || x > (int)bits(c->scissor, 16, 11) ||
         y < (int)bits(c->scissor, 32, 11) || y > (int)bits(c->scissor, 48, 11))
@@ -392,7 +429,10 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
     }
     /* depth test */
     if (bits(test, 16, 1)) {
-        u32 zold = vram_read(zpsm, zbp, fbw, (u32)x, (u32)y), zc = z;
+        surf *zs = get_surf(&zsurf, (int)zpsm, zbp, fbw);
+        u32 zold, zc = z;
+        za = zs->ok ? zs->x[x] + zs->y[y] : surf_addr((int)zpsm, zbp, fbw, (u32)x, (u32)y);
+        zold = zs->is16 ? ((u16 *)vram)[za & 0x1fffff] : (zpsm == PSMZ24 ? vram[za & 0xfffff] & 0xffffff : vram[za & 0xfffff]);
         if (zpsm == PSMZ24) zc = z > 0xffffff ? 0xffffff : z;
         else if (zpsm == PSMZ16 || zpsm == PSMZ16S) zc = z > 0xffff ? 0xffff : z;
         switch (bits(test, 17, 2)) {
@@ -410,11 +450,13 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         int is16 = fpsm == PSMCT16 || fpsm == PSMCT16S;
         u16 *f16 = 0;
         u32 *f32 = 0;
+        surf *fs = get_surf(&fsurf, (int)fpsm, fbp, fbw);
+        u32 fa = fs->ok ? fs->x[x] + fs->y[y] : surf_addr((int)fpsm, fbp, fbw, (u32)x, (u32)y);
         if (is16) {
-            f16 = &((u16 *)vram)[addr16(fbp, fbw, (u32)x, (u32)y, block16_for((int)fpsm))];
+            f16 = &((u16 *)vram)[fa & 0x1fffff];
             dst = c16to32(*f16, 0, 0, 0x80);
         } else {
-            f32 = &vram[addr32(fbp, fbw, (u32)x, (u32)y, 0)];
+            f32 = &vram[fa & 0xfffff];
             dst = *f32;
         }
         /* destination alpha test */
@@ -458,8 +500,14 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         else
             *f32 = out;
     }
-    if (zwrite)
-        vram_write(zpsm, zbp, fbw, (u32)x, (u32)y, z);
+    if (zwrite) {
+        if (zpsm == PSMZ16 || zpsm == PSMZ16S)
+            ((u16 *)vram)[za & 0x1fffff] = (u16)z;
+        else if (zpsm == PSMZ24)
+            vram[za & 0xfffff] = (vram[za & 0xfffff] & 0xff000000u) | (z & 0xffffff);
+        else
+            vram[za & 0xfffff] = z;
+    }
 }
 
 /* TFX: combine the texel with the vertex colour */

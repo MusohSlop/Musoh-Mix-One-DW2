@@ -1,6 +1,7 @@
 # DW2 PC port: build plan
 
-Status: plan written 2026-11-27; phase 0 (inventories) done the same day, nothing built or run yet.
+Status: plan written 2026-11-27. Phases 0-2 done; phase 3 (first PC build) runs headless on the build guest;
+phase 5 in progress (software GS and VU interpreter, see "Phase 5 progress" below).
 Numbers marked *measured* come from the ledger, the link reports, the cheat inventory or the
 data-sizing pass. Effort figures marked *guess* are guesses.
 
@@ -266,6 +267,16 @@ Add the pad (SDL) and saves at the same time so the game can be played.
 
 Exit test: Yellow Turban Rebellion can be played from character select to the results screen at
 640x448 with correct picture, compared by eye and by screenshot against the emulator.
+
+**Phase 5 progress (2026-11-27, US, headless, scripted pad).** Stage A runs as a software reference renderer
+on the build guest (`port/src/gs.c` software GS on its own thread, `port/src/vu.c` VU0/VU1 interpreter and VIF
+front ends; frames dumped with `DW2_FRAMES`). Verified by eye from dumps: title screen, PUSH START, the 3D
+crystal mode menu, Musou Mode, the briefing for the Yellow Turban Rebellion (3D map, army markers, story
+text, menu), and the first battle with its full HUD (morale, minimap, messages, portrait, K.O. count).
+Open: the battle's 3D world (terrain and units) is not drawn; character select shows black; small panel
+text in the briefing is garbled; the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the
+software path is slow in VU1-heavy scenes. Headless test input: `DW2_PAD="900:start,..."` (vertical blank:
+button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`, `DW2_WATCHDOG`.
 
 ### Phase 6. Sound and movies
 
