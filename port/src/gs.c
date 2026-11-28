@@ -482,32 +482,57 @@ static int nofog, noz;                /* DW2_NOZ=1: no depth test (debug) */
 static int notex;                     /* DW2_NOTEX=1: vertex colours only (debug) */                     /* DW2_NOFOG=1: draw without fog (debug) */
 unsigned int dw2_px[6];               /* pixels: scissor-rejected, alpha-failed, depth-failed, dest-alpha-failed, written (debug) */
 
+/* the drawing state of the current primitive, decoded once (pst_prepare, at the kick) */
+static struct pst {
+    u32 fbp, fbw, fpsm, fbmsk, zbp, zpsm, zmsk, test;
+    int sx0, sx1, sy0, sy1, is16, ate, atst, aref, afail, zte, ztst, date, datm, fog, abe, pabe, fba, colwrap;
+    int sel0, sel1, sel2, csel, fix;
+    surf *fs, *zs;
+} P;
+
+static void pst_prepare(ctx *c, u64 attr)
+{
+    u64 al = c->alpha;
+    P.fbp = bits(c->frame, 0, 9) * 32; P.fbw = bits(c->frame, 16, 6); P.fpsm = bits(c->frame, 24, 6);
+    P.fbmsk = bits(c->frame, 32, 32); P.zbp = bits(c->zbuf, 0, 9) * 32; P.zpsm = 0x30 | bits(c->zbuf, 24, 4);
+    P.zmsk = bits(c->zbuf, 32, 1); P.test = (u32)c->test;
+    P.sx0 = (int)bits(c->scissor, 0, 11); P.sx1 = (int)bits(c->scissor, 16, 11);
+    P.sy0 = (int)bits(c->scissor, 32, 11); P.sy1 = (int)bits(c->scissor, 48, 11);
+    P.is16 = P.fpsm == PSMCT16 || P.fpsm == PSMCT16S;
+    P.ate = (int)(P.test & 1); P.atst = (int)bits(P.test, 1, 3); P.aref = (int)bits(P.test, 4, 8); P.afail = (int)bits(P.test, 12, 2);
+    P.date = (int)bits(P.test, 14, 1); P.datm = (int)bits(P.test, 15, 1);
+    P.zte = (int)bits(P.test, 16, 1) && !noz; P.ztst = (int)bits(P.test, 17, 2);
+    P.fog = (int)bits(attr, 5, 1) && !nofog; P.abe = (int)bits(attr, 6, 1); P.pabe = (int)bits(gs.pabe, 0, 1);
+    P.fba = (int)bits(c->fba, 0, 1); P.colwrap = !bits(gs.colclamp, 0, 1);
+    P.sel0 = (int)bits(al, 0, 2); P.sel1 = (int)bits(al, 2, 2); P.sel2 = (int)bits(al, 6, 2); P.csel = (int)bits(al, 4, 2);
+    P.fix = (int)bits(al, 32, 8);
+    P.fs = get_surf((int)P.fpsm, P.fbp, P.fbw);
+    P.zs = P.zte ? get_surf((int)P.zpsm, P.zbp, P.fbw) : 0;
+}
+
 static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
 {
-    u32 fbp = bits(c->frame, 0, 9) * 32, fbw = bits(c->frame, 16, 6), fpsm = bits(c->frame, 24, 6);
-    u32 fbmsk = bits(c->frame, 32, 32), zbp = bits(c->zbuf, 0, 9) * 32, zpsm = 0x30 | bits(c->zbuf, 24, 4);
-    u32 zmsk = bits(c->zbuf, 32, 1), test = (u32)c->test, dst = 0, out, za = 0;
-    int fbwrite = 1, zwrite = !zmsk, a = rgba >> 24;
-    if (x < (int)bits(c->scissor, 0, 11) || x > (int)bits(c->scissor, 16, 11) ||
-        y < (int)bits(c->scissor, 32, 11) || y > (int)bits(c->scissor, 48, 11)) {
+    u32 dst = 0, out, za = 0, fbmsk = P.fbmsk;
+    int fbwrite = 1, zwrite = !P.zmsk, a = (int)(rgba >> 24);
+    (void)c; (void)attr;
+    if (x < P.sx0 || x > P.sx1 || y < P.sy0 || y > P.sy1) {
         dw2_px[0]++;
         return;
     }
-    /* alpha test */
-    if (test & 1) {
-        int aref = bits(test, 4, 8), pass;
-        switch (bits(test, 1, 3)) {
+    if (P.ate) {
+        int pass;
+        switch (P.atst) {
         case 0: pass = 0; break;
         case 1: pass = 1; break;
-        case 2: pass = a < aref; break;
-        case 3: pass = a <= aref; break;
-        case 4: pass = a == aref; break;
-        case 5: pass = a >= aref; break;
-        case 6: pass = a > aref; break;
-        default: pass = a != aref; break;
+        case 2: pass = a < P.aref; break;
+        case 3: pass = a <= P.aref; break;
+        case 4: pass = a == P.aref; break;
+        case 5: pass = a >= P.aref; break;
+        case 6: pass = a > P.aref; break;
+        default: pass = a != P.aref; break;
         }
         if (!pass) {
-            switch (bits(test, 12, 2)) {
+            switch (P.afail) {
             case 0: dw2_px[1]++; return;                 /* KEEP */
             case 1: zwrite = 0; break;                   /* FB_ONLY */
             case 2: fbwrite = 0; break;                  /* ZB_ONLY */
@@ -515,15 +540,14 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
             }
         }
     }
-    /* depth test */
-    if (bits(test, 16, 1) && !noz) {
-        surf *zs = get_surf((int)zpsm, zbp, fbw);
+    if (P.zte) {
+        surf *zs = P.zs;
         u32 zold, zc = z;
-        za = zs->ok ? zs->x[x] + zs->y[y] : surf_addr((int)zpsm, zbp, fbw, (u32)x, (u32)y);
-        zold = zs->is16 ? ((u16 *)vram)[za & 0x1fffff] : (zpsm == PSMZ24 ? vram[za & 0xfffff] & 0xffffff : vram[za & 0xfffff]);
-        if (zpsm == PSMZ24) zc = z > 0xffffff ? 0xffffff : z;
-        else if (zpsm == PSMZ16 || zpsm == PSMZ16S) zc = z > 0xffff ? 0xffff : z;
-        switch (bits(test, 17, 2)) {
+        za = zs->ok ? zs->x[x] + zs->y[y] : surf_addr((int)P.zpsm, P.zbp, P.fbw, (u32)x, (u32)y);
+        zold = zs->is16 ? ((u16 *)vram)[za & 0x1fffff] : (P.zpsm == PSMZ24 ? vram[za & 0xfffff] & 0xffffff : vram[za & 0xfffff]);
+        if (P.zpsm == PSMZ24) zc = z > 0xffffff ? 0xffffff : z;
+        else if (zs->is16) zc = z > 0xffff ? 0xffff : z;
+        switch (P.ztst) {
         case 0: dw2_px[2]++; return;
         case 1: break;
         case 2: if (zc < zold) { dw2_px[2]++; return; } break;
@@ -531,33 +555,27 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         }
         z = zc;
     } else {
-        zwrite = 0;              /* ZTE=0: no depth buffer access */
+        zwrite = 0;
     }
     if (fbwrite) {
-        /* the framebuffer word or halfword, addressed once for the read and the write */
-        int is16 = fpsm == PSMCT16 || fpsm == PSMCT16S;
         u16 *f16 = 0;
         u32 *f32 = 0;
-        surf *fs = get_surf((int)fpsm, fbp, fbw);
-        u32 fa = fs->ok ? fs->x[x] + fs->y[y] : surf_addr((int)fpsm, fbp, fbw, (u32)x, (u32)y);
-        if (is16) {
+        surf *fs = P.fs;
+        u32 fa = fs->ok ? fs->x[x] + fs->y[y] : surf_addr((int)P.fpsm, P.fbp, P.fbw, (u32)x, (u32)y);
+        if (P.is16) {
             f16 = &((u16 *)vram)[fa & 0x1fffff];
             dst = c16to32(*f16, 0, 0, 0x80);
         } else {
             f32 = &vram[fa & 0xfffff];
             dst = *f32;
         }
-        /* destination alpha test */
-        if (bits(test, 14, 1)) {
-            u32 da = (fpsm == PSMCT16 || fpsm == PSMCT16S) ? (dst >> 31) : (dst >> 31);
-            if (da != bits(test, 15, 1)) {
-                dw2_px[3]++;
-                return;
-            }
+        if (P.date && (dst >> 31) != (u32)P.datm) {
+            dw2_px[3]++;
+            return;
         }
         out = rgba;
         dw2_px[4]++;
-        if (bits(attr, 5, 1) && !nofog) {   /* fog: F blends the colour with FOGCOL */
+        if (P.fog) {
             u32 k, r = 0;
             for (k = 0; k < 24; k += 8) {
                 int cs = (out >> k) & 255, fc = (int)((gs.fogcol >> k) & 255);
@@ -565,36 +583,33 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
             }
             out = (out & 0xff000000u) | r;
         }
-        if (bits(attr, 6, 1) && !(bits(gs.pabe, 0, 1) && !(a & 0x80))) {
-            u64 al = c->alpha;
-            int sel[3] = { (int)bits(al, 0, 2), (int)bits(al, 2, 2), (int)bits(al, 6, 2) }, cs = (int)bits(al, 4, 2);
-            int asrc = a, adst = (fpsm == PSMCT24) ? 0x80 : (int)(dst >> 24), fix = (int)bits(al, 32, 8);
-            int coef = cs == 0 ? asrc : cs == 1 ? adst : fix;
+        if (P.abe && !(P.pabe && !(a & 0x80))) {
+            int adst = (P.fpsm == PSMCT24) ? 0x80 : (int)(dst >> 24);
+            int coef = P.csel == 0 ? a : P.csel == 1 ? adst : P.fix;
             u32 k, r = 0;
             for (k = 0; k < 24; k += 8) {
-                int v3[3], i;
-                for (i = 0; i < 3; i++)
-                    v3[i] = sel[i] == 0 ? (int)((out >> k) & 255) : sel[i] == 1 ? (int)((dst >> k) & 255) : 0;
-                r |= (u32)clampc(((v3[0] - v3[1]) * coef >> 7) + v3[2], !bits(gs.colclamp, 0, 1)) << k;
+                int cs = (int)((out >> k) & 255), cd = (int)((dst >> k) & 255);
+                int va = P.sel0 == 0 ? cs : P.sel0 == 1 ? cd : 0;
+                int vb = P.sel1 == 0 ? cs : P.sel1 == 1 ? cd : 0;
+                int vd = P.sel2 == 0 ? cs : P.sel2 == 1 ? cd : 0;
+                r |= (u32)clampc(((va - vb) * coef >> 7) + vd, P.colwrap) << k;
             }
             out = (out & 0xff000000u) | r;
-        } else if (!bits(gs.colclamp, 0, 1)) {
-            /* COLCLAMP=0 wraps, but the colours here are already 8-bit */
         }
-        if (bits(c->fba, 0, 1))
+        if (P.fba)
             out |= 0x80000000u;
         out = (out & ~fbmsk) | (dst & fbmsk);
-        if (is16)
+        if (P.is16)
             *f16 = (u16)c32to16(out);
-        else if (fpsm == PSMCT24)
+        else if (P.fpsm == PSMCT24)
             *f32 = (*f32 & 0xff000000u) | (out & 0xffffff);
         else
             *f32 = out;
     }
     if (zwrite) {
-        if (zpsm == PSMZ16 || zpsm == PSMZ16S)
+        if (P.zs->is16)
             ((u16 *)vram)[za & 0x1fffff] = (u16)z;
-        else if (zpsm == PSMZ24)
+        else if (P.zpsm == PSMZ24)
             vram[za & 0xfffff] = (vram[za & 0xfffff] & 0xff000000u) | (z & 0xffffff);
         else
             vram[za & 0xfffff] = z;
@@ -887,6 +902,7 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     if (kick) {
         tc_note_target(bits(c->frame, 0, 9) * 32);
         tc_prepare(c, attr);
+        pst_prepare(c, attr);
     }
     switch (type) {
     case 0:
