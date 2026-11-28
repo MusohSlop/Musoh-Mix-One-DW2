@@ -17,6 +17,7 @@
 char *getenv(const char *name);
 void dw2_log(const char *a, const char *b);
 void dw2_crash_report(int sig, void *info, void *context);
+void dw2_fpu_mode(void);
 
 typedef unsigned int u32;
 typedef unsigned char u8;
@@ -102,6 +103,8 @@ void dw2_ee_fpe(int sig, void *info, void *context)
         dw2_crash_report(sig, info, context);
         return;
     }
+    dw2_fpu_mode();                              /* the handler starts with the default MXCSR: compute the
+                                                    results below with the EE's rounding (toward zero) */
     xmm = fp + FP_XMM;
     for (;; p++) {
         if (*p == 0x66 || *p == 0xf2 || *p == 0xf3) pfx = *p;

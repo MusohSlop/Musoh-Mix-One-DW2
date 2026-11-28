@@ -25,6 +25,21 @@ char *getenv(const char *name);
 struct dw2_ts { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_ts *req, struct dw2_ts *rem);
 static void gs_sync(void);
+long long dw2_now_us(void);
+extern unsigned int dw2_times[8];
+int snprintf(char *out, unsigned int size, const char *format, ...);
+/* A short wait between threads: spin first (the other side is usually microseconds away), then sleep. A 20 us
+   nanosleep takes far longer than 20 us (timer slack, and more in a virtual machine), and the renderer waits like
+   this many times per frame. */
+#define SPINS 30000u
+static __inline__ void relax(unsigned int *spins, const struct dw2_ts *nap)
+{
+    if (++*spins < SPINS) {
+        __asm__ volatile("pause");
+        return;
+    }
+    nanosleep(nap, 0);
+}
 int atoi(const char *s);
 int open(const char *path, int flags, ...);
 long write(int fd, const void *buf, unsigned int n);
@@ -250,7 +265,8 @@ static struct {
 
 unsigned int dw2_gs_path;              /* who feeds the GIF now: 1 XGKICK, 2 VIF1 DIRECT, 3 DMA (debug) */
 unsigned int dw2_gs_path_info;         /* XGKICK: the VU1 program's start address */
-static u32 tc_gen = 1;                 /* texture cache generation (see tc_prepare) */
+static u32 tc_gen = 1;                 /* GS memory generation: every transfer (see tc_prepare) */
+static u32 clut_gen = 1;               /* CLUT table generation: every load that changed an entry */
 unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown regs, VU1 calls (vu.c), ... */
 
 static u32 bits(u64 v, int lo, int n) { return (u32)((v >> lo) & ((1ull << n) - 1)); }
@@ -281,7 +297,19 @@ static void load_clut(u64 tex0)
     if ((cld == 4 || cld == 5) && gs.last_cbp == cbp && 0)
         return;
     n = four ? 16 : 256;
-    gs_sync();
+    {   /* The same load as the last one with no transfer in between leaves the table as it is. Models set TEX0
+           with a CLUT load for every material, mostly the one already loaded. */
+        static u64 memo_key;
+        static u32 memo_gen;
+        u64 k = (u64)cbp | ((u64)cpsm << 14) | ((u64)csm << 18) | ((u64)csa << 19) | ((u64)four << 24) |
+                ((u64)(gs.texclut & 0x3fffffu) << 25) | (1ull << 63);
+        if (k == memo_key && memo_gen == tc_gen)
+            return;
+        memo_key = k;
+        memo_gen = tc_gen;
+    }
+    /* No gs_sync: the raster threads sample decoded textures (tc_prepare), not this table, and waiting for them
+       at every material of every model costs more than the drawing. */
     for (i = 0; i < n; i++) {
         u32 x, y, c, slot;
         if (csm) {               /* CSM2: a line at TEXCLUT's offset, width CBW */
@@ -299,27 +327,60 @@ static void load_clut(u64 tex0)
             c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
         }
         if (gs.clut16 != (cpsm != 0))
-            tc_gen++;
+            clut_gen++;
         gs.clut16 = cpsm != 0;         /* 16-bit entries stay raw: TEXA applies when a texel is read */
         slot = four ? (csa * 16 + i) & 511 : (i + (cpsm ? 0 : 0)) & 511;
         if (four && !cpsm)
             slot = ((csa & 15) * 16 + i) & 255;
         if (gs.clut[slot] != c) {
             gs.clut[slot] = c;
-            tc_gen++;
+            clut_gen++;
         }
     }
 }
 
 /* ---------------------------------------------------------------- texturing */
 
-/* ---- decoded texture cache. A texture used for drawing is decoded once to RGBA (TEX0's base, width and
-   format, TEXA, and the CLUT as it is) and sampled from there. Every host-to-local or local-to-local transfer and
-   every CLUT load bumps a generation, which empties the cache; a texture inside a buffer drawn to recently
-   (feedback and render-to-texture effects) is read from GS memory directly. */
-typedef struct tcent { u64 tex0; u64 texa; u32 gen; int w, h; u32 cap; u32 *pix; } tcent;
-static tcent tcache[24];
+/* ---- decoded texture cache. A texture used for drawing is decoded once to RGBA and sampled from there. An
+   entry is one texture with one palette: TEX0's base, width and format, TEXA, and a hash of the CLUT entries the
+   format reads, so the characters of a scene (each material with its own CLUT, loaded in turn) stay decoded from
+   frame to frame. Every host-to-local or local-to-local transfer bumps a generation, which empties the cache; a
+   texture inside a buffer drawn to recently (feedback and render-to-texture effects) is read from GS memory
+   directly. */
+typedef struct tcent { u64 tex0; u64 texa; u64 chash; u32 gen; int w, h; u32 cap; u32 *pix; } tcent;
+#define TC_N 128
+static tcent tcache[TC_N];
+static tcent *tc_last;                      /* the entry of the previous primitive: the usual hit */
 static int tc_next;
+
+/* the CLUT entries a texture of this TEX0 reads, as a hash (0 for direct colour) */
+static u64 clut_hash(u64 t0)
+{
+    static u64 h8, h4[16];
+    static u32 g8, g4[16];
+    u32 psm = bits(t0, 20, 6), i;
+    u64 h = 0xcbf29ce484222325ull;
+    if (psm == PSMT8 || psm == PSMT8H) {
+        if (g8 != clut_gen) {
+            for (i = 0; i < 256; i++)
+                h = (h ^ gs.clut[i]) * 0x100000001b3ull;
+            h8 = (h ^ (u64)gs.clut16) * 0x100000001b3ull;
+            g8 = clut_gen;
+        }
+        return h8 | 1;
+    }
+    if (psm == PSMT4 || psm == PSMT4HL || psm == PSMT4HH) {
+        u32 csa = bits(t0, 56, 5) & 15;
+        if (g4[csa] != clut_gen) {
+            for (i = 0; i < 16; i++)
+                h = (h ^ gs.clut[csa * 16 + i]) * 0x100000001b3ull;
+            h4[csa] = (h ^ (u64)gs.clut16 ^ 0x44) * 0x100000001b3ull;
+            g4[csa] = clut_gen;
+        }
+        return h4[csa] | 1;
+    }
+    return 0;
+}
 static u32 tc_targets[4];                   /* recent framebuffer bases (block units) */
 static int tc_tnext;
 static __thread const u32 *tc_cur;          /* the current primitive's decoded texture, or 0 (per thread) */
@@ -341,7 +402,7 @@ static void tc_note_target(u32 fbp_blocks)
 
 static void tc_prepare(ctx *c, u64 attr)
 {
-    u64 t0 = c->tex0, key;
+    u64 t0 = c->tex0, key, ch;
     u32 tbp = bits(t0, 0, 14), i;
     int w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), x, y;
     tcent *e;
@@ -352,18 +413,29 @@ static void tc_prepare(ctx *c, u64 attr)
         if (tc_targets[i] && tbp + 1 >= tc_targets[i] && tbp + 1 < tc_targets[i] + 2048)
             return;                          /* drawn to: read live */
     key = t0 & ~(7ull << 61);                /* CLD does not change the texels */
-    for (i = 0; i < 24; i++) {
+    ch = clut_hash(t0);
+    if (ch)
+        key &= ~(0x7fffffull << 37);         /* paletted: the CLUT's contents (ch) count, not where it came from */
+    e = tc_last;
+    if (e && e->gen == tc_gen && e->tex0 == key && e->texa == gs.texa && e->chash == ch) {
+        tc_cur = e->pix;
+        tc_w = e->w;
+        tc_h = e->h;
+        return;
+    }
+    for (i = 0; i < TC_N; i++) {
         e = &tcache[i];
-        if (e->gen == tc_gen && e->tex0 == key && e->texa == gs.texa) {
+        if (e->gen == tc_gen && e->tex0 == key && e->texa == gs.texa && e->chash == ch) {
             tc_cur = e->pix;
             tc_w = e->w;
             tc_h = e->h;
+            tc_last = e;
             return;
         }
     }
     gs_sync();                               /* decoding reads GS memory the threads may still be drawing */
     e = &tcache[tc_next];
-    tc_next = (tc_next + 1) % 24;
+    tc_next = (tc_next + 1) % TC_N;
     if (e->cap < (u32)(w * h)) {
         e->pix = dw2_big_alloc((u32)(w * h) * 4);
         e->cap = (u32)(w * h);
@@ -373,7 +445,9 @@ static void tc_prepare(ctx *c, u64 attr)
             e->pix[y * w + x] = tex_fetch_raw(t0, x, y);
     e->tex0 = key;
     e->texa = gs.texa;
+    e->chash = ch;
     e->gen = tc_gen;
+    tc_last = e;
     e->w = w;
     e->h = h;
     tc_cur = e->pix;
@@ -959,11 +1033,13 @@ static void *gs_worker(void *arg)
     band_k = k;
     band_n = nworkers;
     for (;;) {
+        static __thread unsigned int spins;
         u32 r = cmd_r[k];
         if (r == cmd_w) {
-            nanosleep(&nap, 0);
+            relax(&spins, &nap);
             continue;
         }
+        spins = 0;
         __sync_synchronize();
         draw_cmd(&cmds[r % CMDS]);
         __sync_synchronize();
@@ -993,12 +1069,19 @@ static void gs_workers_start(void)
 static void gs_sync(void)
 {
     struct dw2_ts nap = { 0, 20000 };
+    unsigned int spins = 0;
+    long long t0 = 0;
     int i;
     if (nworkers <= 0)
         return;
     for (i = 0; i < nworkers; i++)
-        while (cmd_r[i] != cmd_w)
-            nanosleep(&nap, 0);
+        while (cmd_r[i] != cmd_w) {
+            if (!t0)
+                t0 = dw2_now_us();
+            relax(&spins, &nap);
+        }
+    if (t0)
+        dw2_times[3] += (unsigned int)(dw2_now_us() - t0);
 }
 
 /* queue a primitive whose state is prepared; 0 if it must be drawn on the GS thread (a live texture read) */
@@ -1017,7 +1100,11 @@ static int gs_submit(int type, u64 attr, ctx *c)
             if (cmd_w - cmd_r[i] > used) used = cmd_w - cmd_r[i];
         if (used < CMDS - 1)
             break;
-        nanosleep(&nap, 0);
+        {
+            long long t0 = dw2_now_us();
+            nanosleep(&nap, 0);
+            dw2_times[4] += (unsigned int)(dw2_now_us() - t0);
+        }
     }
     d = &cmds[cmd_w % CMDS];
     d->type = type;
@@ -1332,14 +1419,24 @@ static void *gs_thread(void *arg)
     pthread_sigmask(0, all, 0);
     dw2_fpu_mode();                         /* the EE's float rounding for this thread */
     for (;;) {
+        static unsigned int spins;
         u32 h = q_head, t = q_tail;
         if (h != t) {
             u32 n = h > t ? h - t : QUEUE_QW - t;
             if (n > 4096) n = 4096;
-            gif_qwords(queue + t * 4, n);
+            spins = 0;
+            {
+                long long t0 = dw2_now_us();
+                gif_qwords(queue + t * 4, n);
+                dw2_times[2] += (unsigned int)(dw2_now_us() - t0);
+            }
             __sync_synchronize();
             q_tail = (t + n) & (QUEUE_QW - 1);
             dw2_gs_poll();                  /* frame dumps also while busy */
+            continue;
+        }
+        if (++spins < SPINS) {
+            __asm__ volatile("pause");
             continue;
         }
         dw2_gs_poll();
@@ -1377,7 +1474,9 @@ static void enqueue(const u32 *qw, unsigned int count)
     while (count) {
         u32 h = q_head, t = q_tail, room = (t - h - 1) & (QUEUE_QW - 1), n, i;
         if (!room) {
+            long long t0 = dw2_now_us();
             nanosleep(&nap, 0);
+            dw2_times[5] += (unsigned int)(dw2_now_us() - t0);
             continue;
         }
         n = count < room ? count : room;
@@ -1394,8 +1493,9 @@ static void enqueue(const u32 *qw, unsigned int count)
 void dw2_gs_drain(void)
 {
     struct dw2_ts nap = { 0, 50000 };
+    unsigned int spins = 0;
     while (queue && q_head != q_tail)
-        nanosleep(&nap, 0);
+        relax(&spins, &nap);
 }
 
 void dw2_gif_data(const void *qw, unsigned int count)
@@ -1587,6 +1687,18 @@ void dw2_gs_poll(void)
         for (i = 0; i < 8; i++)
             last[i] = dw2_gs_stats[i];
         dw2_log("frame: pmode dispfb fbp prims xfers vu1calls badregs frame1fbp", line);
+        {
+            static unsigned int lastt[8];
+            char tl[160];
+            unsigned int v[8];
+            for (i = 0; i < 8; i++) {
+                v[i] = dw2_times[i] - lastt[i];
+                lastt[i] = dw2_times[i];
+            }
+            snprintf(tl, sizeof tl, " %u %u %u %u %u %u %u %u", v[0] / 1000, v[1] / 1000, v[2] / 1000, v[3] / 1000,
+                     v[4] / 1000, v[5] / 1000, v[6] / 1000, v[7]);
+            dw2_log("times: vif1 gif gs sync ring queue handlers(ms) ticks", tl);
+        }
         {
             static unsigned int lastpx[5];
             int d;

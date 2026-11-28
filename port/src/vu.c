@@ -16,6 +16,29 @@
    now), STMASK, STROW, STCOL, MPG, DIRECT/DIRECTHL (to the GIF), and UNPACK in every format with sign/zero
    extension, STMOD offset/difference, the write mask, the CL/WL skipping and filling writes, and the TOPS
    double buffer. */
+/* SSE through the compiler's vector types (the port is compiled without the system headers) */
+typedef float __m128 __attribute__((vector_size(16), may_alias));
+typedef int __m128i __attribute__((vector_size(16), may_alias));
+typedef float dw2_m128u __attribute__((vector_size(16), aligned(1), may_alias));
+#define _mm_loadu_ps(p) ((__m128)*(const dw2_m128u *)(p))
+#define _mm_storeu_ps(p, x) (*(dw2_m128u *)(p) = (x))
+#define _mm_add_ps(a, b) ((a) + (b))
+#define _mm_sub_ps(a, b) ((a) - (b))
+#define _mm_mul_ps(a, b) ((a) * (b))
+#define _mm_max_ps(a, b) __builtin_ia32_maxps(a, b)
+#define _mm_min_ps(a, b) __builtin_ia32_minps(a, b)
+#define _mm_set1_ps(x) ((__m128){ (x), (x), (x), (x) })
+#define _mm_set1_epi32(x) ((__m128i){ (x), (x), (x), (x) })
+#define _mm_castps_si128(x) ((__m128i)(x))
+#define _mm_castsi128_ps(x) ((__m128)(x))
+#define _mm_and_si128(a, b) ((a) & (b))
+#define _mm_or_si128(a, b) ((a) | (b))
+#define _mm_andnot_si128(a, b) (~(a) & (b))
+#define _mm_cmpeq_epi32(a, b) ((__m128i)((a) == (b)))
+#define _mm_movemask_epi8(x) __builtin_ia32_movmskps((__m128)(x))      /* used on whole-lane masks only */
+#define _mm_and_ps(a, b) ((__m128)((__m128i)(a) & (__m128i)(b)))
+#define _mm_or_ps(a, b) ((__m128)((__m128i)(a) | (__m128i)(b)))
+#define _mm_andnot_ps(a, b) ((__m128)(~(__m128i)(a) & (__m128i)(b)))
 #include "dw2_vu0.h"
 
 typedef unsigned int u32;
@@ -41,6 +64,8 @@ int backtrace(void **frames, int size);
 void backtrace_symbols_fd(void *const *frames, int size, int fd);
 static void vu0_report_caller(void);
 void dw2_nanstep_pause(void);
+long long dw2_now_us(void);
+extern unsigned int dw2_times[8];
 void dw2_nanstep_resume(void);
 float atanf(float);
 float expf(float);
@@ -58,6 +83,11 @@ typedef struct vu {
     float qpend, ppend;
     int qwait, pwait;
     u32 qstat;               /* the pending divide's status bits (I 0x10, D 0x20 and their sticky bits) */
+    /* MAC and status flags are worked out when something reads them: the last FMAC result waits here. Only a
+       program that reads the status register (FSAND, FSEQ, FSOR) needs every result's flags, for the sticky
+       bits; `eager` says the loaded microprogram has such an instruction (scanned again after each MPG). */
+    float fl[4];
+    int flmask, flpend, eager, scanned;
 } vu;
 
 static u8 vu1_mem[16384], vu1_micro[16384], vu0_micro[4096];
@@ -145,6 +175,73 @@ static void set_flags(vu *v, const float *r, int mask)
     v->vi[16] = st;
 }
 
+static __inline__ void flags_note(vu *v, const float *r, int mask)
+{
+    if (v->eager) {
+        set_flags(v, r, mask);
+        return;
+    }
+    v->fl[0] = r[0]; v->fl[1] = r[1]; v->fl[2] = r[2]; v->fl[3] = r[3];
+    v->flmask = mask;
+    v->flpend = 1;
+}
+
+static __inline__ void flags_sync(vu *v)
+{
+    if (v->flpend) {
+        v->flpend = 0;
+        set_flags(v, v->fl, v->flmask);
+    }
+}
+
+/* does the microprogram memory hold an instruction that reads the status register? */
+static void scan_micro(vu *v)
+{
+    u32 a;
+    v->scanned = 1;
+    v->eager = 0;
+    for (a = 0; a + 8 <= v->microsize; a += 8) {
+        u32 lo = *(const u32 *)(v->micro + a), hi = *(const u32 *)(v->micro + a + 4), k = lo >> 25;
+        if ((hi & 0x80000000u) || (lo & 0x80000000u))
+            continue;                                  /* the I register's value, or a lower OP instruction */
+        if (k == 0x14 || k == 0x16 || k == 0x17) {
+            v->eager = 1;
+            return;
+        }
+    }
+}
+
+/* lane masks for a dest field (x is bit 8 and lane 0) */
+#define LM_ROW(m) { ((m) & 8) ? ~0u : 0u, ((m) & 4) ? ~0u : 0u, ((m) & 2) ? ~0u : 0u, ((m) & 1) ? ~0u : 0u }
+static const u32 lane_mask[16][4] = {
+    LM_ROW(0), LM_ROW(1), LM_ROW(2), LM_ROW(3), LM_ROW(4), LM_ROW(5), LM_ROW(6), LM_ROW(7),
+    LM_ROW(8), LM_ROW(9), LM_ROW(10), LM_ROW(11), LM_ROW(12), LM_ROW(13), LM_ROW(14), LM_ROW(15) };
+
+/* d = the lanes of r that mask selects, the others as they are */
+static __inline__ void put_lanes(float *d, const float *r, int mask)
+{
+    if (mask == 15) {
+        _mm_storeu_ps(d, _mm_loadu_ps(r));
+    } else if (mask) {
+        __m128 m = _mm_loadu_ps((const float *)lane_mask[mask]);
+        _mm_storeu_ps(d, _mm_or_ps(_mm_and_ps(m, _mm_loadu_ps(r)), _mm_andnot_ps(m, _mm_loadu_ps(d))));
+    }
+}
+
+/* the VU's view of four values: an Inf/NaN pattern is the largest finite value of its sign */
+static __inline__ __m128 vfix(__m128 r)
+{
+    const __m128i ex = _mm_set1_epi32(0x7f800000);
+    __m128i u = _mm_castps_si128(r);
+    __m128i bad = _mm_cmpeq_epi32(_mm_and_si128(u, ex), ex);
+    if (__builtin_expect(_mm_movemask_epi8(bad), 0)) {
+        __m128i fix = _mm_or_si128(_mm_and_si128(u, _mm_set1_epi32((int)0x80000000u)), _mm_set1_epi32(0x7f7fffff));
+        u = _mm_or_si128(_mm_and_si128(bad, fix), _mm_andnot_si128(bad, u));
+        return _mm_castsi128_ps(u);
+    }
+    return r;
+}
+
 /* one FMAC operation; op: 0 add 1 sub 2 mul 3 madd 4 msub 5 max 6 mini; bc: -1 vector, 0-3 lane, 4 Q, 5 I.
    fd < 0 writes ACC. Results go to out[] (written by the caller after the pair). */
 /* VU operands and results in single precision. The thread runs with the EE's MXCSR (round toward zero, denormals
@@ -164,26 +261,23 @@ static __inline__ float vout(float r)
 
 static void fmac(vu *v, int op, int mask, int fs, int ft, int bc, float *out, int flags)
 {
-    float bq = 0;
-    int lane;
-    if (bc == 4) bq = vin(qreg(v));
-    else if (bc == 5) bq = vin(dw2_bitsf(v->vi[21]));
-    else if (bc >= 0) bq = vin(vf(v, ft, bc));
-    for (lane = 0; lane < 4; lane++) {
-        float a = vin(vf(v, fs, lane)), b = bc < 0 ? vin(vf(v, ft, lane)) : bq, r;
-        switch (op) {
-        case 0: r = a + b; break;
-        case 1: r = a - b; break;
-        case 2: r = a * b; break;
-        case 3: r = vin(v->acc->f[lane]) + vout(a * b); break;
-        case 4: r = vin(v->acc->f[lane]) - vout(a * b); break;
-        case 5: r = a > b ? a : b; break;
-        default: r = a < b ? a : b; break;
-        }
-        out[lane] = vout(r);
+    __m128 a = vfix(_mm_loadu_ps(v->vf[fs].f)), b, r;      /* vu_run keeps VF0's storage at (0, 0, 0, 1) */
+    if (bc < 0)
+        b = vfix(_mm_loadu_ps(v->vf[ft].f));
+    else
+        b = vfix(_mm_set1_ps(bc == 4 ? qreg(v) : bc == 5 ? dw2_bitsf(v->vi[21]) : v->vf[ft].f[bc]));
+    switch (op) {
+    case 0: r = _mm_add_ps(a, b); break;
+    case 1: r = _mm_sub_ps(a, b); break;
+    case 2: r = _mm_mul_ps(a, b); break;
+    case 3: r = _mm_add_ps(vfix(_mm_loadu_ps(v->acc->f)), vfix(_mm_mul_ps(a, b))); break;
+    case 4: r = _mm_sub_ps(vfix(_mm_loadu_ps(v->acc->f)), vfix(_mm_mul_ps(a, b))); break;
+    case 5: r = _mm_max_ps(a, b); break;                   /* a > b ? a : b */
+    default: r = _mm_min_ps(a, b); break;                  /* a < b ? a : b */
     }
+    _mm_storeu_ps(out, vfix(r));
     if (flags)
-        set_flags(v, out, mask);
+        flags_note(v, out, mask);
 }
 
 static int ftoi_sat(double d)
@@ -199,8 +293,10 @@ typedef struct wr { int kind, reg, mask; float f[4]; } wr;   /* kind 1 VF, 2 ACC
 static void upper(vu *v, u32 op, wr *w)
 {
     int dest = (op >> 21) & 15, ft = (op >> 16) & 31, fs = (op >> 11) & 31, fd = (op >> 6) & 31, f = op & 63;
-    float r[4];
+    float *r = w->f;
     w->kind = 0;
+    if (op == 0x000002ffu)                               /* NOP */
+        return;
     w->mask = dest;
     if (f < 0x3c) {
         static const signed char opk[64] = {
@@ -220,7 +316,7 @@ static void upper(vu *v, u32 op, wr *w)
             for (i = 0; i < 3; i++)
                 r[i] = dw2_vu_out(dw2_vu_in(v->acc->f[i]) - (double)dw2_vu_out(a[i] * b[i]));
             r[3] = 0;
-            set_flags(v, r, dest & 14);
+            flags_note(v, r, dest & 14);
             w->mask = dest & 14;
         } else {
             fmac(v, k, dest, fs, ft, bc, r, k != 5 && k != 6);
@@ -268,7 +364,7 @@ static void upper(vu *v, u32 op, wr *w)
             r[1] = dw2_vu_out(dw2_vu_in(vf(v, fs, 2)) * dw2_vu_in(vf(v, ft, 0)));
             r[2] = dw2_vu_out(dw2_vu_in(vf(v, fs, 0)) * dw2_vu_in(vf(v, ft, 1)));
             r[3] = 0;
-            set_flags(v, r, 14);
+            flags_note(v, r, 14);
             w->kind = 2; w->mask = 14;
             break;
         }
@@ -301,24 +397,16 @@ static void upper(vu *v, u32 op, wr *w)
         }
         }
     }
-    w->f[0] = r[0]; w->f[1] = r[1]; w->f[2] = r[2]; w->f[3] = r[3];
 }
 
-static void commit(vu *v, const wr *w)
+static __inline__ void commit(vu *v, const wr *w)
 {
-    int lane;
-    dw2_qword *d;
     if (w->kind == 1) {
-        if (!w->reg) return;
-        d = &v->vf[w->reg];
+        if (w->reg)
+            put_lanes(v->vf[w->reg].f, w->f, w->mask);
     } else if (w->kind == 2) {
-        d = v->acc;
-    } else {
-        return;
+        put_lanes(v->acc->f, w->f, w->mask);
     }
-    for (lane = 0; lane < 4; lane++)
-        if (w->mask & (8 >> lane))
-            d->f[lane] = w->f[lane];
 }
 
 /* VU1's registers as VU0 addresses them: byte offsets 0-0x1ff are VF00-VF31, 0x200-0x3ff are VI00-VI31, one per
@@ -357,6 +445,8 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
     int it = (op >> 16) & 31, is = (op >> 11) & 31, id = (op >> 6) & 31, dest = (op >> 21) & 15;
     s32 imm11 = (s32)(op << 21) >> 21;
     lw->kind = 0;
+    if (op == 0x8000033cu)                               /* NOP (move vf0, vf0 with no lanes) */
+        return -1;
     if (op & 0x80000000u) {
         int f = op & 63;
         switch (f) {
@@ -381,7 +471,7 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
                 if (s == 0x36) set_vi(v, is, VI16(is) - 1);
                 m = (const float *)qaddr(v, VI16(is));
                 lw->kind = 1; lw->reg = it; lw->mask = dest;
-                for (lane = 0; lane < 4; lane++) lw->f[lane] = m[lane];
+                _mm_storeu_ps(lw->f, _mm_loadu_ps(m));
                 if (s == 0x34) set_vi(v, is, VI16(is) + 1);
                 return -1;
             }
@@ -389,8 +479,7 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
                 float *m;
                 if (s == 0x37) set_vi(v, it, VI16(it) - 1);
                 m = (float *)qaddr(v, VI16(it));
-                for (lane = 0; lane < 4; lane++)
-                    if (dest & (8 >> lane)) m[lane] = vf(v, is, lane);
+                put_lanes(m, v->vf[is].f, dest);
                 if (s == 0x35) set_vi(v, it, VI16(it) + 1);
                 return -1;
             }
@@ -493,16 +582,13 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
     switch (op >> 25) {
     case 0x00: {                                        /* LQ */
         const float *m = (const float *)qaddr(v, (VI16(is) + (u32)imm11) & 0xffff);
-        int lane;
         lw->kind = 1; lw->reg = it; lw->mask = dest;
-        for (lane = 0; lane < 4; lane++) lw->f[lane] = m[lane];
+        _mm_storeu_ps(lw->f, _mm_loadu_ps(m));
         return -1;
     }
     case 0x01: {                                        /* SQ fs to (it + imm) */
         float *m = (float *)qaddr(v, (VI16(it) + (u32)imm11) & 0xffff);
-        int lane;
-        for (lane = 0; lane < 4; lane++)
-            if (dest & (8 >> lane)) m[lane] = vf(v, is, lane);
+        put_lanes(m, v->vf[is].f, dest);
         return -1;
     }
     case 0x04: {                                        /* ILW */
@@ -528,13 +614,13 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
     case 0x11: v->vi[18] = op & 0xffffff; return -1;                                          /* FCSET */
     case 0x12: set_vi(v, 1, (v->vi[18] & op & 0xffffff) != 0); return -1;                    /* FCAND */
     case 0x13: set_vi(v, 1, ((v->vi[18] | op) & 0xffffff) == 0xffffff); return -1;          /* FCOR */
-    case 0x14: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); set_vi(v, it, (v->vi[16] & 0xfff) == imm12); return -1; }  /* FSEQ */
-    case 0x15: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); v->vi[16] = (v->vi[16] & 0x3f) | (imm12 & 0xfc0); return -1; }  /* FSSET */
-    case 0x16: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); set_vi(v, it, v->vi[16] & imm12); return -1; }  /* FSAND */
-    case 0x17: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); set_vi(v, it, v->vi[16] | imm12); return -1; }  /* FSOR */
-    case 0x18: set_vi(v, it, (v->vi[17] & 0xffff) == VI16(is)); return -1;                  /* FMEQ */
-    case 0x1a: set_vi(v, it, v->vi[17] & VI16(is)); return -1;                               /* FMAND */
-    case 0x1b: set_vi(v, it, (v->vi[17] & 0xffff) | VI16(is)); return -1;                    /* FMOR */
+    case 0x14: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); set_vi(v, it, (v->vi[16] & 0xfff) == imm12); return -1; }  /* FSEQ */
+    case 0x15: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); v->vi[16] = (v->vi[16] & 0x3f) | (imm12 & 0xfc0); return -1; }  /* FSSET */
+    case 0x16: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); set_vi(v, it, v->vi[16] & imm12); return -1; }  /* FSAND */
+    case 0x17: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); set_vi(v, it, v->vi[16] | imm12); return -1; }  /* FSOR */
+    case 0x18: flags_sync(v); set_vi(v, it, (v->vi[17] & 0xffff) == VI16(is)); return -1;   /* FMEQ */
+    case 0x1a: flags_sync(v); set_vi(v, it, v->vi[17] & VI16(is)); return -1;                /* FMAND */
+    case 0x1b: flags_sync(v); set_vi(v, it, (v->vi[17] & 0xffff) | VI16(is)); return -1;     /* FMOR */
     case 0x1c: set_vi(v, it, v->vi[18] & 0xfff); return -1;                                   /* FCGET */
     case 0x20: return (long)(v->pc + 8 + (u32)imm11 * 8);                                     /* B */
     case 0x21: set_vi(v, it, (v->pc + 16) / 8); return (long)(v->pc + 8 + (u32)imm11 * 8);  /* BAL */
@@ -558,6 +644,10 @@ static void vu_run(vu *v, u32 start)
     long branch = -1;
     int ending = 0, guard = 0;
     v->pc = start & (v->microsize - 1);
+    v->vf[0].f[0] = v->vf[0].f[1] = v->vf[0].f[2] = 0.0f;   /* VF0 is (0, 0, 0, 1): the fast paths read its storage */
+    v->vf[0].f[3] = 1.0f;
+    if (!v->scanned)
+        scan_micro(v);
     while (guard++ < 500000) {
         u32 lo = *(const u32 *)(v->micro + v->pc), hi = *(const u32 *)(v->micro + v->pc + 4);
         wr uw, lw;
@@ -588,6 +678,7 @@ static void vu_run(vu *v, u32 start)
             branch = target;
     }
     v->pc = (v->pc + 8) & (v->microsize - 1);
+    flags_sync(v);
     if (guard >= 500000) {
         static int reports;
         trace("did-not-end", v->unit, start, 0);
@@ -763,7 +854,16 @@ void dw2_vu0_callms(unsigned int address)
     trace("callms", 0, address, 0);
     dw2_nanstep_pause();
     VU0.qwait = VU0.pwait = 0;
-    vu_run(&VU0, address);          /* the macros pass vcallms's operand as written: a byte address */
+    {   /* The interpreter makes the VU's results itself, in every lane, used or not: the game thread's EE
+           float exceptions (eefpu.c) stay masked while it runs. */
+        u32 saved, masked;
+        __asm__ volatile("stmxcsr %0" : "=m"(saved));
+        masked = (saved | 0x1f80u) & ~0x3fu;
+        __asm__ volatile("ldmxcsr %0" : : "m"(masked));
+        vu_run(&VU0, address);      /* the macros pass vcallms's operand as written: a byte address */
+        saved &= ~0x3fu;
+        __asm__ volatile("ldmxcsr %0" : : "m"(saved));
+    }
     commit_q(&VU0);
     commit_p(&VU0);
     dw2_nanstep_resume();
@@ -909,7 +1009,12 @@ static void run_program(vif *x, u32 start, int cont)
             }
         }
     }
-    vu_run(v, cont ? v->pc : start * 8);
+    {
+        long long t0 = dw2_now_us();
+        vu_run(v, cont ? v->pc : start * 8);
+        if (x->unit == 1)
+            dw2_times[1] += (unsigned int)(dw2_now_us() - t0);    /* (the GIF channel's slot: it is always 0) */
+    }
 }
 
 static void vif_word(vif *x, u32 w)
@@ -921,6 +1026,7 @@ static void vif_word(vif *x, u32 w)
             if (x->nfill == 4) { dw2_gs_path = 2; dw2_gif_data(x->fill, 1); dw2_gs_path = 0; x->nfill = 0; }
             break;
         case 0x4a:
+            x->v->scanned = 0;
             *(u32 *)(x->v->micro + ((u32)x->addr & (x->v->microsize - 1) & ~3u)) = w;
             x->addr += 4;
             break;

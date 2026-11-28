@@ -15,6 +15,20 @@ typedef unsigned long dw2_pthread_t;
 int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
 struct dw2_timespec { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
+long long dw2_now_us(void);
+extern unsigned int dw2_times[8];
+/* A short wait between threads: spin first (the other side is usually microseconds away), then sleep. A 20 us
+   nanosleep takes far longer than 20 us (timer slack, and more in a virtual machine), and the renderer waits like
+   this many times per frame. */
+#define SPINS 30000u
+static __inline__ void relax(unsigned int *spins, const struct dw2_timespec *nap)
+{
+    if (++*spins < SPINS) {
+        __asm__ volatile("pause");
+        return;
+    }
+    nanosleep(nap, 0);
+}
 int pthread_sigmask(int how, const void *set, void *old);
 void dw2_log(const char *a, const char *b);
 void dw2_gs_poll(void);
@@ -178,6 +192,7 @@ static void *dmac_thread(void *arg)
     pthread_sigmask(0, all, 0);                  /* SIG_BLOCK */
     dw2_fpu_mode();                              /* the EE's float rounding (VU1 runs on this thread) */
     for (;;) {
+        static unsigned int idle;
         int ch, next = -1;
         /* the started channel that was started first: the GS sees the paths' data in the order the game
            started them (main_callback sends the draw environment and clear on GIF before the scene on VIF1) */
@@ -195,14 +210,24 @@ static void *dmac_thread(void *arg)
         if (next >= 0) {
             unsigned int b = base[next], chcr = DW2_REG32(b + CHCR);
             trace_start(next, chcr);
-            if (((chcr >> 2) & 3) == 1)
-                run_chain(next);
-            else
-                run_normal(next);
+            {
+                long long t0 = dw2_now_us();
+                if (((chcr >> 2) & 3) == 1)
+                    run_chain(next);
+                else
+                    run_normal(next);
+                if (next == 1 || next == 2)
+                    dw2_times[next - 1] += (unsigned int)(dw2_now_us() - t0);
+            }
             start_seq[next] = 0;
             DW2_REG32(b + CHCR) = DW2_REG32(b + CHCR) & ~0x100u;
             DW2_REG32(D_STAT) |= 1u << next;
             dw2_field_update();
+            idle = 0;
+            continue;
+        }
+        if (++idle < SPINS) {
+            __asm__ volatile("pause");
             continue;
         }
         dw2_field_update();            /* GS CSR FIELD follows real time (platform.c) */
@@ -223,9 +248,14 @@ __attribute__((constructor(103))) static void dw2_dmac_init(void)
 int dw2_dma_wait(unsigned int b)
 {
     struct dw2_timespec nap = { 0, 20000 };
+    unsigned int spins = 0;
     int n = 0;
     while (DW2_REG32(b + CHCR) & 0x100u) {
-        if (++n > 250000) {             /* 5 seconds: report and go on, as the library does */
+        if (++spins < SPINS) {
+            __asm__ volatile("pause");
+            continue;
+        }
+        if (++n > 250000) {             /* at least 5 seconds: report and go on, as the library does */
             dw2_log("DMA channel does not terminate", 0);
             return -1;
         }

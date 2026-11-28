@@ -107,6 +107,13 @@ static long long now_us(void)
     return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
 }
 
+long long dw2_now_us(void) { return now_us(); }
+
+/* Where the frame time goes, in microseconds since the start (the frame log prints the differences):
+   0 VIF1 transfers (VU1), 1 GIF transfers, 2 the GS thread parsing and drawing, 3 gs_sync waits, 4 waits for room
+   in the raster ring, 5 waits for room in the GIF queue, 6 the vertical-blank handlers, 7 handlers run. */
+unsigned int dw2_times[8];
+
 void dw2_field_update(void)
 {
     volatile unsigned int *csr = (volatile unsigned int *)DW2_GS_CSR;
@@ -144,7 +151,7 @@ static void *gs_clock(void *arg)
 
 static void vblank_tick(int sig)
 {
-    static long long last_end;
+    static long long last_end, tick_start;
     (void)sig;
     if (in_tick)
         return;
@@ -154,6 +161,7 @@ static void vblank_tick(int sig)
     if (last_end && now_us() - last_end < 3000)
         return;
     in_tick = 1;
+    tick_start = now_us();
     dw2_fpu_mode();
     dw2_ee_fpu_on();                           /* the interrupt handlers are game code: EE float results */
     dw2_fpu_trap_game();
@@ -206,6 +214,8 @@ static void vblank_tick(int sig)
         }
     }
     last_end = now_us();
+    dw2_times[6] += (unsigned int)(last_end - tick_start);
+    dw2_times[7]++;
     in_tick = 0;
 }
 
