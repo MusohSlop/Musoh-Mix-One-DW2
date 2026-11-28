@@ -35,6 +35,7 @@ static const unsigned int base[10] = {
     0x1000c000u, 0x1000c400u, 0x1000c800u, 0x1000d000u, 0x1000d400u };
 
 extern unsigned int dw2_gs_path;
+static volatile unsigned int start_seq[10], start_counter;   /* start order of running channels */
 unsigned int dw2_dma_qwords[10];       /* transferred per channel, for development reports */
 
 /* Where a channel's data goes. The GIF and VIF1 consumers become the renderer's input (phase 5). */
@@ -177,23 +178,34 @@ static void *dmac_thread(void *arg)
     pthread_sigmask(0, all, 0);                  /* SIG_BLOCK */
     dw2_fpu_mode();                              /* the EE's float rounding (VU1 runs on this thread) */
     for (;;) {
-        int ch, busy = 0;
+        int ch, next = -1;
+        /* the started channel that was started first: the GS sees the paths' data in the order the game
+           started them (main_callback sends the draw environment and clear on GIF before the scene on VIF1) */
         for (ch = 0; ch < 10; ch++) {
-            unsigned int b = base[ch], chcr = DW2_REG32(b + CHCR);
-            if (!(chcr & 0x100))
+            unsigned int chcr = DW2_REG32(base[ch] + CHCR);
+            if (!(chcr & 0x100)) {
+                start_seq[ch] = 0;
                 continue;
-            busy = 1;
-            trace_start(ch, chcr);
+            }
+            if (!start_seq[ch])
+                start_seq[ch] = __sync_add_and_fetch(&start_counter, 1);
+            if (next < 0 || start_seq[ch] < start_seq[next])
+                next = ch;
+        }
+        if (next >= 0) {
+            unsigned int b = base[next], chcr = DW2_REG32(b + CHCR);
+            trace_start(next, chcr);
             if (((chcr >> 2) & 3) == 1)
-                run_chain(ch);
+                run_chain(next);
             else
-                run_normal(ch);
+                run_normal(next);
+            start_seq[next] = 0;
             DW2_REG32(b + CHCR) = DW2_REG32(b + CHCR) & ~0x100u;
-            DW2_REG32(D_STAT) |= 1u << ch;
+            DW2_REG32(D_STAT) |= 1u << next;
+            dw2_field_update();
+            continue;
         }
         dw2_field_update();            /* GS CSR FIELD follows real time (platform.c) */
-        if (!busy)
-            dw2_field_update();
         nanosleep(&nap, 0);
     }
     return 0;
@@ -227,6 +239,12 @@ void sceDmaSend(void *chan, void *tag)
 {
     unsigned int b = (unsigned int)chan;
     dw2_dma_wait(b);                       /* a send never overwrites a transfer in progress */
+    {
+        int ch;
+        for (ch = 0; ch < 10; ch++)
+            if (base[ch] == b)
+                start_seq[ch] = __sync_add_and_fetch(&start_counter, 1);
+    }
     DW2_REG32(b + QWC) = 0;
     DW2_REG32(b + TADR) = (unsigned int)tag & 0x8fffffffu;
     /* chain mode and STR; TTE and TIE stay as the caller set them (VIF chains carry codes in their tags) */

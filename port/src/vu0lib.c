@@ -21,6 +21,31 @@ static const float ecossin_c[4] = { 2.601886990305502e-06f, -0.00019807413627859
                                     -0.16666656732559204f };
 static const float half_pi = 1.5707963705062866f;
 
+/* The VU never makes Inf or NaN: DIV by zero gives the largest finite value with the quotient's sign, SQRT
+   reads |x|, and results are clamped to the finite range. Normalising a zero vector therefore gives zero (0 times
+   the largest value), where IEEE arithmetic would give NaN. */
+#define VU_MAX 3.4028234663852886e38f
+static float vclamp(float f)
+{
+    if (f != f) return VU_MAX;
+    if (f > VU_MAX) return VU_MAX;
+    if (f < -VU_MAX) return -VU_MAX;
+    return f;
+}
+static float vdiv(float a, float b)
+{
+    if (b == 0.0f) {
+        int neg = (a < 0.0f) != (*(unsigned int *)&b >> 31);
+        return neg ? -VU_MAX : VU_MAX;
+    }
+    return vclamp(a / b);
+}
+static float vsqrt(float x) { return sqrtf(x < 0.0f ? -x : x); }
+static float vin(float f) { return vclamp(f); }
+#define VM(a, b) vclamp(vin(a) * vin(b))
+#define VA(a, b) vclamp(vin(a) + vin(b))
+#define VS(a, b) vclamp(vin(a) - vin(b))
+
 static int ftoi(float f, float scale)
 {
     float v = f * scale;
@@ -37,11 +62,11 @@ static void apply(float *out, const vec *m, const float *v)
 {
     float r[4];
     int i;
-    for (i = 0; i < 4; i++) {
-        float acc = m[0][i] * v[0];
-        acc = acc + m[1][i] * v[1];
-        acc = acc + m[2][i] * v[2];
-        r[i] = acc + m[3][i] * v[3];
+    for (i = 0; i < 4; i++) {           /* operands read as the VU does (Inf/NaN as the largest value), each step clamped */
+        float acc = VM(m[0][i], v[0]);
+        acc = VA(acc, VM(m[1][i], v[1]));
+        acc = VA(acc, VM(m[2][i], v[2]));
+        r[i] = VA(acc, VM(m[3][i], v[3]));
     }
     for (i = 0; i < 4; i++)
         out[i] = r[i];
@@ -78,8 +103,8 @@ void sceVu0Normalize(float *v0, float *v1)
 {
     float x = v1[0], y = v1[1], z = v1[2];
     float l = (x * x + y * y) + z * z;
-    float q = 1.0f / (0.0f + sqrtf(l));
-    v0[0] = x * q; v0[1] = y * q; v0[2] = z * q; v0[3] = 0.0f;
+    float q = vdiv(1.0f, 0.0f + vsqrt(l));
+    v0[0] = vclamp(x * q); v0[1] = vclamp(y * q); v0[2] = vclamp(z * q); v0[3] = 0.0f;
 }
 
 void sceVu0TransposeMatrix(vec *m0, vec *m1)
@@ -124,18 +149,18 @@ void sceVu0InversMatrix(vec *m0, vec *m1)
 
 void sceVu0DivVector(float *v0, float *v1, float q)
 {
-    float r = 1.0f / q;
+    float r = vdiv(1.0f, q);
     int i;
     for (i = 0; i < 4; i++)
-        v0[i] = v1[i] * r;
+        v0[i] = vclamp(v1[i] * r);
 }
 
 void sceVu0DivVectorXYZ(float *v0, float *v1, float q)
 {
-    float r = 1.0f / q, w = v1[3];
+    float r = vdiv(1.0f, q), w = v1[3];
     int i;
     for (i = 0; i < 3; i++)
-        v0[i] = v1[i] * r;
+        v0[i] = vclamp(v1[i] * r);
     v0[3] = w;
 }
 
@@ -225,7 +250,7 @@ static void ecossin(float t, int neg, float *s, float *c)
     x = x + p[0];
     *s = 0.0f + x;
     {
-        float r = 0.0f + sqrtf(1.0f - x * x);
+        float r = 0.0f + vsqrt(1.0f - x * x);
         *c = neg ? 0.0f - r : 0.0f + r;
     }
 }
@@ -343,8 +368,8 @@ void sceVu0ViewScreenMatrix(vec *m, float scrz, float ax, float ay, float cx, fl
     float a = farz * nearz * range;
     float b = -zmax * nearz + zmin * farz;
     float d = -nearz + farz;
-    a = a / d;
-    b = b / d;
+    a = vdiv(a, d);
+    b = vdiv(b, d);
     sceVu0UnitMatrix(m);
     m[1][1] = scrz;
     m[0][0] = scrz;
@@ -375,7 +400,7 @@ void sceVu0DropShadowMatrix(vec *m, float *lp, float a, float b, float c, int mo
         m[0][0] = ax + e; m[1][1] = by + e; m[2][2] = cz + e;
         m[0][2] = a * z; m[1][2] = b * z;
     } else {
-        float ax = a * x, by = b * y, cz = c * z, d = (ax + by) + cz, f = -1.0f / d;
+        float ax = a * x, by = b * y, cz = c * z, d = (ax + by) + cz, f = vdiv(-1.0f, d);
         m[0][3] = 0.0f; m[1][3] = 0.0f; m[2][3] = 0.0f;
         m[3][3] = f * -d;
         m[0][0] = f * (ax - d);
@@ -397,8 +422,8 @@ static void rot_trans_pers(int *v0, vec *m, float *v1, int mode)
 {
     float p[4], q;
     apply(p, m, v1);
-    q = 1.0f / p[3];
-    p[0] *= q; p[1] *= q; p[2] *= q;
+    q = vdiv(1.0f, p[3]);
+    p[0] = vclamp(p[0] * q); p[1] = vclamp(p[1] * q); p[2] = vclamp(p[2] * q);
     v0[0] = ftoi(p[0], 16.0f);
     v0[1] = ftoi(p[1], 16.0f);
     v0[2] = mode ? ftoi(p[2], 1.0f) : ftoi(p[2], 16.0f);
@@ -434,8 +459,8 @@ int sceVu0ClipAll(float *minv, float *maxv, vec *ms, vec *vm, int n)
     for (i = 0; i < n; i++) {
         float p[4];
         apply(p, ms, vm[i]);
-        if (!(outside(p[0] - minv[0] * p[3]) || outside(p[1] - minv[1] * p[3]) || outside(p[3] - minv[3]) ||
-              outside(maxv[0] * p[3] - p[0]) || outside(maxv[1] * p[3] - p[1]) || outside(maxv[3] - p[3])))
+        if (!(outside(VS(p[0], VM(minv[0], p[3]))) || outside(VS(p[1], VM(minv[1], p[3]))) || outside(VS(p[3], vin(minv[3]))) ||
+              outside(VS(VM(maxv[0], p[3]), p[0])) || outside(VS(VM(maxv[1], p[3]), p[1])) || outside(VS(vin(maxv[3]), p[3]))))
             return 0;
     }
     return 1;

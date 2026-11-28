@@ -117,12 +117,31 @@ void dw2_fpu_mode(void)
     __asm__ volatile("ldmxcsr %0" : : "m"(m));
 }
 
+/* DW2_FPE=1 (debug): on the game's thread, trap invalid operations and divisions by zero (the EE never makes
+   NaN or Inf, so the first such instruction is where PC and PS2 results part) */
+void dw2_fpu_trap_game(void)
+{
+    unsigned int m;
+    if (!getenv("DW2_FPE"))
+        return;
+    __asm__ volatile("stmxcsr %0" : "=m"(m));
+    m &= ~((1u << 7) | (1u << 9));           /* IM, ZM */
+    __asm__ volatile("ldmxcsr %0" : : "m"(m));
+    {   /* the x87 unit too: the 32-bit libm (tanf, acosf, ...) computes there */
+        unsigned short cw;
+        __asm__ volatile("fnstcw %0" : "=m"(cw));
+        cw &= (unsigned short)~((1u << 0) | (1u << 2));   /* IM, ZM */
+        __asm__ volatile("fclex; fldcw %0" : : "m"(cw));
+    }
+}
+
 __attribute__((constructor)) static void dw2_runtime_init(void)
 {
     static const int sigs[4] = { 11, 7, 4, 8 };       /* SIGSEGV SIGBUS SIGILL SIGFPE */
     struct dw2_sigaction sa;
     int i;
     dw2_fpu_mode();
+    dw2_fpu_trap_game();
     for (i = 0; i < 32; i++)
         sa.mask[i] = 0;
     sa.action = dw2_crash;

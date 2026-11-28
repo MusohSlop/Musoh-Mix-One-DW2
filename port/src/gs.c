@@ -247,6 +247,7 @@ static struct {
 
 unsigned int dw2_gs_path;              /* who feeds the GIF now: 1 XGKICK, 2 VIF1 DIRECT, 3 DMA (debug) */
 unsigned int dw2_gs_path_info;         /* XGKICK: the VU1 program's start address */
+static u32 tc_gen = 1;                 /* texture cache generation (see tc_prepare) */
 unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown regs, VU1 calls (vu.c), ... */
 
 static u32 bits(u64 v, int lo, int n) { return (u32)((v >> lo) & ((1ull << n) - 1)); }
@@ -293,17 +294,93 @@ static void load_clut(u64 tex0)
             y = j >> 4;
             c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
         }
+        if (gs.clut16 != (cpsm != 0))
+            tc_gen++;
         gs.clut16 = cpsm != 0;         /* 16-bit entries stay raw: TEXA applies when a texel is read */
         slot = four ? (csa * 16 + i) & 511 : (i + (cpsm ? 0 : 0)) & 511;
         if (four && !cpsm)
             slot = ((csa & 15) * 16 + i) & 255;
-        gs.clut[slot] = c;
+        if (gs.clut[slot] != c) {
+            gs.clut[slot] = c;
+            tc_gen++;
+        }
     }
 }
 
 /* ---------------------------------------------------------------- texturing */
 
+/* ---- decoded texture cache. A texture used for drawing is decoded once to RGBA (TEX0's base, width and
+   format, TEXA, and the CLUT as it is) and sampled from there. Every host-to-local or local-to-local transfer and
+   every CLUT load bumps a generation, which empties the cache; a texture inside a buffer drawn to recently
+   (feedback and render-to-texture effects) is read from GS memory directly. */
+typedef struct tcent { u64 tex0; u64 texa; u32 gen; int w, h; u32 cap; u32 *pix; } tcent;
+static tcent tcache[24];
+static int tc_next;
+static u32 tc_targets[4];                   /* recent framebuffer bases (block units) */
+static int tc_tnext;
+static const u32 *tc_cur;                   /* the current primitive's decoded texture, or 0 */
+static int tc_w, tc_h;
+static u32 tex_fetch_raw(u64 tex0, int x, int y);
+
+static void tc_note_target(u32 fbp_blocks)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+        if (tc_targets[i] == fbp_blocks + 1)
+            return;
+    tc_targets[tc_tnext] = fbp_blocks + 1;
+    tc_tnext = (tc_tnext + 1) & 3;
+}
+
+static void tc_prepare(ctx *c, u64 attr)
+{
+    u64 t0 = c->tex0, key;
+    u32 tbp = bits(t0, 0, 14), i;
+    int w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), x, y;
+    tcent *e;
+    tc_cur = 0;
+    if (!bits(attr, 4, 1) || w > 1024 || h > 1024)
+        return;
+    for (i = 0; i < 4; i++)
+        if (tc_targets[i] && tbp + 1 >= tc_targets[i] && tbp + 1 < tc_targets[i] + 2048)
+            return;                          /* drawn to: read live */
+    key = t0 & ~(7ull << 61);                /* CLD does not change the texels */
+    for (i = 0; i < 24; i++) {
+        e = &tcache[i];
+        if (e->gen == tc_gen && e->tex0 == key && e->texa == gs.texa) {
+            tc_cur = e->pix;
+            tc_w = e->w;
+            tc_h = e->h;
+            return;
+        }
+    }
+    e = &tcache[tc_next];
+    tc_next = (tc_next + 1) % 24;
+    if (e->cap < (u32)(w * h)) {
+        e->pix = dw2_big_alloc((u32)(w * h) * 4);
+        e->cap = (u32)(w * h);
+    }
+    for (y = 0; y < h; y++)
+        for (x = 0; x < w; x++)
+            e->pix[y * w + x] = tex_fetch_raw(t0, x, y);
+    e->tex0 = key;
+    e->texa = gs.texa;
+    e->gen = tc_gen;
+    e->w = w;
+    e->h = h;
+    tc_cur = e->pix;
+    tc_w = w;
+    tc_h = h;
+}
+
 static u32 tex_fetch(u64 tex0, int x, int y)
+{
+    if (tc_cur && (unsigned)x < (unsigned)tc_w && (unsigned)y < (unsigned)tc_h)
+        return tc_cur[y * tc_w + x];
+    return tex_fetch_raw(tex0, x, y);
+}
+
+static u32 tex_fetch_raw(u64 tex0, int x, int y)
 {
     u32 tbp = bits(tex0, 0, 14), tbw = bits(tex0, 14, 6), psm = bits(tex0, 20, 6), v;
     v = vram_read(psm, tbp, tbw, (u32)x, (u32)y);
@@ -365,7 +442,8 @@ static int clampc(int v, int wrapmode) { return wrapmode ? (v & 255) : (v < 0 ? 
    interleave the bits of x and y). A surface keeps both tables for one (base, width, format), so the pixel
    pipeline addresses the framebuffer and depth buffer with one addition. Built on first use and checked. */
 typedef struct surf { u32 key; int ok, is16; u32 x[2048], y[2048]; } surf;
-static surf fsurf, zsurf;
+static surf surfs[6];                 /* a few cached surfaces: games alternate framebuffers within a frame */
+static int surf_next;
 
 static u32 surf_addr(int psm, u32 bp, u32 bw, u32 x, u32 y)
 {
@@ -374,11 +452,15 @@ static u32 surf_addr(int psm, u32 bp, u32 bw, u32 x, u32 y)
     return addr32(bp, bw, x, y, psm == PSMZ32 || psm == PSMZ24);
 }
 
-static surf *get_surf(surf *sf, int psm, u32 bp, u32 bw)
+static surf *get_surf(int psm, u32 bp, u32 bw)
 {
     u32 key = (u32)psm << 24 | bw << 16 | bp, i;
-    if (sf->key == key)
-        return sf;
+    surf *sf;
+    for (i = 0; i < 6; i++)
+        if (surfs[i].key == key)
+            return &surfs[i];
+    sf = &surfs[surf_next];
+    surf_next = (surf_next + 1) % 6;
     sf->key = key;
     sf->is16 = psm == PSMCT16 || psm == PSMCT16S || psm == PSMZ16 || psm == PSMZ16S;
     for (i = 0; i < 2048; i++) {
@@ -396,6 +478,10 @@ static surf *get_surf(surf *sf, int psm, u32 bp, u32 bw)
     return sf;
 }
 
+static int nofog, noz;                /* DW2_NOZ=1: no depth test (debug) */
+static int notex;                     /* DW2_NOTEX=1: vertex colours only (debug) */                     /* DW2_NOFOG=1: draw without fog (debug) */
+unsigned int dw2_px[6];               /* pixels: scissor-rejected, alpha-failed, depth-failed, dest-alpha-failed, written (debug) */
+
 static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
 {
     u32 fbp = bits(c->frame, 0, 9) * 32, fbw = bits(c->frame, 16, 6), fpsm = bits(c->frame, 24, 6);
@@ -403,8 +489,10 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
     u32 zmsk = bits(c->zbuf, 32, 1), test = (u32)c->test, dst = 0, out, za = 0;
     int fbwrite = 1, zwrite = !zmsk, a = rgba >> 24;
     if (x < (int)bits(c->scissor, 0, 11) || x > (int)bits(c->scissor, 16, 11) ||
-        y < (int)bits(c->scissor, 32, 11) || y > (int)bits(c->scissor, 48, 11))
+        y < (int)bits(c->scissor, 32, 11) || y > (int)bits(c->scissor, 48, 11)) {
+        dw2_px[0]++;
         return;
+    }
     /* alpha test */
     if (test & 1) {
         int aref = bits(test, 4, 8), pass;
@@ -420,7 +508,7 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         }
         if (!pass) {
             switch (bits(test, 12, 2)) {
-            case 0: return;                              /* KEEP */
+            case 0: dw2_px[1]++; return;                 /* KEEP */
             case 1: zwrite = 0; break;                   /* FB_ONLY */
             case 2: fbwrite = 0; break;                  /* ZB_ONLY */
             case 3: zwrite = 0; fbmsk |= 0xff000000u; break;   /* RGB_ONLY */
@@ -428,18 +516,18 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         }
     }
     /* depth test */
-    if (bits(test, 16, 1)) {
-        surf *zs = get_surf(&zsurf, (int)zpsm, zbp, fbw);
+    if (bits(test, 16, 1) && !noz) {
+        surf *zs = get_surf((int)zpsm, zbp, fbw);
         u32 zold, zc = z;
         za = zs->ok ? zs->x[x] + zs->y[y] : surf_addr((int)zpsm, zbp, fbw, (u32)x, (u32)y);
         zold = zs->is16 ? ((u16 *)vram)[za & 0x1fffff] : (zpsm == PSMZ24 ? vram[za & 0xfffff] & 0xffffff : vram[za & 0xfffff]);
         if (zpsm == PSMZ24) zc = z > 0xffffff ? 0xffffff : z;
         else if (zpsm == PSMZ16 || zpsm == PSMZ16S) zc = z > 0xffff ? 0xffff : z;
         switch (bits(test, 17, 2)) {
-        case 0: return;
+        case 0: dw2_px[2]++; return;
         case 1: break;
-        case 2: if (zc < zold) return; break;
-        default: if (zc <= zold) return; break;
+        case 2: if (zc < zold) { dw2_px[2]++; return; } break;
+        default: if (zc <= zold) { dw2_px[2]++; return; } break;
         }
         z = zc;
     } else {
@@ -450,7 +538,7 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         int is16 = fpsm == PSMCT16 || fpsm == PSMCT16S;
         u16 *f16 = 0;
         u32 *f32 = 0;
-        surf *fs = get_surf(&fsurf, (int)fpsm, fbp, fbw);
+        surf *fs = get_surf((int)fpsm, fbp, fbw);
         u32 fa = fs->ok ? fs->x[x] + fs->y[y] : surf_addr((int)fpsm, fbp, fbw, (u32)x, (u32)y);
         if (is16) {
             f16 = &((u16 *)vram)[fa & 0x1fffff];
@@ -462,11 +550,14 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         /* destination alpha test */
         if (bits(test, 14, 1)) {
             u32 da = (fpsm == PSMCT16 || fpsm == PSMCT16S) ? (dst >> 31) : (dst >> 31);
-            if (da != bits(test, 15, 1))
+            if (da != bits(test, 15, 1)) {
+                dw2_px[3]++;
                 return;
+            }
         }
         out = rgba;
-        if (bits(attr, 5, 1)) {   /* fog: F blends the colour with FOGCOL */
+        dw2_px[4]++;
+        if (bits(attr, 5, 1) && !nofog) {   /* fog: F blends the colour with FOGCOL */
             u32 k, r = 0;
             for (k = 0; k < 24; k += 8) {
                 int cs = (out >> k) & 255, fc = (int)((gs.fogcol >> k) & 255);
@@ -564,7 +655,7 @@ static void to_pv(const struct vtx *v, ctx *c, int fst, pv *o)
 static u32 shade(ctx *c, u64 attr, float r, float g, float b, float a, float s, float t, float q)
 {
     u32 col = (u32)clampc((int)r, 0) | (u32)clampc((int)g, 0) << 8 | (u32)clampc((int)b, 0) << 16 | (u32)clampc((int)a, 0) << 24;
-    if (bits(attr, 4, 1)) {
+    if (bits(attr, 4, 1) && !notex) {
         float u = s / q, v = t / q;
         col = tfx(c, tex_sample(c, u, v), col);
     }
@@ -625,6 +716,22 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
     area = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[2].x - p[0].x) * (p[1].y - p[0].y);
     if (area == 0.0f)
         return;
+    if ((area > 400000.0f || area < -400000.0f)) {   /* a triangle over 200k pixels: report the first few (debug) */
+        static int reported;
+        if (reported++ < 8) {
+            static const char hx[] = "0123456789abcdef";
+            char line[160];
+            u32 vals[10] = { (u32)va->x, (u32)va->y, va->z, (u32)vb->x, (u32)vb->y, vb->z, (u32)vc->x, (u32)vc->y, vc->z,
+                             (u32)c->xyoffset };
+            int k = 0, i, d;
+            for (i = 0; i < 10; i++) {
+                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
+                line[k++] = ' ';
+            }
+            line[k] = 0;
+            dw2_log("gs: huge triangle a(xyz) b(xyz) c(xyz) ofx: ", line);
+        }
+    }
     minx = ifloor(p[0].x); maxx = minx; miny = ifloor(p[0].y); maxy = miny;
     for (i = 1; i < 3; i++) {
         int fx = ifloor(p[i].x), fy = ifloor(p[i].y);
@@ -646,9 +753,36 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
         float a1x = (p[2].y - p[0].y) / area, a1y = (p[0].x - p[2].x) / area;
         float b0 = ((p[1].x - minx) * (p[2].y - miny) - (p[2].x - minx) * (p[1].y - miny)) / area;
         float b1 = ((p[2].x - minx) * (p[0].y - miny) - (p[0].x - minx) * (p[2].y - miny)) / area;
+        float a2x = -a0x - a1x;
         for (y = miny; y <= maxy; y++, b0 += a0y, b1 += a1y) {
-            float w0 = b0, w1 = b1;
-            for (x = minx; x <= maxx; x++, w0 += a0x, w1 += a1x) {
+            /* the span of this row: each weight is affine in x, w = b + a*(x - minx) >= 0 */
+            float lo = (float)minx, hi = (float)maxx, bb[3] = { b0, b1, 1.0f - b0 - b1 }, aa[3] = { a0x, a1x, a2x };
+            float w0, w1;
+            int k, xs, xe;
+            for (k = 0; k < 3; k++) {
+                if (aa[k] > 0.0f) {
+                    float t = minx - (bb[k] + 1e-6f) / aa[k];
+                    if (t > lo) lo = t;
+                } else if (aa[k] < 0.0f) {
+                    float t = minx - (bb[k] + 1e-6f) / aa[k];
+                    if (t < hi) hi = t;
+                } else if (bb[k] < -1e-6f) {
+                    hi = lo - 1.0f;
+                }
+            }
+            if (hi < lo)
+                continue;
+            xs = (int)lo;
+            if ((float)xs < lo) xs++;
+            xe = (int)hi;
+            if (xs < minx) xs = minx;
+            if (xe > maxx) xe = maxx;
+            if (xs > 0) xs--;                     /* one pixel of slack each side; the weight test below decides */
+            if (xe < maxx) xe++;
+            if (xs < minx) xs = minx;
+            w0 = b0 + a0x * (float)(xs - minx);
+            w1 = b1 + a1x * (float)(xs - minx);
+            for (x = xs; x <= xe; x++, w0 += a0x, w1 += a1x) {
                 float w2 = 1.0f - w0 - w1, q;
                 double z;
                 u32 col;
@@ -694,6 +828,40 @@ static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *
 }
 
 /* a vertex arrives; kick draws when the primitive is complete */
+/* DW2_GSLOG=N: the first 4000 primitives after vertical blank N go to gslog.txt in DW2_FRAMES (or the current
+   directory): prim attr ctx | x y z of the kicking vertex | rgba | tex0 | frame | zbuf | test | alpha (hex) */
+static int gslog_fd = -1, gslog_left = 4000;
+static volatile int gslog_armed;
+void dw2_gs_log_arm(void)
+{
+    char path[300];
+    const char *dir = getenv("DW2_FRAMES"), *p2;
+    int k = 0;
+    for (p2 = dir ? dir : "."; *p2 && k < 280; ) path[k++] = *p2++;
+    for (p2 = "/gslog.txt"; *p2; ) path[k++] = *p2++;
+    path[k] = 0;
+    gslog_fd = open(path, 0x241, 0644);          /* open() is safe in the vertical-blank signal handler */
+    gslog_armed = 1;
+}
+
+static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
+{
+    static const char hx[] = "0123456789abcdef";
+    char line[200];
+    u32 vals[13] = { (u32)type, (u32)attr, (u32)(c - gs.c), (u32)v->x, (u32)v->y, v->z, v->rgba,
+                     (u32)c->tex0, (u32)(c->tex0 >> 32), (u32)c->frame, (u32)c->zbuf, (u32)c->test, (u32)c->alpha };
+    int k = 0, i, d;
+    for (i = 0; i < 13; i++) {
+        for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
+        line[k++] = i == 12 ? '\n' : ' ';
+    }
+    write(gslog_fd, line, (unsigned int)k);
+    if (--gslog_left <= 0) {
+        close(gslog_fd);
+        gslog_fd = 0;
+    }
+}
+
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
     u64 attr = prim_attr();
@@ -714,6 +882,12 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     gs.nv++;
     if (gs.nv < need)
         return;
+    if (gslog_fd > 0 && kick)
+        gslog(type, attr, c, v);
+    if (kick) {
+        tc_note_target(bits(c->frame, 0, 9) * 32);
+        tc_prepare(c, attr);
+    }
     switch (type) {
     case 0:
         if (kick) {
@@ -761,6 +935,7 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 
 static void xfer_start(void)
 {
+    tc_gen++;
     u32 dir = bits(gs.trxdir, 0, 2);
     gs.xx = 0;
     gs.xy = 0;
@@ -780,6 +955,7 @@ static void xfer_start(void)
 /* host-to-local data (IMAGE mode or HWREG), as 64-bit units */
 static void xfer_data(const u32 *w, unsigned int nwords)
 {
+    tc_gen++;
     u32 dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6), dpsm = bits(gs.bitbltbuf, 56, 6);
     u32 dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
     u32 rw = bits(gs.trxreg, 0, 12), rh = bits(gs.trxreg, 32, 12);
@@ -989,6 +1165,15 @@ static void *gs_thread(void *arg)
             continue;
         }
         dw2_gs_poll();
+        if (gslog_armed && gslog_fd < 0) {
+            char path[300];
+            const char *dir = getenv("DW2_FRAMES"), *p2;
+            int k = 0;
+            for (p2 = dir ? dir : "."; *p2 && k < 280; ) path[k++] = *p2++;
+            for (p2 = "/gslog.txt"; *p2; ) path[k++] = *p2++;
+            path[k] = 0;
+            gslog_fd = open(path, 0x241, 0644);
+        }
         nanosleep(&nap, 0);
     }
     return 0;
@@ -996,6 +1181,9 @@ static void *gs_thread(void *arg)
 
 static void gs_start(void)
 {
+    nofog = getenv("DW2_NOFOG") != 0;
+    noz = getenv("DW2_NOZ") != 0;
+    notex = getenv("DW2_NOTEX") != 0;
     static volatile int started;
     dw2_pthread_t th;
     if (started || __sync_lock_test_and_set(&started, 1))
@@ -1220,5 +1408,26 @@ void dw2_gs_poll(void)
         for (i = 0; i < 8; i++)
             last[i] = dw2_gs_stats[i];
         dw2_log("frame: pmode dispfb fbp prims xfers vu1calls badregs frame1fbp", line);
+        {
+            static unsigned int lastpx[5];
+            int d;
+            k = 0;
+            for (i = 0; i < 5; i++) {
+                unsigned int v = dw2_px[i] - lastpx[i];
+                lastpx[i] = dw2_px[i];
+                line[k++] = ' ';
+                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(v >> d) & 15];
+            }
+            line[k] = 0;
+            {   /* and the depth buffer of context 2 at the screen centre, as stored */
+                ctx *c2 = &gs.c[1];
+                u32 zbp = bits(c2->zbuf, 0, 9) * 32, zpsm = 0x30 | bits(c2->zbuf, 24, 4), fbw = bits(c2->frame, 16, 6);
+                u32 zv = vram_read((int)zpsm, zbp, fbw, 320, 112);
+                line[k++] = ' ';
+                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(zv >> d) & 15];
+                line[k] = 0;
+            }
+            dw2_log("pixels: scissor alpha depth dalpha written zcentre", line);
+        }
     }
 }

@@ -26,6 +26,8 @@ typedef int s32;
 
 void dw2_log(const char *a, const char *b);
 char *getenv(const char *name);
+int atoi(const char *s);
+unsigned int dw2_vblanks(void);
 void dw2_gif_data(const void *qw, unsigned int count);
 void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int size);
 extern unsigned int dw2_gs_stats[8], dw2_gs_path, dw2_gs_path_info;
@@ -69,9 +71,9 @@ static void trace(const char *what, int unit, u32 a, u32 n)
         on = 0;
         for (; t && *t; t++)
             if (t[0] == 'v' && t[1] == 'u')
-                on = 1;
+                on = t[2] == '1' ? 2 : 1;          /* "vu1": VU1 only */
     }
-    if (!on)
+    if (!on || (on == 2 && unit != 1))
         return;
     line[k++] = (char)('0' + unit);
     line[k++] = ' ';
@@ -527,8 +529,20 @@ static void vu_run(vu *v, u32 start)
     }
     v->pc = (v->pc + 8) & (v->microsize - 1);
     if (guard >= 500000) {
+        static int reports;
         trace("did-not-end", v->unit, start, 0);
-        dw2_log("vu: program did not end", 0);
+        if (reports++ < 20) {
+            char line[40];
+            static const char hx[] = "0123456789abcdef";
+            int k = 0, d;
+            line[k++] = (char)('0' + v->unit);
+            line[k++] = ' ';
+            for (d = 12; d >= 0; d -= 4) line[k++] = hx[(start >> d) & 15];
+            line[k++] = ' ';
+            for (d = 12; d >= 0; d -= 4) line[k++] = hx[(v->pc >> d) & 15];
+            line[k] = 0;
+            dw2_log("vu: program did not end (unit, start, pc): ", line);
+        }
     }
 }
 
@@ -668,6 +682,36 @@ static void run_program(vif *x, u32 start, int cont)
         dw2_gs_stats[3]++;
     }
     dw2_gs_path_info = cont ? v->pc | 0x80000000u : start * 8;
+    {   /* DW2_VU1DUMP=START,BLANK: VU1 data quadwords 0-7 and 100-103 when the program at byte START starts after
+           vertical blank BLANK (three times), as hex words */
+        static int want = -2, after, done;
+        if (want == -2) {
+            const char *e = getenv("DW2_VU1DUMP");
+            want = -1;
+            if (e) {
+                want = 0;
+                while (*e && *e != ',') { int c = *e++; want = want * 16 + (c <= '9' ? c - '0' : (c | 32) - 'a' + 10); }
+                if (*e == ',') after = atoi(e + 1);
+            }
+        }
+        if (want >= 0 && x->unit == 1 && !cont && (int)(start * 8) == want && (int)dw2_vblanks() > after && done < 3) {
+            static const int rows[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+            static const char hx[] = "0123456789abcdef";
+            int r, i, d, k;
+            done++;
+            for (r = 0; r < 16; r++) {
+                char line[64];
+                const u32 *q = (const u32 *)(v->mem + rows[r] * 16);
+                k = 0;
+                for (i = 0; i < 4; i++) {
+                    for (d = 28; d >= 0; d -= 4) line[k++] = hx[(q[i] >> d) & 15];
+                    line[k++] = ' ';
+                }
+                line[k] = 0;
+                dw2_log("vu1 mem: ", line);
+            }
+        }
+    }
     vu_run(v, cont ? v->pc : start * 8);
 }
 
@@ -740,6 +784,7 @@ static void vif_word(vif *x, u32 w)
                 x->cl_count = 0;
                 x->npend = 0;
                 x->left = unpack_data_words(x);
+                trace("unpack", x->unit, (u32)(cmd << 8) | (x->mode << 4) | x->usn, x->cycle);
                 if (!x->left) {
                     while (x->written < x->num) unpack_vector(x, 0);
                     x->cmd = -1;

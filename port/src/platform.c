@@ -25,7 +25,9 @@ void _exit(int status);
 void dw2_log(const char *a, const char *b);
 int sched_yield(void);
 void dw2_fpu_mode(void);
+void dw2_fpu_trap_game(void);
 void dw2_gs_vsync(void);
+void dw2_gs_log_arm(void);
 
 /* ---------------------------------------------------------------- interrupts and the vertical blank */
 
@@ -140,6 +142,7 @@ static void vblank_tick(int sig)
         return;
     in_tick = 1;
     dw2_fpu_mode();
+    dw2_fpu_trap_game();                       /* DW2_FPE also inside the interrupt handlers */
     vblank_count++;
     if (!field_epoch)
         field_epoch = now_us() + 1400;          /* FIELD changes at the end of vertical blank, 1.4 ms after a tick */
@@ -150,6 +153,15 @@ static void vblank_tick(int sig)
         if (pb == -2) {
             const char *e = getenv("DW2_PEEK_BEFORE");
             pb = e ? atoi(e) : -1;
+        }
+        {
+            static int gl = -2;
+            if (gl == -2) {
+                const char *e = getenv("DW2_GSLOG");
+                gl = e ? atoi(e) : -1;
+            }
+            if (gl >= 0 && (unsigned int)gl == vblank_count)
+                dw2_gs_log_arm();
         }
         if (pb >= 0 && (unsigned int)pb == vblank_count) {
             dw2_log("peek before the handlers:", 0);
