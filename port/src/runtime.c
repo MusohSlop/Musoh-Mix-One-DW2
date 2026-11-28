@@ -74,7 +74,7 @@ static void dw2_hex(char *out, unsigned int v)
 extern char __executable_start[], etext[];
 
 /* i386 Linux: siginfo's si_addr at +12; ucontext's gregs at +20 (EBP 6, ESP 7, EIP 14). */
-static void dw2_crash(int sig, void *info, void *context)
+void dw2_crash_report(int sig, void *info, void *context)
 {
     void *frames[64];
     char line[64];
@@ -117,17 +117,16 @@ void dw2_fpu_mode(void)
     __asm__ volatile("ldmxcsr %0" : : "m"(m));
 }
 
-/* DW2_FPE=1 (debug): on the game's thread, trap invalid operations and divisions by zero (the EE never makes
-   NaN or Inf, so the first such instruction is where PC and PS2 results part) */
+/* SSE exceptions on the game's thread are eefpu.c's (EE results; DW2_FPE=1 reports the first instead).
+   DW2_FPE=2 (debug) also traps x87 invalid operations and divisions (libm computes on the x87 unit). */
+void dw2_ee_fpu_on(void);
+void dw2_ee_fpe(int sig, void *info, void *context);
+
 void dw2_fpu_trap_game(void)
 {
-    unsigned int m;
     if (!getenv("DW2_FPE"))
         return;
-    __asm__ volatile("stmxcsr %0" : "=m"(m));
-    m &= ~((1u << 7) | (1u << 9));           /* IM, ZM */
-    __asm__ volatile("ldmxcsr %0" : : "m"(m));
-    {   /* the x87 unit too: the 32-bit libm (tanf, acosf, ...) computes there */
+    if (getenv("DW2_FPE")[0] == '2') {   /* the x87 unit too (libm computes there; also traps on NaN data loads) */
         unsigned short cw;
         __asm__ volatile("fnstcw %0" : "=m"(cw));
         cw &= (unsigned short)~((1u << 0) | (1u << 2));   /* IM, ZM */
@@ -144,9 +143,12 @@ __attribute__((constructor)) static void dw2_runtime_init(void)
     dw2_fpu_trap_game();
     for (i = 0; i < 32; i++)
         sa.mask[i] = 0;
-    sa.action = dw2_crash;
+    sa.action = dw2_crash_report;
     sa.flags = 4;                                     /* SA_SIGINFO */
     sa.restorer = 0;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < 3; i++)
         sigaction(sigs[i], &sa, 0);
+    sa.action = dw2_ee_fpe;                           /* SIGFPE: the EE FPU's results (eefpu.c), else a report */
+    sigaction(sigs[3], &sa, 0);
+    dw2_ee_fpu_on();
 }

@@ -26,6 +26,7 @@ void dw2_log(const char *a, const char *b);
 int sched_yield(void);
 void dw2_fpu_mode(void);
 void dw2_fpu_trap_game(void);
+void dw2_ee_fpu_on(void);
 void dw2_gs_vsync(void);
 void dw2_gs_log_arm(void);
 
@@ -62,7 +63,19 @@ static void peek(void)
         name[k] = 0;
         if (*p == ',')
             p++;
-        a = (unsigned int *)dlsym(0, name);
+        {   /* name+HEX: a word at that offset */
+            int j, off = 0;
+            for (j = 0; name[j] && name[j] != '+'; j++)
+                ;
+            if (name[j] == '+') {
+                const char *h = name + j + 1;
+                name[j] = 0;
+                while (*h) { int c = *h++; off = off * 16 + (c <= '9' ? c - '0' : (c | 32) - 'a' + 10); }
+            }
+            a = (unsigned int *)dlsym(0, name);
+            if (a)
+                a = (unsigned int *)((char *)a + off);
+        }
         while (name[n]) { line[n] = name[n]; n++; }
         line[n++] = ' ';
         line[n++] = '=';
@@ -142,7 +155,8 @@ static void vblank_tick(int sig)
         return;
     in_tick = 1;
     dw2_fpu_mode();
-    dw2_fpu_trap_game();                       /* DW2_FPE also inside the interrupt handlers */
+    dw2_ee_fpu_on();                           /* the interrupt handlers are game code: EE float results */
+    dw2_fpu_trap_game();
     vblank_count++;
     if (!field_epoch)
         field_epoch = now_us() + 1400;          /* FIELD changes at the end of vertical blank, 1.4 ms after a tick */
