@@ -54,6 +54,7 @@ long long host_now_us(void);
 void video_init(void);
 void video_run(void) __attribute__((noreturn));   /* the window's message loop, on the first thread */
 void video_present(const unsigned char *rgb, int w, int h);
+void video_screenshot(void);        /* save the newest frame (screenshots, any thread) */
 extern volatile int video_focused;
 int input_pad(int port, unsigned int *buttons, unsigned char sticks[4]);
 void audio_init(void);

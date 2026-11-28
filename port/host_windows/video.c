@@ -5,6 +5,7 @@
    around it), with GDI. Alt+Enter or F11 switches between a window and borderless full screen; closing the
    window ends the program. */
 #include "host.h"
+#include <stdio.h>
 
 static HWND wnd;
 static CRITICAL_SECTION frame_lock;
@@ -99,6 +100,124 @@ static void paint(HWND hw)
     EndPaint(hw, &ps);
 }
 
+/* ---------------------------------------------------------------- screenshots
+
+   F12, or both sticks clicked on a controller (input.c), saves the newest frame as the game drew it (640 x 448
+   after deinterlacing, before the window's scaling) to screenshots\dw2-DATE-TIME.png beside the program. The PNG
+   is uncompressed (stored deflate blocks): about 860 KB, written on the window thread. */
+#define WM_DW2_SCREENSHOT (WM_APP + 1)
+
+static u32 crc_table[256];
+
+static u32 png_crc(u32 c, const u8 *p, u32 n)
+{
+    u32 i;
+    if (!crc_table[1])
+        for (i = 0; i < 256; i++) {
+            u32 k, r = i;
+            for (k = 0; k < 8; k++) r = (r & 1) ? 0xedb88320u ^ (r >> 1) : r >> 1;
+            crc_table[i] = r;
+        }
+    c = ~c;
+    for (i = 0; i < n; i++) c = crc_table[(c ^ p[i]) & 255] ^ (c >> 8);
+    return ~c;
+}
+
+static void be32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
+
+static void png_chunk(HANDLE f, const char *type, const u8 *data, u32 n)
+{
+    u8 h[8], t[4];
+    DWORD wr;
+    u32 c;
+    be32(h, n);
+    memcpy(h + 4, type, 4);
+    WriteFile(f, h, 8, &wr, 0);
+    if (n) WriteFile(f, data, n, &wr, 0);
+    c = png_crc(png_crc(0, (const u8 *)type, 4), data, n);
+    be32(t, c);
+    WriteFile(f, t, 4, &wr, 0);
+}
+
+static void save_screenshot(void)
+{
+    char dir[MAX_PATH + 16], path[MAX_PATH + 64];
+    SYSTEMTIME st;
+    u8 *raw, *z, ihdr[13];
+    int w, h, y, i;
+    u32 rawn, zn, a1 = 1, a2 = 0, p;
+    HANDLE f;
+    EnterCriticalSection(&frame_lock);
+    w = frame_w;
+    h = frame_h;
+    if (!frame || !w) {
+        LeaveCriticalSection(&frame_lock);
+        return;
+    }
+    rawn = (u32)(w * 3 + 1) * (u32)h;
+    raw = (u8 *)VirtualAlloc(0, rawn, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!raw) {
+        LeaveCriticalSection(&frame_lock);
+        return;
+    }
+    for (y = 0; y < h; y++) {
+        raw[y * (w * 3 + 1)] = 0;                          /* filter: none */
+        memcpy(raw + y * (w * 3 + 1) + 1, frame + y * w * 3, (size_t)w * 3);
+    }
+    LeaveCriticalSection(&frame_lock);
+    /* zlib: header, stored blocks of up to 65535 bytes, Adler-32 */
+    zn = 2 + rawn + 5 * (rawn / 65535 + 1) + 4;
+    z = (u8 *)VirtualAlloc(0, zn, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!z) {
+        VirtualFree(raw, 0, MEM_RELEASE);
+        return;
+    }
+    p = 0;
+    z[p++] = 0x78; z[p++] = 0x01;
+    for (i = 0; (u32)i < rawn; i += 65535) {
+        u32 n = rawn - (u32)i > 65535 ? 65535 : rawn - (u32)i;
+        z[p++] = (u8)(i + 65535 >= (int)rawn);
+        z[p++] = (u8)n; z[p++] = (u8)(n >> 8); z[p++] = (u8)~n; z[p++] = (u8)(~n >> 8);
+        memcpy(z + p, raw + i, n);
+        p += n;
+    }
+    for (i = 0; (u32)i < rawn; i++) {
+        a1 = (a1 + raw[i]) % 65521;
+        a2 = (a2 + a1) % 65521;
+    }
+    be32(z + p, (a2 << 16) | a1);
+    p += 4;
+    snprintf(dir, sizeof dir, "%sscreenshots", host_dir);
+    CreateDirectoryA(dir, 0);
+    GetLocalTime(&st);
+    snprintf(path, sizeof path, "%s\\dw2-%04d%02d%02d-%02d%02d%02d-%03d.png", dir, st.wYear, st.wMonth, st.wDay,
+             st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
+    f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    if (f != INVALID_HANDLE_VALUE) {
+        static const u8 sig[8] = { 0x89, 'P', 'N', 'G', 13, 10, 26, 10 };
+        DWORD wr;
+        WriteFile(f, sig, 8, &wr, 0);
+        be32(ihdr, (u32)w);
+        be32(ihdr + 4, (u32)h);
+        ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;   /* 8-bit RGB */
+        png_chunk(f, "IHDR", ihdr, 13);
+        png_chunk(f, "IDAT", z, p);
+        png_chunk(f, "IEND", 0, 0);
+        CloseHandle(f);
+        host_log("screenshot: %s", path);
+        MessageBeep(MB_OK);
+    }
+    VirtualFree(raw, 0, MEM_RELEASE);
+    VirtualFree(z, 0, MEM_RELEASE);
+}
+
+/* from any thread (the controller combination is seen on the game thread) */
+void video_screenshot(void)
+{
+    if (wnd)
+        PostMessageA(wnd, WM_DW2_SCREENSHOT, 0, 0);
+}
+
 static void toggle_fullscreen(HWND hw)
 {
     DWORD style = (DWORD)GetWindowLongA(hw, GWL_STYLE);
@@ -142,6 +261,11 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
             toggle_fullscreen(hw);
             return 0;
         }
+        if (wp == VK_F12 && !(lp & (1 << 30)))   /* not on key repeat */
+            save_screenshot();
+        return 0;
+    case WM_DW2_SCREENSHOT:
+        save_screenshot();
         return 0;
     case WM_SYSCHAR:
         if (wp == VK_RETURN)

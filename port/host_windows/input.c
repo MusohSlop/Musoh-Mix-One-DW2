@@ -9,7 +9,8 @@
      arrows        directional buttons      W A S D       left stick
      J  square     K  cross     L  circle    I  triangle   (Space is cross too)
      Q  L1         E  R1        1  L2        3  R2
-     Enter  start  Backspace  select         Z  L3         C  R3 */
+     Enter  start  Backspace  select         Z  L3         C  R3
+   F12 or both sticks clicked: a screenshot (screenshots beside the program). */
 #include "host.h"
 
 enum { B_SELECT = 1 << 0, B_L3 = 1 << 1, B_R3 = 1 << 2, B_START = 1 << 3, B_UP = 1 << 4, B_RIGHT = 1 << 5,
@@ -71,6 +72,13 @@ int input_pad(int port, unsigned int *buttons, unsigned char sticks[4])
         sticks[1] = axis(s.pad.ry, 1);
         sticks[2] = axis(s.pad.lx, 0);
         sticks[3] = axis(s.pad.ly, 1);
+        {   /* both sticks clicked: a screenshot (video.c) */
+            static int both_was[2];
+            int both = (w & 0x00c0) == 0x00c0;
+            if (both && !both_was[port])
+                video_screenshot();
+            both_was[port] = both;
+        }
     }
     if (port == 0) {
         present = 1;
