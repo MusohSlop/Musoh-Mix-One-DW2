@@ -106,21 +106,8 @@ int scePadRead(int port, int slot, unsigned char *data)
 /* ---------------------------------------------------------------- Koei sound libraries: silent */
 
 
-#define SND0(name) int name() { return 0; }
-SND0(kesSndInit) SND0(kesSndProcessBatch) SND0(kesSndSdProcBatch) SND0(kesSndGetRemoteStatus)
-SND0(kesSndHSynAllSoundOff) SND0(kesSndHSynChNoteOff) SND0(kesSndHSynChNoteOn) SND0(kesSndHSynChProgram)
-SND0(kesSndHSynChVolume) SND0(kesSndHSynReserveVoice) SND0(kesSndHSynSetEffectAttr)
-SND0(kesSndHSynSetOutputMode) SND0(kesSndHSynSetVolume)
+/* kesSnd* (sound effects and voices): audio.c */
 /* koeiAds* (the music stream): audio.c */
-/* A channel's status (16 bytes): nothing is playing. The caller reads the first byte; character select waits
-   on it for the chosen officer's voice line to end. */
-int kesSndHSynGetChStat(int wait, int port, void *stat)
-{
-    (void)wait; (void)port;
-    if (stat)
-        __builtin_memset(stat, 0, 16);
-    return 0;
-}
 int koeiPlayMovie() { return 0; }
 
 /* ---------------------------------------------------------------- libgcc soft-float helpers (fp-bit.c) */

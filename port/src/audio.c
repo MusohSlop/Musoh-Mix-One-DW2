@@ -240,6 +240,405 @@ static void mix_bgm(int *out, int frames)
     }
 }
 
+/* ---------------------------------------------------------------- sound effects and voices (kesSnd*)
+
+   On the PS2, KESSOUND.IRX drives Sony's hardware synthesizer on the IOP: a bank is an HD header in IOP memory
+   and a BD body of SPU ADPCM in SPU memory, bound to a "port" (kesSndHSynLoad). The game (045_msnd) sends batches
+   of 32-bit words (kesSndProcessBatch); the formats follow from its encoders:
+
+     bit 31 set      program: port 25-27, program 14-24, volume 7-13, pan 0-6 (bits 28-30: 7 or 6)
+     type 2 (28-30)  note on for the port's program: port 25-27, velocity 7-13, note 0-6
+     type 4          tagged note on: port, note 14-20, tag 7-13, velocity 0-6; velocity 0 ends the tag's notes
+     type 5          the tag's volume (0-6); type 6: the tag's pan (0-6)
+     type 1          0x...e00000: all of the port's sound off (sent before a bank is replaced)
+
+   Port 8 is driven directly (kesSndHSynChProgram/ChVolume/ChNoteOn/ChNoteOff/GetChStat): the voice lines.
+
+   HD (the "SCEI" chunks Vers, Head, Vagi, Smpl, Sset, Prog): Head gives the chunks' offsets; a program has its
+   splits (sample set, note range), a sample set its samples by velocity, a sample its VAG, base note, pan and
+   volume, a VAG its offset in the BD and its sample rate. Voices are SPU ADPCM with the SPU's loop flags; a
+   released voice fades out over 20 ms. Envelopes (ADSR) are not modelled yet. */
+
+#define IOP_BASE 0x00100000u             /* platform.c sceSifAllocIopHeap hands out addresses from here */
+#define IOP_SIZE (1u << 20)
+#define SPU_SIZE (2u << 20)
+static unsigned char iop_ram[IOP_SIZE], spu_ram[SPU_SIZE];
+
+typedef struct { unsigned int hd, bd; int volume, voices; int program, pvol, ppan; int loaded; } snd_port;
+static snd_port ports[16];
+
+#define VOICES 48
+typedef struct {
+    int active, port, tag, note, released;
+    unsigned int addr, loop_addr, pos;    /* SPU byte address of the current block; 16.16 position in it */
+    unsigned int step;                    /* 16.16 samples per output sample */
+    adpcm st;
+    short pcm[28 + 1];
+    int gain_l, gain_r, vol, pan;         /* gain in 1/4096 */
+    int fade;                             /* release: 4096 down to 0 */
+    unsigned int age;
+} snd_voice;
+static snd_voice voices[VOICES];
+static unsigned int voice_age;
+
+static unsigned int rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
+static unsigned int rd32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned int)p[3] << 24; }
+
+static const unsigned char *iop_at(unsigned int a)
+{
+    return a >= IOP_BASE && a - IOP_BASE < IOP_SIZE ? iop_ram + (a - IOP_BASE) : 0;
+}
+
+/* an HD chunk by Head's slot (0 Prog, 1 Sset, 2 Smpl, 3 Vagi), and entry k of it */
+static const unsigned char *hd_entry(const unsigned char *hd, int slot, unsigned int k)
+{
+    unsigned int off, max;
+    const unsigned char *c;
+    if (!hd || rd32(hd + 0x10 + 4) != 0x48656164u)   /* "daeH" read as little-endian "Head" */
+        return 0;
+    off = rd32(hd + 0x10 + 0x14 + slot * 4);
+    if (off == 0xffffffffu || off >= IOP_SIZE)
+        return 0;
+    c = hd + off;
+    max = rd32(c + 12);
+    if (k > max)
+        return 0;
+    off = rd32(c + 16 + k * 4);
+    return off == 0xffffffffu ? 0 : c + off;
+}
+
+/* 2^(semitones/12) as 16.16 */
+static unsigned int pitch_ratio(int cents100)
+{
+    static const unsigned int semis[12] = { 65536, 69433, 73562, 77936, 82570, 87480, 92682, 98193, 104032, 110218,
+                                            116772, 123715 };
+    int s = cents100 / 100, oct;
+    unsigned int r;
+    if (cents100 < 0 && cents100 % 100) s--;
+    oct = s >= 0 ? s / 12 : -((11 - s) / 12);
+    r = semis[s - oct * 12];
+    return oct >= 0 ? r << oct : r >> -oct;
+}
+
+static void voice_gain(snd_voice *v)
+{
+    int pan = v->pan < 0 ? 0 : v->pan > 127 ? 127 : v->pan;
+    v->gain_l = v->vol * (pan <= 64 ? 64 : 127 - pan) / 64;
+    v->gain_r = v->vol * (pan >= 64 ? 64 : pan) / 64;
+}
+
+static void start_note(int port, int program, int note, int velocity, int vol, int pan, int tag)
+{
+    snd_port *p = &ports[port & 15];
+    const unsigned char *hd = iop_at(p->hd), *prog, *split = 0, *sset, *smpl, *vagi;
+    unsigned int i, n, best = 0, count = 0;
+    snd_voice *v = 0;
+    int base, rate, svol, span, gain;
+    if (!p->loaded || !(prog = hd_entry(hd, 0, (unsigned int)program)))
+        return;
+    n = prog[4];
+    for (i = 0; i < n; i++) {
+        const unsigned char *s = prog + rd32(prog) + i * prog[5];
+        if (note >= s[2] && note <= s[4]) { split = s; break; }
+    }
+    if (!split)
+        split = prog + rd32(prog);
+    if (!(sset = hd_entry(hd, 1, rd16(split))))
+        return;
+    smpl = 0;
+    for (i = 0; i < sset[3] && !smpl; i++)
+        if (velocity >= sset[1] && velocity <= sset[2])
+            smpl = hd_entry(hd, 2, rd16(sset + 4 + i * 2));
+    if (!smpl && !(smpl = hd_entry(hd, 2, rd16(sset + 4))))
+        return;
+    if (!(vagi = hd_entry(hd, 3, rd16(smpl))))
+        return;
+    base = smpl[11];
+    rate = (int)rd16(vagi + 4);
+    svol = smpl[16];
+    span = smpl[13];
+    /* a free voice; else the oldest of this port's once it uses its share, else the oldest */
+    for (i = 0; i < VOICES; i++) {
+        if (!voices[i].active) { if (!v) v = &voices[i]; continue; }
+        if (voices[i].port == port) {
+            count++;
+            if (!best || voices[i].age < voices[best - 1].age) best = i + 1;
+        }
+    }
+    if (p->voices && count >= (unsigned int)p->voices && best)
+        v = &voices[best - 1];
+    if (!v) {
+        v = &voices[0];
+        for (i = 1; i < VOICES; i++)
+            if (voices[i].age < v->age) v = &voices[i];
+    }
+    v->active = 0;
+    v->port = port;
+    v->tag = tag;
+    v->note = note;
+    v->released = 0;
+    v->fade = 4096;
+    v->addr = p->bd + rd32(vagi);
+    v->loop_addr = v->addr;
+    v->pos = 28u << 16;                   /* decode the first block before the first sample */
+    v->st.h1 = v->st.h2 = 0;
+    v->pcm[27] = 0;
+    v->step = (unsigned int)(((unsigned long long)rate * pitch_ratio((note - base) * 100) / OUT_RATE));
+    gain = vol * velocity / 127 * prog[6] / 127 * svol / 127 * (p->volume ? p->volume : 100) / 127;
+    v->vol = gain * 4096 / 127;
+    v->pan = pan + (prog[7] - 64) + (span - 64);
+    voice_gain(v);
+    v->age = ++voice_age;
+    v->addr -= 16;                        /* the first fill advances to the first block */
+    v->active = 1;
+}
+
+static void release(int port, int tag, int all)
+{
+    int i;
+    for (i = 0; i < VOICES; i++)
+        if (voices[i].active && voices[i].port == port && (all || voices[i].tag == tag))
+            voices[i].released = 1;
+}
+
+static void tag_set(int port, int tag, int vol, int pan)
+{
+    int i;
+    for (i = 0; i < VOICES; i++)
+        if (voices[i].active && voices[i].port == port && voices[i].tag == tag) {
+            if (vol >= 0) voices[i].vol = vol * 4096 / 127;
+            if (pan >= 0) voices[i].pan = pan;
+            voice_gain(&voices[i]);
+        }
+}
+
+/* the batch words (above) */
+static void run_word(unsigned int w)
+{
+    int port = (int)((w >> 25) & 7), type = (int)((w >> 28) & 7);
+    snd_port *p = &ports[port];
+    if (w & 0x80000000u) {
+        p->program = (int)((w >> 14) & 0x7ff);
+        p->pvol = (int)((w >> 7) & 0x7f);
+        p->ppan = (int)(w & 0x7f);
+        return;
+    }
+    switch (type) {
+    case 1:
+        release(port, 0, 1);
+        break;
+    case 2:
+        start_note(port, p->program, (int)(w & 0x7f), (int)((w >> 7) & 0x7f), p->pvol, p->ppan, -1);
+        break;
+    case 4: {
+        int note = (int)((w >> 14) & 0x7f), tag = (int)((w >> 7) & 0x7f), vel = (int)(w & 0x7f);
+        if (vel)
+            start_note(port, p->program, note, vel, p->pvol, p->ppan, tag);
+        else
+            release(port, tag, 0);
+        break;
+    }
+    case 5: tag_set(port, (int)((w >> 7) & 0x7f), (int)(w & 0x7f), -1); break;
+    case 6: tag_set(port, (int)((w >> 7) & 0x7f), -1, (int)(w & 0x7f)); break;
+    default: break;
+    }
+}
+
+/* Commands go to the audio side through a ring that both the game's main code and its vertical-blank handler
+   (which can interrupt it at any point) write: a slot is reserved by an atomic counter and marked full last. */
+#define RING 4096
+typedef struct { volatile unsigned int full; unsigned int op, a, b, c, d; } snd_cmd;
+static snd_cmd ring[RING];
+static volatile unsigned int ring_reserve, ring_read;
+enum { OP_WORD = 1, OP_DIRECT_PROGRAM, OP_DIRECT_VOLUME, OP_DIRECT_ON, OP_DIRECT_OFF, OP_ALL_OFF, OP_PORT_VOLUME };
+
+static volatile int output_on;         /* a host plays the sound, or DW2_WAV takes it: else commands are dropped */
+
+static void push(unsigned int op, unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+{
+    if (!output_on)
+        return;
+    unsigned int k = __sync_fetch_and_add(&ring_reserve, 1);
+    snd_cmd *s = &ring[k % RING];
+    if (k - ring_read >= RING)
+        return;                           /* the audio side is far behind (no output): drop */
+    s->op = op; s->a = a; s->b = b; s->c = c; s->d = d;
+    __sync_synchronize();
+    s->full = k + 1;
+}
+
+static int direct_program[16], direct_volume[16];
+
+static void run_commands(void)
+{
+    for (;;) {
+        snd_cmd *s = &ring[ring_read % RING];
+        if (s->full != ring_read + 1)
+            break;
+        switch (s->op) {
+        case OP_WORD: run_word(s->a); break;
+        case OP_DIRECT_PROGRAM: direct_program[s->a & 15] = (int)s->b; break;
+        case OP_DIRECT_VOLUME: direct_volume[s->a & 15] = (int)s->b; break;
+        case OP_DIRECT_ON:
+            start_note((int)s->a & 15, direct_program[s->a & 15], (int)s->b, (int)s->c,
+                       direct_volume[s->a & 15] ? direct_volume[s->a & 15] : 127, 64, 1000 + (int)s->b);
+            break;
+        case OP_DIRECT_OFF: release((int)s->a & 15, 1000 + (int)s->b, 0); break;
+        case OP_ALL_OFF: release((int)s->a & 15, 0, 1); break;
+        case OP_PORT_VOLUME: break;       /* kesSndHSynSetVolume: master volume per port (not yet) */
+        }
+        s->full = 0;
+        __sync_synchronize();
+        ring_read++;
+    }
+}
+
+/* wait until the audio side has run every command so far (bank loads overwrite what voices may still read) */
+static void drain(void)
+{
+    int n = 0;
+    struct dw2_ts { long s, ns; } nap = { 0, 1000000 };
+    int nanosleep(const struct dw2_ts *, struct dw2_ts *);
+    if (!(dw2_host && dw2_host->audio_start))
+        return;
+    while (ring_read != ring_reserve && n++ < 50)
+        nanosleep(&nap, 0);
+}
+
+static void mix_voices(int *out, int frames)
+{
+    int i, f;
+    run_commands();
+    for (i = 0; i < VOICES; i++) {
+        snd_voice *v = &voices[i];
+        if (!v->active)
+            continue;
+        for (f = 0; f < frames; f++) {
+            unsigned int k = v->pos >> 16;
+            int s;
+            while (k >= 28) {             /* the next block */
+                const unsigned char *b;
+                v->pcm[0] = v->pcm[27];
+                v->addr += 16;
+                if (v->addr + 16 > SPU_SIZE) { v->active = 0; break; }
+                b = spu_ram + v->addr;
+                if (b[1] & 4)
+                    v->loop_addr = v->addr;
+                decode_block(b, &v->st, v->pcm + 1);
+                if (b[1] & 1) {           /* end of the sample: loop, or stop after this block */
+                    if (b[1] & 2)
+                        v->addr = v->loop_addr - 16;
+                    else
+                        v->released = 2;
+                }
+                v->pos -= 28u << 16;
+                k = v->pos >> 16;
+            }
+            if (!v->active)
+                break;
+            {
+                unsigned int frac = v->pos & 0xffff;
+                s = v->pcm[k] + (int)(((long long)(v->pcm[k + 1] - v->pcm[k]) * frac) >> 16);
+            }
+            if (v->released) {
+                v->fade -= 4096 / (OUT_RATE / 50);   /* 20 ms */
+                if (v->fade <= 0) { v->active = 0; break; }
+                s = s * v->fade >> 12;
+            }
+            out[f * 2] += s * v->gain_l >> 12;
+            out[f * 2 + 1] += s * v->gain_r >> 12;
+            v->pos += v->step;
+        }
+    }
+}
+
+int kesSndInit(int arg) { (void)arg; return 0; }
+int kesSndGetRemoteStatus(void) { return 0; }
+int kesSndHSynReserveVoice(int wait, int port, int voices_) { (void)wait; (void)port; (void)voices_; return 0; }
+int kesSndHSynSetEffectAttr(int wait, void *attr) { (void)wait; (void)attr; return 0; }   /* reverb: not yet */
+int kesSndHSynSetOutputMode(int wait, int mode) { (void)wait; (void)mode; return 0; }
+int kesSndSdProcBatch(int wait, void *cmds, unsigned int n) { (void)wait; (void)cmds; (void)n; return 0; }
+
+int kesSndProcessBatch(int wait, unsigned int n, unsigned int *cmds)
+{
+    unsigned int i;
+    (void)wait;
+    for (i = 0; i < n; i++)
+        push(OP_WORD, cmds[i], 0, 0, 0);
+    return 0;
+}
+
+int kesSndHSynChProgram(int wait, int port, int ch, int prog) { (void)wait; (void)ch; push(OP_DIRECT_PROGRAM, (unsigned int)port, (unsigned int)(prog & 0xff), 0, 0); return 0; }
+int kesSndHSynChVolume(int wait, int port, int ch, int vol) { (void)wait; (void)ch; push(OP_DIRECT_VOLUME, (unsigned int)port, (unsigned int)(vol & 0xff), 0, 0); return 0; }
+int kesSndHSynChNoteOn(int wait, int port, int ch, int note, int vel) { (void)wait; (void)ch; push(OP_DIRECT_ON, (unsigned int)port, (unsigned int)(note & 0x7f), (unsigned int)(vel & 0x7f), 0); return 0; }
+int kesSndHSynChNoteOff(int wait, int port, int ch, int note) { (void)wait; (void)ch; push(OP_DIRECT_OFF, (unsigned int)port, (unsigned int)(note & 0x7f), 0, 0); return 0; }
+int kesSndHSynAllSoundOff(int wait, int port) { (void)wait; push(OP_ALL_OFF, (unsigned int)port, 0, 0, 0); return 0; }
+int kesSndHSynSetVolume(int wait, int port, int vol) { (void)wait; push(OP_PORT_VOLUME, (unsigned int)port, (unsigned int)vol, 0, 0); return 0; }
+
+/* the port's channel status (16 bytes): the first byte is nonzero while a note of the port sounds (character
+   select waits on it for the officer's voice line to end) */
+int kesSndHSynGetChStat(int wait, int port, void *stat)
+{
+    int i, on = 0;
+    (void)wait;
+    for (i = 0; i < VOICES; i++)
+        if (voices[i].active && voices[i].port == (port & 15) && voices[i].released != 2)
+            on = 1;
+    if (ring_read != ring_reserve)
+        on = 1;                           /* a note on the way is a note that sounds */
+    if (stat) {
+        unsigned char *s = (unsigned char *)stat;
+        for (i = 0; i < 16; i++) s[i] = 0;
+        s[0] = (unsigned char)on;
+    }
+    return 0;
+}
+
+/* kesSndLoadToMem(wait, 0, LINKDATA's sector, sector, IOP address, sectors): an HD into IOP memory */
+int kesSndLoadToMem(int wait, unsigned int flags, unsigned int base, int sector, unsigned int iop, int count)
+{
+    (void)wait;
+    if ((flags & 3) || iop < IOP_BASE || iop - IOP_BASE + (unsigned int)count * 2048 > IOP_SIZE)
+        return 0;
+    drain();
+    dw2_disc_read(base + (unsigned int)sector, (unsigned int)count, iop_ram + (iop - IOP_BASE));
+    return 0;
+}
+
+/* kesSndLoadVoice(wait, 0, LINKDATA's sector, sector, SPU address, bytes): a BD into SPU memory */
+int kesSndLoadVoice(int wait, unsigned int flags, unsigned int base, int sector, unsigned int spu, int bytes)
+{
+    static unsigned char tmp[2048];
+    unsigned int done = 0, n = (unsigned int)bytes;
+    (void)wait;
+    if ((flags & 3) || spu + n > SPU_SIZE)
+        return 0;
+    drain();
+    while (done < n) {
+        unsigned int k = n - done > 2048 ? 2048 : n - done, j;
+        if (dw2_disc_read(base + (unsigned int)sector + done / 2048, 1, tmp))
+            break;
+        for (j = 0; j < k; j++)
+            spu_ram[spu + done + j] = tmp[j];
+        done += k;
+    }
+    return 0;
+}
+
+/* kesSndHSynLoad(wait, port, BD's SPU address, HD's IOP address, 0, port volume, voices) */
+int kesSndHSynLoad(int wait, int port, unsigned int bd, unsigned int hd, int c, int volume, int nvoices)
+{
+    snd_port *p = &ports[port & 15];
+    (void)wait; (void)c;
+    drain();
+    p->bd = bd;
+    p->hd = hd;
+    p->volume = volume & 0xff;
+    p->voices = nvoices & 0xff;
+    p->loaded = iop_at(hd) != 0;
+    return 0;
+}
+
 /* ---------------------------------------------------------------- output */
 
 void dw2_audio_render(short *out, int frames)
@@ -251,6 +650,7 @@ void dw2_audio_render(short *out, int frames)
         for (f = 0; f < n * 2; f++)
             mix[f] = 0;
         mix_bgm(mix, n);
+        mix_voices(mix, n);
         for (f = 0; f < n * 2; f++) {
             int s = mix[f];
             out[done * 2 + f] = (short)(s > 32767 ? 32767 : s < -32768 ? -32768 : s);
@@ -275,7 +675,10 @@ void dw2_audio_tick(void)
                 'd', 'a', 't', 'a', 0xdb, 0xff, 0xff, 0x7f };
             wav_fd = open(p, 0x241, 0644);
             if (wav_fd >= 0)
+            {
                 write(wav_fd, hdr, 44);
+                output_on = 1;
+            }
         }
     }
     if (wav_fd < 0)
@@ -290,6 +693,7 @@ int koeiAdsInit(int arg)
     (void)arg;
     if (!started && dw2_host && dw2_host->version >= 2 && dw2_host->audio_start) {
         started = 1;
+        output_on = 1;
         dw2_host->audio_start(OUT_RATE, dw2_audio_render);
     }
     return 0;

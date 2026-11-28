@@ -30,8 +30,10 @@ VU_RELOCATE = 0x01f50000                  # so they end below 0x02000000; the ga
 # Frame pointers and no sibling calls: an ABI shim reads the calling function's own arguments from its frame
 # where the EE code forwards argument registers without naming them (abi_shims.forward_map), and backtraces
 # walk through game code.
+# -fkeep-static-functions: a ledger function whose source writes it `static` and calls it from no other function
+# of the file (045_msnd's LoadBankData) is still the function other units call; it is made global in stage 2.
 PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections',
-            '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls'] + PC_FP
+            '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls', '-fkeep-static-functions'] + PC_FP
 
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
 # writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
@@ -329,8 +331,12 @@ def stage2(built, a, out):
                 (localize if final in owned_funcs or n.startswith('_Z') else weaken).append(final)
             elif t == 'OBJECT':
                 weaken.append(final)
-        objcopy(obj, ren)
+        # A ledger function written `static` in its source (045_msnd's LoadBankData, called from LoadBankSet) is a
+        # local symbol: the PS2 link places it by address, but other PC objects can only bind to a global one.
+        glob = sorted({ren[n] for n, bind, t, d in syms if d and bind == 'LOCAL' and t == 'FUNC' and ren.get(n) in mine})
+        objcopy(obj, ren, globalize=glob)
         objcopy(obj, {}, localize=localize, weaken=weaken)
+        stats['static ledger functions made global'] += len(glob)
         b['ren'] = ren
         stats['references renamed'] += len(ren)
         stats['helpers localized'] += len(localize)
