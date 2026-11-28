@@ -228,6 +228,12 @@ def compare(d, c):
             kinds.add('words')
         elif a[0] == 'i' and b[0] in 'ip' and width(a) > width(b):
             kinds.add('widen')
+    # i386 returns a float on the x87 register stack. A caller that declared the function void or integer never
+    # pops it, and eight such calls later every float return overflows the stack and reads back as the default
+    # NaN; a caller that expects a float from a void or integer function pops an empty stack. On the EE both are
+    # harmless ($f0 is simply ignored or stale), and matched declarations do disagree this way.
+    if (dret[0] == 'f') != (cret[0] == 'f'):
+        kinds.add('ret')
     if cret != 'v' and cret != dret and dret != 'v':   # a void callee leaves garbage on the EE too
         if (cret[0] == 's') != (dret[0] == 's') or ee_class(cret) != ee_class(dret):
             kinds.add('ret')

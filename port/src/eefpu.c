@@ -171,6 +171,32 @@ void dw2_ee_fpe(int sig, void *info, void *context)
             goto unknown;
         }
         break;
+    case 0x2e: case 0x2f: {                    /* (u)comiss / (u)comisd: a NaN operand reads as the largest value */
+        double a, b;
+        u32 fl = g[16] & ~0x8d5u;               /* EFLAGS: clear OF SF ZF AF PF CF */
+        static int noted;
+        if (pfx == 0x66) {
+            a = *(double *)(xmm + reg * 16);
+            b = md == 3 ? *(double *)(xmm + rm * 16) : *(const double *)addr;
+        } else {
+            a = *(float *)(xmm + reg * 16);
+            b = md == 3 ? *(float *)(xmm + rm * 16) : *(const float *)addr;
+        }
+        if (a != a) a = F_MAX;
+        if (b != b) b = F_MAX;
+        if (a < b) fl |= 1u;                    /* CF */
+        else if (a == b) fl |= 0x40u;           /* ZF */
+        g[16] = fl;
+        if (!noted++) {
+            char line[12];
+            static const char hx[] = "0123456789abcdef";
+            int k;
+            for (k = 0; k < 8; k++) line[k] = hx[((u32)ip >> (28 - 4 * k)) & 15];
+            line[8] = 0;
+            dw2_log("ee fpu: NaN compared (first at; the NaN came from elsewhere) ", line);
+        }
+        break;
+    }
     case 0x5b:                                  /* cvttps2dq (F3) / cvtps2dq (66): four saturating conversions */
         if (pfx != 0xf3 && pfx != 0x66)
             goto unknown;

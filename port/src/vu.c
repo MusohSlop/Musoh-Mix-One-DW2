@@ -33,6 +33,15 @@ void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int siz
 extern unsigned int dw2_gs_stats[8], dw2_gs_path, dw2_gs_path_info;
 float sqrtf(float);
 float sinf(float);
+double sin(double);
+double cos(double);
+double atan2(double, double);
+int snprintf(char *out, unsigned int size, const char *format, ...);
+int backtrace(void **frames, int size);
+void backtrace_symbols_fd(void *const *frames, int size, int fd);
+static void vu0_report_caller(void);
+void dw2_nanstep_pause(void);
+void dw2_nanstep_resume(void);
 float atanf(float);
 float expf(float);
 
@@ -48,6 +57,7 @@ typedef struct vu {
     u32 pc;                  /* byte address of the next pair */
     float qpend, ppend;
     int qwait, pwait;
+    u32 qstat;               /* the pending divide's status bits (I 0x10, D 0x20 and their sticky bits) */
 } vu;
 
 static u8 vu1_mem[16384], vu1_micro[16384], vu0_micro[4096];
@@ -101,7 +111,14 @@ static void set_vi(vu *v, int r, u32 val)
         v->vi[r] = val & 0xffffu;
 }
 
-static void commit_q(vu *v) { if (v->qwait) { v->vi[22] = dw2_fbits(v->qpend); v->qwait = 0; } }
+/* a finished DIV/SQRT/RSQRT: Q, and the status register's I and D bits (only these operations change them) */
+static void q_done(vu *v)
+{
+    v->vi[22] = dw2_fbits(v->qpend);
+    v->vi[16] = (v->vi[16] & ~0x30u) | v->qstat;
+}
+
+static void commit_q(vu *v) { if (v->qwait) { q_done(v); v->qwait = 0; } }
 static void commit_p(vu *v) { if (v->pwait) { v->vi[23] = dw2_fbits(v->ppend); v->pwait = 0; } }
 
 static float qreg(vu *v) { return dw2_bitsf(v->vi[22]); }
@@ -109,7 +126,7 @@ static float qreg(vu *v) { return dw2_bitsf(v->vi[22]); }
 /* MAC flags for a result written to the lanes in mask; status Z/S/U/O and their sticky bits */
 static void set_flags(vu *v, const float *r, int mask)
 {
-    u32 mac = 0, st = v->vi[16] & 0xfc0u;
+    u32 mac = 0, st = v->vi[16] & 0xff0u;       /* I and D stay: they belong to the divide unit */
     int lane;
     for (lane = 0; lane < 4; lane++) {
         int bit = 3 - lane;
@@ -354,9 +371,26 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
             case 0x38: case 0x39: case 0x3a: {          /* DIV, SQRT, RSQRT */
                 double a = dw2_vu_in(vf(v, is, fsf)), b = dw2_vu_in(vf(v, it, ftf)), r;
                 commit_q(v);
-                if (s == 0x38) r = b == 0 ? (((dw2_fbits(vf(v, is, fsf)) ^ dw2_fbits(vf(v, it, ftf))) & 0x80000000u) ? -3.4028234663852886e38 : 3.4028234663852886e38) : a / b;
-                else if (s == 0x39) r = sqrtf((float)(b < 0 ? -b : b));
-                else { double sq = sqrtf((float)(b < 0 ? -b : b)); r = sq == 0 ? 3.4028234663852886e38 : a / sq; }
+                {   /* the divide unit's status: I (invalid: 0/0, root of a negative) 0x10, D (x/0) 0x20, with
+                       their sticky bits 0x400 and 0x800; programs test them (the resident ATAN2 returns 0 for
+                       atan2(0, 0) on I) */
+                    int neg = ((dw2_fbits(vf(v, is, fsf)) ^ dw2_fbits(vf(v, it, ftf))) & 0x80000000u) != 0;
+                    double big = neg ? -3.4028234663852886e38 : 3.4028234663852886e38;
+                    v->qstat = 0;
+                    if (s == 0x38) {
+                        if (b == 0) { v->qstat = a == 0 ? 0x410 : 0x820; r = big; }
+                        else r = a / b;
+                    } else if (s == 0x39) {
+                        if (b < 0) v->qstat = 0x410;
+                        r = sqrtf((float)(b < 0 ? -b : b));
+                    } else if (b == 0) {
+                        v->qstat = a == 0 ? 0xc30 : 0x820;
+                        r = a == 0 ? (neg ? -0.0 : 0.0) : big;
+                    } else {
+                        if (b < 0) v->qstat = 0x410;
+                        r = a / sqrtf((float)(b < 0 ? -b : b));
+                    }
+                }
                 v->qpend = dw2_vu_out(r);
                 v->qwait = s == 0x3a ? 13 : 7;
                 return -1;
@@ -503,7 +537,7 @@ static void vu_run(vu *v, u32 start)
         wr uw, lw;
         long target = -1;
         int stop = 0;
-        if (v->qwait && --v->qwait == 0) { v->vi[22] = dw2_fbits(v->qpend); }
+        if (v->qwait && --v->qwait == 0) { q_done(v); }
         if (v->pwait && --v->pwait == 0) { v->vi[23] = dw2_fbits(v->ppend); }
         upper(v, hi, &uw);
         lw.kind = 0;
@@ -542,11 +576,15 @@ static void vu_run(vu *v, u32 start)
             for (d = 12; d >= 0; d -= 4) line[k++] = hx[(v->pc >> d) & 15];
             line[k] = 0;
             dw2_log("vu: program did not end (unit, start, pc): ", line);
+            if (v->unit == 0)
+                vu0_report_caller();
         }
     }
 }
 
 /* ---------------------------------------------------------------- VU0 (VCALLMS from game code) */
+
+static void vu_run(vu *v, u32 start);
 
 static void vu0_init(void)
 {
@@ -562,14 +600,147 @@ static void vu0_init(void)
     VU0.unit = 0;
 }
 
+/* DW2_VU0TEST=1: at the first VCALLMS, run the resident routines on known inputs and print the results beside
+   libm's (the registers are restored afterwards). */
+static void vu0_selftest(void)
+{
+    static const float angs[] = { 0.0f, 0.1f, 0.5f, 1.0f, 1.5f, 1.6f, 2.0f, 3.0f, 3.2f, 4.0f, 4.8f, 5.0f, 6.2f,
+                                  6.3f, 7.0f, 10.0f, 100.0f, -0.1f, -0.5f, -1.0f, -1.6f, -2.0f, -3.0f, -3.2f,
+                                  -4.0f, -4.8f, -5.0f, -6.3f, -7.0f, -10.0f, -100.0f };
+    static const float yx[][2] = { { 0, 1 }, { 1, 1 }, { 1, 0 }, { 1, -1 }, { 0, -1 }, { -1, -1 }, { -1, 0 },
+                                   { -1, 1 }, { 0.5f, 2 }, { 2, 0.5f }, { -300, 4 }, { 4, -300 }, { 0, 0 },
+                                   { 1e-3f, 1e3f }, { 1e3f, 1e-3f } };
+    static dw2_vu0_state save;
+    char line[256];
+    unsigned int i, j, e;
+    save = dw2_vu0;
+    for (i = 21; i < 32; i++) {
+        snprintf(line, sizeof line, "vf%u = %g %g %g %g", i, (double)dw2_vu0.vf[i].f[0], (double)dw2_vu0.vf[i].f[1],
+                 (double)dw2_vu0.vf[i].f[2], (double)dw2_vu0.vf[i].f[3]);
+        dw2_log("vu0 test: ", line);
+    }
+    for (i = 0; i < sizeof angs / sizeof angs[0]; i++) {
+        float a = angs[i], sn, cs, s2, c2;
+        dw2_vu0.vf[1].f[0] = a; vu_run(&VU0, 0x00); sn = dw2_vu0.vf[1].f[0];
+        dw2_vu0.vf[1].f[0] = a; vu_run(&VU0, 0x10); cs = dw2_vu0.vf[1].f[0];
+        dw2_vu0.vf[1].f[0] = a; vu_run(&VU0, 0x20); s2 = dw2_vu0.vf[1].f[0]; c2 = dw2_vu0.vf[2].f[0];
+        snprintf(line, sizeof line, "a=%g sin %g (%g) cos %g (%g) sincos %g %g%s", (double)a, (double)sn, sin(a),
+                 (double)cs, cos(a), (double)s2, (double)c2,
+                 (sn - sin(a) > 0.01 || sn - sin(a) < -0.01 || cs - cos(a) > 0.01 || cs - cos(a) < -0.01 ||
+                  s2 - sin(a) > 0.01 || s2 - sin(a) < -0.01 || c2 - cos(a) > 0.01 || c2 - cos(a) < -0.01)
+                 ? "  WRONG" : "");
+        dw2_log("vu0 test: ", line);
+    }
+    for (i = 0; i < sizeof yx / sizeof yx[0]; i++) {
+        float r;
+        dw2_vu0.vf[1].f[0] = yx[i][0]; dw2_vu0.vf[2].f[0] = yx[i][1];
+        vu_run(&VU0, 0x30); r = dw2_vu0.vf[1].f[0];
+        snprintf(line, sizeof line, "atan2(%g, %g) = %g (%g)%s", (double)yx[i][0], (double)yx[i][1], (double)r,
+                 atan2(yx[i][0], yx[i][1]),
+                 (r - atan2(yx[i][0], yx[i][1]) > 0.01 || r - atan2(yx[i][0], yx[i][1]) < -0.01) ? "  WRONG" : "");
+        dw2_log("vu0 test: ", line);
+    }
+    for (e = 0x40; e <= 0x80; e += 0x10) {
+        for (j = 0; j < 4; j++)
+            for (i = 0; i < 4; i++)
+                dw2_vu0.vf[16 + j].f[i] = i == j ? 1.0f : 0.0f;
+        dw2_vu0.vf[1].f[0] = 0.3f; dw2_vu0.vf[1].f[1] = -0.5f; dw2_vu0.vf[1].f[2] = 2.0f; dw2_vu0.vf[1].f[3] = 0.0f;
+        dw2_vu0.vf[2].f[0] = 10.0f; dw2_vu0.vf[2].f[1] = 20.0f; dw2_vu0.vf[2].f[2] = 30.0f; dw2_vu0.vf[2].f[3] = 1.0f;
+        vu_run(&VU0, e);
+        for (j = 0; j < 4; j++) {
+            snprintf(line, sizeof line, "entry %02x row %u: %g %g %g %g", e, j, (double)dw2_vu0.vf[16 + j].f[0],
+                     (double)dw2_vu0.vf[16 + j].f[1], (double)dw2_vu0.vf[16 + j].f[2], (double)dw2_vu0.vf[16 + j].f[3]);
+            dw2_log("vu0 test: ", line);
+        }
+    }
+    dw2_vu0 = save;
+}
+
+static dw2_qword vu0_in1, vu0_in2;
+static unsigned int vu0_entry;
+
+/* a VU0 routine that did not end: its inputs and who called it */
+static void vu0_report_caller(void)
+{
+    void *frames[24];
+    char line[160];
+    int n = backtrace(frames, 24);
+    snprintf(line, sizeof line, "entry %02x vf1 %08x %08x %08x %08x vf2 %08x %08x %08x %08x", vu0_entry,
+             vu0_in1.u[0], vu0_in1.u[1], vu0_in1.u[2], vu0_in1.u[3], vu0_in2.u[0], vu0_in2.u[1], vu0_in2.u[2],
+             vu0_in2.u[3]);
+    dw2_log("vu0: ", line);
+    backtrace_symbols_fd(frames, n, 2);
+}
+
+/* The x87 register stack must be empty wherever game code calls out (it computes in SSE; the x87 unit only
+   carries float return values). A function that returns a float to a caller that declared it void or int
+   leaves one register in use per call; after eight, every float return overflows the stack and reads back as
+   the default NaN (0xffc00000). DW2_X87=1 reports each change of the depth seen at a VCALLMS, with the caller. */
+static int x87_depth(void)
+{
+    struct { unsigned int cw, sw, tw, a, b, c, d; } env;
+    int n = 0, k;
+    __asm__ volatile("fnstenv %0\n\tfldenv %0" : "+m"(env));
+    for (k = 0; k < 8; k++)
+        if (((env.tw >> (2 * k)) & 3) != 3)
+            n++;
+    return n;
+}
+
+static void x87_watch(void)
+{
+    static int on = -1, last, said;
+    int d;
+    if (on < 0)
+        on = getenv("DW2_X87") != 0;
+    if (!on || said > 40)
+        return;
+    d = x87_depth();
+    if (d != last) {
+        void *frames[24];
+        char line[64];
+        int n = backtrace(frames, 24);
+        snprintf(line, sizeof line, "%d (was %d), blank %u", d, last, dw2_vblanks());
+        dw2_log("x87: registers in use at a VCALLMS: ", line);
+        backtrace_symbols_fd(frames, n, 2);
+        last = d;
+        said++;
+    }
+}
+
 void dw2_vu0_callms(unsigned int address)
 {
+    static int tested;
     vu0_init();
+    x87_watch();
+    if (!tested) {
+        tested = 1;
+        if (getenv("DW2_VU0TEST"))
+            vu0_selftest();
+    }
+    vu0_in1 = dw2_vu0.vf[1];
+    vu0_in2 = dw2_vu0.vf[2];
+    vu0_entry = address;
+    {   /* a NaN/Inf pattern handed to a resident routine: report the first few (the routine never ends on one) */
+        static int said;
+        if (said < 6 && address <= 0x80 && (((vu0_in1.u[0] & 0x7f800000u) == 0x7f800000u) ||
+                                            (address >= 0x40 && address <= 0x50 &&
+                                             (((vu0_in1.u[1] & 0x7f800000u) == 0x7f800000u) ||
+                                              ((vu0_in1.u[2] & 0x7f800000u) == 0x7f800000u))))) {
+            char line[40];
+            said++;
+            snprintf(line, sizeof line, "blank %u", dw2_vblanks());
+            dw2_log("vu0: NaN input, ", line);
+            vu0_report_caller();
+        }
+    }
     trace("callms", 0, address, 0);
+    dw2_nanstep_pause();
     VU0.qwait = VU0.pwait = 0;
     vu_run(&VU0, address);          /* the macros pass vcallms's operand as written: a byte address */
     commit_q(&VU0);
     commit_p(&VU0);
+    dw2_nanstep_resume();
 }
 
 /* ---------------------------------------------------------------- VIF */
@@ -695,7 +866,7 @@ static void run_program(vif *x, u32 start, int cont)
             }
         }
         if (want >= 0 && x->unit == 1 && !cont && (int)(start * 8) == want && (int)dw2_vblanks() > after && done < 3) {
-            static const int rows[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+            static const int rows[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 97, 98, 99 };
             static const char hx[] = "0123456789abcdef";
             int r, i, d, k;
             done++;

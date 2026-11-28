@@ -12,6 +12,9 @@
      * The clip tests use the VU sticky zero and sign flags: a difference <= 0 counts as outside.
      * FTOI conversions truncate and saturate like the VU (C casts are undefined out of range). */
 
+/* scalar code only: vectorized loops compare NaN lanes before the checks and trap (eefpu.c) */
+#pragma GCC optimize("no-tree-vectorize")
+
 typedef float vec[4];
 typedef int ivec[4];
 
