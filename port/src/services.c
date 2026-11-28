@@ -121,11 +121,20 @@ int giKoeiAdsStatus;
 #define SND0(name) int name() { return 0; }
 SND0(kesSndInit) SND0(kesSndProcessBatch) SND0(kesSndSdProcBatch) SND0(kesSndGetRemoteStatus)
 SND0(kesSndHSynAllSoundOff) SND0(kesSndHSynChNoteOff) SND0(kesSndHSynChNoteOn) SND0(kesSndHSynChProgram)
-SND0(kesSndHSynChVolume) SND0(kesSndHSynGetChStat) SND0(kesSndHSynReserveVoice) SND0(kesSndHSynSetEffectAttr)
+SND0(kesSndHSynChVolume) SND0(kesSndHSynReserveVoice) SND0(kesSndHSynSetEffectAttr)
 SND0(kesSndHSynSetOutputMode) SND0(kesSndHSynSetVolume)
 SND0(koeiAdsInit) SND0(koeiAdsAlloc) SND0(koeiAdsFree) SND0(koeiAdsDefChannel) SND0(koeiAdsGetRemoteStatus)
 SND0(koeiAdsGetStatus) SND0(koeiAdsLock) SND0(koeiAdsUnlock) SND0(koeiAdsPlay) SND0(koeiAdsSetLoop)
 SND0(koeiAdsSetVolume) SND0(koeiAdsStop)
+/* A channel's status (16 bytes): nothing is playing. The caller reads the first byte; character select waits
+   on it for the chosen officer's voice line to end. */
+int kesSndHSynGetChStat(int wait, int port, void *stat)
+{
+    (void)wait; (void)port;
+    if (stat)
+        __builtin_memset(stat, 0, 16);
+    return 0;
+}
 int koeiPlayMovie() { return 0; }
 
 /* ---------------------------------------------------------------- libgcc soft-float helpers (fp-bit.c) */

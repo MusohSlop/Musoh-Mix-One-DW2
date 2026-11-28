@@ -18,6 +18,9 @@ char *getenv(const char *name);
 void dw2_log(const char *a, const char *b);
 void dw2_crash_report(int sig, void *info, void *context);
 void dw2_fpu_mode(void);
+int snprintf(char *out, unsigned int size, const char *format, ...);
+void backtrace_symbols_fd(void *const *frames, int size, int fd);
+extern char __executable_start[], etext[];
 
 typedef unsigned int u32;
 typedef unsigned char u8;
@@ -185,18 +188,36 @@ void dw2_ee_fpe(int sig, void *info, void *context)
             a = *(float *)(xmm + reg * 16);
             b = md == 3 ? *(float *)(xmm + rm * 16) : *(const float *)addr;
         }
-        if (a != a) a = F_MAX;
-        if (b != b) b = F_MAX;
-        if (a < b) fl |= 1u;                    /* CF */
-        else if (a == b) fl |= 0x40u;           /* ZF */
-        g[16] = fl;
-        if (!noted++) {
-            char line[12];
-            static const char hx[] = "0123456789abcdef";
-            int k;
-            for (k = 0; k < 8; k++) line[k] = hx[((u32)ip >> (28 - 4 * k)) & 15];
-            line[8] = 0;
-            dw2_log("ee fpu: NaN compared (first at; the NaN came from elsewhere) ", line);
+        {   /* a NaN pattern is a number to the EE: the largest magnitude, with the pattern's sign */
+            u32 abits = *(u32 *)(xmm + reg * 16 + (pfx == 0x66 ? 4 : 0));
+            u32 bbits = md == 3 ? *(u32 *)(xmm + rm * 16 + (pfx == 0x66 ? 4 : 0))
+                                : *(const u32 *)(addr + (pfx == 0x66 ? 4 : 0));
+            if (a != a) a = (abits & 0x80000000u) ? -F_MAX : F_MAX;
+            if (b != b) b = (bbits & 0x80000000u) ? -F_MAX : F_MAX;
+            if (a < b) fl |= 1u;                /* CF */
+            else if (a == b) fl |= 0x40u;       /* ZF */
+            g[16] = fl;
+            if (noted < 8) {                    /* the first few places, with the callers on the stack */
+                static u32 seen[8];
+                int k;
+                for (k = 0; k < noted; k++)
+                    if (seen[k] == (u32)ip)
+                        break;
+                if (k == noted) {
+                    char line[64];
+                    void *frames[8];
+                    u32 *sp = (u32 *)g[7], lo = (u32)__executable_start, hi = (u32)etext;
+                    int m = 0, i;
+                    seen[noted++] = (u32)ip;
+                    snprintf(line, sizeof line, "%08x operands %08x %08x", (u32)ip, abits, bbits);
+                    dw2_log("ee fpu: NaN compared (it came from elsewhere) at ", line);
+                    frames[m++] = (void *)ip;
+                    for (i = 0; i < 200 && m < 8; i++)
+                        if (sp[i] >= lo && sp[i] < hi)
+                            frames[m++] = (void *)sp[i];
+                    backtrace_symbols_fd(frames, m, 2);
+                }
+            }
         }
         break;
     }

@@ -278,10 +278,37 @@ Float semantics: the EE FPU and the VUs never produce Inf or NaN (x/0 is the lar
 SSE instruction that would leave the finite range and writes the EE's result; `vu0lib.c` and `mathfix.c` keep
 libvu0 and libm results finite. Without it a zero light vector or 320/tan(0) put NaN into every matrix
 (character select black, battle geometry collapsed). `DW2_FPE=1` reports the first such instruction instead.
-Open: the battle's 3D world (terrain and units) is not drawn; character select shows black; small panel
-text in the briefing is garbled; the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the
-software path is slow in VU1-heavy scenes. Headless test input: `DW2_PAD="900:start,..."` (vertical blank:
-button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`, `DW2_WATCHDOG`.
+**3D models (2026-11-28).** Character select draws its officers lit and textured. Four separate causes, each
+found by measurement rather than by reading the renderer:
+
+* *x87 stack leak.* i386 returns a float on the x87 register stack. `043_miyalist.h` declares
+  `sheetRotTransPers` void; the function returns float. On the EE that is harmless. On the PC each call left a
+  register in use, and after eight every float return in the program read back as the default NaN
+  (0xffc00000): rotation angles, the field of view, light vectors. `abi_shims.py` now shims any call pair
+  where exactly one side returns a float (one pair in the game). `DW2_X87=1` reports the x87 depth at every
+  VCALLMS; `DW2_NANSTEP`/`DW2_NANSTEP_FN` single-step the game thread and name the instruction that first
+  leaves a NaN in a register.
+* *VU divide flags.* The resident VU0 `ATAN2` tests the status register's I and D bits after its DIV to return
+  0 for atan2(0, 0). The interpreter did not set them, so it returned 2.67e38, and `SIN`/`COS` reduce their
+  argument by 2 pi in a loop that never ends on such a value. DIV, SQRT and RSQRT now set I and D (with Q, after
+  the latency) in micro and macro mode. `DW2_VU0TEST=1` runs the resident routines against libm.
+* *VU1 registers in VU0's address space.* VU0 data addresses 0x4000-0x43ff are VU1's registers. The game
+  turns fog off for the model program by storing (0, 0, 255, 0) to quadword 1054 (VU1's VF30) from the EE
+  (`SetFogOff`, `init_charsel`). The store wrapped into VU0's 4 KB, so every model was drawn as the fog colour.
+* *Sound status.* `kesSndHSynGetChStat` was a stub that returned success without filling the status, so
+  character select waited for ever for the officer's voice line (it reads the first status byte).
+
+Speed, same scene (nine skinned models): about 1 frame a second before, 33 after. The decoded-texture cache
+keys an entry by the CLUT entries it reads instead of emptying itself at every CLUT change; the thread
+hand-offs spin before they sleep; the VU interpreter runs FMAC operations on four lanes with SSE and works
+flags out only when a program reads them. The frame log's `times:` line shows where a frame's time goes;
+VU1 is what limits this scene now (23 ms a frame). Frame captures are taken when the game turns its drawing
+to the other display buffer, so they show a finished frame.
+
+Open: small panel text in the briefing is garbled; the attract opening needs the C++ ABI work (`cxx_abi.md`,
+option A); VU1-heavy scenes are below full speed. Headless test input: `DW2_PAD="900:start,..."` (vertical
+blank: button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
+`DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_X87`, `DW2_NANSTEP`, `DW2_VU0TEST`.
 
 ### Phase 6. Sound and movies
 

@@ -805,7 +805,8 @@ static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx 
             pixel(c, attr, x, y, (u32)p1.z, col, (u32)p1.f);
         }
     }
-    dw2_gs_stats[0]++;
+    if (band_k == 0)
+        dw2_gs_stats[0]++;                   /* once, not once per raster thread */
 }
 
 static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb, const struct vtx *vc)
@@ -909,7 +910,8 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
             }
         }
     }
-    dw2_gs_stats[0]++;
+    if (band_k == 0)
+        dw2_gs_stats[0]++;                   /* once, not once per raster thread */
 }
 
 static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb)
@@ -930,7 +932,8 @@ static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *
         if (ROW_MINE((int)(a.y + dy * t)))
             pixel(c, attr, (int)(a.x + dx * t), (int)(a.y + dy * t), (u32)(a.z + (b.z - a.z) * t), col, (u32)a.f);
     }
-    dw2_gs_stats[0]++;
+    if (band_k == 0)
+        dw2_gs_stats[0]++;                   /* once, not once per raster thread */
 }
 
 /* a vertex arrives; kick draws when the primitive is complete */
@@ -1122,6 +1125,7 @@ static int gs_submit(int type, u64 attr, ctx *c)
     return 1;
 }
 
+static void frame_switch(u32 was, u32 now);
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
     u64 attr = prim_attr();
@@ -1302,7 +1306,13 @@ static void reg_write(int r, u64 v)
     case 0x47: case 0x48: gs.c[r - 0x47].test = v; break;
     case 0x49: gs.pabe = v; break;
     case 0x4a: case 0x4b: gs.c[r - 0x4a].fba = v; break;
-    case 0x4c: case 0x4d: gs.c[r - 0x4c].frame = v; break;
+    case 0x4c: case 0x4d: {
+        u32 was = bits(gs.c[r - 0x4c].frame, 0, 9), now = bits(v, 0, 9);
+        gs.c[r - 0x4c].frame = v;
+        if (was != now)
+            frame_switch(was, now);
+        break;
+    }
     case 0x4e: case 0x4f: gs.c[r - 0x4e].zbuf = v; break;
     case 0x50: gs.bitbltbuf = v; break;
     case 0x51: gs.trxpos = v; break;
@@ -1616,7 +1626,67 @@ void dw2_gs_vsync(void)
         frame_request = 1;
 }
 
+/* A frame is complete when the game turns its drawing to the other display buffer, in the order of the GIF
+   stream. The display registers are written straight to the hardware, ahead of the drawing still queued here, so
+   a capture taken when they change can show a buffer that is only cleared. frame_switch notes the buffer the
+   drawing just left; a requested capture is taken from it there. A scene that never switches buffers is captured
+   from the display registers after a short wait. */
+static u32 shown[4];                        /* frame buffer bases the display has pointed at, + 1 */
+static long long request_since;
+static void frame_dump(int done_fbp);
+
+static void note_shown(void)
+{
+    u64 pmode = DW2_REG64(0x12000000u);
+    u32 f = bits(DW2_REG64(0x12000000u + ((pmode & 2) ? 0x90 : 0x70)), 0, 9) + 1;
+    static int next;
+    int i;
+    for (i = 0; i < 4; i++)
+        if (shown[i] == f)
+            return;
+    shown[next] = f;
+    next = (next + 1) & 3;
+}
+
+static int is_shown(u32 fbp)
+{
+    int i;
+    for (i = 0; i < 4; i++)
+        if (shown[i] == fbp + 1)
+            return 1;
+    return 0;
+}
+
+static void frame_switch(u32 was, u32 now)
+{
+    if (!frame_request)
+        return;
+    note_shown();
+    if (!is_shown(was) || !is_shown(now))
+        return;                             /* an off-screen buffer (a render target) */
+    frame_request = 0;
+    request_since = 0;
+    frame_dump((int)was);
+}
+
 void dw2_gs_poll(void)
+{
+    if (!frame_request)
+        return;
+    note_shown();
+    if (!request_since) {
+        request_since = dw2_now_us();
+        return;
+    }
+    if (dw2_now_us() - request_since < 150000)
+        return;
+    frame_request = 0;
+    request_since = 0;
+    frame_dump(-1);
+}
+
+/* write the display as a PNG: the buffer done_fbp (in 2048-pixel units), or the one the display registers name */
+static void frame_dump(int done_fbp)
 {
     static u8 *rgb;
     u64 pmode, fb, disp;
@@ -1624,9 +1694,6 @@ void dw2_gs_poll(void)
     u32 fbp, fbw, psm, dbx, dby;
     char path[512];
     const char *dir;
-    if (!frame_request)
-        return;
-    frame_request = 0;
     gs_sync();
     if (!vram)
         make_columns();
@@ -1636,7 +1703,7 @@ void dw2_gs_poll(void)
     circuit = (pmode & 2) ? 2 : 1;
     fb = DW2_REG64(0x12000000u + (circuit == 2 ? 0x90 : 0x70));
     disp = DW2_REG64(0x12000000u + (circuit == 2 ? 0xa0 : 0x80));
-    fbp = bits(fb, 0, 9) * 32; fbw = bits(fb, 9, 6); psm = bits(fb, 15, 5);
+    fbp = (done_fbp >= 0 ? (u32)done_fbp : bits(fb, 0, 9)) * 32; fbw = bits(fb, 9, 6); psm = bits(fb, 15, 5);
     dbx = bits(fb, 32, 11); dby = bits(fb, 43, 11);
     magh = bits(disp, 23, 4) + 1;
     w = (int)(bits(disp, 32, 12) + 1) / magh;
