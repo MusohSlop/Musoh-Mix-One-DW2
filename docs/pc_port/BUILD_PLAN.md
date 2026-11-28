@@ -273,6 +273,11 @@ on the build guest (`port/src/gs.c` software GS on its own thread, `port/src/vu.
 front ends; frames dumped with `DW2_FRAMES`). Verified by eye from dumps: title screen, PUSH START, the 3D
 crystal mode menu, Musou Mode, the briefing for the Yellow Turban Rebellion (3D map, army markers, story
 text, menu), and the first battle with its full HUD (morale, minimap, messages, portrait, K.O. count).
+Float semantics: the EE FPU and the VUs never produce Inf or NaN (x/0 is the largest finite value, sqrt reads
+|x|, overflow clamps, float-to-int saturates). The PC build reproduces this: `port/src/eefpu.c` traps the rare
+SSE instruction that would leave the finite range and writes the EE's result; `vu0lib.c` and `mathfix.c` keep
+libvu0 and libm results finite. Without it a zero light vector or 320/tan(0) put NaN into every matrix
+(character select black, battle geometry collapsed). `DW2_FPE=1` reports the first such instruction instead.
 Open: the battle's 3D world (terrain and units) is not drawn; character select shows black; small panel
 text in the briefing is garbled; the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the
 software path is slow in VU1-heavy scenes. Headless test input: `DW2_PAD="900:start,..."` (vertical blank:
