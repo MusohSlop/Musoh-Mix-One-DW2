@@ -87,6 +87,29 @@ void dw2_crash_report(int sig, void *info, void *context)
     dw2_log("  fault address ", line);
     dw2_hex(line, eip);
     dw2_log("  eip ", line);
+    {   /* the general registers: eax ecx edx ebx esi edi ebp esp */
+        static const int order[8] = { 11, 10, 9, 8, 5, 4, 6, 7 };
+        char regs[80];
+        int k;
+        for (k = 0; k < 8; k++) {
+            dw2_hex(regs + 9 * k, g[order[k]]);
+            regs[9 * k + 8] = ' ';
+        }
+        regs[71] = 0;
+        dw2_log("  eax ecx edx ebx esi edi ebp esp ", regs);
+    }
+    if (g[6] > 0x1000 && !(g[6] & 3)) {   /* the faulting function's frame (game units keep frame pointers): its
+                                           return address and first six argument words */
+        const unsigned int *fp2 = (const unsigned int *)g[6];
+        char args[72];
+        int k;
+        for (k = 0; k < 7; k++) {
+            dw2_hex(args + 9 * k, fp2[1 + k]);
+            args[9 * k + 8] = ' ';
+        }
+        args[62] = 0;
+        dw2_log("  return address and arguments ", args);
+    }
     dw2_log("backtrace:", 0);
     backtrace_symbols_fd(frames, n, 2);
     /* the unwinder stops at a bad PC (a call through a null pointer): code addresses on the stack instead */

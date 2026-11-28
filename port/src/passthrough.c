@@ -3,7 +3,7 @@
    On the EE a function declared without parameters can still hand its own incoming $a0/$a1 to a callee that
    takes them, because nothing touched those registers in between. Some matched units rely on that (they were
    written to produce the original bytes): legacy slot_A36's `fade_proc(void)` calls `fade_set_alpha()` and
-   `run_frame(void)` calls `run_frame0()`. On the PC those arguments are gone. These definitions are the same
+   `run_frame(void)` calls `run_frame0()`; slot_A63's `ChargeOfView_Target(void)` calls `ChaseOfView`. On the PC those arguments are gone. These definitions are the same
    functions with the parameters spelled out (as src/game_c/015_fade/fade_proc.c already has fade_proc); pc_link
    weakens a game object's copy of any symbol port/ defines, so these win.
 
@@ -30,4 +30,16 @@ int fade_proc(void *pk, int id)
 void run_frame(void *p)
 {
     run_frame0(p);
+}
+
+/* legacy slot_A63: `ChargeOfView_Target(void)` calls `ChaseOfView(-220, 500, 700, 12)` and leaves the target and
+   direction pointers its caller passed (set_camera_player) in $a0/$a1. With 0 for both, the charge camera
+   dereferenced a null pointer on the first charge attack. */
+extern int ViewDebFlag;
+void ChaseOfView(float *target, float *dir, float off, float near, float far, float speed);
+
+void ChargeOfView_Target(float *target, float *dir)
+{
+    if (ViewDebFlag == 0)
+        ChaseOfView(target, dir, -220.0f, 500.0f, 700.0f, 12.0f);
 }

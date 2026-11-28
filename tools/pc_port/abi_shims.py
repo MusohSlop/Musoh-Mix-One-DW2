@@ -24,7 +24,7 @@ Needs a shim (`kinds` in the report):
 Unprototyped calls (`f()` in C) cannot be shimmed by signature; those whose definition takes a 64-bit, float or
 struct argument are listed as `unprototyped` for review.
 """
-import hashlib, re, subprocess
+import hashlib, os, re, subprocess
 
 TAG = re.compile(r'^ <(\d+)><([0-9a-f]+)>: Abbrev Number: (\d+)(?: \((\w+)\))?')
 ATTR = re.compile(r'^    <[0-9a-f]+>\s+(DW_AT_\w+)\s*: (.*)$')
@@ -277,12 +277,57 @@ def zero(c):
     return '(%s){0}' % ctype(c) if c[0] == 's' else '(%s)0' % ctype(c)
 
 
-def shim_name(target, csig):
-    h = hashlib.sha1(repr((target, csig)).encode()).hexdigest()[:8]
+def shim_name(target, csig, forward=None):
+    key = (target, csig, sorted(forward.items())) if forward else (target, csig)
+    h = hashlib.sha1(repr(key).encode()).hexdigest()[:8]
     return 'dw2_abi_%s_%s' % (re.sub(r'[^A-Za-z0-9_]', '_', target)[:60], h)
 
 
-def shim_code(target, dsig, csig, shim):
+def forward_map(dsig, csig, osig):
+    """{callee parameter index: stack word of the calling function's own arguments} for the parameters a call
+    does not pass but the calling function received in the same EE register.
+
+    On the EE a function can hand its incoming $a0.. or $f12.. to a callee without naming them: nothing touched
+    the registers in between. Matched units do this (`void ChargeOfView_Target(void)` calls
+    `ChaseOfView(-220, 500, 700, 12)`, whose first two parameters are the pointers set_camera_player passed to
+    ChargeOfView_Target). osig is the calling function as other units declare it, with the parameters its
+    definition leaves out; on i386 those callers pushed them, and the shim reads them from the calling function's
+    frame (game units are compiled with frame pointers and without sibling calls for this)."""
+    if not osig:
+        return {}
+    out = {}
+    ds, os_ = ee_slots(dsig[1]), ee_slots(osig[1])
+    for di, ci in arg_map(dsig, csig):
+        if ci is not None:
+            continue
+        k = ee_class(dsig[1][di])
+        n = ds[k].index(di)
+        if n >= len(os_[k]):
+            continue
+        oi = os_[k][n]
+        if words(osig[1][oi]) != 1 or words(dsig[1][di]) != 1:
+            continue
+        out[di] = sum(words(p) for p in osig[1][:oi])
+    return out
+
+
+def calling_functions(obj, symbol):
+    """Names of the functions in object file obj whose code calls symbol."""
+    r = subprocess.run(['objdump', '-dr', '--no-show-raw-insn', obj], capture_output=True, text=True,
+                       env=dict(os.environ, LC_ALL='C'))
+    found, cur = [], None
+    for line in r.stdout.splitlines():
+        m = re.match(r'^[0-9a-f]+ <(.+)>:$', line)
+        if m:
+            cur = m.group(1)
+            continue
+        m = re.search(r'R_386_(?:PC32|PLT32)\s+(\S+)', line)
+        if m and m.group(1) == symbol and cur and cur not in found:
+            found.append(cur)
+    return found
+
+
+def shim_code(target, dsig, csig, shim, forward=None):
     dret, dpar, dvar, _ = dsig
     cret, cpar, cvar, _ = csig
     k = shim[len('dw2_abi_'):]
@@ -293,7 +338,13 @@ def shim_code(target, dsig, csig, shim):
     params = ', '.join('%s a%d' % (ctype(p), i) for i, p in enumerate(cpar)) or 'void'
     args = []
     for di, ci in arg_map(dsig, csig):
-        args.append(convert('a%d' % ci, cpar[ci], dpar[di]) if ci is not None else zero(dpar[di]))
+        if ci is not None:
+            args.append(convert('a%d' % ci, cpar[ci], dpar[di]))
+        elif forward and di in forward:               # the calling function's own argument (forward_map)
+            word = '((unsigned int *)__builtin_frame_address(1))[%d]' % (2 + forward[di])
+            args.append('(*(float *)&%s)' % word if dpar[di] == 'f4' else '(%s)%s' % (ctype(dpar[di]), word))
+        else:
+            args.append(zero(dpar[di]))
     if dvar:
         args += ['a%d' % i for i in range(len(dpar), len(cpar))]
     call = 'dw2_t_%s(%s)' % (k, ', '.join(args))

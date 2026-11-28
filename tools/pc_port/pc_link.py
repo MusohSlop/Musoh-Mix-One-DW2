@@ -27,7 +27,11 @@ PC_FP = ['-msse2', '-mfpmath=sse']
 # emulated RAM, above the heap: port/src/ps2mem.c heap_hi, port/src/cdvd.c)
 VU_SECTIONS = (0x00300000, 0x00400000)
 VU_RELOCATE = 0x01f00000
-PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections'] + PC_FP
+# Frame pointers and no sibling calls: an ABI shim reads the calling function's own arguments from its frame
+# where the EE code forwards argument registers without naming them (abi_shims.forward_map), and backtraces
+# walk through game code.
+PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections',
+            '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls'] + PC_FP
 
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
 # writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
@@ -352,6 +356,17 @@ def abi_stage(built, a, out):
             defs[ren.get(n, n)][repr(sig)] += 1
     shims, report, kinds_count = {}, [], collections.Counter()
     classes = set()
+    # functions that other units declare with more parameters than their definition takes: they may forward
+    # those arguments to a callee in the EE's registers (abi_shims.forward_map)
+    over = {}
+    for b, (d, c) in zip(code, sigs):
+        ren = b.get('ren', {})
+        for n, csig in c.items():
+            final = ren.get(n, n)
+            if final in defs and csig[3]:
+                dsig = eval(defs[final].most_common(1)[0][0])
+                if len(csig[1]) > len(dsig[1]) and len(csig[1]) > len(over.get(final, (0, ()))[1]):
+                    over[final] = csig
     for b, (d, c) in zip(code, sigs):
         ren = b.get('ren', {})
         redirect = {}
@@ -373,9 +388,16 @@ def abi_stage(built, a, out):
             report.append(dict(kind=sorted(kinds), callee=final, unit=b['unit'], definition=dsig, caller=csig))
             if 'struct' in kinds:
                 continue
-            name = abi_shims.shim_name(final, csig)
+            forward = {}
+            if 'missing' in kinds:
+                maps = [m for m in (abi_shims.forward_map(dsig, csig, over.get(f))
+                                    for f in abi_shims.calling_functions(b['object'], final)) if m]
+                if maps and all(m == maps[0] for m in maps):
+                    forward = maps[0]
+                    report[-1]['forwarded'] = {str(k): v for k, v in forward.items()}
+            name = abi_shims.shim_name(final, csig, forward)
             if name not in shims:
-                shims[name] = abi_shims.shim_code(final, dsig, csig, name)
+                shims[name] = abi_shims.shim_code(final, dsig, csig, name, forward)
                 classes |= set(dsig[1]) | set(csig[1]) | {dsig[0], csig[0]}
             redirect[final] = name
         if redirect:
@@ -388,7 +410,8 @@ def abi_stage(built, a, out):
     (out / 'abi_shims.c').write_text('\n'.join(text) + '\n')
     (out / 'abi_report.json').write_text(json.dumps(report, indent=1) + '\n')
     so = out / 'abi_shims.o'
-    r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w'] + PC_FP + ['-c', str(out / 'abi_shims.c'), '-o', str(so)],
+    r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w', '-fno-omit-frame-pointer'] + PC_FP +
+                       ['-c', str(out / 'abi_shims.c'), '-o', str(so)],
                        capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError('shim compile failed: ' + r.stderr[-800:])
