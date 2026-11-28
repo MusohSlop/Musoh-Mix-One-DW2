@@ -26,6 +26,12 @@ unsigned int dw2_vblanks(void);
 char *getenv(const char *name);
 #include "dw2_host.h"
 
+/* rand and srand as the PS2 C library has them (src/library/330_rand, newlib): the same sequence for the same seed,
+   so AI decisions and effects follow the console (BUILD_PLAN 5.5). The host C library's rand differs. */
+static unsigned int dw2_rand_next = 1;
+void srand(unsigned int seed) { dw2_rand_next = seed; }
+int rand(void) { return (int)((dw2_rand_next = dw2_rand_next * 1103515245u + 12345u) & 0x7fffffffu); }
+
 /* the host's services (dw2_host.h): set by a host program before the image starts, null in the Linux build */
 dw2_host_api *dw2_host;
 #ifndef DW2_HOST_WINDOWS

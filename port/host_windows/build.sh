@@ -1,0 +1,46 @@
+#!/bin/sh
+# Build the Windows host (build guest, MinGW-w64 i686 cross compiler) and assemble the program folder:
+#   sh port/host_windows/build.sh OUT_DIR PC_LINK_DIR
+# PC_LINK_DIR is a tools/pc_port/pc_link.py --out directory; its dw2win.elf is the game image. OUT_DIR gets
+#   dw2.exe        the launcher (holds the PS2 address range, launcher.c)
+#   dw2host.dll    the host: loader, Linux C library, signals, window, pad
+#   dw2.elf        the game image
+# The user adds gamefiles\us\ with their own disc image (see port/host_windows/README.md).
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd)
+OUT=$1
+LINK=$2
+[ -n "$OUT" ] && [ -n "$LINK" ] || { echo "usage: build.sh OUT_DIR PC_LINK_DIR" >&2; exit 2; }
+[ -f "$LINK/dw2win.elf" ] || { echo "no $LINK/dw2win.elf (run tools/pc_port/pc_link.py first)" >&2; exit 2; }
+mkdir -p "$OUT"
+CC=i686-w64-mingw32-gcc
+CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -I$HERE -I$HERE/../include -fno-omit-frame-pointer
+        -msse2 -mfpmath=sse -mincoming-stack-boundary=2 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1"
+# the DLL at a fixed high address, outside every PS2 range the host maps
+$CC $CFLAGS -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c" "$HERE/signals.c" "$HERE/linux_abi.c" \
+    "$HERE/video.c" "$HERE/input.c" \
+    -Wl,--image-base,0x60000000 -Wl,--disable-dynamicbase -Wl,--out-implib,"$OUT/libdw2host.a" \
+    -static-libgcc -static -lwinmm -lgdi32 -luser32
+# the launcher: an ordinary Windows program at image base 0x00100000 whose 31 MB array covers the PS2 range
+(cd "$HERE" && i686-w64-mingw32-windres launcher.rc -O coff -o "$OUT/launcher.res.o")
+$CC -O2 -mwindows -o "$OUT/dw2.exe" "$HERE/launcher.c" "$OUT/launcher.res.o" -L"$OUT" -ldw2host \
+    -Wl,--image-base,0x00100000 -Wl,--disable-dynamicbase -Wl,--large-address-aware -Wl,--stack=0x100000 \
+    -static-libgcc
+# its image is unmapped at start (host_main.c): the C runtime's TLS callback must not run for later threads
+python3 - "$OUT/dw2.exe" <<'EOF'
+import struct, sys
+p = sys.argv[1]
+b = bytearray(open(p, 'rb').read())
+opt = struct.unpack_from('<I', b, 0x3c)[0] + 24
+assert struct.unpack_from('<H', b, opt)[0] == 0x10b        # PE32
+tls = opt + 96 + 9 * 8                                       # data directory 9: TLS
+struct.pack_into('<II', b, tls, 0, 0)
+open(p, 'wb').write(bytes(b))
+lo = struct.unpack_from('<I', b, opt + 28)[0]; size = struct.unpack_from('<I', b, opt + 56)[0]
+print('  dw2.exe image %08x-%08x, TLS directory removed' % (lo, lo + size))
+assert lo == 0x00100000 and lo + size >= 0x02000000
+EOF
+rm -f "$OUT/libdw2host.a" "$OUT/launcher.res.o"
+cp "$LINK/dw2win.elf" "$OUT/dw2.elf"
+i686-w64-mingw32-objdump -p "$OUT/dw2host.dll" | grep 'DLL Name' | sed 's/^/  dw2host.dll needs /'
+ls -l "$OUT"

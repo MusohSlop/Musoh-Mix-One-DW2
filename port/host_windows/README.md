@@ -1,0 +1,96 @@
+# DW2 PC port: Windows host
+
+The game image is the same program as the Linux PC build (`tools/pc_port/pc_link.py`), linked once more
+with `port/` compiled for this host (`dw2win.elf`). On Windows, `dw2.exe` and `dw2host.dll` load it and give it
+what it expects from Linux: the PS2 address space at its PS2 addresses, the C library names it imports,
+signals, threads, and a window and pad through `dw2_host.h`.
+
+## Build (build guest)
+
+```sh
+python3 tools/pc_port/pc_link.py --out /tmp/pc --evidence LINKRUN/build/link --region us --jobs 14
+sh port/host_windows/build.sh /tmp/win /tmp/pc
+```
+
+`LINKRUN` is a verified `tools/link_build.py --region us --data` run. The guest's MinGW-w64 i686 cross
+compiler builds the host. `/tmp/win` then holds the program folder:
+
+| File | What it is |
+|---|---|
+| `dw2.exe` | the launcher the user starts (`launcher.c`) |
+| `dw2host.dll` | the host (`host_main.c`, `linux_abi.c`, `signals.c`, `video.c`, `input.c`) |
+| `dw2.elf` | the game image |
+
+## Run
+
+Put your own copy of the US disc beside the program: `gamefiles\us\disc.bin` (the data track `.bin` with
+2352-byte sectors, or an `.iso`). If there is no `disc.bin`, the largest `.bin` or `.iso` in `gamefiles\us\` is
+used. `DW2_GAMEFILES` names another path. Nothing from the game is part of the program.
+
+`dw2.log` beside the program receives the port's and the host's messages. Started from a terminal, they also
+appear there.
+
+| Keyboard | PS2 pad |
+|---|---|
+| arrows | directional buttons |
+| W A S D | left stick |
+| J / K (or Space) / L / I | square / cross / circle / triangle |
+| Q / E | L1 / R1 |
+| 1 / 3 | L2 / R2 |
+| Enter / Backspace | start / select |
+| Z / C | L3 / R3 |
+| Alt+Enter or F11 | window or full screen |
+
+An XInput controller works as the first pad (with the keyboard); a second controller is the second pad.
+
+The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRACE`, ...; see
+`docs/pc_port/BUILD_PLAN.md`). The host adds `DW2_HOSTSTATUS=1`, which writes a line every 5 s with the
+vertical-blank count, signal delivery and where the game thread is, and `DW2_HOSTTRACE=1`, which lists the
+image's initialisers as they run.
+
+## How it works
+
+**Address space.** The image uses PS2 addresses as host addresses: main RAM at 0x00100000-0x02000000, its
+uncached mirrors at 0x20100000 and 0x30100000, the EE registers, VU memory, GS privileged registers and the
+scratchpad. In a 32-bit Windows process the kernel places the PEB, the TEBs, the first stacks, the process
+parameters and the first heaps at the lowest free addresses before any code runs, which is inside the RAM
+range. So `dw2.exe` is built at image base 0x00100000 with a 31 MB array that covers the range, and the kernel
+puts all of that above 0x02000000. `dw2host_run` then unmaps the launcher's image and maps one 32 MB
+page-file section at the window and both mirrors.
+
+Two consequences:
+
+* Windows keeps reading the program's PE headers at 0x00100000. Thread creation takes its default stack sizes
+  from them, and fails with `ERROR_BAD_EXE_FORMAT` without them. Window creation reads them too. The first
+  page of PS2 RAM therefore starts with a copy of the launcher's headers, with every data directory cleared.
+  The game later writes over that page, so every thread is created at start-up. `pthread_create` hands out
+  threads from a pool of 32 parked ones (`linux_abi.c`), and a later `CreateThread` puts the headers back for
+  the call.
+* `launcher.c` is an ordinary Windows program with the C runtime, version information and a manifest.
+  `build.sh` removes the runtime's TLS directory, so no later thread start calls into the unmapped image. A
+  launcher without the C runtime, version information or manifest was quarantined by Microsoft Defender's
+  cloud heuristic as `Trojan:Win32/Prowloc.A!cl`. That was a false positive about its shape: a 6 KB program,
+  one import, a huge empty section.
+
+**Imports.** The image imports about 65 names from glibc, libm and libstdc++. `linux_abi.c` binds each to a
+function with the Linux i386 behaviour: descriptors on Windows handles, `mmap`, `clock_gettime`, `nanosleep`,
+formatted output (MinGW's C99 printf), `backtrace` and `dlsym` from the ELF symbol table, threads with the
+creator's floating-point modes. Image code is always called on a 16-byte aligned stack (`call_image4`), as
+the i386 System V ABI requires.
+
+**Signals** (`signals.c`). SIGALRM from `setitimer` is the PS2 vertical blank, and game code busy-waits for
+it, so it must arrive asynchronously. A high-resolution timer thread suspends the game thread. When the game
+thread is in the image's code, the timer thread pushes a frame on its stack and resumes it in
+`sig_trampoline`, which runs the handler and continues the interrupted context with `NtContinue`. While the
+game thread is in a host call that may lock or block, the tick waits and that call runs it on the way out.
+`pause` and the sleeps wake for it. CPU exceptions go through a vectored handler: access violations, the SSE
+float exceptions that `port/src/eefpu.c` turns into EE results, and single steps. Each becomes the Linux
+handler call with a Linux i386 `siginfo` and `ucontext` (general registers, x87 and FXSAVE state), and what
+the handler changes is copied back.
+
+**Thread-local data.** The host gives every thread that runs image code a zeroed 4 KB block at `%fs:0x14`
+(`dw2_host.h`). Port code compiled with `DW2_HOST_WINDOWS` keeps its per-thread state there instead of in ELF
+TLS.
+
+**Window and pad.** `video.c` draws each frame the GS hands to `dw2_host->present`, scaled to 4:3, with GDI.
+`input.c` reads XInput and the keyboard for `dw2_host->pad`.

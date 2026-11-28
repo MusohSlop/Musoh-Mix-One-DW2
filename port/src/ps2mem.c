@@ -92,6 +92,18 @@ static int image_maps(unsigned int (*ranges)[3], int max)
     return count;
 }
 
+#ifdef DW2_HOST_WINDOWS
+/* The Windows host (port/host_windows) maps the RAM object at the window and both mirrors, the register windows
+   and the scratchpad, and loads this image into the window, before any of the image's code runs. */
+extern char _end[];
+void dw2_ps2mem_init(void)
+{
+    if (heap_hi)
+        return;
+    heap_lo = ((unsigned int)_end + 0xfffffu) & ~0xfffffu;
+    heap_hi = 0x01e00000u;
+}
+#else
 void dw2_ps2mem_init(void)
 {
     unsigned int maps[32][3], image_lo = 0xffffffffu, image_hi = 0, cursor;
@@ -134,6 +146,7 @@ void dw2_ps2mem_init(void)
     heap_hi = 0x01e00000u;         /* above it: the game thread's stack (runtime.c, 1 MB), then the VU programs
                                       (cdvd.c) at pc_link.py's VU_RELOCATE */
 }
+#endif
 
 /* Large port buffers that need no PS2 address (GS local memory, frame dumps): anonymous memory outside the
    emulated RAM window, so they do not take the game's heap. */
