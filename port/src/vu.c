@@ -321,7 +321,33 @@ static void commit(vu *v, const wr *w)
             d->f[lane] = w->f[lane];
 }
 
-static u8 *qaddr(vu *v, u32 qw) { return v->mem + ((qw * 16) & (v->memsize - 1)); }
+/* VU1's registers as VU0 addresses them: byte offsets 0-0x1ff are VF00-VF31, 0x200-0x3ff are VI00-VI31, one per
+   quadword with the value in its first word (the other words read as zero). */
+unsigned int *dw2_vu1_reg_word(unsigned int offset)
+{
+    static unsigned int none;
+    offset &= 0x3ffu;
+    if (offset < 0x200u)
+        return &vu1_vf[offset >> 4].u[(offset >> 2) & 3];
+    if (!(offset & 0xcu))
+        return &vu1_vi[(offset - 0x200u) >> 4];
+    none = 0;
+    return &none;
+}
+
+static u8 *qaddr(vu *v, u32 qw)
+{
+    if (v->unit == 0 && ((qw * 16) & 0x4000u)) {           /* VU0 reaching VU1's registers */
+        static dw2_qword slot;
+        u32 off = (qw * 16) & 0x3ffu;
+        if (off < 0x200u)
+            return (u8 *)&vu1_vf[off >> 4];
+        slot.u[0] = vu1_vi[(off - 0x200u) >> 4];             /* an integer register: readable, not writable here */
+        slot.u[1] = slot.u[2] = slot.u[3] = 0;
+        return (u8 *)&slot;
+    }
+    return v->mem + ((qw * 16) & (v->memsize - 1));
+}
 
 static float efu_in(vu *v, int fs, int lane) { return (float)dw2_vu_in(vf(v, fs, lane)); }
 

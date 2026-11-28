@@ -274,20 +274,30 @@ static __inline__ void dw2_vu_div(int fs, int fsf, int ft, int ftf)
     float q = t == 0.0 ? dw2_bitsf(((dw2_fbits((float)s) ^ dw2_fbits((float)t)) & 0x80000000u) | 0x7f7fffffu)
                        : dw2_vu_out(s / t);
     dw2_vu0.vi[22] = dw2_fbits(q);
+    /* status: I (0/0) 0x10 and D (x/0) 0x20 with their sticky bits; only the divide unit changes them */
+    dw2_vu0.vi[16] = (dw2_vu0.vi[16] & ~0x30u) | (t != 0.0 ? 0u : s == 0.0 ? 0x410u : 0x820u);
 }
 static __inline__ void dw2_vu_sqrt(int ft, int ftf)
 {
     double t = dw2_vu_in(dw2_vf_get(ft, ftf));
     dw2_vu0.vi[22] = dw2_fbits(dw2_vu_out(__builtin_sqrt(t < 0 ? -t : t)));
+    dw2_vu0.vi[16] = (dw2_vu0.vi[16] & ~0x30u) | (t < 0 ? 0x410u : 0u);
 }
 static __inline__ void dw2_vu_rsqrt(int fs, int fsf, int ft, int ftf)
 {
     double t = dw2_vu_in(dw2_vf_get(ft, ftf)), s = dw2_vu_in(dw2_vf_get(fs, fsf)), r;
+    unsigned int sign = (dw2_fbits(dw2_vf_get(fs, fsf)) ^ dw2_fbits(dw2_vf_get(ft, ftf))) & 0x80000000u;
+    unsigned int st = t < 0 ? 0x410u : 0u;
     if (t < 0)
         t = -t;
     r = __builtin_sqrt(t);
-    dw2_vu0.vi[22] = dw2_fbits(r == 0.0 ? dw2_bitsf((dw2_fbits((float)s) & 0x80000000u) | 0x7f7fffffu)
-                                         : dw2_vu_out(s / (double)dw2_vu_out(r)));
+    if (r == 0.0) {                              /* x / 0: the largest value; 0 / 0: zero (I and D) */
+        st = s == 0.0 ? 0xc30u : 0x820u;
+        dw2_vu0.vi[22] = s == 0.0 ? sign : (sign | 0x7f7fffffu);
+    } else {
+        dw2_vu0.vi[22] = dw2_fbits(dw2_vu_out(s / (double)dw2_vu_out(r)));
+    }
+    dw2_vu0.vi[16] = (dw2_vu0.vi[16] & ~0x30u) | st;
 }
 
 /* VU0 integer unit and data memory. */
@@ -299,24 +309,33 @@ static __inline__ void dw2_vi_set(int r, unsigned int v)
     dw2_vu0.vi[r] = r < 16 ? (v & 0xffffu) : v;
 }
 static __inline__ void dw2_vu_mtir(int it, int fs, int fsf) { dw2_vi_set(it, dw2_fbits(dw2_vf_get(fs, fsf)) & 0xffffu); }
+/* A word of VU0's data address space: 4 KB of memory at byte addresses 0-0xfff, and VU1's registers at
+   0x4000-0x43ff (VF00-VF31, then VI00-VI31, a quadword each: port/src/vu.c). The game turns fog off for the model
+   program by storing (0, 0, 255, 0) to quadword 1054, VU1's VF30. */
+unsigned int *dw2_vu1_reg_word(unsigned int offset);
+static __inline__ unsigned char *dw2_vu0_mem_word(unsigned int vi, int lane)
+{
+    unsigned int byte = (vi & 0xffffu) * 16u + 4u * (unsigned int)lane;
+    if (byte & 0x4000u)
+        return (unsigned char *)dw2_vu1_reg_word(byte & 0x3ffu);
+    return &dw2_vu0.mem[byte & 0xfffu];
+}
 static __inline__ void dw2_vu_sqi(int mask, int fs, int it)
 {
-    unsigned char *p = &dw2_vu0.mem[(dw2_vi_get(it) & 0xff) * 16];
     int lane;
     for (lane = 0; lane < 4; lane++)
         if (mask & (8 >> lane)) {
             float f = dw2_vf_get(fs, lane);
-            __builtin_memcpy(p + 4 * lane, &f, 4);
+            __builtin_memcpy(dw2_vu0_mem_word(dw2_vi_get(it), lane), &f, 4);
         }
     dw2_vi_set(it, dw2_vi_get(it) + 1);
 }
 static __inline__ void dw2_vu_lqi(int mask, int ft, int is)
 {
-    const unsigned char *p = &dw2_vu0.mem[(dw2_vi_get(is) & 0xff) * 16];
     int lane;
     for (lane = 0; lane < 4; lane++)
         if ((mask & (8 >> lane)) && ft)
-            __builtin_memcpy(&dw2_vu0.vf[ft].f[lane], p + 4 * lane, 4);
+            __builtin_memcpy(&dw2_vu0.vf[ft].f[lane], dw2_vu0_mem_word(dw2_vi_get(is), lane), 4);
     dw2_vi_set(is, dw2_vi_get(is) + 1);
 }
 
