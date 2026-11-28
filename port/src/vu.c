@@ -25,8 +25,8 @@ typedef float dw2_m128u __attribute__((vector_size(16), aligned(1), may_alias));
 #define _mm_add_ps(a, b) ((a) + (b))
 #define _mm_sub_ps(a, b) ((a) - (b))
 #define _mm_mul_ps(a, b) ((a) * (b))
-#define _mm_max_ps(a, b) __builtin_ia32_maxps(a, b)
-#define _mm_min_ps(a, b) __builtin_ia32_minps(a, b)
+#define _mm_max_ps(a, b) ((__m128)__builtin_ia32_maxps(a, b))
+#define _mm_min_ps(a, b) ((__m128)__builtin_ia32_minps(a, b))
 #define _mm_set1_ps(x) ((__m128){ (x), (x), (x), (x) })
 #define _mm_set1_epi32(x) ((__m128i){ (x), (x), (x), (x) })
 #define _mm_castps_si128(x) ((__m128i)(x))
@@ -39,6 +39,8 @@ typedef float dw2_m128u __attribute__((vector_size(16), aligned(1), may_alias));
 #define _mm_and_ps(a, b) ((__m128)((__m128i)(a) & (__m128i)(b)))
 #define _mm_or_ps(a, b) ((__m128)((__m128i)(a) | (__m128i)(b)))
 #define _mm_andnot_ps(a, b) ((__m128)(~(__m128i)(a) & (__m128i)(b)))
+typedef short dw2_v8hi __attribute__((vector_size(16), may_alias));
+#define SPLAT(x, k) ((__m128)__builtin_ia32_shufps((x), (x), (k) * 0x55))
 #include "dw2_vu0.h"
 
 typedef unsigned int u32;
@@ -64,6 +66,7 @@ int backtrace(void **frames, int size);
 void backtrace_symbols_fd(void *const *frames, int size, int fd);
 static void vu0_report_caller(void);
 void dw2_nanstep_pause(void);
+void *dw2_big_alloc(unsigned int size);
 long long dw2_now_us(void);
 extern unsigned int dw2_times[8];
 void dw2_nanstep_resume(void);
@@ -1097,6 +1100,369 @@ static int unpack_data_words(vif *x)
     return (n * bits * elems + 31) / 32;
 }
 
+/* ---------------------------------------------------------------- the model program's vertex loop, natively
+
+   In a battle about 1600 of a frame's 1900 VU1 program starts are DRAW_POLY of MPG_Start (entry 0x10, code at
+   0x490-0x718): for each vertex of a batch, two bone-weighted normals through the light matrices to a colour,
+   two bone-weighted positions through the screen matrices to XYZ, fog and the clip flag, written as STQ, RGBA,
+   XYZF2 and kicked. Interpreted it costs 31 instruction pairs a vertex. hle_draw_poly does the same arithmetic in
+   the same order with SSE and leaves every register and memory word as the program does, including the values of
+   the vertex after the batch that the pipelined loop reads ahead.
+
+   It runs only when the loaded microprogram is that program (a hash of its code, taken again after each MPG),
+   when the program reads no status flags (v->eager), and when the batch has no wrapped or overlapping addresses.
+   The fast arithmetic differs from the VU's only if a value leaves the finite range; every chain's result is
+   checked, and such a batch is run by the interpreter instead, as is the read-ahead vertex's arithmetic (exact
+   form, vfix at each step: that vertex is whatever follows the batch in memory).
+
+   DW2_VUCHECK=1 runs both on every call and reports any register or memory word that differs (the interpreter's
+   result is used). DW2_VUHLE=0 turns the native routine off. */
+#define HLE_DRAW_POLY_HASH 0x728db2c79c52df91ull           /* FNV-1a of micro 0x490-0x720 and the entry at 0x10 */
+#define QW(i) ((float *)(mem + (((u32)(i) & 0x3ffu) << 4)))
+#define QWU(i) ((u32 *)(mem + (((u32)(i) & 0x3ffu) << 4)))
+#define QWU_OF(m, i) ((u32 *)((m) + (((u32)(i) & 0x3ffu) << 4)))
+
+static u64 hle_hash_now;                     /* of the loaded program; 0 until taken */
+static int hle_mode = -1;                    /* 0 off, 1 on, 2 check against the interpreter */
+static unsigned int hle_native;
+
+static u64 hle_hash(vu *v)
+{
+    u64 h = 0xcbf29ce484222325ull;
+    u32 a;
+    for (a = 0x10; a < 0x20; a++) h = (h ^ v->micro[a]) * 0x100000001b3ull;
+    for (a = 0x490; a < 0x720; a++) h = (h ^ v->micro[a]) * 0x100000001b3ull;
+    return h | 1;
+}
+
+static __inline__ __m128i ftoi_v(__m128 x, float scale)
+{
+    __m128 sc = x * _mm_set1_ps(scale);
+    __m128i r = (__m128i)__builtin_ia32_cvttps2dq(sc);
+    return r ^ (__m128i)(sc >= _mm_set1_ps(2147483648.0f));      /* positive overflow saturates */
+}
+
+/* fs * ft as the VU does it (exact = the interpreter's fmac with the Inf/NaN rule at every step) */
+#define MULA(x, a, b) ((x) ? (__m128)vfix((__m128)(vfix(a) * vfix(b))) : (__m128)((a) * (b)))
+#define MADD(x, acc, a, b) ((x) ? (__m128)vfix((__m128)(vfix(acc) + vfix((__m128)(vfix(a) * vfix(b))))) : (__m128)((acc) + (a) * (b)))
+
+/* light-space normal of a vertex: rows 13-15 of bone a and of bone b (before the MAX with 0) */
+static __inline__ __m128 hle_normal(u8 *mem, int exact, u32 a, u32 b, __m128 n0, __m128 n1, __m128 *accout)
+{
+    __m128 acc = MULA(exact, _mm_loadu_ps(QW(13 + a)), SPLAT(n0, 0));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(14 + a)), SPLAT(n0, 1));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(15 + a)), SPLAT(n0, 2));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(13 + b)), SPLAT(n1, 0));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(14 + b)), SPLAT(n1, 1));
+    *accout = acc;
+    return MADD(exact, acc, _mm_loadu_ps(QW(15 + b)), SPLAT(n1, 2));
+}
+
+/* screen position of a vertex: rows 200-203 of bone a and of bone b */
+static __inline__ __m128 hle_position(u8 *mem, int exact, u32 a, u32 b, __m128 p0, __m128 p1, __m128 s200a,
+                                      __m128 s201a, __m128 *accout)
+{
+    __m128 acc = MULA(exact, s200a, SPLAT(p0, 0));
+    acc = MADD(exact, acc, s201a, SPLAT(p0, 1));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(202 + a)), SPLAT(p0, 2));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(203 + a)), SPLAT(p0, 3));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(200 + b)), SPLAT(p1, 0));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(201 + b)), SPLAT(p1, 1));
+    acc = MADD(exact, acc, _mm_loadu_ps(QW(202 + b)), SPLAT(p1, 2));
+    *accout = acc;
+    return MADD(exact, acc, _mm_loadu_ps(QW(203 + b)), SPLAT(p1, 3));
+}
+
+/* 1 if the batch was run here (registers and memory as the program leaves them; the packet kicked when `kick`) */
+static int hle_draw_poly(vu *v, int kick)
+{
+    static const u32 xyz_lanes[4] = { ~0u, ~0u, ~0u, 0 };
+    u8 *mem = v->mem;
+    const __m128i expo = _mm_set1_epi32(0x7f800000);
+    const __m128 xyz = _mm_loadu_ps((const float *)xyz_lanes), zero = _mm_set1_ps(0.0f);
+    u32 top = vu1_top & 0xffffu, obase = (v->vi[14] & 0xffffu) ? 0x387u : 0x30eu;
+    u32 raw = QWU(top + 3)[0] & 0xffffu, count = raw & (v->vi[8] & 0xffffu), j, maxb = 0;
+    u32 vi6 = top + 4, vi7 = vi6 + count, out = obase + 4, ba, bb, clip = 0, qstat = 0, sticky = 0;
+    __m128 c12, c13, c14, c15, lim, n0, n1, p0, p1, nrm, pos, acc, col, v18, st2;
+    __m128i bad = _mm_set1_epi32(0), ci, pi;
+    float fog, w26, clipadd, q = 0, w24, w18, y31, y24;
+    dw2_qword h2, v19, v2, sum;
+    if (!count || v->eager)
+        return 0;
+    if (top + 4 + count + 4 * (count + 1) > 1024 || obase + 4 + 3 * count > 1024)
+        return 0;                                          /* an address would wrap */
+    if (top < obase + 4 + 3 * count && obase < top + 4 + count + 4 * (count + 1))
+        return 0;                                          /* the batch overlaps its output */
+    for (j = 0; j < count; j++) {                          /* (the read-ahead vertex's are handled in the loop) */
+        const u32 *e = QWU(vi6 + j);
+        if ((e[2] & 0xffffu) > maxb) maxb = e[2] & 0xffffu;
+        if ((e[3] & 0xffffu) > maxb) maxb = e[3] & 0xffffu;
+    }
+    if (maxb + 204 > obase)
+        return 0;                                          /* matrices reach the output area */
+    commit_q(v);
+    commit_p(v);
+    /* START0: the packet header (the batch's first four quadwords; word 2.y gets data word 12.y added) */
+    h2 = *(dw2_qword *)QW(top + 2);
+    y31 = (float)(s32)h2.u[1];
+    y24 = (float)(s32)QWU(12)[1];
+    sum.f[0] = sum.f[2] = sum.f[3] = 0.0f;
+    sum.f[1] = y31 + y24;
+    {
+        __m128i yi = ftoi_v(vfix(_mm_loadu_ps(sum.f)), 1.0f);
+        h2.u[1] = (u32)yi[1];
+    }
+    __builtin_memcpy(QW(obase + 0), QW(top + 0), 16);
+    __builtin_memcpy(QW(obase + 1), QW(top + 1), 16);
+    __builtin_memcpy(QW(obase + 3), QW(top + 3), 16);
+    __builtin_memcpy(QW(obase + 2), &h2, 16);
+    /* constants of the batch (INIT_POLY left them) */
+    c12 = vfix(_mm_loadu_ps(v->vf[12].f)); c13 = vfix(_mm_loadu_ps(v->vf[13].f));
+    c14 = vfix(_mm_loadu_ps(v->vf[14].f)); c15 = vfix(_mm_loadu_ps(v->vf[15].f));
+    lim = vfix(_mm_loadu_ps(v->vf[29].f));
+    fog = vfix(_mm_loadu_ps(v->vf[16].f))[3];
+    w26 = vfix(_mm_loadu_ps(v->vf[26].f))[3];
+    if (w26 < 0) w26 = -w26;
+    clipadd = vfix(_mm_loadu_ps(v->vf[27].f))[0];
+    w24 = vfix(_mm_loadu_ps(v->vf[24].f))[3];
+    if (!(w24 > 0.0f)) w24 = 0.0f;                         /* MAX.xyzw vf24, vf24, vf00x: the w lane too */
+    v19 = v->vf[19];
+    v2 = v->vf[2];
+    /* START1: vertex 0 */
+    ba = QWU(vi6)[2] & 0xffffu;
+    bb = QWU(vi6)[3] & 0xffffu;
+    n0 = _mm_loadu_ps(QW(vi7)); n1 = _mm_loadu_ps(QW(vi7 + 1));
+    p0 = _mm_loadu_ps(QW(vi7 + 2)); p1 = _mm_loadu_ps(QW(vi7 + 3));
+    vi7 += 4;
+    nrm = hle_normal(mem, 0, ba, bb, n0, n1, &acc);
+    bad = (__m128i)__builtin_ia32_pmaxsw128((dw2_v8hi)bad, (dw2_v8hi)((__m128i)_mm_and_ps(nrm, xyz) & expo));
+    nrm = _mm_max_ps(nrm, zero);
+    pos = hle_position(mem, 0, ba, bb, p0, p1, _mm_loadu_ps(QW(200 + ba)), _mm_loadu_ps(QW(201 + ba)), &acc);
+    bad = (__m128i)__builtin_ia32_pmaxsw128((dw2_v8hi)bad, (dw2_v8hi)((__m128i)pos & expo));
+    ba = QWU(vi6 + 1)[2] & 0xffffu;
+    bb = QWU(vi6 + 1)[3] & 0xffffu;
+    for (j = 0; j < count; j++) {
+        __m128 nn, pn, colacc, s200a, s201a;
+        float wq = pos[3];
+        int exact = j + 1 == count;                        /* the read-ahead vertex: the VU's arithmetic exactly */
+        u32 f = 0, w18bits;
+        w18 = fog + n0[3];
+        if ((dw2_fbits(n0[3]) & 0x7f800000u) == 0x7f800000u)
+            return 0;
+        n0 = _mm_loadu_ps(QW(vi7)); n1 = _mm_loadu_ps(QW(vi7 + 1));
+        /* colour of vertex j */
+        colacc = c12 * SPLAT(nrm, 0);
+        colacc = colacc + c13 * SPLAT(nrm, 1);
+        colacc = colacc + c14 * SPLAT(nrm, 2);
+        col = colacc + c15;
+        bad = (__m128i)__builtin_ia32_pmaxsw128((dw2_v8hi)bad, (dw2_v8hi)((__m128i)_mm_and_ps(col, xyz) & expo));
+        /* Q = 1 / w, and the clip flags of vertex j */
+        if (wq == 0.0f) {
+            qstat = 0x820;
+            sticky |= 0x800;
+            q = dw2_bitsf((dw2_fbits(wq) & 0x80000000u) | 0x7f7fffffu);
+        } else {
+            qstat = 0;
+            q = 1.0f / wq;
+        }
+        if (pos[0] > w26) f |= 1; if (pos[0] < -w26) f |= 2;
+        if (pos[1] > w26) f |= 4; if (pos[1] < -w26) f |= 8;
+        if (pos[2] > w26) f |= 16; if (pos[2] < -w26) f |= 32;
+        clip = ((clip << 6) | f) & 0xffffffu;
+        /* normal of vertex j + 1 */
+        nn = hle_normal(mem, exact, ba, bb, n0, n1, &acc);
+        if (!exact)
+            bad = (__m128i)__builtin_ia32_pmaxsw128((dw2_v8hi)bad, (dw2_v8hi)((__m128i)_mm_and_ps(nn, xyz) & expo));
+        st2 = _mm_loadu_ps(QW(vi6 + j));
+        v2.f[0] = st2[0];
+        v2.f[1] = st2[1];
+        v18 = pos * _mm_set1_ps(q);
+        p0 = _mm_loadu_ps(QW(vi7 + 2));
+        /* the program loads these two rows before it stores STQ; the read-ahead vertex's bone words are not bone
+           numbers (they are the first words of the vertex data), so its rows can be anywhere, the output included */
+        s200a = _mm_loadu_ps(QW(200 + ba));
+        s201a = _mm_loadu_ps(QW(201 + ba));
+        __builtin_memcpy(QW(out), v2.f, 12);                /* SQI.xyz: S, T and vf02.z; the fourth word stays */
+        col = _mm_min_ps(col, lim);
+        p1 = _mm_loadu_ps(QW(vi7 + 3));
+        vi7 += 4;
+        /* position of vertex j + 1 */
+        pn = hle_position(mem, exact, ba, bb, p0, p1, s200a, s201a, &acc);
+        if (!exact)
+            bad = (__m128i)__builtin_ia32_pmaxsw128((dw2_v8hi)bad, (dw2_v8hi)((__m128i)pn & expo));
+        nn = exact ? (__m128)vfix(_mm_max_ps(vfix(nn), zero)) : (__m128)_mm_max_ps(nn, zero);
+        if (clip & 0x010410u)
+            w18 = w18 + clipadd;
+        ci = ftoi_v(col, 1.0f);
+        v19.u[0] = (u32)ci[0]; v19.u[1] = (u32)ci[1]; v19.u[2] = (u32)ci[2];
+        pi = ftoi_v(v18, 16.0f);
+        {
+            __m128i wi = ftoi_v(_mm_set1_ps(w18), 16.0f);
+            w18bits = (u32)wi[0];
+        }
+        ba = QWU(vi6 + j + 2)[2] & 0xffffu;
+        bb = QWU(vi6 + j + 2)[3] & 0xffffu;
+        __builtin_memcpy(QW(out + 1), &v19, 16);
+        {
+            u32 *o = QWU(out + 2);
+            o[0] = (u32)pi[0]; o[1] = (u32)pi[1]; o[2] = (u32)pi[2]; o[3] = w18bits;
+        }
+        out += 3;
+        nrm = nn;
+        pos = pn;
+        if (j + 1 == count) {                              /* the registers as the last iteration leaves them */
+            v->vf[18].u[0] = (u32)pi[0]; v->vf[18].u[1] = (u32)pi[1]; v->vf[18].u[2] = (u32)pi[2];
+            v->vf[18].u[3] = w18bits;
+        }
+    }
+    {
+        __m128i t = (__m128i)((__m128i)bad == _mm_set1_epi32(0x7f800000));
+        if (__builtin_ia32_movmskps((__m128)t))
+            return 0;                                      /* a value left the finite range: the interpreter's job */
+    }
+    _mm_storeu_ps(v->vf[1].f, p0); _mm_storeu_ps(v->vf[3].f, p1);
+    v->vf[2] = v2;
+    _mm_storeu_ps(v->vf[17].f, pos);
+    v->vf[19] = v19;
+    __builtin_memcpy(&v->vf[20], QW(200 + (QWU(vi6 + count)[3] & 0xffffu)), 16);
+    __builtin_memcpy(&v->vf[21], QW(201 + (QWU(vi6 + count)[3] & 0xffffu)), 16);
+    __builtin_memcpy(&v->vf[22], QW(202 + (QWU(vi6 + count)[3] & 0xffffu)), 16);
+    __builtin_memcpy(&v->vf[23], QW(203 + (QWU(vi6 + count)[3] & 0xffffu)), 16);
+    {
+        dw2_qword n;
+        _mm_storeu_ps(n.f, nrm);
+        n.f[3] = w24;
+        v->vf[24] = n;
+    }
+    _mm_storeu_ps(v->vf[28].f, n1);
+    _mm_storeu_ps(v->vf[31].f, n0);
+    _mm_storeu_ps(v->acc->f, acc);
+    v->vi[22] = dw2_fbits(q);
+    v->vi[16] = ((v->vi[16] & ~0x30u) | qstat | sticky);
+    v->vi[18] = clip;
+    v->vi[1] = 1;
+    v->vi[2] = raw;
+    v->vi[3] = bb;
+    v->vi[4] = ba;
+    v->vi[5] = top;
+    v->vi[6] = (top + 4 + count) & 0xffffu;
+    v->vi[7] = vi7 & 0xffffu;
+    v->vi[11] = 0;
+    v->vi[12] = obase;
+    v->vi[13] = out & 0xffffu;
+    v->vi[14] = (1u - (v->vi[14] & 0xffffu)) & 0xffffu;
+    flags_note(v, v->vf[17].f, 15);
+    flags_sync(v);
+    v->pc = 0x720;
+    if (kick)
+        dw2_gs_xgkick(v->mem, obase, v->memsize);
+    return 1;
+}
+
+/* run DRAW_POLY: natively when it applies, else (or also, to compare) interpreted */
+static void run_draw_poly(vu *v, u32 start)
+{
+    static dw2_qword s_vf[32], s_acc;
+    static u32 s_vi[32];
+    static u8 *s_mem;
+    static int reports;
+    if (hle_mode < 0) {
+        const char *e = getenv("DW2_VUHLE");
+        hle_mode = getenv("DW2_VUCHECK") ? 2 : (e && e[0] == '0') ? 0 : 1;
+    }
+    if (!hle_hash_now || !v->scanned) {
+        if (!v->scanned)
+            scan_micro(v);
+        hle_hash_now = hle_hash(v);
+        if (getenv("DW2_TRACE")) {
+            char line[40];
+            snprintf(line, sizeof line, "%08x%08x", (u32)(hle_hash_now >> 32), (u32)hle_hash_now);
+            dw2_log("vu: DRAW_POLY code hash ", line);
+        }
+    }
+    if (!hle_mode || hle_hash_now != (HLE_DRAW_POLY_HASH | 1)) {
+        vu_run(v, start);
+        return;
+    }
+    if (hle_mode == 1) {
+        if (!hle_draw_poly(v, 1))
+            vu_run(v, start);
+        return;
+    }
+    /* check: the native result against the interpreter's, from the same state */
+    {
+        static unsigned int calls;
+        if (++calls % 20000 == 0) {
+            char line[64];
+            snprintf(line, sizeof line, "%u batches, %u run natively, %d reports", calls, hle_native, reports);
+            dw2_log("vu check: ", line);
+        }
+    }
+    if (!s_mem)
+        s_mem = dw2_big_alloc(2 * 16384);
+    __builtin_memcpy(s_vf, v->vf, sizeof s_vf);
+    s_acc = *v->acc;
+    __builtin_memcpy(s_vi, v->vi, sizeof s_vi);
+    __builtin_memcpy(s_mem, v->mem, 16384);
+    if (hle_draw_poly(v, 0)) {
+        static dw2_qword h_vf[32], h_acc;
+        hle_native++;
+        static u32 h_vi[32];
+        u32 k, bad = 0;
+        __builtin_memcpy(h_vf, v->vf, sizeof h_vf);
+        h_acc = *v->acc;
+        __builtin_memcpy(h_vi, v->vi, sizeof h_vi);
+        __builtin_memcpy(s_mem + 16384, v->mem, 16384);
+        __builtin_memcpy(v->vf, s_vf, sizeof s_vf);
+        *v->acc = s_acc;
+        __builtin_memcpy(v->vi, s_vi, sizeof s_vi);
+        __builtin_memcpy(v->mem, s_mem, 16384);
+        vu_run(v, start);
+        for (k = 0; k < 32 * 4 && reports < 40; k++)
+            if (v->vf[k / 4].u[k % 4] != h_vf[k / 4].u[k % 4] && k / 4) {
+                char line[96];
+                snprintf(line, sizeof line, "vf%u lane %u: %08x, native %08x", k / 4, k % 4, v->vf[k / 4].u[k % 4], h_vf[k / 4].u[k % 4]);
+                dw2_log("vu check: ", line);
+                reports++; bad = 1;
+            }
+        for (k = 0; k < 4 && reports < 40; k++)
+            if (v->acc->u[k] != h_acc.u[k]) {
+                char line[96];
+                snprintf(line, sizeof line, "ACC lane %u: %08x, native %08x", k, v->acc->u[k], h_acc.u[k]);
+                dw2_log("vu check: ", line);
+                reports++; bad = 1;
+            }
+        for (k = 1; k < 24 && reports < 40; k++)
+            if (v->vi[k] != h_vi[k] && k != 17 && k != 19) {
+                char line[96];
+                snprintf(line, sizeof line, "vi%u: %08x, native %08x", k, v->vi[k], h_vi[k]);
+                dw2_log("vu check: ", line);
+                reports++; bad = 1;
+            }
+        if (v->vi[17] != h_vi[17] && reports < 40) {
+            char line[96];
+            snprintf(line, sizeof line, "MAC flags: %08x, native %08x", v->vi[17], h_vi[17]);
+            dw2_log("vu check: ", line);
+            reports++; bad = 1;
+        }
+        for (k = 0; k < 4096 && reports < 40; k++)
+            if (((u32 *)v->mem)[k] != ((u32 *)(s_mem + 16384))[k]) {
+                char line[96];
+                snprintf(line, sizeof line, "memory quadword %u word %u: %08x, native %08x", k / 4, k % 4,
+                         ((u32 *)v->mem)[k], ((u32 *)(s_mem + 16384))[k]);
+                dw2_log("vu check: ", line);
+                reports++; bad = 1;
+            }
+        if (bad && reports <= 40) {
+            char line[64];
+            snprintf(line, sizeof line, "top %u count %u", vu1_top & 0xffffu, QWU_OF(s_mem, (vu1_top & 0xffffu) + 3)[0] & 0x7fffu);
+            dw2_log("vu check: a DRAW_POLY batch differs: ", line);
+        }
+    } else {
+        vu_run(v, start);
+    }
+}
+
 static void run_program(vif *x, u32 start, int cont)
 {
     vu *v = x->v;
@@ -1141,7 +1507,10 @@ static void run_program(vif *x, u32 start, int cont)
     }
     {
         long long t0 = dw2_now_us();
-        vu_run(v, cont ? v->pc : start * 8);
+        if (x->unit == 1 && !cont && start * 8 == 0x10)
+            run_draw_poly(v, 0x10);
+        else
+            vu_run(v, cont ? v->pc : start * 8);
         if (x->unit == 1)
             dw2_times[1] += (unsigned int)(dw2_now_us() - t0);    /* (the GIF channel's slot: it is always 0) */
     }

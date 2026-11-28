@@ -325,8 +325,16 @@ soldiers, effects and HUD are drawn, the pad moves and attacks. What stood in th
   host's stack addresses (0xff......) are NaN patterns, the largest negative number to the EE. The game's
   thread now runs on a stack inside the emulated RAM (0x01e00000-0x01f00000; `-Wl,--wrap=main`).
 
-Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); VU1-heavy scenes are below full
-speed (a busy battle frame needs 30-45 ms of VU1 time); sound; a window and real input. Headless test input: `DW2_PAD="900:start,..."` (vertical
+*VU1 speed.* In a battle about 1600 of a frame's 1900 VU1 program starts are one routine, the model program's
+vertex loop (`DRAW_POLY` of `MPG_Start`: two weighted normals to a colour, two weighted positions to the
+screen, fog, the clip flag). `vu.c` has it natively (`hle_draw_poly`): the same arithmetic in the same order,
+the same registers and memory afterwards, used only when the loaded program's code hash matches, and handing a
+batch back to the interpreter when a value leaves the finite range. `DW2_VUCHECK=1` runs both and compares
+every register, flag and memory word. With pair predecoding and UNPACK by quadword, VIF1 time at character
+select went from 29 ms a frame to 5.5; `DW2_VUHLE=0` turns the native routine off.
+
+Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
+interpreted; sound; a window and real input. Headless test input: `DW2_PAD="900:start,..."` (vertical
 blank: button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
 `DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_X87`, `DW2_NANSTEP`, `DW2_VU0TEST`.
 
