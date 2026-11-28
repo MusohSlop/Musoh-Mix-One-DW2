@@ -22,6 +22,9 @@ typedef unsigned long long u64;
 typedef int s32;
 
 char *getenv(const char *name);
+struct dw2_ts { long tv_sec, tv_nsec; };
+int nanosleep(const struct dw2_ts *req, struct dw2_ts *rem);
+static void gs_sync(void);
 int atoi(const char *s);
 int open(const char *path, int flags, ...);
 long write(int fd, const void *buf, unsigned int n);
@@ -278,6 +281,7 @@ static void load_clut(u64 tex0)
     if ((cld == 4 || cld == 5) && gs.last_cbp == cbp && 0)
         return;
     n = four ? 16 : 256;
+    gs_sync();
     for (i = 0; i < n; i++) {
         u32 x, y, c, slot;
         if (csm) {               /* CSM2: a line at TEXCLUT's offset, width CBW */
@@ -318,8 +322,11 @@ static tcent tcache[24];
 static int tc_next;
 static u32 tc_targets[4];                   /* recent framebuffer bases (block units) */
 static int tc_tnext;
-static const u32 *tc_cur;                   /* the current primitive's decoded texture, or 0 */
-static int tc_w, tc_h;
+static __thread const u32 *tc_cur;          /* the current primitive's decoded texture, or 0 (per thread) */
+static __thread int tc_w, tc_h;
+/* rows a raster thread draws: 8-row strips with (y / 8) % band_n == band_k (gs_worker); 1 thread draws all */
+static __thread int band_k, band_n = 1;
+#define ROW_MINE(y) (band_n == 1 || (((y) >> 3) % band_n) == band_k)
 static u32 tex_fetch_raw(u64 tex0, int x, int y);
 
 static void tc_note_target(u32 fbp_blocks)
@@ -354,6 +361,7 @@ static void tc_prepare(ctx *c, u64 attr)
             return;
         }
     }
+    gs_sync();                               /* decoding reads GS memory the threads may still be drawing */
     e = &tcache[tc_next];
     tc_next = (tc_next + 1) % 24;
     if (e->cap < (u32)(w * h)) {
@@ -489,8 +497,9 @@ static struct pst {
     u32 fbp, fbw, fpsm, fbmsk, zbp, zpsm, zmsk, test;
     int sx0, sx1, sy0, sy1, is16, ate, atst, aref, afail, zte, ztst, date, datm, fog, abe, pabe, fba, colwrap;
     int sel0, sel1, sel2, csel, fix;
+    u64 fogcol;
     surf *fs, *zs;
-} P;
+} __thread P;
 
 static void pst_prepare(ctx *c, u64 attr)
 {
@@ -508,6 +517,7 @@ static void pst_prepare(ctx *c, u64 attr)
     P.fba = (int)bits(c->fba, 0, 1); P.colwrap = !bits(gs.colclamp, 0, 1);
     P.sel0 = (int)bits(al, 0, 2); P.sel1 = (int)bits(al, 2, 2); P.sel2 = (int)bits(al, 6, 2); P.csel = (int)bits(al, 4, 2);
     P.fix = (int)bits(al, 32, 8);
+    P.fogcol = gs.fogcol;
     P.fs = get_surf((int)P.fpsm, P.fbp, P.fbw);
     P.zs = P.zte ? get_surf((int)P.zpsm, P.zbp, P.fbw) : 0;
 }
@@ -580,7 +590,7 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         if (P.fog) {
             u32 k, r = 0;
             for (k = 0; k < 24; k += 8) {
-                int cs = (out >> k) & 255, fc = (int)((gs.fogcol >> k) & 255);
+                int cs = (out >> k) & 255, fc = (int)((P.fogcol >> k) & 255);
                 r |= (u32)((cs * (int)fogf + fc * (255 - (int)fogf)) >> 8) << k;
             }
             out = (out & 0xff000000u) | r;
@@ -712,6 +722,8 @@ static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx 
     du = p1.x > p0.x ? (p1.s / p1.q - p0.s / p0.q) / (p1.x - p0.x) : 0;
     dv = p1.y > p0.y ? (p1.t / p1.q - p0.t / p0.q) / (p1.y - p0.y) : 0;
     for (y = y0; y < y1; y++) {
+        if (!ROW_MINE(y))
+            continue;
         float v = p0.t / p0.q + (y - p0.y) * dv;
         for (x = x0; x < x1; x++) {
             float u = p0.s / p0.q + (x - p0.x) * du;
@@ -772,6 +784,8 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
         float b1 = ((p[2].x - minx) * (p[0].y - miny) - (p[0].x - minx) * (p[2].y - miny)) / area;
         float a2x = -a0x - a1x;
         for (y = miny; y <= maxy; y++, b0 += a0y, b1 += a1y) {
+            if (!ROW_MINE(y))
+                continue;
             /* the span of this row: each weight is affine in x, w = b + a*(x - minx) >= 0 */
             float lo = (float)minx, hi = (float)maxx, bb[3] = { b0, b1, 1.0f - b0 - b1 }, aa[3] = { a0x, a1x, a2x };
             float w0, w1;
@@ -839,7 +853,8 @@ static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *
         float t = (float)i / n;
         u32 col = shade(c, attr, a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t,
                         a.a + (b.a - a.a) * t, a.s + (b.s - a.s) * t, a.t + (b.t - a.t) * t, a.q + (b.q - a.q) * t);
-        pixel(c, attr, (int)(a.x + dx * t), (int)(a.y + dy * t), (u32)(a.z + (b.z - a.z) * t), col, (u32)a.f);
+        if (ROW_MINE((int)(a.y + dy * t)))
+            pixel(c, attr, (int)(a.x + dx * t), (int)(a.y + dy * t), (u32)(a.z + (b.z - a.z) * t), col, (u32)a.f);
     }
     dw2_gs_stats[0]++;
 }
@@ -879,6 +894,147 @@ static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
     }
 }
 
+/* ---------------------------------------------------------------- raster threads
+
+   The GS thread parses the GIF stream and decodes each primitive's state (pst_prepare, tc_prepare); the primitive
+   then goes to a command ring that every raster thread reads in order, each drawing only its own 8-row strips, so
+   no two threads touch the same pixel. What reads or writes GS memory any other way waits for the threads to catch
+   up first (gs_sync): transfers, CLUT loads, texture decoding, primitives that read a recent render target live,
+   and frame dumps. DW2_GS_THREADS sets the number of raster threads (default 8; 0 or 1 draws on the GS thread). */
+typedef struct dcmd {
+    int type;
+    u64 attr;
+    ctx c;
+    struct pst p;
+    const u32 *tc;
+    int tcw, tch;
+    struct vtx v[3];
+} dcmd;
+
+#define CMDS 16384u
+static dcmd *cmds;
+static volatile u32 cmd_w;                   /* written by the GS thread */
+static volatile u32 cmd_r[16];               /* read position of each raster thread */
+static int nworkers = -1;
+
+typedef unsigned long dw2_pthread_t2;
+int pthread_create(dw2_pthread_t2 *t, const void *attr, void *(*fn)(void *), void *arg);
+int pthread_sigmask(int how, const void *set, void *old);
+void dw2_fpu_mode(void);
+static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx *b);
+static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb, const struct vtx *vc);
+static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb);
+
+static void draw_cmd(dcmd *d)
+{
+    P = d->p;
+    tc_cur = d->tc;
+    tc_w = d->tcw;
+    tc_h = d->tch;
+    switch (d->type) {
+    case 0: {
+        pv q;
+        to_pv(&d->v[0], &d->c, bits(d->attr, 8, 1), &q);
+        if (ROW_MINE((int)q.y))
+            pixel(&d->c, d->attr, (int)q.x, (int)q.y, d->v[0].z,
+                  shade(&d->c, d->attr, q.r, q.g, q.b, q.a, q.s, q.t, q.q), d->v[0].f);
+        break;
+    }
+    case 1: case 2: draw_line(&d->c, d->attr, &d->v[0], &d->v[1]); break;
+    case 3: case 4: case 5: draw_triangle(&d->c, d->attr, &d->v[0], &d->v[1], &d->v[2]); break;
+    case 6: draw_sprite(&d->c, d->attr, &d->v[0], &d->v[1]); break;
+    }
+}
+
+static void *gs_worker(void *arg)
+{
+    struct dw2_ts nap = { 0, 20000 };
+    unsigned int all[32];
+    int k = (int)(long)arg, i;
+    for (i = 0; i < 32; i++)
+        all[i] = 0xffffffffu;
+    all[0] &= ~(1u << (27 - 1));            /* SIGPROF: the profiler */
+    pthread_sigmask(0, all, 0);
+    dw2_fpu_mode();
+    band_k = k;
+    band_n = nworkers;
+    for (;;) {
+        u32 r = cmd_r[k];
+        if (r == cmd_w) {
+            nanosleep(&nap, 0);
+            continue;
+        }
+        __sync_synchronize();
+        draw_cmd(&cmds[r % CMDS]);
+        __sync_synchronize();
+        cmd_r[k] = r + 1;
+    }
+    return 0;
+}
+
+static void gs_workers_start(void)
+{
+    const char *e = getenv("DW2_GS_THREADS");
+    int i;
+    nworkers = e ? atoi(e) : 8;
+    if (nworkers > 16) nworkers = 16;
+    if (nworkers <= 1) {
+        nworkers = 0;
+        return;
+    }
+    cmds = dw2_big_alloc(CMDS * sizeof(dcmd));
+    for (i = 0; i < nworkers; i++) {
+        dw2_pthread_t2 t;
+        pthread_create(&t, 0, gs_worker, (void *)(long)i);
+    }
+}
+
+/* wait until every raster thread has drawn everything queued */
+static void gs_sync(void)
+{
+    struct dw2_ts nap = { 0, 20000 };
+    int i;
+    if (nworkers <= 0)
+        return;
+    for (i = 0; i < nworkers; i++)
+        while (cmd_r[i] != cmd_w)
+            nanosleep(&nap, 0);
+}
+
+/* queue a primitive whose state is prepared; 0 if it must be drawn on the GS thread (a live texture read) */
+static int gs_submit(int type, u64 attr, ctx *c)
+{
+    struct dw2_ts nap = { 0, 20000 };
+    dcmd *d;
+    int i;
+    if (nworkers < 0)
+        gs_workers_start();
+    if (nworkers <= 0 || (bits(attr, 4, 1) && !tc_cur))
+        return 0;
+    for (;;) {                               /* room in the ring: the slowest thread decides */
+        u32 used = 0;
+        for (i = 0; i < nworkers; i++)
+            if (cmd_w - cmd_r[i] > used) used = cmd_w - cmd_r[i];
+        if (used < CMDS - 1)
+            break;
+        nanosleep(&nap, 0);
+    }
+    d = &cmds[cmd_w % CMDS];
+    d->type = type;
+    d->attr = attr;
+    d->c = *c;
+    d->p = P;
+    d->tc = tc_cur;
+    d->tcw = tc_w;
+    d->tch = tc_h;
+    d->v[0] = gs.v[0];
+    d->v[1] = gs.v[1];
+    d->v[2] = gs.v[2];
+    __sync_synchronize();
+    cmd_w = cmd_w + 1;
+    return 1;
+}
+
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
     u64 attr = prim_attr();
@@ -905,6 +1061,10 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
         tc_note_target(bits(c->frame, 0, 9) * 32);
         tc_prepare(c, attr);
         pst_prepare(c, attr);
+        if (gs_submit(type, attr, c))
+            kick = 0;                        /* a raster thread draws it; the queue state below still advances */
+        else
+            gs_sync();                       /* drawn here: everything queued before it first */
     }
     switch (type) {
     case 0:
@@ -953,6 +1113,7 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 
 static void xfer_start(void)
 {
+    gs_sync();
     tc_gen++;
     u32 dir = bits(gs.trxdir, 0, 2);
     gs.xx = 0;
@@ -973,6 +1134,7 @@ static void xfer_start(void)
 /* host-to-local data (IMAGE mode or HWREG), as 64-bit units */
 static void xfer_data(const u32 *w, unsigned int nwords)
 {
+    gs_sync();
     tc_gen++;
     u32 dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6), dpsm = bits(gs.bitbltbuf, 56, 6);
     u32 dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
@@ -1151,8 +1313,6 @@ static void gif_qwords(const u32 *q, unsigned int n)
 typedef unsigned long dw2_pthread_t;
 int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
 int pthread_sigmask(int how, const void *set, void *old);
-struct dw2_ts { long tv_sec, tv_nsec; };
-int nanosleep(const struct dw2_ts *req, struct dw2_ts *rem);
 void dw2_gs_poll(void);
 void dw2_fpu_mode(void);
 
@@ -1367,6 +1527,7 @@ void dw2_gs_poll(void)
     if (!frame_request)
         return;
     frame_request = 0;
+    gs_sync();
     if (!vram)
         make_columns();
     if (!rgb)
