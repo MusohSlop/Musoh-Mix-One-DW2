@@ -14,6 +14,7 @@ long read(int fd, void *buf, dw2_size_t n);
 long write(int fd, const void *buf, dw2_size_t n);
 char *getenv(const char *name);
 void dw2_log(const char *a, const char *b);
+void *dw2_big_alloc(unsigned int size);
 void _exit(int status);
 
 static int disc_fd = -1;
@@ -187,7 +188,9 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, void *mode)
             return 0;
     } else {
         /* raw sectors: up to 256 per read, then each 2048-byte payload into place */
-        static unsigned char chunk[256 * 2352];
+        static unsigned char *chunk;           /* outside the emulated RAM (dw2_big_alloc) */
+        if (!chunk)
+            chunk = dw2_big_alloc(256 * 2352);
         for (i = 0; i < sectors;) {
             unsigned int n = sectors - i > 256 ? 256 : sectors - i, k, j;
             if (pread(disc_fd, chunk, n * 2352, (long)(lsn + i) * 2352) != (long)(n * 2352))
@@ -294,7 +297,8 @@ int sceFsReset(void) { return 0; }
    vu1_programs.md); they are game code with no source in the tree. The PC link resolves references to them to
    their original EE addresses (aliases.ld, dw2_abs_*), which lie in the emulated RAM below the PC image. At
    start-up those two sections are copied there from the boot executable on the user's disc (BOOT2 in
-   SYSTEM.CNF). The chains hold no absolute addresses, so nothing else needs changing. */
+   SYSTEM.CNF). The chains hold no absolute addresses; the PC image occupies their EE addresses, so they go to the
+   top of the emulated RAM instead (EE 0x300000 + k at 0x1f00000 + k), where pc_link points the references. */
 
 static unsigned int rd32(const unsigned char *p) { return le32(p); }
 
@@ -354,8 +358,9 @@ __attribute__((constructor(110))) static void dw2_load_vu_sections(void)
         unsigned int addr = rd32(s + 12), off = rd32(s + 16), n = rd32(s + 20);
         if ((unsigned int)((const unsigned char *)nm - names) >= 1000)
             continue;
+        /* EE addresses 0x300000..0x400000 are placed at 0x1f00000 + offset (pc_link.py VU_SECTIONS/VU_RELOCATE) */
         if ((nm[0] == '.' && nm[1] == 'v' && nm[2] == 'u' && (nm[3] == 't' || nm[3] == 'd')) &&
-            addr >= 0x00100000u && addr + n < 0x00400000u)
-            iso_read(lsn, off, n, (unsigned char *)addr);
+            addr >= 0x00300000u && addr + n <= 0x00400000u)
+            iso_read(lsn, off, n, (unsigned char *)(0x01f00000u + addr - 0x00300000u));
     }
 }

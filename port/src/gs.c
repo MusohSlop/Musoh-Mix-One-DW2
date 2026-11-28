@@ -442,7 +442,7 @@ static int clampc(int v, int wrapmode) { return wrapmode ? (v & 255) : (v < 0 ? 
    interleave the bits of x and y). A surface keeps both tables for one (base, width, format), so the pixel
    pipeline addresses the framebuffer and depth buffer with one addition. Built on first use and checked. */
 typedef struct surf { u32 key; int ok, is16; u32 x[2048], y[2048]; } surf;
-static surf surfs[6];                 /* a few cached surfaces: games alternate framebuffers within a frame */
+static surf *surfs;                   /* a few cached surfaces (6): games alternate framebuffers within a frame */
 static int surf_next;
 
 static u32 surf_addr(int psm, u32 bp, u32 bw, u32 x, u32 y)
@@ -456,6 +456,8 @@ static surf *get_surf(int psm, u32 bp, u32 bw)
 {
     u32 key = (u32)psm << 24 | bw << 16 | bp, i;
     surf *sf;
+    if (!surfs)
+        surfs = dw2_big_alloc(6 * sizeof(surf));
     for (i = 0; i < 6; i++)
         if (surfs[i].key == key)
             return &surfs[i];

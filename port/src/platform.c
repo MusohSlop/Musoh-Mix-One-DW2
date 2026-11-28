@@ -223,7 +223,8 @@ static void watchdog(int sig)
 /* DW2_PROFILE=1: sample the running thread's EIP 250 times per CPU second; on SIGTERM (the end of a timed run)
    print the 40 busiest 64-byte code ranges with their symbols. */
 #define PROF_BINS 65536
-static unsigned int prof_addr[PROF_BINS], prof_count[PROF_BINS], prof_total;
+static unsigned int *prof_addr, *prof_count, prof_total;   /* outside the emulated RAM (dw2_big_alloc) */
+void *dw2_big_alloc(unsigned int size);
 
 static void prof_sample(int sig, void *info, void *context)
 {
@@ -281,6 +282,8 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
     const char *w = getenv("DW2_WATCHDOG");
     if (getenv("DW2_PROFILE")) {
         struct dw2_sigaction_p sa;
+        prof_addr = dw2_big_alloc(PROF_BINS * 4);
+        prof_count = dw2_big_alloc(PROF_BINS * 4);
         struct dw2_itimerval d;
         int i;
         for (i = 0; i < 32; i++) sa.mask[i] = 0;

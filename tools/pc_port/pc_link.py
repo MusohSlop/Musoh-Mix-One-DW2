@@ -23,6 +23,10 @@ import abi_shims  # noqa: E402
 
 # SSE arithmetic: single-precision floats stay single (x87 would keep 80-bit intermediates; the EE does not).
 PC_FP = ['-msse2', '-mfpmath=sse']
+# EE address range holding .vutext and .vudata in every region, and where the PC build places it (the top of the
+# emulated RAM, above the heap: port/src/ps2mem.c heap_hi, port/src/cdvd.c)
+VU_SECTIONS = (0x00300000, 0x00400000)
+VU_RELOCATE = 0x01f00000
 PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections'] + PC_FP
 
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
@@ -122,7 +126,12 @@ class Canon:
                 self.aliases[alias] = (n, address - base)
                 return alias
         alias = 'dw2_abs_%x' % address
-        self.aliases[alias] = (None, address)
+        if VU_SECTIONS[0] <= address < VU_SECTIONS[1]:
+            # the VU programs (.vutext/.vudata, loaded from the user's disc) live at VU_RELOCATE + offset, because
+            # the PC image occupies their original addresses (port/src/cdvd.c dw2_load_vu_sections)
+            self.aliases[alias] = (None, VU_RELOCATE + address - VU_SECTIONS[0])
+        else:
+            self.aliases[alias] = (None, address)
         return alias
 
 
@@ -456,8 +465,9 @@ def stage3(built, a, out, defs, unresolved):
     (out / 'objects.txt').write_text('\n'.join(objs + [str(o) for o in port_objs] + [str(so)]) + '\n')
     cmd = [a.cc, '-m32', '-no-pie', '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
            '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
-           # inside the emulated PS2 RAM window (port/src/ps2mem.c), above the game's fixed buffers
-           '-Wl,-Ttext-segment=0x00400000']
+           # inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts, above the game's
+           # fixed packet buffers (0x100000-0x1fffff): the heap after it is as large as on the PS2
+           '-Wl,-Ttext-segment=0x00200000']
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
     errs = [l for l in r.stderr.splitlines() if 'undefined reference' in l or 'multiple definition' in l]

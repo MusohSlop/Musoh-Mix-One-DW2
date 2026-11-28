@@ -7,7 +7,7 @@
 
    * Main RAM is one shared memory object of 32 MB, mapped at 0x00100000..0x02000000 and again at the two
      uncached mirrors, so a write through any alias is seen through the others.
-   * The program is linked at 0x00400000 (tools/pc_port/pc_link.py), inside that window. Before anything else
+   * The program is linked at 0x00200000 (tools/pc_port/pc_link.py), inside that window, as the PS2 program is. Before anything else
      runs, the loaded image is copied into the RAM object and every writable page of it is remapped in place from
      the object: the game's globals are then aliased at the mirrors too.
    * The heap (malloc, memalign, free, ... for the whole process) comes from the rest of the window, so heap
@@ -130,8 +130,8 @@ void dw2_ps2mem_init(void)
     map_fixed(0x12000000u, 0x2000, PROT_RW, -1, 0, "GS privileged registers");
     map_fixed(0x70000000u, 0x4000, PROT_RW, -1, 0, "scratchpad");
     heap_lo = image_hi;          /* as on the PS2: from the end of the program to the top of RAM (fixed game
-                                    buffers are below the image, 0x100000..0x400000) */
-    heap_hi = DW2_RAM_SIZE;
+                                    buffers are below the image, 0x100000..0x200000) */
+    heap_hi = 0x01f00000u;         /* above it: the VU programs (cdvd.c), at pc_link.py's VU_RELOCATE */
 }
 
 /* Large port buffers that need no PS2 address (GS local memory, frame dumps): anonymous memory outside the
