@@ -358,9 +358,12 @@ attract demo battle. What came up on the way:
   a synthesizer over the HD/BD banks the game loads into emulated IOP and SPU memory. No ADSR or reverb yet.
   `LoadBankData` had been dropped by the PC compiler (a `static` ledger function unused in its own file): pc_link
   now keeps such functions and makes them global.
-* *Speed* (Windows, Ryzen 7 7700X, `DW2_HOSTPROFILE`): the first battle runs at about 77% of real time. The game
-  thread waits most of the time; the vertical-blank handler waits for the previous frame's VIF1 transfer, which
-  interprets the stage programs on VU1 (about half the VIF1 thread's time) and waits for room in the GS queue.
+* *Speed* (Windows, Ryzen 7 7700X): the first battle keeps every vertical blank most of the time and 260-295 of 300
+  in the heaviest fighting (about 95% overall; it was about 77%). The GS thread had been drawing 1.4 million
+  primitives a second itself, after draining the raster threads, because a render-target area never expired
+  (`gs.c` tc_note_area). What is left: VU1 (`DW2_VUSTATS`): DRAW_POLY natively except the 5% of batches that
+  overlap their output (interpreted, about 1 s in 10), and an MSCNT-continued stage program (hash 97ff9a7a,
+  about 2 s in 10) still interpreted; a native version of that program is the next step for speed.
 
 Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; movies (`koeiPlayMovie` returns at once); the title's crystals
