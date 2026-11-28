@@ -435,9 +435,14 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
     return (bw ? bw : 1) * ((rows + ph - 1) / ph) * 32u;
 }
 
+/* per frame buffer (FBP): drawn with the half-line Y offset (sceGsSetHalfOffset), i.e. it holds the odd lines of
+   an interlaced picture (frame_out's deinterlacing) */
+static u8 fb_half[512];
+
 static void tc_note_target(const ctx *c)
 {
     u32 lo = bits(c->frame, 0, 9) * 32;
+    fb_half[bits(c->frame, 0, 9)] = (bits(c->xyoffset, 32, 16) & 15) >= 8;
     tc_note_area(lo, lo + area_blocks(bits(c->frame, 16, 6), (int)bits(c->frame, 24, 6), bits(c->scissor, 48, 11) + 1));
 }
 
@@ -1851,6 +1856,92 @@ static void frame_out(int done_fbp, int to_file)
                 u32 c = vram[at[i]];
                 rgb[i * 3] = (u8)c; rgb[i * 3 + 1] = (u8)(c >> 8); rgb[i * 3 + 2] = (u8)(c >> 16);
             }
+        }
+    }
+    if (field && !to_file && !getenv("DW2_BOB")) {
+        /* Interlaced field mode: the game draws 640 x 224 per field, the odd field half a line lower (the buffer
+           drawn with the half-line Y offset, fb_half). On the PS2 a TV interleaves two fields into 448 lines;
+           showing each field with doubled lines halves the vertical detail and makes a still picture jump half a
+           line every field. Motion-adaptive deinterlacing: the newest field gives its own lines; a line between two
+           of them comes from the other field where the picture did not change (the newest field against the
+           previous field of the same parity, around that line), and is the interpolation of its neighbours where
+           it did. A field the game shows twice gives the same picture twice. DW2_BOB=1 shows doubled lines. */
+        static u8 *fld[2][2], *cur, *last_out;      /* per parity: the latest and the one before; the last output */
+        static int have[2][2], prev_w, prev_h, out_ok;
+        static int flip = -1, traced;
+        int parity, fh = h, yy, row = w * 3;
+        if (flip < 0) flip = getenv("DW2_FIELDFLIP") != 0;
+        parity = fb_half[(fbp >> 5) & 511] ^ flip;
+        if (traced < 12 && getenv("DW2_TRACE")) {
+            char tl[64];
+            snprintf(tl, sizeof tl, "fbp %x parity %d", fbp, parity);
+            dw2_log("field: ", tl);
+            traced++;
+        }
+        if (!cur) {
+            int i2;
+            for (i2 = 0; i2 < 4; i2++)
+                fld[i2 >> 1][i2 & 1] = dw2_big_alloc(640 * 256 * 3);
+            cur = dw2_big_alloc(640 * 256 * 3);
+            last_out = dw2_big_alloc(640 * 512 * 3);
+        }
+        if (fh > 256) fh = 256;
+        if (prev_w != w || prev_h != fh) {
+            have[0][0] = have[0][1] = have[1][0] = have[1][1] = out_ok = 0;
+            prev_w = w;
+            prev_h = fh;
+        }
+        for (yy = 0; yy < fh; yy++)
+            __builtin_memcpy(cur + yy * row, rgb + (yy * 2) * row, (unsigned int)row);
+        if (out_ok && have[parity][0] && !__builtin_memcmp(cur, fld[parity][0], (unsigned int)(fh * row))) {
+            __builtin_memcpy(rgb, last_out, (unsigned int)(fh * 2 * row));     /* the same field again */
+        } else {
+            u8 *t = fld[parity][1];
+            fld[parity][1] = fld[parity][0];
+            fld[parity][0] = cur;
+            cur = t;
+            have[parity][1] = have[parity][0];
+            have[parity][0] = 1;
+            {
+                const u8 *now = fld[parity][0], *old = fld[parity][1], *other = fld[!parity][0], *other_old = fld[!parity][1];
+                int temporal = have[parity][1] && have[!parity][1], weave = have[!parity][0];
+                for (yy = 0; yy < fh * 2; yy++) {
+                    u8 *o = rgb + yy * row;
+                    int k = yy >> 1, up, dn, xx;
+                    const u8 *a, *b, *ao, *bo, *p, *po;
+                    if ((yy & 1) == parity) {
+                        __builtin_memcpy(o, now + k * row, (unsigned int)row);
+                        continue;
+                    }
+                    up = parity ? k - 1 : k;
+                    dn = parity ? k : k + 1;
+                    if (up < 0) up = 0;
+                    if (dn >= fh) dn = fh - 1;
+                    a = now + up * row; b = now + dn * row;
+                    ao = old + up * row; bo = old + dn * row;
+                    p = other + k * row;
+                    po = other_old + k * row;
+                    for (xx = 0; xx < row; xx += 3) {
+                        int m;
+                        if (weave && temporal) {
+                            m = __builtin_abs(a[xx] - ao[xx]) + __builtin_abs(a[xx + 1] - ao[xx + 1]) +
+                                __builtin_abs(a[xx + 2] - ao[xx + 2]) + __builtin_abs(b[xx] - bo[xx]) +
+                                __builtin_abs(b[xx + 1] - bo[xx + 1]) + __builtin_abs(b[xx + 2] - bo[xx + 2]);
+                            m += __builtin_abs(p[xx] - po[xx]) + __builtin_abs(p[xx + 1] - po[xx + 1]) +
+                                 __builtin_abs(p[xx + 2] - po[xx + 2]);     /* and the other field's line itself */
+                            if (m <= 24) {                     /* unchanged here: the other field's line */
+                                o[xx] = p[xx]; o[xx + 1] = p[xx + 1]; o[xx + 2] = p[xx + 2];
+                                continue;
+                            }
+                        }
+                        o[xx] = (u8)((a[xx] + b[xx] + 1) >> 1);
+                        o[xx + 1] = (u8)((a[xx + 1] + b[xx + 1] + 1) >> 1);
+                        o[xx + 2] = (u8)((a[xx + 2] + b[xx + 2] + 1) >> 1);
+                    }
+                }
+            }
+            __builtin_memcpy(last_out, rgb, (unsigned int)(fh * 2 * row));
+            out_ok = 1;
         }
     }
     if (!to_file) {

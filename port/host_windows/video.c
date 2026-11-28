@@ -16,6 +16,7 @@ volatile LONG video_frames;
 static int fullscreen;
 static WINDOWPLACEMENT windowed_place = { sizeof(WINDOWPLACEMENT) };
 volatile int video_focused;
+static int sharp = -1;                   /* DW2_SHARP=1: nearest-neighbour scaling (hard pixels) */
 
 void video_present(const unsigned char *rgb, int w, int h)
 {
@@ -68,7 +69,7 @@ static void paint(HWND hw)
     EnterCriticalSection(&frame_lock);
     if (frame && frame_w) {
         BITMAPINFO bi;
-        int i, n = frame_w * frame_h;
+        int i, n = frame_w * frame_h, fw = frame_w, fh2 = frame_h;
         if (n > bgrx_cap) {
             if (bgrx) VirtualFree(bgrx, 0, MEM_RELEASE);
             bgrx = (u32 *)VirtualAlloc(0, (SIZE_T)n * 4, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
@@ -77,23 +78,24 @@ static void paint(HWND hw)
         if (bgrx)
             for (i = 0; i < n; i++)
                 bgrx[i] = ((u32)frame[i * 3] << 16) | ((u32)frame[i * 3 + 1] << 8) | frame[i * 3 + 2];
+        LeaveCriticalSection(&frame_lock);     /* the stretch is slow; the GS thread must not wait for it */
         memset(&bi, 0, sizeof bi);
         bi.bmiHeader.biSize = sizeof bi.bmiHeader;
-        bi.bmiHeader.biWidth = frame_w;
-        bi.bmiHeader.biHeight = -frame_h;     /* rows top to bottom */
+        bi.bmiHeader.biWidth = fw;
+        bi.bmiHeader.biHeight = -fh2;         /* rows top to bottom */
         bi.bmiHeader.biPlanes = 1;
         bi.bmiHeader.biBitCount = 32;
         bi.bmiHeader.biCompression = BI_RGB;
-        SetStretchBltMode(dc, dw >= frame_w * 2 ? COLORONCOLOR : HALFTONE);
+        SetStretchBltMode(dc, sharp ? COLORONCOLOR : HALFTONE);   /* smooth unless DW2_SHARP: GDI's HALFTONE filters */
         SetBrushOrgEx(dc, 0, 0, 0);
         if (bgrx)
-            StretchDIBits(dc, dx, dy, dw, dh, 0, 0, frame_w, frame_h, bgrx, &bi, DIB_RGB_COLORS, SRCCOPY);
+            StretchDIBits(dc, dx, dy, dw, dh, 0, 0, fw, fh2, bgrx, &bi, DIB_RGB_COLORS, SRCCOPY);
     } else {
         RECT r;
+        LeaveCriticalSection(&frame_lock);
         r.left = dx; r.top = dy; r.right = dx + dw; r.bottom = dy + dh;
         FillRect(dc, &r, (HBRUSH)GetStockObject(BLACK_BRUSH));
     }
-    LeaveCriticalSection(&frame_lock);
     EndPaint(hw, &ps);
 }
 
@@ -158,6 +160,7 @@ void video_init(void)
     RECT r;
     int scale, sh = GetSystemMetrics(SM_CYSCREEN);
     InitializeCriticalSection(&frame_lock);
+    sharp = GetEnvironmentVariableA("DW2_SHARP", 0, 0) != 0;
     SetProcessDPIAware();
     sh = GetSystemMetrics(SM_CYSCREEN);
     memset(&wc, 0, sizeof wc);
