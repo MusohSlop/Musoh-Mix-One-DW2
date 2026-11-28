@@ -1470,6 +1470,348 @@ static void run_draw_poly(vu *v, u32 start)
     }
 }
 
+/* ---------------------------------------------------------------- Stage_base_code3 (THIRD_*) natively
+
+   The stage shader for lit, textured, fogged cells known to be inside the view (docs/pc_port/vu1_programs.md
+   3.1, program 7; VU 0x3800-0x3af8). In a battle it is the busiest interpreted program: each MSCNT resumes it at
+   0x3ae8 (`b THIRD_START`). Input at TOP: qw TOP.x = groups; per group a word of sets (.x), a three-quadword
+   GIF/A+D header and per set a GIF tag (NLOOP in x) with N positions, N normals, N colours and N UVs. Per vertex:
+   light = max(0, light directions . normal) through the light colour matrix (+ ambient), times the vertex colour,
+   min 255, ftoi0 (A = vf30.x); position through the screen matrix, x/y/z * Q, fog = vf30.z + vf30.w * Q in [0, 255],
+   ftoi4; STQ = (u, v, 1) * Q; clip-space position through clipw, and the ADC bit (0x8000 in XYZF's word 3) when
+   any of the triangle's last three vertices is outside. Output STQ, RGBAQ, XYZF2 from TOP + 0x106, then XGKICK.
+
+   This runs the program's own instruction sequence, with the interpreter's arithmetic (fmac: the Inf/NaN rule on
+   operands, product and sum; FTOI and CLIP through dw2_vu_in in double), every load and store in program order (so
+   overlapping input and output behave the same), and leaves registers, ACC, Q and the status, clip and MAC flags
+   as the interpreter does. DW2_VUCHECK=1 runs both and compares; DW2_VUHLE=0 turns it off. */
+static __inline__ __m128 vmul(__m128 a, __m128 b) { return vfix(vfix(a) * vfix(b)); }
+static __inline__ __m128 vmadd(__m128 acc, __m128 a, __m128 b) { return vfix(vfix(acc) + vfix(vfix(a) * vfix(b))); }
+static __inline__ __m128 vmax(__m128 a, __m128 b) { return vfix(_mm_max_ps(vfix(a), vfix(b))); }
+static __inline__ __m128 vmin(__m128 a, __m128 b) { return vfix(_mm_min_ps(vfix(a), vfix(b))); }
+static __inline__ __m128 lanes(__m128 d, __m128 r, int mask)
+{
+    __m128 m = _mm_loadu_ps((const float *)lane_mask[mask]);
+    return _mm_or_ps(_mm_and_ps(m, r), _mm_andnot_ps(m, d));
+}
+#define BC(x, k) _mm_set1_ps((x)[k])
+#define LDQ(i) _mm_loadu_ps(QW(i))
+#define STQ(i, r) _mm_storeu_ps(QW(i), (r))
+
+static __m128 ftoi_lanes(__m128 x, double sc)
+{
+    float in[4], out[4];
+    int i;
+    _mm_storeu_ps(in, x);
+    for (i = 0; i < 4; i++)
+        out[i] = dw2_bitsf((u32)ftoi_sat(dw2_vu_in(in[i]) * sc));
+    return _mm_loadu_ps(out);
+}
+
+static u64 third_hash_seen;
+static unsigned int micro_gen = 1, third_gen;
+#define THIRD_HASH 0x53a8885ba6b03dedull     /* DW2_TRACE prints "vu: THIRD code hash" for the loaded code */
+
+static u64 third_hash(vu *v)
+{
+    u64 h = 0xcbf29ce484222325ull;
+    u32 a;
+    for (a = 0x3800; a < 0x3af8; a++) h = (h ^ v->micro[a]) * 0x100000001b3ull;
+    return h | 1;
+}
+
+/* 1 if the batch was run here (the packet kicked when `kick`) */
+#define B(x, k) _mm_set1_ps((x)[k])
+static int hle_third(vu *v, int kick)
+{
+    u8 *mem = v->mem;
+    const __m128 zero = _mm_set1_ps(0.0f);
+    __m128 m1, m2, m3, m4, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m16, f30, f0, iv, qv;
+    __m128 f8, f17, f18, f20, f21, f24, f25, f26, f27, f28, f29, f31, acc, last_mul = zero;
+    u32 vi[16], top = vu1_top & 0xffffu, clip, st16, qstat = v->qstat;
+    float q;
+    int k, have_mul = 0;
+    if (v->eager)
+        return 0;
+    {   /* every set has vertices (with N = 0 the program would count 65535 down): else the interpreter */
+        u32 groups = QWU(top)[0] & 0xffffu, base = top + 1, g;
+        if (!groups || groups > 64)
+            return 0;
+        for (g = 0; g < groups; g++) {
+            u32 sets = QWU(base)[0] & 0xffffu, s, t = base + 4;
+            if (!sets || sets > 256)
+                return 0;
+            for (s = 0; s < sets; s++) {
+                u32 nv = QWU(t)[0] & 0x7fffu;
+                if (!nv)
+                    return 0;
+                t += 1 + 4 * nv;
+            }
+            base = t;
+        }
+    }
+    commit_q(v);
+    commit_p(v);
+    for (k = 0; k < 16; k++)
+        vi[k] = v->vi[k] & 0xffffu;
+    vi[0] = 0;
+    st16 = v->vi[16];
+    clip = v->vi[18];
+    q = qreg(v);
+    iv = _mm_set1_ps(dw2_bitsf(v->vi[21]));
+    f0 = (__m128){ 0.0f, 0.0f, 0.0f, 1.0f };
+#define R(k) _mm_loadu_ps(v->vf[k].f)
+    m1 = R(1); m2 = R(2); m3 = R(3); m4 = R(4); m5 = R(5); m6 = R(6); m7 = R(7);
+    m9 = R(9); m10 = R(10); m11 = R(11); m12 = R(12); m13 = R(13); m14 = R(14); m15 = R(15); m16 = R(16);
+    f30 = R(30);
+    f8 = R(8); f17 = R(17); f18 = R(18); f20 = R(20); f21 = R(21); f24 = R(24); f25 = R(25); f26 = R(26);
+    f27 = R(27); f28 = R(28); f29 = R(29); f31 = R(31);
+#undef R
+    acc = _mm_loadu_ps(v->acc->f);
+#define DIVQ() do { \
+        double a_ = dw2_vu_in(1.0f), b_ = dw2_vu_in(f28[3]), r_; \
+        int neg_ = (dw2_fbits(f28[3]) & 0x80000000u) != 0; \
+        qstat = 0; \
+        if (b_ == 0) { qstat = a_ == 0 ? 0x410 : 0x820; r_ = neg_ ? -3.4028234663852886e38 : 3.4028234663852886e38; } \
+        else r_ = a_ / b_; \
+        q = dw2_vu_out(r_); \
+        st16 = (st16 & ~0x30u) | qstat; \
+    } while (0)
+    /* 3ae8 b THIRD_START; THIRD_START */
+    vi[1] = top;
+    vi[2] = (vi[1] + 0x106) & 0xffff;
+    vi[8] = (vi[1] + 1) & 0xffff;
+    for (;;) {                                         /* THIRD_GROUP_LOOP */
+        f25 = LDQ(vi[8] + 1); f26 = LDQ(vi[8] + 2); f27 = LDQ(vi[8] + 3);
+        vi[3] = 3;
+        STQ(vi[2] + 0, f25); STQ(vi[2] + 1, f26); STQ(vi[2] + 2, f27);
+        vi[7] = (vi[2] + vi[3]) & 0xffff;
+        vi[3] = 4;
+        vi[6] = (vi[3] + vi[8]) & 0xffff;
+        for (;;) {                                     /* THIRD_SETDATA_LOOP */
+            vi[10] = QWU(vi[6])[0] & 0xffff;
+            vi[14] = QWU(vi[6])[3] & 0xffff;
+            vi[11] = 0x7fff;
+            vi[3] = (vi[6] + 1) & 0xffff;
+            vi[12] = vi[10] & vi[11];
+            vi[4] = (vi[3] + vi[12]) & 0xffff;
+            vi[5] = (vi[4] + vi[12]) & 0xffff;
+            f8 = LDQ(vi[4]); vi[4] = (vi[4] + 1) & 0xffff;
+            f17 = LDQ(vi[3]); vi[3] = (vi[3] + 1) & 0xffff;
+            f20 = LDQ(vi[6]);
+            vi[13] = (vi[11] + 1) & 0xffff;
+            acc = vmul(m5, B(f8, 0));
+            acc = vmadd(acc, m6, B(f8, 1));
+            vi[6] = (vi[5] + vi[12]) & 0xffff;
+            f29 = vmadd(acc, m7, B(f8, 2));
+            STQ(vi[7], f20); vi[7] = (vi[7] + 1) & 0xffff;
+            acc = vmul(m1, B(f17, 0));
+            acc = vmadd(acc, m2, B(f17, 1));
+            acc = vmadd(acc, m3, B(f17, 2));
+            f28 = vmadd(acc, m4, B(f0, 3));
+            clip = 0;
+            f8 = vmax(f29, B(f0, 0));
+            DIVQ();
+            for (;;) {                                 /* THIRD_LOOP */
+                __m128 t;
+                acc = vmul(m9, B(f8, 0));
+                acc = vmadd(acc, m10, B(f8, 1));
+                acc = vmadd(acc, m11, B(f8, 2));
+                f21[3] = f30[0];                                                   /* mr32.w vf21, vf30 */
+                f8 = vmadd(acc, m12, B(f0, 3));
+                f21 = lanes(f21, LDQ(vi[5]), 14); vi[5] = (vi[5] + 1) & 0xffff;     /* lqi.xyz */
+                qv = _mm_set1_ps(q);
+                acc = lanes(acc, vmul(f0, B(f30, 2)), 1);                          /* mula.w ACC, vf00, vf30z */
+                f28 = lanes(f28, vmadd(acc, f30, qv), 1);                          /* madd.w vf28, vf30, Q */
+                f31 = lanes(f31, vmul(f28, qv), 14);                               /* mul.xyz vf31, vf28, Q */
+                f21 = lanes(f21, vmul(f21, f8), 14);                               /* mul.xyz vf21, vf21, vf08 */
+                acc = vmul(m13, B(f17, 0));
+                f20[2] = f0[3];                                                    /* mr32.z vf20, vf00 */
+                acc = vmadd(acc, m14, B(f17, 1));
+                f20 = lanes(f20, LDQ(vi[6]), 12); vi[6] = (vi[6] + 1) & 0xffff;    /* lqi.xy */
+                f31 = lanes(f31, vmin(f28, iv), 1);                                /* mini.w vf31, vf28, I */
+                f21 = vmin(f21, iv);
+                acc = vmadd(acc, m15, B(f17, 2));
+                f24 = vmadd(acc, m16, B(f0, 3));
+                f17 = LDQ(vi[3]); vi[3] = (vi[3] + 1) & 0xffff;
+                f31 = lanes(f31, vmax(f31, B(f0, 0)), 1);                          /* max.w vf31, vf31, vf00x */
+                f21 = ftoi_lanes(f21, 1.0);
+                f8 = LDQ(vi[4]); vi[4] = (vi[4] + 1) & 0xffff;
+                acc = vmul(m5, B(f8, 0));
+                acc = vmadd(acc, m6, B(f8, 1));
+                f18 = ftoi_lanes(f31, 16.0);
+                {                                                                  /* clipw.xyz vf24, vf24 */
+                    double wv = dw2_vu_in(f24[3]), ww = wv < 0 ? -wv : wv;
+                    double x = dw2_vu_in(f24[0]), y = dw2_vu_in(f24[1]), z = dw2_vu_in(f24[2]);
+                    u32 c = (clip << 6) & 0xffffffu;
+                    if (x > ww) c |= 1; if (x < -ww) c |= 2;
+                    if (y > ww) c |= 4; if (y < -ww) c |= 8;
+                    if (z > ww) c |= 16; if (z < -ww) c |= 32;
+                    clip = c;
+                }
+                vi[7] = (vi[7] + 3) & 0xffff;
+                f29 = vmadd(acc, m7, B(f8, 2));
+                STQ(vi[7] - 2, f21);
+                acc = vmul(m1, B(f17, 0));
+                acc = vmadd(acc, m2, B(f17, 1));
+                vi[2] = dw2_fbits(f18[3]) & 0xffff;                                /* mtir vi02, vf18w */
+                acc = vmadd(acc, m3, B(f17, 2));
+                STQ(vi[7] - 1, f18);
+                f28 = vmadd(acc, m4, B(f0, 3));
+                vi[12] = (vi[12] - 1) & 0xffff;
+                t = vmul(f20, qv);                                                 /* mul.xyz vf20, vf20, Q */
+                last_mul = t;
+                have_mul = 1;
+                f20 = lanes(f20, t, 14);
+                vi[1] = (clip & 0x3ffff) != 0;                                     /* fcand vi01, 0x3ffff */
+                f8 = vmax(f29, B(f0, 0));
+                vi[9] = (vi[2] + vi[13]) & 0xffff;
+                k = vi[1] != 0;                                                    /* ibeq vi01, vi00 */
+                DIVQ();
+                if (k)
+                    QWU(vi[7] - 1)[3] = vi[9];                                     /* isw.w vi09, -1(vi07) */
+                k = vi[12] != 0;                                                   /* ibne vi12, vi00 */
+                STQ(vi[7] - 3, f20);
+                if (!k)
+                    break;
+            }
+            vi[1] = QWU(vi[8])[0] & 0xffff;
+            vi[3] = top;
+            vi[4] = QWU(vi[3])[0] & 0xffff;
+            vi[1] = (vi[1] - 1) & 0xffff;
+            QWU(vi[8])[0] = vi[1];
+            k = (short)vi[1] > 0;
+            vi[4] = (vi[4] - 1) & 0xffff;
+            if (!k)
+                break;
+        }
+        vi[2] = vi[7];
+        vi[8] = vi[6];
+        QWU(vi[3])[0] = vi[4];
+        if (!((short)vi[4] > 0))
+            break;
+    }
+    vi[2] = 0x106;
+    vi[2] = (vi[2] + vi[3]) & 0xffff;
+    if (kick)
+        dw2_gs_xgkick(v->mem, vi[2], v->memsize);
+    /* the registers as the interpreter leaves them */
+#define W(k, x) _mm_storeu_ps(v->vf[k].f, (x))
+    W(8, f8); W(17, f17); W(18, f18); W(20, f20); W(21, f21); W(24, f24); W(25, f25); W(26, f26); W(27, f27);
+    W(28, f28); W(29, f29); W(31, f31);
+#undef W
+    _mm_storeu_ps(v->acc->f, acc);
+    for (k = 1; k < 16; k++)
+        v->vi[k] = vi[k];
+    v->vi[18] = clip;
+    v->vi[22] = dw2_fbits(q);
+    v->qpend = q;
+    v->qstat = qstat;
+    v->qwait = 0;
+    v->vi[16] = st16;
+    if (have_mul) {                                    /* MAC flags: the last flag-setting FMAC (mul.xyz vf20) */
+        float r[4];
+        _mm_storeu_ps(r, last_mul);
+        set_flags(v, r, 14);
+    }
+    v->pc = 0x3ae8;
+    return 1;
+}
+#undef DIVQ
+#undef B
+
+/* DW2_VUCHECK: the native program and the interpreter from the same state; report the differences in registers,
+   flags and VU memory (the interpreter's result stays) */
+static void vu1_compare(vu *v, const char *name, u32 start, int (*native)(vu *, int))
+{
+    static dw2_qword s_vf[32], s_acc, h_vf[32], h_acc;
+    static u32 s_vi[32], h_vi[32];
+    static u8 *s_mem;
+    static int reports;
+    static unsigned int calls, same;
+    u32 k, bad = 0;
+    char line[128];
+    if (!s_mem)
+        s_mem = dw2_big_alloc(2 * 16384);
+    __builtin_memcpy(s_vf, v->vf, sizeof s_vf);
+    s_acc = *v->acc;
+    __builtin_memcpy(s_vi, v->vi, sizeof s_vi);
+    __builtin_memcpy(s_mem, v->mem, 16384);
+    if (!native(v, 0)) {
+        vu_run(v, start);
+        return;
+    }
+    __builtin_memcpy(h_vf, v->vf, sizeof h_vf);
+    h_acc = *v->acc;
+    __builtin_memcpy(h_vi, v->vi, sizeof h_vi);
+    __builtin_memcpy(s_mem + 16384, v->mem, 16384);
+    __builtin_memcpy(v->vf, s_vf, sizeof s_vf);
+    *v->acc = s_acc;
+    __builtin_memcpy(v->vi, s_vi, sizeof s_vi);
+    __builtin_memcpy(v->mem, s_mem, 16384);
+    vu_run(v, start);
+    calls++;
+    for (k = 4; k < 32 * 4 && reports < 40; k++)
+        if (v->vf[k / 4].u[k % 4] != h_vf[k / 4].u[k % 4]) {
+            snprintf(line, sizeof line, "%s vf%u lane %u: %08x, native %08x", name, k / 4, k % 4, v->vf[k / 4].u[k % 4], h_vf[k / 4].u[k % 4]);
+            dw2_log("vu check: ", line); reports++; bad = 1;
+        }
+    for (k = 0; k < 4 && reports < 40; k++)
+        if (v->acc->u[k] != h_acc.u[k]) {
+            snprintf(line, sizeof line, "%s ACC lane %u: %08x, native %08x", name, k, v->acc->u[k], h_acc.u[k]);
+            dw2_log("vu check: ", line); reports++; bad = 1;
+        }
+    for (k = 1; k < 24 && reports < 40; k++)
+        if (v->vi[k] != h_vi[k] && k != 19 && k != 20) {
+            snprintf(line, sizeof line, "%s vi%u: %08x, native %08x", name, k, v->vi[k], h_vi[k]);
+            dw2_log("vu check: ", line); reports++; bad = 1;
+        }
+    if (v->pc != 0x3ae8 && reports < 40) {
+        snprintf(line, sizeof line, "%s pc %04x", name, v->pc);
+        dw2_log("vu check: ", line); reports++; bad = 1;
+    }
+    for (k = 0; k < 4096 && reports < 40; k++)
+        if (((u32 *)v->mem)[k] != ((u32 *)(s_mem + 16384))[k]) {
+            snprintf(line, sizeof line, "%s memory quadword %u word %u: %08x, native %08x", name, k / 4, k % 4,
+                     ((u32 *)v->mem)[k], ((u32 *)(s_mem + 16384))[k]);
+            dw2_log("vu check: ", line); reports++; bad = 1;
+        }
+    if (!bad)
+        same++;
+    if (calls % 5000 == 0) {
+        snprintf(line, sizeof line, "%s: %u batches compared, %u the same, %d reports", name, calls, same, reports);
+        dw2_log("vu check: ", line);
+    }
+}
+
+/* run THIRD from its MSCNT: natively when it applies, else (or also, to compare) interpreted */
+static void run_third(vu *v)
+{
+    if (hle_mode < 0) {
+        const char *e = getenv("DW2_VUHLE");
+        hle_mode = getenv("DW2_VUCHECK") ? 2 : (e && e[0] == '0') ? 0 : 1;
+    }
+    if (third_gen != micro_gen) {
+        third_gen = micro_gen;
+        third_hash_seen = third_hash(v);
+        if (getenv("DW2_TRACE")) {
+            char line[40];
+            snprintf(line, sizeof line, "%08x%08x", (u32)(third_hash_seen >> 32), (u32)third_hash_seen);
+            dw2_log("vu: THIRD code hash ", line);
+        }
+    }
+    if (!hle_mode || third_hash_seen != THIRD_HASH) {
+        vu_run(v, v->pc);
+        return;
+    }
+    if (hle_mode == 1) {
+        if (!hle_third(v, 1))
+            vu_run(v, v->pc);
+        return;
+    }
+    vu1_compare(v, "THIRD", v->pc, hle_third);
+}
+
 /* DW2_VUSTATS=N: every N vertical blanks, the VU1 programs by time: start address, a hash of the 256 bytes of code
    from there (programs share addresses; MSCNT continues the last one), calls, interpreted pairs and microseconds */
 #define VUS_N 64
@@ -1487,13 +1829,9 @@ static void vu_stats(vu *v, u32 start, unsigned int us)
     }
     if (every <= 0)
         return;
-    if (start != 0xffffffffu) {
-        for (a = 0; a < 256; a++)
-            h = (h ^ v->micro[(start + a) & (v->microsize - 1)]) * 16777619u;
-        last_hash = h;
-    } else {
-        h = last_hash ^ 0x5a5a5a5au;
-    }
+    for (a = 0; a < 256; a++)                 /* MSCNT (0x10000 | the resume address): the code from there */
+        h = (h ^ v->micro[((start & 0xffff) + a) & (v->microsize - 1)]) * 16777619u;
+    (void)last_hash;
     for (k = 0; k < VUS_N; k++)
         if ((vus[k].start == start && vus[k].hash == h) || !vus[k].calls) {
             vus[k].start = start;
@@ -1525,7 +1863,7 @@ static void vu_stats(vu *v, u32 start, unsigned int us)
                     best = k;
             if (best < 0)
                 break;
-            snprintf(line, sizeof line, "%04x %08x %7u %10u %7u %3u%%", vus[best].start & 0xffff, vus[best].hash,
+            snprintf(line, sizeof line, "%s%04x %08x %7u %10u %7u %3u%%", vus[best].start >> 16 ? "cnt " : "cal ", vus[best].start & 0xffff, vus[best].hash,
                      vus[best].calls, vus[best].pairs, (unsigned int)(vus[best].us / 1000),
                      total ? (unsigned int)(vus[best].us * 100 / total) : 0);
             if (vus[best].us * 50 >= total)
@@ -1581,15 +1919,18 @@ static void run_program(vif *x, u32 start, int cont)
     }
     {
         long long t0 = dw2_now_us();
+        u32 resume = v->pc;
         vu_last_pairs = 0;
         if (x->unit == 1 && !cont && start * 8 == 0x10)
             run_draw_poly(v, 0x10);
+        else if (x->unit == 1 && cont && v->pc == 0x3ae8)
+            run_third(v);
         else
             vu_run(v, cont ? v->pc : start * 8);
         if (x->unit == 1) {
             unsigned int dt = (unsigned int)(dw2_now_us() - t0);
             dw2_times[1] += dt;    /* (the GIF channel's slot: it is always 0) */
-            vu_stats(v, cont ? 0xffffffffu : start * 8, dt);
+            vu_stats(v, cont ? 0x10000u | resume : start * 8, dt);
         }
     }
 }
@@ -1604,6 +1945,7 @@ static void vif_word(vif *x, u32 w)
             break;
         case 0x4a:
             x->v->scanned = 0;
+            micro_gen++;
             *(u32 *)(x->v->micro + ((u32)x->addr & (x->v->microsize - 1) & ~3u)) = w;
             x->addr += 4;
             break;

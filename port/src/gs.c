@@ -1808,20 +1808,24 @@ static void frame_out(int done_fbp, int to_file)
     {   /* The display's GS memory address of each pixel, kept while the layout stays (every frame converted the
            swizzled address of 287,000 pixels: a tenth of the GS thread's time in a battle); 16-bit pixels through a
            table. */
-        static u32 *at, key[8];
+        static u32 *ats[2], keys[2][8], use;     /* two layouts: the two display buffers alternate */
         static u8 (*lut16)[4];
-        u32 k[8] = { psm, fbp, fbw, dbx, dby, (u32)w, (u32)rows, (u32)field };
-        int is16 = psm == PSMCT16 || psm == PSMCT16S, i, n = w * rows;
-        if (!at) {
-            at = dw2_big_alloc(640 * 1024 * 4);
+        u32 k[8] = { psm, fbp, fbw, dbx, dby, (u32)w, (u32)rows, (u32)field }, *at, *key;
+        int is16 = psm == PSMCT16 || psm == PSMCT16S, i, n = w * rows, slot;
+        if (!ats[0]) {
+            ats[0] = dw2_big_alloc(640 * 1024 * 4);
+            ats[1] = dw2_big_alloc(640 * 1024 * 4);
             lut16 = dw2_big_alloc(65536 * 4);
             for (i = 0; i < 65536; i++) {
                 u32 c = c16to32((u32)i, 0, 0, 0);
                 lut16[i][0] = (u8)c; lut16[i][1] = (u8)(c >> 8); lut16[i][2] = (u8)(c >> 16);
             }
         }
-        if (__builtin_memcmp(k, key, sizeof k)) {
-            __builtin_memcpy(key, k, sizeof k);
+        slot = !__builtin_memcmp(k, keys[0], sizeof k) ? 0 : !__builtin_memcmp(k, keys[1], sizeof k) ? 1 : -1;
+        if (slot < 0) {
+            slot = (int)(use++ & 1);
+            __builtin_memcpy(keys[slot], k, sizeof k);
+            at = ats[slot];
             for (y = 0; y < rows; y++)
                 for (x = 0; x < w; x++) {
                     u32 ax = dbx + (u32)x, ay = dby + (u32)(field ? y / 2 : y);
@@ -1829,6 +1833,8 @@ static void frame_out(int done_fbp, int to_file)
                                          : addr32(fbp, fbw, ax, ay, 0);
                 }
         }
+        at = ats[slot];
+        (void)key;
         if (is16) {
             const u16 *v16 = (const u16 *)vram;
             for (i = 0; i < n; i++) {
