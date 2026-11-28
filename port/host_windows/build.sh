@@ -18,7 +18,7 @@ CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -I$HERE -I$HERE/.
         -msse2 -mfpmath=sse -mincoming-stack-boundary=2 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1"
 # the DLL at a fixed high address, outside every PS2 range the host maps
 $CC $CFLAGS -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c" "$HERE/signals.c" "$HERE/linux_abi.c" \
-    "$HERE/video.c" "$HERE/input.c" \
+    "$HERE/video.c" "$HERE/input.c" "$HERE/audio.c" \
     -Wl,--image-base,0x60000000 -Wl,--disable-dynamicbase -Wl,--out-implib,"$OUT/libdw2host.a" \
     -static-libgcc -static -lwinmm -lgdi32 -luser32
 # the launcher: an ordinary Windows program at image base 0x00100000 whose 31 MB array covers the PS2 range

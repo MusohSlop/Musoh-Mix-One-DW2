@@ -16,6 +16,7 @@
 
    Signal numbers, structure layouts and flags are Linux i386's. */
 #include "host.h"
+#include <stdlib.h>
 
 /* ---------------------------------------------------------------- Linux i386 layouts */
 
@@ -453,6 +454,8 @@ int lx_pthread_sigmask(int how, const void *set, void *old)
 
 /* ---------------------------------------------------------------- CPU exceptions */
 
+static volatile u32 watch_page;          /* DW2_WATCHPAGE=hex address: report the first write to that page */
+
 static int in_ps2_range(u32 a)
 {
     return (a >= 0x00100000u && a < 0x02000000u) || (a >> 28) == 1 || (a >> 28) == 2 || (a >> 28) == 3 ||
@@ -469,6 +472,23 @@ static LONG CALLBACK veh(EXCEPTION_POINTERS *ep)
     int sig = 0, code = 0;
     u32 addr = (u32)er->ExceptionAddress;
     int image = c->Eip >= img_text_lo && c->Eip < img_text_hi;
+    if (watch_page && er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2 &&
+        er->ExceptionInformation[0] == 1 && ((u32)er->ExceptionInformation[1] & ~0xfffu) == watch_page) {
+        /* DW2_WATCHPAGE: the first write to the watched page, then the page is writable again */
+        u32 off = 0, k, *sp = (u32 *)c->Esp;
+        const char *s = img_symbol_at(c->Eip, &off);
+        DWORD old;
+        host_log("watched page %08x: first write to %08lx at %08lx %s+%x", watch_page,
+                 (unsigned long)er->ExceptionInformation[1], c->Eip, s ? s : "?", off);
+        for (k = 0; k < 256; k++)
+            if (sp[k] >= img_text_lo && sp[k] < img_text_hi) {
+                s = img_symbol_at(sp[k], &off);
+                host_log("  on the stack: %08x %s+%x", sp[k], s ? s : "?", off);
+            }
+        VirtualProtect((void *)watch_page, 0x1000, PAGE_EXECUTE_READWRITE, &old);
+        watch_page = 0;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
     switch (er->ExceptionCode) {
     case EXCEPTION_ACCESS_VIOLATION:
     case EXCEPTION_IN_PAGE_ERROR:
@@ -553,6 +573,14 @@ void sig_init(DWORD tid, HANDLE th)
     timer_event = CreateEventA(0, FALSE, FALSE, 0);
     nt_continue = (nt_continue_t)GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtContinue");
     AddVectoredExceptionHandler(1, veh);
+    {
+        char w[32];
+        if (GetEnvironmentVariableA("DW2_WATCHPAGE", w, sizeof w)) {
+            DWORD old;
+            watch_page = (u32)strtoul(w, 0, 16) & ~0xfffu;
+            VirtualProtect((void *)watch_page, 0x1000, PAGE_EXECUTE_READ, &old);
+        }
+    }
     SetUnhandledExceptionFilter(last_chance);
     timeBeginPeriod(1);
     CreateThread(0, 64 << 10, timer_thread, 0, 0, 0);

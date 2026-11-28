@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 1
+#define DW2_HOST_API_VERSION 2
 
 typedef struct dw2_host_api {
     unsigned int version;
@@ -23,6 +23,10 @@ typedef struct dw2_host_api {
        triangle circle cross square from bit 0), and the two sticks as right x, right y, left x, left y
        (0x80 = centre). Returns 0 if no controller or keyboard is there. Called on the game thread. */
     int (*pad)(int port, unsigned int *buttons, unsigned char sticks[4]);
+    /* (version 2) sound: the host calls render from its audio thread for each buffer it plays, `frames` stereo
+       frames of 16-bit samples at `rate` Hz (left, right). The host's audio thread has a thread block and the
+       port's floating-point modes. Called once, by the port, when the game's sound starts. */
+    void (*audio_start)(int rate, void (*render)(short *out, int frames));
 } dw2_host_api;
 
 extern dw2_host_api *dw2_host;

@@ -29,6 +29,7 @@ void dw2_fpu_trap_game(void);
 void dw2_ee_fpu_on(void);
 void dw2_gs_vsync(void);
 void dw2_gs_log_arm(void);
+void dw2_audio_tick(void);
 
 /* ---------------------------------------------------------------- interrupts and the vertical blank */
 
@@ -193,6 +194,7 @@ static void vblank_tick(int sig)
     run_handlers(2);
     run_handlers(3);
     dw2_gs_vsync();
+    dw2_audio_tick();                          /* DW2_WAV without a host: the sound output, one field at a time */
     {   /* DW2_BACKTRACE_AT=N[,M...]: where the game is at those vertical blanks (keeps running) */
         static const char *at = (const char *)1;
         const char *p;

@@ -517,6 +517,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     host_api.version = DW2_HOST_API_VERSION;
     host_api.present = video_present;
     host_api.pad = input_pad;
+    host_api.audio_start = audio_start;
     {
         dw2_host_api **slot = (dw2_host_api **)img_symbol("dw2_host");
         if (!slot)
@@ -525,6 +526,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     }
     video_init();
     input_init();
+    audio_init();
     /* every host thread starts here, while the PE header copy at 0x00100000 is intact (map_ps2_space) */
     th = CreateThread(0, 4u << 20, game_thread, 0, CREATE_SUSPENDED | STACK_SIZE_PARAM_IS_A_RESERVATION, &tid);
     if (!th)

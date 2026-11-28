@@ -56,6 +56,8 @@ void video_run(void) __attribute__((noreturn));   /* the window's message loop, 
 void video_present(const unsigned char *rgb, int w, int h);
 extern volatile int video_focused;
 int input_pad(int port, unsigned int *buttons, unsigned char sticks[4]);
+void audio_init(void);
+void audio_start(int rate, void (*render)(short *out, int frames));
 void input_init(void);
 
 #endif

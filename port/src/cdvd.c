@@ -52,6 +52,17 @@ static int read_sector(unsigned int lsn, unsigned char *out)
     return pread(disc_fd, out, 2048, (long)lsn * 2048) == 2048 ? 0 : -1;
 }
 
+/* count 2048-byte sectors from lsn: for the music stream (audio.c), which reads on its own thread (pread) */
+int dw2_disc_read(unsigned int lsn, unsigned int count, unsigned char *out)
+{
+    while (count--) {
+        if (read_sector(lsn++, out))
+            return -1;
+        out += 2048;
+    }
+    return 0;
+}
+
 static unsigned int le32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned int)p[3] << 24; }
 
 /* ISO 9660 lookup of a path such as "\\DATA\\SCENE.SDF;1". Returns 0 and the extent and size when found. */
