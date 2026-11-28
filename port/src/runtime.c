@@ -109,6 +109,29 @@ void dw2_crash_report(int sig, void *info, void *context)
         }
         args[62] = 0;
         dw2_log("  return address and arguments ", args);
+        for (k = 0; k < 3; k++) {     /* the callers' frames: return address, three arguments, and the first
+                                         64 bytes the first argument points at when it is in the PS2 RAM */
+            unsigned int up = fp2[0], p0, j;
+            char row[160];
+            if (up <= (unsigned int)fp2 || (up & 3) || up - (unsigned int)fp2 > 0x10000)
+                break;
+            fp2 = (const unsigned int *)up;
+            for (j = 0; j < 4; j++) {
+                dw2_hex(row + 9 * j, fp2[1 + j]);
+                row[9 * j + 8] = ' ';
+            }
+            row[35] = 0;
+            dw2_log("  caller: return address and arguments ", row);
+            p0 = fp2[2];
+            if (p0 >= 0x00100000u && p0 < 0x01ffffc0u) {
+                for (j = 0; j < 16; j++) {
+                    dw2_hex(row + 9 * j, ((const unsigned int *)p0)[j]);
+                    row[9 * j + 8] = ' ';
+                }
+                row[143] = 0;
+                dw2_log("    at the first argument: ", row);
+            }
+        }
     }
     dw2_log("backtrace:", 0);
     backtrace_symbols_fd(frames, n, 2);
@@ -120,6 +143,38 @@ void dw2_crash_report(int sig, void *info, void *context)
     dw2_log("code addresses on the stack (newest first):", 0);
     backtrace_symbols_fd(frames, m, 2);
     _exit(4);
+}
+
+/* The game's thread runs on a stack inside the emulated PS2 RAM (0x01e00000-0x01f00000), as on the console,
+   where the stack is at the top of RAM. Game code reads variables it never set: check_move hands
+   CollisionDetectCobjUnit a vector whose height is whatever the stack held. On the PS2 a stale stack word is
+   usually a PS2 address (0x00200000-0x01ffffff), which as a float is about 1e-38: zero, for the game's purposes.
+   The host's stack is near 0xff000000, and such a word as a float is a NaN pattern, the largest negative number to
+   the EE: units walked through walls and off the map. pc_link wraps main (-Wl,--wrap=main). */
+int __real_main(int argc, char **argv);
+static int game_argc, game_ret;
+static char **game_argv;
+
+static void game_on_its_stack(void)
+{
+    game_ret = __real_main(game_argc, game_argv);
+}
+
+int __wrap_main(int argc, char **argv)
+{
+    unsigned int top = 0x01f00000u - 64u;
+    game_argc = argc;
+    game_argv = argv;
+    if (getenv("DW2_HOSTSTACK")) {                    /* debug: the host's stack, as before */
+        game_on_its_stack();
+        return game_ret;
+    }
+    __asm__ volatile("movl %%esp, %%esi\n\t"
+                     "movl %0, %%esp\n\t"
+                     "call *%1\n\t"
+                     "movl %%esi, %%esp"
+                     : : "r"(top), "r"(game_on_its_stack) : "esi", "eax", "ecx", "edx", "memory", "cc");
+    return game_ret;
 }
 
 struct dw2_sigaction {

@@ -131,7 +131,8 @@ void dw2_ps2mem_init(void)
     map_fixed(0x70000000u, 0x4000, PROT_RW, -1, 0, "scratchpad");
     heap_lo = image_hi;          /* as on the PS2: from the end of the program to the top of RAM (fixed game
                                     buffers are below the image, 0x100000..0x200000) */
-    heap_hi = 0x01f00000u;         /* above it: the VU programs (cdvd.c), at pc_link.py's VU_RELOCATE */
+    heap_hi = 0x01e00000u;         /* above it: the game thread's stack (runtime.c, 1 MB), then the VU programs
+                                      (cdvd.c) at pc_link.py's VU_RELOCATE */
 }
 
 /* Large port buffers that need no PS2 address (GS local memory, frame dumps): anonymous memory outside the

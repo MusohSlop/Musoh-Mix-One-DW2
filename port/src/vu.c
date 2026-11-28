@@ -290,6 +290,103 @@ static int ftoi_sat(double d)
 /* pending register writes of the pair */
 typedef struct wr { int kind, reg, mask; float f[4]; } wr;   /* kind 1 VF, 2 ACC */
 
+/* A pair decoded once (checked against the words in micro memory at every execution): the common forms run
+   from these fields, everything else goes through upper() and lower(). */
+typedef struct dpair {
+    u32 lo, hi;
+    u8 uk;                   /* 0 NOP, 1 an FMAC operation (fmac()'s operands below), 2 other */
+    u8 uop, umask, ufs, uft, ureg, ukind, uflags;
+    signed char ubc;
+    u8 lk;                   /* 0 NOP, 1 LQ, 2 SQ, 3 LQI, 4 SQI, 5 other, 6 the I register's value */
+    u8 lmask, lis, lit, valid;
+    short limm;
+} dpair;
+static dpair vu1_dec[2048], vu0_dec[512];
+
+/* op as a plain FMAC operation: fmac()'s op and broadcast, the destination kind (1 VF, 2 ACC) and whether it
+   sets flags. 0 for every other upper instruction. The same tables as upper(). */
+static int fmac_form(u32 op, int *k, int *bc, int *kind, int *flags)
+{
+    int f = op & 63;
+    if (f < 0x3c) {
+        static const signed char opk[64] = {
+            0, 0, 0, 0, 1, 1, 1, 1, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 2, 2, 2, 2, 2, 5, 2, 6,
+            0, 3, 0, 3, 1, 4, 1, 4, 0, 3, 2, 5, 1, 4, -2, 6, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+        int kk = opk[f];
+        if (kk < 0)
+            return 0;
+        *k = kk;
+        if (f < 0x1c) *bc = f & 3;
+        else if (f == 0x1c || f == 0x20 || f == 0x21 || f == 0x24 || f == 0x25) *bc = 4;
+        else if (f == 0x1d || f == 0x1e || f == 0x1f || f == 0x22 || f == 0x23 || f == 0x26 || f == 0x27) *bc = 5;
+        else *bc = -1;
+        *kind = 1;
+        *flags = kk != 5 && kk != 6;
+        return 1;
+    } else {
+        int s = ((op >> 6) & 31) << 2 | (op & 3);
+        if ((s >= 0x10 && s <= 0x17) || s == 0x1d || s == 0x1f || s == 0x2e || s == 0x2f)
+            return 0;
+        if (s < 0x10) { *k = s < 4 ? 0 : s < 8 ? 1 : s < 12 ? 3 : 4; *bc = s & 3; }
+        else if (s >= 0x18 && s < 0x1c) { *k = 2; *bc = s & 3; }
+        else switch (s) {
+            case 0x1c: *k = 2; *bc = 4; break;
+            case 0x1e: *k = 2; *bc = 5; break;
+            case 0x20: *k = 0; *bc = 4; break;
+            case 0x21: *k = 3; *bc = 4; break;
+            case 0x22: *k = 0; *bc = 5; break;
+            case 0x23: *k = 3; *bc = 5; break;
+            case 0x24: *k = 1; *bc = 4; break;
+            case 0x25: *k = 4; *bc = 4; break;
+            case 0x26: *k = 1; *bc = 5; break;
+            case 0x27: *k = 4; *bc = 5; break;
+            case 0x28: *k = 0; *bc = -1; break;
+            case 0x29: *k = 3; *bc = -1; break;
+            case 0x2a: *k = 2; *bc = -1; break;
+            case 0x2c: *k = 1; *bc = -1; break;
+            case 0x2d: *k = 4; *bc = -1; break;
+            default: return 0;
+        }
+        *kind = 2;
+        *flags = 1;
+        return 1;
+    }
+}
+
+static void decode_pair(dpair *d, u32 lo, u32 hi)
+{
+    int k, bc, kind, flags;
+    d->lo = lo;
+    d->hi = hi;
+    d->valid = 1;
+    if (hi == 0x000002ffu) {
+        d->uk = 0;
+    } else if (fmac_form(hi, &k, &bc, &kind, &flags)) {
+        d->uk = 1;
+        d->uop = (u8)k;
+        d->ubc = (signed char)bc;
+        d->ukind = (u8)kind;
+        d->uflags = (u8)flags;
+        d->umask = (u8)((hi >> 21) & 15);
+        d->uft = (u8)((hi >> 16) & 31);
+        d->ufs = (u8)((hi >> 11) & 31);
+        d->ureg = (u8)((hi >> 6) & 31);
+    } else {
+        d->uk = 2;
+    }
+    d->lmask = (u8)((lo >> 21) & 15);
+    d->lit = (u8)((lo >> 16) & 31);
+    d->lis = (u8)((lo >> 11) & 31);
+    d->limm = (short)((s32)(lo << 21) >> 21);
+    if (hi & 0x80000000u) d->lk = 6;
+    else if (lo == 0x8000033cu) d->lk = 0;
+    else if (!(lo & 0x80000000u) && (lo >> 25) == 0x00) d->lk = 1;
+    else if (!(lo & 0x80000000u) && (lo >> 25) == 0x01) d->lk = 2;
+    else if ((lo & 0x80000000u) && (lo & 63) >= 0x3c && ((((lo >> 6) & 31) << 2) | (lo & 3)) == 0x34) d->lk = 3;
+    else if ((lo & 0x80000000u) && (lo & 63) >= 0x3c && ((((lo >> 6) & 31) << 2) | (lo & 3)) == 0x35) d->lk = 4;
+    else d->lk = 5;
+}
+
 static void upper(vu *v, u32 op, wr *w)
 {
     int dest = (op >> 21) & 15, ft = (op >> 16) & 31, fs = (op >> 11) & 31, fd = (op >> 6) & 31, f = op & 63;
@@ -643,24 +740,57 @@ static void vu_run(vu *v, u32 start)
 {
     long branch = -1;
     int ending = 0, guard = 0;
+    dpair *dec;
     v->pc = start & (v->microsize - 1);
     v->vf[0].f[0] = v->vf[0].f[1] = v->vf[0].f[2] = 0.0f;   /* VF0 is (0, 0, 0, 1): the fast paths read its storage */
     v->vf[0].f[3] = 1.0f;
     if (!v->scanned)
         scan_micro(v);
+    dec = v->unit ? vu1_dec : vu0_dec;
     while (guard++ < 500000) {
         u32 lo = *(const u32 *)(v->micro + v->pc), hi = *(const u32 *)(v->micro + v->pc + 4);
+        dpair *d = &dec[v->pc >> 3];
         wr uw, lw;
         long target = -1;
         int stop = 0;
+        if (!d->valid || d->lo != lo || d->hi != hi)
+            decode_pair(d, lo, hi);
         if (v->qwait && --v->qwait == 0) { q_done(v); }
         if (v->pwait && --v->pwait == 0) { v->vi[23] = dw2_fbits(v->ppend); }
-        upper(v, hi, &uw);
+        if (d->uk == 1) {
+            fmac(v, d->uop, d->umask, d->ufs, d->uft, d->ubc, uw.f, d->uflags);
+            uw.kind = d->ukind;
+            uw.reg = d->ureg;
+            uw.mask = d->umask;
+        } else if (d->uk == 0) {
+            uw.kind = 0;
+        } else {
+            upper(v, hi, &uw);
+        }
         lw.kind = 0;
-        if (hi & 0x80000000u)
-            v->vi[21] = lo;                            /* I bit: the lower word is the I register */
-        else
+        switch (d->lk) {
+        case 0: break;
+        case 6: v->vi[21] = lo; break;                 /* I bit: the lower word is the I register */
+        case 1:                                        /* LQ */
+            _mm_storeu_ps(lw.f, _mm_loadu_ps((const float *)qaddr(v, (VI16(d->lis) + (u32)(s32)d->limm) & 0xffff)));
+            lw.kind = 1; lw.reg = d->lit; lw.mask = d->lmask;
+            break;
+        case 2:                                        /* SQ */
+            put_lanes((float *)qaddr(v, (VI16(d->lit) + (u32)(s32)d->limm) & 0xffff), v->vf[d->lis].f, d->lmask);
+            break;
+        case 3:                                        /* LQI */
+            _mm_storeu_ps(lw.f, _mm_loadu_ps((const float *)qaddr(v, VI16(d->lis))));
+            lw.kind = 1; lw.reg = d->lit; lw.mask = d->lmask;
+            set_vi(v, d->lis, VI16(d->lis) + 1);
+            break;
+        case 4:                                        /* SQI */
+            put_lanes((float *)qaddr(v, VI16(d->lit)), v->vf[d->lis].f, d->lmask);
+            set_vi(v, d->lit, VI16(d->lit) + 1);
+            break;
+        default:
             target = lower(v, lo, &lw, &stop);
+            break;
+        }
         if (!(lw.kind == 1 && uw.kind == 1 && lw.reg == uw.reg))
             commit(v, &uw);
         commit(v, &lw);
@@ -1115,6 +1245,22 @@ static void vif_data(vif *x, const u32 *w, unsigned int count, int tte)
             dw2_gs_path = 0;
             x->left -= (int)qn * 4;
             i += qn * 4 - 1;
+            if (!x->left) x->cmd = -1;
+            continue;
+        }
+        /* UNPACK V4-32 with no mask, mode or cycle skipping (all of this game's): whole quadwords are copied */
+        if (x->cmd == 0x6c && x->left >= 4 && !(x->left & 3) && x->npend == 0 && x->mode == 0 &&
+            (x->cycle & 0xff) == ((x->cycle >> 8) & 0xff) && n - i >= 4) {
+            unsigned int k = (n - i) / 4, want = (unsigned int)x->left / 4, j, wl = (x->cycle >> 8) & 0xff;
+            if (k > want) k = want;
+            for (j = 0; j < k; j++)
+                __builtin_memcpy(x->v->mem + (((u32)x->addr + j) * 16 & (x->v->memsize - 1)), w + i + 4 * j, 16);
+            x->addr += (int)k;
+            x->written += (int)k;
+            if (wl)
+                x->cl_count = (int)(((unsigned int)x->cl_count + k) % wl);
+            x->left -= (int)k * 4;
+            i += k * 4 - 1;
             if (!x->left) x->cmd = -1;
             continue;
         }

@@ -490,7 +490,8 @@ def stage3(built, a, out, defs, unresolved):
            '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
            # inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts, above the game's
            # fixed packet buffers (0x100000-0x1fffff): the heap after it is as large as on the PS2
-           '-Wl,-Ttext-segment=0x00200000']
+           '-Wl,-Ttext-segment=0x00200000',
+           '-Wl,--wrap=main']                       # port/src/runtime.c: the game's main on a stack in PS2 RAM
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
     errs = [l for l in r.stderr.splitlines() if 'undefined reference' in l or 'multiple definition' in l]
