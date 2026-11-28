@@ -321,6 +321,57 @@ static int lx_ftruncate(int fd, long len)
     return 0;
 }
 
+static int lx_mkdir(const char *path, unsigned int mode)
+{
+    (void)mode;
+    return CreateDirectoryA(path, 0) ? 0 : -1;
+}
+
+/* directories: glibc's i386 struct dirent for readdir (32-bit inode and offset) */
+typedef struct { u32 ino; int off; u16 reclen; u8 type; char name[256]; } lx_dirent;
+typedef struct { HANDLE find; WIN32_FIND_DATAA data; int first; lx_dirent out; } lx_dir;
+
+static void *lx_opendir(const char *path)
+{
+    char pattern[MAX_PATH + 4];
+    lx_dir *d;
+    DWORD attr = GetFileAttributesA(path);
+    if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY))
+        return 0;
+    d = (lx_dir *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof *d);
+    snprintf(pattern, sizeof pattern, "%s/*", path);
+    d->find = FindFirstFileA(pattern, &d->data);
+    d->first = 1;
+    return d;
+}
+
+static void *lx_readdir(void *p)
+{
+    lx_dir *d = (lx_dir *)p;
+    if (!d || d->find == INVALID_HANDLE_VALUE)
+        return 0;
+    if (!d->first && !FindNextFileA(d->find, &d->data))
+        return 0;
+    d->first = 0;
+    memset(&d->out, 0, sizeof d->out);
+    d->out.ino = 1;
+    d->out.reclen = sizeof d->out;
+    d->out.type = (d->data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 4 : 8;   /* DT_DIR, DT_REG */
+    strncpy(d->out.name, d->data.cFileName, 255);
+    return &d->out;
+}
+
+static int lx_closedir(void *p)
+{
+    lx_dir *d = (lx_dir *)p;
+    if (!d)
+        return -1;
+    if (d->find != INVALID_HANDLE_VALUE)
+        FindClose(d->find);
+    HeapFree(GetProcessHeap(), 0, d);
+    return 0;
+}
+
 static int lx_memfd_create(const char *name, unsigned int flags)
 {
     (void)name; (void)flags;
@@ -581,6 +632,7 @@ static const struct { const char *name; void *fn; } table[] = {
     F("clock_gettime", lx_clock_gettime), F("nanosleep", lx_nanosleep), F("sched_yield", lx_sched_yield),
     F("open", lx_open), F("close", lx_close), F("read", lx_read), F("write", lx_write), F("lseek", lx_lseek),
     F("pread", lx_pread), F("pwrite", lx_pwrite), F("ftruncate", lx_ftruncate), F("memfd_create", lx_memfd_create),
+    F("mkdir", lx_mkdir), F("opendir", lx_opendir), F("readdir", lx_readdir), F("closedir", lx_closedir),
     F("mmap", lx_mmap), F("mprotect", lx_mprotect),
     F("pause", lx_pause), F("setitimer", lx_setitimer), F("sigaction", lx_sigaction), F("signal", lx_signal),
     F("pthread_create", lx_pthread_create), F("pthread_sigmask", lx_pthread_sigmask),

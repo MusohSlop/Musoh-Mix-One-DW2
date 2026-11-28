@@ -1220,9 +1220,19 @@ static void xfer_start(void)
     gs.xy = 0;
     gs.xfer = dir == 0;
     dw2_gs_stats[1]++;
+    if (gslog_fd > 0) {                /* the GS log also lists transfers: "xfer" dir bitbltbuf trxpos trxreg */
+        char line[96];
+        int k = snprintf(line, sizeof line, "xfer %u %016llx %016llx %016llx\n", dir, gs.bitbltbuf, gs.trxpos,
+                         gs.trxreg);
+        write(gslog_fd, line, (unsigned int)k);
+    }
     if (dir == 2) {                    /* local to local */
         u32 sbp = bits(gs.bitbltbuf, 0, 14), sbw = bits(gs.bitbltbuf, 16, 6), spsm = bits(gs.bitbltbuf, 24, 6);
         u32 dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6), dpsm = bits(gs.bitbltbuf, 56, 6);
+        /* textures copied into from the frame (the title's crystal faces copy their screen rectangle before each
+           face is drawn) are sampled live, as render targets are: decoding the whole texture again after every
+           copy cost 18 x 1024 x 256 texels a frame there */
+        tc_note_target(dbp);
         u32 sx = bits(gs.trxpos, 0, 11), sy = bits(gs.trxpos, 16, 11), dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
         u32 w = bits(gs.trxreg, 0, 12), h = bits(gs.trxreg, 32, 12), x, y;
         for (y = 0; y < h; y++)
@@ -1268,6 +1278,11 @@ static void xfer_data(const u32 *w, unsigned int nwords)
 
 static void reg_write(int r, u64 v)
 {
+    if (gslog_fd > 0 && (r == 0x4c || r == 0x4d)) {   /* the GS log: draw buffer changes, "reg" number value */
+        char line[64];
+        int k = snprintf(line, sizeof line, "reg %02x %016llx path %u\n", r, v, dw2_gs_path);
+        write(gslog_fd, line, (unsigned int)k);
+    }
     switch (r) {
     case 0x00: gs.prim = v; gs.nv = 0; break;
     case 0x01: gs.rgbaq = v; gs.q = *(float *)&(u32){ bits(v, 32, 32) }; break;
@@ -1768,6 +1783,42 @@ static void frame_out(int done_fbp, int to_file)
         path[k] = 0;
     }
     write_png(path, rgb, w, rows);
+    {   /* DW2_VRAMDUMP=TBP,TBW,PSM,W,H (hex): that area of GS memory as well, as texturing reads it (vram.png) */
+        const char *e = getenv("DW2_VRAMDUMP");
+        if (e) {
+            u32 f[5] = { 0, 0, 0, 0, 0 };
+            int n = 0, k;
+            for (; *e && n < 5; e++) {
+                int c = *e;
+                if (c == ',') { n++; continue; }
+                f[n] = f[n] * 16 + (u32)(c <= '9' ? c - '0' : (c | 32) - 'a' + 10);
+            }
+            if (f[3] > 1024) f[3] = 1024;
+            if (f[4] > 640) f[4] = 640;
+            {
+                u64 t0 = (u64)f[0] | (u64)f[1] << 14 | (u64)f[2] << 20 | 10ull << 26 | 10ull << 30;
+                for (y = 0; y < (int)f[4]; y++)
+                    for (x = 0; x < (int)f[3]; x++) {
+                        u32 c = tex_fetch_raw(t0, x, y);
+                        rgb[(y * (int)f[3] + x) * 3] = (u8)c;
+                        rgb[(y * (int)f[3] + x) * 3 + 1] = (u8)(c >> 8);
+                        rgb[(y * (int)f[3] + x) * 3 + 2] = (u8)(c >> 16);
+                    }
+            }
+            for (k = 0; path[k]; k++)
+                ;
+            while (k > 0 && path[k - 1] != '/')
+                k--;
+            path[k] = 0;
+            {
+                const char *s = "vram.png";
+                int j = 0;
+                while (s[j]) { path[k + j] = s[j]; j++; }
+                path[k + j] = 0;
+            }
+            write_png(path, rgb, (int)f[3], (int)f[4]);
+        }
+    }
     {   /* one line per frame: display registers and what was drawn since the last frame */
         static unsigned int last[8];
         char line[160];

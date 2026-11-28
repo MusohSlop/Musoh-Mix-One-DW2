@@ -428,6 +428,7 @@ static DWORD WINAPI status_thread(void *arg)
 {
     unsigned int (*vblanks)(void) = (unsigned int (*)(void))img_symbol("dw2_vblanks");
     const unsigned int *heap_top = (const unsigned int *)img_symbol("heap_top");
+    const unsigned int *game_frames = (const unsigned int *)img_symbol("giFrameCnt");
     int always = GetEnvironmentVariableA("DW2_HOSTSTATUS", 0, 0) != 0;
     (void)arg;
     for (;;) {
@@ -442,8 +443,8 @@ static DWORD WINAPI status_thread(void *arg)
             int k, n = 0;
             eip = sig_game_eip(chain, 8);
             s = img_symbol_at(eip, &off);
-            host_log("status: heap top %08x vblanks %u ticks %ld redirected %ld deferred-run %ld missed %ld frames %ld game at %08x %s+%x",
-                     heap_top ? *heap_top : 0, vblanks ? vblanks() : 0, sig_stats[0], sig_stats[1], sig_stats[2], sig_stats[3], video_frames,
+            host_log("status: game frames %u heap top %08x vblanks %u ticks %ld redirected %ld deferred-run %ld missed %ld frames %ld game at %08x %s+%x",
+                     game_frames ? *game_frames : 0, heap_top ? *heap_top : 0, vblanks ? vblanks() : 0, sig_stats[0], sig_stats[1], sig_stats[2], sig_stats[3], video_frames,
                      eip, s ? s : "(host or system)", off);
             line[0] = 0;
             for (k = 0; k < 8 && chain[k] && n < 520; k++) {

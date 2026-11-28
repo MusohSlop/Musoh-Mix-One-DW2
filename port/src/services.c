@@ -101,36 +101,7 @@ int scePadRead(int port, int slot, unsigned char *data)
     return 32;
 }
 
-/* ---------------------------------------------------------------- libmc: no memory card */
-
-static int mc_last;
-int sceMcInit(void) { return 0; }
-int sceMcGetInfo(int port, int slot, int *type, int *free_, int *format)
-{
-    (void)port; (void)slot;
-    if (type) *type = 0;
-    if (free_) *free_ = 0;
-    if (format) *format = 0;
-    mc_last = -10;                       /* no card */
-    return 0;
-}
-int sceMcSync(int mode, int *cmd, int *result)
-{
-    (void)mode;
-    if (cmd) *cmd = 0;
-    if (result) *result = mc_last;
-    return 1;                            /* finished */
-}
-#define MC_NO_CARD { mc_last = -10; return 0; }
-int sceMcOpen(int port, int slot, const char *name, int mode) { (void)port; (void)slot; (void)name; (void)mode; MC_NO_CARD }
-int sceMcClose(int fd) { (void)fd; MC_NO_CARD }
-int sceMcRead(int fd, void *buf, int size) { (void)fd; (void)buf; (void)size; MC_NO_CARD }
-int sceMcWrite(int fd, const void *buf, int size) { (void)fd; (void)buf; (void)size; MC_NO_CARD }
-int sceMcSeek(int fd, int offset, int mode) { (void)fd; (void)offset; (void)mode; MC_NO_CARD }
-int sceMcMkdir(int port, int slot, const char *name) { (void)port; (void)slot; (void)name; MC_NO_CARD }
-int sceMcChdir(int port, int slot, const char *path, char *cur) { (void)port; (void)slot; (void)path; (void)cur; MC_NO_CARD }
-int sceMcGetDir(int port, int slot, const char *name, unsigned mode, int max, void *table) { (void)port; (void)slot; (void)name; (void)mode; (void)max; (void)table; MC_NO_CARD }
-int sceMcFormat(int port, int slot) { (void)port; (void)slot; MC_NO_CARD }
+/* libmc: port/src/memcard.c */
 
 /* ---------------------------------------------------------------- Koei sound libraries: silent */
 
