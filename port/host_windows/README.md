@@ -43,10 +43,21 @@ appear there.
 
 An XInput controller works as the first pad (with the keyboard); a second controller is the second pad.
 
-The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRACE`, ...; see
-`docs/pc_port/BUILD_PLAN.md`). The host adds `DW2_HOSTSTATUS=1`, which writes a line every 5 s with the
-vertical-blank count, signal delivery and where the game thread is, and `DW2_HOSTTRACE=1`, which lists the
-image's initialisers as they run.
+Saves go to `saves\card1\` beside the program (the memory card's files, as the game writes them to a card).
+Sound plays through the default output device (waveOut, 48 kHz).
+
+The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRACE`, `DW2_HEAPLOG`,
+`DW2_GSLOG`, `DW2_VRAMDUMP`, ...; see `docs/pc_port/BUILD_PLAN.md`). The host adds:
+
+| Switch | What it does |
+|---|---|
+| `DW2_HOSTSTATUS=1` | a line every 5 s: game frames, heap top, vertical blanks, signal delivery, where the game thread is and the image functions on its stack |
+| `DW2_HOSTPROFILE=1` | samples every thread that runs image code 1000 times a second; every 10 s the ten busiest functions of each |
+| `DW2_HOSTTRACE=1` | lists the image's initialisers as they run |
+| `DW2_WATCHPAGE=hex` | reports the first write to that page and the image functions on the writer's stack |
+
+Without a debugger these find most problems: a hang shows in the status line's stack, a slow scene in the
+profile.
 
 ## How it works
 
@@ -92,5 +103,7 @@ the handler changes is copied back.
 (`dw2_host.h`). Port code compiled with `DW2_HOST_WINDOWS` keeps its per-thread state there instead of in ELF
 TLS.
 
-**Window and pad.** `video.c` draws each frame the GS hands to `dw2_host->present`, scaled to 4:3, with GDI.
-`input.c` reads XInput and the keyboard for `dw2_host->pad`.
+**Window, pad and sound.** `video.c` draws each frame the GS hands to `dw2_host->present`, scaled to 4:3, with
+GDI. `input.c` reads XInput and the keyboard for `dw2_host->pad`. `audio.c` plays what the port renders
+(`dw2_host->audio_start`) with waveOut. The device is opened at start-up, because Windows creates threads for
+it.

@@ -56,14 +56,28 @@ static DWORD WINAPI pool_entry(void *p)
     return thread_entry(pool[k].job);
 }
 
+static HANDLE pool_handle[POOL];
+
 void lx_thread_pool_init(void)
 {
     int k;
     for (k = 0; k < POOL; k++) {
         pool[k].wake = CreateEventA(0, FALSE, FALSE, 0);
-        if (!CreateThread(0, 2u << 20, pool_entry, (void *)(u32)k, STACK_SIZE_PARAM_IS_A_RESERVATION, &pool[k].tid))
+        pool_handle[k] = CreateThread(0, 2u << 20, pool_entry, (void *)(u32)k, STACK_SIZE_PARAM_IS_A_RESERVATION,
+                                      &pool[k].tid);
+        if (!pool_handle[k])
             host_fatal("cannot start the thread pool (error %lu)", GetLastError());
     }
+}
+
+/* the pool threads that run image code (for the profiler) */
+int lx_pool_threads(HANDLE *out, int max)
+{
+    int k, n = 0;
+    for (k = 0; k < POOL && n < max; k++)
+        if (pool[k].taken)
+            out[n++] = pool_handle[k];
+    return n;
 }
 
 /* CreateThread once the game runs: with the PE headers put back at 0x00100000 for the call. The game's bytes

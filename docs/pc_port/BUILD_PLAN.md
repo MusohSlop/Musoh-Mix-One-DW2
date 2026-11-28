@@ -352,10 +352,18 @@ attract demo battle. What came up on the way:
 * *Memory card* (`port/src/memcard.c`): saves/card1 holds the card's files. Option > Memory Card finds it; a save
   and load round trip is not checked yet.
 * *Music* (`port/src/audio.c`): BGM.BNS tracks stream through `koeiAds*` (16-byte channel interleave, 44.1 kHz,
-  resampled to 48 kHz) to the host's waveOut. `DW2_WAV` writes the output headless.
+  resampled to 48 kHz) to the host's waveOut. `DW2_WAV` writes the output headless. `koeiAdsLock` must report the
+  disc free (status bit 0x40), or a battle waits at NOW LOADING for ever.
+* *Sound effects and voices* (`port/src/audio.c`): the kesSnd* batch words (format from 045_msnd's encoders) drive
+  a synthesizer over the HD/BD banks the game loads into emulated IOP and SPU memory. No ADSR or reverb yet.
+  `LoadBankData` had been dropped by the PC compiler (a `static` ledger function unused in its own file): pc_link
+  now keeps such functions and makes them global.
+* *Speed* (Windows, Ryzen 7 7700X, `DW2_HOSTPROFILE`): the first battle runs at about 77% of real time. The game
+  thread waits most of the time; the vertical-blank handler waits for the previous frame's VIF1 transfer, which
+  interprets the stage programs on VU1 (about half the VIF1 thread's time) and waits for room in the GS queue.
 
 Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
-interpreted; sound effects and voices (`kesSnd*` batches for KESSOUND.IRX, HD/BD banks); the title's crystals
+interpreted (speed); sound envelopes and reverb; movies (`koeiPlayMovie` returns at once); the title's crystals
 draw without their mode labels; the mode menu runs below 60 frames a second (the GS takes longer than a field for
 its 18 face copies); Vulkan (the picture is the software GS's, shown with GDI). Headless test input: `DW2_PAD="900:start,..."` (vertical
 blank: button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,

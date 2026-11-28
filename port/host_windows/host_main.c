@@ -367,6 +367,7 @@ static void load_elf(void)
 /* ---------------------------------------------------------------- the game thread */
 
 static dw2_host_api host_api;
+HANDLE host_game_thread;
 
 static void run_initialisers(void)
 {
@@ -457,6 +458,73 @@ static DWORD WINAPI status_thread(void *arg)
     return 0;
 }
 
+/* DW2_HOSTPROFILE=1: sample where each thread that runs image code is, 1000 times a second; every 10 s write the
+   ten busiest functions of each thread with their share of its samples */
+int lx_pool_threads(HANDLE *out, int max);
+extern HANDLE host_game_thread;
+#define PROF_SLOTS 4096
+typedef struct { u32 fn; u32 count; } prof_slot;
+
+static DWORD WINAPI profile_thread(void *arg)
+{
+    static prof_slot slots[17][PROF_SLOTS];
+    static u32 totals[17];
+    HANDLE th[17];
+    u32 round = 0;
+    (void)arg;
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    for (;;) {
+        int n, t;
+        Sleep(1);
+        th[0] = host_game_thread;
+        n = 1 + lx_pool_threads(th + 1, 16);
+        for (t = 0; t < n; t++) {
+            CONTEXT c;
+            u32 eip, off = 0, h, k;
+            const char *s;
+            if (SuspendThread(th[t]) == (DWORD)-1)
+                continue;
+            c.ContextFlags = CONTEXT_CONTROL;
+            eip = GetThreadContext(th[t], &c) ? c.Eip : 0;
+            ResumeThread(th[t]);
+            s = img_symbol_at(eip, &off);
+            eip = s ? eip - off : 1;      /* 1: outside the image (the host, Windows) */
+            h = (eip * 2654435761u) >> 20;
+            for (k = 0; k < 64; k++, h = (h + 1) & (PROF_SLOTS - 1))
+                if (slots[t][h].fn == eip || !slots[t][h].fn) {
+                    slots[t][h].fn = eip;
+                    slots[t][h].count++;
+                    totals[t]++;
+                    break;
+                }
+        }
+        if (++round % 10000)
+            continue;
+        for (t = 0; t < n; t++) {
+            int r;
+            if (!totals[t])
+                continue;
+            host_log("profile: thread %d (%s), %u samples", t, t ? "port" : "game", totals[t]);
+            for (r = 0; r < 10; r++) {
+                u32 best = 0, k, off = 0;
+                for (k = 1; k < PROF_SLOTS; k++)
+                    if (slots[t][k].count > slots[t][best].count)
+                        best = k;
+                if (!slots[t][best].count)
+                    break;
+                {
+                    const char *s = slots[t][best].fn == 1 ? "(host or system)" : img_symbol_at(slots[t][best].fn, &off);
+                    host_log("  %5.1f%%  %s", 100.0 * slots[t][best].count / totals[t], s ? s : "?");
+                }
+                slots[t][best].count = 0;
+            }
+            memset(slots[t], 0, sizeof slots[t]);
+            totals[t] = 0;
+        }
+    }
+    return 0;
+}
+
 /* the disc image: DW2_GAMEFILES, else gamefiles\us\disc.bin, else the largest .bin or .iso in gamefiles\us */
 static void find_game_files(void)
 {
@@ -534,6 +602,9 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     sig_init(tid, th);
     lx_thread_pool_init();
     CreateThread(0, 64 << 10, status_thread, 0, 0, 0);
+    host_game_thread = th;
+    if (GetEnvironmentVariableA("DW2_HOSTPROFILE", 0, 0))
+        CreateThread(0, 64 << 10, profile_thread, 0, 0, 0);
     ResumeThread(th);
     video_run();
 }
