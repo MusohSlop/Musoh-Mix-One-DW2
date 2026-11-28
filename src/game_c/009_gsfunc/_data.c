@@ -18,11 +18,7 @@ static u_int gAtkDataInvolve[8];
 /* .data 32 B */
 static u_int gAtkDataHorse[8] = {
     0x00000000, 0x00008000, 0xff001400, 0x00000000,
-#if DW2_REGION >= DW2_REGION_US
-    (u_int)CheckInvolve + 0x5fc, 0x0b000000
-#else
-    (u_int)check_chara_coregion + 0xec, 0x0b000000
-#endif
+    0x00210f0c, 0x0b000000
 };
 /* .data 32 B */
 static u_int gAtkDataHorse2[8] = {

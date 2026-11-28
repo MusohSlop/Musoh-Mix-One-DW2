@@ -305,8 +305,28 @@ flags out only when a program reads them. The frame log's `times:` line shows wh
 VU1 is what limits this scene now (23 ms a frame). Frame captures are taken when the game turns its drawing
 to the other display buffer, so they show a finished frame.
 
-Open: small panel text in the briefing is garbled; the attract opening needs the C++ ABI work (`cxx_abi.md`,
-option A); VU1-heavy scenes are below full speed. Headless test input: `DW2_PAD="900:start,..."` (vertical
+**First battle (2026-11-28).** The scripted run plays the Yellow Turban Rebellion: the world, officers,
+soldiers, effects and HUD are drawn, the pad moves and attacks. What stood in the way after the models:
+
+* *Numbers drafted as pointers.* `tools/data_units.py` wrote every data word whose value lies in the program's
+  address range as `(u_int)symbol + offset`. 59 such words in nine units are packed table data, not
+  addresses (unit statistics, attack data, scenario data, the sprite layouts of stage select, the briefing
+  and the results screen). The PS2 build is exact either way; on the PC the symbol is elsewhere, so an enemy
+  captain had model 40 (no such model) and panels were laid out wrongly. `tools/pc_port/data_false_pointers.py`
+  finds them from the two regions' original executables (the same value under different names, or inside a
+  function, or symbol + offset in a game table) and writes the literal. Units re-proved with `data_check.py`
+  (JP, US) and the region links.
+* *Forwarded argument registers.* A function can pass its own incoming `$a0..` to a callee without naming
+  them. `abi_shims.forward_map` reads them from the calling function's frame where other units declare that
+  function with more parameters than its definition takes (ten call pairs; the charge camera crashed on a
+  null pointer, the pause menu's briefing got mode 0). Game units are compiled with frame pointers for this.
+* *Stale stack words.* Game code reads variables it never set (the height of a vector that `check_move` hands
+  to `CollisionDetectCobjUnit`). On the PS2 a stale word is usually a PS2 address, about 1e-38 as a float; the
+  host's stack addresses (0xff......) are NaN patterns, the largest negative number to the EE. The game's
+  thread now runs on a stack inside the emulated RAM (0x01e00000-0x01f00000; `-Wl,--wrap=main`).
+
+Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); VU1-heavy scenes are below full
+speed (a busy battle frame needs 30-45 ms of VU1 time); sound; a window and real input. Headless test input: `DW2_PAD="900:start,..."` (vertical
 blank: button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
 `DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_X87`, `DW2_NANSTEP`, `DW2_VU0TEST`.
 

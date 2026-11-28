@@ -16,9 +16,5 @@ static u_int gAtkDataFallen[8];
 /* .data 32 B */
 static u_int gAtkDataFallen[8] = {
     0x00000000, 0x00008100, 0xff000000, 0x00000000,
-#if DW2_REGION >= DW2_REGION_US
-    (u_int)FreeResultModel + 0xd, 0x0b000023
-#else
-    (u_int)set_disp_model + 0x355, 0x0b000023
-#endif
+    0x00230805, 0x0b000023
 };
