@@ -619,6 +619,10 @@ static surf *get_surf(int psm, u32 bp, u32 bw)
 static int nofog, noz;                /* DW2_NOZ=1: no depth test (debug) */
 static int notex;                     /* DW2_NOTEX=1: vertex colours only (debug) */                     /* DW2_NOFOG=1: draw without fog (debug) */
 unsigned int dw2_px[6];               /* pixels: scissor-rejected, alpha-failed, depth-failed, dest-alpha-failed, written (debug) */
+/* counted only for the frame log (DW2_FRAMES): eight raster threads incrementing shared counters at every pixel
+   kept their cache lines bouncing between cores */
+static int px_count = -1;
+#define PX(k) do { if (__builtin_expect(px_count, 0)) dw2_px[k]++; } while (0)
 
 /* the drawing state of the current primitive, decoded once (pst_prepare, at the kick) */
 static struct pst {
@@ -658,7 +662,7 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
     int fbwrite = 1, zwrite = !P.zmsk, a = (int)(rgba >> 24);
     (void)c; (void)attr;
     if (x < P.sx0 || x > P.sx1 || y < P.sy0 || y > P.sy1) {
-        dw2_px[0]++;
+        PX(0);
         return;
     }
     if (P.ate) {
@@ -675,7 +679,7 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         }
         if (!pass) {
             switch (P.afail) {
-            case 0: dw2_px[1]++; return;                 /* KEEP */
+            case 0: PX(1); return;                 /* KEEP */
             case 1: zwrite = 0; break;                   /* FB_ONLY */
             case 2: fbwrite = 0; break;                  /* ZB_ONLY */
             case 3: zwrite = 0; fbmsk |= 0xff000000u; break;   /* RGB_ONLY */
@@ -690,10 +694,10 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
         if (P.zpsm == PSMZ24) zc = z > 0xffffff ? 0xffffff : z;
         else if (zs->is16) zc = z > 0xffff ? 0xffff : z;
         switch (P.ztst) {
-        case 0: dw2_px[2]++; return;
+        case 0: PX(2); return;
         case 1: break;
-        case 2: if (zc < zold) { dw2_px[2]++; return; } break;
-        default: if (zc <= zold) { dw2_px[2]++; return; } break;
+        case 2: if (zc < zold) { PX(2); return; } break;
+        default: if (zc <= zold) { PX(2); return; } break;
         }
         z = zc;
     } else {
@@ -712,11 +716,11 @@ static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
             dst = *f32;
         }
         if (P.date && (dst >> 31) != (u32)P.datm) {
-            dw2_px[3]++;
+            PX(3);
             return;
         }
         out = rgba;
-        dw2_px[4]++;
+        PX(4);
         if (P.fog) {
             u32 k, r = 0;
             for (k = 0; k < 24; k += 8) {
@@ -1537,6 +1541,7 @@ static void *gs_thread(void *arg)
 
 static void gs_start(void)
 {
+    px_count = getenv("DW2_FRAMES") != 0;
     nofog = getenv("DW2_NOFOG") != 0;
     noz = getenv("DW2_NOZ") != 0;
     notex = getenv("DW2_NOTEX") != 0;
