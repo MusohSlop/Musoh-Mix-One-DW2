@@ -143,7 +143,8 @@ static struct {
     unsigned int have;                   /* samples in pcm */
     unsigned int pos;                    /* 16.16 position in pcm */
     unsigned char raw[CHUNK_SECTORS * 2048];
-} bgm;
+} *bgm_p;
+#define bgm (*bgm_p)
 
 static int bgm_start(unsigned int lsn)
 {
@@ -266,7 +267,15 @@ static void mix_bgm(int *out, int frames)
 #define IOP_BASE 0x00100000u             /* platform.c sceSifAllocIopHeap hands out addresses from here */
 #define IOP_SIZE (1u << 20)
 #define SPU_SIZE (2u << 20)
-static unsigned char iop_ram[IOP_SIZE], spu_ram[SPU_SIZE];
+/* outside the emulated RAM window (dw2_big_alloc): in the image's data they would take 3 MB of the game's heap */
+static unsigned char *iop_ram, *spu_ram;
+void *dw2_big_alloc(unsigned int size);
+__attribute__((constructor(120))) static void audio_memory(void)
+{
+    bgm_p = dw2_big_alloc(sizeof *bgm_p);
+    iop_ram = dw2_big_alloc(IOP_SIZE);
+    spu_ram = dw2_big_alloc(SPU_SIZE);
+}
 
 typedef struct { unsigned int hd, bd; int volume, voices; int program, pvol, ppan; int loaded; } snd_port;
 static snd_port ports[16];

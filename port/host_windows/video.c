@@ -8,7 +8,9 @@
 
 static HWND wnd;
 static CRITICAL_SECTION frame_lock;
-static u32 *frame;                       /* BGRX pixels of the newest frame */
+static u8 *frame;                        /* RGB pixels of the newest frame (converted when painted, on the window thread) */
+static u32 *bgrx;                        /* the window thread's copy for GDI */
+static int bgrx_cap;
 static int frame_w, frame_h, frame_cap;
 volatile LONG video_frames;
 static int fullscreen;
@@ -24,15 +26,15 @@ void video_present(const unsigned char *rgb, int w, int h)
     if (n > frame_cap) {
         if (frame)
             VirtualFree(frame, 0, MEM_RELEASE);
-        frame = (u32 *)VirtualAlloc(0, (SIZE_T)n * 4, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        frame = (u8 *)VirtualAlloc(0, (SIZE_T)n * 3, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
         frame_cap = frame ? n : 0;
         if (!frame) {
             LeaveCriticalSection(&frame_lock);
             return;
         }
     }
-    for (i = 0; i < n; i++)
-        frame[i] = ((u32)rgb[i * 3] << 16) | ((u32)rgb[i * 3 + 1] << 8) | rgb[i * 3 + 2];
+    memcpy(frame, rgb, (size_t)n * 3);    /* the GS thread only copies: it is the busiest thread */
+    (void)i;
     frame_w = w;
     frame_h = h;
     LeaveCriticalSection(&frame_lock);
@@ -66,6 +68,15 @@ static void paint(HWND hw)
     EnterCriticalSection(&frame_lock);
     if (frame && frame_w) {
         BITMAPINFO bi;
+        int i, n = frame_w * frame_h;
+        if (n > bgrx_cap) {
+            if (bgrx) VirtualFree(bgrx, 0, MEM_RELEASE);
+            bgrx = (u32 *)VirtualAlloc(0, (SIZE_T)n * 4, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+            bgrx_cap = bgrx ? n : 0;
+        }
+        if (bgrx)
+            for (i = 0; i < n; i++)
+                bgrx[i] = ((u32)frame[i * 3] << 16) | ((u32)frame[i * 3 + 1] << 8) | frame[i * 3 + 2];
         memset(&bi, 0, sizeof bi);
         bi.bmiHeader.biSize = sizeof bi.bmiHeader;
         bi.bmiHeader.biWidth = frame_w;
@@ -75,7 +86,8 @@ static void paint(HWND hw)
         bi.bmiHeader.biCompression = BI_RGB;
         SetStretchBltMode(dc, dw >= frame_w * 2 ? COLORONCOLOR : HALFTONE);
         SetBrushOrgEx(dc, 0, 0, 0);
-        StretchDIBits(dc, dx, dy, dw, dh, 0, 0, frame_w, frame_h, frame, &bi, DIB_RGB_COLORS, SRCCOPY);
+        if (bgrx)
+            StretchDIBits(dc, dx, dy, dw, dh, 0, 0, frame_w, frame_h, bgrx, &bi, DIB_RGB_COLORS, SRCCOPY);
     } else {
         RECT r;
         r.left = dx; r.top = dy; r.right = dx + dw; r.bottom = dy + dh;

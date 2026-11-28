@@ -739,6 +739,8 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
 }
 
 /* run from byte address start until the E bit (and its delay slot) */
+static unsigned int vu_last_pairs;      /* pairs the last vu_run executed (DW2_VUSTATS) */
+
 static void vu_run(vu *v, u32 start)
 {
     long branch = -1;
@@ -810,6 +812,7 @@ static void vu_run(vu *v, u32 start)
         if (target >= 0)
             branch = target;
     }
+    vu_last_pairs = (unsigned int)guard;
     v->pc = (v->pc + 8) & (v->microsize - 1);
     flags_sync(v);
     if (guard >= 500000) {
@@ -1125,6 +1128,8 @@ static int unpack_data_words(vif *x)
 static u64 hle_hash_now;                     /* of the loaded program; 0 until taken */
 static int hle_mode = -1;                    /* 0 off, 1 on, 2 check against the interpreter */
 static unsigned int hle_native;
+static unsigned int hle_fb[8];               /* why hle_draw_poly handed a batch back: 0 empty, 1 eager flags, 2 wrap, 3 overlap,
+                                                4 matrices reach the output, 5 6 a value left the finite range */
 
 static u64 hle_hash(vu *v)
 {
@@ -1188,18 +1193,18 @@ static int hle_draw_poly(vu *v, int kick)
     float fog, w26, clipadd, q = 0, w24, w18, y31, y24;
     dw2_qword h2, v19, v2, sum;
     if (!count || v->eager)
-        return 0;
+        return hle_fb[count ? 1 : 0]++, 0;
     if (top + 4 + count + 4 * (count + 1) > 1024 || obase + 4 + 3 * count > 1024)
-        return 0;                                          /* an address would wrap */
+        return hle_fb[2]++, 0;                                          /* an address would wrap */
     if (top < obase + 4 + 3 * count && obase < top + 4 + count + 4 * (count + 1))
-        return 0;                                          /* the batch overlaps its output */
+        return hle_fb[3]++, 0;                                          /* the batch overlaps its output */
     for (j = 0; j < count; j++) {                          /* (the read-ahead vertex's are handled in the loop) */
         const u32 *e = QWU(vi6 + j);
         if ((e[2] & 0xffffu) > maxb) maxb = e[2] & 0xffffu;
         if ((e[3] & 0xffffu) > maxb) maxb = e[3] & 0xffffu;
     }
     if (maxb + 204 > obase)
-        return 0;                                          /* matrices reach the output area */
+        return hle_fb[4]++, 0;                                          /* matrices reach the output area */
     commit_q(v);
     commit_p(v);
     /* START0: the packet header (the batch's first four quadwords; word 2.y gets data word 12.y added) */
@@ -1248,7 +1253,7 @@ static int hle_draw_poly(vu *v, int kick)
         u32 f = 0, w18bits;
         w18 = fog + n0[3];
         if ((dw2_fbits(n0[3]) & 0x7f800000u) == 0x7f800000u)
-            return 0;
+            return hle_fb[5]++, 0;
         n0 = _mm_loadu_ps(QW(vi7)); n1 = _mm_loadu_ps(QW(vi7 + 1));
         /* colour of vertex j */
         colacc = c12 * SPLAT(nrm, 0);
@@ -1318,7 +1323,7 @@ static int hle_draw_poly(vu *v, int kick)
     {
         __m128i t = (__m128i)((__m128i)bad == _mm_set1_epi32(0x7f800000));
         if (__builtin_ia32_movmskps((__m128)t))
-            return 0;                                      /* a value left the finite range: the interpreter's job */
+            return hle_fb[6]++, 0;                                      /* a value left the finite range: the interpreter's job */
     }
     _mm_storeu_ps(v->vf[1].f, p0); _mm_storeu_ps(v->vf[3].f, p1);
     v->vf[2] = v2;
@@ -1387,6 +1392,8 @@ static void run_draw_poly(vu *v, u32 start)
     if (hle_mode == 1) {
         if (!hle_draw_poly(v, 1))
             vu_run(v, start);
+        else
+            hle_native++;
         return;
     }
     /* check: the native result against the interpreter's, from the same state */
@@ -1463,6 +1470,73 @@ static void run_draw_poly(vu *v, u32 start)
     }
 }
 
+/* DW2_VUSTATS=N: every N vertical blanks, the VU1 programs by time: start address, a hash of the 256 bytes of code
+   from there (programs share addresses; MSCNT continues the last one), calls, interpreted pairs and microseconds */
+#define VUS_N 64
+static struct { u32 start; u32 hash; unsigned int calls, pairs; unsigned long long us; } vus[VUS_N];
+static void vu_stats(vu *v, u32 start, unsigned int us)
+{
+    static int every = -2;
+    static unsigned int last_blank;
+    static u32 last_hash;
+    u32 h = 2166136261u, a;
+    int k;
+    if (every == -2) {
+        const char *e = getenv("DW2_VUSTATS");
+        every = e ? atoi(e) : -1;
+    }
+    if (every <= 0)
+        return;
+    if (start != 0xffffffffu) {
+        for (a = 0; a < 256; a++)
+            h = (h ^ v->micro[(start + a) & (v->microsize - 1)]) * 16777619u;
+        last_hash = h;
+    } else {
+        h = last_hash ^ 0x5a5a5a5au;
+    }
+    for (k = 0; k < VUS_N; k++)
+        if ((vus[k].start == start && vus[k].hash == h) || !vus[k].calls) {
+            vus[k].start = start;
+            vus[k].hash = h;
+            vus[k].calls++;
+            vus[k].pairs += vu_last_pairs;
+            vus[k].us += us;
+            break;
+        }
+    if (dw2_vblanks() - last_blank >= (unsigned int)every) {
+        unsigned long long total = 0;
+        last_blank = dw2_vblanks();
+        for (k = 0; k < VUS_N; k++)
+            total += vus[k].us;
+        dw2_log("vu stats: start hash calls pairs ms share", 0);
+        {
+            char fb[96];
+            snprintf(fb, sizeof fb, "draw_poly native %u, handed back: empty %u eager %u wrap %u overlap %u matrices %u range %u %u",
+                     hle_native, hle_fb[0], hle_fb[1], hle_fb[2], hle_fb[3], hle_fb[4], hle_fb[5], hle_fb[6]);
+            dw2_log("  ", fb);
+            for (k = 0; k < 8; k++) hle_fb[k] = 0;
+            hle_native = 0;
+        }
+        for (;;) {
+            int best = -1;
+            char line[96];
+            for (k = 0; k < VUS_N; k++)
+                if (vus[k].calls && (best < 0 || vus[k].us > vus[best].us))
+                    best = k;
+            if (best < 0)
+                break;
+            snprintf(line, sizeof line, "%04x %08x %7u %10u %7u %3u%%", vus[best].start & 0xffff, vus[best].hash,
+                     vus[best].calls, vus[best].pairs, (unsigned int)(vus[best].us / 1000),
+                     total ? (unsigned int)(vus[best].us * 100 / total) : 0);
+            if (vus[best].us * 50 >= total)
+                dw2_log("  ", line);
+            vus[best].calls = 0;
+        }
+        for (k = 0; k < VUS_N; k++)
+            vus[k].calls = 0, vus[k].pairs = 0, vus[k].us = 0;
+    }
+}
+
 static void run_program(vif *x, u32 start, int cont)
 {
     vu *v = x->v;
@@ -1507,12 +1581,16 @@ static void run_program(vif *x, u32 start, int cont)
     }
     {
         long long t0 = dw2_now_us();
+        vu_last_pairs = 0;
         if (x->unit == 1 && !cont && start * 8 == 0x10)
             run_draw_poly(v, 0x10);
         else
             vu_run(v, cont ? v->pc : start * 8);
-        if (x->unit == 1)
-            dw2_times[1] += (unsigned int)(dw2_now_us() - t0);    /* (the GIF channel's slot: it is always 0) */
+        if (x->unit == 1) {
+            unsigned int dt = (unsigned int)(dw2_now_us() - t0);
+            dw2_times[1] += dt;    /* (the GIF channel's slot: it is always 0) */
+            vu_stats(v, cont ? 0xffffffffu : start * 8, dt);
+        }
     }
 }
 

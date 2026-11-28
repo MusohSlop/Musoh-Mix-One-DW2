@@ -351,6 +351,7 @@ static void load_clut(u64 tex0)
 typedef struct tcent { u64 tex0; u64 texa; u64 chash; u32 gen; int w, h; u32 cap; u32 *pix; } tcent;
 #define TC_N 128
 static tcent tcache[TC_N];
+static unsigned int tc_stats[4];            /* decodes, decoded texels, cache emptyings by transfers, hits (frame log) */
 static tcent *tc_last;                      /* the entry of the previous primitive: the usual hit */
 static int tc_next;
 
@@ -382,8 +383,6 @@ static u64 clut_hash(u64 t0)
     }
     return 0;
 }
-static u32 tc_targets[4];                   /* recent framebuffer bases (block units) */
-static int tc_tnext;
 /* Per-thread state (the GS thread and each raster thread): the current primitive's decoded texture (or 0), the
    rows the thread draws (8-row strips with (y / 8) % band_n == band_k; band_n 0 or 1 draws all), and further
    down the decoded pixel state P. It lives in the thread block (dw2_host.h), not in ELF thread-local storage,
@@ -398,14 +397,58 @@ struct gs_thread_head { const u32 *tc_cur; int tc_w, tc_h, band_k, band_n; unsig
 #define ROW_MINE(y) (band_n <= 1 || (((y) >> 3) % band_n) == band_k)
 static u32 tex_fetch_raw(u64 tex0, int x, int y);
 
-static void tc_note_target(u32 fbp_blocks)
+/* Areas of GS memory drawn to or copied into recently, in blocks [lo, hi): a texture inside one is read live (it
+   changes while cached copies would not). An area is the buffer width times the rows written, rounded to pages,
+   and it counts for two frames after it was last written: the title's crystals copy into a work area that in a
+   battle holds ordinary textures, and when such areas never expired, 1.4 million battle primitives a second were
+   drawn on the GS thread after draining the raster threads. */
+static struct { u32 lo, hi, frame; } tc_area[8];
+unsigned int dw2_vblanks(void);
+#define tc_frame (dw2_vblanks() / 2)           /* frames: two fields each */
+static void tc_note_area(u32 lo, u32 hi)
 {
-    int i;
-    for (i = 0; i < 4; i++)
-        if (tc_targets[i] == fbp_blocks + 1)
+    int i, old = 0;
+    for (i = 0; i < 8; i++) {
+        if (tc_area[i].lo == lo && tc_area[i].hi) {
+            if (tc_frame - tc_area[i].frame > 2 || hi > tc_area[i].hi)
+                tc_gen++;                    /* drawn again after it expired: cached copies of it are old */
+            if (hi > tc_area[i].hi) tc_area[i].hi = hi;
+            tc_area[i].frame = tc_frame;
             return;
-    tc_targets[tc_tnext] = fbp_blocks + 1;
-    tc_tnext = (tc_tnext + 1) & 3;
+        }
+        if (tc_area[i].frame < tc_area[old].frame || !tc_area[i].hi)
+            old = i;
+        if (!tc_area[old].hi) break;
+    }
+    tc_area[old].lo = lo;
+    tc_area[old].hi = hi;
+    tc_area[old].frame = tc_frame;
+    tc_gen++;                                /* a new area: copies of textures in it may be cached */
+}
+
+/* the blocks a buffer of `bw` 64-pixel units, format psm, covers in its first `rows` rows */
+static u32 area_blocks(u32 bw, int psm, u32 rows)
+{
+    u32 ph = (psm == PSMCT32 || psm == PSMCT24 || psm == PSMZ32 || psm == PSMZ24) ? 32u :
+             (psm == PSMT4 || psm == PSMT4HL || psm == PSMT4HH) ? 128u : 64u;
+    if (psm == PSMT8 || psm == PSMT4) bw = (bw + 1) / 2;   /* their pages are 128 pixels wide */
+    return (bw ? bw : 1) * ((rows + ph - 1) / ph) * 32u;
+}
+
+static void tc_note_target(const ctx *c)
+{
+    u32 lo = bits(c->frame, 0, 9) * 32;
+    tc_note_area(lo, lo + area_blocks(bits(c->frame, 16, 6), (int)bits(c->frame, 24, 6), bits(c->scissor, 48, 11) + 1));
+}
+
+static int tc_live(u32 tbp, u32 tbw, int psm, u32 th)
+{
+    u32 hi = tbp + area_blocks(tbw, psm, th);
+    int i;
+    for (i = 0; i < 8; i++)
+        if (tc_area[i].hi && tc_frame - tc_area[i].frame <= 2 && tbp < tc_area[i].hi && hi > tc_area[i].lo)
+            return 1;
+    return 0;
 }
 
 static void tc_prepare(ctx *c, u64 attr)
@@ -417,9 +460,10 @@ static void tc_prepare(ctx *c, u64 attr)
     tc_cur = 0;
     if (!bits(attr, 4, 1) || w > 1024 || h > 1024)
         return;
-    for (i = 0; i < 4; i++)
-        if (tc_targets[i] && tbp + 1 >= tc_targets[i] && tbp + 1 < tc_targets[i] + 2048)
-            return;                          /* drawn to: read live */
+    if (tc_live(tbp, bits(t0, 14, 6), (int)bits(t0, 20, 6), (u32)h)) {
+        tc_stats[3]++;
+        return;                              /* drawn to: read live */
+    }
     key = t0 & ~(7ull << 61);                /* CLD does not change the texels */
     ch = clut_hash(t0);
     if (ch)
@@ -455,6 +499,8 @@ static void tc_prepare(ctx *c, u64 attr)
     e->texa = gs.texa;
     e->chash = ch;
     e->gen = tc_gen;
+    tc_stats[0]++;
+    tc_stats[1] += (u32)(w * h);
     tc_last = e;
     e->w = w;
     e->h = h;
@@ -1158,7 +1204,7 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     if (gslog_fd > 0 && kick)
         gslog(type, attr, c, v);
     if (kick) {
-        tc_note_target(bits(c->frame, 0, 9) * 32);
+        tc_note_target(c);
         tc_prepare(c, attr);
         pst_prepare(c, attr);
         if (gs_submit(type, attr, c))
@@ -1215,6 +1261,7 @@ static void xfer_start(void)
 {
     gs_sync();
     tc_gen++;
+    tc_stats[2]++;
     u32 dir = bits(gs.trxdir, 0, 2);
     gs.xx = 0;
     gs.xy = 0;
@@ -1232,9 +1279,9 @@ static void xfer_start(void)
         /* textures copied into from the frame (the title's crystal faces copy their screen rectangle before each
            face is drawn) are sampled live, as render targets are: decoding the whole texture again after every
            copy cost 18 x 1024 x 256 texels a frame there */
-        tc_note_target(dbp);
         u32 sx = bits(gs.trxpos, 0, 11), sy = bits(gs.trxpos, 16, 11), dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
         u32 w = bits(gs.trxreg, 0, 12), h = bits(gs.trxreg, 32, 12), x, y;
+        tc_note_area(dbp, dbp + area_blocks(dbw, (int)dpsm, dy + h));
         for (y = 0; y < h; y++)
             for (x = 0; x < w; x++)
                 vram_write(dpsm, dbp, dbw, (dx + x) & 2047, (dy + y) & 2047, vram_read(spsm, sbp, sbw, (sx + x) & 2047, (sy + y) & 2047));
@@ -1758,15 +1805,43 @@ static void frame_out(int done_fbp, int to_file)
     if (h > 512) h = 512;
     if (w <= 0 || h <= 0) { w = 640; h = 448; }
     rows = field ? h * 2 : h;
-    for (y = 0; y < rows; y++)
-        for (x = 0; x < w; x++) {
-            u32 c = vram_read((int)psm, fbp, fbw, dbx + (u32)x, dby + (u32)(field ? y / 2 : y));
-            if (psm == PSMCT16 || psm == PSMCT16S)
-                c = c16to32(c, 0, 0, 0);
-            rgb[(y * w + x) * 3] = (u8)c;
-            rgb[(y * w + x) * 3 + 1] = (u8)(c >> 8);
-            rgb[(y * w + x) * 3 + 2] = (u8)(c >> 16);
+    {   /* The display's GS memory address of each pixel, kept while the layout stays (every frame converted the
+           swizzled address of 287,000 pixels: a tenth of the GS thread's time in a battle); 16-bit pixels through a
+           table. */
+        static u32 *at, key[8];
+        static u8 (*lut16)[4];
+        u32 k[8] = { psm, fbp, fbw, dbx, dby, (u32)w, (u32)rows, (u32)field };
+        int is16 = psm == PSMCT16 || psm == PSMCT16S, i, n = w * rows;
+        if (!at) {
+            at = dw2_big_alloc(640 * 1024 * 4);
+            lut16 = dw2_big_alloc(65536 * 4);
+            for (i = 0; i < 65536; i++) {
+                u32 c = c16to32((u32)i, 0, 0, 0);
+                lut16[i][0] = (u8)c; lut16[i][1] = (u8)(c >> 8); lut16[i][2] = (u8)(c >> 16);
+            }
         }
+        if (__builtin_memcmp(k, key, sizeof k)) {
+            __builtin_memcpy(key, k, sizeof k);
+            for (y = 0; y < rows; y++)
+                for (x = 0; x < w; x++) {
+                    u32 ax = dbx + (u32)x, ay = dby + (u32)(field ? y / 2 : y);
+                    at[y * w + x] = is16 ? addr16(fbp, fbw, ax, ay, block16_for((int)psm))
+                                         : addr32(fbp, fbw, ax, ay, 0);
+                }
+        }
+        if (is16) {
+            const u16 *v16 = (const u16 *)vram;
+            for (i = 0; i < n; i++) {
+                const u8 *c = lut16[v16[at[i]]];
+                rgb[i * 3] = c[0]; rgb[i * 3 + 1] = c[1]; rgb[i * 3 + 2] = c[2];
+            }
+        } else {
+            for (i = 0; i < n; i++) {
+                u32 c = vram[at[i]];
+                rgb[i * 3] = (u8)c; rgb[i * 3 + 1] = (u8)(c >> 8); rgb[i * 3 + 2] = (u8)(c >> 16);
+            }
+        }
+    }
     if (!to_file) {
         dw2_host->present(rgb, w, rows);
         return;
@@ -1847,6 +1922,13 @@ static void frame_out(int done_fbp, int to_file)
             snprintf(tl, sizeof tl, " %u %u %u %u %u %u %u %u", v[0] / 1000, v[1] / 1000, v[2] / 1000, v[3] / 1000,
                      v[4] / 1000, v[5] / 1000, v[6] / 1000, v[7]);
             dw2_log("times: vif1 gif gs sync ring queue handlers(ms) ticks", tl);
+            {
+                static unsigned int lastc[4];
+                char cl[96];
+                snprintf(cl, sizeof cl, "%u %u %u live %u", tc_stats[0] - lastc[0], tc_stats[1] - lastc[1], tc_stats[2] - lastc[2], tc_stats[3] - lastc[3]);
+                __builtin_memcpy(lastc, tc_stats, sizeof lastc);
+                dw2_log("texcache: decodes texels emptyings, live-read primitives ", cl);
+            }
         }
         {
             static unsigned int lastpx[5];

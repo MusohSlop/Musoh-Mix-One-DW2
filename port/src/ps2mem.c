@@ -93,6 +93,20 @@ static int image_maps(unsigned int (*ranges)[3], int max)
     return count;
 }
 
+/* The US PS2 heap runs from _end (0x4ced54) to the 64 KB stack under 0x1ff0000: 27.07 MB. A smaller PC heap runs out
+   in the first battle (large static buffers in port/ belong in dw2_big_alloc). */
+static void heap_check(void)
+{
+    if (heap_hi - heap_lo < 0x01b11000u) {
+        char line[16];
+        unsigned int kb = (heap_hi - heap_lo) / 1024, k = 0, d;
+        for (d = 100000; d; d /= 10)
+            if (kb / d || d == 1 || k) line[k++] = (char)('0' + (kb / d) % 10);
+        line[k] = 0;
+        dw2_log("the heap is smaller than the PS2's 27.07 MB (KB): ", line);
+    }
+}
+
 #ifdef DW2_HOST_WINDOWS
 /* The Windows host (port/host_windows) maps the RAM object at the window and both mirrors, the register windows
    and the scratchpad, and loads this image into the window, before any of the image's code runs. */
@@ -103,6 +117,7 @@ void dw2_ps2mem_init(void)
         return;
     heap_lo = ((unsigned int)_end + 0xfffu) & ~0xfffu;
     heap_hi = DW2_HEAP_TOP;
+    heap_check();
 }
 #else
 void dw2_ps2mem_init(void)
@@ -145,6 +160,7 @@ void dw2_ps2mem_init(void)
     heap_lo = image_hi;          /* as on the PS2: from the end of the program to the top of RAM (fixed game
                                     buffers are below the image, 0x100000..0x200000) */
     heap_hi = DW2_HEAP_TOP;
+    heap_check();
 }
 #endif
 
