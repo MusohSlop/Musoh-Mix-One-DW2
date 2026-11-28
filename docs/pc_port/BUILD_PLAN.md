@@ -1,6 +1,7 @@
 # DW2 PC port: build plan
 
-Status: plan written 2026-11-27. Phases 0-2 done; phase 3 (first PC build) runs headless on the build guest;
+Status: plan written 2026-11-27. Phases 0-2 done; phase 3 (first PC build) runs headless on the build guest and in a
+window on Windows (port/host_windows, 2026-11-28);
 phase 5 in progress (software GS and VU interpreter, see "Phase 5 progress" below).
 Numbers marked *measured* come from the ledger, the link reports, the cheat inventory or the
 data-sizing pass. Effort figures marked *guess* are guesses.
@@ -333,8 +334,30 @@ batch back to the interpreter when a value leaves the finite range. `DW2_VUCHECK
 every register, flag and memory word. With pair predecoding and UNPACK by quadword, VIF1 time at character
 select went from 29 ms a frame to 5.5; `DW2_VUHLE=0` turns the native routine off.
 
+**Windows (2026-11-28).** `port/host_windows` (see its README.md) runs the same image on Windows: `dw2.exe`
+holds the PS2 address range free at process creation, `dw2host.dll` maps it, loads `dw2win.elf`, gives its ~65
+Linux C library imports Linux behaviour, delivers the vertical blank asynchronously into the game thread, maps CPU
+exceptions to the port's Linux signal handlers, and draws into a window (GDI) with XInput and keyboard input.
+Checked on Windows 11: title, mode menu, Musou Mode character select, the Yellow Turban Rebellion briefing and the
+attract demo battle. What came up on the way:
+
+* *Heap.* The battle ran out of heap: the PC heap was 24 MB against the PS2's 27.1 MB (US). The code, the
+  dynamic linking tables and the unwind tables are now linked outside the RAM window (0x13000000,
+  `pc_link.py link_script`), the VU programs moved to 0x1f50000 + (EE address - 0x320000), and the game stack
+  (256 KB) sits between `.vutext` and `.vudata`: heap 27.4 MB. `DW2_HEAPLOG=N` lists large allocations with their
+  game callers.
+* *Library waits counted in iterations.* `sceGsPutDrawEnv` and `sceGsExecLoadImage` poll 0x1000000 times (half a
+  second on a PS2, milliseconds on a PC) and then dropped the draw environment. `port/src/gslib.c` waits in real
+  time.
+* *Memory card* (`port/src/memcard.c`): saves/card1 holds the card's files. Option > Memory Card finds it; a save
+  and load round trip is not checked yet.
+* *Music* (`port/src/audio.c`): BGM.BNS tracks stream through `koeiAds*` (16-byte channel interleave, 44.1 kHz,
+  resampled to 48 kHz) to the host's waveOut. `DW2_WAV` writes the output headless.
+
 Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
-interpreted; sound; a window and real input. Headless test input: `DW2_PAD="900:start,..."` (vertical
+interpreted; sound effects and voices (`kesSnd*` batches for KESSOUND.IRX, HD/BD banks); the title's crystals
+draw without their mode labels; the mode menu runs below 60 frames a second (the GS takes longer than a field for
+its 18 face copies); Vulkan (the picture is the software GS's, shown with GDI). Headless test input: `DW2_PAD="900:start,..."` (vertical
 blank: button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
 `DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_X87`, `DW2_NANSTEP`, `DW2_VU0TEST`.
 
