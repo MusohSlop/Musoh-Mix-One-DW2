@@ -494,6 +494,27 @@ def stage3(built, a, out, defs, unresolved):
            '-Wl,--wrap=main']                       # port/src/runtime.c: the game's main on a stack in PS2 RAM
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
+    if r.returncode == 0:
+        # The same program for the Windows host (port/host_windows loads this ELF image): only port/ differs,
+        # compiled with DW2_HOST_WINDOWS (thread data through the host's thread block, not ELF TLS).
+        wobj = out / 'port_win'
+        wobj.mkdir(exist_ok=True)
+        wobjs = []
+        for src in sorted((ROOT / 'port/src').rglob('*.c')) + sorted((ROOT / 'port/src').rglob('*.cpp')):
+            o = wobj / (src.stem + '.o')
+            cc = a.cxx if src.suffix == '.cpp' else a.cc
+            rw = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
+                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
+                                 '-o', str(o)], capture_output=True, text=True)
+            if rw.returncode:
+                raise RuntimeError('port compile (Windows host) failed: %s\n%s' % (src, rw.stderr[-600:]))
+            wobjs.append(o)
+        (out / 'objects_win.txt').write_text('\n'.join(objs + [str(o) for o in wobjs] + [str(so)]) + '\n')
+        wcmd = [c.replace(str(out / 'objects.txt'), str(out / 'objects_win.txt')) if c.startswith('@') else c for c in cmd]
+        wcmd[wcmd.index(str(out / 'dw2'))] = str(out / 'dw2win.elf')
+        rw = subprocess.run(wcmd, capture_output=True, text=True)
+        print('stage 3: image for the Windows host: %s' % ('OK -> ' + str(out / 'dw2win.elf') if rw.returncode == 0
+                                                          else 'FAILED\n' + rw.stderr[-1500:]))
     errs = [l for l in r.stderr.splitlines() if 'undefined reference' in l or 'multiple definition' in l]
     kinds = collections.Counter(re.sub(r".*?(undefined reference|multiple definition) to? ?[`'](.*?)'.*", r'\1: \2', l) for l in errs)
     print('stage 3: port objects %d, stubs %s; link %s' % (len(port_objs), dict(nstub),

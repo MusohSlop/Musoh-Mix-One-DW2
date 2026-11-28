@@ -24,6 +24,13 @@ int scePadSetActDirect(int port, int slot, const unsigned char *data) { (void)po
    select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square, joined with '+'. */
 unsigned int dw2_vblanks(void);
 char *getenv(const char *name);
+#include "dw2_host.h"
+
+/* the host's services (dw2_host.h): set by a host program before the image starts, null in the Linux build */
+dw2_host_api *dw2_host;
+#ifndef DW2_HOST_WINDOWS
+__thread unsigned char dw2_thread_block_storage[DW2_HOST_TLS_BYTES] __attribute__((aligned(16)));
+#endif
 
 static unsigned int pad_bit(const char *s, int n)
 {
@@ -75,12 +82,16 @@ int scePadRead(int port, int slot, unsigned char *data)
     for (i = 0; i < 32; i++)
         data[i] = 0;
     data[1] = 0x73;                      /* analog controller, 3 words of data */
+    data[4] = data[5] = data[6] = data[7] = 0x80;   /* sticks centred */
     {
         unsigned int b = dw2_pad_buttons();   /* bit set = pressed */
+        unsigned char sticks[4];
+        if (!getenv("DW2_PAD") && dw2_host && dw2_host->pad && dw2_host->pad(port, &b, sticks)) {
+            data[4] = sticks[0]; data[5] = sticks[1]; data[6] = sticks[2]; data[7] = sticks[3];
+        }
         data[2] = (unsigned char)~b;     /* buttons: active low */
         data[3] = (unsigned char)~(b >> 8);
     }
-    data[4] = data[5] = data[6] = data[7] = 0x80;   /* sticks centred */
     return 32;
 }
 

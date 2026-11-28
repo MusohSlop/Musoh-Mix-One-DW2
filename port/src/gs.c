@@ -14,6 +14,7 @@
    displayed frame (PMODE/DISPFB/DISPLAY privileged registers at 0x12000000) is written to DIR/frameNNNNN.png
    every DW2_FRAME_EVERY vertical blanks (default 30). */
 #include "ps2mem.h"
+#include "dw2_host.h"
 
 typedef unsigned int u32;
 typedef unsigned short u16;
@@ -383,11 +384,18 @@ static u64 clut_hash(u64 t0)
 }
 static u32 tc_targets[4];                   /* recent framebuffer bases (block units) */
 static int tc_tnext;
-static __thread const u32 *tc_cur;          /* the current primitive's decoded texture, or 0 (per thread) */
-static __thread int tc_w, tc_h;
-/* rows a raster thread draws: 8-row strips with (y / 8) % band_n == band_k (gs_worker); 1 thread draws all */
-static __thread int band_k, band_n = 1;
-#define ROW_MINE(y) (band_n == 1 || (((y) >> 3) % band_n) == band_k)
+/* Per-thread state (the GS thread and each raster thread): the current primitive's decoded texture (or 0), the
+   rows the thread draws (8-row strips with (y / 8) % band_n == band_k; band_n 0 or 1 draws all), and further
+   down the decoded pixel state P. It lives in the thread block (dw2_host.h), not in ELF thread-local storage,
+   which a Windows host cannot provide. */
+struct gs_thread_head { const u32 *tc_cur; int tc_w, tc_h, band_k, band_n; unsigned int spins; };
+#define GST_HEAD ((struct gs_thread_head *)DW2_THREAD_BLOCK())
+#define tc_cur (GST_HEAD->tc_cur)
+#define tc_w (GST_HEAD->tc_w)
+#define tc_h (GST_HEAD->tc_h)
+#define band_k (GST_HEAD->band_k)
+#define band_n (GST_HEAD->band_n)
+#define ROW_MINE(y) (band_n <= 1 || (((y) >> 3) % band_n) == band_k)
 static u32 tex_fetch_raw(u64 tex0, int x, int y);
 
 static void tc_note_target(u32 fbp_blocks)
@@ -573,7 +581,9 @@ static struct pst {
     int sel0, sel1, sel2, csel, fix;
     u64 fogcol;
     surf *fs, *zs;
-} __thread P;
+};
+#define P (*(struct pst *)((char *)DW2_THREAD_BLOCK() + 64))
+typedef char dw2_thread_block_fits[(64 + sizeof(struct pst) <= DW2_HOST_TLS_BYTES) ? 1 : -1];
 
 static void pst_prepare(ctx *c, u64 attr)
 {
@@ -1036,13 +1046,12 @@ static void *gs_worker(void *arg)
     band_k = k;
     band_n = nworkers;
     for (;;) {
-        static __thread unsigned int spins;
         u32 r = cmd_r[k];
         if (r == cmd_w) {
-            relax(&spins, &nap);
+            relax(&GST_HEAD->spins, &nap);
             continue;
         }
-        spins = 0;
+        GST_HEAD->spins = 0;
         __sync_synchronize();
         draw_cmd(&cmds[r % CMDS]);
         __sync_synchronize();
@@ -1633,7 +1642,7 @@ void dw2_gs_vsync(void)
    from the display registers after a short wait. */
 static u32 shown[4];                        /* frame buffer bases the display has pointed at, + 1 */
 static long long request_since;
-static void frame_dump(int done_fbp);
+static void frame_out(int done_fbp, int to_file);
 
 static void note_shown(void)
 {
@@ -1657,20 +1666,37 @@ static int is_shown(u32 fbp)
     return 0;
 }
 
+static long long presented_at;              /* when the host last got a frame */
+
 static void frame_switch(u32 was, u32 now)
 {
-    if (!frame_request)
+    int to_host = dw2_host && dw2_host->present;
+    if (!frame_request && !to_host)
         return;
     note_shown();
     if (!is_shown(was) || !is_shown(now))
         return;                             /* an off-screen buffer (a render target) */
-    frame_request = 0;
-    request_since = 0;
-    frame_dump((int)was);
+    if (to_host) {
+        frame_out((int)was, 0);
+        presented_at = dw2_now_us();
+    }
+    if (frame_request) {
+        frame_request = 0;
+        request_since = 0;
+        frame_out((int)was, 1);
+    }
 }
 
 void dw2_gs_poll(void)
 {
+    if (dw2_host && dw2_host->present) {    /* a scene that draws into the buffer it shows: from the registers */
+        long long now = dw2_now_us();
+        if (now - presented_at > 100000) {
+            note_shown();
+            frame_out(-1, 0);
+            presented_at = now;
+        }
+    }
     if (!frame_request)
         return;
     note_shown();
@@ -1682,11 +1708,12 @@ void dw2_gs_poll(void)
         return;
     frame_request = 0;
     request_since = 0;
-    frame_dump(-1);
+    frame_out(-1, 1);
 }
 
-/* write the display as a PNG: the buffer done_fbp (in 2048-pixel units), or the one the display registers name */
-static void frame_dump(int done_fbp)
+/* the display as RGB, to a PNG (to_file) or to the host's window: the buffer done_fbp (in 2048-pixel units), or
+   the one the display registers name */
+static void frame_out(int done_fbp, int to_file)
 {
     static u8 *rgb;
     u64 pmode, fb, disp;
@@ -1725,6 +1752,10 @@ static void frame_dump(int done_fbp)
             rgb[(y * w + x) * 3 + 1] = (u8)(c >> 8);
             rgb[(y * w + x) * 3 + 2] = (u8)(c >> 16);
         }
+    if (!to_file) {
+        dw2_host->present(rgb, w, rows);
+        return;
+    }
     dir = getenv("DW2_FRAMES");
     {
         int k = 0, n = frame_number++, d;
