@@ -3,7 +3,8 @@
    On the PS2 the music is KOEIADS.IRX on the IOP streaming BGM.BNS from the disc to two SPU voices; the EE side
    (src/library/259_koeiads, not built for the PC) sends it RPC commands. The game calls them from FlushBgmReq:
    koeiAdsPlay(wait, 0, loop, BGM.BNS's first sector, the track's sector offset msBgmFile[n]), SetVolume (0..0x7fff,
-   | 0x8000 for mono), SetLoop, Stop, Lock and Unlock, and reads giKoeiAdsStatus (bit 0: playing).
+   | 0x8000 for mono), SetLoop, Stop, Lock and Unlock, and reads giKoeiAdsStatus (bit 0: playing; bit 6: the disc
+   is free for the game, after Lock).
 
    BGM.BNS (docs/pc_port/disc_inventory.md 3.2): each track is a 2048-byte header {0x800, 44100, 2, 16, n}, then
    SPU ADPCM with the two channels interleaved every 16-byte block (left, right, left, ...; their correlation
@@ -59,8 +60,11 @@ int koeiAdsGetRemoteStatus(void) { return 0; }   /* every command is taken at on
 int koeiAdsAlloc(int wait, int a, int b, int c) { (void)wait; (void)a; (void)b; (void)c; return 0; }
 int koeiAdsFree(int wait) { (void)wait; return 0; }
 int koeiAdsDefChannel(int wait, int a, int b, int c) { (void)wait; (void)a; (void)b; (void)c; return 0; }
-int koeiAdsLock(int wait) { (void)wait; return 0; }      /* the IOP's disc arbitration: nothing to share here */
-int koeiAdsUnlock(int wait) { (void)wait; return 0; }
+/* The disc loader (006_cdlib SectorReadListCallback) asks the stream to let go of the disc while a track plays
+   and waits for status bit 0x40 (kSndWrapBGMstatus bit 3) before it reads. On the PS2 the music goes on from the
+   IOP's buffer meanwhile; here the stream never holds the disc, so locking only reports it. */
+int koeiAdsLock(int wait) { (void)wait; trace("snd: koeiAdsLock ", 0); giKoeiAdsStatus |= 0x40; return 0; }
+int koeiAdsUnlock(int wait) { (void)wait; trace("snd: koeiAdsUnlock ", 0); giKoeiAdsStatus &= ~0x40; return 0; }
 int koeiAdsPause(int wait) { (void)wait; return 0; }
 int koeiAdsResume(int wait) { (void)wait; return 0; }
 
