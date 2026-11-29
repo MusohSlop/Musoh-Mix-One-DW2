@@ -14,8 +14,8 @@
      * the sound is decoded to 16-bit samples and queued for the mixer (audio.c dw2_audio_movie_*), which plays
        it at the movie volume the game set with koeiAdsSetVolume.
 
-   Returns 0 when the movie ran to its end and 1 when the abort callback ended it (main.c skips the movies that
-   follow a skipped one). Without a host window (the headless Linux build) nothing is shown: 0 at once. */
+   Returns 0 when the movie ran to its end and the abort callback's value when that ended it, as the library's
+   player does (src/library/250_playmov readMpeg; main.c skips the movies that follow a skipped one). Without a host window (the headless Linux build) nothing is shown: 0 at once. */
 #include "dw2_host.h"
 
 typedef unsigned char u8;
@@ -60,7 +60,7 @@ static struct {
     unsigned int shown;
     int abort, w, h;
     int (*abort_cb)(void);
-    void (*frame_cb)(void);
+    void (*frame_cb)(int);
 } V;
 
 /* ---------------------------------------------------------------- sound: SPU ADPCM, `interleave` bytes a channel */
@@ -214,9 +214,12 @@ static void show(const u8 *y, const u8 *cb, const u8 *cr, int w, int h, int stri
     V.w = w;
     V.h = h;
     if (V.frame_cb)
-        V.frame_cb();
-    if (V.abort_cb && V.abort_cb())
-        V.abort = 1;
+        V.frame_cb((int)V.shown);          /* (the library's player passes its frame count) */
+    if (V.abort_cb) {
+        int r = V.abort_cb();              /* above 0 ends the movie, and is what the player returns */
+        if (r > 0)
+            V.abort = r;
+    }
 }
 
 /* give the decoder every whole picture the video bytes hold; `end` when no more bytes will come */
@@ -349,7 +352,7 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
     V.shown = 0;
     V.abort = 0;
     V.abort_cb = (int (*)(void))abort_cb;
-    V.frame_cb = (void (*)(void))frame_cb;
+    V.frame_cb = (void (*)(int))frame_cb;
     dw2_mpeg_reset();
     koeiAdsInit(0);                        /* the sound output, if the game has not started it yet */
     dw2_gs_present_hold = 1;               /* the window is the movie's until it ends */
@@ -380,5 +383,5 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
                  V.abort ? ", ended by the abort callback" : "");
         dw2_log("movie: ", line);
     }
-    return V.abort ? 1 : 0;
+    return V.abort;
 }
