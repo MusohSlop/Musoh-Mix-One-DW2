@@ -59,9 +59,10 @@ appear there.
 
 `dw2.ini` beside the program holds them (it is written with the defaults at the first start); the function keys
 change them while the game runs and save them. An environment variable overrides the file. The game's own
-option screen has them as well (all but the renderer): Options > GAME OPTIONS shows RESOLUTION, FRAME RATE, SCREEN
-MODE, VSYNC and ASPECT RATIO under DIFFICULTY, changed with left and right like the rows around them, and DEFAULT
-there puts them back (resolution `auto`, 60, a window, no vsync, 4:3).
+option screen has them as well (all but the renderer): Options > GRAPHICS shows RESOLUTION, FRAME RATE, SCREEN
+MODE, VSYNC and ASPECT RATIO, changed with left and right like the rows of the other pages, and DEFAULT there puts
+them back (resolution `auto`, 60, a window, no vsync, 4:3). GRAPHICS stands in the main option menu where the PS2
+game has SCREEN ADJUST, which moves the picture on a television and has nothing to move here.
 
 | `dw2.ini` | Variable | Values |
 |---|---|---|
@@ -71,25 +72,25 @@ there puts them back (resolution `auto`, 60, a window, no vsync, 4:3).
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
 | `aspect` | `DW2_ASPECT` | `4:3` (default, the PS2's), `16:9` or `21:9` (Vulkan renderer): the picture has more columns on each side and the game shows more of the scene there. Nothing is stretched: the battle HUD moves out to the corners, other 2D stays in the middle 4:3, and a 4:3 background picture has black beside it |
 | `keys`, `buttons` | | the key and the controller button of each pad button (written by Options > CONTROLLER > BUTTON REMAP; delete the lines for the defaults) |
-| `voice` | `DW2_VOICE` | the disc the voices come from: `disc` (default, the game's own), another release found under `gamefiles\` (`us`, `eu`, `fr`, `de`) or `undub` (below). Also Options > SOUND > LANGUAGE > VOICE; it holds from the next scene on |
-| `movies` | `DW2_MOVIES` | `original` (default) or `subtitled` (the UNDUB's character movies: Japanese sound, English subtitles). Also Options > SOUND > LANGUAGE > MOVIES |
+| `voice` | `DW2_VOICE` | the disc the voices come from: `disc` (default, the game's own), another release found under `gamefiles\` (`us`, `eu`, `fr`, `de`) or `undub` (below). Also Options > SOUND > VOICE; it holds from the next scene on |
+| `movies` | `DW2_MOVIES` | `original` (default) or `subtitled` (the UNDUB's character movies: Japanese sound, English subtitles). Also Options > GAME OPTIONS > MOVIES |
 | `camera_stick` | `DW2_CAMERA_STICK` | `1` (default): the right stick turns the battle camera about the player and tilts it. `0`: the PS2's camera only. Also Options > CONTROLLER > CAMERA STICK |
 | `window` | `DW2_WINDOW` | `window` (default). `fullscreen`: the whole screen for the game alone when the GPU driver gives it (else the driver decides how it is shown); the game leaves the screen while another program is in front. `borderless`: a window without a frame over the whole screen, which stays a window of the desktop |
 
 ### Languages
 
-Options > SOUND > LANGUAGE has a line for each thing there is a choice of:
+The option screen has a row for each thing there is a choice of (a row with nothing to choose is not shown):
 
-* **TEXT**: the releases found under `gamefiles\` whose game image is beside the program (JAPANESE, ENGLISH,
+* **TEXT** (Options > SOUND): the releases found under `gamefiles\` whose game image is beside the program (JAPANESE, ENGLISH,
   FRENCH, GERMAN; ENGLISH US and ENGLISH EU when both are there). Each release is its own game, so another text
   language starts the program again with that release when the option screen is left; `game=` in `dw2.ini` keeps
   it.
-* **VOICE**: the game's own voices, or those of another disc under `gamefiles\`. The US, European, French and
+* **VOICE** (Options > SOUND): the game's own voices, or those of another disc under `gamefiles\`. The US, European, French and
   German games can use each other's (English, French, German) and the UNDUB's Japanese; the Japanese game's sound
   banks are laid out otherwise, so it has only its own and the others cannot use its disc. A French or German
   game with borrowed voices misses one line of each officer's set (its own discs have an eighth the others lack).
   Text and voices are independent: German text with French voices is `game=de`, `voice=fr`.
-* **MOVIES**: with the UNDUB applied, its subtitled character movies.
+* **MOVIES** (Options > GAME OPTIONS): with the UNDUB applied, its subtitled character movies.
 
 ### Voices and movies of the UNDUB
 
@@ -100,7 +101,7 @@ yours. Make that image once from your own US data track and the patch:
     python tools/pc_port/apply_xdelta.py "Dynasty Warriors 2 (U) UNDUB v1.4 bin2iso.xdelta" disc.bin gamefiles/us/undub.iso
 
 (the patch only applies to the US disc's `.bin`; every part is checked against the patch's own checksums). With
-`gamefiles\us\undub.iso` there (any folder under `gamefiles\` will do), LANGUAGE offers JAPANESE voices to the
+`gamefiles\us\undub.iso` there (any folder under `gamefiles\` will do), VOICE offers JAPANESE to the
 US, European, French and German games and SUBTITLED movies to every game.
 
 The Vulkan renderer needs a GPU with Vulkan 1.3. Without one, or with `DW2_GDI=1`, the software GS draws and the

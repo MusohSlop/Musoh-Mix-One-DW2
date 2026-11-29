@@ -23,6 +23,14 @@ extern struct Option49 *ocp;
 #define SW_PITCH 14
 #endif
 extern char *cote_msg[9];
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* The PC build's CONTROLLER page has rows of its own before DEFAULT and EXIT (port/include/pc_option_rows.h):
+   the list stands below the page's long labels there too, further down by those rows. */
+extern int PcOptionPageShift(int page);
+enum { SW_Y_PS2 = SW_Y };
+#undef SW_Y
+#define SW_Y (SW_Y_PS2 + PcOptionPageShift(2))
+#endif
 extern void KPutsStandard(void),KWindowBCol(int),KWindowSize(int,int),KWindowPos(int,int),KWindowSetCentering(int),KWindowPutType(int),KWindowMojiSize(OC_MOJI_PARAMS),KPutsPlAlphaSet(int,int,int),KPutsPlconClear(int),KPutsSeatFlagChg(int,int);
 extern int KPuts(char *),KPutsSeatXYWHT(int,int,int,int,int);
 void OptionEditSubWindow(void) {

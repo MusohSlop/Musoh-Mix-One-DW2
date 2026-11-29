@@ -696,7 +696,8 @@ attract demo battle. What came up on the way:
     (`data_check_all.py`): Japan 1,741, US 1,752, Europe, France and Germany 1,751 each, all exact, the
     unreferenced literals included (166 pieces each, `config/regions/<r>/data_anonymous.json`). 86 units have
     conditionals now.
-  * **Text and voice language, chosen apart** (Options > SOUND > LANGUAGE; Daniel: "select text and audio
+  * **Text and voice language, chosen apart** (first a LANGUAGE screen, since the same day rows of SOUND and
+    GAME OPTIONS: see *The option screen's PC rows, put in order*; Daniel: "select text and audio
     language separately from the decompiled regions we have").
     * *One row, a screen of its own.* The SOUND page has six rows of the game's and the table holds eight, so
       TEXT, VOICE and MOVIES cannot each be a row there: LANGUAGE is the one row, and it opens a screen made like
@@ -742,6 +743,38 @@ attract demo battle. What came up on the way:
   * The build machine: its disk has 1,040,384 file slots and they ran out during these runs (a link run makes
     12,000 files); link runs now go to `/tmp` (memory) there. `dw2.exe` is linked without a time stamp, so an
     unchanged launcher is the same file (Microsoft Defender removed a fresh one from the run folder once more).
+
+* *The option screen's PC rows, put in order, 2026-11-29* (Daniel: the display options in a GRAPHICS entry of
+  the main option menu, and the new menus to "look and transition exactly how the existing menu options and their
+  sub-options work"). `port/include/pc_option_rows.h`.
+  * **The table is full**: the main menu has eight rows, one for each of the table's other seven pages and EXIT,
+    and a page holds eight rows. So GRAPHICS takes the sixth row and page, SCREEN ADJUST's in the PS2 game: that
+    screen moves the GS's display position on a television, and the port's window does not use it (nothing
+    moved). The row's label and the page's title are the same message, as for every page (`omenu[6]`, now
+    GRAPHICS), so the game's own change of page does the rest: the label rises and grows into the title, the
+    rows come in. The page is the display rows, then DEFAULT and EXIT copied from GAME OPTIONS
+    (`PcoGraphicsPage`). `OptionAdviceStandard` no longer puts the advice bar higher on page 6 (PC guard). The
+    game's SCREEN ADJUST code is never entered.
+  * **No screen of its own for languages.** With the display rows gone from GAME OPTIONS, everything is a row:
+    TEXT and VOICE on SOUND (eight rows there now, the page's limit), MOVIES on GAME OPTIONS. TEXT's and VOICE's
+    choices are found when the screen opens (`PcoDynamic`); a row with fewer than two is not shown. The LANGUAGE
+    screen is gone.
+  * **BUTTON REMAP as the game does RECORDS > POINT** (`OptionRecordsInit`, `OptionRecordEnd`): the row's label
+    moves to the title's place and grows (`OCommandMsgSetAnime` mode 4, back with 3), the other rows fade
+    (`OptionSetAnimeCommandFade`), the lines slide in and out one after the other (`KPutsPlAnimeSet` 1, 2, 3) on
+    RECORDS' band, the game's PUSH () TO EXIT message stands below and the advice bar says what to do. The chosen
+    line is green, as on the EDIT screen; no marker, no title or hint lines of the port's own.
+  * **The EDIT screen's list** (`OptionEditSubWindow`) stands below the page's long labels on the PS2; the PC
+    page has two rows more, so the list is as much further down (`PcOptionPageShift`).
+  * EDIT and BUTTON REMAP are different things: EDIT gives the game's eight commands (ATTACK, CHARGE, SPECIAL,
+    JUMP, SHIFT, BOW, MAP, NAME) to the pad's eight action buttons; BUTTON REMAP says which key and which
+    controller button is each of the pad's sixteen buttons (the directions, START, SELECT and the stick clicks
+    among them, and the keyboard at all).
+  * Seen (US image, scripted input, bursts of pictures across the changes): GRAPHICS in the main menu and its
+    page coming in like CONTROLLER's; its rows changed; SOUND with TEXT and VOICE, GAME OPTIONS with MOVIES;
+    BUTTON REMAP opening and closing beside RECORDS > POINT; EDIT with its list clear of the rows. The five
+    option units edited match in the five regions. Not checked: DEFAULT on GRAPHICS by hand, a memory card saved
+    with the GRAPHICS page open, OPENING EDIT's row when it is unlocked.
 
 * *The attract sequence, 2026-11-29* (Daniel: the demo did "not act as usual", as if the test input were still
   applied). No test input was: two things of the port made it look so.

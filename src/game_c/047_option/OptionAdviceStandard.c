@@ -42,8 +42,13 @@ void msSeOnIdEnv(int index,int id,unsigned char volume,unsigned char pan,
 void OptionAdviceStandard(void)
 {
     KPutsStandard();
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    /* the sixth page is GRAPHICS in the PC build (port/include/pc_option_rows.h), a page like the others */
+    KWindowPos(OC_ADVICE_X,OC_ADVICE_Y);
+#else
     if (*(int *)(ocp+OC_OFS(0x38d7c)) == 6) KWindowPos(OC_ADVICE_X,OC_ADVICE_Y6);
     else KWindowPos(OC_ADVICE_X,OC_ADVICE_Y);
+#endif
 }
 void draw_evrob(unsigned char *object)
 {
