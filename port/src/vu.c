@@ -10,7 +10,8 @@
    rounded toward zero and clamped). FMAC results are visible to the next pair (the hardware stalls on the
    dependency, so programs see the same values). Q (DIV/SQRT/RSQRT) and P (EFU) are updated after their
    latency, counted in pairs, because pipelined programs read the previous result while the next is computed;
-   WAITQ/WAITP and a new DIV wait for the pending one. MAC, status and clip flags are updated at once.
+   WAITQ/WAITP and a new DIV wait for the pending one. MAC and status flags arrive four pairs after their
+   instruction (flags_note); clip flags are updated at once (no program reads them sooner than four pairs).
 
    VIF: NOP, STCYCL, OFFSET, BASE, ITOP, STMOD, MSKPATH3, MARK, FLUSH*, MSCAL/MSCALF/MSCNT (run the program
    now), STMASK, STROW, STCOL, MPG, DIRECT/DIRECTHL (to the GIF), and UNPACK in every format with sign/zero
@@ -91,6 +92,12 @@ typedef struct vu {
        bits; `eager` says the loaded microprogram has such an instruction (scanned again after each MPG). */
     float fl[4];
     int flmask, flpend, eager, scanned;
+    /* An FMAC result's flags reach the MAC and status registers four pairs after its instruction (the pipeline's
+       length): a flag instruction reads the result of the pair four before it, whatever was computed since. The
+       results still on their way wait here, oldest first. */
+    struct flent { float r[4]; int mask; u32 n; } flq[4];
+    int flqn;
+    u32 pairno;              /* pairs executed, for the flags' latency */
 } vu;
 
 static u8 vu1_mem[16384], vu1_micro[16384], vu0_micro[4096];
@@ -178,19 +185,65 @@ static void set_flags(vu *v, const float *r, int mask)
     v->vi[16] = st;
 }
 
-static __inline__ void flags_note(vu *v, const float *r, int mask)
+/* a result's flags reach the registers: at once for a program that reads the status register (its sticky bits
+   need every result), else kept as the last one until something reads the flags */
+static __inline__ void flags_land(vu *v, const struct flent *e)
 {
     if (v->eager) {
-        set_flags(v, r, mask);
+        set_flags(v, e->r, e->mask);
         return;
     }
-    v->fl[0] = r[0]; v->fl[1] = r[1]; v->fl[2] = r[2]; v->fl[3] = r[3];
-    v->flmask = mask;
+    v->fl[0] = e->r[0]; v->fl[1] = e->r[1]; v->fl[2] = e->r[2]; v->fl[3] = e->r[3];
+    v->flmask = e->mask;
     v->flpend = 1;
 }
 
+/* the results of pair `upto` and earlier have arrived */
+static __inline__ void flags_age(vu *v, u32 upto)
+{
+    int k = 0, i;
+    while (k < v->flqn && (s32)(upto - v->flq[k].n) >= 0)
+        flags_land(v, &v->flq[k++]);
+    if (k) {
+        for (i = k; i < v->flqn; i++)
+            v->flq[i - k] = v->flq[i];
+        v->flqn -= k;
+    }
+}
+
+/* an FMAC instruction's result, in the pair v->pairno */
+static __inline__ void flags_note(vu *v, const float *r, int mask)
+{
+    struct flent *e;
+    flags_age(v, v->pairno - 4);
+    if (v->flqn >= 4)
+        flags_age(v, v->flq[0].n);                 /* (cannot happen: one FMAC a pair) */
+    e = &v->flq[v->flqn++];
+    e->r[0] = r[0]; e->r[1] = r[1]; e->r[2] = r[2]; e->r[3] = r[3];
+    e->mask = mask;
+    e->n = v->pairno;
+}
+
+/* a flag instruction in the pair v->pairno reads the registers: the results up to four pairs back.
+   DRAW_POLY_NW (weapons, rigid models) tests `suba.z ACC, vf26, I` with an fmand four pairs later, past an
+   add.w and a mula; DRAW_ARROW does the same. With the newest result's flags there instead, every weapon vertex
+   counted as beyond the far plane and none was drawn. */
+static __inline__ void flags_read(vu *v)
+{
+    flags_age(v, v->pairno - 4);
+    if (v->flpend) {
+        v->flpend = 0;
+        set_flags(v, v->fl, v->flmask);
+    }
+}
+
+/* everything on its way arrives (the program stops; a native routine sets its last flags) */
 static __inline__ void flags_sync(vu *v)
 {
+    int k;
+    for (k = 0; k < v->flqn; k++)
+        flags_land(v, &v->flq[k]);
+    v->flqn = 0;
     if (v->flpend) {
         v->flpend = 0;
         set_flags(v, v->fl, v->flmask);
@@ -714,13 +767,13 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
     case 0x11: v->vi[18] = op & 0xffffff; return -1;                                          /* FCSET */
     case 0x12: set_vi(v, 1, (v->vi[18] & op & 0xffffff) != 0); return -1;                    /* FCAND */
     case 0x13: set_vi(v, 1, ((v->vi[18] | op) & 0xffffff) == 0xffffff); return -1;          /* FCOR */
-    case 0x14: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); set_vi(v, it, (v->vi[16] & 0xfff) == imm12); return -1; }  /* FSEQ */
+    case 0x14: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_read(v); set_vi(v, it, (v->vi[16] & 0xfff) == imm12); return -1; }  /* FSEQ */
     case 0x15: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); v->vi[16] = (v->vi[16] & 0x3f) | (imm12 & 0xfc0); return -1; }  /* FSSET */
-    case 0x16: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); set_vi(v, it, v->vi[16] & imm12); return -1; }  /* FSAND */
-    case 0x17: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_sync(v); set_vi(v, it, v->vi[16] | imm12); return -1; }  /* FSOR */
-    case 0x18: flags_sync(v); set_vi(v, it, (v->vi[17] & 0xffff) == VI16(is)); return -1;   /* FMEQ */
-    case 0x1a: flags_sync(v); set_vi(v, it, v->vi[17] & VI16(is)); return -1;                /* FMAND */
-    case 0x1b: flags_sync(v); set_vi(v, it, (v->vi[17] & 0xffff) | VI16(is)); return -1;     /* FMOR */
+    case 0x16: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_read(v); set_vi(v, it, v->vi[16] & imm12); return -1; }  /* FSAND */
+    case 0x17: { u32 imm12 = ((op >> 10) & 0x800) | (op & 0x7ff); flags_read(v); set_vi(v, it, v->vi[16] | imm12); return -1; }  /* FSOR */
+    case 0x18: flags_read(v); set_vi(v, it, (v->vi[17] & 0xffff) == VI16(is)); return -1;   /* FMEQ */
+    case 0x1a: flags_read(v); set_vi(v, it, v->vi[17] & VI16(is)); return -1;                /* FMAND */
+    case 0x1b: flags_read(v); set_vi(v, it, (v->vi[17] & 0xffff) | VI16(is)); return -1;     /* FMOR */
     case 0x1c: set_vi(v, it, v->vi[18] & 0xfff); return -1;                                   /* FCGET */
     case 0x20: return (long)(v->pc + 8 + (u32)imm11 * 8);                                     /* B */
     case 0x21: set_vi(v, it, (v->pc + 16) / 8); return (long)(v->pc + 8 + (u32)imm11 * 8);  /* BAL */
@@ -755,6 +808,7 @@ static void vu_run(vu *v, u32 start)
     while (guard++ < 500000) {
         u32 lo = *(const u32 *)(v->micro + v->pc), hi = *(const u32 *)(v->micro + v->pc + 4);
         dpair *d = &dec[v->pc >> 3];
+        v->pairno++;
         wr uw, lw;
         long target = -1;
         int stop = 0;
@@ -1875,6 +1929,7 @@ static void vu_stats(vu *v, u32 start, unsigned int us)
     }
 }
 
+static int vu1_dump_out;
 static void run_program(vif *x, u32 start, int cont)
 {
     vu *v = x->v;
@@ -1900,11 +1955,18 @@ static void run_program(vif *x, u32 start, int cont)
             }
         }
         if (want >= 0 && x->unit == 1 && !cont && (int)(start * 8) == want && (int)dw2_vblanks() > after && done < 3) {
-            static const int rows[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 97, 98, 99 };
+            static const int rows[24] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 97, 98, 99, 141, 142, 143, 144,
+                                          328, 329, 330, 331 };   /* (141-144, 328-331: the weapon hand's matrices) */
             static const char hx[] = "0123456789abcdef";
             int r, i, d, k;
             done++;
-            for (r = 0; r < 16; r++) {
+            vu1_dump_out = 1;
+            {
+                char tl[64];
+                snprintf(tl, sizeof tl, "top %x itop %x vi14 %x", vu1_top, vu1_itop, v->vi[14] & 0xffffu);
+                dw2_log("vu1 mem: ", tl);
+            }
+            for (r = 0; r < 24; r++) {
                 char line[64];
                 const u32 *q = (const u32 *)(v->mem + rows[r] * 16);
                 k = 0;
@@ -1927,6 +1989,17 @@ static void run_program(vif *x, u32 start, int cont)
             run_third(v);
         else
             vu_run(v, cont ? v->pc : start * 8);
+        if (x->unit == 1 && vu1_dump_out) {            /* DW2_VU1DUMP: what that program left for the GS */
+            int r;
+            u32 ob = v->vi[12] & 0x3ffu;
+            vu1_dump_out = 0;
+            for (r = 0; r < 16; r++) {
+                char line[80];
+                const u32 *q = (const u32 *)(v->mem + ((ob + (u32)r) & 0x3ffu) * 16);
+                snprintf(line, sizeof line, "%03x: %08x %08x %08x %08x", ob + (u32)r, q[0], q[1], q[2], q[3]);
+                dw2_log("vu1 out: ", line);
+            }
+        }
         if (x->unit == 1) {
             unsigned int dt = (unsigned int)(dw2_now_us() - t0);
             dw2_times[1] += dt;    /* (the GIF channel's slot: it is always 0) */

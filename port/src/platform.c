@@ -49,6 +49,54 @@ static void run_handlers(int cause)
             handlers[i].fn(cause);
 }
 
+/* DW2_UNITLOG=N: every N vertical blanks, the display slots (008_mdlview's gDData): the game mode, which of the
+   28 unit slots and the 28 horse slots are shown, and the first unit's two weapon models (pointer, packet count) */
+int snprintf(char *s, __SIZE_TYPE__ n, const char *f, ...);
+extern unsigned char *gDData __attribute__((weak));
+extern int gGameMode __attribute__((weak));
+static void unit_probe(void)
+{
+    static int every = -2;
+    char line[160];
+    unsigned int units = 0, horses = 0, i, w[2] = { 0, 0 }, n[2] = { 0, 0 };
+    if (every == -2) {
+        const char *e = getenv("DW2_UNITLOG");
+        every = e ? atoi(e) : 0;
+    }
+    if (every <= 0 || vblank_count % (unsigned int)every || !&gDData || !gDData)
+        return;
+    for (i = 0; i < 28; i++) {
+        if (gDData[i * 0x21e0 + 0x26]) units |= 1u << i;
+        if (gDData[(i + 28) * 0x21e0 + 0x26]) horses |= 1u << i;
+    }
+    for (i = 0; i < 2; i++) {
+        w[i] = *(unsigned int *)(gDData + 0x3b0 + i * 0xec0 + 0xeb4);
+        if (w[i] >= 0x100000 && w[i] < 0x2000000)
+            n[i] = *(unsigned int *)(w[i] + 12);
+    }
+    snprintf(line, sizeof line, "mode %x units %07x horses %07x coords %d bones %d weapon %x (%u) %x (%u)", (unsigned int)gGameMode, units,
+             horses, *(short *)(gDData + 0x20), *(short *)(gDData + 0x22), w[0], n[0], w[1], n[1]);
+    dw2_log("units: ", line);
+    {   /* once: the start of the first weapon's first packet (the VIF codes of a rigid model) */
+        static int dumped;
+        if (!dumped && n[0] && n[0] < 64) {
+            unsigned int refs = *(unsigned int *)(w[0] + 16), q;
+            if (refs >= 0x100000 && refs < 0x2000000) {
+                unsigned int qwc = *(unsigned int *)(refs + 4), pk = *(unsigned int *)(refs + 8);
+                dumped = 1;
+                snprintf(line, sizeof line, "tex0 %08x%08x refs %x qwc %u packet %x", *(unsigned int *)(w[0] + 4),
+                         *(unsigned int *)w[0], refs, qwc, pk);
+                dw2_log("weapon: ", line);
+                for (q = 0; q < 24 && q < qwc && pk >= 0x100000 && pk < 0x2000000; q++) {
+                    const unsigned int *d = (const unsigned int *)(pk + q * 16);
+                    snprintf(line, sizeof line, "%02u: %08x %08x %08x %08x", q, d[0], d[1], d[2], d[3]);
+                    dw2_log("weapon: ", line);
+                }
+            }
+        }
+    }
+}
+
 /* DW2_PEEK=name[,name...]: the first word of each named global (the program is linked -rdynamic) */
 void *dlsym(void *handle, const char *name);
 static void peek(void)
@@ -194,6 +242,7 @@ static void vblank_tick(int sig)
     run_handlers(2);
     run_handlers(3);
     dw2_gs_vsync();
+    unit_probe();
     dw2_audio_tick();                          /* DW2_WAV without a host: the sound output, one field at a time */
     {   /* DW2_BACKTRACE_AT=N[,M...]: where the game is at those vertical blanks (keeps running) */
         static const char *at = (const char *)1;

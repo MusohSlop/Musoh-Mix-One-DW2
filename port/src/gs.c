@@ -830,11 +830,12 @@ static u32 shade(ctx *c, u64 attr, float r, float g, float b, float a, float s, 
 
 static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx *b)
 {
-    pv p0, p1;
+    pv p0, p1, pl;
     int fst = bits(attr, 8, 1), x, y, x0, x1, y0, y1;
     float du, dv;
     to_pv(a, c, fst, &p0);
     to_pv(b, c, fst, &p1);
+    pl = p1;                                 /* colour, depth and fog are the second vertex's */
     if (p1.x < p0.x) { pv t = p0; p0 = p1; p1 = t; }
     if (p1.y < p0.y) { float t; t = p0.y; p0.y = p1.y; p1.y = t; t = p0.t; p0.t = p1.t; p1.t = t; }
     x0 = (int)(p0.x + 0.9375f); x1 = (int)(p1.x + 0.9375f);       /* pixel centres at integer + 0 */
@@ -866,8 +867,8 @@ static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx 
         float v = p0.t / p0.q + (y - p0.y) * dv;
         for (x = x0; x < x1; x++) {
             float u = p0.s / p0.q + (x - p0.x) * du;
-            u32 col = shade(c, attr, p1.r, p1.g, p1.b, p1.a, u, v, 1.0f);
-            pixel(c, attr, x, y, (u32)p1.z, col, (u32)p1.f);
+            u32 col = shade(c, attr, pl.r, pl.g, pl.b, pl.a, u, v, 1.0f);
+            pixel(c, attr, x, y, b->z, col, b->f);
         }
     }
     if (band_k == 0)
@@ -923,6 +924,7 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
         float b0 = ((p[1].x - minx) * (p[2].y - miny) - (p[2].x - minx) * (p[1].y - miny)) / area;
         float b1 = ((p[2].x - minx) * (p[0].y - miny) - (p[0].x - minx) * (p[2].y - miny)) / area;
         float a2x = -a0x - a1x;
+        double z0 = (double)va->z, dz1 = (double)vb->z - z0, dz2 = (double)vc->z - z0;
         for (y = miny; y <= maxy; y++, b0 += a0y, b1 += a1y) {
             if (!ROW_MINE(y))
                 continue;
@@ -961,17 +963,20 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
                     continue;
                 if (w0 == 0 && w1 == 0)
                     continue;
-                z = (double)w0 * p[0].z + (double)w1 * p[1].z + (double)w2 * p[2].z;
-                q = w0 * p[0].q + w1 * p[1].q + w2 * p[2].q;
+                /* from the first vertex by the two differences: a triangle at one depth gets exactly that depth
+                   at every pixel, as the GS's stepping does (2D art is layered at equal depths with a
+                   greater-or-equal test; weights that sum to a hair under 1 dropped scattered pixels) */
+                z = z0 + (double)w1 * dz1 + (double)w2 * dz2;
+                /* the same for colour, alpha, fog and texture coordinates: a value equal at the three vertices
+                   stays exactly that (0x80 alpha is opaque, 0x7f is not; 16-bit buffers show 0x5f as 0x58) */
+#define LERP(m) (p[0].m + w1 * (p[1].m - p[0].m) + w2 * (p[2].m - p[0].m))
+                q = LERP(q);
                 if (iip)
-                    col = shade(c, attr, w0 * p[0].r + w1 * p[1].r + w2 * p[2].r, w0 * p[0].g + w1 * p[1].g + w2 * p[2].g,
-                                w0 * p[0].b + w1 * p[1].b + w2 * p[2].b, w0 * p[0].a + w1 * p[1].a + w2 * p[2].a,
-                                w0 * p[0].s + w1 * p[1].s + w2 * p[2].s, w0 * p[0].t + w1 * p[1].t + w2 * p[2].t, q);
+                    col = shade(c, attr, LERP(r), LERP(g), LERP(b), LERP(a), LERP(s), LERP(t), q);
                 else
-                    col = shade(c, attr, p[2].r, p[2].g, p[2].b, p[2].a, w0 * p[0].s + w1 * p[1].s + w2 * p[2].s,
-                                w0 * p[0].t + w1 * p[1].t + w2 * p[2].t, q);
-                pixel(c, attr, x, y, z < 0 ? 0 : z > 4294967295.0 ? 0xffffffffu : (u32)z, col,
-                      (u32)(w0 * p[0].f + w1 * p[1].f + w2 * p[2].f));
+                    col = shade(c, attr, p[2].r, p[2].g, p[2].b, p[2].a, LERP(s), LERP(t), q);
+                pixel(c, attr, x, y, z < 0 ? 0 : z > 4294967295.0 ? 0xffffffffu : (u32)z, col, (u32)LERP(f));
+#undef LERP
             }
         }
     }
@@ -1002,9 +1007,9 @@ static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *
 }
 
 /* a vertex arrives; kick draws when the primitive is complete */
-/* DW2_GSLOG=N: the first 4000 primitives after vertical blank N go to gslog.txt in DW2_FRAMES (or the current
+/* DW2_GSLOG=N: the first 16000 primitives after vertical blank N go to gslog.txt in DW2_FRAMES (or the current
    directory): prim attr ctx | x y z of the kicking vertex | rgba | tex0 | frame | zbuf | test | alpha (hex) */
-static int gslog_fd = -1, gslog_left = 4000;
+static int gslog_fd = -1, gslog_left = 16000;
 static volatile int gslog_armed;
 void dw2_gs_log_arm(void)
 {
@@ -1022,12 +1027,12 @@ static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
 {
     static const char hx[] = "0123456789abcdef";
     char line[200];
-    u32 vals[13] = { (u32)type, (u32)attr, (u32)(c - gs.c), (u32)v->x, (u32)v->y, v->z, v->rgba,
-                     (u32)c->tex0, (u32)(c->tex0 >> 32), (u32)c->frame, (u32)c->zbuf, (u32)c->test, (u32)c->alpha };
+    u32 vals[17] = { (u32)type, (u32)attr, (u32)(c - gs.c), (u32)v->x, (u32)v->y, v->z, v->rgba,
+                     (u32)c->tex0, (u32)(c->tex0 >> 32), (u32)c->frame, (u32)c->zbuf, (u32)c->test, (u32)c->alpha, v->u, v->v, (u32)c->tex1, (u32)(c->tex1 >> 32) };
     int k = 0, i, d;
-    for (i = 0; i < 13; i++) {
+    for (i = 0; i < 17; i++) {
         for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
-        line[k++] = i == 12 ? '\n' : ' ';
+        line[k++] = i == 16 ? '\n' : ' ';
     }
     write(gslog_fd, line, (unsigned int)k);
     if (--gslog_left <= 0) {
@@ -1210,6 +1215,8 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     gs.nv++;
     if (gs.nv < need)
         return;
+    if (gslog_fd > 0 && kick && type == 6)
+        gslog(16, attr, c, &gs.v[0]);       /* a sprite: its first corner too (type 10 in the log) */
     if (gslog_fd > 0 && kick)
         gslog(type, attr, c, v);
     if (kick) {
@@ -1785,6 +1792,7 @@ void dw2_gs_poll(void)
 
 /* the display as RGB, to a PNG (to_file) or to the host's window: the buffer done_fbp (in 2048-pixel units), or
    the one the display registers name */
+static int plog_parity, plog_same;
 static void frame_out(int done_fbp, int to_file)
 {
     static u8 *rgb;
@@ -1872,6 +1880,7 @@ static void frame_out(int done_fbp, int to_file)
         int parity, fh = h, yy, row = w * 3;
         if (flip < 0) flip = getenv("DW2_FIELDFLIP") != 0;
         parity = fb_half[(fbp >> 5) & 511] ^ flip;
+        plog_parity = parity;
         if (traced < 12 && getenv("DW2_TRACE")) {
             char tl[64];
             snprintf(tl, sizeof tl, "fbp %x parity %d", fbp, parity);
@@ -1895,7 +1904,9 @@ static void frame_out(int done_fbp, int to_file)
             __builtin_memcpy(cur + yy * row, rgb + (yy * 2) * row, (unsigned int)row);
         if (out_ok && have[parity][0] && !__builtin_memcmp(cur, fld[parity][0], (unsigned int)(fh * row))) {
             __builtin_memcpy(rgb, last_out, (unsigned int)(fh * 2 * row));     /* the same field again */
+            plog_same = 1;
         } else {
+            plog_same = 0;
             u8 *t = fld[parity][1];
             fld[parity][1] = fld[parity][0];
             fld[parity][0] = cur;
@@ -1905,6 +1916,40 @@ static void frame_out(int done_fbp, int to_file)
             {
                 const u8 *now = fld[parity][0], *old = fld[parity][1], *other = fld[!parity][0], *other_old = fld[!parity][1];
                 int temporal = have[parity][1] && have[!parity][1], weave = have[!parity][0];
+                static int mode = -1;        /* DW2_DEINTERLACE: 0 blend (default), 1 adaptive, 2 weave */
+                if (mode < 0) {
+                    const char *e = getenv("DW2_DEINTERLACE");
+                    mode = !e ? 0 : e[0] == 'a' ? 1 : e[0] == 'w' ? 2 : 0;
+                }
+                if (mode != 1) {
+                    /* Weave: each field's lines where a TV shows them. The game's text and 2D art are drawn for
+                       448 lines, each field sampling every other row, so only both fields together show them
+                       whole, moving or not. Blend then filters vertically (1 2 1): a still picture keeps nearly
+                       all its detail, and where the fields differ (motion) the two moments mix into a faint
+                       double image, as on a TV, without the comb of a plain weave. */
+                    u8 *wv = mode == 0 ? last_out : rgb;
+                    for (yy = 0; yy < fh * 2; yy++) {
+                        int k = yy >> 1;
+                        const u8 *src;
+                        if ((yy & 1) == parity || !weave) {
+                            int kk = k;
+                            src = now + kk * row;
+                        } else {
+                            src = other + k * row;
+                        }
+                        __builtin_memcpy(wv + yy * row, src, (unsigned int)row);
+                    }
+                    if (mode == 0) {
+                        int rows2 = fh * 2, xx;
+                        for (yy = 0; yy < rows2; yy++) {
+                            const u8 *c1 = wv + yy * row, *u1 = wv + (yy ? yy - 1 : 0) * row;
+                            const u8 *d1 = wv + (yy + 1 < rows2 ? yy + 1 : yy) * row;
+                            u8 *o = rgb + yy * row;
+                            for (xx = 0; xx < row; xx++)
+                                o[xx] = (u8)((u1[xx] + 2 * c1[xx] + d1[xx] + 2) >> 2);
+                        }
+                    }
+                } else
                 for (yy = 0; yy < fh * 2; yy++) {
                     u8 *o = rgb + yy * row;
                     int k = yy >> 1, up, dn, xx;
@@ -1921,22 +1966,40 @@ static void frame_out(int done_fbp, int to_file)
                     ao = old + up * row; bo = old + dn * row;
                     p = other + k * row;
                     po = other_old + k * row;
-                    for (xx = 0; xx < row; xx += 3) {
-                        int m;
-                        if (weave && temporal) {
-                            m = __builtin_abs(a[xx] - ao[xx]) + __builtin_abs(a[xx + 1] - ao[xx + 1]) +
-                                __builtin_abs(a[xx + 2] - ao[xx + 2]) + __builtin_abs(b[xx] - bo[xx]) +
-                                __builtin_abs(b[xx + 1] - bo[xx + 1]) + __builtin_abs(b[xx + 2] - bo[xx + 2]);
-                            m += __builtin_abs(p[xx] - po[xx]) + __builtin_abs(p[xx + 1] - po[xx + 1]) +
-                                 __builtin_abs(p[xx + 2] - po[xx + 2]);     /* and the other field's line itself */
-                            if (m <= 24) {                     /* unchanged here: the other field's line */
-                                o[xx] = p[xx]; o[xx + 1] = p[xx + 1]; o[xx + 2] = p[xx + 2];
-                                continue;
+                    {   /* motion per pixel: the newest field against the previous field of its parity on the
+                           lines above and below, and the other field's line against its own predecessor; a
+                           pixel counts as moving when anything within two pixels of it moved (letters
+                           scrolling sideways left holes where only their solid parts looked unchanged) */
+                        static int mot[1024];
+                        int x, n3 = row / 3;
+                        for (x = 0; x < n3 && x < 1024; x++) {
+                            int i3 = x * 3;
+                            mot[x] = (weave && temporal) ?
+                                __builtin_abs(a[i3] - ao[i3]) + __builtin_abs(a[i3 + 1] - ao[i3 + 1]) +
+                                __builtin_abs(a[i3 + 2] - ao[i3 + 2]) + __builtin_abs(b[i3] - bo[i3]) +
+                                __builtin_abs(b[i3 + 1] - bo[i3 + 1]) + __builtin_abs(b[i3 + 2] - bo[i3 + 2]) +
+                                __builtin_abs(p[i3] - po[i3]) + __builtin_abs(p[i3 + 1] - po[i3 + 1]) +
+                                __builtin_abs(p[i3 + 2] - po[i3 + 2]) : 1 << 20;
+                        }
+                        for (x = 0; x < n3 && x < 1024; x++) {
+                            int i3 = x * 3, c, still = 1, d;
+                            for (d = -2; d <= 2 && still; d++)
+                                if (x + d >= 0 && x + d < n3 && mot[x + d] > 24)
+                                    still = 0;
+                            for (c = 0; c < 3 && still; c++) {   /* and the line fits between its neighbours */
+                                int lo = a[i3 + c] < b[i3 + c] ? a[i3 + c] : b[i3 + c];
+                                int hi = a[i3 + c] < b[i3 + c] ? b[i3 + c] : a[i3 + c];
+                                if (p[i3 + c] < lo - 48 || p[i3 + c] > hi + 48)
+                                    still = 0;
+                            }
+                            if (still) {
+                                o[i3] = p[i3]; o[i3 + 1] = p[i3 + 1]; o[i3 + 2] = p[i3 + 2];
+                            } else {
+                                o[i3] = (u8)((a[i3] + b[i3] + 1) >> 1);
+                                o[i3 + 1] = (u8)((a[i3 + 1] + b[i3 + 1] + 1) >> 1);
+                                o[i3 + 2] = (u8)((a[i3 + 2] + b[i3 + 2] + 1) >> 1);
                             }
                         }
-                        o[xx] = (u8)((a[xx] + b[xx] + 1) >> 1);
-                        o[xx + 1] = (u8)((a[xx + 1] + b[xx + 1] + 1) >> 1);
-                        o[xx + 2] = (u8)((a[xx + 2] + b[xx + 2] + 1) >> 1);
                     }
                 }
             }
@@ -1945,6 +2008,24 @@ static void frame_out(int done_fbp, int to_file)
         }
     }
     if (!to_file) {
+        static int plog = -1;                /* DW2_PRESENTLOG=1: a line per frame shown (time, buffer, field, change) */
+        if (plog < 0) plog = getenv("DW2_PRESENTLOG") != 0;
+        if (plog) {
+            static long long last;
+            static u8 *prev;
+            long long now = dw2_now_us();
+            unsigned int d = 0;
+            int i, n = w * rows * 3;
+            char tl[120];
+            if (!prev) prev = dw2_big_alloc(640 * 1024 * 3);
+            for (i = 0; i < n; i += 61)
+                d += (unsigned int)__builtin_abs(rgb[i] - prev[i]);
+            __builtin_memcpy(prev, rgb, (unsigned int)n);
+            snprintf(tl, sizeof tl, "vb %u dt %u fbp %x field %d parity %d same %d change %u", dw2_vblanks(),
+                     (unsigned int)(now - last), fbp, field, plog_parity, plog_same, d);
+            dw2_log("present: ", tl);
+            last = now;
+        }
         dw2_host->present(rgb, w, rows);
         return;
     }
@@ -1970,10 +2051,31 @@ static void frame_out(int done_fbp, int to_file)
                 if (c == ',') { n++; continue; }
                 f[n] = f[n] * 16 + (u32)(c <= '9' ? c - '0' : (c | 32) - 'a' + 10);
             }
+            if (n == 1) {                  /* two fields: a whole TEX0 (low word, high word), with its CLUT */
+                u64 t = (u64)f[0] | (u64)f[1] << 32;
+                load_clut(t | 1ull << 61);
+                {
+                    static int said;
+                    if (said++ % 8 == 0) {
+                        char tl[240];
+                        int q, o = 0;
+                        o += snprintf(tl + o, sizeof tl - (unsigned)o, "texa %08x%08x clut16 %d:", (u32)(gs.texa >> 32),
+                                      (u32)gs.texa, gs.clut16);
+                        for (q = 0; q < 16; q++)
+                            o += snprintf(tl + o, sizeof tl - (unsigned)o, " %04x", gs.clut[bits(t, 56, 5) * 16 + q]);
+                        dw2_log("vramdump: ", tl);
+                    }
+                }
+                f[3] = 1u << bits(t, 26, 4);
+                f[4] = 1u << bits(t, 30, 4);
+                f[1] = bits(t, 14, 6); f[2] = bits(t, 20, 6); f[0] = bits(t, 0, 14);
+                f[0] |= (u32)(bits(t, 56, 5) << 16);
+            }
             if (f[3] > 1024) f[3] = 1024;
             if (f[4] > 640) f[4] = 640;
             {
-                u64 t0 = (u64)f[0] | (u64)f[1] << 14 | (u64)f[2] << 20 | 10ull << 26 | 10ull << 30;
+                u64 t0 = (u64)(f[0] & 0x3fff) | (u64)f[1] << 14 | (u64)f[2] << 20 | 10ull << 26 | 10ull << 30 |
+                         (u64)(f[0] >> 16) << 56;
                 for (y = 0; y < (int)f[4]; y++)
                     for (x = 0; x < (int)f[3]; x++) {
                         u32 c = tex_fetch_raw(t0, x, y);

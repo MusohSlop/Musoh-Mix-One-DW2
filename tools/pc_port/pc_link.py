@@ -350,6 +350,11 @@ def stage2(built, a, out):
 
 # ---------------------------------------------------------------- stage 2b: argument shims
 
+# Functions port/src defines again with a wider return than the game unit's definition (port/src/passthrough.c):
+# the game's definition returns its callee's 64-bit result through an `int`, which on the EE is still the whole
+# register. Their callers must reach the port's definition directly, not through a shim that narrows the return.
+PORT_RETURNS = {'init_model_texture': 'i8u'}
+
 def abi_stage(built, a, out):
     """Shim the calls whose declaration disagrees with the definition on i386 (tools/pc_port/abi_shims.py)."""
     code = [b for b in built if b['object'] and b['group'] != 'data']
@@ -381,6 +386,8 @@ def abi_stage(built, a, out):
             if final not in defs:
                 continue
             dsig = eval(defs[final].most_common(1)[0][0])
+            if final in PORT_RETURNS:
+                dsig = (PORT_RETURNS[final],) + tuple(dsig[1:])
             if not csig[3]:
                 if any(p[0] in 'fs' or p in ('i8s', 'i8u') for p in dsig[1]):
                     report.append(dict(kind=['unprototyped'], callee=final, unit=b['unit'], definition=dsig, caller=csig))
