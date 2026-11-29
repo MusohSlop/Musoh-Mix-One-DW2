@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 6
+#define DW2_HOST_API_VERSION 7
 
 /* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
    itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
@@ -60,9 +60,19 @@ enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictur
                            the game's 640 now (0: 4:3) */,
        DW2_OPT_ASPECT_MAX = 9 /* read only */,
        DW2_OPT_CAMSTICK = 10 /* 1: the right stick turns the battle camera (port/src/camera.c) */,
-       /* a mod disc (port/src/cdvd.c): 0 the disc's own, 1 the mod's */
-       DW2_OPT_VOICE = 11, DW2_OPT_MOVIES = 12,
-       DW2_OPT_MOD = 13 /* read only: 1 when a mod disc is there (DW2_MODFILES) */ };
+       /* the voices' disc (port/src/cdvd.c): 0 the game's own, k the disc DW2_VOICE_k names (below) */
+       DW2_OPT_VOICE = 11,
+       DW2_OPT_MOVIES = 12 /* 1: the mod disc's movies */,
+       DW2_OPT_MOD = 13 /* read only: 1 when a mod disc is there (DW2_MODFILES) */,
+       /* (version 7) languages. The text is the release that runs: each release has its own game image, so
+          another text language is another start of the program. The voices are a disc's sound banks, and any disc
+          whose banks have the running game's shape can lend them: the host lists those discs in the environment,
+          DW2_VOICE_COUNT (the game's own disc counted, as 0) and DW2_VOICE_1 .. as "<language>|<path>", language
+          0 Japanese, 1 English, 3 French, 4 German (a release's number in include/region.h, Europe as 1). */
+       DW2_OPT_TEXT = 14 /* the release chosen (DW2_REGION numbering): the one that runs, until another is set */,
+       DW2_OPT_TEXT_HAVE = 15 /* read only: bit r is set when release r can run (its disc and image are there) */,
+       DW2_OPT_VOICE_HAVE = 16 /* read only: DW2_VOICE_COUNT */,
+       DW2_OPT_RESTART = 17 /* set to 1: start the program again if another release than the running is chosen */ };
 
 typedef struct dw2_gpu_api {
     /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */

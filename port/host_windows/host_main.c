@@ -547,6 +547,7 @@ static DWORD WINAPI profile_thread(void *arg)
 #include "dw2_regions.h"
 
 int host_region = -1;                    /* index into dw2_regions: the release that runs */
+static int files_from_scan, mod_from_scan;
 int host_pal;                            /* the image keeps PAL timing: 50 ticks a second (dw2_image_pal) */
 char host_game_pref[8] = "auto";         /* game= in dw2.ini (video.c writes it back) */
 static char region_disc[DW2_REGIONS][MAX_PATH + 64];
@@ -661,6 +662,7 @@ static void find_game_files(void)
     int k, r, n = 0;
     read_game_pref();
     if (GetEnvironmentVariableA("DW2_GAMEFILES", path, sizeof path)) {
+        files_from_scan = 0;
         host_region = image_region(path);
         if (host_region < 0)
             host_fatal("%s\n\nis not a disc image of Dynasty Warriors 2 (the data track as a .bin with 2352-byte "
@@ -696,6 +698,7 @@ static void find_game_files(void)
     if (lstrcmpiA(host_game_pref, "auto") && lstrcmpiA(host_game_pref, dw2_regions[host_region].key))
         host_log("game=%s in dw2.ini: no such disc under gamefiles (found: %s)", host_game_pref, have);
     SetEnvironmentVariableA("DW2_GAMEFILES", region_disc[host_region]);
+    files_from_scan = 1;
 }
 
 /* a mod disc: DW2_MODFILES, else an undub*.iso under gamefiles\ (a disc with the UNDUB applied by
@@ -731,6 +734,7 @@ static void find_mod_files(void)
             return;
         }
         SetEnvironmentVariableA("DW2_MODFILES", mod_disc);
+        mod_from_scan = 1;
         lstrcpynA(path, mod_disc, sizeof path);
     }
     host_mod_present = 1;
@@ -742,6 +746,118 @@ static const char *image_name(void)
     static char name[24];
     snprintf(name, sizeof name, "dw2-%s.elf", dw2_regions[host_region < 0 ? 1 : host_region].key);
     return name;
+}
+
+/* ---------------------------------------------------------------- languages
+
+   Text: the releases that can run here (a disc found and its image beside the program); the option screen's TEXT
+   row chooses among them and the program starts again with the chosen one (host_restart).
+   Voices: the discs whose sound banks the running game can play. The US, European, French and German games have
+   the same banks in the same order, each disc in its own language (Europe's are the US disc's); Japan's are laid
+   out otherwise and serve only the Japanese game. A mod disc (the UNDUB: Japanese voices in the US layout) is one
+   more. One disc for each language, the game's own first. The game image reads the list from the environment
+   (dw2_host.h DW2_OPT_VOICE) and the option screen's VOICE row chooses. */
+typedef struct { char key[8]; int lang; char path[MAX_PATH + 64]; } voice_disc;
+voice_disc host_voice[6];
+int host_voice_count;
+unsigned int host_text_have;             /* bit r: release r can run */
+int host_text_choice = -1;               /* the release the TEXT row shows: the running one until another is set */
+/* files_from_scan: the disc was found under gamefiles (not named by DW2_GAMEFILES); mod_from_scan the same */
+
+static int lang_of(int region) { return region == 2 ? 1 : region; }      /* Europe's release is English */
+
+static void find_languages(void)
+{
+    static const int order[DW2_REGIONS] = { 1, 2, 3, 4, 0 };
+    char name[32], val[MAX_PATH + 80];
+    int k, r, i, family = host_region != 0;
+    host_text_choice = host_region;
+    host_text_have = 1u << host_region;
+    snprintf(host_voice[0].key, sizeof host_voice[0].key, "disc");
+    host_voice[0].lang = lang_of(host_region);
+    host_voice_count = 1;
+    for (k = 0; k < DW2_REGIONS; k++) {
+        r = order[k];
+        if (r == host_region || !region_disc[r][0])
+            continue;
+        snprintf(val, sizeof val, "%sdw2-%s.elf", host_dir, dw2_regions[r].key);
+        if (GetFileAttributesA(val) != INVALID_FILE_ATTRIBUTES)
+            host_text_have |= 1u << r;
+        if ((r != 0) != family)
+            continue;                                       /* (its banks are laid out for the other game) */
+        for (i = 0; i < host_voice_count && host_voice[i].lang != lang_of(r); i++)
+            ;
+        if (i < host_voice_count)
+            continue;
+        snprintf(host_voice[host_voice_count].key, sizeof host_voice[0].key, "%s", dw2_regions[r].key);
+        host_voice[host_voice_count].lang = lang_of(r);
+        lstrcpynA(host_voice[host_voice_count].path, region_disc[r], sizeof host_voice[0].path);
+        host_voice_count++;
+    }
+    if (family && GetEnvironmentVariableA("DW2_MODFILES", val, sizeof val)) {
+        for (i = 0; i < host_voice_count && host_voice[i].lang != 0; i++)
+            ;
+        if (i == host_voice_count) {
+            snprintf(host_voice[i].key, sizeof host_voice[0].key, "undub");
+            host_voice[i].lang = 0;
+            lstrcpynA(host_voice[i].path, val, sizeof host_voice[0].path);
+            host_voice_count++;
+        }
+    }
+    snprintf(val, sizeof val, "%d", host_voice_count);
+    SetEnvironmentVariableA("DW2_VOICE_COUNT", val);
+    for (i = 1; i < host_voice_count; i++) {
+        snprintf(name, sizeof name, "DW2_VOICE_%d", i);
+        snprintf(val, sizeof val, "%d|%s", host_voice[i].lang, host_voice[i].path);
+        SetEnvironmentVariableA(name, val);
+        host_log("voices: %s from %s", host_voice[i].lang == 0 ? "Japanese" : host_voice[i].lang == 1 ? "English" :
+                 host_voice[i].lang == 3 ? "French" : "German", host_voice[i].path);
+    }
+}
+
+/* the voice disc voice= in dw2.ini names (video.c): its place in the list, 0 (the game's own) when it is not there */
+int host_voice_index(const char *key)
+{
+    int i;
+    if (!lstrcmpiA(key, "japanese")) key = "undub";         /* (the setting's first form: english, japanese) */
+    for (i = 1; i < host_voice_count; i++)
+        if (!lstrcmpiA(key, host_voice[i].key))
+            return i;
+    return 0;
+}
+
+/* Start the program again (another release was chosen): what this run put into the environment for itself goes,
+   so the new run looks at the game files and dw2.ini afresh. Called when the settings are saved. */
+void host_restart(void)
+{
+    char exe[MAX_PATH], name[32];
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    int i;
+    if (!files_from_scan)
+        return;
+    host_log("starting again as %s", dw2_regions[host_text_choice].title);
+    SetEnvironmentVariableA("DW2_GAMEFILES", 0);
+    SetEnvironmentVariableA("DW2_GAME", 0);
+    if (mod_from_scan)
+        SetEnvironmentVariableA("DW2_MODFILES", 0);
+    SetEnvironmentVariableA("DW2_VOICE_COUNT", 0);
+    for (i = 1; i < 6; i++) {
+        snprintf(name, sizeof name, "DW2_VOICE_%d", i);
+        SetEnvironmentVariableA(name, 0);
+    }
+    GetModuleFileNameA(0, exe, sizeof exe);
+    memset(&si, 0, sizeof si);
+    si.cb = sizeof si;
+    if (log_file != INVALID_HANDLE_VALUE) {
+        CloseHandle(log_file);                              /* (the new run writes dw2.log) */
+        log_file = INVALID_HANDLE_VALUE;
+    }
+    if (CreateProcessA(exe, 0, 0, 0, FALSE, 0, 0, host_dir, &si, &pi)) {
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+    }
+    ExitProcess(0);
 }
 
 __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
@@ -775,6 +891,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
         reg = (int *)img_symbol("dw2_image_pal");
         host_pal = reg && *reg;
         host_log("release: %s, %s ticks a second", dw2_regions[host_region].title, host_pal ? "50" : "60");
+        find_languages();
     }
     host_api.version = DW2_HOST_API_VERSION;
     host_api.present = video_present;

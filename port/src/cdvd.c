@@ -404,7 +404,8 @@ __attribute__((constructor(110))) static void dw2_load_vu_sections(void)
    disc with a mod applied (tools/pc_port/apply_xdelta.py). The UNDUB is the one known: Japanese voices in the US
    game's sound banks, and the eleven character movies with the Japanese sound and English subtitles. The game
    runs from the user's disc as always, whichever release that is; two things can come from the mod disc instead,
-   each by a setting of the host's that the option screen's SOUND page changes:
+   each by a setting of the host's that the option screen's SOUND page changes (the voices as one of the voice
+   discs, further down):
 
      voices (DW2_OPT_VOICE). A bank is found through the twelve tables of 045_msnd (sector in LINKDATA.BNS and
        size, for each bank's HD and BD), and a mod with other banks has other tables in its executable (that is
@@ -483,8 +484,20 @@ static int host_setting(int which)
     return dw2_host && dw2_host->version >= 5 && dw2_host->setting ? dw2_host->setting(which) : 0;
 }
 
-/* The sound-bank tables: the game's own (this image's symbols) and where the mod's executable has them
-   (dw2_regions.h: the addresses in each release's executable). */
+/* ---------------------------------------------------------------- voices from another disc
+
+   The game finds a sound bank through the twelve tables of 045_msnd (sector in LINKDATA.BNS and size, for each
+   bank's HD and BD). A disc whose tables have the game's shape can lend its voices: its tables are read from its
+   executable (found by its own name, at that release's addresses: dw2_regions.h) and put in place of the game's,
+   and while they are there the sound driver reads the banks from that disc's LINKDATA (audio.c bank_read). The
+   game lays its sound memory out from the tables at every change of scene (InitSnd), so a change holds from the
+   next scene on.
+
+   Which discs: the host lists them (dw2_host.h DW2_OPT_VOICE: DW2_VOICE_COUNT, DW2_VOICE_k = "<language>|<path>"),
+   one for each language: other releases found beside the game's, and the mod disc. The US, European, French and
+   German games have the same banks in the same order (24 briefing banks), each disc in its own language; Japan
+   has 12 briefing banks, so its disc and the others cannot lend to each other. The UNDUB is Japanese voices in
+   the US layout. A host that names only DW2_MODFILES gets that disc as the one other choice. */
 extern unsigned char msCommonHdFile[] __attribute__((weak)), msCommonBdFile[] __attribute__((weak)),
                      msMenuHdFile[] __attribute__((weak)), msMenuBdFile[] __attribute__((weak)),
                      msBriefingHdFile[] __attribute__((weak)), msBriefingBdFile[] __attribute__((weak)),
@@ -492,7 +505,7 @@ extern unsigned char msCommonHdFile[] __attribute__((weak)), msCommonBdFile[] __
                      msFaHdFile[] __attribute__((weak)), msFaBdFile[] __attribute__((weak)),
                      msPlHdFile[] __attribute__((weak)), msPlBdFile[] __attribute__((weak));
 #define SND_TABLES DW2_SND_TABLES
-static struct { unsigned int addr, bytes; } snd_at[SND_TABLES];
+#define VOICE_DISCS 6
 static unsigned char *snd_game(int k)
 {
     unsigned char *t[SND_TABLES] = { msCommonHdFile, msCommonBdFile, msMenuHdFile, msMenuBdFile, msBriefingHdFile,
@@ -500,86 +513,188 @@ static unsigned char *snd_game(int k)
                                      msPlBdFile };
     return t[k];
 }
-static unsigned char snd_own[SND_TABLES][448], snd_mod[SND_TABLES][448];
-static int voice_state;                  /* 0: not looked at, 1: the mod's tables are read, -1: there are none */
-int dw2_voice_mod;                       /* the mod's voices are chosen: banks come from the mod disc */
-unsigned int dw2_mod_linkdata;           /* LINKDATA.BNS's first sector on the mod disc */
+typedef struct {
+    char path[300];
+    int lang;                            /* 0 Japanese, 1 English, 3 French, 4 German */
+    int fd, raw;
+    unsigned int sectors, linkdata;      /* its size, and LINKDATA.BNS's first sector on it */
+    int state;                           /* 0: not looked at, 1: its tables are read, -1: it cannot lend */
+    unsigned char tab[SND_TABLES][448];
+} voice_disc;
+static voice_disc vd[VOICE_DISCS];       /* vd[0]: the game's own disc (tab: the tables as the image has them) */
+static int nvd;                          /* 0: the list is not read yet */
+static voice_disc *vd_iso;               /* the disc the ISO 9660 lookups read for a moment (vd_rs) */
+int dw2_voice_src;                       /* the disc the voices come from now: 0 the game's own */
 
-static void voice_tables(void)
+static int vd_sector(voice_disc *v, unsigned int lsn, unsigned char *out)
+{
+    if (v->fd < 0 || lsn >= v->sectors)
+        return -1;
+    if (v->raw)
+        return pread(v->fd, out, 2048, (long)lsn * 2352 + 24) == 2048 ? 0 : -1;
+    return pread(v->fd, out, 2048, (long)lsn * 2048) == 2048 ? 0 : -1;
+}
+static int vd_rs(unsigned int lsn, unsigned char *out) { return vd_sector(vd_iso, lsn, out); }
+
+static int vd_find(voice_disc *v, const char *name, unsigned int *lsn, unsigned int *size)
+{
+    int r;
+    vd_iso = v;
+    iso_rs = vd_rs;
+    r = iso_find(name, lsn, size);
+    iso_rs = read_sector;
+    return r;
+}
+
+static int vd_bytes(voice_disc *v, unsigned int lsn, unsigned int off, unsigned int n, unsigned char *out)
+{
+    int r;
+    vd_iso = v;
+    iso_rs = vd_rs;
+    r = iso_read(lsn, off, n, out);
+    iso_rs = read_sector;
+    return r;
+}
+
+/* the banks of the chosen voice disc: `count` sectors from `sector` of its LINKDATA.BNS (audio.c) */
+int dw2_voice_read(unsigned int sector, unsigned int count, unsigned char *out)
+{
+    voice_disc *v = &vd[dw2_voice_src];
+    while (count--) {
+        if (vd_sector(v, v->linkdata + sector++, out))
+            return -1;
+        out += 2048;
+    }
+    return 0;
+}
+
+static void voice_list(void)
+{
+    const char *p = getenv("DW2_VOICE_COUNT");
+    char name[16];
+    int k, n = 0, i;
+    unsigned int e;
+    vd[0].lang = DW2_REGION == DW2_REGION_EU ? 1 : DW2_REGION;
+    vd[0].state = 1;
+    vd[0].fd = -1;
+    nvd = 1;
+    for (k = 0; k < SND_TABLES; k++)
+        if (snd_game(k))
+            for (e = 0; e < dw2_snd_bytes(DW2_REGION, k); e++)
+                vd[0].tab[k][e] = snd_game(k)[e];
+    while (p && *p >= '0' && *p <= '9')
+        n = n * 10 + *p++ - '0';
+    for (k = 1; k < n && k < VOICE_DISCS; k++) {
+        snprintf(name, sizeof name, "DW2_VOICE_%d", k);
+        p = getenv(name);
+        if (!p || p[1] != '|')
+            break;
+        vd[nvd].lang = p[0] - '0';
+        for (i = 0, p += 2; *p && i < (int)sizeof vd[0].path - 1; i++)
+            vd[nvd].path[i] = *p++;
+        vd[nvd++].path[i] = 0;
+    }
+    if (!n && (p = getenv("DW2_MODFILES")) != 0 && DW2_REGION != DW2_REGION_JP) {
+        vd[1].lang = 0;                                     /* (a host without the list: the mod disc alone) */
+        for (i = 0; *p && i < (int)sizeof vd[0].path - 1; i++)
+            vd[1].path[i] = *p++;
+        vd[1].path[i] = 0;
+        nvd = 2;
+    }
+}
+
+/* a voice disc's tables: read once, and whether it can lend its voices to this game */
+static void voice_tables(voice_disc *v)
 {
     unsigned char eh[52], sh[40 * 64];
     unsigned int lsn, size, link_size, shoff, shnum, i;
+    long bytes;
     int k, r;
-    voice_state = -1;
-    if (!mod_open() || mod_find("LINKDATA.BNS", &dw2_mod_linkdata, &link_size))
+    v->state = -1;
+    v->fd = open(v->path, 0);
+    if (v->fd < 0)
         return;
-    for (r = 0; r < DW2_REGIONS && mod_find(dw2_regions[r].exe, &lsn, &size); r++)
+    bytes = lseek(v->fd, 0, 2);
+    v->raw = (bytes % 2352) == 0 && (bytes % 2048) != 0;
+    v->sectors = (unsigned int)(bytes / (v->raw ? 2352 : 2048));
+    if (vd_find(v, "LINKDATA.BNS", &v->linkdata, &link_size))
+        return;
+    for (r = 0; r < DW2_REGIONS && vd_find(v, dw2_regions[r].exe, &lsn, &size); r++)
         ;
     if (r == DW2_REGIONS)
         return;
-    for (k = 0; k < SND_TABLES; k++) {
-        snd_at[k].addr = dw2_regions[r].snd[k];
-        snd_at[k].bytes = dw2_snd_bytes(r, k);
-        if (snd_at[k].bytes != dw2_snd_bytes(DW2_REGION, k)) {
-            dw2_log("mod disc: its sound banks are another game's (", "its movies can still be chosen)");
+    for (k = 0; k < SND_TABLES; k++)
+        if (!snd_game(k) || dw2_snd_bytes(r, k) != dw2_snd_bytes(DW2_REGION, k)) {
+            dw2_log("voices: a disc's sound banks are another game's: ", v->path);
             return;
         }
-    }
-    if (mod_bytes(lsn, 0, 52, eh) || rd32(eh) != 0x464c457fu)
+    if (vd_bytes(v, lsn, 0, 52, eh) || rd32(eh) != 0x464c457fu)
         return;
     shoff = rd32(eh + 32);
     shnum = eh[48] | eh[49] << 8;
-    if (!shnum || shnum > 64 || mod_bytes(lsn, shoff, shnum * 40, sh))
+    if (!shnum || shnum > 64 || vd_bytes(v, lsn, shoff, shnum * 40, sh))
         return;
     for (k = 0; k < SND_TABLES; k++) {
-        unsigned int off = 0, e;
-        if (!snd_game(k))
-            return;
+        unsigned int at = dw2_regions[r].snd[k], n = dw2_snd_bytes(r, k), off = 0, e;
         for (i = 0; i < shnum; i++) {
             const unsigned char *h = sh + i * 40;
-            unsigned int type = rd32(h + 4), addr = rd32(h + 12), o = rd32(h + 16), n = rd32(h + 20);
-            if (type == 1 && addr && snd_at[k].addr >= addr && snd_at[k].addr + snd_at[k].bytes <= addr + n)
-                off = o + snd_at[k].addr - addr;
+            unsigned int type = rd32(h + 4), addr = rd32(h + 12), o = rd32(h + 16), len = rd32(h + 20);
+            if (type == 1 && addr && at >= addr && at + n <= addr + len)
+                off = o + at - addr;
         }
-        if (!off || off + snd_at[k].bytes > size || mod_bytes(lsn, off, snd_at[k].bytes, snd_mod[k]))
+        if (!off || off + n > size || vd_bytes(v, lsn, off, n, v->tab[k]))
             return;
-        for (e = 0; e < snd_at[k].bytes; e += 16) {             /* every bank inside the mod's LINKDATA */
-            unsigned int sec = rd32(snd_mod[k] + e), n = rd32(snd_mod[k] + e + 4);
-            if (n > (64u << 20) || (unsigned long long)sec * 2048 + n > link_size)
+        for (e = 0; e < n; e += 16) {                       /* every bank inside that disc's LINKDATA */
+            unsigned int sec = rd32(v->tab[k] + e), len = rd32(v->tab[k] + e + 4);
+            if (len > (64u << 20) || (unsigned long long)sec * 2048 + len > link_size)
                 return;
         }
-        for (e = 0; e < snd_at[k].bytes; e++)
-            snd_own[k][e] = snd_game(k)[e];
     }
-    voice_state = 1;
-    dw2_log("mod disc: its voice banks can be chosen (", "Options > SOUND > VOICE)");
+    v->state = 1;
 }
 
-/* 1 when the mod disc's voices can be chosen (the option screen shows VOICE only then) */
-int dw2_voice_available(void)
+/* The discs whose voices can be chosen, the game's own first: each one's place in the host's list (the value of
+   DW2_OPT_VOICE) and its language. For the option screen's VOICE row. */
+int dw2_voice_choices(int *index, int *lang, int max)
 {
-    if (!voice_state)
-        voice_tables();
-    return voice_state > 0;
+    int k, n = 0;
+    if (!nvd)
+        voice_list();
+    for (k = 0; k < nvd && n < max; k++) {
+        if (!vd[k].state)
+            voice_tables(&vd[k]);
+        if (vd[k].state > 0) {
+            index[n] = k;
+            lang[n++] = vd[k].lang;
+        }
+    }
+    return n;
 }
 
-/* the voice setting as it is now: the game's tables, or the mod's (the game thread, between two bank loads) */
+/* the voice setting as it is now: the tables of the chosen disc (the game thread, between two bank loads) */
 void dw2_voice_poll(void)
 {
+    static const char *const name[5] = { "Japanese", "English", "English", "French", "German" };
     int want, k;
     unsigned int e;
-    if (!voice_state)
-        voice_tables();
-    if (voice_state < 0)
+    if (!nvd)
+        voice_list();
+    if (nvd < 2)
         return;
-    want = host_setting(DW2_OPT_VOICE) == 1;
-    if (want == dw2_voice_mod)
+    want = host_setting(DW2_OPT_VOICE);
+    if (want < 0 || want >= nvd)
+        want = 0;
+    if (want && !vd[want].state)
+        voice_tables(&vd[want]);
+    if (vd[want].state < 0)
+        want = 0;
+    if (want == dw2_voice_src)
         return;
     for (k = 0; k < SND_TABLES; k++)
-        for (e = 0; e < snd_at[k].bytes; e++)
-            snd_game(k)[e] = want ? snd_mod[k][e] : snd_own[k][e];
-    dw2_voice_mod = want;
-    dw2_log("voices: ", want ? "the mod disc's (from the next scene on)" : "the disc's own (from the next scene on)");
+        for (e = 0; e < dw2_snd_bytes(DW2_REGION, k); e++)
+            snd_game(k)[e] = vd[want].tab[k][e];
+    dw2_voice_src = want;
+    dw2_log("voices (from the next scene on): ", want ? name[vd[want].lang > 4 ? 1 : vd[want].lang] : "the disc's own");
 }
 
 /* a movie of the disc (its sector) as the mod disc has it, if the user chose the mod's movies and it has that one */

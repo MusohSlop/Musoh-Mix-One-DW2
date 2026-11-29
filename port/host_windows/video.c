@@ -53,6 +53,14 @@ static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspec
     { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0 };
 int host_mod_present;                    /* host_main.c: a mod disc is there (an undub.iso under gamefiles) */
 extern char host_game_pref[8];           /* host_main.c: game= (which release runs when several discs are there) */
+/* host_main.c: the voice discs (set.voice is a place in this list, 0 the game's own) and the releases that can run */
+typedef struct { char key[8]; int lang; char path[MAX_PATH + 64]; } voice_disc;
+extern voice_disc host_voice[6];
+extern int host_voice_count, host_text_choice, host_region;
+extern unsigned int host_text_have;
+int host_voice_index(const char *key);
+void host_restart(void);
+static char voice_pref[8] = "disc";      /* voice= as dw2.ini has it, until the list is known */
 static const int wide_pad[3] = { 0, 107, 240 };    /* 640 + 2 x pad columns: 854 (16:9) and 1120 (21:9) at 448 rows of 4:3 */
 static const char *const aspect_name[3] = { "4:3", "16:9", "21:9" };
 #define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
@@ -95,14 +103,18 @@ static void settings_save(void)
                  "aspect=%s\r\n"
                  "; camera_stick: 1 lets the right stick turn the battle camera\r\n"
                  "camera_stick=%d\r\n"
-                 "; voice, movies: with the UNDUB applied (an undub.iso under gamefiles): voice=japanese, movies=subtitled\r\n"
+                 "; voice: the disc the voices come from: disc (the game's own), or another release under gamefiles\r\n"
+                 ";        (us, eu, fr, de) or undub (an undub.iso there); the option screen's SOUND page lists them\r\n"
                  "voice=%s\r\n"
+                 "; movies: subtitled takes the character movies from the undub.iso\r\n"
                  "movies=%s\r\n"
                  "; game: the release to run when gamefiles holds several discs: auto, us, eu, jp, fr or de\r\n"
+                 ";       (its text language; TEXT on the option screen's SOUND page sets it)\r\n"
                  "game=%s\r\n",
                  set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
-                 set.camstick, set.voice ? "japanese" : "english", set.movies ? "subtitled" : "original", host_game_pref);
+                 set.camstick, set.voice > 0 && set.voice < host_voice_count ? host_voice[set.voice].key : voice_pref,
+                 set.movies ? "subtitled" : "original", host_game_pref);
     n += input_settings_text(text + n, (int)sizeof text - n);
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
@@ -124,7 +136,13 @@ static void setting(const char *key, const char *val)
         if (set.window) set.full = set.window;
     } else if (!strcmp(key, "aspect")) set.aspect = !strncmp(val, "16", 2) ? 1 : !strncmp(val, "21", 2) ? 2 : 0;
     else if (!strcmp(key, "camera_stick")) set.camstick = atoi(val) != 0;
-    else if (!strcmp(key, "voice")) set.voice = (val[0] | 32) == 'j';
+    else if (!strcmp(key, "voice")) {
+        int n = 0;
+        while (n < 7 && val[n] > ' ') { voice_pref[n] = val[n] | 32; n++; }
+        voice_pref[n] = 0;
+        if (!strcmp(voice_pref, "english")) strcpy(voice_pref, "disc");      /* (the setting's first form) */
+        set.voice = host_voice_index(voice_pref);
+    }
     else if (!strcmp(key, "movies")) set.movies = (val[0] | 32) == 's';
     else if (!strcmp(key, "game")) ;        /* host_main.c read it before the disc was chosen */
     else input_setting(key, val);
@@ -197,7 +215,9 @@ void video_gpu_shown(void) { }
    is stored at once, so the screen reads back what it set, and the window thread applies it. */
 int video_setting(int which)
 {
-    return which == DW2_OPT_MOD ? host_mod_present : which == DW2_OPT_VOICE ? (host_mod_present && set.voice) :
+    return which == DW2_OPT_MOD ? host_mod_present : which == DW2_OPT_VOICE ? set.voice :
+           which == DW2_OPT_VOICE_HAVE ? host_voice_count : which == DW2_OPT_TEXT ? host_text_choice :
+           which == DW2_OPT_TEXT_HAVE ? (int)host_text_have :
            which == DW2_OPT_MOVIES ? (host_mod_present && set.movies) : which == DW2_OPT_CAMSTICK ? set.camstick :
            which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 2 : 0) :
            which == DW2_OPT_WINDOW ? set.window : which == DW2_OPT_VSYNC ? set.vsync :
@@ -227,8 +247,22 @@ void video_set_setting(int which, int value)
         set.camstick = value != 0;
         break;
     case DW2_OPT_VOICE:
-        set.voice = value != 0;
+        set.voice = value > 0 && value < host_voice_count ? value : 0;
+        snprintf(voice_pref, sizeof voice_pref, "%s", host_voice[set.voice].key);
         break;
+    case DW2_OPT_TEXT:                   /* another release: for the next start (game=), which DW2_OPT_RESTART makes */
+        if (value < 0 || value > 4 || !(host_text_have >> value & 1))
+            return;
+        host_text_choice = value;
+        snprintf(host_game_pref, sizeof host_game_pref, "%s",
+                 value == 0 ? "jp" : value == 1 ? "us" : value == 2 ? "eu" : value == 3 ? "fr" : "de");
+        break;
+    case DW2_OPT_RESTART:
+        if (value && host_text_choice != host_region) {
+            settings_save();
+            host_restart();
+        }
+        return;
     case DW2_OPT_MOVIES:
         set.movies = value != 0;
         break;

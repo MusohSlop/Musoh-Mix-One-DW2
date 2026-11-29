@@ -696,10 +696,40 @@ attract demo battle. What came up on the way:
     (`data_check_all.py`): Japan 1,741, US 1,752, Europe, France and Germany 1,751 each, all exact, the
     unreferenced literals included (166 pieces each, `config/regions/<r>/data_anonymous.json`). 86 units have
     conditionals now.
-  * **The UNDUB for every release.** The mod's tables are found by the mod executable's own name and used when
-    they have the game's shape: the US, European, French and German games have the same twelve tables (24
-    briefing banks), Japan has 12 briefing banks, so a US-made mod gives a Japanese game its movies only (VOICE is
-    not shown there). An `undub*.iso` anywhere under `gamefiles\` is taken.
+  * **Text and voice language, chosen apart** (Options > SOUND > LANGUAGE; Daniel: "select text and audio
+    language separately from the decompiled regions we have").
+    * *One row, a screen of its own.* The SOUND page has six rows of the game's and the table holds eight, so
+      TEXT, VOICE and MOVIES cannot each be a row there: LANGUAGE is the one row, and it opens a screen made like
+      BUTTON REMAP's with a line for each of the three that has a choice (`PcoLanguageLoop`,
+      `port/include/pc_option_rows.h`). The VOICE and MOVIES rows of before are those lines now. Japan's text
+      windows have full-width capitals only: there the chosen line is marked by its colour alone and the hints are
+      short capitals (`PCO_ASCII`; BUTTON REMAP's screen got the same).
+    * *Text is the release.* The host offers the releases whose disc is under `gamefiles\` and whose image is
+      beside the program (`DW2_OPT_TEXT_HAVE`); choosing one writes `game=` and, when the option screen is left
+      (`OptionEnd` calls `PcOptionLeave`), the host starts the program again and exits (`host_restart`: what the
+      run put into the environment for itself is cleared first, so the new run reads the game files and `dw2.ini`
+      afresh).
+    * *Voices are a disc's sound banks.* What the UNDUB code did for one mod disc is done for a list
+      (`port/src/cdvd.c`): the host names, in the environment, one disc for each language whose banks the running
+      game can play (`DW2_VOICE_COUNT`, `DW2_VOICE_k = "<language>|<path>"`), the game image reads each one's twelve
+      tables from its executable (by that release's addresses, `dw2_regions.h`) and puts the chosen disc's in
+      place of its own; the sound driver then reads the banks from that disc's `LINKDATA.BNS`. `voice=` in
+      `dw2.ini` is the disc's key (`disc`, `us`, `eu`, `fr`, `de`, `undub`).
+    * *Which discs fit* (measured, every bank's programs and the notes their splits answer to, US against France
+      and against Germany): the 28 player banks, the 24 briefing banks and the 8 ambience banks answer to the same
+      notes; the 8 `msFa` banks and the fourth common bank have every US split and one more for each program (an
+      eighth line the French and German games have); three menu banks answer to note 60 alone where the US ones
+      take any note. So a US or European game finds all its lines in a French or German disc; a French or German
+      game with US, European or UNDUB voices has no sound for that eighth line. Europe's banks are the US disc's
+      byte for byte. Japan has 12 briefing banks for the others' 24: no lending either way, and the UNDUB (US
+      layout) gives a Japanese game its movies only.
+    * Seen: the screen in the US, German and Japanese games; VOICE set to FRENCH in the US game (`voice=fr`
+      written, the French disc's tables in place); FRENCH text chosen in the US game and the options left: the US
+      game exits and the French release starts; the attract demo's battle for a minute with French voices under
+      the US game (the sound meter as with its own voices), and with English and with the UNDUB's voices under the
+      German game. Not checked: any of it by ear (the right line for the right event, the menu banks' note), a
+      voice change in a long session, the movies of another disc (MOVIES is the UNDUB's only; a release's own
+      movies stay its own whatever VOICE says).
   * The rebuild-and-compare of that day (`link_build.py --data`, each release from source with all its data):
     `e78b7c84`, `bf00877b`, `189d8b47`, `1749ca34`, `a28e41c5` (Japan, US, Europe, France, Germany), all five
     SHA-identical: at the tag, again with Japan's ledger change, again with the five-region data sources, and
@@ -707,7 +737,7 @@ attract demo battle. What came up on the way:
   * Seen: the five images each from its own disc alone (title, mode menu, option screen in the release's own
     language: SPIELOPTIONEN, OPTIONS DE JEU; the attract demo's battle for Japan, Europe and Germany, the last
     two on 60 ticks beside the US image). Not checked: any of them by hand, a battle played, saves, movies and
-    sound of the four new releases; VOICE and MOVIES beside a non-US game. The PC rows' labels and help texts
+    sound of the four new releases. The PC rows' labels and help texts
     are English in every release.
   * The build machine: its disk has 1,040,384 file slots and they ran out during these runs (a link run makes
     12,000 files); link runs now go to `/tmp` (memory) there. `dw2.exe` is linked without a time stamp, so an

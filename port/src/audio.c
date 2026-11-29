@@ -690,15 +690,14 @@ int kesSndHSynGetChStat(int wait, int port, void *stat)
     return 0;
 }
 
-/* the mod disc's voices (cdvd.c): while they are chosen, the tables the game finds a bank through are the mod's
-   and the bank is in the mod disc's LINKDATA */
-extern int dw2_voice_mod;
-extern unsigned int dw2_mod_linkdata;
-int dw2_mod_read(unsigned int lsn, unsigned int count, unsigned char *out);
+/* another disc's voices (cdvd.c): while they are chosen, the tables the game finds a bank through are that disc's
+   and the bank is in that disc's LINKDATA */
+extern int dw2_voice_src;
+int dw2_voice_read(unsigned int sector, unsigned int count, unsigned char *out);
 
 static int bank_read(unsigned int base, unsigned int sector, unsigned int count, unsigned char *out)
 {
-    return dw2_voice_mod ? dw2_mod_read(dw2_mod_linkdata + sector, count, out) : dw2_disc_read(base + sector, count, out);
+    return dw2_voice_src ? dw2_voice_read(sector, count, out) : dw2_disc_read(base + sector, count, out);
 }
 
 /* kesSndLoadToMem(wait, 0, LINKDATA's sector, sector, IOP address, sectors): an HD into IOP memory */

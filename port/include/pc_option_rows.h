@@ -13,8 +13,10 @@
                    ASPECT RATIO  4:3  16:9  21:9                  DW2_OPT_ASPECT
      CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
                    BUTTON REMAP  (a screen of its own: PcoRemapLoop)
-     SOUND         VOICE         ENGLISH  JAPANESE                DW2_OPT_VOICE   (only with a mod disc: DW2_OPT_MOD)
-                   MOVIES        ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (the same)
+     SOUND         LANGUAGE      (a screen of its own: PcoLanguageLoop; the page has room for one more row only)
+                     TEXT        the releases that can run        DW2_OPT_TEXT    (the game starts again with it)
+                     VOICE       the discs that can lend voices   DW2_OPT_VOICE   (dw2_voice_choices)
+                     MOVIES      ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (only with a mod disc: DW2_OPT_MOD)
 
    A page's own rows from the place of insertion on (its DEFAULT and EXIT) move down below them. The settings
    are the host's (its dw2.ini): a row's choice is in gstatus, where the table keeps every row's (and what the
@@ -29,7 +31,8 @@
 #include "dw2_host.h"
 
 enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 7,
-       PCO_REMAP = 40 /* the `special` of the BUTTON REMAP row (the game's own end at 17) */ };
+       PCO_REMAP = 40 /* the `special` of the BUTTON REMAP row (the game's own end at 17) */,
+       PCO_LANGUAGE = 41 /* and of the LANGUAGE row */ };
 
 typedef struct {
     int page;                       /* the page of ost it is on; a page's rows stand together here, in order */
@@ -65,16 +68,81 @@ static const PcoRow pco_row[] = {
     { 2, "CAMERA STICK", "Turn the camera control of the right analog stick On/Off using the directional button.",
       DW2_OPT_CAMSTICK, 1, 2, { "OFF", "ON" }, { 0, 1 } },
     { 2, "BUTTON REMAP", "Change the keys and the controller buttons of the buttons.", PCO_REMAP, 0, 0, { 0 }, { 0 } },
-    { 3, "VOICE", "Select the language of the voices using the directional button. It changes with the next scene.",
-      DW2_OPT_VOICE, 0, 2, { "ENGLISH", "JAPANESE" }, { 0, 1 }, DW2_OPT_MOD },
-    { 3, "MOVIES", "Select the original character movies or the Japanese ones with subtitles using the directional button.",
-      DW2_OPT_MOVIES, 0, 2, { "ORIGINAL", "SUBTITLED" }, { 0, 1 }, DW2_OPT_MOD },
+    { 3, "LANGUAGE", "Choose the language of the text, of the voices and of the movies.", PCO_LANGUAGE, 0, 0, { 0 }, { 0 } },
 };
 #define PCO_ROWS ((int)(sizeof pco_row / sizeof pco_row[0]))
 /* where a page's rows go in (before its DEFAULT), by page */
 static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, -1, -1 };
 
-extern int dw2_voice_available(void);    /* port/src/cdvd.c: the mod disc's voice banks fit this game */
+/* port/src/cdvd.c: the discs whose voices this game can play, the game's own first: each one's value of
+   DW2_OPT_VOICE and its language (0 Japanese, 1 English, 3 French, 4 German) */
+extern int dw2_voice_choices(int *index, int *lang, int max);
+
+/* The text windows' font (KPuts): the US and European games have the ASCII set at half width; Japan's has
+   full-width capitals and digits only. So in Japan the screens of these rows mark the chosen line by its colour
+   alone, and their hints are short and in capitals, in smaller letters. */
+#if DW2_REGION >= DW2_REGION_US
+#define PCO_ASCII 1
+#define PCO_HINT(text, capitals) (text)
+#else
+#define PCO_ASCII 0
+#define PCO_HINT(text, capitals) (capitals)
+#endif
+
+/* the LANGUAGE screen's lines: what can be chosen here, found when the option screen opens */
+typedef struct { const char *label, *hint; int which, count, value[PCO_CHOICES]; const char *text[PCO_CHOICES]; } PcoLang;
+static PcoLang pco_lang[3];
+static int pco_langs;
+
+static void PcoLanguages(void)
+{
+    static const char *const name[5] = { "JAPANESE", "ENGLISH", "ENGLISH", "FRENCH", "GERMAN" };
+    int index[PCO_CHOICES], lang[PCO_CHOICES], k, n;
+    unsigned int have;
+    PcoLang *l;
+    pco_langs = 0;
+    if (dw2_host->version < 7)
+        return;
+    have = (unsigned int)dw2_host->setting(DW2_OPT_TEXT_HAVE);
+    l = &pco_lang[pco_langs];
+    for (n = 0, k = 0; k < 5; k++)
+        if (have >> k & 1) {            /* (both English releases there: say which) */
+            l->text[n] = k == 1 && (have & 4) ? "ENGLISH US" : k == 2 && (have & 2) ? "ENGLISH EU" : name[k];
+            l->value[n++] = k;
+        }
+    if (n > 1) {
+        l->label = "TEXT";
+        l->hint = PCO_HINT("The game starts again with this text when you leave the options",
+                           "THE GAME RESTARTS WITH THIS TEXT");
+        l->which = DW2_OPT_TEXT;
+        l->count = n;
+        pco_langs++;
+    }
+    l = &pco_lang[pco_langs];
+    n = dw2_voice_choices(index, lang, PCO_CHOICES);
+    for (k = 0; k < n; k++) {
+        l->text[k] = name[lang[k] > 4 ? 1 : lang[k]];
+        l->value[k] = index[k];
+    }
+    if (n > 1) {
+        l->label = "VOICE";
+        l->hint = PCO_HINT("The voices change with the next scene", "FROM THE NEXT SCENE ON");
+        l->which = DW2_OPT_VOICE;
+        l->count = n;
+        pco_langs++;
+    }
+    if (dw2_host->setting(DW2_OPT_MOD)) {
+        l = &pco_lang[pco_langs++];
+        l->label = "MOVIES";
+        l->hint = PCO_HINT("The disc's character movies, or the Japanese ones with subtitles",
+                           "CHARACTER MOVIES WITH SUBTITLES");
+        l->which = DW2_OPT_MOVIES;
+        l->count = 2;
+        l->text[0] = "ORIGINAL"; l->value[0] = 0;
+        l->text[1] = "SUBTITLED"; l->value[1] = 1;
+    }
+}
+
 extern char *advice_msg[9][8];
 extern unsigned int OFontSize[3];
 
@@ -186,6 +254,7 @@ void PcOptionSetup(void)
         pco_active[page] = 0;
     if (!PcoHost())
         return;
+    PcoLanguages();
     for (page = 0; page < 8; page++) {
         OStage *st = &ost[page];
         int at = pco_at[page], first = -1, n = 0, y0, pitch, right, len, old;
@@ -194,7 +263,7 @@ void PcOptionSetup(void)
         OItem unused = label_row.sub[6];
         for (r = 0; r < PCO_ROWS; r++)
             if (pco_row[r].page == page && at >= 0 && (!pco_row[r].need || dw2_host->setting(pco_row[r].need)) &&
-                (pco_row[r].which != DW2_OPT_VOICE || dw2_voice_available())) {
+                (pco_row[r].which != PCO_LANGUAGE || pco_row[r].count || pco_langs)) {
                 if (first < 0) first = r;
                 pco_slot[r] = at + n++;
             }
@@ -280,6 +349,11 @@ void PcOptionFrame(int frame)
                     dw2_host->set_setting(pco_row[r].which, pco_row[r].reset);
                 else if (pco_row[r].which == PCO_REMAP && dw2_host->version >= 6 && dw2_host->bind)
                     dw2_host->bind(3, 0, 0, 0);
+                else if (pco_row[r].which == PCO_LANGUAGE) {    /* the disc's own voices and movies, the text as it is */
+                    int i;
+                    for (i = 0; i < pco_langs; i++)
+                        dw2_host->set_setting(pco_lang[i].which, pco_lang[i].which == DW2_OPT_TEXT ? DW2_REGION : 0);
+                }
                 pco_shown[r] = -1;
             }
         pco_default = -1;
@@ -351,6 +425,7 @@ static const struct { int bit; const char *name; } pco_button[16] = {
 };
 static int pco_line[34];             /* 0-15 the names, 16-31 the bindings, 32 the title, 33 the hint */
 
+static int pco_small;                /* the next line in smaller letters (Japan's hints) */
 static void PcoRemapLine(int slot, int x, int y, int w, int centre, const char *text)
 {
     if (pco_line[slot] != OC_NO_TEXT)
@@ -359,7 +434,8 @@ static void PcoRemapLine(int slot, int x, int y, int w, int centre, const char *
     KWindowSize(w, 26);
     KWindowPos(x, y);
     KWindowSetCentering(centre);
-    OC_MOJI_SIZE(11, 22);
+    if (pco_small) OC_MOJI_SIZE(8, 16); else OC_MOJI_SIZE(11, 22);
+    pco_small = 0;
     pco_line[slot] = KPuts((char *)text);
 }
 
@@ -370,8 +446,10 @@ static void PcoRemapPut(int i, int selected, int waiting)
     const char *name = pco_button[i].name;
     int n = 0, x = i < 8 ? 28 : 336, y = 124 + (i & 7) * 28;
     text[n++] = 033; text[n++] = 'F'; text[n++] = selected ? 'A' : 'F';     /* the text windows' colour codes */
-    text[n++] = selected ? '>' : ' ';
-    text[n++] = ' ';
+    if (PCO_ASCII) {
+        text[n++] = selected ? '>' : ' ';
+        text[n++] = ' ';
+    }
     while (*name) text[n++] = *name++;
     text[n] = 0;
     PcoRemapLine(i, x, y, 124, 0, text);
@@ -400,7 +478,9 @@ static void PcoRemapLoop(int frame)
     seat = KPutsSeatXYWHT(0, 76, 640, 304, 32);
     KWindowBCol(0);
     PcoRemapLine(32, 0, 86, 640, 1, "\033FBBUTTON REMAP");
-    PcoRemapLine(33, 0, 352, 640, 1, "\033FBConfirm, then press the new key or controller button");
+    pco_small = !PCO_ASCII;
+    PcoRemapLine(33, 0, 352, 640, 1, PCO_HINT("\033FBConfirm, then press the new key or controller button",
+                                             "\033FBCONFIRM AND PRESS THE NEW KEY OR BUTTON"));
     for (i = 0; i < 16; i++)
         PcoRemapPut(i, i == sel, 0);
     for (;;) {
@@ -459,6 +539,127 @@ static void PcoRemapLoop(int frame)
     kSndWrapFlush(1);
 }
 
+/* ---------------------------------------------------------------- LANGUAGE
+
+   A screen over the SOUND page, made like BUTTON REMAP's: a line each for the text, the voices and the movies,
+   those of them that have something to choose here. Up and down choose a line, left and right change it, the
+   confirm or the cancel button goes back. The voices and the movies change at once (the host's settings); another
+   text language is another release's game, which starts when the option screen is left (PcOptionLeave). */
+static int PcoLangPick(const PcoLang *l)
+{
+    int v = dw2_host->setting(l->which), k, pick = 0;
+    for (k = 0; k < l->count; k++)
+        if (l->value[k] == v) pick = k;
+    return pick;
+}
+
+static void PcoLangPut(int i, int selected)
+{
+    char text[64];
+    const PcoLang *l = &pco_lang[i];
+    const char *p = l->label;
+    int n = 0, y = 150 + i * 40;
+    text[n++] = 033; text[n++] = 'F'; text[n++] = selected ? 'A' : 'F';
+    if (PCO_ASCII) {
+        text[n++] = selected ? '>' : ' ';
+        text[n++] = ' ';
+    }
+    while (*p) text[n++] = *p++;
+    text[n] = 0;
+    PcoRemapLine(i, PCO_ASCII ? 150 : 110, y, PCO_ASCII ? 150 : 180, 0, text);
+    n = 3;
+    p = l->text[PcoLangPick(l)];
+    if (selected && PCO_ASCII) { text[n++] = '<'; text[n++] = ' '; }
+    while (*p) text[n++] = *p++;
+    if (selected && PCO_ASCII) { text[n++] = ' '; text[n++] = '>'; }
+    text[n] = 0;
+    PcoRemapLine(16 + i, 300, y, PCO_ASCII ? 220 : 260, 1, text);
+}
+
+static void PcoLangHint(int sel)
+{
+    char text[112];
+    const char *p = pco_lang[sel].hint;
+    int n = 0;
+    text[n++] = 033; text[n++] = 'F'; text[n++] = 'B';
+    while (*p && n < (int)sizeof text - 1) text[n++] = *p++;
+    text[n] = 0;
+    pco_small = !PCO_ASCII;
+    PcoRemapLine(33, 0, 352, 640, 1, text);
+}
+
+static void PcoLanguageLoop(int frame)
+{
+    int sel = 0, cool = 12, seat, i;
+    OptionCsr1Put(frame, 0);
+    OptionCsr23Put(frame, 0);
+    OptionAdviceOnOff(frame, 0, 65535);
+    OCommandMsgOnOff(frame, OC(int, OC_PAGE), OC(int, OC_TIP), 0, 1);
+    for (i = 0; i < 34; i++)
+        pco_line[i] = OC_NO_TEXT;
+    KWindowBCol(4);
+    seat = KPutsSeatXYWHT(0, 76, 640, 304, 32);
+    KWindowBCol(0);
+    PcoRemapLine(32, 0, 86, 640, 1, "\033FBLANGUAGE");
+    PcoLangHint(sel);
+    for (i = 0; i < pco_langs; i++)
+        PcoLangPut(i, i == sel);
+    for (;;) {
+        frame = wait_vsync();
+        if (OptionAbort())
+            break;
+        if (cool) {
+            cool--;
+        } else {
+            u64 tr = pad_tr, rp = pad_rp;
+            const PcoLang *l = &pco_lang[sel];
+            int to = sel, k = PcoLangPick(l), step = 0;
+            if (tr & (PCO_PAD_NO | PCO_PAD_YES)) {
+                if (tr & PCO_PAD_YES) OSeMaru(); else OSeBatsu();
+                break;
+            }
+            if (rp & PCO_PAD_UP) to = (sel + pco_langs - 1) % pco_langs;
+            else if (rp & PCO_PAD_DOWN) to = (sel + 1) % pco_langs;
+            else if (rp & PCO_PAD_LEFT) step = l->count - 1;
+            else if (rp & PCO_PAD_RIGHT) step = 1;
+            if (step) {
+                OSeMove();
+                dw2_host->set_setting(l->which, l->value[(k + step) % l->count]);
+                PcoLangPut(sel, 1);
+            } else if (to != sel) {
+                OSeMove();
+                PcoLangPut(sel, 0);
+                PcoLangPut(to, 1);
+                PcoLangHint(to);
+                sel = to;
+            }
+        }
+        OptionAnimeBackElastic(frame);
+        OptionAnimeCommandMsg(frame);
+        OC(int, OC_TICKS)++;
+        OptionVifTrans(frame);
+        KPutsVifTrans();
+        kSndWrapFlush(1);
+    }
+    for (i = 0; i < 34; i++)
+        if (pco_line[i] != OC_NO_TEXT)
+            KPutsPlconClear(pco_line[i]);
+    KPutsSeatNoClear((unsigned int)seat);
+    KPutsStandard();
+    frame = wait_vsync();
+    OCommandMsgOnOff(frame, OC(int, OC_PAGE), OC(int, OC_TIP), 1, 1);
+    OptionVifTrans(frame);
+    KPutsVifTrans();
+    kSndWrapFlush(1);
+}
+
+/* OptionEnd: the option screen is left. Another text language was chosen: the host starts that release's game. */
+void PcOptionLeave(void)
+{
+    if (PcoHost() && dw2_host->version >= 7)
+        dw2_host->set_setting(DW2_OPT_RESTART, 1);
+}
+
 /* OCommandKageMake: the page a text number is a label of these rows on, or -1 */
 int PcOptionRowPage(int n)
 {
@@ -478,6 +679,10 @@ int PcOptionConfirm(int frame, int menu, int special)
         pco_default = menu;
     if (special == PCO_REMAP && dw2_host->version >= 6 && dw2_host->bind) {
         PcoRemapLoop(frame);
+        return 1;
+    }
+    if (special == PCO_LANGUAGE && pco_langs) {
+        PcoLanguageLoop(frame);
         return 1;
     }
     return 0;
