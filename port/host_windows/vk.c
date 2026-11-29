@@ -117,8 +117,11 @@ static struct {
     unsigned int shows;
 } V;
 
-static struct tgt { int used, w, h, ymul; img i; } T[NTGT];
-static struct tex { int used, w, h; img i; VkDescriptorSet set; } *TX;
+static struct tgt { int used, w, h, ymul; img i; VkDescriptorSet set; } T[NTGT];
+/* hi: the texture at the internal resolution, while hires (a piece of the screen was copied into it) */
+static struct tex { int used, w, h, hires; img i, hi; VkDescriptorSet set, hset; } *TX;
+static VkDescriptorSet set_alloc(void);
+static void set_point(VkDescriptorSet s, VkImageView view);
 static int ntx;
 static VkDescriptorSet white_set;
 static img white;
@@ -674,7 +677,8 @@ static void target_make(struct tgt *t, int w, int h, int ymul, int depth, int sc
     int had = t->used;
     img_create(&t->i, w * scale, h * ymul * scale, depth ? DEPTH_FMT : COLOR_FMT,
                depth ? VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT
-                     : VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+                     : VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                       VK_IMAGE_USAGE_SAMPLED_BIT);
     if (depth) {
         VkClearDepthStencilValue zero = { 0.0f, 0 };
         VkImageSubresourceRange all = { VK_IMAGE_ASPECT_DEPTH_BIT, 0, 1, 0, 1 };
@@ -694,6 +698,10 @@ static void target_make(struct tgt *t, int w, int h, int ymul, int depth, int sc
     if (had && old.im) {
         submit(1, 0, 0);
         img_destroy(&old);
+    }
+    if (!depth) {                         /* a colour target can be drawn from (gpu_texture_copy) */
+        if (!t->set) t->set = set_alloc();
+        set_point(t->set, t->i.view);
     }
     t->used = 1 + depth;
     t->w = w; t->h = h; t->ymul = ymul;
@@ -729,16 +737,22 @@ static void rescale(void)
 
 /* ---------------------------------------------------------------- textures */
 
-static VkDescriptorSet set_for(VkImageView view)
+static VkDescriptorSet set_alloc(void)
 {
     VkDescriptorSetAllocateInfo ai = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO };
-    VkDescriptorImageInfo ii;
-    VkWriteDescriptorSet w = { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
     VkDescriptorSet s;
     ai.descriptorPool = V.dpool;
     ai.descriptorSetCount = 1;
     ai.pSetLayouts = &V.dsl;
     CHECK(vkAllocateDescriptorSets(V.dev, &ai, &s));
+    return s;
+}
+
+/* (no command buffer that uses the set may be pending) */
+static void set_point(VkDescriptorSet s, VkImageView view)
+{
+    VkDescriptorImageInfo ii;
+    VkWriteDescriptorSet w = { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
     ii.sampler = V.sampler;
     ii.imageView = view;
     ii.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -747,6 +761,12 @@ static VkDescriptorSet set_for(VkImageView view)
     w.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
     w.pImageInfo = &ii;
     vkUpdateDescriptorSets(V.dev, 1, &w, 0, 0);
+}
+
+static VkDescriptorSet set_for(VkImageView view)
+{
+    VkDescriptorSet s = set_alloc();
+    set_point(s, view);
     return s;
 }
 
@@ -768,13 +788,15 @@ static int gpu_texture(int handle, int w, int h, const unsigned int *rgba)
                 host_fatal("vulkan: more than %d textures", NTEX);
             handle = ntx++;
             t = &TX[handle];
-            img_create(&t->i, w, h, COLOR_FMT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+            img_create(&t->i, w, h, COLOR_FMT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                                               VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
             t->set = set_for(t->i.view);
             t->w = w; t->h = h;
         }
     }
     t = &TX[handle];
     t->used = 1;
+    t->hires = 0;
     render_end();
     img_put(&t->i, 0, 0, w, h, rgba);
     img_layout(&t->i, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
@@ -786,9 +808,17 @@ static void gpu_texture_part(int handle, int x, int y, int w, int h, const unsig
 {
     ENTER;
     if (handle >= 0 && handle < ntx && w > 0 && h > 0 && x >= 0 && y >= 0 && x + w <= TX[handle].w && y + h <= TX[handle].h) {
+        struct tex *t = &TX[handle];
         render_end();
-        img_put(&TX[handle].i, x, y, w, h, rgba);
-        img_layout(&TX[handle].i, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        img_put(&t->i, x, y, w, h, rgba);
+        if (t->hires) {                  /* the same texels of the large one */
+            int kx = t->hi.w / t->w, ky = t->hi.h / t->h;
+            img_layout(&t->hi, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+            blit(&t->i, x, y, x + w, y + h, t->hi.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, x * kx, y * ky, (x + w) * kx,
+                 (y + h) * ky, VK_FILTER_NEAREST);
+            img_layout(&t->hi, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        }
+        img_layout(&t->i, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     }
     LEAVE;
 }
@@ -959,6 +989,116 @@ static void render_begin(int ti, int zi)
     V.r_set = 0;
 }
 
+/* a render scope on an image that is no target (a texture being drawn into) */
+static void render_image(img *i)
+{
+    VkRenderingAttachmentInfo ca = { VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
+    VkRenderingInfo ri = { VK_STRUCTURE_TYPE_RENDERING_INFO };
+    VkViewport vp = { 0, 0, (float)i->w, (float)i->h, 0.0f, 1.0f };
+    VkDeviceSize zero = 0;
+    render_end();
+    img_layout(i, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    ca.imageView = i->view;
+    ca.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    ca.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
+    ca.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    ri.renderArea.extent.width = (uint32_t)i->w;
+    ri.renderArea.extent.height = (uint32_t)i->h;
+    ri.layerCount = 1;
+    ri.colorAttachmentCount = 1;
+    ri.pColorAttachments = &ca;
+    vkCmdBeginRendering(cmd(), &ri);
+    vkCmdSetViewport(V.cur, 0, 1, &vp);
+    if (!V.cb_bound) {
+        vkCmdBindVertexBuffers(V.cur, 0, 1, &V.ring, &zero);
+        V.cb_bound = 1;
+    }
+    V.r_on = 1; V.r_t = -100; V.r_z = -1;
+    V.r_pipe = 0;
+    V.r_set = 0;
+}
+
+static VkPipeline pipeline_for(uint32_t key);
+
+/* dw2_gpu_api.texture_copy: a rectangle of a colour target into a texture's texels, as the GS's local copy puts
+   a piece of the screen into a texture, but at the internal resolution: the texture becomes one with scale
+   (x ymul) pixels a texel, and the rectangle is drawn into it with the GS shader, which turns the frame
+   buffer's alpha into the texture format's (`alpha`: the format in bits 0-7, TA0, TA1, AEM above). */
+static void gpu_texture_copy(int handle, int x, int y, int w, int h, int target, int sx, int sy, unsigned int alpha)
+{
+    struct tex *t;
+    struct tgt *s;
+    struct { float xf[4], fogcol[4]; int clampv[4], tsize[2], flags, aref; } pc;
+    dw2_gpu_vertex *v;
+    VkRect2D sc;
+    VkPipeline p;
+    uint32_t at;
+    float bc[4] = { 0, 0, 0, 0 };
+    int kx, ky, i;
+    ENTER;
+    if (handle < 0 || handle >= ntx || target < 0 || target >= NTGT || T[target].used != 1 || w <= 0 || h <= 0 || x < 0 || y < 0 ||
+        x + w > TX[handle].w || y + h > TX[handle].h) {
+        LEAVE;
+        return;
+    }
+    t = &TX[handle];
+    s = &T[target];
+    kx = V.scale; ky = V.scale * s->ymul;
+    while (kx > 1 && t->w * kx > 8192) kx--;
+    while (ky > 1 && t->h * ky > 8192) ky--;
+    render_end();
+    if (!t->hires || t->hi.w != t->w * kx || t->hi.h != t->h * ky) {
+        img old = t->hi, *from = t->hires && old.im ? &old : &t->i;
+        img_create(&t->hi, t->w * kx, t->h * ky, COLOR_FMT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                   VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT);
+        img_layout(&t->hi, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);      /* what the texture holds, at this size */
+        blit(from, 0, 0, from->w, from->h, t->hi.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, 0, t->hi.w, t->hi.h, VK_FILTER_NEAREST);
+        img_layout(&t->i, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+        submit(1, 0, 0);                  /* nothing pending draws with the old one or its set */
+        if (old.im)
+            img_destroy(&old);
+        if (!t->hset) t->hset = set_alloc();
+        set_point(t->hset, t->hi.view);
+        t->hires = 1;
+    }
+    at = ring_alloc(6 * 32, 32);
+    v = (dw2_gpu_vertex *)(V.ring_map + at);
+    for (i = 0; i < 6; i++) {
+        int cx = i == 1 || i == 3 || i == 4, cy = i == 2 || i == 4 || i == 5;   /* two triangles */
+        v[i].x = (float)(x + cx * w); v[i].y = (float)(y + cy * h); v[i].z = 0.0f;
+        v[i].rgba = 0x80808080u;
+        v[i].s = (float)(sx + cx * w) + 0.5f; v[i].t = (float)(sy + cy * h) + 0.5f; v[i].q = 1.0f;
+        v[i].f = 0.0f;
+    }
+    img_layout(&s->i, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    render_image(&t->hi);
+    p = pipeline_for(15u << 9);          /* no blending, all four channels, no depth buffer */
+    vkCmdBindPipeline(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, p);
+    vkCmdBindDescriptorSets(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, V.playout, 0, 1, &s->set, 0, 0);
+    sc.offset.x = x * kx; sc.offset.y = y * ky;
+    sc.extent.width = (uint32_t)(w * kx); sc.extent.height = (uint32_t)(h * ky);
+    vkCmdSetScissor(V.cur, 0, 1, &sc);
+    vkCmdSetDepthTestEnable(V.cur, VK_FALSE);
+    vkCmdSetDepthWriteEnable(V.cur, VK_FALSE);
+    vkCmdSetDepthCompareOp(V.cur, VK_COMPARE_OP_ALWAYS);
+    vkCmdSetBlendConstants(V.cur, bc);
+    pc.xf[0] = 2.0f / (float)t->w; pc.xf[1] = 2.0f / (float)t->h;
+    pc.xf[2] = 1.0f / (float)t->hi.w - 1.0f; pc.xf[3] = 1.0f / (float)t->hi.h - 1.0f;
+    pc.fogcol[0] = (float)(alpha & 255); pc.fogcol[1] = (float)((alpha >> 8) & 255);
+    pc.fogcol[2] = (float)((alpha >> 16) & 255); pc.fogcol[3] = (float)((alpha >> 24) & 1);
+    pc.clampv[0] = pc.clampv[2] = 0; pc.clampv[1] = s->w - 1; pc.clampv[3] = s->h - 1;
+    pc.tsize[0] = s->w; pc.tsize[1] = s->h;
+    /* textured, U and V given, decal with the texture's alpha, clamped; from a target, to a texture */
+    pc.flags = DW2_GPU_TME | DW2_GPU_FST | (1 << DW2_GPU_TFX_SHIFT) | DW2_GPU_TCC | (1 << DW2_GPU_WMS_SHIFT) | (1 << DW2_GPU_WMT_SHIFT) |
+               (1 << 25) | (1 << 26) | (1 << 27);
+    pc.aref = 0;
+    vkCmdPushConstants(V.cur, V.playout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof pc, &pc);
+    vkCmdDraw(V.cur, 6, 1, at / 32, 0);
+    render_end();
+    img_layout(&t->hi, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    LEAVE;
+}
+
 static void gpu_draw(const dw2_gpu_draw *d)
 {
     struct tgt *t, *z;
@@ -994,7 +1134,7 @@ static void gpu_draw(const dw2_gpu_draw *d)
         vkCmdBindPipeline(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, p);
         V.r_pipe = p;
     }
-    set = d->texture >= 0 && d->texture < ntx ? TX[d->texture].set : white_set;
+    set = d->texture >= 0 && d->texture < ntx ? (TX[d->texture].hires ? TX[d->texture].hset : TX[d->texture].set) : white_set;
     if (set != V.r_set) {
         vkCmdBindDescriptorSets(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, V.playout, 0, 1, &set, 0, 0);
         V.r_set = set;
@@ -1036,6 +1176,7 @@ static void gpu_draw(const dw2_gpu_draw *d)
     flags &= ~(15 << 20);
     flags |= pre << 20;
     if (((d->blend >> 4) & 3) >= 2) flags |= 1 << 22;
+    if (d->texture >= 0 && d->texture < ntx && TX[d->texture].hires) flags |= 1 << 25;
     pc.flags = flags;
     pc.aref = d->aref;
     vkCmdPushConstants(V.cur, V.playout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof pc, &pc);
@@ -1104,7 +1245,7 @@ static void gpu_flush(void)
 
 int video_option(int which);
 static const dw2_gpu_api api = { gpu_target, gpu_texture, gpu_texture_part, gpu_texture_free, gpu_draw, gpu_read, gpu_write, gpu_show,
-                                 gpu_flush, video_option };
+                                 gpu_flush, video_option, gpu_texture_copy };
 const dw2_gpu_api *vk_gpu_api(void) { return V.ok ? &api : 0; }
 
 /* ---------------------------------------------------------------- screenshots (PNG, stored blocks) */
@@ -1350,7 +1491,7 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     {
         VkDescriptorSetLayoutBinding b = { 0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, 0 };
         VkDescriptorSetLayoutCreateInfo lci = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO };
-        VkDescriptorPoolSize ps = { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, NTEX + 8 };
+        VkDescriptorPoolSize ps = { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 2 * NTEX + NTGT + 8 };
         VkDescriptorPoolCreateInfo dpci = { VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO };
         VkSamplerCreateInfo smp = { VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO };
         VkPushConstantRange pr = { VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 64 };
@@ -1359,7 +1500,7 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
         static const unsigned int white_px = 0xffffffffu;
         lci.bindingCount = 1; lci.pBindings = &b;
         CHECK(vkCreateDescriptorSetLayout(V.dev, &lci, 0, &V.dsl));
-        dpci.maxSets = NTEX + 8; dpci.poolSizeCount = 1; dpci.pPoolSizes = &ps;
+        dpci.maxSets = 2 * NTEX + NTGT + 8; dpci.poolSizeCount = 1; dpci.pPoolSizes = &ps;
         CHECK(vkCreateDescriptorPool(V.dev, &dpci, 0, &V.dpool));
         smp.magFilter = smp.minFilter = VK_FILTER_NEAREST;
         smp.addressModeU = smp.addressModeV = smp.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;

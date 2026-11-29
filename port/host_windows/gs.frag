@@ -25,7 +25,10 @@ layout(push_constant) uniform PC {
 
 /* flags */
 const int F_TME = 1, F_FST = 2, F_TCC = 16, F_FGE = 32, F_LINEAR = 64, F_ATE = 2048, F_FAILED = 1 << 15,
-          F_FBA = 1 << 17, F_A16 = 1 << 18, F_PABE = 1 << 19, F_DATE = 1 << 24;
+          F_FBA = 1 << 17, F_A16 = 1 << 18, F_PABE = 1 << 19, F_DATE = 1 << 24,
+          F_HIRES = 1 << 25,            /* the texture has several pixels for each of the GS's texels */
+          F_FBTEX = 1 << 26,            /* its alpha is a frame buffer's: made the texture format's (fogcol) */
+          F_RAWA = 1 << 27;             /* the output is a texture: alpha as the GS's value / 255 */
 
 int wrapc(int c, int size, int mode, int lo, int hi)
 {
@@ -43,6 +46,42 @@ vec4 texel(ivec2 p)
     return floor(texelFetch(tex, q, 0) * 255.0 + 0.5);
 }
 
+/* A texture kept at the internal resolution (a piece of the screen copied into it, vk.c gpu_texture_copy): k
+   pixels for each texel, of which the first is the texel's own sample, as in a render target. The GS's wrap
+   modes apply to the texel, the filter is bilinear between the pixels. */
+vec4 hpixel(ivec2 p, ivec2 k)
+{
+    int wms = (pc.flags >> 7) & 3, wmt = (pc.flags >> 9) & 3;
+    ivec2 q;
+    if (wms == 1) q.x = clamp(p.x, 0, pc.tsize.x * k.x - 1);
+    else if (wms == 2) q.x = clamp(p.x, pc.clampv.x * k.x, (pc.clampv.y + 1) * k.x - 1);
+    else { int t = int(floor(float(p.x) / float(k.x))); q.x = wrapc(t, pc.tsize.x, wms, pc.clampv.x, pc.clampv.y) * k.x + (p.x - t * k.x); }
+    if (wmt == 1) q.y = clamp(p.y, 0, pc.tsize.y * k.y - 1);
+    else if (wmt == 2) q.y = clamp(p.y, pc.clampv.z * k.y, (pc.clampv.w + 1) * k.y - 1);
+    else { int t = int(floor(float(p.y) / float(k.y))); q.y = wrapc(t, pc.tsize.y, wmt, pc.clampv.z, pc.clampv.w) * k.y + (p.y - t * k.y); }
+    return texelFetch(tex, q, 0) * 255.0;
+}
+
+vec4 hires(vec2 uv)
+{
+    ivec2 k = max(textureSize(tex, 0) / pc.tsize, ivec2(1));
+    vec2 g = (uv - 0.5) * vec2(k);
+    ivec2 i = ivec2(floor(g));
+    vec2 w = g - vec2(i);
+    vec4 top = mix(hpixel(i, k), hpixel(i + ivec2(1, 0), k), w.x);
+    vec4 bot = mix(hpixel(i + ivec2(0, 1), k), hpixel(i + ivec2(1, 1), k), w.x);
+    vec4 t = mix(top, bot, w.y);
+    if ((pc.flags & F_FBTEX) != 0) {
+        /* fogcol: the texture's format (0 32 bits, 1 24 bits, 2 16 bits), TA0, TA1, AEM (the TEXA register) */
+        int mode = int(pc.fogcol.x);
+        bool gone = pc.fogcol.w != 0.0 && t.rgb == vec3(0.0);
+        if (mode == 2) t.a = t.a >= 128.0 ? pc.fogcol.z : gone ? 0.0 : pc.fogcol.y;
+        else if (mode == 1) t.a = gone ? 0.0 : pc.fogcol.y;
+        else t.a = floor(t.a * 128.0 / 255.0 + 0.5);
+    }
+    return t;
+}
+
 void main()
 {
     vec4 c = floor(v_col + 1.0 / 64.0);          /* the vertex colour, truncated */
@@ -50,7 +89,9 @@ void main()
     if ((f & F_TME) != 0) {
         vec2 uv = (f & F_FST) != 0 ? v_stq.xy : v_stq.xy / v_stq.z;
         vec4 t;
-        if ((f & F_LINEAR) != 0) {
+        if ((f & F_HIRES) != 0) {
+            t = hires(uv);
+        } else if ((f & F_LINEAR) != 0) {
             vec2 g = uv - 0.5;
             ivec2 i = ivec2(floor(g));
             vec2 w = floor((g - vec2(i)) * 256.0);
@@ -98,6 +139,8 @@ void main()
         aout = (c.a >= 128.0 || (f & F_FBA) != 0) ? 1.0 : 0.0;
     else
         aout = (f & F_FBA) != 0 ? 1.0 : min(c.a, 128.0) / 128.0;
+    if ((f & F_RAWA) != 0)
+        aout = c.a / 255.0;
     o_col = vec4(rgb, aout);
     o_coef = vec4(min(coef, 1.0));
 }

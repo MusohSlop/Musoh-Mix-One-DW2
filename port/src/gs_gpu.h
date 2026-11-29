@@ -53,6 +53,7 @@ typedef struct gstate {                    /* everything two primitives must sha
     int sc[4], aref, clamp[4], tw, th;
     int fail;                              /* the alpha test's fail action when it still writes something (1-3) */
     int skip, iip, fst;
+    int thalf;                             /* a screen copy sampled in a field drawn half a line lower (gpu_vertex) */
     s32 ofx, ofy;
     float zscale;
     u32 zmax;
@@ -416,7 +417,7 @@ static void gpu_xfer(void)
     int sx = (int)bits(gs.trxpos, 0, 11), sy = (int)bits(gs.trxpos, 16, 11), dx = (int)bits(gs.trxpos, 32, 11), dy = (int)bits(gs.trxpos, 48, 11);
     int w = (int)bits(gs.trxreg, 0, 12), h = (int)bits(gs.trxreg, 32, 12), i;
     u32 m, lo, hi;
-    int screen = 0;
+    int screen = 0, src = -1;
     if (dir != 0 && dir != 2)
         return;
     if (dir == 2)
@@ -430,6 +431,14 @@ static void gpu_xfer(void)
                 else
                     gt_download(i, 0, 0, gt[i].w, gt[i].h);
             }
+        /* A piece of the screen copied into a texture (the title's crystals show the picture behind them through
+           each face): GS memory gets it as always, and a texture the host already has gets it from the target
+           itself, at the internal resolution. */
+        if (dw2_host->version >= 5 && gpu->texture_copy && spsm == dpsm && !own_mask(dpsm, dbp, dbw, dx, dy, w, h))
+            for (i = 0; i < GT_N; i++)
+                if (gt[i].used && !gt[i].depth && gt[i].bp == sbp && gt[i].bw == sbw && gt[i].psm == spsm && sx + w <= gt[i].w &&
+                    sy + h <= gt[i].h && !gt[i].stale)
+                    src = i;
     }
     if (gpu_on) {
         m = own_mask(dpsm, dbp, dbw, dx, dy, w, h);
@@ -450,7 +459,17 @@ static void gpu_xfer(void)
         gtex *e = &gtc[i];
         if (!e->valid || e->lo >= hi || e->hi <= lo)
             continue;
-        if (e->tbp == dbp && e->tbw == dbw && psm_bits(e->psm) == psm_bits(dpsm)) {
+        if (src >= 0 && e->tbp == dbp && e->tbw == dbw && e->psm == dpsm && e->handle >= 0 && !e->part && dx + w <= e->w &&
+            dy + h <= e->h) {
+            g_flush();
+            if (e->used_tick == g_tick)
+                g_over[g_side] = 1;         /* (as for texels written, gtex_get) */
+            gpu->texture_copy(e->handle, dx, dy, w, h, src, sx, sy,
+                              (u32)(dpsm == PSMCT32 ? 0 : dpsm == PSMCT24 ? 1 : 2) | bits(gs.texa, 0, 8) << 8 |
+                              bits(gs.texa, 32, 8) << 16 | bits(gs.texa, 15, 1) << 24);
+            g_stats[4]++;
+            e->fromfb = 1;
+        } else if (e->tbp == dbp && e->tbw == dbw && psm_bits(e->psm) == psm_bits(dpsm)) {
             if (!e->part) {
                 e->px0 = dx; e->py0 = dy; e->px1 = dx + w; e->py1 = dy + h;
             } else {
@@ -480,6 +499,7 @@ static int disp_rows(void)
 
 static void g_state_build(ctx *c, u64 attr)
 {
+    int fromfb = 0;
     gstate n;
     u32 fbp = bits(c->frame, 0, 9) * 32, fbw = bits(c->frame, 16, 6), fbmsk = bits(c->frame, 32, 32), test = (u32)c->test;
     int fpsm = (int)bits(c->frame, 24, 6), need_h = (int)bits(c->scissor, 48, 11) + 1, ti, cap;
@@ -550,6 +570,7 @@ static void g_state_build(ctx *c, u64 attr)
         if (e) {
             e->used_tick = g_tick;
             n.texture = e->handle;
+            fromfb = e->fromfb;
             n.texkey = e->key ^ (e->chash * 0x9e3779b97f4a7c15ull);
             n.flags |= DW2_GPU_TME | (n.fst ? DW2_GPU_FST : 0) | bits(c->tex0, 35, 2) << DW2_GPU_TFX_SHIFT |
                        (bits(c->tex0, 34, 1) ? DW2_GPU_TCC : 0) |
@@ -565,8 +586,11 @@ static void g_state_build(ctx *c, u64 attr)
     n.ofx = (s32)bits(c->xyoffset, 0, 16);
     n.ofy = (s32)bits(c->xyoffset, 32, 16);
     fb_half[(fbp >> 5) & 511] = (n.ofy & 15) >= 8;
-    if (g_ymul == 2 && (n.ofy & 15) >= 8)
+    n.thalf = 0;
+    if (g_ymul == 2 && (n.ofy & 15) >= 8) {
         n.ofy -= 8;                         /* the field's half line: every picture is whole here */
+        n.thalf = fromfb;
+    }
     g_st = n;
 }
 
@@ -693,6 +717,10 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
         v.v.t = *(float *)&(u32){ bits(gs.st, 32, 32) } * (float)g_st.th;
         v.v.q = gs.q != 0.0f ? gs.q : 1.0f;
     }
+    if (g_st.thalf)
+        v.v.t += 0.5f * v.v.q;              /* The texture is a piece of this screen, and the game's V is a line of
+                                               the field as the PS2 draws it, half a line lower in every second
+                                               one. Here the pictures do not move, so neither may the V. */
     v.v.f = (float)f;
     v.kick = (u32)kick;
     g_run_push(&v);

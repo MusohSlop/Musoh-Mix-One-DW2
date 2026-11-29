@@ -486,13 +486,24 @@ attract demo battle. What came up on the way:
   passes a 64-bit argument. Seen on screenshots: the three records tables with their ten rows, and back. `dprint`
   is not seen (nothing in a normal run calls it). PS2 bytes: both functions match in the five regions.
 
+* *Screen copies at the internal resolution, 2026-11-29* (the mode menu's crystals). A local copy of a rectangle of
+  a colour target into a texture the host already has is also made on the GPU (`dw2_gpu_api.texture_copy`, host
+  API version 5): the texture gets a second image with scale (x 2 for a field buffer) pixels a texel, the
+  rectangle is drawn into it with the GS shader (which turns the frame buffer's alpha into the texture format's:
+  TA0, TA1, AEM), and draws with it sample that image (`F_HIRES` in `gs.frag`: the wrap modes on the texel,
+  bilinear between the pixels). GS memory still gets the copy as before. The crystals' V coordinates are lines of
+  the field as the PS2 draws it, half a line lower in every second one; with the half line taken out of the
+  geometry (the progressive picture) the V of a screen copy gets it back (`gstate.thalf`), or what a crystal shows
+  jumps a line up and down from tick to tick. Seen: the crystals at x5 show the logo behind them as sharp as it is
+  outside, 59.9 pictures a second; six consecutive pictures differ steadily.
+
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; flipped sprites
 show a column of the neighbouring texel (the left arrows of character select); the software renderer's picture is
 one field of 224 lines woven with the last, without the GS's dither (the game turns DTHE on in battle); in the
-Vulkan renderer the title's screen copies are still made at the GS's resolution (18 readbacks a frame there), and
-nothing draws at 120 between ticks whose runs have no names (effects from the frame's own packets step at 60).
+Vulkan renderer the title's screen copies still read the target back for GS memory (18 readbacks a frame there),
+and nothing draws at 120 between ticks whose runs have no names (effects from the frame's own packets step at 60).
 Headless test input: `DW2_PAD="900:start,..."`
 (vertical blank: button; the mode menu needs `left` before `cross`, and a script by blank count drifts with
 loading times). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,

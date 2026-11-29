@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 4
+#define DW2_HOST_API_VERSION 5
 
 /* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
    itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
@@ -69,6 +69,11 @@ typedef struct dw2_gpu_api {
     void (*show)(int target, int x, int y, int w, int h);   /* that rectangle of a target into the window */
     void (*flush)(void);
     int (*option)(int which);       /* DW2_OPT_* (the user's settings; they can change while the game runs) */
+    /* (version 5) a colour target's rectangle (sx, sy, w x h of the GS's pixels) into the texels (x, y) on of a
+       texture, kept at the internal resolution from then on (until `texture` gives it pixels again): the GS's
+       copy of a piece of the screen into a texture. `alpha` says how the target's alpha becomes the texture's:
+       bits 0-7 the texture's format (0: 32 bits, 1: 24 bits, 2: 16 bits), 8-15 TA0, 16-23 TA1, 24 AEM. */
+    void (*texture_copy)(int handle, int x, int y, int w, int h, int target, int sx, int sy, unsigned int alpha);
 } dw2_gpu_api;
 
 typedef struct dw2_host_api {
