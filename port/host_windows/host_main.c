@@ -525,6 +525,32 @@ static DWORD WINAPI profile_thread(void *arg)
     return 0;
 }
 
+/* a mod disc: DW2_MODFILES, else gamefiles\us\undub.iso (the user's disc with the UNDUB applied by
+   tools/pc_port/apply_xdelta.py). The port's cdvd.c takes voices and movies from it when the settings say so. */
+static void find_mod_files(void)
+{
+    extern int host_mod_present;
+    char path[MAX_PATH + 64];
+    WIN32_FIND_DATAA fd;
+    HANDLE h;
+    if (!GetEnvironmentVariableA("DW2_MODFILES", path, sizeof path)) {
+        snprintf(path, sizeof path, "%sgamefiles\\us\\undub.iso", host_dir);
+        if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
+            snprintf(path, sizeof path, "%sgamefiles\\us\\*.xdelta", host_dir);
+            h = FindFirstFileA(path, &fd);
+            if (h != INVALID_HANDLE_VALUE) {
+                FindClose(h);
+                host_log("a patch is in gamefiles\\us (%s) but not applied: make gamefiles\\us\\undub.iso from it and your "
+                         "disc image with tools/pc_port/apply_xdelta.py", fd.cFileName);
+            }
+            return;
+        }
+        SetEnvironmentVariableA("DW2_MODFILES", path);
+    }
+    host_mod_present = 1;
+    host_log("mod disc: %s", path);
+}
+
 /* the disc image: DW2_GAMEFILES, else gamefiles\us\disc.bin, else the largest .bin or .iso in gamefiles\us */
 static void find_game_files(void)
 {
@@ -549,6 +575,8 @@ static void find_game_files(void)
             continue;
         do {
             unsigned long long sz = ((unsigned long long)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
+            if (!lstrcmpiA(fd.cFileName, "undub.iso"))
+                continue;                  /* (that is the mod disc, not the game's) */
             if (sz > best_size) {
                 best_size = sz;
                 snprintf(best, sizeof best, "%sgamefiles\\us\\%s", host_dir, fd.cFileName);
@@ -576,6 +604,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     log_open();
     host_log("PS2 address space mapped");
     find_game_files();
+    find_mod_files();
     {
         char gf[MAX_PATH];
         GetEnvironmentVariableA("DW2_GAMEFILES", gf, sizeof gf);

@@ -13,6 +13,7 @@ int close(int fd);
 long read(int fd, void *buf, dw2_size_t n);
 long write(int fd, const void *buf, dw2_size_t n);
 char *getenv(const char *name);
+int snprintf(char *out, dw2_size_t size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
 void *dw2_big_alloc(unsigned int size);
 void _exit(int status);
@@ -22,6 +23,9 @@ static int raw_sectors;                  /* 1: 2352-byte sectors, 0: 2048-byte s
 static unsigned int disc_sectors;
 
 static int upper(int c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
+static int read_sector(unsigned int lsn, unsigned char *out);
+/* the image the ISO 9660 lookups read: the disc, or for a moment the mod disc (mod_find) */
+static int (*iso_rs)(unsigned int lsn, unsigned char *out) = read_sector;
 
 static void disc_open(void)
 {
@@ -71,7 +75,7 @@ static int iso_find(const char *path, unsigned int *lsn, unsigned int *size)
     unsigned char sec[2048];
     unsigned int dir_lsn, dir_size;
     const char *p = path;
-    if (read_sector(16, sec) || sec[0] != 1)
+    if (iso_rs(16, sec) || sec[0] != 1)
         return -1;
     dir_lsn = le32(sec + 156 + 2);
     dir_size = le32(sec + 156 + 10);
@@ -87,7 +91,7 @@ static int iso_find(const char *path, unsigned int *lsn, unsigned int *size)
         last = !*p;
         for (off = 0; off < dir_size && !found; off += 2048) {
             unsigned int i = 0;
-            if (read_sector(dir_lsn + off / 2048, sec))
+            if (iso_rs(dir_lsn + off / 2048, sec))
                 return -1;
             while (i < 2048 && sec[i]) {
                 unsigned char len = sec[i], nl = sec[i + 32];
@@ -140,10 +144,13 @@ int sceCdBreak(void) { return 1; }
 int sceCdSeek(unsigned int lsn) { (void)lsn; return 1; }
 int sceCdReadClock(unsigned char *clock) { int i; for (i = 0; i < 8; i++) clock[i] = 0; clock[0] = 1; return 1; }
 
+void dw2_voice_poll(void);
+
 int sceCdSearchFile(dw2_cdl_file *file, const char *name)
 {
     unsigned int lsn, size;
     int i;
+    dw2_voice_poll();                    /* (the sound start-up looks its files up before it lays out a bank) */
     if (iso_find(name, &lsn, &size))
         return 0;
     file->lsn = lsn;
@@ -320,7 +327,7 @@ static int iso_read(unsigned int lsn, unsigned int off, unsigned int n, unsigned
     while (n) {
         unsigned int at = off % 2048, k = 2048 - at, i;
         if (k > n) k = n;
-        if (read_sector(lsn + off / 2048, sec))
+        if (iso_rs(lsn + off / 2048, sec))
             return -1;
         for (i = 0; i < k; i++)
             out[i] = sec[at + i];
@@ -375,4 +382,195 @@ __attribute__((constructor(110))) static void dw2_load_vu_sections(void)
             addr >= 0x00320000u && addr + n <= 0x003d0000u)
             iso_read(lsn, off, n, (unsigned char *)(0x01f50000u + addr - 0x00320000u));
     }
+}
+
+/* ---------------------------------------------------------------- a mod disc: other voices, other movies
+
+   DW2_MODFILES (the host sets it when gamefiles/us/undub.iso is there) names a second image of the same game: the
+   user's disc with a mod applied (tools/pc_port/apply_xdelta.py). The UNDUB is the one known: Japanese voices in
+   the US game's sound banks, and the eleven character movies with the Japanese sound and English subtitles. The
+   game runs from the user's disc as always; two things can come from the mod disc instead, each by a setting of
+   the host's that the option screen's SOUND page changes:
+
+     voices (DW2_OPT_VOICE). A bank is found through the twelve tables of 045_msnd (sector in LINKDATA.BNS and
+       size, for each bank's HD and BD), and a mod with other banks has other tables in its executable (that is
+       all the UNDUB changes in it). So the mod's tables are read from the mod disc's executable and put in place
+       of the game's, and while they are there the sound driver reads the banks from the mod disc's LINKDATA
+       (audio.c kesSndLoadToMem, kesSndLoadVoice). The game lays its sound memory out from the tables at every
+       change of scene (InitSnd), so the change holds from the next scene on.
+     movies (DW2_OPT_MOVIES). The game keeps each movie's sector and size from its start-up; the movie player
+       (movie.c) asks dw2_mod_movie whether the mod disc has that movie and reads it from there. */
+#include "dw2_host.h"
+
+static int mod_fd = -2, mod_raw;
+static unsigned int mod_sectors;
+
+static int mod_open(void)
+{
+    const char *path;
+    long size;
+    if (mod_fd != -2)
+        return mod_fd >= 0;
+    path = getenv("DW2_MODFILES");
+    mod_fd = path ? open(path, 0) : -1;
+    if (mod_fd < 0)
+        return 0;
+    size = lseek(mod_fd, 0, 2);
+    mod_raw = (size % 2352) == 0 && (size % 2048) != 0;
+    mod_sectors = (unsigned int)(size / (mod_raw ? 2352 : 2048));
+    return 1;
+}
+
+static int mod_sector(unsigned int lsn, unsigned char *out)
+{
+    if (!mod_open() || lsn >= mod_sectors)
+        return -1;
+    if (mod_raw)
+        return pread(mod_fd, out, 2048, (long)lsn * 2352 + 24) == 2048 ? 0 : -1;
+    return pread(mod_fd, out, 2048, (long)lsn * 2048) == 2048 ? 0 : -1;
+}
+
+int dw2_mod_read(unsigned int lsn, unsigned int count, unsigned char *out)
+{
+    while (count--) {
+        if (mod_sector(lsn++, out))
+            return -1;
+        out += 2048;
+    }
+    return 0;
+}
+
+static int mod_find(const char *name, unsigned int *lsn, unsigned int *size)
+{
+    int r;
+    if (!mod_open())
+        return -1;
+    iso_rs = mod_sector;
+    r = iso_find(name, lsn, size);
+    iso_rs = read_sector;
+    return r;
+}
+
+static int mod_bytes(unsigned int lsn, unsigned int off, unsigned int n, unsigned char *out)
+{
+    int r;
+    iso_rs = mod_sector;
+    r = iso_read(lsn, off, n, out);
+    iso_rs = read_sector;
+    return r;
+}
+
+static int host_setting(int which)
+{
+    return dw2_host && dw2_host->version >= 5 && dw2_host->setting ? dw2_host->setting(which) : 0;
+}
+
+/* The sound-bank tables of SLUS_200.79 (the US executable; a mod of the US disc has the same executable with
+   other values in them): their addresses there and their sizes. */
+extern unsigned char msCommonHdFile[] __attribute__((weak)), msCommonBdFile[] __attribute__((weak)),
+                     msMenuHdFile[] __attribute__((weak)), msMenuBdFile[] __attribute__((weak)),
+                     msBriefingHdFile[] __attribute__((weak)), msBriefingBdFile[] __attribute__((weak)),
+                     msEnvHdFile[] __attribute__((weak)), msEnvBdFile[] __attribute__((weak)),
+                     msFaHdFile[] __attribute__((weak)), msFaBdFile[] __attribute__((weak)),
+                     msPlHdFile[] __attribute__((weak)), msPlBdFile[] __attribute__((weak));
+#define SND_TABLES 12
+static const struct { unsigned int addr, bytes; } snd_at[SND_TABLES] = {
+    { 0x36d550, 64 }, { 0x36d590, 64 }, { 0x36d5d0, 96 }, { 0x36d630, 96 }, { 0x36d690, 384 }, { 0x36d810, 384 },
+    { 0x36d990, 128 }, { 0x36da10, 128 }, { 0x36da90, 128 }, { 0x36db10, 128 }, { 0x36db90, 448 }, { 0x36dd50, 448 },
+};
+static unsigned char *snd_game(int k)
+{
+    unsigned char *t[SND_TABLES] = { msCommonHdFile, msCommonBdFile, msMenuHdFile, msMenuBdFile, msBriefingHdFile,
+                                     msBriefingBdFile, msEnvHdFile, msEnvBdFile, msFaHdFile, msFaBdFile, msPlHdFile,
+                                     msPlBdFile };
+    return t[k];
+}
+static unsigned char snd_own[SND_TABLES][448], snd_mod[SND_TABLES][448];
+static int voice_state;                  /* 0: not looked at, 1: the mod's tables are read, -1: there are none */
+int dw2_voice_mod;                       /* the mod's voices are chosen: banks come from the mod disc */
+unsigned int dw2_mod_linkdata;           /* LINKDATA.BNS's first sector on the mod disc */
+
+static void voice_tables(void)
+{
+    unsigned char eh[52], sh[40 * 64];
+    unsigned int lsn, size, own_lsn, own_size, link_size, shoff, shnum, i;
+    int k;
+    voice_state = -1;
+    if (!mod_open() || mod_find("SLUS_200.79", &lsn, &size) || iso_find("SLUS_200.79", &own_lsn, &own_size) ||
+        mod_find("LINKDATA.BNS", &dw2_mod_linkdata, &link_size))
+        return;
+    if (mod_bytes(lsn, 0, 52, eh) || rd32(eh) != 0x464c457fu)
+        return;
+    shoff = rd32(eh + 32);
+    shnum = eh[48] | eh[49] << 8;
+    if (!shnum || shnum > 64 || mod_bytes(lsn, shoff, shnum * 40, sh))
+        return;
+    for (k = 0; k < SND_TABLES; k++) {
+        unsigned int off = 0, e;
+        if (!snd_game(k))
+            return;
+        for (i = 0; i < shnum; i++) {
+            const unsigned char *h = sh + i * 40;
+            unsigned int type = rd32(h + 4), addr = rd32(h + 12), o = rd32(h + 16), n = rd32(h + 20);
+            if (type == 1 && addr && snd_at[k].addr >= addr && snd_at[k].addr + snd_at[k].bytes <= addr + n)
+                off = o + snd_at[k].addr - addr;
+        }
+        if (!off || off + snd_at[k].bytes > size || mod_bytes(lsn, off, snd_at[k].bytes, snd_mod[k]))
+            return;
+        for (e = 0; e < snd_at[k].bytes; e += 16) {             /* every bank inside the mod's LINKDATA */
+            unsigned int sec = rd32(snd_mod[k] + e), n = rd32(snd_mod[k] + e + 4);
+            if (n > (64u << 20) || (unsigned long long)sec * 2048 + n > link_size)
+                return;
+        }
+        for (e = 0; e < snd_at[k].bytes; e++)
+            snd_own[k][e] = snd_game(k)[e];
+    }
+    voice_state = 1;
+    dw2_log("mod disc: its voice banks can be chosen (", "Options > SOUND > VOICE)");
+}
+
+/* the voice setting as it is now: the game's tables, or the mod's (the game thread, between two bank loads) */
+void dw2_voice_poll(void)
+{
+    int want, k;
+    unsigned int e;
+    if (!voice_state)
+        voice_tables();
+    if (voice_state < 0)
+        return;
+    want = host_setting(DW2_OPT_VOICE) == 1;
+    if (want == dw2_voice_mod)
+        return;
+    for (k = 0; k < SND_TABLES; k++)
+        for (e = 0; e < snd_at[k].bytes; e++)
+            snd_game(k)[e] = want ? snd_mod[k][e] : snd_own[k][e];
+    dw2_voice_mod = want;
+    dw2_log("voices: ", want ? "the mod disc's (from the next scene on)" : "the disc's own (from the next scene on)");
+}
+
+/* a movie of the disc (its sector) as the mod disc has it, if the user chose the mod's movies and it has that one */
+int dw2_mod_movie(unsigned int *lsn, unsigned int *size)
+{
+    static int ready;
+    static unsigned int from[11], to[11], bytes[11];
+    int k;
+    if (!host_setting(DW2_OPT_MOVIES) || !mod_open())
+        return 0;
+    if (!ready) {
+        ready = 1;
+        for (k = 0; k < 11; k++) {
+            char name[32];
+            unsigned int own, own_size;
+            snprintf(name, sizeof name, "MOVIE\\ADDMOV%02d.PSS", k + 1);
+            if (!iso_find(name, &own, &own_size) && !mod_find(name, &to[k], &bytes[k]))
+                from[k] = own;
+        }
+    }
+    for (k = 0; k < 11; k++)
+        if (from[k] && from[k] == *lsn) {
+            *lsn = to[k];
+            *size = bytes[k];
+            return 1;
+        }
+    return 0;
 }

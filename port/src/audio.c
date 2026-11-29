@@ -607,6 +607,17 @@ int kesSndHSynGetChStat(int wait, int port, void *stat)
     return 0;
 }
 
+/* the mod disc's voices (cdvd.c): while they are chosen, the tables the game finds a bank through are the mod's
+   and the bank is in the mod disc's LINKDATA */
+extern int dw2_voice_mod;
+extern unsigned int dw2_mod_linkdata;
+int dw2_mod_read(unsigned int lsn, unsigned int count, unsigned char *out);
+
+static int bank_read(unsigned int base, unsigned int sector, unsigned int count, unsigned char *out)
+{
+    return dw2_voice_mod ? dw2_mod_read(dw2_mod_linkdata + sector, count, out) : dw2_disc_read(base + sector, count, out);
+}
+
 /* kesSndLoadToMem(wait, 0, LINKDATA's sector, sector, IOP address, sectors): an HD into IOP memory */
 int kesSndLoadToMem(int wait, unsigned int flags, unsigned int base, int sector, unsigned int iop, int count)
 {
@@ -614,7 +625,7 @@ int kesSndLoadToMem(int wait, unsigned int flags, unsigned int base, int sector,
     if ((flags & 3) || iop < IOP_BASE || iop - IOP_BASE + (unsigned int)count * 2048 > IOP_SIZE)
         return 0;
     drain();
-    dw2_disc_read(base + (unsigned int)sector, (unsigned int)count, iop_ram + (iop - IOP_BASE));
+    bank_read(base, (unsigned int)sector, (unsigned int)count, iop_ram + (iop - IOP_BASE));
     return 0;
 }
 
@@ -629,7 +640,7 @@ int kesSndLoadVoice(int wait, unsigned int flags, unsigned int base, int sector,
     drain();
     while (done < n) {
         unsigned int k = n - done > 2048 ? 2048 : n - done, j;
-        if (dw2_disc_read(base + (unsigned int)sector + done / 2048, 1, tmp))
+        if (bank_read(base, (unsigned int)sector + done / 2048, 1, tmp))
             break;
         for (j = 0; j < k; j++)
             spu_ram[spu + done + j] = tmp[j];

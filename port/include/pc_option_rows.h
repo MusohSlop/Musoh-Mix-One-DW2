@@ -13,6 +13,8 @@
                    ASPECT RATIO  4:3  16:9  21:9                  DW2_OPT_ASPECT
      CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
                    BUTTON REMAP  (a screen of its own: PcoRemapLoop)
+     SOUND         VOICE         ENGLISH  JAPANESE                DW2_OPT_VOICE   (only with a mod disc: DW2_OPT_MOD)
+                   MOVIES        ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (the same)
 
    A page's own rows from the place of insertion on (its DEFAULT and EXIT) move down below them. The settings
    are the host's (its dw2.ini): a row's choice is in gstatus, where the table keeps every row's (and what the
@@ -36,6 +38,7 @@ typedef struct {
                                        without choices is one that is confirmed: `which` is its special */
     const char *text[PCO_CHOICES];
     int value[PCO_CHOICES];
+    int need;                       /* the row is there only while this setting of the host's is not 0 */
 } PcoRow;
 
 static const PcoRow pco_row[] = {
@@ -52,16 +55,20 @@ static const PcoRow pco_row[] = {
     { 2, "CAMERA STICK", "Turn the camera control of the right analog stick On/Off using the directional button.",
       DW2_OPT_CAMSTICK, 1, 2, { "OFF", "ON" }, { 0, 1 } },
     { 2, "BUTTON REMAP", "Change the keys and the controller buttons of the buttons.", PCO_REMAP, 0, 0, { 0 }, { 0 } },
+    { 3, "VOICE", "Select the language of the voices using the directional button. It changes with the next scene.",
+      DW2_OPT_VOICE, 0, 2, { "ENGLISH", "JAPANESE" }, { 0, 1 }, DW2_OPT_MOD },
+    { 3, "MOVIES", "Select the original character movies or the Japanese ones with subtitles using the directional button.",
+      DW2_OPT_MOVIES, 0, 2, { "ORIGINAL", "SUBTITLED" }, { 0, 1 }, DW2_OPT_MOD },
 };
 #define PCO_ROWS ((int)(sizeof pco_row / sizeof pco_row[0]))
 /* where a page's rows go in (before its DEFAULT), by page */
-static const signed char pco_at[8] = { -1, 1, 3, -1, -1, -1, -1, -1 };
+static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, -1, -1 };
 
 extern char *advice_msg[9][8];
 extern unsigned int OFontSize[3];
 
 static int pco_on;                  /* the rows are in the table */
-static int pco_slot[PCO_ROWS];      /* a row's place on its page */
+static int pco_slot[PCO_ROWS];      /* a row's place on its page, -1: the row is not there (PcoRow.need) */
 static int pco_active[8];           /* the page is on the screen (or on its way there) */
 static int pco_kept[PCO_ROWS];      /* what gstatus held in the row's place before the page came up */
 static int pco_shown[PCO_ROWS];     /* the choice last written to gstatus, -1: none */
@@ -161,7 +168,7 @@ void PcOptionSetup(void)
     pco_on = 0;
     pco_default = -1;
     for (r = 0; r < PCO_ROWS; r++) {
-        pco_shown[r] = pco_built[r] = pco_copy[r][0] = pco_copy[r][1] = -1;
+        pco_shown[r] = pco_built[r] = pco_copy[r][0] = pco_copy[r][1] = pco_slot[r] = -1;
         pco_label[r] = 0;
     }
     for (page = 0; page < 8; page++)
@@ -175,7 +182,7 @@ void PcOptionSetup(void)
         ORow label_row = ost[1].row[0];             /* DIFFICULTY: a label with choices */
         OItem unused = label_row.sub[6];
         for (r = 0; r < PCO_ROWS; r++)
-            if (pco_row[r].page == page) {
+            if (pco_row[r].page == page && at >= 0 && (!pco_row[r].need || dw2_host->setting(pco_row[r].need))) {
                 if (first < 0) first = r;
                 pco_slot[r] = at + n++;
             }
@@ -199,9 +206,12 @@ void PcOptionSetup(void)
         for (len = 0; omenu[label_row.sub[0].msg][len]; len++)
             ;
         right = label_row.sub[0].x + (int)advance * len;    /* the choices end in one column */
-        for (r = first; r < first + n; r++) {
+        for (r = first; r < PCO_ROWS; r++) {
             const PcoRow *d = &pco_row[r];
-            ORow *row = &st->row[pco_slot[r]];
+            ORow *row;
+            if (d->page != page || pco_slot[r] < 0)
+                continue;
+            row = &st->row[pco_slot[r]];
             row->main = label_row.main;
             row->main.count = d->count;
             row->main.msg = PcoLabelText(r);
@@ -253,7 +263,7 @@ void PcOptionFrame(int frame)
     }
     if (pco_default >= 0) {                 /* the page's DEFAULT put its own values into the rows */
         for (r = 0; r < PCO_ROWS; r++)
-            if (pco_row[r].page == pco_default) {
+            if (pco_row[r].page == pco_default && pco_slot[r] >= 0) {
                 if (pco_row[r].count)
                     dw2_host->set_setting(pco_row[r].which, pco_row[r].reset);
                 else if (pco_row[r].which == PCO_REMAP && dw2_host->version >= 6 && dw2_host->bind)
@@ -268,7 +278,7 @@ void PcOptionFrame(int frame)
             continue;
         pco_active[page] = up;
         for (r = 0; r < PCO_ROWS; r++) {
-            if (pco_row[r].page != page)
+            if (pco_row[r].page != page || pco_slot[r] < 0)
                 continue;
             if (up) {
                 pco_kept[r] = *PcoValue(r);
@@ -288,7 +298,7 @@ void PcOptionFrame(int frame)
     for (r = 0; r < PCO_ROWS; r++) {
         const PcoRow *d = &pco_row[r];
         int *value = PcoValue(r), n, k;
-        if (!pco_active[d->page] || !d->count)
+        if (!pco_active[d->page] || !d->count || pco_slot[r] < 0)
             continue;
         n = PcoCount(r);
         ost[d->page].row[pco_slot[r]].main.count = n;
@@ -435,6 +445,15 @@ static void PcoRemapLoop(int frame)
     OptionVifTrans(frame);
     KPutsVifTrans();
     kSndWrapFlush(1);
+}
+
+/* OCommandKageMake: the page a text number is a label of these rows on, or -1 */
+int PcOptionRowPage(int n)
+{
+    int r = (n - PCO_TEXT) / 8;
+    if (!pco_on || n < PCO_TEXT || (n - PCO_TEXT) % 8 || r >= PCO_ROWS || pco_slot[r] < 0)
+        return -1;
+    return pco_row[r].page;
 }
 
 /* OptionMainInput: a row was confirmed. DEFAULT is special 2 (GAME OPTIONS), 17 (CONTROLLER) and 9 (SOUND).

@@ -38,6 +38,12 @@ void OCommandKageMake(int frame,struct Command639 *command){
  width=command->width;height=command->height;
  if(!gstatus.opening&&command->id<9&&command->id>=7)height-=OC_ROW_PITCH;
  if(!gstatus.unlocked&&command->id<32&&command->id>=29)height-=OC_ROW_PITCH;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+ {
+  extern int PcOptionRowPage(int);   /* port/include/pc_option_rows.h: the PC build's rows on the SOUND page */
+  if(!gstatus.unlocked&&PcOptionRowPage(command->id)==3)height-=OC_ROW_PITCH;   /* they move up with DEFAULT and EXIT */
+ }
+#endif
  OCommandMsgSetPos(frame,command->id+97,width-1,height-1,command->type);
  OCommandMsgSetPosMcps2(frame,96,width+2,height+2,command->type,command->id+97==102);
  for(message=ocp->lists[96].head;message;message=message->next){

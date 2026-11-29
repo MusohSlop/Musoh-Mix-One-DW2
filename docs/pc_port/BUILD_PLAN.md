@@ -547,6 +547,48 @@ attract demo battle. What came up on the way:
   Not checked: a real key or controller button pressed, a controller unplugged. PS2 bytes: 047_option matches
   in the five regions.
 
+* *The UNDUB mod, 2026-11-29* (`Dynasty Warriors 2 (U) UNDUB v1.4`, an xdelta3 patch against the US disc's data
+  track).
+  * **What it is** (the patch applied to a scratch copy and compared with the US and Japanese discs). It turns the
+    disc into Japanese voices under the US game: (1) `LINKDATA.BNS`: all 28 player banks, all 8 `msFa` banks, 22
+    of the 24 briefing banks, 3 of the 6 menu banks and 1 of the 4 common banks are other banks, larger; the
+    ambience banks and the music are the same. (2) The eleven `ADDMOV` movies: the Japanese disc's sound, byte for
+    byte, under a re-encoded picture with English subtitles burned in (seen on decoded frames; the other six
+    movies are the US disc's). (3) The executable: 563 bytes, all in the twelve `ms*File` tables (each bank's
+    sector and size). No code, no text.
+  * **Not the Japanese disc's banks.** Sample by sample (the HD's `Vagi` chunk): of the changed banks' 971 samples,
+    234 are the Japanese disc's sample of the same number, 633 are Japanese samples of another number or another
+    bank (the US game has its lines in another order), and the 104 of the briefing narration are on no disc (the
+    US game has 24 briefing banks of 4 to 6 samples where the Japanese has 12 of 2 or 3; the mod's author cut the
+    Japanese narration anew). Sixteen player banks are the Japanese disc's whole. So serving the Japanese disc's
+    banks to a US-family game does not do what the UNDUB does: Japanese voices over another region's game need
+    these banks.
+  * **Needs the US disc to apply.** 403 MB of the result are copied from the US disc, and nearly every changed
+    bank has bytes from it that are not zero (a 960-byte header: 76 bytes in the patch, 884 from the disc), so
+    neither the result nor its banks can be made from the patch alone, whatever disc the user plays.
+  * **Support.** `tools/pc_port/apply_xdelta.py PATCH SOURCE OUT` (VCDIFF with xdelta3's LZMA sections and window
+    checksums, in Python) makes `gamefiles/us/undub.iso` from the user's own US image. The host sees it
+    (`DW2_MODFILES`, `DW2_OPT_MOD`) and the port opens it as a second disc (`cdvd.c`, "a mod disc"). The game runs
+    from the user's disc as before; two settings take things from the mod disc, and the SOUND page of the option
+    screen has a row for each while the mod disc is there:
+    VOICE (ENGLISH, JAPANESE; `voice=` in `dw2.ini`, `DW2_VOICE`): the mod's twelve tables are read from its
+    executable and put in place of the game's, and while they are there the sound driver reads banks from the mod
+    disc's `LINKDATA` (`kesSndLoadToMem`, `kesSndLoadVoice`). The game lays its sound memory out from the tables
+    at every change of scene, so the choice holds from the next scene on, without a restart.
+    MOVIES (ORIGINAL, SUBTITLED; `movies=`, `DW2_MOVIES`): the movie player reads an `ADDMOV` movie from the mod
+    disc.
+  * **Regions** (Daniel, 2026-11-29: the port must run from any one region's disc with that region's text and
+    audio, everything else the same; and the UNDUB must serve every region). The mechanism is by disc, not by
+    region: a mod disc beside the game's disc, tables from the mod's executable. Today the tables' addresses are
+    known for `SLUS_200.79` only, and only the US game is built for the PC. For the other regions' builds: their
+    executables' table addresses, and whether their banks have the US game's order (the European builds were made
+    from the US one), are to be settled when those builds exist; the UNDUB's banks are in the US order.
+  * Seen (US image): the patch applied by the tool, every window's checksum right; the two rows and their
+    choices; ADDMOV01 played by the game's movie player from the mod disc with its subtitles and from the disc
+    without (`DW2_MOVIETEST`); the attract demo's battle with the mod's tables in place, no fault. Not checked:
+    the sound itself (it cannot be listened to here), a voice change in the middle of a long session, the row
+    DEFAULT on the SOUND page. PS2 bytes: 047_option matches in the five regions.
+
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; flipped sprites

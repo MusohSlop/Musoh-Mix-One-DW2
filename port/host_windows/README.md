@@ -62,8 +62,21 @@ there puts them back (resolution `auto`, 60, a window, no vsync, 4:3).
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
 | `aspect` | `DW2_ASPECT` | `4:3` (default, the PS2's), `16:9` or `21:9` (Vulkan renderer): the picture has more columns on each side and the game shows more of the scene there. Nothing is stretched: the battle HUD moves out to the corners, other 2D stays in the middle 4:3, and a 4:3 background picture has black beside it |
 | `keys`, `buttons` | | the key and the controller button of each pad button (written by Options > CONTROLLER > BUTTON REMAP; delete the lines for the defaults) |
+| `voice` | `DW2_VOICE` | `english` (default) or `japanese`: only with the UNDUB applied (below). Also Options > SOUND > VOICE; it holds from the next scene on |
+| `movies` | `DW2_MOVIES` | `original` (default) or `subtitled` (the UNDUB's character movies: Japanese sound, English subtitles). Also Options > SOUND > MOVIES |
 | `camera_stick` | `DW2_CAMERA_STICK` | `1` (default): the right stick turns the battle camera about the player and tilts it. `0`: the PS2's camera only. Also Options > CONTROLLER > CAMERA STICK |
 | `window` | `DW2_WINDOW` | `window` (default). `fullscreen`: the whole screen for the game alone when the GPU driver gives it (else the driver decides how it is shown); the game leaves the screen while another program is in front. `borderless`: a window without a frame over the whole screen, which stays a window of the desktop |
+
+### Voices and movies of the UNDUB
+
+The UNDUB (`Dynasty Warriors 2 (U) UNDUB v1.4`, an xdelta patch for the US disc) gives the US game Japanese voices
+and character movies with Japanese sound and English subtitles. The port uses it as a second disc image beside
+yours. Make that image once from your own US data track and the patch:
+
+    python tools/pc_port/apply_xdelta.py "Dynasty Warriors 2 (U) UNDUB v1.4 bin2iso.xdelta" disc.bin gamefiles/us/undub.iso
+
+(the patch only applies to the US disc's `.bin`; every part is checked against the patch's own checksums). With
+`gamefiles\us\undub.iso` there, Options > SOUND has two more rows, VOICE and MOVIES. Without it they are not shown.
 
 The Vulkan renderer needs a GPU with Vulkan 1.3. Without one, or with `DW2_GDI=1`, the software GS draws and the
 window is painted with GDI, as before.

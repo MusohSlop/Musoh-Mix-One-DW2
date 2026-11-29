@@ -59,7 +59,10 @@ enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictur
        DW2_OPT_WIDE = 8 /* read only: columns of the GS's pixels the GPU renderer's pictures have on each side of
                            the game's 640 now (0: 4:3) */,
        DW2_OPT_ASPECT_MAX = 9 /* read only */,
-       DW2_OPT_CAMSTICK = 10 /* 1: the right stick turns the battle camera (port/src/camera.c) */ };
+       DW2_OPT_CAMSTICK = 10 /* 1: the right stick turns the battle camera (port/src/camera.c) */,
+       /* a mod disc (port/src/cdvd.c): 0 the disc's own, 1 the mod's */
+       DW2_OPT_VOICE = 11, DW2_OPT_MOVIES = 12,
+       DW2_OPT_MOD = 13 /* read only: 1 when a mod disc is there (DW2_MODFILES) */ };
 
 typedef struct dw2_gpu_api {
     /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */

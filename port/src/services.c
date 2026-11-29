@@ -102,6 +102,10 @@ int scePadRead(int port, int slot, unsigned char *data)
         return 0;
     for (i = 0; i < 32; i++)
         data[i] = 0;
+    {
+        void dw2_voice_poll(void);       /* cdvd.c: the voice setting, once a frame on the game thread */
+        dw2_voice_poll();
+    }
     data[1] = 0x73;                      /* analog controller, 3 words of data */
     data[4] = data[5] = data[6] = data[7] = 0x80;   /* sticks centred */
     {

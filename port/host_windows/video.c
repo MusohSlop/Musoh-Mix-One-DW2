@@ -49,7 +49,9 @@ const dw2_gpu_api *vk_gpu_api(void);
 static int vk_on;                        /* Vulkan shows the pictures */
 /* window: 0 a window, 1 full screen, 2 borderless; full: which of the two F11 and Alt+Enter go to */
 /* aspect: 0 the PS2's 4:3, 1 16:9, 2 21:9 (the GPU renderer's pictures get columns on each side) */
-static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick; } set = { 1, 0, 60, 0, 1, 0, 2, 0, 1 };
+static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies; } set =
+    { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0 };
+int host_mod_present;                    /* host_main.c: a mod disc is there (gamefiles\us\undub.iso) */
 static const int wide_pad[3] = { 0, 107, 240 };    /* 640 + 2 x pad columns: 854 (16:9) and 1120 (21:9) at 448 rows of 4:3 */
 static const char *const aspect_name[3] = { "4:3", "16:9", "21:9" };
 #define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
@@ -89,10 +91,13 @@ static void settings_save(void)
                  "; aspect: 4:3 (the PS2's), 16:9 or 21:9 (more of the scene at the sides; vulkan renderer)\r\n"
                  "aspect=%s\r\n"
                  "; camera_stick: 1 lets the right stick turn the battle camera\r\n"
-                 "camera_stick=%d\r\n",
+                 "camera_stick=%d\r\n"
+                 "; voice, movies: with the UNDUB applied (gamefiles\\us\\undub.iso): voice=japanese, movies=subtitled\r\n"
+                 "voice=%s\r\n"
+                 "movies=%s\r\n",
                  set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
-                 set.camstick);
+                 set.camstick, set.voice ? "japanese" : "english", set.movies ? "subtitled" : "original");
     n += input_settings_text(text + n, (int)sizeof text - n);
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
@@ -114,14 +119,17 @@ static void setting(const char *key, const char *val)
         if (set.window) set.full = set.window;
     } else if (!strcmp(key, "aspect")) set.aspect = !strncmp(val, "16", 2) ? 1 : !strncmp(val, "21", 2) ? 2 : 0;
     else if (!strcmp(key, "camera_stick")) set.camstick = atoi(val) != 0;
+    else if (!strcmp(key, "voice")) set.voice = (val[0] | 32) == 'j';
+    else if (!strcmp(key, "movies")) set.movies = (val[0] | 32) == 's';
     else input_setting(key, val);
 }
 
 static void settings_load(void)
 {
-    static const char *keys[7] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick" };
-    static const char *envs[7] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
-                                   "DW2_CAMERA_STICK" };
+    static const char *keys[9] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick", "voice",
+                                   "movies" };
+    static const char *envs[9] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
+                                   "DW2_CAMERA_STICK", "DW2_VOICE", "DW2_MOVIES" };
     char path[MAX_PATH + 16], text[2048], val[64];
     HANDLE f;
     DWORD n = 0;
@@ -147,7 +155,7 @@ static void settings_load(void)
     } else {
         settings_save();
     }
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < 9; i++)
         if (GetEnvironmentVariableA(envs[i], val, sizeof val))
             setting(keys[i], val);
     if (set.auto_scale)
@@ -179,7 +187,8 @@ void video_gpu_shown(void) { }
    is stored at once, so the screen reads back what it set, and the window thread applies it. */
 int video_setting(int which)
 {
-    return which == DW2_OPT_CAMSTICK ? set.camstick :
+    return which == DW2_OPT_MOD ? host_mod_present : which == DW2_OPT_VOICE ? (host_mod_present && set.voice) :
+           which == DW2_OPT_MOVIES ? (host_mod_present && set.movies) : which == DW2_OPT_CAMSTICK ? set.camstick :
            which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 2 : 0) :
            which == DW2_OPT_WINDOW ? set.window : which == DW2_OPT_VSYNC ? set.vsync :
            which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on && set.renderer ? 120 : 60) :
@@ -206,6 +215,12 @@ void video_set_setting(int which, int value)
         break;
     case DW2_OPT_CAMSTICK:
         set.camstick = value != 0;
+        break;
+    case DW2_OPT_VOICE:
+        set.voice = value != 0;
+        break;
+    case DW2_OPT_MOVIES:
+        set.movies = value != 0;
         break;
     case DW2_OPT_ASPECT:
         if (!vk_on) return;

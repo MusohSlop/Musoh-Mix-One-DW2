@@ -314,10 +314,14 @@ static void demux(void)
     V.raw_len = n - i;
 }
 
+int dw2_mod_movie(unsigned int *lsn, unsigned int *size);                    /* cdvd.c: the mod disc's movies */
+int dw2_mod_read(unsigned int lsn, unsigned int count, unsigned char *out);
+
 int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int frame_cb, int disp_x, int disp_y)
 {
     dw2_cdl_file f;
     u32 lsn, left;
+    int (*disc)(unsigned int, unsigned int, unsigned char *) = dw2_disc_read;
     (void)a0; (void)mode; (void)a3; (void)disp_x; (void)disp_y;
     if (!dw2_host || !dw2_host->present || getenv("DW2_NOMOVIE"))
         return 0;
@@ -333,6 +337,16 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
     }
     if (!f.lsn || !f.size)
         return 0;
+    {   /* tests: DW2_MOVIETEST=MOVIE\\NAME.PSS plays that movie in place of the first one the game plays */
+        static int tested;
+        const char *t = getenv("DW2_MOVIETEST");
+        dw2_cdl_file g;
+        if (t && !tested && sceCdSearchFile(&g, t))
+            f = g;
+        tested = 1;
+    }
+    if (dw2_mod_movie(&f.lsn, &f.size))
+        disc = dw2_mod_read;               /* the user chose the mod disc's movies, and it has this one */
     if (!V.raw) {
         V.raw = dw2_big_alloc(RAW_CAP + READ_SECTORS * 2048u + 64);
         V.es = dw2_big_alloc(ES_CAP + 64);
@@ -362,7 +376,7 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
         /* read while the decoder has less than a few pictures' worth and the sound queue is not far ahead */
         if (left && V.raw_len <= RAW_CAP && V.es_len < ES_CAP / 2) {
             u32 n = left < READ_SECTORS ? left : READ_SECTORS;
-            if (dw2_disc_read(lsn, n, V.raw + V.raw_len))
+            if (disc(lsn, n, V.raw + V.raw_len))
                 break;
             V.raw_len += n * 2048;
             lsn += n;
