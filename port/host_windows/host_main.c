@@ -237,6 +237,10 @@ UNBOUND(0) UNBOUND(1) UNBOUND(2) UNBOUND(3) UNBOUND(4) UNBOUND(5) UNBOUND(6) UNB
 static void (*const unbound_fns[8])(void) = { unbound_0, unbound_1, unbound_2, unbound_3, unbound_4, unbound_5,
                                               unbound_6, unbound_7 };
 
+extern int host_region;
+static const char *image_name(void);
+static char elf_name[24] = "dw2.elf";
+
 static void load_elf(void)
 {
     char path[MAX_PATH + 16];
@@ -249,10 +253,18 @@ static void load_elf(void)
     const char *dynstr = 0;
     const Elf32_Rel *rel;
     u32 jmprel = 0, pltrelsz = 0, reltab = 0, relsz = 0;
-    snprintf(path, sizeof path, "%sdw2.elf", host_dir);
+    /* the release's own image, dw2-<key>.elf; a lone dw2.elf serves too (its release is checked after loading) */
+    snprintf(elf_name, sizeof elf_name, "%s", image_name());
+    snprintf(path, sizeof path, "%s%s", host_dir, elf_name);
     elf = read_file(path, &size);
-    if (!elf)
-        host_fatal("The game program dw2.elf was not found beside dw2.exe (%s).", path);
+    if (!elf) {
+        snprintf(path, sizeof path, "%sdw2.elf", host_dir);
+        elf = read_file(path, &size);
+        if (!elf)
+            host_fatal("The game program %s was not found beside dw2.exe.\n\nThe disc found is another release than "
+                       "this copy of the port has a program for.", elf_name);
+        snprintf(elf_name, sizeof elf_name, "dw2.elf");
+    }
     eh = (const Elf32_Ehdr *)elf;
     if (memcmp(eh->ident, "\177ELF", 4) || eh->ident[4] != 1 || eh->machine != 3 || eh->type != 2)
         host_fatal("%s is not a 32-bit x86 ELF executable", path);
@@ -361,7 +373,7 @@ static void load_elf(void)
                 *at = (u32)def;
         }
     }
-    host_log("dw2.elf loaded: %08x-%08x, %u symbols", img_lo, img_hi, nsyms);
+    host_log("%s loaded: %08x-%08x, %u symbols", elf_name, img_lo, img_hi, nsyms);
 }
 
 /* ---------------------------------------------------------------- the game thread */
@@ -525,8 +537,169 @@ static DWORD WINAPI profile_thread(void *arg)
     return 0;
 }
 
-/* a mod disc: DW2_MODFILES, else gamefiles\us\undub.iso (the user's disc with the UNDUB applied by
-   tools/pc_port/apply_xdelta.py). The port's cdvd.c takes voices and movies from it when the settings say so. */
+/* ---------------------------------------------------------------- the game files: which release, which disc
+
+   The folder gamefiles\ beside the program holds the user's disc images, one release to a folder by habit
+   (gamefiles\us, gamefiles\de, ...) though any folder name will do: a disc is known by what is on it, the boot
+   executable in its root directory (dw2_regions.h). Each release has its own game image, dw2-<key>.elf, built from
+   that release's source, and the host runs the one that belongs to the disc. With several discs there, `game=` in
+   dw2.ini (or DW2_GAME) says which; left at auto, the first found of US, Europe, Japan, France, Germany. */
+#include "dw2_regions.h"
+
+int host_region = -1;                    /* index into dw2_regions: the release that runs */
+char host_game_pref[8] = "auto";         /* game= in dw2.ini (video.c writes it back) */
+static char region_disc[DW2_REGIONS][MAX_PATH + 64];
+
+/* one 2048-byte sector of a disc image with 2048- or 2352-byte sectors */
+static int image_sector(HANDLE f, int raw, u32 lsn, u8 *out)
+{
+    LARGE_INTEGER at;
+    DWORD n = 0;
+    at.QuadPart = raw ? (LONGLONG)lsn * 2352 + 24 : (LONGLONG)lsn * 2048;
+    return SetFilePointerEx(f, at, 0, FILE_BEGIN) && ReadFile(f, out, 2048, &n, 0) && n == 2048;
+}
+
+/* which release a disc image is (index into dw2_regions), -1: not a disc of the game */
+static int image_region(const char *path)
+{
+    HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
+    LARGE_INTEGER size;
+    u8 sec[2048];
+    u32 lsn, len, s;
+    int raw, found = -1, r;
+    if (f == INVALID_HANDLE_VALUE)
+        return -1;
+    if (GetFileSizeEx(f, &size) && size.QuadPart >= 20 * 2352) {
+        raw = size.QuadPart % 2352 == 0;                    /* as port/src/cdvd.c decides it */
+        if (image_sector(f, raw, 16, sec) && !memcmp(sec + 1, "CD001", 5)) {
+            lsn = sec[158] | sec[159] << 8 | sec[160] << 16 | (u32)sec[161] << 24;      /* the root directory */
+            len = sec[166] | sec[167] << 8 | sec[168] << 16 | (u32)sec[169] << 24;
+            for (s = 0; s < (len + 2047) / 2048 && s < 16 && found < 0; s++) {
+                u32 p = 0;
+                if (!image_sector(f, raw, lsn + s, sec))
+                    break;
+                while (p < 2048 && sec[p] && p + sec[p] <= 2048) {
+                    for (r = 0; r < DW2_REGIONS; r++)
+                        if (sec[p + 32] >= 11 && !_strnicmp((const char *)sec + p + 33, dw2_regions[r].exe, 11))
+                            found = r;
+                    p += sec[p];
+                }
+            }
+        }
+    }
+    CloseHandle(f);
+    return found;
+}
+
+/* every .bin and .iso in a folder: a mod disc (undub*.iso) is remembered apart, a game disc by its release */
+static char mod_disc[MAX_PATH + 64];
+static void scan_folder(const char *dir)
+{
+    static const char *pat[2] = { "*.bin", "*.iso" };
+    char path[MAX_PATH + 64];
+    WIN32_FIND_DATAA fd;
+    HANDLE h;
+    int k, r;
+    for (k = 0; k < 2; k++) {
+        snprintf(path, sizeof path, "%s%s", dir, pat[k]);
+        h = FindFirstFileA(path, &fd);
+        if (h == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                continue;
+            snprintf(path, sizeof path, "%s%s", dir, fd.cFileName);
+            if (!_strnicmp(fd.cFileName, "undub", 5)) {
+                if (!mod_disc[0])
+                    lstrcpynA(mod_disc, path, sizeof mod_disc);
+                continue;
+            }
+            r = image_region(path);
+            if (r >= 0 && !region_disc[r][0]) {
+                lstrcpynA(region_disc[r], path, sizeof region_disc[r]);
+                host_log("found %s: %s", dw2_regions[r].title, path);
+            }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+}
+
+/* game= from dw2.ini, before the settings proper are read (video.c): the release is chosen first of all */
+static void read_game_pref(void)
+{
+    char path[MAX_PATH + 16], *p;
+    u32 size;
+    u8 *text;
+    if (GetEnvironmentVariableA("DW2_GAME", path, sizeof path)) {
+        lstrcpynA(host_game_pref, path, sizeof host_game_pref);
+        return;
+    }
+    snprintf(path, sizeof path, "%sdw2.ini", host_dir);
+    text = read_file(path, &size);
+    if (!text)
+        return;
+    text[size] = 0;                                         /* (read_file leaves room) */
+    for (p = (char *)text; *p; p++)
+        if ((p == (char *)text || p[-1] == '\n') && !strncmp(p, "game=", 5)) {
+            int n = 0;
+            for (p += 5; n < 7 && *p > ' '; p++)
+                host_game_pref[n++] = *p | 32;
+            host_game_pref[n] = 0;
+            break;
+        }
+    VirtualFree(text, 0, MEM_RELEASE);
+}
+
+/* the disc image and with it the release: DW2_GAMEFILES names one, else the discs under gamefiles\ */
+static void find_game_files(void)
+{
+    static const int order[DW2_REGIONS] = { 1, 2, 0, 3, 4 };       /* US, Europe, Japan, France, Germany */
+    char path[MAX_PATH + 64], have[160];
+    WIN32_FIND_DATAA fd;
+    HANDLE h;
+    int k, r, n = 0;
+    read_game_pref();
+    if (GetEnvironmentVariableA("DW2_GAMEFILES", path, sizeof path)) {
+        host_region = image_region(path);
+        if (host_region < 0)
+            host_fatal("%s\n\nis not a disc image of Dynasty Warriors 2 (the data track as a .bin with 2352-byte "
+                       "sectors, or an .iso).", path);
+        return;
+    }
+    snprintf(path, sizeof path, "%sgamefiles\\", host_dir);
+    scan_folder(path);
+    snprintf(path, sizeof path, "%sgamefiles\\*", host_dir);
+    h = FindFirstFileA(path, &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != '.') {
+                snprintf(path, sizeof path, "%sgamefiles\\%s\\", host_dir, fd.cFileName);
+                scan_folder(path);
+            }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+    }
+    have[0] = 0;
+    for (k = 0; k < DW2_REGIONS; k++) {
+        r = order[k];
+        if (!region_disc[r][0])
+            continue;
+        n += snprintf(have + n, sizeof have - n, "%s%s", n ? ", " : "", dw2_regions[r].key);
+        if (host_region < 0 || !lstrcmpiA(host_game_pref, dw2_regions[r].key))
+            host_region = r;
+    }
+    if (host_region < 0)
+        host_fatal("No game files found.\n\nPut your own copy of the game in a folder under\n%sgamefiles\\\n"
+                   "(gamefiles\\us, gamefiles\\eu, gamefiles\\jp, gamefiles\\fr or gamefiles\\de) as a disc image: the "
+                   "data track .bin (2352-byte sectors) or an .iso. Any one release is enough.", host_dir);
+    if (lstrcmpiA(host_game_pref, "auto") && lstrcmpiA(host_game_pref, dw2_regions[host_region].key))
+        host_log("game=%s in dw2.ini: no such disc under gamefiles (found: %s)", host_game_pref, have);
+    SetEnvironmentVariableA("DW2_GAMEFILES", region_disc[host_region]);
+}
+
+/* a mod disc: DW2_MODFILES, else an undub*.iso under gamefiles\ (a disc with the UNDUB applied by
+   tools/pc_port/apply_xdelta.py). The port's cdvd.c takes voices and movies from it when the settings say so,
+   whichever release the game's own disc is. */
 static void find_mod_files(void)
 {
     extern int host_mod_present;
@@ -534,60 +707,40 @@ static void find_mod_files(void)
     WIN32_FIND_DATAA fd;
     HANDLE h;
     if (!GetEnvironmentVariableA("DW2_MODFILES", path, sizeof path)) {
-        snprintf(path, sizeof path, "%sgamefiles\\us\\undub.iso", host_dir);
-        if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
-            snprintf(path, sizeof path, "%sgamefiles\\us\\*.xdelta", host_dir);
+        if (!mod_disc[0]) {
+            snprintf(path, sizeof path, "%sgamefiles\\*", host_dir);
             h = FindFirstFileA(path, &fd);
-            if (h != INVALID_HANDLE_VALUE) {
-                FindClose(h);
-                host_log("a patch is in gamefiles\\us (%s) but not applied: make gamefiles\\us\\undub.iso from it and your "
-                         "disc image with tools/pc_port/apply_xdelta.py", fd.cFileName);
-            }
+            if (h == INVALID_HANDLE_VALUE)
+                return;
+            do {                                            /* a patch nobody applied yet: say so once */
+                char pat[MAX_PATH + 64];
+                WIN32_FIND_DATAA xd;
+                HANDLE x;
+                if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !lstrcmpA(fd.cFileName, ".."))
+                    continue;
+                snprintf(pat, sizeof pat, "%sgamefiles\\%s\\*.xdelta", host_dir, fd.cFileName);
+                x = FindFirstFileA(pat, &xd);
+                if (x != INVALID_HANDLE_VALUE) {
+                    FindClose(x);
+                    host_log("a patch is in gamefiles\\%s (%s) but not applied: make undub.iso there from it and the "
+                             "disc image it is for with tools/pc_port/apply_xdelta.py", fd.cFileName, xd.cFileName);
+                }
+            } while (FindNextFileA(h, &fd));
+            FindClose(h);
             return;
         }
-        SetEnvironmentVariableA("DW2_MODFILES", path);
+        SetEnvironmentVariableA("DW2_MODFILES", mod_disc);
+        lstrcpynA(path, mod_disc, sizeof path);
     }
     host_mod_present = 1;
     host_log("mod disc: %s", path);
 }
 
-/* the disc image: DW2_GAMEFILES, else gamefiles\us\disc.bin, else the largest .bin or .iso in gamefiles\us */
-static void find_game_files(void)
+static const char *image_name(void)
 {
-    char path[MAX_PATH + 64], best[MAX_PATH + 64];
-    WIN32_FIND_DATAA fd;
-    HANDLE h;
-    unsigned long long best_size = 0;
-    const char *pat[2] = { "*.bin", "*.iso" };
-    int k;
-    if (GetEnvironmentVariableA("DW2_GAMEFILES", path, sizeof path))
-        return;
-    snprintf(path, sizeof path, "%sgamefiles\\us\\disc.bin", host_dir);
-    if (GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES) {
-        SetEnvironmentVariableA("DW2_GAMEFILES", path);
-        return;
-    }
-    best[0] = 0;
-    for (k = 0; k < 2; k++) {
-        snprintf(path, sizeof path, "%sgamefiles\\us\\%s", host_dir, pat[k]);
-        h = FindFirstFileA(path, &fd);
-        if (h == INVALID_HANDLE_VALUE)
-            continue;
-        do {
-            unsigned long long sz = ((unsigned long long)fd.nFileSizeHigh << 32) | fd.nFileSizeLow;
-            if (!lstrcmpiA(fd.cFileName, "undub.iso"))
-                continue;                  /* (that is the mod disc, not the game's) */
-            if (sz > best_size) {
-                best_size = sz;
-                snprintf(best, sizeof best, "%sgamefiles\\us\\%s", host_dir, fd.cFileName);
-            }
-        } while (FindNextFileA(h, &fd));
-        FindClose(h);
-    }
-    if (!best[0])
-        host_fatal("No game files found.\n\nPut your own copy of Dynasty Warriors 2 (USA) in\n%sgamefiles\\us\\\n"
-                   "as a disc image: the data track .bin (2352-byte sectors) or an .iso.", host_dir);
-    SetEnvironmentVariableA("DW2_GAMEFILES", best);
+    static char name[24];
+    snprintf(name, sizeof name, "dw2-%s.elf", dw2_regions[host_region < 0 ? 1 : host_region].key);
+    return name;
 }
 
 __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
@@ -611,6 +764,15 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
         host_log("game files: %s", gf);
     }
     load_elf();
+    {   /* the image is the disc's release? (dw2_image_region, port/src/cdvd.c; an image without it is the US one) */
+        int *reg = (int *)img_symbol("dw2_image_region");
+        int is = reg ? *reg : 1;
+        if (is != host_region)
+            host_fatal("%s is the program of %s, but the disc found is %s.\n\nThis copy of the port has no %s for it.",
+                       elf_name, dw2_regions[is < 0 || is >= DW2_REGIONS ? 1 : is].title,
+                       dw2_regions[host_region].title, image_name());
+        host_log("release: %s", dw2_regions[host_region].title);
+    }
     host_api.version = DW2_HOST_API_VERSION;
     host_api.present = video_present;
     host_api.pad = input_pad;

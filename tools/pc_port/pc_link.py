@@ -64,6 +64,16 @@ def link_items(region):
     return items
 
 
+def function_rows(region):
+    """The functions of a release: address, name, size (Japan's are in config/tu_map.json, the others' in their
+    config/regions/<region>/functions.csv)."""
+    if region == 'jp':
+        return [dict(address=f['address'] if f['address'].startswith('0x') else '0x' + f['address'], name=f['name'],
+                     size=f['size'], tu=u['tu'], group=u['group'])
+                for u in json.loads((ROOT / 'config/tu_map.json').read_text())['units'] for f in u['functions']]
+    return list(csv.DictReader((ROOT / f'config/regions/{region}/functions.csv').open()))
+
+
 def compile_unit(item, args, objdir):
     unit = item['unit']
     src = pc_syntax.sdk_copy(unit)
@@ -101,7 +111,7 @@ class Canon:
 
     def __init__(self, region):
         rows = []
-        for r in csv.DictReader((ROOT / f'config/regions/{region}/functions.csv').open()):
+        for r in function_rows(region):
             rows.append((int(r['address'], 0), r['name'], 'func', int(r['size'])))
         inv_path = ROOT / ('config/data_inventory.json' if region == 'jp' else f'config/regions/{region}/data_inventory.json')
         self.data = json.loads(inv_path.read_text())['symbols']
@@ -469,6 +479,11 @@ def link_script(cc):
             s[at:])
 
 
+def region_define(region):
+    """DW2_REGION=<n> for the port's own sources (port/src), as the game units get it (include/region.h)."""
+    return 'DW2_REGION=%d' % ('jp', 'us', 'eu', 'fr', 'de').index(region)
+
+
 def stage3(built, a, out, defs, unresolved):
     """Compile port/src, stub everything still unresolved, alias inline copies, and link DIR/dw2."""
     pobj = out / 'port'
@@ -478,7 +493,7 @@ def stage3(built, a, out, defs, unresolved):
         o = pobj / (src.stem + '.o')
         cc = a.cxx if src.suffix == '.cpp' else a.cc
         r = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-c', str(src), '-o', str(o)],
+                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region), '-c', str(src), '-o', str(o)],
                            capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError('port compile failed: %s\n%s' % (src, r.stderr[-600:]))
@@ -554,7 +569,7 @@ def stage3(built, a, out, defs, unresolved):
             o = wobj / (src.stem + '.o')
             cc = a.cxx if src.suffix == '.cpp' else a.cc
             rw = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
+                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region), '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
                                  '-o', str(o)], capture_output=True, text=True)
             if rw.returncode:
                 raise RuntimeError('port compile (Windows host) failed: %s\n%s' % (src, rw.stderr[-600:]))
@@ -617,7 +632,7 @@ def main():
         aliases = {l.split(' = ')[0] for l in (out / 'aliases.ld').read_text().splitlines() if ' = ' in l}
     unresolved = {n: v for n, v in refs.items() if n not in defs and n not in aliases}
     sdk = set()
-    for r in csv.DictReader((ROOT / f'config/regions/{a.region}/functions.csv').open()):
+    for r in function_rows(a.region):
         if r['group'] == 'library':
             sdk.add(r['name'])
     def kind(n):

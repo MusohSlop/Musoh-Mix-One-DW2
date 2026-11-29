@@ -8,11 +8,12 @@ signals, threads, and a window and pad through `dw2_host.h`.
 ## Build (build guest)
 
 ```sh
-python3 tools/pc_port/pc_link.py --out /tmp/pc --evidence LINKRUN/build/link --region us --jobs 14
-sh port/host_windows/build.sh /tmp/win /tmp/pc
+python3 tools/pc_port/pc_link.py --out /tmp/pc-us --evidence LINKRUN/build/link --region us --jobs 14
+sh port/host_windows/build.sh /tmp/win /tmp/pc-us us
 ```
 
-`LINKRUN` is a verified `tools/link_build.py --region us --data` run. The guest's MinGW-w64 i686 cross
+`LINKRUN` is a verified `tools/link_build.py --region us --data` run. One game image is built per release (`us`,
+`jp`, `eu`, `fr`, `de`: the same two commands with that region and its own link run, into the same `/tmp/win`). The guest's MinGW-w64 i686 cross
 compiler builds the host; the Vulkan renderer also needs the guest's `libvulkan-dev` (headers) and
 `glslang-tools` (the shaders become SPIR-V arrays at build time). `/tmp/win` then holds the program folder:
 
@@ -20,13 +21,17 @@ compiler builds the host; the Vulkan renderer also needs the guest's `libvulkan-
 |---|---|
 | `dw2.exe` | the launcher the user starts (`launcher.c`) |
 | `dw2host.dll` | the host (`host_main.c`, `linux_abi.c`, `signals.c`, `video.c`, `vk.c`, `input.c`, `audio.c`) |
-| `dw2.elf` | the game image |
+| `dw2-us.elf`, `dw2-jp.elf`, ... | the game image of each release built (`dw2-<region>.elf`) |
 
 ## Run
 
-Put your own copy of the US disc beside the program: `gamefiles\us\disc.bin` (the data track `.bin` with
-2352-byte sectors, or an `.iso`). If there is no `disc.bin`, the largest `.bin` or `.iso` in `gamefiles\us\` is
-used. `DW2_GAMEFILES` names another path. Nothing from the game is part of the program.
+Put your own copy of the game beside the program, in a folder under `gamefiles\`: `gamefiles\us\`, `gamefiles\eu\`,
+`gamefiles\jp\`, `gamefiles\fr\` or `gamefiles\de\` (the data track `.bin` with 2352-byte sectors, or an `.iso`; any
+file name). Any one release is enough: the host looks at every image under `gamefiles\`, tells the release by the
+boot executable on the disc (not by the folder's name) and runs that release's game image. With several releases
+there, `game=` in `dw2.ini` (`DW2_GAME`) chooses: `auto` (the first found of US, Europe, Japan, France, Germany) or
+`us`, `eu`, `jp`, `fr`, `de`. `DW2_GAMEFILES` names one image directly. Nothing from the game is part of the
+program.
 
 `dw2.log` beside the program receives the port's and the host's messages. Started from a terminal, they also
 appear there.

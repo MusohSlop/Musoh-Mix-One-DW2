@@ -64,6 +64,7 @@ static const PcoRow pco_row[] = {
 /* where a page's rows go in (before its DEFAULT), by page */
 static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, -1, -1 };
 
+extern int dw2_voice_available(void);    /* port/src/cdvd.c: the mod disc's voice banks fit this game */
 extern char *advice_msg[9][8];
 extern unsigned int OFontSize[3];
 
@@ -182,7 +183,8 @@ void PcOptionSetup(void)
         ORow label_row = ost[1].row[0];             /* DIFFICULTY: a label with choices */
         OItem unused = label_row.sub[6];
         for (r = 0; r < PCO_ROWS; r++)
-            if (pco_row[r].page == page && at >= 0 && (!pco_row[r].need || dw2_host->setting(pco_row[r].need))) {
+            if (pco_row[r].page == page && at >= 0 && (!pco_row[r].need || dw2_host->setting(pco_row[r].need)) &&
+                (pco_row[r].which != DW2_OPT_VOICE || dw2_voice_available())) {
                 if (first < 0) first = r;
                 pco_slot[r] = at + n++;
             }

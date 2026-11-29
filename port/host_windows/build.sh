@@ -1,16 +1,18 @@
 #!/bin/sh
 # Build the Windows host (build guest, MinGW-w64 i686 cross compiler) and assemble the program folder:
-#   sh port/host_windows/build.sh OUT_DIR PC_LINK_DIR
-# PC_LINK_DIR is a tools/pc_port/pc_link.py --out directory; its dw2win.elf is the game image. OUT_DIR gets
-#   dw2.exe        the launcher (holds the PS2 address range, launcher.c)
-#   dw2host.dll    the host: loader, Linux C library, signals, window, pad
-#   dw2.elf        the game image
-# The user adds gamefiles\us\ with their own disc image (see port/host_windows/README.md).
+#   sh port/host_windows/build.sh OUT_DIR PC_LINK_DIR [REGION]
+# PC_LINK_DIR is a tools/pc_port/pc_link.py --out directory; its dw2win.elf is the game image of REGION (jp, us, eu,
+# fr or de; us when not given), the release pc_link.py --region built. OUT_DIR gets
+#   dw2.exe          the launcher (holds the PS2 address range, launcher.c)
+#   dw2host.dll      the host: loader, Linux C library, signals, window, pad
+#   dw2-REGION.elf   the game image of that release (run the script once per release into the same OUT_DIR)
+# The user adds gamefiles\<region>\ with their own disc image (see port/host_windows/README.md).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=$1
 LINK=$2
-[ -n "$OUT" ] && [ -n "$LINK" ] || { echo "usage: build.sh OUT_DIR PC_LINK_DIR" >&2; exit 2; }
+REGION=${3:-us}
+[ -n "$OUT" ] && [ -n "$LINK" ] || { echo "usage: build.sh OUT_DIR PC_LINK_DIR [REGION]" >&2; exit 2; }
 [ -f "$LINK/dw2win.elf" ] || { echo "no $LINK/dw2win.elf (run tools/pc_port/pc_link.py first)" >&2; exit 2; }
 mkdir -p "$OUT"
 CC=i686-w64-mingw32-gcc
@@ -48,6 +50,6 @@ assert lo == 0x00100000 and lo + size >= 0x02000000
 EOF
 rm -f "$OUT/libdw2host.a" "$OUT/launcher.res.o"
 rm -rf "$OUT/vk"
-cp "$LINK/dw2win.elf" "$OUT/dw2.elf"
+cp "$LINK/dw2win.elf" "$OUT/dw2-$REGION.elf"
 i686-w64-mingw32-objdump -p "$OUT/dw2host.dll" | grep 'DLL Name' | sed 's/^/  dw2host.dll needs /'
 ls -l "$OUT"

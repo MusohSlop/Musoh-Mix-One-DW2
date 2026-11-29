@@ -15,6 +15,8 @@ long write(int fd, const void *buf, dw2_size_t n);
 char *getenv(const char *name);
 int snprintf(char *out, dw2_size_t size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
+#include "region.h"
+#include "dw2_regions.h"
 void *dw2_big_alloc(unsigned int size);
 void _exit(int status);
 
@@ -27,6 +29,17 @@ static int read_sector(unsigned int lsn, unsigned char *out);
 /* the image the ISO 9660 lookups read: the disc, or for a moment the mod disc (mod_find) */
 static int (*iso_rs)(unsigned int lsn, unsigned char *out) = read_sector;
 
+/* which release this image is (the host checks it against the disc it found) */
+int dw2_image_region = DW2_REGION;
+
+/* without DW2_GAMEFILES (the host always sets it): gamefiles/<region>/disc.bin */
+static const char *default_disc(void)
+{
+    static char path[40];
+    snprintf(path, sizeof path, "gamefiles/%s/disc.bin", dw2_regions[DW2_REGION].key);
+    return path;
+}
+
 static void disc_open(void)
 {
     const char *path = getenv("DW2_GAMEFILES");
@@ -34,7 +47,7 @@ static void disc_open(void)
     if (disc_fd >= 0)
         return;
     if (!path)
-        path = "gamefiles/us/disc.bin";
+        path = default_disc();
     disc_fd = open(path, 0);
     if (disc_fd < 0) {
         dw2_log("game files not found: put your disc image at ", path);
@@ -345,7 +358,7 @@ __attribute__((constructor(110))) static void dw2_load_vu_sections(void)
     char path[64];
     const char *p;
     int k = 0;
-    if (!getenv("DW2_GAMEFILES") && open("gamefiles/us/disc.bin", 0) < 0)
+    if (!getenv("DW2_GAMEFILES") && open(default_disc(), 0) < 0)
         return;                                    /* no disc: the game reports it when it starts */
     if (iso_find("SYSTEM.CNF", &lsn, &size) || iso_read(lsn, 0, size < 2047 ? size : 2047, buf))
         return;
@@ -386,18 +399,22 @@ __attribute__((constructor(110))) static void dw2_load_vu_sections(void)
 
 /* ---------------------------------------------------------------- a mod disc: other voices, other movies
 
-   DW2_MODFILES (the host sets it when gamefiles/us/undub.iso is there) names a second image of the same game: the
-   user's disc with a mod applied (tools/pc_port/apply_xdelta.py). The UNDUB is the one known: Japanese voices in
-   the US game's sound banks, and the eleven character movies with the Japanese sound and English subtitles. The
-   game runs from the user's disc as always; two things can come from the mod disc instead, each by a setting of
-   the host's that the option screen's SOUND page changes:
+   DW2_MODFILES (the host sets it when an undub.iso is in the game files folder) names a second image of the game: a
+   disc with a mod applied (tools/pc_port/apply_xdelta.py). The UNDUB is the one known: Japanese voices in the US
+   game's sound banks, and the eleven character movies with the Japanese sound and English subtitles. The game
+   runs from the user's disc as always, whichever release that is; two things can come from the mod disc instead,
+   each by a setting of the host's that the option screen's SOUND page changes:
 
      voices (DW2_OPT_VOICE). A bank is found through the twelve tables of 045_msnd (sector in LINKDATA.BNS and
        size, for each bank's HD and BD), and a mod with other banks has other tables in its executable (that is
        all the UNDUB changes in it). So the mod's tables are read from the mod disc's executable and put in place
        of the game's, and while they are there the sound driver reads the banks from the mod disc's LINKDATA
        (audio.c kesSndLoadToMem, kesSndLoadVoice). The game lays its sound memory out from the tables at every
-       change of scene (InitSnd), so the change holds from the next scene on.
+       change of scene (InitSnd), so the change holds from the next scene on. The mod's executable may be another
+       release's than the game's (the UNDUB is made from the US disc): its tables are found by its own name
+       (dw2_regions.h) and serve when they have the game's shape. The US, European, French and German games have
+       the same banks in the same order; Japan has twelve briefing banks where they have twenty-four, so a mod of
+       one family gives the other its movies only.
      movies (DW2_OPT_MOVIES). The game keeps each movie's sector and size from its start-up; the movie player
        (movie.c) asks dw2_mod_movie whether the mod disc has that movie and reads it from there. */
 #include "dw2_host.h"
@@ -465,19 +482,16 @@ static int host_setting(int which)
     return dw2_host && dw2_host->version >= 5 && dw2_host->setting ? dw2_host->setting(which) : 0;
 }
 
-/* The sound-bank tables of SLUS_200.79 (the US executable; a mod of the US disc has the same executable with
-   other values in them): their addresses there and their sizes. */
+/* The sound-bank tables: the game's own (this image's symbols) and where the mod's executable has them
+   (dw2_regions.h: the addresses in each release's executable). */
 extern unsigned char msCommonHdFile[] __attribute__((weak)), msCommonBdFile[] __attribute__((weak)),
                      msMenuHdFile[] __attribute__((weak)), msMenuBdFile[] __attribute__((weak)),
                      msBriefingHdFile[] __attribute__((weak)), msBriefingBdFile[] __attribute__((weak)),
                      msEnvHdFile[] __attribute__((weak)), msEnvBdFile[] __attribute__((weak)),
                      msFaHdFile[] __attribute__((weak)), msFaBdFile[] __attribute__((weak)),
                      msPlHdFile[] __attribute__((weak)), msPlBdFile[] __attribute__((weak));
-#define SND_TABLES 12
-static const struct { unsigned int addr, bytes; } snd_at[SND_TABLES] = {
-    { 0x36d550, 64 }, { 0x36d590, 64 }, { 0x36d5d0, 96 }, { 0x36d630, 96 }, { 0x36d690, 384 }, { 0x36d810, 384 },
-    { 0x36d990, 128 }, { 0x36da10, 128 }, { 0x36da90, 128 }, { 0x36db10, 128 }, { 0x36db90, 448 }, { 0x36dd50, 448 },
-};
+#define SND_TABLES DW2_SND_TABLES
+static struct { unsigned int addr, bytes; } snd_at[SND_TABLES];
 static unsigned char *snd_game(int k)
 {
     unsigned char *t[SND_TABLES] = { msCommonHdFile, msCommonBdFile, msMenuHdFile, msMenuBdFile, msBriefingHdFile,
@@ -493,12 +507,23 @@ unsigned int dw2_mod_linkdata;           /* LINKDATA.BNS's first sector on the m
 static void voice_tables(void)
 {
     unsigned char eh[52], sh[40 * 64];
-    unsigned int lsn, size, own_lsn, own_size, link_size, shoff, shnum, i;
-    int k;
+    unsigned int lsn, size, link_size, shoff, shnum, i;
+    int k, r;
     voice_state = -1;
-    if (!mod_open() || mod_find("SLUS_200.79", &lsn, &size) || iso_find("SLUS_200.79", &own_lsn, &own_size) ||
-        mod_find("LINKDATA.BNS", &dw2_mod_linkdata, &link_size))
+    if (!mod_open() || mod_find("LINKDATA.BNS", &dw2_mod_linkdata, &link_size))
         return;
+    for (r = 0; r < DW2_REGIONS && mod_find(dw2_regions[r].exe, &lsn, &size); r++)
+        ;
+    if (r == DW2_REGIONS)
+        return;
+    for (k = 0; k < SND_TABLES; k++) {
+        snd_at[k].addr = dw2_regions[r].snd[k];
+        snd_at[k].bytes = dw2_snd_bytes(r, k);
+        if (snd_at[k].bytes != dw2_snd_bytes(DW2_REGION, k)) {
+            dw2_log("mod disc: its sound banks are another game's (", "its movies can still be chosen)");
+            return;
+        }
+    }
     if (mod_bytes(lsn, 0, 52, eh) || rd32(eh) != 0x464c457fu)
         return;
     shoff = rd32(eh + 32);
@@ -527,6 +552,14 @@ static void voice_tables(void)
     }
     voice_state = 1;
     dw2_log("mod disc: its voice banks can be chosen (", "Options > SOUND > VOICE)");
+}
+
+/* 1 when the mod disc's voices can be chosen (the option screen shows VOICE only then) */
+int dw2_voice_available(void)
+{
+    if (!voice_state)
+        voice_tables();
+    return voice_state > 0;
 }
 
 /* the voice setting as it is now: the game's tables, or the mod's (the game thread, between two bank loads) */

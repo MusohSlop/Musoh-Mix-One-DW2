@@ -41,9 +41,15 @@ and is lit by the host stage.
 
 **Ground rules.**
 
-1. The PS2 build stays byte-exact in all five regions. Every change to `src/` or `include/` made
-   for the port must vanish in the PS2 build and is re-proved by the normal full proof before it
-   merges. The port never weakens the matching project.
+1. *Until 2026-11-29:* the PS2 build stays byte-exact in all five regions; every change to `src/` or
+   `include/` made for the port must vanish in the PS2 build and is re-proved before it merges.
+   *From 2026-11-29 (Daniel):* this is a native PC port, not an emulator, and it must run every
+   release; the game's code may be changed freely where the port needs it, as long as a clean copy
+   of the decompiled sources of all five releases is kept. That copy is the tag
+   `clean-decomp-2026-11-29` (every release rebuilt and compared that day: all five SHA-identical),
+   with a bundle of the repository and an archive of the tagged tree in `..\backups\`. Where a
+   change keeps the PS2 bytes for free (a `DW2_PLATFORM` guard, a proven source swap), it still does,
+   and the five-region proof stays the check for such changes; it is no longer a condition.
 2. One source tree. Game code is shared between the PS2 build and the PC build. PC-only code lives
    in a new top-level `port/` directory that the PS2 tools never compile.
 3. No game data in the repository. The PC program reads the user's own disc image (or a folder
@@ -579,10 +585,9 @@ attract demo battle. What came up on the way:
     disc.
   * **Regions** (Daniel, 2026-11-29: the port must run from any one region's disc with that region's text and
     audio, everything else the same; and the UNDUB must serve every region). The mechanism is by disc, not by
-    region: a mod disc beside the game's disc, tables from the mod's executable. Today the tables' addresses are
-    known for `SLUS_200.79` only, and only the US game is built for the PC. For the other regions' builds: their
-    executables' table addresses, and whether their banks have the US game's order (the European builds were made
-    from the US one), are to be settled when those builds exist; the UNDUB's banks are in the US order.
+    region: a mod disc beside the game's disc, tables from the mod's executable. (Settled the same day, see
+    *Every release* below: the five executables' table addresses are in `dw2_regions.h`; the European, French
+    and German tables have the US shape, the Japanese do not.)
   * Seen (US image): the patch applied by the tool, every window's checksum right; the two rows and their
     choices; ADDMOV01 played by the game's movie player from the mod disc with its subtitles and from the disc
     without (`DW2_MOVIETEST`); the attract demo's battle with the mod's tables in place, no fault. Not checked:
@@ -618,6 +623,52 @@ attract demo battle. What came up on the way:
     to 19% RMS with the master volume full; at its loudest the mix goes beyond full scale for up to 0.2% of the
     samples, where it is limited as the SPU limits. Not checked: by ear (the levels' scale against the PS2's, a
     velocity curve), the SE VOLUME and SPEAKER settings changed in the menu.
+
+* *Every release, 2026-11-29* (Daniel: "if all I have is the German version, then I will still be able to play
+  the full port but only have access to the text and audio it provides. It all needs to perform the same
+  regardless of region"). What is decided, built and measured:
+  * **One game image per release**, each built from that release's source (`pc_link.py --region R`, the port's own
+    sources with the same `DW2_REGION`): `dw2-jp.elf`, `dw2-us.elf`, and `dw2-eu.elf`, `dw2-fr.elf`, `dw2-de.elf`
+    to come. The host finds every disc image under `gamefiles\`, tells its release by the boot executable in the
+    root directory (not by the folder), and loads that release's image; `game=` in `dw2.ini` (`DW2_GAME`) chooses
+    among several, `auto` taking the first of US, Europe, Japan, France, Germany. The image says which release it
+    is (`dw2_image_region`) and the host refuses a wrong pair. `port/include/dw2_regions.h` has the names and the
+    sound-bank table addresses of the five executables.
+  * **Japan runs** (`dw2-jp.elf` from the Japanese disc alone): title, mode menu, the attract demo's battle with
+    its Japanese messages, the option screen with the PC rows. Two things were in the way. `pc_link.py` read
+    Japan's functions from a file only the other releases have (`function_rows`). And 196 Japanese functions were
+    built from the first matching sources (`src/legacy`), which know nothing of the PC build: 24 of them are the
+    option screen's and lay its work area out as the PS2 has it, where the PC build has more message lists (the
+    labels did not draw). The region-aware sources of the same functions (`src/game_c/...`, the ones the US build
+    uses) compile to the Japanese code byte for byte (168 units, 252 functions, `verify_all.py`), so Japan's ledger
+    now names them, and the Japanese executable still rebuilds SHA-identical with them and all its data
+    (`link_build.py --data`). Five Japanese functions stay on their first sources (the US ledger has no
+    region-aware source for them).
+  * **Europe, France and Germany are the 50 Hz game, and stay it.** Their discs are not the US disc with other
+    text: the motion files are other files (all 25 `motion_file_sec` entries, all 28 `player_motion_file`, all 16
+    `event_motion_sec` are smaller, 30 of 39 face motions differ; models, movement and most attack files are the
+    same), 12% of `LINKDATA.BNS` is new, every movie is re-encoded, and the code steps motions by fractions
+    (`NEXT_FRAME`). So their logic cannot be run at 60 ticks on their own disc, and the US logic cannot use their
+    disc. Each runs as Koei made it: 50 ticks a second (the game's speed in real time is the US game's), 512 lines.
+    For "the same regardless of region" the port has to give them the same pictures a second and the same PC
+    features: the tick at 20 ms where it is 16.683 ms (`port/src/platform.c FIELD_US`), 512-line targets (about
+    twenty places in `gs.c`, `gs_gpu.h`, `video.c`, `movie.c`), and the in-between picture at any phase instead of
+    the middle only, so that 50 ticks show as 60 or 120 pictures.
+  * **Their data is not source yet.** Only Japan and the US have data units; the PC link needs them. Measured
+    (`tools/data_regions.py`, the drafts of all five merged along the release chain): of 180 units, 86 differ
+    between the US and Europe (2,145 draft lines: disc sectors, text, 50 Hz values, 512-line positions), 25 more
+    between Europe and France or Germany (about 850 lines each). The five-region merge gives Japan and the US the
+    compiler exactly the lines their proven sources give it (180 of 180 units, with the same 59 words written as
+    numbers). Still to do for the three: inventories with the function statics (`--objects`), the per-symbol proof
+    (`data_check_all.py --region`), the `--data` links, the unreferenced literals.
+  * **The UNDUB for every release.** The mod's tables are found by the mod executable's own name and used when
+    they have the game's shape: the US, European, French and German games have the same twelve tables (24
+    briefing banks), Japan has 12 briefing banks, so a US-made mod gives a Japanese game its movies only (VOICE is
+    not shown there). An `undub*.iso` anywhere under `gamefiles\` is taken.
+  * The rebuild-and-compare of that day (`link_build.py`, each release from source, `--data` for Japan and the
+    US): `e78b7c84`, `bf00877b`, `189d8b47`, `1749ca34`, `a28e41c5` (Japan, US, Europe, France, Germany), all five
+    SHA-identical. Not checked: Japan by hand, a Japanese save, the Japanese movies, the
+    Japanese disc's sound by ear; VOICE and MOVIES beside a non-US game (there is no European image yet).
 
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still

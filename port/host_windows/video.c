@@ -51,7 +51,8 @@ static int vk_on;                        /* Vulkan shows the pictures */
 /* aspect: 0 the PS2's 4:3, 1 16:9, 2 21:9 (the GPU renderer's pictures get columns on each side) */
 static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies; } set =
     { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0 };
-int host_mod_present;                    /* host_main.c: a mod disc is there (gamefiles\us\undub.iso) */
+int host_mod_present;                    /* host_main.c: a mod disc is there (an undub.iso under gamefiles) */
+extern char host_game_pref[8];           /* host_main.c: game= (which release runs when several discs are there) */
 static const int wide_pad[3] = { 0, 107, 240 };    /* 640 + 2 x pad columns: 854 (16:9) and 1120 (21:9) at 448 rows of 4:3 */
 static const char *const aspect_name[3] = { "4:3", "16:9", "21:9" };
 #define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
@@ -69,7 +70,7 @@ int input_setting(const char *key, const char *val);
 
 static void settings_save(void)
 {
-    char path[MAX_PATH + 16], text[2600], res[8];
+    char path[MAX_PATH + 16], text[3200], res[8];
     HANDLE f;
     DWORD wr;
     int n;
@@ -92,12 +93,14 @@ static void settings_save(void)
                  "aspect=%s\r\n"
                  "; camera_stick: 1 lets the right stick turn the battle camera\r\n"
                  "camera_stick=%d\r\n"
-                 "; voice, movies: with the UNDUB applied (gamefiles\\us\\undub.iso): voice=japanese, movies=subtitled\r\n"
+                 "; voice, movies: with the UNDUB applied (an undub.iso under gamefiles): voice=japanese, movies=subtitled\r\n"
                  "voice=%s\r\n"
-                 "movies=%s\r\n",
+                 "movies=%s\r\n"
+                 "; game: the release to run when gamefiles holds several discs: auto, us, eu, jp, fr or de\r\n"
+                 "game=%s\r\n",
                  set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
-                 set.camstick, set.voice ? "japanese" : "english", set.movies ? "subtitled" : "original");
+                 set.camstick, set.voice ? "japanese" : "english", set.movies ? "subtitled" : "original", host_game_pref);
     n += input_settings_text(text + n, (int)sizeof text - n);
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
@@ -121,6 +124,7 @@ static void setting(const char *key, const char *val)
     else if (!strcmp(key, "camera_stick")) set.camstick = atoi(val) != 0;
     else if (!strcmp(key, "voice")) set.voice = (val[0] | 32) == 'j';
     else if (!strcmp(key, "movies")) set.movies = (val[0] | 32) == 's';
+    else if (!strcmp(key, "game")) ;        /* host_main.c read it before the disc was chosen */
     else input_setting(key, val);
 }
 
@@ -130,7 +134,7 @@ static void settings_load(void)
                                    "movies" };
     static const char *envs[9] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
                                    "DW2_CAMERA_STICK", "DW2_VOICE", "DW2_MOVIES" };
-    char path[MAX_PATH + 16], text[2048], val[64];
+    char path[MAX_PATH + 16], text[4096], val[64];
     HANDLE f;
     DWORD n = 0;
     int i;
