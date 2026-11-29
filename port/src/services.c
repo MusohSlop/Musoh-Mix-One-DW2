@@ -21,7 +21,8 @@ int scePadSetActAlign(int port, int slot, const unsigned char *data) { (void)por
 int scePadSetActDirect(int port, int slot, const unsigned char *data) { (void)port; (void)slot; (void)data; return 1; }
 /* Pad input. DW2_PAD scripts the buttons by vertical blank count for headless runs:
    DW2_PAD="300:start,310:-,600:cross" holds START from blank 300 to 309, nothing until 600, then CROSS. Names:
-   select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square, joined with '+'. */
+   select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square, joined with '+'; and for the
+   right stick held to one side: rsleft rsright rsup rsdown. */
 unsigned int dw2_vblanks(void);
 char *getenv(const char *name);
 #include "dw2_host.h"
@@ -50,11 +51,18 @@ static unsigned int pad_bit(const char *s, int n)
     static const char *names[16] = { "select", "l3", "r3", "start", "up", "right", "down", "left",
                                      "l2", "r2", "l1", "r1", "triangle", "circle", "cross", "square" };
     int i, k;
+    static const char *sticks[4] = { "rsleft", "rsright", "rsup", "rsdown" };
     for (i = 0; i < 16; i++) {
         for (k = 0; k < n && names[i][k] == s[k]; k++)
             ;
         if (k == n && !names[i][k])
             return 1u << i;
+    }
+    for (i = 0; i < 4; i++) {
+        for (k = 0; k < n && sticks[i][k] == s[k]; k++)
+            ;
+        if (k == n && !sticks[i][k])
+            return 0x10000u << i;
     }
     return 0;
 }
@@ -101,6 +109,14 @@ int scePadRead(int port, int slot, unsigned char *data)
         unsigned char sticks[4];
         if (!getenv("DW2_PAD") && dw2_host && dw2_host->pad && dw2_host->pad(port, &b, sticks)) {
             data[4] = sticks[0]; data[5] = sticks[1]; data[6] = sticks[2]; data[7] = sticks[3];
+        }
+        if (b & 0x10000u) data[4] = 0x00;       /* the script's right stick */
+        if (b & 0x20000u) data[4] = 0xff;
+        if (b & 0x40000u) data[5] = 0x00;
+        if (b & 0x80000u) data[5] = 0xff;
+        {
+            extern unsigned char dw2_pad_sticks[4];
+            dw2_pad_sticks[0] = data[4]; dw2_pad_sticks[1] = data[5]; dw2_pad_sticks[2] = data[6]; dw2_pad_sticks[3] = data[7];
         }
         data[2] = (unsigned char)~b;     /* buttons: active low */
         data[3] = (unsigned char)~(b >> 8);

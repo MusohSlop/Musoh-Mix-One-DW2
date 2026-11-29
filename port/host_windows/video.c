@@ -49,7 +49,7 @@ const dw2_gpu_api *vk_gpu_api(void);
 static int vk_on;                        /* Vulkan shows the pictures */
 /* window: 0 a window, 1 full screen, 2 borderless; full: which of the two F11 and Alt+Enter go to */
 /* aspect: 0 the PS2's 4:3, 1 16:9, 2 21:9 (the GPU renderer's pictures get columns on each side) */
-static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect; } set = { 1, 0, 60, 0, 1, 0, 2, 0 };
+static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick; } set = { 1, 0, 60, 0, 1, 0, 2, 0, 1 };
 static const int wide_pad[3] = { 0, 107, 240 };    /* 640 + 2 x pad columns: 854 (16:9) and 1120 (21:9) at 448 rows of 4:3 */
 static const char *const aspect_name[3] = { "4:3", "16:9", "21:9" };
 #define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
@@ -84,9 +84,12 @@ static void settings_save(void)
                  "; window: window, fullscreen (the screen for the game alone) or borderless (a frameless window over it)\r\n"
                  "window=%s\r\n"
                  "; aspect: 4:3 (the PS2's), 16:9 or 21:9 (more of the scene at the sides; vulkan renderer)\r\n"
-                 "aspect=%s\r\n",
+                 "aspect=%s\r\n"
+                 "; camera_stick: 1 lets the right stick turn the battle camera\r\n"
+                 "camera_stick=%d\r\n",
                  set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
-                 set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect]);
+                 set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
+                 set.camstick);
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
         WriteFile(f, text, (DWORD)n, &wr, 0);
@@ -106,12 +109,14 @@ static void setting(const char *key, const char *val)
         set.window = (val[0] | 32) == 'f' ? 1 : (val[0] | 32) == 'b' ? 2 : 0;
         if (set.window) set.full = set.window;
     } else if (!strcmp(key, "aspect")) set.aspect = !strncmp(val, "16", 2) ? 1 : !strncmp(val, "21", 2) ? 2 : 0;
+    else if (!strcmp(key, "camera_stick")) set.camstick = atoi(val) != 0;
 }
 
 static void settings_load(void)
 {
-    static const char *keys[6] = { "renderer", "resolution", "fps", "vsync", "window", "aspect" };
-    static const char *envs[6] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT" };
+    static const char *keys[7] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick" };
+    static const char *envs[7] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
+                                   "DW2_CAMERA_STICK" };
     char path[MAX_PATH + 16], text[2048], val[64];
     HANDLE f;
     DWORD n = 0;
@@ -137,7 +142,7 @@ static void settings_load(void)
     } else {
         settings_save();
     }
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < 7; i++)
         if (GetEnvironmentVariableA(envs[i], val, sizeof val))
             setting(keys[i], val);
     if (set.auto_scale)
@@ -167,7 +172,8 @@ void video_gpu_shown(void) { }
    is stored at once, so the screen reads back what it set, and the window thread applies it. */
 int video_setting(int which)
 {
-    return which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 2 : 0) :
+    return which == DW2_OPT_CAMSTICK ? set.camstick :
+           which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 2 : 0) :
            which == DW2_OPT_WINDOW ? set.window : which == DW2_OPT_VSYNC ? set.vsync :
            which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on && set.renderer ? 120 : 60) :
            video_option(which);
@@ -190,6 +196,9 @@ void video_set_setting(int which, int value)
         break;
     case DW2_OPT_VSYNC:
         set.vsync = value != 0;
+        break;
+    case DW2_OPT_CAMSTICK:
+        set.camstick = value != 0;
         break;
     case DW2_OPT_ASPECT:
         if (!vk_on) return;

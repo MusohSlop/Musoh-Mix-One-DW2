@@ -1,5 +1,9 @@
 #include "022_object.h"
 #include "region.h"
+#include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+extern void dw2_pc_camera_orbit(const float *target);   /* port/src/camera.c: the right stick turns the view */
+#endif
 #if DW2_REGION >= DW2_REGION_EU
 extern int fptosi(float);
 /* EU: the hit-spot camera fires on the 50 Hz frame count (frame / 1.2 == 1) instead of frame == speed */
@@ -67,6 +71,10 @@ void set_camera_player(Player *p)
             ChargeOfView_Target(&target, &p->actor->rot);
             return;
         }
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+        if (!p->shift)
+            dw2_pc_camera_orbit(target.f);
+#endif
         if (p->shift) {
             if (p->actor->state->flags & 0x08000000)
                 p->shift = !ShiftOfView_Target_h(&target, &p->actor->rot);

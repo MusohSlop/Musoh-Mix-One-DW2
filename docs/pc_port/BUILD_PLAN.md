@@ -524,6 +524,16 @@ attract demo battle. What came up on the way:
     events with their own cameras, the software renderer under a wide setting (it shows the 4:3 middle), unit
     name tags near the picture's edges, the item and time displays (they stay in the middle).
 
+* *Right-stick camera, 2026-11-29* (`port/src/camera.c`). The right stick turns the battle camera about the player
+  (left and right) and tilts it (up and down), on by default (`camera_stick=1` in `dw2.ini`,
+  `DW2_CAMERA_STICK`, the CAMERA STICK row on Options > CONTROLLER). The game's chase camera stays in charge: it
+  keeps the camera's place relative to the player from frame to frame, so turning is moving that place about the
+  player before the chase camera runs (`set_camera_player`, PC guard), and the tilt is an offset its level
+  control aims for (`LevelContOfView`, PC guard). Seen with a scripted stick in the attract demo (`DW2_PAD` names
+  `rsleft`, `rsright`, `rsup`, `rsdown`): the view goes round the player and up and down. Not checked: with a
+  real controller, on a horse and in events, the directions against a player's expectation. PS2 bytes: both
+  functions match in the five regions.
+
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; flipped sprites

@@ -11,6 +11,7 @@
                    SCREEN MODE   WINDOW  FULL SCREEN  BORDERLESS  DW2_OPT_WINDOW
                    VSYNC         OFF  ON                          DW2_OPT_VSYNC
                    ASPECT RATIO  4:3  16:9  21:9                  DW2_OPT_ASPECT
+     CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
 
    A page's own rows from the place of insertion on (its DEFAULT and EXIT) move down below them. The settings
    are the host's (its dw2.ini): a row's choice is in gstatus, where the table keeps every row's (and what the
@@ -45,10 +46,12 @@ static const PcoRow pco_row[] = {
       { "OFF", "ON" }, { 0, 1 } },
     { 1, "ASPECT RATIO", "Select the shape of the picture using the directional button. The wide ones show more at the sides.",
       DW2_OPT_ASPECT, 0, 3, { "4:3", "16:9", "21:9" }, { 0, 1, 2 } },
+    { 2, "CAMERA STICK", "Turn the camera control of the right analog stick On/Off using the directional button.",
+      DW2_OPT_CAMSTICK, 1, 2, { "OFF", "ON" }, { 0, 1 } },
 };
 #define PCO_ROWS ((int)(sizeof pco_row / sizeof pco_row[0]))
 /* where a page's rows go in (before its DEFAULT), by page */
-static const signed char pco_at[8] = { -1, 1, -1, -1, -1, -1, -1, -1 };
+static const signed char pco_at[8] = { -1, 1, 3, -1, -1, -1, -1, -1 };
 
 extern char *advice_msg[9][8];
 extern unsigned int OFontSize[3];

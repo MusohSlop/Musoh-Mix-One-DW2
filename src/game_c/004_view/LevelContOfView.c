@@ -6,6 +6,10 @@
 #endif
 #include "004_view.h"
 #include "042_maindata.h"
+#include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+extern float dw2_pc_camera_pitch(void);   /* port/src/camera.c: the height the right stick has given the view */
+#endif
 
 void LevelContOfView(View *view, VuVector target, float off, float range)
 {
@@ -56,10 +60,18 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
             a = ee_vu0_atan2(dy, 300.0f);
         } while (0);
         py = view->pos.v.y;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+        t = off + dy - dw2_pc_camera_pitch() * 500.0f;
+#else
         t = off + dy;
+#endif
     } while (0);
     ty = target[1];
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    ang = a + -0.2923426628112793f - dw2_pc_camera_pitch();
+#else
     ang = a + -0.2923426628112793f;
+#endif
     if (ee_fabs_mask(py - ty - t) > 15.0f
         || ee_fabs_mask(ang - view->rot.v.x) > 0.01745329424738884f)
         view->i98 = DW2_LV_FRAMES;
