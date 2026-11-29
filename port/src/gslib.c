@@ -5,9 +5,11 @@
    about half a second. On a PC the same loop takes a few milliseconds, less than a long GIF transfer takes when the
    GS queue is full, so the draw environment was sometimes not sent: the game then drew a frame into the buffer on
    display, and the title's crystals, which copy the buffer being drawn into their faces, copied the wrong one and
-   came out solid. These versions wait with dw2_dma_wait (dmac.c: real time, at least 5 s) and then do exactly what
-   the library does. pc_link lets port/ definitions win over the library units it builds for the PC. */
+   came out solid. These versions wait with dw2_dma_wait (dmac.c: real time, at least 5 s), take their place in the
+   order of DMA starts (dw2_dma_order: the draw environment goes to the GS before the scene sent after it) and then
+   do exactly what the library does. pc_link lets port/ definitions win over the library units it builds for the PC. */
 int dw2_dma_wait(unsigned int base);
+void dw2_dma_order(unsigned int base);
 void dw2_log(const char *a, const char *b);
 
 #define D2 0x1000a000u
@@ -37,6 +39,7 @@ int sceGsPutDrawEnv(const unsigned int *giftag)
         return -1;
     D2_QWC = (giftag[0] & 0x7fff) + 1;
     D2_MADR = madr(giftag);
+    dw2_dma_order(D2);
     D2_CHCR = 0x101;
     return 0;
 }
@@ -49,11 +52,13 @@ int sceGsExecLoadImage(const unsigned int *lp, const void *src)
         return -1;
     D2_QWC = 6;
     D2_MADR = madr(lp);
+    dw2_dma_order(D2);
     D2_CHCR = 0x101;
     if (wait_ch2("sceGsExecLoadImage"))
         return -1;
     D2_QWC = lp[20] & 0x7fff;
     D2_MADR = madr(src);
+    dw2_dma_order(D2);
     D2_CHCR = 0x101;
     return 0;
 }

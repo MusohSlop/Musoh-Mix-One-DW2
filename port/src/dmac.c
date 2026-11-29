@@ -198,12 +198,10 @@ static void *dmac_thread(void *arg)
            started them (main_callback sends the draw environment and clear on GIF before the scene on VIF1) */
         for (ch = 0; ch < 10; ch++) {
             unsigned int chcr = DW2_REG32(base[ch] + CHCR);
-            if (!(chcr & 0x100)) {
-                start_seq[ch] = 0;
-                continue;
-            }
+            if (!(chcr & 0x100))
+                continue;                  /* (its order number may be set already: dw2_dma_order, just before STR) */
             if (!start_seq[ch])
-                start_seq[ch] = __sync_add_and_fetch(&start_counter, 1);
+                start_seq[ch] = __sync_add_and_fetch(&start_counter, 1);   /* started by a plain register write */
             if (next < 0 || start_seq[ch] < start_seq[next])
                 next = ch;
         }
@@ -265,16 +263,25 @@ int dw2_dma_wait(unsigned int b)
     return 0;
 }
 
+/* A channel is about to be started (its transfer has ended: dw2_dma_wait): its place in the order of starts. The
+   thread above gives a channel it finds started without one the next number, which is the order it noticed them
+   in, not the order the game started them. main_callback sends the draw environment (the turn to the other buffer
+   and its clear, sceGsPutDrawEnv on the GIF channel) and then the scene (sceDmaSend on VIF1); without a number
+   from the first, the scene usually ran first and was drawn into the buffer just put on display, and the turn
+   and the clear came after it. */
+void dw2_dma_order(unsigned int b)
+{
+    int ch;
+    for (ch = 0; ch < 10; ch++)
+        if (base[ch] == b)
+            start_seq[ch] = __sync_add_and_fetch(&start_counter, 1);
+}
+
 void sceDmaSend(void *chan, void *tag)
 {
     unsigned int b = (unsigned int)chan;
     dw2_dma_wait(b);                       /* a send never overwrites a transfer in progress */
-    {
-        int ch;
-        for (ch = 0; ch < 10; ch++)
-            if (base[ch] == b)
-                start_seq[ch] = __sync_add_and_fetch(&start_counter, 1);
-    }
+    dw2_dma_order(b);
     DW2_REG32(b + QWC) = 0;
     DW2_REG32(b + TADR) = (unsigned int)tag & 0x8fffffffu;
     /* chain mode and STR; TTE and TIE stay as the caller set them (VIF chains carry codes in their tags) */

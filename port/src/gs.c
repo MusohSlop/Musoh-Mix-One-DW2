@@ -1500,9 +1500,101 @@ int pthread_sigmask(int how, const void *set, void *old);
 void dw2_gs_poll(void);
 void dw2_fpu_mode(void);
 
+/* DW2_VSPRESENT=1 (an experiment, off): the host's window gets one picture per vertical blank, the buffer the
+   display registers name once the game has turned them, taken when the GS thread has drawn everything sent before
+   the blank. That is the hardware's rule, and it is wrong here for now: the game's vertical-blank handler turns
+   the display every blank whether the frame is finished or not, and where the port's frame is late (it never is
+   on the PS2) this showed buffers without their last models and the HUD. The default shows a buffer when the
+   drawing leaves it (frame_switch): always complete, at the pace of the game's work. */
+static volatile int vs_req, vs_on;
+static volatile u32 vs_pos;                  /* the queue's head at the blank */
+static volatile long long vs_time;
+static volatile u64 vs_disp;                 /* the display buffer register at the blank */
+static u64 disp_reg(void)
+{
+    u64 pmode = DW2_REG64(0x12000000u);
+    return DW2_REG64(0x12000000u + ((pmode & 2) ? 0x90 : 0x70));
+}
+static void vs_ask(void);
+static long long presented_at;
+static void note_shown(void);
+static void frame_out(int done_fbp, int to_file);
+
 #define QUEUE_QW (1u << 20)                 /* 16 MB of quadwords */
 static u32 *queue;
 static volatile u32 q_head, q_tail;          /* written by producers / by the GS thread, in quadwords */
+
+/* DW2_TIMELINE=N: from vertical blank N, 400 lines: each blank (display buffer, queue) and each turn of the drawing
+   to another buffer, with its time after the blank */
+static long long tl_tick;
+static int tl_on(void)
+{
+    static int from = -2, left = 400;
+    if (from == -2) {
+        const char *e = getenv("DW2_TIMELINE");
+        from = e ? atoi(e) : -1;
+    }
+    if (from < 0 || (int)dw2_vblanks() < from || left <= 0)
+        return 0;
+    left--;
+    return 1;
+}
+
+static void vs_ask(void)                     /* at a vertical blank (the game thread, in the tick's handler) */
+{
+    static int on = -1;
+    if (on < 0)
+        on = getenv("DW2_VSPRESENT") != 0;
+    tl_tick = dw2_now_us();
+    if (tl_on()) {
+        char tl[100];
+        snprintf(tl, sizeof tl, "tick vb %u disp %x head %u tail %u", dw2_vblanks(), (u32)bits(disp_reg(), 0, 9) * 32,
+                 queue ? q_head : 0, queue ? q_tail : 0);
+        dw2_log("timeline: ", tl);
+        if (!(dw2_vblanks() & 31)) {
+            char rl[200];
+            snprintf(rl, sizeof rl, "pmode %llx smode2 %llx dispfb1 %llx display1 %llx dispfb2 %llx display2 %llx bgcolor %llx",
+                     DW2_REG64(0x12000000u), DW2_REG64(0x12000020u), DW2_REG64(0x12000070u), DW2_REG64(0x12000080u),
+                     DW2_REG64(0x12000090u), DW2_REG64(0x120000a0u), DW2_REG64(0x120000e0u));
+            dw2_log("timeline: ", rl);
+        }
+    }
+    if (!on || !dw2_host || !dw2_host->present || !queue)
+        return;
+    vs_pos = q_head;
+    vs_disp = disp_reg();
+    vs_time = dw2_now_us();
+    __sync_synchronize();
+    vs_req = 1;
+    vs_on = 1;
+}
+
+static void vs_check(void)                   /* the GS thread, between pieces of the queue and when idle */
+{
+    static u64 last_fb;
+    static unsigned int last_prims, last_xfers;
+    u32 h, t, head;
+    long long now;
+    u64 fb;
+    if (!vs_req)
+        return;
+    h = vs_pos; t = q_tail; head = q_head;
+    if (((t - h) & (QUEUE_QW - 1)) > ((head - h) & (QUEUE_QW - 1)))
+        return;                              /* drawing sent before the blank is still queued */
+    now = dw2_now_us();
+    fb = disp_reg();
+    if (fb == vs_disp && now - vs_time < 4000)
+        return;                              /* the game has not turned the display yet */
+    vs_req = 0;
+    presented_at = now;
+    if (fb == last_fb && dw2_gs_stats[0] == last_prims && dw2_gs_stats[1] == last_xfers)
+        return;                              /* the same buffer and nothing drawn since: the same picture */
+    last_fb = fb;
+    last_prims = dw2_gs_stats[0];
+    last_xfers = dw2_gs_stats[1];
+    note_shown();
+    frame_out(-1, 0);
+}
 
 static void *gs_thread(void *arg)
 {
@@ -1529,9 +1621,11 @@ static void *gs_thread(void *arg)
             }
             __sync_synchronize();
             q_tail = (t + n) & (QUEUE_QW - 1);
+            vs_check();
             dw2_gs_poll();                  /* frame dumps also while busy */
             continue;
         }
+        vs_check();
         if (++spins < SPINS) {
             __asm__ volatile("pause");
             continue;
@@ -1702,6 +1796,7 @@ static void write_png(const char *path, const u8 *rgb, int w, int h)
 static volatile int frame_request;
 static int frame_number;
 
+
 /* the vertical blank (platform.c) asks for a frame; the DMAC thread writes it between transfers */
 void dw2_gs_vsync(void)
 {
@@ -1712,6 +1807,7 @@ void dw2_gs_vsync(void)
     }
     if (every > 0 && ++ticks % every == 0)
         frame_request = 1;
+    vs_ask();
 }
 
 /* A frame is complete when the game turns its drawing to the other display buffer, in the order of the GIF
@@ -1750,13 +1846,24 @@ static long long presented_at;              /* when the host last got a frame */
 static void frame_switch(u32 was, u32 now)
 {
     int to_host = dw2_host && dw2_host->present;
+    if (tl_on()) {
+        char tl[100];
+        snprintf(tl, sizeof tl, "turn %x -> %x at +%d us, disp %x, head %u tail %u", was * 32, now * 32,
+                 (int)(dw2_now_us() - tl_tick), (u32)bits(disp_reg(), 0, 9) * 32, q_head, q_tail);
+        dw2_log("timeline: ", tl);
+    }
     if (!frame_request && !to_host)
         return;
     note_shown();
     if (!is_shown(was) || !is_shown(now))
         return;                             /* an off-screen buffer (a render target) */
-    if (to_host) {
-        frame_out((int)was, 0);
+    if (to_host && !vs_on) {
+        /* both contexts' FRAME turn at a frame's start: the second leaves the same buffer again */
+        static u32 last_was = ~0u;
+        if (was != last_was) {
+            last_was = was;
+            frame_out((int)was, 0);
+        }
         presented_at = dw2_now_us();
     }
     if (frame_request) {
@@ -1870,10 +1977,8 @@ static void frame_out(int done_fbp, int to_file)
         /* Interlaced field mode: the game draws 640 x 224 per field, the odd field half a line lower (the buffer
            drawn with the half-line Y offset, fb_half). On the PS2 a TV interleaves two fields into 448 lines;
            showing each field with doubled lines halves the vertical detail and makes a still picture jump half a
-           line every field. Motion-adaptive deinterlacing: the newest field gives its own lines; a line between two
-           of them comes from the other field where the picture did not change (the newest field against the
-           previous field of the same parity, around that line), and is the interpolation of its neighbours where
-           it did. A field the game shows twice gives the same picture twice. DW2_BOB=1 shows doubled lines. */
+           line every field. The two newest fields are woven into one picture here (see below). A field the game
+           shows twice gives the same picture twice. DW2_BOB=1 shows doubled lines instead. */
         static u8 *fld[2][2], *cur, *last_out;      /* per parity: the latest and the one before; the last output */
         static int have[2][2], prev_w, prev_h, out_ok;
         static int flip = -1, traced;
@@ -1914,90 +2019,90 @@ static void frame_out(int done_fbp, int to_file)
             have[parity][1] = have[parity][0];
             have[parity][0] = 1;
             {
+                /* Weave: each field's lines where a TV shows them. The game's text and 2D art are drawn for 448
+                   lines, each field sampling every other row, so only both fields together show them whole. Where
+                   the two fields are of different moments (motion) a plain weave shows a comb; those pixels get a
+                   vertical (1 2 1) filter over the weave, which mixes the two moments as a TV's phosphor and the
+                   eye do. DW2_DEINTERLACE picks where: "adaptive" (the default) filters what changed since the
+                   previous field of either parity, and two pixels and a field line around it, so a still picture
+                   is the exact weave, sharp and the same in every field; "blend" filters everything; "weave"
+                   nothing. */
                 const u8 *now = fld[parity][0], *old = fld[parity][1], *other = fld[!parity][0], *other_old = fld[!parity][1];
                 int temporal = have[parity][1] && have[!parity][1], weave = have[!parity][0];
-                static int mode = -1;        /* DW2_DEINTERLACE: 0 blend (default), 1 adaptive, 2 weave */
+                int rows2 = fh * 2, n3 = row / 3, k, x;
+                static int mode = -1;        /* 0 blend, 1 adaptive, 2 weave */
+                static u8 *mot, *dil, *rowany;
+                u8 *wv = last_out;           /* the weave (last_out is rewritten with the result below) */
                 if (mode < 0) {
                     const char *e = getenv("DW2_DEINTERLACE");
-                    mode = !e ? 0 : e[0] == 'a' ? 1 : e[0] == 'w' ? 2 : 0;
+                    mode = !e ? 1 : e[0] == 'b' ? 0 : e[0] == 'w' ? 2 : 1;
                 }
-                if (mode != 1) {
-                    /* Weave: each field's lines where a TV shows them. The game's text and 2D art are drawn for
-                       448 lines, each field sampling every other row, so only both fields together show them
-                       whole, moving or not. Blend then filters vertically (1 2 1): a still picture keeps nearly
-                       all its detail, and where the fields differ (motion) the two moments mix into a faint
-                       double image, as on a TV, without the comb of a plain weave. */
-                    u8 *wv = mode == 0 ? last_out : rgb;
-                    for (yy = 0; yy < fh * 2; yy++) {
-                        int k = yy >> 1;
-                        const u8 *src;
-                        if ((yy & 1) == parity || !weave) {
-                            int kk = k;
-                            src = now + kk * row;
-                        } else {
-                            src = other + k * row;
+                if (!mot) {
+                    mot = dw2_big_alloc(640 * 258);
+                    dil = dw2_big_alloc(640 * 258);
+                    rowany = dw2_big_alloc(4096);
+                }
+                for (yy = 0; yy < rows2; yy++) {
+                    const u8 *src = ((yy & 1) == parity || !weave) ? now + (yy >> 1) * row : other + (yy >> 1) * row;
+                    __builtin_memcpy(wv + yy * row, src, (unsigned int)row);
+                }
+                if (mode == 1 && weave) {
+                    /* what moved: either field against its predecessor, per field line */
+                    for (k = 0; k < fh; k++) {
+                        const u8 *a = now + k * row, *ao = old + k * row, *q = other + k * row, *qo = other_old + k * row;
+                        u8 *m = mot + k * 640;
+                        if (!temporal) {
+                            __builtin_memset(m, 1, (unsigned int)n3);
+                            continue;
                         }
-                        __builtin_memcpy(wv + yy * row, src, (unsigned int)row);
-                    }
-                    if (mode == 0) {
-                        int rows2 = fh * 2, xx;
-                        for (yy = 0; yy < rows2; yy++) {
-                            const u8 *c1 = wv + yy * row, *u1 = wv + (yy ? yy - 1 : 0) * row;
-                            const u8 *d1 = wv + (yy + 1 < rows2 ? yy + 1 : yy) * row;
-                            u8 *o = rgb + yy * row;
-                            for (xx = 0; xx < row; xx++)
-                                o[xx] = (u8)((u1[xx] + 2 * c1[xx] + d1[xx] + 2) >> 2);
+                        if (!__builtin_memcmp(a, ao, (unsigned int)row) && !__builtin_memcmp(q, qo, (unsigned int)row)) {
+                            __builtin_memset(m, 0, (unsigned int)n3);
+                            continue;
                         }
-                    }
-                } else
-                for (yy = 0; yy < fh * 2; yy++) {
-                    u8 *o = rgb + yy * row;
-                    int k = yy >> 1, up, dn, xx;
-                    const u8 *a, *b, *ao, *bo, *p, *po;
-                    if ((yy & 1) == parity) {
-                        __builtin_memcpy(o, now + k * row, (unsigned int)row);
-                        continue;
-                    }
-                    up = parity ? k - 1 : k;
-                    dn = parity ? k : k + 1;
-                    if (up < 0) up = 0;
-                    if (dn >= fh) dn = fh - 1;
-                    a = now + up * row; b = now + dn * row;
-                    ao = old + up * row; bo = old + dn * row;
-                    p = other + k * row;
-                    po = other_old + k * row;
-                    {   /* motion per pixel: the newest field against the previous field of its parity on the
-                           lines above and below, and the other field's line against its own predecessor; a
-                           pixel counts as moving when anything within two pixels of it moved (letters
-                           scrolling sideways left holes where only their solid parts looked unchanged) */
-                        static int mot[1024];
-                        int x, n3 = row / 3;
-                        for (x = 0; x < n3 && x < 1024; x++) {
+                        for (x = 0; x < n3; x++) {
                             int i3 = x * 3;
-                            mot[x] = (weave && temporal) ?
-                                __builtin_abs(a[i3] - ao[i3]) + __builtin_abs(a[i3 + 1] - ao[i3 + 1]) +
-                                __builtin_abs(a[i3 + 2] - ao[i3 + 2]) + __builtin_abs(b[i3] - bo[i3]) +
-                                __builtin_abs(b[i3 + 1] - bo[i3 + 1]) + __builtin_abs(b[i3 + 2] - bo[i3 + 2]) +
-                                __builtin_abs(p[i3] - po[i3]) + __builtin_abs(p[i3 + 1] - po[i3 + 1]) +
-                                __builtin_abs(p[i3 + 2] - po[i3 + 2]) : 1 << 20;
+                            int d1 = __builtin_abs(a[i3] - ao[i3]) + __builtin_abs(a[i3 + 1] - ao[i3 + 1]) +
+                                     __builtin_abs(a[i3 + 2] - ao[i3 + 2]);
+                            int d2 = __builtin_abs(q[i3] - qo[i3]) + __builtin_abs(q[i3 + 1] - qo[i3 + 1]) +
+                                     __builtin_abs(q[i3 + 2] - qo[i3 + 2]);
+                            m[x] = (u8)(d1 > 24 || d2 > 24);
                         }
-                        for (x = 0; x < n3 && x < 1024; x++) {
-                            int i3 = x * 3, c, still = 1, d;
-                            for (d = -2; d <= 2 && still; d++)
-                                if (x + d >= 0 && x + d < n3 && mot[x + d] > 24)
-                                    still = 0;
-                            for (c = 0; c < 3 && still; c++) {   /* and the line fits between its neighbours */
-                                int lo = a[i3 + c] < b[i3 + c] ? a[i3 + c] : b[i3 + c];
-                                int hi = a[i3 + c] < b[i3 + c] ? b[i3 + c] : a[i3 + c];
-                                if (p[i3 + c] < lo - 48 || p[i3 + c] > hi + 48)
-                                    still = 0;
-                            }
-                            if (still) {
-                                o[i3] = p[i3]; o[i3 + 1] = p[i3 + 1]; o[i3 + 2] = p[i3 + 2];
+                    }
+                    for (k = 0; k < fh; k++) {
+                        const u8 *m0 = mot + (k ? k - 1 : 0) * 640, *m1 = mot + k * 640;
+                        const u8 *m2 = mot + (k + 1 < fh ? k + 1 : k) * 640;
+                        u8 *dd = dil + k * 640;
+                        int any = 0;
+                        for (x = 0; x < n3; x++) {
+                            int x0 = x >= 2 ? x - 2 : 0, x1 = x + 2 < n3 ? x + 2 : n3 - 1, j, on = 0;
+                            for (j = x0; j <= x1; j++)
+                                on |= m0[j] | m1[j] | m2[j];
+                            dd[x] = (u8)on;
+                            any |= on;
+                        }
+                        rowany[k] = (u8)any;
+                    }
+                }
+                for (yy = 0; yy < rows2; yy++) {
+                    const u8 *c1 = wv + yy * row, *u1 = wv + (yy ? yy - 1 : 0) * row;
+                    const u8 *d1 = wv + (yy + 1 < rows2 ? yy + 1 : yy) * row;
+                    u8 *o = rgb + yy * row;
+                    int xx;
+                    if (mode == 2 || !weave || (mode == 1 && !rowany[yy >> 1])) {
+                        __builtin_memcpy(o, c1, (unsigned int)row);
+                    } else if (mode == 0) {
+                        for (xx = 0; xx < row; xx++)
+                            o[xx] = (u8)((u1[xx] + 2 * c1[xx] + d1[xx] + 2) >> 2);
+                    } else {
+                        const u8 *dd = dil + (yy >> 1) * 640;
+                        for (x = 0; x < n3; x++) {
+                            int i3 = x * 3;
+                            if (dd[x]) {
+                                o[i3] = (u8)((u1[i3] + 2 * c1[i3] + d1[i3] + 2) >> 2);
+                                o[i3 + 1] = (u8)((u1[i3 + 1] + 2 * c1[i3 + 1] + d1[i3 + 1] + 2) >> 2);
+                                o[i3 + 2] = (u8)((u1[i3 + 2] + 2 * c1[i3 + 2] + d1[i3 + 2] + 2) >> 2);
                             } else {
-                                o[i3] = (u8)((a[i3] + b[i3] + 1) >> 1);
-                                o[i3 + 1] = (u8)((a[i3 + 1] + b[i3 + 1] + 1) >> 1);
-                                o[i3 + 2] = (u8)((a[i3 + 2] + b[i3 + 2] + 1) >> 1);
+                                o[i3] = c1[i3]; o[i3 + 1] = c1[i3 + 1]; o[i3 + 2] = c1[i3 + 2];
                             }
                         }
                     }
@@ -2025,6 +2130,23 @@ static void frame_out(int done_fbp, int to_file)
                      (unsigned int)(now - last), fbp, field, plog_parity, plog_same, d);
             dw2_log("present: ", tl);
             last = now;
+        }
+        {   /* DW2_PRESENTDUMP=N[,COUNT]: from vertical blank N, the next COUNT (16) pictures as they are shown,
+               to presentNN.png in the current directory */
+            static int from = -2, left, num;
+            if (from == -2) {
+                const char *e = getenv("DW2_PRESENTDUMP");
+                from = e ? atoi(e) : -1;
+                left = 16;
+                while (e && *e && *e != ',') e++;
+                if (e && *e == ',') left = atoi(e + 1);
+            }
+            if (from >= 0 && (int)dw2_vblanks() >= from && left > 0) {
+                char pp[40];
+                snprintf(pp, sizeof pp, "present%02d.png", num++);
+                write_png(pp, rgb, w, rows);
+                left--;
+            }
         }
         dw2_host->present(rgb, w, rows);
         return;
