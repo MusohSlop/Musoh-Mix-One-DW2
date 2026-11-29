@@ -479,8 +479,14 @@ attract demo battle. What came up on the way:
     fallback. Not checked: a save made with the page open, Japan and the European images (they are not built for
     the PC yet; their sources pass the compiler).
 
-Open: Records > POINT (and the other two tables) crash: `KPrintf` reads its variable arguments with the EE's
-`va_start` (`newlib.h`: `__builtin_args_info`, 8 bytes an argument), which is not the PC's; the attract opening
+* *Variable arguments, 2026-11-29*: `KPrintf` (`044_kanji`) and `dprint` (`012_moji`) walked their arguments with
+  `newlib.h`'s `va_start` and `va_arg`, the EE's (8-byte slots, `__builtin_args_info`, which the PC link stubbed):
+  every `%s` and number they formatted was read from the wrong place, and Records > POINT crashed on a null
+  string. In the PC build the two files use the compiler's own (`__builtin_va_start` and the rest); no caller
+  passes a 64-bit argument. Seen on screenshots: the three records tables with their ten rows, and back. `dprint`
+  is not seen (nothing in a normal run calls it). PS2 bytes: both functions match in the five regions.
+
+Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; flipped sprites
 show a column of the neighbouring texel (the left arrows of character select); the software renderer's picture is

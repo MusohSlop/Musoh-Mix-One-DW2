@@ -2,6 +2,18 @@
  * argument and retains its signed low word, matching the EE implementation. */
 #include "newlib.h"
 #include "region.h"
+#include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* PC: the variable arguments are the host compiler's (4 bytes each on the stack, 8 for a 64-bit one), not the
+   EE's 8-byte slots that newlib.h's va_start and va_arg walk. */
+#undef va_start
+#undef va_arg
+#undef va_end
+#define va_list __builtin_va_list
+#define va_start(ap,last) __builtin_va_start(ap,last)
+#define va_arg(ap,T) __builtin_va_arg(ap,T)
+#define va_end(ap) __builtin_va_end(ap)
+#endif
 extern int KPutsStrLen(const unsigned char *);
 extern int ToUpper(unsigned char);
 extern int _luspr(unsigned char **,long long);
