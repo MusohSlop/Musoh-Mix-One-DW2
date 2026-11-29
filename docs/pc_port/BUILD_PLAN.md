@@ -813,7 +813,9 @@ attract demo battle. What came up on the way:
   * **The option screen's background picture stands at the right edge of a wide picture.** It is one picture, 640
     wide, that fades out to the left over the colour that fills the whole width; in the middle 640 its right edge
     was a hard line short of the screen's. The game's PC code marks the block it is drawn from
-    (`dw2_gpu_wide_mark`, `port/src/gs_gpu.h`; `PcOptionFrame`), and the renderer moves a marked block out with
+    (`dw2_gpu_wide_mark`, `port/src/gs_gpu.h`; `PcOptionDraw`, called by `OptionVifTrans`, with which every loop
+    of the option screen draws: marked only in the main loop at first, the picture stood in its 4:3 place while
+    the screen faded in, and Daniel saw it jump), and the renderer moves a marked block out with
     its side of the picture as it does the battle HUD's groups, which it knows by their addresses. A mark holds
     for five ticks: the game builds its packets in two buffers in turn and they are drawn two ticks later.
   * **The help line runs across the whole picture**, in at its right edge and out at its left, wherever the

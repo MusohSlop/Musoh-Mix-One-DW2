@@ -450,8 +450,20 @@ void PcOptionResume(void)
         }
 }
 
-/* OptionLoop, every frame before the page is drawn */
+/* OptionVifTrans, whenever the option screen is drawn (its main loop, its fade in and out, and the loops of EDIT,
+   RECORDS, MEMORY CARD and the rest, which all draw with it). A wide picture: the page's background picture
+   (image 0: 640 wide, fading out to the left over the colour that fills the whole width) stands at the picture's
+   right edge, not in the middle with its right edge cut off short of it. */
 extern void dw2_gpu_wide_mark(const void *at, unsigned int size, int side);
+void PcOptionDraw(void)
+{
+    if (!ocp || !PcoList(0)->head)
+        return;
+    dw2_gpu_wide_mark(PcoPacket(0, PcoList(0)->head->packet), 0x90, 1);
+    dw2_gpu_wide_mark(PcoPacket(1, PcoList(0)->head->packet), 0x90, 1);
+}
+
+/* OptionLoop, every frame before the page is drawn */
 extern int dw2_pc_wide(void);
 #ifndef OC_PREV_PAGE
 #define OC_PREV_PAGE 0x38da8
@@ -465,13 +477,7 @@ void PcOptionFrame(int frame)
     static int wide_was;
     if (!pco_on)
         return;
-    /* A wide picture: the page's background picture (image 0: 640 wide, fading out to the left over the colour
-       that fills the whole width) stands at the picture's right edge, not in the middle with its right edge cut
-       off short of it. And the help line starts again when the width changes, to run across the new one. */
-    if (PcoList(0)->head) {
-        dw2_gpu_wide_mark(PcoPacket(0, PcoList(0)->head->packet), 0x90, 1);
-        dw2_gpu_wide_mark(PcoPacket(1, PcoList(0)->head->packet), 0x90, 1);
-    }
+    /* (the help line starts again when the picture's width changes, to run across the new one) */
     if (pco_resume && !--pco_resume)
         dw2_host->set_setting(DW2_OPT_RESUME, 0);
     if (PcoHost() && dw2_host->version >= 9) {

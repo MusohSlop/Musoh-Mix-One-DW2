@@ -14,6 +14,9 @@ void OptionVifTrans(int frame)
  void *packet=gVif1Packet[frame];
  unsigned int style,state=65535,j;
  int i;List97 *list;Message97 *message;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+ {extern void PcOptionDraw(void);PcOptionDraw();}       /* port/include/pc_option_rows.h */
+#endif
  for(style=1;style<4;style++) {
   list=ocp->list;
   for(i=0;i<OC_LISTS;i++,list++)if(list->flags==1) {
