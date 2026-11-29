@@ -589,8 +589,10 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     {
         int video_setting(int which);
         void video_set_setting(int which, int value);
+        int input_bind(int op, int button, char *text, int size);
         host_api.setting = video_setting;
         host_api.set_setting = video_set_setting;
+        host_api.bind = input_bind;
     }
     {
         dw2_host_api **slot = (dw2_host_api **)img_symbol("dw2_host");

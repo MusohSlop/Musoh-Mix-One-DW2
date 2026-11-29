@@ -62,9 +62,12 @@ static int auto_scale(void)
     return s;
 }
 
+int input_settings_text(char *out, int size);
+int input_setting(const char *key, const char *val);
+
 static void settings_save(void)
 {
-    char path[MAX_PATH + 16], text[1500], res[8];
+    char path[MAX_PATH + 16], text[2600], res[8];
     HANDLE f;
     DWORD wr;
     int n;
@@ -90,6 +93,7 @@ static void settings_save(void)
                  set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
                  set.camstick);
+    n += input_settings_text(text + n, (int)sizeof text - n);
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
         WriteFile(f, text, (DWORD)n, &wr, 0);
@@ -110,6 +114,7 @@ static void setting(const char *key, const char *val)
         if (set.window) set.full = set.window;
     } else if (!strcmp(key, "aspect")) set.aspect = !strncmp(val, "16", 2) ? 1 : !strncmp(val, "21", 2) ? 2 : 0;
     else if (!strcmp(key, "camera_stick")) set.camstick = atoi(val) != 0;
+    else input_setting(key, val);
 }
 
 static void settings_load(void)
@@ -159,6 +164,8 @@ static void title(void)
     if (wnd)
         SetWindowTextA(wnd, t);
 }
+
+void settings_changed(void) { settings_save(); }      /* (input.c: a binding changed) */
 
 /* dw2_gpu_api.option: the settings the port's GS reads at every frame */
 int video_option(int which)

@@ -12,6 +12,7 @@
                    VSYNC         OFF  ON                          DW2_OPT_VSYNC
                    ASPECT RATIO  4:3  16:9  21:9                  DW2_OPT_ASPECT
      CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
+                   BUTTON REMAP  (a screen of its own: PcoRemapLoop)
 
    A page's own rows from the place of insertion on (its DEFAULT and EXIT) move down below them. The settings
    are the host's (its dw2.ini): a row's choice is in gstatus, where the table keeps every row's (and what the
@@ -25,12 +26,14 @@
 #define PC_OPTION_ROWS_H
 #include "dw2_host.h"
 
-enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 7 };
+enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 7,
+       PCO_REMAP = 40 /* the `special` of the BUTTON REMAP row (the game's own end at 17) */ };
 
 typedef struct {
     int page;                       /* the page of ost it is on; a page's rows stand together here, in order */
     const char *label, *advice;
-    int which, reset, count;        /* the host's setting, its value after DEFAULT, the number of choices */
+    int which, reset, count;        /* the host's setting, its value after DEFAULT, the number of choices; a row
+                                       without choices is one that is confirmed: `which` is its special */
     const char *text[PCO_CHOICES];
     int value[PCO_CHOICES];
 } PcoRow;
@@ -48,6 +51,7 @@ static const PcoRow pco_row[] = {
       DW2_OPT_ASPECT, 0, 3, { "4:3", "16:9", "21:9" }, { 0, 1, 2 } },
     { 2, "CAMERA STICK", "Turn the camera control of the right analog stick On/Off using the directional button.",
       DW2_OPT_CAMSTICK, 1, 2, { "OFF", "ON" }, { 0, 1 } },
+    { 2, "BUTTON REMAP", "Change the keys and the controller buttons of the buttons.", PCO_REMAP, 0, 0, { 0 }, { 0 } },
 };
 #define PCO_ROWS ((int)(sizeof pco_row / sizeof pco_row[0]))
 /* where a page's rows go in (before its DEFAULT), by page */
@@ -202,6 +206,10 @@ void PcOptionSetup(void)
             row->main.count = d->count;
             row->main.msg = PcoLabelText(r);
             row->main.y = y0 + pitch * pco_slot[r];
+            if (!d->count) {                        /* a row to confirm */
+                row->main.type = 0;
+                row->main.special = (u16)d->which;
+            }
             for (k = 0; k < 7; k++) {
                 OItem *c = &row->sub[k];
                 if (k >= d->count) {
@@ -246,7 +254,10 @@ void PcOptionFrame(int frame)
     if (pco_default >= 0) {                 /* the page's DEFAULT put its own values into the rows */
         for (r = 0; r < PCO_ROWS; r++)
             if (pco_row[r].page == pco_default) {
-                dw2_host->set_setting(pco_row[r].which, pco_row[r].reset);
+                if (pco_row[r].count)
+                    dw2_host->set_setting(pco_row[r].which, pco_row[r].reset);
+                else if (pco_row[r].which == PCO_REMAP && dw2_host->version >= 6 && dw2_host->bind)
+                    dw2_host->bind(3, 0, 0, 0);
                 pco_shown[r] = -1;
             }
         pco_default = -1;
@@ -277,7 +288,7 @@ void PcOptionFrame(int frame)
     for (r = 0; r < PCO_ROWS; r++) {
         const PcoRow *d = &pco_row[r];
         int *value = PcoValue(r), n, k;
-        if (!pco_active[d->page])
+        if (!pco_active[d->page] || !d->count)
             continue;
         n = PcoCount(r);
         ost[d->page].row[pco_slot[r]].main.count = n;
@@ -290,12 +301,155 @@ void PcOptionFrame(int frame)
     }
 }
 
-/* OptionEnd-side safety and OptionMainInput: a row was confirmed. DEFAULT is special 2 (GAME OPTIONS), 17
-   (CONTROLLER) and 9 (SOUND). */
-void PcOptionConfirm(int menu, int special)
+/* ---------------------------------------------------------------- BUTTON REMAP
+
+   A screen of its own over the CONTROLLER page, made like the records tables: lines of the text windows (KPuts)
+   on a dark sheet. The pad's sixteen buttons in two columns, each with the key and the controller button the
+   host has bound to it; the directional buttons choose one, the confirm button takes the next key or controller
+   button pressed as its new binding (Escape keeps the old), the cancel button goes back. */
+extern volatile u64 pad_tr, pad_rp;
+extern void OSeMove(void), OSeMaru(void), OSeBatsu(void);
+extern void KPutsStandard(void), KWindowSize(unsigned int, unsigned int), KWindowPos(int, int), KWindowSetCentering(int);
+extern void KWindowBCol(unsigned int), KWindowMojiSize(OC_MOJI_PARAMS), KPutsSeatNoClear(unsigned int);
+extern int KPutsSeatXYWHT(int, int, int, int, int);
+extern void OptionCsr1Put(int, int), OptionCsr23Put(int, int);
+
+enum { PCO_PAD_UP = 0x10, PCO_PAD_RIGHT = 0x20, PCO_PAD_DOWN = 0x40, PCO_PAD_LEFT = 0x80,
+#if DW2_REGION >= DW2_REGION_US
+       PCO_PAD_YES = 0x4000, PCO_PAD_NO = 0x2000        /* cross confirms, circle cancels */
+#else
+       PCO_PAD_YES = 0x2000, PCO_PAD_NO = 0x4000
+#endif
+};
+
+/* the screen's sixteen places, column by column: the pad's bit and its name */
+static const struct { int bit; const char *name; } pco_button[16] = {
+    { 15, "SQUARE" }, { 12, "TRIANGLE" }, { 14, "CROSS" }, { 13, "CIRCLE" }, { 10, "L1" }, { 11, "R1" }, { 8, "L2" }, { 9, "R2" },
+    { 4, "UP" }, { 6, "DOWN" }, { 7, "LEFT" }, { 5, "RIGHT" }, { 3, "START" }, { 0, "SELECT" }, { 1, "L3" }, { 2, "R3" },
+};
+static int pco_line[34];             /* 0-15 the names, 16-31 the bindings, 32 the title, 33 the hint */
+
+static void PcoRemapLine(int slot, int x, int y, int w, int centre, const char *text)
 {
-    if (pco_on && menu >= 0 && menu < 8 && pco_at[menu] >= 0 && (special == 2 || special == 17 || special == 9))
+    if (pco_line[slot] != OC_NO_TEXT)
+        KPutsPlconClear(pco_line[slot]);
+    KPutsStandard();
+    KWindowSize(w, 26);
+    KWindowPos(x, y);
+    KWindowSetCentering(centre);
+    OC_MOJI_SIZE(11, 22);
+    pco_line[slot] = KPuts((char *)text);
+}
+
+/* a button's two texts: its name (with the mark of the chosen one) and what is bound to it */
+static void PcoRemapPut(int i, int selected, int waiting)
+{
+    char text[64];
+    const char *name = pco_button[i].name;
+    int n = 0, x = i < 8 ? 28 : 336, y = 124 + (i & 7) * 28;
+    text[n++] = 033; text[n++] = 'F'; text[n++] = selected ? 'A' : 'F';     /* the text windows' colour codes */
+    text[n++] = selected ? '>' : ' ';
+    text[n++] = ' ';
+    while (*name) text[n++] = *name++;
+    text[n] = 0;
+    PcoRemapLine(i, x, y, 124, 0, text);
+    n = 3;
+    if (waiting) {
+        const char *w = "PRESS NEW INPUT";
+        while (*w) text[n++] = *w++;
+        text[n] = 0;
+    } else {
+        text[n] = 0;
+        dw2_host->bind(0, pco_button[i].bit, text + n, (int)sizeof text - n);
+    }
+    PcoRemapLine(16 + i, x + 124, y, 180, 0, text);
+}
+
+static void PcoRemapLoop(int frame)
+{
+    int sel = 0, waiting = -1, cool = 12, seat, i;
+    OptionCsr1Put(frame, 0);
+    OptionCsr23Put(frame, 0);
+    OptionAdviceOnOff(frame, 0, 65535);
+    OCommandMsgOnOff(frame, OC(int, OC_PAGE), OC(int, OC_TIP), 0, 1);
+    for (i = 0; i < 34; i++)
+        pco_line[i] = OC_NO_TEXT;
+    KWindowBCol(4);
+    seat = KPutsSeatXYWHT(0, 76, 640, 304, 32);
+    KWindowBCol(0);
+    PcoRemapLine(32, 0, 86, 640, 1, "\033FBBUTTON REMAP");
+    PcoRemapLine(33, 0, 352, 640, 1, "\033FBConfirm, then press the new key or controller button");
+    for (i = 0; i < 16; i++)
+        PcoRemapPut(i, i == sel, 0);
+    for (;;) {
+        frame = wait_vsync();
+        if (OptionAbort())
+            break;
+        if (waiting >= 0) {
+            int r = dw2_host->bind(2, pco_button[waiting].bit, 0, 0);
+            if (r) {
+                if (r > 0) OSeMaru(); else OSeBatsu();
+                waiting = -1;
+                cool = 30;                  /* the key just pressed is some button's now: let it go first */
+                for (i = 0; i < 16; i++)
+                    PcoRemapPut(i, i == sel, 0);
+            }
+        } else if (cool) {
+            cool--;
+        } else {
+            u64 tr = pad_tr, rp = pad_rp;
+            int to = sel;
+            if (tr & PCO_PAD_NO) {
+                OSeBatsu();
+                break;
+            }
+            if (tr & PCO_PAD_YES) {
+                OSeMaru();
+                waiting = sel;
+                dw2_host->bind(1, pco_button[sel].bit, 0, 0);
+                PcoRemapPut(sel, 1, 1);
+            } else if (rp & PCO_PAD_UP) to = (sel & 8) | ((sel + 7) & 7);
+            else if (rp & PCO_PAD_DOWN) to = (sel & 8) | ((sel + 1) & 7);
+            else if (rp & (PCO_PAD_LEFT | PCO_PAD_RIGHT)) to = sel ^ 8;
+            if (to != sel) {
+                OSeMove();
+                PcoRemapPut(sel, 0, 0);
+                PcoRemapPut(to, 1, 0);
+                sel = to;
+            }
+        }
+        OptionAnimeBackElastic(frame);
+        OptionAnimeCommandMsg(frame);
+        OC(int, OC_TICKS)++;
+        OptionVifTrans(frame);
+        KPutsVifTrans();
+        kSndWrapFlush(1);
+    }
+    for (i = 0; i < 34; i++)
+        if (pco_line[i] != OC_NO_TEXT)
+            KPutsPlconClear(pco_line[i]);
+    KPutsSeatNoClear((unsigned int)seat);
+    KPutsStandard();
+    frame = wait_vsync();
+    OCommandMsgOnOff(frame, OC(int, OC_PAGE), OC(int, OC_TIP), 1, 1);
+    OptionVifTrans(frame);
+    KPutsVifTrans();
+    kSndWrapFlush(1);
+}
+
+/* OptionMainInput: a row was confirmed. DEFAULT is special 2 (GAME OPTIONS), 17 (CONTROLLER) and 9 (SOUND).
+   Returns 1 when the row was one of these and ran a screen of its own (the frame is over then). */
+int PcOptionConfirm(int frame, int menu, int special)
+{
+    if (!pco_on || menu < 0 || menu >= 8 || pco_at[menu] < 0)
+        return 0;
+    if (special == 2 || special == 17 || special == 9)
         pco_default = menu;
+    if (special == PCO_REMAP && dw2_host->version >= 6 && dw2_host->bind) {
+        PcoRemapLoop(frame);
+        return 1;
+    }
+    return 0;
 }
 
 #endif

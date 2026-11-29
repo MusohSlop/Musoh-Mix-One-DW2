@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 5
+#define DW2_HOST_API_VERSION 6
 
 /* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
    itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
@@ -102,6 +102,12 @@ typedef struct dw2_host_api {
        the game thread. */
     int (*setting)(int which);
     void (*set_setting)(int which, int value);
+    /* (version 6) the keys and controller buttons the pad's buttons are bound to, for the option screen's BUTTON
+       REMAP. `button` is the pad's bit (0 select ... 15 square, as in `pad`). op 0: the names of its key and its
+       controller button into text ("J / X"). 1: take the next key or controller button pressed as its new
+       binding; the pad reports nothing while that waits. 2: how that goes: 0 waiting, 1 bound, -1 given up
+       (Escape). 3: all bindings as they were at first. */
+    int (*bind)(int op, int button, char *text, int size);
 } dw2_host_api;
 
 extern dw2_host_api *dw2_host;

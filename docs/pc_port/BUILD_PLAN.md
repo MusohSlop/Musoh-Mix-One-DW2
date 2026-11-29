@@ -534,6 +534,19 @@ attract demo battle. What came up on the way:
   real controller, on a horse and in events, the directions against a player's expectation. PS2 bytes: both
   functions match in the five regions.
 
+* *Button remap, 2026-11-29*. Each of the pad's sixteen buttons has one key and one controller button
+  (`input.c`: `key_bind`, `pad_bind`; the `keys=` and `buttons=` lines of `dw2.ini`; the left stick's W A S D
+  are fixed, and Space is no longer a second cross). Options > CONTROLLER > BUTTON REMAP is a screen of its own
+  over the page (`PcoRemapLoop` in `pc_option_rows.h`), made like the records tables from lines of the text
+  windows: the buttons in two columns with what is bound to each; confirm takes the next key or controller
+  button pressed as the chosen button's (`dw2_host_api.bind`, host API version 6: names, capture, poll, reset;
+  the pad reports nothing while a capture waits, Escape keeps the old binding, and the button that had the new
+  one gets the old, so no two share). The page's DEFAULT resets them. `OptionMainInput` lets a PC row with a
+  screen of its own end the frame like the game's. Seen with scripted input and a simulated key
+  (`DW2_BINDTEST=VK`): the list, choosing, the capture, the changed line and the ini lines, back to the page.
+  Not checked: a real key or controller button pressed, a controller unplugged. PS2 bytes: 047_option matches
+  in the five regions.
+
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; flipped sprites
