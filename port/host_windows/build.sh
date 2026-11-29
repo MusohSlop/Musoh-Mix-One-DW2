@@ -6,6 +6,7 @@
 #   dw2.exe          the launcher (holds the PS2 address range, launcher.c)
 #   dw2host.dll      the host: loader, Linux C library, signals, window, pad
 #   dw2-REGION.elf   the game image of that release (run the script once per release into the same OUT_DIR)
+#   dw2-launcher.exe the settings launcher (settings.c; "DW2 Launcher.exe" in a folder for use)
 # The user adds gamefiles\<region>\ with their own disc image (see port/host_windows/README.md).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -48,7 +49,10 @@ lo = struct.unpack_from('<I', b, opt + 28)[0]; size = struct.unpack_from('<I', b
 print('  dw2.exe image %08x-%08x, TLS directory removed' % (lo, lo + size))
 assert lo == 0x00100000 and lo + size >= 0x02000000
 EOF
-rm -f "$OUT/libdw2host.a" "$OUT/launcher.res.o"
+# the settings launcher (settings.c): an ordinary small Windows program beside the game
+(cd "$HERE" && i686-w64-mingw32-windres settings.rc -O coff -o "$OUT/settings.res.o")
+$CC -O2 -Wall -mwindows -I"$HERE" -I"$HERE/../include" -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1     -o "$OUT/dw2-launcher.exe" "$HERE/settings.c" "$OUT/settings.res.o" -lcomctl32 -lshell32 -lole32 -lgdi32 -luser32     -Wl,--no-insert-timestamp -static-libgcc -static
+rm -f "$OUT/libdw2host.a" "$OUT/launcher.res.o" "$OUT/settings.res.o"
 rm -rf "$OUT/vk"
 cp "$LINK/dw2win.elf" "$OUT/dw2-$REGION.elf"
 i686-w64-mingw32-objdump -p "$OUT/dw2host.dll" | grep 'DLL Name' | sed 's/^/  dw2host.dll needs /'

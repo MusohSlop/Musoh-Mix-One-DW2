@@ -550,48 +550,42 @@ int host_region = -1;                    /* index into dw2_regions: the release 
 static int files_from_scan, mod_from_scan;
 int host_pal;                            /* the image keeps PAL timing: 50 ticks a second (dw2_image_pal) */
 char host_game_pref[8] = "auto";         /* game= in dw2.ini (video.c writes it back) */
-static char region_disc[DW2_REGIONS][MAX_PATH + 64];
+/* The folder the discs are looked for in (it and the folders in it): gamefiles= in dw2.ini names one (a full path,
+   or one from the program's folder); without it "game files" beside the program, or "gamefiles" as it was first
+   called. host_gamefiles_dir ends with a backslash. */
+char host_gamefiles_pref[MAX_PATH];      /* gamefiles= as dw2.ini has it (video.c writes it back) */
+char host_gamefiles_dir[MAX_PATH + 8];
 
-/* one 2048-byte sector of a disc image with 2048- or 2352-byte sectors */
-static int image_sector(HANDLE f, int raw, u32 lsn, u8 *out)
+static void gamefiles_dir(void)
 {
-    LARGE_INTEGER at;
-    DWORD n = 0;
-    at.QuadPart = raw ? (LONGLONG)lsn * 2352 + 24 : (LONGLONG)lsn * 2048;
-    return SetFilePointerEx(f, at, 0, FILE_BEGIN) && ReadFile(f, out, 2048, &n, 0) && n == 2048;
-}
-
-/* which release a disc image is (index into dw2_regions), -1: not a disc of the game */
-static int image_region(const char *path)
-{
-    HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
-    LARGE_INTEGER size;
-    u8 sec[2048];
-    u32 lsn, len, s;
-    int raw, found = -1, r;
-    if (f == INVALID_HANDLE_VALUE)
-        return -1;
-    if (GetFileSizeEx(f, &size) && size.QuadPart >= 20 * 2352) {
-        raw = size.QuadPart % 2352 == 0;                    /* as port/src/cdvd.c decides it */
-        if (image_sector(f, raw, 16, sec) && !memcmp(sec + 1, "CD001", 5)) {
-            lsn = sec[158] | sec[159] << 8 | sec[160] << 16 | (u32)sec[161] << 24;      /* the root directory */
-            len = sec[166] | sec[167] << 8 | sec[168] << 16 | (u32)sec[169] << 24;
-            for (s = 0; s < (len + 2047) / 2048 && s < 16 && found < 0; s++) {
-                u32 p = 0;
-                if (!image_sector(f, raw, lsn + s, sec))
-                    break;
-                while (p < 2048 && sec[p] && p + sec[p] <= 2048) {
-                    for (r = 0; r < DW2_REGIONS; r++)
-                        if (sec[p + 32] >= 11 && !_strnicmp((const char *)sec + p + 33, dw2_regions[r].exe, 11))
-                            found = r;
-                    p += sec[p];
-                }
-            }
+    char *p = host_gamefiles_pref;
+    int n;
+    if (*p) {
+        if (p[1] == ':' || (p[0] == '\\' && p[1] == '\\'))
+            snprintf(host_gamefiles_dir, sizeof host_gamefiles_dir, "%s", p);
+        else
+            snprintf(host_gamefiles_dir, sizeof host_gamefiles_dir, "%s%s", host_dir, p);
+    } else {
+        DWORD a;
+        snprintf(host_gamefiles_dir, sizeof host_gamefiles_dir, "%sgame files", host_dir);
+        a = GetFileAttributesA(host_gamefiles_dir);
+        if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) {
+            char old[MAX_PATH + 8];
+            snprintf(old, sizeof old, "%sgamefiles", host_dir);
+            a = GetFileAttributesA(old);
+            if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY))
+                lstrcpynA(host_gamefiles_dir, old, sizeof host_gamefiles_dir);
         }
     }
-    CloseHandle(f);
-    return found;
+    n = lstrlenA(host_gamefiles_dir);
+    while (n > 0 && (host_gamefiles_dir[n - 1] == '\\' || host_gamefiles_dir[n - 1] == '/'))
+        n--;
+    host_gamefiles_dir[n] = '\\';
+    host_gamefiles_dir[n + 1] = 0;
 }
+static char region_disc[DW2_REGIONS][MAX_PATH + 64];
+
+#include "disc_id.h"                     /* image_region: which release a disc image is */
 
 /* every .bin and .iso in a folder: a mod disc (undub*.iso) is remembered apart, a game disc by its release */
 static char mod_disc[MAX_PATH + 64];
@@ -632,23 +626,33 @@ static void read_game_pref(void)
     char path[MAX_PATH + 16], *p;
     u32 size;
     u8 *text;
-    if (GetEnvironmentVariableA("DW2_GAME", path, sizeof path)) {
+    int env = GetEnvironmentVariableA("DW2_GAME", path, sizeof path) != 0;
+    if (env)
         lstrcpynA(host_game_pref, path, sizeof host_game_pref);
-        return;
-    }
     snprintf(path, sizeof path, "%sdw2.ini", host_dir);
     text = read_file(path, &size);
     if (!text)
         return;
     text[size] = 0;                                         /* (read_file leaves room) */
-    for (p = (char *)text; *p; p++)
-        if ((p == (char *)text || p[-1] == '\n') && !strncmp(p, "game=", 5)) {
+    for (p = (char *)text; *p; p++) {
+        if (p != (char *)text && p[-1] != '\n')
+            continue;
+        if (!env && !strncmp(p, "game=", 5)) {
             int n = 0;
             for (p += 5; n < 7 && *p > ' '; p++)
                 host_game_pref[n++] = *p | 32;
             host_game_pref[n] = 0;
-            break;
+            p--;
+        } else if (!strncmp(p, "gamefiles=", 10)) {
+            int n = 0;
+            for (p += 10; n < MAX_PATH - 1 && *p && *p != '\r' && *p != '\n'; p++)
+                host_gamefiles_pref[n++] = *p;
+            while (n > 0 && host_gamefiles_pref[n - 1] == ' ')
+                n--;
+            host_gamefiles_pref[n] = 0;
+            p--;
         }
+    }
     VirtualFree(text, 0, MEM_RELEASE);
 }
 
@@ -661,6 +665,7 @@ static void find_game_files(void)
     HANDLE h;
     int k, r, n = 0;
     read_game_pref();
+    gamefiles_dir();
     if (GetEnvironmentVariableA("DW2_GAMEFILES", path, sizeof path)) {
         files_from_scan = 0;
         host_region = image_region(path);
@@ -669,14 +674,14 @@ static void find_game_files(void)
                        "sectors, or an .iso).", path);
         return;
     }
-    snprintf(path, sizeof path, "%sgamefiles\\", host_dir);
-    scan_folder(path);
-    snprintf(path, sizeof path, "%sgamefiles\\*", host_dir);
+    host_log("game files folder: %s", host_gamefiles_dir);
+    scan_folder(host_gamefiles_dir);
+    snprintf(path, sizeof path, "%s*", host_gamefiles_dir);
     h = FindFirstFileA(path, &fd);
     if (h != INVALID_HANDLE_VALUE) {
         do {
             if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != '.') {
-                snprintf(path, sizeof path, "%sgamefiles\\%s\\", host_dir, fd.cFileName);
+                snprintf(path, sizeof path, "%s%s\\", host_gamefiles_dir, fd.cFileName);
                 scan_folder(path);
             }
         } while (FindNextFileA(h, &fd));
@@ -692,11 +697,11 @@ static void find_game_files(void)
             host_region = r;
     }
     if (host_region < 0)
-        host_fatal("No game files found.\n\nPut your own copy of the game in a folder under\n%sgamefiles\\\n"
-                   "(gamefiles\\us, gamefiles\\eu, gamefiles\\jp, gamefiles\\fr or gamefiles\\de) as a disc image: the "
-                   "data track .bin (2352-byte sectors) or an .iso. Any one release is enough.", host_dir);
+        host_fatal("No game files found.\n\nPut your own copy of the game in\n%s\n(or in a folder inside it) as a "
+                   "disc image: the data track .bin (2352-byte sectors) or an .iso. Any one release is enough. The "
+                   "launcher shows what it finds, and can name another folder.", host_gamefiles_dir);
     if (lstrcmpiA(host_game_pref, "auto") && lstrcmpiA(host_game_pref, dw2_regions[host_region].key))
-        host_log("game=%s in dw2.ini: no such disc under gamefiles (found: %s)", host_game_pref, have);
+        host_log("game=%s in dw2.ini: no such disc in the game files folder (found: %s)", host_game_pref, have);
     SetEnvironmentVariableA("DW2_GAMEFILES", region_disc[host_region]);
     files_from_scan = 1;
 }
@@ -712,7 +717,7 @@ static void find_mod_files(void)
     HANDLE h;
     if (!GetEnvironmentVariableA("DW2_MODFILES", path, sizeof path)) {
         if (!mod_disc[0]) {
-            snprintf(path, sizeof path, "%sgamefiles\\*", host_dir);
+            snprintf(path, sizeof path, "%s*", host_gamefiles_dir);
             h = FindFirstFileA(path, &fd);
             if (h == INVALID_HANDLE_VALUE)
                 return;
@@ -722,11 +727,11 @@ static void find_mod_files(void)
                 HANDLE x;
                 if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !lstrcmpA(fd.cFileName, ".."))
                     continue;
-                snprintf(pat, sizeof pat, "%sgamefiles\\%s\\*.xdelta", host_dir, fd.cFileName);
+                snprintf(pat, sizeof pat, "%s%s\\*.xdelta", host_gamefiles_dir, fd.cFileName);
                 x = FindFirstFileA(pat, &xd);
                 if (x != INVALID_HANDLE_VALUE) {
                     FindClose(x);
-                    host_log("a patch is in gamefiles\\%s (%s) but not applied: make undub.iso there from it and the "
+                    host_log("a patch is in the game files folder's %s (%s) but not applied: make undub.iso there from it and the "
                              "disc image it is for with tools/pc_port/apply_xdelta.py", fd.cFileName, xd.cFileName);
                 }
             } while (FindNextFileA(h, &fd));

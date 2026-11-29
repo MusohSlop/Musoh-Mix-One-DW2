@@ -882,6 +882,28 @@ attract demo battle. What came up on the way:
     edited match in the five regions. Not checked: the stage select's cancel and mist by picture, the handover
     in exclusive full screen, a game in hand carried across (`gstatus2`), other GPUs under 4X.
 
+* *A folder to carry, and a launcher, 2026-11-29* (Daniel: a portable folder in Downloads, with a basic launcher
+  to choose the graphic and audio settings ahead of time and to select where the game files are, showing which
+  are supported or necessary; by default they are in a folder `game files` in it).
+  * `settings.c` is the launcher (`DW2 Launcher.exe`; `dw2-launcher.exe` from `build.sh`): one window, plain
+    Win32, no game data. Game files: the folder, Browse and Default, and a list of the five releases and the
+    UNDUB disc, each FOUND or not found with what it is for, and whether the port's own file for a disc found is
+    there. Graphics: renderer, resolution, frame rate, screen mode, aspect ratio, anti-aliasing, V-Sync. Sound
+    and language: text (among the releases found), voices and movies (Japanese and subtitled only with the
+    UNDUB disc and a game it serves), volume. Controls: the camera stick and its two speeds. Save, and Play
+    (saves, starts `dw2.exe`, closes; off while no release is found).
+  * It writes `dw2.ini`, the game's own file, keeping every line it does not know (the bindings). It finds the
+    discs exactly as the host does: `disc_id.h` (the host's `image_region`, moved there) and the same folders.
+  * Two settings of the host's came with it. `gamefiles=`: the folder the discs are looked for in; empty is
+    `game files` beside the program, or `gamefiles` when only that is there (`gamefiles_dir`,
+    `host_main.c`). `volume=` (`DW2_VOLUME`): 0 to 100 percent of everything the host plays (`audio.c scale`).
+  * The folder: `Downloads\Dynasty Warriors 2 PC` with the launcher, `dw2.exe`, `dw2host.dll`, the five
+    images, a `README.txt` and an empty `game files`. No disc image, no saves, no settings file.
+  * Seen (the launcher's own window captured, its controls set by messages to it): the list with all six found
+    and with none; settings saved to `dw2.ini` as chosen; Play starting the game from the folder with the
+    discs of another folder named in `gamefiles=`. Not checked: the folder dialog of Browse by hand, the
+    volume by ear, the launcher on another PC or at another display scale than 300%.
+
 * *A beep after every sound, 2026-11-29* (Daniel: a beep when moving between the modes of the main menu, and
   high-pitched sounds in battle). Not new: it came with the sound. Almost every wave of the game's banks plays
   once: its last block has the end flag without the repeat flag, where the SPU mutes the voice. The mixer

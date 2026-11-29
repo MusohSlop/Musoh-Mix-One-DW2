@@ -70,6 +70,8 @@ game has SCREEN ADJUST, which moves the picture on a television and has nothing 
 | `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
 | `fps` | `DW2_FPS` | `30`, `60` (default) or `120` pictures a second. The game always runs its 60 ticks; 120 adds a picture between two ticks (Vulkan renderer) and wants a display of 120 Hz |
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
+| `volume` | `DW2_VOLUME` | `0` to `100` (default) percent: everything the game plays. The game's own BGM and SE volumes are in its option screen |
+| `gamefiles` | | the folder your disc images are looked for in (and the folders inside it): a full path, or empty (default) for the folder `game files` beside the program (`gamefiles`, as it was first called, is taken when there is no `game files`) |
 | `antialiasing` | `DW2_AA` | `off` (default), `2x` or `4x`: the game is drawn 1.5 or 2 times as large each way and scaled down to the window, which smooths the edges (Vulkan renderer). `4x` asks four times the work of the GPU. Also Options > GRAPHICS > ANTI-ALIASING |
 | `aspect` | `DW2_ASPECT` | `4:3` (default, the PS2's), `16:9` or `21:9` (Vulkan renderer): the picture has more columns on each side and the game shows more of the scene there. Nothing is stretched: the battle HUD moves out to the corners, other 2D stays in the middle 4:3, and a 4:3 background picture has black beside it |
 | `keys`, `buttons` | | the key and the controller button of each pad button, sixteen numbers each in the order the file's comment gives (a key is its Windows virtual-key number, a controller button 0 to 17); delete the two lines for the defaults. Which command a button gives in battle is the game's own Options > CONTROLLER > EDIT |
@@ -78,6 +80,15 @@ game has SCREEN ADJUST, which moves the picture on a television and has nothing 
 | `camera_stick` | `DW2_CAMERA_STICK` | `1` (default): the right stick turns the battle camera about the player and tilts it. `0`: the PS2's camera only. Also Options > CONTROLLER > CAMERA STICK |
 | `camera_speed_x`, `camera_speed_y` | `DW2_CAMERA_SPEED_X`, `DW2_CAMERA_SPEED_Y` | how fast the right stick turns the camera sideways and tilts it: `0` (slow) to `15` (fast), `7` (default). Also the two bars on Options > CONTROLLER |
 | `window` | `DW2_WINDOW` | `window` (default). `fullscreen`: the whole screen for the game alone when the GPU driver gives it (else the driver decides how it is shown); the game leaves the screen while another program is in front. `borderless`: a window without a frame over the whole screen, which stays a window of the desktop |
+
+### The launcher
+
+`DW2 Launcher.exe` (`settings.c`; built as `dw2-launcher.exe`) is a window to set the game up before it starts. It
+shows the folder the game files are looked for in and what it finds there (the five releases and the UNDUB disc,
+each with what it is for; one release is enough), with Browse to name another folder; the picture settings, text
+and voice language, movies, volume, and the camera stick; and Play, which saves and starts `dw2.exe`. It reads and
+writes `dw2.ini`, leaving the lines it does not know as they are, and knows a disc as the host does (`disc_id.h`).
+A folder for use holds the launcher, `dw2.exe`, `dw2host.dll`, the five `dw2-*.elf` and an empty `game files`.
 
 ### Languages
 

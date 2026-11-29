@@ -51,8 +51,12 @@ static int vk_on;                        /* Vulkan shows the pictures */
 /* window: 0 a window, 1 full screen, 2 borderless; full: which of the two F11 and Alt+Enter go to */
 /* aspect: 0 the PS2's 4:3, 1 16:9, 2 21:9 (the GPU renderer's pictures get columns on each side) */
 /* aa: anti-aliasing by drawing larger: 0 off, 1 at 1.5 times the resolution each way, 2 at twice */
-static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies, cam_x, cam_y, aa; } set =
-    { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0, 7, 7, 0 };
+/* volume: everything the host plays, 0 to 100 percent (the game's own BGM and SE volumes are in its option screen) */
+static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies, cam_x, cam_y, aa,
+                volume; } set =
+    { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0, 7, 7, 0, 100 };
+extern char host_gamefiles_pref[MAX_PATH];           /* host_main.c: gamefiles= (where the discs are looked for) */
+void audio_volume(int percent);
 
 /* The scale the renderer draws at: the resolution setting, times the anti-aliasing's. The picture is scaled to
    the window with a linear filter whatever its size (vk.c show), so a picture drawn at twice the window's size
@@ -98,7 +102,7 @@ int input_setting(const char *key, const char *val);
 
 static void settings_save(void)
 {
-    char path[MAX_PATH + 16], text[4000], res[8];
+    char path[MAX_PATH + 16], text[6000], res[8];
     HANDLE f;
     DWORD wr;
     int n;
@@ -133,7 +137,12 @@ static void settings_save(void)
                  "voice=%s\r\n"
                  "; movies: subtitled takes the character movies from the undub.iso\r\n"
                  "movies=%s\r\n"
-                 "; game: the release to run when gamefiles holds several discs: auto, us, eu, jp, fr or de\r\n"
+                 "; volume: everything the game plays, 0 to 100 percent\r\n"
+                 "volume=%d\r\n"
+                 "; gamefiles: the folder your disc images are looked for in (and the folders inside it): a full path,\r\n"
+                 ";            or empty for the folder \"game files\" beside the program\r\n"
+                 "gamefiles=%s\r\n"
+                 "; game: the release to run when that folder holds several discs: auto, us, eu, jp, fr or de\r\n"
                  ";       (its text language; TEXT on the option screen's SOUND page sets it)\r\n"
                  "game=%s\r\n",
                  set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
@@ -141,7 +150,7 @@ static void settings_save(void)
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
                  set.camstick, set.cam_x, set.cam_y,
                  set.voice > 0 && set.voice < host_voice_count ? host_voice[set.voice].key : voice_pref,
-                 set.movies ? "subtitled" : "original", host_game_pref);
+                 set.movies ? "subtitled" : "original", set.volume, host_gamefiles_pref, host_game_pref);
     n += input_settings_text(text + n, (int)sizeof text - n);
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
@@ -159,6 +168,7 @@ static void setting(const char *key, const char *val)
     } else if (!strcmp(key, "fps")) set.fps = atoi(val) >= 120 ? 120 : atoi(val) >= 60 ? 60 : atoi(val) > 0 ? 30 : 60;
     else if (!strcmp(key, "vsync")) set.vsync = atoi(val) != 0;
     else if (!strcmp(key, "antialiasing")) set.aa = val[0] == '4' ? 2 : val[0] == '2' ? 1 : 0;
+    else if (!strcmp(key, "volume")) set.volume = atoi(val) < 0 ? 0 : atoi(val) > 100 ? 100 : atoi(val);
     else if (!strcmp(key, "window")) {
         set.window = (val[0] | 32) == 'f' ? 1 : (val[0] | 32) == 'b' ? 2 : 0;
         if (set.window) set.full = set.window;
@@ -180,12 +190,12 @@ static void setting(const char *key, const char *val)
 
 static void settings_load(void)
 {
-    static const char *keys[12] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick", "voice",
-                                    "movies", "camera_speed_x", "camera_speed_y", "antialiasing" };
-    static const char *envs[12] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
+    static const char *keys[13] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick", "voice",
+                                    "movies", "camera_speed_x", "camera_speed_y", "antialiasing", "volume" };
+    static const char *envs[13] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
                                     "DW2_CAMERA_STICK", "DW2_VOICE", "DW2_MOVIES", "DW2_CAMERA_SPEED_X", "DW2_CAMERA_SPEED_Y",
-                                    "DW2_AA" };
-    char path[MAX_PATH + 16], text[6000], val[64];
+                                    "DW2_AA", "DW2_VOLUME" };
+    char path[MAX_PATH + 16], text[8000], val[64];
     HANDLE f;
     DWORD n = 0;
     int i;
@@ -211,9 +221,10 @@ static void settings_load(void)
     } else {
         settings_save();
     }
-    for (i = 0; i < 12; i++)
+    for (i = 0; i < 13; i++)
         if (GetEnvironmentVariableA(envs[i], val, sizeof val))
             setting(keys[i], val);
+    audio_volume(set.volume);
     if (set.auto_scale)
         set.scale = auto_scale();
 }

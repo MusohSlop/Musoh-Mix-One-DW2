@@ -19,6 +19,8 @@ static WAVEHDR hdr[NBUF];
 static short bufs[NBUF][FRAMES * 2];
 static void (*volatile render_fn)(short *out, int frames);
 
+static void scale(short *buf, int samples);
+
 static DWORD WINAPI audio_thread(void *arg)
 {
     int i;
@@ -28,6 +30,7 @@ static DWORD WINAPI audio_thread(void *arg)
     WaitForSingleObject(start_event, INFINITE);
     for (i = 0; i < NBUF; i++) {
         CALL_IMAGE2(render_fn, bufs[i], FRAMES);
+        scale((short *)bufs[i], (int)(sizeof bufs[i] / 2));
         hdr[i].lpData = (LPSTR)bufs[i];
         hdr[i].dwBufferLength = sizeof bufs[i];
         waveOutPrepareHeader(dev, &hdr[i], sizeof hdr[i]);
@@ -39,10 +42,24 @@ static DWORD WINAPI audio_thread(void *arg)
             if (hdr[i].dwFlags & WHDR_DONE) {
                 hdr[i].dwFlags &= ~WHDR_DONE;
                 CALL_IMAGE2(render_fn, bufs[i], FRAMES);
+                scale((short *)bufs[i], (int)(sizeof bufs[i] / 2));
                 waveOutWrite(dev, &hdr[i], sizeof hdr[i]);
             }
     }
     return 0;
+}
+
+/* the volume of everything the host plays, in percent (volume= in dw2.ini; video.c) */
+static volatile int out_volume = 100;
+void audio_volume(int percent) { out_volume = percent < 0 ? 0 : percent > 100 ? 100 : percent; }
+
+static void scale(short *buf, int samples)
+{
+    int v = out_volume, i;
+    if (v >= 100)
+        return;
+    for (i = 0; i < samples; i++)
+        buf[i] = (short)(buf[i] * v / 100);
 }
 
 /* no more sound from this run (it waits for the run that takes its place: host_main.c host_restart) */
