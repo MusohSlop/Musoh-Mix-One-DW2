@@ -73,7 +73,7 @@ game has SCREEN ADJUST, which moves the picture on a television and has nothing 
 | `antialiasing` | `DW2_AA` | `off` (default), `2x` or `4x`: the game is drawn 1.5 or 2 times as large each way and scaled down to the window, which smooths the edges (Vulkan renderer). `4x` asks four times the work of the GPU. Also Options > GRAPHICS > ANTI-ALIASING |
 | `aspect` | `DW2_ASPECT` | `4:3` (default, the PS2's), `16:9` or `21:9` (Vulkan renderer): the picture has more columns on each side and the game shows more of the scene there. Nothing is stretched: the battle HUD moves out to the corners, other 2D stays in the middle 4:3, and a 4:3 background picture has black beside it |
 | `keys`, `buttons` | | the key and the controller button of each pad button, sixteen numbers each in the order the file's comment gives (a key is its Windows virtual-key number, a controller button 0 to 17); delete the two lines for the defaults. Which command a button gives in battle is the game's own Options > CONTROLLER > EDIT |
-| `voice` | `DW2_VOICE` | the disc the voices come from: `disc` (default, the game's own), another release found under `gamefiles\` (`us`, `eu`, `fr`, `de`) or `undub` (below). Also Options > SOUND > VOICE; it holds from the next scene on |
+| `voice` | `DW2_VOICE` | the disc the voices come from: `disc` (default: English, the game's own disc or, for a French or German game, an English disc found under `gamefiles\`), `us` or `eu` (that disc's), or `undub` (Japanese, below). Also Options > SOUND > VOICE; it holds from the moment the option screen is left |
 | `movies` | `DW2_MOVIES` | `original` (default) or `subtitled` (the UNDUB's character movies: Japanese sound, English subtitles). Also Options > GAME OPTIONS > MOVIES |
 | `camera_stick` | `DW2_CAMERA_STICK` | `1` (default): the right stick turns the battle camera about the player and tilts it. `0`: the PS2's camera only. Also Options > CONTROLLER > CAMERA STICK |
 | `camera_speed_x`, `camera_speed_y` | `DW2_CAMERA_SPEED_X`, `DW2_CAMERA_SPEED_Y` | how fast the right stick turns the camera sideways and tilts it: `0` (slow) to `15` (fast), `7` (default). Also the two bars on Options > CONTROLLER |
@@ -88,11 +88,13 @@ The option screen has a row for each thing there is a choice of (a row with noth
   language is that release's game in this one's place: about a second after the choice rests on a language the
   same page comes up in it, on the same row, with the settings and the game in hand as they were (not to or from
   Japanese, whose game keeps them otherwise). `game=` in `dw2.ini` keeps the choice.
-* **VOICE** (Options > SOUND): the game's own voices, or those of another disc under `gamefiles\`. The US, European, French and
-  German games can use each other's (English, French, German) and the UNDUB's Japanese; the Japanese game's sound
-  banks are laid out otherwise, so it has only its own and the others cannot use its disc. A French or German
-  game with borrowed voices misses one line of each officer's set (its own discs have an eighth the others lack).
-  Text and voices are independent: German text with French voices is `game=de`, `voice=fr`. Another voice
+* **VOICE** (Options > SOUND): ENGLISH or JAPANESE. English is the US or European disc's (the same recordings), Japanese the
+  UNDUB's (below). The French and German discs have recordings of their own, which are not offered: a French or
+  German game speaks English when a US or European disc is under `gamefiles\` too, and with its own disc's
+  voices when none is (it then misses nothing; with English voices it misses one line of each officer's set,
+  which only its own discs have). The Japanese game's sound banks are laid out otherwise, so it has only its own
+  and the others cannot use its disc. Text and voices are independent: German text with Japanese voices is
+  `game=de`, `voice=undub`. Another voice
   language holds from the moment the option screen is left.
 * **MOVIES** (Options > GAME OPTIONS): with the UNDUB applied, its subtitled character movies.
 

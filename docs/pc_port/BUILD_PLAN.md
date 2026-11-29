@@ -863,12 +863,17 @@ attract demo battle. What came up on the way:
     banks stay in sound memory from the title to the next battle, so the character select still spoke the old
     language. Leaving the option screen with another voice disc chosen loads them again (`PcOptionLeave`:
     `InitSound(0, 0, 0)`, as the game does coming back from a battle).
-  * **The voice list is as it was** (the request: English and Japanese only, the European releases having the
-    English recordings). Europe's disc has: its twelve sound tables name banks byte for byte the US disc's.
-    The French and German discs have not: 22 of 24 briefing banks, all 28 officer banks and all 8 of the other
-    voice set differ from the US disc's and from each other's, in size and in sample rate (33000 Hz on the US
-    disc, 44100 Hz on both). First seconds of one briefing bank of each, decoded, are in
-    `voice-check\` beside the project for a listen. Left to Daniel's word.
+  * **VOICE offers English and Japanese** (the request, the European releases having the English recordings).
+    Europe's disc has: its twelve sound tables name banks byte for byte the US disc's. The French and German
+    discs have not: 22 of 24 briefing banks, all 28 officer banks and all 8 of the other voice set differ from
+    the US disc's and from each other's, in size and in sample rate (33000 Hz on the US disc, 44100 Hz on
+    both); the first seconds of one briefing bank of each, decoded, went to `voice-check\` beside the project
+    for a listen. Told so, Daniel's word was "English and Japanese only". So the French and German discs lend
+    their voices to no other game (`find_languages`), and a French or German game is given an English disc's
+    voices when one is under `gamefiles\` (`host_voice_default`: what `voice=disc` and DEFAULT mean there) and
+    speaks with its own disc only when none is; its own disc is then also what the row shows beside Japanese
+    (`dw2_voice_choices`). With borrowed English voices such a game misses the one line of each officer's set
+    that only its own discs have (as before, for any borrowed voices).
   * Seen (scripted input, 16:9): the option background at the right edge and the help line edge to edge; the
     mist over the whole width through a full cycle; circle out of the character select to the mode menu; 4X in
     a battle; TEXT from ENGLISH US to FRENCH and the French SON page on the TEXT row. The eight game units

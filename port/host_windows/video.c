@@ -67,7 +67,7 @@ extern char host_game_pref[8];           /* host_main.c: game= (which release ru
 /* host_main.c: the voice discs (set.voice is a place in this list, 0 the game's own) and the releases that can run */
 typedef struct { char key[8]; int lang; char path[MAX_PATH + 64]; } voice_disc;
 extern voice_disc host_voice[6];
-extern int host_voice_count, host_text_choice, host_region;
+extern int host_voice_count, host_voice_default, host_text_choice, host_region;
 extern unsigned int host_text_have;
 int host_voice_index(const char *key);
 void host_restart(void);
@@ -127,8 +127,9 @@ static void settings_save(void)
                  "camera_stick=%d\r\n"
                  "camera_speed_x=%d\r\n"
                  "camera_speed_y=%d\r\n"
-                 "; voice: the disc the voices come from: disc (the game's own), or another release under gamefiles\r\n"
-                 ";        (us, eu, fr, de) or undub (an undub.iso there); the option screen's SOUND page lists them\r\n"
+                 "; voice: the disc the voices come from: disc (English: the game's own, or in a French or German game\r\n"
+                 ";        an English disc under gamefiles when there is one), us or eu (that disc's), or undub (the\r\n"
+                 ";        Japanese of an undub.iso there); the option screen's SOUND page has ENGLISH and JAPANESE\r\n"
                  "voice=%s\r\n"
                  "; movies: subtitled takes the character movies from the undub.iso\r\n"
                  "movies=%s\r\n"
@@ -188,6 +189,7 @@ static void settings_load(void)
     HANDLE f;
     DWORD n = 0;
     int i;
+    set.voice = host_voice_default;
     snprintf(path, sizeof path, "%sdw2.ini", host_dir);
     f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
     if (f != INVALID_HANDLE_VALUE) {
@@ -290,7 +292,7 @@ void video_set_setting(int which, int value)
         set.camstick = value != 0;
         break;
     case DW2_OPT_VOICE:
-        set.voice = value > 0 && value < host_voice_count ? value : 0;
+        set.voice = value > 0 && value < host_voice_count ? value : host_voice_default;
         snprintf(voice_pref, sizeof voice_pref, "%s", host_voice[set.voice].key);
         break;
     case DW2_OPT_TEXT:                   /* another release: for the next start (game=), which DW2_OPT_RESTART makes */

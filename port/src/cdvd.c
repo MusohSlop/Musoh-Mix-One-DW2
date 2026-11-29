@@ -687,16 +687,22 @@ static void voice_tables(voice_disc *v)
 }
 
 /* The discs whose voices can be chosen, the game's own first: each one's place in the host's list (the value of
-   DW2_OPT_VOICE) and its language. For the option screen's VOICE row. */
+   DW2_OPT_VOICE) and its language. For the option screen's VOICE row, which offers English and Japanese: a
+   French or German game's own disc is not in it (the host gives such a game an English disc's voices when it
+   finds one, and its own when not; then there is nothing to choose from here either). */
 int dw2_voice_choices(int *index, int *lang, int max)
 {
-    int k, n = 0;
+    int k, n = 0, english = 0;
     if (!nvd)
         voice_list();
-    for (k = 0; k < nvd && n < max; k++) {
+    for (k = 0; k < nvd; k++) {
         if (!vd[k].state)
             voice_tables(&vd[k]);
-        if (vd[k].state > 0) {
+        if (vd[k].state > 0 && (vd[k].lang == 1 || vd[k].lang == 2))
+            english = 1;
+    }
+    for (k = 0; k < nvd && n < max; k++) {
+        if (vd[k].state > 0 && (vd[k].lang <= 2 || (k == 0 && !english))) {
             index[n] = k;
             lang[n++] = vd[k].lang;
         }

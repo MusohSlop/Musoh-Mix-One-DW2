@@ -137,6 +137,7 @@ static void PcoDynamic(void)
                 d->text[k] = name[lang[k] > 4 ? 1 : lang[k]];
                 d->value[k] = index[k];
             }
+            d->reset = 0;               /* (DEFAULT: the host's own choice, English) */
         }
         d->count = n;
         pco_hide[r] = n < 2;

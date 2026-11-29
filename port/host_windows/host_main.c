@@ -753,13 +753,18 @@ static const char *image_name(void)
    Text: the releases that can run here (a disc found and its image beside the program); the option screen's TEXT
    row chooses among them and the program starts again with the chosen one (host_restart).
    Voices: the discs whose sound banks the running game can play. The US, European, French and German games have
-   the same banks in the same order, each disc in its own language (Europe's are the US disc's); Japan's are laid
-   out otherwise and serve only the Japanese game. A mod disc (the UNDUB: Japanese voices in the US layout) is one
-   more. One disc for each language, the game's own first. The game image reads the list from the environment
-   (dw2_host.h DW2_OPT_VOICE) and the option screen's VOICE row chooses. */
+   the same banks in the same order, each disc with its own recordings (Europe's are the US disc's); Japan's are
+   laid out otherwise and serve only the Japanese game. A mod disc (the UNDUB: Japanese voices in the US layout)
+   is one more. The choice is English or Japanese (Daniel, 2026-11-29): the French and German discs lend their
+   voices to no other game, and a French or German game speaks English when an English disc is there
+   (host_voice_default) and with its own disc's voices only when none is. One disc for each language, the game's
+   own first. The game image reads the list from the environment (dw2_host.h DW2_OPT_VOICE) and the option
+   screen's VOICE row chooses. */
 typedef struct { char key[8]; int lang; char path[MAX_PATH + 64]; } voice_disc;
 voice_disc host_voice[6];
 int host_voice_count;
+int host_voice_default;                  /* the voices when none is chosen: the game's own (0), or the English disc's
+                                            in a French or German game */
 unsigned int host_text_have;             /* bit r: release r can run */
 int host_text_choice = -1;               /* the release the TEXT row shows: the running one until another is set */
 /* files_from_scan: the disc was found under gamefiles (not named by DW2_GAMEFILES); mod_from_scan the same */
@@ -785,6 +790,8 @@ static void find_languages(void)
             host_text_have |= 1u << r;
         if ((r != 0) != family)
             continue;                                       /* (its banks are laid out for the other game) */
+        if (lang_of(r) >= 3)
+            continue;                                       /* (French, German: not offered) */
         for (i = 0; i < host_voice_count && host_voice[i].lang != lang_of(r); i++)
             ;
         if (i < host_voice_count)
@@ -804,6 +811,11 @@ static void find_languages(void)
             host_voice_count++;
         }
     }
+    host_voice_default = 0;
+    if (host_voice[0].lang >= 3)
+        for (i = host_voice_count - 1; i >= 1; i--)
+            if (host_voice[i].lang == 1)
+                host_voice_default = i;
     snprintf(val, sizeof val, "%d", host_voice_count);
     SetEnvironmentVariableA("DW2_VOICE_COUNT", val);
     for (i = 1; i < host_voice_count; i++) {
@@ -815,7 +827,7 @@ static void find_languages(void)
     }
 }
 
-/* the voice disc voice= in dw2.ini names (video.c): its place in the list, 0 (the game's own) when it is not there */
+/* the voice disc voice= in dw2.ini names (video.c): its place in the list, host_voice_default when it is not there */
 int host_voice_index(const char *key)
 {
     int i;
@@ -828,11 +840,11 @@ int host_voice_index(const char *key)
     for (i = 0; i < DW2_REGIONS; i++)
         if (!lstrcmpiA(key, dw2_regions[i].key)) {
             int k;
-            for (k = 0; k < host_voice_count; k++)
+            for (k = host_voice_default ? 1 : 0; k < host_voice_count; k++)
                 if (host_voice[k].lang == lang_of(i))
                     return k;
         }
-    return 0;
+    return host_voice_default;
 }
 
 /* ---------------------------------------------------------------- another release in this one's place
