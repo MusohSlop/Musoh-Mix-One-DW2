@@ -13,12 +13,13 @@ sh port/host_windows/build.sh /tmp/win /tmp/pc
 ```
 
 `LINKRUN` is a verified `tools/link_build.py --region us --data` run. The guest's MinGW-w64 i686 cross
-compiler builds the host. `/tmp/win` then holds the program folder:
+compiler builds the host; the Vulkan renderer also needs the guest's `libvulkan-dev` (headers) and
+`glslang-tools` (the shaders become SPIR-V arrays at build time). `/tmp/win` then holds the program folder:
 
 | File | What it is |
 |---|---|
 | `dw2.exe` | the launcher the user starts (`launcher.c`) |
-| `dw2host.dll` | the host (`host_main.c`, `linux_abi.c`, `signals.c`, `video.c`, `input.c`) |
+| `dw2host.dll` | the host (`host_main.c`, `linux_abi.c`, `signals.c`, `video.c`, `vk.c`, `input.c`, `audio.c`) |
 | `dw2.elf` | the game image |
 
 ## Run
@@ -40,6 +41,25 @@ appear there.
 | Enter / Backspace | start / select |
 | Z / C | L3 / R3 |
 | Alt+Enter or F11 | window or full screen |
+| F5 / F6 | internal resolution down / up (Vulkan renderer) |
+| F7 | frame rate: 30, 60, 120 |
+| F8 | renderer: Vulkan or software |
+| F12 | screenshot (`screenshots\`), at the internal resolution |
+
+## Picture settings
+
+`dw2.ini` beside the program holds them (it is written with the defaults at the first start); the function keys
+change them while the game runs and save them. An environment variable overrides the file.
+
+| `dw2.ini` | Variable | Values |
+|---|---|---|
+| `renderer` | `DW2_RENDERER` | `vulkan` (default): the GPU draws at the internal resolution. `software`: the software GS, the PS2's own 640x448 |
+| `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
+| `fps` | `DW2_FPS` | `30`, `60` (default) or `120` pictures a second. The game always runs its 60 ticks; 120 adds a picture between two ticks (Vulkan renderer) and wants a display of 120 Hz |
+| `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
+
+The Vulkan renderer needs a GPU with Vulkan 1.3. Without one, or with `DW2_GDI=1`, the software GS draws and the
+window is painted with GDI, as before.
 
 An XInput controller works as the first pad (with the keyboard); a second controller is the second pad.
 
@@ -55,6 +75,10 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_HOSTPROFILE=1` | samples every thread that runs image code 1000 times a second; every 10 s the ten busiest functions of each |
 | `DW2_HOSTTRACE=1` | lists the image's initialisers as they run |
 | `DW2_WATCHPAGE=hex` | reports the first write to that page and the image functions on the writer's stack |
+| `DW2_SHOTS=SEC,SEC:KEY,...` | screenshots at those seconds after the start; `SEC:KEY` sends a key instead (116-119 are F5-F8, 122 is F11) |
+| `DW2_SHOTBURST=N` | each screenshot is N pictures in a row |
+| `DW2_SHOWLOG=1` | every 300 pictures: how far apart they were shown |
+| `DW2_SHARP=1` | the window scales with hard pixels |
 
 Without a debugger these find most problems: a hang shows in the status line's stack, a slow scene in the
 profile.
@@ -103,7 +127,9 @@ the handler changes is copied back.
 (`dw2_host.h`). Port code compiled with `DW2_HOST_WINDOWS` keeps its per-thread state there instead of in ELF
 TLS.
 
-**Window, pad and sound.** `video.c` draws each frame the GS hands to `dw2_host->present`, scaled to 4:3, with
-GDI. `input.c` reads XInput and the keyboard for `dw2_host->pad`. `audio.c` plays what the port renders
+**Window, pad and sound.** `video.c` owns the window and the picture settings. `vk.c` is the Vulkan side: the
+swapchain, the pictures the software GS and the movie player hand to `dw2_host->present`, and the GPU renderer the
+port's GS draws through (`dw2_host->gpu`, see `port/src/gs_gpu.h`). The driver's calls run with the default
+floating-point modes, not the EE's. Without Vulkan `video.c` paints each frame with GDI. `input.c` reads XInput and the keyboard for `dw2_host->pad`. `audio.c` plays what the port renders
 (`dw2_host->audio_start`) with waveOut. The device is opened at start-up, because Windows creates threads for
 it.

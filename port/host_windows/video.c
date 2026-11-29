@@ -1,11 +1,21 @@
-/* port/host_windows/video.c: the game window (dw2host.dll).
+/* port/host_windows/video.c: the game window and the picture settings (dw2host.dll).
 
-   The port's GS (port/src/gs.c) hands every finished frame to dw2_host->present as RGB rows. This file keeps
-   the newest one and draws it into the window, scaled to fit with the PS2's 4:3 picture shape (black bars
-   around it), with GDI. Alt+Enter or F11 switches between a window and borderless full screen; closing the
-   window ends the program. */
+   With Vulkan (vk.c) the window shows what the GPU renderer draws at the chosen internal resolution, and the
+   finished RGB frames of the software GS and the movie player scaled to fit. Without it (no Vulkan 1.3 device, or
+   DW2_GDI set) this file keeps the newest RGB frame and draws it with GDI. Either way the picture has the PS2's
+   4:3 shape with black bars around it. Alt+Enter or F11 switches between a window and borderless full screen;
+   closing the window ends the program.
+
+   Settings: dw2.ini beside the program (written with the defaults when missing), each overridden by an
+   environment variable, and changed while the game runs with the function keys:
+     renderer=vulkan|software   DW2_RENDERER    F8   who draws: the GPU, or the software GS (the PS2's 640x448)
+     resolution=auto|1..6       DW2_RESOLUTION  F5 lower, F6 higher: the internal resolution, x 640x448
+                                                (auto: the smallest that covers the screen's height; 5 covers 4K)
+     fps=30|60|120              DW2_FPS         F7   pictures per second; the game always runs its 60 ticks
+     vsync=0|1                  DW2_VSYNC       wait for the display's refresh (off: newest picture, no tearing) */
 #include "host.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 static HWND wnd;
 static CRITICAL_SECTION frame_lock;
@@ -19,11 +29,119 @@ static WINDOWPLACEMENT windowed_place = { sizeof(WINDOWPLACEMENT) };
 volatile int video_focused;
 static int sharp = -1;                   /* DW2_SHARP=1: nearest-neighbour scaling (hard pixels) */
 
+int vk_init(HWND wnd, int scale, int vsync, int sharp);
+void vk_present_rgb(const unsigned char *rgb, int w, int h);
+void vk_resized(void);
+void vk_screenshot(void);
+void vk_set_scale(int s);
+const dw2_gpu_api *vk_gpu_api(void);
+static int vk_on;                        /* Vulkan shows the pictures */
+static struct { int renderer, scale, fps, vsync, auto_scale; } set = { 1, 0, 60, 0, 1 };
+
+static void settings_save(void)
+{
+    char path[MAX_PATH + 16], text[900], res[8];
+    HANDLE f;
+    DWORD wr;
+    int n;
+    snprintf(path, sizeof path, "%sdw2.ini", host_dir);
+    if (set.auto_scale) snprintf(res, sizeof res, "auto");
+    else snprintf(res, sizeof res, "%d", set.scale);
+    n = snprintf(text, sizeof text,
+                 "; Dynasty Warriors 2: picture settings (F5/F6 resolution, F7 frame rate, F8 renderer change them too)\r\n"
+                 "; renderer: vulkan (the GPU draws, at the internal resolution below) or software (the PS2's own 640x448)\r\n"
+                 "renderer=%s\r\n"
+                 "; resolution: 1 to 6 times 640x448, or auto (the smallest that covers the screen; 5 = 3200x2240 for 4K)\r\n"
+                 "resolution=%s\r\n"
+                 "; fps: 30, 60 or 120 pictures per second (120 adds in-between pictures; the game's speed never changes)\r\n"
+                 "fps=%d\r\n"
+                 "; vsync: 1 waits for the display's refresh\r\n"
+                 "vsync=%d\r\n",
+                 set.renderer ? "vulkan" : "software", res, set.fps, set.vsync);
+    f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    if (f != INVALID_HANDLE_VALUE) {
+        WriteFile(f, text, (DWORD)n, &wr, 0);
+        CloseHandle(f);
+    }
+}
+
+static void setting(const char *key, const char *val)
+{
+    if (!strcmp(key, "renderer")) set.renderer = (val[0] | 32) != 's';
+    else if (!strcmp(key, "resolution")) {
+        set.auto_scale = (val[0] | 32) == 'a';
+        if (!set.auto_scale) set.scale = atoi(val) < 1 ? 1 : atoi(val) > 6 ? 6 : atoi(val);
+    } else if (!strcmp(key, "fps")) set.fps = atoi(val) >= 120 ? 120 : atoi(val) >= 60 ? 60 : atoi(val) > 0 ? 30 : 60;
+    else if (!strcmp(key, "vsync")) set.vsync = atoi(val) != 0;
+}
+
+static void settings_load(void)
+{
+    static const char *keys[4] = { "renderer", "resolution", "fps", "vsync" };
+    static const char *envs[4] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC" };
+    char path[MAX_PATH + 16], text[2048], val[64];
+    HANDLE f;
+    DWORD n = 0;
+    int i, sh = GetSystemMetrics(SM_CYSCREEN);
+    snprintf(path, sizeof path, "%sdw2.ini", host_dir);
+    f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
+    if (f != INVALID_HANDLE_VALUE) {
+        char *p = text;
+        ReadFile(f, text, sizeof text - 1, &n, 0);
+        CloseHandle(f);
+        text[n] = 0;
+        while (*p) {
+            char *e = p, *eq;
+            while (*e && *e != '\n' && *e != '\r') e++;
+            if (*e) *e++ = 0;
+            eq = strchr(p, '=');
+            if (eq && *p != ';' && *p != '#') {
+                *eq = 0;
+                setting(p, eq + 1);
+            }
+            p = e;
+        }
+    } else {
+        settings_save();
+    }
+    for (i = 0; i < 4; i++)
+        if (GetEnvironmentVariableA(envs[i], val, sizeof val))
+            setting(keys[i], val);
+    if (set.auto_scale)
+        for (set.scale = 1; set.scale < 6 && 448 * set.scale < sh; set.scale++)
+            ;
+}
+
+static void title(void)
+{
+    char t[160];
+    if (vk_on && set.renderer)
+        snprintf(t, sizeof t, "Dynasty Warriors 2  -  Vulkan %dx%d (x%d)  -  %d fps", 640 * set.scale, 448 * set.scale, set.scale, set.fps);
+    else
+        snprintf(t, sizeof t, "Dynasty Warriors 2  -  software 640x448  -  %d fps", set.fps > 60 ? 60 : set.fps);
+    if (wnd)
+        SetWindowTextA(wnd, t);
+}
+
+/* dw2_gpu_api.option: the settings the port's GS reads at every frame */
+int video_option(int which)
+{
+    return which == DW2_OPT_RENDERER ? (vk_on && set.renderer) : which == DW2_OPT_FPS ? set.fps :
+           which == DW2_OPT_SCALE ? set.scale : 0;
+}
+void video_gpu_shown(void) { }
+
 void video_present(const unsigned char *rgb, int w, int h)
 {
     int i, n = w * h;
     if (w <= 0 || h <= 0)
         return;
+    if (vk_on) {                          /* the game thread (a movie) must not take a signal inside the driver */
+        sig_host_enter();
+        vk_present_rgb(rgb, w, h);
+        sig_host_leave();
+        return;
+    }
     EnterCriticalSection(&frame_lock);
     if (n > frame_cap) {
         if (frame)
@@ -49,8 +167,13 @@ static void paint(HWND hw)
 {
     PAINTSTRUCT ps;
     RECT rc;
-    HDC dc = BeginPaint(hw, &ps);
+    HDC dc;
     int cw, ch, dw, dh, dx, dy;
+    if (vk_on) {                          /* the swapchain owns the window's picture */
+        ValidateRect(hw, 0);
+        return;
+    }
+    dc = BeginPaint(hw, &ps);
     GetClientRect(hw, &rc);
     cw = rc.right - rc.left;
     ch = rc.bottom - rc.top;
@@ -106,6 +229,9 @@ static void paint(HWND hw)
    after deinterlacing, before the window's scaling) to screenshots\dw2-DATE-TIME.png beside the program. The PNG
    is uncompressed (stored deflate blocks): about 860 KB, written on the window thread. */
 #define WM_DW2_SCREENSHOT (WM_APP + 1)
+#define WM_DW2_SHOTFILE (WM_APP + 2)       /* lParam: a Vulkan screenshot's pixels to write (vk.c) */
+void vk_shot_write(void *job);
+void video_post_shot(void *job) { PostMessageA(wnd, WM_DW2_SHOTFILE, 0, (LPARAM)job); }
 
 static u32 crc_table[256];
 
@@ -218,6 +344,31 @@ void video_screenshot(void)
         PostMessageA(wnd, WM_DW2_SCREENSHOT, 0, 0);
 }
 
+/* tests: DW2_SHOTS=SEC,SEC,... takes screenshots at those seconds after the start; an entry SEC:KEY (a virtual
+   key code in decimal: 116-119 are F5-F8, 122 is F11) sends that key to the window instead */
+static DWORD WINAPI shot_thread(void *arg)
+{
+    const char *p = (const char *)arg;
+    DWORD t0 = GetTickCount();
+    while (*p) {
+        double sec = atof(p);
+        int key = 0;
+        while (*p && *p != ',' && *p != ':') p++;
+        if (*p == ':') {
+            key = atoi(p + 1);
+            while (*p && *p != ',') p++;
+        }
+        if (*p) p++;
+        while ((GetTickCount() - t0) < (DWORD)(sec * 1000.0))
+            Sleep(20);
+        if (key)
+            PostMessageA(wnd, WM_KEYDOWN, (WPARAM)key, 0);
+        else
+            video_screenshot();
+    }
+    return 0;
+}
+
 static void toggle_fullscreen(HWND hw)
 {
     DWORD style = (DWORD)GetWindowLongA(hw, GWL_STYLE);
@@ -256,16 +407,41 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
         if (wp == VK_F10)
             return 0;                      /* F10 would open the window menu */
         break;
+    case WM_SIZE:
+        if (vk_on)
+            vk_resized();
+        break;
     case WM_KEYDOWN:
         if (wp == VK_F11) {
             toggle_fullscreen(hw);
             return 0;
         }
-        if (wp == VK_F12 && !(lp & (1 << 30)))   /* not on key repeat */
-            save_screenshot();
+        if (lp & (1 << 30))                /* not on key repeat */
+            return 0;
+        if (wp == VK_F12) {
+            if (vk_on) vk_screenshot(); else save_screenshot();
+        } else if ((wp == VK_F5 || wp == VK_F6) && vk_on) {
+            set.scale += wp == VK_F6 ? 1 : -1;
+            set.scale = set.scale < 1 ? 1 : set.scale > 6 ? 6 : set.scale;
+            set.auto_scale = 0;
+            vk_set_scale(set.scale);
+            settings_save();
+            title();
+        } else if (wp == VK_F7) {
+            set.fps = set.fps == 30 ? 60 : set.fps == 60 && vk_on && set.renderer ? 120 : 30;
+            settings_save();
+            title();
+        } else if (wp == VK_F8 && vk_on) {
+            set.renderer = !set.renderer;
+            settings_save();
+            title();
+        }
         return 0;
     case WM_DW2_SCREENSHOT:
-        save_screenshot();
+        if (vk_on) vk_screenshot(); else save_screenshot();
+        return 0;
+    case WM_DW2_SHOTFILE:
+        vk_shot_write((void *)lp);
         return 0;
     case WM_SYSCHAR:
         if (wp == VK_RETURN)
@@ -304,7 +480,20 @@ void video_init(void)
     if (!wnd)
         host_fatal("cannot create the window");
     video_focused = GetForegroundWindow() == wnd;
+    settings_load();
+    if (!GetEnvironmentVariableA("DW2_GDI", 0, 0))
+        vk_on = vk_init(wnd, set.scale, set.vsync, sharp);
+    if (!vk_on)
+        host_log("video: no Vulkan renderer; the software GS draws, shown with GDI");
+    title();
+    {
+        static char shots[512];
+        if (GetEnvironmentVariableA("DW2_SHOTS", shots, sizeof shots))
+            CreateThread(0, 64 << 10, shot_thread, shots, 0, 0);
+    }
 }
+
+const dw2_gpu_api *video_gpu(void) { return vk_on ? vk_gpu_api() : 0; }
 
 void video_run(void)
 {

@@ -16,9 +16,15 @@ mkdir -p "$OUT"
 CC=i686-w64-mingw32-gcc
 CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -I$HERE -I$HERE/../include -fno-omit-frame-pointer
         -msse2 -mfpmath=sse -mincoming-stack-boundary=2 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1"
+# the GPU renderer's shaders (vk.c) as SPIR-V arrays, and the Vulkan headers apart from the guest's own C headers
+mkdir -p "$OUT/vk"
+ln -sfn /usr/include/vulkan "$OUT/vk/vulkan"
+ln -sfn /usr/include/vk_video "$OUT/vk/vk_video"
+glslangValidator -V --quiet --vn gs_vert_spv -o "$OUT/vk/gs_vert.h" "$HERE/gs.vert"
+glslangValidator -V --quiet --vn gs_frag_spv -o "$OUT/vk/gs_frag.h" "$HERE/gs.frag"
 # the DLL at a fixed high address, outside every PS2 range the host maps
-$CC $CFLAGS -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c" "$HERE/signals.c" "$HERE/linux_abi.c" \
-    "$HERE/video.c" "$HERE/input.c" "$HERE/audio.c" \
+$CC $CFLAGS -isystem "$OUT/vk" -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c" "$HERE/signals.c" "$HERE/linux_abi.c" \
+    "$HERE/video.c" "$HERE/input.c" "$HERE/audio.c" "$HERE/vk.c" \
     -Wl,--image-base,0x60000000 -Wl,--disable-dynamicbase -Wl,--out-implib,"$OUT/libdw2host.a" \
     -static-libgcc -static -lwinmm -lgdi32 -luser32
 # the launcher: an ordinary Windows program at image base 0x00100000 whose 31 MB array covers the PS2 range
@@ -41,6 +47,7 @@ print('  dw2.exe image %08x-%08x, TLS directory removed' % (lo, lo + size))
 assert lo == 0x00100000 and lo + size >= 0x02000000
 EOF
 rm -f "$OUT/libdw2host.a" "$OUT/launcher.res.o"
+rm -rf "$OUT/vk"
 cp "$LINK/dw2win.elf" "$OUT/dw2.elf"
 i686-w64-mingw32-objdump -p "$OUT/dw2host.dll" | grep 'DLL Name' | sed 's/^/  dw2host.dll needs /'
 ls -l "$OUT"

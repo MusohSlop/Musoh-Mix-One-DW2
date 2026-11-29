@@ -408,12 +408,54 @@ attract demo battle. What came up on the way:
   get a comb filter. Checked: both logos (150 frames in 4.97 s each), the opening, START skipping it; the sound
   is decoded and queued but was not listened to. `DW2_NOMOVIE=1` skips all movies.
 
+* *Vulkan renderer, internal resolution and frame rates, 2026-11-28* (Windows host; sections 6 and 7 as built so
+  far, which is less than they plan: no SDL, volk or allocator library, and the GS is still the packet interpreter).
+  * **Host** (`port/host_windows/vk.c`, `gs.vert`, `gs.frag`): Vulkan 1.3 through `vulkan-1.dll` loaded at run
+    time (dynamic rendering, dynamic depth state, dual-source blending), a swapchain on the game window, and
+    `dw2_gpu_api` (`dw2_host.h`, host API version 3): render targets, decoded textures, draws of triangles with the
+    GS's state, reads and writes of a target at the GS's resolution, showing a target. The software GS's and the
+    movie player's RGB pictures go through the same swapchain. Without a Vulkan 1.3 device (or with `DW2_GDI`) the
+    host falls back to GDI and the software GS. The build guest needs `libvulkan-dev` and `glslang-tools`
+    (`build.sh` compiles the two shaders to SPIR-V arrays).
+  * **GS** (`port/src/gs_gpu.h`, a part of `gs.c`): with the renderer chosen, primitives become triangles for the
+    host instead of being rasterised. GS memory stays the reference: textures are decoded from it as before; a
+    target the GPU drew to is read back when something reads its memory (the title's screen copies, a frame dump,
+    the software renderer taking over), and memory written under a target (an image loaded into the frame) is
+    sent up before the next draw. Which blocks belong to a target is kept exactly, because the game stores
+    textures in the unused rows of its frame buffers' last pages. The shader does the GS's wrap modes, bilinear
+    filter, TFX, fog and alpha test in the GS's integers; the 81 blend equations map to blend states with the
+    coefficient as the second colour output. `DW2_GSCENSUS=1` lists what a run of the game used (two colour
+    buffers and one depth buffer, five blend equations, no destination-alpha test, strips, lists, fans, sprites).
+  * **Resolution**: targets are 1 to 6 times the GS's size (640x448 to 3840x2688), invisible to the GS. A window
+    coordinate x is picture column x * scale + 0.5, so the first column of each of the GS's pixels is the GS's own
+    sample point and a sprite covers exactly its pixels' columns. Interlace is gone here: a buffer the game uses as
+    a field is a target of twice the rows drawn without the half-line offset, so every tick is a whole picture.
+  * **Frame rate**: the game's 60 ticks do not change. 30 shows every second picture. 120 draws a picture between
+    two ticks: the tick's primitives again with each vertex halfway from where the previous tick had it, shown at
+    the tick, and the tick's own picture half a tick later. What a run of primitives is comes from where VIF1's
+    data came from (`dw2_gs_source`: the address of the `ref` tag's block; a unit's own block is kept twice and
+    used in turn, and the twins are learned), so stage pieces and unit parts pair by name, not by guess; the 2D
+    layer pairs by kind and place within a few pixels; what has no partner is drawn where the tick has it. The
+    stage clipper's fans are paired through the corners they share with their cell, and fillers behind everything
+    cover the tick where a cut changes shape. Ticks that rewrite a texture already drawn with (the title's
+    crystals) get no in-between picture.
+  * **Settings**: `dw2.ini` beside the program (`renderer`, `resolution`, `fps`, `vsync`), `DW2_RENDERER`,
+    `DW2_RESOLUTION`, `DW2_FPS`, `DW2_VSYNC`, and F5/F6 (resolution), F7 (frame rate), F8 (renderer) while the
+    game runs. Tests: `DW2_SHOTS=SEC,SEC:KEY,...`, `DW2_SHOTBURST`, `DW2_SHOWLOG`, `DW2_GPUSTATS`,
+    `DW2_BETWEENTINT`, `DW2_DMATAGS`.
+  * Measured on the attract demo's battle (RTX 4080 SUPER): x6 at 120 holds 119.9 pictures a second with the game
+    at full speed; 60 and 30 likewise. Checked on screenshots: title and mode menu, character select, briefing,
+    the demo battle, movies; switching resolution, renderer, frame rate and full screen while it runs. 166
+    consecutive pictures at 120 compared with their neighbours show no picture with something neither neighbour
+    has. Not checked: a hand-played battle, the pause and options menus, loading screens between scenes.
+
 Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
-interpreted (speed); sound envelopes and reverb; the mode menu's GS
-load (18 face copies a frame: check it holds 60 now that the frame is drawn in the right buffer); flipped sprites
-show a column of the neighbouring texel (the left arrows of character select); the picture is still one field
-of 224 lines woven with the last (a progressive 448-line render needs the Vulkan renderer's own targets);
-Vulkan (the picture is the software GS's, shown with GDI). Headless test input: `DW2_PAD="900:start,..."`
+interpreted (speed); sound envelopes and reverb; flipped sprites
+show a column of the neighbouring texel (the left arrows of character select); the software renderer's picture is
+one field of 224 lines woven with the last, without the GS's dither (the game turns DTHE on in battle); in the
+Vulkan renderer the title's screen copies are still made at the GS's resolution (18 readbacks a frame there), and
+nothing draws at 120 between ticks whose runs have no names (effects from the frame's own packets step at 60).
+Headless test input: `DW2_PAD="900:start,..."`
 (vertical blank: button; the mode menu needs `left` before `cross`, and a script by blank count drifts with
 loading times). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
 `DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_X87`, `DW2_NANSTEP`, `DW2_VU0TEST`.

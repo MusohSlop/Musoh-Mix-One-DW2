@@ -59,6 +59,11 @@ void dw2_vif0_data(const void *qw, unsigned int count, int tte) __attribute__((w
 void dw2_vif0_data(const void *qw, unsigned int count, int tte) { (void)qw; (void)count; (void)tte; }
 void dw2_gif_data(const void *qw, unsigned int count) { (void)qw; (void)count; }
 void dw2_vif1_data(const void *qw, unsigned int count, int tte) { (void)qw; (void)count; (void)tte; }
+/* gs.c: the VIF1 data that follows comes from a `ref` tag's address (0: from the chain's own packets) */
+void dw2_gs_source(unsigned int address, unsigned int qwc) __attribute__((weak));
+void dw2_gs_source(unsigned int address, unsigned int qwc) { (void)address; (void)qwc; }
+
+static unsigned int vif1_ref;              /* the data being delivered is a ref tag's */
 
 static const void *addr(unsigned int a)
 {
@@ -69,8 +74,13 @@ static const void *addr(unsigned int a)
 
 static void deliver(int ch, unsigned int madr, unsigned int qwc)
 {
+    static unsigned int marked;
     if (!qwc)
         return;
+    if (ch == 1 && (marked || vif1_ref)) {      /* what the GS draws from here on is drawn from this data */
+        dw2_gs_source(vif1_ref ? madr & 0x01ffffffu : 0, qwc);
+        marked = vif1_ref;
+    }
     dw2_dma_qwords[ch] += qwc;
     if (ch == 2) {
         dw2_gs_path = 3;
@@ -91,17 +101,48 @@ static void run_normal(int ch)
     DW2_REG32(b + QWC) = 0;
 }
 
+/* DW2_DMATAGS=N: the tags of the VIF1 chains of three transfers from vertical blank N on, to dmatags.txt (transfer,
+   tag id, the tag's address, its address field, its quadword count) */
+static int tags_fd = -1;
+static unsigned int tags_run;
+unsigned int dw2_vblanks(void);
+int atoi(const char *s);
+int snprintf(char *out, unsigned int size, const char *format, ...);
+int open(const char *path, int flags, ...);
+long write(int fd, const void *buf, unsigned int n);
+int close(int fd);
+
 static void run_chain(int ch)
 {
     unsigned int b = base[ch], chcr = DW2_REG32(b + CHCR);
     unsigned int tadr = DW2_REG32(b + TADR), asr[2], asp = 0;
     int tte = (chcr >> 6) & 1, guard = 0;
+    if (ch == 1) {
+        static int from = -2;
+        if (from == -2) {
+            const char *e = getenv("DW2_DMATAGS");
+            from = e ? atoi(e) : -1;
+        }
+        if (from >= 0 && (int)dw2_vblanks() >= from && tags_fd != 0) {
+            if (tags_fd < 0)
+                tags_fd = open("dmatags.txt", 0x241, 0644);
+            if (++tags_run > 3) {
+                close(tags_fd);
+                tags_fd = 0;
+            }
+        }
+    }
     /* a pending QWC from MADR is sent first, as the DMAC does when STR is set with QWC != 0 */
     if (DW2_REG32(b + QWC) & 0xffff)
         run_normal(ch);
     while (guard++ < 1000000) {
         const unsigned int *tag = (const unsigned int *)addr(tadr);
         unsigned int qwc = tag[0] & 0xffff, id = (tag[0] >> 28) & 7, a = tag[1], irq = tag[0] >> 31;
+        if (ch == 1 && tags_fd > 0) {
+            char line[48];
+            int k = snprintf(line, sizeof line, "%u %x %07x %07x %u\n", tags_run, id, tadr & 0x1ffffff, a & 0x1ffffff, qwc);
+            write(tags_fd, line, (unsigned int)k);
+        }
         if (tte && ch == 1)
             dw2_vif1_data(tag, 1, 1);  /* the tag's upper 64 bits are VIF codes */
         else if (tte && ch == 0)
@@ -121,7 +162,9 @@ static void run_chain(int ch)
             break;
         case 3:  /* ref */
         case 4:  /* refs */
+            vif1_ref = 1;
             deliver(ch, a, qwc);
+            vif1_ref = 0;
             tadr += 16;
             break;
         case 5:  /* call */

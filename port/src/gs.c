@@ -1184,6 +1184,93 @@ static void gs_sync(void)
         dw2_times[3] += (unsigned int)(dw2_now_us() - t0);
 }
 
+/* DW2_GSCENSUS=1: which GS features the game uses. Every distinct combination of primitive type and attributes,
+   blend equation, tests, draw and depth buffer and texture kind is counted, and so is every distinct transfer; the
+   table goes to gscensus.txt in the current directory every 600 vertical blanks (written over). */
+static int census_on = -1;
+static struct cen { u32 k[10]; u32 n, first; } *cens;
+static int ncens;
+static void census_add(const u32 *k)
+{
+    int i;
+    if (!cens)
+        cens = dw2_big_alloc(1024 * sizeof *cens);
+    for (i = 0; i < ncens; i++)
+        if (!__builtin_memcmp(cens[i].k, k, sizeof cens[i].k)) {
+            cens[i].n++;
+            return;
+        }
+    if (ncens < 1024) {
+        __builtin_memcpy(cens[ncens].k, k, sizeof cens[ncens].k);
+        cens[ncens].n = 1;
+        cens[ncens++].first = dw2_vblanks();
+    }
+}
+
+static void census_prim(int type, u64 attr, ctx *c)
+{
+    u32 k[10];
+    k[0] = 1;
+    k[1] = (u32)type | (u32)(attr & 0x7f8);
+    k[2] = (u32)(c->alpha & 0xff) | (bits(c->alpha, 4, 2) == 2 ? bits(c->alpha, 32, 8) << 8 : 0);
+    k[3] = (u32)c->test & 0x7f00f;                                   /* without AREF */
+    k[4] = bits(c->frame, 0, 9) | bits(c->frame, 16, 6) << 9 | bits(c->frame, 24, 6) << 16;
+    k[5] = bits(c->frame, 32, 32);
+    k[6] = bits(c->zbuf, 0, 9) | bits(c->zbuf, 24, 4) << 16 | bits(c->zbuf, 32, 1) << 24;
+    k[7] = bits(attr, 4, 1) ? bits(c->tex0, 20, 6) | bits(c->tex0, 34, 3) << 8 | bits(c->tex1, 5, 4) << 12 |
+                               bits(c->clamp, 0, 4) << 16 | (u32)(tc_cur == 0) << 20 : 0xffffffffu;
+    k[8] = (u32)(gs.dthe & 1) | (u32)(gs.colclamp & 1) << 1 | (u32)(gs.pabe & 1) << 2 | (u32)(c->fba & 1) << 3 |
+           (u32)((bits(c->xyoffset, 32, 16) & 15) >= 8) << 4;
+    k[9] = 0;
+    census_add(k);
+}
+
+static void census_xfer(void)
+{
+    u32 k[10] = { 2 };
+    u32 dir = bits(gs.trxdir, 0, 2), i;
+    u32 sbp = bits(gs.bitbltbuf, 0, 14), dbp = bits(gs.bitbltbuf, 32, 14);
+    k[1] = dir;
+    k[2] = bits(gs.bitbltbuf, 24, 6) | bits(gs.bitbltbuf, 56, 6) << 8;
+    for (i = 0; i < 8; i++) {                    /* does it read or write a recent draw buffer? which */
+        if (!tc_area[i].hi || tc_frame - tc_area[i].frame > 2)
+            continue;
+        if (dir == 2 && sbp >= tc_area[i].lo && sbp < tc_area[i].hi) k[3] = tc_area[i].lo + 1;
+        if (dbp >= tc_area[i].lo && dbp < tc_area[i].hi) k[4] = tc_area[i].lo + 1;
+    }
+    if (k[3] || k[4]) {
+        k[5] = dir == 2 ? sbp : 0;
+        k[6] = dbp;
+        k[7] = 0;
+    }
+    census_add(k);
+}
+
+static void census_dump(void)
+{
+    static char *buf;
+    int fd, i, o = 0;
+    if (!cens)
+        return;
+    if (!buf)
+        buf = dw2_big_alloc(1024 * 160);
+    for (i = 0; i < ncens; i++) {
+        const u32 *k = cens[i].k;
+        if (k[0] == 1)
+            o += snprintf(buf + o, 160, "prim t%u attr %03x alpha %04x test %05x fb %x w%u psm %02x msk %08x z %x psm %x zmsk %u tex %08x misc %02x sc %08x n %u first %u\n",
+                          k[1] & 7, k[1] & 0x7f8, k[2], k[3], (k[4] & 511) * 32, (k[4] >> 9) & 63, k[4] >> 16, k[5],
+                          (k[6] & 511) * 32, (k[6] >> 16) & 15, k[6] >> 24, k[7], k[8], k[9], cens[i].n, cens[i].first);
+        else
+            o += snprintf(buf + o, 160, "xfer dir %u psm %04x srcbuf %x dstbuf %x sbp %x dbp %x wh %08x n %u first %u\n", k[1], k[2],
+                          k[3], k[4], k[5], k[6], k[7], cens[i].n, cens[i].first);
+    }
+    fd = open("gscensus.txt", 0x241, 0644);
+    if (fd >= 0) {
+        write(fd, buf, (unsigned int)o);
+        close(fd);
+    }
+}
+
 /* queue a primitive whose state is prepared; 0 if it must be drawn on the GS thread (a live texture read) */
 static int gs_submit(int type, u64 attr, ctx *c)
 {
@@ -1222,7 +1309,13 @@ static int gs_submit(int type, u64 attr, ctx *c)
     return 1;
 }
 
+#define SOURCE_MARK 0x44573247u
 static void frame_switch(u32 was, u32 now);
+static int is_shown(u32 fbp);
+static u64 disp_reg(void);
+extern volatile int dw2_gs_present_hold;
+#include "gs_gpu.h"
+
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
     u64 attr = prim_attr();
@@ -1230,6 +1323,10 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     struct vtx *v;
     ctx *c = cur_ctx();
     static const int count[8] = { 1, 2, 2, 3, 3, 3, 2, 1 };
+    if (gpu_on) {
+        gpu_vertex(x, y, z, f, kick);
+        return;
+    }
     need = count[type];
     if (gs.nv >= 3) gs.nv = 2;
     v = &gs.v[gs.nv];
@@ -1254,6 +1351,8 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
         tc_note_target(c);
         tc_prepare(c, attr);
         pst_prepare(c, attr);
+        if (census_on > 0)
+            census_prim(type, attr, c);
         if (gs_submit(type, attr, c))
             kick = 0;                        /* a raster thread draws it; the queue state below still advances */
         else
@@ -1309,11 +1408,15 @@ static void xfer_start(void)
     gs_sync();
     tc_gen++;
     tc_stats[2]++;
+    if (gpu)
+        gpu_xfer();
     u32 dir = bits(gs.trxdir, 0, 2);
     gs.xx = 0;
     gs.xy = 0;
     gs.xfer = dir == 0;
     dw2_gs_stats[1]++;
+    if (census_on > 0)
+        census_xfer();
     if (gslog_fd > 0) {                /* the GS log also lists transfers: "xfer" dir bitbltbuf trxpos trxreg */
         char line[96];
         int k = snprintf(line, sizeof line, "xfer %u %016llx %016llx %016llx\n", dir, gs.bitbltbuf, gs.trxpos,
@@ -1377,8 +1480,10 @@ static void reg_write(int r, u64 v)
         int k = snprintf(line, sizeof line, "reg %02x %016llx path %u\n", r, v, dw2_gs_path);
         write(gslog_fd, line, (unsigned int)k);
     }
+    if (r > 5 && r != 0x0a && r != 0x0c && r != 0x0d)
+        g_dirty = 1;                       /* the GPU renderer's drawing state is built again at the next vertex */
     switch (r) {
-    case 0x00: gs.prim = v; gs.nv = 0; break;
+    case 0x00: gs.prim = v; gs.nv = 0; g_dirty = g_newprim = 1; break;
     case 0x01: gs.rgbaq = v; gs.q = *(float *)&(u32){ bits(v, 32, 32) }; break;
     case 0x02: gs.st = v; break;
     case 0x03: gs.uv = v; break;
@@ -1460,6 +1565,11 @@ static void gif_qwords(const u32 *q, unsigned int n)
     unsigned int i;
     for (i = 0; i < n; i++, q += 4) {
         u64 lo = q[0] | (u64)q[1] << 32, hi = q[2] | (u64)q[3] << 32;
+        if (!gif.active && q[0] == 0 && q[2] == SOURCE_MARK) {      /* dw2_gs_source: not GIF data */
+            if (gpu_on)
+                g_source(q[3], q[1]);
+            continue;
+        }
         if (!gif.active) {
             gif.left = (int)(lo & 0x7fff);
             gif.pre = (int)((lo >> 46) & 1);
@@ -1653,15 +1763,26 @@ static void *gs_thread(void *arg)
             __sync_synchronize();
             q_tail = (t + n) & (QUEUE_QW - 1);
             vs_check();
+            if (gpu_on)
+                gpu_pending(0);
             dw2_gs_poll();                  /* frame dumps also while busy */
             continue;
         }
         vs_check();
+        if (gpu_on)
+            gpu_pending(0);
         if (++spins < SPINS) {
             __asm__ volatile("pause");
             continue;
         }
         dw2_gs_poll();
+        if (census_on > 0) {
+            static unsigned int dumped;
+            if (dw2_vblanks() / 600 != dumped) {
+                dumped = dw2_vblanks() / 600;
+                census_dump();
+            }
+        }
         if (gslog_armed && gslog_fd < 0) {
             char path[300];
             const char *dir = getenv("DW2_FRAMES"), *p2;
@@ -1679,6 +1800,7 @@ static void *gs_thread(void *arg)
 static void gs_start(void)
 {
     px_count = getenv("DW2_FRAMES") != 0;
+    census_on = getenv("DW2_GSCENSUS") != 0;
     nofog = getenv("DW2_NOFOG") != 0;
     noz = getenv("DW2_NOZ") != 0;
     notex = getenv("DW2_NOTEX") != 0;
@@ -1687,6 +1809,7 @@ static void gs_start(void)
     if (started || __sync_lock_test_and_set(&started, 1))
         return;
     make_columns();
+    gpu_start();
     queue = dw2_big_alloc(QUEUE_QW * 16);
     pthread_create(&th, 0, gs_thread, 0);
 }
@@ -1711,6 +1834,17 @@ static void enqueue(const u32 *qw, unsigned int count)
         qw += n * 4;
         count -= n;
     }
+}
+
+/* dmac.c: the VIF1 data that follows comes from this address (a ref tag: a model's, a stage piece's or a unit's own
+   block), or from the chain's own packets (0). It goes into the queue between GIF packets, in order with what VU1
+   then draws from that data; the GPU renderer names what it draws by it (gs_gpu.h, g_match). */
+void dw2_gs_source(unsigned int address, unsigned int qwc)
+{
+    u32 q[4] = { 0, qwc, SOURCE_MARK, address };
+    if (!gpu)
+        return;
+    enqueue(q, 1);
 }
 
 void dw2_gs_drain(void)
@@ -1941,6 +2075,16 @@ static void frame_out(int done_fbp, int to_file)
     char path[512];
     const char *dir;
     gs_sync();
+    if (gpu) {
+        if (!to_file)
+            gpu_mode();
+        if (gpu_on) {
+            if (to_file)
+                gpu_cpu_view();
+            else if (gpu_frame(done_fbp))
+                return;
+        }
+    }
     if (!vram)
         make_columns();
     if (!rgb)
@@ -2179,6 +2323,11 @@ static void frame_out(int done_fbp, int to_file)
                 write_png(pp, rgb, w, rows);
                 left--;
             }
+        }
+        {   /* 30 pictures a second: every second one (each still made from both fields) */
+            static unsigned int n;
+            if (gpu && gpu->option(DW2_OPT_FPS) == 30 && (++n & 1))
+                return;
         }
         dw2_host->present(rgb, w, rows);
         return;

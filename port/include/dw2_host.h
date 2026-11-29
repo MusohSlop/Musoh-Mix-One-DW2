@@ -13,7 +13,59 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 2
+#define DW2_HOST_API_VERSION 3
+
+/* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
+   itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
+   host only holds render targets (the game's frame and depth buffers at a multiple of their size, the internal
+   resolution, which the GS never needs to know), decoded textures, and draws triangles with the GS's state.
+   Coordinates are the GS's window pixels; a target of ymul 2 holds a whole picture for a buffer the game uses as
+   one field (each row of the buffer is two rows of the picture). All calls come from the GS thread. */
+typedef struct dw2_gpu_vertex {
+    float x, y, z;                  /* window pixels (after XYOFFSET); depth as a fraction of the format's range */
+    unsigned int rgba;              /* R in the low byte */
+    float s, t, q;                  /* S x width, T x height, Q; or U, V, 1 (DW2_GPU_FST) */
+    float f;                        /* fog, 0..255 */
+} dw2_gpu_vertex;
+
+enum { DW2_GPU_TME = 1, DW2_GPU_FST = 2, DW2_GPU_TFX_SHIFT = 2, DW2_GPU_TCC = 16, DW2_GPU_FGE = 32, DW2_GPU_LINEAR = 64,
+       DW2_GPU_WMS_SHIFT = 7, DW2_GPU_WMT_SHIFT = 9, DW2_GPU_ATE = 2048, DW2_GPU_ATST_SHIFT = 12,
+       DW2_GPU_FAILED = 1 << 15,    /* draw the pixels that fail the alpha test instead of those that pass */
+       DW2_GPU_FBA = 1 << 17, DW2_GPU_A16 = 1 << 18 /* the buffer keeps one alpha bit */ };
+
+typedef struct dw2_gpu_draw {
+    int target, ztarget, texture;   /* target ids; ztarget -1: no depth buffer; texture handle or -1 */
+    unsigned int flags;             /* DW2_GPU_* */
+    unsigned int blend;             /* the ALPHA register's A B C D in bits 0-7, FIX in 8-15, bit 16: blending on */
+    unsigned int depth;             /* bits 0-1 ZTST, bit 2 test on, bit 3 write */
+    unsigned int wmask;             /* channels written: 1 R, 2 G, 4 B, 8 A */
+    int sc[4];                      /* scissor x0 y0 x1 y1, inclusive */
+    int aref;
+    unsigned int fogcol;
+    int clamp[4];                   /* MINU MAXU MINV MAXV */
+    int tw, th;
+    const dw2_gpu_vertex *v;        /* triangles, three vertices each */
+    int nv;
+} dw2_gpu_draw;
+
+enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictures per second: 30, 60, 120 */,
+       DW2_OPT_SCALE = 2 /* the internal resolution, times the GS's */ };
+
+typedef struct dw2_gpu_api {
+    /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */
+    void (*target)(int id, int w, int h, int ymul, int depth);
+    /* decoded pixels (R in the low byte, the GS's alpha) into a texture: `handle`, or a free one when negative */
+    int (*texture)(int handle, int w, int h, const unsigned int *rgba);
+    void (*texture_part)(int handle, int x, int y, int w, int h, const unsigned int *rgba);
+    void (*texture_free)(int handle);
+    void (*draw)(const dw2_gpu_draw *d);
+    /* a colour target's rectangle at the GS's resolution: out of it (alpha 255 = the GS's 0x80), and into it */
+    void (*read)(int target, int x, int y, int w, int h, unsigned int *rgba);
+    void (*write)(int target, int x, int y, int w, int h, const unsigned int *rgba);
+    void (*show)(int target, int x, int y, int w, int h);   /* that rectangle of a target into the window */
+    void (*flush)(void);
+    int (*option)(int which);       /* DW2_OPT_* (the user's settings; they can change while the game runs) */
+} dw2_gpu_api;
 
 typedef struct dw2_host_api {
     unsigned int version;
@@ -27,6 +79,8 @@ typedef struct dw2_host_api {
        frames of 16-bit samples at `rate` Hz (left, right). The host's audio thread has a thread block and the
        port's floating-point modes. Called once, by the port, when the game's sound starts. */
     void (*audio_start)(int rate, void (*render)(short *out, int frames));
+    /* (version 3) the GPU renderer, or null when the host has none */
+    const dw2_gpu_api *gpu;
 } dw2_host_api;
 
 extern dw2_host_api *dw2_host;

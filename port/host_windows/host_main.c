@@ -593,6 +593,10 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
         *slot = &host_api;
     }
     video_init();
+    {
+        const dw2_gpu_api *video_gpu(void);
+        host_api.gpu = video_gpu();        /* before the image's first thread starts */
+    }
     input_init();
     audio_init();
     /* every host thread starts here, while the PE header copy at 0x00100000 is intact (map_ps2_space) */
