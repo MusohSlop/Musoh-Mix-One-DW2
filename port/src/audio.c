@@ -312,13 +312,16 @@ __attribute__((constructor(121))) static void ports_full(void)
 #define VOICES 48
 typedef struct {
     int active, port, tag, note, released;
+    int last;                             /* the block being played is the sample's last: nothing after it */
+    int rr, rexp;                         /* the envelope's release: its rate (0 to 31) and whether exponential */
+    unsigned int rwait;
     unsigned int addr, loop_addr, pos;    /* SPU byte address of the current block; 16.16 position in it */
     unsigned int step;                    /* 16.16 samples per output sample */
     adpcm st;
     short pcm[28 + 1];
     int gain_l, gain_r, vol, pan;         /* gain in 1/4096 */
     int level, kvol, vel;                 /* the bank's level in 1/4096; the channel or tag volume and the velocity */
-    int fade;                             /* release: 4096 down to 0 */
+    int fade;                             /* the envelope after key off: 0x7fff down to 0 */
     unsigned int age;
 } snd_voice;
 static snd_voice voices[VOICES];
@@ -428,7 +431,13 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
     v->tag = tag;
     v->note = note;
     v->released = 0;
-    v->fade = 4096;
+    v->last = 0;
+    v->fade = 0x7fff;
+    /* the sample's envelope (Smpl +18 ADSR1, +20 ADSR2). Every bank of the game has 80ff for the first: full
+       level at once and held; so only the second's release is played: its rate and its curve. */
+    v->rr = (int)(rd16(smpl + 20) & 31);
+    v->rexp = (int)(rd16(smpl + 20) >> 5 & 1);
+    v->rwait = 0;
     v->addr = p->bd + rd32(vagi);
     v->loop_addr = v->addr;
     v->pos = 28u << 16;                   /* decode the first block before the first sample */
@@ -591,6 +600,11 @@ static void mix_voices(int *out, int frames)
             int s;
             while (k >= 28) {             /* the next block */
                 const unsigned char *b;
+                /* The sample ended with the block just played (its end flag without the repeat flag): the SPU
+                   mutes the voice there. What follows in sound memory is not the sample's: a filler block
+                   (00 07 07 ...) that decodes to full-scale steps at half the sample's rate, and the next
+                   sample. Playing on into it, fading, put a short high beep after every sound. */
+                if (v->last) { v->active = 0; break; }
                 v->pcm[0] = v->pcm[27];
                 v->addr += 16;
                 if (v->addr + 16 > SPU_SIZE) { v->active = 0; break; }
@@ -602,7 +616,7 @@ static void mix_voices(int *out, int frames)
                     if (b[1] & 2)
                         v->addr = v->loop_addr - 16;
                     else
-                        v->released = 2;
+                        v->last = 1;
                 }
                 v->pos -= 28u << 16;
                 k = v->pos >> 16;
@@ -614,9 +628,18 @@ static void mix_voices(int *out, int frames)
                 s = v->pcm[k] + (int)(((long long)(v->pcm[k + 1] - v->pcm[k]) * frac) >> 16);
             }
             if (v->released) {
-                v->fade -= 4096 / (OUT_RATE / 50);   /* 20 ms */
-                if (v->fade <= 0) { v->active = 0; break; }
-                s = s * v->fade >> 12;
+                /* key off: the SPU's release, one step a sample at 48 kHz (the output's rate): 8 << (11 - rate)
+                   of 0x8000 a step, every 1 << (rate - 11) samples past rate 11; times the level when
+                   exponential (the banks have rates 0, 5, 7 and 11, exponential: 7 is down to a hundredth
+                   in 25 ms) */
+                if (v->rr <= 11 || !(++v->rwait & ((1u << (v->rr - 11)) - 1))) {
+                    int step = 8 << (v->rr < 11 ? 11 - v->rr : 0);
+                    if (v->rexp)
+                        step = (int)(((long long)step * v->fade) >> 15);
+                    v->fade -= step < 1 ? 1 : step;
+                }
+                if (v->fade < 16) { v->active = 0; break; }
+                s = s * v->fade >> 15;
             }
             s = s * pm >> 14;
             if (mono_out) {
@@ -879,6 +902,21 @@ void dw2_audio_render(short *out, int frames)
         }
         meter(out + done * 2, mix, n);
         done += n;
+    }
+    {   /* DW2_WAVOUT=file: what a host plays, written there as it is made (48 kHz stereo; to look at the sound) */
+        static int fd = -2;
+        if (fd == -2) {
+            const char *p = getenv("DW2_WAVOUT");
+            static const unsigned char hdr[44] = {
+                'R', 'I', 'F', 'F', 0xff, 0xff, 0xff, 0x7f, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0,
+                1, 0, 2, 0, 0x80, 0xbb, 0, 0, 0x00, 0xee, 0x02, 0, 4, 0, 16, 0,
+                'd', 'a', 't', 'a', 0xdb, 0xff, 0xff, 0x7f };
+            fd = p ? open(p, 0x241, 0644) : -1;
+            if (fd >= 0)
+                write(fd, hdr, 44);
+        }
+        if (fd >= 0)
+            write(fd, out, (unsigned int)frames * 4);
     }
 }
 

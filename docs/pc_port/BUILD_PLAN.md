@@ -882,6 +882,21 @@ attract demo battle. What came up on the way:
     edited match in the five regions. Not checked: the stage select's cancel and mist by picture, the handover
     in exclusive full screen, a game in hand carried across (`gstatus2`), other GPUs under 4X.
 
+* *A beep after every sound, 2026-11-29* (Daniel: a beep when moving between the modes of the main menu, and
+  high-pitched sounds in battle). Not new: it came with the sound. Almost every wave of the game's banks plays
+  once: its last block has the end flag without the repeat flag, where the SPU mutes the voice. The mixer
+  (`port/src/audio.c mix_voices`) took that as a key off and played on while it faded for 20 ms. What follows a
+  wave in sound memory is a filler block (`00 07 07 07 ...`, flagged end, repeat and loop start), which decodes
+  to full-scale steps at half the wave's rate and loops on itself: 8 kHz for the 16 kHz waves most effects are.
+  * Now a voice stops with its wave's last block. Key off plays the envelope's release as the SPU does, from
+    the sample's ADSR2 (`Smpl` + 20: rate and curve; the banks have rates 0, 5, 7 and 11, all exponential). The
+    rest of the envelope is not played and need not be: every sample of every bank has 80ff for ADSR1, full
+    level at once and held (`hd_adsr.py` in the session's notes listed them).
+  * Measured on the game's own output (`DW2_WAVOUT=file` writes what the host plays, 48 kHz stereo): in the
+    mode menu, a 10 to 20 ms burst at 7 to 8 kHz about 0.3 s after START and after each of five moves, at the
+    end of each cursor sound; after the change none. 25 s of a battle with attacks: none. Not checked: by ear,
+    a battle before the change, looped ambience across a key off.
+
 * *The window maximised with VSYNC on, 2026-11-29* (Daniel: a box "vulkan: made failed (-2)" on clicking the
   window's maximise button). `vkCreateSwapchainKHR` returned VK_ERROR_OUT_OF_DEVICE_MEMORY for every swapchain
   after the first whenever VSYNC was on (NVIDIA RTX 4080 SUPER, this 32-bit program, Windows 11): at any size,
