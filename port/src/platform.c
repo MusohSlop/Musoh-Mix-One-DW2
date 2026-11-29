@@ -184,6 +184,27 @@ int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void
 int pthread_sigmask(int how, const void *set, void *old);
 int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
 
+/* EE timers 0 and 1. The game starts both when its vertical-blank work starts (003_system set_main_callback: mode
+   0x83, the bus clock / 256 = 576 kHz, counting) and seeds rand() from timer 1's count where it wants chance: which
+   stage and officer the attract demo shows (get_can_use_demo), and each battle's officers' behaviour (init_comalgo,
+   load_comalgo). As plain memory the count stayed 0, so every run showed the same demo playing the same way and
+   every battle started from the same numbers. The counts follow real time now, 16 bits, while a timer's mode has
+   its count-enable bit. DW2_FIXED_SEED=1 leaves them at 0, for runs that are to repeat exactly. */
+static int timers_fixed = -1;
+static void dw2_timers_update(void)
+{
+    unsigned int count;
+    if (timers_fixed < 0)
+        timers_fixed = getenv("DW2_FIXED_SEED") != 0;
+    if (timers_fixed)
+        return;
+    count = (unsigned int)(now_us() * 576 / 1000) & 0xffffu;
+    if (DW2_REG32(0x10000010u) & 0x80u)
+        DW2_REG32(0x10000000u) = count;
+    if (DW2_REG32(0x10000810u) & 0x80u)
+        DW2_REG32(0x10000800u) = count;
+}
+
 static void *gs_clock(void *arg)
 {
     struct dw2_timespec nap = { 0, 100000 };
@@ -195,6 +216,7 @@ static void *gs_clock(void *arg)
     pthread_sigmask(0, all, 0);               /* SIG_BLOCK: interrupts belong to the game's thread */
     for (;;) {
         dw2_field_update();
+        dw2_timers_update();
         nanosleep(&nap, 0);
     }
     return 0;

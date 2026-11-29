@@ -120,6 +120,7 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_HOSTPROFILE=1` | samples every thread that runs image code 1000 times a second; every 10 s the ten busiest functions of each |
 | `DW2_HOSTTRACE=1` | lists the image's initialisers as they run |
 | `DW2_WATCHPAGE=hex` | reports the first write to that page and the image functions on the writer's stack |
+| `DW2_FIXED_SEED=1` | the PS2 timers the game seeds its chance from stay at 0: the same demo and the same battle behaviour every run (for runs that are to repeat exactly) |
 | `DW2_SHOTS=SEC,SEC:KEY,...` | screenshots at those seconds after the start; `SEC:KEY` sends a key instead (116-119 are F5-F8, 122 is F11) |
 | `DW2_SHOTBURST=N` | each screenshot is N pictures in a row |
 | `DW2_SHOWLOG=1` | every 300 pictures: how far apart they were shown |

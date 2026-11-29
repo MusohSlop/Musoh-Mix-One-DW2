@@ -743,6 +743,27 @@ attract demo battle. What came up on the way:
     12,000 files); link runs now go to `/tmp` (memory) there. `dw2.exe` is linked without a time stamp, so an
     unchanged launcher is the same file (Microsoft Defender removed a fresh one from the run folder once more).
 
+* *The attract sequence, 2026-11-29* (Daniel: the demo did "not act as usual", as if the test input were still
+  applied). No test input was: two things of the port made it look so.
+  * **The title opened on its mode menu by itself.** After the title's wait the game runs the opening
+    (`StartOpening`) and takes every result but 0 as the player's START, opening the title on the mode menu
+    (`TITLE_Main`: `state = skip != 0`). The opening is not in the PC build; its stand-in reports -1, "could not
+    start", so the three cubes came up with no button pressed, and the demo only after that menu's own wait.
+    `main()` (PC guard, the three releases' forms) now takes -1 as "nothing was shown" and goes on to what follows
+    the opening, the demo: title, PUSH START, demo, as on the PS2 less the opening itself.
+  * **The demo was always the same battle, played the same way.** The game seeds `rand()` from EE timer 1's count
+    (`0x10000800`; `set_main_callback` starts timers 0 and 1 at the bus clock / 256): for the demo's stage and
+    officer (`get_can_use_demo`) and for the officers' behaviour in every battle (`init_comalgo`, `load_comalgo`).
+    The port's EE registers are plain memory, the count stayed 0, the seed was 0 every time: Zhang Fei at Hu Lao
+    Gate in every run, and every battle of the game from the same numbers. The port's clock thread now keeps both
+    counts running with real time (`port/src/platform.c dw2_timers_update`; `DW2_FIXED_SEED=1` holds them at 0 for
+    runs that must repeat). The drive's clock (`sceCdReadClock`, the seed before the opening) is the real time
+    too, where it was all zeros.
+  * Seen: three runs with no input, pictures every eight seconds: PUSH START, then the demo with no menu
+    between, and three different demos (Zhao Yun and Zhang Fei at Ying Chuan, Xu Zhu at Hu Lao Gate). The unit
+    of `main` matches in the five regions. Not checked: the demo against the PS2's by eye, the cycle beyond the
+    first demo (the title's movie after it, the logos again).
+
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); flipped sprites

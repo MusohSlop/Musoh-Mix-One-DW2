@@ -156,7 +156,40 @@ int sceCdSync(int mode) { (void)mode; return 0; }            /* done */
 int sceCdGetError(void) { return 0; }
 int sceCdBreak(void) { return 1; }
 int sceCdSeek(unsigned int lsn) { (void)lsn; return 1; }
-int sceCdReadClock(unsigned char *clock) { int i; for (i = 0; i < 8; i++) clock[i] = 0; clock[0] = 1; return 1; }
+/* The drive's clock: status, second, minute, hour, a pad byte, day, month, year, each in BCD, Japanese time as
+   the PS2 keeps it. The game seeds rand() from it before the attract opening (StartOpening). */
+struct dw2_ts { long tv_sec, tv_nsec; };
+int clock_gettime(int clock, struct dw2_ts *ts);
+int sceCdReadClock(unsigned char *clock)
+{
+    struct dw2_ts ts = { 0, 0 };
+    long long t, days;
+    unsigned int z, era, doe, yoe, doy, mp, d, m, y, sod;
+#define BCD(v) (unsigned char)((((v) / 10) << 4) | ((v) % 10))
+    clock_gettime(0, &ts);                              /* CLOCK_REALTIME */
+    t = (long long)ts.tv_sec + 9 * 3600;
+    days = t / 86400;
+    sod = (unsigned int)(t % 86400);
+    z = (unsigned int)days + 719468u;                   /* days to a civil date */
+    era = z / 146097u;
+    doe = z - era * 146097u;
+    yoe = (doe - doe / 1460u + doe / 36524u - doe / 146096u) / 365u;
+    doy = doe - (365u * yoe + yoe / 4u - yoe / 100u);
+    mp = (5u * doy + 2u) / 153u;
+    d = doy - (153u * mp + 2u) / 5u + 1u;
+    m = mp < 10u ? mp + 3u : mp - 9u;
+    y = yoe + era * 400u + (m <= 2u);
+    clock[0] = 0;
+    clock[1] = BCD(sod % 60u);
+    clock[2] = BCD(sod / 60u % 60u);
+    clock[3] = BCD(sod / 3600u);
+    clock[4] = 0;
+    clock[5] = BCD(d);
+    clock[6] = BCD(m);
+    clock[7] = BCD(y % 100u);
+#undef BCD
+    return 1;
+}
 
 void dw2_voice_poll(void);
 
