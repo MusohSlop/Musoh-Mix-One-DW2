@@ -366,11 +366,44 @@ attract demo battle. What came up on the way:
   interpreted: DRAW_POLY batches that overlap their output (5%), `Stage_base_code1`/`2` (the clipping shaders)
   and the C++ scene engines (`DW2_VUSTATS`).
 
+* *Parity pass, 2026-11-28* (against what the PS2 shows; found on screenshots from play on Windows):
+  * *Order of DMA starts* (`dmac.c dw2_dma_order`, `gslib.c`). `main_callback` sends the draw environment (the
+    turn to the other buffer and its clear, `sceGsPutDrawEnv`) and then the scene (`sceDmaSend`). The DMA thread
+    numbered a start when it noticed it, so the scene usually ran first: drawn into the buffer just put on
+    display, the turn and clear after it. Now the frame is drawn into the back buffer and shown at the next
+    blank; pictures reach the window evenly (600 in 10 s in a battle, none repeated; they came 6 to 12 ms after
+    a blank, two in one field time and none in the next several times a second, which flickered); and the
+    title's crystals, which copy the buffer being drawn, are translucent with their mode labels.
+  * *64-bit returns through `int`* (`passthrough.c init_model_texture`, `pc_link.py PORT_RETURNS`). The game's
+    `int init_model_texture` returns `load_tim`'s TEX0; on the EE that is the whole register, on i386 half of it:
+    no texture height, no CLUT. Weapons, horses and the options model drew nothing. `abi_report.json` lists
+    every such pair (kind `ret`, definition narrower than the caller reads); this was the only one that loses
+    bits.
+  * *VU flag latency* (`vu.c flags_note`/`flags_read`). MAC and status flags arrive four pairs after their
+    instruction. `DRAW_POLY_NW` (weapons, rigid models) and `DRAW_ARROW` test a compare with an `fmand` four
+    pairs later, past other arithmetic; reading the newest result's flags clipped every weapon vertex. Every
+    flag read in the game's programs is exactly four pairs after its instruction; no `fcand` is within three
+    pairs of a `clipw`, so clip flags stay immediate.
+  * *Exact flat triangles* (`gs.c draw_triangle`). Depth, colour, alpha, fog and texture coordinates are stepped
+    from the first vertex by differences. 2D art is layered at one depth with a greater-or-equal test; weights
+    summing to a hair under 1 dropped scattered pixels (menu highlight bars, text over its shadow) and made a
+    flat 0x80 alpha 0x7f.
+  * *Deinterlacing* (`gs.c frame_out`). The two newest fields are woven; what changed since the previous field
+    of either parity, and around it, gets a vertical 1 2 1 filter. A still picture is the exact weave in every
+    field (checked with `DW2_PRESENTDUMP`: the title's copyright line is identical in every picture).
+    `DW2_DEINTERLACE=blend|weave|adaptive`, `DW2_BOB=1`.
+  * Diagnostics added: `DW2_UNITLOG` (display slots, a weapon packet), `DW2_PRESENTLOG`, `DW2_PRESENTDUMP`,
+    `DW2_TIMELINE` (blanks against buffer turns), `DW2_VRAMDUMP=low,high` (a whole TEX0 with its CLUT), the GS
+    log with texture coordinates and TEX1, `DW2_VU1DUMP` with the program's output.
+
 Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
-interpreted (speed); sound envelopes and reverb; movies (`koeiPlayMovie` returns at once); the title's crystals
-draw without their mode labels; the mode menu runs below 60 frames a second (the GS takes longer than a field for
-its 18 face copies); Vulkan (the picture is the software GS's, shown with GDI). Headless test input: `DW2_PAD="900:start,..."` (vertical
-blank: button). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
+interpreted (speed); sound envelopes and reverb; movies (`koeiPlayMovie` returns at once); the mode menu's GS
+load (18 face copies a frame: check it holds 60 now that the frame is drawn in the right buffer); flipped sprites
+show a column of the neighbouring texel (the left arrows of character select); the picture is still one field
+of 224 lines woven with the last (a progressive 448-line render needs the Vulkan renderer's own targets);
+Vulkan (the picture is the software GS's, shown with GDI). Headless test input: `DW2_PAD="900:start,..."`
+(vertical blank: button; the mode menu needs `left` before `cross`, and a script by blank count drifts with
+loading times). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
 `DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_X87`, `DW2_NANSTEP`, `DW2_VU0TEST`.
 
 ### Phase 6. Sound and movies
