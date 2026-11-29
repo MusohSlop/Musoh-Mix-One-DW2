@@ -13,11 +13,13 @@
                    SCREEN MODE   WINDOW  FULL SCREEN  BORDERLESS  DW2_OPT_WINDOW
                    VSYNC         OFF  ON                          DW2_OPT_VSYNC
                    ASPECT RATIO  4:3  16:9  21:9                  DW2_OPT_ASPECT
+                   ANTI-ALIASING OFF  2X  4X                      DW2_OPT_AA
                    DEFAULT, EXIT (as GAME OPTIONS has them)
      GAME OPTIONS  MOVIES        ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (only with a mod disc: DW2_OPT_MOD)
      CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
                    CAMERA SPEED X, CAMERA SPEED Y   a bar each, as the volumes have   DW2_OPT_CAMSPEED_X, _Y
-     SOUND         TEXT          the releases that can run        DW2_OPT_TEXT    (the game starts again with it)
+     SOUND         TEXT          the releases that can run        DW2_OPT_TEXT    (that release's game takes this
+                                                                                   one's place: PcoCarryOn)
                    VOICE         the discs that can lend voices   DW2_OPT_VOICE   (dw2_voice_choices)
 
    A page's own rows from the place of insertion on (its DEFAULT and EXIT) move down below them. The settings
@@ -25,14 +27,14 @@
    memory card saves), only while its page is on the screen, with what gstatus held there put back after; it
    follows the host every frame (the host's function keys change the settings too).
 
-   Texts: a text of the table is omenu[n] with message id 97 + n; row i here has the label 77 + 8 i and the
-   choices after it (047_option.h OC_LISTS). The message pool has about a hundred glyphs to spare, so a page's
+   Texts: a text of the table is omenu[n] with message id 97 + n; row i here has the label 77 + 7 i and the
+   choices after it, six at most (PCO_STRIDE; 047_option.h OC_LISTS). The message pool has about a hundred glyphs to spare, so a page's
    labels have glyphs only while the page is on the screen, and of a row's choices only the one it shows. */
 #ifndef PC_OPTION_ROWS_H
 #define PC_OPTION_ROWS_H
 #include "dw2_host.h"
 
-enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 7,
+enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 6, PCO_STRIDE = 7 /* a row's texts: its label and its choices */,
        PCO_GRAPHICS = 6 /* the page of the display rows: SCREEN ADJUST's in the PS2 game */,
        PCO_DYN_TEXT = 1, PCO_DYN_VOICE = 2 /* PcoRow.dyn: the choices are found when the screen opens */ };
 
@@ -56,9 +58,9 @@ static PcoRow pco_row[] = {
       DW2_OPT_MOVIES, 0, 2, { "ORIGINAL", "SUBTITLED" }, { 0, 1 }, DW2_OPT_MOD },
     { 2, "CAMERA STICK", "Turn the camera control of the right analog stick On/Off using the directional button.",
       DW2_OPT_CAMSTICK, 1, 2, { "OFF", "ON" }, { 0, 1 } },
-    { 3, "TEXT", "Select the language of the text using the directional button. The game starts again with it when you leave the options.",
+    { 3, "TEXT", "Select the language of the text using the directional button.",
       DW2_OPT_TEXT, 0, 0, { 0 }, { 0 }, 0, PCO_DYN_TEXT },
-    { 3, "VOICE", "Select the language of the voices using the directional button. It changes with the next scene.",
+    { 3, "VOICE", "Select the language of the voices using the directional button.",
       DW2_OPT_VOICE, 0, 0, { 0 }, { 0 }, 0, PCO_DYN_VOICE },
     { PCO_GRAPHICS, "RESOLUTION", "Select the resolution the game is drawn at using the directional button.", DW2_OPT_SCALE, 0, 6,
 #if DW2_REGION >= DW2_REGION_EU      /* a PAL release's picture has 512 lines */
@@ -80,14 +82,16 @@ static PcoRow pco_row[] = {
       { "OFF", "ON" }, { 0, 1 } },
     { PCO_GRAPHICS, "ASPECT RATIO", "Select the shape of the picture using the directional button. The wide ones show more at the sides.",
       DW2_OPT_ASPECT, 0, 3, { "4:3", "16:9", "21:9" }, { 0, 1, 2 } },
-    /* (rows with a label and no choice texts go last: a row's texts are numbered 77 + 8 x its place here, and the
+    { PCO_GRAPHICS, "ANTI-ALIASING", "Select how much the edges are smoothed using the directional button. The game is drawn larger and scaled down.",
+      DW2_OPT_AA, 0, 3, { "OFF", "2X", "4X" }, { 0, 1, 2 } },
+    /* (rows with a label and no choice texts go last: a row's texts are numbered 77 + 7 x its place here, and the
        message lists end at OC_LISTS) */
     { 2, "CAMERA SPEED X", "Adjust how fast the right analog stick turns the camera sideways using the directional button.",
       DW2_OPT_CAMSPEED_X, 7, 16, { 0 }, { 0 }, 0, 0, 1 },
     { 2, "CAMERA SPEED Y", "Adjust how fast the right analog stick tilts the camera up and down using the directional button.",
       DW2_OPT_CAMSPEED_Y, 7, 16, { 0 }, { 0 }, 0, 0, 2 },
 };
-typedef char pco_texts_fit[PCO_TEXT + 8 * (int)(sizeof pco_row / sizeof pco_row[0] - 1) + 97 < OC_LISTS ? 1 : -1];
+typedef char pco_texts_fit[PCO_TEXT + PCO_STRIDE * (int)(sizeof pco_row / sizeof pco_row[0] - 1) + 97 < OC_LISTS ? 1 : -1];
 #define PCO_ROWS ((int)(sizeof pco_row / sizeof pco_row[0]))
 /* where a page's rows go in (before its DEFAULT), by page */
 static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, 0, -1 };
@@ -180,8 +184,8 @@ static int pco_plain = -1;          /* the page that is shown as the PS2 has it 
 static __inline__ int *PcoValue(int r) { return (int *)&gstatus + pco_row[r].page * 8 + pco_slot[r]; }
 static __inline__ OptionMessageList *PcoList(int id) { return (OptionMessageList *)(ocp + OC_OFS(0x38eec + OC_GROW)) + id; }
 static __inline__ u8 *PcoPacket(int frame, int index) { return ocp + 0x140 + frame * OC_FRAME_SIZE + index * 0x90; }
-static __inline__ int PcoLabelText(int r) { return PCO_TEXT + 8 * r; }
-static __inline__ int PcoChoiceText(int r, int k) { return PCO_TEXT + 8 * r + 1 + k; }
+static __inline__ int PcoLabelText(int r) { return PCO_TEXT + PCO_STRIDE * r; }
+static __inline__ int PcoChoiceText(int r, int k) { return PCO_TEXT + PCO_STRIDE * r + 1 + k; }
 
 static int PcoHost(void)
 {
@@ -298,11 +302,15 @@ static void PcoGraphicsPage(void)
 }
 
 /* OptionInit, before it makes the table's texts: put the rows into the table (once: it is the image's data) */
+extern int dw2_voice_src;
+static int pco_voice_was;
+
 void PcOptionSetup(void)
 {
     int r, k, page;
     pco_on = 0;
     pco_default = -1;
+    pco_voice_was = dw2_voice_src;
     for (r = 0; r < PCO_ROWS; r++) {
         pco_shown[r] = pco_built[r] = pco_copy[r][0] = pco_copy[r][1] = pco_slot[r] = -1;
         pco_label[r] = 0;
@@ -400,12 +408,91 @@ void PcOptionBuilt(void)
 {
 }
 
+/* Another text language is another release's game (its own program and disc). The host starts it in this one's
+   place and it opens here, on this row (PcOptionResume), with the settings and the game in hand of this one:
+   gstatus, with the rows of the port taken out of it again, and gstatus2 (the same in the US, European, French
+   and German games; Japan's are its own, so going to and from Japanese carries neither). */
+extern unsigned char pco_gstatus2[] __asm__("gstatus2") __attribute__((weak));
+extern int dw2_pc_resume(void), dw2_pc_carry(int op, int slot, void *data, int size);
+static int pco_resume;              /* frames until the run before is told that this screen is up */
+
+static void PcoCarryOn(void)
+{
+    int r;
+    for (r = 0; r < PCO_ROWS; r++)
+        if (pco_slot[r] >= 0 && pco_active[pco_row[r].page] && pco_row[r].count) {
+            *PcoValue(r) = pco_kept[r];
+            pco_shown[r] = -1;
+        }
+    dw2_pc_carry(0, 0, &gstatus, 2024 * 4);
+#if DW2_REGION >= DW2_REGION_US
+    if (pco_gstatus2)
+        dw2_pc_carry(0, 1, pco_gstatus2, 38412 * 4);
+#endif
+    dw2_host->set_setting(DW2_OPT_RESTART, 1);      /* (comes back only if the host could not start it) */
+}
+
+/* OptionInit: a run that carries on opens on the TEXT row of its page, as the game itself comes back to a page
+   from OPENING EDIT */
+void PcOptionResume(void)
+{
+    int r;
+    if (!pco_on || !dw2_pc_resume())
+        return;
+    pco_resume = 8;
+    for (r = 0; r < PCO_ROWS; r++)
+        if (pco_row[r].dyn == PCO_DYN_TEXT && pco_slot[r] >= 0) {
+            OC(int, 0x38d80) = pco_row[r].page;
+            OC(int, OC_PAGE) = pco_row[r].page;
+            OC(int, 0x38d78) = pco_row[r].page;
+            OC(int, OC_TIP) = pco_slot[r];
+        }
+}
+
 /* OptionLoop, every frame before the page is drawn */
+extern void dw2_gpu_wide_mark(const void *at, unsigned int size, int side);
+extern int dw2_pc_wide(void);
+#ifndef OC_PREV_PAGE
+#define OC_PREV_PAGE 0x38da8
+#endif
+#ifndef OC_PREV_TIP
+#define OC_PREV_TIP 0x38dac            /* (as OptionAdviceOnOff.c has it) the help line that is running */
+#endif
 void PcOptionFrame(int frame)
 {
     int r, page;
+    static int wide_was;
     if (!pco_on)
         return;
+    /* A wide picture: the page's background picture (image 0: 640 wide, fading out to the left over the colour
+       that fills the whole width) stands at the picture's right edge, not in the middle with its right edge cut
+       off short of it. And the help line starts again when the width changes, to run across the new one. */
+    if (PcoList(0)->head) {
+        dw2_gpu_wide_mark(PcoPacket(0, PcoList(0)->head->packet), 0x90, 1);
+        dw2_gpu_wide_mark(PcoPacket(1, PcoList(0)->head->packet), 0x90, 1);
+    }
+    if (pco_resume && !--pco_resume)
+        dw2_host->set_setting(DW2_OPT_RESUME, 0);
+    if (PcoHost() && dw2_host->version >= 9) {
+        /* another text language, and the choice has rested on it a moment (going through the list starts
+           nothing): that release's game in this one's place */
+        static int waited, failed = -1;
+        int want = dw2_host->setting(DW2_OPT_TEXT);
+        if (want == DW2_REGION || want == failed) {
+            waited = 0;
+            if (want == DW2_REGION)
+                failed = -1;
+        } else if (++waited >= 45 && !pco_resume) {
+            waited = 0;
+            failed = want;
+            PcoCarryOn();
+        }
+    }
+    if (dw2_pc_wide() != wide_was) {
+        wide_was = dw2_pc_wide();
+        OC(int, OC_PREV_PAGE) = 8;
+        OC(int, OC_PREV_TIP) = -1;
+    }
     for (r = 0; r < PCO_ROWS; r++) {
         if (pco_copy[r][0] >= 0 && pco_copy[r][0] != frame && pco_built[r] >= 0) {
             PcoCopy(PcoChoiceText(r, pco_built[r]), pco_copy[r][0], frame);
@@ -471,10 +558,21 @@ void PcOptionFrame(int frame)
 }
 
 /* OptionEnd: the option screen is left. Another text language was chosen: the host starts that release's game. */
+extern int dw2_voice_src;           /* port/src/cdvd.c: the disc the voices come from now */
+extern int InitSound(int stage, int player, int mode);
+static int pco_voice_was;           /* ... and when the option screen opened (PcOptionSetup) */
+
 void PcOptionLeave(void)
 {
     if (PcoHost() && dw2_host->version >= 7)
         dw2_host->set_setting(DW2_OPT_RESTART, 1);
+    /* Other voices were chosen: the sound tables are that disc's by now (cdvd.c dw2_voice_poll), but the menus'
+       banks in sound memory are still the ones loaded with the title. Load them again, as the game does when it
+       comes back to the title from a battle, so the next voice heard is already the chosen one. */
+    if (dw2_voice_src != pco_voice_was) {
+        pco_voice_was = dw2_voice_src;
+        InitSound(0, 0, 0);
+    }
 }
 
 /* OptionEditLoop, around the game's EDIT screen (CONTROLLER > EDIT). That screen leaves the page's rows
@@ -524,8 +622,8 @@ int PcOptionPageShift(int page)
 /* OCommandKageMake: the page a text number is a label of these rows on, or -1 */
 int PcOptionRowPage(int n)
 {
-    int r = (n - PCO_TEXT) / 8;
-    if (!pco_on || n < PCO_TEXT || (n - PCO_TEXT) % 8 || r >= PCO_ROWS || pco_slot[r] < 0)
+    int r = (n - PCO_TEXT) / PCO_STRIDE;
+    if (!pco_on || n < PCO_TEXT || (n - PCO_TEXT) % PCO_STRIDE || r >= PCO_ROWS || pco_slot[r] < 0)
         return -1;
     return pco_row[r].page;
 }

@@ -13,6 +13,7 @@
                                                 (auto: the smallest that covers the screen's height; 5 covers 4K)
      fps=30|60|120              DW2_FPS         F7   pictures per second; the game always runs its 60 ticks
      vsync=0|1                  DW2_VSYNC       wait for the display's refresh (off: newest picture, no tearing)
+     antialiasing=off|2x|4x     DW2_AA          draw 1.5 or 2 times as large each way and scale down (draw_scale)
      window=window|fullscreen|borderless  DW2_WINDOW  F11 or Alt+Enter: a window, or the whole screen (fullscreen
                                                 takes the screen for the game alone when the GPU driver can,
                                                 borderless is a window without a frame over it)
@@ -49,8 +50,18 @@ const dw2_gpu_api *vk_gpu_api(void);
 static int vk_on;                        /* Vulkan shows the pictures */
 /* window: 0 a window, 1 full screen, 2 borderless; full: which of the two F11 and Alt+Enter go to */
 /* aspect: 0 the PS2's 4:3, 1 16:9, 2 21:9 (the GPU renderer's pictures get columns on each side) */
-static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies, cam_x, cam_y; } set =
-    { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0, 7, 7 };
+/* aa: anti-aliasing by drawing larger: 0 off, 1 at 1.5 times the resolution each way, 2 at twice */
+static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies, cam_x, cam_y, aa; } set =
+    { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0, 7, 7, 0 };
+
+/* The scale the renderer draws at: the resolution setting, times the anti-aliasing's. The picture is scaled to
+   the window with a linear filter whatever its size (vk.c show), so a picture drawn at twice the window's size
+   comes out as the average of four samples for each of the window's pixels. */
+static int draw_scale(void)
+{
+    int s = set.aa == 2 ? set.scale * 2 : set.aa == 1 ? (set.scale * 3 + 1) / 2 : set.scale;
+    return s > 12 ? 12 : s;
+}
 int host_mod_present;                    /* host_main.c: a mod disc is there (an undub.iso under gamefiles) */
 extern char host_game_pref[8];           /* host_main.c: game= (which release runs when several discs are there) */
 /* host_main.c: the voice discs (set.voice is a place in this list, 0 the game's own) and the releases that can run */
@@ -64,6 +75,14 @@ static char voice_pref[8] = "disc";      /* voice= as dw2.ini has it, until the 
 static const int wide_pad[3] = { 0, 107, 240 };    /* 640 + 2 x pad columns: 854 (16:9) and 1120 (21:9) at 448 rows of 4:3 */
 static const char *const aspect_name[3] = { "4:3", "16:9", "21:9" };
 #define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
+#define WM_DW2_SHOW (WM_APP + 4)           /* a run that carries on for another: its window, now (video_show_window) */
+extern int host_resume;                    /* host_main.c: this run carries on for the run before */
+extern HWND host_resume_window;
+void host_resume_done(void);
+static int resume_show = SW_SHOW;
+
+HWND video_window(void) { return wnd; }
+void video_show_window(void) { if (wnd) PostMessageA(wnd, WM_DW2_SHOW, 0, 0); }
 
 static int auto_scale(void)
 {
@@ -96,6 +115,9 @@ static void settings_save(void)
                  "fps=%d\r\n"
                  "; vsync: 1 waits for the display's refresh\r\n"
                  "vsync=%d\r\n"
+                 "; antialiasing: off, 2x or 4x (the picture is drawn 1.5 or 2 times as large each way and scaled\r\n"
+                 ";               down, which smooths the edges; 4x asks four times the work of the GPU)\r\n"
+                 "antialiasing=%s\r\n"
                  "; window: window, fullscreen (the screen for the game alone) or borderless (a frameless window over it)\r\n"
                  "window=%s\r\n"
                  "; aspect: 4:3 (the PS2's), 16:9 or 21:9 (more of the scene at the sides; vulkan renderer)\r\n"
@@ -114,6 +136,7 @@ static void settings_save(void)
                  ";       (its text language; TEXT on the option screen's SOUND page sets it)\r\n"
                  "game=%s\r\n",
                  set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
+                 set.aa == 2 ? "4x" : set.aa == 1 ? "2x" : "off",
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
                  set.camstick, set.cam_x, set.cam_y,
                  set.voice > 0 && set.voice < host_voice_count ? host_voice[set.voice].key : voice_pref,
@@ -134,6 +157,7 @@ static void setting(const char *key, const char *val)
         if (!set.auto_scale) set.scale = atoi(val) < 1 ? 1 : atoi(val) > 6 ? 6 : atoi(val);
     } else if (!strcmp(key, "fps")) set.fps = atoi(val) >= 120 ? 120 : atoi(val) >= 60 ? 60 : atoi(val) > 0 ? 30 : 60;
     else if (!strcmp(key, "vsync")) set.vsync = atoi(val) != 0;
+    else if (!strcmp(key, "antialiasing")) set.aa = val[0] == '4' ? 2 : val[0] == '2' ? 1 : 0;
     else if (!strcmp(key, "window")) {
         set.window = (val[0] | 32) == 'f' ? 1 : (val[0] | 32) == 'b' ? 2 : 0;
         if (set.window) set.full = set.window;
@@ -155,10 +179,11 @@ static void setting(const char *key, const char *val)
 
 static void settings_load(void)
 {
-    static const char *keys[11] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick", "voice",
-                                    "movies", "camera_speed_x", "camera_speed_y" };
-    static const char *envs[11] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
-                                    "DW2_CAMERA_STICK", "DW2_VOICE", "DW2_MOVIES", "DW2_CAMERA_SPEED_X", "DW2_CAMERA_SPEED_Y" };
+    static const char *keys[12] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick", "voice",
+                                    "movies", "camera_speed_x", "camera_speed_y", "antialiasing" };
+    static const char *envs[12] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
+                                    "DW2_CAMERA_STICK", "DW2_VOICE", "DW2_MOVIES", "DW2_CAMERA_SPEED_X", "DW2_CAMERA_SPEED_Y",
+                                    "DW2_AA" };
     char path[MAX_PATH + 16], text[6000], val[64];
     HANDLE f;
     DWORD n = 0;
@@ -184,7 +209,7 @@ static void settings_load(void)
     } else {
         settings_save();
     }
-    for (i = 0; i < 11; i++)
+    for (i = 0; i < 12; i++)
         if (GetEnvironmentVariableA(envs[i], val, sizeof val))
             setting(keys[i], val);
     if (set.auto_scale)
@@ -199,7 +224,8 @@ static void title(void)
     int pal = host_pal, lines = host_region >= 2 ? 512 : 448;
     int fps = pal ? set.fps * 5 / 6 : set.fps;      /* the setting counts in ticks: a PAL release has 50 a second */
     if (vk_on && set.renderer)
-        snprintf(t, sizeof t, "Dynasty Warriors 2  -  Vulkan %dx%d (x%d)  -  %d fps", 640 * set.scale, lines * set.scale, set.scale, fps);
+        snprintf(t, sizeof t, "Dynasty Warriors 2  -  Vulkan %dx%d (x%d)%s  -  %d fps", 640 * set.scale, lines * set.scale, set.scale,
+                 set.aa == 2 ? ", 4x AA" : set.aa == 1 ? ", 2x AA" : "", fps);
     else
         snprintf(t, sizeof t, "Dynasty Warriors 2  -  software 640x%d  -  %d fps", lines, pal ? (fps > 50 ? 50 : fps) : (fps > 60 ? 60 : fps));
     if (wnd)
@@ -225,6 +251,7 @@ int video_setting(int which)
            which == DW2_OPT_TEXT_HAVE ? (int)host_text_have :
            which == DW2_OPT_MOVIES ? (host_mod_present && set.movies) : which == DW2_OPT_CAMSTICK ? set.camstick :
            which == DW2_OPT_CAMSPEED_X ? set.cam_x : which == DW2_OPT_CAMSPEED_Y ? set.cam_y :
+           which == DW2_OPT_AA ? (vk_on ? set.aa : 0) : which == DW2_OPT_RESUME ? host_resume :
            which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 2 : 0) :
            which == DW2_OPT_WINDOW ? set.window : which == DW2_OPT_VSYNC ? set.vsync :
            which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on && set.renderer ? 120 : 60) :
@@ -249,6 +276,10 @@ void video_set_setting(int which, int value)
     case DW2_OPT_VSYNC:
         set.vsync = value != 0;
         break;
+    case DW2_OPT_AA:
+        if (!vk_on) return;
+        set.aa = value < 0 ? 0 : value > 2 ? 2 : value;
+        break;
     case DW2_OPT_CAMSPEED_X:
         set.cam_x = value < 0 ? 0 : value > 15 ? 15 : value;
         break;
@@ -271,9 +302,19 @@ void video_set_setting(int which, int value)
         break;
     case DW2_OPT_RESTART:
         if (value && host_text_choice != host_region) {
+            /* the voices stay in the language they are in: the game's own disc is named, since the next run's
+               own is another (host_main.c host_voice_index finds a disc of that language there) */
+            if (set.voice == 0 && host_region >= 0 && host_region < 5) {
+                static const char *const key[5] = { "jp", "us", "eu", "fr", "de" };
+                snprintf(voice_pref, sizeof voice_pref, "%s", key[host_region]);
+            }
             settings_save();
             host_restart();
         }
+        return;
+    case DW2_OPT_RESUME:
+        if (!value)
+            host_resume_done();
         return;
     case DW2_OPT_MOVIES:
         set.movies = value != 0;
@@ -562,7 +603,7 @@ static void apply(HWND hw)
 {
     window_mode(hw);
     if (vk_on) {
-        vk_set_scale(set.scale);
+        vk_set_scale(draw_scale());
         vk_set_vsync(set.vsync);
         vk_set_pad(wide_pad[set.aspect]);
     }
@@ -602,6 +643,17 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
     case WM_DW2_APPLY:
         apply(hw);
         return 0;
+    case WM_DW2_SHOW:
+        ShowWindow(hw, resume_show);
+        SetForegroundWindow(hw);
+        return 0;
+    case WM_TIMER:
+        if (wp == 7) {                     /* (the option screen never said it was up: the window all the same) */
+            KillTimer(hw, 7);
+            host_resume_done();
+            return 0;
+        }
+        break;
     case WM_SYSKEYDOWN:
         if (wp == VK_RETURN && (lp & (1 << 29))) {
             toggle_fullscreen(hw);
@@ -627,7 +679,7 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
             set.scale += wp == VK_F6 ? 1 : -1;
             set.scale = set.scale < 1 ? 1 : set.scale > 6 ? 6 : set.scale;
             set.auto_scale = 0;
-            vk_set_scale(set.scale);
+            vk_set_scale(draw_scale());
             settings_save();
             title();
         } else if (wp == VK_F7) {
@@ -678,14 +730,26 @@ void video_init(void)
         ;
     r.left = 0; r.top = 0; r.right = 640 * scale; r.bottom = 480 * scale;
     AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
-    wnd = CreateWindowExA(0, "dw2port", "Dynasty Warriors 2", WS_OVERLAPPEDWINDOW | WS_VISIBLE, CW_USEDEFAULT,
-                          CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, 0, 0, wc.hInstance, 0);
+    /* a run that carries on for another (host_main.c) opens where that one's window is, and hidden until its
+       option screen is up, so the one picture gives way to the other */
+    wnd = CreateWindowExA(0, "dw2port", "Dynasty Warriors 2", WS_OVERLAPPEDWINDOW | (host_resume ? 0 : WS_VISIBLE),
+                          CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, 0, 0, wc.hInstance, 0);
     if (!wnd)
         host_fatal("cannot create the window");
+    if (host_resume) {
+        WINDOWPLACEMENT place = { sizeof place };
+        if (host_resume_window && IsWindow(host_resume_window) && GetWindowPlacement(host_resume_window, &place) &&
+            !(GetWindowLongA(host_resume_window, GWL_STYLE) & WS_POPUP)) {
+            resume_show = place.showCmd == SW_SHOWMAXIMIZED ? SW_SHOWMAXIMIZED : SW_SHOW;
+            place.showCmd = SW_HIDE;
+            SetWindowPlacement(wnd, &place);
+        }
+        SetTimer(wnd, 7, 12000, 0);
+    }
     video_focused = GetForegroundWindow() == wnd;
     settings_load();
     if (!GetEnvironmentVariableA("DW2_GDI", 0, 0))
-        vk_on = vk_init(wnd, set.scale, set.vsync, sharp);
+        vk_on = vk_init(wnd, draw_scale(), set.vsync, sharp);
     if (!vk_on)
         host_log("video: no Vulkan renderer; the software GS draws, shown with GDI");
     title();

@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 8
+#define DW2_HOST_API_VERSION 9
 
 /* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
    itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
@@ -74,7 +74,14 @@ enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictur
        DW2_OPT_VOICE_HAVE = 16 /* read only: DW2_VOICE_COUNT */,
        DW2_OPT_RESTART = 17 /* set to 1: start the program again if another release than the running is chosen */,
        /* (version 8) how fast the right stick turns the camera sideways and tilts it: 0 to 15, 7 as it comes */
-       DW2_OPT_CAMSPEED_X = 18, DW2_OPT_CAMSPEED_Y = 19 };
+       DW2_OPT_CAMSPEED_X = 18, DW2_OPT_CAMSPEED_Y = 19,
+       /* (version 9) anti-aliasing: 0 off, 1 and 2 draw at 1.5 and 2 times the resolution each way and scale the
+          picture down (about 2 and 4 samples for a pixel) */
+       DW2_OPT_AA = 20,
+       /* (version 9) 1: this run was started by the run before (DW2_OPT_RESTART) to carry on in the option
+          screen, on the TEXT row. Set to 0 once that screen is up: the host then shows this run's window in
+          the place of the other's, and the run before ends. */
+       DW2_OPT_RESUME = 21 };
 
 typedef struct dw2_gpu_api {
     /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */
@@ -123,6 +130,11 @@ typedef struct dw2_host_api {
        binding; the pad reports nothing while that waits. 2: how that goes: 0 waiting, 1 bound, -1 given up
        (Escape). 3: all bindings as they were at first. */
     int (*bind)(int op, int button, char *text, int size);
+    /* (version 9) what a run hands to the one DW2_OPT_RESTART starts in its place (the settings and the game in
+       hand, as the game image holds them). op 0: keep `size` bytes as slot `slot` (0 to 3; slot 0 first). op 1:
+       the bytes the run before kept as that slot, if it kept exactly `size` and was a release of the same
+       family (Japan's game is laid out otherwise). Returns the count, 0 for none. */
+    int (*carry)(int op, int slot, void *data, int size);
 } dw2_host_api;
 
 extern dw2_host_api *dw2_host;

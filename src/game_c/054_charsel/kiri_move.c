@@ -1,3 +1,4 @@
+#include "platform.h"
 #include "region.h"
 typedef unsigned long long u64;
 typedef struct {u64 data[8];} Sprite124;
@@ -21,7 +22,16 @@ void kiri_move(Sprite124 *packet,int *phase,int timer,int depth)
   if(!(timer&3))phase[i]++;
   {int tick=phase[i];frame=(tick>>7)&3;value=FogAlpha(tick);}
   for(j=0;j<4;j++,packet++){
-   g_ivector_SetInitData(vector,ss_init_fogdata0[j],gResV_div);vector[0]+=offset;vector[2]+=offset;g_ivector_ADD_gScreen(vector);g_ivector_SLL_4(vector);g_set_SprtXYZ(packet,vector,depth);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+   /* (PC) The mist is two tiles side by side, 640 each, moving right by up to 640: enough for the game's 640 and
+      not for a wide picture, where a black gap opened at one side and closed again as they moved. The layer's
+      other two tiles are a row above the screen that never shows (the mist does not move up or down): here they
+      are one more tile at each end of the row. */
+   {int d=j>=2?(j==2?640:-640):0;g_ivector_SetInitData(vector,ss_init_fogdata0[j&1],gResV_div);vector[0]+=offset+d;vector[2]+=offset+d;}g_ivector_ADD_gScreen(vector);
+#else
+   g_ivector_SetInitData(vector,ss_init_fogdata0[j],gResV_div);vector[0]+=offset;vector[2]+=offset;g_ivector_ADD_gScreen(vector);
+#endif
+   g_ivector_SLL_4(vector);g_set_SprtXYZ(packet,vector,depth);
    g_ivector_SetInitData(vector,ss_init_fogdata1[i+frame*3],1);g_ivector_SLL_4(vector);g_set_SprtUV(packet,vector);packet->data[2]=FogColor(value);
   }
  }

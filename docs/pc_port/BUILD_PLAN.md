@@ -808,6 +808,73 @@ attract demo battle. What came up on the way:
     option units edited match in the five regions. Not checked: DEFAULT on GRAPHICS by hand, a memory card saved
     with the GRAPHICS page open, OPENING EDIT's row when it is unlocked.
 
+* *Feedback on the menus, 2026-11-29* (Daniel, with two pictures of a 16:9 window: the option screen and the
+  character select).
+  * **The option screen's background picture stands at the right edge of a wide picture.** It is one picture, 640
+    wide, that fades out to the left over the colour that fills the whole width; in the middle 640 its right edge
+    was a hard line short of the screen's. The game's PC code marks the block it is drawn from
+    (`dw2_gpu_wide_mark`, `port/src/gs_gpu.h`; `PcOptionFrame`), and the renderer moves a marked block out with
+    its side of the picture as it does the battle HUD's groups, which it knows by their addresses. A mark holds
+    for five ticks: the game builds its packets in two buffers in turn and they are drawn two ticks later.
+  * **The help line runs across the whole picture**, in at its right edge and out at its left, wherever the
+    game runs one (the option screen, the character and stage select, ...). The line's way is 640 and the
+    picture's columns on both sides (`KPutsLoopPlConvert`, `KPutsSPControlLoop`: `LOOP_SPAN`), and its glyphs
+    are marked so the renderer does not cut them at the 640 (side 2: where it is, uncut). A line keeps the width
+    it started with; the option screen starts its line again when the aspect ratio changes.
+  * **The mist of the character and stage select fills a wide picture.** Each of its three layers is two tiles
+    side by side, 640 each, that move right by up to 640 and start over: enough for 640, and in a wide picture
+    a black gap opened at one side and closed again. A layer's other two tiles are a row above the screen that
+    never shows (the mist does not move up or down); in the PC build they are one more tile at each end of the
+    row (`kiri_move`).
+  * **Cancel leaves the character select and the stage select for the mode menu** (circle in the US and
+    European games, which is B on an Xbox controller; cross in Japan's). The PS2 game has a way back only from
+    the character select to the stage select in Free Mode. `pad_charsel` answers "back" in the other modes too
+    and `charsel_main` takes that as START and SELECT's way out; `pad_stagesel` closes the screen as for a stage
+    chosen and sets `dw2_pc_ssel_cancel`, which `charsel_main` sees (`stagesel_main_loop` is built from another
+    source in three ledgers and is left alone).
+  * A PC guard needs `platform.h`: without it `DW2_PLATFORM_PC` is not defined, the test reads 1 == 0 in the PC
+    build (the branch is silently left out) and 0 == 0 in a PS2 build. The six units edited here did not
+    include it; they do now.
+  * **ANTI-ALIASING on GRAPHICS** (OFF, 2X, 4X; `antialiasing=` in `dw2.ini`, `DW2_AA`, `DW2_OPT_AA`, host
+    interface version 9). The jagged edges were plain aliasing: at `auto` the game is drawn at about the
+    window's own size, one sample a pixel. The setting draws it larger, 1.5 or 2 times each way (`draw_scale`
+    in `video.c`; the renderer's scale goes to 12), and the picture is scaled to the window with the linear
+    filter it always had, so 4X is the average of four samples a pixel. It smooths texture and cut-out edges
+    as well as the models' outlines, and needs nothing new in the GS translation. Measured on the RTX 4080
+    SUPER at 3840x2160, 16:9, in a battle: 4X draws 8540x4480 and holds 59.9 pictures a second. A row's texts
+    are now numbered 77 + 7 x its place (`PCO_STRIDE`), which makes room for the twelfth row.
+  * **TEXT changes at once, in place.** A text language is a release: its own program image and disc, with its
+    own code and layouts (the European family's text system is another size than the US one, Japan's another
+    again), so one running game cannot change into another. The host starts the chosen release in this one's
+    place and hides the seam (`host_restart`, `resume_begin`, `host_resume_done` in `host_main.c`):
+    * The new run opens straight into the option screen on the TEXT row (`main`: no logos; `PcOptionResume`,
+      as the game itself comes back to a page from OPENING EDIT), with this run's settings and game in hand:
+      `gstatus` and `gstatus2` go through `dw2-resume.tmp` beside the program (`carry` in the host interface;
+      between the US, European, French and German games, whose layouts are the same; not to or from Japan's).
+    * Its window is made hidden, where the old one stands, and shown when the option screen says it is up
+      (`DW2_OPT_RESUME` set to 0; after 12 s at the latest). The old run waits with its last picture on the
+      screen and its sound off, and ends then (an event named in `DW2_RESUME`; after 20 s at the latest).
+    * The choice has to rest 45 ticks on a language before that starts (`PcOptionFrame`), so going through the
+      list starts nothing.
+    * The voices stay in the language they were: the old run's own disc is written to `voice=` by name, and
+      `host_voice_index` finds a disc of that release's language in the new run.
+    Measured: US to French, the new page is up about 1000 ms after the new run starts (US to French and back, US to Japanese, and in a borderless window).
+  * **VOICE holds at once.** The sound tables were the chosen disc's from the next bank load on, but the menus'
+    banks stay in sound memory from the title to the next battle, so the character select still spoke the old
+    language. Leaving the option screen with another voice disc chosen loads them again (`PcOptionLeave`:
+    `InitSound(0, 0, 0)`, as the game does coming back from a battle).
+  * **The voice list is as it was** (the request: English and Japanese only, the European releases having the
+    English recordings). Europe's disc has: its twelve sound tables name banks byte for byte the US disc's.
+    The French and German discs have not: 22 of 24 briefing banks, all 28 officer banks and all 8 of the other
+    voice set differ from the US disc's and from each other's, in size and in sample rate (33000 Hz on the US
+    disc, 44100 Hz on both). First seconds of one briefing bank of each, decoded, are in
+    `voice-check\` beside the project for a listen. Left to Daniel's word.
+  * Seen (scripted input, 16:9): the option background at the right edge and the help line edge to edge; the
+    mist over the whole width through a full cycle; circle out of the character select to the mode menu; 4X in
+    a battle; TEXT from ENGLISH US to FRENCH and the French SON page on the TEXT row. The eight game units
+    edited match in the five regions. Not checked: the stage select's cancel and mist by picture, the handover
+    in exclusive full screen, a game in hand carried across (`gstatus2`), other GPUs under 4X.
+
 * *The window maximised with VSYNC on, 2026-11-29* (Daniel: a box "vulkan: made failed (-2)" on clicking the
   window's maximise button). `vkCreateSwapchainKHR` returned VK_ERROR_OUT_OF_DEVICE_MEMORY for every swapchain
   after the first whenever VSYNC was on (NVIDIA RTX 4080 SUPER, this 32-bit program, Windows 11): at any size,

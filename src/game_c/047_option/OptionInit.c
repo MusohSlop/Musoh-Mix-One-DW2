@@ -181,6 +181,9 @@ void OptionInit(u32 mode)
         OC(int, OC_TIP) = 0;
         break;
     }
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    PcOptionResume();
+#endif
     OCommandMsgOnOff(0, OC(int, OC_PAGE), OC(int, OC_TIP), 1, 1);
     {
         OptionPacketWork *packets = (OptionPacketWork *)ocp;

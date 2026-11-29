@@ -823,20 +823,164 @@ int host_voice_index(const char *key)
     for (i = 1; i < host_voice_count; i++)
         if (!lstrcmpiA(key, host_voice[i].key))
             return i;
+    /* not that disc: one in the language of the release the key names (after another text language was chosen
+       the voices stay in the language they were: video.c, DW2_OPT_RESTART), the game's own disc first */
+    for (i = 0; i < DW2_REGIONS; i++)
+        if (!lstrcmpiA(key, dw2_regions[i].key)) {
+            int k;
+            for (k = 0; k < host_voice_count; k++)
+                if (host_voice[k].lang == lang_of(i))
+                    return k;
+        }
     return 0;
+}
+
+/* ---------------------------------------------------------------- another release in this one's place
+
+   Each text language is its own game (its own program image and disc), so choosing another on the option screen's
+   TEXT row is another start of the program. It is made to look like none: the new run opens straight into the
+   option screen on that row, with the settings and the game in hand of this run (host_carry: the image's
+   gstatus and gstatus2, through a file beside the program), and its window stays hidden until that screen is up.
+   This run waits with its last picture on the screen and its sound off, and ends when the new one says it is
+   there (an event the new run finds by the name in DW2_RESUME), or after twenty seconds. */
+#define CARRY_SLOTS 4
+static struct { int size; unsigned char *data; } carry[CARRY_SLOTS];
+static unsigned char carry_mem[200000];
+static int carry_used;
+int host_resume;                         /* this run carries on for the run before (DW2_OPT_RESUME) */
+static char resume_event[64];
+static DWORD resume_t0;
+HWND host_resume_window;                 /* the window of the run before: this run's goes where it is (video.c) */
+
+int host_carry(int op, int slot, void *data, int size)
+{
+    if (slot < 0 || slot >= CARRY_SLOTS || size <= 0)
+        return 0;
+    if (op == 0) {
+        if (slot == 0) {
+            carry_used = 0;
+            memset(carry, 0, sizeof carry);
+        }
+        if (carry_used + size > (int)sizeof carry_mem)
+            return 0;
+        carry[slot].data = carry_mem + carry_used;
+        carry[slot].size = size;
+        memcpy(carry[slot].data, data, (size_t)size);
+        carry_used += size;
+        return size;
+    }
+    if (!carry[slot].data || carry[slot].size != size)
+        return 0;
+    memcpy(data, carry[slot].data, (size_t)size);
+    return size;
+}
+
+static void carry_path(char *path, int size) { snprintf(path, size, "%sdw2-resume.tmp", host_dir); }
+
+static void carry_write(void)
+{
+    char path[MAX_PATH + 32];
+    int head[2 + CARRY_SLOTS], i;
+    HANDLE f;
+    DWORD w;
+    carry_path(path, sizeof path);
+    f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    if (f == INVALID_HANDLE_VALUE)
+        return;
+    head[0] = 0x52325744;                                   /* "DW2R" */
+    head[1] = host_region != 0;                             /* the family: Japan's game, or the others */
+    for (i = 0; i < CARRY_SLOTS; i++)
+        head[2 + i] = carry[i].size;
+    WriteFile(f, head, sizeof head, &w, 0);
+    WriteFile(f, carry_mem, (DWORD)carry_used, &w, 0);
+    CloseHandle(f);
+}
+
+/* at the start: is this run one that carries on? (DW2_RESUME = "<event>|<window of the run before>") */
+static void resume_begin(void)
+{
+    char val[128], path[MAX_PATH + 32], *bar;
+    int head[2 + CARRY_SLOTS], i;
+    HANDLE f;
+    DWORD n = 0;
+    if (!GetEnvironmentVariableA("DW2_RESUME", val, sizeof val))
+        return;
+    SetEnvironmentVariableA("DW2_RESUME", 0);
+    bar = strchr(val, '|');
+    if (!bar)
+        return;
+    *bar = 0;
+    lstrcpynA(resume_event, val, sizeof resume_event);
+    host_resume_window = (HWND)(ULONG_PTR)strtoul(bar + 1, 0, 16);
+    host_resume = 1;
+    resume_t0 = GetTickCount();
+    carry_path(path, sizeof path);
+    f = CreateFileA(path, GENERIC_READ, 0, 0, OPEN_EXISTING, 0, 0);
+    if (f == INVALID_HANDLE_VALUE)
+        return;
+    if (ReadFile(f, head, sizeof head, &n, 0) && n == sizeof head && head[0] == 0x52325744 &&
+        ReadFile(f, carry_mem, sizeof carry_mem, &n, 0)) {
+        int at = 0;
+        for (i = 0; i < CARRY_SLOTS; i++) {
+            if (head[2 + i] <= 0 || at + head[2 + i] > (int)n)
+                break;
+            carry[i].data = carry_mem + at;
+            carry[i].size = head[2 + i];
+            at += head[2 + i];
+        }
+        carry_used = head[1];                               /* (kept until the release is known: resume_family) */
+    }
+    CloseHandle(f);
+    DeleteFileA(path);
+}
+
+/* once the disc is identified: what a release of the other family kept is not for this one */
+static void resume_family(void)
+{
+    if (host_resume && carry_used != (host_region != 0))
+        memset(carry, 0, sizeof carry);
+    carry_used = 0;
+}
+
+/* the option screen of this run is up (DW2_OPT_RESUME set to 0), or it took too long: the window, and the run
+   before can go */
+void host_resume_done(void)
+{
+    void video_show_window(void);
+    HANDLE ev;
+    if (!host_resume)
+        return;
+    host_resume = 0;
+    host_log("carried on from the run before, %lu ms after this one started", (unsigned long)(GetTickCount() - resume_t0));
+    video_show_window();
+    ev = OpenEventA(EVENT_MODIFY_STATE, FALSE, resume_event);
+    if (ev) {
+        SetEvent(ev);
+        CloseHandle(ev);
+    }
 }
 
 /* Start the program again (another release was chosen): what this run put into the environment for itself goes,
    so the new run looks at the game files and dw2.ini afresh. Called when the settings are saved. */
 void host_restart(void)
 {
-    char exe[MAX_PATH], name[32];
+    char exe[MAX_PATH], name[32], evname[64], val[128];
     STARTUPINFOA si;
     PROCESS_INFORMATION pi;
+    HANDLE ev;
+    HWND video_window(void);
+    void audio_quiet(void);
     int i;
     if (!files_from_scan)
         return;
     host_log("starting again as %s", dw2_regions[host_text_choice].title);
+    snprintf(evname, sizeof evname, "Local\\dw2-resume-%lu", (unsigned long)GetCurrentProcessId());
+    ev = CreateEventA(0, TRUE, FALSE, evname);
+    snprintf(val, sizeof val, "%s|%lx", evname, (unsigned long)(ULONG_PTR)video_window());
+    SetEnvironmentVariableA("DW2_RESUME", val);
+    SetEnvironmentVariableA("DW2_PAD", 0);                  /* (a test's scripted input is this run's) */
+    SetEnvironmentVariableA("DW2_STICKS", 0);
+    carry_write();
     SetEnvironmentVariableA("DW2_GAMEFILES", 0);
     SetEnvironmentVariableA("DW2_GAME", 0);
     if (mod_from_scan)
@@ -854,6 +998,14 @@ void host_restart(void)
         log_file = INVALID_HANDLE_VALUE;
     }
     if (CreateProcessA(exe, 0, 0, 0, FALSE, 0, 0, host_dir, &si, &pi)) {
+        AllowSetForegroundWindow(pi.dwProcessId);
+        audio_quiet();
+        if (ev) {                                           /* until the new run is on the screen, or is gone */
+            HANDLE both[2];
+            both[0] = ev;
+            both[1] = pi.hProcess;
+            WaitForMultipleObjects(2, both, FALSE, 20000);
+        }
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
     }
@@ -873,6 +1025,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     SetCurrentDirectoryA(host_dir);
     log_open();
     host_log("PS2 address space mapped");
+    resume_begin();
     find_game_files();
     find_mod_files();
     {
@@ -881,6 +1034,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
         host_log("game files: %s", gf);
     }
     load_elf();
+    resume_family();
     {   /* the image is the disc's release? (dw2_image_region, port/src/cdvd.c; an image without it is the US one) */
         int *reg = (int *)img_symbol("dw2_image_region");
         int is = reg ? *reg : 1;
@@ -904,6 +1058,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
         host_api.setting = video_setting;
         host_api.set_setting = video_set_setting;
         host_api.bind = input_bind;
+        host_api.carry = host_carry;
     }
     {
         dw2_host_api **slot = (dw2_host_api **)img_symbol("dw2_host");

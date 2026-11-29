@@ -1,3 +1,4 @@
+#include "platform.h"
 #include "003_system.h"
 #include "region.h"
 
@@ -53,6 +54,12 @@ static __inline__ int SelectHeld(void)
     return pad_data & PAD_SELECT;
 }
 
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* (PC) the cancel button leaves the stage select for the mode menu. The screen closes as it does for a stage
+   chosen (stagesel_main_loop fades it out); charsel_main sees this and goes back in place of on. */
+int dw2_pc_ssel_cancel;
+#endif
+
 int pad_stagesel(void)
 {
     int result = STAGE_SELECTING, index, attempt;
@@ -67,6 +74,14 @@ int pad_stagesel(void)
     }
     if (ssel_buff->transition_frames > 0)
         return result;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    if (pad_tr & (0x6000 ^ PAD_CIRCLE)) {       /* of circle and cross, the one that does not decide */
+        msSeOnMenu(4, 112);
+        dw2_pc_ssel_cancel = 1;
+        ssel_buff->transition_frames = 0;
+        return STAGE_CONFIRMED;
+    }
+#endif
     if (pad_data & PAD_LEFT) {
         msSeOnMenu(0, 112);
         ssel_buff->direction = STAGE_MOVE_LEFT;

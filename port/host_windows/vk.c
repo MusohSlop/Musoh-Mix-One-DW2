@@ -712,7 +712,7 @@ void vk_screenshot(void)
 int vk_scale(void) { return V.want_scale; }
 void vk_set_pad(int p) { V.want_pad = p < 0 ? 0 : p > 640 ? 640 : p; }
 int vk_pad(void) { return V.pad; }
-void vk_set_scale(int s) { V.want_scale = s < 1 ? 1 : s > 8 ? 8 : s; }
+void vk_set_scale(int s) { V.want_scale = s < 1 ? 1 : s > 12 ? 12 : s; }
 
 /* ---------------------------------------------------------------- render targets */
 

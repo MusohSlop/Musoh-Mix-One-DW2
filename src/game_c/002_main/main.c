@@ -27,6 +27,13 @@ int main(void){
  init_system();init_main();init_main_reload(0);gstatus=gstatus_init;gstatus2.musou_saved=0;gstatus2.free_saved=0;MusouMCardGameStart();
  for(;;){switch(state){
  case 0:
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+  /* (PC) Started by the run before to carry on in the option screen (another text language was chosen on its
+     TEXT row: port/include/pc_option_rows.h): no logos; the settings and the game in hand as that run had them;
+     straight into the option screen. The title's mode menu follows it as it always does. */
+  {extern int dw2_pc_resume(void),dw2_pc_carry(int,int,void*,int);extern unsigned char dw2_gstatus2_bytes[] __asm__("gstatus2");
+   if(dw2_pc_resume()){dw2_pc_carry(1,0,&gstatus,sizeof gstatus);dw2_pc_carry(1,1,dw2_gstatus2_bytes,38412*4);first=0;skip=1;last=state;previous=last;init_main_reload(1);state=9;break;}}
+#endif
   skip=1;
   if(!OpeningLogoPlay(!first)){iMovieSkipSet(1);if(!msPlayMovie(2)){iMovieSkipSet(1);if(!msPlayMovie(3))skip=0;}}
   first=0;
@@ -73,6 +80,13 @@ int main(void){
  init_system();init_main();init_main_reload(0);gstatus=gstatus_init;gstatus2.musou_saved=0;gstatus2.free_saved=0;MusouMCardGameStart();
  for(;;){switch(state){
  case 0:
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+  /* (PC) Started by the run before to carry on in the option screen (another text language was chosen on its
+     TEXT row: port/include/pc_option_rows.h): no logos; the settings and the game in hand as that run had them;
+     straight into the option screen. The title's mode menu follows it as it always does. */
+  {extern int dw2_pc_resume(void),dw2_pc_carry(int,int,void*,int);extern unsigned char dw2_gstatus2_bytes[] __asm__("gstatus2");
+   if(dw2_pc_resume()){dw2_pc_carry(1,0,&gstatus,sizeof gstatus);dw2_pc_carry(1,1,dw2_gstatus2_bytes,38412*4);first=0;skip=1;last=state;previous=last;init_main_reload(1);state=9;break;}}
+#endif
   iMovieSkipSet(first^1);skip=1;first=0;
   if(!msPlayMovie(0)){iMovieSkipSet(1);if(!msPlayMovie(1)){iMovieSkipSet(1);if(!msPlayMovie(2))skip=0;}}
   last=state;previous=last;state=3;init_main_reload(1);break;
@@ -118,6 +132,13 @@ int main(void){
  init_system();init_main();init_main_reload(0);gstatus_init=gstatus;MusouMCardGameStart();
  for(;;){switch(state){
  case 0:
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+  /* (PC) Started by the run before to carry on in the option screen (another text language was chosen on its
+     TEXT row: port/include/pc_option_rows.h): no logos; the settings and the game in hand as that run had them;
+     straight into the option screen. The title's mode menu follows it as it always does. */
+  {extern int dw2_pc_resume(void),dw2_pc_carry(int,int,void*,int);
+   if(dw2_pc_resume()){dw2_pc_carry(1,0,&gstatus,sizeof gstatus);first=0;skip=1;last=state;previous=last;init_main_reload(1);state=7;break;}}
+#endif
   iMovieSkipSet(first^1);skip=1;first=0;
   if(!msPlayMovie(0)){iMovieSkipSet(1);if(!msPlayMovie(1)){iMovieSkipSet(1);if(!msPlayMovie(2))skip=0;}}
   last=state;previous=last;state=3;init_main_reload(1);break;

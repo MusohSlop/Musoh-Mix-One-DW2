@@ -673,8 +673,10 @@ static void g_emit(const gstate *st, int type, const graw *q)
         }
         ws = *st;
         ws.wide = stretch || scene;
-        if (st->hud && flat && !scene && !stretch) {
-            shift = (float)(st->hud * g_wide);          /* to its corner of the wide picture */
+        if (st->hud && flat && !stretch && (st->hud > 8 || !scene)) {
+            /* to its corner of the wide picture; a marked block whatever its depth test, and 18 stays in place */
+            int side = st->hud > 8 ? st->hud - 16 : st->hud;
+            shift = side == 2 ? 0.0f : (float)(side * g_wide);
             ws.wide = 1;
         }
         st = &ws;
@@ -758,6 +760,37 @@ extern char GdPlPkt[] __attribute__((weak)), GdEnPkt[] __attribute__((weak)), Gd
             focus_buff[] __attribute__((weak)), unit_buff[] __attribute__((weak)), player_buff[] __attribute__((weak)),
             player_buff_child[] __attribute__((weak)), compass[] __attribute__((weak));
 
+/* Blocks the game's PC code marks for a wide picture (dw2_gpu_wide_mark), as the HUD's groups above are known by
+   their addresses: side -1 or 1 moves the block out with that edge of the picture; 2 leaves it where it is but
+   does not cut it at the game's 640 (text that runs across the whole picture). A mark holds for the tick it is
+   made in and the four after it, so what is drawn every tick is marked every tick. (Four: the game builds its
+   packets in two buffers in turn, so a block is marked every other tick, and it is drawn two ticks after.) */
+#define MARK_MAX 1600
+#define MARK_TICKS 4
+static struct { u32 addr, size, tick; int side; } g_marks[MARK_MAX];
+static int g_nmark;
+
+void dw2_gpu_wide_mark(const void *at, unsigned int size, int side)
+{
+    u32 addr = (u32)at;
+    int i, spare = -1;
+    for (i = 0; i < g_nmark; i++) {
+        if (g_marks[i].addr == addr)
+            break;
+        if (spare < 0 && g_marks[i].tick + MARK_TICKS < g_tick)
+            spare = i;
+    }
+    if (i == g_nmark) {
+        if (spare >= 0)
+            i = spare;
+        else if (g_nmark < MARK_MAX)
+            g_nmark++;
+        else
+            return;
+    }
+    g_marks[i].addr = addr; g_marks[i].size = size; g_marks[i].side = side; g_marks[i].tick = g_tick;
+}
+
 static int g_hud_side(u32 addr)
 {
     static const struct { char *at; u32 size; int side; } hud[] = {
@@ -773,6 +806,9 @@ static int g_hud_side(u32 addr)
     for (i = 0; i < sizeof hud / sizeof hud[0]; i++)
         if (hud[i].at && addr - (u32)hud[i].at < hud[i].size)
             return hud[i].side;
+    for (i = 0; i < (unsigned int)g_nmark; i++)
+        if (addr - g_marks[i].addr < g_marks[i].size && g_marks[i].tick + MARK_TICKS >= g_tick)
+            return 16 + g_marks[i].side;       /* (a marked block: 15, 17 or 18) */
     return 0;
 }
 

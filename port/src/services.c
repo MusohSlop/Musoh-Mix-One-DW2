@@ -48,6 +48,18 @@ int dw2_pc_wide(void)
     return dw2_host && dw2_host->version >= 5 && dw2_host->gpu ? dw2_host->gpu->option(DW2_OPT_WIDE) : 0;
 }
 
+/* This run was started by the run before to carry on in the option screen (another text language was chosen
+   there: port/include/pc_option_rows.h), and what that run handed over (dw2_host.h carry). */
+int dw2_pc_resume(void)
+{
+    return dw2_host && dw2_host->version >= 9 && dw2_host->setting ? dw2_host->setting(DW2_OPT_RESUME) : 0;
+}
+
+int dw2_pc_carry(int op, int slot, void *data, int size)
+{
+    return dw2_host && dw2_host->version >= 9 && dw2_host->carry ? dw2_host->carry(op, slot, data, size) : 0;
+}
+
 static unsigned int pad_bit(const char *s, int n)
 {
     static const char *names[16] = { "select", "l3", "r3", "start", "up", "right", "down", "left",

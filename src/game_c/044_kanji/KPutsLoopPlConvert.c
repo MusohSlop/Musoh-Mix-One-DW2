@@ -1,3 +1,4 @@
+#include "platform.h"
 #include "044_kanji.h"
 #include "069_setprim.h"
 
@@ -13,6 +14,18 @@ typedef struct LoopGlyphAnimation {
     int left, top, right, bottom;
     int extent, step, time, counter;
 } LoopGlyphAnimation;
+
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* (PC) In a wide picture the line runs across all of it: in at the picture's right edge and out at its left, not
+   at the edges of the game's 640. The picture has dw2_pc_wide() columns more on each side, so the line's way is
+   that much longer at both ends (here), and it is drawn that much further left (KPutsSPControlLoop, which also
+   tells the renderer not to cut it at the 640). A line keeps the width it started with. */
+extern int dw2_pc_wide(void);
+int dw2_pc_loop_wide;
+#define LOOP_SPAN (640 + 2 * (dw2_pc_loop_wide = dw2_pc_wide()))
+#else
+#define LOOP_SPAN 640
+#endif
 
 #if DW2_REGION >= DW2_REGION_US
 /* US: no loop string is 0x80; each glyph keeps its own screen span (vertex 0 x to vertex 1 x),
@@ -59,10 +72,10 @@ void KPutsLoopPlConvert(int id, unsigned int time)
     }
     if (loop_id == LOOP_NO_STRING) {
         left = x;
-        x += 640;
+        x += LOOP_SPAN;
     } else {
         p = (LoopGlyphAnimation *)&kc.sp_anim[kc.entry[loop_id].start][0];
-        x += 640;
+        x += LOOP_SPAN;
         left = x - (x < p->time - p->counter ? x : p->time - p->counter);
     }
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
@@ -122,7 +135,7 @@ void KPutsLoopPlConvert(int id, unsigned int time)
         p->time = time;
         p->counter = 0;
     }
-    x += 640;
+    x += LOOP_SPAN;
     left = x - (x < left ? x : left);
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
         p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];

@@ -45,6 +45,13 @@ static DWORD WINAPI audio_thread(void *arg)
     return 0;
 }
 
+/* no more sound from this run (it waits for the run that takes its place: host_main.c host_restart) */
+void audio_quiet(void)
+{
+    if (dev)
+        waveOutPause(dev);
+}
+
 void audio_init(void)
 {
     WAVEFORMATEX f;

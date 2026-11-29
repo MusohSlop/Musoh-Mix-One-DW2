@@ -1,3 +1,4 @@
+#include "platform.h"
 #include "003_system.h"
 #include "042_maindata.h"
 #include "054_charsel.h"
@@ -37,6 +38,15 @@ int pad_charsel(void)
             result = 1;
             goto reset;
         }
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+        /* (PC) the cancel button leaves the character select in the other modes too: back to the mode menu
+           (charsel_main). The PS2 game has no way back there but the reset of START and SELECT. */
+        if (maindata.stage != CSEL_STAGE_FREE && (pad_tr & PAD_CROSS)) {
+            msSeOnMenu(4, 112);
+            result = 1;
+            goto reset;
+        }
+#endif
         if (csel_buff->timer > 0)
             return result;
         if (pad_data & PAD_LEFT) {
