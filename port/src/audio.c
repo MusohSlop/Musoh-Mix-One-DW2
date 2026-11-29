@@ -253,16 +253,37 @@ static void mix_bgm(int *out, int frames)
 
      bit 31 set      program: port 25-27, program 14-24, volume 7-13, pan 0-6 (bits 28-30: 7 or 6)
      type 2 (28-30)  note on for the port's program: port 25-27, velocity 7-13, note 0-6
+                     (velocity 0: that note of the port off)
      type 4          tagged note on: port, note 14-20, tag 7-13, velocity 0-6; velocity 0 ends the tag's notes
      type 5          the tag's volume (0-6); type 6: the tag's pan (0-6)
-     type 1          0x...e00000: all of the port's sound off (sent before a bank is replaced)
+     type 1          by bits 20-24: 0x04 all of the port's notes off (msSeAllOff), 0x0e all of its sound off
+                     (before a bank is replaced), 0x10 the port's volume, 0-0x3fff in bits 0-13 (msSeSetVolume:
+                     the SE VOLUME setting)
 
-   Port 8 is driven directly (kesSndHSynChProgram/ChVolume/ChNoteOn/ChNoteOff/GetChStat): the voice lines.
+   Port 8 is driven directly (kesSndHSynChProgram/ChVolume/ChNoteOn/ChNoteOff/GetChStat): the voice lines; its
+   volume is kesSndHSynSetVolume's.
 
    HD (the "SCEI" chunks Vers, Head, Vagi, Smpl, Sset, Prog): Head gives the chunks' offsets; a program has its
-   splits (sample set, note range), a sample set its samples by velocity, a sample its VAG, base note, pan and
-   volume, a VAG its offset in the BD and its sample rate. Voices are SPU ADPCM with the SPU's loop flags; a
-   released voice fades out over 20 ms. Envelopes (ADSR) are not modelled yet. */
+   splits (sample set, note range, volume, transpose), a sample set its samples by velocity, a sample its VAG, base
+   note, pan and volume, a VAG its offset in the BD and its sample rate.
+
+   Pitch: a sample sounds as recorded when the note played, plus the split's and the program's transpose, is its
+   base note. The banks use that everywhere: a program of voice lines has one split for each line, on the notes
+   60, 61, 62, ... with the transposes 0, -1, -2, ..., all samples with base note 60, so that every line plays as
+   recorded; the common bank gives each line five notes (58-62 with 0, 63-67 with -5, ...) for a little higher or
+   lower. (Until 2026-11-29 the transposes were left out, and two thirds of all samples played up to 30 semitones
+   too high.) The detunes are 0 in every bank of the five discs and are not applied.
+
+   Level: program volume x split volume x sample volume (each with 128 as 1), the port's load volume, the channel
+   or tag volume and the velocity (127 as 1), the port's volume (0x3fff as 1), and the master volume. Voices are SPU
+   ADPCM with the SPU's loop flags. Every sample of the five discs has the same envelope (ADSR1 0x80ff, ADSR2
+   0xdfe7 or 0xdfe5: at once to full level, held, a release of a few milliseconds), so the level is constant while
+   the note is held and a released voice fades out over 20 ms.
+
+   The SPU set-up (kesSndSdProcBatch, InitSnd's list): both cores mix their voices dry (MMIX 0xf00, 0xf0c), so the
+   reverb the game selects (kesSndHSynSetEffectAttr: studio B, depth 20000) gets no input and nothing of it is
+   heard on the PS2 either. Core 1's master volume (kSndWrapSetMasterVolume: 0 while the sound is set up, 0x3fff
+   after) is the master volume of everything here. */
 
 #define IOP_BASE 0x00100000u             /* platform.c sceSifAllocIopHeap hands out addresses from here */
 #define IOP_SIZE (1u << 20)
@@ -277,8 +298,16 @@ __attribute__((constructor(120))) static void audio_memory(void)
     spu_ram = dw2_big_alloc(SPU_SIZE);
 }
 
-typedef struct { unsigned int hd, bd; int volume, voices; int program, pvol, ppan; int loaded; } snd_port;
+typedef struct { unsigned int hd, bd; int volume, voices; int program, pvol, ppan; int loaded; int master; } snd_port;
 static snd_port ports[16];
+static volatile int master_l = 0x3fff, master_r = 0x3fff;   /* core 1's MVOLL and MVOLR */
+static volatile int mono_out;            /* kesSndHSynSetOutputMode: the voices in mono */
+__attribute__((constructor(121))) static void ports_full(void)
+{
+    int i;
+    for (i = 0; i < 16; i++)
+        ports[i].master = 0x3fff;        /* a port's volume until the game sets it */
+}
 
 #define VOICES 48
 typedef struct {
@@ -288,6 +317,7 @@ typedef struct {
     adpcm st;
     short pcm[28 + 1];
     int gain_l, gain_r, vol, pan;         /* gain in 1/4096 */
+    int level, kvol, vel;                 /* the bank's level in 1/4096; the channel or tag volume and the velocity */
     int fade;                             /* release: 4096 down to 0 */
     unsigned int age;
 } snd_voice;
@@ -333,9 +363,17 @@ static unsigned int pitch_ratio(int cents100)
     return oct >= 0 ? r << oct : r >> -oct;
 }
 
+/* DW2_TRACE=snd: every note as it starts (port, program, note, and how far from the sample's own pitch) */
+static void trace_note(int port, int program, int note, int semis)
+{
+    trace("snd: note port/program/note/semitones ", (unsigned int)port << 24 | (unsigned int)(program & 0xff) << 16 |
+          (unsigned int)(note & 0xff) << 8 | (unsigned int)(semis & 0xff));
+}
+
 static void voice_gain(snd_voice *v)
 {
     int pan = v->pan < 0 ? 0 : v->pan > 127 ? 127 : v->pan;
+    v->vol = v->level * v->kvol / 127 * v->vel / 127;
     v->gain_l = v->vol * (pan <= 64 ? 64 : 127 - pan) / 64;
     v->gain_r = v->vol * (pan >= 64 ? 64 : pan) / 64;
 }
@@ -346,7 +384,7 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
     const unsigned char *hd = iop_at(p->hd), *prog, *split = 0, *sset, *smpl, *vagi;
     unsigned int i, n, best = 0, count = 0;
     snd_voice *v = 0;
-    int base, rate, svol, span, gain;
+    int base, rate, svol, span, semis;
     if (!p->loaded || !(prog = hd_entry(hd, 0, (unsigned int)program)))
         return;
     n = prog[4];
@@ -396,10 +434,14 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
     v->pos = 28u << 16;                   /* decode the first block before the first sample */
     v->st.h1 = v->st.h2 = 0;
     v->pcm[27] = 0;
-    v->step = (unsigned int)(((unsigned long long)rate * pitch_ratio((note - base) * 100) / OUT_RATE));
-    gain = vol * velocity / 127 * prog[6] / 127 * svol / 127 * (p->volume ? p->volume : 100) / 127;
-    v->vol = gain * 4096 / 127;
-    v->pan = pan + (prog[7] - 64) + (span - 64);
+    /* the note with the split's and the program's transpose, against the sample's base note */
+    semis = note + (signed char)split[18] + (signed char)prog[8] - base;
+    v->step = (unsigned int)(((unsigned long long)rate * pitch_ratio(semis * 100) / OUT_RATE));
+    v->level = 4096 * prog[6] / 128 * split[16] / 128 * svol / 128 * (p->volume ? p->volume : 100) / 127;
+    v->kvol = vol > 127 ? 127 : vol;
+    v->vel = velocity;
+    v->pan = pan + ((signed char)prog[7] - 64) + ((signed char)split[17] - 64) + (span - 64);
+    trace_note(port, program, note, semis);
     voice_gain(v);
     v->age = ++voice_age;
     v->addr -= 16;                        /* the first fill advances to the first block */
@@ -414,12 +456,21 @@ static void release(int port, int tag, int all)
             voices[i].released = 1;
 }
 
+/* a note on with velocity 0: that note of the port off (the ones started without a tag) */
+static void release_note(int port, int note)
+{
+    int i;
+    for (i = 0; i < VOICES; i++)
+        if (voices[i].active && voices[i].port == port && voices[i].tag == -1 && voices[i].note == note)
+            voices[i].released = 1;
+}
+
 static void tag_set(int port, int tag, int vol, int pan)
 {
     int i;
     for (i = 0; i < VOICES; i++)
         if (voices[i].active && voices[i].port == port && voices[i].tag == tag) {
-            if (vol >= 0) voices[i].vol = vol * 4096 / 127;
+            if (vol >= 0) voices[i].kvol = vol;
             if (pan >= 0) voices[i].pan = pan;
             voice_gain(&voices[i]);
         }
@@ -438,10 +489,16 @@ static void run_word(unsigned int w)
     }
     switch (type) {
     case 1:
-        release(port, 0, 1);
+        switch ((w >> 20) & 0x1f) {
+        case 0x10: p->master = (int)(w & 0x3fff); break;         /* msSeSetVolume */
+        default: release(port, 0, 1); break;                     /* 0x04 all notes off, 0x0e all sound off */
+        }
         break;
     case 2:
-        start_note(port, p->program, (int)(w & 0x7f), (int)((w >> 7) & 0x7f), p->pvol, p->ppan, -1);
+        if ((w >> 7) & 0x7f)
+            start_note(port, p->program, (int)(w & 0x7f), (int)((w >> 7) & 0x7f), p->pvol, p->ppan, -1);
+        else
+            release_note(port, (int)(w & 0x7f));
         break;
     case 4: {
         int note = (int)((w >> 14) & 0x7f), tag = (int)((w >> 7) & 0x7f), vel = (int)(w & 0x7f);
@@ -491,14 +548,15 @@ static void run_commands(void)
         switch (s->op) {
         case OP_WORD: run_word(s->a); break;
         case OP_DIRECT_PROGRAM: direct_program[s->a & 15] = (int)s->b; break;
-        case OP_DIRECT_VOLUME: direct_volume[s->a & 15] = (int)s->b; break;
+        case OP_DIRECT_VOLUME: direct_volume[s->a & 15] = (int)(s->b > 127 ? 127 : s->b); break;   /* (msSeSetVolume
+                                              passes its 14-bit volume through an unsigned char: 255 at full) */
         case OP_DIRECT_ON:
             start_note((int)s->a & 15, direct_program[s->a & 15], (int)s->b, (int)s->c,
                        direct_volume[s->a & 15] ? direct_volume[s->a & 15] : 127, 64, 1000 + (int)s->b);
             break;
         case OP_DIRECT_OFF: release((int)s->a & 15, 1000 + (int)s->b, 0); break;
         case OP_ALL_OFF: release((int)s->a & 15, 0, 1); break;
-        case OP_PORT_VOLUME: break;       /* kesSndHSynSetVolume: master volume per port (not yet) */
+        case OP_PORT_VOLUME: ports[s->a & 15].master = (int)(s->b > 0x3fff ? 0x3fff : s->b); break;
         }
         s->full = 0;
         __sync_synchronize();
@@ -524,8 +582,10 @@ static void mix_voices(int *out, int frames)
     run_commands();
     for (i = 0; i < VOICES; i++) {
         snd_voice *v = &voices[i];
+        int pm;
         if (!v->active)
             continue;
+        pm = ports[v->port & 15].master;      /* the port's volume, 0x3fff as 1 */
         for (f = 0; f < frames; f++) {
             unsigned int k = v->pos >> 16;
             int s;
@@ -558,8 +618,15 @@ static void mix_voices(int *out, int frames)
                 if (v->fade <= 0) { v->active = 0; break; }
                 s = s * v->fade >> 12;
             }
-            out[f * 2] += s * v->gain_l >> 12;
-            out[f * 2 + 1] += s * v->gain_r >> 12;
+            s = s * pm >> 14;
+            if (mono_out) {
+                s = s * (v->gain_l + v->gain_r) >> 13;
+                out[f * 2] += s;
+                out[f * 2 + 1] += s;
+            } else {
+                out[f * 2] += s * v->gain_l >> 12;
+                out[f * 2 + 1] += s * v->gain_r >> 12;
+            }
             v->pos += v->step;
         }
     }
@@ -569,8 +636,24 @@ int kesSndInit(int arg) { (void)arg; return 0; }
 int kesSndGetRemoteStatus(void) { return 0; }
 int kesSndHSynReserveVoice(int wait, int port, int voices_) { (void)wait; (void)port; (void)voices_; return 0; }
 int kesSndHSynSetEffectAttr(int wait, void *attr) { (void)wait; (void)attr; return 0; }   /* reverb: not yet */
-int kesSndHSynSetOutputMode(int wait, int mode) { (void)wait; (void)mode; return 0; }
-int kesSndSdProcBatch(int wait, void *cmds, unsigned int n) { (void)wait; (void)cmds; (void)n; return 0; }
+int kesSndHSynSetOutputMode(int wait, int mode) { (void)wait; mono_out = mode != 0; return 0; }
+
+/* libsd batch commands, {function, entry, value} each. The game sends two lists: InitSnd's (the SPU's set-up: both
+   cores mix dry, see above) and kSndWrapSetMasterVolume's, of which the master volume of core 1 matters here. */
+int kesSndSdProcBatch(int wait, void *cmds, unsigned int n)
+{
+    const unsigned int *c = (const unsigned int *)cmds;
+    unsigned int i;
+    (void)wait;
+    for (i = 0; c && i < n; i++) {
+        unsigned int func = c[i * 2] & 0xffff, entry = c[i * 2] >> 16, value = c[i * 2 + 1];
+        if (func != 1)                   /* SD_BATCH_SETPARAM */
+            continue;
+        if (entry == 0x0981) master_l = (int)(value & 0x7fff) > 0x3fff ? 0x3fff : (int)(value & 0x7fff);
+        if (entry == 0x0a81) master_r = (int)(value & 0x7fff) > 0x3fff ? 0x3fff : (int)(value & 0x7fff);
+    }
+    return 0;
+}
 
 int kesSndProcessBatch(int wait, unsigned int n, unsigned int *cmds)
 {
@@ -739,6 +822,44 @@ static void mix_movie(int *out, int frames)
 
 /* ---------------------------------------------------------------- output */
 
+/* DW2_AUDIOSTAT=1: every five seconds of output, its level (peak and RMS of full scale, in percent), how many
+   samples the mix had beyond full scale before it was limited, the voices sounding at the end, the master volume */
+static void meter(const short *out, const int *mix, int frames)
+{
+    static int on = -1, peak, count, clipped;
+    static double sum;
+    int f, i, active = 0;
+    char line[160];
+    int snprintf(char *, unsigned int, const char *, ...);
+    if (on < 0)
+        on = getenv("DW2_AUDIOSTAT") != 0;
+    if (!on)
+        return;
+    for (f = 0; f < frames * 2; f++) {
+        int a = out[f] < 0 ? -out[f] : out[f];
+        if (a > peak) peak = a;
+        sum += (double)out[f] * out[f];
+        if (mix[f] > 32767 || mix[f] < -32768) clipped++;
+    }
+    count += frames;
+    if (count < OUT_RATE * 5)
+        return;
+    for (i = 0; i < VOICES; i++)
+        active += voices[i].active;
+    {
+        double ms = sum / (count * 2.0), r = 0;
+        int k;
+        for (r = ms > 1 ? ms / 2 : 1, k = 0; k < 30; k++)      /* a square root without the library */
+            r = (r + ms / r) / 2;
+        snprintf(line, sizeof line, "peak %d%% rms %d.%d%% clipped %d voices %d master %d/%d music volume %x",
+                 peak * 100 / 32768, (int)(r * 100 / 32768), (int)(r * 1000 / 32768) % 10, clipped, active,
+                 master_l, master_r, (unsigned int)req_volume);
+    }
+    dw2_log("audio: ", line);
+    peak = count = clipped = 0;
+    sum = 0;
+}
+
 void dw2_audio_render(short *out, int frames)
 {
     static int mix[2 * 4096];
@@ -750,10 +871,14 @@ void dw2_audio_render(short *out, int frames)
         mix_bgm(mix, n);
         mix_voices(mix, n);
         mix_movie(mix, n);
-        for (f = 0; f < n * 2; f++) {
-            int s = mix[f];
-            out[done * 2 + f] = (short)(s > 32767 ? 32767 : s < -32768 ? -32768 : s);
+        {
+            int ml = master_l, mr = master_r;
+            for (f = 0; f < n * 2; f++) {
+                int s = (int)(((long long)mix[f] * ((f & 1) ? mr : ml)) >> 14);
+                out[done * 2 + f] = (short)(s > 32767 ? 32767 : s < -32768 ? -32768 : s);
+            }
         }
+        meter(out + done * 2, mix, n);
         done += n;
     }
 }

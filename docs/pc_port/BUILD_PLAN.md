@@ -589,9 +589,39 @@ attract demo battle. What came up on the way:
     the sound itself (it cannot be listened to here), a voice change in the middle of a long session, the row
     DEFAULT on the SOUND page. PS2 bytes: 047_option matches in the five regions.
 
+* *Sound driver audit, 2026-11-29* (`port/src/audio.c`, after Daniel heard voices too high in the demo). The
+  port's stand-in for KESSOUND's hardware synthesizer was checked against the banks of the disc and against every
+  command the game sends (`045_msnd`):
+  * **Pitch.** A split's transpose was left out. The banks use it everywhere: a program of voice lines has one
+    split a line on the notes 60, 61, 62, ... with transposes 0, -1, -2, ..., every sample with base note 60; the
+    common voice bank gives a line five notes (0, -5, -10, ... to -30). 1075 of the 1649 sample mappings of the US
+    disc have their base note outside the split's range, so two thirds of the samples played too high, by up to
+    30 semitones. Now note + split transpose + program transpose against the base note. (Detunes are 0 in every
+    bank.) Traced in the attract demo's battle (`DW2_TRACE=snd`): of 615 notes, the voice ports now start every
+    line at 0, or within the common bank's own 2 semitones up or down; before, 31 notes of that run were 6 to 29
+    semitones high and 70 more 1 to 3.
+  * **Level.** The split's volume (55 to 128 in the banks, the lines' balance) was left out; program, split and
+    sample volume now count with 128 as 1. A tag's volume command replaced the whole level instead of the channel
+    volume's part.
+  * **Volumes the game sets.** `msSeSetVolume`'s batch word (type 1 with 0x01000000: the port's volume, the SE
+    VOLUME setting) was taken for "all sound off": the setting did nothing and every call cut what was sounding.
+    Port 8's volume (`kesSndHSynSetVolume`) and the master volume (`kSndWrapSetMasterVolume`: core 1's MVOL through
+    `kesSndSdProcBatch`, 0 while the sound is set up and 0x3fff after) were not applied. The voice-line channel's
+    volume, which the game passes through an unsigned char (255 at full), counted as 255 of 127: twice the level.
+    The SPEAKER setting's mono did not reach the effects (`kesSndHSynSetOutputMode`). A note on with velocity 0 is
+    that note off.
+  * **Envelopes and reverb** (were listed as open). Every sample of the five discs has the same envelope (at once
+    to full level, held, a release of a few milliseconds): the 20 ms fade of a released voice is all there is to
+    model. The game selects a reverb (studio B, depth 20000) but its SPU set-up mixes both cores' voices dry
+    (MMIX 0xf00 and 0xf0c: no voice goes to the effect), so the PS2 has no reverb to hear either.
+  * Measured (`DW2_AUDIOSTAT=1`: peak, RMS and limited samples of every five seconds): the demo's battle runs at 14
+    to 19% RMS with the master volume full; at its loudest the mix goes beyond full scale for up to 0.2% of the
+    samples, where it is limited as the SPU limits. Not checked: by ear (the levels' scale against the PS2's, a
+    velocity curve), the SE VOLUME and SPEAKER settings changed in the menu.
+
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
-interpreted (speed); sound envelopes and reverb; flipped sprites
+interpreted (speed); flipped sprites
 show a column of the neighbouring texel (the left arrows of character select); the software renderer's picture is
 one field of 224 lines woven with the last, without the GS's dither (the game turns DTHE on in battle); in the
 Vulkan renderer the title's screen copies still read the target back for GS memory (18 readbacks a frame there),
