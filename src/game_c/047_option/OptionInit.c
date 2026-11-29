@@ -101,7 +101,13 @@ extern void KPutsStandard(void);
 extern void OBGMTestKPutsEria(int);
 extern void Ls5Make(int, unsigned int, int, int, int, int, int, int, int, int, int, int, int);
 
-#define OMSG(item) OMsg2Vifgt(0, omenu[(item)->msg], (item)->font_size, (item)->font, (item)->x, (item)->y, 0, 1, (item)->msg + 97, OC_POOL_SPLIT)
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+#include "pc_option_rows.h"     /* the PC build's rows on the GAME OPTIONS page: resolution, frame rate, screen, vsync */
+#define OMSG_TEXT(m) PcOptionText(m)
+#else
+#define OMSG_TEXT(m) omenu[m]
+#endif
+#define OMSG(item) OMsg2Vifgt(0, OMSG_TEXT((item)->msg), (item)->font_size, (item)->font, (item)->x, (item)->y, 0, 1, (item)->msg + 97, OC_POOL_SPLIT)
 
 void OptionInit(u32 mode)
 {
@@ -115,6 +121,9 @@ void OptionInit(u32 mode)
     KPutsInitSub(ocp + 160, 5);
     for (i = 0; i < 96; i++)
         OBackMake(i);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    PcOptionSetup();
+#endif
 
     st = ost;
     for (i = 0; i < OPTION_MENU_COUNT; i++, st++) {
@@ -135,6 +144,9 @@ void OptionInit(u32 mode)
         }
     }
 
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    PcOptionBuilt();
+#endif
     OMsg2Vifgt(0, omenu[55], 0, 0, 48, OC_INIT_Y(368, 400), 0, 1, 152, OC_POOL_SPLIT);
     OMsg2Vifgt(0, omenu[56], 2, 0, 216, 368, 0, 1, 153, OC_POOL_SPLIT);
     OMsg2Vifgt(0, omenu[57], 2, 0, 216, 368, 0, 1, 154, OC_POOL_SPLIT);

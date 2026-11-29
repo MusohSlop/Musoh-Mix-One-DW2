@@ -5,7 +5,7 @@ typedef struct Message103 {int active,style,packet;int animation[20];struct Mess
 typedef struct List103 {int flags;Message103 *head;} List103;
 typedef struct Graphic103 {char pad[8];u64 mode;struct {u64 rgba;char pad[16];} vertex[3];u64 last;char tail[16];} Graphic103;
 typedef struct Packet103 {char header[32];Graphic103 graphic;} Packet103;
-typedef struct Option103 {char header[0x140];Packet103 packet[2][OC_PACKETS];char gap[0x3bfc];int menu;char gap1[4];int selected;char gap2[0x164 + OC_GROW];List103 list[173];} Option103;
+typedef struct Option103 {char header[0x140];Packet103 packet[2][OC_PACKETS];char gap[0x3bfc];int menu;char gap1[4];int selected;char gap2[0x164 + OC_GROW];List103 list[OC_LISTS];} Option103;
 extern Option103 *ocp;
 extern struct {char pad[0x1e1c];int unlocked,opening;} gstatus;
 typedef struct Command103 {int unused,id,x,y,width,height;unsigned short type,special;} Command103;
@@ -38,17 +38,17 @@ static int record_positions[3][6][2] = {
 extern void OCommandMsgSetPos(int,int,int,int,int),OCommandMsgOnOff(int,int,int,int,int),OptionCsr23FreePut(int,int,int,int,int);
 static __inline__ void Enable(int id,int enabled)
 {
- if(id>=173)return;
+ if(id>=OC_LISTS)return;
  if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}
  if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}
  ocp->list[id].flags=enabled;
 }
 static inline Packet103 *GetPacket(int frame,int packet){return (Packet103 *)((char *)ocp+(frame*OC_FRAME_SIZE+0x140))+packet;}
-static inline void SetMode(int frame,int id,int mode){if(id<173){Message103 *message=ocp->list[id].head;while(message){Packet103 *p=GetPacket(frame,message->packet);p->graphic.mode=mode;message=message->next;}}}
+static inline void SetMode(int frame,int id,int mode){if(id<OC_LISTS){Message103 *message=ocp->list[id].head;while(message){Packet103 *p=GetPacket(frame,message->packet);p->graphic.mode=mode;message=message->next;}}}
 static __inline__ void SetAlpha(int frame,int id,u64 alpha)
 {
  Message103 *message;
- if(id>=173)return;
+ if(id>=OC_LISTS)return;
  message=ocp->list[id].head;
  while(message){
   Graphic103 *p=&GetPacket(frame,message->packet)->graphic;

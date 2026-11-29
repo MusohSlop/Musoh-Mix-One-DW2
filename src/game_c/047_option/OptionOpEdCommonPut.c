@@ -57,7 +57,7 @@ typedef struct OptionWork {
     unsigned int position;
     int character, timer;
     unsigned char gap2[OC_OFS(0x38eec + OC_GROW)-OC_OFS(0x38ebc + OC_GROW)];
-    OptionMessageList lists[173];
+    OptionMessageList lists[OC_LISTS];
     unsigned char gap3[OC_OFS(0x4af14 + OC_GROW)-OC_OFS(0x39454 + OC_GROW)];
     int effect[24];
 } OptionWork;
@@ -130,16 +130,16 @@ static inline void Position630(int frame,int index,int x,int y,int width,int hei
  p->vertex[3].z = 65535;
 }
 static __inline__ void Enable630(int id,int on){
- if(id>=173)return;
+ if(id>=OC_LISTS)return;
  if(!gstatus.opening&&id==104){ocp->lists[id].enabled=0;return;}
  if(!gstatus.unlocked&&(id==14||id==126)){ocp->lists[id].enabled=0;return;}
  ocp->lists[id].enabled=on;
 }
 static inline OptionPacket *GetPacket(int frame,int packet){return (OptionPacket *)((char *)ocp+(frame*OC_FRAME_SIZE+0x140))+packet;}
-static inline void SetMode(int frame,int id,int mode){if(id<173){OptionMessage *node=ocp->lists[id].head;while(node){OptionPacket *p=GetPacket(frame,node->packet);p->sprite.primitive=mode;node=node->next;}}}
+static inline void SetMode(int frame,int id,int mode){if(id<OC_LISTS){OptionMessage *node=ocp->lists[id].head;while(node){OptionPacket *p=GetPacket(frame,node->packet);p->sprite.primitive=mode;node=node->next;}}}
 static inline void SetAlpha(int frame,int id,u64 alpha){
  OptionMessage *node;
- if(id>=173)return;
+ if(id>=OC_LISTS)return;
  node=ocp->lists[id].head;
  while(node){
   OptionSprite *p=&GetPacket(frame,node->packet)->sprite;

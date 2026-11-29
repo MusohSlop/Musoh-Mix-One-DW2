@@ -19,7 +19,7 @@
 #endif
 struct Message171{int active,style,packet,fade[10],move[10];struct Message171*next;};
 struct List171{int flags;struct Message171*head;};
-struct Option171{char p0[OC_OFS(0x38d70)];int ended;unsigned ticks;int value78,value7c,value80,value84,value88;char p1[OC_OFS(0x38e9c + OC_GROW)-OC_OFS(0x38d8c)];int text1,text2,seat;char p2[OC_OFS(0x38ee8 + OC_GROW)-OC_OFS(0x38ea8 + OC_GROW)];int abort;struct List171 list[173];};
+struct Option171{char p0[OC_OFS(0x38d70)];int ended;unsigned ticks;int value78,value7c,value80,value84,value88;char p1[OC_OFS(0x38e9c + OC_GROW)-OC_OFS(0x38d8c)];int text1,text2,seat;char p2[OC_OFS(0x38ee8 + OC_GROW)-OC_OFS(0x38ea8 + OC_GROW)];int abort;struct List171 list[OC_LISTS];};
 struct Command171{int unused,id,arg,y,xpos,ypos;unsigned short type,special;};
 struct Menu171{struct Command171 title,row[8][8];};
 struct Image171{int type,blend,unused,x,y,w,h,tail[4];};
@@ -29,7 +29,7 @@ extern int g_bSoftReset,wait_vsync(void),kSndWrapFlush(int),KPuts(const char*),K
 extern void OptionCsr1Put(int,int),OptionCsr23Put(int,int),OptionAdviceOnOff(int,int,int),OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),KPutsVifTrans(void),OptionSetAnimeCommandFade(int,int,int,int),OCommandMsgSetAnime(int,int,int,int,int,int,int);
 extern void KPutsStandard(void),KWindowSize(int,int),KWindowPos(int,int),KWindowSetCentering(int),KWindowMojiSize(OC_MOJI_PARAMS),KWindowBCol(int);
 static inline int Abort171(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
-static inline void Enable171(int id,int on){if(id>=173)return;if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}ocp->list[id].flags=on;}
+static inline void Enable171(int id,int on){if(id>=OC_LISTS)return;if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}ocp->list[id].flags=on;}
 static inline struct Command171*GetCommand171(struct Menu171*menu,int row){return &menu->row[row][0];}
 #if DW2_REGION >= DW2_REGION_EU
 #define SA_TITLE_Y 240   /* PAL screen */

@@ -587,6 +587,12 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     host_api.pad = input_pad;
     host_api.audio_start = audio_start;
     {
+        int video_setting(int which);
+        void video_set_setting(int which, int value);
+        host_api.setting = video_setting;
+        host_api.set_setting = video_set_setting;
+    }
+    {
         dw2_host_api **slot = (dw2_host_api **)img_symbol("dw2_host");
         if (!slot)
             host_fatal("dw2.elf has no dw2_host (it was not built for this host)");

@@ -42,7 +42,7 @@ typedef struct Option {
     char prefix[0x140];
     Packet packet[2][OC_PACKETS];
     char gap[0x3d6c + OC_GROW];
-    OptionMessageList list[173];
+    OptionMessageList list[OC_LISTS];
     OptionMessage pool[OC_PACKETS];
 } Option;
 

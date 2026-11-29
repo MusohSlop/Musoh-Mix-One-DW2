@@ -33,7 +33,7 @@ typedef struct OptionWork {
     unsigned char header[0x140];
     OptionPacket packets[2][OC_PACKETS];
     unsigned char gap[(0x38eec + OC_GROW) - 0x35180];
-    OptionMessageList lists[173];
+    OptionMessageList lists[OC_LISTS];
 } OptionWork;
 
 enum {
@@ -51,7 +51,7 @@ extern unsigned int OFontSize[3];
 
 void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontindex)
 {
-    if (index < 173) {
+    if (index < OC_LISTS) {
 #if DW2_REGION >= DW2_REGION_EU
         OptionMessage *message = ocp->lists[index].head;
         int count = 0;

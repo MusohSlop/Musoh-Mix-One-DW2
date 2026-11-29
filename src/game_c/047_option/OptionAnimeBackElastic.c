@@ -35,7 +35,7 @@ typedef struct OptionWork {
     int ended;
     unsigned int ticks;
     unsigned char tail[(0x38eec + OC_GROW) - 0x38d78];
-    OptionMessageList list[173];
+    OptionMessageList list[OC_LISTS];
 } OptionWork;
 
 extern OptionWork *ocp;

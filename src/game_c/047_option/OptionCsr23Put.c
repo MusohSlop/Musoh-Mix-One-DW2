@@ -54,7 +54,7 @@ typedef struct OptionWork {
     int next_menu;
     int selected;
     unsigned char tail[(0x38eec + OC_GROW) - 0x38d88];
-    OptionMessageList lists[173];
+    OptionMessageList lists[OC_LISTS];
 } OptionWork;
 
 typedef struct OptionStatus {

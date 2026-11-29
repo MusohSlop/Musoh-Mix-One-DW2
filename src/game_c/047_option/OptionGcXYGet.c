@@ -32,7 +32,7 @@ typedef struct OptionWork {
     unsigned char header[0x140];
     OptionPacket packets[2][OC_PACKETS];
     unsigned char gap[(0x38eec + OC_GROW) - 0x35180];
-    OptionMessageList lists[173];
+    OptionMessageList lists[OC_LISTS];
 } OptionWork;
 
 enum {
@@ -54,7 +54,7 @@ static __inline__ OptionMessageList *list_at(OptionWork *base, int index)
 
 void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first)
 {
-    if (index < 173) {
+    if (index < OC_LISTS) {
         OptionMessageList *entry = &ocp->lists[index];
         OptionWork *base = ocp;
         int y = 0, x = 0;

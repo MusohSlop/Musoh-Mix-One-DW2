@@ -45,7 +45,7 @@ typedef struct Option {
     char gap[(0x38eb0 + OC_GROW) - 0x35180];
     unsigned int position;
     char tail[(0x38eec + OC_GROW) - (0x38eb4 + OC_GROW)];
-    List lists[173];
+    List lists[OC_LISTS];
 } Option;
 
 extern Option *ocp;

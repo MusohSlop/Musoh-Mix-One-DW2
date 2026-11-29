@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 3
+#define DW2_HOST_API_VERSION 4
 
 /* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
    itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
@@ -49,7 +49,11 @@ typedef struct dw2_gpu_draw {
 } dw2_gpu_draw;
 
 enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictures per second: 30, 60, 120 */,
-       DW2_OPT_SCALE = 2 /* the internal resolution, times the GS's */ };
+       DW2_OPT_SCALE = 2 /* the internal resolution, times the GS's */,
+       /* (version 4, dw2_host_api.setting) */
+       DW2_OPT_WINDOW = 3 /* 0 a window, 1 full screen, 2 a borderless window over the screen */,
+       DW2_OPT_VSYNC = 4 /* 1: pictures wait for the display's refresh */,
+       DW2_OPT_SCALE_MAX = 5, DW2_OPT_FPS_MAX = 6 /* read only: the most the host can do now */ };
 
 typedef struct dw2_gpu_api {
     /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */
@@ -81,6 +85,12 @@ typedef struct dw2_host_api {
     void (*audio_start)(int rate, void (*render)(short *out, int frames));
     /* (version 3) the GPU renderer, or null when the host has none */
     const dw2_gpu_api *gpu;
+    /* (version 4) the picture settings, for the game's own option screen (port/include/pc_option_rows.h): read
+       one (DW2_OPT_*), and change one. The host clamps a change to what it can do, applies it and saves it, and
+       `setting` returns the new value at once. DW2_OPT_SCALE 0 chooses the resolution for the screen. Called on
+       the game thread. */
+    int (*setting)(int which);
+    void (*set_setting)(int which, int value);
 } dw2_host_api;
 
 extern dw2_host_api *dw2_host;

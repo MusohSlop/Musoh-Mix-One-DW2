@@ -3,8 +3,8 @@
    With Vulkan (vk.c) the window shows what the GPU renderer draws at the chosen internal resolution, and the
    finished RGB frames of the software GS and the movie player scaled to fit. Without it (no Vulkan 1.3 device, or
    DW2_GDI set) this file keeps the newest RGB frame and draws it with GDI. Either way the picture has the PS2's
-   4:3 shape with black bars around it. Alt+Enter or F11 switches between a window and borderless full screen;
-   closing the window ends the program.
+   4:3 shape with black bars around it. Alt+Enter or F11 switches between a window and the screen; closing the
+   window ends the program.
 
    Settings: dw2.ini beside the program (written with the defaults when missing), each overridden by an
    environment variable, and changed while the game runs with the function keys:
@@ -12,7 +12,13 @@
      resolution=auto|1..6       DW2_RESOLUTION  F5 lower, F6 higher: the internal resolution, x 640x448
                                                 (auto: the smallest that covers the screen's height; 5 covers 4K)
      fps=30|60|120              DW2_FPS         F7   pictures per second; the game always runs its 60 ticks
-     vsync=0|1                  DW2_VSYNC       wait for the display's refresh (off: newest picture, no tearing) */
+     vsync=0|1                  DW2_VSYNC       wait for the display's refresh (off: newest picture, no tearing)
+     window=window|fullscreen|borderless  DW2_WINDOW  F11 or Alt+Enter: a window, or the whole screen (fullscreen
+                                                takes the screen for the game alone when the GPU driver can,
+                                                borderless is a window without a frame over it)
+
+   The game's own option screen shows and changes resolution, fps, window and vsync through video_setting and
+   video_set_setting (dw2_host_api.setting / set_setting; port/include/pc_option_rows.h). */
 #include "host.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +30,7 @@ static u32 *bgrx;                        /* the window thread's copy for GDI */
 static int bgrx_cap;
 static int frame_w, frame_h, frame_cap;
 volatile LONG video_frames;
-static int fullscreen;
+static int shown_mode;                   /* how the window is now: 0 a window, 1 full screen, 2 borderless */
 static WINDOWPLACEMENT windowed_place = { sizeof(WINDOWPLACEMENT) };
 volatile int video_focused;
 static int sharp = -1;                   /* DW2_SHARP=1: nearest-neighbour scaling (hard pixels) */
@@ -34,13 +40,26 @@ void vk_present_rgb(const unsigned char *rgb, int w, int h);
 void vk_resized(void);
 void vk_screenshot(void);
 void vk_set_scale(int s);
+void vk_set_vsync(int on);
+void vk_set_window(int mode);
+void vk_focus(void);
 const dw2_gpu_api *vk_gpu_api(void);
 static int vk_on;                        /* Vulkan shows the pictures */
-static struct { int renderer, scale, fps, vsync, auto_scale; } set = { 1, 0, 60, 0, 1 };
+/* window: 0 a window, 1 full screen, 2 borderless; full: which of the two F11 and Alt+Enter go to */
+static struct { int renderer, scale, fps, vsync, auto_scale, window, full; } set = { 1, 0, 60, 0, 1, 0, 2 };
+#define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
+
+static int auto_scale(void)
+{
+    int s, sh = GetSystemMetrics(SM_CYSCREEN);
+    for (s = 1; s < 6 && 448 * s < sh; s++)
+        ;
+    return s;
+}
 
 static void settings_save(void)
 {
-    char path[MAX_PATH + 16], text[900], res[8];
+    char path[MAX_PATH + 16], text[1200], res[8];
     HANDLE f;
     DWORD wr;
     int n;
@@ -56,8 +75,11 @@ static void settings_save(void)
                  "; fps: 30, 60 or 120 pictures per second (120 adds in-between pictures; the game's speed never changes)\r\n"
                  "fps=%d\r\n"
                  "; vsync: 1 waits for the display's refresh\r\n"
-                 "vsync=%d\r\n",
-                 set.renderer ? "vulkan" : "software", res, set.fps, set.vsync);
+                 "vsync=%d\r\n"
+                 "; window: window, fullscreen (the screen for the game alone) or borderless (a frameless window over it)\r\n"
+                 "window=%s\r\n",
+                 set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
+                 set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window");
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
         WriteFile(f, text, (DWORD)n, &wr, 0);
@@ -73,16 +95,20 @@ static void setting(const char *key, const char *val)
         if (!set.auto_scale) set.scale = atoi(val) < 1 ? 1 : atoi(val) > 6 ? 6 : atoi(val);
     } else if (!strcmp(key, "fps")) set.fps = atoi(val) >= 120 ? 120 : atoi(val) >= 60 ? 60 : atoi(val) > 0 ? 30 : 60;
     else if (!strcmp(key, "vsync")) set.vsync = atoi(val) != 0;
+    else if (!strcmp(key, "window")) {
+        set.window = (val[0] | 32) == 'f' ? 1 : (val[0] | 32) == 'b' ? 2 : 0;
+        if (set.window) set.full = set.window;
+    }
 }
 
 static void settings_load(void)
 {
-    static const char *keys[4] = { "renderer", "resolution", "fps", "vsync" };
-    static const char *envs[4] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC" };
+    static const char *keys[5] = { "renderer", "resolution", "fps", "vsync", "window" };
+    static const char *envs[5] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW" };
     char path[MAX_PATH + 16], text[2048], val[64];
     HANDLE f;
     DWORD n = 0;
-    int i, sh = GetSystemMetrics(SM_CYSCREEN);
+    int i;
     snprintf(path, sizeof path, "%sdw2.ini", host_dir);
     f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
     if (f != INVALID_HANDLE_VALUE) {
@@ -104,12 +130,11 @@ static void settings_load(void)
     } else {
         settings_save();
     }
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < 5; i++)
         if (GetEnvironmentVariableA(envs[i], val, sizeof val))
             setting(keys[i], val);
     if (set.auto_scale)
-        for (set.scale = 1; set.scale < 6 && 448 * set.scale < sh; set.scale++)
-            ;
+        set.scale = auto_scale();
 }
 
 static void title(void)
@@ -130,6 +155,40 @@ int video_option(int which)
            which == DW2_OPT_SCALE ? set.scale : 0;
 }
 void video_gpu_shown(void) { }
+
+/* dw2_host_api.setting / set_setting: the same settings for the game's option screen (the game thread). A change
+   is stored at once, so the screen reads back what it set, and the window thread applies it. */
+int video_setting(int which)
+{
+    return which == DW2_OPT_WINDOW ? set.window : which == DW2_OPT_VSYNC ? set.vsync :
+           which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on && set.renderer ? 120 : 60) :
+           video_option(which);
+}
+
+void video_set_setting(int which, int value)
+{
+    switch (which) {
+    case DW2_OPT_SCALE:                  /* 0: auto */
+        if (!vk_on) return;
+        set.auto_scale = value <= 0;
+        set.scale = value <= 0 ? auto_scale() : value > 6 ? 6 : value;
+        break;
+    case DW2_OPT_FPS:
+        set.fps = value >= 120 && vk_on && set.renderer ? 120 : value >= 60 ? 60 : 30;
+        break;
+    case DW2_OPT_WINDOW:
+        set.window = value == 1 ? 1 : value == 2 ? 2 : 0;
+        if (set.window) set.full = set.window;
+        break;
+    case DW2_OPT_VSYNC:
+        set.vsync = value != 0;
+        break;
+    default:
+        return;
+    }
+    if (wnd)
+        PostMessageA(wnd, WM_DW2_APPLY, 0, 0);
+}
 
 void video_present(const unsigned char *rgb, int w, int h)
 {
@@ -369,23 +428,52 @@ static DWORD WINAPI shot_thread(void *arg)
     return 0;
 }
 
-static void toggle_fullscreen(HWND hw)
+/* the window as set.window says: an ordinary window, or without a frame over the whole monitor. Full screen and
+   borderless are the same window; they differ in vk.c (full screen takes the screen for the game alone when the
+   driver lets it, borderless always stays a window of the desktop) and in that a full screen game leaves the
+   screen when another program comes to the front (WM_ACTIVATE). */
+static void window_mode(HWND hw)
 {
     DWORD style = (DWORD)GetWindowLongA(hw, GWL_STYLE);
-    if (!fullscreen) {
-        MONITORINFO mi = { sizeof mi };
-        GetWindowPlacement(hw, &windowed_place);
-        GetMonitorInfoA(MonitorFromWindow(hw, MONITOR_DEFAULTTONEAREST), &mi);
-        SetWindowLongA(hw, GWL_STYLE, (LONG)(style & ~WS_OVERLAPPEDWINDOW));
-        SetWindowPos(hw, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left,
-                     mi.rcMonitor.bottom - mi.rcMonitor.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
-        fullscreen = 1;
-    } else {
-        SetWindowLongA(hw, GWL_STYLE, (LONG)(style | WS_OVERLAPPEDWINDOW));
-        SetWindowPlacement(hw, &windowed_place);
-        SetWindowPos(hw, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
-        fullscreen = 0;
+    int want = set.window;
+    if ((want != 0) != (shown_mode != 0)) {
+        if (want) {
+            MONITORINFO mi = { sizeof mi };
+            GetWindowPlacement(hw, &windowed_place);
+            GetMonitorInfoA(MonitorFromWindow(hw, MONITOR_DEFAULTTONEAREST), &mi);
+            SetWindowLongA(hw, GWL_STYLE, (LONG)((style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP));
+            SetWindowPos(hw, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left,
+                         mi.rcMonitor.bottom - mi.rcMonitor.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+        } else {
+            SetWindowLongA(hw, GWL_STYLE, (LONG)((style & ~WS_POPUP) | WS_OVERLAPPEDWINDOW));
+            SetWindowPlacement(hw, &windowed_place);
+            SetWindowPos(hw, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+        }
     }
+    shown_mode = want;
+    if (vk_on)
+        vk_set_window(want);
+}
+
+static void title(void);
+static void settings_save(void);
+
+/* everything in `set` that the window or the swapchain has to take up */
+static void apply(HWND hw)
+{
+    window_mode(hw);
+    if (vk_on) {
+        vk_set_scale(set.scale);
+        vk_set_vsync(set.vsync);
+    }
+    settings_save();
+    title();
+}
+
+static void toggle_fullscreen(HWND hw)
+{
+    set.window = set.window ? 0 : set.full;
+    apply(hw);
 }
 
 static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
@@ -398,6 +486,21 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
         return 1;
     case WM_ACTIVATE:
         video_focused = LOWORD(wp) != WA_INACTIVE;
+        if (shown_mode == 1 && vk_on) {
+            /* full screen: the screen goes back to the desktop while another program is in front */
+            if (!video_focused && !HIWORD(wp))
+                ShowWindow(hw, SW_MINIMIZE);
+            vk_focus();
+        }
+        return 0;
+    case WM_SETCURSOR:
+        if (shown_mode && LOWORD(lp) == HTCLIENT) {
+            SetCursor(0);                  /* no mouse pointer over the picture when it fills the screen */
+            return TRUE;
+        }
+        break;
+    case WM_DW2_APPLY:
+        apply(hw);
         return 0;
     case WM_SYSKEYDOWN:
         if (wp == VK_RETURN && (lp & (1 << 29))) {
@@ -486,6 +589,8 @@ void video_init(void)
     if (!vk_on)
         host_log("video: no Vulkan renderer; the software GS draws, shown with GDI");
     title();
+    if (set.window)
+        window_mode(wnd);
     {
         static char shots[512];
         if (GetEnvironmentVariableA("DW2_SHOTS", shots, sizeof shots))

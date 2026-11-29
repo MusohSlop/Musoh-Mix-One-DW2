@@ -2,7 +2,7 @@
 #include "047_option.h"
 typedef struct Msg131 {int active,style,packet,animation[20];struct Msg131*next;} Msg131;
 typedef struct List131 {int flags;Msg131*head;} List131;
-typedef struct Option131 {char pad[OC_OFS(0x38d70)];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[173];} Option131;
+typedef struct Option131 {char pad[OC_OFS(0x38d70)];int ended,ticks;char gap[0x54];int text[OC_TEXT_COUNT],window;char gap2[0xec];int abort;List131 list[OC_LISTS];} Option131;
 typedef struct Command131 {int unused,id,x,y,width,height;unsigned short type,special;} Command131;
 typedef struct Row131 {Command131 main,sub[7];} Row131;
 typedef struct Menu131 {Command131 title;Row131 rows[8];} Menu131;
@@ -20,7 +20,7 @@ static __inline__ int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abo
 extern void OptionCsr23FreePut(int,int,int,int,int),KPutsSeatNoClear(int),KPutsClear(void),KPutsStandard(void);
 static __inline__ Command131 *GetCommand(Menu131 *menu,int row){return &menu->rows[row].main;}
 static __inline__ void Enable(int id,int enabled){
- if(id>=173)return;
+ if(id>=OC_LISTS)return;
  if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}
  if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}
  ocp->list[id].flags=enabled;

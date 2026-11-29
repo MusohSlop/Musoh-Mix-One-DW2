@@ -37,7 +37,7 @@ typedef struct OptionWork {
     unsigned char header[0x140];
     OptionPacket packets[2][OC_PACKETS];
     unsigned char gap[(0x38eec + OC_GROW) - 0x35180];
-    OptionMessageList lists[173];
+    OptionMessageList lists[OC_LISTS];
 } OptionWork;
 
 typedef struct CursorImage {

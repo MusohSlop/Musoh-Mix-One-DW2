@@ -439,7 +439,7 @@ attract demo battle. What came up on the way:
     stage clipper's fans are paired through the corners they share with their cell, and fillers behind everything
     cover the tick where a cut changes shape. Ticks that rewrite a texture already drawn with (the title's
     crystals) get no in-between picture.
-  * **Settings**: `dw2.ini` beside the program (`renderer`, `resolution`, `fps`, `vsync`), `DW2_RENDERER`,
+  * **Settings**: `dw2.ini` beside the program (`renderer`, `resolution`, `fps`, `vsync`, later `window`), `DW2_RENDERER`,
     `DW2_RESOLUTION`, `DW2_FPS`, `DW2_VSYNC`, and F5/F6 (resolution), F7 (frame rate), F8 (renderer) while the
     game runs. Tests: `DW2_SHOTS=SEC,SEC:KEY,...`, `DW2_SHOTBURST`, `DW2_SHOWLOG`, `DW2_GPUSTATS`,
     `DW2_BETWEENTINT`, `DW2_DMATAGS`.
@@ -448,8 +448,40 @@ attract demo battle. What came up on the way:
     the demo battle, movies; switching resolution, renderer, frame rate and full screen while it runs. 166
     consecutive pictures at 120 compared with their neighbours show no picture with something neither neighbour
     has. Not checked: a hand-played battle, the pause and options menus, loading screens between scenes.
+* *Picture settings on the option screen, 2026-11-29* (section 10's first rows; the Display page it plans needs a
+  ninth page and the table has eight, all used, so the rows are on GAME OPTIONS for now).
+  * **Rows** (`port/include/pc_option_rows.h`, included by `047_option/OptionInit.c` in the PC build): RESOLUTION
+    (640X448 to 3840X2688), FRAME RATE (30, 60, 120), SCREEN MODE (WINDOW, FULL SCREEN, BORDERLESS) and VSYNC
+    (OFF, ON) are ordinary rows of the option table `ost` between DIFFICULTY and DEFAULT, so the game's own code
+    draws, fades and moves them, puts the cursor, the arrows and the shadow on them, plays its sounds and shows
+    their help line. The table is changed in memory when the screen opens (labels and choices in the game's
+    fonts: the label font has no hyphen, hence VSYNC). The settings are the host's: a row's choice is written to
+    `gstatus` only while the page is on the screen (the memory card saves `gstatus`), follows the host every
+    frame (F5 to F8 and F11 change it under the page), and a change by the pad goes to the host
+    (`dw2_host_api.setting` / `set_setting`, host API version 4). DEFAULT also resets the four.
+  * **Room for them**: a text of the table is message 97 + n with n below 76, and the 173 message lists were all
+    used. The PC build has 192 (`OC_LISTS` in `047_option.h`; `OC_OFS` moves the pool behind the lists and what
+    follows it), and the 27 functions that wrote 173 write `OC_LISTS`. The 640 glyphs of the message pool have
+    108 to spare in the US build, fewer than all the choices need, so only the choice a row shows has glyphs.
+    `OptionCsr1Put` took any text number from 76 on as the table's end; in the PC build only 76 is. The six
+    functions of the unit the US image still takes from `src/legacy` use nothing behind the lists. The PS2 bytes
+    do not move: all 105 functions of the unit (106 in Europe, France and Germany) match in the five regions.
+  * **Host** (`video.c`, `vk.c`): `window=window|fullscreen|borderless` in `dw2.ini` (`DW2_WINDOW`); F11 and
+    Alt+Enter go between a window and the last of the other two. Full screen asks for
+    `VK_EXT_full_screen_exclusive` (application controlled) and, refused, lets the driver decide (allowed);
+    borderless is the same window with exclusive access disallowed, and a full screen game is minimised when
+    another program comes to the front. Vsync and the window mode change while the game runs (the swapchain is
+    made again).
+  * Checked on screenshots with scripted pad input (US image, RTX 4080 SUPER): every row changed with the pad,
+    F6 under the open page, DEFAULT, the other pages, leaving the option screen and opening it again; and on the
+    host without Vulkan (`DW2_GDI`), where RESOLUTION has the one choice and FRAME RATE two. On this machine the
+    driver refuses exclusive access (`VK_ERROR_INITIALIZATION_FAILED`), so full screen was seen only in its
+    fallback. Not checked: a save made with the page open, Japan and the European images (they are not built for
+    the PC yet; their sources pass the compiler).
 
-Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
+Open: Records > POINT (and the other two tables) crash: `KPrintf` reads its variable arguments with the EE's
+`va_start` (`newlib.h`: `__builtin_args_info`, 8 bytes an argument), which is not the PC's; the attract opening
+needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; flipped sprites
 show a column of the neighbouring texel (the left arrows of character select); the software renderer's picture is
 one field of 224 lines woven with the last, without the GS's dither (the game turns DTHE on in battle); in the

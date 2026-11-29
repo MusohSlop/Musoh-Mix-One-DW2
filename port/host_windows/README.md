@@ -40,7 +40,7 @@ appear there.
 | 1 / 3 | L2 / R2 |
 | Enter / Backspace | start / select |
 | Z / C | L3 / R3 |
-| Alt+Enter or F11 | window or full screen |
+| Alt+Enter or F11 | a window, or the whole screen (`window` below says which kind) |
 | F5 / F6 | internal resolution down / up (Vulkan renderer) |
 | F7 | frame rate: 30, 60, 120 |
 | F8 | renderer: Vulkan or software |
@@ -49,7 +49,10 @@ appear there.
 ## Picture settings
 
 `dw2.ini` beside the program holds them (it is written with the defaults at the first start); the function keys
-change them while the game runs and save them. An environment variable overrides the file.
+change them while the game runs and save them. An environment variable overrides the file. The game's own
+option screen has the last four as well: Options > GAME OPTIONS shows RESOLUTION, FRAME RATE, SCREEN MODE and
+VSYNC under DIFFICULTY, changed with left and right like the rows around them, and DEFAULT there puts them back
+(resolution `auto`, 60, a window, no vsync).
 
 | `dw2.ini` | Variable | Values |
 |---|---|---|
@@ -57,6 +60,7 @@ change them while the game runs and save them. An environment variable overrides
 | `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
 | `fps` | `DW2_FPS` | `30`, `60` (default) or `120` pictures a second. The game always runs its 60 ticks; 120 adds a picture between two ticks (Vulkan renderer) and wants a display of 120 Hz |
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
+| `window` | `DW2_WINDOW` | `window` (default). `fullscreen`: the whole screen for the game alone when the GPU driver gives it (else the driver decides how it is shown); the game leaves the screen while another program is in front. `borderless`: a window without a frame over the whole screen, which stays a window of the desktop |
 
 The Vulkan renderer needs a GPU with Vulkan 1.3. Without one, or with `DW2_GDI=1`, the software GS draws and the
 window is painted with GDI, as before.

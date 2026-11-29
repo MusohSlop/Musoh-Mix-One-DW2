@@ -57,7 +57,7 @@ typedef struct OptionWork {
     unsigned char prefix[OC_OFS(0x38db0)];
     OptionBgmTitle bgm_title;
     unsigned char gap[(0x38eec + OC_GROW) - 0x38db8];
-    OptionMessageList list[173];
+    OptionMessageList list[OC_LISTS];
     OptionMessage pool[OC_PACKETS];
 } OptionWork;
 

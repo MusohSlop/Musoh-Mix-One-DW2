@@ -16,6 +16,9 @@ extern void OCommandMsgOnOff(int,int,int,int,int);
 extern void OptionCsr1Put(int,int),OptionCsr23Put(int,int),OptionAdviceOnOff(int,int,int);
 extern int OptionCommandChenger(int),OptionMainInput(int);
 extern void OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),InpYNVifTrans(int),KPutsVifTrans(void),kSndWrapFlush(int);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+extern void PcOptionFrame(int);   /* port/include/pc_option_rows.h (OptionInit.c) */
+#endif
 static __inline__ int Abort(void)
 {
     if (g_bSoftReset)
@@ -33,6 +36,9 @@ int OptionLoop(void)
     while (!ocp->ended) {
         frame=wait_vsync();
         if (Abort()) break;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+        PcOptionFrame(frame);
+#endif
         OCommandMsgOnOff(frame,ocp->menu,ocp->selection,1,!ocp->dirty);
         OptionCsr1Put(frame,!ocp->dirty);
         OptionCsr23Put(frame,!ocp->dirty);

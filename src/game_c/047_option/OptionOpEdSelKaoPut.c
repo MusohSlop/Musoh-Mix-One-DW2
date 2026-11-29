@@ -7,7 +7,7 @@ struct Vertex87{unsigned short u,v;unsigned pad0;unsigned short x,y;unsigned z;u
 struct Sprite87{u64 tex,prim,rgba;struct Vertex87 vert[4];};
 struct List87{int flags;struct Node87 *head;};
 struct Packet87{unsigned char bytes[144];};
-struct Option87{unsigned char pad[320];struct Packet87 packet[2][OC_PACKETS];unsigned char gap[OC_OFS(0x38eec + OC_GROW)-320-2*OC_PACKETS*144];struct List87 lists[173];};
+struct Option87{unsigned char pad[320];struct Packet87 packet[2][OC_PACKETS];unsigned char gap[OC_OFS(0x38eec + OC_GROW)-320-2*OC_PACKETS*144];struct List87 lists[OC_LISTS];};
 extern struct Option87 *ocp;
 extern struct Oid87 oid[96];
 extern int oped_char2modelno[28];

@@ -48,7 +48,7 @@ typedef struct Option {
     int bgm;
     unsigned int text;
     unsigned char gap1[(0x38eec + OC_GROW) - 0x38db8];
-    List list[173];
+    List list[OC_LISTS];
     Message pool[OC_PACKETS];
 } Option;
 
@@ -92,13 +92,13 @@ extern void OCommandMsgSetPos(int,int,int,int,int),OCommandKageMake(int,Command*
 extern int KPuts(const char*);
 static inline Packet *GetPacket(int frame,int index){return (Packet*)((char*)ocp+(frame*OC_FRAME_SIZE+0x140))+index;}
 static __inline__ void Enable(int id,int enabled){
- if(id>=173)return;
+ if(id>=OC_LISTS)return;
  if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}
  if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}
  ocp->list[id].flags=enabled;
 }
 static __inline__ void Mode(int frame,int id,int on){
- Message*m;if(id>=173)return;m=ocp->list[id].head;
+ Message*m;if(id>=OC_LISTS)return;m=ocp->list[id].head;
  while(m){Packet*p=GetPacket(frame,m->packet);p->graphic.primitive=!on?860ULL:796ULL;m=m->next;}
 }
 static __inline__ void Color(Graphic*p,u64 alpha){
@@ -108,7 +108,7 @@ static __inline__ void Color(Graphic*p,u64 alpha){
  p->vertex[0].rgbaq=a;p->vertex[1].rgbaq=b;p->vertex[2].rgbaq=c;p->vertex[3].rgbaq=d;
 }
 static __inline__ void Alpha(int frame,int id,u64 alpha){
- Message*m;if(id>=173)return;m=ocp->list[id].head;
+ Message*m;if(id>=OC_LISTS)return;m=ocp->list[id].head;
  while(m){Graphic*p=&GetPacket(frame,m->packet)->graphic;Color(p,alpha);m=m->next;}
 }
 static __inline__ int Value(int menu, unsigned int row, Command *command)

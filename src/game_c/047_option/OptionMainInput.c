@@ -23,6 +23,9 @@ extern u64 opad[OPTION_PAD_COUNT];
 extern void OptionMCardKPutsClear(void), OSeBatsu(void), OSeMaru(void), OSeMove(void);
 extern void kSndWrapBGMstop(void), OBGMTestPlayingKPuts(int), kSndWrapFlush(int);
 extern int OptionSpecialCommand(int, Command416 *), OptionSpecialCommand2(int, Command416 *);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+extern void PcOptionConfirm(int menu, int special);   /* port/include/pc_option_rows.h (OptionInit.c) */
+#endif
 
 static __inline__ void Exit416(void)
 {
@@ -101,6 +104,9 @@ confirm_input:
         } else {
             if (!ocp->menu)
                 ocp->pending = ocp->selected + 1;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+            PcOptionConfirm(ocp->menu, command->special);
+#endif
             if (OptionSpecialCommand(frame, command)) {
                 result = 1;
                 break;

@@ -42,10 +42,15 @@ extern volatile LONG video_frames;   /* pictures shown (video.c; the status line
     X(vkCmdBindDescriptorSets) X(vkCmdPushConstants) X(vkCmdSetViewport) X(vkCmdSetScissor) \
     X(vkCmdSetDepthTestEnable) X(vkCmdSetDepthWriteEnable) X(vkCmdSetDepthCompareOp) X(vkCmdSetBlendConstants) \
     X(vkCmdDraw) X(vkCmdBlitImage) X(vkCmdCopyBufferToImage) X(vkCmdCopyImageToBuffer) X(vkCmdClearColorImage) \
-    X(vkCmdClearDepthStencilImage) X(vkDeviceWaitIdle) X(vkResetCommandBuffer) X(vkGetPhysicalDeviceFeatures2)
+    X(vkCmdClearDepthStencilImage) X(vkDeviceWaitIdle) X(vkResetCommandBuffer) X(vkGetPhysicalDeviceFeatures2) \
+    X(vkEnumerateInstanceExtensionProperties) X(vkEnumerateDeviceExtensionProperties) X(vkGetDeviceProcAddr)
 #define X(n) static PFN_##n n;
 VKFN(X)
 #undef X
+/* VK_EXT_full_screen_exclusive, when the device has it (the "full screen" window mode) */
+static PFN_vkAcquireFullScreenExclusiveModeEXT vkAcquireFullScreenExclusiveModeEXT;
+static PFN_vkReleaseFullScreenExclusiveModeEXT vkReleaseFullScreenExclusiveModeEXT;
+static PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR vkGetPhysicalDeviceSurfaceCapabilities2KHR;
 
 typedef struct img {
     VkImage im;
@@ -80,6 +85,10 @@ static struct {
     uint32_t sc_n;
     VkExtent2D sc_ext;
     int sc_stale, vsync;
+    int fse, want_excl, excl, no_excl;       /* exclusive full screen: the device can, asked for, held, refused */
+    int win_mode;                            /* video.c's window: 0 a window, 1 full screen, 2 borderless */
+    int excl_fails;                          /* refusals in a row (it is asked again a few times: the window may */
+    long long excl_again;                    /* still be on its way to the front), and when to ask next */
     VkCommandPool pool;
     VkCommandBuffer cb[CBN], cur;
     VkFence fence[CBN];
@@ -381,9 +390,16 @@ static void swapchain_make(void)
     VkSurfaceFormatKHR fmts[64];
     uint32_t n = 16, nf = 64, i;
     VkSwapchainKHR old = V.sc;
+    VkSurfaceFullScreenExclusiveInfoEXT fsi = { VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT };
+    VkSurfaceFullScreenExclusiveWin32InfoEXT fsw = { VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_WIN32_INFO_EXT };
+    int excl = V.fse && V.want_excl && !V.no_excl && GetForegroundWindow() == V.wnd;
     RECT rc;
     submit(1, 0, 0);
     vkDeviceWaitIdle(V.dev);
+    if (V.excl && old) {
+        vkReleaseFullScreenExclusiveModeEXT(V.dev, old);
+        V.excl = 0;
+    }
     CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(V.pd, V.surf, &caps));
     vkGetPhysicalDeviceSurfacePresentModesKHR(V.pd, V.surf, &n, modes);
     vkGetPhysicalDeviceSurfaceFormatsKHR(V.pd, V.surf, &nf, fmts);
@@ -422,11 +438,59 @@ static void swapchain_make(void)
     ci.presentMode = mode;
     ci.clipped = VK_TRUE;
     ci.oldSwapchain = old;
-    CHECK(vkCreateSwapchainKHR(V.dev, &ci, 0, &V.sc));
+    if (excl) {                              /* the window covers its monitor (video.c): take the screen for it */
+        VkPhysicalDeviceSurfaceInfo2KHR si = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR };
+        VkSurfaceCapabilities2KHR c2 = { VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_KHR };
+        VkSurfaceCapabilitiesFullScreenExclusiveEXT cf = { VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_FULL_SCREEN_EXCLUSIVE_EXT };
+        fsi.fullScreenExclusive = VK_FULL_SCREEN_EXCLUSIVE_APPLICATION_CONTROLLED_EXT;
+        fsi.pNext = &fsw;
+        fsw.hmonitor = MonitorFromWindow(V.wnd, MONITOR_DEFAULTTONEAREST);
+        si.surface = V.surf;
+        si.pNext = &fsi;
+        c2.pNext = &cf;
+        if (vkGetPhysicalDeviceSurfaceCapabilities2KHR(V.pd, &si, &c2) < 0 || !cf.fullScreenExclusiveSupported) {
+            host_log("vulkan: the driver gives no exclusive full screen here; it decides how the screen is shown");
+            V.no_excl = 1;
+            excl = 0;
+        } else {
+            ci.pNext = &fsi;
+        }
+    }
+    if (!excl && V.fse && V.win_mode) {
+        /* full screen without the screen to itself: the driver may still show it past the desktop's compositor;
+           borderless: always through the compositor, like any window */
+        fsi.fullScreenExclusive = V.win_mode == 1 ? VK_FULL_SCREEN_EXCLUSIVE_ALLOWED_EXT : VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
+        fsi.pNext = 0;
+        ci.pNext = &fsi;
+    }
+    {
+        VkResult made = vkCreateSwapchainKHR(V.dev, &ci, 0, &V.sc);
+        if (made < 0 && ci.pNext) {          /* not this way: as an ordinary window's, then */
+            excl = 0;
+            ci.pNext = 0;
+            made = vkCreateSwapchainKHR(V.dev, &ci, 0, &V.sc);
+        }
+        CHECK(made);
+    }
     if (old) vkDestroySwapchainKHR(V.dev, old, 0);
     V.sc_n = 16;
     CHECK(vkGetSwapchainImagesKHR(V.dev, V.sc, &V.sc_n, V.sc_img));
-    host_log("vulkan: swapchain %ux%u, %u images, present mode %d", V.sc_ext.width, V.sc_ext.height, V.sc_n, (int)mode);
+    if (excl) {
+        VkResult got = vkAcquireFullScreenExclusiveModeEXT(V.dev, V.sc);
+        V.excl = got == VK_SUCCESS;
+        if (!V.excl) {                       /* a swapchain made for it cannot show without it: make a plain one */
+            if (++V.excl_fails == 4)
+                host_log("vulkan: exclusive full screen refused (%d); the driver decides how the screen is shown", (int)got);
+            V.excl_again = host_now_us() + 400000;
+            V.no_excl = 1;
+            V.sc_stale = 1;
+        } else {
+            V.excl_fails = 0;
+        }
+    }
+    if (!(excl && !V.excl))                  /* (a refused one is made again at once) */
+        host_log("vulkan: swapchain %ux%u, %u images, present mode %d%s", V.sc_ext.width, V.sc_ext.height, V.sc_n, (int)mode,
+                 V.excl ? ", exclusive full screen" : V.win_mode == 1 ? ", full screen" : V.win_mode == 2 ? ", borderless" : "");
 }
 
 static void save_png(const char *path, const u8 *rgba, int w, int h);
@@ -462,6 +526,10 @@ static void show(img *src, int sx, int sy, int sw, int sh)
             video_post_shot(px);
         }
     }
+    if (V.want_excl && V.no_excl && V.excl_fails && V.excl_fails < 4 && host_now_us() > V.excl_again) {
+        V.no_excl = 0;
+        V.sc_stale = 1;
+    }
     for (tries = 0; tries < 3; tries++) {
         if (V.sc_stale || !V.sc)
             swapchain_make();
@@ -469,8 +537,9 @@ static void show(img *src, int sx, int sy, int sw, int sh)
             return;
         acq = V.sem_acq[V.sem_i];
         r = vkAcquireNextImageKHR(V.dev, V.sc, UINT64_MAX, acq, 0, &idx);
-        if (r == VK_ERROR_OUT_OF_DATE_KHR) {
-            V.sc_stale = 1;
+        if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT ||
+            r == VK_ERROR_SURFACE_LOST_KHR) {
+            V.sc_stale = 1;                  /* resized, or another program took the screen: make it again */
             continue;
         }
         if (r < 0)
@@ -512,7 +581,8 @@ static void show(img *src, int sx, int sy, int sw, int sh)
     pi.pSwapchains = &V.sc;
     pi.pImageIndices = &idx;
     r = vkQueuePresentKHR(V.q, &pi);
-    if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR)
+    if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR || r == VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT ||
+        r == VK_ERROR_SURFACE_LOST_KHR)
         V.sc_stale = 1;
     else if (r < 0)
         host_fatal("vulkan: present failed (%d)", (int)r);
@@ -570,6 +640,18 @@ void vk_present_rgb(const unsigned char *rgb, int w, int h)
 }
 
 void vk_resized(void) { V.sc_stale = 1; }
+/* the settings video.c changes while the game runs (any thread; the next picture shown takes them up) */
+void vk_set_vsync(int on) { if (V.vsync != (on != 0)) { V.vsync = on != 0; V.sc_stale = 1; } }
+void vk_set_window(int mode)
+{
+    if (V.win_mode != mode) {
+        V.win_mode = mode;
+        V.want_excl = mode == 1;
+        V.no_excl = V.excl_fails = 0;
+        V.sc_stale = 1;
+    }
+}
+void vk_focus(void) { V.no_excl = V.excl_fails = 0; V.sc_stale = 1; }   /* the window came to the front or left it */
 /* DW2_SHOTBURST=N: a screenshot is N pictures in a row (to look at the pictures between two ticks) */
 void vk_screenshot(void)
 {
@@ -1128,7 +1210,11 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     HMODULE dll = LoadLibraryA("vulkan-1.dll");
     VkApplicationInfo app = { VK_STRUCTURE_TYPE_APPLICATION_INFO };
     VkInstanceCreateInfo ici = { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
-    static const char *iext[2] = { "VK_KHR_surface", "VK_KHR_win32_surface" }, *dext[1] = { "VK_KHR_swapchain" };
+    static const char *iext[3] = { "VK_KHR_surface", "VK_KHR_win32_surface", "VK_KHR_get_surface_capabilities2" };
+    static const char *dext[2] = { "VK_KHR_swapchain", "VK_EXT_full_screen_exclusive" };
+    static VkExtensionProperties ext[512];
+    uint32_t next = 512;
+    int caps2 = 0;
     VkPhysicalDevice pds[8];
     uint32_t npd = 8, i, best = 0;
     VkWin32SurfaceCreateInfoKHR sci = { VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR };
@@ -1155,7 +1241,10 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     app.pApplicationName = "dw2";
     app.apiVersion = VK_API_VERSION_1_3;
     ici.pApplicationInfo = &app;
-    ici.enabledExtensionCount = 2;
+    if (vkEnumerateInstanceExtensionProperties(0, &next, ext) >= 0)
+        for (i = 0; i < next; i++)
+            if (!strcmp(ext[i].extensionName, iext[2])) caps2 = 1;
+    ici.enabledExtensionCount = caps2 ? 3 : 2;
     ici.ppEnabledExtensionNames = iext;
     if (vkCreateInstance(&ici, 0, &V.inst) < 0) {
         host_log("vulkan: no instance");
@@ -1215,11 +1304,22 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     dci.pNext = &f2;
     dci.queueCreateInfoCount = 1;
     dci.pQueueCreateInfos = &qci;
-    dci.enabledExtensionCount = 1;
+    next = 512;
+    if (caps2 && vkEnumerateDeviceExtensionProperties(V.pd, 0, &next, ext) >= 0)
+        for (i = 0; i < next; i++)
+            if (!strcmp(ext[i].extensionName, dext[1])) V.fse = 1;
+    dci.enabledExtensionCount = V.fse ? 2 : 1;
     dci.ppEnabledExtensionNames = dext;
     if (vkCreateDevice(V.pd, &dci, 0, &V.dev) < 0) {
         host_log("vulkan: no device");
         goto fail;
+    }
+    if (V.fse) {
+        vkAcquireFullScreenExclusiveModeEXT = (PFN_vkAcquireFullScreenExclusiveModeEXT)vkGetDeviceProcAddr(V.dev, "vkAcquireFullScreenExclusiveModeEXT");
+        vkReleaseFullScreenExclusiveModeEXT = (PFN_vkReleaseFullScreenExclusiveModeEXT)vkGetDeviceProcAddr(V.dev, "vkReleaseFullScreenExclusiveModeEXT");
+        vkGetPhysicalDeviceSurfaceCapabilities2KHR = (PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR)(void *)GetProcAddress(dll, "vkGetPhysicalDeviceSurfaceCapabilities2KHR");
+        if (!vkAcquireFullScreenExclusiveModeEXT || !vkReleaseFullScreenExclusiveModeEXT || !vkGetPhysicalDeviceSurfaceCapabilities2KHR)
+            V.fse = 0;
     }
     vkGetDeviceQueue(V.dev, V.qf, 0, &V.q);
     vkGetPhysicalDeviceMemoryProperties(V.pd, &V.memp);

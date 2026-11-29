@@ -3,7 +3,7 @@
 typedef struct Message96 {int active,style,packet;int fade[10],move[10];struct Message96 *next;} Message96;
 typedef struct Packet96 {char bytes[0x90];} Packet96;
 typedef struct List96 {int flags;Message96 *head;} List96;
-typedef struct Option96 {char header[0x140];Packet96 packet[2][OC_PACKETS];char gap[0x3d6c + OC_GROW];List96 list[173];Message96 pool[OC_PACKETS];} Option96;
+typedef struct Option96 {char header[0x140];Packet96 packet[2][OC_PACKETS];char gap[0x3d6c + OC_GROW];List96 list[OC_LISTS];Message96 pool[OC_PACKETS];} Option96;
 extern Option96 *ocp;
 extern unsigned int OFontSize[3];
 extern unsigned char ToUpper(unsigned char);
@@ -28,7 +28,7 @@ void OMsg2Vifgt(int frame,char *text,int font_size,int font,int x,int y,int flag
 {
  Message96 *message,*last;
  List96 *list;int created,curx;
- if(id>=173||!text)return;
+ if(id>=OC_LISTS||!text)return;
  list=&ocp->list[id];
  message=GetMessage(preset);last=message;curx=x;created=0;
  while(*text) {

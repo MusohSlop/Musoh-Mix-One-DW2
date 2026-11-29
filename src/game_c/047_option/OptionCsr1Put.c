@@ -51,7 +51,7 @@ typedef struct OptionWork {
     int next_menu;
     int selected;
     unsigned char tail[(0x38eec + OC_GROW) - 0x38d88];
-    OptionMessageList lists[173];
+    OptionMessageList lists[OC_LISTS];
 } OptionWork;
 
 typedef struct CursorImage {
@@ -79,7 +79,11 @@ void OptionCsr1Put(int frame, int enabled)
     if (!enabled)
         return;
     id = ost[ocp->menu].rows[ocp->selected][0].id;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    if (id == 76)   /* the PC build's rows have texts after the table's end mark (pc_option_rows.h) */
+#else
     if (id >= 76)
+#endif
         return;
     OptionGcXYGet(frame, id + 97, &position.x, &position.y, 1);
     sprite = &ocp->packets[frame][3].sprite;

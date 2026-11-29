@@ -5,6 +5,7 @@
    are "free" at 128 instead of 256. Units that keep their own ocp struct include this part alone
    with OC_REGION_ONLY defined. */
 #include "region.h"
+#include "platform.h"
 /* Europe (SLES_500.57, made from the US build): the two KPuts packet frames at 0x140 hold 1150 packets of 0x90
    bytes instead of 754, and so does the message pool at 0x394cc (US offset), so every field after frame 0 moves:
    OC_OFS maps a US offset to this region's (frame 1 by 0xdec0, the rest by 0x1bd80, after the pool by 0x25200). */
@@ -56,6 +57,23 @@
 #define OC_GW(w)      (w)
 #endif
 #define OC_FRAME_SIZE (OC_PACKETS * 0x90)   /* one KPuts packet frame: 0x1a820 in Japan and the US */
+/* The message lists at 0x38eec (+ OC_GROW): ids 0-95 are the images of oid, 96 the selected row's shadow, and
+   97 + n the text omenu[n]. The PC build has more of them, for the rows it adds to the GAME OPTIONS page
+   (port/include/pc_option_rows.h: texts 77 to 94), so there the message pool behind the lists and everything
+   after it lie OC_LIST_GROW bytes further on: OC_OFS adds that from the pool's offset on. */
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+#define OC_LISTS      192
+#define OC_LIST_GROW  ((OC_LISTS - 173) * 8)
+#undef OC_OFS
+#if DW2_REGION >= DW2_REGION_EU
+#define OC_OFS(o) (((o) >= 0x4af8c ? (o) + 0x25200 : (o) >= 0x35180 ? (o) + 0x1bd80 : (o) >= 0x1a960 ? (o) + 0xdec0 : (o)) + \
+                   ((o) >= 0x39454 + OC_GROW ? OC_LIST_GROW : 0))
+#else
+#define OC_OFS(o) ((o) + ((o) >= 0x39454 + OC_GROW ? OC_LIST_GROW : 0))
+#endif
+#else
+#define OC_LISTS      173
+#endif
 #if DW2_REGION >= DW2_REGION_US
 #define OC_TEXT_COUNT 41
 #define OC_GROW       0x78
@@ -88,6 +106,14 @@
 #define OC_MC_ERIA_PARAMS int, int, int, int, int, int, int, int, int
 #endif
 #define OC_TEXT_STAGE (OC_TEXT_COUNT - 1)   /* last handle: the stage name on the records page */
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+#undef OC_ALLOC_SIZE
+#if DW2_REGION >= DW2_REGION_US
+#define OC_ALLOC_SIZE OC_OFS(0x4aff0)
+#else
+#define OC_ALLOC_SIZE (0x4af80 + OC_LIST_GROW)
+#endif
+#endif
 #endif
 
 #ifndef OC_REGION_ONLY
