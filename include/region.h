@@ -36,15 +36,21 @@
 #error "unknown DW2_REGION (config/regions/<region>/region.json)"
 #endif
 
-/* DW2_PAL: the release runs 50 ticks a second, with its timers, speeds and steps rescaled from the US game's 60.
+/* DW2_PAL: this build runs 50 ticks a second, with its timers, speeds and steps rescaled from the US game's 60.
    On the PS2 that is Europe, France and Germany, so there `#if DW2_PAL` is `#if DW2_REGION >= DW2_REGION_EU`.
    A conditional that only rescales time tests DW2_PAL; one about the release's content (text, disc sectors, the
-   512-line screen, file formats) tests DW2_REGION. The PC port is to run every release on the US game's 60 ticks
-   (docs/pc_port/BUILD_PLAN.md, "Every release"): a PC build with -D DW2_PAL=0 takes the US side of every timing
-   conditional while keeping the release's content. Until all of them are sorted (tools/pc_port/pal_guards.py) the
-   PC build's default is the PS2's. */
+   512-line screen, file formats) tests DW2_REGION.
+
+   The PC port runs every release on the US game's 60 ticks (docs/pc_port/BUILD_PLAN.md, "Every release"): the
+   release supplies its text, sound, pictures and screen layout, the times are the US game's. So a PC build has
+   DW2_PAL 0 whatever its release (the PC build passes -D DW2_PLATFORM=1; pc_link.py --pal gives -D DW2_PAL=1, the
+   release as it ran on the PS2, to compare). tools/pc_port/pal_guards.py and pal_residue.py list what separates
+   the releases and what a 60-tick European build still has of its own; config/pal_data.json names the data
+   tables that are the US tables rescaled. */
 #ifndef DW2_PAL
-#if DW2_REGION >= DW2_REGION_EU
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define DW2_PAL 0
+#elif DW2_REGION >= DW2_REGION_EU
 #define DW2_PAL 1
 #else
 #define DW2_PAL 0

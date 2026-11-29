@@ -35,6 +35,8 @@ VALUE = {'jp': 0, 'us': 1, 'eu': 2, 'fr': 3, 'de': 4}
 PARENT = {'us': 'jp', 'eu': 'us', 'fr': 'eu', 'de': 'eu'}
 SIDE_KEY = {r: 'anonymous' if r == 'jp' else 'anonymous_' + r for r in REGIONS}
 COND = re.compile(r'^#\s*(if|elif)\s+DW2_REGION\s*(>=|==|<|<=|>|!=)\s*DW2_REGION_(JP|US|EU|FR|DE)\b')
+PAL_COND = re.compile(r'^#\s*(if|elif)\s+DW2_PAL\b')      # on the PS2 the three European releases (include/region.h)
+DEFINITION = re.compile(r'^(?:static\s+)?(?:const\s+)?u_(?:int|char)\s+(\w+)\[\d*\].*=\s*\{')
 OPS = {'>=': lambda a, b: a >= b, '==': lambda a, b: a == b, '<': lambda a, b: a < b,
        '<=': lambda a, b: a <= b, '>': lambda a, b: a > b, '!=': lambda a, b: a != b}
 
@@ -44,9 +46,9 @@ def active(lines, region):
     v, out, stack = VALUE[region], [], []      # stack of [taken already, active now]
     for line in lines:
         s = line.strip()
-        m = COND.match(s)
+        m = COND.match(s) or PAL_COND.match(s)
         if m:
-            hit = OPS[m.group(2)](v, VALUE[m.group(3).lower()])
+            hit = OPS[m.group(2)](v, VALUE[m.group(3).lower()]) if m.re is COND else v >= VALUE['eu']
             if m.group(1) == 'if':
                 stack.append([hit, hit])
             else:
@@ -128,8 +130,10 @@ def numbers_of(refs, elfs, game):
     return numbers
 
 
-def merge(texts):
-    """Merge the regions' line lists along the release chain. Returns (lines, has conditionals)."""
+def merge(texts, timing=()):
+    """Merge the regions' line lists along the release chain. Returns (lines, has conditionals).
+    timing: names of symbols whose European values are the US values rescaled for 50 Hz (config/pal_data.json): a
+    difference inside their definition that Europe, France and Germany share is written under DW2_PAL."""
     items = [[line, {'jp'}] for line in texts['jp']]
     for r in ('us', 'eu', 'fr', 'de'):
         p = PARENT[r]
@@ -145,8 +149,13 @@ def merge(texts):
                 inserts.append((at, b[j1:j2]))
         for at, new in sorted(inserts, key=lambda x: -x[0]):
             items[at:at] = [[line, {r}] for line in new]
-    out, guarded, k, every = [], False, 0, set(REGIONS)
+    out, guarded, k, every, cur = [], False, 0, set(REGIONS), None
     while k < len(items):
+        d = DEFINITION.match(items[k][0])
+        if d:
+            cur = d.group(1)
+        elif items[k][0].startswith('};'):
+            cur = None
         if items[k][1] == every:
             out.append(items[k][0])
             k += 1
@@ -167,7 +176,8 @@ def merge(texts):
             if c['de'] != c['eu']:
                 branches.append(('DW2_REGION == DW2_REGION_DE', c['de']))
         if c['eu'] != c['us']:
-            branches.append(('DW2_REGION >= DW2_REGION_EU', c['eu']))
+            pal = cur in timing and not branches        # (France and Germany have Europe's lines here)
+            branches.append(('DW2_PAL' if pal else 'DW2_REGION >= DW2_REGION_EU', c['eu']))
         if c['us'] != c['jp']:
             branches.append(('DW2_REGION >= DW2_REGION_US', c['us']))
         for n, (cond, body) in enumerate(branches):
@@ -197,6 +207,8 @@ def build(regions=REGIONS):
         path = du.ANON_PATH.get(r, ROOT / f'config/regions/{r}/data_anonymous.json')
         for a in (json.loads(path.read_text())['pieces'] if path.exists() else []):
             tus.setdefault(a['tu'], a['group'])
+    pal_path = ROOT / 'config/pal_data.json'
+    pal_data = json.loads(pal_path.read_text())['symbols'] if pal_path.exists() else []
     tmp = Path(tempfile.mkdtemp(prefix='data_regions_'))
     result = collections.OrderedDict()
     for tu, group in tus.items():
@@ -232,7 +244,7 @@ def build(regions=REGIONS):
             for r in REGIONS:
                 if r not in regions:
                     texts[r] = list(texts[PARENT[r]]) if r in PARENT else []
-        body, guarded = merge(texts)
+        body, guarded = merge(texts, {x['name'] for x in pal_data if tu.endswith(x['tu'])})
         head = [f'/* Data of {tu} (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.',
                 ' * Pointer words are symbol references; replace the raw arrays with typed definitions',
                 ' * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */']

@@ -18,7 +18,11 @@
 #define OC_ADVICE_Y   458       /* OptionAdviceStandard window y on the other pages */
 #define OC_MC_ERIA_ARGS 0, 0, 16, 20, 200, 84, 420, 64, 196, 236
 #define OC_BGM_Y      176       /* OBGMTestKPutsEria window y (PAL screen) */
+#if DW2_PAL
 #define OC_FR(n)      ((n) * 5 / 6)   /* a 60 Hz frame count at 50 Hz */
+#else
+#define OC_FR(n)      (n)
+#endif
 #elif DW2_REGION >= DW2_REGION_US
 #define OC_PACKETS    754
 #define OC_POOL_SPLIT 114

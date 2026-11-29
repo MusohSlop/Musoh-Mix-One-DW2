@@ -83,8 +83,8 @@ def compile_unit(item, args, objdir):
                                                  [str(Path(item['unit']['source']).parent)]))
     a = argparse.Namespace(**vars(args))
     a.compile, a.extra_flag = True, list(PC_EXTRA) + list(getattr(args, 'more_flags', []))
-    if getattr(args, 'ntsc', False):
-        a.extra_flag += ['-D', 'DW2_PAL=0']     # the US game's 60 ticks: the US side of every timing conditional
+    if getattr(args, 'pal', False):
+        a.extra_flag += ['-D', 'DW2_PAL=1']     # a European release as on the PS2: 50 ticks (include/region.h)
     if item['group'] == 'data':
         # A data unit holds only file-scope definitions, and nothing in it uses them: the PC compiler would drop the
         # static ones. Defining `static` away keeps every definition as a global (renamed canonically in stage 2).
@@ -496,7 +496,7 @@ def stage3(built, a, out, defs, unresolved):
         o = pobj / (src.stem + '.o')
         cc = a.cxx if src.suffix == '.cpp' else a.cc
         r = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=0'] if a.ntsc else []) + [ '-c', str(src), '-o', str(o)],
+                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + [ '-c', str(src), '-o', str(o)],
                            capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError('port compile failed: %s\n%s' % (src, r.stderr[-600:]))
@@ -572,7 +572,7 @@ def stage3(built, a, out, defs, unresolved):
             o = wobj / (src.stem + '.o')
             cc = a.cxx if src.suffix == '.cpp' else a.cc
             rw = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=0'] if a.ntsc else []) + [ '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
+                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + [ '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
                                  '-o', str(o)], capture_output=True, text=True)
             if rw.returncode:
                 raise RuntimeError('port compile (Windows host) failed: %s\n%s' % (src, rw.stderr[-600:]))
@@ -601,8 +601,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=12)
     ap.add_argument('--cc', default='gcc')
     ap.add_argument('--cxx', default='g++')
-    ap.add_argument('--ntsc', action='store_true', help='a European release on the 60 ticks of the US game (-D DW2_PAL=0: '
-                    'the US side of every timing conditional of include/region.h); not complete yet, see pal_guards.py')
+    ap.add_argument('--pal', action='store_true', help='a European release with its PS2 timing, 50 ticks a second '
+                    '(-D DW2_PAL=1); the default is the 60 ticks of the US game for every release')
     ap.add_argument('--no-rename', action='store_true', help='stage 1 only: report the symbols as compiled')
     ap.add_argument('--no-link', action='store_true', help='stop after the symbol report')
     a = ap.parse_args()

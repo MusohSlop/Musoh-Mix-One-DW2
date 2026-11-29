@@ -1,6 +1,6 @@
 #include "region.h"
 /* SLES_500.57 runs at 50 Hz: frame counts 5/6, per-frame steps 6/5 */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define HZ(ntsc, pal) (pal)
 #else
 #define HZ(ntsc, pal) (ntsc)

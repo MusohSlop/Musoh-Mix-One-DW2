@@ -41,7 +41,7 @@ void set_motion_effect_horse(HorseInfo *h)
 
     if (!h->displayed || !link || link->life <= 0) return;
     ground = (link->flags & 0x60) >> 5;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     se = FR(((SmehMotion *)h->motion)->se_frame);
     if (se == 0) se = 1;
     if (SMEH_FRAME(h) == se) {

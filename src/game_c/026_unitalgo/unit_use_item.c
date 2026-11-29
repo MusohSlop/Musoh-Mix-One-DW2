@@ -3,7 +3,7 @@ typedef struct Unit{unsigned char p[12];short hp;unsigned char p1[2];short maxhp
 #include "region.h"
 extern int rand(void);extern int fptosi(float);extern void SetItemResult(int,Unit*);
 void unit_use_item(Unit*u){int used,r;if(u->id!=54&&u->id!=56)return;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 /* Europe compares whole frames. */
 if(fptosi(u->frame)<fptosi((float)u->motion->end-u->delta))return;
 #else

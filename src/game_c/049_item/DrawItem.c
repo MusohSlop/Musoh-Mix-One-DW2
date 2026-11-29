@@ -1,6 +1,6 @@
 #include "049_item.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define ITEM_FADE 100 /* PAL: 120 frames x 5/6 */
 #else
 #define ITEM_FADE 120

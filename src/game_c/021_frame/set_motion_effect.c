@@ -25,7 +25,7 @@ extern void effect_hajiki(float *pos, float *dir);
 extern void effect_hajiki_light(float *pos, float *dir);
 extern void effect_smoke(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
 extern void effect_sibuki(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 /* fptosi is a pure conversion: Europe keeps f->motion in saved registers across the frame tests */
 extern int fptosi(float) __attribute__((const));
 /* Europe (50 Hz): the motion frame counter advances 1.2 a frame, so the sound and effect frames are tested on
@@ -42,7 +42,7 @@ extern void SetCharaVoice(unsigned char *unit, int voice);
 void set_motion_effect(FrameUnit *u)
 {
     float pos[2][4] __attribute__((aligned(16)));
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     SmeVector d;                 /* Europe: the arrow position is built in pos[0] */
 #define arrow pos[0]
 #else
@@ -56,7 +56,7 @@ void set_motion_effect(FrameUnit *u)
     float *p;
     int se, t, bone, ch;
     float cur;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     float cur105;
     int frame;                   /* 50 Hz frame target of the voice and of the motion sound */
 #endif
@@ -64,7 +64,7 @@ void set_motion_effect(FrameUnit *u)
     if (u->bytes[40] == 26)
         return;
     f = &u->frame;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     if (fptosi(f->current / f->speed) == 1
 #else
     if (f->current == f->speed
@@ -88,7 +88,7 @@ void set_motion_effect(FrameUnit *u)
     ride = f->ride;
     ground = (ride->flags & 0x60) >> 5;
     cur = f->current;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     if ((f->motion == 110 && fptosi(cur / 1.2f) == 1)
         || (f->motion == 103 && fptosi(cur) >= fptosi(FRAMES(f) - f->speed))
         /* the 105 arm reads f->current into its own variable: gcse then inserts one load of f->current at
@@ -112,7 +112,7 @@ void set_motion_effect(FrameUnit *u)
         else
             effect_hajiki_light(pos[0], d);
     }
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     if (((unsigned short)(f->motion - 14) < 2 && SME_NOW(f) == 1)
 #else
     if (((unsigned short)(f->motion - 14) < 2 && f->current == f->speed)
@@ -147,7 +147,7 @@ void set_motion_effect(FrameUnit *u)
     if (f->motion >= 128) {
         Animation *a;
 
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
         a = f->animation;
         /* the voice and sound frame targets share one function-scope variable */
         frame = DW2_FRAMES(a->voice_frame);
@@ -174,7 +174,7 @@ void set_motion_effect(FrameUnit *u)
             if (voice >= 0)
                 SetCharaVoice(u->bytes, voice);
             f->voice = voice;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
             /* FAKEMATCH: zero-byte use; frame stays live across voice, so voice keeps s0 and frame takes s1 */
             __asm__("" : : "r"(frame));
 #endif
@@ -185,7 +185,7 @@ void set_motion_effect(FrameUnit *u)
     }
     {
         ch = u->bytes[23] != 0;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
         frame = DW2_FRAMES(f->entry->se_frame);
         if (frame <= 0)
             frame = 1;
@@ -202,7 +202,7 @@ void set_motion_effect(FrameUnit *u)
                 msSeOn3D(ch, se, rand() % 4 + 58, &f->pivot_x);
         }
     }
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     if ((unsigned short)(f->motion - 14) < 2 && SME_NOW(f) == 1)
 #else
     if ((unsigned short)(f->motion - 14) < 2 && f->current == f->speed)

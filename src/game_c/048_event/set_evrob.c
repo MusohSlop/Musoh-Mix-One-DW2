@@ -24,7 +24,7 @@ void set_evrob(Evrob *object)
     case 2:
         break;
     case 3:
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
         /* PAL: stop one frame step (the float at motion + 8, padding in 048_event.h) before the end */
         if (fptosi(object->model.motion.frame) >=
             fptosi((float)(unsigned)motion->data->frames - ((float *)motion)[2])) {

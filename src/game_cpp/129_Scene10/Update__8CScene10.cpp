@@ -1,5 +1,5 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define S10_FADE 25
 #define S10_FB 9
 #else

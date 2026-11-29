@@ -3,6 +3,7 @@
 
     python tools/pc_port/pal_guards.py list [--out FILE]     # every such conditional, with a first guess at its kind
     python tools/pc_port/pal_guards.py timing [--apply]      # the ones that are 50 Hz timing: test DW2_PAL instead
+    python tools/pc_port/pal_guards.py move FILE[:LINE] ...  # ones read and found to be timing (FILE: all of the file's)
 
 The port runs every release on the US game's 60 ticks a second (Daniel, 2026-11-29: the other releases supply their
 assets, the game's logic and frame rates are the US game's). A conditional that only rescales time for 50 Hz (a
@@ -90,12 +91,36 @@ def conditionals(lines):
         yield i, m, branches
 
 
+def move(items):
+    """Conditionals read and found to be timing: FILE:LINE for one, FILE for every Europe conditional of the file
+    (a file whose only differences from the US game are timing: the PC build then compiles the US text)."""
+    n = 0
+    for item in items:
+        path, _, line = item.partition(':')
+        p = ROOT / path
+        lines = p.read_bytes().decode('utf-8', errors='surrogateescape').split('\n')
+        todo = [int(line) - 1] if line else [i for i, x in enumerate(lines) if HEAD.match(x.rstrip('\r'))]
+        for i in todo:
+            m = HEAD.match(lines[i].rstrip('\r'))
+            if not m:
+                raise SystemExit('%s: line %d is not a Europe conditional: %s' % (path, i + 1, lines[i][:80]))
+            pre, word, gap, op, rest = m.groups()
+            cr = '\r' if lines[i].endswith('\r') else ''
+            lines[i] = '%s%s%s%s%s%s' % (pre, word, gap, 'DW2_PAL' if op == '>=' else '!DW2_PAL', rest, cr)
+            n += 1
+        p.write_bytes('\n'.join(lines).encode('utf-8', errors='surrogateescape'))
+    print('%d conditionals moved to DW2_PAL' % n)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=('list', 'timing'))
+    ap.add_argument('cmd', choices=('list', 'timing', 'move'))
+    ap.add_argument('items', nargs='*')
     ap.add_argument('--out')
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()
+    if a.cmd == 'move':
+        return move(a.items)
     out = open(a.out, 'w', encoding='utf-8') if a.out else None
     kinds, changed = collections.Counter(), 0
     for p in sources():

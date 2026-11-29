@@ -17,7 +17,7 @@
 #else
 #define TURN_MAX 0.17453294f
 #endif
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 /* Europe: "the last frame of the motion" is tested on whole frames, fptosi(current) >= fptosi(frames - speed),
    and the first arrow frame on the 50 Hz frame number fptosi(current / 1.2f) */
 extern int fptosi(float);
@@ -305,7 +305,7 @@ int normal_action(FrameUnit *u)
         case 11:
             if (f->vy == PAL_SCALE(14.0f) - PAL_SCALE(1.0f) && (f->controls & 0x8000))
                 f->vy = PAL_SCALE(14.0f);
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
             if (AT_LAST_FRAME(f)) {
 #else
             if (f->current == FRAMES(f) - f->speed) {
@@ -363,7 +363,7 @@ int normal_action(FrameUnit *u)
             break;
         case 123: case 124:
             if ((f->controls & 0x1000) && LIFE(u) < LIFE_MAX(u)) {
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
                 if (++f->charge > DW2_FRAMES(30) && !((f->charge - 30) & 3))
 #else
                 if (++f->charge >= 31 && !((f->charge - 30) & 3))
@@ -378,7 +378,7 @@ int normal_action(FrameUnit *u)
                 next = 77;
             else if (!(f->controls & 0x1000))
                 next = 77;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
             else if (!u->bytes[23] && fptosi(f->current / 1.2f) == 1 && !check_player_arrow())
 #else
             else if (!u->bytes[23] && f->current == f->speed && !check_player_arrow())
@@ -386,7 +386,7 @@ int normal_action(FrameUnit *u)
                 next = 77;
             break;
         case 108:
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
             if (AT_LAST_FRAME(f)) {
 #else
             if (f->current == FRAMES(f) - f->speed) {
@@ -401,7 +401,7 @@ int normal_action(FrameUnit *u)
                 f->count++;
             break;
         case 107:
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
             if (fptosi(f->current / 1.2f) == DW2_FRAMES(27)) {
 #else
             if (f->current == 27.0f) {

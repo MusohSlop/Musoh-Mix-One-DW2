@@ -4,7 +4,7 @@
 #include "ee_macros.h"
 #include "region.h"
 /* Europe (50 Hz): knock-back velocities x1.2, heights x1.1. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define PV(x) ((x) * 1.2f)
 #define PH(x) ((x) * 1.1f)
 #else

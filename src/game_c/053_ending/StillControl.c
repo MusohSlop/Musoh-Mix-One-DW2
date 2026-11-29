@@ -10,15 +10,18 @@ typedef struct {unsigned char pad[2828];void *images[8];unsigned char align[4];u
 extern Ending *ecp;
 #if DW2_REGION >= DW2_REGION_EU
 /* EU: 50 Hz still schedule (start 67, one still per 150 ticks, 200-tick pan) on the PAL 640x512 screen. */
+#define STILL_SCREEN_H 512
+#else
+#define STILL_SCREEN_H 448
+#endif
+#if DW2_PAL
 #define STILL_START 67
 #define STILL_PERIOD 150
 #define STILL_PAN 200
-#define STILL_SCREEN_H 512
 #else
 #define STILL_START 80
 #define STILL_PERIOD 180
 #define STILL_PAN 240
-#define STILL_SCREEN_H 448
 #endif
 extern int still_wxy[8][2];
 static inline void initialize_still(unsigned int index) {

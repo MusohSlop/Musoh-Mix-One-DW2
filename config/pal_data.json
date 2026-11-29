@@ -1,0 +1,29 @@
+{
+ "note": "Data symbols whose European, French and German values are the US values rescaled for 50 Hz and nothing else (tools/pc_port/pal_data.py: every differing word is the US word at 5/6 or 6/5). tools/data_regions.py writes their European side under DW2_PAL (include/region.h), so a build on the US game's timing takes the US values. gMaxDispUnitGame is the number of units drawn: 24 where the US has 20, the 50 Hz frame being a fifth longer.",
+ "symbols": [
+  {
+   "tu": "025_dispunit.c",
+   "name": "gMaxDispUnitGame"
+  },
+  {
+   "tu": "049_item.c",
+   "name": "gItemResultTime"
+  },
+  {
+   "tu": "058_mobcon.c",
+   "name": "fragBoxRot"
+  },
+  {
+   "tu": "058_mobcon.c",
+   "name": "fragPotRot"
+  },
+  {
+   "tu": "058_mobcon.c",
+   "name": "fragRockRot"
+  },
+  {
+   "tu": "chardata.c",
+   "name": "gCharaParam"
+  }
+ ]
+}

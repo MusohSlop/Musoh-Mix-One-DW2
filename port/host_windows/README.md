@@ -33,6 +33,10 @@ there, `game=` in `dw2.ini` (`DW2_GAME`) chooses: `auto` (the first found of US,
 `us`, `eu`, `jp`, `fr`, `de`. `DW2_GAMEFILES` names one image directly. Nothing from the game is part of the
 program.
 
+Every release runs on the US game's timing: 60 ticks a second and the same frame rate settings, whichever disc it
+is. The European, French and German releases keep their own text, sound, movies and their 512-line picture
+(shown 4:3 like the others).
+
 `dw2.log` beside the program receives the port's and the host's messages. Started from a terminal, they also
 appear there.
 

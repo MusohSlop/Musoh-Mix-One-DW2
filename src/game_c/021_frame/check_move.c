@@ -50,10 +50,10 @@ void check_move(Frame *f)
                 mv[0] += s * k;
                 mv[2] += c * k;
             } else if (f->input_direction != 6.2831855f && (e->flags & 0x200000)) {
-#if DW2_REGION < DW2_REGION_EU
+#if !DW2_PAL
                 ee_vu0_sincos(f->input_direction, &s, &c);
 #endif
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
                 k = PAL_SCALE(2.0f);
                 ee_vu0_sincos(f->input_direction, &s, &c);
                 mv[0] += s * k;

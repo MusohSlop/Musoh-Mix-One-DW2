@@ -6,12 +6,15 @@
 
 /* SLES_500.57: 50 Hz (frame counts 5/6, per-frame steps 6/5, exact European float literals) and a 512-line
    screen (draw_sheet clips y to 2048 +- 128, the 448-line builds to 2048 +- 112). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define EFFECT_HZ(ntsc, pal) (pal)
+#else
+#define EFFECT_HZ(ntsc, pal) (ntsc)
+#endif
+#if DW2_REGION >= DW2_REGION_EU
 #define SHEET_CLIP_YMIN 1920.0f
 #define SHEET_CLIP_YMAX 2176.0f
 #else
-#define EFFECT_HZ(ntsc, pal) (ntsc)
 #define SHEET_CLIP_YMIN 1936.0f
 #define SHEET_CLIP_YMAX 2160.0f
 #endif

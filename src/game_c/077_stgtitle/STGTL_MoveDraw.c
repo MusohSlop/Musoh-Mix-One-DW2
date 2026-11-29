@@ -1,12 +1,15 @@
 #include "region.h"
 /* Europe runs at 50 Hz: frame counts x5/6, rounded to nearest. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) (((n)*5+3)/6)
 #define STGTL_FADE_A(k) ((FR(288) - FR(256) - (k)) * 128 / (FR(288) - FR(256)))
-#define STGTL_BG_Y1 512 /* PAL: 512 lines */
 #else
 #define FR(n) (n)
 #define STGTL_FADE_A(k) ((32 - (k)) * 4)
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+#define STGTL_BG_Y1 512 /* PAL: 512 lines */
+#else
 #define STGTL_BG_Y1 432
 #endif
 #include "069_setprim.h"

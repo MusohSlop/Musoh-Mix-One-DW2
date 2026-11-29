@@ -9,7 +9,7 @@ typedef struct {
  char p7[240];float previous[4];char p8[52];unsigned flags;
  char p9[36];float desired;
 } Horse;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 /* Europe: 1.2 times the 60 Hz turn step a frame; fptosi is a pure conversion, so h->action is kept across it */
 #define NA_TURN 0.041887905448675156f
 extern int fptosi(float) __attribute__((const));

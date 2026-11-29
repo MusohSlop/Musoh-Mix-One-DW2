@@ -33,7 +33,7 @@ static u_char gItemBuf[63536];
 
 /* .data 12 B */
 static u_int gItemResultTime[3] = {
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     0x000005dc, 0x000005dc, 0x000001f4
 #else
     0x00000708, 0x00000708, 0x00000258

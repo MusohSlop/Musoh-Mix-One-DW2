@@ -1,10 +1,13 @@
 typedef struct {int active,unused,x,y,target_x,target_y,dx,dy,duration,tick;} StillAnime;
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define STILL_PAN 200      /* EU: 50 Hz pan, PAL 640x512 screen */
-#define STILL_SCREEN_H 512
 #else
 #define STILL_PAN 240
+#endif
+#if DW2_REGION >= DW2_REGION_EU
+#define STILL_SCREEN_H 512
+#else
 #define STILL_SCREEN_H 448
 #endif
 #if DW2_REGION >= DW2_REGION_US

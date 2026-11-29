@@ -25,7 +25,7 @@ void SetEvSandSmoke0(Effect *effect,int buffer) {
   if(!frame->active)continue;
   model=frame->model;
   if(frame->motion!=5)continue;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
   key=fptosi(frame->time/1.2f); /* PAL: motion time in 60 Hz frames */
   switch(key){case 1:bone=9;break;case 17:bone=8;break;default:continue;}
 #else

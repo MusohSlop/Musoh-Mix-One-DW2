@@ -1,6 +1,6 @@
 #include "ee_macros.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 /* PAL: the 60 Hz steps x 1.2f, folded in single precision (14.4 is 0x41666667, not 14.4f) */
 #define RUN_STEP_WALK (8.0f * 1.2f)
 #define RUN_STEP_SLOW (12.0f * 1.2f)

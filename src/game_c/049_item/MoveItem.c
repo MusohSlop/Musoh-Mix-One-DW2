@@ -1,7 +1,7 @@
 #include "ee_macros.h"
 #include "049_item.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 /* PAL: the 60 Hz steps x 1.2f */
 #define ITEM_SPIN 0.020943952724337578f /* 0x3cab92a7, one ulp above 1.2 x the US step */
 #define ITEM_FALL 1.2f

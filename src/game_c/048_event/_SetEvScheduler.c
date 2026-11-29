@@ -251,7 +251,7 @@ void _SetEvScheduler(EventScript *arg0) {
                 EndEventDeadFlag_rob = temp_v0;
                 EndEventDeadFlag_evcont[event->id] = temp_v0;
             } else {
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
                 while (event->frame > event->next_frame * 50 / 60) {   /* PAL: 60 Hz script frames */
 #else
                 while (event->frame > event->next_frame) {

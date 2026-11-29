@@ -79,7 +79,7 @@ static u_int fragRockOffset[20] = {
 };
 /* .data 80 B */
 static u_int fragRockRot[20] = {
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     0xbd80adfd, 0x00000000, 0x3e0d8c30, 0x00000000,
     0xbe00adfd, 0x00000000, 0x3e747dc7, 0x00000000,
     0x3db426c8, 0x00000000, 0xbe00adfd, 0x00000000,
@@ -114,7 +114,7 @@ static u_int fragBoxAc[64] = {
 };
 /* .data 256 B */
 static u_int fragBoxRot[64] = {
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     0x3dcde32f, 0x00000000, 0x00000000, 0x00000000,
     0x3e1a6a63, 0x00000000, 0x00000000, 0x00000000,
     0x3e1a6a63, 0x00000000, 0x3db426c8, 0x00000000,
@@ -144,7 +144,7 @@ static u_int fragBoxRot[64] = {
     0xbe00adfd, 0x00000000, 0x3dc104fa, 0x00000000,
 #endif
     0x80000000, 0x00000000, 0x80000000, 0x00000000,
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     0x80000000, 0x00000000, 0xbe0d8c30, 0x00000000,
     0xbdb426c8
 #else
@@ -195,7 +195,7 @@ static u_int fragPotOffset[32] = {
 };
 /* .data 128 B */
 static u_int fragPotRot[32] = {
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     0x3e00adfd, 0x00000000, 0xbe00adfd, 0x00000000,
     0x3e4104fc, 0x00000000, 0xbe00adfd, 0x00000000,
     0x3e4104fc, 0x00000000, 0x3e00adfd, 0x00000000,

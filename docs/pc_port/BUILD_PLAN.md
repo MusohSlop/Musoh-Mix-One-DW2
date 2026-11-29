@@ -647,30 +647,48 @@ attract demo battle. What came up on the way:
     European image run as the PAL game: "I want baseline performance of the game to match the US version. For
     example, the German version should still be able to run at higher framerates and game logic runs the same as
     the US version. I just want other regions to have their assets supported"). Where that stands:
-    * *They run, as the PAL game for now.* `dw2-eu.elf` from the European disc alone: title, mode menu, the
-      attract demo's battle, the option screen with the PC rows, at 50 ticks a second on its 512-line picture
-      (shown 4:3; the tick is `DW2_FIELD_US_OF`, the rows FRAME RATE and RESOLUTION read 25/50/100 and x512
-      there). That proves their code, data and discs on the PC. It is not the goal.
+    * *They run on the US game's 60 ticks* (`dw2-eu.elf`, `dw2-fr.elf`, `dw2-de.elf`, each from its own disc
+      alone): FRAME RATE reads 30/60/120 as in the US game, the tick is 16.683 ms, and over the first minute the
+      attract demo's battle shows its stage title and its three battle messages at the same seconds as the US
+      image (German and European images beside the US one, pictures at 40, 46, 52 and 58 s). Their picture stays
+      the release's 512 lines, shown 4:3 (RESOLUTION reads x512 there): the release's art is drawn for it.
     * *What separates them from the US game* (measured). Their discs are not the US disc with other text: 12% of
       `LINKDATA.BNS` is new, every movie is re-encoded (and a `PALLOGO.PSS` added), 11 of 39 character textures
       and all the motion packs are other files, 30 of 39 face motions and 6 of 25 attack files differ by a few
-      bytes; models and movement files are the same. Their code differs from the US code in 438 conditionals
-      (`tools/pc_port/pal_guards.py list`): 50 Hz rescaling, the 512-line screen, disc sectors, text, and code
-      shaped by any of these.
-    * *Their motions are in the US game's frames.* Europe steps a motion 1.2 frames a tick (`MOTION_FRAME_STEP`),
-      and 83 of the 139 motions of the first pack are the US disc's bytes: so the same files play right at one
-      frame a tick, 60 ticks a second. The European event cameras are another matter: keyed in 50ths
-      (`_SetEvScheduler`), a file format, which stays with the release.
+      bytes; models and movement files are the same. Their code differs from the US code in 438 conditionals:
+      50 Hz rescaling, the 512-line screen, disc sectors, text, and code shaped by any of these.
+    * *Their motions are the US game's, re-keyed.* Of the 3,317 motions of the 25 weapon packs
+      (`motion_file_sec`), 3,312 run exactly as many frames on the European disc as on the US disc (355 with the
+      same keys, the rest with 5% fewer keys in all); the frame counts themselves are in the movement files, which
+      are the US disc's byte for byte. Europe steps a motion 1.2 frames a tick (`MOTION_FRAME_STEP`), so at one
+      frame a tick, 60 ticks a second, the same files play as the US game plays its own. The European event
+      cameras are keyed in 50ths (`_SetEvScheduler`), a file format: the keys stay the release's, the step is the
+      tick's.
     * *The switch.* `DW2_PAL` (`include/region.h`) is "this build runs 50 ticks with rescaled times": on the PS2
       the three European releases, so a conditional moved from `DW2_REGION >= DW2_REGION_EU` to `DW2_PAL` cannot
-      move a PS2 byte; a PC build with `-D DW2_PAL=0` (`pc_link.py --ntsc`) takes the US side of every such
-      conditional, runs the 16.683 ms tick and shows 30/60/120. Moved so far: `DW2_FRAMES`, `PAL_SCALE` and the 61
-      conditionals that define a rescaling macro (`FR(n)`, `PAL_SCALE`, `MOTION_FRAME_STEP`, the turn and bow
-      steps). **Not yet**: 51 more that look like times (numbers at 5/6 or 6/5, or a comment saying 50 Hz; some
-      are screen rows or file formats and must not move), about 280 of unsorted code and numbers to read, and the
-      50 Hz values in the data units (which are still Europe's as a whole). Until those are read through, the
-      default stays PAL: a half-moved game at 60 ticks would run some timers 17% short and some speeds 20% fast.
-      The 512-line layout stays in any case: it is what the release's pictures are drawn for.
+      move a PS2 byte; a PC build has it 0 whatever the release and so takes the US side of every such
+      conditional (`pc_link.py --pal` builds the release as it ran on the PS2, 50 ticks, to compare). On the
+      switch now: `DW2_FRAMES`, `PAL_SCALE`, the 61 conditionals that define a rescaling macro, 52 read one by
+      one, 8 split by hand where a time shared its conditional with a screen row or a file format, and four
+      files moved whole, 19 conditionals (the PC build compiles their US text: `set_motion_effect.c`, `021_frame/normal_action.c`,
+      `check_move.c`, `set_motion_effect_horse.c`). The motion code itself (`010_motion`) keeps Europe's form:
+      its step goes through `MOTION_STEP_MUL`, which is the US arithmetic at one frame a tick.
+    * *The data.* `tools/pc_port/pal_data.py` compares every data symbol of the same size with the US one, value
+      by value. Six tables are the US table at 5/6 or 6/5 and nothing else, and `data_regions.py` writes their
+      European side under `DW2_PAL` (`config/pal_data.json`): the walking and running speeds of
+      `gCharaParam` (78 words), the three debris spin tables of `058_mobcon`, `gItemResultTime`, and
+      `gMaxDispUnitGame` (24 units drawn where the US draws 20, the 50 Hz frame being a fifth longer). Left with
+      the release: tables whose other differences are text, sectors or screen rows.
+    * *What is left of Europe in a 60-tick build* (`tools/pc_port/pal_residue.py`): 1,033 lines in 213 files
+      (France 1,204, Germany 1,230), none of which reads as a time any more. Read through unit by unit: text and
+      its layout, sectors, the 512-line screen, the memory card, and a few changes of behaviour that are neither
+      (no game-mode check before a save, clamped values on a loaded game, 64 horse slots for the US 48, an 8-frame
+      music fade before the save question). Those stay Europe's.
+    * *Open.* (1) The attract opening's scenes are not in any PC build yet; when they are: the European
+      `SCENE.SDF` is another file and `g_sdfMotionInfo` has its frame counts at 5/6, while the scenes' own timers
+      are on the switch now. (2) Six attack files and thirty face motions differ from the US disc's by a few
+      bytes; not looked into. (3) A time written by hand in restructured code, with no rescaling factor to see,
+      would have escaped the reading. (4) The movies are the PAL discs' 25 pictures a second.
   * **Their data is source now.** `tools/data_regions.py` drafts each data unit from all five executables and
     merges the drafts along the release chain (Japan, US, Europe, then France and Germany as siblings); words that
     only look like addresses are numbers by `data_false_pointers.py`'s rules over all five (the same 59). Japan
@@ -687,11 +705,10 @@ attract demo battle. What came up on the way:
     SHA-identical: at the tag, again with Japan's ledger change, again with the five-region data sources, and
     again with the conditionals moved to `DW2_PAL`.
   * Seen: the five images each from its own disc alone (title, mode menu, option screen in the release's own
-    language: SPIELOPTIONEN, OPTIONS DE JEU; the attract demo's battle for Japan, Europe and Germany); the German
-    image built with `--ntsc` running its demo battle at 60 ticks. Not checked: any of them by hand, a battle
-    played, saves, movies and sound of the four new releases; VOICE and MOVIES beside a non-US game; the `--ntsc`
-    build beyond that one run (it is not complete and not what `dw2-de.elf` is yet). The PC rows' labels and
-    help texts are English in every release.
+    language: SPIELOPTIONEN, OPTIONS DE JEU; the attract demo's battle for Japan, Europe and Germany, the last
+    two on 60 ticks beside the US image). Not checked: any of them by hand, a battle played, saves, movies and
+    sound of the four new releases; VOICE and MOVIES beside a non-US game. The PC rows' labels and help texts
+    are English in every release.
   * The build machine: its disk has 1,040,384 file slots and they ran out during these runs (a link run makes
     12,000 files); link runs now go to `/tmp` (memory) there. `dw2.exe` is linked without a time stamp, so an
     unchanged launcher is the same file (Microsoft Defender removed a fresh one from the run folder once more).

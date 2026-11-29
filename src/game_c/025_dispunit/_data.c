@@ -21,7 +21,7 @@ static u_char gDispList[1024];
 
 /* .data 32 B */
 static u_int gMaxDispUnitGame[8] = {
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     0x00000018, 0x00000018, 0x00000018, 0x00000018,
     0x00000018, 0x00000018, 0x00000018, 0x00000018
 #elif DW2_REGION >= DW2_REGION_US
