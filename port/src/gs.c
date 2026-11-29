@@ -918,51 +918,79 @@ static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct v
     if (miny < (int)bits(c->scissor, 32, 11)) miny = (int)bits(c->scissor, 32, 11);
     if (maxy > (int)bits(c->scissor, 48, 11)) maxy = (int)bits(c->scissor, 48, 11);
     {
-        /* barycentric weights stepped per pixel: w0 and w1 are affine in (x, y) */
-        float a0x = (p[1].y - p[2].y) / area, a0y = (p[2].x - p[1].x) / area;
-        float a1x = (p[2].y - p[0].y) / area, a1y = (p[0].x - p[2].x) / area;
+        /* Coverage from the three edge functions in the vertices' own 1/16-pixel integers (exact in a double),
+           with the GS's top-left rule: a pixel whose centre lies on an edge belongs to the triangle only when
+           that edge is a left edge, or a top one. Two triangles that share an edge then draw each pixel of it
+           once. Counting it for both doubled every translucent seam: a line down the middle of the briefing's
+           title banner, across the shade behind the scrolling text, through the character's shadow and the
+           minimap's ground. E_k = A_k x + B_k y + C_k, positive inside. */
+        double X[3], Y[3], A[3], B[3], C[3], area2, inv, e_row[3];
+        float a0x = (p[1].y - p[2].y) / area, a1x = (p[2].y - p[0].y) / area, a2x = -a0x - a1x;
+        float a0y = (p[2].x - p[1].x) / area, a1y = (p[0].x - p[2].x) / area;
         float b0 = ((p[1].x - minx) * (p[2].y - miny) - (p[2].x - minx) * (p[1].y - miny)) / area;
         float b1 = ((p[2].x - minx) * (p[0].y - miny) - (p[0].x - minx) * (p[2].y - miny)) / area;
-        float a2x = -a0x - a1x;
         double z0 = (double)va->z, dz1 = (double)vb->z - z0, dz2 = (double)vc->z - z0;
-        for (y = miny; y <= maxy; y++, b0 += a0y, b1 += a1y) {
+        const struct vtx *vv[3] = { va, vb, vc };
+        int k;
+        for (k = 0; k < 3; k++) {
+            X[k] = (double)(vv[k]->x - (s32)bits(c->xyoffset, 0, 16));
+            Y[k] = (double)(vv[k]->y - (s32)bits(c->xyoffset, 32, 16));
+        }
+        area2 = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]);
+        if (area2 == 0.0)
+            return;
+        for (k = 0; k < 3; k++) {
+            int n1 = (k + 1) % 3, n2 = (k + 2) % 3;
+            double sg = area2 < 0.0 ? -1.0 : 1.0;
+            A[k] = sg * (Y[n1] - Y[n2]);
+            B[k] = sg * (X[n2] - X[n1]);
+            C[k] = sg * (X[n1] * Y[n2] - X[n2] * Y[n1]);
+            if (!(A[k] > 0.0 || (A[k] == 0.0 && B[k] > 0.0)))
+                C[k] -= 1.0;                       /* not a left or top edge: its own pixels are outside */
+        }
+        inv = 1.0 / (area2 < 0.0 ? -area2 : area2);
+        for (k = 0; k < 3; k++)
+            e_row[k] = A[k] * (16.0 * minx) + B[k] * (16.0 * miny) + C[k];
+        for (y = miny; y <= maxy; y++, b0 += a0y, b1 += a1y, e_row[0] += 16.0 * B[0], e_row[1] += 16.0 * B[1],
+                                   e_row[2] += 16.0 * B[2]) {
             if (!ROW_MINE(y))
                 continue;
-            /* the span of this row: each weight is affine in x, w = b + a*(x - minx) >= 0 */
+            /* the span of this row from the float weights (a pixel of slack each side; the exact test decides) */
             float lo = (float)minx, hi = (float)maxx, bb[3] = { b0, b1, 1.0f - b0 - b1 }, aa[3] = { a0x, a1x, a2x };
-            float w0, w1;
-            int k, xs, xe;
+            double e0, e1, e2;
+            int xs, xe;
             for (k = 0; k < 3; k++) {
                 if (aa[k] > 0.0f) {
-                    float t = minx - (bb[k] + 1e-6f) / aa[k];
+                    float t = minx - (bb[k] + 1e-4f) / aa[k];
                     if (t > lo) lo = t;
                 } else if (aa[k] < 0.0f) {
-                    float t = minx - (bb[k] + 1e-6f) / aa[k];
+                    float t = minx - (bb[k] + 1e-4f) / aa[k];
                     if (t < hi) hi = t;
-                } else if (bb[k] < -1e-6f) {
+                } else if (bb[k] < -1e-4f) {
                     hi = lo - 1.0f;
                 }
             }
             if (hi < lo)
                 continue;
             xs = (int)lo;
-            if ((float)xs < lo) xs++;
-            xe = (int)hi;
+            xe = (int)hi + 1;
+            xs -= 2;
+            xe += 2;
             if (xs < minx) xs = minx;
             if (xe > maxx) xe = maxx;
-            if (xs > 0) xs--;                     /* one pixel of slack each side; the weight test below decides */
-            if (xe < maxx) xe++;
-            if (xs < minx) xs = minx;
-            w0 = b0 + a0x * (float)(xs - minx);
-            w1 = b1 + a1x * (float)(xs - minx);
-            for (x = xs; x <= xe; x++, w0 += a0x, w1 += a1x) {
-                float w2 = 1.0f - w0 - w1, q;
+            e0 = e_row[0] + A[0] * (16.0 * (xs - minx));
+            e1 = e_row[1] + A[1] * (16.0 * (xs - minx));
+            e2 = e_row[2] + A[2] * (16.0 * (xs - minx));
+            for (x = xs; x <= xe; x++, e0 += 16.0 * A[0], e1 += 16.0 * A[1], e2 += 16.0 * A[2]) {
+                float w1, w2, q;
                 double z;
                 u32 col;
-                if (w0 < -1e-6f || w1 < -1e-6f || w2 < -1e-6f)
+                if (e0 < 0.0 || e1 < 0.0 || e2 < 0.0)
                     continue;
-                if (w0 == 0 && w1 == 0)
-                    continue;
+                /* weights of the second and third vertex (the bias of the rule is at most 1 in 256ths of a
+                   pixel area: nothing to a weight) */
+                w1 = (float)(e1 * inv);
+                w2 = (float)(e2 * inv);
                 /* from the first vertex by the two differences: a triangle at one depth gets exactly that depth
                    at every pixel, as the GS's stepping does (2D art is layered at equal depths with a
                    greater-or-equal test; weights that sum to a hair under 1 dropped scattered pixels) */
@@ -1213,8 +1241,11 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     v->u = bits(gs.uv, 0, 14);
     v->v = bits(gs.uv, 16, 14);
     gs.nv++;
-    if (gs.nv < need)
+    if (gs.nv < need) {
+        if (gslog_fd > 0)
+            gslog(type | 0x40, attr, c, v);      /* a vertex that completes nothing yet (type 4x in the log) */
         return;
+    }
     if (gslog_fd > 0 && kick && type == 6)
         gslog(16, attr, c, &gs.v[0]);       /* a sprite: its first corner too (type 10 in the log) */
     if (gslog_fd > 0 && kick)
