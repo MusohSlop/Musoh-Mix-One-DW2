@@ -108,7 +108,7 @@ int scePadRead(int port, int slot, unsigned char *data)
 
 /* kesSnd* (sound effects and voices): audio.c */
 /* koeiAds* (the music stream): audio.c */
-int koeiPlayMovie() { return 0; }
+/* koeiPlayMovie (the movie player): movie.c */
 
 /* ---------------------------------------------------------------- libgcc soft-float helpers (fp-bit.c) */
 

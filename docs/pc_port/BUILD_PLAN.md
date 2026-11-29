@@ -396,8 +396,20 @@ attract demo battle. What came up on the way:
     `DW2_TIMELINE` (blanks against buffer turns), `DW2_VRAMDUMP=low,high` (a whole TEX0 with its CLUT), the GS
     log with texture coordinates and TEX1, `DW2_VU1DUMP` with the program's output.
 
+  * *Triangle coverage* (`gs.c draw_triangle`). Exact edge functions in the vertices' 1/16-pixel integers with
+    the top-left rule: two triangles sharing an edge draw its pixels once. Drawing them twice put a line through
+    every translucent seam (the briefing's banner and bottom shade, the character's shadow, the minimap).
+* *Movies* (`port/src/mpeg2.c`, `port/src/movie.c`). `koeiPlayMovie` plays the PSS files from the disc image:
+  an MPEG-2 decoder written for these streams (640 x 480, 30 a second, interlaced frame pictures with field and
+  frame motion and DCT, alternate scan, table B-15; no library), the SPU ADPCM track (32-byte channel
+  interleave, 44.1 kHz) through the mixer, frames shown at their time through the host's present, the game's
+  abort callback for the skip button. The game calls it with the file's start sector and size (it looks the
+  names in `sMovieInfo` up once at start-up and overwrites them), not with the name. Frames whose fields differ
+  get a comb filter. Checked: both logos (150 frames in 4.97 s each), the opening, START skipping it; the sound
+  is decoded and queued but was not listened to. `DW2_NOMOVIE=1` skips all movies.
+
 Open: the attract opening needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
-interpreted (speed); sound envelopes and reverb; movies (`koeiPlayMovie` returns at once); the mode menu's GS
+interpreted (speed); sound envelopes and reverb; the mode menu's GS
 load (18 face copies a frame: check it holds 60 now that the frame is drawn in the right buffer); flipped sprites
 show a column of the neighbouring texel (the left arrows of character select); the picture is still one field
 of 224 lines woven with the last (a progressive 448-line render needs the Vulkan renderer's own targets);

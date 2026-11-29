@@ -652,6 +652,80 @@ int kesSndHSynLoad(int wait, int port, unsigned int bd, unsigned int hd, int c, 
     return 0;
 }
 
+/* ---------------------------------------------------------------- a movie's sound track (movie.c)
+
+   The movie player decodes its sound as it reads the file and queues it here, at the track's own rate; the mixer
+   plays it at the stream volume (koeiAdsSetVolume: msPlayMovie sets it for the movie). */
+#define MOVIE_RING (1u << 18)              /* stereo frames: almost 6 s at 44.1 kHz */
+static struct {
+    short *buf;                            /* MOVIE_RING frames, left and right */
+    volatile unsigned int w, r;            /* written by the game thread, read by the mixer */
+    unsigned int frac;                     /* 16.16 position between r and r + 1 */
+    volatile int rate;                     /* 0: no movie */
+} movie_snd;
+
+void dw2_audio_movie(int rate)
+{
+    if (!movie_snd.buf)
+        movie_snd.buf = dw2_big_alloc(MOVIE_RING * 2 * sizeof(short));
+    movie_snd.rate = 0;
+    __sync_synchronize();
+    movie_snd.w = movie_snd.r = 0;
+    movie_snd.frac = 0;
+    __sync_synchronize();
+    movie_snd.rate = rate;
+}
+
+unsigned int dw2_audio_movie_queued(void) { return (movie_snd.w - movie_snd.r) & (MOVIE_RING - 1); }
+
+void dw2_audio_movie_push(const short *lr, int frames)
+{
+    int i;
+    if (!movie_snd.buf || !movie_snd.rate)
+        return;
+    for (i = 0; i < frames; i++) {
+        unsigned int w = movie_snd.w;
+        if (((w + 1) & (MOVIE_RING - 1)) == movie_snd.r)
+            return;                        /* full: the player read far ahead of the picture */
+        movie_snd.buf[w * 2] = lr[i * 2];
+        movie_snd.buf[w * 2 + 1] = lr[i * 2 + 1];
+        __sync_synchronize();
+        movie_snd.w = (w + 1) & (MOVIE_RING - 1);
+    }
+}
+
+static void mix_movie(int *out, int frames)
+{
+    int rate = movie_snd.rate, f;
+    unsigned int vol = req_volume, v = vol & 0x7fff, step;
+    int mono = (vol & 0x8000) != 0, gain = (int)(v * 4096 / 0x3fff);
+    if (!rate || !movie_snd.buf)
+        return;
+    if (gain > 8192) gain = 8192;
+    step = (unsigned int)(((long long)rate << 16) / OUT_RATE);
+    for (f = 0; f < frames; f++) {
+        unsigned int r = movie_snd.r, have = (movie_snd.w - r) & (MOVIE_RING - 1), n;
+        const short *a, *b;
+        int l, rr;
+        if (have < 2)
+            return;                        /* nothing queued yet (or the track ended): silence */
+        a = movie_snd.buf + r * 2;
+        b = movie_snd.buf + ((r + 1) & (MOVIE_RING - 1)) * 2;
+        l = a[0] + (int)(((long long)(b[0] - a[0]) * movie_snd.frac) >> 16);
+        rr = a[1] + (int)(((long long)(b[1] - a[1]) * movie_snd.frac) >> 16);
+        if (mono)
+            l = rr = (l + rr) / 2;
+        out[f * 2] += l * gain >> 12;
+        out[f * 2 + 1] += rr * gain >> 12;
+        movie_snd.frac += step;
+        n = movie_snd.frac >> 16;
+        movie_snd.frac &= 0xffff;
+        if (n >= have)
+            n = have - 1;
+        movie_snd.r = (r + n) & (MOVIE_RING - 1);
+    }
+}
+
 /* ---------------------------------------------------------------- output */
 
 void dw2_audio_render(short *out, int frames)
@@ -664,6 +738,7 @@ void dw2_audio_render(short *out, int frames)
             mix[f] = 0;
         mix_bgm(mix, n);
         mix_voices(mix, n);
+        mix_movie(mix, n);
         for (f = 0; f < n * 2; f++) {
             int s = mix[f];
             out[done * 2 + f] = (short)(s > 32767 ? 32767 : s < -32768 ? -32768 : s);

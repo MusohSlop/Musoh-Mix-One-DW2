@@ -1873,10 +1873,11 @@ static int is_shown(u32 fbp)
 }
 
 static long long presented_at;              /* when the host last got a frame */
+volatile int dw2_gs_present_hold;           /* a movie owns the window (movie.c): the GS shows nothing */
 
 static void frame_switch(u32 was, u32 now)
 {
-    int to_host = dw2_host && dw2_host->present;
+    int to_host = dw2_host && dw2_host->present && !dw2_gs_present_hold;
     if (tl_on()) {
         char tl[100];
         snprintf(tl, sizeof tl, "turn %x -> %x at +%d us, disp %x, head %u tail %u", was * 32, now * 32,
@@ -1906,7 +1907,7 @@ static void frame_switch(u32 was, u32 now)
 
 void dw2_gs_poll(void)
 {
-    if (dw2_host && dw2_host->present) {    /* a scene that draws into the buffer it shows: from the registers */
+    if (dw2_host && dw2_host->present && !dw2_gs_present_hold) {    /* a scene that draws into the buffer it shows */
         long long now = dw2_now_us();
         if (now - presented_at > 100000) {
             note_shown();
