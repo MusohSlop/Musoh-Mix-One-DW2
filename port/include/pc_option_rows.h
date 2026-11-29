@@ -16,7 +16,6 @@
                    DEFAULT, EXIT (as GAME OPTIONS has them)
      GAME OPTIONS  MOVIES        ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (only with a mod disc: DW2_OPT_MOD)
      CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
-                   BUTTON REMAP  (a screen of its own: PcoRemapLoop)
      SOUND         TEXT          the releases that can run        DW2_OPT_TEXT    (the game starts again with it)
                    VOICE         the discs that can lend voices   DW2_OPT_VOICE   (dw2_voice_choices)
 
@@ -33,7 +32,6 @@
 #include "dw2_host.h"
 
 enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 7,
-       PCO_REMAP = 40 /* the `special` of the BUTTON REMAP row (the game's own end at 17) */,
        PCO_GRAPHICS = 6 /* the page of the display rows: SCREEN ADJUST's in the PS2 game */,
        PCO_DYN_TEXT = 1, PCO_DYN_VOICE = 2 /* PcoRow.dyn: the choices are found when the screen opens */ };
 
@@ -54,7 +52,6 @@ static PcoRow pco_row[] = {
       DW2_OPT_MOVIES, 0, 2, { "ORIGINAL", "SUBTITLED" }, { 0, 1 }, DW2_OPT_MOD },
     { 2, "CAMERA STICK", "Turn the camera control of the right analog stick On/Off using the directional button.",
       DW2_OPT_CAMSTICK, 1, 2, { "OFF", "ON" }, { 0, 1 } },
-    { 2, "BUTTON REMAP", "Change the keys and the controller buttons of the buttons.", PCO_REMAP, 0, 0, { 0 }, { 0 } },
     { 3, "TEXT", "Select the language of the text using the directional button. The game starts again with it when you leave the options.",
       DW2_OPT_TEXT, 0, 0, { 0 }, { 0 }, 0, PCO_DYN_TEXT },
     { 3, "VOICE", "Select the language of the voices using the directional button. It changes with the next scene.",
@@ -89,14 +86,11 @@ static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, 0, -1 };
 extern int dw2_voice_choices(int *index, int *lang, int max);
 
 /* The text windows' font (KPuts): the US and European games have the ASCII set at half width; Japan's has
-   full-width capitals and digits only. So in Japan the screens of these rows mark the chosen line by its colour
-   alone, and their hints are short and in capitals, in smaller letters. */
+   full-width capitals and digits only (PcoAdviceText). */
 #if DW2_REGION >= DW2_REGION_US
 #define PCO_ASCII 1
-#define PCO_HINT(text, capitals) (text)
 #else
 #define PCO_ASCII 0
-#define PCO_HINT(text, capitals) (capitals)
 #endif
 
 static int pco_hide[sizeof pco_row / sizeof pco_row[0]];    /* a row with nothing to choose is not there */
@@ -397,8 +391,6 @@ void PcOptionFrame(int frame)
             if (pco_row[r].page == pco_default && pco_slot[r] >= 0) {
                 if (pco_row[r].count)
                     dw2_host->set_setting(pco_row[r].which, pco_row[r].reset);
-                else if (pco_row[r].which == PCO_REMAP && dw2_host->version >= 6 && dw2_host->bind)
-                    dw2_host->bind(3, 0, 0, 0);
                 pco_shown[r] = -1;
             }
         pco_default = -1;
@@ -442,217 +434,6 @@ void PcOptionFrame(int frame)
     }
 }
 
-/* ---------------------------------------------------------------- BUTTON REMAP
-
-   A screen of the CONTROLLER page, opened, shown and closed the way the game does its own (RECORDS > POINT:
-   OptionRecordsInit, OptionRecordsLoop, OptionRecordEnd). The row's label moves up and grows into the page's
-   title while the other rows fade; the lines (text windows on the dark band) slide in one after the other; the
-   advice bar says what to do and the game's own PUSH () TO EXIT stands below. Leaving, the lines slide out, the
-   label goes back to its row and the rows fade in.
-
-   The lines: the pad's sixteen buttons in two columns, each with the key and the controller button the host has
-   bound to it. The directional buttons choose one (the chosen one is green, as on the game's EDIT screen), the
-   confirm button takes the next key or controller button pressed as its new binding (Escape keeps the old), the
-   button RECORDS leaves with goes back. */
-extern volatile u64 pad_tr, pad_rp;
-extern void OSeMove(void), OSeMaru(void), OSeBatsu(void);
-extern void KPutsStandard(void), KWindowSize(unsigned int, unsigned int), KWindowPos(int, int), KWindowSetCentering(int);
-extern void KWindowBCol(unsigned int), KWindowMojiSize(OC_MOJI_PARAMS), KPutsSeatNoClear(unsigned int);
-extern int KPutsSeatXYWHT(int, int, int, int, int);
-extern void OptionCsr1Put(int, int), OptionCsr23Put(int, int);
-extern void OptionSetAnimeCommandFade(int, int, int, int), OCommandMsgSetAnime(int, int, int, int, int, int, int);
-extern void KPutsPlAnimeSet(int, int, int), OptionAdviceStandard(void);
-extern int KPutsLoop(char *), KPutsLoopChk(void), KPutsLoopClear(void);
-
-enum { PCO_PAD_UP = 0x10, PCO_PAD_RIGHT = 0x20, PCO_PAD_DOWN = 0x40, PCO_PAD_LEFT = 0x80,
-#if DW2_REGION >= DW2_REGION_US
-       PCO_PAD_YES = 0x4000, PCO_PAD_NO = 0x2000        /* cross confirms, circle cancels */
-#else
-       PCO_PAD_YES = 0x2000, PCO_PAD_NO = 0x4000
-#endif
-};
-/* the band and the lines on it: where RECORDS has its table (OptionRecordsInit's OC_SEAT_*) */
-#if DW2_REGION >= DW2_REGION_EU
-enum { PCO_SEAT_Y = 104, PCO_SEAT_H = 286, PCO_SEAT_T = 26, PCO_LINE_Y = 130, PCO_LINE_PITCH = 30 };
-#else
-enum { PCO_SEAT_Y = 96, PCO_SEAT_H = 264, PCO_SEAT_T = 32, PCO_LINE_Y = 118, PCO_LINE_PITCH = 28 };
-#endif
-enum { PCO_EXIT_TEXT = 61 /* omenu: PUSH () TO EXIT, the RECORDS screens' */ };
-
-/* the screen's sixteen places, column by column: the pad's bit and its name */
-static const struct { int bit; const char *name; } pco_button[16] = {
-    { 15, "SQUARE" }, { 12, "TRIANGLE" }, { 14, "CROSS" }, { 13, "CIRCLE" }, { 10, "L1" }, { 11, "R1" }, { 8, "L2" }, { 9, "R2" },
-    { 4, "UP" }, { 6, "DOWN" }, { 7, "LEFT" }, { 5, "RIGHT" }, { 3, "START" }, { 0, "SELECT" }, { 1, "L3" }, { 2, "R3" },
-};
-static int pco_line[32];             /* the text windows: 0-15 the names, 16-31 the bindings */
-
-static void PcoRemapLine(int slot, int x, int y, int w, const char *text)
-{
-    if (pco_line[slot] != OC_NO_TEXT)
-        KPutsPlconClear(pco_line[slot]);
-    KPutsStandard();
-    KWindowSize(w, 26);
-    KWindowPos(x, y);
-    KWindowSetCentering(0);
-    OC_MOJI_SIZE(11, 22);
-    pco_line[slot] = KPuts((char *)text);
-}
-
-/* a button's two texts: its name and what is bound to it */
-static void PcoRemapPut(int i, int selected, int waiting)
-{
-    char text[64];
-    const char *name = pco_button[i].name;
-    int n = 0, x = i < 8 ? 40 : 340, y = PCO_LINE_Y + (i & 7) * PCO_LINE_PITCH;
-    text[n++] = 033; text[n++] = 'F'; text[n++] = selected ? 'A' : 'F';     /* the text windows' colour codes */
-    while (*name) text[n++] = *name++;
-    text[n] = 0;
-    PcoRemapLine(i, x, y, 112, text);
-    n = 3;
-    if (waiting) {
-        const char *w = "PRESS NEW INPUT";
-        while (*w) text[n++] = *w++;
-        text[n] = 0;
-    } else {
-        text[n] = 0;
-        dw2_host->bind(0, pco_button[i].bit, text + n, (int)sizeof text - n);
-    }
-    PcoRemapLine(16 + i, x + 112, y, 184, text);
-}
-
-#ifndef OC_PREV_PAGE
-#define OC_PREV_PAGE  0x38da8   /* the page and tip whose advice the bar shows (OptionAdviceOnOff.c) */
-#define OC_PREV_TIP   0x38dac
-#endif
-/* the advice bar's text while the screen is up (as OptionAdviceOnOff puts the game's own) */
-static void PcoRemapAdvice(int waiting)
-{
-    static int shown = -1;
-    if (KPutsLoopChk() && shown == waiting && OC(int, OC_PREV_PAGE) == 8 && OC(int, OC_PREV_TIP) == 9)
-        return;
-    OptionAdviceStandard();
-    KPutsLoop((char *)(waiting
-        ? PCO_HINT("Press the key or the controller button to use for this button. The Escape key keeps the one it has.",
-                   "PRESS THE NEW KEY OR CONTROLLER BUTTON.")
-        : PCO_HINT("Select a button using the directional button and confirm it, then press the key or the controller button to use for it.",
-                   "SELECT A BUTTON AND CONFIRM IT, THEN PRESS THE NEW KEY OR CONTROLLER BUTTON.")));
-    shown = waiting;
-    OC(int, OC_PREV_PAGE) = 8;
-    OC(int, OC_PREV_TIP) = 9;       /* (no tip of the game's: the page's own advice comes back after) */
-}
-
-/* one frame of the option screen under a screen of its own */
-static void PcoSubFrame(int frame)
-{
-    OptionAnimeBackElastic(frame);
-    OptionAnimeCommandMsg(frame);
-    OC(int, OC_TICKS)++;
-    OptionVifTrans(frame);
-    KPutsVifTrans();
-    kSndWrapFlush(1);
-}
-
-static void PcoRemapLoop(int frame)
-{
-    int r, id, sel = 0, waiting = -1, cool = 12, seat, i, first;
-    const OItem *row, *title = &ost[OC(int, OC_PAGE)].head;
-    for (r = 0; r < PCO_ROWS && pco_row[r].which != PCO_REMAP; r++)
-        ;
-    if (r == PCO_ROWS || pco_slot[r] < 0 || pco_row[r].count)
-        return;
-    row = &ost[pco_row[r].page].row[pco_slot[r]].main;
-    id = PcoLabelText(r) + 97;
-    /* open: the label to the title's place, the other rows out, the lines in */
-    OptionCsr1Put(frame, 0);
-    OptionCsr23Put(frame, 0);
-    OptionAdviceOnOff(frame, 0, 65535);
-    OptionSetAnimeCommandFade(frame, 1, pco_row[r].page, id);
-    OCommandMsgSetAnime(frame, id, 4, row->x, row->y, title->x, title->y);
-    for (i = 0; i < 32; i++)
-        pco_line[i] = OC_NO_TEXT;
-    for (i = 0; i < 16; i++)
-        PcoRemapPut(i, i == sel, 0);
-    for (i = 0; i < 16; i++) {
-        KPutsPlAnimeSet(pco_line[i], 1, (i & 7) + OC_FR(16));
-        KPutsPlAnimeSet(pco_line[16 + i], 1, (i & 7) + OC_FR(16));
-    }
-    KWindowBCol(4);
-    seat = KPutsSeatXYWHT(0, PCO_SEAT_Y, 640, PCO_SEAT_H, PCO_SEAT_T);
-    KWindowBCol(0);
-    for (first = 1; PcoList(id)->head && PcoList(id)->head->animation[1].active; first = 0) {
-        if (!first) {
-            frame = wait_vsync();
-            if (OptionAbort())
-                break;
-        }
-        PcoSubFrame(frame);
-    }
-    PcoList(PCO_EXIT_TEXT + 97)->flags = 1;
-    for (;;) {
-        frame = wait_vsync();
-        if (OptionAbort())
-            break;
-        PcoRemapAdvice(waiting >= 0);
-        if (waiting >= 0) {
-            int b = dw2_host->bind(2, pco_button[waiting].bit, 0, 0);
-            if (b) {
-                if (b > 0) OSeMaru(); else OSeBatsu();
-                waiting = -1;
-                cool = 30;                  /* the key just pressed is some button's now: let it go first */
-                for (i = 0; i < 16; i++)
-                    PcoRemapPut(i, i == sel, 0);
-            }
-        } else if (cool) {
-            cool--;
-        } else {
-            u64 tr = pad_tr, rp = pad_rp;
-            int to = sel;
-            if (tr & PCO_PAD_NO) {
-                OSeBatsu();
-                break;
-            }
-            if (tr & PCO_PAD_YES) {
-                OSeMaru();
-                waiting = sel;
-                dw2_host->bind(1, pco_button[sel].bit, 0, 0);
-                PcoRemapPut(sel, 1, 1);
-            } else if (rp & PCO_PAD_UP) to = (sel & 8) | ((sel + 7) & 7);
-            else if (rp & PCO_PAD_DOWN) to = (sel & 8) | ((sel + 1) & 7);
-            else if (rp & (PCO_PAD_LEFT | PCO_PAD_RIGHT)) to = sel ^ 8;
-            if (to != sel) {
-                OSeMove();
-                PcoRemapPut(sel, 0, 0);
-                PcoRemapPut(to, 1, 0);
-                sel = to;
-            }
-        }
-        PcoSubFrame(frame);
-    }
-    /* close: the lines out, the label back to its row, the rows in */
-    PcoList(PCO_EXIT_TEXT + 97)->flags = 0;
-    OptionAdviceOnOff(frame, 0, 65535);
-    for (i = 0; i < 32; i++) {
-        if (pco_line[i] != OC_NO_TEXT) {
-            KPutsPlAnimeSet(pco_line[i], 2, (i & 7) + OC_FR(16));
-            KPutsPlAnimeSet(pco_line[i], 3, (i & 7) + OC_FR(16));
-        }
-        pco_line[i] = OC_NO_TEXT;
-    }
-    KPutsSeatNoClear((unsigned int)seat);
-    OptionSetAnimeCommandFade(frame, 2, pco_row[r].page, id);
-    OCommandMsgSetAnime(frame, id, 3, title->x, title->y, row->x - 1, row->y - 1);
-    for (first = 1; PcoList(id)->head && PcoList(id)->head->animation[1].active; first = 0) {
-        if (!first) {
-            frame = wait_vsync();
-            if (OptionAbort())
-                break;
-        }
-        PcoSubFrame(frame);
-    }
-    KPutsClear();
-    KPutsStandard();
-}
-
 /* OptionEnd: the option screen is left. Another text language was chosen: the host starts that release's game. */
 void PcOptionLeave(void)
 {
@@ -689,10 +470,6 @@ int PcOptionConfirm(int frame, int menu, int special)
         return 0;
     if (special == 2 || special == 17 || special == 9)
         pco_default = menu;
-    if (special == PCO_REMAP && dw2_host->version >= 6 && dw2_host->bind) {
-        PcoRemapLoop(frame);
-        return 1;
-    }
     return 0;
 }
 

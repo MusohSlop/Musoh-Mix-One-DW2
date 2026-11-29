@@ -251,7 +251,10 @@ int input_settings_text(char *out, int size)
     int n, i;
     bind_init();
     n = snprintf(out, (size_t)size, "; keys, buttons: the key and the controller button of each pad button, in the order select l3 r3\r\n"
-                                    "; start up right down left l2 r2 l1 r1 triangle circle cross square (Options > CONTROLLER > BUTTON REMAP)\r\nkeys=");
+                                    "; start up right down left l2 r2 l1 r1 triangle circle cross square. A key is its Windows\r\n"
+                                    "; virtual-key number (J is 74, Enter 13, the arrows 37 to 40); a controller button is 0 up,\r\n"
+                                    "; 1 down, 2 left, 3 right, 4 start, 5 back, 6 LS, 7 RS, 8 LB, 9 RB, 12 A, 13 B, 14 X, 15 Y,\r\n"
+                                    "; 16 LT, 17 RT. Delete the two lines for the defaults.\r\nkeys=");
     for (i = 0; i < 16; i++) n += snprintf(out + n, (size_t)(size - n), i ? ",%d" : "%d", key_bind[i]);
     n += snprintf(out + n, (size_t)(size - n), "\r\nbuttons=");
     for (i = 0; i < 16; i++) n += snprintf(out + n, (size_t)(size - n), i ? ",%d" : "%d", pad_bind[i]);

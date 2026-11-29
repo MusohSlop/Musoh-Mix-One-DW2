@@ -770,6 +770,11 @@ attract demo battle. What came up on the way:
     JUMP, SHIFT, BOW, MAP, NAME) to the pad's eight action buttons; BUTTON REMAP says which key and which
     controller button is each of the pad's sixteen buttons (the directions, START, SELECT and the stick clicks
     among them, and the keyboard at all).
+  * **BUTTON REMAP is gone from the menu** (Daniel, the same day, on seeing the two side by side: remove it).
+    The game's EDIT stays the one place for the controls in the option screen; which key and which controller
+    button is each pad button remains a setting of the host's, the `keys=` and `buttons=` lines of `dw2.ini`
+    (their comment there says what the numbers are). The host's binding interface (`dw2_host_api.bind`) is still
+    there, unused by the game image. CONTROLLER has one row of the port's now, CAMERA STICK.
   * Seen (US image, scripted input, bursts of pictures across the changes): GRAPHICS in the main menu and its
     page coming in like CONTROLLER's; its rows changed; SOUND with TEXT and VOICE, GAME OPTIONS with MOVIES;
     BUTTON REMAP opening and closing beside RECORDS > POINT; EDIT with its list clear of the rows. The five
