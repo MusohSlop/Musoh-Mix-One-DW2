@@ -2,7 +2,7 @@
 #include "069_setprim.h"
 #include "230_libvifpk.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define KCNT_SETTLED_TIMER 96           /* EU (50 Hz): slti v1,a2,97; KCNT_SetCombo sets 104 */
 #else
 #define KCNT_SETTLED_TIMER 112

@@ -11,7 +11,7 @@
 #define HORSE_MAX 64
 #endif
 /* Per-frame horse move speeds (renew_frame_horse): Europe runs at 50 Hz, so 1.2 times the 60 Hz steps. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define HORSE_RUN_SPEED 24.0f
 #define HORSE_WALK_SPEED 9.6f
 #else

@@ -1,7 +1,7 @@
 /* mainknj.c: MKNJ_DrawName. */
 #include "ee_macros.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU /* 50 Hz: 3 s name fade */
+#if DW2_PAL /* 50 Hz: 3 s name fade */
 #define MKNJ_FADE_T 150
 #else
 #define MKNJ_FADE_T 180

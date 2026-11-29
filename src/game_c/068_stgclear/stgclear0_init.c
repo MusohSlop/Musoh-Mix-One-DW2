@@ -2,7 +2,7 @@
 #include "060_briefing.h"
 #include "068_stgclear.h"
 /* Europe runs at 50 Hz: frame counts are x5/6 there. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n)*5/6)
 #define STG0_XY_W 9 /* Europe: cl0_mj_xy rows carry a ninth short */
 /* Europe passes cl0_mj_xy[8] (an address, read as a nonzero flag) as the last argument of the

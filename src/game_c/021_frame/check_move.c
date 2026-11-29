@@ -3,7 +3,7 @@
 
 /* Europe (50 Hz): horizontal steps are the US value times 1.2 (PAL_SCALE), the jump and landing
    speeds (vy) the US value times 1.1 (folded in single precision: 7.0f * 1.1f is 0x40f66667). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define VY_SCALE(x) ((x) * 1.1f)
 #else
 #define VY_SCALE(x) (x)

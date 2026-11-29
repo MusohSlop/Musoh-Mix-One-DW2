@@ -907,7 +907,7 @@ void dw2_audio_tick(void)
     }
     if (wav_fd < 0)
         return;
-    dw2_audio_render(buf, 800);          /* 48000 / 60 */
+    dw2_audio_render(buf, 800);          /* 48000 / 60 (the buffer's size; a PAL tick is 960 samples) */
     write(wav_fd, buf, sizeof buf);
 }
 

@@ -1,6 +1,6 @@
 #include "region.h"
 /* Europe turns 12 degrees a step (Japan and the US 10). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define TURN_STEP 0.20943951f
 #else
 #define TURN_STEP 0.174532935f

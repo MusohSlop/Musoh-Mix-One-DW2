@@ -1,10 +1,10 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n) * 5 / 6) /* Europe: 50 Hz frame counts */
 #else
 #define FR(n) (n)
 #endif
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define GRAY_STEP 3 /* Europe: colour step per 50 Hz frame */
 #else
 #define GRAY_STEP 2

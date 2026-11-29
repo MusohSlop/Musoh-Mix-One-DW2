@@ -51,7 +51,7 @@ void battle_algo(Group *group, Group *enemy)
     to[0] = group->targetX;
     to[2] = group->targetZ;
     get_direction(&group->direction, from, to);
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     if (group->timer >= 200) {
 #else
     if (group->timer >= 240) {

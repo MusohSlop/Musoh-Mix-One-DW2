@@ -1,6 +1,6 @@
 #include "081_title.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define TITLE_WORLD_TIME 750
 #elif DW2_REGION >= DW2_REGION_US
 #define TITLE_WORLD_TIME 900

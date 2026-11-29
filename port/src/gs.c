@@ -1314,6 +1314,8 @@ static void frame_switch(u32 was, u32 now);
 static int is_shown(u32 fbp);
 static u64 disp_reg(void);
 extern volatile int dw2_gs_present_hold;
+#include "region.h"
+#include "dw2_regions.h"
 #include "gs_gpu.h"
 
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)

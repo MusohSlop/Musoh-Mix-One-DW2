@@ -1,6 +1,6 @@
 #include "046_situmes.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU /* 50 Hz: 5 min */
+#if DW2_PAL /* 50 Hz: 5 min */
 #define SEKIHEKI_GI_TIME 15000
 #else
 #define SEKIHEKI_GI_TIME 18000

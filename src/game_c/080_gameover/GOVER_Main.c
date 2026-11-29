@@ -14,7 +14,11 @@ typedef unsigned long long u64;struct Gul{u64 words[4];};struct Tex{int fields[8
 extern void change_gulbufdata(int),free(void*),GSPRM_InitVif1Code(void*,int),GSPRM_InitSprtPacket(void*,u64,struct Tex*,int),SetClearColor(int,int,int),GOVER_Draw(int),msSeOn(int,int,int,int,int),kSndWrapFlush(int),msSeAllOff(void);extern int wait_vsync(void);extern void*sec_read(int,int);extern u64 load_tim_to_adr(void*,u64,int,int),load_color_to_adr(void*,u64,u64,u64*);
 #if DW2_REGION >= DW2_REGION_EU
 /* Europe: the texture/packet setup moved to GOVER_Init (EU-only unit); 50 Hz frame counts. */
+#if DW2_PAL
 #define FR(n) ((n)*5/6)
+#else
+#define FR(n) (n)
+#endif
 extern void GOVER_Init(void);
 void GOVER_Main(void){GOVER_Init();SetClearColor(0,0,0);{int frame;for(frame=0;frame<=16;frame++){GOVER_Draw(frame*8);wait_vsync();}}msSeOn(2,0,112,64,60);{int frame=0;do{GOVER_Draw(128);frame++;kSndWrapFlush(0);wait_vsync();if(frame>=FR(240))break;}while(frame<=FR(180)||!(pad_tr&GOVER_PAD_EXIT));}{int frame,brightness=128;for(frame=16;frame>=0;frame--){GOVER_Draw(brightness);wait_vsync();brightness-=8;}}SetClearColor(0,0,0);wait_vsync();wait_vsync();msSeAllOff();}
 #else

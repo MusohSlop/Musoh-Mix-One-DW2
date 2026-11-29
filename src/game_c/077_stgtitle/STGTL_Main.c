@@ -51,7 +51,7 @@ enum {
     PAD_CROSS = 0x4000,
 #endif
     TITLE_FEEDBACK_WARMUP = 6,
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
     TITLE_FRAME_LIMIT = 304 /* Europe: 50 Hz title timing */
 #else
     TITLE_FRAME_LIMIT = 352

@@ -23,7 +23,7 @@
 #define STG_NAME_W 14
 #endif
 /* Europe runs at 50 Hz: frame counts are x5/6 there. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n)*5/6)
 #define STG_NAME_Y 156 /* PAL: the character name list is 24 lines lower */
 #else

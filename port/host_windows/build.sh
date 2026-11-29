@@ -33,7 +33,7 @@ $CC $CFLAGS -isystem "$OUT/vk" -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c"
 (cd "$HERE" && i686-w64-mingw32-windres launcher.rc -O coff -o "$OUT/launcher.res.o")
 $CC -O2 -mwindows -o "$OUT/dw2.exe" "$HERE/launcher.c" "$OUT/launcher.res.o" -L"$OUT" -ldw2host \
     -Wl,--image-base,0x00100000 -Wl,--disable-dynamicbase -Wl,--large-address-aware -Wl,--stack=0x100000 \
-    -static-libgcc
+    -Wl,--no-insert-timestamp -static-libgcc     # (no build time in the file: the same source, the same launcher)
 # its image is unmapped at start (host_main.c): the C runtime's TLS callback must not run for later threads
 python3 - "$OUT/dw2.exe" <<'EOF'
 import struct, sys

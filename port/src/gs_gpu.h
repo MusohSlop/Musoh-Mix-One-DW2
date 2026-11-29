@@ -1661,7 +1661,7 @@ static int gpu_frame(int done_fbp)
             g_replay(ti);
             gpu->show(ID_IC, dbx, dby, w, h);
             g_pend.on = 1; g_pend.id = ti; g_pend.x = dbx; g_pend.y = dby; g_pend.w = w; g_pend.h = h;
-            g_pend.due = dw2_now_us() + 8333;
+            g_pend.due = dw2_now_us() + DW2_FIELD_US_OF(DW2_PAL) / 2;
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
             gpu->show(ti, dbx, dby, w, h);
         } else {

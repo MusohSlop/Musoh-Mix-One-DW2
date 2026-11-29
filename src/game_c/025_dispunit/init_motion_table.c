@@ -131,7 +131,7 @@ void init_motion_table(DispUnit *unit, int type)
         unit->pos1[3] = unit->pos[3];
         unit->height[2] = unit->height[1] = unit->height[0] = unit->pos[1];
         unit->frame = unit->frames + v;
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
         unit->scale = 1.2f;
 #else
         unit->scale = 1.0f;

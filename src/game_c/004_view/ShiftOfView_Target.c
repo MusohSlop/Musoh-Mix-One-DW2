@@ -1,7 +1,7 @@
 #include "ee_macros.h"
 #include "region.h"
 /* From sdk:slot-C/C302_check.json (SDK-assisted source, sdk_copy.h -> ee_macros.h). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define SV_RATE 0.18450184166431427f
 #else
 #define SV_RATE 0.1538461595773697f

@@ -1,7 +1,7 @@
 /* Effect dispatch draft with the original VU0 transform family restored. */
 #include "004_view.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 extern int fptosi(float) __attribute__((const));
 /* EU: the rambu camera starts on the first 50 Hz frame (current / 1.2 == 1) */
 #define RAMBU_FIRST_FRAME(f) (fptosi((f)->current / 1.2f) == 1)

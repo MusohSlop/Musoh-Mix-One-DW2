@@ -44,7 +44,7 @@ int normal_action(Horse *h){
     else if(delta>0.7853981852531433f)next=6;else next=5;
     h->target=h->desired;h->turnSpeed=3.0f;
    }
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
   }else if(fptosi(current)>=fptosi((float)h->motion->frames-h->offset)){ /* Europe: 50 Hz steps can pass the last frame */
 #else
   }else if(current==(float)h->motion->frames-h->offset){

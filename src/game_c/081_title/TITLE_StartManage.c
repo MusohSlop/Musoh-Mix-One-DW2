@@ -1,6 +1,6 @@
 #include "081_title.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n) * 5 / 6)
 #elif DW2_REGION >= DW2_REGION_US
 #define FR(n) (n)

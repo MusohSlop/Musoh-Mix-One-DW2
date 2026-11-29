@@ -43,9 +43,19 @@ typedef struct {
 
 static const PcoRow pco_row[] = {
     { 1, "RESOLUTION", "Select the resolution the game is drawn at using the directional button.", DW2_OPT_SCALE, 0, 6,
+#if DW2_REGION >= DW2_REGION_EU      /* a PAL release's picture has 512 lines */
+      { "640X512", "1280X1024", "1920X1536", "2560X2048", "3200X2560", "3840X3072" }, { 1, 2, 3, 4, 5, 6 } },
+#else
       { "640X448", "1280X896", "1920X1344", "2560X1792", "3200X2240", "3840X2688" }, { 1, 2, 3, 4, 5, 6 } },
+#endif
+    /* the setting counts in ticks: every second tick, every tick, every tick and one picture between. With PAL
+       timing a tick is 1/50 s (dw2_regions.h), so there the same three settings are 25, 50 and 100 pictures */
     { 1, "FRAME RATE", "Select the frame rate using the directional button.", DW2_OPT_FPS, 60, 3,
+#if DW2_PAL
+      { "25", "50", "100" }, { 30, 60, 120 } },
+#else
       { "30", "60", "120" }, { 30, 60, 120 } },
+#endif
     { 1, "SCREEN MODE", "Select a window, the full screen or a borderless window using the directional button.",
       DW2_OPT_WINDOW, 0, 3, { "WINDOW", "FULL SCREEN", "BORDERLESS" }, { 0, 1, 2 } },
     { 1, "VSYNC", "Turn vertical sync On/Off using the directional button.", DW2_OPT_VSYNC, 0, 2,

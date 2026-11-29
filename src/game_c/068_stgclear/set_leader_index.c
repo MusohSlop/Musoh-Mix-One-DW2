@@ -7,7 +7,7 @@
 #define CL0_GROW 0
 #endif
 /* Europe runs at 50 Hz: frame counts are x5/6 there. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n)*5/6)
 #else
 #define FR(n) (n)

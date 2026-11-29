@@ -1,6 +1,6 @@
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n) * 5 / 6) /* SLES_500.57: 50 Hz frame counts */
 #else
 #define FR(n) (n)

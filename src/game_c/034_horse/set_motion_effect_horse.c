@@ -1,6 +1,6 @@
 #include "034_horse.h"
 
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n) * 5 / 6)                     /* Europe: 50 Hz frame numbers */
 #define SMEH_FRAME(h) fptosi((h)->frame / 1.2f) /* Europe: the 60 Hz motion frame in 50 Hz frames */
 #else

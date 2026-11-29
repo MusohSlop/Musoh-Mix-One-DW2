@@ -1,5 +1,5 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FOG_STAGE_TIME 50
 #elif DW2_REGION >= DW2_REGION_US
 #define FOG_STAGE_TIME 60

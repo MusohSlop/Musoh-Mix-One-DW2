@@ -53,7 +53,8 @@ def safe(uid):
 
 def link_items(region):
     """Every unit the PC link compiles: the built game units, the SDK libraries built for PC, and the data units."""
-    items = pc_syntax.units_for(['game_c', 'game_cpp'], region)
+    # 'unmapped': two CMatrix functions the European releases place outside any translation unit's range
+    items = pc_syntax.units_for(['game_c', 'game_cpp', 'unmapped'], region)
     items += pc_syntax.units_for(['library'], region, pc_library_tu)
     for p in sorted((ROOT / 'src').rglob('_data.c')):
         if 'src/library/' in p.as_posix() and not pc_library_tu(p.parent.name):
@@ -82,6 +83,8 @@ def compile_unit(item, args, objdir):
                                                  [str(Path(item['unit']['source']).parent)]))
     a = argparse.Namespace(**vars(args))
     a.compile, a.extra_flag = True, list(PC_EXTRA) + list(getattr(args, 'more_flags', []))
+    if getattr(args, 'ntsc', False):
+        a.extra_flag += ['-D', 'DW2_PAL=0']     # the US game's 60 ticks: the US side of every timing conditional
     if item['group'] == 'data':
         # A data unit holds only file-scope definitions, and nothing in it uses them: the PC compiler would drop the
         # static ones. Defining `static` away keeps every definition as a global (renamed canonically in stage 2).
@@ -493,7 +496,7 @@ def stage3(built, a, out, defs, unresolved):
         o = pobj / (src.stem + '.o')
         cc = a.cxx if src.suffix == '.cpp' else a.cc
         r = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region), '-c', str(src), '-o', str(o)],
+                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=0'] if a.ntsc else []) + [ '-c', str(src), '-o', str(o)],
                            capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError('port compile failed: %s\n%s' % (src, r.stderr[-600:]))
@@ -569,7 +572,7 @@ def stage3(built, a, out, defs, unresolved):
             o = wobj / (src.stem + '.o')
             cc = a.cxx if src.suffix == '.cpp' else a.cc
             rw = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region), '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
+                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=0'] if a.ntsc else []) + [ '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
                                  '-o', str(o)], capture_output=True, text=True)
             if rw.returncode:
                 raise RuntimeError('port compile (Windows host) failed: %s\n%s' % (src, rw.stderr[-600:]))
@@ -598,6 +601,8 @@ def main():
     ap.add_argument('--jobs', type=int, default=12)
     ap.add_argument('--cc', default='gcc')
     ap.add_argument('--cxx', default='g++')
+    ap.add_argument('--ntsc', action='store_true', help='a European release on the 60 ticks of the US game (-D DW2_PAL=0: '
+                    'the US side of every timing conditional of include/region.h); not complete yet, see pal_guards.py')
     ap.add_argument('--no-rename', action='store_true', help='stage 1 only: report the symbols as compiled')
     ap.add_argument('--no-link', action='store_true', help='stop after the symbol report')
     a = ap.parse_args()

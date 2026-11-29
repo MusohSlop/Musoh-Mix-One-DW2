@@ -1,6 +1,6 @@
 #include "region.h"
 /* Europe (50 Hz): the bow turns at most 2.4 degrees a frame (US 2), the same step as 034_horse normal_action */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define BOW_STEP 0.041887905448675156f
 #else
 #define BOW_STEP 0.03490658476948738f

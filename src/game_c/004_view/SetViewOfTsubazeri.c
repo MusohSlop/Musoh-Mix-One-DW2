@@ -1,10 +1,10 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define TB_FRAMES 150
 #else
 #define TB_FRAMES 180
 #endif
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define TB_SPIN 0.0418879017f
 #else
 #define TB_SPIN 0.034906585f

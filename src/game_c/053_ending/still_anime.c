@@ -1,7 +1,7 @@
 #include "053_ending.h"
 #include "069_setprim.h"
 
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n) * 5 / 6)    /* 50 Hz frame counts */
 #else
 #define FR(n) (n)

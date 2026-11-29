@@ -1,5 +1,5 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define S02_TICK(t) ((t)*5/6)              /* EU (50 Hz): sll/addu (x5), div by 6 */
 #else
 #define S02_TICK(t) (t)

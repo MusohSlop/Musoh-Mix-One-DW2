@@ -4,7 +4,7 @@
 #if DW2_PLATFORM == DW2_PLATFORM_PC
 extern void dw2_pc_camera_orbit(const float *target);   /* port/src/camera.c: the right stick turns the view */
 #endif
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 extern int fptosi(float);
 /* EU: the hit-spot camera fires on the 50 Hz frame count (frame / 1.2 == 1) instead of frame == speed */
 #define AT_SPOT_FRAME(a) (fptosi((a)->frame / 1.2f) == 1)

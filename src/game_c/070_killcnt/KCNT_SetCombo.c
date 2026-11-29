@@ -1,5 +1,5 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define KCNT_COMBO_TIMER 104            /* EU (50 Hz): addiu v0,zero,104 */
 #else
 #define KCNT_COMBO_TIMER 120

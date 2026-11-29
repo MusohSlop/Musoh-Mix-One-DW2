@@ -1,6 +1,6 @@
 #include "042_maindata.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU /* 50 Hz frame counts */
+#if DW2_PAL /* 50 Hz frame counts */
 #define ARMY_CALC_MIN 1500
 #define ARMY_CALC_2MIN 3000
 #define ARMY_CALC_2S 100

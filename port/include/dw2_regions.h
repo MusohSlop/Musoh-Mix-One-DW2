@@ -38,6 +38,12 @@ static const dw2_region_info dw2_regions[DW2_REGIONS] = {
         0x3718a8 }, 384 },
 };
 
+/* One field of the picture in microseconds, which is one tick of the game: 59.94 ticks a second, or 50 in a build
+   that keeps a European release's PAL timing (DW2_PAL, include/region.h: its timers, speeds and steps rescaled). */
+#define DW2_FIELD_US_OF(pal) ((pal) ? 20000 : 16683)
+/* a release's lines per picture (two fields): 448 or 512, both shown as 4:3 */
+#define DW2_LINES_OF(r) ((r) >= 2 ? 512 : 448)
+
 /* the size in bytes of sound-bank table k in release r */
 static inline unsigned int dw2_snd_bytes(int r, int k)
 {

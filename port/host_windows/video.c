@@ -59,8 +59,9 @@ static const char *const aspect_name[3] = { "4:3", "16:9", "21:9" };
 
 static int auto_scale(void)
 {
-    int s, sh = GetSystemMetrics(SM_CYSCREEN);
-    for (s = 1; s < 6 && 448 * s < sh; s++)
+    extern int host_region;                /* host_main.c: a PAL release's picture has 512 lines */
+    int s, sh = GetSystemMetrics(SM_CYSCREEN), lines = host_region >= 2 ? 512 : 448;
+    for (s = 1; s < 6 && lines * s < sh; s++)
         ;
     return s;
 }
@@ -83,7 +84,8 @@ static void settings_save(void)
                  "renderer=%s\r\n"
                  "; resolution: 1 to 6 times 640x448, or auto (the smallest that covers the screen; 5 = 3200x2240 for 4K)\r\n"
                  "resolution=%s\r\n"
-                 "; fps: 30, 60 or 120 pictures per second (120 adds in-between pictures; the game's speed never changes)\r\n"
+                 "; fps: 30, 60 or 120 pictures per second (120 adds in-between pictures; the game's speed never changes);\r\n"
+                 ";      the European, French and German releases run 50 ticks a second: there they are 25, 50 and 100\r\n"
                  "fps=%d\r\n"
                  "; vsync: 1 waits for the display's refresh\r\n"
                  "vsync=%d\r\n"
@@ -168,11 +170,15 @@ static void settings_load(void)
 
 static void title(void)
 {
+    extern int host_region;                /* host_main.c: the release (dw2_regions.h) */
     char t[160];
+    extern int host_pal;                   /* host_main.c: the image runs 50 ticks a second (dw2_image_pal) */
+    int pal = host_pal, lines = host_region >= 2 ? 512 : 448;
+    int fps = pal ? set.fps * 5 / 6 : set.fps;      /* the setting counts in ticks: a PAL release has 50 a second */
     if (vk_on && set.renderer)
-        snprintf(t, sizeof t, "Dynasty Warriors 2  -  Vulkan %dx%d (x%d)  -  %d fps", 640 * set.scale, 448 * set.scale, set.scale, set.fps);
+        snprintf(t, sizeof t, "Dynasty Warriors 2  -  Vulkan %dx%d (x%d)  -  %d fps", 640 * set.scale, lines * set.scale, set.scale, fps);
     else
-        snprintf(t, sizeof t, "Dynasty Warriors 2  -  software 640x448  -  %d fps", set.fps > 60 ? 60 : set.fps);
+        snprintf(t, sizeof t, "Dynasty Warriors 2  -  software 640x%d  -  %d fps", lines, pal ? (fps > 50 ? 50 : fps) : (fps > 60 ? 60 : fps));
     if (wnd)
         SetWindowTextA(wnd, t);
 }

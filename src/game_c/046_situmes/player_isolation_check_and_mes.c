@@ -14,7 +14,7 @@ void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
     }
     if (alone == 0 && (signed char)map_info[group->map_x * 16 + group->map_y].groups[group->side ^ 1] >= 3
         && player->life < player->life_max / 2 && maindata.isolation_timer == 0) {
-        #if DW2_REGION >= DW2_REGION_EU
+        #if DW2_PAL
         maindata.isolation_timer = 3000; /* 50 Hz */
 #else
         maindata.isolation_timer = 3600;

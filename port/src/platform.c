@@ -146,7 +146,9 @@ static void peek(void)
    FIELD current during such waits. */
 struct dw2_timespec { long tv_sec, tv_nsec; };
 int clock_gettime(int clock, struct dw2_timespec *ts);
-#define FIELD_US 16683LL
+#include "region.h"
+#include "dw2_regions.h"
+#define FIELD_US ((long long)DW2_FIELD_US_OF(DW2_PAL))        /* 16.683 ms, or 20 ms with PAL timing */
 static volatile long long field_epoch;
 
 static long long now_us(void)
@@ -369,7 +371,7 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
     }
     signal(14, vblank_tick);                  /* SIGALRM */
     t.interval.tv_sec = 0;
-    t.interval.tv_usec = 16683;               /* NTSC field rate, 59.94 Hz */
+    t.interval.tv_usec = FIELD_US;            /* the field rate: NTSC 59.94 Hz, PAL 50 Hz */
     t.value = t.interval;
     setitimer(0, &t, 0);                      /* ITIMER_REAL */
     {

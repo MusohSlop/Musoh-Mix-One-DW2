@@ -1,5 +1,5 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define DW2_LV_FRAMES 29
 #else
 #define DW2_LV_FRAMES 35

@@ -1,6 +1,6 @@
 #include "region.h"
 /* Europe runs at 50 Hz: frame counts x5/6. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FR(n) ((n)*5/6)
 #else
 #define FR(n) (n)

@@ -1,5 +1,5 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define CP_GRAV 0.48f
 #define CP_BOUNCE -0.78
 #else

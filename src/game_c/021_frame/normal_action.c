@@ -5,21 +5,23 @@
 /* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
    times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
 #ifndef PAL_SCALE
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define PAL_SCALE(x) ((x) * 1.2f)
 #else
 #define PAL_SCALE(x) (x)
 #endif
 #endif
 
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define TURN_MAX 0.20943951f   /* Europe: 12 degrees a frame (US 10) */
+#else
+#define TURN_MAX 0.17453294f
+#endif
+#if DW2_REGION >= DW2_REGION_EU
 /* Europe: "the last frame of the motion" is tested on whole frames, fptosi(current) >= fptosi(frames - speed),
    and the first arrow frame on the 50 Hz frame number fptosi(current / 1.2f) */
 extern int fptosi(float);
 #define AT_LAST_FRAME(f) (fptosi((f)->current) >= fptosi(FRAMES(f) - (f)->speed))
-#else
-#define TURN_MAX 0.17453294f
 #endif
 
 #define BUF (*(int *)0x70003ffc)

@@ -1,5 +1,5 @@
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define HP_GRAV 0.12f
 #else
 #define HP_GRAV 0.1f

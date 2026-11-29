@@ -6,7 +6,7 @@
 
 /* Europe runs at 50 Hz: a motion frame advances 1.2 (60/50) game frames, and interpolation toward the
    target pose moves by step/-rate per frame instead of 1/-rate. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define MOTION_FRAME_STEP 1.2f
 #define MOTION_STEP_MUL(d, step) ((d) * (step))
 #else

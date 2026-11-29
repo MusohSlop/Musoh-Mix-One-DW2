@@ -547,6 +547,7 @@ static DWORD WINAPI profile_thread(void *arg)
 #include "dw2_regions.h"
 
 int host_region = -1;                    /* index into dw2_regions: the release that runs */
+int host_pal;                            /* the image keeps PAL timing: 50 ticks a second (dw2_image_pal) */
 char host_game_pref[8] = "auto";         /* game= in dw2.ini (video.c writes it back) */
 static char region_disc[DW2_REGIONS][MAX_PATH + 64];
 
@@ -771,7 +772,9 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
             host_fatal("%s is the program of %s, but the disc found is %s.\n\nThis copy of the port has no %s for it.",
                        elf_name, dw2_regions[is < 0 || is >= DW2_REGIONS ? 1 : is].title,
                        dw2_regions[host_region].title, image_name());
-        host_log("release: %s", dw2_regions[host_region].title);
+        reg = (int *)img_symbol("dw2_image_pal");
+        host_pal = reg && *reg;
+        host_log("release: %s, %s ticks a second", dw2_regions[host_region].title, host_pal ? "50" : "60");
     }
     host_api.version = DW2_HOST_API_VERSION;
     host_api.present = video_present;

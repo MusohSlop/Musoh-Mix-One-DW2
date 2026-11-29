@@ -1,6 +1,6 @@
 #include "region.h"
 /* EU (SLES_500.57): 50 Hz, the cut-3 change ticks and the gray/flash ticks are scaled (about x5/6). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define SC07_TIME0 50
 #define SC07_TIME1 133
 #define SC07_TIME2 216

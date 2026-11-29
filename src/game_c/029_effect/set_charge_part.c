@@ -2,7 +2,7 @@
 #include "region.h"
 /* Hand-made copy of the SDK record slot-C/C338_partnew.c, so the European build can take a region guard. */
 /* SLES_500.57 (50 Hz) lifts the charge particle by 60 / life a frame (60 Hz builds: 50 / life). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define CHARGE_RISE 60.0f
 #else
 #define CHARGE_RISE 50.0f

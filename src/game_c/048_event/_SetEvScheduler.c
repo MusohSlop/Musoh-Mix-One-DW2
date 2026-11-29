@@ -818,7 +818,11 @@ apply_actor_bounds:
 #if DW2_REGION >= DW2_REGION_EU
             var_f2_2 = (float)FIELD(temp_a0_7, u32 *, 8) * 60.0f / 50.0f;   /* PAL: camera keys in 50 Hz frames */
             if (manager->camera_running != 0) {
+#if DW2_PAL
                 manager->camera_frame = (f32) (manager->camera_frame + 1.2f);
+#else           /* (the keys are the release's file and stay in 50ths; the step is the tick's) */
+                manager->camera_frame = (f32) (manager->camera_frame + 1.0f);
+#endif
             }
 #else
             var_f2_2 = (float)FIELD(temp_a0_7, u32 *, 8);

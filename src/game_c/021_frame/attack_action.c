@@ -5,7 +5,7 @@
 /* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
    times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
 #ifndef PAL_SCALE
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define PAL_SCALE(x) ((x) * 1.2f)
 #else
 #define PAL_SCALE(x) (x)
@@ -13,7 +13,7 @@
 #endif
 #include "region.h"
 
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 extern int fptosi(float);
 /* Europe (50 Hz): the speed step is fractional, so the end frame is compared with the truncated next frame. */
 #define NEXT_FRAME(f) ((float)fptosi((f)->current + (f)->speed))

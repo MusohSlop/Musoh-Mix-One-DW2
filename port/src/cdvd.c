@@ -31,6 +31,7 @@ static int (*iso_rs)(unsigned int lsn, unsigned char *out) = read_sector;
 
 /* which release this image is (the host checks it against the disc it found) */
 int dw2_image_region = DW2_REGION;
+int dw2_image_pal = DW2_PAL;             /* 1: this image keeps a European release's 50 ticks a second */
 
 /* without DW2_GAMEFILES (the host always sets it): gamefiles/<region>/disc.bin */
 static const char *default_disc(void)

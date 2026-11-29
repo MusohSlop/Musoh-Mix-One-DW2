@@ -1,6 +1,6 @@
 #include "region.h"
 /* EU (SLES_500.57): 50 Hz, the 2D effect alpha falls 5 a frame (US/JP 4). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define EFFECT2D_ALPHA_STEP 5
 #elif DW2_REGION >= DW2_REGION_US
 #define EFFECT2D_ALPHA_STEP 4

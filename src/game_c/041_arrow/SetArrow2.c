@@ -2,7 +2,7 @@
 #include "region.h"
 
 /* Europe (PAL, 50 Hz): per-frame rates are x1.2. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define PAL_SCALE(x) ((x) * 1.2f)
 #else
 #define PAL_SCALE(x) (x)

@@ -2,7 +2,7 @@
 #include "ee_macros.h"
 #include "230_libvifpk.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define MDL_FRAME_MAX 1500 /* EU: 50 Hz (60 Hz 1800 x 5/6) */
 #define MDL_FRAME_MAX_U 1500U
 #else

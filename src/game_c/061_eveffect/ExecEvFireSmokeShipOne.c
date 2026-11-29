@@ -2,7 +2,7 @@
 #include "061_eveffect.h"
 #include "region.h"
 /* EU (SLES_500.57): 50 Hz, the smoke lives 5/6 as long (120 -> 100). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FIRE_SMOKE_LIFE 100
 #elif DW2_REGION >= DW2_REGION_US
 #define FIRE_SMOKE_LIFE 120

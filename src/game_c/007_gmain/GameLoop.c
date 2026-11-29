@@ -2,7 +2,7 @@
 #include "ee_macros.h"
 #include "region.h"
 /* Europe runs at 50 Hz: frame counts are 5/6 of the 60 Hz values. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define GLOOP_FR(n) ((n) * 5 / 6)
 #else
 #define GLOOP_FR(n) (n)

@@ -36,6 +36,21 @@
 #error "unknown DW2_REGION (config/regions/<region>/region.json)"
 #endif
 
+/* DW2_PAL: the release runs 50 ticks a second, with its timers, speeds and steps rescaled from the US game's 60.
+   On the PS2 that is Europe, France and Germany, so there `#if DW2_PAL` is `#if DW2_REGION >= DW2_REGION_EU`.
+   A conditional that only rescales time tests DW2_PAL; one about the release's content (text, disc sectors, the
+   512-line screen, file formats) tests DW2_REGION. The PC port is to run every release on the US game's 60 ticks
+   (docs/pc_port/BUILD_PLAN.md, "Every release"): a PC build with -D DW2_PAL=0 takes the US side of every timing
+   conditional while keeping the release's content. Until all of them are sorted (tools/pc_port/pal_guards.py) the
+   PC build's default is the PS2's. */
+#ifndef DW2_PAL
+#if DW2_REGION >= DW2_REGION_EU
+#define DW2_PAL 1
+#else
+#define DW2_PAL 0
+#endif
+#endif
+
 /* Europe runs at 50 Hz on the PAL screen. For a European value that is the US value rescaled:
      DW2_FRAMES(n)  a 60 Hz frame count n as Europe stores it, n * 5 / 6 in integer arithmetic (constant n
                     folds; a variable n compiles to a multiply by 5 and a divide by 6);
@@ -44,7 +59,7 @@
    Both are plain n and x in Japan and the US, so one expression serves every region. Use them only where the
    European executable shows the rescaled value: not every timer or step changed (some keep the US count, some
    were rounded by hand). A unit's own #ifndef PAL_SCALE copy is the same definition. */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define DW2_FRAMES(n) ((n) * 5 / 6)
 #define PAL_SCALE(x) ((x) * 1.2f)
 #else

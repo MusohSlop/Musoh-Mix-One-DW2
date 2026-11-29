@@ -1,6 +1,6 @@
 #include "004_view.h"
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define CV_STEP 0.01f
 #define CV_SHIFT_DIST 375.0f
 #define CV_SHIFT_RATE 0.18450184f

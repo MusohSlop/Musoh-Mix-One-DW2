@@ -1,6 +1,6 @@
 #include "region.h"
 /* EU (SLES_500.57): 50 Hz, the fog life base is 5/6 (270 -> 225). */
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define FOG_ONE_LIFE 225
 #elif DW2_REGION >= DW2_REGION_US
 #define FOG_ONE_LIFE 270
