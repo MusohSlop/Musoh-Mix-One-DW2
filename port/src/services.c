@@ -22,7 +22,9 @@ int scePadSetActDirect(int port, int slot, const unsigned char *data) { (void)po
 /* Pad input. DW2_PAD scripts the buttons by vertical blank count for headless runs:
    DW2_PAD="300:start,310:-,600:cross" holds START from blank 300 to 309, nothing until 600, then CROSS. Names:
    select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square, joined with '+'; and for the
-   right stick held to one side: rsleft rsright rsup rsdown. */
+   right stick held to one side: rsleft rsright rsup rsdown.
+   DW2_STICKS scripts the sticks the same way, with values: "3300:255,128,128,128;3360:128,128,128,128" is right x,
+   right y, left x, left y (0 left or up, 128 the centre, 255 right or down) from that blank on. */
 unsigned int dw2_vblanks(void);
 char *getenv(const char *name);
 #include "dw2_host.h"
@@ -113,6 +115,30 @@ int scePadRead(int port, int slot, unsigned char *data)
         unsigned char sticks[4];
         if (!getenv("DW2_PAD") && dw2_host && dw2_host->pad && dw2_host->pad(port, &b, sticks)) {
             data[4] = sticks[0]; data[5] = sticks[1]; data[6] = sticks[2]; data[7] = sticks[3];
+        }
+        {   /* the script's sticks */
+            const char *p = getenv("DW2_STICKS");
+            unsigned int now = dw2_vblanks();
+            while (p && *p) {
+                unsigned int at = 0, v[4], k;
+                while (*p >= '0' && *p <= '9')
+                    at = at * 10 + (unsigned int)(*p++ - '0');
+                if (*p == ':')
+                    p++;
+                for (k = 0; k < 4; k++) {
+                    v[k] = 0;
+                    while (*p >= '0' && *p <= '9')
+                        v[k] = v[k] * 10 + (unsigned int)(*p++ - '0');
+                    if (*p == ',')
+                        p++;
+                }
+                if (*p == ';')
+                    p++;
+                if (at > now)
+                    break;
+                for (k = 0; k < 4; k++)
+                    data[4 + k] = (unsigned char)(v[k] > 255 ? 255 : v[k]);
+            }
         }
         if (b & 0x10000u) data[4] = 0x00;       /* the script's right stick */
         if (b & 0x20000u) data[4] = 0xff;

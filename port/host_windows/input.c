@@ -13,10 +13,9 @@
    F12 or both sticks clicked: a screenshot (screenshots beside the program).
 
    Bindings: each of the pad's 16 buttons has one key and one controller button (key_bind, pad_bind; the keys= and
-   buttons= lines of dw2.ini). The game's option screen changes them (Options > CONTROLLER > BUTTON REMAP,
-   port/include/pc_option_rows.h) through input_bind: it names a button's bindings, and it captures the next key
-   or controller button pressed as a button's new binding (the button that had it gets the old one, so no two
-   share). While a capture waits the pad reports nothing. */
+   buttons= lines of dw2.ini). input_bind (the host interface's `bind`; no screen of the game uses it now) names a
+   button's bindings, and it captures the next key or controller button pressed as a button's new binding (the
+   button that had it gets the old one, so no two share). While a capture waits the pad reports nothing. */
 #include "host.h"
 #include <stdio.h>
 #include <stdlib.h>

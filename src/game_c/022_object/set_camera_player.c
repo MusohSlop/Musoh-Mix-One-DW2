@@ -2,7 +2,10 @@
 #include "region.h"
 #include "platform.h"
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-extern void dw2_pc_camera_orbit(const float *target);   /* port/src/camera.c: the right stick turns the view */
+/* port/src/camera.c: the right stick turns the view about the player, and lifts what the view aims at when it
+   looks up further than the camera can come down */
+extern void dw2_pc_camera_orbit(const float *target);
+extern void dw2_pc_camera_aim(float *target);
 #endif
 #if DW2_PAL
 extern int fptosi(float);
@@ -85,10 +88,23 @@ void set_camera_player(Player *p)
 
             if (!(c->state->flags & 1))
                 ee_copy16(&target, &c->aim);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+            if (c->mount) {
+                ObjVec aim;
+
+                ee_copy16(&aim, &c->aim);
+                dw2_pc_camera_aim(aim.f);
+                ChaseOfView_Target_h(&aim, &c->rot);
+            } else {
+                dw2_pc_camera_aim(target.f);
+                ChaseOfView_Target(&target, &c->rot);
+            }
+#else
             if (c->mount)
                 ChaseOfView_Target_h(&c->aim, &c->rot);
             else
                 ChaseOfView_Target(&target, &c->rot);
+#endif
             p->shift = 0;
         }
     }

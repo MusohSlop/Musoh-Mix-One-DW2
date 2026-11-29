@@ -8,7 +8,10 @@
 #include "042_maindata.h"
 #include "platform.h"
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-extern float dw2_pc_camera_pitch(void);   /* port/src/camera.c: the height the right stick has given the view */
+/* port/src/camera.c: what the right stick adds to the view's pitch and to the camera's height, and how fast the
+   level control closes on its aim while the stick tilts the view */
+extern float dw2_pc_camera_pitch(void), dw2_pc_camera_height(void);
+extern int dw2_pc_camera_frames(int frames);
 #endif
 
 void LevelContOfView(View *view, VuVector target, float off, float range)
@@ -61,7 +64,7 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
         } while (0);
         py = view->pos.v.y;
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-        t = off + dy - dw2_pc_camera_pitch() * 500.0f;
+        t = off + dy - dw2_pc_camera_height();
 #else
         t = off + dy;
 #endif
@@ -74,7 +77,11 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
 #endif
     if (ee_fabs_mask(py - ty - t) > 15.0f
         || ee_fabs_mask(ang - view->rot.v.x) > 0.01745329424738884f)
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+        view->i98 = dw2_pc_camera_frames(DW2_LV_FRAMES);
+#else
         view->i98 = DW2_LV_FRAMES;
+#endif
     else
         view->i98 = 0;
     if (view->i98) {

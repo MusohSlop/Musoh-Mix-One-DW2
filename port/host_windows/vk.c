@@ -392,10 +392,11 @@ static void swapchain_make(void)
 {
     VkSurfaceCapabilitiesKHR caps;
     VkSwapchainCreateInfoKHR ci = { VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR };
-    VkPresentModeKHR modes[16], mode = VK_PRESENT_MODE_FIFO_KHR;
+    VkPresentModeKHR modes[16], mode = VK_PRESENT_MODE_FIFO_KHR, quick = VK_PRESENT_MODE_FIFO_KHR;
     VkSurfaceFormatKHR fmts[64];
     uint32_t n = 16, nf = 64, i;
     VkSwapchainKHR old = V.sc;
+    int step;
     VkSurfaceFullScreenExclusiveInfoEXT fsi = { VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT };
     VkSurfaceFullScreenExclusiveWin32InfoEXT fsw = { VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_WIN32_INFO_EXT };
     int excl = V.fse && V.want_excl && !V.no_excl && GetForegroundWindow() == V.wnd;
@@ -409,13 +410,20 @@ static void swapchain_make(void)
     CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(V.pd, V.surf, &caps));
     vkGetPhysicalDeviceSurfacePresentModesKHR(V.pd, V.surf, &n, modes);
     vkGetPhysicalDeviceSurfaceFormatsKHR(V.pd, V.surf, &nf, fmts);
-    if (!V.vsync) {
-        /* the newest picture at each refresh, no waiting and no tearing; else whatever does not wait */
-        for (i = 0; i < n; i++)
-            if (modes[i] == VK_PRESENT_MODE_IMMEDIATE_KHR) mode = modes[i];
-        for (i = 0; i < n; i++)
-            if (modes[i] == VK_PRESENT_MODE_MAILBOX_KHR) mode = modes[i];
-    }
+    /* without vsync: the newest picture at each refresh, no waiting and no tearing; else whatever does not wait */
+    for (i = 0; i < n; i++)
+        if (modes[i] == VK_PRESENT_MODE_IMMEDIATE_KHR) quick = modes[i];
+    for (i = 0; i < n; i++)
+        if (modes[i] == VK_PRESENT_MODE_MAILBOX_KHR) quick = modes[i];
+    if (!V.vsync)
+        mode = quick;
+    /* A swapchain that waits for the refresh is never the first on the window. Seen with the NVIDIA driver
+       (32-bit program, Windows 11): when the window's first swapchain is such a one, every swapchain asked for
+       after it is refused (VK_ERROR_OUT_OF_DEVICE_MEMORY, whatever its size or mode, with or without the old one,
+       even on a new surface), so the window could never be resized or maximised with vsync on. Made in place of
+       one that does not wait, it is accepted, and so is every one after it. So with nothing to take over from,
+       a swapchain that does not wait is made first and this one in its place at the next picture. */
+    step = mode == VK_PRESENT_MODE_FIFO_KHR && quick != VK_PRESENT_MODE_FIFO_KHR && !old;
     GetClientRect(V.wnd, &rc);
     ci.surface = V.surf;
     ci.minImageCount = caps.minImageCount + 1 < 3 ? 3 : caps.minImageCount + 1;
@@ -441,7 +449,7 @@ static void swapchain_make(void)
     ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     ci.preTransform = caps.currentTransform;
     ci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-    ci.presentMode = mode;
+    ci.presentMode = step ? quick : mode;
     ci.clipped = VK_TRUE;
     ci.oldSwapchain = old;
     if (excl) {                              /* the window covers its monitor (video.c): take the screen for it */
@@ -476,7 +484,36 @@ static void swapchain_make(void)
             ci.pNext = 0;
             made = vkCreateSwapchainKHR(V.dev, &ci, 0, &V.sc);
         }
-        CHECK(made);
+        if (made < 0) {
+            /* Refused. The old swapchain is retired whether or not the new one was made: away with it, and once
+               more for the surface as it is now (not waiting for the refresh at first: see above). */
+            static int said;
+            if (!said++)
+                host_log("vulkan: swapchain %ux%u refused (%d); made again without the old one", ci.imageExtent.width,
+                         ci.imageExtent.height, (int)made);
+            if (old) {
+                vkDestroySwapchainKHR(V.dev, old, 0);
+                old = 0;
+            }
+            ci.oldSwapchain = 0;
+            V.sc = 0;
+            step = mode == VK_PRESENT_MODE_FIFO_KHR && quick != VK_PRESENT_MODE_FIFO_KHR;
+            if (step)
+                ci.presentMode = quick;
+            if (vkGetPhysicalDeviceSurfaceCapabilitiesKHR(V.pd, V.surf, &caps) >= 0 && caps.currentExtent.width != 0xffffffffu)
+                ci.imageExtent = caps.currentExtent;
+            V.sc_ext = ci.imageExtent;
+            made = ci.imageExtent.width && ci.imageExtent.height ? vkCreateSwapchainKHR(V.dev, &ci, 0, &V.sc) : VK_NOT_READY;
+        }
+        if (made != VK_SUCCESS && made != VK_SUBOPTIMAL_KHR) {
+            /* still none: nothing is shown for now, and the next picture tries again (as when minimised) */
+            static int told;
+            if (made < 0 && !told++)
+                host_log("vulkan: no swapchain yet (%d); trying again at each picture", (int)made);
+            V.sc = 0;
+            V.sc_stale = 1;
+            return;
+        }
     }
     if (old) vkDestroySwapchainKHR(V.dev, old, 0);
     V.sc_n = 16;
@@ -494,7 +531,9 @@ static void swapchain_make(void)
             V.excl_fails = 0;
         }
     }
-    if (!(excl && !V.excl))                  /* (a refused one is made again at once) */
+    if (step)
+        V.sc_stale = 1;                      /* the one that waits for the refresh takes over at the next picture */
+    else if (!(excl && !V.excl))             /* (a refused one is made again at once) */
         host_log("vulkan: swapchain %ux%u, %u images, present mode %d%s", V.sc_ext.width, V.sc_ext.height, V.sc_n, (int)mode,
                  V.excl ? ", exclusive full screen" : V.win_mode == 1 ? ", full screen" : V.win_mode == 2 ? ", borderless" : "");
 }

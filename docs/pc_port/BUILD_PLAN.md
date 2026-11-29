@@ -539,6 +539,33 @@ attract demo battle. What came up on the way:
   `rsleft`, `rsright`, `rsup`, `rsdown`): the view goes round the player and up and down. Not checked: with a
   real controller, on a horse and in events, the directions against a player's expectation. PS2 bytes: both
   functions match in the five regions.
+  * **Reworked the same day** (Daniel: it "doesn't feel right", diagonals and up and down hardly move; test it in
+    a Musou battle, not the demo with its own inputs; then a speed setting for each axis on CONTROLLER).
+    Measured in a Musou battle (Zhao Yun, Ying Chuan) with a scripted analog stick (`DW2_STICKS`, below) and a
+    camera trace (`DW2_CAMLOG=1`: a line a tick with the stick, the camera's place from the player, its pitch
+    and yaw). Before: turning was fine (142 degrees in 60 ticks), but the view went no more than 7 degrees up,
+    and up and down lagged and drifted on after the stick was let go, because the tilt only moved the height the
+    game's level control aims for, and that closes a thirty-fifth of what is left each tick. Each axis also had
+    its own dead zone, so a diagonal inside one axis' zone lost that axis.
+  * What it does now (`port/src/camera.c`): one round dead zone for both axes (0.20 of the stick's travel), a
+    curve that makes small movements fine (half the stick is a quarter of the speed), and a short ease in and
+    out. While the stick tilts, the level control closes in 5 ticks' share rather than 35 and eases back to the
+    game's own after (`dw2_pc_camera_frames`, `LevelContOfView`). The camera cannot go under the ground: from
+    where it is as low as it goes, looking further up lifts the point the view aims at over the player instead
+    (`dw2_pc_camera_aim`, on the chase camera's own copy of its target in `set_camera_player`). Range: about
+    17 degrees over level to 41 under; full stick turns 154 degrees in 60 ticks at the middle speed.
+  * **CAMERA SPEED X and CAMERA SPEED Y** on Options > CONTROLLER (`DW2_OPT_CAMSPEED_X`, `_Y`, host interface
+    version 8; `camera_speed_x`, `camera_speed_y` in `dw2.ini`, `DW2_CAMERA_SPEED_X`, `_Y`): 0 to 15, 7 as it
+    comes, a factor of 0.3 to 1.8 on the turn and on the tilt. The rows are bars made of SOUND's volume bars'
+    own parts (a row's `bar` in `pc_option_rows.h`; rows with no choice texts go last in the table, the message
+    numbers end at `OC_LISTS`). CONTROLLER has three rows of the port's with them, and the game's EDIT screen
+    has room for none beside its pad and list: while EDIT is up the page is shown as the PS2 has it and as the
+    PC build has it again after (`PcOptionEditOpen`, `PcOptionEditClose`, called in `OptionEditLoop`: that unit
+    is built from the region-aware source in all five ledgers, `OptionSpecialCommand` is not).
+  * Seen (US image, scripted input): full stick each way and diagonals in the battle, the two speeds at 0 and
+    15, the bars moving with left and right, EDIT clear of the rows and the page back after START. The three
+    game units edited match in the five regions. Not checked: by hand with a real controller, on a horse, in
+    events, other stages.
 
 * *Button remap, 2026-11-29*. Each of the pad's sixteen buttons has one key and one controller button
   (`input.c`: `key_bind`, `pad_bind`; the `keys=` and `buttons=` lines of `dw2.ini`; the left stick's W A S D
@@ -781,6 +808,23 @@ attract demo battle. What came up on the way:
     option units edited match in the five regions. Not checked: DEFAULT on GRAPHICS by hand, a memory card saved
     with the GRAPHICS page open, OPENING EDIT's row when it is unlocked.
 
+* *The window maximised with VSYNC on, 2026-11-29* (Daniel: a box "vulkan: made failed (-2)" on clicking the
+  window's maximise button). `vkCreateSwapchainKHR` returned VK_ERROR_OUT_OF_DEVICE_MEMORY for every swapchain
+  after the first whenever VSYNC was on (NVIDIA RTX 4080 SUPER, this 32-bit program, Windows 11): at any size,
+  in any present mode, with or without the old swapchain, on a new surface for the window, from either thread;
+  3.6 of 16 GB of the card and 1.1 GB of address space in use. With VSYNC off it never happened. What decides it
+  is the window's *first* swapchain: when that one waits for the refresh (FIFO), all later ones are refused;
+  when it does not (mailbox), later ones are accepted, FIFO ones too, and FIFO after FIFO. Why the driver does
+  this is not known.
+  * So a swapchain that waits for the refresh is never made with nothing to take over from
+    (`port/host_windows/vk.c swapchain_make`): one that does not wait is made first and the waiting one in its
+    place at the next picture. A refused swapchain no longer ends the program either: the old one is dropped,
+    it is asked for once more, and failing that nothing is shown until a later picture's attempt succeeds (as
+    when the window is minimised).
+  * Seen: with VSYNC on, maximise, restore, minimise and back, several times round, a new swapchain each time
+    (1920x1440, 3840x1949); borderless and exclusive full screen with VSYNC on; the same rounds with VSYNC off.
+    Not checked: other GPUs and drivers.
+
 * *The attract sequence, 2026-11-29* (Daniel: the demo did "not act as usual", as if the test input were still
   applied). No test input was: two things of the port made it look so.
   * **The title opened on its mode menu by itself.** After the title's wait the game runs the opening
@@ -810,8 +854,9 @@ one field of 224 lines woven with the last, without the GS's dither (the game tu
 Vulkan renderer the title's screen copies still read the target back for GS memory (18 readbacks a frame there),
 and nothing draws at 120 between ticks whose runs have no names (effects from the frame's own packets step at 60).
 Headless test input: `DW2_PAD="900:start,..."`
-(vertical blank: button; the mode menu needs `left` before `cross`, and a script by blank count drifts with
-loading times). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
+(vertical blank: button; a script by blank count drifts with loading times; from the title, `start`, `down`,
+`cross` opens OPTIONS and `start`, `cross` MUSOU MODE), and `DW2_STICKS="tick:rx,ry,lx,ly;..."` for the analog
+sticks (0 to 255 each, 128 the middle; `port/src/services.c`). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
 `DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_X87`, `DW2_NANSTEP`, `DW2_VU0TEST`.
 
 ### Phase 6. Sound and movies

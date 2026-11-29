@@ -16,6 +16,7 @@
                    DEFAULT, EXIT (as GAME OPTIONS has them)
      GAME OPTIONS  MOVIES        ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (only with a mod disc: DW2_OPT_MOD)
      CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
+                   CAMERA SPEED X, CAMERA SPEED Y   a bar each, as the volumes have   DW2_OPT_CAMSPEED_X, _Y
      SOUND         TEXT          the releases that can run        DW2_OPT_TEXT    (the game starts again with it)
                    VOICE         the discs that can lend voices   DW2_OPT_VOICE   (dw2_voice_choices)
 
@@ -45,6 +46,9 @@ typedef struct {
     int need;                       /* the row is there only while this setting of the host's is not 0 */
     int dyn;                        /* PCO_DYN_*: count, text and value are filled in by PcoDynamic; the row is
                                        there only with two choices or more */
+    int bar;                        /* 1 or 2: no choices but a bar of `count` steps, the setting's value itself;
+                                       drawn with the parts of SOUND's BGM VOLUME (1) or SE VOLUME (2) row, which
+                                       are free on any other page */
 } PcoRow;
 
 static PcoRow pco_row[] = {
@@ -76,7 +80,14 @@ static PcoRow pco_row[] = {
       { "OFF", "ON" }, { 0, 1 } },
     { PCO_GRAPHICS, "ASPECT RATIO", "Select the shape of the picture using the directional button. The wide ones show more at the sides.",
       DW2_OPT_ASPECT, 0, 3, { "4:3", "16:9", "21:9" }, { 0, 1, 2 } },
+    /* (rows with a label and no choice texts go last: a row's texts are numbered 77 + 8 x its place here, and the
+       message lists end at OC_LISTS) */
+    { 2, "CAMERA SPEED X", "Adjust how fast the right analog stick turns the camera sideways using the directional button.",
+      DW2_OPT_CAMSPEED_X, 7, 16, { 0 }, { 0 }, 0, 0, 1 },
+    { 2, "CAMERA SPEED Y", "Adjust how fast the right analog stick tilts the camera up and down using the directional button.",
+      DW2_OPT_CAMSPEED_Y, 7, 16, { 0 }, { 0 }, 0, 0, 2 },
 };
+typedef char pco_texts_fit[PCO_TEXT + 8 * (int)(sizeof pco_row / sizeof pco_row[0] - 1) + 97 < OC_LISTS ? 1 : -1];
 #define PCO_ROWS ((int)(sizeof pco_row / sizeof pco_row[0]))
 /* where a page's rows go in (before its DEFAULT), by page */
 static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, 0, -1 };
@@ -162,6 +173,9 @@ static int pco_label[PCO_ROWS];     /* the label has glyphs */
 static int pco_copy[PCO_ROWS][2];   /* the packet frame the choice's and the label's glyphs were made in, until
                                        the other frame has them (-1: both have) */
 static int pco_default = -1;        /* the page whose DEFAULT was chosen */
+static OStage pco_ps2[8], pco_pc[8];   /* a page with rows of these: as the PS2 game has it, and as the PC build */
+static int pco_has[8];              /* pco_ps2 and pco_pc hold the page */
+static int pco_plain = -1;          /* the page that is shown as the PS2 has it just now (PcOptionEditOpen) */
 
 static __inline__ int *PcoValue(int r) { return (int *)&gstatus + pco_row[r].page * 8 + pco_slot[r]; }
 static __inline__ OptionMessageList *PcoList(int id) { return (OptionMessageList *)(ocp + OC_OFS(0x38eec + OC_GROW)) + id; }
@@ -317,6 +331,7 @@ void PcOptionSetup(void)
             continue;                               /* done at an earlier OptionInit */
         if (page == 1)
             label_row = st->row[0];
+        pco_ps2[page] = *st;
         y0 = st->row[0].main.y;
         pitch = st->row[1].main.y - y0;
         old = (int)st->head.count;
@@ -337,6 +352,18 @@ void PcOptionSetup(void)
             if (d->page != page || pco_slot[r] < 0)
                 continue;
             row = &st->row[pco_slot[r]];
+            if (d->bar) {                           /* SOUND's volume row, with this label and no sound of it */
+                *row = ost[3].row[d->bar];
+                row->main.msg = PcoLabelText(r);
+                row->main.count = d->count;
+                row->main.special = 0;
+                row->main.y = y0 + pitch * pco_slot[r];
+                for (k = 0; k < 7; k++)
+                    if (row->sub[k].type)
+                        row->sub[k].y = row->main.y;
+                advice_msg[page][pco_slot[r]] = PcoAdviceText(d->advice);
+                continue;
+            }
             row->main = label_row.main;
             row->main.count = d->count;
             row->main.msg = PcoLabelText(r);
@@ -361,7 +388,10 @@ void PcOptionSetup(void)
             advice_msg[page][pco_slot[r]] = PcoAdviceText(d->advice);
         }
         st->head.count = (u32)(old + n);
+        pco_pc[page] = *st;
+        pco_has[page] = 1;
     }
+    pco_plain = -1;
     pco_on = 1;
 }
 
@@ -423,6 +453,12 @@ void PcOptionFrame(int frame)
         int *value = PcoValue(r), n, k;
         if (!pco_active[d->page] || !d->count || pco_slot[r] < 0)
             continue;
+        if (d->bar) {
+            if (pco_shown[r] >= 0 && *value != pco_shown[r] && (unsigned int)*value < (unsigned int)d->count)
+                dw2_host->set_setting(d->which, *value);            /* the pad changed it */
+            *value = pco_shown[r] = dw2_host->setting(d->which);
+            continue;
+        }
         n = PcoCount(r);
         ost[d->page].row[pco_slot[r]].main.count = n;
         if (pco_shown[r] >= 0 && *value != pco_shown[r] && (unsigned int)*value < (unsigned int)n)
@@ -441,11 +477,43 @@ void PcOptionLeave(void)
         dw2_host->set_setting(DW2_OPT_RESTART, 1);
 }
 
+/* OptionEditLoop, around the game's EDIT screen (CONTROLLER > EDIT). That screen leaves the page's rows
+   where they are and puts the pad, its commands and its list beside and below them: there is no room for more
+   rows than the PS2 page has. So while it is up the page is shown as the PS2 has it (the rows of the port off,
+   DEFAULT and EXIT in their PS2 places), and as the PC build has it again after. */
+extern void OCommandMsgOnOff(int, int, int, int, int);
+static void PcoPageSwap(int page, const OStage *to)
+{
+    int f;
+    for (f = 0; f < 2; f++)
+        OCommandMsgOnOff(f, page, OC(int, OC_TIP), 0, 1);
+    ost[page] = *to;
+    for (f = 0; f < 2; f++)
+        OCommandMsgOnOff(f, page, OC(int, OC_TIP), 1, 1);
+}
+
+void PcOptionEditOpen(void)
+{
+    int page = OC(int, OC_PAGE);
+    if (!pco_on || page < 0 || page >= 8 || !pco_has[page] || pco_plain >= 0)
+        return;
+    PcoPageSwap(page, &pco_ps2[page]);
+    pco_plain = page;
+}
+
+void PcOptionEditClose(void)
+{
+    if (pco_plain < 0)
+        return;
+    PcoPageSwap(pco_plain, &pco_pc[pco_plain]);
+    pco_plain = -1;
+}
+
 /* OptionEditSubWindow: how far down these rows push what stands below a page's rows, in the screen's lines */
 int PcOptionPageShift(int page)
 {
     int r, n = 0;
-    if (!pco_on || page < 0 || page >= 8)
+    if (!pco_on || page < 0 || page >= 8 || pco_plain == page)
         return 0;
     for (r = 0; r < PCO_ROWS; r++)
         if (pco_row[r].page == page && pco_slot[r] >= 0)

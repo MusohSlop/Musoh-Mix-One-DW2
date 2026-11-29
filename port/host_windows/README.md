@@ -75,6 +75,7 @@ game has SCREEN ADJUST, which moves the picture on a television and has nothing 
 | `voice` | `DW2_VOICE` | the disc the voices come from: `disc` (default, the game's own), another release found under `gamefiles\` (`us`, `eu`, `fr`, `de`) or `undub` (below). Also Options > SOUND > VOICE; it holds from the next scene on |
 | `movies` | `DW2_MOVIES` | `original` (default) or `subtitled` (the UNDUB's character movies: Japanese sound, English subtitles). Also Options > GAME OPTIONS > MOVIES |
 | `camera_stick` | `DW2_CAMERA_STICK` | `1` (default): the right stick turns the battle camera about the player and tilts it. `0`: the PS2's camera only. Also Options > CONTROLLER > CAMERA STICK |
+| `camera_speed_x`, `camera_speed_y` | `DW2_CAMERA_SPEED_X`, `DW2_CAMERA_SPEED_Y` | how fast the right stick turns the camera sideways and tilts it: `0` (slow) to `15` (fast), `7` (default). Also the two bars on Options > CONTROLLER |
 | `window` | `DW2_WINDOW` | `window` (default). `fullscreen`: the whole screen for the game alone when the GPU driver gives it (else the driver decides how it is shown); the game leaves the screen while another program is in front. `borderless`: a window without a frame over the whole screen, which stays a window of the desktop |
 
 ### Languages
@@ -124,6 +125,8 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_FIXED_SEED=1` | the PS2 timers the game seeds its chance from stay at 0: the same demo and the same battle behaviour every run (for runs that are to repeat exactly) |
 | `DW2_SHOTS=SEC,SEC:KEY,...` | screenshots at those seconds after the start; `SEC:KEY` sends a key instead (116-119 are F5-F8, 122 is F11) |
 | `DW2_SHOTBURST=N` | each screenshot is N pictures in a row |
+| `DW2_STICKS="tick:rx,ry,lx,ly;..."` | scripted analog sticks beside `DW2_PAD`: from that tick on the right and left stick stand there (0 to 255, 128 the middle) |
+| `DW2_CAMLOG=1` | a line a tick in `dw2.log` while a battle runs: the right stick, the camera's place from the player, its pitch and yaw |
 | `DW2_SHOWLOG=1` | every 300 pictures: how far apart they were shown |
 | `DW2_SHARP=1` | the window scales with hard pixels |
 

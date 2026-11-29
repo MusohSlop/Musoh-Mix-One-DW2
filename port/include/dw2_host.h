@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 7
+#define DW2_HOST_API_VERSION 8
 
 /* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
    itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
@@ -72,7 +72,9 @@ enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictur
        DW2_OPT_TEXT = 14 /* the release chosen (DW2_REGION numbering): the one that runs, until another is set */,
        DW2_OPT_TEXT_HAVE = 15 /* read only: bit r is set when release r can run (its disc and image are there) */,
        DW2_OPT_VOICE_HAVE = 16 /* read only: DW2_VOICE_COUNT */,
-       DW2_OPT_RESTART = 17 /* set to 1: start the program again if another release than the running is chosen */ };
+       DW2_OPT_RESTART = 17 /* set to 1: start the program again if another release than the running is chosen */,
+       /* (version 8) how fast the right stick turns the camera sideways and tilts it: 0 to 15, 7 as it comes */
+       DW2_OPT_CAMSPEED_X = 18, DW2_OPT_CAMSPEED_Y = 19 };
 
 typedef struct dw2_gpu_api {
     /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */

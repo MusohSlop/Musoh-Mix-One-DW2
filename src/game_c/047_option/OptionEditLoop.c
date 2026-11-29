@@ -8,4 +8,16 @@ extern void OptionEditInit(void),OptionEditEnd(int),Ls5MakeRGB(int,int,int),KPut
 struct Edit86{unsigned int key;int selected,font;};
 struct Opt86{char pad[OC_OFS(0x38e24 + OC_GROW)];struct Edit86 edit[8];};
 static __inline__ int abort86(void){if(g_bSoftReset)*(int*)(ocp+OC_OFS(0x38ee8 + OC_GROW))=1;else if(!*(int*)(ocp+OC_OFS(0x38ee8 + OC_GROW)))goto z;return 1;z:return 0;}
-void OptionEditLoop(void){int finished=0,frame,i;OptionEditInit();while(!finished){frame=wait_vsync();if(abort86())break;finished=OptionEditInput(frame);for(i=0;i<8;i++){Ls5MakeRGB(frame,i+16,14);KPutsPlRGBSet(((struct Opt86*)ocp)->edit[i].font,128,128,128);}OptionEditMessagePut(frame);OptionEditSubWindow();OptionEditAnime(frame);OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);(*(int*)(ocp+OC_OFS(0x38d74)))++;OptionVifTrans(frame);OModelPut();KPutsVifTrans();kSndWrapFlush(1);}OptionEditEnd(wait_vsync());}
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* port/include/pc_option_rows.h: the page as the PS2 has it while this screen is up (it has no room for more rows) */
+extern void PcOptionEditOpen(void),PcOptionEditClose(void);
+#endif
+void OptionEditLoop(void){int finished=0,frame,i;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+PcOptionEditOpen();
+#endif
+OptionEditInit();while(!finished){frame=wait_vsync();if(abort86())break;finished=OptionEditInput(frame);for(i=0;i<8;i++){Ls5MakeRGB(frame,i+16,14);KPutsPlRGBSet(((struct Opt86*)ocp)->edit[i].font,128,128,128);}OptionEditMessagePut(frame);OptionEditSubWindow();OptionEditAnime(frame);OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);(*(int*)(ocp+OC_OFS(0x38d74)))++;OptionVifTrans(frame);OModelPut();KPutsVifTrans();kSndWrapFlush(1);}OptionEditEnd(wait_vsync());
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+PcOptionEditClose();
+#endif
+}
