@@ -9,7 +9,7 @@ typedef struct SavedStatus {
 #define OFFICER_STAT_OFFSET ((unsigned long)&((GameStatus *)0)->kill[0].w0)
 
 #include "region.h"
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 #define TICKS_PER_SEC 50   /* EU: 50 Hz play clock */
 #else
 #define TICKS_PER_SEC 60

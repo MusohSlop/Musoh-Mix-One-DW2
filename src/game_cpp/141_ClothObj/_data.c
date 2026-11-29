@@ -1,6 +1,6 @@
-/* Data of 141_ClothObj.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 141_ClothObj.cpp (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -46,7 +46,22 @@ const u_int sym__vt_16CCollisionObject[12] __asm__("_vt$16CCollisionObject") = {
     0x00000000, (u_int)GetScale__C16CCollisionObjectUi, 0x00000000, (u_int)__pure_virtual,
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e17d0 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e17d0[] = "Q22FU5CFile";
+/* 0x3e17e0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e17e0[] = "bad_alloc";
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e1600 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e1600[] = "Q22FU5CFile";
+/* 0x3e1610 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e1610[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e0010 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e0010[] = "Q22FU5CFile";
+/* 0x3e0020 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e0020[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3dc6d0 .rodata 12 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3dc6d0[] = "Q22FU5CFile";
 /* 0x3dc6e0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */

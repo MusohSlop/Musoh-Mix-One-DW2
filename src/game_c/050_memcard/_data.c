@@ -1,6 +1,6 @@
-/* Data of 050_memcard.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 050_memcard.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -73,7 +73,14 @@ extern u_int file2name[1];
 #endif
 extern u_int iconname_cr[1];
 extern u_int dirlistname[1];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static u_int continue_process[1];
+static u_int continue_sno[1];
+static u_int continue_count[1];
+static u_int continue_per[1];
+static u_int MCARD_GameVol[1];
+static u_int MCARD_VolCounter[1];
+#elif DW2_REGION >= DW2_REGION_US
 static u_int continue_process[1];
 static u_int continue_sno[1];
 static u_int continue_count[1];
@@ -88,7 +95,13 @@ u_int fchkname[6] = {
 u_int fchkname[5] = {
 #endif
     (u_int)".", (u_int)"..", (u_int)"icon.sys", (u_int)"musou.ico",
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"BESLES-50058XXXXXXXX", (u_int)"BESLES-50058-2XXXXXX"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"BESLES-50059XXXXXXXX", (u_int)"BESLES-50059-2XXXXXX"
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"BESLES-50057XXXXXXXX", (u_int)"BESLES-50057-2XXXXXX"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"BASLUS-20079XXXXXXXX", (u_int)"BASLUS-20079-2XXXXXX"
 #else
     (u_int)"BISLPM-62005XXXXXXXX"
@@ -96,7 +109,16 @@ u_int fchkname[5] = {
 };
 /* .data 32 B */
 static u_int lkpos[8] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    0x0000f8ab, 0x00000031, 0x0000f8dc, 0x00000031,
+    0x0000f90d, 0x00000031, 0x0000f87a, 0x00000031
+#elif DW2_REGION == DW2_REGION_DE
+    0x0000f7c3, 0x00000031, 0x0000f7f4, 0x00000031,
+    0x0000f825, 0x00000031, 0x0000f792, 0x00000031
+#elif DW2_REGION >= DW2_REGION_EU
+    0x0000e97f, 0x00000031, 0x0000e9b0, 0x00000031,
+    0x0000e9e1, 0x00000031, 0x0000e94e, 0x00000031
+#elif DW2_REGION >= DW2_REGION_US
     0x0000f136, 0x00000031, 0x0000f167, 0x00000031,
     0x0000f198, 0x00000031, 0x0000f105, 0x00000031
 #else
@@ -117,7 +139,49 @@ static u_int lkpos[8] = {
 #endif
 /* .data 208 B */
 static u_int mcmsg[52] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"V\262rification de la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1.", (u_int)"Aucune Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1. Ins\262rez une Memory Card (carte m\262moire) (8MB) (pour PlayStation 2).", (u_int)"Ins\262rez une Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans la fente pour MEMORY CARD (carte m\262moire) N`1.", (u_int)"Une Pocket Station est reli\262e au fente pour MEMORY CARD (carte m\262moire) N`1. Ins\262rez une Memory Card (carte m\262moire) (8MB) (pour PlayStation 2).",
+    (u_int)"La Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1 n'est pas format\262e.", (u_int)"La Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1 contient des donn\262es enregistr\262es.", (u_int)"La Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1 ne contient pas de donn\262es enregistr\262es.", (u_int)"M\262moire insuffisante sur la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1.",
+    (u_int)"La Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1 n'a pas pu \264tre format\262e.", (u_int)"Les donn\262es n'ont pas pu \264tre enregistr\262es.", (u_int)"Les donn\262es n'ont pas pu \264tre charg\262es.", (u_int)"Les donn\262es ont \262t\262 enregistr\262es sur la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1.",
+    (u_int)"Des donn\262es existent sur la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans la fente pour MEMORY CARD (carte m\262moire) N`1.", (u_int)"Les donn\262es ont \262t\262 charg\262es \261 partir de la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1.", (u_int)"Voulez-vous la formater ?", (u_int)"Voulez-vous commencer un nouvel enregistrement ?",
+    (u_int)"Voulez-vous remplacer ces donn\262es ?", (u_int)"Voulez-vous charger ces donn\262es ?", (u_int)"Formatage de la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2).", (u_int)"Enregistrement sur la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2).",
+    (u_int)"Chargement \261 partir de la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2).", (u_int)"Formatage annul\262.", (u_int)"Enregistrement annul\262.", (u_int)"Chargement annul\262.",
+    (u_int)"La Memory Card (carte m\262moire) (8MB) (pour PlayStation 2) dans le fente pour MEMORY CARD (carte m\262moire) N`1 a \262t\262 chang\262e.", (u_int)"Les donn\262es enregistr\262es sont endommag\262es.", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)""
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 wird gepr|ft.", (u_int)"MEMORY CARD-Steckplatz 1 enth{lt keine Memory Card (8MB) (f|r PlayStation 2). Bitte legen Sie eine Memory Card (8MB) (f|r PlayStation 2) ein.", (u_int)"Bitte eine Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 einstecken.", (u_int)"An MEMORY CARD-Steckplatz 1 ist eine Pocket-Station angeschlossen. Bitte legen Sie eine Memory Card (8MB) (f|r PlayStation 2) ein.",
+    (u_int)"Die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 ist unformatiert.", (u_int)"Die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 enth{lt gespeicherte Daten.", (u_int)"Die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 enth{lt keine gespeicherte Daten.", (u_int)"Die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 hat nicht ausreichend freien Speicherplatz.",
+    (u_int)"Der Versuch, die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 zu formatieren, ist fehlgeschlagen.", (u_int)"Der Versuch, Daten zu speichern, ist fehlgeschlagen.", (u_int)"Der Versuch, Daten zu laden, ist fehlgeschlagen.", (u_int)"Daten wurden auf die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 gespeichert.",
+    (u_int)"Es wurden Daten auf der Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 gefunden.", (u_int)"Daten wurden von der Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 geladen.", (u_int)"M}chten Sie sie formatieren?", (u_int)"M}chten Sie einen neuen Datensatz beginnen?",
+    (u_int)"M}chten Sie diese Daten |berschreiben?", (u_int)"Sollen diese Daten geladen werden?", (u_int)"Die Memory Card (8MB) (f|r PlayStation 2) wird formatiert.", (u_int)"Daten werden auf der Memory Card (8MB) (f|r PlayStation 2) gespeichert.",
+    (u_int)"Daten werden von der Memory Card (8MB) (f|r PlayStation 2) geladen.", (u_int)"Die Formatierung wurde abgebrochen.", (u_int)"Der Speichervorgang wurde abgebrochen.", (u_int)"Der Ladevorgang wurde abgebrochen.",
+    (u_int)"Die Memory Card (8MB) (f|r PlayStation 2) in MEMORY CARD-Steckplatz 1 wurde ge{ndert.", (u_int)"Die gespeicherten Daten sind besch{digt.", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)""
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"Checking the Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1.", (u_int)"There is no Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1. Please insert a Memory Card (8MB) (for PlayStation 2).", (u_int)"There is no Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1.", (u_int)"A PocketStation is attached to MEMORY CARD slot 1. Please insert a Memory Card (8MB) (for PlayStation 2).",
+    (u_int)"The Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1 is unformatted.", (u_int)"The Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1 has saved data.", (u_int)"The Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1 has no saved data.", (u_int)"There is insufficient free memory on the Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1. ",
+    (u_int)"The format attempt failed for the Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1.", (u_int)"The attempt to save data failed.", (u_int)"The attempt to load data failed.", (u_int)"Data was saved to the Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1.",
+    (u_int)"Data has been found on the Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1.", (u_int)"Data was loaded from the Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1.", (u_int)"Do you wish to format it?", (u_int)"Will you start a new record?",
+    (u_int)"Will you overwrite this data?", (u_int)"Will you load this data?", (u_int)"Formatting the Memory Card (8MB) (for PlayStation 2).", (u_int)"Saving to the Memory Card (8MB) (for PlayStation 2).",
+    (u_int)"Loading from the Memory Card (8MB) (for PlayStation 2).", (u_int)"The Format was cancelled.", (u_int)"The Save was cancelled.", (u_int)"The Load was cancelled.",
+    (u_int)"The Memory Card (8MB) (for PlayStation 2) in MEMORY CARD slot 1 was changed.", (u_int)"The saved data is damaged.", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)"",
+    (u_int)"", (u_int)"", (u_int)"", (u_int)""
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Checking the memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1.", (u_int)"There is no memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1. Please insert a memory card (8MB) (for PlayStation(R)2).", (u_int)"There is a memory card (for PlayStation(R)) in MEMORY CARD slot 1. Please insert a memory card (8MB) (for PlayStation(R)2).", (u_int)"A PocketStation is attached to MEMORY CARD slot 1. Please insert a memory card (8MB) (for PlayStation(R)2).",
     (u_int)"The memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1 is unformatted.", (u_int)"The memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1 has saved data.", (u_int)"The memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1 has no saved data.", (u_int)"There is insufficient free space on the memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1. ",
     (u_int)"The format attempt failed for the memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1.", (u_int)"The attempt to save data failed.", (u_int)"The attempt to load data failed.", (u_int)"Data was saved to the memory card (8MB) (for PlayStation(R)2) in MEMORY CARD slot 1.",
@@ -213,7 +277,13 @@ u_int musou_loadp[1] = {
 };
 /* .sdata 4 B */
 u_int dirname[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"/BESLES-50058XXXXXXXX"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"/BESLES-50059XXXXXXXX"
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"/BESLES-50057XXXXXXXX"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"/BASLUS-20079XXXXXXXX"
 #else
     (u_int)"/BISLPM-62005XXXXXXXX"
@@ -221,7 +291,13 @@ u_int dirname[1] = {
 };
 /* .sdata 4 B */
 u_int sysname[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"/BESLES-50058XXXXXXXX/icon.sys"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"/BESLES-50059XXXXXXXX/icon.sys"
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"/BESLES-50057XXXXXXXX/icon.sys"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"/BASLUS-20079XXXXXXXX/icon.sys"
 #else
     (u_int)"/BISLPM-62005XXXXXXXX/icon.sys"
@@ -229,7 +305,13 @@ u_int sysname[1] = {
 };
 /* .sdata 4 B */
 u_int iconname[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"/BESLES-50058XXXXXXXX/musou.ico"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"/BESLES-50059XXXXXXXX/musou.ico"
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"/BESLES-50057XXXXXXXX/musou.ico"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"/BASLUS-20079XXXXXXXX/musou.ico"
 #else
     (u_int)"/BISLPM-62005XXXXXXXX/musou.ico"
@@ -237,7 +319,25 @@ u_int iconname[1] = {
 };
 /* .sdata 4 B */
 u_int filename[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"/BESLES-50058XXXXXXXX/BESLES-50058XXXXXXXX"
+};
+/* .sdata 4 B */
+u_int file2name[1] = {
+    (u_int)"/BESLES-50058XXXXXXXX/BESLES-50058-2XXXXXX"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"/BESLES-50059XXXXXXXX/BESLES-50059XXXXXXXX"
+};
+/* .sdata 4 B */
+u_int file2name[1] = {
+    (u_int)"/BESLES-50059XXXXXXXX/BESLES-50059-2XXXXXX"
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"/BESLES-50057XXXXXXXX/BESLES-50057XXXXXXXX"
+};
+/* .sdata 4 B */
+u_int file2name[1] = {
+    (u_int)"/BESLES-50057XXXXXXXX/BESLES-50057-2XXXXXX"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"/BASLUS-20079XXXXXXXX/BASLUS-20079XXXXXXXX"
 };
 /* .sdata 4 B */
@@ -253,7 +353,61 @@ u_int iconname_cr[1] = {
 };
 /* .sdata 4 B */
 u_int dirlistname[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"/BESLES-50058XXXXXXXX/*"
+};
+/* .sdata 4 B */
+static u_int continue_process[1] = {
+    0
+};
+/* .sdata 4 B */
+static u_int continue_sno[1] = {
+    0x00000004
+};
+/* .sdata 4 B */
+static u_int continue_count[1] = {
+    0
+};
+/* .sdata 4 B */
+static u_int continue_per[1] = {
+    0x00000080
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"/BESLES-50059XXXXXXXX/*"
+};
+/* .sdata 4 B */
+static u_int continue_process[1] = {
+    0
+};
+/* .sdata 4 B */
+static u_int continue_sno[1] = {
+    0x00000004
+};
+/* .sdata 4 B */
+static u_int continue_count[1] = {
+    0
+};
+/* .sdata 4 B */
+static u_int continue_per[1] = {
+    0x00000080
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"/BESLES-50057XXXXXXXX/*"
+};
+/* .sdata 4 B */
+static u_int continue_process[1] = {
+    0
+};
+/* .sdata 4 B */
+static u_int continue_sno[1] = {
+    0x00000004
+};
+/* .sdata 4 B */
+static u_int continue_count[1] = {
+    0
+};
+/* .sdata 4 B */
+static u_int continue_per[1] = {
+    0x00000080
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"/BASLUS-20079XXXXXXXX/*"
 };
 /* .sdata 4 B */
@@ -275,6 +429,16 @@ static u_int continue_per[1] = {
     (u_int)"/BISLPM-62005XXXXXXXX/*"
 #endif
 };
+#if DW2_REGION >= DW2_REGION_EU
+/* .sdata 4 B */
+static u_int MCARD_GameVol[1] = {
+    0
+};
+/* .sdata 4 B */
+static u_int MCARD_VolCounter[1] = {
+    0
+};
+#endif
 /* .bss 964 B */
 u_char icon_sys[964] __attribute__((section(".bss")));
 #if DW2_REGION >= DW2_REGION_US

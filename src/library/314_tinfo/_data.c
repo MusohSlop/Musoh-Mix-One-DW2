@@ -1,6 +1,6 @@
-/* Data of 314_tinfo.cc (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 314_tinfo.cc (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -137,7 +137,16 @@ const u_int sym__vt_9type_info[4] __asm__("_vt$9type_info") = {
 /* __ti16__user_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti14__si_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti17__class_type_info (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e47f0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e47f0[] = "bad_alloc";
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e4620 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e4620[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e3030 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e3030[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3df6f0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3df6f0[] = "bad_alloc";
 #else

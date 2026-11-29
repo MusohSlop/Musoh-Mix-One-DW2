@@ -1,8 +1,28 @@
-/* Data of 344_vfprintf.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 344_vfprintf.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if DW2_REGION == DW2_REGION_FR
+
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   zeroes+0x18: pointer to static MKNJ_NamePkt of 072_mainknj.c (+0x16dfe)
+ *   zeroes+0x210: pointer to static MKNJ_NamePkt of 072_mainknj.c (+0x16dfe)
+ */
+#elif DW2_REGION == DW2_REGION_DE
+
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   zeroes+0x18: pointer to static MKNJ_NamePkt of 072_mainknj.c (+0x169fe)
+ *   zeroes+0x210: pointer to static MKNJ_NamePkt of 072_mainknj.c (+0x169fe)
+ */
+#elif DW2_REGION >= DW2_REGION_EU
+
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   zeroes+0x18: pointer to static MKNJ_NamePkt of 072_mainknj.c (+0x1a97e)
+ *   zeroes+0x210: pointer to static MKNJ_NamePkt of 072_mainknj.c (+0x1a97e)
+ */
+#endif
 
 extern u_char _dtoa_r[];
 extern u_char _vfprintf_r[];

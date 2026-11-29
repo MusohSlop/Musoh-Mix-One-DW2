@@ -1,12 +1,15 @@
-/* Data of 047_option.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 047_option.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static u_int sym_data_432[8] __asm__("data.432");
+static u_int sym_data2_433[12] __asm__("data2.433");
+#elif DW2_REGION >= DW2_REGION_US
 static u_int sym_data_429[8] __asm__("data.429");
 static u_int sym_data2_430[12] __asm__("data2.430");
 #else
@@ -27,13 +30,22 @@ static u_int OP_MODEL_MAX_ETC_NUM[1];
 static u_char sym_name_437[8] __asm__("name.437");
 #endif
 static u_char ocp[4];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_DE
+static u_char sym_msg_440[256] __asm__("msg.440");
+#elif DW2_REGION >= DW2_REGION_EU
+static u_char sym_msg_440[264] __asm__("msg.440");
+#elif DW2_REGION >= DW2_REGION_US
 static u_char sym_msg_437[264] __asm__("msg.437");
 #else
 static u_char sym_msg_436[256] __asm__("msg.436");
 #endif
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* .data 32 B */
+static u_int sym_data_432[8] __asm__("data.432") = {
+    0x0000016c, 0x0000000c, 0x0000000e, 0x00000018,
+    0x00000020, 0x00000064, 0x00000010, 0x00000018
+#elif DW2_REGION >= DW2_REGION_US
 /* .data 32 B */
 static u_int sym_data_429[8] __asm__("data.429") = {
     0x0000016c, 0x0000000c, 0x0000000e, 0x00000018,
@@ -45,7 +57,16 @@ static u_int sym_data_429[6] __asm__("data.429") = {
     0x00000058, 0x00000018
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* .data 48 B */
+static u_int sym_data2_433[12] __asm__("data2.433") = {
+    0x00000000, 0x00000050, 0x0000010c, 0x000001bc,
+    0x00000000, 0x00000050, 0x0000012c, 0x000001bc,
+    0x00000000, 0x00000050, 0x00000144, 0x000001b0
+};
+/* fmt.441 (.data, 96 B): function-local static, defined by its function source */
+/* zahyou.457 (.data, 144 B): function-local static, defined by its function source */
+#elif DW2_REGION >= DW2_REGION_US
 /* .data 48 B */
 static u_int sym_data2_430[12] __asm__("data2.430") = {
     0x00000000, 0x00000050, 0x0000010c, 0x000001bc,
@@ -53,10 +74,11 @@ static u_int sym_data2_430[12] __asm__("data2.430") = {
     0x00000000, 0x00000050, 0x00000144, 0x000001b0
 };
 /* fmt.438 (.data, 96 B): function-local static, defined by its function source */
+/* zahyou.454 (.data, 144 B): function-local static, defined by its function source */
 #else
 /* fmt.438 (.data, 24 B): function-local static, defined by its function source */
-#endif
 /* zahyou.454 (.data, 144 B): function-local static, defined by its function source */
+#endif
 /* .data 672 B */
 static u_int od_man[168] = {
     0x00000005, 0x00000015, 0x0000000a, 0x0000000b,
@@ -195,7 +217,13 @@ static u_char sym_name_437[8] __asm__("name.437");
 #endif
 /* .sbss 4 B, size from next symbol */
 static u_char ocp[4];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_DE
+/* .bss 256 B, size from next symbol */
+static u_char sym_msg_440[256] __asm__("msg.440");
+#elif DW2_REGION >= DW2_REGION_EU
+/* .bss 264 B, size from next symbol */
+static u_char sym_msg_440[264] __asm__("msg.440");
+#elif DW2_REGION >= DW2_REGION_US
 /* .bss 264 B, size from next symbol */
 static u_char sym_msg_437[264] __asm__("msg.437");
 #else

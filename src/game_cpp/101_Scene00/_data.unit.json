@@ -84,5 +84,119 @@
    "size": 4,
    "section": ".sdata"
   }
+ ],
+ "anonymous_eu": [
+  {
+   "symbol": "anon_3ddbe8",
+   "address": "0x3ddbe8",
+   "size": 20,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3ddc10",
+   "address": "0x3ddc10",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3ddc28",
+   "address": "0x3ddc28",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3ddc38",
+   "address": "0x3ddc38",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3ddda8",
+   "address": "0x3ddda8",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e6328",
+   "address": "0x3e6328",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_fr": [
+  {
+   "symbol": "anon_3df3a8",
+   "address": "0x3df3a8",
+   "size": 20,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df3d0",
+   "address": "0x3df3d0",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df3e8",
+   "address": "0x3df3e8",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df3f8",
+   "address": "0x3df3f8",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df568",
+   "address": "0x3df568",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e7ac0",
+   "address": "0x3e7ac0",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_de": [
+  {
+   "symbol": "anon_3df1d8",
+   "address": "0x3df1d8",
+   "size": 20,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df200",
+   "address": "0x3df200",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df218",
+   "address": "0x3df218",
+   "size": 13,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df228",
+   "address": "0x3df228",
+   "size": 9,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3df398",
+   "address": "0x3df398",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e78e0",
+   "address": "0x3e78e0",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

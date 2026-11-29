@@ -1,6 +1,6 @@
-/* Data of 101_Scene00.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 101_Scene00.cpp (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -128,7 +128,46 @@ static u_char bUseModel[352];
 static u_char bUseMotion[1272];
 /* .bss 96 B, size from next symbol */
 static u_char bUseUserData[96];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3df3a8 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df3a8[] = "17CEulerInteraction";
+/* 0x3df3d0 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df3d0[] = "16CCollisionObject";
+/* 0x3df3e8 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df3e8[] = "10CSdfReader";
+/* 0x3df3f8 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df3f8[] = "7CCamera";
+/* 0x3df568 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df568[] = "bad_alloc";
+/* 0x3e7ac0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e7ac0[1] = { 0x7f808080 };
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3df1d8 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df1d8[] = "17CEulerInteraction";
+/* 0x3df200 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df200[] = "16CCollisionObject";
+/* 0x3df218 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df218[] = "10CSdfReader";
+/* 0x3df228 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df228[] = "7CCamera";
+/* 0x3df398 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3df398[] = "bad_alloc";
+/* 0x3e78e0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e78e0[1] = { 0x7f808080 };
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3ddbe8 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3ddbe8[] = "17CEulerInteraction";
+/* 0x3ddc10 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3ddc10[] = "16CCollisionObject";
+/* 0x3ddc28 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3ddc28[] = "10CSdfReader";
+/* 0x3ddc38 .rodata 9 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3ddc38[] = "7CCamera";
+/* 0x3ddda8 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3ddda8[] = "bad_alloc";
+/* 0x3e6328 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e6328[1] = { 0x7f808080 };
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3da2a8 .rodata 20 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3da2a8[] = "17CEulerInteraction";
 /* 0x3da2d0 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */

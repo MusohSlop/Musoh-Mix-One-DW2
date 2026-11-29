@@ -1,6 +1,6 @@
-/* Data of 025_dispunit.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 025_dispunit.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -21,7 +21,10 @@ static u_char gDispList[1024];
 
 /* .data 32 B */
 static u_int gMaxDispUnitGame[8] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+    0x00000018, 0x00000018, 0x00000018, 0x00000018,
+    0x00000018, 0x00000018, 0x00000018, 0x00000018
+#elif DW2_REGION >= DW2_REGION_US
     0x00000014, 0x00000014, 0x00000014, 0x00000014,
     0x00000014, 0x00000014, 0x00000014, 0x00000014
 #else

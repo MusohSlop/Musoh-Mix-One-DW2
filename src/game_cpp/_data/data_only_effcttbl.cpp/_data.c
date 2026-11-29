@@ -1,6 +1,6 @@
-/* Data of data-only effcttbl.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of data-only effcttbl.cpp (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -460,7 +460,22 @@ u_int vBgFireLightStq[16] = {
 u_int vSparkColor[1] = {
     0x40ffffff
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e7c40 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7c40[5] = "\200\200\200\177";
+/* 0x3e7c48 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e7c48[1] = { 0x7f808080 };
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e7a60 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7a60[5] = "\200\200\200\177";
+/* 0x3e7a68 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e7a68[1] = { 0x7f808080 };
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e64a8 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e64a8[5] = "\200\200\200\177";
+/* 0x3e64b0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e64b0[1] = { 0x7f808080 };
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3e2ae8 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 char anon_3e2ae8[5] = "\200\200\200\177";
 /* 0x3e2af0 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */

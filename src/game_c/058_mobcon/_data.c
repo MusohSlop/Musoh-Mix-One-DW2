@@ -1,6 +1,7 @@
-/* Data of 058_mobcon.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 058_mobcon.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -78,11 +79,19 @@ static u_int fragRockOffset[20] = {
 };
 /* .data 80 B */
 static u_int fragRockRot[20] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0xbd80adfd, 0x00000000, 0x3e0d8c30, 0x00000000,
+    0xbe00adfd, 0x00000000, 0x3e747dc7, 0x00000000,
+    0x3db426c8, 0x00000000, 0xbe00adfd, 0x00000000,
+    0xbdb426c8, 0x00000000, 0xbe747dc7, 0x00000000,
+    0xbe5ac162, 0x00000000, 0x3d80adfd
+#else
     0xbd56774f, 0x00000000, 0x3debe9a4, 0x00000000,
     0xbdd6774f, 0x00000000, 0x3e4bbe24, 0x00000000,
     0x3d962051, 0x00000000, 0xbdd6774f, 0x00000000,
     0xbd962051, 0x00000000, 0xbe4bbe24, 0x00000000,
     0xbe364bd0, 0x00000000, 0x3d56774f
+#endif
 };
 /* .data 256 B */
 static u_int fragBoxAc[64] = {
@@ -105,6 +114,21 @@ static u_int fragBoxAc[64] = {
 };
 /* .data 256 B */
 static u_int fragBoxRot[64] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x3dcde32f, 0x00000000, 0x00000000, 0x00000000,
+    0x3e1a6a63, 0x00000000, 0x00000000, 0x00000000,
+    0x3e1a6a63, 0x00000000, 0x3db426c8, 0x00000000,
+    0x3e1a6a63, 0x00000000, 0xbd9a6a63, 0x00000000,
+    0xbe00adfd, 0x00000000, 0xbe00adfd, 0x00000000,
+    0x00000000, 0x00000000, 0xbe1a6a63, 0x00000000,
+    0x3e00adfd, 0x00000000, 0xbe0d8c30, 0x00000000,
+    0xbd80adfd, 0x00000000, 0x3de79f94, 0x00000000,
+    0x00000000, 0x00000000, 0x3e1a6a63, 0x00000000,
+    0x00000000, 0x00000000, 0x3e0d8c30, 0x00000000,
+    0xbe1a6a63, 0x00000000, 0x00000000, 0x00000000,
+    0xbe1a6a63, 0x00000000, 0x00000000, 0x00000000,
+    0xbe1a6a63, 0x00000000, 0x3de79f94, 0x00000000,
+#else
     0x3dab92a6, 0x00000000, 0x00000000, 0x00000000,
     0x3e00adfd, 0x00000000, 0x00000000, 0x00000000,
     0x3e00adfd, 0x00000000, 0x3d962051, 0x00000000,
@@ -118,9 +142,15 @@ static u_int fragBoxRot[64] = {
     0xbe00adfd, 0x00000000, 0x00000000, 0x00000000,
     0xbe00adfd, 0x00000000, 0x00000000, 0x00000000,
     0xbe00adfd, 0x00000000, 0x3dc104fa, 0x00000000,
+#endif
     0x80000000, 0x00000000, 0x80000000, 0x00000000,
+#if DW2_REGION >= DW2_REGION_EU
+    0x80000000, 0x00000000, 0xbe0d8c30, 0x00000000,
+    0xbdb426c8
+#else
     0x80000000, 0x00000000, 0xbdebe9a4, 0x00000000,
     0xbd962051
+#endif
 };
 /* .data 256 B */
 static u_int fragBoxOffset[64] = {
@@ -165,6 +195,16 @@ static u_int fragPotOffset[32] = {
 };
 /* .data 128 B */
 static u_int fragPotRot[32] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x3e00adfd, 0x00000000, 0xbe00adfd, 0x00000000,
+    0x3e4104fc, 0x00000000, 0xbe00adfd, 0x00000000,
+    0x3e4104fc, 0x00000000, 0x3e00adfd, 0x00000000,
+    0x3e00adfd, 0x00000000, 0x3e00adfd, 0x00000000,
+    0xbd80adfd, 0x00000000, 0x3e80adfd, 0x00000000,
+    0xbe4104fc, 0x00000000, 0x3e00adfd, 0x00000000,
+    0xbe00adfd, 0x00000000, 0xbe00adfd, 0x00000000,
+    0xbe00adfd, 0x00000000, 0xbd80adfd
+#else
     0x3dd6774f, 0x00000000, 0xbdd6774f, 0x00000000,
     0x3e20d97b, 0x00000000, 0xbdd6774f, 0x00000000,
     0x3e20d97b, 0x00000000, 0x3dd6774f, 0x00000000,
@@ -173,6 +213,7 @@ static u_int fragPotRot[32] = {
     0xbe20d97b, 0x00000000, 0x3dd6774f, 0x00000000,
     0xbdd6774f, 0x00000000, 0xbdd6774f, 0x00000000,
     0xbdd6774f, 0x00000000, 0xbd56774f
+#endif
 };
 /* .data 16 B */
 u_int nullVector[4] = {

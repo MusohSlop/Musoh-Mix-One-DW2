@@ -1,7 +1,7 @@
 #include "042_maindata.h"
 #include "region.h"
 
-#if DW2_REGION >= DW2_REGION_EU
+#if DW2_PAL
 enum { ARMY_TIME_PENDING = 300000 }; /* 50 Hz: 100 min */
 #else
 enum { ARMY_TIME_PENDING = 360000 };

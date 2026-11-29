@@ -1,12 +1,36 @@
-/* Data of 060_briefing.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 060_briefing.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+ *   bf_jikan_xy+0x0: pointer to static group_buff of 017_minimap.c (+0x2ae0)
+ *   bf_j_xy+0x40: pointer to static group_buff of 017_minimap.c (+0x2af8)
+ *   bf_j_xy+0x50: pointer to static group_buff of 017_minimap.c (+0x2af8)
+ *   bf_mj_xy+0x0: pointer to static kc of 044_kanji.c (+0x4e084)
+ *   bf_mj_xy+0x70: pointer to static kc of 044_kanji.c (+0x4e0d8)
+ *   bf_mj_xy+0x90: pointer to static kc of 044_kanji.c (+0xdfa8)
+ *   bf_s_xy+0x38: pointer to static DMesPktFont of 076_demomess.c (+0xb7c)
+#elif DW2_REGION == DW2_REGION_DE
+ *   bf_jikan_xy+0x0: pointer to static group_buff of 017_minimap.c (+0x2ce0)
+ *   bf_j_xy+0x40: pointer to static group_buff of 017_minimap.c (+0x2cf8)
+ *   bf_j_xy+0x50: pointer to static group_buff of 017_minimap.c (+0x2cf8)
+ *   bf_mj_xy+0x0: pointer to static kc of 044_kanji.c (+0x4e284)
+ *   bf_mj_xy+0x70: pointer to static kc of 044_kanji.c (+0x4e2d8)
+ *   bf_mj_xy+0x90: pointer to static kc of 044_kanji.c (+0xe1a8)
+ *   bf_s_xy+0x38: pointer to static SMStgPkt of 074_stopmess.c (+0x17c)
+#elif DW2_REGION >= DW2_REGION_EU
+ *   bf_jikan_xy+0x0: pointer to static group_buff of 017_minimap.c (+0x4260)
+ *   bf_j_xy+0x40: pointer to static group_buff of 017_minimap.c (+0x4278)
+ *   bf_j_xy+0x50: pointer to static group_buff of 017_minimap.c (+0x4278)
+ *   bf_mj_xy+0x0: pointer to static kc of 044_kanji.c (+0x4f804)
+ *   bf_mj_xy+0x70: pointer to static kc of 044_kanji.c (+0x4f858)
+ *   bf_mj_xy+0x90: pointer to static kc of 044_kanji.c (+0xf728)
+ *   bf_s_xy+0x38: pointer to static _free_buffer of 370_sifrpc.c (+0x24c)
+#elif DW2_REGION >= DW2_REGION_US
  *   bf_jikan_xy+0x0: pointer to static group_buff of 017_minimap.c (+0x7c60)
  *   bf_j_xy+0x40: pointer to static group_buff of 017_minimap.c (+0x7c78)
  *   bf_j_xy+0x50: pointer to static group_buff of 017_minimap.c (+0x7c78)
@@ -26,7 +50,22 @@ typedef unsigned char u_char;
 #endif
  */
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+extern u_char KPutsSeatCaution[];
+extern u_char MMcLoad2Game2[];
+extern u_char SearchLine[];
+extern u_char Write__7CWinDibPCc[];
+#elif DW2_REGION == DW2_REGION_DE
+extern u_char Init__6CKzPadii[];
+extern u_char KPutsSeatCaution[];
+extern u_char MMcLoad2Game2[];
+extern u_char SearchLine[];
+#elif DW2_REGION >= DW2_REGION_EU
+extern u_char KPutsSeatCaution[];
+extern u_char MMcLoad2Game2[];
+extern u_char SearchLine[];
+extern u_char Update__6CKzPad[];
+#elif DW2_REGION >= DW2_REGION_US
 extern u_char GetViewClipMatrix__7CCameraR7CMatrix[];
 extern u_char KPutsSeatNoClear[];
 extern u_char MMcLoad2Game2[];
@@ -37,7 +76,12 @@ extern u_char KPutsTbfSpace[];
 extern u_char OptionOpEdInitAnime[];
 #endif
 extern u_char _start[];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+extern u_char check_hit[];
+extern u_char data_revision_for_dmg[];
+extern u_char init_main_reload[];
+extern u_char sym__10CBaseScene_m_clothArray[] __asm__("_10CBaseScene$m_clothArray");
+#elif DW2_REGION >= DW2_REGION_US
 extern u_char check_contact_group[];
 extern u_char check_hit[];
 extern u_char init_main_reload[];
@@ -96,7 +140,19 @@ static const u_int bf_menu1[6];
 static const u_int bf_explain[14];
 static const u_int bf_stage[8];
 static const u_int bf_menu_VS[3];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static const u_int bf_gaiyo0[30];
+static const u_int bf_gaiyo1[38];
+static const u_int bf_gaiyo2[36];
+static const u_int bf_gaiyo3[31];
+static const u_int bf_gaiyo40[37];
+static const u_int bf_gaiyo41[36];
+static const u_int bf_gaiyo5[39];
+static const u_int bf_gaiyo60[31];
+static const u_int bf_gaiyo61[28];
+static const u_int bf_gaiyo70[36];
+static const u_int bf_gaiyo71[45];
+#elif DW2_REGION >= DW2_REGION_US
 static const u_int bf_gaiyo0[30];
 static const u_int bf_gaiyo1[38];
 static const u_int bf_gaiyo2[36];
@@ -138,7 +194,9 @@ static u_int now_loading_moji[1];
 static u_int brbuf[1];
 static u_int sonkenJr_str[1];
 static u_int sonkenPp_str[1];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static u_char sym_counter_351[4] __asm__("counter.351");
+#elif DW2_REGION >= DW2_REGION_US
 static u_char sym_counter_348[4] __asm__("counter.348");
 #else
 static u_char sym_counter_345[4] __asm__("counter.345");
@@ -159,7 +217,37 @@ u_int g_csel_char_table[14] = {
 };
 /* .data 252 B */
 static u_int bf_sp_data[63] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_DE
+    0x003c01da, 0x005c01e4, 0x000801e8, 0x002001f8,
+    0x01e40020, 0x0268003c, 0x01f0005c, 0x01f80008,
+    0x00200020, 0x003c0268, 0x005c0272, 0x000801f0,
+    0x00200200, 0x00100020, 0x0030005c, 0x00e0007c,
+    0x010000c0, 0x002200e0, 0x005c01c8, 0x007c01e8,
+    0x00e000e0, 0x01000100, 0x01400022, 0x0150005c,
+    0x02f0006c, 0x030000c0, 0x002600d0, 0x005c0150,
+    0x006c0160, 0x00c002f0, 0x00d00300, 0x01600026,
+    0x0170005c, 0x02f0006c, 0x030000c0, 0x002600d0,
+    0x005c0170, 0x006c0180, 0x00c002f0, 0x00d00300,
+    0x01800026, 0x0190005c, 0x02f0006c, 0x030000c0,
+    0x002600d0, 0x005c0190, 0x006c01a0, 0x00c002f0,
+    0x00d00300, 0x01a00026, 0x01b0005c, 0x02f0006c,
+    0x030000c0, 0x002600d0, 0x005c01b0, 0x006c01c0,
+#elif DW2_REGION >= DW2_REGION_EU
+    0x003c01da, 0x005c01e4, 0x000801e8, 0x002001f8,
+    0x01e40020, 0x025c003c, 0x01f0005c, 0x01f80008,
+    0x00200020, 0x003c025c, 0x005c0266, 0x000801f0,
+    0x00200200, 0x00100020, 0x00300058, 0x00e00078,
+    0x010000c0, 0x002200e0, 0x005801c8, 0x007801e8,
+    0x00e000e0, 0x01000100, 0x01400022, 0x01500058,
+    0x02f00068, 0x030000c0, 0x002600d0, 0x00580150,
+    0x00680160, 0x00c002f0, 0x00d00300, 0x01600026,
+    0x01700058, 0x02f00068, 0x030000c0, 0x002600d0,
+    0x00580170, 0x00680180, 0x00c002f0, 0x00d00300,
+    0x01800026, 0x01900058, 0x02f00068, 0x030000c0,
+    0x002600d0, 0x00580190, 0x006801a0, 0x00c002f0,
+    0x00d00300, 0x01a00026, 0x01b00058, 0x02f00068,
+    0x030000c0, 0x002600d0, 0x005801b0, 0x006801c0,
+#elif DW2_REGION >= DW2_REGION_US
     0x003c01da, 0x005c01ea, 0x000801e8, 0x002001f8,
     0x01ea0020, 0x025f003c, 0x01f0005c, 0x01f80008,
     0x00200020, 0x003c025f, 0x005c026f, 0x000801f0,
@@ -201,7 +289,11 @@ static u_int bf_sp_data[63] = {
 static u_int bf_menu[] = {
     (u_int)bf_menu0, (u_int)bf_menu1
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_FR
+/* .data 16 B */
+static u_int bf_stageXY[4] = {
+    0x00240018, 0x001c01d0, 0x0006000f, 0x001c000c
+#elif DW2_REGION >= DW2_REGION_US
 /* .data 16 B */
 static u_int bf_stageXY[4] = {
     0x00240018, 0x001c01d0, 0x0006000f, 0x001c0010
@@ -212,7 +304,25 @@ static u_int bf_stageXY[6] = {
     0x002000c0, 0x00080008
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .data 96 B */
+static u_int bf_menu_VS_xy[24] = {
+    0x00a0006c, 0x00200090, 0x000f000f, 0x00200018,
+    0x00780020, 0x001000a0, 0x0006000f, 0x001c0010,
+    0x00e80020, 0x001000a0, 0x0006000f, 0x001c0010,
+    0x005c0020, 0x001c0120, 0x0005000f, 0x001c0010,
+    0x00cc0020, 0x001c0120, 0x0004000f, 0x001c0010,
+    0x01200020, 0x00180280, 0x000f000f, 0x001c0010
+#elif DW2_REGION == DW2_REGION_DE
+/* .data 96 B */
+static u_int bf_menu_VS_xy[24] = {
+    0x00a00078, 0x00200078, 0x000f000f, 0x00200018,
+    0x00780020, 0x001000a0, 0x0006000f, 0x001c0010,
+    0x00e80020, 0x001000a0, 0x0006000f, 0x001c0010,
+    0x005c0020, 0x001c0120, 0x0005000f, 0x001c0010,
+    0x00cc0020, 0x001c0120, 0x0004000f, 0x001c0010,
+    0x01200020, 0x00180280, 0x000f000f, 0x001c0010
+#elif DW2_REGION >= DW2_REGION_US
 /* .data 96 B */
 static u_int bf_menu_VS_xy[24] = {
     0x00a00084, 0x00200060, 0x000f000f, 0x00200018,
@@ -270,7 +380,43 @@ static u_int bf_sh_cam[32] = {
 static u_int bf_shohai_xy[4] = {
     0x01000020, 0x01200040, 0x01400020, 0x01600040
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .data 240 B */
+static u_int bf_j_xy[60] = {
+    0x0060003c, 0x00100024, 0x0001000f, 0x00100009,
+    0x00580104, 0x0010002d, 0x000b000f, 0x00100009,
+    0x00680104, 0x0010003f, 0x000e000f, 0x00100009,
+    0x00840038, 0x00100051, 0x000a000f, 0x00100009,
+    0x00400038, 0x001800ea, 0x0005000f, 0x0018000d,
+    0x00400038, 0x001800ea, 0x0004000f, 0x0018000d,
+    0x00600060, 0x001800a5, 0x000f000f, 0x0018000b,
+    0x009c0034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00b80034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00d40034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00f00034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x010c0034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x01280034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x01440034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x01600034, 0x001800c3, 0x000f000f, 0x0018000d
+#elif DW2_REGION == DW2_REGION_DE
+/* .data 240 B */
+static u_int bf_j_xy[60] = {
+    0x0058003c, 0x00100048, 0x0001000f, 0x00100009,
+    0x005c00ec, 0x0010005a, 0x000b000f, 0x00100009,
+    0x006c0104, 0x0010003f, 0x000e000f, 0x00100009,
+    0x008c0038, 0x00100051, 0x000a000f, 0x00100009,
+    0x00400038, 0x001800ea, 0x0005000f, 0x0018000d,
+    0x00400038, 0x001800ea, 0x0004000f, 0x0018000d,
+    0x00680040, 0x001800a5, 0x000f000f, 0x0018000b,
+    0x009c0034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00b80034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00d40034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00f00034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x010c0034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x01280034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x01440034, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x01600034, 0x001800c3, 0x000f000f, 0x0018000d
+#elif DW2_REGION >= DW2_REGION_US
 /* .data 240 B */
 static u_int bf_j_xy[60] = {
     0x0060003c, 0x00100036, 0x0001000f, 0x00100009,
@@ -307,7 +453,11 @@ static u_int bf_j_xy[45] = {
 };
 /* .data 40 B */
 static u_int bf_g_xy[10] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_DE
+    0x00840030, 0x008601c8, 0x00700140, 0x0078022c,
+    0x00c40018, 0x00c601a8, 0x00580034, 0x008001c4,
+    0x00880030, 0x00a40100
+#elif DW2_REGION >= DW2_REGION_US
     0x007c0030, 0x007e01c8, 0x006c0140, 0x0074022c,
     0x00c40018, 0x00c601a8, 0x00580034, 0x007801c4,
     0x00800030, 0x009c0100
@@ -322,7 +472,39 @@ static u_int bf_seiryoku_color[7] = {
     0x50500000, 0x50000050, 0x50005000, 0x50400040,
     0x50004040, 0x50004040
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .data 208 B */
+static u_int bf_mj_xy[52] = {
+    0x004800f4, 0x00140042, 0x000a000f, 0x0014000b,
+    0x00640020, 0x00140037, 0x000b000f, 0x0014000b,
+    0x00d40018, 0x0018004e, 0x000f000f, 0x0018000d,
+    0x00f40020, 0x00140042, 0x000e000f, 0x0014000b,
+    0x01100020, 0x00140037, 0x000b000f, 0x0014000b,
+    0x012c0020, 0x00140042, 0x0002000f, 0x0014000b,
+    0x00f4008c, 0x0018000d, 0x000e000f, 0x0018000d,
+    0x00480148, 0x00140041, 0x000f000f, 0x0014000b,
+    0x00f40076, 0x0018000f, 0x000f000f, 0x0018000d,
+    0x00440018, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00640074, 0x001800ea, 0x000f000f, 0x0018000d,
+    0x01100074, 0x001800f7, 0x000f000f, 0x0018000d,
+    0x012c0074, 0x0018008f, 0x000f000f, 0x0018000d
+#elif DW2_REGION == DW2_REGION_DE
+/* .data 208 B */
+static u_int bf_mj_xy[52] = {
+    0x004800f4, 0x00140042, 0x000a000f, 0x0014000b,
+    0x00640020, 0x0014002c, 0x000b000f, 0x0014000b,
+    0x00d40018, 0x0018004e, 0x000f000f, 0x0018000d,
+    0x00f40020, 0x00140042, 0x000e000f, 0x0014000b,
+    0x01100020, 0x0014002c, 0x000b000f, 0x0014000b,
+    0x012c0020, 0x00140042, 0x0002000f, 0x0014000b,
+    0x00f4008c, 0x0018000d, 0x000e000f, 0x0018000d,
+    0x00480148, 0x00140041, 0x000f000f, 0x0014000b,
+    0x00f40076, 0x0018000f, 0x000f000f, 0x0018000d,
+    0x00440018, 0x001800c3, 0x000f000f, 0x0018000d,
+    0x00640074, 0x001800ea, 0x000f000f, 0x0018000d,
+    0x01100074, 0x001800f7, 0x000f000f, 0x0018000d,
+    0x012c0074, 0x00180068, 0x000f000f, 0x0018000d
+#elif DW2_REGION >= DW2_REGION_US
 /* .data 208 B */
 static u_int bf_mj_xy[52] = {
     0x004800f4, 0x00140042, 0x000a000f, 0x0014000b,
@@ -431,7 +613,17 @@ static u_int bf_ambient[4] = {
 };
 /* .rodata 64 B */
 const u_int bf_guntai[16] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Forces imp\262riales", (u_int)"Turbans Jaunes", (u_int)"Forces alli\262es", (u_int)"Troupes de Dong Zhuo",
+    (u_int)"Troupes de Cao Cao", (u_int)"Troupes de Yuan Shao", (u_int)"Troupes de Liu Bei", (u_int)"Troupes de Cao Cao",
+    (u_int)"Troupes de Sun Quan", (u_int)"Troupes de Cao Cao", (u_int)"Troupes de Sun Quan", (u_int)"Troupes de Cao Cao",
+    (u_int)"Troupes de Sun Quan", (u_int)"Troupes de Liu Bei", (u_int)"Troupes de Liu Bei", (u_int)"Troupes de Cao Cao"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Kaiserliche Armee", (u_int)"Gelbe Turbane", (u_int)"Allierte Streitkr{fte", (u_int)"Armee von Dong Zhuo",
+    (u_int)"Armee von Cao Cao", (u_int)"Armee von Yuan Shao", (u_int)"Armee von Liu Bei", (u_int)"Armee von Cao Cao",
+    (u_int)"Armee von Sun Quan", (u_int)"Armee von Cao Cao", (u_int)"Armee von Sun Quan", (u_int)"Armee von Cao Cao",
+    (u_int)"Armee von Sun Quan", (u_int)"Armee von Liu Bei", (u_int)"Armee von Liu Bei", (u_int)"Armee von Cao Cao"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Imperial Forces", (u_int)"Yellow Turbans", (u_int)"Allied Forces", (u_int)"Dong Zhuo's Forces",
     (u_int)"Cao Cao's Forces", (u_int)"Yuan Shao's Forces", (u_int)"Liu Bei's Forces", (u_int)"Cao Cao's Forces",
     (u_int)"Sun Quan's Forces", (u_int)"Cao Cao's Forces", (u_int)"Sun Quan's Forces", (u_int)"Cao Cao's Forces",
@@ -445,7 +637,17 @@ const u_int bf_guntai[16] = {
 };
 /* .rodata 64 B */
 const u_int bf_guntaiC[16] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Forces imp\262riales\033F3", (u_int)"Turbans Jaunes\033F3", (u_int)"Forces alli\262es\033F3", (u_int)"Troupes de Dong Zhuo\033F3",
+    (u_int)"Troupes de Cao Cao\033F3", (u_int)"Troupes de Yuan Shao\033F3", (u_int)"Troupes de Liu Bei\033F3", (u_int)"Troupes de Cao Cao\033F3",
+    (u_int)"Troupes de Sun Quan\033F3", (u_int)"Troupes de Cao Cao\033F3", (u_int)"Troupes de Sun Quan\033F3", (u_int)"Troupes de Cao Cao\033F3",
+    (u_int)"Troupes de Sun Quan\033F3", (u_int)"Troupes de Liu Bei\033F3", (u_int)"Troupes de Liu Bei\033F3", (u_int)"Troupes de Cao Cao\033F3"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Kaiserliche Armee\033F3", (u_int)"Gelbe Turbane\033F3", (u_int)"Allierte Streitkr{fte\033F3", (u_int)"Armee von Dong Zhuo\033F3",
+    (u_int)"Armee von Cao Cao\033F3", (u_int)"Armee von Yuan Shao\033F3", (u_int)"Armee von Liu Bei\033F3", (u_int)"Armee von Cao Cao\033F3",
+    (u_int)"Armee von Sun Quan\033F3", (u_int)"Armee von Cao Cao\033F3", (u_int)"Armee von Sun Quan\033F3", (u_int)"Armee von Cao Cao\033F3",
+    (u_int)"Armee von Sun Quan\033F3", (u_int)"Armee von Liu Bei\033F3", (u_int)"Armee von Liu Bei\033F3", (u_int)"Armee von Cao Cao\033F3"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Imperial \033F3Forces", (u_int)"Yellow \033F3Turbans", (u_int)"Allied \033F3Forces", (u_int)"Dong Zhuo's \033F3Forces",
     (u_int)"Cao Cao's \033F3Forces", (u_int)"Yuan Shao's \033F3Forces", (u_int)"Liu Bei's \033F3Forces", (u_int)"Cao Cao's \033F3Forces",
     (u_int)"Sun Quan's \033F3Forces", (u_int)"Cao Cao's \033F3Forces", (u_int)"Sun Quan's \033F3Forces", (u_int)"Cao Cao's \033F3Forces",
@@ -459,7 +661,13 @@ const u_int bf_guntaiC[16] = {
 };
 /* .rodata 24 B */
 static const u_int bf_menu0[6] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Terrain", (u_int)"Conditions", (u_int)"Alli\262s", (u_int)"Ennemis",
+    (u_int)"Perso", (u_int)"Combattre"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Hintergrund", (u_int)"Bedingungen", (u_int)"Verb|ndete", (u_int)"Feinde",
+    (u_int)"Privat", (u_int)"Kampf"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Background", (u_int)"Conditions", (u_int)"Allies", (u_int)"Enemies",
     (u_int)"Private", (u_int)"Fight"
 #else
@@ -469,7 +677,13 @@ static const u_int bf_menu0[6] = {
 };
 /* .rodata 24 B */
 static const u_int bf_menu1[6] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Conditions", (u_int)"Alli\262s", (u_int)"Ennemis", (u_int)"Perso",
+    (u_int)"Revoir", (u_int)"Combattre"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Bedingungen", (u_int)"Verb|ndete", (u_int)"Feinde", (u_int)"Privat",
+    (u_int)"Informationen", (u_int)"Kampf"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Conditions", (u_int)"Allies", (u_int)"Enemies", (u_int)"Private",
     (u_int)"Review", (u_int)"Fight"
 #else
@@ -479,7 +693,22 @@ static const u_int bf_menu1[6] = {
 };
 /* .rodata 56 B */
 static const u_int bf_explain[14] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Affiche les conditions de terrain de ", (u_int)"Affiche les conditions de la victoire et de la d\262faite. (Touche L1: Afficher la carte ) ", (u_int)"Affiche les informations sur votre commandant et ses alli\262s. (Touche L1: Afficher la carte )", (u_int)"Affiche les informations sur l'ennemi. (Touche L1: Afficher la carte )",
+    (u_int)"Affiche les informations sur le joueur et son arm\262e. (Touche L1: Afficher la carte )", (u_int)"Affiche le mouvement des diff\262rentes arm\262es depuis le d\262but. (Touche L1: Afficher la carte )", (u_int)"Retourne \261 la bataille en cours. (Touche L1: Afficher la carte )", (u_int)"Lance la bataille en cours. (Touche L1: Afficher la carte )",
+    (u_int)"Appuyez sur le touche \276 pour revenir au menu.", (u_int)"Appuyez sur le touche \276 pour revenir au menu.", (u_int)"Appuyez sur la touche directionnelle pour s\262lectionner les diff\262rentes unit\262s.", (u_int)"Appuyez sur la touche directionnelle pour s\262lectionner les diff\262rentes unit\262s.",
+    (u_int)"Appuyez sur le touche \276 pour revenir au menu.", (u_int)"Appuyez sur le touche \276 pour revenir au menu."
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Hintergrundinformationen f|r ", (u_int)"Bedingungen f|r Sieg und Niederlage (L1-Taste: Karte anzeigen.) ", (u_int)"Informationen zu Ihrem Befehlshaber und Verb|ndeten (L1-Taste: Karte anzeigen.)", (u_int)"Informationen zum Feind (L1-Taste: Karte anzeigen.)",
+    (u_int)"Informationen zum Spieler und der Armee des Spielers (L1-Taste: Karte anzeigen.)", (u_int)"Bewegungen der verschiedenen Armeen seit Spielbeginn (L1-Taste: Karte anzeigen.)", (u_int)"Zur|ck zur aktuellen Schlacht (L1-Taste: Karte anzeigen.)", (u_int)"Aktuelle Schlacht starten (L1-Taste: Karte anzeigen.)",
+    (u_int)"\276-Taste dr|cken, um zum Men| zur|ckzukehren.", (u_int)"\276-Taste dr|cken, um zum Men| zur|ckzukehren.", (u_int)"Richtungstaste dr|cken, um die verschiedenen Einheiten durchzugehen.", (u_int)"Richtungstaste dr|cken, um die verschiedenen Einheiten durchzugehen.",
+    (u_int)"\276-Taste dr|cken, um zum Men| zur|ckzukehren.", (u_int)"\276-Taste dr|cken, um zum Men| zur|ckzukehren."
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)"Review the background information for ", (u_int)"Review the conditions for both victory and defeat. (L1 button: View the map.)", (u_int)"Review information concerning your commander and allies. (L1 button: View the map.)", (u_int)"Review information concerning the enemy. (L1 button: View the map.)",
+    (u_int)"Review player and player's force information. (L1 button: View the map.)", (u_int)"Review from the start the movement of the various armies. (L1 button: View the map.)", (u_int)"Return to the battle in progress. (L1 button: View the map.)", (u_int)"Begin the current battle. (L1 button: View the map.)",
+    (u_int)"By pressing the \276 button, you can return to the menu.", (u_int)"By pressing the \276 button, you can return to the menu.", (u_int)"Use the directional button to move between the various units.", (u_int)"Use the directional button to move between the various units.",
+    (u_int)"By pressing the \276 button, you can return to the menu.", (u_int)"By pressing the \276 button, you can return to the menu."
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Review the background information for ", (u_int)"Review the conditions for both victory and defeat. (L1 button: View the map.)", (u_int)"Review information concerning your commander and allies. (L1 button: View the map.)", (u_int)"Review information concerning the enemy. (L1 button: View the map.)",
     (u_int)"Review player and player's force information. (L1 button: View the map.)", (u_int)"Review from the start the movement of the various armies. (L1 button: View the map.)", (u_int)"Return to the battle in progress. (L1 button: View the map.)", (u_int)"Begin the current battle. (L1 button: View the map.)",
     (u_int)"By pressing the { button, you can return to the menu.", (u_int)"By pressing the { button, you can return to the menu.", (u_int)"Use the directional button to move between the various units.", (u_int)"Use the directional button to move between the various units.",
@@ -493,7 +722,13 @@ static const u_int bf_explain[14] = {
 };
 /* .rodata 32 B */
 static const u_int bf_stage[8] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"La r\262volte des Turbans Jaunes", (u_int)"La bataille de la Passe de Hu Lao", (u_int)"La bataille de Guan Du", (u_int)"La bataille de Chang Ban",
+    (u_int)"La bataille de Chi Bi", (u_int)"La bataille de He Fei", (u_int)"La bataille de Yi Ling", (u_int)"La bataille des plaines de Wu Zhang"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Der Aufstand der Gelben Turbane", (u_int)"Die Schlacht am Hu-Lao-Tor", (u_int)"Die Schlacht bei Guan Du", (u_int)"Die Schlacht bei Chang Ban",
+    (u_int)"Die Schlacht bei Chi Bi", (u_int)"Die Schlacht bei He Fei ", (u_int)"Die Schlacht bei Yi Ling", (u_int)"Die Schlacht auf der Wu-Zhang-Ebene"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"The Yellow Turban Rebellion", (u_int)"The Battle at Hu Lao Gate", (u_int)"The Battle at Guan Du", (u_int)"The Battle of Chang Ban",
     (u_int)"The Battle at Chi Bi", (u_int)"The Battle at He Fei", (u_int)"The Battle at Yi Ling", (u_int)"The Battle at Wu Zhang Plains"
 #else
@@ -503,13 +738,39 @@ static const u_int bf_stage[8] = {
 };
 /* .rodata 12 B */
 static const u_int bf_menu_VS[3] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"CONTRE", (u_int)"Commandant", (u_int)"Commandant"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"GEGEN", (u_int)"Befehlshaber", (u_int)"Befehlshaber"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"V.S.", (u_int)"Commander", (u_int)"Commander"
 #else
     (u_int)"\202u\202r", (u_int)"\221\215\221\345\217\253", (u_int)"\221\215\221\345\217\253"
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 120 B */
+static const u_int bf_gaiyo0[30] = {
+    (u_int)"Au printemps de l'an 184,", (u_int)"Zhang Jiao soul\263ve le peuple", (u_int)"chinois contre la dynastie Han ", (u_int)"d\262cadente et corrompue.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Les partisans de Zhang arborent", (u_int)"sur leur front un foulard jaune ", (u_int)"en signe de ralliement. Ils donneront leur", (u_int)"nom \261 la \"R\262volte des Turbans jaunes\".",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Assi\262g\262s, les Han lancent", (u_int)"appel \261 l'aide et ordonnent", (u_int)"une campagne contre les", (u_int)"\"Turbans Jaunes\" qui ",
+    (u_int)"se comptent par centaines", (u_int)"de milliers.", (u_int)" ", (u_int)" ",
+    (u_int)"De toutes les provinces de Chine,", (u_int)"des hommes et des femmes r\262pondent", (u_int)"\261 l'appel du devoir.", (u_int)"Ici commencent leur histoire,",
+    (u_int)"leurs l\262gendes...", (u_int)"EOF"
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 120 B */
+static const u_int bf_gaiyo0[30] = {
+    (u_int)"Im Fr|hjahr des Jahres 184 ", (u_int)"f|hrt Zhang Jiao das chinesische ", (u_int)"Volk in einem Aufstand gegen die ", (u_int)"dekadente und korrupte Han-Dynastie. ",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Die Anh{nger von Zhang tragen ", (u_int)"mit Stolz ihre gelben Kopft|cher. ", (u_int)"Dies ist der Anfang des ", (u_int)"Aufstands der Gelben Turbane.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Die bedrohten Han senden ", (u_int)"einen Hilferuf aus und befehlen", (u_int)"einen Feldzug gegen die ", (u_int)"Gelben Turbane, die schon ",
+    (u_int)"Hunderttausende von Anh{ngern", (u_int)"gewonnen haben.", (u_int)" ", (u_int)" ",
+    (u_int)"Im ganzen Land antworten tapfere", (u_int)"M{nner und Frauen diesem Hilferuf ", (u_int)"und kommen Ihrer Untertanenpflicht ", (u_int)"nach. Ihre Geschichten und ihre ",
+    (u_int)"Legenden beginnen hier...", (u_int)"EOF"
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 120 B */
 static const u_int bf_gaiyo0[30] = {
     (u_int)"In Spring of the year 184, ", (u_int)"Zhang Jiao raised the Chinese ", (u_int)"people against the decadent ", (u_int)"and corrupt Han Dynasty.",
@@ -530,7 +791,151 @@ static const u_int bf_gaiyo0[18] = {
     (u_int)"\202\261\202\306\202\311\202\310\202\351\202\314\202\305\202\240\202\351\201c\201B", (u_int)"EOF"
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 152 B */
+static const u_int bf_gaiyo1[38] = {
+    (u_int)"Les Han l'emportent sur", (u_int)"les Turbans Jaunes.", (u_int)"Mais la paix durement gagn\262e", (u_int)"est de courte dur\262e. L'Empereur",
+    (u_int)"Ling meurt et le pays est \261 nouveau", (u_int)"en proie \261 la guerre.", (u_int)" ", (u_int)" ",
+    (u_int)"Un homme profite de cette p\262riode", (u_int)"de trouble pour se hisser", (u_int)"progressivement au pouvoir.", (u_int)"Son nom est Dong Zhuo...",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Dong prend le contr\272le des", (u_int)"arm\262es et engage le f\262roce", (u_int)"Lu Bu comme garde du corps.", (u_int)"Dong, le tout puissant,",
+    (u_int)"commence \261 r\262gner en", (u_int)"despote.", (u_int)" ", (u_int)" ",
+    (u_int)"Les loyalistes Han d\262cident", (u_int)"de mettre un terme \261 l'ignominie", (u_int)"de Dong Zhuo. Ils r\262unissent", (u_int)"leurs troupes, consolident leur",
+    (u_int)"alliance et nomment Yuan Shao", (u_int)"\261 leur t\264te.", (u_int)" ", (u_int)" ",
+    (u_int)"En l'an 191, les deux camps", (u_int)"s'affrontent \261 la Passe de Hu Lao.", (u_int)"La bataille qui doit sauver les Han", (u_int)"est \261 nouveau sur le point",
+    (u_int)"de se jouer...", (u_int)"EOF"
+};
+/* .rodata 144 B */
+static const u_int bf_gaiyo2[36] = {
+    (u_int)"L'Alliance a d\262truit", (u_int)"les ambitions de Dong Zhuo. ", (u_int)"Mais les Han ne sont ", (u_int)"toujours pas au pouvoir car ",
+    (u_int)"les seigneurs caressent de ", (u_int)"de nouveaux r\264ves de", (u_int)"conqu\264te et de pouvoir.", (u_int)" ",
+    (u_int)"La guerre ravage \261 nouveau", (u_int)"la Chine. Rong\262s par leurs", (u_int)"ambitions, les seigneurs montent", (u_int)"leurs troupes contre tout opposant.",
+    (u_int)"Une nouvelle p\262riode de guerres", (u_int)"des royaumes s'annonce.", (u_int)" ", (u_int)" ",
+    (u_int)"Deux seigneurs se distinguent :", (u_int)"Yuan Shao, ma\266tre des quatre", (u_int)"provinces du He Bei, et", (u_int)"Cao Cao, gardien de",
+    (u_int)"l'Empereur.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"En l'an 200, ils s'affrontent", (u_int)"\261 Guan Du.", (u_int)"Un seul sortira vainqueur pour", (u_int)"r\262gner en ma\266tre absolu sur le",
+    (u_int)"royaume le plus riche de Chine.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Le ciel g\262mit...", (u_int)"La terre gronde...", (u_int)"Le combat reprend...", (u_int)"EOF"
+};
+/* .rodata 124 B */
+static const u_int bf_gaiyo3[31] = {
+    (u_int)"L'Alliance a d\262truit", (u_int)"les ambitions de Dong Zhuo.", (u_int)"Mais les Han ne sont ", (u_int)"toujours pas au pouvoir car ",
+    (u_int)"les seigneurs caressent de ", (u_int)"de nouveaux r\264ves de", (u_int)"conqu\264te et de pouvoir", (u_int)" ",
+    (u_int)"En l'an 200, Cao Cao inflige", (u_int)"une d\262faite \261 Yuan Shao et", (u_int)"prend le contr\272le des plaines", (u_int)"centrales. Le pouvoir supr\264me",
+    (u_int)"est entre ses mains et il renforce", (u_int)"consid\262rablement ses troupes.", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao s'efforce de mettre", (u_int)"tout le pays sous sa coupe.", (u_int)"En 208, il prend la t\264te de", (u_int)"troupes qu'il emm\263ne \261 Jing,",
+    (u_int)"au sud du pays.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Apr\263s des ann\262es d'errance,", (u_int)"Liu Bei se repose enfin \261 Jing. ", (u_int)"Il doit d\262sormais chercher \261", (u_int)"\261 \262chapper \261 la force",
+    (u_int)"invincible qui le poursuit...", (u_int)" ", (u_int)"EOF"
+};
+/* .rodata 148 B */
+static const u_int bf_gaiyo40[37] = {
+    (u_int)"Cao Cao sort victorieux de", (u_int)"sa bataille contre les forces", (u_int)"de Yuan Shao, bien que", (u_int)"sup\262rieures en nombre. Cette",
+    (u_int)"victoire fait de lui le seigneur", (u_int)"des plaines centrales.", (u_int)" ", (u_int)" ",
+    (u_int)"D\263s l'an 208, Cao Cao prend", (u_int)"le contr\272le de la majeure partie", (u_int)"de la Chine du nord.", (u_int)"Son int\262r\264t se porte d\262sormais",
+    (u_int)"sur les provinces m\262ridionales.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao s'empare facilement de", (u_int)"Jing et met en d\262route Liu Bei", (u_int)"et ses hommes. Il file vers l'est", (u_int)"pour essayer de prendre Yang.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Les troupes de Sun Quan, ", (u_int)"seigneur de Yang, ne font pas", (u_int)"le poids. Mais la flotte de Sun", (u_int)"Quan, modeste mais vaillante,",
+    (u_int)"est envoy\262e contre les forces de", (u_int)"Cao Cao.", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao doit affronter la flotte Wu ", (u_int)"emmen\262e par son g\262n\262ral,", (u_int)"Zhou Yu. Jamais il n'avait connu", (u_int)"telle bataille...",
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 152 B */
+static const u_int bf_gaiyo1[38] = {
+    (u_int)"Die Kampagne gegen die ", (u_int)"gelben Rebellen war erfolgreich. ", (u_int)"Der hart erk{mpfte Frieden ist", (u_int)"jedoch nur von kurzer Dauer.",
+    (u_int)"Kaiser Ling stirbt, und das Land ", (u_int)"verf{llt erneut in Kriegszustand. ", (u_int)" ", (u_int)" ",
+    (u_int)"In dieser Periode der Unruhe", (u_int)"arbeitet sich ein Mann ", (u_int)"r|cksichtslos an die Spitze. ", (u_int)"Sein Name ist Dong Zhuo...",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Dong bringt die Armee unter seine ", (u_int)"Kontrolle und stellt den gef|rchteten", (u_int)"Lu Bu als pers}nlichen Leibw{chter ", (u_int)"ein. Nachdem er seine Macht ",
+    (u_int)"gesichert hat, beginnt er seine eigene", (u_int)"despotische Herrschaft. ", (u_int)" ", (u_int)" ",
+    (u_int)"Anh{nger der Han-Dynastie beschliessen,", (u_int)"der Verworfenheit von Dong Zhuo ein Ende", (u_int)"zu machen. Sie schlie_en ihre Truppen zu", (u_int)"einer starken Allianz zusammen und w{hlen",
+    (u_int)"Yuan Shao als ihren F|hrer. ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 191 treffen die beiden ", (u_int)"Streitkr{fte am uneinnehmbaren", (u_int)"Hu-Lao-Tor aufeinander. Der Kampf ", (u_int)"um die Zukunft der Han-Dynastie ",
+    (u_int)"beginnt erneut...", (u_int)"EOF"
+};
+/* .rodata 144 B */
+static const u_int bf_gaiyo2[36] = {
+    (u_int)"Die Allianz hat den ehrgeizigen", (u_int)"Dong Zhuo zerst}rt. ", (u_int)"Die Han-Dynastie muss jedoch ", (u_int)"machtlos zusehen, wie einzelne",
+    (u_int)"F|rsten von Eroberungen und ", (u_int)"Macht tr{umen.", (u_int)" ", (u_int)" ",
+    (u_int)"Krieg bringt neues Chaos", (u_int)"f|r China. Ehrgeizige", (u_int)"F|rsten bek{mpfen sich", (u_int)"untereinander. Die",
+    (u_int)"B|rgerkriegsperiode hat", (u_int)"begonnen.", (u_int)" ", (u_int)" ",
+    (u_int)"Zwei F|rsten stechen dabei ", (u_int)"hervor: Yuan Shao, Herr |ber", (u_int)"die vier Provinzen von He Bei, ", (u_int)"und Cao Cao, der Vormund ",
+    (u_int)"des Kaisers. ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 200 treffen diese beiden ", (u_int)"Gro_f|rsten bei Guan Du aufeinander. ", (u_int)"Nur einer wird diesen Kampf |berleben", (u_int)"und die reichsten L{nder Chinas ",
+    (u_int)"kontrollieren.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Der Himmel weint, ", (u_int)"das Land seufzt. Die", (u_int)"Schlacht beginnt erneut...", (u_int)"EOF"
+};
+/* .rodata 124 B */
+static const u_int bf_gaiyo3[31] = {
+    (u_int)"Die Allianz hat den ehrgeizigen", (u_int)"Dong Zhuo zerst}rt. Die ", (u_int)"Han-Dynastie muss jedoch ", (u_int)"machtlos zusehen, wie einzelne",
+    (u_int)"F|rsten von Eroberungen ", (u_int)"und Macht tr{umen.", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 200 besiegt Cao Cao ", (u_int)"Yuan Shao und gewinnt ", (u_int)"dadurch Kontrolle |ber", (u_int)"die Zentralebene. ",
+    (u_int)"Seine Macht w{chst ", (u_int)"dadurch unerme_lich.", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao versucht, das gesamte Land ", (u_int)"unter seine Kontrolle zu bringen. Im", (u_int)"Jahr 208 f|hrt er seine Soldaten ", (u_int)"pers}nlich in den S|den nach Jing.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Nach Jahren der Wanderschaft ist", (u_int)"Liu Bei endlich in Jing zur Ruhe", (u_int)"gekommen. Jetzt muss er jedoch ", (u_int)"einen Ausweg vor der |berw{ltigenden",
+    (u_int)"Macht finden, die ihn einzuholen", (u_int)"droht...", (u_int)"EOF"
+};
+/* .rodata 148 B */
+static const u_int bf_gaiyo40[37] = {
+    (u_int)"Cao Cao tritt siegreich ", (u_int)"aus der Schlacht mit der", (u_int)"|berm{chtigen Armee von", (u_int)"Yuan Shao hervor. Sein",
+    (u_int)"Sieg macht ihn zum F|rsten", (u_int)"der Zentralebene. ", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 208 hat Cao Cao die Kontrolle", (u_int)"|ber den gr}_ten Teil von Nordchina", (u_int)"gefestigt. Jetzt widmet er seine", (u_int)"Aufmerksamkeit dem S|den. ",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao erobert Jing ohne gr}_ere Anstrengung", (u_int)"und verstreut Liu Bei und seine M{nner", (u_int)"in alle Winde. Daraufhin st}_t er ostw{rts", (u_int)"vor, um Yang einzunehmen.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Sun Quan, der Herrscher |ber Yang, ", (u_int)"sieht seine Truppen vielfach in der ", (u_int)"Unterzahl. Er sendet seine kleine, doch", (u_int)"disziplinierte Kriegsmarine gegen die ",
+    (u_int)"Macht von Cao Cao.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao muss sich mit der Kriegsmarine", (u_int)"von Wu und ihrem Admiral Zhou Yu in ", (u_int)"einer Schlacht auseinandersetzen, ", (u_int)"deresgleichen er noch nie erlebt hat...",
+#elif DW2_REGION >= DW2_REGION_EU
+/* .rodata 152 B */
+static const u_int bf_gaiyo1[38] = {
+    (u_int)"The campaign against the ", (u_int)"Yellow rebels was successful. ", (u_int)"However, the hard won peace ", (u_int)"was short lived. Emperor Ling ",
+    (u_int)"died and the land was once ", (u_int)"again plunged into war.", (u_int)" ", (u_int)" ",
+    (u_int)"One man clawed his way to the ", (u_int)"top during this time of ", (u_int)"turmoil. His name was Dong ", (u_int)"Zhuo...",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Dong seized control of the ", (u_int)"armies and enlisted as his ", (u_int)"personal bodyguard the fierce ", (u_int)"Lu Bu. Secure in this power, ",
+    (u_int)"he began his own despotic ", (u_int)"rule.", (u_int)" ", (u_int)" ",
+    (u_int)"Han loyalists determined to ", (u_int)"end the depravity of Dong Zhuo.", (u_int)"They gathered their forces ", (u_int)"into a strong alliance and ",
+    (u_int)"chose Yuan Shao to lead them.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"In 191, the two forces met at ", (u_int)"the impregnable Hu Lao Gate. ", (u_int)"The battle to save the Han ", (u_int)"was once again about to ",
+    (u_int)"begin...", (u_int)"EOF"
+};
+/* .rodata 144 B */
+static const u_int bf_gaiyo2[36] = {
+    (u_int)"The Alliance had destroyed ", (u_int)"the ambition of Dong Zhuo. ", (u_int)"Still, the Han remained ", (u_int)"powerless as each Lord began ",
+    (u_int)"to dream his own dreams of ", (u_int)"conquest and power.", (u_int)" ", (u_int)" ",
+    (u_int)"War once again brings chaos ", (u_int)"to China. Each Lord pitted his ", (u_int)"ambition and his remaining ", (u_int)"men against all comers. The ",
+    (u_int)"warring states period was at ", (u_int)"hand.", (u_int)" ", (u_int)" ",
+    (u_int)"Two Lords stood out: Yuan ", (u_int)"Shao, master of the four ", (u_int)"provinces of He Bei, and ", (u_int)"Cao Cao, Guardian of the ",
+    (u_int)"Emperor.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"In the year 200, these Great ", (u_int)"Lords faced off at Guan Du. ", (u_int)"Only one would survive to gain ", (u_int)"control of the richest land  ",
+    (u_int)"of China.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"The Heavens weep. The Land ", (u_int)"groans. Battle once again is ", (u_int)"joined...", (u_int)"EOF"
+};
+/* .rodata 124 B */
+static const u_int bf_gaiyo3[31] = {
+    (u_int)"The Alliance had destroyed ", (u_int)"the ambition of Dong Zhuo.", (u_int)"Still, the Han remained ", (u_int)"powerless as each Lord began ",
+    (u_int)"to dream his own dreams of ", (u_int)"conquest and power.", (u_int)" ", (u_int)" ",
+    (u_int)"In the year 200, Cao Cao ", (u_int)"defeats Yuan Shao and gains ", (u_int)"control over the central ", (u_int)"plains. Supreme power rests ",
+    (u_int)"in his hands and his forces ", (u_int)"grow tremendously.", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao works to bring the ", (u_int)"entire land under his control. ", (u_int)"In 208, he personally leads ", (u_int)"his men south to Jing.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"After years of wandering, Liu ", (u_int)"Bei had finally come to rest ", (u_int)"in Jing. Now he must find a ", (u_int)"way to escape the overwhelming ",
+    (u_int)"force soon to reach him...", (u_int)" ", (u_int)"EOF"
+};
+/* .rodata 148 B */
+static const u_int bf_gaiyo40[37] = {
+    (u_int)"Cao Cao emerges victorious ", (u_int)"from his battle with the ", (u_int)"vastly larger forces of Yuan ", (u_int)"Shao. His victory makes him ",
+    (u_int)"the Lord of the central ", (u_int)"plains.", (u_int)" ", (u_int)" ",
+    (u_int)"By the year 208, Cao Cao had ", (u_int)"consolidated his hold over ", (u_int)"most of Northern China.", (u_int)"He turned his attention south.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao easily conquered Jing and ", (u_int)"scattered Liu Bei and his men. ", (u_int)"He then pushed east in an ", (u_int)"attempt to take Yang.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Sun Quan, ruler of Yang, was ", (u_int)"greatly outnumbered. Still, ", (u_int)"he sent his small but very ", (u_int)"skilled navy out to meet the ",
+    (u_int)"forces of Cao Cao.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao must face the Wu navy ", (u_int)"and it's general, Zhou Yu, in ", (u_int)"a battle the likes of which ", (u_int)"he has never fought before...",
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 152 B */
 static const u_int bf_gaiyo1[38] = {
     (u_int)"The campaign against the ", (u_int)"Yellow rebels was successful. ", (u_int)"However, the hard won peace ", (u_int)"was short lived. Emperor Ling ",
@@ -590,7 +995,31 @@ static const u_int bf_gaiyo1[25] = {
 #endif
     (u_int)"EOF"
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 144 B */
+static const u_int bf_gaiyo41[36] = {
+    (u_int)"L'Alliance a d\262truit", (u_int)"les ambitions de Dong Zhuo. ", (u_int)"Mais les Han ne sont ", (u_int)"toujours pas au pouvoir car ",
+    (u_int)"les seigneurs caressent de ", (u_int)"de nouveaux r\264ves de", (u_int)"conqu\264te et de pouvoir.", (u_int)" ",
+    (u_int)"Cao Cao s'av\263re le plus entreprenant.", (u_int)"Il soumet l'Empereur, met en", (u_int)"d\262route Yuan Shao et prend", (u_int)"le contr\272le de presque tout",
+    (u_int)"le nord de la Chine.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"En l'an 208, Cao Cao lance sa", (u_int)"campagne vers le sud. Il", (u_int)"s'empare facilement de Jing", (u_int)"et se dirige ensuite vers Yang",
+    (u_int)"o\270 r\263gne Sun Quan. ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Sun fait appel \261 ses forces", (u_int)"navales d'\262lite pour repousser", (u_int)"l'invasion. Ses troupes sont", (u_int)"largement surpass\262es",
+    (u_int)"en nombre.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Zhou Yu m\263ne la d\262fense.", (u_int)"La victoire ou la mort ! La", (u_int)"d\262fense du royaume Wu s'organise...", (u_int)"EOF"
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 144 B */
+static const u_int bf_gaiyo41[36] = {
+    (u_int)"Die Allianz hat den ehrgeizigen", (u_int)"Dong Zhuo zerst}rt. Die ", (u_int)"Han-Dynastie muss jedoch ", (u_int)"machtlos zusehen, wie einzelne",
+    (u_int)"F|rsten von Eroberungen ", (u_int)"und Macht tr{umen.", (u_int)" ", (u_int)" ",
+    (u_int)"Der Wichtigste dieser Adligen ist", (u_int)"Cao Cao. Er h{lt den Kaiser in ", (u_int)"seinem Bann, besiegt Yuan Shao und ", (u_int)"gewinnt dadurch Kontrolle |ber den ",
+    (u_int)"gr}_ten Teil Nordchinas. ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 208 beginnt Cao Cao ", (u_int)"seinen S|dfeldzug. Er erobert ", (u_int)"Jing ohne Probleme und zieht ", (u_int)"dann weiter gegen Yang, das",
+    (u_int)"Land unter Sun Quan. ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Sun verl{_t sich auf seine Marine-Elitetruppen,", (u_int)"um die Invasion zur|ckzuweisen. Seine", (u_int)"Truppen befinden sich jedoch scheinbar", (u_int)"hoffnungslos in der Unterzahl.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Zhou Yu ist Befehlshaber der ", (u_int)"Verteidiger. Sieg oder Tod. ", (u_int)"Der Kampf um Wu beginnt...", (u_int)"EOF"
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 144 B */
 static const u_int bf_gaiyo41[36] = {
     (u_int)"The Alliance had destroyed ", (u_int)"the ambition of Dong Zhuo. ", (u_int)"Still, the Han remained ", (u_int)"powerless as each Lord began ",
@@ -613,7 +1042,33 @@ static const u_int bf_gaiyo2[21] = {
     (u_int)"EOF"
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 156 B */
+static const u_int bf_gaiyo5[39] = {
+    (u_int)"Les forces navales de Sun Quan", (u_int)"infligent \261 Cao Cao une cuisante", (u_int)"d\262faite. Cao Cao doit m\264me", (u_int)"renoncer \261 Jing, dont il vient",
+    (u_int)"de s'emparer, alors que ses", (u_int)"troupes sont repouss\262es vers", (u_int)"le nord.", (u_int)" ",
+    (u_int)"Liu Bei est le vrai vainqueur", (u_int)"de cette bataille. Alors que les", (u_int)"troupes de Cao sont refoul\262es,", (u_int)"il prend le contr\272le de Jing, au sud.",
+    (u_int)"Plus tard, il continue sa route vers", (u_int)"le royaume Shu o\270 il", (u_int)"consolide ses forces.", (u_int)" ",
+    (u_int)"En l'an 215, Sun Quan et", (u_int)"Liu Bei montent une attaque", (u_int)"conjointe contre Cao Cao. Ils ", (u_int)"se mettent d'accord pour se diriger",
+    (u_int)"vers le sud ; Sun Quan se chargera", (u_int)"de He Fei et Liu Bei de Han Zhong.", (u_int)" ", (u_int)" ",
+    (u_int)"Sun Quan rassemble cent mille", (u_int)"mille hommes et prend lui-m\264me", (u_int)"la t\264te de l'invasion.", (u_int)" ",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Au royaume Wei, Cao Cao est", (u_int)"inform\262 de l'offensive et prend", (u_int)"la t\264te de son arm\262e pour", (u_int)"repousser l'invasion. Il jure",
+    (u_int)"qu'il fera payer \261 Sun son", (u_int)"humiliation \261 Chi Bi...", (u_int)"EOF"
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 156 B */
+static const u_int bf_gaiyo5[39] = {
+    (u_int)"Die Kriegsmarine von Sun Quan", (u_int)"bringt Cao Cao eine schwere", (u_int)"Niederlage bei. Cao Cao zieht sich", (u_int)"nach Norden zur|ck und muss ",
+    (u_int)"dabei selbst das neugewonnene", (u_int)"Jing aufgeben. ", (u_int)" ", (u_int)" ",
+    (u_int)"Liu Bei tr{gt den gr}_ten Nutzen aus ", (u_int)"dem Ergebnis dieser Schlacht. Da Cao ", (u_int)"in den Norden zur|ckgetrieben wird, ", (u_int)"erlangt er Kontrolle |ber den s|dlichen ",
+    (u_int)"Teil von Jing. Sp{ter zieht er in Shu ein ", (u_int)"und baut seine Armee weiter auf.", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 215 planen Sun Quan und", (u_int)"Liu Bei einen gemeinsamem Angriff", (u_int)"auf Cao Cao. Sie einigen sich auf", (u_int)"einen Nordfeldzug: Sun Quan nach ",
+    (u_int)"He Fei und Liu Bei nach Han Zhong.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Sun Quan sammelt hunderttausend", (u_int)"Soldaten um sich und beginnt", (u_int)"die Invasion.", (u_int)" ",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao erf{hrt in Wei von dem", (u_int)"Angriff und f|hrt seine Armee ", (u_int)"pers}nlich gegen die Eindringlinge.", (u_int)"Er schw}rt sich, Sun die ",
+    (u_int)"schmerzliche Niederlage ", (u_int)"von Chi Bi heimzuzahlen... ", (u_int)"EOF"
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 156 B */
 static const u_int bf_gaiyo5[39] = {
     (u_int)"The naval forces of Sun Quan ", (u_int)"deal Cao Cao a major defeat. ", (u_int)"Cao Cao is forced to ", (u_int)"relinquish even his recently ",
@@ -636,7 +1091,29 @@ static const u_int bf_gaiyo3[19] = {
     (u_int)"\202\267\202\351\221\345\214R\220\250\202\251\202\347\202\314\220\342\226]\223I\202\310\221\336\213p\220\355\202\360\227]\213V\202\310\202\255", (u_int)"\202\263\202\352\202\275\202\314\202\305\202\240\202\351\201c\201B", (u_int)"EOF"
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 124 B */
+static const u_int bf_gaiyo60[31] = {
+    (u_int)"A Chang Ban, Liu Bei \262chappe", (u_int)"de justesse \261 la mort. ", (u_int)"Il joint ses forces \261 celles de", (u_int)"Sun Quan et r\262ussit \261 mettre \261",
+    (u_int)"mal la poursuite de Cao Cao.", (u_int)"En m\264me temps, il reprend ", (u_int)"le contr\272le de Jing. La bataille", (u_int)"de Chi Bi entre dans l'histoire.",
+    (u_int)"Depuis sa base \261 Jing, Liu Bei", (u_int)"se dirige vers le royaume Shu,", (u_int)"\261 l'ouest. Avec cette victoire,", (u_int)"il peut commencer \261 former",
+    (u_int)"le Triangle divin de Zhuge Liang.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Sun s'inqui\263te du pouvoir", (u_int)"grandissant de Bei. Il s'allie", (u_int)"\261 Wei et, ensemble, ils", (u_int)"prennent le contr\272le de Jing.",
+    (u_int)"Furieux, Bei crie vengeance.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"En 221, cela fait un an que", (u_int)"l'arm\262e de Bei assi\263ge le", (u_int)"ch\274teau de Yi Ling. Les troupes", (u_int)"sont \262puis\262es et si lasses qu'elles",
+    (u_int)"ne remarquent pas tout de suite", (u_int)"la contre-attaque de Wu.", (u_int)"EOF"
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 124 B */
+static const u_int bf_gaiyo60[31] = {
+    (u_int)"In Chang Ban entkommt Liu Bei nur ", (u_int)"knapp mit seinem Leben. Durch einen ", (u_int)"Zusammenschluss mit der Armee von Sun Quan ", (u_int)"kann er die Verfolgertruppen aufreiben, die ",
+    (u_int)"Cao Cao ihm nachgeschickt hat. ", (u_int)"Gleichzeitig erreicht er dadurch ", (u_int)"Kontrolle |ber Jing. Dies wird als die", (u_int)"Schlacht von Chi Bi bezeichnet.",
+    (u_int)"Mit Jing als St|tzpunkt wendet Liu Bei ", (u_int)"sich westw{rts nach Shu. Nachdem er", (u_int)"Kontrolle |ber Shu gewonnen hat, ", (u_int)"kann er endlich das himmlische ",
+    (u_int)"Dreieck von Zhuge Liang angehen.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Sun f|hlt sich jedoch durch die ", (u_int)"wachsende Machtstellung Beis bedroht.", (u_int)"Er schlie_t sich mit Wei zusammen, ", (u_int)"und gemeinsam erobern sie Jing. ",
+    (u_int)"Der w|tende Bei schw}rt Rache.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 221 belagern die Truppen", (u_int)"von Bei schon seit einem Jahr ", (u_int)"die Burg Yi Ling. Seine Soldaten", (u_int)"sind so ersch}pft, dass sie den",
+    (u_int)"Gegenangriff von Wu zun{chst ", (u_int)"gar nicht wahrnehmen...", (u_int)"EOF"
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 124 B */
 static const u_int bf_gaiyo60[31] = {
     (u_int)"At Chang Ban, Liu Bei barely ", (u_int)"escapes with his life. ", (u_int)"Joining forces with Sun Quan, ", (u_int)"he manages to destroy Cao ",
@@ -658,7 +1135,27 @@ static const u_int bf_gaiyo40[24] = {
     (u_int)"\220\205\220\355\202\311\225s\212\265\202\352\202\310\221\202\221\200\202\315\201A\214\340\202\314\220\205\214R\202\306\201A\202\273\202\314", (u_int)"\221\215\216i\227\337\212\257\201E\216\374\340\357\202\314\202\275\202\337\202\311\201A\227\\\221z\212O\202\314\213\352\220\355\202\360", (u_int)"\213\255\202\242\202\347\202\352\202\351\202\261\202\306\202\311\202\310\202\351\202\314\202\305\202\240\202\351\201c\201B", (u_int)"EOF"
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 112 B */
+static const u_int bf_gaiyo61[28] = {
+    (u_int)"Sun Quan parvient \261 s'emparer", (u_int)"de He Fei. Liu Bei crie aussi", (u_int)"victoire et prend le contr\272le de", (u_int)"Han Zhong. Les trois royaumes",
+    (u_int)"sont d\262sormais de m\264me taille", (u_int)"et de m\264me force.", (u_int)" ", (u_int)" ",
+    (u_int)"Alors que rien ne les oblige", (u_int)"encore \261 s'allier contre le puissant", (u_int)"royaume Wei, les royaumes Shu et", (u_int)"Wu voient leurs relations se",
+    (u_int)"d\262grader. Une bataille \262clate", (u_int)"brutalement entre eux...", (u_int)" ", (u_int)" ",
+    (u_int)"En l'an 221, Liu Bei prend", (u_int)"la t\264te d'une grande arm\262e", (u_int)"\261 l'est du ch\274teau de Yi Ling ", (u_int)"et installe son camp sur l'une",
+    (u_int)"des rives du Chang Jiang.", (u_int)"Sun Quan profite de l'obscurit\262", (u_int)"pour lancer une attaque surprise.", (u_int)" ",
+    (u_int)"L'avenir des royaumes Wu et Shu ", (u_int)"est en jeu, la bataille", (u_int)"commence...", (u_int)"EOF"
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 112 B */
+static const u_int bf_gaiyo61[28] = {
+    (u_int)"Sun Quan erobert He Fei.", (u_int)"Liu Bei erobert gleichzeitig", (u_int)"Han Zhong. Dadurch stehen", (u_int)"die drei L{nder gleich",
+    (u_int)"in Gr}_e und ", (u_int)"Kampfkraft. ", (u_int)" ", (u_int)" ",
+    (u_int)"Ohne die Bedrohung eines m{chtigen", (u_int)"Wei verschlechtern sich jedoch die", (u_int)"Beziehungen zwischen Shu und Wu.", (u_int)"Pl}tzlich und ohne Warnung ",
+    (u_int)"bricht Krieg zwischen den beiden", (u_int)"Parteien aus.", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 221 f|hrt Liu Bei", (u_int)"eine gro_e Armee ostw{rts", (u_int)"gegen die Burg Yi Ling und", (u_int)"lagert am Chang-Jiang-Fluss. ",
+    (u_int)"Sun Quan plant einen", (u_int)"^berraschungsangriff unter dem", (u_int)"Schutz der Dunkelheit.", (u_int)" ",
+    (u_int)"Die Schlacht beginnt, und ", (u_int)"die Schicksale von Wu und Shu", (u_int)"h{ngen in der Waage.", (u_int)"EOF"
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 112 B */
 static const u_int bf_gaiyo61[28] = {
     (u_int)"Sun Quan manages to capture ", (u_int)"He Fei. Liu Bei is also ", (u_int)"successful in capturing Han ", (u_int)"Zhong. With this the three ",
@@ -679,7 +1176,31 @@ static const u_int bf_gaiyo41[23] = {
     (u_int)"\214}\202\246\214\202\202\302\202\315\201A\221\215\216i\227\337\212\257\202\314\216\374\340\357\201B\214\210\216\200\202\314\212o\214\345\202\305", (u_int)"\214\340\202\314\226\275\211^\202\360\202\251\202\257\202\275\226h\211q\220\355\202\326\202\306\227\325\202\336\201c\201B", (u_int)"EOF"
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 144 B */
+static const u_int bf_gaiyo70[36] = {
+    (u_int)"Apr\263s avoir remport\262 la bataille", (u_int)"de Chi Bi, Cao Cao poursuit sa", (u_int)"conqu\264te des principales cit\262s", (u_int)"de Wu et de Jian Ye. La totalit\262",
+    (u_int)"du pays lui appartient", (u_int)"maintenant.", (u_int)" ", (u_int)" ",
+    (u_int)"Liu Bei s'enfuit vers l'est,", (u_int)"en direction du royaume Shu.", (u_int)"Il en prend le contr\272le et", (u_int)"soigne ses troupes. Il repart",
+    (u_int)"ensuite s'emparer de Jing.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Apr\263s avoir repris ses forces,", (u_int)"Liu Bei tente de fr\262quentes", (u_int)"incursions sur les terres de", (u_int)"Cao Cao.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"En 234, Liu Bei, guid\262 par", (u_int)"Zhuge Liang, se met en route", (u_int)"avec une arm\262e forte de plus ", (u_int)"de 100 000 hommes vers les",
+    (u_int)"plaines de Wu Zhang. Cao Cao,", (u_int)"avec le soutien de Sima Yi,", (u_int)"intervient pour l'arr\264ter.", (u_int)" ",
+    (u_int)"Deux brillants strat\263ges, ", (u_int)"mais une seule issue... Le destin", (u_int)"de la Chine est sur le point de se jouer", (u_int)"EOF"
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 144 B */
+static const u_int bf_gaiyo70[36] = {
+    (u_int)"Nach seinem Sieg in der Schlacht", (u_int)"von Chi Bi erobert Cao Cao ", (u_int)"die wichtigen St{dte Wu und", (u_int)"Jian Ye. Der Gro_teil des",
+    (u_int)"Landes liegt jetzt unter", (u_int)"seiner Kontrolle.", (u_int)" ", (u_int)" ",
+    (u_int)"Liu Bei flieht ostw{rts nach Shu. ", (u_int)"Hier erobert er die die Kontrolle ", (u_int)"und verst{rkt seine Truppen. ", (u_int)"Er zieht daraufhin gegen Jing ",
+    (u_int)"und erobert dies ebenfalls. ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Nachdem er seine Position gesichert ", (u_int)"hat, f|hrt  Liu Bei h{ufige Angriffe ", (u_int)"gegen L{nder durch, die von Cao Cao", (u_int)"gehalten werden.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 234 zieht Liu Bei unter ", (u_int)"F|hrung von Zhuge Liang mit ", (u_int)"einer Armee von 100.000 Soldaten ", (u_int)"auf die Ebene von Wu Zhang. ",
+    (u_int)"Cao Cao, unterst|tzt von Sima Yi, ", (u_int)"tritt ihm entgegen. ", (u_int)" ", (u_int)" ",
+    (u_int)"Zwei brilliante Strategen und ", (u_int)"nur ein m}glicher Gewinner. ", (u_int)"Chinas Schicksal h{ngt in der Waage...", (u_int)"EOF"
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 144 B */
 static const u_int bf_gaiyo70[36] = {
     (u_int)"Victorious at the battle of ", (u_int)"Chi Bi, Cao Cao goes on to ", (u_int)"take the major cities of Wu ", (u_int)"and Jian Ye. The majority of ",
@@ -703,7 +1224,35 @@ static const u_int bf_gaiyo5[25] = {
     (u_int)"EOF"
 #endif
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .rodata 180 B */
+static const u_int bf_gaiyo71[45] = {
+    (u_int)"Liu Bei parvient \261 battre les forces", (u_int)"de Sun Quan \261 Yi Ling et \261 ", (u_int)"reprendre Jing. Il poursuit sur", (u_int)"sa lanc\262e pour conqu\262rir tout",
+    (u_int)"le royaume Wu. Il ne reste plus", (u_int)"que deux forces en pr\262sence.", (u_int)" ", (u_int)" ",
+    (u_int)"En 227, Bei lance une offensive", (u_int)"contre le tra\266tre qui a d\262truit", (u_int)"les Han, Cao Cao et le royaume", (u_int)"Wei.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"La brillante strat\262gie", (u_int)"offensive de Zhuge Liang du", (u_int)"royaume Shu est contrecarr\262e", (u_int)"par le plan d\262fensif habile de",
+    (u_int)"Sima Yi du royaume Wei.", (u_int)"Ni l'un ni l'autre ne peuvent", (u_int)"garder l'avantage longtemps.", (u_int)" ",
+    (u_int)"En 234, Liu Bei intervient", (u_int)"pour d\262nouer la situation. Sur ", (u_int)"les conseils de Zhuge Liang,", (u_int)"il entra\266ne ses troupes vers",
+    (u_int)"les plaines de Wu Zhang.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao intervient \261 nouveau", (u_int)"pour arr\264ter l'avance de Liu", (u_int)"Bei. Il se dirige avec Sima Yi", (u_int)"vers Wu Zhang.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Deux arm\262es, deux brillants", (u_int)"strat\263ges, mais une seule issue...", (u_int)"Le destin de la Chine est sur le", (u_int)"le point de se jouer...",
+#elif DW2_REGION == DW2_REGION_DE
+/* .rodata 180 B */
+static const u_int bf_gaiyo71[45] = {
+    (u_int)"Liu Bei besiegt Sun Quans ", (u_int)"Armee bei Yi Ling und erobert", (u_int)"Jing zur|ck. Daraufhin erobert ", (u_int)"er ebenfalls das gesamte Wu.",
+    (u_int)"Jetzt gibt es nur noch zwei ", (u_int)"M{chte im Land. ", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 227 beginnt Bei einen ", (u_int)"Feldzug gegen den Verr{ter, ", (u_int)"der die Han-Dynastie zerst}rt hat,", (u_int)"Cao Cao und seine Wei.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Die brillianten Offensivstrategien von ", (u_int)"Zhuge Liang f|r die Shus werden ", (u_int)"jedoch durch hervorragende defensive ", (u_int)"Planung von Sima Yi f|r die Wei ",
+    (u_int)"gekontert. Keiner kann f|r l{ngere Zeit ", (u_int)"die Oberhand gewinnen.", (u_int)" ", (u_int)" ",
+    (u_int)"Im Jahr 234 versucht Liu Bei,", (u_int)"den Gleichstand zu durchbrechen.", (u_int)"Auf den Rat von Zhuge f|hrt", (u_int)"er seine Truppen auf die",
+    (u_int)"Wu-Zhang-Ebene.", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Cao Cao versucht erneut, ", (u_int)"Liu Beis Vorsto_ zu begegnen.  ", (u_int)"Er begibt sich mit Sima Yi ", (u_int)"nach Wu Zhang.",
+    (u_int)" ", (u_int)" ", (u_int)" ", (u_int)" ",
+    (u_int)"Zwei brilliante Strategen", (u_int)"und nur ein m}glicher ", (u_int)"Gewinner. Chinas Schicksal ", (u_int)"h{ngt in der Waage...",
+#elif DW2_REGION >= DW2_REGION_US
 /* .rodata 180 B */
 static const u_int bf_gaiyo71[45] = {
     (u_int)"Liu Bei manages to defeat the ", (u_int)"forces of Sun Quan at Yi Ling ", (u_int)"and retake Jing. He goes on ", (u_int)"to take all of Wu. Now there ",
@@ -758,7 +1307,11 @@ static const u_int bf_gaiyo71[25] = {
 };
 /* .rodata 8 B */
 static const u_int bf_gaiyo_okuri[] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Suivant", (u_int)"Fin"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Weiter", (u_int)"Ende"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Next", (u_int)"End"
 #else
     (u_int)"\216\237\202\326", (u_int)"\217I\227\271"
@@ -766,7 +1319,11 @@ static const u_int bf_gaiyo_okuri[] = {
 };
 /* .rodata 16 B */
 static const u_int bf_jikan_moji[4] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Temps maximal ", (u_int)" Minutes", (u_int)"'", (u_int)"\""
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"H}chstdauer ", (u_int)" Minuten", (u_int)"'", (u_int)"\""
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Maximum time ", (u_int)" Minutes", (u_int)"'", (u_int)"\""
 #else
     (u_int)"\220\247\214\300\216\236\212\324", (u_int)"\225\252", (u_int)"\201f", (u_int)"\201h"
@@ -774,7 +1331,49 @@ static const u_int bf_jikan_moji[4] = {
 };
 /* .rodata 320 B */
 static const u_int bf_shohai[80] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Zhang Jiao\033FF", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5He Jin\033FF",
+    (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4He Jin\033FF", (u_int)"Conditions de la d\262faite",
+    (u_int)"La d\262faite de \033F5Zhang Jiao\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Dong Zhuo\033FF",
+    (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Yuan Shao\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire",
+    (u_int)"La d\262faite de \033F4Yuan Shao\033FF", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Dong Zhuo\033FF", (u_int)"EOF",
+    (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Yuan Shao\033FF", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Cao Cao\033FF",
+    (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Cao Cao\033FF", (u_int)"Conditions de la d\262faite",
+    (u_int)"La d\262faite de \033F5Yuan Shao\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Cao Cao\033FF",
+    (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Liu Bei\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire",
+    (u_int)"Le retrait de \033F4Liu Bei\033FF de la bataille", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Cao Cao\033FF", (u_int)"EOF",
+    (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Cao Cao\033FF", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Sun Quan\033FF",
+    (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Sun Quan\033FF", (u_int)"Conditions de la d\262faite",
+    (u_int)"La d\262faite de \033F5Cao Cao\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Cao Cao\033FF",
+    (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Sun Quan\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire",
+    (u_int)"La d\262faite de \033F4Sun Quan\033FF", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Cao Cao\033FF", (u_int)"EOF",
+    (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Liu Bei\033FF", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Sun Quan\033FF",
+    (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Sun Quan\033FF", (u_int)"Conditions de la d\262faite",
+    (u_int)"La d\262faite de \033F5Liu Bei\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire", (u_int)"La d\262faite de \033F4Cao Cao\033FF",
+    (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Liu Bei\033FF", (u_int)"EOF", (u_int)"Conditions de la victoire",
+    (u_int)"La d\262faite de \033F4Liu Bei\033FF", (u_int)"Conditions de la d\262faite", (u_int)"La d\262faite de \033F5Cao Cao\033FF", (u_int)"EOF"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Zhang Jiao\033FF", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5He Jin\033FF",
+    (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4He Jin\033FF", (u_int)"Bedingungen f|r Niederlage",
+    (u_int)"Niederlage von \033F5Zhang Jiao\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Dong Zhuo\033FF",
+    (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Yuan Shao\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg",
+    (u_int)"Niederlage von \033F4Yuan Shao\033FF", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Dong Zhuo\033FF", (u_int)"EOF",
+    (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Yuan Shao\033FF", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Cao Cao\033FF",
+    (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Cao Cao\033FF", (u_int)"Bedingungen f|r Niederlage",
+    (u_int)"Niederlage von \033F5Yuan Shao\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Cao Cao\033FF",
+    (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Liu Bei\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg",
+    (u_int)"\033F4Liu Beis\033FF R|ckzug von der Schlacht", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Cao Cao\033FF", (u_int)"EOF",
+    (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Cao Cao\033FF", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Sun Quan\033FF",
+    (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Sun Quan\033FF", (u_int)"Bedingungen f|r Niederlage",
+    (u_int)"Niederlage von \033F5Cao Cao\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Cao Cao\033FF",
+    (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Sun Quan\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg",
+    (u_int)"Niederlage von \033F4Sun Quan\033FF", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Cao Cao\033FF", (u_int)"EOF",
+    (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Liu Bei\033FF", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Sun Quan\033FF",
+    (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Sun Quan\033FF", (u_int)"Bedingungen f|r Niederlage",
+    (u_int)"Niederlage von \033F5Liu Bei\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg", (u_int)"Niederlage von \033F4Cao Cao\033FF",
+    (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Liu Bei\033FF", (u_int)"EOF", (u_int)"Bedingungen f|r Sieg",
+    (u_int)"Niederlage von \033F4Liu Bei\033FF", (u_int)"Bedingungen f|r Niederlage", (u_int)"Niederlage von \033F5Cao Cao\033FF", (u_int)"EOF"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Conditions for Victory", (u_int)"The defeat of \033F4Zhang Jiao\033FF", (u_int)"Conditions for Defeat", (u_int)"The defeat of \033F5He Jin\033FF",
     (u_int)"EOF", (u_int)"Conditions for Victory", (u_int)"The defeat of \033F4He Jin\033FF", (u_int)"Conditions for Defeat",
     (u_int)"The defeat of \033F5Zhang Jiao\033FF", (u_int)"EOF", (u_int)"Conditions for Victory", (u_int)"The defeat of \033F4Dong Zhuo\033FF",
@@ -820,7 +1419,11 @@ static const u_int bf_shohai[80] = {
 };
 /* .rodata 16 B */
 static const u_int bf_moji[4] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Chef", (u_int)"Moral", (u_int)"Troupes", (u_int)"Officiers"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Anf|hrer", (u_int)"Kampfmoral", (u_int)"Truppen", (u_int)"Offiziere"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Leader", (u_int)"Morale", (u_int)"Troops", (u_int)"Officers"
 #else
     (u_int)"\214R\222c\222\267", (u_int)"\216m\213C", (u_int)"\225\272\227\315", (u_int)"\217\212\221\256\225\220\217\253"
@@ -828,7 +1431,13 @@ static const u_int bf_moji[4] = {
 };
 /* .rodata 36 B */
 static const u_int bf_bj_moji[9] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Points", (u_int)"Grade", (u_int)"Gardes", (u_int)"Nombre",
+    (u_int)"Grade", (u_int)"Classe", (u_int)" ", (u_int)"00000",
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Punkte", (u_int)"Rang", (u_int)"Wachen", (u_int)"Anzahl",
+    (u_int)"Rang", (u_int)"Klasse", (u_int)" ", (u_int)"00000",
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Points", (u_int)"Rank", (u_int)"Guards", (u_int)"Number",
     (u_int)"Rank", (u_int)"Class", (u_int)" ", (u_int)"00000",
 #else
@@ -839,7 +1448,13 @@ static const u_int bf_bj_moji[9] = {
 };
 /* .rodata 8 B */
 static const u_int mode_moji[] = {
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"MODE MUSOU", (u_int)" MODE FREE"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)" MUSOU-MODUS", (u_int)"FREIER MODUS"
+#else
     (u_int)"MUSOU MODE", (u_int)" FREE MODE"
+#endif
 };
 /* .sdata 4 B */
 #if DW2_REGION >= DW2_REGION_US
@@ -849,7 +1464,11 @@ static u_int voice_wait[1] = {
 /* .sdata 4 B */
 #endif
 u_int bf_guntai_sonken[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Troupes de Sun Jian"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Armee von Sun Jian"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Sun Jian's Forces"
 #else
     (u_int)"\221\267\214\230\214R"
@@ -857,7 +1476,11 @@ u_int bf_guntai_sonken[1] = {
 };
 /* .sdata 4 B */
 u_int bf_guntai_sonkenC[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Troupes de Sun Jian\033F3"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Armee von Sun Jian\033F3"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Sun Jian's \033F3Forces"
 #else
     (u_int)"\221\267\214\230\033F3\214R"
@@ -873,7 +1496,13 @@ static u_int bf_data_max[2] = {
 };
 /* .sdata 4 B */
 static u_int now_loading_moji[1] = {
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"CHARGEMENT EN COURS"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"LADEVORGANG L[UFT"
+#else
     (u_int)"NOW LOADING"
+#endif
 };
 /* .sdata 4 B */
 static u_int brbuf[1] = {
@@ -896,7 +1525,9 @@ static u_int sonkenPp_str[1] = {
 #endif
 };
 /* .sbss 4 B, size from next symbol */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static u_char sym_counter_351[4] __asm__("counter.351");
+#elif DW2_REGION >= DW2_REGION_US
 static u_char sym_counter_348[4] __asm__("counter.348");
 #else
 static u_char sym_counter_345[4] __asm__("counter.345");

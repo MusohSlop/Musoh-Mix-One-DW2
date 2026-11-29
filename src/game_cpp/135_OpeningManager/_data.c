@@ -1,6 +1,6 @@
-/* Data of 135_OpeningManager.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 135_OpeningManager.cpp (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -104,7 +104,11 @@ u_int sym__16_GLOBAL__N_g_pad_g_nScreenCaptureNum[1] __asm__("_16_GLOBAL_$N$g_pa
 };
 /* .sdata 4 B */
 u_int sym__16_GLOBAL__N_g_pad_g_nScreenHeight[1] __asm__("_16_GLOBAL_$N$g_pad$g_nScreenHeight") = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x00000100
+#else
     0x000001c0
+#endif
 };
 /* .sdata 4 B */
 u_int sym__16_GLOBAL__N_g_pad_g_nWaitCount[1] __asm__("_16_GLOBAL_$N$g_pad$g_nWaitCount") = {
@@ -174,7 +178,46 @@ u_int sym__16_GLOBAL__N_g_pad_nSceneTime[1] __asm__("_16_GLOBAL_$N$g_pad$nSceneT
 u_int sym__16_GLOBAL__N_g_pad_nSceneWeather[1] __asm__("_16_GLOBAL_$N$g_pad$nSceneWeather") = {
     0
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e7bc8 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7bc8[7] = "FINE)\n";
+/* 0x3e7bd0 .sdata 8 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7bd0[8] = "CLOUD)\n";
+/* 0x3e7bd8 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7bd8[7] = "RAIN)\n";
+/* 0x3e7be0 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7be0[7] = "SNOW)\n";
+/* 0x3e7be8 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7be8[7] = "POINT\n";
+/* 0x3e7bf0 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7bf0[7] = "ORTHO\n";
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e79e8 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e79e8[7] = "FINE)\n";
+/* 0x3e79f0 .sdata 8 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e79f0[8] = "CLOUD)\n";
+/* 0x3e79f8 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e79f8[7] = "RAIN)\n";
+/* 0x3e7a00 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7a00[7] = "SNOW)\n";
+/* 0x3e7a08 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7a08[7] = "POINT\n";
+/* 0x3e7a10 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7a10[7] = "ORTHO\n";
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e6430 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6430[7] = "FINE)\n";
+/* 0x3e6438 .sdata 8 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6438[8] = "CLOUD)\n";
+/* 0x3e6440 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6440[7] = "RAIN)\n";
+/* 0x3e6448 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6448[7] = "SNOW)\n";
+/* 0x3e6450 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6450[7] = "POINT\n";
+/* 0x3e6458 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6458[7] = "ORTHO\n";
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3e2a70 .sdata 7 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 char anon_3e2a70[7] = "FINE)\n";
 /* 0x3e2a78 .sdata 8 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */

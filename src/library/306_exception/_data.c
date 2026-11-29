@@ -1,12 +1,18 @@
-/* Data of 306_exception.cc (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 306_exception.cc (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+ *   _GLOBAL_$F$terminate__Fv+0xc: pointer 0x3e5100 into anonymous .gcc_except_table
+#elif DW2_REGION == DW2_REGION_DE
+ *   _GLOBAL_$F$terminate__Fv+0xc: pointer 0x3e4f00 into anonymous .gcc_except_table
+#elif DW2_REGION >= DW2_REGION_EU
+ *   _GLOBAL_$F$terminate__Fv+0xc: pointer 0x3e3900 into anonymous .gcc_except_table
+#elif DW2_REGION >= DW2_REGION_US
  *   _GLOBAL_$F$terminate__Fv+0xc: pointer 0x3e0000 into anonymous .gcc_except_table
 #else
  *   _GLOBAL_$F$terminate__Fv+0xc: pointer 0x3b9b00 into anonymous .gcc_except_table
@@ -51,7 +57,13 @@ static u_int __unexpected_func[] = {
 };
 /* .data 924 B, size from next symbol */
 u_int sym__GLOBAL__F_terminate__Fv[231] __asm__("_GLOBAL_$F$terminate__Fv") = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    0x00000018, 0x00000000, 0x00686501, 0x003e5100,
+#elif DW2_REGION == DW2_REGION_DE
+    0x00000018, 0x00000000, 0x00686501, 0x003e4f00,
+#elif DW2_REGION >= DW2_REGION_EU
+    0x00000018, 0x00000000, 0x00686501, 0x003e3900,
+#elif DW2_REGION >= DW2_REGION_US
     0x00000018, 0x00000000, 0x00686501, 0x003e0000,
 #else
     0x00000018, 0x00000000, 0x00686501, 0x003b9b00,

@@ -1,6 +1,6 @@
-/* Data of 049_item.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 049_item.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -25,11 +25,19 @@ static u_int gItemData[75];
 static u_int gItemData[72];
 #endif
 static u_int pgItemModelData[1];
+#if DW2_REGION == DW2_REGION_FR
+static u_char gItemBuf[63520];
+#else
 static u_char gItemBuf[63536];
+#endif
 
 /* .data 12 B */
 static u_int gItemResultTime[3] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x000005dc, 0x000005dc, 0x000001f4
+#else
     0x00000708, 0x00000708, 0x00000258
+#endif
 };
 #if DW2_REGION >= DW2_REGION_US
 /* .data 300 B */
@@ -66,5 +74,10 @@ static u_int gItemData[72] = {
 static u_int pgItemModelData[1] = {
     0
 };
+#if DW2_REGION == DW2_REGION_FR
+/* .bss 63520 B, size from next symbol */
+static u_char gItemBuf[63520];
+#else
 /* .bss 63536 B, size from next symbol */
 static u_char gItemBuf[63536];
+#endif

@@ -1,6 +1,7 @@
-/* Data of 055_weapon.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 055_weapon.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -136,6 +137,33 @@ static u_int gOriginalWeaponID[28] = {
 };
 /* .data 400 B */
 static u_int weapon_mdl_sec[100] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x00003f94, 0x00000007, 0x00000000, 0x00000000,
+    0x00003f9b, 0x0000000b, 0x00000000, 0x00000000,
+    0x00003fa6, 0x00000007, 0x00000000, 0x00000000,
+    0x00003fad, 0x00000006, 0x00000000, 0x00000000,
+    0x00003fb3, 0x00000009, 0x00000000, 0x00000000,
+    0x00003fbc, 0x0000000a, 0x00000000, 0x00000000,
+    0x00003fc6, 0x00000004, 0x00000000, 0x00000000,
+    0x00003fca, 0x00000006, 0x00000000, 0x00000000,
+    0x00003fd0, 0x00000004, 0x00000000, 0x00000000,
+    0x00003fd4, 0x00000003, 0x00000000, 0x00000000,
+    0x00003fd7, 0x00000004, 0x00000000, 0x00000000,
+    0x00003fdb, 0x00000006, 0x00000000, 0x00000000,
+    0x00003fe1, 0x00000009, 0x00000000, 0x00000000,
+    0x00003fea, 0x00000006, 0x00000000, 0x00000000,
+    0x00003ff0, 0x00000005, 0x00000000, 0x00000000,
+    0x00003ff5, 0x0000000a, 0x00000000, 0x00000000,
+    0x00003fff, 0x00000003, 0x00000000, 0x00000000,
+    0x00004002, 0x00000005, 0x00000000, 0x00000000,
+    0x00004007, 0x00000005, 0x00000000, 0x00000000,
+    0x0000400c, 0x00000006, 0x00000000, 0x00000000,
+    0x00004012, 0x00000005, 0x00000000, 0x00000000,
+    0x00004017, 0x00000007, 0x00000000, 0x00000000,
+    0x0000401e, 0x00000009, 0x00000000, 0x00000000,
+    0x00004027, 0x00000006, 0x00000000, 0x00000000,
+    0x0000402d, 0x00000002
+#else
     0x00004735, 0x00000007, 0x00000000, 0x00000000,
     0x0000473c, 0x0000000b, 0x00000000, 0x00000000,
     0x00004747, 0x00000007, 0x00000000, 0x00000000,
@@ -161,14 +189,23 @@ static u_int weapon_mdl_sec[100] = {
     0x000047bf, 0x00000009, 0x00000000, 0x00000000,
     0x000047c8, 0x00000006, 0x00000000, 0x00000000,
     0x000047ce, 0x00000002
+#endif
 };
 /* .data 16 B */
 static u_int weapon_tim[4] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x00003f6a, 0x00000021
+#else
     0x0000470b, 0x00000021
+#endif
 };
 /* .data 16 B */
 static u_int locus_tim[4] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x00003f8b, 0x00000009
+#else
     0x0000472c, 0x00000009
+#endif
 };
 /* .data 800 B */
 u_int gModelWeapon[200] = {

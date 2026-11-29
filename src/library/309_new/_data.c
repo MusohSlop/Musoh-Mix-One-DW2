@@ -1,6 +1,6 @@
-/* Data of 309_new.cc (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 309_new.cc (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -45,7 +45,40 @@ const u_int sym__vt_9bad_alloc[6] __asm__("_vt$9bad_alloc") = {
     0x00000000, (u_int)what__C9bad_alloc
 };
 /* __ti9bad_alloc (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e46a0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e46a0[] = "bad_alloc";
+/* 0x3e46b0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e46b0[] = "bad_alloc";
+/* 0x3e46c0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e46c0[] = "bad_alloc";
+/* 0x3e46d0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e46d0[] = "bad_alloc";
+/* 0x3e46e0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e46e0[] = "bad_alloc";
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e44d0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e44d0[] = "bad_alloc";
+/* 0x3e44e0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e44e0[] = "bad_alloc";
+/* 0x3e44f0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e44f0[] = "bad_alloc";
+/* 0x3e4500 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e4500[] = "bad_alloc";
+/* 0x3e4510 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e4510[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e2ee0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e2ee0[] = "bad_alloc";
+/* 0x3e2ef0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e2ef0[] = "bad_alloc";
+/* 0x3e2f00 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e2f00[] = "bad_alloc";
+/* 0x3e2f10 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e2f10[] = "bad_alloc";
+/* 0x3e2f20 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e2f20[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3df5a0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3df5a0[] = "bad_alloc";
 /* 0x3df5b0 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */

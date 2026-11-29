@@ -1,6 +1,6 @@
-/* Data of 149_EulerClothObj.h (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 149_EulerClothObj.h (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -20,7 +20,16 @@ const u_int sym__vt_17CEulerInteraction[6] __asm__("_vt$17CEulerInteraction") = 
 /* __ti23CEulerGlobalInteraction (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti14CEulerClothObj (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
 /* __ti28CEulerFixedNormalInteraction (.bss, 12 B): emitted by the compiler (C++ type_info node or exception frame table) */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e1938 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e1938[] = "bad_alloc";
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e1768 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e1768[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e0178 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e0178[] = "bad_alloc";
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3dc838 .rodata 10 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3dc838[] = "bad_alloc";
 #else

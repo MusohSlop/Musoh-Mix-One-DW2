@@ -24,5 +24,29 @@
    "size": 4,
    "section": ".sdata"
   }
+ ],
+ "anonymous_eu": [
+  {
+   "symbol": "anon_3e6350",
+   "address": "0x3e6350",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_fr": [
+  {
+   "symbol": "anon_3e7ae8",
+   "address": "0x3e7ae8",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_de": [
+  {
+   "symbol": "anon_3e7908",
+   "address": "0x3e7908",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

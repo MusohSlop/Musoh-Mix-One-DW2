@@ -1,6 +1,6 @@
-/* Data of 001_ccoai8hO.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 001_ccoai8hO.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -45,7 +45,16 @@ extern u_int __main_reference[1];
 
 /* .data 40 B */
 static u_int frame_table[10] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)sym__GLOBAL__F_terminate__Fv, 0x003cc614, 0x003cc65c, 0x003cc6ac,
+    0x003cc6f4, (u_int)sym__GLOBAL__F____9type_info, (u_int)sym__GLOBAL__F_before__C9type_infoRC9type_info, (u_int)sym__GLOBAL__F___default_terminate,
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)sym__GLOBAL__F_terminate__Fv, 0x003cc514, 0x003cc55c, 0x003cc5ac,
+    0x003cc5f4, (u_int)sym__GLOBAL__F____9type_info, (u_int)sym__GLOBAL__F_before__C9type_infoRC9type_info, (u_int)sym__GLOBAL__F___default_terminate,
+#elif DW2_REGION >= DW2_REGION_EU
+    (u_int)sym__GLOBAL__F_terminate__Fv, 0x003cc2d4, 0x003cc31c, 0x003cc36c,
+    0x003cc3b4, (u_int)sym__GLOBAL__F____9type_info, (u_int)sym__GLOBAL__F_before__C9type_infoRC9type_info, (u_int)sym__GLOBAL__F___default_terminate,
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)sym__GLOBAL__F_terminate__Fv, 0x003c89d4, 0x003c8a1c, 0x003c8a6c,
     0x003c8ab4, (u_int)sym__GLOBAL__F____9type_info, (u_int)sym__GLOBAL__F_before__C9type_infoRC9type_info, (u_int)sym__GLOBAL__F___default_terminate,
 #else

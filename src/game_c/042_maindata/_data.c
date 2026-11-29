@@ -1,11 +1,29 @@
-/* Data of 042_maindata.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 042_maindata.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   pc_first_status+0x48: pointer to static DMesPktFont of 076_demomess.c (+0xaf8)
+ */
+
+extern u_char sym__10CBaseScene_m_clothArray[] __asm__("_10CBaseScene$m_clothArray");
+#elif DW2_REGION == DW2_REGION_DE
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   pc_first_status+0x48: pointer to static SMStgPkt of 074_stopmess.c (+0xf8)
+ */
+
+extern u_char sym__10CBaseScene_m_clothArray[] __asm__("_10CBaseScene$m_clothArray");
+#elif DW2_REGION >= DW2_REGION_EU
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   pc_first_status+0x48: pointer to static _free_buffer of 370_sifrpc.c (+0x1c8)
+ */
+
+extern u_char sym__10CBaseScene_m_clothArray[] __asm__("_10CBaseScene$m_clothArray");
+#elif DW2_REGION >= DW2_REGION_US
 extern u_char sym__10CBaseScene_m_stageArray[] __asm__("_10CBaseScene$m_stageArray");
 #else
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
@@ -38,7 +56,73 @@ u_int stage_file_name[8] = {
 };
 /* .data 1024 B */
 u_int chara_name[256] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Zhao Yun", (u_int)"Guan Yu", (u_int)"Zhang Fei", (u_int)"Xiahou Dun",
+    (u_int)"Dian Wei", (u_int)"Xu Zhu", (u_int)"Zhou Yu", (u_int)"Lu Xun",
+    (u_int)"Taishi Ci", (u_int)"Diao Chan", (u_int)"Zhuge Liang", (u_int)"Cao Cao",
+    (u_int)"Lu Bu", (u_int)"Sun Shang Xiang", (u_int)"Liu Bei", (u_int)"Sun Jian",
+    (u_int)"Sun Quan", (u_int)"Dong Zhuo", (u_int)"Yuan Shao", (u_int)"Ma Chao",
+    (u_int)"Huang Zhong", (u_int)"Xiahou Yuan", (u_int)"Zhang Liao", (u_int)"Sima Yi",
+    (u_int)"Lu Meng", (u_int)"Gan Ning", (u_int)"Jiang Wei", (u_int)"Zhang Jiao",
+    (u_int)"Cao Ren", (u_int)"Cheng Pu", (u_int)"Huang Gai", (u_int)"Han Dang",
+    (u_int)"Zhang Bao", (u_int)"Zhang Liang", (u_int)"Zhang Man Cheng", (u_int)"Bo Zhang",
+    (u_int)"Cao Hong", (u_int)"Yan Liang", (u_int)"Wen Chou", (u_int)"Zhang He",
+    (u_int)"Gongsun Zan", (u_int)"Hua Xiong", (u_int)"Xu Rong", (u_int)"Gao Shun",
+    (u_int)"Li Ru", (u_int)"Li Jue", (u_int)"Jia Xu", (u_int)"Guo Si",
+    (u_int)"Hu Zhen", (u_int)"Xu Huang", (u_int)"Yu Jin", (u_int)"Chun Yuqiong",
+    (u_int)"Yue Jin", (u_int)"Li Dian", (u_int)"Xiahou En", (u_int)"Cheng Yu",
+    (u_int)"Xun You", (u_int)"Zhou Tai", (u_int)"Ling Tong", (u_int)"Xu Sheng",
+    (u_int)"Ding Feng", (u_int)"Pang De", (u_int)"Huang Quan", (u_int)"Guan Xing",
+    (u_int)"Zhang Bao", (u_int)"Shamoke", (u_int)"Deng Ai", (u_int)"Zhong Hui",
+    (u_int)"Wei Yan", (u_int)"Ma Dai", (u_int)"Guan Suo", (u_int)"Yuan Tan",
+    (u_int)"Yuan Xi", (u_int)"Yuan Shang", (u_int)"Ju Shou", (u_int)"Gao Lan",
+    (u_int)"Zhao Cen", (u_int)"Niou Fu", (u_int)"Fan Chou", (u_int)"Wang Fang",
+    (u_int)"Li Meng", (u_int)"He Jin", (u_int)"Zhu Jun", (u_int)"Lu Zhi",
+    (u_int)"Huangfu Song", (u_int)"Zhang Chao", (u_int)"Liu Yan", (u_int)"Zou Jing",
+    (u_int)"Cheng Yuanzhi", (u_int)"Deng Mao", (u_int)"Guan Hai", (u_int)"Pei Yuan Shao",
+    (u_int)"He Yi", (u_int)"Yan Zheng", (u_int)"Gao Sheng", (u_int)"Liu Yan",
+    (u_int)"Song Xian", (u_int)"Wei Xu", (u_int)"Shi Huan", (u_int)"Lu Wei Kuang",
+    (u_int)"Xun Chen", (u_int)"Han Meng", (u_int)"Han Xun", (u_int)"Zhou Cang",
+    (u_int)"Guan Ping", (u_int)"Sun Qian", (u_int)"Mi Zhu", (u_int)"Mi Fang",
+    (u_int)"Liu Feng", (u_int)"Chen Dao", (u_int)"Liao Hua", (u_int)"Liu Qi",
+    (u_int)"Cao Pi", (u_int)"Cao Zhang", (u_int)"Zhu Huan", (u_int)"Zhu Ran",
+    (u_int)"Jiang Qin", (u_int)"Dong Xi", (u_int)"Pan Zhang", (u_int)"Yan Yan",
+    (u_int)"Wu Lan", (u_int)"Lei Tong", (u_int)"Zhang Ji", (u_int)"",
+    (u_int)"", (u_int)"Capit. catapulte", (u_int)"Capit. Garde Porte", (u_int)"Garde du corps",
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Zhao Yun", (u_int)"Guan Yu", (u_int)"Zhang Fei", (u_int)"Xiahou Dun",
+    (u_int)"Dian Wei", (u_int)"Xu Zhu", (u_int)"Zhou Yu", (u_int)"Lu Xun",
+    (u_int)"Taishi Ci", (u_int)"Diao Chan", (u_int)"Zhuge Liang", (u_int)"Cao Cao",
+    (u_int)"Lu Bu", (u_int)"Sun Shang Xiang", (u_int)"Liu Bei", (u_int)"Sun Jian",
+    (u_int)"Sun Quan", (u_int)"Dong Zhuo", (u_int)"Yuan Shao", (u_int)"Ma Chao",
+    (u_int)"Huang Zhong", (u_int)"Xiahou Yuan", (u_int)"Zhang Liao", (u_int)"Sima Yi",
+    (u_int)"Lu Meng", (u_int)"Gan Ning", (u_int)"Jiang Wei", (u_int)"Zhang Jiao",
+    (u_int)"Cao Ren", (u_int)"Cheng Pu", (u_int)"Huang Gai", (u_int)"Han Dang",
+    (u_int)"Zhang Bao", (u_int)"Zhang Liang", (u_int)"Zhang Man Cheng", (u_int)"Bo Zhang",
+    (u_int)"Cao Hong", (u_int)"Yan Liang", (u_int)"Wen Chou", (u_int)"Zhang He",
+    (u_int)"Gongsun Zan", (u_int)"Hua Xiong", (u_int)"Xu Rong", (u_int)"Gao Shun",
+    (u_int)"Li Ru", (u_int)"Li Jue", (u_int)"Jia Xu", (u_int)"Guo Si",
+    (u_int)"Hu Zhen", (u_int)"Xu Huang", (u_int)"Yu Jin", (u_int)"Chun Yuqiong",
+    (u_int)"Yue Jin", (u_int)"Li Dian", (u_int)"Xiahou En", (u_int)"Cheng Yu",
+    (u_int)"Xun You", (u_int)"Zhou Tai", (u_int)"Ling Tong", (u_int)"Xu Sheng",
+    (u_int)"Ding Feng", (u_int)"Pang De", (u_int)"Huang Quan", (u_int)"Guan Xing",
+    (u_int)"Zhang Bao", (u_int)"Shamoke", (u_int)"Deng Ai", (u_int)"Zhong Hui",
+    (u_int)"Wei Yan", (u_int)"Ma Dai", (u_int)"Guan Suo", (u_int)"Yuan Tan",
+    (u_int)"Yuan Xi", (u_int)"Yuan Shang", (u_int)"Ju Shou", (u_int)"Gao Lan",
+    (u_int)"Zhao Cen", (u_int)"Niou Fu", (u_int)"Fan Chou", (u_int)"Wang Fang",
+    (u_int)"Li Meng", (u_int)"He Jin", (u_int)"Zhu Jun", (u_int)"Lu Zhi",
+    (u_int)"Huangfu Song", (u_int)"Zhang Chao", (u_int)"Liu Yan", (u_int)"Zou Jing",
+    (u_int)"Cheng Yuanzhi", (u_int)"Deng Mao", (u_int)"Guan Hai", (u_int)"Pei Yuan Shao",
+    (u_int)"He Yi", (u_int)"Yan Zheng", (u_int)"Gao Sheng", (u_int)"Liu Yan",
+    (u_int)"Song Xian", (u_int)"Wei Xu", (u_int)"Shi Huan", (u_int)"Lu Wei Kuang",
+    (u_int)"Xun Chen", (u_int)"Han Meng", (u_int)"Han Xun", (u_int)"Zhou Cang",
+    (u_int)"Guan Ping", (u_int)"Sun Qian", (u_int)"Mi Zhu", (u_int)"Mi Fang",
+    (u_int)"Liu Feng", (u_int)"Chen Dao", (u_int)"Liao Hua", (u_int)"Liu Qi",
+    (u_int)"Cao Pi", (u_int)"Cao Zhang", (u_int)"Zhu Huan", (u_int)"Zhu Ran",
+    (u_int)"Jiang Qin", (u_int)"Dong Xi", (u_int)"Pan Zhang", (u_int)"Yan Yan",
+    (u_int)"Wu Lan", (u_int)"Lei Tong", (u_int)"Zhang Ji", (u_int)"",
+    (u_int)"", (u_int)"Katapultf|hrer", (u_int)"Torhauptmann", (u_int)"Leibw{chter",
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Zhao Yun", (u_int)"Guan Yu", (u_int)"Zhang Fei", (u_int)"Xiahou Dun",
     (u_int)"Dian Wei", (u_int)"Xu Zhu", (u_int)"Zhou Yu", (u_int)"Lu Xun",
     (u_int)"Taishi Ci", (u_int)"Diao Chan", (u_int)"Zhuge Liang", (u_int)"Cao Cao",
@@ -123,7 +207,21 @@ u_int chara_name[256] = {
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Priv\262", (u_int)"Caporal", (u_int)"Sergent", (u_int)"Major",
+    (u_int)"Capitaine", (u_int)"Garde", (u_int)"Capitaine de la garde", (u_int)"Femme garde",
+    (u_int)"Femme capitaine", (u_int)"Archer 1", (u_int)"Capit. archer 1", (u_int)"Archer 2",
+    (u_int)"Capit. archer 2", (u_int)"Arbal\262trier 1", (u_int)"Capit. arbal\262trier 1", (u_int)"Arbal\262trier 2",
+    (u_int)"Garde de la porte", (u_int)"Soldat", (u_int)"Capitaine", (u_int)"G\262n\262ral",
+    (u_int)"Archer 1", (u_int)"Capit. archer 1", (u_int)"Femme archer 1", (u_int)"Femme capit. archer 1",
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Gefreiter", (u_int)"Obergefreiter", (u_int)"Feldwebel", (u_int)"Major",
+    (u_int)"Hauptmann", (u_int)"Wachsoldat", (u_int)"Wachenf|hrer", (u_int)"Wachsoldatin",
+    (u_int)"Wachf|hrerin", (u_int)"Bogensch|tze", (u_int)"Erster Bogensch|tze", (u_int)"Bogensch|tze",
+    (u_int)"Erster Bogensch|tze", (u_int)"Armbrustsch|tze", (u_int)"Erster Armbrustsch|tze", (u_int)"Arbalester",
+    (u_int)"Torwache", (u_int)"Soldat", (u_int)"Hauptmann", (u_int)"General",
+    (u_int)"Bogensch|tze", (u_int)"Erster Bogensch|tze", (u_int)"Bogensch|tzin", (u_int)"Erste Bogensch|tzin",
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Private", (u_int)"Corporal", (u_int)"Sergeant", (u_int)"Major",
     (u_int)"Captain", (u_int)"Guard", (u_int)"Guard Captain", (u_int)"Lady Guard",
     (u_int)"Lady Captain", (u_int)"Bowman", (u_int)"First Bow", (u_int)"Archer",
@@ -149,7 +247,23 @@ u_int chara_name[256] = {
 };
 /* .data 100 B */
 u_int point_name[25] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Porte Nord", (u_int)"Porte Ouest", (u_int)"Porte Sud", (u_int)"Porte du Vent",
+    (u_int)"Porte de l'Eclair", (u_int)"Passe de la Porte de Fer", (u_int)"Passe de Fan Shui", (u_int)"Passe de Hu Lao",
+    (u_int)"Forteresse de Qinglong", (u_int)"Forteresse de Baihu", (u_int)"Forteresse de Zhuque", (u_int)"Forteresse de Xuanwu",
+    (u_int)"Porte de la forteresse de Yan Jin", (u_int)"Porte ext\262rieure de Wu Chao", (u_int)"Forteresse de Wu Chao", (u_int)"Forteresse centrale",
+    (u_int)"He Fei, Porte Ouest ext\262rieure", (u_int)"He Fei, Porte Sud ext\262rieure", (u_int)"He Fei, Porte Ouest int\262rieure", (u_int)"He Fei, Pote Sud int\262rieure",
+    (u_int)"Wu Zhang, Forteresse Ouest", (u_int)"Wu Zhang, Forteresse est", (u_int)"Wu Zhang, Porte Ouest", (u_int)"Wu Zhang, Porte Est",
+    (u_int)"Porte du Dragon"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Nordtor", (u_int)"Westtor", (u_int)"S|dtor", (u_int)"Windtor",
+    (u_int)"Blitztor", (u_int)"Eisentorpass", (u_int)"Fan-Shui-Tor", (u_int)"Hu-Lao-Tor",
+    (u_int)"Qinglong-Festung", (u_int)"Baihu-Festung", (u_int)"Zhuque-Festung", (u_int)"Xuanwu-Festung",
+    (u_int)"Yan-Jin-Festungstor", (u_int)"Wu-Chao-Au_entor", (u_int)"Wu Chao-Festung", (u_int)"Zentrale Festung",
+    (u_int)"He Fei, [u_eres Westtor", (u_int)"He Fei, [u_eres S|dttor", (u_int)"He Fei, Inneres Westtor", (u_int)"He Fei, Inneres S|dttor",
+    (u_int)"Wu Zhang, Westliche Festung", (u_int)"Wu Zhang, ]stliche Festung", (u_int)"Wu Zhang, Westtor", (u_int)"Wu Zhang, Osttor",
+    (u_int)"Drachentor"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"North Gate", (u_int)"West Gate", (u_int)"South Gate", (u_int)"Wind Gate",
     (u_int)"Lightning Gate", (u_int)"Iron Gate Pass", (u_int)"Fan Shui Gate", (u_int)"Hu Lao Gate",
     (u_int)"Qinglong Stronghold", (u_int)"Baihu Stronghold", (u_int)"Zhuque Stronghold", (u_int)"Xuanwu Stronghold",
@@ -204,7 +318,33 @@ static u_char general_rank[47] = {
 };
 /* .data 188 B */
 u_int general_name[47] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Grand", (u_int)"Seigneur", (u_int)"Cavalier", (u_int)"Chars",
+    (u_int)"Environs", (u_int)"1er Est", (u_int)"1er Sud", (u_int)"1er Ouest",
+    (u_int)"1er Nord", (u_int)"2\263me Est", (u_int)"2\263me Sud", (u_int)"2\263me Ouest",
+    (u_int)"2\263me Nord", (u_int)"3\263me Est", (u_int)"3\263me Sud", (u_int)"3\263me Ouest",
+    (u_int)"3\263me Nord", (u_int)"4\263me Est", (u_int)"4\263me Sud", (u_int)"4\263me Ouest",
+    (u_int)"4\263me Nord", (u_int)"Gauche", (u_int)"Droite", (u_int)"Avant",
+    (u_int)"Arri\263re", (u_int)"1er Elites", (u_int)"2\263me Elites", (u_int)"3\263me Elites",
+    (u_int)"4\263me Elites", (u_int)"1er Lanciers", (u_int)"2\263me Lanciers", (u_int)"3\263me Lanciers",
+    (u_int)"4\263me Lanciers", (u_int)"1er Cavalerie", (u_int)"2\263me Cavalerie", (u_int)"3\263me Cavalerie",
+    (u_int)"4\263me Cavalerie", (u_int)"1er Piquiers", (u_int)"2\263me Piquiers", (u_int)"3\263me Piquiers",
+    (u_int)"4\263me Piquiers", (u_int)"1er Infanterie", (u_int)"2\263me Infanterie", (u_int)"3\263me Infanterie",
+    (u_int)"4\263me Infanterie", (u_int)"Sous", (u_int)""
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Obergeneral", (u_int)"F|rst", (u_int)"Ritter", (u_int)"Streitwagen",
+    (u_int)"Vorhut", (u_int)"1. Ost", (u_int)"1. S|d", (u_int)"1. West",
+    (u_int)"1. Nord", (u_int)"2. Ost", (u_int)"2. S|d", (u_int)"2. West",
+    (u_int)"2. Nord", (u_int)"3. Ost", (u_int)"3. S|d", (u_int)"3. West",
+    (u_int)"3. Nord", (u_int)"4. Ost", (u_int)"4. S|d", (u_int)"4. West",
+    (u_int)"4. Nord", (u_int)"Links", (u_int)"Rechts", (u_int)"Vorderseite",
+    (u_int)"R|ckseite", (u_int)"1. Elite", (u_int)"2. Elite", (u_int)"3. Elite",
+    (u_int)"4. Elite", (u_int)"1. Lanzen", (u_int)"2. Lanzen", (u_int)"3. Lanzen",
+    (u_int)"4. Lanzen", (u_int)"1. Kavallerie", (u_int)"2. Kavallerie", (u_int)"3. Kavallerie",
+    (u_int)"4. Kavallerie", (u_int)"1. Speer", (u_int)"2. Speer", (u_int)"3. Speer",
+    (u_int)"4. Speer", (u_int)"1. Infanterie", (u_int)"2. Infanterie", (u_int)"3. Infanterie",
+    (u_int)"4. Infanterie", (u_int)"Untergeneral", (u_int)""
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Grand", (u_int)"Lord", (u_int)"Knight", (u_int)"Chariot",
     (u_int)"Perimeter", (u_int)"1st East", (u_int)"1st South", (u_int)"1st West",
     (u_int)"1st North", (u_int)"2nd East", (u_int)"2nd South", (u_int)"2nd West",
@@ -234,7 +374,11 @@ u_int general_name[47] = {
 };
 /* .data 16 B */
 u_int mem_lev_skill_name[4] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"Fantassin", (u_int)"Combattants", (u_int)"Guerriers", (u_int)"Elite"
+#elif DW2_REGION == DW2_REGION_DE
+    (u_int)"Soldaten", (u_int)"K{mpfer", (u_int)"Krieger", (u_int)"Elite"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"Peon", (u_int)"Fighters", (u_int)"Warriors", (u_int)"Elite"
 #else
     (u_int)"\216G\225\272", (u_int)"\213\255\216\322", (u_int)"\222B\220l", (u_int)"\217C\227\205"
@@ -265,7 +409,9 @@ u_int maindata[4008] = {
 };
 /* .sdata 4 B */
 u_int general_char[1] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    (u_int)"G\262n\262ral"
+#elif DW2_REGION >= DW2_REGION_US
     (u_int)"General"
 #else
     (u_int)"\217\253\214R"

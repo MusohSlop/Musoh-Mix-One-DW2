@@ -35,5 +35,47 @@
    "size": 4,
    "section": ".sdata"
   }
+ ],
+ "anonymous_eu": [
+  {
+   "symbol": "anon_3dd3d0",
+   "address": "0x3dd3d0",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e6270",
+   "address": "0x3e6270",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_fr": [
+  {
+   "symbol": "anon_3deb90",
+   "address": "0x3deb90",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e7a08",
+   "address": "0x3e7a08",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_de": [
+  {
+   "symbol": "anon_3de9c0",
+   "address": "0x3de9c0",
+   "size": 10,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e7828",
+   "address": "0x3e7828",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

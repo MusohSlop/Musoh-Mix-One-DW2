@@ -60,5 +60,83 @@
    "size": 4,
    "section": ".sdata"
   }
+ ],
+ "anonymous_eu": [
+  {
+   "symbol": "anon_3e0148",
+   "address": "0x3e0148",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e6488",
+   "address": "0x3e6488",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3e6490",
+   "address": "0x3e6490",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3e6498",
+   "address": "0x3e6498",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_fr": [
+  {
+   "symbol": "anon_3e1908",
+   "address": "0x3e1908",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e7c20",
+   "address": "0x3e7c20",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3e7c28",
+   "address": "0x3e7c28",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3e7c30",
+   "address": "0x3e7c30",
+   "size": 4,
+   "section": ".sdata"
+  }
+ ],
+ "anonymous_de": [
+  {
+   "symbol": "anon_3e1738",
+   "address": "0x3e1738",
+   "size": 19,
+   "section": ".rodata"
+  },
+  {
+   "symbol": "anon_3e7a40",
+   "address": "0x3e7a40",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3e7a48",
+   "address": "0x3e7a48",
+   "size": 5,
+   "section": ".sdata"
+  },
+  {
+   "symbol": "anon_3e7a50",
+   "address": "0x3e7a50",
+   "size": 4,
+   "section": ".sdata"
+  }
  ]
 }

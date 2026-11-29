@@ -1,6 +1,6 @@
-/* Data of 017_minimap.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 017_minimap.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -28,7 +28,37 @@ static u_int mini_map_data[8] = {
 };
 /* .data 144 B */
 static u_int map_file_sec[36] = {
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+    0x0000ec58, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec5f, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec66, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec6d, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec74, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec7b, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec82, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec89, 0x00000007, 0x00000000, 0x00000000,
+    0x0000ec90, 0x00000007
+#elif DW2_REGION == DW2_REGION_DE
+    0x0000eb70, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eb77, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eb7e, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eb85, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eb8c, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eb93, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eb9a, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eba1, 0x00000007, 0x00000000, 0x00000000,
+    0x0000eba8, 0x00000007
+#elif DW2_REGION >= DW2_REGION_EU
+    0x0000dd2c, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd33, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd3a, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd41, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd48, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd4f, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd56, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd5d, 0x00000007, 0x00000000, 0x00000000,
+    0x0000dd64, 0x00000007
+#elif DW2_REGION >= DW2_REGION_US
     0x0000e4cd, 0x00000007, 0x00000000, 0x00000000,
     0x0000e4d4, 0x00000007, 0x00000000, 0x00000000,
     0x0000e4db, 0x00000007, 0x00000000, 0x00000000,

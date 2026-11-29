@@ -1,12 +1,18 @@
-/* Data of 011_light.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 011_light.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+ *   gLocalLightColor+0x10: pointer to static group_buff of 017_minimap.c (+0x6b40)
+#elif DW2_REGION == DW2_REGION_DE
+ *   gLocalLightColor+0x10: pointer to static group_buff of 017_minimap.c (+0x6d40)
+#elif DW2_REGION >= DW2_REGION_EU
+ *   gLocalLightColor+0x10: pointer to static group_buff of 017_minimap.c (+0x82c0)
+#elif DW2_REGION >= DW2_REGION_US
  *   gLocalLightColor+0x10: pointer to static group_buff of 017_minimap.c (+0xbcc0)
 #else
  *   gLocalLightColor+0x10: pointer to static gArrowBuf of 041_arrow.c (+0xab0)

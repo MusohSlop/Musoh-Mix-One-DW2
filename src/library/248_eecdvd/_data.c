@@ -1,6 +1,7 @@
-/* Data of 248_eecdvd.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 248_eecdvd.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
+#include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
@@ -52,7 +53,11 @@ static u_char _rs_data[48];
 
 /* .data 16 B */
 static u_int __ps2_libinfo__[4] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x49497350, 0x6362696c, 0x20647664, 0x30333531
+#else
     0x49497350, 0x6362696c, 0x20647664, 0x30313531
+#endif
 };
 /* .data 4 B */
 u_int CD_debug[1] = {

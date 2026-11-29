@@ -1,12 +1,18 @@
-/* Data of 029_effect.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 029_effect.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+ *   SHEET_TAG+0xc: pointer to static group_buff of 017_minimap.c (+0x14ed2)
+#elif DW2_REGION == DW2_REGION_DE
+ *   SHEET_TAG+0xc: pointer to static group_buff of 017_minimap.c (+0x150d2)
+#elif DW2_REGION >= DW2_REGION_EU
+ *   SHEET_TAG+0xc: pointer to static group_buff of 017_minimap.c (+0x16652)
+#elif DW2_REGION >= DW2_REGION_US
  *   SHEET_TAG+0xc: pointer to static player_buff of 017_minimap.c (+0x62)
 #else
  *   SHEET_TAG+0xc: pointer to static kc of 044_kanji.c (+0xb5a2)
@@ -86,11 +92,19 @@ u_int aREGSET_TAG[4] = {
 /* maxv.213 (.data, 16 B): function-local static, defined by its function source */
 /* .data 16 B */
 static u_int sym_minv_337[4] __asm__("minv.337") = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x44d80000, 0x44f00000, 0x00000000, 0x42800000
+#else
     0x44d80000, 0x44f20000, 0x00000000, 0x42800000
+#endif
 };
 /* .data 16 B */
 static u_int sym_maxv_338[4] __asm__("maxv.338") = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x45140000, 0x45080000, 0x00000000, 0x463b8000
+#else
     0x45140000, 0x45070000, 0x00000000, 0x463b8000
+#endif
 };
 /* .data 48 B */
 u_int EffDimxReg[12] = {

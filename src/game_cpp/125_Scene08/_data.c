@@ -1,6 +1,6 @@
-/* Data of 125_Scene08.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 125_Scene08.cpp (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -17,9 +17,15 @@ static u_char _nHitCnt[8];
 
 /* .data 48 B */
 static u_int _pnHitFrameCut1[12] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x00000008, 0x0000000b, 0x0000000d, 0x0000000e,
+    0x0000000f, 0x00000010, 0x00000013, 0x00000015,
+    0x00000018, 0x00000019, 0x0000001c, 0x00000053
+#else
     0x00000009, 0x0000000f, 0x00000010, 0x00000011,
     0x00000013, 0x00000014, 0x00000017, 0x00000019,
     0x0000001d, 0x0000001f, 0x00000022, 0x00000064
+#endif
 };
 /* .data 48 B */
 static u_int _pnHitSoldierCut1[12] = {
@@ -29,7 +35,11 @@ static u_int _pnHitSoldierCut1[12] = {
 };
 /* .data 12 B */
 static u_int _pnHitFrameCut2[3] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x00000009, 0x00000026, 0x00000071
+#else
     0x0000000b, 0x0000002e, 0x00000088
+#endif
 };
 /* .data 12 B */
 static u_int _pnHitSoldierCut2[3] = {
@@ -42,7 +52,11 @@ static u_int _pnHitArray[6] = {
 };
 /* .sdata 8 B */
 static u_int _pnHitFrameCut3[2] = {
+#if DW2_REGION >= DW2_REGION_EU
+    0x00000014, 0x00000051
+#else
     0x00000018, 0x00000061
+#endif
 };
 /* .sdata 8 B */
 static u_int _pnHitSoldierCut3[2] = {
@@ -50,7 +64,16 @@ static u_int _pnHitSoldierCut3[2] = {
 };
 /* .sbss 8 B, size from next symbol */
 static u_char _nHitCnt[8];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e7b48 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7b48[5] = "\200\200\200\177";
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e7968 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7968[5] = "\200\200\200\177";
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e63b0 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e63b0[5] = "\200\200\200\177";
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3e29f0 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 char anon_3e29f0[5] = "\200\200\200\177";
 #else

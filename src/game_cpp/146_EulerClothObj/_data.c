@@ -1,6 +1,6 @@
-/* Data of 146_EulerClothObj.cpp (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 146_EulerClothObj.cpp (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -60,7 +60,34 @@ const u_int sym__vt_14CEulerClothObj[16] __asm__("_vt$14CEulerClothObj") = {
 u_int sym__23CEulerGlobalInteraction_s_bUseWorldWind[1] __asm__("_23CEulerGlobalInteraction$s_bUseWorldWind") = {
     0
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* 0x3e1908 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e1908[] = "16CCollisionObject";
+/* 0x3e7c20 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7c20[5] = "\200\200\200\177";
+/* 0x3e7c28 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7c28[5] = "\200\200\200\177";
+/* 0x3e7c30 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e7c30[1] = { 0x7f808080 };
+#elif DW2_REGION == DW2_REGION_DE
+/* 0x3e1738 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e1738[] = "16CCollisionObject";
+/* 0x3e7a40 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7a40[5] = "\200\200\200\177";
+/* 0x3e7a48 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e7a48[5] = "\200\200\200\177";
+/* 0x3e7a50 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e7a50[1] = { 0x7f808080 };
+#elif DW2_REGION >= DW2_REGION_EU
+/* 0x3e0148 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+const char anon_3e0148[] = "16CCollisionObject";
+/* 0x3e6488 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6488[5] = "\200\200\200\177";
+/* 0x3e6490 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+char anon_3e6490[5] = "\200\200\200\177";
+/* 0x3e6498 .sdata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+u_int anon_3e6498[1] = { 0x7f808080 };
+#elif DW2_REGION >= DW2_REGION_US
 /* 0x3dc808 .rodata 19 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3dc808[] = "16CCollisionObject";
 /* 0x3e2ac8 .sdata 5 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */

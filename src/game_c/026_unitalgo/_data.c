@@ -1,11 +1,32 @@
-/* Data of 026_unitalgo.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 026_unitalgo.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
 
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   battle_percentage+0x6c: pointer to static DMesPktFont of 076_demomess.c (+0xe40)
+ */
+
+extern u_char OptionScreenAdjustInput[];
+extern u_char sym__10CBaseScene_m_clothArray[] __asm__("_10CBaseScene$m_clothArray");
+#elif DW2_REGION == DW2_REGION_DE
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   battle_percentage+0x6c: pointer to static SMStgPkt of 074_stopmess.c (+0x440)
+ */
+
+extern u_char OptionScreenAdjustInput[];
+extern u_char sym__10CBaseScene_m_clothArray[] __asm__("_10CBaseScene$m_clothArray");
+#elif DW2_REGION >= DW2_REGION_EU
+/* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
+ *   battle_percentage+0x6c: pointer to static _free_buffer of 370_sifrpc.c (+0x510)
+ */
+
+extern u_char OptionScreenAdjustLoop[];
+extern u_char sym__10CBaseScene_m_clothArray[] __asm__("_10CBaseScene$m_clothArray");
+#elif DW2_REGION >= DW2_REGION_US
 extern u_char MakeFixOpeningInfo[];
 extern u_char sym__10CBaseScene_m_stageArray[] __asm__("_10CBaseScene$m_stageArray");
 #else

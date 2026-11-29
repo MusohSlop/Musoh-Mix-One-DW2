@@ -1,6 +1,6 @@
-/* Data of 072_mainknj.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 072_mainknj.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -12,7 +12,11 @@ static u_int MKNJ_NamePoint[4];
 static u_int MKNJ_HPTexInfo[32];
 static u_int MKNJ_NameDisp[1];
 static u_char MKNJ_Tex[1024];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+static u_char MKNJ_NamePkt[187264];
+#elif DW2_REGION == DW2_REGION_DE
+static u_char MKNJ_NamePkt[193536];
+#elif DW2_REGION >= DW2_REGION_US
 static u_char MKNJ_NamePkt[149632];
 #else
 static u_char MKNJ_NamePkt[61824];
@@ -79,7 +83,13 @@ static u_int MKNJ_NameDisp[1] = {
 };
 /* .bss 1024 B, size from next symbol */
 static u_char MKNJ_Tex[1024];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION == DW2_REGION_FR
+/* .bss 187264 B, size from next symbol */
+static u_char MKNJ_NamePkt[187264];
+#elif DW2_REGION == DW2_REGION_DE
+/* .bss 193536 B, size from next symbol */
+static u_char MKNJ_NamePkt[193536];
+#elif DW2_REGION >= DW2_REGION_US
 /* .bss 149632 B, size from next symbol */
 static u_char MKNJ_NamePkt[149632];
 #else

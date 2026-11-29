@@ -1,6 +1,6 @@
-/* Data of 044_kanji.c (Japan and US), drafted by tools/data_units.py: raw byte-exact definitions.
+/* Data of 044_kanji.c (all five regions), drafted by tools/data_regions.py: raw byte-exact definitions.
  * Pointer words are symbol references; replace the raw arrays with typed definitions
- * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region jp|us. */
+ * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
@@ -11,14 +11,20 @@ extern u_int VGT_TAG[4];
 extern u_int grd_rgb[48];
 extern u_int seat_rgb[48];
 static u_int seat_rgb2[48];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static u_int mojixy[342];
+static u_int sym_abcd_432[32] __asm__("abcd.432");
+#elif DW2_REGION >= DW2_REGION_US
 static u_int mojixy[288];
 static u_int sym_abcd_426[32] __asm__("abcd.426");
 #else
 static u_int sym_abcd_444[32] __asm__("abcd.444");
 #endif
 static u_char KanjiFont[4];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static u_char kc[425776];
+static u_char tmpno[512];
+#elif DW2_REGION >= DW2_REGION_US
 static u_char kc[231856];
 static u_char tmpno[512];
 #else
@@ -79,7 +85,97 @@ static u_int seat_rgb2[48] = {
     0x00000000, 0x00000080, 0x00000000, 0x00000080,
     0x00000080, 0x00000080, 0x00000080, 0x00000080
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* .data 1368 B */
+static u_int mojixy[342] = {
+    0x00000000, 0x00000000, 0x0000000a, 0x00000018,
+    0x00000000, 0x00000005, 0x00000030, 0x00000000,
+    0x0000000b, 0x00000048, 0x00000000, 0x00000014,
+    0x00000060, 0x00000000, 0x00000012, 0x00000078,
+    0x00000000, 0x00000015, 0x00000090, 0x00000000,
+    0x00000016, 0x000000a8, 0x00000000, 0x00000006,
+    0x000000c0, 0x00000000, 0x00000008, 0x000000d8,
+    0x00000000, 0x00000009, 0x00000000, 0x00000020,
+    0x00000012, 0x00000018, 0x00000020, 0x00000015,
+    0x00000030, 0x00000020, 0x00000005, 0x00000048,
+    0x00000020, 0x00000016, 0x00000060, 0x00000020,
+    0x00000005, 0x00000078, 0x00000020, 0x00000015,
+    0x00000090, 0x00000020, 0x00000016, 0x000000a8,
+    0x00000020, 0x00000016, 0x000000c0, 0x00000020,
+    0x00000016, 0x000000d8, 0x00000020, 0x00000016,
+    0x00000000, 0x00000040, 0x00000016, 0x00000018,
+    0x00000040, 0x00000016, 0x00000030, 0x00000040,
+    0x00000016, 0x00000048, 0x00000040, 0x00000016,
+    0x00000060, 0x00000040, 0x00000016, 0x00000078,
+    0x00000040, 0x00000016, 0x00000090, 0x00000040,
+    0x00000005, 0x000000a8, 0x00000040, 0x00000005,
+    0x000000c0, 0x00000040, 0x00000011, 0x000000d8,
+    0x00000040, 0x00000015, 0x00000000, 0x00000060,
+    0x00000012, 0x00000018, 0x00000060, 0x00000011,
+    0x00000030, 0x00000060, 0x00000016, 0x00000048,
+    0x00000060, 0x00000015, 0x00000060, 0x00000060,
+    0x00000012, 0x00000078, 0x00000060, 0x00000013,
+    0x00000090, 0x00000060, 0x00000013, 0x000000a8,
+    0x00000060, 0x00000010, 0x000000c0, 0x00000060,
+    0x0000000f, 0x000000d8, 0x00000060, 0x00000014,
+    0x00000000, 0x00000080, 0x00000012, 0x00000018,
+    0x00000080, 0x00000006, 0x00000030, 0x00000080,
+    0x0000000b, 0x00000048, 0x00000080, 0x00000012,
+    0x00000060, 0x00000080, 0x0000000f, 0x00000078,
+    0x00000080, 0x00000014, 0x00000090, 0x00000080,
+    0x00000012, 0x000000a8, 0x00000080, 0x00000014,
+    0x000000c0, 0x00000080, 0x00000011, 0x000000d8,
+    0x00000080, 0x00000015, 0x00000000, 0x000000a0,
+    0x00000012, 0x00000018, 0x000000a0, 0x00000011,
+    0x00000030, 0x000000a0, 0x00000011, 0x00000048,
+    0x000000a0, 0x00000012, 0x00000060, 0x000000a0,
+    0x00000014, 0x00000078, 0x000000a0, 0x00000016,
+    0x00000090, 0x000000a0, 0x00000013, 0x000000a8,
+    0x000000a0, 0x00000013, 0x000000c0, 0x000000a0,
+    0x00000010, 0x000000d8, 0x000000a0, 0x00000015,
+    0x00000000, 0x000000c0, 0x00000013, 0x00000018,
+    0x000000c0, 0x00000014, 0x00000030, 0x000000c0,
+    0x00000012, 0x00000048, 0x000000c0, 0x00000010,
+    0x00000060, 0x000000c0, 0x0000000a, 0x00000078,
+    0x000000c0, 0x00000011, 0x00000090, 0x000000c0,
+    0x00000010, 0x000000a8, 0x000000c0, 0x0000000f,
+    0x000000c0, 0x000000c0, 0x00000010, 0x000000d8,
+    0x000000c0, 0x0000000f, 0x00000000, 0x000000e0,
+    0x0000000a, 0x00000018, 0x000000e0, 0x00000010,
+    0x00000030, 0x000000e0, 0x00000010, 0x00000048,
+    0x000000e0, 0x00000006, 0x00000060, 0x000000e0,
+    0x00000009, 0x00000078, 0x000000e0, 0x00000010,
+    0x00000090, 0x000000e0, 0x00000005, 0x000000a8,
+    0x000000e0, 0x00000014, 0x000000c0, 0x000000e0,
+    0x0000000f, 0x000000d8, 0x000000e0, 0x00000011,
+    0x00000100, 0x00000000, 0x0000000f, 0x00000118,
+    0x00000000, 0x00000010, 0x00000130, 0x00000000,
+    0x0000000a, 0x00000148, 0x00000000, 0x0000000f,
+    0x00000160, 0x00000000, 0x0000000b, 0x00000178,
+    0x00000000, 0x0000000f, 0x00000190, 0x00000000,
+    0x00000011, 0x000001a8, 0x00000000, 0x00000016,
+    0x000001c0, 0x00000000, 0x00000010, 0x000001d8,
+    0x00000000, 0x00000010, 0x00000100, 0x00000020,
+    0x0000000e, 0x00000118, 0x00000020, 0x00000010,
+    0x00000130, 0x00000020, 0x0000000f, 0x00000148,
+    0x00000020, 0x00000011, 0x00000160, 0x00000020,
+    0x00000010, 0x00000178, 0x00000020, 0x0000000f,
+    0x00000190, 0x00000020, 0x0000000f, 0x000001a8,
+    0x00000020, 0x0000000f, 0x000001c0, 0x00000020,
+    0x0000000f, 0x000001d8, 0x00000020, 0x00000009,
+    0x00000100, 0x00000040, 0x0000000a, 0x00000118,
+    0x00000040, 0x0000000f, 0x00000130, 0x00000040,
+    0x0000000f, 0x00000148, 0x00000040, 0x00000011,
+    0x00000160, 0x00000040, 0x0000000f, 0x00000178,
+    0x00000040, 0x00000010, 0x00000190, 0x00000040,
+    0x00000014, 0x000001a8, 0x00000040, 0x00000016,
+    0x000001c0, 0x00000040, 0x00000016, 0x000001d8,
+    0x00000040, 0x00000016, 0x00000100, 0x00000060,
+    0x00000016, 0x00000118, 0x00000060, 0x00000016,
+    0x00000130, 0x00000060, 0x00000013, 0x00000148,
+    0x00000060, 0x00000010
+};
+#elif DW2_REGION >= DW2_REGION_US
 /* .data 1152 B */
 static u_int mojixy[288] = {
     0x00000000, 0x00000000, 0x0000000a, 0x00000018,
@@ -157,7 +253,9 @@ static u_int mojixy[288] = {
 };
 #endif
 /* .data 128 B */
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+static u_int sym_abcd_432[32] __asm__("abcd.432") = {
+#elif DW2_REGION >= DW2_REGION_US
 static u_int sym_abcd_426[32] __asm__("abcd.426") = {
 #else
 static u_int sym_abcd_444[32] __asm__("abcd.444") = {
@@ -169,14 +267,21 @@ static u_int sym_abcd_444[32] __asm__("abcd.444") = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000001
 };
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* msk.439 (.data, 64 B): function-local static, defined by its function source */
+#elif DW2_REGION >= DW2_REGION_US
 /* msk.433 (.data, 64 B): function-local static, defined by its function source */
 #else
 /* msk.451 (.data, 64 B): function-local static, defined by its function source */
 #endif
 /* .sbss 4 B, size from next symbol */
 static u_char KanjiFont[4];
-#if DW2_REGION >= DW2_REGION_US
+#if DW2_REGION >= DW2_REGION_EU
+/* .bss 425776 B, size from next symbol */
+static u_char kc[425776];
+/* .bss 512 B, size from next symbol */
+static u_char tmpno[512];
+#elif DW2_REGION >= DW2_REGION_US
 /* .bss 231856 B, size from next symbol */
 static u_char kc[231856];
 /* .bss 512 B, size from next symbol */
