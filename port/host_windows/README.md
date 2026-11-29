@@ -50,9 +50,9 @@ appear there.
 
 `dw2.ini` beside the program holds them (it is written with the defaults at the first start); the function keys
 change them while the game runs and save them. An environment variable overrides the file. The game's own
-option screen has the last four as well: Options > GAME OPTIONS shows RESOLUTION, FRAME RATE, SCREEN MODE and
-VSYNC under DIFFICULTY, changed with left and right like the rows around them, and DEFAULT there puts them back
-(resolution `auto`, 60, a window, no vsync).
+option screen has them as well (all but the renderer): Options > GAME OPTIONS shows RESOLUTION, FRAME RATE, SCREEN
+MODE, VSYNC and ASPECT RATIO under DIFFICULTY, changed with left and right like the rows around them, and DEFAULT
+there puts them back (resolution `auto`, 60, a window, no vsync, 4:3).
 
 | `dw2.ini` | Variable | Values |
 |---|---|---|
@@ -60,6 +60,7 @@ VSYNC under DIFFICULTY, changed with left and right like the rows around them, a
 | `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
 | `fps` | `DW2_FPS` | `30`, `60` (default) or `120` pictures a second. The game always runs its 60 ticks; 120 adds a picture between two ticks (Vulkan renderer) and wants a display of 120 Hz |
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
+| `aspect` | `DW2_ASPECT` | `4:3` (default, the PS2's), `16:9` or `21:9` (Vulkan renderer): the picture has more columns on each side and the game shows more of the scene there. Nothing is stretched: the battle HUD moves out to the corners, other 2D stays in the middle 4:3, and a 4:3 background picture has black beside it |
 | `window` | `DW2_WINDOW` | `window` (default). `fullscreen`: the whole screen for the game alone when the GPU driver gives it (else the driver decides how it is shown); the game leaves the screen while another program is in front. `borderless`: a window without a frame over the whole screen, which stays a window of the desktop |
 
 The Vulkan renderer needs a GPU with Vulkan 1.3. Without one, or with `DW2_GDI=1`, the software GS draws and the

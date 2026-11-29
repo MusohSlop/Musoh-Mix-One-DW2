@@ -38,6 +38,13 @@ dw2_host_api *dw2_host;
 __thread unsigned char dw2_thread_block_storage[DW2_HOST_TLS_BYTES] __attribute__((aligned(16)));
 #endif
 
+/* The columns a wide picture has on each side of the game's 640 (the GPU renderer at 16:9 or 21:9; 0 otherwise).
+   The game's view is made as wide (004_view/SetView.c). */
+int dw2_pc_wide(void)
+{
+    return dw2_host && dw2_host->version >= 5 && dw2_host->gpu ? dw2_host->gpu->option(DW2_OPT_WIDE) : 0;
+}
+
 static unsigned int pad_bit(const char *s, int n)
 {
     static const char *names[16] = { "select", "l3", "r3", "start", "up", "right", "down", "left",

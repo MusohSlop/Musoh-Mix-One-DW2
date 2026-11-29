@@ -497,6 +497,33 @@ attract demo battle. What came up on the way:
   jumps a line up and down from tick to tick. Seen: the crystals at x5 show the logo behind them as sharp as it is
   outside, 59.9 pictures a second; six consecutive pictures differ steadily.
 
+* *Wide pictures, 2026-11-29* (16:9 and 21:9; section 6.3's aspect, without its mesh path).
+  * **Targets** (`vk.c`): a target's image has `pad` more columns of the GS's pixels on each side (107 for 16:9,
+    240 for 21:9: 854 and 1120 columns at the 4:3 picture's pixel shape). Every coordinate of the GPU API stays
+    the GS's: draws, reads, writes and screen copies add the pad, the window shows the whole image in its shape.
+    A scissor at the target's own edge is the wide picture's edge for draws marked `DW2_GPU_WIDE`.
+  * **Game** (PC guards): the projection does not change, so nothing is squeezed. What decides what is drawn at
+    all is as wide as the picture: the clip and camera volumes of `SetView`, the far-plane corners and the view
+    volume of the stage clipper (`037_stageclp`: `calc_wview_clip_corner` and its inline copy,
+    `make_stage_clip_matrix`). `dw2_pc_wide()` (`services.c`) gives the columns.
+  * **GS** (`gs_gpu.h` `g_emit`): the scene (what is depth tested behind the nearest depth, or not flat) is drawn
+    over the whole width. Flat pieces in front of everything (text, menus) stay inside the 640, where the PS2's
+    screen edge hides what waits beside it. An untextured flat piece over the whole 640 (a clear, a fade, an
+    event's bars, a menu's gradients) is drawn over the whole width. A background picture (the large opaque flat
+    pictures a tick starts with) keeps its 4:3 shape in the middle, with black beside it (Daniel, 2026-11-29: no
+    stretching, no cropping). The battle HUD moves to the corners: its groups are drawn from packets of their own
+    (`GdPlPkt`, `GdEnPkt`, `GdMrPkt`, `KCntPkt`, the minimap's buffers), which VIF1 takes by reference, so
+    `g_source` knows them by address and shifts each by the pad to its side.
+  * **Setting**: `aspect=4:3|16:9|21:9` (`DW2_ASPECT`), and the ASPECT RATIO row on GAME OPTIONS (the rows of
+    `pc_option_rows.h` are now a table by page; a page's labels have glyphs only while it is up, and gstatus gets
+    back what it held under a row when the page goes).
+  * Seen on screenshots (US image): the attract demo's battle at 16:9 and 21:9 (stage, units and sky to both
+    edges, HUD in the corners, messages in the middle, event bars over the whole width), the title and the mode
+    menu (4:3 with black beside), the option pages. PS2 bytes: 124 functions of `004_view/SetView`,
+    `037_stageclp` and `047_option` match in the five regions (125 in eu, fr, de). Not checked: other stages,
+    events with their own cameras, the software renderer under a wide setting (it shows the 4:3 middle), unit
+    name tags near the picture's edges, the item and time displays (they stay in the middle).
+
 Open: the attract opening
 needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
 interpreted (speed); sound envelopes and reverb; flipped sprites

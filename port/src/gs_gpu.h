@@ -54,6 +54,8 @@ typedef struct gstate {                    /* everything two primitives must sha
     int fail;                              /* the alpha test's fail action when it still writes something (1-3) */
     int skip, iip, fst;
     int thalf;                             /* a screen copy sampled in a field drawn half a line lower (gpu_vertex) */
+    int wide;                              /* in a wide picture: drawn over its whole width (g_emit) */
+    int hud;                               /* a piece of the HUD of the left (-1) or right (1) side (g_source) */
     s32 ofx, ofy;
     float zscale;
     u32 zmax;
@@ -87,6 +89,11 @@ static int g_nrun[2], g_nraw[2], g_side, g_over[2], g_gpu_frame[2];
 static gref *g_refs[2];
 static int g_nref[2], g_ref = -1;
 static struct { int on, id, x, y, w, h; long long due; } g_pend;
+static int g_wide;                         /* wide pictures: columns the host's targets have on each side (DW2_OPT_WIDE) */
+static int g_hud;                          /* the side the block being drawn from belongs to: -1 left, 1 right */
+static int g_bg = 1;                       /* (wide) the tick has drawn nothing but its background so far (g_emit) */
+static int g_bg_drawn;                     /* ... and pieces of one (the black beside it is drawn) */
+static int disp_rows(void);
 static unsigned int g_stats[8];            /* draws, readbacks, uploads, decodes, partial decodes, in-between pictures,
                                               pairings dropped */
 
@@ -97,7 +104,7 @@ static void g_flush(void)
         return;
     __builtin_memset(&d, 0, sizeof d);
     d.target = gb_st.target; d.ztarget = gb_st.ztarget; d.texture = gb_st.texture;
-    d.flags = gb_st.flags; d.blend = gb_st.blend; d.depth = gb_st.depth; d.wmask = gb_st.wmask;
+    d.flags = gb_st.flags | (gb_st.wide ? DW2_GPU_WIDE : 0); d.blend = gb_st.blend; d.depth = gb_st.depth; d.wmask = gb_st.wmask;
     __builtin_memcpy(d.sc, gb_st.sc, sizeof d.sc);
     d.aref = gb_st.aref; d.fogcol = gb_st.fogcol;
     __builtin_memcpy(d.clamp, gb_st.clamp, sizeof d.clamp);
@@ -587,6 +594,7 @@ static void g_state_build(ctx *c, u64 attr)
     n.ofy = (s32)bits(c->xyoffset, 32, 16);
     fb_half[(fbp >> 5) & 511] = (n.ofy & 15) >= 8;
     n.thalf = 0;
+    n.hud = g_hud;
     if (g_ymul == 2 && (n.ofy & 15) >= 8) {
         n.ofy -= 8;                         /* the field's half line: every picture is whole here */
         n.thalf = fromfb;
@@ -596,9 +604,81 @@ static void g_state_build(ctx *c, u64 attr)
 
 /* ---------------------------------------------------------------- primitives */
 
+static int g_ic_src;                       /* the target the in-between picture's (ID_IC) is the copy of */
+#define GT_W(id) ((id) < GT_N ? gt[id].w : gt[g_ic_src].w)
+#define GT_H(id) ((id) < GT_N ? gt[id].h : gt[g_ic_src].h)
+
+/* (wide) black in the columns beside a background picture, before its first piece */
+static void g_bg_bars(const gstate *st, float z)
+{
+    gstate bs = *st;
+    dw2_gpu_vertex *b;
+    float w = (float)GT_W(bs.target), h = (float)GT_H(bs.target);
+    int k;
+    bs.texture = -1; bs.texkey = 0; bs.flags = 0; bs.fail = 0; bs.blend = 0; bs.wide = 1;
+    bs.sc[0] = 0; bs.sc[1] = 0; bs.sc[2] = (int)w - 1; bs.sc[3] = (int)h - 1;
+    if (gb_n && (gb_n + 12 > GB_MAX || __builtin_memcmp(&gb_st, &bs, sizeof bs)))
+        g_flush();
+    if (!gb_n)
+        gb_st = bs;
+    b = gb_v + gb_n;
+    for (k = 0; k < 12; k++) {
+        static const u8 cx[6] = { 0, 1, 0, 1, 1, 0 }, cy[6] = { 0, 0, 1, 0, 1, 1 };
+        int right = k >= 6, c = k % 6;
+        b[k].x = right ? (cx[c] ? w + (float)g_wide : w) : (cx[c] ? 0.0f : -(float)g_wide);
+        b[k].y = cy[c] ? h : 0.0f;
+        b[k].z = z;
+        b[k].rgba = 0x80000000u;
+        b[k].s = b[k].t = 0.0f; b[k].q = 1.0f; b[k].f = 0.0f;
+    }
+    gb_n += 12;
+}
+
 static void g_emit(const gstate *st, int type, const graw *q)
 {
     dw2_gpu_vertex *o;
+    gstate ws;
+    int stretch = 0;
+    float shift = 0.0f;
+    if (g_wide && st->target >= 0) {
+        /* A wide picture has columns left and right of the game's 640. Everything keeps its place and its
+           shape. The scene simply goes on there (the game's view is as wide: SetView): what is tested against
+           the depth buffer behind the nearest depth, and what is not flat. A flat piece drawn over everything
+           (the HUD, text, the menus) stays inside the 640, as on the PS2, where the screen's edge hides what
+           waits beside it. One without a texture that spans the whole 640 (a clear, a fade, the bars of an
+           event) is meant for the whole screen and is drawn over the whole width.
+
+           A background picture is 4:3 and stays as it is in the middle, with black in the columns beside it.
+           A background is what a tick starts with: the large opaque flat pictures before anything else. (What
+           is drawn after it over the whole width, a menu's colour gradients, covers the black.) */
+        int n = type == 6 ? 2 : 3, k, flat = 1, full, scene;
+        float w = (float)GT_W(st->target), lo = q[0].v.x, hi = q[0].v.x, y0 = q[0].v.y, y1 = q[0].v.y;
+        for (k = 1; k < n; k++) {
+            if (q[k].v.x < lo) lo = q[k].v.x;
+            if (q[k].v.x > hi) hi = q[k].v.x;
+            if (q[k].v.y < y0) y0 = q[k].v.y;
+            if (q[k].v.y > y1) y1 = q[k].v.y;
+            if (q[k].v.z != q[0].v.z) flat = 0;
+        }
+        full = flat && lo <= 0.5f && hi >= w - 0.5f;
+        scene = !flat || ((st->depth & 4) && (st->depth & 3) >= 2 && q[0].v.z < 0.9999f);
+        stretch = full && !(st->flags & DW2_GPU_TME);
+        if (g_bg && flat && !scene && (st->flags & DW2_GPU_TME) && !(st->blend >> 16 & 1) && hi - lo >= 100.0f &&
+            (y1 - y0) * (float)g_ymul >= 100.0f) {
+            if (!g_bg_drawn)
+                g_bg_bars(st, q[0].v.z);
+            g_bg_drawn = 1;
+        } else if (!stretch) {
+            g_bg = 0;                       /* something else: the background is done */
+        }
+        ws = *st;
+        ws.wide = stretch || scene;
+        if (st->hud && flat && !scene && !stretch) {
+            shift = (float)(st->hud * g_wide);          /* to its corner of the wide picture */
+            ws.wide = 1;
+        }
+        st = &ws;
+    }
     if (gb_n && (gb_n + 6 > GB_MAX || __builtin_memcmp(&gb_st, st, sizeof *st)))
         g_flush();
     if (!gb_n)
@@ -625,6 +705,17 @@ static void g_emit(const gstate *st, int type, const graw *q)
         if (!st->iip)
             o[0].rgba = o[1].rgba = o[2].rgba;
         gb_n += 3;
+    }
+    if (shift != 0.0f) {
+        int n = type == 6 ? 6 : 3, k;
+        for (k = 0; k < n; k++)
+            o[k].x += shift;
+    }
+    if (stretch) {
+        int n = type == 6 ? 6 : 3, k;
+        float w = (float)GT_W(st->target);
+        for (k = 0; k < n; k++)
+            o[k].x = o[k].x * (w + 2.0f * (float)g_wide) / w - (float)g_wide;
     }
     dw2_gs_stats[0]++;
 }
@@ -658,8 +749,40 @@ static void g_run_push(const graw *v)
 }
 
 /* what VU1 draws from here on is drawn from the data at this address (0: from the frame's own packets) */
+/* The battle HUD in a wide picture. Its groups are drawn from packets of their own (the game's globals below,
+   which VIF1 takes by reference, so g_source sees their addresses): each belongs to a corner of the screen and
+   moves out with it, by the columns the picture has more on that side. Sizes: the US image's. */
+extern char GdPlPkt[] __attribute__((weak)), GdEnPkt[] __attribute__((weak)), GdMrPkt[] __attribute__((weak)),
+            KCntPkt[] __attribute__((weak)), map_buff[] __attribute__((weak)), map_u_buff[] __attribute__((weak)),
+            map_u_buff4[] __attribute__((weak)), group_buff[] __attribute__((weak)), pgroup_buff[] __attribute__((weak)),
+            focus_buff[] __attribute__((weak)), unit_buff[] __attribute__((weak)), player_buff[] __attribute__((weak)),
+            player_buff_child[] __attribute__((weak)), compass[] __attribute__((weak));
+
+static int g_hud_side(u32 addr)
+{
+    static const struct { char *at; u32 size; int side; } hud[] = {
+        { GdPlPkt, 14784, -1 },            /* the player's gauge and name: bottom left */
+        { GdEnPkt, 22496, -1 },            /* the enemy officer's: top left */
+        { GdMrPkt, 1344, 1 },              /* morale: top right */
+        { KCntPkt, 9600, 1 },              /* the K.O. count: bottom right */
+        { map_buff, 57408, 1 }, { map_u_buff, 6208, 1 }, { map_u_buff4, 7232, 1 }, { group_buff, 106080, 1 },
+        { pgroup_buff, 400, 1 }, { focus_buff, 9984, 1 }, { unit_buff, 67392, 1 }, { player_buff, 400, 1 },
+        { player_buff_child, 1664, 1 }, { compass, 288, 1 },      /* the map: right */
+    };
+    unsigned int i;
+    for (i = 0; i < sizeof hud / sizeof hud[0]; i++)
+        if (hud[i].at && addr - (u32)hud[i].at < hud[i].size)
+            return hud[i].side;
+    return 0;
+}
+
 static void g_source(u32 addr, u32 qwc)
 {
+    int side = addr ? g_hud_side(addr) : 0;
+    if (side != g_hud) {
+        g_hud = side;
+        g_dirty = 1;
+    }
     if (!addr || g_nref[g_side] >= REF_MAX) {
         g_ref = -1;
         return;
@@ -1146,6 +1269,9 @@ static void g_replay(int ti)
     }
     if (tint < 0)
         tint = getenv("DW2_BETWEENTINT") != 0;
+    g_bg = 1;                               /* (the same pieces are the background again) */
+    g_bg_drawn = 0;
+    g_ic_src = ti;
     __builtin_memset(mv_head, 0xff, MV_W * MV_W * sizeof(int));
     __builtin_memset(ch, 0xff, CH_N * sizeof *ch);
     __builtin_memset(fused, 0, RUN_MAX);
@@ -1562,6 +1688,9 @@ static int gpu_frame(int done_fbp)
             dw2_log("gs gpu: ", tl);
         }
     }
+    g_wide = gpu_on && dw2_host->version >= 5 ? gpu->option(DW2_OPT_WIDE) : 0;   /* (the host changes it when it shows) */
+    g_bg = 1;
+    g_bg_drawn = 0;
     return shown;
 }
 

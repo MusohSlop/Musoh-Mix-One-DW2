@@ -58,11 +58,11 @@
 #endif
 #define OC_FRAME_SIZE (OC_PACKETS * 0x90)   /* one KPuts packet frame: 0x1a820 in Japan and the US */
 /* The message lists at 0x38eec (+ OC_GROW): ids 0-95 are the images of oid, 96 the selected row's shadow, and
-   97 + n the text omenu[n]. The PC build has more of them, for the rows it adds to the GAME OPTIONS page
-   (port/include/pc_option_rows.h: texts 77 to 94), so there the message pool behind the lists and everything
+   97 + n the text omenu[n]. The PC build has more of them, for the rows it adds to the pages
+   (port/include/pc_option_rows.h: texts 77 to 158), so there the message pool behind the lists and everything
    after it lie OC_LIST_GROW bytes further on: OC_OFS adds that from the pool's offset on. */
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-#define OC_LISTS      192
+#define OC_LISTS      256
 #define OC_LIST_GROW  ((OC_LISTS - 173) * 8)
 #undef OC_OFS
 #if DW2_REGION >= DW2_REGION_EU

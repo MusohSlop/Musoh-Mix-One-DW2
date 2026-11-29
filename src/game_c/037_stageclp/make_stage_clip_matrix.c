@@ -25,7 +25,12 @@ void make_stage_clip_matrix(void)
     height = 2040.0f;
     setScreenClipMatrix(SCRNCLIP2, 2043.0f, height, PROJECTION, gResH / 640.0f, gResV / 480.0f,
                         2048.0f, 2048.0f, 1.0f, 65000.0f, 64.0f, Far_plus + 6000.0f);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    /* PC: the view volume of a wide picture (16:9, 21:9) is wider by its columns on each side */
+    setViewVolumeClipMatrix(clip, 317.0f + (float)dw2_pc_wide(), DW2_CLIP_HH, PROJECTION, 64.0f, Far_plus + 5000.0f);
+#else
     setViewVolumeClipMatrix(clip, 317.0f, DW2_CLIP_HH, PROJECTION, 64.0f, Far_plus + 5000.0f);
+#endif
     sceVu0MulMatrix(GsWCMATRIX1, clip, GsWVMATRIX);
     setViewVolumeClipMatrix(clip, 2043.0f, height, PROJECTION, 64.0f, Far_plus + 6000.0f);
     sceVu0MulMatrix(GsWCMATRIX2, clip, GsWVMATRIX);

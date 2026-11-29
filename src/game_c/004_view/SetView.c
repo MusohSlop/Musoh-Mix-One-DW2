@@ -1,4 +1,5 @@
 #include "region.h"
+#include "platform.h"
 #if DW2_REGION >= DW2_REGION_EU
 #define DW2_CLIP_H 276.0f
 #else
@@ -95,7 +96,16 @@ void SetView(void)
     clip_height = DW2_CLIP_H;
     proj = PROJECTION;
     ee_unit_matrix(vc);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    /* PC: a wide picture (16:9, 21:9) has dw2_pc_wide() more columns on each side of the 640, drawn with the same
+       projection. The clip volume and the camera volume, which decide what is drawn at all, are as wide. */
+    {
+        extern int dw2_pc_wide(void);
+        w = (proj / w) * 640.0f / (640.0f + 2.0f * (float)dw2_pc_wide());
+    }
+#else
     w = (proj / w);
+#endif
     clip_height = proj / clip_height;
     vc[0][0] = w;
     vc[1][1] = clip_height;

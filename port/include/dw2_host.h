@@ -31,7 +31,8 @@ typedef struct dw2_gpu_vertex {
 enum { DW2_GPU_TME = 1, DW2_GPU_FST = 2, DW2_GPU_TFX_SHIFT = 2, DW2_GPU_TCC = 16, DW2_GPU_FGE = 32, DW2_GPU_LINEAR = 64,
        DW2_GPU_WMS_SHIFT = 7, DW2_GPU_WMT_SHIFT = 9, DW2_GPU_ATE = 2048, DW2_GPU_ATST_SHIFT = 12,
        DW2_GPU_FAILED = 1 << 15,    /* draw the pixels that fail the alpha test instead of those that pass */
-       DW2_GPU_FBA = 1 << 17, DW2_GPU_A16 = 1 << 18 /* the buffer keeps one alpha bit */ };
+       DW2_GPU_FBA = 1 << 17, DW2_GPU_A16 = 1 << 18 /* the buffer keeps one alpha bit */,
+       DW2_GPU_WIDE = 1 << 28 /* (version 5) in a wide picture: a scissor at the target's edge is the picture's edge */ };
 
 typedef struct dw2_gpu_draw {
     int target, ztarget, texture;   /* target ids; ztarget -1: no depth buffer; texture handle or -1 */
@@ -53,7 +54,11 @@ enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictur
        /* (version 4, dw2_host_api.setting) */
        DW2_OPT_WINDOW = 3 /* 0 a window, 1 full screen, 2 a borderless window over the screen */,
        DW2_OPT_VSYNC = 4 /* 1: pictures wait for the display's refresh */,
-       DW2_OPT_SCALE_MAX = 5, DW2_OPT_FPS_MAX = 6 /* read only: the most the host can do now */ };
+       DW2_OPT_SCALE_MAX = 5, DW2_OPT_FPS_MAX = 6 /* read only: the most the host can do now */,
+       DW2_OPT_ASPECT = 7 /* the picture's shape: 0 4:3, 1 16:9, 2 21:9 */,
+       DW2_OPT_WIDE = 8 /* read only: columns of the GS's pixels the GPU renderer's pictures have on each side of
+                           the game's 640 now (0: 4:3) */,
+       DW2_OPT_ASPECT_MAX = 9 /* read only */ };
 
 typedef struct dw2_gpu_api {
     /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */

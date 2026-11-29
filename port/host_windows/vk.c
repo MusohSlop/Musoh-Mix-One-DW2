@@ -108,6 +108,7 @@ static struct {
     int npipe;
     img soft, rb, up;                        /* software pictures; read and write staging at the game's size */
     int scale, want_scale;                   /* the internal resolution: targets are this many times the GS's */
+    int pad, want_pad;                       /* wide pictures: columns of the GS's pixels added on each side */
     int shot;                                /* a screenshot of the next picture shown was asked for */
     int sharp;
     /* the open render scope and the state set in it */
@@ -117,7 +118,9 @@ static struct {
     unsigned int shows;
 } V;
 
-static struct tgt { int used, w, h, ymul; img i; VkDescriptorSet set; } T[NTGT];
+/* pad: columns of the GS's pixels the image has on each side of the target's own w (wide pictures) */
+static struct tgt { int used, w, h, ymul, pad; img i; VkDescriptorSet set; } T[NTGT];
+static img black;
 /* hi: the texture at the internal resolution, while hires (a piece of the screen was copied into it) */
 static struct tex { int used, w, h, hires; img i, hi; VkDescriptorSet set, hset; } *TX;
 static VkDescriptorSet set_alloc(void);
@@ -501,7 +504,8 @@ static void shot_path(char *path, int size);
 void video_post_shot(void *job);
 
 /* the rectangle of an image into the window: the largest 4:3 shape that fits, black around it */
-static void show(img *src, int sx, int sy, int sw, int sh)
+/* (aw : ah is the shape the rectangle has on the screen) */
+static void show(img *src, int sx, int sy, int sw, int sh, int aw, int ah)
 {
     VkImageSubresourceRange all = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1 };
     VkImageMemoryBarrier b = { VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER };
@@ -556,8 +560,8 @@ static void show(img *src, int sx, int sy, int sw, int sh)
     done = V.sem_done[V.sem_i];
     V.sem_i = (V.sem_i + 1) % 8;
     cw = (int)V.sc_ext.width; ch = (int)V.sc_ext.height;
-    if (cw * 3 > ch * 4) { dh = ch; dw = ch * 4 / 3; }
-    else { dw = cw; dh = cw * 3 / 4; }
+    if (cw * ah > ch * aw) { dh = ch; dw = ch * aw / ah; }
+    else { dw = cw; dh = cw * ah / aw; }
     dx = (cw - dw) / 2;
     dy = (ch - dh) / 2;
     render_end();
@@ -637,7 +641,7 @@ void vk_present_rgb(const unsigned char *rgb, int w, int h)
             img_create(&V.soft, w, h, COLOR_FMT, VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
         }
         img_put(&V.soft, 0, 0, w, h, rgba);
-        show(&V.soft, 0, 0, w, h);
+        show(&V.soft, 0, 0, w, h, 4, 3);
     }
     LEAVE;
 }
@@ -667,15 +671,17 @@ void vk_screenshot(void)
     V.shot = burst;
 }
 int vk_scale(void) { return V.want_scale; }
+void vk_set_pad(int p) { V.want_pad = p < 0 ? 0 : p > 640 ? 640 : p; }
+int vk_pad(void) { return V.pad; }
 void vk_set_scale(int s) { V.want_scale = s < 1 ? 1 : s > 8 ? 8 : s; }
 
 /* ---------------------------------------------------------------- render targets */
 
-static void target_make(struct tgt *t, int w, int h, int ymul, int depth, int scale)
+static void target_make(struct tgt *t, int w, int h, int ymul, int depth, int scale, int pad)
 {
     img old = t->i;
     int had = t->used;
-    img_create(&t->i, w * scale, h * ymul * scale, depth ? DEPTH_FMT : COLOR_FMT,
+    img_create(&t->i, (w + 2 * pad) * scale, h * ymul * scale, depth ? DEPTH_FMT : COLOR_FMT,
                depth ? VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT
                      : VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
                        VK_IMAGE_USAGE_SAMPLED_BIT);
@@ -690,9 +696,9 @@ static void target_make(struct tgt *t, int w, int h, int ymul, int depth, int sc
         img_layout(&t->i, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
         vkCmdClearColorImage(cmd(), t->i.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &black, 1, &all);
         if (had && old.im) {             /* the picture so far, at the new size */
-            int cw = t->w < w ? t->w : w, ch = t->h < h ? t->h : h;
-            blit(&old, 0, 0, old.w * cw / t->w, old.h * ch / t->h, t->i.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, 0,
-                 cw * scale, ch * ymul * scale, VK_FILTER_LINEAR);
+            int cw = t->w < w ? t->w : w, ch = t->h < h ? t->h : h, os = old.w / (t->w + 2 * t->pad);
+            blit(&old, t->pad * os, 0, (t->pad + cw) * os, old.h * ch / t->h, t->i.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                 pad * scale, 0, (pad + cw) * scale, ch * ymul * scale, VK_FILTER_LINEAR);
         }
     }
     if (had && old.im) {
@@ -704,7 +710,7 @@ static void target_make(struct tgt *t, int w, int h, int ymul, int depth, int sc
         set_point(t->set, t->i.view);
     }
     t->used = 1 + depth;
-    t->w = w; t->h = h; t->ymul = ymul;
+    t->w = w; t->h = h; t->ymul = ymul; t->pad = pad;
 }
 
 static void gpu_target(int id, int w, int h, int ymul, int depth)
@@ -719,7 +725,7 @@ static void gpu_target(int id, int w, int h, int ymul, int depth)
             img_destroy(&t->i);
             t->used = 0;
         }
-        target_make(t, w, h, ymul, depth, V.scale);
+        target_make(t, w, h, ymul, depth, V.scale, V.pad);
     }
     LEAVE;
 }
@@ -730,9 +736,10 @@ static void rescale(void)
     render_end();
     for (i = 0; i < NTGT; i++)
         if (T[i].used)
-            target_make(&T[i], T[i].w, T[i].h, T[i].ymul, T[i].used == 2, V.want_scale);
+            target_make(&T[i], T[i].w, T[i].h, T[i].ymul, T[i].used == 2, V.want_scale, V.want_pad);
     V.scale = V.want_scale;
-    host_log("vulkan: internal resolution x%d", V.scale);
+    V.pad = V.want_pad;
+    host_log("vulkan: internal resolution x%d, %d columns wider on each side", V.scale, V.pad);
 }
 
 /* ---------------------------------------------------------------- textures */
@@ -1067,7 +1074,7 @@ static void gpu_texture_copy(int handle, int x, int y, int w, int h, int target,
         int cx = i == 1 || i == 3 || i == 4, cy = i == 2 || i == 4 || i == 5;   /* two triangles */
         v[i].x = (float)(x + cx * w); v[i].y = (float)(y + cy * h); v[i].z = 0.0f;
         v[i].rgba = 0x80808080u;
-        v[i].s = (float)(sx + cx * w) + 0.5f; v[i].t = (float)(sy + cy * h) + 0.5f; v[i].q = 1.0f;
+        v[i].s = (float)(s->pad + sx + cx * w) + 0.5f; v[i].t = (float)(sy + cy * h) + 0.5f; v[i].q = 1.0f;
         v[i].f = 0.0f;
     }
     img_layout(&s->i, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
@@ -1086,8 +1093,8 @@ static void gpu_texture_copy(int handle, int x, int y, int w, int h, int target,
     pc.xf[2] = 1.0f / (float)t->hi.w - 1.0f; pc.xf[3] = 1.0f / (float)t->hi.h - 1.0f;
     pc.fogcol[0] = (float)(alpha & 255); pc.fogcol[1] = (float)((alpha >> 8) & 255);
     pc.fogcol[2] = (float)((alpha >> 16) & 255); pc.fogcol[3] = (float)((alpha >> 24) & 1);
-    pc.clampv[0] = pc.clampv[2] = 0; pc.clampv[1] = s->w - 1; pc.clampv[3] = s->h - 1;
-    pc.tsize[0] = s->w; pc.tsize[1] = s->h;
+    pc.clampv[0] = pc.clampv[2] = 0; pc.clampv[1] = s->w + 2 * s->pad - 1; pc.clampv[3] = s->h - 1;
+    pc.tsize[0] = s->w + 2 * s->pad; pc.tsize[1] = s->h;
     /* textured, U and V given, decal with the texture's alpha, clamped; from a target, to a texture */
     pc.flags = DW2_GPU_TME | DW2_GPU_FST | (1 << DW2_GPU_TFX_SHIFT) | DW2_GPU_TCC | (1 << DW2_GPU_WMS_SHIFT) | (1 << DW2_GPU_WMT_SHIFT) |
                (1 << 25) | (1 << 26) | (1 << 27);
@@ -1142,8 +1149,10 @@ static void gpu_draw(const dw2_gpu_draw *d)
     lim_w = t->i.w; lim_h = t->i.h;
     if (z && z->i.w < lim_w) lim_w = z->i.w;
     if (z && z->i.h < lim_h) lim_h = z->i.h;
-    x0 = d->sc[0] * s; y0 = d->sc[1] * t->ymul * s;
-    x1 = (d->sc[2] + 1) * s; y1 = (d->sc[3] + 1) * t->ymul * s;
+    /* a scissor that ends at the target's own edge ends at the wide picture's */
+    x0 = d->sc[0] <= 0 && (flags & DW2_GPU_WIDE) ? 0 : ((d->sc[0] < 0 ? 0 : d->sc[0]) + t->pad) * s;
+    x1 = d->sc[2] >= t->w - 1 && (flags & DW2_GPU_WIDE) ? t->i.w : ((d->sc[2] >= t->w ? t->w - 1 : d->sc[2]) + 1 + t->pad) * s;
+    y0 = d->sc[1] * t->ymul * s; y1 = (d->sc[3] + 1) * t->ymul * s;
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
     if (x1 > lim_w) x1 = lim_w;
@@ -1165,15 +1174,15 @@ static void gpu_draw(const dw2_gpu_draw *d)
     /* Window coordinate x is at picture column x * scale + 0.5: the columns of one of the GS's pixels sample x,
        x + 1/scale, ..., so the first is the GS's own sample point and a sprite that covers the GS's pixels x0..x1
        covers exactly their columns. A row of the draw buffer is ymul * scale rows of the picture. */
-    pc.xf[0] = 2.0f / (float)t->w;
+    pc.xf[0] = 2.0f / (float)(t->w + 2 * t->pad);
     pc.xf[1] = 2.0f / (float)t->h;
-    pc.xf[2] = 1.0f / (float)t->i.w - 1.0f;
+    pc.xf[2] = (1.0f + (float)(2 * t->pad * s)) / (float)t->i.w - 1.0f;
     pc.xf[3] = 1.0f / (float)t->i.h - 1.0f;
     pc.fogcol[0] = (float)(d->fogcol & 255); pc.fogcol[1] = (float)((d->fogcol >> 8) & 255);
     pc.fogcol[2] = (float)((d->fogcol >> 16) & 255); pc.fogcol[3] = (float)((d->blend >> 8) & 255);
     memcpy(pc.clampv, d->clamp, sizeof pc.clampv);
     pc.tsize[0] = d->tw; pc.tsize[1] = d->th;
-    flags &= ~(15 << 20);
+    flags &= ~((15 << 20) | DW2_GPU_WIDE);
     flags |= pre << 20;
     if (((d->blend >> 4) & 3) >= 2) flags |= 1 << 22;
     if (d->texture >= 0 && d->texture < ntx && TX[d->texture].hires) flags |= 1 << 25;
@@ -1198,6 +1207,7 @@ static void gpu_read(int id, int x, int y, int w, int h, unsigned int *rgba)
     }
     render_end();
     img_layout(&V.rb, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    x += t->pad;
     blit(&t->i, x * V.scale, y * t->ymul * V.scale, (x + w) * V.scale, (y + h) * t->ymul * V.scale, V.rb.im,
          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, 0, w, h, VK_FILTER_LINEAR);
     img_get(&V.rb, 0, 0, w, h);
@@ -1215,6 +1225,13 @@ static void gpu_write(int id, int x, int y, int w, int h, const unsigned int *rg
         render_end();
         img_put(&V.up, 0, 0, w, h, rgba);
         img_layout(&t->i, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        if (t->pad && x <= 0 && x + w >= t->w) {     /* a picture for the whole screen: black beside it */
+            blit(&black, 0, 0, 1, 1, t->i.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, y * t->ymul * V.scale,
+                 t->pad * V.scale, (y + h) * t->ymul * V.scale, VK_FILTER_NEAREST);
+            blit(&black, 0, 0, 1, 1, t->i.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, (t->pad + t->w) * V.scale,
+                 y * t->ymul * V.scale, t->i.w, (y + h) * t->ymul * V.scale, VK_FILTER_NEAREST);
+        }
+        x += t->pad;
         blit(&V.up, 0, 0, w, h, t->i.im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, x * V.scale, y * t->ymul * V.scale,
              (x + w) * V.scale, (y + h) * t->ymul * V.scale, VK_FILTER_LINEAR);
     }
@@ -1228,9 +1245,13 @@ static void gpu_show(int id, int x, int y, int w, int h)
     struct tgt *t;
     ENTER;
     t = &T[id];
-    if (t->used == 1)
-        show(&t->i, x * V.scale, y * t->ymul * V.scale, w * V.scale, h * t->ymul * V.scale);
-    if (V.want_scale != V.scale)
+    if (t->used == 1) {
+        if (x <= 0 && x + w >= t->w)     /* the whole width: the wide picture's */
+            show(&t->i, 0, y * t->ymul * V.scale, t->i.w, h * t->ymul * V.scale, 4 * (t->w + 2 * t->pad), 3 * t->w);
+        else
+            show(&t->i, (x + t->pad) * V.scale, y * t->ymul * V.scale, w * V.scale, h * t->ymul * V.scale, 4, 3);
+    }
+    if (V.want_scale != V.scale || V.want_pad != V.pad)
         rescale();
     LEAVE;
     video_gpu_shown();
@@ -1513,6 +1534,11 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
         smi.codeSize = sizeof gs_frag_spv; smi.pCode = gs_frag_spv;
         CHECK(vkCreateShaderModule(V.dev, &smi, 0, &V.fs));
         TX = (struct tex *)VirtualAlloc(0, NTEX * sizeof *TX, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        {
+            static const unsigned int black_px = 0xff000000u;
+            img_create(&black, 1, 1, COLOR_FMT, VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+            img_put(&black, 0, 0, 1, 1, &black_px);
+        }
         img_create(&white, 1, 1, COLOR_FMT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
         white_set = set_for(white.view);
         img_put(&white, 0, 0, 1, 1, &white_px);

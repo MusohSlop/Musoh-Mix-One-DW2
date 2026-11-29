@@ -134,6 +134,10 @@ static __inline__ void stage_init_link(void)
     ee_vu0_load_wc_matrices(GsWCMATRIX1, GsWCMATRIX2);
 }
 
+#include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+extern int dw2_pc_wide(void);   /* port/src/services.c: columns a wide picture has on each side of the 640 */
+#endif
 /* Inline copy of the exact calc_wview_clip_corner (inlined into stage_clip_and_draw; the
    out-of-line copy is emitted after it, as for the other inline helpers of this file).
    Native division: built with 2.9-ee-990721-divnop, which prints the nop;nop prefix. */
@@ -143,7 +147,12 @@ static __inline__ void stage_calc_wview_clip_corner(VuMatrix out)
     VuMatrix m;
     float half = GetViewFov() * 0.5f;
     float z = Far_plus + 5000.0f;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    /* PC: a wide picture (16:9, 21:9) shows more of the stage at the sides (004_view/SetView.c) */
+    float x = z * tanf(half) * (640.0f + 2.0f * (float)dw2_pc_wide()) / 640.0f;
+#else
     float x = z * tanf(half);
+#endif
     float y = z / PROJECTION * (gResV + 2);
 
     ee_unit_matrix(m);
