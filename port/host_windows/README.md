@@ -149,6 +149,7 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_SHOTBURST=N` | each screenshot is N pictures in a row |
 | `DW2_STICKS="tick:rx,ry,lx,ly;..."` | scripted analog sticks beside `DW2_PAD`: from that tick on the right and left stick stand there (0 to 255, 128 the middle) |
 | `DW2_WAVOUT=file` | the sound as it is played, written to that file (48 kHz stereo .wav) |
+| `DW2_REVERB=off` or `only` | the sound without its reverb, or the reverb alone (to compare) |
 | `DW2_CAMLOG=1` | a line a tick in `dw2.log` while a battle runs: the right stick, the camera's place from the player, its pitch and yaw |
 | `DW2_SHOWLOG=1` | every 300 pictures: how far apart they were shown |
 | `DW2_SHARP=1` | the window scales with hard pixels |

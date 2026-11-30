@@ -19,6 +19,7 @@
 
 int dw2_disc_read(unsigned int lsn, unsigned int count, unsigned char *out);
 char *getenv(const char *name);
+void *memset(void *p, int c, __SIZE_TYPE__ n);
 void dw2_log(const char *a, const char *b);
 int open(const char *path, int flags, ...);
 long write(int fd, const void *buf, unsigned int n);
@@ -280,10 +281,19 @@ static void mix_bgm(int *out, int frames)
    0xdfe7 or 0xdfe5: at once to full level, held, a release of a few milliseconds), so the level is constant while
    the note is held and a released voice fades out over 20 ms.
 
-   The SPU set-up (kesSndSdProcBatch, InitSnd's list): both cores mix their voices dry (MMIX 0xf00, 0xf0c), so the
-   reverb the game selects (kesSndHSynSetEffectAttr: studio B, depth 20000) gets no input and nothing of it is
-   heard on the PS2 either. Core 1's master volume (kSndWrapSetMasterVolume: 0 while the sound is set up, 0x3fff
-   after) is the master volume of everything here. */
+   The SPU set-up (kesSndSdProcBatch, InitSnd's list): both cores mix their voices dry and through the effect unit
+   (MMIX 0xf00, and 0xf0c on core 1, which also takes core 0's output in). Core 1's master volume
+   (kSndWrapSetMasterVolume: 0 while the sound is set up, 0x3fff after) is the master volume of everything here.
+
+   Reverb. InitSnd sets core 0's effect unit to the SPU's "studio B" room and turns core 1's off
+   (kesSndHSynSetEffectAttr; the driver passes the words on to the hardware synthesizer, which sets the mode,
+   enables the unit when the mode is not "off", and sets the unit's return volume from the two last words:
+   0xfff of 0x8000, an eighth). A sample goes to the effect unit when bits 2 and 3 of its SPU attribute (Smpl +41)
+   say so: all but six samples of a US disc have 0x3f, both cores and everything. So a sound has the room on it
+   when its voice is one of core 0's. The synthesizer takes a voice of the core that has more of them free, core 0
+   when equal; core 1 has two fewer to give (22 and 23 are the music's: kesSndHSynReserveVoice), so the first three
+   sounds at a time are core 0's and from there on they alternate. The music never has reverb (core 1).
+   (Until 2026-11-29 this note read the MMIX words as "dry only" and no reverb was made: wrong.) */
 
 #define IOP_BASE 0x00100000u             /* platform.c sceSifAllocIopHeap hands out addresses from here */
 #define IOP_SIZE (1u << 20)
@@ -322,6 +332,7 @@ typedef struct {
     int gain_l, gain_r, vol, pan;         /* gain in 1/4096 */
     int level, kvol, vel;                 /* the bank's level in 1/4096; the channel or tag volume and the velocity */
     int fade;                             /* the envelope after key off: 0x7fff down to 0 */
+    int core, fx;                         /* the SPU core whose voice this is; effect sends: 1 left, 2 right */
     unsigned int age;
 } snd_voice;
 static snd_voice voices[VOICES];
@@ -426,6 +437,18 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
         for (i = 1; i < VOICES; i++)
             if (voices[i].age < v->age) v = &voices[i];
     }
+    if (!v->active) {
+        /* a free voice: of the core the sample allows (Smpl +41: 0x10 core 0, 0x20 core 1); with both, of the
+           core with more free voices, core 0 when equal (24 there, 22 on core 1 beside the music's two) */
+        int used[2] = { 0, 0 }, want = smpl[41] & 0x30;
+        for (i = 0; i < VOICES; i++)
+            if (voices[i].active)
+                used[voices[i].core & 1]++;
+        v->core = want == 0x10 ? 0 : want == 0x20 ? 1 : 24 - used[0] < 22 - used[1];
+        if (used[v->core] >= (v->core ? 22 : 24))
+            v->core ^= 1;
+    }                                     /* a voice taken from another sound stays its core's */
+    v->fx = smpl[41] >> 2 & 3;
     v->active = 0;
     v->port = port;
     v->tag = tag;
@@ -585,7 +608,7 @@ static void drain(void)
         nanosleep(&nap, 0);
 }
 
-static void mix_voices(int *out, int frames)
+static void mix_voices(int *out, int *wet, int frames)
 {
     int i, f;
     run_commands();
@@ -642,27 +665,142 @@ static void mix_voices(int *out, int frames)
                 s = s * v->fade >> 15;
             }
             s = s * pm >> 14;
-            if (mono_out) {
-                s = s * (v->gain_l + v->gain_r) >> 13;
-                out[f * 2] += s;
-                out[f * 2 + 1] += s;
-            } else {
-                out[f * 2] += s * v->gain_l >> 12;
-                out[f * 2 + 1] += s * v->gain_r >> 12;
+            {
+                int l, r;
+                if (mono_out)
+                    l = r = s * (v->gain_l + v->gain_r) >> 13;
+                else
+                    l = s * v->gain_l >> 12, r = s * v->gain_r >> 12;
+                out[f * 2] += l;
+                out[f * 2 + 1] += r;
+                if (!v->core) {           /* core 0's effect unit hears the voice as its volumes leave it */
+                    if (v->fx & 1) wet[f * 2] += l;
+                    if (v->fx & 2) wet[f * 2 + 1] += r;
+                }
             }
             v->pos += v->step;
         }
     }
 }
 
+/* ---------------------------------------------------------------- the SPU2's reverb (core 0's effect unit)
+
+   The unit is the PlayStation's: a delay memory that four first-order "wall" filters write (each channel's own
+   echo and the other's), four comb taps read, and two all-pass stages finish. On the PS2 it works on one channel
+   a sample, left and right in turn (24 kHz each), its input brought down and its output brought up through a
+   39-tap half-band filter, and its place in the memory moves one word for each pair. A mode is 32 words: two
+   all-pass lengths, ten volumes, twenty places in the memory (in 4-word units) and the two input volumes. The
+   words of "studio B" below are the SPU's standard preset as documented for the PlayStation ("studio medium");
+   read against the game's own LIBSD.IRX, mode 3: the same 32 words, and the memory's length 0x908 * 8 words.
+   The game uses no other mode; any other is treated as off. */
+enum { dAPF1, dAPF2, vIIR, vCOMB1, vCOMB2, vCOMB3, vCOMB4, vWALL, vAPF1, vAPF2, mLSAME, mRSAME, mLCOMB1, mRCOMB1,
+       mLCOMB2, mRCOMB2, dLSAME, dRSAME, mLDIFF, mRDIFF, mLCOMB3, mRCOMB3, mLCOMB4, mRCOMB4, dLDIFF, dRDIFF,
+       mLAPF1, mRAPF1, mLAPF2, mRAPF2, vLIN, vRIN };
+static const unsigned short studio_b[32] = {
+    0x00b1, 0x007f, 0x70f0, 0x4fa8, 0xbce0, 0x4510, 0xbef0, 0xb4c0, 0x5280, 0x4ec0, 0x0904, 0x076b, 0x0824, 0x065f,
+    0x07a2, 0x0616, 0x076c, 0x05ed, 0x05ec, 0x042e, 0x050f, 0x0305, 0x0462, 0x02b7, 0x042f, 0x0265, 0x0264, 0x01b2,
+    0x0100, 0x0080, 0x8000, 0x8000 };
+#define REV_SIZE (0x908 << 3)
+/* the half-band filter: 16384 in the middle, these at 1, 3, ... 19 samples to either side (of 32768) */
+static const short rev_fir[10] = { 10246, -2960, 1332, -616, 266, -103, 35, -10, 2, -1 };
+static struct {
+    volatile int mode, vol_l, vol_r, clear;  /* the game's settings for core 0 (kesSndHSynSetEffectAttr) */
+    short mem[REV_SIZE];
+    short down[2][64], up[2][64];
+    unsigned int cycle, pos;
+} rev;
+
+static int rev_clamp(int v) { return v > 32767 ? 32767 : v < -32768 ? -32768 : v; }
+static int rev_filter(const short *ring, unsigned int pos)
+{
+    int k, acc = ring[(pos - 19) & 63] * 16384;
+    for (k = 0; k < 10; k++)
+        acc += rev_fir[k] * (ring[(pos - 19 - (2 * k + 1)) & 63] + ring[(pos - 19 + (2 * k + 1)) & 63]);
+    return acc;
+}
+#define RMUL(a, b) ((int)(a) * (int)(b) >> 15)
+#define RV(i) ((short)studio_b[i])
+#define RM(off) rev.mem[(base + (unsigned int)(off)) % REV_SIZE]
+#define RA(i) ((unsigned int)studio_b[i] << 2)
+
+/* one output sample: the effect unit's input (the voices sent to it), and its output, already at its return
+   volume, added to the mix */
+static void reverb(const int *wet, int *out)
+{
+    unsigned int r = rev.cycle & 1, base = (rev.cycle >> 1) % REV_SIZE, pos = rev.pos;
+    int in, same, diff, o, a1, a2, s1, s2;
+    rev.down[0][pos] = (short)rev_clamp(wet[0]);
+    rev.down[1][pos] = (short)rev_clamp(wet[1]);
+    in = RMUL(RV(r ? vRIN : vLIN), rev_filter(rev.down[r], pos) >> 15);
+    {
+        unsigned int same_dst = RA(r ? mRSAME : mLSAME), diff_dst = RA(r ? mRDIFF : mLDIFF);
+        int sp = RM(same_dst + REV_SIZE - 1), dp = RM(diff_dst + REV_SIZE - 1);
+        same = RMUL(RV(vIIR), in + RMUL(RV(vWALL), RM(RA(r ? dRSAME : dLSAME))) - sp) + sp;
+        diff = RMUL(RV(vIIR), in + RMUL(RV(vWALL), RM(RA(r ? dLDIFF : dRDIFF))) - dp) + dp;
+        o = RMUL(RV(vCOMB1), RM(RA(r ? mRCOMB1 : mLCOMB1))) + RMUL(RV(vCOMB2), RM(RA(r ? mRCOMB2 : mLCOMB2)))
+          + RMUL(RV(vCOMB3), RM(RA(r ? mRCOMB3 : mLCOMB3))) + RMUL(RV(vCOMB4), RM(RA(r ? mRCOMB4 : mLCOMB4)));
+        s1 = RM(RA(r ? mRAPF1 : mLAPF1) + REV_SIZE - RA(dAPF1));
+        a1 = o - RMUL(RV(vAPF1), s1);
+        o = s1 + RMUL(RV(vAPF1), a1);
+        s2 = RM(RA(r ? mRAPF2 : mLAPF2) + REV_SIZE - RA(dAPF2));
+        a2 = o - RMUL(RV(vAPF2), s2);
+        o = s2 + RMUL(RV(vAPF2), a2);
+        RM(same_dst) = (short)rev_clamp(same);
+        RM(diff_dst) = (short)rev_clamp(diff);
+        RM(RA(r ? mRAPF1 : mLAPF1)) = (short)rev_clamp(a1);
+        RM(RA(r ? mRAPF2 : mLAPF2)) = (short)rev_clamp(a2);
+    }
+    rev.up[r][pos] = (short)rev_clamp(o);
+    rev.up[r ^ 1][pos] = 0;
+    out[0] += RMUL(rev_clamp(rev_filter(rev.up[0], pos) >> 14), rev.vol_l);
+    out[1] += RMUL(rev_clamp(rev_filter(rev.up[1], pos) >> 14), rev.vol_r);
+    rev.pos = (pos + 1) & 63;
+    if (++rev.cycle >= 2u * REV_SIZE)
+        rev.cycle = 0;
+}
+
+static void mix_reverb(int *out, const int *wet, int frames)
+{
+    int f;
+    if (rev.clear) {                     /* a mode set with "clear the work area" */
+        rev.clear = 0;
+        memset(rev.mem, 0, sizeof rev.mem);
+        memset(rev.down, 0, sizeof rev.down);
+        memset(rev.up, 0, sizeof rev.up);
+    }
+    if (rev.mode != 3)
+        return;
+    for (f = 0; f < frames; f++)
+        reverb(wet + f * 2, out + f * 2);
+}
+
+/* The effect settings, as the game's driver hands them to the synthesizer: the core, the mode (0 off, 1 room, 2
+   to 4 studio A to C, 5 hall, 6 space, 7 echo, 8 delay, 9 pipe; 0x100 clears the unit's memory), the mode's depth
+   (which the synthesizer's own volume words then replace), delay and feedback (echo and delay only), and the
+   unit's return volume, left and right. */
+int kesSndHSynSetEffectAttr(int wait, void *attr)
+{
+    const struct { int core, mode; short depth_l, depth_r; int delay, feedback; short vol_l, vol_r; } *a = attr;
+    (void)wait;
+    if (!a || a->core != 0)              /* core 1's unit: the game turns it off */
+        return 0;
+    if ((a->mode & 15) != 3 && (a->mode & 15) != 0)
+        dw2_log("snd: an effect mode other than studio B is not made (played without reverb)", 0);
+    rev.vol_l = a->vol_l;
+    rev.vol_r = a->vol_r;
+    if (a->mode & 0x100)
+        rev.clear = 1;
+    rev.mode = a->mode & 15;
+    return 0;
+}
+
 int kesSndInit(int arg) { (void)arg; return 0; }
 int kesSndGetRemoteStatus(void) { return 0; }
 int kesSndHSynReserveVoice(int wait, int port, int voices_) { (void)wait; (void)port; (void)voices_; return 0; }
-int kesSndHSynSetEffectAttr(int wait, void *attr) { (void)wait; (void)attr; return 0; }   /* reverb: not yet */
 int kesSndHSynSetOutputMode(int wait, int mode) { (void)wait; mono_out = mode != 0; return 0; }
 
-/* libsd batch commands, {function, entry, value} each. The game sends two lists: InitSnd's (the SPU's set-up: both
-   cores mix dry, see above) and kSndWrapSetMasterVolume's, of which the master volume of core 1 matters here. */
+/* libsd batch commands, {function, entry, value} each. The game sends two lists: InitSnd's (the SPU's set-up, see
+   above) and kSndWrapSetMasterVolume's, of which the master volume of core 1 matters here. */
 int kesSndSdProcBatch(int wait, void *cmds, unsigned int n)
 {
     const unsigned int *c = (const unsigned int *)cmds;
@@ -884,14 +1022,26 @@ static void meter(const short *out, const int *mix, int frames)
 
 void dw2_audio_render(short *out, int frames)
 {
-    static int mix[2 * 4096];
+    static int mix[2 * 4096], wet[2 * 4096];
     int f, done = 0;
     while (done < frames) {
         int n = frames - done > 4096 ? 4096 : frames - done;
         for (f = 0; f < n * 2; f++)
-            mix[f] = 0;
-        mix_bgm(mix, n);
-        mix_voices(mix, n);
+            mix[f] = wet[f] = 0;
+        {   /* DW2_REVERB=off: no reverb; DW2_REVERB=only: the effect unit's output alone (to hear or measure it) */
+            static int how = -1;
+            if (how < 0) {
+                const char *e = getenv("DW2_REVERB");
+                how = !e ? 0 : e[0] == 'o' && e[1] == 'f' ? 1 : e[0] == 'o' && e[1] == 'n' ? 2 : 0;
+            }
+            mix_bgm(mix, n);
+            mix_voices(mix, wet, n);
+            if (how == 2)
+                for (f = 0; f < n * 2; f++)
+                    mix[f] = 0;
+            if (how != 1)
+                mix_reverb(mix, wet, n);
+        }
         mix_movie(mix, n);
         {
             int ml = master_l, mr = master_r;

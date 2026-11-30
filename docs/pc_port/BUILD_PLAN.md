@@ -1007,6 +1007,25 @@ attract demo battle. What came up on the way:
     end of each cursor sound; after the change none. 25 s of a battle with attacks: none. Not checked: by ear,
     a battle before the change, looped ambience across a key off.
 
+* *Reverb, 2026-11-29* (Daniel: is reverb supposed to be in but not?). Yes. The sound code's own note said the
+  SPU mixed its voices dry; that was a misreading of the MMIX words (0xf00 is the voices dry *and* through the
+  effect unit). What the PS2 does, read from the game's list and from the disc's driver, synthesizer and SPU
+  library (KESSOUND, MODHSYN, LIBSD):
+  * `InitSnd` sets core 0's effect unit to mode 3, "studio B", and core 1's to off. The synthesizer enables the
+    unit and sets its return volume to 0xfff of 0x8000 (an eighth); the 20000 the game also passes is the mode's
+    depth, which that replaces.
+  * A sample is sent to the unit when its SPU attribute (`Smpl` + 41) says so: all but six samples of a US disc.
+    It is heard through it when its voice is one of core 0's: the synthesizer takes a voice from the core with
+    more free ones, core 0 when equal, and core 1 has two fewer to give (the music's), so the first three sounds
+    at a time have the room on them and further ones alternate. The music has none.
+  * `port/src/audio.c` now does the same: a voice gets its core at note on by that rule, core 0's voices feed
+    the unit, and the unit is the SPU2's (one channel a sample in turn, the 39-tap filter down and up, the
+    preset's 32 words; they are the documented PlayStation preset and equal the disc's LIBSD table).
+  * Measured (`DW2_REVERB=only` plays the unit's output alone, `DW2_REVERB=off` none): in the mode menu each
+    of three cursor sounds is followed by a tail that falls to nothing in about 0.7 s, peak 6 % of full scale;
+    nothing between sounds, nothing that grows. Not checked: by ear against a PS2, a battle's level with many
+    voices.
+
 * *The window maximised with VSYNC on, 2026-11-29* (Daniel: a box "vulkan: made failed (-2)" on clicking the
   window's maximise button). `vkCreateSwapchainKHR` returned VK_ERROR_OUT_OF_DEVICE_MEMORY for every swapchain
   after the first whenever VSYNC was on (NVIDIA RTX 4080 SUPER, this 32-bit program, Windows 11): at any size,
