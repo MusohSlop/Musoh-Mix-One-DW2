@@ -540,6 +540,11 @@ No effort figures are given here because none have been measured. By size, Steps
 | 5 | 64-bit | With Step 9, or later before Musou Mix | With Step 9, while the address work is fresh |
 | 6 | C++ object model | Leave the compile-time rewrite, or convert the 61 files | Leave it until something needs the change |
 
+**Decided by Daniel, 2026-11-30:** (1) pixel-identical: a family switches to native only when its pictures are
+the same, pixel for pixel, as the packet path's at the same settings (so the native path hands Vulkan the same
+vertices, states and blending the GS translator does); (2) drop the software renderer and the GDI fallback at
+Step 6; (3) VU0 maths bit-identical; (4) keep the reverb; (5) 64-bit with Step 9; (6) leave the C++ object model.
+
 ### Start here
 
 1. Commit the 43 open files, tag `pre-native-2026-11-30`, write the backup.
