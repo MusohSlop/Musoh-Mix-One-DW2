@@ -1077,6 +1077,8 @@ attract demo battle. What came up on the way:
     openings (60.0 to 60.2 s each), the demos between them, no crash, the heap given back each time. The same
     loop on the software renderer for four minutes (the opening in 60.9 s, one picture in three). Every release
     through its opening once more (jp 60.1 s, us 60.0 s, eu, fr and de 61.0 s).
+    Free Mode by script: stage select to Hu Lao Gate, character select to Xiahou Dun, the briefing, five
+    minutes of the battle (on the horse, the pause screen with its map and back, the gate and its guards).
   * Looked at and left: `rand` is the PS2 library's own sequence already (services.c); `qsort` is the host's and
     has one caller, the opening's smoke sorted by depth, where the order of equal depths cannot be seen; an
     integer division by zero stops the game with a crash log that names the place (the EE would go on with a
