@@ -1,5 +1,6 @@
 /* scene05.cpp: CScene05::Update */
 #include "region.h"
+#include "platform.h"
 /* Europe (50 Hz): frame numbers x5/6. */
 #if DW2_PAL
 #define FR(n) ((n) * 5 / 6)
@@ -53,6 +54,14 @@ public:
 
 class CScene05 : public CBaseScene {
 public:
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    /* PC: the scene's first word is its vtable pointer. This unit declares the bases without their virtual
+       functions; GCC 2.9 gives the empty bases a word all the same and m_pActor lands at 4, a modern compiler
+       gives them nothing and it landed at 0: the actor read was the vtable, its motion never ended, and the
+       scene ran on past the end of its camera path (the European opening's crash; only the European link uses
+       this source, tools/pc_port/layout_audit.py --region eu). */
+    void *m_pcVptr;
+#endif
     CBaseModelObj *m_pActor;        /* 4 */
     bool Update();
 };

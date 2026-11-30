@@ -28,7 +28,8 @@ const int F_TME = 1, F_FST = 2, F_TCC = 16, F_FGE = 32, F_LINEAR = 64, F_ATE = 2
           F_FBA = 1 << 17, F_A16 = 1 << 18, F_PABE = 1 << 19, F_DATE = 1 << 24,
           F_HIRES = 1 << 25,            /* the texture has several pixels for each of the GS's texels */
           F_FBTEX = 1 << 26,            /* its alpha is a frame buffer's: made the texture format's (fogcol) */
-          F_RAWA = 1 << 27;             /* the output is a texture: alpha as the GS's value / 255 */
+          F_RAWA = 1 << 27,             /* the output is a texture: alpha as the GS's value / 255 */
+          F_GRAY = 1 << 29;             /* the texel's red and blue go aref steps toward its green (DW2_GPU_GRAY) */
 
 int wrapc(int c, int size, int mode, int lo, int hi)
 {
@@ -100,6 +101,11 @@ void main()
             t = floor((top * (256.0 - w.y) + bot * w.y) / 65536.0);
         } else {
             t = texel(ivec2(floor(uv)));
+        }
+        if ((f & F_GRAY) != 0) {
+            float d = float(pc.aref);
+            t.r = t.r < t.g ? min(t.r + d, t.g) : max(t.r - d, t.g);
+            t.b = t.b < t.g ? min(t.b + d, t.g) : max(t.b - d, t.g);
         }
         int tfx = (f >> 2) & 3;
         bool tcc = (f & F_TCC) != 0;

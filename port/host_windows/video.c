@@ -669,6 +669,8 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
         return 1;
     case WM_ACTIVATE:
         video_focused = LOWORD(wp) != WA_INACTIVE;
+        if (!video_focused)
+            input_rumble_off();             /* (nothing shakes on while another program is in front) */
         if (shown_mode == 1 && vk_on) {
             /* full screen: the screen goes back to the desktop while another program is in front */
             if (!video_focused && !HIWORD(wp))

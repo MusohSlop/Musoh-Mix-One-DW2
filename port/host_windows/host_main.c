@@ -1230,6 +1230,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
         host_api.set_setting = video_set_setting;
         host_api.bind = input_bind;
         host_api.carry = host_carry;
+        host_api.rumble = input_rumble;
     }
     {
         dw2_host_api **slot = (dw2_host_api **)img_symbol("dw2_host");

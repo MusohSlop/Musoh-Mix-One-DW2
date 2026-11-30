@@ -1322,6 +1322,9 @@ static int gs_submit(int type, u64 attr, ctx *c)
 
 #define SOURCE_MARK 0x44573247u
 static void frame_switch(u32 was, u32 now);
+static void frame_out(int done_fbp, int to_file);
+static void note_shown(void);
+static long long presented_at;
 static int is_shown(u32 fbp);
 static u64 disp_reg(void);
 extern volatile int dw2_gs_present_hold;
@@ -1426,7 +1429,8 @@ static void xfer_start(void)
     u32 dir = bits(gs.trxdir, 0, 2);
     gs.xx = 0;
     gs.xy = 0;
-    gs.xfer = dir == 0;
+    gs.xfer = dir == 0 && !g_xfer_drop;
+    g_xfer_drop = 0;
     dw2_gs_stats[1]++;
     if (census_on > 0)
         census_xfer();
@@ -1581,6 +1585,10 @@ static void gif_qwords(const u32 *q, unsigned int n)
         if (!gif.active && q[0] == 0 && q[2] == SOURCE_MARK) {      /* dw2_gs_source: not GIF data */
             if (gpu_on)
                 g_source(q[3], q[1]);
+            continue;
+        }
+        if (!gif.active && q[0] == 0 && q[2] == GRAY_MARK) {        /* gray_take */
+            g_gray(0, 0, q[3]);
             continue;
         }
         if (!gif.active) {
@@ -1869,6 +1877,18 @@ void dw2_gs_source(unsigned int address, unsigned int qwc)
     enqueue(q, 1);
 }
 
+/* The opening's picture that turns grey (gs_gpu.h, g_gray): the game has fetched the buffer at block `base`
+   (dw2_gs_store_image); the host keeps its picture too. In the queue, so in order with the drawing. */
+void dw2_gs_drain(void);
+static void gray_take(u32 base)
+{
+    u32 q[4] = { 0, 0, GRAY_MARK, base };
+    if (!gpu || !queue)
+        return;
+    enqueue(q, 1);
+    dw2_gs_drain();
+}
+
 void dw2_gs_drain(void)
 {
     struct dw2_ts nap = { 0, 50000 };
@@ -1902,6 +1922,8 @@ void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, u
         while (view_req && waits++ < 40000000u)
             relax(&spins, &nap);
     }
+    if (dw2_opening_runs && x0 == 0 && y0 == 0 && w == 640 && spsm == PSMCT32)
+        gray_take(sbp);                     /* (CGrayOut::GrayGetScene: a whole frame buffer) */
     for (y = 0; y < h; y++)
         for (x = 0; x < w; x++) {
             u32 v = vram_read((int)spsm, sbp, sbw, (x0 + x) & 2047, (y0 + y) & 2047);

@@ -127,9 +127,10 @@ window is painted with GDI, as before.
 
 A controller works as the first pad (with the keyboard); a second controller is the second pad. XInput controllers
 (Xbox and the like) come first; a DUALSHOCK 4 or a DualSense is read directly, by USB or Bluetooth, with cross,
-circle, square and triangle as themselves, L1/R1/L2/R2, OPTIONS as START and SHARE or CREATE as SELECT (no
-vibration on those). One that another program also presents as an XInput controller (Steam, DS4Windows) is then
-there twice, as the first controller and once more after it.
+circle, square and triangle as themselves, L1/R1/L2/R2, OPTIONS as START and SHARE or CREATE as SELECT. One that
+another program also presents as an XInput controller (Steam, DS4Windows) is then there twice, as the first
+controller and once more after it. The game's vibration reaches an XInput controller, and a PlayStation one by
+USB (not by Bluetooth).
 
 Saves go to `save folder\` beside the program (the memory card's files, as the game writes them to a card). A
 folder that has `saves\card1\`, where they were first kept, and no `save folder` goes on using that.
@@ -141,7 +142,7 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | Switch | What it does |
 |---|---|
 | `DW2_HOSTSTATUS=1` | a line every 5 s: game frames, heap top, vertical blanks, signal delivery, where the game thread is and the image functions on its stack |
-| `DW2_HOSTPROFILE=1` | samples every thread that runs image code 1000 times a second; every 10 s the ten busiest functions of each |
+| `DW2_HOSTPROFILE=1` | samples every thread that runs image code 1000 times a second; every 10 s the busiest functions of each (time in the host or Windows under the image function that called) |
 | `DW2_HOSTTRACE=1` | lists the image's initialisers as they run |
 | `DW2_WATCHPAGE=hex` | reports the first write to that page and the image functions on the writer's stack |
 | `DW2_FIXED_SEED=1` | the PS2 timers the game seeds its chance from stay at 0: the same demo and the same battle behaviour every run (for runs that are to repeat exactly) |
@@ -151,8 +152,13 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_WAVOUT=file` | the sound as it is played, written to that file (48 kHz stereo .wav) |
 | `DW2_REVERB=off` or `only` | the sound without its reverb, or the reverb alone (to compare) |
 | `DW2_NOCRASHBOX=1` | no message box after a crash log is written (unattended runs) |
+| `DW2_VUC=0` or `check` | the VU1 programs interpreted instead of compiled, or run both ways with every difference reported |
+| `DW2_VIFCHECK=1` | every UNPACK decoded in place is also decoded word by word and compared |
+| `DW2_OPENING_SOFT=1` | the software GS draws the attract opening whatever the renderer setting |
+| `DW2_OPENINGLOG=1` | the opening: for each step taken without its picture, what the picture before took; where the VIF thread's time went |
 | `DW2_CRASHTEST=N` or `N,jump` | a fault in game code, or a jump to nowhere, at vertical blank N (to try the crash log) |
 | `DW2_HEAPCHECK=1` | every allocator call checks the whole heap; the first damage is reported with its owner (slow) |
+| `DW2_HEAPSPAN=1` | when the attract opening ends: what it left allocated (and the port gives back), by who asked for it |
 | `DW2_HOSTSTATUS=1` | every five seconds: where the game thread is, the tick counters and the delivery state |
 | `DW2_KICKLOG=N`, `DW2_DIRECTLOG=N` | after vertical blank N: each kind of GS packet a VU1 program kicks, or the VIF sends directly, once |
 | `DW2_GSLOG_NOT=HEX` | with `DW2_GSLOG`: leave out primitives drawn to that FRAME value |

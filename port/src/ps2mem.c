@@ -271,7 +271,10 @@ static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
             b->size = need;
             push_free(rest);
         }
-    } else if (!(b = grow(need))) {
+        b->next = b->prev = 0;
+    } else if ((b = grow(need)) != 0) {
+        b->next = b->prev = 0;
+    } else {
         unlock();
         {
             char line[64];
@@ -412,6 +415,28 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
     }
 }
 
+/* Blocks allocated while a span is open (dw2_heap_span: the attract opening) carry the span's number and the
+   address they were asked from, in the two list words a block in use does not need. When the span closes, what
+   is still allocated from it is given back.
+
+   The opening leaves 1.5 MB behind each time it plays: its models, their envelopes and its cloth are deleted
+   through pointers to their base classes, which on the PC runs the base's destructor only (tools/pc_port/
+   cxx_virtual.py), and two destructors are not in the build at all. The objects themselves go; what they
+   owned stays. After the second opening the demo's battle had no memory left to start in, and the attract
+   loop ended in a crash after three and a half minutes. On the PS2 the opening returns with everything freed,
+   so what is left of its span when it returns is exactly that debt. DW2_HEAPSPAN=1 lists it by who asked. */
+static unsigned int heap_span;
+static void span_mark(void *p, void *fp)
+{
+    dw2_block *b;
+    if (!p)
+        return;
+    b = block_of(p);
+    b->prev = (dw2_block *)heap_span;
+    if (heap_span && !heap_checking())
+        b->next = (unsigned int)fp > 0x00100000u && (unsigned int)fp < 0x02000000u ? (dw2_block *)((const unsigned int *)fp)[1] : 0;
+}
+
 void *malloc(dw2_size_t n)
 {
     void *fp, *p;
@@ -419,6 +444,7 @@ void *malloc(dw2_size_t n)
     p = alloc_aligned(n, 16);
     heap_log(n, p, fp);
     heap_verify("malloc", fp, p, 0);
+    span_mark(p, fp);
     return p;
 }
 void *memalign(dw2_size_t align, dw2_size_t n)
@@ -428,7 +454,86 @@ void *memalign(dw2_size_t align, dw2_size_t n)
     p = alloc_aligned(n, align);
     heap_log(n, p, fp);
     heap_verify("memalign", fp, p, 0);
+    span_mark(p, fp);
     return p;
+}
+
+/* on 1: a span opens. on 0: it closes: what is still allocated from it is freed; returns the bytes. With
+   `report` (DW2_HEAPSPAN) they are first listed by the address that asked (the 24 largest sums). */
+void free(void *p);
+unsigned int dw2_heap_span(int on, int report)
+{
+    static unsigned int number;
+    struct { unsigned int from, bytes, count; } who[256];
+    dw2_block *b;
+    unsigned int total = 0, blocks = 0;
+    int n = 0, i, k;
+    heap_init();
+    if (on) {
+        heap_span = ++number ? number : ++number;
+        return 0;
+    }
+    if (!heap_span)
+        return 0;
+    for (b = (dw2_block *)heap_lo; (unsigned int)b < heap_top; b = after(b)) {
+        if (bsize(b) < 16)
+            break;                          /* (a damaged heap: no further) */
+        if ((b->size & FREE) || (unsigned int)b->prev != heap_span)
+            continue;
+        total += bsize(b);
+        blocks++;
+        for (i = 0; i < n && who[i].from != (unsigned int)b->next; i++)
+            ;
+        if (i == n && n < 256) {
+            who[n].from = (unsigned int)b->next; who[n].bytes = 0; who[n].count = 0;
+            n++;
+        }
+        if (i < n) {
+            who[i].bytes += bsize(b);
+            who[i].count++;
+        }
+    }
+    if (report && total) {
+        char line[120];
+        snprintf(line, sizeof line, "%u bytes in %u blocks; heap top %08x of %08x", total, blocks, heap_top, heap_hi);
+        dw2_log("heap: allocated in the span and not freed: ", line);
+        for (k = 0; k < 24; k++) {
+            void *frame[1];
+            int best = -1;
+            for (i = 0; i < n; i++)
+                if (who[i].bytes && (best < 0 || who[i].bytes > who[best].bytes))
+                    best = i;
+            if (best < 0)
+                break;
+            snprintf(line, sizeof line, "%u bytes in %u blocks, asked from:", who[best].bytes, who[best].count);
+            dw2_log("heap:   ", line);
+            frame[0] = (void *)who[best].from;
+            backtrace_symbols_fd(frame, 1, 2);
+            who[best].bytes = 0;
+        }
+    }
+    {   /* give them back (a block's address after its header frees it, however it was aligned) */
+        static dw2_block *list[4096];
+        unsigned int span = heap_span;
+        heap_span = 0;
+        do {
+            n = 0;
+            for (b = (dw2_block *)heap_lo; (unsigned int)b < heap_top && n < 4096; b = after(b)) {
+                if (bsize(b) < 16)
+                    break;
+                if (!(b->size & FREE) && (unsigned int)b->prev == span)
+                    list[n++] = b;
+            }
+            for (i = 0; i < n; i++)
+                free((char *)list[i] + HDR);
+        } while (n == 4096);
+    }
+    if (total) {
+        char line[96];
+        snprintf(line, sizeof line, "%u bytes in %u blocks", total, blocks);
+        dw2_log("heap: given back what the opening left allocated: ", line);
+    }
+    return total;
 }
 void *aligned_alloc(dw2_size_t align, dw2_size_t n) { return alloc_aligned(n, align); }
 int posix_memalign(void **out, dw2_size_t align, dw2_size_t n) { *out = alloc_aligned(n, align); return *out ? 0 : 12; }

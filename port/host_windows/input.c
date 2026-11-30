@@ -49,6 +49,9 @@ typedef struct { WORD buttons; BYTE lt, rt; SHORT lx, ly, rx, ry; } xi_gamepad;
 typedef struct { DWORD packet; xi_gamepad pad; } xi_state;
 typedef DWORD (WINAPI *xi_get_state_t)(DWORD, xi_state *);
 static xi_get_state_t xi_get_state;
+typedef struct { WORD left, right; } xi_vibration;          /* the heavy motor, the light one: 0 to 65535 */
+typedef DWORD (WINAPI *xi_set_state_t)(DWORD, xi_vibration *);
+static xi_set_state_t xi_set_state;
 
 /* ---------------------------------------------------------------- PlayStation controllers
 
@@ -268,6 +271,7 @@ static void ps_init(void)
 }
 
 /* the port-th controller there is: XInput's in their order, then PlayStation ones */
+static int pad_who[2] = { -1, -1 };        /* which that was at the last reading: 0-3 XInput's, 4 and up ps[] */
 static int pad_get(int port, xi_state *s)
 {
     static DWORD tried[4];
@@ -280,15 +284,81 @@ static int pad_get(int port, xi_state *s)
             continue;
         tried[i] = now ? now : 1;
         there[i] = xi_get_state((DWORD)i, s) == 0;
-        if (there[i] && n++ == port)
+        if (there[i] && n++ == port) {
+            if (port >= 0 && port < 2) pad_who[port] = i;
             return 1;
+        }
     }
     for (i = 0; i < PS_MAX; i++)
         if (ps[i].live && n++ == port) {
             *s = ps[i].st;
+            if (port >= 0 && port < 2) pad_who[port] = 4 + i;
             return 1;
         }
+    if (port >= 0 && port < 2) pad_who[port] = -1;
     return 0;
+}
+
+/* Vibration (dw2_host_api.rumble): the motors of the controller the port's pad is read from. An XInput
+   controller has the same two (XInputSetState). A PlayStation one takes an output report: by USB the short one
+   with only the motors marked as set (a DUALSHOCK 4's report 5, a DualSense's report 2), so its lights stay as
+   they are. By Bluetooth the reports carry a checksum and are not sent here: no vibration there. */
+static int rumble_now[2][2];
+static void ps_rumble(ps_pad *p, int small, int large)
+{
+    unsigned char r[64];
+    OVERLAPPED ov;
+    DWORD n = 0, len;
+    if (!p->h || p->bt)
+        return;
+    memset(r, 0, sizeof r);
+    if (p->kind == 1) {                     /* DUALSHOCK 4, USB */
+        r[0] = 0x05; r[1] = 0x01;           /* (bit 0: the motors are set; the light bar's bits stay clear) */
+        r[4] = (unsigned char)(small ? 255 : 0); r[5] = (unsigned char)large;
+        len = 32;
+    } else {                                /* DualSense, USB */
+        r[0] = 0x02; r[1] = 0x03;           /* the motors, as plain vibration */
+        r[3] = (unsigned char)(small ? 255 : 0); r[4] = (unsigned char)large;
+        len = 48;
+    }
+    memset(&ov, 0, sizeof ov);
+    ov.hEvent = CreateEventA(0, TRUE, FALSE, 0);
+    if (!ov.hEvent)
+        return;
+    if (!WriteFile(p->h, r, len, &n, &ov) && GetLastError() == ERROR_IO_PENDING)
+        if (WaitForSingleObject(ov.hEvent, 20) != WAIT_OBJECT_0)
+            CancelIoEx(p->h, &ov);
+    CloseHandle(ov.hEvent);
+}
+
+void input_rumble(int port, int small, int large)
+{
+    int who;
+    if (port < 0 || port > 1)
+        return;
+    small = small != 0;
+    large = large < 0 ? 0 : large > 255 ? 255 : large;
+    if (rumble_now[port][0] == small && rumble_now[port][1] == large)
+        return;
+    rumble_now[port][0] = small; rumble_now[port][1] = large;
+    who = pad_who[port];
+    sig_host_enter();                       /* (the game thread takes no signal inside the driver) */
+    if (who >= 0 && who < 4 && xi_set_state) {
+        xi_vibration v;
+        v.left = (WORD)(large * 257);
+        v.right = (WORD)(small ? 0xb000 : 0);        /* (the light motor is fierce at full speed on most pads) */
+        xi_set_state((DWORD)who, &v);
+    } else if (who >= 4 && who < 4 + PS_MAX) {
+        ps_rumble(&ps[who - 4], small, large);
+    }
+    sig_host_leave();
+}
+
+/* the program ends, or its window is left: nothing goes on shaking */
+void input_rumble_off(void)
+{
+    input_rumble(0, 0, 0);
+    input_rumble(1, 0, 0);
 }
 
 void input_init(void)
@@ -297,8 +367,10 @@ void input_init(void)
     int i;
     for (i = 0; i < 3 && !xi_get_state; i++) {
         HMODULE m = LoadLibraryA(dlls[i]);
-        if (m)
+        if (m) {
             xi_get_state = (xi_get_state_t)GetProcAddress(m, "XInputGetState");
+            xi_set_state = (xi_set_state_t)GetProcAddress(m, "XInputSetState");
+        }
     }
     host_log(xi_get_state ? "controllers: XInput, and PlayStation controllers" : "controllers: no XInput; PlayStation controllers and the keyboard");
     ps_init();

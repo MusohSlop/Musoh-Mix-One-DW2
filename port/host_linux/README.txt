@@ -67,7 +67,8 @@ by hand; volume=0..100 there sets the overall volume.
 CONTROLS
 --------
 Any controller SDL knows works: Xbox pads, PlayStation pads (DUALSHOCK 4, DualSense),
-the Steam Deck's own. A second controller is player two.
+the Steam Deck's own. The game's vibration works on those that have motors (OPTIONS in
+the game turns it on and off).
 
 Keyboard:
   Arrows   directional buttons        W A S D     left stick

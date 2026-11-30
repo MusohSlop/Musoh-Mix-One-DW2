@@ -626,6 +626,11 @@ renew:
     return e;
 }
 
+static int g_gray_tex = -1, g_gray_w, g_gray_bw, g_gray_steps;      /* the picture that turns grey (g_gray, further down) */
+static int g_xfer_drop;                    /* gpu_xfer: the transfer that starts is not to reach GS memory */
+static volatile int g_gray_have;
+static void g_gray(u32 op, u32 level, u32 base);
+
 /* a transfer starts (xfer_start): what it reads must be in GS memory, and what it writes is new there */
 static void gpu_xfer(void)
 {
@@ -638,6 +643,18 @@ static void gpu_xfer(void)
     int screen = 0, src = -1;
     if (dir != 0 && dir != 2)
         return;
+    if (gpu_on && dir == 0 && g_gray_have && dw2_opening_runs && dx == 0 && w == g_gray_w && dpsm == PSMCT32 && dbw == (u32)g_gray_bw) {
+        /* CGrayOut::GrayOut loads the picture, two colour steps greyer each time, in two pieces: the first is the
+           step. The renderer draws its own copy as much greyer and shows it; the buffer is the one on show. */
+        if (dy == 0) {
+            g_gray(1, (u32)(++g_gray_steps * 2), dbp);
+            note_shown();
+            frame_out(-1, 0);
+            presented_at = dw2_now_us();
+        }
+        g_xfer_drop = 1;                    /* (the pixels themselves are not needed: 128,000 writes saved) */
+        return;
+    }
     if (dir == 2)
         screen = own_mask(spsm, sbp, sbw, sx, sy, w, h) != 0;
     if (gpu_on && dir == 2) {
@@ -1849,6 +1866,87 @@ static int g_can_between(int ti, int w, int h)
     return 0;
 }
 
+/* ---------------------------------------------------------------- the picture that turns grey
+
+   In the opening's eighth scene the picture stops and loses its colour: CGrayOut fetches the frame buffer
+   (sceGsExecStoreImage), moves every pixel's red and blue two steps toward its green each frame, and loads the
+   result back into the buffer on show. Through GS memory that is the PS2's 640 x 224 again, in a sequence drawn
+   at the internal resolution. Here the host keeps the picture as it drew it (texture_copy) and draws it back
+   through the same arithmetic in its shader (DW2_GPU_GRAY). No game code is involved: the fetch of a whole
+   frame buffer while the opening runs is the start (gs.c dw2_gs_store_image, gray_take), and each load of the
+   picture's upper part into a buffer after that is a step (gpu_xfer); the loads themselves reach GS memory only. */
+#define GRAY_MARK 0x44573248u
+static int g_gray_h;
+
+static void g_gray(u32 op, u32 level, u32 base)
+{
+    int i, ti = -1;
+    for (i = 0; i < GT_N; i++)
+        if (gt[i].used && !gt[i].depth && gt[i].bp == base && gt[i].psm == PSMCT32)
+            ti = i;
+    g_flush();
+    if (op == 0) {                          /* keep the picture of the buffer at `base` */
+        g_gray_have = 0;
+        if (!gpu_on)
+            return;                         /* (the software GS draws: the game's own loading of the picture stands) */
+        if (dw2_host->version < 10 || !gpu->texture_copy || ti < 0 || !(gt[ti].dirty || gt[ti].live)) {
+            char tl[100];
+            snprintf(tl, sizeof tl, "block %x: host version %u, target %d", base, dw2_host->version, ti);
+            dw2_log("gs gpu: the picture to turn grey is not the renderer's: ", tl);
+            return;
+        }
+        if (gt[ti].stale)
+            gt_upload(ti);
+        if (g_gray_tex < 0) {
+            __builtin_memset(g_px, 0, 1024u * 256u * 4u);
+            g_gray_tex = gpu->texture(-1, 1024, 256, g_px);
+        }
+        g_gray_w = gt[ti].w; g_gray_h = gt[ti].h; g_gray_bw = (int)gt[ti].bw;
+        gpu->texture_copy(g_gray_tex, 0, 0, g_gray_w, g_gray_h, ti, 0, 0, 0);
+        g_gray_have = 1;
+        g_gray_steps = 0;
+        return;
+    }
+    if (!g_gray_have || !gpu_on)
+        return;
+    {                                       /* draw it into the buffer at `base`, `level` steps greyer */
+        gstate bs;
+        dw2_gpu_vertex *b;
+        int k;
+        if (ti < 0)
+            ti = gt_get(base, (u32)g_gray_bw, PSMCT32, 0, g_gray_h);
+        if (gt[ti].stale)
+            gt[ti].stale = 0;               /* (all of it is drawn over) */
+        __builtin_memset(&bs, 0, sizeof bs);
+        bs.target = ti; bs.ztarget = -1; bs.texture = g_gray_tex;
+        bs.flags = DW2_GPU_TME | DW2_GPU_FST | 1u << DW2_GPU_TFX_SHIFT | DW2_GPU_TCC | DW2_GPU_GRAY |
+                   1u << DW2_GPU_WMS_SHIFT | 1u << DW2_GPU_WMT_SHIFT;
+        bs.aref = (int)(level > 255 ? 255 : level);
+        bs.wmask = 15;
+        bs.sc[0] = 0; bs.sc[1] = 0; bs.sc[2] = gt[ti].w - 1; bs.sc[3] = gt[ti].h - 1;
+        bs.tw = 1024; bs.th = 256;
+        bs.zscale = 1.0f; bs.zmax = 0xffffffffu;
+        if (g_wide)
+            g_bg_bars(&bs, 0.0f);
+        g_flush();
+        gb_st = bs;
+        b = gb_v;
+        for (k = 0; k < 6; k++) {
+            static const u8 cx[6] = { 0, 1, 0, 1, 1, 0 }, cy[6] = { 0, 0, 1, 0, 1, 1 };
+            b[k].x = cx[k] ? (float)g_gray_w : 0.0f;
+            b[k].y = cy[k] ? (float)g_gray_h : 0.0f;
+            b[k].z = 0.0f;
+            b[k].rgba = 0x80808080u;
+            b[k].s = b[k].x; b[k].t = b[k].y; b[k].q = 1.0f; b[k].f = 0.0f;
+        }
+        gb_n = 6;
+        g_flush();
+        gt[ti].dirty = gt[ti].live = 1;
+        gt[ti].gen++;
+        g_over[g_side] = 1;                 /* (nothing to put between this picture and the last) */
+    }
+}
+
 /* ---------------------------------------------------------------- frames */
 
 unsigned int dw2_gs_show_us[2];            /* how long the host took to show the last two pictures (DW2_OPENINGLOG) */
@@ -1872,9 +1970,33 @@ static void pend_add(int id, int x, int y, int w, int h, long long due)
     }
 }
 
+static volatile int g_opening_over;        /* dw2_pc_opening(0): its textures can go (the GS thread frees them) */
 static void gpu_tick_end(int was_gpu)
 {
     int i;
+    if (g_opening_over && --g_opening_over == 0) {
+        /* The opening has ended (three ticks ago: nothing drawn with them is on its way any more): the textures
+           kept by content (up to 512 of them), the copies of its buffers at the internal resolution and the
+           picture it turned grey are a few hundred megabytes on the host that the game after it has no use for. */
+        for (i = 0; i < GCC_N; i++)
+            if (gcc[i].handle >= 0) {
+                g_free_later(gcc[i].handle);
+                gcc[i].handle = -1;
+            }
+        for (i = 0; i < GTC_N; i++)
+            if (gtc[i].handle >= 0 && gtc[i].tsrc) {
+                g_free_later(gtc[i].handle);
+                gtc[i].handle = -1;
+                gtc[i].valid = 0;
+                gtc[i].tsrc = 0;
+            }
+        if (g_gray_tex >= 0) {
+            g_free_later(g_gray_tex);
+            g_gray_tex = -1;
+        }
+        g_gray_have = 0;
+        g_dirty = 1;
+    }
     for (i = 0; i < g_nfree; i++)
         gpu->texture_free(g_free[i]);
     g_nfree = 0;
@@ -1935,6 +2057,13 @@ volatile int dw2_opening_runs;             /* (vu.c: the battle's native VU1 rou
 void dw2_pc_opening(int on)
 {
     dw2_opening_runs = on;
+    g_gray_have = 0;
+    if (!on)
+        g_opening_over = 3;
+    {   /* what the opening allocates and does not free (ps2mem.c) */
+        unsigned int dw2_heap_span(int on, int report);
+        dw2_heap_span(on, getenv("DW2_HEAPSPAN") != 0);
+    }
     dw2_gs_soft_only = on && getenv("DW2_OPENING_SOFT");
     dw2_log(on ? (dw2_gs_soft_only ? "the attract opening starts (DW2_OPENING_SOFT: the software GS draws it)" : "the attract opening starts")
                : "the attract opening has ended", 0);

@@ -29,16 +29,24 @@ struct PcOpeningRuns { PcOpeningRuns() { dw2_pc_opening(1); } ~PcOpeningRuns() {
    below waits for the next blank and carries on from where it was). So the blanks a picture overran are counted
    here, and for each of them one step is taken without its picture: the scene is updated and its display list
    built as always, but not sent, and nothing waits. The next picture then shows the scene where it belongs.
-   Not while the last picture turns grey (that part reads the picture back), and not without limit. */
-static int pcBlanksOwed;
+   (While a picture stands and turns grey the scene goes on underneath, and is kept in time the same way: the
+   grey then takes a blank longer.) Not without limit: a machine too slow for the steps themselves falls behind. */
+static int pcBlanksOwed;                   /* in fifths of a vertical blank */
+static unsigned pcPalSteps;
+#if DW2_PAL
+#define PC_STEP_FIFTHS 6                   /* a European step is a fiftieth of a second: 6/5 of the PC's blank */
+#else
+#define PC_STEP_FIFTHS 5
+#endif
 extern "C" void dw2_pc_opening_step(int drawn);
 #endif
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-#if DW2_REGION >= DW2_REGION_EU
- /* PC, a European disc: its opening is made for 50 steps a second (its motions and camera paths have 5/6 of the
-    US frames) and does not run on the US timing the PC build keeps: the fifth scene reads past the end of its
-    camera path. Until that is worked out it is left out there, as "could not start": the demo follows. */
+#if DW2_REGION >= DW2_REGION_EU && !DW2_PAL
+ /* PC, a European disc built with the US timing throughout: its opening is made for 50 steps a second (its
+    motions and camera paths have 5/6 of the US frames) and does not run on that timing; it is left out, as
+    "could not start", and the demo follows. (The PC link builds the opening's own code with the European timing,
+    DW2_PAL: then it runs, 50 steps a second, below.) */
  return -1;
 #endif
  PcOpeningRuns pcOpeningRuns;
@@ -69,7 +77,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    running=_16_GLOBAL_$N$g_pad$g_pScene->Update();
    U*p=_16_GLOBAL_$N$g_pad$g_pScene->Render(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-   if(pcBlanksOwed>0&&!gray.Active()){pcBlanksOwed--;dw2_pc_opening_step(0);continue;}
+   if(pcBlanksOwed>=PC_STEP_FIFTHS){pcBlanksOwed-=PC_STEP_FIFTHS;dw2_pc_opening_step(0);continue;}
    dw2_pc_opening_step(1);
 #endif
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
@@ -81,9 +89,13 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    if(gray.IsGrayStart()){gray.GrayGetScene(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));g_pDmaVif[0]|=0x40;}
    if(gray.Active())gray.GrayOut(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-   if(_16_GLOBAL_$N$g_pad$g_nVSyncCount<0&&!gray.Active()){pcBlanksOwed-=_16_GLOBAL_$N$g_pad$g_nVSyncCount;if(pcBlanksOwed>6)pcBlanksOwed=6;}
+   if(_16_GLOBAL_$N$g_pad$g_nVSyncCount<0){pcBlanksOwed-=5*_16_GLOBAL_$N$g_pad$g_nVSyncCount;if(pcBlanksOwed>30)pcBlanksOwed=30;}
 #endif
    _16_GLOBAL_$N$g_pad$g_nVSyncCount=_16_GLOBAL_$N$g_pad$g_nWaitCount;
+#if DW2_PLATFORM == DW2_PLATFORM_PC && DW2_PAL
+   /* PC, a European disc: 50 steps a second on the PC's 60 vertical blanks: every fifth step waits one more */
+   if(++pcPalSteps%5==0)_16_GLOBAL_$N$g_pad$g_nVSyncCount++;
+#endif
    g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);sceGsSwapDBuff(&g_gsDBuff,g_nActiveBuff);
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
    if(!gray.Active()){FlushCache(0);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}

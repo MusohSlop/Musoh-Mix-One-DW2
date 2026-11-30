@@ -5,6 +5,9 @@ typedef unsigned int dw2_size_t;
 void free(void *);
 void abort(void);
 void dw2_log(const char *a, const char *b);
+char *getenv(const char *name);
+#include "dw2_host.h"
+extern dw2_host_api *dw2_host;
 
 /* ---------------------------------------------------------------- libpad: one DualShock 2, nothing pressed */
 
@@ -16,9 +19,51 @@ int scePadGetState(int port, int slot) { (void)slot; return port == 0 ? 6 : 0; }
 int scePadGetReqState(int port, int slot) { (void)port; (void)slot; return 0; }    /* scePadReqStateComplete */
 int scePadInfoMode(int port, int slot, int term, int offs) { (void)port; (void)slot; (void)offs; return term == 1 ? 7 : 1; }
 int scePadSetMainMode(int port, int slot, int offs, int lock) { (void)port; (void)slot; (void)offs; (void)lock; return 1; }
-int scePadInfoAct(int port, int slot, int actno, int term) { (void)port; (void)slot; (void)actno; (void)term; return 0; }
-int scePadSetActAlign(int port, int slot, const unsigned char *data) { (void)port; (void)slot; (void)data; return 1; }
-int scePadSetActDirect(int port, int slot, const unsigned char *data) { (void)port; (void)slot; (void)data; return 1; }
+/* Vibration. The pad is a DualShock 2: two actuators, number 0 the small motor (one bit: it runs or it does not),
+   number 1 the large one (a byte: its speed). The game asks how many there are, says which byte of its six is
+   whose (scePadSetActAlign) and then sends the six bytes whenever one changes (013_padfunc: StartActuator,
+   DriveActuator, on hits taken and given). Until 2026-11-30 this answered "none", and nothing ever shook. */
+static unsigned char pad_align[2][6] = { { 0, 1, 255, 255, 255, 255 }, { 0, 1, 255, 255, 255, 255 } };
+int scePadInfoAct(int port, int slot, int actno, int term)
+{
+    (void)slot;
+    if (port != 0)
+        return 0;
+    if (actno < 0)
+        return 2;                       /* how many */
+    if (actno > 1)
+        return 0;
+    switch (term) {
+    case 1: return 1;                   /* function: a motor that turns */
+    case 2: return actno ? 1 : 2;       /* the low-speed (heavy) one, the high-speed (light) one */
+    case 3: return actno ? 1 : 0;       /* its data: a byte, a bit */
+    case 4: return actno ? 20 : 10;     /* the current it draws, in 10 mA */
+    default: return 0;
+    }
+}
+int scePadSetActAlign(int port, int slot, const unsigned char *data)
+{
+    int i;
+    (void)slot;
+    if (port >= 0 && port < 2 && data)
+        for (i = 0; i < 6; i++)
+            pad_align[port][i] = data[i];
+    return 1;
+}
+int scePadSetActDirect(int port, int slot, const unsigned char *data)
+{
+    int i, small = 0, large = 0;
+    (void)slot;
+    if (port < 0 || port > 1 || !data)
+        return 1;
+    for (i = 0; i < 6; i++) {
+        if (pad_align[port][i] == 0) small = data[i] & 1;
+        else if (pad_align[port][i] == 1) large = data[i];
+    }
+    if (dw2_host && dw2_host->version >= 10 && dw2_host->rumble && !getenv("DW2_PAD"))
+        dw2_host->rumble(port, small, large);
+    return 1;
+}
 /* Pad input. DW2_PAD scripts the buttons by vertical blank count for headless runs:
    DW2_PAD="300:start,310:-,600:cross" holds START from blank 300 to 309, nothing until 600, then CROSS. Names:
    select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square, joined with '+'; and for the

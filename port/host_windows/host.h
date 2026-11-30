@@ -60,6 +60,8 @@ void video_present(const unsigned char *rgb, int w, int h);
 void video_screenshot(void);        /* save the newest frame (screenshots, any thread) */
 extern volatile int video_focused;
 int input_pad(int port, unsigned int *buttons, unsigned char sticks[4]);
+void input_rumble(int port, int small, int large);
+void input_rumble_off(void);
 void audio_init(void);
 void audio_start(int rate, void (*render)(short *out, int frames));
 void input_init(void);

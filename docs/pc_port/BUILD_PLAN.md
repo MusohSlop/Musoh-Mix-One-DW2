@@ -711,9 +711,8 @@ attract demo battle. What came up on the way:
       its layout, sectors, the 512-line screen, the memory card, and a few changes of behaviour that are neither
       (no game-mode check before a save, clamped values on a loaded game, 64 horse slots for the US 48, an 8-frame
       music fade before the save question). Those stay Europe's.
-    * *Open.* (1) The attract opening is left out on European discs (2026-11-29, its entry below): the European
-      `SCENE.SDF` is another file and `g_sdfMotionInfo` has its frame counts at 5/6, while the scenes' own timers
-      are on the switch now. (2) Six attack files and thirty face motions differ from the US disc's by a few
+    * *Open.* (1) (done 2026-11-30: the attract opening plays on European discs, with its own 50-step timing; its
+      entry below.) (2) Six attack files and thirty face motions differ from the US disc's by a few
       bytes; not looked into. (3) A time written by hand in restructured code, with no rescaling factor to see,
       would have escaped the reading. (4) The movies are the PAL discs' 25 pictures a second.
   * **Their data is source now.** `tools/data_regions.py` drafts each data unit from all five executables and
@@ -1007,6 +1006,106 @@ attract demo battle. What came up on the way:
     end of each cursor sound; after the change none. 25 s of a battle with attacks: none. Not checked: by ear,
     a battle before the change, looped ambience across a key off.
 
+* *The opening at its pace and at any resolution, 2026-11-30* (Daniel: it must play at the intended speed, scale
+  to any resolution, and show everything right; then look for what else is broken). The opening is 3,600 steps,
+  one a vertical blank, as long as its music (60 s). It took 160 s on the GPU path and 205 s on the software GS,
+  because a picture took 43 ms and the loop waits for the next blank after each. Now: 60.1 s, the renderer of the
+  settings draws it at the internal resolution, 4:3 with black beside it in a wide window, and 99.5 % of the steps
+  have their picture on this machine (i9, RTX 4080).
+  * **Where the time went** (per step, before and after): the VIF and VU1 thread 23.5 ms, now 3.9; the GS thread
+    20 ms, now 6.4; the game's own thread 6 ms as before.
+    * `gs_start` read five environment variables for every packet before it looked whether it had started: 700 ns
+      a packet, 5,000 packets a step, half of the VIF thread's time, and the same in every battle. The test comes
+      first now.
+    * **VU1 programs are compiled ahead** (`tools/pc_port/vu_compile.py`, new; `port/src/vu.c`, "compiled
+      programs"). The 16 programs of the executable (2,449 instruction pairs) are fixed data, so the link writes
+      each out as a C function in which a pair is a call of the interpreter's own pair routine with the pair's
+      two words as constants; the compiler folds the decoding away. The generator adds the control flow and
+      works out which results' MAC flags nothing can read (970 of 1,003), the one thing the interpreter cannot
+      know. 12 ns a pair became 2 to 3. A function is used only while program memory holds exactly its words.
+      `DW2_VUC=check` runs every program both ways (20 million runs of the opening and a battle: no difference);
+      `DW2_VUC=0` turns them off. The output is derived from game code and stays in the build directory.
+    * **UNPACK in any format** is decoded where the words lie (`DW2_VIFCHECK=1` also decodes word by word and
+      compares: 16 million stretches, none different). The opening's models are V3-32, V4-8, V2-16; only V4-32
+      had a short way.
+    * **Textures by content** (`gs_gpu.h`, "Textures by content"). The opening streams forty textures through
+      two places in GS memory every frame. A decoded texture is now also known by a hash of the bytes it was
+      decoded from, and put aside under it when its place is written anew: 29 decodes a frame became under 2.
+    * **A buffer used as a texture** (the save, defocus and after-image passes of `CEffect2D`) is copied on the
+      host, target to texture, at the internal resolution; it was read back, decoded at 640 x 224 and sent again,
+      two or three times a frame.
+    * Two clock readings around each of 6,000 program starts a step are taken only when something reports them.
+  * **The pace is kept on any machine** (`RunOpening`, PC guard). For each vertical blank a picture overran, one
+    step is taken without its picture: the scene is updated and its display list built, but not sent, and
+    nothing waits. The software GS (`DW2_OPENING_SOFT=1`) draws a picture in three and is in time with the music
+    too.
+  * **The picture that turns grey** (scene 8) was fetched from GS memory, greyed in main memory and loaded back:
+    640 x 224, shown ten times a second. The host keeps the picture as it drew it and draws it through the same
+    arithmetic in its shader (`DW2_GPU_GRAY`, host interface 10; `gs_gpu.h`, `g_gray`), every step. No game code
+    is involved: the fetch of a whole frame buffer and the loads that follow are recognised in the port.
+  * A fade over a 4:3 background (the title coming out of white) no longer lights the black beside it;
+    `sceGsExecStoreImage` first brings back what the GPU drew; a `DW2_PAD` script may be longer than 512
+    characters; `DW2_HOSTPROFILE` gives host time to the image function that called; `DW2_OPENINGLOG=1` says for
+    each step without a picture what the picture before it took.
+  * Checked: the opening on both renderers at the same seconds, side by side (the scenes differ by chance: time of
+    day, weather, who fights); the title and its mode crystals; Musou Mode to a battle with attacks; the demo.
+    `RunOpening` matches the PS2 in five regions. Not checked: by eye against a PS2; a slower GPU.
+
+* *The European opening, 2026-11-30.* It plays on the European, French and German discs now (it was left out
+  there on 2026-11-29 as "made for 50 steps, reads past its camera path"). Three things, none of them the timing:
+  * **A result read wider than it was returned** (`tools/pc_port/pc_link.py`, `abi_stage`, "Narrow returns").
+    `bool CScene05::Update()` says whether the scene goes on; `RunOpening` calls it through the scene's vtable
+    and reads an int. On the EE a function extends a bool, char or short result to the whole register; on i386
+    it sets one byte and leaves the rest. The scene's "false" had other bits set, the scene never ended, its
+    actor's motion started over, and the camera ran off the end of its path. The shims of 2026-11-27 widen such
+    a result for the calls made by name; a call through a vtable or a function pointer has no name. So every
+    function with a narrow result that one unit defines (18 in the US link, 20 in the European) is renamed in
+    its object, and the name everybody uses is a wrapper that calls it and returns the value extended, for
+    every caller. Among them: the cloth's `CollideWithParticle` (virtual), `CModelData::Create`, both
+    `InitEnvelope`, `CheckInBox` and its two siblings of the battle's collision.
+  * **A class that was a word short** (`Update__8CScene05.cpp`, PC guard). The unit declares the scene's bases
+    without their virtual functions; GCC 2.9 gives the empty bases a word anyway and `m_pActor` lies at 4, a
+    modern compiler gives them none and it lay at 0, on the vtable pointer. Only the European link builds this
+    source (the others have the legacy copy with plain offsets), and `layout_audit.py --region eu` names
+    exactly this class; it had only been run for Japan and the US.
+  * **The camera path's last frame** (`slot_F53.cpp`, PC guard). `SetCameraMotion` takes a frame's pointer from
+    the path's table and follows it; a path that has no such frame gives null, which the PS2 can read. It
+    returns there now, the camera where it was (met while the scene overran; kept as the cheaper fault).
+  * **Its timing is its own.** The European disc's motions and camera paths have 5/6 of the frames, so the
+    opening's code (the `game_cpp` group) is built with `DW2_PAL` in a European link, as it is on the PS2, and
+    `RunOpening` (PC guard) makes every fifth step wait a second vertical blank: 50 steps a second on the PC's
+    60 blanks (the catch-up counts in fifths of a blank, a European step being six). 3,042 steps in 61.0 s,
+    the music playing to the end. Everything else of a European release stays on the US timing, as before.
+  * Checked: the European disc from the title through the opening to the title again (20 pictures), music
+    level through all of it; France and Germany the same run (3,042 steps in 61.0 s each); Japan and the US
+    as before (3,602 steps, 60.2 s). `layout_audit.py` for Europe, France and Germany: nothing but the option
+    structures. `RunOpening` and `Update__8CScene05` match the PS2 in five regions; the US and European links
+    verified whole (`verify_all.py`, for `slot_F53`). Not checked: by eye against a PAL PS2.
+  * The virtual calls as a whole (`cxx_virtual.py` writes a wrapper for each in every unit that makes one):
+    67 functions, four of them declared with another result type in some unit (void where the result is not
+    used), none with other arguments.
+
+* *The attract loop ran out of memory, 2026-11-30* (found by leaving it running: the first thing the survey
+  asked of the port). After the second opening the demo's battle could not allocate 323,584 bytes and the game
+  stopped with a crash, three and a half minutes after the title first appeared. The opening left 1.58 MB
+  allocated each time it played (6,423 blocks): 811 KB of model data, 635 KB of `CLightModelObj` envelopes, the
+  cloth's connections and stresses. Its objects are deleted through pointers to their base classes, which on the
+  PC runs the base's destructor only (the `virtual` is taken out by `cxx_virtual.py`; noted as open on
+  2026-11-29), and `CClothRoot`'s and two `CPtrArray2` destructors are not in the build (stubs). The objects
+  go, what they owned stays. Now the heap marks every block allocated while the opening runs
+  (`port/src/ps2mem.c`, `dw2_heap_span`) and gives back what is left of them when `RunOpening` returns: on the
+  PS2 it returns with everything freed, so the rest is exactly that debt. `DW2_HEAPSPAN=1` lists it by who
+  asked. Checked: nine minutes of the attract loop, three openings and the demos between them (before: a crash
+  at 3:30). Open: the destructors themselves (a `delete` that goes through the vtable).
+
+* *Vibration, 2026-11-30.* Found on the way through the port's services: `scePadInfoAct` said the pad has no
+  actuators, so the game's own vibration (013_padfunc, the VIBRATION option) never did anything. The pad is a
+  DualShock 2 now, with its small motor (on or off) and its large one (0 to 255), and `scePadSetActDirect` goes
+  to the host (`rumble`, host interface 10): XInput controllers, a DUALSHOCK 4 or DualSense by USB (their output
+  reports with only the motors marked; by Bluetooth the reports need a checksum and are not sent), SDL's rumble
+  on Linux. The motors stop when the window is left or the program ends. **Not checked with a controller**: none
+  is connected to this PC.
+
 * *The attract opening, 2026-11-29* (Daniel: can we restore the attract opening?). It plays: from the title's wait,
   the loading screen, the caption and all ten scenes with their music, the grey-out at the end, back to the
   title and on to the demo; START during it opens the title's mode menu. USA and Japan. `port/src/opening_stub.c`
@@ -1130,10 +1229,11 @@ attract demo battle. What came up on the way:
     of `main` matches in the five regions. Not checked: the demo against the PS2's by eye, the cycle beyond the
     first demo (the title's movie after it, the logos again).
 
-Open: the attract opening is drawn by the software GS and is left out on European discs (see its entry
-above); the stage programs are still
-interpreted (speed); flipped sprites
-show a column of the neighbouring texel (the left arrows of character select); the software renderer's picture is
+Open: flipped sprites
+show a column of the neighbouring texel (the left arrows of character select, a thin line left of the portrait
+there; tried 2026-11-30: taking the GS's own texel for every picture pixel inside one of the GS's pixels did not
+remove it, and in the field-drawn screens it threw away every second texel row, so it was taken out again; the
+sprites' actual coordinates have not been looked at yet); the software renderer's picture is
 one field of 224 lines woven with the last, without the GS's dither (the game turns DTHE on in battle); in the
 Vulkan renderer the title's screen copies still read the target back for GS memory (18 readbacks a frame there),
 and nothing draws at 120 between ticks whose runs have no names (effects from the frame's own packets step at 60).

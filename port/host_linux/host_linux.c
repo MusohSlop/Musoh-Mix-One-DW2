@@ -800,6 +800,33 @@ static void pads_scan(void)
 
 static unsigned char stick(int v) { v = (v + 32768) >> 8; return (unsigned char)(v < 0 ? 0 : v > 255 ? 255 : v); }
 
+/* vibration (dw2_host_api.rumble): SDL's two motors, set for a while and renewed while the game keeps them on
+   (SDL stops a rumble when its time is up; host_pad renews it) */
+static int (*sdl_rumble)(void *, uint16_t, uint16_t, uint32_t);
+static int rumble_set[2][2];
+static uint32_t rumble_at[2];
+static uint32_t (*sdl_ticks)(void);
+static void rumble_send(int port)
+{
+    void *p = port >= 0 && port < 2 ? pads[port] : 0;
+    if (p && sdl_rumble)
+        sdl_rumble(p, (uint16_t)(rumble_set[port][1] * 257), (uint16_t)(rumble_set[port][0] ? 0xb000 : 0),
+                   rumble_set[port][0] || rumble_set[port][1] ? 1000 : 0);
+    if (sdl_ticks)
+        rumble_at[port] = sdl_ticks();
+}
+static void host_rumble(int port, int small, int large)
+{
+    if (port < 0 || port > 1)
+        return;
+    small = small != 0;
+    large = large < 0 ? 0 : large > 255 ? 255 : large;
+    if (rumble_set[port][0] == small && rumble_set[port][1] == large)
+        return;
+    rumble_set[port][0] = small; rumble_set[port][1] = large;
+    rumble_send(port);
+}
+
 static int host_pad(int port, unsigned int *buttons, unsigned char sticks[4])
 {
     /* by the pad's bit: select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square */
@@ -811,6 +838,8 @@ static int host_pad(int port, unsigned int *buttons, unsigned char sticks[4])
     void *p = port >= 0 && port < 2 ? pads[port] : 0;
     int present = 0, i;
     sticks[0] = sticks[1] = sticks[2] = sticks[3] = 0x80;
+    if (p && port < 2 && (rumble_set[port][0] || rumble_set[port][1]) && sdl_ticks && sdl_ticks() - rumble_at[port] > 500)
+        rumble_send(port);                  /* still on: before SDL's second runs out */
     if (p) {
         present = 1;
         for (i = 0; i < 16; i++)
@@ -1000,6 +1029,8 @@ static void *window_thread(void *arg)
                 focused = 1;
             } else if (ev.window.event == SDL_WINDOWEVENT_FOCUS_LOST_) {
                 focused = 0;
+                host_rumble(0, 0, 0);       /* (nothing shakes on while another program is in front) */
+                host_rumble(1, 0, 0);
             } else if (ev.window.event == SDL_WINDOWEVENT_CLOSE_) {
                 settings_save();
                 _exit(0);
@@ -1146,6 +1177,8 @@ __attribute__((constructor)) static void host_start(void)
 #define X(ret, name, args) name = dlsym(sdl, #name); if (!name) host_fatal("The SDL2 library has no %s: it is too old.", #name);
     SDL_FUNCS(X)
 #undef X
+    sdl_rumble = dlsym(sdl, "SDL_GameControllerRumble");     /* (SDL 2.0.9; without it, no vibration) */
+    sdl_ticks = dlsym(sdl, "SDL_GetTicks");
     /* the game's interrupts are signals for its own thread: the host's threads take none */
     sigfillset(&all);
     sigdelset(&all, SIGSEGV); sigdelset(&all, SIGBUS); sigdelset(&all, SIGILL); sigdelset(&all, SIGFPE);
@@ -1168,6 +1201,7 @@ __attribute__((constructor)) static void host_start(void)
     api.set_setting = host_set_setting;
     api.bind = host_bind;
     api.carry = host_carry;
+    api.rumble = host_rumble;
     dw2_host = &api;
     host_log("the host is up: window %dx%d, the game starts", win_w, win_h);
 }

@@ -13,7 +13,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 9
+#define DW2_HOST_API_VERSION 10
 
 /* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
    itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
@@ -32,7 +32,10 @@ enum { DW2_GPU_TME = 1, DW2_GPU_FST = 2, DW2_GPU_TFX_SHIFT = 2, DW2_GPU_TCC = 16
        DW2_GPU_WMS_SHIFT = 7, DW2_GPU_WMT_SHIFT = 9, DW2_GPU_ATE = 2048, DW2_GPU_ATST_SHIFT = 12,
        DW2_GPU_FAILED = 1 << 15,    /* draw the pixels that fail the alpha test instead of those that pass */
        DW2_GPU_FBA = 1 << 17, DW2_GPU_A16 = 1 << 18 /* the buffer keeps one alpha bit */,
-       DW2_GPU_WIDE = 1 << 28 /* (version 5) in a wide picture: a scissor at the target's edge is the picture's edge */ };
+       DW2_GPU_WIDE = 1 << 28 /* (version 5) in a wide picture: a scissor at the target's edge is the picture's edge */,
+       /* (version 10) the texel's red and blue go `aref` steps of 1/255 toward its green and stop there: the
+          opening's picture that turns grey (CGrayOut does it to a copy in main memory, two steps a frame) */
+       DW2_GPU_GRAY = 1 << 29 };
 
 typedef struct dw2_gpu_draw {
     int target, ztarget, texture;   /* target ids; ztarget -1: no depth buffer; texture handle or -1 */
@@ -135,6 +138,10 @@ typedef struct dw2_host_api {
        the bytes the run before kept as that slot, if it kept exactly `size` and was a release of the same
        family (Japan's game is laid out otherwise). Returns the count, 0 for none. */
     int (*carry)(int op, int slot, void *data, int size);
+    /* (version 10) the controller's two motors, as the DualShock 2 has them: `small` 0 or 1 (the light, fast
+       one, which only runs or stops) and `large` 0 to 255 (the heavy one's speed). They stay as set until the next
+       call; the host stops them when the program ends or its window is left. Called on the game thread. */
+    void (*rumble)(int port, int small, int large);
 } dw2_host_api;
 
 extern dw2_host_api *dw2_host;
