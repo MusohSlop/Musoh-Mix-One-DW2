@@ -72,6 +72,8 @@ static void run_handlers(int cause)
 /* DW2_UNITLOG=N: every N vertical blanks, the display slots (008_mdlview's gDData): the game mode, which of the
    28 unit slots and the 28 horse slots are shown, and the first unit's two weapon models (pointer, packet count) */
 int snprintf(char *s, __SIZE_TYPE__ n, const char *f, ...);
+int open(const char *path, int flags, ...);
+int write(int fd, const void *buf, unsigned int n);
 extern unsigned char *gDData __attribute__((weak));
 extern int gGameMode __attribute__((weak));
 static void unit_probe(void)
@@ -310,10 +312,76 @@ static void *gs_clock(void *arg)
    loop is a core at 100 % for as long as the game runs. Under a PC guard the loops call this: the thread sleeps
    until the handler has run, or a fifth of a millisecond, and the loop looks again. The vertical blank reaches a
    sleeping game thread at once (the tick is a signal, and a sleep ends when one arrives). */
+static volatile int game_waits;         /* the game's thread waits for a vertical blank (DW2_LOCKSTEP) */
 void dw2_pc_idle(void)
 {
     struct dw2_timespec nap = { 0, 200000 };
+    game_waits = 1;
     nanosleep(&nap, 0);
+}
+
+/* ---------------------------------------------------------------- tests: lockstep and the tick digest
+
+   DW2_LOCKSTEP=1: a vertical blank reaches the game only while its thread waits for one (dw2_pc_idle), so every
+   tick of the game sees exactly one, however long the tick took, and a run with the same scripted pad
+   (DW2_PAD, counted in vertical blanks) and DW2_FIXED_SEED=1 repeats tick for tick. A loop that waits without
+   dw2_pc_idle gets its blank after a quarter of a second.
+
+   DW2_DIGEST=file: at every vertical blank the game waited for, one line "blank hash": a hash of what the game
+   simulates (maindata, the groups and units, the player, the random seed). The native-renderer work proves with
+   it that a change of drawing moved nothing of the game (docs/pc_port/NATIVE_PLAN.md, Step 0). */
+static int lockstep = -1;
+static unsigned int waited_ticks;       /* vertical blanks the game waited for */
+/* the clock of a scripted pad (services.c): vertical blanks, or in lockstep the blanks the game waited for, so
+   time spent loading from the disc (real time) does not move the script against the game */
+unsigned int dw2_script_clock(void)
+{
+    return lockstep > 0 ? waited_ticks : vblank_count;
+}
+static int lockstep_hold(void)
+{
+    static long long last;
+    long long t = now_us();
+    if (lockstep < 0)
+        lockstep = getenv("DW2_LOCKSTEP") != 0;
+    if (!lockstep)
+        return 0;
+    if (!game_waits && last && t - last < 250000)
+        return 1;
+    last = t;
+    return 0;
+}
+
+static unsigned int fnv(unsigned int h, const void *p, unsigned int n)
+{
+    const unsigned char *b = (const unsigned char *)p;
+    unsigned int i;
+    for (i = 0; i < n; i++)
+        h = (h ^ b[i]) * 16777619u;
+    return h;
+}
+
+extern unsigned char maindata[], group_info[], gPlayerData[];
+extern unsigned char *unit_group;
+extern unsigned int dw2_rand_next;            /* services.c: the game's rand() */
+static void digest(int waited)
+{
+    static int fd = -2;
+    char line[48];
+    unsigned int h = 2166136261u;
+    if (fd == -2) {
+        const char *p = getenv("DW2_DIGEST");
+        fd = p ? open(p, 0x241, 0644) : -1;              /* O_WRONLY | O_CREAT | O_TRUNC */
+    }
+    if (fd < 0 || !waited)
+        return;
+    h = fnv(h, maindata, 0x3e00);
+    h = fnv(h, group_info, 0x9f60);
+    h = fnv(h, gPlayerData, 0x30);
+    if (unit_group)
+        h = fnv(h, unit_group, 145 * 5344);
+    h = fnv(h, &dw2_rand_next, 4);
+    write(fd, line, (unsigned int)snprintf(line, sizeof line, "%u %08x\n", waited_ticks, h));
 }
 
 static void vblank_tick(int sig)
@@ -322,6 +390,8 @@ static void vblank_tick(int sig)
     (void)sig;
     if (in_tick)
         return;
+    if (lockstep_hold())
+        return;
     /* A tick that was already pending when the previous handler ended (the handler overran the field, e.g.
        waiting on a slow VIF1 transfer) is dropped, as the INTC drops a vertical blank that arrives during its
        handler on the PS2; otherwise the game's thread would never run between handlers. */
@@ -329,6 +399,12 @@ static void vblank_tick(int sig)
         return;
     in_tick = 1;
     tick_start = now_us();
+    {
+        int waited = game_waits;
+        game_waits = 0;
+        waited_ticks += (unsigned int)waited;
+        digest(waited);
+    }
     dw2_fpu_mode();
     dw2_ee_fpu_on();                           /* the interrupt handlers are game code: EE float results */
     dw2_fpu_trap_game();

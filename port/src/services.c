@@ -76,7 +76,7 @@ char *getenv(const char *name);
 
 /* rand and srand as the PS2 C library has them (src/library/330_rand, newlib): the same sequence for the same seed,
    so AI decisions and effects follow the console (BUILD_PLAN 5.5). The host C library's rand differs. */
-static unsigned int dw2_rand_next = 1;
+unsigned int dw2_rand_next = 1;            /* (platform.c reads it for DW2_DIGEST) */
 void srand(unsigned int seed) { dw2_rand_next = seed; }
 int rand(void) { return (int)((dw2_rand_next = dw2_rand_next * 1103515245u + 12345u) & 0x7fffffffu); }
 
@@ -129,7 +129,8 @@ static unsigned int pad_bit(const char *s, int n)
 static unsigned int dw2_pad_buttons(void)
 {
     const char *p = getenv("DW2_PAD");
-    unsigned int now = dw2_vblanks(), state = 0;
+    unsigned int dw2_script_clock(void);
+    unsigned int now = dw2_script_clock(), state = 0;
     while (p && *p) {
         unsigned int at = 0, b = 0;
         while (*p >= '0' && *p <= '9')
