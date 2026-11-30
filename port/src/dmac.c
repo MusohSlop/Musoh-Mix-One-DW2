@@ -19,16 +19,30 @@ long long dw2_now_us(void);
 extern unsigned int dw2_times[8];
 unsigned int dw2_vif1_chain[2];     /* the last VIF1 transfer: when it began (microseconds, low word) and how long it took */
 /* A short wait between threads: spin first (the other side is usually microseconds away), then sleep. A 20 us
-   nanosleep takes far longer than 20 us (timer slack, and more in a virtual machine), and the renderer waits like
-   this many times per frame. */
-#define SPINS 30000u
+   nanosleep takes far longer than 20 us (timer slack; half a millisecond on Windows; more in a virtual machine),
+   and the renderer waits like this many times per frame. The spin is kept to about a tenth of a millisecond: a
+   thread with nothing to do spins that long each time its work ends, and thirty thousand turns were a
+   millisecond of a whole core, sixty times a second, for each thread. */
+#define SPINS 3000u
+/* The naps grow while nothing happens: the given length, then twice that, up to half a millisecond. A thread with
+   nothing to do then wakes two thousand times a second instead of fourteen thousand (Linux gives a 20 us nap
+   back after about 70 us; Windows gives any short nap back after half a millisecond already). */
+#define NAP_MAX 500000
+static __inline__ void nap_grown(const struct dw2_timespec *nap, unsigned int naps)
+{
+    struct dw2_timespec t = *nap;
+    t.tv_nsec = naps < 6 ? nap->tv_nsec << naps : NAP_MAX;
+    if (t.tv_nsec > NAP_MAX)
+        t.tv_nsec = NAP_MAX;
+    nanosleep(&t, 0);
+}
 static __inline__ void relax(unsigned int *spins, const struct dw2_timespec *nap)
 {
     if (++*spins < SPINS) {
         __asm__ volatile("pause");
         return;
     }
-    nanosleep(nap, 0);
+    nap_grown(nap, *spins - SPINS);
 }
 int pthread_sigmask(int how, const void *set, void *old);
 void dw2_log(const char *a, const char *b);
@@ -277,7 +291,7 @@ static void *dmac_thread(void *arg)
             continue;
         }
         dw2_field_update();            /* GS CSR FIELD follows real time (platform.c) */
-        nanosleep(&nap, 0);
+        nap_grown(&nap, idle - SPINS);
     }
     return 0;
 }
@@ -301,12 +315,12 @@ int dw2_dma_wait(unsigned int b)
             __asm__ volatile("pause");
             continue;
         }
-        if (++n > 250000) {             /* at least 5 seconds: report and go on, as the library does */
+        if (++n > 12000) {              /* about 6 seconds of naps: report and go on, as the library does */
             dw2_log("DMA channel does not terminate", 0);
             return -1;
         }
         dw2_field_update();
-        nanosleep(&nap, 0);
+        nap_grown(&nap, spins - SPINS);
     }
     return 0;
 }

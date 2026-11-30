@@ -1,4 +1,16 @@
 #include "region.h"
+/* PC: scenario_apear_army takes a third argument (which of the army's groups appear: those waiting with this
+   value), and the call below passes two. On the PS2 the third register holds 2 there, in every release: the
+   compiler kept the constant of the comparison just before in it (li a2,2; bne v0,a2). A PC argument is a stack
+   word nobody wrote, read as 0, so the player's own army was told to appear with the wrong groups. The PC build
+   passes the 2. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define APEAR_ARMY_PROTO scenario_apear_army(int,int,int)
+#define APEAR_ARMY(side,army) scenario_apear_army(side,army,2)
+#else
+#define APEAR_ARMY_PROTO scenario_apear_army(int,int)
+#define APEAR_ARMY(side,army) scenario_apear_army(side,army)
+#endif
 #if DW2_REGION >= DW2_REGION_US
 #if DW2_PAL
 #define DW2_ARMY_LEN 300000
@@ -21,7 +33,7 @@ typedef struct GameFlowStatus2 {SaveBlock musou,free;} GameFlowStatus2;
 extern Main maindata;extern GroupTable group_info;extern DefTable group_def_data;extern Algo algo_buff;extern GameFlowStatus2 gstatus2;
 extern Unit *unit_group;
 extern unsigned char field_wall_data[33][33],scenario_data[8][272];
-extern void read_data(int),default_data_revision(void),set_player_num(void),init_maindata_for_algo(void),init_player_for_algo(unsigned char*),init_army_data(int,int,int),init_maindata_unit_cnt(int,int),init_map_info(int),scenario_apear_army(int,int),dead_check(Group*,int);
+extern void read_data(int),default_data_revision(void),set_player_num(void),init_maindata_for_algo(void),init_player_for_algo(unsigned char*),init_army_data(int,int,int),init_maindata_unit_cnt(int,int),init_map_info(int),APEAR_ARMY_PROTO,dead_check(Group*,int);
 extern int get_army_id(int,int);
 static inline float NormalAngle(float a){if(a>3.1415927410125732f)a-=6.2831854820251465f;else if(a<=-3.1415927410125732f)a+=6.2831854820251465f;return a;}
 static inline Group *get_group(int side,int index){return (Group*)((char*)&group_info+(side*sizeof(group_info.g[0])+index*sizeof(Group)));}
@@ -84,7 +96,7 @@ void set_army_data(void) {
   }
   init_map_info(1);
  }
- g=&group_info.g[0][maindata.player];if(g->def->appearance==2)scenario_apear_army(0,g->army);
+ g=&group_info.g[0][maindata.player];if(g->def->appearance==2)APEAR_ARMY(0,g->army);
 }
 #else
 typedef struct {char pad[14];unsigned char flags,commander,pad16[3],kind,pad20[12];} Def;
@@ -94,7 +106,7 @@ typedef struct {Army armies[2][12];char pad[0x3e38-24*656];unsigned char player;
 extern Main maindata;extern Group group_info[2][255];extern Def group_def_data[2][255];
 extern unsigned char field_wall_data[33][33],scenario_data[8][272];
 extern struct {char pad[60];void *scenario;char rest[16];} algo_buff;
-extern void read_data(void),default_data_revision(void),set_player_num(void),init_maindata_for_algo(void),init_player_for_algo(unsigned char*),init_army_data(int,int,int),init_maindata_unit_cnt(int,int),init_map_info(void),scenario_apear_army(int,int);
+extern void read_data(void),default_data_revision(void),set_player_num(void),init_maindata_for_algo(void),init_player_for_algo(unsigned char*),init_army_data(int,int,int),init_maindata_unit_cnt(int,int),init_map_info(void),APEAR_ARMY_PROTO;
 extern int get_army_id(int,int);
 static inline Group *get_group(int side,int index){return (Group*)((char*)group_info+(side*sizeof(group_info[0])+index*sizeof(Group)));}
 static inline Army *get_army(int side,int index){return (Army*)((char*)&maindata+(side*sizeof(maindata.armies[0])+index*sizeof(Army)));}
@@ -132,6 +144,6 @@ void set_army_data(void) {
   for(index=0;index<255;index++,g++)if(!g->hidden)count+=g->flags;
   init_maindata_unit_cnt(side,count);
  }
- init_map_info();g=&group_info[0][maindata.player];if(g->definition->kind==2)scenario_apear_army(0,g->army);
+ init_map_info();g=&group_info[0][maindata.player];if(g->definition->kind==2)APEAR_ARMY(0,g->army);
 }
 #endif

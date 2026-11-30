@@ -13,8 +13,17 @@ typedef struct BowAimSettings {
 } BowAimSettings;
 
 /* FAKEMATCH: the original tail-calls BowLockOn(player) with the player still in a0 and no argument move
-   in the jump delay slot; an unprototyped declaration and an argument-less call reproduce that. */
+   in the jump delay slot; an unprototyped declaration and an argument-less call reproduce that.
+   PC: an argument is a stack word that somebody has to write. The call without one made BowLockOn read whatever
+   lay there as its player (the first time the bow was aimed with nothing locked: a crash), so the PC build
+   passes the player, which is what the PS2's register holds. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void BowLockOn(BowPlayer *player);
+#define BOW_LOCK_ON(p) BowLockOn(p)
+#else
 extern void BowLockOn();
+#define BOW_LOCK_ON(p) BowLockOn()
+#endif
 
 #define BOW_PI 3.1415927f
 #define BOW_PI2 6.2831855f
@@ -29,7 +38,7 @@ void BowAiming(BowPlayer *player)
     if (M2C_FIELD(actor, s16 *, 0x3C) == 0x4C) {
         player->lock = 0;
     } else if (M2C_FIELD(player, s64 *, 8) == 0) {
-        BowLockOn();
+        BOW_LOCK_ON(player);
         return;
     } else {
         player->lock = 0;

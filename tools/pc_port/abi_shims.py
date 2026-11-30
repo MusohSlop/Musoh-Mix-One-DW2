@@ -23,6 +23,11 @@ Needs a shim (`kinds` in the report):
   struct    a by-value struct argument against another type or size (listed for review, not shimmed)
 Unprototyped calls (`f()` in C) cannot be shimmed by signature; those whose definition takes a 64-bit, float or
 struct argument are listed as `unprototyped` for review.
+
+An unprototyped call that passes fewer arguments than the definition takes is refused (pc_link.py stops): on the
+EE it works when the registers happen to hold the values, and matched code does that on purpose (BowAiming ends
+in `BowLockOn()` with the player still in $a0); on the PC the callee reads stack words nobody wrote. The source
+gives such a call its arguments under a PC guard. `short_calls` finds them from the unit's source text.
 """
 import hashlib, os, re, subprocess
 
@@ -357,6 +362,47 @@ def shim_code(target, dsig, csig, shim, forward=None):
         body = 'return %s;' % convert(call, dret, cret)
     lines.append('%s %s(%s) { %s }' % (ctype(cret), 'dw2_s_' + k, params, body))
     return lines
+
+
+def cu_source(obj):
+    """the source file an object was compiled from (its compile unit's name), or None"""
+    out = subprocess.run(['readelf', '--debug-dump=info', '--dwarf-depth=1', obj], capture_output=True, text=True,
+                         errors='replace').stdout
+    for line in out.splitlines():
+        m = ATTR.match(line)
+        if m and m.group(1) == 'DW_AT_name':
+            return sval(m.group(2).strip())
+    return None
+
+
+def short_calls(text, fn, want):
+    """[(line, arguments passed)] for the calls of fn in C source text that pass fewer than `want` arguments.
+    A declaration (the name after a type name or `*`) is not a call."""
+    text = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group()), text, flags=re.S)
+    text = re.sub(r'//[^\n]*', '', text)
+    text = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text)
+    out = []
+    for m in re.finditer(r'(?<![\w$])%s\s*\(' % re.escape(fn), text):
+        before = text[max(0, m.start() - 80):m.start()].rstrip()
+        w = re.search(r'([A-Za-z_]\w*|\*)$', before)
+        if w and w.group(1) not in ('return', 'else', 'do', 'case', 'sizeof'):
+            continue
+        i, depth, n, any_ = m.end(), 1, 0, False
+        while i < len(text) and depth:
+            ch = text[i]
+            if ch in '([{':
+                depth += 1
+            elif ch in ')]}':
+                depth -= 1
+            elif ch == ',' and depth == 1:
+                n += 1
+            elif not ch.isspace():
+                any_ = True
+            i += 1
+        passed = n + 1 if any_ else 0
+        if passed < want:
+            out.append((text.count('\n', 0, m.start()) + 1, passed))
+    return out
 
 
 def struct_decls(classes):

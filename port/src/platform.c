@@ -282,7 +282,6 @@ static void dw2_timers_update(void)
 
 static void *gs_clock(void *arg)
 {
-    struct dw2_timespec nap = { 0, 100000 };
     unsigned int all[32];
     int i;
     (void)arg;
@@ -290,11 +289,31 @@ static void *gs_clock(void *arg)
         all[i] = 0xffffffffu;
     pthread_sigmask(0, all, 0);               /* SIG_BLOCK: interrupts belong to the game's thread */
     for (;;) {
+        /* FIELD changes once a field and at a known moment, so the thread sleeps until then (it woke ten
+           thousand times a second to look, and on Windows never slept at all). The timers' counts are brought up
+           with it; every reader of them takes a seed, and gets the count of the last change. */
+        struct dw2_timespec nap = { 0, 1000000 };
+        long long e = field_epoch;
         dw2_field_update();
         dw2_timers_update();
+        if (e) {
+            long long left = FIELD_US - (now_us() - e + 1000 * FIELD_US) % FIELD_US + 30;
+            nap.tv_nsec = (long)(left * 1000);
+        }
         nanosleep(&nap, 0);
     }
     return 0;
+}
+
+/* The game waits for its vertical-blank handler in loops that do nothing (`while (!gbMainRun) {}` in wait_vsync,
+   the same on a counter in RunOpening): the PS2 has one processor and nothing else to give it to. On the PC such a
+   loop is a core at 100 % for as long as the game runs. Under a PC guard the loops call this: the thread sleeps
+   until the handler has run, or a fifth of a millisecond, and the loop looks again. The vertical blank reaches a
+   sleeping game thread at once (the tick is a signal, and a sleep ends when one arrives). */
+void dw2_pc_idle(void)
+{
+    struct dw2_timespec nap = { 0, 200000 };
+    nanosleep(&nap, 0);
 }
 
 static void vblank_tick(int sig)

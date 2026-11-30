@@ -1053,6 +1053,58 @@ attract demo battle. What came up on the way:
     day, weather, who fights); the title and its mode crystals; Musou Mode to a battle with attacks; the demo.
     `RunOpening` matches the PS2 in five regions. Not checked: by eye against a PS2; a slower GPU.
 
+* *The bow; four cores at 100 %, 2026-11-30* (Daniel: the bow crashed the game; one user saw 100 % CPU use, which
+  a PS2 game should not need).
+  * **The bow.** The crash log named it: `BowLockOn+0x19`, called from `BowAiming`, following a pointer that
+    was a float. `BowAiming` ends in `BowLockOn();` with no argument, through a declaration without a prototype:
+    the matched source's way of writing the original's tail call, in which the player is still in `$a0`. On the
+    PC an argument is a stack word somebody has to write, nobody did, and `BowLockOn` took what lay there for
+    its player: the first time the bow is aimed with the stick at rest. The PC build passes the player
+    (`BowAiming.c`, PC guard).
+  * **Every call of that kind.** The link's argument shims compare a caller's prototype with the definition; a
+    call without a prototype has none and was only listed when the definition takes a float or a 64-bit
+    argument. `pc_link.py` (stage 2b) now counts the arguments of every unprototyped call in the unit's source
+    against the definition (537 calls in the US link) and stops when one passes fewer: the bow's was the only
+    one in any release. The prototyped calls that pass fewer (18; the shim passes 0 or hands on the calling
+    function's own) were read one by one against the PS2 code:
+    * `scenario_apear_army(0, g->army)` at the end of `set_army_data` (the briefing's set-up of the armies)
+      leaves out which groups are to appear. On the PS2 the third register holds 2 there, in all five
+      releases: the constant of the comparison just before it (`li a2,2; bne v0,a2`), and 2 is what
+      `init_comalgo` passes in the same place. The PC passed 0, so when the player's own group is one that
+      appears later, the wrong groups of the army were made to appear and counted on the map. The PC build
+      passes 2 (`set_army_data.c`, PC guard).
+    * The rest change nothing: copies of functions the link does not use (two legacy units), a parameter the
+      US definition ignores (`KPutsReStart`), a function nobody calls (`Optionsec_read`), a third parameter
+      the callee never reads (`CClothData::CreateFromSDF`).
+  * **The processors.** Measured on Windows, each thread's time over five seconds: four threads at 95 to 100 %
+    of a core each, all the time, the title screen included. On four cores that is the whole machine.
+    * The game's thread was in `wait_vsync`: `while (!gbMainRun) {}`, the game's wait for its vertical-blank
+      handler. The PS2 has one processor and nothing else to give it to. Under a PC guard the loop calls
+      `dw2_pc_idle` (`port/src/platform.c`): the thread sleeps until the handler has run, or a fifth of a
+      millisecond. `RunOpening`'s wait on its counter, the same. A sleeping game thread gets its tick at once
+      and in order; stopping the thread and redirecting it is now the exception (17 of 6,600 ticks in a run).
+      The handler's own wait for the GS's FIELD bit (`main_callback`, up to 1.4 ms a tick) is left as it is.
+    * The DMA thread, the GS thread and the clock thread nap 20 to 100 microseconds while they have nothing to
+      do. The Windows host gave a nap under a millisecond as a loop of `SwitchToThread` until its time was up,
+      which never sleeps (`port/host_windows/signals.c`, `sig_wait_us`). It is a wait on a high-resolution
+      timer now, half a millisecond at the least.
+    * A wait spins before it naps (the other side is usually microseconds away): 30,000 turns, a millisecond
+      of a whole core every time a thread's work ended. 3,000 now, and the naps grow while nothing happens, to
+      half a millisecond (`gs.c`, `dmac.c`): on Linux, where a 20 microsecond nap really is 70, an idle thread
+      woke fourteen thousand times a second.
+    * The clock thread looked at the time ten thousand times a second to turn the GS's FIELD bit, which
+      changes once a field at a known moment. It sleeps until then.
+  * Measured after (the whole process, in % of one core; before: 370 to 400 everywhere): the title 35 to 45,
+    menus and the briefing 18 to 26, the movies 20, a battle 60 to 85, the opening 70 to 105. A battle still
+    draws 300 frames in 300 vertical blanks with none missed; the opening runs 60.1 s with 97 of its 3,599
+    steps without their picture, as before. With the software renderer a battle takes 3.3 cores: that is the
+    drawing itself, on its worker threads.
+  * Checked: the bow in a scripted battle (drawn, held with nothing pressed, shot, aimed aside, shot again: 20
+    arrows to 15, the view locking on); the units edited match the PS2 in five regions (`BowAiming`,
+    `set_army_data`, `RunOpening`; `wait_vsync` is a legacy unit: exact in five regions, checked by itself). The Linux program in the
+    build VM: the game's own threads from 47, 35 and 35 % to 20, 18 and 27 (the rest there is the VM's software
+    Vulkan). Not checked: on a machine with four cores or fewer; the user's machine.
+
 * *The Linux program's heap, 2026-11-30* (seen in its log while the destructors were checked; Daniel: fix it).
   The game's heap is what is left of the PS2 RAM window after the program's data: on the PS2 27,716 KB for the US
   disc. The Windows image has a little more than that. The Linux program had 27,264 KB, 452 KB less than the

@@ -30,16 +30,30 @@ long long dw2_now_us(void);
 extern unsigned int dw2_times[8];
 int snprintf(char *out, unsigned int size, const char *format, ...);
 /* A short wait between threads: spin first (the other side is usually microseconds away), then sleep. A 20 us
-   nanosleep takes far longer than 20 us (timer slack, and more in a virtual machine), and the renderer waits like
-   this many times per frame. */
-#define SPINS 30000u
+   nanosleep takes far longer than 20 us (timer slack; half a millisecond on Windows; more in a virtual machine),
+   and the renderer waits like this many times per frame. The spin is kept to about a tenth of a millisecond: a
+   thread with nothing to do spins that long each time its work ends, and thirty thousand turns were a
+   millisecond of a whole core, sixty times a second, for each thread. */
+#define SPINS 3000u
+/* The naps grow while nothing happens: the given length, then twice that, up to half a millisecond. A thread with
+   nothing to do then wakes two thousand times a second instead of fourteen thousand (Linux gives a 20 us nap
+   back after about 70 us; Windows gives any short nap back after half a millisecond already). */
+#define NAP_MAX 500000
+static __inline__ void nap_grown(const struct dw2_ts *nap, unsigned int naps)
+{
+    struct dw2_ts t = *nap;
+    t.tv_nsec = naps < 6 ? nap->tv_nsec << naps : NAP_MAX;
+    if (t.tv_nsec > NAP_MAX)
+        t.tv_nsec = NAP_MAX;
+    nanosleep(&t, 0);
+}
 static __inline__ void relax(unsigned int *spins, const struct dw2_ts *nap)
 {
     if (++*spins < SPINS) {
         __asm__ volatile("pause");
         return;
     }
-    nanosleep(nap, 0);
+    nap_grown(nap, *spins - SPINS);
 }
 int atoi(const char *s);
 int open(const char *path, int flags, ...);
@@ -1800,7 +1814,7 @@ static void *gs_thread(void *arg)
             __sync_synchronize();
             view_req = 0;
         }
-        if (++spins < SPINS) {
+        if (++spins < SPINS / 4) {          /* (a turn here also looks at the display and at what is to be shown) */
             __asm__ volatile("pause");
             continue;
         }
@@ -1821,7 +1835,7 @@ static void *gs_thread(void *arg)
             path[k] = 0;
             gslog_fd = open(path, 0x241, 0644);
         }
-        nanosleep(&nap, 0);
+        nap_grown(&nap, spins - SPINS / 4);
     }
     return 0;
 }

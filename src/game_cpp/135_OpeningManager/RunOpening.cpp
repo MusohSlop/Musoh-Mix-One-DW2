@@ -39,6 +39,7 @@ static unsigned pcPalSteps;
 #define PC_STEP_FIFTHS 5
 #endif
 extern "C" void dw2_pc_opening_step(int drawn);
+extern "C" void dw2_pc_idle(void);
 #endif
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #if DW2_PLATFORM == DW2_PLATFORM_PC
@@ -82,7 +83,12 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #endif
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
    int count=_16_GLOBAL_$N$g_pad$g_nVSyncCount;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+   /* PC: the wait for the vertical blank gives the processor away meanwhile (port/src/platform.c) */
+   while(count==_16_GLOBAL_$N$g_pad$g_nVSyncCount||_16_GLOBAL_$N$g_pad$g_nVSyncCount>0){dw2_pc_idle();}
+#else
    while(count==_16_GLOBAL_$N$g_pad$g_nVSyncCount||_16_GLOBAL_$N$g_pad$g_nVSyncCount>0){}
+#endif
    /* FAKEMATCH: not a device; the volatile is the real GS CSR MMIO read (FIELD, bit 13), tagged for the gate. */
    short field=(*(volatile U64*)0x12001000>>13)&1;
    sceGsSetHalfOffset((char*)&g_gsDBuff+(g_nActiveBuff?96:336),0x800,0x800,field);

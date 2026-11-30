@@ -429,18 +429,12 @@ int sig_wait_us(long long us)
         t = make_timer();
         TlsSetValue(tls, t);
     }
-    if (us < 1000) {                       /* short naps: a few yields, as the spin-then-sleep waits expect */
-        while (host_now_us() < until) {
-            if (game && pending && !in_signal && in_host <= 1) {
-                InterlockedDecrement(&in_host);
-                run_pending();
-                InterlockedIncrement(&in_host);
-                return 1;
-            }
-            SwitchToThread();
-        }
-        return 0;
-    }
+    /* (A nap shorter than a millisecond used to be a loop of SwitchToThread until its time was up. A thread that
+       naps while it has nothing to do, as the port's DMA, GS and clock threads do, then never sleeps: with no
+       other thread wanting its processor the yield returns at once, and each of them kept a core busy all the
+       time, the title screen included: four cores at 100 %. The timer below is a high-resolution one where
+       Windows has them (10, 1803 on): a nap of 20 microseconds comes back after about half a millisecond, which is
+       what the waits are written for: they spin first for what is microseconds away and nap for the rest.) */
     for (;;) {
         long long now = host_now_us();
         LARGE_INTEGER due;
