@@ -19,6 +19,21 @@ void _exit(int status);
 
 dw2_vu0_state dw2_vu0;
 
+/* The C library's character table. The game was built against newlib, whose toupper and isdigit are macros over
+   this table, so the game's own code indexes it: (_ctype_ + 1)[c], 1 an upper-case letter, 2 lower case, 4 a
+   digit, 8 space, 16 punctuation, 32 control, 64 a hex letter, 128 the blank. Nothing defined it and the link
+   gave it 257 zero bytes: dprint (012_moji) then knew no %d and no digit, and the three file readers that
+   upper-case a disc path (cd_read_buf and its siblings) left it as it came. */
+const unsigned char _ctype_[257] = {
+    0,
+    [1 + 0x00 ... 1 + 0x08] = 32, [1 + 0x09 ... 1 + 0x0d] = 32 | 8, [1 + 0x0e ... 1 + 0x1f] = 32,
+    [1 + ' '] = 8 | 128,
+    [1 + '!' ... 1 + '/'] = 16, [1 + '0' ... 1 + '9'] = 4, [1 + ':' ... 1 + '@'] = 16,
+    [1 + 'A' ... 1 + 'F'] = 1 | 64, [1 + 'G' ... 1 + 'Z'] = 1, [1 + '[' ... 1 + '`'] = 16,
+    [1 + 'a' ... 1 + 'f'] = 2 | 64, [1 + 'g' ... 1 + 'z'] = 2, [1 + '{' ... 1 + '~'] = 16,
+    [1 + 0x7f] = 32,
+};
+
 static dw2_size_t dw2_len(const char *s)
 {
     dw2_size_t n = 0;

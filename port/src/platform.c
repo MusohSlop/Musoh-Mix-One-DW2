@@ -117,8 +117,47 @@ static void unit_probe(void)
     }
 }
 
-/* DW2_PEEK=name[,name...]: the first word of each named global (the program is linked -rdynamic) */
+/* DW2_POKE=name+HEX=HEX[,name+HEX=HEX...]: for tests, a word written into a named global at that offset, at every
+   vertical blank (what a save would hold: DW2_POKE=gstatus+1e20=1 is OPENING EDIT unlocked, gstatus+1e1c=1 the
+   BGM test). Up to eight. */
 void *dlsym(void *handle, const char *name);
+static void poke(void)
+{
+    static int n = -1;
+    static unsigned int *at[8], val[8];
+    int i;
+    if (n < 0) {
+        const char *p = getenv("DW2_POKE");
+        n = 0;
+        while (p && *p && n < 8) {
+            char name[96];
+            unsigned int off = 0, v = 0;
+            int k = 0;
+            void *a;
+            while (*p && *p != '+' && *p != '=' && *p != ',' && k < 95)
+                name[k++] = *p++;
+            name[k] = 0;
+            if (*p == '+')
+                for (p++; *p && *p != '=' && *p != ','; p++)
+                    off = off * 16 + (unsigned int)(*p <= '9' ? *p - '0' : (*p | 32) - 'a' + 10);
+            if (*p == '=')
+                for (p++; *p && *p != ','; p++)
+                    v = v * 16 + (unsigned int)(*p <= '9' ? *p - '0' : (*p | 32) - 'a' + 10);
+            if (*p == ',')
+                p++;
+            a = dlsym(0, name);
+            if (a) {
+                at[n] = (unsigned int *)((char *)a + off);
+                val[n++] = v;
+            } else
+                dw2_log("poke: no such global: ", name);
+        }
+    }
+    for (i = 0; i < n; i++)
+        *at[i] = val[i];
+}
+
+/* DW2_PEEK=name[,name...]: the first word of each named global (the program is linked -rdynamic) */
 static void peek(void)
 {
     const char *p = getenv("DW2_PEEK");
@@ -275,6 +314,7 @@ static void vblank_tick(int sig)
     dw2_ee_fpu_on();                           /* the interrupt handlers are game code: EE float results */
     dw2_fpu_trap_game();
     vblank_count++;
+    poke();
     if (!field_epoch)
         field_epoch = now_us() + 1400;          /* FIELD changes at the end of vertical blank, 1.4 ms after a tick */
     dw2_field_update();

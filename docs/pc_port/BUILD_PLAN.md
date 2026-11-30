@@ -1053,6 +1053,36 @@ attract demo battle. What came up on the way:
     day, weather, who fights); the title and its mode crystals; Musou Mode to a battle with attacks; the demo.
     `RunOpening` matches the PS2 in five regions. Not checked: by eye against a PS2; a slower GPU.
 
+* *The link's stubs read through; OPENING EDIT; the long runs, 2026-11-30.* The second half of Daniel's request
+  (look for what else is broken), after the opening itself.
+  * **The stubs of the link** (what nothing defines and the link fills in). Functions: `Trace` (19 copies, the
+    opening's debug print; the only ones ever called, once each), `VSync` and `VSync2` (only the library's
+    `sceGsSyncV` names them and the port's own replaces it), the three destructors and the `CFile` vtable of the
+    open list. Data: 39 `__ti` records (type information; the sources have no dynamic_cast and no typeid) and
+    one that mattered:
+  * **`_ctype_` was 257 zero bytes** (`port/src/runtime.c`). It is the C library's character table; newlib's
+    `toupper` and `isdigit` are macros over it, so the game's own code indexes it. With zeros `dprint`
+    (012_moji, the debug camera's read-out) knew no `%d` and no digit, and `cd_read_buf` and its two siblings
+    did not upper-case a disc path (harmless only because the port's disc lookup does that itself). The port
+    defines the table now, as newlib has it.
+  * **OPENING EDIT** had never been seen in the port: its row in the option screen is there only when
+    `gstatus.opening` is set, which a save does after Musou Mode. `DW2_POKE=name+HEX=HEX` (new,
+    `port/src/platform.c`, for tests: a word written into a named global at every vertical blank) sets it:
+    `DW2_POKE=gstatus+1e20=1`. Seen: the row between GRAPHICS and EXIT, its page (EDIT, PLAY, PLAY TYPE, REPEAT,
+    EXIT), the editor with its seven scenes and the faces, and PLAY: the whole opening from inside the option
+    screen (`OptionPlayLoop`, `StartOpening(0, 7)`, the same `RunOpening` with everything of 2026-11-30 in it)
+    in 60.1 s, back on the page, the heap given back. Not reached by script: the editor's own PLAY box
+    (`OptionEditPlayLoop`, `StartOpening(0, 6)`); the BGM test row of SOUND (`gstatus+1e1c`).
+  * **Long runs on the final build.** 21 minutes left alone with the movies on: the logos, the movie, four
+    openings (60.0 to 60.2 s each), the demos between them, no crash, the heap given back each time. The same
+    loop on the software renderer for four minutes (the opening in 60.9 s, one picture in three). Every release
+    through its opening once more (jp 60.1 s, us 60.0 s, eu, fr and de 61.0 s).
+  * Looked at and left: `rand` is the PS2 library's own sequence already (services.c); `qsort` is the host's and
+    has one caller, the opening's smoke sorted by depth, where the order of equal depths cannot be seen; an
+    integer division by zero stops the game with a crash log that names the place (the EE would go on with a
+    result nobody defined); the opening's scenes still leave their objects to the heap's sweep, the destructors
+    of the open list not written.
+
 * *The thin line beside a sprite, 2026-11-30.* Character select showed a line one picture pixel wide left of the
   portrait and above the left arrows; it stood in the open list as "flipped sprites show a column of the
   neighbouring texel". The sprites are not flipped. `DW2_SPRITELOG=N` (new; `gs_gpu.h`, `g_emit`: from vertical
