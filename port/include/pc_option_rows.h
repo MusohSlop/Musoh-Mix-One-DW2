@@ -33,6 +33,7 @@
 #ifndef PC_OPTION_ROWS_H
 #define PC_OPTION_ROWS_H
 #include "dw2_host.h"
+#include "pc_option_text.h"             /* PCT_*: every text below, in the release's language */
 
 enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 6, PCO_STRIDE = 7 /* a row's texts: its label and its choices */,
        PCO_GRAPHICS = 6 /* the page of the display rows: SCREEN ADJUST's in the PS2 game */,
@@ -54,15 +55,13 @@ typedef struct {
 } PcoRow;
 
 static PcoRow pco_row[] = {
-    { 1, "MOVIES", "Select the disc's character movies or the Japanese ones with subtitles using the directional button.",
-      DW2_OPT_MOVIES, 0, 2, { "ORIGINAL", "SUBTITLED" }, { 0, 1 }, DW2_OPT_MOD },
-    { 2, "CAMERA STICK", "Turn the camera control of the right analog stick On/Off using the directional button.",
-      DW2_OPT_CAMSTICK, 1, 2, { "OFF", "ON" }, { 0, 1 } },
-    { 3, "TEXT", "Select the language of the text using the directional button.",
+    { 1, PCT_MOVIES, PCT_MOVIES_HELP, DW2_OPT_MOVIES, 0, 2, { PCT_MOVIES_0, PCT_MOVIES_1 }, { 0, 1 }, DW2_OPT_MOD },
+    { 2, PCT_CAMSTICK, PCT_CAMSTICK_HELP, DW2_OPT_CAMSTICK, 1, 2, { PCT_OFF, PCT_ON }, { 0, 1 } },
+    { 3, PCT_TEXT, PCT_TEXT_HELP,
       DW2_OPT_TEXT, 0, 0, { 0 }, { 0 }, 0, PCO_DYN_TEXT },
-    { 3, "VOICE", "Select the language of the voices using the directional button.",
+    { 3, PCT_VOICE, PCT_VOICE_HELP,
       DW2_OPT_VOICE, 0, 0, { 0 }, { 0 }, 0, PCO_DYN_VOICE },
-    { PCO_GRAPHICS, "RESOLUTION", "Select the resolution the game is drawn at using the directional button.", DW2_OPT_SCALE, 0, 6,
+    { PCO_GRAPHICS, PCT_RES, PCT_RES_HELP, DW2_OPT_SCALE, 0, 6,
 #if DW2_REGION >= DW2_REGION_EU      /* a PAL release's picture has 512 lines */
       { "640X512", "1280X1024", "1920X1536", "2560X2048", "3200X2560", "3840X3072" }, { 1, 2, 3, 4, 5, 6 } },
 #else
@@ -70,25 +69,21 @@ static PcoRow pco_row[] = {
 #endif
     /* the setting counts in ticks: every second tick, every tick, every tick and one picture between. With PAL
        timing a tick is 1/50 s (dw2_regions.h), so there the same three settings are 25, 50 and 100 pictures */
-    { PCO_GRAPHICS, "FRAME RATE", "Select the frame rate using the directional button.", DW2_OPT_FPS, 60, 3,
+    { PCO_GRAPHICS, PCT_FPS, PCT_FPS_HELP, DW2_OPT_FPS, 60, 3,
 #if DW2_PAL
       { "25", "50", "100" }, { 30, 60, 120 } },
 #else
       { "30", "60", "120" }, { 30, 60, 120 } },
 #endif
-    { PCO_GRAPHICS, "SCREEN MODE", "Select a window, the full screen or a borderless window using the directional button.",
-      DW2_OPT_WINDOW, 0, 3, { "WINDOW", "FULL SCREEN", "BORDERLESS" }, { 0, 1, 2 } },
-    { PCO_GRAPHICS, "VSYNC", "Turn vertical sync On/Off using the directional button.", DW2_OPT_VSYNC, 0, 2,
-      { "OFF", "ON" }, { 0, 1 } },
-    { PCO_GRAPHICS, "ASPECT RATIO", "Select the shape of the picture using the directional button. The wide ones show more at the sides.",
-      DW2_OPT_ASPECT, 0, 3, { "4:3", "16:9", "21:9" }, { 0, 1, 2 } },
-    { PCO_GRAPHICS, "ANTI-ALIASING", "Select how much the edges are smoothed using the directional button. The game is drawn larger and scaled down.",
-      DW2_OPT_AA, 0, 3, { "OFF", "2X", "4X" }, { 0, 1, 2 } },
+    { PCO_GRAPHICS, PCT_MODE, PCT_MODE_HELP, DW2_OPT_WINDOW, 0, 3, { PCT_MODE_0, PCT_MODE_1, PCT_MODE_2 }, { 0, 1, 2 } },
+    { PCO_GRAPHICS, PCT_VSYNC, PCT_VSYNC_HELP, DW2_OPT_VSYNC, 0, 2, { PCT_OFF, PCT_ON }, { 0, 1 } },
+    { PCO_GRAPHICS, PCT_ASPECT, PCT_ASPECT_HELP, DW2_OPT_ASPECT, 0, 3, { "4:3", "16:9", "21:9" }, { 0, 1, 2 } },
+    { PCO_GRAPHICS, PCT_AA, PCT_AA_HELP, DW2_OPT_AA, 0, 3, { PCT_OFF, "2X", "4X" }, { 0, 1, 2 } },
     /* (rows with a label and no choice texts go last: a row's texts are numbered 77 + 7 x its place here, and the
        message lists end at OC_LISTS) */
-    { 2, "CAMERA SPEED X", "Adjust how fast the right analog stick turns the camera sideways using the directional button.",
+    { 2, PCT_CAMX, PCT_CAMX_HELP,
       DW2_OPT_CAMSPEED_X, 7, 16, { 0 }, { 0 }, 0, 0, 1 },
-    { 2, "CAMERA SPEED Y", "Adjust how fast the right analog stick tilts the camera up and down using the directional button.",
+    { 2, PCT_CAMY, PCT_CAMY_HELP,
       DW2_OPT_CAMSPEED_Y, 7, 16, { 0 }, { 0 }, 0, 0, 2 },
 };
 typedef char pco_texts_fit[PCO_TEXT + PCO_STRIDE * (int)(sizeof pco_row / sizeof pco_row[0] - 1) + 97 < OC_LISTS ? 1 : -1];
@@ -100,13 +95,6 @@ static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, 0, -1 };
    DW2_OPT_VOICE and its language (0 Japanese, 1 English, 3 French, 4 German) */
 extern int dw2_voice_choices(int *index, int *lang, int max);
 
-/* The text windows' font (KPuts): the US and European games have the ASCII set at half width; Japan's has
-   full-width capitals and digits only (PcoAdviceText). */
-#if DW2_REGION >= DW2_REGION_US
-#define PCO_ASCII 1
-#else
-#define PCO_ASCII 0
-#endif
 
 static int pco_hide[sizeof pco_row / sizeof pco_row[0]];    /* a row with nothing to choose is not there */
 
@@ -115,7 +103,7 @@ static int pco_hide[sizeof pco_row / sizeof pco_row[0]];    /* a row with nothin
    voices this game can play, its own first. */
 static void PcoDynamic(void)
 {
-    static const char *const name[5] = { "JAPANESE", "ENGLISH", "ENGLISH", "FRENCH", "GERMAN" };
+    static const char *const name[5] = { PCT_LANG_JP, PCT_LANG_EN, PCT_LANG_EN, PCT_LANG_FR, PCT_LANG_DE };
     int index[PCO_CHOICES], lang[PCO_CHOICES], r, k, n;
     for (r = 0; r < (int)(sizeof pco_row / sizeof pco_row[0]); r++) {
         PcoRow *d = &pco_row[r];
@@ -127,7 +115,7 @@ static void PcoDynamic(void)
             unsigned int have = (unsigned int)dw2_host->setting(DW2_OPT_TEXT_HAVE);
             for (k = 0; k < 5; k++)
                 if (have >> k & 1) {    /* (both English releases there: say which) */
-                    d->text[n] = k == 1 && (have & 4) ? "ENGLISH US" : k == 2 && (have & 2) ? "ENGLISH EU" : name[k];
+                    d->text[n] = k == 1 && (have & 4) ? PCT_LANG_EN_US : k == 2 && (have & 2) ? PCT_LANG_EN_EU : name[k];
                     d->value[n++] = k;
                 }
             d->reset = DW2_REGION;      /* DEFAULT leaves the text as it is */
@@ -147,26 +135,9 @@ static void PcoDynamic(void)
 extern char *advice_msg[9][8];
 extern unsigned int OFontSize[3];
 
-/* An advice text as the release's text windows can show it: Japan's have capitals and digits only (PCO_ASCII), so
-   there it is put in capitals without its punctuation. (Used where a text goes into the table, once.) */
-static char *PcoAdviceText(const char *text)
-{
-#if PCO_ASCII
-    return (char *)text;
-#else
-    static char pool[2400];
-    static int used;
-    char *out = pool + used;
-    int n = 0;
-    for (; text[n] && used + n < (int)sizeof pool - 1; n++) {
-        char c = text[n];
-        out[n] = c >= 'a' && c <= 'z' ? (char)(c - 32) : (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ? c : ' ';
-    }
-    out[n] = 0;
-    used += n + 1;
-    return out;
-#endif
-}
+/* A help line for the table: the texts are written as each release's text windows show them
+   (pc_option_text.h: Japan's in Japanese, whose windows have no half-width letters). */
+static char *PcoAdviceText(const char *text) { return (char *)text; }
 
 static int pco_on;                  /* the rows are in the table */
 static int pco_slot[PCO_ROWS];      /* a row's place on its page, -1: the row is not there (PcoRow.need) */
@@ -270,7 +241,7 @@ static char *PcOptionText(int n)
    position) and moves nothing in a window. So the PC build's main menu has GRAPHICS there, and the sixth page is
    an ordinary one: its title, then DEFAULT and EXIT as GAME OPTIONS has them; PcOptionSetup puts the display rows
    before those. The game's SCREEN ADJUST screen is never entered (the row's `special` was its start). */
-static const char pco_graphics[] = "GRAPHICS";
+static const char pco_graphics[] = PCT_GRAPHICS;
 static void PcoGraphicsPage(void)
 {
     OStage *g = &ost[PCO_GRAPHICS], *model = &ost[1];
@@ -284,7 +255,7 @@ static void PcoGraphicsPage(void)
         return;
     omenu[ost[0].row[PCO_GRAPHICS - 1].main.msg] = (char *)pco_graphics;    /* the row's label and the page's title */
     ost[0].row[PCO_GRAPHICS - 1].main.special = 0;
-    advice_msg[0][PCO_GRAPHICS - 1] = PcoAdviceText("Review and adjust the display settings.");
+    advice_msg[0][PCO_GRAPHICS - 1] = PcoAdviceText(PCT_GRAPHICS_HELP);
     g->head = model->head;
     g->head.msg = ost[0].row[PCO_GRAPHICS - 1].main.msg;
     g->head.count = 2;
@@ -298,7 +269,7 @@ static void PcoGraphicsPage(void)
     }
     for (k = 2; k < 8; k++)
         g->row[k] = model->row[7];                  /* (GAME OPTIONS has no eighth row: an empty one) */
-    advice_msg[PCO_GRAPHICS][0] = PcoAdviceText("Return Graphics settings to default using the | button.");
+    advice_msg[PCO_GRAPHICS][0] = PcoAdviceText(PCT_GRAPHICS_DEFAULT_HELP);
     advice_msg[PCO_GRAPHICS][1] = advice_msg[1][last];
 }
 

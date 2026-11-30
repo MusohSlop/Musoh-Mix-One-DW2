@@ -882,6 +882,23 @@ attract demo battle. What came up on the way:
     edited match in the five regions. Not checked: the stage select's cancel and mist by picture, the handover
     in exclusive full screen, a game in hand carried across (`gstatus2`), other GPUs under 4X.
 
+* *The port's rows in each release's language, 2026-11-29* (Daniel: the new menu options and their scrolling
+  text translated properly to their respective language). Every text of `pc_option_rows.h` is a `PCT_*` string
+  of `port/include/pc_option_text.h`, which `tools/pc_port/option_text.py` writes from one table (English,
+  French, German, Japanese), because each release shows text its own way:
+  * France: labels and choices in capitals without accents, as its own are (DIFFICULTE, CARTE MEMOIRE); help
+    lines with accents as the game's own bytes (b2 e-acute, b3 e-grave, b1 a-grave, b4, b6, b7, b9, ba, bc
+    the circumflexes and the diaeresis). Germany: `[ ] ^` are the capital umlauts in labels (LAUTST[RKE), `{ | }`
+    the small ones in help lines. Found by reading each disc's own option texts (`omenu`, `advice_msg`).
+  * Japan: labels and choices stay English, as the game's own are; the help lines are Japanese (they were
+    English put in full-width capitals before). Its text font holds only the 1252 characters the game uses
+    (`knjfont`); one it lacks is drawn as a gap (the katakana da of "borderless" was, on the first try), so
+    every line was checked against that table and six were reworded.
+  * Seen (16:9, scripted input): the main menu's GRAPHISMES and GRAFIK; every row of the GRAPHICS page with its
+    help line in French, German and Japanese; MANETTE with the three camera rows; German SOUND with TEXT and
+    STIMMEN. Not checked by picture: MOVIES (GAME OPTIONS), the French SOUND page, the wording by a native
+    speaker.
+
 * *A folder to carry, and a launcher, 2026-11-29* (Daniel: a portable folder in Downloads, with a basic launcher
   to choose the graphic and audio settings ahead of time and to select where the game files are, showing which
   are supported or necessary; by default they are in a folder `game files` in it).
