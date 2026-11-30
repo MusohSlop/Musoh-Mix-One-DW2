@@ -84,6 +84,10 @@ WHERE THINGS ARE KEPT
   save folder/   your saved games (the memory card's files); copy it to keep them
   screenshots/   F12
   dw2.log        what the last run reported; look here first if something fails
+  crash log <date> <time>.txt
+                 written beside the game whenever it stops because of an error:
+                 what happened, your settings and that run's dw2.log. Nothing is
+                 sent anywhere; the file is for you to keep or pass on.
 
 
 REQUIREMENTS

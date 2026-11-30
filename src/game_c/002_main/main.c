@@ -40,9 +40,9 @@ int main(void){
   last=state;previous=last;state=3;init_main_reload(1);break;
  case 1:
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-  /* The attract opening is not in the PC build yet: RunOpening (port/src/opening_stub.c) reports -1, "could not
-     start". The PS2 game takes every result but 0 as the player's START and opens the title on its mode menu.
-     With no opening to show or skip, the attract cycle goes straight on to what follows the opening: the demo. */
+  /* RunOpening reports -1 when the opening could not start (its buffers, its scene). The PS2 game takes every
+     result but 0 as the player's START and opens the title on its mode menu; here an opening that showed
+     nothing is not a START: the attract cycle goes on to what follows the opening, the demo. */
   {int opened=StartOpening(1,7);if(opened==-1){last=state;state=2;break;}skip=opened!=0;last=state;previous=last;state=3;}break;
 #else
   skip=StartOpening(1,7)!=0;last=state;previous=last;state=3;break;
@@ -92,9 +92,9 @@ int main(void){
   last=state;previous=last;state=3;init_main_reload(1);break;
  case 1:
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-  /* The attract opening is not in the PC build yet: RunOpening (port/src/opening_stub.c) reports -1, "could not
-     start". The PS2 game takes every result but 0 as the player's START and opens the title on its mode menu.
-     With no opening to show or skip, the attract cycle goes straight on to what follows the opening: the demo. */
+  /* RunOpening reports -1 when the opening could not start (its buffers, its scene). The PS2 game takes every
+     result but 0 as the player's START and opens the title on its mode menu; here an opening that showed
+     nothing is not a START: the attract cycle goes on to what follows the opening, the demo. */
   {int opened=StartOpening(1,7);if(opened==-1){last=state;state=2;break;}skip=opened!=0;last=state;previous=last;state=3;}break;
 #else
   skip=StartOpening(1,7)!=0;last=state;previous=last;state=3;break;
@@ -144,9 +144,9 @@ int main(void){
   last=state;previous=last;state=3;init_main_reload(1);break;
  case 1:
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-  /* The attract opening is not in the PC build yet: RunOpening (port/src/opening_stub.c) reports -1, "could not
-     start". The PS2 game takes every result but 0 as the player's START and opens the title on its mode menu.
-     With no opening to show or skip, the attract cycle goes straight on to what follows the opening: the demo. */
+  /* RunOpening reports -1 when the opening could not start (its buffers, its scene). The PS2 game takes every
+     result but 0 as the player's START and opens the title on its mode menu; here an opening that showed
+     nothing is not a START: the attract cycle goes on to what follows the opening, the demo. */
   {int opened=StartOpening(1,7);if(opened==-1){last=state;state=2;break;}skip=opened!=0;last=state;previous=last;state=3;}break;
 #else
   skip=StartOpening(1,7)!=0;last=state;previous=last;state=3;break;

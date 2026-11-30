@@ -34,7 +34,14 @@ void dw2_audio_tick(void);
 /* ---------------------------------------------------------------- interrupts and the vertical blank */
 
 #define DW2_MAX_HANDLERS 16
-static struct { int cause; int (*fn)(int); int used; } handlers[DW2_MAX_HANDLERS];
+/* A cause's handlers form a chain, as in the PS2 kernel: AddIntcHandler(cause, fn, next) puts the new one at the
+   head when next is 0 (what the game always passes), at the tail when it is -1, and a handler that returns -1 ends
+   the chain for that interrupt. The attract opening depends on both: its vertical-blank handler goes in front of
+   the main game's and returns -1, so the main game's per-frame drawing (main_callback, which returns 0) rests
+   while the opening runs. (Until 2026-11-29 every handler was called, in the order of the table: the title
+   screen's frame went on being drawn over the opening's.) */
+static struct { int cause; int (*fn)(int); int used; int order; } handlers[DW2_MAX_HANDLERS];
+static int handler_head, handler_tail;
 static volatile unsigned int intc_mask;
 static volatile unsigned int vblank_count;
 static volatile int in_tick;
@@ -44,9 +51,22 @@ static void run_handlers(int cause)
     int i;
     if (!(intc_mask & (1u << cause)))
         return;
-    for (i = 0; i < DW2_MAX_HANDLERS; i++)
-        if (handlers[i].used && handlers[i].cause == cause)
-            handlers[i].fn(cause);
+    {
+        int last = -0x7fffffff - 1, first = 1;
+        for (;;) {                          /* the chain in order: the smallest order above the last one called */
+            int best = -1;
+            for (i = 0; i < DW2_MAX_HANDLERS; i++)
+                if (handlers[i].used && handlers[i].cause == cause && (first || handlers[i].order > last) &&
+                    (best < 0 || handlers[i].order < handlers[best].order))
+                    best = i;
+            if (best < 0)
+                break;
+            first = 0;
+            last = handlers[best].order;
+            if (handlers[best].fn(cause) == -1)
+                break;
+        }
+    }
 }
 
 /* DW2_UNITLOG=N: every N vertical blanks, the display slots (008_mdlview's gDData): the game mode, which of the
@@ -121,7 +141,10 @@ static void peek(void)
                 name[j] = 0;
                 while (*h) { int c = *h++; off = off * 16 + (c <= '9' ? c - '0' : (c | 32) - 'a' + 10); }
             }
-            a = (unsigned int *)dlsym(0, name);
+            /* *name: the object the pointer `name` points at, 16 words of it; &name: 16 words of `name` itself */
+            a = (unsigned int *)dlsym(0, name[0] == '*' || name[0] == '&' ? name + 1 : name);
+            if (a && name[0] == '*')
+                a = *(unsigned int **)a;
             if (a)
                 a = (unsigned int *)((char *)a + off);
         }
@@ -129,6 +152,19 @@ static void peek(void)
         line[n++] = ' ';
         line[n++] = '=';
         line[n++] = ' ';
+        if (a && (name[0] == '*' || name[0] == '&') && n < 96) {
+            char many[320];
+            int w, m = 0;
+            for (w = 0; w < 16; w++) {
+                for (d = 28; d >= 0; d -= 4) many[m++] = hx[(a[w] >> d) & 15];
+                many[m++] = ' ';
+            }
+            many[m] = 0;
+            line[n] = 0;
+            dw2_log("peek: ", line);
+            dw2_log("peek:   ", many);
+            continue;
+        }
         if (a)
             for (d = 28; d >= 0; d -= 4) line[n++] = hx[(*a >> d) & 15];
         else
@@ -422,11 +458,11 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
 int AddIntcHandler(int cause, int (*fn)(int), int next)
 {
     int i;
-    (void)next;
     for (i = 0; i < DW2_MAX_HANDLERS; i++)
         if (!handlers[i].used) {
             handlers[i].cause = cause;
             handlers[i].fn = fn;
+            handlers[i].order = next == 0 ? --handler_head : ++handler_tail;
             handlers[i].used = 1;
             return i + 1;
         }

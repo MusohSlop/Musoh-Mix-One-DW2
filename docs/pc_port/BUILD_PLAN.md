@@ -711,7 +711,7 @@ attract demo battle. What came up on the way:
       its layout, sectors, the 512-line screen, the memory card, and a few changes of behaviour that are neither
       (no game-mode check before a save, clamped values on a loaded game, 64 horse slots for the US 48, an 8-frame
       music fade before the save question). Those stay Europe's.
-    * *Open.* (1) The attract opening's scenes are not in any PC build yet; when they are: the European
+    * *Open.* (1) The attract opening is left out on European discs (2026-11-29, its entry below): the European
       `SCENE.SDF` is another file and `g_sdfMotionInfo` has its frame counts at 5/6, while the scenes' own timers
       are on the switch now. (2) Six attack files and thirty face motions differ from the US disc's by a few
       bytes; not looked into. (3) A time written by hand in restructured code, with no rescaling factor to see,
@@ -1007,6 +1007,72 @@ attract demo battle. What came up on the way:
     end of each cursor sound; after the change none. 25 s of a battle with attacks: none. Not checked: by ear,
     a battle before the change, looped ambience across a key off.
 
+* *The attract opening, 2026-11-29* (Daniel: can we restore the attract opening?). It plays: from the title's wait,
+  the loading screen, the caption and all ten scenes with their music, the grey-out at the end, back to the
+  title and on to the demo; START during it opens the title's mode menu. USA and Japan. `port/src/opening_stub.c`
+  is gone. The opening is a C++ engine of its own (all of `src/game_cpp`: scenes, models, motions, cloth, effects)
+  that had never run on the PC, and nine separate things stood in its way:
+  * **The object model** (`tools/pc_port/cxx_virtual.py`, new; `docs/pc_port/cxx_abi.md`). Instead of rewriting the
+    sources that say `virtual` by hand (option A there), each such unit is rewritten after preprocessing: the
+    vtable pointer becomes a member where GCC 2.9 has it, a virtual call becomes an inline call through the
+    `_vt$` table's entry, constructors and destructors store the table. The sources are untouched; the layout
+    audit (`layout_audit.py`, now with this rewrite) finds no size difference in any class.
+  * **Destructors.** GCC 2.9's take a second argument (bit 0: free the object). Calls from modern code passed
+    nothing: `CTexture`'s member destructor freed half of the texture it was part of and the heap's free list
+    became a ring. `pc_link.py` now routes such calls through shims that pass 0 and wraps the destructors the
+    modern compiler owns. `operator new` is pinned to `__builtin_new` (it had been paired with placement new).
+  * **Statics that are one object on the PS2** (`tools/pc_port/pc_statics.py`, new). `static int bUseTexture[58]`
+    in one unit and `extern int bUseTexture[]` in another are the same storage there; on the PC the opening's
+    loader marked one copy and read the other, and loaded nothing. The link evidence says which statics these
+    are; they become declarations bound to the shared object. This also covers `gItemBuf` and four more of the
+    main game (049_item kept five private copies of the item table).
+  * **Start-up functions.** The PS2 runs thirteen before `main`. A unit a modern compiler compiled runs its own,
+    but eight of them are the function itself, written out by hand (`_GLOBAL_$I$g_sprite` ...), and nothing
+    called them: the loading sprite kept an empty GIF tag, and the GS read the rest of every frame as garbage.
+    `pc_link.py` calls them in the PS2's order. One object (`s_flagDefs`) lost its constant fields to the data
+    unit's zeros; they are stored at start-up on the PC (PC guard).
+  * **The interrupt chain** (`port/src/platform.c`). `AddIntcHandler(.., 0)` puts a handler in front and a
+    handler that returns -1 ends the chain; the opening's does both, which rests the main game's per-frame
+    drawing while it runs. Every handler used to be called.
+  * **Floats handed to VU0 macros** (`tools/pc_port/ee_macros_pc.py`). A float in a general-register operand is
+    its bit pattern on the PS2; the PC translation converted the value (0.3 became 0). The cloth simulation
+    divided by zero from the first collision on and flew apart.
+  * **Tick delivery on Windows** (`port/host_windows/signals.c`). The opening waits for the vertical blank in a
+    loop of game code, so the tick is delivered by redirecting the thread, thousands of times. A redirect now
+    and then does not take (the thread was entering a float trap), and the fault handler's counter crossed with
+    the timer's writes: no further tick, a frozen picture. The fault handler has its own counter, the timer
+    reads the flags only once the thread has really stopped, and a redirect that did not take is given again.
+  * **The picture.** The scenes are built on the frame buffer as a texture and on destination alpha, which the
+    GPU path does not do right yet (fragments on black). While the opening runs the software GS draws, at the
+    PS2's resolution, each field shown alone with interpolated lines; the window and its scaling stay the
+    Vulkan host's, and the native versions of the battle's VU1 programs are off meanwhile (the opening's own
+    programs sit at their addresses). `sceGsExecStoreImage` reads GS memory (the grey-out fetches the last
+    picture so).
+  * **European discs.** Their opening is made for 50 steps a second (motions and camera paths with 5/6 of the
+    frames); on the US timing the fifth scene read past the end of its camera path. It is left out there
+    (`RunOpening`, PC guard: "could not start", the demo follows), as before.
+  * Checked: USA from the title to the demo after it, 16:9 window, default settings (25 pictures over 240 s);
+    START at 45 s; Japan to its end; Europe goes to the demo; a battle and the logo and intro movies after all
+    of it; the Linux program in the build VM to the third scene. `RunOpening`, `main` and the `s_flagDefs` unit
+    match the PS2 in five regions. Not checked: by eye against a PS2, sound against picture over the whole
+    length, the France and Germany images beyond their build, a second opening in one run (memory given back),
+    a real Steam Deck.
+  * Open: the opening at the internal resolution and in widescreen (the GPU path's frame-buffer textures and
+    destination alpha); European discs (their 50-step data on the 60-tick build); `delete` through a base
+    pointer runs the static type's destructor (cxx_virtual.py, DELETE), and a template's destructor ignores
+    the free flag.
+
+* *Crash logs, 2026-11-29* (Daniel: whenever the game crashes it should leave a crash log in its folder).
+  `crash log <date> <time>.txt` beside the program, on Windows and Linux: what happened, `dw2.ini`, and that run's
+  `dw2.log`, which by then holds where it happened (registers, the game's code addresses on the stack with their
+  names, the callers' arguments). Written for a fault in game code (the game's own report), a fault outside it
+  (the host's last-chance filter), `abort`, and a fatal renderer error once the game runs; a start-up problem
+  (no disc image, no Vulkan) is not a crash and writes none. Windows shows a box naming the file
+  (`DW2_NOCRASHBOX=1`: none). Tried with `DW2_CRASHTEST=N` (a fault at vertical blank N) and `DW2_CRASHTEST=N,jump`
+  (a jump to nowhere) on Windows and in the build VM. `DW2_HEAPCHECK=1` is new beside it: every allocator call
+  walks the heap and reports the first damaged header or a free of what is no block, with who allocated the
+  block before it.
+
 * *Reverb, 2026-11-29* (Daniel: is reverb supposed to be in but not?). Yes. The sound code's own note said the
   SPU mixed its voices dry; that was a misreading of the MMIX words (0xf00 is the voices dry *and* through the
   effect unit). What the PS2 does, read from the game's list and from the disc's driver, synthesizer and SPU
@@ -1064,8 +1130,8 @@ attract demo battle. What came up on the way:
     of `main` matches in the five regions. Not checked: the demo against the PS2's by eye, the cycle beyond the
     first demo (the title's movie after it, the logos again).
 
-Open: the attract opening
-needs the C++ ABI work (`cxx_abi.md`, option A); the stage programs are still
+Open: the attract opening is drawn by the software GS and is left out on European discs (see its entry
+above); the stage programs are still
 interpreted (speed); flipped sprites
 show a column of the neighbouring texel (the left arrows of character select); the software renderer's picture is
 one field of 224 lines woven with the last, without the GS's dither (the game turns DTHE on in battle); in the

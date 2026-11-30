@@ -1,4 +1,5 @@
 #include "region.h"
+#include "platform.h"
 /* Draft imported from legacy dw2-worktrees/slot-D/src/slot_D349.cpp (wave 2, n5c). */
 typedef unsigned int U;typedef unsigned long long U64;
 struct Opening348{int words[53],canStart;};
@@ -19,7 +20,21 @@ extern "C" void LoadBankSet(int),kSndWrapFlush(int),Update__6CKzPad(void*),sceVp
 static inline unsigned short Field349(U64 value){return value;}
 static inline short Frame348(unsigned value){return(value&511)<<5;}
 extern "C" int Read__6CKzPad(void*);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* PC: the port is told while the opening runs (port/src/gs_gpu.h dw2_pc_opening), on every way out. */
+extern "C" void dw2_pc_opening(int on);
+struct PcOpeningRuns { PcOpeningRuns() { dw2_pc_opening(1); } ~PcOpeningRuns() { dw2_pc_opening(0); } };
+#endif
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+#if DW2_REGION >= DW2_REGION_EU
+ /* PC, a European disc: its opening is made for 50 steps a second (its motions and camera paths have 5/6 of the
+    US frames) and does not run on the US timing the PC build keeps: the fifth scene reads past the end of its
+    camera path. Until that is worked out it is left out there, as "could not start": the demo follows. */
+ return -1;
+#endif
+ PcOpeningRuns pcOpeningRuns;
+#endif
  _16_GLOBAL_$N$g_pad$nOffsetX=offsetX;_16_GLOBAL_$N$g_pad$nOffsetY=offsetY;
  int aborted=0;bool done=false;CGrayOut gray(640,_16_GLOBAL_$N$g_pad$g_nScreenHeight);
  _16_GLOBAL_$N$g_pad$g_viewInfo.flag=0;

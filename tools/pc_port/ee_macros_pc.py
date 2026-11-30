@@ -510,7 +510,8 @@ def translate_asm(template, outs, ins_):
                 decl.append('dw2_qword op%d; { __typeof__(%s) t_ = (%s); __builtin_memcpy(&op%d, &t_, 16); }' % (k, e, e, k))
         else:
             src = init or (None if o.output else e)
-            decl.append('unsigned long op%d = %s;' % (k, '(unsigned long)(%s)' % src if src else '0'))
+            # a register operand: GCC 2.9 moves a float there as its bits (mfc1), not as a converted value
+            decl.append('unsigned long op%d = %s;' % (k, 'DW2_OP_R(%s)' % src if src else '0'))
             if o.output:
                 post.append('(%s) = (__typeof__(%s))op%d;' % (e, e, k))
     body = template.replace('\\n', '\n')
@@ -598,7 +599,13 @@ def generate():
             '   The PC branch of the EE/VU0 primitives: each asm sequence of the PS2 header replayed on the\n'
             '   VU0/EE state of port/include/dw2_vu0.h, instruction by instruction. Included by\n'
             '   include/ee_macros.h when DW2_PLATFORM == DW2_PLATFORM_PC. */\n'
-            '#include "dw2_vu0.h"\n')
+            '#include "dw2_vu0.h"\n'
+            '/* An input in a general register (constraint "r"). Where the caller hands a float, the EE compiler\n'
+            '   puts its bit pattern there (the cloth collision passes interpolation factors so, to load them into\n'
+            '   VU0\'s I register); a C cast would convert the value instead: 0.3 became 0. */\n'
+            '#define DW2_OP_R(x) __extension__({ __typeof__((x) + 0) dw2_ov_ = (x); unsigned int dw2_ob_ = 0; \\\n'
+            '    __builtin_memcpy(&dw2_ob_, &dw2_ov_, sizeof dw2_ov_ < 4 ? sizeof dw2_ov_ : 4); \\\n'
+            '    __builtin_classify_type(dw2_ov_) == 8 ? (unsigned long)dw2_ob_ : (unsigned long)(dw2_ov_); })\n')
     return head + body.strip() + '\n'
 
 

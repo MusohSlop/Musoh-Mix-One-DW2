@@ -144,9 +144,19 @@ typedef struct {
     u8 fp[LX_FP_BYTES];
 } sig_frame;
 
+/* A redirect that did not take. SetThreadContext reports success, but now and then the thread goes on where it
+   was (seen on Windows 11 with this 32-bit program under WOW64: once in a thousand or so, when the thread was
+   stopped in a tight loop of game code). The handler then never ran and never ended, in_signal stayed set, and no
+   further tick was delivered: the attract opening, which waits for the vertical blank in such a loop, froze.
+   Every redirect has a number, the trampoline notes the number it runs for, and the timer looks: a thread that is
+   in game code with a redirect it has not started is given the tick again. */
+static volatile LONG redirect_seq, tramp_seq, redirect_lost;
+static volatile LONG in_exception;        /* the game thread runs a fault handler (SIGFPE, SIGSEGV) from veh */
+
 static void __cdecl sig_trampoline(u32 dummy, sig_frame *f)
 {
     (void)dummy;
+    tramp_seq = redirect_seq;
     for (;;) {
         ctx_to_lx(&f->ctx, &f->uc, f->fp);
         memset(&f->info, 0, sizeof f->info);
@@ -176,6 +186,8 @@ static int sig_redirect(void)
         return 0;
     if (c.Eip < img_text_lo || c.Eip >= img_text_hi)
         return 0;                          /* in a host function or the system: later */
+    if (in_exception)
+        return 0;                          /* in the game's own fault handler: later */
     sp = (c.Esp - sizeof(sig_frame) - 64) & ~63u;
     f = (sig_frame *)sp;
     f->ctx = c;                            /* the stack page is committed memory: the game thread is suspended */
@@ -187,7 +199,34 @@ static int sig_redirect(void)
     ((u32 *)c.Esp)[2] = (u32)f;
     c.Eip = (u32)sig_trampoline;
     c.ContextFlags = CONTEXT_CONTROL;
-    return SetThreadContext(game_thread, &c) != 0;
+    if (!SetThreadContext(game_thread, &c))
+        return 0;
+    InterlockedIncrement(&redirect_seq);
+    return 1;
+}
+
+/* the timer's check for a redirect that did not take (see sig_trampoline): 1 if the tick was given back */
+static int redirect_check(void)
+{
+    CONTEXT c;
+    int lost = 0;
+    if (!in_signal || in_exception || tramp_seq == redirect_seq)
+        return 0;
+    if (SuspendThread(game_thread) == (DWORD)-1)
+        return 0;
+    memset(&c, 0, sizeof c);
+    c.ContextFlags = CONTEXT_CONTROL;
+    if (in_signal && !in_exception && tramp_seq != redirect_seq && GetThreadContext(game_thread, &c) &&
+        c.Eip >= img_text_lo && c.Eip < img_text_hi) {
+        tramp_seq = redirect_seq;          /* this redirect is over */
+        in_signal = 0;
+        InterlockedExchange(&pending, 1);
+        lost = 1;
+        if (InterlockedIncrement(&redirect_lost) == 1)
+            host_log("a vertical blank's redirect of the game thread did not take; it is delivered again (reported once)");
+    }
+    ResumeThread(game_thread);
+    return lost;
 }
 
 /* ---------------------------------------------------------------- the interval timer */
@@ -237,6 +276,9 @@ u32 sig_suspend_game(int suspend)
     return suspend ? SuspendThread(game_thread) : ResumeThread(game_thread);
 }
 
+/* the delivery state, for status reports: in a host call (count), in a handler, a tick pending */
+void sig_state(long *v) { v[0] = in_host; v[1] = in_signal; v[2] = pending; }
+
 /* where the game thread is now (status reports) */
 u32 sig_game_eip(u32 *chain, int max)
 {
@@ -269,6 +311,7 @@ u32 sig_game_eip(u32 *chain, int max)
 static void signal_game(void)
 {
     InterlockedIncrement(&sig_stats[0]);
+    redirect_check();
     InterlockedExchange(&pending, 1);
     SetEvent(game_wake);
     /* try to interrupt it where it is; give up for this tick after a few attempts (a host call or the handler
@@ -278,6 +321,11 @@ static void signal_game(void)
             return;                        /* run_pending / the trampoline takes it */
         if (SuspendThread(game_thread) == (DWORD)-1)
             return;
+        {   /* SuspendThread only asks; reading the context waits until the thread has really stopped */
+            CONTEXT stop;
+            stop.ContextFlags = CONTEXT_CONTROL;
+            GetThreadContext(game_thread, &stop);
+        }
         if (!in_host && !in_signal && pending) {
             in_signal = 1;
             if (InterlockedExchange(&pending, 0)) {
@@ -546,11 +594,15 @@ static LONG CALLBACK veh(EXCEPTION_POINTERS *ep)
     info.addr = addr;
     ctx_to_lx(c, &uc, fp);
     uc.gregs[G_TRAPNO] = sig == LX_SIGSEGV ? 14 : sig == LX_SIGFPE ? 19 : 0;
+    /* No vertical blank inside a fault handler: sig_redirect looks at this counter once the thread is stopped.
+       (It used to count in in_signal, which the timer thread also writes: SuspendThread returns before a thread
+       on another processor has stopped, so the two writes could cross and leave in_signal set or negative for
+       good. The opening's cloth simulation raises float traps by the thousand and froze on it.) */
     if (GetCurrentThreadId() == game_tid)
-        InterlockedIncrement(&in_signal);  /* no vertical blank inside an exception handler */
+        InterlockedIncrement(&in_exception);
     run_handler(sig, &info, &uc);
     if (GetCurrentThreadId() == game_tid)
-        InterlockedDecrement(&in_signal);
+        InterlockedDecrement(&in_exception);
     lx_to_ctx(&uc, fp, c);
     return EXCEPTION_CONTINUE_EXECUTION;
 }

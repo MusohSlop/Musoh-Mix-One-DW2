@@ -62,3 +62,21 @@ int sceGsExecLoadImage(const unsigned int *lp, const void *src)
     D2_CHCR = 0x101;
     return 0;
 }
+
+/* sp: sceGsStoreImage (7 quadwords): two VIF codes, a GIF tag, then BITBLTBUF (+32), TRXPOS (+48), TRXREG (+64),
+   FINISH and TRXDIR. The library sends it and reads the pixels back through VIF1 (the GS-to-memory direction of
+   DMA channel 1), which nothing here plays; the rectangle is taken from GS memory instead (gs.c). */
+void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
+                        unsigned int w, unsigned int h, unsigned char *dst);
+int sceGsExecStoreImage(const unsigned int *sp, void *dst)
+{
+    unsigned long long bitblt = sp[8] | (unsigned long long)sp[9] << 32;
+    unsigned long long trxpos = sp[12] | (unsigned long long)sp[13] << 32;
+    unsigned long long trxreg = sp[16] | (unsigned long long)sp[17] << 32;
+    if (wait_ch2("sceGsExecStoreImage") | dw2_dma_wait(0x10009000u))
+        return -1;
+    dw2_gs_store_image((unsigned int)(bitblt & 0x3fff), (unsigned int)(bitblt >> 16 & 0x3f), (unsigned int)(bitblt >> 24 & 0x3f),
+                       (unsigned int)(trxpos & 0x7ff), (unsigned int)(trxpos >> 16 & 0x7ff),
+                       (unsigned int)(trxreg & 0xfff), (unsigned int)(trxreg >> 32 & 0xfff), (unsigned char *)dst);
+    return 0;
+}

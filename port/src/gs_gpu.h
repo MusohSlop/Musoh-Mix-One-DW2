@@ -1654,12 +1654,24 @@ static void gpu_tick_end(int was_gpu)
 }
 
 /* the user's renderer setting: checked between frames */
+/* The attract opening is drawn by the software GS whatever the setting, at the PS2's resolution, and shown in the
+   same window. Its scenes are built on the frame buffer as a texture (the save, load and defocus passes of
+   CEffect2D) and on destination alpha, which the GPU path does not do right yet: it showed fragments on black.
+   RunOpening (PC guard) says when it runs; the opening's own VU1 programs sit at the addresses of the battle's, so
+   the native versions of those are also off meanwhile (vu.c). */
+volatile int dw2_gs_soft_only;
+void dw2_pc_opening(int on)
+{
+    dw2_gs_soft_only = on;
+    dw2_log(on ? "the attract opening starts (software GS while it runs)" : "the attract opening has ended", 0);
+}
+
 static void gpu_mode(void)
 {
     int want, i;
     if (!gpu)
         return;
-    want = gpu->option(DW2_OPT_RENDERER) != 0;
+    want = gpu->option(DW2_OPT_RENDERER) != 0 && !dw2_gs_soft_only;
     if (want == gpu_on)
         return;
     if (!want) {                            /* the software GS goes on from GS memory */

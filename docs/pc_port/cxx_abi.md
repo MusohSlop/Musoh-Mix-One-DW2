@@ -1,5 +1,10 @@
 # DW2 PC port: the C++ ABI (findings and plan)
 
+Status 2026-11-29: done another way than the options below. The units that say `virtual` are rewritten at PC
+compile time (`tools/pc_port/cxx_virtual.py`: explicit vtable pointer, calls through the `_vt$` tables), so no
+source was converted; destructor arguments, start-up functions and shared statics are `pc_link.py`'s and
+`pc_statics.py`'s (BUILD_PLAN, "The attract opening"). What follows is the 2026-11-27 text.
+
 Status 2026-11-27: measured, nothing changed yet. Part of phase 2 (portable source) and a precondition of the
 phase 3 PC link. Numbers are *measured* on the JP build.
 

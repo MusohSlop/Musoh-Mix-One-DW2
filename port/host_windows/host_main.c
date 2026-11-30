@@ -571,6 +571,12 @@ static DWORD WINAPI status_thread(void *arg)
                 n += snprintf(line + n, sizeof line - n, " %s+%x", s ? s : "?", off);
             }
             host_log("  stack:%s", line);
+            {
+                void sig_state(long *v);
+                long v[3];
+                sig_state(v);
+                host_log("  delivery: in a host call %ld, in a handler %ld, tick pending %ld", v[0], v[1], v[2]);
+            }
         }
     }
     return 0;

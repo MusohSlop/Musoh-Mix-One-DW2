@@ -118,7 +118,7 @@ def compile_with_model(cmd, cxx, compiler='2.9-ee-991111', statics=None):
         if statics:
             import pc_statics       # `static` variables that are one shared object on the PS2
             try:
-                text, got = pc_statics.rewrite(text, statics)
+                text, got = pc_statics.rewrite(text, statics, cxx)
             except ValueError as e:
                 r.returncode, r.stderr = 1, str(e)
                 return r

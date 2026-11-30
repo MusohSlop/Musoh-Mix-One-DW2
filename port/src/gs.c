@@ -1058,6 +1058,17 @@ static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
     u32 vals[17] = { (u32)type, (u32)attr, (u32)(c - gs.c), (u32)v->x, (u32)v->y, v->z, v->rgba,
                      (u32)c->tex0, (u32)(c->tex0 >> 32), (u32)c->frame, (u32)c->zbuf, (u32)c->test, (u32)c->alpha, v->u, v->v, (u32)c->tex1, (u32)(c->tex1 >> 32) };
     int k = 0, i, d;
+    {   /* DW2_GSLOG_NOT=HEX: leave out the primitives drawn to that FRAME value (to see past a scene's bulk) */
+        static u32 skip, have = 2;
+        if (have == 2) {
+            const char *e = getenv("DW2_GSLOG_NOT");
+            have = e != 0;
+            for (; e && *e; e++)
+                skip = skip * 16 + (u32)(*e <= '9' ? *e - '0' : (*e | 32) - 'a' + 10);
+        }
+        if (have && (u32)c->frame == skip)
+            return;
+    }
     for (i = 0; i < 17; i++) {
         for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
         line[k++] = i == 16 ? '\n' : ' ';
@@ -1863,17 +1874,62 @@ void dw2_gif_data(const void *qw, unsigned int count)
     enqueue((const u32 *)qw, count);
 }
 
+/* GS memory to the game (sceGsExecStoreImage, port/src/gslib.c): the pixels of a rectangle, in the layout a
+   local-to-host transfer delivers them (4 bytes a pixel for PSMCT32, 3 for PSMCT24, 2 for the 16-bit formats),
+   once everything queued has been drawn. The opening's last picture is fetched so, to turn it grey. From GS
+   memory: while the GPU renderer draws, what it has not copied back is not in it (the opening is drawn by the
+   software GS, the main game makes no such transfer). */
+void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
+                        unsigned int w, unsigned int h, unsigned char *dst)
+{
+    unsigned int x, y, bytes = spsm == PSMCT24 ? 3 : (spsm == PSMCT16 || spsm == 10) ? 2 : 4;
+    gs_start();
+    dw2_gs_drain();
+    if (!vram)
+        return;
+    for (y = 0; y < h; y++)
+        for (x = 0; x < w; x++) {
+            u32 v = vram_read((int)spsm, sbp, sbw, (x0 + x) & 2047, (y0 + y) & 2047);
+            unsigned int k;
+            for (k = 0; k < bytes; k++)
+                *dst++ = (unsigned char)(v >> (8 * k));
+        }
+}
+
 /* PATH1: XGKICK from VU1 memory. The packet is taken from mem at qword address addr (wrapping at size bytes):
    GIF tags and their data up to the end of the tag with EOP set, measured from the tags themselves. */
 void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int size)
 {
     int guard = 0;
+    static int klog = -2, kleft = 60;        /* DW2_KICKLOG=N: the first 60 packets kicked after vertical blank N */
+    unsigned int dw2_vblanks(void);
+    if (klog == -2) {
+        const char *e = getenv("DW2_KICKLOG");
+        klog = e ? atoi(e) : -1;
+    }
     gs_start();
     while (guard++ < 1024) {
         const u32 *tag = (const u32 *)(mem + ((addr * 16) & (size - 1)));
         u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28, n, k;
         if (!nreg) nreg = 16;
         n = flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
+        if (klog >= 0 && kleft > 0 && dw2_vblanks() > (unsigned int)klog) {
+            char line[200];
+            const u32 *d = (const u32 *)(mem + (((addr + 1) * 16) & (size - 1)));
+            static u32 seen[60][3];
+            int j;
+            for (j = 0; j < 60 - kleft; j++)          /* each kind of packet once: program, tag words 1 and 2 */
+                if (seen[j][0] == dw2_gs_path_info && seen[j][1] == tag[1] && seen[j][2] == tag[2])
+                    break;
+            if (j < 60 - kleft)
+                goto logged;
+            seen[60 - kleft][0] = dw2_gs_path_info; seen[60 - kleft][1] = tag[1]; seen[60 - kleft][2] = tag[2];
+            kleft--;
+            snprintf(line, sizeof line, "program %08x at %03x: tag %08x %08x %08x %08x (%u qwords) data %08x %08x %08x %08x | %08x %08x %08x %08x",
+                     dw2_gs_path_info, addr & 0x3ff, tag[0], tag[1], tag[2], tag[3], n, d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]);
+            dw2_log("kick: ", line);
+        }
+logged:
         for (k = 0; k <= n; k++)
             enqueue((const u32 *)(mem + (((addr + k) * 16) & (size - 1))), 1);
         addr += n + 1;
@@ -2151,7 +2207,28 @@ static void frame_out(int done_fbp, int to_file)
             }
         }
     }
-    if (field && !to_file && !getenv("DW2_BOB")) {
+    if (field && !to_file && dw2_gs_soft_only) {
+        /* The attract opening: every field is another moment (60 a second), so two woven fields show two moments
+           in alternate lines, a comb on everything that moves. Each field is shown alone instead: its 224 lines
+           where they belong (the odd field one line lower), the lines between them the mean of their neighbours. */
+        static u8 *one;
+        int parity = fb_half[(fbp >> 5) & 511], fh = h > 256 ? 256 : h, row = w * 3, r, x2;
+        if (!one)
+            one = dw2_big_alloc(640 * 256 * 3);
+        for (r = 0; r < fh; r++)
+            __builtin_memcpy(one + r * row, rgb + (r * 2) * row, (unsigned int)row);
+        for (r = 0; r < fh * 2; r++) {
+            int k = (r - parity) >> 1, exact = !((r - parity) & 1);
+            int k0 = k < 0 ? 0 : k >= fh ? fh - 1 : k, k1 = exact ? k0 : (k + 1 >= fh ? fh - 1 : k + 1 < 0 ? 0 : k + 1);
+            const u8 *a = one + k0 * row, *b = one + k1 * row;
+            u8 *o = rgb + r * row;
+            if (exact)
+                __builtin_memcpy(o, a, (unsigned int)row);
+            else
+                for (x2 = 0; x2 < row; x2++)
+                    o[x2] = (u8)((a[x2] + b[x2] + 1) >> 1);
+        }
+    } else if (field && !to_file && !getenv("DW2_BOB")) {
         /* Interlaced field mode: the game draws 640 x 224 per field, the odd field half a line lower (the buffer
            drawn with the half-line Y offset, fb_half). On the PS2 a TV interleaves two fields into 448 lines;
            showing each field with doubled lines halves the vertical detail and makes a still picture jump half a

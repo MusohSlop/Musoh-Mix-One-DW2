@@ -150,6 +150,12 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_STICKS="tick:rx,ry,lx,ly;..."` | scripted analog sticks beside `DW2_PAD`: from that tick on the right and left stick stand there (0 to 255, 128 the middle) |
 | `DW2_WAVOUT=file` | the sound as it is played, written to that file (48 kHz stereo .wav) |
 | `DW2_REVERB=off` or `only` | the sound without its reverb, or the reverb alone (to compare) |
+| `DW2_NOCRASHBOX=1` | no message box after a crash log is written (unattended runs) |
+| `DW2_CRASHTEST=N` or `N,jump` | a fault in game code, or a jump to nowhere, at vertical blank N (to try the crash log) |
+| `DW2_HEAPCHECK=1` | every allocator call checks the whole heap; the first damage is reported with its owner (slow) |
+| `DW2_HOSTSTATUS=1` | every five seconds: where the game thread is, the tick counters and the delivery state |
+| `DW2_KICKLOG=N`, `DW2_DIRECTLOG=N` | after vertical blank N: each kind of GS packet a VU1 program kicks, or the VIF sends directly, once |
+| `DW2_GSLOG_NOT=HEX` | with `DW2_GSLOG`: leave out primitives drawn to that FRAME value |
 | `DW2_CAMLOG=1` | a line a tick in `dw2.log` while a battle runs: the right stick, the camera's place from the player, its pitch and yaw |
 | `DW2_SHOWLOG=1` | every 300 pictures: how far apart they were shown |
 | `DW2_SHARP=1` | the window scales with hard pixels |

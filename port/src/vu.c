@@ -1983,9 +1983,10 @@ static void run_program(vif *x, u32 start, int cont)
         long long t0 = dw2_now_us();
         u32 resume = v->pc;
         vu_last_pairs = 0;
-        if (x->unit == 1 && !cont && start * 8 == 0x10)
+        extern volatile int dw2_gs_soft_only;      /* the opening runs: its own programs are at these addresses */
+        if (x->unit == 1 && !cont && start * 8 == 0x10 && !dw2_gs_soft_only)
             run_draw_poly(v, 0x10);
-        else if (x->unit == 1 && cont && v->pc == 0x3ae8)
+        else if (x->unit == 1 && cont && v->pc == 0x3ae8 && !dw2_gs_soft_only)
             run_third(v);
         else
             vu_run(v, cont ? v->pc : start * 8);
@@ -2102,6 +2103,30 @@ static void vif_data(vif *x, const u32 *w, unsigned int count, int tte)
         if ((x->cmd == 0x50 || x->cmd == 0x51) && x->nfill == 0 && (i & 3) == 0 && n - i >= 4 && x->left >= 4) {
             unsigned int qn = (n - i) / 4, want = (unsigned int)x->left / 4;
             if (qn > want) qn = want;
+            {   /* DW2_DIRECTLOG=N: after vertical blank N, each kind of DIRECT data once (by its first two tag
+                   words): where it lies, how long, its first three quadwords */
+                static int dl = -2, left = 80;
+                static u32 seen[80][2];
+                if (dl == -2) {
+                    const char *e = getenv("DW2_DIRECTLOG");
+                    dl = e ? atoi(e) : -1;
+                }
+                if (dl >= 0 && left > 0 && dw2_vblanks() > (unsigned int)dl) {
+                    const u32 *q = w + i;
+                    int j;
+                    for (j = 0; j < 80 - left; j++)
+                        if (seen[j][0] == q[1] && seen[j][1] == q[2])
+                            break;
+                    if (j == 80 - left) {
+                        char line[220];
+                        seen[j][0] = q[1]; seen[j][1] = q[2];
+                        left--;
+                        snprintf(line, sizeof line, "at %08x, %u of %d qwords: %08x %08x %08x %08x | %08x %08x %08x %08x | %08x %08x %08x %08x",
+                                 (u32)q, qn, x->left / 4, q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10], q[11]);
+                        dw2_log("direct: ", line);
+                    }
+                }
+            }
             dw2_gs_path = 2;
             dw2_gif_data(w + i, qn);
             dw2_gs_path = 0;

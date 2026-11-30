@@ -16,6 +16,10 @@ this module turns the definition into a declaration,
 
 and pc_link's stage 2 binds the name to the canonical object at that address, whose bytes the data units hold.
 Function-local statics and constants are left alone. The game's sources are not changed.
+
+In C++ an initialiser may be computed at start-up (`static unsigned uiUV[2][2] = {{0, 0}, {g_pDisplayInfo[0], ...}};`:
+GCC 2.9 stored it from the unit's start-up function, and the PS2 image holds zeros). There the initialiser is kept:
+a private object takes it, and a start-up object of the unit copies it into the shared one.
 """
 import re
 import sys
@@ -23,7 +27,7 @@ import sys
 from cxx_virtual import Unit
 
 
-def rewrite(text, names):
+def rewrite(text, names, cxx=False):
     """`names`: the unit's shared statics. Returns (text, the names rewritten)."""
     if not names or not re.search(r'\bstatic\b', text):
         return text, set()
@@ -77,7 +81,7 @@ def rewrite(text, names):
                     start = u.nxt(j)
                 j = u.nxt(j)
             parts.append((start, e))
-            decl, found, plain = [], [], True
+            decl, found, plain, inits = [], [], True, []
             for a, b in parts:
                 # cut the initialiser
                 eq, j = None, a
@@ -91,7 +95,7 @@ def rewrite(text, names):
                     j = u.nxt(j)
                 end = eq if eq is not None else b
                 # the declared name: the last identifier before the array bounds / closing parentheses / attributes
-                name, j = None, a
+                name, name_at, j = None, None, a
                 while j is not None and j < end:
                     if u.t(j) in ('__attribute__', '__asm__'):
                         break
@@ -99,15 +103,27 @@ def rewrite(text, names):
                         j = u.nxt(u.match[j])
                         continue
                     if u.tok[j][0] == 'id':
-                        name = u.t(j)
+                        name, name_at = u.t(j), j
                     j = u.nxt(j)
+                if eq is not None and name in names:
+                    private = ''.join('__dw2_iv_' + name if k == name_at else t for k, (kind, t) in
+                                      enumerate(u.tok[a:end], a) if kind != 'pp')
+                    inits.append((name, re.sub(r'\s+', ' ', private).strip(), u.text(u.nxt(eq), b)))
                 if name in names:
                     found.append(name)
                 else:
                     plain = False
                 decl.append(u.text(a, end))
             if found and plain:
-                u.replace[i] = (e + 1, 'extern ' + ', '.join(decl) + ';')
+                new = 'extern ' + ', '.join(decl) + ';'
+                if cxx and inits:
+                    if len(parts) != 1:
+                        raise ValueError('pc_statics: %s initialised in a list of declarators' % ', '.join(found))
+                    name, private, init = inits[0]
+                    new += (' static %s = %s; static struct __dw2_ic_%s { __dw2_ic_%s() { __builtin_memcpy((void *)&%s, '
+                            '(const void *)&__dw2_iv_%s, sizeof __dw2_iv_%s); } } __dw2_io_%s;'
+                            % (private, init, name, name, name, name, name, name))
+                u.replace[i] = (e + 1, new)
                 done |= set(found)
             elif found:
                 raise ValueError('pc_statics: %s declared together with other names' % ', '.join(found))
