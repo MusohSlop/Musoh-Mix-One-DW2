@@ -2082,7 +2082,7 @@ void dw2_pc_opening(int on)
     g_gray_have = 0;
     if (!on)
         g_opening_over = 3;
-    {   /* what the opening allocates and does not free (ps2mem.c) */
+    {   /* a check that the opening returns with everything it allocated freed (ps2mem.c; it frees nothing) */
         unsigned int dw2_heap_span(int on, int report);
         dw2_heap_span(on, getenv("DW2_HEAPSPAN") != 0);
     }

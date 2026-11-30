@@ -19,7 +19,7 @@ preprocessing, so that the compiler sees no virtual functions at all:
     `this` adjustment, unless this unit defines `Class::f` itself or the declaration has a body: then only the
     keyword goes, and calls in this unit reach that definition directly;
   * a destructor only loses the keyword (a GCC 2.9 destructor is called directly for automatic objects and base
-    parts; `delete` of a base pointer is not dispatched here, see the note at DELETE below);
+    parts), and `delete p` goes through the table, see DELETE below;
   * every constructor and destructor of a polymorphic class that this unit defines first stores the class's
     `_vt$` table in `__vptr`, as GCC 2.9's do.
 
@@ -28,8 +28,17 @@ The game's sources are not changed and PS2 builds never see this. Used by tools/
     python3 tools/pc_port/cxx_virtual.py FILE.ii > FILE.pc.ii     (rewrite one preprocessed file)
     python3 tools/pc_port/cxx_virtual.py --report FILE.ii         (the classes and slots found)
 
-DELETE: `delete p` where p's class has a virtual destructor runs the destructor of p's static type. The opening
-deletes its objects through their own types or at its end; a unit that needs the dynamic one says so by hand.
+DELETE: `delete p` where p's class has a virtual destructor is what GCC 2.9 makes of it: if p is not null, the
+destructor entry of the object's own table is called with the entry's `this` adjustment and 3 (destroy, then free
+the object). Every class with a virtual destructor in its table gets a member `__dw2_delete` that does this, and
+every `delete EXPR` of a rewritten unit becomes `__dw2_del(EXPR)`, which picks that member where the pointer's
+class has one and is a plain `delete` otherwise (the choice is the compiler's, by type: a template like
+`DeleteAll<T, N>` deletes model data, which has no table, and scene objects, which have). Until 2026-11-30 a
+`delete` ran the destructor of the pointer's static type: the opening deletes its models and cloth through
+`CBaseObj *` and `CClothObj *`, so only the base's destructor ran and everything the objects owned stayed
+allocated.
+
+A class in a namespace has the namespace in its table's name (`_vt$Q22FU5CFile`).
 """
 import os
 import re
@@ -49,6 +58,23 @@ BUILTIN = {'int', 'short', 'char', 'long', 'float', 'double', 'unsigned', 'signe
 QUAL = {'const', 'volatile', 'register', 'struct', 'class', 'enum', 'union', 'typename'}
 ACCESS = {'public', 'private', 'protected', 'virtual'}
 PRELUDE = 'struct __dw2_vte { short delta, index; void *fn; };\n'
+# (C++98: the units are compiled as gnu++98. A class has the member exactly when its own definition was given one,
+# so the test names the member through the class itself.)
+DELETE = (
+    'template <class __dw2_T> struct __dw2_has_vdel {\n'
+    '    template <class __dw2_U, void (__dw2_U::*)() const> struct __dw2_chk {};\n'
+    '    template <class __dw2_U> static char __dw2_test(__dw2_chk<__dw2_U, &__dw2_U::__dw2_delete> *);\n'
+    '    template <class __dw2_U> static char (&__dw2_test(...))[2];\n'
+    '    enum { value = sizeof(__dw2_test<__dw2_T>(0)) == 1 };\n'
+    '};\n'
+    'template <bool> struct __dw2_del_sel { template <class __dw2_T> static void del(__dw2_T *__dw2_p) { delete __dw2_p; } };\n'
+    'template <> struct __dw2_del_sel<true> { template <class __dw2_T> static void del(__dw2_T *__dw2_p) '
+    '{ if (__dw2_p) __dw2_p->__dw2_delete(); } };\n'
+    'template <class __dw2_T> inline void __dw2_del(__dw2_T *__dw2_p) '
+    '{ __dw2_del_sel<__dw2_has_vdel<__dw2_T>::value>::del(__dw2_p); }\n')
+VDELETE = (' public: void __dw2_delete() const { typedef void (*__dw2_df)(void *, int); '
+           'const struct __dw2_vte *__dw2_e = &this->__vptr[%d]; '
+           '((__dw2_df)__dw2_e->fn)((char *)this + __dw2_e->delta, 3); } ')
 
 
 class Unit:
@@ -216,8 +242,17 @@ def find_classes(u):
             continue
         out.append({'name': u.t(j), 'bases': [b[-1] for b in bases if b], 'base_text': [x for x in text if x],
                     'open': k, 'close': u.match[k], 'kw': i})
+    spaces = []                 # named namespaces: (open, close, name)
+    for i in u.sig:
+        if u.tok[i][0] == 'id' and u.t(i) == 'namespace':
+            j = u.nxt(i)
+            k = u.nxt(j) if j is not None else None
+            if j is not None and k is not None and u.tok[j][0] == 'id' and u.t(k) == '{' and k in u.match:
+                spaces.append((k, u.match[k], u.t(j)))
     for c in out:
-        c['outer'] = [o['name'] for o in out if o['open'] < c['open'] and o['close'] > c['close']]
+        around = [(o['open'], o['name']) for o in out if o['open'] < c['open'] and o['close'] > c['close']]
+        around += [(a, n) for a, b, n in spaces if a < c['open'] and b > c['close']]
+        c['outer'] = [n for a, n in sorted(around)]
     return out
 
 
@@ -347,6 +382,8 @@ def rewrite(text, report=None):
                             % (ret, fname, plist, cv, ret, cv, ''.join(', ' + n[0] for n in d['named']), d['slot'], cv, call))
         if not pbase:
             u.before[c['close']] = ' public: const struct __dw2_vte *__vptr; '
+        if '~' in slots:
+            u.before[c['close']] = u.before.get(c['close'], '') + VDELETE % (slots.index('~') + 1)
         if c['base_text']:
             base_text = c['base_text'][c['bases'].index(pbase)] if pbase in c['bases'] else c['base_text'][-1]
             u.after[c['open']] = ' char __dw2_tail[0] __attribute__((aligned(__alignof__(%s)))); ' % base_text
@@ -384,13 +421,33 @@ def rewrite(text, report=None):
                 u.vtables[alias] = '_vt$' + mangled
     if not changed:
         return text
+    for i in u.sig:
+        if u.tok[i][0] != 'id' or u.t(i) != 'delete':
+            continue
+        prev = u.sig[u.pos[i] - 1] if u.pos[i] else None
+        j = u.nxt(i)
+        if j is None or u.t(j) == '[' or (prev is not None and u.t(prev) == 'operator'):
+            continue                                    # delete[] (arrays have no table), operator delete
+        e = j                                           # the operand: up to the end of the expression
+        while e is not None:
+            k, t = u.tok[e]
+            if k == 'op' and t in ('(', '[', '{') and e in u.match:
+                e = u.nxt(u.match[e])
+                continue
+            if k == 'op' and t in (';', ',', ')', ']', '}', '?', ':'):
+                break
+            e = u.nxt(e)
+        if e is None or e == j:
+            continue
+        u.replace[i] = (i + 1, '__dw2_del(')
+        u.before[e] = ')' + u.before.get(e, '')
     log = os.environ.get('DW2_CXXV_LOG')         # which units were rewritten, and their classes
     if log:
         m = re.search(r'^# \d+ "([^"<][^"]*)"', text, re.M)
         with open(log, 'a') as f:
             f.write('%s: %s | tables: %s\n' % (m.group(1) if m else '?', ' '.join(n for n, i in info.items() if i['slots']),
                                               ' '.join(sorted(u.vtables.values()))))
-    pre = PRELUDE + ''.join('extern const struct __dw2_vte __dw2_vt_%s[] __asm__("%s");\n' % kv for kv in sorted(u.vtables.items()))
+    pre = PRELUDE + DELETE + ''.join('extern const struct __dw2_vte __dw2_vt_%s[] __asm__("%s");\n' % kv for kv in sorted(u.vtables.items()))
     res = pre + u.out()
     if log:                                      # and the rewritten text beside the log, to read
         m = re.search(r'^# \d+ "([^"<][^"]*)"', text, re.M)

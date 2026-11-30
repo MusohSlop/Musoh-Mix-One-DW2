@@ -3,7 +3,9 @@
 Status 2026-11-29: done another way than the options below. The units that say `virtual` are rewritten at PC
 compile time (`tools/pc_port/cxx_virtual.py`: explicit vtable pointer, calls through the `_vt$` tables), so no
 source was converted; destructor arguments, start-up functions and shared statics are `pc_link.py`'s and
-`pc_statics.py`'s (BUILD_PLAN, "The attract opening"). What follows is the 2026-11-27 text.
+`pc_statics.py`'s (BUILD_PLAN, "The attract opening"). Since 2026-11-30 a `delete` goes through the object's
+table as well, and every destructor frees its object when its second argument asks (BUILD_PLAN, "The opening
+frees what it allocates"). What follows is the 2026-11-27 text.
 
 Status 2026-11-27: measured, nothing changed yet. Part of phase 2 (portable source) and a precondition of the
 phase 3 PC link. Numbers are *measured* on the JP build.

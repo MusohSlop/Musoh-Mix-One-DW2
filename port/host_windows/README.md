@@ -160,7 +160,7 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_POKE=name+HEX=HEX[,...]` | for tests: a word written into a named global of the game at that offset, at every vertical blank (`gstatus+1e20=1`: OPENING EDIT unlocked) |
 | `DW2_CRASHTEST=N` or `N,jump` | a fault in game code, or a jump to nowhere, at vertical blank N (to try the crash log) |
 | `DW2_HEAPCHECK=1` | every allocator call checks the whole heap; the first damage is reported with its owner (slow) |
-| `DW2_HEAPSPAN=1` | when the attract opening ends: what it left allocated (and the port gives back), by who asked for it |
+| `DW2_HEAPSPAN=1` | when the attract opening ends: what it left allocated, by who asked for it, or that it left nothing (a check only: nothing is freed for it; without the switch a line appears only if something is left) |
 | `DW2_HOSTSTATUS=1` | every five seconds: where the game thread is, the tick counters and the delivery state |
 | `DW2_KICKLOG=N`, `DW2_DIRECTLOG=N` | after vertical blank N: each kind of GS packet a VU1 program kicks, or the VIF sends directly, once |
 | `DW2_GSLOG_NOT=HEX` | with `DW2_GSLOG`: leave out primitives drawn to that FRAME value |

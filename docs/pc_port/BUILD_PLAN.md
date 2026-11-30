@@ -1053,6 +1053,50 @@ attract demo battle. What came up on the way:
     day, weather, who fights); the title and its mode crystals; Musou Mode to a battle with attacks; the demo.
     `RunOpening` matches the PS2 in five regions. Not checked: by eye against a PS2; a slower GPU.
 
+* *The opening frees what it allocates, 2026-11-30* (Daniel: the opening must be cleaned up properly, by the
+  game's own code working as intended, not by something standing in for it). Since the night before, the heap
+  itself had given back what the opening left (1.58 MB each time: the entry "The attract loop ran out of
+  memory" below). That is gone. The opening's own destructors free everything now, as on the PS2.
+  * **The cause.** The opening ends in `CBaseScene::Clear` and `CSceneManager::Clear`, which `delete` every
+    model object through a `CBaseObj *`, every cloth through a `CClothObj *`, a cloth's interactions through
+    `CEulerInteraction *`. The destructors are virtual; GCC 2.9 calls the destructor entry of the object's own
+    table with 3 (destroy, then free). The PC build's rewrite of `virtual` (`tools/pc_port/cxx_virtual.py`)
+    left a destructor's keyword out and nothing in its place, so a `delete` ran the destructor of the pointer's
+    type: `~CBaseObj` for a `CHumanObj`. The object's own block was freed, and what `~CBaseModelObj`,
+    `~CLightModelObj` and `~CEulerClothObj` free (matrices, envelopes, the cloth's interactions) never was.
+  * **`delete` through the table** (`cxx_virtual.py`, DELETE). Every class whose table has a destructor gets a
+    member that calls that entry with the entry's `this` adjustment and 3, and every `delete EXPR` of a
+    rewritten unit becomes a call that uses the member where the pointer's class has one and is a plain
+    `delete` otherwise. The compiler chooses by type, so the one template `DeleteAll<T, N>` does both: model
+    data (no table) and scene objects. 16 `delete` expressions in the 88 rewritten units; 252 class views, all
+    with the destructor in entry 1, which is where all 39 tables of the program have it (checked from the
+    linked program).
+  * **Every destructor frees when asked** (`pc_link.py`, stage 2). A GCC 2.9 destructor's second argument says
+    "and free the object". The hand-written ones read it; the six a modern compiler compiles had a wrapper for
+    it; the fifteen instantiated from templates (`CU::CPtrArray<T, N>`, `_CVector<T>`) ignored it, and
+    `_$_9CVector3N(p, 3)` hands its argument on to one of those. They have the wrapper too now.
+  * **No exception tables** (`pc_syntax.py`: `-fno-exceptions`, as the game's C++ was built). With exceptions on,
+    two constructors had a clean-up path that named three destructors no unit defines (`CClothRoot`'s and two
+    `CPtrArray2`'s: stubs in the link since the opening first ran). Nothing throws; the paths and the stubs are
+    gone.
+  * **A table under its real name.** A class in a namespace has the namespace in its table's name: `FU::CFile`'s
+    is `_vt$Q22FU5CFile`. The rewrite said `_vt$5CFile`, which nothing defines, so the two file objects carried
+    the address of a stub as their table. (They are globals and never destroyed through it.)
+  * **The heap no longer helps** (`port/src/ps2mem.c`, `dw2_heap_span`). It still marks what is allocated while
+    the opening runs, and when `RunOpening` returns it counts what is left of that: a check. Nothing is freed
+    there. A line in the log appears only if something is left; `DW2_HEAPSPAN=1` lists it by who asked, or says
+    that nothing was.
+  * The link's function stubs are 21, from 25: `Trace` (19 copies of the opening's empty debug print) and two
+    names only a replaced library function uses.
+  * No game source was changed (the rewrite, the link and the port's heap), so the PS2 match is untouched.
+  * Checked, each with `DW2_HEAPSPAN=1` and `DW2_HEAPCHECK=1` (the whole heap verified at every allocator call):
+    the opening to its end on all five releases, "returned with everything it allocated freed", no damage;
+    START pressed in the middle of a scene and while it loads, the same. OPENING EDIT's PLAY, the
+    same. Nine and a half minutes of the attract loop with the check alone: two openings and two demo battles,
+    the third opening under way, no line about anything left and no crash (without the heap's help this run
+    used to end at 3:30). A Musou battle after it. The Linux program in the build VM: its opening, the same.
+    Not checked: by eye against a PS2.
+
 * *The link's stubs read through; OPENING EDIT; the long runs, 2026-11-30.* The second half of Daniel's request
   (look for what else is broken), after the opening itself.
   * **The stubs of the link** (what nothing defines and the link fills in). Functions: `Trace` (19 copies, the
@@ -1083,7 +1127,7 @@ attract demo battle. What came up on the way:
     has one caller, the opening's smoke sorted by depth, where the order of equal depths cannot be seen; an
     integer division by zero stops the game with a crash log that names the place (the EE would go on with a
     result nobody defined); the opening's scenes still leave their objects to the heap's sweep, the destructors
-    of the open list not written.
+    of the open list not written (done the same day: "The opening frees what it allocates" above).
 
 * *The thin line beside a sprite, 2026-11-30.* Character select showed a line one picture pixel wide left of the
   portrait and above the left arrows; it stood in the open list as "flipped sprites show a column of the
@@ -1144,7 +1188,8 @@ attract demo battle. What came up on the way:
   (`port/src/ps2mem.c`, `dw2_heap_span`) and gives back what is left of them when `RunOpening` returns: on the
   PS2 it returns with everything freed, so the rest is exactly that debt. `DW2_HEAPSPAN=1` lists it by who
   asked. Checked: nine minutes of the attract loop, three openings and the demos between them (before: a crash
-  at 3:30). Open: the destructors themselves (a `delete` that goes through the vtable).
+  at 3:30). Open: the destructors themselves (a `delete` that goes through the vtable). (Done the same day,
+  and the heap's giving back taken out again: "The opening frees what it allocates" above.)
 
 * *Vibration, 2026-11-30.* Found on the way through the port's services: `scePadInfoAct` said the pad has no
   actuators, so the game's own vibration (013_padfunc, the VIBRATION option) never did anything. The pad is a
@@ -1207,7 +1252,7 @@ attract demo battle. What came up on the way:
   * Open: the opening at the internal resolution and in widescreen (the GPU path's frame-buffer textures and
     destination alpha); European discs (their 50-step data on the 60-tick build); `delete` through a base
     pointer runs the static type's destructor (cxx_virtual.py, DELETE), and a template's destructor ignores
-    the free flag.
+    the free flag. (All four done on 2026-11-30, their entries above.)
 
 * *Crash logs, 2026-11-29* (Daniel: whenever the game crashes it should leave a crash log in its folder).
   `crash log <date> <time>.txt` beside the program, on Windows and Linux: what happened, `dw2.ini`, and that run's

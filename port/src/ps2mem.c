@@ -415,16 +415,15 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
     }
 }
 
-/* Blocks allocated while a span is open (dw2_heap_span: the attract opening) carry the span's number and the
-   address they were asked from, in the two list words a block in use does not need. When the span closes, what
-   is still allocated from it is given back.
+/* A check, not a remedy: blocks allocated while a span is open (dw2_heap_span: the attract opening) carry the
+   span's number and the address they were asked from, in the two list words a block in use does not need. When
+   the span closes, what is still allocated from it is counted and said in the log; nothing is freed here.
 
-   The opening leaves 1.5 MB behind each time it plays: its models, their envelopes and its cloth are deleted
-   through pointers to their base classes, which on the PC runs the base's destructor only (tools/pc_port/
-   cxx_virtual.py), and two destructors are not in the build at all. The objects themselves go; what they
-   owned stays. After the second opening the demo's battle had no memory left to start in, and the attract
-   loop ended in a crash after three and a half minutes. On the PS2 the opening returns with everything freed,
-   so what is left of its span when it returns is exactly that debt. DW2_HEAPSPAN=1 lists it by who asked. */
+   The opening returns with everything it allocated freed, by its own destructors (on the PS2, and on the PC
+   since `delete` goes through the objects' tables: tools/pc_port/cxx_virtual.py, DELETE). Before that it left
+   1.5 MB behind each time it played and the attract loop ran out of memory after the second; for a day this
+   function gave the rest back itself. It only watches now: a line in the log means a destructor is not doing
+   its work again. DW2_HEAPSPAN=1 lists what is left by who asked. */
 static unsigned int heap_span;
 static void span_mark(void *p, void *fp)
 {
@@ -458,9 +457,8 @@ void *memalign(dw2_size_t align, dw2_size_t n)
     return p;
 }
 
-/* on 1: a span opens. on 0: it closes: what is still allocated from it is freed; returns the bytes. With
-   `report` (DW2_HEAPSPAN) they are first listed by the address that asked (the 24 largest sums). */
-void free(void *p);
+/* on 1: a span opens. on 0: it closes; returns the bytes still allocated from it (and says so in the log when
+   there are any). With `report` (DW2_HEAPSPAN) they are listed by the address that asked (the 24 largest sums). */
 unsigned int dw2_heap_span(int on, int report)
 {
     static unsigned int number;
@@ -512,27 +510,13 @@ unsigned int dw2_heap_span(int on, int report)
             who[best].bytes = 0;
         }
     }
-    {   /* give them back (a block's address after its header frees it, however it was aligned) */
-        static dw2_block *list[4096];
-        unsigned int span = heap_span;
-        heap_span = 0;
-        do {
-            n = 0;
-            for (b = (dw2_block *)heap_lo; (unsigned int)b < heap_top && n < 4096; b = after(b)) {
-                if (bsize(b) < 16)
-                    break;
-                if (!(b->size & FREE) && (unsigned int)b->prev == span)
-                    list[n++] = b;
-            }
-            for (i = 0; i < n; i++)
-                free((char *)list[i] + HDR);
-        } while (n == 4096);
-    }
+    heap_span = 0;
     if (total) {
         char line[96];
         snprintf(line, sizeof line, "%u bytes in %u blocks", total, blocks);
-        dw2_log("heap: given back what the opening left allocated: ", line);
-    }
+        dw2_log("heap: still allocated when the opening returned (its destructors left them): ", line);
+    } else if (report)
+        dw2_log("heap: the opening returned with everything it allocated freed", 0);
     return total;
 }
 void *aligned_alloc(dw2_size_t align, dw2_size_t n) { return alloc_aligned(n, align); }

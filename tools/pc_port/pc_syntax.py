@@ -21,8 +21,10 @@ sys.path.insert(0, str(ROOT / 'tools/pc_port'))
 
 PC_DEFINES = ['-D', 'TI=V4SI']
 C_FLAGS = ['-std=gnu89', '-fno-strict-aliasing', '-fwrapv', '-fno-delete-null-pointer-checks', '-fsigned-char']
+# (-fno-exceptions: the game's C++ was built so, and nothing in it throws. With exceptions on, a constructor got a
+# clean-up path that names the destructors of its bases and members, three of which no unit defines.)
 CXX_FLAGS = ['-std=gnu++98', '-fpermissive', '-fno-strict-aliasing', '-fwrapv', '-fno-delete-null-pointer-checks',
-             '-fsigned-char']
+             '-fsigned-char', '-fno-exceptions']
 
 
 def units_for(groups, region, tus=None):

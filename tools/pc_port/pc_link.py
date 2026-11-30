@@ -410,12 +410,17 @@ def stage2(built, a, out):
                 ren[n] = 'dw2_dtor%d_%s' % (flags, tag)
                 dtor_shims[ren[n]] = (target, flags)
             elif ren.get(n) == target and target in mine and bind == 'GLOBAL':
-                # (a template's destructor is weak, in a section group shared by name with other units' copies:
-                # it keeps the GCC 2.9 name and ignores the argument, so `delete` through a C unit leaks it)
                 ren[n] = 'dw2_dtorbody_' + tag
                 dtor_wraps[target] = ren[n]
                 mine.discard(target)
                 mine.add(ren[n])
+            elif ren.get(n) == target and bind == 'WEAK' and m.group(1) == '1':
+                # A template's destructor (CU::CPtrArray<T, N>, _CVector<T>): weak, and every unit that
+                # instantiates it has a copy. Each copy takes the same body name, so they still fold into one,
+                # and the one wrapper under the GCC 2.9 name frees when asked, as GCC 2.9's own does:
+                # `_$_9CVector3N(p, 3)` (a C unit) hands its argument on to `_CVector<CVector>`'s.
+                ren[n] = 'dw2_dtorbody_' + tag
+                dtor_wraps[target] = ren[n]
         # Helpers this unit defines but does not own: local if another unit owns them, else weak.
         localize, weaken = [], []
         for n, bind, t, d in syms:
