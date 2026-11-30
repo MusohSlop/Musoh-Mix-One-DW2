@@ -1041,8 +1041,8 @@ attract demo battle. What came up on the way:
     five on at once, to its result screen; all five releases build for Windows and Linux with the same stubs
     as before. Not checked: each modification's effect by eye one by one (the AI and difficulty ones above
     all), against the cheat file on a PS2 or an emulator, the European and Japanese battles with them on.
-  * Open: section 10 said an active cheat keeps records and unlocks from being saved (decided 2026-11-27, for
-    the Cheats menu); this menu saves as the game always does.
+  * Saving (Daniel, 2026-11-30: save as usual): records and unlocks are saved as the game always does, whatever
+    modifications are on. This replaces the 2026-11-27 decision of section 10 that an active cheat blocks them.
 
 * *The opening at its pace and at any resolution, 2026-11-30* (Daniel: it must play at the intended speed, scale
   to any resolution, and show everything right; then look for what else is broken). The opening is 3,600 steps,
@@ -1724,7 +1724,8 @@ development only).
    help line at the bottom of the screen, where the original shows option help.
 
 The working tiers used in the table (Options / Modifiers / Cheats) map onto these menus as said
-above. While any cheat is active, unlock progress and records are not saved (confirmed).
+above. While any cheat is active, unlock progress and records are not saved (confirmed; replaced 2026-11-30:
+the Modifications menu saves as usual, whatever is on).
 
 **Classified now (clear cases).** Numbers are the `#` in the inventory.
 
