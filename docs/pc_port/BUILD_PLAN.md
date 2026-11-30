@@ -1053,6 +1053,27 @@ attract demo battle. What came up on the way:
     day, weather, who fights); the title and its mode crystals; Musou Mode to a battle with attacks; the demo.
     `RunOpening` matches the PS2 in five regions. Not checked: by eye against a PS2; a slower GPU.
 
+* *The Linux program's heap, 2026-11-30* (seen in its log while the destructors were checked; Daniel: fix it).
+  The game's heap is what is left of the PS2 RAM window after the program's data: on the PS2 27,716 KB for the US
+  disc. The Windows image has a little more than that. The Linux program had 27,264 KB, 452 KB less than the
+  PS2: its host is linked into the same program (`host_linux.c`, `vk.c`), and the host's own data, 525 KB, nearly
+  all of it tables that start as zeros, lay in the window after the game's. Nothing had run out in the runs
+  made so far; a battle that needs the last half megabyte would have, on Linux only.
+  * **The host's data out of the window** (`port/host_linux/host.ld`, new; `build.sh`; `pc_link.py`,
+    `link_script`). The host's two objects are made one with their data in sections of their own names, and the
+    program's link script puts those after the code at 0x13000000, where the code already is. The game never
+    hands host memory to DMA, as it cannot on Windows either, where the host is a DLL of its own.
+    Linux now: 27,780 KB for the US disc (the PS2: 27,716), Japan 28,124 (28,077), Europe
+    27,576 (27,512), France 27,520 (27,455), Germany 27,516 (27,450).
+  * **The check knows the release** (`port/src/ps2mem.c`, `heap_check`). It compared every release with the US
+    PS2's heap, so the European Windows images, which have more heap than their own PS2 programs leave (those
+    are larger: 27,512 KB for Europe), said "smaller than the PS2's" at every start. It compares with the
+    release's own figure and names both.
+  * Checked in the build VM, US: the opening (60.3 s, everything freed), the demo after it, a Musou battle by
+    script; no heap line in any log. The package made from it starts. The other four Linux programs: by
+    their layout (the VM has the US disc only). Windows: every release starts with no heap line.
+    Not checked: a real Linux machine or Steam Deck, as before.
+
 * *The opening frees what it allocates, 2026-11-30* (Daniel: the opening must be cleaned up properly, by the
   game's own code working as intended, not by something standing in for it). Since the night before, the heap
   itself had given back what the opening left (1.58 MB each time: the entry "The attract loop ran out of

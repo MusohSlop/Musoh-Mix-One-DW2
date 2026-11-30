@@ -631,9 +631,16 @@ def link_script(cc):
     s, code = cut(s, '  .init           :', '  PROVIDE (etext = .);')
     s, unwind = cut(s, '  .eh_frame_hdr   :', '  .exception_ranges   : ONLY_IF_RO')
     at = s.index('  . = DATA_SEGMENT_END (.);') + len('  . = DATA_SEGMENT_END (.);')
+    # The Linux program has its host linked in (port/host_linux/build.sh). The host's own data (half a megabyte,
+    # most of it tables that start as zeros) is nothing the game transfers or addresses: build.sh gathers it into
+    # sections of these names (host.ld) and they go here, after the code. Inside the window it took that much
+    # from the heap, which then was smaller than the PS2's. (No other link has such sections.)
+    host = ('  . = ALIGN(CONSTANT (MAXPAGESIZE));\n  .host_rodata    : { *(.host_rodata) }\n'
+            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n  .host_data      : { *(.host_data) }\n'
+            '  .host_bss       : { *(.host_bss) }\n')
     return (s[:at] + '\n  . = 0x%08x;\n  PROVIDE (__dw2_code_start = .);\n' % CODE_BASE + dynamic +
             '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + code + '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + unwind +
-            s[at:])
+            host + s[at:])
 
 
 def region_define(region):

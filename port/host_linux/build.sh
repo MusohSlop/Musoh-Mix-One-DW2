@@ -22,6 +22,10 @@ glslangValidator -V --quiet --vn gs_vert_spv -o "$OUT/obj/gs_vert.h" "$HERE/../h
 glslangValidator -V --quiet --vn gs_frag_spv -o "$OUT/obj/gs_frag.h" "$HERE/../host_windows/gs.frag"
 $CC $CFLAGS -c "$HERE/../host_windows/vk.c" -o "$OUT/obj/vk.o"
 $CC $CFLAGS -c "$HERE/host_linux.c" -o "$OUT/obj/host_linux.o"
+# The host's own data in sections of its own (host.ld), which the program's link script puts after the code,
+# outside the PS2 RAM window: in the window it is taken from the game's heap (half a megabyte, and the heap was
+# smaller than the PS2's by it).
+ld -m elf_i386 -r -T "$HERE/host.ld" "$OUT/obj/host_linux.o" "$OUT/obj/vk.o" -o "$OUT/obj/host.o"
 
 # The game brings pieces of a C library of its own: an allocator that hands out the PS2's 27 MB
 # (port/src/ps2mem.c), its own rand and float functions. They are the game's alone. But a program's functions are
@@ -30,7 +34,7 @@ $CC $CFLAGS -c "$HERE/host_linux.c" -o "$OUT/obj/host_linux.o"
 # nothing is exported (no -rdynamic), and what the linker would still export because a library of the link refers
 # to it is kept local (hide.map: every function here that libc, libm or libstdc++ also has, and the two operator
 # deletes host_linux.c defines).
-LINK_ARGS="@$LINK/objects.txt $OUT/obj/host_linux.o $OUT/obj/vk.o $LINK/aliases.ld -Wl,--as-needed /usr/lib32/libstdc++.so.6 -Wl,--no-as-needed -lm -ldl -lpthread
+LINK_ARGS="@$LINK/objects.txt $OUT/obj/host.o $LINK/aliases.ld -Wl,--as-needed /usr/lib32/libstdc++.so.6 -Wl,--no-as-needed -lm -ldl -lpthread
            -Wl,--no-warn-rwx-segments -Wl,-T,$LINK/pc.ld -Wl,-Ttext-segment=0x00200000 -Wl,--wrap=main"
 $CC -m32 -no-pie -o "$OUT/obj/probe" $LINK_ARGS
 nm --defined-only "$OUT/obj/probe" | awk '$2 ~ /^[TtWw]$/ {print $3}' | sort -u > "$OUT/obj/exe_fn.txt"

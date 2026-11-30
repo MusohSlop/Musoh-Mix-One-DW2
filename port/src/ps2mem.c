@@ -93,17 +93,22 @@ static int image_maps(unsigned int (*ranges)[3], int max)
     return count;
 }
 
-/* The US PS2 heap runs from _end (0x4ced54) to the 64 KB stack under 0x1ff0000: 27.07 MB. A smaller PC heap runs out
-   in the first battle (large static buffers in port/ belong in dw2_big_alloc). */
+/* The PS2 heap runs from the program's _end to the 64 KB stack under 0x1ff0000: 27.07 MB on the US disc, less on
+   the European ones, whose programs are larger. A PC heap smaller than the release's own runs out where the PS2
+   does not (large static buffers in port/ belong in dw2_big_alloc; the Linux host's data lies outside the
+   window, port/host_linux/host.ld). */
+#ifndef DW2_REGION
+#define DW2_REGION 1
+#endif
+int snprintf(char *out, unsigned int size, const char *format, ...);
 static void heap_check(void)
 {
-    if (heap_hi - heap_lo < 0x01b11000u) {
-        char line[16];
-        unsigned int kb = (heap_hi - heap_lo) / 1024, k = 0, d;
-        for (d = 100000; d; d /= 10)
-            if (kb / d || d == 1 || k) line[k++] = (char)('0' + (kb / d) % 10);
-        line[k] = 0;
-        dw2_log("the heap is smaller than the PS2's 27.07 MB (KB): ", line);
+    static const unsigned int ps2_end[5] = { 0x00474914u, 0x004ced54u, 0x00501cd4u, 0x00510214u, 0x00511654u };  /* jp us eu fr de */
+    unsigned int ps2 = 0x01fe0000u - ps2_end[DW2_REGION];
+    if (heap_hi - heap_lo < ps2) {
+        char line[64];
+        snprintf(line, sizeof line, "%u KB, the PS2's is %u KB", (heap_hi - heap_lo) / 1024, ps2 / 1024);
+        dw2_log("the heap is smaller than this release's on the PS2: ", line);
     }
 }
 
