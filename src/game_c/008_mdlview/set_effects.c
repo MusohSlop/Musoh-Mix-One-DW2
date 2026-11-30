@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* Effect dispatch draft with the original VU0 transform family restored. */
 #include "004_view.h"
 #include "region.h"
@@ -216,7 +217,8 @@ void set_effects(void) {
                         enable_rambu_camera = 1;
                     }
                     rambu_model = M2C_FIELD(var_s1, EffectModelInfo **, 8);
-                    if (rambu_model->kind == 0) {
+                    /* NO MUSOU PAUSE (0x20fbb8): the player's Musou starts as the computer's does */
+                    if (MOD_PICK(NO_MUSOU_PAUSE, rambu_model->kind == 0, 0)) {
                         if (SetViewOfRambu_Spot(&frame->pivot, &frame->rotation, enable_rambu_camera) != 0) {
                             gGameModeSet |= 0x400;
                         } else {

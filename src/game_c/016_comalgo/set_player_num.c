@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 typedef union {
     struct {
         unsigned short x, z, pad4, pad6, hp;
@@ -38,6 +39,9 @@ extern void *memcpy(void *, const void *, unsigned);
 extern void *memalign(int, int);
 extern void free(void *);
 
+/* PLAY AS: the three places that ask who was chosen in order to find or make the player's group (0x21d298,
+   0x21d35c, 0x21d41c) take the modification's character. */
+#define SELECTED_AS MOD_PICK(PLAY_AS, maindata.selected.character, MOD_VALUE(PLAY_AS))
 void set_player_num(void)
 {
     int found = 0, i, home;
@@ -74,7 +78,7 @@ void set_player_num(void)
                         found = 1;
                         break;
                     }
-                } else if (maindata.selected.character == g->fields.character
+                } else if (SELECTED_AS == g->fields.character
                            && g->fields.appearance != 4 && g->fields.appearance != 1) {
                     maindata.player = i;
                     found = 1;
@@ -92,7 +96,7 @@ void set_player_num(void)
                     found = 1;
                     break;
                 }
-            } else if (maindata.selected.character == g->fields.character
+            } else if (SELECTED_AS == g->fields.character
                        && g->fields.appearance != 4 && g->fields.appearance != 1) {
                 maindata.player = i;
                 found = 1;
@@ -106,7 +110,7 @@ void set_player_num(void)
              ? char_homeland[maindata.selected.character] : 3;
         /* The byte assignment maps homeland values 0 through 3 to slots 251 through 254. */
         maindata.player = home - 5;
-        group_def_data[maindata.side].groups[maindata.player].fields.character = maindata.selected.character;
+        group_def_data[maindata.side].groups[maindata.player].fields.character = SELECTED_AS;
     }
     g = &group_def_data[maindata.side].groups[maindata.player];
     g->fields.unit_count = maindata.controller * 2 + 3;

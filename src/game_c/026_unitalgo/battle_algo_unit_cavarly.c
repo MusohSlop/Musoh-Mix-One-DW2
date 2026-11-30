@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* unitalgo.c: battle_algo_unit_cavarly (mounted melee). Written from the asm; layout as battle_algo_unit_renkei.c. */
 #include "ee_macros.h"
 typedef unsigned char B;
@@ -119,7 +120,7 @@ void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *targe
     }
     if (check_obstacle_unit(u, obstacles, &target->position)) {
         if (u->kind != 2 && u->kind != 3) {
-            if (u->range < 3 || (u->special && u->weapon == 6)) u->control |= 0x14000;
+            if (u->range < 3 || (u->special && MOD_AI_TYPE(u->weapon) == 6)) u->control |= 0x14000;
             else u->control |= 0x4000;
         } else if (u->range < 2) u->control |= 0x14000;
         else u->control |= 0x4000;
@@ -134,13 +135,13 @@ void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *targe
         int special, allow;
         U mflags;
 
-        if (!u->special || u->weapon != 6) special = 0;
+        if (!u->special || MOD_AI_TYPE(u->weapon) != 6) special = 0;
         else special = 1;
         rotate_to_target_cavarly(u, &target->position);
         mflags = *target->motionFlags;
         allow = 1;
         if (mflags & 0x2000) allow = 0;
-        else if (u->weapon >= 4 && (mflags & 0x800)) allow = 0;
+        else if (MOD_AI_TYPE(u->weapon) >= 4 && (mflags & 0x800)) allow = 0;
         if (allow && !(u->flags & 1) && (available_flag[special][u->attack] & 0x200) && u->distance < 360000.0f) {
             u->flags |= 1;
             if (!(rand() & 1)) {

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
+#endif
 extern void change_player_attack(int, void *);
 extern void change_player_deffend(int, void *);
 extern void change_player_hp(int, void *);
@@ -13,6 +16,9 @@ extern struct { unsigned char prefix[0x12]; short arrows; unsigned char rest[0x1
 
 void ItemResultATK_UP(int amount, unsigned char *actor)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (MOD_ON(CPU_STATS)) return;   /* ENABLE CPU STATS (0x2874b4 ..): the item changes nobody's values */
+#endif
     if (!actor[0x17]) change_player_attack(amount, actor);
     else {
         int value = actor[0x1e] + amount;
@@ -22,6 +28,9 @@ void ItemResultATK_UP(int amount, unsigned char *actor)
 }
 void ItemResultDEF_UP(int amount, unsigned char *actor)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (MOD_ON(CPU_STATS)) return;   /* ENABLE CPU STATS (0x2874b4 ..): the item changes nobody's values */
+#endif
     if (!actor[0x17]) change_player_deffend(amount, actor);
     else {
         int value = actor[0x1f] + amount;
@@ -31,6 +40,9 @@ void ItemResultDEF_UP(int amount, unsigned char *actor)
 }
 void ItemResultMAX_UP(int amount, unsigned char *actor)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (MOD_ON(CPU_STATS)) return;   /* ENABLE CPU STATS (0x2874b4 ..): the item changes nobody's values */
+#endif
     if (!actor[0x17]) change_player_hp(amount, actor);
     else {
         int value = *(short *)(actor + 0x10) + amount;

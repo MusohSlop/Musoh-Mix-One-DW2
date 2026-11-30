@@ -1006,6 +1006,44 @@ attract demo battle. What came up on the way:
     end of each cursor sound; after the change none. 25 s of a battle with attacks: none. Not checked: by ear,
     a battle before the change, looped ambience across a key off.
 
+* *The Modifications, 2026-11-30* (Daniel: the cheats and mods of the cheat file `SLUS-20079_5B665C0B DW2.pnach`
+  selectable in a MODIFICATIONS option of the main option menu, native, in the option screen's own style,
+  assets and animations; no restart; for every release and in its language; a text file crediting them to
+  Michaelmusou). This replaces the two menus of section 10 (Gameplay Options and Cheats): one menu, five pages.
+  * **The menu.** OPTION has a row MODIFICATIONS before EXIT in every release (`pc_option_rows.h`: page 0 is
+    full, so its table is a nine-row copy, `pc_ost0`, and the option screen's own functions take a page's rows
+    by `OC_PAGE_PTR` and `OC_PAGE_ROWS`; with OPENING EDIT unlocked the menu has nine rows, seen). The screen
+    (`port/include/pc_mods_menu.h`) is built as RECORDS is: the title flies in, the rows are the game's text
+    windows (`KPuts`), the cursor, arrows, sounds and help line are the option screen's. A category line on top
+    (VISUALS, GAMEPLAY, DIFFICULTY, CPU FEATURES, EXTRAS; left/right or L1/R1), nine rows of a page at a time,
+    up and down scroll; left/right or confirm change a value, L2/R2 step ten in a list; cancel leaves and saves.
+  * **65 modifications**, every individual code of the file and the four selectors (weather: the six usable;
+    play as: the 226 characters by the game's own names; bodyguard model 39, weapon 24). The table of all of
+    them is `tools/pc_port/mods_table.py` (labels and help in English, French, German; Japanese in
+    `mods_jp.py`, every sign one the Japanese font has), which writes `pc_mods.h`, `pc_mods_text.h` and
+    `pc_mods_data.h`. The values are `dw2_mods[]` (`port/src/mods.c`), kept as `name=value` lines in
+    `modifications.ini` in the save folder; WIDESCREEN is the host's ASPECT RATIO setting.
+  * **How each works.** A code of the file is words written over the program in memory; here each is a
+    condition the game's own code asks at that place (`include/mods.h`: `MOD_ON`, `MOD_PICK`, `MOD_IF`,
+    `MOD_AI_TYPE`; on the PS2 they are the game's own expression), in the unit each release's link uses
+    (several functions are legacy units in some releases and wave units in others: both are edited). Every
+    edited unit matches the PS2 in five regions. Codes that write the game's data (the units drawn, the
+    officers' items, He Jin's meeting, the bodyguard table, the pad's L2 and R3, the arrow damage of Very Hard,
+    the movies' skip key, the far fog of Draw Distance) are held by `dw2_mods_tick` at every vertical blank,
+    as the PS2 cheat engine does, and the game's own values come back when one is switched off. Draw
+    Distance's own condition, a word of the heap that reads as it does while an event's controller runs, is
+    `TopOfEvContObj` here. One AI place, `battle_algo_unit_archer`, is in a unit whose source is not in the
+    repository: the PC compile's copy of it gets the change (`PC_SDK_PATCH`, `pc_syntax.py`).
+  * Seen: the menu and screen in the US, Japanese, French and German releases (texts, accents and umlauts,
+    full-width Japanese, cursor and arrows); a Free Mode battle with the visual modifications (draw distance,
+    field of view, camera, health bars, officers on the map), with the weather set to thunderstorm and to
+    rain, playing as a non-playable officer with No HUD and CPU stats, and a seven-minute battle with all but
+    five on at once, to its result screen; all five releases build for Windows and Linux with the same stubs
+    as before. Not checked: each modification's effect by eye one by one (the AI and difficulty ones above
+    all), against the cheat file on a PS2 or an emulator, the European and Japanese battles with them on.
+  * Open: section 10 said an active cheat keeps records and unlocks from being saved (decided 2026-11-27, for
+    the Cheats menu); this menu saves as the game always does.
+
 * *The opening at its pace and at any resolution, 2026-11-30* (Daniel: it must play at the intended speed, scale
   to any resolution, and show everything right; then look for what else is broken). The opening is 3,600 steps,
   one a vertical blank, as long as its music (60 s). It took 160 s on the GPU path and 205 s on the software GS,
@@ -1654,6 +1692,8 @@ one `PortConfig` struct and a conditional at the named site.
   compiler never sees.
 
 Every such edit is proved exact for all five regions before it merges, like any header change.
+
+**Done as one menu, 2026-11-30:** OPTION > MODIFICATIONS (Daniel: one "Modifications" option of the main option menu; see the entry "The Modifications, 2026-11-30" in section 4). What follows is the earlier plan.
 
 **Two in-game menus (Daniel, 2026-11-27).** Both sit in the game's own Options screen and in
 the pause menu, as new pages beside the original ones.

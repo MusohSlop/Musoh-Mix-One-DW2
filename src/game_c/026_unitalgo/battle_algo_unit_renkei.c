@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* unitalgo.c: battle_algo_unit_renkei (combo follow-up decision). Written from the asm; field names follow
    battle_algo_unit.c. */
 typedef unsigned char B;
@@ -43,7 +44,7 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
     int special, combo, allow, found, k, r, n;
     U flags;
 
-    if (!u->special || u->weapon != 6) special = 0;
+    if (!u->special || MOD_AI_TYPE(u->weapon) != 6) special = 0;
     else special = 1;
     combo = 0;
     if (u->kind != 4) {
@@ -55,12 +56,19 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
     flags = *target->motionFlags;
     allow = 1;
     if (flags & 0x2000) allow = 0;
-    else if (u->weapon >= 4 && (flags & 0x800)) allow = 0;
+    else if (MOD_IF(MOD_ON(AGGRESSIVE_AI) || MOD_ON(FULL_STRINGS) || MOD_ON(VERY_HARD), u->weapon, 3) >= 4
+             && (flags & 0x800)) allow = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* AI ALWAYS USES FULL MUSOU (0x2355cc, 0x235644): the cheat reads the target's state from elsewhere, and
+       tests more of the target than whether it is a plain soldier: neither holds the Musou back */
+    if (MOD_ON(FULL_MUSOU))
+        allow = 1;
+#endif
     if (allow) {
         if (u->motion->flags & 8) {
             if (u->kind != 4) {
                 if (u->distance <= 160000.0f) {
-                    if (target->special || target->weapon || !(*target->motionFlags & 0x800))
+                    if (MOD_PICK(FULL_MUSOU, target->special || target->weapon || !(*target->motionFlags & 0x800), 1))
                         u->control |= 0x1000;
                 }
             } else if (u->distance <= 2250000.0f)
@@ -72,7 +80,7 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
             if ((unsigned)((H)u->motionId - 128) < 3) {
                 combo = 1;
                 level = u->motionId - 127;
-                if ((unsigned)(u->motionId - 128) < 2 && u->weapon < target->weapon) follow = 1;
+                if ((unsigned)(u->motionId - 128) < 2 && MOD_AI_TYPE(u->weapon) < MOD_AI_TYPE(target->weapon)) follow = 1;
             } else if ((unsigned)((H)u->motionId - 144) < 3) {
                 combo = 1;
                 level = u->motionId - 143;

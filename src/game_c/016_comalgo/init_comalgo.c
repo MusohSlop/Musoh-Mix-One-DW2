@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #if DW2_PAL
 #define FR(n) ((n)*5/6)
@@ -74,7 +75,13 @@ void init_comalgo(void){
     if(!d->dest){d->dest=(g->from[0]<<4)|g->from[1];g->wait=1;}
     else if((d->dest>>4)==g->from[0]&&(d->dest&15)==g->from[1])g->wait=1;else g->wait=0;
     if(d->type!=3&&d->target==maindata.playerIndex)d->target=0;
-    if(!g->unit_count||d->appearance==1||d->appearance==2||d->appearance==4)g->inactive=1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* REVEAL HIDDEN UNITS (0x21f57c): the appearance is read as 0 */
+    if(!g->unit_count||(!MOD_ON(REVEAL_HIDDEN)&&(d->appearance==1||d->appearance==2||d->appearance==4)))
+#else
+    if(!g->unit_count||d->appearance==1||d->appearance==2||d->appearance==4)
+#endif
+     g->inactive=1;
     else if(field_wall_data[g->from[0]*2+1][g->from[1]*2+1]&4)g->inactive=1;else g->inactive=0;
    }
    if(d->leader==i){g->army=army;init_army_data(side,army,i);army++;}

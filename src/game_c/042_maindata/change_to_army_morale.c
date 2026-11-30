@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "042_maindata.h"
 
 void change_to_army_morale(int side, int index, int morale)
@@ -19,7 +20,8 @@ void change_to_army_morale(int side, int index, int morale)
                 army->morale = 1;
             }
             if (!side) {
-                if (leader != maindata.leader) {
+                /* CPU ONLY MESSAGES (0x2575ec): the player's own army reports its morale too */
+                if (MOD_PICK(CPU_MESSAGES, leader != maindata.leader, 1)) {
                     name = group->data->name;
                     level = army->morale / 100 - level;
                     if (level > 0)

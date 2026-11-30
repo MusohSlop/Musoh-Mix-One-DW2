@@ -42,6 +42,7 @@ void OCommandKageMake(int frame,struct Command639 *command){
  {
   extern int PcOptionRowPage(int);   /* port/include/pc_option_rows.h: the PC build's rows on the SOUND page */
   if(!gstatus.unlocked&&PcOptionRowPage(command->id)==3)height-=OC_ROW_PITCH;   /* they move up with DEFAULT and EXIT */
+  if(!gstatus.opening&&PcOptionRowPage(command->id)==0)height-=OC_ROW_PITCH;    /* MODIFICATIONS, below OPENING EDIT */
  }
 #endif
  OCommandMsgSetPos(frame,command->id+97,width-1,height-1,command->type);

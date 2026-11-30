@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #include "platform.h"
 #if DW2_REGION >= DW2_REGION_EU
@@ -64,7 +65,12 @@ void SetView(void)
 
     w = 320.0f;
     h = DW2_VIEW_H;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* WIDER FIELD OF VIEW (0x20263c, 0x202650): the tangent of the half angle is divided by 0.75 */
+    PROJECTION = (w / (tanf(view->fov * 3.1415927f / 180.0f * 0.5f) / MOD_PICK(FOV, 1.0f, 0.75f)));
+#else
     PROJECTION = (w / tanf(view->fov * 3.1415927f / 180.0f * 0.5f));
+#endif
     MAX_XZANG = ee_fabs_mask(atanf(42.666666666666664 / PROJECTION));
     MAX_YZANG = ee_fabs_mask(atanf(60.0 / PROJECTION));
     ee_unit_matrix(m1);

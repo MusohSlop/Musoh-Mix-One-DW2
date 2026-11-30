@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 
 #include "region.h"
 /* Europe (50 Hz): frame counts are x5/6. */
@@ -66,7 +67,7 @@ extern int fptosi(float), rand(void);
 
 static __inline__ int mounted(Unit *unit)
 {
-    if (!unit->index || unit->action != 6)
+    if (!unit->index || MOD_AI_TYPE(unit->action) != 6)
         return 0;
     return 1;
 }
@@ -97,15 +98,17 @@ int check_can_action(Unit *u)
             goto done;
     }
     can = 0;
-    if ((u->status->words.motion_flags & 0x800) && u->index && u->action == 6) {
+    if ((u->status->words.motion_flags & 0x800) && u->index && MOD_AI_TYPE(u->action) == 6) {
         u->timer = 0;
         u->flags &= 0x8c;
     }
     if ((u->status->all & 0x400800ULL) == 0x400800ULL) {
         int horse = mounted(u);
 
-        if (u->anger < 4 || u->hp <= 0 || !(available_flag[horse][u->weapon] & 0x100) ||
-            u->character >= 28 || fptosi(u->frame) / 8 != 1 || u->source_group >= 145 || u->source_unit >= 9)
+        /* AGGRESSIVE AI (0x233bd0 to 0x233ce8): the counter Musou needs no anger, is anyone's who has a
+           character, and comes the more often */
+        if (MOD_PICK(AGGRESSIVE_AI, u->anger < 4, 0) || u->hp <= 0 || !(available_flag[horse][u->weapon] & 0x100) ||
+            u->character >= MOD_PICK(AGGRESSIVE_AI, 28, 127) || fptosi(u->frame) / 8 != 1 || u->source_group >= 145 || u->source_unit >= 9)
             goto done;
         source = &unit_group[u->source_group].unit[u->source_unit];
         if ((source->status->words.motion_flags & 0x2000) && (source->motion < 128 || !(source->motion_info->flags & 8)))
@@ -114,7 +117,7 @@ int check_can_action(Unit *u)
             int chance = rand() % 100;
             int factor = u->max * 100;
 
-            if (chance < (u->anger - 3) * u->skill * factor / (u->hp * 54) && u->charge >= u->max) {
+            if (chance < (u->anger - MOD_PICK(AGGRESSIVE_AI, 3, -1)) * u->skill * factor / (u->hp * 54) && u->charge >= u->max) {
                 u->charge = u->max;
                 u->control |= 0x1004;
             }
@@ -164,7 +167,7 @@ int check_can_action(Unit *u)
             u->control |= 0x401;
     }
 done:
-    if ((u->motion == 54 || u->motion == 56) && u->action < 4) {
+    if ((u->motion == 54 || u->motion == 56) && MOD_AI_TYPE(u->action) < 4) {
         u->control |= 0x4000;
         u->flags |= 8;
     }

@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "026_unitalgo.h"
 
@@ -21,7 +22,7 @@ int check_obstacle_unit(Unit *unit, Units *group, float *target)
     float distance, limit, angle;
     float dx, dy, dz;
 
-    if (unit->index && unit->action == 6) {
+    if (unit->index && MOD_AI_TYPE(unit->action) == 6) {
         Unit *units;
         units = group->unit;
         dx = unit->pos[0] - target[0];

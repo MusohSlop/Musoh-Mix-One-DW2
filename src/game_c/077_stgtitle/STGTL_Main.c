@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "069_setprim.h"
 #include "region.h"
 
@@ -108,7 +109,8 @@ int STGTL_Main(int stage)
         }
         STGTL_MoveDraw(frame);
         frame++;
-        SetFeedBack(1, 232);
+        if (!MOD_ON(INTRO_BLUR_FIX))    /* FIX STAGE INTRO EFFECT (0x2c8668): no feedback blur */
+            SetFeedBack(1, 232);
         wait_vsync();
     }
     wait_vsync();

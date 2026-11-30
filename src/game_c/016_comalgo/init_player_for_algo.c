@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 typedef struct {
     unsigned short x, y;        /* 0x00 */
     char pad04[4];
@@ -28,10 +29,12 @@ void init_player_for_algo(unsigned char *out)
     float pos[2];
     pos[0] = (group_def_data + maindata.player)->x * 100.0f;
     pos[1] = (group_def_data + maindata.player)->y * 100.0f;
-    (group_def_data + maindata.player)->kind = maindata.kind;
-    (group_def_data + maindata.player)->type = maindata.type;
-    (group_def_data + maindata.player)->power = maindata.power;
-    (group_def_data + maindata.player)->flag = 0;
+    /* (CPU STATS: 0x21d114, 0x21d130, 0x21d140, the player's own values are not stored over the officer's;
+       CPU GUARDS: 0x21d14c) */
+    if (!MOD_ON(CPU_STATS)) (group_def_data + maindata.player)->kind = maindata.kind;
+    if (!MOD_ON(CPU_STATS)) (group_def_data + maindata.player)->type = maindata.type;
+    if (!MOD_ON(CPU_STATS)) (group_def_data + maindata.player)->power = maindata.power;
+    if (!MOD_ON(CPU_GUARDS)) (group_def_data + maindata.player)->flag = 0;
     (group_def_data + maindata.player)->state = 0;
     out[0] = (int)pos[0] / 5000;
     out[1] = (int)pos[1] / 5000;

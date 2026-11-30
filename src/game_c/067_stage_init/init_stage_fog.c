@@ -25,4 +25,11 @@ void init_stage_fog(void)
     } else if (maindata.scenario == 4 || maindata.scenario == 6 || maindata.scenario == 7 || maindata.scenario == 2) {
         Fog_inf.near_z = 2500.0f;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* DRAW DISTANCE (0x2bbcc0, 0x2bbcc4, 0x2bbce0, 0x2bbd10): the stage's own fog range is not stored, the
+           far one stays (port/src/mods.c keeps what the game meant, for when the modification is switched off) */
+        extern void dw2_mod_fog_game(float *near_far);
+        dw2_mod_fog_game(&Fog_inf.near_z);
+    }
+#endif
 }

@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "026_unitalgo.h"
 
@@ -73,7 +74,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
            product + unit_group)), which the pointer form expands the other way round. */
         t0 = (Unit *)(u->target * sizeof(Unit) + (int)(ei * sizeof(Units) + (int)unit_group));
         if (u->kind != 2 && u->kind != 3) {
-            if (u->attack < 3 || (u->index && u->action == 6)) u->order |= 0x14000;
+            if (u->attack < 3 || (u->index && MOD_AI_TYPE(u->action) == 6)) u->order |= 0x14000;
             else u->order |= 0x4000;
         } else if (u->attack < 2) {
             u->order |= 0x14000;

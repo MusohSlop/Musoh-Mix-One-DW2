@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #if DW2_PAL
 #define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
@@ -31,7 +32,7 @@ void check_game_end(void) {
   if(maindata.mode==3||maindata.mode==4) {if(!maindata.difficulty)ending=1;}
   set_situation_data_priority(ending+0x109,1,0,0.0f,0.0f);
   algo_buff.ended=2;
- } else if(maindata.time>FR(359999)) {
+ } else if(MOD_PICK(INF_TIME,maindata.time>FR(359999),0)) {   /* INFINITE TIME LIMIT (0x2772a4): no end by the clock */
   set_situation_minimap(0,0);scenario_game_over();algo_buff.ended=4;
  }
 }

@@ -79,6 +79,16 @@ Keyboard:
   F11 or Alt+Enter   full screen      F12         screenshot
 
 
+MODIFICATIONS
+-------------
+OPTION > MODIFICATIONS in the game's own menu turns on and off the cheats and
+modifications made by Michaelmusou (see "MODIFICATIONS CREDITS.txt"): visuals,
+gameplay, difficulty, the computer's features for the player, the weather, playing
+as any character and the bodyguards. L1/R1 change the page, the help line says what
+each one does. Everything is off unless you turn it on; no restart is needed.
+The choices are kept in the save folder, in modifications.ini.
+
+
 WHERE THINGS ARE KEPT
 ---------------------
   dw2.ini        the settings

@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* US-only (SLUS_200.79 0x20e098): the Japanese build has no GameLoopSave. Called at the top of each GameLoop frame;
    while the continue (save) prompt runs it keeps the stage drawn and the pad/sound/mode bookkeeping going. */
 #include "region.h"
@@ -39,14 +40,16 @@ void GameLoopSave(void)
         DrawArrow();
         draw_stage_transparent();
         draw_List_control(*(int *)0x70003ffc);
-        draw_minimap();
+        if (!MOD_ON(NO_HUD))    /* NO HUD (GameLoop) */
+            draw_minimap();
         DMES_MoveDrawFont();
         if (control_cont_proc())
             gGameMode &= ~1;
         MKNJ_DrawName();
         EINF_DrawBan();
         IMES_DrawInfo();
-        draw_mainsprt();
+        if (!MOD_ON(NO_HUD))
+            draw_mainsprt();
         KPutsVifTrans();
         msSePointEnv();
         kSndWrapFlush(0);

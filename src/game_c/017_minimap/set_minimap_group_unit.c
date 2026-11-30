@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "017_minimap.h"
 /* minimap.c: set_minimap_group_unit - the player's group arrow and the group markers of both sides. */
 
@@ -130,7 +131,8 @@ void set_minimap_group_unit(float *pos, float *scale)
                     marker->xyz1.z = 0xffff;
                 }
                 info = g->info;
-                if (info->leader[16] == 1) {
+                /* SHOW OFFICERS ON MINIMAP (0x22451c): the bright mark for every leader of the kinds under 5 */
+                if (MOD_PICK(MINIMAP_OFFICERS, info->leader[16] == 1, info->leader[16] < 5)) {
                     if (info->side == 0) {
                         c[0] = 64; c[1] = 64; c[2] = 128;
                         c[3] = (mm_data.alpha << 7) / 30;

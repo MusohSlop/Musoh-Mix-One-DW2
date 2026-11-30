@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* set_damage0: apply one attack hit of unit u on unit v (damage, reaction motion, knock-back).
    wave6/big5d: first draft from m2c, layouts from kill_unit (026) and the 028 Motion block.
    big5f: damage/rate are separate addressable scalars and stagger a register local (reload spills it to 24(sp)). */
@@ -133,11 +134,12 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
     }
     if (!u->type && u->side != v->side) set_player_target(v);
     dead = 0;
-    if (!(atk->flags & 0x8000) && (*vm->state & 0x10) && back && damage <= 80) {
+    /* NO GUARD BREAKING (0x23ef0c, 0x23ef30): a guard holds whatever the damage, with the light guard's motion */
+    if (!(atk->flags & 0x8000) && (*vm->state & 0x10) && back && MOD_PICK(NO_GUARD_BREAK, damage <= 80, 1)) {
         guard = 1;
         anim = 96;
         if (!(*vm->state & 0x8000000)) {
-            anim = damage <= 40 ? 16 : 49;
+            anim = MOD_PICK(NO_GUARD_BREAK, damage <= 40, 1) ? 16 : 49;
             vm->velocity = PV(atk->guardvel);
             vm->dir = angle;
         }
@@ -176,7 +178,10 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
             anim = atk->anim2;
             if (atk->flags & 0x800) {
                 vm->velocity = vm->velocity / 10.0f;
-                vm->height = !u->type ? PH(7.0f) : PH(2.0f);
+                /* PLAYER JUGGLE, CPU JUGGLE (0x23f164, 0x23f160): everyone launches as the player does, or as
+                   the computer's units do */
+                vm->height = MOD_IF(MOD_ON(PLAYER_JUGGLE) || MOD_ON(CPU_JUGGLE), !u->type, MOD_ON(PLAYER_JUGGLE))
+                             ? PH(7.0f) : PH(2.0f);
             } else if ((unsigned)(atk->anim - 25) < 2) {
                 vm->height = vm->height - PH(20.0f);
                 vm->velocity = PV(16.0f);
@@ -270,7 +275,8 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         float t = angle - um->angle;
         WRAP_ANGLE(a, t);
         dist = ee_vu0_dist2d(vm->pos, um->pos);
-        if (dist < um->nearest && a >= -0.7853982f && a <= 0.7853982f) {
+        /* NO TURN LOCK (0x23f604): the attacker does not keep facing the nearest one it has hit */
+        if (MOD_PICK(NO_TURNLOCK, dist < um->nearest, 0) && a >= -0.7853982f && a <= 0.7853982f) {
             um->nearest = dist;
             um->nearestdir = angle;
         }
@@ -290,5 +296,16 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
             vm->speed = len / (s + len);
         }
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* HIT SPARKS FOR EVERYONE (set_damage_effects, 0x23e864 and 0x23e89c): the target counts as the player's
+           where the effect is chosen, so the full spark is made; the two light effects ask this while it runs
+           (effect_hit_light, effect_gurd_light) */
+        extern int dw2_mod_sparks;
+        dw2_mod_sparks = MOD_ON(CPU_HIT_SPARKS);
+        set_damage_effects(u, v, atk, guard, stagger);
+        dw2_mod_sparks = 0;
+    }
+#else
     set_damage_effects(u, v, atk, guard, stagger);
+#endif
 }

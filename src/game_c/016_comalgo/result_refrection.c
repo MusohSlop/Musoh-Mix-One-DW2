@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 struct Def469 {unsigned char p0[6],linked,p7;unsigned short hp;unsigned char leader,p11[4],parent,rank,p17,character,behavior,p20[6];unsigned short value;unsigned char p28[4];};
 struct Unit469 {float pos[2],prev[2],target[2];unsigned char pad0[6],from[2],pad1[2],dest[2],pad2[2],units,bit;unsigned short timer;short hp,current,max;unsigned char team,moveMask,wait,killer,pad3,mode,flags,unknown,targetUnit,dead,pad4,kills;unsigned short timer2,totalKills;int score;unsigned char pad5[8];struct Def469*definition;};
 struct Cell469 {unsigned char departures[2],arrivals[2],pad[4],groups[2],units[2];int mask;};
@@ -20,7 +21,7 @@ static __inline__ void HandleParentLoss(struct Unit469*p){
 void result_refrection(struct Unit469*p)
 {
  if(p->dead)return;
- HandleParentLoss(p);
+ if(!MOD_ON(OFFICERS_STAY))HandleParentLoss(p);   /* (0x220b34: the leader's loss is not looked at) */
  if(p->mode<145){result_refrection_unit(p);return;}
  if(((p->definition->rank==1&&p->team==1)||p->units>=2)&&p->max<=0)p->max=1;
  if(!(gGameMode&0x3e0)&&p->moveMask==4){p->hp=0;p->killer=255;p->max=0;}

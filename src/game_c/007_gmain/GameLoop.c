@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* GameLoop (0x20dfa0). Self-contained declarations; TODO move into include/007_gmain.h. */
 #include "ee_macros.h"
 #include "region.h"
@@ -86,7 +87,7 @@ int GameLoop(void)
    set_minimap();MoveArrow();horse_action();MobjListCont();set_List_control(Frame());CheckDispUnit();calc_unit_matrix();SetView();every_stage_anim_renew();
    if(fade_set_time()){
     if(g_EventGetFadeFlag())g_EventSetFadeFlag(0);
-    else if(!g_EventGetEndFlag()&&g_EventGetCancelFlag()&&(pad_tr&8)){
+    else if(!g_EventGetEndFlag()&&g_EventGetCancelFlag()&&(pad_tr&MOD_PICK(SKIP_WITH_X,8,0x4008))){   /* SKIP WITH X (0x20e810) */
      g_EventSetEndFlag(1);if(!(gGameMode&8))fade_start(40,0,1);g_EventSaveFadeType(0);g_EventSetFadeFlag(1);
     }
    }
@@ -94,9 +95,11 @@ int GameLoop(void)
   GetViewPos((Quad*)view);draw_stage((Quad*)view);draw_farscene();if(!(gGameMode&2))DrawItem();disp_shadows();disp_unit();DrawArrow();draw_stage_transparent();
   if(gGameMode&0x1400){int f=Frame();fade_set_alpha_fixed(&gVif1Packet[f],f,48);}
   {int *fp=(int*)0x70003ffc;
-  draw_List_control(*fp);draw_minimap();DMES_MoveDrawFont();
+  /* NO HUD (0x2c3234: the cheat points the morale gauge's packet into the player gauge's, and the pictures of
+     the battle screen are lost with it): the map and the gauges, counts and clock are not drawn */
+  draw_List_control(*fp);if(!MOD_ON(NO_HUD))draw_minimap();DMES_MoveDrawFont();
   if((gGameMode&0x12)!=2){
-   MKNJ_DrawName();EINF_DrawBan();IMES_DrawInfo();draw_mainsprt();KPutsVifTrans();
+   MKNJ_DrawName();EINF_DrawBan();IMES_DrawInfo();if(!MOD_ON(NO_HUD))draw_mainsprt();KPutsVifTrans();
    if(gGameMode&0x10){int f=*fp;fade_set_alpha(&gVif1Packet[f],f);}else if(gGameMode&0xe0){if(gGameMode&8){int f=*fp;fade_set_alpha(&gVif1Packet[f],f);}else SMES_DrawMess();}
   }else{
    int f=*fp;g_EventSetCinemaScope(&gVif1Packet[f],f);

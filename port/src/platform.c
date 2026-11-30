@@ -334,6 +334,10 @@ static void vblank_tick(int sig)
     dw2_fpu_trap_game();
     vblank_count++;
     poke();
+    {
+        extern void dw2_mods_tick(void);        /* port/src/mods.c: the Modifications that are table contents */
+        dw2_mods_tick();
+    }
     if (!field_epoch)
         field_epoch = now_us() + 1400;          /* FIELD changes at the end of vertical blank, 1.4 ms after a tick */
     dw2_field_update();

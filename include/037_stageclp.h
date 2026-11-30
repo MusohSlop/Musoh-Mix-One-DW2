@@ -141,11 +141,19 @@ extern int dw2_pc_wide(void);   /* port/src/services.c: columns a wide picture h
 /* Inline copy of the exact calc_wview_clip_corner (inlined into stage_clip_and_draw; the
    out-of-line copy is emitted after it, as for the other inline helpers of this file).
    Native division: built with 2.9-ee-990721-divnop, which prints the nop;nop prefix. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "mods.h"
+#endif
 static __inline__ void stage_calc_wview_clip_corner(VuMatrix out)
 {
     VuVector corner;
     VuMatrix m;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* DRAW DISTANCE, WIDER FIELD OF VIEW (0x253d24): the stage is kept for the whole angle of view, not half */
+    float half = GetViewFov() * ((MOD_ON(DRAW_DISTANCE) || MOD_ON(FOV)) ? 1.0f : 0.5f);
+#else
     float half = GetViewFov() * 0.5f;
+#endif
     float z = Far_plus + 5000.0f;
 #if DW2_PLATFORM == DW2_PLATFORM_PC
     /* PC: a wide picture (16:9, 21:9) shows more of the stage at the sides (004_view/SetView.c) */

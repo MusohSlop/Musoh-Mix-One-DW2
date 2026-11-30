@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* calc_unit_matrix: per-frame unit motion, coordinate matrices, wall collision and ground height.
    Loop 4 counts up in the source: loop.c reverses it and leaves a dead final value for i after the last loop, so
    the function ends in a leaf block and haifa's find_rgns schedules every block on its own (no interblock motion). */
@@ -181,7 +182,8 @@ void calc_unit_matrix(void)
             m = d->motion;
             if (m->horse) continue;
             if (i < 28) {
-                flag = d->info->type ? 1 : 2;
+                /* WALK THROUGH GATES (0x2118d4): the player's own walls are not asked for, as for anyone else */
+                flag = MOD_PICK(WALK_GATES, d->info->type, 1) ? 1 : 2;
                 ee_copy16(from, m->pos);
                 ee_copy16(to, m->prev);
                 if (*m->flags & 0x400) {
@@ -211,7 +213,9 @@ void calc_unit_matrix(void)
             } else {
                 int f = 4;
                 CuInfo *rider = d->info->rider;
-                if (rider && !rider->type) f = 6;
+                /* RIDE ANYWHERE (0x211a80): the cheat leaves the rider's address as the flags, a unit of the
+                   heap in steps of 16 bytes, so neither the player's walls nor the horses' are asked for */
+                if (rider && !rider->type) f = MOD_PICK(RIDE_ANYWHERE, 6, 0);
                 c = d->coords;
                 a = c[12].workm[CU_FRAME];
                 from[0] = (m->pos[0] + a[3][0]) * 0.5f;

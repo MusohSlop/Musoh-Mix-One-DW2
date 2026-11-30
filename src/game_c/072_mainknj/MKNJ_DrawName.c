@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* mainknj.c: MKNJ_DrawName. */
 #include "ee_macros.h"
 #include "region.h"
@@ -316,7 +317,8 @@ void MKNJ_DrawName(void)
                 m->v[3].rgbaq = GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1);
             }
         }
-        if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
+        /* SHOW ALLIED TROOP HEALTH BARS (0x2c50d4): the bars are drawn for everyone, whatever Name/Life says */
+        if (MOD_PICK(ALLY_HEALTHBARS, !MKNJ_NameDisp || (info->kind >= 200 && !info->color), 0)) {
             int j;
 
             for (j = 0; j < 4; j++) {
@@ -378,6 +380,23 @@ void MKNJ_DrawName(void)
             tx = tex0[info->color]; ic->tex0 = tx;
             ic->rgbaq = rgba;
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (MOD_ON(HEALTHBARS)) {
+            /* CUSTOM HEALTH BARS (0x2c5134, 0x2c518c, 0x2c51c8): the cheat leaves the frame's three pieces
+               unwritten or of no width; only the bar of the life itself is drawn */
+            int k;
+
+            for (k = 0; k < 3; k++) {
+                MknjIcon *e = &pkt->icon[k];
+                e->xyz0.x = 0;
+                e->xyz0.y = 0;
+                e->xyz0.z = 0;
+                e->xyz1.x = 0;
+                e->xyz1.y = 0;
+                e->xyz1.z = 0;
+            }
+        }
+#endif
         sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
                      sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
     }
@@ -530,7 +549,8 @@ void MKNJ_DrawName(void)
                 ns->v[3].rgbaq = GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1);
             }
         }
-        if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
+        /* SHOW ALLIED TROOP HEALTH BARS (0x2c50d4): the bars are drawn for everyone, whatever Name/Life says */
+        if (MOD_PICK(ALLY_HEALTHBARS, !MKNJ_NameDisp || (info->kind >= 200 && !info->color), 0)) {
             int j;
 
             for (j = 0; j < 4; j++) {
@@ -591,6 +611,23 @@ void MKNJ_DrawName(void)
             tx = tex0[info->color]; ic->tex0 = tx;
             ic->rgbaq = rgba;
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (MOD_ON(HEALTHBARS)) {
+            /* CUSTOM HEALTH BARS (0x2c5134, 0x2c518c, 0x2c51c8): the cheat leaves the frame's three pieces
+               unwritten or of no width; only the bar of the life itself is drawn */
+            int k;
+
+            for (k = 0; k < 3; k++) {
+                MknjIcon *e = &pkt->icon[k];
+                e->xyz0.x = 0;
+                e->xyz0.y = 0;
+                e->xyz0.z = 0;
+                e->xyz1.x = 0;
+                e->xyz1.y = 0;
+                e->xyz1.z = 0;
+            }
+        }
+#endif
         sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
                      sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
     }

@@ -2298,6 +2298,15 @@ static void frame_out(int done_fbp, int to_file)
         if (flip < 0) flip = getenv("DW2_FIELDFLIP") != 0;
         parity = fb_half[(fbp >> 5) & 511] ^ flip;
         plog_parity = parity;
+        {   /* a parity that has had no field for a while is not woven in: the game draws both fields alike
+               (the Modifications' NO INTERLACING), and the last odd one would stand in every second line */
+            static int age[2];
+            age[parity] = 0;
+            if (age[!parity] < 1000)
+                age[!parity]++;
+            if (age[!parity] > 8)
+                have[!parity][0] = have[!parity][1] = 0;
+        }
         if (traced < 12 && getenv("DW2_TRACE")) {
             char tl[64];
             snprintf(tl, sizeof tl, "fbp %x parity %d", fbp, parity);

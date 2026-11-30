@@ -1,6 +1,12 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "022_object.h"
 #include "region.h"
 #include "platform.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* the pad's work data (013_padfunc): at 0x10a the count of frames L1 has been held */
+extern unsigned char g_aPadWorkData[];
+#define L1_CENTRES (MOD_ON(L1_CAMERA) && (unsigned char)(g_aPadWorkData[0x10a] - 1) < 15)
+#endif
 #if DW2_PLATFORM == DW2_PLATFORM_PC
 /* port/src/camera.c: the right stick turns the view about the player, and lifts what the view aims at when it
    looks up further than the camera can come down */
@@ -71,6 +77,13 @@ void set_camera_player(Player *p)
             && (p->actor->action->flags & 1)) {
             target.f[0] = p->actor->aim.f[0];
             target.f[2] = p->actor->aim.f[2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* L1 CAMERA CENTRE WHILE FIGHTING (0x22e74c, 0x22e7e4): for the first quarter second L1 is held, the
+               view swings behind the player as it does when he stands */
+            if (L1_CENTRES)
+                ShiftOfView_Target(&target, &p->actor->rot);
+            else
+#endif
             ChargeOfView_Target(&target, &p->actor->rot);
             return;
         }
@@ -97,7 +110,10 @@ void set_camera_player(Player *p)
                 ChaseOfView_Target_h(&aim, &c->rot);
             } else {
                 dw2_pc_camera_aim(target.f);
-                ChaseOfView_Target(&target, &c->rot);
+                if (L1_CENTRES)
+                    ShiftOfView_Target(&target, &c->rot);
+                else
+                    ChaseOfView_Target(&target, &c->rot);
             }
 #else
             if (c->mount)

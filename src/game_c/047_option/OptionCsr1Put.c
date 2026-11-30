@@ -11,6 +11,12 @@ typedef struct OptionMenu {
     OptionCommand title;
     OptionCommand rows[8][8];
 } OptionMenu;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+typedef struct OptionMenuPc { OptionCommand title; OptionCommand rows[9][8]; } OptionMenuPc;   /* (047_option.h, OC_PAGE_PTR) */
+#define OptionMenuView OptionMenuPc
+#else
+#define OptionMenuView OptionMenu
+#endif
 
 typedef struct OptionAnimation {
     int active, type, data[8];
@@ -78,7 +84,11 @@ void OptionCsr1Put(int frame, int enabled)
     ocp->lists[3].flags = enabled;
     if (!enabled)
         return;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    id = OC_PAGE_PTR(OptionMenuView, ocp->menu)->rows[ocp->selected][0].id;
+#else
     id = ost[ocp->menu].rows[ocp->selected][0].id;
+#endif
 #if DW2_PLATFORM == DW2_PLATFORM_PC
     if (id == 76)   /* the PC build's rows have texts after the table's end mark (pc_option_rows.h) */
 #else
@@ -108,3 +118,26 @@ void OptionCsr1Put(int frame, int enabled)
     sprite->vertex[3].x = px << 4;
     sprite->vertex[3].y = py << 4;
 }
+
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* PC: the same cursor at a place of the caller's (the rows of the MODIFICATIONS screen are text windows, not rows
+   of the table: port/include/pc_mods_menu.h). x and y are where a row's text begins. */
+void PcOptionCsr1At(int frame, int enabled, int x, int y)
+{
+    OptionSprite *sprite;
+    int k;
+    static const unsigned char corner[4][2] = { { 0, 0 }, { 1, 1 }, { 0, 1 }, { 2, 2 } };
+
+    ocp->lists[3].flags = enabled;
+    if (!enabled)
+        return;
+    sprite = &ocp->packets[frame][3].sprite;
+    for (k = 0; k < 4; k++) {
+        int cx = corner[k][0] == 0 ? oid[3].x0 : corner[k][0] == 1 ? oid[3].x1 : oid[3].x2;
+        int cy = corner[k][1] == 0 ? oid[3].y0 : corner[k][1] == 1 ? oid[3].y1 : oid[3].y2;
+        sprite->vertex[k].z = 0;
+        sprite->vertex[k].x = (gScreenX + cx + x - 28) << 4;       /* (as OptionCsr23FreePut places the arrows) */
+        sprite->vertex[k].y = (gScreenY + cy / gResV_div + y / gResV_div) << 4;
+    }
+}
+#endif

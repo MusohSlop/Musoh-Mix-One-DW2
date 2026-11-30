@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* Model packet draft; ambient vectors use the original shared VU0 family. */
 #include "ee_macros.h"
 #include "230_libvifpk.h"
@@ -91,7 +92,8 @@ void draw_model_vu1(void *arg0) {
     }
     temp_s6 = &gVif1Packet[*(s32 *)0x70003FFC];
     GetAmbient(sp);
-    if (M2C_FIELD(arg0, s32 *, 0x21D8) != 0) {
+    /* NO ITEM GLOW (0x20f158): the colours of the attack, defence and Musou items are left out */
+    if (MOD_PICK(NO_ITEM_GLOW, M2C_FIELD(arg0, s32 *, 0x21D8) != 0, 1)) {
         goto block_40;
     }
     temp_a0 = M2C_FIELD(arg0, void **, 8);

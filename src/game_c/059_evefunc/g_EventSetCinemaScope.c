@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_EU
 #define CINE_Y_SHIFT 0x140 /* PAL: bars 20 lines further out */
@@ -61,5 +62,11 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
             lower->z0 = 0xffff;
         }
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* NO BLACK BARS IN EVENTS (0x2a1cf8: the cheat holds the bars' count at its start, a line or two of bar):
+       the bars are counted as always and not drawn */
+    if (MOD_ON(NO_BLACK_BARS))
+        return;
+#endif
     sceVif1PkRef(packet, &_sCineData[index], sizeof(CineData) / sizeof(u128), 0, 0, 0);
 }

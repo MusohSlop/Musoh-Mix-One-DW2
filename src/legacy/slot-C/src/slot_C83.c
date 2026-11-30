@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
+#endif
 typedef struct Event83 {unsigned char side,group,event;} Event83;
 typedef struct EventSet83 {unsigned char pad[0x82],start[2],count[2];Event83 entry[2][20];} EventSet83;
 typedef struct Group83 {unsigned char pad[0x33],leader,other,unit,tail[0x1a];} Group83;
@@ -19,14 +22,22 @@ void scenario_meet_dead(void)
    if(algo_buff.events->entry[maindata.side][i].event==0) {
     if(group->unit<145&&group->leader==maindata.leader) {
      algo_buff.opened[state]=1;
-     set_situation_minimap(0,0);
-     start_event(algo_buff.events->entry[maindata.side][i].event,group,16);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* NO MEET/DEFEAT EVENTS (0x268210): the event is marked as shown and not started */
+ if(!MOD_ON(NO_MEET_EVENTS))
+#endif
+     {set_situation_minimap(0,0);
+     start_event(algo_buff.events->entry[maindata.side][i].event,group,16);}
     }
    } else if(check_dead_for_leader_down(group)) {
     algo_buff.opened[state]=1;
     if(check_leader_killed_player(group)) {
-     set_situation_minimap(0,0);
-     start_event(algo_buff.events->entry[maindata.side][i].event,group,16);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* NO MEET/DEFEAT EVENTS (0x268210): the event is marked as shown and not started */
+ if(!MOD_ON(NO_MEET_EVENTS))
+#endif
+     {set_situation_minimap(0,0);
+     start_event(algo_buff.events->entry[maindata.side][i].event,group,16);}
     }
    }
   }

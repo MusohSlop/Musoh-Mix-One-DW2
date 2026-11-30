@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #if DW2_PAL
 #define FR(n) ((n)*5/6)
@@ -20,16 +21,16 @@ static __inline__ int OwnsWall(struct Point *point,unsigned mask){return field_w
 void group_resurrection(struct Group *group){
  struct Point spawn;
  struct Definition *definition;
- if(maindata.reserve[group->team]<=0)return;
+ if(!MOD_ON(GATES_FOREVER)&&maindata.reserve[group->team]<=0)return;   /* (0x21b384: the count is not asked) */
  definition=group->definition;
  if(!definition->units)return;
- if(definition->kind!=6)return;
+ if(MOD_PICK(ALL_RESURRECT,definition->kind,6)!=6)return;               /* (0x21b3b0) */
  if(group_info[group->team][definition->parent].dead)return;
  if(definition->behavior==4)return;
  if(definition->behavior==2)return;
  if(definition->behavior==1)return;
  spawn.x=definition->spawn>>4;spawn.z=definition->spawn&15;
- if(!OwnsWall(&spawn,!group->team?16:32))return;
+ if(!MOD_ON(GATES_FOREVER)&&!OwnsWall(&spawn,!group->team?16:32))return;   /* (0x21b468: whoever holds the gate) */
  if(check_field_over_unit(group,&spawn,0))return;
  if(check_field_over_unit(group,&spawn,1))return;
  get_opposite_player_base_point(group,&spawn);

@@ -19,7 +19,15 @@ void OptionAdviceOnOff(int frame, int enabled, u32 tip)
             if (KPutsLoopChk() && OC(int, OC_PAGE) == OC(int, OC_PREV_PAGE) && OC(int, OC_TIP) == OC(int, OC_PREV_TIP))
                 return;
             OptionAdviceStandard();
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+            {   /* (the main menu's ninth row has no place in the table of help lines) */
+                extern char *PcOptionAdvice(int page, int tip);
+                char *text = PcOptionAdvice(OC(int, OC_PAGE), OC(int, OC_TIP));
+                KPutsLoop(text ? text : advice_msg[OC(int, OC_PAGE)][OC(int, OC_TIP)]);
+            }
+#else
             KPutsLoop(advice_msg[OC(int, OC_PAGE)][OC(int, OC_TIP)]);
+#endif
             OC(int, OC_PREV_PAGE) = OC(int, OC_PAGE);
             OC(int, OC_PREV_TIP) = OC(int, OC_TIP);
         } else {

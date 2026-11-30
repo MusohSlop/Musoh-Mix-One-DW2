@@ -33,6 +33,12 @@ typedef struct OptionMenu {
     OptionCommand title;
     OptionRow rows[MENU_ROW_COUNT];
 } OptionMenu;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+typedef struct OptionMenuPc { OptionCommand title; OptionRow rows[9]; } OptionMenuPc;   /* (047_option.h, OC_PAGE_PTR) */
+#define OptionMenuView OptionMenuPc
+#else
+#define OptionMenuView OptionMenu
+#endif
 
 typedef struct OptionAnimation {
     int active, type, data[8];
@@ -112,16 +118,16 @@ static __inline__ void ClearMessages(void)
 
 void OptionSetAnimeCommandFade(int frame, int type, int menu, int selected_message)
 {
-    OptionMenu *data;
+    OptionMenuView *data;
     OptionCommand *command;
     unsigned int row, item;
     unsigned int selection;
     OptionCommand *cmd;
     if (menu >= MENU_COUNT)
         return;
-    data = &ost[menu];
+    data = OC_PAGE_PTR(OptionMenuView, menu);
     OCommandMsgSetAnime(frame, data->title.id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
-    for (row = 0; row < MENU_ROW_COUNT && (command = &data->rows[row].label)->id != END_COMMAND; row++) {
+    for (row = 0; row < OC_PAGE_ROWS(menu) && (command = &data->rows[row].label)->id != END_COMMAND; row++) {
         OCommandMsgSetAnime(frame, command->id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
         selection = Selected(menu, row, command);
         for (item = 0; item < ROW_OPTION_COUNT;) {

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
+#endif
 extern int gGameMode;
 extern struct {unsigned char pad[13],ended;unsigned char tail[66];} algo_buff;
 struct Main57 {unsigned char pad[0x1e94];int death_time;unsigned char gap0[0x1fa0];unsigned char leader;unsigned char gap1[0x2b];int time;unsigned char gap2[0x29];unsigned char mode;unsigned char gap3[6];int difficulty;unsigned char tail[4];};
@@ -25,7 +28,14 @@ void check_game_end(void) {
   if(maindata.mode==3||maindata.mode==4) {if(!maindata.difficulty)ending=1;}
   set_situation_data_priority(ending+0x109,1,0,0.0f,0.0f);
   algo_buff.ended=2;
- } else if(maindata.time>359999) {
+ }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* INFINITE TIME LIMIT (0x2772a4): no end by the clock */
+ else if(MOD_PICK(INF_TIME,maindata.time>359999,0)) {
+#else
+ else if(maindata.time>359999) {
+#endif
+
   set_situation_minimap(0,0);scenario_game_over();algo_buff.ended=4;
  }
 }

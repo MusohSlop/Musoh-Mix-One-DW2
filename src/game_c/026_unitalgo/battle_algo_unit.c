@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "region.h"
 typedef unsigned char B;typedef unsigned short H;typedef unsigned int U;
@@ -8,7 +9,7 @@ typedef struct Unit {
 extern H available_flag[2][8];
 #if DW2_REGION >= DW2_REGION_US
 /* US: check_jump_attack is gone; this is its test (mounted + elevated + attack allows a jump). */
-static __inline__ int JumpAttack(Unit*u,Unit*t){int mode,result;if(!u->special||u->weapon!=6)mode=0;else mode=1;result=0;if(u->effects&&!(*t->motionFlags&0x2020)&&u->position.y-t->position.y>=80.0f&&(available_flag[mode][u->attack]&0x400))result=1;return result;}
+static __inline__ int JumpAttack(Unit*u,Unit*t){int mode,result;if(!u->special||MOD_AI_TYPE(u->weapon)!=6)mode=0;else mode=1;result=0;if(u->effects&&!(*t->motionFlags&0x2020)&&u->position.y-t->position.y>=80.0f&&(available_flag[mode][u->attack]&0x400))result=1;return result;}
 #endif
 extern void move_to_target_org(Unit*,Vec*,int),set_now_range(Unit*),battle_algo_unit_renkei(void*,Unit*,Unit*),battle_algo_unit_range_over(void*,Unit*,Unit*),shift_move_90_same_dir(Unit*),battle_algo_unit_range1_attack(void*,Unit*,Unit*),battle_algo_unit_range1(void*,Unit*,Unit*);
 extern int get_direction(float*,Vec*,Vec*),fptosi(float),check_obstacle_unit(Unit*,void*,Vec*),check_battle_guard(void*,Unit*,Unit*),rand(void);
@@ -22,7 +23,7 @@ static __inline__ float WrappedAbs(float angle){
  else if(angle<=-3.1415927410125732f)wrapped=angle+6.2831854820251465f;else wrapped=angle;
  return sdk_abs(wrapped);
 }
-static __inline__ int IsSpecial(Unit*u){int r=1;if(!u->special||u->weapon!=6)r=0;return r;}
+static __inline__ int IsSpecial(Unit*u){int r=1;if(!u->special||MOD_AI_TYPE(u->weapon)!=6)r=0;return r;}
 static __inline__ void MoveToward(Unit*u,Vec*target){
  float angle;
  if(get_direction(&angle,&u->position,target))angle=0.0f;
@@ -59,18 +60,18 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  if(u->range==4){battle_algo_unit_range_over(group,u,target);return;}
  if(check_obstacle_unit(u,obstacles,&target->position)){
   float angle;
-  if(u->kind!=2&&u->kind!=3){if(u->range<3||(u->special&&u->weapon==6))u->control|=0x14000;else u->control|=0x4000;}
+  if(u->kind!=2&&u->kind!=3){if(u->range<3||(u->special&&MOD_AI_TYPE(u->weapon)==6))u->control|=0x14000;else u->control|=0x4000;}
   else if(u->range<2)u->control|=0x14000;else u->control|=0x4000;
   if(!get_direction(&angle,&u->position,&target->position)){u->flags|=0x80;u->desiredAngle=angle;}
   shift_move_90_same_dir(u);return;
  }
  if(u->range==3){
   int special;int allow;U flags;
-  if(!u->special||u->weapon!=6)special=0;else special=1;
+  if(!u->special||MOD_AI_TYPE(u->weapon)!=6)special=0;else special=1;
   move_to_target_org(u,&target->position,target->moveMode);
-  if((u->special&&u->weapon==6))u->control|=0x14000;
+  if((u->special&&MOD_AI_TYPE(u->weapon)==6))u->control|=0x14000;
   flags=*target->motionFlags;allow=1;
-  if(flags&0x2000)allow=0;else if(u->weapon>=4&&(flags&0x800))allow=0;
+  if(flags&0x2000)allow=0;else if(MOD_AI_TYPE(u->weapon)>=4&&(flags&0x800))allow=0;
   if(allow&&!(u->flags&1)&&(available_flag[special][u->attack]&0x200)&&u->distance<250000.0f&&u->guardTimer>=120){u->flags|=1;u->control|=0x401;}
   return;
  }
@@ -97,16 +98,21 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  }
  FaceAndMove(u,&target->position);
 #endif
- if((u->special&&u->weapon==6))u->control|=0x14000;
+ if((u->special&&MOD_AI_TYPE(u->weapon)==6))u->control|=0x14000;
   }else battle_algo_unit_range1(group,u,target);
  }else{
   int special;
   timer=u->timer-8;
-  if(timer<0)timer=0;u->timer=timer;u->control|=0x14000;if(!u->special||u->weapon!=6)special=0;else special=1;
+  if(timer<0)timer=0;u->timer=timer;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* AGGRESSIVE AI (0x2372f0): the control word is 1 and the wait, not what it was and the wait */
+  if(MOD_ON(AGGRESSIVE_AI))u->control=0x14001;else
+#endif
+  u->control|=0x14000;if(!u->special||MOD_AI_TYPE(u->weapon)!=6)special=0;else special=1;
   if(u->motionId<128){
    u->flags|=0x80;shift_move_90_same_dir(u);
    if(!u->timer){
-    if(u->weapon<5){u->timer=0;u->flags&=0xfd;}
+    if(MOD_AI_TYPE(u->weapon)<5){u->timer=0;u->flags&=0xfd;}
     else{int random;u->flags|=2;random=rand();u->timer=((10-u->skill)*15+random%40)/(special+1);}
    }
   }

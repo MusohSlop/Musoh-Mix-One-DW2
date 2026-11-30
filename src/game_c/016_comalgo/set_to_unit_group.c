@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* set_to_unit_group: deploy group g into the 9-unit slot u (leader + 8 followers placed on the
    formation around it).  wave6/big5 first draft from m2c; layouts after include/026_unitalgo.h. */
 #include "ee_macros.h"
@@ -183,7 +184,8 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u->a28 = unit_data_table[us->def->character].level;
     u->locus = locus;
     u->a2a = unit_data_table[us->def->character].speed;
-    u->level = g->level;
+    if (!MOD_ON(NO_ITEM_USE))       /* (0x21db74: the store is not made; the leader carries no items to use) */
+        u->level = g->level;
     u->a2b = g->def->morale;
     u->a2c = 0;
     u->army = g->army;
@@ -203,7 +205,8 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
 #endif
         u->lifemax = 0;
     } else {
-        unsigned int rank = us->def->rank;
+        /* (0x21dc08: rank 0x77, the highest level in both of its halves) */
+        unsigned int rank = MOD_IF(MOD_ON(HIGHER_AI) || MOD_ON(AGGRESSIVE_AI) || MOD_ON(VERY_HARD), us->def->rank, 119);
         int c;
         c = (int)(rank & 15) + (maindata.difficulty - 1) * 2;
         if (c < 0)
@@ -277,7 +280,10 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 int hp, lv;
                 if (maindata.character == 13 && g->index < FIRST_RESERVED_GROUP) u->a27 = 3;
                 else if (maindata.character == 27 && g->index < FIRST_RESERVED_GROUP) u->a27 = 12;
-                else u->a27 = unit_data_table[us->def->sub].kind;
+                /* (0x21dfac: colour 0 while the bodyguards wear a playable character's model: the table's entry
+                   for the highest rank, which the BODYGUARD MODEL modification writes) */
+                else u->a27 = MOD_IF(MOD_ON(GUARD_COLOR_FIX) && ((const u8 *)mem_lev_to)[10] < 0x1c,
+                                     unit_data_table[us->def->sub].kind, 0);
                 u->action = 5;
                 u->attack = maindata.member.attack * 30 + 80;
                 u->defense = maindata.member.defense * 30 + 80;
@@ -307,7 +313,8 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 u->a27 = unit_data_table[us->def->sub].kind;
                 u->action = 6;
                 {
-                    unsigned int rank = us->def->rank;
+                    /* (0x21e1b0) */
+                    unsigned int rank = MOD_IF(MOD_ON(HIGHER_AI) || MOD_ON(AGGRESSIVE_AI), us->def->rank, 119);
                     int lv = (int)(rank & 15) + (maindata.difficulty - 1) * 2;
                     if (lv < 0)
                         lv = 0;

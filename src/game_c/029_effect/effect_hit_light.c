@@ -8,6 +8,16 @@ void effect_hit_light(const Vector *position, Vector *direction)
     unsigned int i;
     SheetPacket *packet;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* HIT SPARKS FOR EVERYONE (set_damage0) */
+        extern int dw2_mod_sparks;
+        extern void effect_hit(const Vector *, Vector *);
+        if (dw2_mod_sparks) {
+            effect_hit(position, direction);
+            return;
+        }
+    }
+#endif
     sheet = getList(2);
     if (sheet) {
         set_sheet_obj(sheet, position, size, size, HIT_TEX, 80);

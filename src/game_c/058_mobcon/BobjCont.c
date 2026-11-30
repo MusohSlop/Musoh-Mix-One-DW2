@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "058_mobcon.h"
 
@@ -85,7 +86,7 @@ void BobjCont(void)
             }
             bobj->active = 0;
             if (gobj->gap11[0] < MOBCON_ITEM_NONE)
-                SetItem(gobj->gap11[0], gobj->pos, item_range, 0);
+                SetItem(gobj->gap11[0], gobj->pos, MOD_PICK(ITEMS_60S, item_range, 3600), 0);   /* (0x29d368) */
             bobj->count = 0;
             bobj->flag = 3;
             break;

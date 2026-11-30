@@ -1,0 +1,24 @@
+Dynasty Warriors 2: MODIFICATIONS
+=================================
+
+The cheats and modifications in the game's OPTION menu, under MODIFICATIONS, are the work
+of Michaelmusou (Michael of the Musou Warriors community), who found and made them as codes
+for the PlayStation 2 game: the cheat file "SLUS-20079_5B665C0B DW2.pnach".
+
+    Made by Michaelmusou, Musou Warriors Discord: discord.gg/SpCw3vC
+
+All credit for what these modifications do goes to Michaelmusou. This version of the game
+makes each of the codes a switch of its own menu, in the style of the game's other option
+screens, for every release (USA, Europe, France, Germany, Japan) and in each release's
+language. None needs a restart of the game: most change things at once, and the ones that
+set up a battle (Play As, CPU Stats, CPU Guards, the bodyguards) apply from the next battle.
+
+The choices are kept in the save folder, in modifications.ini. Everything there is off
+unless you turn it on.
+
+A few of the codes' own notes, kept in the help line of their rows:
+  * CPU Juggle and Player Juggle: do not use both at the same time.
+  * Aggressive AI contains several of the other AI modifications.
+  * CPU Stats, CPU Guards, Bodyguard Model and Weapon: the character or model must be in
+    that battle.
+  * Very Hard: set the game's difficulty to HARD with it.

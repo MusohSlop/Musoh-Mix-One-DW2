@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "region.h"
 /* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
@@ -121,7 +122,8 @@ void CheckInvolve(void)
         own[1] = m[3][1];
         own[2] = m[3][2];
         target = &gDData[27];
-        for (j = 27; j > 0; j--, target--) {
+        /* PLAYER CAN BE KNOCKED DOWN (0x2109e0): the player's own body, the first of the list, is asked too */
+        for (j = 27; j > MOD_PICK(PLAYER_KNOCKDOWN, 0, -1); j--, target--) {
             if (i == j) continue;
             if (!target->active) continue;
             if (*(int *)target->motion->flags & 0x2420) continue;

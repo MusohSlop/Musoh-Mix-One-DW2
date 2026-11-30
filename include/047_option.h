@@ -61,6 +61,18 @@
 #define OC_GW(w)      (w)
 #endif
 #define OC_FRAME_SIZE (OC_PACKETS * 0x90)   /* one KPuts packet frame: 0x1a820 in Japan and the US */
+/* The option table has eight pages of eight rows, and the main menu (page 0) uses all eight. The PC build's main
+   menu has a ninth, MODIFICATIONS (port/include/pc_mods_menu.h), so its page 0 is a copy with nine rows that
+   the port keeps (pc_ost0, pc_option_rows.h): the units that walk a page's rows take the page through
+   OC_PAGE_PTR, with a nine-row view of their own page type on the PC, and its row count from OC_PAGE_ROWS. */
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+extern unsigned char pc_ost0[];
+#define OC_PAGE_ROWS(m)        ((m) ? 8u : 9u)
+#define OC_PAGE_PTR(type, m)   ((m) ? (type *)&ost[m] : (type *)pc_ost0)
+#else
+#define OC_PAGE_ROWS(m)        8
+#define OC_PAGE_PTR(type, m)   (&ost[m])
+#endif
 /* The message lists at 0x38eec (+ OC_GROW): ids 0-95 are the images of oid, 96 the selected row's shadow, and
    97 + n the text omenu[n]. The PC build has more of them, for the rows it adds to the pages
    (port/include/pc_option_rows.h: texts 77 to 158), so there the message pool behind the lists and everything

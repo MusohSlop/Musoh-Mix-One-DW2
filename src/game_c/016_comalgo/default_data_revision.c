@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -46,17 +47,23 @@ extern u8 char_homeland[CHARACTER_COUNT];
 extern Bonus revision_data[4][3];
 extern struct { u8 pad0[60]; const Scenario *data; } algo_buff;
 
+/* Modifications. SAME SCALING (and VERY HARD and AGGRESSIVE AI, which contain it) reads the player's character
+   as 0, Zhao Yun, wherever the scaling asks for it (0x21e2a8, kept in a register for the homeland too, and
+   0x21e3c8). SCALING AS IF CLEARED leaves out the jump over the cleared character's values (0x21e2ec). VERY HARD
+   takes 112 for the HP bonus of homeland 2, Zhao Yun's (0x21e39c), and the player's attack and defence as 320 and
+   304 (0x21e3d4, 0x21e3dc). */
+#define SCALE_CHARACTER MOD_IF(MOD_ON(SCALING_OVERRIDE) || MOD_ON(VERY_HARD) || MOD_ON(AGGRESSIVE_AI), maindata.character, 0)
 void default_data_revision(void)
 {
     int bonus, attack_bonus, hp_bonus, attack_diff, defense_diff, divisor, side, i;
     GroupDef *group;
 
-    if (!gstatus.clear[maindata.character]) {
+    if (!gstatus.clear[SCALE_CHARACTER] && !MOD_ON(SCALING_CLEARED)) {
         hp_bonus = algo_buff.data->hp_bonus[maindata.side_swap][maindata.difficulty];
         bonus = algo_buff.data->combat_bonus[maindata.side_swap][maindata.difficulty];
         attack_bonus = bonus;
     } else {
-        switch (char_homeland[maindata.character]) {
+        switch (char_homeland[SCALE_CHARACTER]) {
         case 0:
             hp_bonus = revision_data[0][maindata.difficulty].hp;
             bonus = revision_data[0][maindata.difficulty].combat;
@@ -68,7 +75,7 @@ void default_data_revision(void)
             attack_bonus = bonus;
             break;
         case 2:
-            hp_bonus = revision_data[2][maindata.difficulty].hp;
+            hp_bonus = MOD_PICK(VERY_HARD, revision_data[2][maindata.difficulty].hp, 112);
             bonus = revision_data[2][maindata.difficulty].combat;
             attack_bonus = bonus;
             break;
@@ -80,8 +87,8 @@ void default_data_revision(void)
         }
     }
     {
-        attack_diff = maindata.attack - gstatus_init.player[maindata.character].attack;
-        defense_diff = maindata.defense - gstatus_init.player[maindata.character].defense;
+        attack_diff = MOD_PICK(VERY_HARD, maindata.attack, 320) - gstatus_init.player[SCALE_CHARACTER].attack;
+        defense_diff = MOD_PICK(VERY_HARD, maindata.defense, 304) - gstatus_init.player[SCALE_CHARACTER].defense;
         if (maindata.difficulty == 1)
             divisor = 512;
         else if (maindata.difficulty == 2)

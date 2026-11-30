@@ -88,6 +88,14 @@ def kind(msg):
     return 'other'
 
 
+# The Modifications (include/mods.h) at places in units whose source is not in the repository: the PC compile's
+# copy of the unit gets them, the unit itself stays as it is.
+PC_SDK_PATCH = {
+    # AGGRESSIVE AI, battle_algo_unit_archer (0x237da0)
+    'battle_archer_direct.c': [('(u->active&&u->type==6)', '(u->active&&MOD_AI_TYPE(u->type)==6)')],
+}
+
+
 def sdk_copy(unit):
     """SDK-assisted units build from a copy whose sdk_*.h includes read ee_macros.h (verify_all.build);
     the PC compile does the same. Returns the path to compile (the source itself for other units)."""
@@ -98,6 +106,13 @@ def sdk_copy(unit):
     lines = src.read_text(errors='replace').splitlines(keepends=True)
     out = ''.join('#include "ee_macros.h"\n' if (verify_all.SDK_INCLUDE.match(l) and
                   os.path.basename(verify_all.SDK_INCLUDE.match(l).group(1)).startswith('sdk_')) else l for l in lines)
+    for name, pairs in PC_SDK_PATCH.items():
+        if src.name == name:
+            for old, new in pairs:
+                if out.count(old) != 1:
+                    raise SystemExit(f'pc_syntax: {name}: the text of a PC patch is not there once: {old[:60]}')
+                out = out.replace(old, new)
+            out = '#include "mods.h"\n' + out
     d = Path(tempfile.mkdtemp(prefix='pc_sdk_'))
     p = d / src.name
     p.write_text(out)

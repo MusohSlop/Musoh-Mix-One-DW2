@@ -14,6 +14,12 @@ typedef struct OptionMenu {
     OptionCommand title;
     OptionCommand rows[8][8];
 } OptionMenu;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+typedef struct OptionMenuPc { OptionCommand title; OptionCommand rows[9][8]; } OptionMenuPc;   /* (047_option.h, OC_PAGE_PTR) */
+#define OptionMenuView OptionMenuPc
+#else
+#define OptionMenuView OptionMenu
+#endif
 
 typedef struct OptionAnimation {
     int active, type, data[8];
@@ -94,7 +100,7 @@ void OptionCsr23Put(int frame, int enabled)
     ocp->lists[4].flags = enabled;
     ocp->lists[5].flags = enabled;
     if (enabled) {
-        command = &ost[ocp->menu].rows[ocp->selected][0];
+        command = &OC_PAGE_PTR(OptionMenuView, ocp->menu)->rows[ocp->selected][0];
         type = command->info.half.type;
         eligible = 0;
         if (type < 5)

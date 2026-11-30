@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
+#endif
 extern struct {
     unsigned char prefix[13];
     unsigned char count;
@@ -33,7 +36,12 @@ extern int get_contact_army_cnt(Army138*),rand(void);
 void set_situation_begin_battle(Group138 *group,int index)
 {
  Army138 *self,*enemy;Group138 *target;int a,b,r;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: CPU ONLY MESSAGES (0x266c78, 0x266d34): the player's group reports that it has begun a battle */
+ if(group->side==0)if(group->index==MOD_PICK(CPU_MESSAGES,maindata.player,255))return;
+#else
  if(group->side==0)if(group->index==maindata.player)return;
+#endif
  if(group->side==1)if(index==maindata.player)return;
  self=&maindata.army[group->side][group->army];
  target=&group_info[group->side^1][index];
@@ -41,7 +49,12 @@ void set_situation_begin_battle(Group138 *group,int index)
  enemy=&maindata.army[group->side^1][target->army];
  if(self->inactive||enemy->inactive)return;
  self->contact|=1<<target->army;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: CPU ONLY MESSAGES */
+ if(self->leader==MOD_PICK(CPU_MESSAGES,maindata.player,255)||group->side!=0)return;
+#else
  if(self->leader==maindata.player||group->side!=0)return;
+#endif
  a=group_info[0][self->leader].data->character;
  b=group_info[1][enemy->leader].data->character;
  AddSituation(0,a,b,group->x,group->z);

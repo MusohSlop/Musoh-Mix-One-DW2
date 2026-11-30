@@ -64,6 +64,12 @@ typedef struct Menu {
     Command title;
     Command row[8][8];
 } Menu;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+typedef struct MenuPc { Command title; Command row[9][8]; } MenuPc;   /* (047_option.h, OC_PAGE_PTR) */
+#define MenuView MenuPc
+#else
+#define MenuView Menu
+#endif
 
 typedef struct Image {
     int type, blend, unused, x, y, w, h;
@@ -175,15 +181,15 @@ static __inline__ void ClearShadow(void)
     }
 }
 void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
- Menu*table;Command*command,*first,*cell;unsigned int row,sub;int x,y,value,id;
+ MenuView*table;Command*command,*first,*cell;unsigned int row,sub;int x,y,value,id;
  Command*title;
  if(menu>=8)return;
- table=&ost[menu];title=&table->title;
+ table=OC_PAGE_PTR(MenuView,menu);title=&table->title;
  Enable(title->id+97,on);OCommandMsgSetPos(frame,title->id+97,title->xpos,title->ypos,title->arg);
  first=&table->row[0][0];
  Mode(frame,title->id+97,on);Alpha(frame,title->id+97,on?128:0);
  command=first;
- for(row=0;row<8;row++){
+ for(row=0;row<OC_PAGE_ROWS(menu);row++){
   command=&table->row[row][0];if(command->id==76)break;
   Enable(command->id+97,on);x=command->xpos;y=command->ypos;
   if(!gstatus.opening&&menu==0&&row>=6){if(row==6)continue;y-=OC_ROW_PITCH;}

@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "049_item.h"
 
@@ -13,7 +14,8 @@ void GetItem(ItemPicker *picker)
             continue;
         if (item->holder)
             continue;
-        if (ee_vu0_dist3d(picker->unit->pos, item->pos) < 110.0f) {
+        /* PICK UP ITEMS MOUNTED (0x287f70): from 191 away, a rider's height */
+        if (ee_vu0_dist3d(picker->unit->pos, item->pos) < MOD_PICK(MOUNTED_PICKUP, 110.0f, 191.0f)) {
             msSeOn(8, 6, 127, 64, 60);
             SetItemResult(item->f68, picker->id);
             item->active = 0;

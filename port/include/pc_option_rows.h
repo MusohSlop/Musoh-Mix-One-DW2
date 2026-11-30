@@ -34,6 +34,7 @@
 #define PC_OPTION_ROWS_H
 #include "dw2_host.h"
 #include "pc_option_text.h"             /* PCT_*: every text below, in the release's language */
+#include "pc_mods_text.h"               /* PCM_*: the MODIFICATIONS screen's (pc_mods_menu.h, at the end) */
 
 enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 6, PCO_STRIDE = 7 /* a row's texts: its label and its choices */,
        PCO_GRAPHICS = 6 /* the page of the display rows: SCREEN ADJUST's in the PS2 game */,
@@ -275,6 +276,55 @@ static void PcoGraphicsPage(void)
     advice_msg[PCO_GRAPHICS][1] = advice_msg[1][last];
 }
 
+/* The main menu with MODIFICATIONS. The table's page 0 has its eight rows and no room for a ninth (page 1 lies
+   right behind it), so the PC build's main menu is a copy with nine: the eight, EXIT one row lower, and
+   MODIFICATIONS in between, shaped as OPENING EDIT's row is (a label that is confirmed). The units that walk a
+   page's rows take page 0 from here (047_option.h, OC_PAGE_PTR). Its label is a text of the port's (no entry of
+   omenu), made when the screen opens; confirming it runs the screen of pc_mods_menu.h. */
+enum { PCO_MODS_TEXT = 158, PCO_MODS_ROW = 7, PCO_MODS_SPECIAL = 30 };
+typedef struct { OItem head; ORow row[9]; } OStage9;
+unsigned char pc_ost0[sizeof(OStage9)] __attribute__((aligned(8)));
+#define PCO_MAIN ((OStage9 *)pc_ost0)
+static void PcModsLoop(int frame);
+extern struct { u8 pad[0x1e1c]; int unlocked, opening; } pco_unlock __asm__("gstatus");
+
+static void PcoMainPage(void)
+{
+    OStage9 *m = PCO_MAIN;
+    int k, pitch = ost[0].row[1].main.y - ost[0].row[0].main.y;
+    __builtin_memcpy(m, &ost[0], sizeof(OStage));
+    m->row[8] = ost[0].row[7];
+    m->row[8].main.y += pitch;
+    for (k = 0; k < 7; k++)
+        m->row[8].sub[k].y += pitch;
+    m->row[PCO_MODS_ROW] = ost[0].row[6];
+    m->row[PCO_MODS_ROW].main.msg = PCO_MODS_TEXT;
+    m->row[PCO_MODS_ROW].main.special = PCO_MODS_SPECIAL;
+    m->row[PCO_MODS_ROW].main.y = ost[0].row[7].main.y;
+    for (k = 0; k < 7; k++)
+        m->row[PCO_MODS_ROW].sub[k].y = ost[0].row[7].main.y;
+    m->head.count = 9;
+}
+
+/* the row's place in the main menu as it is shown now: one row higher while OPENING EDIT is not there */
+int *PcOptionModsItem(void)
+{
+    static int at[2];
+    int pitch = ost[0].row[1].main.y - ost[0].row[0].main.y;
+    at[0] = PCO_MAIN->row[PCO_MODS_ROW].main.x;
+    at[1] = PCO_MAIN->row[PCO_MODS_ROW].main.y - (pco_unlock.opening ? 0 : pitch);
+    return at;
+}
+
+/* OptionAdviceOnOff: the help line of a row of the main menu from MODIFICATIONS on (the table of help lines has
+   eight places for a page); 0: the table's own */
+char *PcOptionAdvice(int page, int tip)
+{
+    if (page != 0 || tip < PCO_MODS_ROW)
+        return 0;
+    return tip == PCO_MODS_ROW ? PcoAdviceText(PCM_TITLE_HELP) : advice_msg[0][7];
+}
+
 /* OptionInit, before it makes the table's texts: put the rows into the table (once: it is the image's data) */
 extern int dw2_voice_src;
 static int pco_voice_was;
@@ -291,10 +341,12 @@ void PcOptionSetup(void)
     }
     for (page = 0; page < 8; page++)
         pco_active[page] = 0;
+    PcoMainPage();
     if (!PcoHost())
         return;
     PcoDynamic();
     PcoGraphicsPage();
+    PcoMainPage();                                  /* (with GRAPHICS in SCREEN ADJUST's row) */
     for (page = 0; page < 8; page++) {
         OStage *st = &ost[page];
         int at = pco_at[page], first = -1, n = 0, y0, pitch, right, len, old;
@@ -377,9 +429,12 @@ void PcOptionSetup(void)
     pco_on = 1;
 }
 
-/* OptionInit, after the table's texts: nothing yet (no page with rows of these is up when the screen opens) */
+/* OptionInit, after the table's texts: the label of MODIFICATIONS (the labels of the rows on the pages are made
+   when their page comes up) */
 void PcOptionBuilt(void)
 {
+    PcoDropText(PCO_MODS_TEXT);
+    PcoMakeText(0, PCM_TITLE, &PCO_MAIN->row[PCO_MODS_ROW].main);
 }
 
 /* Another text language is another release's game (its own program and disc). The host starts it in this one's
@@ -603,6 +658,8 @@ int PcOptionPageShift(int page)
 int PcOptionRowPage(int n)
 {
     int r = (n - PCO_TEXT) / PCO_STRIDE;
+    if (n == PCO_MODS_TEXT)
+        return 0;                           /* MODIFICATIONS, on the main menu */
     if (!pco_on || n < PCO_TEXT || (n - PCO_TEXT) % PCO_STRIDE || r >= PCO_ROWS || pco_slot[r] < 0)
         return -1;
     return pco_row[r].page;
@@ -612,11 +669,17 @@ int PcOptionRowPage(int n)
    Returns 1 when the row was one of these and ran a screen of its own (the frame is over then). */
 int PcOptionConfirm(int frame, int menu, int special)
 {
+    if (menu == 0 && special == PCO_MODS_SPECIAL) {
+        PcModsLoop(frame);
+        return 1;
+    }
     if (!pco_on || menu < 0 || menu >= 8 || pco_at[menu] < 0)
         return 0;
     if (special == 2 || special == 17 || special == 9)
         pco_default = menu;
     return 0;
 }
+
+#include "pc_mods_menu.h"            /* the MODIFICATIONS screen */
 
 #endif

@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #if DW2_PAL
 #define DW2_LV_FRAMES 29
@@ -47,6 +48,13 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
             dy = target[1];
     }
     dy = h - dy;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* HIGHER CAMERA (0x2033d0, 0x2033e0): the cheat's branch that is gone leaves its delay slot, which stores the
+       limit, now 20, whatever the difference of the heights is */
+    if (MOD_ON(HIGH_CAMERA))
+        dy = 20.0f;
+    else
+#endif
     if (dy > 100.0f)
         dy = 100.0f;
     else if (maindata.scenario == 4) {

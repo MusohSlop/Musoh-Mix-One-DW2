@@ -1,3 +1,4 @@
+#include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* frame.c: normal_action. Rewritten from the wave-2 m2c draft on the original control flow
    (switch on the current motion through a 125-entry jump table). */
 #include "021_frame.h"
@@ -285,14 +286,14 @@ int normal_action(FrameUnit *u)
             next = 0;
             if (f->controls & 0x4000) {
                 if (input) {
-                    next = (f->controls & 0x10000) ? 112 : 7;
+                    next = (f->controls & 0x10000) ? MOD_PICK(AI_ATTACKS, 112, 128) : 7;   /* AI ATTACKS INSTEAD OF AI WALK (0x22c5ec to 0x22c660) */
                     if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
                         if (ee_fabs_mask(diff) >= 2.3561945f)
-                            next += 1;
+                            next += MOD_PICK(AI_ATTACKS, 1, 0);
                         else if (diff > 0.7853982f)
-                            next += 3;
+                            next += MOD_PICK(AI_ATTACKS, 3, 0);
                         else
-                            next += 2;
+                            next += MOD_PICK(AI_ATTACKS, 2, 0);
                     }
                     f->move_angle = f->input_direction;
                     if (next == f->motion)
