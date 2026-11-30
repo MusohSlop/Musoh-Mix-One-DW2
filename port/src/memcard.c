@@ -1,6 +1,7 @@
 /* port/src/memcard.c: the PS2 memory card library (libmc) on a folder of files (PC build only).
 
-   Memory card 1 is the folder saves/card1 beside the program (DW2_SAVES names another folder); there is no card 2.
+   Memory card 1 is the folder saves/card1 beside the program (DW2_SAVES names another folder: the Windows host
+   names "save folder" there, host_main.c find_saves); there is no card 2.
    A card path maps onto the folder directly: "/BASLUS-20079XXXXXXXX/icon.sys" is
    saves/card1/BASLUS-20079XXXXXXXX/icon.sys. File contents are exactly what the game writes to the card, so a save
    can be copied to and from a real card (or an emulator's card) with any memory card tool.

@@ -1029,6 +1029,30 @@ void host_restart(void)
     ExitProcess(0);
 }
 
+/* The memory card is a folder of files (port/src/memcard.c, which takes its place from DW2_SAVES): "save folder"
+   beside the program. A folder that has the card where it was first kept, saves\card1, and no "save folder"
+   goes on using that one. */
+static void find_saves(void)
+{
+    char path[MAX_PATH + 32], old[MAX_PATH + 32];
+    DWORD a;
+    if (GetEnvironmentVariableA("DW2_SAVES", path, sizeof path))
+        return;
+    snprintf(path, sizeof path, "%ssave folder", host_dir);
+    snprintf(old, sizeof old, "%ssaves\\card1", host_dir);
+    a = GetFileAttributesA(path);
+    if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) {
+        a = GetFileAttributesA(old);
+        if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY)) {
+            host_log("saves: %s", old);
+            return;                                         /* (memcard.c's own default) */
+        }
+        CreateDirectoryA(path, 0);
+    }
+    SetEnvironmentVariableA("DW2_SAVES", "save folder");    /* (from the program's folder, the current one) */
+    host_log("saves: %s", path);
+}
+
 __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
 {
     HANDLE th;
@@ -1043,6 +1067,7 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
     log_open();
     host_log("PS2 address space mapped");
     resume_begin();
+    find_saves();
     find_game_files();
     find_mod_files();
     {

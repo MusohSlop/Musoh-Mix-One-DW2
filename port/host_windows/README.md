@@ -88,7 +88,8 @@ shows the folder the game files are looked for in and what it finds there (the f
 each with what it is for; one release is enough), with Browse to name another folder; the picture settings, text
 and voice language, movies, volume, and the camera stick; and Play, which saves and starts `dw2.exe`. It reads and
 writes `dw2.ini`, leaving the lines it does not know as they are, and knows a disc as the host does (`disc_id.h`).
-A folder for use holds the launcher, `dw2.exe`, `dw2host.dll`, the five `dw2-*.elf` and an empty `game files`.
+A folder for use holds the launcher, `dw2.exe`, `dw2host.dll`, the five `dw2-*.elf`, an empty `game files` and an
+empty `save folder`.
 
 ### Languages
 
@@ -126,7 +127,8 @@ window is painted with GDI, as before.
 
 An XInput controller works as the first pad (with the keyboard); a second controller is the second pad.
 
-Saves go to `saves\card1\` beside the program (the memory card's files, as the game writes them to a card).
+Saves go to `save folder\` beside the program (the memory card's files, as the game writes them to a card). A
+folder that has `saves\card1\`, where they were first kept, and no `save folder` goes on using that.
 Sound plays through the default output device (waveOut, 48 kHz).
 
 The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRACE`, `DW2_HEAPLOG`,

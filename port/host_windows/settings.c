@@ -339,6 +339,13 @@ static void controls_make(void)
     label("Y", 510, 428, 14);         combo(ID_CAMY, 526, 428, 112, speed, 16);
 
     make("STATIC", "The game's own option screen changes these too (Options > GRAPHICS, SOUND, CONTROLLER).", 0, 14, 472, 636, 18, -1);
+    {   /* where the game keeps its saves (host_main.c find_saves) */
+        char at[MAX_PATH + 32], old[MAX_PATH + 32], say[64];
+        snprintf(at, sizeof at, "%ssave folder", dir);
+        snprintf(old, sizeof old, "%ssaves\\card1", dir);
+        snprintf(say, sizeof say, "Saves are kept in \"%s\" here.", !is_dir(at) && is_dir(old) ? "saves\\card1" : "save folder");
+        make("STATIC", say, 0, 14, 504, 316, 18, -1);
+    }
     c = make("BUTTON", "Play", BS_DEFPUSHBUTTON | WS_TABSTOP, 446, 498, 100, 30, ID_PLAY);
     SendMessageA(c, WM_SETFONT, (WPARAM)bold, 0);
     make("BUTTON", "Save", WS_TABSTOP, 338, 498, 100, 30, ID_SAVE);

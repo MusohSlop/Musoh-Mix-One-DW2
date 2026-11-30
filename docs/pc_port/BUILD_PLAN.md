@@ -898,7 +898,13 @@ attract demo battle. What came up on the way:
     `game files` beside the program, or `gamefiles` when only that is there (`gamefiles_dir`,
     `host_main.c`). `volume=` (`DW2_VOLUME`): 0 to 100 percent of everything the host plays (`audio.c scale`).
   * The folder: `Downloads\Dynasty Warriors 2 PC` with the launcher, `dw2.exe`, `dw2host.dll`, the five
-    images, a `README.txt` and an empty `game files`. No disc image, no saves, no settings file.
+    images, a `README.txt`, an empty `game files` and an empty `save folder`. No disc image, no saves, no
+    settings file.
+  * **`save folder`** (Daniel, after: a folder for the save file as well, titled the save folder). The memory
+    card is the folder `save folder` beside the program (`find_saves` in `host_main.c` names it to
+    `port/src/memcard.c` through `DW2_SAVES` and makes it); a folder with `saves\card1`, where the card was
+    first kept, and no `save folder` goes on with that. The launcher says which. Seen: Options > MEMORY CARD
+    > SAVE from the folder in Downloads, the card's four files in `save folder` after.
   * Seen (the launcher's own window captured, its controls set by messages to it): the list with all six found
     and with none; settings saved to `dw2.ini` as chosen; Play starting the game from the folder with the
     discs of another folder named in `gamefiles=`. Not checked: the folder dialog of Browse by hand, the
