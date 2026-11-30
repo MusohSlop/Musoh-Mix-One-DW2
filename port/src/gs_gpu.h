@@ -940,6 +940,28 @@ static void g_emit(const gstate *st, int type, const graw *q)
         const dw2_gpu_vertex *a = &q[0].v, *b = &q[1].v;
         float ua = a->s / a->q, va = a->t / a->q, ub = b->s / b->q, vb = b->t / b->q;
         int k;
+        {   /* DW2_SPRITELOG=N: after vertical blank N, each textured sprite once (by its texture coordinates):
+               corners, texture coordinates, texture size, the draw's flags */
+            static int from = -2, left = 400;
+            static float seen[400][4];
+            if (from == -2) {
+                const char *e = getenv("DW2_SPRITELOG");
+                from = e ? atoi(e) : -1;
+            }
+            if (from >= 0 && left > 0 && (st->flags & DW2_GPU_TME) && dw2_vblanks() > (unsigned int)from) {
+                for (k = 0; k < 400 - left; k++)
+                    if (seen[k][0] == ua && seen[k][1] == va && seen[k][2] == ub && seen[k][3] == vb)
+                        break;
+                if (k == 400 - left) {
+                    char line[200];
+                    seen[k][0] = ua; seen[k][1] = va; seen[k][2] = ub; seen[k][3] = vb;
+                    left--;
+                    snprintf(line, sizeof line, "x %.3f..%.3f y %.3f..%.3f u %.3f..%.3f v %.3f..%.3f of %d x %d flags %x%s", a->x, b->x, a->y, b->y,
+                             ua, ub, va, vb, st->tw, st->th, st->flags, ub < ua || vb < va ? " (backwards)" : "");
+                    dw2_log("sprite: ", line);
+                }
+            }
+        }
         for (k = 0; k < 6; k++) {
             static const u8 cx[6] = { 0, 1, 0, 1, 1, 0 }, cy[6] = { 0, 0, 1, 0, 1, 1 };
             o[k].x = cx[k] ? b->x : a->x;

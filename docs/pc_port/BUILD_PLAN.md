@@ -1043,6 +1043,8 @@ attract demo battle. What came up on the way:
     640 x 224, shown ten times a second. The host keeps the picture as it drew it and draws it through the same
     arithmetic in its shader (`DW2_GPU_GRAY`, host interface 10; `gs_gpu.h`, `g_gray`), every step. No game code
     is involved: the fetch of a whole frame buffer and the loads that follow are recognised in the port.
+  * When the opening has ended, the host textures it leaves (up to 512 kept by content, the copies of its
+    buffers at the internal resolution, the grey picture: a few hundred megabytes at 5x) are freed.
   * A fade over a 4:3 background (the title coming out of white) no longer lights the black beside it;
     `sceGsExecStoreImage` first brings back what the GPU drew; a `DW2_PAD` script may be longer than 512
     characters; `DW2_HOSTPROFILE` gives host time to the image function that called; `DW2_OPENINGLOG=1` says for
@@ -1050,6 +1052,20 @@ attract demo battle. What came up on the way:
   * Checked: the opening on both renderers at the same seconds, side by side (the scenes differ by chance: time of
     day, weather, who fights); the title and its mode crystals; Musou Mode to a battle with attacks; the demo.
     `RunOpening` matches the PS2 in five regions. Not checked: by eye against a PS2; a slower GPU.
+
+* *The thin line beside a sprite, 2026-11-30.* Character select showed a line one picture pixel wide left of the
+  portrait and above the left arrows; it stood in the open list as "flipped sprites show a column of the
+  neighbouring texel". The sprites are not flipped. `DW2_SPRITELOG=N` (new; `gs_gpu.h`, `g_emit`: from vertical
+  blank N on, every textured sprite once, with its corners and texture coordinates) gave the portrait as x 228
+  to 260, u 512 to 544 of a 1024 x 256 page: whole numbers. So the sprite's first column of picture pixels
+  samples exactly on the edge between texel 511 and texel 512, and the GPU's interpolation arrives a hair short
+  of 512 there; at the internal resolution that is one column of the neighbour. The GS has no such column: its
+  u runs in sixteenths and it takes the texel at or after the edge. The nearest-texel path of the shader
+  (`port/host_windows/gs.frag`) now asks 1/256 of a texel further on. That is far less than a sixteenth, the
+  finest step the GS knows, so nothing that samples inside a texel moves.
+  * Checked: character select (the line beside the portrait and the one over the arrow are gone; names, bars and
+    the kingdom's seal as before), the title, the briefing's text, the battle's HUD and messages. Not checked:
+    every screen of the game for a texture that relied on the old rounding.
 
 * *The European opening, 2026-11-30.* It plays on the European, French and German discs now (it was left out
   there on 2026-11-29 as "made for 50 steps, reads past its camera path"). Three things, none of them the timing:
@@ -1229,11 +1245,7 @@ attract demo battle. What came up on the way:
     of `main` matches in the five regions. Not checked: the demo against the PS2's by eye, the cycle beyond the
     first demo (the title's movie after it, the logos again).
 
-Open: flipped sprites
-show a column of the neighbouring texel (the left arrows of character select, a thin line left of the portrait
-there; tried 2026-11-30: taking the GS's own texel for every picture pixel inside one of the GS's pixels did not
-remove it, and in the field-drawn screens it threw away every second texel row, so it was taken out again; the
-sprites' actual coordinates have not been looked at yet); the software renderer's picture is
+Open: the software renderer's picture is
 one field of 224 lines woven with the last, without the GS's dither (the game turns DTHE on in battle); in the
 Vulkan renderer the title's screen copies still read the target back for GS memory (18 readbacks a frame there),
 and nothing draws at 120 between ticks whose runs have no names (effects from the frame's own packets step at 60).

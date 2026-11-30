@@ -100,7 +100,10 @@ void main()
             vec4 bot = texel(i + ivec2(0, 1)) * (256.0 - w.x) + texel(i + ivec2(1, 1)) * w.x;
             t = floor((top * (256.0 - w.y) + bot * w.y) / 65536.0);
         } else {
-            t = texel(ivec2(floor(uv)));
+            /* (a 256th of a texel further: a sprite's first column samples exactly on a texel's edge, and
+               coordinates interpolated a hair short of it gave the texel before: a thin line of the neighbouring
+               texel along the left edge of the character select's portrait and its arrows) */
+            t = texel(ivec2(floor(uv + 1.0 / 256.0)));
         }
         if ((f & F_GRAY) != 0) {
             float d = float(pc.aref);

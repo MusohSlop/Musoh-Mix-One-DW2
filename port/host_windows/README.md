@@ -156,6 +156,7 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_VIFCHECK=1` | every UNPACK decoded in place is also decoded word by word and compared |
 | `DW2_OPENING_SOFT=1` | the software GS draws the attract opening whatever the renderer setting |
 | `DW2_OPENINGLOG=1` | the opening: for each step taken without its picture, what the picture before took; where the VIF thread's time went |
+| `DW2_SPRITELOG=N` | from vertical blank N on, every textured sprite once: its corners, its texture coordinates, its texture's size |
 | `DW2_CRASHTEST=N` or `N,jump` | a fault in game code, or a jump to nowhere, at vertical blank N (to try the crash log) |
 | `DW2_HEAPCHECK=1` | every allocator call checks the whole heap; the first damage is reported with its owner (slow) |
 | `DW2_HEAPSPAN=1` | when the attract opening ends: what it left allocated (and the port gives back), by who asked for it |
