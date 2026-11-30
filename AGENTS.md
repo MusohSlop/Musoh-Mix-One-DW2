@@ -32,3 +32,11 @@ Preserve existing source edits and the unchanged checker/profiles. Build from
 isolated snapshots when other matching work is active; keep outputs, source
 archives, hashes, and local commits on this PC. The user also instructed not to
 stop work merely for checkpoints or milestone updates.
+
+## User authorization: moving the PC port to fully native (2026-11-30)
+
+The user asked for the PC port to stop emulating PS2 hardware (DMA, VIF, VU0/VU1, GS, IOP/SPU memory, the PS2
+address map). Follow [docs/pc_port/NATIVE_PLAN.md](docs/pc_port/NATIVE_PLAN.md): it gives the steps in order,
+each with its exit test, and the decisions still open with the user (section 16). Rewriting game routines for
+the PC build behind `DW2_PLATFORM == DW2_PLATFORM_PC` is permitted for this work; the clean copy of the
+decompiled sources stays the tag `clean-decomp-2026-11-29`.

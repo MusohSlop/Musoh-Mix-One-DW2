@@ -6,6 +6,8 @@ phase 5 in progress (software GS and VU interpreter, see "Phase 5 progress" belo
 Numbers marked *measured* come from the ledger, the link reports, the cheat inventory or the
 data-sizing pass. Effort figures marked *guess* are guesses.
 
+Moving off emulated hardware: [NATIVE_PLAN.md](NATIVE_PLAN.md) (2026-11-30) is the plan and order of work.
+
 Related documents: [LINKING.md](../LINKING.md) (what is linked from source today),
 [cheat_inventory.md](cheat_inventory.md) and [cheat_inventory.json](cheat_inventory.json) (474 PCSX2
 cheats mapped to named US functions), `docs/local/handoff_main.md` (state of the matching project).

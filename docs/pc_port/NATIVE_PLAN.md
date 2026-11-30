@@ -1,0 +1,547 @@
+# DW2 PC port: moving from emulated hardware to fully native
+
+As of 2026-11-30. Written from the repository at `main` `3c6c4801`. The working copy of this plan is a Claude doc; this file is the copy agents read.
+
+## 1. Goal and definition of done
+
+The port is fully native when the game's own code asks the PC for pictures, sound and memory directly, and no file in `port/` models a PlayStation 2 chip. Today the game code is native x86, but it still talks to a modelled PS2: it builds DMA/VIF/GIF packets, runs VU microcode, writes to PS2 addresses and loads sound banks into a modelled SPU.
+
+This instruction replaces those layers one at a time, in an order that keeps the game playable after every step.
+
+**Done means all of these are true:**
+
+1. No DMA chain, VIF code or GIF tag is built or read at run time. The game calls a renderer API with meshes, matrices, textures and materials.
+2. No VU microprogram is interpreted, pre-compiled or matched by hash. Each one exists as a shader or a C function written from its meaning.
+3. No Graphics Synthesizer state exists: no 4 MB GS memory, no swizzles, no GS registers, no privileged-register window.
+4. No VU0 register file is replayed instruction by instruction. Vector maths is plain C or SSE.
+5. No IOP or SPU2 memory image exists. Sound is a mixer over samples the port loaded itself.
+6. No PS2 address is mapped. No RAM window at `0x00100000`, no uncached mirrors, no scratchpad at `0x70000000`, no hardware register pages.
+7. No CPU trap rewrites float results to imitate the Emotion Engine.
+8. `dmac.c`, `gs.c`, `gs_gpu.h`, `gslib.c`, `vu.c`, `ps2mem.c`, `eefpu.c`, `nanstep.c` and `ee_macros_pc.h` are deleted, and the build no longer runs `vu_compile.py`.
+
+**What stays, because it is file format and not hardware:**
+
+| Stays | Why it is not emulation |
+| --- | --- |
+| Reading the disc image (`cdvd.c`) | An ISO 9660 reader. The game's files stay on the user's own disc. |
+| MPEG-2 decoder (`mpeg2.c`, `movie.c`) | A codec for the movie files. |
+| PS2 ADPCM (VAG) decoding | A codec for the sound samples. |
+| TIM2/CLUT texture decoding | A one-time conversion of a texture file to RGBA at load. |
+| Memory card file layout (`memcard.c`) | A save file format. |
+| The game's `rand` | Game behaviour, kept bit-identical. |
+
+The test for any leftover is simple: if the code describes how a PS2 chip behaves, it goes. If it describes how a file is laid out or how the game plays, it stays.
+
+## 2. Where the port stands
+
+Seven layers of `port/` still model PS2 hardware or PS2 compiler behaviour, and graphics is by far the largest. Figures are from the repository on 2026-11-30 (`main` at `3c6c4801`) and from the phase 0 inventories in `docs/pc_port/`.
+
+| Layer | What it models today | Where | How much game code leans on it | Removed in |
+| --- | --- | --- | --- | --- |
+| DMA controller | Channel registers at PS2 addresses, a thread that walks source chains | `port/src/dmac.c` (351 lines) | Every picture | Step 6 |
+| VIF and VU1 | VIF codes, UNPACK, and an interpreter for the 16 VU1 programs. `vu_compile.py` pre-compiles them; `hle_draw_poly` and `hle_third` are hash-matched shortcuts | `port/src/vu.c` (2,581 lines) | 50 graphics library functions called from 48 game units | Steps 1 to 6 |
+| Graphics Synthesizer | 4 MB of swizzled GS memory, all drawing registers, a software rasteriser, and a translator from GS primitives to Vulkan draws | `gs.c` (2,598), `gs_gpu.h` (2,292), `gslib.c` | Same 48 units, plus 9 functions that write GS privileged registers | Steps 4 to 6 |
+| VU0 | A register file replayed one instruction at a time for inline maths, and the interpreter for the resident VU0 program | `ee_macros_pc.h` (generated), `dw2_vu0.h`, `runtime.c`, `vu.c` | 93 assembly statements in `ee_macros.h`; 439 `vcallms` call sites; 7,349 COP2 instructions in the original | Step 7 |
+| Sound hardware | 1 MB of IOP memory and 2 MB of SPU memory holding the banks, SPU register batches, the SPU reverb | `port/src/audio.c` (1,111 lines) | 29 sound functions, all called from `045_msnd` and `057_movie` | Step 8 |
+| Memory and kernel | 32 MB of RAM at `0x00100000` with two mirrors, register pages, the scratchpad, the game stack inside that RAM, interrupt handlers run from a 60 Hz signal | `ps2mem.c` (605), `platform.c` (656) | Scratchpad: 101 functions in 36 units. Timers: 5 functions. Mirrors: 15 uses in 8 units | Steps 9 and 10 |
+| Float and ABI behaviour | A CPU trap that rewrites SSE results to the EE's, call shims for argument and return mismatches, GCC 2.9's C++ object model rebuilt at compile time | `eefpu.c`, `mathfix.c`, `passthrough.c`, `abi_shims.py`, `cxx_virtual.py`, `pc_statics.py` | Whole program | Step 10 |
+
+On Windows there is one more layer that is not PS2 emulation but is still indirection: `dw2host.dll` loads a Linux program image and gives it Linux behaviour (`linux_abi.c`, `signals.c`). Step 10 removes it.
+
+**Already native, and not touched by this plan:** the game code itself (x86, no MIPS at run time), the disc reader, the movie decoder, the music stream, pad input, saves, the Vulkan host in `vk.c`, the launcher, the option rows, the right-stick camera and the language handling.
+
+**Two facts shape the order of work:**
+
+- The game never talks to the modelled hardware except through a known list of calls and addresses. `sdk_boundary.md` and `hardware_touch.md` name every one. The edit surface is bounded.
+- All 16 VU1 programs and the VU0 program are byte-identical in the five releases (`vu1_programs.md`). One set of shaders and one set of maths routines covers every disc.
+
+## 3. Ground rules for the whole migration
+
+The modelled hardware is the reference until the day it is deleted, so nothing is removed before its replacement has been compared against it. These rules apply to every step.
+
+1. **Save the starting point first.** The working tree has 43 uncommitted files. Commit them, then tag `pre-native-2026-11-30` and write a bundle and an archive to `..\backups\`, as was done for `clean-decomp-2026-11-29`.
+2. **Record the authorization.** `AGENTS.md` still describes the matching project's limits. Add a dated block there that permits rewriting game routines for the PC build, so agents working from that file do not refuse the work.
+3. **Game changes go behind the platform switch.** Use `#if DW2_PLATFORM == DW2_PLATFORM_PC`, never `_WIN32`. Where a change keeps the PS2 bytes for free, keep them and re-run the five-region proof. It is a check, not a condition (rule of 2026-11-29).
+4. **Old and new paths run side by side.** Each family of drawing gets its own switch (Step 0). A family's default flips to native only when its exit test passes.
+5. **One family at a time, one concern per commit.** Local commits only, no push, no game data and no output derived from game code in the repository.
+6. **Gameplay must not move.** No step may change what the simulation computes. The tick digest (Step 0) proves it after every step.
+7. **All five releases.** Develop on the US image, then run the same exit test on Japan, Europe, France and Germany before a family's default flips.
+8. **Write down what each program means before replacing it.** Each VU program and each packet layout gets a short note under `docs/pc_port/native/` taken from the matched source. The shader or C function is written from that note.
+9. **Measure, do not read.** Every earlier defect in this port was found by a measurement tool (`DW2_VUCHECK`, `DW2_NANSTEP`, `DW2_GSCENSUS`). Each step below names the tool that proves it.
+
+## 4. Step 0: scaffolding
+
+Build the renderer interface, the switches and the comparison tools before converting any drawing. Nothing visible changes in this step.
+
+### 4.1 A renderer interface the game can call
+
+Create `port/render/` with one header, `dw2_render.h`. It is the only thing game code includes for drawing. It speaks in PC terms and has no PS2 words in it.
+
+| Group | Calls (names are proposals) | Notes |
+| --- | --- | --- |
+| Textures | `r_texture_create`, `r_texture_update`, `r_texture_free` | RGBA8 in, a handle out. Replaces a GS memory address in a TEX0 word. |
+| Static meshes | `r_mesh_create`, `r_mesh_free` | Vertex and index buffers uploaded once: stage cells, rigid models. |
+| Streams | `r_stream_begin`, `r_stream_vertices` | Per-frame vertices: cloth, trails, particles, 2D. |
+| Materials | `r_material` | Blend mode, alpha test, depth test and write, filter, wrap, fog on or off. An enum per field. |
+| Scene state | `r_camera`, `r_lights`, `r_fog`, `r_viewport` | Float matrices, light directions and colours, fog colour and range. |
+| Draws | `r_draw_mesh`, `r_draw_skinned`, `r_draw_stream`, `r_sprite` | Each takes a material, a transform or bone list, and a stable object id. |
+| Passes | `r_pass_begin`, `r_pass_end`, `r_copy_scene_to_texture`, `r_post` | Scene, shadow, 2D and post-processing passes. |
+| Frame | `r_present` | Ends the tick's picture. |
+
+The **stable object id** on every draw matters. It lets the renderer keep last tick's transform for that object and blend toward the new one. That replaces today's pairing of primitives by packet address, and it is what lets 120 and unlocked frame rates move units, not only the camera.
+
+On the host side, extend `vk.c` behind a new `dw2_host_api` version: real vertex and index buffers, one pipeline family per shader, and uniform blocks for camera, lights and bones. Shaders live beside `gs.vert` and `gs.frag` and are compiled to SPIR-V by `build.sh` the same way.
+
+### 4.2 Mixed frames: keeping order and depth right
+
+During Steps 1 to 5 one frame holds both native draws and packet draws. Two things must hold or the picture breaks:
+
+- **Order.** The packet path runs on its own threads, later than the game call that built the packet. A native draw must take effect at the same place in the stream. So a native draw is recorded into a per-frame command list, and the game writes a marker into the packet where the old data would have gone. The packet reader plays the recorded draw when it reaches the marker. The VIF `MARK` code, which `vu.c` already accepts, can carry the command index.
+- **Depth.** Native and packet draws share one depth buffer. Until Step 6, native shaders must produce the same depth the packet path does for the same vertex. Keep the game's own projection and depth range in the shaders for now. A clean float projection comes in Step 6.
+
+When the last family is converted the stream holds only markers. Step 6 then replaces it with the command list alone.
+
+### 4.3 Switches
+
+Add one setting, `native=` in `dw2.ini` and `DW2_NATIVE` in the environment, holding a list of families: `models`, `stage`, `particles`, `effects`, `2d`, `post`, `textures`, `vu0`, `sound`. A family not listed uses the packet path. Add a function key that toggles the family under test while the game runs, as F8 toggles the renderer today.
+
+### 4.4 Comparison tools
+
+1. **Survey run.** One scripted pad recording per release that visits every screen: logos, opening, title, mode menu, character select, briefing, a full battle to the results screen, Free Mode, every option page, a save and a load, the ending, and 20 minutes of the attract loop. Use `DW2_PAD`, `DW2_SHOTS` and `DW2_FIXED_SEED`, which exist.
+2. **Picture diff.** `tools/pc_port/shot_compare.py`: run the survey twice, a family on and off, at 640x448, 4:3, anti-aliasing off, 60 fps. Report per screenshot the share of pixels that differ by more than a small step and the largest difference. Agree the pass threshold with Daniel (section 16).
+3. **Tick digest.** A per-tick hash of unit positions, HP, the random seed and the K.O. count, written with `DW2_FIXED_SEED=1`. Record the baseline now. This is section 11 of `BUILD_PLAN.md` and it does not exist yet.
+4. **Packet census.** Extend `DW2_GSCENSUS` to count, per game function, the DMA sends, VIF programs started, GS primitives, texture uploads, local copies and frame reads. This list is the to-do list for Steps 1 to 5, and an empty census is the entry test for Step 6.
+5. **Sound capture.** `DW2_WAV` already writes the mix. Record the survey's output as the baseline for Step 8.
+
+**Exit test:** the game builds and plays exactly as before with `native=` empty; a test triangle drawn through `r_draw_stream` appears at the right depth between two packet draws; the survey, digest, census and sound baselines are stored outside the repository.
+
+## 5. Step 1: character models
+
+Models go first because they are most of a battle's drawing work (about 1,600 of a frame's 1,900 VU1 program starts) and because they unlock smooth unit motion above 60 fps.
+
+There are two model systems, and both must be converted:
+
+| System | VU1 programs | Game code that feeds it | Used for |
+| --- | --- | --- | --- |
+| Battle (C) | `MPG_Start`: `INIT_POLY`, `DRAW_POLY` (two-bone skinning), `INIT_POLY_NW`, `DRAW_POLY_NW` (rigid), `INITIALIZE_NEAR` / `_NORMAL` / `_EVENT` | `008_mdlview` (`draw_model_vu1`, `InitDrawVU1`, `disp_unit`, `set_effects`), `009_gsfunc` (`calc_unit_matrix`, `calc_lwm`), `049_item`, `055_weapon`, `034_horse` | Officers, soldiers, horses, weapons, items, in battle and on character select |
+| Scenes (C++) | `ParallelEngine`, `PointEngine`, `FixEngine`, `NoLightEngine`, `ShadowEngine` | `CBaseObj::PostsetChunk`, `CLightModelObj::InitEnvelope`, `CClothObj`, `CS::AddChunkFixObj` (`166_CoreShader`), `177_ModelObj`, `082_BaseScene` | The opening and the other scenes run by the C++ scene manager |
+
+### What to do
+
+1. **Recover the model layout.** `draw_model_vu1` still reads the unit through raw offsets (`M2C_FIELD(arg0, ..., 0x1C)`) and patches words of a packet that was built in advance. Name those fields. Write `docs/pc_port/native/model_format.md`: the packet header, its reference list, and for each referenced block the vertex layout the VU program expects (position, normal, UV, colour, two bone indices, weight).
+2. **Settle where the vertex data comes from.** `vu1_programs.md` left this open: the `MSCAL` words for `DRAW_POLY` are not built in code, so the model file itself carries VIF data. If so, write a loader that reads those blocks once, when the model loads, into a plain vertex buffer. That is a file-format reader. It handles only the layouts these files use and never runs at draw time.
+3. **Build meshes at load.** One `r_mesh_create` per model part, with a material from the part's texture and blend settings.
+4. **Write the shaders from the program notes.**
+   - `model_skinned.vert` from `DRAW_POLY`: blend position and normal from two bone matrices by the weight; three directional lights plus ambient, clamped; fog from the depth term.
+   - `model_rigid.vert` from `DRAW_POLY_NW`: the same with one matrix.
+   - `engine_parallel`, `engine_point` (three point lights with distance fall-off), `engine_fix`, `engine_nolight`, `engine_shadow` (planar projection, constant colour) from the five scene engines. Each has a rigid and an enveloped path.
+   - One fragment shader: texture times colour with the PS2's convention that 0x80 is full brightness, fog mix, alpha test.
+5. **Change the game side under the PC switch.** Where `draw_model_vu1` and the C++ chunk functions patch and reference packets, call `r_draw_skinned` or `r_draw_mesh` instead, with: the unit's local bone matrices, the camera, the light set, the ambient colour (keep the item-glow arithmetic that function already does), the depth range chosen by `InitDrawVU1`, and the unit's id.
+6. **Pass bones before the camera is applied.** `INIT_POLY` multiplies each bone by the camera inside the VU. Hand the renderer the local matrices and the camera separately. The renderer needs world-space bones to blend between ticks.
+7. **Leave out the PS2 rasteriser workarounds.** The guard-band constants, the "do not draw" vertex bit and the 12.4 fixed-point output have no PC equivalent. The GPU clips.
+8. **Cloth.** `CClothObj` and `146_EulerClothObj` compute vertices on the CPU each tick. Send them through `r_stream_vertices`.
+9. **Blend between ticks.** For in-between pictures, the renderer interpolates each object's bones from the previous tick by id. Remove models from the packet-address pairing in `gs_gpu.h`.
+
+### Exit test
+
+- Picture diff passes on character select (nine skinned models), the Yellow Turban battle and the opening, in all five releases.
+- Weapons, horses, items and the options-screen model draw. These broke once before through a narrowed return in `init_model_texture`.
+- At 120 fps a walking unit's limbs move in every picture (`DW2_BETWEENTINT` shows no model drawn at the tick's pose twice).
+- Tick digest unchanged.
+- The census shows no VU1 start of `MPG_Start` model entries or of the five engines. `hle_draw_poly` is then dead code.
+
+## 6. Step 2: stage geometry
+
+The eight stage programs reduce to three shaders on a PC, because half of them exist only to clip triangles by hand.
+
+| VU1 program | What it does | PC replacement |
+| --- | --- | --- |
+| `Stage_initialize_code`, `MulMatrix` | Load fog constants; build the screen, clip, light-direction and light-colour matrices | `r_camera`, `r_lights`, `r_fog` |
+| `Stage_Giftag_trans` | Forwards GS register writes in order with the geometry | Material changes: the callers `set_mipmap_off`, `set_alphatest_on`, `set_draw_ministage_env` and others set `r_material` fields |
+| `Stage_base_code` | Untextured, lit, Gouraud. Briefing map only | `stage_plain.vert` |
+| `Stage_base_code1`, `Stage_base_code4` | Textured, pre-lit (vertex colour as is), fogged. With and without the clipper | `stage_prelit.vert` |
+| `Stage_base_code2`, `Stage_base_code3` | Textured, lit by three directional lights, fogged. With and without the clipper | `stage_lit.vert` |
+| Clipper in program 6 (`SCISSOR`, `CLIP_INTER`) | Sutherland-Hodgman clipping against five planes | Nothing. The GPU clips. |
+
+### What to do
+
+1. **Recover the cell layout.** From `init_env_packet`, `draw_one_cell` and `draw_stage_by_link_base_main` in `020_stage`, document a stage chunk: the counts word, the optional three-quadword header, then per set a tag and the position, normal, colour and UV arrays, with the list-or-strip bit. Write `docs/pc_port/native/stage_format.md`.
+2. **Upload a stage once.** At stage load, turn every cell and link object into a static mesh. The geometry does not change during a battle.
+3. **Keep the game's own visibility.** `037_stageclp` decides which cells are in view, and it already uses the wide view volume. Keep it. Per tick, the game calls `r_draw_mesh` for each cell it would have sent, in the order it would have sent it.
+4. **Drop the lit/pre-lit and clip/no-clip choice of program.** The cell's own flag picks `stage_lit` or `stage_prelit`. The "needs clip" decision disappears.
+5. **Keep the transparent pass separate.** `draw_stage_transparent` draws after the opaque cells. Keep that order and its blend material.
+6. **Convert the other stage users.** `SR::RenderStage`, `SR::RenderObject` and `SR::RenderFloor` in `131_StageRender` (the C++ scenes' stages, through `NoLightEngine` and `FixEngine` from Step 1), `draw_general_object_one`, `draw_briefing_stage` and `draw_briefing_object`, `draw_farscene` in `052_farscene`, and the minimap's small stage view, which becomes the same draws inside an `r_viewport`.
+7. **Remove the uploads.** Under the PC switch `stage_mpg_send` does nothing.
+
+Stage geometry is static, so in-between pictures need only the camera. This family should be the easiest to match exactly.
+
+### Exit test
+
+- Picture diff passes on every stage's first minute, the briefing map, and the minimap, in 4:3 and in 16:9 (no cell missing at the wide picture's edges).
+- Fog distance and colour match on a stage with heavy fog.
+- No hole appears where the hand clipper used to cut a triangle at the near plane: fly the camera through a wall with the right stick.
+- The census shows no start of programs 1 to 8. `hle_third` is then dead code.
+
+## 7. Step 3: particles, trails, shadows and 3D effects
+
+This family is many small draw routines rather than one big one. Most of them already compute their vertices on the CPU and only use the packet to deliver them.
+
+| What | Where today | PC replacement |
+| --- | --- | --- |
+| Battle streaks and sparks | `ParticleMpgStart`, fed by `set_vu1_part_data` in `035_particle`. Four particles a batch, each drawn as ten screen-facing quads along its step vector with falling alpha | `particle_streak.vert` with instancing, or expand the quads on the CPU into a stream |
+| Effect billboards | `ParticleVu1`, fed by `g_MakeParticlePacketCNT` in `164_effctlow`. A matrix and a four-corner quad per item | `r_draw_stream` of quads with the item's matrix |
+| Arrows | `DRAW_ARROW` in `MPG_Start`, fed by `041_arrow`. The arrow model and a fading trail strip | A rigid mesh plus a stream for the trail |
+| Weapon trails | `033_locus` (`DrawLocus`, `SetWeaponLocus`), `096_locus.cpp` | Stream of strip vertices |
+| Unit shadows | `039_shadow` (`DispShadow`, `DispShadow2`), `disp_shadows`, `disp_item_shadow`; `ShadowEngine` was converted in Step 1 | Blob shadows as stream quads; projected shadows in the shadow pass |
+| Battle and event effects | `029_effect`, `061_eveffect`, `063_evefcty`, `059_evefunc`, `091_beffect` (`CEffect3D`), `098_feffect` | Streams; each routine keeps its own maths |
+| Title crystals | `079_crystal` (`CRYSTAL_MakeCubePacket`, `CRYSTAL_SetPlatePacket`, `CRYSTAL_ZSort`) | Streams. The screen copy on their faces is Step 5 |
+| Items on the ground | `049_item` (`DrawItem`) | Rigid mesh from Step 1 |
+
+### What to do
+
+1. **Work from the census.** Sort the remaining packet sources by primitives per frame and convert from the top.
+2. **Prefer world space.** Where a routine has its vertices in world or local space before projecting, hand those and the matrix to the renderer. The picture then follows the camera in in-between frames and scales with any aspect.
+3. **Accept screen space where the routine is tangled.** Several effect routines project on the CPU (`sceVu0RotTransPers`, then a fixed-point conversion) and reuse the result. For those, pass the projected vertices as floats with their depth to `r_draw_stream` in a screen-space mode. Convert the fixed-point step away: read the floats before `sceVu0FTOI4Vector`, not after. List each such routine in `docs/pc_port/native/screen_space.md` for a later pass.
+4. **Give every emitter an id.** A trail, a particle group and an effect instance each need a stable id for blending between ticks. Where an effect has no natural identity, draw it at the tick's position in in-between pictures, as today.
+5. **Keep the sort.** Translucent effects rely on the order the game emits them, and on `CRYSTAL_ZSort` and similar sorts. Do not add a renderer-side sort.
+
+### Exit test
+
+- Picture diff passes on a battle with a Musou attack, fire, arrows in flight, a mounted charge, an item pickup, and a stage intro.
+- The title's crystals and the mode menu still draw (their screen copy stays on the packet path until Step 5).
+- The census shows no start of `ParticleMpgStart`, `ParticleVu1` or `DRAW_ARROW`, and no 3D primitive from the units listed above. From here VU1 is never started, although `vu.c` remains for VU0.
+
+## 8. Step 4: the 2D layer
+
+Nearly all 2D goes through a few shared helpers, so converting the helpers converts most screens at once.
+
+### Where 2D is drawn
+
+- **Sprites:** `014_sprite` is the hub. It makes 16 of the game's `sceGifPkRef` calls and all 12 of its `sceGifPkAddGsDataN` calls.
+- **Text:** `044_kanji` (`KPutsVifTrans`, `KspbufSelect`, `SeatspSelect`, `KPrintf`) and `012_moji`. The game draws glyphs into a buffer in memory and uploads it as a texture.
+- **Battle HUD:** `070_killcnt`, `071_gagedisp`, `072_mainknj`, `073_itemmess`, `074_stopmess`, `075_etcinfo`, `076_demomess`, `077_stgtitle`, `078_timedisp`, `017_minimap`.
+- **Full screens:** `081_title`, `054_charsel`, `060_briefing`, `068_stgclear`, `047_option`, `065_loading`, `080_gameover`, `053_ending`, `050_memcard`.
+- **Fades:** `015_fade`.
+
+### What to do
+
+1. **Add `r_sprite`.** It takes a texture handle, a source rectangle in texels, a destination rectangle in the game's 640x448 space as floats, four corner colours, a blend mode and an anchor.
+2. **Convert `014_sprite` first.** Its public functions keep their names and arguments. Inside, under the PC switch, they call `r_sprite` and stop building GIF tags. Every caller that goes through them needs no change.
+3. **Convert the direct builders.** The HUD and screen units listed above also write packets by hand into the scratchpad. The census lists which. Convert each to `r_sprite` or `r_draw_stream`.
+4. **Text.** Keep the game's glyph buffer and its layout code. Replace the upload in `KPutsVifTrans` with `r_texture_update` on a glyph atlas, and the glyph quads with `r_sprite`.
+5. **State the anchor at the call, and delete the guessing.** Today `gs_gpu.h` (`g_emit`) infers from a primitive's shape whether it is scene, HUD, a full-width fade or a 4:3 background. With native calls the caller knows. Give `r_sprite` an anchor argument with these values, which are the rules Daniel already set on 2026-11-29:
+   - `CENTRE_4_3`: menus and text stay in the middle 640 columns.
+   - `HUD_LEFT`, `HUD_RIGHT`: battle HUD groups move to the corners.
+   - `FULL_WIDTH`: clears, fades, event bars, the help line, the mist layers.
+   - `BACKGROUND_4_3`: large background pictures keep their shape, black beside them.
+   - `RIGHT_EDGE`: the option screen's background picture.
+6. **Order, not depth.** PS2 2D is layered by draw order at one depth with a greater-or-equal test. In the 2D pass, turn the depth test off and draw in call order. Sprites that sit inside the 3D scene (name tags over units, if the census finds any) stay in the scene pass with depth.
+7. **Pixel placement.** A sprite must cover exactly its pixels' columns at every internal resolution, as it does today. Keep the rule in `vk.c` that window x is picture column x times scale plus one half. Re-test the thin line beside a sprite that was fixed on 2026-11-30.
+8. **PC option rows and mod menus** (`pc_option_rows.h`, `pc_mods_menu.h`) draw through the game's own option code. They follow automatically once `047_option` is converted. Check them anyway.
+
+### Exit test
+
+- Picture diff passes on every screen of the survey at 640x448, and by eye at x6 in 4:3, 16:10, 16:9 and 21:9.
+- Text is correct in all five releases, including Japanese, and in the port's own option rows in French, German and Japanese.
+- The HUD sits in the corners in wide pictures and nothing is stretched.
+- At 120 fps, 2D elements that slide (the help line, the stage title) move in every picture.
+- The census shows no GIF packet from any 2D unit.
+
+## 9. Step 5: textures, screen effects and GS memory tricks
+
+This step removes the last reasons the 4 MB GS memory exists: textures live in it, and a handful of effects read the picture back out of it. It is the least predictable step, because each trick must be understood before it can be redone.
+
+### 9.1 Textures
+
+Today a texture is bytes the game uploads into GS memory, and a draw names it by address in a TEX0 word. `gs_gpu.h` decodes it from that memory on demand.
+
+1. **Decode at load.** In `005_texture` (`load_tim` and the functions around it), decode the image and its palette to RGBA8 and call `r_texture_create`. The 22 calls of `sceGsSetDefLoadImage` and `sceGsExecLoadImage` (in `002_main`, `005_texture`, `135_OpeningManager`, `154_GrayOut`) become `r_texture_create` or `r_texture_update`.
+2. **Replace the TEX0 word with a handle.** Where game structures hold a 64-bit TEX0, hold a handle under the PC switch. While families are mixed, keep a table from TEX0 value to handle so both paths find the same texture. The `init_model_texture` return-width fix in `passthrough.c` goes away with this.
+3. **Find palette effects.** The texture cache in `gs_gpu.h` is keyed by the palette entries a texture reads, which means palettes change under textures. List every texture that is re-decoded after a palette change (add a counter to the cache). For each, either re-upload on change or draw it with an 8-bit texture plus a palette texture and a lookup in the fragment shader.
+4. **Streamed textures.** The opening streams forty textures. Use `r_texture_update` on a fixed set of handles; do not create and free per frame.
+5. **Layout tricks vanish.** The game stores textures in the unused rows of its frame buffers' last pages. With handles there is nothing to preserve.
+
+### 9.2 Effects that use the picture as an input
+
+| Effect | How the PS2 does it | Native replacement |
+| --- | --- | --- |
+| Feedback blur | `SetFeedBack`, `StopFeedBack` (`003_system`), `g_FeedBackPCRTC`, `g_SetBlurPCRTC` (`164_effctlow`) program the display circuits to blend the previous picture | `r_post` pass: blend last frame's target over this one with the same weight |
+| Crystals on the title and mode menu | Copy the buffer being drawn into a texture on each face | `r_copy_scene_to_texture`, at internal resolution (the host already has `texture_copy`) |
+| Save, defocus and after-image | `CEffect2D` passes use a buffer as a texture | `r_copy_scene_to_texture` then a post pass per effect |
+| The picture that turns grey | `154_GrayOut` reads the frame back with `sceGsExecStoreImage`, greys it in main memory and loads it back | Copy the scene to a texture, draw it with a desaturating fragment shader |
+| Opening scenes | Built on the frame buffer as a texture and on destination alpha | Offscreen targets with an alpha channel; one note per scene (`101_Scene00` to `125_Scene08`) |
+| Fades | Full-screen quads from `015_fade` | Already `r_sprite` with `FULL_WIDTH` after Step 4 |
+| Display set-up | `sceGsSetDefDBuffDc`, `sceGsSwapDBuffDc`, `sceGsSyncV`, `sceGsSetHalfOffset`, `SetGraphicMode`, PMODE and DISPFB writes | `r_present`. There is no double buffer, field or half-line offset to manage |
+
+### What to do
+
+1. **Let the census find them.** Run the survey with all earlier families native and log every local-to-local transfer, every draw that samples a block a target owns, every `StoreImage`, and every write to a GS privileged register, with the game function on the stack. Each distinct line is one item for this step.
+2. **Write a note per item** saying what the player sees and what the code does, before writing its replacement.
+3. **Convert, compare, flip.** One item per commit.
+4. **Interlace is gone for good.** The half-line offset the crystals get back today (`gstate.thalf`) is deleted with the field buffers.
+
+### Exit test
+
+- Picture diff passes on the title, the mode menu, the stage intro blur, a pause, the grey-out, the whole opening and the ending, at 640x448 and by eye at x6.
+- The opening holds its pace, as fixed on 2026-11-30.
+- The census is empty for a full survey run on all five releases: no DMA send, no VIF code, no GS primitive, no GS memory read or write, no privileged-register write.
+
+## 10. Step 6: delete the graphics hardware
+
+Once the census is empty, the DMA controller, VIF, VU1 and the Graphics Synthesizer are removed in one change, and the renderer stops imitating PS2 depth and coordinates.
+
+**Entry test:** Step 5's exit test, on all five releases, with every graphics family native by default for at least one full survey run.
+
+### What to do
+
+1. **Tag the last build that has both paths:** `last-packet-renderer`. It is the reference for any picture regression found later.
+2. **Replace the marker stream with the command list.** The per-frame list from Step 0 becomes the only path from game to renderer. Remove the VIF `MARK` hook.
+3. **Delete** `port/src/dmac.c`, `gs.c`, `gs_gpu.h`, `gslib.c`, and the VIF and VU1 parts of `vu.c`. If Step 7 is not finished, `vu.c` keeps only the VU0 program until it is.
+4. **Remove the build pieces.** `tools/pc_port/vu_compile.py` leaves the build. `pc_link.py` stops linking `.vutext` and the VU1 half of `.vudata`, and stops placing them at `0x1f50000`.
+5. **Remove the game-side leftovers under the PC switch.** `InitVU`'s uploads, `stage_mpg_send`, `particle_mpg_send`, `InitDrawVU1`, the `sceVif1Pk*`, `sceGifPk*`, `sceDma*`, `sceGs*` and `sceDev*` calls in `003_system`, and the two packet buffers `gVif1Packet[2]`.
+6. **Remove the host's GS-shaped API.** In `dw2_host.h`, `dw2_gpu_api` (targets by GS block, `read`, `write`, `texture_copy` with TA0/TA1/AEM) is replaced by the renderer interface. `gs.vert` and `gs.frag` go.
+7. **Clean the projection.** Shaders no longer need the game's 2048 offset or its integer depth range. Give the renderer a plain view and projection matrix from `SetView`'s inputs and a reversed float depth buffer.
+8. **Replace supersampling with MSAA** for the anti-aliasing option, if wanted; it is now possible because the renderer owns its targets.
+9. **Drop the address-based frame pairing.** In-between pictures now come only from blending transforms by object id.
+10. **Remove settings that no longer mean anything:** `renderer=software`, F8, `DW2_GDI`, the deinterlace options, and the diagnostics `DW2_VUC`, `DW2_VUCHECK`, `DW2_VUHLE`, `DW2_VIFCHECK`, `DW2_GSLOG`, `DW2_VRAMDUMP`, `DW2_VU1DUMP`, `DW2_DMATAGS`.
+
+Item 10 has a consequence Daniel must accept first: without the software GS there is no fallback for a PC without a Vulkan 1.3 GPU (section 16).
+
+### Exit test
+
+- The survey passes by eye on all five releases, on Windows and on Linux.
+- No symbol matching `sceDma`, `sceVif1`, `sceGif`, `sceGs`, `dw2_gs_`, `dw2_gif_` or `dw2_dma_` remains in the linked image (`nm`).
+- Performance is no worse than `last-packet-renderer`: x6 at 120 fps holds on the reference machine.
+
+## 11. Step 7: VU0 maths
+
+VU0 is used only for arithmetic, so it can be replaced by ordinary C without touching the renderer. This step is independent of Steps 1 to 6 and can run alongside them.
+
+Unlike VU1, VU0 results feed gameplay: unit movement, AI angles and the camera. The replacement must give the same numbers, and the tick digest is the judge.
+
+### 11.1 The resident program: nine routines, 439 call sites
+
+| Entry | Routine | Call sites | Replacement |
+| --- | --- | --- | --- |
+| 0x000 | `SIN_PROC` | 64 | `dw2_sin(x)` |
+| 0x010 | `COS_PROC` | 60 | `dw2_cos(x)` |
+| 0x020 | `SIN_COS_PROC` | 41 | `dw2_sincos(x, &s, &c)` |
+| 0x030 | `ATAN2_PROC` | 83 | `dw2_atan2(y, x)` |
+| 0x040, 0x050 | `ROTZYX_MATRIX`, `ROTZYX_TRANS_MATRIX` | 17 | `dw2_rot_zyx(m, angles, trans)` |
+| 0x060, 0x070, 0x080 | `ROT_MATRIX_X`, `_Y`, `_Z` | 174 | `dw2_rot_x(m, a)` and so on |
+
+1. Write each routine in C in a new `port/src/gamemath.c`, from `vu1_programs.md` section 5: the same range reduction by repeated 2 pi, the same 7th-order sine and 8th-order cosine polynomials with the coefficients `init_vu0_regs` loads, the same eight-term arctangent with its octant selection, and `atan2(0, 0) = 0`. Do not call libm.
+2. Follow the VU's number rules inside these routines (results rounded toward zero, tiny values read as zero, overflow clamped), using a few inline helpers. This is what keeps the outputs bit-identical. Whether to keep this is a decision for Daniel (section 16).
+3. **Mind the hidden state.** The rotation routines multiply into the matrix held in registers VF16 to VF19, so successive calls compose, and `ROTZYX_TRANS_MATRIX` parks a vector in VU0 memory. In C, make that matrix an explicit argument. Find each call sequence that relies on the carried matrix and thread a local variable through it.
+4. Before switching, prove equality: a test that feeds 10 million random and edge-case inputs to both the interpreter and the C routine and compares every output bit. `DW2_VU0TEST` is the starting point.
+5. Point the `ee_vu0_*` macros in `ee_macros.h` at the C routines under the PC switch.
+
+### 11.2 Inline vector instructions
+
+`ee_macros.h` holds 93 assembly statements (`ee_vsub_xyzw`, `ee_vadd_xyzw`, `ee_copy16` and the rest), and seven game units hold 16 more assembly statements of their own. On the PC, `ee_macros_pc.py` turns each into a replay of its instructions on a global register file.
+
+1. **Classify every primitive** with a small tool, `tools/pc_port/vu0_liveness.py`: which registers it reads before writing, and which it leaves written. A primitive that reads nothing left by another and whose outputs all go to memory is *self-contained*. The rest are *stateful*.
+2. **Self-contained primitives:** hand-write each as a plain inline function on `float[4]` in a new `port/include/ee_macros_native.h`. `ee_vsub_xyzw(out, a, b)` is four subtractions. The 128-bit copies become `memcpy`.
+3. **Stateful primitives:** find the sequences in game code that pass values between primitives through registers (a load in one macro, an add in the next, a store in a third). Rewrite each sequence's PC branch with local variables. The original macro calls stay in the PS2 branch.
+4. **The integer and status reads** (`cfc2`, 105 uses; `vclipw`, 65 uses) are clip tests and flag checks. Write each as the comparison it performs.
+5. **Test each primitive** against the generated replay with random inputs before switching, then delete `ee_macros_pc.h`, `ee_macros_pc.py`, `dw2_vu0.h`, the VU0 state in `runtime.c`, and what is left of `vu.c`.
+
+`port/src/vu0lib.c` (the 36 `sceVu0*` functions) is already plain C written to keep the library's operation order. It stays, and can lose its dependence on `dw2_vu0.h` helpers at the same time.
+
+### Exit test
+
+- Tick digest identical to the baseline over the whole survey on all five releases.
+- The two equality tests pass and are kept as unit tests on the build guest.
+- No `dw2_vu0` symbol in the linked image; `vcallms` appears nowhere in the PC build's preprocessed source.
+
+## 12. Step 8: sound
+
+Sound is close to native already; what remains is that sound effects and voices are played out of a copy of PS2 sound memory. This step is independent of graphics and can run at any time.
+
+**Today:** music (`koeiAds*`) is a stream decoder over `BGM.BNS` and is fine as it is. For effects and voices, `audio.c` allocates 1 MB as IOP memory and 2 MB as SPU memory. `kesSndLoadToMem` reads a bank header (HD) to an IOP address, `kesSndLoadVoice` reads its samples (BD) to an SPU address, and `kesSndHSynLoad` binds the two by address. Voices then read ADPCM blocks from the SPU image as they play. Set-up arrives as batches of SPU register writes (`kesSndSdProcBatch`).
+
+### What to do
+
+1. **A bank object.** Parse an HD once into C structures: programs, splits (with their transpose and volume, which the 2026-11-29 audit added), sample sets, samples and their addresses in the BD. Decode each sample's ADPCM to 16-bit PCM once, with its loop start and end. Keep the bank in host memory.
+2. **Handles, not addresses.** The game passes IOP and SPU addresses it got from `sceSifAllocIopHeap`. Under the PC switch in `045_msnd`, hold a bank handle instead, and change the three load calls to `snd_bank_load(disc sector, size)` returning it. Remove the IOP heap allocator from `platform.c`.
+3. **A mixer with plain voices.** Each voice has a PCM pointer, a 16.16 position and step, left and right gain, a loop range and a release ramp. Every sample on the five discs uses the same envelope, so the envelope is two constants, not a general ADSR machine.
+4. **Fixed set-up instead of register batches.** `InitSnd`'s register list becomes a small configuration: master volume, the reverb on, the reverb send chosen by bits 2 and 3 of the sample's attribute. `kesSndSdProcBatch` does nothing on the PC.
+5. **Reverb.** Keep the current reverb code as an ordinary audio effect with the "studio B" constants built in, and drive it from the mixer. It is a filter network, not a chip model. If Daniel prefers a different room reverb, this is the place (section 16).
+6. **Commands.** `kesSndProcessBatch` takes words that `045_msnd`'s own encoders produce. First keep the word format and decode it straight into mixer calls. Later, under the PC switch, have `045_msnd` call `snd_note_on`, `snd_note_off`, `snd_volume` and `snd_program` directly and delete the decoder.
+7. **Status.** Character select waits on `kesSndHSynGetChStat` for a voice line to finish. Answer it from the mixer's voice state.
+8. **Voice language** (`voice=`, the UNDUB image) chooses which disc a bank is read from. That logic sits above the bank object and does not change.
+
+### Exit test
+
+- `DW2_WAV` capture of the survey with a fixed seed matches the baseline: same events at the same sample positions, and a residual small enough to be rounding. Listen to ten voice lines, the menu sounds and one battle.
+- No beep after a sound (the defect fixed on 2026-11-29 stays fixed).
+- `iop_ram`, `spu_ram` and `sceSifAllocIopHeap` no longer exist in the PC build.
+
+## 13. Step 9: the memory model
+
+After Step 6 nothing reads packets at fixed addresses, so the PS2 address map can be taken apart piece by piece until the game is an ordinary program that runs at any address.
+
+**Entry test:** Steps 6, 7 and 8 are finished. Taking the address map apart is far easier when nothing else is changing, and the tick digest and sound baselines must be stable to judge it.
+
+**Today** `ps2mem.c` maps one 32 MB object at `0x00100000` and again at the two uncached mirrors, plus pages for the timers (`0x10000000`), DMA (`0x10008000`), interrupt controller (`0x1000f000`), VU memory (`0x11000000`), GS registers (`0x12000000`) and the scratchpad (`0x70000000`). The game's data is linked at `0x00200000` inside that window, its code at `0x13000000`. `malloc` for the game hands out the PS2's 27 MB from the window, and the game thread's stack sits inside it.
+
+### What to do, in this order
+
+1. **Hardware register pages.** Five functions read EE timers (`set_main_callback`, `init_comalgo`, `load_comalgo`, `get_can_use_demo`, `msPlayMovie`), mostly to seed `rand` and to time movies. Replace each read with `dw2_timer_count()` under the PC switch, keeping `DW2_FIXED_SEED`. The GS, DMA and VU pages have no readers left after Steps 5 to 7. Unmap them all and run the survey: any missed access now crashes with a clear address in the crash log.
+2. **Scratchpad.** 101 functions in 36 units use it, nearly all as a place to build packets, which is gone. What remains is small: the double-buffer index at `0x70003FFC` (read as a literal in `draw_model_vu1` and others), the draw-link list of `037_stageclp`, and temporaries. Give each a named variable under the PC switch. Then unmap the page and run the survey.
+3. **Uncached mirrors.** Eight units OR `0x20000000` or `0x30000000` into a pointer (15 places), and seven functions build kernel-segment addresses. Wrap each in a macro that is the identity on the PC. Remove the two mirror mappings. `FlushCache` and its relatives (95 uses) are already empty; delete the calls under the PC switch.
+4. **Uninitialised reads.** The game stack was moved into PS2 memory because some functions read locals they never set, and a stale PS2 address reads as a harmless tiny float while a host stack address reads as a NaN. Fix the cause: compile game units with `-ftrivial-auto-var-init=zero`, then move the game thread to a normal host stack and drop `-Wl,--wrap=main`. Confirm with the tick digest; zero and 1e-38 should behave the same, and any place where they do not is a real bug to guard in source.
+5. **Heap.** Replace the window allocator with an arena obtained from the host at any address. Keep its size at the release's PS2 heap size at first, so out-of-memory behaviour and `heap_check` stay comparable, then allow it to grow.
+6. **Address independence.** Remove the fixed link addresses from `pc_link.py`'s linker script and link the image as an ordinary relocatable program. Before deleting `ps2mem.c`, prove nothing depends on the old addresses: link once with the data moved by `0x10000000`, run the survey, and compare the tick digest. Then turn address randomisation on.
+   - The 59 data words that looked like pointers but were numbers were fixed on 2026-11-28 (`data_false_pointers.py`). Re-run that tool; it must report none.
+   - Search for pointers used as numbers: comparisons against address ranges, pointers stored in 32-bit fields with flag bits, and pointer differences across objects.
+7. **Delete** `port/src/ps2mem.c`, `port/include/ps2mem.h`, `host_linux/host.ld`, the address reservation in `dw2.exe`, and `DW2_WATCHPAGE`.
+
+### 64-bit
+
+A 64-bit build is not needed for "nothing emulated": a 32-bit program is still native. It is needed for Musou Mix, and this is the cheapest moment to do it because the address assumptions have just been removed. If Daniel wants it now (section 16), follow section 5.1 of `BUILD_PLAN.md`:
+
+1. Add a size assertion for every structure that is read from a disc file or laid over a buffer, with the size from the PS2 build (`layout_audit.py` has them).
+2. In those structures, store pointers as 32-bit offsets behind accessor macros that are the plain pointer on the PS2.
+3. Keep `pc_model.py`'s data model (64-bit `long`, 4-byte C++ `bool`, GCC 2.9 alignment) for file-backed structures only.
+4. Build with `-m64` and repeat the survey and the digest. The x87 float-return shim disappears on its own, because 64-bit code returns floats in SSE registers.
+
+### Exit test
+
+- The process map shows no mapping at a fixed PS2 address, and the game runs with address randomisation on, for the whole survey, on all five releases.
+- Tick digest identical to the baseline.
+- A 30-minute attract loop ends with the heap where it started (the 2026-11-30 leak check).
+
+## 14. Step 10: the remaining layers
+
+Four smaller layers are not hardware models, but each makes the program behave as if it were still compiled for and running on a PS2. They go last because they depend on the earlier steps.
+
+### 14.1 The float trap
+
+`eefpu.c` runs the game with SSE exceptions unmasked. When an instruction would produce infinity or NaN, a handler decodes it and writes the result the PS2's FPU would give: the largest finite value for a division by zero, the root of the magnitude for a negative square root, saturation for an out-of-range conversion.
+
+1. Add a logging mode that records every trapping instruction with its function, without changing the fix-up. Run the survey and two long battles on each release. The result is a list of sites.
+2. At each site, change the source under the PC switch to say what the game relies on: `ps2_div(a, b)`, `ps2_sqrt(x)`, `ps2_ftoi(x)` from a small header, or a plain guard such as "if the length is zero, skip". `SetView`'s `320 / tan(0)` is the known example.
+3. When a full survey traps nowhere, mask the exceptions and delete `eefpu.c` and `nanstep.c`. Keep the logging mode as a test build for a few weeks.
+4. Keep flush-to-zero and denormals-are-zero set. They are processor modes, not emulation.
+5. `mathfix.c` (libm results kept finite at the edges) is game behaviour. Fold it into the same header.
+
+### 14.2 The interrupt model
+
+`platform.c` delivers a 60 Hz vertical blank by interrupting the game thread with a signal and running the game's handlers on its stack. `signals.c` reproduces that on Windows. The game does real work in those handlers: `main_callback` sends the frame, and the loading screen animates from there while the main thread reads the disc.
+
+1. Call the handlers cooperatively instead: from the replacement for `sceGsSyncV` and `wait_vsync`, and from inside the port's blocking services (disc reads, movie frames), which are the only places the main thread waits for long.
+2. Where the loading animation needs to run during a long computation, add explicit yield calls under the PC switch at the loop the profiler shows.
+3. Remove the timer signal, the asynchronous delivery in `signals.c`, and the interrupt-controller bookkeeping. Keep `AddIntcHandler` only as "register a per-tick callback".
+
+This is the riskiest small item, because timing bugs here are intermittent. Test with the opening, every loading screen, and the 20-minute attract loop.
+
+### 14.3 Call and object-model shims
+
+The matched source reproduces PS2 machine code, and some of it only works because of how that machine passes arguments. The link fixes this up today (`abi_shims.py`, `passthrough.c`, narrow-return and float-return shims), and `cxx_virtual.py` rewrites 61 files so that modern C++ uses GCC 2.9's object layout.
+
+1. **Prototypes.** `abi_report.json` lists every call whose caller and definition disagree. Correct the declaration in the header under the PC switch so both sides agree, one pair at a time, until the report is empty. Then delete the shims and `passthrough.c`.
+2. **C++ objects.** This is optional for the goal: the rewrite is a compile-time transformation, not something running. Leave `cxx_virtual.py` in place unless the 64-bit work or Musou Mix needs the compiler's own object model. If so, follow `docs/pc_port/cxx_abi.md`, starting with the five classes whose size differs (`CBaseObj`, `CFixModelObj`, `CEffect2D`, `CEffect3D`, `CLocus`).
+
+### 14.4 The Windows loader
+
+On Windows the game is a Linux program image that `dw2host.dll` loads and serves with about 65 Linux C library functions and Linux-style signals.
+
+1. After Step 9 (no fixed addresses) and 14.1 and 14.2 (no signals needed), build the game for Windows directly with the MinGW-w64 compiler `build.sh` already uses for the host, linking the host code in.
+2. Each release becomes an ordinary `dw2-us.exe`, `dw2-jp.exe` and so on, or one `dw2.exe` with a DLL per release. The launcher picks by the disc found, as now.
+3. Delete `linux_abi.c`, the ELF loader in `host_main.c`, and the rest of `signals.c`. Crash logs come from a normal Windows exception filter.
+4. The Linux build is already an ordinary program and needs only the same clean-ups.
+
+### Exit test
+
+- Survey and tick digest pass on all five releases with exceptions masked and no signal handlers installed.
+- `abi_report.json` is empty.
+- On Windows, the game starts from a single native executable per release, and a forced crash still writes a crash log.
+
+## 15. Verification
+
+Four standing tests run after every step, and one audit runs at the end. Each step's own exit test is in its section.
+
+### Standing tests
+
+| Test | Proves | Tool | Runs when |
+| --- | --- | --- | --- |
+| Survey run | Every screen still works | Scripted pad, `DW2_SHOTS`, per release | After every commit that flips a default |
+| Picture diff | A native family draws what the packet path drew | `shot_compare.py`, family on against off | Steps 1 to 5. Not possible after Step 6 except against `last-packet-renderer` |
+| Tick digest | Gameplay did not change | `DW2_FIXED_SEED=1`, per-tick hash | After every step. Must be identical, not close |
+| Sound capture | The mix did not change | `DW2_WAV` | Step 8, and after 14.2 |
+
+Keep the existing five-region PS2 proof running for any change that touches `src/` or `include/` outside a PC guard.
+
+### Final audit
+
+The migration is finished when every line below is true for all five releases, on Windows and Linux.
+
+- [ ] The files named in section 1, item 8, are gone, and nothing includes them.
+- [ ] `nm` on the image shows no symbol matching `sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)`, `dw2_vu`, `dw2_gs`, `dw2_dma`, `iop_`, `spu_` or `ps2mem`.
+- [ ] The image has no `.vutext` or `.vudata` section.
+- [ ] A search of the PC build's preprocessed game source finds no `0x1000`, `0x1100`, `0x1200` or `0x7000` address constant used as a pointer, and no `| 0x20000000`.
+- [ ] The process map has no mapping at a fixed address; address randomisation is on.
+- [ ] No signal or exception handler is installed except the crash logger.
+- [ ] SSE exceptions are masked.
+- [ ] `abi_report.json` is empty.
+- [ ] On Windows the game is a native executable; `linux_abi.c` is gone.
+- [ ] The survey, the tick digest and a hand-played battle pass.
+- [ ] `BUILD_PLAN.md`, `port/host_windows/README.md` and `port/host_linux/README.txt` describe the program as it now is, and the removed settings are gone from `dw2.ini`'s defaults and the launcher.
+
+## 16. Order of work, risks and decisions
+
+Graphics is one long chain; VU0 maths and sound are side tracks that can start any time; the memory model and the last layers come after everything else.
+
+```
+Step 0  Scaffolding (renderer interface, switches, census, tick digest)
+  |
+Step 1  Character models          Side tracks, start any time:
+  |                                 Step 7  VU0 maths
+Step 2  Stage geometry              Step 8  Sound
+  |                                 (both finished before Step 9)
+Step 3  Particles and 3D effects
+  |
+Step 4  2D layer
+  |
+Step 5  Textures and screen effects (census ends empty)
+  |
+Step 6  Delete DMA, VIF, VU1 and GS
+  |
+Step 9  Memory model (optional 64-bit)   <- also needs Steps 7 and 8
+  |
+Step 10 Last layers -> Final audit (section 15)
+```
+
+Read down the left column. Step 6 starts only when Step 5 leaves the census empty. Step 9 starts only when Step 6 and both side tracks are done.
+
+### Risks
+
+| Risk | Why it matters | What limits it |
+| --- | --- | --- |
+| The matched source is exact but not yet typed | Many routines reach into structures by raw offset (`M2C_FIELD(arg0, ..., 0x1C)`). Every family starts with recovering layouts before any drawing code can be written. This is the main cost of Steps 1 to 5 | The layout notes in rule 8; start with the functions the census ranks highest |
+| Model and stage files hold data shaped for the VU | The loader must read those blocks. If the shapes vary more than expected the loader grows | Settle it first in Step 1, item 2, before writing shaders |
+| Unknown number of GS memory tricks | Each is its own small investigation | The census in Step 5 turns "unknown" into a list |
+| Mixed frames draw in the wrong order or depth | Flicker or missing objects while families are half converted | The marker design and the test triangle in Step 0 |
+| The reference disappears at Step 6 | Later picture bugs have nothing to diff against | The `last-packet-renderer` tag; do not start Step 6 early |
+| Cooperative vertical blank changes timing | Intermittent stalls on loading screens or in the opening | Do it last, alone, with the long attract run |
+| Five releases | Japan's game is laid out differently; Europe's timing is scaled | Every exit test runs on all five before a default flips |
+
+No effort figures are given here because none have been measured. By size, Steps 1 to 5 are most of the work, and Step 5 is the least predictable.
+
+### Decisions needed from Daniel
+
+| # | Decision | Options | Suggested |
+| --- | --- | --- | --- |
+| 1 | How close must a native picture be to the packet path's? | Pixel-identical, or within a small numeric threshold and identical to the eye | Threshold. Float shaders cannot reproduce the GS's integer blending bit for bit |
+| 2 | May the software renderer and the GDI fallback be dropped at Step 6? | Drop them, or keep the GS model alive for PCs without Vulkan 1.3 | Drop. Keeping them means the goal is never reached |
+| 3 | Must the VU0 maths stay bit-identical? | Same polynomials with the VU's rounding, or the same polynomials with ordinary rounding | Bit-identical. It keeps the tick digest and any comparison with the PS2 valid |
+| 4 | Reverb | Keep the current effect with its preset, or a new room reverb | Keep. It is what the game sounds like |
+| 5 | 64-bit | With Step 9, or later before Musou Mix | With Step 9, while the address work is fresh |
+| 6 | C++ object model | Leave the compile-time rewrite, or convert the 61 files | Leave it until something needs the change |
+
+### Start here
+
+1. Commit the 43 open files, tag `pre-native-2026-11-30`, write the backup.
+2. Add the authorization block to `AGENTS.md` and link this instruction from `BUILD_PLAN.md`.
+3. Build the census, the tick digest and the survey recording (section 4.4). Their output is the measured to-do list for everything that follows.
