@@ -359,7 +359,7 @@ static void watchdog(int sig)
 }
 
 /* DW2_PROFILE=1: sample the running thread's EIP 250 times per CPU second; on SIGTERM (the end of a timed run)
-   print the 40 busiest 64-byte code ranges with their symbols. */
+   print the 1500 busiest 64-byte code ranges with their symbols. */
 #define PROF_BINS 65536
 static unsigned int *prof_addr, *prof_count, prof_total;   /* outside the emulated RAM (dw2_big_alloc) */
 void *dw2_big_alloc(unsigned int size);
@@ -383,7 +383,7 @@ static void prof_report(int sig)
     int n, i, best;
     (void)sig;
     dw2_log("profile: busiest code ranges (samples, address):", 0);
-    for (n = 0; n < 40; n++) {
+    for (n = 0; n < 1500; n++) {
         void *frame[1];
         char line[16];
         unsigned int c;
@@ -512,15 +512,36 @@ int sceGsSyncV(int mode)
    GS draws from a queue on its own thread (gs.c), so transfers end at PS2 speed. */
 int dw2_dma_wait(unsigned int b);
 void dw2_gs_drain(void);
+unsigned int dw2_sync_last[6];         /* the last wait that waited: began this long after its VIF1 transfer did, the
+                                          transfer's length, the wait's, and from the transfer's start to the wait's end */
+unsigned int dw2_sync_stats[4];        /* calls, microseconds inside, microseconds between calls (gs_gpu.h reports) */
 int sceGsSyncPath(int mode, unsigned short timeout)
 {
+    static long long left;
+    long long t0;
+    int bad;
     (void)timeout;
     if (mode)
         return ((DW2_REG32(0x10009000u) | DW2_REG32(0x1000a000u)) & 0x100u) ? 1 : 0;
-    if (dw2_dma_wait(0x10009000u) | dw2_dma_wait(0x1000a000u))
-        return -1;
-    dw2_gs_drain();                    /* and the GS has drawn everything (gs.c queue) */
-    return 0;
+    t0 = now_us();
+    dw2_sync_stats[0]++;
+    if (left)
+        dw2_sync_stats[2 + (dw2_sync_stats[0] & 1)] += (unsigned int)(t0 - left);
+    bad = dw2_dma_wait(0x10009000u) | dw2_dma_wait(0x1000a000u);
+    dw2_sync_last[4] = (unsigned int)(now_us() - t0);      /* (of the wait: for the transfers; the rest for the GS) */
+    if (!bad)
+        dw2_gs_drain();                /* and the GS has drawn everything (gs.c queue) */
+    left = now_us();
+    dw2_sync_stats[1] += (unsigned int)(left - t0);
+    if (left - t0 > 300) {             /* a wait that waited: for the VIF1 transfer that has just ended */
+        extern unsigned int dw2_vif1_chain[2];
+        dw2_sync_last[0] = (unsigned int)t0 - dw2_vif1_chain[0];
+        dw2_sync_last[1] = dw2_vif1_chain[1];
+        dw2_sync_last[2] = (unsigned int)(left - t0);
+        dw2_sync_last[3] = (unsigned int)left - dw2_vif1_chain[0];
+        dw2_sync_last[5] = dw2_sync_last[4];
+    }
+    return bad ? -1 : 0;
 }
 void sceGsResetPath(void) { }
 /* The rest of the GS library (sceGsResetGraph, sceGsSetDef*, sceGsSwapDBuff*, ...) is the matched library source,

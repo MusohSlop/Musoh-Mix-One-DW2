@@ -1750,6 +1750,7 @@ static void vs_check(void)                   /* the GS thread, between pieces of
     frame_out(-1, 0);
 }
 
+static volatile int view_req;               /* dw2_gs_store_image asks, the GS thread answers */
 static void *gs_thread(void *arg)
 {
     struct dw2_ts nap = { 0, 50000 };
@@ -1784,6 +1785,13 @@ static void *gs_thread(void *arg)
         vs_check();
         if (gpu_on)
             gpu_pending(0);
+        if (view_req) {                     /* the game reads GS memory (dw2_gs_store_image): what the GPU drew, first */
+            if (gpu_on)
+                gpu_cpu_view();
+            gs_sync();
+            __sync_synchronize();
+            view_req = 0;
+        }
         if (++spins < SPINS) {
             __asm__ volatile("pause");
             continue;
@@ -1812,15 +1820,17 @@ static void *gs_thread(void *arg)
 
 static void gs_start(void)
 {
+    static volatile int started;
+    dw2_pthread_t th;
+    /* (first the test: this is called for every packet, and the five settings below were read from the environment
+       again each time, 700 ns a packet, half of the VIF's time in the opening) */
+    if (started || __sync_lock_test_and_set(&started, 1))
+        return;
     px_count = getenv("DW2_FRAMES") != 0;
     census_on = getenv("DW2_GSCENSUS") != 0;
     nofog = getenv("DW2_NOFOG") != 0;
     noz = getenv("DW2_NOZ") != 0;
     notex = getenv("DW2_NOTEX") != 0;
-    static volatile int started;
-    dw2_pthread_t th;
-    if (started || __sync_lock_test_and_set(&started, 1))
-        return;
     make_columns();
     gpu_start();
     queue = dw2_big_alloc(QUEUE_QW * 16);
@@ -1840,8 +1850,7 @@ static void enqueue(const u32 *qw, unsigned int count)
         }
         n = count < room ? count : room;
         if (n > QUEUE_QW - h) n = QUEUE_QW - h;
-        for (i = 0; i < n * 4; i++)
-            queue[h * 4 + i] = qw[i];
+        __builtin_memcpy(queue + h * 4, qw, n * 16);
         __sync_synchronize();
         q_head = (h + n) & (QUEUE_QW - 1);
         qw += n * 4;
@@ -1877,8 +1886,7 @@ void dw2_gif_data(const void *qw, unsigned int count)
 /* GS memory to the game (sceGsExecStoreImage, port/src/gslib.c): the pixels of a rectangle, in the layout a
    local-to-host transfer delivers them (4 bytes a pixel for PSMCT32, 3 for PSMCT24, 2 for the 16-bit formats),
    once everything queued has been drawn. The opening's last picture is fetched so, to turn it grey. From GS
-   memory: while the GPU renderer draws, what it has not copied back is not in it (the opening is drawn by the
-   software GS, the main game makes no such transfer). */
+   memory: the GS thread first brings back what the GPU renderer drew (view_req; the GPU is that thread's). */
 void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
                         unsigned int w, unsigned int h, unsigned char *dst)
 {
@@ -1887,6 +1895,13 @@ void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, u
     dw2_gs_drain();
     if (!vram)
         return;
+    {
+        struct dw2_ts nap = { 0, 50000 };
+        unsigned int spins = 0, waits = 0;
+        view_req = 1;
+        while (view_req && waits++ < 40000000u)
+            relax(&spins, &nap);
+    }
     for (y = 0; y < h; y++)
         for (x = 0; x < w; x++) {
             u32 v = vram_read((int)spsm, sbp, sbw, (x0 + x) & 2047, (y0 + y) & 2047);
@@ -1930,8 +1945,14 @@ void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int siz
             dw2_log("kick: ", line);
         }
 logged:
-        for (k = 0; k <= n; k++)
-            enqueue((const u32 *)(mem + (((addr + k) * 16) & (size - 1))), 1);
+        {   /* the tag and its data: in one piece unless the packet wraps at the end of VU memory */
+            u32 at = (addr * 16) & (size - 1);
+            if (at + (n + 1) * 16 <= size)
+                enqueue((const u32 *)(mem + at), n + 1);
+            else
+                for (k = 0; k <= n; k++)
+                    enqueue((const u32 *)(mem + (((addr + k) * 16) & (size - 1))), 1);
+        }
         addr += n + 1;
         if (eop)
             break;

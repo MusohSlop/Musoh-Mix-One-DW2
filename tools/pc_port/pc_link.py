@@ -10,7 +10,7 @@ names are defined by more than one object and which references nothing defines, 
 The evidence directory is a verified `link_build.py --data` run of the same region (its objects.json: each
 function's EE object symbol and address, and every relocation's symbol and resolved original address).
 """
-import argparse, collections, concurrent.futures as cf, csv, json, re, subprocess, sys
+import argparse, collections, concurrent.futures as cf, csv, hashlib, json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -592,14 +592,51 @@ def stage3(built, a, out, defs, unresolved):
     pobj = out / 'port'
     pobj.mkdir(exist_ok=True)
     port_objs, provided = [], set()
-    for src in sorted((ROOT / 'port/src').rglob('*.c')) + sorted((ROOT / 'port/src').rglob('*.cpp')):
-        o = pobj / (src.stem + '.o')
-        cc = a.cxx if src.suffix == '.cpp' else a.cc
-        r = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + [ '-c', str(src), '-o', str(o)],
-                           capture_output=True, text=True)
+    # The VU1 microprograms of this region's executable as C (tools/pc_port/vu_compile.py; port/src/vu.c includes
+    # the result). Derived from game code, so it is made here, in the build directory.
+    gen = out / 'gen'
+    gen.mkdir(exist_ok=True)
+    vuc = []
+    elfs = sorted(p for p in Path(a.evidence).glob('S[A-Z][A-Z][A-Z]_[0-9][0-9][0-9].[0-9][0-9]') if p.is_file())
+    if elfs:
+        r = subprocess.run([sys.executable, str(ROOT / 'tools/pc_port/vu_compile.py'), str(elfs[0]), '--out',
+                            str(gen / 'vu_compiled.h')], capture_output=True, text=True)
         if r.returncode:
-            raise RuntimeError('port compile failed: %s\n%s' % (src, r.stderr[-600:]))
+            raise RuntimeError('vu_compile failed:\n' + r.stderr[-800:])
+        print('stage 3: ' + r.stdout.strip().replace('\n', '\n         '))
+        vuc = ['-I', str(gen), '-D', 'DW2_VU_COMPILED']
+    else:
+        print('stage 3: no executable in the evidence directory: the VU1 programs stay interpreted')
+
+    def port_compile(src, o, extra):
+        cc = a.cxx if src.suffix == '.cpp' else a.cc
+        cmd = [cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
+               '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + \
+              (['-D', 'DW2_PAL=1'] if a.pal else []) + vuc + extra + ['-c', str(src), '-o', str(o)]
+        # an object is kept while nothing it was made from has changed (vu.c with its compiled programs takes long)
+        pre = subprocess.run(cmd[:-4] + ['-E', str(src)], capture_output=True)
+        key = hashlib.sha256(' '.join(cmd).encode() + pre.stdout).hexdigest()
+        stamp = Path(str(o) + '.key')
+        if pre.returncode == 0 and o.exists() and stamp.exists() and stamp.read_text() == key:
+            return None
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode:
+            return r.stderr[-600:]
+        stamp.write_text(key)
+        return None
+
+    port_srcs = sorted((ROOT / 'port/src').rglob('*.c')) + sorted((ROOT / 'port/src').rglob('*.cpp'))
+    wobj = out / 'port_win'
+    wobj.mkdir(exist_ok=True)
+    work = [(src, pobj / (src.stem + '.o'), []) for src in port_srcs] + \
+           [(src, wobj / (src.stem + '.o'), ['-D', 'DW2_HOST_WINDOWS']) for src in port_srcs]
+    with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        errs = list(ex.map(lambda w: port_compile(*w), work))
+    for (src, o, extra), e in zip(work, errs):
+        if e:
+            raise RuntimeError('port compile%s failed: %s\n%s' % (' (Windows host)' if extra else '', src, e))
+    for src in port_srcs:
+        o = pobj / (src.stem + '.o')
         port_objs.append(o)
         provided |= {n for k, n in nm(str(o))[0]}
     canon_data = {}
@@ -694,18 +731,7 @@ def stage3(built, a, out, defs, unresolved):
     if r.returncode == 0:
         # The same program for the Windows host (port/host_windows loads this ELF image): only port/ differs,
         # compiled with DW2_HOST_WINDOWS (thread data through the host's thread block, not ELF TLS).
-        wobj = out / 'port_win'
-        wobj.mkdir(exist_ok=True)
-        wobjs = []
-        for src in sorted((ROOT / 'port/src').rglob('*.c')) + sorted((ROOT / 'port/src').rglob('*.cpp')):
-            o = wobj / (src.stem + '.o')
-            cc = a.cxx if src.suffix == '.cpp' else a.cc
-            rw = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + [ '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
-                                 '-o', str(o)], capture_output=True, text=True)
-            if rw.returncode:
-                raise RuntimeError('port compile (Windows host) failed: %s\n%s' % (src, rw.stderr[-600:]))
-            wobjs.append(o)
+        wobjs = [wobj / (src.stem + '.o') for src in port_srcs]
         (out / 'objects_win.txt').write_text('\n'.join(objs + [str(o) for o in wobjs] + [str(so)]) + '\n')
         wcmd = [c.replace(str(out / 'objects.txt'), str(out / 'objects_win.txt')) if c.startswith('@') else c for c in cmd]
         wcmd[wcmd.index(str(out / 'dw2'))] = str(out / 'dw2win.elf')

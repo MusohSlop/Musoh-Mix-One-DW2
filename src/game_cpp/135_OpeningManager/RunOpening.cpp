@@ -24,6 +24,14 @@ extern "C" int Read__6CKzPad(void*);
 /* PC: the port is told while the opening runs (port/src/gs_gpu.h dw2_pc_opening), on every way out. */
 extern "C" void dw2_pc_opening(int on);
 struct PcOpeningRuns { PcOpeningRuns() { dw2_pc_opening(1); } ~PcOpeningRuns() { dw2_pc_opening(0); } };
+/* PC: the opening is made for one step every vertical blank, 3690 of them, as long as its music. The PS2 keeps
+   that pace; a PC that takes longer over a picture now and then would fall behind the music for good (the loop
+   below waits for the next blank and carries on from where it was). So the blanks a picture overran are counted
+   here, and for each of them one step is taken without its picture: the scene is updated and its display list
+   built as always, but not sent, and nothing waits. The next picture then shows the scene where it belongs.
+   Not while the last picture turns grey (that part reads the picture back), and not without limit. */
+static int pcBlanksOwed;
+extern "C" void dw2_pc_opening_step(int drawn);
 #endif
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #if DW2_PLATFORM == DW2_PLATFORM_PC
@@ -34,6 +42,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
  return -1;
 #endif
  PcOpeningRuns pcOpeningRuns;
+ pcBlanksOwed=0;
 #endif
  _16_GLOBAL_$N$g_pad$nOffsetX=offsetX;_16_GLOBAL_$N$g_pad$nOffsetY=offsetY;
  int aborted=0;bool done=false;CGrayOut gray(640,_16_GLOBAL_$N$g_pad$g_nScreenHeight);
@@ -59,6 +68,10 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    }
    running=_16_GLOBAL_$N$g_pad$g_pScene->Update();
    U*p=_16_GLOBAL_$N$g_pad$g_pScene->Render(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+   if(pcBlanksOwed>0&&!gray.Active()){pcBlanksOwed--;dw2_pc_opening_step(0);continue;}
+   dw2_pc_opening_step(1);
+#endif
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
    int count=_16_GLOBAL_$N$g_pad$g_nVSyncCount;
    while(count==_16_GLOBAL_$N$g_pad$g_nVSyncCount||_16_GLOBAL_$N$g_pad$g_nVSyncCount>0){}
@@ -67,6 +80,9 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    sceGsSetHalfOffset((char*)&g_gsDBuff+(g_nActiveBuff?96:336),0x800,0x800,field);
    if(gray.IsGrayStart()){gray.GrayGetScene(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));g_pDmaVif[0]|=0x40;}
    if(gray.Active())gray.GrayOut(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+   if(_16_GLOBAL_$N$g_pad$g_nVSyncCount<0&&!gray.Active()){pcBlanksOwed-=_16_GLOBAL_$N$g_pad$g_nVSyncCount;if(pcBlanksOwed>6)pcBlanksOwed=6;}
+#endif
    _16_GLOBAL_$N$g_pad$g_nVSyncCount=_16_GLOBAL_$N$g_pad$g_nWaitCount;
    g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);sceGsSwapDBuff(&g_gsDBuff,g_nActiveBuff);
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}

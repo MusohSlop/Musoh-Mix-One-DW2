@@ -17,6 +17,7 @@ struct dw2_timespec { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
 long long dw2_now_us(void);
 extern unsigned int dw2_times[8];
+unsigned int dw2_vif1_chain[2];     /* the last VIF1 transfer: when it began (microseconds, low word) and how long it took */
 /* A short wait between threads: spin first (the other side is usually microseconds away), then sleep. A 20 us
    nanosleep takes far longer than 20 us (timer slack, and more in a virtual machine), and the renderer waits like
    this many times per frame. */
@@ -259,6 +260,10 @@ static void *dmac_thread(void *arg)
                     run_normal(next);
                 if (next == 1 || next == 2)
                     dw2_times[next - 1] += (unsigned int)(dw2_now_us() - t0);
+                if (next == 1) {
+                    dw2_vif1_chain[0] = (unsigned int)t0;
+                    dw2_vif1_chain[1] = (unsigned int)(dw2_now_us() - t0);
+                }
             }
             start_seq[next] = 0;
             DW2_REG32(b + CHCR) = DW2_REG32(b + CHCR) & ~0x100u;

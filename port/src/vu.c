@@ -138,14 +138,14 @@ static void trace(const char *what, int unit, u32 a, u32 n)
 
 #define VI16(r) ((r) ? (v->vi[r] & 0xffffu) : 0u)
 
-static float vf(vu *v, int r, int lane)
+static __inline__ __attribute__((always_inline)) float vf(vu *v, int r, int lane)
 {
     if (r == 0)
         return lane == 3 ? 1.0f : 0.0f;
     return v->vf[r].f[lane];
 }
 
-static void set_vi(vu *v, int r, u32 val)
+static __inline__ __attribute__((always_inline)) void set_vi(vu *v, int r, u32 val)
 {
     if (r)
         v->vi[r] = val & 0xffffu;
@@ -161,7 +161,7 @@ static void q_done(vu *v)
 static void commit_q(vu *v) { if (v->qwait) { q_done(v); v->qwait = 0; } }
 static void commit_p(vu *v) { if (v->pwait) { v->vi[23] = dw2_fbits(v->ppend); v->pwait = 0; } }
 
-static float qreg(vu *v) { return dw2_bitsf(v->vi[22]); }
+static __inline__ __attribute__((always_inline)) float qreg(vu *v) { return dw2_bitsf(v->vi[22]); }
 
 /* MAC flags for a result written to the lanes in mask; status Z/S/U/O and their sticky bits */
 static void set_flags(vu *v, const float *r, int mask)
@@ -274,7 +274,7 @@ static const u32 lane_mask[16][4] = {
     LM_ROW(8), LM_ROW(9), LM_ROW(10), LM_ROW(11), LM_ROW(12), LM_ROW(13), LM_ROW(14), LM_ROW(15) };
 
 /* d = the lanes of r that mask selects, the others as they are */
-static __inline__ void put_lanes(float *d, const float *r, int mask)
+static __inline__ __attribute__((always_inline)) void put_lanes(float *d, const float *r, int mask)
 {
     if (mask == 15) {
         _mm_storeu_ps(d, _mm_loadu_ps(r));
@@ -285,7 +285,7 @@ static __inline__ void put_lanes(float *d, const float *r, int mask)
 }
 
 /* the VU's view of four values: an Inf/NaN pattern is the largest finite value of its sign */
-static __inline__ __m128 vfix(__m128 r)
+static __inline__ __attribute__((always_inline)) __m128 vfix(__m128 r)
 {
     const __m128i ex = _mm_set1_epi32(0x7f800000);
     __m128i u = _mm_castps_si128(r);
@@ -315,25 +315,67 @@ static __inline__ float vout(float r)
     return (u & 0x7f800000u) == 0x7f800000u ? dw2_bitsf((u & 0x80000000u) | 0x7f7fffffu) : r;
 }
 
-static void fmac(vu *v, int op, int mask, int fs, int ft, int bc, float *out, int flags)
+#define VU_INLINE static __inline__ __attribute__((always_inline))
+/* the operation with every operand and intermediate result put through vfix: the rule itself. fmac_i below
+   computes without, and comes here when an Inf/NaN pattern turned up anywhere (it hardly ever does) */
+static __attribute__((noinline)) __m128 fmac_exact(int op, __m128 a, __m128 b, __m128 acc)
 {
-    __m128 a = vfix(_mm_loadu_ps(v->vf[fs].f)), b, r;      /* vu_run keeps VF0's storage at (0, 0, 0, 1) */
-    if (bc < 0)
-        b = vfix(_mm_loadu_ps(v->vf[ft].f));
-    else
-        b = vfix(_mm_set1_ps(bc == 4 ? qreg(v) : bc == 5 ? dw2_bitsf(v->vi[21]) : v->vf[ft].f[bc]));
+    __m128 r;
+    a = vfix(a);
+    b = vfix(b);
     switch (op) {
     case 0: r = _mm_add_ps(a, b); break;
     case 1: r = _mm_sub_ps(a, b); break;
     case 2: r = _mm_mul_ps(a, b); break;
-    case 3: r = _mm_add_ps(vfix(_mm_loadu_ps(v->acc->f)), vfix(_mm_mul_ps(a, b))); break;
-    case 4: r = _mm_sub_ps(vfix(_mm_loadu_ps(v->acc->f)), vfix(_mm_mul_ps(a, b))); break;
+    case 3: r = _mm_add_ps(vfix(acc), vfix(_mm_mul_ps(a, b))); break;
+    case 4: r = _mm_sub_ps(vfix(acc), vfix(_mm_mul_ps(a, b))); break;
     case 5: r = _mm_max_ps(a, b); break;                   /* a > b ? a : b */
     default: r = _mm_min_ps(a, b); break;                  /* a < b ? a : b */
     }
-    _mm_storeu_ps(out, vfix(r));
+    return vfix(r);
+}
+
+/* lanes whose exponent is all ones (Inf or NaN patterns) */
+#define VU_BAD(x) _mm_cmpeq_epi32(_mm_and_si128(_mm_castps_si128(x), ex), ex)
+/* One check does for the sums and products: an Inf or NaN operand makes the product or sum one too (Inf * 0 and
+   Inf - Inf are NaN), and so on through ACC + a * b to the result; and a result that is neither came from
+   operands and a product that were neither. MAX and MINI pass an operand on, and x86's take the second operand
+   when either is a NaN, so there the operands are checked. */
+VU_INLINE void fmac_i(vu *v, int op, int mask, int fs, int ft, int bc, float *out, int flags)
+{
+    const __m128i ex = _mm_set1_epi32(0x7f800000);
+    __m128 a = _mm_loadu_ps(v->vf[fs].f), b, r, acc = a;      /* vu_run keeps VF0's storage at (0, 0, 0, 1) */
+    __m128i bad;
+    if (bc < 0)
+        b = _mm_loadu_ps(v->vf[ft].f);
+    else
+        b = _mm_set1_ps(bc == 4 ? qreg(v) : bc == 5 ? dw2_bitsf(v->vi[21]) : v->vf[ft].f[bc]);
+    switch (op) {
+    case 0: r = _mm_add_ps(a, b); bad = VU_BAD(r); break;
+    case 1: r = _mm_sub_ps(a, b); bad = VU_BAD(r); break;
+    case 2: r = _mm_mul_ps(a, b); bad = VU_BAD(r); break;
+    case 3:
+        acc = _mm_loadu_ps(v->acc->f);
+        r = _mm_add_ps(acc, _mm_mul_ps(a, b));
+        bad = VU_BAD(r);
+        break;
+    case 4:
+        acc = _mm_loadu_ps(v->acc->f);
+        r = _mm_sub_ps(acc, _mm_mul_ps(a, b));
+        bad = VU_BAD(r);
+        break;
+    case 5: r = _mm_max_ps(a, b); bad = _mm_or_si128(VU_BAD(a), VU_BAD(b)); break;     /* a > b ? a : b */
+    default: r = _mm_min_ps(a, b); bad = _mm_or_si128(VU_BAD(a), VU_BAD(b)); break;    /* a < b ? a : b */
+    }
+    if (__builtin_expect(_mm_movemask_epi8(bad), 0))
+        r = fmac_exact(op, a, b, acc);
+    _mm_storeu_ps(out, r);
     if (flags)
         flags_note(v, out, mask);
+}
+static void fmac(vu *v, int op, int mask, int fs, int ft, int bc, float *out, int flags)
+{
+    fmac_i(v, op, mask, fs, ft, bc, out, flags);
 }
 
 static int ftoi_sat(double d)
@@ -443,7 +485,7 @@ static void decode_pair(dpair *d, u32 lo, u32 hi)
     else d->lk = 5;
 }
 
-static void upper(vu *v, u32 op, wr *w)
+VU_INLINE void upper_i(vu *v, u32 op, wr *w, const int nf)
 {
     int dest = (op >> 21) & 15, ft = (op >> 16) & 31, fs = (op >> 11) & 31, fd = (op >> 6) & 31, f = op & 63;
     float *r = w->f;
@@ -469,10 +511,10 @@ static void upper(vu *v, u32 op, wr *w)
             for (i = 0; i < 3; i++)
                 r[i] = dw2_vu_out(dw2_vu_in(v->acc->f[i]) - (double)dw2_vu_out(a[i] * b[i]));
             r[3] = 0;
-            flags_note(v, r, dest & 14);
+            if (!nf) flags_note(v, r, dest & 14);
             w->mask = dest & 14;
         } else {
-            fmac(v, k, dest, fs, ft, bc, r, k != 5 && k != 6);
+            fmac_i(v, k, dest, fs, ft, bc, r, k != 5 && k != 6 && !nf);
         }
         w->kind = 1;
         w->reg = fd;
@@ -517,7 +559,7 @@ static void upper(vu *v, u32 op, wr *w)
             r[1] = dw2_vu_out(dw2_vu_in(vf(v, fs, 2)) * dw2_vu_in(vf(v, ft, 0)));
             r[2] = dw2_vu_out(dw2_vu_in(vf(v, fs, 0)) * dw2_vu_in(vf(v, ft, 1)));
             r[3] = 0;
-            flags_note(v, r, 14);
+            if (!nf) flags_note(v, r, 14);
             w->kind = 2; w->mask = 14;
             break;
         }
@@ -544,7 +586,7 @@ static void upper(vu *v, u32 op, wr *w)
                 case 0x2d: k = 4; bc = -1; break;
                 default: return;
             }
-            fmac(v, k, dest, fs, ft, bc, r, 1);
+            fmac_i(v, k, dest, fs, ft, bc, r, !nf);
             w->kind = 2;
             break;
         }
@@ -552,7 +594,13 @@ static void upper(vu *v, u32 op, wr *w)
     }
 }
 
-static __inline__ void commit(vu *v, const wr *w)
+/* (the interpreter's copy: every result's flags are kept) */
+static void upper(vu *v, u32 op, wr *w)
+{
+    upper_i(v, op, w, 0);
+}
+
+static __inline__ __attribute__((always_inline)) void commit(vu *v, const wr *w)
 {
     if (w->kind == 1) {
         if (w->reg)
@@ -576,9 +624,11 @@ unsigned int *dw2_vu1_reg_word(unsigned int offset)
     return &none;
 }
 
-static u8 *qaddr(vu *v, u32 qw)
+VU_INLINE u8 *qaddr_i(vu *v, const int unit, u32 qw)
 {
-    if (v->unit == 0 && ((qw * 16) & 0x4000u)) {           /* VU0 reaching VU1's registers */
+    if (unit == 1)
+        return vu1_mem + ((qw * 16) & 16383u);
+    if (unit == 0 && ((qw * 16) & 0x4000u)) {              /* VU0 reaching VU1's registers */
         static dw2_qword slot;
         u32 off = (qw * 16) & 0x3ffu;
         if (off < 0x200u)
@@ -589,11 +639,44 @@ static u8 *qaddr(vu *v, u32 qw)
     }
     return v->mem + ((qw * 16) & (v->memsize - 1));
 }
+static u8 *qaddr(vu *v, u32 qw)
+{
+    return qaddr_i(v, v->unit, qw);
+}
 
 static float efu_in(vu *v, int fs, int lane) { return (float)dw2_vu_in(vf(v, fs, lane)); }
 
 /* the lower instruction; returns a branch target (byte address) or -1; sets *lw for a VF load */
-static long lower(vu *v, u32 op, wr *lw, int *stop)
+unsigned long long dw2_vu_cycles[4];        /* DW2_OPENINGLOG: processor cycles in VU1 programs, in their XGKICKs, in VIF1 data */
+int dw2_vu_cycles_on;
+static __inline__ unsigned long long vu_tsc(void) { return __builtin_ia32_rdtsc(); }
+/* XGKICK. DW2_VUCHECK runs a compiled program first with its packets only noted (vu1_exec, below). */
+static int kick_hold = -1, kick_n;
+static u32 kick_note[2][64];
+static void vu_kick(vu *v, u32 addr)
+{
+    u32 h = 2166136261u, a;
+    if (kick_hold >= 0) {                   /* a checked run: where the packet is and what the memory holds */
+        for (a = 0; a < v->memsize; a += 4)
+            h = (h ^ *(const u32 *)(v->mem + a)) * 16777619u;
+        if (kick_n < 32) {
+            kick_note[kick_hold][kick_n * 2] = addr;
+            kick_note[kick_hold][kick_n * 2 + 1] = h;
+        }
+        kick_n++;
+        if (kick_hold == 0)
+            return;
+    }
+    if (dw2_vu_cycles_on) {
+        unsigned long long t0 = vu_tsc();
+        dw2_gs_xgkick(v->mem, addr, v->memsize);
+        dw2_vu_cycles[1] += vu_tsc() - t0;
+        return;
+    }
+    dw2_gs_xgkick(v->mem, addr, v->memsize);
+}
+
+VU_INLINE long lower_i(vu *v, u32 op, wr *lw, const u32 pc, const int unit)
 {
     int it = (op >> 16) & 31, is = (op >> 11) & 31, id = (op >> 6) & 31, dest = (op >> 21) & 15;
     s32 imm11 = (s32)(op << 21) >> 21;
@@ -622,7 +705,7 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
             case 0x34: case 0x36: {                     /* LQI, LQD */
                 const float *m;
                 if (s == 0x36) set_vi(v, is, VI16(is) - 1);
-                m = (const float *)qaddr(v, VI16(is));
+                m = (const float *)qaddr_i(v, unit, VI16(is));
                 lw->kind = 1; lw->reg = it; lw->mask = dest;
                 _mm_storeu_ps(lw->f, _mm_loadu_ps(m));
                 if (s == 0x34) set_vi(v, is, VI16(is) + 1);
@@ -631,7 +714,7 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
             case 0x35: case 0x37: {                     /* SQI, SQD: fs to (it) */
                 float *m;
                 if (s == 0x37) set_vi(v, it, VI16(it) - 1);
-                m = (float *)qaddr(v, VI16(it));
+                m = (float *)qaddr_i(v, unit, VI16(it));
                 put_lanes(m, v->vf[is].f, dest);
                 if (s == 0x35) set_vi(v, it, VI16(it) + 1);
                 return -1;
@@ -670,13 +753,13 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
                 for (lane = 0; lane < 4; lane++) lw->f[lane] = dw2_bitsf((u32)(s32)(short)VI16(is));
                 return -1;
             case 0x3e: {                                /* ILWR */
-                const u32 *m = (const u32 *)qaddr(v, VI16(is));
+                const u32 *m = (const u32 *)qaddr_i(v, unit, VI16(is));
                 for (lane = 0; lane < 4; lane++)
                     if (dest & (8 >> lane)) { set_vi(v, it, m[lane] & 0xffff); break; }
                 return -1;
             }
             case 0x3f: {                                /* ISWR */
-                u32 *m = (u32 *)qaddr(v, VI16(is));
+                u32 *m = (u32 *)qaddr_i(v, unit, VI16(is));
                 for (lane = 0; lane < 4; lane++)
                     if (dest & (8 >> lane)) m[lane] = VI16(it);
                 return -1;
@@ -698,10 +781,10 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
                 lw->kind = 1; lw->reg = it; lw->mask = dest;
                 for (lane = 0; lane < 4; lane++) lw->f[lane] = dw2_bitsf(v->vi[23]);
                 return -1;
-            case 0x68: set_vi(v, it, v->unit ? vu1_top : 0); return -1;     /* XTOP */
-            case 0x69: set_vi(v, it, v->unit ? vu1_itop : 0); return -1;    /* XITOP */
+            case 0x68: set_vi(v, it, unit ? vu1_top : 0); return -1;     /* XTOP */
+            case 0x69: set_vi(v, it, unit ? vu1_itop : 0); return -1;    /* XITOP */
             case 0x6c:                                  /* XGKICK */
-                if (v->unit) dw2_gs_xgkick(v->mem, VI16(is), v->memsize);
+                if (unit) vu_kick(v, VI16(is));
                 return -1;
             case 0x7b: commit_p(v); return -1;          /* WAITP */
             default:
@@ -734,25 +817,25 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
     }
     switch (op >> 25) {
     case 0x00: {                                        /* LQ */
-        const float *m = (const float *)qaddr(v, (VI16(is) + (u32)imm11) & 0xffff);
+        const float *m = (const float *)qaddr_i(v, unit, (VI16(is) + (u32)imm11) & 0xffff);
         lw->kind = 1; lw->reg = it; lw->mask = dest;
         _mm_storeu_ps(lw->f, _mm_loadu_ps(m));
         return -1;
     }
     case 0x01: {                                        /* SQ fs to (it + imm) */
-        float *m = (float *)qaddr(v, (VI16(it) + (u32)imm11) & 0xffff);
+        float *m = (float *)qaddr_i(v, unit, (VI16(it) + (u32)imm11) & 0xffff);
         put_lanes(m, v->vf[is].f, dest);
         return -1;
     }
     case 0x04: {                                        /* ILW */
-        const u32 *m = (const u32 *)qaddr(v, (VI16(is) + (u32)imm11) & 0xffff);
+        const u32 *m = (const u32 *)qaddr_i(v, unit, (VI16(is) + (u32)imm11) & 0xffff);
         int lane;
         for (lane = 0; lane < 4; lane++)
             if (dest & (8 >> lane)) { set_vi(v, it, m[lane] & 0xffff); break; }
         return -1;
     }
     case 0x05: {                                        /* ISW */
-        u32 *m = (u32 *)qaddr(v, (VI16(is) + (u32)imm11) & 0xffff);
+        u32 *m = (u32 *)qaddr_i(v, unit, (VI16(is) + (u32)imm11) & 0xffff);
         int lane;
         for (lane = 0; lane < 4; lane++)
             if (dest & (8 >> lane)) m[lane] = VI16(it);
@@ -775,20 +858,25 @@ static long lower(vu *v, u32 op, wr *lw, int *stop)
     case 0x1a: flags_read(v); set_vi(v, it, v->vi[17] & VI16(is)); return -1;                /* FMAND */
     case 0x1b: flags_read(v); set_vi(v, it, (v->vi[17] & 0xffff) | VI16(is)); return -1;     /* FMOR */
     case 0x1c: set_vi(v, it, v->vi[18] & 0xfff); return -1;                                   /* FCGET */
-    case 0x20: return (long)(v->pc + 8 + (u32)imm11 * 8);                                     /* B */
-    case 0x21: set_vi(v, it, (v->pc + 16) / 8); return (long)(v->pc + 8 + (u32)imm11 * 8);  /* BAL */
+    case 0x20: return (long)(pc + 8 + (u32)imm11 * 8);                                     /* B */
+    case 0x21: set_vi(v, it, (pc + 16) / 8); return (long)(pc + 8 + (u32)imm11 * 8);  /* BAL */
     case 0x24: return (long)(VI16(is) * 8);                                                   /* JR */
-    case 0x25: { long t = (long)(VI16(is) * 8); set_vi(v, it, (v->pc + 16) / 8); return t; }  /* JALR */
-    case 0x28: return VI16(is) == VI16(it) ? (long)(v->pc + 8 + (u32)imm11 * 8) : -1;        /* IBEQ */
-    case 0x29: return VI16(is) != VI16(it) ? (long)(v->pc + 8 + (u32)imm11 * 8) : -1;        /* IBNE */
-    case 0x2c: return (short)VI16(is) < 0 ? (long)(v->pc + 8 + (u32)imm11 * 8) : -1;         /* IBLTZ */
-    case 0x2d: return (short)VI16(is) > 0 ? (long)(v->pc + 8 + (u32)imm11 * 8) : -1;         /* IBGTZ */
-    case 0x2e: return (short)VI16(is) <= 0 ? (long)(v->pc + 8 + (u32)imm11 * 8) : -1;        /* IBLEZ */
-    case 0x2f: return (short)VI16(is) >= 0 ? (long)(v->pc + 8 + (u32)imm11 * 8) : -1;        /* IBGEZ */
+    case 0x25: { long t = (long)(VI16(is) * 8); set_vi(v, it, (pc + 16) / 8); return t; }  /* JALR */
+    case 0x28: return VI16(is) == VI16(it) ? (long)(pc + 8 + (u32)imm11 * 8) : -1;        /* IBEQ */
+    case 0x29: return VI16(is) != VI16(it) ? (long)(pc + 8 + (u32)imm11 * 8) : -1;        /* IBNE */
+    case 0x2c: return (short)VI16(is) < 0 ? (long)(pc + 8 + (u32)imm11 * 8) : -1;         /* IBLTZ */
+    case 0x2d: return (short)VI16(is) > 0 ? (long)(pc + 8 + (u32)imm11 * 8) : -1;         /* IBGTZ */
+    case 0x2e: return (short)VI16(is) <= 0 ? (long)(pc + 8 + (u32)imm11 * 8) : -1;        /* IBLEZ */
+    case 0x2f: return (short)VI16(is) >= 0 ? (long)(pc + 8 + (u32)imm11 * 8) : -1;        /* IBGEZ */
     default:
-        (void)stop;
         return -1;
     }
+}
+
+static long lower(vu *v, u32 op, wr *lw, int *stop)
+{
+    (void)stop;
+    return lower_i(v, op, lw, v->pc, v->unit);
 }
 
 /* run from byte address start until the E bit (and its delay slot) */
@@ -887,6 +975,235 @@ static void vu_run(vu *v, u32 start)
                 vu0_report_caller();
         }
     }
+}
+
+/* ---------------------------------------------------------------- compiled programs (VU1)
+
+   The interpreter spends most of a pair on finding out what the pair is. The game's VU1 programs are fixed data,
+   so tools/pc_port/vu_compile.py writes each of them out as a C function, one vuc_pair() call a pair with the
+   pair's words as constants (vu_compiled.h, generated into the build directory at link time). vuc_pair is the
+   interpreter's loop body: upper_i and lower_i are the same code upper() and lower() run, inlined, and the
+   compiler folds the decoding away. The generator adds the control flow and the one thing the interpreter cannot
+   know: which results' MAC flags nothing reads (`nf`), so they need not be kept.
+
+   A function is used only while the microprogram memory holds exactly the words it was made from (checked after
+   every upload), and never for a program that reads the status register (its sticky bits need every result).
+   DW2_VUC=0 turns the compiled programs off; DW2_VUC=check runs every program both ways, the compiled one first
+   with its XGKICKs held back, and reports the first difference in registers, memory or packets. */
+static unsigned int micro_gen = 1;          /* counts the microprogram uploads (MPG) */
+struct vuc_unit { const char *name; u32 start, end; const u32 *code; int (*fn)(vu *v, u32 pc); };
+
+/* nf: nothing reads this pair's MAC flags; pn: the pair counter, kept by the caller in a local; sync: the pair
+   notes or reads flags, which goes by the counter in v */
+VU_INLINE long vuc_pair(vu *v, const u32 pc, const u32 lo, const u32 hi, const int nf, u32 *pn, const int sync)
+{
+    wr uw, lw;
+    long target = -1;
+    ++*pn;
+    if (sync)
+        v->pairno = *pn;
+    if (__builtin_expect(v->qwait | v->pwait, 0)) {
+        if (v->qwait && --v->qwait == 0) { q_done(v); }
+        if (v->pwait && --v->pwait == 0) { v->vi[23] = dw2_fbits(v->ppend); }
+    }
+    upper_i(v, hi, &uw, nf);
+    lw.kind = 0;
+    if (hi & 0x80000000u)
+        v->vi[21] = lo;                             /* I bit: the lower word is the I register */
+    else
+        target = lower_i(v, lo, &lw, pc, 1);
+    if (!(lw.kind == 1 && uw.kind == 1 && lw.reg == uw.reg))
+        commit(v, &uw);
+    commit(v, &lw);
+    return target;
+}
+
+#ifdef DW2_VU_COMPILED
+#include "vu_compiled.h"
+#else
+static const struct vuc_unit vuc_units[1];
+#define VUC_UNITS 0
+#endif
+
+unsigned int dw2_vu_counts[4];              /* program-memory checks after uploads, program starts (the opening's report) */
+static const struct vuc_unit *vuc_map[2048];
+static unsigned int vuc_stats[4];           /* runs compiled, runs interpreted, differences found, checks */
+
+static void vuc_remap(vu *v)
+{
+    int k;
+    u32 a;
+    __builtin_memset(vuc_map, 0, sizeof vuc_map);
+    for (k = 0; k < VUC_UNITS; k++) {
+        const struct vuc_unit *u = &vuc_units[k];
+        if (u->end <= v->microsize && !__builtin_memcmp(v->micro + u->start, u->code, u->end - u->start))
+            for (a = u->start; a < u->end; a += 8)
+                vuc_map[a >> 3] = u;
+    }
+}
+
+static void vuc_run(vu *v, u32 start)
+{
+    u32 pc = start, n0 = v->pairno;
+    v->vf[0].f[0] = v->vf[0].f[1] = v->vf[0].f[2] = 0.0f;
+    v->vf[0].f[3] = 1.0f;
+    for (;;) {
+        const struct vuc_unit *u = vuc_map[pc >> 3];
+        int r;
+        if (!u) {                                   /* the program went on into code that is not compiled */
+            unsigned int done = v->pairno - n0;
+            vu_run(v, pc);
+            vu_last_pairs += done;
+            return;
+        }
+        r = u->fn(v, pc);
+        if (r == 1)
+            break;
+        if (r == 2) {
+            static int reports;
+            if (reports++ < 20)
+                dw2_log("vu: compiled program did not end: ", u->name);
+            break;
+        }
+        pc = v->pc;
+    }
+    flags_sync(v);
+    vu_last_pairs = v->pairno - n0;
+}
+
+struct vu_snap {
+    dw2_qword vf[32], acc;
+    u32 vi[32];
+    float qpend, ppend;
+    int qwait, pwait;
+    u32 qstat;
+    float fl[4];
+    int flmask, flpend;
+    struct flent flq[4];
+    int flqn;
+    u32 pairno, pc;
+    u8 mem[16384];
+};
+
+static void snap(vu *v, struct vu_snap *s, int put)
+{
+    if (put) {
+        __builtin_memcpy(v->vf, s->vf, sizeof s->vf); __builtin_memcpy(v->vi, s->vi, sizeof s->vi);
+        __builtin_memcpy(v->mem, s->mem, sizeof s->mem); __builtin_memcpy(v->flq, s->flq, sizeof s->flq);
+        __builtin_memcpy(v->fl, s->fl, sizeof s->fl);
+        *v->acc = s->acc; v->qpend = s->qpend; v->ppend = s->ppend; v->qwait = s->qwait; v->pwait = s->pwait;
+        v->qstat = s->qstat; v->flmask = s->flmask; v->flpend = s->flpend; v->flqn = s->flqn; v->pairno = s->pairno;
+        v->pc = s->pc;
+    } else {
+        __builtin_memcpy(s->vf, v->vf, sizeof s->vf); __builtin_memcpy(s->vi, v->vi, sizeof s->vi);
+        __builtin_memcpy(s->mem, v->mem, sizeof s->mem); __builtin_memcpy(s->flq, v->flq, sizeof s->flq);
+        __builtin_memcpy(s->fl, v->fl, sizeof s->fl);
+        s->acc = *v->acc; s->qpend = v->qpend; s->ppend = v->ppend; s->qwait = v->qwait; s->pwait = v->pwait;
+        s->qstat = v->qstat; s->flmask = v->flmask; s->flpend = v->flpend; s->flqn = v->flqn; s->pairno = v->pairno;
+        s->pc = v->pc;
+    }
+}
+
+static void vuc_checked(vu *v, u32 start)
+{
+    static struct vu_snap *before, *after;
+    const struct vuc_unit *u = vuc_map[start >> 3];
+    char what[160];
+    int n1, k;
+    u32 a;
+    if (!before) {
+        before = dw2_big_alloc(sizeof *before);
+        after = dw2_big_alloc(sizeof *after);
+    }
+    snap(v, before, 0);
+    kick_hold = 0; kick_n = 0;
+    vuc_run(v, start);
+    n1 = kick_n;
+    snap(v, after, 0);
+    snap(v, before, 1);
+    kick_hold = 1; kick_n = 0;
+    vu_run(v, start);
+    kick_hold = -1;
+    vuc_stats[3]++;
+    what[0] = 0;
+    if (n1 != kick_n)
+        snprintf(what, sizeof what, "%d packets, the interpreter %d", n1, kick_n);
+    for (k = 0; !what[0] && k < n1 && k < 32; k++)
+        if (kick_note[0][k * 2] != kick_note[1][k * 2] || kick_note[0][k * 2 + 1] != kick_note[1][k * 2 + 1])
+            snprintf(what, sizeof what, "packet %d: at %x, the interpreter's at %x%s", k, kick_note[0][k * 2], kick_note[1][k * 2],
+                     kick_note[0][k * 2] == kick_note[1][k * 2] ? " (the memory differs)" : "");
+    for (k = 1; !what[0] && k < 32; k++)
+        for (a = 0; a < 4; a++)
+            if (after->vf[k].u[a] != v->vf[k].u[a]) {
+                snprintf(what, sizeof what, "vf%d[%u] %08x, the interpreter %08x", k, a, after->vf[k].u[a], v->vf[k].u[a]);
+                break;
+            }
+    for (a = 0; !what[0] && a < 4; a++)
+        if (after->acc.u[a] != v->acc->u[a])
+            snprintf(what, sizeof what, "ACC[%u] %08x, the interpreter %08x", a, after->acc.u[a], v->acc->u[a]);
+    for (k = 1; !what[0] && k < 24; k++)
+        if (k != 16 && k != 17 && k != 19 && after->vi[k] != v->vi[k])
+            snprintf(what, sizeof what, "vi%d %x, the interpreter %x", k, after->vi[k], v->vi[k]);
+    if (!what[0] && after->pc != v->pc)
+        snprintf(what, sizeof what, "ends at %x, the interpreter at %x", after->pc, v->pc);
+    if (!what[0] && after->pairno != v->pairno)
+        snprintf(what, sizeof what, "%u pairs, the interpreter %u", after->pairno - before->pairno, v->pairno - before->pairno);
+    if (!what[0] && (after->qwait != v->qwait || after->pwait != v->pwait || dw2_fbits(after->qpend) != dw2_fbits(v->qpend) ||
+                     dw2_fbits(after->ppend) != dw2_fbits(v->ppend)))
+        snprintf(what, sizeof what, "the pending Q or P differs");
+    for (a = 0; !what[0] && a < 16384; a += 4)
+        if (*(const u32 *)(after->mem + a) != *(const u32 *)(v->mem + a))
+            snprintf(what, sizeof what, "memory %x (quadword %u): %08x, the interpreter %08x", a, a >> 4,
+                     *(const u32 *)(after->mem + a), *(const u32 *)(v->mem + a));
+    if (what[0]) {
+        char line[240];
+        if (vuc_stats[2]++ < 40) {
+            snprintf(line, sizeof line, "%s from %04x: %s", u ? u->name : "?", start, what);
+            dw2_log("vu check: a compiled program differs: ", line);
+        }
+    }
+}
+
+/* run a VU1 program: compiled where it can be */
+static void vu_exec(vu *v, u32 start)
+{
+    static int mode = -1;
+    static unsigned int gen;
+    if (mode < 0) {
+        const char *e = getenv("DW2_VUC");
+        mode = !e ? 1 : e[0] == '0' ? 0 : e[0] == 'c' ? 2 : 1;
+        if (VUC_UNITS == 0)
+            mode = 0;
+        if (mode == 2)
+            dw2_log("vu: DW2_VUC=check: every compiled program is run both ways", 0);
+    }
+    start &= v->microsize - 1;
+    if (!mode || v->unit != 1) {
+        vu_run(v, start);
+        return;
+    }
+    if (gen != micro_gen) {
+        gen = micro_gen;
+        vuc_remap(v);
+        dw2_vu_counts[0]++;
+    }
+    dw2_vu_counts[1]++;
+    if (!v->scanned)
+        scan_micro(v);
+    if (v->eager || !vuc_map[start >> 3]) {
+        vuc_stats[1]++;
+        vu_run(v, start);
+        return;
+    }
+    vuc_stats[0]++;
+    if (mode == 2)
+        vuc_checked(v, start);
+    else if (dw2_vu_cycles_on) {
+        unsigned long long t0 = vu_tsc();
+        vuc_run(v, start);
+        dw2_vu_cycles[0] += vu_tsc() - t0;
+    } else
+        vuc_run(v, start);
 }
 
 /* ---------------------------------------------------------------- VU0 (VCALLMS from game code) */
@@ -1098,6 +1415,9 @@ static void unpack_vector(vif *x, const u32 *vals)
 {
     int cl = x->cycle & 0xff, wl = (x->cycle >> 8) & 0xff, row = x->cl_count < 3 ? x->cl_count : 3, lane;
     u32 *m = (u32 *)(x->v->mem + ((u32)x->addr * 16 & (x->v->memsize - 1)));
+    if (vals && !x->masked && x->mode == 0) {      /* plain data: the usual vector */
+        m[0] = vals[0]; m[1] = vals[1]; m[2] = vals[2]; m[3] = vals[3];
+    } else
     for (lane = 0; lane < 4; lane++) {
         int mk = x->masked ? (x->mask >> (row * 8 + lane * 2)) & 3 : 0;
         u32 d;
@@ -1440,12 +1760,12 @@ static void run_draw_poly(vu *v, u32 start)
         }
     }
     if (!hle_mode || hle_hash_now != (HLE_DRAW_POLY_HASH | 1)) {
-        vu_run(v, start);
+        vu_exec(v, start);
         return;
     }
     if (hle_mode == 1) {
         if (!hle_draw_poly(v, 1))
-            vu_run(v, start);
+            vu_exec(v, start);
         else
             hle_native++;
         return;
@@ -1478,7 +1798,7 @@ static void run_draw_poly(vu *v, u32 start)
         *v->acc = s_acc;
         __builtin_memcpy(v->vi, s_vi, sizeof s_vi);
         __builtin_memcpy(v->mem, s_mem, 16384);
-        vu_run(v, start);
+        vu_exec(v, start);
         for (k = 0; k < 32 * 4 && reports < 40; k++)
             if (v->vf[k / 4].u[k % 4] != h_vf[k / 4].u[k % 4] && k / 4) {
                 char line[96];
@@ -1520,7 +1840,7 @@ static void run_draw_poly(vu *v, u32 start)
             dw2_log("vu check: a DRAW_POLY batch differs: ", line);
         }
     } else {
-        vu_run(v, start);
+        vu_exec(v, start);
     }
 }
 
@@ -1563,7 +1883,7 @@ static __m128 ftoi_lanes(__m128 x, double sc)
 }
 
 static u64 third_hash_seen;
-static unsigned int micro_gen = 1, third_gen;
+static unsigned int third_gen;
 #define THIRD_HASH 0x53a8885ba6b03dedull     /* DW2_TRACE prints "vu: THIRD code hash" for the loaded code */
 
 static u64 third_hash(vu *v)
@@ -1792,7 +2112,7 @@ static void vu1_compare(vu *v, const char *name, u32 start, int (*native)(vu *, 
     __builtin_memcpy(s_vi, v->vi, sizeof s_vi);
     __builtin_memcpy(s_mem, v->mem, 16384);
     if (!native(v, 0)) {
-        vu_run(v, start);
+        vu_exec(v, start);
         return;
     }
     __builtin_memcpy(h_vf, v->vf, sizeof h_vf);
@@ -1803,7 +2123,7 @@ static void vu1_compare(vu *v, const char *name, u32 start, int (*native)(vu *, 
     *v->acc = s_acc;
     __builtin_memcpy(v->vi, s_vi, sizeof s_vi);
     __builtin_memcpy(v->mem, s_mem, 16384);
-    vu_run(v, start);
+    vu_exec(v, start);
     calls++;
     for (k = 4; k < 32 * 4 && reports < 40; k++)
         if (v->vf[k / 4].u[k % 4] != h_vf[k / 4].u[k % 4]) {
@@ -1855,12 +2175,12 @@ static void run_third(vu *v)
         }
     }
     if (!hle_mode || third_hash_seen != THIRD_HASH) {
-        vu_run(v, v->pc);
+        vu_exec(v, v->pc);
         return;
     }
     if (hle_mode == 1) {
         if (!hle_third(v, 1))
-            vu_run(v, v->pc);
+            vu_exec(v, v->pc);
         return;
     }
     vu1_compare(v, "THIRD", v->pc, hle_third);
@@ -1908,6 +2228,10 @@ static void vu_stats(vu *v, u32 start, unsigned int us)
             dw2_log("  ", fb);
             for (k = 0; k < 8; k++) hle_fb[k] = 0;
             hle_native = 0;
+            snprintf(fb, sizeof fb, "compiled runs %u, interpreted %u; checked %u, differences %u", vuc_stats[0], vuc_stats[1],
+                     vuc_stats[3], vuc_stats[2]);
+            dw2_log("  ", fb);
+            vuc_stats[0] = vuc_stats[1] = 0;
         }
         for (;;) {
             int best = -1;
@@ -1980,16 +2304,22 @@ static void run_program(vif *x, u32 start, int cont)
         }
     }
     {
-        long long t0 = dw2_now_us();
+        /* (timed only when something reports the time: the opening starts 6000 programs a frame, and two clock
+           readings each, through the host, were a fifth of the VIF's time) */
+        static int timed = -1;
+        long long t0;
         u32 resume = v->pc;
+        if (timed < 0)
+            timed = getenv("DW2_VUSTATS") || getenv("DW2_GPUSTATS") || getenv("DW2_TIMELINE");
+        t0 = timed ? dw2_now_us() : 0;
         vu_last_pairs = 0;
-        extern volatile int dw2_gs_soft_only;      /* the opening runs: its own programs are at these addresses */
-        if (x->unit == 1 && !cont && start * 8 == 0x10 && !dw2_gs_soft_only)
+        extern volatile int dw2_opening_runs;      /* the opening runs: its own programs are at these addresses */
+        if (x->unit == 1 && !cont && start * 8 == 0x10 && !dw2_opening_runs)
             run_draw_poly(v, 0x10);
-        else if (x->unit == 1 && cont && v->pc == 0x3ae8 && !dw2_gs_soft_only)
+        else if (x->unit == 1 && cont && v->pc == 0x3ae8 && !dw2_opening_runs)
             run_third(v);
         else
-            vu_run(v, cont ? v->pc : start * 8);
+            vu_exec(v, cont ? v->pc : start * 8);
         if (x->unit == 1 && vu1_dump_out) {            /* DW2_VU1DUMP: what that program left for the GS */
             int r;
             u32 ob = v->vi[12] & 0x3ffu;
@@ -2001,7 +2331,7 @@ static void run_program(vif *x, u32 start, int cont)
                 dw2_log("vu1 out: ", line);
             }
         }
-        if (x->unit == 1) {
+        if (x->unit == 1 && timed) {
             unsigned int dt = (unsigned int)(dw2_now_us() - t0);
             dw2_times[1] += dt;    /* (the GIF channel's slot: it is always 0) */
             vu_stats(v, cont ? 0x10000u | resume : start * 8, dt);
@@ -2151,6 +2481,78 @@ static void vif_data(vif *x, const u32 *w, unsigned int count, int tte)
             if (!x->left) x->cmd = -1;
             continue;
         }
+        /* UNPACK in any other format: the vectors that lie whole in these words are decoded where they are (the
+           opening's models come as V3-32, V4-8 and V2-16 by the hundred thousand a frame; word by word through
+           the byte queue below this was a third of the VIF's time). What is left of a vector cut by the end of
+           the words goes into the queue, and vif_word carries on from there. */
+        if (x->cmd >= 0x60 && x->left > 0 && x->npend == 0) {
+            int ubits, uelems, vb, cl = x->cycle & 0xff, wl = (x->cycle >> 8) & 0xff;
+            unsigned int kw = n - i, avail, j;
+            const u8 *q = (const u8 *)(w + i);
+            static int check = -1;
+            static u8 *m0, *m1;
+            vif x0;
+            unpack_shape(x->cmd, &ubits, &uelems);
+            vb = ubits * uelems / 8;
+            if (kw > (unsigned int)x->left)
+                kw = (unsigned int)x->left;
+            avail = kw * 4;
+            if (check < 0) {                 /* DW2_VIFCHECK=1: every such stretch is also decoded word by word */
+                check = getenv("DW2_VIFCHECK") != 0;
+                if (check) {
+                    m0 = dw2_big_alloc(16384);
+                    m1 = dw2_big_alloc(16384);
+                }
+            }
+            if (check) {
+                x0 = *x;
+                __builtin_memcpy(m0, x->v->mem, x->v->memsize);
+            }
+            while (avail >= (unsigned int)vb && x->written < x->num) {
+                u32 out[4];
+                unpack_decode(x, q, out);
+                unpack_vector(x, out);
+                q += vb;
+                avail -= (unsigned int)vb;
+                while (wl > cl && cl && x->cl_count >= cl && x->written < x->num)
+                    unpack_vector(x, 0);
+            }
+            x->left -= (int)kw;
+            if (!x->left) {
+                x->cmd = -1;
+            } else {
+                for (j = 0; j < avail && j < sizeof x->pend; j++)
+                    x->pend[j] = q[j];
+                x->npend = (int)j;
+            }
+            if (check) {
+                static unsigned int done, bad;
+                vif x1 = *x;
+                int same;
+                __builtin_memcpy(m1, x->v->mem, x->v->memsize);
+                *x = x0;
+                __builtin_memcpy(x->v->mem, m0, x->v->memsize);
+                for (j = 0; j < kw; j++)
+                    vif_word(x, w[i + j]);
+                /* (bytes left in the queue past npend, or after the UNPACK's last word, are not state) */
+                same = !__builtin_memcmp(m1, x->v->mem, x->v->memsize) && x1.cmd == x->cmd && x1.left == x->left &&
+                       x1.addr == x->addr && x1.written == x->written && x1.cl_count == x->cl_count && (x->cmd < 0 || x1.npend == x->npend) &&
+                       (x->cmd < 0 || !__builtin_memcmp(x1.pend, x->pend, (unsigned int)x->npend)) && !__builtin_memcmp(x1.row, x->row, sizeof x->row);
+                done++;
+                if (!same && bad++ < 20) {
+                    char line[120];
+                    snprintf(line, sizeof line, "format %02x, %u words, cycle %04x mode %d masked %d", x0.cmd, kw, x0.cycle, x0.mode, x0.masked);
+                    dw2_log("vif check: the direct UNPACK differs: ", line);
+                }
+                if (done % 2000000 == 0) {
+                    char line[60];
+                    snprintf(line, sizeof line, "%u stretches, %u different", done, bad);
+                    dw2_log("vif check: ", line);
+                }
+            }
+            i += kw - 1;
+            continue;
+        }
         vif_word(x, w[i]);
     }
 }
@@ -2158,6 +2560,12 @@ static void vif_data(vif *x, const u32 *w, unsigned int count, int tte)
 void dw2_vif1_data(const void *qw, unsigned int count, int tte)
 {
     vif_init();
+    if (dw2_vu_cycles_on) {
+        unsigned long long t0 = vu_tsc();
+        vif_data(&VIF[1], (const u32 *)qw, count, tte);
+        dw2_vu_cycles[2] += vu_tsc() - t0;
+        return;
+    }
     vif_data(&VIF[1], (const u32 *)qw, count, tte);
 }
 

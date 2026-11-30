@@ -583,7 +583,8 @@ static DWORD WINAPI status_thread(void *arg)
 }
 
 /* DW2_HOSTPROFILE=1: sample where each thread that runs image code is, 1000 times a second; every 10 s write the
-   ten busiest functions of each thread with their share of its samples */
+   busiest functions of each thread with their share of its samples; time in the host or Windows goes to the image
+   function that called (the first address of image code on the stack) */
 int lx_pool_threads(HANDLE *out, int max);
 extern HANDLE host_game_thread;
 #define PROF_SLOTS 4096
@@ -610,9 +611,24 @@ static DWORD WINAPI profile_thread(void *arg)
                 continue;
             c.ContextFlags = CONTEXT_CONTROL;
             eip = GetThreadContext(th[t], &c) ? c.Eip : 0;
-            ResumeThread(th[t]);
             s = img_symbol_at(eip, &off);
-            eip = s ? eip - off : 1;      /* 1: outside the image (the host, Windows) */
+            if (!s && eip) {              /* outside the image (the host, Windows): the image function that called */
+                const u32 *sp = (const u32 *)c.Esp;
+                MEMORY_BASIC_INFORMATION mi;
+                u32 via = 0;
+                int w, nw = 0;
+                if (VirtualQuery(sp, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & PAGE_GUARD))
+                    nw = (int)(((u32)mi.BaseAddress + mi.RegionSize - (u32)sp) / 4);
+                if (nw > 96) nw = 96;
+                for (w = 0; w < nw && !via; w++)
+                    if (img_symbol_at(sp[w], &off))
+                        via = sp[w] - off;
+                ResumeThread(th[t]);
+                eip = via ? via + 1 : 1;  /* odd: host code, called from that function (1: from nowhere in the image) */
+            } else {
+                ResumeThread(th[t]);
+                eip = s ? eip - off : 1;
+            }
             h = (eip * 2654435761u) >> 20;
             for (k = 0; k < 64; k++, h = (h + 1) & (PROF_SLOTS - 1))
                 if (slots[t][h].fn == eip || !slots[t][h].fn) {
@@ -629,7 +645,7 @@ static DWORD WINAPI profile_thread(void *arg)
             if (!totals[t])
                 continue;
             host_log("profile: thread %d (%s), %u samples", t, t ? "port" : "game", totals[t]);
-            for (r = 0; r < 10; r++) {
+            for (r = 0; r < 14; r++) {
                 u32 best = 0, k, off = 0;
                 for (k = 1; k < PROF_SLOTS; k++)
                     if (slots[t][k].count > slots[t][best].count)
@@ -637,8 +653,9 @@ static DWORD WINAPI profile_thread(void *arg)
                 if (!slots[t][best].count)
                     break;
                 {
-                    const char *s = slots[t][best].fn == 1 ? "(host or system)" : img_symbol_at(slots[t][best].fn, &off);
-                    host_log("  %5.1f%%  %s", 100.0 * slots[t][best].count / totals[t], s ? s : "?");
+                    const char *s = slots[t][best].fn == 1 ? "(host or system)" : img_symbol_at(slots[t][best].fn & ~1u, &off);
+                    host_log("  %5.1f%%  %s%s", 100.0 * slots[t][best].count / totals[t],
+                             slots[t][best].fn != 1 && (slots[t][best].fn & 1) ? "host or system, called from " : "", s ? s : "?");
                 }
                 slots[t][best].count = 0;
             }

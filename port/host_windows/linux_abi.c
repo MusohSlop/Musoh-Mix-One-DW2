@@ -594,7 +594,31 @@ static char *lx_getenv(const char *name)
     static volatile LONG next;
     char *v = values[(InterlockedIncrement(&next) - 1) & 15];
     DWORD n = GetEnvironmentVariableA(name, v, 512);
-    return (n && n < 512) ? v : 0;
+    if (n >= 512) {                        /* a long value (a test's DW2_PAD script): read once and kept */
+        static struct { char name[32]; char *value; } longs[8];
+        static CRITICAL_SECTION lock;
+        static volatile LONG init;
+        char *r = 0;
+        int k;
+        if (!InterlockedExchange(&init, 1))
+            InitializeCriticalSection(&lock);
+        EnterCriticalSection(&lock);
+        for (k = 0; k < 8 && longs[k].value; k++)
+            if (!strcmp(longs[k].name, name))
+                break;
+        if (k < 8 && !longs[k].value && strlen(name) < sizeof longs[k].name) {
+            char *b = (char *)HeapAlloc(GetProcessHeap(), 0, n + 1);
+            if (b && GetEnvironmentVariableA(name, b, n + 1) < n + 1) {
+                strcpy(longs[k].name, name);
+                longs[k].value = b;
+            }
+        }
+        if (k < 8)
+            r = longs[k].value;
+        LeaveCriticalSection(&lock);
+        return r;
+    }
+    return n ? v : 0;
 }
 
 static void lx_sincos(double x, double *s, double *c)

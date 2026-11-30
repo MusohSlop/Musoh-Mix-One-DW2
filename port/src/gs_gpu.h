@@ -36,6 +36,7 @@ typedef struct gtgt {
     int dirty;                             /* the GPU's picture is newer than GS memory */
     int stale, sx0, sy0, sx1, sy1;         /* GS memory is newer in this rectangle (x1, y1 exclusive) */
     int live;                              /* drawn to since GS memory was last written: the GPU's picture is shown */
+    u32 gen;                               /* counts what changes its picture on the host (draws, uploads) */
 } gtgt;
 
 typedef struct gtex {
@@ -45,6 +46,9 @@ typedef struct gtex {
     u32 tmask, own_gen, used_tick;         /* the targets its texels lie in */
     int part, px0, py0, px1, py1;          /* texels written since it was decoded */
     int fromfb;                            /* a piece of the screen was copied into it */
+    u64 content;                           /* the bytes it was decoded from, hashed (tex_content); 0: changed since */
+    int tsrc;                              /* 1 + the target it is a picture of (gtex_target), with that target's */
+    u32 tgen;                              /* gen when it was copied */
 } gtex;
 
 typedef struct gstate {                    /* everything two primitives must share to be one draw */
@@ -92,13 +96,15 @@ static int g_nref[2], g_ref = -1;
 #define PEND_MAX 8
 static struct { int id, x, y, w, h; long long due; } g_pend[PEND_MAX];
 static int g_npend, g_pend_at;
+extern volatile int dw2_opening_runs;      /* the attract opening runs (dw2_pc_opening, below) */
 static int g_wide;                         /* wide pictures: columns the host's targets have on each side (DW2_OPT_WIDE) */
 static int g_hud;                          /* the side the block being drawn from belongs to: -1 left, 1 right */
 static int g_bg = 1;                       /* (wide) the tick has drawn nothing but its background so far (g_emit) */
 static int g_bg_drawn;                     /* ... and pieces of one (the black beside it is drawn) */
+static int g_bars_black;                   /* ... and nothing has been drawn into that black since */
 static int disp_rows(void);
 static unsigned int g_stats[8];            /* draws, readbacks, uploads, decodes, partial decodes, in-between pictures,
-                                              pairings dropped */
+                                              pairings dropped, textures found by their content */
 
 static void g_flush(void)
 {
@@ -243,6 +249,9 @@ static void gt_upload(int i)
             g_px[j * w + k] = (v & 0xffffff) | a << 24;
         }
     gpu->write(i, x, y, w, h, g_px);
+    if (x <= 0 && x + w >= t->w)
+        g_bars_black = 1;                   /* (a picture loaded for the whole screen: the host blackens beside it) */
+    t->gen++;
     g_stats[2]++;
 }
 
@@ -281,17 +290,37 @@ static int gt_get(u32 bp, u32 bw, int psm, int depth, int need_h)
             if (need_h > t->h) {
                 g_flush();
                 t->h = need_h;
+                t->gen++;
                 gpu->target(i, t->w, t->h, g_ymul, depth);
                 own_rebuild();
             }
             return i;
         }
+    g_flush();
+    {   /* A buffer in another format over the same memory is another use of it: the targets it crosses go back
+           to GS memory first and are given up. (The attract opening's 32-bit buffers lie over the game's 16-bit
+           ones, and the other way round when it ends: both stayed as targets, and the display showed whichever
+           was found first, the opening's last white picture over the demo.) */
+        int cw, ch, x, y, w = (int)(bw ? bw : 1) * 64;
+        u32 owners = 0;
+        fmt_cell(psm, &cw, &ch);
+        for (y = 0; y < need_h; y += ch)
+            for (x = 0; x < w; x += cw)
+                owners |= g_own[blk_at(psm, bp, bw, (u32)x, (u32)y) & 16383];
+        for (i = 0; i < GT_N; i++)
+            if ((owners >> i & 1) && gt[i].used) {
+                if (!gt[i].depth && gt[i].dirty)
+                    gt_download(i, 0, 0, gt[i].w, gt[i].h);
+                gt[i].used = 0;
+            }
+        if (owners)
+            own_rebuild();
+    }
     for (i = 0; i < GT_N; i++)
         if (!gt[i].used) {
             slot = i;
             break;
         }
-    g_flush();
     if (slot < 0) {                         /* none free: the one unused for longest goes back to GS memory */
         slot = 0;
         for (i = 1; i < GT_N; i++)
@@ -306,6 +335,10 @@ static int gt_get(u32 bp, u32 bw, int psm, int depth, int need_h)
     t->w = (int)(bw ? bw : 1) * 64;
     t->h = need_h;
     t->age = ++g_age;
+    {
+        static u32 gens;
+        t->gen = gens += 0x100000u;         /* (never a number a texture of the slot's last target remembers) */
+    }
     gpu->target(slot, t->w, t->h, g_ymul, depth);
     own_rebuild();
     if (!depth)
@@ -328,10 +361,109 @@ static void g_free_later(int handle)
         g_free[g_nfree++] = handle;
 }
 
+/* Textures by content. The attract opening has more textures than fit in GS memory at once and streams them
+   through two places in it: every frame it loads forty-odd textures over each other and draws with each in turn,
+   the same forty every frame. By TEX0 alone each of them was a texture written anew, decoded again and sent to the
+   host again, 20 ms a frame. So a decoded texture is also known by the bytes it was decoded from: when an entry's
+   texels are replaced, its host texture is put aside here under the hash of the old bytes, and when the bytes in
+   GS memory are ones seen before, the texture made from them then is taken back, nothing decoded or sent. */
+#define GCC_N 512
+typedef struct gcont { u64 key, texa, chash, content; int handle, w, h; u32 tick; } gcont;
+static gcont gcc[GCC_N];
+
+/* the bytes of blocks [lo, hi) of GS memory as a hash (never 0) */
+static u64 tex_content(u32 lo, u32 hi)
+{
+    const u32 *q, *e;
+    u32 a = 0x9e3779b1u, b = 0x85ebca6bu, c = 0xc2b2ae35u, d = 0x27d4eb2fu;
+    if (hi > 16384u)
+        hi = 16384u;
+    if (lo >= hi)
+        return 1;
+    q = (const u32 *)((const u8 *)vram + lo * 256u);       /* (a block is 256 bytes; vram is in words) */
+    e = (const u32 *)((const u8 *)vram + hi * 256u);
+    for (; q < e; q += 4) {
+        a = (a ^ q[0]) * 0x9e3779b1u; a = (a << 13) | (a >> 19);
+        b = (b ^ q[1]) * 0x85ebca6bu; b = (b << 15) | (b >> 17);
+        c = (c ^ q[2]) * 0xc2b2ae35u; c = (c << 11) | (c >> 21);
+        d = (d ^ q[3]) * 0x27d4eb2fu; d = (d << 17) | (d >> 15);
+    }
+    a ^= c * 0x165667b1u;
+    b ^= d * 0x9e3779b1u;
+    a ^= a >> 15; a *= 0x2c1b3c6du; a ^= a >> 12;
+    b ^= b >> 16; b *= 0x297a2d39u; b ^= b >> 15;
+    return ((u64)a << 32 | b) | 1;
+}
+
+static u32 gcc_slot(u64 key, u64 content)
+{
+    return (u32)((key ^ (key >> 31) ^ content ^ (content >> 33)) * 0x9e3779b1u) >> 16;
+}
+
+/* an entry gives up its host texture: kept under the bytes it was made from (when it still shows exactly those) */
+static void gcc_stash(gtex *e)
+{
+    u32 set;
+    int i;
+    gcont *k = 0;
+    if (e->handle < 0 || !e->content)
+        return;
+    set = gcc_slot(e->key, e->content);
+    for (i = 0; i < 8; i++) {
+        gcont *t = &gcc[(set + (u32)i) & (GCC_N - 1)];
+        if (t->handle < 0) {
+            k = t;
+            break;
+        }
+        if (!k || t->tick < k->tick)
+            k = t;
+    }
+    if (k->handle >= 0)
+        g_free_later(k->handle);
+    k->key = e->key; k->texa = e->texa; k->chash = e->chash; k->content = e->content;
+    k->handle = e->handle; k->w = e->w; k->h = e->h; k->tick = g_tick;
+    e->handle = -1;
+    e->content = 0;
+}
+
+/* the host texture made from these bytes before, or -1 */
+static int gcc_take(u64 key, u64 texa, u64 chash, int w, int h, u64 content)
+{
+    u32 set = gcc_slot(key, content);
+    int i;
+    for (i = 0; i < 8; i++) {
+        gcont *t = &gcc[(set + (u32)i) & (GCC_N - 1)];
+        if (t->handle >= 0 && t->content == content && t->key == key && t->texa == texa && t->chash == chash && t->w == w &&
+            t->h == h) {
+            int handle = t->handle;
+            t->handle = -1;
+            return handle;
+        }
+    }
+    return -1;
+}
+
+/* A buffer the game draws to, used as a texture: the opening saves its picture into a third buffer and draws that
+   back over the next one (CEffect2D: the defocus, the after-images, the fades), two or three times a frame. Read
+   back from the host, decoded and sent again that was a third of a frame's time, and the picture came back at
+   the PS2's resolution. The host copies it instead, target to texture, at the internal resolution
+   (texture_copy, as for the title's crystals); again only when the target was drawn to since. */
+static int gtex_target(u32 tbp, u32 tbw, int psm)
+{
+    int i;
+    if (dw2_host->version < 5 || !gpu->texture_copy || (psm != PSMCT32 && psm != PSMCT24))
+        return -1;
+    for (i = 0; i < GT_N; i++)
+        if (gt[i].used && !gt[i].depth && gt[i].bp == tbp && gt[i].bw == tbw && gt[i].psm == PSMCT32 && (gt[i].dirty || gt[i].live))
+            return i;
+    return -1;
+}
+
 /* the decoded texture of TEX0 on the host (0: too large; drawn untextured) */
 static gtex *gtex_get(ctx *c)
 {
-    u64 t0 = c->tex0, key, ch;
+    u64 t0 = c->tex0, key, ch, content;
+    int found, ti;
     u32 tbp = bits(t0, 0, 14), tbw = bits(t0, 14, 6), set, m;
     int psm = (int)bits(t0, 20, 6), w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), i, x, y;
     gtex *e = 0, *victim = 0;
@@ -349,6 +481,57 @@ static gtex *gtex_get(ctx *c)
             break;
         }
     }
+    ti = gtex_target(tbp, tbw, psm);
+    if (ti >= 0) {
+        gtgt *t = &gt[ti];
+        int cw = w < t->w ? w : t->w, chh = h < t->h ? h : t->h;
+        if (!e) {
+            static u32 turn2;
+            for (i = 0; i < 4 && !victim; i++)
+                if (gtc[(set + (u32)i) & (GTC_N - 1)].handle < 0)
+                    victim = &gtc[(set + (u32)i) & (GTC_N - 1)];
+            if (!victim)
+                victim = &gtc[(set + (turn2++ & 3)) & (GTC_N - 1)];
+            e = victim;
+            gcc_stash(e);
+            if (e->handle >= 0) {
+                g_free_later(e->handle);
+                e->handle = -1;
+            }
+            e->tsrc = 0;
+        }
+        if (t->stale)
+            gt_upload(ti);
+        if (e->handle < 0 || e->tsrc != ti + 1 || e->w != w || e->h != h) {
+            if (e->handle >= 0)
+                g_free_later(e->handle);
+            __builtin_memset(g_px, 0, (unsigned int)(w * h) * 4u);
+            g_flush();
+            e->handle = gpu->texture(-1, w, h, g_px);
+            e->tsrc = ti + 1;
+            e->tgen = t->gen - 1;
+        }
+        if (e->tgen != t->gen) {
+            g_flush();
+            if (e->used_tick == g_tick)
+                g_over[g_side] = 1;         /* (drawn with already this tick, with the picture as it was then) */
+            gpu->texture_copy(e->handle, 0, 0, cw, chh, ti, 0, 0,
+                              (u32)(psm == PSMCT32 ? 0 : 1) | bits(gs.texa, 0, 8) << 8 | bits(gs.texa, 32, 8) << 16 |
+                              bits(gs.texa, 15, 1) << 24);
+            e->tgen = t->gen;
+            g_stats[4]++;
+        }
+        e->key = key; e->texa = gs.texa; e->chash = ch;
+        e->valid = 1; e->part = 0; e->fromfb = 1; e->content = 0;
+        e->w = w; e->h = h; e->psm = psm; e->tbp = tbp; e->tbw = tbw;
+        e->lo = tbp; e->hi = tbp + area_blocks(tbw, psm, (u32)h);
+        e->tmask = 0; e->own_gen = g_own_gen - 1;
+        return e;
+    }
+    if (e && e->tsrc) {                     /* it was a target's picture and the target is gone or not drawn to */
+        e->tsrc = 0;
+        e->valid = 0;
+    }
     if (e && e->valid) {
         if (e->own_gen != g_own_gen) {
             e->tmask = own_mask(psm, tbp, tbw, 0, 0, w, h);
@@ -364,6 +547,8 @@ static gtex *gtex_get(ctx *c)
                 if (e->px1 > w) e->px1 = w;
                 if (e->py1 > h) e->py1 = h;
                 pw = e->px1 - e->px0; ph = e->py1 - e->py0;
+                if (pw == w && ph == h && !e->fromfb && !e->tmask)
+                    goto renew;             /* all of it was written (a texture streamed in): by its content, below */
                 e->part = 0;
                 if (pw > 0 && ph > 0) {
                     for (y = 0; y < ph; y++)
@@ -375,6 +560,7 @@ static gtex *gtex_get(ctx *c)
                                                    primitives cannot be drawn again for an in-between picture */
                     gpu->texture_part(e->handle, e->px0, e->py0, pw, ph, g_px);
                     g_stats[4]++;
+                    e->content = 0;
                 }
             }
             return e;
@@ -382,6 +568,19 @@ static gtex *gtex_get(ctx *c)
         for (i = 0; i < GT_N; i++)          /* it lies in a buffer the GPU drew to: that picture first */
             if (m & (1u << i))
                 gt_download(i, 0, 0, gt[i].w, gt[i].h);
+    }
+renew:
+    m = own_mask(psm, tbp, tbw, 0, 0, w, h);
+    for (i = 0; i < GT_N; i++)
+        if ((m & dirty_mask()) & (1u << i))
+            gt_download(i, 0, 0, gt[i].w, gt[i].h);
+    /* (a texture lying in a buffer the game draws to is not known by content: its bytes are not the whole story) */
+    content = m ? 0 : tex_content(tbp, tbp + area_blocks(tbw, psm, (u32)h));
+    if (e && content && e->handle >= 0 && e->content == content && e->w == w && e->h == h) {
+        e->valid = 1; e->part = 0;          /* the same bytes written again */
+        e->tmask = m; e->own_gen = g_own_gen;
+        g_stats[7]++;
+        return e;
     }
     if (!e) {
         static u32 turn;
@@ -391,26 +590,35 @@ static gtex *gtex_get(ctx *c)
         if (!victim)
             victim = &gtc[(set + (turn++ & 3)) & (GTC_N - 1)];
         e = victim;
+        gcc_stash(e);
         if (e->handle >= 0 && (e->w != w || e->h != h || e->used_tick == g_tick)) {
             g_free_later(e->handle);
             e->handle = -1;
         }
-    } else if (e->used_tick == g_tick) {    /* earlier draws of this tick keep the pixels they were drawn with */
-        g_free_later(e->handle);
-        e->handle = -1;
+    } else {
+        gcc_stash(e);
+        if (e->handle >= 0 && e->used_tick == g_tick) {    /* earlier draws of this tick keep the pixels they were drawn with */
+            g_free_later(e->handle);
+            e->handle = -1;
+        }
     }
-    m = own_mask(psm, tbp, tbw, 0, 0, w, h);
-    for (i = 0; i < GT_N; i++)
-        if ((m & dirty_mask()) & (1u << i))
-            gt_download(i, 0, 0, gt[i].w, gt[i].h);
-    for (y = 0; y < h; y++)
-        for (x = 0; x < w; x++)
-            g_px[y * w + x] = tex_fetch_raw(t0, x, y);
-    g_flush();
-    e->handle = gpu->texture(e->handle, w, h, g_px);
-    g_stats[3]++;
+    found = content ? gcc_take(key, gs.texa, ch, w, h, content) : -1;
+    if (found >= 0) {
+        if (e->handle >= 0)
+            g_free_later(e->handle);
+        e->handle = found;
+        g_stats[7]++;
+    } else {
+        for (y = 0; y < h; y++)
+            for (x = 0; x < w; x++)
+                g_px[y * w + x] = tex_fetch_raw(t0, x, y);
+        g_flush();
+        e->handle = gpu->texture(e->handle, w, h, g_px);
+        g_stats[3]++;
+    }
+    e->content = content;
     e->key = key; e->texa = gs.texa; e->chash = ch;
-    e->valid = 1; e->part = 0; e->fromfb = 0;
+    e->valid = 1; e->part = 0; e->fromfb = 0; e->tsrc = 0;
     e->w = w; e->h = h; e->psm = psm; e->tbp = tbp; e->tbw = tbw;
     e->lo = tbp; e->hi = tbp + area_blocks(tbw, psm, (u32)h);
     e->tmask = m; e->own_gen = g_own_gen;
@@ -479,6 +687,7 @@ static void gpu_xfer(void)
                               bits(gs.texa, 32, 8) << 16 | bits(gs.texa, 15, 1) << 24);
             g_stats[4]++;
             e->fromfb = 1;
+            e->content = 0;
         } else if (e->tbp == dbp && e->tbw == dbw && psm_bits(e->psm) == psm_bits(dpsm)) {
             if (!e->part) {
                 e->px0 = dx; e->py0 = dy; e->px1 = dx + w; e->py1 = dy + h;
@@ -519,7 +728,7 @@ static void g_state_build(ctx *c, u64 attr)
     /* a buffer's picture ends where the display's does: the rows after it in the last pages hold textures */
     cap = is_shown(fbp / 32) || fbp / 32 == bits(disp_reg(), 0, 9) ? disp_rows() : 512;
     if (need_h > cap) need_h = cap;
-    ti = gt_get(fbp, fbw, fpsm, 0, need_h);
+    ti = gt_get(fbp, fbw, fpsm == PSMCT24 ? PSMCT32 : fpsm, 0, need_h);     /* (24-bit: the same words, alpha kept) */
     t = &gt[ti];
     if (t->stale)
         gt_upload(ti);
@@ -543,10 +752,15 @@ static void g_state_build(ctx *c, u64 attr)
         int zpsm = 0x30 | (int)bits(c->zbuf, 24, 4), ztst = (int)bits(test, 17, 2);
         if (ztst == 0)
             n.skip = 1;
+        /* PSMZ32 and PSMZ24 are one buffer: 24-bit depth is the low three bytes of the same words. The opening
+           clears its depth as PSMZ32 and draws as PSMZ24; as two targets the scene tested against a depth buffer
+           nothing had cleared. Both use the 24-bit scale (a 32-bit value beyond it is the largest). */
+        if (zpsm == PSMZ24)
+            zpsm = PSMZ32;
         n.ztarget = gt_get(bits(c->zbuf, 0, 9) * 32, fbw, zpsm, 1, t->h);
         n.depth = (u32)ztst | 4 | (bits(c->zbuf, 32, 1) ? 0 : 8);
-        n.zmax = zpsm == PSMZ24 ? 0xffffffu : (zpsm == PSMZ16 || zpsm == PSMZ16S) ? 0xffffu : 0xffffffffu;
-        n.zscale = zpsm == PSMZ24 ? 1.0f / 16777216.0f : (zpsm == PSMZ16 || zpsm == PSMZ16S) ? 1.0f / 65536.0f : 1.0f / 4294967296.0f;
+        n.zmax = zpsm == PSMZ32 ? 0xffffffu : 0xffffu;
+        n.zscale = zpsm == PSMZ32 ? 1.0f / 16777216.0f : 1.0f / 65536.0f;
     } else {
         n.zscale = 1.0f / 4294967296.0f;
         n.zmax = 0xffffffffu;
@@ -635,6 +849,7 @@ static void g_bg_bars(const gstate *st, float z)
         b[k].s = b[k].t = 0.0f; b[k].q = 1.0f; b[k].f = 0.0f;
     }
     gb_n += 12;
+    g_bars_black = 1;
 }
 
 static void g_emit(const gstate *st, int type, const graw *q)
@@ -643,7 +858,16 @@ static void g_emit(const gstate *st, int type, const graw *q)
     gstate ws;
     int stretch = 0;
     float shift = 0.0f;
-    if (g_wide && st->target >= 0) {
+    if (g_wide && st->target >= 0 && dw2_opening_runs) {
+        /* The attract opening is a 4:3 picture as a whole: its camera is not widened, its skies are 640 wide and
+           its blur and fade passes copy the 640. Everything stays in the middle, with black beside it. */
+        if (!g_bg_drawn)
+            g_bg_bars(st, q[0].v.z);
+        g_bg_drawn = 1;
+        ws = *st;
+        ws.wide = 0;
+        st = &ws;
+    } else if (g_wide && st->target >= 0) {
         /* A wide picture has columns left and right of the game's 640. Everything keeps its place and its
            shape. The scene simply goes on there (the game's view is as wide: SetView): what is tested against
            the depth buffer behind the nearest depth, and what is not flat. A flat piece drawn over everything
@@ -666,6 +890,10 @@ static void g_emit(const gstate *st, int type, const graw *q)
         full = flat && lo <= 0.5f && hi >= w - 0.5f;
         scene = !flat || ((st->depth & 4) && (st->depth & 3) >= 2 && q[0].v.z < 0.9999f);
         stretch = full && !(st->flags & DW2_GPU_TME);
+        /* A fade over a background picture (the title coming out of white after the opening): the black beside
+           the picture is no part of what fades. Blended over the whole width it turned the bars grey. */
+        if (stretch && g_bars_black && (st->blend >> 16 & 1))
+            stretch = 0;
         if (g_bg && flat && !scene && (st->flags & DW2_GPU_TME) && !(st->blend >> 16 & 1) && hi - lo >= 100.0f &&
             (y1 - y0) * (float)g_ymul >= 100.0f) {
             if (!g_bg_drawn)
@@ -676,6 +904,8 @@ static void g_emit(const gstate *st, int type, const graw *q)
         }
         ws = *st;
         ws.wide = stretch || scene;
+        if (ws.wide)
+            g_bars_black = 0;
         if (st->hud && flat && !stretch && (st->hud > 8 || !scene)) {
             /* to its corner of the wide picture; a marked block whatever its depth test, and 18 stays in place */
             int side = st->hud > 8 ? st->hud - 16 : st->hud;
@@ -864,6 +1094,7 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
         if (g_st.target >= 0) {
             gt[g_st.target].dirty = 1;
             gt[g_st.target].live = 1;
+            gt[g_st.target].gen++;
         }
     }
     v.v.x = (float)(x - g_st.ofx) / 16.0f;
@@ -1330,6 +1561,7 @@ static void g_replay(int ti)
         tint = getenv("DW2_BETWEENTINT") != 0;
     g_bg = 1;                               /* (the same pieces are the background again) */
     g_bg_drawn = 0;
+    g_bars_black = 0;
     g_ic_src = ti;
     __builtin_memset(mv_head, 0xff, MV_W * MV_W * sizeof(int));
     __builtin_memset(ch, 0xff, CH_N * sizeof *ch);
@@ -1619,6 +1851,8 @@ static int g_can_between(int ti, int w, int h)
 
 /* ---------------------------------------------------------------- frames */
 
+unsigned int dw2_gs_show_us[2];            /* how long the host took to show the last two pictures (DW2_OPENINGLOG) */
+
 /* the pictures of the tick before that are due (now: no more waiting; of those left only the last is shown, the
    tick's own) */
 static void gpu_pending(int now)
@@ -1654,16 +1888,96 @@ static void gpu_tick_end(int was_gpu)
 }
 
 /* the user's renderer setting: checked between frames */
-/* The attract opening is drawn by the software GS whatever the setting, at the PS2's resolution, and shown in the
-   same window. Its scenes are built on the frame buffer as a texture (the save, load and defocus passes of
-   CEffect2D) and on destination alpha, which the GPU path does not do right yet: it showed fragments on black.
-   RunOpening (PC guard) says when it runs; the opening's own VU1 programs sit at the addresses of the battle's, so
-   the native versions of those are also off meanwhile (vu.c). */
+/* The attract opening. RunOpening (PC guard) says when it runs: its own VU1 programs sit at the addresses of the
+   battle's, so the native versions of those are off meanwhile (vu.c). It is drawn like everything else, by the
+   renderer the settings name. DW2_OPENING_SOFT=1 has the software GS draw it whatever the setting, at the PS2's
+   resolution in the same window (how it was first shown, before the GPU path knew buffers as textures). */
+static unsigned int opening_steps[2];      /* steps of the opening without their picture, and with */
+void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
+{
+    /* DW2_OPENINGLOG=1: for each step that had to go without its picture, what the picture before it took (the
+       time since the step before, VIF1's and the GS thread's share) */
+    extern unsigned int dw2_times[8];
+    static int on = -1;
+    static long long last;
+    extern unsigned int dw2_sync_last[6], dw2_vif1_chain[2], dw2_gs_show_us[2];
+    static unsigned int lv, lg, pv, pg, pw, lines, hist[16], seen;
+    opening_steps[drawn != 0]++;
+    if (on < 0)
+        on = getenv("DW2_OPENINGLOG") != 0;
+    if (on) {
+        long long now = dw2_now_us();
+        if (!drawn && lines++ < 400) {
+            char line[200];
+            snprintf(line, sizeof line, "step %u: VIF1 began %u us before the wait and took %u, the wait %u (for the transfer %u), all %u; the last pictures took %u and %u us to show",
+                     opening_steps[0] + opening_steps[1], dw2_sync_last[0], dw2_sync_last[1], dw2_sync_last[2], dw2_sync_last[5], dw2_sync_last[3],
+                     dw2_gs_show_us[0], dw2_gs_show_us[1]);
+            dw2_log("opening: caught up ", line);
+        }
+
+        if (dw2_vif1_chain[0] != seen) {    /* each VIF1 transfer once: how long they take, in 2 ms classes */
+            seen = dw2_vif1_chain[0];
+            hist[dw2_vif1_chain[1] / 2000 > 15 ? 15 : dw2_vif1_chain[1] / 2000]++;
+            if ((opening_steps[0] + opening_steps[1]) % 600 == 0) {
+                char line[160];
+                snprintf(line, sizeof line, "%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u", hist[0], hist[1], hist[2], hist[3], hist[4],
+                         hist[5], hist[6], hist[7], hist[8], hist[9], hist[10], hist[11], hist[12], hist[13], hist[14], hist[15]);
+                dw2_log("opening: VIF1 transfers by length, 2 ms a class: ", line);
+                __builtin_memset(hist, 0, sizeof hist);
+            }
+        }
+        pw = (unsigned int)(now - last); pv = dw2_times[0] - lv; pg = dw2_times[2] - lg;
+        last = now; lv = dw2_times[0]; lg = dw2_times[2];
+    }
+}
 volatile int dw2_gs_soft_only;
+volatile int dw2_opening_runs;             /* (vu.c: the battle's native VU1 routines are off meanwhile) */
 void dw2_pc_opening(int on)
 {
-    dw2_gs_soft_only = on;
-    dw2_log(on ? "the attract opening starts (software GS while it runs)" : "the attract opening has ended", 0);
+    dw2_opening_runs = on;
+    dw2_gs_soft_only = on && getenv("DW2_OPENING_SOFT");
+    dw2_log(on ? (dw2_gs_soft_only ? "the attract opening starts (DW2_OPENING_SOFT: the software GS draws it)" : "the attract opening starts")
+               : "the attract opening has ended", 0);
+    {   /* how it went: the opening is made for one step a vertical blank (its music lasts as long as its steps) */
+        extern unsigned int dw2_sync_stats[4], dw2_times[8];
+        static unsigned int s0[4], t0[8], vc0[2];
+        static unsigned long long tsc0;
+        static long long began;
+        if (!on && began) {
+            char line[200];
+            unsigned int blanks = dw2_times[7] - t0[7];
+            snprintf(line, sizeof line, "%u steps (%u of them without their picture) in %u vertical blanks, %u ms; waiting for the paths %u ms, between the waits %u and %u ms, VIF1 %u ms, GS %u ms",
+                     opening_steps[0] + opening_steps[1], opening_steps[0], blanks, (unsigned int)((dw2_now_us() - began) / 1000), (dw2_sync_stats[1] - s0[1]) / 1000,
+                     (dw2_sync_stats[2] - s0[2]) / 1000, (dw2_sync_stats[3] - s0[3]) / 1000, (dw2_times[0] - t0[0]) / 1000, (dw2_times[2] - t0[2]) / 1000);
+            dw2_log("the opening ran ", line);
+            {
+                extern unsigned int dw2_vu_counts[4];
+                extern unsigned long long dw2_vu_cycles[4];
+                extern int dw2_vu_cycles_on;
+                snprintf(line, sizeof line, "%u VU1 program starts, %u checks of the program memory after uploads", dw2_vu_counts[1] - vc0[1], dw2_vu_counts[0] - vc0[0]);
+                dw2_log("the opening ran ", line);
+                if (dw2_vu_cycles_on) {
+                    double per_ms = (double)(__builtin_ia32_rdtsc() - tsc0) / ((double)(dw2_now_us() - began) / 1000.0);
+                    snprintf(line, sizeof line, "VIF1 data %u ms, of that VU1 programs %u ms, of that XGKICK %u ms", (unsigned int)((double)dw2_vu_cycles[2] / per_ms),
+                             (unsigned int)((double)dw2_vu_cycles[0] / per_ms), (unsigned int)((double)dw2_vu_cycles[1] / per_ms));
+                    dw2_log("the opening ran ", line);
+                }
+            }
+        }
+        opening_steps[0] = opening_steps[1] = 0;
+        {
+            extern unsigned int dw2_vu_counts[4];
+            extern unsigned long long dw2_vu_cycles[4];
+            extern int dw2_vu_cycles_on;
+            vc0[0] = dw2_vu_counts[0]; vc0[1] = dw2_vu_counts[1];
+            dw2_vu_cycles_on = getenv("DW2_OPENINGLOG") != 0;
+            dw2_vu_cycles[0] = dw2_vu_cycles[1] = dw2_vu_cycles[2] = 0;
+            tsc0 = __builtin_ia32_rdtsc();
+        }
+        __builtin_memcpy(s0, dw2_sync_stats, sizeof s0);
+        __builtin_memcpy(t0, dw2_times, sizeof t0);
+        began = dw2_now_us();
+    }
 }
 
 static void gpu_mode(void)
@@ -1758,7 +2072,10 @@ static int gpu_frame(int done_fbp)
             }
             pend_add(ti, dbx, dby, w, h, now + (n - 1) * step);
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
+            long long t0 = dw2_now_us();
             gpu->show(ti, dbx, dby, w, h);
+            dw2_gs_show_us[1] = dw2_gs_show_us[0];
+            dw2_gs_show_us[0] = (unsigned int)(dw2_now_us() - t0);
         } else {
             gpu->flush();
         }
@@ -1776,9 +2093,9 @@ static int gpu_frame(int done_fbp)
         if (on < 0) on = getenv("DW2_GPUSTATS") != 0;
         if (on && ++n % 600 == 0) {
             char tl[160];
-            snprintf(tl, sizeof tl, "draws %u readbacks %u uploads %u decodes %u partial %u between %u unpaired %u (per 600 frames), runs %d vertices %d",
+            snprintf(tl, sizeof tl, "draws %u readbacks %u uploads %u decodes %u partial %u by content %u between %u unpaired %u (per 600 frames), runs %d vertices %d",
                      g_stats[0] - last[0], g_stats[1] - last[1], g_stats[2] - last[2], g_stats[3] - last[3], g_stats[4] - last[4],
-                     g_stats[5] - last[5], g_stats[6] - last[6], g_nrun[g_side ^ 1], g_nraw[g_side ^ 1]);
+                     g_stats[7] - last[7], g_stats[5] - last[5], g_stats[6] - last[6], g_nrun[g_side ^ 1], g_nraw[g_side ^ 1]);
             __builtin_memcpy(last, g_stats, sizeof last);
             dw2_log("gs gpu: ", tl);
         }
@@ -1786,6 +2103,7 @@ static int gpu_frame(int done_fbp)
     g_wide = gpu_on && dw2_host->version >= 5 ? gpu->option(DW2_OPT_WIDE) : 0;   /* (the host changes it when it shows) */
     g_bg = 1;
     g_bg_drawn = 0;
+    g_bars_black = 0;
     return shown;
 }
 
@@ -1816,6 +2134,8 @@ static void gpu_start(void)
     }
     for (i = 0; i < GTC_N; i++)
         gtc[i].handle = -1;
+    for (i = 0; i < GCC_N; i++)
+        gcc[i].handle = -1;
     gpu_on = gpu->option(DW2_OPT_RENDERER) != 0;
     dw2_log(gpu_on ? "gs: the GPU renderer draws" : "gs: the software renderer draws (the GPU renderer is there)", 0);
 }
