@@ -29,7 +29,7 @@ glslangValidator -V --quiet --vn gs_frag_spv -o "$OUT/vk/gs_frag.h" "$HERE/gs.fr
 $CC $CFLAGS -isystem "$OUT/vk" -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c" "$HERE/signals.c" "$HERE/linux_abi.c" \
     "$HERE/video.c" "$HERE/input.c" "$HERE/audio.c" "$HERE/vk.c" \
     -Wl,--image-base,0x60000000 -Wl,--disable-dynamicbase -Wl,--out-implib,"$OUT/libdw2host.a" \
-    -static-libgcc -static -lwinmm -lgdi32 -luser32
+    -static-libgcc -static -lwinmm -lgdi32 -luser32 -lsetupapi
 # the launcher: an ordinary Windows program at image base 0x00100000 whose 31 MB array covers the PS2 range
 (cd "$HERE" && i686-w64-mingw32-windres launcher.rc -O coff -o "$OUT/launcher.res.o")
 $CC -O2 -mwindows -o "$OUT/dw2.exe" "$HERE/launcher.c" "$OUT/launcher.res.o" -L"$OUT" -ldw2host \

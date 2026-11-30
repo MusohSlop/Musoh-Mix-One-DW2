@@ -4,7 +4,9 @@
    pressed; select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square from bit 0) and the
    two sticks (right x, right y, left x, left y; 0x80 is the centre, 0 is left or up).
 
-   Port 1 is the first XInput controller and the keyboard together; port 2 is the second controller.
+   Port 1 is the first controller and the keyboard together; port 2 is the second controller. A controller is an
+   XInput one (Xbox and the like, a Steam Deck's own through Steam) or a PlayStation one read as a HID device
+   (DUALSHOCK 4, DualSense: below).
    Keyboard (while the window has the focus), as it is until the user changes it:
      arrows        directional buttons      W A S D       left stick (fixed)
      J  square     K  cross     L  circle    I  triangle
@@ -48,6 +50,247 @@ typedef struct { DWORD packet; xi_gamepad pad; } xi_state;
 typedef DWORD (WINAPI *xi_get_state_t)(DWORD, xi_state *);
 static xi_get_state_t xi_get_state;
 
+/* ---------------------------------------------------------------- PlayStation controllers
+
+   A DUALSHOCK 4 or a DualSense is not an XInput controller: Windows shows it as a plain HID device. It is read
+   here directly, by USB or Bluetooth, and handed on in XInput's form, so the bindings, the sticks and everything
+   after are the same for it: cross is A, circle B, square X, triangle Y, L1 and R1 the shoulders, L2 and R2 the
+   triggers, OPTIONS is START and SHARE or CREATE is BACK. (No vibration: that is an output report of its own.)
+
+   The reports (their first byte is the report's number):
+     DUALSHOCK 4      01 (USB, and Bluetooth until asked for more), 11 (Bluetooth, two bytes further on):
+                      left x, left y, right x, right y, the hat and the four signs, the shoulders and the rest,
+                      PS and the touch pad, L2, R2
+     DualSense, USB   01: left x, left y, right x, right y, L2, R2, a counter, the hat and the signs, the rest
+     DualSense, BT    31: the same one byte further on; or 01 in the DUALSHOCK 4's short form
+   A controller that another program also offers as an XInput one (Steam, DS4Windows) is then there twice: as the
+   first controller through XInput, and once more after it. */
+#include <setupapi.h>
+#define PS_MAX 4
+typedef struct {
+    HANDLE h;
+    OVERLAPPED ov;
+    unsigned char buf[600];
+    DWORD len;
+    int kind, bt, pending;                /* kind: 1 DUALSHOCK 4, 2 DualSense */
+    char path[300];
+    volatile LONG live;
+    xi_state st;
+} ps_pad;
+static ps_pad ps[PS_MAX];
+
+static SHORT ps_axis(int v, int invert)
+{
+    int a = invert ? (127 - v) * 257 : (v - 128) * 257;
+    return (SHORT)(a < -32768 ? -32768 : a > 32767 ? 32767 : a);
+}
+
+/* one input report into XInput's form; 0 when it is not one that says where the buttons are */
+static int ps_parse(int kind, int bt, const unsigned char *r, int n, xi_state *out)
+{
+    static const WORD hat[9] = { 0x1, 0x1 | 0x8, 0x8, 0x2 | 0x8, 0x2, 0x2 | 0x4, 0x4, 0x1 | 0x4, 0 };   /* up, up right, ... */
+    int sticks, face, l2, r2;
+    WORD b = 0;
+    if (kind == 2 && !bt && r[0] == 0x01 && n >= 11) {        /* DualSense by USB */
+        sticks = 1; l2 = 5; r2 = 6; face = 8;
+    } else if (kind == 2 && r[0] == 0x31 && n >= 12) {        /* DualSense by Bluetooth, the full report */
+        sticks = 2; l2 = 6; r2 = 7; face = 9;
+    } else if (r[0] == 0x01 && n >= 10) {                     /* the DUALSHOCK 4's form */
+        sticks = 1; face = 5; l2 = 8; r2 = 9;
+    } else if (kind == 1 && r[0] == 0x11 && n >= 12) {        /* DUALSHOCK 4 by Bluetooth, the full report */
+        sticks = 3; face = 7; l2 = 10; r2 = 11;
+    } else {
+        return 0;
+    }
+    b |= hat[(r[face] & 15) > 8 ? 8 : (r[face] & 15)];
+    if (r[face] & 0x10) b |= 0x4000;       /* square: X */
+    if (r[face] & 0x20) b |= 0x1000;       /* cross: A */
+    if (r[face] & 0x40) b |= 0x2000;       /* circle: B */
+    if (r[face] & 0x80) b |= 0x8000;       /* triangle: Y */
+    if (r[face + 1] & 0x01) b |= 0x0100;   /* L1 */
+    if (r[face + 1] & 0x02) b |= 0x0200;   /* R1 */
+    if (r[face + 1] & 0x10) b |= 0x0020;   /* SHARE, CREATE: BACK */
+    if (r[face + 1] & 0x20) b |= 0x0010;   /* OPTIONS: START */
+    if (r[face + 1] & 0x40) b |= 0x0040;   /* L3 */
+    if (r[face + 1] & 0x80) b |= 0x0080;   /* R3 */
+    out->pad.buttons = b;
+    out->pad.lt = r[l2];
+    out->pad.rt = r[r2];
+    if (out->pad.lt < 31 && (r[face + 1] & 0x04)) out->pad.lt = 255;     /* (the button bit, should the travel say less) */
+    if (out->pad.rt < 31 && (r[face + 1] & 0x08)) out->pad.rt = 255;
+    out->pad.lx = ps_axis(r[sticks], 0);
+    out->pad.ly = ps_axis(r[sticks + 1], 1);
+    out->pad.rx = ps_axis(r[sticks + 2], 0);
+    out->pad.ry = ps_axis(r[sticks + 3], 1);
+    out->packet++;
+    return 1;
+}
+
+typedef struct { ULONG size; USHORT vendor, product, version; } hid_attr;
+static BOOLEAN (__stdcall *hid_attributes)(HANDLE, hid_attr *);
+static void (__stdcall *hid_guid)(GUID *);
+static BOOLEAN (__stdcall *hid_preparsed)(HANDLE, void **);
+static BOOLEAN (__stdcall *hid_free)(void *);
+static LONG (__stdcall *hid_caps)(void *, USHORT *);
+
+static void ps_close(ps_pad *p)
+{
+    InterlockedExchange(&p->live, 0);
+    CancelIo(p->h);
+    CloseHandle(p->h);
+    CloseHandle(p->ov.hEvent);
+    p->h = 0;
+    p->pending = 0;
+    host_log("controllers: a PlayStation controller is gone");
+}
+
+/* the HID devices there are: a Sony controller not yet open is opened */
+static void ps_scan(void)
+{
+    GUID guid;
+    HDEVINFO set;
+    SP_DEVICE_INTERFACE_DATA item;
+    DWORD i;
+    hid_guid(&guid);
+    set = SetupDiGetClassDevsA(&guid, 0, 0, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
+    if (set == INVALID_HANDLE_VALUE)
+        return;
+    item.cbSize = sizeof item;
+    for (i = 0; SetupDiEnumDeviceInterfaces(set, 0, &guid, i, &item); i++) {
+        static union { SP_DEVICE_INTERFACE_DETAIL_DATA_A d; char room[600]; } detail;
+        hid_attr attr;
+        USHORT caps[32];
+        void *pp = 0;
+        HANDLE h;
+        int k, slot = -1, kind;
+        detail.d.cbSize = sizeof detail.d;
+        if (!SetupDiGetDeviceInterfaceDetailA(set, &item, &detail.d, sizeof detail, 0, 0))
+            continue;
+        for (k = 0; k < PS_MAX; k++) {
+            if (ps[k].h && !lstrcmpiA(ps[k].path, detail.d.DevicePath))
+                break;
+            if (!ps[k].h && slot < 0)
+                slot = k;
+        }
+        if (k < PS_MAX || slot < 0)
+            continue;                      /* open already, or no room */
+        h = CreateFileA(detail.d.DevicePath, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING,
+                        FILE_FLAG_OVERLAPPED, 0);
+        if (h == INVALID_HANDLE_VALUE)
+            continue;
+        attr.size = sizeof attr;
+        kind = 0;
+        if (hid_attributes(h, &attr) && attr.vendor == 0x054c)
+            kind = attr.product == 0x05c4 || attr.product == 0x09cc || attr.product == 0x0ba0 ? 1 :
+                   attr.product == 0x0ce6 || attr.product == 0x0df2 ? 2 : 0;
+        memset(caps, 0, sizeof caps);
+        if (!kind || !hid_preparsed(h, &pp) || hid_caps(pp, caps) < 0 || caps[2] < 10 || caps[2] > sizeof ps[0].buf) {
+            if (pp) hid_free(pp);
+            CloseHandle(h);
+            continue;
+        }
+        hid_free(pp);
+        memset(&ps[slot], 0, sizeof ps[slot]);
+        ps[slot].len = caps[2];                             /* the input report's length */
+        ps[slot].kind = kind;
+        ps[slot].bt = kind == 1 ? caps[2] > 64 : caps[2] > 64;      /* (USB reports are 64 bytes) */
+        ps[slot].ov.hEvent = CreateEventA(0, TRUE, FALSE, 0);
+        lstrcpynA(ps[slot].path, detail.d.DevicePath, sizeof ps[slot].path);
+        ps[slot].h = h;
+        host_log("controllers: %s by %s", kind == 1 ? "DUALSHOCK 4" : "DualSense", ps[slot].bt ? "Bluetooth" : "USB");
+    }
+    SetupDiDestroyDeviceInfoList(set);
+}
+
+static DWORD WINAPI ps_thread(void *arg)
+{
+    DWORD scanned = 0;
+    (void)arg;
+    for (;;) {
+        HANDLE ev[PS_MAX];
+        int who[PS_MAX], n = 0, k;
+        DWORD got, now = GetTickCount();
+        if (!scanned || now - scanned > 2000) {
+            scanned = now ? now : 1;
+            ps_scan();
+        }
+        for (k = 0; k < PS_MAX; k++) {
+            ps_pad *p = &ps[k];
+            if (!p->h)
+                continue;
+            if (!p->pending) {
+                ResetEvent(p->ov.hEvent);
+                if (ReadFile(p->h, p->buf, p->len, &got, &p->ov)) {
+                    if (ps_parse(p->kind, p->bt, p->buf, (int)got, &p->st))
+                        InterlockedExchange(&p->live, 1);
+                    k--;                    /* (and the next report of the same one) */
+                    continue;
+                }
+                if (GetLastError() != ERROR_IO_PENDING) {
+                    ps_close(p);
+                    continue;
+                }
+                p->pending = 1;
+            }
+            who[n] = k;
+            ev[n++] = p->ov.hEvent;
+        }
+        if (!n) {
+            Sleep(250);
+            continue;
+        }
+        got = WaitForMultipleObjects((DWORD)n, ev, FALSE, 250);
+        if (got < WAIT_OBJECT_0 + (DWORD)n) {
+            ps_pad *p = &ps[who[got - WAIT_OBJECT_0]];
+            DWORD len = 0;
+            p->pending = 0;
+            if (!GetOverlappedResult(p->h, &p->ov, &len, FALSE))
+                ps_close(p);
+            else if (ps_parse(p->kind, p->bt, p->buf, (int)len, &p->st))
+                InterlockedExchange(&p->live, 1);
+        }
+    }
+    return 0;
+}
+
+static void ps_init(void)
+{
+    HMODULE m = LoadLibraryA("hid.dll");
+    if (m) {
+        hid_attributes = (void *)GetProcAddress(m, "HidD_GetAttributes");
+        hid_guid = (void *)GetProcAddress(m, "HidD_GetHidGuid");
+        hid_preparsed = (void *)GetProcAddress(m, "HidD_GetPreparsedData");
+        hid_free = (void *)GetProcAddress(m, "HidD_FreePreparsedData");
+        hid_caps = (void *)GetProcAddress(m, "HidP_GetCaps");
+    }
+    if (hid_attributes && hid_guid && hid_preparsed && hid_free && hid_caps)
+        CreateThread(0, 64 << 10, ps_thread, 0, 0, 0);       /* (here: every host thread starts before the game) */
+}
+
+/* the port-th controller there is: XInput's in their order, then PlayStation ones */
+static int pad_get(int port, xi_state *s)
+{
+    static DWORD tried[4];
+    static int there[4];
+    DWORD now = GetTickCount();
+    int i, n = 0;
+    for (i = 0; i < 4 && xi_get_state; i++) {
+        /* (asking for a controller that is not there is slow: such a place is asked again every two seconds) */
+        if (!there[i] && tried[i] && now - tried[i] < 2000)
+            continue;
+        tried[i] = now ? now : 1;
+        there[i] = xi_get_state((DWORD)i, s) == 0;
+        if (there[i] && n++ == port)
+            return 1;
+    }
+    for (i = 0; i < PS_MAX; i++)
+        if (ps[i].live && n++ == port) {
+            *s = ps[i].st;
+            return 1;
+        }
+    return 0;
+}
+
 void input_init(void)
 {
     static const char *dlls[3] = { "xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll" };
@@ -57,7 +300,8 @@ void input_init(void)
         if (m)
             xi_get_state = (xi_get_state_t)GetProcAddress(m, "XInputGetState");
     }
-    host_log(xi_get_state ? "controllers: XInput" : "controllers: XInput not available, keyboard only");
+    host_log(xi_get_state ? "controllers: XInput, and PlayStation controllers" : "controllers: no XInput; PlayStation controllers and the keyboard");
+    ps_init();
 }
 
 static unsigned char axis(int v, int invert)
@@ -84,7 +328,7 @@ int input_pad(int port, unsigned int *buttons, unsigned char sticks[4])
     sticks[0] = sticks[1] = sticks[2] = sticks[3] = 0x80;
     if (capture >= 0)
         return port == 0;                 /* a new binding is being pressed: not the game's business */
-    if (xi_get_state && port >= 0 && port < 2 && xi_get_state((DWORD)port, &s) == 0) {
+    if (port >= 0 && port < 2 && pad_get(port, &s)) {
         unsigned int w = pad_word(&s);
         present = 1;
         for (i = 0; i < 16; i++)
@@ -190,7 +434,7 @@ int input_bind(int op, int button, char *text, int size)
         int vk, any = 0, i;
         if (capture < 0)
             return 1;
-        if (xi_get_state && xi_get_state(0, &s) == 0)
+        if (pad_get(0, &s))
             w = pad_word(&s);
         if (video_focused && down(VK_ESCAPE)) {
             capture = -1;

@@ -289,9 +289,9 @@ static void controls_make(void)
     static const char *const renderer[2] = { "Vulkan (the graphics card draws)", "Software (the PS2's own 640x448)" };
     static const char *const res[7] = { "Automatic (fits the screen)", "1x  (640 x 448)", "2x  (1280 x 896)", "3x  (1920 x 1344)",
                                         "4x  (2560 x 1792)", "5x  (3200 x 2240)", "6x  (3840 x 2688)" };
-    static const char *const fps[3] = { "30", "60", "120 (adds in-between pictures)" };
+    static const char *const fps[4] = { "30", "60", "120 (adds in-between pictures)", "Unlocked (up to 240)" };
     static const char *const mode[3] = { "Window", "Full screen", "Borderless window" };
-    static const char *const aspect[3] = { "4:3 (original)", "16:9 (widescreen)", "21:9 (ultrawide)" };
+    static const char *const aspect[4] = { "4:3 (original)", "16:10 (Steam Deck)", "16:9 (widescreen)", "21:9 (ultrawide)" };
     static const char *const aa[3] = { "Off", "2x", "4x (smoothest, heaviest)" };
     static const char *const voice[2] = { "English", "Japanese (UNDUB)" };
     static const char *const movies[2] = { "Original", "Subtitled (UNDUB)" };
@@ -315,9 +315,9 @@ static void controls_make(void)
     y = 262;
     label("Renderer", 24, y, 90);      combo(ID_RENDERER, 118, y, 196, renderer, 2); y += 28;
     label("Resolution", 24, y, 90);    combo(ID_RES, 118, y, 196, res, 7);           y += 28;
-    label("Frame rate", 24, y, 90);    combo(ID_FPS, 118, y, 196, fps, 3);           y += 28;
+    label("Frame rate", 24, y, 90);    combo(ID_FPS, 118, y, 196, fps, 4);           y += 28;
     label("Screen mode", 24, y, 90);   combo(ID_MODE, 118, y, 196, mode, 3);         y += 28;
-    label("Aspect ratio", 24, y, 90);  combo(ID_ASPECT, 118, y, 196, aspect, 3);     y += 28;
+    label("Aspect ratio", 24, y, 90);  combo(ID_ASPECT, 118, y, 196, aspect, 4);     y += 28;
     label("Anti-aliasing", 24, y, 90); combo(ID_AA, 118, y, 196, aa, 3);             y += 28;
     make("BUTTON", "V-Sync (wait for the display's refresh)", BS_AUTOCHECKBOX | WS_TABSTOP, 24, y, 290, 20, ID_VSYNC);
 
@@ -354,9 +354,9 @@ static void controls_make(void)
     /* the settings as dw2.ini has them (the game's defaults where it says nothing) */
     v = ini_get("renderer", "vulkan");    pick(ID_RENDERER, (v[0] | 32) == 's');
     v = ini_get("resolution", "auto");    pick(ID_RES, (v[0] | 32) == 'a' ? 0 : atoi(v) < 1 ? 1 : atoi(v) > 6 ? 6 : atoi(v));
-    v = ini_get("fps", "60");             pick(ID_FPS, atoi(v) >= 120 ? 2 : atoi(v) >= 60 || atoi(v) <= 0 ? 1 : 0);
+    v = ini_get("fps", "60");             pick(ID_FPS, (v[0] | 32) == 'u' ? 3 : atoi(v) >= 120 ? 2 : atoi(v) >= 60 || atoi(v) <= 0 ? 1 : 0);
     v = ini_get("window", "window");      pick(ID_MODE, (v[0] | 32) == 'f' ? 1 : (v[0] | 32) == 'b' ? 2 : 0);
-    v = ini_get("aspect", "4:3");         pick(ID_ASPECT, !strncmp(v, "16", 2) ? 1 : !strncmp(v, "21", 2) ? 2 : 0);
+    v = ini_get("aspect", "4:3");         pick(ID_ASPECT, !strncmp(v, "16:10", 5) ? 1 : !strncmp(v, "16", 2) ? 2 : !strncmp(v, "21", 2) ? 3 : 0);
     v = ini_get("antialiasing", "off");   pick(ID_AA, v[0] == '4' ? 2 : v[0] == '2' ? 1 : 0);
     CheckDlgButton(win, ID_VSYNC, atoi(ini_get("vsync", "0")) != 0);
     v = ini_get("voice", "disc");         pick(ID_VOICE, !_strnicmp(v, "undub", 5) || !_strnicmp(v, "jap", 3));
@@ -375,20 +375,20 @@ static void controls_make(void)
 static int settings_store(void)
 {
     static const char *const mode[3] = { "window", "fullscreen", "borderless" };
-    static const char *const aspect[3] = { "4:3", "16:9", "21:9" };
+    static const char *const aspect[4] = { "4:3", "16:10", "16:9", "21:9" };
     static const char *const aa[3] = { "off", "2x", "4x" };
-    static const char *const fps[3] = { "30", "60", "120" };
+    static const char *const fps[4] = { "30", "60", "120", "unlocked" };
     char t[16];
     int k;
     ini_set("renderer", picked(ID_RENDERER) ? "software" : "vulkan");
     k = picked(ID_RES);
     snprintf(t, sizeof t, "%d", k);
     ini_set("resolution", k ? t : "auto");
-    ini_set("fps", fps[picked(ID_FPS) % 3]);
+    ini_set("fps", fps[picked(ID_FPS) % 4]);
     ini_set("vsync", IsDlgButtonChecked(win, ID_VSYNC) ? "1" : "0");
     ini_set("antialiasing", aa[picked(ID_AA) % 3]);
     ini_set("window", mode[picked(ID_MODE) % 3]);
-    ini_set("aspect", aspect[picked(ID_ASPECT) % 3]);
+    ini_set("aspect", aspect[picked(ID_ASPECT) % 4]);
     ini_set("camera_stick", IsDlgButtonChecked(win, ID_CAM) ? "1" : "0");
     snprintf(t, sizeof t, "%d", picked(ID_CAMX));
     ini_set("camera_speed_x", t);
@@ -526,7 +526,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show)
     RegisterClassA(&wc);
     r.left = 0; r.top = 0; r.right = S(660); r.bottom = S(540);
     AdjustWindowRect(&r, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
-    win = CreateWindowExA(0, "dw2settings", "Dynasty Warriors 2 - PC port", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
+    win = CreateWindowExA(0, "dw2settings", "Dynasty Warriors 2", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
                           CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, 0, 0, inst, 0);
     if (!win)
         return 1;

@@ -9,10 +9,10 @@
      OPTION        GRAPHICS      the page below, where the PS2 game has SCREEN ADJUST (which moves the picture
                                  on a television and does nothing here)
      GRAPHICS      RESOLUTION    640X448 ... 3840X2688            dw2_host.h DW2_OPT_SCALE
-                   FRAME RATE    30  60  120                      DW2_OPT_FPS
+                   FRAME RATE    30  60  120  UNLOCKED            DW2_OPT_FPS (1000: as many as the display shows)
                    SCREEN MODE   WINDOW  FULL SCREEN  BORDERLESS  DW2_OPT_WINDOW
                    VSYNC         OFF  ON                          DW2_OPT_VSYNC
-                   ASPECT RATIO  4:3  16:9  21:9                  DW2_OPT_ASPECT
+                   ASPECT RATIO  4:3  16:10  16:9  21:9           DW2_OPT_ASPECT (0, 3, 1, 2)
                    ANTI-ALIASING OFF  2X  4X                      DW2_OPT_AA
                    DEFAULT, EXIT (as GAME OPTIONS has them)
      GAME OPTIONS  MOVIES        ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (only with a mod disc: DW2_OPT_MOD)
@@ -69,15 +69,15 @@ static PcoRow pco_row[] = {
 #endif
     /* the setting counts in ticks: every second tick, every tick, every tick and one picture between. With PAL
        timing a tick is 1/50 s (dw2_regions.h), so there the same three settings are 25, 50 and 100 pictures */
-    { PCO_GRAPHICS, PCT_FPS, PCT_FPS_HELP, DW2_OPT_FPS, 60, 3,
+    { PCO_GRAPHICS, PCT_FPS, PCT_FPS_HELP, DW2_OPT_FPS, 60, 4,
 #if DW2_PAL
-      { "25", "50", "100" }, { 30, 60, 120 } },
+      { "25", "50", "100", PCT_UNLOCKED }, { 30, 60, 120, 1000 } },
 #else
-      { "30", "60", "120" }, { 30, 60, 120 } },
+      { "30", "60", "120", PCT_UNLOCKED }, { 30, 60, 120, 1000 } },
 #endif
     { PCO_GRAPHICS, PCT_MODE, PCT_MODE_HELP, DW2_OPT_WINDOW, 0, 3, { PCT_MODE_0, PCT_MODE_1, PCT_MODE_2 }, { 0, 1, 2 } },
     { PCO_GRAPHICS, PCT_VSYNC, PCT_VSYNC_HELP, DW2_OPT_VSYNC, 0, 2, { PCT_OFF, PCT_ON }, { 0, 1 } },
-    { PCO_GRAPHICS, PCT_ASPECT, PCT_ASPECT_HELP, DW2_OPT_ASPECT, 0, 3, { "4:3", "16:9", "21:9" }, { 0, 1, 2 } },
+    { PCO_GRAPHICS, PCT_ASPECT, PCT_ASPECT_HELP, DW2_OPT_ASPECT, 0, 4, { "4:3", "16:10", "16:9", "21:9" }, { 0, 3, 1, 2 } },
     { PCO_GRAPHICS, PCT_AA, PCT_AA_HELP, DW2_OPT_AA, 0, 3, { PCT_OFF, "2X", "4X" }, { 0, 1, 2 } },
     /* (rows with a label and no choice texts go last: a row's texts are numbered 77 + 7 x its place here, and the
        message lists end at OC_LISTS) */
@@ -183,6 +183,8 @@ static int PcoChoice(int r)
     const PcoRow *d = &pco_row[r];
     int v = dw2_host->setting(d->which), n = PcoCount(r), k, pick = 0;
     for (k = 0; k < n; k++)
+        if (d->value[k] == v) return k;
+    for (k = 0; k < n; k++)                 /* (no such choice: the nearest below, of values that rise) */
         if (d->value[k] <= v) pick = k;
     return pick;
 }

@@ -76,8 +76,34 @@ extern unsigned int host_text_have;
 int host_voice_index(const char *key);
 void host_restart(void);
 static char voice_pref[8] = "disc";      /* voice= as dw2.ini has it, until the list is known */
-static const int wide_pad[3] = { 0, 107, 240 };    /* 640 + 2 x pad columns: 854 (16:9) and 1120 (21:9) at 448 rows of 4:3 */
-static const char *const aspect_name[3] = { "4:3", "16:9", "21:9" };
+/* 640 + 2 x pad columns: 854 (16:9), 1120 (21:9) and 768 (16:10: a Steam Deck's screen) at 448 rows of 4:3 */
+static const int wide_pad[4] = { 0, 107, 240, 64 };
+static const char *const aspect_name[4] = { "4:3", "16:9", "21:9", "16:10" };
+
+/* fps = 1000 is "unlocked". The game makes a tick 60 times a second whatever is shown; more pictures are
+   in-between ones (port/src/gs_gpu.h), up to three a tick: 240 pictures a second, which is what unlocked gives
+   without vsync. With vsync a picture more than the display shows would hold the game back, so there it is as
+   many whole pictures a tick as the display's rate has room for (60 at 60 Hz, 120 at 144, 240 at 240). */
+#define FPS_UNLOCKED 1000
+static int display_hz(void)
+{
+    static int hz = 60;
+    static DWORD at;
+    DWORD now = GetTickCount();
+    if (wnd && (!at || now - at > 2000)) {
+        MONITORINFOEXA mi;
+        DEVMODEA dm;
+        at = now;
+        memset(&mi, 0, sizeof mi);
+        mi.cbSize = sizeof mi;
+        memset(&dm, 0, sizeof dm);
+        dm.dmSize = sizeof dm;
+        if (GetMonitorInfoA(MonitorFromWindow(wnd, MONITOR_DEFAULTTONEAREST), (MONITORINFO *)&mi) &&
+            EnumDisplaySettingsA(mi.szDevice, ENUM_CURRENT_SETTINGS, &dm) && dm.dmDisplayFrequency >= 30)
+            hz = (int)dm.dmDisplayFrequency;
+    }
+    return hz;
+}
 #define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
 #define WM_DW2_SHOW (WM_APP + 4)           /* a run that carries on for another: its window, now (video_show_window) */
 extern int host_resume;                    /* host_main.c: this run carries on for the run before */
@@ -115,8 +141,9 @@ static void settings_save(void)
                  "renderer=%s\r\n"
                  "; resolution: 1 to 6 times 640x448, or auto (the smallest that covers the screen; 5 = 3200x2240 for 4K)\r\n"
                  "resolution=%s\r\n"
-                 "; fps: 30, 60 or 120 pictures per second (120 adds in-between pictures; the game's speed never changes)\r\n"
-                 "fps=%d\r\n"
+                 "; fps: 30, 60 or 120 pictures per second, or unlocked (240; with vsync what the display shows); over 60\r\n"
+                 ";      the pictures between two of the game's are made up; the game's speed never changes\r\n"
+                 "fps=%s\r\n"
                  "; vsync: 1 waits for the display's refresh\r\n"
                  "vsync=%d\r\n"
                  "; antialiasing: off, 2x or 4x (the picture is drawn 1.5 or 2 times as large each way and scaled\r\n"
@@ -124,7 +151,7 @@ static void settings_save(void)
                  "antialiasing=%s\r\n"
                  "; window: window, fullscreen (the screen for the game alone) or borderless (a frameless window over it)\r\n"
                  "window=%s\r\n"
-                 "; aspect: 4:3 (the PS2's), 16:9 or 21:9 (more of the scene at the sides; vulkan renderer)\r\n"
+                 "; aspect: 4:3 (the PS2's), 16:10, 16:9 or 21:9 (more of the scene at the sides; vulkan renderer)\r\n"
                  "aspect=%s\r\n"
                  "; camera_stick: 1 lets the right stick turn the battle camera; camera_speed_x and _y: how fast it\r\n"
                  ";               turns sideways and tilts, 0 (slow) to 15 (fast), 7 as it comes\r\n"
@@ -145,7 +172,8 @@ static void settings_save(void)
                  "; game: the release to run when that folder holds several discs: auto, us, eu, jp, fr or de\r\n"
                  ";       (its text language; TEXT on the option screen's SOUND page sets it)\r\n"
                  "game=%s\r\n",
-                 set.renderer ? "vulkan" : "software", res, set.fps, set.vsync,
+                 set.renderer ? "vulkan" : "software", res,
+                 set.fps >= FPS_UNLOCKED ? "unlocked" : set.fps >= 120 ? "120" : set.fps >= 60 ? "60" : "30", set.vsync,
                  set.aa == 2 ? "4x" : set.aa == 1 ? "2x" : "off",
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
                  set.camstick, set.cam_x, set.cam_y,
@@ -165,14 +193,15 @@ static void setting(const char *key, const char *val)
     else if (!strcmp(key, "resolution")) {
         set.auto_scale = (val[0] | 32) == 'a';
         if (!set.auto_scale) set.scale = atoi(val) < 1 ? 1 : atoi(val) > 6 ? 6 : atoi(val);
-    } else if (!strcmp(key, "fps")) set.fps = atoi(val) >= 120 ? 120 : atoi(val) >= 60 ? 60 : atoi(val) > 0 ? 30 : 60;
+    } else if (!strcmp(key, "fps")) set.fps = (val[0] | 32) == 'u' ? FPS_UNLOCKED : atoi(val) >= 120 ? 120 : atoi(val) >= 60 ? 60 :
+                                              atoi(val) > 0 ? 30 : 60;
     else if (!strcmp(key, "vsync")) set.vsync = atoi(val) != 0;
     else if (!strcmp(key, "antialiasing")) set.aa = val[0] == '4' ? 2 : val[0] == '2' ? 1 : 0;
     else if (!strcmp(key, "volume")) set.volume = atoi(val) < 0 ? 0 : atoi(val) > 100 ? 100 : atoi(val);
     else if (!strcmp(key, "window")) {
         set.window = (val[0] | 32) == 'f' ? 1 : (val[0] | 32) == 'b' ? 2 : 0;
         if (set.window) set.full = set.window;
-    } else if (!strcmp(key, "aspect")) set.aspect = !strncmp(val, "16", 2) ? 1 : !strncmp(val, "21", 2) ? 2 : 0;
+    } else if (!strcmp(key, "aspect")) set.aspect = !strncmp(val, "16:10", 5) ? 3 : !strncmp(val, "16", 2) ? 1 : !strncmp(val, "21", 2) ? 2 : 0;
     else if (!strcmp(key, "camera_stick")) set.camstick = atoi(val) != 0;
     else if (!strcmp(key, "camera_speed_x")) set.cam_x = atoi(val) < 0 ? 0 : atoi(val) > 15 ? 15 : atoi(val);
     else if (!strcmp(key, "camera_speed_y")) set.cam_y = atoi(val) < 0 ? 0 : atoi(val) > 15 ? 15 : atoi(val);
@@ -229,20 +258,11 @@ static void settings_load(void)
         set.scale = auto_scale();
 }
 
+/* the window's name: the game's, and nothing else (the settings are in the option screen and the launcher) */
 static void title(void)
 {
-    extern int host_region;                /* host_main.c: the release (dw2_regions.h) */
-    char t[160];
-    extern int host_pal;                   /* host_main.c: the image runs 50 ticks a second (dw2_image_pal) */
-    int pal = host_pal, lines = host_region >= 2 ? 512 : 448;
-    int fps = pal ? set.fps * 5 / 6 : set.fps;      /* the setting counts in ticks: a PAL release has 50 a second */
-    if (vk_on && set.renderer)
-        snprintf(t, sizeof t, "Dynasty Warriors 2  -  Vulkan %dx%d (x%d)%s  -  %d fps", 640 * set.scale, lines * set.scale, set.scale,
-                 set.aa == 2 ? ", 4x AA" : set.aa == 1 ? ", 2x AA" : "", fps);
-    else
-        snprintf(t, sizeof t, "Dynasty Warriors 2  -  software 640x%d  -  %d fps", lines, pal ? (fps > 50 ? 50 : fps) : (fps > 60 ? 60 : fps));
     if (wnd)
-        SetWindowTextA(wnd, t);
+        SetWindowTextA(wnd, "Dynasty Warriors 2");
 }
 
 void settings_changed(void) { settings_save(); }      /* (input.c: a binding changed) */
@@ -250,7 +270,14 @@ void settings_changed(void) { settings_save(); }      /* (input.c: a binding cha
 /* dw2_gpu_api.option: the settings the port's GS reads at every frame */
 int video_option(int which)
 {
-    return which == DW2_OPT_RENDERER ? (vk_on && set.renderer) : which == DW2_OPT_FPS ? set.fps :
+    if (which == DW2_OPT_FPS) {          /* the pictures a second the port's GS is to make */
+        int n;
+        if (set.fps < FPS_UNLOCKED || !(vk_on && set.renderer))
+            return set.fps > 120 ? 60 : set.fps;
+        n = set.vsync ? display_hz() / 60 : 4;
+        return 60 * (n < 1 ? 1 : n > 4 ? 4 : n);
+    }
+    return which == DW2_OPT_RENDERER ? (vk_on && set.renderer) :
            which == DW2_OPT_SCALE ? set.scale : which == DW2_OPT_WIDE ? (vk_on && set.renderer ? vk_pad() : 0) : 0;
 }
 void video_gpu_shown(void) { }
@@ -265,9 +292,10 @@ int video_setting(int which)
            which == DW2_OPT_MOVIES ? (host_mod_present && set.movies) : which == DW2_OPT_CAMSTICK ? set.camstick :
            which == DW2_OPT_CAMSPEED_X ? set.cam_x : which == DW2_OPT_CAMSPEED_Y ? set.cam_y :
            which == DW2_OPT_AA ? (vk_on ? set.aa : 0) : which == DW2_OPT_RESUME ? host_resume :
-           which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 2 : 0) :
+           which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 3 : 0) :
+           which == DW2_OPT_FPS ? set.fps :
            which == DW2_OPT_WINDOW ? set.window : which == DW2_OPT_VSYNC ? set.vsync :
-           which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on && set.renderer ? 120 : 60) :
+           which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on && set.renderer ? FPS_UNLOCKED : 60) :
            video_option(which);
 }
 
@@ -280,7 +308,8 @@ void video_set_setting(int which, int value)
         set.scale = value <= 0 ? auto_scale() : value > 6 ? 6 : value;
         break;
     case DW2_OPT_FPS:
-        set.fps = value >= 120 && vk_on && set.renderer ? 120 : value >= 60 ? 60 : 30;
+        set.fps = value >= FPS_UNLOCKED && vk_on && set.renderer ? FPS_UNLOCKED : value >= 120 && vk_on && set.renderer ? 120 :
+                  value >= 60 ? 60 : 30;
         break;
     case DW2_OPT_WINDOW:
         set.window = value == 1 ? 1 : value == 2 ? 2 : 0;
@@ -334,7 +363,7 @@ void video_set_setting(int which, int value)
         break;
     case DW2_OPT_ASPECT:
         if (!vk_on) return;
-        set.aspect = value == 1 ? 1 : value == 2 ? 2 : 0;
+        set.aspect = value >= 1 && value <= 3 ? value : 0;
         break;
     default:
         return;
@@ -696,7 +725,7 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
             settings_save();
             title();
         } else if (wp == VK_F7) {
-            set.fps = set.fps == 30 ? 60 : set.fps == 60 && vk_on && set.renderer ? 120 : 30;
+            set.fps = set.fps == 30 ? 60 : !(vk_on && set.renderer) ? 30 : set.fps == 60 ? 120 : set.fps == 120 ? FPS_UNLOCKED : 30;
             settings_save();
             title();
         } else if (wp == VK_F8 && vk_on) {

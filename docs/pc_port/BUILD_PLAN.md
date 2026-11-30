@@ -882,6 +882,28 @@ attract demo battle. What came up on the way:
     edited match in the five regions. Not checked: the stage select's cancel and mist by picture, the handover
     in exclusive full screen, a game in hand carried across (`gstatus2`), other GPUs under 4X.
 
+* *PlayStation controllers, an unlocked frame rate, 16:10, and the program's name, 2026-11-29* (Daniel).
+  * **The name is the game's**: the window says "Dynasty Warriors 2" and nothing of the renderer, resolution or
+    rate; so do the launcher's window and both programs' descriptions (`launcher.rc`, `settings.rc`).
+  * **PlayStation controllers** (`input.c`): a DUALSHOCK 4 (054c:05c4, 09cc, the 0ba0 adapter) or a DualSense
+    (0ce6, 0df2) is a plain HID device to Windows, not an XInput one. One thread, started with the host, looks
+    for them every two seconds and reads their input reports (overlapped), and `ps_parse` puts a report into
+    XInput's form, so bindings and sticks go on as they were: the reports 01 and 11 of the DUALSHOCK 4, 01 by
+    USB and 31 by Bluetooth of the DualSense, and the DualSense's short Bluetooth form. `pad_get` gives the
+    port-th controller, XInput's first (a place with none is asked again only every two seconds: asking is
+    slow). Checked: `ps_parse` against six made-up reports (both pads, USB and Bluetooth: signs, hat,
+    shoulders, triggers, sticks). **Not checked: with a real controller**; none is connected to this PC.
+  * **FRAME RATE: UNLOCKED** (`fps=unlocked`, the setting's value 1000). A tick's pictures were one in-between
+    picture, halfway, and the tick's own; `gs_gpu.h` now makes n - 1 in-between pictures at k/n of the way
+    (`g_frac`, `g_half`), each into its own target (`g_ic_ids`), and shows them a tick's n-th apart
+    (`g_pend[]`). The host says how many: 240 a second (n = 4) without vsync, and with vsync as many whole
+    pictures a tick as the display's rate has room for (`video_option`, `display_hz`). Measured in a battle
+    at 3200x2240, 16:9, no vsync: 240 pictures a second, the game at its 60 ticks. Their spacing is uneven
+    (the pending pictures are shown between pieces of the next tick's drawing): not checked by eye on a fast
+    display.
+  * **ASPECT RATIO: 16:10** (64 columns each side, 768 wide): a Steam Deck's 1280x800. The setting's value 3,
+    shown second in the row.
+
 * *The port's rows in each release's language, 2026-11-29* (Daniel: the new menu options and their scrolling
   text translated properly to their respective language). Every text of `pc_option_rows.h` is a `PCT_*` string
   of `port/include/pc_option_text.h`, which `tools/pc_port/option_text.py` writes from one table (English,

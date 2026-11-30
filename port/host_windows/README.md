@@ -68,12 +68,12 @@ game has SCREEN ADJUST, which moves the picture on a television and has nothing 
 |---|---|---|
 | `renderer` | `DW2_RENDERER` | `vulkan` (default): the GPU draws at the internal resolution. `software`: the software GS, the PS2's own 640x448 |
 | `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
-| `fps` | `DW2_FPS` | `30`, `60` (default) or `120` pictures a second. The game always runs its 60 ticks; 120 adds a picture between two ticks (Vulkan renderer) and wants a display of 120 Hz |
+| `fps` | `DW2_FPS` | `30`, `60` (default), `120` or `unlocked`. The game always runs its 60 ticks; over 60 the pictures between two ticks are made up (Vulkan renderer): one a tick at 120, and unlocked three (240 pictures a second) without vsync, or with vsync as many whole pictures a tick as the display shows (60 at 60 Hz, 120 at 144 Hz, 240 at 240 Hz) |
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
 | `volume` | `DW2_VOLUME` | `0` to `100` (default) percent: everything the game plays. The game's own BGM and SE volumes are in its option screen |
 | `gamefiles` | | the folder your disc images are looked for in (and the folders inside it): a full path, or empty (default) for the folder `game files` beside the program (`gamefiles`, as it was first called, is taken when there is no `game files`) |
 | `antialiasing` | `DW2_AA` | `off` (default), `2x` or `4x`: the game is drawn 1.5 or 2 times as large each way and scaled down to the window, which smooths the edges (Vulkan renderer). `4x` asks four times the work of the GPU. Also Options > GRAPHICS > ANTI-ALIASING |
-| `aspect` | `DW2_ASPECT` | `4:3` (default, the PS2's), `16:9` or `21:9` (Vulkan renderer): the picture has more columns on each side and the game shows more of the scene there. Nothing is stretched: the battle HUD moves out to the corners, other 2D stays in the middle 4:3, and a 4:3 background picture has black beside it |
+| `aspect` | `DW2_ASPECT` | `4:3` (default, the PS2's), `16:10` (a Steam Deck's screen), `16:9` or `21:9` (Vulkan renderer): the picture has more columns on each side and the game shows more of the scene there. Nothing is stretched: the battle HUD moves out to the corners, other 2D stays in the middle 4:3, and a 4:3 background picture has black beside it |
 | `keys`, `buttons` | | the key and the controller button of each pad button, sixteen numbers each in the order the file's comment gives (a key is its Windows virtual-key number, a controller button 0 to 17); delete the two lines for the defaults. Which command a button gives in battle is the game's own Options > CONTROLLER > EDIT |
 | `voice` | `DW2_VOICE` | the disc the voices come from: `disc` (default: English, the game's own disc or, for a French or German game, an English disc found under `gamefiles\`), `us` or `eu` (that disc's), or `undub` (Japanese, below). Also Options > SOUND > VOICE; it holds from the moment the option screen is left |
 | `movies` | `DW2_MOVIES` | `original` (default) or `subtitled` (the UNDUB's character movies: Japanese sound, English subtitles). Also Options > GAME OPTIONS > MOVIES |
@@ -125,7 +125,11 @@ US, European, French and German games and SUBTITLED movies to every game.
 The Vulkan renderer needs a GPU with Vulkan 1.3. Without one, or with `DW2_GDI=1`, the software GS draws and the
 window is painted with GDI, as before.
 
-An XInput controller works as the first pad (with the keyboard); a second controller is the second pad.
+A controller works as the first pad (with the keyboard); a second controller is the second pad. XInput controllers
+(Xbox and the like) come first; a DUALSHOCK 4 or a DualSense is read directly, by USB or Bluetooth, with cross,
+circle, square and triangle as themselves, L1/R1/L2/R2, OPTIONS as START and SHARE or CREATE as SELECT (no
+vibration on those). One that another program also presents as an XInput controller (Steam, DS4Windows) is then
+there twice, as the first controller and once more after it.
 
 Saves go to `save folder\` beside the program (the memory card's files, as the game writes them to a card). A
 folder that has `saves\card1\`, where they were first kept, and no `save folder` goes on using that.

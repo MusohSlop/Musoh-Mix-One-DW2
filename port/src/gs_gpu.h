@@ -88,7 +88,10 @@ static graw *g_raws[2], *g_lerp;
 static int g_nrun[2], g_nraw[2], g_side, g_over[2], g_gpu_frame[2];
 static gref *g_refs[2];
 static int g_nref[2], g_ref = -1;
-static struct { int on, id, x, y, w, h; long long due; } g_pend;
+/* the pictures still to show for the tick that ended: its in-between ones after the first, then its own */
+#define PEND_MAX 8
+static struct { int id, x, y, w, h; long long due; } g_pend[PEND_MAX];
+static int g_npend, g_pend_at;
 static int g_wide;                         /* wide pictures: columns the host's targets have on each side (DW2_OPT_WIDE) */
 static int g_hud;                          /* the side the block being drawn from belongs to: -1 left, 1 right */
 static int g_bg = 1;                       /* (wide) the tick has drawn nothing but its background so far (g_emit) */
@@ -1264,20 +1267,40 @@ static void g_placed(const grun *r, const graw *v, u8 *ok)
     }
 }
 
-/* vertex b halfway from a */
+/* How far from the previous tick (0) to this one (1) the in-between picture being drawn is: a half with one
+   such picture a tick (120 pictures a second), a third and two thirds with two, and so on; and the target it is
+   drawn to (each in-between picture of a tick has its own, since they are shown one after the other while the
+   next tick is already being drawn). */
+static float g_frac = 0.5f;
+static int g_ic_id = ID_IC;
+static const int g_ic_ids[3] = { ID_IC, 10, 11 };
+
+static u32 mix8f(u32 a, u32 b, float t)
+{
+    u32 o = 0;
+    int k;
+    for (k = 0; k < 32; k += 8) {
+        float x = (float)((a >> k) & 255), y = (float)((b >> k) & 255);
+        o |= (u32)(int)(x + (y - x) * t + 0.5f) << k;
+    }
+    return o;
+}
+
+/* vertex b's place on the way from a (g_frac of it) */
 static void g_half(graw *o, const graw *a, const graw *b)
 {
     float ua = a->v.s / a->v.q, va = a->v.t / a->v.q, ub = b->v.s / b->v.q, vb = b->v.t / b->v.q, du = ub - ua, dv = vb - va;
-    o->v.x = (a->v.x + b->v.x) * 0.5f;
-    o->v.y = (a->v.y + b->v.y) * 0.5f;
-    o->v.z = (a->v.z + b->v.z) * 0.5f;
-    o->v.rgba = mix8(a->v.rgba, b->v.rgba);
-    o->v.f = (a->v.f + b->v.f) * 0.5f;
+    float t = g_frac;
+    o->v.x = a->v.x + (b->v.x - a->v.x) * t;
+    o->v.y = a->v.y + (b->v.y - a->v.y) * t;
+    o->v.z = a->v.z + (b->v.z - a->v.z) * t;
+    o->v.rgba = t == 0.5f ? mix8(a->v.rgba, b->v.rgba) : mix8f(a->v.rgba, b->v.rgba, t);
+    o->v.f = a->v.f + (b->v.f - a->v.f) * t;
     /* texture coordinates glide; a jump (another cell of a sheet, a digit) does not */
     if (du < 3.0f && du > -3.0f && dv < 3.0f && dv > -3.0f) {
-        o->v.s = (a->v.s + b->v.s) * 0.5f;
-        o->v.t = (a->v.t + b->v.t) * 0.5f;
-        o->v.q = (a->v.q + b->v.q) * 0.5f;
+        o->v.s = a->v.s + (b->v.s - a->v.s) * t;
+        o->v.t = a->v.t + (b->v.t - a->v.t) * t;
+        o->v.q = a->v.q + (b->v.q - a->v.q) * t;
     }
 }
 
@@ -1311,7 +1334,7 @@ static void g_replay(int ti)
     __builtin_memset(mv_head, 0xff, MV_W * MV_W * sizeof(int));
     __builtin_memset(ch, 0xff, CH_N * sizeof *ch);
     __builtin_memset(fused, 0, RUN_MAX);
-    gpu->target(ID_IC, t->w, t->h, g_ymul, 0);
+    gpu->target(g_ic_id, t->w, t->h, g_ymul, 0);
     gpu->target(ID_IZ, t->w, t->h, g_ymul, 1);
     /* the paired runs: their vertices halfway, and where each moved vertex is, for the others */
     for (i = 0; i < nc; i++) {
@@ -1366,8 +1389,8 @@ static void g_replay(int ti)
                     u32 kick = o[k].kick;
                     o[k] = a[k];
                     o[k].kick = kick;
-                    o[k].v.x += gx * 0.5f;
-                    o[k].v.y += gy * 0.5f;
+                    o[k].v.x += gx * g_frac;
+                    o[k].v.y += gy * g_frac;
                     continue;
                 }
                 if (!near)
@@ -1500,7 +1523,7 @@ static void g_replay(int ti)
                 }
             }
         st = r->st;
-        st.target = ID_IC;
+        st.target = g_ic_id;
         if (st.ztarget >= 0)
             st.ztarget = ID_IZ;
         nv = 0;
@@ -1548,7 +1571,7 @@ static void g_replay(int ti)
                         f[k].v.rgba = (f[k].v.rgba & 0xff000000u) | 0x20ff20u;
                 }
                 st = pr->st;
-                st.target = ID_IC;
+                st.target = g_ic_id;
                 if (st.ztarget >= 0)
                     st.ztarget = ID_IZ;
                 st.texture = tex;
@@ -1558,7 +1581,7 @@ static void g_replay(int ti)
             }
             for (j = 0; j < nfill; j++) {
                 st = g_runs[cur][fillrun[j]].st;
-                st.target = ID_IC;
+                st.target = g_ic_id;
                 if (st.ztarget >= 0)
                     st.ztarget = ID_IZ;
                 nv = 0;
@@ -1596,12 +1619,22 @@ static int g_can_between(int ti, int w, int h)
 
 /* ---------------------------------------------------------------- frames */
 
+/* the pictures of the tick before that are due (now: no more waiting; of those left only the last is shown, the
+   tick's own) */
 static void gpu_pending(int now)
 {
-    if (g_pend.on && (now || dw2_now_us() >= g_pend.due)) {
-        g_pend.on = 0;
-        if (!dw2_gs_present_hold)
-            gpu->show(g_pend.id, g_pend.x, g_pend.y, g_pend.w, g_pend.h);
+    while (g_pend_at < g_npend && (now || dw2_now_us() >= g_pend[g_pend_at].due)) {
+        int k = g_pend_at++;
+        if (!dw2_gs_present_hold && (!now || k == g_npend - 1))
+            gpu->show(g_pend[k].id, g_pend[k].x, g_pend[k].y, g_pend[k].w, g_pend[k].h);
+    }
+}
+
+static void pend_add(int id, int x, int y, int w, int h, long long due)
+{
+    if (g_npend < PEND_MAX) {
+        g_pend[g_npend].id = id; g_pend[g_npend].x = x; g_pend[g_npend].y = y; g_pend[g_npend].w = w; g_pend[g_npend].h = h;
+        g_pend[g_npend++].due = due;
     }
 }
 
@@ -1693,11 +1726,25 @@ static int gpu_frame(int done_fbp)
         gpu_pending(1);
         frames++;
         if (done_fbp >= 0 && fps >= 120 && g_can_between(ti, w, h)) {
+            /* n pictures a tick (the setting counts 60 a tick): n - 1 between the tick before and this one, each
+               a step further, and this tick's own; shown a tick's n-th apart, the first at once */
+            int n = fps / 60, j;
+            long long now, step = DW2_FIELD_US_OF(DW2_PAL);
+            if (n > 4) n = 4;
+            step /= n;
             g_match(ti);
-            g_replay(ti);
-            gpu->show(ID_IC, dbx, dby, w, h);
-            g_pend.on = 1; g_pend.id = ti; g_pend.x = dbx; g_pend.y = dby; g_pend.w = w; g_pend.h = h;
-            g_pend.due = dw2_now_us() + DW2_FIELD_US_OF(DW2_PAL) / 2;
+            g_npend = g_pend_at = 0;
+            now = dw2_now_us();
+            for (j = 1; j < n; j++) {
+                g_frac = (float)j / (float)n;
+                g_ic_id = g_ic_ids[j - 1];
+                g_replay(ti);
+                if (j == 1)
+                    gpu->show(g_ic_id, dbx, dby, w, h);
+                else
+                    pend_add(g_ic_id, dbx, dby, w, h, now + (j - 1) * step);
+            }
+            pend_add(ti, dbx, dby, w, h, now + (n - 1) * step);
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
             gpu->show(ti, dbx, dby, w, h);
         } else {

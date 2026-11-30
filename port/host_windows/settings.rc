@@ -11,13 +11,12 @@ BEGIN
   BEGIN
     BLOCK "040904b0"
     BEGIN
-      VALUE "FileDescription", "Dynasty Warriors 2 PC port: settings and start"
+      VALUE "FileDescription", "Dynasty Warriors 2 Launcher"
       VALUE "FileVersion", "0.1"
       VALUE "InternalName", "dw2-launcher"
       VALUE "OriginalFilename", "DW2 Launcher.exe"
-      VALUE "ProductName", "DW2 PC port"
+      VALUE "ProductName", "Dynasty Warriors 2"
       VALUE "ProductVersion", "0.1"
-      VALUE "Comments", "Chooses the settings in dw2.ini and starts dw2.exe; holds no game data"
     END
   END
   BLOCK "VarFileInfo"
