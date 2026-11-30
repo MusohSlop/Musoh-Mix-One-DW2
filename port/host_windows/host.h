@@ -35,6 +35,9 @@ void lx_run_exit_handlers(void);
 void lx_thread_setup(void);          /* a fresh thread block at %fs:0x14 for the calling thread */
 void lx_thread_pool_init(void);      /* the threads pthread_create hands out (start-up only) */
 void host_exit(int code) __attribute__((noreturn));
+/* the crash log (host_main.c): a note on what happened for it; the file itself, once (its name, or 0) */
+void host_crash_note(const char *fmt, ...);
+const char *host_crash_log(const char *what, int box);
 
 /* ---------------------------------------------------------------- signals (signals.c) */
 

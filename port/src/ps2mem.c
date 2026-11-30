@@ -353,12 +353,72 @@ static void heap_log(dw2_size_t n, void *p, void *caller)
     }
 }
 
+/* DW2_HEAPCHECK=1 (debug): after every allocation and before every free, walk the heap's blocks; the first time a
+   header is not what the block before it says, report it, with who allocated that block before it (kept in the
+   header's free-list word while the block is in use) and who is calling now. Code that writes past its block is
+   found at the next allocator call instead of as a hang or a crash much later. */
+static dw2_block *block_of(void *p);
+static int heap_checking(void)
+{
+    static int on = -1;
+    if (on < 0)
+        on = getenv("DW2_HEAPCHECK") != 0;
+    return on;
+}
+static void heap_verify(const char *what, void *caller, void *fresh, void *freed)
+{
+    static int reported;
+    dw2_block *b, *prev = 0, *bad = 0, *want = freed ? block_of(freed) : 0;
+    const char *why = "damaged header";
+    int seen = 0;
+    if (!heap_checking() || reported)
+        return;
+    if (fresh && (unsigned int)caller > 0x00100000u && (unsigned int)caller < 0x02000000u)
+        block_of(fresh)->next = (dw2_block *)((const unsigned int *)caller)[1];
+    for (b = (dw2_block *)heap_lo; (unsigned int)b < heap_top; prev = b, b = after(b)) {
+        unsigned int size = bsize(b);
+        if (size < 16 || (size & 15) || (unsigned int)b + size > heap_top || (prev && b->prev_size != bsize(prev))) {
+            bad = b;
+            break;
+        }
+        if (b == want && !(b->size & FREE))
+            seen = 1;
+    }
+    if (!bad && want && !seen) {
+        bad = want;
+        why = "free of what is not a block in use";
+        prev = 0;
+    }
+    if (bad) {
+        char line[200];
+        void *frames[6];
+        const unsigned int *fp = (const unsigned int *)caller;
+        int k;
+        reported = 1;
+        snprintf(line, sizeof line, "%s at %08x (size %08x, size before %08x), top %08x, seen at a %s of %08x; the block before it: %08x, %u bytes, allocated by:",
+                 why, (unsigned int)bad, bad->size, bad->prev_size, heap_top, what, (unsigned int)(fresh ? fresh : freed),
+                 (unsigned int)prev, prev ? bsize(prev) : 0);
+        dw2_log("heap: ", line);
+        if (prev && !(prev->size & FREE)) {
+            frames[0] = (void *)prev->next;
+            backtrace_symbols_fd(frames, 1, 2);
+        }
+        dw2_log("heap: the call that found it:", 0);
+        for (k = 0; k < 6 && fp && (unsigned int)fp > 0x00100000u && (unsigned int)fp < 0x02000000u; k++) {
+            frames[k] = (void *)fp[1];
+            fp = (const unsigned int *)fp[0];
+        }
+        backtrace_symbols_fd(frames, k, 2);
+    }
+}
+
 void *malloc(dw2_size_t n)
 {
     void *fp, *p;
     __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
     p = alloc_aligned(n, 16);
     heap_log(n, p, fp);
+    heap_verify("malloc", fp, p, 0);
     return p;
 }
 void *memalign(dw2_size_t align, dw2_size_t n)
@@ -367,6 +427,7 @@ void *memalign(dw2_size_t align, dw2_size_t n)
     __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
     p = alloc_aligned(n, align);
     heap_log(n, p, fp);
+    heap_verify("memalign", fp, p, 0);
     return p;
 }
 void *aligned_alloc(dw2_size_t align, dw2_size_t n) { return alloc_aligned(n, align); }
@@ -378,6 +439,11 @@ void free(void *p)
     dw2_block *b, *nb;
     if (!p)
         return;
+    if (heap_checking()) {
+        void *fp;
+        __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
+        heap_verify("free", fp, 0, p);
+    }
     b = block_of(p);
     lock();
     b->size &= ~FREE;

@@ -151,6 +151,9 @@ def audit_one(item, args):
             raise RuntimeError('PC cpp failed: ' + r.stderr[-300:])
         pc_text = (pc_model.rewrite(r.stdout, pc_model.compiler_of(unit['build'].get('args')), cxx) if args.use_model
                    else r.stdout)
+        if cxx and args.use_model:
+            import cxx_virtual             # as the PC build compiles it: GCC 2.9's object model
+            pc_text = cxx_virtual.rewrite(pc_text)
         ee = ee_text(unit, args.region)
         tags = sorted(toplevel_tags(ee) & toplevel_tags(pc_text))
         res['types'] = len(tags)

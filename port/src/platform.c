@@ -268,6 +268,23 @@ static void vblank_tick(int sig)
     dw2_gs_vsync();
     unit_probe();
     dw2_audio_tick();                          /* DW2_WAV without a host: the sound output, one field at a time */
+    {   /* DW2_CRASHTEST=N: a fault in game code at vertical blank N; DW2_CRASHTEST=N,jump: a jump to nowhere there
+           (the two ways a crash arrives: to try the crash log) */
+        static int ct = -2, jump;
+        if (ct == -2) {
+            const char *e = getenv("DW2_CRASHTEST");
+            ct = e ? atoi(e) : -1;
+            for (; e && *e; e++)
+                if (*e == ',')
+                    jump = 1;
+        }
+        if (ct >= 0 && (unsigned int)ct == vblank_count) {
+            dw2_log("DW2_CRASHTEST: crashing now, on purpose", 0);
+            if (jump)
+                ((void (*)(void))(volatile unsigned int)1)();
+            *(volatile int *)4 = 0;
+        }
+    }
     {   /* DW2_BACKTRACE_AT=N[,M...]: where the game is at those vertical blanks (keeps running) */
         static const char *at = (const char *)1;
         const char *p;

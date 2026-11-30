@@ -94,9 +94,12 @@ def compile_unit(item, args, objdir):
     cmd, cxx = pc_syntax.command(unit, a)
     obj = objdir / (safe(item['unit']['id']) + '.o')
     cmd = [str(obj) if x == '/dev/null' else x for x in cmd]
-    r = pc_syntax.compile_with_model(cmd, cxx, pc_model.compiler_of(unit['build'].get('args')))
+    binds = getattr(args, 'static_binds', {}).get(item['unit']['id']) if item['group'] != 'data' else None
+    r = pc_syntax.compile_with_model(cmd, cxx, pc_model.compiler_of(unit['build'].get('args')),
+                                     statics=set(binds) if binds else None)
     ok = r.returncode == 0 and obj.exists()
     return dict(unit=item['unit']['id'], group=item['group'], object=str(obj) if ok else None,
+                statics=sorted(getattr(r, 'statics', ())),
                 error=None if ok else (r.stderr or r.stdout)[-400:])
 
 
@@ -152,6 +155,41 @@ class Canon:
         else:
             self.aliases[alias] = (None, address)
         return alias
+
+
+WRITABLE = ('.bss', '.sbss', '.data', '.sdata')
+
+def static_binds(evidence):
+    """{unit id: {name: address}}: the unit's file-local variables in a writable section that the PS2 link bound
+    to an address (the section's base from the link evidence, the variable's offset from the PS2 object). They are
+    the storage other units name there: tools/pc_port/pc_statics.py makes them declarations, stage 2 binds them."""
+    out = {}
+    for o in json.loads((Path(evidence) / 'objects.json').read_text()):
+        if o.get('error') or not o.get('object'):
+            continue
+        secs = {}
+        for f in o['functions']:
+            for r in f['checker'].get('relocations', []):
+                kind, _, what = r['binding'].partition(':')
+                if kind in ('derived_section', 'explicit_section') and what in WRITABLE:
+                    secs[what] = int(r['symbol_address'], 16)
+        if not secs:
+            continue
+        obj = Path(o['object'])
+        if not obj.is_absolute():
+            obj = Path(evidence) / obj
+        text = subprocess.run(['readelf', '-sSW', str(obj)], capture_output=True, text=True).stdout
+        index, binds = {}, {}
+        for l in text.splitlines():
+            p = l.replace('[ ', '[').split()
+            if len(p) > 2 and p[0].startswith('[') and p[0].endswith(']') and p[1] in secs:
+                index[p[0][1:-1]] = p[1]
+            if (len(p) >= 8 and p[0].rstrip(':').isdigit() and p[3] in ('OBJECT', 'NOTYPE') and p[4] == 'LOCAL'
+                    and p[6] in index and re.fullmatch(r'[A-Za-z_]\w*', p[7]) and not p[7].startswith('gcc2_')):
+                binds[p[7]] = secs[index[p[6]]] + int(p[1], 16)
+        if binds:
+            out[o['id']] = binds
+    return out
 
 
 def evidence_units(evidence):
@@ -225,6 +263,15 @@ def symbols(obj):
 def stage2(built, a, out):
     canon = Canon(a.region)
     ev = evidence_units(a.evidence)
+    # the statics made declarations (pc_statics.py): references to the object at their PS2 address
+    nbound = 0
+    for b in built:
+        binds = getattr(a, 'static_binds', {}).get(b['unit'], {})
+        if b.get('statics') and b['unit'] in ev:
+            ev[b['unit']][2].extend((n, binds[n]) for n in b['statics'])
+            nbound += len(b['statics'])
+    print('stage 2: shared statics bound to their PS2 address:', nbound,
+          sorted({n for b in built for n in b.get('statics') or ()}))
     owned_funcs = {}
     for uid, (eo, funcs, refs) in ev.items():
         for sym, addr in funcs:
@@ -249,7 +296,13 @@ def stage2(built, a, out):
         sig = gcc2_demangle.normalize(dm)
         by_sig.setdefault(sig, name)
         by_qual[re.sub(r'\(.*$', '', sig).replace('void ', '', 1)].add(name)
+    # The allocation operators have names of their own in GCC 2.9 (no signature to pair by; before this map
+    # `operator new(unsigned)` paired with the only "operator new" it found, the placement one).
+    runtime = {'_Znwj': '__builtin_new', '_Znaj': '__builtin_vec_new', '_ZdlPv': '__builtin_delete',
+               '_ZdaPv': '__builtin_vec_delete', '_ZnwjPv': '__nw__FUiPv', '_ZnajPv': '__vn__FUiPv'}
     def cxx_target(n):
+        if n in runtime:
+            return runtime[n]
         sig = pc_sig.get(n)
         if not sig:
             return None
@@ -259,6 +312,7 @@ def stage2(built, a, out):
         if q and len(q) == 1:
             return next(iter(q))
         return None
+    dtor_shims, dtor_wraps = {}, {}
     for b in built:
         if not b['object']:
             continue
@@ -332,6 +386,31 @@ def stage2(built, a, out):
                     stats['C++ names mapped'] += 1
                     if d and any(target == canon.name(addr) for sym, addr in funcs):
                         mine.add(target)
+        # Destructors. GCC 2.9's take a second argument, `__in_chrg`: bit 0 says "and free the object". The hand-
+        # written units pass and read it; a modern compiler's calls pass nothing there (it calls operator delete
+        # itself) and its destructors read nothing. So a call from here to a GCC 2.9 destructor goes through a shim
+        # that passes 0 (3 for the deleting variant, D0), and a destructor this unit owns gets a wrapper under the
+        # GCC 2.9 name that frees when asked. (Without this a member's destructor read whatever was on the stack:
+        # CTexture's freed half of the texture it was part of, and the heap's free list became a ring.)
+        for n, bind, t, d in syms:
+            m = re.fullmatch(r'_ZN.*D([012])Ev', n)
+            if not m:
+                continue
+            target = ren.get(n) or cxx_target(n)
+            if not target or not target.startswith(('_$_', '_._')):
+                continue
+            tag = re.sub(r'\W', '_', target)
+            if not d:
+                flags = 3 if m.group(1) == '0' else 0
+                ren[n] = 'dw2_dtor%d_%s' % (flags, tag)
+                dtor_shims[ren[n]] = (target, flags)
+            elif ren.get(n) == target and target in mine and bind == 'GLOBAL':
+                # (a template's destructor is weak, in a section group shared by name with other units' copies:
+                # it keeps the GCC 2.9 name and ignores the argument, so `delete` through a C unit leaks it)
+                ren[n] = 'dw2_dtorbody_' + tag
+                dtor_wraps[target] = ren[n]
+                mine.discard(target)
+                mine.add(ren[n])
         # Helpers this unit defines but does not own: local if another unit owns them, else weak.
         localize, weaken = [], []
         for n, bind, t, d in syms:
@@ -354,6 +433,27 @@ def stage2(built, a, out):
         stats['references renamed'] += len(ren)
         stats['helpers localized'] += len(localize)
         stats['definitions weakened'] += len(weaken)
+    text = ['/* GENERATED by tools/pc_port/pc_link.py: GCC 2.9 destructors and a modern compiler (see stage 2). */',
+            'void __builtin_delete(void *);']
+    cname = {}
+    for k, (target, body) in enumerate(sorted(dtor_wraps.items())):
+        cname[target] = 'dw2_w%d' % k
+        text += ['void dw2_b%d(void *) __asm__("%s");' % (k, body),
+                 'void dw2_w%d(void *self, int flags) __asm__("%s");' % (k, target),
+                 'void dw2_w%d(void *self, int flags) { dw2_b%d(self); if (flags & 1) __builtin_delete(self); }' % (k, k)]
+    for k, (shim, (target, flags)) in enumerate(sorted(dtor_shims.items())):
+        if target not in cname:
+            cname[target] = 'dw2_t%d' % k
+            text.append('void dw2_t%d(void *self, int flags) __asm__("%s");' % (k, target))
+        text.append('void %s(void *self) { %s(self, %d); }' % (shim, cname[target], flags))
+    (out / 'dtor_shims.c').write_text('\n'.join(text) + '\n')
+    r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w', '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls',
+                        '-c', str(out / 'dtor_shims.c'), '-o', str(out / 'dtor_shims.o')], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError('destructor shim compile failed: ' + r.stderr[-800:])
+    built.append(dict(unit='dtor_shims', group='abi', object=str(out / 'dtor_shims.o'), error=None))
+    print('stage 2: destructors: %d calls into GCC 2.9 destructors shimmed, %d owned destructors wrapped'
+          % (len(dtor_shims), len(dtor_wraps)))
     lines = ['/* Aliases for references into the middle of an object or to absolute addresses. */']
     for alias, (base, off) in sorted(canon.aliases.items()):
         lines.append('%s = %s;' % (alias, '%s + %d' % (base, off) if base else '0x%x' % off))
@@ -482,6 +582,11 @@ def link_script(cc):
             s[at:])
 
 
+# DW2_OPENING_REAL=1 in the environment: build with the game's own attract opening instead of the stand-in
+# (port/src/opening_stub.c); it runs but does not draw right yet.
+OPENING_REAL = ['-D', 'DW2_OPENING_REAL'] if __import__('os').environ.get('DW2_OPENING_REAL') else []
+
+
 def region_define(region):
     """DW2_REGION=<n> for the port's own sources (port/src), as the game units get it (include/region.h)."""
     return 'DW2_REGION=%d' % ('jp', 'us', 'eu', 'fr', 'de').index(region)
@@ -496,7 +601,7 @@ def stage3(built, a, out, defs, unresolved):
         o = pobj / (src.stem + '.o')
         cc = a.cxx if src.suffix == '.cpp' else a.cc
         r = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + [ '-c', str(src), '-o', str(o)],
+                            '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + OPENING_REAL + [ '-c', str(src), '-o', str(o)],
                            capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError('port compile failed: %s\n%s' % (src, r.stderr[-600:]))
@@ -572,7 +677,7 @@ def stage3(built, a, out, defs, unresolved):
             o = wobj / (src.stem + '.o')
             cc = a.cxx if src.suffix == '.cpp' else a.cc
             rw = subprocess.run([cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
-                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + [ '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
+                                 '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + (['-D', 'DW2_PAL=1'] if a.pal else []) + OPENING_REAL + [ '-D', 'DW2_HOST_WINDOWS', '-c', str(src),
                                  '-o', str(o)], capture_output=True, text=True)
             if rw.returncode:
                 raise RuntimeError('port compile (Windows host) failed: %s\n%s' % (src, rw.stderr[-600:]))
@@ -611,6 +716,15 @@ def main():
     objdir = out / 'obj'
     objdir.mkdir(parents=True, exist_ok=True)
     items = link_items(a.region)
+    # only where the object at that address has the static's own name: a data unit holds it. (A file-scope static
+    # standing for a function's own static, `fmt` for the original's `fmt.438`, is that unit's alone and stays.)
+    canon0 = Canon(a.region)
+    a.static_binds = {}
+    for uid, binds in static_binds(a.evidence).items():
+        keep = {n: ad for n, ad in binds.items()
+                if ad in canon0.by_addr and canon0.by_addr[ad][1] == 'data' and canon0.by_addr[ad][0] in (n, '%s__%x' % (n, ad))}
+        if keep:
+            a.static_binds[uid] = keep
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         built = list(ex.map(lambda i: compile_unit(i, a, objdir), items))
     bad = [b for b in built if not b['object']]

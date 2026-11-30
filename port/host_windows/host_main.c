@@ -58,15 +58,120 @@ void host_log(const char *fmt, ...)
     LeaveCriticalSection(&log_lock);
 }
 
+/* ---------------------------------------------------------------- crash log
+
+   When the game stops because of an error (a fault in its code or the host's, the game's own crash report, an
+   abort, a renderer error once the game runs), a file "crash log <date> <time>.txt" is written beside the
+   program: what happened, the settings, and this run's dw2.log, which by then holds the details (where, the
+   registers, the calls that led there). One file a crash; nothing is sent anywhere. DW2_NOCRASHBOX=1: no message
+   box after it (unattended runs). */
+volatile LONG host_started;              /* the game runs: an error from here on is a crash, not a start-up problem */
+static char crash_what[400];
+
+void host_crash_note(const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(crash_what, sizeof crash_what, fmt, ap);
+    va_end(ap);
+}
+
+static void crash_put(HANDLE out, const char *s)
+{
+    DWORD w;
+    WriteFile(out, s, (DWORD)strlen(s), &w, 0);
+}
+
+static void crash_copy(HANDLE out, const char *name, DWORD most)
+{
+    char path[MAX_PATH + 16], note[96];
+    static char buf[65536];
+    HANDLE in;
+    DWORD size, n, w;
+    snprintf(path, sizeof path, "%s%s", host_dir, name);
+    in = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0, OPEN_EXISTING, 0, 0);
+    if (in == INVALID_HANDLE_VALUE) {
+        crash_put(out, "(no such file)\r\n");
+        return;
+    }
+    size = GetFileSize(in, 0);
+    if (size != INVALID_FILE_SIZE && size > most) {
+        snprintf(note, sizeof note, "(the first %lu bytes are left out)\r\n", (unsigned long)(size - most));
+        crash_put(out, note);
+        SetFilePointer(in, (LONG)(size - most), 0, FILE_BEGIN);
+    }
+    while (ReadFile(in, buf, sizeof buf, &n, 0) && n)
+        WriteFile(out, buf, n, &w, 0);
+    CloseHandle(in);
+}
+
+/* writes the file once; returns its name (without the folder), or 0 */
+const char *host_crash_log(const char *what, int box)
+{
+    static LONG once;
+    static char name[96];
+    char path[MAX_PATH + 96], line[700];
+    SYSTEMTIME t;
+    OSVERSIONINFOA v;
+    HANDLE out;
+    if (InterlockedExchange(&once, 1))
+        return name[0] ? name : 0;
+    if (!what || !what[0])
+        what = crash_what[0] ? crash_what : "the game stopped after an error in its code (the log below says where)";
+    GetLocalTime(&t);
+    snprintf(name, sizeof name, "crash log %04d-%02d-%02d %02d.%02d.%02d.txt", t.wYear, t.wMonth, t.wDay, t.wHour,
+             t.wMinute, t.wSecond);
+    snprintf(path, sizeof path, "%s%s", host_dir, name);
+    out = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    if (out == INVALID_HANDLE_VALUE) {
+        name[0] = 0;
+        return 0;
+    }
+    host_log("crash log: %s", path);
+    if (log_file != INVALID_HANDLE_VALUE)
+        FlushFileBuffers(log_file);
+    crash_put(out, "Dynasty Warriors 2 (PC, Windows): crash log\r\n\r\n");
+    snprintf(line, sizeof line, "When:     %04d-%02d-%02d %02d:%02d:%02d\r\nWhat:     %s\r\nProgram:  built %s %s\r\n",
+             t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, what, __DATE__, __TIME__);
+    crash_put(out, line);
+    memset(&v, 0, sizeof v);
+    v.dwOSVersionInfoSize = sizeof v;
+    if (GetVersionExA(&v)) {
+        snprintf(line, sizeof line, "Windows:  %lu.%lu build %lu\r\n", (unsigned long)v.dwMajorVersion,
+                 (unsigned long)v.dwMinorVersion, (unsigned long)v.dwBuildNumber);
+        crash_put(out, line);
+    }
+    crash_put(out, "\r\nThe log below says where it happened. Nothing in this file is sent anywhere; it holds no\r\n"
+                   "game data, only settings, folder names and what the program reported.\r\n");
+    crash_put(out, "\r\n---- settings (dw2.ini)\r\n");
+    crash_copy(out, "dw2.ini", 64 << 10);
+    crash_put(out, "\r\n---- this run's log (dw2.log)\r\n");
+    crash_copy(out, "dw2.log", 512 << 10);
+    CloseHandle(out);
+    if (box && !GetEnvironmentVariableA("DW2_NOCRASHBOX", line, 4)) {
+        snprintf(line, sizeof line, "Dynasty Warriors 2 stopped because of an error.\n\nA crash log was saved beside the game:\n%s", name);
+        MessageBoxA(0, line, "Dynasty Warriors 2", MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+    }
+    return name;
+}
+
 void host_fatal(const char *fmt, ...)
 {
-    char buf[1024];
+    char buf[1024], all[1200];
+    const char *saved = 0;
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(buf, sizeof buf, fmt, ap);
     va_end(ap);
     host_log("fatal: %s", buf);
-    MessageBoxA(0, buf, "Dynasty Warriors 2", MB_OK | MB_ICONERROR);
+    if (host_started)                    /* once the game runs, a fatal error is a crash: keep what is known */
+        saved = host_crash_log(buf, 0);
+    if (saved)
+        snprintf(all, sizeof all, "%s\n\nA crash log was saved beside the game:\n%s", buf, saved);
+    else
+        snprintf(all, sizeof all, "%s", buf);
+    if (!(saved && GetEnvironmentVariableA("DW2_NOCRASHBOX", buf, 4)))
+        MessageBoxA(0, all, "Dynasty Warriors 2", MB_OK | MB_ICONERROR);
     ExitProcess(9);
 }
 
@@ -421,6 +526,7 @@ static DWORD WINAPI game_thread(void *arg)
     (void)arg;
     lx_thread_setup();
     host_log("game thread: initialisers");
+    host_started = 1;
     if (!main_fn)
         main_fn = img_symbol("main");
     if (!main_fn)

@@ -229,6 +229,9 @@ def _demangle(sym):
             cls = p.qualified()
             last = cls.split('::')[-1].split('<')[0]
             return '%s::~%s()' % (cls, last)
+    m = re.match(r'_\d+(_GLOBAL_\$N\$\w+?)\$(\w+)$', sym)   # a variable of a file's anonymous namespace
+    if m:
+        return '%s::%s' % (m.group(1), m.group(2))
     m = re.match(r'_(\d+\w+)\$(\w+)$', sym)          # static data member _<class>$<member>
     if m:
         p = P(m.group(1))

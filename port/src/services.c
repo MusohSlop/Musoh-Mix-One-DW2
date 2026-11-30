@@ -195,6 +195,11 @@ unsigned int fptoui(float x)
 
 void __builtin_delete(void *p) { free(p); }
 void __builtin_vec_delete(void *p) { free(p); }
+/* operator new and new[]: from the game's heap, as the PS2's (libgcc's loop over the new-handler is left out: the
+   game sets none, and its callers test the result for 0) */
+void *malloc(unsigned int size);
+void *__builtin_new(unsigned int size) { return malloc(size ? size : 1); }
+void *__builtin_vec_new(unsigned int size) { return malloc(size ? size : 1); }
 void *dw2_placement_new(unsigned int size, void *p) __asm__("__nw__FUiPv");
 void *dw2_placement_new(unsigned int size, void *p) { (void)size; return p; }
 void *dw2_placement_vec_new(unsigned int size, void *p) __asm__("__vn__FUiPv");

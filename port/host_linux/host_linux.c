@@ -32,6 +32,7 @@
 #include <strings.h>
 #include <execinfo.h>
 #include <ucontext.h>
+#include <time.h>
 
 /* ---------------------------------------------------------------- SDL2, by name */
 
@@ -117,6 +118,64 @@ void host_log(const char *fmt, ...)
     pthread_mutex_unlock(&log_lock);
 }
 
+/* The crash log: when the game stops because of an error, a file "crash log <date> <time>.txt" beside the program
+   with what happened, the settings and this run's dw2.log (which holds the details by then). Written once; plain
+   system calls, because it is also called from the fault handler. */
+static volatile int host_started;        /* the game runs: an error from here on is a crash, not a start-up problem */
+static void crash_copy(int out, const char *name, long most)
+{
+    char path[MAX_PATH + 32];
+    static char buf[65536];
+    int in;
+    long size, n;
+    snprintf(path, sizeof path, "%s%s", host_dir, name);
+    in = open(path, O_RDONLY);
+    if (in < 0) {
+        dprintf(out, "(no such file)\n");
+        return;
+    }
+    size = lseek(in, 0, SEEK_END);
+    if (size > most) {
+        dprintf(out, "(the first %ld bytes are left out)\n", size - most);
+        lseek(in, size - most, SEEK_SET);
+    } else
+        lseek(in, 0, SEEK_SET);
+    while ((n = read(in, buf, sizeof buf)) > 0)
+        if (write(out, buf, (size_t)n) < 0)
+            break;
+    close(in);
+}
+
+void dw2_crash_file(const char *what)
+{
+    static volatile int once;
+    char path[MAX_PATH + 96];
+    time_t now = time(0);
+    struct tm t;
+    int out;
+    if (__sync_lock_test_and_set(&once, 1) || !host_dir[0])
+        return;
+    localtime_r(&now, &t);
+    snprintf(path, sizeof path, "%scrash log %04d-%02d-%02d %02d.%02d.%02d.txt", host_dir, t.tm_year + 1900, t.tm_mon + 1,
+             t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec);
+    out = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (out < 0)
+        return;
+    dprintf(2, "[host] crash log: %s\n", path);
+    if (log_file)
+        fflush(log_file);
+    dprintf(out, "Dynasty Warriors 2 (PC, Linux): crash log\n\nWhen:     %04d-%02d-%02d %02d:%02d:%02d\nWhat:     %s\n"
+                 "Program:  built %s %s\n", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec,
+            what && what[0] ? what : "the game stopped itself after an error", __DATE__, __TIME__);
+    dprintf(out, "\nThe log below says where it happened. Nothing in this file is sent anywhere; it holds no\n"
+                 "game data, only settings, folder names and what the program reported.\n");
+    dprintf(out, "\n---- settings (dw2.ini)\n");
+    crash_copy(out, "dw2.ini", 64 << 10);
+    dprintf(out, "\n---- this run's log (dw2.log)\n");
+    crash_copy(out, "dw2.log", 512 << 10);
+    close(out);
+}
+
 void host_fatal(const char *fmt, ...)
 {
     char buf[1500];
@@ -125,6 +184,8 @@ void host_fatal(const char *fmt, ...)
     vsnprintf(buf, sizeof buf, fmt, ap);
     va_end(ap);
     host_log("fatal: %s", buf);
+    if (host_started)
+        dw2_crash_file(buf);
     fprintf(stderr, "Dynasty Warriors 2: %s\n", buf);
     if (SDL_ShowSimpleMessageBox)
         SDL_ShowSimpleMessageBox(0x10, "Dynasty Warriors 2", buf, window);
@@ -915,6 +976,7 @@ static void *window_thread(void *arg)
     }
     pthread_mutex_lock(&ready_lock);
     ready = 1;
+    host_started = 1;
     pthread_cond_signal(&ready_cond);
     pthread_mutex_unlock(&ready_lock);
     for (;;) {
@@ -989,6 +1051,7 @@ static void crashed(int sig, siginfo_t *si, void *ctx)
     bt[0] = (void *)u->uc_mcontext.gregs[REG_EIP];
     n = backtrace(bt + 1, 47);
     backtrace_symbols_fd(bt, n + 1, 2);
+    dw2_crash_file("a fault (see the log below for where)");
     _exit(139);
 }
 

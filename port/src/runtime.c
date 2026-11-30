@@ -122,14 +122,21 @@ void dw2_crash_report(int sig, void *info, void *context)
             }
             row[35] = 0;
             dw2_log("  caller: return address and arguments ", row);
-            p0 = fp2[2];
-            if (p0 >= 0x00100000u && p0 < 0x01ffffc0u) {
-                for (j = 0; j < 16; j++) {
-                    dw2_hex(row + 9 * j, ((const unsigned int *)p0)[j]);
-                    row[9 * j + 8] = ' ';
+            {
+                static const char *const which[3] = { "    at the first argument: ", "    at the second argument: ",
+                                                      "    at the third argument: " };
+                unsigned int a;
+                for (a = 0; a < 3; a++) {
+                    p0 = fp2[2 + a];
+                    if (p0 >= 0x00100000u && p0 < 0x01ffffc0u && !(p0 & 3)) {
+                        for (j = 0; j < 16; j++) {
+                            dw2_hex(row + 9 * j, ((const unsigned int *)p0)[j]);
+                            row[9 * j + 8] = ' ';
+                        }
+                        row[143] = 0;
+                        dw2_log(which[a], row);
+                    }
                 }
-                row[143] = 0;
-                dw2_log("    at the first argument: ", row);
             }
         }
     }
@@ -142,6 +149,12 @@ void dw2_crash_report(int sig, void *info, void *context)
             frames[m++] = (void *)sp[i];
     dw2_log("code addresses on the stack (newest first):", 0);
     backtrace_symbols_fd(frames, m, 2);
+    {   /* the Linux host is part of this program: it writes the crash log file (on Windows the host does it when
+           this process ends with code 4) */
+        extern void dw2_crash_file(const char *what) __attribute__((weak));
+        if (dw2_crash_file)
+            dw2_crash_file("a fault in the game's code");
+    }
     _exit(4);
 }
 

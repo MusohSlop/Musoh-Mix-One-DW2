@@ -562,6 +562,26 @@ static LONG WINAPI last_chance(EXCEPTION_POINTERS *ep)
     host_log("unhandled exception %08lx at %08lx (%s+%x), address %08lx", ep->ExceptionRecord->ExceptionCode,
              ep->ContextRecord->Eip, s ? s : "?", off,
              ep->ExceptionRecord->NumberParameters >= 2 ? (unsigned long)ep->ExceptionRecord->ExceptionInformation[1] : 0ul);
+    host_crash_note("unhandled exception %08lx at %08lx (%s, +%x), address %08lx", ep->ExceptionRecord->ExceptionCode,
+                    ep->ContextRecord->Eip, s ? s : "outside the game's code", off,
+                    ep->ExceptionRecord->NumberParameters >= 2 ? (unsigned long)ep->ExceptionRecord->ExceptionInformation[1] : 0ul);
+    {   /* for the crash log: the registers, and the game's code addresses found on the stack (newest first) */
+        const CONTEXT *c = ep->ContextRecord;
+        MEMORY_BASIC_INFORMATION mi;
+        const u32 *sp = (const u32 *)c->Esp;
+        u32 k, shown = 0;
+        host_log("  eax %08lx ecx %08lx edx %08lx ebx %08lx esi %08lx edi %08lx ebp %08lx esp %08lx", c->Eax, c->Ecx,
+                 c->Edx, c->Ebx, c->Esi, c->Edi, c->Ebp, c->Esp);
+        if (VirtualQuery(sp, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & (PAGE_NOACCESS | PAGE_GUARD))) {
+            u32 words = (u32)(((const char *)mi.BaseAddress + mi.RegionSize - (const char *)sp) / 4);
+            for (k = 0; k < words && k < 1024 && shown < 24; k++)
+                if (sp[k] >= img_text_lo && sp[k] < img_text_hi) {
+                    s = img_symbol_at(sp[k], &off);
+                    host_log("  on the stack: %08x %s+%x", sp[k], s ? s : "?", off);
+                    shown++;
+                }
+        }
+    }
     host_exit(4);
 }
 

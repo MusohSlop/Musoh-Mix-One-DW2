@@ -164,6 +164,8 @@ void lx_run_exit_handlers(void)
 void host_exit(int code)
 {
     host_log("exit %d", code);
+    if (code == 4 || code == 5 || code == 134)   /* the game's crash report, a failed port buffer, abort() */
+        host_crash_log(0, 1);
     TerminateProcess(GetCurrentProcess(), (UINT)code);
     for (;;) ;
 }

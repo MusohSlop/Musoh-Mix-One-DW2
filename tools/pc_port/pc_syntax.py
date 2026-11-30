@@ -102,7 +102,7 @@ def sdk_copy(unit):
     return p
 
 
-def compile_with_model(cmd, cxx, compiler='2.9-ee-991111'):
+def compile_with_model(cmd, cxx, compiler='2.9-ee-991111', statics=None):
     """Preprocess with the host compiler, apply the EE data model (pc_model.rewrite: 64-bit long), then compile
     the rewritten text with -malign-double (8-byte members 8-aligned, as on the EE)."""
     import tempfile
@@ -114,12 +114,29 @@ def compile_with_model(cmd, cxx, compiler='2.9-ee-991111'):
     if r.returncode:
         return r
     with tempfile.NamedTemporaryFile('w', suffix='.ii' if cxx else '.i', delete=False, encoding='latin1') as f:
-        f.write(pc_model.rewrite(r.stdout, compiler, cxx))
+        text = pc_model.rewrite(r.stdout, compiler, cxx)
+        if statics:
+            import pc_statics       # `static` variables that are one shared object on the PS2
+            try:
+                text, got = pc_statics.rewrite(text, statics)
+            except ValueError as e:
+                r.returncode, r.stderr = 1, str(e)
+                return r
+            r.statics = got
+        if cxx:
+            import cxx_virtual      # GCC 2.9's object model for the units that say `virtual`
+            try:
+                text = cxx_virtual.rewrite(text)
+            except ValueError as e:
+                r.returncode, r.stderr = 1, str(e)
+                return r
+        f.write(text)
         name = f.name
     std = [x for x in cmd if x.startswith(('-std=', '-f', '-msse', '-mfpmath=')) or x == '-g']
     comp = cmd[:mode_end] + ['-w', '-malign-double', '-x', 'c++-cpp-output' if cxx else 'cpp-output'] + std + [name]
     r2 = subprocess.run(comp, capture_output=True, text=True, cwd=str(ROOT))
     Path(name).unlink()
+    r2.statics = getattr(r, 'statics', set())
     return r2
 
 
