@@ -882,6 +882,49 @@ attract demo battle. What came up on the way:
     edited match in the five regions. Not checked: the stage select's cancel and mist by picture, the handover
     in exclusive full screen, a game in hand carried across (`gstatus2`), other GPUs under 4X.
 
+* *A Linux version, for a Steam Deck too, 2026-11-29* (Daniel: a Linux version folder; it will likely be played
+  on Steam Decks: support that with controllers, resolution and its aspect ratio. Asked how to build and test it,
+  he chose a native program tested in the build VM, with the test libraries downloaded there).
+  * **What it is.** On Linux the game image is an ordinary program (`pc_link.py`'s `DIR/dw2`), so the host is
+    linked into it and there is no loader: `port/host_linux/host_linux.c` and the Windows host's renderer,
+    `port/host_windows/vk.c`, built for Linux through `linux_shim.h` (the two dozen things it takes from Windows:
+    memory, a lock, the clock, the log, a screenshot's file, the window's size, the Vulkan library, a surface).
+    `port/host_linux/build.sh OUT LINK REGION` makes `dw2-REGION`. The window, controllers and sound are SDL2's,
+    loaded by name when the program starts (nothing of SDL is needed to build): the program is 32-bit, so its
+    SDL2 and Vulkan driver must be.
+  * **Start-up.** A constructor numbered 100 (before the port's own, 101 and up: `cdvd.c`'s 110 reads the game's
+    VU programs from the disc, and found none when the disc was looked for after it: every VU0 call "did not
+    end" and the demo was black) finds the folder, `dw2.ini`, the disc and so the release; when the release is
+    another program's, it becomes it (`execv`). A later constructor opens the window and the renderer on a
+    thread of their own and gives the game `dw2_host`. The host's threads block the signals the game's
+    interrupts are, and so does the thread SDL makes for the sound.
+  * **The game's own C library must stay the game's.** The image has its own `malloc` (the PS2's 27 MB:
+    `ps2mem.c`), `rand` and float functions. Exported from the program, they were what the shared libraries got
+    too: the software Vulkan driver's compiler crashed in `operator new` on the PS2's heap. So nothing is
+    exported (no `-rdynamic`), the names a library of the link refers to are kept local with a version script
+    (`hide.map`, made by `build.sh` from what the program and libc, libm, libstdc++ both define), the host's own
+    code is compiled to call `__libc_malloc` and its kin, and `operator delete` is the game's `free` here.
+  * **The same file and keys**: `dw2.ini` as on Windows (`gamefiles=`, `game=`, `fps=unlocked`, ...), `game
+    files`, `save folder`, the same option screen. One program for each release (`dw2-us` ...), and a start
+    script. Another text language is `execv` of that release's program with the carry file (the window closes
+    and opens: no handover as on Windows). No launcher window on Linux.
+  * **Steam Deck**: `aspect=auto` (the default here) takes the nearest of 4:3, 16:10, 16:9, 21:9 to the screen,
+    so 16:10 on its 1280x800; a screen no taller than 800 lines starts full screen; resolution `auto` is x2
+    there. Its controls reach the game through Steam as an SDL game controller (A cross, B circle, X square, Y
+    triangle), as an Xbox or PlayStation pad does on any Linux.
+  * **For older systems**: `atoi` is the host's own (the C library's became a call only a 2023 C library has),
+    which leaves glibc 2.34 as the newest thing asked for.
+  * **Tested** in the build VM (Debian 13, an X server without a screen at 1280x800, the software Vulkan driver;
+    135 MB of packages downloaded for it: 32-bit SDL2, the Vulkan loader, Mesa's drivers, Xvfb): the title; the
+    attract demo's battle in 16:10 with the HUD at the corners; the option screen and a setting saved to
+    `dw2.ini`; sound through SDL's dummy device; the US program becoming the French one when asked for French;
+    the French program starting in carry-on mode on SON > TEXTE; the packed folder unpacked and started by its
+    script. All five programs build. **Not tested**: on a Steam Deck or any real graphics card under Linux;
+    with a real controller; real sound output; full screen under a window manager; the text switch from the
+    option screen by hand (scripted input was too slow under the software renderer to steer the menus).
+  * The folder: `Downloads\Dynasty Warriors 2 Linux` and `Dynasty-Warriors-2-Linux.tar.gz` beside it (the
+    archive keeps the files runnable; a copy through Windows does not).
+
 * *PlayStation controllers, an unlocked frame rate, 16:10, and the program's name, 2026-11-29* (Daniel).
   * **The name is the game's**: the window says "Dynasty Warriors 2" and nothing of the renderer, resolution or
     rate; so do the launcher's window and both programs' descriptions (`launcher.rc`, `settings.rc`).

@@ -13,6 +13,13 @@
    happens between them. Calls come from the GS thread and, for movies, the game thread; one lock serialises
    them. Vulkan 1.3 (dynamic rendering, dynamic depth state) with dual-source blending; vulkan-1.dll is loaded at
    run time, and when anything here is missing the host falls back to GDI and the software GS (video.c). */
+#ifdef DW2_HOST_LINUX
+/* the Linux host builds this same file: what it takes from Windows is given by port/host_linux/linux_shim.h */
+#include "linux_shim.h"
+#include <xmmintrin.h>
+#define VKFN_SURFACE(X)
+#define SHOT_SEP "/"
+#else
 #include "host.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +27,9 @@
 #define VK_USE_PLATFORM_WIN32_KHR
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
+#define VKFN_SURFACE(X) X(vkCreateWin32SurfaceKHR)
+#define SHOT_SEP "\\"
+#endif
 #include "gs_vert.h"
 #include "gs_frag.h"
 
@@ -27,7 +37,7 @@ extern volatile LONG video_frames;   /* pictures shown (video.c; the status line
 
 #define VKFN(X) \
     X(vkCreateInstance) X(vkEnumeratePhysicalDevices) X(vkGetPhysicalDeviceProperties) \
-    X(vkGetPhysicalDeviceQueueFamilyProperties) X(vkGetPhysicalDeviceSurfaceSupportKHR) X(vkCreateWin32SurfaceKHR) \
+    X(vkGetPhysicalDeviceQueueFamilyProperties) X(vkGetPhysicalDeviceSurfaceSupportKHR) VKFN_SURFACE(X) \
     X(vkCreateDevice) X(vkGetDeviceQueue) X(vkGetPhysicalDeviceSurfaceCapabilitiesKHR) \
     X(vkGetPhysicalDeviceSurfaceFormatsKHR) X(vkGetPhysicalDeviceSurfacePresentModesKHR) X(vkCreateSwapchainKHR) \
     X(vkDestroySwapchainKHR) X(vkGetSwapchainImagesKHR) X(vkAcquireNextImageKHR) X(vkQueuePresentKHR) \
@@ -1344,7 +1354,7 @@ static void shot_path(char *path, int size)
     snprintf(dir, sizeof dir, "%sscreenshots", host_dir);
     CreateDirectoryA(dir, 0);
     GetLocalTime(&st);
-    snprintf(path, (size_t)size, "%s\\dw2-%04d%02d%02d-%02d%02d%02d-%03d.png", dir, st.wYear, st.wMonth, st.wDay, st.wHour,
+    snprintf(path, (size_t)size, "%s" SHOT_SEP "dw2-%04d%02d%02d-%02d%02d%02d-%03d.png", dir, st.wYear, st.wMonth, st.wDay, st.wHour,
              st.wMinute, st.wSecond, st.wMilliseconds);
 }
 
@@ -1411,14 +1421,22 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     HMODULE dll = LoadLibraryA("vulkan-1.dll");
     VkApplicationInfo app = { VK_STRUCTURE_TYPE_APPLICATION_INFO };
     VkInstanceCreateInfo ici = { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
+#ifdef DW2_HOST_LINUX
+    static const char *iext[10];             /* what the window's system needs (SDL says), then the same third one */
+    int niext = linux_vk_extensions(iext, 8);
+#else
     static const char *iext[3] = { "VK_KHR_surface", "VK_KHR_win32_surface", "VK_KHR_get_surface_capabilities2" };
+    int niext = 2;
+#endif
     static const char *dext[2] = { "VK_KHR_swapchain", "VK_EXT_full_screen_exclusive" };
     static VkExtensionProperties ext[512];
     uint32_t next = 512;
     int caps2 = 0;
     VkPhysicalDevice pds[8];
     uint32_t npd = 8, i, best = 0;
+#ifndef DW2_HOST_LINUX
     VkWin32SurfaceCreateInfoKHR sci = { VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR };
+#endif
     float prio = 1.0f;
     VkDeviceQueueCreateInfo qci = { VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO };
     VkPhysicalDeviceVulkan13Features f13 = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES };
@@ -1444,16 +1462,21 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     ici.pApplicationInfo = &app;
     if (vkEnumerateInstanceExtensionProperties(0, &next, ext) >= 0)
         for (i = 0; i < next; i++)
-            if (!strcmp(ext[i].extensionName, iext[2])) caps2 = 1;
-    ici.enabledExtensionCount = caps2 ? 3 : 2;
+            if (!strcmp(ext[i].extensionName, "VK_KHR_get_surface_capabilities2")) caps2 = 1;
+    iext[niext] = "VK_KHR_get_surface_capabilities2";
+    ici.enabledExtensionCount = (uint32_t)(caps2 ? niext + 1 : niext);
     ici.ppEnabledExtensionNames = iext;
     if (vkCreateInstance(&ici, 0, &V.inst) < 0) {
         host_log("vulkan: no instance");
         goto fail;
     }
+#ifdef DW2_HOST_LINUX
+    if (!linux_vk_surface(V.inst, &V.surf)) {
+#else
     sci.hinstance = host_module;
     sci.hwnd = wnd;
     if (vkCreateWin32SurfaceKHR(V.inst, &sci, 0, &V.surf) < 0) {
+#endif
         host_log("vulkan: no surface for the window");
         goto fail;
     }
