@@ -1816,6 +1816,14 @@ int dw2_native_setup(unsigned int at, int cont)
     }
     if (!cont && models > 0 && (at == 0x60 || at == 0x70 || at == 0x80))
         return initialize(at);
+    if (!cont && at == 0x20 && dw2_native_on("effects") && !getenv("DW2_VUSETUP")) {
+        int dw2_native_arrows(void);
+        return dw2_native_arrows();
+    }
+    if (((!cont && at == 0x1800) || (cont && at == 0x1ad0)) && dw2_native_on("effects") && !getenv("DW2_VUSETUP")) {
+        int dw2_native_particles(unsigned int at, int cont);
+        return dw2_native_particles(at, cont);
+    }
     if (!on)
         return 0;
     if (cont) {                                        /* init_env_packet's MSCNT: "nop E" up to START */
@@ -1863,4 +1871,415 @@ int dw2_native_setup(unsigned int at, int cont)
     case 0x3b80: if (!code_ok(1u << 8 | 1u << 2)) return 0; mul_matrix(0x3b90); dw2_vu1_pc_set(0x3ba8); return 1;
     }
     return 0;
+}
+
+/* ---------------------------------------------------------------- the arrows: MPG_Start's DRAW_ARROW (MSCAL 0x04)
+
+   DrawArrow sends the arrow model (gArrowModel: UNPACK to qw 0x1a8) and this frame's list (gArrowLW: the arrow
+   count at qw 13, per arrow four rows of its matrix from qw 14 with the visibility in row 3 .w, per arrow a colour
+   from qw 0xd6) and starts DRAW_ARROW. Per visible arrow (the MAC zero flag of 0 + visibility): the screen matrix
+   (the camera vf04-07 times the arrow's rows), the model's GIF tags copied and its vertices projected (STQ data,
+   RGBA vf24, XYZF2 with fog 255), then the locus (the trail): the arrow's colour quadword, its vertices projected
+   with the alpha (1 - data.x) * 128; one kick per arrow from qw 0x270 or 0x338 by turns. Done here from VU memory
+   as the VIF left it, the registers and the two output buffers written back as the program leaves them.
+   DW2_NATIVE=effects. */
+
+static u32 *arrow_vm;
+#define AVM(a) (*(v4u *)(arrow_vm + ((a) & 1023) * 4))
+
+static int arrows_code_ok(void)
+{
+    static unsigned int gen, pk_gen;
+    static int ok;
+    if (gen != dw2_vu1_micro_gen() || pk_gen != model_pk_gen) {
+        gen = dw2_vu1_micro_gen();
+        pk_gen = model_pk_gen;
+        ok = model_pk && dw2_vu1_micro_is(0x20, model_pk + 0x38 + 0x20, 0x10) &&
+             dw2_vu1_micro_is(0x720, model_pk + 0x38 + 0x720, 0xe0) &&
+             dw2_vu1_micro_is(0x800, model_pk + 0x840, 0x290);
+    }
+    return ok;
+}
+
+/* a packet in VU memory from qw a, as XGKICK reads it, onto the kick list; 0 if full */
+static int vm_kick(u32 a)
+{
+    u32 n = 0, guard = 0, k;
+    for (;;) {
+        const u32 *tag = arrow_vm + ((a + n) & 1023) * 4;
+        u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28;
+        if (!nreg) nreg = 16;
+        n += 1 + (flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop);
+        if (eop || ++guard > 64 || n > 1024)
+            break;
+    }
+    if (n > 1024 || kick_used + n > KICK_QW || nkicks >= KICKS)
+        return 0;
+    for (k = 0; k < n; k++)
+        __builtin_memcpy(kick_mem + (kick_used + k) * 4, arrow_vm + ((a + k) & 1023) * 4, 16);
+    kick_at[nkicks] = kick_mem + kick_used * 4;
+    kick_len[nkicks++] = n;
+    kick_used += n;
+    return 1;
+}
+
+static int draw_arrow(void)
+{
+    static vregs RR;
+    vregs *R = &RR;
+    v4 *f = R->f;
+    u32 *vi = R->vi, k, r[4];
+    if (!arrow_vm) {
+        arrow_vm = dw2_big_alloc(1024 * 16);
+        if (!kick_mem) {
+            bcopy_mem = dw2_big_alloc(OUT_QW * 16);
+            sm_mem = dw2_big_alloc(128 * 16);
+            kick_mem = dw2_big_alloc(KICK_QW * 16);
+        }
+    }
+    dw2_vu1_mem_get(0, 1024, arrow_vm);
+    {
+        u32 n = arrow_vm[13 * 4] & 0xffff;
+        if (!n || n > 60)                              /* (the list's shape: 50 arrows) */
+            return 0;
+    }
+    load_regs(R, dw2_vu1_clip());
+    nkicks = 0;
+    kick_used = 0;
+    vi[10] = 1;                                                         /* DRAW_ARROW */
+    R->I = 255.0f; f[30] = lanes(f[30], vmul(vf0, BI(R)), 1);
+    R->I = 2048.0f; f[27] = lanes(f[27], vadd(vf0, BI(R)), 8);
+    R->I = 65500.0f; f[26] = lanes(f[26], vmul(vf0, BI(R)), 1);
+    R->I = 2368.0f; f[25] = lanes(f[25], vmul(vf0, BI(R)), 1);
+    R->I = 1728.0f; f[27] = lanes(f[27], vmul(vf0, BI(R)), 1);
+    f[24] = vsub(f[24], f[24]); vi[8] = 0x7fff;
+    R->I = 1.0f; f[22] = lanes(f[22], vmul(vf0, BI(R)), 1); vi[14] = 0;
+    R->I = 128.0f; f[24] = vadd(f[24], BI(R)); vi[9] = 0xd;
+    vi[4] = arrow_vm[(vi[9] & 1023) * 4] & 0xffff;
+    vi[9] = (vi[9] + 1) & 0xffff;
+    vi[15] = (vi[9] + 0xc8) & 0xffff;
+    f[24] = ftoi_lanes(f[24], 1.0);
+    for (;;) {                                                          /* ARROW_LOOP */
+        int visible;
+        f[19] = AVM(vi[9] + 3); f[16] = AVM(vi[9]); f[17] = AVM(vi[9] + 1); f[18] = AVM(vi[9] + 2);
+        f[20] = lanes(f[20], vadd(vf0, B(f[19], 3)), 8); vi[3] = 8;
+        visible = (fbits(f[20][0]) & 0x7fffffffu) != 0;               /* (fmand of the MAC zero flag of x) */
+        R->acc = vmul(f[4], B(f[16], 0));
+        R->acc = vmadd(R->acc, f[5], B(f[16], 1));
+        R->acc = vmadd(R->acc, f[6], B(f[16], 2));
+        f[16] = vmadd(R->acc, f[7], B(f[16], 3)); vi[1] = visible ? 0 : 8;
+        R->acc = vmul(f[4], B(f[17], 0));
+        R->acc = vmadd(R->acc, f[5], B(f[17], 1));                    /* (the branch's delay slot) */
+        if (visible) {
+            u32 n;
+            R->acc = vmadd(R->acc, f[6], B(f[17], 2));
+            f[17] = vmadd(R->acc, f[7], B(f[17], 3));
+            R->acc = vmul(f[4], B(f[18], 0));
+            R->acc = vmadd(R->acc, f[5], B(f[18], 1));
+            R->acc = vmadd(R->acc, f[6], B(f[18], 2));
+            f[18] = vmadd(R->acc, f[7], B(f[18], 3));
+            R->acc = vmul(f[4], B(f[19], 0));
+            R->acc = vmadd(R->acc, f[5], B(f[19], 1)); vi[5] = 0x1a8;
+            R->acc = vmadd(R->acc, f[6], B(f[19], 2)); k = vi[14] == 0;
+            f[19] = vmadd(R->acc, f[7], B(f[19], 3)); vi[13] = 0x270;
+            if (!k)
+                vi[13] = 0x338;
+            f[1] = AVM(vi[5] + 4); f[23] = AVM(vi[5] + 2); f[3] = AVM(vi[5]); f[21] = AVM(vi[5] + 1);   /* START00 */
+            vi[12] = vi[13];
+            vi[2] = fbits(f[23][0]) & 0xffff;
+            AVM(vi[13]) = f[3]; vi[13] = (vi[13] + 1) & 0xffff;
+            R->acc = vmul(f[16], B(f[1], 0)); AVM(vi[13]) = f[21]; vi[13] = (vi[13] + 1) & 0xffff;
+            R->acc = vmadd(R->acc, f[17], B(f[1], 1)); AVM(vi[13]) = f[23]; vi[13] = (vi[13] + 1) & 0xffff;
+            R->acc = vmadd(R->acc, f[18], B(f[1], 2)); vi[11] = vi[2] & vi[8];
+            f[3] = vmadd(R->acc, f[19], B(vf0, 3)); vi[5] = (vi[5] + 3) & 0xffff;
+            for (n = 0; ; n++) {                                        /* MODEL_LOOP */
+                if (n > 1024)
+                    return 0;
+                R->q = vu_div(1.0f, f[3][3]);
+                vi[11] = (vi[11] - 1) & 0xffff;
+                f[1] = AVM(vi[5] + 3);
+                f[21] = lanes(f[21], vmul(f[30], vf0), 1);
+                f[21] = lanes(f[21], vmul(f[3], BQ(R)), 14);
+                R->acc = vmul(f[16], B(f[1], 0)); f[2] = AVM(vi[5]);
+                R->acc = vmadd(R->acc, f[17], B(f[1], 1)); vi[5] = (vi[5] + 2) & 0xffff;
+                R->acc = vmadd(R->acc, f[18], B(f[1], 2));
+                f[21] = ftoi_lanes(f[21], 16.0);
+                f[3] = vmadd(R->acc, f[19], B(vf0, 3)); AVM(vi[13]) = f[2]; vi[13] = (vi[13] + 1) & 0xffff;
+                AVM(vi[13]) = f[24]; vi[13] = (vi[13] + 1) & 0xffff;
+                AVM(vi[13]) = f[21]; vi[13] = (vi[13] + 1) & 0xffff;
+                if (!vi[11])
+                    break;
+            }
+            f[1] = AVM(vi[5] + 4); f[23] = AVM(vi[5] + 2);
+            {
+                v4 old3 = AVM(vi[5]);
+                f[3] = old3;
+                R->acc = vmul(f[16], B(f[1], 0)); f[21] = AVM(vi[15]);
+                R->acc = vmadd(R->acc, f[17], B(f[1], 1)); vi[5] = (vi[5] + 3) & 0xffff;
+                R->acc = vmadd(R->acc, f[18], B(f[1], 2)); vi[2] = fbits(f[23][0]) & 0xffff;
+                f[3] = vmadd(R->acc, f[19], B(vf0, 3)); AVM(vi[13]) = old3; vi[13] = (vi[13] + 1) & 0xffff;
+            }
+            AVM(vi[13]) = f[21]; vi[13] = (vi[13] + 1) & 0xffff;
+            AVM(vi[13]) = f[23]; vi[13] = (vi[13] + 1) & 0xffff;
+            vi[11] = vi[2] & vi[8];
+            for (n = 0; ; n++) {                                        /* LOCUS_LOOP */
+                if (n > 1024)
+                    return 0;
+                R->q = vu_div(1.0f, f[3][3]);
+                f[2] = AVM(vi[5]);
+                f[1] = AVM(vi[5] + 3);
+                vi[11] = (vi[11] - 1) & 0xffff;
+                f[24] = lanes(f[24], vsub(f[22], B(f[2], 0)), 1);
+                f[21] = lanes(f[21], vmul(f[30], vf0), 1);
+                f[21] = lanes(f[21], vmul(f[3], BQ(R)), 14);
+                R->acc = vmul(f[16], B(f[1], 0)); R->I = 128.0f;
+                f[24] = lanes(f[24], vmul(f[24], BI(R)), 1);
+                R->acc = vmadd(R->acc, f[17], B(f[1], 1)); vi[5] = (vi[5] + 2) & 0xffff;
+                f[24] = lanes(f[24], ftoi_lanes(f[24], 1.0), 1);
+                R->acc = vmadd(R->acc, f[18], B(f[1], 2));
+                f[21] = ftoi_lanes(f[21], 16.0);
+                f[3] = vmadd(R->acc, f[19], B(vf0, 3)); AVM(vi[13]) = f[2]; vi[13] = (vi[13] + 1) & 0xffff;
+                AVM(vi[13]) = f[24]; vi[13] = (vi[13] + 1) & 0xffff;
+                AVM(vi[13]) = f[21]; vi[13] = (vi[13] + 1) & 0xffff;
+                if (!vi[11])
+                    break;
+            }
+            if (!vm_kick(vi[12]))
+                return 0;
+            vi[14] = (vi[10] - vi[14]) & 0xffff;
+        }
+        vi[4] = (vi[4] - 1) & 0xffff;                                   /* ARROW_LOOP_CONTINUE */
+        vi[9] = (vi[9] + 4) & 0xffff;
+        k = vi[4] != 0;
+        vi[15] = (vi[15] + 1) & 0xffff;
+        if (!k)
+            break;
+    }
+    if (dw2_stage_checking == 0)
+        dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
+    if (dw2_stage_checking > 0) {      /* the vector unit runs it too; its kicks are compared (dw2_native_program_done) */
+        chk_n = nkicks;
+        chk_k = 0;
+        chk_block = 0x41520000u;
+        return 0;
+    }
+    for (k = 0; k < nkicks; k++)
+        dw2_gs_native(kick_at[k], kick_len[k], 0x41520000u, kick_len[k] * 16);
+    dw2_vu1_mem_set(0x270, 0x400 - 0x270, arrow_vm + 0x270 * 4);
+    for (k = 1; k < 32; k++) {
+        __builtin_memcpy(r, &f[k], 16);
+        dw2_vu1_vf_set((int)k, r);
+    }
+    __builtin_memcpy(r, &R->acc, 16);
+    dw2_vu1_acc_set(r);
+    dw2_vu1_vi_set(21, fbits(R->I));
+    for (k = 1; k < 16; k++)
+        dw2_vu1_vi_set((int)k, vi[k]);
+    dw2_vu1_pc_set(0xa90);
+    return 1;
+}
+
+/* ---------------------------------------------------------------- the particles: ParticleMpgStart (MSCAL 0x300)
+
+   set_vu1_part_data's batches (035_particle): per batch an UNPACK of 12 quadwords to TOP + 1 (per particle its
+   position, its step and its colour, the alpha step in .w) and MSCAL 0x300 for the first (the program loads the
+   camera vf01-04, the offsets vf05-08, the clip matrix vf09-12, the four texture coordinates vf13-16 and the GIF
+   tag vf17 from qw 0-16) or MSCNT for the rest. Per particle ten steps of its trail, each a quad: the colour with
+   the alpha falling by the step, then per corner STQ and XYZF2 (the step's two positions projected, the quad's
+   corners from them), the ADC bit on both lower corners when the step's clip flags are set; one kick from TOP + 13.
+   Done here from VU memory as the VIF left it; registers and memory written back as the program leaves them.
+   DW2_NATIVE=effects. */
+
+static const char *volatile part_pk;
+static volatile unsigned int part_pk_gen;
+void dw2_native_particle_code(const void *pk)
+{
+    part_pk = (const char *)pk;
+    part_pk_gen++;
+}
+static int particle_code_ok(void)
+{
+    static unsigned int gen, pk_gen;
+    static int ok;
+    if (gen != dw2_vu1_micro_gen() || pk_gen != part_pk_gen) {
+        gen = dw2_vu1_micro_gen();
+        pk_gen = part_pk_gen;
+        ok = part_pk && dw2_vu1_micro_is(0x1800, part_pk + 0x18, 96 * 8);
+    }
+    return ok;
+}
+
+static int particle_run(int from_start)
+{
+    static vregs RR;
+    vregs *R = &RR;
+    v4 *f = R->f;
+    u32 *vi = R->vi, k, r[4], loops;
+    if (!arrow_vm) {
+        arrow_vm = dw2_big_alloc(1024 * 16);
+        if (!kick_mem) {
+            bcopy_mem = dw2_big_alloc(OUT_QW * 16);
+            sm_mem = dw2_big_alloc(128 * 16);
+            kick_mem = dw2_big_alloc(KICK_QW * 16);
+        }
+    }
+    dw2_vu1_mem_get(0, 1024, arrow_vm);
+    load_regs(R, dw2_vu1_clip());
+    {
+        unsigned int dw2_vu1_vi_get(int r);
+        for (k = 1; k < 16; k++)
+            vi[k] = dw2_vu1_vi_get((int)k) & 0xffff;
+    }
+    nkicks = 0;
+    kick_used = 0;
+    if (from_start) {
+        vi[1] = 0; vi[2] = 4; vi[3] = 8; vi[4] = 0xc; vi[5] = 0x10;
+        for (k = 0; k < 4; k++) {
+            f[1 + k] = AVM(vi[1]); vi[1]++;
+        }
+        for (k = 0; k < 4; k++) {
+            f[5 + k] = AVM(vi[2]); vi[2]++;
+        }
+        for (k = 0; k < 4; k++) {
+            f[9 + k] = AVM(vi[3]); vi[3]++;
+        }
+        for (k = 0; k < 4; k++) {
+            f[13 + k] = AVM(vi[4]); vi[4]++;
+        }
+        f[17] = AVM(vi[5]);
+        vi[4] = 0x7fff;
+        vi[2] = (vi[4] + 1) & 0xffff;
+    }
+    vi[3] = dw2_vu1_top() & 0xffff;                                       /* START0 */
+    vi[4] = 4;
+    vi[8] = (vi[4] + vi[4]) & 0xffff;
+    vi[8] = (vi[8] + vi[4]) & 0xffff;
+    vi[6] = (vi[3] + 1) & 0xffff;
+    vi[10] = (vi[6] + vi[8]) & 0xffff;
+    f[18] = AVM(vi[6]); vi[6] = (vi[6] + 1) & 0xffff;
+    vi[11] = (vi[10] + 1) & 0xffff;
+    vi[12] = (vi[10] + 2) & 0xffff;
+    vi[13] = (vi[10] - 6) & 0xffff;
+    AVM(vi[10]) = f[17];
+    for (loops = 0; ; loops++) {                                          /* LOOPA */
+        if (loops > 64)
+            return 0;
+        f[22] = vadd(f[5], f[18]); f[19] = AVM(vi[6]); vi[6] = (vi[6] + 1) & 0xffff;
+        f[21] = vadd(f[8], f[18]); f[20] = AVM(vi[6]); vi[6] = (vi[6] + 1) & 0xffff;
+        vi[8] = 0xa;
+        vi[15] = 0;
+        R->acc = vmul(f[1], B(f[22], 0)); vi[5] = 0xa;
+        R->acc = vmadd(R->acc, f[2], B(f[22], 1)); vi[14] = fbits(f[20][3]) & 0xffff;
+        R->acc = vmadd(R->acc, f[3], B(f[22], 2));
+        f[23] = vmadd(R->acc, f[4], B(f[22], 3));
+        do {                                                              /* FORALPHA */
+            vi[8] = (vi[8] - 1) & 0xffff;
+            vi[15] = (vi[15] + vi[14]) & 0xffff;
+        } while (vi[8]);
+        for (;;) {                                                        /* LOOP */
+            float q2;
+            R->q = vu_div(1.0f, f[23][3]);
+            vi[5] = (vi[5] - 1) & 0xffff;
+            vi[13] = (vi[13] + 9) & 0xffff;
+            R->acc = vmul(f[1], B(f[21], 0)); f[20][3] = bitsf((u32)(int)(short)vi[15]);
+            R->acc = vmadd(R->acc, f[2], B(f[21], 1));
+            R->acc = vmadd(R->acc, f[3], B(f[21], 2));
+            f[26] = vmadd(R->acc, f[4], B(f[21], 3));
+            f[23] = vmul(f[23], BQ(R)); q2 = vu_div(1.0f, f[26][3]);
+            R->acc = vmul(f[9], B(f[21], 0));
+            R->acc = vmadd(R->acc, f[10], B(f[21], 1)); AVM(vi[11]) = f[20];
+            R->acc = vmadd(R->acc, f[11], B(f[21], 2)); vi[15] = (vi[15] - vi[14]) & 0xffff;
+            f[31] = vmadd(R->acc, f[12], B(f[21], 3));
+            f[18] = vsub(f[18], f[19]);
+            f[24] = vadd(f[23], B(vf0, 0)); vi[11] = (vi[11] + 9) & 0xffff;
+            R->q = q2;
+            f[26] = vmul(f[26], BQ(R));
+            CLIPW(R, f[31]);
+            f[25] = vadd(f[23], B(vf0, 0)); R->I = -1.0f;
+            f[22] = vadd(f[5], f[18]);
+            f[21] = vsub(f[26], f[23]);
+            f[30] = ftoi_lanes(f[26], 16.0); vi[1] = (R->clip & 0x3f) != 0;
+            f[23] = lanes(f[23], vmul(f[23], BI(R)), 1); AVM(vi[12]) = f[13];
+            f[24] = lanes(f[24], vmul(f[24], BI(R)), 1); AVM(vi[12] + 2) = f[14];
+            f[24] = lanes(f[24], vadd(f[24], B(f[21], 0)), 8); AVM(vi[12] + 4) = f[15];
+            f[25] = lanes(f[25], vadd(f[25], B(f[21], 1)), 4); AVM(vi[12] + 6) = f[16];
+            R->acc = vmul(f[1], B(f[22], 0)); AVM(vi[13] + 6) = f[30];
+            f[27] = ftoi_lanes(f[23], 16.0);
+            f[28] = ftoi_lanes(f[24], 16.0);
+            f[29] = ftoi_lanes(f[25], 16.0); vi[12] = (vi[12] + 9) & 0xffff;
+            R->acc = vmadd(R->acc, f[2], B(f[22], 1)); AVM(vi[13]) = f[27];
+            R->acc = vmadd(R->acc, f[3], B(f[22], 2)); AVM(vi[13] + 2) = f[28];
+            f[23] = vmadd(R->acc, f[4], B(f[22], 3)); AVM(vi[13] + 4) = f[29];
+            if (vi[1]) {                                                  /* XYZ3 */
+                arrow_vm[((vi[13] + 4) & 1023) * 4 + 3] = vi[2];
+                arrow_vm[((vi[13] + 6) & 1023) * 4 + 3] = vi[2];
+            }
+            f[21] = vadd(f[8], f[18]);                                    /* XYZRET */
+            if (!vi[5])
+                break;
+        }
+        f[18] = AVM(vi[6]); vi[6] = (vi[6] + 1) & 0xffff;
+        vi[4] = (vi[4] - 1) & 0xffff;
+        if (!vi[4])
+            break;
+    }
+    if (!vm_kick(vi[10]))
+        return 0;
+    if (dw2_stage_checking == 0)
+        dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
+    if (dw2_stage_checking > 0) {
+        chk_n = nkicks;
+        chk_k = 0;
+        chk_block = 0x41520000u;
+        return 0;
+    }
+    for (k = 0; k < nkicks; k++)
+        dw2_gs_native(kick_at[k], kick_len[k], 0x50410000u, kick_len[k] * 16);
+    dw2_vu1_mem_set(0, 1024, arrow_vm);
+    for (k = 1; k < 32; k++) {
+        __builtin_memcpy(r, &f[k], 16);
+        dw2_vu1_vf_set((int)k, r);
+    }
+    __builtin_memcpy(r, &R->acc, 16);
+    dw2_vu1_acc_set(r);
+    dw2_vu1_vi_set(21, fbits(R->I));
+    dw2_vu1_clip_set(R->clip);
+    for (k = 1; k < 16; k++)
+        dw2_vu1_vi_set((int)k, vi[k]);
+    dw2_vu1_pc_set(0x1ad0);
+    return 1;
+}
+
+int dw2_native_particles(unsigned int at, int cont)
+{
+    if (!particle_code_ok())
+        return 0;
+    if (!cont && at == 0x1800)
+        return particle_run(1);
+    if (cont && at == 0x1ad0)
+        return particle_run(0);
+    return 0;
+}
+
+/* (vu.c, after a VU1 program ran) a check of a program started here ends with it */
+void dw2_native_program_done(void)
+{
+    if (chk_n && chk_block == 0x41520000u) {
+        if (chk_k != chk_n && ++chk_bad <= 30) {
+            char line[96];
+            snprintf(line, sizeof line, "arrows: %u kicks, %u here", chk_k, chk_n);
+            dw2_log("stage check: ", line);
+        }
+        if (++chk_blocks % 2000 == 0) {
+            char line[96];
+            snprintf(line, sizeof line, "%u checked, %u reports", chk_blocks, chk_bad);
+            dw2_log("stage check: ", line);
+        }
+        chk_n = 0;
+    }
+}
+
+int dw2_native_arrows(void)
+{
+    return arrows_code_ok() && draw_arrow();
 }

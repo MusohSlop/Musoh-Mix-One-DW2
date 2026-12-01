@@ -111,6 +111,7 @@ void dw2_vu1_vf_get(int r, unsigned int out[4])
 static u32 vu1_vi[32];
 unsigned int dw2_vu1_i(void) { return vu1_vi[21]; }             /* the I register */
 unsigned int dw2_vu1_clip(void) { return vu1_vi[18]; }          /* the clip flags */
+unsigned int dw2_vu1_vi_get(int r) { return vu1_vi[r & 31]; }
 void dw2_vu1_clip_set(unsigned int c) { vu1_vi[18] = c & 0xffffffu; }
 unsigned int dw2_vu1_pc(void);                                  /* where an MSCNT goes on (below) */
 static vu VU1 = { vu1_vf, &vu1_acc, vu1_vi, vu1_mem, 16384, vu1_micro, 16384, 1, 0, 0, 0, 0, 0 };
@@ -1060,6 +1061,31 @@ VU_INLINE long vuc_pair(vu *v, const u32 pc, const u32 lo, const u32 hi, const i
 static const struct vuc_unit vuc_units[1];
 #define VUC_UNITS 0
 #endif
+
+/* (port/src/native_stage.c) does VU1 micro memory hold the named program now: the build's table of the disc's
+   programs (vu_compiled.h), compared with micro memory once per upload */
+int dw2_vu1_program_is(const char *name)
+{
+    static unsigned int gen;
+    static const char *last_name;
+    static int last;
+    int k;
+    if (gen == micro_gen && last_name == name)
+        return last;
+    gen = micro_gen;
+    last_name = name;
+    last = 0;
+    for (k = 0; k < VUC_UNITS; k++) {
+        const struct vuc_unit *u = &vuc_units[k];
+        const char *a = u->name, *b = name;
+        while (*a && *a == *b) { a++; b++; }
+        if (*a || *b)
+            continue;
+        last = u->end <= 16384 && !__builtin_memcmp(vu1_micro + u->start, u->code, u->end - u->start);
+        break;
+    }
+    return last;
+}
 
 unsigned int dw2_vu_counts[4];              /* program-memory checks after uploads, program starts (the opening's report) */
 static const struct vuc_unit *vuc_map[2048];
@@ -2459,6 +2485,10 @@ static void run_program(vif *x, u32 start, int cont)
             unsigned int dt = (unsigned int)(dw2_now_us() - t0);
             dw2_times[1] += dt;    /* (the GIF channel's slot: it is always 0) */
             vu_stats(v, cont ? 0x10000u | resume : start * 8, dt);
+        }
+        if (x->unit == 1) {
+            void dw2_native_program_done(void);     /* port/src/native_stage.c */
+            dw2_native_program_done();
         }
     }
 }
