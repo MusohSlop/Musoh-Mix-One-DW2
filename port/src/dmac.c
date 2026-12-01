@@ -91,6 +91,7 @@ static const void *addr(unsigned int a)
    dw2_gs_source, the primitives and transfers) */
 unsigned int dw2_census_src;
 int dw2_census_on = -1;
+static unsigned int dma_sender[10];     /* DW2_GSCENSUS=sender: the game code that called sceDmaSend, per channel */
 static void deliver(int ch, unsigned int madr, unsigned int qwc)
 {
     static unsigned int marked;
@@ -99,7 +100,12 @@ static void deliver(int ch, unsigned int madr, unsigned int qwc)
     if (dw2_census_on < 0)
         dw2_census_on = getenv("DW2_GSCENSUS") != 0 || getenv("DW2_CHAINDUMP") != 0;
     if (dw2_census_on && (ch == 1 || ch == 2)) {
-        dw2_census_src = madr & 0x81ffffffu;
+        static int by_sender = -1;
+        if (by_sender < 0) {
+            const char *e = getenv("DW2_GSCENSUS");
+            by_sender = e && e[0] == 's';
+        }
+        dw2_census_src = by_sender ? dma_sender[ch] : madr & 0x81ffffffu;
     }
     if (ch == 1 && (marked || vif1_ref)) {      /* what the GS draws from here on is drawn from this data */
         dw2_gs_source(vif1_ref ? madr & 0x01ffffffu : 0, qwc);
@@ -351,6 +357,12 @@ void dw2_dma_order(unsigned int b)
 void sceDmaSend(void *chan, void *tag)
 {
     unsigned int b = (unsigned int)chan;
+    {
+        int ch;
+        for (ch = 0; ch < 10; ch++)
+            if (base[ch] == b)
+                dma_sender[ch] = (unsigned int)__builtin_return_address(0);
+    }
     dw2_dma_wait(b);                       /* a send never overwrites a transfer in progress */
     dw2_dma_order(b);
     DW2_REG32(b + QWC) = 0;

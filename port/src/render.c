@@ -67,9 +67,14 @@ void r_texture_free(int handle) { (void)handle; }
    The game's model, stage and effect data carry their drawing state as the 64-bit words the PS2 drawing chip
    took (a file format, like a texture's header): a material field per part of the word. 0 for a word that is no
    part of a material (it then goes to the packet path). */
+int dw2_render_unknown;                      /* (the last word r_material_word did not know: the log) */
+
 int r_material_word(r_material *m, int reg, unsigned long long v)
 {
     switch (reg) {
+    case 0x3f:                                  /* the texture cache flush */
+        m->set |= R_SET_REREAD;
+        return 1;
     case 0x00:
         m->set |= R_SET_PRIM;
         m->prim = v & 7; m->gouraud = v >> 3 & 1; m->textured = v >> 4 & 1; m->fog = v >> 5 & 1;
@@ -106,12 +111,18 @@ int r_material_word(r_material *m, int reg, unsigned long long v)
         m->atest_fail = v >> 12 & 3; m->dtest_on = v >> 14 & 1; m->dtest_one = v >> 15 & 1;
         m->ztest_on = v >> 16 & 1; m->ztest = v >> 17 & 3;
         return 1;
+    case 0x16: case 0x17:
+        m->setup = reg & 1;
+        m->set |= R_SET_PALETTE;
+        m->palette = r_texture_game(v);
+        return m->palette >= 0;
     case 0x4a: case 0x4b:
         m->setup = reg & 1;
         m->set |= R_SET_ALPHA_BIT;
         m->alpha_bit = v & 1;
         return 1;
     }
+    dw2_render_unknown = reg;
     return 0;
 }
 
@@ -204,8 +215,7 @@ static int native_scan(const u32 *q, u32 n, int play)
             }
         if (play)
             r_draw(&m, nv, nvert);
-        if (eop)
-            break;
+        (void)eop;                              /* (the next tag is the next packet: the GS reads them all) */
     }
     return 1;
 }

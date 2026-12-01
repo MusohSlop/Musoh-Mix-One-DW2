@@ -44,6 +44,8 @@ enum {
     R_SET_BLEND = 16,       /* blend_a .. blend_d, blend_fixed */
     R_SET_TESTS = 32,       /* alpha test, destination alpha test, depth test */
     R_SET_ALPHA_BIT = 64,   /* alpha_bit */
+    R_SET_PALETTE = 128,    /* palette: another palette (and texel format) for the texture already set */
+    R_SET_REREAD = 256,     /* the texture pixels may have changed since they were last read: read them again */
 };
 
 typedef struct r_material {
@@ -69,6 +71,8 @@ typedef struct r_material {
     unsigned char alpha_bit;
     /* which of the game's two drawing set-ups (each with its own target and state) the fields other than
        R_SET_PRIM's go to; R_SET_PRIM's `context` chooses the one a draw uses */
+    /* R_SET_PALETTE: a handle of r_texture_game; its format and palette replace the texture's */
+    int palette;
     unsigned char setup;
 } r_material;
 

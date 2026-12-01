@@ -1626,6 +1626,10 @@ static void render_material(const r_material *m)
     if (m->set & R_SET_TEXTURE)
         reg_write(6 + k, (dw2_render_texture_word(m->texture) & ~(7ull << 34)) | (u64)(m->texture_alpha & 1) << 34 |
                          (u64)(m->texfunc & 3) << 35);
+    if (m->set & R_SET_REREAD)
+        reg_write(0x3f, 0);
+    if (m->set & R_SET_PALETTE)
+        reg_write(0x16 + k, dw2_render_texture_word(m->palette));
     if (m->set & R_SET_SAMPLER)
         reg_write(0x14 + k, m->sampler);
     if (m->set & R_SET_WRAP)
@@ -1656,6 +1660,7 @@ static void render_cmd(const u32 *p, u32 nqw)
         const r_vertex *v = (const r_vertex *)(p + 4 + mq * 4);
         if (1 + mq + n * 2 > nqw)
             return;
+        census_src = 1;                      /* (DW2_GSCENSUS: the renderer's, not a packet) */
         render_material(m);
         gs.q = 1.0f;
         for (i = 0; i < n; i++, v++) {
@@ -2090,7 +2095,6 @@ void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned in
         static int on = -1;
         if (on < 0)
             on = dw2_native_on("render");
-        dw2_census_src = name;
         if (on) {
             static unsigned int done, left;
             if (dw2_native_draw(qw, n, name, size)) {
@@ -2103,7 +2107,8 @@ void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned in
             }
             if (left++ < 8) {
                 char line[120];
-                snprintf(line, sizeof line, "a packet left as it is: %08x %08x %08x %08x (name %08x)", qw[0], qw[1], qw[2], qw[3], name);
+                extern int dw2_render_unknown;
+                snprintf(line, sizeof line, "a packet left as it is: %08x %08x %08x %08x (name %08x, word %02x)", qw[0], qw[1], qw[2], qw[3], name, dw2_render_unknown);
                 dw2_log("renderer: ", line);
             }
         }

@@ -38,9 +38,15 @@ def namer(symbols):
     starts = [s[0] for s in symbols]
 
     def name(addr):
+        if addr >= 0x02000000:              # (DW2_GSCENSUS=sender: the game code's own address)
+            i = bisect.bisect_right(starts, addr) - 1
+            if i >= 0 and addr - symbols[i][0] < max(symbols[i][1], 0x4000):
+                return symbols[i][2] + ' (sent by)'
         addr &= 0x01ffffff
         if not addr:
             return '(chain)'
+        if addr == 1:
+            return '(renderer: dw2_render.h)'
         i = bisect.bisect_right(starts, addr) - 1
         if i < 0:
             return 'heap %07x' % addr
