@@ -48,7 +48,11 @@ int InitSnd(int mode){
   kSndWrapSetMasterVolume(0);
   result=kesSndHSynReserveVoice(1,0,0xc00000);if(result<0)return result;
   result=koeiAdsInit(1);if(result<0)return result;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  pIOPbuffer=(char*)0x00100000;  /* PC: no IOP heap; only a name the sound code keeps the banks by (port/src/audio.c) */
+#else
   sceSifInitIopHeap();pIOPbuffer=sceSifAllocIopHeap(SND_IOP_HEAP);if(!pIOPbuffer)return -1;
+#endif
   result=koeiAdsAlloc(1,0x5010,0x800,0x20);if(result<0)return result;
   result=koeiAdsDefChannel(1,1,22,23);if(result<0)return result;
   attr.core=0;attr.mask=0x103;attr.right=20000;attr.left=20000;attr.feedback=0;attr.delay=0;attr.depthright=0xfff;attr.depthleft=0xfff;

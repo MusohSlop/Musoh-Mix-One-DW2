@@ -740,14 +740,7 @@ void sceSifInitRpc(unsigned int mode) { (void)mode; }
 int sceSifRebootIop(const char *image) { (void)image; return 1; }
 int sceSifSyncIop(void) { return 1; }
 int sceSifLoadModule(const char *path, int argc, const char *args) { (void)path; (void)argc; (void)args; return 1; }
-int sceSifInitIopHeap(void) { return 0; }
-void *sceSifAllocIopHeap(unsigned int size)
-{
-    static unsigned int next = 0x00100000u;   /* an IOP-side address the game only passes back to the IOP */
-    unsigned int at = next;
-    next += (size + 63u) & ~63u;
-    return (void *)at;
-}
+/* (no IOP heap: InitSnd names the sound banks' area itself under the PC switch; native plan, step 8) */
 
 /* ---------------------------------------------------------------- GS kernel calls */
 
