@@ -28,7 +28,14 @@ void get_can_use_demo(int *character, int *stage_out, int *homeland)
     chara = 0;
     stage = 0;
     /* EE timer 1 COUNT is a memory-mapped hardware register. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* PC: the timer's count from the port (port/src/platform.c) */
+        extern unsigned int dw2_timer_count(void);
+        srand(dw2_timer_count());
+    }
+#else
     srand(*(volatile int *)0x10000800);
+#endif
     n = calc_reset_stage_demo_table();
     pick = random_index(n);
     n = 0;

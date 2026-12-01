@@ -224,30 +224,105 @@ void dw2_fpu_mode(void)
     __asm__ volatile("ldmxcsr %0" : : "m"(m));
 }
 
-/* SSE exceptions on the game's thread are eefpu.c's (EE results; DW2_FPE=1 reports the first instead).
-   DW2_FPE=2 (debug) also traps x87 invalid operations and divisions (libm computes on the x87 unit). */
-void dw2_ee_fpu_on(void);
-void dw2_ee_fpe(int sig, void *info, void *context);
+/* Every SSE exception stays masked (dw2_fpu_mode): the game's source says where it relies on the EE's finite
+   float results (include/ee_float.h; native plan, Step 10.1).
 
-void dw2_fpu_trap_game(void)
+   DW2_FPESITES=file, a test build's survey of such places: the game's thread and its interrupt handlers compute
+   with the divide-by-zero, invalid-operation and overflow exceptions armed. An instruction that would leave the
+   finite range traps; its address is noted with its count (written to the file at each new address and every
+   4096 traps), it is run again with them masked (its IEEE result, which the game then computes on), and a
+   single step after it arms them again. Map an address with addr2line -f -e on the running program. */
+int open(const char *path, int flags, ...);
+int close(int fd);
+int snprintf(char *out, unsigned int size, const char *format, ...);
+
+#define FPE_ARMED ((1u << 7) | (1u << 9) | (1u << 10))   /* IM, ZM, OM */
+#define FPE_FLAGS ((1u << 0) | (1u << 2) | (1u << 3))    /* IE, ZE, OE */
+/* i386 Linux contexts (port/host_windows/signals.c builds the same): gregs at +20 (EIP 14, EFLAGS 16), the
+   float state's pointer at +96, MXCSR at +136 in it */
+#define CTX_GREGS(c) ((unsigned int *)((char *)(c) + 20))
+#define CTX_MXCSR(c) (*(unsigned char **)((char *)(c) + 96) ? \
+                      (unsigned int *)(*(unsigned char **)((char *)(c) + 96) + 136) : (unsigned int *)0)
+
+static char fpe_path[256];
+static struct { unsigned int ip, n; } fpe_sites[2048];
+static int fpe_nsites;
+static unsigned int fpe_traps;
+static volatile int fpe_stepping;
+
+static void fpe_write(void)
 {
-    if (!getenv("DW2_FPE"))
+    char line[40];
+    int fd = open(fpe_path, 0x241, 0644), k;
+    if (fd < 0)
         return;
-    if (getenv("DW2_FPE")[0] == '2') {   /* the x87 unit too (libm computes there; also traps on NaN data loads) */
-        unsigned short cw;
-        __asm__ volatile("fnstcw %0" : "=m"(cw));
-        cw &= (unsigned short)~((1u << 0) | (1u << 2));   /* IM, ZM */
-        __asm__ volatile("fclex; fldcw %0" : : "m"(cw));
+    for (k = 0; k < fpe_nsites; k++)
+        write(fd, line, (dw2_size_t)snprintf(line, sizeof line, "%08x %u\n", fpe_sites[k].ip, fpe_sites[k].n));
+    close(fd);
+}
+
+static void fpe_note(unsigned int ip)
+{
+    int k;
+    fpe_traps++;
+    for (k = 0; k < fpe_nsites && fpe_sites[k].ip != ip; k++)
+        ;
+    if (k == fpe_nsites) {
+        if (k == (int)(sizeof fpe_sites / sizeof fpe_sites[0]))
+            return;
+        fpe_sites[k].ip = ip;
+        fpe_nsites++;
     }
+    fpe_sites[k].n++;
+    if (fpe_sites[k].n == 1 || !(fpe_traps & 4095))
+        fpe_write();
+}
+
+/* the calling thread computes with the survey's exceptions armed (the game's thread, its interrupt handlers) */
+void dw2_fpe_arm(void)
+{
+    unsigned int m;
+    if (!fpe_path[0])
+        return;
+    __asm__ volatile("stmxcsr %0" : "=m"(m));
+    m = (m & ~FPE_ARMED) & ~0x3fu;
+    __asm__ volatile("ldmxcsr %0" : : "m"(m));
+}
+
+static void fpe_trap(int sig, void *info, void *context)   /* SIGFPE */
+{
+    unsigned int *g = CTX_GREGS(context), *mx = CTX_MXCSR(context);
+    if (!fpe_path[0] || !mx || !(*mx & FPE_FLAGS)) {      /* not the survey's: an integer division by zero */
+        dw2_crash_report(sig, info, context);
+        return;
+    }
+    fpe_note(g[14]);
+    *mx = (*mx | FPE_ARMED) & ~0x3fu;
+    g[16] |= 0x100u;                                       /* the trap flag: SIGTRAP after the instruction */
+    fpe_stepping = 1;
+}
+
+static void fpe_step(int sig, void *info, void *context)   /* SIGTRAP */
+{
+    unsigned int *g = CTX_GREGS(context), *mx = CTX_MXCSR(context);
+    if (!fpe_stepping || !mx) {
+        dw2_crash_report(sig, info, context);
+        return;
+    }
+    fpe_stepping = 0;
+    g[16] &= ~0x100u;
+    *mx = (*mx & ~FPE_ARMED) & ~0x3fu;
 }
 
 __attribute__((constructor)) static void dw2_runtime_init(void)
 {
     static const int sigs[4] = { 11, 7, 4, 8 };       /* SIGSEGV SIGBUS SIGILL SIGFPE */
     struct dw2_sigaction sa;
+    const char *e = getenv("DW2_FPESITES");
     int i;
     dw2_fpu_mode();
-    dw2_fpu_trap_game();
+    for (i = 0; e && e[i] && i < (int)sizeof fpe_path - 1; i++)
+        fpe_path[i] = e[i];
     for (i = 0; i < 32; i++)
         sa.mask[i] = 0;
     sa.action = dw2_crash_report;
@@ -255,7 +330,11 @@ __attribute__((constructor)) static void dw2_runtime_init(void)
     sa.restorer = 0;
     for (i = 0; i < 3; i++)
         sigaction(sigs[i], &sa, 0);
-    sa.action = dw2_ee_fpe;                           /* SIGFPE: the EE FPU's results (eefpu.c), else a report */
+    sa.action = fpe_trap;                             /* SIGFPE: the survey's, else a report */
     sigaction(sigs[3], &sa, 0);
-    dw2_ee_fpu_on();
+    if (fpe_path[0]) {
+        sa.action = fpe_step;
+        sigaction(5, &sa, 0);                         /* SIGTRAP */
+    }
+    dw2_fpe_arm();
 }

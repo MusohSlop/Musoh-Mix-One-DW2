@@ -283,10 +283,10 @@ front ends; frames dumped with `DW2_FRAMES`). Verified by eye from dumps: title 
 crystal mode menu, Musou Mode, the briefing for the Yellow Turban Rebellion (3D map, army markers, story
 text, menu), and the first battle with its full HUD (morale, minimap, messages, portrait, K.O. count).
 Float semantics: the EE FPU and the VUs never produce Inf or NaN (x/0 is the largest finite value, sqrt reads
-|x|, overflow clamps, float-to-int saturates). The PC build reproduces this: `port/src/eefpu.c` traps the rare
-SSE instruction that would leave the finite range and writes the EE's result; `vu0lib.c` and `mathfix.c` keep
+|x|, overflow clamps, float-to-int saturates). The PC build reproduces this: the game's source says it where it matters
+(`include/ee_float.h`, native plan Step 10.1; until then `port/src/eefpu.c` trapped the instruction); `vu0lib.c` and `mathfix.c` keep
 libvu0 and libm results finite. Without it a zero light vector or 320/tan(0) put NaN into every matrix
-(character select black, battle geometry collapsed). `DW2_FPE=1` reports the first such instruction instead.
+(character select black, battle geometry collapsed). `DW2_FPESITES=file` lists any that still would.
 **3D models (2026-11-28).** Character select draws its officers lit and textured. Four separate causes, each
 found by measurement rather than by reading the renderer:
 

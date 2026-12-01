@@ -66,11 +66,9 @@ int snprintf(char *out, unsigned int size, const char *format, ...);
 int backtrace(void **frames, int size);
 void backtrace_symbols_fd(void *const *frames, int size, int fd);
 static void vu0_report_caller(void);
-void dw2_nanstep_pause(void);
 void *dw2_big_alloc(unsigned int size);
 long long dw2_now_us(void);
 extern unsigned int dw2_times[8];
-void dw2_nanstep_resume(void);
 float atanf(float);
 float expf(float);
 
@@ -1435,9 +1433,8 @@ void dw2_vu0_callms(unsigned int address)
         }
     }
     trace("callms", 0, address, 0);
-    dw2_nanstep_pause();
-    {   /* The routine makes the VU's results itself, in every lane, used or not: the game thread's EE float
-           exceptions (eefpu.c) stay masked while it runs. */
+    {   /* The routine makes the VU's results itself, in every lane, used or not: the float survey's
+           exceptions (DW2_FPESITES) stay masked while it runs. */
         u32 saved, masked;
         int dw2_native_vu0_call(unsigned int address, void (*interpret)(unsigned int));   /* native_vu0.c */
         __asm__ volatile("stmxcsr %0" : "=m"(saved));
@@ -1449,7 +1446,6 @@ void dw2_vu0_callms(unsigned int address)
         saved &= ~0x3fu;
         __asm__ volatile("ldmxcsr %0" : : "m"(saved));
     }
-    dw2_nanstep_resume();
 }
 
 /* ---------------------------------------------------------------- VIF */

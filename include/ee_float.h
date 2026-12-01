@@ -3,8 +3,8 @@
 
    The EE's FPU has no Inf or NaN: a bit pattern with an all-ones exponent is an ordinary number of the largest
    magnitude (a float field that holds an integer, -19 = 0xffffffed, compares as a huge negative number), and the
-   square root of a negative number is the root of its magnitude. On the PC these are what port/src/eefpu.c's trap
-   handler gives; written here, the instruction never traps. */
+   square root of a negative number is the root of its magnitude. On the PC the plain operation would
+   give Inf or NaN (every SSE exception is masked); written here, it gives the EE's result. */
 #ifndef EE_FLOAT_H
 #define EE_FLOAT_H
 
@@ -35,9 +35,9 @@ static __inline__ float ee_float(double r)
         return ee_number(-__builtin_inff());
     return (float)r;
 }
-/* the EE's SQRT.S: the root of the magnitude. A negative number's root is worked out as port/src/eefpu.c's
-   handler works it out (Newton's method in double); zeros, flushed denormals and all-ones exponents go to the
-   instruction as before. */
+/* the EE's SQRT.S: the root of the magnitude. A negative number's root is worked out as the
+   port's old float trap handler worked it out (Newton's method in double); zeros, flushed denormals and all-ones
+   exponents go to the instruction as before. */
 static __inline__ float ee_sqrtf(float x)
 {
     unsigned int u;

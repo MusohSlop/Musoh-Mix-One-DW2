@@ -23,9 +23,16 @@ void set_main_callback(void)
     sceVif1PkInit(&gVif1Packet[0], (void *)0x120000);
     sceVif1PkInit(&gVif1Packet[1], (void *)0x190000);
     FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* PC: timer 1 counts from 0 (port/src/platform.c); timer 0 is never read */
+        extern void dw2_timer_start(void);
+        dw2_timer_start();
+    }
+#else
     *(volatile int *)0x10000800 = 0;
     *(volatile int *)0x10000010 = 0x83;
     *(volatile int *)0x10000810 = 0x83;
+#endif
     field = sceGsSyncV(0);
     gbMainRun = 0;
     gbDrawFlag = 1;

@@ -23,7 +23,9 @@ int msPlayMovie(int index) {
     stop_main_callback();
     SetGraphicMode(640,448,0,0);SetDisplayPosition(gstatus[1400],gstatus[1401]);
     kSndWrapBGMstop();kSndWrapFlush(1);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: timer 0 is never read */
     *(volatile unsigned int *)0x10000010=131;
+#endif
     do {
         result=play_movie(sMovieInfo[index].path,sMovieInfo[index].mode,16383,(int)msAbortCallback,(int)msFrameCallback);
     } while(result<0);

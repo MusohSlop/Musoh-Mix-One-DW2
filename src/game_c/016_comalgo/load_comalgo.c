@@ -44,7 +44,14 @@ void load_comalgo(void)
 
     /* FAKEMATCH: none intended: volatile is the EE Timer0 COUNT read (0x10000800, same idiom as init_comalgo);
        a plain read schedules differently (score 18). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* PC: the timer's count from the port (port/src/platform.c) */
+        extern unsigned int dw2_timer_count(void);
+        srand(dw2_timer_count());
+    }
+#else
     srand(*(volatile unsigned *)0x10000800);
+#endif
     unit_group = memalign(16, 145 * sizeof(Unit));
     if (maindata.mode == 7) save = &gstatus2.free;
     else save = &gstatus2.musou;

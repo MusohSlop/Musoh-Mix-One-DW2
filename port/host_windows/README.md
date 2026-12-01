@@ -206,7 +206,7 @@ thread is in the image's code, the timer thread pushes a frame on its stack and 
 `sig_trampoline`, which runs the handler and continues the interrupted context with `NtContinue`. While the
 game thread is in a host call that may lock or block, the tick waits and that call runs it on the way out.
 `pause` and the sleeps wake for it. CPU exceptions go through a vectored handler: access violations, the SSE
-float exceptions that `port/src/eefpu.c` turns into EE results, and single steps. Each becomes the Linux
+float exceptions and single steps of the float survey (`DW2_FPESITES`, `port/src/runtime.c`). Each becomes the Linux
 handler call with a Linux i386 `siginfo` and `ucontext` (general registers, x87 and FXSAVE state), and what
 the handler changes is copied back.
 

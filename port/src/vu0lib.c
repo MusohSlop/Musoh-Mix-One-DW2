@@ -12,7 +12,7 @@
      * The clip tests use the VU sticky zero and sign flags: a difference <= 0 counts as outside.
      * FTOI conversions truncate and saturate like the VU (C casts are undefined out of range). */
 
-/* scalar code only: vectorized loops compare NaN lanes before the checks and trap (eefpu.c) */
+/* scalar code only: vectorized loops compare NaN lanes before the checks (and trap under DW2_FPESITES) */
 #pragma GCC optimize("no-tree-vectorize")
 
 typedef float vec[4];
@@ -36,7 +36,7 @@ static float vclamp(float f)
     return f;
 }
 /* a result computed in double, as a float: clamped to the finite range (never the overflow the float operation
-   would trap on: port/src/eefpu.c, native plan Step 10.1), else rounded as the thread rounds (toward zero: the same
+   would give: native plan Step 10.1), else rounded as the thread rounds (toward zero: the same
    float as the float operation, whose exact result the double holds or truncates) */
 static float vfin(double r)
 {

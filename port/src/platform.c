@@ -25,8 +25,7 @@ void _exit(int status);
 void dw2_log(const char *a, const char *b);
 int sched_yield(void);
 void dw2_fpu_mode(void);
-void dw2_fpu_trap_game(void);
-void dw2_ee_fpu_on(void);
+void dw2_fpe_arm(void);
 void dw2_gs_vsync(void);
 void dw2_gs_log_arm(void);
 void dw2_audio_tick(void);
@@ -262,25 +261,25 @@ int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void
 int pthread_sigmask(int how, const void *set, void *old);
 int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
 
-/* EE timers 0 and 1. The game starts both when its vertical-blank work starts (003_system set_main_callback: mode
-   0x83, the bus clock / 256 = 576 kHz, counting) and seeds rand() from timer 1's count where it wants chance: which
-   stage and officer the attract demo shows (get_can_use_demo), and each battle's officers' behaviour (init_comalgo,
-   load_comalgo). As plain memory the count stayed 0, so every run showed the same demo playing the same way and
-   every battle started from the same numbers. The counts follow real time now, 16 bits, while a timer's mode has
-   its count-enable bit. DW2_FIXED_SEED=1 leaves them at 0, for runs that are to repeat exactly. */
+/* EE timer 1, as the game uses it (native plan, Step 9.1). set_main_callback (003_system) starts it, mode 0x83:
+   the bus clock / 256 = 576 kHz, from 0; the game seeds rand() from its 16-bit count where it wants chance: which
+   stage and officer the attract demo shows (get_can_use_demo) and each battle's officers' behaviour (init_comalgo,
+   load_comalgo). Under the PC switch those call these instead of the timer's registers (timer 0, which the game
+   starts too, is never read). Before 2026-11-30 the count stayed 0, so every run showed the same demo playing the
+   same way. DW2_FIXED_SEED=1 keeps it at 0, for runs that are to repeat exactly. */
 static int timers_fixed = -1;
-static void dw2_timers_update(void)
+static long long timer_from = -1;
+void dw2_timer_start(void)
 {
-    unsigned int count;
+    timer_from = now_us();
+}
+unsigned int dw2_timer_count(void)
+{
     if (timers_fixed < 0)
         timers_fixed = getenv("DW2_FIXED_SEED") != 0;
-    if (timers_fixed)
-        return;
-    count = (unsigned int)(now_us() * 576 / 1000) & 0xffffu;
-    if (DW2_REG32(0x10000010u) & 0x80u)
-        DW2_REG32(0x10000000u) = count;
-    if (DW2_REG32(0x10000810u) & 0x80u)
-        DW2_REG32(0x10000800u) = count;
+    if (timers_fixed || timer_from < 0)
+        return 0;
+    return (unsigned int)((now_us() - timer_from) * 576 / 1000) & 0xffffu;
 }
 
 static void *gs_clock(void *arg)
@@ -293,12 +292,10 @@ static void *gs_clock(void *arg)
     pthread_sigmask(0, all, 0);               /* SIG_BLOCK: interrupts belong to the game's thread */
     for (;;) {
         /* FIELD changes once a field and at a known moment, so the thread sleeps until then (it woke ten
-           thousand times a second to look, and on Windows never slept at all). The timers' counts are brought up
-           with it; every reader of them takes a seed, and gets the count of the last change. */
+           thousand times a second to look, and on Windows never slept at all). */
         struct dw2_timespec nap = { 0, 1000000 };
         long long e = field_epoch;
         dw2_field_update();
-        dw2_timers_update();
         if (e) {
             long long left = FIELD_US - (now_us() - e + 1000 * FIELD_US) % FIELD_US + 30;
             nap.tv_nsec = (long)(left * 1000);
@@ -431,8 +428,7 @@ static void vblank_tick(int sig)
         digest(waited);
     }
     dw2_fpu_mode();
-    dw2_ee_fpu_on();                           /* the interrupt handlers are game code: EE float results */
-    dw2_fpu_trap_game();
+    dw2_fpe_arm();                             /* the interrupt handlers are game code: DW2_FPESITES surveys them too */
     vblank_count++;
     poke();
     {

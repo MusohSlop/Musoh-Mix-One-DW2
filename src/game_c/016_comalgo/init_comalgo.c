@@ -51,7 +51,13 @@ void init_comalgo(void){
  algo_buff.f13=0;algo_buff.f3=0;algo_buff.f2=0;algo_buff.scenario=scenario_data[maindata.scenario];algo_buff.f12=0;algo_buff.f4=0;algo_buff.f14=0;
  algo_buff.bgm=NowBgmVolumGet();env_sound_set(1);
  {u8*p=&algo_buff.states[43];for(side=43;side>=0;side--)*p--=0;}
- COMALGO_READ_DATA();default_data_revision();set_player_num();srand(*(volatile unsigned*)0x10000800);COMALGO_INIT_MAP_INFO();
+ COMALGO_READ_DATA();default_data_revision();set_player_num();
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ {extern unsigned int dw2_timer_count(void);srand(dw2_timer_count());}  /* PC: the timer's count from the port */
+#else
+ srand(*(volatile unsigned*)0x10000800);
+#endif
+ COMALGO_INIT_MAP_INFO();
  {Unit*u=unit_group;int k;for(k=PLAYER_DEPLOYMENT_SLOT;k>=0;k--,u++){u->index=NO_GROUP_INDEX;u->inactive=1;}}
  init_maindata_for_algo();maindata.player=&unit_group[PLAYER_DEPLOYMENT_SLOT];init_player_for_algo(playerPoint);
  g=&group_info[0][0];d=&group_def_data[0][0];

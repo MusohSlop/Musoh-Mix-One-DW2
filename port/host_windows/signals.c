@@ -1,6 +1,6 @@
 /* port/host_windows/signals.c: Linux signals for the game image on Windows (dw2host.dll).
 
-   The port uses signals in two ways (port/src/platform.c, runtime.c, eefpu.c, nanstep.c):
+   The port uses signals in two ways (port/src/platform.c, runtime.c):
 
    * SIGALRM from setitimer(ITIMER_REAL) is the PS2's vertical-blank interrupt: 59.94 times a second the game
      thread is interrupted wherever it is and runs the game's interrupt handlers on its own stack. Game code waits
@@ -9,8 +9,8 @@
      which calls the handler and then continues the interrupted context (NtContinue). When the game thread is in
      a host call that may hold a lock or block (sig_host_enter), the signal is left pending and that call runs it
      on its way out; pause() and the sleeps wake for it.
-   * SIGSEGV, SIGBUS, SIGILL, SIGFPE and SIGTRAP are the CPU's exceptions: the EE float results for SSE
-     instructions that leave the finite range (eefpu.c), single-stepping (nanstep.c) and crash reports. A
+   * SIGSEGV, SIGBUS, SIGILL, SIGFPE and SIGTRAP are the CPU's exceptions: the float survey's traps and
+     single steps (DW2_FPESITES, runtime.c) and crash reports. A
      vectored exception handler turns each into the Linux handler call with a Linux i386 siginfo and ucontext, and
      copies what the handler changed back into the Windows context.
 
