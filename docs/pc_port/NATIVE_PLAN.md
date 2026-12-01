@@ -83,6 +83,12 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   `DW2_STAGECHECK=1` compares every kick with the vector unit's (7.1 million engine runs through the opening, no
   difference); `DW2_VUSETUP=1` leaves the program starts to the vector unit. What is left of the vector unit is
   its memory and the VIF that fills it: the callers still build VIF packets (Steps 4 to 6 replace them).
+* **Step 7, the resident VU0 program done (2026-12-01).** `port/src/native_vu0.c`: SIN, COS, SIN_COS, ATAN2,
+  ROTZYX, ROTZYX_TRANS and ROT_MATRIX_X/Y/Z in C on the shared VU0 state, leaving every register, ACC, Q, the
+  clip flags and the MAC and status flags as the program does (ATAN2's branches on a sign flag four pairs back and
+  on the divide's I/D bits included). `DW2_NATIVE=vu0`; `DW2_VU0CHECK=1` runs each call both ways and compares the
+  whole state: 3.7 million calls in a Free Mode run, none differ. Left in Step 7: the inline primitives of
+  `ee_macros_pc.h` (still replayed on the VU0 register file) and the register file itself.
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows

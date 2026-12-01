@@ -1820,6 +1820,12 @@ int dw2_native_setup(unsigned int at, int cont)
         int dw2_native_arrows(void);
         return dw2_native_arrows();
     }
+    if (at >= 0x2000 && at < 0x2320 && dw2_native_on("effects") && !getenv("DW2_VUSETUP")) {
+        int dw2_native_particle_vu1(unsigned int at, int cont);
+        int r = dw2_native_particle_vu1(at, cont);
+        if (r >= 0)
+            return r;
+    }
     if (at < 0x800) {                              /* the C++ scenes' engines, when one is there */
         int dw2_native_engines(unsigned int at, int cont);
         if (dw2_native_engines(at, cont))
@@ -3159,6 +3165,79 @@ static int point_engine(void)
     return eng_end(0x510);
 }
 
+/* ParticleVu1 (the C++ scenes' particles, uploaded by CBaseScene::Create to 0x2000): per batch a quad, its four
+   corners (TOP + 0-3) through the model matrix (qw 0-3) and the camera (4-7), each with its texture coordinate
+   (8-11) and colour (TOP + 4, the GIF tag qw 16 copied before them); kicked from TOP + 10 unless a corner is outside
+   the clip volume. */
+static int particle_vu1(void)
+{
+    v4 *f = EF;
+    u32 *vi = EV;
+    eng_begin();
+    vi[8] = dw2_vu1_top() & 0xffff;                                       /* PARTICLE */
+    LD(1, vi[8]); LD(5, 0); LD(6, 1); LD(7, 2); LD(8, 3);
+    MULA(f[5], f[1], 0); LD(2, vi[8] + 1);
+    MADDA(f[6], f[1], 1); MADDA(f[7], f[1], 2);
+    f[9] = vmadd(ER.acc, f[8], B(f[1], 3));
+    MULA(f[5], f[2], 0); LD(3, vi[8] + 2);
+    MADDA(f[6], f[2], 1); MADDA(f[7], f[2], 2);
+    f[10] = vmadd(ER.acc, f[8], B(f[2], 3)); ER.clip = 0;
+    MULA(f[5], f[3], 0); LD(4, vi[8] + 3);
+    MADDA(f[6], f[3], 1); LD(20, 16);
+    MADDA(f[7], f[3], 2); LD(21, vi[8] + 4);
+    f[11] = vmadd(ER.acc, f[8], B(f[3], 3)); vi[2] = 8;
+    MULA(f[5], f[4], 0); vi[3] = (vi[8] + 0xa) & 0xffff;
+    MADDA(f[6], f[4], 1);
+    MADDA(f[7], f[4], 2); EQ(vi[3]) = f[20]; INC(3);
+    f[12] = vmadd(ER.acc, f[8], B(f[4], 3)); EQ(vi[3]) = f[21]; INC(3);
+    LD(14, vi[2] + 4);
+    LDI(13, 2);
+    LD(18, vi[2] + 4);
+    LDI(17, 2);
+    MULA(f[9], f[14], 0); LD(5, 4);
+    MADDA(f[10], f[14], 1); LD(6, 5);
+    MADDA(f[11], f[14], 2); LD(7, 6);
+    f[15] = vmadd(ER.acc, f[12], B(f[14], 3)); LD(8, 7);
+    MULA(f[9], f[18], 0); LD(22, vi[2] + 4);
+    MADDA(f[10], f[18], 1); LDI(21, 2);
+    MADDA(f[11], f[18], 2); LD(26, vi[2] + 4);
+    CLIPW(&ER, f[15]); ER.q = vu_div(1.0f, f[15][3]);
+    f[19] = vmadd(ER.acc, f[12], B(f[18], 3)); LDI(25, 2);
+    MULA(f[9], f[22], 0); MADDA(f[10], f[22], 1); MADDA(f[11], f[22], 2);
+    f[23] = vmadd(ER.acc, f[12], B(f[22], 3));
+    f[15] = vmul(f[15], BQE);
+    CLIPW(&ER, f[19]); ER.q = vu_div(1.0f, f[19][3]);
+    MULA(f[5], f[15], 0); MADDA(f[6], f[15], 1); MADDA(f[7], f[15], 2);
+    f[16] = vmadd(ER.acc, f[8], B(f[15], 3));
+    MULA(f[9], f[26], 0); MADDA(f[10], f[26], 1); MADDA(f[11], f[26], 2);
+    f[27] = vmadd(ER.acc, f[12], B(f[26], 3));
+    f[19] = vmul(f[19], BQE);
+    CLIPW(&ER, f[23]); ER.q = vu_div(1.0f, f[23][3]);
+    f[16] = ftoi_lanes(f[16], 16.0); EQ(vi[3]) = f[13]; INC(3);
+    MULA(f[5], f[19], 0); MADDA(f[6], f[19], 1); MADDA(f[7], f[19], 2);
+    f[20] = vmadd(ER.acc, f[8], B(f[19], 3)); EQ(vi[3]) = f[16]; INC(3);
+    f[23] = vmul(f[23], BQE);
+    CLIPW(&ER, f[27]); ER.q = vu_div(1.0f, f[27][3]);
+    MULA(f[5], f[23], 0);
+    f[20] = ftoi_lanes(f[20], 16.0); EQ(vi[3]) = f[17]; INC(3);
+    MADDA(f[6], f[23], 1); MADDA(f[7], f[23], 2);
+    f[24] = vmadd(ER.acc, f[8], B(f[23], 3));
+    f[27] = vmul(f[27], BQE); EQ(vi[3]) = f[20]; INC(3);
+    f[24] = ftoi_lanes(f[24], 16.0); EQ(vi[3]) = f[21]; INC(3);
+    MULA(f[5], f[27], 0); MADDA(f[6], f[27], 1); MADDA(f[7], f[27], 2);
+    f[28] = vmadd(ER.acc, f[8], B(f[27], 3)); EQ(vi[3]) = f[24]; INC(3);
+    f[28] = ftoi_lanes(f[28], 16.0); EQ(vi[3]) = f[25]; INC(3);
+    EQ(vi[3]) = f[28]; INC(3);
+    vi[2] = (vi[2] + 1) & 0xffff;
+    vi[1] = (ER.clip & 0xffffff) != 0;
+    vi[6] = (vi[8] + 0xa) & 0xffff;
+    if (vi[1])
+        return eng_end(0x22e0);
+    if (!vm_kick(vi[6]))                                                  /* KICK */
+        return 0;
+    return eng_end(0x2310);
+}
+
 int dw2_native_engines(unsigned int at, int cont)
 {
     static int on = -1;
@@ -3225,4 +3304,22 @@ void dw2_native_program_done(void)
 int dw2_native_arrows(void)
 {
     return arrows_code_ok() && draw_arrow();
+}
+
+/* ParticleVu1's program starts (-1: ParticleVu1 is not what VU1 micro memory holds) */
+int dw2_native_particle_vu1(unsigned int at, int cont)
+{
+    if (!dw2_vu1_program_is("ParticleVu1"))
+        return -1;
+    if (!cont && at == 0x2000) {                       /* "nop E": it stops at PARTICLE */
+        if (dw2_stage_checking == 0)
+            dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
+        if (dw2_stage_checking > 0)
+            return 0;
+        dw2_vu1_pc_set(0x2010);
+        return 1;
+    }
+    if (cont && (at == 0x2010 || at == 0x22e0 || at == 0x2310))
+        return particle_vu1();
+    return 0;
 }

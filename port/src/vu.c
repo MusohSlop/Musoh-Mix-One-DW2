@@ -1024,6 +1024,11 @@ static void vu_run(vu *v, u32 start)
 static unsigned int micro_gen = 1;          /* counts the microprogram uploads (MPG) */
 /* (port/src/native_stage.c: is this program the one in VU1 micro memory at addr) */
 unsigned int dw2_vu1_micro_gen(void) { return micro_gen; }
+int dw2_vu0_micro_is(unsigned int addr, const void *code, unsigned int bytes)
+{
+    return addr + bytes <= 4096 && !__builtin_memcmp(vu0_micro + addr, code, bytes);
+}
+unsigned int dw2_vu0_micro_gen(void) { return micro_gen; }
 int dw2_vu1_micro_is(unsigned int addr, const void *code, unsigned int bytes)
 {
     return addr + bytes <= 16384 && !__builtin_memcmp(vu1_micro + addr, code, bytes);
@@ -1394,6 +1399,15 @@ static void x87_watch(void)
     }
 }
 
+/* the interpreter's run of the resident program from `address` (MXCSR already the VU's) */
+static void vu0_interpret(unsigned int address)
+{
+    VU0.qwait = VU0.pwait = 0;
+    vu_run(&VU0, address);      /* the macros pass vcallms's operand as written: a byte address */
+    commit_q(&VU0);
+    commit_p(&VU0);
+}
+
 void dw2_vu0_callms(unsigned int address)
 {
     static int tested;
@@ -1422,19 +1436,19 @@ void dw2_vu0_callms(unsigned int address)
     }
     trace("callms", 0, address, 0);
     dw2_nanstep_pause();
-    VU0.qwait = VU0.pwait = 0;
-    {   /* The interpreter makes the VU's results itself, in every lane, used or not: the game thread's EE
-           float exceptions (eefpu.c) stay masked while it runs. */
+    {   /* The routine makes the VU's results itself, in every lane, used or not: the game thread's EE float
+           exceptions (eefpu.c) stay masked while it runs. */
         u32 saved, masked;
+        int dw2_native_vu0_call(unsigned int address, void (*interpret)(unsigned int));   /* native_vu0.c */
         __asm__ volatile("stmxcsr %0" : "=m"(saved));
         masked = (saved | 0x1f80u) & ~0x3fu;
         __asm__ volatile("ldmxcsr %0" : : "m"(masked));
-        vu_run(&VU0, address);      /* the macros pass vcallms's operand as written: a byte address */
+        VU0.qwait = VU0.pwait = 0;     /* (a macro-mode divide still under way is dropped, as before) */
+        if (!dw2_native_vu0_call(address, vu0_interpret))
+            vu0_interpret(address);
         saved &= ~0x3fu;
         __asm__ volatile("ldmxcsr %0" : : "m"(saved));
     }
-    commit_q(&VU0);
-    commit_p(&VU0);
     dw2_nanstep_resume();
 }
 
