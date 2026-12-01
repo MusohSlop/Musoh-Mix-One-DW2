@@ -63,6 +63,14 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   screens. `DW2_TICKSHOTS=T,...` (`tools/pc_port/tick_ab.sh`) saves the frames by lockstep tick. The digest also
   hashes pointers the units keep into the frame's packets: a change of packet layout moves it without any change
   of the game.
+* **Native by default; the software renderer gone (2026-12-01).** Every family (models, stage, clipped, effects,
+  vu0, render, 2d) is on unless `DW2_NATIVE` / dw2.ini `native=` says otherwise (`none`, or a list). Checked: a US
+  Free Mode run 30 of 30 frames identical to the packet path both with the default and with `none`; the four other
+  releases' discs (US program) with the packet path and with every family: no crash, nothing drawn otherwise (the
+  frames that differ are the game's own animations a moment apart: the help line, the title's crystals, the stage
+  title's mist, which do not repeat between runs even on the packet path). Daniel's decision 2 carried out: the
+  software GS (its pixel pipeline, rasterisers, raster threads) is deleted from `port/src/gs.c`, the Windows host
+  has no GDI picture, no F8 and no renderer choice; without Vulkan 1.3 it says so and ends.
 * **Step 5, first survey (2026-12-01).** `DW2_TEXSURVEY=1`: the game uploads its textures in the format and width
   it draws them with, each at its own base (8- and 4-bit indexed; a Free Mode run found no texture read in another
   format than written). So a texture can be kept as the upload's pixels, without the GS's memory. The palettes are
