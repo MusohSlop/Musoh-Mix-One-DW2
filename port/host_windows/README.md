@@ -52,7 +52,6 @@ appear there.
 | Alt+Enter or F11 | a window, or the whole screen (`window` below says which kind) |
 | F5 / F6 | internal resolution down / up (Vulkan renderer) |
 | F7 | frame rate: 30, 60, 120 |
-| F8 | renderer: Vulkan or software |
 | F12 | screenshot (`screenshots\`), at the internal resolution |
 
 ## Picture settings
@@ -66,7 +65,7 @@ game has SCREEN ADJUST, which moves the picture on a television and has nothing 
 
 | `dw2.ini` | Variable | Values |
 |---|---|---|
-| `renderer` | `DW2_RENDERER` | `vulkan` (default): the GPU draws at the internal resolution. `software`: the software GS, the PS2's own 640x448 |
+| `renderer` | `DW2_RENDERER` | `vulkan`: the GPU draws at the internal resolution. The only renderer: the software GS and the GDI picture are gone (a PC needs Vulkan 1.3) |
 | `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
 | `fps` | `DW2_FPS` | `30`, `60` (default), `120` or `unlocked`. The game always runs its 60 ticks; over 60 the pictures between two ticks are made up (Vulkan renderer): one a tick at 120, and unlocked three (240 pictures a second) without vsync, or with vsync as many whole pictures a tick as the display shows (60 at 60 Hz, 120 at 144 Hz, 240 at 240 Hz) |
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |
@@ -122,8 +121,8 @@ yours. Make that image once from your own US data track and the patch:
 `gamefiles\us\undub.iso` there (any folder under `gamefiles\` will do), VOICE offers JAPANESE to the
 US, European, French and German games and SUBTITLED movies to every game.
 
-The Vulkan renderer needs a GPU with Vulkan 1.3. Without one, or with `DW2_GDI=1`, the software GS draws and the
-window is painted with GDI, as before.
+The Vulkan renderer needs a GPU with Vulkan 1.3; without one the program says so and ends (the software GS and
+the GDI picture went with the native plan, step 6).
 
 A controller works as the first pad (with the keyboard); a second controller is the second pad. XInput controllers
 (Xbox and the like) come first; a DUALSHOCK 4 or a DualSense is read directly, by USB or Bluetooth, with cross,
@@ -154,7 +153,6 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_NOCRASHBOX=1` | no message box after a crash log is written (unattended runs) |
 | `DW2_VUC=0` or `check` | the VU1 programs interpreted instead of compiled, or run both ways with every difference reported |
 | `DW2_VIFCHECK=1` | every UNPACK decoded in place is also decoded word by word and compared |
-| `DW2_OPENING_SOFT=1` | the software GS draws the attract opening whatever the renderer setting |
 | `DW2_OPENINGLOG=1` | the opening: for each step taken without its picture, what the picture before took; where the VIF thread's time went |
 | `DW2_SPRITELOG=N` | from vertical blank N on, every textured sprite once: its corners, its texture coordinates, its texture's size |
 | `DW2_POKE=name+HEX=HEX[,...]` | for tests: a word written into a named global of the game at that offset, at every vertical blank (`gstatus+1e20=1`: OPENING EDIT unlocked) |

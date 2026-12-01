@@ -8,7 +8,7 @@
 
    Settings: dw2.ini beside the program (written with the defaults when missing), each overridden by an
    environment variable, and changed while the game runs with the function keys:
-     renderer=vulkan|software   DW2_RENDERER    F8   who draws: the GPU, or the software GS (the PS2's 640x448)
+     renderer=vulkan            the GPU draws (the software GS and the GDI picture are gone: native plan, step 6)
      resolution=auto|1..6       DW2_RESOLUTION  F5 lower, F6 higher: the internal resolution, x 640x448
                                                 (auto: the smallest that covers the screen's height; 5 covers 4K)
      fps=30|60|120              DW2_FPS         F7   pictures per second; the game always runs its 60 ticks
@@ -136,8 +136,8 @@ static void settings_save(void)
     if (set.auto_scale) snprintf(res, sizeof res, "auto");
     else snprintf(res, sizeof res, "%d", set.scale);
     n = snprintf(text, sizeof text,
-                 "; Dynasty Warriors 2: picture settings (F5/F6 resolution, F7 frame rate, F8 renderer change them too)\r\n"
-                 "; renderer: vulkan (the GPU draws, at the internal resolution below) or software (the PS2's own 640x448)\r\n"
+                 "; Dynasty Warriors 2: picture settings (F5/F6 resolution, F7 frame rate change them too)\r\n"
+                 "; renderer: vulkan (the GPU draws, at the internal resolution below; the only renderer now)\r\n"
                  "renderer=%s\r\n"
                  "; resolution: 1 to 6 times 640x448, or auto (the smallest that covers the screen; 5 = 3200x2240 for 4K)\r\n"
                  "resolution=%s\r\n"
@@ -189,7 +189,7 @@ static void settings_save(void)
 
 static void setting(const char *key, const char *val)
 {
-    if (!strcmp(key, "renderer")) set.renderer = (val[0] | 32) != 's';
+    if (!strcmp(key, "renderer")) set.renderer = 1;    /* (only the GPU renderer is left: native plan, step 6) */
     else if (!strcmp(key, "resolution")) {
         set.auto_scale = (val[0] | 32) == 'a';
         if (!set.auto_scale) set.scale = atoi(val) < 1 ? 1 : atoi(val) > 6 ? 6 : atoi(val);
@@ -730,10 +730,6 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
             set.fps = set.fps == 30 ? 60 : !(vk_on && set.renderer) ? 30 : set.fps == 60 ? 120 : set.fps == 120 ? FPS_UNLOCKED : 30;
             settings_save();
             title();
-        } else if (wp == VK_F8 && vk_on) {
-            set.renderer = !set.renderer;
-            settings_save();
-            title();
         }
         return 0;
     case WM_DW2_SCREENSHOT:
@@ -792,10 +788,14 @@ void video_init(void)
     }
     video_focused = GetForegroundWindow() == wnd;
     settings_load();
-    if (!GetEnvironmentVariableA("DW2_GDI", 0, 0))
-        vk_on = vk_init(wnd, draw_scale(), set.vsync, sharp);
-    if (!vk_on)
-        host_log("video: no Vulkan renderer; the software GS draws, shown with GDI");
+    vk_on = vk_init(wnd, draw_scale(), set.vsync, sharp);
+    if (!vk_on) {                           /* (the software renderer and GDI are gone: native plan, step 6) */
+        host_log("video: no Vulkan 1.3 renderer; the game needs one");
+        MessageBoxA(wnd, "Dynasty Warriors 2 needs a graphics card and driver with Vulkan 1.3.\n\n"
+                         "The log (dw2.log) says what was missing.",
+                    "Dynasty Warriors 2", MB_OK | MB_ICONERROR);
+        ExitProcess(1);
+    }
     title();
     if (vk_on)
         vk_set_pad(wide_pad[set.aspect]);

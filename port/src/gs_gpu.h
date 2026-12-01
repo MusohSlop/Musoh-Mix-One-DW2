@@ -2162,7 +2162,7 @@ void dw2_pc_opening(int on)
         unsigned int dw2_heap_span(int on, int report);
         dw2_heap_span(on, getenv("DW2_HEAPSPAN") != 0);
     }
-    dw2_gs_soft_only = on && getenv("DW2_OPENING_SOFT");
+    dw2_gs_soft_only = 0;                   /* (DW2_OPENING_SOFT went with the software GS) */
     dw2_log(on ? (dw2_gs_soft_only ? "the attract opening starts (DW2_OPENING_SOFT: the software GS draws it)" : "the attract opening starts")
                : "the attract opening has ended", 0);
     {   /* how it went: the opening is made for one step a vertical blank (its music lasts as long as its steps) */

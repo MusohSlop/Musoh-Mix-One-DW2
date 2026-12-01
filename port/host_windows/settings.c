@@ -286,7 +286,7 @@ static void volume_show(void)
 
 static void controls_make(void)
 {
-    static const char *const renderer[2] = { "Vulkan (the graphics card draws)", "Software (the PS2's own 640x448)" };
+    static const char *const renderer[1] = { "Vulkan (the graphics card draws)" };
     static const char *const res[7] = { "Automatic (fits the screen)", "1x  (640 x 448)", "2x  (1280 x 896)", "3x  (1920 x 1344)",
                                         "4x  (2560 x 1792)", "5x  (3200 x 2240)", "6x  (3840 x 2688)" };
     static const char *const fps[4] = { "30", "60", "120 (adds in-between pictures)", "Unlocked (up to 240)" };
@@ -313,7 +313,7 @@ static void controls_make(void)
 
     group("Graphics", 10, 240, 316, 222);
     y = 262;
-    label("Renderer", 24, y, 90);      combo(ID_RENDERER, 118, y, 196, renderer, 2); y += 28;
+    label("Renderer", 24, y, 90);      combo(ID_RENDERER, 118, y, 196, renderer, 1); y += 28;
     label("Resolution", 24, y, 90);    combo(ID_RES, 118, y, 196, res, 7);           y += 28;
     label("Frame rate", 24, y, 90);    combo(ID_FPS, 118, y, 196, fps, 4);           y += 28;
     label("Screen mode", 24, y, 90);   combo(ID_MODE, 118, y, 196, mode, 3);         y += 28;
@@ -352,7 +352,7 @@ static void controls_make(void)
     make("BUTTON", "Close", WS_TABSTOP, 554, 498, 96, 30, ID_CLOSE);
 
     /* the settings as dw2.ini has them (the game's defaults where it says nothing) */
-    v = ini_get("renderer", "vulkan");    pick(ID_RENDERER, (v[0] | 32) == 's');
+    pick(ID_RENDERER, 0);                 /* (the only renderer: native plan, step 6) */
     v = ini_get("resolution", "auto");    pick(ID_RES, (v[0] | 32) == 'a' ? 0 : atoi(v) < 1 ? 1 : atoi(v) > 6 ? 6 : atoi(v));
     v = ini_get("fps", "60");             pick(ID_FPS, (v[0] | 32) == 'u' ? 3 : atoi(v) >= 120 ? 2 : atoi(v) >= 60 || atoi(v) <= 0 ? 1 : 0);
     v = ini_get("window", "window");      pick(ID_MODE, (v[0] | 32) == 'f' ? 1 : (v[0] | 32) == 'b' ? 2 : 0);
@@ -380,7 +380,7 @@ static int settings_store(void)
     static const char *const fps[4] = { "30", "60", "120", "unlocked" };
     char t[16];
     int k;
-    ini_set("renderer", picked(ID_RENDERER) ? "software" : "vulkan");
+    ini_set("renderer", "vulkan");
     k = picked(ID_RES);
     snprintf(t, sizeof t, "%d", k);
     ini_set("resolution", k ? t : "auto");
