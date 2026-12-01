@@ -295,17 +295,77 @@ static void mix_bgm(int *out, int frames)
    sounds at a time are core 0's and from there on they alternate. The music never has reverb (core 1).
    (Until 2026-11-29 this note read the MMIX words as "dry only" and no reverb was made: wrong.) */
 
-#define IOP_BASE 0x00100000u             /* platform.c sceSifAllocIopHeap hands out addresses from here */
-#define IOP_SIZE (1u << 20)
-#define SPU_SIZE (2u << 20)
-/* outside the emulated RAM window (dw2_big_alloc): in the image's data they would take 3 MB of the game's heap */
-static unsigned char *iop_ram, *spu_ram;
+/* The banks as the game loads them. Each HD the game loads (kesSndLoadToMem) and each BD (kesSndLoadVoice) is kept
+   here as a block of its own, named by the handle the game gave it: an IOP or SPU address the game allocated, used
+   only as a name (kesSndHSynLoad binds a port to the HD and the BD by those names). A load whose bytes fall inside
+   the bytes of a block already kept goes into it; any other is a block of its own and replaces the blocks it
+   overlaps (their bytes were written over on the PS2). Blocks live outside the emulated RAM window (dw2_big_alloc) and are reused in place. */
+typedef struct { unsigned int name, len, cap; unsigned char *data; } snd_block;
+#define SND_BLOCKS 48
+static snd_block hd_blocks[SND_BLOCKS], bd_blocks[SND_BLOCKS];
 void *dw2_big_alloc(unsigned int size);
 __attribute__((constructor(120))) static void audio_memory(void)
 {
     bgm_p = dw2_big_alloc(sizeof *bgm_p);
-    iop_ram = dw2_big_alloc(IOP_SIZE);
-    spu_ram = dw2_big_alloc(SPU_SIZE);
+}
+
+/* a free entry with memory for n bytes (its old memory reused when big enough); -1 if none */
+static int block_free(snd_block *t, unsigned int n)
+{
+    int k;
+    for (k = 0; k < SND_BLOCKS; k++)
+        if (!t[k].len && t[k].data && t[k].cap >= n)
+            return k;
+    for (k = 0; k < SND_BLOCKS; k++)
+        if (!t[k].len && !t[k].data) {
+            t[k].cap = n < 0x10000u ? 0x10000u : (n + 0xffffu) & ~0xffffu;
+            t[k].data = dw2_big_alloc(t[k].cap);
+            return k;
+        }
+    return -1;
+}
+
+/* the block a load of n bytes named `name` goes into, and where in it; 0 if none can be had. Loads are kept as
+   sound memory keeps them: a load inside a block is written into it; one that overlaps blocks makes one block of
+   their union, their bytes outside the load kept */
+static unsigned char *block_load(snd_block *t, unsigned int name, unsigned int n)
+{
+    unsigned int lo = name, hi = name + n;
+    int k, d, any = 0;
+    for (k = 0; k < SND_BLOCKS; k++)            /* inside a block kept (a part of it loaded again) */
+        if (t[k].len && name >= t[k].name && name - t[k].name + n <= t[k].len)
+            return t[k].data + (name - t[k].name);
+    for (k = 0; k < SND_BLOCKS; k++)            /* the union of the blocks it overlaps */
+        if (t[k].len && name < t[k].name + t[k].len && t[k].name < name + n) {
+            if (t[k].name < lo) lo = t[k].name;
+            if (t[k].name + t[k].len > hi) hi = t[k].name + t[k].len;
+            any = 1;
+        }
+    if ((d = block_free(t, hi - lo)) < 0)
+        return 0;
+    if (any) {
+        __builtin_memset(t[d].data, 0, hi - lo);
+        for (k = 0; k < SND_BLOCKS; k++)
+            if (k != d && t[k].len && t[k].name < hi && lo < t[k].name + t[k].len) {
+                __builtin_memcpy(t[d].data + (t[k].name - lo), t[k].data, t[k].len);
+                t[k].len = 0;
+            }
+    }
+    t[d].name = lo;
+    t[d].len = hi - lo;
+    return t[d].data + (name - lo);
+}
+
+/* the block holding the byte named `name`, and where in it; 0 if none */
+static const snd_block *block_at(const snd_block *t, unsigned int name, unsigned int *at)
+{
+    int k;
+    for (k = 0; k < SND_BLOCKS; k++)
+        if (t[k].len && name >= t[k].name && name - t[k].name < t[k].len) {
+            *at = name - t[k].name;
+            return &t[k];
+        }
+    return 0;
 }
 
 typedef struct { unsigned int hd, bd; int volume, voices; int program, pvol, ppan; int loaded; int master; } snd_port;
@@ -325,7 +385,8 @@ typedef struct {
     int last;                             /* the block being played is the sample's last: nothing after it */
     int rr, rexp;                         /* the envelope's release: its rate (0 to 31) and whether exponential */
     unsigned int rwait;
-    unsigned int addr, loop_addr, pos;    /* SPU byte address of the current block; 16.16 position in it */
+    const snd_block *bd, *loop_bd;        /* the BD the current block is in, and the one the loop point is in */
+    unsigned int addr, loop_addr, pos;    /* the current ADPCM block's byte offset in it; 16.16 position in it */
     unsigned int step;                    /* 16.16 samples per output sample */
     adpcm st;
     short pcm[28 + 1];
@@ -341,20 +402,15 @@ static unsigned int voice_age;
 static unsigned int rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
 static unsigned int rd32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned int)p[3] << 24; }
 
-static const unsigned char *iop_at(unsigned int a)
+/* an HD chunk by Head's slot (0 Prog, 1 Sset, 2 Smpl, 3 Vagi), and entry k of it; the HD at `at` in block b */
+static const unsigned char *hd_entry(const snd_block *b, unsigned int at, int slot, unsigned int k)
 {
-    return a >= IOP_BASE && a - IOP_BASE < IOP_SIZE ? iop_ram + (a - IOP_BASE) : 0;
-}
-
-/* an HD chunk by Head's slot (0 Prog, 1 Sset, 2 Smpl, 3 Vagi), and entry k of it */
-static const unsigned char *hd_entry(const unsigned char *hd, int slot, unsigned int k)
-{
-    unsigned int off, max;
-    const unsigned char *c;
-    if (!hd || rd32(hd + 0x10 + 4) != 0x48656164u)   /* "daeH" read as little-endian "Head" */
+    unsigned int off, max, len = b ? b->len - at : 0;
+    const unsigned char *c, *hd = b ? b->data + at : 0;
+    if (!hd || len < 0x40 || rd32(hd + 0x10 + 4) != 0x48656164u)   /* "daeH" read as little-endian "Head" */
         return 0;
     off = rd32(hd + 0x10 + 0x14 + slot * 4);
-    if (off == 0xffffffffu || off >= IOP_SIZE)
+    if (off == 0xffffffffu || off + 16 > len)
         return 0;
     c = hd + off;
     max = rd32(c + 12);
@@ -395,11 +451,13 @@ static void voice_gain(snd_voice *v)
 static void start_note(int port, int program, int note, int velocity, int vol, int pan, int tag)
 {
     snd_port *p = &ports[port & 15];
-    const unsigned char *hd = iop_at(p->hd), *prog, *split = 0, *sset, *smpl, *vagi;
+    unsigned int hd_at = 0, bd_at = 0;
+    const snd_block *hd = block_at(hd_blocks, p->hd, &hd_at), *bd = block_at(bd_blocks, p->bd, &bd_at);
+    const unsigned char *prog, *split = 0, *sset, *smpl, *vagi;
     unsigned int i, n, best = 0, count = 0;
     snd_voice *v = 0;
     int base, rate, svol, span, semis;
-    if (!p->loaded || !(prog = hd_entry(hd, 0, (unsigned int)program)))
+    if (!p->loaded || !bd || !(prog = hd_entry(hd, hd_at, 0, (unsigned int)program)))
         return;
     n = prog[4];
     for (i = 0; i < n; i++) {
@@ -408,15 +466,15 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
     }
     if (!split)
         split = prog + rd32(prog);
-    if (!(sset = hd_entry(hd, 1, rd16(split))))
+    if (!(sset = hd_entry(hd, hd_at, 1, rd16(split))))
         return;
     smpl = 0;
     for (i = 0; i < sset[3] && !smpl; i++)
         if (velocity >= sset[1] && velocity <= sset[2])
-            smpl = hd_entry(hd, 2, rd16(sset + 4 + i * 2));
-    if (!smpl && !(smpl = hd_entry(hd, 2, rd16(sset + 4))))
+            smpl = hd_entry(hd, hd_at, 2, rd16(sset + 4 + i * 2));
+    if (!smpl && !(smpl = hd_entry(hd, hd_at, 2, rd16(sset + 4))))
         return;
-    if (!(vagi = hd_entry(hd, 3, rd16(smpl))))
+    if (!(vagi = hd_entry(hd, hd_at, 3, rd16(smpl))))
         return;
     base = smpl[11];
     rate = (int)rd16(vagi + 4);
@@ -461,7 +519,8 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
     v->rr = (int)(rd16(smpl + 20) & 31);
     v->rexp = (int)(rd16(smpl + 20) >> 5 & 1);
     v->rwait = 0;
-    v->addr = p->bd + rd32(vagi);
+    v->bd = v->loop_bd = bd;
+    v->addr = bd_at + rd32(vagi);
     v->loop_addr = v->addr;
     v->pos = 28u << 16;                   /* decode the first block before the first sample */
     v->st.h1 = v->st.h2 = 0;
@@ -630,14 +689,26 @@ static void mix_voices(int *out, int *wet, int frames)
                 if (v->last) { v->active = 0; break; }
                 v->pcm[0] = v->pcm[27];
                 v->addr += 16;
-                if (v->addr + 16 > SPU_SIZE) { v->active = 0; break; }
-                b = spu_ram + v->addr;
-                if (b[1] & 4)
+                if (v->addr + 16 > v->bd->len) {
+                    /* past the BD's end: sound memory went on into whatever was loaded after it (the BD loaded
+                       next to it, as the game packs them) */
+                    unsigned int at;
+                    const snd_block *next = block_at(bd_blocks, v->bd->name + v->bd->len, &at);
+                    if (!next || at || v->addr - v->bd->len + 16 > next->len) { v->active = 0; break; }
+                    v->addr -= v->bd->len;
+                    v->bd = next;
+                }
+                b = v->bd->data + v->addr;
+                if (b[1] & 4) {
                     v->loop_addr = v->addr;
+                    v->loop_bd = v->bd;
+                }
                 decode_block(b, &v->st, v->pcm + 1);
                 if (b[1] & 1) {           /* end of the sample: loop, or stop after this block */
-                    if (b[1] & 2)
+                    if (b[1] & 2) {
                         v->addr = v->loop_addr - 16;
+                        v->bd = v->loop_bd;
+                    }
                     else
                         v->last = 1;
                 }
@@ -865,10 +936,12 @@ static int bank_read(unsigned int base, unsigned int sector, unsigned int count,
 int kesSndLoadToMem(int wait, unsigned int flags, unsigned int base, int sector, unsigned int iop, int count)
 {
     (void)wait;
-    if ((flags & 3) || iop < IOP_BASE || iop - IOP_BASE + (unsigned int)count * 2048 > IOP_SIZE)
+    unsigned char *to;
+    if ((flags & 3) || count <= 0 || count > 512)
         return 0;
     drain();
-    bank_read(base, (unsigned int)sector, (unsigned int)count, iop_ram + (iop - IOP_BASE));
+    if ((to = block_load(hd_blocks, iop, (unsigned int)count * 2048)) != 0)
+        bank_read(base, (unsigned int)sector, (unsigned int)count, to);
     return 0;
 }
 
@@ -878,15 +951,18 @@ int kesSndLoadVoice(int wait, unsigned int flags, unsigned int base, int sector,
     static unsigned char tmp[2048];
     unsigned int done = 0, n = (unsigned int)bytes;
     (void)wait;
-    if ((flags & 3) || spu + n > SPU_SIZE)
+    unsigned char *to;
+    if ((flags & 3) || n > (2u << 20))
         return 0;
     drain();
+    if (!(to = block_load(bd_blocks, spu, n)))
+        return 0;
     while (done < n) {
         unsigned int k = n - done > 2048 ? 2048 : n - done, j;
         if (bank_read(base, (unsigned int)sector + done / 2048, 1, tmp))
             break;
         for (j = 0; j < k; j++)
-            spu_ram[spu + done + j] = tmp[j];
+            to[done + j] = tmp[j];
         done += k;
     }
     return 0;
@@ -902,7 +978,10 @@ int kesSndHSynLoad(int wait, int port, unsigned int bd, unsigned int hd, int c, 
     p->hd = hd;
     p->volume = volume & 0xff;
     p->voices = nvoices & 0xff;
-    p->loaded = iop_at(hd) != 0;
+    {
+        unsigned int at;
+        p->loaded = block_at(hd_blocks, hd, &at) != 0;
+    }
     return 0;
 }
 
@@ -1079,7 +1158,7 @@ void dw2_audio_tick(void)
     if (wav_fd == -2) {
         const char *p = getenv("DW2_WAV");
         wav_fd = -1;
-        if (p && !(dw2_host && dw2_host->audio_start)) {
+        if (p) {                         /* (DW2_WAV keeps the host from playing it: koeiAdsInit) */
             static const unsigned char hdr[44] = {
                 'R', 'I', 'F', 'F', 0xff, 0xff, 0xff, 0x7f, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0,
                 1, 0, 2, 0, 0x80, 0xbb, 0, 0, 0x00, 0xee, 0x02, 0, 4, 0, 16, 0,
@@ -1102,7 +1181,7 @@ int koeiAdsInit(int arg)
 {
     static int started;
     (void)arg;
-    if (!started && dw2_host && dw2_host->version >= 2 && dw2_host->audio_start) {
+    if (!started && dw2_host && dw2_host->version >= 2 && dw2_host->audio_start && !getenv("DW2_WAV")) {
         started = 1;
         output_on = 1;
         dw2_host->audio_start(OUT_RATE, dw2_audio_render);

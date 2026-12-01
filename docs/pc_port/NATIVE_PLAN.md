@@ -89,6 +89,18 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   on the divide's I/D bits included). `DW2_NATIVE=vu0`; `DW2_VU0CHECK=1` runs each call both ways and compares the
   whole state: 3.7 million calls in a Free Mode run, none differ. Left in Step 7: the inline primitives of
   `ee_macros_pc.h` (still replayed on the VU0 register file) and the register file itself.
+* **Step 8, the sound memory images gone (2026-12-01).** `audio.c` keeps each HD and BD the game loads as a
+  block of its own, named by the handle the game gave it (the IOP or SPU address it allocated, used only as a
+  name); a load inside a block is written into it, one that overlaps blocks makes one block of their union (their
+  other bytes kept, as sound memory kept them), lookups find the block holding an address, and a voice that plays
+  past its bank's end goes on into the bank loaded next to it. `iop_ram` and `spu_ram` no longer exist.
+  `DW2_WAV=file` now keeps the host from playing, so a headless run writes the sound in step with the vertical
+  blank: a lockstep Free Mode run's 12.5 million samples are identical to the build with the images (two runs of
+  that build are identical too). Left in Step 8: decoding to PCM at load, the bank handles in `045_msnd`, the
+  fixed set-up instead of register batches, `sceSifAllocIopHeap`.
+* **Five releases (2026-12-01).** The check modes on the EU disc's assets: the briefing map draws through the
+  native path; the US-timed pad script stops at the briefing in the PAL and Japanese releases, so their battles
+  still need a pad script of their own for the exit tests.
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows
