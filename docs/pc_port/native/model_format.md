@@ -79,7 +79,11 @@ too, comparing every kick word for word: 600,000 batches with no difference (202
 Mode battle). Pictures with `DW2_NATIVE=models` against the packet path: identical (19 battle frames,
 DW2_LOCKSTEP, tools/pc_port/shot_compare.py).
 
-A model that the vector unit should still draw: outside `disp_unit` (the option screen's model, the
-item result screen), in a frame whose stage set-up was not seen (the fog register is then another
-program's), or whose blocks are another shape. A model whose arithmetic leaves the finite range at its
-MARK goes to the vector unit there and then.
+A model that the vector unit should still draw: one whose blocks are another shape. A model whose
+arithmetic leaves the finite range at its MARK goes to the vector unit there and then. Outside
+`disp_unit` (the option screen's model, the item result screen) and in frames without a stage set-up,
+the fog constants are read from the register at the MARK.
+
+`InitDrawVU1`'s INITIALIZE is done in C too when the stream starts it (port/src/native_stage.c,
+`initialize`): the depth range into vf01.w and qw 383.w, vf29 255, qw 0-11 into vf04-15, I 255,
+stopping at INIT_POLY. MPG_Start's DRAW_ARROW (the arrows) is in the same file.
