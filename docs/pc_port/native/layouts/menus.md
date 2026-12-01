@@ -96,6 +96,15 @@ textured quad, shown while `animation[j].active`), the animations, and (US/EU) t
 the ending movie by `movie_endingfunc` (frame-locked: ticks 260..2100). `KLVifTrans` (`klp`): the Koei logo
 screen: logo (10 qw), two tiles (9 qw), the back (10 qw).
 
+## Others
+
+- `GOVER_Draw(color)` (`080_gameover`, legacy A53): `GOver_Pkt[2]` (224 bytes: VIF qw + one sprite); writes the
+  sprite's RGBAQ at +176 = grey `color`, alpha 0x80; 14 qw: "the GAME OVER picture at brightness c".
+- `InpYNVifTrans(frame)` (`051_inpyn`): the yes/no question box of the memory card and stage-clear screens.
+- `SetAimingTarget` (legacy E243, from `disp_unit`): the bow's aiming marker, one reference a frame.
+
+These last two were not read in detail (no traffic in the measured runs).
+
 ## Step 6
 
 These screens are retained layouts: each packet set is built once at the screen's start (`*_init`) and a few

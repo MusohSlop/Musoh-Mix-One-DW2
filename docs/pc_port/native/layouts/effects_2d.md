@@ -97,6 +97,18 @@ with `sceVu0RotTransPers` into its XYZF quadword; fog in `.w` << 4; a point near
 vertices, faded by fog, not drawn when the camera is too close". `DispShadow2`: the same for the other shadow
 kind.
 
+## Weapon trails in battle: `DrawLocus` (`033_locus`; body in a legacy slot-B artifact)
+
+`Locus` (inside each unit slot's `MdlSide.locus`, two per unit: [unit_slot.md](unit_slot.md) +0x3b0 and +0x1270):
+`points[2][3][8]` (key points), `coeff[2][3][4]` at 0xc0 (per edge and coordinate, the cubic's four coefficients),
+`packet[2]` at 0x120 (per frame, 108 qw: 6 header quadwords (VIF, GIF tags and the trail's drawing state;
+`include/033_locus.h` has another view named `Locus`, of the trace data, which this is not) and 102 data quadwords: 17 steps x 2 edges x 3 qw,
+the last of each the vertex `sceVu0RotTransPers` writes), `count`. Per frame, when `count`: t = i / 16 for i =
+0..16, each edge's point = c0 t^3 + c1 t^2 + c2 t + c3 per coordinate, projected through `GsWSMATRIX` into the
+frame's copy, and the copy referenced (108 qw). Intent: "a ribbon of 17 x 2 vertices following the blade's last
+motion". The census counts it under the unit slots' heap addresses (`gDData`'s block: 0x1bd8000 and on in the
+Free Mode run).
+
 ## Step 6
 
 A sheet becomes one `r_draw` of a 4-vertex strip with the material (blend m, test, dither matrix, filter, clamp
