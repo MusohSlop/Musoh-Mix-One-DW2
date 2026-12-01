@@ -110,9 +110,12 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   (`/tmp/lin/dw2-us`), not on the PC image. Item 2 for the four game sites: `include/ee_float.h` says the EE's
   rules in C (`EE_NUMBER`: an all-ones exponent compares as the largest value of its sign, as in
   CollisionDetectCobjUnit where end's y can hold an integer; `EE_SQRTF`: the root of the magnitude;
-  `EE_FADD`: a sum past the finite range saturates), the plain operations on the PS2. A Free Mode run now traps
-  nowhere, with the tick digest unchanged. Still to do: the port's own `sceVu0DropShadowMatrix` and the VU0
-  macro replay (they go with Step 7), long battles and the other releases.
+  `EE_FADD`: a sum past the finite range saturates; `EE_FDIV`: by zero the largest value with the quotient's
+  sign), each giving exactly what the trap handler gave (its square root of a negative number is Newton's method
+  in double, kept), the plain operations on the PS2. The port's `vu0lib.c` computes in double and clamps instead
+  of overflowing (`sceVu0DropShadowMatrix`). A Free Mode run and the opening now trap nowhere, the tick digest
+  unchanged. Still to do: the VU0 macro replay (it goes with Step 7), long battles and the other releases, then
+  item 3 (mask the exceptions, delete `eefpu.c` and `nanstep.c`).
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows

@@ -35,19 +35,29 @@ static float vclamp(float f)
     if (f < -VU_MAX) return -VU_MAX;
     return f;
 }
+/* a result computed in double, as a float: clamped to the finite range (never the overflow the float operation
+   would trap on: port/src/eefpu.c, native plan Step 10.1), else rounded as the thread rounds (toward zero: the same
+   float as the float operation, whose exact result the double holds or truncates) */
+static float vfin(double r)
+{
+    if (r != r) return VU_MAX;
+    if (r > VU_MAX) return VU_MAX;
+    if (r < -VU_MAX) return -VU_MAX;
+    return (float)r;
+}
 static float vdiv(float a, float b)
 {
     if (b == 0.0f) {
         int neg = (a < 0.0f) != (*(unsigned int *)&b >> 31);
         return neg ? -VU_MAX : VU_MAX;
     }
-    return vclamp(a / b);
+    return vfin((double)a / (double)b);
 }
 static float vsqrt(float x) { return sqrtf(x < 0.0f ? -x : x); }
 static float vin(float f) { return vclamp(f); }
-#define VM(a, b) vclamp(vin(a) * vin(b))
-#define VA(a, b) vclamp(vin(a) + vin(b))
-#define VS(a, b) vclamp(vin(a) - vin(b))
+#define VM(a, b) vfin((double)vin(a) * (double)vin(b))
+#define VA(a, b) vfin((double)vin(a) + (double)vin(b))
+#define VS(a, b) vfin((double)vin(a) - (double)vin(b))
 
 static int ftoi(float f, float scale)
 {
@@ -405,19 +415,19 @@ void sceVu0DropShadowMatrix(vec *m, float *lp, float a, float b, float c, int mo
     } else {
         float ax = a * x, by = b * y, cz = c * z, d = (ax + by) + cz, f = vdiv(-1.0f, d);
         m[0][3] = 0.0f; m[1][3] = 0.0f; m[2][3] = 0.0f;
-        m[3][3] = f * -d;
-        m[0][0] = f * (ax - d);
-        m[1][0] = f * (b * x);
-        m[2][0] = f * (c * x);
-        m[3][0] = f * -x;
-        m[0][1] = f * (a * y);
-        m[1][1] = f * (by - d);
-        m[2][1] = f * (c * y);
-        m[3][1] = f * -y;
-        m[0][2] = f * (a * z);
-        m[1][2] = f * (b * z);
-        m[2][2] = f * (cz - d);
-        m[3][2] = f * -z;
+        m[3][3] = VM(f, -d);                /* (f is the largest value when d is 0) */
+        m[0][0] = VM(f, ax - d);
+        m[1][0] = VM(f, b * x);
+        m[2][0] = VM(f, c * x);
+        m[3][0] = VM(f, -x);
+        m[0][1] = VM(f, a * y);
+        m[1][1] = VM(f, by - d);
+        m[2][1] = VM(f, c * y);
+        m[3][1] = VM(f, -y);
+        m[0][2] = VM(f, a * z);
+        m[1][2] = VM(f, b * z);
+        m[2][2] = VM(f, cz - d);
+        m[3][2] = VM(f, -z);
     }
 }
 
