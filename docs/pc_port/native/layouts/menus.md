@@ -18,7 +18,17 @@ patches a packet the other frame's chain references.
 textured, blended, UV, context 2), then 4 x (RGBAQ, UV, XYZ2). Intent: "letter c of the menu font at (x, y), size `OFontSize[font]`, palette n,
 colour per corner". Referenced 9 qw at a time; a word is `N` consecutive packets.
 
-## Title: `TITLE_LoadDraw`
+## Title: `TITLE_BgDraw`, `TITLE_StartDraw`, `TITLE_FadeDraw` (legacy A54, A22), `TITLE_LoadDraw`
+
+Set up by `TITLE_Init` (two frame copies each, `GSPRM_Init*`): `TitleBgPkt[2]` (224 bytes: VIF qw + one sprite, the
+title picture `TitleBgTex0`, z 1, dither on), `TitleStartPkt[2]` (224: "PRESS START", `TitleStartTex0`, z 0x8000,
+ALPHA 0x44: blended), `TitleFadePkt[2]` (192: VIF qw + a `GsprmTilePacket` over the picture, z 0xffff, blended).
+Per frame the legacy draw functions write one RGBAQ by raw offset and reference the packet: `TITLE_BgDraw`
+`+176` (= 0x10 + 0xa0, the sprite's RGBAQ) = grey `TitleBgColor`, alpha 0x80 (14 qw); `TITLE_StartDraw` `+176` =
+alpha `TitleStartAlpha` (the blink; only while `TitleStartDisp`); `TITLE_FadeDraw` `+168` (= 0x10 + 0x98, the tile's
+RGBAQ) = grey `TitleFadeColor`, alpha `TitleFadeAlpha` (12 qw; only while the alpha is above 0). Intent: "the
+title picture at brightness c; PRESS START at alpha a; a grey veil of alpha f over it".
+
 
 `TitleLoadPkt[2][TITLE_LOAD_QWC * 16]`: a header of 11 qw (176 bytes) then `TITLE_LOAD_GLYPHS` glyphs of 13 qw
 (208 bytes; the code steps a `u64 *` by 26) whose first u64 is the RGBAQ; each glyph's colour sweeps (a white-
