@@ -13,7 +13,7 @@ void dw2_render_enqueue(const void *qw, unsigned int count);    /* gs.c */
 void *dw2_big_alloc(unsigned int size);
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3, RC_PIXELS = 4 };
 #define MQ ((sizeof(r_material) + 15) / 16)
 #define CHUNK 16384                                 /* vertices in one command */
 
@@ -136,6 +136,7 @@ static r_vertex *nvs[2];                            /* (the stream thread's, the
 static int recording(void);
 
 void r_state_word(int reg, unsigned long long value);
+void r_state_pixels(const unsigned int *qw, unsigned int n);
 static int gif_scan(const u32 *q, u32 n, int play)
 {
     r_vertex *nv;
@@ -155,8 +156,15 @@ static int gif_scan(const u32 *q, u32 n, int play)
         u32 nloop = (u32)(lo & 0x7fff), flg = (u32)(lo >> 58 & 3), nreg = (u32)(lo >> 60 & 15), j, r;
         if (!nreg) nreg = 16;
         i++;
-        if (flg >= 2)
-            return 0;                               /* (pictures: they stay transfers for now) */
+        if (flg >= 2) {                             /* pixels for the transfer the state words set up */
+            if (i + nloop > n)
+                return 0;
+            FLUSH();
+            if (play)
+                r_state_pixels(q + i * 4, nloop);
+            i += nloop;
+            continue;
+        }
         FLUSH();
         if (lo >> 46 & 1)
             r_material_word(&m, 0, lo >> 47 & 0x7ff);
@@ -380,6 +388,25 @@ void r_state_word(int reg, unsigned long long value)
 {
     u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_WORD, (u32)reg, (u32)value, (u32)(value >> 32) };
     put(q, 2);
+}
+
+/* the pixels of a transfer the state words set up (r_state_word), n quadwords: the packet period's textures (Step 5
+   makes them r_texture_create) */
+void r_state_pixels(const unsigned int *qw, unsigned int n)
+{
+    static u32 *buf[2];
+    int k = recording();
+    while (n) {
+        u32 c = n < 4096 ? n : 4096;
+        if (!buf[k])
+            buf[k] = dw2_big_alloc((4096 + 1) * 16);
+        buf[k][0] = 0; buf[k][1] = 1 + c; buf[k][2] = RENDER_MARK; buf[k][3] = 0;
+        buf[k][4] = RC_PIXELS; buf[k][5] = c; buf[k][6] = 0; buf[k][7] = 0;
+        __builtin_memcpy(buf[k] + 8, qw, c * 16);
+        put(buf[k], 2 + c);
+        qw += c * 4;
+        n -= c;
+    }
 }
 
 void r_object(unsigned int id, unsigned int size)
