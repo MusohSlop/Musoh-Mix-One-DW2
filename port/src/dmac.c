@@ -105,6 +105,8 @@ static const void *addr(unsigned int a)
 unsigned int dw2_census_src;
 int dw2_census_on = -1;
 static unsigned int dma_sender[10];     /* DW2_GSCENSUS=sender: the game code that called sceDmaSend, per channel */
+static unsigned int dma_tick[10];       /* (sceDmaSend: DW2_TICKSHOTS) */
+void dw2_gs_tick(unsigned int tick);
 static void deliver(int ch, unsigned int madr, unsigned int qwc)
 {
     static unsigned int marked;
@@ -302,6 +304,10 @@ static void *dmac_thread(void *arg)
         if (next >= 0) {
             unsigned int b = base[next], chcr = DW2_REG32(b + CHCR);
             trace_start(next, chcr);
+            if (dma_tick[next]) {
+                dw2_gs_tick(dma_tick[next] - 1);
+                dma_tick[next] = 0;
+            }
             {
                 long long t0 = dw2_now_us();
                 if (((chcr >> 2) & 3) == 1)
@@ -385,6 +391,13 @@ void sceDmaSend(void *chan, void *tag)
                 dma_sender[ch] = (unsigned int)__builtin_return_address(0);
     }
     dw2_dma_wait(b);                       /* a send never overwrites a transfer in progress */
+    {   /* the lockstep tick it was sent at, which the GS thread learns from the queue when the transfer starts */
+        unsigned int dw2_script_clock(void);
+        int ch;
+        for (ch = 0; ch < 10; ch++)
+            if (base[ch] == b)
+                dma_tick[ch] = dw2_script_clock() + 1;
+    }
     dw2_dma_order(b);
     DW2_REG32(b + QWC) = 0;
     DW2_REG32(b + TADR) = (unsigned int)tag & 0x8fffffffu;

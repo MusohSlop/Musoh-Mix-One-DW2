@@ -397,19 +397,10 @@ static u64 clut_hash(u64 t0)
     }
     return 0;
 }
-/* Per-thread state (the GS thread and each raster thread): the current primitive's decoded texture (or 0), the
-   rows the thread draws (8-row strips with (y / 8) % band_n == band_k; band_n 0 or 1 draws all), and further
-   down the decoded pixel state P. It lives in the thread block (dw2_host.h), not in ELF thread-local storage,
-   which a Windows host cannot provide. */
-struct gs_thread_head { const u32 *tc_cur; int tc_w, tc_h, band_k, band_n; unsigned int spins; };
-#define GST_HEAD ((struct gs_thread_head *)DW2_THREAD_BLOCK())
-#define tc_cur (GST_HEAD->tc_cur)
-#define tc_w (GST_HEAD->tc_w)
-#define tc_h (GST_HEAD->tc_h)
-#define band_k (GST_HEAD->band_k)
-#define band_n (GST_HEAD->band_n)
-#define ROW_MINE(y) (band_n <= 1 || (((y) >> 3) % band_n) == band_k)
 static u32 tex_fetch_raw(u64 tex0, int x, int y);
+unsigned int dw2_px[6];               /* (the frame log's pixel counts: the software renderer's, gone) */
+static int nofog, noz, notex;          /* DW2_NOFOG, DW2_NOZ, DW2_NOTEX: without fog, depth test, textures (debug) */
+static void gs_sync(void) {}          /* (there are no raster threads to wait for) */
 
 /* Areas of GS memory drawn to or copied into recently, in blocks [lo, hi): a texture inside one is read live (it
    changes while cached copies would not). An area is the buffer width times the rows written, rounded to pages,
@@ -453,88 +444,6 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
    an interlaced picture (frame_out's deinterlacing) */
 static u8 fb_half[512];
 
-static void tc_note_target(const ctx *c)
-{
-    u32 lo = bits(c->frame, 0, 9) * 32;
-    fb_half[bits(c->frame, 0, 9)] = (bits(c->xyoffset, 32, 16) & 15) >= 8;
-    tc_note_area(lo, lo + area_blocks(bits(c->frame, 16, 6), (int)bits(c->frame, 24, 6), bits(c->scissor, 48, 11) + 1));
-}
-
-static int tc_live(u32 tbp, u32 tbw, int psm, u32 th)
-{
-    u32 hi = tbp + area_blocks(tbw, psm, th);
-    int i;
-    for (i = 0; i < 8; i++)
-        if (tc_area[i].hi && tc_frame - tc_area[i].frame <= 2 && tbp < tc_area[i].hi && hi > tc_area[i].lo)
-            return 1;
-    return 0;
-}
-
-static void tc_prepare(ctx *c, u64 attr)
-{
-    u64 t0 = c->tex0, key, ch;
-    u32 tbp = bits(t0, 0, 14), i;
-    int w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), x, y;
-    tcent *e;
-    tc_cur = 0;
-    if (!bits(attr, 4, 1) || w > 1024 || h > 1024)
-        return;
-    if (tc_live(tbp, bits(t0, 14, 6), (int)bits(t0, 20, 6), (u32)h)) {
-        tc_stats[3]++;
-        return;                              /* drawn to: read live */
-    }
-    key = t0 & ~(7ull << 61);                /* CLD does not change the texels */
-    ch = clut_hash(t0);
-    if (ch)
-        key &= ~(0x7fffffull << 37);         /* paletted: the CLUT's contents (ch) count, not where it came from */
-    e = tc_last;
-    if (e && e->gen == tc_gen && e->tex0 == key && e->texa == gs.texa && e->chash == ch) {
-        tc_cur = e->pix;
-        tc_w = e->w;
-        tc_h = e->h;
-        return;
-    }
-    for (i = 0; i < TC_N; i++) {
-        e = &tcache[i];
-        if (e->gen == tc_gen && e->tex0 == key && e->texa == gs.texa && e->chash == ch) {
-            tc_cur = e->pix;
-            tc_w = e->w;
-            tc_h = e->h;
-            tc_last = e;
-            return;
-        }
-    }
-    gs_sync();                               /* decoding reads GS memory the threads may still be drawing */
-    e = &tcache[tc_next];
-    tc_next = (tc_next + 1) % TC_N;
-    if (e->cap < (u32)(w * h)) {
-        e->pix = dw2_big_alloc((u32)(w * h) * 4);
-        e->cap = (u32)(w * h);
-    }
-    for (y = 0; y < h; y++)
-        for (x = 0; x < w; x++)
-            e->pix[y * w + x] = tex_fetch_raw(t0, x, y);
-    e->tex0 = key;
-    e->texa = gs.texa;
-    e->chash = ch;
-    e->gen = tc_gen;
-    tc_stats[0]++;
-    tc_stats[1] += (u32)(w * h);
-    tc_last = e;
-    e->w = w;
-    e->h = h;
-    tc_cur = e->pix;
-    tc_w = w;
-    tc_h = h;
-}
-
-static u32 tex_fetch(u64 tex0, int x, int y)
-{
-    if (tc_cur && (unsigned)x < (unsigned)tc_w && (unsigned)y < (unsigned)tc_h)
-        return tc_cur[y * tc_w + x];
-    return tex_fetch_raw(tex0, x, y);
-}
-
 static u32 tex_fetch_raw(u64 tex0, int x, int y)
 {
     u32 tbp = bits(tex0, 0, 14), tbw = bits(tex0, 14, 6), psm = bits(tex0, 20, 6), v;
@@ -547,505 +456,6 @@ static u32 tex_fetch_raw(u64 tex0, int x, int y)
     default: v = gs.clut[(bits(tex0, 56, 5) & 15) * 16 + (v & 15)]; break;
     }
     return gs.clut16 ? c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8)) : v;
-}
-
-static int wrap(int c, int size, int mode, int minv, int maxv)
-{
-    switch (mode) {
-    case 0: return c & (size - 1);                                  /* REPEAT */
-    case 1: return c < 0 ? 0 : c >= size ? size - 1 : c;            /* CLAMP */
-    case 2: return c < minv ? minv : c > maxv ? maxv : c;           /* REGION_CLAMP */
-    default: return (c & minv) | maxv;                              /* REGION_REPEAT */
-    }
-}
-
-static u32 tex_sample(ctx *c, float u, float v)
-{
-    u64 t0 = c->tex0;
-    int tw = 1 << bits(t0, 26, 4), th = 1 << bits(t0, 30, 4);
-    int wms = bits(c->clamp, 0, 2), wmt = bits(c->clamp, 2, 2);
-    int minu = bits(c->clamp, 4, 10), maxu = bits(c->clamp, 14, 10), minv = bits(c->clamp, 24, 10), maxv = bits(c->clamp, 34, 10);
-    int linear = bits(c->tex1, 5, 1);
-    if (!linear) {
-        int x = wrap(ifloor(u), tw, wms, minu, maxu), y = wrap(ifloor(v), th, wmt, minv, maxv);
-        return tex_fetch(t0, x, y);
-    } else {
-        float fu = u - 0.5f, fv = v - 0.5f;
-        int x0 = ifloor(fu), y0 = ifloor(fv);
-        u32 a = (u32)((fu - x0) * 256), b = (u32)((fv - y0) * 256), out = 0, k;
-        u32 p00 = tex_fetch(t0, wrap(x0, tw, wms, minu, maxu), wrap(y0, th, wmt, minv, maxv));
-        u32 p10 = tex_fetch(t0, wrap(x0 + 1, tw, wms, minu, maxu), wrap(y0, th, wmt, minv, maxv));
-        u32 p01 = tex_fetch(t0, wrap(x0, tw, wms, minu, maxu), wrap(y0 + 1, th, wmt, minv, maxv));
-        u32 p11 = tex_fetch(t0, wrap(x0 + 1, tw, wms, minu, maxu), wrap(y0 + 1, th, wmt, minv, maxv));
-        for (k = 0; k < 32; k += 8) {
-            u32 c00 = (p00 >> k) & 255, c10 = (p10 >> k) & 255, c01 = (p01 >> k) & 255, c11 = (p11 >> k) & 255;
-            u32 top = c00 * (256 - a) + c10 * a, bot = c01 * (256 - a) + c11 * a;
-            out |= (((top * (256 - b) + bot * b) >> 16) & 255) << k;
-        }
-        return out;
-    }
-}
-
-/* ---------------------------------------------------------------- pixel pipeline */
-
-static int clampc(int v, int wrapmode) { return wrapmode ? (v & 255) : (v < 0 ? 0 : v > 255 ? 255 : v); }
-
-/* draw one pixel of colour rgba (R in bits 0-7) and depth z at (x, y) in window coordinates */
-/* ---------------------------------------------------------------- framebuffer and depth surfaces
-
-   The GS swizzles are separable: a pixel's address within a buffer is f(x) + g(y) (pages, blocks and columns
-   interleave the bits of x and y). A surface keeps both tables for one (base, width, format), so the pixel
-   pipeline addresses the framebuffer and depth buffer with one addition. Built on first use and checked. */
-typedef struct surf { u32 key; int ok, is16; u32 x[2048], y[2048]; } surf;
-static surf *surfs;                   /* a few cached surfaces (6): games alternate framebuffers within a frame */
-static int surf_next;
-
-static u32 surf_addr(int psm, u32 bp, u32 bw, u32 x, u32 y)
-{
-    if (psm == PSMCT16 || psm == PSMCT16S || psm == PSMZ16 || psm == PSMZ16S)
-        return addr16(bp, bw, x, y, block16_for(psm));
-    return addr32(bp, bw, x, y, psm == PSMZ32 || psm == PSMZ24);
-}
-
-static surf *get_surf(int psm, u32 bp, u32 bw)
-{
-    u32 key = (u32)psm << 24 | bw << 16 | bp, i;
-    surf *sf;
-    if (!surfs)
-        surfs = dw2_big_alloc(6 * sizeof(surf));
-    for (i = 0; i < 6; i++)
-        if (surfs[i].key == key)
-            return &surfs[i];
-    sf = &surfs[surf_next];
-    surf_next = (surf_next + 1) % 6;
-    sf->key = key;
-    sf->is16 = psm == PSMCT16 || psm == PSMCT16S || psm == PSMZ16 || psm == PSMZ16S;
-    for (i = 0; i < 2048; i++) {
-        sf->x[i] = surf_addr(psm, 0, bw, i, 0) - surf_addr(psm, 0, bw, 0, 0);   /* relative to (0, 0) */
-        sf->y[i] = surf_addr(psm, bp, bw, 0, i);
-    }
-    sf->ok = 1;
-    for (i = 0; i < 2048 && sf->ok; i += 37)       /* separability spot check */
-        if (((sf->x[(i * 7) & 2047] + sf->y[i]) & (sf->is16 ? 0x1fffff : 0xfffff)) !=
-            surf_addr(psm, bp, bw, (i * 7) & 2047, i))
-            sf->ok = 0;
-    if (!sf->ok) {
-        dw2_log("gs: surface tables not separable for a format; using direct addressing", 0);
-    }
-    return sf;
-}
-
-static int nofog, noz;                /* DW2_NOZ=1: no depth test (debug) */
-static int notex;                     /* DW2_NOTEX=1: vertex colours only (debug) */                     /* DW2_NOFOG=1: draw without fog (debug) */
-unsigned int dw2_px[6];               /* pixels: scissor-rejected, alpha-failed, depth-failed, dest-alpha-failed, written (debug) */
-/* counted only for the frame log (DW2_FRAMES): eight raster threads incrementing shared counters at every pixel
-   kept their cache lines bouncing between cores */
-static int px_count = -1;
-#define PX(k) do { if (__builtin_expect(px_count, 0)) dw2_px[k]++; } while (0)
-
-/* the drawing state of the current primitive, decoded once (pst_prepare, at the kick) */
-static struct pst {
-    u32 fbp, fbw, fpsm, fbmsk, zbp, zpsm, zmsk, test;
-    int sx0, sx1, sy0, sy1, is16, ate, atst, aref, afail, zte, ztst, date, datm, fog, abe, pabe, fba, colwrap;
-    int sel0, sel1, sel2, csel, fix;
-    u64 fogcol;
-    surf *fs, *zs;
-};
-#define P (*(struct pst *)((char *)DW2_THREAD_BLOCK() + 64))
-typedef char dw2_thread_block_fits[(64 + sizeof(struct pst) <= DW2_HOST_TLS_BYTES) ? 1 : -1];
-
-static void pst_prepare(ctx *c, u64 attr)
-{
-    u64 al = c->alpha;
-    P.fbp = bits(c->frame, 0, 9) * 32; P.fbw = bits(c->frame, 16, 6); P.fpsm = bits(c->frame, 24, 6);
-    P.fbmsk = bits(c->frame, 32, 32); P.zbp = bits(c->zbuf, 0, 9) * 32; P.zpsm = 0x30 | bits(c->zbuf, 24, 4);
-    P.zmsk = bits(c->zbuf, 32, 1); P.test = (u32)c->test;
-    P.sx0 = (int)bits(c->scissor, 0, 11); P.sx1 = (int)bits(c->scissor, 16, 11);
-    P.sy0 = (int)bits(c->scissor, 32, 11); P.sy1 = (int)bits(c->scissor, 48, 11);
-    P.is16 = P.fpsm == PSMCT16 || P.fpsm == PSMCT16S;
-    P.ate = (int)(P.test & 1); P.atst = (int)bits(P.test, 1, 3); P.aref = (int)bits(P.test, 4, 8); P.afail = (int)bits(P.test, 12, 2);
-    P.date = (int)bits(P.test, 14, 1); P.datm = (int)bits(P.test, 15, 1);
-    P.zte = (int)bits(P.test, 16, 1) && !noz; P.ztst = (int)bits(P.test, 17, 2);
-    P.fog = (int)bits(attr, 5, 1) && !nofog; P.abe = (int)bits(attr, 6, 1); P.pabe = (int)bits(gs.pabe, 0, 1);
-    P.fba = (int)bits(c->fba, 0, 1); P.colwrap = !bits(gs.colclamp, 0, 1);
-    P.sel0 = (int)bits(al, 0, 2); P.sel1 = (int)bits(al, 2, 2); P.sel2 = (int)bits(al, 6, 2); P.csel = (int)bits(al, 4, 2);
-    P.fix = (int)bits(al, 32, 8);
-    P.fogcol = gs.fogcol;
-    P.fs = get_surf((int)P.fpsm, P.fbp, P.fbw);
-    P.zs = P.zte ? get_surf((int)P.zpsm, P.zbp, P.fbw) : 0;
-}
-
-static void pixel(ctx *c, u64 attr, int x, int y, u32 z, u32 rgba, u32 fogf)
-{
-    u32 dst = 0, out, za = 0, fbmsk = P.fbmsk;
-    int fbwrite = 1, zwrite = !P.zmsk, a = (int)(rgba >> 24);
-    (void)c; (void)attr;
-    if (x < P.sx0 || x > P.sx1 || y < P.sy0 || y > P.sy1) {
-        PX(0);
-        return;
-    }
-    if (P.ate) {
-        int pass;
-        switch (P.atst) {
-        case 0: pass = 0; break;
-        case 1: pass = 1; break;
-        case 2: pass = a < P.aref; break;
-        case 3: pass = a <= P.aref; break;
-        case 4: pass = a == P.aref; break;
-        case 5: pass = a >= P.aref; break;
-        case 6: pass = a > P.aref; break;
-        default: pass = a != P.aref; break;
-        }
-        if (!pass) {
-            switch (P.afail) {
-            case 0: PX(1); return;                 /* KEEP */
-            case 1: zwrite = 0; break;                   /* FB_ONLY */
-            case 2: fbwrite = 0; break;                  /* ZB_ONLY */
-            case 3: zwrite = 0; fbmsk |= 0xff000000u; break;   /* RGB_ONLY */
-            }
-        }
-    }
-    if (P.zte) {
-        surf *zs = P.zs;
-        u32 zold, zc = z;
-        za = zs->ok ? zs->x[x] + zs->y[y] : surf_addr((int)P.zpsm, P.zbp, P.fbw, (u32)x, (u32)y);
-        zold = zs->is16 ? ((u16 *)vram)[za & 0x1fffff] : (P.zpsm == PSMZ24 ? vram[za & 0xfffff] & 0xffffff : vram[za & 0xfffff]);
-        if (P.zpsm == PSMZ24) zc = z > 0xffffff ? 0xffffff : z;
-        else if (zs->is16) zc = z > 0xffff ? 0xffff : z;
-        switch (P.ztst) {
-        case 0: PX(2); return;
-        case 1: break;
-        case 2: if (zc < zold) { PX(2); return; } break;
-        default: if (zc <= zold) { PX(2); return; } break;
-        }
-        z = zc;
-    } else {
-        zwrite = 0;
-    }
-    if (fbwrite) {
-        u16 *f16 = 0;
-        u32 *f32 = 0;
-        surf *fs = P.fs;
-        u32 fa = fs->ok ? fs->x[x] + fs->y[y] : surf_addr((int)P.fpsm, P.fbp, P.fbw, (u32)x, (u32)y);
-        if (P.is16) {
-            f16 = &((u16 *)vram)[fa & 0x1fffff];
-            dst = c16to32(*f16, 0, 0, 0x80);
-        } else {
-            f32 = &vram[fa & 0xfffff];
-            dst = *f32;
-        }
-        if (P.date && (dst >> 31) != (u32)P.datm) {
-            PX(3);
-            return;
-        }
-        out = rgba;
-        PX(4);
-        if (P.fog) {
-            u32 k, r = 0;
-            for (k = 0; k < 24; k += 8) {
-                int cs = (out >> k) & 255, fc = (int)((P.fogcol >> k) & 255);
-                r |= (u32)((cs * (int)fogf + fc * (255 - (int)fogf)) >> 8) << k;
-            }
-            out = (out & 0xff000000u) | r;
-        }
-        if (P.abe && !(P.pabe && !(a & 0x80))) {
-            int adst = (P.fpsm == PSMCT24) ? 0x80 : (int)(dst >> 24);
-            int coef = P.csel == 0 ? a : P.csel == 1 ? adst : P.fix;
-            u32 k, r = 0;
-            for (k = 0; k < 24; k += 8) {
-                int cs = (int)((out >> k) & 255), cd = (int)((dst >> k) & 255);
-                int va = P.sel0 == 0 ? cs : P.sel0 == 1 ? cd : 0;
-                int vb = P.sel1 == 0 ? cs : P.sel1 == 1 ? cd : 0;
-                int vd = P.sel2 == 0 ? cs : P.sel2 == 1 ? cd : 0;
-                r |= (u32)clampc(((va - vb) * coef >> 7) + vd, P.colwrap) << k;
-            }
-            out = (out & 0xff000000u) | r;
-        }
-        if (P.fba)
-            out |= 0x80000000u;
-        out = (out & ~fbmsk) | (dst & fbmsk);
-        if (P.is16)
-            *f16 = (u16)c32to16(out);
-        else if (P.fpsm == PSMCT24)
-            *f32 = (*f32 & 0xff000000u) | (out & 0xffffff);
-        else
-            *f32 = out;
-    }
-    if (zwrite) {
-        if (P.zs->is16)
-            ((u16 *)vram)[za & 0x1fffff] = (u16)z;
-        else if (P.zpsm == PSMZ24)
-            vram[za & 0xfffff] = (vram[za & 0xfffff] & 0xff000000u) | (z & 0xffffff);
-        else
-            vram[za & 0xfffff] = z;
-    }
-}
-
-/* TFX: combine the texel with the vertex colour */
-static u32 tfx(ctx *c, u32 tex, u32 col)
-{
-    int fx = bits(c->tex0, 35, 2), tcc = bits(c->tex0, 34, 1);
-    u32 k, r = 0;
-    int at = (int)(tex >> 24), af = (int)(col >> 24), a;
-    for (k = 0; k < 24; k += 8) {
-        int t = (int)((tex >> k) & 255), f = (int)((col >> k) & 255), v;
-        switch (fx) {
-        case 0: v = (t * f) >> 7; break;                 /* MODULATE */
-        case 1: v = t; break;                            /* DECAL */
-        case 2: v = ((t * f) >> 7) + af; break;          /* HIGHLIGHT */
-        default: v = ((t * f) >> 7) + af; break;         /* HIGHLIGHT2 */
-        }
-        r |= (u32)(v > 255 ? 255 : v) << k;
-    }
-    switch (fx) {
-    case 0: a = tcc ? (at * af) >> 7 : af; break;
-    case 1: a = tcc ? at : af; break;
-    case 2: a = tcc ? at + af : af; break;
-    default: a = tcc ? at : af; break;
-    }
-    return r | (u32)(a > 255 ? 255 : a) << 24;
-}
-
-/* ---------------------------------------------------------------- primitives */
-
-typedef struct pv { float x, y, z, r, g, b, a, s, t, q, f; } pv;
-
-static void to_pv(const struct vtx *v, ctx *c, int fst, pv *o)
-{
-    o->x = (float)(v->x - (s32)bits(c->xyoffset, 0, 16)) / 16.0f;
-    o->y = (float)(v->y - (s32)bits(c->xyoffset, 32, 16)) / 16.0f;
-    o->z = (float)v->z;
-    o->r = (float)(v->rgba & 255);
-    o->g = (float)((v->rgba >> 8) & 255);
-    o->b = (float)((v->rgba >> 16) & 255);
-    o->a = (float)(v->rgba >> 24);
-    o->f = (float)v->f;
-    if (fst) {
-        o->s = (float)v->u / 16.0f;
-        o->t = (float)v->v / 16.0f;
-        o->q = 1.0f;
-    } else {
-        float tw = (float)(1 << bits(c->tex0, 26, 4)), th = (float)(1 << bits(c->tex0, 30, 4));
-        o->q = v->q != 0.0f ? v->q : 1.0f;
-        o->s = v->s * tw;          /* s*tw/q gives texels; kept as s*tw and q for perspective */
-        o->t = v->t * th;
-    }
-}
-
-static u32 shade(ctx *c, u64 attr, float r, float g, float b, float a, float s, float t, float q)
-{
-    u32 col = (u32)clampc((int)r, 0) | (u32)clampc((int)g, 0) << 8 | (u32)clampc((int)b, 0) << 16 | (u32)clampc((int)a, 0) << 24;
-    if (bits(attr, 4, 1) && !notex) {
-        float u = s / q, v = t / q;
-        col = tfx(c, tex_sample(c, u, v), col);
-    }
-    return col;
-}
-
-static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx *b)
-{
-    pv p0, p1, pl;
-    int fst = bits(attr, 8, 1), x, y, x0, x1, y0, y1;
-    float du, dv;
-    to_pv(a, c, fst, &p0);
-    to_pv(b, c, fst, &p1);
-    pl = p1;                                 /* colour, depth and fog are the second vertex's */
-    if (p1.x < p0.x) { pv t = p0; p0 = p1; p1 = t; }
-    if (p1.y < p0.y) { float t; t = p0.y; p0.y = p1.y; p1.y = t; t = p0.t; p0.t = p1.t; p1.t = t; }
-    x0 = (int)(p0.x + 0.9375f); x1 = (int)(p1.x + 0.9375f);       /* pixel centres at integer + 0 */
-    y0 = (int)(p0.y + 0.9375f); y1 = (int)(p1.y + 0.9375f);
-    if (x0 < (int)bits(c->scissor, 0, 11)) x0 = (int)bits(c->scissor, 0, 11);
-    if (x1 > (int)bits(c->scissor, 16, 11) + 1) x1 = (int)bits(c->scissor, 16, 11) + 1;
-    if (y0 < (int)bits(c->scissor, 32, 11)) y0 = (int)bits(c->scissor, 32, 11);
-    if (y1 > (int)bits(c->scissor, 48, 11) + 1) y1 = (int)bits(c->scissor, 48, 11) + 1;
-    if ((x1 - x0) * (y1 - y0) > 1024 * 1024) {      /* larger than any screen: report the first few */
-        static int reported;
-        if (reported++ < 6) {
-            static const char hx[] = "0123456789abcdef";
-            char line[96];
-            u32 v[6] = { (u32)a->x, (u32)a->y, (u32)b->x, (u32)b->y, (u32)c->xyoffset, (u32)(c->xyoffset >> 32) };
-            int k = 0, i, d;
-            for (i = 0; i < 6; i++) {
-                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(v[i] >> d) & 15];
-                line[k++] = ' ';
-            }
-            line[k] = 0;
-            dw2_log("gs: huge sprite x0 y0 x1 y1 ofx ofy: ", line);
-        }
-    }
-    du = p1.x > p0.x ? (p1.s / p1.q - p0.s / p0.q) / (p1.x - p0.x) : 0;
-    dv = p1.y > p0.y ? (p1.t / p1.q - p0.t / p0.q) / (p1.y - p0.y) : 0;
-    for (y = y0; y < y1; y++) {
-        if (!ROW_MINE(y))
-            continue;
-        float v = p0.t / p0.q + (y - p0.y) * dv;
-        for (x = x0; x < x1; x++) {
-            float u = p0.s / p0.q + (x - p0.x) * du;
-            u32 col = shade(c, attr, pl.r, pl.g, pl.b, pl.a, u, v, 1.0f);
-            pixel(c, attr, x, y, b->z, col, b->f);
-        }
-    }
-    if (band_k == 0)
-        dw2_gs_stats[0]++;                   /* once, not once per raster thread */
-}
-
-static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb, const struct vtx *vc)
-{
-    pv p[3];
-    int fst = bits(attr, 8, 1), iip = bits(attr, 3, 1), i, x, y, minx, maxx, miny, maxy;
-    float area;
-    to_pv(va, c, fst, &p[0]);
-    to_pv(vb, c, fst, &p[1]);
-    to_pv(vc, c, fst, &p[2]);
-    area = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[2].x - p[0].x) * (p[1].y - p[0].y);
-    if (area == 0.0f)
-        return;
-    if ((area > 400000.0f || area < -400000.0f)) {   /* a triangle over 200k pixels: report the first few (debug) */
-        static int reported;
-        if (reported++ < 8) {
-            static const char hx[] = "0123456789abcdef";
-            char line[160];
-            u32 vals[10] = { (u32)va->x, (u32)va->y, va->z, (u32)vb->x, (u32)vb->y, vb->z, (u32)vc->x, (u32)vc->y, vc->z,
-                             (u32)c->xyoffset };
-            int k = 0, i, d;
-            for (i = 0; i < 10; i++) {
-                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
-                line[k++] = ' ';
-            }
-            line[k] = 0;
-            dw2_log("gs: huge triangle a(xyz) b(xyz) c(xyz) ofx: ", line);
-        }
-    }
-    minx = ifloor(p[0].x); maxx = minx; miny = ifloor(p[0].y); maxy = miny;
-    for (i = 1; i < 3; i++) {
-        int fx = ifloor(p[i].x), fy = ifloor(p[i].y);
-        if (fx < minx) minx = fx;
-        if (fx > maxx) maxx = fx;
-        if (fy < miny) miny = fy;
-        if (fy > maxy) maxy = fy;
-    }
-    maxx++;
-    maxy++;
-    /* only the scissor rectangle can be written */
-    if (minx < (int)bits(c->scissor, 0, 11)) minx = (int)bits(c->scissor, 0, 11);
-    if (maxx > (int)bits(c->scissor, 16, 11)) maxx = (int)bits(c->scissor, 16, 11);
-    if (miny < (int)bits(c->scissor, 32, 11)) miny = (int)bits(c->scissor, 32, 11);
-    if (maxy > (int)bits(c->scissor, 48, 11)) maxy = (int)bits(c->scissor, 48, 11);
-    {
-        /* Coverage from the three edge functions in the vertices' own 1/16-pixel integers (exact in a double),
-           with the GS's top-left rule: a pixel whose centre lies on an edge belongs to the triangle only when
-           that edge is a left edge, or a top one. Two triangles that share an edge then draw each pixel of it
-           once. Counting it for both doubled every translucent seam: a line down the middle of the briefing's
-           title banner, across the shade behind the scrolling text, through the character's shadow and the
-           minimap's ground. E_k = A_k x + B_k y + C_k, positive inside. */
-        double X[3], Y[3], A[3], B[3], C[3], area2, inv, e_row[3];
-        float a0x = (p[1].y - p[2].y) / area, a1x = (p[2].y - p[0].y) / area, a2x = -a0x - a1x;
-        float a0y = (p[2].x - p[1].x) / area, a1y = (p[0].x - p[2].x) / area;
-        float b0 = ((p[1].x - minx) * (p[2].y - miny) - (p[2].x - minx) * (p[1].y - miny)) / area;
-        float b1 = ((p[2].x - minx) * (p[0].y - miny) - (p[0].x - minx) * (p[2].y - miny)) / area;
-        double z0 = (double)va->z, dz1 = (double)vb->z - z0, dz2 = (double)vc->z - z0;
-        const struct vtx *vv[3] = { va, vb, vc };
-        int k;
-        for (k = 0; k < 3; k++) {
-            X[k] = (double)(vv[k]->x - (s32)bits(c->xyoffset, 0, 16));
-            Y[k] = (double)(vv[k]->y - (s32)bits(c->xyoffset, 32, 16));
-        }
-        area2 = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]);
-        if (area2 == 0.0)
-            return;
-        for (k = 0; k < 3; k++) {
-            int n1 = (k + 1) % 3, n2 = (k + 2) % 3;
-            double sg = area2 < 0.0 ? -1.0 : 1.0;
-            A[k] = sg * (Y[n1] - Y[n2]);
-            B[k] = sg * (X[n2] - X[n1]);
-            C[k] = sg * (X[n1] * Y[n2] - X[n2] * Y[n1]);
-            if (!(A[k] > 0.0 || (A[k] == 0.0 && B[k] > 0.0)))
-                C[k] -= 1.0;                       /* not a left or top edge: its own pixels are outside */
-        }
-        inv = 1.0 / (area2 < 0.0 ? -area2 : area2);
-        for (k = 0; k < 3; k++)
-            e_row[k] = A[k] * (16.0 * minx) + B[k] * (16.0 * miny) + C[k];
-        for (y = miny; y <= maxy; y++, b0 += a0y, b1 += a1y, e_row[0] += 16.0 * B[0], e_row[1] += 16.0 * B[1],
-                                   e_row[2] += 16.0 * B[2]) {
-            if (!ROW_MINE(y))
-                continue;
-            /* the span of this row from the float weights (a pixel of slack each side; the exact test decides) */
-            float lo = (float)minx, hi = (float)maxx, bb[3] = { b0, b1, 1.0f - b0 - b1 }, aa[3] = { a0x, a1x, a2x };
-            double e0, e1, e2;
-            int xs, xe;
-            for (k = 0; k < 3; k++) {
-                if (aa[k] > 0.0f) {
-                    float t = minx - (bb[k] + 1e-4f) / aa[k];
-                    if (t > lo) lo = t;
-                } else if (aa[k] < 0.0f) {
-                    float t = minx - (bb[k] + 1e-4f) / aa[k];
-                    if (t < hi) hi = t;
-                } else if (bb[k] < -1e-4f) {
-                    hi = lo - 1.0f;
-                }
-            }
-            if (hi < lo)
-                continue;
-            xs = (int)lo;
-            xe = (int)hi + 1;
-            xs -= 2;
-            xe += 2;
-            if (xs < minx) xs = minx;
-            if (xe > maxx) xe = maxx;
-            e0 = e_row[0] + A[0] * (16.0 * (xs - minx));
-            e1 = e_row[1] + A[1] * (16.0 * (xs - minx));
-            e2 = e_row[2] + A[2] * (16.0 * (xs - minx));
-            for (x = xs; x <= xe; x++, e0 += 16.0 * A[0], e1 += 16.0 * A[1], e2 += 16.0 * A[2]) {
-                float w1, w2, q;
-                double z;
-                u32 col;
-                if (e0 < 0.0 || e1 < 0.0 || e2 < 0.0)
-                    continue;
-                /* weights of the second and third vertex (the bias of the rule is at most 1 in 256ths of a
-                   pixel area: nothing to a weight) */
-                w1 = (float)(e1 * inv);
-                w2 = (float)(e2 * inv);
-                /* from the first vertex by the two differences: a triangle at one depth gets exactly that depth
-                   at every pixel, as the GS's stepping does (2D art is layered at equal depths with a
-                   greater-or-equal test; weights that sum to a hair under 1 dropped scattered pixels) */
-                z = z0 + (double)w1 * dz1 + (double)w2 * dz2;
-                /* the same for colour, alpha, fog and texture coordinates: a value equal at the three vertices
-                   stays exactly that (0x80 alpha is opaque, 0x7f is not; 16-bit buffers show 0x5f as 0x58) */
-#define LERP(m) (p[0].m + w1 * (p[1].m - p[0].m) + w2 * (p[2].m - p[0].m))
-                q = LERP(q);
-                if (iip)
-                    col = shade(c, attr, LERP(r), LERP(g), LERP(b), LERP(a), LERP(s), LERP(t), q);
-                else
-                    col = shade(c, attr, p[2].r, p[2].g, p[2].b, p[2].a, LERP(s), LERP(t), q);
-                pixel(c, attr, x, y, z < 0 ? 0 : z > 4294967295.0 ? 0xffffffffu : (u32)z, col, (u32)LERP(f));
-#undef LERP
-            }
-        }
-    }
-    if (band_k == 0)
-        dw2_gs_stats[0]++;                   /* once, not once per raster thread */
-}
-
-static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb)
-{
-    pv a, b;
-    int fst = bits(attr, 8, 1), n, i;
-    float dx, dy;
-    to_pv(va, c, fst, &a);
-    to_pv(vb, c, fst, &b);
-    dx = b.x - a.x; dy = b.y - a.y;
-    n = (int)(dx < 0 ? -dx : dx);
-    if ((int)(dy < 0 ? -dy : dy) > n) n = (int)(dy < 0 ? -dy : dy);
-    if (n == 0) n = 1;
-    for (i = 0; i <= n; i++) {
-        float t = (float)i / n;
-        u32 col = shade(c, attr, a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t,
-                        a.a + (b.a - a.a) * t, a.s + (b.s - a.s) * t, a.t + (b.t - a.t) * t, a.q + (b.q - a.q) * t);
-        if (ROW_MINE((int)(a.y + dy * t)))
-            pixel(c, attr, (int)(a.x + dx * t), (int)(a.y + dy * t), (u32)(a.z + (b.z - a.z) * t), col, (u32)a.f);
-    }
-    if (band_k == 0)
-        dw2_gs_stats[0]++;                   /* once, not once per raster thread */
 }
 
 /* a vertex arrives; kick draws when the primitive is complete */
@@ -1094,120 +504,6 @@ static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
     }
 }
 
-/* ---------------------------------------------------------------- raster threads
-
-   The GS thread parses the GIF stream and decodes each primitive's state (pst_prepare, tc_prepare); the primitive
-   then goes to a command ring that every raster thread reads in order, each drawing only its own 8-row strips, so
-   no two threads touch the same pixel. What reads or writes GS memory any other way waits for the threads to catch
-   up first (gs_sync): transfers, CLUT loads, texture decoding, primitives that read a recent render target live,
-   and frame dumps. DW2_GS_THREADS sets the number of raster threads (default 8; 0 or 1 draws on the GS thread). */
-typedef struct dcmd {
-    int type;
-    u64 attr;
-    ctx c;
-    struct pst p;
-    const u32 *tc;
-    int tcw, tch;
-    struct vtx v[3];
-} dcmd;
-
-#define CMDS 16384u
-static dcmd *cmds;
-static volatile u32 cmd_w;                   /* written by the GS thread */
-static volatile u32 cmd_r[16];               /* read position of each raster thread */
-static int nworkers = -1;
-
-typedef unsigned long dw2_pthread_t2;
-int pthread_create(dw2_pthread_t2 *t, const void *attr, void *(*fn)(void *), void *arg);
-int pthread_sigmask(int how, const void *set, void *old);
-void dw2_fpu_mode(void);
-static void draw_sprite(ctx *c, u64 attr, const struct vtx *a, const struct vtx *b);
-static void draw_triangle(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb, const struct vtx *vc);
-static void draw_line(ctx *c, u64 attr, const struct vtx *va, const struct vtx *vb);
-
-static void draw_cmd(dcmd *d)
-{
-    P = d->p;
-    tc_cur = d->tc;
-    tc_w = d->tcw;
-    tc_h = d->tch;
-    switch (d->type) {
-    case 0: {
-        pv q;
-        to_pv(&d->v[0], &d->c, bits(d->attr, 8, 1), &q);
-        if (ROW_MINE((int)q.y))
-            pixel(&d->c, d->attr, (int)q.x, (int)q.y, d->v[0].z,
-                  shade(&d->c, d->attr, q.r, q.g, q.b, q.a, q.s, q.t, q.q), d->v[0].f);
-        break;
-    }
-    case 1: case 2: draw_line(&d->c, d->attr, &d->v[0], &d->v[1]); break;
-    case 3: case 4: case 5: draw_triangle(&d->c, d->attr, &d->v[0], &d->v[1], &d->v[2]); break;
-    case 6: draw_sprite(&d->c, d->attr, &d->v[0], &d->v[1]); break;
-    }
-}
-
-static void *gs_worker(void *arg)
-{
-    struct dw2_ts nap = { 0, 20000 };
-    unsigned int all[32];
-    int k = (int)(long)arg, i;
-    for (i = 0; i < 32; i++)
-        all[i] = 0xffffffffu;
-    all[0] &= ~(1u << (27 - 1));            /* SIGPROF: the profiler */
-    pthread_sigmask(0, all, 0);
-    dw2_fpu_mode();
-    band_k = k;
-    band_n = nworkers;
-    for (;;) {
-        u32 r = cmd_r[k];
-        if (r == cmd_w) {
-            relax(&GST_HEAD->spins, &nap);
-            continue;
-        }
-        GST_HEAD->spins = 0;
-        __sync_synchronize();
-        draw_cmd(&cmds[r % CMDS]);
-        __sync_synchronize();
-        cmd_r[k] = r + 1;
-    }
-    return 0;
-}
-
-static void gs_workers_start(void)
-{
-    const char *e = getenv("DW2_GS_THREADS");
-    int i;
-    nworkers = e ? atoi(e) : 8;
-    if (nworkers > 16) nworkers = 16;
-    if (nworkers <= 1) {
-        nworkers = 0;
-        return;
-    }
-    cmds = dw2_big_alloc(CMDS * sizeof(dcmd));
-    for (i = 0; i < nworkers; i++) {
-        dw2_pthread_t2 t;
-        pthread_create(&t, 0, gs_worker, (void *)(long)i);
-    }
-}
-
-/* wait until every raster thread has drawn everything queued */
-static void gs_sync(void)
-{
-    struct dw2_ts nap = { 0, 20000 };
-    unsigned int spins = 0;
-    long long t0 = 0;
-    int i;
-    if (nworkers <= 0)
-        return;
-    for (i = 0; i < nworkers; i++)
-        while (cmd_r[i] != cmd_w) {
-            if (!t0)
-                t0 = dw2_now_us();
-            relax(&spins, &nap);
-        }
-    if (t0)
-        dw2_times[3] += (unsigned int)(dw2_now_us() - t0);
-}
 
 /* DW2_GSCENSUS=1: which GS features the game uses. Every distinct combination of primitive type and attributes,
    blend equation, tests, draw and depth buffer and texture kind is counted, and so is every distinct transfer; the
@@ -1258,7 +554,7 @@ static void census_prim(int type, u64 attr, ctx *c)
     k[5] = bits(c->frame, 32, 32);
     k[6] = bits(c->zbuf, 0, 9) | bits(c->zbuf, 24, 4) << 16 | bits(c->zbuf, 32, 1) << 24;
     k[7] = bits(attr, 4, 1) ? bits(c->tex0, 20, 6) | bits(c->tex0, 34, 3) << 8 | bits(c->tex1, 5, 4) << 12 |
-                               bits(c->clamp, 0, 4) << 16 | (u32)(tc_cur == 0) << 20 : 0xffffffffu;
+                               bits(c->clamp, 0, 4) << 16 : 0xffffffffu;
     k[8] = (u32)(gs.dthe & 1) | (u32)(gs.colclamp & 1) << 1 | (u32)(gs.pabe & 1) << 2 | (u32)(c->fba & 1) << 3 |
            (u32)((bits(c->xyoffset, 32, 16) & 15) >= 8) << 4;
     k[9] = census_src;
@@ -1312,45 +608,10 @@ static void census_dump(void)
     }
 }
 
-/* queue a primitive whose state is prepared; 0 if it must be drawn on the GS thread (a live texture read) */
-static int gs_submit(int type, u64 attr, ctx *c)
-{
-    struct dw2_ts nap = { 0, 20000 };
-    dcmd *d;
-    int i;
-    if (nworkers < 0)
-        gs_workers_start();
-    if (nworkers <= 0 || (bits(attr, 4, 1) && !tc_cur))
-        return 0;
-    for (;;) {                               /* room in the ring: the slowest thread decides */
-        u32 used = 0;
-        for (i = 0; i < nworkers; i++)
-            if (cmd_w - cmd_r[i] > used) used = cmd_w - cmd_r[i];
-        if (used < CMDS - 1)
-            break;
-        {
-            long long t0 = dw2_now_us();
-            nanosleep(&nap, 0);
-            dw2_times[4] += (unsigned int)(dw2_now_us() - t0);
-        }
-    }
-    d = &cmds[cmd_w % CMDS];
-    d->type = type;
-    d->attr = attr;
-    d->c = *c;
-    d->p = P;
-    d->tc = tc_cur;
-    d->tcw = tc_w;
-    d->tch = tc_h;
-    d->v[0] = gs.v[0];
-    d->v[1] = gs.v[1];
-    d->v[2] = gs.v[2];
-    __sync_synchronize();
-    cmd_w = cmd_w + 1;
-    return 1;
-}
 
 #define SOURCE_MARK 0x44573247u
+#define TICK_MARK 0x4457324bu
+static volatile unsigned int dw2_gs_clock;     /* the tick the drawing is of (dw2_gs_tick) */
 static void frame_switch(u32 was, u32 now);
 static void frame_out(int done_fbp, int to_file);
 static void note_shown(void);
@@ -1365,88 +626,12 @@ extern volatile int dw2_gs_present_hold;
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
     u64 attr = prim_attr();
-    int type = bits(gs.prim, 0, 3), need;
-    struct vtx *v;
-    ctx *c = cur_ctx();
-    static const int count[8] = { 1, 2, 2, 3, 3, 3, 2, 1 };
-    if (gpu_on) {
-        if (census_on > 0 && kick)
-            census_prim(type, attr, c);     /* (counts drawing kicks: a list's every vertex, a strip's) */
-        gpu_vertex(x, y, z, f, kick);
-        return;
-    }
-    need = count[type];
-    if (gs.nv >= 3) gs.nv = 2;
-    v = &gs.v[gs.nv];
-    v->x = x; v->y = y; v->z = z; v->f = f;
-    v->rgba = (u32)gs.rgbaq;
-    v->q = gs.q;
-    v->s = *(float *)&(u32){ bits(gs.st, 0, 32) };
-    v->t = *(float *)&(u32){ bits(gs.st, 32, 32) };
-    v->u = bits(gs.uv, 0, 14);
-    v->v = bits(gs.uv, 16, 14);
-    gs.nv++;
-    if (gs.nv < need) {
-        if (gslog_fd > 0)
-            gslog(type | 0x40, attr, c, v);      /* a vertex that completes nothing yet (type 4x in the log) */
-        return;
-    }
-    if (gslog_fd > 0 && kick && type == 6)
-        gslog(16, attr, c, &gs.v[0]);       /* a sprite: its first corner too (type 10 in the log) */
-    if (gslog_fd > 0 && kick)
-        gslog(type, attr, c, v);
-    if (kick) {
-        tc_note_target(c);
-        tc_prepare(c, attr);
-        pst_prepare(c, attr);
-        if (census_on > 0)
-            census_prim(type, attr, c);
-        if (gs_submit(type, attr, c))
-            kick = 0;                        /* a raster thread draws it; the queue state below still advances */
-        else
-            gs_sync();                       /* drawn here: everything queued before it first */
-    }
-    switch (type) {
-    case 0:
-        if (kick) {
-            pv p;
-            to_pv(&gs.v[0], c, bits(attr, 8, 1), &p);
-            pixel(c, attr, (int)p.x, (int)p.y, gs.v[0].z, shade(c, attr, p.r, p.g, p.b, p.a, p.s, p.t, p.q), gs.v[0].f);
-        }
-        gs.nv = 0;
-        break;
-    case 1:
-        if (kick) draw_line(c, attr, &gs.v[0], &gs.v[1]);
-        gs.nv = 0;
-        break;
-    case 2:
-        if (kick) draw_line(c, attr, &gs.v[0], &gs.v[1]);
-        gs.v[0] = gs.v[1];
-        gs.nv = 1;
-        break;
-    case 3:
-        if (kick) draw_triangle(c, attr, &gs.v[0], &gs.v[1], &gs.v[2]);
-        gs.nv = 0;
-        break;
-    case 4:
-        if (kick) draw_triangle(c, attr, &gs.v[0], &gs.v[1], &gs.v[2]);
-        gs.v[0] = gs.v[1];
-        gs.v[1] = gs.v[2];
-        gs.nv = 2;
-        break;
-    case 5:
-        if (kick) draw_triangle(c, attr, &gs.v[0], &gs.v[1], &gs.v[2]);
-        gs.v[1] = gs.v[2];
-        gs.nv = 2;
-        break;
-    case 6:
-        if (kick) draw_sprite(c, attr, &gs.v[0], &gs.v[1]);
-        gs.nv = 0;
-        break;
-    default:
-        gs.nv = 0;
-        break;
-    }
+    int type = bits(gs.prim, 0, 3);
+    if (!gpu_on)
+        return;                             /* (no GPU renderer: nothing draws; gs_start says so) */
+    if (census_on > 0 && kick)
+        census_prim(type, attr, cur_ctx());  /* (counts drawing kicks: a list's every vertex, a strip's) */
+    gpu_vertex(x, y, z, f, kick);
 }
 
 /* ---------------------------------------------------------------- transfers */
@@ -1732,6 +917,10 @@ static void gif_qwords(const u32 *q, unsigned int n)
                 g_source(q[3], q[1]);
             continue;
         }
+        if (!gif.active && q[0] == 0 && q[2] == TICK_MARK) {        /* dw2_gs_tick */
+            dw2_gs_clock = q[3];
+            continue;
+        }
         if (!gif.active && q[0] == 0 && q[2] == GRAY_MARK) {        /* gray_take */
             g_gray(0, 0, q[3]);
             continue;
@@ -1983,7 +1172,6 @@ static void gs_start(void)
        again each time, 700 ns a packet, half of the VIF's time in the opening) */
     if (started || __sync_lock_test_and_set(&started, 1))
         return;
-    px_count = getenv("DW2_FRAMES") != 0;
     census_on = getenv("DW2_GSCENSUS") != 0;
     nofog = getenv("DW2_NOFOG") != 0;
     noz = getenv("DW2_NOZ") != 0;
@@ -2041,6 +1229,15 @@ static void gray_take(u32 base)
         return;
     enqueue(q, 1);
     dw2_gs_drain();
+}
+
+/* dmac.c: a transfer the game sent at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
+void dw2_gs_tick(unsigned int tick)
+{
+    u32 q[4] = { 0, 0, TICK_MARK, tick };
+    if (!queue)
+        return;
+    enqueue(q, 1);
 }
 
 void dw2_gs_drain(void)

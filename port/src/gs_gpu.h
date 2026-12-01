@@ -2212,7 +2212,7 @@ static void gpu_mode(void)
     int want, i;
     if (!gpu)
         return;
-    want = gpu->option(DW2_OPT_RENDERER) != 0 && !dw2_gs_soft_only;
+    want = 1;                               /* (the GPU renderer always: the software one is gone, native plan step 6) */
     if (want == gpu_on)
         return;
     if (!want) {                            /* the software GS goes on from GS memory */
@@ -2264,7 +2264,6 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
     {   /* DW2_TICKSHOTS=T,...: the first frame finished at or after each tick T of the lockstep clock (platform.c,
            dw2_script_clock), named by T: two runs whose frames are counted differently still show the same moments */
         static unsigned int ticks[256], nticks, next, tread;
-        unsigned int dw2_script_clock(void);
         if (!tread) {
             const char *e = getenv("DW2_TICKSHOTS"), *q = e;
             while (q && *q && nticks < 256) {
@@ -2278,7 +2277,7 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
             tread = 1;
         }
         if (nticks) {
-            unsigned int t = dw2_script_clock();
+            unsigned int t = dw2_gs_clock;
             if (next >= nticks || t < ticks[next])
                 return;
             n = ticks[next++];
