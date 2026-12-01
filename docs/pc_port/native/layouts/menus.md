@@ -38,7 +38,7 @@ plate between the faces where it sorts).
 | --- | --- | --- |
 | 0x000 | VIF qw | |
 | 0x010 | GIF tag, A+D: BITBLTBUF (0x50: source = the frame **being displayed** (`frame` = `giDispFrame`: 0 or `CrystalAlternateFrameBase`), destination = `CrystalWorkBufferAddr`), TRXPOS (0x51), TRXREG (0x52: the face's screen box + 2, clipped to 1..637 x 1..`CUBE_Y_LIMIT`), TRXDIR (0x53) = 2 (local to local) | "copy the picture under the face's bounding box into a work texture" |
-| 0x060 | TEX0_1 (7) = the work page; **0x70 TEXFLUSH (0x3f) = 1** (the code calls this field `texa`: the register is TEXFLUSH, not TEXA); CLAMP (9) = 0 (repeat); TEST (0x48) = 0x50000 (depth GEQUAL, no alpha test) | "sample that copy" |
+| 0x060 | TEX0_2 (7) = the work page; **0x70 TEXFLUSH (0x3f) = 1** (the code calls this field `texa`: the register is TEXFLUSH, not TEXA); CLAMP (9) = 0 (repeat); TEST (0x48) = 0x50000 (depth GEQUAL, no alpha test) | "sample that copy" |
 | 0x0a0 | GIF tag (TRISTRIP, Gouraud, textured, STQ, context 2), 0x0b0 RGBAQ, 0x0c0 4 x (STQ, XYZF2) | "the face, showing the copied picture displaced (refraction), tinted" |
 | 0x140 | GIF tag (TRISTRIP, Gouraud, blended, context 2), ALPHA_2 (0x43) = 0x48 (Cs x As + Cd: additive), RGBAQ, 4 x XYZF2 | "a specular highlight over the face by the angle to `CrystalReflectDir`" |
 

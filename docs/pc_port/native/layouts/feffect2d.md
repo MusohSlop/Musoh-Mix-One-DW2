@@ -15,8 +15,8 @@ a shaking double image (shake), a frozen picture kept and shown again later (sav
 
 | Function | Writes | Intent |
 | --- | --- | --- |
-| `ChangeFrameBuff(p, addr)` | FRAME_2 (76 = 0x4c) = `(addr >> 13) | 0xa0000` (FBP = addr / 8192, FBW 10 = 640) | "draw into the buffer at addr from now on" (the save buffer or the active frame) |
-| `SetFrameBuffTexReg(p, addr)` | TEX0_2 (6) = TBP0 addr >> 8, TBW width/64, PSMCT32, TW 10, TH 8 (1024 x 256); TEX1_2 (20) = 96 (bilinear) | "sample the buffer at addr" |
+| `ChangeFrameBuff(p, addr)` | FRAME_1 (76 = 0x4c) = `(addr >> 13) | 0xa0000` (FBP = addr / 8192, FBW 10 = 640) | "draw into the buffer at addr from now on" (the save buffer or the active frame) |
+| `SetFrameBuffTexReg(p, addr)` | TEX0_1 (6) = TBP0 addr >> 8, TBW width/64, PSMCT32, TW 10, TH 8 (1024 x 256); TEX1_1 (20 = 0x14) = 96 (bilinear) | "sample the buffer at addr" |
 | `SetFrameBuffSpr(p, addr, x0, y0, x1, y1, z, alpha)` | `SetFrameBuffTexReg(addr)`, then a GIF tag (PACKED, 5 registers, PRE: PRIM 0x116 = SPRITE, textured, UV, not blended, when alpha is 128; 0x156 = the same blended (ABE) otherwise) with RGBAQ (`vcRgba`, alpha), UV (`uiUV[0..1]`), XYZ2 (`uiBordPos[0..1]` + x0, y0, minus the half-line offset; z), UV (`uiUV[2..3]`), XYZ2 | "draw the picture at addr as a rectangle with these corners and texels, colour vcRgba, alpha a" |
 
 `uiUV[4]` (texel rectangle, normally 0, 0, width, height) and `uiBordPos[4]` (screen rectangle in 12.4 around
@@ -51,7 +51,7 @@ picture: the texel coordinates stay in pixels of the source.
 
 ## Checked
 
-- Register numbers and fields from the code's literals (FRAME_2 0x4c, TEX0_2 6, TEX1_2 0x14 = 20) and the GS
+- Register numbers and fields from the code's literals (FRAME_1 0x4c, TEX0_1 6, TEX1_1 0x14 = 20: context 1, as the PRIM's CTXT bit 0 says) and the GS
   manual; the effect sequences from the `AddFrameBuffEffect*` bodies (all short, shown above).
 - Not checked in the running game: the opening's effects run only in the attract opening; the census run of the
   opening (index.md) counts their draws as renderer draws, which says they go through the renderer, not which.

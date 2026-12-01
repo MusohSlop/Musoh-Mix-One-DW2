@@ -20,7 +20,7 @@ In the census it is the only packet left of the briefing's map: `Brief_stgenv`.
 | --- | --- | --- |
 | 0 | VIF FLUSH (`0x11000000`), NOP, NOP, DIRECT 5 (`0x50000005`) | wait for the VU, then 5 quadwords to the GS |
 | 1 | GIF tag `0x1000000000000001`, regs 14 | 1 loop, A+D |
-| 2 | TEST_1 (72) = `0x32001` | alpha test on, NEVER, fail = ZB_ONLY (write depth only); depth test on, ALWAYS |
+| 2 | TEST_2 (72 = 0x48) = `0x32001` | alpha test on, NEVER, fail = ZB_ONLY (write depth only); depth test on, ALWAYS |
 | 3 | GIF tag from `init_tile_tag(..., 1)` (`TL_TAG`): PRIM = SPRITE, untextured, regs RGBAQ XYZ2 XYZ2 | |
 | 4 | RGBAQ (from the tag init), XYZ2 0: `gScreenX*16, gScreenY*16, z 1` | top left of the screen |
 | 5 | XYZ2 1: `(gScreenX+gResH)*16, (gScreenY+gResV)*16, z 1` | bottom right |
