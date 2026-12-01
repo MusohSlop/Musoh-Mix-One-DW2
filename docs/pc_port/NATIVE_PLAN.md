@@ -101,6 +101,13 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 * **Five releases (2026-12-01).** The check modes on the EU disc's assets: the briefing map draws through the
   native path; the US-timed pad script stops at the briefing in the PAL and Japanese releases, so their battles
   still need a pad script of their own for the exit tests.
+* **Step 10.1, the float trap's sites (2026-12-01, item 1 begun).** `DW2_FPESITES=file` keeps the EE results and
+  writes each trapping instruction's address with its count. A US Free Mode run and the opening trap at six
+  places only: `calc_unit_matrix` (009_gsfunc, once), `CollisionDetectCobjUnit` (036_collisionf, two
+  instructions, 38 times each), `DetectULine` (036_collisionf, once),
+  `CCylinderCollisionObject::CheckConsistencyInInitialState` (slot_D536, three times) and the port's
+  `sceVu0DropShadowMatrix` (vu0lib.c, once). Map an address with `addr2line -f -e` on the running program
+  (`/tmp/lin/dw2-us`), not on the PC image. Still to do: long battles and the other releases, then item 2.
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows

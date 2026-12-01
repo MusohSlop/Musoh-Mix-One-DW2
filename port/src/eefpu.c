@@ -13,7 +13,10 @@
    and resumes after the instruction. Double-precision operations (soft float on the EE, IEEE there) get their
    IEEE result. An instruction it does not know is re-run with the exceptions masked, and reported once.
 
-   DW2_IEEE=1 turns this off (plain IEEE results); DW2_FPE=1 reports the first such instruction and exits. */
+   DW2_IEEE=1 turns this off (plain IEEE results); DW2_FPE=1 reports the first such instruction and exits.
+   DW2_FPESITES=file keeps the results as they are and writes every trapping instruction's address with its count
+   to the file (each new address, and every 4096 traps): the list of the places that rely on the EE's results
+   (docs/pc_port/NATIVE_PLAN.md, Step 10). */
 char *getenv(const char *name);
 void dw2_log(const char *a, const char *b);
 void dw2_crash_report(int sig, void *info, void *context);
@@ -93,6 +96,53 @@ static void set_gpr(u32 *g, int r, u32 v)
     g[idx[r & 7]] = v;
 }
 
+int open(const char *path, int flags, ...);
+long write(int fd, const void *buf, unsigned int n);
+int close(int fd);
+
+/* DW2_FPESITES: the trapping instructions and their counts */
+#define SITES 2048
+static struct { u32 ip, n; } sites[SITES];
+static int sites_on = -1, nsites;
+static unsigned int traps;
+static void sites_write(void)
+{
+    static const char *path;
+    char line[40];
+    int fd, k;
+    if (!path)
+        path = getenv("DW2_FPESITES");
+    fd = open(path, 0x241, 0644);
+    if (fd < 0)
+        return;
+    for (k = 0; k < nsites; k++) {
+        int n = snprintf(line, sizeof line, "%08x %u\n", sites[k].ip, sites[k].n);
+        write(fd, line, (unsigned int)n);
+    }
+    close(fd);
+}
+static void site_note(u32 ip)
+{
+    int k;
+    if (sites_on < 0)
+        sites_on = getenv("DW2_FPESITES") != 0;
+    if (!sites_on)
+        return;
+    traps++;
+    for (k = 0; k < nsites; k++)
+        if (sites[k].ip == ip) {
+            sites[k].n++;
+            if (!(traps & 4095))
+                sites_write();
+            return;
+        }
+    if (nsites < SITES) {
+        sites[nsites].ip = ip;
+        sites[nsites++].n = 1;
+        sites_write();
+    }
+}
+
 void dw2_ee_fpe(int sig, void *info, void *context)
 {
     int code = *(int *)((char *)info + 8);
@@ -108,6 +158,7 @@ void dw2_ee_fpe(int sig, void *info, void *context)
     }
     dw2_fpu_mode();                              /* the handler starts with the default MXCSR: compute the
                                                     results below with the EE's rounding (toward zero) */
+    site_note((u32)ip);
     xmm = fp + FP_XMM;
     for (;; p++) {
         if (*p == 0x66 || *p == 0xf2 || *p == 0xf3) pfx = *p;
