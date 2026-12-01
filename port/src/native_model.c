@@ -38,6 +38,7 @@ void dw2_log(const char *a, const char *b);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 void dw2_vif1_data(const void *qw, unsigned int count, int tte);
+void dw2_vu1_vf_get(int r, unsigned int out[4]);
 void sceVif1PkCnt(void *pk, unsigned int flag);
 void sceVif1PkAddCode(void *pk, unsigned int code);
 void *sceVif1PkTerminate(void *pk);
@@ -127,9 +128,12 @@ static u32 fog_frame;
 static int in_units;
 unsigned int *dw2_native_camera_words;      /* InitDrawVU1 (PC): where its packet holds the camera */
 
+static u32 camera_frame;
 void dw2_native_camera(int entry)
 {
     camera_at = dw2_native_camera_words;
+    slot_now();
+    camera_frame = frames;
     depth_range = entry == 0x0c ? 4185600.0f : entry == 0x0e ? 4192000.0f : 4166400.0f;
 }
 
@@ -396,8 +400,15 @@ static int compute(const njob *jb, u32 *ends)
     }
     {   /* the fog of the model: its origin's depth (bone 0's row 3 .w, at least 1) */
         float w = screen_rows[3][3], qv, t, base, scale;
-        __builtin_memcpy(&base, jb->fog + 2, 4);
-        __builtin_memcpy(&scale, jb->fog + 3, 4);
+        if (jb->fog) {
+            __builtin_memcpy(&base, jb->fog + 2, 4);
+            __builtin_memcpy(&scale, jb->fog + 3, 4);
+        } else {                                  /* vf30 as the vector unit holds it here (see dw2_native_skinned) */
+            u32 r30[4];
+            dw2_vu1_vf_get(30, r30);
+            __builtin_memcpy(&base, &r30[2], 4);
+            __builtin_memcpy(&scale, &r30[3], 4);
+        }
         if (!(w > 1.0f))
             w = 1.0f;
         qv = 1.0f / w;
@@ -714,7 +725,7 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     if (!dw2_native_on("models") && !dw2_native_checking)
         return 0;
     s = slot_now();
-    if (!camera_at || !fog_at || !in_units || fog_frame != frames || njobs[s] >= JOBS)
+    if (!camera_at || camera_frame != frames || njobs[s] >= JOBS)
         return 0;
     if (!model_shape(h) || unit[13 * 4 + 2] - 1 >= MAX_BONES) {
         stats[1]++;
@@ -724,7 +735,10 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     jobs[s][k].unit = unit;
     jobs[s][k].header = header_p;
     jobs[s][k].camera = camera_at;
-    jobs[s][k].fog = fog_at;
+    /* the fog constants: where the stage's set-up put them in this frame (disp_unit in a battle); elsewhere
+       (character select, the option screen, events without a stage) whichever program loaded vf30 last, which
+       is read from the vector unit's register when the stream reaches the MARK */
+    jobs[s][k].fog = fog_at && in_units && fog_frame == frames ? fog_at : 0;
     jobs[s][k].depth = depth_range;
     jobs[s][k].unit_qwc = unit[13 * 4 + 2] * 4 + 14;
     /* a data tag holding the MARK: aligned past the tag itself (the game's chains do not send a tag's upper

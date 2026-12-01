@@ -102,6 +102,12 @@ typedef struct vu {
 
 static u8 vu1_mem[16384], vu1_micro[16384], vu0_micro[4096];
 static dw2_qword vu1_vf[32], vu1_acc;
+/* (port/src/native_model.c, until the programs that load it are native too: a VU1 register as it is now, in the
+   stream's order on this thread) */
+void dw2_vu1_vf_get(int r, unsigned int out[4])
+{
+    __builtin_memcpy(out, vu1_vf[r & 31].u, 16);
+}
 static u32 vu1_vi[32];
 static vu VU1 = { vu1_vf, &vu1_acc, vu1_vi, vu1_mem, 16384, vu1_micro, 16384, 1, 0, 0, 0, 0, 0 };
 static vu VU0;
