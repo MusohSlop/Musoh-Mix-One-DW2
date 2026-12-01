@@ -12,9 +12,14 @@ before the map is drawn over the 2D background.
 
 ## `Brief_stgenv` (`020_stage/_data.c`, `u_int[24]`, 6 quadwords): "reset depth to far, colour untouched"
 
-Filled once by `init_renew_zbuff_env` (from `load_briefing_stage`), referenced (not copied) by
-`renew_zbuffer_mini`, which puts a DMA REF tag (`0x30000006`, address `Brief_stgenv`) into the frame's VIF1 chain.
-In the census it is the only packet left of the briefing's map: `Brief_stgenv`.
+Filled once by `init_renew_zbuff_env` (from `load_briefing_stage`), referenced (not copied) by a DMA REF tag
+(`0x30000006`, address `Brief_stgenv`) that `draw_briefing_stage` (legacy slot A123) puts into the frame's VIF1
+chain **after the map's batches**: the map is drawn, then the depth is reset, then the markers
+(`draw_briefing_object`) are drawn over the map, depth-tested only against each other. (`renew_zbuffer_mini` writes
+the same tag but has no caller in the US program: `objdump` of the Linux build finds only `draw_briefing_stage` and
+`init_renew_zbuff_env` referring to `Brief_stgenv`.) `draw_briefing_stage` also writes into its 76-quadword
+environment after the batches are referenced (MSCAL 0x380 at +288, the light matrix at +96, the colours at +224,
+the alpha 128.0 at +144): in the same frame, before the DMA reads it.
 
 | qw | Content | Meaning |
 | --- | --- | --- |
