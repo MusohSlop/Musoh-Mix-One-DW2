@@ -109,8 +109,11 @@ void dw2_vu1_vf_get(int r, unsigned int out[4])
     __builtin_memcpy(out, vu1_vf[r & 31].u, 16);
 }
 static u32 vu1_vi[32];
+unsigned int dw2_vu1_i(void) { return vu1_vi[21]; }             /* the I register */
+unsigned int dw2_vu1_pc(void);                                  /* where an MSCNT goes on (below) */
 static vu VU1 = { vu1_vf, &vu1_acc, vu1_vi, vu1_mem, 16384, vu1_micro, 16384, 1, 0, 0, 0, 0, 0 };
 static vu VU0;
+unsigned int dw2_vu1_pc(void) { return VU1.pc; }
 static u32 vu1_top;          /* TOP for XTOP: the VIF's TOPS when the program started */
 static u32 vu1_itop;
 
@@ -2310,6 +2313,16 @@ static void vu_census(u32 start)
     }
 }
 
+/* (port/src/native_stage.c, while some stage programs still run here: a program start's effect on the VIF's
+   double buffer without the program, as if an MSCNT had run) */
+void dw2_vif1_flip_tops(void)
+{
+    vif *x = &VIF[1];
+    vu1_top = x->tops;
+    x->tops = x->base + (x->dbf ? x->offset : 0);
+    x->dbf ^= 1;
+}
+
 static void run_program(vif *x, u32 start, int cont)
 {
     vu *v = x->v;
@@ -2443,6 +2456,28 @@ static void vif_word(vif *x, u32 w)
         int cmd = (w >> 24) & 0x7f, num = (w >> 16) & 0xff, imm = w & 0xffff;
         x->cmd = -1;
         x->code = w;
+        if (x->unit == 1) {   /* DW2_CHAINDUMP=BLANK: every VIF1 code of the transfers after vertical blank BLANK, for one
+                                 frame's worth (60,000 codes), to chaindump.txt, with the address of the data that
+                                 brought it (docs/pc_port/NATIVE_PLAN.md: the native families' layouts) */
+            static int want = -2, fd = -1;
+            static unsigned int left = 60000;
+            extern unsigned int dw2_census_src;
+            if (want == -2) {
+                const char *e = getenv("DW2_CHAINDUMP");
+                want = e ? atoi(e) : -1;
+            }
+            if (want >= 0 && left && dw2_vblanks() > (unsigned int)want) {
+                char line[80];
+                int k;
+                int open(const char *path, int flags, ...), write(int fd, const void *b, unsigned int n);
+                if (fd < 0)
+                    fd = open("chaindump.txt", 0x241, 0644);
+                k = snprintf(line, sizeof line, "%08x %02x %3d %04x  src %08x\n", w, cmd, num, imm, dw2_census_src);
+                if (fd >= 0)
+                    write(fd, line, (unsigned int)k);
+                left--;
+            }
+        }
         switch (cmd) {
         case 0x00: break;
         case 0x01: x->cycle = (u32)imm; break;

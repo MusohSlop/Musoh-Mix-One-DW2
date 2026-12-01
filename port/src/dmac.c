@@ -97,7 +97,7 @@ static void deliver(int ch, unsigned int madr, unsigned int qwc)
     if (!qwc)
         return;
     if (dw2_census_on < 0)
-        dw2_census_on = getenv("DW2_GSCENSUS") != 0;
+        dw2_census_on = getenv("DW2_GSCENSUS") != 0 || getenv("DW2_CHAINDUMP") != 0;
     if (dw2_census_on && (ch == 1 || ch == 2)) {
         dw2_census_src = madr & 0x81ffffffu;
     }

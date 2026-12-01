@@ -650,6 +650,11 @@ void dw2_native_mark(unsigned int imm)
     const nheader *h;
     static u32 ends[256];
     u32 r, at = 0;
+    if ((imm & 0xc000) == 0x4000) {             /* the stage's cells (port/src/native_stage.c) */
+        void dw2_native_cells_mark(unsigned int imm);
+        dw2_native_cells_mark(imm);
+        return;
+    }
     if ((imm & 0xc800) == 0xc800) {
         weapon_mark(s, i & 0x7ff);
         return;

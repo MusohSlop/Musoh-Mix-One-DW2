@@ -36,4 +36,10 @@ void close_stage_base_data(void *packet)
     end->q = (u128){0};
     end->w[0] = 0x17000000;
     Blk_num = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the batch drawn without the vector unit (port/src/native_stage.c) */
+        extern void dw2_native_cells(void *, void *);
+        dw2_native_cells(Pinf.start, end);
+    }
+#endif
 }
