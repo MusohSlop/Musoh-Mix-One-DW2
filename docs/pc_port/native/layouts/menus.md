@@ -13,9 +13,9 @@ patches a packet the other frame's chain references.
 ## The glyph packet (144 bytes, 9 qw): one letter of a menu word
 
 `g_make_mode_moji_vifgt`, `g_set_font_moji*`, `OMakeMsgVifgt`, the stage-clear and selection texts: VIF qw
-(FLUSH, DIRECT 8), GIF tag (`VGT_TAG`: PRIM + REGLIST), TEX0 (the font sheet with palette n: words 4 of the
-packet as u64; callers patch CBP with `(gulClutData[n][0] >> 6) << 37` and word 5 = 860 for the loading text),
-PRIM, then 4 x (RGBAQ, UV, XYZ2). Intent: "letter c of the menu font at (x, y), size `OFontSize[font]`, palette n,
+(FLUSH, DIRECT 8), GIF tag (`VGT_TAG`: PRIM + REGLIST), TEX0 (u64 4 of the packet: the font sheet with palette n; callers patch CBP with
+`(gulClutData[n][0] >> 6) << 37`), PRIM (u64 5; the briefing's loading text sets 860 = 0x35c: TRISTRIP, Gouraud,
+textured, blended, UV, context 2), then 4 x (RGBAQ, UV, XYZ2). Intent: "letter c of the menu font at (x, y), size `OFontSize[font]`, palette n,
 colour per corner". Referenced 9 qw at a time; a word is `N` consecutive packets.
 
 ## Title: `TITLE_LoadDraw`
