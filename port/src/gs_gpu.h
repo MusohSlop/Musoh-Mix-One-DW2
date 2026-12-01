@@ -460,6 +460,81 @@ static int gtex_target(u32 tbp, u32 tbw, int psm)
 }
 
 /* the decoded texture of TEX0 on the host (0: too large; drawn untextured) */
+/* DW2_TEXSURVEY=1 (native plan, Step 5): does each texture the game draws with start where one of its uploads
+   went, in the upload's format and width? Counted once a texture, to the log every 600 blanks */
+static struct { u32 dbp, dbw, dpsm, dx, dy, w, h; } up_tab[4096];
+static u32 up_n, sv_on = 2, sv_count[6];
+static u64 sv_seen[8192];
+static void tex_survey_upload(u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h)
+{
+    u32 k = up_n++ & 4095;
+    if (sv_on && dbp >= 0x1000 && dbp < 0x1500) {
+        static int told;
+        if (told++ < 16) {
+            char line[120];
+            snprintf(line, sizeof line, "upload: base %x width %u format %x at %u,%u size %ux%u", dbp, dbw, dpsm, dx, dy, w, h);
+            dw2_log("texture survey: ", line);
+        }
+    }
+    up_tab[k].dbp = dbp; up_tab[k].dbw = dbw; up_tab[k].dpsm = dpsm;
+    up_tab[k].dx = dx; up_tab[k].dy = dy; up_tab[k].w = w; up_tab[k].h = h;
+}
+static void tex_survey(u64 t0, int target)
+{
+    u32 tbp = bits(t0, 0, 14), tbw = bits(t0, 14, 6), psm = bits(t0, 20, 6), cbp = bits(t0, 37, 14), i, n, kind = 2, ck = 0;
+    u64 key = t0 & 0x1fffffffffffffull, hh = (key * 0x9e3779b97f4a7c15ull) >> 51;
+    if (sv_on == 2)
+        sv_on = getenv("DW2_TEXSURVEY") != 0;
+    if (!sv_on)
+        return;
+    for (i = 0; i < 64; i++, hh = (hh + 1) & 8191) {
+        if (sv_seen[hh] == key + 1)
+            return;
+        if (!sv_seen[hh])
+            break;
+    }
+    sv_seen[hh] = key + 1;
+    if (target) {
+        sv_count[3]++;
+        return;
+    }
+    n = up_n < 4096 ? up_n : 4096;
+    for (i = 0; i < n; i++) {
+        if (up_tab[i].dbp == tbp && up_tab[i].dpsm == psm && up_tab[i].dbw == tbw) { kind = 0; break; }
+        if (up_tab[i].dbp == tbp) kind = 1;
+    }
+    if (kind == 2) {                          /* (inside one: base, format and width of the nearest below) */
+        u32 best = 0xffffffffu, bi = 0;
+        for (i = 0; i < n; i++)
+            if (up_tab[i].dbp < tbp && tbp - up_tab[i].dbp < best) { best = tbp - up_tab[i].dbp; bi = i; }
+        if (best != 0xffffffffu && sv_count[2] < 12) {
+            char line[160];
+            snprintf(line, sizeof line, "  nearest upload below: base %x width %u format %x at %u,%u size %ux%u", up_tab[bi].dbp, up_tab[bi].dbw, up_tab[bi].dpsm, up_tab[bi].dx, up_tab[bi].dy, up_tab[bi].w, up_tab[bi].h);
+            dw2_log("texture survey: ", line);
+        }
+    }
+    if (psm == 0x13 || psm == 0x14) {
+        ck = 2;
+        for (i = 0; i < n; i++)
+            if (up_tab[i].dbp == cbp) { ck = up_tab[i].dx || up_tab[i].dy ? 1 : 0; break; }
+        sv_count[4 + (ck != 0)]++;
+    }
+    sv_count[kind]++;
+    if ((kind || ck == 2) && sv_count[kind] < 12) {
+        char line[160];
+        snprintf(line, sizeof line, "%s: tex0 %016llx (base %x width %u format %x, palette %x%s)",
+                 kind == 0 ? "as uploaded" : kind == 1 ? "base uploaded otherwise" : "no upload at its base", t0, tbp, tbw, psm, cbp,
+                 ck == 2 ? ", no upload at the palette" : "");
+        dw2_log("texture survey: ", line);
+    }
+    if ((sv_count[0] + sv_count[1] + sv_count[2] + sv_count[3]) % 25 == 0) {
+        char line[160];
+        snprintf(line, sizeof line, "textures: %u as uploaded, %u base uploaded otherwise, %u without, %u screen copies; palettes %u found, %u not at an upload's base",
+                 sv_count[0], sv_count[1], sv_count[2], sv_count[3], sv_count[4], sv_count[5]);
+        dw2_log("texture survey: ", line);
+    }
+}
+
 static gtex *gtex_get(ctx *c)
 {
     u64 t0 = c->tex0, key, ch, content;
@@ -482,6 +557,7 @@ static gtex *gtex_get(ctx *c)
         }
     }
     ti = gtex_target(tbp, tbw, psm);
+    tex_survey(t0, ti >= 0);
     if (ti >= 0) {
         gtgt *t = &gt[ti];
         int cw = w < t->w ? w : t->w, chh = h < t->h ? h : t->h;

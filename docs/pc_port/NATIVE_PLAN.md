@@ -49,6 +49,25 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   packets, and is played as the state and vertices it stands for (the bridge goes in Step 6). `DW2_NATIVE=render`
   sends every native VU program's output through it: a Free Mode briefing and battle 30 of 30 frames identical,
   the opening 6.2 million packets as draws with none left over.
+* **Step 4, the 2D layer, through the renderer (2026-12-01).** `DW2_NATIVE=2d`: the game's 2D packets (sprites,
+  text, HUD, menus), its GIF channel's chain (`sceGifPkRef`) and its draw environments and texture loads
+  (`sceGsPutDrawEnv`, `sceGsExecLoadImage`) become the renderer's commands, played where the packets were; the
+  packets are read when the stream reaches them, as the DMA read them (the game rewrites some after adding them).
+  A Free Mode run: the census shows no packet source left, every kick and transfer the renderer's; pictures by tick
+  28 of 30 identical, the two others one tick apart (nothing drawn otherwise). What is left of criterion 1 for 2D:
+  the game still lays its 2D out in the drawing chip's packet layout, which the renderer reads
+  (`docs/pc_port/native/render.md`).
+* **Tests repeat through loading screens (2026-12-01).** Under `DW2_LOCKSTEP` a disc read takes a vertical blank
+  for every 24 sectors, and loops that wait without `dw2_pc_idle` get theirs after a second: two runs of the same
+  build are now frame for frame identical (27 of 27, the same digest), where before they split two ways at loading
+  screens. `DW2_TICKSHOTS=T,...` (`tools/pc_port/tick_ab.sh`) saves the frames by lockstep tick. The digest also
+  hashes pointers the units keep into the frame's packets: a change of packet layout moves it without any change
+  of the game.
+* **Step 5, first survey (2026-12-01).** `DW2_TEXSURVEY=1`: the game uploads its textures in the format and width
+  it draws them with, each at its own base (8- and 4-bit indexed; a Free Mode run found no texture read in another
+  format than written). So a texture can be kept as the upload's pixels, without the GS's memory. The palettes are
+  the exception: they are uploaded in 8 x 2 pieces at offsets inside a shared area and named by the block they lie
+  in, so finding one needs the block order of a page (a small table per format).
 * **The method that reaches pixel-identical (Daniel's decision 1).** A family's VU1 program is rewritten in C from
   its meaning, with the VU's arithmetic (products and sums rounded one at a time, toward zero; the program's own
   order), and runs where the stream reaches it: the game's packet holds a VIF MARK (`0xc000 | slot << 12 | index`)

@@ -1462,6 +1462,9 @@ static void xfer_start(void)
     gs.xx = 0;
     gs.xy = 0;
     gs.xfer = dir == 0 && !g_xfer_drop;
+    if (dir == 0 || dir == 2)
+        tex_survey_upload(bits(gs.bitbltbuf, 32, 14), bits(gs.bitbltbuf, 48, 6), bits(gs.bitbltbuf, 56, 6), bits(gs.trxpos, 32, 11),
+                          bits(gs.trxpos, 48, 11), bits(gs.trxreg, 0, 12), bits(gs.trxreg, 32, 12));
     g_xfer_drop = 0;
     dw2_gs_stats[1]++;
     if (census_on > 0)
