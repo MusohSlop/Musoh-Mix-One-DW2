@@ -48,7 +48,8 @@ extern float GsWSMATRIX[4][4];
 
 /* ---------------------------------------------------------------- switches */
 
-/* DW2_NATIVE: a list of families drawn natively (models, stage, particles, effects, 2d, post, textures, vu0, sound) */
+/* DW2_NATIVE (dw2.ini native=): a list of the families done natively, of models, stage, clipped, effects, vu0,
+   render, 2d; unset or "all", every one; "none" (or any list without a family), the packet path for it */
 int dw2_native_on(const char *family)
 {
     static char list[256];
@@ -57,6 +58,8 @@ int dw2_native_on(const char *family)
     int n = 0;
     if (!read) {
         const char *e = getenv("DW2_NATIVE");
+        if (!e || !e[0] || !__builtin_strcmp(e, "all"))
+            e = "models,stage,clipped,effects,vu0,render,2d";
         int k;
         for (k = 0; e && e[k] && k < (int)sizeof list - 1; k++)
             list[k] = e[k];

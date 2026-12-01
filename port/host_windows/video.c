@@ -126,6 +126,8 @@ static int auto_scale(void)
 int input_settings_text(char *out, int size);
 int input_setting(const char *key, const char *val);
 
+static char native_pref[128] = "all";
+
 static void settings_save(void)
 {
     char path[MAX_PATH + 16], text[6000], res[8];
@@ -179,6 +181,10 @@ static void settings_save(void)
                  set.camstick, set.cam_x, set.cam_y,
                  set.voice > 0 && set.voice < host_voice_count ? host_voice[set.voice].key : voice_pref,
                  set.movies ? "subtitled" : "original", set.volume, host_gamefiles_pref, host_game_pref);
+    n += snprintf(text + n, sizeof text - (unsigned int)n,
+                  "; native: what the PC does itself instead of the PS2's way: all (default), none, or a list of models,\r\n"
+                  ";         stage, clipped, effects, vu0, render, 2d (for tests; the pictures are the same)\r\n"
+                  "native=%s\r\n", native_pref);
     n += input_settings_text(text + n, (int)sizeof text - n);
     f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if (f != INVALID_HANDLE_VALUE) {
@@ -189,6 +195,12 @@ static void settings_save(void)
 
 static void setting(const char *key, const char *val)
 {
+    if (!strcmp(key, "native")) {             /* DW2_NATIVE for the game (port/src/native_model.c, dw2_native_on) */
+        snprintf(native_pref, sizeof native_pref, "%s", val);
+        if (!GetEnvironmentVariableA("DW2_NATIVE", 0, 0) && val[0])
+            SetEnvironmentVariableA("DW2_NATIVE", val);
+        return;
+    }
     if (!strcmp(key, "renderer")) set.renderer = 1;    /* (only the GPU renderer is left: native plan, step 6) */
     else if (!strcmp(key, "resolution")) {
         set.auto_scale = (val[0] | 32) == 'a';
