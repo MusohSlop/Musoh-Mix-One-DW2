@@ -33,7 +33,15 @@ void draw_model2(StageVif1Packet *packet, StageFreeObjects *objects, int index, 
         ref = (StageQword *)entry->refs;
         for (j = 0; j < count; j++) {
             qwc = ref->w[0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            {   /* the block drawn without the vector unit (port/src/native_stage.c) */
+                extern int dw2_native_ref(void *, const void *, unsigned int);
+                if (!dw2_native_ref(packet, ref + 1, qwc))
+                    sceVif1PkRef(packet, ref + 1, qwc, 0, 0, 0);
+            }
+#else
             sceVif1PkRef(packet, ref + 1, qwc, 0, 0, 0);
+#endif
             ref = ref + qwc + 1;
         }
     }

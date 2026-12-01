@@ -131,7 +131,15 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
         }
         for (j = 0; j < count; j++) {
             int size = ref->qwc;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            {   /* the block drawn without the vector unit (port/src/native_stage.c) */
+                extern int dw2_native_ref(void *, const void *, unsigned int);
+                if (!dw2_native_ref(packet, ref + 1, size))
+                    sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+            }
+#else
             sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+#endif
             ref = ref + size + 1;
         }
     }

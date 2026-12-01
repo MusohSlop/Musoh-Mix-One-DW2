@@ -66,7 +66,15 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
             ref = (StageQword *)entry->refs;
             for (j = 0; j < n; j++) {
                 size = ref->w[0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                {   /* the block drawn without the vector unit (port/src/native_stage.c) */
+                    extern int dw2_native_ref(void *, const void *, unsigned int);
+                    if (!dw2_native_ref(packet, ref + 1, size))
+                        sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+                }
+#else
                 sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+#endif
                 ref = ref + size + 1;
             }
         }
@@ -92,7 +100,15 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
     ref = (StageQword *)object->refs;
     for (j = 0; j < n; j++) {
         size2 = ref->w[0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        {   /* the block drawn without the vector unit (port/src/native_stage.c) */
+            extern int dw2_native_ref(void *, const void *, unsigned int);
+            if (!dw2_native_ref(packet, ref + 1, size2))
+                sceVif1PkRef(packet, ref + 1, size2, 0, 0, 0);
+        }
+#else
         sceVif1PkRef(packet, ref + 1, size2, 0, 0, 0);
+#endif
         ref = ref + size2 + 1;
     }
 }

@@ -213,13 +213,14 @@ static int lay_out(const u32 *w, u32 nw)
     return 0;
 }
 
-/* run THIRD on in_mem, its GS packet into out_mem; the quadwords written, 0 if it cannot be done here */
-static u32 third(void)
+/* run THIRD on in_mem, its GS packet into out (room quadwords); the quadwords written, 0 if it cannot be done here;
+   *clipp: the clip flags, in and out */
+static u32 third(u32 *out, u32 room, u32 *clipp)
 {
     const v4 f0 = { 0.0f, 0.0f, 0.0f, 1.0f };
     v4 m1, m2, m3, m4, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m16, f30, iv, qv;
     v4 f8 = f0, f17 = f0, f18 = f0, f20 = f0, f21 = f0, f24 = f0, f25, f26, f27, f28 = f0, f29 = f0, f31 = f0, acc = f0;
-    u32 vi1, vi2, vi3, vi4, vi5, vi6, vi7, vi8, vi9, vi10, vi12, vi13, clip, top = 0, k, outn = 0;
+    u32 vi1, vi2, vi3, vi4, vi5, vi6, vi7, vi8, vi9, vi10, vi12, vi13, clip = *clipp, top = 0, k, outn = 0;
     float q = 0;
     u32 r[4];
     {   /* every set has vertices (with none the program would count 65535 down) */
@@ -247,7 +248,7 @@ static u32 third(void)
     REG(30, f30);
 #undef REG
     iv = B(((v4){ bitsf(dw2_vu1_i()), 0, 0, 0 }), 0);
-#define OUT(i) (out_mem + ((i) - 0x106) * 4)
+#define OUT(i) (out + ((i) - 0x106) * 4)
 #define STQ(i, x) __builtin_memcpy(OUT(i), &(x), 16)
 #define DIVQ() do { \
         double a_ = 1.0, b_ = vu_in(f28[3]); \
@@ -261,6 +262,8 @@ static u32 third(void)
     for (;;) {                                         /* THIRD_GROUP_LOOP */
         f25 = LDQ(vi8 + 1); f26 = LDQ(vi8 + 2); f27 = LDQ(vi8 + 3);
         vi3 = 3;
+        if (vi2 + 4 > 0x106 + room)
+            return 0;
         STQ(vi2 + 0, f25); STQ(vi2 + 1, f26); STQ(vi2 + 2, f27);
         vi7 = (vi2 + vi3) & 0xffff;
         vi3 = 4;
@@ -345,7 +348,7 @@ static u32 third(void)
                     OUT(vi7 - 1)[3] = vi9;                                        /* isw.w vi09, -1(vi07) */
                 k = vi12 != 0;
                 STQ(vi7 - 3, f20);
-                if (vi7 >= 0x106 + OUT_QW - 8)
+                if (vi7 + 4 > 0x106 + room)
                     return 0;
                 if (!k)
                     break;
@@ -367,6 +370,7 @@ static u32 third(void)
             break;
     }
     outn = vi7 - 0x106;
+    *clipp = clip;
 #undef OUT
 #undef STQ
 #undef DIVQ
@@ -391,9 +395,10 @@ static u32 third(void)
 typedef struct { const u32 *data; u32 qwc; } bjob;
 static bjob (*bjobs)[BJOBS];
 
-/* draw_briefing_stage / draw_briefing_object (PC guard): in place of sceVif1PkRef(pk, data, qwc, 0, 0, 0); 1 if the
-   MARK went into the packet, 0 if the reference should be made as before */
-int dw2_native_brief(void *pk, const void *data, unsigned int qwc)
+/* draw_briefing_stage, draw_briefing_object, draw_general_object_one and the other stage drawers (PC guard): in
+   place of sceVif1PkRef(pk, data, qwc, 0, 0, 0) of a block of the stage's file; 1 if the MARK went into the packet,
+   0 if the reference should be made as before */
+int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
 {
     void sceVif1PkCnt(void *pk, unsigned int flag);
     void sceVif1PkAddCode(void *pk, unsigned int code);
@@ -639,6 +644,43 @@ static u32 base_code(u32 *out, u32 room, u32 *clipp)
 
 static u32 *bcopy_mem;
 
+/* DW2_STAGECHECK=1: a block computed here is drawn by the vector unit too, its kicks compared word for word with the
+   segments computed here (port/src/gs.c calls dw2_stage_check at each kick while a block is checked) */
+int dw2_stage_checking;
+static const u32 *chk_out;
+static const u32 *chk_ends;
+static u32 chk_nseg, chk_seg, chk_block;
+static unsigned int chk_blocks, chk_bad;
+void dw2_stage_check(const unsigned char *mem, unsigned int addr, unsigned int size)
+{
+    u32 from, n, j;
+    if (!chk_nseg)
+        return;
+    if (chk_seg >= chk_nseg) {
+        if (++chk_bad <= 30) {
+            char line[96];
+            snprintf(line, sizeof line, "block %08x: a kick more than the %u computed here", chk_block, chk_nseg);
+            dw2_log("stage check: ", line);
+        }
+        return;
+    }
+    from = chk_seg ? chk_ends[chk_seg - 1] : 0;
+    n = chk_ends[chk_seg] - from;
+    chk_seg++;
+    for (j = 0; j < n * 4; j++) {
+        u32 vu = *(const u32 *)(mem + ((addr * 16 + j * 4) & (size - 1))), mine = chk_out[from * 4 + j];
+        if (vu != mine) {
+            if (++chk_bad <= 30) {
+                char line[200];
+                snprintf(line, sizeof line, "block %08x segment %u (pc %04x): quadword %u of %u word %u: the vector unit %08x, here %08x",
+                         chk_block, chk_seg - 1, dw2_vu1_pc(), j / 4, n, j % 4, vu, mine);
+                dw2_log("stage check: ", line);
+            }
+            return;
+        }
+    }
+}
+
 /* the VIF reached a map block's MARK */
 static void brief_mark(unsigned int imm)
 {
@@ -658,23 +700,50 @@ static void brief_mark(unsigned int imm)
     if (!bcopy_mem)
         bcopy_mem = dw2_big_alloc(OUT_QW * 16);
     clip = dw2_vu1_clip();
-    if (pc != 0x1c30 && pc != 0x1f00)
+    if (pc != 0x1c30 && pc != 0x1f00 && ((pc != 0x3838 && pc != 0x3ae8) || !dw2_native_on("objects")))
         goto vu;
     while (at < nw) {
         u32 n;
         r = lay_segment(j->data, nw, &at);
         if (r == 2)
             break;
-        if (!r || nseg >= 64 || (n = base_code(out_mem + used * 4, OUT_QW - used, &clip)) == 0)
+        if (!r || nseg >= 64)
+            goto vu;
+        n = (pc == 0x1c30 || pc == 0x1f00) ? base_code(out_mem + used * 4, OUT_QW - used, &clip)
+                                           : third(out_mem + used * 4, OUT_QW - used, &clip);
+        if (!n)
             goto vu;
         used += n;
         ends[nseg++] = used;
     }
     if (!nseg)
         goto vu;
+    if (dw2_stage_checking == 0)
+        dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
+    if (dw2_stage_checking > 0) {
+        chk_out = out_mem;
+        chk_ends = ends;
+        chk_nseg = nseg;
+        chk_seg = 0;
+        chk_block = (u32)j->data;
+        dw2_vif1_data(j->data, j->qwc, 0);
+        if (chk_seg != nseg && ++chk_bad <= 30) {
+            char line[96];
+            snprintf(line, sizeof line, "block %08x: %u kicks, %u segments here", chk_block, chk_seg, nseg);
+            dw2_log("stage check: ", line);
+        }
+        chk_nseg = 0;
+        chk_seg = 1;
+        if (++chk_blocks % 20000 == 0) {
+            char line[96];
+            snprintf(line, sizeof line, "%u blocks checked, %u reports", chk_blocks, chk_bad);
+            dw2_log("stage check: ", line);
+        }
+        return;
+    }
     if (++bstats[0] == 1 || bstats[0] % 2000 == 0) {
         char line[96];
-        snprintf(line, sizeof line, "%u map blocks here; to the vector unit %u (program), %u (shape)", bstats[0],
+        snprintf(line, sizeof line, "%u blocks here; to the vector unit %u (program), %u (shape)", bstats[0],
                  bstats[1], bstats[2]);
         dw2_log("native stage: ", line);
     }
@@ -707,10 +776,10 @@ static void brief_mark(unsigned int imm)
     }
     return;
 vu:
-    bstats[pc != 0x1c30 && pc != 0x1f00 ? 1 : 2]++;
+    bstats[pc != 0x1c30 && pc != 0x1f00 && pc != 0x3838 && pc != 0x3ae8 ? 1 : 2]++;
     if ((bstats[1] + bstats[2]) % 500 == 1) {
         char line[96];
-        snprintf(line, sizeof line, "%u map blocks here; to the vector unit %u (program %04x), %u (shape)", bstats[0],
+        snprintf(line, sizeof line, "%u blocks here; to the vector unit %u (program %04x), %u (shape)", bstats[0],
                  bstats[1], pc, bstats[2]);
         dw2_log("native stage: ", line);
     }
@@ -725,7 +794,7 @@ void dw2_native_cells_mark(unsigned int imm)
 {
     int s = (int)((imm >> 12) & (SLOTS - 1)), i = (int)(imm & 0xfff);
     const sjob *j;
-    u32 n;
+    u32 n, clip;
     if (imm == 0x7fff) {                         /* a map block's MSCNT, drawn here: the double buffer flips */
         dw2_vif1_flip_tops();
         return;
@@ -741,9 +810,12 @@ void dw2_native_cells_mark(unsigned int imm)
         in_mem = dw2_big_alloc(IN_QW * 16);
         out_mem = dw2_big_alloc(OUT_QW * 16);
     }
-    if (dw2_vu1_pc() == 0x3ae8 && lay_out(j->batch, j->qwc * 4) && (n = third()) != 0) {
+    clip = dw2_vu1_clip();
+    if ((dw2_vu1_pc() == 0x3ae8 || dw2_vu1_pc() == 0x3838) && lay_out(j->batch, j->qwc * 4) &&
+        (n = third(out_mem, OUT_QW, &clip)) != 0) {
         static u32 head[8] __attribute__((aligned(16)));
         stats[0]++;
+        dw2_vu1_clip_set(clip);
         dw2_gs_native(out_mem, n, (u32)j->batch, j->qwc * 16);
         /* (VU memory and its double buffer as the stream would leave them: a later MSCNT of init_env_packet runs
            the program again on what lies at TOP) */
@@ -754,7 +826,7 @@ void dw2_native_cells_mark(unsigned int imm)
         dw2_vif1_flip_tops();
         return;
     }
-    stats[dw2_vu1_pc() == 0x3ae8 ? 2 : 1]++;
+    stats[dw2_vu1_pc() == 0x3ae8 || dw2_vu1_pc() == 0x3838 ? 2 : 1]++;
     if ((stats[1] + stats[2]) % 5000 == 1) {
         char line[96];
         snprintf(line, sizeof line, "%u batches here; to the vector unit %u (program %04x), %u (shape)", stats[0], stats[1],

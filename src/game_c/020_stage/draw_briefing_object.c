@@ -50,8 +50,8 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
             size = ref->qwc;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             {   /* the block drawn without the vector unit (port/src/native_stage.c) */
-                extern int dw2_native_brief(void *, const void *, unsigned int);
-                if (!dw2_native_brief(packet, ref + 1, size))
+                extern int dw2_native_ref(void *, const void *, unsigned int);
+                if (!dw2_native_ref(packet, ref + 1, size))
                     sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
             }
 #else

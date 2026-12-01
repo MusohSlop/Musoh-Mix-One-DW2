@@ -2007,6 +2007,12 @@ void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int siz
         if (dw2_native_checking)
             dw2_native_check(mem, addr, size);
     }
+    {
+        extern int dw2_stage_checking;
+        void dw2_stage_check(const unsigned char *mem, unsigned int addr, unsigned int size);
+        if (dw2_stage_checking > 0)
+            dw2_stage_check(mem, addr, size);
+    }
     while (guard++ < 1024) {
         const u32 *tag = (const u32 *)(mem + ((addr * 16) & (size - 1)));
         u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28, n, k;
