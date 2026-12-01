@@ -23,8 +23,8 @@ Conventions every builder keeps:
 
 - **Coordinates.** x = (`gScreenX` + screen x) << 4, y = (`gScreenY` + screen y / `gResV_div`) << 4. `gScreenX` =
   2048 - 320, `gScreenY` = 2048 - `gResV`/2 (`set_main_graph`); `gResV_div` is 2 in the interlaced mode the game
-  runs in (the frame buffer is one field, 224 or 256 lines: a HUD laid out in 448 lines has its y halved). The
-  layout tables (`GsprmTexInfo`: x, y, u, v, w, h, clut, filter; 32 bytes) are in 640 x 448 screen units.
+  runs in (the frame buffer holds one field, `gResV` = 216 lines in US/JP, 256 in EU: a HUD laid out in full-frame lines has its y halved). The
+  layout tables (`GsprmTexInfo`: x, y, u, v, w, h, clut, filter; 32 bytes) are in 640 x full-frame-line units.
 - **Depth.** z = 65535 (or 65534 for a layer under it) with depth GEQUAL: the HUD is in front of everything and
   later HUD draws of the same z still pass.
 - **Hidden means zero area.** A slot that must not show is not skipped: its corners are set to (0, 0) (sometimes
