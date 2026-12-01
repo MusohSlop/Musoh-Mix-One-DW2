@@ -80,6 +80,32 @@ DISPFB1/DISPLAY1 from `sSysDisp1[frame]` and programs the write-back (EXTBUF = `
 the display's DX/DY and the screen size, EXTWRITE = 1); else EXTWRITE = 0. The same blur as the game's
 `SetFeedBack` ([frame_display.md](frame_display.md)): "blend the previous picture over this one".
 
+## What the census still sees in the opening (the only packets left with every family on)
+
+The opening run (no pad, 240 s: 3,601 steps, the whole opening; `DW2_GSCENSUS=sender`, every family native):
+82.8 million kicks through the renderer, and from `RunOpening`'s display lists **658,743 kicks and 383,334
+transfers** still as packets (`WriteFrameBufferImmediate` 10 transfers). By kind:
+
+| Kicks / transfers | GS kind (census) | Producer (from the packet shapes) |
+| ---: | --- | --- |
+| 345,984 | TRISTRIP, textured (UV), blended (ALPHA 0x44) | `CEffect3D` particles and planes (`095_plane`: `AddPlanePacket`, `g_MakeParticlePacketCNT`; `CEffect3D` at `+0xc890` `nextPlane`, `planeInfo[20]`, `planes[20]` (`Plane`: position, velocity, scale, rotation, alpha)) |
+| 183,759 | TRISTRIP, Gouraud, untextured, ALPHA 0x48 (additive) | `CLocus::MakeLocusPacket` (sword trails: 10 key matrices x 2 end points expanded to a Catmull-Rom strip of up to 27 x 2 vertices; ST, RGBAQ, XYZF2 packed; alpha falling along the trail; the ADC bit when any of the last three vertices is clipped); `_SetLocusGSReg`: ZBUF with ZMSK (no depth write), ALPHA_1 0x48 |
+| 54,656 + 2,858 | SPRITE, untextured | `CEffect2D` fades and flashes |
+| 12,746 + 6,896 + 6,844 | SPRITE, textured (UV) | `CEffect2D::SetFrameBuffSpr` (frame-buffer effects, [feffect2d.md](feffect2d.md)), the sun and lens flare (`_SetDazzleSprPacket`, `_SetFlareScreenPacket`) |
+| 44,740 | TRIFAN, textured (STQ), fogged | the stage render's fans (`131_StageRender`) |
+| 192,081 + 191,253 transfers | image transfers PSMT8 and PSMCT32 | `CTexture::WriteFrameBuffer`: every texture a scene uses is sent again each step (8-bit image + its 32-bit palette), about 106 transfers a step |
+
+(The producer column is read from the packet shapes each builder writes: the PRIM bits and register lists in
+`MakeLocusPacket` (`0xc099`/`0xc0b9 << 46`: TRISTRIP, Gouraud, blended, textured or not, regs ST RGBAQ XYZF2),
+`_SetLocusGSReg`, `SetFrameBuffSpr` (0x116/0x156), the plane and flare builders; the census gives kinds, not
+functions. Pinning each row to its function needs a census by the data's address, which for the opening is heap
+memory: not done.)
+
+`CLocus` (legacy and `096_locus`): `tagLocasData` (key matrices `[10][4][4]` at 0, end points `[2][4]` at 0x280,
+`blend` at 0x2b4, colours `[2][4]` (u8 RGBA) at 0x2bc; 720 bytes a trail); `SetLocusColor(i, a, b)` writes the colours of trail i at
+`this + i * 720 + 128 + 0x2bc`; the basis matrix of the spline at `this + 0x1160` (`MakeBasisMatrix`: the
+Catmull-Rom coefficients).
+
 ## Step 6
 
 The opening keeps its own loop (`RunOpening`) and its music timing; its packets become: a clear (from `clear0`'s
