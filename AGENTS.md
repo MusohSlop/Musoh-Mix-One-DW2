@@ -40,3 +40,18 @@ address map). Follow [docs/pc_port/NATIVE_PLAN.md](docs/pc_port/NATIVE_PLAN.md):
 each with its exit test, and the decisions still open with the user (section 16). Rewriting game routines for
 the PC build behind `DW2_PLATFORM == DW2_PLATFORM_PC` is permitted for this work; the clean copy of the
 decompiled sources stays the tag `clean-decomp-2026-11-29`.
+
+## Native conversion: autonomous run and lanes (2026-12-01)
+
+Daniel asked for the native conversion to continue without him until NATIVE_PLAN.md section 15's final audit
+passes. His decisions in section 16 stand; every other call is made by the agent and recorded in the plan's
+Progress as "Decided (agent): ...". Only an irreversible choice that could go either way, or one that would change
+gameplay or the look against his decisions, waits: a "**Waiting on Daniel:**" line at the top of Progress, and work
+moves on to something else meanwhile.
+
+The session on `main` does Steps 5 and 6 and integrates the lanes (docs/pc_port/native/lanes/README.md):
+native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on branch `<lane>`. **Only main edits**
+`port/src/gs.c`, `port/src/gs_gpu.h`, `port/src/render.c`, `port/src/render_pk.c`, `port/src/dmac.c`, `port/src/vu.c`,
+`port/src/native_*.c` and `port/include/dw2_render.h`. Lanes keep to the files their brief allows; `platform.c` and
+`runtime.c` are shared with small separate hunks. Long runs on the Linux build guest take its lock
+(`flock /tmp/dw2-vm.lock`); lane outputs stay under `/tmp/<lane>`.

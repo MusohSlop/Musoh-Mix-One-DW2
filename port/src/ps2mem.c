@@ -603,3 +603,11 @@ void *realloc(void *p, dw2_size_t n)
     free(p);
     return q;
 }
+
+/* the game heap's range (platform.c's tick digest hashes a pointer into it by its offset, so two builds whose
+   port data differ in size, which moves the heap, still give the same digest for the same simulation) */
+void dw2_heap_range(unsigned int *lo, unsigned int *hi)
+{
+    *lo = heap_lo;
+    *hi = heap_hi;
+}

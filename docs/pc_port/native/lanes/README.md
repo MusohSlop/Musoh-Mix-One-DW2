@@ -1,0 +1,51 @@
+# Native plan lanes
+
+Daniel asked (2026-12-01) for the native conversion (docs/pc_port/NATIVE_PLAN.md) to run on its own until the final
+audit (section 15) passes, with parallel lanes for the work that does not touch the graphics chain. Main (the
+session that owns `main`) does Steps 5 and 6 and integrates the lanes.
+
+| Lane | Branch / worktree | Brief |
+| --- | --- | --- |
+| native-vu0 | `native-vu0`, `..\worktrees\native-vu0` | [native-vu0.md](native-vu0.md): Step 7.2, the inline VU0 primitives |
+| native-layouts | `native-layouts`, `..\worktrees\native-layouts` | [native-layouts.md](native-layouts.md): the raw-offset structures of the packet builders |
+| native-tests | `native-tests`, `..\worktrees\native-tests` | [native-tests.md](native-tests.md): pad scripts and exit tests on five releases, then Step 8 and Step 10.3 |
+
+## Rules every lane keeps
+
+- Daniel's decisions (NATIVE_PLAN section 16) stand: pixel-identical, no software renderer, bit-identical VU0 maths,
+  the reverb kept, 64-bit with Step 9, the C++ object model left. Any other call: take the most reasonable reading,
+  write it in the lane brief's log as "Decided (agent): ..." with the reason, and go on.
+- Never push. Never delete the tags `clean-decomp-2026-11-29` or `pre-native-2026-11-30`. Never commit game data or
+  output made from it (frames, dumps, disc bytes, extracted files).
+- Game sources change only under `#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1`, and every edited unit still
+  matches the PS2 in all five releases (`tools/pc_port/verify5.sh`). A release that failed before the edit may
+  fail after it; show that with the same check at the parent commit.
+- Main alone edits `port/src/gs.c`, `gs_gpu.h`, `render.c`, `render_pk.c`, `dmac.c`, `vu.c`, `native_*.c` and
+  `port/include/dw2_render.h` (AGENTS.md). A lane that needs a change there describes it in its hand-back.
+  `port/src/platform.c` and `runtime.c` are shared: keep a lane's hunks small and self-contained.
+- Commit each finished change on the lane branch with its test results in the message, before any long run.
+  No attribution trailers in commit messages.
+- Stuck after a few attempts: write what was tried in the brief's log, move the item to the back, take the next.
+- Keep the brief's "State" section current: what is done, what is next. A fresh session must be able to continue
+  from it alone.
+
+## The Linux build guest
+
+One guest serves everyone (14 cores; the root disk is nearly full, so do not keep large copies there).
+
+- `sh tools/pc_port/guest.sh LANE 'COMMAND'` copies the lane's checkout to `~/wt/LANE` and runs COMMAND there with
+  `LANE` and `OUT=/tmp/LANE` set. Lane outputs go under `$OUT` only (`/tmp/lin`, `/tmp/ab`, `/tmp/pc-*` belong to
+  main).
+- Builds, game runs, soaks and `verify5.sh` take the guest's lock: `flock /tmp/dw2-vm.lock COMMAND`. Hold it for
+  one run at a time, not for a whole session.
+- A build for a lane: `python3 tools/pc_port/pc_link.py --out $OUT/pc-us --evidence $OUT/link-us --region us
+  --jobs 14` then `sh port/host_linux/build.sh $OUT/lin $OUT/pc-us us` (Windows host: `port/host_windows/build.sh
+  $OUT/win $OUT/pc-us us`).
+- A lockstep comparison: `sh tools/pc_port/tick_ab.sh TAG SECONDS "ENV"` (frames by tick and the tick digest into
+  `$OUT/ab/TAG`), then `tools/pc_port/digest_compare.py` and `shot_compare.py`. The pad scripts are in
+  `tools/pc_port/pads/` (`us_free.txt`: US Free Mode to a battle; `us_soak.txt`: a long battle).
+- The US disc is on the guest (`~/gamefiles/us`). Other discs: copy `F:\Claude Decomps\DW2\pc-windows\gamefiles\<r>\disc.bin`
+  to `$OUT/gf/<r>/disc.bin` for the run and delete the copy afterwards.
+- Digests: since 2026-12-01 the tick digest hashes a pointer into the game heap as its offset, so builds whose
+  port data differ in size compare. A difference that remains is a difference in the simulation.
+- Python is on the guest only; on Windows use perl or sed.
