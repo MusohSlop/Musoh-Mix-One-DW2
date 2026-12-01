@@ -367,6 +367,9 @@ int dw2_dma_wait(unsigned int b)
     struct dw2_timespec nap = { 0, 20000 };
     unsigned int spins = 0;
     int n = 0;
+    extern volatile int dw2_dma_waiting;     /* (platform.c: lockstep holds the blank meanwhile) */
+    int was = dw2_dma_waiting;
+    dw2_dma_waiting = 1;
     while (DW2_REG32(b + CHCR) & 0x100u) {
         if (++spins < SPINS) {
             __asm__ volatile("pause");
@@ -388,6 +391,7 @@ int dw2_dma_wait(unsigned int b)
         dw2_field_update();
         nap_grown(&nap, spins - SPINS);
     }
+    dw2_dma_waiting = was;
     return 0;
 }
 

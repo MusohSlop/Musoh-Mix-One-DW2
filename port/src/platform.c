@@ -337,6 +337,7 @@ unsigned int dw2_script_clock(void)
 {
     return lockstep > 0 ? waited_ticks : vblank_count;
 }
+volatile int dw2_dma_waiting;            /* dmac.c: the game's thread waits for a DMA transfer to end */
 static int lockstep_hold(void)
 {
     static long long last;
@@ -345,8 +346,15 @@ static int lockstep_hold(void)
         lockstep = getenv("DW2_LOCKSTEP") != 0;
     if (!lockstep)
         return 0;
+    if (dw2_dma_waiting && last && t - last < 5000000)
+        return 1;                       /* a transfer the game waits for: its length is the machine's, not a tick */
     if (!game_waits && !load_waits && last && t - last < 1000000)
         return 1;
+    if (last && !game_waits && !load_waits) {
+        static int told;
+        if (told++ < 20)
+            dw2_log("lockstep: ", "a blank given after a second without a wait for one (a wait the lockstep does not know)");
+    }
     last = t;
     return 0;
 }
