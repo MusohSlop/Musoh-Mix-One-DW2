@@ -36,8 +36,11 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
 - `sh tools/pc_port/guest.sh LANE 'COMMAND'` copies the lane's checkout to `~/wt/LANE` and runs COMMAND there with
   `LANE` and `OUT=/tmp/LANE` set. Lane outputs go under `$OUT` only (`/tmp/lin`, `/tmp/ab`, `/tmp/pc-*` belong to
   main).
-- Builds, game runs, soaks and `verify5.sh` take the guest's lock: `flock /tmp/dw2-vm.lock COMMAND`. Hold it for
-  one run at a time, not for a whole session.
+- Only runs whose result depends on time take the guest's lock (`flock /tmp/dw2-vm.lock COMMAND`): real-time game
+  runs (soaks, the attract loop, stall hunts, speed measurements). Lockstep runs (`DW2_LOCKSTEP=1`: the same frames
+  and digest at any speed), builds and `verify5.sh` run without it; a build uses `--jobs 6` at most so three can
+  share the 14 cores. Hold the lock for one run at a time. (Changed 2026-12-01: locking everything made a queue an
+  hour long.)
 - A build for a lane: `python3 tools/pc_port/pc_link.py --out $OUT/pc-us --evidence $OUT/link-us --region us
   --jobs 14` then `sh port/host_linux/build.sh $OUT/lin $OUT/pc-us us` (Windows host: `port/host_windows/build.sh
   $OUT/win $OUT/pc-us us`).
