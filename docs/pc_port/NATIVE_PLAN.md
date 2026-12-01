@@ -62,6 +62,22 @@ Next three items for main:
   space is rewritten family by family to record commands instead (native-layouts gives their structures). Why:
   it is the smallest change that removes the hardware while keeping the pixel-identical proof at every step.
 * **Decided (agent), 2026-12-01: `mathfix.c` stays.** See Step 10.1 below.
+* **Measured, 2026-12-01 (Daniel's request: before, after Step 6, after Step 9).** Windows, the reference PC (real
+  GPU), the same US Free Mode pad script for 180 s in real time (`DW2_NOMOVIE=1 DW2_FIXED_SEED=1`; the pre-native
+  build has no lockstep, so neither uses it), `DW2_HOSTPROFILE=1 DW2_HOSTSTATUS=1`, the user's picture settings
+  (x6, 60 fps, 2x antialiasing) in a window. Both reached the battle (10,353 and 10,320 game frames). CPU seconds
+  over the run (the host profiler's thread totals, about 170 s of it; "battle" = the last 10 s):
+
+  | Thread | `pre-native-2026-11-30` | 2026-12-01 (main at 9ee5c9dd) | battle, before / after |
+  | --- | ---: | ---: | ---: |
+  | game | 28.5 | 24.5 | 3.72 / 2.67 |
+  | DMA (VIF, VU1 programs, natives) | 12.3 | 11.7 | 1.52 / 0.97 |
+  | GS (translator, host calls) | 19.0 | 16.4 | 2.75 / 1.38 |
+  | clock | 0.5 | 0.6 | |
+  | whole process (incl. the host's and the driver's threads) | 79.8 | 74.1 | |
+
+  The script is `F:\Claude Decomps\DW2\profile\run_profile.ps1` (two run folders beside it, the user's `dw2.ini`
+  copied with a window and the disc folder's path); the host profiler prints each thread's CPU time since 9ee5c9dd.
 
 **2026-11-30.** Start: `pre-native-2026-11-30`, backups in `..ackups\`. Daniel's decisions are in section 16.
 
