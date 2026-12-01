@@ -461,15 +461,21 @@ static void vblank_tick(int sig)
         }
     }
     {   /* DW2_BACKTRACE_AT=N[,M...]: where the game is at those vertical blanks (keeps running) */
-        static const char *at = (const char *)1;
+        static char at[256];                    /* (a copy: the host's getenv reuses its buffers) */
+        static int read;
         const char *p;
-        if (at == (const char *)1)
-            at = getenv("DW2_BACKTRACE_AT");
-        for (p = at; p && *p;) {
+        if (!read) {
+            const char *e = getenv("DW2_BACKTRACE_AT");
+            int k;
+            for (k = 0; e && e[k] && k < (int)sizeof at - 1; k++)
+                at[k] = e[k];
+            read = 1;
+        }
+        for (p = at; *p;) {
             unsigned int n = 0;
             while (*p >= '0' && *p <= '9')
                 n = n * 10 + (unsigned int)(*p++ - '0');
-            if (*p == ',')
+            while (*p && (*p < '0' || *p > '9'))
                 p++;
             if (n == vblank_count) {
                 void *frames[64];

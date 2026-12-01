@@ -2254,9 +2254,61 @@ static void vu_stats(vu *v, u32 start, unsigned int us)
 }
 
 static int vu1_dump_out;
+/* DW2_GSCENSUS: VU1 program starts by the address of the data that started them and the program's start (byte
+   address; continued programs as 0x80000000 | where they go on), every 600 vertical blanks to vucensus.txt */
+extern unsigned int dw2_census_src;
+extern int dw2_census_on;
+static struct vcen { u32 src, start, n; } *vcens;
+static int nvcens;
+static void vu_census(u32 start)
+{
+    u32 src = dw2_census_src;
+    static unsigned int dumped;
+    int i;
+    if (!vcens)
+        vcens = dw2_big_alloc(16384 * sizeof *vcens);
+    static int *slot;
+    u32 h = (src * 0x9e3779b1u ^ start * 0x85ebca6bu) >> 17;
+    if (!slot) {
+        slot = dw2_big_alloc(32768 * sizeof *slot);
+        for (i = 0; i < 32768; i++)
+            slot[i] = -1;
+    }
+    for (;; h = (h + 1) & 32767) {
+        i = slot[h];
+        if (i < 0 || (vcens[i].src == src && vcens[i].start == start))
+            break;
+    }
+    if (i >= 0)
+        vcens[i].n++;
+    else if (nvcens < 16384) {
+        slot[h] = nvcens;
+        vcens[nvcens].src = src;
+        vcens[nvcens].start = start;
+        vcens[nvcens++].n = 1;
+    }
+    if (dw2_vblanks() / 600 != dumped) {
+        static char *buf;
+        int fd, o = 0;
+        int open(const char *path, int flags, ...), write(int fd, const void *b, unsigned int n), close(int fd);
+        dumped = dw2_vblanks() / 600;
+        if (!buf)
+            buf = dw2_big_alloc(16384 * 48);
+        for (i = 0; i < nvcens; i++)
+            o += snprintf(buf + o, 48, "vu1 src %08x start %08x n %u\n", vcens[i].src, vcens[i].start, vcens[i].n);
+        fd = open("vucensus.txt", 0x241, 0644);
+        if (fd >= 0) {
+            write(fd, buf, (unsigned int)o);
+            close(fd);
+        }
+    }
+}
+
 static void run_program(vif *x, u32 start, int cont)
 {
     vu *v = x->v;
+    if (dw2_census_on > 0 && x->unit == 1)
+        vu_census(cont ? v->pc | 0x80000000u : start * 8);
     trace(cont ? "mscnt" : "mscal", x->unit, cont ? v->pc : start * 8, 0);
     if (x->unit == 1) {
         vu1_top = x->tops;

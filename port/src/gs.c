@@ -1213,19 +1213,34 @@ static void gs_sync(void)
    blend equation, tests, draw and depth buffer and texture kind is counted, and so is every distinct transfer; the
    table goes to gscensus.txt in the current directory every 600 vertical blanks (written over). */
 static int census_on = -1;
+static u32 census_src;                  /* where the data being drawn came from (dw2_gs_source; native plan, step 0) */
+#define CENS_MAX 16384
 static struct cen { u32 k[10]; u32 n, first; } *cens;
 static int ncens;
+static int *cens_slot;
 static void census_add(const u32 *k)
 {
-    int i;
-    if (!cens)
-        cens = dw2_big_alloc(1024 * sizeof *cens);
-    for (i = 0; i < ncens; i++)
+    u32 h = 2166136261u;
+    int i, s;
+    if (!cens) {
+        cens = dw2_big_alloc(CENS_MAX * sizeof *cens);
+        cens_slot = dw2_big_alloc(CENS_MAX * 2 * sizeof *cens_slot);
+        for (i = 0; i < CENS_MAX * 2; i++)
+            cens_slot[i] = -1;
+    }
+    for (i = 0; i < 10; i++)
+        h = (h ^ k[i]) * 16777619u;
+    for (s = (int)(h & (CENS_MAX * 2 - 1));; s = (s + 1) & (CENS_MAX * 2 - 1)) {
+        i = cens_slot[s];
+        if (i < 0)
+            break;
         if (!__builtin_memcmp(cens[i].k, k, sizeof cens[i].k)) {
             cens[i].n++;
             return;
         }
-    if (ncens < 1024) {
+    }
+    if (ncens < CENS_MAX) {
+        cens_slot[s] = ncens;
         __builtin_memcpy(cens[ncens].k, k, sizeof cens[ncens].k);
         cens[ncens].n = 1;
         cens[ncens++].first = dw2_vblanks();
@@ -1246,7 +1261,7 @@ static void census_prim(int type, u64 attr, ctx *c)
                                bits(c->clamp, 0, 4) << 16 | (u32)(tc_cur == 0) << 20 : 0xffffffffu;
     k[8] = (u32)(gs.dthe & 1) | (u32)(gs.colclamp & 1) << 1 | (u32)(gs.pabe & 1) << 2 | (u32)(c->fba & 1) << 3 |
            (u32)((bits(c->xyoffset, 32, 16) & 15) >= 8) << 4;
-    k[9] = 0;
+    k[9] = census_src;
     census_add(k);
 }
 
@@ -1268,6 +1283,7 @@ static void census_xfer(void)
         k[6] = dbp;
         k[7] = 0;
     }
+    k[9] = census_src;
     census_add(k);
 }
 
@@ -1278,7 +1294,7 @@ static void census_dump(void)
     if (!cens)
         return;
     if (!buf)
-        buf = dw2_big_alloc(1024 * 160);
+        buf = dw2_big_alloc(CENS_MAX * 180);
     for (i = 0; i < ncens; i++) {
         const u32 *k = cens[i].k;
         if (k[0] == 1)
@@ -1286,8 +1302,8 @@ static void census_dump(void)
                           k[1] & 7, k[1] & 0x7f8, k[2], k[3], (k[4] & 511) * 32, (k[4] >> 9) & 63, k[4] >> 16, k[5],
                           (k[6] & 511) * 32, (k[6] >> 16) & 15, k[6] >> 24, k[7], k[8], k[9], cens[i].n, cens[i].first);
         else
-            o += snprintf(buf + o, 160, "xfer dir %u psm %04x srcbuf %x dstbuf %x sbp %x dbp %x wh %08x n %u first %u\n", k[1], k[2],
-                          k[3], k[4], k[5], k[6], k[7], cens[i].n, cens[i].first);
+            o += snprintf(buf + o, 180, "xfer dir %u psm %04x srcbuf %x dstbuf %x sbp %x dbp %x wh %08x sc %08x n %u first %u\n", k[1],
+                          k[2], k[3], k[4], k[5], k[6], k[7], k[9], cens[i].n, cens[i].first);
     }
     fd = open("gscensus.txt", 0x241, 0644);
     if (fd >= 0) {
@@ -1354,6 +1370,8 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     ctx *c = cur_ctx();
     static const int count[8] = { 1, 2, 2, 3, 3, 3, 2, 1 };
     if (gpu_on) {
+        if (census_on > 0 && kick)
+            census_prim(type, attr, c);     /* (counts drawing kicks: a list's every vertex, a strip's) */
         gpu_vertex(x, y, z, f, kick);
         return;
     }
@@ -1591,10 +1609,13 @@ static void reg_write(int r, u64 v)
 static struct { int active, mode, nreg, reg, left; u64 regs, tag_prim; int pre; } gif;
 
 /* the GIF unit for one path: consumes quadwords, keeping its tag state between deliveries */
+static const u32 *census_qsrc;          /* DW2_GSCENSUS: the source of each quadword being consumed (gs_thread) */
 static void gif_qwords(const u32 *q, unsigned int n)
 {
     unsigned int i;
     for (i = 0; i < n; i++, q += 4) {
+        if (census_qsrc)
+            census_src = census_qsrc[i];
         u64 lo = q[0] | (u64)q[1] << 32, hi = q[2] | (u64)q[3] << 32;
         if (!gif.active && q[0] == 0 && q[2] == SOURCE_MARK) {      /* dw2_gs_source: not GIF data */
             if (gpu_on)
@@ -1698,7 +1719,9 @@ static void frame_out(int done_fbp, int to_file);
 
 #define QUEUE_QW (1u << 20)                 /* 16 MB of quadwords */
 static u32 *queue;
-static volatile u32 q_head, q_tail;          /* written by producers / by the GS thread, in quadwords */
+static volatile u32 q_head, q_tail;
+static u32 *qsrc;                               /* DW2_GSCENSUS: beside each quadword, the address it came from */
+extern unsigned int dw2_census_src;             /* (dmac.c) */          /* written by producers / by the GS thread, in quadwords */
 
 /* DW2_TIMELINE=N: from vertical blank N, 400 lines: each blank (display buffer, queue) and each turn of the drawing
    to another buffer, with its time after the blank */
@@ -1793,7 +1816,9 @@ static void *gs_thread(void *arg)
             spins = 0;
             {
                 long long t0 = dw2_now_us();
+                census_qsrc = qsrc ? qsrc + t : 0;
                 gif_qwords(queue + t * 4, n);
+                census_qsrc = 0;
                 dw2_times[2] += (unsigned int)(dw2_now_us() - t0);
             }
             __sync_synchronize();
@@ -1856,6 +1881,8 @@ static void gs_start(void)
     make_columns();
     gpu_start();
     queue = dw2_big_alloc(QUEUE_QW * 16);
+    if (census_on)
+        qsrc = dw2_big_alloc(QUEUE_QW * 4);
     pthread_create(&th, 0, gs_thread, 0);
 }
 
@@ -1873,6 +1900,9 @@ static void enqueue(const u32 *qw, unsigned int count)
         n = count < room ? count : room;
         if (n > QUEUE_QW - h) n = QUEUE_QW - h;
         __builtin_memcpy(queue + h * 4, qw, n * 16);
+        if (qsrc)
+            for (i = 0; i < n; i++)
+                qsrc[h + i] = dw2_census_src;
         __sync_synchronize();
         q_head = (h + n) & (QUEUE_QW - 1);
         qw += n * 4;

@@ -87,11 +87,20 @@ static const void *addr(unsigned int a)
     return (const void *)(a & 0x01ffffffu);
 }
 
+/* DW2_GSCENSUS: the address of the data being handed on (vu.c counts the programs it starts by it; gs.c, through
+   dw2_gs_source, the primitives and transfers) */
+unsigned int dw2_census_src;
+int dw2_census_on = -1;
 static void deliver(int ch, unsigned int madr, unsigned int qwc)
 {
     static unsigned int marked;
     if (!qwc)
         return;
+    if (dw2_census_on < 0)
+        dw2_census_on = getenv("DW2_GSCENSUS") != 0;
+    if (dw2_census_on && (ch == 1 || ch == 2)) {
+        dw2_census_src = madr & 0x81ffffffu;
+    }
     if (ch == 1 && (marked || vif1_ref)) {      /* what the GS draws from here on is drawn from this data */
         dw2_gs_source(vif1_ref ? madr & 0x01ffffffu : 0, qwc);
         marked = vif1_ref;

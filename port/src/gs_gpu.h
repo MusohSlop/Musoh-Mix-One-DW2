@@ -2167,6 +2167,62 @@ static void gpu_mode(void)
 /* A frame is finished (done_fbp: the buffer the drawing left, or -1: whatever the display shows). Shows it from
    the GPU's target and returns 1; returns 0 when the picture is in GS memory (nothing was drawn over what the game
    loaded there), for the software path to show. */
+/* DW2_FRAMESHOTS=N[,N...]: the picture of the game's N-th finished frame (counted from the start, frames the game
+   itself completed), as the target holds it at the GS's resolution, to frame-N.ppm in DW2_SHOTDIR or the current
+   folder. With DW2_LOCKSTEP and DW2_FIXED_SEED two runs give the same frames, so their pictures can be compared
+   pixel for pixel (tools/pc_port/shot_compare.py; docs/pc_port/NATIVE_PLAN.md, Step 0). */
+static void g_frameshot(int ti, int x, int y, int w, int h)
+{
+    static char list[512];                  /* (a copy: the host's getenv hands out a buffer it reuses) */
+    static int read;
+    static unsigned int done;
+    const char *p;
+    unsigned int want, n = ++done;
+    if (!read) {
+        const char *e = getenv("DW2_FRAMESHOTS");
+        int k;
+        for (k = 0; e && e[k] && k < (int)sizeof list - 1; k++)
+            list[k] = e[k];
+        read = 1;
+    }
+    for (p = list; *p;) {
+        want = 0;
+        while (*p >= '0' && *p <= '9')
+            want = want * 10 + (unsigned int)(*p++ - '0');
+        while (*p && (*p < '0' || *p > '9'))
+            p++;
+        if (want == n)
+            break;
+        if (!*p)
+            return;
+    }
+    if (!p || w <= 0 || h <= 0 || w * h > 1024 * 1024)
+        return;
+    {
+        static unsigned char *rgb;
+        char path[400], head[40];
+        const char *dir = getenv("DW2_SHOTDIR");
+        int fd, k, hl, rows = h;      /* (a field target's rows are two of the picture's each: read as one) */
+        if (!rgb)
+            rgb = dw2_big_alloc(1024 * 1024 * 3);
+        gpu->flush();
+        gpu->read(ti, x, y, w, rows, g_px);
+        for (k = 0; k < w * rows; k++) {
+            rgb[k * 3] = (u8)g_px[k];
+            rgb[k * 3 + 1] = (u8)(g_px[k] >> 8);
+            rgb[k * 3 + 2] = (u8)(g_px[k] >> 16);
+        }
+        snprintf(path, sizeof path, "%s/frame-%u.ppm", dir ? dir : ".", n);
+        fd = open(path, 0x241, 0644);
+        if (fd < 0)
+            return;
+        hl = snprintf(head, sizeof head, "P6\n%d %d\n255\n", w, rows);
+        write(fd, head, (unsigned int)hl);
+        write(fd, rgb, (unsigned int)(w * rows * 3));
+        close(fd);
+    }
+}
+
 static int gpu_frame(int done_fbp)
 {
     u64 pmode = DW2_REG64(0x12000000u);
@@ -2202,6 +2258,8 @@ static int gpu_frame(int done_fbp)
         fps = gpu->option(DW2_OPT_FPS);
         gpu_pending(1);
         frames++;
+        if (done_fbp >= 0)
+            g_frameshot(ti, dbx, dby, w, h);
         if (done_fbp >= 0 && fps >= 120 && g_can_between(ti, w, h)) {
             /* n pictures a tick (the setting counts 60 a tick): n - 1 between the tick before and this one, each
                a step further, and this tick's own; shown a tick's n-th apart, the first at once */
