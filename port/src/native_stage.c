@@ -1408,14 +1408,15 @@ static u32 fourth(u32 *out, u32 room, u32 *clipp)
 
 /* the stage program the vector unit would run at an MSCNT from where it stopped: 1 Stage_base_code, 2 SECOND,
    3 THIRD, 4 FIRST, 5 FOURTH; 0 another */
+static int code_ok(u32 mask);
 static int stage_program(u32 pc)
 {
     switch (pc) {
-    case 0x1c30: case 0x1f00: return 1;
-    case 0x2838: case 0x2b20: return dw2_native_on("clipped") ? 2 : 0;
-    case 0x3838: case 0x3ae8: return 3;
-    case 0x2278: case 0x2518: return dw2_native_on("clipped") ? 4 : 0;
-    case 0x3bb8: case 0x3e20: return 5;
+    case 0x1c30: case 0x1f00: return code_ok(1u << 3) ? 1 : 0;
+    case 0x2838: case 0x2b20: return dw2_native_on("clipped") && code_ok(1u << 5 | 1u << 6) ? 2 : 0;
+    case 0x3838: case 0x3ae8: return code_ok(1u << 7) ? 3 : 0;
+    case 0x2278: case 0x2518: return dw2_native_on("clipped") && code_ok(1u << 4 | 1u << 5 | 1u << 6) ? 4 : 0;
+    case 0x3bb8: case 0x3e20: return code_ok(1u << 8) ? 5 : 0;
     }
     return 0;
 }
@@ -1661,4 +1662,157 @@ void dw2_native_cells_mark(unsigned int imm)
         dw2_vif1_data(head, 2, 0);
         dw2_vif1_data(j->batch + 8, j->qwc - 2, 0);
     }
+}
+
+/* ---------------------------------------------------------------- the stage's set-up programs
+
+   init_env_packet's MSCAL (0x380, 0x448, 0x500, 0x700, 0x770: MulMatrix, then the program stops before its START)
+   and MSCNT (it stops at START), set_stage_draw_env's Stage_initialize (MSCAL 0x400) and the GS register writes
+   sent through Stage_Giftag_trans (MSCAL 0x408), done here when the stream starts them: the registers, the memory
+   and the stopping point are left as the program leaves them, for the programs that still run on the vector unit.
+   Only while the stage's code is what VU1 micro memory holds (the particles upload over 0x2000). */
+
+unsigned int dw2_vu1_micro_gen(void);
+int dw2_vu1_micro_is(unsigned int addr, const void *code, unsigned int bytes);
+void dw2_vu1_vf_set(int r, const unsigned int in[4]);
+void dw2_vu1_acc_set(const unsigned int in[4]);
+void dw2_vu1_vi_set(int r, unsigned int val);
+void dw2_vu1_pc_set(unsigned int pc);
+unsigned int dw2_vu1_top(void);
+void dw2_vu1_kick(unsigned int qw);
+
+/* the stage's programs, as stage_mpg_send uploads them: VU address, which upload packet (Stage_initialize_code,
+   Stage_Giftag_trans, Stage_initialize_matrix, Stage_base_code, 1, 2, 3, 4), where its code starts in it,
+   instructions. stage_mpg_send says where the packets are (they come from the disc's VU sections). */
+static const struct { u32 vu, pk, off, n; } stage_code[9] = {
+    { 0x2000, 0, 0x18, 5 }, { 0x2040, 1, 0x18, 16 }, { 0x20e8, 2, 0x18, 39 }, { 0x1c00, 3, 0x18, 98 },
+    { 0x2240, 4, 0x18, 123 }, { 0x2800, 5, 0x18, 256 }, { 0x3000, 5, 0x820, 219 }, { 0x3800, 6, 0x18, 95 },
+    { 0x3b80, 7, 0x18, 86 } };
+static const unsigned char *volatile stage_pk[8];
+static volatile unsigned int stage_pk_gen;
+void dw2_native_stage_code(const unsigned char *const *code)
+{
+    int k;
+    for (k = 0; k < 8; k++)
+        stage_pk[k] = code[k];
+    stage_pk_gen++;
+}
+static int code_ok(u32 mask)
+{
+    static unsigned int gen, pk_gen;
+    static u32 ok;
+    u32 k;
+    if (gen != dw2_vu1_micro_gen() || pk_gen != stage_pk_gen) {
+        gen = dw2_vu1_micro_gen();
+        pk_gen = stage_pk_gen;
+        ok = 0;
+        for (k = 0; k < 9; k++)
+            if (stage_pk[stage_code[k].pk] &&
+                dw2_vu1_micro_is(stage_code[k].vu, stage_pk[stage_code[k].pk] + stage_code[k].off, stage_code[k].n * 8))
+                ok |= 1u << k;
+    }
+    return (ok & mask) == mask;
+}
+
+static void set_vf(int r, v4 x)
+{
+    u32 w[4];
+    __builtin_memcpy(w, &x, 16);
+    dw2_vu1_vf_set(r, w);
+}
+
+/* MulMatrix: VU qw 0-15 (the world matrix, the light directions, the clip matrix, the light colours) and 100-103
+   (the world-to-screen matrix of set_stage_draw_env) */
+static void mul_matrix(u32 ret)
+{
+    u32 m[16 * 4], ws[4 * 4], acc_w[4];
+    v4 w0, w1, w2, w3, s0, s1, s2, s3, c0, c1, c2, c3, acc, r;
+    dw2_vu1_mem_get(0, 16, m);
+    dw2_vu1_mem_get(100, 4, ws);
+#define Q(a, i) (*(const v4u *)((a) + (i) * 4))
+    w0 = Q(m, 0); w1 = Q(m, 1); w2 = Q(m, 2); w3 = Q(m, 3);
+    s0 = Q(ws, 0); s1 = Q(ws, 1); s2 = Q(ws, 2); s3 = Q(ws, 3);
+    c0 = Q(m, 8); c1 = Q(m, 9); c2 = Q(m, 10); c3 = Q(m, 11);
+#define ROW(d, a0, a1, a2, a3, v) do { \
+        acc = vmul(a0, B(v, 0)); acc = vmadd(acc, a1, B(v, 1)); acc = vmadd(acc, a2, B(v, 2)); \
+        r = vmadd(acc, a3, B(v, 3)); set_vf(d, r); } while (0)
+    ROW(1, s0, s1, s2, s3, w0);
+    ROW(2, s0, s1, s2, s3, w1);
+    ROW(3, s0, s1, s2, s3, w2);
+    ROW(4, s0, s1, s2, s3, w3);
+    ROW(13, c0, c1, c2, c3, w0);
+    ROW(14, c0, c1, c2, c3, w1);
+    ROW(15, c0, c1, c2, c3, w2);
+    ROW(16, c0, c1, c2, c3, w3);
+#undef ROW
+    __builtin_memcpy(acc_w, &acc, 16);                 /* (ACC as the last MADDA left it) */
+    dw2_vu1_acc_set(acc_w);
+    set_vf(5, Q(m, 4)); set_vf(6, Q(m, 5)); set_vf(7, Q(m, 6)); set_vf(8, Q(m, 7));
+    set_vf(9, Q(m, 12)); set_vf(10, Q(m, 13)); set_vf(11, Q(m, 14)); set_vf(12, Q(m, 15));
+    set_vf(17, w0); set_vf(18, w1); set_vf(19, w2); set_vf(20, w3);
+    set_vf(25, c0); set_vf(26, c1); set_vf(27, c2); set_vf(28, c3);
+    {
+        u32 f30[4];
+        dw2_vu1_vf_get(30, f30);
+        f30[0] = m[7 * 4];                             /* lq.x vf30, 7(vi00) */
+        dw2_vu1_vf_set(30, f30);
+    }
+#undef Q
+    dw2_vu1_vi_set(1, 0x68);
+    dw2_vu1_vi_set(2, 0x10);
+    dw2_vu1_vi_set(15, ret / 8);
+}
+
+int dw2_native_setup(unsigned int at, int cont)
+{
+    static int on = -1;
+    if (on < 0)
+        on = dw2_native_on("stage") && !getenv("DW2_VUSETUP");    /* (DW2_VUSETUP=1: on the vector unit, to compare) */
+    if (!on)
+        return 0;
+    if (cont) {                                        /* init_env_packet's MSCNT: "nop E" up to START */
+        switch (at) {
+        case 0x1c20: if (!code_ok(1u << 3)) return 0; break;
+        case 0x2268: if (!code_ok(1u << 4)) return 0; break;
+        case 0x2828: if (!code_ok(1u << 5)) return 0; break;
+        case 0x3828: if (!code_ok(1u << 7)) return 0; break;
+        case 0x3ba8: if (!code_ok(1u << 8)) return 0; break;
+        default: return 0;
+        }
+        dw2_vu1_pc_set(at + 0x10);
+        return 1;
+    }
+    switch (at) {
+    case 0x2000: {                                     /* Stage_initialize_code */
+        u32 q[8];
+        if (!code_ok(1u << 0))
+            return 0;
+        dw2_vu1_mem_get(98, 2, q);
+        dw2_vu1_vf_set(31, q + 4);
+        dw2_vu1_vf_set(30, q);
+        dw2_vu1_vi_set(21, 0x437f0000u);               /* loi 255.0 */
+        dw2_vu1_mem_set(67, 1, q + 4);
+        dw2_vu1_pc_set(0x2028);
+        return 1;
+    }
+    case 0x2040: {                                     /* Stage_Giftag_trans */
+        u32 q[16], top = dw2_vu1_top() & 0xffff;
+        if (!code_ok(1u << 1))
+            return 0;
+        dw2_vu1_mem_get(top, 4, q);
+        dw2_vu1_vf_set(25, q); dw2_vu1_vf_set(26, q + 4); dw2_vu1_vf_set(27, q + 8); dw2_vu1_vf_set(28, q + 12);
+        dw2_vu1_mem_set(top + 0x106, 4, q);
+        dw2_vu1_vi_set(3, top);
+        dw2_vu1_vi_set(2, top + 0x106);
+        dw2_vu1_kick(top + 0x106);
+        dw2_vu1_pc_set(0x20c0);
+        return 1;
+    }
+    case 0x1c00: if (!code_ok(1u << 3 | 1u << 2)) return 0; mul_matrix(0x1c10); dw2_vu1_pc_set(0x1c20); return 1;
+    case 0x2240: if (!code_ok(1u << 4 | 1u << 2)) return 0; mul_matrix(0x2250); dw2_vu1_pc_set(0x2268); return 1;
+    case 0x2800: if (!code_ok(1u << 5 | 1u << 2)) return 0; mul_matrix(0x2810); dw2_vu1_pc_set(0x2828); return 1;
+    case 0x3800: if (!code_ok(1u << 7 | 1u << 2)) return 0; mul_matrix(0x3810); dw2_vu1_pc_set(0x3828); return 1;
+    case 0x3b80: if (!code_ok(1u << 8 | 1u << 2)) return 0; mul_matrix(0x3b90); dw2_vu1_pc_set(0x3ba8); return 1;
+    }
+    return 0;
 }

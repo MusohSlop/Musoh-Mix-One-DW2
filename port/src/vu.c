@@ -116,7 +116,26 @@ unsigned int dw2_vu1_pc(void);                                  /* where an MSCN
 static vu VU1 = { vu1_vf, &vu1_acc, vu1_vi, vu1_mem, 16384, vu1_micro, 16384, 1, 0, 0, 0, 0, 0 };
 static vu VU0;
 unsigned int dw2_vu1_pc(void) { return VU1.pc; }
+/* (port/src/native_stage.c: a set-up program done in C leaves the registers as the program would) */
+void dw2_vu1_vf_set(int r, const unsigned int in[4])
+{
+    if (r & 31)
+        __builtin_memcpy(vu1_vf[r & 31].u, in, 16);
+}
+void dw2_vu1_acc_set(const unsigned int in[4]) { __builtin_memcpy(vu1_acc.u, in, 16); }
+void dw2_vu1_vi_set(int r, unsigned int val)
+{
+    r &= 31;
+    if (r && r < 16)
+        vu1_vi[r] = val & 0xffffu;
+    else if (r >= 16)
+        vu1_vi[r] = val;
+}
+void dw2_vu1_pc_set(unsigned int pc) { VU1.pc = pc & 0x3ff8u; }
+unsigned int dw2_vu1_top(void);
+void dw2_vu1_kick(unsigned int qw) { dw2_gs_xgkick(VU1.mem, qw, VU1.memsize); }
 static u32 vu1_top;          /* TOP for XTOP: the VIF's TOPS when the program started */
+unsigned int dw2_vu1_top(void) { return vu1_top; }
 static u32 vu1_itop;
 
 
@@ -1002,6 +1021,12 @@ static void vu_run(vu *v, u32 start)
    DW2_VUC=0 turns the compiled programs off; DW2_VUC=check runs every program both ways, the compiled one first
    with its XGKICKs held back, and reports the first difference in registers, memory or packets. */
 static unsigned int micro_gen = 1;          /* counts the microprogram uploads (MPG) */
+/* (port/src/native_stage.c: is this program the one in VU1 micro memory at addr) */
+unsigned int dw2_vu1_micro_gen(void) { return micro_gen; }
+int dw2_vu1_micro_is(unsigned int addr, const void *code, unsigned int bytes)
+{
+    return addr + bytes <= 16384 && !__builtin_memcmp(vu1_micro + addr, code, bytes);
+}
 struct vuc_unit { const char *name; u32 start, end; const u32 *code; int (*fn)(vu *v, u32 pc); };
 
 /* nf: nothing reads this pair's MAC flags; pn: the pair counter, kept by the caller in a local; sync: the pair
@@ -2349,8 +2374,6 @@ void dw2_vu1_mem_set(unsigned int qw, unsigned int n, const unsigned int *in)
 static void run_program(vif *x, u32 start, int cont)
 {
     vu *v = x->v;
-    if (dw2_census_on > 0 && x->unit == 1)
-        vu_census(cont ? v->pc | 0x80000000u : start * 8);
     trace(cont ? "mscnt" : "mscal", x->unit, cont ? v->pc : start * 8, 0);
     if (x->unit == 1) {
         vu1_top = x->tops;
@@ -2358,6 +2381,13 @@ static void run_program(vif *x, u32 start, int cont)
         x->tops = x->base + (x->dbf ? x->offset : 0);
         x->dbf ^= 1;
         dw2_gs_stats[3]++;
+        {   /* a stage set-up program done in C (port/src/native_stage.c) */
+            int dw2_native_setup(unsigned int at, int cont);
+            if (dw2_native_setup(cont ? v->pc : start * 8, cont))
+                return;
+        }
+        if (dw2_census_on > 0)
+            vu_census(cont ? v->pc | 0x80000000u : start * 8);
     }
     dw2_gs_path_info = cont ? v->pc | 0x80000000u : start * 8;
     {   /* DW2_VU1DUMP=START,BLANK: VU1 data quadwords 0-7 and 100-103 when the program at byte START starts after
