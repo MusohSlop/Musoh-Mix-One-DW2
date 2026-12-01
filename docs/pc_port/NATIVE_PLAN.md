@@ -32,6 +32,39 @@ This instruction replaces those layers one at a time, in an order that keeps the
 
 The test for any leftover is simple: if the code describes how a PS2 chip behaves, it goes. If it describes how a file is laid out or how the game plays, it stays.
 
+## Progress (kept up to date)
+
+**2026-11-30.** Start: `pre-native-2026-11-30`, backups in `..ackups\`. Daniel's decisions are in section 16.
+
+* **Step 0, done in part.** `DW2_LOCKSTEP=1` (a vertical blank only while the game waits for one; the scripted pad
+  counts the blanks the game waited for) with `DW2_FIXED_SEED=1` makes runs repeat tick for tick. `DW2_DIGEST=file`
+  writes the tick digest; `tools/pc_port/digest_compare.py` compares two. `DW2_FRAMESHOTS=N,...` (with
+  `DW2_SHOTDIR`) saves the game's N-th finished frame from the GPU target; `tools/pc_port/shot_compare.py` compares
+  two runs pixel for pixel. `DW2_GSCENSUS=1` counts drawing kicks, transfers and VU1 program starts by the address
+  of the data; `tools/pc_port/census_report.py` names them. `tools/pc_port/native_ab.sh` runs one comparison run
+  in the Linux build guest. Not done: the renderer interface of 4.1 (see the method below), the function key, the
+  survey recording (the Free Mode script `pad_free` of the session notes serves meanwhile).
+* **The method that reaches pixel-identical (Daniel's decision 1).** A family's VU1 program is rewritten in C from
+  its meaning, with the VU's arithmetic (products and sums rounded one at a time, toward zero; the program's own
+  order), and runs where the stream reaches it: the game's packet holds a VIF MARK (`0xc000 | slot << 12 | index`)
+  in place of the uploads and program starts, and `dw2_native_mark` (vu.c calls it on the DMA thread, in the
+  stream's order) computes from the stream's own memory at that moment and hands the finished GS packets to the GS
+  where the kicks were (`dw2_gs_native`). The GS packets are the VU's word for word, so the pictures are identical;
+  `DW2_NATIVECHECK=1` proves it batch by batch against the VU. A program's dependence on registers another program
+  loaded is met from the stream (the camera of `InitDrawVU1`, the fog quadword of `set_stage_draw_env`) or, until
+  that program is native too, from the VU's register at the MARK (`dw2_vu1_vf_get`). Steps 4 to 6 then replace the
+  GS packets with direct renderer calls.
+* **Step 1, battle models done.** `DW2_NATIVE=models`: `INIT_POLY`, `DRAW_POLY`, `DRAW_POLY_NW` (units, horses,
+  weapons) in `port/src/native_model.c`; layout in `docs/pc_port/native/model_format.md`. 7.1 million batches
+  checked, no difference; a whole Free Mode run (menus, character select, battle) 32 of 32 frames identical. The
+  census shows no start of those programs. Left in Step 1: the C++ scenes' five engines (the attract opening),
+  the default flip and the five-release exit test.
+* **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
+  later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
+  The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows
+  Defender began blocking `dw2.exe` in the run folder at launch on 2026-11-30 (not worked around); tests run in the
+  Linux guest meanwhile.
+
 ## 2. Where the port stands
 
 Seven layers of `port/` still model PS2 hardware or PS2 compiler behaviour, and graphics is by far the largest. Figures are from the repository on 2026-11-30 (`main` at `3c6c4801`) and from the phase 0 inventories in `docs/pc_port/`.
