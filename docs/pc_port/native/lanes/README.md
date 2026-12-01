@@ -49,3 +49,7 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
 - Digests: since 2026-12-01 the tick digest hashes a pointer into the game heap as its offset, so builds whose
   port data differ in size compare. A difference that remains is a difference in the simulation.
 - Python is on the guest only; on Windows use perl or sed.
+- The session's scratchpad folder is shared by main and every lane: a lane keeps its scratch files in
+  `scratchpad/<lane>/` only and never writes or deletes anything at the scratchpad's top level (main's helpers
+  live there) or in another lane's folder. (On 2026-12-01 a lane's script replaced main's `g.sh` there and
+  broke main's running tests.)
