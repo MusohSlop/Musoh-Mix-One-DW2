@@ -1820,6 +1820,11 @@ int dw2_native_setup(unsigned int at, int cont)
         int dw2_native_arrows(void);
         return dw2_native_arrows();
     }
+    if (at < 0x800) {                              /* the C++ scenes' engines, when one is there */
+        int dw2_native_engines(unsigned int at, int cont);
+        if (dw2_native_engines(at, cont))
+            return 1;
+    }
     if (((!cont && at == 0x1800) || (cont && at == 0x1ad0)) && dw2_native_on("effects") && !getenv("DW2_VUSETUP")) {
         int dw2_native_particles(unsigned int at, int cont);
         return dw2_native_particles(at, cont);
@@ -2258,6 +2263,944 @@ int dw2_native_particles(unsigned int at, int cont)
         return particle_run(1);
     if (cont && at == 0x1ad0)
         return particle_run(0);
+    return 0;
+}
+
+/* ---------------------------------------------------------------- the C++ scenes' engines
+
+   The scene manager (082_BaseScene, 123_Scene07, 131_StageRender) uploads one of five programs to VU1 address 0 by
+   a DMA call (NoLightEngine and FixEngine for the stage, ParallelEngine or PointEngine for the models, ShadowEngine
+   for the shadows), starts it with MSCAL 0 (the first two build the screen matrix from qw 0-3 and 15-18 there; the
+   others only stop at SETUP) and sends its batches, each with an MSCNT. Each is done here when the stream starts
+   it, from VU memory as the VIF left it, while VU1 micro memory holds that program (the build's table of the
+   disc's programs says); registers, memory, the clip flags and the stopping point are written back as the program
+   leaves them. DW2_NATIVE=models. */
+
+int dw2_vu1_program_is(const char *name);
+
+static vregs ER;
+static int eng_begin(void)
+{
+    u32 k;
+    if (!arrow_vm) {
+        arrow_vm = dw2_big_alloc(1024 * 16);
+        if (!kick_mem) {
+            bcopy_mem = dw2_big_alloc(OUT_QW * 16);
+            sm_mem = dw2_big_alloc(128 * 16);
+            kick_mem = dw2_big_alloc(KICK_QW * 16);
+        }
+    }
+    dw2_vu1_mem_get(0, 1024, arrow_vm);
+    load_regs(&ER, dw2_vu1_clip());
+    {
+        unsigned int dw2_vu1_vi_get(int r);
+        for (k = 1; k < 16; k++)
+            ER.vi[k] = dw2_vu1_vi_get((int)k) & 0xffff;
+    }
+    nkicks = 0;
+    kick_used = 0;
+    return 1;
+}
+
+static int eng_end(u32 pc)
+{
+    u32 k, r[4];
+    if (dw2_stage_checking == 0)
+        dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
+    if (dw2_stage_checking > 0) {
+        chk_n = nkicks;
+        chk_k = 0;
+        chk_block = 0x41520000u;
+        return 0;
+    }
+    for (k = 0; k < nkicks; k++)
+        dw2_gs_native(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k] * 16);
+    dw2_vu1_mem_set(0, 1024, arrow_vm);
+    for (k = 1; k < 32; k++) {
+        __builtin_memcpy(r, &ER.f[k], 16);
+        dw2_vu1_vf_set((int)k, r);
+    }
+    __builtin_memcpy(r, &ER.acc, 16);
+    dw2_vu1_acc_set(r);
+    dw2_vu1_vi_set(21, fbits(ER.I));
+    dw2_vu1_clip_set(ER.clip);
+    for (k = 1; k < 16; k++)
+        dw2_vu1_vi_set((int)k, ER.vi[k]);
+    dw2_vu1_pc_set(pc);
+    return 1;
+}
+
+#define EF ER.f
+#define EV ER.vi
+#define EQ(a) AVM(a)
+#define INC(r) (EV[r] = (EV[r] + 1) & 0xffff)
+#define MAT4(d, a0, a1, a2, a3, v, w) do { ER.acc = vmul(a0, B(v, 0)); ER.acc = vmadd(ER.acc, a1, B(v, 1)); \
+        ER.acc = vmadd(ER.acc, a2, B(v, 2)); d = vmadd(ER.acc, a3, w); } while (0)
+
+/* NoLightEngine: unlit, textured; the vertex colour as it is */
+static int nolight(int from_start)
+{
+    v4 *f = EF;
+    u32 *vi = EV, n;
+    eng_begin();
+    if (from_start) {
+        f[16] = EQ(15); f[9] = EQ(0); f[10] = EQ(1); f[11] = EQ(2); f[12] = EQ(3);
+        f[17] = EQ(16); f[18] = EQ(17); f[19] = EQ(18);
+        f[5] = EQ(4); f[6] = EQ(5); f[7] = EQ(6); f[8] = EQ(7);
+        f[13] = EQ(14);
+        MAT4(f[1], f[9], f[10], f[11], f[12], f[16], B(f[16], 3));
+        MAT4(f[2], f[9], f[10], f[11], f[12], f[17], B(f[17], 3));
+        MAT4(f[3], f[9], f[10], f[11], f[12], f[18], B(f[18], 3));
+        MAT4(f[4], f[9], f[10], f[11], f[12], f[19], B(f[19], 3));
+        return eng_end(0xb8);
+    }
+    vi[8] = dw2_vu1_top() & 0xffff;                                       /* SETUP */
+    vi[7] = arrow_vm[(vi[8] & 1023) * 4] & 0xffff;
+    vi[3] = (vi[8] + 1) & 0xffff;
+    vi[4] = (vi[3] + vi[7]) & 0xffff;
+    vi[5] = (vi[4] + vi[7]) & 0xffff;
+    f[14] = EQ(vi[5]); INC(5);
+    f[20] = EQ(vi[8]);
+    vi[9] = 0x7fff;
+    vi[2] = (vi[8] + 0x11d) & 0xffff;
+    ER.acc = vmul(f[1], B(f[14], 0)); vi[7] &= vi[9];
+    ER.acc = vmadd(ER.acc, f[2], B(f[14], 1)); vi[9] = 0x8000;
+    ER.acc = vmadd(ER.acc, f[3], B(f[14], 2)); EQ(vi[2]) = f[20];
+    f[18] = vmadd(ER.acc, f[4], B(vf0, 3)); f[14] = EQ(vi[5]); INC(5);
+    vi[10] = (vi[2] + 1) & 0xffff;
+    if (!vi[7])
+        return 0;
+    for (n = 0; ; n++) {                                                  /* LOOP */
+        u32 a;
+        CLIPW(&ER, f[18]); ER.q = vu_div(1.0f, f[18][3]);
+        ER.acc = vmul(f[1], B(f[14], 0)); f[16] = EQ(vi[3]); INC(3);
+        ER.acc = vmadd(ER.acc, f[2], B(f[14], 1)); f[15] = EQ(vi[4]); INC(4);
+        ER.acc = vmadd(ER.acc, f[3], B(f[14], 2));
+        f[19] = vmadd(ER.acc, f[4], B(vf0, 3)); f[14] = EQ(vi[5]); INC(5);
+        f[16][2] = vf0[3];
+        f[15] = itof0(f[15]);
+        f[20] = vmul(f[18], B(((v4){ ER.q, 0, 0, 0 }), 0)); vi[10] = (vi[10] + 3) & 0xffff;
+        f[18] = f[19];
+        f[23] = lanes(f[23], vmul(f[16], B(((v4){ ER.q, 0, 0, 0 }), 0)), 14);
+        a = ((vi[10] - 1) & 1023) * 4;
+        arrow_vm[a + 3] = 0;
+        ER.acc = vmul(f[5], B(f[20], 0));
+        ER.acc = vmadd(ER.acc, f[6], B(f[20], 1));
+        ER.acc = vmadd(ER.acc, f[7], B(f[20], 2));
+        __builtin_memcpy(arrow_vm + ((vi[10] - 3) & 1023) * 4, &f[23], 12);
+        f[20] = vmadd(ER.acc, f[8], B(f[20], 3)); vi[1] = (ER.clip & 0x3ffff) != 0;
+        f[15] = ftoi_lanes(f[15], 1.0);
+        if (vi[1])
+            arrow_vm[a + 3] = vi[9];
+        vi[7] = (vi[7] - 1) & 0xffff;                                     /* NO_CLIP */
+        f[20] = ftoi_lanes(f[20], 16.0);
+        EQ(vi[10] - 2) = f[15];
+        __builtin_memcpy(arrow_vm + a, &f[20], 12);
+        if (!vi[7])
+            break;
+        if (n > 4096)
+            return 0;
+    }
+    if (!vm_kick(vi[2]))
+        return 0;
+    return eng_end(0x210);
+}
+
+/* FixEngine: pre-lit with the light matrix's tint; fog from the screen z */
+static int fixengine(int from_start)
+{
+    v4 *f = EF;
+    u32 *vi = EV, n;
+    eng_begin();
+    if (from_start) {
+        f[16] = EQ(15); f[5] = EQ(0); f[6] = EQ(1); f[7] = EQ(2); f[8] = EQ(3);
+        ER.acc = vmul(f[5], B(f[16], 0)); f[17] = EQ(16);
+        ER.acc = vmadd(ER.acc, f[6], B(f[16], 1)); f[18] = EQ(17);
+        ER.acc = vmadd(ER.acc, f[7], B(f[16], 2)); f[19] = EQ(18);
+        f[1] = vmadd(ER.acc, f[8], B(f[16], 3)); f[13] = EQ(8);
+        ER.acc = vmul(f[5], B(f[17], 0)); f[14] = EQ(9);
+        ER.acc = vmadd(ER.acc, f[6], B(f[17], 1)); f[15] = EQ(10);
+        ER.acc = vmadd(ER.acc, f[7], B(f[17], 2)); f[9] = EQ(11);
+        f[2] = vmadd(ER.acc, f[8], B(f[17], 3)); f[10] = EQ(12);
+        ER.acc = vmul(f[5], B(f[18], 0)); f[11] = EQ(13);
+        ER.acc = vmadd(ER.acc, f[6], B(f[18], 1)); f[12] = EQ(14);
+        ER.acc = vmadd(ER.acc, f[7], B(f[18], 2)); f[28] = EQ(19);
+        f[3] = vmadd(ER.acc, f[8], B(f[18], 3));
+        ER.acc = vmul(f[5], B(f[19], 0));
+        ER.acc = vmadd(ER.acc, f[6], B(f[19], 1));
+        ER.acc = vmadd(ER.acc, f[7], B(f[19], 2)); f[26][2] = f[28][3];
+        f[4] = vmadd(ER.acc, f[8], B(f[19], 3));
+        ER.acc = lanes(ER.acc, vmul(f[13], B(f[16], 0)), 14); f[5] = EQ(4);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[14], B(f[16], 1)), 14); f[6] = EQ(5);
+        f[29] = lanes(f[29], vmadd(ER.acc, f[15], B(f[16], 2)), 14); f[7] = EQ(6);
+        ER.acc = lanes(ER.acc, vmul(f[13], B(f[17], 0)), 14); f[8] = EQ(7);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[14], B(f[17], 1)), 14);
+        f[30] = lanes(f[30], vmadd(ER.acc, f[15], B(f[17], 2)), 14);
+        ER.acc = lanes(ER.acc, vmul(f[13], B(f[18], 0)), 14);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[14], B(f[18], 1)), 14);
+        f[31] = lanes(f[31], vmadd(ER.acc, f[15], B(f[18], 2)), 14);
+        return eng_end(0x100);
+    }
+    vi[8] = dw2_vu1_top() & 0xffff;                                       /* SETUP */
+    vi[7] = arrow_vm[(vi[8] & 1023) * 4] & 0xffff;
+    ER.I = bitsf(0x301e4000u);                                            /* loi 5.757101462222636e-10 */
+    f[21] = lanes(f[21], vadd(vf0, BI(&ER)), 4); f[20] = EQ(vi[8]);
+    vi[9] = 0x7fff;
+    vi[3] = (vi[8] + 1) & 0xffff;
+    vi[7] &= vi[9];
+    vi[4] = (vi[3] + vi[7]) & 0xffff;
+    vi[5] = (vi[4] + vi[7]) & 0xffff;
+    vi[6] = (vi[5] + vi[7]) & 0xffff;
+    vi[2] = (vi[8] + 0x11d) & 0xffff;
+    vi[9] = 0x8000;
+    {
+        u32 a = (vi[2] & 1023) * 4, w[4];
+        __builtin_memcpy(w, &f[20], 16);
+        arrow_vm[a] = w[0]; arrow_vm[a + 2] = w[2]; arrow_vm[a + 3] = w[3];
+        arrow_vm[a + 1] = fbits(f[21][1]);
+    }
+    vi[10] = (vi[2] + 1) & 0xffff;
+    ER.clip = 0;
+    if (!vi[7])
+        return 0;
+    f[13] = EQ(vi[6]); INC(6);                                            /* START */
+    f[14] = EQ(vi[5]); INC(5);
+    f[15] = EQ(vi[4]); INC(4);
+    f[16] = EQ(vi[3]); INC(3);
+    ER.acc = lanes(ER.acc, vmul(f[29], B(f[13], 0)), 14);
+    ER.acc = lanes(ER.acc, vmadd(ER.acc, f[30], B(f[13], 1)), 14);
+    f[17] = lanes(f[17], vmadd(ER.acc, f[31], B(f[13], 2)), 14);
+    MAT4(f[18], f[1], f[2], f[3], f[4], f[14], B(vf0, 3));
+    f[17] = lanes(f[17], vmax(f[17], B(vf0, 0)), 14);
+    f[21] = itof0(f[15]);
+    for (n = 0; ; n++) {                                                  /* LOOP */
+        u32 a;
+        v4 q;
+        CLIPW(&ER, f[18]); ER.q = vu_div(1.0f, f[18][3]);
+        q = B(((v4){ ER.q, 0, 0, 0 }), 0);
+        ER.acc = vmul(f[9], B(f[17], 0)); f[13] = EQ(vi[6]); INC(6);
+        ER.acc = vmadd(ER.acc, f[10], B(f[17], 1)); f[14] = EQ(vi[5]); INC(5);
+        ER.acc = vmadd(ER.acc, f[11], B(f[17], 2)); vi[7] = (vi[7] - 1) & 0xffff;
+        f[19] = vmadd(ER.acc, f[12], B(vf0, 3)); f[15] = EQ(vi[4]); INC(4);
+        ER.acc = lanes(ER.acc, vmul(f[29], B(f[13], 0)), 14); vi[10] = (vi[10] + 3) & 0xffff;
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[30], B(f[13], 1)), 14); f[16][2] = vf0[3];
+        a = ((vi[10] - 1) & 1023) * 4;
+        f[20] = vmul(f[18], q); arrow_vm[a + 3] = 0;
+        f[19] = vmin(f[19], B(vf0, 3));
+        f[17] = lanes(f[17], vmadd(ER.acc, f[31], B(f[13], 2)), 14);
+        f[23] = lanes(f[23], vmul(f[16], q), 14);
+        f[27] = lanes(f[27], vsub(f[20], f[28]), 2);
+        f[19] = vmul(f[21], f[19]); ER.I = 255.0f;
+        ER.acc = lanes(ER.acc, vadd(vf0, BI(&ER)), 2);
+        f[19] = ftoi_lanes(f[19], 1.0);
+        f[27] = lanes(f[27], vfix(vfix(ER.acc) - vfix(vfix(f[26]) * vfix(B(f[27], 2)))), 2);
+        ER.acc = vmul(f[5], B(f[20], 0)); f[16] = EQ(vi[3]); INC(3);
+        ER.acc = vmadd(ER.acc, f[6], B(f[20], 1));
+        ER.acc = vmadd(ER.acc, f[7], B(f[20], 2)); __builtin_memcpy(arrow_vm + ((vi[10] - 3) & 1023) * 4, &f[23], 12);
+        f[27] = lanes(f[27], vmax(f[27], B(vf0, 2)), 2);
+        f[22] = vmadd(ER.acc, f[8], B(f[20], 3));
+        ER.acc = vmul(f[1], B(f[14], 0));
+        ER.acc = vmadd(ER.acc, f[2], B(f[14], 1));
+        f[27] = lanes(f[27], vmin(f[27], BI(&ER)), 2);
+        f[22] = ftoi_lanes(f[22], 16.0);
+        ER.acc = vmadd(ER.acc, f[3], B(f[14], 2)); EQ(vi[10] - 2) = f[19];
+        f[18] = vmadd(ER.acc, f[4], B(vf0, 3));
+        f[27] = lanes(f[27], ftoi_lanes(f[27], 16.0), 2);
+        f[17] = lanes(f[17], vmax(f[17], B(vf0, 0)), 14);
+        __builtin_memcpy(arrow_vm + a, &f[22], 12);
+        vi[12] = fbits(f[27][2]) & 0xffff;
+        vi[1] = (ER.clip & 0x3ffff) != 0;
+        if (vi[1])
+            vi[12] |= vi[9];
+        arrow_vm[a + 3] = vi[12];                                         /* NO_CLIP */
+        f[21] = itof0(f[15]);
+        if (!vi[7])
+            break;
+        if (n > 4096)
+            return 0;
+    }
+    if (!vm_kick(vi[2]))
+        return 0;
+    return eng_end(0x358);
+}
+
+#define LX 8
+#define LY 4
+#define LZ 2
+#define LW 1
+#define LXYZ 14
+#define BQE B(((v4){ ER.q, 0, 0, 0 }), 0)
+#define LD(r, a) (f[r] = EQ(a))
+#define LDI(r, i) (f[r] = EQ(vi[i]), INC(i))
+#define STXYZ(a, x) __builtin_memcpy(arrow_vm + ((a) & 1023) * 4, &(x), 12)
+#define STW(a, val) (arrow_vm[((a) & 1023) * 4 + 3] = (val))
+#define MADDA(m, v, k) (ER.acc = vmadd(ER.acc, m, B(v, k)))
+#define MULA(m, v, k) (ER.acc = vmul(m, B(v, k)))
+
+static __inline__ float vu_rsqrt(float a, float b)
+{
+    double av = vu_in(a), bv = vu_in(b), r;
+    int neg = ((fbits(a) ^ fbits(b)) & 0x80000000u) != 0;
+    if (bv == 0)
+        r = av == 0 ? (neg ? -0.0 : 0.0) : (neg ? -3.4028234663852886e38 : 3.4028234663852886e38);
+    else
+        r = av / (double)__builtin_sqrtf((float)(bv < 0 ? -bv : bv));
+    return vu_out(r);
+}
+
+/* the SETUP the shadow, parallel and point engines share: the batch at TOP (the vertex count and GIF tag in qw 0,
+   the envelope flag at 273), the packet at TOP + 0x125 */
+static void eng_setup(int shadow)
+{
+    v4 *f = EF;
+    u32 *vi = EV;
+    vi[8] = dw2_vu1_top() & 0xffff;
+    vi[13] = arrow_vm[((vi[8] + 273) & 1023) * 4] & 0xffff;
+    vi[7] = arrow_vm[(vi[8] & 1023) * 4] & 0xffff;
+    if (shadow) {
+        ER.I = bitsf(0x30224000u);                                        /* loi 5.902620614506304e-10 */
+        f[31] = lanes(f[31], vadd(vf0, BI(&ER)), LY); LD(30, vi[8]);
+        ER.clip = 0;
+        return;
+    }
+    LD(20, vi[8]);
+    vi[3] = (vi[8] + 1) & 0xffff;
+    vi[9] = 0x7fff;
+    vi[7] &= vi[9];
+    vi[4] = (vi[3] + vi[7]) & 0xffff;
+    vi[5] = (vi[4] + vi[7]) & 0xffff;
+    vi[6] = (vi[5] + vi[7]) & 0xffff;
+    vi[2] = (vi[8] + 0x125) & 0xffff;
+    vi[9] = 0x8000;
+    vi[10] = (vi[2] + 1) & 0xffff;
+    EQ(vi[2]) = f[20];
+    vi[12] = arrow_vm[19 * 4] & 0xffff;
+    ER.clip = 0;
+}
+
+/* ShadowEngine: the model flattened by the shadow matrix (qw 274-277, or the envelope's two at 274/278 blended by
+   the weight in .w), one colour (0, 0, 0, qw 15 .x) */
+static int shadow_engine(void)
+{
+    v4 *f = EF;
+    u32 *vi = EV, n;
+    eng_begin();
+    eng_setup(1);
+    if (!vi[13]) {
+        LD(13, vi[8] + 274); LD(9, 0); LD(10, 1); LD(11, 2); LD(12, 3);   /* START */
+        MULA(f[9], f[13], 0); LD(14, vi[8] + 275);
+        MADDA(f[10], f[13], 1); LD(15, vi[8] + 276);
+        MADDA(f[11], f[13], 2); LD(16, vi[8] + 277);
+        f[1] = vmadd(ER.acc, f[12], B(f[13], 3)); LD(5, 4);
+        MULA(f[9], f[14], 0); LD(6, 5);
+        MADDA(f[10], f[14], 1); LD(7, 6);
+        MADDA(f[11], f[14], 2); LD(8, 7);
+        f[2] = vmadd(ER.acc, f[12], B(f[14], 3)); vi[3] = (vi[8] + 1) & 0xffff;
+        MULA(f[9], f[15], 0); vi[9] = 0x7fff;
+        MADDA(f[10], f[15], 1); vi[7] &= vi[9];
+        MADDA(f[11], f[15], 2); vi[4] = (vi[3] + vi[7]) & 0xffff;
+        f[3] = vmadd(ER.acc, f[12], B(f[15], 3)); vi[5] = (vi[4] + vi[7]) & 0xffff;
+        MULA(f[9], f[16], 0); LDI(17, 5);
+        MADDA(f[10], f[16], 1); vi[2] = (vi[8] + 0x125) & 0xffff;
+        MADDA(f[11], f[16], 2); vi[9] = 0x8000;
+        f[4] = vmadd(ER.acc, f[12], B(f[16], 3));
+        {
+            u32 a = (vi[2] & 1023) * 4, w[4];
+            __builtin_memcpy(w, &f[30], 16);
+            arrow_vm[a] = w[0]; arrow_vm[a + 2] = w[2]; arrow_vm[a + 3] = w[3];
+        }
+        MULA(f[1], f[17], 0); vi[10] = (vi[2] + 1) & 0xffff;
+        MADDA(f[2], f[17], 1); vi[11] = arrow_vm[15 * 4] & 0xffff;
+        MADDA(f[3], f[17], 2); arrow_vm[(vi[2] & 1023) * 4 + 1] = fbits(f[31][1]);
+        f[18] = vmadd(ER.acc, f[4], B(vf0, 3));
+        if (!vi[7])
+            return 0;
+        for (n = 0; ; n++) {                                              /* LOOP */
+            CLIPW(&ER, f[18]); ER.q = vu_div(1.0f, f[18][3]);
+            LDI(19, 3);
+            LDI(17, 5);
+            vi[7] = (vi[7] - 1) & 0xffff;
+            vi[10] = (vi[10] + 3) & 0xffff;
+            f[19][2] = vf0[3];
+            f[20] = vmul(f[18], BQE); STW(vi[10] - 1, 0);
+            STW(vi[10] - 2, vi[11]);
+            f[19] = lanes(f[19], vmul(f[19], BQE), LXYZ);
+            MULA(f[5], f[20], 0);
+            MADDA(f[6], f[20], 1);
+            MADDA(f[7], f[20], 2);
+            {
+                u32 z[3] = { 0, 0, 0 };
+                __builtin_memcpy(arrow_vm + ((vi[10] - 2) & 1023) * 4, z, 12);
+            }
+            f[20] = vmadd(ER.acc, f[8], B(vf0, 3)); STXYZ(vi[10] - 3, f[19]);
+            MULA(f[1], f[17], 0);
+            MADDA(f[2], f[17], 1); vi[1] = (ER.clip & 0x3ffff) != 0;
+            MADDA(f[3], f[17], 2);
+            f[20] = ftoi_lanes(f[20], 16.0);
+            if (vi[1])
+                STW(vi[10] - 1, vi[9]);
+            f[18] = vmadd(ER.acc, f[4], B(vf0, 3));                       /* NO_CLIP */
+            STXYZ(vi[10] - 1, f[20]);
+            if (!vi[7])
+                break;
+            if (n > 4096)
+                return 0;
+        }
+    } else {
+        vi[3] = (vi[8] + 1) & 0xffff;                                     /* ENVELOPE_START */
+        vi[9] = 0x7fff;
+        vi[7] &= vi[9];
+        vi[4] = (vi[3] + vi[7]) & 0xffff;
+        vi[5] = (vi[4] + vi[7]) & 0xffff;
+        LD(17, vi[8] + 282); LD(13, 0); LD(14, 1); LD(15, 2); LD(16, 3);
+        MULA(f[13], f[17], 0); LD(18, vi[8] + 283);
+        MADDA(f[14], f[17], 1); LD(19, vi[8] + 284);
+        MADDA(f[15], f[17], 2); LD(20, vi[8] + 285);
+        f[1] = vmadd(ER.acc, f[16], B(f[17], 3)); LD(5, 4);
+        MULA(f[13], f[18], 0); LD(6, 5);
+        MADDA(f[14], f[18], 1); LD(7, 6);
+        MADDA(f[15], f[18], 2); LD(8, 7);
+        f[2] = vmadd(ER.acc, f[16], B(f[18], 3)); LD(9, vi[8] + 274);
+        MULA(f[13], f[19], 0); LD(10, vi[8] + 275);
+        MADDA(f[14], f[19], 1); LD(11, vi[8] + 276);
+        MADDA(f[15], f[19], 2); LD(12, vi[8] + 277);
+        f[3] = vmadd(ER.acc, f[16], B(f[19], 3)); LDI(21, 5);
+        MULA(f[13], f[20], 0); vi[2] = (vi[8] + 0x125) & 0xffff;
+        MADDA(f[14], f[20], 1); vi[9] = 0x8000;
+        MADDA(f[15], f[20], 2);
+        {
+            u32 a = (vi[2] & 1023) * 4, w[4];
+            __builtin_memcpy(w, &f[30], 16);
+            arrow_vm[a] = w[0]; arrow_vm[a + 2] = w[2]; arrow_vm[a + 3] = w[3];
+        }
+        f[4] = vmadd(ER.acc, f[16], B(f[20], 3)); vi[10] = (vi[2] + 1) & 0xffff;
+        f[22] = lanes(f[22], vsub(vf0, B(f[21], 3)), LW); vi[11] = arrow_vm[15 * 4] & 0xffff;
+        MULA(f[9], f[21], 0); LD(13, vi[8] + 278);
+        MADDA(f[10], f[21], 1); LD(14, vi[8] + 279);
+        MADDA(f[11], f[21], 2); LD(15, vi[8] + 280);
+        f[23] = vmadd(ER.acc, f[12], B(vf0, 3)); LD(16, vi[8] + 281);
+        MULA(f[13], f[21], 0); arrow_vm[(vi[2] & 1023) * 4 + 1] = fbits(f[31][1]);
+        MADDA(f[14], f[21], 1);
+        MADDA(f[15], f[21], 2);
+        f[24] = vmadd(ER.acc, f[16], B(vf0, 3));
+        f[23] = vmul(f[23], B(f[21], 3));
+        f[24] = vmul(f[24], B(f[22], 3));
+        f[25] = vadd(f[23], f[24]);
+        MULA(f[1], f[25], 0); LDI(21, 5);
+        MADDA(f[2], f[25], 1);
+        MADDA(f[3], f[25], 2);
+        f[25] = vmadd(ER.acc, f[4], B(f[25], 3));
+        if (!vi[7])
+            return 0;
+        for (n = 0; ; n++) {                                              /* ENVELOPE_LOOP */
+            f[22] = lanes(f[22], vsub(vf0, B(f[21], 3)), LW);
+            MULA(f[9], f[21], 0);
+            MADDA(f[10], f[21], 1);
+            CLIPW(&ER, f[25]); ER.q = vu_div(1.0f, f[25][3]);
+            MADDA(f[11], f[21], 2); LDI(26, 3);
+            f[23] = vmadd(ER.acc, f[12], B(vf0, 3));
+            MULA(f[13], f[21], 0);
+            MADDA(f[14], f[21], 1); vi[10] = (vi[10] + 3) & 0xffff;
+            MADDA(f[15], f[21], 2); f[26][2] = vf0[3];
+            f[24] = vmadd(ER.acc, f[16], B(vf0, 3)); STW(vi[10] - 2, vi[11]);
+            f[25] = vmul(f[25], BQE); STW(vi[10] - 1, 0);
+            f[23] = vmul(f[23], B(f[21], 3)); vi[7] = (vi[7] - 1) & 0xffff;
+            f[26] = vmul(f[26], BQE);
+            f[24] = vmul(f[24], B(f[22], 3));
+            MULA(f[5], f[25], 0);
+            {
+                u32 z[3] = { 0, 0, 0 };
+                __builtin_memcpy(arrow_vm + ((vi[10] - 2) & 1023) * 4, z, 12);
+            }
+            MADDA(f[6], f[25], 1);
+            MADDA(f[7], f[25], 2); STXYZ(vi[10] - 3, f[26]);
+            f[27] = vmadd(ER.acc, f[8], B(f[25], 3));
+            f[25] = vadd(f[23], f[24]);
+            vi[1] = (ER.clip & 0x3ffff) != 0;
+            if (vi[1])
+                STW(vi[10] - 1, vi[9]);
+            f[27] = ftoi_lanes(f[27], 16.0); LDI(21, 5);                  /* ENVELOPE_NO_CLIP */
+            MULA(f[1], f[25], 0);
+            MADDA(f[2], f[25], 1);
+            MADDA(f[3], f[25], 2);
+            f[25] = vmadd(ER.acc, f[4], B(f[25], 3)); STXYZ(vi[10] - 1, f[27]);
+            if (!vi[7])
+                break;
+            if (n > 4096)
+                return 0;
+        }
+    }
+    if (!vm_kick(vi[2]))                                                  /* KICK */
+        return 0;
+    return eng_end(0x208);
+}
+
+/* ParallelEngine: three directional lights (qw 8-10 by the inverse rotation), the light colours (11-14), the model
+   matrix (274-277, or the envelope's two blended) */
+static int parallel_engine(void)
+{
+    v4 *f = EF;
+    u32 *vi = EV, n;
+    eng_begin();
+    eng_setup(0);
+    if (!vi[7])
+        return 0;
+    if (!vi[13]) {
+        LD(20, vi[8] + 274); LD(5, 0); LD(6, 1); LD(7, 2); LD(8, 3);      /* PARALLEL_START */
+        MULA(f[5], f[20], 0); LD(21, vi[8] + 275);
+        MADDA(f[6], f[20], 1); LD(22, vi[8] + 276);
+        MADDA(f[7], f[20], 2); LD(23, vi[8] + 277);
+        f[1] = vmadd(ER.acc, f[8], B(f[20], 3)); LD(9, 8);
+        MULA(f[5], f[21], 0); LD(10, 9);
+        MADDA(f[6], f[21], 1); LD(11, 10);
+        MADDA(f[7], f[21], 2);
+        f[2] = vmadd(ER.acc, f[8], B(f[21], 3));
+        ER.acc = lanes(ER.acc, vmul(f[9], B(f[20], 0)), LXYZ);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[10], B(f[20], 1)), LXYZ);
+        f[29] = lanes(f[29], vmadd(ER.acc, f[11], B(f[20], 2)), LXYZ);
+        ER.acc = lanes(ER.acc, vmul(f[9], B(f[21], 0)), LXYZ);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[10], B(f[21], 1)), LXYZ);
+        f[30] = lanes(f[30], vmadd(ER.acc, f[11], B(f[21], 2)), LXYZ);
+        ER.acc = lanes(ER.acc, vmul(f[9], B(f[22], 0)), LXYZ);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[10], B(f[22], 1)), LXYZ);
+        f[31] = lanes(f[31], vmadd(ER.acc, f[11], B(f[22], 2)), LXYZ);
+        MULA(f[5], f[22], 0); LDI(20, 5);
+        MADDA(f[6], f[22], 1); LDI(16, 6);
+        MADDA(f[7], f[22], 2);
+        f[3] = vmadd(ER.acc, f[8], B(f[22], 3));
+        MULA(f[5], f[23], 0);
+        MADDA(f[6], f[23], 1);
+        MADDA(f[7], f[23], 2);
+        f[4] = vmadd(ER.acc, f[8], B(f[23], 3));
+        ER.acc = lanes(ER.acc, vmul(f[29], B(f[16], 0)), LXYZ); LDI(22, 3);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[30], B(f[16], 1)), LXYZ); LDI(23, 4);
+        f[10] = lanes(f[10], vmadd(ER.acc, f[31], B(f[16], 2)), LXYZ);
+        MULA(f[1], f[20], 0); LD(12, 11);
+        MADDA(f[2], f[20], 1); LD(13, 12);
+        MADDA(f[3], f[20], 2); LD(14, 13);
+        f[9] = vmadd(ER.acc, f[4], B(vf0, 3)); LD(15, 14);
+        f[10] = lanes(f[10], vmax(f[10], B(vf0, 0)), LXYZ); LDI(20, 5);
+        f[23] = itof0(f[23]);
+        for (n = 0; ; n++) {                                              /* PARALLEL_LOOP */
+            CLIPW(&ER, f[9]); ER.q = vu_div(1.0f, f[9][3]);
+            MULA(f[1], f[20], 0); LDI(21, 6);
+            MADDA(f[2], f[20], 1); f[22][2] = vf0[3];
+            MADDA(f[3], f[20], 2);
+            f[11] = vmadd(ER.acc, f[4], B(vf0, 3)); LD(5, 4);
+            MULA(f[12], f[10], 0); LD(6, 5);
+            MADDA(f[13], f[10], 1); LD(7, 6);
+            f[27] = vmul(f[9], BQE); LD(8, 7);
+            MADDA(f[14], f[10], 2); vi[10] = (vi[10] + 3) & 0xffff;
+            f[28] = vmadd(ER.acc, f[15], B(vf0, 3)); vi[11] = vi[12];
+            f[22] = lanes(f[22], vmul(f[22], BQE), LXYZ); LDI(20, 5);
+            MULA(f[5], f[27], 0); f[9] = f[11];
+            MADDA(f[6], f[27], 1); vi[7] = (vi[7] - 1) & 0xffff;
+            f[28] = vmin(f[28], B(vf0, 3)); vi[1] = (ER.clip & 0x3ffff) != 0;
+            MADDA(f[7], f[27], 2);
+            f[26] = vmadd(ER.acc, f[8], B(f[27], 3)); STXYZ(vi[10] - 3, f[22]);
+            if (vi[1])
+                vi[11] = vi[12] | vi[9];
+            ER.acc = lanes(ER.acc, vmul(f[29], B(f[21], 0)), LXYZ);       /* PARALLEL_NO_CLIP */
+            f[28] = vmul(f[23], f[28]);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[30], B(f[21], 1)), LXYZ); LDI(23, 4);
+            f[26] = ftoi_lanes(f[26], 16.0); LDI(22, 3);
+            f[10] = lanes(f[10], vmadd(ER.acc, f[31], B(f[21], 2)), LXYZ); STW(vi[10] - 1, vi[11]);
+            f[28] = ftoi_lanes(f[28], 1.0);
+            f[23] = itof0(f[23]);
+            STXYZ(vi[10] - 1, f[26]);
+            f[10] = lanes(f[10], vmax(f[10], B(vf0, 0)), LXYZ);
+            EQ(vi[10] - 2) = f[28];
+            if (!vi[7])
+                break;
+            if (n > 4096)
+                return 0;
+        }
+    } else {
+        LD(16, vi[8] + 282); LD(5, 0); LD(6, 1); LD(7, 2); LD(8, 3);      /* PARALLEL_ENVELOPE_START */
+        MULA(f[5], f[16], 0); LD(17, vi[8] + 283);
+        MADDA(f[6], f[16], 1); LD(18, vi[8] + 284);
+        MADDA(f[7], f[16], 2); LD(19, vi[8] + 285);
+        f[1] = vmadd(ER.acc, f[8], B(f[16], 3));
+        MULA(f[5], f[17], 0);
+        MADDA(f[6], f[17], 1);
+        MADDA(f[7], f[17], 2);
+        f[2] = vmadd(ER.acc, f[8], B(f[17], 3)); LDI(30, 5);
+        MULA(f[5], f[18], 0); LD(24, vi[8] + 278);
+        MADDA(f[6], f[18], 1); LD(25, vi[8] + 279);
+        MADDA(f[7], f[18], 2); LD(26, vi[8] + 280);
+        f[3] = vmadd(ER.acc, f[8], B(f[18], 3)); LD(27, vi[8] + 281);
+        MULA(f[5], f[19], 0); LDI(31, 6);
+        MADDA(f[6], f[19], 1);
+        MADDA(f[7], f[19], 2);
+        f[4] = vmadd(ER.acc, f[8], B(f[19], 3));
+        for (n = 0; ; n++) {                                              /* PARALLEL_ENVELOPE_LOOP */
+            f[9] = lanes(f[9], vsub(vf0, B(f[30], 3)), LW); LD(20, vi[8] + 274);
+            ER.acc = lanes(ER.acc, vmul(f[24], B(f[31], 0)), LXYZ); LD(21, vi[8] + 275);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[25], B(f[31], 1)), LXYZ); LD(22, vi[8] + 276);
+            f[10] = lanes(f[10], vmadd(ER.acc, f[26], B(f[31], 2)), LXYZ); LD(23, vi[8] + 277);
+            ER.acc = lanes(ER.acc, vmul(f[20], B(f[31], 0)), LXYZ); LD(16, vi[8] + 282);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[21], B(f[31], 1)), LXYZ); LD(17, vi[8] + 283);
+            f[11] = lanes(f[11], vmadd(ER.acc, f[22], B(f[31], 2)), LXYZ); LD(18, vi[8] + 284);
+            f[10] = lanes(f[10], vmul(f[10], B(f[9], 3)), LXYZ); LD(19, vi[8] + 285);
+            MULA(f[24], f[30], 0); LD(6, 8);
+            MADDA(f[25], f[30], 1); LD(7, 9);
+            f[11] = lanes(f[11], vmul(f[11], B(f[30], 3)), LXYZ);
+            MADDA(f[26], f[30], 2); LD(8, 10);
+            f[28] = vmadd(ER.acc, f[27], B(vf0, 3));
+            MULA(f[20], f[30], 0); LD(12, 11);
+            f[5] = lanes(f[5], vadd(f[10], f[11]), LXYZ); LD(14, 13);
+            MADDA(f[21], f[30], 1); LD(13, 12);
+            MADDA(f[22], f[30], 2); LD(15, 14);
+            f[29] = vmadd(ER.acc, f[23], B(vf0, 3));
+            ER.acc = lanes(ER.acc, vmul(f[16], B(f[5], 0)), LXYZ);
+            f[28] = vmul(f[28], B(f[9], 3));
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[17], B(f[5], 1)), LXYZ);
+            f[29] = vmul(f[29], B(f[30], 3)); LDI(31, 6);
+            f[5] = lanes(f[5], vmadd(ER.acc, f[18], B(f[5], 2)), LXYZ); LDI(30, 5);
+            LDI(17, 3);
+            f[27] = vadd(f[28], f[29]);
+            ER.acc = lanes(ER.acc, vmul(f[6], B(f[5], 0)), LXYZ);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[7], B(f[5], 1)), LXYZ); f[17][2] = vf0[3];
+            f[5] = lanes(f[5], vmadd(ER.acc, f[8], B(f[5], 2)), LXYZ);
+            MULA(f[1], f[27], 0);
+            MADDA(f[2], f[27], 1);
+            MADDA(f[3], f[27], 2);
+            f[29] = vmadd(ER.acc, f[4], B(f[27], 3));
+            f[28] = lanes(f[28], vmax(f[5], B(vf0, 0)), LXYZ);
+            CLIPW(&ER, f[29]); ER.q = vu_div(1.0f, f[29][3]);
+            MULA(f[12], f[28], 0); LDI(16, 4);
+            MADDA(f[13], f[28], 1);
+            MADDA(f[14], f[28], 2); vi[10] = (vi[10] + 3) & 0xffff;
+            f[28] = vmadd(ER.acc, f[15], B(vf0, 3));
+            LD(21, 4);
+            f[16] = itof0(f[16]); LD(22, 5);
+            f[29] = vmul(f[29], BQE); LD(23, 6);
+            f[28] = vmin(f[28], B(vf0, 3)); LD(24, 7);
+            f[17] = lanes(f[17], vmul(f[17], BQE), LXYZ); vi[11] = vi[12];
+            vi[7] = (vi[7] - 1) & 0xffff;
+            MULA(f[21], f[29], 0); vi[1] = (ER.clip & 0x3ffff) != 0;
+            f[16] = vmul(f[28], f[16]);
+            MADDA(f[22], f[29], 1); STXYZ(vi[10] - 3, f[17]);
+            MADDA(f[23], f[29], 2); LD(25, vi[8] + 279);
+            f[29] = vmadd(ER.acc, f[24], B(f[29], 3)); LD(26, vi[8] + 280);
+            f[16] = ftoi_lanes(f[16], 1.0); LD(27, vi[8] + 281);
+            f[29] = lanes(f[29], ftoi_lanes(f[29], 16.0), LXYZ); EQ(vi[10] - 2) = f[16];
+            if (vi[1])
+                vi[11] = vi[12] | vi[9];
+            LD(24, vi[8] + 278);                                          /* PARALLEL_ENVELOPE_NO_CLIP */
+            STW(vi[10] - 1, vi[11]);
+            STXYZ(vi[10] - 1, f[29]);
+            if (!vi[7])
+                break;
+            if (n > 4096)
+                return 0;
+        }
+    }
+    if (!vm_kick(vi[2]))                                                  /* KICK */
+        return 0;
+    return eng_end(0x2d0);
+}
+
+/* PointEngine: three point lights (qw 8-10, moved into the model's space by the inverse of its matrix), each lit
+   by the normal against the normalised direction to the light, the light colours (11-14) */
+static int point_engine(void)
+{
+    v4 *f = EF;
+    u32 *vi = EV, n;
+    eng_begin();
+    eng_setup(0);
+    if (!vi[7])
+        return 0;
+    if (!vi[13]) {
+        f[30] = lanes(f[30], vsub(vf0, B(vf0, 3)), LXYZ); LD(9, vi[8] + 274);    /* POINT_START */
+        f[31] = lanes(f[31], vadd(vf0, B(vf0, 3)), LXYZ); LD(5, 0);
+        LD(6, 1); LD(7, 2); LD(8, 3);
+        MULA(f[5], f[9], 0); LD(10, vi[8] + 275);
+        MADDA(f[6], f[9], 1); LD(11, vi[8] + 276);
+        MADDA(f[7], f[9], 2); LD(12, vi[8] + 277);
+        f[1] = vmadd(ER.acc, f[8], B(f[9], 3)); f[30][3] = vf0[3];
+        MULA(f[5], f[10], 0); f[31][3] = vf0[3];
+        MADDA(f[6], f[10], 1);
+        MADDA(f[7], f[10], 2);
+        f[2] = vmadd(ER.acc, f[8], B(f[10], 3));
+        MULA(f[5], f[11], 0);
+        MADDA(f[6], f[11], 1);
+        MADDA(f[7], f[11], 2);
+        f[3] = vmadd(ER.acc, f[8], B(f[11], 3));
+        MULA(f[5], f[12], 0);
+        MADDA(f[6], f[12], 1);
+        MADDA(f[7], f[12], 2);
+        f[4] = vmadd(ER.acc, f[8], B(f[12], 3));
+        f[16] = vmul(f[30], f[12]);
+        f[13] = lanes(f[13], vmul(f[31], B(f[9], 0)), LX); f[13][3] = vf0[0];
+        f[14] = lanes(f[14], vmul(f[31], B(f[9], 1)), LX); f[14][3] = vf0[0];
+        f[15] = lanes(f[15], vmul(f[31], B(f[9], 2)), LX); f[15][3] = vf0[0];
+        f[13] = lanes(f[13], vmul(f[31], B(f[10], 0)), LY); LD(17, 8);
+        f[14] = lanes(f[14], vmul(f[31], B(f[10], 1)), LY); LD(18, 9);
+        f[15] = lanes(f[15], vmul(f[31], B(f[10], 2)), LY); LD(19, 10);
+        f[13] = lanes(f[13], vmul(f[31], B(f[11], 0)), LZ);
+        f[14] = lanes(f[14], vmul(f[31], B(f[11], 1)), LZ);
+        f[15] = lanes(f[15], vmul(f[31], B(f[11], 2)), LZ);
+        MULA(vf0, f[16], 3);
+        MADDA(f[13], f[16], 0);
+        MADDA(f[14], f[16], 1);
+        f[16] = vmadd(ER.acc, f[15], B(f[16], 2));
+        MULA(f[13], f[17], 0); MADDA(f[14], f[17], 1); MADDA(f[15], f[17], 2);
+        f[28] = vmadd(ER.acc, f[16], B(f[17], 3));
+        MULA(f[13], f[18], 0); MADDA(f[14], f[18], 1); MADDA(f[15], f[18], 2);
+        f[29] = vmadd(ER.acc, f[16], B(f[18], 3));
+        MULA(f[13], f[19], 0); LDI(27, 5);
+        MADDA(f[14], f[19], 1); MADDA(f[15], f[19], 2);
+        f[30] = vmadd(ER.acc, f[16], B(f[19], 3));
+        f[5] = lanes(f[5], vsub(f[28], f[27]), LXYZ);
+        f[6] = lanes(f[6], vsub(f[29], f[27]), LXYZ);
+        f[7] = lanes(f[7], vsub(f[30], f[27]), LXYZ);
+        f[8] = lanes(f[8], vmul(f[5], f[5]), LXYZ);
+        f[9] = lanes(f[9], vmul(f[6], f[6]), LXYZ);
+        ER.acc = lanes(ER.acc, vmul(f[5], B(f[5], 0)), LX);
+        f[10] = lanes(f[10], vmul(f[7], f[7]), LXYZ);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[8], 1)), LX);
+        f[8] = lanes(f[8], vmadd(ER.acc, f[31], B(f[8], 2)), LX);
+        ER.acc = lanes(ER.acc, vmul(f[6], B(f[6], 0)), LX);
+        ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[9], 1)), LX);
+        f[9] = lanes(f[9], vmadd(ER.acc, f[31], B(f[9], 2)), LX);
+        for (n = 0; ; n++) {                                              /* POINT_LOOP */
+            ER.acc = lanes(ER.acc, vmul(f[7], B(f[7], 0)), LX); ER.q = vu_rsqrt(1.0f, f[8][0]);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[10], 1)), LX); vi[7] = (vi[7] - 1) & 0xffff;
+            f[10] = lanes(f[10], vmadd(ER.acc, f[31], B(f[10], 2)), LX);
+            MULA(f[1], f[27], 0);
+            MADDA(f[2], f[27], 1); vi[10] = (vi[10] + 3) & 0xffff;
+            MADDA(f[3], f[27], 2);
+            f[26] = vmadd(ER.acc, f[4], B(vf0, 3)); LDI(27, 5);
+            vi[11] = vi[12];
+            f[5] = lanes(f[5], vmul(f[5], BQE), LXYZ); ER.q = vu_rsqrt(1.0f, f[9][0]);
+            f[11] = lanes(f[11], vmul(f[31], B(f[5], 0)), LX);
+            f[12] = lanes(f[12], vmul(f[31], B(f[5], 1)), LX);
+            f[13] = lanes(f[13], vmul(f[31], B(f[5], 2)), LX);
+            f[5] = lanes(f[5], vsub(f[28], f[27]), LXYZ);
+            f[8] = lanes(f[8], vmul(f[5], f[5]), LXYZ);
+            f[6] = lanes(f[6], vmul(f[6], BQE), LXYZ); ER.q = vu_rsqrt(1.0f, f[10][0]);
+            f[11] = lanes(f[11], vmul(f[31], B(f[6], 0)), LY);
+            f[12] = lanes(f[12], vmul(f[31], B(f[6], 1)), LY);
+            f[13] = lanes(f[13], vmul(f[31], B(f[6], 2)), LY);
+            f[6] = lanes(f[6], vsub(f[29], f[27]), LXYZ);
+            f[9] = lanes(f[9], vmul(f[6], f[6]), LXYZ);
+            LDI(22, 3);
+            f[7] = lanes(f[7], vmul(f[7], BQE), LXYZ); ER.q = vu_div(1.0f, f[26][3]);
+            CLIPW(&ER, f[26]);
+            f[22][2] = vf0[3];
+            f[11] = lanes(f[11], vmul(f[31], B(f[7], 0)), LZ); LDI(24, 6);
+            f[12] = lanes(f[12], vmul(f[31], B(f[7], 1)), LZ); LD(16, 11);
+            f[13] = lanes(f[13], vmul(f[31], B(f[7], 2)), LZ); LD(17, 12);
+            f[7] = lanes(f[7], vsub(f[30], f[27]), LXYZ); LD(18, 13);
+            ER.acc = lanes(ER.acc, vmul(f[11], B(f[24], 0)), LXYZ); LD(19, 14);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[12], B(f[24], 1)), LXYZ); LDI(15, 4);
+            f[24] = lanes(f[24], vmadd(ER.acc, f[13], B(f[24], 2)), LXYZ);
+            f[22] = lanes(f[22], vmul(f[22], BQE), LXYZ);
+            f[26] = vmul(f[26], BQE);
+            f[10] = lanes(f[10], vmul(f[7], f[7]), LXYZ); vi[1] = (ER.clip & 0x3ffff) != 0;
+            f[24] = lanes(f[24], vmax(f[24], B(vf0, 0)), LXYZ);
+            f[15] = itof0(f[15]); STXYZ(vi[10] - 3, f[22]);
+            if (vi[1])
+                vi[11] = vi[12] | vi[9];
+            MULA(f[16], f[24], 0); LD(20, 4);                             /* POINT_NO_CLIP */
+            MADDA(f[17], f[24], 1); LD(21, 5);
+            MADDA(f[18], f[24], 2); LD(22, 6);
+            f[24] = vmadd(ER.acc, f[19], B(vf0, 3)); LD(23, 7);
+            MULA(f[20], f[26], 0); STW(vi[10] - 1, vi[11]);
+            MADDA(f[21], f[26], 1);
+            MADDA(f[22], f[26], 2);
+            f[24] = vmin(f[24], B(vf0, 3));
+            f[23] = vmadd(ER.acc, f[23], B(f[26], 3));
+            ER.acc = lanes(ER.acc, vmul(f[5], B(f[5], 0)), LX);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[8], 1)), LX);
+            f[24] = vmul(f[24], f[15]);
+            f[23] = ftoi_lanes(f[23], 16.0);
+            f[8] = lanes(f[8], vmadd(ER.acc, f[31], B(f[8], 2)), LX);
+            ER.acc = lanes(ER.acc, vmul(f[6], B(f[6], 0)), LX);
+            f[24] = ftoi_lanes(f[24], 1.0);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[9], 1)), LX); STXYZ(vi[10] - 1, f[23]);
+            f[9] = lanes(f[9], vmadd(ER.acc, f[31], B(f[9], 2)), LX);
+            EQ(vi[10] - 2) = f[24];
+            if (!vi[7])
+                break;
+            if (n > 4096)
+                return 0;
+        }
+    } else {
+        f[30] = lanes(f[30], vsub(vf0, B(vf0, 3)), LXYZ); LD(9, vi[8] + 282);    /* POINT_ENVELOPE_START */
+        f[31] = lanes(f[31], vadd(vf0, B(vf0, 3)), LXYZ); LD(5, 0);
+        LD(6, 1); LD(7, 2); LD(8, 3);
+        MULA(f[5], f[9], 0); LD(10, vi[8] + 283);
+        MADDA(f[6], f[9], 1); LD(11, vi[8] + 284);
+        MADDA(f[7], f[9], 2); LD(12, vi[8] + 285);
+        f[1] = vmadd(ER.acc, f[8], B(f[9], 3)); LD(13, vi[8] + 278);
+        MULA(f[5], f[10], 0); LD(14, vi[8] + 279);
+        MADDA(f[6], f[10], 1); LD(15, vi[8] + 280);
+        MADDA(f[7], f[10], 2); LD(16, vi[8] + 281);
+        f[2] = vmadd(ER.acc, f[8], B(f[10], 3)); f[30][3] = vf0[3];
+        MULA(f[5], f[11], 0); f[31][3] = vf0[3];
+        MADDA(f[6], f[11], 1); LD(17, vi[8] + 274);
+        MADDA(f[7], f[11], 2); LD(18, vi[8] + 275);
+        f[3] = vmadd(ER.acc, f[8], B(f[11], 3)); LD(19, vi[8] + 276);
+        MULA(f[5], f[12], 0); LD(20, vi[8] + 277);
+        MADDA(f[6], f[12], 1);
+        MADDA(f[7], f[12], 2);
+        f[4] = vmadd(ER.acc, f[8], B(f[12], 3));
+        f[24] = vmul(f[30], f[12]);
+        f[21] = lanes(f[21], vmul(f[31], B(f[9], 0)), LX); f[21][3] = vf0[0];
+        f[22] = lanes(f[22], vmul(f[31], B(f[9], 1)), LX); f[22][3] = vf0[0];
+        f[23] = lanes(f[23], vmul(f[31], B(f[9], 2)), LX); f[23][3] = vf0[0];
+        f[21] = lanes(f[21], vmul(f[31], B(f[10], 0)), LY); LD(28, 8);
+        f[22] = lanes(f[22], vmul(f[31], B(f[10], 1)), LY); LD(29, 9);
+        f[23] = lanes(f[23], vmul(f[31], B(f[10], 2)), LY); LD(30, 10);
+        f[21] = lanes(f[21], vmul(f[31], B(f[11], 0)), LZ);
+        f[22] = lanes(f[22], vmul(f[31], B(f[11], 1)), LZ);
+        f[23] = lanes(f[23], vmul(f[31], B(f[11], 2)), LZ);
+        MULA(vf0, f[24], 3);
+        MADDA(f[21], f[24], 0);
+        MADDA(f[22], f[24], 1);
+        f[24] = vmadd(ER.acc, f[23], B(f[24], 2));
+        MULA(f[21], f[28], 0); MADDA(f[22], f[28], 1); MADDA(f[23], f[28], 2);
+        f[28] = vmadd(ER.acc, f[24], B(f[28], 3));
+        MULA(f[21], f[29], 0); MADDA(f[22], f[29], 1); MADDA(f[23], f[29], 2);
+        f[29] = vmadd(ER.acc, f[24], B(f[29], 3));
+        MULA(f[21], f[30], 0); LDI(27, 5);
+        MADDA(f[22], f[30], 1); MADDA(f[23], f[30], 2);
+        f[30] = vmadd(ER.acc, f[24], B(f[30], 3));
+        for (n = 0; ; n++) {                                              /* POINT_ENVELOPE_LOOP */
+            f[11] = lanes(f[11], vsub(vf0, B(f[27], 3)), LW); f[12] = f[27];
+            MULA(f[17], f[27], 0); MADDA(f[18], f[27], 1); MADDA(f[19], f[27], 2);
+            f[21] = vmadd(ER.acc, f[20], B(vf0, 3));
+            MULA(f[13], f[27], 0); MADDA(f[14], f[27], 1); MADDA(f[15], f[27], 2);
+            f[22] = vmadd(ER.acc, f[16], B(vf0, 3));
+            f[21] = vmul(f[21], B(f[27], 3));
+            f[22] = vmul(f[22], B(f[11], 3));
+            f[21] = vadd(f[21], f[22]);
+            f[5] = lanes(f[5], vsub(f[28], f[21]), LXYZ);
+            f[6] = lanes(f[6], vsub(f[29], f[21]), LXYZ);
+            f[7] = lanes(f[7], vsub(f[30], f[21]), LXYZ);
+            f[8] = lanes(f[8], vmul(f[5], f[5]), LXYZ);
+            f[9] = lanes(f[9], vmul(f[6], f[6]), LXYZ);
+            f[10] = lanes(f[10], vmul(f[7], f[7]), LXYZ);
+            ER.acc = lanes(ER.acc, vmul(f[5], B(f[5], 0)), LX);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[8], 1)), LX);
+            f[25] = lanes(f[25], vmadd(ER.acc, f[31], B(f[8], 2)), LX);
+            ER.acc = lanes(ER.acc, vmul(f[6], B(f[6], 0)), LX);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[9], 1)), LX);
+            f[26] = lanes(f[26], vmadd(ER.acc, f[31], B(f[9], 2)), LX);
+            ER.acc = lanes(ER.acc, vmul(f[7], B(f[7], 0)), LX); ER.q = vu_rsqrt(1.0f, f[25][0]);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[31], B(f[10], 1)), LX); vi[7] = (vi[7] - 1) & 0xffff;
+            f[27] = lanes(f[27], vmadd(ER.acc, f[31], B(f[10], 2)), LX);
+            MULA(f[1], f[21], 0); LDI(24, 6);
+            MADDA(f[2], f[21], 1); vi[10] = (vi[10] + 3) & 0xffff;
+            MADDA(f[3], f[21], 2);
+            f[21] = vmadd(ER.acc, f[4], B(f[21], 3));
+            ER.acc = lanes(ER.acc, vmul(f[17], B(f[24], 0)), LXYZ); vi[11] = vi[12];
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[18], B(f[24], 1)), LXYZ);
+            f[23] = lanes(f[23], vmadd(ER.acc, f[19], B(f[24], 2)), LXYZ);
+            ER.acc = lanes(ER.acc, vmul(f[13], B(f[24], 0)), LXYZ);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[14], B(f[24], 1)), LXYZ);
+            f[24] = lanes(f[24], vmadd(ER.acc, f[15], B(f[24], 2)), LXYZ);
+            f[5] = lanes(f[5], vmul(f[5], BQE), LXYZ); ER.q = vu_rsqrt(1.0f, f[26][0]);
+            f[23] = lanes(f[23], vmul(f[23], B(f[12], 3)), LXYZ);
+            f[24] = lanes(f[24], vmul(f[24], B(f[11], 3)), LXYZ);
+            f[8] = lanes(f[8], vmul(f[31], B(f[5], 0)), LX);
+            f[9] = lanes(f[9], vmul(f[31], B(f[5], 1)), LX);
+            f[10] = lanes(f[10], vmul(f[31], B(f[5], 2)), LX);
+            f[24] = lanes(f[24], vadd(f[23], f[24]), LXYZ);
+            f[6] = lanes(f[6], vmul(f[6], BQE), LXYZ); ER.q = vu_rsqrt(1.0f, f[27][0]);
+            LDI(22, 3);
+            f[8] = lanes(f[8], vmul(f[31], B(f[6], 0)), LY);
+            f[9] = lanes(f[9], vmul(f[31], B(f[6], 1)), LY); f[22][2] = vf0[3];
+            f[10] = lanes(f[10], vmul(f[31], B(f[6], 2)), LY);
+            f[7] = lanes(f[7], vmul(f[7], BQE), LXYZ); ER.q = vu_div(1.0f, f[21][3]);
+            CLIPW(&ER, f[21]); LDI(27, 5);
+            LD(16, 11);
+            LD(17, 12);
+            f[8] = lanes(f[8], vmul(f[31], B(f[7], 0)), LZ); LD(18, 13);
+            f[9] = lanes(f[9], vmul(f[31], B(f[7], 1)), LZ); LD(19, 14);
+            f[10] = lanes(f[10], vmul(f[31], B(f[7], 2)), LZ);
+            f[21] = vmul(f[21], BQE);
+            ER.acc = lanes(ER.acc, vmul(f[8], B(f[24], 0)), LXYZ);
+            ER.acc = lanes(ER.acc, vmadd(ER.acc, f[9], B(f[24], 1)), LXYZ); LDI(15, 4);
+            f[24] = lanes(f[24], vmadd(ER.acc, f[10], B(f[24], 2)), LXYZ);
+            f[22] = lanes(f[22], vmul(f[22], BQE), LXYZ); vi[1] = (ER.clip & 0x3ffff) != 0;
+            f[15] = itof0(f[15]);
+            if (vi[1])
+                vi[11] = vi[12] | vi[9];
+            f[24] = lanes(f[24], vmax(f[24], B(vf0, 0)), LXYZ);           /* POINT_ENVELOPE_NO_CLIP */
+            STXYZ(vi[10] - 3, f[22]);
+            STW(vi[10] - 1, vi[11]);
+            MULA(f[16], f[24], 0); LD(11, 4);
+            MADDA(f[17], f[24], 1); LD(12, 5);
+            MADDA(f[18], f[24], 2); LD(13, 6);
+            f[24] = vmadd(ER.acc, f[19], B(vf0, 3)); LD(14, 7);
+            MULA(f[11], f[21], 0); LD(17, vi[8] + 274);
+            MADDA(f[12], f[21], 1); LD(18, vi[8] + 275);
+            MADDA(f[13], f[21], 2); LD(19, vi[8] + 276);
+            f[24] = vmin(f[24], B(vf0, 3)); LD(20, vi[8] + 277);
+            f[21] = vmadd(ER.acc, f[14], B(f[21], 3));
+            LD(13, vi[8] + 278);
+            f[24] = vmul(f[24], f[15]); LD(14, vi[8] + 279);
+            f[21] = ftoi_lanes(f[21], 16.0); LD(15, vi[8] + 280);
+            LD(16, vi[8] + 281);
+            f[24] = ftoi_lanes(f[24], 1.0);
+            STXYZ(vi[10] - 1, f[21]);
+            EQ(vi[10] - 2) = f[24];
+            if (!vi[7])
+                break;
+            if (n > 4096)
+                return 0;
+        }
+    }
+    if (!vm_kick(vi[2]))                                                  /* KICK */
+        return 0;
+    return eng_end(0x510);
+}
+
+int dw2_native_engines(unsigned int at, int cont)
+{
+    static int on = -1;
+    if (on < 0)
+        on = dw2_native_on("models") && !getenv("DW2_VUSETUP");
+    if (!on)
+        return 0;
+    if (dw2_vu1_program_is("NoLightEngine")) {
+        if (!cont && at == 0)
+            return nolight(1);
+        if (cont && (at == 0xb8 || at == 0x210))
+            return nolight(0);
+        return 0;
+    }
+    if (dw2_vu1_program_is("FixEngine")) {
+        if (!cont && at == 0)
+            return fixengine(1);
+        if (cont && (at == 0x100 || at == 0x358))
+            return fixengine(0);
+        return 0;
+    }
+    {
+        static const struct { const char *name; u32 resume; int (*run)(void); } e[3] = {
+            { "ShadowEngine", 0x208, shadow_engine }, { "ParallelEngine", 0x2d0, parallel_engine },
+            { "PointEngine", 0x510, point_engine } };
+        int k;
+        for (k = 0; k < 3; k++) {
+            if (!dw2_vu1_program_is(e[k].name))
+                continue;
+            if (!cont && at == 0) {                    /* "nop E": it stops at SETUP */
+                if (dw2_stage_checking == 0)
+                    dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
+                if (dw2_stage_checking > 0)
+                    return 0;
+                dw2_vu1_pc_set(0x10);
+                return 1;
+            }
+            if (cont && (at == 0x10 || at == e[k].resume))
+                return e[k].run();
+            return 0;
+        }
+    }
     return 0;
 }
 

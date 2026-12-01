@@ -59,6 +59,30 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   checked, no difference; a whole Free Mode run (menus, character select, battle) 32 of 32 frames identical. The
   census shows no start of those programs. Left in Step 1: the C++ scenes' five engines (the attract opening),
   the default flip and the five-release exit test.
+* **Step 2, stage programs done (2026-12-01).** `port/src/native_stage.c`: Stage_base_code (briefing and
+  stage-clear map), THIRD (cells, objects), FOURTH, and the clipping SECOND and FIRST with their clipper (the 1%
+  grown triangle, Sutherland-Hodgman over five planes, DrawScissorPolygon's own kicks, its scratch memory and
+  register stack kept in VU memory so even overflows behave alike) in C with the VU's rules. The cells' batches
+  (FlushCells, close_stage_base_data, flush_blocks) and every block of the stage's file (`dw2_native_ref`:
+  general objects, event flags, items, vertex-animated objects, water, the precomputed cell packets, the map)
+  carry a MARK; the program is chosen from where the vector unit stopped. The set-ups (MulMatrix through
+  init_env_packet, Stage_initialize, Giftag_trans) are done in C when the stream starts them, while VU1 micro
+  memory holds the stage's code (`stage_mpg_send` says where it is). Blocks are copied when queued (the game
+  rewrites water and animated objects while the DMA thread is behind). `DW2_NATIVE=stage,clipped`;
+  `DW2_STAGECHECK=1` lets the vector unit draw each block too and compares kick by kick (800,000 blocks, no
+  difference); `DW2_VUSETUP=1` leaves the set-ups on the vector unit. A Free Mode run: no stage program runs on
+  the vector unit; 32 of 32 frames identical to the check-mode run. Left in Step 2: the stage's 2D minimap
+  (Step 4) and the five-release exit test.
+* **Every VU1 program now runs in C (2026-12-01).** Besides the models and the stage: MPG_Start's INITIALIZE
+  (InitDrawVU1) and DRAW_ARROW (the arrows), ParticleMpgStart (the hit sparks), and the C++ scenes' five engines
+  (NoLight, Fix, Shadow, Parallel, Point, with their envelope paths). These start from the stream: vu.c hands each
+  VU1 program start to `dw2_native_setup` (port/src/native_stage.c), which does the program in C from VU memory as
+  the VIF left it when VU1 micro memory holds that program (stage_mpg_send, InitVU and particle_mpg_send say where
+  their code is; the engines are known by the build's table of the disc's programs), and writes registers, memory,
+  clip flags and the stopping point back as the program leaves them. `DW2_NATIVE=models,stage,clipped,effects`;
+  `DW2_STAGECHECK=1` compares every kick with the vector unit's (7.1 million engine runs through the opening, no
+  difference); `DW2_VUSETUP=1` leaves the program starts to the vector unit. What is left of the vector unit is
+  its memory and the VIF that fills it: the callers still build VIF packets (Steps 4 to 6 replace them).
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows
