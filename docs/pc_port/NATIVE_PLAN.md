@@ -34,6 +34,35 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
+**Status, 2026-12-01 (read this first).** Daniel asked for the conversion to run on its own until section 15's
+final audit passes (AGENTS.md, last section). Main does Steps 5 and 6 and integrates three lanes
+(docs/pc_port/native/lanes/): **native-vu0** (Step 7.2), **native-layouts** (the packet builders' structures, for
+Step 6) and **native-tests** (pad scripts and the standing tests on five releases, then Step 8 and Step 10.3), each
+in `..\worktrees\<lane>` on its own branch. The Linux build guest is shared under `flock /tmp/dw2-vm.lock`.
+
+Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), the sound memory
+images and the IOP heap (Step 8, part), the timers (Step 9.1), the float trap (Step 10.1). Native by default; the
+software renderer and GDI fallback are gone.
+
+Next three items for main:
+1. The DMA stall: a VIF1 transfer that does not end (seen once in a US and once in a German soak, the DMA thread
+   inside channel 1 with the GS idle). `dw2_dma_wait` now reports where the DMA thread is every 6 s instead of
+   giving up; find the cause, then commit (the wait change is uncommitted until then).
+2. Step 6 groundwork: the natives' register inputs from their set-ups instead of VU registers (`InitDrawVU1`'s
+   camera, `init_env_packet`'s MulMatrix matrices, `set_stage_draw_env`'s fog, the I register), so a native runs
+   from game data alone.
+3. Step 5: the texture uploads (`LoadImageEnv`, the heap packets' image transfers) into an address-keyed store
+   that the renderer reads, then the screen effects one by one.
+
+* **Decided (agent), 2026-12-01: the shape of Step 6.** The frame becomes a list of renderer commands recorded on
+  the game thread in the order the packet would have had (the 2D recorder of Step 4 generalised), and a render
+  thread plays a frame's list where `main_callback`'s `sceDmaSend` started the chain. That keeps today's timing
+  (frame N drawn while N+1 is built, data referenced by a command read when it is played), so pictures stay
+  identical, without the DMA controller, VIF or VU1. Game code that writes VIF or GIF words into reserved packet
+  space is rewritten family by family to record commands instead (native-layouts gives their structures). Why:
+  it is the smallest change that removes the hardware while keeping the pixel-identical proof at every step.
+* **Decided (agent), 2026-12-01: `mathfix.c` stays.** See Step 10.1 below.
+
 **2026-11-30.** Start: `pre-native-2026-11-30`, backups in `..ackups\`. Daniel's decisions are in section 16.
 
 * **Step 0, done in part.** `DW2_LOCKSTEP=1` (a vertical blank only while the game waits for one; the scripted pad
@@ -152,8 +181,29 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   sign), each giving exactly what the trap handler gave (its square root of a negative number is Newton's method
   in double, kept), the plain operations on the PS2. The port's `vu0lib.c` computes in double and clamps instead
   of overflowing (`sceVu0DropShadowMatrix`). A Free Mode run, the opening and a 13-minute soak battle
-  (`pad_soak`) now trap nowhere, the tick digest unchanged. Still to do: the other releases (their pad scripts),
-  then item 3 (mask the exceptions, delete `eefpu.c` and `nanstep.c`).
+  (`pad_soak`) now trap nowhere, the tick digest unchanged. The PAL releases' Free Mode runs then found one more
+  site, the same in all three (`playback_camera`, 048_event: a frame time compared as `EE_NUMBER`).
+* **Step 10.1 items 1 to 3 done (2026-12-01).** A 12-minute attract loop with movies on every release, and
+  10 minutes of Free Mode battles on the EU, French and German discs (movies off, so the US pad script reaches the
+  battle there too), trap nowhere. Every SSE exception is now masked: `eefpu.c` and `nanstep.c` are deleted, and
+  nothing rewrites a result. The logging mode stays as the survey (`DW2_FPESITES=file`, `runtime.c`): the
+  exceptions armed on the game's thread, a trapping instruction noted with its count, re-run masked (its IEEE
+  result) and armed again by a single step; it is a few lines, not a decoder. Item 5 (`mathfix.c`) stays as it
+  is: it is the port's C library in place of newlib's float functions, not a model of hardware, and folding it
+  into the game's sources would change some 40 call sites for nothing the player sees. The tick digest of a
+  lockstep Free Mode run now differs from the run before only in 599 words, every one a game heap pointer one page
+  lower (the port's static data shrank, so the heap starts a page lower); the frames are identical.
+* **Step 8, the IOP heap gone (2026-12-01).** `InitSnd` names the sound banks' area itself under the PC switch;
+  `sceSifInitIopHeap` and `sceSifAllocIopHeap` are gone from `platform.c` (the movie library's caller is not in
+  the PC build). Sound output over a 94-second Free Mode run is unchanged.
+* **Step 9.1, the timers (2026-12-01, done ahead of order: nothing depends on it).** `set_main_callback` calls
+  `dw2_timer_start` and the three seeds (`init_comalgo`, `load_comalgo`, `get_can_use_demo`) call
+  `dw2_timer_count` under the PC switch; `msPlayMovie`'s timer 0 write is left out (nothing reads timer 0). No game
+  code touches the EE's timer registers in the PC build now, and the port no longer writes them.
+* **A DMA wait that gave up (2026-12-01).** In a German soak run a transfer did not end within 6 seconds; the
+  wait then gave up as the library's does, the game started the channel again in the middle of its transfer, and
+  the GS was given garbage: more than 4096 textures in one tick and the host stopped. `dw2_dma_wait` now waits on,
+  and every 6 seconds says where the DMA and GS threads are.
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows

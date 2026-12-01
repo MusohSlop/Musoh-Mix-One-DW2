@@ -107,9 +107,14 @@ int dw2_census_on = -1;
 static unsigned int dma_sender[10];     /* DW2_GSCENSUS=sender: the game code that called sceDmaSend, per channel */
 static unsigned int dma_tick[10];       /* (sceDmaSend: DW2_TICKSHOTS) */
 void dw2_gs_tick(unsigned int tick);
+/* where the DMA thread is (dw2_dma_wait's report): the data it delivers, how many deliveries so far, the MARK it
+   is in (native_model.c) and whether it is inside it */
+volatile unsigned int dw2_dma_at[4];
 static void deliver(int ch, unsigned int madr, unsigned int qwc)
 {
     static unsigned int marked;
+    dw2_dma_at[0] = madr;
+    dw2_dma_at[1]++;
     if (!qwc)
         return;
     if (dw2_census_on < 0)
@@ -274,6 +279,9 @@ static void trace_start(int ch, unsigned int chcr)
     dw2_log("dma: ", line);
 }
 
+static volatile int dmac_running;           /* the channel the thread is transferring + 1, or 0 (dw2_dma_wait's report) */
+static volatile long long dmac_since;
+
 static void *dmac_thread(void *arg)
 {
     struct dw2_timespec nap = { 0, 20000 };
@@ -310,10 +318,13 @@ static void *dmac_thread(void *arg)
             }
             {
                 long long t0 = dw2_now_us();
+                dmac_running = next + 1;
+                dmac_since = t0;
                 if (((chcr >> 2) & 3) == 1)
                     run_chain(next);
                 else
                     run_normal(next);
+                dmac_running = 0;
                 if (next == 1 || next == 2)
                     dw2_times[next - 1] += (unsigned int)(dw2_now_us() - t0);
                 if (next == 1) {
@@ -346,7 +357,11 @@ __attribute__((constructor(103))) static void dw2_dmac_init(void)
 }
 
 /* The DMA library calls the game uses directly: sceDmaSend starts the channel the way the library does. */
-/* wait until a channel's transfer has ended (the library's dma_wait_stop) */
+/* wait until a channel's transfer has ended (the library's dma_wait_stop). The library gives up after a count and
+   the game then starts the channel again; here that would restart a transfer the DMA thread is still in the
+   middle of (on 2026-12-01 a German soak run that did so drew garbage: thousands of textures in one tick). So
+   the wait goes on, and every 6 seconds of it says where the DMA and GS threads are. */
+void dw2_gs_queue_state(unsigned int *v);
 int dw2_dma_wait(unsigned int b)
 {
     struct dw2_timespec nap = { 0, 20000 };
@@ -357,9 +372,18 @@ int dw2_dma_wait(unsigned int b)
             __asm__ volatile("pause");
             continue;
         }
-        if (++n > 12000) {              /* about 6 seconds of naps: report and go on, as the library does */
-            dw2_log("DMA channel does not terminate", 0);
-            return -1;
+        if (++n % 12000 == 0) {        /* about 6 seconds of naps */
+            char line[240];
+            unsigned int g[2];
+            int run = dmac_running;
+            long long since = dmac_since;
+            dw2_gs_queue_state(g);
+            snprintf(line, sizeof line, "%x for %d s; the DMA thread %s%d for %d ms (delivering %x, %u so far; MARK "
+                     "%04x, %s); the GS queue %u quadwords, the GS thread %u ms in a chunk", b, n / 2000,
+                     run ? "in channel " : "idle, ", run ? run - 1 : 0, run ? (int)((dw2_now_us() - since) / 1000) : 0,
+                     dw2_dma_at[0], dw2_dma_at[1], dw2_dma_at[2] & 0xffff, dw2_dma_at[3] ? "inside it" : "done", g[0],
+                     g[1]);
+            dw2_log("DMA channel does not terminate: ", line);
         }
         dw2_field_update();
         nap_grown(&nap, spins - SPINS);

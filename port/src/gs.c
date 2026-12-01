@@ -1019,6 +1019,7 @@ static void frame_out(int done_fbp, int to_file);
 #define QUEUE_QW (1u << 20)                 /* 16 MB of quadwords */
 static u32 *queue;
 static volatile u32 q_head, q_tail;
+static volatile long long gs_busy_from;    /* when the GS thread began the chunk it is drawing, or 0 (dw2_gs_queue_state) */
 static u32 *qsrc;                               /* DW2_GSCENSUS: beside each quadword, the address it came from */
 extern unsigned int dw2_census_src;             /* (dmac.c) */          /* written by producers / by the GS thread, in quadwords */
 
@@ -1115,9 +1116,11 @@ static void *gs_thread(void *arg)
             spins = 0;
             {
                 long long t0 = dw2_now_us();
+                gs_busy_from = t0;
                 census_qsrc = qsrc ? qsrc + t : 0;
                 gif_qwords(queue + t * 4, n);
                 census_qsrc = 0;
+                gs_busy_from = 0;
                 dw2_times[2] += (unsigned int)(dw2_now_us() - t0);
             }
             __sync_synchronize();
@@ -1182,6 +1185,14 @@ static void gs_start(void)
     if (census_on)
         qsrc = dw2_big_alloc(QUEUE_QW * 4);
     pthread_create(&th, 0, gs_thread, 0);
+}
+
+/* (dmac.c, a channel that does not end: where the GS thread is) */
+void dw2_gs_queue_state(unsigned int *v)
+{
+    long long b = gs_busy_from;
+    v[0] = (q_head - q_tail) & (QUEUE_QW - 1);
+    v[1] = b ? (unsigned int)((dw2_now_us() - b) / 1000) : 0;
 }
 
 static void enqueue(const u32 *qw, unsigned int count)
