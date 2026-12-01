@@ -3,6 +3,7 @@
    Loop 4 counts up in the source: loop.c reverses it and leaves a dead final value for i after the last loop, so
    the function ends in a leaf block and haifa's find_rgns schedules every block on its own (no interblock motion). */
 #include "ee_macros.h"
+#include "ee_float.h"
 #include "region.h"
 /* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
    times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
@@ -190,8 +191,8 @@ void calc_unit_matrix(void)
                     from[1] = m->pos[1];
                     to[1] = m->prev[1];
                 } else {
-                    from[1] = m->top < m->pos[1] ? m->pos[1] : m->top;
-                    to[1] = m->oldtop < m->prev[1] ? m->prev[1] : m->oldtop;
+                    from[1] = EE_NUMBER(m->top) < EE_NUMBER(m->pos[1]) ? m->pos[1] : m->top;
+                    to[1] = EE_NUMBER(m->oldtop) < EE_NUMBER(m->prev[1]) ? m->prev[1] : m->oldtop;
                 }
                 {
                     float my = m->move[1];

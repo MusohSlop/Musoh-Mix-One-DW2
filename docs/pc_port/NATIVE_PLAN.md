@@ -107,7 +107,12 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   instructions, 38 times each), `DetectULine` (036_collisionf, once),
   `CCylinderCollisionObject::CheckConsistencyInInitialState` (slot_D536, three times) and the port's
   `sceVu0DropShadowMatrix` (vu0lib.c, once). Map an address with `addr2line -f -e` on the running program
-  (`/tmp/lin/dw2-us`), not on the PC image. Still to do: long battles and the other releases, then item 2.
+  (`/tmp/lin/dw2-us`), not on the PC image. Item 2 for the four game sites: `include/ee_float.h` says the EE's
+  rules in C (`EE_NUMBER`: an all-ones exponent compares as the largest value of its sign, as in
+  CollisionDetectCobjUnit where end's y can hold an integer; `EE_SQRTF`: the root of the magnitude;
+  `EE_FADD`: a sum past the finite range saturates), the plain operations on the PS2. A Free Mode run now traps
+  nowhere, with the tick digest unchanged. Still to do: the port's own `sceVu0DropShadowMatrix` and the VU0
+  macro replay (they go with Step 7), long battles and the other releases.
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows

@@ -1,4 +1,5 @@
 #include "ee_macros.h"
+#include "ee_float.h"
 #include "036_collisionf.h"
 
 static __inline__ int CrossPoint(CVector *result, const CVector *start, const CVector *direction,
@@ -30,8 +31,8 @@ int DetectULine(const CVector *start, const CVector *end, const CVector *directi
         if (!(dot + planeOffset > 0.0f)) {
             dot = ee_vdot3(&limits[0], &normalUL);
             sideOffset = normalUL.v[3];
-            if (!(dot + sideOffset > 30.0f)) {
-                if (!(ee_vdot3(&limits[1], &normalUL) + sideOffset < -30.0f))
+            if (!(EE_FADD(dot, sideOffset) > 30.0f)) {
+                if (!(EE_FADD(ee_vdot3(&limits[1], &normalUL), sideOffset) < -30.0f))
                     return CrossPoint(&intersection, start, direction, plane, first);
             }
         }

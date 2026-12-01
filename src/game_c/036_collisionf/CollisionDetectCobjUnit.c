@@ -1,4 +1,5 @@
 #include "ee_macros.h"
+#include "ee_float.h"
 #include "036_collisionf.h"
 
 static __inline__ int OverlapsXZ(float max_x, float min_x, float max_z, float min_z,
@@ -23,9 +24,9 @@ int CollisionDetectCobjUnit(const CVector *start, const CVector *end)
     ee_copy16_nomem(maximum, end);
     x = start->v[0];
     for (i = 0; i < 3; ++i) {
-        if (minimum[i] > end->v[i])
+        if (EE_NUMBER(minimum[i]) > EE_NUMBER(end->v[i]))    /* (end's y can hold an integer) */
             minimum[i] = end->v[i];
-        if (maximum[i] < start->v[i])
+        if (EE_NUMBER(maximum[i]) < EE_NUMBER(start->v[i]))
             maximum[i] = start->v[i];
     }
     z = start->v[2];
