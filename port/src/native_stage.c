@@ -1763,11 +1763,59 @@ static void mul_matrix(u32 ret)
     dw2_vu1_vi_set(15, ret / 8);
 }
 
+/* MPG_Start's INITIALIZE (InitDrawVU1's MSCALF 0x0c, 0x0e or 0x10): the depth range I into vf01.w and qw 383.w,
+   vf29 255, the camera and light quadwords 0-11 into vf04-15; it stops at INIT_POLY. InitVU says where MPG_Start's
+   upload packet is (its code from 0x38). */
+static const char *volatile model_pk;
+static volatile unsigned int model_pk_gen;
+void dw2_native_model_code(const char *pk)
+{
+    model_pk = pk;
+    model_pk_gen++;
+}
+static int initialize(unsigned int at)
+{
+    static unsigned int gen, pk_gen;
+    static int ok;
+    u32 q[12 * 4], k, depth;
+    if (gen != dw2_vu1_micro_gen() || pk_gen != model_pk_gen) {
+        gen = dw2_vu1_micro_gen();
+        pk_gen = model_pk_gen;
+        ok = model_pk && dw2_vu1_micro_is(0x60, model_pk + 0x38 + 0x60, 0xc0);
+    }
+    if (!ok)
+        return 0;
+    depth = at == 0x60 ? 0x4a7f7800u : at == 0x70 ? 0x4a7fdc00u : 0x4a7e4c00u;  /* 4185600, 4192000, 4166400 */
+    {
+        u32 f[4];
+        dw2_vu1_vf_get(1, f);
+        f[3] = depth;                                  /* mul.w vf01, vf00, I */
+        dw2_vu1_vf_set(1, f);
+        dw2_vu1_mem_get(383, 1, f);
+        f[3] = depth;                                  /* sq.w vf01, 383(vi00) */
+        dw2_vu1_mem_set(383, 1, f);
+        f[0] = f[1] = f[2] = f[3] = 0x437f0000u;       /* vf00 - vf00 + 255 */
+        dw2_vu1_vf_set(29, f);
+    }
+    dw2_vu1_mem_get(0, 12, q);
+    for (k = 0; k < 12; k++)
+        dw2_vu1_vf_set(4 + (int)k, q + k * 4);
+    dw2_vu1_vi_set(21, 0x437f0000u);                   /* loi 255.0 */
+    dw2_vu1_vi_set(2, 12);
+    dw2_vu1_vi_set(14, 0);
+    dw2_vu1_pc_set(0x120);
+    return 1;
+}
+
 int dw2_native_setup(unsigned int at, int cont)
 {
-    static int on = -1;
-    if (on < 0)
+    static int on = -1, models = -1;
+    if (on < 0) {
         on = dw2_native_on("stage") && !getenv("DW2_VUSETUP");    /* (DW2_VUSETUP=1: on the vector unit, to compare) */
+        models = dw2_native_on("models") && !getenv("DW2_VUSETUP");
+    }
+    if (!cont && models > 0 && (at == 0x60 || at == 0x70 || at == 0x80))
+        return initialize(at);
     if (!on)
         return 0;
     if (cont) {                                        /* init_env_packet's MSCNT: "nop E" up to START */
