@@ -36,6 +36,8 @@ unsigned int dw2_vu1_i(void);
 unsigned int dw2_vu1_clip(void);
 void dw2_vu1_clip_set(unsigned int c);
 void dw2_vif1_flip_tops(void);
+void dw2_vu1_mem_get(unsigned int qw, unsigned int n, unsigned int *out);
+void dw2_vu1_mem_set(unsigned int qw, unsigned int n, const unsigned int *in);
 int dw2_native_on(const char *family);
 
 /* ---------------------------------------------------------------- the vector unit's arithmetic */
@@ -119,6 +121,9 @@ static v4 ftoi_lanes(v4 x, double sc)
 typedef struct { const u32 *batch; u32 qwc; } sjob;     /* the batch: its data tag's quadword onward */
 static sjob (*jobs)[JOBS];
 static int njobs[SLOTS], nbjobs[SLOTS];
+#define SNAP_BYTES (8u << 20)
+static unsigned char *snap[SLOTS];           /* the stage's blocks as the game queued them (dw2_native_ref) */
+static u32 snap_used[SLOTS];
 static int last_parity = -1;
 static u32 frames;
 
@@ -132,6 +137,7 @@ static int slot_now(void)
         frames++;
         njobs[frames & (SLOTS - 1)] = 0;
         nbjobs[frames & (SLOTS - 1)] = 0;
+        snap_used[frames & (SLOTS - 1)] = 0;
     }
     return (int)(frames & (SLOTS - 1));
 }
@@ -415,6 +421,16 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
     k = nbjobs[s]++;
     bjobs[s][k].data = data;
     bjobs[s][k].qwc = qwc;
+    /* the block as the game leaves it now: some (water, animated objects) are rewritten by the game while the
+       DMA thread is still behind; the PS2's transfer was always over by then */
+    if (!snap[s])
+        snap[s] = dw2_big_alloc(SNAP_BYTES);
+    if (snap[s] && snap_used[s] + qwc * 16 <= SNAP_BYTES) {
+        u32 *copy = (u32 *)(snap[s] + snap_used[s]);
+        __builtin_memcpy(copy, data, qwc * 16);
+        snap_used[s] += qwc * 16;
+        bjobs[s][k].data = copy;
+    }
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
     sceVif1PkAddCode(pk, 0x07000000u | 0x4800u | (u32)s << 12 | (u32)k);
@@ -422,13 +438,14 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
     return 1;
 }
 
-/* one MSCNT segment of a block from word *at: the image at TOP in in_mem; 1 at an MSCNT (*at after it), 2 at the
+/* one MSCNT segment (the seg-th) of a block from word *at: the image at TOP in in_mem; 1 at an MSCNT (*at after it), 2 at the
    block's end without one, 0 another shape */
-static int lay_segment(const u32 *w, u32 nw, u32 *at)
+static int lay_segment(const u32 *w, u32 nw, u32 *at, u32 seg)
 {
     u32 i = *at;
     int any = 0;
-    __builtin_memset(in_mem, 0, IN_QW * 16);
+    unsigned int dw2_vif1_tops_at(int k);
+    dw2_vu1_mem_get(dw2_vif1_tops_at((int)seg), IN_QW, in_mem);  /* (what the unpacks leave: the buffer as it is) */
     while (i < nw) {
         u32 code = w[i], cmd = (code >> 24) & 0x7f, n = (code >> 16) & 0xff, a = code & 0x3ff, k;
         if (cmd == 0) {                              /* NOP */
@@ -644,51 +661,819 @@ static u32 base_code(u32 *out, u32 room, u32 *clipp)
 
 static u32 *bcopy_mem;
 
+/* ---------------------------------------------------------------- Stage_base_code2 (SECOND) and its clipper
+
+   SECOND draws what init_env_packet mode 1 sets up (objects near the camera): THIRD's lighting and fog, the vertices
+   as a strip or, when the set's GIF tag .w has bit 1, a triangle list, and a triangle with a vertex outside the
+   clip volume (vf13-16) handed to the clipper: rejected (the ADC bit) when a vertex is beyond the far plane or all
+   three lie outside one plane, else drawn by SCISSOR (PUSHTRIANGLE grows it by 1% around its centre; Sutherland-
+   Hodgman against z-, x-, x+, y-, y+ with colour and texture coordinate interpolated; DrawScissorPolygon projects
+   it with qw 104-107, set_stage_draw_env's SCRNCLIP2, and kicks it from VU qw 64) and the triangle itself given the
+   ADC bit. The clipper works in VU memory below TOP (its polygons at 0x10 and 0x28, its packet at 0x40, a stack at
+   0x5c-0x63 saving registers around it); that memory is read from the vector unit before the first clipped
+   triangle of a block and written back after, so even its overflows behave as the vector unit's. */
+
+typedef struct { v4 f[32]; v4 acc; float q, I; u32 vi[16]; u32 clip; } vregs;
+static u32 *sm_mem;                                  /* VU memory qw 0-127, for the clipper */
+static int sm_loaded;
+static u32 *kick_mem;                                /* the clipper's packets */
+static u32 kick_used;
+#define KICK_QW 16384
+#define KICKS 4096
+static const u32 *kick_at[KICKS];
+static u32 kick_len[KICKS], nkicks;
+
+#define SMQ(a) (*(v4u *)(sm_mem + ((a) & 127) * 4))
+static __inline__ v4 vadd(v4 a, v4 b) { return vfix(vfix(a) + vfix(b)); }
+static __inline__ v4 vsub(v4 a, v4 b) { return vfix(vfix(a) - vfix(b)); }
+static __inline__ v4 mr32(v4 a) { return (v4){ a[1], a[2], a[3], a[0] }; }
+static __inline__ v4 itof0(v4 a)
+{
+    v4 r;
+    int i;
+    for (i = 0; i < 4; i++)
+        r[i] = (float)(int)fbits(a[i]);
+    return r;
+}
+static __inline__ float vu_div(float a, float b)
+{
+    double av = vu_in(a), bv = vu_in(b);
+    int neg = ((fbits(a) ^ fbits(b)) & 0x80000000u) != 0;
+    return vu_out(bv == 0 ? (neg ? -3.4028234663852886e38 : 3.4028234663852886e38) : av / bv);
+}
+static __inline__ u32 clip_bits(v4 p)
+{
+    double wv = vu_in(p[3]), ww = wv < 0 ? -wv : wv;
+    double x = vu_in(p[0]), y = vu_in(p[1]), z = vu_in(p[2]);
+    u32 c = 0;
+    if (x > ww) c |= 1; if (x < -ww) c |= 2;
+    if (y > ww) c |= 4; if (y < -ww) c |= 8;
+    if (z > ww) c |= 16; if (z < -ww) c |= 32;
+    return c;
+}
+#define CLIPW(R, p) ((R)->clip = (((R)->clip << 6) & 0xffffffu) | clip_bits(p))
+static const v4 vf0 = { 0.0f, 0.0f, 0.0f, 1.0f };
+#define BI(R) B(((v4){ (R)->I, 0, 0, 0 }), 0)
+#define BQ(R) B(((v4){ (R)->q, 0, 0, 0 }), 0)
+
+/* a packet in VU memory from qw a, as XGKICK reads it (tags up to EOP), onto the clipper's list; 0 if full */
+static int sm_kick(u32 a)
+{
+    u32 n = 0, guard = 0, k;
+    for (;;) {
+        const u32 *tag = sm_mem + ((a + n) & 127) * 4;
+        u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28;
+        if (!nreg) nreg = 16;
+        n += 1 + (flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop);
+        if (eop || ++guard > 64 || n > 120)
+            break;
+    }
+    if (n > 120 || kick_used + n > KICK_QW || nkicks >= KICKS)
+        return 0;
+    for (k = 0; k < n; k++)
+        __builtin_memcpy(kick_mem + (kick_used + k) * 4, sm_mem + ((a + k) & 127) * 4, 16);
+    kick_at[nkicks] = kick_mem + kick_used * 4;
+    kick_len[nkicks++] = n;
+    kick_used += n;
+    return 1;
+}
+
+static void interpolate(vregs *R)
+{
+    v4 *f = R->f;
+    u32 n;
+    f[25] = lanes(f[25], vmul(f[17], B(f[28], 0)), 1);       /* mul.w vf25, vf17, vf28x */
+    f[26] = lanes(f[26], vmul(f[21], B(f[28], 0)), 1);
+    f[25] = vsub(f[17], B(f[25], 3));
+    f[26] = vsub(f[21], B(f[26], 3));
+    for (n = R->vi[7]; n; n--) {
+        f[25] = mr32(f[25]);
+        f[26] = mr32(f[26]);
+    }
+    f[27] = lanes(f[27], vsub(f[26], f[25]), 14);
+    R->q = vu_div(f[25][0], f[27][0]);
+    f[29] = lanes(f[29], vadd(vf0, BQ(R)), 8);              /* add.x vf29, vf00, Q */
+    f[29][0] = bitsf(fbits(f[29][0]) & 0x7fffffffu);        /* abs.x */
+    f[25] = vsub(f[21], f[17]);
+    f[26] = vsub(f[22], f[18]);
+    f[27] = vsub(f[23], f[19]);
+    f[25] = vmul(f[25], B(f[29], 0));
+    f[26] = vmul(f[26], B(f[29], 0));
+    f[27] = vmul(f[27], B(f[29], 0));
+    f[25] = vadd(f[25], f[17]);
+    f[26] = vadd(f[26], f[18]);
+    f[27] = vadd(f[27], f[19]);
+}
+
+static void clip_inter(vregs *R)
+{
+    v4 *f = R->f;
+    u32 *vi = R->vi, c;
+    v4 t17 = vadd(f[31], f[21]);
+    f[21] = SMQ(vi[8]); vi[8] = (vi[8] + 1) & 0xffff;
+    f[18] = vadd(f[31], f[22]);
+    f[22] = SMQ(vi[8]); vi[8] = (vi[8] + 1) & 0xffff;
+    f[19] = vadd(f[31], f[23]);
+    f[23] = SMQ(vi[8]); vi[8] = (vi[8] + 1) & 0xffff;
+    f[17] = t17;
+    CLIPW(R, f[17]);
+    CLIPW(R, f[21]);
+    c = R->clip & 0xfff;                                       /* fcget */
+    vi[1] = c;
+#define PUT(x) do { SMQ(vi[9]) = (x); vi[9] = (vi[9] + 1) & 0xffff; } while (0)
+    if (!(c & vi[5])) {                                        /* CUR_IN */
+        if (!(c & vi[6])) {
+            PUT(f[17]); PUT(f[18]); PUT(f[19]);
+            vi[11] = (vi[11] + 1) & 0xffff;
+        } else {
+            interpolate(R);
+            PUT(f[17]); PUT(f[18]); PUT(f[19]); PUT(f[25]); PUT(f[26]); PUT(f[27]);
+            vi[11] = (vi[11] + 2) & 0xffff;
+        }
+    } else if (!(c & vi[6])) {                                 /* CUR_OUT, CO_NEXT_IN */
+        interpolate(R);
+        PUT(f[25]); PUT(f[26]); PUT(f[27]);
+        vi[11] = (vi[11] + 1) & 0xffff;
+    }
+#undef PUT
+}
+
+/* one plane: 1 if a polygon is left */
+static int plane(vregs *R, u32 cur, u32 next, u32 rot, u32 src, u32 dst, u32 count, int plus)
+{
+    v4 *f = R->f;
+    u32 *vi = R->vi;
+    vi[5] = cur; vi[6] = next; vi[7] = rot; vi[8] = src; vi[9] = dst; vi[10] = count; vi[11] = 0;
+    f[28] = lanes(f[28], plus ? vadd(vf0, B(vf0, 3)) : vsub(vf0, B(vf0, 3)), 8);
+    f[21] = SMQ(vi[8]); vi[8]++;
+    f[22] = SMQ(vi[8]); vi[8]++;
+    f[23] = SMQ(vi[8]); vi[8]++;
+    do {
+        clip_inter(R);
+        vi[10] = (vi[10] - 1) & 0xffff;
+    } while (vi[10]);
+    vi[8] = dst;                                               /* SAVE_LAST_LOOP */
+    f[21] = SMQ(vi[8]); f[22] = SMQ(vi[8] + 1); f[23] = SMQ(vi[8] + 2);
+    SMQ(vi[9]) = f[21]; vi[9]++;
+    SMQ(vi[9]) = f[22]; vi[9]++;
+    SMQ(vi[9]) = f[23]; vi[9]++;
+    return vi[11] != 0;
+}
+
+/* SCISSOR for the triangle f22-f24 (clip space), its colours at out qw -8, -5, -2 from vi07 and its texture
+   coordinates at in qw -3..-1 from vi06; 0 if the packet list is full */
+static int scissor(vregs *R, const u32 *in, u32 *outq)
+{
+    v4 *f = R->f;
+    u32 *vi = R->vi;
+#define INQ(a) (*(const v4u *)(in + (a) * 4))
+#define OUTQ(a) (*(const v4u *)(outq + ((a) - 0x106) * 4))
+    R->acc = vadd(f[22], f[23]); R->I = 1.0f;                                        /* PUSHTRIANGLE */
+    f[28] = vmadd(R->acc, f[24], BI(R)); R->I = bitsf(0x3eaaaaaau);
+    f[31] = vmul(f[31], B(vf0, 0)); f[18] = OUTQ(vi[7] - 8);
+    f[19] = OUTQ(vi[7] - 5);
+    f[20] = OUTQ(vi[7] - 2);
+    f[28] = vmul(f[28], BI(R));
+    f[18] = itof0(f[18]); vi[3] = vi[8];
+    f[19] = itof0(f[19]); vi[8] = 0x10;
+    f[20] = itof0(f[20]); vi[9] = 0x28;
+    f[25] = vsub(f[22], f[28]);
+    f[26] = vsub(f[23], f[28]);
+    f[27] = vsub(f[24], f[28]);
+    R->acc = vmul(f[28], B(vf0, 3)); R->I = bitsf(0x3f8147aeu);
+    f[22] = vmadd(R->acc, f[25], BI(R)); SMQ(0x11) = f[18];
+    R->acc = vmul(f[28], B(vf0, 3)); SMQ(0x14) = f[19];
+    f[23] = vmadd(R->acc, f[26], BI(R)); SMQ(0x17) = f[20];
+    R->acc = vmul(f[28], B(vf0, 3)); SMQ(0x1a) = f[18];
+    f[24] = vmadd(R->acc, f[27], BI(R));
+    SMQ(0x10) = f[22]; SMQ(0x13) = f[23]; SMQ(0x16) = f[24]; SMQ(0x19) = f[22];
+    f[22] = INQ(vi[6] - 3); f[23] = INQ(vi[6] - 2); f[24] = INQ(vi[6] - 1);
+    R->I = 255.0f;
+    SMQ(0x12) = f[22]; SMQ(0x15) = f[23]; SMQ(0x18) = f[24]; SMQ(0x1b) = f[22];
+    if (!plane(R, 0x800, 0x20, 2, 0x10, 0x28, 3, 0) ||
+        !plane(R, 0x80, 0x2, 0, 0x28, 0x10, vi[11], 0) ||
+        !plane(R, 0x40, 0x1, 0, 0x10, 0x28, vi[11], 1) ||
+        !plane(R, 0x200, 0x8, 1, 0x28, 0x10, vi[11], 0) ||
+        !plane(R, 0x100, 0x4, 1, 0x10, 0x28, vi[11], 1))
+        return 1;
+    vi[8] = 0x28; vi[10] = vi[11]; vi[11] = 0;
+    {   /* DrawScissorPolygon */
+        vi[4] = vi[3];
+        f[26] = INQ(vi[4] + 1);
+        vi[2] = 0x40;
+        vi[11] = 0x8000;
+        SMQ(64) = f[26];
+        sm_mem[64 * 4] = vi[11];
+        f[17] = SMQ(104); f[18] = SMQ(105); f[19] = SMQ(106);
+        if (!sm_kick(0x40))
+            return 0;
+        f[20] = SMQ(107);
+        vi[3] = vi[8];
+        f[21] = SMQ(vi[3]);
+        vi[7] = vi[2] + 5;
+        f[27] = INQ(vi[4] + 2);
+        R->acc = vmul(f[17], B(f[21], 0)); f[28] = INQ(vi[4] + 3);
+        R->acc = vmadd(R->acc, f[18], B(f[21], 1)); vi[11] = (vi[10] + 0x7fff) & 0xffff;
+        R->acc = vmadd(R->acc, f[19], B(f[21], 2)); vi[11] = (vi[11] + 1) & 0xffff;
+        f[25] = vmadd(R->acc, f[20], B(f[21], 3)); sm_mem[(vi[2] + 3) * 4] = vi[11];
+        vi[11] = 2;
+        sm_mem[vi[2] * 4] = vi[11];
+        R->q = vu_div(1.0f, f[25][3]);
+        SMQ(65) = f[27];
+        f[22] = lanes(f[22], vadd(vf0, B(vf0, 3)), 2); SMQ(66) = f[28];
+        f[22] = lanes(f[22], SMQ(vi[3] + 2), 12);
+        f[27] = SMQ(vi[3] + 1);
+        do {                                                                         /* LOOP2 */
+            R->acc = lanes(R->acc, vmul(vf0, B(R->f[30], 2)), 1); f[21] = SMQ(vi[3] + 3);
+            f[26] = lanes(f[26], vmadd(R->acc, f[30], BQ(R)), 1);
+            f[24] = vmul(f[25], BQ(R));
+            f[29] = ftoi_lanes(f[27], 1.0);
+            f[28] = lanes(f[28], vmul(f[22], BQ(R)), 14);
+            f[26] = lanes(f[26], vmin(f[26], BI(R)), 1);
+            R->acc = vmul(f[17], B(f[21], 0));
+            R->acc = vmadd(R->acc, f[18], B(f[21], 1)); SMQ(vi[7]) = f[29];
+            R->acc = vmadd(R->acc, f[19], B(f[21], 2)); SMQ(vi[7] - 1) = f[28];
+            f[24] = lanes(f[24], vmax(f[26], B(vf0, 0)), 1);
+            f[25] = vmadd(R->acc, f[20], B(f[21], 3)); vi[7] = (vi[7] + 3) & 0xffff;
+            vi[3] = (vi[3] + 3) & 0xffff;
+            vi[10] = (vi[10] - 1) & 0xffff;
+            f[26] = ftoi_lanes(f[24], 16.0);
+            f[22] = lanes(f[22], vadd(vf0, B(vf0, 3)), 2); R->q = vu_div(1.0f, f[25][3]);
+            f[22] = lanes(f[22], SMQ(vi[3] + 2), 12);
+            f[27] = SMQ(vi[3] + 1);
+            SMQ(vi[7] - 2) = f[26];
+        } while (vi[10]);
+        if (!sm_kick(0x40))
+            return 0;
+    }
+    return 1;
+#undef INQ
+#undef OUTQ
+}
+
+static void push_regs(vregs *R)                                 /* PushStackIFRegs, from vi14 = 0x64 */
+{
+    u32 *vi = R->vi, a;
+    vi[14] = (vi[14] - 1) & 0xffff; SMQ(vi[14]) = R->f[17];
+    vi[14] = (vi[14] - 1) & 0xffff; SMQ(vi[14]) = R->f[22];
+    vi[14] = (vi[14] - 1) & 0xffff; SMQ(vi[14]) = R->f[23];
+    vi[14] = (vi[14] - 1) & 0xffff; SMQ(vi[14]) = R->f[24];
+    vi[14] = (vi[14] - 1) & 0xffff; SMQ(vi[14]) = R->f[28];
+    vi[14] = (vi[14] - 1) & 0xffff; a = (vi[14] & 127) * 4;
+    sm_mem[a] = vi[2]; sm_mem[a + 1] = vi[3]; sm_mem[a + 2] = vi[4]; sm_mem[a + 3] = vi[5];
+    vi[14] = (vi[14] - 1) & 0xffff; a = (vi[14] & 127) * 4;
+    sm_mem[a] = vi[6]; sm_mem[a + 1] = vi[7]; sm_mem[a + 2] = vi[8]; sm_mem[a + 3] = vi[9];
+    vi[14] = (vi[14] - 1) & 0xffff; a = (vi[14] & 127) * 4;
+    sm_mem[a] = vi[10]; sm_mem[a + 1] = vi[11]; sm_mem[a + 2] = vi[12]; sm_mem[a + 3] = vi[13];
+}
+
+static void pop_regs(vregs *R)                                  /* PopStackIFRegs */
+{
+    u32 *vi = R->vi, a;
+    a = (vi[14] & 127) * 4;
+    vi[10] = sm_mem[a] & 0xffff; vi[11] = sm_mem[a + 1] & 0xffff; vi[12] = sm_mem[a + 2] & 0xffff; vi[13] = sm_mem[a + 3] & 0xffff;
+    vi[14] = (vi[14] + 1) & 0xffff; a = (vi[14] & 127) * 4;
+    vi[6] = sm_mem[a] & 0xffff; vi[7] = sm_mem[a + 1] & 0xffff; vi[8] = sm_mem[a + 2] & 0xffff; vi[9] = sm_mem[a + 3] & 0xffff;
+    vi[14] = (vi[14] + 1) & 0xffff; a = (vi[14] & 127) * 4;
+    vi[2] = sm_mem[a] & 0xffff; vi[3] = sm_mem[a + 1] & 0xffff; vi[4] = sm_mem[a + 2] & 0xffff; vi[5] = sm_mem[a + 3] & 0xffff;
+    vi[14] = (vi[14] + 1) & 0xffff;
+    R->f[28] = SMQ(vi[14]); vi[14] = (vi[14] + 1) & 0xffff;
+    R->f[24] = SMQ(vi[14]); vi[14] = (vi[14] + 1) & 0xffff;
+    R->f[23] = SMQ(vi[14]); vi[14] = (vi[14] + 1) & 0xffff;
+    R->f[22] = SMQ(vi[14]); vi[14] = (vi[14] + 1) & 0xffff;
+    R->f[17] = SMQ(vi[14]); vi[14] = (vi[14] + 1) & 0xffff;
+}
+
+/* SECOND from START on in_mem (TOP 0); the main packet at out, the clipper's packets onto the kick list; the main
+   packet's quadwords, 0 if not here */
+static u32 second(u32 *out, u32 room, u32 *clipp)
+{
+    static vregs RR;
+    vregs *R = &RR;
+    v4 *f = R->f;
+    u32 *vi = R->vi, top = 0, k;
+    u32 r[4];
+    {   /* the shape */
+        u32 groups = QWU(top)[0] & 0xffffu, base = top + 1, g;
+        if (!groups || groups > 0x7fff)
+            return 0;
+        for (g = 0; g < groups; g++) {
+            u32 sets, s, t = base + 4;
+            if (base + 4 > IN_QW)
+                return 0;
+            sets = QWU(base)[0] & 0xffffu;
+            if (!sets || sets > 0x7fff)
+                return 0;
+            for (s = 0; s < sets; s++) {
+                u32 nv;
+                if (t >= IN_QW)
+                    return 0;
+                nv = QWU(t)[0] & 0x7fffu;
+                if (!nv)
+                    return 0;
+                t += 1 + 4 * nv;
+            }
+            base = t;
+        }
+        if (base > 0x106)
+            return 0;
+    }
+    for (k = 1; k < 32; k++) {
+        dw2_vu1_vf_get((int)k, r);
+        __builtin_memcpy(&f[k], r, 16);
+    }
+    f[0] = vf0;
+    R->acc = vf0;
+    R->I = bitsf(dw2_vu1_i());
+    R->q = 0;
+    R->clip = *clipp;
+    for (k = 0; k < 16; k++)
+        vi[k] = 0;
+#define IQ(a) (*(const v4u *)(in_mem + ((a) & 0xffff) * 4))
+#define OUT(i) (out + ((i) - 0x106) * 4)
+#define STQ(i, x) __builtin_memcpy(OUT(i), &(x), 16)
+#define M(n) f[n]
+    vi[1] = top;
+    vi[2] = (vi[1] + 0x106) & 0xffff;
+    vi[8] = (vi[1] + 1) & 0xffff;
+    for (;;) {                                                         /* SECOND_GROUP_LOOP */
+        f[25] = IQ(vi[8] + 1); f[26] = IQ(vi[8] + 2); f[27] = IQ(vi[8] + 3);
+        vi[3] = 3;
+        if (vi[2] + 4 > 0x106 + room)
+            return 0;
+        STQ(vi[2], f[25]); STQ(vi[2] + 1, f[26]); STQ(vi[2] + 2, f[27]);
+        vi[7] = (vi[2] + vi[3]) & 0xffff;
+        vi[3] = (vi[3] + 1) & 0xffff;
+        vi[6] = (vi[3] + vi[8]) & 0xffff;
+        for (;;) {                                                     /* SECOND_SETDATA_LOOP */
+            f[22] = vmul(f[22], B(vf0, 0)); vi[12] = QWU(vi[6])[0] & 0xffff;
+            f[23] = vmul(f[23], B(vf0, 0)); vi[14] = QWU(vi[6])[3] & 0xffff;
+            f[24] = vmul(f[24], B(vf0, 0)); vi[11] = 0x7fff;
+            vi[3] = (vi[6] + 1) & 0xffff;
+            f[22] = lanes(f[22], vadd(f[22], vf0), 1); vi[2] = 2;
+            f[23] = lanes(f[23], vadd(f[23], vf0), 1); vi[2] = vi[14] & vi[2];
+            f[24] = lanes(f[24], vadd(f[24], vf0), 1); vi[12] = vi[12] & vi[11];
+            vi[13] = 0xffff;
+            if (vi[2])
+                vi[13] = 3;
+            vi[4] = (vi[3] + vi[12]) & 0xffff;                             /* SECOND_STRIP */
+            vi[5] = (vi[4] + vi[12]) & 0xffff;
+            f[8] = IQ(vi[4]); vi[4] = (vi[4] + 1) & 0xffff;
+            f[17] = IQ(vi[3]); vi[3] = (vi[3] + 1) & 0xffff;
+            f[20] = IQ(vi[6]);
+            vi[6] = (vi[5] + vi[12]) & 0xffff;
+            R->acc = vmul(M(5), B(f[8], 0)); R->clip = 0;
+            R->acc = vmadd(R->acc, M(6), B(f[8], 1)); f[30][1] = bitsf((u32)(int)(short)vi[13]);
+            f[29] = vmadd(R->acc, M(7), B(f[8], 2));
+            if (vi[7] + 1 > 0x106 + room)
+                return 0;
+            STQ(vi[7], f[20]); vi[7] = (vi[7] + 1) & 0xffff;
+            R->acc = vmul(M(1), B(f[17], 0)); vi[11] = 0xfffe;
+            R->acc = vmadd(R->acc, M(2), B(f[17], 1)); vi[10] = 0xfffe;
+            R->acc = vmadd(R->acc, M(3), B(f[17], 2)); vi[9] = 0xfffe;
+            f[8] = vmax(f[29], B(vf0, 0));
+            f[28] = vmadd(R->acc, M(4), B(vf0, 3));
+            for (;;) {                                                     /* SECOND_LOOP */
+                R->acc = vmul(M(9), B(f[8], 0));
+                R->acc = vmadd(R->acc, M(10), B(f[8], 1)); R->q = vu_div(1.0f, f[28][3]);
+                R->acc = vmadd(R->acc, M(11), B(f[8], 2)); f[21][3] = f[30][0];
+                f[8] = vmadd(R->acc, M(12), B(vf0, 3)); f[21] = lanes(f[21], IQ(vi[5]), 14); vi[5] = (vi[5] + 1) & 0xffff;
+                R->acc = vmul(M(13), B(f[17], 0)); f[22] = f[23];
+                R->acc = vmadd(R->acc, M(14), B(f[17], 1)); f[23] = f[24];
+                R->acc = vmadd(R->acc, M(15), B(f[17], 2));
+                f[24] = vmadd(R->acc, M(16), B(vf0, 3));
+                R->acc = lanes(R->acc, vmul(vf0, B(f[30], 2)), 1); f[20][2] = vf0[3];
+                f[28] = lanes(f[28], vmadd(R->acc, f[30], BQ(R)), 1); f[20] = lanes(f[20], IQ(vi[6]), 12); vi[6] = (vi[6] + 1) & 0xffff;
+                f[31] = lanes(f[31], vmul(f[28], BQ(R)), 14);
+                f[21] = lanes(f[21], vmul(f[21], f[8]), 14);
+                CLIPW(R, f[22]);
+                f[31] = lanes(f[31], vmin(f[28], BI(R)), 1); f[8] = IQ(vi[4]); vi[4] = (vi[4] + 1) & 0xffff;
+                CLIPW(R, f[23]); vi[9] = vi[10];
+                CLIPW(R, f[24]); vi[10] = vi[11];
+                f[21] = vmin(f[21], BI(R));
+                f[20] = lanes(f[20], vmul(f[20], BQ(R)), 14); f[17] = IQ(vi[3]); vi[3] = (vi[3] + 1) & 0xffff;
+                f[31] = lanes(f[31], vmax(f[31], B(vf0, 0)), 1);
+                R->acc = vmul(M(5), B(f[8], 0)); vi[1] = (R->clip & 0x3f) != 0;
+                f[21] = ftoi_lanes(f[21], 1.0); vi[11] = vi[1];
+                R->acc = vmadd(R->acc, M(6), B(f[8], 1));
+                f[29] = vmadd(R->acc, M(7), B(f[8], 2));
+                if (vi[7] + 3 > 0x106 + room)
+                    return 0;
+                R->acc = vmul(M(1), B(f[17], 0)); STQ(vi[7], f[20]);
+                f[18] = ftoi_lanes(f[31], 16.0); STQ(vi[7] + 1, f[21]);
+                R->acc = vmadd(R->acc, M(2), B(f[17], 1)); vi[13] = (vi[13] - 1) & 0xffff;
+                R->acc = vmadd(R->acc, M(3), B(f[17], 2)); STQ(vi[7] + 2, f[18]);
+                f[28] = vmadd(R->acc, M(4), B(vf0, 3)); k = (short)vi[13] > 0;
+                f[8] = vmax(f[29], B(vf0, 0)); vi[7] = (vi[7] + 3) & 0xffff;
+                if (!k) {                                                  /* SECOND_CHECK */
+                    vi[9] = (vi[9] + vi[10]) & 0xffff;
+                    vi[9] = (vi[9] + vi[11]) & 0xffff;
+                    vi[13] = fbits(f[30][1]) & 0xffff;
+                    k = (short)vi[9] > 0;
+                    vi[2] = fbits(f[18][3]) & 0xffff;
+                    if (k) {                                               /* SECOND_XYZ3 */
+                        u32 c = R->clip;
+                        int only = (c & 0x010410u) || ((c | 0xfdf7dfu) & 0xffffffu) == 0xffffffu ||
+                                   ((c | 0xff7df7u) & 0xffffffu) == 0xffffffu || ((c | 0xffbefbu) & 0xffffffu) == 0xffffffu ||
+                                   ((c | 0xffdf7du) & 0xffffffu) == 0xffffffu;
+                        if (!only) {
+                            int last = ((c | 0xffefbeu) & 0xffffffu) == 0xffffffu;
+                            QWU(vi[8])[3] = vi[14];                        /* isw.w vi14, 0(vi08) */
+                            if (!last) {
+                                if (!sm_loaded) {
+                                    dw2_vu1_mem_get(0, 128, sm_mem);
+                                    sm_loaded = 1;
+                                }
+                                vi[14] = 0x64;
+                                push_regs(R);
+                                if (!scissor(R, in_mem, out))
+                                    return 0;
+                                pop_regs(R);
+                                vi[14] = QWU(vi[8])[3] & 0xffff;
+                            }
+                        }
+                        vi[1] = (vi[2] + 0x7fff) & 0xffff;                 /* SECOND_XYZ3_ONLY */
+                        vi[1] = (vi[1] + 1) & 0xffff;
+                        OUT(vi[7] - 1)[3] = vi[1];
+                    }
+                }
+                vi[12] = (vi[12] - 1) & 0xffff;                            /* SECOND_XYZ2 */
+                k = vi[12] != 0;
+                vi[1] = QWU(vi[8])[0] & 0xffff;
+                if (!k)
+                    break;
+            }
+            vi[3] = top;
+            vi[4] = QWU(vi[3])[0] & 0xffff;
+            vi[1] = (vi[1] - 1) & 0xffff;
+            QWU(vi[8])[0] = vi[1];
+            k = (short)vi[1] > 0;
+            vi[4] = (vi[4] - 1) & 0xffff;
+            if (!k)
+                break;
+        }
+        vi[2] = vi[7];
+        vi[8] = vi[6];
+        QWU(vi[3])[0] = vi[4];
+        k = (short)vi[4] > 0;
+        vi[1] = 0x106;
+        if (!k)
+            break;
+    }
+#undef IQ
+#undef OUT
+#undef STQ
+#undef M
+    *clipp = R->clip;
+    return vi[7] - 0x106;
+}
+
+/* the shape SECOND, FIRST and FOURTH read: per group a set count and three header quadwords, per set a GIF tag and
+   four arrays of the vertex count (positions, normals, colours, texture coordinates); the data below the output */
+static int shape4(void)
+{
+    u32 groups = QWU(0)[0] & 0xffffu, base = 1, g;
+    if (!groups || groups > 0x7fff)
+        return 0;
+    for (g = 0; g < groups; g++) {
+        u32 sets, s, t = base + 4;
+        if (base + 4 > IN_QW)
+            return 0;
+        sets = QWU(base)[0] & 0xffffu;
+        if (!sets || sets > 0x7fff)
+            return 0;
+        for (s = 0; s < sets; s++) {
+            u32 nv;
+            if (t >= IN_QW)
+                return 0;
+            nv = QWU(t)[0] & 0x7fffu;
+            if (!nv)
+                return 0;
+            t += 1 + 4 * nv;
+        }
+        base = t;
+    }
+    return base <= 0x106;
+}
+
+static void load_regs(vregs *R, u32 clip)
+{
+    u32 r[4], k;
+    for (k = 1; k < 32; k++) {
+        dw2_vu1_vf_get((int)k, r);
+        __builtin_memcpy(&R->f[k], r, 16);
+    }
+    R->f[0] = vf0;
+    R->acc = vf0;
+    R->I = bitsf(dw2_vu1_i());
+    R->q = 0;
+    R->clip = clip;
+    for (k = 0; k < 16; k++)
+        R->vi[k] = 0;
+}
+
+/* Stage_base_code1 (FIRST): pre-lit (the vertex colour as it is, the alpha vf30.x), textured, fogged, with the
+   clipper of SECOND. As second(). */
+static u32 first(u32 *out, u32 room, u32 *clipp)
+{
+    static vregs RR;
+    vregs *R = &RR;
+    v4 *f = R->f;
+    u32 *vi = R->vi, top = 0, k;
+    if (!shape4())
+        return 0;
+    load_regs(R, *clipp);
+#define IQ(a) (*(const v4u *)(in_mem + ((a) & 0xffff) * 4))
+#define OUT(i) (out + ((i) - 0x106) * 4)
+#define STQ(i, x) __builtin_memcpy(OUT(i), &(x), 16)
+#define M(n) f[n]
+    vi[1] = top;
+    vi[2] = (vi[1] + 0x106) & 0xffff;
+    vi[8] = (vi[1] + 1) & 0xffff;
+    for (;;) {                                                         /* FIRST_GROUP_LOOP */
+        f[25] = IQ(vi[8] + 1); f[26] = IQ(vi[8] + 2); f[27] = IQ(vi[8] + 3);
+        vi[3] = 3;
+        if (vi[2] + 4 > 0x106 + room)
+            return 0;
+        STQ(vi[2], f[25]); STQ(vi[2] + 1, f[26]); STQ(vi[2] + 2, f[27]);
+        vi[7] = (vi[2] + vi[3]) & 0xffff;
+        vi[3] = (vi[3] + 1) & 0xffff;
+        vi[6] = (vi[3] + vi[8]) & 0xffff;
+        for (;;) {                                                     /* FIRST_SETDATA_LOOP */
+            f[22] = vmul(f[22], B(vf0, 0)); vi[12] = QWU(vi[6])[0] & 0xffff;
+            f[23] = vmul(f[23], B(vf0, 0)); vi[14] = QWU(vi[6])[3] & 0xffff;
+            f[24] = vmul(f[24], B(vf0, 0)); vi[11] = 0x7fff;
+            vi[3] = (vi[6] + 1) & 0xffff;
+            f[22] = lanes(f[22], vadd(f[22], vf0), 1); vi[2] = 2;
+            f[23] = lanes(f[23], vadd(f[23], vf0), 1); vi[2] = vi[14] & vi[2];
+            f[24] = lanes(f[24], vadd(f[24], vf0), 1); vi[12] = vi[12] & vi[11];
+            vi[13] = 0xffff;
+            if (vi[2])
+                vi[13] = 3;
+            vi[4] = (vi[3] + vi[12]) & 0xffff;                             /* FIRST_STRIP */
+            f[17] = IQ(vi[3]); vi[3] = (vi[3] + 1) & 0xffff;
+            vi[5] = (vi[4] + vi[12]) & 0xffff;
+            f[29] = IQ(vi[6]);
+            vi[11] = 0xfffe;
+            R->acc = vmul(M(1), B(f[17], 0)); vi[9] = 0xfffe;
+            R->acc = vmadd(R->acc, M(2), B(f[17], 1)); f[30][1] = bitsf((u32)(int)(short)vi[13]);
+            R->acc = vmadd(R->acc, M(3), B(f[17], 2));
+            if (vi[7] + 1 > 0x106 + room)
+                return 0;
+            STQ(vi[7], f[29]); vi[7] = (vi[7] + 1) & 0xffff;
+            f[28] = vmadd(R->acc, M(4), B(vf0, 3)); vi[10] = 0xfffe;
+            vi[6] = (vi[5] + vi[12]) & 0xffff;
+            R->clip = 0;
+            R->q = vu_div(1.0f, f[28][3]);
+            for (;;) {                                                     /* FIRST_LOOP */
+                R->acc = vmul(M(13), B(f[17], 0)); f[22] = f[23];
+                R->acc = vmadd(R->acc, M(14), B(f[17], 1)); f[23] = f[24];
+                R->acc = vmadd(R->acc, M(15), B(f[17], 2)); f[21][2] = vf0[3];
+                f[24] = vmadd(R->acc, M(16), B(vf0, 3)); f[21] = lanes(f[21], IQ(vi[6]), 12); vi[6] = (vi[6] + 1) & 0xffff;
+                R->acc = lanes(R->acc, vmul(vf0, B(f[30], 2)), 1); f[17] = IQ(vi[3]); vi[3] = (vi[3] + 1) & 0xffff;
+                f[28] = lanes(f[28], vmadd(R->acc, f[30], BQ(R)), 1); f[20][3] = f[30][0];
+                f[31] = lanes(f[31], vmul(f[28], BQ(R)), 14); f[20] = lanes(f[20], IQ(vi[5]), 14); vi[5] = (vi[5] + 1) & 0xffff;
+                f[21] = lanes(f[21], vmul(f[21], BQ(R)), 14);
+                R->acc = vmul(M(1), B(f[17], 0));
+                f[31] = lanes(f[31], vmin(f[28], BI(R)), 1);
+                CLIPW(R, f[22]); f[8] = IQ(vi[4]); vi[4] = (vi[4] + 1) & 0xffff;
+                CLIPW(R, f[23]); vi[7] = (vi[7] + 3) & 0xffff;
+                if (vi[7] > 0x106 + room)
+                    return 0;
+                CLIPW(R, f[24]); STQ(vi[7] - 3, f[21]);
+                f[31] = lanes(f[31], vmax(f[31], B(vf0, 0)), 1); vi[12] = (vi[12] - 1) & 0xffff;
+                f[20] = ftoi_lanes(f[20], 1.0); vi[9] = vi[10];
+                R->acc = vmadd(R->acc, M(2), B(f[17], 1)); vi[10] = vi[11];
+                R->acc = vmadd(R->acc, M(3), B(f[17], 2)); vi[1] = (R->clip & 0x3f) != 0;
+                f[18] = ftoi_lanes(f[31], 16.0); vi[11] = vi[1];
+                f[28] = vmadd(R->acc, M(4), B(vf0, 3)); vi[13] = (vi[13] - 1) & 0xffff;
+                STQ(vi[7] - 2, f[20]);
+                k = (short)vi[13] > 0;
+                STQ(vi[7] - 1, f[18]);
+                if (!k) {                                                  /* FIRST_CHECK */
+                    vi[9] = (vi[9] + vi[10]) & 0xffff;
+                    vi[9] = (vi[9] + vi[11]) & 0xffff;
+                    vi[13] = fbits(f[30][1]) & 0xffff;
+                    k = (short)vi[9] > 0;
+                    vi[2] = fbits(f[18][3]) & 0xffff;
+                    if (k) {                                               /* FIRST_XYZ3 */
+                        u32 c = R->clip;
+                        int only = (c & 0x010410u) || ((c | 0xfdf7dfu) & 0xffffffu) == 0xffffffu ||
+                                   ((c | 0xff7df7u) & 0xffffffu) == 0xffffffu || ((c | 0xffbefbu) & 0xffffffu) == 0xffffffu ||
+                                   ((c | 0xffdf7du) & 0xffffffu) == 0xffffffu;
+                        if (!only) {
+                            int last = ((c | 0xffefbeu) & 0xffffffu) == 0xffffffu;
+                            QWU(vi[8])[3] = vi[14];
+                            if (!last) {
+                                if (!sm_loaded) {
+                                    dw2_vu1_mem_get(0, 128, sm_mem);
+                                    sm_loaded = 1;
+                                }
+                                vi[14] = 0x64;
+                                push_regs(R);
+                                if (!scissor(R, in_mem, out))
+                                    return 0;
+                                pop_regs(R);
+                                vi[14] = QWU(vi[8])[3] & 0xffff;
+                            }
+                        }
+                        vi[1] = (vi[2] + 0x7fff) & 0xffff;                 /* FIRST_XYZ3_ONLY */
+                        vi[1] = (vi[1] + 1) & 0xffff;
+                        OUT(vi[7] - 1)[3] = vi[1];
+                    }
+                }
+                R->q = vu_div(1.0f, f[28][3]);                             /* FIRST_XYZ2 */
+                k = vi[12] != 0;
+                vi[1] = QWU(vi[8])[0] & 0xffff;
+                if (!k)
+                    break;
+            }
+            vi[3] = top;
+            vi[4] = QWU(vi[3])[0] & 0xffff;
+            vi[1] = (vi[1] - 1) & 0xffff;
+            QWU(vi[8])[0] = vi[1];
+            k = (short)vi[1] > 0;
+            vi[4] = (vi[4] - 1) & 0xffff;
+            if (!k)
+                break;
+        }
+        vi[2] = vi[7];
+        vi[8] = vi[6];
+        QWU(vi[3])[0] = vi[4];
+        if (!((short)vi[4] > 0))
+            break;
+    }
+    *clipp = R->clip;
+    return vi[7] - 0x106;
+}
+
+/* Stage_base_code4 (FOURTH): pre-lit, textured, fogged, no clipper (the ADC bit when any of the last three vertices
+   is outside) */
+static u32 fourth(u32 *out, u32 room, u32 *clipp)
+{
+    static vregs RR;
+    vregs *R = &RR;
+    v4 *f = R->f;
+    u32 *vi = R->vi, top = 0, k;
+    if (!shape4())
+        return 0;
+    load_regs(R, *clipp);
+    vi[1] = top;
+    vi[2] = (vi[1] + 0x106) & 0xffff;
+    vi[8] = (vi[1] + 1) & 0xffff;
+    vi[11] = 0x7fff;
+    for (;;) {                                                         /* FOURTH_GROUP_LOOP */
+        f[25] = IQ(vi[8] + 1); f[26] = IQ(vi[8] + 2); f[27] = IQ(vi[8] + 3);
+        vi[3] = 3;
+        if (vi[2] + 4 > 0x106 + room)
+            return 0;
+        STQ(vi[2], f[25]); STQ(vi[2] + 1, f[26]); STQ(vi[2] + 2, f[27]);
+        vi[7] = (vi[2] + vi[3]) & 0xffff;
+        vi[3] = (vi[3] + 1) & 0xffff;
+        vi[6] = (vi[3] + vi[8]) & 0xffff;
+        for (;;) {                                                     /* FOURTH_SETDATA_LOOP */
+            f[21] = lanes(f[21], vmul(vf0, B(f[30], 0)), 1); vi[3] = (vi[6] + 1) & 0xffff;
+            f[17] = IQ(vi[3]);
+            vi[10] = QWU(vi[6])[0] & 0xffff;
+            vi[14] = QWU(vi[6])[3] & 0xffff;
+            f[20] = IQ(vi[6]);
+            R->acc = vmul(M(1), B(f[17], 0)); vi[13] = (vi[11] + 1) & 0xffff;
+            R->acc = vmadd(R->acc, M(2), B(f[17], 1)); vi[12] = vi[10] & vi[11];
+            R->acc = vmadd(R->acc, M(3), B(f[17], 2)); vi[4] = (vi[3] + vi[12]) & 0xffff;
+            f[24] = vmadd(R->acc, M(4), B(vf0, 3)); vi[5] = (vi[4] + vi[12]) & 0xffff;
+            f[18] = IQ(vi[4]); vi[4] = (vi[4] + 1) & 0xffff;
+            if (vi[7] + 1 > 0x106 + room)
+                return 0;
+            STQ(vi[7], f[20]); vi[7] = (vi[7] + 1) & 0xffff;
+            vi[6] = (vi[5] + vi[12]) & 0xffff;
+            R->q = vu_div(1.0f, f[24][3]);
+            f[21] = lanes(f[21], IQ(vi[5]), 14); vi[5] = (vi[5] + 1) & 0xffff;
+            R->clip = 0;
+            vi[3] = (vi[3] + 1) & 0xffff;
+            for (;;) {                                                     /* FOURTH_LOOP */
+                f[28] = f[17];
+                f[22] = ftoi_lanes(f[21], 1.0);
+                R->acc = lanes(R->acc, vmul(vf0, B(f[30], 2)), 1);
+                f[20] = lanes(f[20], vmadd(R->acc, f[30], BQ(R)), 1);
+                f[19] = vmul(f[24], BQ(R)); f[31][2] = vf0[3];
+                R->acc = vmul(M(13), B(f[28], 0)); f[31] = lanes(f[31], IQ(vi[6]), 12); vi[6] = (vi[6] + 1) & 0xffff;
+                R->acc = vmadd(R->acc, M(14), B(f[28], 1)); f[23] = IQ(vi[4]); vi[4] = (vi[4] + 1) & 0xffff;
+                R->acc = vmadd(R->acc, M(15), B(f[28], 2)); f[17] = IQ(vi[3]); vi[3] = (vi[3] + 1) & 0xffff;
+                f[19] = lanes(f[19], vmin(f[20], BI(R)), 1);
+                f[25] = vmadd(R->acc, M(16), B(vf0, 3));
+                R->acc = vmul(M(1), B(f[17], 0)); vi[12] = (vi[12] - 1) & 0xffff;
+                f[19] = lanes(f[19], vmax(f[19], B(vf0, 0)), 1); f[21] = lanes(f[21], IQ(vi[5]), 14); vi[5] = (vi[5] + 1) & 0xffff;
+                CLIPW(R, f[25]); vi[7] = (vi[7] + 3) & 0xffff;
+                if (vi[7] > 0x106 + room)
+                    return 0;
+                f[31] = lanes(f[31], vmul(f[31], BQ(R)), 14);
+                R->acc = vmadd(R->acc, M(2), B(f[17], 1)); STQ(vi[7] - 2, f[22]);
+                f[18] = ftoi_lanes(f[19], 16.0);
+                R->acc = vmadd(R->acc, M(3), B(f[17], 2)); vi[1] = (R->clip & 0x3ffff) != 0;
+                f[24] = vmadd(R->acc, M(4), B(vf0, 3)); STQ(vi[7] - 3, f[31]);
+                vi[2] = fbits(f[18][3]) & 0xffff;
+                STQ(vi[7] - 1, f[18]);
+                R->q = vu_div(1.0f, f[24][3]);
+                if (vi[1]) {
+                    vi[9] = (vi[2] + vi[13]) & 0xffff;
+                    OUT(vi[7] - 1)[3] = vi[9];
+                }
+                k = vi[12] != 0;                                           /* FOURTH_NEXT_VERTEX */
+                vi[1] = QWU(vi[8])[0] & 0xffff;
+                if (!k)
+                    break;
+            }
+            vi[3] = top;
+            vi[4] = QWU(vi[3])[0] & 0xffff;
+            vi[1] = (vi[1] - 1) & 0xffff;
+            QWU(vi[8])[0] = vi[1];
+            k = (short)vi[1] > 0;
+            vi[4] = (vi[4] - 1) & 0xffff;
+            if (!k)
+                break;
+        }
+        vi[2] = vi[7];
+        vi[8] = vi[6];
+        QWU(vi[3])[0] = vi[4];
+        if (!((short)vi[4] > 0))
+            break;
+    }
+#undef IQ
+#undef OUT
+#undef STQ
+#undef M
+    *clipp = R->clip;
+    return vi[7] - 0x106;
+}
+
+/* the stage program the vector unit would run at an MSCNT from where it stopped: 1 Stage_base_code, 2 SECOND,
+   3 THIRD, 4 FIRST, 5 FOURTH; 0 another */
+static int stage_program(u32 pc)
+{
+    switch (pc) {
+    case 0x1c30: case 0x1f00: return 1;
+    case 0x2838: case 0x2b20: return dw2_native_on("clipped") ? 2 : 0;
+    case 0x3838: case 0x3ae8: return 3;
+    case 0x2278: case 0x2518: return dw2_native_on("clipped") ? 4 : 0;
+    case 0x3bb8: case 0x3e20: return 5;
+    }
+    return 0;
+}
+
+static u32 run_stage(int prog, u32 *out, u32 room, u32 *clipp)
+{
+    switch (prog) {
+    case 1: return base_code(out, room, clipp);
+    case 2: return second(out, room, clipp);
+    case 3: return third(out, room, clipp);
+    case 4: return first(out, room, clipp);
+    case 5: return fourth(out, room, clipp);
+    }
+    return 0;
+}
+
 /* DW2_STAGECHECK=1: a block computed here is drawn by the vector unit too, its kicks compared word for word with the
-   segments computed here (port/src/gs.c calls dw2_stage_check at each kick while a block is checked) */
+   kicks computed here (port/src/gs.c calls dw2_stage_check at each kick while a block is checked) */
 int dw2_stage_checking;
-static const u32 *chk_out;
-static const u32 *chk_ends;
-static u32 chk_nseg, chk_seg, chk_block;
+static u32 chk_n, chk_k, chk_block;
 static unsigned int chk_blocks, chk_bad;
 void dw2_stage_check(const unsigned char *mem, unsigned int addr, unsigned int size)
 {
-    u32 from, n, j;
-    if (!chk_nseg)
+    u32 n, j;
+    if (!chk_n)
         return;
-    if (chk_seg >= chk_nseg) {
+    if (chk_k >= chk_n) {
         if (++chk_bad <= 30) {
             char line[96];
-            snprintf(line, sizeof line, "block %08x: a kick more than the %u computed here", chk_block, chk_nseg);
+            snprintf(line, sizeof line, "block %08x: a kick more than the %u computed here", chk_block, chk_n);
             dw2_log("stage check: ", line);
         }
         return;
     }
-    from = chk_seg ? chk_ends[chk_seg - 1] : 0;
-    n = chk_ends[chk_seg] - from;
-    chk_seg++;
+    n = kick_len[chk_k];
     for (j = 0; j < n * 4; j++) {
-        u32 vu = *(const u32 *)(mem + ((addr * 16 + j * 4) & (size - 1))), mine = chk_out[from * 4 + j];
+        u32 vu = *(const u32 *)(mem + ((addr * 16 + j * 4) & (size - 1))), mine = kick_at[chk_k][j];
         if (vu != mine) {
             if (++chk_bad <= 30) {
                 char line[200];
-                snprintf(line, sizeof line, "block %08x segment %u (pc %04x): quadword %u of %u word %u: the vector unit %08x, here %08x",
-                         chk_block, chk_seg - 1, dw2_vu1_pc(), j / 4, n, j % 4, vu, mine);
+                snprintf(line, sizeof line, "block %08x kick %u of %u (pc %04x): quadword %u of %u word %u: the vector unit %08x, here %08x",
+                         chk_block, chk_k, chk_n, dw2_vu1_pc(), j / 4, n, j % 4, vu, mine);
                 dw2_log("stage check: ", line);
             }
-            return;
+            break;
         }
     }
+    chk_k++;
 }
 
-/* the VIF reached a map block's MARK */
+/* the VIF reached the MARK of a block of the stage's file */
 static void brief_mark(unsigned int imm)
 {
     static unsigned int bstats[3];
     int s = (int)((imm >> 12) & (SLOTS - 1)), i = (int)(imm & 0x7ff);
     const bjob *j;
-    u32 nw, at = 0, used = 0, clip, ends[64], nseg = 0, pc = dw2_vu1_pc(), k;
-    int r;
+    u32 nw, at = 0, used = 0, clip, nseg = 0, pc = dw2_vu1_pc(), k;
+    int r, prog;
     if (!bjobs || i >= nbjobs[s])
         return;
     j = &bjobs[s][i];
@@ -697,43 +1482,48 @@ static void brief_mark(unsigned int imm)
         in_mem = dw2_big_alloc(IN_QW * 16);
         out_mem = dw2_big_alloc(OUT_QW * 16);
     }
-    if (!bcopy_mem)
+    if (!kick_mem) {
         bcopy_mem = dw2_big_alloc(OUT_QW * 16);
+        sm_mem = dw2_big_alloc(128 * 16);
+        kick_mem = dw2_big_alloc(KICK_QW * 16);
+    }
     clip = dw2_vu1_clip();
-    if (pc != 0x1c30 && pc != 0x1f00 && ((pc != 0x3838 && pc != 0x3ae8) || !dw2_native_on("objects")))
+    prog = stage_program(pc);
+    if (!prog)
         goto vu;
+    nkicks = 0;
+    kick_used = 0;
+    sm_loaded = 0;
     while (at < nw) {
         u32 n;
-        r = lay_segment(j->data, nw, &at);
+        r = lay_segment(j->data, nw, &at, nseg);
         if (r == 2)
             break;
         if (!r || nseg >= 64)
             goto vu;
-        n = (pc == 0x1c30 || pc == 0x1f00) ? base_code(out_mem + used * 4, OUT_QW - used, &clip)
-                                           : third(out_mem + used * 4, OUT_QW - used, &clip);
-        if (!n)
+        n = run_stage(prog, out_mem + used * 4, OUT_QW - used, &clip);
+        if (!n || nkicks >= KICKS)
             goto vu;
+        kick_at[nkicks] = out_mem + used * 4;
+        kick_len[nkicks++] = n;
         used += n;
-        ends[nseg++] = used;
+        nseg++;
     }
     if (!nseg)
         goto vu;
     if (dw2_stage_checking == 0)
         dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
     if (dw2_stage_checking > 0) {
-        chk_out = out_mem;
-        chk_ends = ends;
-        chk_nseg = nseg;
-        chk_seg = 0;
+        chk_n = nkicks;
+        chk_k = 0;
         chk_block = (u32)j->data;
         dw2_vif1_data(j->data, j->qwc, 0);
-        if (chk_seg != nseg && ++chk_bad <= 30) {
+        if (chk_k != nkicks && ++chk_bad <= 30) {
             char line[96];
-            snprintf(line, sizeof line, "block %08x: %u kicks, %u segments here", chk_block, chk_seg, nseg);
+            snprintf(line, sizeof line, "block %08x: %u kicks, %u here", chk_block, chk_k, nkicks);
             dw2_log("stage check: ", line);
         }
-        chk_nseg = 0;
-        chk_seg = 1;
+        chk_n = 0;
         if (++chk_blocks % 20000 == 0) {
             char line[96];
             snprintf(line, sizeof line, "%u blocks checked, %u reports", chk_blocks, chk_bad);
@@ -741,17 +1531,17 @@ static void brief_mark(unsigned int imm)
         }
         return;
     }
-    if (++bstats[0] == 1 || bstats[0] % 2000 == 0) {
+    if (++bstats[0] == 1 || bstats[0] % 20000 == 0) {
         char line[96];
         snprintf(line, sizeof line, "%u blocks here; to the vector unit %u (program), %u (shape)", bstats[0],
                  bstats[1], bstats[2]);
         dw2_log("native stage: ", line);
     }
-    for (k = 0, at = 0; k < nseg; k++) {
-        dw2_gs_native(out_mem + at * 4, ends[k] - at, (u32)j->data, j->qwc * 16);
-        at = ends[k];
-    }
+    for (k = 0; k < nkicks; k++)
+        dw2_gs_native(kick_at[k], kick_len[k], (u32)j->data, j->qwc * 16);
     dw2_vu1_clip_set(clip);
+    if (sm_loaded)
+        dw2_vu1_mem_set(0, 128, sm_mem);
     {   /* the block into the vector unit's memory, each MSCNT a MARK 0x7fff (a flip of the double buffer) */
         const u32 *w = j->data;
         u32 x = 0;
@@ -776,8 +1566,8 @@ static void brief_mark(unsigned int imm)
     }
     return;
 vu:
-    bstats[pc != 0x1c30 && pc != 0x1f00 && pc != 0x3838 && pc != 0x3ae8 ? 1 : 2]++;
-    if ((bstats[1] + bstats[2]) % 500 == 1) {
+    bstats[prog ? 2 : 1]++;
+    if ((bstats[1] + bstats[2]) % 5000 == 1) {
         char line[96];
         snprintf(line, sizeof line, "%u blocks here; to the vector unit %u (program %04x), %u (shape)", bstats[0],
                  bstats[1], pc, bstats[2]);
@@ -795,6 +1585,7 @@ void dw2_native_cells_mark(unsigned int imm)
     int s = (int)((imm >> 12) & (SLOTS - 1)), i = (int)(imm & 0xfff);
     const sjob *j;
     u32 n, clip;
+    int prog;
     if (imm == 0x7fff) {                         /* a map block's MSCNT, drawn here: the double buffer flips */
         dw2_vif1_flip_tops();
         return;
@@ -810,23 +1601,53 @@ void dw2_native_cells_mark(unsigned int imm)
         in_mem = dw2_big_alloc(IN_QW * 16);
         out_mem = dw2_big_alloc(OUT_QW * 16);
     }
+    if (!kick_mem) {
+        bcopy_mem = dw2_big_alloc(OUT_QW * 16);
+        sm_mem = dw2_big_alloc(128 * 16);
+        kick_mem = dw2_big_alloc(KICK_QW * 16);
+    }
     clip = dw2_vu1_clip();
-    if ((dw2_vu1_pc() == 0x3ae8 || dw2_vu1_pc() == 0x3838) && lay_out(j->batch, j->qwc * 4) &&
-        (n = third(out_mem, OUT_QW, &clip)) != 0) {
+    prog = stage_program(dw2_vu1_pc());
+    nkicks = 0;
+    kick_used = 0;
+    sm_loaded = 0;
+    if (prog && lay_out(j->batch, j->qwc * 4) && (n = run_stage(prog, out_mem, OUT_QW, &clip)) != 0 && nkicks < KICKS) {
         static u32 head[8] __attribute__((aligned(16)));
-        stats[0]++;
-        dw2_vu1_clip_set(clip);
-        dw2_gs_native(out_mem, n, (u32)j->batch, j->qwc * 16);
-        /* (VU memory and its double buffer as the stream would leave them: a later MSCNT of init_env_packet runs
-           the program again on what lies at TOP) */
+        u32 k;
+        kick_at[nkicks] = out_mem;
+        kick_len[nkicks++] = n;
         head[0] = 0; head[1] = 0; head[2] = 0; head[3] = 0x01000404u;
         head[4] = 0; head[5] = 0; head[6] = 0; head[7] = 0x6c018000u;
+        if (dw2_stage_checking == 0)
+            dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
+        if (dw2_stage_checking > 0) {            /* the vector unit draws it too, compared kick by kick */
+            chk_n = nkicks;
+            chk_k = 0;
+            chk_block = (u32)j->batch;
+            dw2_vif1_data(head, 2, 0);
+            dw2_vif1_data(j->batch + 8, j->qwc - 2, 0);
+            if (chk_k != nkicks && ++chk_bad <= 30) {
+                char line[96];
+                snprintf(line, sizeof line, "batch %08x: %u kicks, %u here", chk_block, chk_k, nkicks);
+                dw2_log("stage check: ", line);
+            }
+            chk_n = 0;
+            return;
+        }
+        stats[0]++;
+        dw2_vu1_clip_set(clip);
+        for (k = 0; k < nkicks; k++)
+            dw2_gs_native(kick_at[k], kick_len[k], (u32)j->batch, j->qwc * 16);
+        if (sm_loaded)
+            dw2_vu1_mem_set(0, 128, sm_mem);
+        /* (VU memory and its double buffer as the stream would leave them: a later MSCNT of init_env_packet runs
+           the program again on what lies at TOP) */
         dw2_vif1_data(head, 2, 0);
         dw2_vif1_data(j->batch + 8, j->qwc - 3, 0);
         dw2_vif1_flip_tops();
         return;
     }
-    stats[dw2_vu1_pc() == 0x3ae8 || dw2_vu1_pc() == 0x3838 ? 2 : 1]++;
+    stats[prog ? 2 : 1]++;
     if ((stats[1] + stats[2]) % 5000 == 1) {
         char line[96];
         snprintf(line, sizeof line, "%u batches here; to the vector unit %u (program %04x), %u (shape)", stats[0], stats[1],

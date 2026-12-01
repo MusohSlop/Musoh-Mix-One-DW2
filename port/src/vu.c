@@ -2325,6 +2325,27 @@ void dw2_vif1_flip_tops(void)
     x->dbf ^= 1;
 }
 
+/* (port/src/native_stage.c) TOPS after k more program starts; VU1 data memory by quadword, read and written */
+unsigned int dw2_vif1_tops_at(int k)
+{
+    vif *x = &VIF[1];
+    if (k <= 0)
+        return x->tops;
+    return x->base + ((x->dbf ^ ((k - 1) & 1)) ? x->offset : 0);
+}
+void dw2_vu1_mem_get(unsigned int qw, unsigned int n, unsigned int *out)
+{
+    unsigned int k;
+    for (k = 0; k < n; k++)
+        __builtin_memcpy(out + k * 4, vu1_mem + ((qw + k) & 1023) * 16, 16);
+}
+void dw2_vu1_mem_set(unsigned int qw, unsigned int n, const unsigned int *in)
+{
+    unsigned int k;
+    for (k = 0; k < n; k++)
+        __builtin_memcpy(vu1_mem + ((qw + k) & 1023) * 16, in + k * 4, 16);
+}
+
 static void run_program(vif *x, u32 start, int cont)
 {
     vu *v = x->v;
