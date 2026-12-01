@@ -9,6 +9,12 @@ void disp_unit(void)
     int i, j;
 
     InitDrawVU1();
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    {   /* the native models (port/src/native_model.c): the vector unit's fog register holds the stage's here */
+        extern void dw2_native_units(int);
+        dw2_native_units(1);
+    }
+#endif
     if (!(gGameMode & 6)) {
         if (*gPlayerData.player->state < 0)
             SetAimingTarget(gPlayerData.player->aim);
@@ -39,6 +45,12 @@ void disp_unit(void)
         }
         draw_weapon(model, tex);
     }
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    {
+        extern void dw2_native_units(int);
+        dw2_native_units(0);
+    }
+#endif
     unit = gDData;
     for (i = 0; i < 28; i++, unit++) {
         if (unit->active) {

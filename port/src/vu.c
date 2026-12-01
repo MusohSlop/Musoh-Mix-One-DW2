@@ -2444,7 +2444,13 @@ static void vif_word(vif *x, u32 w)
         case 0x03: x->base = imm & 0x3ff; break;
         case 0x04: x->itop = imm & 0x3ff; break;
         case 0x05: x->mode = imm & 3; break;
-        case 0x06: case 0x07: case 0x10: case 0x11: case 0x13: break;
+        case 0x07:                                                    /* MARK */
+            if (x->unit == 1 && (imm & 0xc000)) {
+                void dw2_native_mark(unsigned int imm);                /* port/src/native_model.c */
+                dw2_native_mark((u32)imm & 0xffff);
+            }
+            break;
+        case 0x06: case 0x10: case 0x11: case 0x13: break;
         case 0x14: case 0x15: run_program(x, (u32)imm, 0); break;   /* MSCAL, MSCALF */
         case 0x17: run_program(x, 0, 1); break;                     /* MSCNT */
         case 0x20: x->cmd = cmd; x->left = 1; break;
@@ -2521,6 +2527,10 @@ static void vif_data(vif *x, const u32 *w, unsigned int count, int tte)
         if (x->cmd == 0x6c && x->left >= 4 && !(x->left & 3) && x->npend == 0 && x->mode == 0 &&
             (x->cycle & 0xff) == ((x->cycle >> 8) & 0xff) && n - i >= 4) {
             unsigned int k = (n - i) / 4, want = (unsigned int)x->left / 4, j, wl = (x->cycle >> 8) & 0xff;
+            if (x->written == 0) {
+                extern const u32 *dw2_vu_unpack_src;    /* (DW2_NATIVECHECK, port/src/native_model.c) */
+                dw2_vu_unpack_src = w + i;
+            }
             if (k > want) k = want;
             for (j = 0; j < k; j++)
                 __builtin_memcpy(x->v->mem + (((u32)x->addr + j) * 16 & (x->v->memsize - 1)), w + i + 4 * j, 16);

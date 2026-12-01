@@ -156,8 +156,21 @@ block_40:
     var_s1 = 0;
     SetLightWithLocal((float (*)[4])(temp_s4 + 0x50), (float (*)[4])(temp_s4 + 0x90), (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150));
     SetAmbient(sp);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    {   /* the skinned model drawn without the vector unit, when it can be (port/src/native_model.c) */
+        extern int dw2_native_skinned(void *, const void *, const void *);
+        if (dw2_native_skinned(temp_s6, temp_s4, M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)))
+            return;
+    }
+#endif
     sceVif1PkRef(temp_s6, (u_long128 *)temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE, 0, 0, 0);
     header = M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    {   /* development: DW2_MODELDUMP lists a model's packets (port/src/native_dev.c) */
+        extern void dw2_dev_model(const void *, const void *, int);
+        dw2_dev_model(header, temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE);
+    }
+#endif
     reference = header->references;
     if (header->ref_count != 0) {
         do {

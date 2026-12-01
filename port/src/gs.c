@@ -1979,6 +1979,18 @@ void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, u
 
 /* PATH1: XGKICK from VU1 memory. The packet is taken from mem at qword address addr (wrapping at size bytes):
    GIF tags and their data up to the end of the tag with EOP set, measured from the tags themselves. */
+/* port/src/native_model.c: a finished GS packet (GIF tags and their data) in place of a kick of the vector unit;
+   `name` and `size` stand for it where the GPU renderer pairs what two ticks drew (dw2_gs_source) */
+void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size)
+{
+    if (!n)
+        return;
+    gs_start();
+    dw2_gs_source(name, size / 16);
+    dw2_census_src = name;
+    enqueue(qw, n);
+}
+
 void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int size)
 {
     int guard = 0;
@@ -1989,6 +2001,12 @@ void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int siz
         klog = e ? atoi(e) : -1;
     }
     gs_start();
+    if (dw2_gs_path_info == 0x10 || dw2_gs_path_info == 0) {
+        extern int dw2_native_checking;
+        void dw2_native_check(const unsigned char *mem, unsigned int addr, unsigned int size);
+        if (dw2_native_checking)
+            dw2_native_check(mem, addr, size);
+    }
     while (guard++ < 1024) {
         const u32 *tag = (const u32 *)(mem + ((addr * 16) & (size - 1)));
         u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28, n, k;
