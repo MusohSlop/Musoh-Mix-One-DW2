@@ -32,8 +32,8 @@ is the pixel data's quadwords. Nothing outside the SDK reads it.
 
 The return value of the image calls is a TEX0 word (TBP0 = slot address >> 6, TBW = blocks, PSM, TW/TH = log2 of
 the slot's width/height, TCC = 1 (bit 34)); of the palette calls the TEX0 bits CBP (bits 37-50) = palette address
->> 6, CPSM (bits 51-54), CSA (bits 56-60, `palette_selector`) and CLD = 1 (bit 63)... that is, the caller ORs
-the two to get a complete TEX0. `load_tim` does both.
+>> 6, CPSM (bits 51-54), CSA (bits 56-60, `palette_selector`) and CLD = 4 (bit 63: load the palette when CBP
+changes); the caller ORs the two into one TEX0. `load_tim` does both.
 
 ### `gulTexData`, `gulClutData` (pointers to `TexBuffData[]`, 32 bytes each)
 
