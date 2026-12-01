@@ -88,7 +88,13 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   clip flags and the MAC and status flags as the program does (ATAN2's branches on a sign flag four pairs back and
   on the divide's I/D bits included). `DW2_NATIVE=vu0`; `DW2_VU0CHECK=1` runs each call both ways and compares the
   whole state: 3.7 million calls in a Free Mode run, none differ. Left in Step 7: the inline primitives of
-  `ee_macros_pc.h` (still replayed on the VU0 register file) and the register file itself.
+  `ee_macros_pc.h` (still replayed on the VU0 register file) and the register file itself. Of the 93
+  primitives, 73 read only registers they set themselves; 20 read state another primitive left: the clip
+  matrices VF1-8 (`ee_vu0_clip2_wcm1/2`, `ee_vu0_clip_bbox8_wcm1/2` after `ee_vu0_load_wc_matrices`), the
+  constant VF31 (`ee_vu0_dist2d/3d`), the cloth normal pipeline and the collision macros (VF3-28). Because the
+  self-contained ones also overwrite registers those 20 read (`ee_vu0_apply_matrix` writes VF4-8), the state
+  has to stay as named registers through any rewrite until the call sequences are known; a rewrite keeps every
+  write a primitive makes.
 * **Step 8, the sound memory images gone (2026-12-01).** `audio.c` keeps each HD and BD the game loads as a
   block of its own, named by the handle the game gave it (the IOP or SPU address it allocated, used only as a
   name); a load inside a block is written into it, one that overlaps blocks makes one block of their union (their
