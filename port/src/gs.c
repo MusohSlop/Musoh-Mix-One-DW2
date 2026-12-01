@@ -1604,6 +1604,81 @@ static void reg_write(int r, u64 v)
     }
 }
 
+/* ---------------------------------------------------------------- the renderer's draws (port/src/render.c)
+
+   While the packet path draws part of every frame, a draw of the renderer (port/include/dw2_render.h) comes
+   through the queue, in order with the packets, and is played here as the drawing state and vertices it stands
+   for: the same state and the same vertices as the packet it replaces, so the picture is the same pixel for
+   pixel, and what it leaves set is what the packet left. This goes with the GS model (native plan, Step 6). */
+#include "dw2_render.h"
+#define RENDER_MARK 0x44573249u
+enum { RC_DRAW = 1, RC_OBJECT = 2 };
+u64 dw2_render_texture_word(int handle);   /* render.c */
+
+static void render_material(const r_material *m)
+{
+    int k;
+    if (m->set & R_SET_PRIM)
+        reg_write(0, (u64)(m->prim & 7) | (u64)(m->gouraud & 1) << 3 | (u64)(m->textured & 1) << 4 |
+                     (u64)(m->fog & 1) << 5 | (u64)(m->blend_on & 1) << 6 | (u64)(m->antialias & 1) << 7 |
+                     (u64)(m->texels & 1) << 8 | (u64)(m->context & 1) << 9);
+    k = m->setup & 1;
+    if (m->set & R_SET_TEXTURE)
+        reg_write(6 + k, (dw2_render_texture_word(m->texture) & ~(7ull << 34)) | (u64)(m->texture_alpha & 1) << 34 |
+                         (u64)(m->texfunc & 3) << 35);
+    if (m->set & R_SET_SAMPLER)
+        reg_write(0x14 + k, m->sampler);
+    if (m->set & R_SET_WRAP)
+        reg_write(8 + k, (u64)(m->wrap_u & 3) | (u64)(m->wrap_v & 3) << 2 | (u64)(m->region[0] & 0x3ff) << 4 |
+                         (u64)(m->region[1] & 0x3ff) << 14 | (u64)(m->region[2] & 0x3ff) << 24 |
+                         (u64)(m->region[3] & 0x3ff) << 34);
+    if (m->set & R_SET_BLEND)
+        reg_write(0x42 + k, (u64)(m->blend_a & 3) | (u64)(m->blend_b & 3) << 2 | (u64)(m->blend_c & 3) << 4 |
+                            (u64)(m->blend_d & 3) << 6 | (u64)m->blend_fixed << 32);
+    if (m->set & R_SET_TESTS)
+        reg_write(0x47 + k, (u64)(m->atest_on & 1) | (u64)(m->atest & 7) << 1 | (u64)m->atest_ref << 4 |
+                            (u64)(m->atest_fail & 3) << 12 | (u64)(m->dtest_on & 1) << 14 |
+                            (u64)(m->dtest_one & 1) << 15 | (u64)(m->ztest_on & 1) << 16 | (u64)(m->ztest & 3) << 17);
+    if (m->set & R_SET_ALPHA_BIT)
+        reg_write(0x4a + k, m->alpha_bit & 1);
+}
+
+static void render_cmd(const u32 *p, u32 nqw)
+{
+    if (p[0] == RC_OBJECT) {
+        if (gpu_on)
+            g_source(p[1], p[2]);
+        return;
+    }
+    if (p[0] == RC_DRAW) {
+        const r_material *m = (const r_material *)(p + 4);
+        u32 mq = (sizeof(r_material) + 15) / 16, n = p[1], i;
+        const r_vertex *v = (const r_vertex *)(p + 4 + mq * 4);
+        if (1 + mq + n * 2 > nqw)
+            return;
+        render_material(m);
+        gs.q = 1.0f;
+        for (i = 0; i < n; i++, v++) {
+            u32 q;
+            __builtin_memcpy(&q, &v->q, 4);
+            if (bits(prim_attr(), 8, 1)) {
+                gs.uv = ((u64)(s32)(v->u * 16.0f) & 0x3fff) | ((u64)(s32)(v->v * 16.0f) & 0x3fff) << 16;
+            } else {
+                u32 su, sv;
+                __builtin_memcpy(&su, &v->u, 4);
+                __builtin_memcpy(&sv, &v->v, 4);
+                gs.st = su | (u64)sv << 32;
+                gs.q = v->q;
+            }
+            __builtin_memcpy(&q, &gs.q, 4);
+            gs.rgbaq = v->rgba | (u64)q << 32;
+            vertex((s32)(v->x * 16.0f) & 0xffff, (s32)(v->y * 16.0f) & 0xffff, v->z, v->fog, !v->skip);
+        }
+    }
+}
+
+static struct { u32 left, at, cap; u32 *buf; } rc;
+
 /* ---------------------------------------------------------------- GIF */
 
 static struct { int active, mode, nreg, reg, left; u64 regs, tag_prim; int pre; } gif;
@@ -1617,6 +1692,22 @@ static void gif_qwords(const u32 *q, unsigned int n)
         if (census_qsrc)
             census_src = census_qsrc[i];
         u64 lo = q[0] | (u64)q[1] << 32, hi = q[2] | (u64)q[3] << 32;
+        if (rc.left) {                                              /* a renderer's draw (render_cmd) */
+            __builtin_memcpy(rc.buf + rc.at * 4, q, 16);
+            rc.at++;
+            if (!--rc.left)
+                render_cmd(rc.buf, rc.at);
+            continue;
+        }
+        if (!gif.active && q[0] == 0 && q[2] == RENDER_MARK) {
+            if (q[1] > rc.cap) {
+                rc.cap = q[1] < (1u << 16) ? 1u << 16 : q[1];
+                rc.buf = dw2_big_alloc(rc.cap * 16);
+            }
+            rc.left = q[1];
+            rc.at = 0;
+            continue;
+        }
         if (!gif.active && q[0] == 0 && q[2] == SOURCE_MARK) {      /* dw2_gs_source: not GIF data */
             if (gpu_on)
                 g_source(q[3], q[1]);
@@ -1941,6 +2032,13 @@ void dw2_gs_drain(void)
         relax(&spins, &nap);
 }
 
+/* port/src/render.c: a renderer's command (RENDER_MARK and its quadwords), in order with the packets */
+void dw2_render_enqueue(const void *qw, unsigned int count)
+{
+    gs_start();
+    enqueue((const u32 *)qw, count);
+}
+
 void dw2_gif_data(const void *qw, unsigned int count)
 {
     gs_start();
@@ -1981,11 +2079,35 @@ void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, u
    GIF tags and their data up to the end of the tag with EOP set, measured from the tags themselves. */
 /* port/src/native_model.c: a finished GS packet (GIF tags and their data) in place of a kick of the vector unit;
    `name` and `size` stand for it where the GPU renderer pairs what two ticks drew (dw2_gs_source) */
+int dw2_native_on(const char *family);
+int dw2_native_draw(const u32 *qw, u32 n, u32 name, u32 size);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size)
 {
     if (!n)
         return;
     gs_start();
+    {   /* DW2_NATIVE=render: as the renderer's draws (port/src/render.c) */
+        static int on = -1;
+        if (on < 0)
+            on = dw2_native_on("render");
+        dw2_census_src = name;
+        if (on) {
+            static unsigned int done, left;
+            if (dw2_native_draw(qw, n, name, size)) {
+                if (++done % 200000 == 1) {
+                    char line[80];
+                    snprintf(line, sizeof line, "%u packets as draws, %u left as packets", done, left);
+                    dw2_log("renderer: ", line);
+                }
+                return;
+            }
+            if (left++ < 8) {
+                char line[120];
+                snprintf(line, sizeof line, "a packet left as it is: %08x %08x %08x %08x (name %08x)", qw[0], qw[1], qw[2], qw[3], name);
+                dw2_log("renderer: ", line);
+            }
+        }
+    }
     dw2_gs_source(name, size / 16);
     dw2_census_src = name;
     enqueue(qw, n);

@@ -42,8 +42,13 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   `DW2_SHOTDIR`) saves the game's N-th finished frame from the GPU target; `tools/pc_port/shot_compare.py` compares
   two runs pixel for pixel. `DW2_GSCENSUS=1` counts drawing kicks, transfers and VU1 program starts by the address
   of the data; `tools/pc_port/census_report.py` names them. `tools/pc_port/native_ab.sh` runs one comparison run
-  in the Linux build guest. Not done: the renderer interface of 4.1 (see the method below), the function key, the
-  survey recording (the Free Mode script `pad_free` of the session notes serves meanwhile).
+  in the Linux build guest. Not done: the function key, the survey recording (the Free Mode script `pad_free` of
+  the session notes serves meanwhile).
+* **Step 0.1, the renderer interface (2026-12-01).** `port/include/dw2_render.h`, `port/src/render.c`; notes in
+  `docs/pc_port/native/render.md`. A draw goes through the GS thread's queue as a command, in order with the
+  packets, and is played as the state and vertices it stands for (the bridge goes in Step 6). `DW2_NATIVE=render`
+  sends every native VU program's output through it: a Free Mode briefing and battle 30 of 30 frames identical,
+  the opening 6.2 million packets as draws with none left over.
 * **The method that reaches pixel-identical (Daniel's decision 1).** A family's VU1 program is rewritten in C from
   its meaning, with the VU's arithmetic (products and sums rounded one at a time, toward zero; the program's own
   order), and runs where the stream reaches it: the game's packet holds a VIF MARK (`0xc000 | slot << 12 | index`)
