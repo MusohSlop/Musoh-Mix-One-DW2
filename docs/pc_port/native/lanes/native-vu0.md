@@ -52,6 +52,14 @@ the test results, what is left, and what main must remove from its own files.
 
 ## State
 
-- 2026-12-01: lane opened by main. Nothing done yet.
+- 2026-12-01: lane opened by main.
+- 2026-12-01 (in progress): `tools/pc_port/vu0_liveness.py` classifies the 92 primitives (49 self-contained by
+  the static reading, 43 stateful) and reads the edges of a trace build. Trace build: `-DDW2_VU0TRACE` (a `gcc`
+  wrapper passed to pc_link's `--cc`), hooks in `dw2_vu0.h`'s helpers, recorder in `runtime.c`, the primitive
+  ids `DW2_TR_BEGIN(n)` emitted by `ee_macros_pc.py`; `DW2_VU0TRACE=file` at run time. Native forms in
+  `port/include/ee_macros_native.h` (`dw2n_*`), equality test `port/tests/vu0_equal.c` run by
+  `tools/pc_port/vu0_equal.sh`. Guest outputs under /tmp/native-vu0 (base-pc/base-lin: the branch point's build).
+  Next: trace Free Mode and the soak, switch the primitives nothing reads after, digest and frames against
+  base-lin, then the stateful sequences.
 
 ## Log

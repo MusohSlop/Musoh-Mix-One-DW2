@@ -18,6 +18,10 @@ void backtrace_symbols_fd(void *const *buffer, int size, int fd);
 void _exit(int status);
 
 dw2_vu0_state dw2_vu0;
+/* what the stage clip carries from one primitive to the next in C (ee_macros_native.h) */
+#define DW2_EE_NATIVE_IMPL_ONLY
+#include "ee_macros_native.h"
+dw2n_clip_state dw2n_clip;
 
 /* The C library's character table. The game was built against newlib, whose toupper and isdigit are macros over
    this table, so the game's own code indexes it: (_ctype_ + 1)[c], 1 an upper-case letter, 2 lower case, 4 a
@@ -57,6 +61,146 @@ void dw2_stub_report(const char *name)
 }
 
 /* dw2_vu0_callms: port/src/vu.c runs the resident VU0 program. */
+
+#ifdef DW2_VU0TRACE
+/* A test build (-DDW2_VU0TRACE, NATIVE_PLAN Step 7.2) records which primitive's value another reads: every
+   lane of VU0 state carries the primitive invocation that wrote it last, and a read of a lane written by an
+   earlier invocation counts an edge (writer, reader, lane). DW2_VU0TRACE=file gets them as
+   "edge WRITER READER RESOURCE COUNT [soft]" lines (tools/pc_port/vu0_liveness.py --trace reads it). A soft read is
+   a lane QMFC2 moved to a GPR whose other words nothing reads but ee_vu0_store_vumem. The resident routines'
+   reads and writes are those of vu0_liveness.py's model (its reads a superset, its writes the ones every path
+   makes). */
+int open(const char *path, int flags, ...);
+int close(int fd);
+int snprintf(char *out, unsigned int size, const char *format, ...);
+static struct { unsigned short prim; unsigned int inv; } tr_tag[DW2_TR_NRES];
+static unsigned int tr_inv, tr_prim, tr_soft, tr_key[1 << 16], tr_count[1 << 16];
+static const char tr_names[] = DW2_TR_NAMES;
+
+static void tr_dump(void)
+{
+    static int fd = -2;
+    static const char *path;
+    char line[160];
+    unsigned int k;
+    if (fd == -2)
+        path = getenv("DW2_VU0TRACE"), fd = 0;
+    if (!path || (fd = open(path, 0x241, 0644)) < 0)
+        return;
+    write(fd, "names ", 6);
+    write(fd, tr_names, sizeof tr_names - 1);
+    write(fd, "\n", 1);
+    for (k = 0; k < (1u << 16); k++)
+        if (tr_key[k]) {
+            unsigned int key = tr_key[k] - 1, res = key & 0xff;
+            char rn[16];
+            if (res < 128)
+                snprintf(rn, sizeof rn, "vf%u.%c", res >> 2, "xyzw"[res & 3]);
+            else if (res < 132)
+                snprintf(rn, sizeof rn, "acc.%c", "xyzw"[res & 3]);
+            else if (res < 164)
+                snprintf(rn, sizeof rn, "vi%u", res - 132);
+            else
+                snprintf(rn, sizeof rn, "mem");
+            write(fd, line, (dw2_size_t)snprintf(line, sizeof line, "edge %u %u %s %u%s\n", (key >> 17) & 0x1ff,
+                                                (key >> 8) & 0x1ff, rn, tr_count[k], (key >> 26) & 1 ? " soft" : ""));
+        }
+    close(fd);
+}
+
+void dw2_tr_begin(unsigned int id)
+{
+    tr_prim = id;
+    if ((++tr_inv & 0xfffff) == 0)
+        tr_dump();
+}
+
+void dw2_tr_r(unsigned int res)
+{
+    unsigned int key, h;
+    if (tr_tag[res].inv == tr_inv || !tr_tag[res].inv)
+        return;
+    key = (tr_soft << 26 | (unsigned int)tr_tag[res].prim << 17 | tr_prim << 8 | res) + 1;
+    for (h = (key * 2654435761u) >> 16; tr_key[h] && tr_key[h] != key; h = (h + 1) & 0xffff)
+        ;
+    tr_key[h] = key;
+    tr_count[h]++;
+}
+
+void dw2_tr_w(unsigned int res)
+{
+    tr_tag[res].prim = (unsigned short)tr_prim;
+    tr_tag[res].inv = tr_inv;
+}
+
+void dw2_tr_soft(int on) { tr_soft = on != 0; }
+
+/* the resident routines (vu0_liveness.py CALLMS): per entry the resources read, then "|", then those written */
+static void tr_list(const char *s, int w)
+{
+    while (*s && *s != '|') {
+        unsigned int n = 0, res;
+        const char *t = s;
+        while (*s && *s != ' ' && *s != '|')
+            s++;
+        if (t[0] == 'v' && t[1] == 'f') {
+            const char *p = t + 2;
+            while (*p >= '0' && *p <= '9')
+                n = n * 10 + (unsigned int)(*p++ - '0');
+            for (p++; p < s; p++)                  /* lanes after the dot */
+                (w ? dw2_tr_w : dw2_tr_r)(n * 4 + (unsigned int)(*p == 'x' ? 0 : *p == 'y' ? 1 : *p == 'z' ? 2 : 3));
+        } else if (t[0] == 'a') {
+            const char *p;
+            for (p = t + 4; p < s; p++)
+                (w ? dw2_tr_w : dw2_tr_r)(128 + (unsigned int)(*p == 'x' ? 0 : *p == 'y' ? 1 : *p == 'z' ? 2 : 3));
+        } else if (t[0] == 'v' && t[1] == 'i') {
+            const char *p = t + 2;
+            while (p < s)
+                n = n * 10 + (unsigned int)(*p++ - '0');
+            res = 132 + n;
+            (w ? dw2_tr_w : dw2_tr_r)(res);
+        } else if (t[0] == 'm') {
+            (w ? dw2_tr_w : dw2_tr_r)(DW2_TR_MEM);
+        }
+        while (*s == ' ')
+            s++;
+    }
+}
+
+#define TR_SC "vf21.xw vf22.xw vf23.x vf24.w "
+#define TR_ROT_R TR_SC "vf28.xyzw vf29.xyzw vf30.xyzw vf31.xyzw "
+#define TR_ZYX_W "vf1.xyzw vf2.xyzw vf3.xyzw vf5.xyzw vf6.xyzw vf7.xyzw vf9.xyzw vf10.xyzw vf11.xyzw vf12.xyzw " \
+                 "vf13.xyzw vf14.xyzw vf15.xyzw vf16.xyzw vf17.xyzw vf18.xyzw vf19.xyzw vf4.x vf8.x acc.xyzw vi1 vi6 " \
+                 "vi14 vi15 vi18"
+#define TR_AXIS_W "vf10.xyzw vf1.x vf2.x vf3.xyzw vf4.xyzw vf5.x vf7.x vf8.x vf9.x vf11.x acc.x vi1 vi15 vi18"
+static const char *const tr_callms_model[9] = {
+    "vf1.x " TR_SC "vf28.xyzw|vf1.x vf3.x vf4.x vf5.x acc.x vi1 vi18",
+    "vf1.x " TR_SC "vf29.xyzw vf30.xyzw vf31.x|vf10.xyzw vf11.x vf1.x vf3.x vf4.x vf5.x acc.x vi1 vi18",
+    "vf1.x " TR_SC "vf28.xyzw vf29.xyzw vf30.xyzw vf31.x|vf10.xyzw vf11.x vf1.x vf2.x vf3.x vf4.x vf5.x vf7.x vf8.x "
+        "vf9.x acc.x vi1 vi15 vi18",
+    "vf1.x vf2.x vf22.x vf24.x vf25.xyzw vf26.xyzw vf27.xyzw vf30.xyzw vf31.xyzw|vf3.xyzw vf4.xyzw vf5.xyzw "
+        "vf11.xyzw vf12.xyzw vf1.x vf6.x vf13.x acc.x vi1 vi2 vi3 vi16 vi22",
+    "vf1.xyzw " TR_ROT_R "|" TR_ZYX_W,
+    "vf1.xyzw vf2.xyz " TR_ROT_R "|" TR_ZYX_W " mem",
+    "vf1.x vf16.xyzw vf17.xyzw vf18.xyzw vf19.xyzw " TR_ROT_R "|vf16.yz vf17.yz vf18.yz vf19.yz " TR_AXIS_W,
+    "vf1.x vf16.xyzw vf17.xyzw vf18.xyzw vf19.xyzw " TR_ROT_R "|vf16.xz vf17.xz vf18.xz vf19.xz " TR_AXIS_W,
+    "vf1.x vf16.xyzw vf17.xyzw vf18.xyzw vf19.xyzw " TR_ROT_R "|vf16.xy vf17.xy vf18.xy vf19.xy " TR_AXIS_W,
+};
+
+void dw2_tr_callms(unsigned int address)
+{
+    const char *m, *bar;
+    if (address > 0x80 || (address & 15)) {
+        dw2_log("vu0 trace: ", "a routine outside the model");
+        return;
+    }
+    m = tr_callms_model[address >> 4];
+    tr_list(m, 0);
+    for (bar = m; *bar != '|'; bar++)
+        ;
+    tr_list(bar + 1, 1);
+}
+#endif
 
 int dw2_ee_syscall(int number)
 {
