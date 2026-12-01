@@ -100,4 +100,17 @@ void r_draw(const r_material *m, const r_vertex *v, int n);
 /* the renderer takes draws now (the GPU renderer runs, and the port's native drawing is on) */
 int r_ready(void);
 
+/* The game's drawing state as its data holds it: a 64-bit word of the PS2 drawing chip's state, by its number,
+   into a material (1), or 0 for a word that is no part of one; r_state_word sends such a word on its own (the
+   drawing area, its origin and clip, the dither, a transfer's set-up), in order with the draws. */
+int r_material_word(r_material *m, int reg, unsigned long long value);
+void r_state_word(int reg, unsigned long long value);
+
+/* The game thread's draws, while the frame is still a chain of packets: from r_record_begin, the calls are kept;
+   r_record_mark puts a mark where they go into the game's VIF packet (a sceVif1Packet), and they are drawn when
+   the stream reaches it. r_record_cancel drops what was kept since r_record_begin. */
+void r_record_begin(void);
+void r_record_mark(void *vif1_packet);
+void r_record_cancel(void);
+
 #endif

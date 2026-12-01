@@ -13,7 +13,7 @@ void dw2_render_enqueue(const void *qw, unsigned int count);    /* gs.c */
 void *dw2_big_alloc(unsigned int size);
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3 };
 #define MQ ((sizeof(r_material) + 15) / 16)
 #define CHUNK 16384                                 /* vertices in one command */
 
@@ -105,7 +105,7 @@ int r_material_word(r_material *m, int reg, unsigned long long v)
         m->blend_fixed = (unsigned char)(v >> 32);
         return 1;
     case 0x47: case 0x48:
-        m->setup = reg & 1;
+        m->setup = reg - 0x47;
         m->set |= R_SET_TESTS;
         m->atest_on = v & 1; m->atest = v >> 1 & 7; m->atest_ref = (unsigned char)(v >> 4);
         m->atest_fail = v >> 12 & 3; m->dtest_on = v >> 14 & 1; m->dtest_one = v >> 15 & 1;
@@ -132,59 +132,106 @@ int r_material_word(r_material *m, int reg, unsigned long long v)
    layout those programs left it for the drawing chip: a tag (how many, and which of position, colour, texture
    coordinate each quadword is), then the quadwords. dw2_native_draw reads that layout into draws. It goes when
    those files write r_vertex themselves. 0: something it does not know (the caller sends the packet as it is). */
-static r_vertex *nv;
+static r_vertex *nvs[2];                            /* (the stream thread's, the recording thread's) */
+static int recording(void);
 
-static int native_scan(const u32 *q, u32 n, int play)
+void r_state_word(int reg, unsigned long long value);
+static int gif_scan(const u32 *q, u32 n, int play)
 {
+    r_vertex *nv;
     u32 i = 0;
     int nvert = 0;
     r_material m;
     r_vertex cur;
+    if (!nvs[recording()])
+        nvs[recording()] = dw2_big_alloc(CHUNK * sizeof(r_vertex));
+    nv = nvs[recording()];
     __builtin_memset(&cur, 0, sizeof cur);
+    __builtin_memset(&m, 0, sizeof m);
     cur.q = 1.0f;
+#define FLUSH() do { if (play && (m.set || nvert)) { r_draw(&m, nv, nvert); __builtin_memset(&m, 0, sizeof m); nvert = 0; } } while (0)
     while (i < n) {
         u64 lo = q[i * 4] | (u64)q[i * 4 + 1] << 32, hi = q[i * 4 + 2] | (u64)q[i * 4 + 3] << 32;
         u32 nloop = (u32)(lo & 0x7fff), flg = (u32)(lo >> 58 & 3), nreg = (u32)(lo >> 60 & 15), j, r;
-        int eop = (int)(lo >> 15 & 1);
         if (!nreg) nreg = 16;
         i++;
-        if (flg != 0)
-            return 0;                               /* (only the packed layout) */
-        __builtin_memset(&m, 0, sizeof m);
+        if (flg >= 2)
+            return 0;                               /* (pictures: they stay transfers for now) */
+        FLUSH();
         if (lo >> 46 & 1)
             r_material_word(&m, 0, lo >> 47 & 0x7ff);
-        if (i + nloop * nreg > n)
+        cur.q = 1.0f;                               /* (a tag sets Q to 1) */
+        if (flg == 0 ? i + nloop * nreg > n : i + (nloop * nreg + 1) / 2 > n)
             return 0;
-        nvert = 0;
-        cur.q = 1.0f;
         for (j = 0; j < nloop; j++)
-            for (r = 0; r < nreg; r++, i++) {
-                const u32 *d = q + i * 4;
-                u32 reg = (u32)(hi >> (r * 4) & 15);
-                switch (reg) {
-                case 0x1:                           /* colour */
-                    cur.rgba = (d[0] & 0xff) | (d[1] & 0xff) << 8 | (d[2] & 0xff) << 16 | (d[3] & 0xff) << 24;
+            for (r = 0; r < nreg; r++) {
+                u32 reg = (u32)(hi >> (r * 4) & 15), d[4], vreg = reg;
+                u64 v;
+                if (flg == 0) {                     /* packed: a quadword a register */
+                    __builtin_memcpy(d, q + i * 4, 16);
+                    i++;
+                    switch (reg) {                  /* (the register's 64 bits, as the GIF makes them) */
+                    case 0x1: v = (d[0] & 0xff) | (d[1] & 0xff) << 8 | (d[2] & 0xff) << 16 | (u64)(d[3] & 0xff) << 24; break;
+                    case 0x2: v = d[0] | (u64)d[1] << 32; break;
+                    case 0x3: v = (d[0] & 0x3fff) | (u64)(d[1] & 0x3fff) << 16; break;
+                    case 0x4:
+                        v = (d[0] & 0xffff) | (u64)(d[1] & 0xffff) << 16 | (u64)(d[2] >> 4 & 0xffffff) << 32 |
+                            (u64)(d[3] >> 4 & 0xff) << 56;
+                        if (d[3] >> 15 & 1) vreg = 0xc;
+                        break;
+                    case 0x5:
+                        v = (d[0] & 0xffff) | (u64)(d[1] & 0xffff) << 16 | (u64)d[2] << 32;
+                        if (d[3] >> 15 & 1) vreg = 0xd;
+                        break;
+                    case 0xa: v = (u64)(d[3] >> 4 & 0xff) << 56; break;
+                    case 0xe: vreg = d[2] & 0xff; v = d[0] | (u64)d[1] << 32; reg = 0x100; break;
+                    default: v = d[0] | (u64)d[1] << 32; break;
+                    }
+                } else {                            /* the register list: 64 bits a register */
+                    u32 k = (j * nreg + r);
+                    __builtin_memcpy(&v, q + (i + k / 2) * 4 + (k & 1) * 2, 8);
+                    if (reg == 0xe)
+                        continue;                   /* (no A+D in a list) */
+                }
+                if (reg == 0x100) {                 /* a drawing-state word */
+                    FLUSH();
+                    if (!r_material_word(&m, (int)vreg, v)) {
+                        if (play)
+                            r_state_word((int)vreg, v);
+                    }
+                    continue;
+                }
+                switch (vreg) {
+                case 0x0:
+                    FLUSH();
+                    r_material_word(&m, 0, v & 0x7ff);
                     break;
-                case 0x2:                           /* texture coordinate S T Q */
-                    __builtin_memcpy(&cur.u, d, 4);
-                    __builtin_memcpy(&cur.v, d + 1, 4);
-                    __builtin_memcpy(&cur.q, d + 2, 4);
+                case 0x1:
+                    cur.rgba = (u32)v;
+                    if (flg == 1)
+                        __builtin_memcpy(&cur.q, (const char *)&v + 4, 4);
                     break;
-                case 0x3:                           /* texels */
-                    cur.u = (float)(d[0] & 0x3fff) / 16.0f;
-                    cur.v = (float)(d[1] & 0x3fff) / 16.0f;
+                case 0x2:
+                    __builtin_memcpy(&cur.u, &v, 4);
+                    __builtin_memcpy(&cur.v, (const char *)&v + 4, 4);
+                    if (flg == 0)
+                        __builtin_memcpy(&cur.q, d + 2, 4);
                     break;
-                case 0x4: case 0x5:                 /* position, with fog (4) or without */
-                    cur.x = (float)(d[0] & 0xffff) / 16.0f;
-                    cur.y = (float)(d[1] & 0xffff) / 16.0f;
-                    if (reg == 4) {
-                        cur.z = d[2] >> 4 & 0xffffff;
-                        cur.fog = (unsigned char)(d[3] >> 4);
+                case 0x3:
+                    cur.u = (float)(v & 0x3fff) / 16.0f;
+                    cur.v = (float)(v >> 16 & 0x3fff) / 16.0f;
+                    break;
+                case 0x4: case 0x5: case 0xc: case 0xd:
+                    cur.x = (float)(v & 0xffff) / 16.0f;
+                    cur.y = (float)(v >> 16 & 0xffff) / 16.0f;
+                    if (vreg == 0x4 || vreg == 0xc) {
+                        cur.z = (u32)(v >> 32) & 0xffffff;
+                        cur.fog = (unsigned char)(v >> 56);
                     } else {
-                        cur.z = d[2];
+                        cur.z = (u32)(v >> 32);
                         cur.fog = 0;
                     }
-                    cur.skip = (unsigned char)(d[3] >> 15 & 1);
+                    cur.skip = vreg >= 0xc;
                     if (play) {
                         if (nvert == CHUNK) {
                             r_draw(&m, nv, nvert);
@@ -194,40 +241,31 @@ static int native_scan(const u32 *q, u32 n, int play)
                         nv[nvert++] = cur;
                     }
                     break;
-                case 0x0: case 0xe: {               /* the primitive, or a drawing-state word: a draw of its own */
-                    r_material one;
-                    __builtin_memset(&one, 0, sizeof one);
-                    if (play && (m.set || nvert)) {
-                        r_draw(&m, nv, nvert);
-                        __builtin_memset(&m, 0, sizeof m);
-                        nvert = 0;
-                    }
-                    if (!r_material_word(play ? &m : &one, reg ? (int)(d[2] & 0xff) : 0,
-                                         reg ? d[0] | (u64)d[1] << 32 : (d[0] & 0x7ff)))
-                        return 0;
-                    break;
-                }
                 case 0xf:
                     break;
-                default:
-                    return 0;
+                default:                            /* TEX0, CLAMP, FOG by their numbers in a tag */
+                    FLUSH();
+                    if (!r_material_word(&m, (int)(vreg == 0xa ? 0x0a : vreg), v)) {
+                        if (play)
+                            r_state_word((int)vreg, v);
+                    }
+                    break;
                 }
             }
-        if (play)
-            r_draw(&m, nv, nvert);
-        (void)eop;                              /* (the next tag is the next packet: the GS reads them all) */
+        if (flg == 1)
+            i += (nloop * nreg + 1) / 2;
+        FLUSH();
     }
+#undef FLUSH
     return 1;
 }
 
 int dw2_native_draw(const u32 *qw, u32 n, u32 name, u32 size)
 {
-    if (!nv)
-        nv = dw2_big_alloc(CHUNK * sizeof(r_vertex));
-    if (!native_scan(qw, n, 0))
+    if (!gif_scan(qw, n, 0))
         return 0;
     r_object(name, size / 16);
-    native_scan(qw, n, 1);
+    gif_scan(qw, n, 1);
     return 1;
 }
 
@@ -237,20 +275,129 @@ void r_origin(float x, float y) { (void)x; (void)y; }
 
 int r_ready(void) { return 1; }
 
+/* ---------------------------------------------------------------- the game thread's draws
+
+   The game builds a frame's packets while the stream draws the frame before. Its draws are kept (a ring of the
+   commands they become) from r_record_begin, and r_record_mark puts a VIF MARK (0x8000 | the piece's number)
+   into the game's packet; when the stream reaches it, dw2_render_play sends that piece to the GS thread's queue,
+   in order with the packets around it. Only the thread that began recording records. */
+#include "dw2_host.h"
+#define REC_QW (1u << 21)                           /* 32 MB of commands */
+#define REC_PIECES 0x4000
+static u32 *rec;
+static u32 rec_head;                                /* quadwords written, ever (the ring's place: & (REC_QW - 1)) */
+static u32 rec_from;                                /* where the open piece starts */
+static void *rec_thread;
+static u32 rec_seq;
+static struct { u32 from, n, seq; } pieces[REC_PIECES];
+
+static int recording(void)
+{
+    return rec_thread && DW2_THREAD_BLOCK() == rec_thread;
+}
+
+static void put(const u32 *q, u32 n)
+{
+    if (recording()) {
+        u32 i;
+        for (i = 0; i < n; i++, rec_head++)
+            __builtin_memcpy(rec + (rec_head & (REC_QW - 1)) * 4, q + i * 4, 16);
+        return;
+    }
+    dw2_render_enqueue(q, n);
+}
+
+void r_record_begin(void)
+{
+    if (!rec)
+        rec = dw2_big_alloc(REC_QW * 16);
+    rec_from = rec_head;
+    rec_thread = DW2_THREAD_BLOCK();
+}
+
+void sceVif1PkCnt(void *packet, unsigned int flag);
+void sceVif1PkAlign(void *packet, unsigned int bit, unsigned int pos);
+void sceVif1PkAddCode(void *packet, unsigned int code);
+unsigned int *sceVif1PkTerminate(void *packet);
+
+void r_record_cancel(void)
+{
+    rec_head = rec_from;
+    rec_thread = 0;
+}
+
+/* A piece goes on while nothing else is added to the packet after its mark: the game's packets have room for
+   its own references, not for a mark in place of each. */
+static void *last_packet;
+static u32 *last_end;
+static u32 last_piece;
+
+void r_record_mark(void *vif1_packet)
+{
+    u32 k;
+    rec_thread = 0;
+    if (!rec || rec_head == rec_from)
+        return;
+    if (vif1_packet == last_packet && *(u32 **)vif1_packet == last_end &&
+        pieces[last_piece].from + pieces[last_piece].n == rec_from) {
+        pieces[last_piece].n = rec_head - pieces[last_piece].from;
+        __sync_synchronize();
+        return;
+    }
+    k = rec_seq++ & (REC_PIECES - 1);
+    pieces[k].from = rec_from;
+    pieces[k].n = rec_head - rec_from;
+    pieces[k].seq = rec_seq;
+    __sync_synchronize();
+    sceVif1PkCnt(vif1_packet, 0);
+    sceVif1PkAlign(vif1_packet, 2, 0);
+    sceVif1PkAddCode(vif1_packet, 0x07000000u | 0x8000u | k);
+    sceVif1PkTerminate(vif1_packet);
+    last_packet = vif1_packet;
+    last_end = *(u32 **)vif1_packet;
+    last_piece = k;
+}
+
+/* the stream reached a MARK of r_record_mark (port/src/native_model.c, dw2_native_mark) */
+void dw2_render_play(unsigned int imm)
+{
+    u32 k = imm & (REC_PIECES - 1), i, from = pieces[k].from, n = pieces[k].n;
+    if (!rec || rec_head - from > REC_QW)
+        return;                                     /* (written over since: lost) */
+    for (i = 0; i < n;) {
+        u32 at = (from + i) & (REC_QW - 1), c = n - i;
+        if (c > REC_QW - at)
+            c = REC_QW - at;
+        dw2_render_enqueue(rec + at * 4, c);
+        i += c;
+    }
+}
+
+/* a word of the drawing state that is no part of a material (the drawing area, its origin and clip, the
+   dither, a transfer's set-up): the packet period passes it to the GS thread as it is (Step 6 gives each a call
+   of its own) */
+void r_state_word(int reg, unsigned long long value)
+{
+    u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_WORD, (u32)reg, (u32)value, (u32)(value >> 32) };
+    put(q, 2);
+}
+
 void r_object(unsigned int id, unsigned int size)
 {
     u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_OBJECT, id, size, 0 };
-    dw2_render_enqueue(q, 2);
+    put(q, 2);
 }
 
-static u32 *cmd;
+static u32 *cmds[2];                                /* (the stream thread's, the recording thread's) */
 
 void r_draw(const r_material *m, const r_vertex *v, int n)
 {
     static const r_material none;
-    int at = 0;
-    if (!cmd)
-        cmd = dw2_big_alloc((1 + 1 + MQ + CHUNK * 2) * 16);
+    int at = 0, k = recording();
+    u32 *cmd;
+    if (!cmds[k])
+        cmds[k] = dw2_big_alloc((1 + 1 + MQ + CHUNK * 2) * 16);
+    cmd = cmds[k];
     while (at < n || (at == 0 && n == 0)) {
         int c = n - at < CHUNK ? n - at : CHUNK;
         u32 nq = 1 + (u32)MQ + (u32)c * 2;
@@ -259,9 +406,50 @@ void r_draw(const r_material *m, const r_vertex *v, int n)
         /* a long draw goes in pieces; the later ones leave the state, so a strip goes on where it was */
         __builtin_memcpy(cmd + 8, at ? &none : m, sizeof(r_material));
         __builtin_memcpy(cmd + 8 + MQ * 4, v + at, (unsigned int)c * sizeof(r_vertex));
-        dw2_render_enqueue(cmd, 1 + nq);
+        put(cmd, 1 + nq);
         at += c;
         if (!n)
             break;
     }
+}
+
+/* ---------------------------------------------------------------- the game's 2D packets
+
+   Most of the game's 2D is packets of its own (sprites, text, the HUD) that it hands to the frame's chain by
+   reference (sceVif1PkRef): drawing data for the drawing chip, behind VIF codes that only pass it on (DIRECT) or
+   wait (FLUSH, NOP). With DW2_NATIVE=2d such a packet is read into the renderer's draws when the game adds it to
+   the frame (port/src/render_pk.c), and plays where the reference would have been. 0: something else is in it
+   (it stays a reference). */
+static int direct_scan(const u32 *w, u32 qwc, int play)
+{
+    u32 k = 0, nw = qwc * 4;
+    while (k < nw) {
+        u32 code = w[k], cmd = code >> 24 & 0x7f, n;
+        switch (cmd) {
+        case 0x00: case 0x10: case 0x11: case 0x13:     /* NOP, FLUSHE, FLUSH, FLUSHA */
+            k++;
+            break;
+        case 0x50: case 0x51:                           /* DIRECT, DIRECTHL */
+            if ((k & 3) != 3)
+                return 0;
+            n = code & 0xffff;
+            if (!n) n = 0x10000;
+            if ((k + 1) / 4 + n > qwc || !gif_scan(w + k + 1, n, play))
+                return 0;
+            k += 1 + n * 4;
+            break;
+        default:
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int dw2_render_direct(const void *data, unsigned int qwc)
+{
+    if (!direct_scan((const u32 *)data, qwc, 0))
+        return 0;
+    r_object((u32)data, qwc);
+    direct_scan((const u32 *)data, qwc, 1);
+    return 1;
 }

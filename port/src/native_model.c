@@ -650,6 +650,11 @@ void dw2_native_mark(unsigned int imm)
     const nheader *h;
     static u32 ends[256];
     u32 r, at = 0;
+    if ((imm & 0xc000) == 0x8000) {             /* the game thread's draws (port/src/render.c) */
+        void dw2_render_play(unsigned int imm);
+        dw2_render_play(imm);
+        return;
+    }
     if ((imm & 0xc000) == 0x4000) {             /* the stage's cells (port/src/native_stage.c) */
         void dw2_native_cells_mark(unsigned int imm);
         dw2_native_cells_mark(imm);

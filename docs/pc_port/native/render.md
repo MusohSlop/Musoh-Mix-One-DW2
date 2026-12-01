@@ -38,3 +38,23 @@ for the drawing chip) into draws. That reader goes when those files write `r_ver
   between packet draws, at their depth.
 - The opening with movies: 6.2 million native packets drawn as draws, none left as packets. (Its frames cannot
   be compared by number: the opening keeps time with the clock, not the ticks.)
+
+## The game's 2D (Step 4)
+
+`DW2_NATIVE=2d`: the port's `sceVif1PkRef` (`port/src/render_pk.c`) reads a packet the game hands to the frame
+by reference, when it holds only drawing data behind VIF codes that pass it on (DIRECT) or wait (FLUSH, NOP),
+into the renderer's draws at once (`dw2_render_direct`), and puts a mark in the frame's packet where the
+reference would have been (`r_record_mark`; consecutive ones share a mark, since the game's packets have room
+for their own references only). The stream plays the recorded draws when it reaches the mark. The reader takes
+both of the layouts the game keeps its 2D in (a quadword a register, and a list of 64-bit registers) and passes
+the drawing-state words that are no part of a material on as they are (`r_state_word`: the drawing area, its
+origin and clip, the dither).
+
+2026-12-01, US, Linux build, lockstep, a Free Mode run with every native family and `2d`: 30 of 30 frames
+identical to the packet path, the same simulation. The census then shows, besides the renderer's draws, only the
+double-buffer set-up (`gDBuff`), the briefing's stage environment (`Brief_stgenv`) and the texture uploads
+(`LoadImageEnv` and two heap buffers). The opening adds the heap packets of its scenes, which carry pictures (image
+transfers), `g_gsDBuff` and `g_sprite`.
+
+The game's 2D still lays itself out as packets for the PS2's drawing chip, and the renderer reads that layout:
+that reading is what is left of criterion 1 (section 1 of the plan) for 2D.

@@ -74,6 +74,7 @@ static void run_handlers(int cause)
 int snprintf(char *s, __SIZE_TYPE__ n, const char *f, ...);
 int open(const char *path, int flags, ...);
 int write(int fd, const void *buf, unsigned int n);
+int close(int fd);
 extern unsigned char *gDData __attribute__((weak));
 extern int gGameMode __attribute__((weak));
 static void unit_probe(void)
@@ -382,6 +383,28 @@ static void digest(int waited)
         h = fnv(h, unit_group, 145 * 5344);
     h = fnv(h, &dw2_rand_next, 4);
     write(fd, line, (unsigned int)snprintf(line, sizeof line, "%u %08x\n", waited_ticks, h));
+    {   /* DW2_DIGESTDUMP=N: what tick N's hash was made of, to digest-N.bin beside the digest */
+        static int at = -2;
+        if (at == -2) {
+            const char *e = getenv("DW2_DIGESTDUMP");
+            at = e ? atoi(e) : -1;
+        }
+        if (at >= 0 && waited_ticks == (unsigned int)at) {
+            char name[32];
+            int d;
+            snprintf(name, sizeof name, "digest-%d.bin", at);
+            d = open(name, 0x241, 0644);
+            if (d >= 0) {
+                write(d, maindata, 0x3e00);
+                write(d, group_info, 0x9f60);
+                write(d, gPlayerData, 0x30);
+                if (unit_group)
+                    write(d, unit_group, 145 * 5344);
+                write(d, &dw2_rand_next, 4);
+                close(d);
+            }
+        }
+    }
 }
 
 static void vblank_tick(int sig)
