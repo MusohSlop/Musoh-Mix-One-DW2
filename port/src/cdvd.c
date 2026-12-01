@@ -248,6 +248,10 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, void *mode)
     disc_open();
     if (lsn >= disc_sectors || sectors > disc_sectors - lsn)
         return 0;
+    {
+        void dw2_lockstep_read(unsigned int sectors);
+        dw2_lockstep_read(sectors);
+    }
     if (!raw_sectors) {
         if (pread(disc_fd, buf, sectors * 2048, (long)lsn * 2048) != (long)(sectors * 2048))
             return 0;

@@ -1612,7 +1612,7 @@ static void reg_write(int r, u64 v)
    pixel, and what it leaves set is what the packet left. This goes with the GS model (native plan, Step 6). */
 #include "dw2_render.h"
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3, RC_PIXELS = 4 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3, RC_PIXELS = 4, RC_REF = 5 };
 u64 dw2_render_texture_word(int handle);   /* render.c */
 
 static void render_material(const r_material *m)
@@ -1649,6 +1649,7 @@ static void render_material(const r_material *m)
 
 static void render_cmd(const u32 *p, u32 nqw)
 {
+    census_src = 1;                          /* (DW2_GSCENSUS: the renderer's, not a packet) */
     if (p[0] == RC_PIXELS) {
         u32 i;
         for (i = 0; i < p[1] && 1 + i < nqw; i++)

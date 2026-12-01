@@ -80,10 +80,23 @@ void dw2_gs_source(unsigned int address, unsigned int qwc) { (void)address; (voi
 
 static unsigned int vif1_ref;              /* the data being delivered is a ref tag's */
 
+/* The renderer's places in the GIF channel (port/src/gslib.c): a quadword naming a recorded piece, at an address
+   of 0x40000000 and up that only this file knows */
+static unsigned int places[256][4] __attribute__((aligned(16)));
+static unsigned int places_next;
+unsigned int dw2_dma_place(unsigned int piece)
+{
+    unsigned int k = places_next++ & 255;
+    places[k][0] = 0; places[k][1] = 0; places[k][2] = 0x4457324au; places[k][3] = piece;
+    return 0x40000000u | k << 4;
+}
+
 static const void *addr(unsigned int a)
 {
     if (a & 0x80000000u)               /* SPR bit: scratchpad */
         return (const void *)(0x70000000u + (a & 0x3fffu));
+    if ((a & 0xf0000000u) == 0x40000000u)
+        return places[(a >> 4) & 255];
     return (const void *)(a & 0x01ffffffu);
 }
 
@@ -112,6 +125,14 @@ static void deliver(int ch, unsigned int madr, unsigned int qwc)
         marked = vif1_ref;
     }
     dw2_dma_qwords[ch] += qwc;
+    if (ch == 2 && qwc == 1) {                  /* the renderer's place in the GIF channel's chain (port/src/render.c) */
+        const unsigned int *w = (const unsigned int *)addr(madr);
+        if (w[0] == 0 && w[1] == 0 && w[2] == 0x4457324au) {
+            void dw2_render_play(unsigned int imm);
+            dw2_render_play(w[3]);
+            return;
+        }
+    }
     if (ch == 2) {
         dw2_gs_path = 3;
         dw2_gif_data(addr(madr), qwc);

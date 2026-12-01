@@ -36,3 +36,29 @@ void sceVif1PkRef(sceVif1Packet *pPacket, void *addr, u_int size, u_int opt1, u_
     *pPacket->pCurrent++ = opt1;
     *pPacket->pCurrent++ = opt2;
 }
+
+/* the GIF channel's chain (the frame's draw environment and its 2D on that path): the library's sceGifPkRef */
+typedef struct { u_int *pCurrent; void *pBase, *pDmaTag; void *pGifTag; } sceGifPacket;   /* (220_libgifpk.h) */
+u_int *sceGifPkTerminate(sceGifPacket *pPacket);
+int dw2_render_gif(const void *data, unsigned int qwc);
+void r_record_mark_gif(void *gif_packet);
+
+void sceGifPkRef(sceGifPacket *pPacket, void *addr, u_int size, u_int opt1, u_int opt2, u_int flag)
+{
+    static int on = -1;
+    if (on < 0)
+        on = dw2_native_on("2d");
+    if (on && size && !(flag & 0x80000000u)) {
+        r_record_begin();
+        if (dw2_render_gif(ref_data((u_int)addr), size)) {
+            r_record_mark_gif(pPacket);
+            return;
+        }
+        r_record_cancel();
+    }
+    sceGifPkTerminate(pPacket);
+    *pPacket->pCurrent++ = flag | 0x30000000 | size;
+    *pPacket->pCurrent++ = (u_int)addr & 0x9fffffff;
+    *pPacket->pCurrent++ = opt1;
+    *pPacket->pCurrent++ = opt2;
+}

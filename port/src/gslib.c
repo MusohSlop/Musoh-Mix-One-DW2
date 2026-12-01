@@ -32,11 +32,40 @@ static int wait_ch2(const char *who)
     return 0;
 }
 
+/* DW2_NATIVE=2d: what goes to the GS is read into the renderer's draws now (port/src/render.c), and the channel
+   carries a quadword that plays them in its place in the order of DMA starts */
+int dw2_native_on(const char *family);
+int dw2_render_gif(const void *data, unsigned int qwc);
+void r_record_begin(void);
+void r_record_cancel(void);
+unsigned int dw2_render_piece(void);
+unsigned int dw2_dma_place(unsigned int piece);
+static int as_renderer(const void *data, unsigned int qwc)
+{
+    static int on = -1;
+    if (on < 0)
+        on = dw2_native_on("2d");
+    if (!on)
+        return 0;
+    r_record_begin();
+    if (!dw2_render_gif(data, qwc)) {
+        r_record_cancel();
+        return 0;
+    }
+    D2_QWC = 1;
+    D2_MADR = dw2_dma_place(dw2_render_piece());
+    dw2_dma_order(D2);
+    D2_CHCR = 0x101;
+    return 1;
+}
+
 /* giftag: a GIF tag followed by the register data; NLOOP + 1 quadwords */
 int sceGsPutDrawEnv(const unsigned int *giftag)
 {
     if (wait_ch2("sceGsPutDrawEnv"))
         return -1;
+    if (as_renderer(giftag, (giftag[0] & 0x7fff) + 1))
+        return 0;
     D2_QWC = (giftag[0] & 0x7fff) + 1;
     D2_MADR = madr(giftag);
     dw2_dma_order(D2);
@@ -50,6 +79,19 @@ int sceGsExecLoadImage(const unsigned int *lp, const void *src)
 {
     if (wait_ch2("sceGsExecLoadImage"))
         return -1;
+    if (dw2_native_on("2d")) {                 /* (the set-up as state words, then the pixels) */
+        void r_state_pixels(const unsigned int *qw, unsigned int n);
+        r_record_begin();
+        if (dw2_render_gif(lp, 5)) {
+            r_state_pixels((const unsigned int *)src, lp[20] & 0x7fff);
+            D2_QWC = 1;
+            D2_MADR = dw2_dma_place(dw2_render_piece());
+            dw2_dma_order(D2);
+            D2_CHCR = 0x101;
+            return 0;
+        }
+        r_record_cancel();
+    }
     D2_QWC = 6;
     D2_MADR = madr(lp);
     dw2_dma_order(D2);

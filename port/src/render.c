@@ -10,10 +10,18 @@ typedef unsigned int u32;
 typedef unsigned long long u64;
 
 void dw2_render_enqueue(const void *qw, unsigned int count);    /* gs.c */
+void dw2_vif1_data(const void *data, unsigned int qwc, int unit);   /* vu.c */
+void dw2_gif_data(const void *qw, unsigned int count);              /* gs.c */
+int dw2_render_direct(const void *data, unsigned int qwc);
+int dw2_render_gif(const void *data, unsigned int qwc);
+void r_state_pixels(const unsigned int *qw, unsigned int n);
 void *dw2_big_alloc(unsigned int size);
+char *getenv(const char *name);
+int snprintf(char *out, unsigned int size, const char *format, ...);
+void dw2_log(const char *a, const char *b);
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3, RC_PIXELS = 4 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3, RC_PIXELS = 4, RC_REF = 5 };
 #define MQ ((sizeof(r_material) + 15) / 16)
 #define CHUNK 16384                                 /* vertices in one command */
 
@@ -340,7 +348,15 @@ static void *last_packet;
 static u32 *last_end;
 static u32 last_piece;
 
-void r_record_mark(void *vif1_packet)
+static void record_mark(void *vif1_packet, int gif);
+void r_record_mark(void *vif1_packet) { record_mark(vif1_packet, 0); }
+void r_record_mark_gif(void *gif_packet) { record_mark(gif_packet, 1); }
+
+void sceGifPkCnt(void *packet, unsigned int opt1, unsigned int opt2, unsigned int flag);
+unsigned int *sceGifPkTerminate(void *packet);
+#define PLAY_MARK 0x4457324au
+
+static void record_mark(void *vif1_packet, int gif)
 {
     u32 k;
     rec_thread = 0;
@@ -357,27 +373,82 @@ void r_record_mark(void *vif1_packet)
     pieces[k].n = rec_head - rec_from;
     pieces[k].seq = rec_seq;
     __sync_synchronize();
-    sceVif1PkCnt(vif1_packet, 0);
-    sceVif1PkAlign(vif1_packet, 2, 0);
-    sceVif1PkAddCode(vif1_packet, 0x07000000u | 0x8000u | k);
-    sceVif1PkTerminate(vif1_packet);
+    if (gif) {                                      /* (a quadword of its own, which dmac.c knows) */
+        u32 *p;
+        sceGifPkCnt(vif1_packet, 0, 0, 0);
+        p = *(u32 **)vif1_packet;
+        p[0] = 0; p[1] = 0; p[2] = PLAY_MARK; p[3] = k;
+        *(u32 **)vif1_packet = p + 4;
+        sceGifPkTerminate(vif1_packet);
+    } else {
+        sceVif1PkCnt(vif1_packet, 0);
+        sceVif1PkAlign(vif1_packet, 2, 0);
+        sceVif1PkAddCode(vif1_packet, 0x07000000u | 0x8000u | k);
+        sceVif1PkTerminate(vif1_packet);
+    }
     last_packet = vif1_packet;
     last_end = *(u32 **)vif1_packet;
     last_piece = k;
 }
 
 /* the stream reached a MARK of r_record_mark (port/src/native_model.c, dw2_native_mark) */
+static u32 data_hash(u32 id, u32 qwc)
+{
+    const u32 *w = (const u32 *)(id >= 0x70000000u ? id : id & 0x01ffffffu);
+    u32 h = 2166136261u, i;
+    for (i = 0; i < qwc * 4; i++)
+        h = (h ^ w[i]) * 16777619u;
+    return h;
+}
+
 void dw2_render_play(unsigned int imm)
 {
     u32 k = imm & (REC_PIECES - 1), i, from = pieces[k].from, n = pieces[k].n;
     if (!rec || rec_head - from > REC_QW)
         return;                                     /* (written over since: lost) */
-    for (i = 0; i < n;) {
-        u32 at = (from + i) & (REC_QW - 1), c = n - i;
-        if (c > REC_QW - at)
-            c = REC_QW - at;
-        dw2_render_enqueue(rec + at * 4, c);
-        i += c;
+    {   /* DW2_2DCHECK=1: the packets that changed between their reading (the game adding them) and now (the stream
+           reaching them, when the vector unit's DMA would have read them) */
+        static int on = -1;
+        if (on < 0)
+            on = getenv("DW2_2DCHECK") != 0;
+        if (on)
+            for (i = 0; i < n;) {
+                const u32 *c = rec + ((from + i) & (REC_QW - 1)) * 4, *p = rec + ((from + i + 1) & (REC_QW - 1)) * 4;
+                if (c[2] != RENDER_MARK)
+                    break;
+                if (p[0] == RC_OBJECT && p[3] && data_hash(p[1], p[2]) != p[3]) {
+                    static u32 told;
+                    if (told++ < 40) {
+                        char line[80];
+                        snprintf(line, sizeof line, "%08x (%u quadwords) changed after the game added it", p[1], p[2]);
+                        dw2_log("2d check: ", line);
+                    }
+                }
+                i += 1 + c[1];
+            }
+    }
+    for (i = 0; i < n;) {                           /* each command: the references read now, the rest as they are */
+        const u32 *c = rec + ((from + i) & (REC_QW - 1)) * 4, *p = rec + ((from + i + 1) & (REC_QW - 1)) * 4;
+        u32 len = 1 + c[1], j;
+        if (c[2] != RENDER_MARK)
+            break;
+        if (p[0] == RC_REF) {
+            const void *d = (const void *)p[2];
+            if (p[1] == 0 && !dw2_render_direct(d, p[3]))
+                dw2_vif1_data(d, p[3], 0);
+            else if (p[1] == 1 && !dw2_render_gif(d, p[3]))
+                dw2_gif_data(d, p[3]);
+            else if (p[1] == 2)
+                r_state_pixels((const unsigned int *)d, p[3]);
+        } else if (((from + i) & (REC_QW - 1)) + len <= REC_QW) {
+            dw2_render_enqueue(c, len);
+        } else {
+            static u32 tmp[(1 + 1 + MQ + CHUNK * 2) * 4];
+            for (j = 0; j < len; j++)
+                __builtin_memcpy(tmp + j * 4, rec + ((from + i + j) & (REC_QW - 1)) * 4, 16);
+            dw2_render_enqueue(tmp, len);
+        }
+        i += len;
     }
 }
 
@@ -392,10 +463,15 @@ void r_state_word(int reg, unsigned long long value)
 
 /* the pixels of a transfer the state words set up (r_state_word), n quadwords: the packet period's textures (Step 5
    makes them r_texture_create) */
+static void record_ref(u32 kind, const void *data, u32 qwc);
 void r_state_pixels(const unsigned int *qw, unsigned int n)
 {
     static u32 *buf[2];
     int k = recording();
+    if (k) {                                        /* (read when the stream reaches it) */
+        record_ref(2, qw, n);
+        return;
+    }
     while (n) {
         u32 c = n < 4096 ? n : 4096;
         if (!buf[k])
@@ -412,6 +488,8 @@ void r_state_pixels(const unsigned int *qw, unsigned int n)
 void r_object(unsigned int id, unsigned int size)
 {
     u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_OBJECT, id, size, 0 };
+    if (recording() && getenv("DW2_2DCHECK"))
+        q[7] = data_hash(id, size);
     put(q, 2);
 }
 
@@ -472,11 +550,52 @@ static int direct_scan(const u32 *w, u32 qwc, int play)
     return 1;
 }
 
+static void record_ref(u32 kind, const void *data, u32 qwc)
+{
+    u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_REF, kind, (u32)data, qwc };
+    put(q, 2);
+}
+
+/* Recording, a reference is kept as one, and the packet read when the stream reaches it (dw2_render_play), as the
+   DMA would have read it then: the game writes some packets again after adding them (a register packet it adds
+   twice in a frame with two values goes to the GS with the last, both times). */
 int dw2_render_direct(const void *data, unsigned int qwc)
 {
     if (!direct_scan((const u32 *)data, qwc, 0))
         return 0;
+    if (recording()) {
+        record_ref(0, data, qwc);
+        return 1;
+    }
     r_object((u32)data, qwc);
     direct_scan((const u32 *)data, qwc, 1);
+    return 1;
+}
+
+/* the recording so far as a piece of its own, played when the stream reaches the quadword the caller puts in its
+   place (port/src/gslib.c): its number */
+unsigned int dw2_render_piece(void)
+{
+    u32 k = rec_seq++ & (REC_PIECES - 1);
+    rec_thread = 0;
+    pieces[k].from = rec_from;
+    pieces[k].n = rec_head - rec_from;
+    pieces[k].seq = rec_seq;
+    last_packet = 0;
+    __sync_synchronize();
+    return k;
+}
+
+/* the same for a packet the game hands to the GIF channel's chain (sceGifPkRef): drawing data only */
+int dw2_render_gif(const void *data, unsigned int qwc)
+{
+    if (!gif_scan((const u32 *)data, qwc, 0))
+        return 0;
+    if (recording()) {
+        record_ref(1, data, qwc);
+        return 1;
+    }
+    r_object((u32)data, qwc);
+    gif_scan((const u32 *)data, qwc, 1);
     return 1;
 }

@@ -314,6 +314,7 @@ static void *gs_clock(void *arg)
    until the handler has run, or a fifth of a millisecond, and the loop looks again. The vertical blank reaches a
    sleeping game thread at once (the tick is a signal, and a sleep ends when one arrives). */
 static volatile int game_waits;         /* the game's thread waits for a vertical blank (DW2_LOCKSTEP) */
+static volatile int load_waits;         /* a disc read waits for one (dw2_lockstep_read) */
 void dw2_pc_idle(void)
 {
     struct dw2_timespec nap = { 0, 200000 };
@@ -347,7 +348,7 @@ static int lockstep_hold(void)
         lockstep = getenv("DW2_LOCKSTEP") != 0;
     if (!lockstep)
         return 0;
-    if (!game_waits && last && t - last < 250000)
+    if (!game_waits && !load_waits && last && t - last < 1000000)
         return 1;
     last = t;
     return 0;
@@ -425,6 +426,7 @@ static void vblank_tick(int sig)
     {
         int waited = game_waits;
         game_waits = 0;
+        load_waits = 0;
         waited_ticks += (unsigned int)waited;
         digest(waited);
     }
@@ -758,4 +760,26 @@ void SetGsCrt(short interlace, short mode, short field)
     gs_crt_mode[0] = interlace;
     gs_crt_mode[1] = mode;
     gs_crt_mode[2] = field;
+}
+
+/* DW2_LOCKSTEP: a disc read takes a vertical blank for every 24 sectors (cdvd.c, sceCdRead), as a read takes time
+   on the PS2. A loading screen then sees as many blanks however fast the PC reads, and a run repeats through it;
+   the blanks that loops get without waiting (lockstep_hold) come after a second now, not a quarter. */
+void dw2_lockstep_read(unsigned int sectors)
+{
+    static unsigned int acc;
+    if (lockstep < 0)
+        lockstep = getenv("DW2_LOCKSTEP") != 0;
+    if (lockstep <= 0 || in_tick)
+        return;
+    acc += sectors;
+    while (acc >= 24) {
+        struct dw2_timespec nap = { 0, 200000 };
+        long long t0 = now_us();
+        acc -= 24;
+        load_waits = 1;
+        while (load_waits && now_us() - t0 < 2000000)
+            nanosleep(&nap, 0);
+        load_waits = 0;
+    }
 }

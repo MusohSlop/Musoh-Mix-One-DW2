@@ -2185,6 +2185,33 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
             list[k] = e[k];
         read = 1;
     }
+    {   /* DW2_TICKSHOTS=T,...: the first frame finished at or after each tick T of the lockstep clock (platform.c,
+           dw2_script_clock), named by T: two runs whose frames are counted differently still show the same moments */
+        static unsigned int ticks[256], nticks, next, tread;
+        unsigned int dw2_script_clock(void);
+        if (!tread) {
+            const char *e = getenv("DW2_TICKSHOTS"), *q = e;
+            while (q && *q && nticks < 256) {
+                unsigned int v = 0;
+                while (*q >= '0' && *q <= '9')
+                    v = v * 10 + (unsigned int)(*q++ - '0');
+                ticks[nticks++] = v;
+                while (*q && (*q < '0' || *q > '9'))
+                    q++;
+            }
+            tread = 1;
+        }
+        if (nticks) {
+            unsigned int t = dw2_script_clock();
+            if (next >= nticks || t < ticks[next])
+                return;
+            n = ticks[next++];
+            while (next < nticks && ticks[next] <= t)
+                next++;
+            p = "";
+            goto save;
+        }
+    }
     if (!list[0])                           /* no frames asked for: nothing saved */
         return;
     for (p = list; *p;) {
@@ -2198,6 +2225,7 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
         if (!*p)
             return;
     }
+save:
     if (!p || w <= 0 || h <= 0 || w * h > 1024 * 1024)
         return;
     {
