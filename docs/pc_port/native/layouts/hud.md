@@ -14,7 +14,7 @@ starts with a VIF quadword (`GSPRM_InitVif1Code(p, qwc)`: FLUSH, NOP, NOP, DIREC
 | Packet | Size | Layout (offsets in the packet) | Drawing intent |
 | --- | --- | --- | --- |
 | `GsprmEnv` (head of every packet) | 0x90 | 0x00 GIF tag (7 A+D); 0x10 TEX1_2 (filter: `GSPRM_TEX1(1, f, f)`, f = `GsprmTexInfo.filter`); 0x20 CLAMP_2 (REGION_CLAMP to the cell: `GSPRM_CLAMP(2,2,u0,u1-1,v0,v1-1)`); 0x30 ALPHA_2 (0x8000000000: A=B=D=Cs, so the source replaces the picture, FIX 0x80; some slots 0x8000000044: (Cs-Cd)*As+Cd, the usual alpha blend); 0x40 PABE 0; 0x50 TEXA (TA0 0, TA1 0x80); 0x60 TEST_2 (0x5000f: alpha NOTEQUAL 0, depth GEQUAL); 0x70 DTHE 0 (no dither); 0x80 the primitive's GIF tag (`SPTEX_TAG`, `GT_TAG`, `GR_TAG`, `TL_TAG` + 1 loop) | "opaque (or alpha-blended where ALPHA is 0x44), skip texels of alpha 0, no dither" |
-| `GsprmSprtPacket` | 0xc8 (+8 pad = 0xd0, a quadword multiple, in every array of them) | 0x90 TEX0_2; 0x98 PRIM (SPRITE, textured, ABE on); 0xa0 RGBAQ (Q = 1.0; colour 0x80 = 1.0); 0xa8 UV 0 (u, v in 1/16 texel); 0xb0 XYZ2 0 (x, y in 1/16 pixel, z u32); 0xb8 UV 1; 0xc0 XYZ2 1 | "a textured rectangle from (x0,y0) to (x1,y1) showing texels (u0,v0)-(u1,v1) of `tex0`, tinted `rgbaq`" |
+| `GsprmSprtPacket` | 0xc8 (+8 pad = 0xd0, a quadword multiple, in every array of them) | 0x90 TEX0_2; 0x98 PRIM (SPRITE, textured, ABE on); 0xa0 RGBAQ (colour 0x80 = 1.0; the Q word is the integer 1, unused with UV coordinates); 0xa8 UV 0 (u, v in 1/16 texel); 0xb0 XYZ2 0 (x, y in 1/16 pixel, z u32); 0xb8 UV 1; 0xc0 XYZ2 1 | "a textured rectangle from (x0,y0) to (x1,y1) showing texels (u0,v0)-(u1,v1) of `tex0`, tinted `rgbaq`" |
 | `GsprmTilePacket` | 0xb0 | 0x90 PRIM (SPRITE, untextured); 0x98 RGBAQ; 0xa0 XYZ2 0, 0xa8 XYZ2 1 | "a filled rectangle" |
 | `GsprmGourPacket` | 0xd8 (+8) | 0x90 PRIM (TRISTRIP, Gouraud); 0x98 + 16 i: RGBAQ, XYZ2 of vertex i (i = 0..3: top left, top right, bottom left, bottom right) | "a quad with a colour per corner" |
 | `GsprmGourTexPacket` | 0x100 | 0x90 TEX0; 0x98 PRIM (TRISTRIP, textured, Gouraud); 0xa0 + 24 i: RGBAQ, UV, XYZ2 of vertex i | "a textured quad with a colour per corner" |
@@ -33,7 +33,7 @@ Conventions every builder keeps:
   swapped in: `(sprt_tex0 & 0xfff8001fffffffff) | ((gulClutData[80 + n].adr >> 6) << 37)`; `n` is the
   `GsprmTexInfo.clut` of the slot, or a value chosen at run time (kingdom, health level, character). See
   [texture_upload.md](texture_upload.md).
-- **Colour.** RGBAQ `0x1_AA_808080` (Q 1.0, neutral tint, alpha AA, 0x80 = opaque in the GS's scale).
+- **Colour.** RGBAQ `0x1_AA_808080` (Q word 1, unused; neutral tint, alpha AA, 0x80 = opaque in the GS's scale).
 
 ## Draw order in a battle frame
 
@@ -160,7 +160,7 @@ anchor right.
 - Packet shapes: `include/069_setprim.h`, `include/071_gagedisp.h` and each unit's own struct; raw offsets
   (`GdMrPkt` halfword indexes, `gage + 0xb0/0xd0`, `SMStgPkt + 352`, `DMesPktFont + 176 + i*208`) resolved against
   those shapes: each lands on an XYZ2 x or an RGBAQ, which is what the code writes there (a position or a colour
-  with Q = 1.0).
+  with the Q word 1).
 - Slot meanings of the player gauge: from `GDISP_InitPlayer` (which slot gets the kingdom palette, the portrait,
   the blended alpha) and `GDISP_DrawPlayer` (which variable moves which slot). Spot-checked in the running game
   (slot 4, the life bar: TEX0's palette, UV and XYZ against `GdPlLifeLenNow` and `GdPlTexInfo`): [index.md](index.md).
