@@ -162,5 +162,5 @@ anchor right.
   those shapes: each lands on an XYZ2 x or an RGBAQ, which is what the code writes there (a position or a colour
   with Q = 1.0).
 - Slot meanings of the player gauge: from `GDISP_InitPlayer` (which slot gets the kingdom palette, the portrait,
-  the additive blend) and `GDISP_DrawPlayer` (which variable moves which slot). Spot-check in the running game:
-  see the Log of the lane brief (the census and a frame by tick in a Free Mode battle).
+  the blended alpha) and `GDISP_DrawPlayer` (which variable moves which slot). Spot-checked in the running game
+  (slot 4, the life bar: TEX0's palette, UV and XYZ against `GdPlLifeLenNow` and `GdPlTexInfo`): [index.md](index.md).

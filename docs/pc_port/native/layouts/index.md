@@ -68,7 +68,19 @@ particles 345,984; `CLocus` trails 183,759; `CEffect2D` sprites about 84,000; th
 
 ### The heap's share
 
-HEAPSPLIT
+The `heap` row of run 2 split by 4 KB page and by the vertical blank each page first appeared at, and matched to
+the work areas' pointers read from the running game at those times (`tools/pc_port/mem_peek.py`, see the
+spot-checks below):
+
+| Pages (US Free Mode run) | Kicks | First seen | Work area | Builder |
+| --- | ---: | --- | --- | --- |
+| 0x06d7000-0x06db000 | ~505,000 | vblank ~2,900 | `brbuf` = 0x6d7ab0 at tick 2,950 | the briefing (`Bri_draw`) |
+| 0x1e3f000-0x1e42000 | ~298,000 | ~6,290 | `brbuf` = 0x1e3f420 at tick 6,300 (allocated again for the loading screen) | `Bri_main`'s loading screen |
+| 0x1bd8000-0x1bf9000, 0x1c12000 | ~400,000 | ~6,090-8,140 | the unit slots (`gDData` = 0x1bd7400 at tick 6,300, 0x21e0 a slot) | `DrawLocus` (weapon trails, inside each slot's `MdlSide`) |
+| 0x106e000-0x1074000 | ~238,000 | ~1,290-1,930 | `ssel_buff` = 0x106eb70, `csel_buff` = 0x1071a60 at ticks 1,300-1,950 | `draw_stagesel`, `draw_charsel` |
+| 0x0621000-0x0622000 | ~67,000 | ~1,930 | the effect objects (`TopOfEffectObj` = 0x621250 at tick 1,950, 0x6214c0 in battle) | `draw_sheet` and the effect lists |
+
+(Vertical blanks and lockstep ticks are close but not equal; the matches are by address.)
 
 ## Families and their notes
 
@@ -115,4 +127,27 @@ HEAPSPLIT
 
 ## Spot-checks against the running game
 
-SPOTCHECK
+`tools/pc_port/mem_peek.py` stops the running Linux build (SIGSTOP) when its digest reaches a tick, reads symbols
+from `/proc/PID/mem` (addresses from `nm`; `@` follows a pointer), and lets it go on; nothing is written. The run:
+the US Free Mode script, ticks 1,300, 1,950, 2,950, 6,300, 7,000, 7,001, 9,000, 11,000, 12,500 (output kept on the
+guest only, `/tmp/native-layouts/peek1.txt`; game memory, not committed). What it confirmed:
+
+- **HUD life bar** ([hud.md](hud.md), slot 4 of `GdPlPkt`): at tick 6,300 (battle, life 250 of 250) both frame
+  copies hold TEX0 with CBP = 0x8f3 = `gulClutData[99].adr` (0x23cc0) >> 6, i.e. palette 80 + 19, the ">= 60%"
+  colour; PRIM 0x356 (SPRITE, textured, blended, UV, context 2); RGBAQ 0x80808080 Q-word 1; UV0 (448, 184) = the
+  slot's `GsprmTexInfo` u, v; XYZ0 (1792, 2139) = (`gScreenX` 1728 + x 64, 1940 + 398 / 2); UV1 u = 448 + 250 and
+  XYZ1 x = 1728 + 64 + 250: the bar's right edge and texel edge move with `GdPlLifeLenNow`, as the note says.
+- **Text printer's environment** ([kanji_text.md](kanji_text.md)): `kc + 0xbe0` (US) holds VIF FLUSH / DIRECT 9 and
+  8 A+D writes: TEST_2 0x5000d, DTHE 1, TEX1_2 0x61, ALPHA_2 0x8000000044, PABE 0, TEXA 0x8000008080, FBA_2 0,
+  CLAMP_2 5; `kc + 0` (the seats' environment) the same eight.
+- **Patched after queueing** ([effects_2d.md](effects_2d.md)): `EndOfPacket`'s DIMX data equals `gDither` of the
+  frame being built at every tick read (0x60717160... while frame 1 is built, 0x24353524... while frame 0 is):
+  one packet, rewritten every frame. `RetDimxReg` keeps the last value `draw_sheet` gave it.
+- **Unit slot** ([unit_slot.md](unit_slot.md)): slot 0 of `gDData` has bone count 0x2a at +0x22, active 1 at +0x26
+  in battle, and the +0x2c counter at 0xc6 (198) at ticks 6,300-7,001 (the stage-title wait: it does not advance)
+  and 0x708 (1800, `MDL_FRAME_MAX`) at tick 9,000: saturating as read from `draw_model_vu1`.
+- **Heap work areas**: the pointers in the table above.
+
+Not spot-checked (only read off the code): the briefing, menus and opening layouts (their packets' raw offsets all
+land on fields whose meaning the code itself states: an RGBAQ written with a colour, an XYZ2 with a position), and
+the slot meanings of the HUD builders other than the player gauge.

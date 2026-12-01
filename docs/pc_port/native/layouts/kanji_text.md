@@ -52,8 +52,12 @@ was **last written in**, which can be the other frame's.
 TEX0 of a letter: the font page `gulTexData[2]` (4-bit, 1024 or 512 wide, TCC 1, TFX 0 (modulate)), CBP from
 `gulClutData[280 + main_color]` (the text colours are palettes, `KPutsTexPalInit` loads them: `knjpal.clt` / a
 sector of the disc). PRIM 0x31c (bits: type 4 TRISTRIP, IIP, TME, FST, CTXT; ABE and FGE off): "a textured, Gouraud-coloured strip of
-two triangles in context 2 with UV (texel) coordinates, not blended" as far as PRIM says (the eight writes of `sprite_env` come from `KPutsInitSub`, which is not in C
-yet; they are read from the running game below).
+two triangles in context 2 with UV (texel) coordinates, not blended". The eight writes of `sprite_env` (and of `seat_env`, the same) come from
+`KPutsInitSub`, which is not in C yet; read from the running game (US, `kc + 0xbe0`, [index.md](index.md)): TEST_2
+0x5000d (alpha GREATER 0, depth GEQUAL), DTHE 1, TEX1_2 0x61 (bilinear), ALPHA_2 0x8000000044 (the usual blend), PABE
+0, TEXA 0x8000008080 (TA0 0x80, AEM 1, TA1 0x80), FBA_2 0, CLAMP_2 5 (clamp). The blend equation is set, but the
+letters' PRIM has ABE off, so they are drawn opaque with their alpha-0 texels skipped; the seats' bands carry
+their own PRIM.
 
 ## Packets referenced after they are rewritten (important for Step 6 and the packet period)
 
@@ -84,5 +88,5 @@ store, since only the packet store's size differs between releases at the front.
   and 0x12d40 (JP) / `KC_WIN`: the three environment packets.
 - The mosaic: CLAMP_2 = register 9; data `(mask << 4) | (mask << 24) | 15`: WMS = WMT = 3 (REGION_REPEAT), MINU =
   MINV = mask: the GS manual's UMSK/VMSK.
-- In the running game: the text of a Free Mode battle's start goes through `KPutsVifTrans` every frame (census,
-  [index.md](index.md)).
+- In the running game: `kc` is the largest 2D source of the Free Mode run (6.7 million kicks, [index.md](index.md));
+  the environment packet's eight writes read from memory with `tools/pc_port/mem_peek.py` (above).
