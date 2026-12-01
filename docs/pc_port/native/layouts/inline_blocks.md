@@ -15,7 +15,9 @@ GEQUAL) and TEXA = `0x8000008080` (TA0 0x80, AEM 1, TA1 0x80); then for each of 
 the view (`bInViewVolume`), a DIRECT block with ALPHA_2 = 136 (0x88: Cs x As, no destination: the model's own
 alpha darkens it) or 68 (0x44: normal blend) while the item fades in (`timer < ITEM_FADE`, scale = timer x 128 /
 ITEM_FADE), then `draw_model2(packet, pgItemModelData, kind, item, scale)` (a stage-format model, drawn by the
-native stage programs). Intent: "item models at their places, fading in when dropped".
+native stage programs). `disp_item_shadow` (legacy C166), called first, draws each item's shadow from the
+`ItemShadow` packets inside `gItemBuf` (+0x70 of each 0x3e0-byte `ItemBuf`: matrix 0x00, pos 0x40 (w = scale), roty
+0x50, vy 0x54, ground 0x58, timer 0x5c, active 0x60, holder 0x64): the census counts those kicks under `gItemBuf`. Intent: "item models at their places, fading in when dropped".
 
 ## `DrawArrow`: arrows in flight
 
