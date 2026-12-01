@@ -2185,6 +2185,8 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
             list[k] = e[k];
         read = 1;
     }
+    if (!list[0])                           /* no frames asked for: nothing saved */
+        return;
     for (p = list; *p;) {
         want = 0;
         while (*p >= '0' && *p <= '9')
