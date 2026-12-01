@@ -1,4 +1,5 @@
 /* Draft imported from legacy dw2-worktrees/slot-C/src/slot_C155.c (wave 2, n5c). */
+#include "ee_float.h"
 typedef struct Camera155 {char pad0[0x28];float roll;char pad2c[4];float position[4],target[4];char gap50[0x44];float fov;} Camera155;
 typedef struct Manager155 {char pad[0x6f4];int wide;} Manager155;
 extern Manager155*g_EventGetManagerPtr(void);
@@ -13,7 +14,7 @@ void playback_camera(const unsigned char *data,Camera155*view,float frame){
   data+=4;values=(const float*)data;
   if(stride==1){end=length;coefficient[0]=0;coefficient[1]=0;coefficient[2]=0;coefficient[3]=values[0];}
   else{
-   for(index=0;values[index]<=frame;index+=stride);
+   for(index=0;EE_NUMBER(values[index])<=frame;index+=stride);  /* (PC: a key the EE reads as its largest number: ee_float.h) */
    if(index)start=*(values+index-stride);
    {float d=values[index+4],a=values[index+1],b=values[index+2],c=values[index+3];coefficient[0]=a;coefficient[1]=b;coefficient[2]=c;coefficient[3]=d;}end=values[index];
   }
