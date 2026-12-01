@@ -57,6 +57,15 @@ Free Mode), `KComPkt`, `IMES_InfoPkt`, `SMES_*`, `DMES` (no demo), the stage-cle
 directly ([inline_blocks.md](inline_blocks.md)) are counted under the frame packets' addresses (0x120000,
 0x190000: `heap`) or as the renderer's, not by name.
 
+### The opening
+
+With every family on (run 1 in the opening: 240 s, 3,601 steps, the whole attract opening), the opening's display
+lists are **the only packets left anywhere**: sent by `RunOpening`, 658,743 kicks and 383,334 image transfers
+(`WriteFrameBufferImmediate`: 10 transfers), next to 82.8 million renderer kicks. By kind: `CEffect3D` planes and
+particles 345,984; `CLocus` trails 183,759; `CEffect2D` sprites about 84,000; the stage render's fans 44,740;
+`CTexture::WriteFrameBuffer` 383,334 transfers (every texture of a scene re-sent each step). Details:
+[opening.md](opening.md), [feffect2d.md](feffect2d.md).
+
 ### The heap's share
 
 HEAPSPLIT
