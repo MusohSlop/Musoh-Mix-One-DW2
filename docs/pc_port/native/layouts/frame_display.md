@@ -14,7 +14,7 @@ frame; the feedback blur (`SetFeedBack`) blends the previous shown picture into 
 
 Reached only through `gpDBuffPtr` (`set_main_graph`: `&gDBuff | 0x20000000`, the uncached view; under the PC the
 same memory). The SDK's `sceGsDBuffDc` (`include/194_graphdev.h`), filled by `sceGsSetDefDBuffDc` from
-`set_main_graph` / `SetGraphicMode` (frame PSMCT16, 640 x 224 or 256 per field, depth test GEQUAL, depth
+`set_main_graph` / `SetGraphicMode` (frame PSMCT16, 640 x `gResV` (216 in US/JP, 256 in EU) per field, depth test GEQUAL, depth
 PSMZ16 (50), clear on) and then patched by raw offset in several places:
 
 | Offset | Field | Type | Meaning | Written by | Read by |
