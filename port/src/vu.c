@@ -110,6 +110,8 @@ void dw2_vu1_vf_get(int r, unsigned int out[4])
 }
 static u32 vu1_vi[32];
 unsigned int dw2_vu1_i(void) { return vu1_vi[21]; }             /* the I register */
+unsigned int dw2_vu1_clip(void) { return vu1_vi[18]; }          /* the clip flags */
+void dw2_vu1_clip_set(unsigned int c) { vu1_vi[18] = c & 0xffffffu; }
 unsigned int dw2_vu1_pc(void);                                  /* where an MSCNT goes on (below) */
 static vu VU1 = { vu1_vf, &vu1_acc, vu1_vi, vu1_mem, 16384, vu1_micro, 16384, 1, 0, 0, 0, 0, 0 };
 static vu VU0;

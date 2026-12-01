@@ -3,7 +3,13 @@ typedef struct {unsigned int p;unsigned int flags;} Entry;
 typedef struct {int count;Entry entries[1];} Model;
 extern void*sceVif1PkReserve(void*,int);
 extern void init_env_packet(void*,void*,int,int),sceVif1PkRef(void*,void*,int,int,int,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* the blocks drawn without the vector unit (port/src/native_stage.c) */
+extern int dw2_native_brief(void*,const void*,unsigned int);
+static __inline__ void refs(int count,Ref*p,void*packet){int i;for(i=0;i<count;i++){int n=p->count;if(!dw2_native_brief(packet,p+1,n))sceVif1PkRef(packet,p+1,n,0,0,0);p=p+n+1;}}
+#else
 static __inline__ void refs(int count,Ref*p,void*packet){int i;for(i=0;i<count;i++){int n=p->count;sceVif1PkRef(packet,p+1,n,0,0,0);p=p+n+1;}}
+#endif
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union{u128 q;unsigned int w[4];}Quad;
 extern char gVif1Packet[64],Brief_stgenv[96];extern Model*Stg_brief_objp;extern void sceVu0CopyMatrix(void*,void*);
