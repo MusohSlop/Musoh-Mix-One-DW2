@@ -110,7 +110,8 @@ void SetView(void)
        projection. The clip volume and the camera volume, which decide what is drawn at all, are as wide. */
     {
         extern int dw2_pc_wide(void);
-        w = (proj / w) * 640.0f / (640.0f + 2.0f * (float)dw2_pc_wide());
+        w = (proj / w) * (640.0f / (640.0f + 2.0f * (float)dw2_pc_wide()));   /* (no overflow when proj is the
+                                                                                 largest value; proj / w at 4:3) */
     }
 #else
     w = (proj / w);
