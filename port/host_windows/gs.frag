@@ -106,9 +106,16 @@ void main()
             t = texel(ivec2(floor(uv + 1.0 / 256.0)));
         }
         if ((f & F_GRAY) != 0) {
-            float d = float(pc.aref);
-            t.r = t.r < t.g ? min(t.r + d, t.g) : max(t.r - d, t.g);
-            t.b = t.b < t.g ? min(t.b + d, t.g) : max(t.b - d, t.g);
+            /* the game's own loop (CGrayOut::GrayOut) on the bytes, aref's low byte times with the step in its
+               second byte: red and blue go toward green while they differ, overshoot and wrap */
+            int n = pc.aref & 255, s = (pc.aref >> 8) & 255;
+            int r = int(floor(t.r + 0.5)), g = int(floor(t.g + 0.5)), b = int(floor(t.b + 0.5));
+            for (int i = 0; i < n; i++) {
+                if (r != g) r = (r < g ? r + s : r - s) & 255;
+                if (b != g) b = (b < g ? b + s : b - s) & 255;
+            }
+            t.r = float(r);
+            t.b = float(b);
         }
         int tfx = (f >> 2) & 3;
         bool tcc = (f & F_TCC) != 0;

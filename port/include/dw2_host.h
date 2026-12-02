@@ -33,8 +33,9 @@ enum { DW2_GPU_TME = 1, DW2_GPU_FST = 2, DW2_GPU_TFX_SHIFT = 2, DW2_GPU_TCC = 16
        DW2_GPU_FAILED = 1 << 15,    /* draw the pixels that fail the alpha test instead of those that pass */
        DW2_GPU_FBA = 1 << 17, DW2_GPU_A16 = 1 << 18 /* the buffer keeps one alpha bit */,
        DW2_GPU_WIDE = 1 << 28 /* (version 5) in a wide picture: a scissor at the target's edge is the picture's edge */,
-       /* (version 10) the texel's red and blue go `aref` steps of 1/255 toward its green and stop there: the
-          opening's picture that turns grey (CGrayOut does it to a copy in main memory, two steps a frame) */
+       /* (version 10) the texel's red and blue go toward its green as the game's loop moves them (CGrayOut::GrayOut,
+          the opening's picture that turns grey): `aref`'s low byte times, by the step in its second byte, on the
+          bytes (they overshoot and wrap) */
        DW2_GPU_GRAY = 1 << 29 };
 
 typedef struct dw2_gpu_draw {

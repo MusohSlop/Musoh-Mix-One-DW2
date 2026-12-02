@@ -851,7 +851,7 @@ static void gpu_xfer(void)
         /* CGrayOut::GrayOut loads the picture, two colour steps greyer each time, in two pieces: the first is the
            step. The renderer draws its own copy as much greyer and shows it; the buffer is the one on show. */
         if (dy == 0) {
-            g_gray(1, (u32)(++g_gray_steps * 2), dbp);
+            g_gray(1, (u32)(++g_gray_steps & 255) | (u32)(DW2_PAL ? 3 : 2) << 8, dbp);   /* (GrayOut's GRAY_STEP) */
             note_shown();
             frame_out(-1, 0);
             presented_at = dw2_now_us();
@@ -2123,7 +2123,7 @@ static void g_gray(u32 op, u32 level, u32 base)
         bs.target = ti; bs.ztarget = -1; bs.texture = g_gray_tex;
         bs.flags = DW2_GPU_TME | DW2_GPU_FST | 1u << DW2_GPU_TFX_SHIFT | DW2_GPU_TCC | DW2_GPU_GRAY |
                    1u << DW2_GPU_WMS_SHIFT | 1u << DW2_GPU_WMT_SHIFT;
-        bs.aref = (int)(level > 255 ? 255 : level);
+        bs.aref = (int)level;
         bs.wmask = 15;
         bs.sc[0] = 0; bs.sc[1] = 0; bs.sc[2] = gt[ti].w - 1; bs.sc[3] = gt[ti].h - 1;
         bs.tw = 1024; bs.th = 256;
