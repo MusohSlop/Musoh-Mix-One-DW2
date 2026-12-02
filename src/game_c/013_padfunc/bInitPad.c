@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 /* Draft imported from legacy dw2-worktrees/slot-E/src/slot_E249.c (wave 2, n5c). */
 typedef unsigned int u32;
 
@@ -136,7 +139,11 @@ int bInitPad(u32 repeat1, u32 repeat2)
     g_ui32PadVTimer = 0;
     retry = 0;
     while (scePadInit(0) != 1 && retry < 60) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_vsync();
+#else
         sceGsSyncV(0);
+#endif
         retry++;
     }
     if (retry >= 60)
@@ -151,7 +158,11 @@ int bInitPad(u32 repeat1, u32 repeat2)
     for (i = 0; i < 2; i++) {
         retry = 0;
         while (scePadPortOpen(i, 0, g_aPadWorkData[i].padArea) != 1 && retry < 60) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            r_vsync();
+#else
             sceGsSyncV(0);
+#endif
             retry++;
         }
         if (retry >= 60)

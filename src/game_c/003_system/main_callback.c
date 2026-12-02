@@ -8,8 +8,8 @@
 #include "003_system.h"
 #include "ee_macros.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"
 #include "dw2_draw2d.h"
-extern void r_send(int chan, const void *tag);   /* (render.c: the frame's list to the render thread) */
 #endif
 typedef struct GifPacket { u32 word[4]; } GifPacket;
 typedef struct Vif1Packet { void *base; unsigned short *current; u32 rest[6]; } Vif1Packet;
@@ -54,15 +54,23 @@ int main_callback(int cause)
     }
     giVSyncCnt++;
     do {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        giDispFrame = r_display_field();    /* PC: the renderer's display (port/src/display.c) */
+#else
         giDispFrame = (*(volatile u64 *)0x12001000 >> 13) & 1;
+#endif
     } while (giDispFrame == (giVSyncCnt & 1));
     if (!gbDrawFlag) {
         EE_EXIT_HANDLER();
         return 0;
     }
-    if (sceGsSyncPath(1, 0)) {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    /* (PC: no DMA, VIF or VU to stop) */
+    if (r_sync(1)) {
+#else
+    if (sceGsSyncPath(1, 0)) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* (PC: no DMA, VIF or VU to stop) */
 #else
         sceDmaPause(gDrawDmaChan);
         sceDmaPause(gVU1DmaChan);
@@ -70,12 +78,19 @@ int main_callback(int cause)
         sceDevVif1Reset();
         sceDevVu1Reset();
 #endif
-        sceGsResetPath();
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
+        sceGsResetPath();               /* (PC: no drawing path to reset, nothing to flush) */
         sceGsResetGraph(1, 1, DW2_GS_MODE, gInterraceMode);
+#endif
     }
     if (gInterraceMode == 1) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_half_offset(giDispFrame ? (char *)gpDBuffPtr + 0x1d0 : (char *)gpDBuffPtr + 0x60, 0x800, 0x800, giDispFrame);
+        r_half_offset2(giDispFrame ? (char *)gpDBuffPtr + 0x250 : (char *)gpDBuffPtr + 0xe0, 0x800, 0x800, giDispFrame);
+#else
         sceGsSetHalfOffset(giDispFrame ? (char *)gpDBuffPtr + 0x1d0 : (char *)gpDBuffPtr + 0x60, 0x800, 0x800, giDispFrame);
         sceGsSetHalfOffset2(giDispFrame ? (char *)gpDBuffPtr + 0x250 : (char *)gpDBuffPtr + 0xe0, 0x800, 0x800, giDispFrame);
+#endif
     }
     db = gpDBuffPtr;
     regs = (u64 *)db;
@@ -88,7 +103,11 @@ int main_callback(int cause)
     off = giDispFrame ? 40 : 0;
     pmode = (Pmode *)((char *)db + off);
     pmode->en2 = gbCrtOnFlag != 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_dbuff_swap(db, giDispFrame);
+#else
     sceGsSwapDBuffDc(db, giDispFrame);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     {
         extern void d2_check_sent(int again);    /* (DW2_D2CHECK: port/src/draw2d.c) */

@@ -1,14 +1,12 @@
 /* port/host_windows/video.c: the game window and the picture settings (dw2host.dll).
 
-   With Vulkan (vk.c) the window shows what the GPU renderer draws at the chosen internal resolution, and the
-   finished RGB frames of the software GS and the movie player scaled to fit. Without it (no Vulkan 1.3 device, or
-   DW2_GDI set) this file keeps the newest RGB frame and draws it with GDI. Either way the picture has the PS2's
-   4:3 shape with black bars around it. Alt+Enter or F11 switches between a window and the screen; closing the
-   window ends the program.
+   The window shows what the GPU renderer (vk.c) draws at the chosen internal resolution, and the movie player's
+   finished RGB frames scaled to fit; the game needs Vulkan 1.3 (there is no other renderer). The picture has the
+   PS2's 4:3 shape with black bars around it, or the wider shapes of the aspect setting. Alt+Enter or F11 switches between a
+   window and the screen; closing the window ends the program.
 
    Settings: dw2.ini beside the program (written with the defaults when missing), each overridden by an
    environment variable, and changed while the game runs with the function keys:
-     renderer=vulkan            the GPU draws (the software GS and the GDI picture are gone: native plan, step 6)
      resolution=auto|1..6       DW2_RESOLUTION  F5 lower, F6 higher: the internal resolution, x 640x448
                                                 (auto: the smallest that covers the screen's height; 5 covers 4K)
      fps=30|60|120              DW2_FPS         F7   pictures per second; the game always runs its 60 ticks
@@ -52,9 +50,9 @@ static int vk_on;                        /* Vulkan shows the pictures */
 /* aspect: 0 the PS2's 4:3, 1 16:9, 2 21:9 (the GPU renderer's pictures get columns on each side) */
 /* aa: anti-aliasing by drawing larger: 0 off, 1 at 1.5 times the resolution each way, 2 at twice */
 /* volume: everything the host plays, 0 to 100 percent (the game's own BGM and SE volumes are in its option screen) */
-static struct { int renderer, scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies, cam_x, cam_y, aa,
+static struct { int scale, fps, vsync, auto_scale, window, full, aspect, camstick, voice, movies, cam_x, cam_y, aa,
                 volume; } set =
-    { 1, 0, 60, 0, 1, 0, 2, 0, 1, 0, 0, 7, 7, 0, 100 };
+    { 0, 60, 0, 1, 0, 2, 0, 1, 0, 0, 7, 7, 0, 100 };
 extern char host_gamefiles_pref[MAX_PATH];           /* host_main.c: gamefiles= (where the discs are looked for) */
 void audio_volume(int percent);
 
@@ -81,7 +79,7 @@ static const int wide_pad[4] = { 0, 107, 240, 64 };
 static const char *const aspect_name[4] = { "4:3", "16:9", "21:9", "16:10" };
 
 /* fps = 1000 is "unlocked". The game makes a tick 60 times a second whatever is shown; more pictures are
-   in-between ones (port/src/gs_gpu.h), up to three a tick: 240 pictures a second, which is what unlocked gives
+   in-between ones (port/src/render_gpu.c), up to three a tick: 240 pictures a second, which is what unlocked gives
    without vsync. With vsync a picture more than the display shows would hold the game back, so there it is as
    many whole pictures a tick as the display's rate has room for (60 at 60 Hz, 120 at 144, 240 at 240). */
 #define FPS_UNLOCKED 1000
@@ -139,8 +137,6 @@ static void settings_save(void)
     else snprintf(res, sizeof res, "%d", set.scale);
     n = snprintf(text, sizeof text,
                  "; Dynasty Warriors 2: picture settings (F5/F6 resolution, F7 frame rate change them too)\r\n"
-                 "; renderer: vulkan (the GPU draws, at the internal resolution below; the only renderer now)\r\n"
-                 "renderer=%s\r\n"
                  "; resolution: 1 to 6 times 640x448, or auto (the smallest that covers the screen; 5 = 3200x2240 for 4K)\r\n"
                  "resolution=%s\r\n"
                  "; fps: 30, 60 or 120 pictures per second, or unlocked (240; with vsync what the display shows); over 60\r\n"
@@ -174,7 +170,7 @@ static void settings_save(void)
                  "; game: the release to run when that folder holds several discs: auto, us, eu, jp, fr or de\r\n"
                  ";       (its text language; TEXT on the option screen's SOUND page sets it)\r\n"
                  "game=%s\r\n",
-                 set.renderer ? "vulkan" : "software", res,
+                 res,
                  set.fps >= FPS_UNLOCKED ? "unlocked" : set.fps >= 120 ? "120" : set.fps >= 60 ? "60" : "30", set.vsync,
                  set.aa == 2 ? "4x" : set.aa == 1 ? "2x" : "off",
                  set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window", aspect_name[set.aspect],
@@ -201,8 +197,7 @@ static void setting(const char *key, const char *val)
             SetEnvironmentVariableA("DW2_NATIVE", val);
         return;
     }
-    if (!strcmp(key, "renderer")) set.renderer = 1;    /* (only the GPU renderer is left: native plan, step 6) */
-    else if (!strcmp(key, "resolution")) {
+    if (!strcmp(key, "resolution")) {
         set.auto_scale = (val[0] | 32) == 'a';
         if (!set.auto_scale) set.scale = atoi(val) < 1 ? 1 : atoi(val) > 6 ? 6 : atoi(val);
     } else if (!strcmp(key, "fps")) set.fps = (val[0] | 32) == 'u' ? FPS_UNLOCKED : atoi(val) >= 120 ? 120 : atoi(val) >= 60 ? 60 :
@@ -231,9 +226,9 @@ static void setting(const char *key, const char *val)
 
 static void settings_load(void)
 {
-    static const char *keys[13] = { "renderer", "resolution", "fps", "vsync", "window", "aspect", "camera_stick", "voice",
+    static const char *keys[12] = { "resolution", "fps", "vsync", "window", "aspect", "camera_stick", "voice",
                                     "movies", "camera_speed_x", "camera_speed_y", "antialiasing", "volume" };
-    static const char *envs[13] = { "DW2_RENDERER", "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
+    static const char *envs[12] = { "DW2_RESOLUTION", "DW2_FPS", "DW2_VSYNC", "DW2_WINDOW", "DW2_ASPECT",
                                     "DW2_CAMERA_STICK", "DW2_VOICE", "DW2_MOVIES", "DW2_CAMERA_SPEED_X", "DW2_CAMERA_SPEED_Y",
                                     "DW2_AA", "DW2_VOLUME" };
     char path[MAX_PATH + 16], text[8000], val[64];
@@ -262,7 +257,7 @@ static void settings_load(void)
     } else {
         settings_save();
     }
-    for (i = 0; i < 13; i++)
+    for (i = 0; i < 12; i++)
         if (GetEnvironmentVariableA(envs[i], val, sizeof val))
             setting(keys[i], val);
     audio_volume(set.volume);
@@ -284,13 +279,12 @@ int video_option(int which)
 {
     if (which == DW2_OPT_FPS) {          /* the pictures a second the port's GS is to make */
         int n;
-        if (set.fps < FPS_UNLOCKED || !(vk_on && set.renderer))
+        if (set.fps < FPS_UNLOCKED || !(vk_on))
             return set.fps > 120 ? 60 : set.fps;
         n = set.vsync ? display_hz() / 60 : 4;
         return 60 * (n < 1 ? 1 : n > 4 ? 4 : n);
     }
-    return which == DW2_OPT_RENDERER ? (vk_on && set.renderer) :
-           which == DW2_OPT_SCALE ? set.scale : which == DW2_OPT_WIDE ? (vk_on && set.renderer ? vk_pad() : 0) : 0;
+    return which == DW2_OPT_SCALE ? set.scale : which == DW2_OPT_WIDE ? (vk_on ? vk_pad() : 0) : 0;
 }
 void video_gpu_shown(void) { }
 
@@ -307,7 +301,7 @@ int video_setting(int which)
            which == DW2_OPT_ASPECT ? (vk_on ? set.aspect : 0) : which == DW2_OPT_ASPECT_MAX ? (vk_on ? 3 : 0) :
            which == DW2_OPT_FPS ? set.fps :
            which == DW2_OPT_WINDOW ? set.window : which == DW2_OPT_VSYNC ? set.vsync :
-           which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on && set.renderer ? FPS_UNLOCKED : 60) :
+           which == DW2_OPT_SCALE_MAX ? (vk_on ? 6 : 1) : which == DW2_OPT_FPS_MAX ? (vk_on ? FPS_UNLOCKED : 60) :
            video_option(which);
 }
 
@@ -320,7 +314,7 @@ void video_set_setting(int which, int value)
         set.scale = value <= 0 ? auto_scale() : value > 6 ? 6 : value;
         break;
     case DW2_OPT_FPS:
-        set.fps = value >= FPS_UNLOCKED && vk_on && set.renderer ? FPS_UNLOCKED : value >= 120 && vk_on && set.renderer ? 120 :
+        set.fps = value >= FPS_UNLOCKED && vk_on ? FPS_UNLOCKED : value >= 120 && vk_on ? 120 :
                   value >= 60 ? 60 : 30;
         break;
     case DW2_OPT_WINDOW:
@@ -739,7 +733,7 @@ static LRESULT CALLBACK wndproc(HWND hw, UINT msg, WPARAM wp, LPARAM lp)
             settings_save();
             title();
         } else if (wp == VK_F7) {
-            set.fps = set.fps == 30 ? 60 : !(vk_on && set.renderer) ? 30 : set.fps == 60 ? 120 : set.fps == 120 ? FPS_UNLOCKED : 30;
+            set.fps = set.fps == 30 ? 60 : !(vk_on) ? 30 : set.fps == 60 ? 120 : set.fps == 120 ? FPS_UNLOCKED : 30;
             settings_save();
             title();
         }

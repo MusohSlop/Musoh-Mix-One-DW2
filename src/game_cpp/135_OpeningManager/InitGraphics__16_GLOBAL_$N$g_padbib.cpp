@@ -56,12 +56,19 @@ extern "C" CSceneManager*_16_GLOBAL_$N$g_pad$g_pScene;
 extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
 extern "C" void r_send(int chan, const void *tag);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"
+#endif
 extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool depth32) {
     int mode;
     int field;
     int zformat,bytes;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_vsync();                          /* PC: the renderer's display (port/src/display.c) */
+#else
     sceGsSyncV(0);
     sceGsResetPath();
+#endif
     field=wait==1;
 #if DW2_REGION < DW2_REGION_EU
     H=wait==1?224:448;
@@ -78,8 +85,13 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     else MAXZ=32767.0f;
     ASP=H*1.3f/640.0f;
     Trace__FPCce("g_fMaxZ = %f\n",(double)MAXZ);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_display_reset(mode,1,GS_VMODE,field);
+    r_dbuff1_init(&g_gsDBuff,PF,640,(short)H,2,zformat,1);
+#else
     sceGsResetGraph(mode,1,GS_VMODE,field);
     sceGsSetDefDBuff(&g_gsDBuff,PF,640,(short)H,2,zformat,1);
+#endif
     bytes=H*(PF==0?2560:1280);
     if(!field) {
         FlushCache(0);
@@ -109,7 +121,11 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
 #else
         sceDmaSend(g_pDmaVif,DL);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0,0);
+#endif
     }
     for(int i=0;i<2;i++) {
         g_gsDBuff.disp[i].display.DX=_16_GLOBAL_$N$g_pad$nOffsetX*4+DISP_DX;

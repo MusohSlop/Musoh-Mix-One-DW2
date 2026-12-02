@@ -1,6 +1,7 @@
 #include "135_OpeningManager.h"
 #include "region.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"
 #include "dw2_draw2d.h"
 #endif
 #if DW2_REGION >= DW2_REGION_EU
@@ -36,7 +37,11 @@ namespace {
             return 0;
         }
         g_pDisplayList[1] = g_pDisplayList[0] + 0x8000;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_vsync();                              /* PC: the next vertical blank (port/src/platform.c) */
+#else
         sceGsSyncV(0);
+#endif
         ClearScreen(0);
         g_nVSyncCount = 1;
         g_nVSyncHandlerID = AddIntcHandler(2, VSyncStartHandler, 0);

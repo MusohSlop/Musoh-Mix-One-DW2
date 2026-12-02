@@ -37,11 +37,12 @@ PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-section
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
 # writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
 # kernel, the C runtime and the SIF RPC services stay with port/. Where port/src defines the same function, the
-# port's wins (stage 3 weakens the library copy). The VIF and VU device units (216-219 devvu0, devvu1, devvif0,
-# devvif1) left with their last game callers (lane native-libs, 2026-12-02); the packet libraries (libgifpk,
-# libvifpk) stay while port/src (render.c, render_pk.c, native_stage.c, native_model.c) still keeps the frame's
-# lists in packets.
-PC_LIBRARY_TUS = ('graphdev', 'libgifpk', 'libvifpk')
+# port's wins (stage 3 weakens the library copy).
+# (graphdev left on 2026-12-02: the game calls the renderer's display and image calls instead, port/src/display.c)
+# (The VIF and VU device units 216-219, devvu0, devvu1, devvif0 and devvif1, left with their last game callers: lane
+# native-libs, 2026-12-02. The packet libraries libgifpk and libvifpk stay while port/src (render.c, native_stage.c,
+# native_model.c) keeps the frame's lists and the natives' jobs in packets.)
+PC_LIBRARY_TUS = ('libgifpk', 'libvifpk')
 
 
 def pc_library_tu(tu):
@@ -798,6 +799,22 @@ def stage3(built, a, out, defs, unresolved):
         print(r.stderr[-1500:])
 
 
+def libvu0_names(built):
+    """The SDK's libvu0 is the port's C (port/src/vu0lib.c) under its own names: every object's sceVu0<Name> and
+    sceVpu0Reset (the game's calls, and the game's own functions named so: CS::sceVu0ViewVolumeClip,
+    sceVu0ParallelLight) become dw2m_<Name> and dw2m_Vpu0Reset (native plan section 15: no SDK name in the image)."""
+    n = 0
+    for b in built:
+        if not b['object']:
+            continue
+        ren = {s: 'dw2m_' + s[len('sceVu0'):] for s, bind, t, d in symbols(b['object']) if s.startswith('sceVu0')}
+        ren.update({s: 'dw2m_Vpu0Reset' for s, bind, t, d in symbols(b['object']) if s == 'sceVpu0Reset'})
+        if ren:
+            objcopy(b['object'], ren)
+            n += len(ren)
+    print('libvu0 names: %d symbols renamed to the port\'s (dw2m_)' % n)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', required=True)
@@ -832,6 +849,7 @@ def main():
     if not a.no_rename:
         stage2(built, a, out)
         abi_stage(built, a, out)
+        libvu0_names(built)
     for b in bad[:5]:
         print('  FAIL', b['unit'], b['error'][-200:].replace('\n', ' | '))
     defs = collections.defaultdict(list)

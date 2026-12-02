@@ -8,6 +8,9 @@ typedef long long s64;
 typedef unsigned long long u64;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_texload.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #endif
 
 void FlushCache(int);
@@ -113,15 +116,25 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
                     tile_buffer->words[3] = last_word;
                     bank = (Palette *)(bank_offset + (u32)gulClutData.data);
                     address_blocks = bank->address >> 6;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    r_image_load_init(env, (s16)address_blocks,
+                                         (s16)transfer_blocks, (s16)bank->psm,
+                                         tile_x, tile_y, 8, 2);
+#else
                     sceGsSetDefLoadImage(env, (s16)address_blocks,
                                          (s16)transfer_blocks, (s16)bank->psm,
                                          tile_x, tile_y, 8, 2);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                     DW2_TEXTURE_LOAD(address_blocks, transfer_blocks, bank->psm, tile_x, tile_y, 8, 2, tile_buffer);
 #endif
                     FlushCache(0);
                     SetDraw(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    r_image_load(env, (qword *)tile_buffer);
+#else
                     sceGsExecLoadImage(env, (qword *)tile_buffer);
+#endif
                     WaitLoadImage();
                     SetDraw(1);
                 } while (tile < tiles_per_palette);

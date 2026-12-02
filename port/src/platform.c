@@ -1,9 +1,9 @@
 /* port/src/platform.c: the EE kernel, SIF/IOP, GS timing and device services the game calls (PC build only).
 
    Interrupts: AddIntcHandler / EnableIntc keep the game's handlers; the vertical blank (60 Hz, 50 with PAL timing)
-   is run by the game's own thread where it waits (dw2_vblank_poll, Step 10.2): each tick flips the GS CSR field
-   bit, sets VSINT, and calls the enabled handlers for INTC_VBLANK_S (2) and INTC_VBLANK_E (3). sceGsSyncV waits
-   for the next tick. With DW2_WATCHDOG=N in the environment, a CPU-time signal prints a backtrace after N
+   is run by the game's own thread where it waits (dw2_vblank_poll, Step 10.2): each tick flips the display's field
+   (r_display_field) and calls the enabled handlers for INTC_VBLANK_S (2) and INTC_VBLANK_E (3). r_vsync (the
+   game's sceGsSyncV on the PS2) waits for the next tick. With DW2_WATCHDOG=N in the environment, a CPU-time signal prints a backtrace after N
    seconds and exits (the build guest has no debugger).
    SIF/IOP: the IOP is not emulated; module loads, reboots and syncs succeed at once.
    GS / DMA / VIF / VU: headless for now. DMA channel pointers are the PS2 register addresses (mapped by
@@ -214,7 +214,7 @@ static void peek(void)
     }
 }
 
-/* GS CSR FIELD follows real time, as on the hardware: it changes once per field (16.683 ms), at the end of
+/* The display's field follows real time, as on the hardware: it changes once per field (16.683 ms), at the end of
    vertical blank, about 1.4 ms after the vertical-blank-start interrupt. During that interrupt FIELD still shows
    the field that just ended; set_main_callback starts its counter at FIELD, and main_callback spins until FIELD
    differs from the counter's parity, which holds at every tick in steady state. When it does not (ticks were
@@ -242,26 +242,23 @@ long long dw2_now_us(void) { return now_us(); }
 unsigned int dw2_times[8];
 
 static int lockstep;
+/* the field the screen shows now (0 or 1): what the game reads to know which picture is on show and where the next
+   one is to be drawn (r_display_field) */
+static volatile int display_field;
+int r_display_field(void) { return display_field; }
 static void field_set(int odd)
 {
-    if (odd)
-        __sync_fetch_and_or((volatile unsigned int *)DW2_GS_CSR, 1u << 13);
-    else
-        __sync_fetch_and_and((volatile unsigned int *)DW2_GS_CSR, ~(1u << 13));
+    display_field = odd != 0;
 }
 /* (lockstep: FIELD follows the blanks, not the clock; set by vblank_tick around the handlers. set_main_callback
    copies FIELD into giVSyncCnt and the frame's parity once, and read at any moment of real time that made the
    rest of a run depend on the clock, 2026-12-01) */
 void dw2_field_update(void)
 {
-    volatile unsigned int *csr = (volatile unsigned int *)DW2_GS_CSR;
     long long e = field_epoch;
     if (!e || lockstep > 0)
         return;
-    if (((now_us() - e + 1000 * FIELD_US) / FIELD_US) & 1)
-        __sync_fetch_and_or(csr, 1u << 13);
-    else
-        __sync_fetch_and_and(csr, ~(1u << 13));
+    field_set((int)(((now_us() - e + 1000 * FIELD_US) / FIELD_US) & 1));
 }
 
 /* the GS clock: a thread that keeps FIELD current, so it also changes while an interrupt handler on the game's
@@ -351,7 +348,7 @@ unsigned int dw2_script_clock(void)
 {
     return lockstep > 0 ? waited_ticks : vblank_count;
 }
-volatile int dw2_render_waiting;         /* render.c, gs.c: the game's thread waits for its sends to be played or drawn */
+volatile int dw2_render_waiting;         /* render.c, render_gpu.c: the game's thread waits for its sends to be played or drawn */
 static int lockstep_hold(void)
 {
     static long long last;
@@ -447,7 +444,6 @@ static void vblank_tick(void)
     if (!field_epoch)
         field_epoch = now_us() + 1400;          /* FIELD changes at the end of vertical blank, 1.4 ms after a tick */
     dw2_field_update();
-    __sync_fetch_and_or((volatile unsigned int *)DW2_GS_CSR, 1u << 3);   /* VSINT */
     {   /* DW2_PEEK_BEFORE=N: the peek list also before the handlers of vertical blank N */
         static int pb = -2;
         if (pb == -2) {
@@ -523,7 +519,7 @@ static void vblank_tick(void)
 
 /* Step 10.2: the vertical blank without an interrupt. Until 2026-12-02 a 60 Hz timer signal (SIGALRM; signals.c
    on Windows) stopped the game's thread wherever it was and ran the handlers on its stack. Now the game's thread
-   runs them itself, at the places it waits: dw2_pc_idle (wait_vsync and the like), sceGsSyncV (dw2_vblank_wait),
+   runs them itself, at the places it waits: dw2_pc_idle (wait_vsync and the like), r_vsync (dw2_vblank_wait),
    the disc reads (cdvd.c) and the movie's frame wait (movie.c). A poll runs one tick for every field boundary
    passed since the last one ended, back to back (the game counts them: giVSyncCnt, the play time), but not the
    boundaries that passed while a handler ran: the PS2's interrupt controller drops a vertical blank that arrives
@@ -593,7 +589,7 @@ static void vblank_nap(void)
     nanosleep(&nap, 0);
 }
 
-/* wait for the next vertical blank: its handlers have run when this returns (sceGsSyncV) */
+/* wait for the next vertical blank: its handlers have run when this returns (r_vsync) */
 void dw2_vblank_wait(void)
 {
     unsigned int start = vblank_count;
@@ -763,28 +759,27 @@ void iFlushCache(int mode) { (void)mode; }
 
 unsigned int dw2_vblanks(void) { return vblank_count; }
 
-int sceGsSyncV(int mode)
+/* the game waits for the next vertical blank (sceGsSyncV on the PS2): the field shown then */
+int r_vsync(void)
 {
-    (void)mode;
     dw2_vblank_wait();
-    return (int)((DW2_REG64(DW2_GS_CSR) >> 13) & 1);
+    return display_field;
 }
 
 /* mode 0: wait until PATH1-3 are idle (the VIF1 and GIF channels have ended; the VU1 programs run inside the
    VIF1 transfer) and the GS has drawn what it was given; mode 1: report whether the DMA paths are busy. The
-   GS draws from a queue on its own thread (gs.c), so transfers end at PS2 speed. */
+   GS draws from a queue on its own thread (render_gpu.c), so transfers end at PS2 speed. */
 void r_send_wait(int chan);
 int r_send_busy(int chan);
 void dw2_draw_drain(void);
 unsigned int dw2_sync_last[6];         /* the last wait that waited: began this long after its VIF1 transfer did, the
                                           transfer's length, the wait's, and from the transfer's start to the wait's end */
-unsigned int dw2_sync_stats[4];        /* calls, microseconds inside, microseconds between calls (gs_gpu.h reports) */
-int sceGsSyncPath(int mode, unsigned short timeout)
+unsigned int dw2_sync_stats[4];        /* calls, microseconds inside, microseconds between calls (render_gpu.c reports) */
+int r_sync(int mode)
 {
     static long long left;
     long long t0;
     int bad;
-    (void)timeout;
     if (mode)
         return r_send_busy(0) || r_send_busy(1);
     t0 = now_us();
@@ -796,7 +791,7 @@ int sceGsSyncPath(int mode, unsigned short timeout)
     bad = 0;
     dw2_sync_last[4] = (unsigned int)(now_us() - t0);      /* (of the wait: for the transfers; the rest for the GS) */
     if (!bad)
-        dw2_draw_drain();                /* and the GS has drawn everything (gs.c queue) */
+        dw2_draw_drain();                /* and the GS has drawn everything (render_gpu.c's queue) */
     left = now_us();
     dw2_sync_stats[1] += (unsigned int)(left - t0);
     if (left - t0 > 300) {             /* a wait that waited: for the VIF1 transfer that has just ended */
@@ -809,15 +804,12 @@ int sceGsSyncPath(int mode, unsigned short timeout)
     }
     return bad ? -1 : 0;
 }
-void sceGsResetPath(void) { }
-/* The rest of the GS library (sceGsResetGraph, sceGsSetDef*, sceGsSwapDBuff*, ...) is the matched library source,
-   built for PC (tools/pc_port/pc_link.py PC_LIBRARY_TUS): it writes the GS registers mapped by ps2mem.c. */
+/* The rest of the display set-up (the game's double buffers, the display's mode): port/src/display.c. */
 
 /* ---------------------------------------------------------------- DMA, VIF, VU */
 
 /* (sceDmaGetChan, sceDmaReset, sceDmaPause and the sceDev* resets went with their callers: the game sends a frame
    with render.c's r_send and has no DMA controller, VIF or VU to reset; lane native-libs) */
-void sceVpu0Reset(void) { }
 
 /* ---------------------------------------------------------------- SIF / IOP */
 
@@ -827,18 +819,6 @@ int sceSifSyncIop(void) { return 1; }
 int sceSifLoadModule(const char *path, int argc, const char *args) { (void)path; (void)argc; (void)args; return 1; }
 /* (no IOP heap: InitSnd names the sound banks' area itself under the PC switch; native plan, step 8) */
 
-/* ---------------------------------------------------------------- GS kernel calls */
-
-static unsigned long long gs_imr;
-static int gs_crt_mode[3];
-void GsPutIMR(unsigned long long imr) { gs_imr = imr; }
-unsigned long long GsGetIMR(void) { return gs_imr; }
-void SetGsCrt(short interlace, short mode, short field)
-{
-    gs_crt_mode[0] = interlace;
-    gs_crt_mode[1] = mode;
-    gs_crt_mode[2] = field;
-}
 
 /* DW2_LOCKSTEP: a disc read takes a vertical blank for every 24 sectors (cdvd.c, sceCdRead), as a read takes time
    on the PS2. A loading screen then sees as many blanks however fast the PC reads, and a run repeats through it.

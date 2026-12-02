@@ -1,6 +1,9 @@
 /* Upload a TIM2 palette with an optional 4-bit image override. */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_texload.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #endif
 typedef unsigned char u8;
 typedef short s16;
@@ -94,14 +97,23 @@ u64 LoadTim2Clt(void *palette, Tim2Image *image, s32 bank_index, s32 unused, s32
             bank_address = entry->address;
             transfer_blocks = (s64)((bank_width + 63) / 64);
             address_blocks = bank_address >> 6;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            r_image_load_init(env, (s16)address_blocks, (s16)transfer_blocks,
+                                 (s16)entry->psm, 0, 0, transfer_width, transfer_height);
+#else
             sceGsSetDefLoadImage(env, (s16)address_blocks, (s16)transfer_blocks,
                                  (s16)entry->psm, 0, 0, transfer_width, transfer_height);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             DW2_TEXTURE_LOAD((s16)address_blocks, (s16)transfer_blocks, (s16)entry->psm, 0, 0, transfer_width, transfer_height, palette);
 #endif
             FlushCache(0);
             SetDraw(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            r_image_load(env, (qword *)palette);
+#else
             sceGsExecLoadImage(env, (qword *)palette);
+#endif
             WaitLoadImage();
             SetDraw(1);
             uploaded++;

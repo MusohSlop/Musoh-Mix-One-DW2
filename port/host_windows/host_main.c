@@ -5,8 +5,8 @@
    1. The launcher's image, which only held the PS2 address range free, is unmapped. Main RAM becomes one
       32 MB page-file section mapped at 0x00100000 (executable: the program lives in it, as on the PS2) and at
       the uncached mirrors 0x20100000 and 0x30100000, so a write through any alias is seen through the others.
-      The EE register window (0x10000000), VU memory (0x11000000), the GS privileged registers (0x12000000) and
-      the scratchpad (0x70000000) are plain memory, as in the Linux build (port/src/ps2mem.c).
+      The EE register window (0x10000000), VU memory (0x11000000) and the scratchpad (0x70000000) are plain
+      memory, as in the Linux build (port/src/ps2mem.c).
    2. dw2.elf, the game image that tools/pc_port/pc_link.py links for this host, is read from beside dw2.exe and
       its segments are copied to their addresses, which lie inside the RAM window.
    3. Its imports (the Linux C library names the image calls) are bound to linux_abi.c, which gives each the
@@ -221,7 +221,6 @@ static void map_ps2_space(void *launcher_base)
     static const struct { u32 at, size; const char *what; } plain[] = {
         { 0x10000000u, 0x10000, "EE registers" },
         { 0x11000000u, 0x10000, "VU memory" },
-        { 0x12000000u, 0x10000, "GS privileged registers" },
         { 0x70000000u, 0x10000, "scratchpad" },
     };
     nt_unmap_t unmap = (nt_unmap_t)GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtUnmapViewOfSection");

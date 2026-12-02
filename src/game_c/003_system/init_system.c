@@ -53,7 +53,9 @@ void init_system(void)
     sceDevVu1Reset();
     sceDmaReset(1);
 #endif
-    sceGsResetPath();
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
+    sceGsResetPath();               /* (PC: there is no drawing path to reset) */
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     /* PC: the frame's sends go to the render thread (render.c, r_send); the game still sets bits in the channels'
        control words (init_main_reload), which are words nothing reads (port/src/draw2d.c, d2_channel) */

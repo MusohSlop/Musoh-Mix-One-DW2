@@ -18,8 +18,8 @@ CC=gcc
 CFLAGS="-m32 -O2 -g -Wall -Wno-unused-function -Wno-unused-variable -fno-pie -fno-omit-frame-pointer -msse2 -mfpmath=sse
         -DDW2_HOST_LINUX -I$HERE -I$HERE/../include -I$OUT/obj
         -Dmalloc=__libc_malloc -Dcalloc=__libc_calloc -Drealloc=__libc_realloc -Dfree=__libc_free"
-glslangValidator -V --quiet --vn gs_vert_spv -o "$OUT/obj/gs_vert.h" "$HERE/../host_windows/gs.vert"
-glslangValidator -V --quiet --vn gs_frag_spv -o "$OUT/obj/gs_frag.h" "$HERE/../host_windows/gs.frag"
+glslangValidator -V --quiet --vn render_vert_spv -o "$OUT/obj/render_vert.h" "$HERE/../host_windows/render.vert"
+glslangValidator -V --quiet --vn render_frag_spv -o "$OUT/obj/render_frag.h" "$HERE/../host_windows/render.frag"
 $CC $CFLAGS -c "$HERE/../host_windows/vk.c" -o "$OUT/obj/vk.o"
 $CC $CFLAGS -c "$HERE/host_linux.c" -o "$OUT/obj/host_linux.o"
 # The host's own data in sections of its own (host.ld), which the program's link script puts after the code,

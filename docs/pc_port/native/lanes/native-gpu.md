@@ -69,5 +69,79 @@ is left.
 ## State
 
 - 2026-12-02: lane opened by main (branch `native-gpu` from 8ffe73f5, worktree `..\worktrees\native-gpu`).
+- Done: (1) bdc9faa3 the display by name and every sceGs* call replaced (Free Mode, soak, opening, verify5: Log);
+  (2) d621ea61 gs.c + gs_gpu.h folded into `port/src/render_gpu.c`; (3) 824d29a3 dw2_gpu_api by name (version 11),
+  render.vert/render.frag, the renderer setting gone; main 50be5a61 merged (d9036232); (4) 34a85d0b the image
+  set-up records' tags written whole (JP). Exit test done (Log; NATIVE_PLAN Progress): US Free Mode, soak, opening,
+  EU/FR/DE/JP Free Mode, Windows host build, verify5, `nm`, CPU time. Handed back 2026-12-02.
+- Left (not this lane's or later): render_pk.c (sceVif1PkRef and the other packet-library replacements), gif_scan,
+  direct_scan and the `r_list_*` reader lose their callers as native-libs goes on (render.c is this lane's file:
+  main or the next lane deletes them then); the GS's arithmetic kept where it defines pixels (the renderer's state
+  word in render_gpu.c, `r_state_word`/`r_material_word` reading the game's words, render.frag) as documented
+  exceptions; the feedback blur (its state is named in r_display, drawing it is Daniel's later change);
+  docs/pc_port/native/memory/registers.md and mirrors.md still list the removed sites (memory_report.py, native-memory's
+  generator, not re-run).
+- Guest helpers (scratchpad `native-gpu/`): `build_ref.sh REF [DIR]` (a commit into ~/wt/DIR, built in the
+  background into /tmp/native-gpu/lin), `g.sh CMD` (a command without a sync), `ab.sh TAG KIND` (on the guest as
+  $OUT/ab.sh: a lockstep US run in a folder of its own, compared with $BASE), `rbuild.sh`, `rruns.sh` (regions),
+  `guard.pl`/`left.pl` (the call sites' PC guards; what the PC build still compiles of the GS library).
 
 ## Log
+- Decided (agent): the order of work: (1) the display set-up and every sceGs* call in one change (bdc9faa3), because
+  the display's registers, the GS library's records and the field bit hang together (the page goes only when all
+  are gone); (2) gs.c and gs_gpu.h folded into `port/src/render_gpu.c` (d621ea61); (3) `dw2_gpu_api` by name
+  (dw2_host.h version 11, the shaders renamed render.vert/render.frag); (4) settings that mean nothing; then the
+  exit test.
+- Decided (agent): the game's double-buffer and image records keep their layout (include/194_graphdev.h's: the
+  game's code reads and changes their words, SetGraphicMode, main_callback, the feedback, the opening), and the port
+  fills them as the SDK's library did (port/src/display.c, from the matched library source, bit fields included:
+  a field the library set leaves the rest of its word), reading them by name where they take effect
+  (r_display_put; the drawing set-up through the renderer's state words). Handles or named structures there would
+  change the game's data layout for no pixel.
+- Decided (agent): the display takes effect at once (r_display_state, read by the drawing thread when it shows a
+  frame), not in the order of the draws, because that is what the registers did (the game wrote them ahead of the
+  drawing still queued) and frame_switch's choice of what to show depends on it.
+- Decided (agent): writing the GS's CSR (sceGsResetGraph: RESET 0x200, FLUSH 0x100) cleared the port's FIELD bit
+  until the next field update; the PS2's FIELD is read-only and does not change so. r_display_reset does not
+  touch the field. (No difference in the tests: Free Mode, soak and the opening every tick equal.)
+- Decided (agent): `g_InitPCRTC` gets a plain C name on the PC (its C++ name carried the GS type `sceGsDBuff`);
+  the opening's header declares it extern "C" under the guard.
+- Found: the US build takes CGrayOut::GrayOut from a legacy unit under src/legacy/slot-F/artifacts
+  (`advance_compare.c`): its GS calls linked to stubs until it got the guard too (seen by `nm`: three sceGs stubs).
+- verify5 (bdc9faa3's 33 wave units and 14 legacy units, 47 functions): the same as at the parent 75f3c47f in every
+  release (jp 40/40 + 30 legacy exact; us 40/40 + 29, 1 failed claim; eu, fr, de 39/40, KanjiLoadUV as before, + 24,
+  6 failed claims: the parent gives the same).
+- (2) the fold, d621ea61 (US, lockstep): Free Mode against 40b703d4 every tick equal (12,188) and 30 of 30 frames
+  identical; the opening, run beside the Free Mode run, differed (ticks 2303-2340, then frames from 2100 on: the
+  timeline shifted), and run again alone matched native-hw2/91efbdaa: every tick equal (11,691) and 55 of 55
+  frames identical. Found: the opening's known unrepeatability under DW2_LOCKSTEP (native-hw's Log) shows with two
+  runs side by side; the fold changed no code. Opening A/Bs of this lane run alone from here on.
+- (1) the soak, bdc9faa3: against 40b703d4/us_soak every tick equal (27,347 compared) and 30 of 30 frames identical.
+- (3) the interface, 824d29a3 (US, lockstep): Free Mode against 40b703d4 every tick equal (12,341) and 30 of 30
+  frames identical; the opening alone against native-hw2/91efbdaa every tick equal (12,179) and 55 of 55 frames
+  identical; the Windows host builds (dw2.exe, dw2host.dll, the launcher; not run: Defender); `nm`: no symbol of
+  sceGs, dw2_gs_, dw2_gif_, dw2_dma_ (31 of the exit test's patterns remain, all native-libs': sceDma 4, sceGifPk 10,
+  sceVif1Pk 17).
+- Merged main 50be5a61 (Step 10.2) at d9036232: r_vsync waits with dw2_vblank_wait (main's note to the lane: a wait
+  on the game thread must poll the blanks) and returns the display's field.
+- The merged d9036232 (lockstep): US Free Mode every tick equal (12,860) and 30 of 30 frames; the soak every tick
+  equal (24,932) and 30 of 30; the opening alone every tick equal (13,748) and 55 of 55; EU, FR, DE Free Mode
+  against builds of 40b703d4 every tick equal and 30 of 30 frames each; JP 22 of 30 (from frame 4400: text at the
+  screen's bottom) and the digest from tick 4944. Main's own 50be5a61 JP build matched the base (30 of 30, every
+  tick), so the difference was this lane's.
+- Found and fixed (34a85d0b): the Japanese PutKanji and KanjiLoadUV keep their image set-up record on the stack;
+  the library's sceGsSetDefLoadImage set its tags' fields only and left the rest of the tag words as the stack had
+  them, which the 2D reader then took for a prim, a flag or a count. Without the library the stack under the record
+  is another, so the garbage changed. **Decided (agent):** r_image_load_init (and r_image_store_init) write the
+  tags whole (a static record, LoadImageEnv, gets the same words as before). JP Free Mode with it: 30 of 30 frames
+  identical against 40b703d4; the digest differs from tick 4944, and the dumps of tick 5000 differ in 510 words,
+  every one by -0x40: the pointers into the game's static data, moved 64 bytes by the port's (the graphdev data unit
+  left the link), as native-hw2 found at the same tick.
+- With the fix (34a85d0b, lockstep): US Free Mode against 40b703d4 every tick equal (11,217) and 30 of 30 frames;
+  EU (8,137 ticks compared), FR (10,656), DE (11,639) against builds of 40b703d4 every tick equal and 30 of 30
+  frames each; JP 30 of 30 frames (digest: the static data's move, above). The soak and the opening were run on
+  d9036232 (above); the fix changes only stack-held image records, which US does not use (Free Mode the same).
+- CPU time (the guest, not the reference PC: real time, US Free Mode 180 s, the software Vulkan, under the lock,
+  alternated; CPU seconds from /proc): main 50be5a61 (the merge's other parent, so main's Step 10.2 is in both) game
+  threads 111.2 and 117.5, the whole process 382.0 and 385.7; this lane (34a85d0b) 114.5 and 114.9, 390.3 and 383.1:
+  no worse within the runs' spread. (Against 40b703d4 itself the numbers would mix in main's Step 10.2.)

@@ -2,6 +2,9 @@
 typedef unsigned long long u64;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_texload.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #endif
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef struct sceGsLoadImage sceGsLoadImage;
@@ -84,15 +87,25 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     off = texture * sizeof(*gulTexData);
     pixels = pMalloc(payload_size);
     memcpy(pixels, cursor, payload_size);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_image_load_init(env,
+        ((const TexBuffData *)(off + (int)gulTexData))->address >> 6,
+        (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
+#else
     sceGsSetDefLoadImage(env,
         ((const TexBuffData *)(off + (int)gulTexData))->address >> 6,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     DW2_TEXTURE_LOAD(((const TexBuffData *)(off + (int)gulTexData))->address >> 6, blocks, psm, x, y, width, height, pixels);
 #endif
     FlushCache(0);
     SetDraw(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_image_load(env, pixels);
+#else
     sceGsExecLoadImage(env, pixels);
+#endif
     WaitLoadImage();
     SetDraw(1);
     free(pixels);

@@ -1,6 +1,9 @@
 /* Native TIM2 image transfer, using the exact LoadTim2Img header and descriptor types. */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_texload.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #endif
 #include "005_texture.h"
 
@@ -47,13 +50,21 @@ u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
  address>>=6;
  {
   unsigned short blocks = (adjusted_width + 63) / 64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  r_image_load_init(env, address, blocks, psm, 0, 0, width, height);
+#else
   sceGsSetDefLoadImage(env, address, blocks, psm, 0, 0, width, height);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
   DW2_TEXTURE_LOAD(address, blocks, psm, 0, 0, width, height, pixels);
 #endif
   FlushCache(0);
   SetDraw(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  r_image_load(env, (u128 *)pixels);
+#else
   sceGsExecLoadImage(env, (u128 *)pixels);
+#endif
   WaitLoadImage();
   SetDraw(1);
   {

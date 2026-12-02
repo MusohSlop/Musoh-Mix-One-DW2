@@ -5,10 +5,13 @@
    thread that reads the game's drawing stream); each takes effect in order with everything drawn before it.
 
    While the packet path still draws part of every frame, the renderer's draws go into the same queue as the
-   packets (port/src/render.c) and the GS thread plays them where they stand (gs_gpu.h, g_render). A field of the
+   packets (port/src/render.c) and the drawing thread plays them where they stand (port/src/render_gpu.c). A field of the
    material that is not given (R_SET_*) stays as the draw before left it, as the game's drawing state does. */
 #ifndef DW2_RENDER_H
 #define DW2_RENDER_H
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* A vertex. x, y: the game's drawing coordinates in pixels (the drawing area's origin is taken off them: r_origin);
    z: the game's depth, larger nearer, until the renderer gets a float projection (Step 6); rgba: R in the low
@@ -168,4 +171,78 @@ void r_record_begin(void);
 void r_record_mark(void *vif1_packet);
 void r_record_cancel(void);
 
+/* ---------------------------------------------------------------- the display (Step 6; port/src/display.c)
+
+   What the screen shows: two pictures (screen 0 and screen 1), each a rectangle of a buffer placed on the screen and
+   magnified, the first mixed over the second; whether the screen is interlaced, and whether each field is a whole
+   picture. The game shows screen 1 (its double buffer, swapped every vertical blank); screen 0 and the write-back of
+   it into a buffer are the feedback blur's (which the renderer does not draw yet: Daniel's decision of 2026-12-02,
+   docs/pc_port/native/effects/feedback_blur.md). It takes effect at once, not in the order of the draws: the screen
+   changes when the game says, ahead of the drawing still queued (the render thread reads it as it shows a frame).
+
+   The game's records of its display (the display halves of its double buffers, the feedback's) hold the words of
+   the PS2's display set-up, a layout the game's own code reads and writes: r_display_word reads one by what it is
+   into the named state (as r_state_word does for the drawing state), r_display_put a whole display record. */
+typedef struct r_screen {
+    unsigned int base, width, format;       /* the buffer shown: base (2048-pixel units), width (64 pixels), format */
+    unsigned int x, y;                      /* the picture's corner in it */
+    unsigned int dx, dy;                    /* where it starts on the screen (the screen's clock units; lines) */
+    unsigned int magh, magv;                /* magnified (minus 1) */
+    unsigned int w, h;                      /* its size on the screen, minus 1 (clock units; lines) */
+} r_screen;
+typedef struct r_display {
+    unsigned int on[2];                     /* screen 0 and screen 1 shown */
+    unsigned int mix_fixed, alpha_out, mix_bg, alpha;  /* screen 0 over 1: by `alpha` (mix_fixed) or its pixels' alpha;
+                                               which alpha is kept; mixed with the background colour */
+    unsigned int interlace, field_frames;   /* interlaced; each field a whole picture */
+    unsigned int bgcolor;
+    r_screen screen[2];
+    /* the write-back of the mixed picture into a buffer (the feedback blur) */
+    unsigned int wb_on, wb_base, wb_width, wb_from, wb_field, wb_alpha, wb_colour;
+    unsigned int wb_x, wb_y, wb_smph, wb_smpv, wb_w, wb_h;
+} r_display;
+extern r_display r_display_state;           /* (the render thread reads it as it shows a frame) */
+enum { R_DW_MODE = 1,                       /* the screens shown and how they mix */
+       R_DW_INTERLACE,                      /* interlace and field mode */
+       R_DW_BUFFER0, R_DW_RECT0,            /* screen 0: its buffer, its rectangle on the screen */
+       R_DW_BUFFER1, R_DW_RECT1,            /* screen 1 */
+       R_DW_BACKGROUND,
+       R_DW_WB_BUFFER, R_DW_WB_RECT, R_DW_WB_ON };   /* the write-back */
+
+void r_display_word(int what, unsigned long long value);
+void r_display_put(const void *record);     /* mode, interlace, screen 1's buffer and rectangle, background (5 words) */
+int r_display_field(void);                  /* the field the screen shows now (0 or 1; platform.c) */
+int r_vsync(void);                          /* wait for the next vertical blank; the field then (platform.c) */
+int r_sync(int mode);                       /* 0: wait until everything sent is drawn; 1: whether something is not
+                                               yet (platform.c) */
+
+/* The display's mode (the game's start-up: interlaced, NTSC or PAL, a frame per field), as the game's records of it
+   are made from it (r_dbuff_init); mode 1 changes nothing. */
+void r_display_reset(int mode, int interlace, int out_mode, int frame_mode);
+extern short r_display_interlace, r_display_out_mode, r_display_frame_mode;
+
+/* The game's double buffers: two display records and two drawing set-ups (the game's layout: its code reads and
+   changes their words, port/src/display.c). r_dbuff_init fills one (with both of the drawing set-ups, the game's;
+   r_dbuff1_init the opening's, with the first only); r_dbuff_swap shows record `id` and sends its drawing set-up.
+   r_half_offset gives a drawing set-up record (the first or the second, r_half_offset2) its origin: the screen's
+   centre, half a line lower for the second field. */
+void r_dbuff_init(void *db, short psm, short w, short h, short ztest, short zpsm, short clear);
+void r_dbuff1_init(void *db, short psm, short w, short h, short ztest, short zpsm, short clear);
+int r_dbuff_swap(void *db, int id);
+int r_dbuff1_swap(void *db, int id);
+void r_half_offset(void *draw, short centre_x, short centre_y, short half);
+void r_half_offset2(void *draw, short centre_x, short centre_y, short half);
+
+/* A drawing set-up record the game sends (a tag and its words), and images: a load's set-up record (r_image_load_init:
+   where in which buffer, w x h; 6 quadwords) and the load of `texels` with it; a store's record and the rectangle it
+   names read back into `dst`, as the buffer stores it. */
+int r_draw_env(const void *record);
+int r_image_load_init(void *record, short base, short width, short format, short x, short y, short w, short h);
+int r_image_load(const void *record, const void *texels);
+int r_image_store_init(void *record, short base, short width, short format, short x, short y, short w, short h);
+int r_image_store(const void *record, void *dst);
+
+#ifdef __cplusplus
+}
+#endif
 #endif

@@ -703,7 +703,7 @@ static int fps_now(void)
 
 int video_option(int which)
 {
-    return which == DW2_OPT_RENDERER ? 1 : which == DW2_OPT_FPS ? fps_now() : which == DW2_OPT_SCALE ? set.scale :
+    return which == DW2_OPT_FPS ? fps_now() : which == DW2_OPT_SCALE ? set.scale :
            which == DW2_OPT_WIDE ? vk_pad() : 0;
 }
 

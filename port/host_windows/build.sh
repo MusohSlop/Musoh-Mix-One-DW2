@@ -23,8 +23,8 @@ CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -I$HERE -I$HERE/.
 mkdir -p "$OUT/vk"
 ln -sfn /usr/include/vulkan "$OUT/vk/vulkan"
 ln -sfn /usr/include/vk_video "$OUT/vk/vk_video"
-glslangValidator -V --quiet --vn gs_vert_spv -o "$OUT/vk/gs_vert.h" "$HERE/gs.vert"
-glslangValidator -V --quiet --vn gs_frag_spv -o "$OUT/vk/gs_frag.h" "$HERE/gs.frag"
+glslangValidator -V --quiet --vn render_vert_spv -o "$OUT/vk/render_vert.h" "$HERE/render.vert"
+glslangValidator -V --quiet --vn render_frag_spv -o "$OUT/vk/render_frag.h" "$HERE/render.frag"
 # the DLL at a fixed high address, outside every PS2 range the host maps
 $CC $CFLAGS -isystem "$OUT/vk" -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c" "$HERE/signals.c" "$HERE/linux_abi.c" \
     "$HERE/video.c" "$HERE/input.c" "$HERE/audio.c" "$HERE/vk.c" \

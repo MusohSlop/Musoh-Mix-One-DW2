@@ -18,6 +18,9 @@ extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw
 extern "C" void r_send(int chan, const void *tag);
 #endif
 }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"
+#endif
 extern Sprite g_sprite;
 extern PacketBlock g_displayList;
 extern GsDBuff g_gsDBuff;
@@ -41,8 +44,13 @@ int OnHandleVSync(int cause)
         Sprite *sprite;
         int active;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);                  /* PC: the renderer's display (port/src/display.c) */
+        r_dbuff1_swap(&g_gsDBuff, g_nActiveBuff);
+#else
         sceGsSyncPath(0, 0);
         sceGsSwapDBuff(&g_gsDBuff, g_nActiveBuff);
+#endif
         sprite = &g_sprite;
         if (g_nFadeIn) {
             active = g_nActiveBuff;
@@ -54,12 +62,21 @@ int OnHandleVSync(int cause)
         }
         {
             char *draw = active ? g_gsDBuff.draw0 : g_gsDBuff.draw1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            short field = r_display_field();
+            r_half_offset(draw, 2048, 2048, field);
+#else
             short field = (*(volatile u64 *)0x12001000 >> 13) & 1;
             sceGsSetHalfOffset(draw, 2048, 2048, field);
+#endif
         }
         g_nActiveBuff ^= 1;
         iFlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0, 0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_list_open_raw(&g_displayList, 256);
         r_list_read_raw(&g_displayList);
