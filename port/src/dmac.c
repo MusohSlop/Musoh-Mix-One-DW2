@@ -110,9 +110,14 @@ void dw2_gs_tick(unsigned int tick);
 /* where the DMA thread is (dw2_dma_wait's report): the data it delivers, how many deliveries so far, the MARK it
    is in (native_model.c) and whether it is inside it */
 volatile unsigned int dw2_dma_at[4];
+int r_list_play(unsigned int tag, int ch);
+void r_list_seen(unsigned int kind, unsigned int a, unsigned int b);
+void r_list_check_end(void);
+void r_gif_events(const unsigned int *q, unsigned int n, void (*fn)(unsigned int, unsigned int, unsigned int));
+extern int dw2_src_marked;                  /* (render.c: a reference's data came last) */
+extern int dw2_list_checking;               /* (render.c: DW2_LIST=check compares this transfer) */
 static void deliver(int ch, unsigned int madr, unsigned int qwc)
 {
-    static unsigned int marked;
     dw2_dma_at[0] = madr;
     dw2_dma_at[1]++;
     if (!qwc)
@@ -127,21 +132,25 @@ static void deliver(int ch, unsigned int madr, unsigned int qwc)
         }
         dw2_census_src = by_sender ? dma_sender[ch] : madr & 0x81ffffffu;
     }
-    if (ch == 1 && (marked || vif1_ref)) {      /* what the GS draws from here on is drawn from this data */
+    if (ch == 1 && (dw2_src_marked || vif1_ref)) {      /* what the GS draws from here on is drawn from this data */
         dw2_gs_source(vif1_ref ? madr & 0x01ffffffu : 0, qwc);
-        marked = vif1_ref;
+        r_list_seen(5, vif1_ref ? madr & 0x01ffffffu : 0, vif1_ref ? qwc : 0);
+        dw2_src_marked = vif1_ref;
     }
     dw2_dma_qwords[ch] += qwc;
     if (ch == 2 && qwc == 1) {                  /* the renderer's place in the GIF channel's chain (port/src/render.c) */
         const unsigned int *w = (const unsigned int *)addr(madr);
         if (w[0] == 0 && w[1] == 0 && w[2] == 0x4457324au) {
             void dw2_render_play(unsigned int imm);
+            r_list_seen(4, w[3], 0);
             dw2_render_play(w[3]);
             return;
         }
     }
     if (ch == 2) {
         dw2_gs_path = 3;
+        if (dw2_list_checking)
+            r_gif_events((const unsigned int *)addr(madr), qwc, r_list_seen);
         dw2_gif_data(addr(madr), qwc);
         dw2_gs_path = 0;
     }
@@ -193,6 +202,10 @@ static void run_chain(int ch)
     /* a pending QWC from MADR is sent first, as the DMAC does when STR is set with QWC != 0 */
     if (DW2_REG32(b + QWC) & 0xffff)
         run_normal(ch);
+    if ((ch == 1 || ch == 2) && r_list_play(tadr, ch)) {     /* the packet's command list (render.c) */
+        DW2_REG32(b + QWC) = 0;
+        return;
+    }
     while (guard++ < 1000000) {
         const unsigned int *tag = (const unsigned int *)addr(tadr);
         unsigned int qwc = tag[0] & 0xffff, id = (tag[0] >> 28) & 7, a = tag[1], irq = tag[0] >> 31;
@@ -249,6 +262,8 @@ static void run_chain(int ch)
     }
 done:
     DW2_REG32(b + TADR) = tadr;
+    if (ch == 1 || ch == 2)
+        r_list_check_end();
     DW2_REG32(b + QWC) = 0;
 }
 

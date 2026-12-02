@@ -33,6 +33,8 @@ typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
+void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
+void r_list_mark(const void *at, unsigned int imm);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 void sceVif1PkCnt(void *pk, unsigned int flag);
@@ -556,7 +558,7 @@ int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
     w->tex[4] = (u32)tex0; w->tex[5] = (u32)(tex0 >> 32); w->tex[6] = 0; w->tex[7] = 0;
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }
@@ -600,7 +602,7 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
     wjobs[s][k].bone = bone;
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }
@@ -713,7 +715,7 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
        half to the VIF), then closed, as draw_weapon builds its own */
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0xc000u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0xc000u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     last_native = 1;
     return 1;

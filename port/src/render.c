@@ -459,6 +459,8 @@ static u32 *last_end;
 static u32 last_piece;
 
 static void record_mark(void *vif1_packet, int gif);
+void r_list_piece(const void *at, unsigned int k);
+void r_list_code(void *packet, unsigned int code);
 void r_record_mark(void *vif1_packet) { record_mark(vif1_packet, 0); }
 void r_record_mark_gif(void *gif_packet) { record_mark(gif_packet, 1); }
 
@@ -488,12 +490,13 @@ static void record_mark(void *vif1_packet, int gif)
         sceGifPkCnt(vif1_packet, 0, 0, 0);
         p = *(u32 **)vif1_packet;
         p[0] = 0; p[1] = 0; p[2] = PLAY_MARK; p[3] = k;
+        r_list_piece(p, k);
         *(u32 **)vif1_packet = p + 4;
         sceGifPkTerminate(vif1_packet);
     } else {
         sceVif1PkCnt(vif1_packet, 0);
         sceVif1PkAlign(vif1_packet, 2, 0);
-        sceVif1PkAddCode(vif1_packet, 0x07000000u | 0x8000u | k);
+        r_list_code(vif1_packet, 0x07000000u | 0x8000u | k);
         sceVif1PkTerminate(vif1_packet);
     }
     last_packet = vif1_packet;
@@ -728,6 +731,295 @@ int dw2_render_gif(const void *data, unsigned int qwc)
     r_object((u32)data, qwc);
     gif_scan((const u32 *)data, qwc, 1);
     return 1;
+}
+
+/* ---------------------------------------------------------------- the frame's command lists (Step 6)
+
+   The game builds each frame in packets of its own: gVif1Packet (two, at 0x120000 and 0x190000, sent on the VIF1
+   channel by main_callback) and gPacket (two, the GIF channel's). A list keeps, for one such packet, what the
+   stream would act on, each with its place in the packet: the MARKs of the natives' jobs and of the recorded 2D
+   pieces, the DIRECT data written into it (sceVif1PkCloseDirectCode), the GIF data of a GIF packet
+   (sceGifPkCloseGifTag), and a reference the 2D reader left as one. The libraries write a packet forward, and the
+   skips over room reserved for a job go forward too, so the stream met these in the order of their places: a list
+   is played in that order (sorted when it is sent), without a DMA tag or VIF code read. Data an entry names is read
+   when it is played, as the DMA read it. sceDmaSend of a packet with a list plays the list (dmac.c, run_chain);
+   DW2_LIST=0 walks the chain as before, DW2_LIST=check walks it and compares what it meets with the list. */
+enum { LE_MARK = 1, LE_DIRECT, LE_REF, LE_GIF, LE_PIECE };
+typedef struct lent { u32 at, kind, a, b; } lent;
+typedef struct rlist { u32 base, *const *cur; int gif; lent *e; u32 n, sorted; } rlist;
+#define LISTS 8
+#define LIST_E (1u << 17)
+static rlist lists[LISTS];
+static int nlists;
+
+int r_list_mode(void)                               /* 0 the chain, 1 the lists, 2 both, compared */
+{
+    static int mode = -1;
+    if (mode < 0) {
+        const char *e = getenv("DW2_LIST");
+        mode = !e ? 0 : e[0] == 'c' ? 2 : e[0] != '0';
+    }
+    return mode;
+}
+
+/* sceVif1PkInit/Reset, sceGifPkInit/Reset (render_pk.c): the packet starts again, its list with it */
+void r_list_open(void *packet, int gif)
+{
+    u32 base = ((u32 *)packet)[1];
+    int i;
+    for (i = 0; i < nlists && lists[i].base != base; i++)
+        ;
+    if (i == nlists) {
+        if (nlists == LISTS)
+            return;
+        lists[i].e = dw2_big_alloc(LIST_E * sizeof(lent));
+        lists[i].base = base;
+        nlists++;
+    }
+    lists[i].cur = (u32 *const *)packet;
+    lists[i].gif = gif;
+    lists[i].n = 0;
+    lists[i].sorted = 1;
+}
+
+/* the list of the packet that holds the place `at` (between its start and where it is written up to) */
+static rlist *list_at(u32 at)
+{
+    int i;
+    for (i = 0; i < nlists; i++)
+        if (at >= lists[i].base && at <= (u32)*lists[i].cur + 64)
+            return &lists[i];
+    return 0;
+}
+
+static void list_add(const void *at, u32 kind, u32 a, u32 b)
+{
+    rlist *l = list_at((u32)at);
+    lent *e;
+    if (!l || r_list_mode() == 0)
+        return;
+    if (l->n == LIST_E) {
+        static u32 told;
+        if (told++ < 5)
+            dw2_log("lists: ", "a packet with too many entries");
+        return;
+    }
+    e = &l->e[l->n++];
+    e->at = (u32)at; e->kind = kind; e->a = a; e->b = b;
+    if (l->n > 1 && e[-1].at > e->at)
+        l->sorted = 0;
+}
+
+/* a VIF MARK the packet carries at `at` */
+void r_list_mark(const void *at, unsigned int imm) { list_add(at, LE_MARK, imm & 0xffff, 0); }
+/* VIF DIRECT data (qwc quadwords of GIF data at `data`) whose code is at `at` */
+void r_list_direct(const void *at, const void *data, unsigned int qwc) { list_add(at, LE_DIRECT, (u32)data, qwc); }
+/* a reference (the tag at `at`) to qwc quadwords of VIF codes and their data, which the 2D reader left as one */
+void r_list_ref(const void *at, const void *data, unsigned int qwc) { list_add(at, LE_REF, (u32)data, qwc); }
+/* GIF data of a GIF packet: a GIF tag and its data, n quadwords */
+void r_list_gif(const void *at, unsigned int n) { list_add(at, LE_GIF, (u32)at, n); }
+/* a recorded 2D piece the GIF packet carries at `at` (the quadword that names it) */
+void r_list_piece(const void *at, unsigned int k) { list_add(at, LE_PIECE, k, 0); }
+
+/* sceVif1PkAddCode of a MARK, with its entry */
+void r_list_code(void *packet, unsigned int code)
+{
+    void sceVif1PkAddCode(void *pk, unsigned int code);
+    list_add(*(u32 **)packet, LE_MARK, code & 0xffff, 0);
+    sceVif1PkAddCode(packet, code);
+}
+
+static rlist *list_sent(u32 tag)
+{
+    int i;
+    tag &= 0x0fffffffu;
+    for (i = 0; i < nlists; i++)
+        if (lists[i].base == tag)
+            break;
+    if (i == nlists)
+        return 0;
+    if (!lists[i].sorted) {                          /* (stable: entries at one place keep their order) */
+        lent *e = lists[i].e, t;
+        u32 n = lists[i].n, j, k;
+        for (j = 1; j < n; j++) {
+            t = e[j];
+            for (k = j; k > 0 && e[k - 1].at > t.at; k--)
+                e[k] = e[k - 1];
+            e[k] = t;
+        }
+        lists[i].sorted = 1;
+    }
+    return &lists[i];
+}
+
+/* The events a list stands for, as the stream met them: a MARK (a: imm), DIRECT data (a: data, b: qwc), GIF data
+   (a: the tag, b: quadwords), a 2D piece of the GIF channel (a: its number), the start of a reference's data (a, b)
+   (DW2_LIST=check compares them). VIF codes in referenced data are read here: that is the 2D reader's part (the
+   data a game's 2D builder made), not the chain's. */
+enum { EV_MARK = 1, EV_DIRECT, EV_GIF, EV_PIECE, EV_SOURCE };
+typedef void (*ev_fn)(u32 kind, u32 a, u32 b);
+static void ref_events(const u32 *w, u32 qwc, ev_fn fn)
+{
+    u32 k = 0, nw = qwc * 4;
+    while (k < nw) {
+        u32 code = w[k], cmd = code >> 24 & 0x7f, n;
+        if (cmd == 0x07) {
+            if (code & 0xc000)
+                fn(EV_MARK, code & 0xffff, 0);
+            k++;
+        } else if (cmd == 0x50 || cmd == 0x51) {
+            n = code & 0xffff;
+            if (!n) n = 0x10000;
+            fn(EV_DIRECT, (u32)(w + ((k + 4) & ~3u)), n);
+            k = ((k + 4) & ~3u) + n * 4;
+        } else {
+            k++;
+        }
+    }
+}
+
+int dw2_src_marked;              /* a reference's data came last: the next data says the source is 0 (dmac.c's deliver, the lists) */
+
+/* GIF data: each tag and its data (n quadwords from q) as an event */
+void r_gif_events(const unsigned int *q, unsigned int n, void (*fn)(unsigned int, unsigned int, unsigned int))
+{
+    u32 i = 0;
+    while (i < n) {
+        u32 nloop = q[i * 4] & 0x7fff, flg = q[i * 4 + 1] >> 26 & 3, nreg = q[i * 4 + 1] >> 28, len;
+        if (!nreg) nreg = 16;
+        len = flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
+        fn(EV_GIF, (u32)(q + i * 4), 1 + len);
+        i += 1 + len;
+    }
+}
+
+/* the list's events; `marked` the source state to start from (returned as it ends) */
+static int list_events(const rlist *l, ev_fn fn, int marked)
+{
+    u32 i;
+    for (i = 0; i < l->n; i++) {
+        const lent *e = &l->e[i];
+        if (!l->gif) {
+            if (e->kind == LE_REF) {
+                fn(EV_SOURCE, e->a & 0x01ffffffu, e->b);
+                marked = 1;
+                ref_events((const u32 *)e->a, e->b, fn);
+                continue;
+            }
+            if (marked) {
+                fn(EV_SOURCE, 0, 0);
+                marked = 0;
+            }
+        }
+        if (e->kind == LE_MARK)
+            fn(EV_MARK, e->a, 0);
+        else if (e->kind == LE_DIRECT)
+            fn(EV_DIRECT, e->a, e->b);
+        else if (e->kind == LE_GIF)
+            r_gif_events((const u32 *)e->a, 1, fn);         /* (one tag: its length as the tag says when played) */
+        else if (e->kind == LE_REF)
+            r_gif_events((const u32 *)e->a, e->b, fn);      /* (a GIF packet's reference: the tags in it) */
+        else if (e->kind == LE_PIECE)
+            fn(EV_PIECE, e->a, 0);
+    }
+    return marked;
+}
+
+/* playing: what vu.c's VIF and dmac.c's deliver did with each */
+extern unsigned int dw2_gs_path;
+void dw2_native_mark(unsigned int imm);
+void dw2_gs_source(unsigned int address, unsigned int qwc);
+static void play_event(u32 kind, u32 a, u32 b)
+{
+    switch (kind) {
+    case EV_MARK: dw2_native_mark(a); break;
+    case EV_DIRECT: dw2_gs_path = 2; dw2_gif_data((const void *)a, b); dw2_gs_path = 0; break;
+    case EV_GIF: dw2_gs_path = 3; dw2_gif_data((const void *)a, b); dw2_gs_path = 0; break;
+    case EV_PIECE: dw2_render_play(a); break;
+    case EV_SOURCE: dw2_gs_source(a, b); break;
+    }
+}
+
+/* the check: the events of the list being compared, and how far the chain has come */
+static struct { u32 kind, a, b; } *chk_ev;
+static u32 chk_n, chk_at, chk_bad, chk_sends, chk_events;
+static const rlist *chk_list;
+int dw2_list_checking;
+static void chk_put(u32 kind, u32 a, u32 b)
+{
+    if (chk_n < LIST_E * 2) {
+        chk_ev[chk_n].kind = kind; chk_ev[chk_n].a = a; chk_ev[chk_n].b = b;
+        chk_n++;
+    }
+}
+static void chk_report(const char *what, u32 kind, u32 a, u32 b)
+{
+    if (chk_bad++ < 40) {
+        char line[200];
+        snprintf(line, sizeof line, "%s at event %u of %u (list %08x, %u entries): the chain %u %08x %u, the list %u %08x %u",
+                 what, chk_at, chk_n, chk_list ? chk_list->base : 0, chk_list ? chk_list->n : 0, kind, a, b,
+                 chk_at < chk_n ? chk_ev[chk_at].kind : 0, chk_at < chk_n ? chk_ev[chk_at].a : 0,
+                 chk_at < chk_n ? chk_ev[chk_at].b : 0);
+        dw2_log("list check: ", line);
+    }
+}
+
+/* dmac.c, run_chain: a transfer starts at `tag` on channel ch (1 VIF1, 2 GIF). 1: its list was played (the chain is
+   not to be walked); 0: walk it (in check mode, compared with the list) */
+int r_list_play(unsigned int tag, int ch)
+{
+    rlist *l;
+    int mode = r_list_mode();
+    if (!mode || !(l = list_sent(tag)) || l->gif != (ch == 2))
+        return 0;
+    if (mode == 1) {
+        dw2_src_marked = list_events(l, play_event, dw2_src_marked);
+        return 1;
+    }
+    if (!chk_ev)
+        chk_ev = dw2_big_alloc(LIST_E * 2 * sizeof *chk_ev);
+    chk_n = chk_at = 0;
+    {
+        list_events(l, chk_put, dw2_src_marked);     /* (the chain's deliveries keep the state while walking) */
+    }
+    chk_list = l;
+    dw2_list_checking = 1;
+    return 0;
+}
+
+/* (check mode) the chain met an event: vu.c (MARK, DIRECT), dmac.c (GIF data, a piece, a source) */
+void r_list_seen(unsigned int kind, unsigned int a, unsigned int b)
+{
+    if (!chk_list)
+        return;
+    chk_events++;
+    if (chk_at >= chk_n)
+        chk_report("an event the list does not have", kind, a, b);
+    else if (chk_ev[chk_at].kind != kind || chk_ev[chk_at].a != a || (b && chk_ev[chk_at].b && chk_ev[chk_at].b != b)) {
+        chk_report("a different event", kind, a, b);
+        if (kind != EV_SOURCE && chk_ev[chk_at].kind == EV_SOURCE)
+            chk_at++;                                /* (resynchronise past a source mark) */
+        else if (kind == EV_SOURCE)
+            return;
+    }
+    chk_at++;
+}
+
+void r_list_check_end(void)
+{
+    if (!chk_list)
+        return;
+    while (chk_at < chk_n && chk_ev[chk_at].kind == EV_SOURCE)
+        chk_at++;                                    /* (the chain says it at its next delivery) */
+    if (chk_at < chk_n)
+        chk_report("the chain ended before the list", 0, 0, 0);
+    if (++chk_sends % 2000 == 0) {
+        char line[96];
+        snprintf(line, sizeof line, "%u sends, %u events compared, %u different", chk_sends, chk_events, chk_bad);
+        dw2_log("list check: ", line);
+    }
+    chk_list = 0;
+    dw2_list_checking = 0;
 }
 
 /* the same, read now even while recording (its values go into the recording, not a reference to it): for drawing

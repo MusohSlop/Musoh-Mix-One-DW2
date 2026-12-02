@@ -35,6 +35,8 @@ typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
+void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
+void r_list_mark(const void *at, unsigned int imm);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 int dw2_native_on(const char *family);
@@ -207,6 +209,8 @@ static void mark_tag(u32 *t, const void *after, u32 s, int k, u32 c2, u32 c3)
     t[2] = 0;
     t[3] = 0;
     t[4] = k < 0 ? 0 : 0x07000000u | 0x4000u | s << 12 | (u32)k;
+    if (k >= 0)
+        r_list_mark(t + 4, t[4]);
     t[5] = 0;
     t[6] = c2;
     t[7] = c3;
@@ -337,7 +341,7 @@ int dw2_native_initdraw(void *pk, int entry, const void *ws, const void *nl, con
     sceVif1PkAlign(pk, 2, 0);
     if (k >= 0) {
         dw2_native_camera_set(c, entry);
-        sceVif1PkAddCode(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
+        r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
     } else {                            /* the upload to VU qw 0 and the MSCALF */
         sceVif1PkOpenUpkCode(pk, 0, 108, 4, 4);
         sceVif1PkAddUpkData32N(pk, ws, 16);
@@ -789,7 +793,7 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
     }
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0x4800u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0x4800u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }
@@ -2350,7 +2354,7 @@ static void mark_add(void *pk, u32 s, int k, u32 c2, u32 c3)
     void sceVif1PkAddCode(void *pk, unsigned int code);
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
     if (c2 || c3) {
         sceVif1PkAddCode(pk, c2);
         sceVif1PkAddCode(pk, c3);
@@ -3629,6 +3633,8 @@ static u32 *sc_tag(u32 *p)
     p[1] = 0;
     p[2] = 0x07000000u | 0x4c00u | s << 12;
     p[3] = 0x07000000u | 0x8000u | k;
+    r_list_mark(p + 2, p[2]);
+    r_list_mark(p + 3, p[3]);
     sc_open = p + 4;
     return p + 4;
 }
@@ -3960,7 +3966,7 @@ int dw2_native_arrows_job(void *pk, const void *model, const void *list)
     jobs[s][k].aux = (const u32 *)model;
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }

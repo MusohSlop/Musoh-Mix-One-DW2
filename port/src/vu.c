@@ -1460,9 +1460,12 @@ typedef struct vif {
     int nfill;
     u8 pend[24];                 /* UNPACK bytes not yet a whole vector */
     int npend;
+    int direct_new;              /* (DW2_LIST=check) a DIRECT whose data has not come yet */
 } vif;
 
 static vif VIF[2];
+extern int dw2_list_checking;            /* port/src/render.c: DW2_LIST=check compares the events with the list */
+void r_list_seen(unsigned int kind, unsigned int a, unsigned int b);
 
 static void vif_init(void)
 {
@@ -2492,6 +2495,7 @@ static void vif_word(vif *x, u32 w)
         switch (x->cmd) {
         case 0x50: case 0x51:
             x->fill[x->nfill++] = w;
+            x->direct_new = 0;
             if (x->nfill == 4) { dw2_gs_path = 2; dw2_gif_data(x->fill, 1); dw2_gs_path = 0; x->nfill = 0; }
             break;
         case 0x4a:
@@ -2564,6 +2568,8 @@ static void vif_word(vif *x, u32 w)
         case 0x07:                                                    /* MARK */
             if (x->unit == 1 && (imm & 0xc000)) {
                 void dw2_native_mark(unsigned int imm);                /* port/src/native_model.c */
+                if (dw2_list_checking)
+                    r_list_seen(1, (u32)imm & 0xffff, 0);
                 dw2_native_mark((u32)imm & 0xffff);
             }
             break;
@@ -2573,7 +2579,7 @@ static void vif_word(vif *x, u32 w)
         case 0x20: x->cmd = cmd; x->left = 1; break;
         case 0x30: case 0x31: x->cmd = cmd; x->left = 4; break;
         case 0x4a: x->cmd = cmd; x->left = (num ? num : 256) * 2; x->addr = imm * 8; trace("mpg", x->unit, (u32)imm * 8, (u32)(num ? num : 256)); break;
-        case 0x50: case 0x51: x->cmd = cmd; x->left = (imm ? imm : 65536) * 4; x->nfill = 0; break;
+        case 0x50: case 0x51: x->cmd = cmd; x->left = (imm ? imm : 65536) * 4; x->nfill = 0; x->direct_new = 1; break;
         default:
             if (cmd >= 0x60) {
                 x->cmd = cmd;
@@ -2632,6 +2638,9 @@ static void vif_data(vif *x, const u32 *w, unsigned int count, int tte)
                     }
                 }
             }
+            if (x->direct_new && x->unit == 1 && dw2_list_checking)
+                r_list_seen(2, (u32)(w + i), (u32)x->left / 4);
+            x->direct_new = 0;
             dw2_gs_path = 2;
             dw2_gif_data(w + i, qn);
             dw2_gs_path = 0;
