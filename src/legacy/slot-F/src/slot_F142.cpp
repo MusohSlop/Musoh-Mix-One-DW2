@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #pragma interface
 typedef unsigned U;typedef unsigned long long U64;
 extern "C" {void*memset(void*,int,unsigned),*malloc(unsigned);void MEMFREE(void*),exit(int),FlushCache(int);int sceGsSyncPath(int,int);extern int _2FU$SECTOR_SIZE;int OpenB__Q22FU5CFilePCc(void*,const char*),GetSectorSize__Q22FU5CFile(void*);void ReadB__Q22FU5CFilePvUiUi(void*,void*,unsigned,unsigned);int Init__15CTextureManagerii(void*,int,int),AddTextureFromFTX__15CTextureManagerPUI80(void*,void*);void FixTexture__15CTextureManageri(void*,int);}
@@ -15,10 +18,18 @@ extern "C" int SetupOpeningTexture__Fv(){
  CTextureManager textures;
  Init__15CTextureManagerii(&textures,13440,16384);
  if(!AddTextureFromFTX__15CTextureManagerPUI80(&textures,data))exit(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ FixTexture__15CTextureManageri(&textures,0);FlushCache(0);r_sync(0);
+#else
  FixTexture__15CTextureManageri(&textures,0);FlushCache(0);sceGsSyncPath(0,0);
+#endif
  U*p=g_displayList;p[0]=0x10000004;p[1]=0;p+=2;*p++=0x13000000;*p++=0x50000004;
  p=AddEnv(p,textures.textures.items[0]->regs);
  InitColor(&g_sprite);
  p[0]=0x4000000d;p[1]=(U)&g_sprite;p+=2;*p++=0;*p++=0x5000000d;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;FlushCache(0);r_sync(0);MEMFREE(data);return 1;
+#else
  p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;FlushCache(0);sceGsSyncPath(0,0);MEMFREE(data);return 1;
+#endif
 }

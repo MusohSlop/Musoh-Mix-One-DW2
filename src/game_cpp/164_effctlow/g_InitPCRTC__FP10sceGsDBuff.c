@@ -17,7 +17,12 @@ extern int _bPCRTCBlur;
 extern unsigned int _uiFrameNum;
 extern Display16 sSysDisp1[2];
 static inline void SetField(u32*p,u32 mask,u32 value){*p=(*p&~mask)|value;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: a plain C name (the opening declares it so, include/135_OpeningManager.h): no symbol named for the GS's types */
+void g_InitPCRTC(void *buffer) {
+#else
 void g_InitPCRTC__FP10sceGsDBuff(void *buffer) {
+#endif
     Display40 *p=(Display40 *)buffer;
     Display16 *out=sSysDisp1;
     int i;

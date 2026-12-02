@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union {u128 q;u64 l[2];} Quad;
@@ -9,14 +12,30 @@ extern void sceDmaSend(void*,void*),sceGsSyncPath(int,int),FlushCache(int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the same GIF data, sent as the draw environment is (port/src/gslib.c): no DMA chain */
 extern int sceGsPutDrawEnv(void*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void set_dimx(int i){r_draw_env(gSetDIMX[i]+16);r_sync(0);}
+#else
 void set_dimx(int i){sceGsPutDrawEnv(gSetDIMX[i]+16);sceGsSyncPath(0,0);}
+#endif
+#else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void set_dimx(int i){sceDmaSend(gDrawDmaChan,gSetDIMX[i]);r_sync(0);}
 #else
 void set_dimx(int i){sceDmaSend(gDrawDmaChan,gSetDIMX[i]);sceGsSyncPath(0,0);}
+#endif
 #endif
 void AddSetGsRegsterVif1(void*p,u64 reg,u64 value){Quad tag;sceVif1PkCnt(p,0);sceVif1PkAlign(p,2,3);sceVif1PkOpenDirectCode(p,0);tag.l[0]=0x1000000000008001ULL;tag.l[1]=14;sceVif1PkAddDirectDataN(p,&tag,1);tag.l[0]=value;tag.l[1]=reg;sceVif1PkAddDirectDataN(p,&tag,1);sceVif1PkCloseDirectCode(p);sceVif1PkTerminate(p);}
 void set_dimx2(void*p,int i){Quad tag;sceVif1PkCnt(p,0);sceVif1PkAlign(p,2,0);sceVif1PkAlign(p,2,3);sceVif1PkOpenDirectCode(p,0);tag.l[0]=0x1000000000008002ULL;tag.l[1]=14;sceVif1PkAddDirectDataN(p,&tag,1);tag.l[0]=1;tag.l[1]=69;sceVif1PkAddDirectDataN(p,&tag,1);tag.l[0]=gDither[i];tag.l[1]=68;sceVif1PkAddDirectDataN(p,&tag,1);sceVif1PkCloseDirectCode(p);sceVif1PkTerminate(p);}
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;r_draw_env(&tags[1]);r_sync(0);}
+#else
 void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;sceGsPutDrawEnv(&tags[1]);sceGsSyncPath(0,0);}
+#endif
+#else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;FlushCache(0);sceDmaSend(gDrawDmaChan,tags);r_sync(0);}
 #else
 void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;FlushCache(0);sceDmaSend(gDrawDmaChan,tags);sceGsSyncPath(0,0);}
+#endif
 #endif

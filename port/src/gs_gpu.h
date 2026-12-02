@@ -930,9 +930,9 @@ static void gpu_xfer(void)
 
 static int disp_rows(void)
 {
-    u64 pmode = DW2_REG64(0x12000000u), disp = DW2_REG64(0x12000000u + ((pmode & 2) ? 0xa0 : 0x80));
-    int h = (int)(bits(disp, 44, 11) + 1) / ((int)bits(disp, 27, 2) + 1);
-    if ((DW2_REG64(0x12000020u) & 3) == 3)
+    const r_screen *s = shown_screen();
+    int h = (int)(s->h + 1) / ((int)s->magv + 1);
+    if (shown_field())
         h /= 2;
     return h <= 0 || h > 512 ? 256 : h;
 }
@@ -947,7 +947,7 @@ static void g_state_build(const rsetup *c, const rprim *attr)
     gtgt *t;
     __builtin_memset(&n, 0, sizeof n);
     /* a buffer's picture ends where the display's does: the rows after it in the last pages hold textures */
-    cap = is_shown(fbp / 32) || fbp / 32 == bits(disp_reg(), 0, 9) ? disp_rows() : 512;
+    cap = is_shown(fbp / 32) || fbp / 32 == shown_screen()->base ? disp_rows() : 512;
     if (need_h > cap) need_h = cap;
     ti = gt_get(fbp, fbw, fpsm == PSMCT24 ? PSMCT32 : fpsm, 0, need_h);     /* (24-bit: the same words, alpha kept) */
     t = &gt[ti];
@@ -2403,15 +2403,14 @@ save:
 
 static int gpu_frame(int done_fbp)
 {
-    u64 pmode = DW2_REG64(0x12000000u);
-    int circuit = (pmode & 2) ? 2 : 1, field = (DW2_REG64(0x12000020u) & 3) == 3, w, h, magh, i, ti = -1, shown = 0, fps;
-    u64 fb = DW2_REG64(0x12000000u + (circuit == 2 ? 0x90 : 0x70)), disp = DW2_REG64(0x12000000u + (circuit == 2 ? 0xa0 : 0x80));
-    u32 fbp = (done_fbp >= 0 ? (u32)done_fbp : bits(fb, 0, 9)) * 32, fbw = bits(fb, 9, 6);
-    int dbx = (int)bits(fb, 32, 11), dby = (int)bits(fb, 43, 11);
+    const r_screen *s = shown_screen();
+    int field = shown_field(), w, h, magh, i, ti = -1, shown = 0, fps;
+    u32 fbp = (done_fbp >= 0 ? (u32)done_fbp : s->base) * 32, fbw = s->width;
+    int dbx = (int)s->x, dby = (int)s->y;
     static unsigned int frames;
-    magh = (int)bits(disp, 23, 4) + 1;
-    w = (int)(bits(disp, 32, 12) + 1) / magh;
-    h = (int)(bits(disp, 44, 11) + 1) / ((int)bits(disp, 27, 2) + 1);
+    magh = (int)s->magh + 1;
+    w = (int)(s->w + 1) / magh;
+    h = (int)(s->h + 1) / ((int)s->magv + 1);
     if (field) h /= 2;
     if (w > 640) w = 640;
     if (h > 512) h = 512;
@@ -2516,14 +2515,13 @@ static int gpu_frame(int done_fbp)
    the GS's resolution (a frame dump, DW2_FRAMES); 0 when no target is that buffer */
 static int g_frame_rgb(int done_fbp, u8 *rgb, int *wp, int *hp)
 {
-    u64 pmode = DW2_REG64(0x12000000u);
-    int circuit = (pmode & 2) ? 2 : 1, w, h, i, ti = -1, k;
-    u64 fb = DW2_REG64(0x12000000u + (circuit == 2 ? 0x90 : 0x70)), disp = DW2_REG64(0x12000000u + (circuit == 2 ? 0xa0 : 0x80));
-    u32 fbp = (done_fbp >= 0 ? (u32)done_fbp : bits(fb, 0, 9)) * 32, fbw = bits(fb, 9, 6);
-    int dbx = (int)bits(fb, 32, 11), dby = (int)bits(fb, 43, 11);
-    w = (int)(bits(disp, 32, 12) + 1) / ((int)bits(disp, 23, 4) + 1);
-    h = (int)(bits(disp, 44, 11) + 1) / ((int)bits(disp, 27, 2) + 1);
-    if ((DW2_REG64(0x12000020u) & 3) == 3) h /= 2;
+    const r_screen *s = shown_screen();
+    int w, h, i, ti = -1, k;
+    u32 fbp = (done_fbp >= 0 ? (u32)done_fbp : s->base) * 32, fbw = s->width;
+    int dbx = (int)s->x, dby = (int)s->y;
+    w = (int)(s->w + 1) / ((int)s->magh + 1);
+    h = (int)(s->h + 1) / ((int)s->magv + 1);
+    if (shown_field()) h /= 2;
     if (w > 640) w = 640;
     if (h > 512) h = 512;
     if (w <= 0 || h <= 0) { w = 640; h = 448; }

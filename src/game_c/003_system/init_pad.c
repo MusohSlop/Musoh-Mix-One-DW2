@@ -3,6 +3,9 @@
 extern volatile u64 pad_old;
 extern int bInitPad(int, int);
 extern int sceGsSyncV(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int r_vsync(void);
+#endif
 extern int scePadSetMainMode(int port, int slot, int offs, int lock);
 extern int scePadGetReqState(int port, int slot);
 extern int scePadGetState(int port, int slot);
@@ -20,7 +23,11 @@ void init_pad(void)
     state = 0;
     count = 60;
     do {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_vsync();                      /* PC: the next vertical blank (port/src/platform.c) */
+#else
         sceGsSyncV(0);
+#endif
         count--;
         switch (state) {
         case 0:

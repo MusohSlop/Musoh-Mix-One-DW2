@@ -46,7 +46,9 @@ void init_system(void)
     sceDevVif1Reset();
     sceDevVu1Reset();
     sceDmaReset(1);
-    sceGsResetPath();
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
+    sceGsResetPath();               /* (PC: there is no drawing path to reset) */
+#endif
     gDrawDmaChan = sceDmaGetChan(2);
     gDrawDmaChan->chcr |= 0x40;
     gVU1DmaChan = sceDmaGetChan(1);

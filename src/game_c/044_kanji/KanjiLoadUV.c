@@ -1,6 +1,9 @@
 #include "194_graphdev.h"
 #include "region.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_texload.h"
 #endif
 
@@ -80,15 +83,28 @@ void KanjiLoadUV(char *text, int x, int y)
             KanjiGlyph *glyph = &KanjiFont[FindGlyph((first << 8) | second)];
             text++;
             FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            r_image_load_init(&image, (short)(gulTexData[2].address >> 6), 16, 20, x, y,
+                                KANJI_CELL_SIZE, KANJI_CELL_SIZE);
+#else
             sceGsSetDefLoadImage(&image, (short)(gulTexData[2].address >> 6), 16, 20, x, y,
                                 KANJI_CELL_SIZE, KANJI_CELL_SIZE);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             DW2_TEXTURE_LOAD((short)(gulTexData[2].address >> 6), 16, 20, x, y, KANJI_CELL_SIZE, KANJI_CELL_SIZE,
                              glyph->pixels);
 #endif
             FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            r_image_load(&image, glyph->pixels);
+#else
             sceGsExecLoadImage(&image, glyph->pixels);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            r_sync(0);
+#else
             sceGsSyncPath(0, 0);
+#endif
             x += KANJI_CELL_SIZE;
         }
         text++;

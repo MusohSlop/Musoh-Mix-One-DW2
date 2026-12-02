@@ -59,7 +59,11 @@ extern int AddIntcHandler(int cause, int (*handler)(int), int next);
 extern void *memalign(unsigned int align, unsigned int size);
 }
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void g_InitPCRTC(void *db);  /* PC: a plain C name (src/game_cpp/164_effctlow, slot_F222) */
+#else
 extern void g_InitPCRTC(sceGsDBuff *db);
+#endif
 extern sceGsDBuff g_gsDBuff;
 extern sceDmaChan *g_pDmaVif;
 

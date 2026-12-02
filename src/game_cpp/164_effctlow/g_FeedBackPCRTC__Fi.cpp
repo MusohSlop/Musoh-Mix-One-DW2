@@ -43,6 +43,36 @@ extern DBuffEntry *_pgsDBuff;
 extern DisplayInfo *g_pDisplayInfo;
 extern DispRegs sSysDisp1[];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: screen 0 and the write-back, as the renderer's display (port/src/display.c) */
+#include "dw2_render.h"
+void g_FeedBackPCRTC(int frame)
+{
+    if (!_bPCRTCBlur) {
+        r_display_word(R_DW_WB_ON, 0);
+        return;
+    }
+    if (_uiFrameNum == 2) {
+        DBuffEntry *p;
+
+        p = _pgsDBuff;
+        DBuffEntry *end = p + 2;
+        do { p->fields.flags |= 1; p++; } while ((int)p < (int)end);
+    }
+    r_display_word(R_DW_BUFFER0, sSysDisp1[frame].dispfb);
+    r_display_word(R_DW_RECT0, sSysDisp1[frame].display.value);
+    r_display_word(R_DW_WB_BUFFER, PCRTC_FEEDBACK_DISP);
+    unsigned int display = sSysDisp1[frame].display.words[0];
+    u_long64 extdata = (u_long64)((display & 0xfff) + 8);
+    extdata |= (u_long64)(g_pDisplayInfo->height - 1) << 44;
+    u_long64 width_field = 0x01800000 | ((u_long64)(g_pDisplayInfo->width - 1) << 32);
+    extdata |= width_field;
+    extdata |= (u_long64)((display >> 13) & 0x3ff) << 12;
+    r_display_word(R_DW_WB_RECT, extdata);
+    r_display_word(R_DW_WB_ON, 1);
+    _uiFrameNum++;
+}
+#else
 void g_FeedBackPCRTC(int frame)
 {
     if (!_bPCRTCBlur) {
@@ -69,3 +99,4 @@ void g_FeedBackPCRTC(int frame)
     *GS_EXTWRITE = 1;
     _uiFrameNum++;
 }
+#endif

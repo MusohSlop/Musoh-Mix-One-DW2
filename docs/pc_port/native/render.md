@@ -61,3 +61,17 @@ transfers), `g_gsDBuff` and `g_sprite`.
 
 The game's 2D still lays itself out as packets for the PS2's drawing chip, and the renderer reads that layout:
 that reading is what is left of criterion 1 (section 1 of the plan) for 2D.
+
+## The display (Step 6, lane native-gpu)
+
+What the screen shows is named state of the renderer (`r_display` in `dw2_render.h`, `port/src/display.c`): the two
+screens (screen 1 the game's double buffer, screen 0 and the write-back the feedback blur's, which is not drawn yet),
+how they mix, interlace and field mode, each screen's buffer and rectangle. The game says it under its PC guard
+through `r_display_put` (a display record of its double buffer), `r_display_word` (the feedback's words), the double
+buffer's calls (`r_dbuff_init`, `r_dbuff_swap`, `r_half_offset`; the opening's `r_dbuff1_*`), `r_display_reset`,
+and asks for the field and the blanks with `r_display_field`, `r_vsync`; `r_sync` waits for the drawing. It takes
+effect at once (the render thread reads it when it shows a frame), as the display registers did. The game's records
+(its double buffers, LoadImageEnv and the other image set-ups) keep their layout: the game's code reads and changes
+their words, so the port fills them as the SDK's library did and reads them by name where they take effect
+(`r_draw_env`, `r_image_load`, `r_image_store` in render.c). No GS library unit is linked into the PC build and the
+GS's register page (0x12000000) is not mapped.

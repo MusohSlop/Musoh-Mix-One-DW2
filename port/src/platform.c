@@ -242,26 +242,23 @@ long long dw2_now_us(void) { return now_us(); }
 unsigned int dw2_times[8];
 
 static int lockstep;
+/* the field the screen shows now (0 or 1): what the game reads to know which picture is on show and where the next
+   one is to be drawn (r_display_field) */
+static volatile int display_field;
+int r_display_field(void) { return display_field; }
 static void field_set(int odd)
 {
-    if (odd)
-        __sync_fetch_and_or((volatile unsigned int *)DW2_GS_CSR, 1u << 13);
-    else
-        __sync_fetch_and_and((volatile unsigned int *)DW2_GS_CSR, ~(1u << 13));
+    display_field = odd != 0;
 }
 /* (lockstep: FIELD follows the blanks, not the clock; set by vblank_tick around the handlers. set_main_callback
    copies FIELD into giVSyncCnt and the frame's parity once, and read at any moment of real time that made the
    rest of a run depend on the clock, 2026-12-01) */
 void dw2_field_update(void)
 {
-    volatile unsigned int *csr = (volatile unsigned int *)DW2_GS_CSR;
     long long e = field_epoch;
     if (!e || lockstep > 0)
         return;
-    if (((now_us() - e + 1000 * FIELD_US) / FIELD_US) & 1)
-        __sync_fetch_and_or(csr, 1u << 13);
-    else
-        __sync_fetch_and_and(csr, ~(1u << 13));
+    field_set((int)(((now_us() - e + 1000 * FIELD_US) / FIELD_US) & 1));
 }
 
 /* the GS clock: a thread that keeps FIELD current, so it also changes while an interrupt handler on the game's
@@ -467,7 +464,6 @@ static void vblank_tick(int sig)
     if (!field_epoch)
         field_epoch = now_us() + 1400;          /* FIELD changes at the end of vertical blank, 1.4 ms after a tick */
     dw2_field_update();
-    __sync_fetch_and_or((volatile unsigned int *)DW2_GS_CSR, 1u << 3);   /* VSINT */
     {   /* DW2_PEEK_BEFORE=N: the peek list also before the handlers of vertical blank N */
         static int pb = -2;
         if (pb == -2) {
@@ -692,15 +688,15 @@ void iFlushCache(int mode) { (void)mode; }
 
 unsigned int dw2_vblanks(void) { return vblank_count; }
 
-int sceGsSyncV(int mode)
+/* the game waits for the next vertical blank (sceGsSyncV on the PS2): the field shown then */
+int r_vsync(void)
 {
     unsigned int start = vblank_count;
-    (void)mode;
     while (vblank_count == start) {
         game_waits = 1;                       /* (lockstep: a wait for a blank, which it lets through) */
         pause();
     }
-    return (int)((DW2_REG64(DW2_GS_CSR) >> 13) & 1);
+    return display_field;
 }
 
 /* mode 0: wait until PATH1-3 are idle (the VIF1 and GIF channels have ended; the VU1 programs run inside the
@@ -712,12 +708,11 @@ void dw2_draw_drain(void);
 unsigned int dw2_sync_last[6];         /* the last wait that waited: began this long after its VIF1 transfer did, the
                                           transfer's length, the wait's, and from the transfer's start to the wait's end */
 unsigned int dw2_sync_stats[4];        /* calls, microseconds inside, microseconds between calls (gs_gpu.h reports) */
-int sceGsSyncPath(int mode, unsigned short timeout)
+int r_sync(int mode)
 {
     static long long left;
     long long t0;
     int bad;
-    (void)timeout;
     if (mode)
         return r_send_busy(0) || r_send_busy(1);
     t0 = now_us();
@@ -742,9 +737,7 @@ int sceGsSyncPath(int mode, unsigned short timeout)
     }
     return bad ? -1 : 0;
 }
-void sceGsResetPath(void) { }
-/* The rest of the GS library (sceGsResetGraph, sceGsSetDef*, sceGsSwapDBuff*, ...) is the matched library source,
-   built for PC (tools/pc_port/pc_link.py PC_LIBRARY_TUS): it writes the GS registers mapped by ps2mem.c. */
+/* The rest of the display set-up (the game's double buffers, the display's mode): port/src/display.c. */
 
 /* ---------------------------------------------------------------- DMA, VIF, VU */
 
@@ -771,18 +764,6 @@ int sceSifSyncIop(void) { return 1; }
 int sceSifLoadModule(const char *path, int argc, const char *args) { (void)path; (void)argc; (void)args; return 1; }
 /* (no IOP heap: InitSnd names the sound banks' area itself under the PC switch; native plan, step 8) */
 
-/* ---------------------------------------------------------------- GS kernel calls */
-
-static unsigned long long gs_imr;
-static int gs_crt_mode[3];
-void GsPutIMR(unsigned long long imr) { gs_imr = imr; }
-unsigned long long GsGetIMR(void) { return gs_imr; }
-void SetGsCrt(short interlace, short mode, short field)
-{
-    gs_crt_mode[0] = interlace;
-    gs_crt_mode[1] = mode;
-    gs_crt_mode[2] = field;
-}
 
 /* DW2_LOCKSTEP: a disc read takes a vertical blank for every 24 sectors (cdvd.c, sceCdRead), as a read takes time
    on the PS2. A loading screen then sees as many blanks however fast the PC reads, and a run repeats through it;

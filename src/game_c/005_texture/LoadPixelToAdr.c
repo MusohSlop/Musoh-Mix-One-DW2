@@ -1,6 +1,9 @@
 /* texture.c: upload a TIM image to a supplied GS address and return TEX0. */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_texload.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #endif
 #include "005_texture.h"
 
@@ -61,13 +64,21 @@ u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
     payload_size = size - sizeof(*image);
     pixels = pMalloc(payload_size);
     memcpy(pixels, cursor, payload_size);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_image_load_init(env, address, blocks, psm, 0, 0, width, height);
+#else
     sceGsSetDefLoadImage(env, address, blocks, psm, 0, 0, width, height);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     DW2_TEXTURE_LOAD(address, blocks, psm, 0, 0, width, height, pixels);
 #endif
     FlushCache(0);
     SetDraw(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_image_load(env, pixels);
+#else
     sceGsExecLoadImage(env, pixels);
+#endif
     WaitLoadImage();
     SetDraw(1);
     free(pixels);

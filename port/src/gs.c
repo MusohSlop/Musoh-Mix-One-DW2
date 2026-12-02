@@ -10,7 +10,6 @@
 
    With DW2_FRAMES=DIR the displayed frame is written to DIR/frameNNNNN.png every DW2_FRAME_EVERY vertical blanks
    (default 30). */
-#include "ps2mem.h"
 #include "dw2_host.h"
 
 typedef unsigned int u32;
@@ -201,7 +200,17 @@ static void frame_out(int done_fbp, int to_file);
 static void note_shown(void);
 static long long presented_at;
 static int is_shown(u32 fbp);
-static u64 disp_reg(void);
+#include "dw2_render.h"
+/* the screen the display shows (screen 1 while it is on, else screen 0), and whether each field is a whole picture
+   (port/src/display.c) */
+static const r_screen *shown_screen(void) { return &r_display_state.screen[r_display_state.on[1] ? 1 : 0]; }
+static int shown_field(void) { return r_display_state.interlace && r_display_state.field_frames; }
+/* the buffer shown and where in it, as one number (to see that it changed) */
+static u64 disp_key(void)
+{
+    const r_screen *s = shown_screen();
+    return (u64)s->base | (u64)s->width << 9 | (u64)s->format << 15 | (u64)s->x << 32 | (u64)s->y << 43;
+}
 extern volatile int dw2_draw_present_hold;
 #include "region.h"
 #include "dw2_regions.h"
@@ -363,8 +372,8 @@ static void render_state(const r_state *s)
     case R_ST_XFER_POS: rs.x.sx = s->from_x; rs.x.sy = s->from_y; rs.x.dx = s->to_x; rs.x.dy = s->to_y; break;
     case R_ST_XFER_SIZE: rs.x.w = s->w; rs.x.h = s->h; rs.x.tag = s->tag; break;
     case R_ST_XFER_START: touched(); rs.x.dir = s->dir; xfer_start(); return;
-    case R_ST_FINISH: DW2_REG64(DW2_GS_CSR) |= 2; break;     /* the FINISH event */
-    case R_ST_SIGNAL: DW2_REG64(DW2_GS_CSR) |= 1; break;     /* the SIGNAL event */
+    case R_ST_FINISH: break;                 /* the FINISH and SIGNAL events: nothing waits for them */
+    case R_ST_SIGNAL: break;
     case R_ST_NOTHING: break;
     default:
         if (dw2_draw_stats[2]++ < 8) {
@@ -473,12 +482,7 @@ void dw2_fpu_mode(void);
 static volatile int vs_req, vs_on;
 static volatile u32 vs_pos;                  /* the queue's head at the blank */
 static volatile long long vs_time;
-static volatile u64 vs_disp;                 /* the display buffer register at the blank */
-static u64 disp_reg(void)
-{
-    u64 pmode = DW2_REG64(0x12000000u);
-    return DW2_REG64(0x12000000u + ((pmode & 2) ? 0x90 : 0x70));
-}
+static volatile u64 vs_disp;                 /* the buffer shown at the blank (disp_key) */
 static void vs_ask(void);
 static long long presented_at;
 static void note_shown(void);
@@ -513,21 +517,23 @@ static void vs_ask(void)                     /* at a vertical blank (the game th
     tl_tick = dw2_now_us();
     if (tl_on()) {
         char tl[100];
-        snprintf(tl, sizeof tl, "tick vb %u disp %x head %u tail %u", dw2_vblanks(), (u32)bits(disp_reg(), 0, 9) * 32,
+        snprintf(tl, sizeof tl, "tick vb %u disp %x head %u tail %u", dw2_vblanks(), shown_screen()->base * 32,
                  queue ? q_head : 0, queue ? q_tail : 0);
         dw2_log("timeline: ", tl);
         if (!(dw2_vblanks() & 31)) {
+            const r_display *d = &r_display_state;
             char rl[200];
-            snprintf(rl, sizeof rl, "pmode %llx smode2 %llx dispfb1 %llx display1 %llx dispfb2 %llx display2 %llx bgcolor %llx",
-                     DW2_REG64(0x12000000u), DW2_REG64(0x12000020u), DW2_REG64(0x12000070u), DW2_REG64(0x12000080u),
-                     DW2_REG64(0x12000090u), DW2_REG64(0x120000a0u), DW2_REG64(0x120000e0u));
+            snprintf(rl, sizeof rl, "screens on %u %u, interlace %u frames %u; screen 1 buffer %x width %u at %u,%u, %u x %u "
+                     "magnified %u", d->on[0], d->on[1], d->interlace, d->field_frames, d->screen[1].base * 32,
+                     d->screen[1].width, d->screen[1].x, d->screen[1].y, d->screen[1].w + 1, d->screen[1].h + 1,
+                     d->screen[1].magh + 1);
             dw2_log("timeline: ", rl);
         }
     }
     if (!on || !dw2_host || !dw2_host->present || !queue)
         return;
     vs_pos = q_head;
-    vs_disp = disp_reg();
+    vs_disp = disp_key();
     vs_time = dw2_now_us();
     __sync_synchronize();
     vs_req = 1;
@@ -547,7 +553,7 @@ static void vs_check(void)                   /* the GS thread, between pieces of
     if (((t - h) & (QUEUE_QW - 1)) > ((head - h) & (QUEUE_QW - 1)))
         return;                              /* drawing sent before the blank is still queued */
     now = dw2_now_us();
-    fb = disp_reg();
+    fb = disp_key();
     if (fb == vs_disp && now - vs_time < 4000)
         return;                              /* the game has not turned the display yet */
     vs_req = 0;
@@ -866,8 +872,7 @@ static void frame_out(int done_fbp, int to_file);
 
 static void note_shown(void)
 {
-    u64 pmode = DW2_REG64(0x12000000u);
-    u32 f = bits(DW2_REG64(0x12000000u + ((pmode & 2) ? 0x90 : 0x70)), 0, 9) + 1;
+    u32 f = shown_screen()->base + 1;
     static int next;
     int i;
     for (i = 0; i < 4; i++)
@@ -895,7 +900,7 @@ static void frame_switch(u32 was, u32 now)
     if (tl_on()) {
         char tl[100];
         snprintf(tl, sizeof tl, "turn %x -> %x at +%d us, disp %x, head %u tail %u", was * 32, now * 32,
-                 (int)(dw2_now_us() - tl_tick), (u32)bits(disp_reg(), 0, 9) * 32, q_head, q_tail);
+                 (int)(dw2_now_us() - tl_tick), shown_screen()->base * 32, q_head, q_tail);
         dw2_log("timeline: ", tl);
     }
     if (!frame_request && !to_host)
@@ -977,12 +982,13 @@ static void frame_out(int done_fbp, int to_file)
         path[k] = 0;
     }
     write_png(path, rgb, w, rows);
-    {   /* one line per frame: display registers and what was drawn since the last frame */
+    {   /* one line per frame: the screens on, the buffer shown and what was drawn since the last frame */
         static unsigned int last[8];
         char line[160];
         int k = 0, i;
-        u64 pmode = DW2_REG64(0x12000000u), fb = disp_reg();
-        unsigned int vals[8] = { (u32)pmode, (u32)fb, (u32)(done_fbp >= 0 ? (u32)done_fbp * 32 : bits(fb, 0, 9) * 32),
+        u64 fb = disp_key();
+        unsigned int vals[8] = { r_display_state.on[0] | r_display_state.on[1] << 1, (u32)fb,
+                                 (u32)(done_fbp >= 0 ? (u32)done_fbp * 32 : shown_screen()->base * 32),
                                  dw2_draw_stats[0] - last[0], dw2_draw_stats[1] - last[1], dw2_draw_stats[3] - last[3],
                                  dw2_draw_stats[2] - last[2], rs.c[0].fbp };
         static const char hx[] = "0123456789abcdef";
@@ -995,7 +1001,7 @@ static void frame_out(int done_fbp, int to_file)
         line[k] = 0;
         for (i = 0; i < 8; i++)
             last[i] = dw2_draw_stats[i];
-        dw2_log("frame: pmode dispfb fbp prims xfers noncommands unknownwords frame1fbp", line);
+        dw2_log("frame: screens shown fbp prims xfers noncommands unknownwords target0", line);
         {
             static unsigned int lastt[8];
             char tl[160];
