@@ -26,7 +26,7 @@ void dw2_log(const char *a, const char *b);
 int sched_yield(void);
 void dw2_fpu_mode(void);
 void dw2_fpe_arm(void);
-void dw2_gs_vsync(void);
+void dw2_draw_vsync(void);
 void dw2_audio_tick(void);
 
 /* ---------------------------------------------------------------- interrupts and the vertical blank */
@@ -489,7 +489,7 @@ static void vblank_tick(int sig)
         void r_send_settle(void);              /* render.c: the frame just sent is played before the game goes on */
         r_send_settle();
     }
-    dw2_gs_vsync();
+    dw2_draw_vsync();
     unit_probe();
     dw2_audio_tick();                          /* DW2_WAV without a host: the sound output, one field at a time */
     {   /* DW2_CRASHTEST=N: a fault in game code at vertical blank N; DW2_CRASHTEST=N,jump: a jump to nowhere there
@@ -708,7 +708,7 @@ int sceGsSyncV(int mode)
    GS draws from a queue on its own thread (gs.c), so transfers end at PS2 speed. */
 void r_send_wait(int chan);
 int r_send_busy(int chan);
-void dw2_gs_drain(void);
+void dw2_draw_drain(void);
 unsigned int dw2_sync_last[6];         /* the last wait that waited: began this long after its VIF1 transfer did, the
                                           transfer's length, the wait's, and from the transfer's start to the wait's end */
 unsigned int dw2_sync_stats[4];        /* calls, microseconds inside, microseconds between calls (gs_gpu.h reports) */
@@ -729,7 +729,7 @@ int sceGsSyncPath(int mode, unsigned short timeout)
     bad = 0;
     dw2_sync_last[4] = (unsigned int)(now_us() - t0);      /* (of the wait: for the transfers; the rest for the GS) */
     if (!bad)
-        dw2_gs_drain();                /* and the GS has drawn everything (gs.c queue) */
+        dw2_draw_drain();                /* and the GS has drawn everything (gs.c queue) */
     left = now_us();
     dw2_sync_stats[1] += (unsigned int)(left - t0);
     if (left - t0 > 300) {             /* a wait that waited: for the VIF1 transfer that has just ended */

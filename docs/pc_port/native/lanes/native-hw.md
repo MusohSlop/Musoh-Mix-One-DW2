@@ -101,7 +101,24 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   first run, so more ticks).
 - (6) done: the GPU translator draws from named state; gs.c's GIF parser and register model are gone (commit
   "native-hw2: the drawing state by name").
-- Next: (7) the GS memory model (measured first: which paths still read or write it), (8), (9).
+- (7) done but the display set-up: the crystals' copy into the texture table (3c1f86c5), no GS memory (91efbdaa:
+  loads go into the targets, textures only from the table, StoreImage and frame dumps read the targets), the
+  grey-out by the game's arithmetic (its own commit). Left of (7): the display set-up (PMODE, DISPFB, SMODE2,
+  DISPLAY read at 0x12000000 by gpu_frame, frame_switch, disp_rows, g_frame_rgb; the game writes them through
+  sceGsSetDefDBuffDc/sceGsSwapDBuffDc/sceGsPutDispEnv, so it moves with (9)).
+- Lane baselines (the game's static data moved at 91efbdaa, -4160 bytes, proved by dumps): `~/dw2-baselines/
+  native-hw2/91efbdaa/{us_free,us_soak,opening}`; compare later steps with these.
+- The grey-out by the game's arithmetic: 405875bb. The port's own dw2_gs_* names are dw2_draw_* (no port symbol
+  matches the exit test's patterns any more).
+- Not done, in order: (7) the display set-up (with (9): the game's sceGsSetDefDBuffDc/sceGsSwapDBuffDc/
+  sceGsPutDispEnv/sceGsSyncV/sceGsSetHalfOffset calls become renderer calls, then gpu_frame, frame_switch,
+  disp_rows and g_frame_rgb stop reading PMODE/DISPFB/DISPLAY/SMODE2 at 0x12000000); (8) dw2_gpu_api as the renderer
+  interface (its calls already name targets by id, not GS block: what is GS-shaped is the draw's flags and
+  texture_copy's TA0/TA1/AEM conversion, the shaders' GS arithmetic; a rewrite of vk.c's interface, and gs.c and
+  gs_gpu.h then fold into render.c); (9) the game's library calls: 59 symbols of the exit test's patterns remain,
+  all the game's (the sceVif1Pk*/sceGifPk*/sceDma*/sceGs* library units the game links, sceGsVSCfunc/Id, the
+  sceGs*Mode data, and the C++ name g_InitPCRTC__FP10sceGsDBuff), from about 160 game units: their builders
+  must record renderer commands themselves (layouts: docs/pc_port/native/layouts/), unit by unit with verify5.
 - The run's guest helpers: `~/hw2/` on the guest (copies in the session scratchpad's `native-hw2` folder).
 
 ## Log
@@ -160,3 +177,31 @@ on the branch, and a final message to main: what is deleted, the exit test's res
 - Found: the port's data moves with any change of the port's own data (strings, statics: `symdiff.py` in the
   scratchpad, -896 bytes for the game's read-only tables, -576 for some of its data, after this change), yet every
   tick's digest stayed equal: the digest's data holds no pointer into what moved this time.
+- (second run) Measured before (7) (a scratch build with a census of every path that still read or wrote the GS
+  model's memory, not committed; US lockstep): Free Mode: the crystals' copies (5,754: a readback of the shown
+  frame's rectangle into memory, the faces' texture then decoded from it) and a new target's first upload (black);
+  the opening: 529 loads into a target's place (ClearScreen's 32-bit lines over the 16-bit buffers, ClearLine's 480
+  16-bit lines, the demo's textures loaded over the opening's save buffer), 8 targets given up for another
+  format's buffer (each read back first), two StoreImages (the grey-out), 17 frames shown from memory (nothing
+  drawn since a load), two textures from memory (the demo's, loaded over the save buffer: their blocks were marked
+  a picture by the readbacks). No palette, no content hash and no copy outside the crystals.
+- Decided (agent): the crystals' copy is read from the target at the GS's resolution and stored as the copy stores
+  it (5:5:5:1) into the texture table (tn_store), because that is exactly what the readback into memory and the
+  decode from it gave (the faces' texels at x1 are the same; texture_copy at the internal resolution would keep 8
+  bits a channel and filter, other pixels). The faces stay at the GS's resolution, as before.
+- Decided (agent): without the memory, a load into a target's place goes into the target: in its own place and
+  format as its pixels (what the upload of the memory gave); in another format only when it loads zeros into
+  whole blocks (the target's pixels in those blocks cleared, the others as the memory gave them back, gt_stored);
+  otherwise the target is given up (the buffer holds something else now; the next use starts it black), because
+  translating other formats' bytes across the swizzles is the memory model again, and the three such loads seen
+  (all at the opening's end) are never shown: the tick frames stay identical, and in the window the buffer shows
+  black where the memory showed ClearLine's black lines. A new target starts black (the memory never written);
+  the old upload of what the memory held (a given-up target's picture read in another format) is not repeated.
+- Decided (agent): a texel or palette entry the table does not hold reads 0 (counted, logged per texture), and a
+  block "something else than a loader wrote" no longer makes the whole texture the GS model's: the loaded texels
+  are read where they are (the demo's two textures over the save buffer were the only ones; their pictures in the
+  tick frames stayed identical).
+- Decided (agent): the grey-out repeats the game's loop in the shader (DW2_GPU_GRAY: aref's low byte the steps,
+  its second byte GRAY_STEP, 2 or 3 in the PAL builds; the bytes overshoot and wrap) on the picture kept at the
+  internal resolution, instead of letting the game's loads reach the target (which would give the same bytes at
+  x1 but the GS's resolution at x6). Daniel's decision (Progress, 2026-12-02) stands.

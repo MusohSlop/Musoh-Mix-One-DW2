@@ -18,11 +18,14 @@ name pairs what two ticks drew, for the pictures between them).
 
 ## The packet period
 
-While part of every frame still comes as packets, a draw goes into the GS thread's queue as a command (a mark
-quadword and the command's quadwords), in order with the packets before and after it. The GS thread plays it as
-the drawing state and vertices it stands for (`port/src/gs.c`, `render_cmd`): the same as the packet it
-replaces, so the picture is the same, and what it leaves set is what the packet left. That bridge goes with the
-GS model in Step 6, when the renderer draws through the host by itself.
+A draw goes into the GS thread's queue as a command (a mark quadword and the command's quadwords), in order
+with everything before and after it. Since Step 6 (lane native-hw2) the queue carries only the renderer's commands:
+draws, the drawing state that is no part of a material by name (`r_state`: target, depth buffer, scissor, origin,
+texture alpha, fog colour, a transfer's set-up; `r_state_word` reads the game's words into it), a load's pixels and
+what the draws are of. The GS thread keeps that state as named fields (`port/src/gs.c`, `render_material`,
+`render_state`) and the GPU translator (`gs_gpu.h`) draws from it; there is no GIF tag, GS register or GS memory any
+more. Textures come from the loaders' table (`texstore.c`), a target's picture used as a texture is a copy on the
+host, and a load into a buffer's place goes into its target.
 
 `DW2_NATIVE=render` sends what the native VU programs compute (`native_model.c`, `native_stage.c`) through the
 renderer: `dw2_native_draw` reads the layout those programs leave their output in (as the vector unit left it

@@ -67,7 +67,7 @@ typedef struct gstate {                    /* everything two primitives must sha
 
 typedef struct graw { dw2_gpu_vertex v; u32 kick; } graw;
 typedef struct grun { gstate st; int type, first, n, match, ref; u32 sig, look, key; float cx, cy, ext; } grun;
-typedef struct gref { u32 addr, size, key; } gref;      /* a block of data the tick drew from (dw2_gs_source) */
+typedef struct gref { u32 addr, size, key; } gref;      /* a block of data the tick drew from (dw2_draw_source) */
 #define REF_MAX 8192
 
 static const dw2_gpu_api *gpu;
@@ -1176,7 +1176,7 @@ static void g_emit(const gstate *st, int type, const graw *q)
         for (k = 0; k < n; k++)
             o[k].x = o[k].x * (w + 2.0f * (float)g_wide) / w - (float)g_wide;
     }
-    dw2_gs_stats[0]++;
+    dw2_draw_stats[0]++;
 }
 
 /* one more vertex of a primitive of `type` in the queue q (the GS's vertex queue): draw what it completes */
@@ -1400,7 +1400,7 @@ static void g_centre(grun *r, const graw *raw)
 /* Pair this tick's runs with the previous tick's, so each vertex can be drawn halfway between its two places.
 
    What a run is, is known from where its data came from. The game's VIF1 list draws nearly everything from blocks
-   it refers to by address (dw2_gs_source): each piece of the stage from its own block, the same in every tick; each
+   it refers to by address (dw2_draw_source): each piece of the stage from its own block, the same in every tick; each
    unit's parts from a block of that unit's own, which the game keeps twice and uses in turn (this tick the one, the
    next tick its twin, usually right beside it), followed by the model's blocks, which units of one kind share. So:
    * a block's name is its address, or for a block with a twin the lower address of the two (twins are learned:
@@ -2079,7 +2079,7 @@ static int g_can_between(int ti, int w, int h)
    result back into the buffer on show. Through GS memory that is the PS2's 640 x 224 again, in a sequence drawn
    at the internal resolution. Here the host keeps the picture as it drew it (texture_copy) and draws it back
    through the same arithmetic in its shader (DW2_GPU_GRAY). No game code is involved: the fetch of a whole
-   frame buffer while the opening runs is the start (gs.c dw2_gs_store_image, gray_take), and each load of the
+   frame buffer while the opening runs is the start (gs.c dw2_draw_store_image, gray_take), and each load of the
    picture's upper part into a buffer after that is a step (gpu_xfer); the loads themselves reach GS memory only. */
 #define GRAY_MARK 0x44573248u
 static int g_gray_h;
@@ -2151,7 +2151,7 @@ static void g_gray(u32 op, u32 level, u32 base)
 
 /* ---------------------------------------------------------------- frames */
 
-unsigned int dw2_gs_show_us[2];            /* how long the host took to show the last two pictures (DW2_OPENINGLOG) */
+unsigned int dw2_draw_show_us[2];            /* how long the host took to show the last two pictures (DW2_OPENINGLOG) */
 
 /* the pictures of the tick before that are due (now: no more waiting; of those left only the last is shown, the
    tick's own) */
@@ -2159,7 +2159,7 @@ static void gpu_pending(int now)
 {
     while (g_pend_at < g_npend && (now || dw2_now_us() >= g_pend[g_pend_at].due)) {
         int k = g_pend_at++;
-        if (!dw2_gs_present_hold && (!now || k == g_npend - 1))
+        if (!dw2_draw_present_hold && (!now || k == g_npend - 1))
             gpu->show(g_pend[k].id, g_pend[k].x, g_pend[k].y, g_pend[k].w, g_pend[k].h);
     }
 }
@@ -2224,7 +2224,7 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
     extern unsigned int dw2_times[8];
     static int on = -1;
     static long long last;
-    extern unsigned int dw2_sync_last[6], r_send_last[2], dw2_gs_show_us[2];
+    extern unsigned int dw2_sync_last[6], r_send_last[2], dw2_draw_show_us[2];
     static unsigned int lv, lg, pv, pg, pw, lines, hist[16], seen;
     opening_steps[drawn != 0]++;
     if (on < 0)
@@ -2235,7 +2235,7 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
             char line[200];
             snprintf(line, sizeof line, "step %u: VIF1 began %u us before the wait and took %u, the wait %u (for the transfer %u), all %u; the last pictures took %u and %u us to show",
                      opening_steps[0] + opening_steps[1], dw2_sync_last[0], dw2_sync_last[1], dw2_sync_last[2], dw2_sync_last[5], dw2_sync_last[3],
-                     dw2_gs_show_us[0], dw2_gs_show_us[1]);
+                     dw2_draw_show_us[0], dw2_draw_show_us[1]);
             dw2_log("opening: caught up ", line);
         }
 
@@ -2254,7 +2254,6 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
         last = now; lv = dw2_times[0]; lg = dw2_times[2];
     }
 }
-volatile int dw2_gs_soft_only;
 volatile int dw2_opening_runs;             /* (vu.c: the battle's native VU1 routines are off meanwhile) */
 void dw2_pc_opening(int on)
 {
@@ -2266,8 +2265,7 @@ void dw2_pc_opening(int on)
         unsigned int dw2_heap_span(int on, int report);
         dw2_heap_span(on, getenv("DW2_HEAPSPAN") != 0);
     }
-    dw2_gs_soft_only = 0;                   /* (DW2_OPENING_SOFT went with the software GS) */
-    dw2_log(on ? (dw2_gs_soft_only ? "the attract opening starts (DW2_OPENING_SOFT: the software GS draws it)" : "the attract opening starts")
+    dw2_log(on ? "the attract opening starts"
                : "the attract opening has ended", 0);
     {   /* how it went: the opening is made for one step a vertical blank (its music lasts as long as its steps) */
         extern unsigned int dw2_sync_stats[4], dw2_times[8];
@@ -2336,7 +2334,7 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
             tread = 1;
         }
         if (nticks) {
-            unsigned int t = dw2_gs_clock;
+            unsigned int t = dw2_draw_clock;
             if (next >= nticks || t < ticks[next])
                 return;
             n = ticks[next++];
@@ -2445,8 +2443,8 @@ static int gpu_frame(int done_fbp)
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
             long long t0 = dw2_now_us();
             gpu->show(ti, dbx, dby, w, h);
-            dw2_gs_show_us[1] = dw2_gs_show_us[0];
-            dw2_gs_show_us[0] = (unsigned int)(dw2_now_us() - t0);
+            dw2_draw_show_us[1] = dw2_draw_show_us[0];
+            dw2_draw_show_us[0] = (unsigned int)(dw2_now_us() - t0);
         } else {
             gpu->flush();
         }
@@ -2456,10 +2454,10 @@ static int gpu_frame(int done_fbp)
         if (ti >= 0) {
             if (dbx + w > gt[ti].w) w = gt[ti].w - dbx;
             if (dby + h > gt[ti].h) h = gt[ti].h - dby;
-            if (!dw2_gs_present_hold)
+            if (!dw2_draw_present_hold)
                 gpu->show(ti, dbx, dby, w, h);
             gt[ti].dirty = 0;               /* (as when its picture went back to the GS's memory for the display) */
-        } else if (!dw2_gs_present_hold && dw2_host->present) {   /* no picture there: black */
+        } else if (!dw2_draw_present_hold && dw2_host->present) {   /* no picture there: black */
             static u8 *black;
             if (!black)
                 black = dw2_big_alloc(640 * 1024 * 3);

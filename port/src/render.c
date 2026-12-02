@@ -1101,7 +1101,7 @@ static int list_events(const rlist *l, ev_fn fn, int marked)
 
 /* playing: what the VIF and the DMA controller did with each */
 void dw2_native_mark(unsigned int imm);
-void dw2_gs_source(unsigned int address, unsigned int qwc);
+void dw2_draw_source(unsigned int address, unsigned int qwc);
 /* GIF data a list hands on (DIRECT blocks, a GIF packet's tags): read into the renderer's draws and state words, as
    the 2D reader reads the game's 2D packets; what it does not know is not drawn (logged; none in the tests) */
 static void play_gif(u32 a, u32 b)
@@ -1110,9 +1110,9 @@ static void play_gif(u32 a, u32 b)
         gif_scan((const u32 *)a, b, 1);
         return;
     }
-    {                                                /* (counted in dw2_gs_stats[7]: no static of its own, the data stays put) */
-        extern unsigned int dw2_gs_stats[8];
-        if (dw2_gs_stats[7]++ < 10) {
+    {                                                /* (counted in dw2_draw_stats[7]: no static of its own, the data stays put) */
+        extern unsigned int dw2_draw_stats[8];
+        if (dw2_draw_stats[7]++ < 10) {
             char line[96];
             snprintf(line, sizeof line, "%08x, %u quadwords: %08x %08x %08x %08x", a, b, ((const u32 *)a)[0],
                      ((const u32 *)a)[1], ((const u32 *)a)[2], ((const u32 *)a)[3]);
@@ -1128,7 +1128,7 @@ static void play_event(u32 kind, u32 a, u32 b)
     case EV_DIRECT: play_gif(a, b); break;
     case EV_GIF: play_gif(a, b); break;
     case EV_PIECE: dw2_render_play(a); break;
-    case EV_SOURCE: dw2_gs_source(a, b); break;
+    case EV_SOURCE: dw2_draw_source(a, b); break;
     }
 }
 
@@ -1151,8 +1151,8 @@ long long dw2_now_us(void);
 extern unsigned int dw2_times[8];
 void dw2_fpu_mode(void);
 void dw2_field_update(void);
-void dw2_gs_tick(unsigned int tick);
-void dw2_gs_queue_state(unsigned int *v);
+void dw2_draw_tick(unsigned int tick);
+void dw2_draw_queue_state(unsigned int *v);
 unsigned int dw2_script_clock(void);
 #define SPINS 3000u
 #define NAP_MAX 500000
@@ -1195,7 +1195,7 @@ static void *render_thread(void *arg)
             r_send_at[0] = sends[k].l ? sends[k].l->base : sends[k].k;
             r_send_at[1]++;
             if (sends[k].tick)
-                dw2_gs_tick(sends[k].tick - 1);
+                dw2_draw_tick(sends[k].tick - 1);
             if (sends[k].kind == S_LIST) {
                 dw2_src_marked = list_events(sends[k].l, play_event, dw2_src_marked);
             } else {
@@ -1266,7 +1266,7 @@ void r_send_wait(int chan)
         if (++n % 12000 == 0) {                      /* about 6 seconds of naps */
             char line[200];
             unsigned int g[2];
-            dw2_gs_queue_state(g);
+            dw2_draw_queue_state(g);
             snprintf(line, sizeof line, "channel %d for %d s; the render thread at send %u (%x, MARK %04x, %s); the GS "
                      "queue %u quadwords, the GS thread %u ms in a chunk", chan, n / 2000, r_send_at[1], r_send_at[0],
                      r_send_at[2] & 0xffff, r_send_at[3] ? "inside it" : "done", g[0], g[1]);

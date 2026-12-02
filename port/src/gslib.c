@@ -57,7 +57,7 @@ int sceGsExecLoadImage(const unsigned int *lp, const void *src)
 
 /* sp: sceGsStoreImage (7 quadwords): two VIF codes, a GIF tag, then BITBLTBUF (+32), TRXPOS (+48), TRXREG (+64),
    FINISH and TRXDIR. The rectangle is taken from the GS once everything sent before has been drawn (gs.c). */
-void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
+void dw2_draw_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
                         unsigned int w, unsigned int h, unsigned char *dst);
 int sceGsExecStoreImage(const unsigned int *sp, void *dst)
 {
@@ -66,7 +66,7 @@ int sceGsExecStoreImage(const unsigned int *sp, void *dst)
     unsigned long long trxreg = sp[16] | (unsigned long long)sp[17] << 32;
     r_send_wait(1);
     r_send_wait(0);
-    dw2_gs_store_image((unsigned int)(bitblt & 0x3fff), (unsigned int)(bitblt >> 16 & 0x3f), (unsigned int)(bitblt >> 24 & 0x3f),
+    dw2_draw_store_image((unsigned int)(bitblt & 0x3fff), (unsigned int)(bitblt >> 16 & 0x3f), (unsigned int)(bitblt >> 24 & 0x3f),
                        (unsigned int)(trxpos & 0x7ff), (unsigned int)(trxpos >> 16 & 0x7ff),
                        (unsigned int)(trxreg & 0xfff), (unsigned int)(trxreg >> 32 & 0xfff), (unsigned char *)dst);
     return 0;

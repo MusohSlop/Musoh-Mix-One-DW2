@@ -40,7 +40,7 @@ int koeiAdsInit(int arg);
 void dw2_audio_movie(int rate);
 void dw2_audio_movie_push(const short *lr, int frames);
 unsigned int dw2_audio_movie_queued(void);
-extern volatile int dw2_gs_present_hold;
+extern volatile int dw2_draw_present_hold;
 
 #define RAW_CAP (96u * 2048u)              /* program stream bytes waiting for the demultiplexer */
 #define ES_CAP (6u << 20)                  /* video bytes waiting for the decoder: many pictures */
@@ -369,7 +369,7 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
     V.frame_cb = (void (*)(int))frame_cb;
     dw2_mpeg_reset();
     koeiAdsInit(0);                        /* the sound output, if the game has not started it yet */
-    dw2_gs_present_hold = 1;               /* the window is the movie's until it ends */
+    dw2_draw_present_hold = 1;               /* the window is the movie's until it ends */
     lsn = f.lsn;
     left = (f.size + 2047) / 2048;
     while (!V.abort) {
@@ -390,7 +390,7 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
     if (!V.abort)
         dw2_mpeg_flush(show, 0);
     dw2_audio_movie(0);
-    dw2_gs_present_hold = 0;
+    dw2_draw_present_hold = 0;
     {
         char line[64];
         snprintf(line, sizeof line, "%u frames in %u ms%s", V.shown, (unsigned int)((dw2_now_us() - V.t0) / 1000),

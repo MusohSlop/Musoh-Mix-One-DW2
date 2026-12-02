@@ -167,7 +167,7 @@ static struct {
     int xfer, xx, xy;                  /* a transfer to GS memory in progress */
 } rs;
 
-unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown words, -, -, -, -, GIF data not read (render.c) */
+unsigned int dw2_draw_stats[8];         /* primitives, transfers, unknown words, -, -, -, -, GIF data not read (render.c) */
 
 static u32 bits(u64 v, int lo, int n) { return (u32)((v >> lo) & ((1ull << n) - 1)); }
 
@@ -195,14 +195,14 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
 
 #define RENDER_MARK 0x44573249u
 enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_SOURCE = 7, RC_TICK = 8, RC_GRAY = 9 };
-static volatile unsigned int dw2_gs_clock;     /* the tick the drawing is of (dw2_gs_tick) */
+static volatile unsigned int dw2_draw_clock;     /* the tick the drawing is of (dw2_draw_tick) */
 static void frame_switch(u32 was, u32 now);
 static void frame_out(int done_fbp, int to_file);
 static void note_shown(void);
 static long long presented_at;
 static int is_shown(u32 fbp);
 static u64 disp_reg(void);
-extern volatile int dw2_gs_present_hold;
+extern volatile int dw2_draw_present_hold;
 #include "region.h"
 #include "dw2_regions.h"
 #include "gs_gpu.h"
@@ -226,7 +226,7 @@ static void xfer_start(void)
     rs.xy = 0;
     rs.xfer = dir == 0 && !g_xfer_drop && g_load.on;
     g_xfer_drop = 0;
-    dw2_gs_stats[1]++;
+    dw2_draw_stats[1]++;
 }
 
 /* the pixels of a load (32-bit words), for a load into a target's place (g_load): textures are the table's, from
@@ -367,7 +367,7 @@ static void render_state(const r_state *s)
     case R_ST_SIGNAL: DW2_REG64(DW2_GS_CSR) |= 1; break;     /* the SIGNAL event */
     case R_ST_NOTHING: break;
     default:
-        if (dw2_gs_stats[2]++ < 8) {
+        if (dw2_draw_stats[2]++ < 8) {
             char line[40];
             snprintf(line, sizeof line, "%02x", s->reg);
             dw2_log("gs: a state word the renderer does not know: ", line);
@@ -390,12 +390,12 @@ static void render_cmd(const u32 *p, u32 nqw)
         render_state((const r_state *)(p + 4));
         return;
     case RC_OBJECT:
-    case RC_SOURCE:                          /* what the draws are of (dw2_gs_source) */
+    case RC_SOURCE:                          /* what the draws are of (dw2_draw_source) */
         if (gpu_on)
             g_source(p[1], p[2]);
         return;
-    case RC_TICK:                            /* dw2_gs_tick */
-        dw2_gs_clock = p[1];
+    case RC_TICK:                            /* dw2_draw_tick */
+        dw2_draw_clock = p[1];
         return;
     case RC_GRAY:                            /* gray_take */
         g_gray(0, 0, p[1]);
@@ -447,7 +447,7 @@ static void play(const u32 *q, unsigned int n)
             rc.at = 0;
             continue;
         }
-        if (dw2_gs_stats[3]++ < 4)
+        if (dw2_draw_stats[3]++ < 4)
             dw2_log("gs: a quadword in the queue that is no command, passed over", 0);
     }
 }
@@ -456,12 +456,12 @@ static void play(const u32 *q, unsigned int n)
 
    The EE sees a transfer end when its data has gone to the GS, not when the GS has drawn it. Every path puts
    its GIF data in a queue, and a GS thread draws from it in order (and writes the frame dumps), so DMA
-   transfers and VU1 programs never wait for the rasterizer. dw2_gs_drain waits until the queue is empty. */
+   transfers and VU1 programs never wait for the rasterizer. dw2_draw_drain waits until the queue is empty. */
 
 typedef unsigned long dw2_pthread_t;
 int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
 int pthread_sigmask(int how, const void *set, void *old);
-void dw2_gs_poll(void);
+void dw2_draw_poll(void);
 void dw2_fpu_mode(void);
 
 /* DW2_VSPRESENT=1 (an experiment, off): the host's window gets one picture per vertical blank, the buffer the
@@ -487,7 +487,7 @@ static void frame_out(int done_fbp, int to_file);
 #define QUEUE_QW (1u << 20)                 /* 16 MB of quadwords */
 static u32 *queue;
 static volatile u32 q_head, q_tail;
-static volatile long long gs_busy_from;    /* when the GS thread began the chunk it is drawing, or 0 (dw2_gs_queue_state) */
+static volatile long long gs_busy_from;    /* when the GS thread began the chunk it is drawing, or 0 (dw2_draw_queue_state) */
 
 /* DW2_TIMELINE=N: from vertical blank N, 400 lines: each blank (display buffer, queue) and each turn of the drawing
    to another buffer, with its time after the blank */
@@ -552,16 +552,16 @@ static void vs_check(void)                   /* the GS thread, between pieces of
         return;                              /* the game has not turned the display yet */
     vs_req = 0;
     presented_at = now;
-    if (fb == last_fb && dw2_gs_stats[0] == last_prims && dw2_gs_stats[1] == last_xfers)
+    if (fb == last_fb && dw2_draw_stats[0] == last_prims && dw2_draw_stats[1] == last_xfers)
         return;                              /* the same buffer and nothing drawn since: the same picture */
     last_fb = fb;
-    last_prims = dw2_gs_stats[0];
-    last_xfers = dw2_gs_stats[1];
+    last_prims = dw2_draw_stats[0];
+    last_xfers = dw2_draw_stats[1];
     note_shown();
     frame_out(-1, 0);
 }
 
-static volatile int view_req;               /* dw2_gs_store_image asks, the GS thread answers */
+static volatile int view_req;               /* dw2_draw_store_image asks, the GS thread answers */
 static struct { u32 bp, bw, psm; int x, y, w, h; u8 *dst; } view;
 static void *gs_thread(void *arg)
 {
@@ -593,13 +593,13 @@ static void *gs_thread(void *arg)
             vs_check();
             if (gpu_on)
                 gpu_pending(0);
-            dw2_gs_poll();                  /* frame dumps also while busy */
+            dw2_draw_poll();                  /* frame dumps also while busy */
             continue;
         }
         vs_check();
         if (gpu_on)
             gpu_pending(0);
-        if (view_req) {                     /* the game reads a buffer (dw2_gs_store_image): the GPU is this thread's */
+        if (view_req) {                     /* the game reads a buffer (dw2_draw_store_image): the GPU is this thread's */
             if (gpu_on)
                 g_store(view.bp, view.bw, view.psm, view.x, view.y, view.w, view.h, view.dst);
             __sync_synchronize();
@@ -609,7 +609,7 @@ static void *gs_thread(void *arg)
             __asm__ volatile("pause");
             continue;
         }
-        dw2_gs_poll();
+        dw2_draw_poll();
         nap_grown(&nap, spins - SPINS / 4);
     }
     return 0;
@@ -632,7 +632,7 @@ static void gs_start(void)
 }
 
 /* (render.c, a send that is not played: where the GS thread is) */
-void dw2_gs_queue_state(unsigned int *v)
+void dw2_draw_queue_state(unsigned int *v)
 {
     long long b = gs_busy_from;
     v[0] = (q_head - q_tail) & (QUEUE_QW - 1);
@@ -663,7 +663,7 @@ static void enqueue(const u32 *qw, unsigned int count)
 /* render.c: the VIF1 data that follows comes from this address (a ref tag: a model's, a stage piece's or a unit's own
    block), or from the chain's own packets (0). It goes into the queue between GIF packets, in order with what VU1
    then draws from that data; the GPU renderer names what it draws by it (gs_gpu.h, g_match). */
-void dw2_gs_source(unsigned int address, unsigned int qwc)
+void dw2_draw_source(unsigned int address, unsigned int qwc)
 {
     u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_SOURCE, address, qwc, 0 };
     if (!gpu)
@@ -672,19 +672,19 @@ void dw2_gs_source(unsigned int address, unsigned int qwc)
 }
 
 /* The opening's picture that turns grey (gs_gpu.h, g_gray): the game has fetched the buffer at block `base`
-   (dw2_gs_store_image); the host keeps its picture too. In the queue, so in order with the drawing. */
-void dw2_gs_drain(void);
+   (dw2_draw_store_image); the host keeps its picture too. In the queue, so in order with the drawing. */
+void dw2_draw_drain(void);
 static void gray_take(u32 base)
 {
     u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_GRAY, base, 0, 0 };
     if (!gpu || !queue)
         return;
     enqueue(q, 2);
-    dw2_gs_drain();
+    dw2_draw_drain();
 }
 
 /* render.c: a send the game made at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
-void dw2_gs_tick(unsigned int tick)
+void dw2_draw_tick(unsigned int tick)
 {
     u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_TICK, tick, 0, 0 };
     if (!queue)
@@ -692,7 +692,7 @@ void dw2_gs_tick(unsigned int tick)
     enqueue(q, 2);
 }
 
-void dw2_gs_drain(void)
+void dw2_draw_drain(void)
 {
     struct dw2_ts nap = { 0, 50000 };
     unsigned int spins = 0;
@@ -714,11 +714,11 @@ void dw2_render_enqueue(const void *qw, unsigned int count)
 /* A buffer's rectangle to the game (sceGsExecStoreImage, port/src/gslib.c), in the layout a local-to-host transfer
    delivers it (gs_gpu.h, g_store), once everything queued has been drawn: the opening's last picture is fetched so,
    to turn it grey. The GS thread reads it (view_req: the GPU is that thread's). */
-void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
+void dw2_draw_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
                         unsigned int w, unsigned int h, unsigned char *dst)
 {
     gs_start();
-    dw2_gs_drain();
+    dw2_draw_drain();
     {
         struct dw2_ts nap = { 0, 50000 };
         unsigned int spins = 0, waits = 0;
@@ -737,7 +737,7 @@ void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, u
    for the drawing chip; `name` and `size` stand for it where the GPU renderer pairs what two ticks drew. Read into
    the renderer's draws (port/src/render.c, dw2_native_draw); what that reader does not know is not drawn. */
 int dw2_native_draw(const u32 *qw, u32 n, u32 name, u32 size);
-void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size)
+void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size)
 {
     static unsigned int done, left;
     if (!n)
@@ -843,7 +843,7 @@ static int frame_number;
 
 
 /* the vertical blank (platform.c) asks for a frame; the DMAC thread writes it between transfers */
-void dw2_gs_vsync(void)
+void dw2_draw_vsync(void)
 {
     static int every = -1, ticks;
     if (every < 0) {
@@ -887,11 +887,11 @@ static int is_shown(u32 fbp)
 }
 
 static long long presented_at;              /* when the host last got a frame */
-volatile int dw2_gs_present_hold;           /* a movie owns the window (movie.c): the GS shows nothing */
+volatile int dw2_draw_present_hold;           /* a movie owns the window (movie.c): the GS shows nothing */
 
 static void frame_switch(u32 was, u32 now)
 {
-    int to_host = dw2_host && dw2_host->present && !dw2_gs_present_hold;
+    int to_host = dw2_host && dw2_host->present && !dw2_draw_present_hold;
     if (tl_on()) {
         char tl[100];
         snprintf(tl, sizeof tl, "turn %x -> %x at +%d us, disp %x, head %u tail %u", was * 32, now * 32,
@@ -919,9 +919,9 @@ static void frame_switch(u32 was, u32 now)
     }
 }
 
-void dw2_gs_poll(void)
+void dw2_draw_poll(void)
 {
-    if (dw2_host && dw2_host->present && !dw2_gs_present_hold) {    /* a scene that draws into the buffer it shows */
+    if (dw2_host && dw2_host->present && !dw2_draw_present_hold) {    /* a scene that draws into the buffer it shows */
         long long now = dw2_now_us();
         if (now - presented_at > 100000) {
             note_shown();
@@ -983,8 +983,8 @@ static void frame_out(int done_fbp, int to_file)
         int k = 0, i;
         u64 pmode = DW2_REG64(0x12000000u), fb = disp_reg();
         unsigned int vals[8] = { (u32)pmode, (u32)fb, (u32)(done_fbp >= 0 ? (u32)done_fbp * 32 : bits(fb, 0, 9) * 32),
-                                 dw2_gs_stats[0] - last[0], dw2_gs_stats[1] - last[1], dw2_gs_stats[3] - last[3],
-                                 dw2_gs_stats[2] - last[2], rs.c[0].fbp };
+                                 dw2_draw_stats[0] - last[0], dw2_draw_stats[1] - last[1], dw2_draw_stats[3] - last[3],
+                                 dw2_draw_stats[2] - last[2], rs.c[0].fbp };
         static const char hx[] = "0123456789abcdef";
         for (i = 0; i < 8; i++) {
             int d;
@@ -994,7 +994,7 @@ static void frame_out(int done_fbp, int to_file)
         }
         line[k] = 0;
         for (i = 0; i < 8; i++)
-            last[i] = dw2_gs_stats[i];
+            last[i] = dw2_draw_stats[i];
         dw2_log("frame: pmode dispfb fbp prims xfers noncommands unknownwords frame1fbp", line);
         {
             static unsigned int lastt[8];
