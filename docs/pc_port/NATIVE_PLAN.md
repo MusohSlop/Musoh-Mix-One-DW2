@@ -34,6 +34,19 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
+**Waiting on Daniel (2026-12-02): the feedback blur.** The PS2 blends the previous picture into the new one with
+the display circuits in two places: the stage intro (the "stage intro blur" of Step 5's exit test) and opening scene
+06. The port has never shown it (the GPU path ignores PMODE.EN1 and the write-back registers;
+docs/pc_port/native/effects/feedback_blur.md). Adding it is new pixels with no reference in the port, so
+pixel-identical with today's port means leaving it out. Options: (a) leave it out, as now; (b) add it as the PS2
+shows it, as its own change after Step 5, compared by eye. Meanwhile the native work keeps it absent.
+
+* **Decided (agent), 2026-12-02: the grey-out follows the game's own arithmetic.** The port's grey-out shader stops
+  at the grey, never wraps and uses step 2 in every release; the game's loop overshoots, flips odd differences about
+  the grey, wraps bytes and steps 3 in the PAL releases (docs/pc_port/native/effects/grayout.md). The game's code
+  defines those pixels, so the native grey-out repeats the loop exactly; it goes in as its own commit, its picture
+  differences listed, not inside a pixel-identical one.
+
 **Waiting on Daniel (2026-12-02): the Linux build guest's size.** With main and four lanes it is the bottleneck,
 and its disk most of all: the 16 GB root disk is full (139 MB free at one point; 514 MB after clearing finished
 lanes' copies; 7.4 GB of it is `~/dw2-cache` from the matching work, left alone), and `/tmp` (a tmpfs of half the
