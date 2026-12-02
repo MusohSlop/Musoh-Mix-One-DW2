@@ -617,7 +617,7 @@ def abi_stage(built, a, out):
 CODE_BASE = 0x13000000
 
 
-def link_script(cc):
+def link_script(cc, pie=False):
     """The linker's default i386 script with the code (.init, .plt, .text, .fini) moved after .bss, to CODE_BASE.
 
     Everything the game can hand to DMA (read-only data, data, bss, and the heap after them) stays in the RAM
@@ -650,8 +650,14 @@ def link_script(cc):
     host = ('  . = ALIGN(CONSTANT (MAXPAGESIZE));\n  .host_rodata    : { *(.host_rodata) }\n'
             '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n  .host_data      : { *(.host_data) }\n'
             '  .host_bss       : { *(.host_bss) }\n')
-    return (s[:at] + '\n  . = 0x%08x;\n  PROVIDE (__dw2_code_start = .);\n' % CODE_BASE + dynamic +
-            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + code + '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + unwind +
+    # the bounds of the data (from .rodata) and of the code, for the tick digest's canonical words (ps2mem.c)
+    s = s.replace('  .rodata         :', '  PROVIDE (__dw2_data_start = ADDR (.rodata));\n  .rodata         :', 1)
+    at = s.index('  . = DATA_SEGMENT_END (.);') + len('  . = DATA_SEGMENT_END (.);')
+    # the code: at CODE_BASE in the fixed layout; in a relocatable image (--pie) on the next page, at no address
+    start = '  . = ALIGN(CONSTANT (MAXPAGESIZE));' if pie else '  . = 0x%08x;' % CODE_BASE
+    return (s[:at] + '\n' + start + '\n  PROVIDE (__dw2_code_start = .);\n' + dynamic +
+            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + code + '  PROVIDE (__dw2_code_end = .);\n' +
+            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + unwind +
             host + s[at:])
 
 
@@ -780,12 +786,17 @@ def stage3(built, a, out, defs, unresolved):
     objs = [b['object'] for b in built if b['object']]
     (out / 'objects.txt').write_text('\n'.join(objs + [str(o) for o in port_objs] + [str(so)]) + '\n')
     script = out / 'pc.ld'
-    script.write_text(link_script(a.cc))
-    cmd = [a.cc, '-m32', '-no-pie', '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
+    script.write_text(link_script(a.cc, a.pie))
+    # The fixed layout: the data inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts,
+    # above the game's fixed packet buffers (0x100000-0x1fffff); the code outside it (link_script). --pie: a
+    # relocatable image the loader puts anywhere (address randomisation, native plan Step 9.6); the game's code is
+    # built without -fpie, so its absolute addresses become text relocations (-z notext). build.sh links with the
+    # same flags (link_flags.txt).
+    layout = ['-pie', '-Wl,-z,notext'] if a.pie else ['-no-pie', '-Wl,-Ttext-segment=0x00200000']
+    (out / 'link_flags.txt').write_text(' '.join(layout) + '\n')
+    cmd = [a.cc, '-m32', layout[0], '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
            '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
-           # the data inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts, above the
-           # game's fixed packet buffers (0x100000-0x1fffff); the code outside it (link_script)
-           '-Wl,-T,' + str(script), '-Wl,-Ttext-segment=0x00200000']
+           '-Wl,-T,' + str(script)] + layout[1:]
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
     if r.returncode == 0:
@@ -831,6 +842,8 @@ def main():
     ap.add_argument('--region', default='us')
     ap.add_argument('--jobs', type=int, default=12)
     ap.add_argument('--cc', default='gcc')
+    ap.add_argument('--pie', action='store_true',
+                    help='link a relocatable image, at no fixed address (native plan Step 9.6)')
     ap.add_argument('--cxx', default='g++')
     ap.add_argument('--pal', action='store_true', help='a European release with its PS2 timing, 50 ticks a second '
                     '(-D DW2_PAL=1); the default is the 60 ticks of the US game for every release')

@@ -14,6 +14,7 @@ dw2_sighandler signal(int sig, dw2_sighandler handler);
 int backtrace(void **buffer, int size);
 void backtrace_symbols_fd(void *const *buffer, int size, int fd);
 void _exit(int status);
+int dw2_in_heap(unsigned int a);          /* ps2mem.c */
 
 
 /* The C library's character table. The game was built against newlib, whose toupper and isdigit are macros over
@@ -138,7 +139,7 @@ void dw2_crash_report(int sig, void *info, void *context)
                 unsigned int a;
                 for (a = 0; a < 3; a++) {
                     p0 = fp2[2 + a];
-                    if (p0 >= 0x00100000u && p0 < 0x01ffffc0u && !(p0 & 3)) {
+                    if (((p0 >= 0x00100000u && p0 < 0x01ffffc0u) || dw2_in_heap(p0)) && !(p0 & 3)) {
                         for (j = 0; j < 16; j++) {
                             dw2_hex(row + 9 * j, ((const unsigned int *)p0)[j]);
                             row[9 * j + 8] = ' ';

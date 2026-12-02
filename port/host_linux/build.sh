@@ -34,9 +34,11 @@ ld -m elf_i386 -r -T "$HERE/host.ld" "$OUT/obj/host_linux.o" "$OUT/obj/vk.o" -o 
 # nothing is exported (no -rdynamic), and what the linker would still export because a library of the link refers
 # to it is kept local (hide.map: every function here that libc, libm or libstdc++ also has, and the two operator
 # deletes host_linux.c defines).
+# the image's layout as pc_link.py linked it: fixed (data at 0x00200000) or relocatable (--pie)
+LAYOUT=$(cat "$LINK/link_flags.txt" 2>/dev/null || echo "-no-pie -Wl,-Ttext-segment=0x00200000")
 LINK_ARGS="@$LINK/objects.txt $OUT/obj/host.o $LINK/aliases.ld -Wl,--as-needed /usr/lib32/libstdc++.so.6 -Wl,--no-as-needed -lm -ldl -lpthread
-           -Wl,--no-warn-rwx-segments -Wl,-T,$LINK/pc.ld -Wl,-Ttext-segment=0x00200000"
-$CC -m32 -no-pie -o "$OUT/obj/probe" $LINK_ARGS
+           -Wl,--no-warn-rwx-segments -Wl,-T,$LINK/pc.ld"
+$CC -m32 $LAYOUT -o "$OUT/obj/probe" $LINK_ARGS
 nm --defined-only "$OUT/obj/probe" | awk '$2 ~ /^[TtWw]$/ {print $3}' | sort -u > "$OUT/obj/exe_fn.txt"
 for l in /lib32/libc.so.6 /lib32/libm.so.6 /usr/lib32/libstdc++.so.6; do
     nm -D --defined-only $l | awk '{print $NF}' | sed 's/@.*//'
@@ -46,7 +48,7 @@ done | sort -u > "$OUT/obj/lib_fn.txt"
     comm -12 "$OUT/obj/exe_fn.txt" "$OUT/obj/lib_fn.txt" | grep -vE '^(_start|_init|_fini|main|__libc_csu_.*)$' | sed 's/$/;/'
     echo '_ZdlPv; _ZdaPv; };'
 } > "$OUT/obj/hide.map"
-$CC -m32 -no-pie -o "$OUT/dw2-$REGION" $LINK_ARGS "-Wl,--version-script=$OUT/obj/hide.map"
+$CC -m32 $LAYOUT -o "$OUT/dw2-$REGION" $LINK_ARGS "-Wl,--version-script=$OUT/obj/hide.map"
 rm -f "$OUT/obj/probe"
 if nm -D --defined-only "$OUT/dw2-$REGION" | grep -qwE 'malloc|free|calloc|realloc|_ZdlPv'; then
     echo "error: the game's allocator is still exported from dw2-$REGION" >&2
