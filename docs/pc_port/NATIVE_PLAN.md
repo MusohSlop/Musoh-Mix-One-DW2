@@ -102,7 +102,7 @@ Next three items for main:
 1. Commit the last lockstep holes once two runs repeat: the sound made at the tick under lockstep (character select
    waited for a voice line on the host's clock), the drain skipped there, the disc read and fallback caps raised.
 2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md) with native-stage, which owns the natives now.
-3. Step 5 in main's files: textures from the uploads (a store keyed by upload, palettes per effects/palettes.md)
+3. Step 5 in main's files (see the decision below): textures from the uploads (a store keyed by upload)
    and the renderer interface additions effects/README.md lists; then the frame's command list (the render thread
    playing a frame's recorded commands where `sceDmaSend` started the chain) once native-stage has the stage and
    models off the VIF.
@@ -119,6 +119,17 @@ Next three items for main:
   not declare), DMA waits and the GS drain of `sceGsSyncPath`. All three now hold or count correctly; the fallback
   logs where the game thread is (`addr2line` on the running program).
 
+* **Decided (agent), 2026-12-02: how Step 5 takes textures off GS memory.** Palettes stay decoded with the
+  texture on the CPU, one host texture per texture and palette, as the port does now (`gs_gpu.h` keys its cache by
+  the palette entries read): a palette lookup in the shader would make the filtering ours and its result depend on
+  each GPU's bilinear arithmetic, against pixel-identical. What changes is where the texels come from: a store of
+  the game's image transfers ("surfaces" keyed by base, width and format, an upload at another page of the same
+  buffer placed by whole pages, palettes found by block within a page with the GS's block tables), not the 4 MB
+  GS memory model. It is built beside the model first, behind `DW2_TEXSTORE=check`, which decodes every texture both
+  ways and logs the first texels that differ, on the five releases' Free Mode runs and the opening; only when none
+  differ does the store become the source and the model's texture memory go. Local copies and textures that are a
+  target's picture (crystals, CEffect2D, grey-out) are the effects notes' business (`r_copy_scene_to_texture`),
+  after that. Why: it removes the GS memory model with a proof at every step and changes no pixel.
 * **Decided (agent), 2026-12-01: the shape of Step 6.** The frame becomes a list of renderer commands recorded on
   the game thread in the order the packet would have had (the 2D recorder of Step 4 generalised), and a render
   thread plays a frame's list where `main_callback`'s `sceDmaSend` started the chain. That keeps today's timing
