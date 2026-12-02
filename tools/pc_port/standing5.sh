@@ -77,9 +77,9 @@ fpe_check() {   # fpe_check FILE -> appends to why, returns 1 when a site trappe
     why="$why; no float trap"; return 0
 }
 
+GF0=${GF:-$OUT/gf}
 for r in $REGIONS; do
-    disc=$OUT/gf/$r/disc.bin
-    [ -n "$GF" ] && disc=$GF/$r/disc.bin
+    disc=$GF0/$r/disc.bin
     [ -f "$disc" ] || [ "$r" != us ] || disc=$HOME/gamefiles/us/disc.bin
     if [ ! -f "$disc" ] || [ ! -x "${LIN:-$OUT/lin}/dw2-$r" ]; then
         for t in $TESTS; do result $r $t SKIP "no disc or no program"; done
