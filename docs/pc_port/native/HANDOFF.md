@@ -33,11 +33,16 @@ Done: Steps 1, 2, 4, 5, 7 (VU0 interpreter deleted), 8 (sound; the command words
 vertical blank run by the game's own waits, no timer signal), 10.3, and Step 6 but its last part. Merged lanes:
 native-layouts, -effects, -tests, -vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs.
 
-Running when this was written (subagents of the old session; they stop when it ends):
-- **native-lists** (`..\worktrees\native-lists`, brief native-lists.md): Step 6's last part: the opening's raw
-  display lists (about 40 builders, 25 C++ units), the natives' jobs and the frame's list without packets, gif_scan
-  and the r_list_* reader gone, the 10 linked packet-library functions and `iop_modules` gone. Its exit: `nm` finds
-  none of the audit's patterns but `dw2_ps2mem_*`.
+**native-lists is merged (e33f1882)**: no packet in the frame's lists, the opening records through draw2d, the
+packet libraries and `iop_modules` out of the link; `nm` finds none of the audit's patterns but `dw2_ps2mem_*`.
+Its digests differ from the 68b20760 baselines only by the static data's -0x1040 move (proved by dumps): **record
+main's baselines again at e33f1882 (or later) before the next comparison.** Left from it (small, main's or a later
+lane's): `gif_scan` for the VU programs' kicks (`dw2_native_draw`: each translated program emits draws itself),
+about 45 init functions' and per-frame builders' leftover packet words (list in its brief's Log; some tags are
+still read), platform.c's `sceSif*` stubs perhaps without a caller. Step 6's measurement is in its Log (CPU no
+worse). The Step 6 exit is met but for those.
+
+Running when this was written (a subagent of the old session; it stops when the session ends):
 - **native-map** (`..\worktrees\native-map`, brief native-map.md): Step 9 items 1-7, 32-bit. Had committed 9.1
   (register/VU pages unmapped), 9.2/9.3 (scratchpad, mirrors unmapped, cache calls deleted), 9.4 (locals zeroed,
   game thread on the host stack, --wrap=main gone). Left: heap arena, link without fixed addresses + the moved-data
@@ -86,6 +91,4 @@ its state is named in `r_display` (display.c).
 
 ## Audit symbols left at 68b20760 (US `nm`, the final audit's patterns)
 
-`dw2_ps2mem_ctor`, `dw2_ps2mem_init` (native-map), `iop_modules` and `sceGifPkCnt`, `sceGifPkTerminate`,
-`sceVif1PkAddCode`, `AddDataN`, `AddUpkData32N`, `Align`, `CloseUpkCode`, `Cnt`, `OpenUpkCode`, `Terminate`
-(native-lists). No `.vutext`/`.vudata` section.
+`dw2_ps2mem_ctor`, `dw2_ps2mem_init` (native-map). (native-lists removed the rest at e33f1882.)

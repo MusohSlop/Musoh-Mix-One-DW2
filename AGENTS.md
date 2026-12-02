@@ -91,3 +91,4 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   `dw2_native.h` and the opening's C++ units; native-map owns `ps2mem.c`, `ps2mem.h`, `host_linux/host.ld`, the
   hosts' address handling, the memory tools and lists, and the cache-call, mirror, scratchpad and register-read
   sites. `pc_link.py`, `platform.c`, `runtime.c`, `services.c`: shared, small separate hunks.
+- 2026-12-02: lane native-lists has handed back (merged at e33f1882); the renderer, natives and opening units are main's again. native-map runs.
