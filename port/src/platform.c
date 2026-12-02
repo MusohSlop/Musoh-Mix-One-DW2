@@ -242,11 +242,22 @@ long long dw2_now_us(void) { return now_us(); }
    in the raster ring, 5 waits for room in the GIF queue, 6 the vertical-blank handlers, 7 handlers run. */
 unsigned int dw2_times[8];
 
+static int lockstep;
+static void field_set(int odd)
+{
+    if (odd)
+        __sync_fetch_and_or((volatile unsigned int *)DW2_GS_CSR, 1u << 13);
+    else
+        __sync_fetch_and_and((volatile unsigned int *)DW2_GS_CSR, ~(1u << 13));
+}
+/* (lockstep: FIELD follows the blanks, not the clock; set by vblank_tick around the handlers. set_main_callback
+   copies FIELD into giVSyncCnt and the frame's parity once, and read at any moment of real time that made the
+   rest of a run depend on the clock, 2026-12-01) */
 void dw2_field_update(void)
 {
     volatile unsigned int *csr = (volatile unsigned int *)DW2_GS_CSR;
     long long e = field_epoch;
-    if (!e)
+    if (!e || lockstep > 0)
         return;
     if (((now_us() - e + 1000 * FIELD_US) / FIELD_US) & 1)
         __sync_fetch_and_or(csr, 1u << 13);
@@ -493,8 +504,12 @@ static void vblank_tick(int sig)
             peek();
         }
     }
+    if (lockstep > 0)
+        field_set((int)((vblank_count + 1) & 1));     /* (lockstep: the field before the blank, as in its handlers) */
     run_handlers(2);
     run_handlers(3);
+    if (lockstep > 0)
+        field_set((int)(vblank_count & 1));           /* (and the new field after them) */
     dw2_gs_vsync();
     unit_probe();
     dw2_audio_tick();                          /* DW2_WAV without a host: the sound output, one field at a time */
