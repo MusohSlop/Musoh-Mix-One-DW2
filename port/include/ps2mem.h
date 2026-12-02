@@ -9,7 +9,4 @@
    (runtime.c), and .vudata (0x01fd4b00 at the lowest). The US PS2 heap is 27.1 MB; this one about 27.6 MB. */
 #define DW2_HEAP_TOP 0x01f58000u
 
-#define DW2_REG32(address) (*(volatile unsigned int *)(address))
-#define DW2_REG64(address) (*(volatile unsigned long long *)(address))
-
 #endif

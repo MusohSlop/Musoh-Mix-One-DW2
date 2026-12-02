@@ -1,10 +1,10 @@
 /* port/src/ps2mem.c: the PS2 address space inside the 32-bit PC process (PC build only).
 
    Game code uses fixed PS2 addresses directly: packet buffers in main RAM (0x100000 ...), the uncached
-   mirrors of RAM (address | 0x20000000 and | 0x30000000, also for its own globals: gDBuff | 0x20000000), EE
-   hardware registers (timers 0x10000000, DMA 0x10008000, INTC 0x1000f000), VU memory (0x11000000) and the
-   scratchpad (0x70000000). (The GS's register page, 0x12000000, is no longer mapped: the display is named state,
-   port/src/display.c.)
+   mirrors of RAM (address | 0x20000000 and | 0x30000000) and the scratchpad (0x70000000). No hardware register
+   page is mapped (native plan Step 9.1): the timers are dw2_timer_count (platform.c), the display is named state
+   (port/src/display.c), and nothing of the PC build reads the DMA, INTC or VU pages; an access faults with its
+   address in the crash log.
 
    * Main RAM is one shared memory object of 32 MB, mapped at 0x00100000..0x02000000 and again at the two
      uncached mirrors, so a write through any alias is seen through the others.
@@ -14,7 +14,7 @@
      the object: the game's globals are then aliased at the mirrors too.
    * The heap (malloc, memalign, free, ... for the whole process) comes from the rest of the window, so heap
      objects alias the same way.
-   * The register windows and the scratchpad are plain memory that the platform layer (platform.c) maintains.
+   * The scratchpad is plain memory.
    A 32-bit process on a 64-bit Linux kernel can map the whole 4 GB range except the lowest 64 KB. */
 #include "ps2mem.h"
 
@@ -159,8 +159,6 @@ void dw2_ps2mem_init(void)
             map_fixed(maps[i][0], maps[i][1] - maps[i][0], PROT_RW, ram_fd, (long)maps[i][0], "program data");
     map_fixed(0x20000000u + DW2_RAM_BASE, DW2_RAM_SIZE - DW2_RAM_BASE, PROT_RW, ram_fd, DW2_RAM_BASE, "uncached RAM");
     map_fixed(0x30000000u + DW2_RAM_BASE, DW2_RAM_SIZE - DW2_RAM_BASE, PROT_RW, ram_fd, DW2_RAM_BASE, "uncached-accelerated RAM");
-    map_fixed(0x10000000u, 0x10000, PROT_RW, -1, 0, "EE registers");
-    map_fixed(0x11000000u, 0x10000, PROT_RW, -1, 0, "VU memory");
     map_fixed(0x70000000u, 0x4000, PROT_RW, -1, 0, "scratchpad");
     /* as on the PS2: from the end of the program to the top of RAM (fixed game buffers are below the image,
        0x100000..0x200000); its start rounded to 64 KB, as above */
