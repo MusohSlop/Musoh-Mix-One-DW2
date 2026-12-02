@@ -69,6 +69,14 @@ is left.
 ## State
 
 - 2026-12-02: lane opened by main (branch `native-gpu` from 8ffe73f5, worktree `..\worktrees\native-gpu`).
+- Done: (1) bdc9faa3 the display by name and every sceGs* call replaced (Free Mode, soak, opening, verify5: Log);
+  (2) d621ea61 gs.c + gs_gpu.h folded into `port/src/render_gpu.c`; (3) 824d29a3 dw2_gpu_api by name (version 11),
+  render.vert/render.frag, the renderer setting gone. Tests of (2) and (3), the five-release runs, the Windows
+  build and the CPU measurement: the Log.
+- Guest helpers (scratchpad `native-gpu/`): `build_ref.sh REF [DIR]` (a commit into ~/wt/DIR, built in the
+  background into /tmp/native-gpu/lin), `g.sh CMD` (a command without a sync), `ab.sh TAG KIND` (on the guest as
+  $OUT/ab.sh: a lockstep US run in a folder of its own, compared with $BASE), `rbuild.sh`, `rruns.sh` (regions),
+  `guard.pl`/`left.pl` (the call sites' PC guards; what the PC build still compiles of the GS library).
 
 ## Log
 - Decided (agent): the order of work: (1) the display set-up and every sceGs* call in one change (bdc9faa3), because
@@ -95,3 +103,16 @@ is left.
 - verify5 (bdc9faa3's 33 wave units and 14 legacy units, 47 functions): the same as at the parent 75f3c47f in every
   release (jp 40/40 + 30 legacy exact; us 40/40 + 29, 1 failed claim; eu, fr, de 39/40, KanjiLoadUV as before, + 24,
   6 failed claims: the parent gives the same).
+- (2) the fold, d621ea61 (US, lockstep): Free Mode against 40b703d4 every tick equal (12,188) and 30 of 30 frames
+  identical; the opening, run beside the Free Mode run, differed (ticks 2303-2340, then frames from 2100 on: the
+  timeline shifted), and run again alone matched native-hw2/91efbdaa: every tick equal (11,691) and 55 of 55
+  frames identical. Found: the opening's known unrepeatability under DW2_LOCKSTEP (native-hw's Log) shows with two
+  runs side by side; the fold changed no code. Opening A/Bs of this lane run alone from here on.
+- (1) the soak, bdc9faa3: against 40b703d4/us_soak every tick equal (27,347 compared) and 30 of 30 frames identical.
+- (3) the interface, 824d29a3 (US, lockstep): Free Mode against 40b703d4 every tick equal (12,341) and 30 of 30
+  frames identical; the opening alone against native-hw2/91efbdaa every tick equal (12,179) and 55 of 55 frames
+  identical; the Windows host builds (dw2.exe, dw2host.dll, the launcher; not run: Defender); `nm`: no symbol of
+  sceGs, dw2_gs_, dw2_gif_, dw2_dma_ (31 of the exit test's patterns remain, all native-libs': sceDma 4, sceGifPk 10,
+  sceVif1Pk 17).
+- Merged main 50be5a61 (Step 10.2) at d9036232: r_vsync waits with dw2_vblank_wait (main's note to the lane: a wait
+  on the game thread must poll the blanks) and returns the display's field.
