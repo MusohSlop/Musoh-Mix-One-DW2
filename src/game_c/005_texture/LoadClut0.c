@@ -6,6 +6,9 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_texload.h"
+#endif
 
 void FlushCache(int);
 void SetDraw(int);
@@ -113,6 +116,9 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
                     sceGsSetDefLoadImage(env, (s16)address_blocks,
                                          (s16)transfer_blocks, (s16)bank->psm,
                                          tile_x, tile_y, 8, 2);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_TEXTURE_LOAD(address_blocks, transfer_blocks, bank->psm, tile_x, tile_y, 8, 2, tile_buffer);
+#endif
                     FlushCache(0);
                     SetDraw(0);
                     sceGsExecLoadImage(env, (qword *)tile_buffer);

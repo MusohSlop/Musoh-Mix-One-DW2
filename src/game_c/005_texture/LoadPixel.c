@@ -1,5 +1,8 @@
 /* texture.c: upload a TIM image to a texture-bank slot and return TEX0. */
 typedef unsigned long long u64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_texload.h"
+#endif
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef struct sceGsLoadImage sceGsLoadImage;
 
@@ -84,6 +87,9 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     sceGsSetDefLoadImage(env,
         ((const TexBuffData *)(off + (int)gulTexData))->address >> 6,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_TEXTURE_LOAD(((const TexBuffData *)(off + (int)gulTexData))->address >> 6, blocks, psm, x, y, width, height, pixels);
+#endif
     FlushCache(0);
     SetDraw(0);
     sceGsExecLoadImage(env, pixels);

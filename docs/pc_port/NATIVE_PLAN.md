@@ -83,9 +83,36 @@ Lanes (2026-12-02, morning):
 - **native-vu1**: done, merged (3cc9422c): the arrows and battle particles off VU1 and the VIF; the frame parity word
   (`DW2_FRAME_PARITY`) in 112 game files. Not done: the opening's C++ scenes (now lane native-scenes).
 - **native-scenes**: running: the opening's C++ scenes off VU1 and the VIF (native-vu1's proposal).
-- **native-textures**: running: Step 5's game side (textures decoded at load, named by handle).
+- **native-textures**: handed back (branch `native-textures`, below): every texture and palette from the loaders'
+  table, the GS model's memory only for target pictures.
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
   C++ scenes' engines left (proposal in its brief).
+
+**native-textures (2026-12-02): Step 5's game side: textures and palettes from the loaders, not from GS memory.**
+The loaders hand their texels over under the PC guard (`include/dw2_texload.h`: LoadPixel, LoadPixelToAdr,
+LoadTim2ImgToAdr, LoadTim2Img (legacy C311), LoadClut0, LoadClut0ToAdr, LoadTim2Clt, KanjiLoadUV and PutKanji
+(Japan), CTexture::WriteFrameBuffer, whose display-list transfers name their texels in TRXREG bits 12-31); every
+other loader goes through those. `port/src/texstore.c` is now the texture table: per format, the texels of each GS
+block the loads filled, written when the stream reaches the load's transfer (in the frame's order). **Decided
+(agent):** the game's TEX0 arithmetic stays everywhere (model, stage and effect files, the HUD's
+`(gulClutData[80 + n] >> 6) << 37`, the font, the opening) and the table answers it by the game's own block
+arithmetic (the documented exception, for all users: handles in those words would change file and packet layouts
+for no pixel); nothing is translated across formats (a texel under another format's load reads 0, logged per TEX0,
+not the texture's). `gs_gpu.h` decodes every texture and palette from the table (`tn_*`, `DW2_TEXNATIVE`, on by
+default; `=check` compares every decode with the GS model; `=0` the old path); from the GS model only a target's
+picture: a texture or palette in blocks a picture was copied or read back into (the title's crystals in Free Mode;
+two in the opening's demo), counted in the log line `textures: ...`. `r_texture_create/update/free` make textures
+from pixels (versions, so an update is in the draws' order; a material names the handle). Tested (US, Linux,
+lockstep): Free Mode against main's baseline c0d440c8 every tick equal (all 12,826) and 30 of 30 frames identical;
+`=check` 20.2 million texels and 22.1 million palette entries (Free Mode) and 4.1 million and 10.8 million (the
+opening) checked, none differ; EU, FR, DE, JP Free Mode the same simulation and 30 of 30 frames identical with the
+table on and off (side by side, 9,000 ticks); in all five releases only the crystals' texture from the GS model; verify5 for the 10 edited units (KanjiLoadUV fails in EU, FR, DE as at the base). The opening: by tick it follows real time
+(RunOpening's catch-up counts the real-time blanks of its first step, and more): in a measurement build without
+the catch-up, the table on and off run side by side gave the same simulation and 30 of 30 frames identical (two runs
+of one setting at different times do not; proposal in docs/pc_port/native/lanes/native-textures.md). What gs.c can lose: the
+`tst_*` hooks (the store of uploads is gone), and once the target pictures move (`r_copy_scene_to_texture`) the
+palette buffer (`load_clut`, `gs.clut`, `clut_hash`), `tex_fetch_raw` and `tex_content`. Notes:
+docs/pc_port/native/textures.md.
 
 **native-vu1 (2026-12-02): the arrows, the battle particles and the frame parity word; the C++ scenes left.**
 DrawArrow and particle_matrix_send/send_myself_vu1 (PC guard) hand their data to `native_stage.c` as jobs announced
