@@ -62,40 +62,40 @@ Step 6) and **native-tests** (pad scripts and the standing tests on five release
 in `..\worktrees\<lane>` on its own branch. The Linux build guest is shared; only real-time runs take its lock
 (`flock /tmp/dw2-vm.lock`), see the lanes README.
 
-Lanes (2026-12-01, night): **native-layouts done and merged** (docs/pc_port/native/layouts/). **native-vu0 done,
-not merged yet**: 22 primitives switched to C (`port/include/ee_macros_native.h`), equality test 12.4 million
-cases equal, five-region proof on its two game units; its digest comparison was spoiled by lockstep holes (fixed on
-main since: below) and must be repeated by main before merging. **native-tests running**: EU and FR pad scripts
-reach a battle; the ABI report (10.3) is empty for EU on its branch.
+Lanes (2026-12-02, morning):
+- **native-layouts**: done, merged (docs/pc_port/native/layouts/).
+- **native-effects**: done, merged (docs/pc_port/native/effects/). Found: the port has never shown the feedback
+  blur (waits on Daniel, top of this section); the grey-out shortcut differs from the game's loop (decided: the
+  game's loop, its own commit); no palette changes under a texture (multi-palette textures: 8-bit + palette lookup
+  in the shader; the rest decoded at load); the defocus is a depth of field; `dw2_render.h` lacks target choice,
+  mid-pass copies, the previous picture, a post pass with history, indexed textures (effects/README.md).
+- **native-tests**: merged at 88c56cf4 (pads for five releases, standing5.sh, Step 10.3 done: no call shims,
+  passthrough.c gone; Step 8 sound: PCM at load, bank handles, no libsd batches; the PAL stage-clear hang fixed;
+  European play time at 60 ticks; region-conditional audit). Asked to merge main, re-check JP and re-record the
+  baselines. Open: FR soak float traps in `SetView` and the SDK's `setScreenClipMatrix`; three region blocks to
+  decide by a run (ending stills, event camera keys, interpolate_motion).
+- **native-vu0**: merged (ca1cd5aa): 22 inline primitives in C. **But main's A/B shows a simulation change**: from
+  tick 9738 of the US Free Mode run the battle state differs from main before the merge (7159 words at tick 9740:
+  unit headings, positions), while two runs of the base agree there. Being bisected with the header's switches
+  (`DW2N_NO_FUNCS`, `_NO_CLIP`, `_NO_MACROS`); fix forward or turn the guilty part off.
+- **native-memory**: running (Step 9 preparation, 64-bit list, docs/pc_port/native/memory/).
+- **native-stage**: running (Step 6 for the stage and the models: natives on named state, builders without VIF
+  codes); owns `native_stage.c`, `native_model.c` and those game units for its run (AGENTS.md).
 
-**native-effects done (2026-12-02, branch `native-effects`, not merged):** Step 5 preparation, notes only, in
-docs/pc_port/native/effects/ (index README.md ranked by work: palettes, CEffect2D passes, display set-up, opening,
-feedback blur, grey-out, crystals, shadows, fades), measured with a scratch census build (US Free Mode and the whole
-opening). Found: **the port has never shown the feedback blur** (stage intro, opening scene 06: PMODE.EN1 and the
-write-back are ignored), a decision for Daniel before Step 5 touches it; the grey-out's shortcut (`g_gray`) clamps
-at G and uses step 2 in every region, unlike the game's loop (PAL step 3); the defocus is a depth of field (its
-sprites are depth-tested against the scene); in the game no palette changes under a texture (every change is
-another palette slot, 98.7% within one tick); the opening's only destination-alpha use is the shadows.
-`dw2_render.h` lacks what the effects need (target choice, mid-pass copy, previous picture, post pass with history,
-indexed textures): README.md "What does not fit".
-
-Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), the sound memory
-images and the IOP heap (Step 8, part), the timers (Step 9.1), the float trap (Step 10.1). Native by default; the
-software renderer and GDI fallback are gone.
-
-Uncommitted on main at this writing (being tested together, US lockstep A/B against main): the stage env hook
-(`init_env_packet` → `dw2_native_env`, Step 6), `dw2_dma_settle` (a frame's transfer ends before the game goes on),
-`dw2_render_gif_now` for `sceGsExecLoadImage` (the JP crash), host textures in shared memory blocks (`NTEX` 16384,
-`img_create_tex` in vk.c), the deferred-free list outside the heap, 2D/GS checks for impossible buffer formats.
-Set aside in the scratchpad (`main/native_model.c.unitcopy`): copying a model's unit packet when its job is made.
+Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), 7.2 in part (22
+primitives), 8 in part (sound memory images, IOP heap, PCM at load, bank handles), 9.1 (timers), 10.1 (the float
+trap), 10.3 (no call shims). Native by default; the software renderer and GDI fallback are gone. Lockstep is
+repeatable (two runs of one build: the same digest, but for a few ticks around character select, ~2500-2535).
+The texture crashes are fixed (1cdb96d1). The stage set-up packet reaches its program without the VIF (Step 6).
 
 Next three items for main:
-1. Finish the A/B of the uncommitted set above (lockstep must first repeat itself: a run against a second run of
-   the same build), commit, tell native-tests the JP fix is in, then test the unit copy the same way.
-2. Merge native-vu0 after its digest A/B on main's now-repeatable lockstep; then give `native_vu0.c` pure entry
-   points (`dw2_vu0_sin(x)`, ..., the constant table as an argument) so the lane's remaining primitives can switch.
-3. Step 6 by families: the stage's other set-ups (`Stage_Giftag_trans` packets, `set_stage_draw_env`) through the
-   same hook as the env; then the natives' inputs as named state instead of VU memory and registers.
+1. The VU0 merge's simulation change: bisect, fix (or switch the guilty part off and hand it back to a lane).
+2. The last lockstep hole (ticks ~2500-2535): the disc read's real-time cap was 2 s (now 30 s, uncommitted); check
+   with two runs.
+3. Step 5 in main's files: textures from the uploads (a store keyed by upload, palettes per effects/palettes.md)
+   and the renderer interface additions effects/README.md lists; then the frame's command list (the render thread
+   playing a frame's recorded commands where `sceDmaSend` started the chain) once native-stage has the stage and
+   models off the VIF.
 
 * **Found, 2026-12-01: the crashes with "more than 4096 textures".** Two causes. (1) Japanese text: `PutKanji` keeps
   `sceGsExecLoadImage`'s set-up on its stack, and the 2D path read it by reference when the stream played it (the
