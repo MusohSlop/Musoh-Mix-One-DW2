@@ -89,6 +89,10 @@ Lanes (2026-12-02, morning):
   the translator, the GS memory, dw2_gpu_api and the game's library names left.
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
   C++ scenes' engines left (proposal in its brief).
+- **native-gpu**, **native-libs**, **native-vu0b** (opened 2026-12-02 from 8ffe73f5): Step 6's port side (the
+  display set-up, `dw2_gpu_api` as the renderer interface, gs.c folded into render.c, every `sceGs*` call); Step
+  6's game side (the builders record renderer commands: no `sceDma`/`sceVif1Pk`/`sceGifPk`); Step 7.2's rest (the
+  VU0 interpreter deleted). Baselines: `~/dw2-baselines/main/40b703d4/{us_free,us_soak}`.
 - **native-hw2**: done, merged (40b703d4): the translator on named state (gs.c's GIF parser and
   register model gone), no GS memory, the grey-out by the game's arithmetic; the display set-up, dw2_gpu_api and
   the game's library calls left.

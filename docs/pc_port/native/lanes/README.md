@@ -11,16 +11,14 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-tests | `native-tests`, `..\worktrees\native-tests` | [native-tests.md](native-tests.md): pad scripts and exit tests on five releases, then Step 8 and Step 10.3 |
 | native-memory | `native-memory`, `..\worktrees\native-memory` | [native-memory.md](native-memory.md): Step 9 preparation (PS2 addresses, 64-bit) |
 | native-effects | `native-effects`, `..\worktrees\native-effects` | [native-effects.md](native-effects.md): Step 5 preparation (screen effects, palettes; notes only) |
-| native-stage | `native-stage`, `..worktrees
-| native-vu1 | `native-vu1`, `..worktrees
-| native-scenes | `native-scenes`, `..worktrees
-ative-scenes` | [native-scenes.md](native-scenes.md): the opening's C++ scenes off VU1 and the VIF; owns native_stage.c, native_model.c and the scene units for its run |
-| native-textures | `native-textures`, `..worktrees
-| native-hw | `native-hw`, `..worktrees
-ative-hw` | [native-hw.md](native-hw.md): Step 6's end: the command list; DMA, VIF, VU1 and the GS model deleted; owns the graphics chain for its run |
-ative-textures` | [native-textures.md](native-textures.md): Step 5's game side (decode at load, handles); owns render.c, dw2_render.h, gs_gpu.h, texstore.c and the texture loaders for its run |
-ative-vu1` | [native-vu1.md](native-vu1.md): Step 6 for the arrows, particles and engines, then the frame parity word; owns native_stage.c and native_model.c for its run |
-ative-stage` | [native-stage.md](native-stage.md): Step 6 for the stage and the models (natives on named state, builders without VIF codes); owns native_stage.c and native_model.c for its run |
+| native-stage | `native-stage`, `..\worktrees\native-stage` | [native-stage.md](native-stage.md): Step 6 for the stage and the models (natives on named state, builders without VIF codes); done, merged |
+| native-vu1 | `native-vu1`, `..\worktrees\native-vu1` | [native-vu1.md](native-vu1.md): Step 6 for the arrows, particles and engines, then the frame parity word; done, merged |
+| native-scenes | `native-scenes`, `..\worktrees\native-scenes` | [native-scenes.md](native-scenes.md): the opening's C++ scenes off VU1 and the VIF; done, merged |
+| native-textures | `native-textures`, `..\worktrees\native-textures` | [native-textures.md](native-textures.md): Step 5's game side (decode at load, handles); done, merged |
+| native-hw | `native-hw`, `..\worktrees\native-hw` | [native-hw.md](native-hw.md): Step 6's end: the command list; DMA, VIF, VU1 and the GS model deleted (two runs, native-hw and native-hw2); done, merged |
+| native-gpu | `native-gpu`, `..\worktrees\native-gpu` | [native-gpu.md](native-gpu.md): Step 6's port side: the display set-up, dw2_gpu_api as the renderer interface, gs.c folded into render.c; every sceGs* call; owns the renderer files for its run |
+| native-libs | `native-libs`, `..\worktrees\native-libs` | [native-libs.md](native-libs.md): Step 6's game side: the builders record renderer commands; no sceDma/sceVif1Pk/sceGifPk; owns those game units for its run |
+| native-vu0b | `native-vu0b`, `..\worktrees\native-vu0b` | [native-vu0b.md](native-vu0b.md): Step 7.2's rest: pure VU0 entry points, INIT_REGS as a table, the VU0 interpreter deleted; owns vu.c and native_vu0.c for its run |
 
 ## Rules every lane keeps
 

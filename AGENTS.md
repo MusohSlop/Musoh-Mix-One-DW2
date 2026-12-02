@@ -76,3 +76,10 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
 - 2026-12-02: lane native-hw's first part is merged (c856ccd4: dmac.c, the VIF and VU1 gone). Its second part runs as
   branch `native-hw2` (`..\worktrees\native-hw2`) with the same ownership as above until it hands back.
 - 2026-12-02: lane native-hw2 has handed back (merged at 40b703d4); its files are main's again.
+- 2026-12-02: lanes native-gpu, native-libs and native-vu0b open from 8ffe73f5 (briefs in docs/pc_port/native/lanes/).
+  For their runs: native-gpu owns `gs.c`, `gs_gpu.h`, `render.c`, `render_pk.c`, `gslib.c`, `texstore.c`,
+  `dw2_render.h`, `dw2_host.h`, the hosts' renderers and the display set-up's game units (every `sceGs*` call);
+  native-libs owns the game units' `sceVif1Pk*`/`sceGifPk*`/`sceDma*` calls, those library units and a new
+  `draw2d.c`; native-vu0b owns `vu.c`, `native_vu0.c`, `vu0lib.c`, the VU0 macro layer and the VU0 sequences'
+  units. `pc_link.py`, `platform.c`, `runtime.c`, `ps2mem.c`, `include/ee_macros.h`: shared, small separate hunks.
+  Main merges and tests until they hand back.
