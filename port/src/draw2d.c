@@ -23,7 +23,10 @@ typedef struct d2_state {
     int n;
     u32 object, qwc;
     int check;                                      /* DW2_D2CHECK: 1 on, 2 reading the packet (nothing drawn) */
+    int gif;                                        /* (the check: the object is GIF data without VIF codes) */
+    unsigned int channel[10][4];                    /* (d2_channel: the control words the opening writes) */
     u32 hash[2], count[2];                          /* (the check: the recorded calls, the packet's) */
+    u32 calls[2][64][4];                            /* (the check: each call, to say where they part) */
     r_vertex v[D2_CHUNK];
 } d2_state;
 static d2_state *d2;
@@ -44,6 +47,12 @@ static void out_draw(const r_material *m, const r_vertex *v, int n)
     if (d2->check) {
         int k = d2->check == 2;
         d2->hash[k] = d2_fnv(d2_fnv(d2_fnv(d2->hash[k], "D", 1), m, sizeof *m), v, (u32)n * sizeof *v);
+        if (d2->count[k] < 64) {
+            u32 *c = d2->calls[k][d2->count[k]];
+            c[0] = 0x44000000u | (u32)n; c[1] = d2_fnv(2166136261u, m, sizeof *m); c[2] = d2_fnv(2166136261u, v, (u32)n * sizeof *v);
+            c[3] = m->set | (u32)m->prim << 12 | (u32)m->gouraud << 16 | (u32)m->textured << 17 | (u32)m->blend_on << 18 |
+                   (u32)m->fog << 19 | (u32)m->context << 20 | (u32)m->texels << 21 | (u32)m->antialias << 22;
+        }
         d2->count[k]++;
         if (k)
             return;
@@ -56,6 +65,10 @@ static void out_state(int reg, u64 value)
     if (d2->check) {
         int k = d2->check == 2;
         d2->hash[k] = d2_fnv(d2_fnv(d2_fnv(d2->hash[k], "S", 1), &reg, 4), &value, 8);
+        if (d2->count[k] < 64) {
+            u32 *c = d2->calls[k][d2->count[k]];
+            c[0] = 0x53000000u | (u32)reg; c[1] = (u32)value; c[2] = (u32)(value >> 32); c[3] = 0;
+        }
         d2->count[k]++;
         if (k)
             return;
@@ -109,17 +122,53 @@ void d2_open(const void *object, unsigned int qwc)
     d2_block();
 }
 
+/* a recording of drawing data the frame's packet held itself (a DIRECT block a builder wrote into it): no r_object, the
+   draws stay of what the frame drew before, as the list played such a block */
+void d2_open_inline(void)
+{
+    if (!d2) {
+        d2 = dw2_big_alloc(sizeof *d2);
+        d2->check = getenv("DW2_D2CHECK") != 0;
+    }
+    d2->object = 0;
+    d2->qwc = 0;
+    r_record_begin();
+    d2->n = 0;
+    d2_block();
+}
+
 static void check_packet(void);
 static void seen_add(void);
 
 void d2_close(void *pk)
 {
     d2_flush();
-    if (d2->check) {
+    if (d2->check && d2->object) {
         check_packet();
         seen_add();
     }
     r_record_mark(pk);
+}
+
+void d2_source_none(void *pk)
+{
+    r_record_begin();
+    r_object(0, 0);
+    r_record_mark(pk);
+}
+
+/* the same for a packet of the GIF channel (a sceGifPacket: the frame's gPacket) */
+void r_record_mark_gif(void *gif_packet);   /* (render.c) */
+void d2_close_gif(void *pk)
+{
+    d2_flush();
+    if (d2->check && d2->object) {
+        d2->gif = 1;
+        check_packet();
+        d2->gif = 0;
+        seen_add();
+    }
+    r_record_mark_gif(pk);
 }
 
 void d2_tag(int pre, d2_u64 prim)
@@ -289,6 +338,12 @@ static void check_packet(void)
     const u32 *w = (const u32 *)d2->object;
     u32 k = 0, nw = d2->qwc * 4, ok = 1;
     d2->check = 2;
+    if (d2->gif) {
+        d2_block();
+        ok = chk_gif(w, d2->qwc);
+        d2_flush();
+        k = nw;
+    }
     while (ok && k < nw) {
         u32 code = w[k], cmd = code >> 24 & 0x7f, n;
         switch (cmd) {
@@ -332,6 +387,15 @@ static void check_packet(void)
             snprintf(line, sizeof line, "%08x (%u quadwords): %s, %u calls recorded, %u read", d2->object, d2->qwc,
                      ok ? "differs" : "the packet is not one the reader takes", d2->count[0], d2->count[1]);
             dw2_log("d2 check: ", line);
+            for (i = 0; i < 64 && i < d2->count[0]; i++)
+                if (__builtin_memcmp(d2->calls[0][i], d2->calls[1][i], 16)) {
+                    u32 *a = d2->calls[0][i], *b = d2->calls[1][i];
+                    char l2[160];
+                    snprintf(l2, sizeof l2, "call %u: recorded %08x %08x %08x %08x, read %08x %08x %08x %08x", i, a[0], a[1],
+                             a[2], a[3], b[0], b[1], b[2], b[3]);
+                    dw2_log("d2 check:   ", l2);
+                    break;
+                }
         }
     }
 }
@@ -380,4 +444,54 @@ void d2_check_sent(int again)
             }
         }
     nseen = 0;
+}
+
+/* ---------------------------------------------------------------- the frame's packets (set_main_callback, main_callback,
+   wait_vsync, NowLoading, movie_endingfunc; PC guard)
+
+   The frame's two packets (gVif1Packet, gPacket) stay what render.c keeps the frame's command lists in (r_list_open,
+   the marks it writes); the game side begins and ends them here instead of with the packet library. A packet's first
+   three words are where it is written up to, where it begins, and its open DMA tag (sceVif1Packet, sceGifPacket).
+   d2_packet_end leaves the packet as the library's End and Terminate left it (an END tag), which is what
+   main_callback's "anything to send" test reads. */
+void r_list_open(void *packet, int gif);           /* (render.c) */
+
+void d2_packet_init(void *pk, void *base, int gif)
+{
+    void **p = (void **)pk;
+    p[1] = base;
+    d2_packet_reset(pk, gif);
+}
+
+void d2_packet_reset(void *pk, int gif)
+{
+    void **p = (void **)pk;
+    p[0] = p[1];
+    p[2] = 0;
+    r_list_open(pk, gif);
+}
+
+void d2_packet_end(void *pk)
+{
+    u32 **p = (u32 **)pk, *at = p[0];
+    while ((u32)at & 0xc)
+        *at++ = 0;
+    if (p[2])
+        *p[2] += (u32)((at - p[2]) / 4 - 1);
+    at[0] = 0x70000000u;                            /* END */
+    at[1] = at[2] = at[3] = 0;
+    p[0] = at + 4;
+    p[2] = 0;
+}
+
+/* A DMA channel's handle for the opening's code, which sets bits in its control word (TTE, the 0x40 of chcr) and
+   hands it to its sends: a word of its own here, which nothing reads (there is no DMA controller; the sends go to
+   render.c's r_send). In place of sceDmaGetChan. */
+void *d2_channel(int id)
+{
+    if (!d2) {
+        d2 = dw2_big_alloc(sizeof *d2);
+        d2->check = getenv("DW2_D2CHECK") != 0;
+    }
+    return d2->channel[(unsigned int)id % 10];
 }

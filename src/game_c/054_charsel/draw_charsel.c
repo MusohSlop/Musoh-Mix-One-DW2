@@ -48,6 +48,25 @@ extern void g_draw_mode_moji_vifgt(void *, FontPacket *);
 #define DC_FRAME_TOUCH() ((void)0)
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the screen's packet as the renderer's draws, in the order of its words (port/include/dw2_draw2d.h;
+   docs/pc_port/native/layouts/menus.md; init_charsel): 19 sprites, 4 textured quads, the frame (a Gouraud quad), 12
+   fog sprites, the 4 side arrows and 6 cursor pieces (Gouraud quads), each group under its own tag. */
+#include "dw2_setprim_rec.h"
+static void csel_record(sceVif1Packet *vif, const char *pkt)
+{
+    const d2_u64 *w = (const d2_u64 *)pkt + 2;
+    int k;
+    d2_open(pkt, 214);
+    d2_tag(0, 0); w += 2; for (k = 0; k < 19; k++, w += 8) d2s_sprite_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 4; k++, w += 14) d2s_gourtex_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; d2s_gour_words(w); w += 10; d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 12; k++, w += 8) d2s_sprite_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 4; k++, w += 10) d2s_gour_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 6; k++, w += 10) d2s_gour_words(w); d2_tag_end();
+    d2_close(vif);
+}
+#endif
 void draw_charsel(void)
 {
     int i, qwc;
@@ -69,14 +88,27 @@ void draw_charsel(void)
     }
     vif = &gVif1Packet[ACTIVE_FRAME];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2s_ref_env(vif, &((FontBlocks *)csel_buff)->environment[ACTIVE_FRAME], 7);
+    qwc = 9;
+    for (i = 0; i < CSEL_TITLE_N; ++i)
+        d2s_ref_glyph(vif, &((FontBlocks *)csel_buff)->title[ACTIVE_FRAME][i]);
+    for (i = 0; i < CSEL_SUB_N; ++i)
+        d2s_ref_glyph(vif, &((FontBlocks *)csel_buff)->subtitle[ACTIVE_FRAME][i]);
+#else
     sceVif1PkRef(vif, (u_long128 *)&((FontBlocks *)csel_buff)->environment[ACTIVE_FRAME], 9, 0, 0, 0);
     qwc = 9;
     for (i = 0; i < CSEL_TITLE_N; ++i)
         sceVif1PkRef(vif, (u_long128 *)&((FontBlocks *)csel_buff)->title[ACTIVE_FRAME][i], qwc, 0, 0, 0);
     for (i = 0; i < CSEL_SUB_N; ++i)
         sceVif1PkRef(vif, (u_long128 *)&((FontBlocks *)csel_buff)->subtitle[ACTIVE_FRAME][i], qwc, 0, 0, 0);
+#endif
     DC_WRAP_END
     g_draw_mode_moji_vifgt(vif, ((FontBlocks *)csel_buff)->mode[ACTIVE_FRAME]);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    csel_record(vif, csel_buff->pkt[ACTIVE_FRAME]);
+#else
     sceVif1PkRef(vif, (u_long128 *)csel_buff->pkt[ACTIVE_FRAME], 214, 0, 0, 0);
+#endif
     ++csel_buff->frame;
 }

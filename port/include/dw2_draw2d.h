@@ -23,6 +23,13 @@ extern "C" {
 /* a recording of draws of the game's buffer `object` (qwc: its size in quadwords, what the renderer names the
    draws by: the same buffer from frame to frame; the HUD's corners in widescreen are found by it) */
 void d2_open(const void *object, unsigned int qwc);
+/* the same for a packet of the GIF channel (a sceGifPacket: the frame's gPacket) */
+void d2_close_gif(void *pk);
+/* the same for drawing data the frame's packet held itself (a DIRECT block written into it): no object named */
+void d2_open_inline(void);
+/* the source the draws are of is none from here (what the list did after a reference the game wrote itself: the far
+   scene's) */
+void d2_source_none(void *pk);
 /* the draws recorded since d2_open play where the frame's packet `pk` (a sceVif1Packet) is written up to */
 void d2_close(void *pk);
 /* a second block of drawing data in the same recording (the vertex state starts again: colour 0, Q 1) */
@@ -52,6 +59,27 @@ void d2_word(int reg, d2_u64 value);                        /* any other registe
 /* DW2_D2CHECK (a measurement while the builders are rewritten): main_callback, as it sends a frame */
 void d2_check_sent(int again);
 
+
+/* the frame's packets (gVif1Packet, gPacket: gif 0 or 1) begun and ended (port/src/draw2d.c) */
+void d2_packet_init(void *pk, void *base, int gif);
+void d2_packet_reset(void *pk, int gif);
+void d2_packet_end(void *pk);
+
+/* a DMA channel's handle for the opening's code: a control word nothing reads (port/src/draw2d.c); the sends are
+   render.c's r_send(chan, list): 0 the VIF1 channel, 1 the GIF channel */
+void *d2_channel(int id);
+void r_send(int chan, const void *tag);
+
+/* Room in the frame's packet (a sceVif1Packet: its first member is where it is written up to) for data the port's native
+   programs read when the frame is played (port/src/native_stage.c: a stage job's set-up, a cells batch): `words`
+   32-bit words, as the stage builders reserved them. The packet is the natives' job storage until they keep their
+   data another way (lane native-libs' hand-back). */
+static __inline__ void *d2_reserve(void *pk, int words)
+{
+    unsigned int **cur = (unsigned int **)pk, *p = *cur;
+    *cur = p + words;
+    return p;
+}
 
 /* a 64-bit XYZ2 word from its parts */
 #define D2_XYZ(x, y, z) ((d2_u64)(unsigned short)(x) | (d2_u64)(unsigned short)(y) << 16 | (d2_u64)(unsigned int)(z) << 32)

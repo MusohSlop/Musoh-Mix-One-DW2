@@ -242,3 +242,35 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         pkt->xyz[3] = *(U128 *)xyz[3];
     }
 }
+
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: a face's packet as the renderer's draws, in the order of its words (port/include/dw2_draw2d.h;
+   docs/pc_port/native/layouts/menus.md): the eight state words (the local copy of the picture under the face, the
+   texture set-up), the textured strip (packed: RGBAQ, then STQ and XYZF2 of four corners), the highlight (ALPHA_2,
+   RGBAQ, four XYZF2). CRYSTAL_Draw records it where the PS2 referenced it. */
+#include "dw2_draw2d.h"
+void CRYSTAL_RecordCube(void *pk, void *face)
+{
+    CubePacket *pkt = (CubePacket *)face;
+    int v;
+    d2_open(pkt, sizeof(CubePacket) / 16);
+    d2_tag(0, 0);
+    d2_ads(&pkt->bitblt.data, 8);
+    d2_tag_end();
+    d2_tag(1, CubeTextureTag >> 47 & 0x7ff);
+    d2_rgba_packed((const unsigned int *)&pkt->color);
+    for (v = 0; v < 4; v++) {
+        const float *st = (const float *)&pkt->v[v].st;
+        d2_st(st[0], st[1], st[2], 1);
+        d2_xyz_packed(4, (const unsigned int *)&pkt->v[v].xyz);
+    }
+    d2_tag_end();
+    d2_tag(1, CubeSpecularTag >> 47 & 0x7ff);
+    d2_ad((int)(pkt->alpha.addr & 0xff), pkt->alpha.data);
+    d2_rgba_packed((const unsigned int *)&pkt->spec);
+    for (v = 0; v < 4; v++)
+        d2_xyz_packed(4, (const unsigned int *)&pkt->xyz[v]);
+    d2_tag_end();
+    d2_close(pk);
+}
+#endif
