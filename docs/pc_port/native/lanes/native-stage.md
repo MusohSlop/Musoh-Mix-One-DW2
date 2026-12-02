@@ -73,8 +73,10 @@ caller left.
 - Tested at dc054e82 against the branch point 5257fb3c (lockstep, Linux guest): US us_free (battle frames
   identical, the rest as base against base), US us_soak 600 s (PASS, 13 of 13 frames identical), FR fr_free (13 of
   13 identical; digest differs from 2484 only by group_def_data's address, 0x40 lower in this link: dump compared),
-  JP jp_free (13 of 13 identical; digest differs from 4944 on: presumably the same address, the dump was cut by the
-  guest's resize). verify5: all 18 edited units match in five releases.
+  JP jp_free (13 of 13 identical; digest differs from 4944 on only by group_def_data's address, 0x40 lower:
+  518 words at the dump of tick 6000, and at 4821-4831, a loading spot), EU eu_free and DE de_free (PASS, the same
+  simulation; 13 of 13 identical). No NOT DRAWN line in any run. verify5: all 18 edited units match in five
+  releases.
 - NEXT (a fresh session can continue from here): after the guest is back (its /tmp is gone: rebuild the base from
   ~/wt/native-stage-base or `git archive 5257fb3c`, copy discs one at a time from pc-windowsgamefiles), run
   EU and DE free (pads eu_free, de_free; scratch script region_ab.sh in the lane's scratchpad folder), the JP
