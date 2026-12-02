@@ -39,6 +39,13 @@ the DMA send). `nm` of the US Linux build at 40b703d4 finds 59 symbols matching 
    against `~/dw2-baselines/native-hw2/91efbdaa/opening`; EU, FR, DE, JP Free Mode frames identical against builds
    of 40b703d4 (region_run.sh); every edited unit matching the PS2 in five releases (verify5; a release that failed
    before the edit may fail after it, shown at the parent); `nm`: no `sceDma`, `sceVif1`, `sceGif` symbol.
+5. (Added by main, 2026-12-02.) NATIVE_PLAN section 15's final audit forbids any `nm` symbol matching
+   `sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)`. Besides `sceDma*`/`sceGifPk*`/`sceVif1Pk*`, the US build of 40b703d4 links
+   `sceDevVif0*` (Continue, GetCnd, GetErr, Pause, PutErr, PutFifo, Reset, Sync), `sceDevVif1*` (the same plus
+   GetFifo), `sceDevVu0*` and `sceDevVu1*` (CheckBusy, Continue, Exec, Get/PutCnd, Get/PutDBit, Get/PutTBit, GetTpc,
+   Pause, Reset, Sync): the library units 216-219. This lane takes them too: their game callers stop calling them
+   under the PC guard (on the PC there is no VIF or VU to reset or wait on), and the units leave the PC link.
+   `sceVu0*`/`sceVpu0Reset` are native-vu0b's; `sceGs*` are native-gpu's.
 
 ## Files
 

@@ -81,6 +81,12 @@ int main_callback(int cause)
     pmode = (Pmode *)((char *)db + off);
     pmode->en2 = gbCrtOnFlag != 0;
     sceGsSwapDBuffDc(db, giDispFrame);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {
+        extern void d2_check_sent(int again);    /* (DW2_D2CHECK: port/src/draw2d.c) */
+        d2_check_sent(gbMainRun);
+    }
+#endif
     if (gbMainRun) {
         if (*(unsigned short *)gPacket[SPR_FRAME ^ 1].word[1])
             sceDmaSend(gDrawDmaChan, (void *)gPacket[SPR_FRAME ^ 1].word[1]);
