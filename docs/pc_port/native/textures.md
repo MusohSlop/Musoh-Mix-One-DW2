@@ -107,6 +107,6 @@ Texels read as 0 because they lie under another format's load (the pictures iden
 - `DW2_TEXNATIVE=check`: Free Mode 20.2 million texels and 22.1 million palette entries, the opening 4.1 million and
   10.8 million: none differ from the GS model.
 - EU, FR, DE, JP Free Mode: the same simulation and 30 of 30 frames identical with the table on and off.
-- The opening by tick: not repeatable when the GS thread's timing differs (RunOpening's catch-up counts real-time
-  blanks, docs/pc_port/native/lanes/native-textures.md); with that catch-up off in a measurement build, see the
-  lane's Log.
+- The opening by tick follows real time (RunOpening's catch-up and more): with the catch-up off in a measurement
+  build and the table on and off run side by side, the same simulation and 30 of 30 frames identical (the lane's
+  Log).

@@ -106,9 +106,10 @@ from pixels (versions, so an update is in the draws' order; a material names the
 lockstep): Free Mode against main's baseline c0d440c8 every tick equal (all 12,826) and 30 of 30 frames identical;
 `=check` 20.2 million texels and 22.1 million palette entries (Free Mode) and 4.1 million and 10.8 million (the
 opening) checked, none differ; EU, FR, DE, JP Free Mode the same simulation and 30 of 30 frames identical with the
-table on and off; verify5 for the 10 edited units (KanjiLoadUV fails in EU, FR, DE as at the base). Found: the
-opening is not repeatable by tick when the GS thread's timing differs (RunOpening's catch-up counts the real-time
-blanks of its first step; proposal in docs/pc_port/native/lanes/native-textures.md). What gs.c can lose: the
+table on and off; verify5 for the 10 edited units (KanjiLoadUV fails in EU, FR, DE as at the base). The opening: by tick it follows real time
+(RunOpening's catch-up counts the real-time blanks of its first step, and more): in a measurement build without
+the catch-up, the table on and off run side by side gave the same simulation and 30 of 30 frames identical (two runs
+of one setting at different times do not; proposal in docs/pc_port/native/lanes/native-textures.md). What gs.c can lose: the
 `tst_*` hooks (the store of uploads is gone), and once the target pictures move (`r_copy_scene_to_texture`) the
 palette buffer (`load_clut`, `gs.clut`, `clut_hash`), `tex_fetch_raw` and `tex_content`. Notes:
 docs/pc_port/native/textures.md.

@@ -49,11 +49,15 @@ lose.
 ## State
 
 - 2026-12-02: lane opened by main.
-- 2026-12-02 (this run): the texture table (`port/src/texstore.c`) and its use in `gs_gpu.h` (`tn_*`), the loaders'
-  hand-over under the PC guard (`include/dw2_texload.h`: LoadPixel, LoadPixelToAdr, LoadTim2ImgToAdr, LoadTim2Img
-  (legacy C311), LoadClut0, LoadClut0ToAdr, LoadTim2Clt, KanjiLoadUV and PutKanji (Japan), CTexture::WriteFrameBuffer),
-  `r_texture_create/update/free` with versions (render.c), `DW2_TEXNATIVE` (on by default; `=check`, `=0`). Notes:
-  docs/pc_port/native/textures.md. Next: see the Log's last entries.
+- 2026-12-02: handed back. Done: the texture table (`port/src/texstore.c`) and its use in `gs_gpu.h` (`tn_*`), the
+  loaders' hand-over under the PC guard (`include/dw2_texload.h`: LoadPixel, LoadPixelToAdr, LoadTim2ImgToAdr,
+  LoadTim2Img (legacy C311), LoadClut0, LoadClut0ToAdr, LoadTim2Clt, KanjiLoadUV and PutKanji (Japan),
+  CTexture::WriteFrameBuffer), `r_texture_create/update/free` with versions (render.c), `DW2_TEXNATIVE` (on by
+  default; `=check`, `=0`). Notes: docs/pc_port/native/textures.md. Not done (later work, not this lane's exit):
+  the target pictures (crystals, CEffect2D, grey-out) still read GS memory (effects work, `r_copy_scene_to_texture`);
+  gs.c's palette buffer (`load_clut`) still runs at every TEX0 (main's file); `r_texture_create` has no caller in
+  the game yet (compiled for Linux and Windows, not exercised); the opening by tick follows real time (proposal
+  below).
 
 ## Log
 
@@ -114,3 +118,11 @@ lose.
   Written texel by texel the table had also made the GS thread slower in the opening (a hundred loads a step);
   now block by block, and a load already in place is skipped. Proposal for main or native-scenes: no catch-up under
   `DW2_LOCKSTEP` (the steps then follow the ticks), which a measurement build here does (below).
+- The opening, measured in a build with RunOpening's catch-up off (`pcBlanksOwed` not counted; a scratch change on
+  the guest, not committed): with the table on and off run side by side, the same simulation (8,785 ticks) and 30
+  of 30 frames identical. Two runs with the table off at different times differed (8 of 30), two with it on too (13
+  of 30): beyond the catch-up the opening by tick still follows real time somewhere (the grey-out's extra blank,
+  the first step's loads); comparisons of the opening must run side by side. With the catch-up (the committed
+  code), side by side the table on and off differ from tick 979 (48 and 50 steps without picture).
+- US Free Mode at 0def2e7e (loads block by block) against main's baseline c0d440c8: every tick equal (all 12,826),
+  30 of 30 frames identical.
