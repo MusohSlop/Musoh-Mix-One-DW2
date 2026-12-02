@@ -324,6 +324,15 @@ units verified in five releases. Merged with main c4b18305: US free against main
 equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. The vu.c functions it left without a caller are
 removed (54fc0d73). Details: docs/pc_port/native/lanes/native-stage.md.
 
+**native-libs, second hand-back (2026-12-02):** main e4211670 merged by the lane (both sides' PC branches kept); against
+`~/dw2-baselines/main/4948e5f5` Free Mode (13,947), the soak (33,713) and the opening (16,718) every tick equal, 30/30,
+30/30, 55/55 frames. Then render_pk.c, render.c's sceDmaSend, dw2_render_direct, direct_scan, r_list_ref, r_list_gif,
+r_gif_events and DW2_2DCHECK deleted, and only the 10 packet-library functions the port calls linked: `nm` finds no
+`sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)` symbol but those 10 (sceVif1PkCnt, Align, AddCode, Terminate, AddDataN, OpenUpkCode,
+AddUpkData32N, CloseUpkCode; sceGifPkCnt, Terminate). The smaller port data moved the game's static data by -0x40: frames
+identical (30/30, 30/30, 55/55), digests differing only by that move (dumps of Free Mode tick 3000, soak 30000, opening
+8000: every differing word by -0x40).
+
 **native-libs (2026-12-02): Step 6's game side: the builders record renderer calls.** Branch `native-libs` from
 8ffe73f5, merged with main 50be5a61. Every game unit the PC build links (game_c, game_cpp and the legacy slots, in
 every copy the ledgers pick per region) stopped calling `sceVif1Pk*`, `sceGifPk*`, `sceDma*` and `sceDev*` under the

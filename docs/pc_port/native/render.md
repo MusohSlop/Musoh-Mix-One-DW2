@@ -76,3 +76,8 @@ effect at once (the render thread reads it when it shows a frame), as the displa
 their words, so the port fills them as the SDK's library did and reads them by name where they take effect
 (`r_draw_env`, `r_image_load`, `r_image_store` in render.c). No GS library unit is linked into the PC build and the
 GS's register page (0x12000000) is not mapped.
+
+Since lane native-libs (2026-12-02) the game's 2D builders say what their packets held as `port/include/dw2_draw2d.h`
+calls (`port/src/draw2d.c`), which make the same draws this reader made; `render_pk.c` (the port's `sceVif1PkRef` and
+the libraries' begin/close calls), `dw2_render_direct` and `direct_scan` are gone. `gif_scan` still reads the natives'
+output and the draw environments' GIF data.

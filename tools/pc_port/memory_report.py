@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/pc_port'))
 import ps2_address_audit as A  # noqa: E402
 
-MAIN_FILES = ('port/src/gs.c', 'port/src/gs_gpu.h', 'port/src/render.c', 'port/src/render_pk.c', 'port/src/dmac.c',
+MAIN_FILES = ('port/src/gs.c', 'port/src/gs_gpu.h', 'port/src/render.c', 'port/src/dmac.c',
               'port/src/vu.c', 'port/include/dw2_render.h')
 PACKET = re.compile(r'Pk\w*\(|\btags?\b|tags?\[|code\[|[Pp]acket|[Dd]ma|DMA|[Vv]if|VIF|[Gg]if|GIF|MADR|[Qq]wc|QWC'
                     r'|0x[1-7]0000000|sceGs|\bp\[\d\]\s*=\s*0x|Engine|SR_MODEL|ImagePacket|Transfer|LoadPacket')

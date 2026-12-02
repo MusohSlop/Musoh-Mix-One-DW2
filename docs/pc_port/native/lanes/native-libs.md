@@ -160,3 +160,20 @@ left, what in render.c has no caller.
   edited unit verify5 (wave: all match; legacy failed claims as at the parent: us 1, eu 1, fr 5, de 9); the
   Windows host builds (not run: Defender); `nm` of the US image: 28 symbols of `sce(Dma|Vif1|Gif)`, none from a game
   object (render.c's sceDmaSend, the packet libraries for render.c, render_pk.c, native_*.c), no `sceDev*`.
+- 2026-12-02, second hand-back: main e4211670 (native-gpu, native-vu0b) merged (e58aff56), conflicts resolved by hand
+  keeping both sides' PC branches (main_callback, movie_endingfunc, init_system, CBaseScene::Create, InitGraphics,
+  InitOpening, RunOpening, slot_A92, platform.c, pc_link.py, NATIVE_PLAN.md). Against main's new baselines
+  `~/dw2-baselines/main/4948e5f5`: US Free Mode every tick equal (13,947) and 30 of 30 frames identical; the soak every
+  tick equal (33,713) and 30 of 30; the opening every tick equal (16,718) and 55 of 55.
+- Then deleted (main's go-ahead; render.c is main's again): render.c's `sceDmaSend`, `dw2_render_direct`,
+  `direct_scan`, `r_list_ref`, `r_list_gif`, `r_gif_events` and the GIF lists' entries for them, the `RC_REF` kind-0
+  path and the `DW2_2DCHECK` hash; `port/src/render_pk.c` whole. pc_link.py links only the 10 packet-library
+  functions port/src still calls (PC_LIBRARY_KEEP: sceVif1PkCnt, Align, AddCode, Terminate, AddDataN, OpenUpkCode,
+  AddUpkData32N, CloseUpkCode; sceGifPkCnt, Terminate): `nm` of the US image now finds those 10 and nothing else of
+  `sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)`. The port's data shrank, which moved the game's static data by -0x40 (maindata
+  002bc240 -> 002bc200): the Free Mode digest differs from tick 2,555 by that move only (dumps of tick 3000: 510 words,
+  every one by -0x40); 30 of 30 frames identical.
+  The soak and the opening of the deletion build: 30 of 30 and 55 of 55 frames identical; their digests differ by the
+  same move (dumps of soak tick 30000: 537 words, opening tick 8000: 534 words, every one by -0x40). verify5 of the
+  merge's conflicted units (main_callback, movie_endingfunc, init_system, CBaseScene::Create, InitGraphics,
+  InitOpening, RunOpening, slot_A92): all match in five releases.

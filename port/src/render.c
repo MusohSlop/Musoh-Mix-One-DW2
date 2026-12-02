@@ -10,7 +10,6 @@ typedef unsigned int u32;
 typedef unsigned long long u64;
 
 void dw2_render_enqueue(const void *qw, unsigned int count);    /* render_gpu.c */
-int dw2_render_direct(const void *data, unsigned int qwc);
 int dw2_render_gif(const void *data, unsigned int qwc);
 void r_state_pixels(const unsigned int *qw, unsigned int n);
 void *dw2_big_alloc(unsigned int size);
@@ -503,41 +502,11 @@ static void record_mark(void *vif1_packet, int gif)
 }
 
 /* the stream reached a MARK of r_record_mark (port/src/native_model.c, dw2_native_mark) */
-static u32 data_hash(u32 id, u32 qwc)
-{
-    const u32 *w = (const u32 *)(id >= 0x70000000u ? id : id & 0x01ffffffu);
-    u32 h = 2166136261u, i;
-    for (i = 0; i < qwc * 4; i++)
-        h = (h ^ w[i]) * 16777619u;
-    return h;
-}
-
 void dw2_render_play(unsigned int imm)
 {
     u32 k = imm & (REC_PIECES - 1), i, from = pieces[k].from, n = pieces[k].n;
     if (!rec || rec_head - from > REC_QW)
         return;                                     /* (written over since: lost) */
-    {   /* DW2_2DCHECK=1: the packets that changed between their reading (the game adding them) and now (the stream
-           reaching them, when the vector unit's DMA would have read them) */
-        static int on = -1;
-        if (on < 0)
-            on = getenv("DW2_2DCHECK") != 0;
-        if (on)
-            for (i = 0; i < n;) {
-                const u32 *c = rec + ((from + i) & (REC_QW - 1)) * 4, *p = rec + ((from + i + 1) & (REC_QW - 1)) * 4;
-                if (c[2] != RENDER_MARK)
-                    break;
-                if (p[0] == RC_OBJECT && p[3] && data_hash(p[1], p[2]) != p[3]) {
-                    static u32 told;
-                    if (told++ < 40) {
-                        char line[80];
-                        snprintf(line, sizeof line, "%08x (%u quadwords) changed after the game added it", p[1], p[2]);
-                        dw2_log("2d check: ", line);
-                    }
-                }
-                i += 1 + c[1];
-            }
-    }
     for (i = 0; i < n;) {                           /* each command: the references read now, the rest as they are */
         const u32 *c = rec + ((from + i) & (REC_QW - 1)) * 4, *p = rec + ((from + i + 1) & (REC_QW - 1)) * 4;
         u32 len = 1 + c[1], j;
@@ -545,12 +514,7 @@ void dw2_render_play(unsigned int imm)
             break;
         if (p[0] == RC_REF) {
             const void *d = (const void *)p[2];
-            if (p[1] == 0 && !dw2_render_direct(d, p[3])) {
-                static u32 told;                    /* (the VIF is gone: the 2D reader took it when it was added) */
-                if (told++ < 10)
-                    dw2_log("2d: ", "a reference the 2D reader no longer takes, not drawn");
-            }
-            else if (p[1] == 1 && !dw2_render_gif(d, p[3])) {
+            if (p[1] == 1 && !dw2_render_gif(d, p[3])) {
                 static u32 told;                    /* (none in the tests) */
                 if (told++ < 10)
                     dw2_log("2d: ", "a GIF packet the 2D reader does not take, not drawn");
@@ -694,8 +658,6 @@ void r_object(unsigned int id, unsigned int size)
     last_obj[recording()] = id;
     last_obj_size[recording()] = size;
     u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_OBJECT, id, size, 0 };
-    if (recording() && getenv("DW2_2DCHECK"))
-        q[7] = data_hash(id, size);
     put(q, 2);
 }
 
@@ -726,58 +688,15 @@ void r_draw(const r_material *m, const r_vertex *v, int n)
     }
 }
 
-/* ---------------------------------------------------------------- the game's 2D packets
+/* ---------------------------------------------------------------- references read when played
 
-   Most of the game's 2D is packets of its own (sprites, text, the HUD) that it hands to the frame's chain by
-   reference (sceVif1PkRef): drawing data for the drawing chip, behind VIF codes that only pass it on (DIRECT) or
-   wait (FLUSH, NOP). With DW2_NATIVE=2d such a packet is read into the renderer's draws when the game adds it to
-   the frame (port/src/render_pk.c), and plays where the reference would have been. 0: something else is in it
-   (it stays a reference). */
-static int direct_scan(const u32 *w, u32 qwc, int play)
-{
-    u32 k = 0, nw = qwc * 4;
-    while (k < nw) {
-        u32 code = w[k], cmd = code >> 24 & 0x7f, n;
-        switch (cmd) {
-        case 0x00: case 0x10: case 0x11: case 0x13:     /* NOP, FLUSHE, FLUSH, FLUSHA */
-            k++;
-            break;
-        case 0x50: case 0x51:                           /* DIRECT, DIRECTHL */
-            if ((k & 3) != 3)
-                return 0;
-            n = code & 0xffff;
-            if (!n) n = 0x10000;
-            if ((k + 1) / 4 + n > qwc || !gif_scan(w + k + 1, n, play))
-                return 0;
-            k += 1 + n * 4;
-            break;
-        default:
-            return 0;
-        }
-    }
-    return 1;
-}
-
+   A reference recorded in place of data that is read when the stream reaches it: a GIF packet of the draw
+   environment (dw2_render_gif, recording), a transfer's pixels (r_state_pixels, recording). The game's 2D builders
+   record their draws themselves (port/src/draw2d.c). */
 static void record_ref(u32 kind, const void *data, u32 qwc)
 {
     u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_REF, kind, (u32)data, qwc };
     put(q, 2);
-}
-
-/* Recording, a reference is kept as one, and the packet read when the stream reaches it (dw2_render_play), as the
-   DMA would have read it then: the game writes some packets again after adding them (a register packet it adds
-   twice in a frame with two values goes to the GS with the last, both times). */
-int dw2_render_direct(const void *data, unsigned int qwc)
-{
-    if (!direct_scan((const u32 *)data, qwc, 0))
-        return 0;
-    if (recording()) {
-        record_ref(0, data, qwc);
-        return 1;
-    }
-    r_object((u32)data, qwc);
-    direct_scan((const u32 *)data, qwc, 1);
-    return 1;
 }
 
 /* the recording so far as a piece of its own, played when the stream reaches the quadword the caller puts in its
@@ -794,7 +713,8 @@ unsigned int dw2_render_piece(void)
     return k;
 }
 
-/* the same for a packet the game hands to the GIF channel's chain (sceGifPkRef): drawing data only */
+/* a packet of drawing data for the GIF channel (the draw environment, below): read now, or recorded as a reference
+   read when the stream reaches it */
 int dw2_render_gif(const void *data, unsigned int qwc)
 {
     if (!gif_scan((const u32 *)data, qwc, 0))
@@ -817,10 +737,10 @@ int dw2_render_gif(const void *data, unsigned int qwc)
    (sceGifPkCloseGifTag), and a reference the 2D reader left as one. The libraries write a packet forward, and the
    skips over room reserved for a job go forward too, so the stream met these in the order of their places: a list
    is played in that order (sorted when it is sent), without a DMA tag or VIF code read. Data an entry names is read
-   when it is played, as the DMA read it. sceDmaSend of a packet plays its list on the render thread
+   when it is played, as the DMA read it. r_send of a packet plays its list on the render thread
    (below). Until the lists replaced it the DMA controller walked the chain (dmac.c, deleted); DW2_LIST=check
    compared the two event by event (render.c at 599cfcea). */
-enum { LE_MARK = 1, LE_DIRECT, LE_REF, LE_GIF, LE_PIECE, LE_REFD, LE_VIFS };   /* LE_REFD: DIRECT data a ref tag at `at` names; LE_VIFS: VIF codes and data after a cnt tag */
+enum { LE_MARK = 1, LE_DIRECT, LE_REF, LE_PIECE, LE_REFD, LE_VIFS };   /* LE_REFD: DIRECT data a ref tag at `at` names; LE_VIFS: VIF codes and data after a cnt tag */
 typedef struct lent { u32 at, kind, a, b; } lent;
 typedef struct rlist { u32 base, *const *cur, end; int gif; lent *e; u32 n, sorted; } rlist;   /* cur: the packet's write pointer; 0: a list of fixed room (end) */
 #define LISTS 16
@@ -828,7 +748,7 @@ typedef struct rlist { u32 base, *const *cur, end; int gif; lent *e; u32 n, sort
 static rlist lists[LISTS];
 static int nlists;
 
-/* sceVif1PkInit/Reset, sceGifPkInit/Reset (render_pk.c): the packet starts again, its list with it */
+/* d2_packet_init/reset (port/src/draw2d.c): the frame's packet starts again, its list with it */
 void r_list_open(void *packet, int gif)
 {
     u32 base = ((u32 *)packet)[1];
@@ -883,10 +803,6 @@ void r_list_mark(const void *at, unsigned int imm) { list_add(at, LE_MARK, imm &
 void r_list_mark_tag(const void *at, unsigned int imm) { list_add(at, LE_MARK, imm & 0xffff, 1); }
 /* VIF DIRECT data (qwc quadwords of GIF data at `data`) whose code is at `at` */
 void r_list_direct(const void *at, const void *data, unsigned int qwc) { list_add(at, LE_DIRECT, (u32)data, qwc); }
-/* a reference (the tag at `at`) to qwc quadwords of VIF codes and their data, which the 2D reader left as one */
-void r_list_ref(const void *at, const void *data, unsigned int qwc) { list_add(at, LE_REF, (u32)data, qwc); }
-/* GIF data of a GIF packet: a GIF tag and its data, n quadwords */
-void r_list_gif(const void *at, unsigned int n) { list_add(at, LE_GIF, (u32)at, n); }
 /* a recorded 2D piece the GIF packet carries at `at` (the quadword that names it) */
 void r_list_piece(const void *at, unsigned int k) { list_add(at, LE_PIECE, k, 0); }
 
@@ -1022,7 +938,7 @@ static rlist *list_sent(u32 tag)
    (a: the tag, b: quadwords), a 2D piece of the GIF channel (a: its number), the start of a reference's data (a, b)
    (DW2_LIST=check compares them). VIF codes in referenced data are read here: that is the 2D reader's part (the
    data a game's 2D builder made), not the chain's. */
-enum { EV_MARK = 1, EV_DIRECT, EV_GIF, EV_PIECE, EV_SOURCE };
+enum { EV_MARK = 1, EV_DIRECT, EV_PIECE, EV_SOURCE };
 typedef void (*ev_fn)(u32 kind, u32 a, u32 b);
 static void ref_events(const u32 *w, u32 qwc, ev_fn fn)
 {
@@ -1045,19 +961,6 @@ static void ref_events(const u32 *w, u32 qwc, ev_fn fn)
 }
 
 int dw2_src_marked;              /* a reference's data came last: the next data says the source is 0 (as the DMA controller's deliveries did) */
-
-/* GIF data: each tag and its data (n quadwords from q) as an event */
-void r_gif_events(const unsigned int *q, unsigned int n, void (*fn)(unsigned int, unsigned int, unsigned int))
-{
-    u32 i = 0;
-    while (i < n) {
-        u32 nloop = q[i * 4] & 0x7fff, flg = q[i * 4 + 1] >> 26 & 3, nreg = q[i * 4 + 1] >> 28, len;
-        if (!nreg) nreg = 16;
-        len = flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
-        fn(EV_GIF, (u32)(q + i * 4), 1 + len);
-        i += 1 + len;
-    }
-}
 
 /* the list's events; `marked` the source state to start from (returned as it ends) */
 static int list_events(const rlist *l, ev_fn fn, int marked)
@@ -1089,10 +992,6 @@ static int list_events(const rlist *l, ev_fn fn, int marked)
             fn(EV_MARK, e->a, 0);
         else if (e->kind == LE_DIRECT)
             fn(EV_DIRECT, e->a, e->b);
-        else if (e->kind == LE_GIF)
-            r_gif_events((const u32 *)e->a, 1, fn);         /* (one tag: its length as the tag says when played) */
-        else if (e->kind == LE_REF)
-            r_gif_events((const u32 *)e->a, e->b, fn);      /* (a GIF packet's reference: the tags in it) */
         else if (e->kind == LE_PIECE)
             fn(EV_PIECE, e->a, 0);
     }
@@ -1126,7 +1025,6 @@ static void play_event(u32 kind, u32 a, u32 b)
     switch (kind) {
     case EV_MARK: dw2_native_mark(a); break;
     case EV_DIRECT: play_gif(a, b); break;
-    case EV_GIF: play_gif(a, b); break;
     case EV_PIECE: dw2_render_play(a); break;
     case EV_SOURCE: dw2_draw_source(a, b); break;
     }
@@ -1135,7 +1033,7 @@ static void play_event(u32 kind, u32 a, u32 b)
 
 /* ---------------------------------------------------------------- sending: the render thread (Step 6)
 
-   What the game sends goes to the render thread in the order it is sent: a packet's list (sceDmaSend of a
+   What the game sends goes to the render thread in the order it is sent: a packet's list (r_send of a
    packet that has one, on the VIF1 or the GIF channel) or a recorded 2D piece (the draw environment, an image
    load: r_draw_env, r_image_load). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
    the natives at their jobs, the 2D pieces, the packets' DIRECT and GIF data, into the GS thread's queue. The game
@@ -1324,13 +1222,6 @@ void r_send_settle(void)
         }
         nap_grown(&nap, spins - SPINS);
     }
-}
-
-/* The game's DMA library call (main_callback, the opening, the ending): a channel is its registers' address,
-   0x10009000 VIF1 and 0x1000a000 GIF, as sceDmaGetChan (platform.c) gives it */
-void sceDmaSend(void *chan, void *tag)
-{
-    r_send((u32)chan == 0x1000a000u, tag);
 }
 
 /* the same, read now even while recording (its values go into the recording, not a reference to it): for drawing

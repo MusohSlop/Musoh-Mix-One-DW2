@@ -281,7 +281,7 @@ void d2_word(int reg, d2_u64 v)
 
 /* ---------------------------------------------------------------- DW2_D2CHECK (a measurement while the builders are
    rewritten; it goes when they are done): at d2_close the PS2 packet the builder also wrote (its buffer, d2_open's
-   object) is read as the 2D reader read it when the frame was played (render.c's direct_scan and gif_scan) into
+   object) is read as the 2D reader read it when the frame was played (render.c's gif_scan, behind the VIF codes' DIRECT) into
    the same calls, and the two are compared; a difference is logged once per buffer. */
 static int chk_gif(const u32 *q, u32 n)
 {
