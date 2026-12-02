@@ -13,7 +13,11 @@ void stage_clip_and_draw_transparent(void)
     z0 = Draw_cell[1] / 10;
     x1 = Draw_cell[2] / 10;
     x0 = Draw_cell[0] / 10;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    NowDtLink = STAGE_LINK_START;
+#else
     NowDtLink = (void *)0x70000000;
+#endif
     StLink = 0;
     StSciLink = 0;
     BsStLink = 0;

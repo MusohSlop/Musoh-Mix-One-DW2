@@ -25,7 +25,11 @@ void set_main_graph(void)
     gResH = 640;
     gResV = DW2_RES_V;
     gInterraceMode = 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    gpDBuffPtr = (Config *)&gDBuff;     /* PC: the same memory, not through the uncached mirror (native plan Step 9.3) */
+#else
     gpDBuffPtr = (Config *)((int)&gDBuff | 0x20000000);
+#endif
     gResV_div = (gInterraceMode ^ 1) ? 1 : 2;
     gScreenX = 0x800 - gResH / 2;
     gScreenY = 0x800 - gResV / 2;

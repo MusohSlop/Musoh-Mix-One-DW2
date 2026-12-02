@@ -13,6 +13,15 @@ typedef struct {unsigned qwords;char pad[28];int count;char pad2[12];} Primitive
 typedef struct {Primitive *data;unsigned flags;} ObjectEntry;
 typedef struct {int count;ObjectEntry entries[1];} ObjectGroup;
 typedef struct {int count;unsigned groups[1];} ObjectFile;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (native plan Step 9, 64-bit): the sizes these have in the briefing's object file; ObjectEntry.data is a file
+   offset made a pointer in place, so it must stay 4 bytes */
+typedef char dw2_size_Command[sizeof(Command) == 56 ? 1 : -1];
+typedef char dw2_size_Primitive[sizeof(Primitive) == 48 ? 1 : -1];
+typedef char dw2_size_ObjectEntry[sizeof(ObjectEntry) == 8 ? 1 : -1];
+typedef char dw2_size_ObjectGroup[sizeof(ObjectGroup) == 12 ? 1 : -1];
+typedef char dw2_size_ObjectFile[sizeof(ObjectFile) == 8 ? 1 : -1];
+#endif
 extern u64 Stg_tex0_buff[90];
 extern ObjectFile *Briefing_objp;
 extern void *sec_read(int,int);

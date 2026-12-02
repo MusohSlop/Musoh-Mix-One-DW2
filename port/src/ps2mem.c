@@ -182,6 +182,20 @@ void *dw2_big_alloc(dw2_size_t size)
     return p;
 }
 
+/* The stage clipper's draw-link list (include/037_stageclp.h), which the PS2 keeps in the scratchpad from
+   0x70000000: room for 441 nodes, the last one the node that starts at 0x70002260 (native plan Step 9.2). */
+struct StageLink;
+struct StageLink *dw2_stage_link_last;
+struct StageLink *dw2_stage_link_start(unsigned int node_size)
+{
+    static char *links;
+    if (!links) {
+        links = dw2_big_alloc(441 * node_size);
+        dw2_stage_link_last = (struct StageLink *)(links + 440 * node_size);
+    }
+    return (struct StageLink *)links;
+}
+
 __attribute__((constructor(101))) static void dw2_ps2mem_ctor(void)
 {
     dw2_ps2mem_init();
