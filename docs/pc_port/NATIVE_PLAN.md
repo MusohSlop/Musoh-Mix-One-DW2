@@ -93,7 +93,8 @@ unit outside the repository) overridden in `port/src/frame_parity.c`. A census o
 makes is in the log (`start_note`): none in the Free Mode runs of all five releases. Tested: US Free Mode against
 main's baseline 6a06eaf2, every tick equal and 30 of 30 frames identical after each piece; EU, DE, JP Free Mode
 against a build of 6a06eaf2, the same simulation and 30 of 30 frames identical; FR 30 of 30 identical, the digest
-differing only by group_def_data's link address (dumps compared); US soak (700 s, lockstep) against a build of 6a06eaf2: every tick equal (29,423), 30 of 30 identical; verify5 for every edited unit (legacy
+differing only by group_def_data's link address (dumps compared); US soak (700 s, lockstep) against a build of 6a06eaf2: every tick equal (29,423), 30 of 30 identical; after merging main, US Free
+Mode against main's baseline c0d440c8: every tick equal, 30 of 30 identical; verify5 for every edited unit (legacy
 units: the same claims fail outside Japan as at 6a06eaf2); the opening ends without a crash. Left: NoLightEngine, FixEngine, the shadow/parallel/point engines, ParticleVu1 and
 CEffect3D's MSCAL 0x400, all in the attract opening (about 6,400 VIF starts a frame from the models' prim packets,
 built at load, and about 35 C++ builders): moving them needs the prim packets decoded at load and the builders

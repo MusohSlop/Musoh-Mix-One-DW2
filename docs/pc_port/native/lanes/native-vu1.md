@@ -126,3 +126,6 @@ touches VU1/VIF, the test results, the vu.c/dmac.c functions with no caller left
   (`bridge_out`, `rd`); the arrows and particles no longer call any of them. `dw2_vif1_data`'s callers are dmac.c and
   render.c (native_stage.c's stale declaration is gone). Once the C++ scenes are done, all of the above go, with
   `dw2_native_setup`'s hook in vu.c, `dw2_stage_check` in gs.c and `dw2_native_program_done`.
+- After merging main (c0d440c8, Step 5's texture store check) into the branch (7516ab13): US lockstep Free Mode
+  against main's baseline ~/dw2-baselines/main/c0d440c8 (recorded by this lane): every tick equal (12,720), 30 of 30
+  frames identical, no VIF start. Lane run done (hand-back to main).
