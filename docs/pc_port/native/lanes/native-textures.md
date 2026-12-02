@@ -103,3 +103,14 @@ lose.
   of 30 identical). Fixed: palettes kept until the table changes (`tn_clut_hash`'s cache).
 - US Free Mode, the table on (no check) against main's baseline c0d440c8: every tick equal (12,232 compared, the run
   slower under load), 30 of 30 frames identical; from the GS model only the crystals' copied texture.
+- EU, FR, DE, JP Free Mode (lockstep, region_run.sh, 9,000 ticks), the table on against the same build with
+  `DW2_TEXNATIVE=0` (a13b4109): all four the same simulation and 30 of 30 frames identical. From the GS model only
+  the crystals' copied texture; texels under another format's load (read 0) in the HUD sheet at 12c0 (EU) and the
+  TEX0s listed for the US.
+- Found: the opening is not repeatable by tick when the GS thread's timing differs. `RunOpening` (PC guard) takes
+  a step without its picture for each vertical blank a picture overran, and in lockstep the blanks of its first step
+  (0.58 s: the scene's loads) are real time: 48 such steps with the table off, 50 with it on (DW2_OPENINGLOG), the
+  random seed differs from tick 979 and the scenes follow it. Two runs with the table off matched (similar timing).
+  Written texel by texel the table had also made the GS thread slower in the opening (a hundred loads a step);
+  now block by block, and a load already in place is skipped. Proposal for main or native-scenes: no catch-up under
+  `DW2_LOCKSTEP` (the steps then follow the ticks), which a measurement build here does (below).

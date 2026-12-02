@@ -78,3 +78,35 @@ thread with a TEX0 word no game texture has (TBP0 0x3fff with CSM 1, the version
 `DW2_TEXNATIVE=check` decodes every texture both ways (the table, and the GS model's memory and palette buffer) and
 logs the TEX0s whose texels or palette differ; `=0` takes every texture from the GS model as before; on by default.
 Every 1800 frames the log has a line `textures: decodes from the table ..., from the GS model: target pictures ...`.
+
+## What still comes from the GS model (the target pictures), and the exceptions
+
+Seen in the five releases' Free Mode runs and the opening (log lines `textures: from the GS model ...`):
+
+| TEX0 (base, format) | What | Why |
+| --- | --- | --- |
+| 0x15c0, 16-bit, width 10 | the title's and mode menu's crystals: the screen copied into a texture before each face | a local copy (a target's picture): effects/crystals.md |
+| 0x1ac0, 0x1fc0, 8-bit (the opening's demo) | textures in blocks a render target's picture was read back into | a target's picture |
+
+CEffect2D's frame-buffer passes and the grey-out never decode from GS memory: the host copies a target into a
+texture (`gtex_target`, `texture_copy`), and the grey-out draws its own copy (`g_gray`). These go with the effects
+work (`r_copy_scene_to_texture`, effects/README.md).
+
+Texels read as 0 because they lie under another format's load (the pictures identical with them):
+
+| TEX0 (base, format) | Release | What |
+| --- | --- | --- |
+| 0x3f00, 4-bit, width 8, palettes 0x3f00 / 0x3f01 | all | the stage title's font: its palettes are loaded into the first rows of its own slot (`STGTL_ReadData`) |
+| 0x3c80, 0x3d00, 4-bit, width 4; 0x3e80, 8-bit | all | item messages and the map: rectangles that reach into the next slot |
+| 0x2f40, 0x2f7c, 4-bit, width 1 | US | small effect textures reaching past their image |
+| 0x12c0, 4-bit, width 12 | EU, FR, DE | the HUD sheet (PAL layout) reaching into its palettes |
+
+## Results (2026-12-02, Linux build, lockstep)
+
+- US Free Mode against main's baseline c0d440c8: every tick equal, 30 of 30 frames identical, the table on.
+- `DW2_TEXNATIVE=check`: Free Mode 20.2 million texels and 22.1 million palette entries, the opening 4.1 million and
+  10.8 million: none differ from the GS model.
+- EU, FR, DE, JP Free Mode: the same simulation and 30 of 30 frames identical with the table on and off.
+- The opening by tick: not repeatable when the GS thread's timing differs (RunOpening's catch-up counts real-time
+  blanks, docs/pc_port/native/lanes/native-textures.md); with that catch-up off in a measurement build, see the
+  lane's Log.
