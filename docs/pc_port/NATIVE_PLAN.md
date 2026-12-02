@@ -80,6 +80,10 @@ Lanes (2026-12-02, morning):
   sound hole, not the VU0 code: the same build with the switch off and on, 30 of 30 frames and every tick equal.
 - **native-memory**: done, merged (below).
 - **native-stage**: done, merged (7d6f3111, below); its files are main's again.
+- **native-vu1**: done, merged (3cc9422c): the arrows and battle particles off VU1 and the VIF; the frame parity word
+  (`DW2_FRAME_PARITY`) in 112 game files. Not done: the opening's C++ scenes (now lane native-scenes).
+- **native-scenes**: running: the opening's C++ scenes off VU1 and the VIF (native-vu1's proposal).
+- **native-textures**: running: Step 5's game side (textures decoded at load, named by handle).
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
   C++ scenes' engines left (proposal in its brief).
 
@@ -141,14 +145,13 @@ release's Free Mode or soak runs (SetView fixed, 37722f0b and 1e172998). `pc-win
 five releases from main at 253bdad0 (2026-12-02, Daniel approved the refresh).
 
 Next three items for main:
-1. Step 6 for the remaining VU1 families: the arrows, the particles and the C++ scenes' engines (`CEffect3D`, the
-   opening) still run their natives on VU state started through the VIF, as the stage did; the same work as
-   native-stage (named state, builders handing data). Then the frame's command list (the render thread playing a
-   frame's recorded commands where `sceDmaSend` started the chain) and the deletion of DMA, VIF and VU1.
-2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md): all ~140 readers and the two natives at once.
-3. Step 5, game side (see the decision below): the texture loaders decode at load and draws name textures by
-   handle; a lane for the game units (texture_upload.md), main for the renderer's side (`r_texture_create`, handles
-   in the material, the interface additions effects/README.md lists).
+1. Integrate native-scenes and native-textures as they hand back (each judged against main's stored baseline;
+   `tools/pc_port/base_run.sh`), then remove from gs.c, vu.c and dmac.c what they leave without a caller.
+2. The frame's command list: once no VU1 program is started by the VIF, the render thread plays a frame's recorded
+   commands where `sceDmaSend` started the chain; then DMA, VIF, VU1 and (after native-textures) the GS memory go
+   (Step 6 items 1-6, `last-packet-renderer` tagged first).
+3. Step 10.2 (the interrupt model) and Step 9 (the memory model, 64-bit) after Step 6, from the lists in
+   docs/pc_port/native/memory/.
 
 * **Found, 2026-12-01: the crashes with "more than 4096 textures".** Two causes. (1) Japanese text: `PutKanji` keeps
   `sceGsExecLoadImage`'s set-up on its stack, and the 2D path read it by reference when the stream played it (the
