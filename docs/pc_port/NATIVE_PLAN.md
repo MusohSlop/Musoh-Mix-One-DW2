@@ -113,7 +113,11 @@ equal until the GS memory went, which shrank the port's data and moved the game'
 (dumps of tick 3000: 510 words differ, every one by -4160, the pointer words the first part found); lane
 baselines after it: `~/dw2-baselines/native-hw2/91efbdaa`. Left (the brief's State): the display set-up (PMODE/DISPFB
 still read at 0x12000000; it moves with the game's sceGs* calls), dw2_gpu_api as the renderer interface, and the
-game's library calls: 59 symbols of the exit test's patterns remain, all the game's (from 76).
+game's library calls: 59 symbols of the exit test's patterns remain, all the game's (from 76). Hand-back tests
+(f118c4b2): US Free Mode 30 of 30 frames identical against e4fa5b2e; EU, FR, DE, JP Free Mode 30 of 30 against
+builds of e4fa5b2e (digest: the same static data move, EU dump of tick 3000: 510 words, all by -4160); the Windows
+host builds (not run: Defender); performance on the guest no worse within the spread for the game's threads
+(process +2.4%, the software rasterizer).
 
 **native-hw (2026-12-02): Step 6's end, first part: the frame's command lists; dmac.c, VU1 and the VIF gone.**
 Branch `native-hw` from 1607a527 (tag `last-packet-renderer`). Each packet the game builds a frame in

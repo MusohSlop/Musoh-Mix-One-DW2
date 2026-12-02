@@ -110,6 +110,12 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   native-hw2/91efbdaa/{us_free,us_soak,opening}`; compare later steps with these.
 - The grey-out by the game's arithmetic: 405875bb. The port's own dw2_gs_* names are dw2_draw_* (no port symbol
   matches the exit test's patterns any more).
+- The hand-back's tests (f118c4b2, Linux, lockstep): US Free Mode 30 of 30 frames identical against main's baseline
+  e4fa5b2e and the same simulation as the lane baseline 91efbdaa (14,448 ticks); EU, FR, DE, JP Free Mode (330 s,
+  region_run.sh) against builds of e4fa5b2e: 30 of 30 frames identical in each, the digest differing from tick
+  2555/2510/2552/4944 by the static data move (EU dump of tick 3000: 510 words, all by -4160); the Windows host
+  builds (not run: Defender); `nm`: 59 symbols of the exit test's patterns, all the game's; no game unit edited
+  (verify5 not needed); performance in the Log.
 - Not done, in order: (7) the display set-up (with (9): the game's sceGsSetDefDBuffDc/sceGsSwapDBuffDc/
   sceGsPutDispEnv/sceGsSyncV/sceGsSetHalfOffset calls become renderer calls, then gpu_frame, frame_switch,
   disp_rows and g_frame_rgb stop reading PMODE/DISPFB/DISPLAY/SMODE2 at 0x12000000); (8) dw2_gpu_api as the renderer
@@ -205,3 +211,16 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   its second byte GRAY_STEP, 2 or 3 in the PAL builds; the bytes overshoot and wrap) on the picture kept at the
   internal resolution, instead of letting the game's loads reach the target (which would give the same bytes at
   x1 but the GS's resolution at x6). Daniel's decision (Progress, 2026-12-02) stands.
+- Found (second run): the attract opening is not always repeatable under DW2_LOCKSTEP. Two 150 s runs of builds
+  that differed only in a scratch hook taken after tick 4000 gave digests differing from tick 1438 (run beside
+  two other game runs) and, run again alone, from tick 3482 to 3584 only (equal before and after); the 420 s
+  opening runs of every step here matched the baseline. Since the opening's scene state is not in the digest, its
+  tick frames are the opening's real test (55 of 55 at each step here).
+- Found (second run): the grey-out's steps cannot be compared as tick frames (they are shown without a frame shot)
+  nor read back at the GS's resolution for a per-pixel proof (the opening's buffers are field targets of two rows a
+  line); the shader's loop is the game's by its code (gs.frag against GrayOut__8CGrayOuts.c).
+- Performance (second run; the guest, not the reference PC: real time, US Free Mode 180 s, the software Vulkan,
+  under the lock, alternated; CPU seconds from /proc): the game's threads (the game, render and GS threads, unnamed,
+  summed) e4fa5b2e 118.3 and 120.3, f118c4b2 126.3 and 117.7: no worse within the runs' spread; the whole process
+  451.2 and 451.4 against 462.2 and 462.3 (+2.4%, nearly all of it llvmpipe's rasterizer threads). The measurement on
+  the reference PC is main's.
