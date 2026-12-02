@@ -1,5 +1,8 @@
 #include "194_graphdev.h"
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_texload.h"
+#endif
 
 typedef struct {
     u_long address;
@@ -79,6 +82,10 @@ void KanjiLoadUV(char *text, int x, int y)
             FlushCache(0);
             sceGsSetDefLoadImage(&image, (short)(gulTexData[2].address >> 6), 16, 20, x, y,
                                 KANJI_CELL_SIZE, KANJI_CELL_SIZE);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            DW2_TEXTURE_LOAD((short)(gulTexData[2].address >> 6), 16, 20, x, y, KANJI_CELL_SIZE, KANJI_CELL_SIZE,
+                             glyph->pixels);
+#endif
             FlushCache(0);
             sceGsExecLoadImage(&image, glyph->pixels);
             sceGsSyncPath(0, 0);

@@ -56,6 +56,14 @@ static inline U*Put2(U*p,U a){*p=a;return p+1;}
 static inline void PutR(U*&p,U a){*p++=a;}
 static inline void PairR(U*&p,U a,U b){p[0]=a;p[1]=b;p+=2;}
 #define PUT(p,x) ({U*q_=p++;*q_=(x);})
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_texload.h"
+/* (the PC build: each transfer this list makes names its texels for the texture table: port/src/texstore.c) */
+static void dw2_list_load(Transfer *t, const ImagePacket *image)
+{
+ DW2_TEXTURE_SOURCE(t->trxreg, (const char *)image + 16);
+}
+#endif
 U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame) {
  ImagePacket *image;
  unsigned a=context*sizeof(RegEnv);
@@ -99,5 +107,15 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
   p[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);p[1]=(U)image;p+=2;
   *p++=0;*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);
  }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ {
+  int k;
+  dw2_list_load(env[context].transfer, header->images[0]);
+  for (k = 0; k < header->additionalMipCount; k++)
+   dw2_list_load(RecordAt(env[context].transfer, k) + 1, header->images[k + 1]);
+  if (header->clutCount)
+   dw2_list_load((Transfer *)env[context].clut + frame, header->images[(short)(header->additionalMipCount + 1) + frame]);
+ }
+#endif
  return p;
 }

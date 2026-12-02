@@ -76,9 +76,18 @@ typedef struct r_material {
     unsigned char setup;
 } r_material;
 
-/* Textures. During the packet period a texture is also named by the descriptor the game's data holds for it
-   (r_texture_game): the 64-bit word that says where the game put its pixels and palette, and how it reads them.
-   Step 5 replaces those with r_texture_create on the decoded pixels. */
+/* Textures.
+   - The game's own textures are named by the descriptor its data and packets hold for them (r_texture_game): the
+     TEX0 word the game computes, which says at which block its loader put the texels and the palette, and how it
+     reads them. Since Step 5 that name is looked up in the texture table the game's loaders fill when they load
+     (port/src/texstore.c, docs/pc_port/native/textures.md): texels and palettes decoded at load, never read from
+     the GS model's memory (but for the pictures of render targets a texture shows: the crystals, CEffect2D, the
+     grey-out). A texture drawn with several palettes is decoded once per palette (on the CPU, as before: the
+     filtering of decoded colours stays the host's, as Daniel's pixel-identical decision needs).
+   - r_texture_create makes a texture from w x h pixels (R in the low byte, alpha 0x80 opaque: the game's scale;
+     up to 1024 x 1024); r_texture_update replaces a rectangle of them; r_texture_free gives the handle back. A
+     material names the handle (R_SET_TEXTURE). An update takes effect in order with the draws: draws recorded
+     before it keep the pixels they were recorded with. */
 int r_texture_game(unsigned long long descriptor);
 int r_texture_create(int w, int h, const unsigned int *rgba);
 void r_texture_update(int handle, int x, int y, int w, int h, const unsigned int *rgba);

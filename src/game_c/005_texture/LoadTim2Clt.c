@@ -1,4 +1,7 @@
 /* Upload a TIM2 palette with an optional 4-bit image override. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_texload.h"
+#endif
 typedef unsigned char u8;
 typedef short s16;
 typedef unsigned short u16;
@@ -93,6 +96,9 @@ u64 LoadTim2Clt(void *palette, Tim2Image *image, s32 bank_index, s32 unused, s32
             address_blocks = bank_address >> 6;
             sceGsSetDefLoadImage(env, (s16)address_blocks, (s16)transfer_blocks,
                                  (s16)entry->psm, 0, 0, transfer_width, transfer_height);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            DW2_TEXTURE_LOAD((s16)address_blocks, (s16)transfer_blocks, (s16)entry->psm, 0, 0, transfer_width, transfer_height, palette);
+#endif
             FlushCache(0);
             SetDraw(0);
             sceGsExecLoadImage(env, (qword *)palette);
