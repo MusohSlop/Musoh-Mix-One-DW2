@@ -99,9 +99,45 @@ Lanes (2026-12-02, morning):
   display set-up, `dw2_gpu_api` as the renderer interface, gs.c folded into render.c, every `sceGs*` call); Step
   6's game side (the builders record renderer commands: no `sceDma`/`sceVif1Pk`/`sceGifPk`); Step 7.2's rest (the
   VU0 interpreter deleted). Baselines: `~/dw2-baselines/main/40b703d4/{us_free,us_soak}`.
+- **native-vu0b**: handed back (branch `native-vu0b`, below): no VU0 interpreter, register file or replay in the
+  build; the resident routines are C functions of their inputs; no `sceVu0*`/`sceVpu0*`/`dw2_vu*` symbol. Main's baselines
+  after the merge differ from 40b703d4's in heap pointers (below).
 - **native-hw2**: done, merged (40b703d4): the translator on named state (gs.c's GIF parser and
   register model gone), no GS memory, the grey-out by the game's arithmetic; the display set-up, dw2_gpu_api and
   the game's library calls left.
+
+**native-vu0b (2026-12-02): Step 7.2's rest: the VU0 interpreter deleted, the resident routines as C functions.**
+Branch `native-vu0b` from 8ffe73f5 (main 50be5a61 merged). `port/src/native_vu0.c` holds SIN, COS, SIN_COS, ATAN2,
+ROTZYX(_TRANS) and ROT_MATRIX_X/Y/Z as `dw2m_*` functions of their arguments on call-local registers (the
+interpreter's float arithmetic under the game thread's MXCSR), init_vu0_regs's constants a static table
+(EE_VU0_INIT_REGS compares the game's rows with it). `port/include/ee_macros_native.h` now defines every primitive
+of include/ee_macros.h without the replay: the resident calls, the cloth's Euler and cylinder-collision blocks
+(what they pass between functions named: `dw2n_collision`, VF10-VF28 from vu0LoadMatrix; `dw2n_cloth`, the VF4.w and
+VF7.w the blocks store without computing; CollideWithParticle's registers a local of its PC branch),
+ee_vu0_store_vumem (to native_stage.c's VU1-register store, `dw2_stage_vu1_word`), the opening's core-shader blocks
+and CVector3N::MulAdd (their units' PC branches call the forms), the SDK device code's raw VU0 register macros (a
+logged no-op: no VU0) and the EE kernel macros. Traces of the replay (DW2_VU0TRACE plus a constant check at every
+VCALLMS; the attract opening with its cloth, Free Mode) found every constant a routine read to be init_vu0_regs's and
+no value passed between primitives but those named. Deleted from the build: `port/src/vu.c`, `dw2_vu0.h` and the
+`dw2_vu0` state, `ee_macros_pc.h`, runtime.c's DW2_VU0TRACE; deleted: `tools/pc_port/ee_macros_pc.py`,
+`vu0_liveness.py`; the interpreter, the replay and dw2_vu0.h are kept in `port/tests/ref/` as the equality test's
+oracle only. **Decided (agent):** the libvu0 names go at the link: `pc_link.py` (`libvu0_names`) renames every
+object's `sceVu0<Name>` and `sceVpu0Reset` to `dw2m_<Name>`, which `vu0lib.c` defines (a header renaming them in the
+sources would rename the game's C++ CS::sceVu0ViewVolumeClip before stage 2 pairs it, which then localizes it).
+Tests: `port/tests/vu0_equal.c` (`tools/pc_port/vu0_equal.sh N ELF [only]`): 48 forms, 20,000 cases each, 1,390,284 in all, 0 differ (the
+routines against the interpreter running the game's own VU0_MPG_Start read from the executable; the rest against
+the replay; register file at random; denormals, signed zeros, Inf/NaN patterns, the largest values). verify5: the
+five edited game units and slot_A247 match in all five releases. Lockstep against main's baselines of 40b703d4
+(US) and builds of 75f3c47f (other releases), every frame identical: US Free Mode 30 of 30, the soak 30 of 30, the opening (`PAD=/dev/null`) 55 of 55 against
+native-hw2/91efbdaa, EU, FR, DE, JP Free Mode 30 of 30 each; the digest differs only by pointers the change moved
+(DW2_DIGESTDUMP, every differing word by the same amount): the port's BSS is 38 KB smaller, `_end` crosses a 64 KB
+line and the heap (start rounded to 64 KB, ps2mem.c) starts 64 KB lower in every release; FR's data also moves
+down a page (.rodata 0x778 bytes smaller) and JP's 64 bytes. So main's baselines need recording again after this
+merge. (Before 50be5a61 was merged, the opening's simulation itself moved with the heap's address, at tick 2810;
+with the vertical blank on the game's thread it no longer does. Details: the brief's Log.) The Windows host builds
+(not run: Defender).
+Left: `sceVu0MemReadQ/WriteQ` (devvu1, native-libs') are renamed `dw2m_MemReadQ/WriteQ` by the same link rename;
+the device units' raw macros are a logged no-op until native-libs takes those units out of the link.
 
 **native-hw2 (2026-12-02): Step 6's end, second part: the drawing state by name, no GS register or GS memory.**
 Branch `native-hw2` from e4fa5b2e (baselines of it recorded in `~/dw2-baselines/main/e4fa5b2e/{us_free,us_soak,
