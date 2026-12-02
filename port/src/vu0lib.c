@@ -115,9 +115,10 @@ float sceVu0InnerProduct(float *v0, float *v1)
 void sceVu0Normalize(float *v0, float *v1)
 {
     float x = v1[0], y = v1[1], z = v1[2];
-    float l = (x * x + y * y) + z * z;
+    float l = VA(VA(VM(x, x), VM(y, y)), VM(z, z));   /* (in double and clamped: a product past the float range
+                                                     overflowed and trapped, DE soak 2026-12-01) */
     float q = vdiv(1.0f, 0.0f + vsqrt(l));
-    v0[0] = vclamp(x * q); v0[1] = vclamp(y * q); v0[2] = vclamp(z * q); v0[3] = 0.0f;
+    v0[0] = VM(x, q); v0[1] = VM(y, q); v0[2] = VM(z, q); v0[3] = 0.0f;
 }
 
 void sceVu0TransposeMatrix(vec *m0, vec *m1)

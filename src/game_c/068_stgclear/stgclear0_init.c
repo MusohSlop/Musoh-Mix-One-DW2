@@ -10,8 +10,16 @@
 #define STG0_MOJI_ARG(i) ((int)cl0_mj_xy[8])
 #else
 #define FR(n) (n)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_EU
+/* PC: a European release runs on the US timing (DW2_PAL 0) but keeps its own data: its cl0_mj_xy rows are nine
+   shorts. Read with the US width (8), the fourth heading got the row before's size as its position and a width
+   of 0, and KPuts wrapped the German "Kampfmoral" for ever (DE soak, stage clear, 2026-12-01). */
+#define STG0_XY_W 9
+#define STG0_MOJI_ARG(i) ((int)cl0_mj_xy[8])
+#else
 #define STG0_XY_W STG_XY_W
 #define STG0_MOJI_ARG(i) 0
+#endif
 #endif
 
 typedef unsigned long long u64;
