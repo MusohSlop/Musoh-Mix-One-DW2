@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 typedef struct { unsigned char bytes[0xa0]; } DialogHeader;
 typedef struct { unsigned char bytes[0x90]; } DialogPacket;
 typedef struct {
@@ -22,10 +25,18 @@ void InpYNVifTrans(int frame)
     if ((unsigned int)(iyncp->active-1)<3) {
         packet=gVif1Packet[frame];
         last=&iyncp->last;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        d2s_ref_env(packet, &iyncp->first, 8);
+        for (i=0;i<14;i++) {
+            if (iyncp->visible[i]) d2s_ref_glyph(packet, &iyncp->packets[frame][i]);
+        }
+        d2s_ref_env(packet, last, 8);
+#else
         sceVif1PkRef(packet,&iyncp->first,10,0,0,0);
         for (i=0;i<14;i++) {
             if (iyncp->visible[i]) sceVif1PkRef(packet,&iyncp->packets[frame][i],9,0,0,0);
         }
         sceVif1PkRef(packet,last,10,0,0,0);
+#endif
     }
 }
