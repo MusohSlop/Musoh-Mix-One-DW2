@@ -154,20 +154,38 @@ static void hand(u32 blk, int p)
 /* write a load into the table: base bp, width bw, format, rectangle; `id` names what was written */
 static void tn_write(u32 bp, u32 bw, int p, u32 x0, u32 y0, u32 w, u32 h, const u8 *src, u64 id)
 {
-    u32 x, y, k = 0, in, blk, last = 0xffffffffu;
+    u32 in, blk;
     tn_init();
     plane_get(p);
     /* (a block this load fills holds exactly what the load and its place say: blocks named alike are alike, so the
        opening's textures streamed through one place again and again are known again: tn_content) */
     id = (((id * 0x9e3779b97f4a7c15ull) ^ bp ^ (u64)bw << 14 ^ (u64)x0 << 20 ^ (u64)y0 << 31) * 0x9e3779b97f4a7c15ull ^
           (u64)w << 7 ^ (u64)h << 42) | 1;
-    for (y = 0; y < h; y++)
-        for (x = 0; x < w; x++, k++) {
-            blk = (bp + block_of(p, bw, (x0 + x) & 2047, (y0 + y) & 2047, &in)) & (NBLK - 1);
-            if (blk != last) {
-                u32 ax = (x0 + x) & 2047, ay = (y0 + y) & 2047, bx = ax - ax % blk_w[p], by = ay - ay % blk_h[p];
-                int full = bx >= x0 && bx + blk_w[p] <= x0 + w && by >= y0 && by + blk_h[p] <= y0 + h;
-                last = blk;
+    {   /* The same load at the same place again (the opening sends every texture of a scene again each step, a
+           hundred a step) leaves the table as it is: when every block it touches is one it fills, of its format,
+           last filled by this very load. (Writing them again cost the GS thread enough that the opening, which
+           keeps its pace by leaving out pictures, left out others.) */
+        u32 ax, ay, same = 1;
+        for (ay = y0; same && ay < y0 + h; ay = (ay / blk_h[p] + 1) * blk_h[p])
+            for (ax = x0; same && ax < x0 + w; ax = (ax / blk_w[p] + 1) * blk_w[p]) {
+                u32 bx = ax - ax % blk_w[p], by = ay - ay % blk_h[p];
+                blk = (bp + block_of(p, bw, ax & 2047, ay & 2047, &in)) & (NBLK - 1);
+                same = bx >= x0 && bx + blk_w[p] <= x0 + w && by >= y0 && by + blk_h[p] <= y0 + h &&
+                       owner[blk] == (u8)(1 + p) && bid[blk] == id;
+            }
+        if (same) {
+            stats[5]++;
+            return;
+        }
+    }
+    {   /* block by block (a tile of the load's rectangle in each), the texels copied row by row */
+        u32 bwd = blk_w[p], bht = blk_h[p], nb = bwd * bht, tx, ty;
+        for (ty = y0 - y0 % bht; ty < y0 + h; ty += bht)
+            for (tx = x0 - x0 % bwd; tx < x0 + w; tx += bwd) {
+                u32 ya = ty > y0 ? ty : y0, yb = ty + bht < y0 + h ? ty + bht : y0 + h;
+                u32 xa = tx > x0 ? tx : x0, xb = tx + bwd < x0 + w ? tx + bwd : x0 + w, xx, yy;
+                int full = xa == tx && xb == tx + bwd && ya == ty && yb == ty + bht;
+                blk = (bp + block_of(p, bw, tx & 2047, ty & 2047, &in)) & (NBLK - 1);
                 /* A block never written reads 0 elsewhere, as GS memory never written does: it is this format's at
                    once. One that held another format's texels (or something else's) keeps those bytes where no
                    load of this format has written since: it is this format's once all its texels are (palettes
@@ -177,17 +195,49 @@ static void tn_write(u32 bp, u32 bw, int p, u32 x0, u32 y0, u32 w, u32 h, const 
                 else if (owner[blk] != (u8)(1 + p) && filling[blk] != (u8)(1 + p))
                     hand(blk, p);
                 bid[blk] = full ? id : (bid[blk] * 0x9e3779b97f4a7c15ull) ^ id;
-            }
-            if (owner[blk] != (u8)(1 + p) && !(mask[blk * 8 + in / 64] >> (in % 64) & 1)) {
-                mask[blk * 8 + in / 64] |= 1ull << (in % 64);
-                if (++cnt[blk] == (u32)blk_w[p] * blk_h[p]) {
-                    owner[blk] = (u8)(1 + p);
-                    filling[blk] = 0;
-                    pic[blk] = 0;
+                if (owner[blk] != (u8)(1 + p)) {
+                    for (yy = ya; yy < yb; yy++)
+                        for (xx = xa; xx < xb; xx++) {
+                            in = (yy - ty) * bwd + (xx - tx);
+                            if (!(mask[blk * 8 + in / 64] >> (in % 64) & 1)) {
+                                mask[blk * 8 + in / 64] |= 1ull << (in % 64);
+                                cnt[blk]++;
+                            }
+                        }
+                    if (cnt[blk] == nb) {
+                        owner[blk] = (u8)(1 + p);
+                        filling[blk] = 0;
+                        pic[blk] = 0;
+                    }
+                }
+                for (yy = ya; yy < yb; yy++) {
+                    u32 k0 = (yy - y0) * w + (xa - x0), d0 = blk * nb + (yy - ty) * bwd + (xa - tx), m = xb - xa, i;
+                    switch (p) {
+                    case P32:
+                        for (i = 0; i < m; i++)
+                            ((u32 *)plane[p])[d0 + i] = src[(k0 + i) * 4] | src[(k0 + i) * 4 + 1] << 8 |
+                                                        src[(k0 + i) * 4 + 2] << 16 | (u32)src[(k0 + i) * 4 + 3] << 24;
+                        break;
+                    case P24:
+                        for (i = 0; i < m; i++)
+                            ((u32 *)plane[p])[d0 + i] = src[(k0 + i) * 3] | src[(k0 + i) * 3 + 1] << 8 |
+                                                        src[(k0 + i) * 3 + 2] << 16;
+                        break;
+                    case P16:
+                        for (i = 0; i < m; i++)
+                            ((u16 *)plane[p])[d0 + i] = (u16)(src[(k0 + i) * 2] | src[(k0 + i) * 2 + 1] << 8);
+                        break;
+                    case P8:
+                        __builtin_memcpy((u8 *)plane[p] + d0, src + k0, m);
+                        break;
+                    default:
+                        for (i = 0; i < m; i++)
+                            ((u8 *)plane[p])[d0 + i] = (src[(k0 + i) >> 1] >> (((k0 + i) & 1) * 4)) & 15;
+                        break;
+                    }
                 }
             }
-            tx_put(p, blk, in, src_texel(p, src, k));
-        }
+    }
     written++;
 }
 
@@ -490,7 +540,7 @@ u32 tn_written(void) { return written; }
 void tn_report(char *line, unsigned int size)
 {
     snprintf(line, size, "%u loads written (%u matched by place, the rest by their transfer), %u transfers without a load, %u loads dropped, "
-             "%u blocks the GS model's", stats[0], stats[1], stats[4], stats[2], stats[3]);
+             "%u blocks the GS model's, %u loads already in place", stats[0], stats[1], stats[4], stats[2], stats[3], stats[5]);
 }
 
 /* (the earlier store of the uploads, DW2_TEXSTORE=check, is replaced by the table above and its check,
