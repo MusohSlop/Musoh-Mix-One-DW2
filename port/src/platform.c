@@ -352,8 +352,17 @@ static int lockstep_hold(void)
         return 1;
     if (last && !game_waits && !load_waits) {
         static int told;
-        if (told++ < 20)
+        if (told++ < 20) {
             dw2_log("lockstep: ", "a blank given after a second without a wait for one (a wait the lockstep does not know)");
+            if (told <= 4) {                    /* where the game's thread is (the handler runs on it) */
+                void *frames[16];
+                char line[200];
+                int n = backtrace(frames, 16), i, k = 0;
+                for (i = 0; i < n && k < (int)sizeof line - 10; i++)
+                    k += snprintf(line + k, sizeof line - (unsigned int)k, "%x ", (unsigned int)frames[i]);
+                dw2_log("lockstep: the game thread at ", line);
+            }
+        }
     }
     last = t;
     return 0;
@@ -693,8 +702,10 @@ int sceGsSyncV(int mode)
 {
     unsigned int start = vblank_count;
     (void)mode;
-    while (vblank_count == start)
+    while (vblank_count == start) {
+        game_waits = 1;                       /* (lockstep: a wait for a blank, which it lets through) */
         pause();
+    }
     return (int)((DW2_REG64(DW2_GS_CSR) >> 13) & 1);
 }
 
