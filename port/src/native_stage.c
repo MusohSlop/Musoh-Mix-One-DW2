@@ -39,7 +39,7 @@ void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK a
 void r_list_mark(const void *at, unsigned int imm);
 void r_list_mark_tag(const void *at, unsigned int imm);
 int snprintf(char *out, unsigned int size, const char *format, ...);
-void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
+void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 int dw2_native_on(const char *family);
 
 /* ---------------------------------------------------------------- the vector unit's arithmetic */
@@ -1870,7 +1870,7 @@ static void brief_mark(unsigned int imm)
         goto bad;
     count();
     for (r = 0; r < (int)nkicks; r++)
-        dw2_gs_native(kick_at[r], kick_len[r], (u32)j->data, j->qwc * 16);
+        dw2_draw_native(kick_at[r], kick_len[r], (u32)j->data, j->qwc * 16);
     wr_clip(clip);
     return;
 bad:
@@ -1897,7 +1897,7 @@ static void gs_mark(const u32 *q, u32 n)
     if ((q[0] & 0x7fff) + 1 != n || !(q[0] & 0x8000))
         never(&odd, "register writes of another shape", q[0], n);
     else
-        dw2_gs_native(q, n, (u32)q, n * 16);
+        dw2_draw_native(q, n, (u32)q, n * 16);
 }
 
 void dw2_native_cells_mark(unsigned int imm)
@@ -1938,7 +1938,7 @@ void dw2_native_cells_mark(unsigned int imm)
         kick_len[nkicks++] = n;
         count();
         for (k = 0; k < nkicks; k++)
-            dw2_gs_native(kick_at[k], kick_len[k], (u32)j->batch, j->qwc * 16);
+            dw2_draw_native(kick_at[k], kick_len[k], (u32)j->batch, j->qwc * 16);
         wr_clip(clip);
         return;
     }
@@ -2130,7 +2130,7 @@ static int draw_arrow(const u32 *model, const u32 *list)
             break;
     }
     for (k = 0; k < nkicks; k++)
-        dw2_gs_native(kick_at[k], kick_len[k], 0x41520000u, kick_len[k] * 16);
+        dw2_draw_native(kick_at[k], kick_len[k], 0x41520000u, kick_len[k] * 16);
     /* the vf lanes DRAW_ARROW wrote, for the programs after it (ACC, Q and the integer registers: no program after
        it reads them before writing them) */
     for (k = 16; k <= 19; k++)
@@ -2277,7 +2277,7 @@ static int particle_run(int from_start, const u32 *batch)
     if (!vm_kick(vi[10]))
         return 0;
     for (k = 0; k < nkicks; k++)
-        dw2_gs_native(kick_at[k], kick_len[k], 0x50410000u, kick_len[k] * 16);
+        dw2_draw_native(kick_at[k], kick_len[k], 0x50410000u, kick_len[k] * 16);
     for (k = from_start ? 1 : 18; k < 32; k++)       /* (f1-17: what the MSCAL loaded) */
         st_set((int)k, f[k], 15);
     st_I = R->I;
@@ -2504,7 +2504,7 @@ static int eng_end(u32 pc)
     u32 k;
     sh_end(pc);
     for (k = 0; k < nkicks; k++)
-        dw2_gs_native(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k] * 16);
+        dw2_draw_native(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k] * 16);
     sc_pc = pc;
     return 1;
 }

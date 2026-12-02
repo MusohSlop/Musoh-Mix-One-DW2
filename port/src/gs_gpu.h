@@ -5,13 +5,12 @@
    draws into render targets that stand for the game's frame and depth buffers at the internal resolution the user
    chose, which this file never needs to know: everything here is in the GS's own pixels.
 
-   GS memory stays the reference for everything else. Textures are decoded from it as the software renderer
-   decodes them and handed over as pixels. A buffer the GPU has drawn to is newer than its GS memory ("dirty"); when
-   something reads that memory (a copy out of the frame, a texture that lies in it, a frame dump, the software
-   renderer taking over) the target is read back first, at the GS's resolution. A buffer whose GS memory was written
-   (an image loaded into the frame) is newer than the target ("stale") and is sent to the host before the next
-   draw. Which blocks of GS memory belong to a target's pixels is kept exactly (own): the game stores textures in
-   the rows of its frame buffers' last pages that the 224-line picture does not use.
+   There is no GS memory (Step 6). Textures are decoded from the loaders' table (port/src/texstore.c) and handed
+   over as pixels; a texture that is a target's picture is copied from the target on the host (texture_copy), and a
+   piece of the picture a copy puts in texture memory (the crystals) goes into the table. An image or a clear loaded
+   where a target's picture is goes into the target (g_load). Which blocks of the game's buffer arithmetic belong to
+   a target's pixels is kept exactly (own): the game stores textures in the rows of its frame buffers' last pages
+   that the 224-line picture does not use.
 
    Interlace: the game draws 640 x 224 fields, every second one half a line lower. Here a buffer used that way is a
    target of twice the rows (ymul 2) drawn without the half-line offset, so each tick gives a whole 448-line
@@ -33,10 +32,10 @@
 typedef struct gtgt {
     int used, psm, depth, w, h;
     u32 bp, bw, age;
-    int dirty;                             /* the GPU's picture is newer than GS memory */
-    int stale, sx0, sy0, sx1, sy1;         /* GS memory is newer in this rectangle (x1, y1 exclusive) */
-    int live;                              /* drawn to since GS memory was last written: the GPU's picture is shown */
-    u32 gen;                               /* counts what changes its picture on the host (draws, uploads) */
+    int dirty;                             /* drawn to since its picture was last handed out (a frame shown without
+                                              draws, a StoreImage) */
+    int live;                              /* drawn to since something was last loaded into it: the frame is shot */
+    u32 gen;                               /* counts what changes its picture on the host (draws, loads) */
 } gtgt;
 
 typedef struct gtex {
@@ -68,7 +67,7 @@ typedef struct gstate {                    /* everything two primitives must sha
 
 typedef struct graw { dw2_gpu_vertex v; u32 kick; } graw;
 typedef struct grun { gstate st; int type, first, n, match, ref; u32 sig, look, key; float cx, cy, ext; } grun;
-typedef struct gref { u32 addr, size, key; } gref;      /* a block of data the tick drew from (dw2_gs_source) */
+typedef struct gref { u32 addr, size, key; } gref;      /* a block of data the tick drew from (dw2_draw_source) */
 #define REF_MAX 8192
 
 static const dw2_gpu_api *gpu;
@@ -144,15 +143,7 @@ static void fmt_cell(int psm, int *cw, int *ch)
     }
 }
 
-static u32 blk_at(int psm, u32 bp, u32 bw, u32 x, u32 y)
-{
-    switch (psm) {
-    case PSMT8: return addr8(bp, bw, x, y) >> 8;
-    case PSMT4: return addr4(bp, bw, x, y) >> 9;
-    case PSMCT16: case PSMCT16S: case PSMZ16: case PSMZ16S: return addr16(bp, bw, x, y, block16_for(psm)) >> 7;
-    default: return addr32(bp, bw, x, y, psm == PSMZ32 || psm == PSMZ24) >> 6;
-    }
-}
+static u32 blk_at(int psm, u32 bp, u32 bw, u32 x, u32 y) { return blk_of(psm, bp, bw, x, y); }
 
 static void own_rebuild(void)
 {
@@ -191,95 +182,50 @@ static u32 dirty_mask(void)
     return m;
 }
 
-/* ---------------------------------------------------------------- targets and GS memory */
+/* ---------------------------------------------------------------- targets
+
+   A target is the picture of a frame, depth or save buffer of the game's (by its base, width and format); the host
+   holds it, at the internal resolution. There is no memory behind it: what the game loads into a buffer's place
+   goes into the target itself (gt_load, below), as the GS's memory and the upload of it before the next draw put
+   it there. */
 
 static int is16(int psm) { return psm == PSMCT16 || psm == PSMCT16S; }
 
-/* the GPU's picture of a target's rectangle into GS memory */
-static void gt_download(int i, int x, int y, int w, int h)
+/* a stored pixel of the target's format as the host's target holds it (R in the low byte, alpha 255 = the GS's 0x80) */
+static u32 gt_pixel(int psm, u32 v)
 {
-    gtgt *t = &gt[i];
-    int j, k;
-    if (x < 0) { w += x; x = 0; }
-    if (y < 0) { h += y; y = 0; }
-    if (x + w > t->w) w = t->w - x;
-    if (y + h > t->h) h = t->h - y;
-    if (w <= 0 || h <= 0 || t->depth)
-        return;
-    g_flush();
-    gpu->read(i, x, y, w, h, g_px);
-    g_stats[1]++;
-    prov_init();
-    prov_writer = 2;                        /* (DW2_TEXPROV: a target's picture read back) */
-    for (j = 0; j < h; j++)
-        for (k = 0; k < w; k++) {
-            u32 p = g_px[j * w + k], v;
-            if (is16(t->psm))
-                v = ((p >> 3) & 31) | (((p >> 11) & 31) << 5) | (((p >> 19) & 31) << 10) | ((p >> 24) >= 128 ? 0x8000u : 0);
-            else
-                v = (p & 0xffffff) | ((((p >> 24) * 128 + 127) / 255) << 24);
-            vram_write(t->psm, t->bp, t->bw, (u32)(x + k), (u32)(y + j), v);
-        }
-    {   /* (Step 5: those blocks hold a picture now, not a loader's texels: port/src/texstore.c) */
-        void tn_picture(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h);
-        tn_picture(t->bp, t->bw, (u32)t->psm, (u32)x, (u32)y, (u32)w, (u32)h);
+    u32 a;
+    if (is16(psm)) {
+        a = (v & 0x8000) ? 255 : 0;
+        v = c16to32(v, 0, 0, 0);
+    } else {
+        a = v >> 24;
+        a = a >= 128 ? 255 : a * 255 / 128;
     }
-    if (x == 0 && y == 0 && w == t->w && h == t->h)
-        t->dirty = 0;
-    for (j = 0; j < GTC_N; j++)             /* textures decoded from this memory are old now */
-        if (gtc[j].valid && (gtc[j].tmask & (1u << i)))
-            gtc[j].valid = 0;
-    tc_gen++;
+    return (v & 0xffffff) | a << 24;
 }
 
-/* GS memory (the stale rectangle) into the target */
-static void gt_upload(int i)
+/* the host's pixel as the buffer stores it and back: what a picture became when it went through the GS's memory
+   (16 bits: 5:5:5:1; 32 bits: the alpha halved) */
+static u32 gt_stored(int psm, u32 p)
+{
+    if (is16(psm))
+        return ((p >> 3) & 31) | (((p >> 11) & 31) << 5) | (((p >> 19) & 31) << 10) | ((p >> 24) >= 128 ? 0x8000u : 0);
+    return (p & 0xffffff) | ((((p >> 24) * 128 + 127) / 255) << 24);
+}
+
+/* pixels (as gt_pixel makes them) into the target's rectangle */
+static void gt_write(int i, int x, int y, int w, int h, const u32 *px)
 {
     gtgt *t = &gt[i];
-    int x = t->sx0, y = t->sy0, w = t->sx1 - t->sx0, h = t->sy1 - t->sy0, j, k;
-    t->stale = 0;
     if (w <= 0 || h <= 0 || t->depth)
         return;
     g_flush();
-    for (j = 0; j < h; j++)
-        for (k = 0; k < w; k++) {
-            u32 v = vram_read(t->psm, t->bp, t->bw, (u32)(x + k), (u32)(y + j)), a;
-            if (is16(t->psm)) {
-                a = (v & 0x8000) ? 255 : 0;
-                v = c16to32(v, 0, 0, 0);
-            } else if (t->psm == PSMCT24) {
-                a = 255;
-            } else {
-                a = v >> 24;
-                a = a >= 128 ? 255 : a * 255 / 128;
-            }
-            g_px[j * w + k] = (v & 0xffffff) | a << 24;
-        }
-    gpu->write(i, x, y, w, h, g_px);
+    gpu->write(i, x, y, w, h, px);
     if (x <= 0 && x + w >= t->w)
         g_bars_black = 1;                   /* (a picture loaded for the whole screen: the host blackens beside it) */
     t->gen++;
     g_stats[2]++;
-}
-
-static void gt_stale(int i, int x0, int y0, int x1, int y1)
-{
-    gtgt *t = &gt[i];
-    if (x0 < 0) x0 = 0;
-    if (y0 < 0) y0 = 0;
-    if (x1 > t->w) x1 = t->w;
-    if (y1 > t->h) y1 = t->h;
-    if (x1 <= x0 || y1 <= y0)
-        return;
-    if (!t->stale) {
-        t->sx0 = x0; t->sy0 = y0; t->sx1 = x1; t->sy1 = y1;
-    } else {
-        if (x0 < t->sx0) t->sx0 = x0;
-        if (y0 < t->sy0) t->sy0 = y0;
-        if (x1 > t->sx1) t->sx1 = x1;
-        if (y1 > t->sy1) t->sy1 = y1;
-    }
-    t->stale = 1;
 }
 
 static int gt_get(u32 bp, u32 bw, int psm, int depth, int need_h)
@@ -304,8 +250,8 @@ static int gt_get(u32 bp, u32 bw, int psm, int depth, int need_h)
             return i;
         }
     g_flush();
-    {   /* A buffer in another format over the same memory is another use of it: the targets it crosses go back
-           to GS memory first and are given up. (The attract opening's 32-bit buffers lie over the game's 16-bit
+    {   /* A buffer in another format over the same memory is another use of it: the targets it crosses are given
+           up (their pictures are gone, as the GS's memory then holds the new buffer's). (The attract opening's 32-bit buffers lie over the game's 16-bit
            ones, and the other way round when it ends: both stayed as targets, and the display showed whichever
            was found first, the opening's last white picture over the demo.) */
         int cw, ch, x, y, w = (int)(bw ? bw : 1) * 64;
@@ -315,11 +261,8 @@ static int gt_get(u32 bp, u32 bw, int psm, int depth, int need_h)
             for (x = 0; x < w; x += cw)
                 owners |= g_own[blk_at(psm, bp, bw, (u32)x, (u32)y) & 16383];
         for (i = 0; i < GT_N; i++)
-            if ((owners >> i & 1) && gt[i].used) {
-                if (!gt[i].depth && gt[i].dirty)
-                    gt_download(i, 0, 0, gt[i].w, gt[i].h);
+            if ((owners >> i & 1) && gt[i].used)
                 gt[i].used = 0;
-            }
         if (owners)
             own_rebuild();
     }
@@ -328,13 +271,13 @@ static int gt_get(u32 bp, u32 bw, int psm, int depth, int need_h)
             slot = i;
             break;
         }
-    if (slot < 0) {                         /* none free: the one unused for longest goes back to GS memory */
+    if (slot < 0) {                         /* none free: the one unused for longest is given up */
         slot = 0;
         for (i = 1; i < GT_N; i++)
             if (gt[i].age < gt[slot].age)
                 slot = i;
         if (gt[slot].dirty)
-            gt_download(slot, 0, 0, gt[slot].w, gt[slot].h);
+            dw2_log("gs gpu: ", "more targets than there is room for: a picture is lost");
     }
     t = &gt[slot];
     __builtin_memset(t, 0, sizeof *t);
@@ -348,8 +291,10 @@ static int gt_get(u32 bp, u32 bw, int psm, int depth, int need_h)
     }
     gpu->target(slot, t->w, t->h, g_ymul, depth);
     own_rebuild();
-    if (!depth)
-        gt_stale(slot, 0, 0, t->w, t->h);   /* what GS memory holds there is the picture so far */
+    if (!depth) {                           /* a new buffer's picture is black (the GS's memory never written) */
+        __builtin_memset(g_px, 0, (unsigned int)(t->w * t->h) * 4u);
+        gt_write(slot, 0, 0, t->w, t->h, g_px);
+    }
     {
         char tl[100];
         snprintf(tl, sizeof tl, "%d: %s at block %x, %d x %d, format %x", slot, depth ? "depth" : "colour", bp, t->w, t->h, psm);
@@ -384,30 +329,6 @@ static void g_free_later(int handle)
 #define GCC_N 512
 typedef struct gcont { u64 key, texa, chash, content; int handle, w, h; u32 tick; } gcont;
 static gcont gcc[GCC_N];
-
-/* the bytes of blocks [lo, hi) of GS memory as a hash (never 0) */
-static u64 tex_content(u32 lo, u32 hi)
-{
-    const u32 *q, *e;
-    u32 a = 0x9e3779b1u, b = 0x85ebca6bu, c = 0xc2b2ae35u, d = 0x27d4eb2fu;
-    if (hi > 16384u)
-        hi = 16384u;
-    if (lo >= hi)
-        return 1;
-    q = (const u32 *)((const u8 *)vram + lo * 256u);       /* (a block is 256 bytes; vram is in words) */
-    e = (const u32 *)((const u8 *)vram + hi * 256u);
-    for (; q < e; q += 4) {
-        a = (a ^ q[0]) * 0x9e3779b1u; a = (a << 13) | (a >> 19);
-        b = (b ^ q[1]) * 0x85ebca6bu; b = (b << 15) | (b >> 17);
-        c = (c ^ q[2]) * 0xc2b2ae35u; c = (c << 11) | (c >> 21);
-        d = (d ^ q[3]) * 0x27d4eb2fu; d = (d << 17) | (d >> 15);
-    }
-    a ^= c * 0x165667b1u;
-    b ^= d * 0x9e3779b1u;
-    a ^= a >> 15; a *= 0x2c1b3c6du; a ^= a >> 12;
-    b ^= b >> 16; b *= 0x297a2d39u; b ^= b >> 15;
-    return ((u64)a << 32 | b) | 1;
-}
 
 static u32 gcc_slot(u64 key, u64 content)
 {
@@ -473,103 +394,22 @@ static int gtex_target(u32 tbp, u32 tbw, int psm)
     return -1;
 }
 
-/* the decoded texture of TEX0 on the host (0: too large; drawn untextured) */
-/* DW2_TEXSURVEY=1 (native plan, Step 5): does each texture the game draws with start where one of its uploads
-   went, in the upload's format and width? Counted once a texture, to the log every 600 blanks */
-static struct { u32 dbp, dbw, dpsm, dx, dy, w, h; } up_tab[4096];
-static u32 up_n, sv_on = 2, sv_count[6];
-static u64 sv_seen[8192];
-static void tex_survey_upload(u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h)
-{
-    u32 k = up_n++ & 4095;
-    if (sv_on && dbp >= 0x1000 && dbp < 0x1500) {
-        static int told;
-        if (told++ < 16) {
-            char line[120];
-            snprintf(line, sizeof line, "upload: base %x width %u format %x at %u,%u size %ux%u", dbp, dbw, dpsm, dx, dy, w, h);
-            dw2_log("texture survey: ", line);
-        }
-    }
-    up_tab[k].dbp = dbp; up_tab[k].dbw = dbw; up_tab[k].dpsm = dpsm;
-    up_tab[k].dx = dx; up_tab[k].dy = dy; up_tab[k].w = w; up_tab[k].h = h;
-}
-static void tex_survey(u64 t0, int target)
-{
-    u32 tbp = bits(t0, 0, 14), tbw = bits(t0, 14, 6), psm = bits(t0, 20, 6), cbp = bits(t0, 37, 14), i, n, kind = 2, ck = 0;
-    u64 key = t0 & 0x1fffffffffffffull, hh = (key * 0x9e3779b97f4a7c15ull) >> 51;
-    if (sv_on == 2)
-        sv_on = getenv("DW2_TEXSURVEY") != 0;
-    if (!sv_on)
-        return;
-    for (i = 0; i < 64; i++, hh = (hh + 1) & 8191) {
-        if (sv_seen[hh] == key + 1)
-            return;
-        if (!sv_seen[hh])
-            break;
-    }
-    sv_seen[hh] = key + 1;
-    if (target) {
-        sv_count[3]++;
-        return;
-    }
-    n = up_n < 4096 ? up_n : 4096;
-    for (i = 0; i < n; i++) {
-        if (up_tab[i].dbp == tbp && up_tab[i].dpsm == psm && up_tab[i].dbw == tbw) { kind = 0; break; }
-        if (up_tab[i].dbp == tbp) kind = 1;
-    }
-    if (kind == 2) {                          /* (inside one: base, format and width of the nearest below) */
-        u32 best = 0xffffffffu, bi = 0;
-        for (i = 0; i < n; i++)
-            if (up_tab[i].dbp < tbp && tbp - up_tab[i].dbp < best) { best = tbp - up_tab[i].dbp; bi = i; }
-        if (best != 0xffffffffu && sv_count[2] < 12) {
-            char line[160];
-            snprintf(line, sizeof line, "  nearest upload below: base %x width %u format %x at %u,%u size %ux%u", up_tab[bi].dbp, up_tab[bi].dbw, up_tab[bi].dpsm, up_tab[bi].dx, up_tab[bi].dy, up_tab[bi].w, up_tab[bi].h);
-            dw2_log("texture survey: ", line);
-        }
-    }
-    if (psm == 0x13 || psm == 0x14) {
-        ck = 2;
-        for (i = 0; i < n; i++)
-            if (up_tab[i].dbp == cbp) { ck = up_tab[i].dx || up_tab[i].dy ? 1 : 0; break; }
-        sv_count[4 + (ck != 0)]++;
-    }
-    sv_count[kind]++;
-    if ((kind || ck == 2) && sv_count[kind] < 12) {
-        char line[160];
-        snprintf(line, sizeof line, "%s: tex0 %016llx (base %x width %u format %x, palette %x%s)",
-                 kind == 0 ? "as uploaded" : kind == 1 ? "base uploaded otherwise" : "no upload at its base", t0, tbp, tbw, psm, cbp,
-                 ck == 2 ? ", no upload at the palette" : "");
-        dw2_log("texture survey: ", line);
-    }
-    if ((sv_count[0] + sv_count[1] + sv_count[2] + sv_count[3]) % 25 == 0) {
-        char line[160];
-        snprintf(line, sizeof line, "textures: %u as uploaded, %u base uploaded otherwise, %u without, %u screen copies; palettes %u found, %u not at an upload's base",
-                 sv_count[0], sv_count[1], sv_count[2], sv_count[3], sv_count[4], sv_count[5]);
-        dw2_log("texture survey: ", line);
-    }
-}
-
-/* ---- Step 5: textures from the loaders' table (port/src/texstore.c, docs/pc_port/native/textures.md), not from GS
-   memory. A texture's texels and its palette come from what the game's loaders handed over for the blocks its
-   TEX0 names; the GS model's memory is read only for a texture the table cannot answer: one that lies in a
-   render target's pixels (a target's picture: the crystals' copies, CEffect2D, the grey-out) or in blocks
-   something else than a loader wrote (tn_why). DW2_TEXNATIVE=0 takes every texture from the GS model as before;
-   =check decodes every texture both ways and logs the texels and palette entries that differ. */
-int tn_mode(void);
+/* ---- textures from the loaders' table (port/src/texstore.c, docs/pc_port/native/textures.md). A texture's texels
+   and its palette come from what the game's loaders handed over for the blocks its descriptor names, and the
+   pictures a copy put there (the crystals); a texture that is a target's picture is the target's copy
+   (gtex_target). A texel or palette the table does not hold reads 0 (tn_why logs it). */
 void tn_xfer(u32 dir, u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h, u32 tag);
 int tn_texels(u32 psm, u32 tbp, u32 tbw, u32 x0, u32 y0, u32 w, u32 h, u32 *out, unsigned char *sub);
 int tn_palette(u64 t0, u32 *clut, int *is16);
 u64 tn_content(u32 lo, u32 hi);
 void tn_report(char *line, unsigned int size);
 const unsigned int *r_pixels_get(unsigned long long t0, int *w, int *h);   /* render.c */
-static u32 tn_clut[512];                   /* the palette of the texture being decoded (as gs.clut holds one) */
-static int tn_16, tn_pal;                  /* its entries are 16-bit; it came from the table */
-static u32 tn_stats[8];                    /* decodes from the table; from the GS model: a target's picture; from the
-                                              table with texels under another format's load; from the GS model: a
-                                              palette or format the table does not hold; texels checked, differing;
-                                              palettes checked, differing */
+static u32 tn_clut[512];                   /* the palette of the texture being decoded */
+static int tn_16;                          /* its entries are 16-bit */
+static u32 tn_stats[8];                    /* decodes from the table; a picture the table does not hold; texels under
+                                              another format's load; a palette or format the table does not hold */
 
-/* why the texture of t0 is not the table's, once per TEX0 (DW2_TEXNATIVE: the log; the list in textures.md) */
+/* why the texture of t0 is not the table's, once per descriptor (the log; the list in textures.md) */
 static void tn_why(u64 t0, const char *why)
 {
     static u64 seen[64];
@@ -588,21 +428,20 @@ static void tn_why(u64 t0, const char *why)
     }
 }
 
-/* raw texel to colour, as tex_fetch_raw does it, with the table's palette */
+/* raw texel to colour, with the table's palette and the texture alpha (R_ST_TEXALPHA) */
 static u32 tn_colour(u64 t0, u32 psm, u32 v)
 {
     switch (psm) {
     case PSMCT32: return v;
-    case PSMCT24: return v | ((bits(gs.texa, 15, 1) && !(v & 0xffffff)) ? 0 : bits(gs.texa, 0, 8) << 24);
-    case PSMCT16: case PSMCT16S: return c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8));
+    case PSMCT24: return v | ((rs.aem && !(v & 0xffffff)) ? 0 : rs.ta0 << 24);
+    case PSMCT16: case PSMCT16S: return c16to32(v, rs.aem, rs.ta0, rs.ta1);
     case PSMT8: case PSMT8H: v = tn_clut[v & 255]; break;
     default: v = tn_clut[(bits(t0, 56, 5) & 15) * 16 + (v & 15)]; break;
     }
-    return tn_16 ? c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8)) : v;
+    return tn_16 ? c16to32(v, rs.aem, rs.ta0, rs.ta1) : v;
 }
 
-/* the palette of t0 from the table, as a hash for the texture cache (clut_hash's meaning); 0: not paletted; with
-   tn_pal 0 when the table cannot answer (then clut_hash, the GS model's) */
+/* the palette of t0 from the table into tn_clut, as a hash for the texture cache; 0: not paletted */
 static u64 tn_clut_hash(u64 t0)
 {
     /* (a palette is looked up for every drawing state with a paletted texture, many thousand times a tick: kept
@@ -612,56 +451,51 @@ static u64 tn_clut_hash(u64 t0)
     u32 psm = bits(t0, 20, 6), i, n, at, gen = tn_written();
     u64 h = 0xcbf29ce484222325ull, key = ((t0 >> 37) & 0xffffff) | (u64)(psm == PSMT8) << 24 | 1ull << 40;
     struct tpc *c;
-    tn_pal = 0;
+    if (psm == PSMT8H || psm == PSMT4HL || psm == PSMT4HH) {
+        tn_stats[3]++;
+        tn_why(t0, "a palette format the table does not keep: its entries read 0");
+        __builtin_memset(tn_clut, 0, sizeof tn_clut);
+        tn_16 = 0;
+        return 0x5a5a5a5a5a5a5a5bull;
+    }
     if (psm != PSMT8 && psm != PSMT4)
-        return psm == PSMT8H || psm == PSMT4HL || psm == PSMT4HH ? clut_hash(t0) : 0;
+        return 0;
     n = psm == PSMT8 ? 256 : 16;
     at = psm == PSMT8 ? 0 : (bits(t0, 56, 5) & 15) * 16;
     if (!tpc)
         tpc = dw2_big_alloc(256 * sizeof *tpc);
     c = &tpc[(u32)((key * 0x9e3779b97f4a7c15ull) >> 56)];
-    if (c->key == key && c->gen == gen) {
-        tn_pal = c->pal;
-        if (tn_pal <= 0)
-            return clut_hash(t0);
-        __builtin_memcpy(tn_clut + at, c->e, n * 4);
-        tn_16 = c->is16;
-        h = c->h;
-    } else {
+    if (c->key != key || c->gen != gen) {
         c->key = key;
         c->gen = gen;
-        c->pal = tn_pal = tn_palette(t0, tn_clut, &tn_16);
-        if (tn_pal <= 0)
-            return clut_hash(t0);
+        c->pal = tn_palette(t0, tn_clut, &tn_16);
+        if (c->pal <= 0) {                   /* (a palette the table does not hold: its entries read 0) */
+            tn_stats[3]++;
+            tn_why(t0, "a palette the table does not hold: its entries read 0");
+            __builtin_memset(tn_clut + at, 0, n * 4);
+            tn_16 = 0;
+        }
         for (i = 0; i < n; i++)
             h = (h ^ tn_clut[at + i]) * 0x100000001b3ull;
         h = (h ^ (u64)tn_16 ^ (psm == PSMT8 ? 0 : 0x44)) * 0x100000001b3ull;
         __builtin_memcpy(c->e, tn_clut + at, n * 4);
         c->is16 = tn_16;
         c->h = h;
-    }
-    tn_pal = 1;
-    if (tn_mode() == 2) {                      /* the GS model's palette buffer, as the draw will read it */
-        int bad = tn_16 != gs.clut16;
-        for (i = 0; i < n; i++)
-            bad |= tn_clut[at + i] != gs.clut[at + i];
-        tn_stats[6]++;
-        if (bad) {
-            tn_stats[7]++;
-            tn_why(t0, "check: the palette differs from the GS model's");
-        }
+    } else {
+        __builtin_memcpy(tn_clut + at, c->e, n * 4);
+        tn_16 = c->is16;
+        h = c->h;
     }
     return h | 1;
 }
 
-/* the texels (x0, y0, w, h) of t0 as colours into out[]: from the table when `native` (its palette in tn_clut),
-   else from GS memory */
-static void tn_fetch(u64 t0, int native, int x0, int y0, int w, int h, u32 *out)
+/* the texels (x0, y0, w, h) of t0 as colours into out[], from the table (its palette in tn_clut) */
+static void tn_fetch(u64 t0, int x0, int y0, int w, int h, u32 *out)
 {
+    static unsigned char *sub;
     u32 psm = bits(t0, 20, 6), n = (u32)(w * h), i;
-    int x, y;
+    int x, y, ns, pw, ph;
     const unsigned int *pp;
-    int pw, ph;
     if ((pp = r_pixels_get(t0, &pw, &ph)) != 0) {  /* a texture made from pixels (r_texture_create) */
         for (y = 0; y < h; y++)
             for (x = 0; x < w; x++)
@@ -669,92 +503,51 @@ static void tn_fetch(u64 t0, int native, int x0, int y0, int w, int h, u32 *out)
         tn_stats[0]++;
         return;
     }
-    if (native) {
-        static unsigned char *sub;
-        int ns;
-        if (!sub)
-            sub = dw2_big_alloc(1024 * 1024);
-        ns = tn_texels(psm, bits(t0, 0, 14), bits(t0, 14, 6), (u32)x0, (u32)y0, (u32)w, (u32)h, out, sub);
-        if (ns >= 0) {
-            for (i = 0; i < n; i++)
-                out[i] = tn_colour(t0, psm, out[i]);
-            if (ns) {
-                tn_stats[2]++;
-                tn_why(t0, "from the table, texels under another format's load read as 0 (not the texture's)");
-            }
-            if (tn_mode() == 2) {
-                u32 bad = 0, first = 0;
-                for (y = 0; y < h; y++)
-                    for (x = 0; x < w; x++) {
-                        u32 want = tex_fetch_raw(t0, x0 + x, y0 + y);
-                        if (!sub[y * w + x] && want != out[y * w + x] && !bad++)
-                            first = (u32)(y * w + x);
-                    }
-                tn_stats[4] += n - (u32)ns;
-                tn_stats[5] += bad;
-                if (bad) {
-                    static int told;
-                    if (told++ < 40) {
-                        char line[200];
-                        snprintf(line, sizeof line, "check: tex0 %016llx: %u of %u texels differ, first (%d, %d): the model %08x, the table %08x",
-                                 t0, bad, n, x0 + (int)(first % (u32)w), y0 + (int)(first / (u32)w), tex_fetch_raw(t0, x0 + (int)(first % (u32)w), y0 + (int)(first / (u32)w)), out[first]);
-                        dw2_log("textures: ", line);
-                    }
-                }
-            }
-            tn_stats[0]++;
-            return;
-        }
+    if (!sub)
+        sub = dw2_big_alloc(1024 * 1024);
+    ns = tn_texels(psm, bits(t0, 0, 14), bits(t0, 14, 6), (u32)x0, (u32)y0, (u32)w, (u32)h, out, sub);
+    if (ns < 0) {
+        __builtin_memset(out, 0, n * 4);
         if (ns == -2) {
             tn_stats[1]++;
-            tn_why(t0, "from the GS model: a picture was copied into its blocks (a target's picture)");
+            tn_why(t0, "lies where something else than a load or a picture's copy wrote: its texels read 0");
         } else {
             tn_stats[3]++;
-            tn_why(t0, "from the GS model: a format the table does not keep");
+            tn_why(t0, "a format the table does not keep: its texels read 0");
         }
+        return;
     }
-    prov_acc = 0;
-    for (y = 0; y < h; y++)
-        for (x = 0; x < w; x++)
-            out[y * w + x] = tex_fetch_raw(t0, x0 + x, y0 + y);
-    if (vprov)
-        prov_note(0, bits(t0, 0, 14), prov_acc);    /* (DW2_TEXPROV) */
+    for (i = 0; i < n; i++)
+        out[i] = tn_colour(t0, psm, out[i]);
+    if (ns) {
+        tn_stats[2]++;
+        tn_why(t0, "from the table, texels under another format's load read as 0 (not the texture's)");
+    }
+    tn_stats[0]++;
 }
 
-static gtex *gtex_get(ctx *c)
+static gtex *gtex_get(const rsetup *c)
 {
-    u64 t0 = c->tex0, key, ch, content;
-    int found, ti, nat, pw_, ph_;
+    u64 t0 = tex_word(c), key, ch, content;
+    int found, ti, pw_, ph_;
     u32 tbp = bits(t0, 0, 14), tbw = bits(t0, 14, 6), set, m;
     int psm = (int)bits(t0, 20, 6), w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), i, x, y;
     gtex *e = 0, *victim = 0;
     if (w > 1024 || h > 1024)
         return 0;
     key = t0 & ~(7ull << 61);
-    nat = tn_mode() != 0;
-    ch = nat ? tn_clut_hash(t0) : clut_hash(t0);
-    if (nat && (psm == PSMT8 || psm == PSMT4 || psm == PSMT8H || psm == PSMT4HL || psm == PSMT4HH) && tn_pal <= 0) {
-        nat = 0;                            /* (its palette is the GS model's: so are its texels) */
-        if (tn_pal == -2) {
-            tn_stats[1]++;
-            tn_why(t0, "from the GS model: its palette lies where a picture was copied (a target's picture)");
-        } else {
-            tn_stats[3]++;
-            tn_why(t0, "from the GS model: a palette the table does not hold");
-        }
-    }
+    ch = tn_clut_hash(t0);
     if (ch)
         key &= ~(0x7fffffull << 37);
     set = (u32)((key ^ (key >> 29) ^ ch ^ (ch >> 31)) * 0x9e3779b1u) >> 24;
     for (i = 0; i < 4; i++) {
         gtex *k = &gtc[(set + (u32)i) & (GTC_N - 1)];
-        if (k->handle >= 0 && k->key == key && k->texa == gs.texa && k->chash == ch && k->w == w) {
+        if (k->handle >= 0 && k->key == key && k->texa == texa_key() && k->chash == ch && k->w == w) {
             e = k;
             break;
         }
     }
     ti = gtex_target(tbp, tbw, psm);
-    tex_survey(t0, ti >= 0);
     if (ti >= 0) {
         gtgt *t = &gt[ti];
         int cw = w < t->w ? w : t->w, chh = h < t->h ? h : t->h;
@@ -773,8 +566,6 @@ static gtex *gtex_get(ctx *c)
             }
             e->tsrc = 0;
         }
-        if (t->stale)
-            gt_upload(ti);
         if (e->handle < 0 || e->tsrc != ti + 1 || e->w != w || e->h != h) {
             if (e->handle >= 0)
                 g_free_later(e->handle);
@@ -789,12 +580,12 @@ static gtex *gtex_get(ctx *c)
             if (e->used_tick == g_tick)
                 g_over[g_side] = 1;         /* (drawn with already this tick, with the picture as it was then) */
             gpu->texture_copy(e->handle, 0, 0, cw, chh, ti, 0, 0,
-                              (u32)(psm == PSMCT32 ? 0 : 1) | bits(gs.texa, 0, 8) << 8 | bits(gs.texa, 32, 8) << 16 |
-                              bits(gs.texa, 15, 1) << 24);
+                              (u32)(psm == PSMCT32 ? 0 : 1) | rs.ta0 << 8 | rs.ta1 << 16 |
+                              rs.aem << 24);
             e->tgen = t->gen;
             g_stats[4]++;
         }
-        e->key = key; e->texa = gs.texa; e->chash = ch;
+        e->key = key; e->texa = texa_key(); e->chash = ch;
         e->valid = 1; e->part = 0; e->fromfb = 1; e->content = 0;
         e->w = w; e->h = h; e->psm = psm; e->tbp = tbp; e->tbw = tbw;
         e->lo = tbp; e->hi = tbp + area_blocks(tbw, psm, (u32)h);
@@ -824,7 +615,7 @@ static gtex *gtex_get(ctx *c)
                     goto renew;             /* all of it was written (a texture streamed in): by its content, below */
                 e->part = 0;
                 if (pw > 0 && ph > 0) {
-                    tn_fetch(t0, nat, e->px0, e->py0, pw, ph, g_px);
+                    tn_fetch(t0, e->px0, e->py0, pw, ph, g_px);
                     g_flush();
                     if (e->used_tick == g_tick)
                         g_over[g_side] = 1;     /* drawn with already this tick, with other pixels: the tick's
@@ -836,17 +627,12 @@ static gtex *gtex_get(ctx *c)
             }
             return e;
         }
-        for (i = 0; i < GT_N; i++)          /* it lies in a buffer the GPU drew to: that picture first */
-            if (m & (1u << i))
-                gt_download(i, 0, 0, gt[i].w, gt[i].h);
+        /* (it lies in a buffer the GPU drew to: decoded again, below) */
     }
 renew:
     m = own_mask(psm, tbp, tbw, 0, 0, w, h);
-    for (i = 0; i < GT_N; i++)
-        if ((m & dirty_mask()) & (1u << i))
-            gt_download(i, 0, 0, gt[i].w, gt[i].h);
     /* (a texture lying in a buffer the game draws to is not known by content: its bytes are not the whole story) */
-    content = m ? 0 : r_pixels_get(t0, &pw_, &ph_) ? (t0 * 0x9e3779b97f4a7c15ull) | 1 : nat ? tn_content(tbp, tbp + area_blocks(tbw, psm, (u32)h)) ^ 2 : tex_content(tbp, tbp + area_blocks(tbw, psm, (u32)h));
+    content = m ? 0 : r_pixels_get(t0, &pw_, &ph_) ? (t0 * 0x9e3779b97f4a7c15ull) | 1 : tn_content(tbp, tbp + area_blocks(tbw, psm, (u32)h)) ^ 2;
     if (e && content && e->handle >= 0 && e->content == content && e->w == w && e->h == h) {
         e->valid = 1; e->part = 0;          /* the same bytes written again */
         e->tmask = m; e->own_gen = g_own_gen;
@@ -873,20 +659,20 @@ renew:
             e->handle = -1;
         }
     }
-    found = content ? gcc_take(key, gs.texa, ch, w, h, content) : -1;
+    found = content ? gcc_take(key, texa_key(), ch, w, h, content) : -1;
     if (found >= 0) {
         if (e->handle >= 0)
             g_free_later(e->handle);
         e->handle = found;
         g_stats[7]++;
     } else {
-        tn_fetch(t0, nat, 0, 0, w, h, g_px);
+        tn_fetch(t0, 0, 0, w, h, g_px);
         g_flush();
         e->handle = gpu->texture(e->handle, w, h, g_px);
         g_stats[3]++;
     }
     e->content = content;
-    e->key = key; e->texa = gs.texa; e->chash = ch;
+    e->key = key; e->texa = texa_key(); e->chash = ch;
     e->valid = 1; e->part = 0; e->fromfb = 0; e->tsrc = 0;
     e->w = w; e->h = h; e->psm = psm; e->tbp = tbp; e->tbw = tbw;
     e->lo = tbp; e->hi = tbp + area_blocks(tbw, psm, (u32)h);
@@ -900,24 +686,188 @@ static int g_xfer_drop;                    /* gpu_xfer: the transfer that starts
 static volatile int g_gray_have;
 static void g_gray(u32 op, u32 level, u32 base);
 
+/* An image or a clear the game loads where a target's picture is (the opening's ClearScreen and ClearLine, the
+   loading picture): its pixels go into the target, as the GS's memory had them and the upload of it before the next
+   draw gave them to the target. A load in the target's own place and format writes its rectangle. One in another
+   format (ClearScreen's 32-bit lines over the 16-bit frame buffers) changes the target where its blocks lie: when
+   it loads zeros, the target's pixels in the blocks it fills whole are cleared and the others are as they come back
+   from the GS's memory (gt_stored: what the download and upload made of them); a load of anything else in another
+   format, or of part of a block, is not made (logged; none in the tests). */
+static struct { int on, t, t24, x, y, w, h, psm, zero; u32 bp, bw, foreign; u32 *px; } g_load;
+static void g_load_end(void)
+{
+    int i, j, k;
+    if (!g_load.on)
+        return;
+    g_load.on = 0;
+    if (g_load.t >= 0) {
+        gtgt *t = &gt[g_load.t];
+        int x0 = g_load.x, y0 = g_load.y, x1 = g_load.x + g_load.w, y1 = g_load.y + g_load.h;
+        if (x1 > t->w) x1 = t->w;
+        if (y1 > t->h) y1 = t->h;
+        if (x1 > x0 && y1 > y0) {
+            for (j = y0; j < y1; j++)
+                for (k = x0; k < x1; k++)
+                    g_px[(j - y0) * (x1 - x0) + (k - x0)] = gt_pixel(t->psm, g_load.px[(j - y0) * g_load.w + (k - x0)]);
+            gt_write(g_load.t, x0, y0, x1 - x0, y1 - y0, g_px);
+        }
+    }
+    if (g_load.t24 >= 0) {                 /* 24 bits into a 32-bit buffer: its colours, the alpha the memory kept */
+        gtgt *t = &gt[g_load.t24];
+        int x, y;
+        g_flush();
+        gpu->read(g_load.t24, 0, 0, t->w, t->h, g_px);
+        for (y = 0; y < t->h; y++)
+            for (x = 0; x < t->w; x++) {
+                u32 v = gt_stored(t->psm, g_px[y * t->w + x]);
+                if (x >= g_load.x && x < g_load.x + g_load.w && y >= g_load.y && y < g_load.y + g_load.h)
+                    v = (v & 0xff000000u) | (g_load.px[(y - g_load.y) * g_load.w + (x - g_load.x)] & 0xffffff);
+                g_px[y * t->w + x] = gt_pixel(t->psm, v);
+            }
+        gt_write(g_load.t24, 0, 0, t->w, t->h, g_px);
+    }
+    if (!g_load.foreign)
+        return;
+    {
+        static u8 *set;                     /* the blocks the load fills whole */
+        int cw, ch, x, y, whole = 1;
+        if (!set)
+            set = dw2_big_alloc(16384);
+        __builtin_memset(set, 0, 16384);
+        fmt_cell(g_load.psm, &cw, &ch);
+        if (g_load.x % cw || g_load.y % ch || g_load.w % cw || g_load.h % ch)
+            whole = 0;
+        for (y = g_load.y; y < g_load.y + g_load.h; y += ch)
+            for (x = g_load.x; x < g_load.x + g_load.w; x += cw)
+                set[blk_at(g_load.psm, g_load.bp, g_load.bw, (u32)x & 2047, (u32)y & 2047) & 16383] = 1;
+        for (i = 0; i < GT_N; i++) {
+            gtgt *t = &gt[i];
+            if (!(g_load.foreign >> i & 1) || !t->used)
+                continue;
+            if (!g_load.zero || !whole) {   /* the buffer's memory holds something else now: the target is given up */
+                static int told;
+                if (told++ < 8) {
+                    char tl[140];
+                    snprintf(tl, sizeof tl, "block %x format %x at %d,%d %d x %d over target %d (block %x format %x)%s",
+                             g_load.bp, g_load.psm, g_load.x, g_load.y, g_load.w, g_load.h, i, t->bp, t->psm,
+                             g_load.zero ? ", part of a block" : ", not zeros");
+                    dw2_log("gs gpu: a load in another format over a target's picture: the target is given up: ", tl);
+                }
+                t->used = 0;
+                own_rebuild();
+                continue;
+            }
+            g_flush();
+            gpu->read(i, 0, 0, t->w, t->h, g_px);
+            fmt_cell(t->psm, &cw, &ch);
+            for (y = 0; y < t->h; y++)
+                for (x = 0; x < t->w; x++) {
+                    u32 *p = &g_px[y * t->w + x];
+                    *p = set[blk_at(t->psm, t->bp, t->bw, (u32)x, (u32)y) & 16383] ? gt_pixel(t->psm, 0)
+                                                                                    : gt_pixel(t->psm, gt_stored(t->psm, *p));
+                }
+            gt_write(i, 0, 0, t->w, t->h, g_px);
+        }
+    }
+}
+
+static void g_load_begin(u32 m, u32 dbp, u32 dbw, int dpsm, int dx, int dy, int w, int h)
+{
+    int i;
+    g_load_end();                           /* (one whose pixels did not all come) */
+    g_load.t = g_load.t24 = -1;
+    g_load.foreign = 0;
+    for (i = 0; i < GT_N; i++)
+        if ((m >> i & 1) && !gt[i].depth) {
+            if (gt[i].bp == dbp && gt[i].bw == dbw && gt[i].psm == dpsm)
+                g_load.t = i;
+            else if (gt[i].bp == dbp && gt[i].bw == dbw && gt[i].psm == PSMCT32 && dpsm == PSMCT24)
+                g_load.t24 = i;             /* (a 24-bit buffer is a 32-bit target: gt_get) */
+            else
+                g_load.foreign |= 1u << i;
+            gt[i].live = 0;                 /* (not drawn to since: gpu_frame shows it, but takes no frame shot) */
+        }
+    if ((g_load.t < 0 && g_load.t24 < 0 && !g_load.foreign) || w <= 0 || h <= 0)
+        return;
+    if (w * h > 1024 * 1024) {
+        dw2_log("gs gpu: ", "a load into a target larger than a million pixels, not made");
+        return;
+    }
+    if (!g_load.px)
+        g_load.px = dw2_big_alloc(1024 * 1024 * 4);
+    __builtin_memset(g_load.px, 0, (unsigned int)(w * h) * 4u);
+    g_load.on = 1; g_load.zero = 1;
+    g_load.bp = dbp; g_load.bw = dbw; g_load.psm = dpsm;
+    g_load.x = dx; g_load.y = dy; g_load.w = w; g_load.h = h;
+}
+
+/* (xfer_data) pixel k of the load, as the buffer stores it */
+static void g_load_pixel(int k, u32 v)
+{
+    g_load.px[k] = v;
+    if (v)
+        g_load.zero = 0;
+}
+
+/* A piece of a target's picture copied into texture memory (the title's crystals: each face copies the shown
+   frame's rectangle behind it before it is drawn). The target's pixels of the rectangle are read at the GS's
+   resolution, stored as the copy stores them (the frame buffer's format: 5:5:5:1 for 16 bits, the alpha halved for
+   32), and go into the texture table at the copy's place (port/src/texstore.c), as a load would put them there; the
+   faces' texture is the table's. 0: a copy this does not make (none in the tests; logged). */
+void tn_store(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h, const void *texels);
+static int g_picture_copy(u32 sbp, u32 sbw, int spsm, int sx, int sy, u32 dbp, u32 dbw, int dpsm, int dx, int dy,
+                          int w, int h)
+{
+    int i, ti = -1, k;
+    if (!gpu_on)
+        return 0;
+    for (i = 0; i < GT_N; i++)
+        if (gt[i].used && !gt[i].depth && gt[i].bp == sbp && gt[i].bw == sbw && psm_bits(gt[i].psm) == psm_bits(spsm))
+            ti = i;
+    if (ti < 0 || spsm != dpsm || (spsm != PSMCT16 && spsm != PSMCT32) || w <= 0 || h <= 0 || sx < 0 || sy < 0 ||
+        sx + w > gt[ti].w || sy + h > gt[ti].h) {
+        static int told;
+        if (told++ < 8) {
+            char tl[120];
+            snprintf(tl, sizeof tl, "from block %x (format %x, target %d) to %x (format %x), %d x %d", sbp, spsm, ti, dbp, dpsm, w, h);
+            dw2_log("gs gpu: a copy the renderer does not make: ", tl);
+        }
+        return 0;
+    }
+    g_flush();
+    gpu->read(ti, sx, sy, w, h, g_px);
+    g_stats[1]++;
+    for (k = 0; k < w * h; k++) {           /* (in place: a texel's 16 bits are written behind the pixels still read) */
+        u32 p = g_px[k];
+        if (spsm == PSMCT16)
+            ((u16 *)g_px)[k] = (u16)(((p >> 3) & 31) | (((p >> 11) & 31) << 5) | (((p >> 19) & 31) << 10) |
+                                     ((p >> 24) >= 128 ? 0x8000u : 0));
+        else
+            g_px[k] = (p & 0xffffff) | ((((p >> 24) * 128 + 127) / 255) << 24);
+    }
+    tn_store(dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, g_px);
+    return 1;
+}
+
 /* a transfer starts (xfer_start): what it reads must be in GS memory, and what it writes is new there */
 static void gpu_xfer(void)
 {
-    u32 dir = bits(gs.trxdir, 0, 2);
-    u32 sbp = bits(gs.bitbltbuf, 0, 14), sbw = bits(gs.bitbltbuf, 16, 6), dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6);
-    int spsm = (int)bits(gs.bitbltbuf, 24, 6), dpsm = (int)bits(gs.bitbltbuf, 56, 6);
-    int sx = (int)bits(gs.trxpos, 0, 11), sy = (int)bits(gs.trxpos, 16, 11), dx = (int)bits(gs.trxpos, 32, 11), dy = (int)bits(gs.trxpos, 48, 11);
-    int w = (int)bits(gs.trxreg, 0, 12), h = (int)bits(gs.trxreg, 32, 12), i;
+    u32 dir = rs.x.dir;
+    u32 sbp = rs.x.sbp, sbw = rs.x.sbw, dbp = rs.x.dbp, dbw = rs.x.dbw;
+    int spsm = (int)rs.x.spsm, dpsm = (int)rs.x.dpsm;
+    int sx = (int)rs.x.sx, sy = (int)rs.x.sy, dx = (int)rs.x.dx, dy = (int)rs.x.dy;
+    int w = (int)rs.x.w, h = (int)rs.x.h, i;
     u32 m, lo, hi;
     int screen = 0, src = -1;
     if (dir != 0 && dir != 2)
         return;
-    tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, bits(gs.trxreg, 12, 20));   /* (Step 5: a loader's texels into the table) */
+    if (dir == 0)                           /* (Step 5: a loader's texels into the table) */
+        tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, rs.x.tag);
     if (gpu_on && dir == 0 && g_gray_have && dw2_opening_runs && dx == 0 && w == g_gray_w && dpsm == PSMCT32 && dbw == (u32)g_gray_bw) {
         /* CGrayOut::GrayOut loads the picture, two colour steps greyer each time, in two pieces: the first is the
            step. The renderer draws its own copy as much greyer and shows it; the buffer is the one on show. */
         if (dy == 0) {
-            g_gray(1, (u32)(++g_gray_steps * 2), dbp);
+            g_gray(1, (u32)(++g_gray_steps & 255) | (u32)(DW2_PAL ? 3 : 2) << 8, dbp);   /* (GrayOut's GRAY_STEP) */
             note_shown();
             frame_out(-1, 0);
             presented_at = dw2_now_us();
@@ -925,39 +875,23 @@ static void gpu_xfer(void)
         g_xfer_drop = 1;                    /* (the pixels themselves are not needed: 128,000 writes saved) */
         return;
     }
-    if (dir == 2)
+    if (dir == 2) {
         screen = own_mask(spsm, sbp, sbw, sx, sy, w, h) != 0;
+        if (!g_picture_copy(sbp, sbw, spsm, sx, sy, dbp, dbw, dpsm, dx, dy, w, h))
+            tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, rs.x.tag);
+    }
     if (gpu_on && dir == 2) {
-        m = own_mask(spsm, sbp, sbw, sx, sy, w, h) & dirty_mask();
-        for (i = 0; i < GT_N; i++)
-            if (m & (1u << i)) {
-                if (gt[i].bp == sbp && gt[i].bw == sbw && psm_bits(gt[i].psm) == psm_bits(spsm))
-                    gt_download(i, sx, sy, w, h);
-                else
-                    gt_download(i, 0, 0, gt[i].w, gt[i].h);
-            }
         /* A piece of the screen copied into a texture (the title's crystals show the picture behind them through
            each face): GS memory gets it as always, and a texture the host already has gets it from the target
            itself, at the internal resolution. */
         if (dw2_host->version >= 5 && gpu->texture_copy && spsm == dpsm && !own_mask(dpsm, dbp, dbw, dx, dy, w, h))
             for (i = 0; i < GT_N; i++)
                 if (gt[i].used && !gt[i].depth && gt[i].bp == sbp && gt[i].bw == sbw && gt[i].psm == spsm && sx + w <= gt[i].w &&
-                    sy + h <= gt[i].h && !gt[i].stale)
+                    sy + h <= gt[i].h)
                     src = i;
     }
-    if (gpu_on) {
-        m = own_mask(dpsm, dbp, dbw, dx, dy, w, h);
-        for (i = 0; i < GT_N; i++)
-            if ((m & (1u << i)) && !gt[i].depth) {
-                if (gt[i].dirty)
-                    gt_download(i, 0, 0, gt[i].w, gt[i].h);
-                if (gt[i].bp == dbp && gt[i].bw == dbw && psm_bits(gt[i].psm) == psm_bits(dpsm))
-                    gt_stale(i, dx, dy, dx + w, dy + h);
-                else
-                    gt_stale(i, 0, 0, gt[i].w, gt[i].h);
-                gt[i].live = 0;
-            }
-    }
+    if (gpu_on && dir == 0)                 /* an image or a clear loaded where a target's picture is */
+        g_load_begin(own_mask(dpsm, dbp, dbw, dx, dy, w, h), dbp, dbw, dpsm, dx, dy, w, h);
     lo = dbp;
     hi = dbp + area_blocks(dbw, dpsm, (u32)(dy + h));
     for (i = 0; i < GTC_N; i++) {
@@ -970,8 +904,8 @@ static void gpu_xfer(void)
             if (e->used_tick == g_tick)
                 g_over[g_side] = 1;         /* (as for texels written, gtex_get) */
             gpu->texture_copy(e->handle, dx, dy, w, h, src, sx, sy,
-                              (u32)(dpsm == PSMCT32 ? 0 : dpsm == PSMCT24 ? 1 : 2) | bits(gs.texa, 0, 8) << 8 |
-                              bits(gs.texa, 32, 8) << 16 | bits(gs.texa, 15, 1) << 24);
+                              (u32)(dpsm == PSMCT32 ? 0 : dpsm == PSMCT24 ? 1 : 2) | rs.ta0 << 8 |
+                              rs.ta1 << 16 | rs.aem << 24);
             g_stats[4]++;
             e->fromfb = 1;
             e->content = 0;
@@ -1003,13 +937,13 @@ static int disp_rows(void)
     return h <= 0 || h > 512 ? 256 : h;
 }
 
-static void g_state_build(ctx *c, u64 attr)
+static void g_state_build(const rsetup *c, const rprim *attr)
 {
     int fromfb = 0;
     gstate n;
-    u32 fbp = bits(c->frame, 0, 9) * 32, fbw = bits(c->frame, 16, 6), fbmsk = bits(c->frame, 32, 32), test = (u32)c->test;
-    int fpsm = (int)bits(c->frame, 24, 6), need_h = (int)bits(c->scissor, 48, 11) + 1, ti, cap;
-    int ate = (int)(test & 1), atst = (int)bits(test, 1, 3), afail = (int)bits(test, 12, 2);
+    u32 fbp = c->fbp * 32, fbw = c->fbw, fbmsk = c->fbmsk;
+    int fpsm = (int)c->fpsm, need_h = (int)c->sc[3] + 1, ti, cap;
+    int ate = (int)c->ate, atst = (int)c->atst, afail = (int)c->afail;
     gtgt *t;
     __builtin_memset(&n, 0, sizeof n);
     /* a buffer's picture ends where the display's does: the rows after it in the last pages hold textures */
@@ -1017,8 +951,6 @@ static void g_state_build(ctx *c, u64 attr)
     if (need_h > cap) need_h = cap;
     ti = gt_get(fbp, fbw, fpsm == PSMCT24 ? PSMCT32 : fpsm, 0, need_h);     /* (24-bit: the same words, alpha kept) */
     t = &gt[ti];
-    if (t->stale)
-        gt_upload(ti);
     n.target = ti;
     n.ztarget = -1;
     n.texture = -1;
@@ -1035,8 +967,8 @@ static void g_state_build(ctx *c, u64 attr)
         if ((fbmsk & 0xff0000) == 0xff0000) n.wmask &= ~4u;
         if ((fbmsk & 0xff000000u) == 0xff000000u || fpsm == PSMCT24) n.wmask &= ~8u;
     }
-    if (bits(test, 16, 1) && !noz) {
-        int zpsm = 0x30 | (int)bits(c->zbuf, 24, 4), ztst = (int)bits(test, 17, 2);
+    if (c->zte && !noz) {
+        int zpsm = (int)c->zpsm, ztst = (int)c->ztst;
         if (ztst == 0)
             n.skip = 1;
         /* PSMZ32 and PSMZ24 are one buffer: 24-bit depth is the low three bytes of the same words. The opening
@@ -1044,8 +976,8 @@ static void g_state_build(ctx *c, u64 attr)
            nothing had cleared. Both use the 24-bit scale (a 32-bit value beyond it is the largest). */
         if (zpsm == PSMZ24)
             zpsm = PSMZ32;
-        n.ztarget = gt_get(bits(c->zbuf, 0, 9) * 32, fbw, zpsm, 1, t->h);
-        n.depth = (u32)ztst | 4 | (bits(c->zbuf, 32, 1) ? 0 : 8);
+        n.ztarget = gt_get(c->zbp * 32, fbw, zpsm, 1, t->h);
+        n.depth = (u32)ztst | 4 | (c->zmsk ? 0 : 8);
         n.zmax = zpsm == PSMZ32 ? 0xffffffu : 0xffffu;
         n.zscale = zpsm == PSMZ32 ? 1.0f / 16777216.0f : 1.0f / 65536.0f;
     } else {
@@ -1060,43 +992,42 @@ static void g_state_build(ctx *c, u64 attr)
             else { n.wmask &= 7; n.depth &= ~8u; }
         } else {
             n.flags |= DW2_GPU_ATE | (u32)atst << DW2_GPU_ATST_SHIFT;
-            n.aref = (int)bits(test, 4, 8);
+            n.aref = (int)c->aref;
             n.fail = afail;
         }
     }
-    if (bits(attr, 6, 1))
-        n.blend = (u32)(c->alpha & 0xff) | bits(c->alpha, 32, 8) << 8 | 1u << 16;
-    if (bits(attr, 5, 1) && !nofog) {
+    if (attr->abe)
+        n.blend = c->blend | c->fix << 8 | 1u << 16;
+    if (attr->fge && !nofog) {
         n.flags |= DW2_GPU_FGE;
-        n.fogcol = (u32)gs.fogcol & 0xffffff;
+        n.fogcol = rs.fogcol;
     }
-    if (bits(c->fba, 0, 1))
+    if (c->fba)
         n.flags |= DW2_GPU_FBA;
-    n.iip = (int)bits(attr, 3, 1);
-    n.fst = (int)bits(attr, 8, 1);
-    n.tw = 1 << bits(c->tex0, 26, 4);
-    n.th = 1 << bits(c->tex0, 30, 4);
-    if (bits(attr, 4, 1) && !notex) {
+    n.iip = (int)attr->iip;
+    n.fst = (int)attr->fst;
+    n.tw = 1 << bits(c->tex, 26, 4);
+    n.th = 1 << bits(c->tex, 30, 4);
+    if (attr->tme && !notex) {
         gtex *e = gtex_get(c);
         if (e) {
             e->used_tick = g_tick;
             n.texture = e->handle;
             fromfb = e->fromfb;
             n.texkey = e->key ^ (e->chash * 0x9e3779b97f4a7c15ull);
-            n.flags |= DW2_GPU_TME | (n.fst ? DW2_GPU_FST : 0) | bits(c->tex0, 35, 2) << DW2_GPU_TFX_SHIFT |
-                       (bits(c->tex0, 34, 1) ? DW2_GPU_TCC : 0) |
+            n.flags |= DW2_GPU_TME | (n.fst ? DW2_GPU_FST : 0) | c->tfx << DW2_GPU_TFX_SHIFT |
+                       (c->tcc ? DW2_GPU_TCC : 0) |
                        /* a copy of the screen is at the GS's resolution: at a higher one its pixels are smoothed */
-                       (bits(c->tex1, 5, 1) || (e->fromfb && gpu->option(DW2_OPT_SCALE) > 1) ? DW2_GPU_LINEAR : 0) |
-                       bits(c->clamp, 0, 2) << DW2_GPU_WMS_SHIFT | bits(c->clamp, 2, 2) << DW2_GPU_WMT_SHIFT;
-            n.clamp[0] = (int)bits(c->clamp, 4, 10); n.clamp[1] = (int)bits(c->clamp, 14, 10);
-            n.clamp[2] = (int)bits(c->clamp, 24, 10); n.clamp[3] = (int)bits(c->clamp, 34, 10);
+                       (c->linear || (e->fromfb && gpu->option(DW2_OPT_SCALE) > 1) ? DW2_GPU_LINEAR : 0) |
+                       c->wms << DW2_GPU_WMS_SHIFT | c->wmt << DW2_GPU_WMT_SHIFT;
+            n.clamp[0] = (int)c->minu; n.clamp[1] = (int)c->maxu;
+            n.clamp[2] = (int)c->minv; n.clamp[3] = (int)c->maxv;
         }
     }
-    n.sc[0] = (int)bits(c->scissor, 0, 11); n.sc[2] = (int)bits(c->scissor, 16, 11);
-    n.sc[1] = (int)bits(c->scissor, 32, 11); n.sc[3] = (int)bits(c->scissor, 48, 11);
-    n.ofx = (s32)bits(c->xyoffset, 0, 16);
-    n.ofy = (s32)bits(c->xyoffset, 32, 16);
-    fb_half[(fbp >> 5) & 511] = (n.ofy & 15) >= 8;
+    n.sc[0] = (int)c->sc[0]; n.sc[2] = (int)c->sc[1];
+    n.sc[1] = (int)c->sc[2]; n.sc[3] = (int)c->sc[3];
+    n.ofx = c->ofx;
+    n.ofy = c->ofy;
     n.thalf = 0;
     n.hud = g_hud;
     if (g_ymul == 2 && (n.ofy & 15) >= 8) {
@@ -1261,7 +1192,7 @@ static void g_emit(const gstate *st, int type, const graw *q)
         for (k = 0; k < n; k++)
             o[k].x = o[k].x * (w + 2.0f * (float)g_wide) / w - (float)g_wide;
     }
-    dw2_gs_stats[0]++;
+    dw2_draw_stats[0]++;
 }
 
 /* one more vertex of a primitive of `type` in the queue q (the GS's vertex queue): draw what it completes */
@@ -1373,12 +1304,11 @@ static void g_source(u32 addr, u32 qwc)
 
 static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
-    u64 attr = prim_attr();
-    int type = (int)bits(gs.prim, 0, 3), i;
+    int type = (int)rs.prim.type, i;
     graw v;
     if (g_dirty || g_newprim) {
         if (g_dirty)
-            g_state_build(cur_ctx(), attr);
+            g_state_build(cur_setup(), cur_prim());
         g_dirty = 0;
         if (g_newprim)
             g_nv = 0;
@@ -1409,15 +1339,15 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     v.v.x = (float)(x - g_st.ofx) / 16.0f;
     v.v.y = (float)(y - g_st.ofy) / 16.0f;
     v.v.z = (float)(z > g_st.zmax ? g_st.zmax : z) * g_st.zscale;
-    v.v.rgba = (u32)gs.rgbaq;
+    v.v.rgba = rs.rgba;
     if (g_st.fst) {
-        v.v.s = (float)bits(gs.uv, 0, 14) / 16.0f;
-        v.v.t = (float)bits(gs.uv, 16, 14) / 16.0f;
+        v.v.s = (float)rs.u / 16.0f;
+        v.v.t = (float)rs.v / 16.0f;
         v.v.q = 1.0f;
     } else {
-        v.v.s = *(float *)&(u32){ bits(gs.st, 0, 32) } * (float)g_st.tw;
-        v.v.t = *(float *)&(u32){ bits(gs.st, 32, 32) } * (float)g_st.th;
-        v.v.q = gs.q != 0.0f ? gs.q : 1.0f;
+        v.v.s = rs.s * (float)g_st.tw;
+        v.v.t = rs.t * (float)g_st.th;
+        v.v.q = rs.q != 0.0f ? rs.q : 1.0f;
     }
     if (g_st.thalf)
         v.v.t += 0.5f * v.v.q;              /* The texture is a piece of this screen, and the game's V is a line of
@@ -1486,7 +1416,7 @@ static void g_centre(grun *r, const graw *raw)
 /* Pair this tick's runs with the previous tick's, so each vertex can be drawn halfway between its two places.
 
    What a run is, is known from where its data came from. The game's VIF1 list draws nearly everything from blocks
-   it refers to by address (dw2_gs_source): each piece of the stage from its own block, the same in every tick; each
+   it refers to by address (dw2_draw_source): each piece of the stage from its own block, the same in every tick; each
    unit's parts from a block of that unit's own, which the game keeps twice and uses in turn (this tick the one, the
    next tick its twin, usually right beside it), followed by the model's blocks, which units of one kind share. So:
    * a block's name is its address, or for a block with a twin the lower address of the two (twins are learned:
@@ -2165,7 +2095,7 @@ static int g_can_between(int ti, int w, int h)
    result back into the buffer on show. Through GS memory that is the PS2's 640 x 224 again, in a sequence drawn
    at the internal resolution. Here the host keeps the picture as it drew it (texture_copy) and draws it back
    through the same arithmetic in its shader (DW2_GPU_GRAY). No game code is involved: the fetch of a whole
-   frame buffer while the opening runs is the start (gs.c dw2_gs_store_image, gray_take), and each load of the
+   frame buffer while the opening runs is the start (gs.c dw2_draw_store_image, gray_take), and each load of the
    picture's upper part into a buffer after that is a step (gpu_xfer); the loads themselves reach GS memory only. */
 #define GRAY_MARK 0x44573248u
 static int g_gray_h;
@@ -2187,8 +2117,6 @@ static void g_gray(u32 op, u32 level, u32 base)
             dw2_log("gs gpu: the picture to turn grey is not the renderer's: ", tl);
             return;
         }
-        if (gt[ti].stale)
-            gt_upload(ti);
         if (g_gray_tex < 0) {
             __builtin_memset(g_px, 0, 1024u * 256u * 4u);
             g_gray_tex = gpu->texture(-1, 1024, 256, g_px);
@@ -2207,13 +2135,11 @@ static void g_gray(u32 op, u32 level, u32 base)
         int k;
         if (ti < 0)
             ti = gt_get(base, (u32)g_gray_bw, PSMCT32, 0, g_gray_h);
-        if (gt[ti].stale)
-            gt[ti].stale = 0;               /* (all of it is drawn over) */
         __builtin_memset(&bs, 0, sizeof bs);
         bs.target = ti; bs.ztarget = -1; bs.texture = g_gray_tex;
         bs.flags = DW2_GPU_TME | DW2_GPU_FST | 1u << DW2_GPU_TFX_SHIFT | DW2_GPU_TCC | DW2_GPU_GRAY |
                    1u << DW2_GPU_WMS_SHIFT | 1u << DW2_GPU_WMT_SHIFT;
-        bs.aref = (int)(level > 255 ? 255 : level);
+        bs.aref = (int)level;
         bs.wmask = 15;
         bs.sc[0] = 0; bs.sc[1] = 0; bs.sc[2] = gt[ti].w - 1; bs.sc[3] = gt[ti].h - 1;
         bs.tw = 1024; bs.th = 256;
@@ -2241,7 +2167,7 @@ static void g_gray(u32 op, u32 level, u32 base)
 
 /* ---------------------------------------------------------------- frames */
 
-unsigned int dw2_gs_show_us[2];            /* how long the host took to show the last two pictures (DW2_OPENINGLOG) */
+unsigned int dw2_draw_show_us[2];            /* how long the host took to show the last two pictures (DW2_OPENINGLOG) */
 
 /* the pictures of the tick before that are due (now: no more waiting; of those left only the last is shown, the
    tick's own) */
@@ -2249,7 +2175,7 @@ static void gpu_pending(int now)
 {
     while (g_pend_at < g_npend && (now || dw2_now_us() >= g_pend[g_pend_at].due)) {
         int k = g_pend_at++;
-        if (!dw2_gs_present_hold && (!now || k == g_npend - 1))
+        if (!dw2_draw_present_hold && (!now || k == g_npend - 1))
             gpu->show(g_pend[k].id, g_pend[k].x, g_pend[k].y, g_pend[k].w, g_pend[k].h);
     }
 }
@@ -2314,7 +2240,7 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
     extern unsigned int dw2_times[8];
     static int on = -1;
     static long long last;
-    extern unsigned int dw2_sync_last[6], r_send_last[2], dw2_gs_show_us[2];
+    extern unsigned int dw2_sync_last[6], r_send_last[2], dw2_draw_show_us[2];
     static unsigned int lv, lg, pv, pg, pw, lines, hist[16], seen;
     opening_steps[drawn != 0]++;
     if (on < 0)
@@ -2325,7 +2251,7 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
             char line[200];
             snprintf(line, sizeof line, "step %u: VIF1 began %u us before the wait and took %u, the wait %u (for the transfer %u), all %u; the last pictures took %u and %u us to show",
                      opening_steps[0] + opening_steps[1], dw2_sync_last[0], dw2_sync_last[1], dw2_sync_last[2], dw2_sync_last[5], dw2_sync_last[3],
-                     dw2_gs_show_us[0], dw2_gs_show_us[1]);
+                     dw2_draw_show_us[0], dw2_draw_show_us[1]);
             dw2_log("opening: caught up ", line);
         }
 
@@ -2344,7 +2270,6 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
         last = now; lv = dw2_times[0]; lg = dw2_times[2];
     }
 }
-volatile int dw2_gs_soft_only;
 volatile int dw2_opening_runs;             /* (vu.c: the battle's native VU1 routines are off meanwhile) */
 void dw2_pc_opening(int on)
 {
@@ -2356,8 +2281,7 @@ void dw2_pc_opening(int on)
         unsigned int dw2_heap_span(int on, int report);
         dw2_heap_span(on, getenv("DW2_HEAPSPAN") != 0);
     }
-    dw2_gs_soft_only = 0;                   /* (DW2_OPENING_SOFT went with the software GS) */
-    dw2_log(on ? (dw2_gs_soft_only ? "the attract opening starts (DW2_OPENING_SOFT: the software GS draws it)" : "the attract opening starts")
+    dw2_log(on ? "the attract opening starts"
                : "the attract opening has ended", 0);
     {   /* how it went: the opening is made for one step a vertical blank (its music lasts as long as its steps) */
         extern unsigned int dw2_sync_stats[4], dw2_times[8];
@@ -2378,37 +2302,15 @@ void dw2_pc_opening(int on)
     }
 }
 
+/* the GPU renderer always draws (the software one is gone): set on at the first picture, if the host's setting
+   said otherwise */
 static void gpu_mode(void)
 {
-    int want, i;
-    if (!gpu)
+    if (!gpu || gpu_on)
         return;
-    want = 1;                               /* (the GPU renderer always: the software one is gone, native plan step 6) */
-    if (want == gpu_on)
-        return;
-    if (!want) {                            /* the software GS goes on from GS memory */
-        g_flush();
-        gpu_pending(1);
-        for (i = 0; i < GT_N; i++)
-            if (gt[i].used && !gt[i].depth && gt[i].dirty)
-                gt_download(i, 0, 0, gt[i].w, gt[i].h);
-        gpu_on = 0;
-        tc_gen++;
-        dw2_log("gs: the software renderer draws", 0);
-    } else {                                /* GS memory is the picture so far */
-        gs_sync();
-        for (i = 0; i < GT_N; i++)
-            if (gt[i].used && !gt[i].depth) {
-                gt[i].dirty = 0;
-                gt[i].live = 0;
-                gt_stale(i, 0, 0, gt[i].w, gt[i].h);
-            }
-        for (i = 0; i < GTC_N; i++)
-            gtc[i].valid = 0;
-        g_dirty = g_newprim = 1;
-        gpu_on = 1;
-        dw2_log("gs: the GPU renderer draws", 0);
-    }
+    g_dirty = g_newprim = 1;
+    gpu_on = 1;
+    dw2_log("gs: the GPU renderer draws", 0);
 }
 
 /* A frame is finished (done_fbp: the buffer the drawing left, or -1: whatever the display shows). Shows it from
@@ -2448,7 +2350,7 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
             tread = 1;
         }
         if (nticks) {
-            unsigned int t = dw2_gs_clock;
+            unsigned int t = dw2_draw_clock;
             if (next >= nticks || t < ticks[next])
                 return;
             n = ticks[next++];
@@ -2527,8 +2429,6 @@ static int gpu_frame(int done_fbp)
             ti = i;
     if (ti >= 0 && gt[ti].live) {
         gtgt *t = &gt[ti];
-        if (t->stale)
-            gt_upload(ti);
         if (dbx + w > t->w) w = t->w - dbx;
         if (dby + h > t->h) h = t->h - dby;
         fps = gpu->option(DW2_OPT_FPS);
@@ -2559,16 +2459,26 @@ static int gpu_frame(int done_fbp)
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
             long long t0 = dw2_now_us();
             gpu->show(ti, dbx, dby, w, h);
-            dw2_gs_show_us[1] = dw2_gs_show_us[0];
-            dw2_gs_show_us[0] = (unsigned int)(dw2_now_us() - t0);
+            dw2_draw_show_us[1] = dw2_draw_show_us[0];
+            dw2_draw_show_us[0] = (unsigned int)(dw2_now_us() - t0);
         } else {
             gpu->flush();
         }
         shown = 1;
-    } else {
+    } else {                                /* nothing drawn since what was loaded there: shown, no frame shot */
         gpu_pending(1);
-        if (ti >= 0 && gt[ti].dirty)
-            gt_download(ti, 0, 0, gt[ti].w, gt[ti].h);
+        if (ti >= 0) {
+            if (dbx + w > gt[ti].w) w = gt[ti].w - dbx;
+            if (dby + h > gt[ti].h) h = gt[ti].h - dby;
+            if (!dw2_draw_present_hold)
+                gpu->show(ti, dbx, dby, w, h);
+            gt[ti].dirty = 0;               /* (as when its picture went back to the GS's memory for the display) */
+        } else if (!dw2_draw_present_hold && dw2_host->present) {   /* no picture there: black */
+            static u8 *black;
+            if (!black)
+                black = dw2_big_alloc(640 * 1024 * 3);
+            dw2_host->present(black, w, h * (field ? 2 : 1));
+        }
     }
     if (done_fbp >= 0)
         gpu_tick_end(shown);
@@ -2587,12 +2497,11 @@ static int gpu_frame(int done_fbp)
     }
     {   /* the textures' sources (Step 5): a line every 1800 frames */
         static unsigned int n;
-        if (tn_mode() && ++n % 1800 == 0) {
+        if (++n % 1800 == 0) {
             char tl[400], t2[200];
             tn_report(t2, sizeof t2);
-            snprintf(tl, sizeof tl, "decodes from the table %u (with texels under another format's load %u), from the GS model: target pictures %u, "
-                     "palettes or formats not in the table %u; checked texels %u (%u differ), palettes %u (%u differ); %s",
-                     tn_stats[0], tn_stats[2], tn_stats[1], tn_stats[3], tn_stats[4], tn_stats[5], tn_stats[6], tn_stats[7], t2);
+            snprintf(tl, sizeof tl, "decodes from the table %u (with texels under another format's load %u), lying where no load "
+                     "wrote %u, palettes or formats not in the table %u; %s", tn_stats[0], tn_stats[2], tn_stats[1], tn_stats[3], t2);
             dw2_log("textures: ", tl);
         }
     }
@@ -2603,14 +2512,69 @@ static int gpu_frame(int done_fbp)
     return shown;
 }
 
-/* GS memory must hold the display's picture (a frame dump) */
-static void gpu_cpu_view(void)
+/* the display's picture (the buffer done_fbp, or the one the display registers name) as RGB, 3 bytes a pixel, at
+   the GS's resolution (a frame dump, DW2_FRAMES); 0 when no target is that buffer */
+static int g_frame_rgb(int done_fbp, u8 *rgb, int *wp, int *hp)
 {
-    int i;
+    u64 pmode = DW2_REG64(0x12000000u);
+    int circuit = (pmode & 2) ? 2 : 1, w, h, i, ti = -1, k;
+    u64 fb = DW2_REG64(0x12000000u + (circuit == 2 ? 0x90 : 0x70)), disp = DW2_REG64(0x12000000u + (circuit == 2 ? 0xa0 : 0x80));
+    u32 fbp = (done_fbp >= 0 ? (u32)done_fbp : bits(fb, 0, 9)) * 32, fbw = bits(fb, 9, 6);
+    int dbx = (int)bits(fb, 32, 11), dby = (int)bits(fb, 43, 11);
+    w = (int)(bits(disp, 32, 12) + 1) / ((int)bits(disp, 23, 4) + 1);
+    h = (int)(bits(disp, 44, 11) + 1) / ((int)bits(disp, 27, 2) + 1);
+    if ((DW2_REG64(0x12000020u) & 3) == 3) h /= 2;
+    if (w > 640) w = 640;
+    if (h > 512) h = 512;
+    if (w <= 0 || h <= 0) { w = 640; h = 448; }
+    for (i = 0; i < GT_N; i++)
+        if (gt[i].used && !gt[i].depth && gt[i].bp == fbp && gt[i].bw == fbw)
+            ti = i;
+    if (ti < 0)
+        return 0;
+    if (dbx + w > gt[ti].w) w = gt[ti].w - dbx;
+    if (dby + h > gt[ti].h) h = gt[ti].h - dby;
+    if (w <= 0 || h <= 0)
+        return 0;
+    g_flush();
+    gpu->read(ti, dbx, dby, w, h, g_px);
+    for (k = 0; k < w * h; k++) {
+        rgb[k * 3] = (u8)g_px[k];
+        rgb[k * 3 + 1] = (u8)(g_px[k] >> 8);
+        rgb[k * 3 + 2] = (u8)(g_px[k] >> 16);
+    }
+    *wp = w;
+    *hp = h;
+    return 1;
+}
+
+/* A rectangle of a buffer as the GS's memory would hand it to the game (sceGsExecStoreImage: the opening's
+   picture that turns grey): the pixels of the target that is that buffer, as the buffer stores them, 4 bytes a
+   pixel for 32 bits, 3 for 24, 2 for 16 (0 where no target is). Every target's picture counts as handed back
+   then (dirty 0), as the read-back of them all into the GS's memory did. */
+static void g_store(u32 bp, u32 bw, u32 psm, int x0, int y0, int w, int h, u8 *dst)
+{
+    int i, ti = -1, x, y, bytes = psm == PSMCT24 ? 3 : (psm == PSMCT16 || psm == PSMCT16S) ? 2 : 4;
     g_flush();
     for (i = 0; i < GT_N; i++)
-        if (gt[i].used && !gt[i].depth && gt[i].dirty)
-            gt_download(i, 0, 0, gt[i].w, gt[i].h);
+        if (gt[i].used && !gt[i].depth && gt[i].bp == bp && gt[i].bw == bw && psm_bits(gt[i].psm) == psm_bits((int)psm))
+            ti = i;
+    __builtin_memset(dst, 0, (unsigned int)(w * h * bytes));
+    if (ti >= 0 && w > 0 && h > 0 && w * h <= 1024 * 1024) {
+        int cw = x0 + w > gt[ti].w ? gt[ti].w - x0 : w, ch = y0 + h > gt[ti].h ? gt[ti].h - y0 : h;
+        if (cw > 0 && ch > 0) {
+            gpu->read(ti, x0, y0, cw, ch, g_px);
+            g_stats[1]++;
+            for (y = 0; y < ch; y++)
+                for (x = 0; x < cw; x++) {
+                    u32 v = gt_stored(gt[ti].psm, g_px[y * cw + x]), k;
+                    for (k = 0; k < (u32)bytes; k++)
+                        dst[(y * w + x) * bytes + (int)k] = (u8)(v >> (8 * k));
+                }
+        }
+    }
+    for (i = 0; i < GT_N; i++)
+        gt[i].dirty = 0;
 }
 
 static void gpu_start(void)

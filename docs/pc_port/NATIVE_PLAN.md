@@ -89,6 +89,35 @@ Lanes (2026-12-02, morning):
   the translator, the GS memory, dw2_gpu_api and the game's library names left.
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
   C++ scenes' engines left (proposal in its brief).
+- **native-hw2**: handed back (branch `native-hw2`, below): the translator on named state (gs.c's GIF parser and
+  register model gone), no GS memory, the grey-out by the game's arithmetic; the display set-up, dw2_gpu_api and
+  the game's library calls left.
+
+**native-hw2 (2026-12-02): Step 6's end, second part: the drawing state by name, no GS register or GS memory.**
+Branch `native-hw2` from e4fa5b2e (baselines of it recorded in `~/dw2-baselines/main/e4fa5b2e/{us_free,us_soak,
+opening}`). render.c reads a drawing-state word that is no part of a material into named fields (`r_state`,
+groups R_ST_*: target, depth buffer, scissor, origin, texture alpha, fog colour, a transfer's set-up ...), and the
+GS thread's queue carries only renderer commands; gs.c keeps the drawing state as named fields and the GPU
+translator draws from them: `reg_write`, the GS register struct and `gif_qwords` (the GIF parser) are gone, and so
+are the raw GIF fallbacks (none taken in the tests). The GS model's memory is gone: the crystals' copy of the shown
+frame goes into the texture table (`tn_store`, stored 5:5:5:1 as the readback did), a load into a buffer's place
+goes into its target (`g_load`: its own format as its pixels; zeros in another format clear the blocks they fill;
+anything else gives the target up), a new target starts black, textures and palettes come only from the table, the
+opening's StoreImage and the frame dumps read the targets; what stays is the game's buffer arithmetic (`blk_of`:
+which block a pixel lies in, to know which targets a load or a texture crosses). The grey-out follows the game's
+loop in the shader (its own commit, 405875bb, picture differences listed there: only the grey steps). Removed
+diagnostics: DW2_GSLOG, DW2_GSCENSUS (census_run.sh), DW2_TEXPROV, DW2_VRAMDUMP, DW2_TEXSURVEY, DW2_TEXNATIVE. The
+port's dw2_gs_* names are dw2_draw_*. Tested (US, Linux, lockstep): after each step Free Mode 30 of 30, the soak 30
+of 30 and the opening 55 of 55 frames identical against the baselines of the step before; the digest every tick
+equal until the GS memory went, which shrank the port's data and moved the game's static data by -4160 bytes
+(dumps of tick 3000: 510 words differ, every one by -4160, the pointer words the first part found); lane
+baselines after it: `~/dw2-baselines/native-hw2/91efbdaa`. Left (the brief's State): the display set-up (PMODE/DISPFB
+still read at 0x12000000; it moves with the game's sceGs* calls), dw2_gpu_api as the renderer interface, and the
+game's library calls: 59 symbols of the exit test's patterns remain, all the game's (from 76). Hand-back tests
+(f118c4b2): US Free Mode 30 of 30 frames identical against e4fa5b2e; EU, FR, DE, JP Free Mode 30 of 30 against
+builds of e4fa5b2e (digest: the same static data move, EU dump of tick 3000: 510 words, all by -4160); the Windows
+host builds (not run: Defender); performance on the guest no worse within the spread for the game's threads
+(process +2.4%, the software rasterizer).
 
 **native-hw (2026-12-02): Step 6's end, first part: the frame's command lists; dmac.c, VU1 and the VIF gone.**
 Branch `native-hw` from 1607a527 (tag `last-packet-renderer`). Each packet the game builds a frame in

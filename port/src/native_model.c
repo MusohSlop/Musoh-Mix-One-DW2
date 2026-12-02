@@ -36,7 +36,7 @@ void dw2_log(const char *a, const char *b);
 void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
 void r_list_mark(const void *at, unsigned int imm);
 int snprintf(char *out, unsigned int size, const char *format, ...);
-void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
+void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 void sceVif1PkCnt(void *pk, unsigned int flag);
 void sceVif1PkAddCode(void *pk, unsigned int code);
 void *sceVif1PkTerminate(void *pk);
@@ -486,7 +486,7 @@ static void weapon_mark(int s, int i)
     w = &wjobs[s][i];
     if (!w->refs) {                             /* the weapons' TEX0 (draw_weapon's DIRECT): a GIF tag and TEX0_2 */
         u32 *t = (u32 *)w->tex;
-        dw2_gs_native(t, 2, (u32)t, 32);
+        dw2_draw_native(t, 2, (u32)t, 32);
         return;
     }
     if (unit_ok && w->count <= 64 && w->bone + 3 < MAX_BONES * 4) {
@@ -513,7 +513,7 @@ static void weapon_mark(int s, int i)
         }
         used = 0;
         for (r = 0; r < w->count; r++) {
-            dw2_gs_native(out + used * 4, ends[r] - used, (u32)w->refs[r].data, w->refs[r].qwc * 16);
+            dw2_draw_native(out + used * 4, ends[r] - used, (u32)w->refs[r].data, w->refs[r].qwc * 16);
             used = ends[r];
         }
         return;
@@ -655,9 +655,9 @@ static void native_mark(unsigned int imm)
     stats[0]++;
     unit_ok = 1;
     unit_drawn = jb->unit;
-    dw2_gs_native(jb->unit + 4, 3, (u32)jb->unit, 64);        /* qw 1-3: TEX0 and ALPHA, as DIRECT 3 gave them */
+    dw2_draw_native(jb->unit + 4, 3, (u32)jb->unit, 64);        /* qw 1-3: TEX0 and ALPHA, as DIRECT 3 gave them */
     for (r = 0; r < h->ref_count; r++) {
-        dw2_gs_native(out + at * 4, ends[r] - at, (u32)h->refs[r].data, h->refs[r].qwc * 16);
+        dw2_draw_native(out + at * 4, ends[r] - at, (u32)h->refs[r].data, h->refs[r].qwc * 16);
         at = ends[r];
     }
     if (stats[0] % 100000 == 1) {

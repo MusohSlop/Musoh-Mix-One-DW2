@@ -263,13 +263,6 @@ static void tn_taint(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h)
 }
 
 int tn_mode(void);
-/* (gs_gpu.h) a render target's picture was read back into GS memory there (gt_download): its blocks are a
-   picture's, the GS model's, until loads fill them again */
-void tn_picture(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h)
-{
-    if (tn_mode())
-        tn_taint(bp, bw, psm, x0, y0, w, h);
-}
 
 /* ---------------------------------------------------------------- loads on their way
 
@@ -300,15 +293,8 @@ static u64 hash_bytes(const u8 *s, u32 n, u64 seed)
     return h | 1;
 }
 
-static int on = -1;                            /* DW2_TEXNATIVE: 0 off, 1 on (the default), 2 check */
-int tn_mode(void)
-{
-    if (on < 0) {
-        const char *e = getenv("DW2_TEXNATIVE");
-        on = !e ? 1 : e[0] == 'c' ? 2 : e[0] != '0';
-    }
-    return on;
-}
+/* (the table is always on: DW2_TEXNATIVE went with the GS model's memory, Step 6) */
+int tn_mode(void) { return 1; }
 
 static void announce(int base, int width, int format, int x, int y, int w, int h, const void *texels)
 {
@@ -440,6 +426,18 @@ void tn_xfer(u32 dir, u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h, 
     }
 }
 
+/* (gs_gpu.h) a picture's pixels a copy puts into texture memory (the crystals: a piece of the shown frame), as the
+   copy stores them in its format: into the table as a load would write them */
+void tn_store(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h, const void *texels)
+{
+    int p = plane_of(psm);
+    if (!tn_mode() || p < 0 || !w || !h)
+        return;
+    tn_write(bp, bw, p, x0, y0, w, h, (const u8 *)texels, hash_bytes((const u8 *)texels, w * h * bpp[p] / 8,
+                                                                    (u64)psm << 32 | bw));
+    stats[6]++;
+}
+
 /* texel `in` of block blk read in format p: 1 with *v when the table holds it (the block is p's, or never written:
    0, or being filled by p's loads and this texel written by them since: a palette's tile in a block that held
    another format), else 0 */
@@ -473,8 +471,6 @@ int tn_texels(u32 psm, u32 tbp, u32 tbw, u32 x0, u32 y0, u32 w, u32 h, u32 *out,
             if (owner[blk] == (u8)(1 + p))
                 *out = tx_get(p, blk, in);
             else if (!readable(p, blk, in, out)) {
-                if (pic[blk])
-                    return -2;                  /* (a picture was copied there: the GS model's) */
                 n++;
                 if (sub)
                     sub[y * w + x] = 1;
@@ -515,7 +511,7 @@ int tn_palette(u64 t0, u32 *clut, int *is16)
         }
         blk = (cbp + block_of(p, 1, x, y, &in)) & (NBLK - 1);
         if (!readable(p, blk, in, &clut[slot]))
-            return pic[blk] ? -2 : 0;      /* (-2: a picture was copied there) */
+            return 0;
     }
     *is16 = cpsm != 0;
     return 1;
@@ -540,6 +536,6 @@ u32 tn_written(void) { return written; }
 void tn_report(char *line, unsigned int size)
 {
     snprintf(line, size, "%u loads written (%u matched by place, the rest by their transfer), %u transfers without a load, %u loads dropped, "
-             "%u blocks the GS model's, %u loads already in place", stats[0], stats[1], stats[4], stats[2], stats[3], stats[5]);
+             "%u blocks the GS model's, %u loads already in place, %u pictures copied in", stats[0], stats[1], stats[4], stats[2], stats[3], stats[5], stats[6]);
 }
 
