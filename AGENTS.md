@@ -62,3 +62,8 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
 - 2026-12-02: for the run of lane native-vu1, `port/src/native_stage.c`, `port/src/native_model.c`,
   `port/include/dw2_native.h` and the game units of its brief belong to that lane; main keeps gs.c, gs_gpu.h, render.c,
   render_pk.c, dmac.c, vu.c and dw2_render.h (Step 5).
+- 2026-12-02: lane native-vu1 has handed back (merged at 3cc9422c). For the runs of lanes native-scenes and
+  native-textures: native-scenes owns `native_stage.c`, `native_model.c`, `port/include/dw2_native.h` and the C++ scene
+  and model units of its brief; native-textures owns `render.c`, `port/include/dw2_render.h`, `gs_gpu.h`,
+  `texstore.c` and the texture loaders and TEX0 users of its brief. Main keeps `gs.c`, `dmac.c`, `vu.c`, `render_pk.c`
+  and `platform.c`, integrates both, and does the frame's command list once both are in.
