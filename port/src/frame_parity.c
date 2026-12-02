@@ -8,7 +8,7 @@ typedef union __attribute__((aligned(16))) { float v[4]; } Vector;
 typedef struct { float v[4][4]; } Matrix;
 typedef struct { unsigned char prefix[128]; Matrix *matrix[2]; unsigned char tail[8]; } Part;
 typedef struct { float endpoint[2][3]; float extra[2]; } Hit;
-void sceVu0ApplyMatrix(float *, float (*)[4], float *);
+void dw2m_ApplyMatrix(float *, float (*)[4], float *);
 int chk_column_plane(Vector *, Vector *, float, float);
 
 int dw2_frame_parity;
@@ -23,13 +23,13 @@ int check_hit_part(Part *part, Hit *hit, Vector *position, float height)
         return 0;
     frame = *(volatile int *)&dw2_frame_parity;
     point.v[0] = hit->endpoint[0][0]; point.v[1] = hit->endpoint[0][1]; point.v[2] = hit->endpoint[0][2]; point.v[3] = 1.0f;
-    sceVu0ApplyMatrix(plane[0].v, part->matrix[frame ^ 1]->v, point.v);
+    dw2m_ApplyMatrix(plane[0].v, part->matrix[frame ^ 1]->v, point.v);
     __builtin_memcpy(&plane[4], &plane[0], 16);
-    sceVu0ApplyMatrix(plane[1].v, part->matrix[*(volatile int *)&dw2_frame_parity]->v, point.v);
+    dw2m_ApplyMatrix(plane[1].v, part->matrix[*(volatile int *)&dw2_frame_parity]->v, point.v);
     frame = *(volatile int *)&dw2_frame_parity;
     point.v[0] = hit->endpoint[1][0]; point.v[1] = hit->endpoint[1][1]; point.v[2] = hit->endpoint[1][2];
-    sceVu0ApplyMatrix(plane[2].v, part->matrix[frame ^ 1]->v, point.v);
-    sceVu0ApplyMatrix(plane[3].v, part->matrix[*(volatile int *)&dw2_frame_parity]->v, point.v);
+    dw2m_ApplyMatrix(plane[2].v, part->matrix[frame ^ 1]->v, point.v);
+    dw2m_ApplyMatrix(plane[3].v, part->matrix[*(volatile int *)&dw2_frame_parity]->v, point.v);
     __builtin_memcpy(&point, position, 16);
     point.v[1] -= height;
     return chk_column_plane(plane, &point, height, 50.0f);

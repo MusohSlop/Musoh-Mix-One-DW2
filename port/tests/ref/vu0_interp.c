@@ -1,9 +1,6 @@
-/* port/src/vu.c: the vector units in micro mode and their VIF front ends (PC build only).
-
-   The interpreter runs VU0 (4 KB of program and data memory) for the resident program VU0_MPG_Start that game
-   code starts with VCALLMS, until it is C (native plan Step 7). VU1 and its VIF are gone (Step 6): every VU1
-   program is C (native_stage.c, native_model.c). VU0 shares its registers and data memory with the macro-mode state in
-   dw2_vu0.h (dw2_vu0), as the hardware does.
+/* port/tests/ref/vu0_interp.c: the VU0 interpreter the PC port ran the resident VU0 program on until native plan
+   Step 7.2 (port/src/vu.c at 8ffe73f5, its VU0 part), kept as the reference that port/tests/vu0_equal.c holds
+   port/src/native_vu0.c against. Test-only: not part of the PC build.
 
    Execution is per instruction pair: the upper (FMAC) and lower instruction both read the registers as they were
    before the pair, then both write. Arithmetic uses the VU rules of dw2_vu0.h (denormals read as zero, results
@@ -11,12 +8,7 @@
    dependency, so programs see the same values). Q (DIV/SQRT/RSQRT) and P (EFU) are updated after their
    latency, counted in pairs, because pipelined programs read the previous result while the next is computed;
    WAITQ/WAITP and a new DIV wait for the pending one. MAC and status flags arrive four pairs after their
-   instruction (flags_note); clip flags are updated at once (no program reads them sooner than four pairs).
-
-   VIF: NOP, STCYCL, OFFSET, BASE, ITOP, STMOD, MSKPATH3, MARK, FLUSH*, MSCAL/MSCALF/MSCNT (run the program
-   now), STMASK, STROW, STCOL, MPG, DIRECT/DIRECTHL (to the GIF), and UNPACK in every format with sign/zero
-   extension, STMOD offset/difference, the write mask, the CL/WL skipping and filling writes, and the TOPS
-   double buffer. */
+   instruction (flags_note); clip flags are updated at once (no program reads them sooner than four pairs). */
 /* SSE through the compiler's vector types (the port is compiled without the system headers) */
 typedef float __m128 __attribute__((vector_size(16), may_alias));
 typedef int __m128i __attribute__((vector_size(16), may_alias));
@@ -53,19 +45,12 @@ typedef int s32;
 void dw2_log(const char *a, const char *b);
 char *getenv(const char *name);
 int atoi(const char *s);
-unsigned int dw2_vblanks(void);
 float sqrtf(float);
 float sinf(float);
 double sin(double);
 double cos(double);
 double atan2(double, double);
 int snprintf(char *out, unsigned int size, const char *format, ...);
-int backtrace(void **frames, int size);
-void backtrace_symbols_fd(void *const *frames, int size, int fd);
-static void vu0_report_caller(void);
-void *dw2_big_alloc(unsigned int size);
-long long dw2_now_us(void);
-extern unsigned int dw2_times[8];
 float atanf(float);
 float expf(float);
 
@@ -98,33 +83,6 @@ typedef struct vu {
 static u8 vu0_micro[4096];
 static vu VU0;
 
-
-/* DW2_TRACE containing "vu": uploads and program starts, as "unit what address count" */
-static void trace(const char *what, int unit, u32 a, u32 n)
-{
-    static int on = -1;
-    static const char hx[] = "0123456789abcdef";
-    char line[64];
-    int k = 0, d;
-    if (on < 0) {
-        const char *t = getenv("DW2_TRACE");
-        on = 0;
-        for (; t && *t; t++)
-            if (t[0] == 'v' && t[1] == 'u')
-                on = t[2] == '1' ? 2 : 1;          /* "vu1": VU1 only */
-    }
-    if (!on || (on == 2 && unit != 1))
-        return;
-    line[k++] = (char)('0' + unit);
-    line[k++] = ' ';
-    while (*what) line[k++] = *what++;
-    line[k++] = ' ';
-    for (d = 12; d >= 0; d -= 4) line[k++] = hx[(a >> d) & 15];
-    line[k++] = ' ';
-    for (d = 12; d >= 0; d -= 4) line[k++] = hx[(n >> d) & 15];
-    line[k] = 0;
-    dw2_log("vu: ", line);
-}
 
 #define VI16(r) ((r) ? (v->vi[r] & 0xffffu) : 0u)
 
@@ -901,7 +859,6 @@ static void vu_run(vu *v, u32 start)
     flags_sync(v);
     if (guard >= 500000) {
         static int reports;
-        trace("did-not-end", v->unit, start, 0);
         if (reports++ < 20) {
             char line[40];
             static const char hx[] = "0123456789abcdef";
@@ -913,8 +870,6 @@ static void vu_run(vu *v, u32 start)
             for (d = 12; d >= 0; d -= 4) line[k++] = hx[(v->pc >> d) & 15];
             line[k] = 0;
             dw2_log("vu: program did not end (unit, start, pc): ", line);
-            if (v->unit == 0)
-                vu0_report_caller();
         }
     }
 }
@@ -964,162 +919,12 @@ static void vu0_init(void)
     VU0.unit = 0;
 }
 
-/* DW2_VU0TEST=1: at the first VCALLMS, run the resident routines on known inputs and print the results beside
-   libm's (the registers are restored afterwards). */
-static void vu0_selftest(void)
+/* the resident program from `address`, on dw2_vu0 (MXCSR the caller's: the test runs with the game's) */
+void dw2_vu0_callms(unsigned int address)
 {
-    static const float angs[] = { 0.0f, 0.1f, 0.5f, 1.0f, 1.5f, 1.6f, 2.0f, 3.0f, 3.2f, 4.0f, 4.8f, 5.0f, 6.2f,
-                                  6.3f, 7.0f, 10.0f, 100.0f, -0.1f, -0.5f, -1.0f, -1.6f, -2.0f, -3.0f, -3.2f,
-                                  -4.0f, -4.8f, -5.0f, -6.3f, -7.0f, -10.0f, -100.0f };
-    static const float yx[][2] = { { 0, 1 }, { 1, 1 }, { 1, 0 }, { 1, -1 }, { 0, -1 }, { -1, -1 }, { -1, 0 },
-                                   { -1, 1 }, { 0.5f, 2 }, { 2, 0.5f }, { -300, 4 }, { 4, -300 }, { 0, 0 },
-                                   { 1e-3f, 1e3f }, { 1e3f, 1e-3f } };
-    static dw2_vu0_state save;
-    char line[256];
-    unsigned int i, j, e;
-    save = dw2_vu0;
-    for (i = 21; i < 32; i++) {
-        snprintf(line, sizeof line, "vf%u = %g %g %g %g", i, (double)dw2_vu0.vf[i].f[0], (double)dw2_vu0.vf[i].f[1],
-                 (double)dw2_vu0.vf[i].f[2], (double)dw2_vu0.vf[i].f[3]);
-        dw2_log("vu0 test: ", line);
-    }
-    for (i = 0; i < sizeof angs / sizeof angs[0]; i++) {
-        float a = angs[i], sn, cs, s2, c2;
-        dw2_vu0.vf[1].f[0] = a; vu_run(&VU0, 0x00); sn = dw2_vu0.vf[1].f[0];
-        dw2_vu0.vf[1].f[0] = a; vu_run(&VU0, 0x10); cs = dw2_vu0.vf[1].f[0];
-        dw2_vu0.vf[1].f[0] = a; vu_run(&VU0, 0x20); s2 = dw2_vu0.vf[1].f[0]; c2 = dw2_vu0.vf[2].f[0];
-        snprintf(line, sizeof line, "a=%g sin %g (%g) cos %g (%g) sincos %g %g%s", (double)a, (double)sn, sin(a),
-                 (double)cs, cos(a), (double)s2, (double)c2,
-                 (sn - sin(a) > 0.01 || sn - sin(a) < -0.01 || cs - cos(a) > 0.01 || cs - cos(a) < -0.01 ||
-                  s2 - sin(a) > 0.01 || s2 - sin(a) < -0.01 || c2 - cos(a) > 0.01 || c2 - cos(a) < -0.01)
-                 ? "  WRONG" : "");
-        dw2_log("vu0 test: ", line);
-    }
-    for (i = 0; i < sizeof yx / sizeof yx[0]; i++) {
-        float r;
-        dw2_vu0.vf[1].f[0] = yx[i][0]; dw2_vu0.vf[2].f[0] = yx[i][1];
-        vu_run(&VU0, 0x30); r = dw2_vu0.vf[1].f[0];
-        snprintf(line, sizeof line, "atan2(%g, %g) = %g (%g)%s", (double)yx[i][0], (double)yx[i][1], (double)r,
-                 atan2(yx[i][0], yx[i][1]),
-                 (r - atan2(yx[i][0], yx[i][1]) > 0.01 || r - atan2(yx[i][0], yx[i][1]) < -0.01) ? "  WRONG" : "");
-        dw2_log("vu0 test: ", line);
-    }
-    for (e = 0x40; e <= 0x80; e += 0x10) {
-        for (j = 0; j < 4; j++)
-            for (i = 0; i < 4; i++)
-                dw2_vu0.vf[16 + j].f[i] = i == j ? 1.0f : 0.0f;
-        dw2_vu0.vf[1].f[0] = 0.3f; dw2_vu0.vf[1].f[1] = -0.5f; dw2_vu0.vf[1].f[2] = 2.0f; dw2_vu0.vf[1].f[3] = 0.0f;
-        dw2_vu0.vf[2].f[0] = 10.0f; dw2_vu0.vf[2].f[1] = 20.0f; dw2_vu0.vf[2].f[2] = 30.0f; dw2_vu0.vf[2].f[3] = 1.0f;
-        vu_run(&VU0, e);
-        for (j = 0; j < 4; j++) {
-            snprintf(line, sizeof line, "entry %02x row %u: %g %g %g %g", e, j, (double)dw2_vu0.vf[16 + j].f[0],
-                     (double)dw2_vu0.vf[16 + j].f[1], (double)dw2_vu0.vf[16 + j].f[2], (double)dw2_vu0.vf[16 + j].f[3]);
-            dw2_log("vu0 test: ", line);
-        }
-    }
-    dw2_vu0 = save;
-}
-
-static dw2_qword vu0_in1, vu0_in2;
-static unsigned int vu0_entry;
-
-/* a VU0 routine that did not end: its inputs and who called it */
-static void vu0_report_caller(void)
-{
-    void *frames[24];
-    char line[160];
-    int n = backtrace(frames, 24);
-    snprintf(line, sizeof line, "entry %02x vf1 %08x %08x %08x %08x vf2 %08x %08x %08x %08x", vu0_entry,
-             vu0_in1.u[0], vu0_in1.u[1], vu0_in1.u[2], vu0_in1.u[3], vu0_in2.u[0], vu0_in2.u[1], vu0_in2.u[2],
-             vu0_in2.u[3]);
-    dw2_log("vu0: ", line);
-    backtrace_symbols_fd(frames, n, 2);
-}
-
-/* The x87 register stack must be empty wherever game code calls out (it computes in SSE; the x87 unit only
-   carries float return values). A function that returns a float to a caller that declared it void or int
-   leaves one register in use per call; after eight, every float return overflows the stack and reads back as
-   the default NaN (0xffc00000). DW2_X87=1 reports each change of the depth seen at a VCALLMS, with the caller. */
-static int x87_depth(void)
-{
-    struct { unsigned int cw, sw, tw, a, b, c, d; } env;
-    int n = 0, k;
-    __asm__ volatile("fnstenv %0\n\tfldenv %0" : "+m"(env));
-    for (k = 0; k < 8; k++)
-        if (((env.tw >> (2 * k)) & 3) != 3)
-            n++;
-    return n;
-}
-
-static void x87_watch(void)
-{
-    static int on = -1, last, said;
-    int d;
-    if (on < 0)
-        on = getenv("DW2_X87") != 0;
-    if (!on || said > 40)
-        return;
-    d = x87_depth();
-    if (d != last) {
-        void *frames[24];
-        char line[64];
-        int n = backtrace(frames, 24);
-        snprintf(line, sizeof line, "%d (was %d), blank %u", d, last, dw2_vblanks());
-        dw2_log("x87: registers in use at a VCALLMS: ", line);
-        backtrace_symbols_fd(frames, n, 2);
-        last = d;
-        said++;
-    }
-}
-
-/* the interpreter's run of the resident program from `address` (MXCSR already the VU's) */
-static void vu0_interpret(unsigned int address)
-{
+    vu0_init();
     VU0.qwait = VU0.pwait = 0;
     vu_run(&VU0, address);      /* the macros pass vcallms's operand as written: a byte address */
     commit_q(&VU0);
     commit_p(&VU0);
 }
-
-void dw2_vu0_callms(unsigned int address)
-{
-    static int tested;
-    vu0_init();
-    x87_watch();
-    if (!tested) {
-        tested = 1;
-        if (getenv("DW2_VU0TEST"))
-            vu0_selftest();
-    }
-    vu0_in1 = dw2_vu0.vf[1];
-    vu0_in2 = dw2_vu0.vf[2];
-    vu0_entry = address;
-    {   /* a NaN/Inf pattern handed to a resident routine: report the first few (the routine never ends on one) */
-        static int said;
-        if (said < 6 && address <= 0x80 && (((vu0_in1.u[0] & 0x7f800000u) == 0x7f800000u) ||
-                                            (address >= 0x40 && address <= 0x50 &&
-                                             (((vu0_in1.u[1] & 0x7f800000u) == 0x7f800000u) ||
-                                              ((vu0_in1.u[2] & 0x7f800000u) == 0x7f800000u))))) {
-            char line[40];
-            said++;
-            snprintf(line, sizeof line, "blank %u", dw2_vblanks());
-            dw2_log("vu0: NaN input, ", line);
-            vu0_report_caller();
-        }
-    }
-    trace("callms", 0, address, 0);
-    {   /* The routine makes the VU's results itself, in every lane, used or not: the float survey's
-           exceptions (DW2_FPESITES) stay masked while it runs. */
-        u32 saved, masked;
-        int dw2_native_vu0_call(unsigned int address, void (*interpret)(unsigned int));   /* native_vu0.c */
-        __asm__ volatile("stmxcsr %0" : "=m"(saved));
-        masked = (saved | 0x1f80u) & ~0x3fu;
-        __asm__ volatile("ldmxcsr %0" : : "m"(masked));
-        VU0.qwait = VU0.pwait = 0;     /* (a macro-mode divide still under way is dropped, as before) */
-        if (!dw2_native_vu0_call(address, vu0_interpret))
-            vu0_interpret(address);
-        saved &= ~0x3fu;
-        __asm__ volatile("ldmxcsr %0" : : "m"(saved));
-    }
-}
-

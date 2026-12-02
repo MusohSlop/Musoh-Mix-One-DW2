@@ -1,7 +1,8 @@
 #include "platform.h"
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-/* PC: the same VU0 sequence on port/include/dw2_vu0.h (lqc2 vf10/vf11 at +32, two VCLIPs, CLIP read). */
-#include "dw2_vu0.h"
+/* PC: the clip flags of the two nodes' positions (offset 32) against their own w, as the VU0 block's two VCLIPs
+   (port/include/ee_macros_native.h, dw2n_clip_check; its 12 bits, the CLIP register's older tests not kept). */
+#include "ee_macros.h"
 namespace CS {
 struct SNode;
 int ClipCheck(SNode *a, SNode *b);
@@ -9,11 +10,7 @@ int ClipCheck(SNode *a, SNode *b);
 
 int CS::ClipCheck(SNode *a, SNode *b)
 {
-    dw2_vf_load(10, (char *)a + 32);
-    dw2_vf_load(11, (char *)b + 32);
-    dw2_vu_clipw(10, 10);
-    dw2_vu_clipw(11, 11);
-    return (int)dw2_cfc2(18);
+    return dw2n_clip_check(a, b);
 }
 #else /* PS2 */
 /* CS::ClipCheck(CS::SNode *, CS::SNode *): CLIP flags of the two nodes' positions (offset 32).

@@ -2,9 +2,8 @@
 #define DW2_EE_MACROS_H
 #include "platform.h"
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-/* PC build: the primitives in plain C where nothing reads the VU0 state they leave (port/include/
-   ee_macros_native.h), the others replayed in C on the VU0/EE state of port/include/dw2_vu0.h, generated from
-   this file by tools/pc_port/ee_macros_pc.py (ee_macros_native.h includes it). */
+/* PC build: every primitive in plain C on locals, the resident VU0 program's routines as C functions, and what one
+   primitive passes to another by name (port/include/ee_macros_native.h; native plan Step 7). No VU0 state. */
 #include "ee_macros_native.h"
 #else /* PS2 */
 /*
