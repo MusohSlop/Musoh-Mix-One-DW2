@@ -33,6 +33,24 @@ extern void sceVif1PkRef(void *packet, void *addr, int size, int opt1, int opt2,
 
 struct BriFramePackets {char packets[2][BRI_MODE_GLYPHS][144];};
 struct BriHeaderPackets {char pad[0x3cc0 - BRI_SHIFT + BRI_BASE];char frame[2][256];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the menu panel (BriPacket, Bri_init) as the renderer's draws, in the order of its words
+   (port/include/dw2_draw2d.h; docs/pc_port/native/layouts/briefing.md): 14 sprites, 18 bar sprites, 9 Gouraud quads,
+   the 2 selection arrows, the BRI_EVENTS event frames, each group under its own tag. */
+#include "dw2_setprim_rec.h"
+static void bri_record(void *pk, const char *p)
+{
+    const d2_u64 *w = (const d2_u64 *)p + 2;
+    int k;
+    d2_open(p, BRI_PACKET_QWC);
+    d2_tag(0, 0); w += 2; for (k = 0; k < 14; k++, w += 8) d2s_sprite_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 18; k++, w += 8) d2s_sprite_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 9; k++, w += 10) d2s_gour_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 2; k++, w += 10) d2s_gour_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < BRI_EVENTS; k++, w += 10) d2s_gour_words(w); d2_tag_end();
+    d2_close(pk);
+}
+#endif
 void Bri_draw(void)
 {
     int i, j;
@@ -70,6 +88,15 @@ void Bri_draw(void)
         }
         draw_briefing_object(&brbuf->object[i], brbuf->kind[i], &brbuf->orientation[i], brbuf->stage_env, alpha);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2s_ref_env(packet, (char *)brbuf + 0x20a0 + BRI_BASE + SPR_FRAME * 144, 7);
+    d2s_ref_line5(packet, (char *)brbuf + (0x3cc0 - BRI_SHIFT + BRI_BASE) + SPR_FRAME * 256);
+    d2s_ref_line5(packet, ((struct BriHeaderPackets*)brbuf)->frame[SPR_FRAME]+128);
+    bri_record(packet, (char *)brbuf + 0x21c0 + BRI_BASE + SPR_FRAME * (BRI_PACKET_QWC * 16));
+    p = (char *)(SPR_FRAME * sizeof(((struct BriFramePackets*)0)->packets[0]) + (unsigned int)brbuf);
+    for (j = 0; j < BRI_MODE_GLYPHS; j++, p += 144)
+        d2s_ref_glyph(packet, p);
+#else
     sceVif1PkRef(packet, (char *)brbuf + 0x20a0 + BRI_BASE + SPR_FRAME * 144, 9, 0, 0, 0);
     sceVif1PkRef(packet, (char *)brbuf + (0x3cc0 - BRI_SHIFT + BRI_BASE) + SPR_FRAME * 256, 8, 0, 0, 0);
     sceVif1PkRef(packet, ((struct BriHeaderPackets*)brbuf)->frame[SPR_FRAME]+128, 8, 0, 0, 0);
@@ -77,4 +104,5 @@ void Bri_draw(void)
     p = (char *)(SPR_FRAME * sizeof(((struct BriFramePackets*)0)->packets[0]) + (unsigned int)brbuf);
     for (j = 0; j < BRI_MODE_GLYPHS; j++, p += 144)
         sceVif1PkRef(packet, p, 9, 0, 0, 0);
+#endif
 }
