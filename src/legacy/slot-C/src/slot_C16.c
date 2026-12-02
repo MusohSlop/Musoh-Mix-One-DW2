@@ -41,7 +41,12 @@ extern void KPutsStandard(void);
 extern void KWindowSize(int,int);
 extern void KWindowPos(int,int);
 extern void KWindowSetCentering(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void KWindowMojiSize(unsigned int,unsigned int);   /* as defined */
+#define KWindowMojiSize(a) (KWindowMojiSize)(a,0)   /* the second as the port passed it */
+#else
 extern void KWindowMojiSize(int);
+#endif
 extern void KPuts(const char*);
 extern const char *cote_msg[9];
 void OptionEditMessagePutSub(int slot, int message, int x, int y)

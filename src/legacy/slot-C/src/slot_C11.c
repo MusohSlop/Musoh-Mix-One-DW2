@@ -11,10 +11,15 @@ typedef struct {
 
 void kSndWrapSetMasterVolume(int volume)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void dw2_snd_master_volume(int volume);
+    dw2_snd_master_volume(volume);    /* PC: the master volume itself, not libsd register writes (port/src/audio.c) */
+#else
     volume &= 0x7fff;
     sound_batch[7] = volume;
     sound_batch[5] = volume;
     kesSndSdProcBatch(1,sound_batch,4);
+#endif
 }
 void ItemResultSET_STATUS(int type,ItemStatus *actor)
 {

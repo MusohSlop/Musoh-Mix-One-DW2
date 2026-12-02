@@ -22,7 +22,11 @@ extern UnitName unit_data_table[256];
 extern char *chara_name[256];
 extern unsigned int strlen(const char*);
 #if DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void KPutsReStart(int);   /* as defined */
+#else
 extern void KPutsReStart(void);
+#endif
 #else
 extern void KPutsReStart(int);
 #endif
@@ -56,7 +60,11 @@ void MKNJ_InitTex(void)
             tex->code = 0;
         }
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    KPutsReStart(0);   /* PC: as the port passed it (the EE left $a0 as it was) */
+#else
     KPutsReStart();
+#endif
 #else
     for (i = 0, tex = MKNJ_Tex; i < 256; i++, tex++) {
         tex->width = strlen(chara_name[i]) >> 1;

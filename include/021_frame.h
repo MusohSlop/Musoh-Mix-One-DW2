@@ -151,7 +151,12 @@ extern int CheckOfViewEmergency(void);
 extern void revise_angle(Frame *frame);
 /* Callers load $f12 (blend) before a0 (normal_action) and pass the motion without extension. */
 extern void set_motion(float blend, int motion, Frame *frame);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_interpolate_motion(MotionSet *set, RideInfo *ride, int, int, float);
+#define set_interpolate_motion(s, r, f, l, flag, t) (set_interpolate_motion)(s, r, f, l, t)   /* (the definition takes no flag) */
+#else
 extern void set_interpolate_motion(MotionSet *set, RideInfo *ride, int, int, int, float);
+#endif
 extern void check_move(Frame *frame);
 extern float fmodf(float, float);
 extern float get_height2(float *pos, float *normal, void **ground, int mode);

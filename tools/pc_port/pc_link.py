@@ -27,9 +27,8 @@ PC_FP = ['-msse2', '-mfpmath=sse']
 # emulated RAM, above the heap: port/src/ps2mem.c heap_hi, port/src/cdvd.c)
 VU_SECTIONS = (0x00320000, 0x003d0000)   # .vutext and .vudata lie in 0x3294f0..0x3cf600 in all five regions
 VU_RELOCATE = 0x01f50000                  # so they end below 0x02000000; the game stack is in the gap between them
-# Frame pointers and no sibling calls: an ABI shim reads the calling function's own arguments from its frame
-# where the EE code forwards argument registers without naming them (abi_shims.forward_map), and backtraces
-# walk through game code.
+# Frame pointers and no sibling calls: backtraces walk through game code. (Until 2026-12-01 an ABI shim also read
+# the calling function's own arguments from its frame; the shims are gone, native plan 10.3.)
 # -fkeep-static-functions: a ledger function whose source writes it `static` and calls it from no other function
 # of the file (045_msnd's LoadBankData) is still the function other units call; it is made global in stage 2.
 PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections',
@@ -471,15 +470,15 @@ def stage2(built, a, out):
     print('stage 2:', dict(stats), ' aliases:', len(canon.aliases))
 
 
-# ---------------------------------------------------------------- stage 2b: argument shims
-
-# Functions port/src defines again with a wider return than the game unit's definition (port/src/passthrough.c):
-# the game's definition returns its callee's 64-bit result through an `int`, which on the EE is still the whole
-# register. Their callers must reach the port's definition directly, not through a shim that narrows the return.
-PORT_RETURNS = {'init_model_texture': 'i8u'}
+# ---------------------------------------------------------------- stage 2b: the calls' prototypes
 
 def abi_stage(built, a, out):
-    """Shim the calls whose declaration disagrees with the definition on i386 (tools/pc_port/abi_shims.py)."""
+    """Check that every call's declaration agrees with the definition on i386 (tools/pc_port/abi_shims.py).
+
+    Until 2026-12-01 a call whose declaration disagreed was sent through a generated shim with the caller's
+    prototype, and port/src/passthrough.c held four functions that forwarded their caller's registers. The
+    declarations are now corrected in the sources under the PC guard (native plan, Step 10.3), so a disagreement
+    stops the link: abi_report.json lists it, and its declaration is to be corrected the same way."""
     code = [b for b in built if b['object'] and b['group'] != 'data']
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         sigs = list(ex.map(lambda b: abi_shims.object_sigs(b['object']), code))
@@ -488,33 +487,20 @@ def abi_stage(built, a, out):
         ren = b.get('ren', {})
         for n, sig in d.items():
             defs[ren.get(n, n)][repr(sig)] += 1
-    shims, report, kinds_count = {}, [], collections.Counter()
+    report, kinds_count = [], collections.Counter()
     classes = set()
     unproto = []        # (unit, name in the source, final name, parameters of the definition): unprototyped calls
-    # functions that other units declare with more parameters than their definition takes: they may forward
-    # those arguments to a callee in the EE's registers (abi_shims.forward_map)
-    over = {}
     for b, (d, c) in zip(code, sigs):
         ren = b.get('ren', {})
-        for n, csig in c.items():
-            final = ren.get(n, n)
-            if final in defs and csig[3]:
-                dsig = eval(defs[final].most_common(1)[0][0])
-                if len(csig[1]) > len(dsig[1]) and len(csig[1]) > len(over.get(final, (0, ()))[1]):
-                    over[final] = csig
-    for b, (d, c) in zip(code, sigs):
-        ren = b.get('ren', {})
-        redirect = {}
         for n, csig in c.items():
             final = ren.get(n, n)
             if final not in defs:
                 continue
             dsig = eval(defs[final].most_common(1)[0][0])
-            if final in PORT_RETURNS:
-                dsig = (PORT_RETURNS[final],) + tuple(dsig[1:])
             if not csig[3]:
                 if any(p[0] in 'fs' or p in ('i8s', 'i8u') for p in dsig[1]):
-                    report.append(dict(kind=['unprototyped'], callee=final, unit=b['unit'], definition=dsig, caller=csig))
+                    report.append(dict(kind=['unprototyped'], callee=final, unit=b['unit'], definition=dsig,
+                                       caller=csig))
                     kinds_count['unprototyped'] += 1
                 if dsig[1] and not dsig[2]:
                     unproto.append((b, n, final, len(dsig[1])))
@@ -525,24 +511,15 @@ def abi_stage(built, a, out):
             for k in kinds:
                 kinds_count[k] += 1
             report.append(dict(kind=sorted(kinds), callee=final, unit=b['unit'], definition=dsig, caller=csig))
-            if 'struct' in kinds:
-                continue
-            forward = {}
-            if 'missing' in kinds:
-                maps = [m for m in (abi_shims.forward_map(dsig, csig, over.get(f))
-                                    for f in abi_shims.calling_functions(b['object'], final)) if m]
-                if maps and all(m == maps[0] for m in maps):
-                    forward = maps[0]
-                    report[-1]['forwarded'] = {str(k): v for k, v in forward.items()}
-            name = abi_shims.shim_name(final, csig, forward)
-            if name not in shims:
-                shims[name] = abi_shims.shim_code(final, dsig, csig, name, forward)
-                classes |= set(dsig[1]) | set(csig[1]) | {dsig[0], csig[0]}
-            redirect[final] = name
-        if redirect:
-            objcopy(b['object'], redirect)
-    text = ['/* GENERATED by tools/pc_port/pc_link.py (abi_shims.py): calls whose declaration disagrees with the',
-            '   definition on i386. Each shim has the caller\'s prototype and converts as the EE registers would. */']
+    (out / 'abi_report.json').write_text(json.dumps(report, indent=1) + '\n')
+    if report:
+        raise RuntimeError('%d calls whose declaration disagrees with the definition on i386 (%s; %s): correct '
+                           'the declaration under the PC guard (native plan, 10.3)\n  ' % (
+                               len(report), dict(kinds_count), out / 'abi_report.json') +
+                           '\n  '.join('%s calls %s: %s' % (r['unit'].split('@')[0], r['callee'], ','.join(r['kind']))
+                                       for r in report[:40]))
+    print('stage 2b: every call agrees with its definition on i386 (abi_report.json is empty)')
+    text = ['/* GENERATED by tools/pc_port/pc_link.py (abi_shims.py): the narrow returns below. */']
     # Unprototyped calls with too few arguments (abi_shims.py, the module text): none may reach the link.
     sources = {}
     def source_of(obj):
@@ -584,7 +561,7 @@ def abi_stage(built, a, out):
         if len(owners[final]) != 1:
             continue
         b, (ret, params, variadic, proto) = owners[final][0]
-        if ret not in ('i1s', 'i1u', 'i2s', 'i2u') or final in PORT_RETURNS:
+        if ret not in ('i1s', 'i1u', 'i2s', 'i2u'):
             continue
         if variadic or any(q[0] == 's' for q in params):
             skipped['variadic or a struct by value'] += 1
@@ -609,19 +586,15 @@ def abi_stage(built, a, out):
     print('stage 2b: %d functions with a narrow return are extended for every caller%s'
           % (len(narrow) // 3, (' (not: %s)' % dict(skipped)) if skipped else ''))
     text += abi_shims.struct_decls(classes)
-    for name in sorted(shims):
-        text += shims[name]
     text += ['/* narrow returns, extended as the EE does it (pc_link.py, abi_stage) */'] + narrow
     (out / 'abi_shims.c').write_text('\n'.join(text) + '\n')
-    (out / 'abi_report.json').write_text(json.dumps(report, indent=1) + '\n')
     so = out / 'abi_shims.o'
     r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w', '-fno-omit-frame-pointer'] + PC_FP +
                        ['-c', str(out / 'abi_shims.c'), '-o', str(so)],
                        capture_output=True, text=True)
     if r.returncode:
-        raise RuntimeError('shim compile failed: ' + r.stderr[-800:])
+        raise RuntimeError('narrow-return wrappers: compile failed: ' + r.stderr[-800:])
     built.append(dict(unit='abi_shims', group='abi', object=str(so), error=None))
-    print('stage 2b: %d shims for %d call pairs; %s' % (len(shims), len(report), dict(kinds_count)))
 
 
 # ---------------------------------------------------------------- stage 3: runtime, stubs, link

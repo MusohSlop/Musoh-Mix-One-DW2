@@ -27,7 +27,12 @@ typedef struct Sheet {
 extern Vector *_pfPos[2];
 extern u64 FIRE1_TEX, SMOKE1_TEX;
 extern Sheet *getList(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_sheet_obj(Sheet *, const Vector *, u64, unsigned short, float, float);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void set_sheet_obj(Sheet *, const Vector *, float, float, u64, unsigned short);
+#endif
 extern void _ControlSheetFire(Sheet *, int);
 extern void _ControlEffectFireSmoke(Sheet *, int);
 

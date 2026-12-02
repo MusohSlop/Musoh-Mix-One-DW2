@@ -7,7 +7,12 @@ typedef struct {Vertex vertex[4];char tail[48];} Strip;
 typedef struct Sheet {char prefix[64];Strip strip[2];char pad[80];float rotation[3];char pad2[56];unsigned short enabled;char pad3[6];unsigned short mode;char pad4[6];unsigned short frame,start,end,width,x,height,limit;char pad5[78];void(*update)(struct Sheet*);} Sheet;
 extern u64 FIRE1_TEX;
 extern Sheet *getList(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_sheet_obj(Sheet*,Vector*,u64,unsigned short,float,float),_ControlSheetFireBlow(Sheet*);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void set_sheet_obj(Sheet*,Vector*,float,float,u64,unsigned short),_ControlSheetFireBlow(Sheet*);
+#endif
 static inline void SetVertexColor(Vertex *vertex,unsigned int rgba){vertex->q=1.0f;vertex->rgba=rgba;}
 static inline void SetStripColor(Sheet *sheet,int k,unsigned int rgba){
  Vertex *vertex=&sheet->strip[0].vertex[k];

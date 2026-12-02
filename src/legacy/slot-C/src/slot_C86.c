@@ -33,7 +33,12 @@ static __inline__ void SeOn(unsigned int channel,unsigned int id,unsigned char v
 }
 
 extern int rand(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int CalcVolPan(unsigned char *,unsigned char *,float *,unsigned int,int,float,float);   /* as defined (sdk-assisted C363) */
+#define CalcVolPan(a,b,v,p,pos,ch,id) (CalcVolPan)(v,p,pos,ch,id,a,b)
+#else
 extern int CalcVolPan(float,float,unsigned char *,unsigned char *,float *,unsigned int,int);
+#endif
 void msSeOn3D(unsigned int channel,unsigned int id,unsigned char pitch,float *position)
 {
  unsigned char volume,pan;

@@ -14,7 +14,12 @@ extern unsigned char *ocp;
 extern void KPutsStandard(void);
 extern void KWindowPos(int,int);
 extern int bInViewVolume(void *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *SetDispModelWeapon(void *,int,int);   /* as defined */
+#define SetDispModelWeapon(m, a, b) (SetDispModelWeapon)(m, (unsigned char)(a), (unsigned char)(b))   /* the caller passes bytes */
+#else
 extern void SetDispModelWeapon(void *,unsigned char,unsigned char);
+#endif
 extern unsigned int uSndBatchCnt;
 extern unsigned char uSndBatchBuf[];
 extern int kesSndGetRemoteStatus(void);

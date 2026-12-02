@@ -63,7 +63,12 @@ extern "C" void SetMotion__13CBaseModelObjP11CMotionData(Actor206 *, MotionData2
 extern "C" void CreateLocus__6CLocusiiP13CBaseModelObjii(Locus206 *, int, int, Actor206 *, int, int);
 extern "C" void g_SetBlurPCRTC__Fi(int);
 extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(Effect2D206 *, unsigned char, unsigned char, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void SetStageVisible__2SRb(int);   /* as defined */
+#define SetStageVisible__2SRb(b) (SetStageVisible__2SRb)((bool)(b))   /* the caller passes a bool */
+#else
 extern "C" void SetStageVisible__2SRb(bool);
+#endif
 extern "C" void SetSize__7CSpriteff(Sprite206 *, float, float);
 extern "C" void SetPosition__7CSpriteff(Sprite206 *, float, float);
 extern "C" void Activate__9CClothObjb(Cloth206 *, bool);

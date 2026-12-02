@@ -151,10 +151,30 @@ extern int fragBoxNum;
 extern int fragPotNum;
 extern MobjVector fragBoxAc[], fragBoxOffset[], fragBoxRot[];
 extern MobjVector fragPotAc[], fragPotOffset[], fragPotRot[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int CheckFragBoxTable(int);   /* as defined */
+#define CheckFragBoxTable(i) (CheckFragBoxTable)((unsigned char)(i))   /* the callers pass a byte */
+#else
 extern int CheckFragBoxTable(unsigned char);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void SetFragBoxTable(int);   /* as defined */
+#define SetFragBoxTable(i) (SetFragBoxTable)((unsigned char)(i))
+#else
 extern void SetFragBoxTable(unsigned char);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int CheckFragPotTable(int);   /* as defined */
+#define CheckFragPotTable(i) (CheckFragPotTable)((unsigned char)(i))
+#else
 extern int CheckFragPotTable(unsigned char);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void SetFragPotTable(int);   /* as defined */
+#define SetFragPotTable(i) (SetFragPotTable)((unsigned char)(i))
+#else
 extern void SetFragPotTable(unsigned char);
+#endif
 extern void SetTableState(int, int);
 extern void *memset(void *, int, unsigned int);
 

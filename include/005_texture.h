@@ -23,6 +23,10 @@ extern void sceGifPkTerminate(void *packet);
 
 
 extern u64 LoadClut0(void *data, int is8, int, int n);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern u64 LoadClut0ToAdr(void *data, unsigned int is8, short, u64 n, long long, u64 *adr);   /* as defined */
+#else
 extern u64 LoadClut0ToAdr(void *data, int is8, int, int n, int, int adr);
+#endif
 
 #endif

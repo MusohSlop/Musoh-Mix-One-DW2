@@ -19,7 +19,12 @@ extern int fptosi(float) __attribute__((const));
 extern int rand(void);
 #if DW2_REGION >= DW2_REGION_EU
 /* Europe: the float argument is set up first at this call site (as in 048_event); the EE uses separate argument banks. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_next_motion(int,Horse*,float);
+#define set_next_motion(f,n,h) (set_next_motion)(n,h,f)   /* PC: the definition takes the float last */
+#else
 extern void set_next_motion(float,int,Horse*);
+#endif
 #else
 extern void set_next_motion(int,Horse*,float);
 #endif

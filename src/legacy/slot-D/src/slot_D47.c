@@ -3,7 +3,12 @@ void farscene_scroll(void){FsOfsx+=0.0625f;if(FsOfsx>1024.0f)FsOfsx-=1024.0f;}
 extern unsigned char _byStgEfctSEID;
 struct Sheet47 {unsigned char pad[0x1fe];unsigned short count;};
 extern struct Sheet47 *_psSheetObj;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void msSeOnIdEnv(int,int,int,int,int),msSeModifyIdEnv(int,unsigned char,unsigned char,unsigned int);
+#define msSeModifyIdEnv(a,b,c,d) (msSeModifyIdEnv)(a,b,c,(unsigned char)(d))   /* PC: as defined; the caller passes a byte */
+#else
 extern void msSeOnIdEnv(int,int,int,int,int),msSeModifyIdEnv(int,unsigned char,int,unsigned char);
+#endif
 void _UpDateWindEnv(void){if(_byStgEfctSEID==255){_byStgEfctSEID=0;msSeOnIdEnv(0,0,127,64,0);}else msSeModifyIdEnv(0,_psSheetObj->count*127/300,64,_byStgEfctSEID);}
 struct SS47 {unsigned char pad[0xc6];short x0,y0,x1,y1;unsigned char tail[82];};
 extern struct SS47 ss_init_data;

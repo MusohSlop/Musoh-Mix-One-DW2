@@ -27,8 +27,18 @@ extern int fptosi(float);
 extern int rand(void);
 extern void msSeOn3D(int, int, unsigned char, float *);
 /* EE uses independent integer/FP argument banks; scale precedes blue and size. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void effect_smoke(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+#define effect_smoke(p, a, b, s, c, d) (effect_smoke)(p, a, b, c, d, s)   /* (the definition takes the scale last) */
+#else
 extern void effect_smoke(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void effect_sibuki(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+#define effect_sibuki(p, a, b, s, c, d) (effect_sibuki)(p, a, b, c, d, s)   /* (the definition takes the scale last) */
+#else
 extern void effect_sibuki(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
+#endif
 
 void set_motion_effect_horse(HorseInfo *h)
 {

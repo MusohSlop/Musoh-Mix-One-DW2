@@ -93,7 +93,12 @@ extern void InitUnitEvent(void), g_InitEventData(void), g_ClearEventData(void *)
 extern void g_SetEventStgEfctStat(int), g_EventSetBaseDynamic(int,float *,float *);
 extern void sceVu0TransMatrix(VuMatrix,VuMatrix,VuVector);
 extern void dismount_horse(void *), init_motion_table(void *,int), change_motion_type(void *,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_motion(float,int,void *), set_next_motion(int,void *,float);   /* as defined: set_next_motion takes the float last */
+#define set_next_motion(f, m, w) (set_next_motion)(m, w, f)
+#else
 extern void set_motion(float,int,void *), set_next_motion(float,int,void *);
+#endif
 extern int RideHorse(void *,void *);
 extern void GetOriginalWeaponID(int,int *,int *), g_EventRunArc(void *), g_EventRotateUnit(unsigned int,float), g_EventArrowAim(unsigned short,float,float);
 extern void g_SetEventSpecial(void *,void *,float), g_SetEventSuper(int,int,int,int,int,int,int);

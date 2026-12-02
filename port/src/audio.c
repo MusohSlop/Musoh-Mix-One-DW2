@@ -300,7 +300,8 @@ static void mix_bgm(int *out, int frames)
    only as a name (kesSndHSynLoad binds a port to the HD and the BD by those names). A load whose bytes fall inside
    the bytes of a block already kept goes into it; any other is a block of its own and replaces the blocks it
    overlaps (their bytes were written over on the PS2). Blocks live outside the emulated RAM window (dw2_big_alloc) and are reused in place. */
-typedef struct { unsigned int name, len, cap; unsigned char *data; } snd_block;
+typedef struct { unsigned int name, len, cap; unsigned char *data; unsigned int gen; } snd_block;
+static unsigned int block_gen;          /* (gen: bumped whenever a load writes a block: its decoded samples are old) */
 #define SND_BLOCKS 48
 static snd_block hd_blocks[SND_BLOCKS], bd_blocks[SND_BLOCKS];
 void *dw2_big_alloc(unsigned int size);
@@ -334,7 +335,7 @@ static unsigned char *block_load(snd_block *t, unsigned int name, unsigned int n
     int k, d, any = 0;
     for (k = 0; k < SND_BLOCKS; k++)            /* inside a block kept (a part of it loaded again) */
         if (t[k].len && name >= t[k].name && name - t[k].name + n <= t[k].len)
-            return t[k].data + (name - t[k].name);
+            return t[k].gen = ++block_gen, t[k].data + (name - t[k].name);
     for (k = 0; k < SND_BLOCKS; k++)            /* the union of the blocks it overlaps */
         if (t[k].len && name < t[k].name + t[k].len && t[k].name < name + n) {
             if (t[k].name < lo) lo = t[k].name;
@@ -353,6 +354,7 @@ static unsigned char *block_load(snd_block *t, unsigned int name, unsigned int n
     }
     t[d].name = lo;
     t[d].len = hi - lo;
+    t[d].gen = ++block_gen;
     return t[d].data + (name - lo);
 }
 
@@ -382,14 +384,11 @@ __attribute__((constructor(121))) static void ports_full(void)
 #define VOICES 48
 typedef struct {
     int active, port, tag, note, released;
-    int last;                             /* the block being played is the sample's last: nothing after it */
     int rr, rexp;                         /* the envelope's release: its rate (0 to 31) and whether exponential */
     unsigned int rwait;
-    const snd_block *bd, *loop_bd;        /* the BD the current block is in, and the one the loop point is in */
-    unsigned int addr, loop_addr, pos;    /* the current ADPCM block's byte offset in it; 16.16 position in it */
+    const struct snd_pcm *s;              /* the sample, decoded (pcm_sample) */
+    unsigned int pos, frac;               /* the place in it: s->p[pos] and the fraction (16 bits) after it */
     unsigned int step;                    /* 16.16 samples per output sample */
-    adpcm st;
-    short pcm[28 + 1];
     int gain_l, gain_r, vol, pan;         /* gain in 1/4096 */
     int level, kvol, vel;                 /* the bank's level in 1/4096; the channel or tag volume and the velocity */
     int fade;                             /* the envelope after key off: 0x7fff down to 0 */
@@ -398,6 +397,130 @@ typedef struct {
 } snd_voice;
 static snd_voice voices[VOICES];
 static unsigned int voice_age;
+
+/* The samples as 16-bit PCM (native plan, Step 8). A sample is decoded once, the first time a note plays it, by
+   the same walk through its ADPCM blocks the SPU makes: the loop-start flag sets the loop point, the end flag ends
+   the sample or (with the repeat flag) goes back to the loop point with the decoder's history as it is, and a
+   sample whose bytes run past the end of its BD goes on into the BD loaded next to it. p[0] is 0 and p[i] the
+   i-th sample (the voice plays between p[pos] and p[pos + 1]); n samples are kept. A looping sample is decoded
+   pass after pass until a pass starts with the history and loop point of an earlier one: from there on it
+   repeats, and a voice past n goes back by `period`. A sample stays decoded until a load writes one of the blocks
+   its bytes came from (their generation then differs) and no voice plays it. Decoding on the audio side, when the
+   note starts, keeps the game thread's loads and the mixer from touching the same samples. */
+typedef struct snd_pcm {
+    const snd_block *b[2];                /* the blocks its bytes came from (the second if it ran past the first) */
+    unsigned int g[2];                    /* at these generations */
+    unsigned int at;                      /* its first ADPCM block in b[0] */
+    short *p;
+    unsigned int n, period, cap, used;
+} snd_pcm;
+#define PCM_SLOTS 384
+#define PCM_MAX (1u << 22)                /* samples a decode may make (95 s at 44.1 kHz) */
+#define PCM_JUMPS 32                      /* passes of a loop compared for its repeat */
+static snd_pcm *pcm_slots;                 /* (dw2_big_alloc: outside the game's memory, so the heap starts where it did) */
+static short *pcm_work;
+static unsigned int pcm_clock;
+
+static int pcm_current(const snd_pcm *s)
+{
+    return s->p && s->b[0]->gen == s->g[0] && (!s->b[1] || s->b[1]->gen == s->g[1]);
+}
+
+static int pcm_playing(const snd_pcm *s)
+{
+    int i;
+    for (i = 0; i < VOICES; i++)
+        if (voices[i].active && voices[i].s == s)
+            return 1;
+    return 0;
+}
+
+/* the sample whose first ADPCM block is at byte `at` of BD block bd, decoded */
+static const snd_pcm *pcm_sample(const snd_block *bd, unsigned int at)
+{
+    struct { int h1, h2; const snd_block *lb; unsigned int la, n; } jump[PCM_JUMPS];
+    const snd_block *cur = bd, *loop_bd = bd, *second = 0;
+    unsigned int addr = at, loop_addr = at, n = 0, period = 0, i;
+    int jumps = 0;
+    adpcm st = { 0, 0 };
+    snd_pcm *s = 0;
+    if (!pcm_slots) {
+        pcm_slots = dw2_big_alloc(PCM_SLOTS * sizeof *pcm_slots);
+        __builtin_memset(pcm_slots, 0, PCM_SLOTS * sizeof *pcm_slots);
+    }
+    for (i = 0; i < PCM_SLOTS; i++)
+        if (pcm_slots[i].b[0] == bd && pcm_slots[i].at == at && pcm_current(&pcm_slots[i])) {
+            pcm_slots[i].used = ++pcm_clock;
+            return &pcm_slots[i];
+        }
+    if (!pcm_work)
+        pcm_work = dw2_big_alloc((PCM_MAX + 1) * sizeof *pcm_work);
+    pcm_work[0] = 0;
+    addr -= 16;                           /* (the first step goes to the first block) */
+    while (n + 28 <= PCM_MAX) {
+        const unsigned char *b;
+        addr += 16;
+        if (addr + 16 > cur->len) {       /* past the BD's end: on into the BD loaded next to it, if any */
+            unsigned int a2;
+            const snd_block *next = block_at(bd_blocks, cur->name + cur->len, &a2);
+            if (!next || a2 || addr - cur->len + 16 > next->len)
+                break;
+            addr -= cur->len;
+            cur = next;
+            if (cur != bd)
+                second = cur;
+        }
+        b = cur->data + addr;
+        if (b[1] & 4) {
+            loop_addr = addr;
+            loop_bd = cur;
+        }
+        decode_block(b, &st, pcm_work + 1 + n);
+        n += 28;
+        if (b[1] & 1) {
+            if (!(b[1] & 2))
+                break;                    /* the end of the sample */
+            for (i = 0; i < (unsigned int)jumps; i++)
+                if (jump[i].h1 == st.h1 && jump[i].h2 == st.h2 && jump[i].lb == loop_bd && jump[i].la == loop_addr)
+                    break;
+            if (i < (unsigned int)jumps) {
+                period = n - jump[i].n;   /* this pass starts as an earlier one did: from there it repeats */
+                break;
+            }
+            if (jumps == PCM_JUMPS) {
+                period = n - jump[jumps - 1].n;   /* (not seen to repeat: the last pass again and again) */
+                break;
+            }
+            jump[jumps].h1 = st.h1; jump[jumps].h2 = st.h2;
+            jump[jumps].lb = loop_bd; jump[jumps].la = loop_addr; jump[jumps].n = n;
+            jumps++;
+            addr = loop_addr - 16;
+            cur = loop_bd;
+        }
+    }
+    /* a slot: one no longer current and not playing, else the least recently used that is not playing */
+    for (i = 0; i < PCM_SLOTS && !s; i++)
+        if (!pcm_slots[i].p || (!pcm_current(&pcm_slots[i]) && !pcm_playing(&pcm_slots[i])))
+            s = &pcm_slots[i];
+    if (!s)
+        for (i = 0; i < PCM_SLOTS; i++)
+            if (!pcm_playing(&pcm_slots[i]) && (!s || pcm_slots[i].used < s->used))
+                s = &pcm_slots[i];
+    if (!s)
+        return 0;
+    if (s->cap < n + 1) {                 /* (memory outside the game's; a slot's old memory is let go) */
+        s->cap = n + 1 > 2 * s->cap ? (n + 1 + 0xffffu) & ~0xffffu : 2 * s->cap;
+        s->p = dw2_big_alloc(s->cap * sizeof *s->p);
+    }
+    __builtin_memcpy(s->p, pcm_work, (n + 1) * sizeof *s->p);
+    s->b[0] = bd; s->g[0] = bd->gen;
+    s->b[1] = second; s->g[1] = second ? second->gen : 0;
+    s->at = at;
+    s->n = n;
+    s->period = period;
+    s->used = ++pcm_clock;
+    return s;
+}
 
 static unsigned int rd16(const unsigned char *p) { return p[0] | p[1] << 8; }
 static unsigned int rd32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (unsigned int)p[3] << 24; }
@@ -512,19 +635,14 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
     v->tag = tag;
     v->note = note;
     v->released = 0;
-    v->last = 0;
     v->fade = 0x7fff;
     /* the sample's envelope (Smpl +18 ADSR1, +20 ADSR2). Every bank of the game has 80ff for the first: full
        level at once and held; so only the second's release is played: its rate and its curve. */
     v->rr = (int)(rd16(smpl + 20) & 31);
     v->rexp = (int)(rd16(smpl + 20) >> 5 & 1);
     v->rwait = 0;
-    v->bd = v->loop_bd = bd;
-    v->addr = bd_at + rd32(vagi);
-    v->loop_addr = v->addr;
-    v->pos = 28u << 16;                   /* decode the first block before the first sample */
-    v->st.h1 = v->st.h2 = 0;
-    v->pcm[27] = 0;
+    v->s = pcm_sample(bd, bd_at + rd32(vagi));
+    v->pos = v->frac = 0;
     /* the note with the split's and the program's transpose, against the sample's base note */
     semis = note + (signed char)split[18] + (signed char)prog[8] - base;
     v->step = (unsigned int)(((unsigned long long)rate * pitch_ratio(semis * 100) / OUT_RATE));
@@ -535,8 +653,7 @@ static void start_note(int port, int program, int note, int velocity, int vol, i
     trace_note(port, program, note, semis);
     voice_gain(v);
     v->age = ++voice_age;
-    v->addr -= 16;                        /* the first fill advances to the first block */
-    v->active = 1;
+    v->active = v->s != 0;
 }
 
 static void release(int port, int tag, int all)
@@ -667,9 +784,17 @@ static void drain(void)
         nanosleep(&nap, 0);
 }
 
+/* DW2_SNDQUIRK=1 (a test switch): play the first sample of every 28-sample block as the mixer did until
+   2026-12-01, interpolated from the block before's second-to-last sample instead of its last (it kept pcm[27] of
+   pcm[1..28]), so that a sound capture can be compared with one made before; the decoding to PCM is otherwise
+   the same sample for sample */
+static int boundary_quirk = -1;
+
 static void mix_voices(int *out, int *wet, int frames)
 {
     int i, f;
+    if (boundary_quirk < 0)
+        boundary_quirk = getenv("DW2_SNDQUIRK") != 0;
     run_commands();
     for (i = 0; i < VOICES; i++) {
         snd_voice *v = &voices[i];
@@ -678,48 +803,23 @@ static void mix_voices(int *out, int *wet, int frames)
             continue;
         pm = ports[v->port & 15].master;      /* the port's volume, 0x3fff as 1 */
         for (f = 0; f < frames; f++) {
-            unsigned int k = v->pos >> 16;
+            const short *p = v->s->p;
+            unsigned int k = v->pos;
             int s;
-            while (k >= 28) {             /* the next block */
-                const unsigned char *b;
-                /* The sample ended with the block just played (its end flag without the repeat flag): the SPU
-                   mutes the voice there. What follows in sound memory is not the sample's: a filler block
-                   (00 07 07 ...) that decodes to full-scale steps at half the sample's rate, and the next
-                   sample. Playing on into it, fading, put a short high beep after every sound. */
-                if (v->last) { v->active = 0; break; }
-                v->pcm[0] = v->pcm[27];
-                v->addr += 16;
-                if (v->addr + 16 > v->bd->len) {
-                    /* past the BD's end: sound memory went on into whatever was loaded after it (the BD loaded
-                       next to it, as the game packs them) */
-                    unsigned int at;
-                    const snd_block *next = block_at(bd_blocks, v->bd->name + v->bd->len, &at);
-                    if (!next || at || v->addr - v->bd->len + 16 > next->len) { v->active = 0; break; }
-                    v->addr -= v->bd->len;
-                    v->bd = next;
-                }
-                b = v->bd->data + v->addr;
-                if (b[1] & 4) {
-                    v->loop_addr = v->addr;
-                    v->loop_bd = v->bd;
-                }
-                decode_block(b, &v->st, v->pcm + 1);
-                if (b[1] & 1) {           /* end of the sample: loop, or stop after this block */
-                    if (b[1] & 2) {
-                        v->addr = v->loop_addr - 16;
-                        v->bd = v->loop_bd;
-                    }
-                    else
-                        v->last = 1;
-                }
-                v->pos -= 28u << 16;
-                k = v->pos >> 16;
+            if (k >= v->s->n) {
+                /* The sample ended (its last block played; the SPU mutes the voice there. What follows in sound
+                   memory is not the sample's: a filler block that decodes to full-scale steps, and the next
+                   sample; playing on into it put a short high beep after every sound), or a loop goes on. */
+                if (!v->s->period) { v->active = 0; break; }
+                while (k >= v->s->n)
+                    k -= v->s->period;
+                v->pos = k;
             }
-            if (!v->active)
-                break;
             {
-                unsigned int frac = v->pos & 0xffff;
-                s = v->pcm[k] + (int)(((long long)(v->pcm[k + 1] - v->pcm[k]) * frac) >> 16);
+                int left = p[k];
+                if (boundary_quirk && k && !(k % 28))
+                    left = p[k - 1];      /* DW2_SNDQUIRK=1: as the block decoder before 2026-12-01 played it */
+                s = left + (int)(((long long)(p[k + 1] - left) * v->frac) >> 16);
             }
             if (v->released) {
                 /* key off: the SPU's release, one step a sample at 48 kHz (the output's rate): 8 << (11 - rate)
@@ -749,7 +849,9 @@ static void mix_voices(int *out, int *wet, int frames)
                     if (v->fx & 2) wet[f * 2 + 1] += r;
                 }
             }
-            v->pos += v->step;
+            v->frac += v->step;
+            v->pos += v->frac >> 16;
+            v->frac &= 0xffff;
         }
     }
 }
@@ -870,22 +972,18 @@ int kesSndGetRemoteStatus(void) { return 0; }
 int kesSndHSynReserveVoice(int wait, int port, int voices_) { (void)wait; (void)port; (void)voices_; return 0; }
 int kesSndHSynSetOutputMode(int wait, int mode) { (void)wait; mono_out = mode != 0; return 0; }
 
-/* libsd batch commands, {function, entry, value} each. The game sends two lists: InitSnd's (the SPU's set-up, see
-   above) and kSndWrapSetMasterVolume's, of which the master volume of core 1 matters here. */
-int kesSndSdProcBatch(int wait, void *cmds, unsigned int n)
+/* The SPU's set-up is fixed here (native plan, Step 8): both cores mix dry and through the effect unit, the
+   reverb as kesSndHSynSetEffectAttr sets it, the master volume at full until the game sets it. The game's two
+   lists of libsd register writes (kesSndSdProcBatch) are not sent on the PC: InitSnd's (that set-up, said above)
+   is left out, and kSndWrapSetMasterVolume (legacy slot_C11) sets core 1's master volume, the volume of
+   everything here, by this call. */
+void dw2_snd_master_volume(int volume)
 {
-    const unsigned int *c = (const unsigned int *)cmds;
-    unsigned int i;
-    (void)wait;
-    for (i = 0; c && i < n; i++) {
-        unsigned int func = c[i * 2] & 0xffff, entry = c[i * 2] >> 16, value = c[i * 2 + 1];
-        if (func != 1)                   /* SD_BATCH_SETPARAM */
-            continue;
-        if (entry == 0x0981) master_l = (int)(value & 0x7fff) > 0x3fff ? 0x3fff : (int)(value & 0x7fff);
-        if (entry == 0x0a81) master_r = (int)(value & 0x7fff) > 0x3fff ? 0x3fff : (int)(value & 0x7fff);
-    }
-    return 0;
+    volume &= 0x7fff;
+    master_l = master_r = volume > 0x3fff ? 0x3fff : volume;
 }
+
+int kesSndSdProcBatch(int wait, void *cmds, unsigned int n) { (void)wait; (void)cmds; (void)n; return 0; }
 
 int kesSndProcessBatch(int wait, unsigned int n, unsigned int *cmds)
 {
@@ -965,6 +1063,12 @@ int kesSndLoadVoice(int wait, unsigned int flags, unsigned int base, int sector,
             to[done + j] = tmp[j];
         done += k;
     }
+    {   /* its bytes are all there now: what was decoded from the block before is old (pcm_sample) */
+        unsigned int at;
+        snd_block *b = (snd_block *)block_at(bd_blocks, spu, &at);
+        if (b)
+            b->gen = ++block_gen;
+    }
     return 0;
 }
 
@@ -983,6 +1087,35 @@ int kesSndHSynLoad(int wait, int port, unsigned int bd, unsigned int hd, int c, 
         p->loaded = block_at(hd_blocks, hd, &at) != 0;
     }
     return 0;
+}
+
+/* Bank handles (native plan, Step 8). On the PC, 045_msnd's LoadBankData does not load into IOP and SPU memory it
+   laid out: it loads bank `slot` of the set (bankData's index) here and binds ports to the handle it gets back.
+   The HD and BD are kept as blocks named by the handle's places: an HD a megabyte apart from the next, the BDs of
+   a set back to back in load order, as the game packed them in sound memory, so that a sample whose bytes run past
+   its BD's end goes on into the BD loaded next to it (pcm_sample). The handle is slot + 1; 0 or less: no bank. */
+#define BANK_SLOTS 7
+#define BANK_HD(slot) (0x01000000u + (unsigned int)(slot) * 0x100000u)
+#define BANK_BD0 0x10000000u
+static struct { unsigned int bd, bd_len; } bank_slot[BANK_SLOTS];
+
+int dw2_snd_bank_load(int slot, unsigned int base, unsigned int hd_sector, unsigned int hd_sectors,
+                      unsigned int bd_sector, unsigned int bd_bytes)
+{
+    if (slot < 0 || slot >= BANK_SLOTS)
+        return 0;
+    bank_slot[slot].bd = slot ? bank_slot[slot - 1].bd + bank_slot[slot - 1].bd_len : BANK_BD0;
+    bank_slot[slot].bd_len = bd_bytes;
+    kesSndLoadToMem(1, 0, base, (int)hd_sector, BANK_HD(slot), (int)hd_sectors);
+    kesSndLoadVoice(1, 0, base, (int)bd_sector, bank_slot[slot].bd, (int)bd_bytes);
+    return slot + 1;
+}
+
+/* a port plays bank `handle` (dw2_snd_bank_load) at its load volume, with at most nvoices voices */
+void dw2_snd_bank_bind(int port, int handle, int volume, int nvoices)
+{
+    if (handle >= 1 && handle <= BANK_SLOTS)
+        kesSndHSynLoad(1, port, bank_slot[handle - 1].bd, BANK_HD(handle - 1), 0, volume, nvoices);
 }
 
 /* ---------------------------------------------------------------- a movie's sound track (movie.c)

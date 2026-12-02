@@ -59,7 +59,11 @@ int InitSnd(int mode){
   kesSndHSynSetEffectAttr(1,&attr);
   attr.core=1;attr.mask=0x100;attr.right=0;attr.left=0;attr.depthright=0;attr.depthleft=0;
   kesSndHSynSetEffectAttr(1,&attr);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: the SPU's set-up is the mixer's own (port/src/audio.c): no register list */
+#else
   kesSndSdProcBatch(1,snd_init_batch,11);
+#endif
   sceCdSearchFile(&file,pSeName);g_seLocation=file.lsn;
   sceCdSearchFile(&file,pBgmName);g_bgmLocation=file.lsn;
   for(i=0;i<SND_MOVIE_COUNT;i++){if(!sceCdSearchFile(&file,sMovieInfo[i].id.name))break;sMovieInfo[i].id.lsn=file.lsn;sMovieInfo[i].size=file.size;}

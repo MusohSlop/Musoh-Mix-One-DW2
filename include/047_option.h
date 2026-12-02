@@ -196,7 +196,11 @@ extern void KWindowSetMozaiku(int);
 extern void OptionAnimeBackElastic(int);
 extern void OptionAnimeCommandMsg(int);
 extern void OptionVifTrans(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void OptionScreenAdjustInit(int frame);   /* as defined */
+#else
 extern void OptionScreenAdjustInit(void);
+#endif
 extern void OptionScreenAdjustCommonPut(int);
 extern int OptionScreenAdjustInput(int);
 extern void OptionScreenAdjustEnd(int);

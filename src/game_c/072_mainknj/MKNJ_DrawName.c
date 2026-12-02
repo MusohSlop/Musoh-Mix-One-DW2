@@ -105,7 +105,11 @@ extern void GetViewRot(float *);
 #if DW2_REGION >= DW2_REGION_US
 extern unsigned char *chara_name[256];
 extern char mojimember[3][48];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern unsigned char ToUpper(unsigned char);   /* as defined */
+#else
 extern int ToUpper(int);
+#endif
 #endif
 
 #define MKNJ_DBUF (*(int *)0x70003ffc)

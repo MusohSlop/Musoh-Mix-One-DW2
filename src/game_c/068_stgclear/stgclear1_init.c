@@ -28,7 +28,11 @@
 #define STG_NAME_Y 156 /* PAL: the character name list is 24 lines lower */
 #else
 #define FR(n) (n)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_EU
+#define STG_NAME_Y 156 /* PC: a European release keeps its 512-line picture at the US timing */
+#else
 #define STG_NAME_Y 132
+#endif
 #endif
 typedef unsigned long long u64;
 struct Gour{u64 q[10];};struct Packet{char vif[16];u64 tag[2];struct Gour gour;char background[160];};

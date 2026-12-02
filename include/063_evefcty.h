@@ -34,7 +34,12 @@ extern void sceVu0Normalize(EffectVector*,const EffectVector*);
 extern void sceVu0ScaleVector(EffectVector*,const EffectVector*,float);
 extern void *g_pFogStage;
 extern SplashSheet *getList(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_sheet_obj(SplashSheet*,EffectVector*,EffectTexture,unsigned short,float,float);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void set_sheet_obj(SplashSheet*,EffectVector*,float,float,EffectTexture,unsigned short);
+#endif
 extern void set_fog_sheet_obj(SplashSheet*);
 extern int rand(void);
 extern EffectTexture SMOKE1_TEX;

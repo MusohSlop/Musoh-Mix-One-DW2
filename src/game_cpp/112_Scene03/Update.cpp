@@ -33,7 +33,12 @@ extern "C" {
 int Update__10CBaseScene(CScene03*);
 void SetMotion__13CBaseModelObjP11CMotionData(Actor*,Motion*);
 void SetFrameBuffEffectInfo__9CEffect2DUcUci(Obj*,unsigned char,unsigned char,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void SetStageVisible__2SRb(int);   /* as defined */
+#define SetStageVisible__2SRb(b) (SetStageVisible__2SRb)((bool)(b))   /* the caller passes a bool */
+#else
 void SetStageVisible__2SRb(bool);
+#endif
 void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,void*);
 int CreateLocus__6CLocusiiP13CBaseModelObjii(Obj*,int,int,Actor*,int,int);
 void SetLocusColor__6CLocusiPUcT2(Obj*,int,Color*,Color*);

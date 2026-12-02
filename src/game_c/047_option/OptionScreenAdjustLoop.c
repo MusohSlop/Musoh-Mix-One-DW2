@@ -1,11 +1,19 @@
 #include "047_option.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void OptionScreenAdjustLoop(int frame0)
+#else
 void OptionScreenAdjustLoop(void)
+#endif
 {
     int finished = 0;
     int frame;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    OptionScreenAdjustInit(frame0);   /* the frame its caller passed (the EE left it in $a0) */
+#else
     OptionScreenAdjustInit();
+#endif
     while (!finished) {
         frame = wait_vsync();
         if (OptionAbort())
