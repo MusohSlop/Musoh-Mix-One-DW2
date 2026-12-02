@@ -49,6 +49,28 @@ interface as it is (`port/include/dw2_render.h`).
 
 ## State
 
-- 2026-12-02: lane opened by main. Nothing done yet.
+- 2026-12-02: lane opened by main.
+- 2026-12-02: notes written in docs/pc_port/native/effects/ (feedback_blur, crystals, effect2d, grayout,
+  fades_letterbox, display_setup, opening_scenes, shadows_dest_alpha); `tools/pc_port/effects_report.py` reads a
+  census with the lane's `fx` lines. The scratch build's hooks (not committed) are described in effects/README.md
+  "Measuring"; the patched gs.c / gs_gpu.h copies are in the session scratchpad `native-effects/`.
+- 2026-12-02: **done.** palettes.md and README.md (the index ranked by work, the interface gaps, the measurements)
+  written from the Free Mode (`free2`) and whole-opening (`open2`) census runs; their `gscensus.txt` and `dw2.log`
+  are kept on the guest in `/tmp/native-effects/cen/` (11 MB; the builds and digests deleted). Progress entry added
+  to NATIVE_PLAN.md. Open ends, if anyone continues: which opening textures have several palette frames (needs a
+  count by `CTexture`), why the crystals' copies take the readback path rather than `texture_copy` at x1, the PAL
+  releases (only US was measured).
 
 ## Log
+
+- Decided (agent), 2026-12-02: the census runs are lockstep (no guest lock, as the layouts lane ran the opening)
+  with `DW2_NATIVE=models,stage,clipped,effects,vu0`, i.e. the 2D as packets, because then the census names each
+  2D buffer that draws with a palette; the scratch hooks see every draw either way (they sit in `gtex_get`).
+- Decided (agent), 2026-12-02: the census table of the scratch build was raised from 16,384 to 65,536 entries,
+  because the first Free Mode run filled it (lines first seen in the battle were lost); the first opening run
+  (250 s under a load of 35) reached only scene 06, so the opening was run again for 650 s.
+- Decided (agent), 2026-12-02: the grey-out note recommends the game's own byte loop over the port's clamped
+  shader, because the game's code defines those pixels; it asks main to confirm before the A/B (grayout.md).
+- Decided (agent), 2026-12-02: the feedback blur, which the port has never shown, stays absent in the notes'
+  replacement until Daniel decides (feedback_blur.md), because absent is what pixel-identical with today's port
+  means.
