@@ -3270,9 +3270,55 @@ void dw2_draw_queue_state(unsigned int *v)
     v[1] = b ? (unsigned int)((dw2_now_us() - b) / 1000) : 0;
 }
 
+/* DW2_SENDHASH=1 (a measurement): the drawing thread's commands hashed as they are queued, one log line a lockstep
+   tick (at each tick's first send): two builds that queue the same commands log the same lines, so a change of how
+   the frame is recorded is compared command by command, not only by its pictures. What a draw is of (RC_OBJECT,
+   RC_SOURCE: an address) is hashed by its size only, since the game's data moves with the port's. */
+static struct { int on; u32 h, n, tick, detail; } *sendhash;
+static void sendhash_add(const u32 *qw, unsigned int count)
+{
+    u32 i, k = qw[2] == RENDER_MARK ? qw[4] : 0, n = count * 16;
+    const unsigned char *b = (const unsigned char *)qw;
+    if (k == RC_TICK) {
+        char line[64];
+        snprintf(line, sizeof line, "tick %u: %08x, %u commands", sendhash->tick, sendhash->h, sendhash->n);
+        dw2_log("sendhash ", line);
+        sendhash->tick = qw[5];
+        sendhash->h = 2166136261u;
+        sendhash->n = 0;
+        return;
+    }
+    if (k == RC_OBJECT || k == RC_SOURCE) {
+        b = (const unsigned char *)(qw + 6);
+        n = 4;
+        sendhash->h = (sendhash->h ^ 'S') * 16777619u;
+    }
+    for (i = 0; i < n; i++)
+        sendhash->h = (sendhash->h ^ b[i]) * 16777619u;
+    if (sendhash->tick == sendhash->detail && sendhash->detail) {   /* (DW2_SENDHASH=TICK: that tick's commands) */
+        char line[160];
+        u32 h = 2166136261u;
+        for (i = 0; i < n; i++)
+            h = (h ^ b[i]) * 16777619u;
+        snprintf(line, sizeof line, "%u: kind %u, %u qw, %08x | %08x %08x %08x %08x %08x %08x %08x %08x", sendhash->n, k, count, h,
+                 qw[4], qw[5], qw[6], qw[7], count > 2 ? qw[8] : 0, count > 2 ? qw[9] : 0, count > 2 ? qw[10] : 0,
+                 count > 2 ? qw[11] : 0);
+        dw2_log("sendhash ", line);
+    }
+    sendhash->n++;
+}
+
 static void enqueue(const u32 *qw, unsigned int count)
 {
     struct dw2_ts nap = { 0, 50000 };
+    if (!sendhash) {
+        sendhash = dw2_big_alloc(sizeof *sendhash);
+        sendhash->on = getenv("DW2_SENDHASH") != 0;
+        sendhash->detail = sendhash->on ? (u32)atoi(getenv("DW2_SENDHASH")) : 0;
+        sendhash->h = 2166136261u;
+    }
+    if (sendhash->on)
+        sendhash_add(qw, count);
     while (count) {
         u32 h = q_head, t = q_tail, room = (t - h - 1) & (QUEUE_QW - 1), n, i;
         if (!room) {
