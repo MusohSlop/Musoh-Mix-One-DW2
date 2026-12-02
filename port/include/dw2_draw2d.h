@@ -70,10 +70,9 @@ void d2_xyz_packed(int reg, const unsigned int c[4]);       /* a packed XYZ(F)2 
 void d2_word(int reg, d2_u64 value);                        /* any other register of a group (TEX0, CLAMP, FOG ...) */
 
 
-/* the frame's packets (gVif1Packet, gPacket: gif 0 or 1) begun and ended (port/src/draw2d.c) */
+/* the frame's packets (gVif1Packet, gPacket: gif 0 or 1) begun (port/src/draw2d.c: their command lists) */
 void d2_packet_init(void *pk, void *base, int gif);
 void d2_packet_reset(void *pk, int gif);
-void d2_packet_end(void *pk);
 
 /* a DMA channel's handle for the opening's code: a control word nothing reads (port/src/draw2d.c); the sends are
    render.c's r_send(chan, list): 0 the VIF1 channel, 1 the GIF channel */

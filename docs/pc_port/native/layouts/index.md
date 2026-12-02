@@ -195,7 +195,8 @@ the order its packet held them, and no packet is handed on or read:
 - **Recorded when built, not when played.** The reader read a packet when the frame was played (after the game's
   frame); a recording keeps the values of the moment the builder records. The two differ only for a buffer written
   again between its reference and the frame's send: `DW2_D2CHECK=1` finds those (below).
-- **The check (`DW2_D2CHECK=1`, while the builders are rewritten).** At every `d2_close` the builder's own packet
+- **The check (`DW2_D2CHECK=1`, while the builders were rewritten; deleted by lane native-lists once the opening's
+  builders were done: `DW2_SENDHASH` compares two builds' commands instead, render.md).** At every `d2_close` the builder's own packet
   (the `d2_open` buffer) is read as the reader read it and the two call streams are compared (a hash of every draw
   and state word); a difference is logged once per buffer ("d2 check: ..."), and the log counts the comparisons.
   As main_callback sends a frame, every buffer recorded since the last send is read again and compared with what it
@@ -217,3 +218,27 @@ the order its packet held them, and no packet is handed on or read:
 - **Which copy is linked**: the ledger picks, per region, a `src/game_c` unit or a legacy slot for a function (for
   example `fade_set_alpha` is legacy A292's `global.c`; `draw_stagesel` is legacy E135 in JP/US/EU and game_c in
   FR/DE): convert every copy, and judge "no call left" by `nm -u` of the built objects, not by the sources.
+
+### The opening's display lists (lane native-lists)
+
+The opening's builders wrote DMA records into a display list (a cnt record with its DIRECT block, or a ref to a block
+kept elsewhere). Under the PC guard:
+
+```c
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2_list_begin();
+    d2_direct();                     /* a block the list held itself (cnt): recorded now */
+    d2_tag(1, prim); d2_p_rgba(r, g, b, a); d2_p_uv(u, v); d2_p_xyzf(x, y, z, f); d2_tag_end();
+    d2_ref(block, qwc);              /* a block the list referenced (ref): named by its address */
+    d2_late(BlockLate, block);       /* ... said by BlockLate(block) when the list is played, as the DMA read it */
+    d2_list_end(p);                  /* at the place the list was written up to; p is returned unchanged */
+    return p;
+#else
+    ... the PS2's records ...
+#endif
+```
+
+`d2_list_ads(p, pairs, n)` is the common case of a block of n drawing-state words; `d2_image(texels, qwc)` a
+transfer's texels (read when played). Referenced blocks the game may change before the list is played (a texture's
+register block and transfer set-up, the sprites) are said late; blocks in the list itself and constant ones (the
+PacketUtils environments) when built.

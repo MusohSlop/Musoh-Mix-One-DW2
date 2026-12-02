@@ -120,3 +120,11 @@ the loading picture as one textured quad with a brightness, the feedback as the 
   (`disp[2]` of 40 bytes with `frame` at +16: DISPFB).
 - `g_displayList`'s words and `g_sprite`'s 13 quadwords: read from `SetupOpeningTexture` (legacy F142) and the
   `Sprite` struct (16 + 4 x 48 = 208 bytes = 13 qw; `g_sprite` is 52 words).
+
+## Step 6 done (lane native-lists, 2026-12-02)
+
+Under the PC guard the opening's builders write nothing into the display lists: each says its blocks with draw2d.c's
+calls (index.md, "The opening's display lists"), the scenes' jobs are list entries (`r_list_scene`), RunOpening,
+InitGraphics, the loading picture and WriteFrameBufferImmediate begin and send their lists by name (`r_list_begin`,
+`r_send`). `g_displayList` keeps the loading picture's three drawing-state words (SetupOpeningTexture); `g_sprite`
+is read when its list is played, as the DMA read it (the main loop and the vertical-blank handler both step it).

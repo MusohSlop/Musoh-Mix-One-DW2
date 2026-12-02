@@ -123,3 +123,24 @@ NATIVE_PLAN.md on the branch, and a final message to main: what is gone, the exi
   TITLE_FadeDraw, GOVER_Draw), set_fogc_test, init_draw_model, init_free_model_data, init_all_free_object_data,
   CM2TexManager::MakeRefTexture, CTexture::Create, AddTextureFromDIB, and the per-frame builders converted by
   native-libs, which still write their packets' VIF codes and tags for the PS2 branch.
+- Found: the weapons' TEX0 (draw_weapon's DIRECT, kept in the weapon job) is a GIF tag whose register is TEX0_2 itself,
+  not A+D; read as a pair it became a PRIM (Free Mode frames 1600-2000 differed). Fixed: the register's word by its
+  number.
+- Found: SetGsRegster's set-up record carries a primitive in its tag (PRE, PRIM 0), which the GIF reader turned into
+  an empty draw before its word; r_draw_env keeps it (the record's second word, bits 14 and 15-25).
+- Tests of 92504ecd (US, lockstep; base = f44df58b, the branch point with DW2_SENDHASH): Free Mode against the base
+  every command of every tick the same (14,546 ticks), 30 of 30 frames identical, and 30 of 30 against main's
+  us_free; the digest differs from tick 2555 by the static data's move: dumps of tick 3000, 510 words differ, every
+  one by -0x1040 (the port's data and iop_modules: the game's static data 0x1040 lower). The soak against main's
+  us_soak: 30 of 30 frames identical, the digest from tick 1657 (dumps: below). The opening against main's opening
+  (build of the late reads, before the weapon fix and the init guards): 55 of 55 frames identical. verify5 of the 33
+  edited wave units and 15 legacy units: every wave function matches in five releases; legacy as at the parent (EU,
+  FR, DE: 34 exact, 6 failed claims at both). The Windows host builds (not run: Defender). `nm`: clean.
+- EU, FR, DE, JP Free Mode (region builds of the branch point and of 92504ecd + the weapon fix, lockstep to 6,100
+  ticks, `~/nlist/region.sh`): 30 of 30 frames identical in each; the digests differ from ticks 2555, 2510, 2552 and
+  4944 by the static data's move (the same move as US; frames are the regions' test).
+- Removed after: d2_packet_end and its calls (wait_vsync, NowLoading, movie_endingfunc: nothing to end); verify5 of
+  those three units: all match in five releases.
+- The soak's digest move proved: dumps of soak tick 20,000 (base f44df58b, mine): 537 words differ, every one by
+  -0x1040. The final build (d2_packet_end gone): Free Mode every command of every tick as the base (13,757 ticks), 30
+  of 30 frames identical against main's us_free; `nm` of the US image: 0 symbols of the exit test's patterns.

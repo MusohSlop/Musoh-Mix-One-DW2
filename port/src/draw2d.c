@@ -300,7 +300,7 @@ void d2_word(int reg, d2_u64 v)
 }
 
 /* ---------------------------------------------------------------- the frame's packets (set_main_callback, main_callback,
-   wait_vsync, NowLoading, movie_endingfunc; PC guard)
+   movie_endingfunc; PC guard)
 
    The frame's command lists (render.c) are kept per packet of the game's (gVif1Packet, gPacket): an entry's place is
    where the packet was written up to when it was added (the game still reserves room there for the natives' job data:
@@ -322,11 +322,6 @@ void d2_packet_reset(void *pk, int gif)
     p[0] = p[1];
     p[2] = 0;
     r_list_open(pk, gif);
-}
-
-void d2_packet_end(void *pk)
-{
-    (void)pk;                                       /* (nothing is written into the packet: its list is complete) */
 }
 
 /* A DMA channel's handle for the opening's code, which sets bits in its control word (TTE, the 0x40 of chcr) and
