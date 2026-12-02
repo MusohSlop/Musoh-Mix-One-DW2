@@ -37,6 +37,7 @@ void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
 void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
 void r_list_mark(const void *at, unsigned int imm);
+void r_list_mark_tag(const void *at, unsigned int imm);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 int dw2_native_on(const char *family);
@@ -3635,8 +3636,8 @@ static u32 *sc_tag(u32 *p)
     p[1] = 0;
     p[2] = 0x07000000u | 0x4c00u | s << 12;
     p[3] = 0x07000000u | 0x8000u | k;
-    r_list_mark(p + 2, p[2]);
-    r_list_mark(p + 3, p[3]);
+    r_list_mark_tag(p + 2, p[2]);                    /* (in a tag without data: nothing is delivered) */
+    r_list_mark_tag(p + 3, p[3]);
     sc_open = p + 4;
     return p + 4;
 }

@@ -748,7 +748,7 @@ int dw2_render_gif(const void *data, unsigned int qwc)
 enum { LE_MARK = 1, LE_DIRECT, LE_REF, LE_GIF, LE_PIECE, LE_REFD, LE_VIFS };   /* LE_REFD: DIRECT data a ref tag at `at` names; LE_VIFS: VIF codes and data after a cnt tag */
 typedef struct lent { u32 at, kind, a, b; } lent;
 typedef struct rlist { u32 base, *const *cur, end; int gif; lent *e; u32 n, sorted; } rlist;   /* cur: the packet's write pointer; 0: a list of fixed room (end) */
-#define LISTS 8
+#define LISTS 16
 #define LIST_E (1u << 17)
 static rlist lists[LISTS];
 static int nlists;
@@ -788,14 +788,15 @@ static rlist *list_at(u32 at)
 {
     int i;
     for (i = 0; i < nlists; i++)
-        if (at >= lists[i].base && at <= (lists[i].cur ? (u32)*lists[i].cur + 64 : lists[i].end))
+        if (at >= lists[i].base && (lists[i].cur ? at <= (u32)*lists[i].cur + 64 : at < lists[i].end))
             return &lists[i];
     return 0;
 }
 
+static rlist *raw_list;                              /* (r_list_read_raw: the list being read) */
 static void list_add(const void *at, u32 kind, u32 a, u32 b)
 {
-    rlist *l = list_at((u32)at);
+    rlist *l = raw_list ? raw_list : list_at((u32)at);
     lent *e;
     if (!l || r_list_mode() == 0)
         return;
@@ -813,6 +814,8 @@ static void list_add(const void *at, u32 kind, u32 a, u32 b)
 
 /* a VIF MARK the packet carries at `at` */
 void r_list_mark(const void *at, unsigned int imm) { list_add(at, LE_MARK, imm & 0xffff, 0); }
+/* the same, in the upper words of a DMA tag without data (the chain delivered nothing with it: no source mark) */
+void r_list_mark_tag(const void *at, unsigned int imm) { list_add(at, LE_MARK, imm & 0xffff, 1); }
 /* VIF DIRECT data (qwc quadwords of GIF data at `data`) whose code is at `at` */
 void r_list_direct(const void *at, const void *data, unsigned int qwc) { list_add(at, LE_DIRECT, (u32)data, qwc); }
 /* a reference (the tag at `at`) to qwc quadwords of VIF codes and their data, which the 2D reader left as one */
@@ -826,13 +829,22 @@ void r_list_piece(const void *at, unsigned int k) { list_add(at, LE_PIECE, k, 0)
    begun again (PC guard, before the scene renders into it) */
 void r_list_open_raw(void *base, unsigned int bytes)
 {
+    static int recycle;
     u32 b = (u32)base;
     int i;
     for (i = 0; i < nlists && lists[i].base != b; i++)
         ;
-    if (i == nlists) {
-        if (nlists == LISTS)
+    if (i == nlists && nlists == LISTS) {        /* (full: a list of fixed room is used again, the oldest first) */
+        int k;
+        for (k = 0; k < LISTS && lists[(recycle + k) % LISTS].cur; k++)
+            ;
+        if (k == LISTS)
             return;
+        i = (recycle + k) % LISTS;
+        recycle = i + 1;
+        lists[i].base = b;
+    }
+    if (i == nlists) {
         lists[i].e = dw2_big_alloc(LIST_E * sizeof(lent));
         lists[i].base = b;
         nlists++;
@@ -881,6 +893,14 @@ void r_list_read_raw(const void *list)
 {
     const u32 *t = (const u32 *)list;
     u32 n;
+    int i;
+    rlist *was = raw_list;                           /* (the vertical-blank handler can read its list in the middle of another) */
+    int was_reading = raw_reading;
+    for (i = 0; i < nlists && lists[i].base != (u32)list; i++)
+        ;
+    if (i == nlists)
+        return;
+    raw_list = &lists[i];
     raw_reading = 1;
     for (n = 0; n < 0x8000; n++) {
         u32 id = t[0] >> 28 & 7, qwc = t[0] & 0xffff;
@@ -898,7 +918,8 @@ void r_list_read_raw(const void *list)
             break;
         t += id == 1 ? 4 * (1 + qwc) : 4;
     }
-    raw_reading = 0;
+    raw_reading = was_reading;
+    raw_list = was;
 }
 
 /* sceVif1PkAddCode of a MARK, with its entry */
@@ -992,7 +1013,7 @@ static int list_events(const rlist *l, ev_fn fn, int marked)
                 fn(EV_DIRECT, e->a, e->b);
                 continue;
             }
-            if (marked) {
+            if (marked && !(e->kind == LE_MARK && e->b)) {
                 fn(EV_SOURCE, 0, 0);
                 marked = 0;
             }

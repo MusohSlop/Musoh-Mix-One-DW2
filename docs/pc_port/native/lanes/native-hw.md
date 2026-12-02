@@ -77,3 +77,27 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   `$OUT/TAG/lin`; `~/nhw-grun.sh BUILD NAME SECS "ENV" [PAD] [TICKS]` runs it in lockstep into `$OUT/BUILD/ab/NAME`.
 
 ## Log
+- Decided (agent): the order of work in State, because each piece then removes one layer with the others still
+  in place to compare against (the chain stays the reference until the lists are proven equal by the check mode).
+- Decided (agent): a frame's command list is kept per packet the game builds (gVif1Packet, gPacket, the opening's
+  display lists), each entry with its place in the packet, and played in the order of the places, because the
+  game reserves room and fills it later (FlushCells, set_alphatest_on2's callers) and the libraries and builders
+  write forward: the place order is the order the packet would have had, without a tag being read. Data an entry
+  names is read when it is played, as the DMA read it (the game rewrites some after queueing them).
+- Decided (agent): DW2_LIST=check walks the chain and compares every MARK, DIRECT block, GIF tag, 2D piece and
+  source mark with the list (each kind of difference logged once, with the data and the code that reserved the
+  room), because "measure, do not read" finds the raw writers of the frame packet that reading the code misses.
+  Found that way: particle_matrix_send's DIRECT block (copied with sceVif1PkAddDataN) and draw_farscene's clamp
+  block and references to Fscenes; both now record their entries (PC guard).
+- Decided (agent): VU0's resident program is put into the VU0 interpreter's memory by dw2_vu0_code_load (the two
+  MPGs of VU0_MPG_Start, checked by their codes) instead of a VIF0 transfer, because the interpreter stays until
+  Step 7.2 and nothing else needs the VIF0; VU1 gets no program (none runs).
+- Found: removing stage_mpg_send's static array (PC branch) moved the game's static data 64 bytes down; the
+  digest then differs from the base only by pointers into it (dumps of tick 3000: 510 words, all -0x40). Lane
+  baselines of 5cb7ac4d are recorded for later steps (`$OUT/b2`).
+- Decided (agent): the opening's display lists (RunOpening, CScene00's vertical-blank list, InitGraphics,
+  WriteFrameBufferImmediate) are read into their lists where the game sends them (r_list_read_raw: cnt, ref,
+  refs and end records one after the other, with their VIF codes; nothing followed), because some 40 builders
+  in 25 C++ units still write the PS2's records there; like Step 4's 2D reader this reads a layout the builders
+  write, and their rewrite to record directly is left (the list of builders: docs/pc_port/native/layouts/
+  opening.md and index.md). The scenes' MARKs are recorded by their builders (sc_tag) as before.

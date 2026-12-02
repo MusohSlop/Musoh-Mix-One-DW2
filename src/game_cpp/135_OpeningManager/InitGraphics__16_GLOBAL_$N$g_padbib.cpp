@@ -51,6 +51,10 @@ extern "C" CSceneManager*_16_GLOBAL_$N$g_pad$g_pScene;
 #define MAXZ _16_GLOBAL_$N$g_pad$g_fMaxZ
 #define ASP _16_GLOBAL_$N$g_pad$g_fAspect
 #define DL _16_GLOBAL_$N$g_pad$g_pDisplayList
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the list sent is a command list too (port/src/render.c): its records read where it is sent */
+extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+#endif
 extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool depth32) {
     int mode;
     int field;
@@ -97,6 +101,10 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
         p[2]=0;
         p[3]=0;
         FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_list_open_raw(DL,0x80000);
+        r_list_read_raw(DL);
+#endif
         sceDmaSend(g_pDmaVif,DL);
         sceGsSyncPath(0,0);
     }

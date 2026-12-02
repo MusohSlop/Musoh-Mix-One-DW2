@@ -12,6 +12,10 @@ int sceGsSwapDBuff(GsDBuff *db, int id);
 void sceGsSetHalfOffset(void *draw, short centerx, short centery, short half);
 void iFlushCache(int);
 void sceDmaSend(void *channel, void *tag);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the list sent is the frame's command list too (port/src/render.c): its records read where it is sent */
+extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+#endif
 }
 extern Sprite g_sprite;
 extern PacketBlock g_displayList;
@@ -55,6 +59,10 @@ int OnHandleVSync(int cause)
         g_nActiveBuff ^= 1;
         iFlushCache(0);
         sceGsSyncPath(0, 0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_list_open_raw(&g_displayList, 256);
+        r_list_read_raw(&g_displayList);
+#endif
         sceDmaSend(g_pDmaVif, &g_displayList);
     }
 #if DW2_REGION >= DW2_REGION_US
