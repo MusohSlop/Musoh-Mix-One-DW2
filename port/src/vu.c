@@ -54,8 +54,6 @@ void dw2_log(const char *a, const char *b);
 char *getenv(const char *name);
 int atoi(const char *s);
 unsigned int dw2_vblanks(void);
-void dw2_gif_data(const void *qw, unsigned int count);
-extern unsigned int dw2_gs_stats[8], dw2_gs_path, dw2_gs_path_info;
 float sqrtf(float);
 float sinf(float);
 double sin(double);

@@ -1,18 +1,15 @@
-/* port/src/gs.c: the Graphics Synthesizer's registers and memory, played into the GPU translator (PC build only).
+/* port/src/gs.c: the renderer's commands played into the GPU translator, and what is left of the GS model's memory
+   (PC build only).
 
-   The render thread (render.c) hands this file the renderer's commands and the frame lists' GIF data through its
-   queue (dw2_render_enqueue, dw2_gif_data).
+   The render thread (render.c) hands this file the renderer's commands through its queue (dw2_render_enqueue):
+   draws (a material and vertices), the drawing state by name (r_state), transfers' pixels. They set the named
+   drawing state below, which the GPU translator (gs_gpu.h) draws from; no GIF tag or GS register is read or kept
+   (Step 6). What remains of the model (native plan Step 6, item 7): its 4 MB memory with the GS's swizzles, which
+   the transfers still fill and the target pictures (the crystals' copies, CEffect2D's textures, the grey-out's
+   StoreImage) and the display set-up (PMODE, DISPFB at 0x12000000) still read.
 
-   GIF: PACKED, REGLIST and IMAGE tags. GS: the drawing registers of both contexts, host-to-local and local-to-
-   local transfers, and a rasterizer for points, lines, triangles (list/strip/fan) and sprites with Gouraud
-   colour, STQ/UV texturing (PSMCT32/24/16/16S, PSMT8/8H/4/4HL/4HH with CLUT, CSM1 and CSM2), TFX, alpha test,
-   destination alpha test, depth test and write, alpha blending, FBA, fog, scissor, FBMSK and COLCLAMP.
-   Local memory is 4 MB with the GS's page/block/column swizzles, so data written in one format and read in
-   another (the usual PS2 tricks) comes out as on the hardware.
-
-   This is the reference renderer: headless and exact before fast. With DW2_FRAMES=DIR in the environment, the
-   displayed frame (PMODE/DISPFB/DISPLAY privileged registers at 0x12000000) is written to DIR/frameNNNNN.png
-   every DW2_FRAME_EVERY vertical blanks (default 30). */
+   With DW2_FRAMES=DIR the displayed frame is written to DIR/frameNNNNN.png every DW2_FRAME_EVERY vertical blanks
+   (default 30). */
 #include "ps2mem.h"
 #include "dw2_host.h"
 
@@ -170,72 +167,7 @@ static const u8 (*block16_for(int psm))[4]
 }
 
 /* read a pixel as stored (32-bit: the word; 24: low 24 bits; 16: halfword; 8/4: index) */
-/* DW2_TEXPROV=1 (native plan Step 5, a measurement): per 256-byte block of GS memory, who wrote it last (1 a host
-   upload, 2 a target's picture read back, 3 a local copy; 0 never), and per texture decode and palette load the
-   writers of what it read (prov_acc), logged as counts by kind: what a store of the uploads alone would cover */
-static u8 *vprov;
-static u32 prov_writer, prov_acc;
-static void prov_init(void)
-{
-    static int on = -1;
-    if (on < 0) {
-        on = getenv("DW2_TEXPROV") != 0;
-        if (on)
-            vprov = dw2_big_alloc(16384);
-    }
-}
-/* a texture decode (kind 0) or palette load (1) read memory whose writers are `mask` (bit k: writer k) */
-static void prov_note(int kind, u32 base, u32 mask)
-{
-    static u32 counts[2][16], odd_base[2][16], odd_n[2][16], total;
-    int i;
-    counts[kind][mask & 15]++;
-    if (mask & ~2u) {                        /* not only uploads: remember where (the first 16 places) */
-        for (i = 0; i < 16 && odd_n[kind][i] && odd_base[kind][i] != base; i++)
-            ;
-        if (i < 16) {
-            odd_base[kind][i] = base;
-            odd_n[kind][i]++;
-        }
-    }
-    if (++total % 20000 == 1) {
-        char line[240];
-        int k = 0;
-        for (i = 0; i < 2; i++) {
-            int m;
-            k += snprintf(line + k, sizeof line - (unsigned int)k, "%s:", i ? " palettes" : "textures");
-            for (m = 0; m < 16; m++)
-                if (counts[i][m])
-                    k += snprintf(line + k, sizeof line - (unsigned int)k, " %x=%u", m, counts[i][m]);
-        }
-        dw2_log("texprov: by writers (1 never, 2 upload, 4 target, 8 copy): ", line);
-        for (i = 0; i < 2; i++) {
-            int m;
-            k = 0;
-            for (m = 0; m < 16 && odd_n[i][m]; m++)
-                k += snprintf(line + k, sizeof line - (unsigned int)k, " %x(%u)", odd_base[i][m], odd_n[i][m]);
-            if (k)
-                dw2_log(i ? "texprov: palettes not only from uploads at:" : "texprov: textures not only from uploads at:", line);
-        }
-    }
-}
-static u32 prov_byte(int psm, u32 bp, u32 bw, u32 x, u32 y)
-{
-    switch (psm) {
-    case PSMCT16: case PSMCT16S: case PSMZ16: case PSMZ16S: return addr16(bp, bw, x, y, block16_for(psm)) * 2;
-    case PSMT8: return addr8(bp, bw, x, y);
-    case PSMT4: return addr4(bp, bw, x, y) >> 1;
-    default: return addr32(bp, bw, x, y, psm == PSMZ32 || psm == PSMZ24) * 4;
-    }
-}
-static u32 vram_read_(int psm, u32 bp, u32 bw, u32 x, u32 y);
 static u32 vram_read(int psm, u32 bp, u32 bw, u32 x, u32 y)
-{
-    if (vprov)
-        prov_acc |= 1u << vprov[(prov_byte(psm, bp, bw, x, y) >> 8) & 16383];
-    return vram_read_(psm, bp, bw, x, y);
-}
-static u32 vram_read_(int psm, u32 bp, u32 bw, u32 x, u32 y)
 {
     u32 a;
     switch (psm) {
@@ -263,8 +195,6 @@ static u32 vram_read_(int psm, u32 bp, u32 bw, u32 x, u32 y)
 static void vram_write(int psm, u32 bp, u32 bw, u32 x, u32 y, u32 v)
 {
     u32 a, *w;
-    if (vprov)
-        vprov[(prov_byte(psm, bp, bw, x, y) >> 8) & 16383] = (u8)prov_writer;
     switch (psm) {
     case PSMCT32: case PSMZ32:
         vram[addr32(bp, bw, x, y, psm == PSMZ32)] = v;
@@ -325,42 +255,50 @@ static u32 c32to16(u32 c)
     return ((c >> 3) & 31) | (((c >> 11) & 31) << 5) | (((c >> 19) & 31) << 10) | ((c >> 31) << 15);
 }
 
-/* ---------------------------------------------------------------- GS registers */
+/* ---------------------------------------------------------------- the drawing state
 
-typedef struct ctx {
-    u64 tex0, tex1, clamp, xyoffset, scissor, alpha, test, fba, frame, zbuf;
-} ctx;
+   By name, as the renderer's commands set it (port/include/dw2_render.h: a material's fields, r_state's groups;
+   render_material and render_state below): no register of the drawing chip is kept or written here. */
+typedef struct rsetup {                /* one of the game's two drawing set-ups */
+    u64 tex;                           /* the texture's descriptor, as the game computes it (its TEX0 arithmetic) */
+    u32 tcc, tfx;                      /* the texel's alpha used; modulate, decal, highlight, highlight 2 */
+    u32 linear;                        /* magnified with filtering (the sampler's bit 5) */
+    u32 wms, wmt, minu, maxu, minv, maxv;
+    s32 ofx, ofy;                      /* the origin, sixteenths of a pixel */
+    u32 sc[4];                         /* scissor x0 x1 y0 y1, inclusive */
+    u32 blend, fix;                    /* A B C D, two bits each; FIX */
+    u32 ate, atst, aref, afail, date, datm, zte, ztst;
+    u32 fba;
+    u32 fbp, fbw, fpsm, fbmsk;         /* the target: base (2048 pixels), width (64), format, mask */
+    u32 zbp, zpsm, zmsk;               /* the depth buffer: base, format (0x30 + 0-3), not written */
+} rsetup;
+typedef struct rprim { u32 type, iip, tme, fge, abe, aa1, fst, ctxt; } rprim;
 
 static struct {
-    ctx c[2];
-    u64 prim, prmode, prmodecont, rgbaq, st, uv, fog, texclut, texa, fogcol, dthe, colclamp, pabe;
-    u64 bitbltbuf, trxpos, trxreg, trxdir;
-    float q;                          /* PACKED ST's Q, given to the next RGBAQ */
-    /* vertex queue */
-    struct vtx { s32 x, y; u32 z; u32 rgba; float s, t, q; u32 u, v; u32 f; } v[3];
-    int nv, strip_count;
-    /* host-to-local transfer in progress */
-    int xfer, xx, xy;
-    u32 clut[512];                    /* CLUT buffer: 32-bit entries, or raw 16-bit ones (clut16) */
+    rsetup c[2];
+    rprim prim, prmode;                /* a draw's primitive; the attributes used when !with_prim */
+    int with_prim;                     /* the attributes come with the primitive (else from prmode) */
+    u32 ta0, ta1, aem, fogcol, dthe, colclamp, pabe;
+    u32 cbw, cou, cov;                 /* where a CSM2 palette lies: its line */
+    struct { u32 sbp, sbw, spsm, dbp, dbw, dpsm, sx, sy, dx, dy, w, h, tag, dir; } x;   /* a transfer */
+    u32 rgba, u, v;                    /* the vertex's colour, texel coordinates (sixteenths) */
+    float s, t, q;                     /* its texture coordinates */
+    int xfer, xx, xy;                  /* a transfer to GS memory in progress */
+    u32 clut[512];                     /* the GS model's palette buffer: 32-bit entries, or raw 16-bit ones (clut16) */
     int clut16;
-    u64 last_cbp;
-} gs;
+} rs;
 
-unsigned int dw2_gs_path;              /* who feeds the GIF now: 1 XGKICK, 2 VIF1 DIRECT, 3 DMA (debug) */
-unsigned int dw2_gs_path_info;         /* XGKICK: the VU1 program's start address */
-static u32 tc_gen = 1;                 /* GS memory generation: every transfer (see tc_prepare) */
-static u32 clut_gen = 1;               /* CLUT table generation: every load that changed an entry */
-unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown regs, VU1 calls (vu.c), ... */
+static u32 tc_gen = 1;                 /* GS memory generation: every transfer */
+static u32 clut_gen = 1;               /* palette buffer generation: every load that changed an entry */
+unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown words, -, -, -, -, GIF data not read (render.c) */
 
 static u32 bits(u64 v, int lo, int n) { return (u32)((v >> lo) & ((1ull << n) - 1)); }
 
-static ctx *cur_ctx(void)
-{
-    u64 p = (gs.prmodecont & 1) ? gs.prim : gs.prmode;
-    return &gs.c[bits(p, 9, 1)];
-}
-
-static u64 prim_attr(void) { return (gs.prmodecont & 1) ? gs.prim : gs.prmode; }
+static const rprim *cur_prim(void) { return rs.with_prim ? &rs.prim : &rs.prmode; }
+static rsetup *cur_setup(void) { return &rs.c[cur_prim()->ctxt]; }
+static u64 texa_key(void) { return (u64)rs.ta0 | (u64)rs.aem << 15 | (u64)rs.ta1 << 32; }
+/* the texture's descriptor with how its texel is used (textures are kept apart by these too) */
+static u64 tex_word(const rsetup *c) { return c->tex | (u64)c->tcc << 34 | (u64)c->tfx << 35; }
 
 /* ---------------------------------------------------------------- CLUT */
 
@@ -369,15 +307,7 @@ static void load_clut(u64 tex0)
     u32 cbp = bits(tex0, 37, 14), cpsm = bits(tex0, 51, 4), csm = bits(tex0, 55, 1), csa = bits(tex0, 56, 5);
     u32 cld = bits(tex0, 61, 3), psm = bits(tex0, 20, 6), i, n;
     int four = psm == PSMT4 || psm == PSMT4HL || psm == PSMT4HH;
-    if (!(psm == PSMT8 || psm == PSMT8H || four))
-        return;
-    switch (cld) {
-    case 0: return;
-    case 1: break;
-    case 2: case 4: gs.last_cbp = cbp; break;
-    case 3: case 5: gs.last_cbp = cbp; break;
-    }
-    if ((cld == 4 || cld == 5) && gs.last_cbp == cbp && 0)
+    if (!(psm == PSMT8 || psm == PSMT8H || four) || cld == 0)
         return;
     n = four ? 16 : 256;
     {   /* The same load as the last one with no transfer in between leaves the table as it is. Models set TEX0
@@ -385,21 +315,18 @@ static void load_clut(u64 tex0)
         static u64 memo_key;
         static u32 memo_gen;
         u64 k = (u64)cbp | ((u64)cpsm << 14) | ((u64)csm << 18) | ((u64)csa << 19) | ((u64)four << 24) |
-                ((u64)(gs.texclut & 0x3fffffu) << 25) | (1ull << 63);
+                ((u64)(rs.cbw | rs.cou << 6 | rs.cov << 12) << 25) | (1ull << 63);
         if (k == memo_key && memo_gen == tc_gen)
             return;
         memo_key = k;
         memo_gen = tc_gen;
     }
-    /* No gs_sync: the raster threads sample decoded textures (tc_prepare), not this table, and waiting for them
-       at every material of every model costs more than the drawing. */
-    prov_acc = 0;
     for (i = 0; i < n; i++) {
         u32 x, y, c, slot;
         if (csm) {               /* CSM2: a line at TEXCLUT's offset, width CBW */
-            x = bits(gs.texclut, 6, 6) * 16 + i;
-            y = bits(gs.texclut, 12, 10);
-            c = vram_read(cpsm ? PSMCT16 : PSMCT32, cbp, bits(gs.texclut, 0, 6), x, y);
+            x = rs.cou * 16 + i;
+            y = rs.cov;
+            c = vram_read(cpsm ? PSMCT16 : PSMCT32, cbp, rs.cbw, x, y);
         } else if (four) {       /* CSM1, 8x2 */
             x = i & 7;
             y = i >> 3;
@@ -410,35 +337,20 @@ static void load_clut(u64 tex0)
             y = j >> 4;
             c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
         }
-        if (gs.clut16 != (cpsm != 0))
+        if (rs.clut16 != (cpsm != 0))
             clut_gen++;
-        gs.clut16 = cpsm != 0;         /* 16-bit entries stay raw: TEXA applies when a texel is read */
-        slot = four ? (csa * 16 + i) & 511 : (i + (cpsm ? 0 : 0)) & 511;
+        rs.clut16 = cpsm != 0;         /* 16-bit entries stay raw: TEXA applies when a texel is read */
+        slot = four ? (csa * 16 + i) & 511 : i & 511;
         if (four && !cpsm)
             slot = ((csa & 15) * 16 + i) & 255;
-        if (gs.clut[slot] != c) {
-            gs.clut[slot] = c;
+        if (rs.clut[slot] != c) {
+            rs.clut[slot] = c;
             clut_gen++;
         }
     }
-    if (vprov)
-        prov_note(1, cbp, prov_acc);         /* (DW2_TEXPROV) */
 }
 
 /* ---------------------------------------------------------------- texturing */
-
-/* ---- decoded texture cache. A texture used for drawing is decoded once to RGBA and sampled from there. An
-   entry is one texture with one palette: TEX0's base, width and format, TEXA, and a hash of the CLUT entries the
-   format reads, so the characters of a scene (each material with its own CLUT, loaded in turn) stay decoded from
-   frame to frame. Every host-to-local or local-to-local transfer bumps a generation, which empties the cache; a
-   texture inside a buffer drawn to recently (feedback and render-to-texture effects) is read from GS memory
-   directly. */
-typedef struct tcent { u64 tex0; u64 texa; u64 chash; u32 gen; int w, h; u32 cap; u32 *pix; } tcent;
-#define TC_N 128
-static tcent tcache[TC_N];
-static unsigned int tc_stats[4];            /* decodes, decoded texels, cache emptyings by transfers, hits (frame log) */
-static tcent *tc_last;                      /* the entry of the previous primitive: the usual hit */
-static int tc_next;
 
 /* the CLUT entries a texture of this TEX0 reads, as a hash (0 for direct colour) */
 static u64 clut_hash(u64 t0)
@@ -450,8 +362,8 @@ static u64 clut_hash(u64 t0)
     if (psm == PSMT8 || psm == PSMT8H) {
         if (g8 != clut_gen) {
             for (i = 0; i < 256; i++)
-                h = (h ^ gs.clut[i]) * 0x100000001b3ull;
-            h8 = (h ^ (u64)gs.clut16) * 0x100000001b3ull;
+                h = (h ^ rs.clut[i]) * 0x100000001b3ull;
+            h8 = (h ^ (u64)rs.clut16) * 0x100000001b3ull;
             g8 = clut_gen;
         }
         return h8 | 1;
@@ -460,8 +372,8 @@ static u64 clut_hash(u64 t0)
         u32 csa = bits(t0, 56, 5) & 15;
         if (g4[csa] != clut_gen) {
             for (i = 0; i < 16; i++)
-                h = (h ^ gs.clut[csa * 16 + i]) * 0x100000001b3ull;
-            h4[csa] = (h ^ (u64)gs.clut16 ^ 0x44) * 0x100000001b3ull;
+                h = (h ^ rs.clut[csa * 16 + i]) * 0x100000001b3ull;
+            h4[csa] = (h ^ (u64)rs.clut16 ^ 0x44) * 0x100000001b3ull;
             g4[csa] = clut_gen;
         }
         return h4[csa] | 1;
@@ -469,7 +381,6 @@ static u64 clut_hash(u64 t0)
     return 0;
 }
 static u32 tex_fetch_raw(u64 tex0, int x, int y);
-unsigned int dw2_px[6];               /* (the frame log's pixel counts: the software renderer's, gone) */
 static int nofog, noz, notex;          /* DW2_NOFOG, DW2_NOZ, DW2_NOTEX: without fog, depth test, textures (debug) */
 static void gs_sync(void) {}          /* (there are no raster threads to wait for) */
 
@@ -521,168 +432,16 @@ static u32 tex_fetch_raw(u64 tex0, int x, int y)
     v = vram_read(psm, tbp, tbw, (u32)x, (u32)y);
     switch (psm) {
     case PSMCT32: return v;
-    case PSMCT24: return v | ((bits(gs.texa, 15, 1) && !(v & 0xffffff)) ? 0 : bits(gs.texa, 0, 8) << 24);
-    case PSMCT16: case PSMCT16S: return c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8));
-    case PSMT8: case PSMT8H: v = gs.clut[v & 255]; break;
-    default: v = gs.clut[(bits(tex0, 56, 5) & 15) * 16 + (v & 15)]; break;
+    case PSMCT24: return v | ((rs.aem && !(v & 0xffffff)) ? 0 : rs.ta0 << 24);
+    case PSMCT16: case PSMCT16S: return c16to32(v, rs.aem, rs.ta0, rs.ta1);
+    case PSMT8: case PSMT8H: v = rs.clut[v & 255]; break;
+    default: v = rs.clut[(bits(tex0, 56, 5) & 15) * 16 + (v & 15)]; break;
     }
-    return gs.clut16 ? c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8)) : v;
+    return rs.clut16 ? c16to32(v, rs.aem, rs.ta0, rs.ta1) : v;
 }
 
-/* a vertex arrives; kick draws when the primitive is complete */
-/* DW2_GSLOG=N: the first 16000 primitives after vertical blank N go to gslog.txt in DW2_FRAMES (or the current
-   directory): prim attr ctx | x y z of the kicking vertex | rgba | tex0 | frame | zbuf | test | alpha (hex) */
-static int gslog_fd = -1, gslog_left = 16000;
-static volatile int gslog_armed;
-void dw2_gs_log_arm(void)
-{
-    char path[300];
-    const char *dir = getenv("DW2_FRAMES"), *p2;
-    int k = 0;
-    for (p2 = dir ? dir : "."; *p2 && k < 280; ) path[k++] = *p2++;
-    for (p2 = "/gslog.txt"; *p2; ) path[k++] = *p2++;
-    path[k] = 0;
-    gslog_fd = open(path, 0x241, 0644);          /* open() is safe in the vertical-blank signal handler */
-    gslog_armed = 1;
-}
-
-static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
-{
-    static const char hx[] = "0123456789abcdef";
-    char line[200];
-    u32 vals[17] = { (u32)type, (u32)attr, (u32)(c - gs.c), (u32)v->x, (u32)v->y, v->z, v->rgba,
-                     (u32)c->tex0, (u32)(c->tex0 >> 32), (u32)c->frame, (u32)c->zbuf, (u32)c->test, (u32)c->alpha, v->u, v->v, (u32)c->tex1, (u32)(c->tex1 >> 32) };
-    int k = 0, i, d;
-    {   /* DW2_GSLOG_NOT=HEX: leave out the primitives drawn to that FRAME value (to see past a scene's bulk) */
-        static u32 skip, have = 2;
-        if (have == 2) {
-            const char *e = getenv("DW2_GSLOG_NOT");
-            have = e != 0;
-            for (; e && *e; e++)
-                skip = skip * 16 + (u32)(*e <= '9' ? *e - '0' : (*e | 32) - 'a' + 10);
-        }
-        if (have && (u32)c->frame == skip)
-            return;
-    }
-    for (i = 0; i < 17; i++) {
-        for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
-        line[k++] = i == 16 ? '\n' : ' ';
-    }
-    write(gslog_fd, line, (unsigned int)k);
-    if (--gslog_left <= 0) {
-        close(gslog_fd);
-        gslog_fd = 0;
-    }
-}
-
-
-/* DW2_GSCENSUS=1: which GS features the game uses. Every distinct combination of primitive type and attributes,
-   blend equation, tests, draw and depth buffer and texture kind is counted, and so is every distinct transfer; the
-   table goes to gscensus.txt in the current directory every 600 vertical blanks (written over). */
-static int census_on = -1;
-static u32 census_src;                  /* where the data being drawn came from (dw2_gs_source; native plan, step 0) */
-static u32 rc_obj, rc_obj_size, rc_in;    /* the renderer's last object, and whether a command is being played (a check) */
-#define CENS_MAX 16384
-static struct cen { u32 k[10]; u32 n, first; } *cens;
-static int ncens;
-static int *cens_slot;
-static void census_add(const u32 *k)
-{
-    u32 h = 2166136261u;
-    int i, s;
-    if (!cens) {
-        cens = dw2_big_alloc(CENS_MAX * sizeof *cens);
-        cens_slot = dw2_big_alloc(CENS_MAX * 2 * sizeof *cens_slot);
-        for (i = 0; i < CENS_MAX * 2; i++)
-            cens_slot[i] = -1;
-    }
-    for (i = 0; i < 10; i++)
-        h = (h ^ k[i]) * 16777619u;
-    for (s = (int)(h & (CENS_MAX * 2 - 1));; s = (s + 1) & (CENS_MAX * 2 - 1)) {
-        i = cens_slot[s];
-        if (i < 0)
-            break;
-        if (!__builtin_memcmp(cens[i].k, k, sizeof cens[i].k)) {
-            cens[i].n++;
-            return;
-        }
-    }
-    if (ncens < CENS_MAX) {
-        cens_slot[s] = ncens;
-        __builtin_memcpy(cens[ncens].k, k, sizeof cens[ncens].k);
-        cens[ncens].n = 1;
-        cens[ncens++].first = dw2_vblanks();
-    }
-}
-
-static void census_prim(int type, u64 attr, ctx *c)
-{
-    u32 k[10];
-    k[0] = 1;
-    k[1] = (u32)type | (u32)(attr & 0x7f8);
-    k[2] = (u32)(c->alpha & 0xff) | (bits(c->alpha, 4, 2) == 2 ? bits(c->alpha, 32, 8) << 8 : 0);
-    k[3] = (u32)c->test & 0x7f00f;                                   /* without AREF */
-    k[4] = bits(c->frame, 0, 9) | bits(c->frame, 16, 6) << 9 | bits(c->frame, 24, 6) << 16;
-    k[5] = bits(c->frame, 32, 32);
-    k[6] = bits(c->zbuf, 0, 9) | bits(c->zbuf, 24, 4) << 16 | bits(c->zbuf, 32, 1) << 24;
-    k[7] = bits(attr, 4, 1) ? bits(c->tex0, 20, 6) | bits(c->tex0, 34, 3) << 8 | bits(c->tex1, 5, 4) << 12 |
-                               bits(c->clamp, 0, 4) << 16 : 0xffffffffu;
-    k[8] = (u32)(gs.dthe & 1) | (u32)(gs.colclamp & 1) << 1 | (u32)(gs.pabe & 1) << 2 | (u32)(c->fba & 1) << 3 |
-           (u32)((bits(c->xyoffset, 32, 16) & 15) >= 8) << 4;
-    k[9] = census_src;
-    census_add(k);
-}
-
-static void census_xfer(void)
-{
-    u32 k[10] = { 2 };
-    u32 dir = bits(gs.trxdir, 0, 2), i;
-    u32 sbp = bits(gs.bitbltbuf, 0, 14), dbp = bits(gs.bitbltbuf, 32, 14);
-    k[1] = dir;
-    k[2] = bits(gs.bitbltbuf, 24, 6) | bits(gs.bitbltbuf, 56, 6) << 8;
-    for (i = 0; i < 8; i++) {                    /* does it read or write a recent draw buffer? which */
-        if (!tc_area[i].hi || tc_frame - tc_area[i].frame > 2)
-            continue;
-        if (dir == 2 && sbp >= tc_area[i].lo && sbp < tc_area[i].hi) k[3] = tc_area[i].lo + 1;
-        if (dbp >= tc_area[i].lo && dbp < tc_area[i].hi) k[4] = tc_area[i].lo + 1;
-    }
-    if (k[3] || k[4]) {
-        k[5] = dir == 2 ? sbp : 0;
-        k[6] = dbp;
-        k[7] = 0;
-    }
-    k[9] = census_src;
-    census_add(k);
-}
-
-static void census_dump(void)
-{
-    static char *buf;
-    int fd, i, o = 0;
-    if (!cens)
-        return;
-    if (!buf)
-        buf = dw2_big_alloc(CENS_MAX * 180);
-    for (i = 0; i < ncens; i++) {
-        const u32 *k = cens[i].k;
-        if (k[0] == 1)
-            o += snprintf(buf + o, 160, "prim t%u attr %03x alpha %04x test %05x fb %x w%u psm %02x msk %08x z %x psm %x zmsk %u tex %08x misc %02x sc %08x n %u first %u\n",
-                          k[1] & 7, k[1] & 0x7f8, k[2], k[3], (k[4] & 511) * 32, (k[4] >> 9) & 63, k[4] >> 16, k[5],
-                          (k[6] & 511) * 32, (k[6] >> 16) & 15, k[6] >> 24, k[7], k[8], k[9], cens[i].n, cens[i].first);
-        else
-            o += snprintf(buf + o, 180, "xfer dir %u psm %04x srcbuf %x dstbuf %x sbp %x dbp %x wh %08x sc %08x n %u first %u\n", k[1],
-                          k[2], k[3], k[4], k[5], k[6], k[7], k[9], cens[i].n, cens[i].first);
-    }
-    fd = open("gscensus.txt", 0x241, 0644);
-    if (fd >= 0) {
-        write(fd, buf, (unsigned int)o);
-        close(fd);
-    }
-}
-
-
-#define SOURCE_MARK 0x44573247u
-#define TICK_MARK 0x4457324bu
+#define RENDER_MARK 0x44573249u
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_SOURCE = 7, RC_TICK = 8, RC_GRAY = 9 };
 static volatile unsigned int dw2_gs_clock;     /* the tick the drawing is of (dw2_gs_tick) */
 static void frame_switch(u32 was, u32 now);
 static void frame_out(int done_fbp, int to_file);
@@ -697,12 +456,8 @@ extern volatile int dw2_gs_present_hold;
 
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
-    u64 attr = prim_attr();
-    int type = bits(gs.prim, 0, 3);
     if (!gpu_on)
         return;                             /* (no GPU renderer: nothing draws; gs_start says so) */
-    if (census_on > 0 && kick)
-        census_prim(type, attr, cur_ctx());  /* (counts drawing kicks: a list's every vertex, a strip's) */
     gpu_vertex(x, y, z, f, kick);
 }
 
@@ -710,296 +465,241 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 
 static void xfer_start(void)
 {
-    prov_init();
-    gs_sync();
+    u32 dir = rs.x.dir;
     tc_gen++;
-    tc_stats[2]++;
     if (gpu)
         gpu_xfer();
-    u32 dir = bits(gs.trxdir, 0, 2);
-    gs.xx = 0;
-    gs.xy = 0;
-    gs.xfer = dir == 0 && !g_xfer_drop;
+    rs.xx = 0;
+    rs.xy = 0;
+    rs.xfer = dir == 0 && !g_xfer_drop;
     if (dir == 0 || dir == 2)
-        tex_survey_upload(bits(gs.bitbltbuf, 32, 14), bits(gs.bitbltbuf, 48, 6), bits(gs.bitbltbuf, 56, 6), bits(gs.trxpos, 32, 11),
-                          bits(gs.trxpos, 48, 11), bits(gs.trxreg, 0, 12), bits(gs.trxreg, 32, 12));
+        tex_survey_upload(rs.x.dbp, rs.x.dbw, rs.x.dpsm, rs.x.dx, rs.x.dy, rs.x.w, rs.x.h);
     g_xfer_drop = 0;
     dw2_gs_stats[1]++;
-    if (census_on > 0)
-        census_xfer();
-    if (gslog_fd > 0) {                /* the GS log also lists transfers: "xfer" dir bitbltbuf trxpos trxreg */
-        char line[96];
-        int k = snprintf(line, sizeof line, "xfer %u %016llx %016llx %016llx\n", dir, gs.bitbltbuf, gs.trxpos,
-                         gs.trxreg);
-        write(gslog_fd, line, (unsigned int)k);
-    }
     if (dir == 2) {                    /* local to local */
-        u32 sbp = bits(gs.bitbltbuf, 0, 14), sbw = bits(gs.bitbltbuf, 16, 6), spsm = bits(gs.bitbltbuf, 24, 6);
-        u32 dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6), dpsm = bits(gs.bitbltbuf, 56, 6);
         /* textures copied into from the frame (the title's crystal faces copy their screen rectangle before each
            face is drawn) are sampled live, as render targets are: decoding the whole texture again after every
            copy cost 18 x 1024 x 256 texels a frame there */
-        u32 sx = bits(gs.trxpos, 0, 11), sy = bits(gs.trxpos, 16, 11), dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
-        u32 w = bits(gs.trxreg, 0, 12), h = bits(gs.trxreg, 32, 12), x, y;
-        tc_note_area(dbp, dbp + area_blocks(dbw, (int)dpsm, dy + h));
-        prov_writer = 3;                   /* (DW2_TEXPROV: a local copy) */
-        for (y = 0; y < h; y++)
-            for (x = 0; x < w; x++)
-                vram_write(dpsm, dbp, dbw, (dx + x) & 2047, (dy + y) & 2047, vram_read(spsm, sbp, sbw, (sx + x) & 2047, (sy + y) & 2047));
+        u32 x, y;
+        tc_note_area(rs.x.dbp, rs.x.dbp + area_blocks(rs.x.dbw, (int)rs.x.dpsm, rs.x.dy + rs.x.h));
+        for (y = 0; y < rs.x.h; y++)
+            for (x = 0; x < rs.x.w; x++)
+                vram_write((int)rs.x.dpsm, rs.x.dbp, rs.x.dbw, (rs.x.dx + x) & 2047, (rs.x.dy + y) & 2047,
+                           vram_read((int)rs.x.spsm, rs.x.sbp, rs.x.sbw, (rs.x.sx + x) & 2047, (rs.x.sy + y) & 2047));
     }
 }
 
-/* host-to-local data (IMAGE mode or HWREG), as 64-bit units */
+/* the pixels of a transfer to GS memory, as 32-bit words */
 static void xfer_data(const u32 *w, unsigned int nwords)
 {
-    gs_sync();
-    prov_writer = 1;                   /* (DW2_TEXPROV: a host upload) */
-    tc_gen++;
-    u32 dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6), dpsm = bits(gs.bitbltbuf, 56, 6);
-    u32 dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
-    u32 rw = bits(gs.trxreg, 0, 12), rh = bits(gs.trxreg, 32, 12);
+    u32 dbp = rs.x.dbp, dbw = rs.x.dbw, dpsm = rs.x.dpsm, dx = rs.x.dx, dy = rs.x.dy, rw = rs.x.w, rh = rs.x.h;
     int bpp = psm_bits((int)dpsm);
     unsigned int i;
-    if (!gs.xfer || !rw)
+    tc_gen++;
+    if (!rs.xfer || !rw)
         return;
     if (bpp == 24) {                   /* 24-bit: packed 3 bytes per pixel */
         const u8 *b = (const u8 *)w;
-        for (i = 0; i + 3 <= nwords * 4 && gs.xy < (int)rh; i += 3) {
-            vram_write((int)dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
-            if (++gs.xx >= (int)rw) { gs.xx = 0; gs.xy++; }
+        for (i = 0; i + 3 <= nwords * 4 && rs.xy < (int)rh; i += 3) {
+            vram_write((int)dpsm, dbp, dbw, (dx + rs.xx) & 2047, (dy + rs.xy) & 2047, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
+            if (++rs.xx >= (int)rw) { rs.xx = 0; rs.xy++; }
         }
     } else {
         int per = 32 / bpp;
-        for (i = 0; i < nwords && gs.xy < (int)rh; i++) {
+        for (i = 0; i < nwords && rs.xy < (int)rh; i++) {
             int k;
-            for (k = 0; k < per && gs.xy < (int)rh; k++) {
+            for (k = 0; k < per && rs.xy < (int)rh; k++) {
                 u32 v = bpp == 32 ? w[i] : (w[i] >> (k * bpp)) & ((1u << bpp) - 1);
-                vram_write((int)dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, v);
-                if (++gs.xx >= (int)rw) { gs.xx = 0; gs.xy++; }
+                vram_write((int)dpsm, dbp, dbw, (dx + rs.xx) & 2047, (dy + rs.xy) & 2047, v);
+                if (++rs.xx >= (int)rw) { rs.xx = 0; rs.xy++; }
             }
         }
     }
-    if (gs.xy >= (int)rh)
-        gs.xfer = 0;
+    if (rs.xy >= (int)rh)
+        rs.xfer = 0;
 }
 
-/* ---------------------------------------------------------------- register writes */
+/* ---------------------------------------------------------------- the renderer's commands (port/src/render.c)
 
-static void reg_write(int r, u64 v)
-{
-    if (gslog_fd > 0 && (r == 0x4c || r == 0x4d)) {   /* the GS log: draw buffer changes, "reg" number value */
-        char line[64];
-        int k = snprintf(line, sizeof line, "reg %02x %016llx path %u\n", r, v, dw2_gs_path);
-        write(gslog_fd, line, (unsigned int)k);
-    }
-    if (r >= 0x4c && r <= 0x4f) {          /* FRAME, ZBUF in a format the GS does not have: whose data it was */
-        u32 psm = (u32)(v >> 24) & (r <= 0x4d ? 0x3fu : 0xfu);
-        int ok = r <= 0x4d ? (psm <= 2 || psm == 0xa || (psm >= 0x30 && psm <= 0x32) || psm == 0x3a) : (psm <= 2 || psm == 0xa);
-        static u32 told;
-        if (!ok && told++ < 12) {
-            char line[160];
-            snprintf(line, sizeof line, "register %02x = %016llx; %s, the renderer's last object %08x (%u bytes), path %u, "
-                     "data %08x", r, v, rc_in ? "a renderer command" : "a packet", rc_obj, rc_obj_size, dw2_gs_path,
-                     census_src);
-            dw2_log("gs: an impossible buffer format: ", line);
-        }
-    }
-    if (r > 5 && r != 0x0a && r != 0x0c && r != 0x0d)
-        g_dirty = 1;                       /* the GPU renderer's drawing state is built again at the next vertex */
-    switch (r) {
-    case 0x00: gs.prim = v; gs.nv = 0; g_dirty = g_newprim = 1; break;
-    case 0x01: gs.rgbaq = v; gs.q = *(float *)&(u32){ bits(v, 32, 32) }; break;
-    case 0x02: gs.st = v; break;
-    case 0x03: gs.uv = v; break;
-    case 0x04: vertex((s32)bits(v, 0, 16), (s32)bits(v, 16, 16), bits(v, 32, 24), bits(v, 56, 8), 1); break;
-    case 0x05: vertex((s32)bits(v, 0, 16), (s32)bits(v, 16, 16), bits(v, 32, 32), 0, 1); break;
-    case 0x0c: vertex((s32)bits(v, 0, 16), (s32)bits(v, 16, 16), bits(v, 32, 24), bits(v, 56, 8), 0); break;
-    case 0x0d: vertex((s32)bits(v, 0, 16), (s32)bits(v, 16, 16), bits(v, 32, 32), 0, 0); break;
-    case 0x06: case 0x07: gs.c[r - 6].tex0 = v; load_clut(v); break;
-    case 0x08: case 0x09: gs.c[r - 8].clamp = v; break;
-    case 0x0a: gs.fog = v; break;
-    case 0x14: case 0x15: gs.c[r - 0x14].tex1 = v; break;
-    case 0x16: case 0x17: {   /* TEX2: TEX0's PSM and CLUT fields only */
-        ctx *c = &gs.c[r - 0x16];
-        u64 keep = c->tex0 & ~((0x3full << 20) | (0x7ffffffull << 37));
-        c->tex0 = keep | (v & ((0x3full << 20) | (0x7ffffffull << 37)));
-        load_clut(c->tex0);
-        break;
-    }
-    case 0x18: case 0x19:
-        if ((v & 0xffff0000ffff0000ull) && dw2_gs_stats[6]++ < 4) {   /* fields only in bits 0-15 and 32-47 */
-            static const char hx[] = "0123456789abcdef";
-            char line[64];
-            u32 vals[3] = { dw2_gs_path, dw2_gs_path_info, (u32)v };
-            int k = 0, i, d;
-            for (i = 0; i < 3; i++) {
-                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(vals[i] >> d) & 15];
-                line[k++] = ' ';
-            }
-            line[k] = 0;
-            dw2_log("gs: bad XYOFFSET write, path info value: ", line);
-        }
-        gs.c[r - 0x18].xyoffset = v;
-        break;
-    case 0x1a: gs.prmodecont = v; break;
-    case 0x1b: gs.prmode = v; break;
-    case 0x1c: gs.texclut = v; break;
-    case 0x3b: gs.texa = v; break;
-    case 0x3d: gs.fogcol = v; break;
-    case 0x40: case 0x41: gs.c[r - 0x40].scissor = v; break;
-    case 0x42: case 0x43: gs.c[r - 0x42].alpha = v; break;
-    case 0x45: gs.dthe = v; break;
-    case 0x46: gs.colclamp = v; break;
-    case 0x47: case 0x48: gs.c[r - 0x47].test = v; break;
-    case 0x49: gs.pabe = v; break;
-    case 0x4a: case 0x4b: gs.c[r - 0x4a].fba = v; break;
-    case 0x4c: case 0x4d: {
-        u32 was = bits(gs.c[r - 0x4c].frame, 0, 9), now = bits(v, 0, 9);
-        gs.c[r - 0x4c].frame = v;
-        if (was != now)
-            frame_switch(was, now);
-        break;
-    }
-    case 0x4e: case 0x4f: gs.c[r - 0x4e].zbuf = v; break;
-    case 0x50: gs.bitbltbuf = v; break;
-    case 0x51: gs.trxpos = v; break;
-    case 0x52: gs.trxreg = v; break;
-    case 0x53: gs.trxdir = v; xfer_start(); break;
-    case 0x54: { u32 w[2] = { (u32)v, (u32)(v >> 32) }; xfer_data(w, 2); break; }
-    case 0x22: case 0x34: case 0x35: case 0x36: case 0x37: case 0x3f: case 0x44:
-    case 0x60: case 0x61: case 0x62:
-        if (r == 0x61)
-            DW2_REG64(DW2_GS_CSR) |= 2;  /* FINISH event */
-        if (r == 0x60)
-            DW2_REG64(DW2_GS_CSR) |= 1;  /* SIGNAL event */
-        break;
-    default:
-        dw2_gs_stats[2]++;
-        break;
-    }
-}
-
-/* ---------------------------------------------------------------- the renderer's draws (port/src/render.c)
-
-   While the packet path draws part of every frame, a draw of the renderer (port/include/dw2_render.h) comes
-   through the queue, in order with the packets, and is played here as the drawing state and vertices it stands
-   for: the same state and the same vertices as the packet it replaces, so the picture is the same pixel for
-   pixel, and what it leaves set is what the packet left. This goes with the GS model (native plan, Step 6). */
+   The render thread hands this file the renderer's commands through the GS thread's queue (a RENDER_MARK
+   quadword: 0, the quadwords that follow, the mark, 0; then the command): a material and its vertices, the drawing
+   state by name, a transfer's pixels, what the draws are of. Each sets the named state above, and the GPU
+   translator (gs_gpu.h) draws from it. */
 #include "dw2_render.h"
-#define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3, RC_PIXELS = 4, RC_REF = 5 };
 u64 dw2_render_texture_word(int handle);   /* render.c */
+
+/* the state changed: the translator builds its drawing state again at the next vertex */
+static void touched(void) { g_dirty = 1; }
+
+static void set_prim(u32 type, const r_material *m)
+{
+    rs.prim.type = type & 7;
+    rs.prim.iip = m->gouraud & 1; rs.prim.tme = m->textured & 1; rs.prim.fge = m->fog & 1; rs.prim.abe = m->blend_on & 1;
+    rs.prim.aa1 = m->antialias & 1; rs.prim.fst = m->texels & 1; rs.prim.ctxt = m->context & 1;
+    g_dirty = g_newprim = 1;
+}
 
 static void render_material(const r_material *m)
 {
-    int k;
+    rsetup *c = &rs.c[m->setup & 1];
     if (m->set & R_SET_PRIM)
-        reg_write(0, (u64)(m->prim & 7) | (u64)(m->gouraud & 1) << 3 | (u64)(m->textured & 1) << 4 |
-                     (u64)(m->fog & 1) << 5 | (u64)(m->blend_on & 1) << 6 | (u64)(m->antialias & 1) << 7 |
-                     (u64)(m->texels & 1) << 8 | (u64)(m->context & 1) << 9);
-    k = m->setup & 1;
-    if (m->set & R_SET_TEXTURE)
-        reg_write(6 + k, (dw2_render_texture_word(m->texture) & ~(7ull << 34)) | (u64)(m->texture_alpha & 1) << 34 |
-                         (u64)(m->texfunc & 3) << 35);
+        set_prim(m->prim, m);
+    if (m->set & R_SET_TEXTURE) {
+        c->tex = dw2_render_texture_word(m->texture) & ~(7ull << 34);
+        c->tcc = m->texture_alpha & 1;
+        c->tfx = m->texfunc & 3;
+        load_clut(tex_word(c));
+        touched();
+    }
     if (m->set & R_SET_REREAD)
-        reg_write(0x3f, 0);
-    if (m->set & R_SET_PALETTE)
-        reg_write(0x16 + k, dw2_render_texture_word(m->palette));
-    if (m->set & R_SET_SAMPLER)
-        reg_write(0x14 + k, m->sampler);
-    if (m->set & R_SET_WRAP)
-        reg_write(8 + k, (u64)(m->wrap_u & 3) | (u64)(m->wrap_v & 3) << 2 | (u64)(m->region[0] & 0x3ff) << 4 |
-                         (u64)(m->region[1] & 0x3ff) << 14 | (u64)(m->region[2] & 0x3ff) << 24 |
-                         (u64)(m->region[3] & 0x3ff) << 34);
-    if (m->set & R_SET_BLEND)
-        reg_write(0x42 + k, (u64)(m->blend_a & 3) | (u64)(m->blend_b & 3) << 2 | (u64)(m->blend_c & 3) << 4 |
-                            (u64)(m->blend_d & 3) << 6 | (u64)m->blend_fixed << 32);
-    if (m->set & R_SET_TESTS)
-        reg_write(0x47 + k, (u64)(m->atest_on & 1) | (u64)(m->atest & 7) << 1 | (u64)m->atest_ref << 4 |
-                            (u64)(m->atest_fail & 3) << 12 | (u64)(m->dtest_on & 1) << 14 |
-                            (u64)(m->dtest_one & 1) << 15 | (u64)(m->ztest_on & 1) << 16 | (u64)(m->ztest & 3) << 17);
-    if (m->set & R_SET_ALPHA_BIT)
-        reg_write(0x4a + k, m->alpha_bit & 1);
+        touched();
+    if (m->set & R_SET_PALETTE) {             /* another palette and texel format for the texture */
+        const u64 keep = (0x3full << 20) | (0x7ffffffull << 37);
+        c->tex = (c->tex & ~keep) | (dw2_render_texture_word(m->palette) & keep);
+        load_clut(tex_word(c));
+        touched();
+    }
+    if (m->set & R_SET_SAMPLER) {
+        c->linear = (u32)(m->sampler >> 5) & 1;
+        touched();
+    }
+    if (m->set & R_SET_WRAP) {
+        c->wms = m->wrap_u & 3; c->wmt = m->wrap_v & 3;
+        c->minu = m->region[0] & 0x3ff; c->maxu = m->region[1] & 0x3ff;
+        c->minv = m->region[2] & 0x3ff; c->maxv = m->region[3] & 0x3ff;
+        touched();
+    }
+    if (m->set & R_SET_BLEND) {
+        c->blend = (u32)(m->blend_a & 3) | (u32)(m->blend_b & 3) << 2 | (u32)(m->blend_c & 3) << 4 |
+                   (u32)(m->blend_d & 3) << 6;
+        c->fix = m->blend_fixed;
+        touched();
+    }
+    if (m->set & R_SET_TESTS) {
+        c->ate = m->atest_on & 1; c->atst = m->atest & 7; c->aref = m->atest_ref; c->afail = m->atest_fail & 3;
+        c->date = m->dtest_on & 1; c->datm = m->dtest_one & 1; c->zte = m->ztest_on & 1; c->ztst = m->ztest & 3;
+        touched();
+    }
+    if (m->set & R_SET_ALPHA_BIT) {
+        c->fba = m->alpha_bit & 1;
+        touched();
+    }
 }
 
-static void render_cmd_(const u32 *p, u32 nqw);
+static void render_state(const r_state *s)
+{
+    rsetup *c = &rs.c[s->setup & 1];
+    switch (s->set) {
+    case R_ST_COLOUR: rs.rgba = s->rgba; __builtin_memcpy(&rs.q, &s->q, 4); return;
+    case R_ST_TEXCOORD: __builtin_memcpy(&rs.s, &s->s, 4); __builtin_memcpy(&rs.t, &s->t, 4); return;
+    case R_ST_TEXELS: rs.u = s->u; rs.v = s->v; return;
+    case R_ST_VERTEX: vertex((s32)s->x, (s32)s->y, s->z, s->f, (int)s->kick); return;
+    case R_ST_FOG: return;
+    case R_ST_TARGET: {
+        u32 was = c->fbp;
+        c->fbp = s->target_base; c->fbw = s->target_width; c->fpsm = s->target_format; c->fbmsk = s->target_mask;
+        touched();
+        if (was != c->fbp)
+            frame_switch(was, c->fbp);
+        return;
+    }
+    case R_ST_DEPTH: c->zbp = s->depth_base; c->zpsm = 0x30 | s->depth_format; c->zmsk = s->depth_nowrite; break;
+    case R_ST_SCISSOR: __builtin_memcpy(c->sc, s->scissor, sizeof c->sc); break;
+    case R_ST_ORIGIN: c->ofx = s->origin_x; c->ofy = s->origin_y; break;
+    case R_ST_TEXALPHA: rs.ta0 = s->ta0; rs.ta1 = s->ta1; rs.aem = s->aem; break;
+    case R_ST_FOGCOL: rs.fogcol = s->fogcol; break;
+    case R_ST_DITHER: rs.dthe = s->dither; break;
+    case R_ST_COLCLAMP: rs.colclamp = s->colclamp; break;
+    case R_ST_PABE: rs.pabe = s->pabe; break;
+    case R_ST_PRMODECONT: rs.with_prim = !s->prim_from_mode; break;
+    case R_ST_PRMODE:
+        rs.prmode.iip = s->gouraud; rs.prmode.tme = s->textured; rs.prmode.fge = s->fog; rs.prmode.abe = s->blend_on;
+        rs.prmode.aa1 = s->antialias; rs.prmode.fst = s->texels; rs.prmode.ctxt = s->context;
+        break;
+    case R_ST_CLUTLINE: rs.cbw = s->clut_width; rs.cou = s->clut_u; rs.cov = s->clut_v; break;
+    case R_ST_XFER_BUF:
+        rs.x.sbp = s->from_base; rs.x.sbw = s->from_width; rs.x.spsm = s->from_format;
+        rs.x.dbp = s->to_base; rs.x.dbw = s->to_width; rs.x.dpsm = s->to_format;
+        break;
+    case R_ST_XFER_POS: rs.x.sx = s->from_x; rs.x.sy = s->from_y; rs.x.dx = s->to_x; rs.x.dy = s->to_y; break;
+    case R_ST_XFER_SIZE: rs.x.w = s->w; rs.x.h = s->h; rs.x.tag = s->tag; break;
+    case R_ST_XFER_START: touched(); rs.x.dir = s->dir; xfer_start(); return;
+    case R_ST_FINISH: DW2_REG64(DW2_GS_CSR) |= 2; break;     /* the FINISH event */
+    case R_ST_SIGNAL: DW2_REG64(DW2_GS_CSR) |= 1; break;     /* the SIGNAL event */
+    case R_ST_NOTHING: break;
+    default:
+        if (dw2_gs_stats[2]++ < 8) {
+            char line[40];
+            snprintf(line, sizeof line, "%02x", s->reg);
+            dw2_log("gs: a state word the renderer does not know: ", line);
+        }
+        break;
+    }
+    touched();
+}
+
 static void render_cmd(const u32 *p, u32 nqw)
 {
-    rc_in = 1;
-    render_cmd_(p, nqw);
-    rc_in = 0;
-}
-static void render_cmd_(const u32 *p, u32 nqw)
-{
-    census_src = 1;                          /* (DW2_GSCENSUS: the renderer's, not a packet) */
-    if (p[0] == RC_PIXELS) {
+    switch (p[0]) {
+    case RC_PIXELS: {
         u32 i;
         for (i = 0; i < p[1] && 1 + i < nqw; i++)
             xfer_data(p + 4 + i * 4, 4);
         return;
     }
-    if (p[0] == RC_WORD) {
-        reg_write((int)p[1], p[2] | (u64)p[3] << 32);
+    case RC_STATE:
+        render_state((const r_state *)(p + 4));
         return;
-    }
-    if (p[0] == RC_OBJECT) {
-        rc_obj = p[1];
-        rc_obj_size = p[2];
+    case RC_OBJECT:
+    case RC_SOURCE:                          /* what the draws are of (dw2_gs_source) */
         if (gpu_on)
             g_source(p[1], p[2]);
         return;
-    }
-    if (p[0] == RC_DRAW) {
+    case RC_TICK:                            /* dw2_gs_tick */
+        dw2_gs_clock = p[1];
+        return;
+    case RC_GRAY:                            /* gray_take */
+        g_gray(0, 0, p[1]);
+        return;
+    case RC_DRAW: {
         const r_material *m = (const r_material *)(p + 4);
         u32 mq = (sizeof(r_material) + 15) / 16, n = p[1], i;
         const r_vertex *v = (const r_vertex *)(p + 4 + mq * 4);
         if (1 + mq + n * 2 > nqw)
             return;
-        census_src = 1;                      /* (DW2_GSCENSUS: the renderer's, not a packet) */
         render_material(m);
-        gs.q = 1.0f;
+        rs.q = 1.0f;
         for (i = 0; i < n; i++, v++) {
-            u32 q;
-            __builtin_memcpy(&q, &v->q, 4);
-            if (bits(prim_attr(), 8, 1)) {
-                gs.uv = ((u64)(s32)(v->u * 16.0f) & 0x3fff) | ((u64)(s32)(v->v * 16.0f) & 0x3fff) << 16;
+            if (cur_prim()->fst) {
+                rs.u = (u32)(s32)(v->u * 16.0f) & 0x3fff;
+                rs.v = (u32)(s32)(v->v * 16.0f) & 0x3fff;
             } else {
-                u32 su, sv;
-                __builtin_memcpy(&su, &v->u, 4);
-                __builtin_memcpy(&sv, &v->v, 4);
-                gs.st = su | (u64)sv << 32;
-                gs.q = v->q;
+                rs.s = v->u;
+                rs.t = v->v;
+                rs.q = v->q;
             }
-            __builtin_memcpy(&q, &gs.q, 4);
-            gs.rgbaq = v->rgba | (u64)q << 32;
+            rs.rgba = v->rgba;
             vertex((s32)(v->x * 16.0f) & 0xffff, (s32)(v->y * 16.0f) & 0xffff, v->z, v->fog, !v->skip);
         }
+        return;
+    }
     }
 }
 
+/* the queue's quadwords: the commands, each gathered whole first (it can lie across the queue's end) */
 static struct { u32 left, at, cap; u32 *buf; } rc;
-
-/* ---------------------------------------------------------------- GIF */
-
-static struct { int active, mode, nreg, reg, left; u64 regs, tag_prim; int pre; } gif;
-
-/* the GIF unit for one path: consumes quadwords, keeping its tag state between deliveries */
-static const u32 *census_qsrc;          /* DW2_GSCENSUS: the source of each quadword being consumed (gs_thread) */
-static void gif_qwords(const u32 *q, unsigned int n)
+static void play(const u32 *q, unsigned int n)
 {
     unsigned int i;
     for (i = 0; i < n; i++, q += 4) {
-        if (census_qsrc)
-            census_src = census_qsrc[i];
-        u64 lo = q[0] | (u64)q[1] << 32, hi = q[2] | (u64)q[3] << 32;
-        if (rc.left) {                                              /* a renderer's draw (render_cmd) */
+        if (rc.left) {
             __builtin_memcpy(rc.buf + rc.at * 4, q, 16);
             rc.at++;
             if (!--rc.left)
                 render_cmd(rc.buf, rc.at);
             continue;
         }
-        if (!gif.active && q[0] == 0 && q[2] == RENDER_MARK) {
+        if (q[0] == 0 && q[2] == RENDER_MARK && q[1]) {
             if (q[1] > rc.cap) {
                 rc.cap = q[1] < (1u << 16) ? 1u << 16 : q[1];
                 rc.buf = dw2_big_alloc(rc.cap * 16);
@@ -1008,75 +708,8 @@ static void gif_qwords(const u32 *q, unsigned int n)
             rc.at = 0;
             continue;
         }
-        if (!gif.active && q[0] == 0 && q[2] == SOURCE_MARK) {      /* dw2_gs_source: not GIF data */
-            if (gpu_on)
-                g_source(q[3], q[1]);
-            continue;
-        }
-        if (!gif.active && q[0] == 0 && q[2] == TICK_MARK) {        /* dw2_gs_tick */
-            dw2_gs_clock = q[3];
-            continue;
-        }
-        if (!gif.active && q[0] == 0 && q[2] == GRAY_MARK) {        /* gray_take */
-            g_gray(0, 0, q[3]);
-            continue;
-        }
-        if (!gif.active) {
-            gif.left = (int)(lo & 0x7fff);
-            gif.pre = (int)((lo >> 46) & 1);
-            gif.mode = (int)((lo >> 58) & 3);
-            gif.nreg = (int)((lo >> 60) & 15);
-            if (!gif.nreg) gif.nreg = 16;
-            gif.regs = hi;
-            gif.reg = 0;
-            if (gif.pre && gif.mode == 0)
-                reg_write(0, (lo >> 47) & 0x7ff);
-            gs.q = 1.0f;
-            gif.active = gif.left > 0;
-            continue;
-        }
-        if (gif.mode == 0) {           /* PACKED: one register per quadword */
-            int r = (int)((gif.regs >> (gif.reg * 4)) & 15);
-            switch (r) {
-            case 0x0: reg_write(0, lo & 0x7ff); break;
-            case 0x1: gs.rgbaq = (lo & 0xff) | ((lo >> 32) & 0xff) << 8 | (hi & 0xff) << 16 | ((hi >> 32) & 0xff) << 24 |
-                                 (u64)*(u32 *)&gs.q << 32; break;
-            case 0x2: gs.st = lo; gs.q = *(float *)&(u32){ (u32)hi }; break;
-            case 0x3: gs.uv = (lo & 0x3fff) | ((lo >> 32) & 0x3fff) << 16; break;
-            case 0x4: vertex((s32)(lo & 0xffff), (s32)((lo >> 32) & 0xffff), (u32)((hi >> 4) & 0xffffff), (u32)((hi >> 36) & 0xff), !((hi >> 47) & 1)); break;
-            case 0x5: vertex((s32)(lo & 0xffff), (s32)((lo >> 32) & 0xffff), (u32)hi, 0, !((hi >> 47) & 1)); break;
-            case 0xa: gs.fog = (hi >> 36) & 0xff; break;
-            case 0xc: vertex((s32)(lo & 0xffff), (s32)((lo >> 32) & 0xffff), (u32)((hi >> 4) & 0xffffff), (u32)((hi >> 36) & 0xff), 0); break;
-            case 0xd: vertex((s32)(lo & 0xffff), (s32)((lo >> 32) & 0xffff), (u32)hi, 0, 0); break;
-            case 0xe: reg_write((int)(hi & 0xff), lo); break;
-            case 0xf: break;
-            default: reg_write(r, lo); break;
-            }
-            if (++gif.reg >= gif.nreg) {
-                gif.reg = 0;
-                if (--gif.left <= 0)
-                    gif.active = 0;
-            }
-        } else if (gif.mode == 1) {    /* REGLIST: two 64-bit registers per quadword */
-            u64 d[2] = { lo, hi };
-            int k;
-            for (k = 0; k < 2 && gif.active; k++) {
-                int r = (int)((gif.regs >> (gif.reg * 4)) & 15);
-                if (r != 0xe && r != 0xf)
-                    reg_write(r == 0xa ? 0x0a : r, d[k]);
-                if (++gif.reg >= gif.nreg) {
-                    gif.reg = 0;
-                    if (--gif.left <= 0) {
-                        gif.active = 0;
-                        /* an odd register count pads the last quadword */
-                    }
-                }
-            }
-        } else {                       /* IMAGE */
-            xfer_data(q, 4);
-            if (--gif.left <= 0)
-                gif.active = 0;
-        }
+        if (dw2_gs_stats[3]++ < 4)
+            dw2_log("gs: a quadword in the queue that is no command, passed over", 0);
     }
 }
 
@@ -1116,8 +749,6 @@ static void frame_out(int done_fbp, int to_file);
 static u32 *queue;
 static volatile u32 q_head, q_tail;
 static volatile long long gs_busy_from;    /* when the GS thread began the chunk it is drawing, or 0 (dw2_gs_queue_state) */
-static u32 *qsrc;                               /* DW2_GSCENSUS: beside each quadword, the address it came from */
-extern unsigned int dw2_census_src;             /* (render.c) */          /* written by producers / by the GS thread, in quadwords */
 
 /* DW2_TIMELINE=N: from vertical blank N, 400 lines: each blank (display buffer, queue) and each turn of the drawing
    to another buffer, with its time after the blank */
@@ -1213,9 +844,7 @@ static void *gs_thread(void *arg)
             {
                 long long t0 = dw2_now_us();
                 gs_busy_from = t0;
-                census_qsrc = qsrc ? qsrc + t : 0;
-                gif_qwords(queue + t * 4, n);
-                census_qsrc = 0;
+                play(queue + t * 4, n);
                 gs_busy_from = 0;
                 dw2_times[2] += (unsigned int)(dw2_now_us() - t0);
             }
@@ -1242,22 +871,6 @@ static void *gs_thread(void *arg)
             continue;
         }
         dw2_gs_poll();
-        if (census_on > 0) {
-            static unsigned int dumped;
-            if (dw2_vblanks() / 600 != dumped) {
-                dumped = dw2_vblanks() / 600;
-                census_dump();
-            }
-        }
-        if (gslog_armed && gslog_fd < 0) {
-            char path[300];
-            const char *dir = getenv("DW2_FRAMES"), *p2;
-            int k = 0;
-            for (p2 = dir ? dir : "."; *p2 && k < 280; ) path[k++] = *p2++;
-            for (p2 = "/gslog.txt"; *p2; ) path[k++] = *p2++;
-            path[k] = 0;
-            gslog_fd = open(path, 0x241, 0644);
-        }
         nap_grown(&nap, spins - SPINS / 4);
     }
     return 0;
@@ -1271,15 +884,12 @@ static void gs_start(void)
        again each time, 700 ns a packet, half of the VIF's time in the opening) */
     if (started || __sync_lock_test_and_set(&started, 1))
         return;
-    census_on = getenv("DW2_GSCENSUS") != 0;
     nofog = getenv("DW2_NOFOG") != 0;
     noz = getenv("DW2_NOZ") != 0;
     notex = getenv("DW2_NOTEX") != 0;
     make_columns();
     gpu_start();
     queue = dw2_big_alloc(QUEUE_QW * 16);
-    if (census_on)
-        qsrc = dw2_big_alloc(QUEUE_QW * 4);
     pthread_create(&th, 0, gs_thread, 0);
 }
 
@@ -1305,9 +915,6 @@ static void enqueue(const u32 *qw, unsigned int count)
         n = count < room ? count : room;
         if (n > QUEUE_QW - h) n = QUEUE_QW - h;
         __builtin_memcpy(queue + h * 4, qw, n * 16);
-        if (qsrc)
-            for (i = 0; i < n; i++)
-                qsrc[h + i] = dw2_census_src;
         __sync_synchronize();
         q_head = (h + n) & (QUEUE_QW - 1);
         qw += n * 4;
@@ -1320,10 +927,10 @@ static void enqueue(const u32 *qw, unsigned int count)
    then draws from that data; the GPU renderer names what it draws by it (gs_gpu.h, g_match). */
 void dw2_gs_source(unsigned int address, unsigned int qwc)
 {
-    u32 q[4] = { 0, qwc, SOURCE_MARK, address };
+    u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_SOURCE, address, qwc, 0 };
     if (!gpu)
         return;
-    enqueue(q, 1);
+    enqueue(q, 2);
 }
 
 /* The opening's picture that turns grey (gs_gpu.h, g_gray): the game has fetched the buffer at block `base`
@@ -1331,20 +938,20 @@ void dw2_gs_source(unsigned int address, unsigned int qwc)
 void dw2_gs_drain(void);
 static void gray_take(u32 base)
 {
-    u32 q[4] = { 0, 0, GRAY_MARK, base };
+    u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_GRAY, base, 0, 0 };
     if (!gpu || !queue)
         return;
-    enqueue(q, 1);
+    enqueue(q, 2);
     dw2_gs_drain();
 }
 
 /* render.c: a send the game made at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
 void dw2_gs_tick(unsigned int tick)
 {
-    u32 q[4] = { 0, 0, TICK_MARK, tick };
+    u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_TICK, tick, 0, 0 };
     if (!queue)
         return;
-    enqueue(q, 1);
+    enqueue(q, 2);
 }
 
 void dw2_gs_drain(void)
@@ -1361,12 +968,6 @@ void dw2_gs_drain(void)
 
 /* port/src/render.c: a renderer's command (RENDER_MARK and its quadwords), in order with the packets */
 void dw2_render_enqueue(const void *qw, unsigned int count)
-{
-    gs_start();
-    enqueue((const u32 *)qw, count);
-}
-
-void dw2_gif_data(const void *qw, unsigned int count)
 {
     gs_start();
     enqueue((const u32 *)qw, count);
@@ -1402,40 +1003,30 @@ void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, u
         }
 }
 
-/* port/src/native_model.c: a finished GS packet (GIF tags and their data) in place of a kick of the vector unit;
-   `name` and `size` stand for it where the GPU renderer pairs what two ticks drew (dw2_gs_source) */
-int dw2_native_on(const char *family);
+/* port/src/native_model.c, native_stage.c: what a native program computed, in the layout the vector unit left it
+   for the drawing chip; `name` and `size` stand for it where the GPU renderer pairs what two ticks drew. Read into
+   the renderer's draws (port/src/render.c, dw2_native_draw); what that reader does not know is not drawn. */
 int dw2_native_draw(const u32 *qw, u32 n, u32 name, u32 size);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size)
 {
+    static unsigned int done, left;
     if (!n)
         return;
     gs_start();
-    {   /* DW2_NATIVE=render: as the renderer's draws (port/src/render.c) */
-        static int on = -1;
-        if (on < 0)
-            on = dw2_native_on("render");
-        if (on) {
-            static unsigned int done, left;
-            if (dw2_native_draw(qw, n, name, size)) {
-                if (++done % 200000 == 1) {
-                    char line[80];
-                    snprintf(line, sizeof line, "%u packets as draws, %u left as packets", done, left);
-                    dw2_log("renderer: ", line);
-                }
-                return;
-            }
-            if (left++ < 8) {
-                char line[120];
-                extern int dw2_render_unknown;
-                snprintf(line, sizeof line, "a packet left as it is: %08x %08x %08x %08x (name %08x, word %02x)", qw[0], qw[1], qw[2], qw[3], name, dw2_render_unknown);
-                dw2_log("renderer: ", line);
-            }
+    if (dw2_native_draw(qw, n, name, size)) {
+        if (++done % 200000 == 1) {
+            char line[80];
+            snprintf(line, sizeof line, "%u packets as draws, %u not drawn", done, left);
+            dw2_log("renderer: ", line);
         }
+        return;
     }
-    dw2_gs_source(name, size / 16);
-    dw2_census_src = name;
-    enqueue(qw, n);
+    if (left++ < 8) {
+        char line[120];
+        extern int dw2_render_unknown;
+        snprintf(line, sizeof line, "a packet not drawn: %08x %08x %08x %08x (name %08x, word %02x)", qw[0], qw[1], qw[2], qw[3], name, dw2_render_unknown);
+        dw2_log("renderer: ", line);
+    }
 }
 
 
@@ -1933,69 +1524,12 @@ static void frame_out(int done_fbp, int to_file)
         path[k] = 0;
     }
     write_png(path, rgb, w, rows);
-    {   /* DW2_VRAMDUMP=TBP,TBW,PSM,W,H (hex): that area of GS memory as well, as texturing reads it (vram.png) */
-        const char *e = getenv("DW2_VRAMDUMP");
-        if (e) {
-            u32 f[5] = { 0, 0, 0, 0, 0 };
-            int n = 0, k;
-            for (; *e && n < 5; e++) {
-                int c = *e;
-                if (c == ',') { n++; continue; }
-                f[n] = f[n] * 16 + (u32)(c <= '9' ? c - '0' : (c | 32) - 'a' + 10);
-            }
-            if (n == 1) {                  /* two fields: a whole TEX0 (low word, high word), with its CLUT */
-                u64 t = (u64)f[0] | (u64)f[1] << 32;
-                load_clut(t | 1ull << 61);
-                {
-                    static int said;
-                    if (said++ % 8 == 0) {
-                        char tl[240];
-                        int q, o = 0;
-                        o += snprintf(tl + o, sizeof tl - (unsigned)o, "texa %08x%08x clut16 %d:", (u32)(gs.texa >> 32),
-                                      (u32)gs.texa, gs.clut16);
-                        for (q = 0; q < 16; q++)
-                            o += snprintf(tl + o, sizeof tl - (unsigned)o, " %04x", gs.clut[bits(t, 56, 5) * 16 + q]);
-                        dw2_log("vramdump: ", tl);
-                    }
-                }
-                f[3] = 1u << bits(t, 26, 4);
-                f[4] = 1u << bits(t, 30, 4);
-                f[1] = bits(t, 14, 6); f[2] = bits(t, 20, 6); f[0] = bits(t, 0, 14);
-                f[0] |= (u32)(bits(t, 56, 5) << 16);
-            }
-            if (f[3] > 1024) f[3] = 1024;
-            if (f[4] > 640) f[4] = 640;
-            {
-                u64 t0 = (u64)(f[0] & 0x3fff) | (u64)f[1] << 14 | (u64)f[2] << 20 | 10ull << 26 | 10ull << 30 |
-                         (u64)(f[0] >> 16) << 56;
-                for (y = 0; y < (int)f[4]; y++)
-                    for (x = 0; x < (int)f[3]; x++) {
-                        u32 c = tex_fetch_raw(t0, x, y);
-                        rgb[(y * (int)f[3] + x) * 3] = (u8)c;
-                        rgb[(y * (int)f[3] + x) * 3 + 1] = (u8)(c >> 8);
-                        rgb[(y * (int)f[3] + x) * 3 + 2] = (u8)(c >> 16);
-                    }
-            }
-            for (k = 0; path[k]; k++)
-                ;
-            while (k > 0 && path[k - 1] != '/')
-                k--;
-            path[k] = 0;
-            {
-                const char *s = "vram.png";
-                int j = 0;
-                while (s[j]) { path[k + j] = s[j]; j++; }
-                path[k + j] = 0;
-            }
-            write_png(path, rgb, (int)f[3], (int)f[4]);
-        }
-    }
     {   /* one line per frame: display registers and what was drawn since the last frame */
         static unsigned int last[8];
         char line[160];
         int k = 0, i;
         unsigned int vals[8] = { (u32)pmode, (u32)fb, fbp, dw2_gs_stats[0] - last[0], dw2_gs_stats[1] - last[1],
-                                 dw2_gs_stats[3] - last[3], dw2_gs_stats[2] - last[2], (u32)bits(gs.c[0].frame, 0, 9) };
+                                 dw2_gs_stats[3] - last[3], dw2_gs_stats[2] - last[2], rs.c[0].fbp };
         static const char hx[] = "0123456789abcdef";
         for (i = 0; i < 8; i++) {
             int d;
@@ -2006,7 +1540,7 @@ static void frame_out(int done_fbp, int to_file)
         line[k] = 0;
         for (i = 0; i < 8; i++)
             last[i] = dw2_gs_stats[i];
-        dw2_log("frame: pmode dispfb fbp prims xfers vu1calls badregs frame1fbp", line);
+        dw2_log("frame: pmode dispfb fbp prims xfers noncommands unknownwords frame1fbp", line);
         {
             static unsigned int lastt[8];
             char tl[160];
@@ -2018,34 +1552,6 @@ static void frame_out(int done_fbp, int to_file)
             snprintf(tl, sizeof tl, " %u %u %u %u %u %u %u %u", v[0] / 1000, v[1] / 1000, v[2] / 1000, v[3] / 1000,
                      v[4] / 1000, v[5] / 1000, v[6] / 1000, v[7]);
             dw2_log("times: vif1 gif gs sync ring queue handlers(ms) ticks", tl);
-            {
-                static unsigned int lastc[4];
-                char cl[96];
-                snprintf(cl, sizeof cl, "%u %u %u live %u", tc_stats[0] - lastc[0], tc_stats[1] - lastc[1], tc_stats[2] - lastc[2], tc_stats[3] - lastc[3]);
-                __builtin_memcpy(lastc, tc_stats, sizeof lastc);
-                dw2_log("texcache: decodes texels emptyings, live-read primitives ", cl);
-            }
-        }
-        {
-            static unsigned int lastpx[5];
-            int d;
-            k = 0;
-            for (i = 0; i < 5; i++) {
-                unsigned int v = dw2_px[i] - lastpx[i];
-                lastpx[i] = dw2_px[i];
-                line[k++] = ' ';
-                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(v >> d) & 15];
-            }
-            line[k] = 0;
-            {   /* and the depth buffer of context 2 at the screen centre, as stored */
-                ctx *c2 = &gs.c[1];
-                u32 zbp = bits(c2->zbuf, 0, 9) * 32, zpsm = 0x30 | bits(c2->zbuf, 24, 4), fbw = bits(c2->frame, 16, 6);
-                u32 zv = vram_read((int)zpsm, zbp, fbw, 320, 112);
-                line[k++] = ' ';
-                for (d = 28; d >= 0; d -= 4) line[k++] = hx[(zv >> d) & 15];
-                line[k] = 0;
-            }
-            dw2_log("pixels: scissor alpha depth dalpha written zcentre", line);
         }
     }
 }

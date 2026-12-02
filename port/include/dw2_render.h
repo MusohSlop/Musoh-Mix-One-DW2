@@ -115,6 +115,52 @@ int r_ready(void);
 int r_material_word(r_material *m, int reg, unsigned long long value);
 void r_state_word(int reg, unsigned long long value);
 
+/* The drawing state that is no part of a material, by name (Step 6): what r_state_word reads out of such a word.
+   `set` says which group the call gives (R_ST_*); the groups of one set-up go to `setup` (0 or 1), as a
+   material's do. */
+enum {
+    R_ST_TARGET = 1,        /* target: base (2048-pixel units), width (64-pixel units), format, mask (bits kept) */
+    R_ST_DEPTH = 2,         /* depth: base, format (0-3: 32, 24, 16, 16S), nowrite */
+    R_ST_SCISSOR = 4,       /* scissor: x0, x1, y0, y1, inclusive */
+    R_ST_ORIGIN = 8,        /* origin: x, y in sixteenths of a pixel (what is taken off the vertices) */
+    R_ST_TEXALPHA = 16,     /* the alpha of 24- and 16-bit texels: ta0, ta1, and aem (black is transparent) */
+    R_ST_FOGCOL = 32,       /* fog colour */
+    R_ST_DITHER = 64,       /* dither on */
+    R_ST_COLCLAMP = 128,    /* colour clamped (not wrapped) */
+    R_ST_PABE = 256,        /* blending only where the source alpha's top bit is set */
+    R_ST_PRMODE = 512,      /* prim attributes used when prim_from_mode (the fields of a material's R_SET_PRIM) */
+    R_ST_PRMODECONT = 1024, /* 1: a draw's attributes come with its prim, 0: from R_ST_PRMODE */
+    R_ST_CLUTLINE = 2048,   /* where a CSM2 palette is a line: clut_width, clut_u, clut_v */
+    R_ST_XFER_BUF = 4096,   /* a transfer's buffers: from/to base (256-byte blocks), width, format */
+    R_ST_XFER_POS = 8192,   /* its rectangles' corners */
+    R_ST_XFER_SIZE = 16384, /* its size, and the tag a loader gave it (port/src/texstore.c) */
+    R_ST_XFER_START = 32768, /* it starts: direction 0 to the drawing memory, 2 inside it */
+    R_ST_FINISH = 65536,    /* the game's FINISH and SIGNAL events */
+    R_ST_SIGNAL = 131072,
+    R_ST_NOTHING = 262144,  /* a word with no part here (a texture flush, levels' bases, ...): the state is read again */
+    R_ST_COLOUR = 524288,   /* a vertex's colour and Q, given on their own */
+    R_ST_TEXCOORD = 1048576, /* its S and T */
+    R_ST_TEXELS = 2097152,  /* its U and V (sixteenths of a texel) */
+    R_ST_VERTEX = 4194304,  /* a vertex on its own: x, y (sixteenths), z, fog, kick (0: no triangle ends there) */
+    R_ST_FOG = 8388608,     /* a vertex's fog given on its own (unused by the drawing) */
+    R_ST_UNKNOWN = 16777216 /* a word the renderer does not know (`reg`): counted */
+};
+typedef struct r_state {
+    unsigned int set, setup, reg;
+    unsigned int target_base, target_width, target_format, target_mask;
+    unsigned int depth_base, depth_format, depth_nowrite;
+    unsigned int scissor[4];
+    int origin_x, origin_y;
+    unsigned int ta0, ta1, aem, fogcol, dither, colclamp, pabe;
+    unsigned char prim, gouraud, textured, fog, blend_on, antialias, texels, context;
+    unsigned int prim_from_mode, clut_width, clut_u, clut_v;
+    unsigned int from_base, from_width, from_format, to_base, to_width, to_format;
+    unsigned int from_x, from_y, to_x, to_y, w, h, tag, dir;
+    unsigned int rgba, s, t, q, u, v;               /* (s, t, q: a float's bits) */
+    unsigned int x, y, z, f, kick;
+} r_state;
+void r_state_set(const r_state *s);
+
 /* The game thread's draws, while the frame is still a chain of packets: from r_record_begin, the calls are kept;
    r_record_mark puts a mark where they go into the game's VIF packet (a sceVif1Packet), and they are drawn when
    the stream reaches it. r_record_cancel drops what was kept since r_record_begin. */

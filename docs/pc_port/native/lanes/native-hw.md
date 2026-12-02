@@ -93,6 +93,17 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   per-thread CPU measurement under the lock) were removed from the guest at the hand-back; copies are in the
   session scratchpad's native-hw folder. The guest's `/tmp/native-hw` and `~/wt/native-hw-*` are cleared.
 
+### Second run (branch `native-hw2`, from main e4fa5b2e)
+
+- Baselines of e4fa5b2e (the branch point; its code is dbc52928's but for a log line): recorded by this run into
+  `~/dw2-baselines/main/e4fa5b2e/{us_free,us_soak,opening}` (us_free 330 s, 14,293 ticks; us_soak 700 s, 36,113
+  ticks; the opening PAD=/dev/null 420 s, 14,064 ticks, `pads/opening_ticks.txt`; the guest was quieter than in the
+  first run, so more ticks).
+- (6) done: the GPU translator draws from named state; gs.c's GIF parser and register model are gone (commit
+  "native-hw2: the drawing state by name").
+- Next: (7) the GS memory model (measured first: which paths still read or write it), (8), (9).
+- The run's guest helpers: `~/hw2/` on the guest (copies in the session scratchpad's `native-hw2` folder).
+
 ## Log
 - Decided (agent): the order of work in State, because each piece then removes one layer with the others still
   in place to compare against (the chain stays the reference until the lists are proven equal by the check mode).
@@ -132,3 +143,20 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   step before gs.c's GIF parser can go. What it does not read still goes to the GS as it is, counted
   (dw2_gs_stats[7]) and logged; none in Free Mode or the opening. No static was added for the count: a port static
   moves the game's data (the digest then differs by pointers).
+- (second run) Decided (agent): the drawing state that is no part of a material is read out of the game's words in
+  render.c (`r_state_word` -> `r_state`, named groups R_ST_*), next to `r_material_word`, and the GS thread's queue
+  carries only renderer commands (draws, named state, transfers' pixels, what the draws are of, the tick and grey-out
+  marks), because then gs.c keeps no register and parses no GIF tag: the translator's state is a struct of named
+  fields (`rs`: per set-up the texture's descriptor, texel use, wrap, origin, scissor, blend, tests, target, depth
+  buffer; the texture alpha, fog colour, transfer). The texture stays named by the game's descriptor (its TEX0
+  arithmetic, decided in Step 5). What the old register writes did besides setting state is kept where it decides a
+  picture: every state change makes the translator build its state again at the next vertex (as every register
+  write above 5 did), a new primitive starts a new run, a change of the target's base turns the frame, a texture's
+  palette is loaded where its descriptor is set. Vertex words given on their own (RGBAQ, ST, UV, XYZ) are kept as
+  named groups (R_ST_COLOUR ...; none seen in the tests, counted). GIF data the reader does not take is not drawn
+  (logged): none in Free Mode, the soak or the opening (the base's own count of it, `dw2_gs_stats[7]`, was 0, and
+  so was "left as packets"). Removed with the register model: DW2_GSLOG, DW2_GSCENSUS (and
+  `tools/pc_port/census_run.sh`), DW2_TEXPROV, DW2_VRAMDUMP, the frame log's pixel and texture-cache lines.
+- Found: the port's data moves with any change of the port's own data (strings, statics: `symdiff.py` in the
+  scratchpad, -896 bytes for the game's read-only tables, -576 for some of its data, after this change), yet every
+  tick's digest stayed equal: the digest's data holds no pointer into what moved this time.

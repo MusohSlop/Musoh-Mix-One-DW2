@@ -209,8 +209,6 @@ static void gt_download(int i, int x, int y, int w, int h)
     g_flush();
     gpu->read(i, x, y, w, h, g_px);
     g_stats[1]++;
-    prov_init();
-    prov_writer = 2;                        /* (DW2_TEXPROV: a target's picture read back) */
     for (j = 0; j < h; j++)
         for (k = 0; k < w; k++) {
             u32 p = g_px[j * w + k], v;
@@ -562,7 +560,7 @@ int tn_palette(u64 t0, u32 *clut, int *is16);
 u64 tn_content(u32 lo, u32 hi);
 void tn_report(char *line, unsigned int size);
 const unsigned int *r_pixels_get(unsigned long long t0, int *w, int *h);   /* render.c */
-static u32 tn_clut[512];                   /* the palette of the texture being decoded (as gs.clut holds one) */
+static u32 tn_clut[512];                   /* the palette of the texture being decoded (as rs.clut holds one) */
 static int tn_16, tn_pal;                  /* its entries are 16-bit; it came from the table */
 static u32 tn_stats[8];                    /* decodes from the table; from the GS model: a target's picture; from the
                                               table with texels under another format's load; from the GS model: a
@@ -593,12 +591,12 @@ static u32 tn_colour(u64 t0, u32 psm, u32 v)
 {
     switch (psm) {
     case PSMCT32: return v;
-    case PSMCT24: return v | ((bits(gs.texa, 15, 1) && !(v & 0xffffff)) ? 0 : bits(gs.texa, 0, 8) << 24);
-    case PSMCT16: case PSMCT16S: return c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8));
+    case PSMCT24: return v | ((rs.aem && !(v & 0xffffff)) ? 0 : rs.ta0 << 24);
+    case PSMCT16: case PSMCT16S: return c16to32(v, rs.aem, rs.ta0, rs.ta1);
     case PSMT8: case PSMT8H: v = tn_clut[v & 255]; break;
     default: v = tn_clut[(bits(t0, 56, 5) & 15) * 16 + (v & 15)]; break;
     }
-    return tn_16 ? c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8)) : v;
+    return tn_16 ? c16to32(v, rs.aem, rs.ta0, rs.ta1) : v;
 }
 
 /* the palette of t0 from the table, as a hash for the texture cache (clut_hash's meaning); 0: not paletted; with
@@ -642,9 +640,9 @@ static u64 tn_clut_hash(u64 t0)
     }
     tn_pal = 1;
     if (tn_mode() == 2) {                      /* the GS model's palette buffer, as the draw will read it */
-        int bad = tn_16 != gs.clut16;
+        int bad = tn_16 != rs.clut16;
         for (i = 0; i < n; i++)
-            bad |= tn_clut[at + i] != gs.clut[at + i];
+            bad |= tn_clut[at + i] != rs.clut[at + i];
         tn_stats[6]++;
         if (bad) {
             tn_stats[7]++;
@@ -713,17 +711,14 @@ static void tn_fetch(u64 t0, int native, int x0, int y0, int w, int h, u32 *out)
             tn_why(t0, "from the GS model: a format the table does not keep");
         }
     }
-    prov_acc = 0;
     for (y = 0; y < h; y++)
         for (x = 0; x < w; x++)
             out[y * w + x] = tex_fetch_raw(t0, x0 + x, y0 + y);
-    if (vprov)
-        prov_note(0, bits(t0, 0, 14), prov_acc);    /* (DW2_TEXPROV) */
 }
 
-static gtex *gtex_get(ctx *c)
+static gtex *gtex_get(const rsetup *c)
 {
-    u64 t0 = c->tex0, key, ch, content;
+    u64 t0 = tex_word(c), key, ch, content;
     int found, ti, nat, pw_, ph_;
     u32 tbp = bits(t0, 0, 14), tbw = bits(t0, 14, 6), set, m;
     int psm = (int)bits(t0, 20, 6), w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), i, x, y;
@@ -748,7 +743,7 @@ static gtex *gtex_get(ctx *c)
     set = (u32)((key ^ (key >> 29) ^ ch ^ (ch >> 31)) * 0x9e3779b1u) >> 24;
     for (i = 0; i < 4; i++) {
         gtex *k = &gtc[(set + (u32)i) & (GTC_N - 1)];
-        if (k->handle >= 0 && k->key == key && k->texa == gs.texa && k->chash == ch && k->w == w) {
+        if (k->handle >= 0 && k->key == key && k->texa == texa_key() && k->chash == ch && k->w == w) {
             e = k;
             break;
         }
@@ -789,12 +784,12 @@ static gtex *gtex_get(ctx *c)
             if (e->used_tick == g_tick)
                 g_over[g_side] = 1;         /* (drawn with already this tick, with the picture as it was then) */
             gpu->texture_copy(e->handle, 0, 0, cw, chh, ti, 0, 0,
-                              (u32)(psm == PSMCT32 ? 0 : 1) | bits(gs.texa, 0, 8) << 8 | bits(gs.texa, 32, 8) << 16 |
-                              bits(gs.texa, 15, 1) << 24);
+                              (u32)(psm == PSMCT32 ? 0 : 1) | rs.ta0 << 8 | rs.ta1 << 16 |
+                              rs.aem << 24);
             e->tgen = t->gen;
             g_stats[4]++;
         }
-        e->key = key; e->texa = gs.texa; e->chash = ch;
+        e->key = key; e->texa = texa_key(); e->chash = ch;
         e->valid = 1; e->part = 0; e->fromfb = 1; e->content = 0;
         e->w = w; e->h = h; e->psm = psm; e->tbp = tbp; e->tbw = tbw;
         e->lo = tbp; e->hi = tbp + area_blocks(tbw, psm, (u32)h);
@@ -873,7 +868,7 @@ renew:
             e->handle = -1;
         }
     }
-    found = content ? gcc_take(key, gs.texa, ch, w, h, content) : -1;
+    found = content ? gcc_take(key, texa_key(), ch, w, h, content) : -1;
     if (found >= 0) {
         if (e->handle >= 0)
             g_free_later(e->handle);
@@ -886,7 +881,7 @@ renew:
         g_stats[3]++;
     }
     e->content = content;
-    e->key = key; e->texa = gs.texa; e->chash = ch;
+    e->key = key; e->texa = texa_key(); e->chash = ch;
     e->valid = 1; e->part = 0; e->fromfb = 0; e->tsrc = 0;
     e->w = w; e->h = h; e->psm = psm; e->tbp = tbp; e->tbw = tbw;
     e->lo = tbp; e->hi = tbp + area_blocks(tbw, psm, (u32)h);
@@ -903,16 +898,16 @@ static void g_gray(u32 op, u32 level, u32 base);
 /* a transfer starts (xfer_start): what it reads must be in GS memory, and what it writes is new there */
 static void gpu_xfer(void)
 {
-    u32 dir = bits(gs.trxdir, 0, 2);
-    u32 sbp = bits(gs.bitbltbuf, 0, 14), sbw = bits(gs.bitbltbuf, 16, 6), dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6);
-    int spsm = (int)bits(gs.bitbltbuf, 24, 6), dpsm = (int)bits(gs.bitbltbuf, 56, 6);
-    int sx = (int)bits(gs.trxpos, 0, 11), sy = (int)bits(gs.trxpos, 16, 11), dx = (int)bits(gs.trxpos, 32, 11), dy = (int)bits(gs.trxpos, 48, 11);
-    int w = (int)bits(gs.trxreg, 0, 12), h = (int)bits(gs.trxreg, 32, 12), i;
+    u32 dir = rs.x.dir;
+    u32 sbp = rs.x.sbp, sbw = rs.x.sbw, dbp = rs.x.dbp, dbw = rs.x.dbw;
+    int spsm = (int)rs.x.spsm, dpsm = (int)rs.x.dpsm;
+    int sx = (int)rs.x.sx, sy = (int)rs.x.sy, dx = (int)rs.x.dx, dy = (int)rs.x.dy;
+    int w = (int)rs.x.w, h = (int)rs.x.h, i;
     u32 m, lo, hi;
     int screen = 0, src = -1;
     if (dir != 0 && dir != 2)
         return;
-    tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, bits(gs.trxreg, 12, 20));   /* (Step 5: a loader's texels into the table) */
+    tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, rs.x.tag);   /* (Step 5: a loader's texels into the table) */
     if (gpu_on && dir == 0 && g_gray_have && dw2_opening_runs && dx == 0 && w == g_gray_w && dpsm == PSMCT32 && dbw == (u32)g_gray_bw) {
         /* CGrayOut::GrayOut loads the picture, two colour steps greyer each time, in two pieces: the first is the
            step. The renderer draws its own copy as much greyer and shows it; the buffer is the one on show. */
@@ -970,8 +965,8 @@ static void gpu_xfer(void)
             if (e->used_tick == g_tick)
                 g_over[g_side] = 1;         /* (as for texels written, gtex_get) */
             gpu->texture_copy(e->handle, dx, dy, w, h, src, sx, sy,
-                              (u32)(dpsm == PSMCT32 ? 0 : dpsm == PSMCT24 ? 1 : 2) | bits(gs.texa, 0, 8) << 8 |
-                              bits(gs.texa, 32, 8) << 16 | bits(gs.texa, 15, 1) << 24);
+                              (u32)(dpsm == PSMCT32 ? 0 : dpsm == PSMCT24 ? 1 : 2) | rs.ta0 << 8 |
+                              rs.ta1 << 16 | rs.aem << 24);
             g_stats[4]++;
             e->fromfb = 1;
             e->content = 0;
@@ -1003,13 +998,13 @@ static int disp_rows(void)
     return h <= 0 || h > 512 ? 256 : h;
 }
 
-static void g_state_build(ctx *c, u64 attr)
+static void g_state_build(const rsetup *c, const rprim *attr)
 {
     int fromfb = 0;
     gstate n;
-    u32 fbp = bits(c->frame, 0, 9) * 32, fbw = bits(c->frame, 16, 6), fbmsk = bits(c->frame, 32, 32), test = (u32)c->test;
-    int fpsm = (int)bits(c->frame, 24, 6), need_h = (int)bits(c->scissor, 48, 11) + 1, ti, cap;
-    int ate = (int)(test & 1), atst = (int)bits(test, 1, 3), afail = (int)bits(test, 12, 2);
+    u32 fbp = c->fbp * 32, fbw = c->fbw, fbmsk = c->fbmsk;
+    int fpsm = (int)c->fpsm, need_h = (int)c->sc[3] + 1, ti, cap;
+    int ate = (int)c->ate, atst = (int)c->atst, afail = (int)c->afail;
     gtgt *t;
     __builtin_memset(&n, 0, sizeof n);
     /* a buffer's picture ends where the display's does: the rows after it in the last pages hold textures */
@@ -1035,8 +1030,8 @@ static void g_state_build(ctx *c, u64 attr)
         if ((fbmsk & 0xff0000) == 0xff0000) n.wmask &= ~4u;
         if ((fbmsk & 0xff000000u) == 0xff000000u || fpsm == PSMCT24) n.wmask &= ~8u;
     }
-    if (bits(test, 16, 1) && !noz) {
-        int zpsm = 0x30 | (int)bits(c->zbuf, 24, 4), ztst = (int)bits(test, 17, 2);
+    if (c->zte && !noz) {
+        int zpsm = (int)c->zpsm, ztst = (int)c->ztst;
         if (ztst == 0)
             n.skip = 1;
         /* PSMZ32 and PSMZ24 are one buffer: 24-bit depth is the low three bytes of the same words. The opening
@@ -1044,8 +1039,8 @@ static void g_state_build(ctx *c, u64 attr)
            nothing had cleared. Both use the 24-bit scale (a 32-bit value beyond it is the largest). */
         if (zpsm == PSMZ24)
             zpsm = PSMZ32;
-        n.ztarget = gt_get(bits(c->zbuf, 0, 9) * 32, fbw, zpsm, 1, t->h);
-        n.depth = (u32)ztst | 4 | (bits(c->zbuf, 32, 1) ? 0 : 8);
+        n.ztarget = gt_get(c->zbp * 32, fbw, zpsm, 1, t->h);
+        n.depth = (u32)ztst | 4 | (c->zmsk ? 0 : 8);
         n.zmax = zpsm == PSMZ32 ? 0xffffffu : 0xffffu;
         n.zscale = zpsm == PSMZ32 ? 1.0f / 16777216.0f : 1.0f / 65536.0f;
     } else {
@@ -1060,42 +1055,42 @@ static void g_state_build(ctx *c, u64 attr)
             else { n.wmask &= 7; n.depth &= ~8u; }
         } else {
             n.flags |= DW2_GPU_ATE | (u32)atst << DW2_GPU_ATST_SHIFT;
-            n.aref = (int)bits(test, 4, 8);
+            n.aref = (int)c->aref;
             n.fail = afail;
         }
     }
-    if (bits(attr, 6, 1))
-        n.blend = (u32)(c->alpha & 0xff) | bits(c->alpha, 32, 8) << 8 | 1u << 16;
-    if (bits(attr, 5, 1) && !nofog) {
+    if (attr->abe)
+        n.blend = c->blend | c->fix << 8 | 1u << 16;
+    if (attr->fge && !nofog) {
         n.flags |= DW2_GPU_FGE;
-        n.fogcol = (u32)gs.fogcol & 0xffffff;
+        n.fogcol = rs.fogcol;
     }
-    if (bits(c->fba, 0, 1))
+    if (c->fba)
         n.flags |= DW2_GPU_FBA;
-    n.iip = (int)bits(attr, 3, 1);
-    n.fst = (int)bits(attr, 8, 1);
-    n.tw = 1 << bits(c->tex0, 26, 4);
-    n.th = 1 << bits(c->tex0, 30, 4);
-    if (bits(attr, 4, 1) && !notex) {
+    n.iip = (int)attr->iip;
+    n.fst = (int)attr->fst;
+    n.tw = 1 << bits(c->tex, 26, 4);
+    n.th = 1 << bits(c->tex, 30, 4);
+    if (attr->tme && !notex) {
         gtex *e = gtex_get(c);
         if (e) {
             e->used_tick = g_tick;
             n.texture = e->handle;
             fromfb = e->fromfb;
             n.texkey = e->key ^ (e->chash * 0x9e3779b97f4a7c15ull);
-            n.flags |= DW2_GPU_TME | (n.fst ? DW2_GPU_FST : 0) | bits(c->tex0, 35, 2) << DW2_GPU_TFX_SHIFT |
-                       (bits(c->tex0, 34, 1) ? DW2_GPU_TCC : 0) |
+            n.flags |= DW2_GPU_TME | (n.fst ? DW2_GPU_FST : 0) | c->tfx << DW2_GPU_TFX_SHIFT |
+                       (c->tcc ? DW2_GPU_TCC : 0) |
                        /* a copy of the screen is at the GS's resolution: at a higher one its pixels are smoothed */
-                       (bits(c->tex1, 5, 1) || (e->fromfb && gpu->option(DW2_OPT_SCALE) > 1) ? DW2_GPU_LINEAR : 0) |
-                       bits(c->clamp, 0, 2) << DW2_GPU_WMS_SHIFT | bits(c->clamp, 2, 2) << DW2_GPU_WMT_SHIFT;
-            n.clamp[0] = (int)bits(c->clamp, 4, 10); n.clamp[1] = (int)bits(c->clamp, 14, 10);
-            n.clamp[2] = (int)bits(c->clamp, 24, 10); n.clamp[3] = (int)bits(c->clamp, 34, 10);
+                       (c->linear || (e->fromfb && gpu->option(DW2_OPT_SCALE) > 1) ? DW2_GPU_LINEAR : 0) |
+                       c->wms << DW2_GPU_WMS_SHIFT | c->wmt << DW2_GPU_WMT_SHIFT;
+            n.clamp[0] = (int)c->minu; n.clamp[1] = (int)c->maxu;
+            n.clamp[2] = (int)c->minv; n.clamp[3] = (int)c->maxv;
         }
     }
-    n.sc[0] = (int)bits(c->scissor, 0, 11); n.sc[2] = (int)bits(c->scissor, 16, 11);
-    n.sc[1] = (int)bits(c->scissor, 32, 11); n.sc[3] = (int)bits(c->scissor, 48, 11);
-    n.ofx = (s32)bits(c->xyoffset, 0, 16);
-    n.ofy = (s32)bits(c->xyoffset, 32, 16);
+    n.sc[0] = (int)c->sc[0]; n.sc[2] = (int)c->sc[1];
+    n.sc[1] = (int)c->sc[2]; n.sc[3] = (int)c->sc[3];
+    n.ofx = c->ofx;
+    n.ofy = c->ofy;
     fb_half[(fbp >> 5) & 511] = (n.ofy & 15) >= 8;
     n.thalf = 0;
     n.hud = g_hud;
@@ -1373,12 +1368,11 @@ static void g_source(u32 addr, u32 qwc)
 
 static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 {
-    u64 attr = prim_attr();
-    int type = (int)bits(gs.prim, 0, 3), i;
+    int type = (int)rs.prim.type, i;
     graw v;
     if (g_dirty || g_newprim) {
         if (g_dirty)
-            g_state_build(cur_ctx(), attr);
+            g_state_build(cur_setup(), cur_prim());
         g_dirty = 0;
         if (g_newprim)
             g_nv = 0;
@@ -1409,15 +1403,15 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     v.v.x = (float)(x - g_st.ofx) / 16.0f;
     v.v.y = (float)(y - g_st.ofy) / 16.0f;
     v.v.z = (float)(z > g_st.zmax ? g_st.zmax : z) * g_st.zscale;
-    v.v.rgba = (u32)gs.rgbaq;
+    v.v.rgba = rs.rgba;
     if (g_st.fst) {
-        v.v.s = (float)bits(gs.uv, 0, 14) / 16.0f;
-        v.v.t = (float)bits(gs.uv, 16, 14) / 16.0f;
+        v.v.s = (float)rs.u / 16.0f;
+        v.v.t = (float)rs.v / 16.0f;
         v.v.q = 1.0f;
     } else {
-        v.v.s = *(float *)&(u32){ bits(gs.st, 0, 32) } * (float)g_st.tw;
-        v.v.t = *(float *)&(u32){ bits(gs.st, 32, 32) } * (float)g_st.th;
-        v.v.q = gs.q != 0.0f ? gs.q : 1.0f;
+        v.v.s = rs.s * (float)g_st.tw;
+        v.v.t = rs.t * (float)g_st.th;
+        v.v.q = rs.q != 0.0f ? rs.q : 1.0f;
     }
     if (g_st.thalf)
         v.v.t += 0.5f * v.v.q;              /* The texture is a piece of this screen, and the game's V is a line of

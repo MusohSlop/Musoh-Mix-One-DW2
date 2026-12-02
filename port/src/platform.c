@@ -27,7 +27,6 @@ int sched_yield(void);
 void dw2_fpu_mode(void);
 void dw2_fpe_arm(void);
 void dw2_gs_vsync(void);
-void dw2_gs_log_arm(void);
 void dw2_audio_tick(void);
 
 /* ---------------------------------------------------------------- interrupts and the vertical blank */
@@ -474,15 +473,6 @@ static void vblank_tick(int sig)
         if (pb == -2) {
             const char *e = getenv("DW2_PEEK_BEFORE");
             pb = e ? atoi(e) : -1;
-        }
-        {
-            static int gl = -2;
-            if (gl == -2) {
-                const char *e = getenv("DW2_GSLOG");
-                gl = e ? atoi(e) : -1;
-            }
-            if (gl >= 0 && (unsigned int)gl == vblank_count)
-                dw2_gs_log_arm();
         }
         if (pb >= 0 && (unsigned int)pb == vblank_count) {
             dw2_log("peek before the handlers:", 0);

@@ -10,7 +10,6 @@ typedef unsigned int u32;
 typedef unsigned long long u64;
 
 void dw2_render_enqueue(const void *qw, unsigned int count);    /* gs.c */
-void dw2_gif_data(const void *qw, unsigned int count);              /* gs.c */
 int dw2_render_direct(const void *data, unsigned int qwc);
 int dw2_render_gif(const void *data, unsigned int qwc);
 void r_state_pixels(const unsigned int *qw, unsigned int n);
@@ -20,7 +19,7 @@ int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_WORD = 3, RC_PIXELS = 4, RC_REF = 5 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_SOURCE = 7, RC_TICK = 8, RC_GRAY = 9 };
 #define MQ ((sizeof(r_material) + 15) / 16)
 #define CHUNK 16384                                 /* vertices in one command */
 
@@ -551,8 +550,11 @@ void dw2_render_play(unsigned int imm)
                 if (told++ < 10)
                     dw2_log("2d: ", "a reference the 2D reader no longer takes, not drawn");
             }
-            else if (p[1] == 1 && !dw2_render_gif(d, p[3]))
-                dw2_gif_data(d, p[3]);
+            else if (p[1] == 1 && !dw2_render_gif(d, p[3])) {
+                static u32 told;                    /* (none in the tests) */
+                if (told++ < 10)
+                    dw2_log("2d: ", "a GIF packet the 2D reader does not take, not drawn");
+            }
             else if (p[1] == 2)
                 r_state_pixels((const unsigned int *)d, p[3]);
         } else if (((from + i) & (REC_QW - 1)) + len <= REC_QW) {
@@ -568,8 +570,8 @@ void dw2_render_play(unsigned int imm)
 }
 
 /* a word of the drawing state that is no part of a material (the drawing area, its origin and clip, the
-   dither, a transfer's set-up): the packet period passes it to the GS thread as it is (Step 6 gives each a call
-   of its own) */
+   dither, a transfer's set-up): read into the drawing state by name (r_state, r_state_set), the one place a word
+   of the drawing chip is read by its number besides r_material_word */
 static u32 last_obj[2], last_obj_size[2];     /* (the stream thread's, the recording thread's: a check's report) */
 void r_state_word(int reg, unsigned long long value)
 {
@@ -585,11 +587,82 @@ void r_state_word(int reg, unsigned long long value)
             dw2_log("2d: an impossible buffer format: ", line);
         }
     }
-    {
-        u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_WORD, (u32)reg, (u32)value,
-                                                   (u32)(value >> 32) };
-        put(q, 2);
+    {   /* the word's fields by name (the game's data holds the drawing chip's words: a file format, read here) */
+        r_state s;
+        u32 lo = (u32)value, hi = (u32)(value >> 32);
+        __builtin_memset(&s, 0, sizeof s);
+        s.reg = (u32)reg;
+        switch (reg) {
+        case 0x01: s.set = R_ST_COLOUR; s.rgba = lo; s.q = hi; break;
+        case 0x02: s.set = R_ST_TEXCOORD; s.s = lo; s.t = hi; break;
+        case 0x03: s.set = R_ST_TEXELS; s.u = lo & 0x3fff; s.v = lo >> 16 & 0x3fff; break;
+        case 0x04: case 0x05: case 0x0c: case 0x0d:
+            s.set = R_ST_VERTEX; s.x = lo & 0xffff; s.y = lo >> 16;
+            s.z = reg == 0x04 || reg == 0x0c ? hi & 0xffffff : hi;
+            s.f = reg == 0x04 || reg == 0x0c ? hi >> 24 : 0;
+            s.kick = reg <= 0x05;
+            break;
+        case 0x0a: s.set = R_ST_FOG; s.f = hi >> 24; break;
+        case 0x18: case 0x19:
+            s.set = R_ST_ORIGIN; s.setup = (u32)reg & 1; s.origin_x = (int)(lo & 0xffff); s.origin_y = (int)(hi & 0xffff);
+            break;
+        case 0x1a: s.set = R_ST_PRMODECONT; s.prim_from_mode = !(lo & 1); break;
+        case 0x1b:
+            s.set = R_ST_PRMODE;
+            s.gouraud = lo >> 3 & 1; s.textured = lo >> 4 & 1; s.fog = lo >> 5 & 1; s.blend_on = lo >> 6 & 1;
+            s.antialias = lo >> 7 & 1; s.texels = lo >> 8 & 1; s.context = lo >> 9 & 1;
+            break;
+        case 0x1c: s.set = R_ST_CLUTLINE; s.clut_width = lo & 63; s.clut_u = lo >> 6 & 63; s.clut_v = lo >> 12 & 0x3ff; break;
+        case 0x3b: s.set = R_ST_TEXALPHA; s.ta0 = lo & 0xff; s.aem = lo >> 15 & 1; s.ta1 = hi & 0xff; break;
+        case 0x3d: s.set = R_ST_FOGCOL; s.fogcol = lo & 0xffffff; break;
+        case 0x40: case 0x41:
+            s.set = R_ST_SCISSOR; s.setup = (u32)reg & 1;
+            s.scissor[0] = lo & 0x7ff; s.scissor[1] = lo >> 16 & 0x7ff; s.scissor[2] = hi & 0x7ff; s.scissor[3] = hi >> 16 & 0x7ff;
+            break;
+        case 0x45: s.set = R_ST_DITHER; s.dither = lo & 1; break;
+        case 0x46: s.set = R_ST_COLCLAMP; s.colclamp = lo & 1; break;
+        case 0x49: s.set = R_ST_PABE; s.pabe = lo & 1; break;
+        case 0x4c: case 0x4d:
+            s.set = R_ST_TARGET; s.setup = (u32)reg & 1;
+            s.target_base = lo & 0x1ff; s.target_width = lo >> 16 & 63; s.target_format = lo >> 24 & 63; s.target_mask = hi;
+            break;
+        case 0x4e: case 0x4f:
+            s.set = R_ST_DEPTH; s.setup = (u32)reg & 1;
+            s.depth_base = lo & 0x1ff; s.depth_format = lo >> 24 & 15; s.depth_nowrite = hi & 1;
+            break;
+        case 0x50:
+            s.set = R_ST_XFER_BUF;
+            s.from_base = lo & 0x3fff; s.from_width = lo >> 16 & 63; s.from_format = lo >> 24 & 63;
+            s.to_base = hi & 0x3fff; s.to_width = hi >> 16 & 63; s.to_format = hi >> 24 & 63;
+            break;
+        case 0x51:
+            s.set = R_ST_XFER_POS;
+            s.from_x = lo & 0x7ff; s.from_y = lo >> 16 & 0x7ff; s.to_x = hi & 0x7ff; s.to_y = hi >> 16 & 0x7ff;
+            break;
+        case 0x52: s.set = R_ST_XFER_SIZE; s.w = lo & 0xfff; s.tag = lo >> 12; s.h = hi & 0xfff; break;
+        case 0x53: s.set = R_ST_XFER_START; s.dir = lo & 3; break;
+        case 0x61: s.set = R_ST_FINISH; break;
+        case 0x60: s.set = R_ST_SIGNAL; break;
+        case 0x22: case 0x34: case 0x35: case 0x36: case 0x37: case 0x3f: case 0x44: case 0x62:
+            s.set = R_ST_NOTHING;
+            break;
+        default:
+            s.set = R_ST_UNKNOWN;
+            break;
+        }
+        r_state_set(&s);
     }
+}
+
+/* the drawing state by name (dw2_render.h), in order with the draws */
+#define SQ ((sizeof(r_state) + 15) / 16)
+void r_state_set(const r_state *s)
+{
+    u32 q[(2 + SQ) * 4] __attribute__((aligned(16)));
+    __builtin_memset(q, 0, sizeof q);
+    q[1] = 1 + SQ; q[2] = RENDER_MARK; q[4] = RC_STATE;
+    __builtin_memcpy(q + 8, s, sizeof *s);
+    put(q, 2 + SQ);
 }
 
 /* the pixels of a transfer the state words set up (r_state_word), n quadwords: the packet period's textures (Step 5
@@ -1027,12 +1100,11 @@ static int list_events(const rlist *l, ev_fn fn, int marked)
 }
 
 /* playing: what the VIF and the DMA controller did with each */
-extern unsigned int dw2_gs_path;
 void dw2_native_mark(unsigned int imm);
 void dw2_gs_source(unsigned int address, unsigned int qwc);
 /* GIF data a list hands on (DIRECT blocks, a GIF packet's tags): read into the renderer's draws and state words, as
-   the 2D reader reads the game's 2D packets; what it does not know goes to the GS as it is (logged) */
-static void play_gif(u32 a, u32 b, u32 path)
+   the 2D reader reads the game's 2D packets; what it does not know is not drawn (logged; none in the tests) */
+static void play_gif(u32 a, u32 b)
 {
     if (gif_scan((const u32 *)a, b, 0)) {
         gif_scan((const u32 *)a, b, 1);
@@ -1044,20 +1116,17 @@ static void play_gif(u32 a, u32 b, u32 path)
             char line[96];
             snprintf(line, sizeof line, "%08x, %u quadwords: %08x %08x %08x %08x", a, b, ((const u32 *)a)[0],
                      ((const u32 *)a)[1], ((const u32 *)a)[2], ((const u32 *)a)[3]);
-            dw2_log("lists: GIF data the renderer does not read, to the GS as it is: ", line);
+            dw2_log("lists: GIF data the renderer does not read, not drawn: ", line);
         }
     }
-    dw2_gs_path = path;
-    dw2_gif_data((const void *)a, b);
-    dw2_gs_path = 0;
 }
 
 static void play_event(u32 kind, u32 a, u32 b)
 {
     switch (kind) {
     case EV_MARK: dw2_native_mark(a); break;
-    case EV_DIRECT: play_gif(a, b, 2); break;
-    case EV_GIF: play_gif(a, b, 3); break;
+    case EV_DIRECT: play_gif(a, b); break;
+    case EV_GIF: play_gif(a, b); break;
     case EV_PIECE: dw2_render_play(a); break;
     case EV_SOURCE: dw2_gs_source(a, b); break;
     }
@@ -1103,8 +1172,6 @@ static volatile u32 s_head, s_tail;                  /* written by the game's th
 static volatile u32 s_pending[2];                    /* per channel (0 VIF1, 1 GIF): sent and not yet played */
 unsigned int r_send_last[2];                         /* the last VIF1 send: when it began playing (us, low word), how long */
 volatile unsigned int r_send_at[4];                  /* where the render thread is: the send, how many, the MARK, in it */
-unsigned int dw2_census_src;                         /* DW2_GSCENSUS: the address of the data being played */
-int dw2_census_on = -1;
 
 static void *render_thread(void *arg)
 {
@@ -1130,10 +1197,8 @@ static void *render_thread(void *arg)
             if (sends[k].tick)
                 dw2_gs_tick(sends[k].tick - 1);
             if (sends[k].kind == S_LIST) {
-                dw2_census_src = sends[k].l->base;
                 dw2_src_marked = list_events(sends[k].l, play_event, dw2_src_marked);
             } else {
-                dw2_census_src = 0;
                 dw2_render_play(sends[k].k);
             }
             dw2_times[ch] += (unsigned int)(dw2_now_us() - t0);
