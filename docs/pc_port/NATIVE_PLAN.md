@@ -34,6 +34,8 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
+**Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
+
 **Decided by Daniel (2026-12-02): the feedback blur is added after Step 5.** The PS2 blends the previous picture into the new one with
 the display circuits in two places: the stage intro (the "stage intro blur" of Step 5's exit test) and opening scene
 06. The port has never shown it (the GPU path ignores PMODE.EN1 and the write-back registers;
