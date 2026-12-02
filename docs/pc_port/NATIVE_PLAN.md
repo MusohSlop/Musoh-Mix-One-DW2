@@ -99,7 +99,7 @@ Lanes (2026-12-02, morning):
   display set-up, `dw2_gpu_api` as the renderer interface, gs.c folded into render.c, every `sceGs*` call); Step
   6's game side (the builders record renderer commands: no `sceDma`/`sceVif1Pk`/`sceGifPk`); Step 7.2's rest (the
   VU0 interpreter deleted). Baselines: `~/dw2-baselines/main/40b703d4/{us_free,us_soak}`.
-- **native-vu0b**: handed back (branch `native-vu0b`, below): no VU0 interpreter, register file or replay in the
+- **native-vu0b**: done, merged (4948e5f5; main's baselines re-recorded there: `~/dw2-baselines/main/4948e5f5`): no VU0 interpreter, register file or replay in the
   build; the resident routines are C functions of their inputs; no `sceVu0*`/`sceVpu0*`/`dw2_vu*` symbol. Main's baselines
   after the merge differ from 40b703d4's in heap pointers (below).
 - **native-hw2**: done, merged (40b703d4): the translator on named state (gs.c's GIF parser and
