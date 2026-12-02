@@ -34,6 +34,14 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
+**Waiting on Daniel (2026-12-02): the Linux build guest's size.** With main and four lanes it is the bottleneck,
+and its disk most of all: the 16 GB root disk is full (139 MB free at one point; 514 MB after clearing finished
+lanes' copies; 7.4 GB of it is `~/dw2-cache` from the matching work, left alone), and `/tmp` (a tmpfs of half the
+memory) runs at 80%. Wanted: the disk grown to **64 GB** (`qemu-img resize` of `local-runtime\guest.qcow2`, then
+the partition and file system grown inside the guest, which needs root there), and the memory raised from 16 GB to
+**32 GB** (`-m 32768` in `Start-Dw2BuildGuest.ps1`; this PC has 95 GB, half free). The processors can stay at 14:
+the PC has 16 logical processors. Meanwhile lanes cap themselves at two heavy processes each and clean up after.
+
 **Status, 2026-12-01 (read this first).** Daniel asked for the conversion to run on its own until section 15's
 final audit passes (AGENTS.md, last section). Main does Steps 5 and 6 and integrates three lanes
 (docs/pc_port/native/lanes/): **native-vu0** (Step 7.2), **native-layouts** (the packet builders' structures, for
