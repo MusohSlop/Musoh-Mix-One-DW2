@@ -95,6 +95,8 @@ Lanes (2026-12-02, morning):
   the translator, the GS memory, dw2_gpu_api and the game's library names left.
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
   C++ scenes' engines left (proposal in its brief).
+- **native-gpu**: handed back (branch `native-gpu`, below): the display by name, no sceGs* call, render_gpu.c,
+  dw2_gpu_api by name.
 - **native-gpu**, **native-libs**, **native-vu0b** (opened 2026-12-02 from 8ffe73f5): Step 6's port side (the
   display set-up, `dw2_gpu_api` as the renderer interface, gs.c folded into render.c, every `sceGs*` call); Step
   6's game side (the builders record renderer commands: no `sceDma`/`sceVif1Pk`/`sceGifPk`); Step 7.2's rest (the
@@ -102,6 +104,33 @@ Lanes (2026-12-02, morning):
 - **native-hw2**: done, merged (40b703d4): the translator on named state (gs.c's GIF parser and
   register model gone), no GS memory, the grey-out by the game's arithmetic; the display set-up, dw2_gpu_api and
   the game's library calls left.
+
+**native-gpu (2026-12-02): Step 6's port side: the display by name, no sceGs* call, the renderer's back end and its
+host interface by name.** Branch `native-gpu` from 8ffe73f5 (main 50be5a61 merged at d9036232). The display is named
+state of the renderer (`r_display`, `port/src/display.c`): the screens shown and how they mix, interlace and field
+mode, each screen's buffer and rectangle, the feedback's write-back (kept by name, still not drawn: Daniel's
+decision). Every `sceGs*` call of the game is a renderer call under the PC guard (33 wave units, 14 legacy):
+`r_display_reset`, `r_dbuff_init/_swap` (the opening's `r_dbuff1_*`), `r_half_offset(2)`, `r_display_put` and
+`r_display_word` (the feedback's register writes), `r_display_field` (the field bit read at 0x12001000), `r_vsync`
+(main's `dw2_vblank_wait`), `r_sync`, `r_draw_env`, `r_image_load(_init)`, `r_image_store(_init)`. **Decided
+(agent):** the game's double-buffer and image records keep their layout (its code reads and changes their words),
+so the port fills them as the SDK's library did and reads them by name where they take effect. The graphdev units
+are out of the PC link, nothing reads 0x12000000 and the page is not mapped (ps2mem.c, the Windows host);
+`g_InitPCRTC` has a plain C name; `gslib.c` is gone (into render.c). `gs.c` + `gs_gpu.h` are `port/src/render_gpu.c`
+(the drawing thread, the translator, the frames shown). `dw2_host.h` version 11: a draw names its material
+(texture use, alpha and depth tests, the blend's terms, fog, alpha bit, ...), `texture_copy` its alpha
+(`dw2_gpu_texalpha`); the pixels' arithmetic stays the game's in the shader (documented: `render.frag`; `gs.vert`
+and `gs.frag` are `render.vert`/`render.frag`). `DW2_OPT_RENDERER` and the `renderer` setting are gone. Tested on the
+guest (Linux, lockstep), the merged d9036232: US Free Mode against main's baseline 40b703d4 every tick equal
+(12,860) and 30 of 30 frames identical, the soak every tick equal (24,932) and 30 of 30, the opening (alone) against
+native-hw2/91efbdaa every tick equal and 55 of 55; EU, FR, DE, JP Free Mode against builds of 40b703d4: every tick
+equal and 30 of 30 frames in each (lane Log); the Windows host builds (not run: Defender); verify5 for all 47 edited
+units as at the parent; `nm`: no `sceGs`, `dw2_gs_`, `dw2_gif_`, `dw2_dma_` symbol (31 of Step 6's patterns left,
+all native-libs': sceDma, sceGifPk, sceVif1Pk). Found: the opening's lockstep run is not repeatable beside another
+game run (once: a shifted timeline from tick 2100); alone it matched every time. Left: render_pk.c, gif_scan,
+direct_scan and the `r_list_*` reader lose their callers as native-libs goes on; the GS's arithmetic in the
+renderer's state word and the shader (the documented exceptions); docs/pc_port/native/memory/registers.md and
+mirrors.md are not regenerated (memory_report.py).
 
 **native-hw2 (2026-12-02): Step 6's end, second part: the drawing state by name, no GS register or GS memory.**
 Branch `native-hw2` from e4fa5b2e (baselines of it recorded in `~/dw2-baselines/main/e4fa5b2e/{us_free,us_soak,

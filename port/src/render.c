@@ -1399,8 +1399,11 @@ int r_image_load_init(void *record, short base, short width, short format, short
         dw2_log("images: ", "a load too large for one transfer, not set up");
         return 0;
     }
-    lp[0] = (lp[0] & ~(0x7fffull | 0xfull << 60)) | 4 | 1ull << 60;        /* (the library set these fields only) */
-    lp[1] = (lp[1] & ~0xfull) | 0xe;
+    /* (the tags whole: the library set their fields only, and a record on the caller's stack, PutKanji's and
+       KanjiLoadUV's in the Japanese release, kept whatever the stack held in the others, which the reader then took
+       for a prim, a flag or a count) */
+    lp[0] = 4 | 1ull << 60;
+    lp[1] = 0xe;
     lp[2] = sx64(base) << 32 | sx64(width) << 48 | sx64(format) << 56;
     lp[3] = 0x50;
     lp[4] = sx64(x) << 32 | sx64(y) << 48;
@@ -1409,7 +1412,8 @@ int r_image_load_init(void *record, short base, short width, short format, short
     lp[7] = 0x52;
     lp[8] = 0;
     lp[9] = 0x53;
-    lp[10] = (lp[10] & ~(0x7fffull | 1ull << 15 | 3ull << 58)) | (u64)(size & 0x7fff) | 1ull << 15 | 2ull << 58;
+    lp[10] = (u64)(size & 0x7fff) | 1ull << 15 | 2ull << 58;
+    lp[11] = 0;
     return 6;
 }
 
@@ -1436,8 +1440,8 @@ int r_image_store_init(void *record, short base, short width, short format, shor
     u32 *v = (u32 *)record;
     u64 *sp = (u64 *)record;
     v[0] = 0; v[1] = 0x06008000; v[2] = 0x13000000; v[3] = 0x50000006;
-    sp[2] = (sp[2] & ~(0x7fffull | 1ull << 15 | 0xfull << 60)) | 5 | 1ull << 15 | 1ull << 60;
-    sp[3] = (sp[3] & ~0xfull) | 0xe;
+    sp[2] = 5 | 1ull << 15 | 1ull << 60;
+    sp[3] = 0xe;
     sp[4] = sx64(base) | sx64(width) << 16 | sx64(format) << 24;
     sp[5] = 0x50;
     sp[6] = sx64(x) | sx64(y) << 16;

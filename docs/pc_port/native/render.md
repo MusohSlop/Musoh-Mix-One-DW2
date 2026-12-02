@@ -18,12 +18,13 @@ name pairs what two ticks drew, for the pictures between them).
 
 ## The packet period
 
-A draw goes into the GS thread's queue as a command (a mark quadword and the command's quadwords), in order
+A draw goes into the drawing thread's queue as a command (a mark quadword and the command's quadwords), in order
 with everything before and after it. Since Step 6 (lane native-hw2) the queue carries only the renderer's commands:
 draws, the drawing state that is no part of a material by name (`r_state`: target, depth buffer, scissor, origin,
 texture alpha, fog colour, a transfer's set-up; `r_state_word` reads the game's words into it), a load's pixels and
-what the draws are of. The GS thread keeps that state as named fields (`port/src/gs.c`, `render_material`,
-`render_state`) and the GPU translator (`gs_gpu.h`) draws from it; there is no GIF tag, GS register or GS memory any
+what the draws are of. The drawing thread keeps that state as named fields (`port/src/render_gpu.c`, `render_material`,
+`render_state`) and the translator there draws from it through the host's `dw2_gpu_api` (a material by name, since
+lane native-gpu); there is no GIF tag, GS register or GS memory any
 more. Textures come from the loaders' table (`texstore.c`), a target's picture used as a texture is a copy on the
 host, and a load into a buffer's place goes into its target.
 
