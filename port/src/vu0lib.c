@@ -1,4 +1,7 @@
-/* port/src/vu0lib.c: the SDK's libvu0 vector maths in C (PC build only).
+/* port/src/vu0lib.c: the SDK's libvu0 vector maths in C (PC build only), under the port's names: sceVu0<Name> is
+   dw2m_<Name> here, and tools/pc_port/pc_link.py gives the game's references (and the game's own functions named
+   sceVu0..., CS::sceVu0ViewVolumeClip and sceVu0ParallelLight) the same renaming, so no SDK name is left in the
+   image (docs/pc_port/NATIVE_PLAN.md section 15).
 
    Written from the library's machine code (assembly functions in 247_libvu0.c of the executable), keeping each
    function's lanes, masks and operation order: a matrix is four 16-byte rows m[0..3], and "apply" sums
@@ -85,9 +88,9 @@ static void apply(float *out, const vec *m, const float *v)
         out[i] = r[i];
 }
 
-void sceVu0ApplyMatrix(float *v0, vec *m0, float *v1) { apply(v0, m0, v1); }
+void dw2m_ApplyMatrix(float *v0, vec *m0, float *v1) { apply(v0, m0, v1); }
 
-void sceVu0MulMatrix(vec *m0, vec *m1, vec *m2)
+void dw2m_MulMatrix(vec *m0, vec *m1, vec *m2)
 {
     vec a[4];
     int i, j;
@@ -98,7 +101,7 @@ void sceVu0MulMatrix(vec *m0, vec *m1, vec *m2)
         apply(m0[i], a, m2[i]);
 }
 
-void sceVu0OuterProduct(float *v0, float *v1, float *v2)
+void dw2m_OuterProduct(float *v0, float *v1, float *v2)
 {
     float x = v1[1] * v2[2] - v2[1] * v1[2];
     float y = v1[2] * v2[0] - v2[2] * v1[0];
@@ -106,13 +109,13 @@ void sceVu0OuterProduct(float *v0, float *v1, float *v2)
     v0[0] = x; v0[1] = y; v0[2] = z; v0[3] = 0.0f;
 }
 
-float sceVu0InnerProduct(float *v0, float *v1)
+float dw2m_InnerProduct(float *v0, float *v1)
 {
     float x = v0[0] * v1[0], y = v0[1] * v1[1], z = v0[2] * v1[2];
     return (x + y) + z;
 }
 
-void sceVu0Normalize(float *v0, float *v1)
+void dw2m_Normalize(float *v0, float *v1)
 {
     float x = v1[0], y = v1[1], z = v1[2];
     float l = VA(VA(VM(x, x), VM(y, y)), VM(z, z));   /* (in double and clamped: a product past the float range
@@ -121,7 +124,7 @@ void sceVu0Normalize(float *v0, float *v1)
     v0[0] = VM(x, q); v0[1] = VM(y, q); v0[2] = VM(z, q); v0[3] = 0.0f;
 }
 
-void sceVu0TransposeMatrix(vec *m0, vec *m1)
+void dw2m_TransposeMatrix(vec *m0, vec *m1)
 {
     vec t;
     int i, j;
@@ -136,7 +139,7 @@ void sceVu0TransposeMatrix(vec *m0, vec *m1)
     (void)t;
 }
 
-void sceVu0InversMatrix(vec *m0, vec *m1)
+void dw2m_InversMatrix(vec *m0, vec *m1)
 {
     vec r[3];
     float p[4], q[3];
@@ -161,7 +164,7 @@ void sceVu0InversMatrix(vec *m0, vec *m1)
     m0[3][3] = p[3];
 }
 
-void sceVu0DivVector(float *v0, float *v1, float q)
+void dw2m_DivVector(float *v0, float *v1, float q)
 {
     float r = vdiv(1.0f, q);
     int i;
@@ -169,7 +172,7 @@ void sceVu0DivVector(float *v0, float *v1, float q)
         v0[i] = vclamp(v1[i] * r);
 }
 
-void sceVu0DivVectorXYZ(float *v0, float *v1, float q)
+void dw2m_DivVectorXYZ(float *v0, float *v1, float q)
 {
     float r = vdiv(1.0f, q), w = v1[3];
     int i;
@@ -178,7 +181,7 @@ void sceVu0DivVectorXYZ(float *v0, float *v1, float q)
     v0[3] = w;
 }
 
-void sceVu0InterVector(float *v0, float *v1, float *v2, float t)
+void dw2m_InterVector(float *v0, float *v1, float *v2, float t)
 {
     float u = 1.0f - t;
     int i;
@@ -186,7 +189,7 @@ void sceVu0InterVector(float *v0, float *v1, float *v2, float t)
         v0[i] = v1[i] * t + v2[i] * u;
 }
 
-void sceVu0InterVectorXYZ(float *v0, float *v1, float *v2, float t)
+void dw2m_InterVectorXYZ(float *v0, float *v1, float *v2, float t)
 {
     float u = 1.0f - t, w = v1[3];
     int i;
@@ -195,12 +198,12 @@ void sceVu0InterVectorXYZ(float *v0, float *v1, float *v2, float t)
     v0[3] = w;
 }
 
-void sceVu0AddVector(float *v0, float *v1, float *v2) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] + v2[i]; }
-void sceVu0SubVector(float *v0, float *v1, float *v2) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] - v2[i]; }
-void sceVu0MulVector(float *v0, float *v1, float *v2) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] * v2[i]; }
-void sceVu0ScaleVector(float *v0, float *v1, float t) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] * t; }
+void dw2m_AddVector(float *v0, float *v1, float *v2) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] + v2[i]; }
+void dw2m_SubVector(float *v0, float *v1, float *v2) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] - v2[i]; }
+void dw2m_MulVector(float *v0, float *v1, float *v2) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] * v2[i]; }
+void dw2m_ScaleVector(float *v0, float *v1, float t) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i] * t; }
 
-void sceVu0ScaleVectorXYZ(float *v0, float *v1, float t)
+void dw2m_ScaleVectorXYZ(float *v0, float *v1, float t)
 {
     float w = v1[3];
     int i;
@@ -209,7 +212,7 @@ void sceVu0ScaleVectorXYZ(float *v0, float *v1, float t)
     v0[3] = w;
 }
 
-void sceVu0TransMatrix(vec *m0, vec *m1, float *tv)
+void dw2m_TransMatrix(vec *m0, vec *m1, float *tv)
 {
     float t[3] = { m1[3][0] + tv[0], m1[3][1] + tv[1], m1[3][2] + tv[2] };
     float w = m1[3][3];
@@ -220,10 +223,10 @@ void sceVu0TransMatrix(vec *m0, vec *m1, float *tv)
     m0[3][0] = t[0]; m0[3][1] = t[1]; m0[3][2] = t[2]; m0[3][3] = w;
 }
 
-void sceVu0CopyVector(float *v0, float *v1) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i]; }
-void sceVu0CopyVectorXYZ(float *v0, float *v1) { v0[0] = v1[0]; v0[1] = v1[1]; v0[2] = v1[2]; }
+void dw2m_CopyVector(float *v0, float *v1) { int i; for (i = 0; i < 4; i++) v0[i] = v1[i]; }
+void dw2m_CopyVectorXYZ(float *v0, float *v1) { v0[0] = v1[0]; v0[1] = v1[1]; v0[2] = v1[2]; }
 
-void sceVu0CopyMatrix(vec *m0, vec *m1)
+void dw2m_CopyMatrix(vec *m0, vec *m1)
 {
     int i, j;
     for (i = 0; i < 4; i++)
@@ -231,12 +234,12 @@ void sceVu0CopyMatrix(vec *m0, vec *m1)
             m0[i][j] = m1[i][j];
 }
 
-void sceVu0FTOI4Vector(int *v0, float *v1) { int i; for (i = 0; i < 4; i++) v0[i] = ftoi(v1[i], 16.0f); }
-void sceVu0FTOI0Vector(int *v0, float *v1) { int i; for (i = 0; i < 4; i++) v0[i] = ftoi(v1[i], 1.0f); }
-void sceVu0ITOF4Vector(float *v0, int *v1) { int i; for (i = 0; i < 4; i++) v0[i] = (float)v1[i] * 0.0625f; }
-void sceVu0ITOF0Vector(float *v0, int *v1) { int i; for (i = 0; i < 4; i++) v0[i] = (float)v1[i]; }
+void dw2m_FTOI4Vector(int *v0, float *v1) { int i; for (i = 0; i < 4; i++) v0[i] = ftoi(v1[i], 16.0f); }
+void dw2m_FTOI0Vector(int *v0, float *v1) { int i; for (i = 0; i < 4; i++) v0[i] = ftoi(v1[i], 1.0f); }
+void dw2m_ITOF4Vector(float *v0, int *v1) { int i; for (i = 0; i < 4; i++) v0[i] = (float)v1[i] * 0.0625f; }
+void dw2m_ITOF0Vector(float *v0, int *v1) { int i; for (i = 0; i < 4; i++) v0[i] = (float)v1[i]; }
 
-void sceVu0UnitMatrix(vec *m0)
+void dw2m_UnitMatrix(vec *m0)
 {
     int i, j;
     for (i = 0; i < 4; i++)
@@ -288,7 +291,7 @@ static void rotate(vec *m0, vec *m1, const vec *r)
         apply(m0[i], r, m1[i]);
 }
 
-void sceVu0RotMatrixZ(vec *m0, vec *m1, float rz)
+void dw2m_RotMatrixZ(vec *m0, vec *m1, float rz)
 {
     float s, c;
     vec r[4] = { { 0 } };
@@ -300,7 +303,7 @@ void sceVu0RotMatrixZ(vec *m0, vec *m1, float rz)
     rotate(m0, m1, r);
 }
 
-void sceVu0RotMatrixX(vec *m0, vec *m1, float rx)
+void dw2m_RotMatrixX(vec *m0, vec *m1, float rx)
 {
     float s, c;
     vec r[4] = { { 0 } };
@@ -312,7 +315,7 @@ void sceVu0RotMatrixX(vec *m0, vec *m1, float rx)
     rotate(m0, m1, r);
 }
 
-void sceVu0RotMatrixY(vec *m0, vec *m1, float ry)
+void dw2m_RotMatrixY(vec *m0, vec *m1, float ry)
 {
     float s, c;
     vec r[4] = { { 0 } };
@@ -324,14 +327,14 @@ void sceVu0RotMatrixY(vec *m0, vec *m1, float ry)
     rotate(m0, m1, r);
 }
 
-void sceVu0RotMatrix(vec *m0, vec *m1, float *rot)
+void dw2m_RotMatrix(vec *m0, vec *m1, float *rot)
 {
-    sceVu0RotMatrixZ(m0, m1, rot[2]);
-    sceVu0RotMatrixY(m0, m0, rot[1]);
-    sceVu0RotMatrixX(m0, m0, rot[0]);
+    dw2m_RotMatrixZ(m0, m1, rot[2]);
+    dw2m_RotMatrixY(m0, m0, rot[1]);
+    dw2m_RotMatrixX(m0, m0, rot[0]);
 }
 
-void sceVu0ClampVector(float *v0, float *v1, float min, float max)
+void dw2m_ClampVector(float *v0, float *v1, float min, float max)
 {
     int i;
     for (i = 0; i < 4; i++) {
@@ -341,40 +344,40 @@ void sceVu0ClampVector(float *v0, float *v1, float min, float max)
     }
 }
 
-void sceVu0CameraMatrix(vec *m, float *p, float *zd, float *yd)
+void dw2m_CameraMatrix(vec *m, float *p, float *zd, float *yd)
 {
     vec w[4], xd;
-    sceVu0UnitMatrix(w);
-    sceVu0OuterProduct(xd, yd, zd);
-    sceVu0Normalize(w[0], xd);
-    sceVu0Normalize(w[2], zd);
-    sceVu0OuterProduct(w[1], w[2], w[0]);
-    sceVu0TransMatrix(w, w, p);
-    sceVu0InversMatrix(m, w);
+    dw2m_UnitMatrix(w);
+    dw2m_OuterProduct(xd, yd, zd);
+    dw2m_Normalize(w[0], xd);
+    dw2m_Normalize(w[2], zd);
+    dw2m_OuterProduct(w[1], w[2], w[0]);
+    dw2m_TransMatrix(w, w, p);
+    dw2m_InversMatrix(m, w);
 }
 
-void sceVu0NormalLightMatrix(vec *m, float *l0, float *l1, float *l2)
+void dw2m_NormalLightMatrix(vec *m, float *l0, float *l1, float *l2)
 {
     vec t;
-    sceVu0ScaleVector(t, l0, -1.0f);
-    sceVu0Normalize(m[0], t);
-    sceVu0ScaleVector(t, l1, -1.0f);
-    sceVu0Normalize(m[1], t);
-    sceVu0ScaleVector(t, l2, -1.0f);
-    sceVu0Normalize(m[2], t);
+    dw2m_ScaleVector(t, l0, -1.0f);
+    dw2m_Normalize(m[0], t);
+    dw2m_ScaleVector(t, l1, -1.0f);
+    dw2m_Normalize(m[1], t);
+    dw2m_ScaleVector(t, l2, -1.0f);
+    dw2m_Normalize(m[2], t);
     m[3][0] = m[3][1] = m[3][2] = m[3][3] = 0.0f;
-    sceVu0TransposeMatrix(m, m);
+    dw2m_TransposeMatrix(m, m);
 }
 
-void sceVu0LightColorMatrix(vec *m, float *c0, float *c1, float *c2, float *a)
+void dw2m_LightColorMatrix(vec *m, float *c0, float *c1, float *c2, float *a)
 {
-    sceVu0CopyVector(m[0], c0);
-    sceVu0CopyVector(m[1], c1);
-    sceVu0CopyVector(m[2], c2);
-    sceVu0CopyVector(m[3], a);
+    dw2m_CopyVector(m[0], c0);
+    dw2m_CopyVector(m[1], c1);
+    dw2m_CopyVector(m[2], c2);
+    dw2m_CopyVector(m[3], a);
 }
 
-void sceVu0ViewScreenMatrix(vec *m, float scrz, float ax, float ay, float cx, float cy, float zmin, float zmax,
+void dw2m_ViewScreenMatrix(vec *m, float scrz, float ax, float ay, float cx, float cy, float zmin, float zmax,
                             float nearz, float farz)
 {
     vec w[4];
@@ -384,24 +387,24 @@ void sceVu0ViewScreenMatrix(vec *m, float scrz, float ax, float ay, float cx, fl
     float d = -nearz + farz;
     a = vdiv(a, d);
     b = vdiv(b, d);
-    sceVu0UnitMatrix(m);
+    dw2m_UnitMatrix(m);
     m[1][1] = scrz;
     m[0][0] = scrz;
     m[2][2] = 0.0f;
     m[3][3] = 0.0f;
     m[2][3] = 1.0f;
     m[3][2] = 1.0f;
-    sceVu0UnitMatrix(w);
+    dw2m_UnitMatrix(w);
     w[0][0] = ax;
     w[1][1] = ay;
     w[2][2] = a;
     w[3][0] = cx;
     w[3][1] = cy;
     w[3][2] = b;
-    sceVu0MulMatrix(m, w, m);
+    dw2m_MulMatrix(m, w, m);
 }
 
-void sceVu0DropShadowMatrix(vec *m, float *lp, float a, float b, float c, int mode)
+void dw2m_DropShadowMatrix(vec *m, float *lp, float a, float b, float c, int mode)
 {
     float x = lp[0], y = lp[1], z = lp[2];
     if (mode) {
@@ -444,9 +447,9 @@ static void rot_trans_pers(int *v0, vec *m, float *v1, int mode)
     v0[3] = mode ? ftoi(p[3], 1.0f) : ftoi(p[3], 16.0f);
 }
 
-void sceVu0RotTransPers(int *v0, vec *m0, float *v1, int mode) { rot_trans_pers(v0, m0, v1, mode); }
+void dw2m_RotTransPers(int *v0, vec *m0, float *v1, int mode) { rot_trans_pers(v0, m0, v1, mode); }
 
-void sceVu0RotTransPersN(ivec *v0, vec *m0, vec *v1, int n, int mode)
+void dw2m_RotTransPersN(ivec *v0, vec *m0, vec *v1, int n, int mode)
 {
     int i;
     for (i = 0; i < n; i++)
@@ -456,18 +459,18 @@ void sceVu0RotTransPersN(ivec *v0, vec *m0, vec *v1, int n, int mode)
 /* a difference that is zero or negative sets the VU's sticky zero or sign flag */
 static int outside(float d) { return !(d > 0.0f); }
 
-int sceVu0ClipScreen(float *v0)
+int dw2m_ClipScreen(float *v0)
 {
     return outside(v0[0]) || outside(v0[1]) || outside(v0[3]) ||
            outside(4096.0f - v0[0]) || outside(4096.0f - v0[1]);
 }
 
-int sceVu0ClipScreen3(float *v0, float *v1, float *v2)
+int dw2m_ClipScreen3(float *v0, float *v1, float *v2)
 {
-    return sceVu0ClipScreen(v0) || sceVu0ClipScreen(v1) || sceVu0ClipScreen(v2);
+    return dw2m_ClipScreen(v0) || dw2m_ClipScreen(v1) || dw2m_ClipScreen(v2);
 }
 
-int sceVu0ClipAll(float *minv, float *maxv, vec *ms, vec *vm, int n)
+int dw2m_ClipAll(float *minv, float *maxv, vec *ms, vec *vm, int n)
 {
     int i;
     for (i = 0; i < n; i++) {
@@ -478,4 +481,10 @@ int sceVu0ClipAll(float *minv, float *maxv, vec *ms, vec *vm, int n)
             return 0;
     }
     return 1;
+}
+
+/* sceVpu0Reset (libvu0): VU0's reset through the FBRST register; there is no VU0 on the PC, so nothing to reset
+   (was port/src/platform.c's empty sceVpu0Reset) */
+void dw2m_Vpu0Reset(void)
+{
 }

@@ -795,6 +795,22 @@ def stage3(built, a, out, defs, unresolved):
         print(r.stderr[-1500:])
 
 
+def libvu0_names(built):
+    """The SDK's libvu0 is the port's C (port/src/vu0lib.c) under its own names: every object's sceVu0<Name> and
+    sceVpu0Reset (the game's calls, and the game's own functions named so: CS::sceVu0ViewVolumeClip,
+    sceVu0ParallelLight) become dw2m_<Name> and dw2m_Vpu0Reset (native plan section 15: no SDK name in the image)."""
+    n = 0
+    for b in built:
+        if not b['object']:
+            continue
+        ren = {s: 'dw2m_' + s[len('sceVu0'):] for s, bind, t, d in symbols(b['object']) if s.startswith('sceVu0')}
+        ren.update({s: 'dw2m_Vpu0Reset' for s, bind, t, d in symbols(b['object']) if s == 'sceVpu0Reset'})
+        if ren:
+            objcopy(b['object'], ren)
+            n += len(ren)
+    print('libvu0 names: %d symbols renamed to the port\'s (dw2m_)' % n)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', required=True)
@@ -829,6 +845,7 @@ def main():
     if not a.no_rename:
         stage2(built, a, out)
         abi_stage(built, a, out)
+        libvu0_names(built)
     for b in bad[:5]:
         print('  FAIL', b['unit'], b['error'][-200:].replace('\n', ' | '))
     defs = collections.defaultdict(list)

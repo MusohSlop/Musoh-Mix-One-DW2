@@ -407,7 +407,7 @@ static void st_set(int r, v4 x, int mask)
    (none runs): these are only what that code put there, and the drawing programs read a lane no set-up here has set
    from them (rd() below; 5,373 reads of vf30 in a US Free Mode run, counted and logged). */
 static u32 vu0_put_vf[32][4], vu0_put_vi[32];
-unsigned int *dw2_vu1_reg_word(unsigned int offset)    /* (include/dw2_vu0.h, port/src/vu.c: VU0's stores and loads) */
+unsigned int *dw2_stage_vu1_word(unsigned int offset)    /* (native_vu0.c dw2m_vumem_store: the game's VU0 stores) */
 {
     static unsigned int none;
     offset &= 0x3ffu;

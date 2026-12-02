@@ -761,7 +761,6 @@ void sceDevVif1Reset(void) { }
 int sceDevVif1Pause(int mode) { (void)mode; return 0; }
 void sceDevVu0Reset(void) { }
 void sceDevVu1Reset(void) { }
-void sceVpu0Reset(void) { }
 
 /* ---------------------------------------------------------------- SIF / IOP */
 

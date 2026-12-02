@@ -48,6 +48,9 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
     CVector delta;
     CVector contact;
     unsigned int currentClip, prevClip;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    dw2n_cyl dw2n_cyl_state;    /* PC: the VU0 registers the blocks below pass on, as locals (ee_macros_native.h) */
+#endif
     /* FAKEMATCH: EE_VU0_COLLISION_PROJECT_FLAGS (decision 10) carries two devices: the two scalar andi
      * flag masks sit in the asm text, and the asm is neither volatile nor memory-clobbering although it
      * stores three vectors. The original's sched2 places the ra/s2/f20-f22 saves after this block. */

@@ -1,31 +1,31 @@
-/* port/src/native_vu0.c: the resident VU0 program's routines in C (PC build only; docs/pc_port/NATIVE_PLAN.md,
-   Step 7).
+/* port/src/native_vu0.c: the resident VU0 program's routines as C functions of their inputs (PC build only;
+   docs/pc_port/NATIVE_PLAN.md, Step 7).
 
-   VU0_MPG_Start (uploaded by InitVU) holds nine routines the game calls with VCALLMS through the primitives of
-   include/ee_macros.h: SIN (0x00), COS (0x10), SIN_COS (0x20), ATAN2 (0x30), ROTZYX (0x40), ROTZYX_TRANS (0x50),
-   ROT_MATRIX_X/Y/Z (0x60/0x70/0x80). The argument arrives in vf01 (and vf02), the constants in vf21-vf31
-   (init_vu0_regs: 2 pi, pi, -pi, pi/2 in their .w and .x, the series' coefficients in vf28 and vf29, the sign
-   vector vf30, ones vf31), the result in vf01/vf02 or vf16-vf19.
+   On the PS2, InitVU uploads VU0_MPG_Start and init_vu0_regs loads its constants into VF21-VF31; the game then
+   starts nine routines with VCALLMS through the primitives of include/ee_macros.h: SIN (0x00), COS (0x10), SIN_COS
+   (0x20), ATAN2 (0x30), ROTZYX (0x40), ROTZYX_TRANS (0x50), ROT_MATRIX_X/Y/Z (0x60/0x70/0x80). Here each is a
+   function of its arguments (the angle, the y and x of atan2, the angles and translation, the matrix to turn), with
+   the constants a C table (`vk`, init_vu0_regs's values). The primitives' PC forms (port/include/
+   ee_macros_native.h) call these.
 
-   Each is written out here in the program's order with the VU's arithmetic (port/src/native_stage.c's rules:
-   Inf/NaN operands as the largest finite value, products and sums rounded toward zero one at a time), on the
-   shared VU0 state of dw2_vu0.h, and leaves it as the program does: every register it writes, ACC, Q, the clip
-   flags, VI01-15, and the MAC and status flags (every FMAC result's flags land, the status sticky bits gather;
-   the divide's I/D bits come from the divide). ATAN2 branches on the sign flag of a difference (FMAND 0x80, the
-   result four pairs back) and on the divide's I/D bits (FSAND 0x30).
+   Each routine is written out in the program's order with the VU's arithmetic (port/src/native_stage.c's rules:
+   Inf/NaN operands as the largest finite value, products and sums rounded toward zero one at a time) on a set of
+   registers local to the call, as the VU0 interpreter ran it (port/tests/vu0_equal.c holds every routine against a
+   frozen copy of that interpreter, bit for bit, with random and edge inputs and the rest of the register file at
+   random). ATAN2 branches on the sign flag of a difference (FMAND 0x80, the result four pairs back) and on the
+   divide's I/D bits (FSAND 0x30).
 
-   DW2_NATIVE=vu0 turns it on; DW2_VU0CHECK=1 runs each call both ways and compares the whole state. */
-#include "dw2_vu0.h"
+   The float operations round as the thread's MXCSR says: the game's thread runs round toward zero with denormals
+   flushed in and out (runtime.c dw2_fpu_mode), which is the VU's rounding. Each entry point keeps that MXCSR with
+   its exceptions masked while it runs (the routine makes its results in every lane, used or not; the float survey's
+   traps, DW2_FPESITES, stay off) and puts the caller's back, as the VCALLMS of the interpreter did. */
+#define DW2_EE_NATIVE_IMPL_ONLY
+#include "ee_macros_native.h"
 
 typedef unsigned int u32;
 typedef float v4 __attribute__((vector_size(16), may_alias));
 typedef int v4i __attribute__((vector_size(16), may_alias));
 typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
-
-char *getenv(const char *name);
-void dw2_log(const char *a, const char *b);
-int snprintf(char *out, unsigned int size, const char *format, ...);
-int dw2_native_on(const char *family);
 
 static __inline__ u32 fb(float f) { u32 u; __builtin_memcpy(&u, &f, 4); return u; }
 static __inline__ float bf(u32 u) { float f; __builtin_memcpy(&f, &u, 4); return f; }
@@ -41,7 +41,7 @@ static __inline__ v4 vfix(v4 r)
     }
     return r;
 }
-static const u32 lane_mask[16][4] = {
+static const u32 lane_mask[16][4] __attribute__((aligned(16))) = {
     { 0, 0, 0, 0 }, { 0, 0, 0, ~0u }, { 0, 0, ~0u, 0 }, { 0, 0, ~0u, ~0u },
     { 0, ~0u, 0, 0 }, { 0, ~0u, 0, ~0u }, { 0, ~0u, ~0u, 0 }, { 0, ~0u, ~0u, ~0u },
     { ~0u, 0, 0, 0 }, { ~0u, 0, 0, ~0u }, { ~0u, 0, ~0u, 0 }, { ~0u, 0, ~0u, ~0u },
@@ -81,16 +81,47 @@ static __inline__ float vu_out(double r)
     return f;
 }
 
-/* ---------------------------------------------------------------- the state while a routine runs */
+/* ---------------------------------------------------------------- the constants (init_vu0_regs) */
 
-static v4 f[32], acc;
-static u32 vi[16], st, mac, clip, q;
+/* VF21-VF31 as init_vu0_regs leaves them (src/game_c/031_vu0lib/init_vu0_regs.c, EE_VU0_INIT_REGS): 2 pi, pi, -pi,
+   pi/2 in every lane; the arctangent's eight coefficients and pi/4 (vf25-vf27); the sine's (vf28) and cosine's (vf29)
+   coefficients; -1 (vf30); and vf31 = vf0 - vf0 + vf0.w, (1, 1, 1, 1). */
+static const v4 vk[11] = {
+    { 6.2831854820251465f, 6.2831854820251465f, 6.2831854820251465f, 6.2831854820251465f },
+    { 3.1415927410125732f, 3.1415927410125732f, 3.1415927410125732f, 3.1415927410125732f },
+    { -3.1415927410125732f, -3.1415927410125732f, -3.1415927410125732f, -3.1415927410125732f },
+    { 1.5707963705062866f, 1.5707963705062866f, 1.5707963705062866f, 1.5707963705062866f },
+    { 0.9999993443489075f, -0.33329856395721436f, 0.19946536421775818f, -0.1390853375196457f },
+    { 0.0964200422167778f, -0.055909886956214905f, 0.021861229091882706f, -0.004054057877510786f },
+    { 0.7853981852531433f, 0.0f, 0.0f, 0.0f },
+    { 1.0f, -0.1666666716337204f, 0.008333333767950535f, -0.00019841270113829523f },
+    { -0.5f, 0.0416666679084301f, -0.0013888889225199819f, 2.4801587642286904e-05f },
+    { -1.0f, -1.0f, -1.0f, -1.0f },
+    { 1.0f, 1.0f, 1.0f, 1.0f } };
+
+/* ---------------------------------------------------------------- one call's registers */
+
+typedef struct ctx {
+    v4 f[32], acc;
+    u32 vi1, vi2, vi3, st, mac, clip, q;
+} ctx;
 static const v4 vf0 = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-/* an FMAC result's MAC and status flags (the routine reads them only four pairs later, past no other FMAC) */
-static __inline__ void note(v4 r, int mask)
+/* a call's registers: vf0, the constants, every other register zero (no routine reads one it has not written:
+   port/tests/vu0_equal.c runs the interpreter on a register file at random beside these) */
+static __inline__ void ctx_init(ctx *c)
 {
-    u32 m = 0, s = st & 0xff0u;
+    int k;
+    __builtin_memset(c, 0, sizeof *c);
+    c->f[0] = vf0;
+    for (k = 0; k < 11; k++)
+        c->f[21 + k] = vk[k];
+}
+
+/* an FMAC result's MAC and status flags (the routine reads them only four pairs later, past no other FMAC) */
+static __inline__ void note(ctx *c, v4 r, int mask)
+{
+    u32 m = 0, s = c->st & 0xff0u;
     int lane;
     for (lane = 0; lane < 4; lane++) {
         int bit = 3 - lane;
@@ -105,73 +136,74 @@ static __inline__ void note(v4 r, int mask)
     if (m & 0x00f0) s |= 0x82;
     if (m & 0x0f00) s |= 0x104;
     if (m & 0xf000) s |= 0x208;
-    mac = m;
-    st = s;
+    c->mac = m;
+    c->st = s;
 }
 
 /* FMAC operations: d = the destination's old value, mask its lanes; the result's flags noted */
-static __inline__ v4 op(v4 d, v4 r, int mask) { note(r, mask); return lanes(d, r, mask); }
-#define ADD(d, a, b, m) (f[d] = op(f[d], vfix(vfix(a) + vfix(b)), m))
-#define SUB(d, a, b, m) (f[d] = op(f[d], vfix(vfix(a) - vfix(b)), m))
-#define MUL(d, a, b, m) (f[d] = op(f[d], vfix(vfix(a) * vfix(b)), m))
-#define MADD(d, a, b, m) (f[d] = op(f[d], vfix(vfix(acc) + vfix(vfix(a) * vfix(b))), m))
-#define MULA(a, b, m) (acc = op(acc, vfix(vfix(a) * vfix(b)), m))
-#define MADDA(a, b, m) (acc = op(acc, vfix(vfix(acc) + vfix(vfix(a) * vfix(b))), m))
-#define ADDA(a, b, m) (acc = op(acc, vfix(vfix(a) + vfix(b)), m))
+static __inline__ v4 op(ctx *c, v4 d, v4 r, int mask) { note(c, r, mask); return lanes(d, r, mask); }
+#define f (c->f)
+#define ADD(d, a, b, m) (f[d] = op(c, f[d], vfix(vfix(a) + vfix(b)), m))
+#define SUB(d, a, b, m) (f[d] = op(c, f[d], vfix(vfix(a) - vfix(b)), m))
+#define MUL(d, a, b, m) (f[d] = op(c, f[d], vfix(vfix(a) * vfix(b)), m))
+#define MADD(d, a, b, m) (f[d] = op(c, f[d], vfix(vfix(c->acc) + vfix(vfix(a) * vfix(b))), m))
+#define MULA(a, b, m) (c->acc = op(c, c->acc, vfix(vfix(a) * vfix(b)), m))
+#define MADDA(a, b, m) (c->acc = op(c, c->acc, vfix(vfix(c->acc) + vfix(vfix(a) * vfix(b))), m))
+#define ADDA(a, b, m) (c->acc = op(c, c->acc, vfix(vfix(a) + vfix(b)), m))
 #define MR32(v) ((v4){ (v)[1], (v)[2], (v)[3], (v)[0] })
 
-static __inline__ void clipw(v4 p, float w)
+static __inline__ void clipw(ctx *c, v4 p, float w)
 {
     double wv = vu_in(w), ww = wv < 0 ? -wv : wv;
     double x = vu_in(p[0]), y = vu_in(p[1]), z = vu_in(p[2]);
-    u32 c = (clip << 6) & 0xffffffu;
-    if (x > ww) c |= 1; if (x < -ww) c |= 2;
-    if (y > ww) c |= 4; if (y < -ww) c |= 8;
-    if (z > ww) c |= 16; if (z < -ww) c |= 32;
-    clip = c;
+    u32 r = (c->clip << 6) & 0xffffffu;
+    if (x > ww) r |= 1; if (x < -ww) r |= 2;
+    if (y > ww) r |= 4; if (y < -ww) r |= 8;
+    if (z > ww) r |= 16; if (z < -ww) r |= 32;
+    c->clip = r;
 }
 
 /* the reduction into -pi/2..pi/2 that SIN, COS and SIN_COS share (their three copies are alike). cs: COS and
    SIN_COS, which turn the cosine's coefficients (vf10) and constant (vf11.x) by vf30 past +-pi/2 */
-static void reduce(int cs)
+static void reduce(ctx *c, int cs)
 {
     for (;;) {                                                     /* 2PI_LOOP */
-        clipw(f[1], f[21][3]);
-        vi[1] = (clip & 1) != 0;
-        if (vi[1]) {
-            vi[1] = (clip & 2) != 0;
+        clipw(c, f[1], f[21][3]);
+        c->vi1 = (c->clip & 1) != 0;
+        if (c->vi1) {
+            c->vi1 = (c->clip & 2) != 0;
             SUB(1, f[1], B(f[21], 3), X);
             continue;
         }
-        vi[1] = (clip & 2) != 0;
-        if (vi[1]) {
+        c->vi1 = (c->clip & 2) != 0;
+        if (c->vi1) {
             ADD(1, f[1], B(f[21], 3), X);
             continue;
         }
         break;
     }
-    clipw(f[1], f[22][3]);                                         /* CHECK_PI */
-    vi[1] = (clip & 1) != 0;
-    if (vi[1]) {
-        vi[1] = (clip & 2) != 0;
+    clipw(c, f[1], f[22][3]);                                      /* CHECK_PI */
+    c->vi1 = (c->clip & 1) != 0;
+    if (c->vi1) {
+        c->vi1 = (c->clip & 2) != 0;
         SUB(1, f[1], f[21], X);
     } else {
-        vi[1] = (clip & 2) != 0;
-        if (vi[1])
+        c->vi1 = (c->clip & 2) != 0;
+        if (c->vi1)
             ADD(1, f[21], f[1], X);
     }
-    clipw(f[1], f[24][3]);                                         /* CHECK_PID2 */
-    vi[1] = (clip & 1) != 0;
-    if (vi[1]) {
-        vi[1] = (clip & 2) != 0;
+    clipw(c, f[1], f[24][3]);                                      /* CHECK_PID2 */
+    c->vi1 = (c->clip & 1) != 0;
+    if (c->vi1) {
+        c->vi1 = (c->clip & 2) != 0;
         SUB(1, f[22], f[1], X);
         if (cs) {
             MUL(10, f[10], f[30], XYZW);
             f[11][0] = f[30][0];
         }
     } else {
-        vi[1] = (clip & 2) != 0;
-        if (vi[1]) {
+        c->vi1 = (c->clip & 2) != 0;
+        if (c->vi1) {
             SUB(1, f[23], f[1], X);
             if (cs) {
                 MUL(10, f[10], f[30], XYZW);
@@ -182,11 +214,11 @@ static void reduce(int cs)
 }
 
 /* _SIN_COS_PROC: vf01.x the angle; vf01.x its sine, vf02.x its cosine */
-static void sin_cos(void)
+static void sin_cos(ctx *c)
 {
     f[10] = f[29];
     f[11][0] = f[31][0];
-    reduce(1);
+    reduce(c, 1);
     MUL(3, f[1], B(f[1], 0), X);                                    /* CALC_SIN_COS */
     MUL(4, f[1], B(f[1], 0), X);
     MUL(5, f[1], B(f[1], 0), X);
@@ -210,9 +242,9 @@ static void sin_cos(void)
     MADD(2, f[9], B(f[10], 3), X);
 }
 
-static void sin_routine(void)
+static void sin_routine(ctx *c)
 {
-    reduce(0);
+    reduce(c, 0);
     MUL(3, f[1], B(f[1], 0), X);                                    /* CALC_SIN */
     MUL(4, f[1], B(f[1], 0), X);
     MUL(5, f[1], B(f[1], 0), X);
@@ -227,11 +259,11 @@ static void sin_routine(void)
     MADD(1, f[5], B(f[28], 3), X);
 }
 
-static void cos_routine(void)
+static void cos_routine(ctx *c)
 {
     f[10] = f[29];
     f[11][0] = f[31][0];
-    reduce(1);
+    reduce(c, 1);
     MUL(1, f[1], B(f[1], 0), X);                                    /* CALC_COS */
     MUL(3, f[1], B(f[1], 0), X);
     MUL(4, f[3], B(f[1], 0), X);
@@ -244,7 +276,7 @@ static void cos_routine(void)
 }
 
 /* the divide unit (DIV): Q and the I/D status bits */
-static void divide(float a, float b)
+static void divide(ctx *c, float a, float b)
 {
     double av = vu_in(a), bv = vu_in(b), r;
     int neg = ((fb(a) ^ fb(b)) & 0x80000000u) != 0;
@@ -254,33 +286,33 @@ static void divide(float a, float b)
         r = neg ? -3.4028234663852886e38 : 3.4028234663852886e38;
     } else
         r = av / bv;
-    q = fb(vu_out(r));
-    st = (st & ~0x30u) | qs;
+    c->q = fb(vu_out(r));
+    c->st = (c->st & ~0x30u) | qs;
 }
 
-static void atan2_routine(void)
+static void atan2_routine(ctx *c)
 {
     MUL(5, f[31], f[31], XYZW);
     SUB(6, f[6], f[6], X);
     SUB(3, f[1], vf0, X);                                            /* ATAN2_CHECK_SIGN_Y */
-    vi[2] = 0x80;
-    vi[1] = mac & vi[2];
-    if (vi[1]) {
+    c->vi2 = 0x80;
+    c->vi1 = c->mac & c->vi2;
+    if (c->vi1) {
         MUL(1, f[1], f[30], X);
         MUL(5, f[5], f[30], XYZW);
     }
     SUB(3, f[2], vf0, X);                                            /* ATAN2_CHECK_SIGN_X */
-    vi[2] = 0x80;
-    vi[1] = mac & vi[2];
-    if (vi[1]) {
+    c->vi2 = 0x80;
+    c->vi1 = c->mac & c->vi2;
+    if (c->vi1) {
         MUL(2, f[2], f[30], X);
         MUL(6, f[5], f[22], X);
         MUL(5, f[5], f[30], XYZW);
     }
     SUB(3, f[2], f[1], X);                                           /* ATAN2_CHECK_XY */
-    vi[2] = 0x80;
-    vi[1] = mac & vi[2];
-    if (vi[1]) {
+    c->vi2 = 0x80;
+    c->vi1 = c->mac & c->vi2;
+    if (c->vi1) {
         MUL(7, f[5], f[24], X);
         MUL(5, f[5], f[30], XYZW);
         MULA(f[31], f[1], X);
@@ -294,12 +326,12 @@ static void atan2_routine(void)
     MUL(11, f[25], f[5], XYZW);
     MUL(12, f[26], f[5], XYZW);
     MADD(13, f[31], f[6], X);
-    divide(f[4][0], f[3][0]);
-    vi[3] = st & 0x30;
+    divide(c, f[4][0], f[3][0]);
+    c->vi3 = c->st & 0x30;
     f[1][0] = vf0[0];
-    if (vi[3])
+    if (c->vi3)
         return;                                                      /* END_OF_ATAN2 */
-    MUL(1, f[31], B(((v4){ bf(q), 0, 0, 0 }), 0), X);
+    MUL(1, f[31], B(((v4){ bf(c->q), 0, 0, 0 }), 0), X);
     MUL(10, f[1], f[1], X);
     MULA(f[1], B(f[11], 0), X);
     MUL(2, f[1], f[10], X);
@@ -321,23 +353,20 @@ static void atan2_routine(void)
 }
 
 /* _ROTZYX_MATRIX: vf01 the angles (x, y, z); the rotation z, then y, then x, into vf16-vf18, vf19 (0, 0, 0, 1) */
-static void rotzyx(void)
+static void rotzyx(ctx *c)
 {
     f[12] = MR32(f[1]);
-    vi[15] = (0x990 + 16) / 8;
-    sin_cos();
+    sin_cos(c);
     MUL(13, f[31], B(f[1], 0), Y);
     MUL(13, f[31], B(f[2], 0), Z); f[1][0] = f[12][0];
     SUB(13, f[13], f[13], X | W);
     f[12] = MR32(f[12]);
-    vi[15] = (0x9b0 + 16) / 8;
-    sin_cos();
+    sin_cos(c);
     MUL(14, f[31], B(f[1], 0), Z);
     MUL(14, f[31], B(f[2], 0), X); f[1][0] = f[12][0];
     SUB(14, f[14], f[14], Y | W);
-    vi[15] = (0x9d0 + 16) / 8;
-    sin_cos();
-    MUL(1, f[31], B(f[2], 0), Y); vi[6] = 2;
+    sin_cos(c);
+    MUL(1, f[31], B(f[2], 0), Y);
     SUB(1, f[1], f[1], Z | W); f[3] = f[13];
     f[2] = f[14];
     f[15] = MR32(vf0);
@@ -377,11 +406,10 @@ static void rotzyx(void)
     MULA(f[9], B(f[7], 0), XYZW); MADDA(f[10], B(f[7], 1), XYZW); MADD(18, f[11], B(f[7], 2), XYZW);
 }
 
-/* ROT_MATRIX_X/Y/Z: vf01.x the angle; vf16-vf19 turned about the axis. a, b: the two lanes it mixes (masks) and
-   their indices; neg: which of vf03/vf04 takes vf30 */
-static void rot_axis(int axis)
+/* ROT_MATRIX_X/Y/Z: vf01.x the angle; vf16-vf19 turned about the axis */
+static void rot_axis(ctx *c, int axis)
 {
-    sin_cos();
+    sin_cos(c);
     if (axis == 0) {
         MUL(3, f[31], B(f[2], 0), Y);
         MUL(3, f[31], B(f[1], 0), Z);
@@ -417,128 +445,172 @@ static void rot_axis(int axis)
         MULA(f[3], B(f[19], 0), X | Y); MADD(19, f[4], B(f[19], 1), X | Y);
     }
 }
+#undef f
 
-/* ---------------------------------------------------------------- the call */
+/* ---------------------------------------------------------------- the entry points */
 
-static const char *volatile vu0_pk;
-void dw2_native_vu0_code(const char *pk) { vu0_pk = pk; }
-int dw2_vu0_micro_is(unsigned int addr, const void *code, unsigned int bytes);
-unsigned int dw2_vu0_micro_gen(void);
-
-static int code_ok(void)
+/* the caller's MXCSR with its exceptions masked and its flags cleared while a routine runs (as the interpreter's
+   VCALLMS had it); its own back afterwards, flags cleared */
+static __inline__ u32 mx_enter(void)
 {
-    static unsigned int gen = ~0u;
-    static const char *pk;
-    static int ok;
-    if (gen != dw2_vu0_micro_gen() || pk != vu0_pk) {
-        gen = dw2_vu0_micro_gen();
-        pk = vu0_pk;
-        ok = pk && dw2_vu0_micro_is(0, pk + 0x38, 0x800) && dw2_vu0_micro_is(0x800, pk + 0x840, 0x528);
-    }
-    return ok;
+    u32 saved, masked;
+    __asm__ volatile("stmxcsr %0" : "=m"(saved));
+    masked = (saved | 0x1f80u) & ~0x3fu;
+    __asm__ volatile("ldmxcsr %0" : : "m"(masked));
+    return saved;
+}
+static __inline__ void mx_leave(u32 saved)
+{
+    saved &= ~0x3fu;
+    __asm__ volatile("ldmxcsr %0" : : "m"(saved));
 }
 
-/* run the routine at `address` on dw2_vu0; 0 if it is not one of the nine (or the program is not there) */
-static int run(unsigned int address)
+static __inline__ v4 ld(const void *p) { return *(const v4u *)p; }
+static __inline__ void stq(void *p, v4 x) { *(v4u *)p = x; }
+
+float dw2m_sin(float angle)
+{
+    ctx c;
+    u32 m = mx_enter();
+    ctx_init(&c);
+    c.f[1][0] = angle;
+    sin_routine(&c);
+    mx_leave(m);
+    return c.f[1][0];
+}
+
+float dw2m_cos(float angle)
+{
+    ctx c;
+    u32 m = mx_enter();
+    ctx_init(&c);
+    c.f[1][0] = angle;
+    cos_routine(&c);
+    mx_leave(m);
+    return c.f[1][0];
+}
+
+void dw2m_sincos(float angle, float *sine, float *cosine)
+{
+    ctx c;
+    u32 m = mx_enter();
+    ctx_init(&c);
+    c.f[1][0] = angle;
+    sin_cos(&c);
+    mx_leave(m);
+    *sine = c.f[1][0];
+    *cosine = c.f[2][0];
+}
+
+float dw2m_atan2(float y, float x)
+{
+    ctx c;
+    u32 m = mx_enter();
+    ctx_init(&c);
+    c.f[1][0] = y;
+    c.f[2][0] = x;
+    atan2_routine(&c);
+    mx_leave(m);
+    return c.f[1][0];
+}
+
+static void rot_store(void *matrix, const ctx *c)
 {
     int k;
-    for (k = 0; k < 32; k++)
-        f[k] = *(const v4u *)dw2_vu0.vf[k].f;
-    f[0] = vf0;
-    acc = *(const v4u *)dw2_vu0.acc.f;
-    for (k = 0; k < 16; k++)
-        vi[k] = dw2_vu0.vi[k] & 0xffff;
-    st = dw2_vu0.vi[16];
-    mac = dw2_vu0.vi[17];
-    clip = dw2_vu0.vi[18];
-    q = dw2_vu0.vi[22];
-    switch (address) {
-    case 0x00: sin_routine(); break;
-    case 0x10: cos_routine(); break;
-    case 0x20: vi[15] = (0x90 + 16) / 8; sin_cos(); break;
-    case 0x30: atan2_routine(); break;
-    case 0x40: vi[14] = (0xb08 + 16) / 8; rotzyx(); break;
-    case 0x50:
-        __builtin_memcpy(dw2_vu0.mem, &f[2], 16);
-        vi[14] = (0xb30 + 16) / 8;
-        rotzyx();
-        {
-            v4 m = *(const v4u *)dw2_vu0.mem;
-            f[19] = lanes(f[19], m, X | Y | Z);
-        }
-        break;
-    case 0x60: vi[15] = (0xb60 + 16) / 8; rot_axis(0); break;
-    case 0x70: vi[15] = (0xbf8 + 16) / 8; rot_axis(1); break;
-    case 0x80: vi[15] = (0xc90 + 16) / 8; rot_axis(2); break;
-    default: return 0;
-    }
-    for (k = 1; k < 32; k++)
-        *(v4u *)dw2_vu0.vf[k].f = f[k];
-    *(v4u *)dw2_vu0.acc.f = acc;
-    for (k = 1; k < 16; k++)
-        dw2_vu0.vi[k] = vi[k] & 0xffff;
-    dw2_vu0.vi[16] = st;
-    dw2_vu0.vi[17] = mac;
-    dw2_vu0.vi[18] = clip;
-    dw2_vu0.vi[22] = q;
-    return 1;
+    for (k = 0; k < 4; k++)
+        stq((char *)matrix + 16 * k, c->f[16 + k]);
 }
 
-/* vu.c dw2_vu0_callms: 1 if done here */
-int dw2_native_vu0_call(unsigned int address, void (*interpret)(unsigned int))
+/* matrix = Rx Ry Rz (angles .x .y .z): row 3 (0, 0, 0, 1) */
+void dw2m_rotzyx(void *matrix, const void *angles)
 {
-    static int on = -1, check;
-    if (on < 0) {
-        check = getenv("DW2_VU0CHECK") != 0;
-        on = dw2_native_on("vu0") || check;
-    }
-    if (!on || address > 0x80 || (address & 15) || !code_ok())
-        return 0;
-    if (!check)
-        return run(address);
-    {   /* both ways, the whole state compared; the interpreter's kept */
-        static dw2_vu0_state before, mine;
-        static unsigned int calls, bad;
-        int k, diff = -1;
-        before = dw2_vu0;
-        if (!run(address))
-            return 0;
-        mine = dw2_vu0;
-        dw2_vu0 = before;
-        interpret(address);
-        for (k = 1; k < 32 && diff < 0; k++)
-            if (__builtin_memcmp(mine.vf[k].u, dw2_vu0.vf[k].u, 16))
-                diff = k;
-        if (diff < 0 && __builtin_memcmp(mine.acc.u, dw2_vu0.acc.u, 16))
-            diff = 32;
-        for (k = 1; k < 32 && diff < 0; k++)
-            if ((k < 16 || k == 16 || k == 17 || k == 18 || k == 22) && mine.vi[k] != dw2_vu0.vi[k])
-                diff = 100 + k;
-        if (diff < 0 && __builtin_memcmp(mine.mem, dw2_vu0.mem, 16))
-            diff = 200;
-        calls++;
-        if (diff >= 0 && ++bad <= 40) {
-            char line[200];
-            if (diff < 32)
-                snprintf(line, sizeof line, "routine %02x: vf%02d here %08x %08x %08x %08x, interpreted %08x %08x %08x %08x",
-                         address, diff, mine.vf[diff].u[0], mine.vf[diff].u[1], mine.vf[diff].u[2], mine.vf[diff].u[3],
-                         dw2_vu0.vf[diff].u[0], dw2_vu0.vf[diff].u[1], dw2_vu0.vf[diff].u[2], dw2_vu0.vf[diff].u[3]);
-            else if (diff == 32)
-                snprintf(line, sizeof line, "routine %02x: ACC here %08x %08x %08x %08x, interpreted %08x %08x %08x %08x",
-                         address, mine.acc.u[0], mine.acc.u[1], mine.acc.u[2], mine.acc.u[3],
-                         dw2_vu0.acc.u[0], dw2_vu0.acc.u[1], dw2_vu0.acc.u[2], dw2_vu0.acc.u[3]);
-            else if (diff < 200)
-                snprintf(line, sizeof line, "routine %02x: vi%02d here %08x, interpreted %08x", address, diff - 100,
-                         mine.vi[diff - 100], dw2_vu0.vi[diff - 100]);
-            else
-                snprintf(line, sizeof line, "routine %02x: memory qw 0", address);
-            dw2_log("vu0 check: ", line);
-        }
-        if (calls % 100000 == 0) {
-            char line[96];
-            snprintf(line, sizeof line, "%u calls compared, %u differ", calls, bad);
-            dw2_log("vu0 check: ", line);
-        }
-    }
-    return 1;
+    ctx c;
+    u32 m = mx_enter();
+    ctx_init(&c);
+    c.f[1] = ld(angles);
+    rotzyx(&c);
+    mx_leave(m);
+    rot_store(matrix, &c);
 }
+
+/* the same, row 3 the translation's xyz and w 1 (ROTZYX_TRANS parks the translation in VU0 memory and puts it back
+   over vf19.xyz) */
+void dw2m_rotzyx_trans(void *matrix, const void *angles, const void *translation)
+{
+    ctx c;
+    v4 t = ld(translation);
+    u32 m = mx_enter();
+    ctx_init(&c);
+    c.f[1] = ld(angles);
+    c.f[2] = t;
+    rotzyx(&c);
+    c.f[19] = lanes(c.f[19], t, X | Y | Z);
+    mx_leave(m);
+    rot_store(matrix, &c);
+}
+
+/* dst = the rotation about axis 0 (x), 1 (y) or 2 (z) by angle, times src */
+void dw2m_rot_axis(int axis, void *dst, const void *src, float angle)
+{
+    ctx c;
+    int k;
+    u32 m = mx_enter();
+    ctx_init(&c);
+    for (k = 0; k < 4; k++)
+        c.f[16 + k] = ld((const char *)src + 16 * k);
+    c.f[1][0] = angle;
+    rot_axis(&c, axis);
+    mx_leave(m);
+    rot_store(dst, &c);
+}
+
+/* ---------------------------------------------------------------- the constants' rows, VU0 data memory, the device */
+
+void dw2_log(const char *a, const char *b);
+
+/* EE_VU0_INIT_REGS: init_vu0_regs's rows are this file's table (vk); a release whose rows differ is logged */
+void dw2m_init_regs(const void *sc, const void *cc, const void *m1, const void *at, const void *pi2, const void *pi,
+                    const void *mpi, const void *hpi)
+{
+    const void *row[11] = { pi2, pi, mpi, hpi, at, (const char *)at + 16, (const char *)at + 32, sc, cc, m1, 0 };
+    static int said;
+    int k;
+    for (k = 0; k < 10; k++)
+        if (__builtin_memcmp(row[k], &vk[k], 16) && !said++)
+            dw2_log("vu0: init_vu0_regs's constants differ from port/src/native_vu0.c's table; ", "the table is used");
+}
+
+/* ee_vu0_store_vumem(_viadd): VSQI.xyzw of the quadword at `qw`, word by word as VU0 addresses it: 0x4000-0x43ff
+   (quadwords 0x400-0x43f) are VU1's registers, kept by port/src/native_stage.c for its drawing programs (the game
+   stores the models' fog switch at quadword 1054, VF30). Nothing reads VU0's own data memory on the PC (the
+   resident routines keep their scratch in C): a store there is logged and dropped. */
+unsigned int *dw2_stage_vu1_word(unsigned int offset);
+void dw2m_vumem_store(const void *vec, unsigned int qw)
+{
+    int lane;
+    for (lane = 0; lane < 4; lane++) {
+        unsigned int byte = qw * 16u + 4u * (unsigned int)lane;
+        if (byte & 0x4000u) {
+            __builtin_memcpy(dw2_stage_vu1_word(byte & 0x3ffu), (const char *)vec + 4 * lane, 4);
+        } else {
+            static int said;
+            if (!said++)
+                dw2_log("vu0: a store to VU0 data memory (nothing reads it on the PC), dropped", 0);
+        }
+    }
+}
+
+/* the SDK's VU0 device code (EE_CFC2_VI and the other raw register macros): no VU0 here */
+unsigned int dw2m_cop2_gone(const char *what)
+{
+    static int said;
+    if (said++ < 8)
+        dw2_log("vu0: no VU0 on the PC, a device access ignored: ", what);
+    return 0;
+}
+
+/* ---------------------------------------------------------------- what VU0 sequences pass on (ee_macros_native.h) */
+
+dw2n_clip_state dw2n_clip;                  /* the stage clip's matrices and box corners */
+dw2n_collision_state dw2n_collision;        /* the cloth collision's matrices (EE_VU0_LOAD_MATRIX_BLOCK19) */
+dw2n_cloth_carry dw2n_cloth;                /* VF4.w and VF7.w as the cloth's blocks leave them */

@@ -1,9 +1,9 @@
 #include "platform.h"
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-/* PC: the same VU0/MMI sequence on port/include/dw2_vu0.h. The PS2 loop rotates the two
-   |difference| qwords left by one word `rot` times with PROT3W (the beqz/j loop: test first, then
-   rotate and count down in the jump's delay slot). */
-#include "dw2_vu0.h"
+/* PC: the VU0/MMI block's arithmetic on locals (port/include/ee_macros_native.h, dw2n_interpolate_node; the PS2
+   loop rotates the two |difference| qwords left by one word `rot` times with PROT3W). The block loads VF23, VF24,
+   VF27 and VF28 over the resident routines' constants; nothing on the PC keeps those in registers. */
+#include "ee_macros.h"
 namespace CS {
 struct SNode;
 void InterpolateNode(SNode *out, SNode *a, SNode *b, float t, int rot);
@@ -11,46 +11,7 @@ void InterpolateNode(SNode *out, SNode *a, SNode *b, float t, int rot);
 
 void CS::InterpolateNode(SNode *out, SNode *a, SNode *b, float t, int rot)
 {
-    char *pa = (char *)a, *pb = (char *)b, *po = (char *)out;
-    dw2_vf_load(10, pa + 32);
-    dw2_vf_load(11, pb + 32);
-    dw2_vf_load(23, pa + 0);
-    dw2_vf_load(24, pa + 16);
-    dw2_vf_load(27, pb + 0);
-    dw2_vf_load(28, pb + 16);
-    dw2_vu_fmac(DW2_VU_SUB, 15, 15, 11, 10, DW2_BC_VEC);
-    dw2_vu_fmac(DW2_VU_SUB, 15, 27, 27, 23, DW2_BC_VEC);
-    dw2_vu_fmac(DW2_VU_SUB, 15, 28, 28, 24, DW2_BC_VEC);
-    dw2_gpr_set32(8, dw2_fbits(t));
-    dw2_qmtc2(9, &dw2_vu0.gpr[8]);
-    dw2_vu_fmac(DW2_VU_MUL, DW2_MASK_W, 12, 10, 9, DW2_BC_X);
-    dw2_vu_fmac(DW2_VU_MUL, DW2_MASK_W, 13, 11, 9, DW2_BC_X);
-    dw2_vu_fmac(DW2_VU_SUB, 15, 16, 10, 12, DW2_BC_W);
-    dw2_vu_fmac(DW2_VU_SUB, 15, 17, 11, 13, DW2_BC_W);
-    dw2_vu_abs(15, 16, 16);
-    dw2_vu_abs(15, 17, 17);
-    dw2_vu0.gpr[9] = dw2_qmfc2(16);
-    dw2_vu0.gpr[10] = dw2_qmfc2(17);
-    while (rot != 0) {
-        dw2_vu0.gpr[9] = dw2_prot3w(dw2_vu0.gpr[9]);
-        dw2_vu0.gpr[10] = dw2_prot3w(dw2_vu0.gpr[10]);
-        rot--;
-    }
-    dw2_qmtc2(16, &dw2_vu0.gpr[9]);
-    dw2_qmtc2(17, &dw2_vu0.gpr[10]);
-    dw2_vu_fmac(DW2_VU_ADD, 14, 18, 17, 16, DW2_BC_VEC);
-    dw2_vu_div(16, 0, 18, 0);
-    dw2_vu_fmac(DW2_VU_ADD, 15, 20, 0, 0, DW2_BC_Q);
-    dw2_vu_abs(DW2_MASK_X, 20, 20);
-    dw2_vu_fmac(DW2_VU_MUL, 15, 15, 15, 20, DW2_BC_X);
-    dw2_vu_fmac(DW2_VU_MUL, 15, 27, 27, 20, DW2_BC_X);
-    dw2_vu_fmac(DW2_VU_MUL, 15, 28, 28, 20, DW2_BC_X);
-    dw2_vu_fmac(DW2_VU_ADD, 15, 19, 10, 15, DW2_BC_VEC);
-    dw2_vu_fmac(DW2_VU_ADD, 15, 27, 27, 23, DW2_BC_VEC);
-    dw2_vu_fmac(DW2_VU_ADD, 15, 28, 28, 24, DW2_BC_VEC);
-    dw2_vf_store(27, po + 0);
-    dw2_vf_store(28, po + 16);
-    dw2_vf_store(19, po + 32);
+    dw2n_interpolate_node(out, a, b, t, rot);
 }
 #else /* PS2 */
 /* CS::InterpolateNode(SNode *out, SNode *a, SNode *b, float t, int rot): blend two shader nodes.
