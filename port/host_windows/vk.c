@@ -74,7 +74,7 @@ typedef struct img {
 #define CBN 16
 #define RING_BYTES (96u << 20)
 #define NTGT 32
-#define NTEX 4096
+#define NTEX 16384                         /* (textures: their images share large memory blocks, img_create_tex) */
 #define NPIPE 256
 #define COLOR_FMT VK_FORMAT_R8G8B8A8_UNORM
 #define DEPTH_FMT VK_FORMAT_D32_SFLOAT
@@ -208,8 +208,74 @@ static void img_destroy(img *i)
         return;
     vkDestroyImageView(V.dev, i->view, 0);
     vkDestroyImage(V.dev, i->im, 0);
-    vkFreeMemory(V.dev, i->mem, 0);
+    if (i->mem)
+        vkFreeMemory(V.dev, i->mem, 0);
     memset(i, 0, sizeof *i);
+}
+
+/* A texture's image in memory taken from large blocks. Drivers allow a few thousand allocations in all (4096 is
+   common on Windows), and the game can need more textures than that at once: the Japanese release draws its text a
+   letter at a time, each loaded where the last one was, and the letters of one tick are each a texture of their own
+   until the tick's pictures are done (more than 4096 on the stage select, 2026-12-01). Textures are never
+   destroyed (a free one is used again for the next of its size), so the blocks are only ever filled. */
+#define TEX_BLOCK (64u << 20)
+static struct { VkDeviceMemory mem; VkDeviceSize used; uint32_t type; } tex_blocks[64];
+static int ntex_blocks;
+static void img_create_tex(img *i, int w, int h, VkFormat fmt, VkImageUsageFlags usage)
+{
+    VkImageCreateInfo ci = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
+    VkImageViewCreateInfo vi = { VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
+    VkMemoryRequirements mr;
+    uint32_t type;
+    int b;
+    memset(i, 0, sizeof *i);
+    ci.imageType = VK_IMAGE_TYPE_2D;
+    ci.format = fmt;
+    ci.extent.width = (uint32_t)w; ci.extent.height = (uint32_t)h; ci.extent.depth = 1;
+    ci.mipLevels = 1; ci.arrayLayers = 1;
+    ci.samples = VK_SAMPLE_COUNT_1_BIT;
+    ci.tiling = VK_IMAGE_TILING_OPTIMAL;
+    ci.usage = usage;
+    ci.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    CHECK(vkCreateImage(V.dev, &ci, 0, &i->im));
+    vkGetImageMemoryRequirements(V.dev, i->im, &mr);
+    type = mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    if (mr.size > TEX_BLOCK / 4) {                  /* a large one: memory of its own */
+        vkDestroyImage(V.dev, i->im, 0);
+        img_create(i, w, h, fmt, usage);
+        return;
+    }
+    for (b = 0; b < ntex_blocks; b++) {
+        VkDeviceSize at = (tex_blocks[b].used + mr.alignment - 1) / mr.alignment * mr.alignment;
+        if (tex_blocks[b].type == type && at + mr.size <= TEX_BLOCK)
+            break;
+    }
+    if (b == ntex_blocks) {
+        VkMemoryAllocateInfo ai = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+        if (ntex_blocks == (int)(sizeof tex_blocks / sizeof tex_blocks[0]))
+            host_fatal("vulkan: texture memory used up (%d blocks of %u MB)", ntex_blocks, TEX_BLOCK >> 20);
+        ai.allocationSize = TEX_BLOCK;
+        ai.memoryTypeIndex = type;
+        CHECK(vkAllocateMemory(V.dev, &ai, 0, &tex_blocks[b].mem));
+        tex_blocks[b].used = 0;
+        tex_blocks[b].type = type;
+        ntex_blocks++;
+    }
+    {
+        VkDeviceSize at = (tex_blocks[b].used + mr.alignment - 1) / mr.alignment * mr.alignment;
+        CHECK(vkBindImageMemory(V.dev, i->im, tex_blocks[b].mem, at));
+        tex_blocks[b].used = at + mr.size;
+    }
+    i->mem = VK_NULL_HANDLE;                        /* (the block's, not freed with the image) */
+    i->depth = 0;
+    vi.image = i->im;
+    vi.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    vi.format = fmt;
+    vi.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    vi.subresourceRange.levelCount = 1; vi.subresourceRange.layerCount = 1;
+    CHECK(vkCreateImageView(V.dev, &vi, 0, &i->view));
+    i->lay = VK_IMAGE_LAYOUT_UNDEFINED;
+    i->fmt = fmt; i->w = w; i->h = h;
 }
 
 static void buf_create(VkBuffer *b, VkDeviceMemory *m, u8 **map, uint32_t size, VkBufferUsageFlags usage)
@@ -844,7 +910,7 @@ static int gpu_texture(int handle, int w, int h, const unsigned int *rgba)
                 host_fatal("vulkan: more than %d textures", NTEX);
             handle = ntx++;
             t = &TX[handle];
-            img_create(&t->i, w, h, COLOR_FMT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+            img_create_tex(&t->i, w, h, COLOR_FMT, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
                                                VK_IMAGE_USAGE_TRANSFER_SRC_BIT);
             t->set = set_for(t->i.view);
             t->w = w; t->h = h;

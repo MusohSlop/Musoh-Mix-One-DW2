@@ -107,9 +107,14 @@ int dw2_census_on = -1;
 static unsigned int dma_sender[10];     /* DW2_GSCENSUS=sender: the game code that called sceDmaSend, per channel */
 static unsigned int dma_tick[10];       /* (sceDmaSend: DW2_TICKSHOTS) */
 void dw2_gs_tick(unsigned int tick);
+/* where the DMA thread is (dw2_dma_wait's report): the data it delivers, how many deliveries so far, the MARK it
+   is in (native_model.c) and whether it is inside it */
+volatile unsigned int dw2_dma_at[4];
 static void deliver(int ch, unsigned int madr, unsigned int qwc)
 {
     static unsigned int marked;
+    dw2_dma_at[0] = madr;
+    dw2_dma_at[1]++;
     if (!qwc)
         return;
     if (dw2_census_on < 0)
@@ -274,6 +279,9 @@ static void trace_start(int ch, unsigned int chcr)
     dw2_log("dma: ", line);
 }
 
+static volatile int dmac_running;           /* the channel the thread is transferring + 1, or 0 (dw2_dma_wait's report) */
+static volatile long long dmac_since;
+
 static void *dmac_thread(void *arg)
 {
     struct dw2_timespec nap = { 0, 20000 };
@@ -310,10 +318,13 @@ static void *dmac_thread(void *arg)
             }
             {
                 long long t0 = dw2_now_us();
+                dmac_running = next + 1;
+                dmac_since = t0;
                 if (((chcr >> 2) & 3) == 1)
                     run_chain(next);
                 else
                     run_normal(next);
+                dmac_running = 0;
                 if (next == 1 || next == 2)
                     dw2_times[next - 1] += (unsigned int)(dw2_now_us() - t0);
                 if (next == 1) {
@@ -346,24 +357,41 @@ __attribute__((constructor(103))) static void dw2_dmac_init(void)
 }
 
 /* The DMA library calls the game uses directly: sceDmaSend starts the channel the way the library does. */
-/* wait until a channel's transfer has ended (the library's dma_wait_stop) */
+/* wait until a channel's transfer has ended (the library's dma_wait_stop). The library gives up after a count and
+   the game then starts the channel again; here that would restart a transfer the DMA thread is still in the
+   middle of (on 2026-12-01 a German soak run that did so drew garbage: thousands of textures in one tick). So
+   the wait goes on, and every 6 seconds of it says where the DMA and GS threads are. */
+void dw2_gs_queue_state(unsigned int *v);
 int dw2_dma_wait(unsigned int b)
 {
     struct dw2_timespec nap = { 0, 20000 };
     unsigned int spins = 0;
     int n = 0;
+    extern volatile int dw2_dma_waiting;     /* (platform.c: lockstep holds the blank meanwhile) */
+    int was = dw2_dma_waiting;
+    dw2_dma_waiting = 1;
     while (DW2_REG32(b + CHCR) & 0x100u) {
         if (++spins < SPINS) {
             __asm__ volatile("pause");
             continue;
         }
-        if (++n > 12000) {              /* about 6 seconds of naps: report and go on, as the library does */
-            dw2_log("DMA channel does not terminate", 0);
-            return -1;
+        if (++n % 12000 == 0) {        /* about 6 seconds of naps */
+            char line[240];
+            unsigned int g[2];
+            int run = dmac_running;
+            long long since = dmac_since;
+            dw2_gs_queue_state(g);
+            snprintf(line, sizeof line, "%x for %d s; the DMA thread %s%d for %d ms (delivering %x, %u so far; MARK "
+                     "%04x, %s); the GS queue %u quadwords, the GS thread %u ms in a chunk", b, n / 2000,
+                     run ? "in channel " : "idle, ", run ? run - 1 : 0, run ? (int)((dw2_now_us() - since) / 1000) : 0,
+                     dw2_dma_at[0], dw2_dma_at[1], dw2_dma_at[2] & 0xffff, dw2_dma_at[3] ? "inside it" : "done", g[0],
+                     g[1]);
+            dw2_log("DMA channel does not terminate: ", line);
         }
         dw2_field_update();
         nap_grown(&nap, spins - SPINS);
     }
+    dw2_dma_waiting = was;
     return 0;
 }
 
@@ -403,4 +431,34 @@ void sceDmaSend(void *chan, void *tag)
     DW2_REG32(b + TADR) = (unsigned int)tag & 0x8fffffffu;
     /* chain mode and STR; TTE and TIE stay as the caller set them (VIF chains carry codes in their tags) */
     DW2_REG32(b + CHCR) = (DW2_REG32(b + CHCR) & 0xffff00c0u) | 0x105u;
+}
+
+/* After the vertical-blank handlers (platform.c): the frame main_callback has just sent is let end before the
+   game's thread goes back to building the next one. On the PS2 a frame's transfer always ended early in the next
+   frame, before the game came back to the buffers it reads (the unit slots, the text printer's letters, the effect
+   packets, the 2D buffers: one copy each, written again every frame). Here the DMA thread can run late on a busy
+   machine, and then read what the game is half-way through writing again: garbage formats and coordinates reached
+   the GS (more than 4096 textures in a tick, the Japanese stage select and a European battle, 2026-12-01). The wait
+   ends after a second at most, and says so, so that a transfer that waits on something else cannot hold the game. */
+void dw2_dma_settle(void)
+{
+    static const unsigned int chans[2] = { 0x10009000u, 0x1000a000u };   /* VIF1, GIF */
+    long long until = dw2_now_us() + 1000000;
+    struct dw2_timespec nap = { 0, 20000 };
+    unsigned int spins = 0;
+    int k;
+    for (k = 0; k < 2; k++)
+        while (DW2_REG32(chans[k] + CHCR) & 0x100u) {
+            if (++spins < SPINS) {
+                __asm__ volatile("pause");
+                continue;
+            }
+            if (dw2_now_us() > until) {
+                static unsigned int told;
+                if (told++ < 20)
+                    dw2_log("dma: ", "a frame's transfer did not end within a second of its vertical blank");
+                return;
+            }
+            nap_grown(&nap, spins - SPINS);
+        }
 }

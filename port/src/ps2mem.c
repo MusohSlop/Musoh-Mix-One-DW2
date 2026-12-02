@@ -120,7 +120,7 @@ void dw2_ps2mem_init(void)
 {
     if (heap_hi)
         return;
-    heap_lo = ((unsigned int)_end + 0xfffu) & ~0xfffu;
+    heap_lo = ((unsigned int)_end + 0xffffu) & ~0xffffu;   /* (64 KB: a few KB more port data does not move the heap) */
     heap_hi = DW2_HEAP_TOP;
     heap_check();
 }
@@ -162,8 +162,9 @@ void dw2_ps2mem_init(void)
     map_fixed(0x11000000u, 0x10000, PROT_RW, -1, 0, "VU memory");
     map_fixed(0x12000000u, 0x2000, PROT_RW, -1, 0, "GS privileged registers");
     map_fixed(0x70000000u, 0x4000, PROT_RW, -1, 0, "scratchpad");
-    heap_lo = image_hi;          /* as on the PS2: from the end of the program to the top of RAM (fixed game
-                                    buffers are below the image, 0x100000..0x200000) */
+    /* as on the PS2: from the end of the program to the top of RAM (fixed game buffers are below the image,
+       0x100000..0x200000); its start rounded to 64 KB, as above */
+    heap_lo = (image_hi + 0xffffu) & ~0xffffu;
     heap_hi = DW2_HEAP_TOP;
     heap_check();
 }
@@ -602,12 +603,4 @@ void *realloc(void *p, dw2_size_t n)
         q[i] = ((unsigned char *)p)[i];
     free(p);
     return q;
-}
-
-/* the game heap's range (platform.c's tick digest hashes a pointer into it by its offset, so two builds whose
-   port data differ in size, which moves the heap, still give the same digest for the same simulation) */
-void dw2_heap_range(unsigned int *lo, unsigned int *hi)
-{
-    *lo = heap_lo;
-    *hi = heap_hi;
 }

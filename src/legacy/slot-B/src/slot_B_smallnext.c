@@ -9,7 +9,12 @@ extern void *gHorseInfoTop;
 extern int Far_plus;
 extern void init_stage_fog(void);
 void SetCrtOnOff(int flag) { gbCrtOnFlag=flag; gbCrtBCol_R=0;gbCrtBCol_G=0;gbCrtBCol_B=0; }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void dw2_pc_idle(void);
+void SyncVSync(void) { int n=giVSyncCnt; while(giVSyncCnt==n) dw2_pc_idle(); }   /* PC: waits as wait_vsync does (lockstep, no busy core) */
+#else
 void SyncVSync(void) { int n=giVSyncCnt; while(giVSyncCnt==n) {} }
+#endif
 void release_stage_light(void) {free(Stage_lightp);}
 void KPutsExit(void) {free(KanjiFont);}
 void InitAreaSe(void) {pAreaSeHead=0;}

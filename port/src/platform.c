@@ -242,11 +242,22 @@ long long dw2_now_us(void) { return now_us(); }
    in the raster ring, 5 waits for room in the GIF queue, 6 the vertical-blank handlers, 7 handlers run. */
 unsigned int dw2_times[8];
 
+static int lockstep;
+static void field_set(int odd)
+{
+    if (odd)
+        __sync_fetch_and_or((volatile unsigned int *)DW2_GS_CSR, 1u << 13);
+    else
+        __sync_fetch_and_and((volatile unsigned int *)DW2_GS_CSR, ~(1u << 13));
+}
+/* (lockstep: FIELD follows the blanks, not the clock; set by vblank_tick around the handlers. set_main_callback
+   copies FIELD into giVSyncCnt and the frame's parity once, and read at any moment of real time that made the
+   rest of a run depend on the clock, 2026-12-01) */
 void dw2_field_update(void)
 {
     volatile unsigned int *csr = (volatile unsigned int *)DW2_GS_CSR;
     long long e = field_epoch;
-    if (!e)
+    if (!e || lockstep > 0)
         return;
     if (((now_us() - e + 1000 * FIELD_US) / FIELD_US) & 1)
         __sync_fetch_and_or(csr, 1u << 13);
@@ -337,6 +348,7 @@ unsigned int dw2_script_clock(void)
 {
     return lockstep > 0 ? waited_ticks : vblank_count;
 }
+volatile int dw2_dma_waiting;            /* dmac.c: the game's thread waits for a DMA transfer to end */
 static int lockstep_hold(void)
 {
     static long long last;
@@ -345,34 +357,35 @@ static int lockstep_hold(void)
         lockstep = getenv("DW2_LOCKSTEP") != 0;
     if (!lockstep)
         return 0;
+    if (dw2_dma_waiting && last && t - last < 30000000)
+        return 1;                       /* a transfer the game waits for: its length is the machine's, not a tick */
     if (!game_waits && !load_waits && last && t - last < 1000000)
         return 1;
+    if (last && !game_waits && !load_waits) {
+        static int told;
+        if (told++ < 20) {
+            dw2_log("lockstep: ", "a blank given after a second without a wait for one (a wait the lockstep does not know)");
+            if (told <= 4) {                    /* where the game's thread is (the handler runs on it) */
+                void *frames[16];
+                char line[200];
+                int n = backtrace(frames, 16), i, k = 0;
+                for (i = 0; i < n && k < (int)sizeof line - 10; i++)
+                    k += snprintf(line + k, sizeof line - (unsigned int)k, "%x ", (unsigned int)frames[i]);
+                dw2_log("lockstep: the game thread at ", line);
+            }
+        }
+    }
     last = t;
     return 0;
 }
 
-/* A word that points into the game heap is hashed as its offset there: the heap starts at the program's end
-   (ps2mem.c), so a build whose port data is larger or smaller has every heap pointer moved, and the digest would
-   tell two builds of the same simulation apart. (2026-12-01; digests before then hash the bytes as they are.) */
-void dw2_heap_range(unsigned int *lo, unsigned int *hi);
+/* (2026-12-01: hashing heap pointers by their offset made equal values differ between builds, a number in the
+   heap's range not being a pointer; the heap's start is rounded to 64 KB instead, ps2mem.c) */
 static unsigned int fnv(unsigned int h, const void *p, unsigned int n)
 {
     const unsigned char *b = (const unsigned char *)p;
-    static unsigned int lo, hi;
     unsigned int i;
-    if (!hi)
-        dw2_heap_range(&lo, &hi);
-    for (i = 0; i + 4 <= n; i += 4) {
-        unsigned int w;
-        __builtin_memcpy(&w, b + i, 4);
-        if (w >= lo && w < hi)
-            w -= lo;
-        h = (h ^ (w & 0xff)) * 16777619u;
-        h = (h ^ (w >> 8 & 0xff)) * 16777619u;
-        h = (h ^ (w >> 16 & 0xff)) * 16777619u;
-        h = (h ^ (w >> 24)) * 16777619u;
-    }
-    for (; i < n; i++)
+    for (i = 0; i < n; i++)
         h = (h ^ b[i]) * 16777619u;
     return h;
 }
@@ -476,8 +489,16 @@ static void vblank_tick(int sig)
             peek();
         }
     }
+    if (lockstep > 0)
+        field_set((int)((vblank_count + 1) & 1));     /* (lockstep: the field before the blank, as in its handlers) */
     run_handlers(2);
     run_handlers(3);
+    if (lockstep > 0)
+        field_set((int)(vblank_count & 1));           /* (and the new field after them) */
+    {
+        void dw2_dma_settle(void);             /* dmac.c: the frame just sent ends before the game goes on */
+        dw2_dma_settle();
+    }
     dw2_gs_vsync();
     unit_probe();
     dw2_audio_tick();                          /* DW2_WAV without a host: the sound output, one field at a time */
@@ -685,8 +706,10 @@ int sceGsSyncV(int mode)
 {
     unsigned int start = vblank_count;
     (void)mode;
-    while (vblank_count == start)
+    while (vblank_count == start) {
+        game_waits = 1;                       /* (lockstep: a wait for a blank, which it lets through) */
         pause();
+    }
     return (int)((DW2_REG64(DW2_GS_CSR) >> 13) & 1);
 }
 

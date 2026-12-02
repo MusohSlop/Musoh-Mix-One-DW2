@@ -34,6 +34,82 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
+**Waiting on Daniel (2026-12-02): the Linux build guest's size.** With main and four lanes it is the bottleneck,
+and its disk most of all: the 16 GB root disk is full (139 MB free at one point; 514 MB after clearing finished
+lanes' copies; 7.4 GB of it is `~/dw2-cache` from the matching work, left alone), and `/tmp` (a tmpfs of half the
+memory) runs at 80%. Wanted: the disk grown to **64 GB** (`qemu-img resize` of `local-runtime\guest.qcow2`, then
+the partition and file system grown inside the guest, which needs root there), and the memory raised from 16 GB to
+**32 GB** (`-m 32768` in `Start-Dw2BuildGuest.ps1`; this PC has 95 GB, half free). The processors can stay at 14:
+the PC has 16 logical processors. Meanwhile lanes cap themselves at two heavy processes each and clean up after.
+
+**Status, 2026-12-01 (read this first).** Daniel asked for the conversion to run on its own until section 15's
+final audit passes (AGENTS.md, last section). Main does Steps 5 and 6 and integrates three lanes
+(docs/pc_port/native/lanes/): **native-vu0** (Step 7.2), **native-layouts** (the packet builders' structures, for
+Step 6) and **native-tests** (pad scripts and the standing tests on five releases, then Step 8 and Step 10.3), each
+in `..\worktrees\<lane>` on its own branch. The Linux build guest is shared; only real-time runs take its lock
+(`flock /tmp/dw2-vm.lock`), see the lanes README.
+
+Lanes (2026-12-01, night): **native-layouts done and merged** (docs/pc_port/native/layouts/). **native-vu0 done,
+not merged yet**: 22 primitives switched to C (`port/include/ee_macros_native.h`), equality test 12.4 million
+cases equal, five-region proof on its two game units; its digest comparison was spoiled by lockstep holes (fixed on
+main since: below) and must be repeated by main before merging. **native-tests running**: EU and FR pad scripts
+reach a battle; the ABI report (10.3) is empty for EU on its branch.
+
+Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), the sound memory
+images and the IOP heap (Step 8, part), the timers (Step 9.1), the float trap (Step 10.1). Native by default; the
+software renderer and GDI fallback are gone.
+
+Uncommitted on main at this writing (being tested together, US lockstep A/B against main): the stage env hook
+(`init_env_packet` → `dw2_native_env`, Step 6), `dw2_dma_settle` (a frame's transfer ends before the game goes on),
+`dw2_render_gif_now` for `sceGsExecLoadImage` (the JP crash), host textures in shared memory blocks (`NTEX` 16384,
+`img_create_tex` in vk.c), the deferred-free list outside the heap, 2D/GS checks for impossible buffer formats.
+Set aside in the scratchpad (`main/native_model.c.unitcopy`): copying a model's unit packet when its job is made.
+
+Next three items for main:
+1. Finish the A/B of the uncommitted set above (lockstep must first repeat itself: a run against a second run of
+   the same build), commit, tell native-tests the JP fix is in, then test the unit copy the same way.
+2. Merge native-vu0 after its digest A/B on main's now-repeatable lockstep; then give `native_vu0.c` pure entry
+   points (`dw2_vu0_sin(x)`, ..., the constant table as an argument) so the lane's remaining primitives can switch.
+3. Step 6 by families: the stage's other set-ups (`Stage_Giftag_trans` packets, `set_stage_draw_env`) through the
+   same hook as the env; then the natives' inputs as named state instead of VU memory and registers.
+
+* **Found, 2026-12-01: the crashes with "more than 4096 textures".** Two causes. (1) Japanese text: `PutKanji` keeps
+  `sceGsExecLoadImage`'s set-up on its stack, and the 2D path read it by reference when the stream played it (the
+  caller had returned): garbage formats and coordinates. Now read at the call (`dw2_render_gif_now`), as the
+  library sends it before returning. (2) Late reads: the DMA thread can play a frame after the game started writing
+  the buffers it references again (unit slots, text, effects): on the PS2 a transfer always ended early in the next
+  frame. `dw2_dma_settle` lets the frame just sent end before the game goes on (at most a second, logged). Also
+  the host's texture table was 4096 with one memory allocation each (a driver limit); textures now share blocks.
+* **Found, 2026-12-01: lockstep was not repeatable.** Runs of one build differed at loading screens, because the
+  1-second fallback gave blanks while the game waited on something else: `sceGsSyncV` (a wait for a blank it did
+  not declare), DMA waits and the GS drain of `sceGsSyncPath`. All three now hold or count correctly; the fallback
+  logs where the game thread is (`addr2line` on the running program).
+
+* **Decided (agent), 2026-12-01: the shape of Step 6.** The frame becomes a list of renderer commands recorded on
+  the game thread in the order the packet would have had (the 2D recorder of Step 4 generalised), and a render
+  thread plays a frame's list where `main_callback`'s `sceDmaSend` started the chain. That keeps today's timing
+  (frame N drawn while N+1 is built, data referenced by a command read when it is played), so pictures stay
+  identical, without the DMA controller, VIF or VU1. Game code that writes VIF or GIF words into reserved packet
+  space is rewritten family by family to record commands instead (native-layouts gives their structures). Why:
+  it is the smallest change that removes the hardware while keeping the pixel-identical proof at every step.
+* **Decided (agent), 2026-12-01: `mathfix.c` stays.** See Step 10.1 below.
+* **Measured, 2026-12-01 (Daniel's request: before, after Step 6, after Step 9).** Windows, the reference PC (real
+  GPU), the same US Free Mode pad script for 180 s in real time (`DW2_NOMOVIE=1 DW2_FIXED_SEED=1`; the pre-native
+  build has no lockstep, so neither uses it), `DW2_HOSTPROFILE=1 DW2_HOSTSTATUS=1`, the user's picture settings
+  (x6, 60 fps, 2x antialiasing) in a window. Both reached the battle (10,353 and 10,320 game frames). CPU seconds
+  over the run (the host profiler's thread totals, about 170 s of it; "battle" = the last 10 s):
+
+  | Thread | `pre-native-2026-11-30` | 2026-12-01 (main at 9ee5c9dd) | battle, before / after |
+  | --- | ---: | ---: | ---: |
+  | game | 28.5 | 24.5 | 3.72 / 2.67 |
+  | DMA (VIF, VU1 programs, natives) | 12.3 | 11.7 | 1.52 / 0.97 |
+  | GS (translator, host calls) | 19.0 | 16.4 | 2.75 / 1.38 |
+  | clock | 0.5 | 0.6 | |
+  | whole process (incl. the host's and the driver's threads) | 79.8 | 74.1 | |
+
+  The script is `F:\Claude Decomps\DW2\profile\run_profile.ps1` (two run folders beside it, the user's `dw2.ini`
+  copied with a window and the disc folder's path); the host profiler prints each thread's CPU time since 9ee5c9dd.
+
 **2026-11-30.** Start: `pre-native-2026-11-30`, backups in `..ackups\`. Daniel's decisions are in section 16.
 
 * **Step 0, done in part.** `DW2_LOCKSTEP=1` (a vertical blank only while the game waits for one; the scripted pad
@@ -152,8 +228,29 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
   sign), each giving exactly what the trap handler gave (its square root of a negative number is Newton's method
   in double, kept), the plain operations on the PS2. The port's `vu0lib.c` computes in double and clamps instead
   of overflowing (`sceVu0DropShadowMatrix`). A Free Mode run, the opening and a 13-minute soak battle
-  (`pad_soak`) now trap nowhere, the tick digest unchanged. Still to do: the other releases (their pad scripts),
-  then item 3 (mask the exceptions, delete `eefpu.c` and `nanstep.c`).
+  (`pad_soak`) now trap nowhere, the tick digest unchanged. The PAL releases' Free Mode runs then found one more
+  site, the same in all three (`playback_camera`, 048_event: a frame time compared as `EE_NUMBER`).
+* **Step 10.1 items 1 to 3 done (2026-12-01).** A 12-minute attract loop with movies on every release, and
+  10 minutes of Free Mode battles on the EU, French and German discs (movies off, so the US pad script reaches the
+  battle there too), trap nowhere. Every SSE exception is now masked: `eefpu.c` and `nanstep.c` are deleted, and
+  nothing rewrites a result. The logging mode stays as the survey (`DW2_FPESITES=file`, `runtime.c`): the
+  exceptions armed on the game's thread, a trapping instruction noted with its count, re-run masked (its IEEE
+  result) and armed again by a single step; it is a few lines, not a decoder. Item 5 (`mathfix.c`) stays as it
+  is: it is the port's C library in place of newlib's float functions, not a model of hardware, and folding it
+  into the game's sources would change some 40 call sites for nothing the player sees. The tick digest of a
+  lockstep Free Mode run now differs from the run before only in 599 words, every one a game heap pointer one page
+  lower (the port's static data shrank, so the heap starts a page lower); the frames are identical.
+* **Step 8, the IOP heap gone (2026-12-01).** `InitSnd` names the sound banks' area itself under the PC switch;
+  `sceSifInitIopHeap` and `sceSifAllocIopHeap` are gone from `platform.c` (the movie library's caller is not in
+  the PC build). Sound output over a 94-second Free Mode run is unchanged.
+* **Step 9.1, the timers (2026-12-01, done ahead of order: nothing depends on it).** `set_main_callback` calls
+  `dw2_timer_start` and the three seeds (`init_comalgo`, `load_comalgo`, `get_can_use_demo`) call
+  `dw2_timer_count` under the PC switch; `msPlayMovie`'s timer 0 write is left out (nothing reads timer 0). No game
+  code touches the EE's timer registers in the PC build now, and the port no longer writes them.
+* **A DMA wait that gave up (2026-12-01).** In a German soak run a transfer did not end within 6 seconds; the
+  wait then gave up as the library's does, the game started the channel again in the middle of its transfer, and
+  the GS was given garbage: more than 4096 textures in one tick and the host stopped. `dw2_dma_wait` now waits on,
+  and every 6 seconds says where the DMA and GS threads are.
 * **Found on the way:** the DMA thread can still read a frame's buffer while the game writes it again two frames
   later (the PS2's transfer always ended long before); the native blocks are kept four frames for that reason.
   The host's `getenv` hands out a ring of 16 buffers, so a kept pointer goes stale (fixed where found). Windows

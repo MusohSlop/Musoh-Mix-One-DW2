@@ -80,7 +80,8 @@ static u8 *g_own;                          /* per block of GS memory: the target
 static u32 g_own_gen = 1;
 static u32 *g_px;                          /* 1024 x 1024 pixels on their way to or from the host */
 static gtex gtc[GTC_N];
-static int g_free[2048], g_nfree;          /* texture handles to give back when the tick's pictures are done */
+#define G_FREE_N 16384
+static int *g_free, g_nfree;                    /* texture handles to give back when the tick's pictures are done */
 static u32 g_tick = 1;
 static gstate g_st, gb_st;
 static dw2_gpu_vertex *gb_v;
@@ -357,8 +358,15 @@ static void g_free_later(int handle)
 {
     if (handle < 0)
         return;
-    if (g_nfree < 2048)
+    if (!g_free)
+        g_free = dw2_big_alloc(G_FREE_N * sizeof *g_free);   /* (outside the game's heap) */
+    if (g_nfree < G_FREE_N)
         g_free[g_nfree++] = handle;
+    else {                                  /* (a handle not given back is the host's for good) */
+        static int told;
+        if (!told++)
+            dw2_log("gs gpu: ", "more textures given up in one tick than can be given back; some are lost");
+    }
 }
 
 /* Textures by content. The attract opening has more textures than fit in GS memory at once and streams them

@@ -510,6 +510,7 @@ static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
    table goes to gscensus.txt in the current directory every 600 vertical blanks (written over). */
 static int census_on = -1;
 static u32 census_src;                  /* where the data being drawn came from (dw2_gs_source; native plan, step 0) */
+static u32 rc_obj, rc_obj_size, rc_in;    /* the renderer's last object, and whether a command is being played (a check) */
 #define CENS_MAX 16384
 static struct cen { u32 k[10]; u32 n, first; } *cens;
 static int ncens;
@@ -717,6 +718,18 @@ static void reg_write(int r, u64 v)
         int k = snprintf(line, sizeof line, "reg %02x %016llx path %u\n", r, v, dw2_gs_path);
         write(gslog_fd, line, (unsigned int)k);
     }
+    if (r >= 0x4c && r <= 0x4f) {          /* FRAME, ZBUF in a format the GS does not have: whose data it was */
+        u32 psm = (u32)(v >> 24) & (r <= 0x4d ? 0x3fu : 0xfu);
+        int ok = r <= 0x4d ? (psm <= 2 || psm == 0xa || (psm >= 0x30 && psm <= 0x32) || psm == 0x3a) : (psm <= 2 || psm == 0xa);
+        static u32 told;
+        if (!ok && told++ < 12) {
+            char line[160];
+            snprintf(line, sizeof line, "register %02x = %016llx; %s, the renderer's last object %08x (%u bytes), path %u, "
+                     "data %08x", r, v, rc_in ? "a renderer command" : "a packet", rc_obj, rc_obj_size, dw2_gs_path,
+                     census_src);
+            dw2_log("gs: an impossible buffer format: ", line);
+        }
+    }
     if (r > 5 && r != 0x0a && r != 0x0c && r != 0x0d)
         g_dirty = 1;                       /* the GPU renderer's drawing state is built again at the next vertex */
     switch (r) {
@@ -835,7 +848,14 @@ static void render_material(const r_material *m)
         reg_write(0x4a + k, m->alpha_bit & 1);
 }
 
+static void render_cmd_(const u32 *p, u32 nqw);
 static void render_cmd(const u32 *p, u32 nqw)
+{
+    rc_in = 1;
+    render_cmd_(p, nqw);
+    rc_in = 0;
+}
+static void render_cmd_(const u32 *p, u32 nqw)
 {
     census_src = 1;                          /* (DW2_GSCENSUS: the renderer's, not a packet) */
     if (p[0] == RC_PIXELS) {
@@ -849,6 +869,8 @@ static void render_cmd(const u32 *p, u32 nqw)
         return;
     }
     if (p[0] == RC_OBJECT) {
+        rc_obj = p[1];
+        rc_obj_size = p[2];
         if (gpu_on)
             g_source(p[1], p[2]);
         return;
@@ -1019,6 +1041,7 @@ static void frame_out(int done_fbp, int to_file);
 #define QUEUE_QW (1u << 20)                 /* 16 MB of quadwords */
 static u32 *queue;
 static volatile u32 q_head, q_tail;
+static volatile long long gs_busy_from;    /* when the GS thread began the chunk it is drawing, or 0 (dw2_gs_queue_state) */
 static u32 *qsrc;                               /* DW2_GSCENSUS: beside each quadword, the address it came from */
 extern unsigned int dw2_census_src;             /* (dmac.c) */          /* written by producers / by the GS thread, in quadwords */
 
@@ -1115,9 +1138,11 @@ static void *gs_thread(void *arg)
             spins = 0;
             {
                 long long t0 = dw2_now_us();
+                gs_busy_from = t0;
                 census_qsrc = qsrc ? qsrc + t : 0;
                 gif_qwords(queue + t * 4, n);
                 census_qsrc = 0;
+                gs_busy_from = 0;
                 dw2_times[2] += (unsigned int)(dw2_now_us() - t0);
             }
             __sync_synchronize();
@@ -1184,6 +1209,14 @@ static void gs_start(void)
     pthread_create(&th, 0, gs_thread, 0);
 }
 
+/* (dmac.c, a channel that does not end: where the GS thread is) */
+void dw2_gs_queue_state(unsigned int *v)
+{
+    long long b = gs_busy_from;
+    v[0] = (q_head - q_tail) & (QUEUE_QW - 1);
+    v[1] = b ? (unsigned int)((dw2_now_us() - b) / 1000) : 0;
+}
+
 static void enqueue(const u32 *qw, unsigned int count)
 {
     struct dw2_ts nap = { 0, 50000 };
@@ -1244,8 +1277,12 @@ void dw2_gs_drain(void)
 {
     struct dw2_ts nap = { 0, 50000 };
     unsigned int spins = 0;
+    extern volatile int dw2_dma_waiting;     /* (platform.c: lockstep holds the blank meanwhile, as for a transfer) */
+    int was = dw2_dma_waiting;
+    dw2_dma_waiting = 1;
     while (queue && q_head != q_tail)
         relax(&spins, &nap);
+    dw2_dma_waiting = was;
 }
 
 /* port/src/render.c: a renderer's command (RENDER_MARK and its quadwords), in order with the packets */

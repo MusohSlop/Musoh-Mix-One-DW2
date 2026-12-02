@@ -594,6 +594,7 @@ static DWORD WINAPI profile_thread(void *arg)
 {
     static prof_slot slots[17][PROF_SLOTS];
     static u32 totals[17];
+    static double cpu_was[17];             /* each thread's CPU seconds at the last report */
     HANDLE th[17];
     u32 round = 0;
     (void)arg;
@@ -644,7 +645,16 @@ static DWORD WINAPI profile_thread(void *arg)
             int r;
             if (!totals[t])
                 continue;
-            host_log("profile: thread %d (%s), %u samples", t, t ? "port" : "game", totals[t]);
+            {   /* the thread's processor time (user and kernel), in the last 10 s and in all */
+                FILETIME c0, e0, k0, u0;
+                double cpu = 0;
+                if (GetThreadTimes(th[t], &c0, &e0, &k0, &u0))
+                    cpu = ((double)((unsigned long long)k0.dwHighDateTime << 32 | k0.dwLowDateTime) +
+                           (double)((unsigned long long)u0.dwHighDateTime << 32 | u0.dwLowDateTime)) / 1e7;
+                host_log("profile: thread %d (%s), %u samples, CPU %.2f s in the last 10 s, %.1f s in all", t,
+                         t ? "port" : "game", totals[t], cpu - cpu_was[t], cpu);
+                cpu_was[t] = cpu;
+            }
             for (r = 0; r < 14; r++) {
                 u32 best = 0, k, off = 0;
                 for (k = 1; k < PROF_SLOTS; k++)

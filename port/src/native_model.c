@@ -646,7 +646,17 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
 }
 
 /* the VIF reached a MARK of ours (vu.c) */
+static void native_mark(unsigned int imm);
 void dw2_native_mark(unsigned int imm)
+{
+    extern volatile unsigned int dw2_dma_at[4];   /* (dmac.c: where the DMA thread is) */
+    dw2_dma_at[2] = imm;
+    dw2_dma_at[3] = 1;
+    native_mark(imm);
+    dw2_dma_at[3] = 0;
+}
+
+static void native_mark(unsigned int imm)
 {
     int s = (int)((imm >> 12) & (SLOTS - 1)), i = (int)(imm & 0xfff);
     const njob *jb;

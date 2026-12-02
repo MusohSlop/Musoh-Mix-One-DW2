@@ -9,6 +9,8 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-vu0 | `native-vu0`, `..\worktrees\native-vu0` | [native-vu0.md](native-vu0.md): Step 7.2, the inline VU0 primitives |
 | native-layouts | `native-layouts`, `..\worktrees\native-layouts` | [native-layouts.md](native-layouts.md): the raw-offset structures of the packet builders |
 | native-tests | `native-tests`, `..\worktrees\native-tests` | [native-tests.md](native-tests.md): pad scripts and exit tests on five releases, then Step 8 and Step 10.3 |
+| native-memory | `native-memory`, `..\worktrees\native-memory` | [native-memory.md](native-memory.md): Step 9 preparation (PS2 addresses, 64-bit) |
+| native-effects | `native-effects`, `..\worktrees\native-effects` | [native-effects.md](native-effects.md): Step 5 preparation (screen effects, palettes; notes only) |
 
 ## Rules every lane keeps
 
@@ -36,8 +38,11 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
 - `sh tools/pc_port/guest.sh LANE 'COMMAND'` copies the lane's checkout to `~/wt/LANE` and runs COMMAND there with
   `LANE` and `OUT=/tmp/LANE` set. Lane outputs go under `$OUT` only (`/tmp/lin`, `/tmp/ab`, `/tmp/pc-*` belong to
   main).
-- Builds, game runs, soaks and `verify5.sh` take the guest's lock: `flock /tmp/dw2-vm.lock COMMAND`. Hold it for
-  one run at a time, not for a whole session.
+- Only runs whose result depends on time take the guest's lock (`flock /tmp/dw2-vm.lock COMMAND`): real-time game
+  runs (soaks, the attract loop, stall hunts, speed measurements). Lockstep runs (`DW2_LOCKSTEP=1`: the same frames
+  and digest at any speed), builds and `verify5.sh` run without it; a build uses `--jobs 6` at most so three can
+  share the 14 cores. Hold the lock for one run at a time. (Changed 2026-12-01: locking everything made a queue an
+  hour long.)
 - A build for a lane: `python3 tools/pc_port/pc_link.py --out $OUT/pc-us --evidence $OUT/link-us --region us
   --jobs 14` then `sh port/host_linux/build.sh $OUT/lin $OUT/pc-us us` (Windows host: `port/host_windows/build.sh
   $OUT/win $OUT/pc-us us`).
@@ -48,4 +53,13 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
   to `$OUT/gf/<r>/disc.bin` for the run and delete the copy afterwards.
 - Digests: since 2026-12-01 the tick digest hashes a pointer into the game heap as its offset, so builds whose
   port data differ in size compare. A difference that remains is a difference in the simulation.
+- At most two heavy processes of a lane on the guest at a time (a build is one, a game run is one): the guest has 14
+  cores for main and every lane. Its root disk is small and nearly full: delete a lane's `~/wt/<lane>-*` copies and
+  bulky `/tmp/<lane>` files when done with them.
+- Lockstep is repeatable since 2026-12-02 (main's commits e7af6b18 to the 64 KB heap start): two runs of one build
+  give the same tick digest; frames can still differ where the game shows real time (the text crawl's help line).
 - Python is on the guest only; on Windows use perl or sed.
+- The session's scratchpad folder is shared by main and every lane: a lane keeps its scratch files in
+  `scratchpad/<lane>/` only and never writes or deletes anything at the scratchpad's top level (main's helpers
+  live there) or in another lane's folder. (On 2026-12-01 a lane's script replaced main's `g.sh` there and
+  broke main's running tests.)
