@@ -33,6 +33,8 @@ typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
+void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
+void r_list_mark(const void *at, unsigned int imm);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 void sceVif1PkCnt(void *pk, unsigned int flag);
@@ -322,17 +324,6 @@ static u32 draw_batch(const u32 *in, u32 *o, const u32 *unit, float fog, float d
     return 4 + 3 * count;
 }
 
-/* ---------------------------------------------------------------- the check (DW2_NATIVECHECK), gone
-
-   It let the vector unit draw each model too and compared the kicks: since Step 6 the vector unit no longer gets a
-   model's camera, fog or packets, so there is nothing to compare with. port/src/gs.c and vu.c still name these. */
-int dw2_native_checking;
-const u32 *dw2_vu_unpack_src;
-void dw2_native_check(const unsigned char *mem, unsigned int addr, unsigned int size)
-{
-    (void)mem; (void)addr; (void)size;
-}
-
 /* ---------------------------------------------------------------- at the MARK (DMA thread) */
 
 /* compute job `jb` into `out`; the blocks' ends (per reference) in ends[]; 0 if a value left the finite range */
@@ -556,7 +547,7 @@ int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
     w->tex[4] = (u32)tex0; w->tex[5] = (u32)(tex0 >> 32); w->tex[6] = 0; w->tex[7] = 0;
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }
@@ -600,7 +591,7 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
     wjobs[s][k].bone = bone;
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }
@@ -609,14 +600,14 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
 static void native_mark(unsigned int imm);
 void dw2_native_mark(unsigned int imm)
 {
-    extern volatile unsigned int dw2_dma_at[4];   /* (dmac.c: where the DMA thread is) */
+    extern volatile unsigned int r_send_at[4];    /* (render.c: where the render thread is) */
     int dw2_native_scene_mark(unsigned int imm);   /* the C++ scenes' jobs: two MARKs each (native_stage.c) */
     if (dw2_native_scene_mark(imm))
         return;
-    dw2_dma_at[2] = imm;
-    dw2_dma_at[3] = 1;
+    r_send_at[2] = imm;
+    r_send_at[3] = 1;
     native_mark(imm);
-    dw2_dma_at[3] = 0;
+    r_send_at[3] = 0;
 }
 
 static void native_mark(unsigned int imm)
@@ -713,7 +704,7 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
        half to the VIF), then closed, as draw_weapon builds its own */
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0xc000u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0xc000u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     last_native = 1;
     return 1;

@@ -85,8 +85,40 @@ Lanes (2026-12-02, morning):
 - **native-scenes**: handed back (branch `native-scenes`, below): the opening's C++ scenes off VU1 and the VIF.
 - **native-textures**: handed back (branch `native-textures`, below): every texture and palette from the loaders'
   table, the GS model's memory only for target pictures.
+- **native-hw**: handed back (branch `native-hw`, below): the frame's command lists; dmac.c, VU1 and the VIF deleted;
+  the translator, the GS memory, dw2_gpu_api and the game's library names left.
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
   C++ scenes' engines left (proposal in its brief).
+
+**native-hw (2026-12-02): Step 6's end, first part: the frame's command lists; dmac.c, VU1 and the VIF gone.**
+Branch `native-hw` from 1607a527 (tag `last-packet-renderer`). Each packet the game builds a frame in
+(gVif1Packet, gPacket, the opening's display lists) has a command list in `port/src/render.c`: the natives' and
+2D pieces' MARKs where they are written, DIRECT and GIF data where the libraries close them
+(`render_pk.c`'s sceVif1PkCloseDirectCode, sceGifPkCloseGifTag), references the 2D reader left, each with its
+place in the packet; a list is played in the order of the places, so no DMA tag or VIF code is followed. The
+check mode that proved it (DW2_LIST=check: the chain walked and every MARK, DIRECT block, GIF tag, 2D piece and
+source mark compared) found two raw writers of the frame packet, now recorded (particle_matrix_send's drawing
+state, draw_farscene), and then nothing in Free Mode, the soak (3.45 million events) and the opening (4.99
+million). The opening's display lists are read where the game sends them (r_list_read_raw: its ~40 builders still
+write the PS2's records; their rewrite is left). `sceDmaSend` hands a list to the render thread (render.c), which
+replaces the DMA thread one for one; `port/src/dmac.c` is deleted. InitVU loads VU0's resident program into the VU0
+interpreter itself (no VIF0), stage_mpg_send and particle_mpg_send upload nothing, set_dimx and SetGsRegster send
+their GIF data as a draw environment (PC guard). vu.c keeps only the VU0 interpreter: VU1, the VIF, the compiled
+VU1 programs (`tools/pc_port/vu_compile.py` deleted) and their checks and dumps are gone; what the game's VU0 code
+stores at VU1's register addresses (the models' fog switch, vf30) is named in native_stage.c and read by rd().
+Tested (US, lockstep): every step against the base before it, frames identical and every tick equal except for
+two moves of the game's static data (stage_mpg_send's static array, then the VU1 memories), proved by digest
+dumps (every differing word a pointer moved by the same amount); against main's baseline 1607a527 Free Mode 30 of
+30, the soak 30 of 30, the opening 55 of 55 frames identical. EU, FR, DE, JP Free Mode (lockstep, 330 s) against builds of 1607a527: 30 of 30 frames identical in each, the digest
+differing by the two static-data moves only (EU dump of tick 3000: 510 words, all by -0x18180). Performance (the guest, not the reference PC: real time, US Free Mode 180 s, the software Vulkan;
+CPU seconds of the game, DMA or render, and GS threads from /proc, two runs each, alternated): the tag 69.3 and
+68.1, this branch 72.3 and 61.0 (process 425.7 and 429.7 against 431.5 and 406.3, most of it the software
+rasterizer's threads): no worse within the runs' spread; the measurement on the reference PC is main's. verify5 for every
+edited game unit (11: 6 wave units, 5 legacy) in five releases; the Linux and Windows hosts build (the
+Windows one not run: Defender). Left for Step 6 (the lane's brief, State): the GPU translator driven by materials (gs.c's
+GIF parser and register model), the target pictures and screen effects as renderer operations (the GS memory),
+the grey-out's own commit, `dw2_gpu_api`, and the game's library calls by name (76 symbols of the exit test's
+patterns remain in the image, from about 160 game units, the 2D and opening builders).
 
 **native-textures (2026-12-02): Step 5's game side: textures and palettes from the loaders, not from GS memory.**
 The loaders hand their texels over under the PC guard (`include/dw2_texload.h`: LoadPixel, LoadPixelToAdr,

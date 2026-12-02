@@ -42,6 +42,8 @@ static unsigned pcPalSteps;
 #endif
 extern "C" void dw2_pc_opening_step(int drawn);
 extern "C" void dw2_pc_idle(void);
+/* PC: the step's display list is also the frame's command list (port/src/render.c): begun before the scene writes it */
+extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
 #endif
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #if DW2_PLATFORM == DW2_PLATFORM_PC
@@ -79,6 +81,9 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
     _16_GLOBAL_$N$g_pad$g_pScene=_16_GLOBAL_$N$g_pad$g_sceneTable[g_nSceneID];_16_GLOBAL_$N$g_pad$g_pScene->Setup(info);
    }
    running=_16_GLOBAL_$N$g_pad$g_pScene->Update();
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+   r_list_open_raw(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff],0x80000);
+#endif
    U*p=_16_GLOBAL_$N$g_pad$g_pScene->Render(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;
 #if DW2_PLATFORM == DW2_PLATFORM_PC
    if(pcBlanksOwed>=PC_STEP_FIFTHS&&!pcLockstep){pcBlanksOwed-=PC_STEP_FIFTHS;dw2_pc_opening_step(0);continue;}
@@ -107,7 +112,11 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #endif
    g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);sceGsSwapDBuff(&g_gsDBuff,g_nActiveBuff);
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+   if(!gray.Active()){FlushCache(0);r_list_read_raw(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
+#else
    if(!gray.Active()){FlushCache(0);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
+#endif
    g_nActiveBuff^=1;g_SetActiveBuffForEffect__Fii(field,g_nActiveBuff);
   }
  }while(!done);

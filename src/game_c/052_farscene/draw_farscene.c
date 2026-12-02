@@ -17,6 +17,16 @@ extern unsigned char gVif1Packet[2][32];
 extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void GetViewRot(float*),sceVu0FTOI4Vector(int*,const float*),sceVu0ITOF0Vector(float*,const int*);
 extern void *sceVif1PkReserve(void*,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: what the packet gets is also handed to the frame's command list (port/src/render.c): the DIRECT block of the
+   clamp, and each reference to a piece of Fscenes (its VIF codes and GIF data, read when played) */
+extern void r_list_direct(const void*,const void*,unsigned int),r_list_ref(const void*,const void*,unsigned int);
+#define PC_LIST_DIRECT(h) r_list_direct(&(h)[1].code[3],&(h)[2],2)
+#define PC_LIST_REF(h) r_list_ref((h),(const void*)(h)->code[1],(h)->code[0]&0xffff)
+#else
+#define PC_LIST_DIRECT(h)
+#define PC_LIST_REF(h)
+#endif
 #define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 static __inline__ void SetXY(Sprite152*p,int*v){p->xy0.x=v[0];p->xy0.y=v[1];p->xy0.z=1;p->xy1.x=v[2];p->xy1.y=v[3];p->xy1.z=1;}
 /* Inlined body of the established calcOffsetFScene helper. */
@@ -73,6 +83,7 @@ void draw_farscene(void){
    h++;
    h->dword[0]=5;
    h->dword[1]=9;
+   PC_LIST_DIRECT(h-3);
   }
   if(height-th>0){
    Gour152*g=&Fscenes[DW2_FRAME_PARITY].sky;
@@ -80,7 +91,7 @@ void draw_farscene(void){
    g->vertex[3].xy.y=fixed[0];
    g->vertex[0].xy.y=fixed[2];
    g->vertex[1].xy.y=fixed[2];
-   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(7);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h0;}
+   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(7);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h0;PC_LIST_REF(h);}
    g->vertex[0].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[1].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[2].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
@@ -109,7 +120,7 @@ void draw_farscene(void){
     }
     size=count*80;
    Fscenes[DW2_FRAME_PARITY].h3.code[3]=0x50000000|(size/16);
-    {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h3;}
+    {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h3;PC_LIST_REF(h);}
    }
    {
     float sun_y;
@@ -119,7 +130,7 @@ void draw_farscene(void){
      float right=width-offset;
      if(horizontal<offset+64.0f||horizontal>1024.0f-right){
       q=&Fscenes[DW2_FRAME_PARITY].corner;
-      {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(6);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h2;}
+      {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(6);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h2;PC_LIST_REF(h);}
       q->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
       if(horizontal>1024.0f-right)v[0]=screenx+(offset+1024.0f-horizontal);
       else v[0]=screenx+(offset-horizontal);
@@ -153,7 +164,7 @@ void draw_farscene(void){
    }
    size=count*80;
    Fscenes[DW2_FRAME_PARITY].h1.code[3]=0x50000000|(size/16);
-   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h1;}
+   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h1;PC_LIST_REF(h);}
   }
  }
 }

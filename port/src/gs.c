@@ -1,7 +1,7 @@
-/* port/src/gs.c: a software Graphics Synthesizer and the VIF1 front end (PC build only).
+/* port/src/gs.c: the Graphics Synthesizer's registers and memory, played into the GPU translator (PC build only).
 
-   The DMA controller (dmac.c) hands this file the GIF channel's data (PATH3); vu.c hands it VIF1 DIRECT/DIRECTHL
-   payloads (PATH2) through dw2_gif_data and VU1 XGKICKs (PATH1) through dw2_gs_xgkick.
+   The render thread (render.c) hands this file the renderer's commands and the frame lists' GIF data through its
+   queue (dw2_render_enqueue, dw2_gif_data).
 
    GIF: PACKED, REGLIST and IMAGE tags. GS: the drawing registers of both contexts, host-to-local and local-to-
    local transfers, and a rasterizer for points, lines, triangles (list/strip/fan) and sprites with Gouraud
@@ -1117,7 +1117,7 @@ static u32 *queue;
 static volatile u32 q_head, q_tail;
 static volatile long long gs_busy_from;    /* when the GS thread began the chunk it is drawing, or 0 (dw2_gs_queue_state) */
 static u32 *qsrc;                               /* DW2_GSCENSUS: beside each quadword, the address it came from */
-extern unsigned int dw2_census_src;             /* (dmac.c) */          /* written by producers / by the GS thread, in quadwords */
+extern unsigned int dw2_census_src;             /* (render.c) */          /* written by producers / by the GS thread, in quadwords */
 
 /* DW2_TIMELINE=N: from vertical blank N, 400 lines: each blank (display buffer, queue) and each turn of the drawing
    to another buffer, with its time after the blank */
@@ -1283,7 +1283,7 @@ static void gs_start(void)
     pthread_create(&th, 0, gs_thread, 0);
 }
 
-/* (dmac.c, a channel that does not end: where the GS thread is) */
+/* (render.c, a send that is not played: where the GS thread is) */
 void dw2_gs_queue_state(unsigned int *v)
 {
     long long b = gs_busy_from;
@@ -1315,7 +1315,7 @@ static void enqueue(const u32 *qw, unsigned int count)
     }
 }
 
-/* dmac.c: the VIF1 data that follows comes from this address (a ref tag: a model's, a stage piece's or a unit's own
+/* render.c: the VIF1 data that follows comes from this address (a ref tag: a model's, a stage piece's or a unit's own
    block), or from the chain's own packets (0). It goes into the queue between GIF packets, in order with what VU1
    then draws from that data; the GPU renderer names what it draws by it (gs_gpu.h, g_match). */
 void dw2_gs_source(unsigned int address, unsigned int qwc)
@@ -1338,7 +1338,7 @@ static void gray_take(u32 base)
     dw2_gs_drain();
 }
 
-/* dmac.c: a transfer the game sent at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
+/* render.c: a send the game made at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
 void dw2_gs_tick(unsigned int tick)
 {
     u32 q[4] = { 0, 0, TICK_MARK, tick };
@@ -1351,12 +1351,12 @@ void dw2_gs_drain(void)
 {
     struct dw2_ts nap = { 0, 50000 };
     unsigned int spins = 0;
-    extern volatile int dw2_dma_waiting;     /* (platform.c: lockstep holds the blank meanwhile, as for a transfer) */
-    int was = dw2_dma_waiting;
-    dw2_dma_waiting = 1;
+    extern volatile int dw2_render_waiting;     /* (platform.c: lockstep holds the blank meanwhile, as for a transfer) */
+    int was = dw2_render_waiting;
+    dw2_render_waiting = 1;
     while (queue && q_head != q_tail)
         relax(&spins, &nap);
-    dw2_dma_waiting = was;
+    dw2_render_waiting = was;
 }
 
 /* port/src/render.c: a renderer's command (RENDER_MARK and its quadwords), in order with the packets */
@@ -1402,8 +1402,6 @@ void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, u
         }
 }
 
-/* PATH1: XGKICK from VU1 memory. The packet is taken from mem at qword address addr (wrapping at size bytes):
-   GIF tags and their data up to the end of the tag with EOP set, measured from the tags themselves. */
 /* port/src/native_model.c: a finished GS packet (GIF tags and their data) in place of a kick of the vector unit;
    `name` and `size` stand for it where the GPU renderer pairs what two ticks drew (dw2_gs_source) */
 int dw2_native_on(const char *family);
@@ -1440,63 +1438,6 @@ void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned in
     enqueue(qw, n);
 }
 
-void dw2_gs_xgkick(const unsigned char *mem, unsigned int addr, unsigned int size)
-{
-    int guard = 0;
-    static int klog = -2, kleft = 60;        /* DW2_KICKLOG=N: the first 60 packets kicked after vertical blank N */
-    unsigned int dw2_vblanks(void);
-    if (klog == -2) {
-        const char *e = getenv("DW2_KICKLOG");
-        klog = e ? atoi(e) : -1;
-    }
-    gs_start();
-    if (dw2_gs_path_info == 0x10 || dw2_gs_path_info == 0) {
-        extern int dw2_native_checking;
-        void dw2_native_check(const unsigned char *mem, unsigned int addr, unsigned int size);
-        if (dw2_native_checking)
-            dw2_native_check(mem, addr, size);
-    }
-    {
-        extern int dw2_stage_checking;
-        void dw2_stage_check(const unsigned char *mem, unsigned int addr, unsigned int size);
-        if (dw2_stage_checking > 0)
-            dw2_stage_check(mem, addr, size);
-    }
-    while (guard++ < 1024) {
-        const u32 *tag = (const u32 *)(mem + ((addr * 16) & (size - 1)));
-        u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28, n, k;
-        if (!nreg) nreg = 16;
-        n = flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
-        if (klog >= 0 && kleft > 0 && dw2_vblanks() > (unsigned int)klog) {
-            char line[200];
-            const u32 *d = (const u32 *)(mem + (((addr + 1) * 16) & (size - 1)));
-            static u32 seen[60][3];
-            int j;
-            for (j = 0; j < 60 - kleft; j++)          /* each kind of packet once: program, tag words 1 and 2 */
-                if (seen[j][0] == dw2_gs_path_info && seen[j][1] == tag[1] && seen[j][2] == tag[2])
-                    break;
-            if (j < 60 - kleft)
-                goto logged;
-            seen[60 - kleft][0] = dw2_gs_path_info; seen[60 - kleft][1] = tag[1]; seen[60 - kleft][2] = tag[2];
-            kleft--;
-            snprintf(line, sizeof line, "program %08x at %03x: tag %08x %08x %08x %08x (%u qwords) data %08x %08x %08x %08x | %08x %08x %08x %08x",
-                     dw2_gs_path_info, addr & 0x3ff, tag[0], tag[1], tag[2], tag[3], n, d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]);
-            dw2_log("kick: ", line);
-        }
-logged:
-        {   /* the tag and its data: in one piece unless the packet wraps at the end of VU memory */
-            u32 at = (addr * 16) & (size - 1);
-            if (at + (n + 1) * 16 <= size)
-                enqueue((const u32 *)(mem + at), n + 1);
-            else
-                for (k = 0; k <= n; k++)
-                    enqueue((const u32 *)(mem + (((addr + k) * 16) & (size - 1))), 1);
-        }
-        addr += n + 1;
-        if (eop)
-            break;
-    }
-}
 
 /* ---------------------------------------------------------------- frame output */
 

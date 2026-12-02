@@ -348,7 +348,7 @@ unsigned int dw2_script_clock(void)
 {
     return lockstep > 0 ? waited_ticks : vblank_count;
 }
-volatile int dw2_dma_waiting;            /* dmac.c: the game's thread waits for a DMA transfer to end */
+volatile int dw2_render_waiting;         /* render.c, gs.c: the game's thread waits for its sends to be played or drawn */
 static int lockstep_hold(void)
 {
     static long long last;
@@ -357,7 +357,7 @@ static int lockstep_hold(void)
         lockstep = getenv("DW2_LOCKSTEP") != 0;
     if (!lockstep)
         return 0;
-    if (dw2_dma_waiting && last && t - last < 30000000)
+    if (dw2_render_waiting && last && t - last < 30000000)
         return 1;                       /* a transfer the game waits for: its length is the machine's, not a tick */
     if (!game_waits && !load_waits && last && t - last < 10000000)   /* (10 s: long work, a bank's PCM say, is no wait) */
         return 1;
@@ -496,8 +496,8 @@ static void vblank_tick(int sig)
     if (lockstep > 0)
         field_set((int)(vblank_count & 1));           /* (and the new field after them) */
     {
-        void dw2_dma_settle(void);             /* dmac.c: the frame just sent ends before the game goes on */
-        dw2_dma_settle();
+        void r_send_settle(void);              /* render.c: the frame just sent is played before the game goes on */
+        r_send_settle();
     }
     dw2_gs_vsync();
     unit_probe();
@@ -716,7 +716,8 @@ int sceGsSyncV(int mode)
 /* mode 0: wait until PATH1-3 are idle (the VIF1 and GIF channels have ended; the VU1 programs run inside the
    VIF1 transfer) and the GS has drawn what it was given; mode 1: report whether the DMA paths are busy. The
    GS draws from a queue on its own thread (gs.c), so transfers end at PS2 speed. */
-int dw2_dma_wait(unsigned int b);
+void r_send_wait(int chan);
+int r_send_busy(int chan);
 void dw2_gs_drain(void);
 unsigned int dw2_sync_last[6];         /* the last wait that waited: began this long after its VIF1 transfer did, the
                                           transfer's length, the wait's, and from the transfer's start to the wait's end */
@@ -728,23 +729,25 @@ int sceGsSyncPath(int mode, unsigned short timeout)
     int bad;
     (void)timeout;
     if (mode)
-        return ((DW2_REG32(0x10009000u) | DW2_REG32(0x1000a000u)) & 0x100u) ? 1 : 0;
+        return r_send_busy(0) || r_send_busy(1);
     t0 = now_us();
     dw2_sync_stats[0]++;
     if (left)
         dw2_sync_stats[2 + (dw2_sync_stats[0] & 1)] += (unsigned int)(t0 - left);
-    bad = dw2_dma_wait(0x10009000u) | dw2_dma_wait(0x1000a000u);
+    r_send_wait(0);
+    r_send_wait(1);
+    bad = 0;
     dw2_sync_last[4] = (unsigned int)(now_us() - t0);      /* (of the wait: for the transfers; the rest for the GS) */
     if (!bad)
         dw2_gs_drain();                /* and the GS has drawn everything (gs.c queue) */
     left = now_us();
     dw2_sync_stats[1] += (unsigned int)(left - t0);
     if (left - t0 > 300) {             /* a wait that waited: for the VIF1 transfer that has just ended */
-        extern unsigned int dw2_vif1_chain[2];
-        dw2_sync_last[0] = (unsigned int)t0 - dw2_vif1_chain[0];
-        dw2_sync_last[1] = dw2_vif1_chain[1];
+        extern unsigned int r_send_last[2];
+        dw2_sync_last[0] = (unsigned int)t0 - r_send_last[0];
+        dw2_sync_last[1] = r_send_last[1];
         dw2_sync_last[2] = (unsigned int)(left - t0);
-        dw2_sync_last[3] = (unsigned int)left - dw2_vif1_chain[0];
+        dw2_sync_last[3] = (unsigned int)left - r_send_last[0];
         dw2_sync_last[5] = dw2_sync_last[4];
     }
     return bad ? -1 : 0;
@@ -761,7 +764,7 @@ static const unsigned int dma_chan_base[10] = {
 
 void *sceDmaGetChan(int id) { return (id >= 0 && id < 10) ? (void *)dma_chan_base[id] : 0; }
 int sceDmaReset(int mode) { (void)mode; return 0; }
-/* sceDmaSend: port/src/dmac.c (the DMA controller thread runs the transfer). */
+/* sceDmaSend: port/src/render.c (the render thread plays the packet's list). */
 int sceDmaPause(void *chan) { (void)chan; return 0; }
 void sceDevVif0Reset(void) { }
 void sceDevVif1Reset(void) { }

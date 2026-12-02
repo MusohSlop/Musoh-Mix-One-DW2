@@ -35,6 +35,9 @@ typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
+void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
+void r_list_mark(const void *at, unsigned int imm);
+void r_list_mark_tag(const void *at, unsigned int imm);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 int dw2_native_on(const char *family);
@@ -207,6 +210,8 @@ static void mark_tag(u32 *t, const void *after, u32 s, int k, u32 c2, u32 c3)
     t[2] = 0;
     t[3] = 0;
     t[4] = k < 0 ? 0 : 0x07000000u | 0x4000u | s << 12 | (u32)k;
+    if (k >= 0)
+        r_list_mark(t + 4, t[4]);
     t[5] = 0;
     t[6] = c2;
     t[7] = c3;
@@ -337,7 +342,7 @@ int dw2_native_initdraw(void *pk, int entry, const void *ws, const void *nl, con
     sceVif1PkAlign(pk, 2, 0);
     if (k >= 0) {
         dw2_native_camera_set(c, entry);
-        sceVif1PkAddCode(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
+        r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
     } else {                            /* the upload to VU qw 0 and the MSCALF */
         sceVif1PkOpenUpkCode(pk, 0, 108, 4, 4);
         sceVif1PkAddUpkData32N(pk, ws, 16);
@@ -396,21 +401,32 @@ static void st_set(int r, v4 x, int mask)
     st_lanes[r] |= (unsigned char)mask;
 }
 
-/* register r, I and the clip flags as the stage's, models', arrows' and particles' programs read them. A lane no
-   set-up here has set is VU1's register as its register file holds it: no VU1 program runs any more (every family
-   is native), but the game's VU0 code reaches VU1's registers (VU0 addresses 0x4000-0x43ff, vu.c), and in the title
-   and the character select the models' fog reads vf30 lanes that only that left (5,373 reads in a US Free Mode
-   run; counted and logged). These reads, and dw2_vu1_vf_get/dw2_vu1_i/dw2_vu1_clip below, go when that state has a
-   name of its own on the VU0 side. */
-void dw2_vu1_vf_get(int r, unsigned int out[4]);
-unsigned int dw2_vu1_i(void);
-unsigned int dw2_vu1_clip(void);
+/* What the game's VU0 code stores at VU1's register addresses (VU0 data addresses 0x4000-0x43ff: VF00-VF31, then
+   VI00-VI31, a quadword each, the value in its first word): the game turns the models' fog off by storing
+   (0, 0, 255, 0) to quadword 1054, VF30 (the title and the character select). No VU1 program writes them any more
+   (none runs): these are only what that code put there, and the drawing programs read a lane no set-up here has set
+   from them (rd() below; 5,373 reads of vf30 in a US Free Mode run, counted and logged). */
+static u32 vu0_put_vf[32][4], vu0_put_vi[32];
+unsigned int *dw2_vu1_reg_word(unsigned int offset)    /* (include/dw2_vu0.h, port/src/vu.c: VU0's stores and loads) */
+{
+    static unsigned int none;
+    offset &= 0x3ffu;
+    if (offset < 0x200u)
+        return &vu0_put_vf[offset >> 4][(offset >> 2) & 3];
+    if (!(offset & 0xcu))
+        return &vu0_put_vi[(offset - 0x200u) >> 4];
+    none = 0;
+    return &none;
+}
+
+/* register r, I and the clip flags as the stage's, models', arrows' and particles' programs read them: what a
+   set-up here left, else what the game's VU0 code stored (above) */
 static u32 vu1_reads;
 static void vu1_note(const char *what, int r, const u32 *w)
 {
     if (++vu1_reads <= 10 || vu1_reads % 1000 == 0) {
         char line[160];
-        snprintf(line, sizeof line, "%s %d as VU1's register file holds it (%08x %08x %08x %08x; %u such)", what, r,
+        snprintf(line, sizeof line, "%s %d as the game's VU0 code left it (%08x %08x %08x %08x; %u such)", what, r,
                  w[0], w[1], w[2], w[3], vu1_reads);
         dw2_log("native stage: ", line);
     }
@@ -420,7 +436,7 @@ static v4 rd(int r)
     if (st_lanes[r] != 15) {
         u32 w[4];
         v4 x;
-        dw2_vu1_vf_get(r, w);
+        __builtin_memcpy(w, vu0_put_vf[r & 31], 16);
         __builtin_memcpy(&x, w, 16);
         vu1_note("register vf", r, w);
         return lanes(x, st.vf[r - 1], st_lanes[r]);
@@ -430,7 +446,7 @@ static v4 rd(int r)
 static float rd_I(void)
 {
     if (!st_own_I) {
-        u32 w[4] = { dw2_vu1_i(), 0, 0, 0 };
+        u32 w[4] = { vu0_put_vi[21], 0, 0, 0 };
         vu1_note("the I register", 21, w);
         return bitsf(w[0]);
     }
@@ -439,7 +455,7 @@ static float rd_I(void)
 static u32 rd_clip(void)
 {
     if (!st_own_clip) {                /* (the flags are carried on: not counted) */
-        st_clip = dw2_vu1_clip();
+        st_clip = vu0_put_vi[18];
         st_own_clip = 1;
     }
     return st_clip;
@@ -789,7 +805,7 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
     }
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0x4800u | (u32)s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0x4800u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }
@@ -1774,15 +1790,6 @@ static u32 run_stage(int prog, u32 *out, u32 room, u32 *clipp)
     return 0;
 }
 
-/* DW2_STAGECHECK (port/src/gs.c calls dw2_stage_check at each kick while dw2_stage_checking > 0) compared a program
-   computed here with the vector unit running it too. No program reaches the vector unit now: nothing to compare.
-   (gs.c's call and this stub can go.) */
-int dw2_stage_checking = -1;
-void dw2_stage_check(const unsigned char *mem, unsigned int addr, unsigned int size)
-{
-    (void)mem; (void)addr; (void)size;
-}
-
 static void buffers(void)
 {
     if (!in_mem) {
@@ -1815,7 +1822,7 @@ static void count(void)
 {
     if (++stats[0] == 1 || stats[0] % 50000 == 0) {
         char line[120];
-        snprintf(line, sizeof line, "%u batches and blocks drawn; registers from VU1's register file %u; most jobs a frame %d",
+        snprintf(line, sizeof line, "%u batches and blocks drawn; registers as the game's VU0 code left them %u; most jobs a frame %d",
                  stats[0], vu1_reads, jobs_most);
         dw2_log("native stage: ", line);
     }
@@ -1936,57 +1943,6 @@ void dw2_native_cells_mark(unsigned int imm)
         return;
     }
     never(&shape, "a cells batch of another shape", (u32)j->batch, j->qwc);
-}
-
-/* ---------------------------------------------------------------- program starts the VIF still makes
-
-   vu.c hands every VU1 program start (MSCAL, MSCALF, MSCNT) to dw2_native_setup. Every family's set-ups and batches
-   come as jobs now: the stage's and the models' set-ups, the arrows, the battle particles and the attract opening's
-   C++ scenes (below). What still starts a program through the VIF is counted here by where it starts (Step 6's
-   census: start_note, the first three of each kind and every ten-thousandth logged) and left to the vector unit,
-   which is what the packet path (DW2_NATIVE without a family) needs. With every family native the count stays 0.
-   (vu.c's hook, this function and dw2_native_program_done can go with the VIF.) */
-
-/* stage_mpg_send and InitVU (PC guard) said where the stage's and MPG_Start's code was, for set-ups the VIF
-   started; none is started by the VIF now, so nothing is kept (their callers can go) */
-void dw2_native_stage_code(const unsigned char *const *code)
-{
-    (void)code;
-}
-void dw2_native_model_code(const char *pk)
-{
-    (void)pk;
-}
-
-static u32 vif_starts;
-static void start_note(u32 at, int cont)
-{
-    static u32 kinds[64], counts[64];
-    static int nkinds;
-    u32 key = at | (cont ? 0x10000u : 0), i;
-    vif_starts++;
-    for (i = 0; i < (u32)nkinds && kinds[i] != key; i++)
-        ;
-    if (i == (u32)nkinds && nkinds < 64)
-        kinds[nkinds++] = key;
-    if (i < 64)
-        counts[i]++;
-    if ((i < 64 && counts[i] <= 3) || vif_starts % 10000 == 0) {
-        char line[120];
-        snprintf(line, sizeof line, "a VU1 program start by the VIF: %s at %04x (%u of this kind, %u in all)",
-                 cont ? "MSCNT" : "MSCAL", at, i < 64 ? counts[i] : 0, vif_starts);
-        dw2_log("native stage: ", line);
-    }
-}
-
-int dw2_native_setup(unsigned int at, int cont)
-{
-    start_note(at, cont);
-    return 0;
-}
-
-void dw2_native_program_done(void)
-{
 }
 
 /* ---------------------------------------------------------------- the arrows: MPG_Start's DRAW_ARROW (MSCAL 0x04)
@@ -2350,7 +2306,7 @@ static void mark_add(void *pk, u32 s, int k, u32 c2, u32 c3)
     void sceVif1PkAddCode(void *pk, unsigned int code);
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
     if (c2 || c3) {
         sceVif1PkAddCode(pk, c2);
         sceVif1PkAddCode(pk, c3);
@@ -2409,6 +2365,19 @@ int dw2_native_particle_blocks(void *pk, const void *first, int count, int strid
     }
     mark_add(pk, s, k, 0, 0);
     return 1;
+}
+
+/* particle_matrix_send (PC guard): the particle's drawing state, 44 words copied into the packet as before (VIF
+   codes ending in DIRECT 10, then a GIF tag and its nine A+D writes: PRIM, TEX0, TEX1, TEST, CLAMP, ALPHA ...),
+   with its list entry */
+void dw2_native_particle_direct(void *pk, const unsigned int *initial)
+{
+    void sceVif1PkAddDataN(void *pk, const void *data, unsigned int n);
+    void r_list_direct(const void *at, const void *data, unsigned int qwc);
+    u32 *at = *(u32 **)pk;
+    sceVif1PkAddDataN(pk, initial, 44);
+    if ((initial[3] >> 24 & 0x7f) == 0x50)
+        r_list_direct(at + 3, at + 4, initial[3] & 0xffff);
 }
 
 static void particles_mark(const sjob *j)
@@ -3629,6 +3598,8 @@ static u32 *sc_tag(u32 *p)
     p[1] = 0;
     p[2] = 0x07000000u | 0x4c00u | s << 12;
     p[3] = 0x07000000u | 0x8000u | k;
+    r_list_mark_tag(p + 2, p[2]);                    /* (in a tag without data: nothing is delivered) */
+    r_list_mark_tag(p + 3, p[3]);
     sc_open = p + 4;
     return p + 4;
 }
@@ -3960,7 +3931,7 @@ int dw2_native_arrows_job(void *pk, const void *model, const void *list)
     jobs[s][k].aux = (const u32 *)model;
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
-    sceVif1PkAddCode(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
+    r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
     return 1;
 }

@@ -63,6 +63,72 @@ on the branch, and a final message to main: what is deleted, the exit test's res
 
 ## State
 
-- 2026-12-02: lane opened by main. Nothing done yet.
+- 2026-12-02: lane opened by main at 1607a527 (tag `last-packet-renderer`).
+- Baselines of 1607a527 on the guest: `~/dw2-baselines/main/1607a527/{us_free,us_soak,opening}` (us_free 330 s, 12,948
+  ticks; us_soak 700 s, 29,409 ticks; the opening PAD=/dev/null 420 s with `pads/opening_ticks.txt`).
+- Order of work (decided, Log): (1) the frame's command lists beside the chain, a check mode, then lists by default;
+  (2) the leftovers that feed the VIF without a list (InitVU's uploads, stage_mpg_send, particle_mpg_send, the GIF
+  channel's raw sends SetGsRegster/set_dimx); (3) the opening's raw display lists recorded by their builders;
+  (4) dmac.c replaced by the render thread's send queue; (5) the VIF and VU1 out of vu.c, rd()'s fallback named;
+  (6) the GPU translator driven by materials (gs.c's GIF parser and register model out); (7) the target pictures and
+  screen effects as renderer operations (the GS memory out); the grey-out as its own commit; (8) dw2_gpu_api.
+- Done: (1) the lists (1129cd36, 5cb7ac4d: default on), (2) (5cb7ac4d), (3) read where sent (599cfcea), (4) dmac.c
+  deleted (f0a64e7e), (5) VU1 and the VIF out of vu.c, vu_compile.py out of the build (11157668), the lists' GIF
+  data through the renderer (dbc52928). Tested after each (Log, commit messages); EU, FR, DE, JP Free Mode 30 of 30
+  frames identical against builds of 1607a527.
+- Next, in order: (6) the GPU translator driven by the renderer's materials: render_cmd (gs.c) turns a material back
+  into GS register writes for g_state_build (gs_gpu.h, a `ctx` of TEX0, FRAME, ...); give gs_gpu.h a state of named
+  fields set by the commands, then gs.c's GIF parser (gif_qwords, now only the fallbacks: dw2_render_play's GIF
+  references, dw2_gs_native when dw2_native_draw declines, play_gif's count) and reg_write go. (7) The GS memory:
+  the crystals' local copy (gpu_xfer local to local, then the face's texture read back: gt_download), CEffect2D's
+  target textures (texture_copy), the grey-out's StoreImage (dw2_gs_store_image reads vram), loads into targets
+  (ClearLine), the display set-up (PMODE/DISPFB read by frame_switch and disp_rows); effects/README.md has the
+  renderer calls they need. The grey-out as its own commit (its picture differences listed). (8) dw2_gpu_api.
+  (9) The game side, PC guard: 003_system's sceDev*/sceDma*/sceGs*/sceGifPk*/sceVif1Pk* calls, the gVif1Packet
+  buffers (now list memory), InitDrawVU1's packet, the ~40 opening builders that still write the PS2's records
+  (r_list_read_raw reads them), the 2D builders' library calls; the nm exit test counts 76 symbols of its patterns.
+- Lane baselines on the guest's disk: `~/dw2-baselines/native-hw/dbc52928/{us_free,opening}` (the lane's last code; the VU1
+  memories moved the game's static data again at 11157668, so compare the next step with these, not 1607a527's).
+- The lane's guest helpers (a build of a synced copy, a lockstep run in a folder of its own, five-release runs, a
+  per-thread CPU measurement under the lock) were removed from the guest at the hand-back; copies are in the
+  session scratchpad's native-hw folder. The guest's `/tmp/native-hw` and `~/wt/native-hw-*` are cleared.
 
 ## Log
+- Decided (agent): the order of work in State, because each piece then removes one layer with the others still
+  in place to compare against (the chain stays the reference until the lists are proven equal by the check mode).
+- Decided (agent): a frame's command list is kept per packet the game builds (gVif1Packet, gPacket, the opening's
+  display lists), each entry with its place in the packet, and played in the order of the places, because the
+  game reserves room and fills it later (FlushCells, set_alphatest_on2's callers) and the libraries and builders
+  write forward: the place order is the order the packet would have had, without a tag being read. Data an entry
+  names is read when it is played, as the DMA read it (the game rewrites some after queueing them).
+- Decided (agent): DW2_LIST=check walks the chain and compares every MARK, DIRECT block, GIF tag, 2D piece and
+  source mark with the list (each kind of difference logged once, with the data and the code that reserved the
+  room), because "measure, do not read" finds the raw writers of the frame packet that reading the code misses.
+  Found that way: particle_matrix_send's DIRECT block (copied with sceVif1PkAddDataN) and draw_farscene's clamp
+  block and references to Fscenes; both now record their entries (PC guard).
+- Decided (agent): VU0's resident program is put into the VU0 interpreter's memory by dw2_vu0_code_load (the two
+  MPGs of VU0_MPG_Start, checked by their codes) instead of a VIF0 transfer, because the interpreter stays until
+  Step 7.2 and nothing else needs the VIF0; VU1 gets no program (none runs).
+- Found: removing stage_mpg_send's static array (PC branch) moved the game's static data 64 bytes down; the
+  digest then differs from the base only by pointers into it (dumps of tick 3000: 510 words, all -0x40). Lane
+  baselines of 5cb7ac4d are recorded for later steps (`$OUT/b2`).
+- Decided (agent): the opening's display lists (RunOpening, CScene00's vertical-blank list, InitGraphics,
+  WriteFrameBufferImmediate) are read into their lists where the game sends them (r_list_read_raw: cnt, ref,
+  refs and end records one after the other, with their VIF codes; nothing followed), because some 40 builders
+  in 25 C++ units still write the PS2's records there; like Step 4's 2D reader this reads a layout the builders
+  write, and their rewrite to record directly is left (the list of builders: docs/pc_port/native/layouts/
+  opening.md and index.md). The scenes' MARKs are recorded by their builders (sc_tag) as before.
+- Decided (agent): the render thread replaces the DMA thread one for one (a queue of sends in the order the game
+  makes them, a channel busy until what was sent on it is played), because the frames' timing (frame N played
+  while N+1 is built, data read when played) is what keeps the pictures identical; the game's waits
+  (sceGsSyncPath, the library's) wait on that. A send without a list is logged and not drawn (none in the tests).
+- Decided (agent): what the game's VU0 code stores at VU1's register addresses (0x4000-0x43ff of VU0's data
+  space: the fog switch to vf30) is kept by name in native_stage.c (vu0_put_vf, vu0_put_vi) and is what rd()
+  reads for a lane no set-up has set, because no VU1 program runs: that storage was VU1's register file only in
+  name. vu.c keeps the VU0 interpreter (Step 7) and nothing of VU1 or the VIF; vu_compile.py leaves the build.
+- Decided (agent): the GIF data the lists hand on (DIRECT blocks, GIF packets' tags) is read into the renderer's
+  draws and state words by the 2D reader's gif_scan on the render thread (dbc52928), because that reader was proved
+  pixel-identical on the game's 2D (Step 4) and then the GS thread's queue carries only renderer commands: the
+  step before gs.c's GIF parser can go. What it does not read still goes to the GS as it is, counted
+  (dw2_gs_stats[7]) and logged; none in Free Mode or the opening. No static was added for the count: a port static
+  moves the game's data (the digest then differs by pointers).
