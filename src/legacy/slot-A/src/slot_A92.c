@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union {u128 q;u64 l[2];} Quad;
@@ -13,8 +16,13 @@ void set_dimx(int i){sceGsPutDrawEnv(gSetDIMX[i]+16);sceGsSyncPath(0,0);}
 #else
 void set_dimx(int i){sceDmaSend(gDrawDmaChan,gSetDIMX[i]);sceGsSyncPath(0,0);}
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void AddSetGsRegsterVif1(void*p,u64 reg,u64 value){d2_open_inline();d2_tag(0,0);d2_ad((int)reg,value);d2_tag_end();d2_close(p);}
+void set_dimx2(void*p,int i){d2_open_inline();d2_tag(0,0);d2_ad(69,1);d2_ad(68,gDither[i]);d2_tag_end();d2_close(p);}
+#else
 void AddSetGsRegsterVif1(void*p,u64 reg,u64 value){Quad tag;sceVif1PkCnt(p,0);sceVif1PkAlign(p,2,3);sceVif1PkOpenDirectCode(p,0);tag.l[0]=0x1000000000008001ULL;tag.l[1]=14;sceVif1PkAddDirectDataN(p,&tag,1);tag.l[0]=value;tag.l[1]=reg;sceVif1PkAddDirectDataN(p,&tag,1);sceVif1PkCloseDirectCode(p);sceVif1PkTerminate(p);}
 void set_dimx2(void*p,int i){Quad tag;sceVif1PkCnt(p,0);sceVif1PkAlign(p,2,0);sceVif1PkAlign(p,2,3);sceVif1PkOpenDirectCode(p,0);tag.l[0]=0x1000000000008002ULL;tag.l[1]=14;sceVif1PkAddDirectDataN(p,&tag,1);tag.l[0]=1;tag.l[1]=69;sceVif1PkAddDirectDataN(p,&tag,1);tag.l[0]=gDither[i];tag.l[1]=68;sceVif1PkAddDirectDataN(p,&tag,1);sceVif1PkCloseDirectCode(p);sceVif1PkTerminate(p);}
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;sceGsPutDrawEnv(&tags[1]);sceGsSyncPath(0,0);}
 #else
