@@ -126,3 +126,7 @@ lose.
   code), side by side the table on and off differ from tick 979 (48 and 50 steps without picture).
 - US Free Mode at 0def2e7e (loads block by block) against main's baseline c0d440c8: every tick equal (all 12,826),
   30 of 30 frames identical.
+- Final (0def2e7e's code; Linux builds of all five releases): US Free Mode against main's baseline c0d440c8 every
+  tick equal (all 12,826) and 30 of 30 frames identical; EU, FR, DE, JP Free Mode (9,000 ticks), the table on
+  against `DW2_TEXNATIVE=0` side by side: the same simulation and 30 of 30 frames identical in all four; in all
+  five, from the GS model only the crystals' copied texture (0x15c0). The Windows host builds (not run: Defender).
