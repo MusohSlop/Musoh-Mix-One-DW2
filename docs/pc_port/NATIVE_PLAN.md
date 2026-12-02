@@ -97,10 +97,13 @@ primitives), 8 in part (sound memory images, IOP heap, PCM at load, bank handles
 trap), 10.3 (no call shims). Native by default; the software renderer and GDI fallback are gone. Lockstep is
 repeatable (two runs of one build: the same digest, but for a few ticks around character select, ~2500-2535).
 The texture crashes are fixed (1cdb96d1). The stage set-up packet reaches its program without the VIF (Step 6).
+Lockstep is fully repeatable since da1db710 (the sound follows the ticks). Step 10.1: no float trap left on any
+release's Free Mode or soak runs (SetView fixed, 37722f0b and 1e172998). `pc-windows` holds a build of all five
+releases from 2026-12-02 (main at b1425708); the Downloads copy is older (refreshing it needs Daniel's word).
 
 Next three items for main:
-1. Commit the last lockstep holes once two runs repeat: the sound made at the tick under lockstep (character select
-   waited for a voice line on the host's clock), the drain skipped there, the disc read and fallback caps raised.
+1. Integrate native-stage when it hands back (A/B on main's now fully repeatable lockstep: two runs of one build
+   give 30/30 frames and every tick equal since da1db710; judge a lane against that).
 2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md) with native-stage, which owns the natives now.
 3. Step 5 in main's files (see the decision below): textures from the uploads (a store keyed by upload)
    and the renderer interface additions effects/README.md lists; then the frame's command list (the render thread
