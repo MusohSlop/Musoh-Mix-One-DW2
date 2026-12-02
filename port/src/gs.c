@@ -169,7 +169,72 @@ static const u8 (*block16_for(int psm))[4]
 }
 
 /* read a pixel as stored (32-bit: the word; 24: low 24 bits; 16: halfword; 8/4: index) */
+/* DW2_TEXPROV=1 (native plan Step 5, a measurement): per 256-byte block of GS memory, who wrote it last (1 a host
+   upload, 2 a target's picture read back, 3 a local copy; 0 never), and per texture decode and palette load the
+   writers of what it read (prov_acc), logged as counts by kind: what a store of the uploads alone would cover */
+static u8 *vprov;
+static u32 prov_writer, prov_acc;
+static void prov_init(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        on = getenv("DW2_TEXPROV") != 0;
+        if (on)
+            vprov = dw2_big_alloc(16384);
+    }
+}
+/* a texture decode (kind 0) or palette load (1) read memory whose writers are `mask` (bit k: writer k) */
+static void prov_note(int kind, u32 base, u32 mask)
+{
+    static u32 counts[2][16], odd_base[2][16], odd_n[2][16], total;
+    int i;
+    counts[kind][mask & 15]++;
+    if (mask & ~2u) {                        /* not only uploads: remember where (the first 16 places) */
+        for (i = 0; i < 16 && odd_n[kind][i] && odd_base[kind][i] != base; i++)
+            ;
+        if (i < 16) {
+            odd_base[kind][i] = base;
+            odd_n[kind][i]++;
+        }
+    }
+    if (++total % 20000 == 1) {
+        char line[240];
+        int k = 0;
+        for (i = 0; i < 2; i++) {
+            int m;
+            k += snprintf(line + k, sizeof line - (unsigned int)k, "%s:", i ? " palettes" : "textures");
+            for (m = 0; m < 16; m++)
+                if (counts[i][m])
+                    k += snprintf(line + k, sizeof line - (unsigned int)k, " %x=%u", m, counts[i][m]);
+        }
+        dw2_log("texprov: by writers (1 never, 2 upload, 4 target, 8 copy): ", line);
+        for (i = 0; i < 2; i++) {
+            int m;
+            k = 0;
+            for (m = 0; m < 16 && odd_n[i][m]; m++)
+                k += snprintf(line + k, sizeof line - (unsigned int)k, " %x(%u)", odd_base[i][m], odd_n[i][m]);
+            if (k)
+                dw2_log(i ? "texprov: palettes not only from uploads at:" : "texprov: textures not only from uploads at:", line);
+        }
+    }
+}
+static u32 prov_byte(int psm, u32 bp, u32 bw, u32 x, u32 y)
+{
+    switch (psm) {
+    case PSMCT16: case PSMCT16S: case PSMZ16: case PSMZ16S: return addr16(bp, bw, x, y, block16_for(psm)) * 2;
+    case PSMT8: return addr8(bp, bw, x, y);
+    case PSMT4: return addr4(bp, bw, x, y) >> 1;
+    default: return addr32(bp, bw, x, y, psm == PSMZ32 || psm == PSMZ24) * 4;
+    }
+}
+static u32 vram_read_(int psm, u32 bp, u32 bw, u32 x, u32 y);
 static u32 vram_read(int psm, u32 bp, u32 bw, u32 x, u32 y)
+{
+    if (vprov)
+        prov_acc |= 1u << vprov[(prov_byte(psm, bp, bw, x, y) >> 8) & 16383];
+    return vram_read_(psm, bp, bw, x, y);
+}
+static u32 vram_read_(int psm, u32 bp, u32 bw, u32 x, u32 y)
 {
     u32 a;
     switch (psm) {
@@ -197,6 +262,8 @@ static u32 vram_read(int psm, u32 bp, u32 bw, u32 x, u32 y)
 static void vram_write(int psm, u32 bp, u32 bw, u32 x, u32 y, u32 v)
 {
     u32 a, *w;
+    if (vprov)
+        vprov[(prov_byte(psm, bp, bw, x, y) >> 8) & 16383] = (u8)prov_writer;
     switch (psm) {
     case PSMCT32: case PSMZ32:
         vram[addr32(bp, bw, x, y, psm == PSMZ32)] = v;
@@ -325,6 +392,7 @@ static void load_clut(u64 tex0)
     }
     /* No gs_sync: the raster threads sample decoded textures (tc_prepare), not this table, and waiting for them
        at every material of every model costs more than the drawing. */
+    prov_acc = 0;
     for (i = 0; i < n; i++) {
         u32 x, y, c, slot;
         if (csm) {               /* CSM2: a line at TEXCLUT's offset, width CBW */
@@ -352,6 +420,8 @@ static void load_clut(u64 tex0)
             clut_gen++;
         }
     }
+    if (vprov)
+        prov_note(1, cbp, prov_acc);         /* (DW2_TEXPROV) */
 }
 
 /* ---------------------------------------------------------------- texturing */
@@ -639,6 +709,7 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 
 static void xfer_start(void)
 {
+    prov_init();
     gs_sync();
     tc_gen++;
     tc_stats[2]++;
@@ -670,6 +741,7 @@ static void xfer_start(void)
         u32 sx = bits(gs.trxpos, 0, 11), sy = bits(gs.trxpos, 16, 11), dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
         u32 w = bits(gs.trxreg, 0, 12), h = bits(gs.trxreg, 32, 12), x, y;
         tc_note_area(dbp, dbp + area_blocks(dbw, (int)dpsm, dy + h));
+        prov_writer = 3;                   /* (DW2_TEXPROV: a local copy) */
         for (y = 0; y < h; y++)
             for (x = 0; x < w; x++)
                 vram_write(dpsm, dbp, dbw, (dx + x) & 2047, (dy + y) & 2047, vram_read(spsm, sbp, sbw, (sx + x) & 2047, (sy + y) & 2047));
@@ -680,6 +752,7 @@ static void xfer_start(void)
 static void xfer_data(const u32 *w, unsigned int nwords)
 {
     gs_sync();
+    prov_writer = 1;                   /* (DW2_TEXPROV: a host upload) */
     tc_gen++;
     u32 dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6), dpsm = bits(gs.bitbltbuf, 56, 6);
     u32 dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);

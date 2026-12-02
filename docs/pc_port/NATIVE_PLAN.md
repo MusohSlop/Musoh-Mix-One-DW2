@@ -152,6 +152,13 @@ Next three items for main:
   differ does the store become the source and the model's texture memory go. Local copies and textures that are a
   target's picture (crystals, CEffect2D, grey-out) are the effects notes' business (`r_copy_scene_to_texture`),
   after that. Why: it removes the GS memory model with a proof at every step and changes no pixel.
+  **Measured 2026-12-02** (`DW2_TEXPROV=1`: per GS memory block its last writer; per decode and palette load what it
+  read), US lockstep, the Free Mode script and the attract opening: every palette load (4.84 million and 2.3
+  million) read only memory the game's own uploads wrote; of the texture decodes 221 of 229 and 411 of 469 read only
+  uploads, and the rest uploads plus never-written memory (a texture declared larger than its upload: the HUD sheet
+  at block 0x11c0; read as 0) but for three: one with a local copy (the crystals' area, Free Mode) and two with a
+  target's picture (the opening). So a store of the uploads, never-written texels 0, covers all palettes and all
+  but those three decodes, which are the frame-buffer effects.
 * **Decided (agent), 2026-12-01: the shape of Step 6.** The frame becomes a list of renderer commands recorded on
   the game thread in the order the packet would have had (the 2D recorder of Step 4 generalised), and a render
   thread plays a frame's list where `main_callback`'s `sceDmaSend` started the chain. That keeps today's timing

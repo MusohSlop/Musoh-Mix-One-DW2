@@ -209,6 +209,8 @@ static void gt_download(int i, int x, int y, int w, int h)
     g_flush();
     gpu->read(i, x, y, w, h, g_px);
     g_stats[1]++;
+    prov_init();
+    prov_writer = 2;                        /* (DW2_TEXPROV: a target's picture read back) */
     for (j = 0; j < h; j++)
         for (k = 0; k < w; k++) {
             u32 p = g_px[j * w + k], v;
@@ -693,9 +695,12 @@ renew:
         e->handle = found;
         g_stats[7]++;
     } else {
+        prov_acc = 0;
         for (y = 0; y < h; y++)
             for (x = 0; x < w; x++)
                 g_px[y * w + x] = tex_fetch_raw(t0, x, y);
+        if (vprov)
+            prov_note(0, tbp, prov_acc);            /* (DW2_TEXPROV) */
         g_flush();
         e->handle = gpu->texture(e->handle, w, h, g_px);
         g_stats[3]++;
