@@ -55,6 +55,17 @@ cases equal, five-region proof on its two game units; its digest comparison was 
 main since: below) and must be repeated by main before merging. **native-tests running**: EU and FR pad scripts
 reach a battle; the ABI report (10.3) is empty for EU on its branch.
 
+**native-memory (2026-12-02): done, not merged.** Step 9's to-do list is docs/pc_port/native/memory/ (README.md:
+one row per site with the change and when): scratchpad 323 sites (the frame parity word 0x70003ffc in about 140
+functions: one change for every site, with main's two natives), mirrors 30 (2 open, Step 6), registers 320 (162
+open, all Step 6), cache calls 93 (now), the port's own map 37 (port.md), and for 64-bit 347 pointer/integer
+conversions (107 go with Step 6), 1280 pointer words in the data units, 559 types that move with 186 partial views
+(the main cost), 15 file-backed structures (files.md). `data_false_pointers.py` now covers every release: none.
+Changed (4da2795c, under the PC guard): the stage clipper's draw-link list out of the scratchpad, `gpDBuffPtr`
+without the uncached mirror (no game code forms a mirror address now), size assertions in four disc loaders;
+verify5 21 of 21 units in five releases; lockstep A/B in five releases the same simulation, judged against two
+runs of the base.
+
 Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), the sound memory
 images and the IOP heap (Step 8, part), the timers (Step 9.1), the float trap (Step 10.1). Native by default; the
 software renderer and GDI fallback are gone.
