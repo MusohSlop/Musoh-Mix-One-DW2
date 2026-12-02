@@ -693,7 +693,7 @@ static void g_gray(u32 op, u32 level, u32 base);
    it loads zeros, the target's pixels in the blocks it fills whole are cleared and the others are as they come back
    from the GS's memory (gt_stored: what the download and upload made of them); a load of anything else in another
    format, or of part of a block, is not made (logged; none in the tests). */
-static struct { int on, t, x, y, w, h, psm, zero; u32 bp, bw, foreign; u32 *px; } g_load;
+static struct { int on, t, t24, x, y, w, h, psm, zero; u32 bp, bw, foreign; u32 *px; } g_load;
 static void g_load_end(void)
 {
     int i, j, k;
@@ -711,6 +711,20 @@ static void g_load_end(void)
                     g_px[(j - y0) * (x1 - x0) + (k - x0)] = gt_pixel(t->psm, g_load.px[(j - y0) * g_load.w + (k - x0)]);
             gt_write(g_load.t, x0, y0, x1 - x0, y1 - y0, g_px);
         }
+    }
+    if (g_load.t24 >= 0) {                 /* 24 bits into a 32-bit buffer: its colours, the alpha the memory kept */
+        gtgt *t = &gt[g_load.t24];
+        int x, y;
+        g_flush();
+        gpu->read(g_load.t24, 0, 0, t->w, t->h, g_px);
+        for (y = 0; y < t->h; y++)
+            for (x = 0; x < t->w; x++) {
+                u32 v = gt_stored(t->psm, g_px[y * t->w + x]);
+                if (x >= g_load.x && x < g_load.x + g_load.w && y >= g_load.y && y < g_load.y + g_load.h)
+                    v = (v & 0xff000000u) | (g_load.px[(y - g_load.y) * g_load.w + (x - g_load.x)] & 0xffffff);
+                g_px[y * t->w + x] = gt_pixel(t->psm, v);
+            }
+        gt_write(g_load.t24, 0, 0, t->w, t->h, g_px);
     }
     if (!g_load.foreign)
         return;
@@ -761,17 +775,19 @@ static void g_load_begin(u32 m, u32 dbp, u32 dbw, int dpsm, int dx, int dy, int 
 {
     int i;
     g_load_end();                           /* (one whose pixels did not all come) */
-    g_load.t = -1;
+    g_load.t = g_load.t24 = -1;
     g_load.foreign = 0;
     for (i = 0; i < GT_N; i++)
         if ((m >> i & 1) && !gt[i].depth) {
-            if (gt[i].bp == dbp && gt[i].bw == dbw && (gt[i].psm == dpsm || (gt[i].psm == PSMCT32 && dpsm == PSMCT32)))
+            if (gt[i].bp == dbp && gt[i].bw == dbw && gt[i].psm == dpsm)
                 g_load.t = i;
+            else if (gt[i].bp == dbp && gt[i].bw == dbw && gt[i].psm == PSMCT32 && dpsm == PSMCT24)
+                g_load.t24 = i;             /* (a 24-bit buffer is a 32-bit target: gt_get) */
             else
                 g_load.foreign |= 1u << i;
             gt[i].live = 0;                 /* (not drawn to since: gpu_frame shows it, but takes no frame shot) */
         }
-    if ((g_load.t < 0 && !g_load.foreign) || w <= 0 || h <= 0)
+    if ((g_load.t < 0 && g_load.t24 < 0 && !g_load.foreign) || w <= 0 || h <= 0)
         return;
     if (w * h > 1024 * 1024) {
         dw2_log("gs gpu: ", "a load into a target larger than a million pixels, not made");
