@@ -89,7 +89,8 @@ left, what in render.c has no caller.
 - Left (see the Log and the hand-back): the opening's raw display lists (some 40 builders in 25 C++ units still write
   DMA records that render.c's `r_list_read_raw` reads: the "opening's C++ scenes" family, unconverted); the packets'
   other words (VIF codes, GIF tags) are still written by the games' init functions (not read; the check compares
-  against them; guard them out once the check has gone); the region runs and the opening's run of the exit test.
+  against them; guard them out once the check has gone); the port's own use of the packets (render.c's marks,
+  render_pk.c, native_stage.c and native_model.c: native-gpu's and main's), which keeps 28 symbols of the patterns.
 - Decided (agent): a builder says what its packet held as `dw2_draw2d.h` calls (state words by register number and
   value, a vertex's parts, the groups a GIF tag made), and draw2d.c turns them into exactly the `r_draw`/
   `r_state_word` stream the 2D reader made from the packet (where a draw ends, Q reset by a tag, a material field not
