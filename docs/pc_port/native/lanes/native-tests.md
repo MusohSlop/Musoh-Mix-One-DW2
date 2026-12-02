@@ -97,3 +97,24 @@ updated, a final message to main with the per-release results and anything that 
   not audited.
 - Fixed: sceVu0Normalize (port/src/vu0lib.c) squared and multiplied in float and trapped once in the DE soak; it
   now computes in double and clamps (VM/VA), as the other functions there.
+- Audit of region conditionals (2026-12-02; main asked). The PC build sets DW2_PAL 0 for every release (US
+  timing, region.h), so a `#if DW2_PAL` block is right on the PC only if it is about time, and a
+  `#if DW2_REGION >= DW2_REGION_EU` block only if it is about the release's content (text, data shapes, the
+  512-line picture).
+  * `#if DW2_PAL` (121 files): frame counts (FR(), HZ(), *_TIME, *_LIFE, timers 200/240, 1000/1200), per-frame
+    speeds and steps (PAL_SCALE, TURN_STEP, BOW_STEP, CHARGE_RISE, particle gravity, the character speeds in
+    data_only_chardata), motion rates (init_motion_table scale 1.2), the opening's 50 steps: time, stay off. Code
+    shape only (set_motion_effect's arrow in pos[0], check_move's sincos order): same behaviour, either is fine.
+    gMaxDispUnitGame (24 PAL, 20 US units drawn): gameplay, the US value stands (US logic on every disc).
+    Layout (wrong on the PC, fixed e1e34171): stgclear0_init's cl0_mj_xy row width and heading flag,
+    stgclear1_init's name-list y.
+  * `#if DW2_REGION >= DW2_REGION_EU` (about 2000 blocks; screened for time): mostly the 512-line picture
+    (menu rows, KPuts y, fades, ending credits, movie frame), text and data shapes: right. About time (wrong on
+    the PC): 066_gameflow.h GAMEFLOW_FPS 50 (play time 6/5 too long; fixed: 60 under the PC guard). To look at:
+    053_ending StillControl's 50 Hz still schedule (start 67, a still per 150 ticks, 200-tick pan, with the
+    512-line screen in the same block), 048_event _SetEvScheduler.c:823 (camera keys *60/50), 010_motion
+    interpolate_motion's "50 Hz step" clamp; each needs a run of the ending or the event to decide.
+- FR baselines (2026-12-02, this branch's build): free recorded (no trap); soak to tick 42158, but the float survey
+  caught three sites, once each: SetView (004_view/SetView.c:70) and the SDK unit setScreenClipMatrix
+  (screen_projection_corrected.c:8, 9): the 10.1 sites of the European releases seen once more in France; not
+  fixed here. The FR free baseline file did not land (the guest's root disk was full at the time); re-record.
