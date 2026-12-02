@@ -97,7 +97,8 @@ Lanes (2026-12-02, morning):
   C++ scenes' engines left (proposal in its brief).
 - **native-gpu**: done, merged (main, after native-vu0b): the display by name, no sceGs* call, render_gpu.c,
   dw2_gpu_api by name.
-- **native-gpu**, **native-libs**, **native-vu0b** (opened 2026-12-02 from 8ffe73f5): Step 6's port side (the
+- **native-lists**, **native-map** (opened 2026-12-02 from 462afce0): Step 6's last part (the opening's lists and the natives' jobs without packets; `nm` clean) and Step 9 items 1-7, 32-bit (the address map taken apart). Baselines: `~/dw2-baselines/main/68b20760`.
+- (done) **native-gpu**, **native-libs**, **native-vu0b** (opened 2026-12-02 from 8ffe73f5): Step 6's port side (the
   display set-up, `dw2_gpu_api` as the renderer interface, gs.c folded into render.c, every `sceGs*` call); Step
   6's game side (the builders record renderer commands: no `sceDma`/`sceVif1Pk`/`sceGifPk`); Step 7.2's rest (the
   VU0 interpreter deleted). Baselines: `~/dw2-baselines/main/40b703d4/{us_free,us_soak}`.
