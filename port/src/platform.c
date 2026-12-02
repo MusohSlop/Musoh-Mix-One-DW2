@@ -359,12 +359,12 @@ static int lockstep_hold(void)
         return 0;
     if (dw2_dma_waiting && last && t - last < 30000000)
         return 1;                       /* a transfer the game waits for: its length is the machine's, not a tick */
-    if (!game_waits && !load_waits && last && t - last < 1000000)
+    if (!game_waits && !load_waits && last && t - last < 10000000)   /* (10 s: long work, a bank's PCM say, is no wait) */
         return 1;
     if (last && !game_waits && !load_waits) {
         static int told;
         if (told++ < 20) {
-            dw2_log("lockstep: ", "a blank given after a second without a wait for one (a wait the lockstep does not know)");
+            dw2_log("lockstep: ", "a blank given after 10 s without a wait for one (a wait the lockstep does not know)");
             if (told <= 4) {                    /* where the game's thread is (the handler runs on it) */
                 void *frames[16];
                 char line[200];
@@ -807,8 +807,13 @@ void dw2_lockstep_read(unsigned int sectors)
         long long t0 = now_us();
         acc -= 24;
         load_waits = 1;
-        while (load_waits && now_us() - t0 < 2000000)
+        while (load_waits && now_us() - t0 < 30000000)    /* (a busy machine can take seconds to give it) */
             nanosleep(&nap, 0);
+        if (load_waits) {
+            static int told;
+            if (told++ < 5)
+                dw2_log("lockstep: ", "a disc read went on without its blank after 30 s");
+        }
         load_waits = 0;
     }
 }

@@ -34,20 +34,21 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
-**Waiting on Daniel (2026-12-02): the feedback blur.** The PS2 blends the previous picture into the new one with
+**Decided by Daniel (2026-12-02): the feedback blur is added after Step 5.** The PS2 blends the previous picture into the new one with
 the display circuits in two places: the stage intro (the "stage intro blur" of Step 5's exit test) and opening scene
 06. The port has never shown it (the GPU path ignores PMODE.EN1 and the write-back registers;
 docs/pc_port/native/effects/feedback_blur.md). Adding it is new pixels with no reference in the port, so
-pixel-identical with today's port means leaving it out. Options: (a) leave it out, as now; (b) add it as the PS2
-shows it, as its own change after Step 5, compared by eye. Meanwhile the native work keeps it absent.
+pixel-identical with today's port means leaving it out. Daniel chose (b): add it as the PS2 shows it, as its own change after Step 5, compared by eye (until then the native
+work keeps it absent, so Step 5's A/B stays pixel-identical).
 
 * **Decided (agent), 2026-12-02: the grey-out follows the game's own arithmetic.** The port's grey-out shader stops
   at the grey, never wraps and uses step 2 in every release; the game's loop overshoots, flips odd differences about
   the grey, wraps bytes and steps 3 in the PAL releases (docs/pc_port/native/effects/grayout.md). The game's code
   defines those pixels, so the native grey-out repeats the loop exactly; it goes in as its own commit, its picture
-  differences listed, not inside a pixel-identical one.
+  differences listed, not inside a pixel-identical one. Daniel confirmed it (2026-12-02).
 
-**Waiting on Daniel (2026-12-02): the Linux build guest's size.** With main and four lanes it is the bottleneck,
+**The Linux build guest was resized (2026-12-02): 63 GB disk (46 GB free), 31 GB memory, a 16 GB /tmp.** The
+restart emptied /tmp; the link evidence now lives on disk (lanes README). The case for it was: with main and four lanes it is the bottleneck,
 and its disk most of all: the 16 GB root disk is full (139 MB free at one point; 514 MB after clearing finished
 lanes' copies; 7.4 GB of it is `~/dw2-cache` from the matching work, left alone), and `/tmp` (a tmpfs of half the
 memory) runs at 80%. Wanted: the disk grown to **64 GB** (`qemu-img resize` of `local-runtime\guest.qcow2`, then
@@ -62,11 +63,24 @@ Step 6) and **native-tests** (pad scripts and the standing tests on five release
 in `..\worktrees\<lane>` on its own branch. The Linux build guest is shared; only real-time runs take its lock
 (`flock /tmp/dw2-vm.lock`), see the lanes README.
 
-Lanes (2026-12-01, night): **native-layouts done and merged** (docs/pc_port/native/layouts/). **native-vu0 done,
-not merged yet**: 22 primitives switched to C (`port/include/ee_macros_native.h`), equality test 12.4 million
-cases equal, five-region proof on its two game units; its digest comparison was spoiled by lockstep holes (fixed on
-main since: below) and must be repeated by main before merging. **native-tests running**: EU and FR pad scripts
-reach a battle; the ABI report (10.3) is empty for EU on its branch.
+Lanes (2026-12-02, morning):
+- **native-layouts**: done, merged (docs/pc_port/native/layouts/).
+- **native-effects**: done, merged (docs/pc_port/native/effects/). Found: the port has never shown the feedback
+  blur (waits on Daniel, top of this section); the grey-out shortcut differs from the game's loop (decided: the
+  game's loop, its own commit); no palette changes under a texture (multi-palette textures: 8-bit + palette lookup
+  in the shader; the rest decoded at load); the defocus is a depth of field; `dw2_render.h` lacks target choice,
+  mid-pass copies, the previous picture, a post pass with history, indexed textures (effects/README.md).
+- **native-tests**: merged at 88c56cf4 (pads for five releases, standing5.sh, Step 10.3 done: no call shims,
+  passthrough.c gone; Step 8 sound: PCM at load, bank handles, no libsd batches; the PAL stage-clear hang fixed;
+  European play time at 60 ticks; region-conditional audit). Asked to merge main, re-check JP and re-record the
+  baselines. Open: FR soak float traps in `SetView` and the SDK's `setScreenClipMatrix`; three region blocks to
+  decide by a run (ending stills, event camera keys, interpolate_motion).
+- **native-vu0**: merged (ca1cd5aa): 22 inline primitives in C. Main's A/B first showed a late simulation change
+  (tick 9738); bisecting and a rerun once the sound followed the ticks under lockstep showed it was the real-time
+  sound hole, not the VU0 code: the same build with the switch off and on, 30 of 30 frames and every tick equal.
+- **native-memory**: done, merged (below).
+- **native-stage**: running (Step 6 for the stage and the models: natives on named state, builders without VIF
+  codes); owns `native_stage.c`, `native_model.c` and those game units for its run (AGENTS.md).
 
 **native-stage (2026-12-02, branch `native-stage`, not merged): Step 6 for the stage and the models.** The
 set-ups reach `port/src/native_stage.c` as jobs announced by a VIF MARK, handed over by the builders under the PC
@@ -86,34 +100,34 @@ digest differs by group_def_data's link address only, dumps compared), EU and DE
 units verified in five releases. vu.c functions with no caller left: `dw2_vif1_flip_tops`,
 `dw2_vif1_program`, `dw2_vif1_unpack_plain`, `dw2_vif1_tops_at`. Details: docs/pc_port/native/lanes/native-stage.md.
 
-**native-effects done (2026-12-02, branch `native-effects`, not merged):** Step 5 preparation, notes only, in
-docs/pc_port/native/effects/ (index README.md ranked by work: palettes, CEffect2D passes, display set-up, opening,
-feedback blur, grey-out, crystals, shadows, fades), measured with a scratch census build (US Free Mode and the whole
-opening). Found: **the port has never shown the feedback blur** (stage intro, opening scene 06: PMODE.EN1 and the
-write-back are ignored), a decision for Daniel before Step 5 touches it; the grey-out's shortcut (`g_gray`) clamps
-at G and uses step 2 in every region, unlike the game's loop (PAL step 3); the defocus is a depth of field (its
-sprites are depth-tested against the scene); in the game no palette changes under a texture (every change is
-another palette slot, 98.7% within one tick); the opening's only destination-alpha use is the shadows.
-`dw2_render.h` lacks what the effects need (target choice, mid-pass copy, previous picture, post pass with history,
-indexed textures): README.md "What does not fit".
+**native-memory (2026-12-02): done, merged.** Step 9's to-do list is docs/pc_port/native/memory/ (README.md:
+one row per site with the change and when): scratchpad 323 sites (the frame parity word 0x70003ffc in about 140
+functions: one change for every site, with main's two natives), mirrors 30 (2 open, Step 6), registers 320 (162
+open, all Step 6), cache calls 93 (now), the port's own map 37 (port.md), and for 64-bit 347 pointer/integer
+conversions (107 go with Step 6), 1280 pointer words in the data units, 559 types that move with 186 partial views
+(the main cost), 15 file-backed structures (files.md). `data_false_pointers.py` now covers every release: none.
+Changed (4da2795c, under the PC guard): the stage clipper's draw-link list out of the scratchpad, `gpDBuffPtr`
+without the uncached mirror (no game code forms a mirror address now), size assertions in four disc loaders;
+verify5 21 of 21 units in five releases; lockstep A/B in five releases the same simulation, judged against two
+runs of the base.
 
-Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), the sound memory
-images and the IOP heap (Step 8, part), the timers (Step 9.1), the float trap (Step 10.1). Native by default; the
-software renderer and GDI fallback are gone.
-
-Uncommitted on main at this writing (being tested together, US lockstep A/B against main): the stage env hook
-(`init_env_packet` → `dw2_native_env`, Step 6), `dw2_dma_settle` (a frame's transfer ends before the game goes on),
-`dw2_render_gif_now` for `sceGsExecLoadImage` (the JP crash), host textures in shared memory blocks (`NTEX` 16384,
-`img_create_tex` in vk.c), the deferred-free list outside the heap, 2D/GS checks for impossible buffer formats.
-Set aside in the scratchpad (`main/native_model.c.unitcopy`): copying a model's unit packet when its job is made.
+Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), 7.2 in part (22
+primitives), 8 in part (sound memory images, IOP heap, PCM at load, bank handles), 9.1 (timers), 10.1 (the float
+trap), 10.3 (no call shims). Native by default; the software renderer and GDI fallback are gone. Lockstep is
+repeatable (two runs of one build: the same digest, but for a few ticks around character select, ~2500-2535).
+The texture crashes are fixed (1cdb96d1). The stage set-up packet reaches its program without the VIF (Step 6).
+Lockstep is fully repeatable since da1db710 (the sound follows the ticks). Step 10.1: no float trap left on any
+release's Free Mode or soak runs (SetView fixed, 37722f0b and 1e172998). `pc-windows` holds a build of all five
+releases from 2026-12-02 (main at b1425708); the Downloads copy is older (refreshing it needs Daniel's word).
 
 Next three items for main:
-1. Finish the A/B of the uncommitted set above (lockstep must first repeat itself: a run against a second run of
-   the same build), commit, tell native-tests the JP fix is in, then test the unit copy the same way.
-2. Merge native-vu0 after its digest A/B on main's now-repeatable lockstep; then give `native_vu0.c` pure entry
-   points (`dw2_vu0_sin(x)`, ..., the constant table as an argument) so the lane's remaining primitives can switch.
-3. Step 6 by families: the stage's other set-ups (`Stage_Giftag_trans` packets, `set_stage_draw_env`) through the
-   same hook as the env; then the natives' inputs as named state instead of VU memory and registers.
+1. Integrate native-stage when it hands back (A/B on main's now fully repeatable lockstep: two runs of one build
+   give 30/30 frames and every tick equal since da1db710; judge a lane against that).
+2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md) with native-stage, which owns the natives now.
+3. Step 5 in main's files (see the decision below): textures from the uploads (a store keyed by upload)
+   and the renderer interface additions effects/README.md lists; then the frame's command list (the render thread
+   playing a frame's recorded commands where `sceDmaSend` started the chain) once native-stage has the stage and
+   models off the VIF.
 
 * **Found, 2026-12-01: the crashes with "more than 4096 textures".** Two causes. (1) Japanese text: `PutKanji` keeps
   `sceGsExecLoadImage`'s set-up on its stack, and the 2D path read it by reference when the stream played it (the
@@ -127,6 +141,17 @@ Next three items for main:
   not declare), DMA waits and the GS drain of `sceGsSyncPath`. All three now hold or count correctly; the fallback
   logs where the game thread is (`addr2line` on the running program).
 
+* **Decided (agent), 2026-12-02: how Step 5 takes textures off GS memory.** Palettes stay decoded with the
+  texture on the CPU, one host texture per texture and palette, as the port does now (`gs_gpu.h` keys its cache by
+  the palette entries read): a palette lookup in the shader would make the filtering ours and its result depend on
+  each GPU's bilinear arithmetic, against pixel-identical. What changes is where the texels come from: a store of
+  the game's image transfers ("surfaces" keyed by base, width and format, an upload at another page of the same
+  buffer placed by whole pages, palettes found by block within a page with the GS's block tables), not the 4 MB
+  GS memory model. It is built beside the model first, behind `DW2_TEXSTORE=check`, which decodes every texture both
+  ways and logs the first texels that differ, on the five releases' Free Mode runs and the opening; only when none
+  differ does the store become the source and the model's texture memory go. Local copies and textures that are a
+  target's picture (crystals, CEffect2D, grey-out) are the effects notes' business (`r_copy_scene_to_texture`),
+  after that. Why: it removes the GS memory model with a proof at every step and changes no pixel.
 * **Decided (agent), 2026-12-01: the shape of Step 6.** The frame becomes a list of renderer commands recorded on
   the game thread in the order the packet would have had (the 2D recorder of Step 4 generalised), and a render
   thread plays a frame's list where `main_callback`'s `sceDmaSend` started the chain. That keeps today's timing

@@ -46,15 +46,15 @@ updated, a final message to main with the per-release results and anything that 
 - 2026-12-02. Commits: pads 6354d9cc, 5e799219; 10.3 5af63fb8; step 8 819ee333; stage-clear hang and
   sceVu0Normalize e1e34171; scripts and brief 5e7936c8 and later.
 - Item 1 (pads): `pads/<r>_free.txt`, `<r>_soak.txt` for all five. Lockstep checked by frames for US, EU, FR, DE.
-  JP (`jp_free` = us_free: the JP title confirms with circle) reached the battle once, then died with "vulkan: more
-  than 4096 textures" (**main bug**, PutKanji's LoadImage read late; main's fix pending): re-check JP after it.
+  JP (`jp_free` = us_free: the JP title confirms with circle): on main's texture fix (1cdb96d1) it reaches the
+  battle at ~6000 and runs to 12207 ticks; jp_soak runs to 42042.
   Not checked: real time (the EU real-time battle died the same way; main's lockstep and model fixes pending).
 - Item 2 (standing tests): `tools/pc_port/standing5.sh record|check [regions] [free soak attract]`. Baselines
-  in the guest's `~/dw2-baselines/native-tests/<r>` (README there): free us/eu/de from the branch base 3cf39e16,
-  soak us from 3cf39e16, soak eu/de from e1e34171 (the base hangs after the won battle), fr from this branch.
-  Not recorded: JP (texture crash), attract (real time, 21 min under the lock per release). Float survey: no trap
-  in US free/soak, DE/EU free/soak (after e1e34171). Caveat: two lockstep runs of one build differed around
-  character select on the busy guest (before main's lockstep fixes e7af6b18, d0630e6d); re-record after merging.
+  re-recorded 2026-12-02 from the merge of main (7b6e8292) for all five releases, free and soak, in the guest's
+  `~/dw2-baselines/native-tests/<r>`. All pass but the FR soak's float survey (SetView.c:70 and the SDK
+  setScreenClipMatrix, once each). Attract not recorded (real time under the lock, 21 min a release). A check
+  run straight after failed on US and EU character select: screen changes 1 to 18 ticks apart around ticks
+  2123-2151 and 2485-2513 of us_free (state at 2130 identical, no lockstep fallback logged); reported to main.
 - Item 3 (step 8): PCM once per sample, bank handles from LoadBankData, no register batches, status from the
   mixer (it was already). Capture equal to the base's sample for sample through 21.5 s with DW2_SNDQUIRK=1 (the
   old block-boundary sample); later both differ by event timing like two base runs do. Not done: 045_msnd calling
@@ -110,10 +110,12 @@ updated, a final message to main with the per-release results and anything that 
     stgclear1_init's name-list y.
   * `#if DW2_REGION >= DW2_REGION_EU` (about 2000 blocks; screened for time): mostly the 512-line picture
     (menu rows, KPuts y, fades, ending credits, movie frame), text and data shapes: right. About time (wrong on
-    the PC): 066_gameflow.h GAMEFLOW_FPS 50 (play time 6/5 too long; fixed: 60 under the PC guard). To look at:
-    053_ending StillControl's 50 Hz still schedule (start 67, a still per 150 ticks, 200-tick pan, with the
-    512-line screen in the same block), 048_event _SetEvScheduler.c:823 (camera keys *60/50), 010_motion
-    interpolate_motion's "50 Hz step" clamp; each needs a run of the ending or the event to decide.
+    the PC): 066_gameflow.h GAMEFLOW_FPS 50 (play time 6/5 too long; fixed: 60 under the PC guard). Looked at after:
+    053_ending StillControl already splits it (schedule by DW2_PAL, screen height by DW2_REGION): right.
+    048_event _SetEvScheduler.c:823 converts the release's camera keys (its file, in 50ths) by DW2_REGION and
+    steps by DW2_PAL: right. 010_motion interpolate_motion's European body clamps the step to the frames left;
+    with the US step of 1.0 it can change only the last interpolation step of a blend. Decided (agent): left as the
+    release's code, because it matches that release's binary and the difference is one step of a pose blend.
 - FR baselines (2026-12-02, this branch's build): free recorded (no trap); soak to tick 42158, but the float survey
   caught three sites, once each: SetView (004_view/SetView.c:70) and the SDK unit setScreenClipMatrix
   (screen_projection_corrected.c:8, 9): the 10.1 sites of the European releases seen once more in France; not

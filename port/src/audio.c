@@ -772,14 +772,15 @@ static void run_commands(void)
     }
 }
 
+static int wav_fd;                       /* (below: DW2_WAV's file, -3 lockstep, -1 neither, -2 not yet known) */
 /* wait until the audio side has run every command so far (bank loads overwrite what voices may still read) */
 static void drain(void)
 {
     int n = 0;
     struct dw2_ts { long s, ns; } nap = { 0, 1000000 };
     int nanosleep(const struct dw2_ts *, struct dw2_ts *);
-    if (!(dw2_host && dw2_host->audio_start))
-        return;
+    if (!(dw2_host && dw2_host->audio_start) || wav_fd >= 0 || wav_fd == -3)
+        return;                          /* (DW2_WAV or lockstep: the mixer runs only at the tick, never during a load) */
     while (ring_read != ring_reserve && n++ < 50)
         nanosleep(&nap, 0);
 }
@@ -1302,19 +1303,27 @@ void dw2_audio_tick(void)
                 write(wav_fd, hdr, 44);
                 output_on = 1;
             }
+        } else if (getenv("DW2_LOCKSTEP")) {
+            /* lockstep without DW2_WAV: the sound is made a tick at a time here and thrown away, never by the
+               host's clock: character select waits for a voice line to end (kesSndHSynGetChStat), and with
+               the host pulling samples in real time its screen changes landed a few ticks apart from run to run */
+            wav_fd = -3;
+            output_on = 1;
         }
     }
-    if (wav_fd < 0)
+    if (wav_fd == -1)
         return;
     dw2_audio_render(buf, 800);          /* 48000 / 60 (the buffer's size; a PAL tick is 960 samples) */
-    write(wav_fd, buf, sizeof buf);
+    if (wav_fd >= 0)
+        write(wav_fd, buf, sizeof buf);
 }
 
 int koeiAdsInit(int arg)
 {
     static int started;
     (void)arg;
-    if (!started && dw2_host && dw2_host->version >= 2 && dw2_host->audio_start && !getenv("DW2_WAV")) {
+    if (!started && dw2_host && dw2_host->version >= 2 && dw2_host->audio_start && !getenv("DW2_WAV") &&
+        !getenv("DW2_LOCKSTEP")) {             /* (lockstep: made at the vertical blank, dw2_audio_tick) */
         started = 1;
         output_on = 1;
         dw2_host->audio_start(OUT_RATE, dw2_audio_render);

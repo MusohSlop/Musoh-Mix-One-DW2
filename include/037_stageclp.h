@@ -33,6 +33,16 @@ extern VuMatrix GsWCMATRIX1;
 extern VuMatrix GsWCMATRIX2;
 extern void draw_stage_by_link_base(StageLink *, StageLink *);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (native plan Step 9.2): the draw-link list lives in memory of the port's (port/src/ps2mem.c, outside the RAM
+   window) instead of the scratchpad, with the same room: the nodes from 0x70000000 up to the one that starts at
+   0x70002260, 441 of them. Only the CPU reads the list. */
+extern StageLink *dw2_stage_link_last;
+extern StageLink *dw2_stage_link_start(unsigned int node_size);
+#define STAGE_LINK_START dw2_stage_link_start(sizeof(StageLink))
+#define STAGE_LINK_FULL(link) ((link) > dw2_stage_link_last)
+#endif
+
 /* Append object to the opaque draw list; flush the scratchpad list when full.
    Written against the global (not a local copy): 990721 gcse then keeps the
    NowDtLink load for the node stores and a reaching copy for the list ops. */
@@ -49,9 +59,15 @@ static __inline__ void stage_push_link(void *object, int type)
         StLink = NowDtLink;
     }
     NowDtLink++;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (STAGE_LINK_FULL(NowDtLink)) {
+        draw_stage_by_link_base(BsStLink, BsSciLink);
+        NowDtLink = STAGE_LINK_START;
+#else
     if ((unsigned int)NowDtLink > 0x70002260) {
         draw_stage_by_link_base(BsStLink, BsSciLink);
         NowDtLink = (StageLink *)0x70000000;
+#endif
         StLink = 0;
         StSciLink = 0;
         BsStLink = 0;
@@ -63,6 +79,30 @@ static __inline__ void stage_push_link(void *object, int type)
 /* Statement-macro form of stage_push_link for functions whose original keeps several
    complete copies of the append + flush (general_object_clip2): each expansion gets its own
    EE_VU0_LOAD_WC_MATRICES asm, so cross-jumping does not merge the copies. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define STAGE_PUSH_LINK(obj, link_type) { \
+    NowDtLink->object = (obj); \
+    NowDtLink->next = 0; \
+    NowDtLink->type = (link_type); \
+    if (StLink == 0) { \
+        StLink = NowDtLink; \
+        BsStLink = NowDtLink; \
+    } else { \
+        StLink->next = NowDtLink; \
+        StLink = NowDtLink; \
+    } \
+    NowDtLink++; \
+    if (STAGE_LINK_FULL(NowDtLink)) { \
+        draw_stage_by_link_base(BsStLink, BsSciLink); \
+        NowDtLink = STAGE_LINK_START; \
+        StLink = 0; \
+        StSciLink = 0; \
+        BsStLink = 0; \
+        BsSciLink = 0; \
+        EE_VU0_LOAD_WC_MATRICES(GsWCMATRIX1, GsWCMATRIX2); \
+    } \
+}
+#else
 #define STAGE_PUSH_LINK(obj, link_type) { \
     NowDtLink->object = (obj); \
     NowDtLink->next = 0; \
@@ -85,6 +125,7 @@ static __inline__ void stage_push_link(void *object, int type)
         EE_VU0_LOAD_WC_MATRICES(GsWCMATRIX1, GsWCMATRIX2); \
     } \
 }
+#endif
 
 /* Append object to the scissor (scissor != 0) or opaque draw list with its z/w keys. */
 static __inline__ void stage_push_link_zw(void *object, int type, int scissor, float z, float w)
@@ -112,9 +153,15 @@ static __inline__ void stage_push_link_zw(void *object, int type, int scissor, f
         }
     }
     NowDtLink++;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (STAGE_LINK_FULL(NowDtLink)) {
+        draw_stage_by_link_base(BsStLink, BsSciLink);
+        NowDtLink = STAGE_LINK_START;
+#else
     if ((unsigned int)NowDtLink > 0x70002260) {
         draw_stage_by_link_base(BsStLink, BsSciLink);
         NowDtLink = (StageLink *)0x70000000;
+#endif
         StLink = 0;
         StSciLink = 0;
         BsStLink = 0;
@@ -126,7 +173,11 @@ static __inline__ void stage_push_link_zw(void *object, int type, int scissor, f
 /* Inline copy of the exact init_stglink_pointer: empty draw lists, matrices into VF1..VF8. */
 static __inline__ void stage_init_link(void)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    NowDtLink = STAGE_LINK_START;
+#else
     NowDtLink = (StageLink *)0x70000000;
+#endif
     StLink = 0;
     StSciLink = 0;
     BsStLink = 0;

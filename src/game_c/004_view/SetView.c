@@ -12,6 +12,7 @@
 #define DW2_VIEW_H 216.0f
 #endif
 #include "004_view.h"
+#include "ee_float.h"   /* (EE_FDIV: the EE's division; the plain operation on the PS2) */
 
 extern float PROJECTION;
 extern volatile int gResH, gResV;
@@ -67,7 +68,9 @@ void SetView(void)
     h = DW2_VIEW_H;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     /* WIDER FIELD OF VIEW (0x20263c, 0x202650): the tangent of the half angle is divided by 0.75 */
-    PROJECTION = (w / (tanf(view->fov * 3.1415927f / 180.0f * 0.5f) / MOD_PICK(FOV, 1.0f, 0.75f)));
+    /* (an angle of 0: the EE's division by zero gives the largest value, not infinity: ee_float.h; the French
+       soak's float survey trapped here and in setScreenClipMatrix, which divides by this) */
+    PROJECTION = EE_FDIV(w, tanf(view->fov * 3.1415927f / 180.0f * 0.5f) / MOD_PICK(FOV, 1.0f, 0.75f));
 #else
     PROJECTION = (w / tanf(view->fov * 3.1415927f / 180.0f * 0.5f));
 #endif
@@ -107,7 +110,8 @@ void SetView(void)
        projection. The clip volume and the camera volume, which decide what is drawn at all, are as wide. */
     {
         extern int dw2_pc_wide(void);
-        w = (proj / w) * 640.0f / (640.0f + 2.0f * (float)dw2_pc_wide());
+        w = (proj / w) * (640.0f / (640.0f + 2.0f * (float)dw2_pc_wide()));   /* (no overflow when proj is the
+                                                                                 largest value; proj / w at 4:3) */
     }
 #else
     w = (proj / w);

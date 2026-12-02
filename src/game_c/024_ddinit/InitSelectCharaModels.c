@@ -25,6 +25,16 @@ typedef struct SelectModelItem {
     u32 reserved;
 } SelectModelItem;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (native plan Step 9, 64-bit): the sizes these have in the character select's model and motion files;
+   SelectModelItem.data is kept in the file's layout, so it must stay 4 bytes */
+typedef char dw2_size_SelectMotionFile[sizeof(SelectMotionFile) == 4 ? 1 : -1];
+typedef char dw2_size_SelectMotionFrame[sizeof(SelectMotionFrame) == 12 ? 1 : -1];
+typedef char dw2_size_SelectModelHeader[sizeof(SelectModelHeader) == 16 ? 1 : -1];
+typedef char dw2_size_SelectModelPart[sizeof(SelectModelPart) == 16 ? 1 : -1];
+typedef char dw2_size_SelectModelItem[sizeof(SelectModelItem) == 16 ? 1 : -1];
+#endif
+
 extern File tim_file_sec[39];
 extern void *pMemAlign(int alignment, unsigned int size);
 extern u64 load_tim(u32 *data, unsigned short x, unsigned short y,
