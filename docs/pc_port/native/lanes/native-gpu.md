@@ -116,3 +116,16 @@ is left.
   sceVif1Pk 17).
 - Merged main 50be5a61 (Step 10.2) at d9036232: r_vsync waits with dw2_vblank_wait (main's note to the lane: a wait
   on the game thread must poll the blanks) and returns the display's field.
+- The merged d9036232 (lockstep): US Free Mode every tick equal (12,860) and 30 of 30 frames; the soak every tick
+  equal (24,932) and 30 of 30; the opening alone every tick equal (13,748) and 55 of 55; EU, FR, DE Free Mode
+  against builds of 40b703d4 every tick equal and 30 of 30 frames each; JP 22 of 30 (from frame 4400: text at the
+  screen's bottom) and the digest from tick 4944. Main's own 50be5a61 JP build matched the base (30 of 30, every
+  tick), so the difference was this lane's.
+- Found and fixed (34a85d0b): the Japanese PutKanji and KanjiLoadUV keep their image set-up record on the stack;
+  the library's sceGsSetDefLoadImage set its tags' fields only and left the rest of the tag words as the stack had
+  them, which the 2D reader then took for a prim, a flag or a count. Without the library the stack under the record
+  is another, so the garbage changed. **Decided (agent):** r_image_load_init (and r_image_store_init) write the
+  tags whole (a static record, LoadImageEnv, gets the same words as before). JP Free Mode with it: 30 of 30 frames
+  identical against 40b703d4; the digest differs from tick 4944, and the dumps of tick 5000 differ in 510 words,
+  every one by -0x40: the pointers into the game's static data, moved 64 bytes by the port's (the graphdev data unit
+  left the link), as native-hw2 found at the same tick.
