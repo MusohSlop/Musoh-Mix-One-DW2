@@ -129,6 +129,11 @@ static void make_columns(void)
 enum { PSMCT32 = 0x00, PSMCT24 = 0x01, PSMCT16 = 0x02, PSMCT16S = 0x0a, PSMT8 = 0x13, PSMT4 = 0x14,
        PSMT8H = 0x1b, PSMT4HL = 0x24, PSMT4HH = 0x2c, PSMZ32 = 0x30, PSMZ24 = 0x31, PSMZ16 = 0x32, PSMZ16S = 0x3a };
 
+/* port/src/texstore.c: the textures and palettes as uploaded (native plan Step 5; DW2_TEXSTORE=check) */
+int tst_checking(void);
+void tst_put(u32 dpsm, u32 dbp, u32 dbw, u32 x, u32 y, u32 v);
+void tst_check(int kind, u32 psm, u32 bp, u32 bw, u32 x, u32 y, u32 want);
+
 /* word address of a 32-bit format pixel; bp in 256-byte blocks, bw in 64-pixel units */
 static u32 addr32(u32 bp, u32 bw, u32 x, u32 y, int z)
 {
@@ -169,7 +174,72 @@ static const u8 (*block16_for(int psm))[4]
 }
 
 /* read a pixel as stored (32-bit: the word; 24: low 24 bits; 16: halfword; 8/4: index) */
+/* DW2_TEXPROV=1 (native plan Step 5, a measurement): per 256-byte block of GS memory, who wrote it last (1 a host
+   upload, 2 a target's picture read back, 3 a local copy; 0 never), and per texture decode and palette load the
+   writers of what it read (prov_acc), logged as counts by kind: what a store of the uploads alone would cover */
+static u8 *vprov;
+static u32 prov_writer, prov_acc;
+static void prov_init(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        on = getenv("DW2_TEXPROV") != 0;
+        if (on)
+            vprov = dw2_big_alloc(16384);
+    }
+}
+/* a texture decode (kind 0) or palette load (1) read memory whose writers are `mask` (bit k: writer k) */
+static void prov_note(int kind, u32 base, u32 mask)
+{
+    static u32 counts[2][16], odd_base[2][16], odd_n[2][16], total;
+    int i;
+    counts[kind][mask & 15]++;
+    if (mask & ~2u) {                        /* not only uploads: remember where (the first 16 places) */
+        for (i = 0; i < 16 && odd_n[kind][i] && odd_base[kind][i] != base; i++)
+            ;
+        if (i < 16) {
+            odd_base[kind][i] = base;
+            odd_n[kind][i]++;
+        }
+    }
+    if (++total % 20000 == 1) {
+        char line[240];
+        int k = 0;
+        for (i = 0; i < 2; i++) {
+            int m;
+            k += snprintf(line + k, sizeof line - (unsigned int)k, "%s:", i ? " palettes" : "textures");
+            for (m = 0; m < 16; m++)
+                if (counts[i][m])
+                    k += snprintf(line + k, sizeof line - (unsigned int)k, " %x=%u", m, counts[i][m]);
+        }
+        dw2_log("texprov: by writers (1 never, 2 upload, 4 target, 8 copy): ", line);
+        for (i = 0; i < 2; i++) {
+            int m;
+            k = 0;
+            for (m = 0; m < 16 && odd_n[i][m]; m++)
+                k += snprintf(line + k, sizeof line - (unsigned int)k, " %x(%u)", odd_base[i][m], odd_n[i][m]);
+            if (k)
+                dw2_log(i ? "texprov: palettes not only from uploads at:" : "texprov: textures not only from uploads at:", line);
+        }
+    }
+}
+static u32 prov_byte(int psm, u32 bp, u32 bw, u32 x, u32 y)
+{
+    switch (psm) {
+    case PSMCT16: case PSMCT16S: case PSMZ16: case PSMZ16S: return addr16(bp, bw, x, y, block16_for(psm)) * 2;
+    case PSMT8: return addr8(bp, bw, x, y);
+    case PSMT4: return addr4(bp, bw, x, y) >> 1;
+    default: return addr32(bp, bw, x, y, psm == PSMZ32 || psm == PSMZ24) * 4;
+    }
+}
+static u32 vram_read_(int psm, u32 bp, u32 bw, u32 x, u32 y);
 static u32 vram_read(int psm, u32 bp, u32 bw, u32 x, u32 y)
+{
+    if (vprov)
+        prov_acc |= 1u << vprov[(prov_byte(psm, bp, bw, x, y) >> 8) & 16383];
+    return vram_read_(psm, bp, bw, x, y);
+}
+static u32 vram_read_(int psm, u32 bp, u32 bw, u32 x, u32 y)
 {
     u32 a;
     switch (psm) {
@@ -197,6 +267,8 @@ static u32 vram_read(int psm, u32 bp, u32 bw, u32 x, u32 y)
 static void vram_write(int psm, u32 bp, u32 bw, u32 x, u32 y, u32 v)
 {
     u32 a, *w;
+    if (vprov)
+        vprov[(prov_byte(psm, bp, bw, x, y) >> 8) & 16383] = (u8)prov_writer;
     switch (psm) {
     case PSMCT32: case PSMZ32:
         vram[addr32(bp, bw, x, y, psm == PSMZ32)] = v;
@@ -325,21 +397,28 @@ static void load_clut(u64 tex0)
     }
     /* No gs_sync: the raster threads sample decoded textures (tc_prepare), not this table, and waiting for them
        at every material of every model costs more than the drawing. */
+    prov_acc = 0;
     for (i = 0; i < n; i++) {
         u32 x, y, c, slot;
         if (csm) {               /* CSM2: a line at TEXCLUT's offset, width CBW */
             x = bits(gs.texclut, 6, 6) * 16 + i;
             y = bits(gs.texclut, 12, 10);
             c = vram_read(cpsm ? PSMCT16 : PSMCT32, cbp, bits(gs.texclut, 0, 6), x, y);
+            if (tst_checking())
+                tst_check(1, cpsm ? PSMCT16 : PSMCT32, cbp, bits(gs.texclut, 0, 6), x, y, c);
         } else if (four) {       /* CSM1, 8x2 */
             x = i & 7;
             y = i >> 3;
             c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
+            if (tst_checking())
+                tst_check(1, cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y, c);
         } else {                 /* CSM1, 16x16 with index bits 3 and 4 swapped */
             u32 j = (i & 0xe7) | ((i & 8) << 1) | ((i & 16) >> 1);
             x = j & 15;
             y = j >> 4;
             c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
+            if (tst_checking())
+                tst_check(1, cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y, c);
         }
         if (gs.clut16 != (cpsm != 0))
             clut_gen++;
@@ -352,6 +431,8 @@ static void load_clut(u64 tex0)
             clut_gen++;
         }
     }
+    if (vprov)
+        prov_note(1, cbp, prov_acc);         /* (DW2_TEXPROV) */
 }
 
 /* ---------------------------------------------------------------- texturing */
@@ -448,6 +529,8 @@ static u32 tex_fetch_raw(u64 tex0, int x, int y)
 {
     u32 tbp = bits(tex0, 0, 14), tbw = bits(tex0, 14, 6), psm = bits(tex0, 20, 6), v;
     v = vram_read(psm, tbp, tbw, (u32)x, (u32)y);
+    if (tst_checking())
+        tst_check(0, psm, tbp, tbw, (u32)x, (u32)y, v);   /* (DW2_TEXSTORE=check, port/src/texstore.c) */
     switch (psm) {
     case PSMCT32: return v;
     case PSMCT24: return v | ((bits(gs.texa, 15, 1) && !(v & 0xffffff)) ? 0 : bits(gs.texa, 0, 8) << 24);
@@ -639,6 +722,7 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 
 static void xfer_start(void)
 {
+    prov_init();
     gs_sync();
     tc_gen++;
     tc_stats[2]++;
@@ -670,6 +754,7 @@ static void xfer_start(void)
         u32 sx = bits(gs.trxpos, 0, 11), sy = bits(gs.trxpos, 16, 11), dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
         u32 w = bits(gs.trxreg, 0, 12), h = bits(gs.trxreg, 32, 12), x, y;
         tc_note_area(dbp, dbp + area_blocks(dbw, (int)dpsm, dy + h));
+        prov_writer = 3;                   /* (DW2_TEXPROV: a local copy) */
         for (y = 0; y < h; y++)
             for (x = 0; x < w; x++)
                 vram_write(dpsm, dbp, dbw, (dx + x) & 2047, (dy + y) & 2047, vram_read(spsm, sbp, sbw, (sx + x) & 2047, (sy + y) & 2047));
@@ -680,6 +765,7 @@ static void xfer_start(void)
 static void xfer_data(const u32 *w, unsigned int nwords)
 {
     gs_sync();
+    prov_writer = 1;                   /* (DW2_TEXPROV: a host upload) */
     tc_gen++;
     u32 dbp = bits(gs.bitbltbuf, 32, 14), dbw = bits(gs.bitbltbuf, 48, 6), dpsm = bits(gs.bitbltbuf, 56, 6);
     u32 dx = bits(gs.trxpos, 32, 11), dy = bits(gs.trxpos, 48, 11);
@@ -692,6 +778,8 @@ static void xfer_data(const u32 *w, unsigned int nwords)
         const u8 *b = (const u8 *)w;
         for (i = 0; i + 3 <= nwords * 4 && gs.xy < (int)rh; i += 3) {
             vram_write((int)dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
+            if (tst_checking())
+                tst_put(dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
             if (++gs.xx >= (int)rw) { gs.xx = 0; gs.xy++; }
         }
     } else {
@@ -701,6 +789,8 @@ static void xfer_data(const u32 *w, unsigned int nwords)
             for (k = 0; k < per && gs.xy < (int)rh; k++) {
                 u32 v = bpp == 32 ? w[i] : (w[i] >> (k * bpp)) & ((1u << bpp) - 1);
                 vram_write((int)dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, v);
+                if (tst_checking())
+                    tst_put(dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, v);
                 if (++gs.xx >= (int)rw) { gs.xx = 0; gs.xy++; }
             }
         }
