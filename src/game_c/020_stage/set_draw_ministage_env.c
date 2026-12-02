@@ -1,4 +1,17 @@
 #include "020_stage.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the register write handed to the natives (port/src/native_stage.c, dw2_native_gs) */
+extern int dw2_native_gs(void *, int);
+void set_draw_ministage_env(void *pk, int ztest)
+{
+    StageQword *q = sceVif1PkReserve(pk, 20);
+    q[2].d[0] = 0x1000000000008001ULL;
+    q[2].d[1] = 14;
+    q[3].d[0] = ztest ? 0x5000f : 0x5100f;
+    q[3].d[1] = 72;
+    dw2_native_gs(q, 1);
+}
+#else
 
 void set_draw_ministage_env(void *pk, int ztest)
 {
@@ -25,3 +38,4 @@ void set_draw_ministage_env(void *pk, int ztest)
     q->w[0] = 0x14000408;
     q->d[1] = 0;
 }
+#endif

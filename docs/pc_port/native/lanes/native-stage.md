@@ -54,3 +54,39 @@ caller left.
 - 2026-12-02: lane opened by main at the main commit it branches from. Nothing done yet.
 
 ## Log
+- 2026-12-02 (lane, first piece, being tested): named state and builders' jobs. `native_stage.c`: jobs of kinds
+  cells, env, draw environment, GS register writes, camera, each announced by a MARK 0x4000 | slot << 12 | index;
+  named state `denv` (set_stage_draw_env's qw 98-107) and `st` (what Stage_initialize, MulMatrix and INITIALIZE leave
+  in vf01-31, I, the clip flags, the program at START); the drawing programs read `st` (rd(), rd_I(), rd_clip());
+  the clipper's memory is its own with SCRNCLIP2 at qw 104-107; the blocks are laid out from zero, not from VU
+  memory; nothing is fed to the VIF after a batch. The edge with the vector unit's registers (`bridge_out` before any
+  other program start, `rd` taking an unset register from vu.c, counted) is the only place the stage and models
+  touch vu.c, plus the set-ups a builder outside the lane still starts through the VIF (CEffect3D's MSCAL 0x400).
+  Builders under the PC guard hand data (`dw2_native_env`, `_drawenv`, `_direct`, `_gs`, `_initdraw`), which write
+  the VIF's words only when the family is off (DW2_NATIVE without stage/models). `native_model.c`: camera from
+  InitDrawVU1's job copy, fog from the named vf30 (`dw2_native_fog`), no fallback to the vector unit at the MARK
+  (logged "NOT DRAWN"), DW2_NATIVECHECK gone (stubs kept for gs.c/vu.c). Not yet: the cells' own UNPACK words
+  (draw_one_cell/FlushCells/close_stage_base_data/flush_blocks still lay the batch out for UNPACKs, which the native
+  reads as a layout; the VIF never sees them), weapons' DIRECT TEX0 (slot_E288), the unit packet's prebuilt words.
+
+## Log
+
+- Measured (base, branch point 5257fb3c, US lockstep Free Mode 330 s): the natives' own counters say no stage block,
+  env set-up or model went to the vector unit ("to the vector unit 0 (program), 0 (shape)", "0 through the VIF").
+- Decided (agent): the builders keep writing the PS2's VIF words for the packet path, but only through the port
+  (`dw2_native_env` and the others write them when the family is off) because the packet path is the reference
+  until the VIF goes (Step 6); the game units under the PC guard write only data.
+- Decided (agent): BASE/OFFSET stay in the MARK quadword of set_stage_draw_env's and InitDrawVU1's jobs because the
+  families still on the VIF (particles, engines, arrows) share the double buffer; the MSCAL flips they replace are
+  undone by OFFSET in every one of them.
+- Decided (agent): the named register state keeps the vector unit's overlap (INITIALIZE loads the camera into the
+  same fields as MulMatrix's products) because a program reads registers, not meanings; per-lane ownership tells
+  what was set here; anything else is fetched from vu.c and counted.
+- Decided (agent): DW2_STAGECHECK no longer covers the stage's batches and set-ups, DW2_VUSETUP no longer applies
+  to them, and DW2_NATIVECHECK is gone, because the vector unit no longer receives their data; the proof is the A/B
+  against the branch point (frames and digest) on five releases.
+- Decided (agent): set_stage_draw_env's DIRECT block (FOGCOL, TEST, TEXA, TEX1, ALPHA) goes to the GS through the
+  same job kind as the Stage_Giftag_trans writes (a kick, PATH1) because only its content reaches the GS.
+- Decided (agent): what Stage_Giftag_trans leaves in vf25-28/vi02/vi03/TOP+0x106, MulMatrix's ACC/vi01/vi02/vi15,
+  Stage_initialize's qw 67 and INITIALIZE's qw 383/vi02/vi14 are not kept because no program reads them before
+  writing them (MulMatrix rewrites vf25-28; the native models take the depth from their job).
