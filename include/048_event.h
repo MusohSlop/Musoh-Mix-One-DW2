@@ -46,6 +46,11 @@ extern void UnlinkList(void *object);
 extern void run_frame(EvMotion *motion);
 extern void set_motion_effect(EvModel *model);
 extern void change_motion_type(EvMotion *motion, int type);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_next_motion(int motion, EvMotion *work, float frame);   /* as defined: the float last */
+#define set_next_motion(f, m, w) (set_next_motion)(m, w, f)
+#else
 extern void set_next_motion(float frame, int motion, EvMotion *work);
+#endif
 
 #endif

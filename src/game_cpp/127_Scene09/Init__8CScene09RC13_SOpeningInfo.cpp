@@ -53,7 +53,12 @@ extern CLightManager*_13CSceneManager$m_pLightManager;
 extern CCamera*_13CSceneManager$m_pCamera;
 extern "C" int GetWeaponID__Fii(int,int),GetOppositeWeapon__Fi(int);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void SetParallelLight__13CSceneManager(CScene09*),SetStageVisible__2SRb(int);   /* as defined */
+#define SetStageVisible__2SRb(b) (SetStageVisible__2SRb)((bool)(b))   /* the caller passes a bool */
+#else
 extern "C" void SetParallelLight__13CSceneManager(CScene09*),SetStageVisible__2SRb(bool);
+#endif
 
 #define SINGLE(i,am,wm) \
  SetMotion__13CBaseModelObjP11CMotionData(actors[i],MOT(am)); \

@@ -8,7 +8,12 @@ extern void SetPadCheckON(void);
 extern void OptionLoop(void);
 extern void Mc2InitWorkBuffer(void);
 extern void Mc2ArgStartInit(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void MusouMCardKPutsEria(int,int,int,int,int,int,int,int,int,int);   /* as defined */
+#define MusouMCardKPutsEria(a,b,c,d,e,f,g,h,i) (MusouMCardKPutsEria)(a,b,c,d,e,f,g,h,i,0)   /* the tenth as the port passed it */
+#else
 extern void MusouMCardKPutsEria(int,int,int,int,int,int,int,int,int);
+#endif
 extern int g_fBgmEnable;
 extern int g_iBgmVolume;
 extern struct { unsigned int flags; int unused; int loop; int volume; } gBgmReq;

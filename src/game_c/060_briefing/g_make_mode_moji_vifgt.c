@@ -15,15 +15,30 @@ typedef unsigned long long u64;
 typedef struct {char header[32];u64 texture,registers;char rest[96];} FontPacket;
 extern int OFontSize[3];extern u64 (*gulClutData)[4];
 extern int g_strlen2(const char*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void FlushCache(int);extern int OMakeMsgVifgt(int,void*,unsigned int,int,int,int);   /* as defined */
+#define OMakeMsgVifgt(c,p,s,f,x,y) (OMakeMsgVifgt)((unsigned char)(c),p,s,f,x,y)   /* the caller passes a byte */
+#else
 extern void FlushCache(int),OMakeMsgVifgt(unsigned char,void*,int,int,int,int);
+#endif
 #if DW2_REGION == DW2_REGION_DE
 /* SLES_500.59: twelve 16x20 cells (German mode names are longer; 060_briefing.h BRI_MODE_GLYPHS) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int OMakeMsgVifgt2(int,void*,unsigned int,unsigned int,int,int,int);   /* as defined */
+#define OMakeMsgVifgt2(c, p, w, h, f, x, y) (OMakeMsgVifgt2)((unsigned char)(c), p, w, h, f, x, y)   /* the callers pass a byte */
+#else
 extern void OMakeMsgVifgt2(unsigned char,void*,int,int,int,int,int);
+#endif
 #define BRI_MOJI(ch,packet,font,x,y) OMakeMsgVifgt2(ch,packet,16,20,font,x,y)
 #define BRI_MOJI_PITCH(font) 16
 #elif DW2_REGION >= DW2_REGION_EU
 /* SLES_500.57: 20x20 cells through OMakeMsgVifgt2 (width, height, font, x, y) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int OMakeMsgVifgt2(int,void*,unsigned int,unsigned int,int,int,int);   /* as defined */
+#define OMakeMsgVifgt2(c, p, w, h, f, x, y) (OMakeMsgVifgt2)((unsigned char)(c), p, w, h, f, x, y)   /* the callers pass a byte */
+#else
 extern void OMakeMsgVifgt2(unsigned char,void*,int,int,int,int,int);
+#endif
 #define BRI_MOJI(ch,packet,font,x,y) OMakeMsgVifgt2(ch,packet,20,20,font,x,y)
 #define BRI_MOJI_PITCH(font) 20
 #else

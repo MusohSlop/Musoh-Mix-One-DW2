@@ -5,7 +5,11 @@
 /* 12-byte ASCII cell table (KMakeSp): u, v and the glyph width, indexed by c - 32. */
 typedef struct { int u, v, w; } AsciiCell;
 extern AsciiCell gAsciiCell[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern unsigned char ToUpper(unsigned char);   /* as defined */
+#else
 extern int ToUpper(unsigned char);
+#endif
 
 #if DW2_REGION >= DW2_REGION_EU
 /* Europe: 8-bit codes; 32..125 and the accented letters 177..196 (cells 94..113), as in mojidumewx. */

@@ -1,8 +1,17 @@
 typedef struct {char header[32];char vertices[112];} Packet;
 typedef struct Sheet {char header[16];Packet packets[2];char pad0[136];int state;char pad1[66];unsigned short counter;char pad2[4];unsigned short texture,u0,v0,u1,v1,u2,v2;char pad3[78];void(*exec)();void(*draw)();} Sheet;
 extern Sheet *getList(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_sheet_obj(Sheet*,float*,unsigned long long,int,float,float),set_fog_sheet_obj(Sheet*);   /* PC: as defined (the texture a u64) */
+#else
 extern void set_sheet_obj(Sheet*,float*,int,int,float,float),set_fog_sheet_obj(Sheet*);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void SHEET_VERTEXsetRGBA(void*,int,int,int,int,int),SHEET_VERTEXsetXYZ(void*,int,int,int,unsigned int),Setsheet_objST(Sheet*);
+#define SHEET_VERTEXsetXYZ(v,a,b,c,d) (SHEET_VERTEXsetXYZ)(v,a,(unsigned short)(b),(unsigned short)(c),d)   /* PC: as defined; the caller passes halfwords */
+#else
 extern void SHEET_VERTEXsetRGBA(void*,int,int,int,int,int),SHEET_VERTEXsetXYZ(void*,int,unsigned short,unsigned short,int),Setsheet_objST(Sheet*);
+#endif
 extern void ExecFogSheet(),DrawFogSheet();
 extern int fog_vertices[4][2];
 Sheet *GetFogObject(int depth,int texture,int counter) {

@@ -13,7 +13,12 @@ extern void UnlinkList(EventBlast*),UpdateEvBlast(void),draw_sheet(void);
 extern Sheet *getList(int);
 extern int rand(void);
 extern void *memcpy(void*,const void*,unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_sheet_obj(Sheet*,Vector*,u64,unsigned short,float,float);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void set_sheet_obj(Sheet*,Vector*,float,float,u64,unsigned short);
+#endif
 extern void SHEET_VERTEXsetRGBA(SheetVertices*,int,int,int,int,unsigned short);
 void SetEvBlast(EventBlast *event) {
  int alpha=48,i,j;

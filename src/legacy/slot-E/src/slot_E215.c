@@ -3,7 +3,12 @@ typedef struct {char pad[510];unsigned short intensity;} Sheet;
 extern Sheet *_psSheetObj;
 extern unsigned char _byStgEfctSEID;
 extern void *memset(void*,int,unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void msSeOnIdEnv(int,int,int,int,unsigned char),msSeModifyIdEnv(int,unsigned char,unsigned char,unsigned int),incdec_light_cof(int,float*);
+#define msSeModifyIdEnv(a,b,c,d) (msSeModifyIdEnv)(a,b,c,(unsigned char)(d))   /* PC: as defined; the caller passes a byte */
+#else
 extern void msSeOnIdEnv(int,int,int,int,unsigned char),msSeModifyIdEnv(int,unsigned char,int,unsigned char),incdec_light_cof(int,float*);
+#endif
 extern int rand(void);
 static inline float random_amount(float scale) {return rand()*scale*0.0000000004656612873077392578125f;}
 void _UpDateFireEnv(Environment *env,float amount) {

@@ -151,7 +151,7 @@ void dw2_native_cells(void *start, void *end)
     if (!dw2_native_on("stage"))
         return;
     s = (u32)slot_now();
-    if (njobs[s] >= JOBS - 1)
+    if (njobs[s] >= 0x7ff)                          /* (a MARK with 0x800 is the briefing's) */
         return;
     k = (u32)njobs[s]++;
     jobs[s][k].batch = t;
@@ -166,6 +166,72 @@ void dw2_native_cells(void *start, void *end)
     t[5] = 0;
     t[6] = 0;
     t[7] = 0;
+}
+
+/* init_env_packet (PC guard): a stage block's set-up packet, 19 quadwords: a cnt tag of 18, an UNPACK of 16 quadwords
+   to VU qw 0 (the world, light, clip and colour matrices), the 16, and a quadword of VIF codes (the block program's
+   MSCAL, then MSCNT). Callers may still change the matrices and the MSCAL after this (draw_briefing_stage does): they
+   are read at the MARK. The tag becomes a `next` tag sending one quadword (a MARK) and going on after the packet; at
+   the MARK the matrices go where the UNPACK put them and the program starts are made as the VIF makes them
+   (dw2_vif1_program), so the VIF reads none of it (native plan, Step 6: the stage's inputs without the VIF). */
+#define ENV_JOB 0x80000000u
+void dw2_native_env(void *env)
+{
+    u32 *t = (u32 *)env, s, k;
+    if (!dw2_native_on("stage"))
+        return;
+    s = (u32)slot_now();
+    if (njobs[s] >= 0x7ff)                          /* (a MARK with 0x800 is the briefing's) */
+        return;
+    if (t[0] != 0x10000012u || t[7] != 0x6c100000u)
+        return;                                      /* (not the shape described above: left to the VIF) */
+    k = (u32)njobs[s]++;
+    jobs[s][k].batch = t;
+    jobs[s][k].qwc = ENV_JOB | 19;
+    t[0] = 1u | 0x20000000u;                         /* next: one quadword of data, then the tag at ADDR */
+    t[1] = ((u32)(t + 19 * 4)) & 0x7fffffffu;
+    t[2] = 0;
+    t[3] = 0;
+    t[4] = 0x07000000u | 0x4000u | s << 12 | k;    /* MARK (the UNPACK's quadword) */
+    t[5] = 0;
+    t[6] = 0;
+    t[7] = 0;
+}
+
+void dw2_vif1_program(unsigned int start, int cont);
+int dw2_vif1_unpack_plain(void);
+static u32 env_stats[2];                             /* set-ups done here, replayed to the VIF */
+static void env_mark(const u32 *t)
+{
+    const u32 *codes = t + 18 * 4;
+    int k;
+    for (k = 0; k < 4; k++) {
+        u32 c = codes[k] >> 24 & 0x7f;
+        if (c != 0 && c != 0x14 && c != 0x15 && c != 0x17)
+            break;
+    }
+    if (k < 4 || !dw2_vif1_unpack_plain()) {
+        /* the VIF after all: the UNPACK quadword as it was, the matrices and the codes */
+        static u32 head[4] __attribute__((aligned(16))) = { 0, 0, 0, 0x6c100000u };
+        env_stats[1]++;
+        dw2_vif1_data(head, 1, 0);
+        dw2_vif1_data(t + 2 * 4, 17, 0);
+        return;
+    }
+    env_stats[0]++;
+    dw2_vu1_mem_set(0, 16, t + 2 * 4);
+    for (k = 0; k < 4; k++) {
+        u32 c = codes[k] >> 24 & 0x7f;
+        if (c == 0x14 || c == 0x15)
+            dw2_vif1_program(codes[k] & 0xffff, 0);
+        else if (c == 0x17)
+            dw2_vif1_program(0, 1);
+    }
+    if ((env_stats[0] + env_stats[1]) % 20000 == 1) {
+        char line[64];
+        snprintf(line, sizeof line, "%u set-ups here, %u through the VIF", env_stats[0], env_stats[1]);
+        dw2_log("native stage env: ", line);
+    }
 }
 
 /* ---------------------------------------------------------------- Stage_base_code3 */
@@ -1598,6 +1664,10 @@ void dw2_native_cells_mark(unsigned int imm)
     if (!jobs || i >= njobs[s])
         return;
     j = &jobs[s][i];
+    if (j->qwc & ENV_JOB) {
+        env_mark(j->batch);
+        return;
+    }
     if (!in_mem) {
         in_mem = dw2_big_alloc(IN_QW * 16);
         out_mem = dw2_big_alloc(OUT_QW * 16);

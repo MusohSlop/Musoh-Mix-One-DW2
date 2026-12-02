@@ -1,8 +1,18 @@
 extern void init_gurd(void*,void*);
 extern void init_charge(void*);
 extern void init_charge_part(void*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void init_ef_smoke(void*,float,unsigned short,unsigned short,unsigned short,unsigned short);   /* as defined: the scale first */
+#define init_ef_smoke(p,a,b,c,d,s) (init_ef_smoke)(p,s,a,b,c,d)
+#else
 extern void init_ef_smoke(void*,unsigned short,unsigned short,unsigned short,unsigned short,float);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void init_ef_sibuki(void*,float,unsigned short,unsigned short,unsigned short,unsigned short);   /* as defined: the scale first */
+#define init_ef_sibuki(p,a,b,c,d,s) (init_ef_sibuki)(p,s,a,b,c,d)
+#else
 extern void init_ef_sibuki(void*,unsigned short,unsigned short,unsigned short,unsigned short,float);
+#endif
 extern void KCNT_SetCombo(void);
 extern void KPutsSeatColor(int,int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

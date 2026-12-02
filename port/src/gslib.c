@@ -82,7 +82,8 @@ int sceGsExecLoadImage(const unsigned int *lp, const void *src)
     if (dw2_native_on("2d")) {                 /* (the set-up as state words, then the pixels) */
         void r_state_pixels(const unsigned int *qw, unsigned int n);
         r_record_begin();
-        if (dw2_render_gif(lp, 5)) {
+        int dw2_render_gif_now(const void *data, unsigned int qwc);
+        if (dw2_render_gif_now(lp, 5)) {     /* (read now: the caller's set-up may be gone when the stream plays it) */
             r_state_pixels((const unsigned int *)src, lp[20] & 0x7fff);
             D2_QWC = 1;
             D2_MADR = dw2_dma_place(dw2_render_piece());

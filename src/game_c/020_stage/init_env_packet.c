@@ -62,4 +62,10 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
     else if (mode == 3)
         packet->tail.w[0] = 0x14000448;
     packet->tail.w[1] = 0x17000000;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the set-up read without the VIF (port/src/native_stage.c) */
+        extern void dw2_native_env(void *);
+        dw2_native_env(packet);
+    }
+#endif
 }

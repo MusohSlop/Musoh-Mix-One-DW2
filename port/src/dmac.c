@@ -432,3 +432,33 @@ void sceDmaSend(void *chan, void *tag)
     /* chain mode and STR; TTE and TIE stay as the caller set them (VIF chains carry codes in their tags) */
     DW2_REG32(b + CHCR) = (DW2_REG32(b + CHCR) & 0xffff00c0u) | 0x105u;
 }
+
+/* After the vertical-blank handlers (platform.c): the frame main_callback has just sent is let end before the
+   game's thread goes back to building the next one. On the PS2 a frame's transfer always ended early in the next
+   frame, before the game came back to the buffers it reads (the unit slots, the text printer's letters, the effect
+   packets, the 2D buffers: one copy each, written again every frame). Here the DMA thread can run late on a busy
+   machine, and then read what the game is half-way through writing again: garbage formats and coordinates reached
+   the GS (more than 4096 textures in a tick, the Japanese stage select and a European battle, 2026-12-01). The wait
+   ends after a second at most, and says so, so that a transfer that waits on something else cannot hold the game. */
+void dw2_dma_settle(void)
+{
+    static const unsigned int chans[2] = { 0x10009000u, 0x1000a000u };   /* VIF1, GIF */
+    long long until = dw2_now_us() + 1000000;
+    struct dw2_timespec nap = { 0, 20000 };
+    unsigned int spins = 0;
+    int k;
+    for (k = 0; k < 2; k++)
+        while (DW2_REG32(chans[k] + CHCR) & 0x100u) {
+            if (++spins < SPINS) {
+                __asm__ volatile("pause");
+                continue;
+            }
+            if (dw2_now_us() > until) {
+                static unsigned int told;
+                if (told++ < 20)
+                    dw2_log("dma: ", "a frame's transfer did not end within a second of its vertical blank");
+                return;
+            }
+            nap_grown(&nap, spins - SPINS);
+        }
+}

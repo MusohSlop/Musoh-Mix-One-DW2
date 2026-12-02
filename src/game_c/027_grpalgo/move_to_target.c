@@ -17,7 +17,12 @@ typedef struct Group {
 extern int get_direction(float *direction, float *from, float *to);
 extern int fptosi(float value);
 extern int check_field_cant_move(Group *group, u8 *cell, int a, int b, u8 speed);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void change_map_info_group(u8 *from, u8 *to, int kind, signed char side);   /* as defined */
+#define change_map_info_group(f, t, k, s) (change_map_info_group)(f, t, (u8)(k), s)   /* the caller passes a byte */
+#else
 extern void change_map_info_group(u8 *from, u8 *to, u8 kind, signed char side);
+#endif
 
 int move_to_target(Group *group, u8 speed)
 {

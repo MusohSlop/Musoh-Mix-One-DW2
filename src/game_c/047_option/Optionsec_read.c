@@ -6,7 +6,11 @@ extern unsigned int gGameModeSet;
 extern void msSetBgmFading(int, int);
 extern void KPutsSeatClearFast(void);
 extern void KPutsClear(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *sec_read(int, int);   /* as defined */
+#else
 extern int sec_read(unsigned char *);
+#endif
 extern unsigned char *iyncp;
 
 int iGetBgmVolume(void) { return g_iBgmVolume; }
@@ -34,7 +38,11 @@ void end_situation(void)
 }
 int Optionsec_read(unsigned char *p)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    return (int)sec_read((int)(p + OC_SECTOR), 0);   /* PC: as the port passed it: the address as the sector, no count (the EE left $a1 as it was) */
+#else
     return sec_read(p + OC_SECTOR);
+#endif
 }
 
 extern void msSeOnMenu(int, int);

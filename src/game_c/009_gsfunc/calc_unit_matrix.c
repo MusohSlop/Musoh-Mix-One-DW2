@@ -106,7 +106,12 @@ extern unsigned char field_wall_data[33][33];
 extern CuChara gCharaParam[];
 extern int fptosi(float);
 extern void run_motion(CuMotion *, CuUnit *), get_lw(CuCoord *), check_chara_coregion(void), calc_lwm(CuUnit *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int CollisionDetectLine(float *, float *, float *, float *, int);
+extern unsigned short get_stage_cell_flag(float *);   /* as defined */
+#else
 extern int CollisionDetectLine(float *, float *, float *, float *, int), get_stage_cell_flag(float *);
+#endif
 extern float get_height2(float *, float *, float *, int);
 extern void EINF_SetBan(float *, int), set_motion(float, int, CuMotion *), set_next_motion(int, CuMotion *, float);
 

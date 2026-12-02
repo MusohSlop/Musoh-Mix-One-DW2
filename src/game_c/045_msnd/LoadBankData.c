@@ -71,6 +71,17 @@ static int LoadBankData(unsigned int bank,unsigned int mode)
    header_sector=msFaHdFile[stageNo].sector;header_size=msFaHdFile[stageNo].size;break;
   default:return 0;
  }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ {  /* PC: the bank by a handle (port/src/audio.c), not into IOP and SPU memory at bankData's addresses */
+  extern int dw2_snd_bank_load(int,unsigned int,unsigned int,unsigned int,unsigned int,unsigned int);
+  extern void dw2_snd_bank_bind(int,int,int,int);
+  int handle=dw2_snd_bank_load(bank,g_seLocation,header_sector,HEADER_SECTORS(header_size),body_sector,body_size);
+  if(handle<=0)return -1;
+  if(mode<2)dw2_snd_bank_bind(bank,handle,menuPortDef[bank][0],menuPortDef[bank][1]);
+  else for(i=0;i<bankData[bank].count;i++){channel=bankData[bank].first+i;dw2_snd_bank_bind(channel,handle,portDef[channel][0],portDef[channel][1]);}
+  return 0;
+ }
+#else
  if(kesSndLoadToMem(1,0,g_seLocation,header_sector,bankData[bank].header,HEADER_SECTORS(header_size))<0)return -1;
  if(kesSndLoadVoice(1,0,g_seLocation,body_sector,bankData[bank].body,body_size)<0)return -1;
  if(mode<2) {
@@ -82,5 +93,6 @@ static int LoadBankData(unsigned int bank,unsigned int mode)
    if(kesSndHSynLoad(1,channel,bankData[bank].body,bankData[bank].header,0,portDef[channel][0],portDef[channel][1])<0)return -1;
   }
  }
+#endif
  return 0;
 }

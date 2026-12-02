@@ -117,14 +117,29 @@ void Setsheet_objST(Sheet *sheet);
 
 void draw_sheet(Sheet *sheet, int index);
 void draw_sheet2D(Sheet *sheet, int index);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 void set_sheet_obj(Sheet *sheet, const Vector *position, float width, float height, u64 texture, u16 alpha);
+#endif
 void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
 void set_thunder(Sheet *sheet);
 void set_kiri_loop(Sheet *sheet);
 void set_rambuPIKA(Sheet *sheet);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void rambu_poli(float *position, int type);   /* as defined */
+#define rambu_poli(p, t) (rambu_poli)(p, (unsigned short)(t))   /* the callers pass a halfword */
+#else
 void rambu_poli(float *position, u16 type);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void init_rambuWA(float *position, float *rotation, int type);   /* as defined */
+#define init_rambuWA(p, r, t) (init_rambuWA)(p, r, (unsigned short)(t))
+#else
 void init_rambuWA(float *position, float *rotation, u16 type);
+#endif
 float get_height2(float *position, float *rotation, int a, int b);
 
 typedef struct RambuEffect {

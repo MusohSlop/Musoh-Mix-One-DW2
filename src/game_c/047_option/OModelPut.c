@@ -6,7 +6,11 @@ extern struct {
 } Mc2Data;
 extern int sceMcSync(int,int *,int *);
 extern int Mc2GetMcType(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void OptionPlayStart(int);   /* as defined */
+#else
 extern void OptionPlayStart(void);
+#endif
 extern void OptionEnd(void);
 extern void OptionInit(int);
 extern int StartOpening(int,int);
@@ -21,9 +25,17 @@ typedef struct { int unknown; int amount; void (*apply)(int,void *); } ItemData;
 extern ItemData gItemData[24];
 extern void IMES_SetInfo(int,void *);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void OptionPlayLoop(int frame)   /* PC: the frame its caller passes, which OptionPlayStart reads (the EE left it in $a0) */
+#else
 void OptionPlayLoop(void)
+#endif
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    OptionPlayStart(frame);
+#else
     OptionPlayStart();
+#endif
     OptionEnd();
     do {
         if (StartOpening(0,7)) break;

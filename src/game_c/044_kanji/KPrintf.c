@@ -15,7 +15,11 @@
 #define va_end(ap) __builtin_va_end(ap)
 #endif
 extern int KPutsStrLen(const unsigned char *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern unsigned char ToUpper(unsigned char);   /* as defined */
+#else
 extern int ToUpper(unsigned char);
+#endif
 extern int _luspr(unsigned char **,long long);
 extern int _xuspr(unsigned char **,unsigned long long);
 #if DW2_REGION >= DW2_REGION_US

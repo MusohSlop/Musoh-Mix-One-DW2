@@ -6,7 +6,12 @@ extern int gGameMode;
 extern unsigned char maindata[];
 extern float WinPoseRotY[],gZeroVector[4];
 extern void *memalign(unsigned,unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void FlushCache(int),SetCameraPos(float*),SetCameraInt(float*),SetView(void),make_stage_clip_matrix(void),set_light_vector(int,float*),set_light_color(int,float*),SetAmbient(float*),SetLocalLight(float*,float*,int,float),SetLight(void),SetFogOff(void),init_motion_table(Frame*,int),set_motion(float,int,Frame*),GetOriginalWeaponID(int,int*,int*),SetDispModelWeapon(Unit*,int,int);
+#define set_motion(m,w,f) (set_motion)(f,m,w)   /* PC: as defined, the float first */
+#else
 extern void FlushCache(int),SetCameraPos(float*),SetCameraInt(float*),SetView(void),make_stage_clip_matrix(void),set_light_vector(int,float*),set_light_color(int,float*),SetAmbient(float*),SetLocalLight(float*,float*,int,float),SetLight(void),SetFogOff(void),init_motion_table(Frame*,int),set_motion(int,Frame*,float),GetOriginalWeaponID(int,int*,int*),SetDispModelWeapon(Unit*,int,int);
+#endif
 void stgclear_model_init(float *camera,float *target,float *direction,float *position) {
  int mode,weapon1,weapon2;
  Frame *frame;

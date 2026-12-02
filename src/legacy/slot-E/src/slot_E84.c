@@ -1,6 +1,11 @@
 typedef struct { unsigned short code;short value; } Event;
 extern void g_InitStgEfctWind(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void start_fire_gobject(int);   /* as defined */
+#define start_fire_gobject(a) (start_fire_gobject)((short)(a))   /* the caller passes a halfword */
+#else
 extern void start_fire_gobject(short);
+#endif
 extern void g_InitStgEfctFire(void);
 extern void g_StopStgEfctWind(void);
 void _SetCancelEventSpecial(Event *event) {
