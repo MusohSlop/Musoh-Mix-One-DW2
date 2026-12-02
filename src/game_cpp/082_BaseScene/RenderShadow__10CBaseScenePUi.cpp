@@ -1,5 +1,8 @@
 /* CBaseScene::RenderShadow(unsigned int *) (0x2c81d8). Written from the asm (wave6/big2c). */
 typedef unsigned int U;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 extern "C" {
 void Unit__7CVector(void *);
 float sqrtf(float);
@@ -56,6 +59,13 @@ extern "C" U *RenderShadow__10CBaseScenePUi(void *self, U *p)
     color.y = _13CSceneManager$m_pLightManager->color[2].y;
     color.z = _13CSceneManager$m_pLightManager->color[2].z;
     unsigned char alpha = (unsigned int)(color.Length() * ALPHA_RSQRT3);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on()) {              /* PC: the engine, the alpha (qw 15, S-8) and the MSCAL 0 as scene jobs */
+        p = dw2_scene_engine(p, DW2_SHADOW_ENGINE, 0);
+        p = dw2_scene_word(p, 15, (unsigned int)(int)(signed char)(alpha >> 1));
+        p = dw2_scene_start(p, 0);
+    } else {
+#endif
     p = Engine(p, ShadowEngine);
     *p++ = 0x10000000;
     *p++ = 0x6201000f;
@@ -66,6 +76,9 @@ extern "C" U *RenderShadow__10CBaseScenePUi(void *self, U *p)
     p = End(p);
     *p++ = 0x14000000;
     *p++ = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    }
+#endif
     p = SetupShadow__2PUPUi(p);
     for (int i = 0; i < _10CBaseScene$m_leaderArray.count; i++) {
         CShadowObj *o = _10CBaseScene$m_leaderArray.data[i];

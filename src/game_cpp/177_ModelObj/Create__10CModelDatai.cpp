@@ -1,5 +1,8 @@
 /* ModelObj.cpp: allocate skeleton state and relocate the model's primitive records. */
 #include "177_ModelObj.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 extern "C" void Trace__FPCce(const char *, ...);
 static const char traceNewline[] __attribute__((section(".trace_newline")))="\n";
 
@@ -46,6 +49,9 @@ bool CModelData::Create(int textureBase)
         prim->texture+=textureBase;
         prim->packet=(unsigned int *)((char *)header+(unsigned int)prim->packet*16);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    dw2_scene_load(prims, header->prim_count);   /* PC: each batch decoded once, for the natives */
+#endif
     useFog=(prims->packet[2]>>20)&1;
     Trace__FPCce(traceNewline);
     Trace__FPCce("--- Primitive Info ---\n");

@@ -1,4 +1,7 @@
 #include "168_SceneManager.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 extern "C" void *memcpy(void *, const void *, unsigned);
 
 static inline u32 *AddLightChunk(CLightManager *light, u32 *packet)
@@ -25,6 +28,18 @@ static inline void ResetTextures(CTextureManager *textures)
 u32 *CSceneManager::RenderSceneSetup(u32 *packet)
 {
     sceDmaChan *vif;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on()) {
+        /* PC: the camera and lights as the scenes' set-up, in place of their upload to VU qw 0-14 */
+        u32 *start = packet;
+        packet = m_pCamera->AddChunk(packet + 4);
+        AddLightChunk(m_pLightManager, packet);
+        vif = sceDmaGetChan(1);
+        vif->chcr.TTE = 1;
+        ResetTextures(m_pTexManager);
+        return dw2_scene_setup(start, start + 4);
+    }
+#endif
 
     packet[0] = 0x1000000f;
     packet[1] = 0;

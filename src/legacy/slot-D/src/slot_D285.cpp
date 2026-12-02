@@ -1,4 +1,7 @@
 typedef unsigned int U;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"  /* PC: the scenes' engines as scene jobs */
+#endif
 struct Obj253{char pad0[86];unsigned char visible;char pad1[5];virtual ~Obj253();virtual void Update();virtual U*Render(U*,void*);virtual U*RenderAlpha(U*,void*);};
 struct Array253{Obj253*data[4096];int count;int pad[2];};
 struct Light253{char pad[160];int type;};
@@ -30,8 +33,14 @@ extern "C" U*RenderScene__8CScene09PUi(Scene256*s,U*p){
  p=RenderStage__2SRPUi(p);
  p=AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc(_10CBaseScene$m_pEffect2D,p,_13CSceneManager$m_pTexManager,1);
  p=RenderShadow__10CBaseScenePUi(s,p);p=RenderObject__2SRPUi(p);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(dw2_scene_on())p=dw2_scene_engine(p,_13CSceneManager$m_pLightManager->type==0?DW2_PARALLEL_ENGINE:DW2_POINT_ENGINE,1);else{
+#endif
  if(_13CSceneManager$m_pLightManager->type==0)p=Engine253(p,ParallelEngine);else p=Engine253(p,PointEngine);
  *p++=0;*p++=0;p=End253(p);*p++=0x14000000;*p++=0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ }
+#endif
  p=_10CBaseScene$m_clothArray[0]->RenderAlpha(p,_13CSceneManager$m_pTexManager);
  p=SetFrameBuffGSReg__9CEffect2DPUi(_10CBaseScene$m_pEffect2D,p);
  p=AddNormalSpr__9CEffect2DPUiPUci(_10CBaseScene$m_pEffect2D,p,_vFadeColor,0);

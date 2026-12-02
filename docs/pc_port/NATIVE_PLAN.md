@@ -82,7 +82,7 @@ Lanes (2026-12-02, morning):
 - **native-stage**: done, merged (7d6f3111, below); its files are main's again.
 - **native-vu1**: done, merged (3cc9422c): the arrows and battle particles off VU1 and the VIF; the frame parity word
   (`DW2_FRAME_PARITY`) in 112 game files. Not done: the opening's C++ scenes (now lane native-scenes).
-- **native-scenes**: running: the opening's C++ scenes off VU1 and the VIF (native-vu1's proposal).
+- **native-scenes**: handed back (branch `native-scenes`, below): the opening's C++ scenes off VU1 and the VIF.
 - **native-textures**: handed back (branch `native-textures`, below): every texture and palette from the loaders'
   table, the GS model's memory only for target pictures.
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
@@ -113,6 +113,34 @@ of one setting at different times do not; proposal in docs/pc_port/native/lanes/
 `tst_*` hooks (the store of uploads is gone), and once the target pictures move (`r_copy_scene_to_texture`) the
 palette buffer (`load_clut`, `gs.clut`, `clut_hash`), `tex_fetch_raw` and `tex_content`. Notes:
 docs/pc_port/native/textures.md.
+
+**native-scenes (2026-12-02): the attract opening's C++ scenes off VU1 and the VIF; no VU1 program starts anywhere.**
+The opening's builders (RenderSceneSetup, SR::RenderStage/RenderObject/RenderFloor, CS::AddChunkFixObj and
+RenderTriangleScissor, the AddChunk and shadow packets of CModelObj, CLightModelObj, CBaseModelObj, CClothObj and
+CFixModelObj(2), CPlaneObj2, the scenes' RenderScene (CBaseScene, CSceneManager, 06, 07, 09), RenderShadow,
+CEffect3D's MSCAL 0x400, g_MakeParticle(Data)PacketCNT, CBaseScene::Create's ParticleVu1 upload, CModelData::Create;
+26 game units and two headers, PC guard; all five releases link these same units) hand their data to
+`native_stage.c` as scene jobs (`port/include/dw2_native.h`), two VIF MARKs a job in a cnt tag's upper words, consecutive calls joined into one job;
+prim packets are decoded once at `CModelData::Create`. NoLightEngine, FixEngine, ShadowEngine, ParallelEngine,
+PointEngine and ParticleVu1 run at the MARK on their own memory (laid out where they read it, the VIF's double buffer
+kept) and register file: no VU register or memory is read or written for them, no engine or ParticleVu1 upload, no
+UNPACK, MSCAL or MSCNT reaches the VIF in the opening (census and chain dump). `bridge_out` and the VIF-started
+set-ups are gone; `rd()` keeps reading a lane no set-up has set from VU1's register file, which only the game's VU0
+code writes now (the models' fog in the title and character select: vf30.z = 255, 5,373 reads a Free Mode run).
+The opening now repeats under DW2_LOCKSTEP (PC guard, lockstep only: StartOpening seeds rand with the clock read as
+0, RunOpening takes no step without its picture; it had followed the time of day and the machine's speed). Against
+main 1a110d69 with the same two fixes (the opening, lockstep, PAD=/dev/null): 43 of 43 tick frames identical,
+every tick equal (12,931), and `DW2_SCENEHASH` (per-program-run input and output hashes, patched into the base
+too): all 555,576 distinct program inputs of the base seen with the same output. Free Mode against main's
+baseline 1a110d69: every tick equal (11,938) and 30 of 30 frames identical. The opening in real time with movies: ended, no crash, no NOT DRAWN. verify5: 26
+wave units and 11 legacy units (13 functions) match in five releases. Decided (agent), in the lane's log: own memory and
+registers for the scenes' programs, prim packets decoded at load with the data read at the MARK, two MARKs a job,
+the "models" family for all of the scenes, no static data in a game unit's PC branch. Main's functions with no caller
+left: in vu.c `dw2_vu1_vf_set`, `_vi_get`, `_vi_set`, `_clip_set`, `_acc_set`, `_pc`, `_pc_set`, `_top`, `_kick`,
+`_micro_gen`, `_micro_is`, `_program_is`, `_mem_get`, `_mem_set` (still called: `dw2_vu1_vf_get`, `_i`, `_clip` by
+rd(); `_reg_word` by the VU0 code); `dw2_native_setup` is the census only and returns 0, `dw2_native_program_done`
+is empty, `dw2_stage_check`/`dw2_stage_checking` are a stub for gs.c: their hooks in vu.c and gs.c can go, and
+`dw2_native_stage_code`/`dw2_native_model_code` are empty (their calls in stage_mpg_send and InitVU can go).
 
 **native-vu1 (2026-12-02): the arrows, the battle particles and the frame parity word; the C++ scenes left.**
 DrawArrow and particle_matrix_send/send_myself_vu1 (PC guard) hand their data to `native_stage.c` as jobs announced

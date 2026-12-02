@@ -22,6 +22,22 @@ extern "C" U *RenderObject__2SRPUi(U *p)
     default: return p;
     }
     p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor.r, g_fogColor.g, g_fogColor.b);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on()) {
+        /* PC: the same chain as scene jobs (dw2_native.h); the GS register writes stay in the packet */
+        p = dw2_scene_engine(p, DW2_FIX_ENGINE, 0);
+        p = dw2_scene_depth(p, _13CSceneManager$m_pCamera->m_near, _13CSceneManager$m_pCamera->m_far);
+        for (int i = start; i < n; i++) {
+            CFixModelObj *obj = arr[i];
+            SR_MODEL_PC(p, obj)
+            p = DisableAlphaBlend__2PUPUi(p);
+            p = obj->Render(p, _13CSceneManager$m_pTexManager);
+            p = EnableAlphaBlend__2PUPUi(p);
+            p = obj->RenderAlpha(p, _13CSceneManager$m_pTexManager);
+        }
+        return p;
+    }
+#endif
     p = Engine(p, FixEngine, 0x50000001);
     ffar = _13CSceneManager$m_pCamera->m_far;
     fnear = _13CSceneManager$m_pCamera->m_near;

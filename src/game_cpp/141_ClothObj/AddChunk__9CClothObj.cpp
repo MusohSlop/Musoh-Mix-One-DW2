@@ -52,6 +52,10 @@ public:
     unsigned int *AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim, 4096> &prims, CTextureManager *manager);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
+
 static inline void Put1(unsigned int *&p, unsigned int a) { *p = a; p++; }
 static inline void Put2(unsigned int *&p, unsigned int a, unsigned int b) { p[0] = a; p[1] = b; p += 2; }
 
@@ -67,6 +71,27 @@ unsigned int *CClothObj::AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim
     } else {
         GetLocalToWorldMatrix(matrix);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on()) {
+        /* PC: the matrix (copied, as it was into the packet), the cloth's texture coordinates and colours and this
+           frame's vertices as scene jobs (port/include/dw2_native.h) */
+        for (it = prims.Begin(); it != prims.End(); it++) {
+            CClothPrim *prim = *it;
+            if (prim->tex->texture != texture) {
+                texture = prim->tex->texture;
+                packet = manager->AddChunk(packet, texture, 0);
+            }
+            if (count < 2) {
+                packet = dw2_scene_mode(packet, 0);
+                packet = dw2_scene_matrix(packet, 274, &matrix, 4, 1);
+            }
+            count++;
+            packet = dw2_scene_batch(packet, prim->tex->addr, prim->tex->size);
+            packet = dw2_scene_batch(packet, prim->buf[prim->index], prim->qwc);
+        }
+        return packet;
+    }
+#endif
     for (it = prims.Begin(); it != prims.End(); it++) {
         CClothPrim *prim = *it;
         if (prim->tex->texture != texture) {

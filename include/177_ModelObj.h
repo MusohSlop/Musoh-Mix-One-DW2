@@ -224,4 +224,19 @@ public:
     unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+/* PC, the scenes drawn natively: a batch's state as scene jobs, in place of its uploads to the double buffer: the
+   vertex mode (TOP + 273: 1 skinned), the node's matrices at TOP + 274 (n quadwords) and, skinned, the world
+   matrix at TOP + 282, all read when the stream gets there, as the DMA read them */
+static inline unsigned int *PcBatchState(unsigned int *p, int skinned, const void *node, unsigned int n, const void *world)
+{
+    p = dw2_scene_mode(p, skinned);
+    p = dw2_scene_matrix(p, 274, node, n, 0);
+    if (world)
+        p = dw2_scene_matrix(p, 282, world, 4, 0);
+    return p;
+}
+#endif
+
 #endif

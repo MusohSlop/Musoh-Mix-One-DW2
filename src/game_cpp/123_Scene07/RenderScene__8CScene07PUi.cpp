@@ -1,5 +1,8 @@
 /* Scene07.cpp: CScene07::RenderScene. Render loop as in the exact CScene06::RenderScene (slot-D D255). */
 typedef unsigned int U;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 struct Obj207r {
     char pad0[86];
     unsigned char visible;
@@ -41,6 +44,11 @@ extern "C" U *RenderScene__8CScene07PUi(Scene207r *s, U *p)
     p = AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc(_10CBaseScene$m_pEffect2D, p, _13CSceneManager$m_pTexManager, 1);
     p = RenderShadow__10CBaseScenePUi(s, p);
     p = RenderObject__2SRPUi(p);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on())                /* PC: the engine as a scene job */
+        p = dw2_scene_engine(p, _13CSceneManager$m_pLightManager->type == 0 ? DW2_PARALLEL_ENGINE : DW2_POINT_ENGINE, 1);
+    else {
+#endif
     if (_13CSceneManager$m_pLightManager->type == 0)
         p = Engine207(p, ParallelEngine);
     else
@@ -50,6 +58,9 @@ extern "C" U *RenderScene__8CScene07PUi(Scene207r *s, U *p)
     p = End207(p);
     *p++ = 0x14000000;
     *p++ = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    }
+#endif
     p = DisableAlphaBlend__2PUPUi(p);
     for (int i = 0; i < _10CBaseScene$m_horseArray.count; i++) {
         Obj207r *o = _10CBaseScene$m_horseArray.data[i];
