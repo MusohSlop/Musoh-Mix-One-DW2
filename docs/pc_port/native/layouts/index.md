@@ -151,3 +151,56 @@ guest only, `/tmp/native-layouts/peek1.txt`; game memory, not committed). What i
 Not spot-checked (only read off the code): the briefing, menus and opening layouts (their packets' raw offsets all
 land on fields whose meaning the code itself states: an RGBAQ written with a colour, an XYZ2 with a position), and
 the slot meanings of the HUD builders other than the player gauge.
+
+## How a builder records under the PC guard (Step 6, lane native-libs)
+
+On the PS2 a 2D builder writes a packet for the drawing chip (a VIF quadword, a GIF tag, register writes) and
+hands it to the frame with `sceVif1PkRef`; until Step 6 the port's 2D reader (render.c's `direct_scan`/`gif_scan`)
+read that packet into renderer draws when the frame was played. Under the PC guard the builder now says the same
+things as calls of `port/include/dw2_draw2d.h` (implemented in `port/src/draw2d.c` on `dw2_render.h`'s calls), in
+the order its packet held them, and no packet is handed on or read:
+
+```c
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2_open(buffer, qwc);            /* r_record_begin + r_object(buffer, qwc): the draws are named by the buffer,
+                                        as the reference named them (the widescreen HUD finds its corner by it) */
+    d2_tag(0, 0);                    /* a GIF tag's group begins (d2_tag(1, prim) for a tag with PRE) */
+    d2_ad(reg, value);               /* an A+D write; d2_ads(pairs, n) for an array of (value, address) pairs */
+    d2_tag_end();                    /* the group ends: its draw is made */
+    d2_tag(0, 0);
+    d2_word(0, prim);                /* a register-list word by its register number: PRIM, RGBAQ (with Q), ST, */
+    d2_word(1, rgbaq);               /* UV, XYZ2/XYZF2 (a vertex), TEX0, CLAMP ... (packed quadwords: d2_rgba_packed, */
+    d2_word(5, xyz);                 /* d2_st, d2_xyz_packed) */
+    d2_tag_end();
+    d2_close(pk);                    /* r_record_mark(pk): plays where the reference would have been */
+#else
+    sceVif1PkRef(pk, buffer, qwc, 0, 0, 0);
+#endif
+```
+
+- **What is read.** The values the builder computed (its struct's state words, colours, UVs, positions), by field.
+  The register numbers come from the builder's code (or from the game's own (value, address) arrays, the format
+  its drawing-state data has); the GIF tags' register lists are written out as the calls' order. The VIF codes and
+  GIF tags themselves are never read. The packet's other words are still written (the PS2 branch shares the code,
+  and the check below compares against them); guarding those writes out is a clean-up after the check is done.
+- **Exactly the reader's draws.** The calls make the same `r_draw`/`r_state_word` stream the reader made: a draw
+  ends at each `d2_tag`, `d2_tag_end`, `d2_ad` and PRIM, a field of the material not given stays as before, a tag
+  sets Q to 1, an A+D word that is no part of a material goes on as a state word. So a builder's conversion is
+  pixel-identical by construction when its calls follow its packet word for word.
+- **One recording per reference.** Each `sceVif1PkRef` the PS2 makes becomes one `d2_open`/`d2_close` (one
+  `r_object` each); consecutive recordings share one mark in the frame (render.c).
+- **Shared shapes.** `include/dw2_setprim_rec.h`: `069_setprim`'s packets (`d2s_sprite`, `d2s_tile`, `d2s_gour`,
+  `d2s_gourtex`, `d2s_gourtex_strip`, and `d2s_env` for the seven-word environment), from the packet's start; it
+  needs no game header, so units that declare `gScreenX` their own way can use it.
+- **Recorded when built, not when played.** The reader read a packet when the frame was played (after the game's
+  frame); a recording keeps the values of the moment the builder records. The two differ only for a buffer written
+  again between its reference and the frame's send: `DW2_D2CHECK=1` finds those (below).
+- **The check (`DW2_D2CHECK=1`, while the builders are rewritten).** At every `d2_close` the builder's own packet
+  (the `d2_open` buffer) is read as the reader read it and the two call streams are compared (a hash of every draw
+  and state word); a difference is logged once per buffer ("d2 check: ..."), and the log counts the comparisons.
+  As main_callback sends a frame, every buffer recorded since the last send is read again and compared with what it
+  held when recorded. A family is done when its Free Mode and soak runs log no difference and the A/B against the
+  baseline is 30 of 30 frames and every tick equal.
+- **Files.** The PC branch is `#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1`; a unit that needs the header
+  includes `dw2_draw2d.h` (or `dw2_setprim_rec.h`) under the same guard; verify5 on every edited unit (it takes
+  seconds). Units with CRLF line ends stay CRLF.
