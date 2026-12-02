@@ -57,3 +57,5 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
 (`flock /tmp/dw2-vm.lock`); lane outputs stay under `/tmp/<lane>`.
 - 2026-12-02: for the run of lane native-stage, `port/src/native_stage.c`, `port/src/native_model.c` and the stage and
   model game units of its brief belong to that lane, not to main; main keeps the other files listed above.
+- 2026-12-02: lane native-stage has handed back (merged at 7d6f3111); `port/src/native_stage.c`, `native_model.c` and
+  those game units are main's again.

@@ -2376,39 +2376,7 @@ static void vu_census(u32 start)
     }
 }
 
-/* (port/src/native_stage.c, while some stage programs still run here: a program start's effect on the VIF's
-   double buffer without the program, as if an MSCNT had run) */
-void dw2_vif1_flip_tops(void)
-{
-    vif *x = &VIF[1];
-    vu1_top = x->tops;
-    x->tops = x->base + (x->dbf ? x->offset : 0);
-    x->dbf ^= 1;
-}
-
-/* (port/src/native_stage.c) a program start as the VIF's MSCAL (cont 0, START in double words / 8) or MSCNT (cont 1)
-   makes it: the double buffer turns, then the set-up done in C or the program; no VIF code is read. And whether an
-   UNPACK of whole quadwords would put them one after another (no write cycle skipping or filling, no addition) */
-static void run_program(vif *x, u32 start, int cont);
-void dw2_vif1_program(unsigned int start, int cont)
-{
-    run_program(&VIF[1], start, cont);
-}
-int dw2_vif1_unpack_plain(void)
-{
-    vif *x = &VIF[1];
-    u32 cl = x->cycle & 0xff, wl = (x->cycle >> 8) & 0xff;
-    return x->mode == 0 && cl == wl && cl;
-}
-
-/* (port/src/native_stage.c) TOPS after k more program starts; VU1 data memory by quadword, read and written */
-unsigned int dw2_vif1_tops_at(int k)
-{
-    vif *x = &VIF[1];
-    if (k <= 0)
-        return x->tops;
-    return x->base + ((x->dbf ^ ((k - 1) & 1)) ? x->offset : 0);
-}
+/* (port/src/native_stage.c, native_model.c) VU1 data memory by quadword, read and written */
 void dw2_vu1_mem_get(unsigned int qw, unsigned int n, unsigned int *out)
 {
     unsigned int k;
