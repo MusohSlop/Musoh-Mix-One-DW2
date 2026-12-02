@@ -7,6 +7,9 @@
 #define FR(n) (n)
 #endif
 #include "078_timedisp.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 
 typedef struct TDspSpr {
     unsigned char pad0[0x20];
@@ -88,5 +91,14 @@ void TDSP_DrawNum(void)
         for (i = 0; i < 8; i++)
             ((TDspSpr *)&pkt->spr[i])->rgbaq = 0x1802010ffULL;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the clock as the renderer's draws: eight sprites */
+        d2_open(pkt, 0x69);
+        for (i = 0; i < 8; i++)
+            d2s_sprite(&pkt->spr[i]);
+        d2_close(gVif1Packet + DW2_FRAME_PARITY * 32);
+    }
+#else
     sceVif1PkRef(gVif1Packet + DW2_FRAME_PARITY * 32, pkt, 0x69, 0, 0, 0);
+#endif
 }

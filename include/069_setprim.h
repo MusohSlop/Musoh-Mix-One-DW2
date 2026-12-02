@@ -100,4 +100,6 @@ extern volatile int gScreenX, gScreenY, gResV_div;  /* volatile per route B (doc
     ((u_long64)(wms) | ((u_long64)(wmt) << 2) | ((u_long64)(minu) << 4) | ((u_long64)(maxu) << 14) | \
      ((u_long64)(minv) << 24) | ((u_long64)(maxv) << 34))
 
+#include "dw2_setprim_rec.h"   /* (PC: these packets as the renderer's draws) */
+
 #endif

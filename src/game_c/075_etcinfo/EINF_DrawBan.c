@@ -1,5 +1,8 @@
 #include "ee_macros.h"
 #include "075_etcinfo.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 
 static __inline__ float project_fog_vertex(int *screen, float world[4][4], float *position, float zero)
 {
@@ -110,5 +113,14 @@ void EINF_DrawBan(void)
     sprite->y1 = corner1[1];
     sprite->z1 = screen[2];
     sprite->rgbaq = EINF_GS_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the banner as the renderer's draws: two sprites */
+        d2_open(packet, 27);
+        d2s_sprite(&packet->sprite[0]);
+        d2s_sprite(&packet->sprite[1]);
+        d2_close(gVif1Packet[EINF_DBUF_ID]);
+    }
+#else
     sceVif1PkRef(gVif1Packet[EINF_DBUF_ID], packet, 27, 0, 0, 0);
+#endif
 }

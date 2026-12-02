@@ -1,4 +1,7 @@
 #include "frame_parity.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 /* stopmess.c: SMES_DrawMess */
 typedef unsigned long long u64;
 
@@ -76,5 +79,19 @@ void SMES_DrawMess(void)
         d = p->line[i].data;
         SMES_SET_TILE(d, SMES_LineXY[i], SMES_LineWH, SMES_LineCol)
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the message as the renderer's draws: the base tile, two hiding tiles, two text sprites, two lines */
+        d2_open(p, 82);
+        d2s_tile(&p->base);
+        for (i = 0; i < 2; i++)
+            d2s_tile(&p->hide[i]);
+        for (i = 0; i < 2; i++)
+            d2s_sprite(&p->font[i]);
+        for (i = 0; i < 2; i++)
+            d2s_tile(&p->line[i]);
+        d2_close(&gVif1Packet[DW2_FRAME_PARITY]);
+    }
+#else
     sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], p, 82, 0, 0, 0);
+#endif
 }

@@ -188,6 +188,15 @@ void KCNT_DrawCount(void)
             power /= 10;
         }
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the counter as the renderer's draws: its sprites in order */
+        d2_open(packet, sizeof(*packet) / sizeof(u_long128));
+        for (i = 0; i < SPRITE_COUNT; i++)
+            d2s_sprite(&packet->sprite[i]);
+        d2_close(&gVif1Packet[DW2_FRAME_PARITY]);
+    }
+#else
     sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], (u_long128 *)packet,
                  sizeof(*packet) / sizeof(u_long128), 0, 0, 0);
+#endif
 }

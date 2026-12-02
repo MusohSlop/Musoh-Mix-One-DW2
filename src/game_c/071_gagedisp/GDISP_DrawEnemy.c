@@ -1,5 +1,8 @@
 #include "frame_parity.h"
 #include "071_gagedisp.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 
 #define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv) \
     ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | \
@@ -79,5 +82,19 @@ void GDISP_DrawEnemy(void)
     gage = packet->gage;
     level = ((GdEnCorpsMorale % 100) << 6) / 100 + GD_EN_MORALE_X;
     *(unsigned short *)(gage + 0xd0) = *(unsigned short *)(gage + 0xb0) = (gScreenX + level) << 4;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the gauge as the renderer's draws: the sprites, the name's and the corps' letters, the partial pip */
+        d2_open(packet, sizeof(EnemyPacket) / 16);
+        for (i = 0; i < GD_EN_SPRITES; i++)
+            d2s_sprite(&packet->sprites[i]);
+        for (i = 0; i < GD_EN_TEXT / 256; i++)
+            d2s_gourtex(packet->name + i * 256);
+        for (i = 0; i < GD_EN_TEXT / 256; i++)
+            d2s_gourtex(packet->corps + i * 256);
+        d2s_gour(packet->gage);
+        d2_close(gVif1Packet[DW2_FRAME_PARITY]);
+    }
+#else
     sceVif1PkRef(gVif1Packet[DW2_FRAME_PARITY], packet, sizeof(EnemyPacket) / 16, 0, 0, 0);
+#endif
 }

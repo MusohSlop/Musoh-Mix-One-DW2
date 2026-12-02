@@ -182,6 +182,22 @@ void GDISP_DrawPlayer(void)
             s->gs.xyz1.x = (gScreenX + ((unsigned short)t->x + (unsigned short)GdPlTimeLen[i])) << 4;
         }
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the gauge as the renderer's draws: 17 sprites, then the name (US: a quad a letter) */
+        int k;
+        d2_open(p, sizeof(*p) / sizeof(u_long128));
+        for (k = 0; k < 17; k++)
+            d2s_sprite(&p->sprite[k].gs);
+#if DW2_REGION >= DW2_REGION_US
+        for (k = 0; k < 1 + GD_PL_NAME_US / sizeof(GsprmGourTexPacket); k++)  /* (MKNJ_SetCharaName's cells) */
+#else
+        for (k = 0; k < 1; k++)
+#endif
+            d2s_gourtex(&(&p->name)[k]);
+        d2_close(&gVif1Packet[DW2_FRAME_PARITY]);
+    }
+#else
     sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], (u_long128 *)p,
                  sizeof(*p) / sizeof(u_long128), 0, 0, 0);
+#endif
 }

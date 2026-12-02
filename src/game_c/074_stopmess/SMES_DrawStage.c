@@ -1,4 +1,7 @@
 #include "frame_parity.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 /* stopmess.c: SMES_DrawStage */
 typedef unsigned long long u64;
 
@@ -29,5 +32,15 @@ void SMES_DrawStage(void)
         alpha = (phase - 64) * 2;
     }
     *(u64 *)(packet + 352) = GS_SET_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the stage name as the renderer's draws: a tile, then two sprites (SMES_InitStage) */
+        d2_open(packet, 38);
+        d2s_tile((packet + 16));
+        d2s_sprite((packet + 192));
+        d2s_sprite((packet + 192 + 208));
+        d2_close(&gVif1Packet[DW2_FRAME_PARITY]);
+    }
+#else
     sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], packet, 38, 0, 0, 0);
+#endif
 }
