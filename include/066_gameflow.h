@@ -4,7 +4,11 @@
 #include "region.h"
 
 /* Play time is counted in frames: Europe runs at 50 Hz. GAMEFLOW_CSEC gives the hundredths of a second. */
-#if DW2_REGION >= DW2_REGION_EU
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && !DW2_PAL
+/* PC: every release counts 60 ticks a second (DW2_PAL 0: the US timing); a European play time was 6/5 too long */
+#define GAMEFLOW_FPS 60
+#define GAMEFLOW_CSEC(frames) ((frames) % 60 * 100 / 60)
+#elif DW2_REGION >= DW2_REGION_EU
 #define GAMEFLOW_FPS 50
 #define GAMEFLOW_CSEC(frames) ((frames) % 50 * 2)
 #else
