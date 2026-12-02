@@ -379,28 +379,13 @@ static int lockstep_hold(void)
     return 0;
 }
 
-/* A word that points into the game heap is hashed as its offset there: the heap starts at the program's end
-   (ps2mem.c), so a build whose port data is larger or smaller has every heap pointer moved, and the digest would
-   tell two builds of the same simulation apart. (2026-12-01; digests before then hash the bytes as they are.) */
-void dw2_heap_range(unsigned int *lo, unsigned int *hi);
+/* (2026-12-01: hashing heap pointers by their offset made equal values differ between builds, a number in the
+   heap's range not being a pointer; the heap's start is rounded to 64 KB instead, ps2mem.c) */
 static unsigned int fnv(unsigned int h, const void *p, unsigned int n)
 {
     const unsigned char *b = (const unsigned char *)p;
-    static unsigned int lo, hi;
     unsigned int i;
-    if (!hi)
-        dw2_heap_range(&lo, &hi);
-    for (i = 0; i + 4 <= n; i += 4) {
-        unsigned int w;
-        __builtin_memcpy(&w, b + i, 4);
-        if (w >= lo && w < hi)
-            w -= lo;
-        h = (h ^ (w & 0xff)) * 16777619u;
-        h = (h ^ (w >> 8 & 0xff)) * 16777619u;
-        h = (h ^ (w >> 16 & 0xff)) * 16777619u;
-        h = (h ^ (w >> 24)) * 16777619u;
-    }
-    for (; i < n; i++)
+    for (i = 0; i < n; i++)
         h = (h ^ b[i]) * 16777619u;
     return h;
 }
