@@ -743,10 +743,11 @@ int dw2_render_gif(const void *data, unsigned int qwc)
    skips over room reserved for a job go forward too, so the stream met these in the order of their places: a list
    is played in that order (sorted when it is sent), without a DMA tag or VIF code read. Data an entry names is read
    when it is played, as the DMA read it. sceDmaSend of a packet with a list plays the list (dmac.c, run_chain);
-   DW2_LIST=0 walks the chain as before, DW2_LIST=check walks it and compares what it meets with the list. */
-enum { LE_MARK = 1, LE_DIRECT, LE_REF, LE_GIF, LE_PIECE };
+   DW2_LIST=0 walks the chain as before, DW2_LIST=check walks it and compares what it meets with the list (the
+   default: the lists). */
+enum { LE_MARK = 1, LE_DIRECT, LE_REF, LE_GIF, LE_PIECE, LE_REFD, LE_VIFS };   /* LE_REFD: DIRECT data a ref tag at `at` names; LE_VIFS: VIF codes and data after a cnt tag */
 typedef struct lent { u32 at, kind, a, b; } lent;
-typedef struct rlist { u32 base, *const *cur; int gif; lent *e; u32 n, sorted; } rlist;
+typedef struct rlist { u32 base, *const *cur, end; int gif; lent *e; u32 n, sorted; } rlist;   /* cur: the packet's write pointer; 0: a list of fixed room (end) */
 #define LISTS 8
 #define LIST_E (1u << 17)
 static rlist lists[LISTS];
@@ -757,7 +758,7 @@ int r_list_mode(void)                               /* 0 the chain, 1 the lists,
     static int mode = -1;
     if (mode < 0) {
         const char *e = getenv("DW2_LIST");
-        mode = !e ? 0 : e[0] == 'c' ? 2 : e[0] != '0';
+        mode = !e ? 1 : e[0] == 'c' ? 2 : e[0] != '0';
     }
     return mode;
 }
@@ -787,7 +788,7 @@ static rlist *list_at(u32 at)
 {
     int i;
     for (i = 0; i < nlists; i++)
-        if (at >= lists[i].base && at <= (u32)*lists[i].cur + 64)
+        if (at >= lists[i].base && at <= (lists[i].cur ? (u32)*lists[i].cur + 64 : lists[i].end))
             return &lists[i];
     return 0;
 }
@@ -820,6 +821,85 @@ void r_list_ref(const void *at, const void *data, unsigned int qwc) { list_add(a
 void r_list_gif(const void *at, unsigned int n) { list_add(at, LE_GIF, (u32)at, n); }
 /* a recorded 2D piece the GIF packet carries at `at` (the quadword that names it) */
 void r_list_piece(const void *at, unsigned int k) { list_add(at, LE_PIECE, k, 0); }
+
+/* A list the game writes without the libraries (the opening's display lists, RunOpening): `bytes` of room at `base`,
+   begun again (PC guard, before the scene renders into it) */
+void r_list_open_raw(void *base, unsigned int bytes)
+{
+    u32 b = (u32)base;
+    int i;
+    for (i = 0; i < nlists && lists[i].base != b; i++)
+        ;
+    if (i == nlists) {
+        if (nlists == LISTS)
+            return;
+        lists[i].e = dw2_big_alloc(LIST_E * sizeof(lent));
+        lists[i].base = b;
+        nlists++;
+    }
+    lists[i].cur = 0;
+    lists[i].end = b + bytes;
+    lists[i].gif = 0;
+    lists[i].n = 0;
+    lists[i].sorted = 1;
+}
+
+/* A DMA tag a builder has just written into such a list (PC guard, after writing it): what its VIF codes (the tag's
+   upper words) hand on, with the data the tag names: DIRECT n (the n quadwords after a cnt tag, or at a ref tag's
+   address) and MARKs. The tag is the builder's own, read as it writes it; no chain is followed. */
+static int raw_reading;                              /* (r_list_read_raw: MARKs are recorded by their builders) */
+void r_list_tag(const void *tag)
+{
+    const u32 *t = (const u32 *)tag;
+    u32 id = t[0] >> 28 & 7, k;
+    int ref = id == 3 || id == 4;
+    const u32 *data = !ref ? t + 4 : t[1] & 0x80000000u ? (const u32 *)(0x70000000u + (t[1] & 0x3fffu)) :
+                      (const u32 *)(t[1] & 0x01ffffffu);
+    u32 qwc = t[0] & 0xffff;
+    int used = 0;
+    for (k = 2; k < 4; k++) {
+        u32 cmd = t[k] >> 24 & 0x7f;
+        if (cmd == 0x50 || cmd == 0x51) {
+            list_add(t + k, ref ? LE_REFD : LE_DIRECT, (u32)data, (t[k] & 0xffff) ? t[k] & 0xffff : 0x10000);
+            used = 1;
+        }
+        else if (cmd == 0x07 && (t[k] & 0xc000) && !raw_reading)
+            list_add(t + k, LE_MARK, t[k] & 0xffff, 0);
+    }
+    if (!used && qwc)                                /* the data is VIF codes and their data: read when played */
+        list_add(t + 3, ref ? LE_REF : LE_VIFS, (u32)data, qwc);
+}
+
+/* The opening's display lists (RunOpening, CScene00's vertical-blank list, InitGraphics, WriteFrameBufferImmediate):
+   their builders still write the PS2's DMA tags and VIF codes. Where the game sends such a list (PC guard), its
+   records are read into the list in the order they lie: cnt, ref and refs records and the end record, one after
+   the other, with their VIF codes (what r_list_tag reads); the MARKs are the scene jobs', which their builders
+   recorded already (native_stage.c), so they are passed over here. Nothing is followed: a next, call or ret record
+   (which the opening's builders do not write) ends the reading and is logged. Like Step 4's 2D reader, this reads
+   the layout the builders still write; their rewrite to record directly is what is left. */
+void r_list_read_raw(const void *list)
+{
+    const u32 *t = (const u32 *)list;
+    u32 n;
+    raw_reading = 1;
+    for (n = 0; n < 0x8000; n++) {
+        u32 id = t[0] >> 28 & 7, qwc = t[0] & 0xffff;
+        if (id != 1 && id != 3 && id != 4 && id != 7) {
+            static u32 told;
+            if (told++ < 10) {
+                char line[80];
+                snprintf(line, sizeof line, "a record of kind %u at %08x (list %08x): not read further", id, (u32)t, (u32)list);
+                dw2_log("lists: ", line);
+            }
+            break;
+        }
+        r_list_tag(t);
+        if (id == 7)
+            break;
+        t += id == 1 ? 4 * (1 + qwc) : 4;
+    }
+    raw_reading = 0;
+}
 
 /* sceVif1PkAddCode of a MARK, with its entry */
 void r_list_code(void *packet, unsigned int code)
@@ -906,12 +986,20 @@ static int list_events(const rlist *l, ev_fn fn, int marked)
                 ref_events((const u32 *)e->a, e->b, fn);
                 continue;
             }
+            if (e->kind == LE_REFD) {                 /* (the tag's quadwords are the source's size) */
+                fn(EV_SOURCE, e->a & 0x01ffffffu, *(const u32 *)(e->at & ~15u) & 0xffff);
+                marked = 1;
+                fn(EV_DIRECT, e->a, e->b);
+                continue;
+            }
             if (marked) {
                 fn(EV_SOURCE, 0, 0);
                 marked = 0;
             }
         }
-        if (e->kind == LE_MARK)
+        if (e->kind == LE_VIFS)
+            ref_events((const u32 *)e->a, e->b, fn);
+        else         if (e->kind == LE_MARK)
             fn(EV_MARK, e->a, 0);
         else if (e->kind == LE_DIRECT)
             fn(EV_DIRECT, e->a, e->b);
@@ -952,15 +1040,54 @@ static void chk_put(u32 kind, u32 a, u32 b)
         chk_n++;
     }
 }
+/* (check mode) who reserved which room of a packet: a ring of the last 65536 */
+static struct rsv_ { u32 from, to, caller; } *rsv;
+static u32 rsv_n;
+void r_list_reserved(const void *at, unsigned int words, unsigned int caller)
+{
+    u32 k;
+    if (!rsv)
+        rsv = dw2_big_alloc(65536 * sizeof *rsv);
+    k = rsv_n++ & 65535;
+    rsv[k].from = (u32)at; rsv[k].to = (u32)at + words * 4; rsv[k].caller = caller;
+}
+static u32 rsv_caller(u32 a)
+{
+    u32 i;
+    if (!rsv)
+        return 0;
+    for (i = 0; i < 65536; i++) {
+        u32 k = (rsv_n - 1 - i) & 65535;
+        if (a >= rsv[k].from && a < rsv[k].to)
+            return rsv[k].caller;
+    }
+    return 0;
+}
+
 static void chk_report(const char *what, u32 kind, u32 a, u32 b)
 {
-    if (chk_bad++ < 40) {
+    static u32 seen[512];
+    u32 key = kind == EV_DIRECT ? ((const u32 *)a)[1] ^ ((const u32 *)a)[2] * 31u ^ ((const u32 *)a)[4] * 977u ^ b : kind << 24 ^ b ^ (a & 0xf000u), i;
+    key |= 1;
+    chk_bad++;
+    for (i = 0; i < 512 && seen[i] && seen[i] != key; i++)
+        ;
+    if (i < 512 && !seen[i]) {                     /* (each kind of difference once: by the data's first words) */
+        seen[i] = key;
         char line[200];
         snprintf(line, sizeof line, "%s at event %u of %u (list %08x, %u entries): the chain %u %08x %u, the list %u %08x %u",
                  what, chk_at, chk_n, chk_list ? chk_list->base : 0, chk_list ? chk_list->n : 0, kind, a, b,
                  chk_at < chk_n ? chk_ev[chk_at].kind : 0, chk_at < chk_n ? chk_ev[chk_at].a : 0,
                  chk_at < chk_n ? chk_ev[chk_at].b : 0);
         dw2_log("list check: ", line);
+        if (kind == EV_DIRECT) {                     /* (whose: the data and the two quadwords before it) */
+            const u32 *d = (const u32 *)a - 8;
+            snprintf(line, sizeof line, "%08x %08x %08x %08x | %08x %08x %08x %08x | %08x %08x %08x %08x | %08x %08x %08x %08x",
+                     d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7], d[8], d[9], d[10], d[11], d[12], d[13], d[14], d[15]);
+            dw2_log("list check: the DIRECT block: ", line);
+            snprintf(line, sizeof line, "reserved by the code at %08x", rsv_caller(a));
+            dw2_log("list check: ", line);
+        }
     }
 }
 

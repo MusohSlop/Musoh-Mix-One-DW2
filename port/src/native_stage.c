@@ -1951,17 +1951,6 @@ void dw2_native_cells_mark(unsigned int imm)
    which is what the packet path (DW2_NATIVE without a family) needs. With every family native the count stays 0.
    (vu.c's hook, this function and dw2_native_program_done can go with the VIF.) */
 
-/* stage_mpg_send and InitVU (PC guard) said where the stage's and MPG_Start's code was, for set-ups the VIF
-   started; none is started by the VIF now, so nothing is kept (their callers can go) */
-void dw2_native_stage_code(const unsigned char *const *code)
-{
-    (void)code;
-}
-void dw2_native_model_code(const char *pk)
-{
-    (void)pk;
-}
-
 static u32 vif_starts;
 static void start_note(u32 at, int cont)
 {
@@ -2413,6 +2402,19 @@ int dw2_native_particle_blocks(void *pk, const void *first, int count, int strid
     }
     mark_add(pk, s, k, 0, 0);
     return 1;
+}
+
+/* particle_matrix_send (PC guard): the particle's drawing state, 44 words copied into the packet as before (VIF
+   codes ending in DIRECT 10, then a GIF tag and its nine A+D writes: PRIM, TEX0, TEX1, TEST, CLAMP, ALPHA ...),
+   with its list entry */
+void dw2_native_particle_direct(void *pk, const unsigned int *initial)
+{
+    void sceVif1PkAddDataN(void *pk, const void *data, unsigned int n);
+    void r_list_direct(const void *at, const void *data, unsigned int qwc);
+    u32 *at = *(u32 **)pk;
+    sceVif1PkAddDataN(pk, initial, 44);
+    if ((initial[3] >> 24 & 0x7f) == 0x50)
+        r_list_direct(at + 3, at + 4, initial[3] & 0xffff);
 }
 
 static void particles_mark(const sjob *j)

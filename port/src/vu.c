@@ -1031,6 +1031,23 @@ int dw2_vu1_micro_is(unsigned int addr, const void *code, unsigned int bytes)
 {
     return addr + bytes <= 16384 && !__builtin_memcmp(vu1_micro + addr, code, bytes);
 }
+/* InitVU (PC guard): VU0's resident program into VU0's program memory, without the VIF. Its packet (VU0_MPG_Start)
+   holds two MPGs: 256 instruction pairs to address 0 (the code word at byte 0x34 of the packet, the pairs from 0x38)
+   and 165 to 0x800 (the code at 0x83c, from 0x840); anything else is logged and not loaded. */
+void dw2_vu0_code_load(const char *pk)
+{
+    const u32 *c1 = (const u32 *)(pk + 0x34), *c2 = (const u32 *)(pk + 0x83c);
+    if (*c1 != 0x4a000000u || *c2 != 0x4aa50100u) {
+        char line[64];
+        snprintf(line, sizeof line, "%08x %08x", *c1, *c2);
+        dw2_log("vu0: the resident program's packet is not as expected, not loaded: ", line);
+        return;
+    }
+    __builtin_memcpy(vu0_micro, pk + 0x38, 0x800);
+    __builtin_memcpy(vu0_micro + 0x800, pk + 0x840, 0xa5 * 8);
+    VU0.scanned = 0;
+    micro_gen++;
+}
 struct vuc_unit { const char *name; u32 start, end; const u32 *code; int (*fn)(vu *v, u32 pc); };
 
 /* nf: nothing reads this pair's MAC flags; pn: the pair counter, kept by the caller in a local; sync: the pair

@@ -63,6 +63,17 @@ on the branch, and a final message to main: what is deleted, the exit test's res
 
 ## State
 
-- 2026-12-02: lane opened by main. Nothing done yet.
+- 2026-12-02: lane opened by main at 1607a527 (tag `last-packet-renderer`).
+- Baselines of 1607a527 on the guest: `~/dw2-baselines/main/1607a527/{us_free,us_soak,opening}` (us_free 330 s, 12,948
+  ticks; us_soak 700 s, 29,409 ticks; the opening PAD=/dev/null 420 s with `pads/opening_ticks.txt`).
+- Order of work (decided, Log): (1) the frame's command lists beside the chain, a check mode, then lists by default;
+  (2) the leftovers that feed the VIF without a list (InitVU's uploads, stage_mpg_send, particle_mpg_send, the GIF
+  channel's raw sends SetGsRegster/set_dimx); (3) the opening's raw display lists recorded by their builders;
+  (4) dmac.c replaced by the render thread's send queue; (5) the VIF and VU1 out of vu.c, rd()'s fallback named;
+  (6) the GPU translator driven by materials (gs.c's GIF parser and register model out); (7) the target pictures and
+  screen effects as renderer operations (the GS memory out); the grey-out as its own commit; (8) dw2_gpu_api.
+- Done: (1) infrastructure (1129cd36, DW2_LIST, default the chain). In progress: (1) the check's findings, (2).
+- Guest helpers (not in the repository): `~/nhw-gbuild.sh TAG` builds the synced tree as `~/wt/native-hw-TAG` into
+  `$OUT/TAG/lin`; `~/nhw-grun.sh BUILD NAME SECS "ENV" [PAD] [TICKS]` runs it in lockstep into `$OUT/BUILD/ab/NAME`.
 
 ## Log
