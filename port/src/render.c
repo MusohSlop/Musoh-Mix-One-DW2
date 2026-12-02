@@ -57,18 +57,128 @@ int r_texture_game(unsigned long long descriptor)
     return k < GT_N ? GAME_BASE + (int)h : -1;
 }
 
+/* Textures made from pixels (r_texture_create). A handle names the texture; each r_texture_update makes a new
+   version of its pixels (the old one stays for the draws recorded before the update, which the stream plays
+   later), and a draw names the version current when it is recorded (r_draw). Versions are what the GS thread
+   reads (r_pixels_get): the packet period gives each version a TEX0 word of its own that no game texture can have
+   (TBP0 0x3fff, CSM 1; the version in CBP and CSA), so a material with such a handle plays through the same
+   drawing state as the game's textures (gs.c's render_material) and gs_gpu.h decodes it from here, not from GS
+   memory. */
+#define PIX_BASE 0x60000000
+#define PIX_N 4096                                  /* handles */
+#define PIXV_N 16384                                /* versions (a ring: a version is kept until 16384 later ones) */
+typedef struct pixv { int w, h; u32 *px; u32 bytes; int handle; u32 serial; } pixv;
+#define PIXS_N 0x80000u                             /* version names (19 bits of a TEX0 word) */
+static pixv *pixvs;
+static u32 pix_ver[PIX_N];                          /* per handle: 1 + its current version, 0 free */
+static u32 pixv_next;
+static volatile int plock;
+
+static u32 tw_of(int n) { u32 e = 0; while ((1 << e) < n && e < 10) e++; return e; }
+
 u64 dw2_render_texture_word(int handle)             /* (gs.c) */
 {
     u32 h = (u32)(handle - GAME_BASE);
+    if (handle >= PIX_BASE + PIX_N && handle < PIX_BASE + PIX_N + (int)PIXS_N && pixvs) {   /* a version */
+        u32 k = (u32)(handle - PIX_BASE - PIX_N);
+        const pixv *v = &pixvs[k & (PIXV_N - 1)];
+        return 0x3fffull | (u64)((v->w + 63) / 64) << 14 | (u64)tw_of(v->w) << 26 | (u64)tw_of(v->h) << 30 |
+               1ull << 34 | (u64)(k & 0x3fff) << 37 | 1ull << 55 | (u64)(k >> 14) << 56;
+    }
     return gtab && h < GT_N ? gtab[h * 2] : 0;
 }
 
-int r_texture_create(int w, int h, const unsigned int *rgba) { (void)w; (void)h; (void)rgba; return -1; }
+/* (gs_gpu.h) the pixels of the TEX0 word of a version, or 0 when t0 is no such word */
+const unsigned int *r_pixels_get(unsigned long long t0, int *w, int *h)
+{
+    u32 k = (u32)(t0 >> 37 & 0x3fff) | (u32)(t0 >> 56 & 31) << 14;
+    const pixv *v;
+    if ((t0 & 0x3fff) != 0x3fff || !(t0 >> 55 & 1) || (t0 >> 20 & 63) != 0 || !pixvs)
+        return 0;
+    v = &pixvs[k & (PIXV_N - 1)];
+    if (!v->px || v->serial != k)
+        return 0;                                   /* (written over since: by the version 16384 later) */
+    *w = v->w;
+    *h = v->h;
+    return v->px;
+}
+
+static int pix_version(int handle, int w, int h, const u32 *from, int x, int y, int uw, int uh, const u32 *rgba)
+{
+    u32 k, need = (u32)(w * h) * 4u;
+    int j;
+    pixv *v;
+    if (!pixvs)
+        pixvs = dw2_big_alloc(PIXV_N * sizeof *pixvs);
+    k = pixv_next++ & (PIXS_N - 1);
+    v = &pixvs[k & (PIXV_N - 1)];
+    v->serial = k;
+    if (v->bytes < need) {                          /* (a version's memory is reused by the one 16384 later) */
+        v->px = dw2_big_alloc(need);
+        v->bytes = need;
+    }
+    v->w = w; v->h = h; v->handle = handle;
+    if (from)
+        __builtin_memcpy(v->px, from, need);
+    else
+        __builtin_memset(v->px, 0, need);
+    for (j = 0; j < uh && rgba; j++)
+        if (y + j >= 0 && y + j < h) {
+            int i;
+            for (i = 0; i < uw; i++)
+                if (x + i >= 0 && x + i < w)
+                    v->px[(y + j) * w + x + i] = rgba[j * uw + i];
+        }
+    pix_ver[handle - PIX_BASE] = k + 1;
+    return PIX_BASE + PIX_N + (int)k;
+}
+
+/* rgba: w x h pixels, R in the low byte, alpha 0x80 opaque (the game's scale) */
+int r_texture_create(int w, int h, const unsigned int *rgba)
+{
+    int i, r = -1;
+    if (w <= 0 || h <= 0 || w > 1024 || h > 1024)
+        return -1;
+    while (__sync_lock_test_and_set(&plock, 1))
+        ;
+    for (i = 0; i < PIX_N; i++)
+        if (!pix_ver[i]) {
+            r = PIX_BASE + i;
+            pix_version(r, w, h, 0, 0, 0, w, h, rgba);
+            break;
+        }
+    __sync_lock_release(&plock);
+    return r;
+}
+
 void r_texture_update(int handle, int x, int y, int w, int h, const unsigned int *rgba)
 {
-    (void)handle; (void)x; (void)y; (void)w; (void)h; (void)rgba;
+    u32 k;
+    if (handle < PIX_BASE || handle >= PIX_BASE + PIX_N)
+        return;
+    while (__sync_lock_test_and_set(&plock, 1))
+        ;
+    k = pix_ver[handle - PIX_BASE];
+    if (k) {
+        const pixv *v = &pixvs[k - 1];
+        pix_version(handle, v->w, v->h, v->px, x, y, w, h, rgba);
+    }
+    __sync_lock_release(&plock);
 }
-void r_texture_free(int handle) { (void)handle; }
+
+void r_texture_free(int handle)
+{
+    if (handle >= PIX_BASE && handle < PIX_BASE + PIX_N)
+        pix_ver[handle - PIX_BASE] = 0;             /* (its versions stay for the draws already recorded) */
+}
+
+/* the version a draw recorded now names (r_draw) */
+static int pix_now(int handle)
+{
+    if (handle >= PIX_BASE && handle < PIX_BASE + PIX_N && pix_ver[handle - PIX_BASE])
+        return PIX_BASE + PIX_N + (int)pix_ver[handle - PIX_BASE] - 1;
+    return handle;
+}
 
 /* ---------------------------------------------------------------- drawing-state words
 
@@ -528,6 +638,8 @@ void r_draw(const r_material *m, const r_vertex *v, int n)
         cmd[4] = RC_DRAW; cmd[5] = (u32)c; cmd[6] = 0; cmd[7] = 0;
         /* a long draw goes in pieces; the later ones leave the state, so a strip goes on where it was */
         __builtin_memcpy(cmd + 8, at ? &none : m, sizeof(r_material));
+        if (!at && (m->set & R_SET_TEXTURE))        /* (a texture made from pixels: its pixels as they are now) */
+            ((r_material *)(cmd + 8))->texture = pix_now(m->texture);
         __builtin_memcpy(cmd + 8 + MQ * 4, v + at, (unsigned int)c * sizeof(r_vertex));
         put(cmd, 1 + nq);
         at += c;

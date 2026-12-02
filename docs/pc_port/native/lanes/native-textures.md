@@ -48,6 +48,40 @@ lose.
 
 ## State
 
-- 2026-12-02: lane opened by main. Nothing done yet.
+- 2026-12-02: lane opened by main.
+- 2026-12-02 (this run): the texture table (`port/src/texstore.c`) and its use in `gs_gpu.h` (`tn_*`), the loaders'
+  hand-over under the PC guard (`include/dw2_texload.h`: LoadPixel, LoadPixelToAdr, LoadTim2ImgToAdr, LoadTim2Img
+  (legacy C311), LoadClut0, LoadClut0ToAdr, LoadTim2Clt, KanjiLoadUV and PutKanji (Japan), CTexture::WriteFrameBuffer),
+  `r_texture_create/update/free` with versions (render.c), `DW2_TEXNATIVE` (on by default; `=check`, `=0`). Notes:
+  docs/pc_port/native/textures.md. Next: see the Log's last entries.
 
 ## Log
+
+- Decided (agent): the game's TEX0 users keep their arithmetic, and the table answers the TEX0 they compute, because
+  the game names textures by TEX0 in its data files (models, stages, effects) and in some 76 units' packets; handles
+  there would change file and packet layouts for no pixel, while the table gives every draw the loader's texels
+  under the name the game already computes (the documented exception of the brief, for all users). Main's Step 6
+  command list can turn a TEX0 into a handle at the one place it reads it (`r_texture_game`).
+- Decided (agent): the table keeps texels per format by GS block (`block_of`: page, block order, place in the block)
+  because the game names textures inside its slots by block (model pages, sprite-sheet pieces, palettes at
+  `80 + n`, font cells): reading them by the game's block arithmetic is exact for any width, where the earlier store
+  of surfaces by width placed them by translation (15,000 texels off). Nothing is translated across formats: a block
+  loaded in one format and read in another, or written by anything but a loader, makes that texture the GS model's
+  (logged once per TEX0).
+- Decided (agent): the loaders keep sending their transfers to the GS. The transfer is what places a load in the
+  frame's order (the font page changes while text is on screen, the opening streams forty textures through two
+  places a step), and the GS model's memory still serves the target pictures (crystals, CEffect2D, grey-out) until
+  the effects work. A waiting loader's load is matched to the next transfer of its place and size; the opening's
+  display-list loads name their texels in their own transfer (TRXREG bits 12-31, unused by the GS), because matched
+  by order they went astray (first check run: lists built and not all sent, transfer set-ups written again before
+  the stream read them: 57 million of 59 million checked texels wrong in the opening).
+- Decided (agent): palettes stay decoded with the texture on the CPU (Daniel's pixel-identical decision and the
+  plan's Step 5 decision); a material can name a texture made from pixels (`r_texture_create`) but not a palette
+  handle: the game's paletted textures come through their TEX0 (CBP), and no code makes indexed textures by handle.
+- 2026-12-02, first check run (US, Free Mode, lockstep, `DW2_TEXNATIVE=check`): 15.2 million texels and 4.4 million
+  palette entries checked, none different. Found: palettes the table could not answer: 16 x 16 palettes loaded in
+  sixteen 8 x 2 tiles into blocks that had held another format (the models' palettes in free texture memory):
+  each tile alone fills no block. Fixed: a block becomes a format's when loads of that format have written all its
+  texels (a mask per block).
+- verify5 (the 10 wave units and legacy C311): all match in all five releases but KanjiLoadUV in EU, FR, DE, which
+  fails the same at the base (checked: the PAL releases have the US version there; the edit is in the Japanese one).

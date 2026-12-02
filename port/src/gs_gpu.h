@@ -220,6 +220,10 @@ static void gt_download(int i, int x, int y, int w, int h)
                 v = (p & 0xffffff) | ((((p >> 24) * 128 + 127) / 255) << 24);
             vram_write(t->psm, t->bp, t->bw, (u32)(x + k), (u32)(y + j), v);
         }
+    {   /* (Step 5: those blocks hold a picture now, not a loader's texels: port/src/texstore.c) */
+        void tn_picture(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h);
+        tn_picture(t->bp, t->bw, (u32)t->psm, (u32)x, (u32)y, (u32)w, (u32)h);
+    }
     if (x == 0 && y == 0 && w == t->w && h == t->h)
         t->dirty = 0;
     for (j = 0; j < GTC_N; j++)             /* textures decoded from this memory are old now */
@@ -545,17 +549,177 @@ static void tex_survey(u64 t0, int target)
     }
 }
 
+/* ---- Step 5: textures from the loaders' table (port/src/texstore.c, docs/pc_port/native/textures.md), not from GS
+   memory. A texture's texels and its palette come from what the game's loaders handed over for the blocks its
+   TEX0 names; the GS model's memory is read only for a texture the table cannot answer: one that lies in a
+   render target's pixels (a target's picture: the crystals' copies, CEffect2D, the grey-out) or in blocks
+   something else than a loader wrote (tn_why). DW2_TEXNATIVE=0 takes every texture from the GS model as before;
+   =check decodes every texture both ways and logs the texels and palette entries that differ. */
+int tn_mode(void);
+void tn_xfer(u32 dir, u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h, u32 tag);
+int tn_texels(u32 psm, u32 tbp, u32 tbw, u32 x0, u32 y0, u32 w, u32 h, u32 *out, unsigned char *sub);
+int tn_palette(u64 t0, u32 *clut, int *is16);
+u64 tn_content(u32 lo, u32 hi);
+void tn_report(char *line, unsigned int size);
+const unsigned int *r_pixels_get(unsigned long long t0, int *w, int *h);   /* render.c */
+static u32 tn_clut[512];                   /* the palette of the texture being decoded (as gs.clut holds one) */
+static int tn_16, tn_pal;                  /* its entries are 16-bit; it came from the table */
+static u32 tn_stats[8];                    /* decodes from the table; from the GS model: a target's picture; from the
+                                              table with texels under another format's load; from the GS model: a
+                                              palette or format the table does not hold; texels checked, differing;
+                                              palettes checked, differing */
+
+/* why the texture of t0 is not the table's, once per TEX0 (DW2_TEXNATIVE: the log; the list in textures.md) */
+static void tn_why(u64 t0, const char *why)
+{
+    static u64 seen[64];
+    static int nseen;
+    int i;
+    u64 k = t0 & 0x1fffffffffffffull;
+    for (i = 0; i < nseen; i++)
+        if (seen[i] == k)
+            return;
+    if (nseen < 64) {
+        char line[160];
+        seen[nseen++] = k;
+        snprintf(line, sizeof line, "%s: tex0 %016llx (base %x width %u format %x, palette %x)", why, t0,
+                 bits(t0, 0, 14), bits(t0, 14, 6), bits(t0, 20, 6), bits(t0, 37, 14));
+        dw2_log("textures: ", line);
+    }
+}
+
+/* raw texel to colour, as tex_fetch_raw does it, with the table's palette */
+static u32 tn_colour(u64 t0, u32 psm, u32 v)
+{
+    switch (psm) {
+    case PSMCT32: return v;
+    case PSMCT24: return v | ((bits(gs.texa, 15, 1) && !(v & 0xffffff)) ? 0 : bits(gs.texa, 0, 8) << 24);
+    case PSMCT16: case PSMCT16S: return c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8));
+    case PSMT8: case PSMT8H: v = tn_clut[v & 255]; break;
+    default: v = tn_clut[(bits(t0, 56, 5) & 15) * 16 + (v & 15)]; break;
+    }
+    return tn_16 ? c16to32(v, bits(gs.texa, 15, 1), bits(gs.texa, 0, 8), bits(gs.texa, 32, 8)) : v;
+}
+
+/* the palette of t0 from the table, as a hash for the texture cache (clut_hash's meaning); 0: not paletted; with
+   tn_pal 0 when the table cannot answer (then clut_hash, the GS model's) */
+static u64 tn_clut_hash(u64 t0)
+{
+    u32 psm = bits(t0, 20, 6), i, n, at;
+    u64 h = 0xcbf29ce484222325ull;
+    tn_pal = 0;
+    if (psm != PSMT8 && psm != PSMT4)
+        return psm == PSMT8H || psm == PSMT4HL || psm == PSMT4HH ? clut_hash(t0) : 0;
+    if ((tn_pal = tn_palette(t0, tn_clut, &tn_16)) <= 0)
+        return clut_hash(t0);
+    tn_pal = 1;
+    n = psm == PSMT8 ? 256 : 16;
+    at = psm == PSMT8 ? 0 : (bits(t0, 56, 5) & 15) * 16;
+    for (i = 0; i < n; i++)
+        h = (h ^ tn_clut[at + i]) * 0x100000001b3ull;
+    h = (h ^ (u64)tn_16 ^ (psm == PSMT8 ? 0 : 0x44)) * 0x100000001b3ull;
+    if (tn_mode() == 2) {                      /* the GS model's palette buffer, as the draw will read it */
+        int bad = tn_16 != gs.clut16;
+        for (i = 0; i < n; i++)
+            bad |= tn_clut[at + i] != gs.clut[at + i];
+        tn_stats[6]++;
+        if (bad) {
+            tn_stats[7]++;
+            tn_why(t0, "check: the palette differs from the GS model's");
+        }
+    }
+    return h | 1;
+}
+
+/* the texels (x0, y0, w, h) of t0 as colours into out[]: from the table when `native` (its palette in tn_clut),
+   else from GS memory */
+static void tn_fetch(u64 t0, int native, int x0, int y0, int w, int h, u32 *out)
+{
+    u32 psm = bits(t0, 20, 6), n = (u32)(w * h), i;
+    int x, y;
+    const unsigned int *pp;
+    int pw, ph;
+    if ((pp = r_pixels_get(t0, &pw, &ph)) != 0) {  /* a texture made from pixels (r_texture_create) */
+        for (y = 0; y < h; y++)
+            for (x = 0; x < w; x++)
+                out[y * w + x] = x0 + x < pw && y0 + y < ph ? pp[(y0 + y) * pw + x0 + x] : 0;
+        tn_stats[0]++;
+        return;
+    }
+    if (native) {
+        static unsigned char *sub;
+        int ns;
+        if (!sub)
+            sub = dw2_big_alloc(1024 * 1024);
+        ns = tn_texels(psm, bits(t0, 0, 14), bits(t0, 14, 6), (u32)x0, (u32)y0, (u32)w, (u32)h, out, sub);
+        if (ns >= 0) {
+            for (i = 0; i < n; i++)
+                out[i] = tn_colour(t0, psm, out[i]);
+            if (ns) {
+                tn_stats[2]++;
+                tn_why(t0, "from the table, texels under another format's load read as 0 (not the texture's)");
+            }
+            if (tn_mode() == 2) {
+                u32 bad = 0, first = 0;
+                for (y = 0; y < h; y++)
+                    for (x = 0; x < w; x++) {
+                        u32 want = tex_fetch_raw(t0, x0 + x, y0 + y);
+                        if (!sub[y * w + x] && want != out[y * w + x] && !bad++)
+                            first = (u32)(y * w + x);
+                    }
+                tn_stats[4] += n - (u32)ns;
+                tn_stats[5] += bad;
+                if (bad) {
+                    static int told;
+                    if (told++ < 40) {
+                        char line[200];
+                        snprintf(line, sizeof line, "check: tex0 %016llx: %u of %u texels differ, first (%d, %d): the model %08x, the table %08x",
+                                 t0, bad, n, x0 + (int)(first % (u32)w), y0 + (int)(first / (u32)w), tex_fetch_raw(t0, x0 + (int)(first % (u32)w), y0 + (int)(first / (u32)w)), out[first]);
+                        dw2_log("textures: ", line);
+                    }
+                }
+            }
+            tn_stats[0]++;
+            return;
+        }
+        if (ns == -2) {
+            tn_stats[1]++;
+            tn_why(t0, "from the GS model: a picture was copied into its blocks (a target's picture)");
+        } else {
+            tn_stats[3]++;
+            tn_why(t0, "from the GS model: a format the table does not keep");
+        }
+    }
+    prov_acc = 0;
+    for (y = 0; y < h; y++)
+        for (x = 0; x < w; x++)
+            out[y * w + x] = tex_fetch_raw(t0, x0 + x, y0 + y);
+    if (vprov)
+        prov_note(0, bits(t0, 0, 14), prov_acc);    /* (DW2_TEXPROV) */
+}
+
 static gtex *gtex_get(ctx *c)
 {
     u64 t0 = c->tex0, key, ch, content;
-    int found, ti;
+    int found, ti, nat, pw_, ph_;
     u32 tbp = bits(t0, 0, 14), tbw = bits(t0, 14, 6), set, m;
     int psm = (int)bits(t0, 20, 6), w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), i, x, y;
     gtex *e = 0, *victim = 0;
     if (w > 1024 || h > 1024)
         return 0;
     key = t0 & ~(7ull << 61);
-    ch = clut_hash(t0);
+    nat = tn_mode() != 0;
+    ch = nat ? tn_clut_hash(t0) : clut_hash(t0);
+    if (nat && (psm == PSMT8 || psm == PSMT4 || psm == PSMT8H || psm == PSMT4HL || psm == PSMT4HH) && tn_pal <= 0) {
+        nat = 0;                            /* (its palette is the GS model's: so are its texels) */
+        if (tn_pal == -2) {
+            tn_stats[1]++;
+            tn_why(t0, "from the GS model: its palette lies where a picture was copied (a target's picture)");
+        } else {
+            tn_stats[3]++;
+            tn_why(t0, "from the GS model: a palette the table does not hold");
+        }
+    }
     if (ch)
         key &= ~(0x7fffffull << 37);
     set = (u32)((key ^ (key >> 29) ^ ch ^ (ch >> 31)) * 0x9e3779b1u) >> 24;
@@ -637,9 +801,7 @@ static gtex *gtex_get(ctx *c)
                     goto renew;             /* all of it was written (a texture streamed in): by its content, below */
                 e->part = 0;
                 if (pw > 0 && ph > 0) {
-                    for (y = 0; y < ph; y++)
-                        for (x = 0; x < pw; x++)
-                            g_px[y * pw + x] = tex_fetch_raw(t0, e->px0 + x, e->py0 + y);
+                    tn_fetch(t0, nat, e->px0, e->py0, pw, ph, g_px);
                     g_flush();
                     if (e->used_tick == g_tick)
                         g_over[g_side] = 1;     /* drawn with already this tick, with other pixels: the tick's
@@ -661,7 +823,7 @@ renew:
         if ((m & dirty_mask()) & (1u << i))
             gt_download(i, 0, 0, gt[i].w, gt[i].h);
     /* (a texture lying in a buffer the game draws to is not known by content: its bytes are not the whole story) */
-    content = m ? 0 : tex_content(tbp, tbp + area_blocks(tbw, psm, (u32)h));
+    content = m ? 0 : r_pixels_get(t0, &pw_, &ph_) ? (t0 * 0x9e3779b97f4a7c15ull) | 1 : nat ? tn_content(tbp, tbp + area_blocks(tbw, psm, (u32)h)) ^ 2 : tex_content(tbp, tbp + area_blocks(tbw, psm, (u32)h));
     if (e && content && e->handle >= 0 && e->content == content && e->w == w && e->h == h) {
         e->valid = 1; e->part = 0;          /* the same bytes written again */
         e->tmask = m; e->own_gen = g_own_gen;
@@ -695,12 +857,7 @@ renew:
         e->handle = found;
         g_stats[7]++;
     } else {
-        prov_acc = 0;
-        for (y = 0; y < h; y++)
-            for (x = 0; x < w; x++)
-                g_px[y * w + x] = tex_fetch_raw(t0, x, y);
-        if (vprov)
-            prov_note(0, tbp, prov_acc);            /* (DW2_TEXPROV) */
+        tn_fetch(t0, nat, 0, 0, w, h, g_px);
         g_flush();
         e->handle = gpu->texture(e->handle, w, h, g_px);
         g_stats[3]++;
@@ -732,6 +889,7 @@ static void gpu_xfer(void)
     int screen = 0, src = -1;
     if (dir != 0 && dir != 2)
         return;
+    tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, bits(gs.trxreg, 12, 20));   /* (Step 5: a loader's texels into the table) */
     if (gpu_on && dir == 0 && g_gray_have && dw2_opening_runs && dx == 0 && w == g_gray_w && dpsm == PSMCT32 && dbw == (u32)g_gray_bw) {
         /* CGrayOut::GrayOut loads the picture, two colour steps greyer each time, in two pieces: the first is the
            step. The renderer draws its own copy as much greyer and shows it; the buffer is the one on show. */
@@ -2425,6 +2583,17 @@ static int gpu_frame(int done_fbp)
                      g_stats[7] - last[7], g_stats[5] - last[5], g_stats[6] - last[6], g_nrun[g_side ^ 1], g_nraw[g_side ^ 1]);
             __builtin_memcpy(last, g_stats, sizeof last);
             dw2_log("gs gpu: ", tl);
+        }
+    }
+    {   /* the textures' sources (Step 5): a line every 1800 frames */
+        static unsigned int n;
+        if (tn_mode() && ++n % 1800 == 0) {
+            char tl[400], t2[200];
+            tn_report(t2, sizeof t2);
+            snprintf(tl, sizeof tl, "decodes from the table %u (with texels under another format's load %u), from the GS model: target pictures %u, "
+                     "palettes or formats not in the table %u; checked texels %u (%u differ), palettes %u (%u differ); %s",
+                     tn_stats[0], tn_stats[2], tn_stats[1], tn_stats[3], tn_stats[4], tn_stats[5], tn_stats[6], tn_stats[7], t2);
+            dw2_log("textures: ", tl);
         }
     }
     g_wide = gpu_on && dw2_host->version >= 5 ? gpu->option(DW2_OPT_WIDE) : 0;   /* (the host changes it when it shows) */

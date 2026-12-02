@@ -1,4 +1,7 @@
 /* texture.c: upload a TIM image to a supplied GS address and return TEX0. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_texload.h"
+#endif
 #include "005_texture.h"
 
 typedef struct sceGsLoadImage sceGsLoadImage;
@@ -59,6 +62,9 @@ u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
     pixels = pMalloc(payload_size);
     memcpy(pixels, cursor, payload_size);
     sceGsSetDefLoadImage(env, address, blocks, psm, 0, 0, width, height);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_TEXTURE_LOAD(address, blocks, psm, 0, 0, width, height, pixels);
+#endif
     FlushCache(0);
     SetDraw(0);
     sceGsExecLoadImage(env, pixels);
