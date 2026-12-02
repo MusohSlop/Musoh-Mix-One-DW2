@@ -75,6 +75,9 @@ the test results, what is left, and what main must remove from its own files.
   stale VF4.w / VF7.w), the cylinder collision (VF10-VF28 from EE_VU0_LOAD_MATRIX_BLOCK19, also over the
   constants), ee_vu0_store_vumem(_viadd) (VU0 data memory / VU1 registers, main's vu.c), the raw register
   macros of the sceDevVu0/1 library units, and EE_DI/EI/SYNC/SYSCALL/MFC0/UMUL (EE kernel, not VU0).
+  Commits: c0f929b4 (tools, tests), 639df37a (the switch), 85c9f986 (cloth PC branches). Guest leftovers:
+  ~/wt/native-vu0-tr, -sw, -v (54 MB each on the nearly full root disk; reuse the names or remove them) and
+  /tmp/native-vu0 (base-lin, fin-lin, tr/lin, ab/, trace-*.txt).
   Next: the cloth and collision sequences need a trace that reaches them (the attract opening with cloth),
   then locals; the resident-program calls wait on main.
 
