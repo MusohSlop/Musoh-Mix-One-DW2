@@ -15,6 +15,7 @@ void sceDmaSend(void *channel, void *tag);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the list sent is the frame's command list too (port/src/render.c): its records read where it is sent */
 extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+extern "C" void r_send(int chan, const void *tag);
 #endif
 }
 extern Sprite g_sprite;
@@ -62,8 +63,10 @@ int OnHandleVSync(int cause)
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_list_open_raw(&g_displayList, 256);
         r_list_read_raw(&g_displayList);
-#endif
+        r_send(0, &g_displayList);   /* (the render thread plays the list: port/src/render.c) */
+#else
         sceDmaSend(g_pDmaVif, &g_displayList);
+#endif
     }
 #if DW2_REGION >= DW2_REGION_US
     EE_EI(); /* SLUS_200.79: EI() before the return */

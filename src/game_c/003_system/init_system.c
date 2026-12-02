@@ -1,4 +1,7 @@
 #include "003_system.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 typedef struct DmaChan { int chcr; } DmaChan;
 extern char *iop_modules[];
@@ -41,16 +44,29 @@ void init_system(void)
         strcat(path, ";1");
         sceSifLoadModule(path, 0, "");
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* (PC: no VIF, VU or DMA controller to reset) */
+#else
     sceDevVif0Reset();
     sceDevVu0Reset();
     sceDevVif1Reset();
     sceDevVu1Reset();
     sceDmaReset(1);
+#endif
     sceGsResetPath();
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the frame's sends go to the render thread (render.c, r_send); the game still sets bits in the channels'
+       control words (init_main_reload), which are words nothing reads (port/src/draw2d.c, d2_channel) */
+    gDrawDmaChan = d2_channel(2);
+    gDrawDmaChan->chcr |= 0x40;
+    gVU1DmaChan = d2_channel(1);
+    gVU1DmaChan->chcr &= ~0x40;
+#else
     gDrawDmaChan = sceDmaGetChan(2);
     gDrawDmaChan->chcr |= 0x40;
     gVU1DmaChan = sceDmaGetChan(1);
     gVU1DmaChan->chcr &= ~0x40;
+#endif
     set_main_graph();
     McInit();
     init_pad();

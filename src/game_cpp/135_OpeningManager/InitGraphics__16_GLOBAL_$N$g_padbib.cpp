@@ -54,6 +54,7 @@ extern "C" CSceneManager*_16_GLOBAL_$N$g_pad$g_pScene;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the list sent is a command list too (port/src/render.c): its records read where it is sent */
 extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+extern "C" void r_send(int chan, const void *tag);
 #endif
 extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool depth32) {
     int mode;
@@ -104,8 +105,10 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_list_open_raw(DL,0x80000);
         r_list_read_raw(DL);
-#endif
+        r_send(0,DL);   /* (the render thread plays the list: port/src/render.c) */
+#else
         sceDmaSend(g_pDmaVif,DL);
+#endif
         sceGsSyncPath(0,0);
     }
     for(int i=0;i<2;i++) {

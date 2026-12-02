@@ -37,8 +37,11 @@ PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-section
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
 # writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
 # kernel, the C runtime and the SIF RPC services stay with port/. Where port/src defines the same function, the
-# port's wins (stage 3 weakens the library copy).
-PC_LIBRARY_TUS = ('graphdev', 'devvu0', 'devvu1', 'devvif0', 'devvif1', 'libgifpk', 'libvifpk')
+# port's wins (stage 3 weakens the library copy). The VIF and VU device units (216-219 devvu0, devvu1, devvif0,
+# devvif1) left with their last game callers (lane native-libs, 2026-12-02); the packet libraries (libgifpk,
+# libvifpk) stay while port/src (render.c, render_pk.c, native_stage.c, native_model.c) still keeps the frame's
+# lists in packets.
+PC_LIBRARY_TUS = ('graphdev', 'libgifpk', 'libvifpk')
 
 
 def pc_library_tu(tu):

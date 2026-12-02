@@ -815,19 +815,8 @@ void sceGsResetPath(void) { }
 
 /* ---------------------------------------------------------------- DMA, VIF, VU */
 
-static const unsigned int dma_chan_base[10] = {
-    0x10008000u, 0x10009000u, 0x1000a000u, 0x1000b000u, 0x1000b400u,
-    0x1000c000u, 0x1000c400u, 0x1000c800u, 0x1000d000u, 0x1000d400u };
-
-void *sceDmaGetChan(int id) { return (id >= 0 && id < 10) ? (void *)dma_chan_base[id] : 0; }
-int sceDmaReset(int mode) { (void)mode; return 0; }
-/* sceDmaSend: port/src/render.c (the render thread plays the packet's list). */
-int sceDmaPause(void *chan) { (void)chan; return 0; }
-void sceDevVif0Reset(void) { }
-void sceDevVif1Reset(void) { }
-int sceDevVif1Pause(int mode) { (void)mode; return 0; }
-void sceDevVu0Reset(void) { }
-void sceDevVu1Reset(void) { }
+/* (sceDmaGetChan, sceDmaReset, sceDmaPause and the sceDev* resets went with their callers: the game sends a frame
+   with render.c's r_send and has no DMA controller, VIF or VU to reset; lane native-libs) */
 void sceVpu0Reset(void) { }
 
 /* ---------------------------------------------------------------- SIF / IOP */

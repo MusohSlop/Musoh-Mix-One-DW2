@@ -44,6 +44,7 @@ extern "C" void dw2_pc_opening_step(int drawn);
 extern "C" void dw2_pc_idle(void);
 /* PC: the step's display list is also the frame's command list (port/src/render.c): begun before the scene writes it */
 extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+extern "C" void r_send(int chan, const void *tag);
 #endif
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #if DW2_PLATFORM == DW2_PLATFORM_PC
@@ -89,7 +90,11 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    if(pcBlanksOwed>=PC_STEP_FIFTHS&&!pcLockstep){pcBlanksOwed-=PC_STEP_FIFTHS;dw2_pc_opening_step(0);continue;}
    dw2_pc_opening_step(1);
 #endif
+#if DW2_PLATFORM == DW2_PLATFORM_PC   /* (no DMA controller to reset) */
+   if(sceGsSyncPath(0,0)<0){sceVpu0Reset();sceGsResetPath();}
+#else
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
+#endif
    int count=_16_GLOBAL_$N$g_pad$g_nVSyncCount;
 #if DW2_PLATFORM == DW2_PLATFORM_PC
    /* PC: the wait for the vertical blank gives the processor away meanwhile (port/src/platform.c) */
@@ -111,9 +116,13 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    if(++pcPalSteps%5==0)_16_GLOBAL_$N$g_pad$g_nVSyncCount++;
 #endif
    g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);sceGsSwapDBuff(&g_gsDBuff,g_nActiveBuff);
+#if DW2_PLATFORM == DW2_PLATFORM_PC   /* (no DMA controller to reset) */
+   if(sceGsSyncPath(0,0)<0){sceVpu0Reset();sceGsResetPath();}
+#else
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
+#endif
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-   if(!gray.Active()){FlushCache(0);r_list_read_raw(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
+   if(!gray.Active()){FlushCache(0);r_list_read_raw(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);r_send(0,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
 #else
    if(!gray.Active()){FlushCache(0);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
 #endif
