@@ -60,6 +60,10 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
   bulky `/tmp/<lane>` files when done with them.
 - Lockstep is repeatable since 2026-12-02 (main's commits e7af6b18 to the 64 KB heap start): two runs of one build
   give the same tick digest; frames can still differ where the game shows real time (the text crawl's help line).
+- The PS2 link evidence `pc_link.py --evidence` needs lives on the guest's disk as `~/regions/link-<r>`
+  (`link_build.py --out ~/regions/link-<r> [--region <r>] --data`), with `/tmp/regions` a link to it. `/tmp` is a
+  tmpfs and empties at every restart of the guest: after one, `ln -sfn ~/regions /tmp/regions` (2026-12-02: the
+  guest has a 63 GB disk and 31 GB of memory since Daniel resized it).
 - Python is on the guest only; on Windows use perl or sed.
 - The session's scratchpad folder is shared by main and every lane: a lane keeps its scratch files in
   `scratchpad/<lane>/` only and never writes or deletes anything at the scratchpad's top level (main's helpers

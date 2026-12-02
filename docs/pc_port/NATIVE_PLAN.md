@@ -47,8 +47,8 @@ work keeps it absent, so Step 5's A/B stays pixel-identical).
   defines those pixels, so the native grey-out repeats the loop exactly; it goes in as its own commit, its picture
   differences listed, not inside a pixel-identical one. Daniel confirmed it (2026-12-02).
 
-**Daniel will resize the Linux build guest (2026-12-02): 64 GB disk, 32 GB memory.** Once he has, grow the root
-partition and file system inside the guest (needs root there; ask him if sudo is not available). The case: with main and four lanes it is the bottleneck,
+**The Linux build guest was resized (2026-12-02): 63 GB disk (46 GB free), 31 GB memory, a 16 GB /tmp.** The
+restart emptied /tmp; the link evidence now lives on disk (lanes README). The case for it was: with main and four lanes it is the bottleneck,
 and its disk most of all: the 16 GB root disk is full (139 MB free at one point; 514 MB after clearing finished
 lanes' copies; 7.4 GB of it is `~/dw2-cache` from the matching work, left alone), and `/tmp` (a tmpfs of half the
 memory) runs at 80%. Wanted: the disk grown to **64 GB** (`qemu-img resize` of `local-runtime\guest.qcow2`, then
