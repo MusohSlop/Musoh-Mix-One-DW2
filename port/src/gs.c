@@ -59,10 +59,14 @@ int close(int fd);
 void dw2_log(const char *a, const char *b);
 static int ifloor(float f) { int i = (int)f; return i - (f < (float)i); }
 
-/* ---------------------------------------------------------------- local memory and its swizzles */
+/* ---------------------------------------------------------------- the game's buffer arithmetic
 
-static u32 *vram;                     /* 4 MB as words (gs_init) */
+   The game names its buffers and textures by where they lie in the GS's 4 MB (a base in 256-byte blocks, a width in
+   64 pixels, a format): the block a pixel of such a buffer lies in, as the GS counts blocks (pages of 32 blocks, the
+   blocks of a page in the format's order), says which targets a load or a texture crosses (gs_gpu.h, own_mask). That
+   arithmetic is the game's addressing, kept; there is no memory behind it. */
 void *dw2_big_alloc(unsigned int size);
+
 
 static const u8 block32[4][8] = { { 0, 1, 4, 5, 16, 17, 20, 21 }, { 2, 3, 6, 7, 18, 19, 22, 23 },
                                   { 8, 9, 12, 13, 24, 25, 28, 29 }, { 10, 11, 14, 15, 26, 27, 30, 31 } };
@@ -76,156 +80,38 @@ static const u8 block16z[8][4] = { { 24, 26, 16, 18 }, { 25, 27, 17, 19 }, { 28,
                                    { 8, 10, 0, 2 }, { 9, 11, 1, 3 }, { 12, 14, 4, 6 }, { 13, 15, 5, 7 } };
 static const u8 block16sz[8][4] = { { 24, 26, 8, 10 }, { 25, 27, 9, 11 }, { 16, 18, 0, 2 }, { 17, 19, 1, 3 },
                                     { 28, 30, 12, 14 }, { 29, 31, 13, 15 }, { 20, 22, 4, 6 }, { 21, 23, 5, 7 } };
-static const u8 column32[8][8] = {
-    { 0, 1, 4, 5, 8, 9, 12, 13 }, { 2, 3, 6, 7, 10, 11, 14, 15 }, { 16, 17, 20, 21, 24, 25, 28, 29 },
-    { 18, 19, 22, 23, 26, 27, 30, 31 }, { 32, 33, 36, 37, 40, 41, 44, 45 }, { 34, 35, 38, 39, 42, 43, 46, 47 },
-    { 48, 49, 52, 53, 56, 57, 60, 61 }, { 50, 51, 54, 55, 58, 59, 62, 63 } };
-static const u8 column16[8][16] = {
-    { 0, 2, 8, 10, 16, 18, 24, 26, 1, 3, 9, 11, 17, 19, 25, 27 },
-    { 4, 6, 12, 14, 20, 22, 28, 30, 5, 7, 13, 15, 21, 23, 29, 31 },
-    { 32, 34, 40, 42, 48, 50, 56, 58, 33, 35, 41, 43, 49, 51, 57, 59 },
-    { 36, 38, 44, 46, 52, 54, 60, 62, 37, 39, 45, 47, 53, 55, 61, 63 },
-    { 64, 66, 72, 74, 80, 82, 88, 90, 65, 67, 73, 75, 81, 83, 89, 91 },
-    { 68, 70, 76, 78, 84, 86, 92, 94, 69, 71, 77, 79, 85, 87, 93, 95 },
-    { 96, 98, 104, 106, 112, 114, 120, 122, 97, 99, 105, 107, 113, 115, 121, 123 },
-    { 100, 102, 108, 110, 116, 118, 124, 126, 101, 103, 109, 111, 117, 119, 125, 127 } };
-/* 8-bit and 4-bit columns, generated: a block is four columns of four rows; a row's pixels take the column's
-   PSMCT32 words in order (x XOR 4 on the row pairs that swap), the byte/nibble lane from x / 8 and row / 2. */
-static u16 column8[16][16], column4[16][32];
-
-static void make_columns(void)
-{
-    int y, x;
-    if (!vram)
-        vram = dw2_big_alloc(4u << 20);
-    for (y = 0; y < 16; y++) {
-        int c = y >> 2, r = y & 3, swap = (r >> 1) ^ (c & 1);
-        for (x = 0; x < 16; x++) {
-            int i = swap ? ((x & 7) ^ 4) : (x & 7);
-            column8[y][x] = (u16)(column32[2 * c + (r & 1)][i] * 4 + (((x >> 3) << 1) | (r >> 1)));
-        }
-        for (x = 0; x < 32; x++) {
-            int i = swap ? ((x & 7) ^ 4) : (x & 7);
-            column4[y][x] = (u16)(column32[2 * c + (r & 1)][i] * 8 + (((x >> 3) << 1) | (r >> 1)));
-        }
-    }
-    {   /* every byte / nibble of a block exactly once */
-        static u8 seen8[256], seen4[512];
-        int bad = 0;
-        for (y = 0; y < 16; y++)
-            for (x = 0; x < 16; x++)
-                bad |= seen8[column8[y][x]]++;
-        for (y = 0; y < 16; y++)
-            for (x = 0; x < 32; x++)
-                bad |= seen4[column4[y][x]]++;
-        if (bad)
-            dw2_log("gs: column tables are not one-to-one", 0);
-    }
-}
 
 enum { PSMCT32 = 0x00, PSMCT24 = 0x01, PSMCT16 = 0x02, PSMCT16S = 0x0a, PSMT8 = 0x13, PSMT4 = 0x14,
        PSMT8H = 0x1b, PSMT4HL = 0x24, PSMT4HH = 0x2c, PSMZ32 = 0x30, PSMZ24 = 0x31, PSMZ16 = 0x32, PSMZ16S = 0x3a };
-
-
-/* word address of a 32-bit format pixel; bp in 256-byte blocks, bw in 64-pixel units */
-static u32 addr32(u32 bp, u32 bw, u32 x, u32 y, int z)
-{
-    u32 page = (x >> 6) + (y >> 5) * (bw ? bw : 1);
-    u32 blk = z ? block32z[(y >> 3) & 3][(x >> 3) & 7] : block32[(y >> 3) & 3][(x >> 3) & 7];
-    return ((bp + page * 32 + blk) * 64 + column32[y & 7][x & 7]) & 0xfffff;
-}
-
-/* halfword address of a 16-bit format pixel */
-static u32 addr16(u32 bp, u32 bw, u32 x, u32 y, const u8 (*bt)[4])
-{
-    u32 page = (x >> 6) + (y >> 6) * (bw ? bw : 1);
-    u32 blk = bt[(y >> 3) & 7][(x >> 4) & 3];
-    return ((bp + page * 32 + blk) * 128 + column16[y & 7][x & 15]) & 0x1fffff;
-}
-
-/* byte address of a PSMT8 pixel (page 128x64, block 16x16); bw in 64-pixel units */
-static u32 addr8(u32 bp, u32 bw, u32 x, u32 y)
-{
-    u32 pw = bw >> 1;
-    u32 page = (x >> 7) + (y >> 6) * (pw ? pw : 1);
-    u32 blk = block32[(y >> 4) & 3][(x >> 4) & 7];
-    return ((bp + page * 32 + blk) * 256 + column8[y & 15][x & 15]) & 0x3fffff;
-}
-
-/* nibble address of a PSMT4 pixel (page 128x128, block 32x16) */
-static u32 addr4(u32 bp, u32 bw, u32 x, u32 y)
-{
-    u32 pw = bw >> 1;
-    u32 page = (x >> 7) + (y >> 7) * (pw ? pw : 1);
-    u32 blk = block16[(y >> 4) & 7][(x >> 5) & 3];
-    return ((bp + page * 32 + blk) * 512 + column4[y & 15][x & 31]) & 0x7fffff;
-}
 
 static const u8 (*block16_for(int psm))[4]
 {
     return psm == PSMCT16S ? block16s : psm == PSMZ16 ? block16z : psm == PSMZ16S ? block16sz : block16;
 }
 
-/* read a pixel as stored (32-bit: the word; 24: low 24 bits; 16: halfword; 8/4: index) */
-static u32 vram_read(int psm, u32 bp, u32 bw, u32 x, u32 y)
+/* the block (0 .. 16383) pixel (x, y) of a buffer at block bp, `bw` 64-pixel units wide, of format psm lies in */
+static u32 blk_of(int psm, u32 bp, u32 bw, u32 x, u32 y)
 {
-    u32 a;
+    u32 page, blk, pw = bw >> 1;
     switch (psm) {
-    case PSMCT32: case PSMZ32:
-        return vram[addr32(bp, bw, x, y, psm == PSMZ32)];
-    case PSMCT24: case PSMZ24:
-        return vram[addr32(bp, bw, x, y, psm == PSMZ24)] & 0xffffff;
-    case PSMCT16: case PSMCT16S: case PSMZ16: case PSMZ16S:
-        return ((u16 *)vram)[addr16(bp, bw, x, y, block16_for(psm))];
-    case PSMT8:
-        return ((u8 *)vram)[addr8(bp, bw, x, y)];
-    case PSMT8H:
-        return vram[addr32(bp, bw, x, y, 0)] >> 24;
-    case PSMT4:
-        a = addr4(bp, bw, x, y);
-        return (((u8 *)vram)[a >> 1] >> ((a & 1) * 4)) & 15;
-    case PSMT4HL:
-        return (vram[addr32(bp, bw, x, y, 0)] >> 24) & 15;
-    case PSMT4HH:
-        return vram[addr32(bp, bw, x, y, 0)] >> 28;
+    case PSMT8:                                  /* pages of 128 x 64, blocks of 16 x 16 */
+        page = (x >> 7) + (y >> 6) * (pw ? pw : 1);
+        blk = block32[(y >> 4) & 3][(x >> 4) & 7];
+        break;
+    case PSMT4:                                  /* pages of 128 x 128, blocks of 32 x 16 */
+        page = (x >> 7) + (y >> 7) * (pw ? pw : 1);
+        blk = block16[(y >> 4) & 7][(x >> 5) & 3];
+        break;
+    case PSMCT16: case PSMCT16S: case PSMZ16: case PSMZ16S:   /* pages of 64 x 64, blocks of 16 x 8 */
+        page = (x >> 6) + (y >> 6) * (bw ? bw : 1);
+        blk = block16_for(psm)[(y >> 3) & 7][(x >> 4) & 3];
+        break;
+    default:                                     /* 32 and 24 bits (and 8H, 4HL, 4HH): pages of 64 x 32, blocks of 8 x 8 */
+        page = (x >> 6) + (y >> 5) * (bw ? bw : 1);
+        blk = psm == PSMZ32 || psm == PSMZ24 ? block32z[(y >> 3) & 3][(x >> 3) & 7] : block32[(y >> 3) & 3][(x >> 3) & 7];
+        break;
     }
-    return 0;
-}
-
-static void vram_write(int psm, u32 bp, u32 bw, u32 x, u32 y, u32 v)
-{
-    u32 a, *w;
-    switch (psm) {
-    case PSMCT32: case PSMZ32:
-        vram[addr32(bp, bw, x, y, psm == PSMZ32)] = v;
-        return;
-    case PSMCT24: case PSMZ24:
-        w = &vram[addr32(bp, bw, x, y, psm == PSMZ24)];
-        *w = (*w & 0xff000000u) | (v & 0xffffff);
-        return;
-    case PSMCT16: case PSMCT16S: case PSMZ16: case PSMZ16S:
-        ((u16 *)vram)[addr16(bp, bw, x, y, block16_for(psm))] = (u16)v;
-        return;
-    case PSMT8:
-        ((u8 *)vram)[addr8(bp, bw, x, y)] = (u8)v;
-        return;
-    case PSMT8H:
-        w = &vram[addr32(bp, bw, x, y, 0)];
-        *w = (*w & 0x00ffffffu) | (v << 24);
-        return;
-    case PSMT4:
-        a = addr4(bp, bw, x, y);
-        ((u8 *)vram)[a >> 1] = (u8)((((u8 *)vram)[a >> 1] & (0xf0 >> ((a & 1) * 4))) | ((v & 15) << ((a & 1) * 4)));
-        return;
-    case PSMT4HL:
-        w = &vram[addr32(bp, bw, x, y, 0)];
-        *w = (*w & 0xf0ffffffu) | ((v & 15) << 24);
-        return;
-    case PSMT4HH:
-        w = &vram[addr32(bp, bw, x, y, 0)];
-        *w = (*w & 0x0fffffffu) | ((v & 15) << 28);
-        return;
-    }
+    return (bp + page * 32 + blk) & 0x3fff;
 }
 
 static int psm_bits(int psm)
@@ -239,7 +125,7 @@ static int psm_bits(int psm)
     }
 }
 
-/* 16-bit colour to 32-bit (TEXA expansion), and back */
+/* 16-bit colour to 32-bit (TEXA expansion) */
 static u32 c16to32(u32 c, int aem, u32 ta0, u32 ta1)
 {
     u32 r = (c & 31) << 3, g = ((c >> 5) & 31) << 3, b = ((c >> 10) & 31) << 3, a;
@@ -248,11 +134,6 @@ static u32 c16to32(u32 c, int aem, u32 ta0, u32 ta1)
     else
         a = (c & 0x8000) ? ta1 : ta0;
     return r | g << 8 | b << 16 | a << 24;
-}
-
-static u32 c32to16(u32 c)
-{
-    return ((c >> 3) & 31) | (((c >> 11) & 31) << 5) | (((c >> 19) & 31) << 10) | ((c >> 31) << 15);
 }
 
 /* ---------------------------------------------------------------- the drawing state
@@ -284,12 +165,8 @@ static struct {
     u32 rgba, u, v;                    /* the vertex's colour, texel coordinates (sixteenths) */
     float s, t, q;                     /* its texture coordinates */
     int xfer, xx, xy;                  /* a transfer to GS memory in progress */
-    u32 clut[512];                     /* the GS model's palette buffer: 32-bit entries, or raw 16-bit ones (clut16) */
-    int clut16;
 } rs;
 
-static u32 tc_gen = 1;                 /* GS memory generation: every transfer */
-static u32 clut_gen = 1;               /* palette buffer generation: every load that changed an entry */
 unsigned int dw2_gs_stats[8];         /* primitives, transfers, unknown words, -, -, -, -, GIF data not read (render.c) */
 
 static u32 bits(u64 v, int lo, int n) { return (u32)((v >> lo) & ((1ull << n) - 1)); }
@@ -300,118 +177,11 @@ static u64 texa_key(void) { return (u64)rs.ta0 | (u64)rs.aem << 15 | (u64)rs.ta1
 /* the texture's descriptor with how its texel is used (textures are kept apart by these too) */
 static u64 tex_word(const rsetup *c) { return c->tex | (u64)c->tcc << 34 | (u64)c->tfx << 35; }
 
-/* ---------------------------------------------------------------- CLUT */
-
-static void load_clut(u64 tex0)
-{
-    u32 cbp = bits(tex0, 37, 14), cpsm = bits(tex0, 51, 4), csm = bits(tex0, 55, 1), csa = bits(tex0, 56, 5);
-    u32 cld = bits(tex0, 61, 3), psm = bits(tex0, 20, 6), i, n;
-    int four = psm == PSMT4 || psm == PSMT4HL || psm == PSMT4HH;
-    if (!(psm == PSMT8 || psm == PSMT8H || four) || cld == 0)
-        return;
-    n = four ? 16 : 256;
-    {   /* The same load as the last one with no transfer in between leaves the table as it is. Models set TEX0
-           with a CLUT load for every material, mostly the one already loaded. */
-        static u64 memo_key;
-        static u32 memo_gen;
-        u64 k = (u64)cbp | ((u64)cpsm << 14) | ((u64)csm << 18) | ((u64)csa << 19) | ((u64)four << 24) |
-                ((u64)(rs.cbw | rs.cou << 6 | rs.cov << 12) << 25) | (1ull << 63);
-        if (k == memo_key && memo_gen == tc_gen)
-            return;
-        memo_key = k;
-        memo_gen = tc_gen;
-    }
-    for (i = 0; i < n; i++) {
-        u32 x, y, c, slot;
-        if (csm) {               /* CSM2: a line at TEXCLUT's offset, width CBW */
-            x = rs.cou * 16 + i;
-            y = rs.cov;
-            c = vram_read(cpsm ? PSMCT16 : PSMCT32, cbp, rs.cbw, x, y);
-        } else if (four) {       /* CSM1, 8x2 */
-            x = i & 7;
-            y = i >> 3;
-            c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
-        } else {                 /* CSM1, 16x16 with index bits 3 and 4 swapped */
-            u32 j = (i & 0xe7) | ((i & 8) << 1) | ((i & 16) >> 1);
-            x = j & 15;
-            y = j >> 4;
-            c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
-        }
-        if (rs.clut16 != (cpsm != 0))
-            clut_gen++;
-        rs.clut16 = cpsm != 0;         /* 16-bit entries stay raw: TEXA applies when a texel is read */
-        slot = four ? (csa * 16 + i) & 511 : i & 511;
-        if (four && !cpsm)
-            slot = ((csa & 15) * 16 + i) & 255;
-        if (rs.clut[slot] != c) {
-            rs.clut[slot] = c;
-            clut_gen++;
-        }
-    }
-}
-
 /* ---------------------------------------------------------------- texturing */
 
-/* the CLUT entries a texture of this TEX0 reads, as a hash (0 for direct colour) */
-static u64 clut_hash(u64 t0)
-{
-    static u64 h8, h4[16];
-    static u32 g8, g4[16];
-    u32 psm = bits(t0, 20, 6), i;
-    u64 h = 0xcbf29ce484222325ull;
-    if (psm == PSMT8 || psm == PSMT8H) {
-        if (g8 != clut_gen) {
-            for (i = 0; i < 256; i++)
-                h = (h ^ rs.clut[i]) * 0x100000001b3ull;
-            h8 = (h ^ (u64)rs.clut16) * 0x100000001b3ull;
-            g8 = clut_gen;
-        }
-        return h8 | 1;
-    }
-    if (psm == PSMT4 || psm == PSMT4HL || psm == PSMT4HH) {
-        u32 csa = bits(t0, 56, 5) & 15;
-        if (g4[csa] != clut_gen) {
-            for (i = 0; i < 16; i++)
-                h = (h ^ rs.clut[csa * 16 + i]) * 0x100000001b3ull;
-            h4[csa] = (h ^ (u64)rs.clut16 ^ 0x44) * 0x100000001b3ull;
-            g4[csa] = clut_gen;
-        }
-        return h4[csa] | 1;
-    }
-    return 0;
-}
-static u32 tex_fetch_raw(u64 tex0, int x, int y);
 static int nofog, noz, notex;          /* DW2_NOFOG, DW2_NOZ, DW2_NOTEX: without fog, depth test, textures (debug) */
 static void gs_sync(void) {}          /* (there are no raster threads to wait for) */
-
-/* Areas of GS memory drawn to or copied into recently, in blocks [lo, hi): a texture inside one is read live (it
-   changes while cached copies would not). An area is the buffer width times the rows written, rounded to pages,
-   and it counts for two frames after it was last written: the title's crystals copy into a work area that in a
-   battle holds ordinary textures, and when such areas never expired, 1.4 million battle primitives a second were
-   drawn on the GS thread after draining the raster threads. */
-static struct { u32 lo, hi, frame; } tc_area[8];
 unsigned int dw2_vblanks(void);
-#define tc_frame (dw2_vblanks() / 2)           /* frames: two fields each */
-static void tc_note_area(u32 lo, u32 hi)
-{
-    int i, old = 0;
-    for (i = 0; i < 8; i++) {
-        if (tc_area[i].lo == lo && tc_area[i].hi) {
-            if (tc_frame - tc_area[i].frame > 2 || hi > tc_area[i].hi)
-                tc_gen++;                    /* drawn again after it expired: cached copies of it are old */
-            if (hi > tc_area[i].hi) tc_area[i].hi = hi;
-            tc_area[i].frame = tc_frame;
-            return;
-        }
-        if (tc_area[i].frame < tc_area[old].frame || !tc_area[i].hi)
-            old = i;
-        if (!tc_area[old].hi) break;
-    }
-    tc_area[old].lo = lo;
-    tc_area[old].hi = hi;
-    tc_area[old].frame = tc_frame;
-    tc_gen++;                                /* a new area: copies of textures in it may be cached */
-}
 
 /* the blocks a buffer of `bw` 64-pixel units, format psm, covers in its first `rows` rows */
 static u32 area_blocks(u32 bw, int psm, u32 rows)
@@ -422,23 +192,6 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
     return (bw ? bw : 1) * ((rows + ph - 1) / ph) * 32u;
 }
 
-/* per frame buffer (FBP): drawn with the half-line Y offset (sceGsSetHalfOffset), i.e. it holds the odd lines of
-   an interlaced picture (frame_out's deinterlacing) */
-static u8 fb_half[512];
-
-static u32 tex_fetch_raw(u64 tex0, int x, int y)
-{
-    u32 tbp = bits(tex0, 0, 14), tbw = bits(tex0, 14, 6), psm = bits(tex0, 20, 6), v;
-    v = vram_read(psm, tbp, tbw, (u32)x, (u32)y);
-    switch (psm) {
-    case PSMCT32: return v;
-    case PSMCT24: return v | ((rs.aem && !(v & 0xffffff)) ? 0 : rs.ta0 << 24);
-    case PSMCT16: case PSMCT16S: return c16to32(v, rs.aem, rs.ta0, rs.ta1);
-    case PSMT8: case PSMT8H: v = rs.clut[v & 255]; break;
-    default: v = rs.clut[(bits(tex0, 56, 5) & 15) * 16 + (v & 15)]; break;
-    }
-    return rs.clut16 ? c16to32(v, rs.aem, rs.ta0, rs.ta1) : v;
-}
 
 #define RENDER_MARK 0x44573249u
 enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_SOURCE = 7, RC_TICK = 8, RC_GRAY = 9 };
@@ -466,33 +219,29 @@ static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 static void xfer_start(void)
 {
     u32 dir = rs.x.dir;
-    tc_gen++;
+    g_load_end();                      /* (a load whose pixels did not all come: what came) */
     if (gpu)
         gpu_xfer();
     rs.xx = 0;
     rs.xy = 0;
-    rs.xfer = dir == 0 && !g_xfer_drop;
-    if (dir == 0 || dir == 2)
-        tex_survey_upload(rs.x.dbp, rs.x.dbw, rs.x.dpsm, rs.x.dx, rs.x.dy, rs.x.w, rs.x.h);
+    rs.xfer = dir == 0 && !g_xfer_drop && g_load.on;
     g_xfer_drop = 0;
     dw2_gs_stats[1]++;
-    if (dir == 2)                      /* local to local: a piece of a target's picture into the texture table */
-        tc_note_area(rs.x.dbp, rs.x.dbp + area_blocks(rs.x.dbw, (int)rs.x.dpsm, rs.x.dy + rs.x.h));
 }
 
-/* the pixels of a transfer to GS memory, as 32-bit words */
+/* the pixels of a load (32-bit words), for a load into a target's place (g_load): textures are the table's, from
+   their loaders (port/src/texstore.c) */
 static void xfer_data(const u32 *w, unsigned int nwords)
 {
-    u32 dbp = rs.x.dbp, dbw = rs.x.dbw, dpsm = rs.x.dpsm, dx = rs.x.dx, dy = rs.x.dy, rw = rs.x.w, rh = rs.x.h;
-    int bpp = psm_bits((int)dpsm);
+    u32 rw = rs.x.w, rh = rs.x.h;
+    int bpp = psm_bits((int)rs.x.dpsm);
     unsigned int i;
-    tc_gen++;
     if (!rs.xfer || !rw)
         return;
     if (bpp == 24) {                   /* 24-bit: packed 3 bytes per pixel */
         const u8 *b = (const u8 *)w;
         for (i = 0; i + 3 <= nwords * 4 && rs.xy < (int)rh; i += 3) {
-            vram_write((int)dpsm, dbp, dbw, (dx + rs.xx) & 2047, (dy + rs.xy) & 2047, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
+            g_load_pixel(rs.xy * (int)rw + rs.xx, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
             if (++rs.xx >= (int)rw) { rs.xx = 0; rs.xy++; }
         }
     } else {
@@ -500,14 +249,15 @@ static void xfer_data(const u32 *w, unsigned int nwords)
         for (i = 0; i < nwords && rs.xy < (int)rh; i++) {
             int k;
             for (k = 0; k < per && rs.xy < (int)rh; k++) {
-                u32 v = bpp == 32 ? w[i] : (w[i] >> (k * bpp)) & ((1u << bpp) - 1);
-                vram_write((int)dpsm, dbp, dbw, (dx + rs.xx) & 2047, (dy + rs.xy) & 2047, v);
+                g_load_pixel(rs.xy * (int)rw + rs.xx, bpp == 32 ? w[i] : (w[i] >> (k * bpp)) & ((1u << bpp) - 1));
                 if (++rs.xx >= (int)rw) { rs.xx = 0; rs.xy++; }
             }
         }
     }
-    if (rs.xy >= (int)rh)
+    if (rs.xy >= (int)rh) {
         rs.xfer = 0;
+        g_load_end();
+    }
 }
 
 /* ---------------------------------------------------------------- the renderer's commands (port/src/render.c)
@@ -539,7 +289,6 @@ static void render_material(const r_material *m)
         c->tex = dw2_render_texture_word(m->texture) & ~(7ull << 34);
         c->tcc = m->texture_alpha & 1;
         c->tfx = m->texfunc & 3;
-        load_clut(tex_word(c));
         touched();
     }
     if (m->set & R_SET_REREAD)
@@ -547,7 +296,6 @@ static void render_material(const r_material *m)
     if (m->set & R_SET_PALETTE) {             /* another palette and texel format for the texture */
         const u64 keep = (0x3full << 20) | (0x7ffffffull << 37);
         c->tex = (c->tex & ~keep) | (dw2_render_texture_word(m->palette) & keep);
-        load_clut(tex_word(c));
         touched();
     }
     if (m->set & R_SET_SAMPLER) {
@@ -814,6 +562,7 @@ static void vs_check(void)                   /* the GS thread, between pieces of
 }
 
 static volatile int view_req;               /* dw2_gs_store_image asks, the GS thread answers */
+static struct { u32 bp, bw, psm; int x, y, w, h; u8 *dst; } view;
 static void *gs_thread(void *arg)
 {
     struct dw2_ts nap = { 0, 50000 };
@@ -850,10 +599,9 @@ static void *gs_thread(void *arg)
         vs_check();
         if (gpu_on)
             gpu_pending(0);
-        if (view_req) {                     /* the game reads GS memory (dw2_gs_store_image): what the GPU drew, first */
+        if (view_req) {                     /* the game reads a buffer (dw2_gs_store_image): the GPU is this thread's */
             if (gpu_on)
-                gpu_cpu_view();
-            gs_sync();
+                g_store(view.bp, view.bw, view.psm, view.x, view.y, view.w, view.h, view.dst);
             __sync_synchronize();
             view_req = 0;
         }
@@ -878,7 +626,6 @@ static void gs_start(void)
     nofog = getenv("DW2_NOFOG") != 0;
     noz = getenv("DW2_NOZ") != 0;
     notex = getenv("DW2_NOTEX") != 0;
-    make_columns();
     gpu_start();
     queue = dw2_big_alloc(QUEUE_QW * 16);
     pthread_create(&th, 0, gs_thread, 0);
@@ -964,34 +711,26 @@ void dw2_render_enqueue(const void *qw, unsigned int count)
     enqueue((const u32 *)qw, count);
 }
 
-/* GS memory to the game (sceGsExecStoreImage, port/src/gslib.c): the pixels of a rectangle, in the layout a
-   local-to-host transfer delivers them (4 bytes a pixel for PSMCT32, 3 for PSMCT24, 2 for the 16-bit formats),
-   once everything queued has been drawn. The opening's last picture is fetched so, to turn it grey. From GS
-   memory: the GS thread first brings back what the GPU renderer drew (view_req; the GPU is that thread's). */
+/* A buffer's rectangle to the game (sceGsExecStoreImage, port/src/gslib.c), in the layout a local-to-host transfer
+   delivers it (gs_gpu.h, g_store), once everything queued has been drawn: the opening's last picture is fetched so,
+   to turn it grey. The GS thread reads it (view_req: the GPU is that thread's). */
 void dw2_gs_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
                         unsigned int w, unsigned int h, unsigned char *dst)
 {
-    unsigned int x, y, bytes = spsm == PSMCT24 ? 3 : (spsm == PSMCT16 || spsm == 10) ? 2 : 4;
     gs_start();
     dw2_gs_drain();
-    if (!vram)
-        return;
     {
         struct dw2_ts nap = { 0, 50000 };
         unsigned int spins = 0, waits = 0;
+        view.bp = sbp; view.bw = sbw; view.psm = spsm; view.x = (int)x0; view.y = (int)y0; view.w = (int)w; view.h = (int)h;
+        view.dst = dst;
+        __sync_synchronize();
         view_req = 1;
         while (view_req && waits++ < 40000000u)
             relax(&spins, &nap);
     }
     if (dw2_opening_runs && x0 == 0 && y0 == 0 && w == 640 && spsm == PSMCT32)
         gray_take(sbp);                     /* (CGrayOut::GrayGetScene: a whole frame buffer) */
-    for (y = 0; y < h; y++)
-        for (x = 0; x < w; x++) {
-            u32 v = vram_read((int)spsm, sbp, sbw, (x0 + x) & 2047, (y0 + y) & 2047);
-            unsigned int k;
-            for (k = 0; k < bytes; k++)
-                *dst++ = (unsigned char)(v >> (8 * k));
-        }
 }
 
 /* port/src/native_model.c, native_stage.c: what a native program computed, in the layout the vector unit left it
@@ -1204,305 +943,28 @@ void dw2_gs_poll(void)
     frame_out(-1, 1);
 }
 
-/* the display as RGB, to a PNG (to_file) or to the host's window: the buffer done_fbp (in 2048-pixel units), or
-   the one the display registers name */
-static int plog_parity, plog_same;
+/* the display to the host's window (gs_gpu.h, gpu_frame: the buffer done_fbp, in 2048-pixel units, or the one the
+   display registers name), or to a PNG (to_file: DW2_FRAMES) */
 static void frame_out(int done_fbp, int to_file)
 {
     static u8 *rgb;
-    u64 pmode, fb, disp;
-    int circuit, w, h, x, y, magh, field, rows;
-    u32 fbp, fbw, psm, dbx, dby;
+    int w, rows;
     char path[512];
     const char *dir;
-    gs_sync();
-    if (gpu) {
-        if (!to_file)
-            gpu_mode();
-        if (gpu_on) {
-            if (to_file)
-                gpu_cpu_view();
-            else if (gpu_frame(done_fbp))
-                return;
-        }
-    }
-    if (!vram)
-        make_columns();
-    if (!rgb)
-        rgb = dw2_big_alloc(640 * 1024 * 3);
-    pmode = DW2_REG64(0x12000000u);
-    circuit = (pmode & 2) ? 2 : 1;
-    fb = DW2_REG64(0x12000000u + (circuit == 2 ? 0x90 : 0x70));
-    disp = DW2_REG64(0x12000000u + (circuit == 2 ? 0xa0 : 0x80));
-    fbp = (done_fbp >= 0 ? (u32)done_fbp : bits(fb, 0, 9)) * 32; fbw = bits(fb, 9, 6); psm = bits(fb, 15, 5);
-    dbx = bits(fb, 32, 11); dby = bits(fb, 43, 11);
-    magh = bits(disp, 23, 4) + 1;
-    w = (int)(bits(disp, 32, 12) + 1) / magh;
-    h = (int)(bits(disp, 44, 11) + 1) / ((int)bits(disp, 27, 2) + 1);
-    /* interlaced field mode (SMODE2 INT and FFMD): the buffer holds one field; show each line twice */
-    field = (DW2_REG64(0x12000020u) & 3) == 3;
-    if (field)
-        h /= 2;
-    if (w > 640) w = 640;
-    if (h > 512) h = 512;
-    if (w <= 0 || h <= 0) { w = 640; h = 448; }
-    rows = field ? h * 2 : h;
-    {   /* The display's GS memory address of each pixel, kept while the layout stays (every frame converted the
-           swizzled address of 287,000 pixels: a tenth of the GS thread's time in a battle); 16-bit pixels through a
-           table. */
-        static u32 *ats[2], keys[2][8], use;     /* two layouts: the two display buffers alternate */
-        static u8 (*lut16)[4];
-        u32 k[8] = { psm, fbp, fbw, dbx, dby, (u32)w, (u32)rows, (u32)field }, *at, *key;
-        int is16 = psm == PSMCT16 || psm == PSMCT16S, i, n = w * rows, slot;
-        if (!ats[0]) {
-            ats[0] = dw2_big_alloc(640 * 1024 * 4);
-            ats[1] = dw2_big_alloc(640 * 1024 * 4);
-            lut16 = dw2_big_alloc(65536 * 4);
-            for (i = 0; i < 65536; i++) {
-                u32 c = c16to32((u32)i, 0, 0, 0);
-                lut16[i][0] = (u8)c; lut16[i][1] = (u8)(c >> 8); lut16[i][2] = (u8)(c >> 16);
-            }
-        }
-        slot = !__builtin_memcmp(k, keys[0], sizeof k) ? 0 : !__builtin_memcmp(k, keys[1], sizeof k) ? 1 : -1;
-        if (slot < 0) {
-            slot = (int)(use++ & 1);
-            __builtin_memcpy(keys[slot], k, sizeof k);
-            at = ats[slot];
-            for (y = 0; y < rows; y++)
-                for (x = 0; x < w; x++) {
-                    u32 ax = dbx + (u32)x, ay = dby + (u32)(field ? y / 2 : y);
-                    at[y * w + x] = is16 ? addr16(fbp, fbw, ax, ay, block16_for((int)psm))
-                                         : addr32(fbp, fbw, ax, ay, 0);
-                }
-        }
-        at = ats[slot];
-        (void)key;
-        if (is16) {
-            const u16 *v16 = (const u16 *)vram;
-            for (i = 0; i < n; i++) {
-                const u8 *c = lut16[v16[at[i]]];
-                rgb[i * 3] = c[0]; rgb[i * 3 + 1] = c[1]; rgb[i * 3 + 2] = c[2];
-            }
-        } else {
-            for (i = 0; i < n; i++) {
-                u32 c = vram[at[i]];
-                rgb[i * 3] = (u8)c; rgb[i * 3 + 1] = (u8)(c >> 8); rgb[i * 3 + 2] = (u8)(c >> 16);
-            }
-        }
-    }
-    if (field && !to_file && dw2_gs_soft_only) {
-        /* The attract opening: every field is another moment (60 a second), so two woven fields show two moments
-           in alternate lines, a comb on everything that moves. Each field is shown alone instead: its 224 lines
-           where they belong (the odd field one line lower), the lines between them the mean of their neighbours. */
-        static u8 *one;
-        int parity = fb_half[(fbp >> 5) & 511], fh = h > 256 ? 256 : h, row = w * 3, r, x2;
-        if (!one)
-            one = dw2_big_alloc(640 * 256 * 3);
-        for (r = 0; r < fh; r++)
-            __builtin_memcpy(one + r * row, rgb + (r * 2) * row, (unsigned int)row);
-        for (r = 0; r < fh * 2; r++) {
-            int k = (r - parity) >> 1, exact = !((r - parity) & 1);
-            int k0 = k < 0 ? 0 : k >= fh ? fh - 1 : k, k1 = exact ? k0 : (k + 1 >= fh ? fh - 1 : k + 1 < 0 ? 0 : k + 1);
-            const u8 *a = one + k0 * row, *b = one + k1 * row;
-            u8 *o = rgb + r * row;
-            if (exact)
-                __builtin_memcpy(o, a, (unsigned int)row);
-            else
-                for (x2 = 0; x2 < row; x2++)
-                    o[x2] = (u8)((a[x2] + b[x2] + 1) >> 1);
-        }
-    } else if (field && !to_file && !getenv("DW2_BOB")) {
-        /* Interlaced field mode: the game draws 640 x 224 per field, the odd field half a line lower (the buffer
-           drawn with the half-line Y offset, fb_half). On the PS2 a TV interleaves two fields into 448 lines;
-           showing each field with doubled lines halves the vertical detail and makes a still picture jump half a
-           line every field. The two newest fields are woven into one picture here (see below). A field the game
-           shows twice gives the same picture twice. DW2_BOB=1 shows doubled lines instead. */
-        static u8 *fld[2][2], *cur, *last_out;      /* per parity: the latest and the one before; the last output */
-        static int have[2][2], prev_w, prev_h, out_ok;
-        static int flip = -1, traced;
-        int parity, fh = h, yy, row = w * 3;
-        if (flip < 0) flip = getenv("DW2_FIELDFLIP") != 0;
-        parity = fb_half[(fbp >> 5) & 511] ^ flip;
-        plog_parity = parity;
-        {   /* a parity that has had no field for a while is not woven in: the game draws both fields alike
-               (the Modifications' NO INTERLACING), and the last odd one would stand in every second line */
-            static int age[2];
-            age[parity] = 0;
-            if (age[!parity] < 1000)
-                age[!parity]++;
-            if (age[!parity] > 8)
-                have[!parity][0] = have[!parity][1] = 0;
-        }
-        if (traced < 12 && getenv("DW2_TRACE")) {
-            char tl[64];
-            snprintf(tl, sizeof tl, "fbp %x parity %d", fbp, parity);
-            dw2_log("field: ", tl);
-            traced++;
-        }
-        if (!cur) {
-            int i2;
-            for (i2 = 0; i2 < 4; i2++)
-                fld[i2 >> 1][i2 & 1] = dw2_big_alloc(640 * 256 * 3);
-            cur = dw2_big_alloc(640 * 256 * 3);
-            last_out = dw2_big_alloc(640 * 512 * 3);
-        }
-        if (fh > 256) fh = 256;
-        if (prev_w != w || prev_h != fh) {
-            have[0][0] = have[0][1] = have[1][0] = have[1][1] = out_ok = 0;
-            prev_w = w;
-            prev_h = fh;
-        }
-        for (yy = 0; yy < fh; yy++)
-            __builtin_memcpy(cur + yy * row, rgb + (yy * 2) * row, (unsigned int)row);
-        if (out_ok && have[parity][0] && !__builtin_memcmp(cur, fld[parity][0], (unsigned int)(fh * row))) {
-            __builtin_memcpy(rgb, last_out, (unsigned int)(fh * 2 * row));     /* the same field again */
-            plog_same = 1;
-        } else {
-            plog_same = 0;
-            u8 *t = fld[parity][1];
-            fld[parity][1] = fld[parity][0];
-            fld[parity][0] = cur;
-            cur = t;
-            have[parity][1] = have[parity][0];
-            have[parity][0] = 1;
-            {
-                /* Weave: each field's lines where a TV shows them. The game's text and 2D art are drawn for 448
-                   lines, each field sampling every other row, so only both fields together show them whole. Where
-                   the two fields are of different moments (motion) a plain weave shows a comb; those pixels get a
-                   vertical (1 2 1) filter over the weave, which mixes the two moments as a TV's phosphor and the
-                   eye do. DW2_DEINTERLACE picks where: "adaptive" (the default) filters what changed since the
-                   previous field of either parity, and two pixels and a field line around it, so a still picture
-                   is the exact weave, sharp and the same in every field; "blend" filters everything; "weave"
-                   nothing. */
-                const u8 *now = fld[parity][0], *old = fld[parity][1], *other = fld[!parity][0], *other_old = fld[!parity][1];
-                int temporal = have[parity][1] && have[!parity][1], weave = have[!parity][0];
-                int rows2 = fh * 2, n3 = row / 3, k, x;
-                static int mode = -1;        /* 0 blend, 1 adaptive, 2 weave */
-                static u8 *mot, *dil, *rowany;
-                u8 *wv = last_out;           /* the weave (last_out is rewritten with the result below) */
-                if (mode < 0) {
-                    const char *e = getenv("DW2_DEINTERLACE");
-                    mode = !e ? 1 : e[0] == 'b' ? 0 : e[0] == 'w' ? 2 : 1;
-                }
-                if (!mot) {
-                    mot = dw2_big_alloc(640 * 258);
-                    dil = dw2_big_alloc(640 * 258);
-                    rowany = dw2_big_alloc(4096);
-                }
-                for (yy = 0; yy < rows2; yy++) {
-                    const u8 *src = ((yy & 1) == parity || !weave) ? now + (yy >> 1) * row : other + (yy >> 1) * row;
-                    __builtin_memcpy(wv + yy * row, src, (unsigned int)row);
-                }
-                if (mode == 1 && weave) {
-                    /* what moved: either field against its predecessor, per field line */
-                    for (k = 0; k < fh; k++) {
-                        const u8 *a = now + k * row, *ao = old + k * row, *q = other + k * row, *qo = other_old + k * row;
-                        u8 *m = mot + k * 640;
-                        if (!temporal) {
-                            __builtin_memset(m, 1, (unsigned int)n3);
-                            continue;
-                        }
-                        if (!__builtin_memcmp(a, ao, (unsigned int)row) && !__builtin_memcmp(q, qo, (unsigned int)row)) {
-                            __builtin_memset(m, 0, (unsigned int)n3);
-                            continue;
-                        }
-                        for (x = 0; x < n3; x++) {
-                            int i3 = x * 3;
-                            int d1 = __builtin_abs(a[i3] - ao[i3]) + __builtin_abs(a[i3 + 1] - ao[i3 + 1]) +
-                                     __builtin_abs(a[i3 + 2] - ao[i3 + 2]);
-                            int d2 = __builtin_abs(q[i3] - qo[i3]) + __builtin_abs(q[i3 + 1] - qo[i3 + 1]) +
-                                     __builtin_abs(q[i3 + 2] - qo[i3 + 2]);
-                            m[x] = (u8)(d1 > 24 || d2 > 24);
-                        }
-                    }
-                    for (k = 0; k < fh; k++) {
-                        const u8 *m0 = mot + (k ? k - 1 : 0) * 640, *m1 = mot + k * 640;
-                        const u8 *m2 = mot + (k + 1 < fh ? k + 1 : k) * 640;
-                        u8 *dd = dil + k * 640;
-                        int any = 0;
-                        for (x = 0; x < n3; x++) {
-                            int x0 = x >= 2 ? x - 2 : 0, x1 = x + 2 < n3 ? x + 2 : n3 - 1, j, on = 0;
-                            for (j = x0; j <= x1; j++)
-                                on |= m0[j] | m1[j] | m2[j];
-                            dd[x] = (u8)on;
-                            any |= on;
-                        }
-                        rowany[k] = (u8)any;
-                    }
-                }
-                for (yy = 0; yy < rows2; yy++) {
-                    const u8 *c1 = wv + yy * row, *u1 = wv + (yy ? yy - 1 : 0) * row;
-                    const u8 *d1 = wv + (yy + 1 < rows2 ? yy + 1 : yy) * row;
-                    u8 *o = rgb + yy * row;
-                    int xx;
-                    if (mode == 2 || !weave || (mode == 1 && !rowany[yy >> 1])) {
-                        __builtin_memcpy(o, c1, (unsigned int)row);
-                    } else if (mode == 0) {
-                        for (xx = 0; xx < row; xx++)
-                            o[xx] = (u8)((u1[xx] + 2 * c1[xx] + d1[xx] + 2) >> 2);
-                    } else {
-                        const u8 *dd = dil + (yy >> 1) * 640;
-                        for (x = 0; x < n3; x++) {
-                            int i3 = x * 3;
-                            if (dd[x]) {
-                                o[i3] = (u8)((u1[i3] + 2 * c1[i3] + d1[i3] + 2) >> 2);
-                                o[i3 + 1] = (u8)((u1[i3 + 1] + 2 * c1[i3 + 1] + d1[i3 + 1] + 2) >> 2);
-                                o[i3 + 2] = (u8)((u1[i3 + 2] + 2 * c1[i3 + 2] + d1[i3 + 2] + 2) >> 2);
-                            } else {
-                                o[i3] = c1[i3]; o[i3 + 1] = c1[i3 + 1]; o[i3 + 2] = c1[i3 + 2];
-                            }
-                        }
-                    }
-                }
-            }
-            __builtin_memcpy(last_out, rgb, (unsigned int)(fh * 2 * row));
-            out_ok = 1;
-        }
-    }
+    if (!gpu)
+        return;
     if (!to_file) {
-        static int plog = -1;                /* DW2_PRESENTLOG=1: a line per frame shown (time, buffer, field, change) */
-        if (plog < 0) plog = getenv("DW2_PRESENTLOG") != 0;
-        if (plog) {
-            static long long last;
-            static u8 *prev;
-            long long now = dw2_now_us();
-            unsigned int d = 0;
-            int i, n = w * rows * 3;
-            char tl[120];
-            if (!prev) prev = dw2_big_alloc(640 * 1024 * 3);
-            for (i = 0; i < n; i += 61)
-                d += (unsigned int)__builtin_abs(rgb[i] - prev[i]);
-            __builtin_memcpy(prev, rgb, (unsigned int)n);
-            snprintf(tl, sizeof tl, "vb %u dt %u fbp %x field %d parity %d same %d change %u", dw2_vblanks(),
-                     (unsigned int)(now - last), fbp, field, plog_parity, plog_same, d);
-            dw2_log("present: ", tl);
-            last = now;
-        }
-        {   /* DW2_PRESENTDUMP=N[,COUNT]: from vertical blank N, the next COUNT (16) pictures as they are shown,
-               to presentNN.png in the current directory */
-            static int from = -2, left, num;
-            if (from == -2) {
-                const char *e = getenv("DW2_PRESENTDUMP");
-                from = e ? atoi(e) : -1;
-                left = 16;
-                while (e && *e && *e != ',') e++;
-                if (e && *e == ',') left = atoi(e + 1);
-            }
-            if (from >= 0 && (int)dw2_vblanks() >= from && left > 0) {
-                char pp[40];
-                snprintf(pp, sizeof pp, "present%02d.png", num++);
-                write_png(pp, rgb, w, rows);
-                left--;
-            }
-        }
-        {   /* 30 pictures a second: every second one (each still made from both fields) */
-            static unsigned int n;
-            if (gpu && gpu->option(DW2_OPT_FPS) == 30 && (++n & 1))
-                return;
-        }
-        dw2_host->present(rgb, w, rows);
+        gpu_mode();
+        if (gpu_on)
+            gpu_frame(done_fbp);
         return;
     }
+    if (!gpu_on)
+        return;
+    if (!rgb)
+        rgb = dw2_big_alloc(1024 * 1024 * 3);
+    if (!g_frame_rgb(done_fbp, rgb, &w, &rows))
+        return;
     dir = getenv("DW2_FRAMES");
     {
         int k = 0, n = frame_number++, d;
@@ -1519,8 +981,10 @@ static void frame_out(int done_fbp, int to_file)
         static unsigned int last[8];
         char line[160];
         int k = 0, i;
-        unsigned int vals[8] = { (u32)pmode, (u32)fb, fbp, dw2_gs_stats[0] - last[0], dw2_gs_stats[1] - last[1],
-                                 dw2_gs_stats[3] - last[3], dw2_gs_stats[2] - last[2], rs.c[0].fbp };
+        u64 pmode = DW2_REG64(0x12000000u), fb = disp_reg();
+        unsigned int vals[8] = { (u32)pmode, (u32)fb, (u32)(done_fbp >= 0 ? (u32)done_fbp * 32 : bits(fb, 0, 9) * 32),
+                                 dw2_gs_stats[0] - last[0], dw2_gs_stats[1] - last[1], dw2_gs_stats[3] - last[3],
+                                 dw2_gs_stats[2] - last[2], rs.c[0].fbp };
         static const char hx[] = "0123456789abcdef";
         for (i = 0; i < 8; i++) {
             int d;
