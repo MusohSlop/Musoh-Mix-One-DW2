@@ -85,3 +85,4 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   Main merges and tests until they hand back.
 - 2026-12-02: lane native-vu0b has handed back (merged at 4948e5f5); `vu.c` (now only under port/tests/ref/), `native_vu0.c`, `vu0lib.c` and the VU0 macro layer are main's again. Main's baselines of 4948e5f5 replace 40b703d4's (the heap moved -64 KB).
 - 2026-12-02: lane native-gpu has handed back (merged after native-vu0b); the renderer files and the display units are main's again; native-libs keeps its files.
+- 2026-12-02: lane native-libs has handed back (merged); its game units and draw2d.c are main's again. No lane runs.
