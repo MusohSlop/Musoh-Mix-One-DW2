@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* Model packet draft; ambient vectors use the original shared VU0 family. */
 #include "ee_macros.h"
@@ -62,7 +63,7 @@ void draw_model_vu1(void *arg0) {
     const MdlPacketReference *reference;
 
     temp_v1 = M2C_FIELD(arg0, u16 *, 0x2C) + 1;
-    temp_s4 = ((MdlUnitPk *)arg0)->packet[*(s32 *)0x70003FFC];
+    temp_s4 = ((MdlUnitPk *)arg0)->packet[DW2_FRAME_PARITY];
     M2C_FIELD(arg0, u16 *, 0x2C) = (u16) temp_v1;
     if ((short)temp_v1 < 3) {
         ((MdlPacketWord *)temp_s4)[2].d[0] = M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)->tag.command;
@@ -90,7 +91,7 @@ void draw_model_vu1(void *arg0) {
             M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u8 *, 0x191) = 0U;
         }
     }
-    temp_s6 = &gVif1Packet[*(s32 *)0x70003FFC];
+    temp_s6 = &gVif1Packet[DW2_FRAME_PARITY];
     GetAmbient(sp);
     /* NO ITEM GLOW (0x20f158): the colours of the attack, defence and Musou items are left out */
     if (MOD_PICK(NO_ITEM_GLOW, M2C_FIELD(arg0, s32 *, 0x21D8) != 0, 1)) {

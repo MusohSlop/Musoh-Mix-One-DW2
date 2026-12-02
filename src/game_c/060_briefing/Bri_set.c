@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
 /* briefing.c: Bri_set (per-frame update of the briefing GS packets: menu cursors, gauges,
@@ -130,7 +131,7 @@ extern volatile int gScreenX, gScreenY, gResV_div;
 extern int get_locus_id(BriGroup *group);
 extern int g_get_blink(int frame, int period);
 
-#define SPR_FRAME (*(int *)0x70003ffc)
+#define SPR_FRAME (DW2_FRAME_PARITY)
 #define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
     ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | ((u64)(q) << 32))
 #define RGBAQ(r, g, b, a) SCE_GS_SET_RGBAQ(r, g, b, a, 1)

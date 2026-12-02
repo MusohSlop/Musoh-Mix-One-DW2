@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "054_charsel.h"
 #if DW2_REGION == DW2_REGION_FR
@@ -107,7 +108,7 @@ void set_charsel(void)
  SelectionGouraud *side,*sd;
  float target,d,f,s,c;
  CselModel *m;
- pk=csel_buff->pkt[*(int *)0x70003ffc];
+ pk=csel_buff->pkt[DW2_FRAME_PARITY];
  chara=g_csel_char_table[csel_buff->selected][0];
  csel_buff->vec[0]=gstatus.record[chara].kills*21/400*6;
  U16(pk,0x250)=(unsigned short)(gScreenX+cs_init_data[0x48]+csel_buff->vec[0])<<4;

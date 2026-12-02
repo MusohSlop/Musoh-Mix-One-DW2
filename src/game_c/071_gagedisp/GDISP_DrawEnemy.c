@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "071_gagedisp.h"
 
 #define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv) \
@@ -39,7 +40,7 @@ void GDISP_DrawEnemy(void)
     model = GdEnModelID;
     tex = GdEnTexInfo;
     info = &tex[7];
-    packet = &GdEnPkt[*(int *)0x70003ffc];
+    packet = &GdEnPkt[DW2_FRAME_PARITY];
     sprite = &packet->sprites[7];
     texture = gdisp_texture_word(model + info->palette);
     uv[0].x = info->u + (model % 8) * info->width;
@@ -78,5 +79,5 @@ void GDISP_DrawEnemy(void)
     gage = packet->gage;
     level = ((GdEnCorpsMorale % 100) << 6) / 100 + GD_EN_MORALE_X;
     *(unsigned short *)(gage + 0xd0) = *(unsigned short *)(gage + 0xb0) = (gScreenX + level) << 4;
-    sceVif1PkRef(gVif1Packet[*(int *)0x70003ffc], packet, sizeof(EnemyPacket) / 16, 0, 0, 0);
+    sceVif1PkRef(gVif1Packet[DW2_FRAME_PARITY], packet, sizeof(EnemyPacket) / 16, 0, 0, 0);
 }

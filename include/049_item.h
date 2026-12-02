@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_049_ITEM_H
 #define DW2_049_ITEM_H
 /* item.c: field items. */
@@ -66,7 +67,7 @@ typedef struct ItemResultState {
     ItemResultEntry result[3];
 } ItemResultState;
 
-#define ITEM_DBUF_ID (*(int *)0x70003ffc)
+#define ITEM_DBUF_ID (DW2_FRAME_PARITY)
 extern u_long64 gVif1Packet[][4];
 extern void disp_item_shadow(void);
 extern int bInViewVolume(float *);

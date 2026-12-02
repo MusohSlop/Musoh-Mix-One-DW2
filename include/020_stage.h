@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_020_STAGE_H
 #define DW2_020_STAGE_H
 /* stage.c: stage geometry drawing and stage base data. */
@@ -74,7 +75,7 @@ typedef struct StageVif1Packet {
     unsigned char data[32];
 } StageVif1Packet;
 extern StageVif1Packet gVif1Packet[2];
-#define STAGE_DBUF_ID (*(int *)0x70003ffc)
+#define STAGE_DBUF_ID (DW2_FRAME_PARITY)
 
 /* GS fog terms from the fog range (calc_fog_fab, also inlined into draw_stage). */
 static __inline__ void stage_calc_fog_fab(void)

@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "034_horse.h"
 #include "009_gsfunc.h"
 #include "020_stage.h"
@@ -123,7 +124,7 @@ void CheckDispUnit(void)
             level = check_view(disp->actor.frame->pos, disp->screen);
             disp->level = level;
             if ((short)level) {
-                packet = disp->packet[*(int *)0x70003ffc];
+                packet = disp->packet[DW2_FRAME_PARITY];
                 if (disp->actor.frame->horse)
                     SetDispHorse(disp->actor.frame->horse);
                 if (disp->owner->fading && (U)(disp->actor.frame->action - 47) < 2) {

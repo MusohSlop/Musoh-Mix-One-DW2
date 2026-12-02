@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_021_FRAME_H
 #define DW2_021_FRAME_H
 /* Shared declarations for /home/asuzuki/act3/sc/frame.c (TU 021).
@@ -98,7 +99,7 @@ typedef struct Frame {
     unsigned char pad48[8];
     float x, y, z, w;            /* 0x050 */
     unsigned char pad60[0x70];
-    float matrix[2][4][4];       /* 0x0d0: local matrices, double-buffered by *(int *)0x70003ffc */
+    float matrix[2][4][4];       /* 0x0d0: local matrices, double-buffered by DW2_FRAME_PARITY */
     float pivot_x, pivot_y, pivot_z, pivot_w; /* 0x150 */
     float prev[4];               /* 0x160 */
     float normal[4];             /* 0x170 */

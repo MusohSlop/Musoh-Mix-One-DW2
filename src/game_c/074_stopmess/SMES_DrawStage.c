@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* stopmess.c: SMES_DrawStage */
 typedef unsigned long long u64;
 
@@ -21,12 +22,12 @@ void SMES_DrawStage(void)
 
     SMES_StgTime++;
     phase = SMES_StgTime % 128;
-    packet = SMStgPkt[*(int *)0x70003ffc];
+    packet = SMStgPkt[DW2_FRAME_PARITY];
     if (phase < 64) {
         alpha = (64 - phase) * 2;
     } else {
         alpha = (phase - 64) * 2;
     }
     *(u64 *)(packet + 352) = GS_SET_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
-    sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], packet, 38, 0, 0, 0);
+    sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], packet, 38, 0, 0, 0);
 }

@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long u64;
 typedef struct {unsigned char data[32];} VifPacket;
 extern VifPacket gVif1Packet[2];
@@ -18,7 +24,7 @@ static inline int stage_fade(int out) {
     do {
         int frame;
         set_stagesel();draw_stagesel();KPutsVifTrans();kSndWrapFlush(1);
-        frame=*(int *)0x70003ffc;
+        frame=DW2_FRAME_PARITY;
         done=fade_proc(&gVif1Packet[frame],frame);
         wait_vsync();
         if((pad_data&8) && reset_pressed()) {result=2;break;}

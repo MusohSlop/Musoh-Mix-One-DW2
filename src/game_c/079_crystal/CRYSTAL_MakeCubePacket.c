@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "247_libvu0.h"
 #include "069_setprim.h"
@@ -132,7 +133,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     base[2] = CrystalManage[index].color[2];
     base[3] = CrystalManage[index].color[3];
     for (face = 0; face < 6; face++) {
-        pkt = &CrystalCubePkt[*(int *)0x70003ffc][index][face];
+        pkt = &CrystalCubePkt[DW2_FRAME_PARITY][index][face];
         sceVu0ApplyMatrix(normal, CrystalLocalRotMatrix, CrystalNormals[face]);
         bright = ee_vdot3(normal, CrystalEyeDir);
         if (bright < 0.5f)

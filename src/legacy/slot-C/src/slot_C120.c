@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 extern volatile unsigned long long pad_data;
 extern char gVif1Packet[2][32];
 extern int NowBgmVolumGet(void),fade_proc(void*,int),wait_vsync(void),kSndWrapFlush(int),kSndWrapBGMvolume(int);
@@ -5,7 +11,7 @@ extern void fade_start(int,int,int),set_List_control(int),draw_List_control(int)
 static __inline__ int ResetPressed(void){return pad_data&1;}
 int charsel_fade_loop(int mode,int keep_music)
 {
- int *frame=(int*)0x70003ffc;
+ int *frame=(int*)DW2_FRAME_PARITY_ADDR;
  int duration=30;int result=0,volume=NowBgmVolumGet(),step=-volume,done,value;
  fade_start(duration,0,mode);volume*=duration;
  do {

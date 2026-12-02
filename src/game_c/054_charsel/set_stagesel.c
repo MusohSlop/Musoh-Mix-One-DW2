@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 #if DW2_REGION == DW2_REGION_FR
 #define SSEL_TITLE_N 6
@@ -113,7 +114,7 @@ static __inline__ void triangle_rect(int *triangle, Triangle *tri)
 void set_stagesel(void)
 {
     int i, shade, rect[4], triangle[4], cx, cy;
-    char *p = ssel_buff->packets[*(int *)0x70003ffc];
+    char *p = ssel_buff->packets[DW2_FRAME_PARITY];
     Sprite *spr;
     Triangle *tri;
     GourPacket *waku;

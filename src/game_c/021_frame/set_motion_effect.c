@@ -1,8 +1,9 @@
+#include "frame_parity.h"
 /* frame.c: set_motion_effect. Arrow release, sparks, hoof smoke/splash and motion sounds. */
 #include "021_frame.h"
 #include "region.h"
 
-#define BUF (*(int *)0x70003ffc)
+#define BUF (DW2_FRAME_PARITY)
 #define FRAMES(f) ((float)(f)->motion_set->frames)
 
 typedef float SmeVector[4] __attribute__((aligned(16)));

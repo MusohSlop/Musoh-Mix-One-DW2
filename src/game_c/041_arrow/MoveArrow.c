@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "region.h"
 
@@ -44,7 +45,7 @@ void MoveArrow(void)
                 arrow->active=0;
             }
             {
-                float *translation=(float *)(((i<<6)+(*(int*)0x70003ffc*0xfd0))+gArrowLW);
+                float *translation=(float *)(((i<<6)+(DW2_FRAME_PARITY*0xfd0))+gArrowLW);
                 float x=p[0],y=p[1],z=p[2];
                 arrow->frame++;
                 translation[20]=x;

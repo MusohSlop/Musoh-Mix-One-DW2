@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 #if DW2_REGION == DW2_REGION_FR
 #define SSEL_TITLE_N 6
@@ -24,13 +25,13 @@ extern void sceVif1PkRef(void *,void *,int,int,int,int),g_draw_mode_moji_vifgt(v
 void draw_stagesel(void) {
     int i,qwc=9;
     VifPacket *vif;
-    kiri_move((void *)(*(int *)0x70003ffc*2576+(unsigned int)ssel_buff+1760),ssel_buff+SSEL_TIMER_OFS+88,*(int *)(ssel_buff+SSEL_TIMER_OFS+16),65524);
-    g_SelLR_move((void *)(*(int *)0x70003ffc*2576+(unsigned int)ssel_buff+2544),*(int *)(ssel_buff+SSEL_TIMER_OFS),10,*(int *)(ssel_buff+SSEL_TIMER_OFS+12));
-    vif=&gVif1Packet[*(int *)0x70003ffc];
-    sceVif1PkRef(vif,ssel_buff+*(int *)0x70003ffc*144,9,0,0,0);
-    sceVif1PkRef(vif,ssel_buff+288+*(int *)0x70003ffc*2576,161,0,0,0);
-    for(i=0;i<SSEL_TITLE_N;++i)sceVif1PkRef(vif,((FontBlocks *)ssel_buff)->fonts_a[*(int *)0x70003ffc][i],qwc,0,0,0);
-    for(i=0;i<SSEL_SUB_N;++i)sceVif1PkRef(vif,((FontBlocks *)ssel_buff)->fonts_b[*(int *)0x70003ffc][i],qwc,0,0,0);
-    g_draw_mode_moji_vifgt(vif,ssel_buff+SSEL_MODE_OFS+*(int *)0x70003ffc*(SSEL_MODE_N*144));
+    kiri_move((void *)(DW2_FRAME_PARITY*2576+(unsigned int)ssel_buff+1760),ssel_buff+SSEL_TIMER_OFS+88,*(int *)(ssel_buff+SSEL_TIMER_OFS+16),65524);
+    g_SelLR_move((void *)(DW2_FRAME_PARITY*2576+(unsigned int)ssel_buff+2544),*(int *)(ssel_buff+SSEL_TIMER_OFS),10,*(int *)(ssel_buff+SSEL_TIMER_OFS+12));
+    vif=&gVif1Packet[DW2_FRAME_PARITY];
+    sceVif1PkRef(vif,ssel_buff+DW2_FRAME_PARITY*144,9,0,0,0);
+    sceVif1PkRef(vif,ssel_buff+288+DW2_FRAME_PARITY*2576,161,0,0,0);
+    for(i=0;i<SSEL_TITLE_N;++i)sceVif1PkRef(vif,((FontBlocks *)ssel_buff)->fonts_a[DW2_FRAME_PARITY][i],qwc,0,0,0);
+    for(i=0;i<SSEL_SUB_N;++i)sceVif1PkRef(vif,((FontBlocks *)ssel_buff)->fonts_b[DW2_FRAME_PARITY][i],qwc,0,0,0);
+    g_draw_mode_moji_vifgt(vif,ssel_buff+SSEL_MODE_OFS+DW2_FRAME_PARITY*(SSEL_MODE_N*144));
     ++*(int *)(ssel_buff+SSEL_TIMER_OFS+16);
 }

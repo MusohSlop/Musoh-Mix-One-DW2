@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 /* Europe runs at 50 Hz: frame counts x5/6. */
 #if DW2_PAL
@@ -52,7 +53,7 @@ void TDSP_DrawNum(void)
 
     if (TDspMode == 3)
         return;
-    pkt = &TDspPktFont[*(int *)0x70003ffc];
+    pkt = &TDspPktFont[DW2_FRAME_PARITY];
     if (TDspMode == 0) {
         for (i = 0; i < 8; i++)
             tdsp_set_char((TDspSpr *)&pkt->spr[i], TDspCharaData[i]);
@@ -87,5 +88,5 @@ void TDSP_DrawNum(void)
         for (i = 0; i < 8; i++)
             ((TDspSpr *)&pkt->spr[i])->rgbaq = 0x1802010ffULL;
     }
-    sceVif1PkRef(gVif1Packet + *(int *)0x70003ffc * 32, pkt, 0x69, 0, 0, 0);
+    sceVif1PkRef(gVif1Packet + DW2_FRAME_PARITY * 32, pkt, 0x69, 0, 0, 0);
 }

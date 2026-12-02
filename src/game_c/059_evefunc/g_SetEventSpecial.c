@@ -1,10 +1,11 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
 static __inline__ void init_fix_fire(EveFire *fire, int id, int counter)
 {
     Evrob *actor = EvrobLiveID[id];
-    int frame = *(int *)0x70003ffc;
+    int frame = DW2_FRAME_PARITY;
     EvrobRef *ref = actor->info->ref;
     EveObj *target;
     fire->counter = counter;

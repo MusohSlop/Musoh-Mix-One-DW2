@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long u64;
 struct Gour{u64 q[10];};struct Packet{char vif[16];u64 tag[2];struct Gour gour;char background[160];};
 struct Clear1{char modes[2][1440],env[2][144];struct Packet packets[2];char backs[2][112],font[464],model0[16],model1[16],model2[16],model3[16],text[64];int count,pages,items[19],unused,values[7],targets[7],text_ids[7],counter,delay;char pad[12];};
@@ -67,6 +73,6 @@ void stgclear1_set(int active) {
    g_clear_font_moji(cl1buf->font,cl1buf->text_ids[6]);
    cl1buf->text_ids[6]=g_kPutNum3(cl1buf->font,cl1buf->text,cl1_mj_xy[13],sum);
   }
-  g_set_briefing_back(cl1buf->backs[*(int*)0x70003ffc]);
+  g_set_briefing_back(cl1buf->backs[DW2_FRAME_PARITY]);
  }
 }

@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned char u8;
 typedef struct {int active;u8 rest[36];} StillAnime;
 typedef struct {u8 header[2][160];u8 packets[2][8][144];u8 pad[304];StillAnime animation[8];} Ending;
@@ -18,7 +24,7 @@ void ending_funccall(int frame,unsigned int tick) {
     tick-=260;
     EcArgControl(tick);MojiControl(tick);StillControl(frame,tick);
     for(i=0;i<8;++i)still_anime(frame,tick,i);
-    buffer=*(int *)0x70003ffc;
+    buffer=DW2_FRAME_PARITY;
     vif=&gVif1Packet[buffer];
     sceVif1PkRef(vif,ecp->header[buffer],10,0,0,0);
     for(j=0;j<8;++j) {

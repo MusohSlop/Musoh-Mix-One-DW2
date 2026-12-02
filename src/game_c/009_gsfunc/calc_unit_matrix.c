@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* calc_unit_matrix: per-frame unit motion, coordinate matrices, wall collision and ground height.
    Loop 4 counts up in the source: loop.c reverses it and leaves a dead final value for i after the last loop, so
@@ -15,7 +16,7 @@
 #endif
 #endif
 
-#define CU_FRAME (*(int *)0x70003ffc)
+#define CU_FRAME (DW2_FRAME_PARITY)
 #define CU_PI 3.1415927f
 #define CU_2PI 6.2831855f
 

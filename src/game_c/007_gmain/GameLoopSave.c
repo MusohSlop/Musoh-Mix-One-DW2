@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* US-only (SLUS_200.79 0x20e098): the Japanese build has no GameLoopSave. Called at the top of each GameLoop frame;
    while the continue (save) prompt runs it keeps the stage drawn and the pad/sound/mode bookkeeping going. */
@@ -39,7 +40,7 @@ void GameLoopSave(void)
         disp_unit();
         DrawArrow();
         draw_stage_transparent();
-        draw_List_control(*(int *)0x70003ffc);
+        draw_List_control(DW2_FRAME_PARITY);
         if (!MOD_ON(NO_HUD))    /* NO HUD (GameLoop) */
             draw_minimap();
         DMES_MoveDrawFont();

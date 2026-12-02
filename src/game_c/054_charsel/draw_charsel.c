@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "230_libvifpk.h"
 #include "054_charsel.h"
 
@@ -33,7 +34,7 @@ extern void kiri_move(SpritePacket *, long, int, int); /* FAKEMATCH: fog pointer
 #endif
 extern void g_SelLR_move(SelGour *, int, int, int);
 extern void g_draw_mode_moji_vifgt(void *, FontPacket *);
-#define ACTIVE_FRAME (*(int *)0x70003ffc)
+#define ACTIVE_FRAME (DW2_FRAME_PARITY)
 #if DW2_REGION == DW2_REGION_FR
 /* FAKEMATCH (France only, where fog_phase and frame sit above 0x7fff): the argument setup needs csel_buff in v1 and
    the a1 extension issued after a3 = 0. A do { } while (0) around everything up to the mode text (loop notes) gives

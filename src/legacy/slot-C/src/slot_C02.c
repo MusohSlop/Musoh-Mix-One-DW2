@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 /* Exact: set_locus_tex_on. The fixed 0x70003ffc read is PS2 scratchpad. */
 typedef unsigned long long LocusBits;
 
@@ -16,7 +22,7 @@ typedef struct {
 
 void set_locus_tex_on(LocusObject *object, int enabled)
 {
-    int frame = *(int *)0x70003ffc;
+    int frame = DW2_FRAME_PARITY;
     LocusBuffer *buffer = &object->buffers[frame];
     LocusBits *flags = &buffer->flags;
     unsigned int *packet;

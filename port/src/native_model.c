@@ -80,10 +80,10 @@ int dw2_native_on(const char *family)
 
 /* ---------------------------------------------------------------- the frame's models
 
-   The game builds a frame's packets in one of two buffers (the word at 0x70003ffc), and the vertical-blank handler
-   sends a finished frame's buffer (main_callback). A model to draw here is noted in the frame's table when its
-   packet is built and computed when the stream reaches its MARK. The tables are kept in four slots by the frame's
-   number, so a stream the DMA thread reads late still finds its own. */
+   The game builds a frame's packets in one of two buffers (dw2_frame_parity, the PS2's scratchpad word 0x70003ffc),
+   and the vertical-blank handler sends a finished frame's buffer (main_callback). A model to draw here is noted in
+   the frame's table when its packet is built and computed when the stream reaches its MARK. The tables are kept in
+   four slots by the frame's number, so a stream the DMA thread reads late still finds its own. */
 #define SLOTS 4
 #define JOBS 4096
 #define OUT_QW (64 * 1024)
@@ -95,9 +95,10 @@ static int last_parity = -1;
 static u32 frames;                           /* frames the game has started building */
 static u32 *out;                             /* one model's GS packets, on their way (DMA thread) */
 
+extern int dw2_frame_parity;                 /* which packet buffer the game is building (port/src/frame_parity.c) */
 static int slot_now(void)
 {
-    int p = *(volatile int *)0x70003ffc & 1;
+    int p = *(volatile int *)&dw2_frame_parity & 1;    /* (include/frame_parity.h) */
     if (!jobs)
         jobs = dw2_big_alloc(SLOTS * sizeof *jobs);
     if (p != last_parity) {

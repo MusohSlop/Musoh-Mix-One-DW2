@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* US-only (SLUS_200.79 0x291480): the continue screen: ask to save, write the continue save with
    continue_main and show its progress, then the result message and the return to the game. */
 #include "050_memcard.h"
@@ -95,7 +96,7 @@ int control_cont_proc(void)
         case 1:
             InpYNClose();
             save_comalgo();
-            MCardInitGame2048(*(int *)0x70003ffc, 6, maindata.w3e88);
+            MCardInitGame2048(DW2_FRAME_PARITY, 6, maindata.w3e88);
             KWindowBCol(0);
             continue_sno = KPutsSeatXYWHT(16, CONT_SEAT_Y, 608, 132, 0);
             KWindowBCol(0);
@@ -149,7 +150,7 @@ int control_cont_proc(void)
         if (continue_count < 120) {
             continue_count++;
         } else {
-            OptionMCardEnd(*(int *)0x70003ffc, 6);
+            OptionMCardEnd(DW2_FRAME_PARITY, 6);
             InpYnReset();
             if (Mc2Data.handle != -1) {
                 sceMcClose(Mc2Data.handle);
@@ -186,7 +187,7 @@ int control_cont_proc(void)
         } else {
             KPutsPlconClear(continue_per);
             continue_per = 128;
-            OptionMCardEnd(*(int *)0x70003ffc, 6);
+            OptionMCardEnd(DW2_FRAME_PARITY, 6);
             InpYnReset();
             if (Mc2Data.handle != -1) {
                 sceMcClose(Mc2Data.handle);
@@ -221,7 +222,7 @@ int control_cont_proc(void)
         }
         break;
     }
-    InpYNVifTrans(*(int *)0x70003ffc);
+    InpYNVifTrans(DW2_FRAME_PARITY);
     return 0;
 }
 

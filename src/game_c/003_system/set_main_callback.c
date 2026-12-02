@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "003_system.h"
 
 typedef struct GifPacket { u32 word[4]; } GifPacket;
@@ -37,7 +38,7 @@ void set_main_callback(void)
     gbMainRun = 0;
     gbDrawFlag = 1;
     giFrameCnt = 0;
-    *(int *)0x70003ffc = !field;
+    DW2_FRAME_PARITY = !field;
     giVSyncCnt = (*(volatile u64 *)0x12001000 >> 13) & 1;
     giIntcHandlerID = AddIntcHandler(2, main_callback, 0);
     EnableIntc(2);

@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long u64;
 struct Gour{u64 q[10];};struct Sprite{u64 q[8];};struct Packet{char vif[16];u64 tag[2];struct Sprite sprites[192];u64 grtag[2];char background[160];struct Gour gour[4];};
 struct Clear0{char mode[2][1440],moji[2][864],env[2][144];struct Packet packet[2];char back[2][112],font[400],stage[64],matrix[64],clip[64],v0[16],v1[16],camera[16],rotation[16],matrices[54][64],pos[54][16],rot[54][16],objects[54][64];int map[54],state,field9d4c,field9d50,time;int unknown,counts[2];char pad0[96];int leaders[2][12],indices[2][12],ranks[2][12],unused[2][12],stars[2][12];char pad1[576];int power[2];char pad2[16];int flags[54],models[54];char tail[244];};
@@ -6,7 +12,7 @@ extern void*memalign(unsigned,unsigned);extern void FlushCache(int),g_init_font_
 extern int g_set_font_moji3(void*,const char*,const short*,int);extern const char*g_stage_name(int,int,int,int);
 extern int gGameMode;extern u64 pad_data;extern const char*stgclear_explain[];extern void set_complement_pos(int),set_complement_rot(int),g_set_briefing_back(void*);
 extern int g_kPutsLoop(const char*);
-void stgclear0_set(int run){int xy[4],i,j,k,total,boundary;struct Packet*p=&cl0buf->packet[*(int*)0x70003ffc];struct Sprite*s;struct Gour*g,*gp;
+void stgclear0_set(int run){int xy[4],i,j,k,total,boundary;struct Packet*p=&cl0buf->packet[DW2_FRAME_PARITY];struct Sprite*s;struct Gour*g,*gp;
 switch(cl0buf->state){
 case 0:cl0buf->field9d50=0;cl0buf->field9d4c=0;cl0buf->state++;break;
 case 1:if(run)cl0buf->field9d4c++;if(cl0buf->field9d4c>=90)cl0buf->state++;else set_complement_pos(cl0buf->field9d4c);break;
@@ -18,4 +24,4 @@ g_rot_briefing_stage(cl0buf->camera,cl0buf->rotation);
 gp=&p->gour[2];for(i=0;i<2;i++)for(j=0;j<cl0buf->counts[i];j++){s=&p->sprites[i*96+j*8];for(k=0;k<8;k++){s->q[2]=0x100000000ULL;s++;}if(cl0buf->indices[i][j]>=0){s=&p->sprites[i*96+cl0buf->indices[i][j]*8];if(cl0buf->ranks[i][j]>=4){for(k=0;k<cl0buf->stars[i][j];k++){s->q[2]=0x180808080ULL;s++;}for(;k<8;k++){s->q[2]=0x100000000ULL;s++;}}}}
 k=cl0buf->power[0]+cl0buf->power[1];if(k==0)k=1;k=cl0_g_xy[2][2]+cl0buf->power[0]*176/k;
 g=gp;for(j=0;j<2;j++){g_ivector_SetInitData(xy,cl0_g_xy[j+2],gResV_div);xy[0]=k;g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);g_set_GourXYZ(g,xy,0xfff8);switch(j){case 0:g->q[1]=0x180ffff00ULL;g->q[3]=0x180ff0000ULL;break;case 1:g->q[1]=0x180ff00ffULL;g->q[3]=0x1800000ffULL;break;}g->q[5]=g->q[1];g->q[7]=g->q[3];g++;}
-g_set_briefing_back(cl0buf->back[*(int*)0x70003ffc]);}
+g_set_briefing_back(cl0buf->back[DW2_FRAME_PARITY]);}

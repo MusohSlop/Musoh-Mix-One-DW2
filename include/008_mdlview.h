@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_008_MDLVIEW_H
 #define DW2_008_MDLVIEW_H
 /* mdlview.c: character model drawing through VU1. */
@@ -65,6 +66,6 @@ extern void set_stage_draw_env(void *, int);
 extern void sceVu0MulMatrix(MdlMatrix, MdlMatrix, MdlMatrix);
 extern void draw_event_flag(void *, MdlMatrix);
 
-#define MDL_DBUF_ID (*(int *)0x70003ffc)
+#define MDL_DBUF_ID (DW2_FRAME_PARITY)
 
 #endif

@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* killcnt.c: KCNT_DrawCombo */
 #include "069_setprim.h"
 #include "230_libvifpk.h"
@@ -69,7 +70,7 @@ void KCNT_DrawCombo(void)
     Coord a, b;
     int power, count, fade, digit, offset, i, j;
 
-    packet = &KComPkt[*(int *)0x70003ffc];
+    packet = &KComPkt[DW2_FRAME_PARITY];
     if (KComTimer == 0)
         return;
     if (KComBackUp < COMBO_MINIMUM)
@@ -126,6 +127,6 @@ void KCNT_DrawCombo(void)
         }
         power /= 10;
     }
-    sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], (u_long128 *)packet,
+    sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], (u_long128 *)packet,
                  sizeof(*packet) / sizeof(u_long128), 0, 0, 0);
 }

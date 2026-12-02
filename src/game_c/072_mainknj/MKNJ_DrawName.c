@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* mainknj.c: MKNJ_DrawName. */
 #include "ee_macros.h"
@@ -112,7 +113,7 @@ extern int ToUpper(int);
 #endif
 #endif
 
-#define MKNJ_DBUF (*(int *)0x70003ffc)
+#define MKNJ_DBUF (DW2_FRAME_PARITY)
 #define H(n) r.h[(n) * 2]
 
 static __inline__ void ProjectName(int *iv, float (*screen)[4])

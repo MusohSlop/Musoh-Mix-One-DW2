@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* Effect dispatch draft with the original VU0 transform family restored. */
 #include "004_view.h"
@@ -87,7 +88,7 @@ static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone, int siz
 {
     int t = bone * size;
     t += (int)bones;
-    t += *(int *)0x70003FFC * 4;
+    t += DW2_FRAME_PARITY * 4;
     return *(float **)(t + 0x80);
 }
 void set_effects(void) {
@@ -245,7 +246,7 @@ void set_effects(void) {
                         direction[1] = 0;
                         direction[2] = 1.0f;
                         direction[3] = 1.0f;
-                        ee_vu0_apply_matrix(direction, frame->matrix[*(s32 *)0x70003FFC], direction);
+                        ee_vu0_apply_matrix(direction, frame->matrix[DW2_FRAME_PARITY], direction);
                         if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
                             effect_tsubazeri_part(sp, direction);
                         } else {

@@ -1,15 +1,21 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long u64;
 extern int gGameMode,DMesTimer;
 extern unsigned char DMesPktFont[2][1888],gVif1Packet[2][32];
 extern void sceVif1PkRef(void*,void*,int,int,int,int);
 void DMES_MoveDrawFont(void){
  if(gGameMode&8){
-  unsigned char *packet=DMesPktFont[*(int*)0x70003ffc];
+  unsigned char *packet=DMesPktFont[DW2_FRAME_PARITY];
   int a,i;u64 color;
   DMesTimer=(DMesTimer+1)%128;
   if(DMesTimer>64)a=(128-DMesTimer)*2;else a=DMesTimer*2;
   color=((u64)a<<24)|0x100808080ULL;
   for(i=8;i>=0;i--)*(u64*)(packet+176+i*208)=color;
-  sceVif1PkRef(gVif1Packet[*(int*)0x70003ffc],packet,118,0,0,0);
+  sceVif1PkRef(gVif1Packet[DW2_FRAME_PARITY],packet,118,0,0,0);
  }
 }

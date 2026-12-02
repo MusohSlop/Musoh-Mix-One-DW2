@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_079_CRYSTAL_H
 #define DW2_079_CRYSTAL_H
 /* Shared declarations for /home/asuzuki/act3/sc/crystal.c (TU 079). Names are reconstructions;
@@ -29,7 +30,7 @@ extern int giDispFrame;
 extern unsigned char gVif1Packet[];
 
 /* scratchpad word holding the current double-buffer index */
-#define CRYSTAL_ACTIVE_BUFFER (*(int *)0x70003ffc)
+#define CRYSTAL_ACTIVE_BUFFER (DW2_FRAME_PARITY)
 
 extern void CRYSTAL_CalcNormals(void);
 extern void setup_View(void);

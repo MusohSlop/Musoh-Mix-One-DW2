@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "033_locus.h"
 #include "region.h"
 
@@ -149,7 +150,7 @@ void SetWeaponLocus(void) {
                             set_locus_tex_on(var_s5 + (temp_v0_3 + 0x3B0), ((u16) temp_v0->flags >> 3) & 1);
                             update_weapon_trace(temp_s3, var_s0,
                                                 M2C_FIELD(var_s5, WeaponMatrixPart **, 0xC)[var_s1]
-                                                    .matrix[*(s32 *)0x70003FFC],
+                                                    .matrix[DW2_FRAME_PARITY],
                                                 var_f20);
                         }
                     }

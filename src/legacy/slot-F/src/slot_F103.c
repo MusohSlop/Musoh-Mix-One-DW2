@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long u64;
 extern char CrystalCubePkt[2][3][6][432];
 extern int CrystalSortTable[3][6],CrystalSortPlate[3],CrystalPlateZ[3];
@@ -8,7 +14,7 @@ char*packet=CrystalCubePkt[0][index][0];
 for(i=0;
 i<6;
 i++){
-char*p=packet+*(int*)0x70003ffc*7776+i*432;
+char*p=packet+DW2_FRAME_PARITY*7776+i*432;
 depth[i]=(int)(((*(u64*)(p+216)&0x0ffffff0ULL)>>4)+((*(u64*)(p+280)&0x0ffffff0ULL)>>4)+(((*(u64*)(p+312)&0x0ffffff0ULL)>>4)+((*(u64*)(p+248)&0x0ffffff0ULL)>>4)));
 used[i]=0;
 }

@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "034_horse.h"
 
 #if DW2_PAL
@@ -66,12 +67,12 @@ void set_motion_effect_horse(HorseInfo *h)
         if (frame >= 5) if (frame < 30) if (!(rand() & 3)) {
             size = 96;
             if (link->depth < 128.0f) size = 48;
-            m = link->model->bone[16].matrix[*(int *)0x70003ffc ^ 1] + 12;
+            m = link->model->bone[16].matrix[DW2_FRAME_PARITY ^ 1] + 12;
             pos[0][0] = m[0];
             pos[0][1] = m[1];
             pos[0][2] = m[2];
             pos[0][3] = 1.0f;
-            m = link->model->bone[19].matrix[*(int *)0x70003ffc ^ 1] + 12;
+            m = link->model->bone[19].matrix[DW2_FRAME_PARITY ^ 1] + 12;
             pos[1][0] = m[0];
             pos[1][1] = m[1];
             pos[1][2] = m[2];
@@ -103,7 +104,7 @@ void set_motion_effect_horse(HorseInfo *h)
         if (link->depth < 128.0f) size2 = 48;
         {
         SmehBone *b = (SmehBone *)(bone * sizeof(SmehBone) + (unsigned int)link->model);
-        m = b->matrix[*(int *)0x70003ffc ^ 1] + 12;
+        m = b->matrix[DW2_FRAME_PARITY ^ 1] + 12;
         }
         pos[0][0] = m[0];
         pos[0][1] = m[1];

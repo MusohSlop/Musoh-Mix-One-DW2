@@ -133,6 +133,7 @@ enum { JOB_CELLS, JOB_ENV, JOB_DRAWENV, JOB_GS, JOB_CAMERA, JOB_ARROWS, JOB_PART
 typedef struct { const u32 *batch, *aux; u32 qwc, kind; } sjob;   /* the data; its quadwords (JOB_CAMERA: the entry) */
 static void arrows_mark(const sjob *j);
 static void particles_mark(const sjob *j);
+static void family_count(int k);
 static sjob (*jobs)[JOBS];
 static int njobs[SLOTS], nbjobs[SLOTS];
 #define SNAP_BYTES (8u << 20)
@@ -145,9 +146,10 @@ static int last_parity = -1;
 static u32 frames;
 static int jobs_most;                        /* the most jobs one frame has had */
 
+extern int dw2_frame_parity;                 /* which packet buffer the game is building (port/src/frame_parity.c) */
 static int slot_now(void)
 {
-    int p = *(volatile int *)0x70003ffc & 1;
+    int p = *(volatile int *)&dw2_frame_parity & 1;    /* (include/frame_parity.h) */
     if (!jobs) {
         jobs = dw2_big_alloc(SLOTS * sizeof *jobs);
         cams = dw2_big_alloc(SLOTS * sizeof *cams);
@@ -2638,6 +2640,8 @@ static void particles_mark(const sjob *j)
     for (i = 0; i * 12 < j->qwc; i++)
         if (!particle_run(i == 0, j->batch + i * 12 * 4))
             never(&shape, "a particle batch whose packet is not the program's", (u32)j->batch, i);
+        else
+            family_count(1);
 }
 
 /* ---------------------------------------------------------------- the C++ scenes' engines
@@ -3690,11 +3694,25 @@ int dw2_native_arrows_job(void *pk, const void *model, const void *list)
     return 1;
 }
 
+/* the arrows' lists and the particles' batches drawn here (logged at the first and every 20,000th) */
+static void family_count(int k)
+{
+    static u32 n[2];
+    static const char *const what[2] = { "arrow lists", "particle batches" };
+    if (++n[k] == 1 || n[k] % 20000 == 0) {
+        char line[80];
+        snprintf(line, sizeof line, "%u %s drawn", n[k], what[k]);
+        dw2_log("native stage: ", line);
+    }
+}
+
 static void arrows_mark(const sjob *j)
 {
     static u32 shape;
     if (!draw_arrow(j->aux, j->batch))
         never(&shape, "arrows of another shape", (u32)j->batch, 0);
+    else
+        family_count(0);
 }
 
 /* ParticleVu1's program starts (-1: ParticleVu1 is not what VU1 micro memory holds) */
