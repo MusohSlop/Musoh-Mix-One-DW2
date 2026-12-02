@@ -89,8 +89,9 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   (r_list_read_raw reads them), the 2D builders' library calls; the nm exit test counts 76 symbols of its patterns.
 - Lane baselines on the guest's disk: `~/dw2-baselines/native-hw/dbc52928/{us_free,opening}` (the lane's last code; the VU1
   memories moved the game's static data again at 11157668, so compare the next step with these, not 1607a527's).
-- Guest helpers (not in the repository): `~/nhw-gbuild.sh TAG` builds the synced tree as `~/wt/native-hw-TAG` into
-  `$OUT/TAG/lin`; `~/nhw-grun.sh BUILD NAME SECS "ENV" [PAD] [TICKS]` runs it in lockstep into `$OUT/BUILD/ab/NAME`.
+- The lane's guest helpers (a build of a synced copy, a lockstep run in a folder of its own, five-release runs, a
+  per-thread CPU measurement under the lock) were removed from the guest at the hand-back; copies are in the
+  session scratchpad's native-hw folder. The guest's `/tmp/native-hw` and `~/wt/native-hw-*` are cleared.
 
 ## Log
 - Decided (agent): the order of work in State, because each piece then removes one layer with the others still
