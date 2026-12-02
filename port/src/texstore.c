@@ -440,6 +440,18 @@ void tn_xfer(u32 dir, u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h, 
     }
 }
 
+/* (gs_gpu.h) a picture's pixels a copy puts into texture memory (the crystals: a piece of the shown frame), as the
+   copy stores them in its format: into the table as a load would write them */
+void tn_store(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h, const void *texels)
+{
+    int p = plane_of(psm);
+    if (!tn_mode() || p < 0 || !w || !h)
+        return;
+    tn_write(bp, bw, p, x0, y0, w, h, (const u8 *)texels, hash_bytes((const u8 *)texels, w * h * bpp[p] / 8,
+                                                                    (u64)psm << 32 | bw));
+    stats[6]++;
+}
+
 /* texel `in` of block blk read in format p: 1 with *v when the table holds it (the block is p's, or never written:
    0, or being filled by p's loads and this texel written by them since: a palette's tile in a block that held
    another format), else 0 */
@@ -540,6 +552,6 @@ u32 tn_written(void) { return written; }
 void tn_report(char *line, unsigned int size)
 {
     snprintf(line, size, "%u loads written (%u matched by place, the rest by their transfer), %u transfers without a load, %u loads dropped, "
-             "%u blocks the GS model's, %u loads already in place", stats[0], stats[1], stats[4], stats[2], stats[3], stats[5]);
+             "%u blocks the GS model's, %u loads already in place, %u pictures copied in", stats[0], stats[1], stats[4], stats[2], stats[3], stats[5], stats[6]);
 }
 

@@ -895,6 +895,48 @@ static int g_xfer_drop;                    /* gpu_xfer: the transfer that starts
 static volatile int g_gray_have;
 static void g_gray(u32 op, u32 level, u32 base);
 
+/* A piece of a target's picture copied into texture memory (the title's crystals: each face copies the shown
+   frame's rectangle behind it before it is drawn). The target's pixels of the rectangle are read at the GS's
+   resolution, stored as the copy stores them (the frame buffer's format: 5:5:5:1 for 16 bits, the alpha halved for
+   32), and go into the texture table at the copy's place (port/src/texstore.c), as a load would put them there; the
+   faces' texture is the table's. 0: a copy this does not make (none in the tests; logged). */
+void tn_store(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h, const void *texels);
+static int g_picture_copy(u32 sbp, u32 sbw, int spsm, int sx, int sy, u32 dbp, u32 dbw, int dpsm, int dx, int dy,
+                          int w, int h)
+{
+    int i, ti = -1, k;
+    if (!gpu_on)
+        return 0;
+    for (i = 0; i < GT_N; i++)
+        if (gt[i].used && !gt[i].depth && gt[i].bp == sbp && gt[i].bw == sbw && psm_bits(gt[i].psm) == psm_bits(spsm))
+            ti = i;
+    if (ti < 0 || spsm != dpsm || (spsm != PSMCT16 && spsm != PSMCT32) || w <= 0 || h <= 0 || sx < 0 || sy < 0 ||
+        sx + w > gt[ti].w || sy + h > gt[ti].h) {
+        static int told;
+        if (told++ < 8) {
+            char tl[120];
+            snprintf(tl, sizeof tl, "from block %x (format %x, target %d) to %x (format %x), %d x %d", sbp, spsm, ti, dbp, dpsm, w, h);
+            dw2_log("gs gpu: a copy the renderer does not make: ", tl);
+        }
+        return 0;
+    }
+    if (gt[ti].stale)
+        gt_upload(ti);
+    g_flush();
+    gpu->read(ti, sx, sy, w, h, g_px);
+    g_stats[1]++;
+    for (k = 0; k < w * h; k++) {           /* (in place: a texel's 16 bits are written behind the pixels still read) */
+        u32 p = g_px[k];
+        if (spsm == PSMCT16)
+            ((u16 *)g_px)[k] = (u16)(((p >> 3) & 31) | (((p >> 11) & 31) << 5) | (((p >> 19) & 31) << 10) |
+                                     ((p >> 24) >= 128 ? 0x8000u : 0));
+        else
+            g_px[k] = (p & 0xffffff) | ((((p >> 24) * 128 + 127) / 255) << 24);
+    }
+    tn_store(dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, g_px);
+    return 1;
+}
+
 /* a transfer starts (xfer_start): what it reads must be in GS memory, and what it writes is new there */
 static void gpu_xfer(void)
 {
@@ -907,7 +949,8 @@ static void gpu_xfer(void)
     int screen = 0, src = -1;
     if (dir != 0 && dir != 2)
         return;
-    tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, rs.x.tag);   /* (Step 5: a loader's texels into the table) */
+    if (dir == 0)                           /* (Step 5: a loader's texels into the table) */
+        tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, rs.x.tag);
     if (gpu_on && dir == 0 && g_gray_have && dw2_opening_runs && dx == 0 && w == g_gray_w && dpsm == PSMCT32 && dbw == (u32)g_gray_bw) {
         /* CGrayOut::GrayOut loads the picture, two colour steps greyer each time, in two pieces: the first is the
            step. The renderer draws its own copy as much greyer and shows it; the buffer is the one on show. */
@@ -920,17 +963,12 @@ static void gpu_xfer(void)
         g_xfer_drop = 1;                    /* (the pixels themselves are not needed: 128,000 writes saved) */
         return;
     }
-    if (dir == 2)
+    if (dir == 2) {
         screen = own_mask(spsm, sbp, sbw, sx, sy, w, h) != 0;
+        if (!g_picture_copy(sbp, sbw, spsm, sx, sy, dbp, dbw, dpsm, dx, dy, w, h))
+            tn_xfer(dir, dbp, dbw, (u32)dpsm, (u32)dx, (u32)dy, (u32)w, (u32)h, rs.x.tag);
+    }
     if (gpu_on && dir == 2) {
-        m = own_mask(spsm, sbp, sbw, sx, sy, w, h) & dirty_mask();
-        for (i = 0; i < GT_N; i++)
-            if (m & (1u << i)) {
-                if (gt[i].bp == sbp && gt[i].bw == sbw && psm_bits(gt[i].psm) == psm_bits(spsm))
-                    gt_download(i, sx, sy, w, h);
-                else
-                    gt_download(i, 0, 0, gt[i].w, gt[i].h);
-            }
         /* A piece of the screen copied into a texture (the title's crystals show the picture behind them through
            each face): GS memory gets it as always, and a texture the host already has gets it from the target
            itself, at the internal resolution. */

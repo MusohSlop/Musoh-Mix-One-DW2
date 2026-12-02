@@ -476,17 +476,8 @@ static void xfer_start(void)
         tex_survey_upload(rs.x.dbp, rs.x.dbw, rs.x.dpsm, rs.x.dx, rs.x.dy, rs.x.w, rs.x.h);
     g_xfer_drop = 0;
     dw2_gs_stats[1]++;
-    if (dir == 2) {                    /* local to local */
-        /* textures copied into from the frame (the title's crystal faces copy their screen rectangle before each
-           face is drawn) are sampled live, as render targets are: decoding the whole texture again after every
-           copy cost 18 x 1024 x 256 texels a frame there */
-        u32 x, y;
+    if (dir == 2)                      /* local to local: a piece of a target's picture into the texture table */
         tc_note_area(rs.x.dbp, rs.x.dbp + area_blocks(rs.x.dbw, (int)rs.x.dpsm, rs.x.dy + rs.x.h));
-        for (y = 0; y < rs.x.h; y++)
-            for (x = 0; x < rs.x.w; x++)
-                vram_write((int)rs.x.dpsm, rs.x.dbp, rs.x.dbw, (rs.x.dx + x) & 2047, (rs.x.dy + y) & 2047,
-                           vram_read((int)rs.x.spsm, rs.x.sbp, rs.x.sbw, (rs.x.sx + x) & 2047, (rs.x.sy + y) & 2047));
-    }
 }
 
 /* the pixels of a transfer to GS memory, as 32-bit words */
