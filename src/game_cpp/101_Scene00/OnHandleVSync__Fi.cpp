@@ -13,15 +13,30 @@ void sceGsSetHalfOffset(void *draw, short centerx, short centery, short half);
 void iFlushCache(int);
 void sceDmaSend(void *channel, void *tag);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC: the list sent is the frame's command list too (port/src/render.c): its records read where it is sent */
-extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+/* PC: the list the loading picture is recorded into (port/src/render.c) */
+extern "C" void r_list_begin(void *base, unsigned int bytes);
 extern "C" void r_send(int chan, const void *tag);
 #endif
 }
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_render.h"
+#include "dw2_draw2d.h"
 #endif
 extern Sprite g_sprite;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: g_sprite as the list referenced it: a textured, blended triangle strip by texels; per corner UV, RGBAQ, XYZF2 */
+static void LoadingSprite(const void *)
+{
+    d2_tag(1, 0x15c);
+    for (int i = 0; i < 4; i++) {
+        const Vertex *v = &g_sprite.vertex[i];
+        d2_p_uv(v->u, v->v);
+        d2_p_rgba(v->color[0], v->color[1], v->color[2], v->color[3]);
+        d2_p_xyzf(v->x, v->y, v->z, v->w);
+    }
+    d2_tag_end();
+}
+#endif
 extern PacketBlock g_displayList;
 extern GsDBuff g_gsDBuff;
 extern int g_nActiveBuff, g_nFadeIn, g_nFadeOut, g_nFadeStep;
@@ -78,9 +93,19 @@ int OnHandleVSync(int cause)
         sceGsSyncPath(0, 0);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-        r_list_open_raw(&g_displayList, 256);
-        r_list_read_raw(&g_displayList);
-        r_send(0, &g_displayList);   /* (the render thread plays the list: port/src/render.c) */
+        /* PC: the loading picture recorded into the list named by g_displayList (port/include/dw2_draw2d.h): its
+           texture's three drawing-state words (kept there: SetupOpeningTexture), then g_sprite (a textured, blended
+           triangle strip by texels; per corner UV, RGBAQ, XYZF2), played by the render thread (port/src/render.c) */
+        r_list_begin(&g_displayList, 256);
+        d2_list_begin();
+        d2_direct();
+        d2_tag(0, 0);
+        d2_ads((const d2_u64 *)&g_displayList, 3);
+        d2_tag_end();
+        d2_ref(&g_sprite, 13);
+        d2_late(LoadingSprite, 0);   /* (read when played, as the DMA read it: the main loop changes its colours too) */
+        d2_list_end(&g_displayList);
+        r_send(0, &g_displayList);
 #else
         sceDmaSend(g_pDmaVif, &g_displayList);
 #endif

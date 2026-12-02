@@ -13,10 +13,7 @@ extern void sceGifPkEnd(void*,int,int,int),sceGifPkTerminate(void*),sceVif1PkEnd
 void NowLoading(void) {
     NowLoadDispFunc();
     if(gNLcnt<16) {fade_proc(gVif1Packet[DW2_FRAME_PARITY],DW2_FRAME_PARITY);gNLcnt++;}
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    d2_packet_end(gPacket[DW2_FRAME_PARITY]);
-    d2_packet_end(gVif1Packet[DW2_FRAME_PARITY]);
-#else
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* (PC: the frame's lists need no end: port/src/draw2d.c) */
     sceGifPkEnd(gPacket[DW2_FRAME_PARITY],0,0,0);
     sceGifPkTerminate(gPacket[DW2_FRAME_PARITY]);
     sceVif1PkEnd(gVif1Packet[DW2_FRAME_PARITY],0);

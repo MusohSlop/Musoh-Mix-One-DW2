@@ -100,6 +100,8 @@ Lanes (2026-12-02, morning):
 - **native-gpu**: done, merged (main, after native-vu0b): the display by name, no sceGs* call, render_gpu.c,
   dw2_gpu_api by name.
 - **native-lists**, **native-map** (opened 2026-12-02 from 462afce0): Step 6's last part (the opening's lists and the natives' jobs without packets; `nm` clean) and Step 9 items 1-7, 32-bit (the address map taken apart). Baselines: `~/dw2-baselines/main/68b20760`.
+- **native-lists**: handed back (branch `native-lists`, below): no packet anywhere (the lists as entries, the opening's builders
+  record, the readers and DW2_D2CHECK gone, `nm` clean); left: gif_scan for the VU programs' kicks, other inits' packet words.
 - (done) **native-gpu**, **native-libs**, **native-vu0b** (opened 2026-12-02 from 8ffe73f5): Step 6's port side (the
   display set-up, `dw2_gpu_api` as the renderer interface, gs.c folded into render.c, every `sceGs*` call); Step
   6's game side (the builders record renderer commands: no `sceDma`/`sceVif1Pk`/`sceGifPk`); Step 7.2's rest (the
@@ -114,6 +116,36 @@ Lanes (2026-12-02, morning):
 - **native-hw2**: done, merged (40b703d4): the translator on named state (gs.c's GIF parser and
   register model gone), no GS memory, the grey-out by the game's arithmetic; the display set-up, dw2_gpu_api and
   the game's library calls left.
+
+**native-lists (2026-12-02): Step 6's last part: no packet anywhere; the opening's builders record; the readers gone.**
+Branch `native-lists` from 462afce0 (main has not moved since). The frame's command lists (render.c) keep entries
+only: a recorded piece, a native's job and an opening scene's job, each at the place the game had written up to
+(native-hw's ordering by place kept: the game still reserves room for the natives' job data and fills it later);
+nothing is written into the game's packets or display lists, main_callback sends a list that has entries
+(`r_list_entries`), and the packet libraries are out of the PC link (`PC_LIBRARY_KEEP` empty). The opening's ~40
+builders (the effects' register blocks, sprites, masks and strips, the trail, the dazzle and flare, the core shader's
+fans and strips, the textures' transfers and register blocks, the PacketUtils environments, the loading picture, the
+sprite manager) record with draw2d.c's calls under the PC guard (`d2_list_begin`, `d2_ref`, `d2_direct`, `d2_image`,
+`d2_list_end`); **Decided (agent):** a block the old list referenced and the game may change before the list is played
+(a texture's register block and transfer set-up, the sprites, the loading picture's sprite) is said by a function of
+its unit when the list is played (`d2_late`), since recording it when built changed the pictures (most of the
+opening's frames). Deleted: the raw reader (`r_list_open_raw`/`read_raw`/`tag`, `ref_events`, the lists' DIRECT and REF
+entries, `dw2_draw_source`), `DW2_D2CHECK`, `dw2_render_gif(_now)`; the draw environments, image loads and the
+stage's register writes are read as (value, address) pairs (`r_state_pairs`), the model natives emit draws;
+`iop_modules` and init_system's IOP start-up under the PC guard; the setprim, PacketUtils, sprite and particle inits
+write no VIF codes or GIF tags on the PC. A measurement for every step: `DW2_SENDHASH=1` (render_gpu.c), a hash of the
+drawing thread's commands per lockstep tick (`=TICK`: that tick's commands), compared between two builds. Tested
+(guest, Linux, lockstep, under other lanes' load 10-15): US Free Mode every command of every tick as the branch point's build (DW2_SENDHASH)
+and 30 of 30 frames identical against main's us_free; the soak 30 of 30 against us_soak; the opening 55 of 55 against
+main's opening (the final build, 3d69a5cd, alone on the guest's lane side); every digest moved only by the game's static data, -0x1040 (dumps of Free Mode tick 3000:
+510 words, of soak tick 20,000: 537 words, of opening tick 8000: 534 words, every one by -0x1040); EU, FR, DE, JP Free Mode 30 of 30 frames each
+against builds of the branch point; verify5: every edited unit as at the parent in five releases (wave all match;
+legacy EU, FR, DE 6 failed claims before and after); the Windows host builds (not run: Defender); `nm` of the US image:
+no symbol of sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu), dw2_gs_, dw2_gif_, dw2_dma_, dw2_vu, iop_; CPU time on the guest (real time, US Free
+Mode 180 s, under the lock, alternated): the game's threads 113.6 and 115.7 s against the branch point's 123.4 and
+116.2, the process 413.0 and 395.4 against 417.5 and 413.9: no worse within the spread. Left: `gif_scan` for the VU programs' kicks (the
+stage, arrow, particle and scene natives' output, as the programs left it for the drawing chip); the packet words
+of the other init functions and of native-libs' per-frame builders (the brief's Log lists them).
 
 **native-vu0b (2026-12-02): Step 7.2's rest: the VU0 interpreter deleted, the resident routines as C functions.**
 Branch `native-vu0b` from 8ffe73f5 (main 50be5a61 merged). `port/src/native_vu0.c` holds SIN, COS, SIN_COS, ATAN2,

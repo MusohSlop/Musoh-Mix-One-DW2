@@ -1,4 +1,7 @@
 #include "098_feffect.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 struct GifTag { u64 control, registers; };
 struct GridTexel { unsigned int u, v; };
@@ -77,6 +80,26 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
     }
     z = (unsigned int)g_pDisplayInfo->fHeight;
     pkt = SetFrameBuffTexReg(pkt, addr);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: each strip recorded into the opening's list (port/include/dw2_draw2d.h): a textured, blended triangle strip
+       by texels, per vertex RGBAQ, UV and XYZF2 */
+    for (i = 0; i < StripCount; i++) {
+        d2_list_begin();
+        d2_direct();
+        d2_tag(1, GsTriangleStrip | GsTexture | GsAlphaBlend | GsFixedUv);
+        for (j = 0; j < StripRows; j++) {
+            d2_p_rgba(128, 128, 128, alpha[i][j]);
+            d2_p_uv(uv[i][j].u << 4, uv[i][j].v << 4);
+            d2_p_xyzf((unsigned int)xy[i][j].x << 4, ((unsigned int)xy[i][j].y << 4) - _nHalfOffset, z, 0);
+            d2_p_rgba(128, 128, 128, alpha[i + 1][j]);
+            d2_p_uv(uv[i + 1][j].u << 4, uv[i + 1][j].v << 4);
+            d2_p_xyzf((unsigned int)xy[i + 1][j].x << 4, ((unsigned int)xy[i + 1][j].y << 4) - _nHalfOffset, z, 0);
+        }
+        d2_tag_end();
+        d2_list_end(pkt);
+    }
+    return pkt;
+#else
     for (i = 0; i < StripCount; i++) {
         *pkt++ = DmaCnt | StripQwords;
         *pkt++ = 0;
@@ -116,4 +139,5 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
         }
     }
     return pkt;
+#endif
 }

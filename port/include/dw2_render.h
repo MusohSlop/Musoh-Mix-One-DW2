@@ -164,11 +164,18 @@ typedef struct r_state {
 } r_state;
 void r_state_set(const r_state *s);
 
-/* The game thread's draws, while the frame is still a chain of packets: from r_record_begin, the calls are kept;
-   r_record_mark puts a mark where they go into the game's VIF packet (a sceVif1Packet), and they are drawn when
-   the stream reaches it. r_record_cancel drops what was kept since r_record_begin. */
+/* n drawing-state words as the game's records keep them, (value, address) pairs (register numbers as the game's data
+   holds them): each into a material or the drawing state, in order with the draws */
+void r_state_pairs(const unsigned long long *pairs, unsigned int n);
+
+/* The game thread's draws, kept for the frame's command list: from r_record_begin, the calls are kept; r_record_mark
+   adds them to the list of the game's packet (a sceVif1Packet or sceGifPacket: where it is written up to), r_record_at
+   to the list holding the place `at` (the opening's display lists), and they are drawn where they stand when the list
+   is played (port/src/render.c). Nothing is written into the packet. r_record_cancel drops what was kept since
+   r_record_begin. */
 void r_record_begin(void);
 void r_record_mark(void *vif1_packet);
+void r_record_at(const void *at);
 void r_record_cancel(void);
 
 /* ---------------------------------------------------------------- the display (Step 6; port/src/display.c)

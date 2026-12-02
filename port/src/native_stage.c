@@ -31,13 +31,16 @@ typedef int v4i __attribute__((vector_size(16), may_alias));
 typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 
 #include "dw2_native.h"
+#include "dw2_render.h"
+#include "dw2_draw2d.h"
 
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
-void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
+void r_list_job(void *packet, unsigned int imm);           /* render.c: a job at the place the frame's packet is written up to */
 void r_list_mark(const void *at, unsigned int imm);
-void r_list_mark_tag(const void *at, unsigned int imm);
+void r_list_scene(const void *at, unsigned int s, unsigned int k);    /* render.c: the opening's scene jobs */
+int r_list_scene_last(const void *at, unsigned int s, unsigned int k);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 int dw2_native_on(const char *family);
@@ -201,20 +204,11 @@ static int job_new(const u32 *data, u32 qwc, u32 kind, u32 *slot)
     return k;
 }
 
-/* the DMA tag at `t` becomes a `next` tag that sends the quadword after it (the MARK, then the VIF codes c2 and c3)
-   and goes on at `after`; with k < 0 one that sends nothing */
-static void mark_tag(u32 *t, const void *after, u32 s, int k, u32 c2, u32 c3)
+/* job k of slot s at the place `t` (the room the builder reserved for it in the frame's packet) */
+static void mark_tag(u32 *t, u32 s, int k)
 {
-    t[0] = (k < 0 ? 0 : 1u) | 0x20000000u;
-    t[1] = ((u32)after) & 0x7fffffffu;
-    t[2] = 0;
-    t[3] = 0;
-    t[4] = k < 0 ? 0 : 0x07000000u | 0x4000u | s << 12 | (u32)k;
     if (k >= 0)
-        r_list_mark(t + 4, t[4]);
-    t[5] = 0;
-    t[6] = c2;
-    t[7] = c3;
+        r_list_mark(t + 4, 0x4000u | s << 12 | (u32)k);
 }
 
 /* FlushCells / close_stage_base_data / flush_blocks (PC guard): a batch of cells as the program reads it at TOP, from
@@ -227,14 +221,7 @@ void dw2_native_cell_image(void *start, void *end)
     if (!dw2_native_on("stage"))
         return;
     k = job_new(t, qwc, JOB_CELLS, &s);
-    mark_tag(t, (char *)end + 16, s, k, 0, 0);
-}
-
-/* The builders below hand over their data; the VIF's words for it are written here, and only when the family is not
-   drawn natively (DW2_NATIVE without it: the packet path, the reference until the VIF goes in Step 6). */
-static void words(u32 *q, u32 a, u32 b, u32 c, u32 d)
-{
-    q[0] = a; q[1] = b; q[2] = c; q[3] = d;
+    mark_tag(t, s, k);
 }
 
 /* init_env_packet (PC guard): its 19 quadwords. Quadwords 2-17 hold the world, light, clip and colour matrices; 18
@@ -245,13 +232,10 @@ int dw2_native_env(void *env)
 {
     u32 *t = (u32 *)env, s;
     int k;
-    if (!dw2_native_on("stage")) {      /* a cnt tag, the UNPACK of 16 quadwords to VU qw 0 */
-        words(t, 0x10000012u, 0, 0, 0);
-        words(t + 4, 0, 0, 0, 0x6c100000u);
+    if (!dw2_native_on("stage"))
         return 0;
-    }
     k = job_new(t, 19, JOB_ENV, &s);
-    mark_tag(t, t + 19 * 4, s, k, 0, 0);
+    mark_tag(t, s, k);
     return 1;
 }
 
@@ -263,15 +247,10 @@ int dw2_native_drawenv(void *q)
 {
     u32 *t = (u32 *)q, s;
     int k;
-    if (!dw2_native_on("stage")) {      /* a cnt tag, FLUSH and the UNPACK to qw 98, MSCAL 0x400, BASE, OFFSET */
-        words(t, 0x1000000cu, 0, 0, 0);
-        words(t + 4, 0x11000000u, 0, 0, 0x6c0a0062u);
-        words(t + 12 * 4, 0x14000400u, 0, 0x0300006cu, 0x020001cau);
+    if (!dw2_native_on("stage"))
         return 0;
-    }
     k = job_new(t + 2 * 4, 10, JOB_DRAWENV, &s);
-    mark_tag(t, t + 13 * 4, s, k, 0x0300006cu, 0x020001cau);
-    words(t + 12 * 4, 0, 0, 0, 0);
+    mark_tag(t, s, k);
     return 1;
 }
 
@@ -281,13 +260,10 @@ int dw2_native_direct(void *q, int n)
 {
     u32 *t = (u32 *)q, s;
     int k;
-    if (!dw2_native_on("stage")) {      /* a cnt tag, FLUSH and DIRECT */
-        words(t, 0x10000000u | (u32)(n + 2), 0, 0, 0);
-        words(t + 4, 0x11000000u, 0, 0, 0x50000000u | (u32)(n + 1));
+    if (!dw2_native_on("stage"))
         return 0;
-    }
     k = job_new(t + 2 * 4, 1 + (u32)n, JOB_GS, &s);
-    mark_tag(t, t + (3 + n) * 4, s, k, 0, 0);
+    mark_tag(t, s, k);
     return 1;
 }
 
@@ -298,29 +274,17 @@ int dw2_native_gs(void *q, int n)
 {
     u32 *t = (u32 *)q, s;
     int k;
-    if (!dw2_native_on("stage")) {      /* a cnt tag, the UNPACK of the n + 1 quadwords to TOPS, MSCAL 0x408 */
-        words(t, 0x10000000u | (u32)(n + 3), 0, 0, 0);
-        words(t + 4, 0, 0, 0, 0x6c008000u | (u32)(n + 1) << 16);
-        words(t + (3 + n) * 4, 0x14000408u, 0, 0, 0);
+    if (!dw2_native_on("stage"))
         return 0;
-    }
     k = job_new(t + 2 * 4, 1 + (u32)n, JOB_GS, &s);
-    mark_tag(t, t + (4 + n) * 4, s, k, 0, 0);
-    words(t + (3 + n) * 4, 0, 0, 0, 0);
+    mark_tag(t, s, k);
     return 1;
 }
 
 /* InitDrawVU1 (PC guard), after its reference to gInitVU1Packet (drawing state, read by the 2D path): the camera and
    the light matrices and INITIALIZE's entry (0x0c EVENT, 0x0e NEAR, 0x10 NORMAL), in place of their upload and the
-   MSCALF; a MARK, then BASE 0x180 and OFFSET 0xc7. The 12 quadwords are copied now, as the PS2 copied them into the
-   packet; this frame's models take their camera from the copy. 1 if the natives take it. */
-void sceVif1PkCnt(void *pk, unsigned int flag);
-void sceVif1PkAddCode(void *pk, unsigned int code);
-void *sceVif1PkTerminate(void *pk);
-void sceVif1PkAlign(void *pk, int bit, int pos);
-void sceVif1PkOpenUpkCode(void *pk, unsigned short addr, unsigned int mode, int cl, int wl);
-void sceVif1PkAddUpkData32N(void *pk, const void *data, unsigned int n);
-void sceVif1PkCloseUpkCode(void *pk);
+   MSCALF: a job. The 12 quadwords are copied now, as the PS2 copied them into the packet; this frame's models take
+   their camera from the copy. 1 if the natives take it. */
 void dw2_native_camera_set(const u32 *camera, int entry);   /* native_model.c */
 int dw2_native_initdraw(void *pk, int entry, const void *ws, const void *nl, const void *nc)
 {
@@ -338,22 +302,10 @@ int dw2_native_initdraw(void *pk, int entry, const void *ws, const void *nl, con
         if (k < 0)
             dw2_native_camera_set(0, entry);     /* (its models go to the vector unit) */
     }
-    sceVif1PkCnt(pk, 0);
-    sceVif1PkAlign(pk, 2, 0);
     if (k >= 0) {
         dw2_native_camera_set(c, entry);
-        r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
-    } else {                            /* the upload to VU qw 0 and the MSCALF */
-        sceVif1PkOpenUpkCode(pk, 0, 108, 4, 4);
-        sceVif1PkAddUpkData32N(pk, ws, 16);
-        sceVif1PkAddUpkData32N(pk, nl, 16);
-        sceVif1PkAddUpkData32N(pk, nc, 16);
-        sceVif1PkCloseUpkCode(pk);
-        sceVif1PkAddCode(pk, 0x15000000u | (u32)entry);
+        r_list_job(pk, 0x4000u | s << 12 | (u32)k);
     }
-    sceVif1PkAddCode(pk, 0x03000180u);
-    sceVif1PkAddCode(pk, 0x020000c7u);
-    sceVif1PkTerminate(pk);
     return k >= 0;
 }
 
@@ -778,10 +730,6 @@ static bjob (*bjobs)[BJOBS];
    0 if the reference should be made as before */
 int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
 {
-    void sceVif1PkCnt(void *pk, unsigned int flag);
-    void sceVif1PkAddCode(void *pk, unsigned int code);
-    void *sceVif1PkTerminate(void *pk);
-    void sceVif1PkAlign(void *pk, int bit, int pos);
     int s, k;
     if (!dw2_native_on("stage") || !qwc || qwc > OUT_QW)
         return 0;
@@ -803,10 +751,7 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
         snap_used[s] += qwc * 16;
         bjobs[s][k].data = copy;
     }
-    sceVif1PkCnt(pk, 0);
-    sceVif1PkAlign(pk, 2, 0);
-    r_list_code(pk, 0x07000000u | 0x4800u | (u32)s << 12 | (u32)k);
-    sceVif1PkTerminate(pk);
+    r_list_job(pk, 0x4800u | (u32)s << 12 | (u32)k);
     return 1;
 }
 
@@ -1890,14 +1835,12 @@ static void drawenv_mark(const u32 *q)
     stage_initialize();
 }
 
-/* GS register writes in order with the stage's geometry (Stage_Giftag_trans: the GIF tag and its A+D writes, kicked) */
+/* drawing-state words in order with the stage's geometry (Stage_Giftag_trans: the n - 1 (value, address) pairs after the
+   first quadword, which the program kicked as they were) */
 static void gs_mark(const u32 *q, u32 n)
 {
-    static u32 odd;
-    if ((q[0] & 0x7fff) + 1 != n || !(q[0] & 0x8000))
-        never(&odd, "register writes of another shape", q[0], n);
-    else
-        dw2_draw_native(q, n, (u32)q, n * 16);
+    r_object((u32)q, n);
+    r_state_pairs((const unsigned long long *)(q + 4), n - 1);
 }
 
 void dw2_native_cells_mark(unsigned int imm)
@@ -2300,18 +2243,10 @@ static u32 *snap_take(u32 s, const void *data, u32 qwc)
     return copy;
 }
 
-/* a job's MARK in its own data tag of packet pk, with the VIF codes c2 and c3 after it */
-static void mark_add(void *pk, u32 s, int k, u32 c2, u32 c3)
+/* a job at the place the frame's packet pk is written up to */
+static void mark_add(void *pk, u32 s, int k)
 {
-    void sceVif1PkAddCode(void *pk, unsigned int code);
-    sceVif1PkCnt(pk, 0);
-    sceVif1PkAlign(pk, 2, 0);
-    r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
-    if (c2 || c3) {
-        sceVif1PkAddCode(pk, c2);
-        sceVif1PkAddCode(pk, c3);
-    }
-    sceVif1PkTerminate(pk);
+    r_list_job(pk, 0x4000u | s << 12 | (u32)k);
 }
 
 /* particle_matrix_send (PC guard), after its DIRECT block: in place of the 7 + 5 + 5 + 5 quadwords it copied (the
@@ -2336,8 +2271,7 @@ int dw2_native_particle_env(void *pk, const void *draw, const void *ws, const vo
         never(&full, "particles' set-up: a frame too full", 0, frames);
         return 1;
     }
-    /* (BASE and OFFSET as the VIF quadword after the GIF tag gave them: the families still on the VIF share them) */
-    mark_add(pk, s, k, ((const u32 *)draw)[6 * 4], ((const u32 *)draw)[6 * 4 + 2]);
+    mark_add(pk, s, k);
     return 1;
 }
 
@@ -2363,21 +2297,20 @@ int dw2_native_particle_blocks(void *pk, const void *first, int count, int strid
         never(&full, "particles: a frame too full", (u32)count, frames);
         return 1;
     }
-    mark_add(pk, s, k, 0, 0);
+    mark_add(pk, s, k);
     return 1;
 }
 
-/* particle_matrix_send (PC guard): the particle's drawing state, 44 words copied into the packet as before (VIF
-   codes ending in DIRECT 10, then a GIF tag and its nine A+D writes: PRIM, TEX0, TEX1, TEST, CLAMP, ALPHA ...),
-   with its list entry */
+/* particle_matrix_send (PC guard): the particle's drawing state (set_vu1_part_obj's Part: after its VIF and GIF tag
+   words, nine (value, address) pairs: PRIM, TEX0, TEX1, TEST, CLAMP and SetAlphaEnv's four), recorded now as the
+   PS2 copied it into the packet, played where the frame's packet is written up to */
 void dw2_native_particle_direct(void *pk, const unsigned int *initial)
 {
-    void sceVif1PkAddDataN(void *pk, const void *data, unsigned int n);
-    void r_list_direct(const void *at, const void *data, unsigned int qwc);
-    u32 *at = *(u32 **)pk;
-    sceVif1PkAddDataN(pk, initial, 44);
-    if ((initial[3] >> 24 & 0x7f) == 0x50)
-        r_list_direct(at + 3, at + 4, initial[3] & 0xffff);
+    d2_open_inline();
+    d2_tag(0, 0);
+    d2_ads((const d2_u64 *)(initial + 8), 9);
+    d2_tag_end();
+    d2_close(pk);
 }
 
 static void particles_mark(const sjob *j)
@@ -3445,7 +3378,6 @@ static unsigned char *sc_data[SLOTS];
 static u32 sc_nops[SLOTS], sc_njobs[SLOTS], sc_ndata[SLOTS];
 static u32 sc_frame;                   /* (game thread) the scene frames begun */
 static u32 sc_s;                       /* their slot */
-static u32 *sc_open;                   /* the packet just after the last job's tag, while nothing was written since */
 static int sc_full;                    /* this frame's table is full: the rest is dropped (logged) */
 static sdec *sc_decs;                  /* the decoded packets, by address */
 
@@ -3577,13 +3509,14 @@ void dw2_scene_load(const void *prims, int count)
             sc_decode(sc_entry((const u32 *)p[0]), (const u32 *)p[0], p[1]);
 }
 
-/* the job the next operations join: a new one, its tag at p, unless nothing was written since the last one's */
+/* the job the next operations join: a new one at the place p of the scene's list, unless the list's last entry is the
+   last one's at p (nothing was recorded or written since) */
 static u32 *sc_tag(u32 *p)
 {
     static u32 full;
     u32 s = sc_s, k;
     sc_alloc();
-    if (p == sc_open && !sc_full)
+    if (sc_njobs[s] && !sc_full && r_list_scene_last(p, s, sc_njobs[s] - 1))
         return p;
     if (sc_full || sc_njobs[s] >= SC_JOBS) {
         if (!sc_full)
@@ -3594,14 +3527,8 @@ static u32 *sc_tag(u32 *p)
     k = sc_njobs[s]++;
     sc_jobs[s][k].first = sc_nops[s];
     sc_jobs[s][k].count = 0;
-    p[0] = 0x10000000u;
-    p[1] = 0;
-    p[2] = 0x07000000u | 0x4c00u | s << 12;
-    p[3] = 0x07000000u | 0x8000u | k;
-    r_list_mark_tag(p + 2, p[2]);                    /* (in a tag without data: nothing is delivered) */
-    r_list_mark_tag(p + 3, p[3]);
-    sc_open = p + 4;
-    return p + 4;
+    r_list_scene(p, s, k);
+    return p;
 }
 
 static void sc_op(u32 kind, u32 n, u32 at, const void *src, u32 val)
@@ -3670,7 +3597,6 @@ unsigned int *dw2_scene_setup(unsigned int *p, const void *data)
     used[s] = sc_frame;
     sc_s = s;
     sc_nops[sc_s] = sc_njobs[sc_s] = sc_ndata[sc_s] = 0;
-    sc_open = 0;
     sc_full = 0;
     c = sc_copy(data, 15);
     p = sc_tag(p);
@@ -3858,7 +3784,7 @@ static void sc_run(int start, u32 at)
         family_count(2);
 }
 
-static void sc_job(u32 s, u32 k)
+void dw2_native_scene_job(unsigned int s, unsigned int k)   /* (render.c: the list reached the scene's job) */
 {
     static u32 lost;
     u32 i;
@@ -3898,22 +3824,6 @@ static void sc_job(u32 s, u32 k)
     }
 }
 
-/* (native_model.c, at every MARK first) 1 if the MARK was a scene job's, or the first half of one */
-int dw2_native_scene_mark(unsigned int imm)
-{
-    static int pending = -1;
-    if (pending >= 0) {
-        u32 s = (u32)pending;
-        pending = -1;
-        sc_job(s, imm & 0x7fff);
-        return 1;
-    }
-    if ((imm & 0xcc00) == 0x4c00) {
-        pending = (int)((imm >> 12) & (SLOTS - 1));
-        return 1;
-    }
-    return 0;
-}
 
 /* DrawArrow (PC guard): in place of sceVif1PkRef(pk, model, 0x85) and sceVif1PkRef(pk, list, 0xfd), which uploaded the
    arrow model and this frame's list and started DRAW_ARROW (the list's last quadword, MSCAL 0x04); read when the
@@ -3929,10 +3839,7 @@ int dw2_native_arrows_job(void *pk, const void *model, const void *list)
     if (k < 0)
         return 1;                                  /* (logged: a frame with too many jobs) */
     jobs[s][k].aux = (const u32 *)model;
-    sceVif1PkCnt(pk, 0);
-    sceVif1PkAlign(pk, 2, 0);
-    r_list_code(pk, 0x07000000u | 0x4000u | s << 12 | (u32)k);
-    sceVif1PkTerminate(pk);
+    r_list_job(pk, 0x4000u | s << 12 | (u32)k);
     return 1;
 }
 

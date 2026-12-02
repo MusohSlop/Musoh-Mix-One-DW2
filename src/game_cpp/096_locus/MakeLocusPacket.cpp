@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 /* CLocus spline expansion and native GIF packet construction. */
 typedef unsigned long long U64;
 extern "C" {
@@ -36,6 +39,33 @@ unsigned* CLocus::MakeLocusPacket(unsigned*out,tagLocasData*data,CMatrix first,C
    }
   }
  }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* PC: the trail recorded into the opening's list (port/include/dw2_draw2d.h): a Gouraud, blended triangle strip
+    (textured when blended), per vertex ST (with Q), RGBAQ, XYZF2; the same arithmetic as below */
+ d2_list_begin();
+ d2_direct();
+ d2_tag(1, data->blend ? 0x05c : 0x04c);
+ clipping=0;
+ for(i=0;i<count;i++)for(j=0;j<2;j++){
+  sceVu0ApplyMatrix(transformed,first,expanded[i][j]);
+  clipping |= g_CheckClip(transformed)?1ULL:0ULL;
+  unsigned clipBit=(clipping&7)?0x8000:0;
+  sceVu0ApplyMatrix(transformed,second,transformed);
+  clipping<<=1;
+  texture[2]=transformed[3];
+  sceVu0DivVector(transformed,transformed,texture[2]);
+  sceVu0FTOI4Vector(fixed,transformed);
+  texture[0]=(float)i/(float)count*texture[2];
+  texture[1]=(float)j*.5f*texture[2];texture[3]=0;
+  d2_st(texture[0],texture[1],texture[2],1);
+  unsigned alpha=(unsigned)((float)data->colors[j][3]*(float)(count-i)/(float)(count-1));
+  d2_p_rgba(data->colors[j][0],data->colors[j][1],data->colors[j][2],alpha<129?alpha:128);
+  d2_p_xyzf(fixed[0],fixed[1],fixed[2],fixed[3]|clipBit);
+ }
+ d2_tag_end();
+ d2_list_end(out);
+ return out;
+#else
  *out++=0x10000000|(6*count+1);*out++=0;*out++=0x11000000;*out++=0x51000000|(6*count+1);
  U64 *tag=(U64*)out;
  if(data->blend) *tag++=((U64)0xc0b9<<46)|((count*2)|0x8000);
@@ -60,4 +90,5 @@ unsigned* CLocus::MakeLocusPacket(unsigned*out,tagLocasData*data,CMatrix first,C
   *out++=fixed[0];*out++=fixed[1];*out++=fixed[2];*out++=fixed[3]|clipBit;
  }
  return out;
+#endif
 }

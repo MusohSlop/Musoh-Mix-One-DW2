@@ -63,6 +63,25 @@ static void dw2_list_load(Transfer *t, const ImagePacket *image)
 {
  DW2_TEXTURE_SOURCE(t->trxreg, (const char *)image + 16);
 }
+#include "dw2_draw2d.h"
+/* (the PC build: a transfer the list referenced, recorded into the opening's list (port/include/dw2_draw2d.h): its set-up
+   (a GIF tag, then BITBLTBUF, TRXPOS, TRXREG, TRXDIR), then the image (its GIF tag, whose loop count is the texels'
+   quadwords, then the texels, read when played)) */
+static void dw2_xfer_late(const void *a)
+{
+ const Transfer *t = (const Transfer *)a;
+ d2_tag(0, 0);
+ d2_ads((const d2_u64 *)&t->bitblt, 4);
+ d2_tag_end();
+}
+static void dw2_list_xfer(const Transfer *t, const ImagePacket *image)
+{
+ unsigned n = image->gifTagLow & GifLoopCountMask;
+ d2_ref(t, TransferQwc);
+ d2_late(dw2_xfer_late, t);         /* (the set-up read when the list is played, as the DMA read it) */
+ d2_ref(image, n + 1);
+ d2_image((const char *)image + 16, n);
+}
 #endif
 U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame) {
  ImagePacket *image;
@@ -78,6 +97,26 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
   regEnv->mip2=Mip(t->mip.tbp[3]+base,t->mip.tbw[3],t->mip.tbp[4]+base,t->mip.tbw[4],t->mip.tbp[5]+base,t->mip.tbw[5]);
  }
  env[context].transfer->bitblt.fields.DBP=base;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* PC: the transfers the list referenced recorded into the opening's list (dw2_list_xfer); the set-ups' places as
+    below */
+ d2_list_begin();
+ dw2_list_xfer(env[context].transfer, header->images[0]);
+ {
+  int k;
+  Q m=~((Q)0x3fff<<32);
+  for (k = 0; k < header->additionalMipCount; k++) {
+   Transfer *transfer=RecordAt(env[context].transfer, k)+1;short address=base+header->textureInfo.mip.tbp[k];{Q v=address;v&=0x3fff;transfer->bitblt.bits=(transfer->bitblt.bits&m)|(v<<32);}
+   dw2_list_xfer(transfer, header->images[k + 1]);
+  }
+ }
+ if(header->clutCount) {
+  Transfer *transfer=(Transfer*)env[context].clut+frame;
+  transfer->bitblt.fields.DBP=clut;
+  dw2_list_xfer(transfer, header->images[(short)(header->additionalMipCount+1)+frame]);
+ }
+ d2_list_end(p);
+#else
     p[0]=TransferRefTag;p[1]=(U)env[context].transfer;p+=2;
     p=Put(p,0);p=Put(p,TransferDirectCode);
   image=header->images[0];
@@ -107,6 +146,7 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
   p[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);p[1]=(U)image;p+=2;
   *p++=0;*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);
  }
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  {
   int k;
