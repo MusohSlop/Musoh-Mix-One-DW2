@@ -1,18 +1,16 @@
-/* port/host_windows/vk.c: Vulkan (dw2host.dll): the window's pictures and the GS renderer's drawing.
+/* port/host_windows/vk.c: Vulkan (dw2host.dll): the window's pictures and the renderer's drawing.
 
    Two users:
-   * the software GS and the movie player hand over finished RGB pictures (vk_present_rgb), which are scaled into
-     the window;
-   * the port's GS (port/src/gs.c, "the GPU renderer") draws through dw2_gpu_api: render targets that stand for
-     the game's frame and depth buffers at a whole multiple of their size (the internal resolution), decoded
-     textures, batches of triangles with the GS's drawing state, reads and writes of a target's pixels at the
-     game's own resolution (GS memory stays the reference for everything that is not drawn here), and showing a
-     target's display rectangle in the window.
+   * the movie player hands over finished RGB pictures (vk_present_rgb), which are scaled into the window;
+   * the port's renderer (port/src/render_gpu.c) draws through dw2_gpu_api: render targets that stand for the
+     game's frame and depth buffers at a whole multiple of their size (the internal resolution), textures, batches
+     of triangles with a material by name (dw2_gpu_draw), reads and writes of a target's pixels at the game's own
+     resolution, and showing a target's rectangle in the window.
 
    Everything is recorded into one command stream in call order, so a copy into a texture between two draws
-   happens between them. Calls come from the GS thread and, for movies, the game thread; one lock serialises
-   them. Vulkan 1.3 (dynamic rendering, dynamic depth state) with dual-source blending; vulkan-1.dll is loaded at
-   run time, and when anything here is missing the host falls back to GDI and the software GS (video.c). */
+   happens between them. Calls come from the renderer's drawing thread and, for movies, the game
+   thread; one lock serialises them. Vulkan 1.3 (dynamic rendering, dynamic depth state) with dual-source blending;
+   vulkan-1.dll is loaded at run time, and the game needs it: there is no other renderer (video.c). */
 #ifdef DW2_HOST_LINUX
 /* the Linux host builds this same file: what it takes from Windows is given by port/host_linux/linux_shim.h */
 #include "linux_shim.h"
@@ -30,8 +28,9 @@
 #define VKFN_SURFACE(X) X(vkCreateWin32SurfaceKHR)
 #define SHOT_SEP "\\"
 #endif
-#include "gs_vert.h"
-#include "gs_frag.h"
+#include "render_vert.h"
+#include "render_frag.h"
+#include "dw2_render.h"                /* (the tests' names, r_test) */
 
 extern volatile LONG video_frames;   /* pictures shown (video.c; the status line) */
 
@@ -957,7 +956,7 @@ static void gpu_texture_free(int handle)
    C the source alpha, the destination alpha or a constant. Each of the 81 equations becomes a blend state here,
    with the coefficient as the second colour output's alpha (source alpha; it may exceed 1 only where the shader
    multiplies it in itself), the destination alpha, or the blend constant. `pre` tells the shader what the equation
-   needs done to the source colour first (gs.frag). */
+   needs done to the source colour first (render.frag). */
 static void blend_for(unsigned int abcd, VkPipelineColorBlendAttachmentState *s, int *pre)
 {
     int a = abcd & 3, b = (abcd >> 2) & 3, c = (abcd >> 4) & 3, d = (abcd >> 6) & 3;
@@ -1142,11 +1141,16 @@ static void render_image(img *i)
 
 static VkPipeline pipeline_for(uint32_t key);
 
-/* dw2_gpu_api.texture_copy: a rectangle of a colour target into a texture's texels, as the GS's local copy puts
+/* The shader's word of a draw's material (render.frag's F_* and the fields in its bits) */
+enum { F_TME = 1, F_FST = 2, F_TFX_SHIFT = 2, F_TCC = 16, F_FGE = 32, F_LINEAR = 64, F_WMS_SHIFT = 7, F_WMT_SHIFT = 9,
+       F_ATE = 2048, F_ATST_SHIFT = 12, F_FAILED = 1 << 15, F_FBA = 1 << 17, F_A16 = 1 << 18, F_HIRES = 1 << 25,
+       F_FBTEX = 1 << 26, F_RAWA = 1 << 27, F_GRAY = 1 << 29 };
+
+/* dw2_gpu_api.texture_copy: a rectangle of a colour target into a texture's texels, as the game's copy puts
    a piece of the screen into a texture, but at the internal resolution: the texture becomes one with scale
-   (x ymul) pixels a texel, and the rectangle is drawn into it with the GS shader, which turns the frame
-   buffer's alpha into the texture format's (`alpha`: the format in bits 0-7, TA0, TA1, AEM above). */
-static void gpu_texture_copy(int handle, int x, int y, int w, int h, int target, int sx, int sy, unsigned int alpha)
+   (x ymul) pixels a texel, and the rectangle is drawn into it with the renderer's shader, which turns the
+   target's alpha into the texture format's (`alpha`: the texture's bits, its two alphas, black clear). */
+static void gpu_texture_copy(int handle, int x, int y, int w, int h, int target, int sx, int sy, const dw2_gpu_texalpha *alpha)
 {
     struct tex *t;
     struct tgt *s;
@@ -1206,19 +1210,36 @@ static void gpu_texture_copy(int handle, int x, int y, int w, int h, int target,
     vkCmdSetBlendConstants(V.cur, bc);
     pc.xf[0] = 2.0f / (float)t->w; pc.xf[1] = 2.0f / (float)t->h;
     pc.xf[2] = 1.0f / (float)t->hi.w - 1.0f; pc.xf[3] = 1.0f / (float)t->hi.h - 1.0f;
-    pc.fogcol[0] = (float)(alpha & 255); pc.fogcol[1] = (float)((alpha >> 8) & 255);
-    pc.fogcol[2] = (float)((alpha >> 16) & 255); pc.fogcol[3] = (float)((alpha >> 24) & 1);
+    /* the shader's word for it: the format (0 32 bits, 1 24, 2 16), the two alphas, black clear */
+    pc.fogcol[0] = (float)(alpha->bits == 32 ? 0 : alpha->bits == 24 ? 1 : 2);
+    pc.fogcol[1] = (float)(alpha->alpha0 & 255); pc.fogcol[2] = (float)(alpha->alpha1 & 255);
+    pc.fogcol[3] = (float)(alpha->black_clear & 1);
     pc.clampv[0] = pc.clampv[2] = 0; pc.clampv[1] = s->w + 2 * s->pad - 1; pc.clampv[3] = s->h - 1;
     pc.tsize[0] = s->w + 2 * s->pad; pc.tsize[1] = s->h;
     /* textured, U and V given, decal with the texture's alpha, clamped; from a target, to a texture */
-    pc.flags = DW2_GPU_TME | DW2_GPU_FST | (1 << DW2_GPU_TFX_SHIFT) | DW2_GPU_TCC | (1 << DW2_GPU_WMS_SHIFT) | (1 << DW2_GPU_WMT_SHIFT) |
-               (1 << 25) | (1 << 26) | (1 << 27);
+    pc.flags = F_TME | F_FST | (1 << F_TFX_SHIFT) | F_TCC | (1 << F_WMS_SHIFT) | (1 << F_WMT_SHIFT) | F_HIRES | F_FBTEX | F_RAWA;
     pc.aref = 0;
     vkCmdPushConstants(V.cur, V.playout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof pc, &pc);
     vkCmdDraw(V.cur, 6, 1, at / 32, 0);
     render_end();
     img_layout(&t->hi, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
     LEAVE;
+}
+
+static int draw_flags(const dw2_gpu_draw *d)
+{
+    int f = 0;
+    if (d->textured)
+        f |= F_TME | (d->texels ? F_FST : 0) | (d->texfunc & 3) << F_TFX_SHIFT | (d->texture_alpha ? F_TCC : 0) |
+             (d->linear ? F_LINEAR : 0) | (d->wrap_u & 3) << F_WMS_SHIFT | (d->wrap_v & 3) << F_WMT_SHIFT;
+    if (d->atest_on)
+        f |= F_ATE | (d->atest & 7) << F_ATST_SHIFT;
+    if (d->failed) f |= F_FAILED;
+    if (d->fog) f |= F_FGE;
+    if (d->alpha_bit) f |= F_FBA;
+    if (d->one_bit_alpha) f |= F_A16;
+    if (d->gray) f |= F_GRAY;
+    return f;
 }
 
 static void gpu_draw(const dw2_gpu_draw *d)
@@ -1229,7 +1250,8 @@ static void gpu_draw(const dw2_gpu_draw *d)
     VkPipeline p;
     VkDescriptorSet set;
     uint32_t key, at;
-    int pre = 0, flags = (int)d->flags, s, zi = d->ztarget, x0, y0, x1, y1, lim_w, lim_h;
+    int pre = 0, flags = draw_flags(d), s, zi = d->ztarget, x0, y0, x1, y1, lim_w, lim_h;
+    unsigned int abcd = (unsigned int)(d->blend_a & 3) | (d->blend_b & 3) << 2 | (d->blend_c & 3) << 4 | (d->blend_d & 3) << 6;
     float bc[4];
     ENTER;
     t = &T[d->target];
@@ -1244,7 +1266,7 @@ static void gpu_draw(const dw2_gpu_draw *d)
     memcpy(V.ring_map + at, d->v, (size_t)d->nv * 32);
     if (!V.r_on || V.r_t != d->target || V.r_z != zi)
         render_begin(d->target, zi);
-    key = (d->blend & 0xff) | ((d->blend >> 16) & 1) << 8 | (d->wmask & 15) << 9 | (z ? 0x2000u : 0);
+    key = abcd | (unsigned int)(d->blend_on != 0) << 8 | (d->wmask & 15) << 9 | (z ? 0x2000u : 0);
     if (!(key & 0x100))
         key &= ~0xffu;
     else {
@@ -1265,8 +1287,8 @@ static void gpu_draw(const dw2_gpu_draw *d)
     if (z && z->i.w < lim_w) lim_w = z->i.w;
     if (z && z->i.h < lim_h) lim_h = z->i.h;
     /* a scissor that ends at the target's own edge ends at the wide picture's */
-    x0 = d->sc[0] <= 0 && (flags & DW2_GPU_WIDE) ? 0 : ((d->sc[0] < 0 ? 0 : d->sc[0]) + t->pad) * s;
-    x1 = d->sc[2] >= t->w - 1 && (flags & DW2_GPU_WIDE) ? t->i.w : ((d->sc[2] >= t->w ? t->w - 1 : d->sc[2]) + 1 + t->pad) * s;
+    x0 = d->sc[0] <= 0 && d->wide ? 0 : ((d->sc[0] < 0 ? 0 : d->sc[0]) + t->pad) * s;
+    x1 = d->sc[2] >= t->w - 1 && d->wide ? t->i.w : ((d->sc[2] >= t->w ? t->w - 1 : d->sc[2]) + 1 + t->pad) * s;
     y0 = d->sc[1] * t->ymul * s; y1 = (d->sc[3] + 1) * t->ymul * s;
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
@@ -1279,11 +1301,11 @@ static void gpu_draw(const dw2_gpu_draw *d)
     sc.offset.x = x0; sc.offset.y = y0;
     sc.extent.width = (uint32_t)(x1 - x0); sc.extent.height = (uint32_t)(y1 - y0);
     vkCmdSetScissor(V.cur, 0, 1, &sc);
-    vkCmdSetDepthTestEnable(V.cur, z && (d->depth & 4) ? VK_TRUE : VK_FALSE);
-    vkCmdSetDepthWriteEnable(V.cur, z && (d->depth & 8) ? VK_TRUE : VK_FALSE);
-    vkCmdSetDepthCompareOp(V.cur, (d->depth & 3) == 1 ? VK_COMPARE_OP_ALWAYS : (d->depth & 3) == 2 ? VK_COMPARE_OP_GREATER_OR_EQUAL :
-                                  (d->depth & 3) == 3 ? VK_COMPARE_OP_GREATER : VK_COMPARE_OP_NEVER);
-    bc[0] = bc[1] = bc[2] = bc[3] = (float)((d->blend >> 8) & 255) / 128.0f;
+    vkCmdSetDepthTestEnable(V.cur, z && d->ztest_on ? VK_TRUE : VK_FALSE);
+    vkCmdSetDepthWriteEnable(V.cur, z && d->zwrite ? VK_TRUE : VK_FALSE);
+    vkCmdSetDepthCompareOp(V.cur, d->ztest == R_ALWAYS ? VK_COMPARE_OP_ALWAYS : d->ztest == R_GEQUAL ? VK_COMPARE_OP_GREATER_OR_EQUAL :
+                                  d->ztest == R_GREATER ? VK_COMPARE_OP_GREATER : VK_COMPARE_OP_NEVER);
+    bc[0] = bc[1] = bc[2] = bc[3] = (float)d->blend_fixed / 128.0f;
     if (bc[3] > 1.0f) bc[0] = bc[1] = bc[2] = bc[3] = 1.0f;
     vkCmdSetBlendConstants(V.cur, bc);
     /* Window coordinate x is at picture column x * scale + 0.5: the columns of one of the GS's pixels sample x,
@@ -1294,12 +1316,11 @@ static void gpu_draw(const dw2_gpu_draw *d)
     pc.xf[2] = (1.0f + (float)(2 * t->pad * s)) / (float)t->i.w - 1.0f;
     pc.xf[3] = 1.0f / (float)t->i.h - 1.0f;
     pc.fogcol[0] = (float)(d->fogcol & 255); pc.fogcol[1] = (float)((d->fogcol >> 8) & 255);
-    pc.fogcol[2] = (float)((d->fogcol >> 16) & 255); pc.fogcol[3] = (float)((d->blend >> 8) & 255);
+    pc.fogcol[2] = (float)((d->fogcol >> 16) & 255); pc.fogcol[3] = (float)d->blend_fixed;
     memcpy(pc.clampv, d->clamp, sizeof pc.clampv);
     pc.tsize[0] = d->tw; pc.tsize[1] = d->th;
-    flags &= ~((15 << 20) | DW2_GPU_WIDE);
     flags |= pre << 20;
-    if (((d->blend >> 4) & 3) >= 2) flags |= 1 << 22;
+    if (d->blend_c >= 2) flags |= 1 << 22;
     if (d->texture >= 0 && d->texture < ntx && TX[d->texture].hires) flags |= 1 << 25;
     pc.flags = flags;
     pc.aref = d->aref;
@@ -1657,9 +1678,9 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
         plci.setLayoutCount = 1; plci.pSetLayouts = &V.dsl;
         plci.pushConstantRangeCount = 1; plci.pPushConstantRanges = &pr;
         CHECK(vkCreatePipelineLayout(V.dev, &plci, 0, &V.playout));
-        smi.codeSize = sizeof gs_vert_spv; smi.pCode = gs_vert_spv;
+        smi.codeSize = sizeof render_vert_spv; smi.pCode = render_vert_spv;
         CHECK(vkCreateShaderModule(V.dev, &smi, 0, &V.vs));
-        smi.codeSize = sizeof gs_frag_spv; smi.pCode = gs_frag_spv;
+        smi.codeSize = sizeof render_frag_spv; smi.pCode = render_frag_spv;
         CHECK(vkCreateShaderModule(V.dev, &smi, 0, &V.fs));
         TX = (struct tex *)VirtualAlloc(0, NTEX * sizeof *TX, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
         {

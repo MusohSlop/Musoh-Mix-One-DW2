@@ -71,3 +71,27 @@ is left.
 - 2026-12-02: lane opened by main (branch `native-gpu` from 8ffe73f5, worktree `..\worktrees\native-gpu`).
 
 ## Log
+- Decided (agent): the order of work: (1) the display set-up and every sceGs* call in one change (bdc9faa3), because
+  the display's registers, the GS library's records and the field bit hang together (the page goes only when all
+  are gone); (2) gs.c and gs_gpu.h folded into `port/src/render_gpu.c` (d621ea61); (3) `dw2_gpu_api` by name
+  (dw2_host.h version 11, the shaders renamed render.vert/render.frag); (4) settings that mean nothing; then the
+  exit test.
+- Decided (agent): the game's double-buffer and image records keep their layout (include/194_graphdev.h's: the
+  game's code reads and changes their words, SetGraphicMode, main_callback, the feedback, the opening), and the port
+  fills them as the SDK's library did (port/src/display.c, from the matched library source, bit fields included:
+  a field the library set leaves the rest of its word), reading them by name where they take effect
+  (r_display_put; the drawing set-up through the renderer's state words). Handles or named structures there would
+  change the game's data layout for no pixel.
+- Decided (agent): the display takes effect at once (r_display_state, read by the drawing thread when it shows a
+  frame), not in the order of the draws, because that is what the registers did (the game wrote them ahead of the
+  drawing still queued) and frame_switch's choice of what to show depends on it.
+- Decided (agent): writing the GS's CSR (sceGsResetGraph: RESET 0x200, FLUSH 0x100) cleared the port's FIELD bit
+  until the next field update; the PS2's FIELD is read-only and does not change so. r_display_reset does not
+  touch the field. (No difference in the tests: Free Mode, soak and the opening every tick equal.)
+- Decided (agent): `g_InitPCRTC` gets a plain C name on the PC (its C++ name carried the GS type `sceGsDBuff`);
+  the opening's header declares it extern "C" under the guard.
+- Found: the US build takes CGrayOut::GrayOut from a legacy unit under src/legacy/slot-F/artifacts
+  (`advance_compare.c`): its GS calls linked to stubs until it got the guard too (seen by `nm`: three sceGs stubs).
+- verify5 (bdc9faa3's 33 wave units and 14 legacy units, 47 functions): the same as at the parent 75f3c47f in every
+  release (jp 40/40 + 30 legacy exact; us 40/40 + 29, 1 failed claim; eu, fr, de 39/40, KanjiLoadUV as before, + 24,
+  6 failed claims: the parent gives the same).

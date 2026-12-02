@@ -237,6 +237,12 @@ extern volatile int dw2_draw_present_hold;
    tick had it and where this one has it (g_match pairs the runs of primitives of two ticks by what they draw and
    where), and the tick's own picture follows half a tick later. */
 
+/* A draw's state as one word here (gstate.flags: what two runs must share, and what pairs a tick's runs with the
+   tick before's, g_sig); the host gets it by name (g_flush, dw2_gpu_draw) */
+enum { G_TME = 1, G_FST = 2, G_TFX_SHIFT = 2, G_TCC = 16, G_FGE = 32, G_LINEAR = 64, G_WMS_SHIFT = 7, G_WMT_SHIFT = 9,
+       G_ATE = 2048, G_ATST_SHIFT = 12, G_FAILED = 1 << 15, G_FBA = 1 << 17, G_A16 = 1 << 18, G_WIDE = 1 << 28,
+       G_GRAY = 1 << 29 };
+
 #define GT_N 8                             /* render targets: the game uses three (two frames, one depth) */
 #define ID_IC 8                            /* the in-between picture's colour and depth targets */
 #define ID_IZ 9
@@ -327,9 +333,21 @@ static void g_flush(void)
     dw2_gpu_draw d;
     if (!gb_n)
         return;
+    u32 f = gb_st.flags;
     __builtin_memset(&d, 0, sizeof d);
     d.target = gb_st.target; d.ztarget = gb_st.ztarget; d.texture = gb_st.texture;
-    d.flags = gb_st.flags | (gb_st.wide ? DW2_GPU_WIDE : 0); d.blend = gb_st.blend; d.depth = gb_st.depth; d.wmask = gb_st.wmask;
+    /* the material by name */
+    d.textured = (f & G_TME) != 0; d.texels = (f & G_FST) != 0; d.texfunc = (unsigned char)(f >> G_TFX_SHIFT & 3);
+    d.texture_alpha = (f & G_TCC) != 0; d.linear = (f & G_LINEAR) != 0;
+    d.wrap_u = (unsigned char)(f >> G_WMS_SHIFT & 3); d.wrap_v = (unsigned char)(f >> G_WMT_SHIFT & 3);
+    d.atest_on = (f & G_ATE) != 0; d.atest = (unsigned char)(f >> G_ATST_SHIFT & 7); d.failed = (f & G_FAILED) != 0;
+    d.ztest_on = (gb_st.depth & 4) != 0; d.zwrite = (gb_st.depth & 8) != 0; d.ztest = (gb_st.depth & 3) == 0 ? R_NEVER : (gb_st.depth & 3) == 1 ? R_ALWAYS : (gb_st.depth & 3) == 2 ? R_GEQUAL : R_GREATER;
+    d.blend_on = (gb_st.blend >> 16) & 1;
+    d.blend_a = gb_st.blend & 3; d.blend_b = gb_st.blend >> 2 & 3; d.blend_c = gb_st.blend >> 4 & 3;
+    d.blend_d = gb_st.blend >> 6 & 3; d.blend_fixed = (unsigned char)(gb_st.blend >> 8);
+    d.fog = (f & G_FGE) != 0; d.alpha_bit = (f & G_FBA) != 0; d.one_bit_alpha = (f & G_A16) != 0;
+    d.wide = gb_st.wide != 0; d.gray = (f & G_GRAY) != 0;
+    d.wmask = gb_st.wmask;
     __builtin_memcpy(d.sc, gb_st.sc, sizeof d.sc);
     d.aref = gb_st.aref; d.fogcol = gb_st.fogcol;
     __builtin_memcpy(d.clamp, gb_st.clamp, sizeof d.clamp);
@@ -338,10 +356,10 @@ static void g_flush(void)
     gpu->draw(&d);
     g_stats[0]++;
     if (gb_st.fail) {                      /* the pixels that fail the alpha test, with the fail action's masks */
-        d.flags |= DW2_GPU_FAILED;
-        if (gb_st.fail == 1) d.depth &= ~8u;
+        d.failed = 1;
+        if (gb_st.fail == 1) d.zwrite = 0;
         else if (gb_st.fail == 2) d.wmask = 0;
-        else { d.wmask &= 7; d.depth &= ~8u; }
+        else { d.wmask &= 7; d.zwrite = 0; }
         gpu->draw(&d);
     }
     gb_n = 0;
@@ -594,6 +612,14 @@ static int gcc_take(u64 key, u64 texa, u64 chash, int w, int h, u64 content)
     return -1;
 }
 
+/* how a copy of a target makes its alpha the texture's (the texture's bits a texel; the texture alpha now) */
+static dw2_gpu_texalpha texalpha(int bits)
+{
+    dw2_gpu_texalpha a;
+    a.bits = bits; a.alpha0 = (int)(rs.ta0 & 255); a.alpha1 = (int)(rs.ta1 & 255); a.black_clear = (int)(rs.aem & 1);
+    return a;
+}
+
 /* A buffer the game draws to, used as a texture: the opening saves its picture into a third buffer and draws that
    back over the next one (CEffect2D: the defocus, the after-images, the fades), two or three times a frame. Read
    back from the host, decoded and sent again that was a third of a frame's time, and the picture came back at
@@ -795,9 +821,10 @@ static gtex *gtex_get(const rsetup *c)
             g_flush();
             if (e->used_tick == g_tick)
                 g_over[g_side] = 1;         /* (drawn with already this tick, with the picture as it was then) */
-            gpu->texture_copy(e->handle, 0, 0, cw, chh, ti, 0, 0,
-                              (u32)(psm == PSMCT32 ? 0 : 1) | rs.ta0 << 8 | rs.ta1 << 16 |
-                              rs.aem << 24);
+            {
+                dw2_gpu_texalpha ta = texalpha(psm == PSMCT32 ? 32 : 24);
+                gpu->texture_copy(e->handle, 0, 0, cw, chh, ti, 0, 0, &ta);
+            }
             e->tgen = t->gen;
             g_stats[4]++;
         }
@@ -1119,9 +1146,10 @@ static void gpu_xfer(void)
             g_flush();
             if (e->used_tick == g_tick)
                 g_over[g_side] = 1;         /* (as for texels written, gtex_get) */
-            gpu->texture_copy(e->handle, dx, dy, w, h, src, sx, sy,
-                              (u32)(dpsm == PSMCT32 ? 0 : dpsm == PSMCT24 ? 1 : 2) | rs.ta0 << 8 |
-                              rs.ta1 << 16 | rs.aem << 24);
+            {
+                dw2_gpu_texalpha ta = texalpha(dpsm == PSMCT32 ? 32 : dpsm == PSMCT24 ? 24 : 16);
+                gpu->texture_copy(e->handle, dx, dy, w, h, src, sx, sy, &ta);
+            }
             g_stats[4]++;
             e->fromfb = 1;
             e->content = 0;
@@ -1176,7 +1204,7 @@ static void g_state_build(const rsetup *c, const rprim *attr)
         if ((fbmsk & 0xf800) == 0xf800) n.wmask &= ~2u;
         if ((fbmsk & 0xf80000) == 0xf80000) n.wmask &= ~4u;
         if (fbmsk & 0x80000000u) n.wmask &= ~8u;
-        n.flags |= DW2_GPU_A16;
+        n.flags |= G_A16;
     } else {
         if ((fbmsk & 0xff) == 0xff) n.wmask &= ~1u;
         if ((fbmsk & 0xff00) == 0xff00) n.wmask &= ~2u;
@@ -1207,7 +1235,7 @@ static void g_state_build(const rsetup *c, const rprim *attr)
             else if (afail == 2) n.wmask = 0;
             else { n.wmask &= 7; n.depth &= ~8u; }
         } else {
-            n.flags |= DW2_GPU_ATE | (u32)atst << DW2_GPU_ATST_SHIFT;
+            n.flags |= G_ATE | (u32)atst << G_ATST_SHIFT;
             n.aref = (int)c->aref;
             n.fail = afail;
         }
@@ -1215,11 +1243,11 @@ static void g_state_build(const rsetup *c, const rprim *attr)
     if (attr->abe)
         n.blend = c->blend | c->fix << 8 | 1u << 16;
     if (attr->fge && !nofog) {
-        n.flags |= DW2_GPU_FGE;
+        n.flags |= G_FGE;
         n.fogcol = rs.fogcol;
     }
     if (c->fba)
-        n.flags |= DW2_GPU_FBA;
+        n.flags |= G_FBA;
     n.iip = (int)attr->iip;
     n.fst = (int)attr->fst;
     n.tw = 1 << bits(c->tex, 26, 4);
@@ -1231,11 +1259,11 @@ static void g_state_build(const rsetup *c, const rprim *attr)
             n.texture = e->handle;
             fromfb = e->fromfb;
             n.texkey = e->key ^ (e->chash * 0x9e3779b97f4a7c15ull);
-            n.flags |= DW2_GPU_TME | (n.fst ? DW2_GPU_FST : 0) | c->tfx << DW2_GPU_TFX_SHIFT |
-                       (c->tcc ? DW2_GPU_TCC : 0) |
+            n.flags |= G_TME | (n.fst ? G_FST : 0) | c->tfx << G_TFX_SHIFT |
+                       (c->tcc ? G_TCC : 0) |
                        /* a copy of the screen is at the GS's resolution: at a higher one its pixels are smoothed */
-                       (c->linear || (e->fromfb && gpu->option(DW2_OPT_SCALE) > 1) ? DW2_GPU_LINEAR : 0) |
-                       c->wms << DW2_GPU_WMS_SHIFT | c->wmt << DW2_GPU_WMT_SHIFT;
+                       (c->linear || (e->fromfb && gpu->option(DW2_OPT_SCALE) > 1) ? G_LINEAR : 0) |
+                       c->wms << G_WMS_SHIFT | c->wmt << G_WMT_SHIFT;
             n.clamp[0] = (int)c->minu; n.clamp[1] = (int)c->maxu;
             n.clamp[2] = (int)c->minv; n.clamp[3] = (int)c->maxv;
         }
@@ -1323,12 +1351,12 @@ static void g_emit(const gstate *st, int type, const graw *q)
         }
         full = flat && lo <= 0.5f && hi >= w - 0.5f;
         scene = !flat || ((st->depth & 4) && (st->depth & 3) >= 2 && q[0].v.z < 0.9999f);
-        stretch = full && !(st->flags & DW2_GPU_TME);
+        stretch = full && !(st->flags & G_TME);
         /* A fade over a background picture (the title coming out of white after the opening): the black beside
            the picture is no part of what fades. Blended over the whole width it turned the bars grey. */
         if (stretch && g_bars_black && (st->blend >> 16 & 1))
             stretch = 0;
-        if (g_bg && flat && !scene && (st->flags & DW2_GPU_TME) && !(st->blend >> 16 & 1) && hi - lo >= 100.0f &&
+        if (g_bg && flat && !scene && (st->flags & G_TME) && !(st->blend >> 16 & 1) && hi - lo >= 100.0f &&
             (y1 - y0) * (float)g_ymul >= 100.0f) {
             if (!g_bg_drawn)
                 g_bg_bars(st, q[0].v.z);
@@ -1365,7 +1393,7 @@ static void g_emit(const gstate *st, int type, const graw *q)
                 const char *e = getenv("DW2_SPRITELOG");
                 from = e ? atoi(e) : -1;
             }
-            if (from >= 0 && left > 0 && (st->flags & DW2_GPU_TME) && dw2_vblanks() > (unsigned int)from) {
+            if (from >= 0 && left > 0 && (st->flags & G_TME) && dw2_vblanks() > (unsigned int)from) {
                 for (k = 0; k < 400 - left; k++)
                     if (seen[k][0] == ua && seen[k][1] == va && seen[k][2] == ub && seen[k][3] == vb)
                         break;
@@ -2298,7 +2326,7 @@ static int g_can_between(int ti, int w, int h)
         const graw *v = g_raws[cur] + r->first;
         if (r->st.target != ti)
             continue;
-        return r->type == 6 && r->n >= 2 && !(r->st.blend >> 16) && !(r->st.flags & DW2_GPU_ATE) && !r->st.skip &&
+        return r->type == 6 && r->n >= 2 && !(r->st.blend >> 16) && !(r->st.flags & G_ATE) && !r->st.skip &&
                v[0].v.x <= 0.0f && v[0].v.y <= 0.0f && v[1].v.x >= (float)w && v[1].v.y >= (float)h;
     }
     return 0;
@@ -2310,7 +2338,7 @@ static int g_can_between(int ti, int w, int h)
    (sceGsExecStoreImage), moves every pixel's red and blue two steps toward its green each frame, and loads the
    result back into the buffer on show. Through GS memory that is the PS2's 640 x 224 again, in a sequence drawn
    at the internal resolution. Here the host keeps the picture as it drew it (texture_copy) and draws it back
-   through the same arithmetic in its shader (DW2_GPU_GRAY). No game code is involved: the fetch of a whole
+   through the same arithmetic in its shader (G_GRAY). No game code is involved: the fetch of a whole
    frame buffer while the opening runs is the start (dw2_draw_store_image, gray_take, above), and each load of the
    picture's upper part into a buffer after that is a step (gpu_xfer); the loads themselves reach GS memory only. */
 #define GRAY_MARK 0x44573248u
@@ -2326,7 +2354,7 @@ static void g_gray(u32 op, u32 level, u32 base)
     if (op == 0) {                          /* keep the picture of the buffer at `base` */
         g_gray_have = 0;
         if (!gpu_on)
-            return;                         /* (the software GS draws: the game's own loading of the picture stands) */
+            return;                         /* (no GPU renderer: nothing draws) */
         if (dw2_host->version < 10 || !gpu->texture_copy || ti < 0 || !(gt[ti].dirty || gt[ti].live)) {
             char tl[100];
             snprintf(tl, sizeof tl, "block %x: host version %u, target %d", base, dw2_host->version, ti);
@@ -2338,7 +2366,10 @@ static void g_gray(u32 op, u32 level, u32 base)
             g_gray_tex = gpu->texture(-1, 1024, 256, g_px);
         }
         g_gray_w = gt[ti].w; g_gray_h = gt[ti].h; g_gray_bw = (int)gt[ti].bw;
-        gpu->texture_copy(g_gray_tex, 0, 0, g_gray_w, g_gray_h, ti, 0, 0, 0);
+        {
+            dw2_gpu_texalpha as32 = { 32, 0, 0, 0 };
+            gpu->texture_copy(g_gray_tex, 0, 0, g_gray_w, g_gray_h, ti, 0, 0, &as32);
+        }
         g_gray_have = 1;
         g_gray_steps = 0;
         return;
@@ -2353,8 +2384,8 @@ static void g_gray(u32 op, u32 level, u32 base)
             ti = gt_get(base, (u32)g_gray_bw, PSMCT32, 0, g_gray_h);
         __builtin_memset(&bs, 0, sizeof bs);
         bs.target = ti; bs.ztarget = -1; bs.texture = g_gray_tex;
-        bs.flags = DW2_GPU_TME | DW2_GPU_FST | 1u << DW2_GPU_TFX_SHIFT | DW2_GPU_TCC | DW2_GPU_GRAY |
-                   1u << DW2_GPU_WMS_SHIFT | 1u << DW2_GPU_WMT_SHIFT;
+        bs.flags = G_TME | G_FST | 1u << G_TFX_SHIFT | G_TCC | G_GRAY |
+                   1u << G_WMS_SHIFT | 1u << G_WMT_SHIFT;
         bs.aref = (int)level;
         bs.wmask = 15;
         bs.sc[0] = 0; bs.sc[1] = 0; bs.sc[2] = gt[ti].w - 1; bs.sc[3] = gt[ti].h - 1;
@@ -2443,11 +2474,7 @@ static void gpu_tick_end(int was_gpu)
     g_dirty = 1;
 }
 
-/* the user's renderer setting: checked between frames */
-/* The attract opening. RunOpening (PC guard) says when it runs: its own VU1 programs sit at the addresses of the
-   battle's, so the native versions of those are off meanwhile (vu.c). It is drawn like everything else, by the
-   renderer the settings name. DW2_OPENING_SOFT=1 has the software GS draw it whatever the setting, at the PS2's
-   resolution in the same window (how it was first shown, before the GPU path knew buffers as textures). */
+/* The attract opening. RunOpening (PC guard) says when it runs. It is drawn like everything else. */
 static unsigned int opening_steps[2];      /* steps of the opening without their picture, and with */
 void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
 {
@@ -2530,8 +2557,8 @@ static void gpu_mode(void)
 }
 
 /* A frame is finished (done_fbp: the buffer the drawing left, or -1: whatever the display shows). Shows it from
-   the GPU's target and returns 1; returns 0 when the picture is in GS memory (nothing was drawn over what the game
-   loaded there), for the software path to show. */
+   the GPU's target; returns 1 when something was drawn into it since what the game loaded there (then a frame shot
+   is taken). */
 /* DW2_FRAMESHOTS=N[,N...]: the picture of the game's N-th finished frame (counted from the start, frames the game
    itself completed), as the target holds it at the GS's resolution, to frame-N.ppm in DW2_SHOTDIR or the current
    folder. With DW2_LOCKSTEP and DW2_FIXED_SEED two runs give the same frames, so their pictures can be compared
@@ -2810,8 +2837,8 @@ static void gpu_start(void)
         gtc[i].handle = -1;
     for (i = 0; i < GCC_N; i++)
         gcc[i].handle = -1;
-    gpu_on = gpu->option(DW2_OPT_RENDERER) != 0;
-    dw2_log(gpu_on ? "gs: the GPU renderer draws" : "gs: the software renderer draws (the GPU renderer is there)", 0);
+    gpu_on = 1;                             /* (the GPU renderer is the only one) */
+    dw2_log("renderer: the GPU renderer draws", 0);
 }
 
 static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
