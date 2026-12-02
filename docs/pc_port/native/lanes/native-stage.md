@@ -77,11 +77,10 @@ caller left.
   518 words at the dump of tick 6000, and at 4821-4831, a loading spot), EU eu_free and DE de_free (PASS, the same
   simulation; 13 of 13 identical). No NOT DRAWN line in any run. verify5: all 18 edited units match in five
   releases.
-- NEXT (a fresh session can continue from here): after the guest is back (its /tmp is gone: rebuild the base from
-  ~/wt/native-stage-base or `git archive 5257fb3c`, copy discs one at a time from pc-windowsgamefiles), run
-  EU and DE free (pads eu_free, de_free; scratch script region_ab.sh in the lane's scratchpad folder), the JP
-  digest dump at tick 6000 (DW2_DIGESTDUMP), and the opening (attract with movies, real time, under the lock:
-  no crash, no NOT DRAWN). Left by design: the unit packet's prebuilt VIF words (built once, read as data), the
+- After merging main (c4b18305, code as 253bdad0): US us_free against main's baseline ~/dw2-baselines/main/253bdad0:
+  every tick's digest equal (15,730 ticks), 30 of 30 frames identical, no NOT DRAWN. The opening (US, attract with
+  movies, 720 s real time under the lock): no crash, no NOT DRAWN line.
+- Lane run done (hand-back to main). Left by design: the unit packet's prebuilt VIF words (built once, read as data), the
   models' game-thread path to the vector unit (shape / no camera: logged, none seen), the set-ups CEffect3D still
   starts through the VIF (MSCAL 0x400; logged, read from the named draw environment), the parity word.
 

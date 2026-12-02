@@ -97,7 +97,8 @@ from vu.c and counted. The game units write the VIF's words only through the por
 DW2_NATIVECHECK is gone; DW2_STAGECHECK and DW2_VUSETUP now cover only the arrows and engines. Tested against the
 branch point (lockstep): US free (battle frames identical) and soak (PASS, 13 of 13), FR and JP free (13 of 13; the
 digest differs by group_def_data's link address only, dumps compared), EU and DE free (PASS, 13 of 13); 18 game
-units verified in five releases. vu.c functions with no caller left: `dw2_vif1_flip_tops`,
+units verified in five releases. Merged with main c4b18305: US free against main's baseline 253bdad0, every tick
+equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. vu.c functions with no caller left: `dw2_vif1_flip_tops`,
 `dw2_vif1_program`, `dw2_vif1_unpack_plain`, `dw2_vif1_tops_at`. Details: docs/pc_port/native/lanes/native-stage.md.
 
 **native-memory (2026-12-02): done, merged.** Step 9's to-do list is docs/pc_port/native/memory/ (README.md:
