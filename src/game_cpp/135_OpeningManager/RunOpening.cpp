@@ -32,6 +32,8 @@ struct PcOpeningRuns { PcOpeningRuns() { dw2_pc_opening(1); } ~PcOpeningRuns() {
    (While a picture stands and turns grey the scene goes on underneath, and is kept in time the same way: the
    grey then takes a blank longer.) Not without limit: a machine too slow for the steps themselves falls behind. */
 static int pcBlanksOwed;                   /* in fifths of a vertical blank */
+static int pcLockstep = -1;                /* DW2_LOCKSTEP: every step drawn, none caught up (the catch-up counts real time) */
+extern "C" char *getenv(const char *);
 static unsigned pcPalSteps;
 #if DW2_PAL
 #define PC_STEP_FIFTHS 6                   /* a European step is a fiftieth of a second: 6/5 of the PC's blank */
@@ -52,6 +54,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #endif
  PcOpeningRuns pcOpeningRuns;
  pcBlanksOwed=0;
+ if(pcLockstep<0)pcLockstep=getenv("DW2_LOCKSTEP")!=0;
 #endif
  _16_GLOBAL_$N$g_pad$nOffsetX=offsetX;_16_GLOBAL_$N$g_pad$nOffsetY=offsetY;
  int aborted=0;bool done=false;CGrayOut gray(640,_16_GLOBAL_$N$g_pad$g_nScreenHeight);
@@ -78,7 +81,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    running=_16_GLOBAL_$N$g_pad$g_pScene->Update();
    U*p=_16_GLOBAL_$N$g_pad$g_pScene->Render(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-   if(pcBlanksOwed>=PC_STEP_FIFTHS){pcBlanksOwed-=PC_STEP_FIFTHS;dw2_pc_opening_step(0);continue;}
+   if(pcBlanksOwed>=PC_STEP_FIFTHS&&!pcLockstep){pcBlanksOwed-=PC_STEP_FIFTHS;dw2_pc_opening_step(0);continue;}
    dw2_pc_opening_step(1);
 #endif
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}

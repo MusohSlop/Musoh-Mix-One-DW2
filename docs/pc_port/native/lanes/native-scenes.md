@@ -44,12 +44,14 @@ functions in main's files with no caller left.
 
 ## State
 
-- 2026-12-02: lane opened by main at 493df6b8 (merged main d01ccee3 since: documents only).
+- 2026-12-02: lane opened by main at 493df6b8; merged main up to 1a110d69 (native-textures) before the final A/B.
 - Done: the attract opening's C++ scenes off VU1 and the VIF (Log). Builders under the PC guard hand their data
   to port/src/native_stage.c as scene jobs (port/include/dw2_native.h), two MARKs a job; prim packets decoded at
   CModelData::Create; NoLightEngine, FixEngine, ShadowEngine, ParallelEngine, PointEngine and ParticleVu1 run at the
   MARK on their own memory and registers. No VU1 program start, UNPACK or MPG by the VIF in the opening;
-  bridge_out and the VIF-started set-ups gone; DW2_SCENEHASH for comparing builds whose openings differ in time.
+  bridge_out and the VIF-started set-ups gone; DW2_SCENEHASH (per-program-run hashes). The opening repeats under
+  DW2_LOCKSTEP (the clock-seeded rand and the real-time catch-up are off there), so it can be compared by tick
+  frames and digest against a base with the same two fixes (main: take them, then record opening baselines).
 - Left: rd() still reads a register lane no set-up has set from VU1's register file, which only the game's VU0
   code writes now (the models' fog in the title and character select, Log); the functions of main's files with no
   caller left are in the Progress entry and the hand-back.
@@ -131,3 +133,28 @@ functions in main's files with no caller left.
   its picture builds its list again while the DMA still reads the other list, and the frames' four slots were taken
   in turn; on this guest (a software Vulkan) 2,875 of the 3,602 steps went without their picture. A frame's slot now
   follows the display list it is built in (the list's start). Then: the opening ended, no NOT DRAWN, no crash.
+- Found (why the opening is not repeatable under DW2_LOCKSTEP, with main's note of the catch-up): StartOpening seeds
+  rand with the disc drive's clock (srand(hour + minute + second)), and the opening's stage, time and weather and
+  its scenes' randomness follow that seed; RunOpening's catch-up (PC guard) also leaves steps without their picture
+  by real time. Fixed under the PC guard, both only with DW2_LOCKSTEP: the clock's hour, minute and second read as 0
+  for the seed (StartOpening.c), and no step goes without its picture (RunOpening.cpp). The opening then repeats:
+  3,603 steps, 0 without their picture, every tick's digest equal between builds. verify5: both units match in five
+  releases. (Before this, two runs could be compared only with the clock frozen, LD_PRELOAD of a clock_gettime
+  shim on the guest, kept out of the repository.)
+- Found and fixed (the opening's particles, with the clock frozen): 5 of 30 tick frames differed from the base
+  (CEffect3D's dust and sparks), deterministically. A logged dump of ParticleVu1's first inputs showed TOP holding
+  garbage: the PC wrapper of g_MakeParticlePacketCNT passed its matrix (a class with a copy constructor, by value)
+  on to the renamed PS2 body, and that second copy did not copy the rows. The PC branch is now inside the function
+  and hands `matrix.rows` over directly. (The scene hash had not caught it: inputs that differ are not compared.)
+- Tested (final, merged with main 1a110d69, US lockstep opening, PAD=/dev/null, base = main 1a110d69 with the same
+  two lockstep fixes and the DW2_SCENEHASH lines): 43 of 43 tick frames identical, every tick's digest equal
+  (12,931), the logged particle inputs identical; DW2_SCENEHASH: all 555,576 distinct program inputs of the base
+  run seen in this branch's run with the same output (2 also saw a second output, which the base alone does 1,517
+  times); no VU1 program start by the VIF, no NOT DRAWN. verify5: particle_matrix_cursor and particle_data_typedself
+  match in five releases.
+- Final (merged main 1a110d69, US, Linux guest): Free Mode (lockstep) against main's baseline 1a110d69 (recorded
+  by this lane from a clean checkout): every tick equal (11,938), 30 of 30 frames identical, no VU1 program start by
+  the VIF. The opening (lockstep, no DW2_SCENEHASH) against the base above: 33 of 33 tick frames identical, the same
+  simulation; 3,603 steps, none without its picture; no VU1 program start, no NOT DRAWN. The opening in real time
+  with movies (under the lock): ended, no crash, no NOT DRAWN (2,824 of 3,601 steps without their picture on this
+  software-Vulkan guest). Lane run done (hand-back to main).

@@ -127,11 +127,13 @@ kept) and register file: no VU register or memory is read or written for them, n
 UNPACK, MSCAL or MSCNT reaches the VIF in the opening (census and chain dump). `bridge_out` and the VIF-started
 set-ups are gone; `rd()` keeps reading a lane no set-up has set from VU1's register file, which only the game's VU0
 code writes now (the models' fog in the title and character select: vf30.z = 255, 5,373 reads a Free Mode run).
-The opening is not repeatable by tick even base against base (its loading picture and the steps without a picture
-follow the machine's time), so it is compared per program run: `DW2_SCENEHASH` (patched into the base too): 277,771
-distinct program inputs seen in both runs, the same output for every one. Free Mode against main's baseline
-d01ccee3: RESULT_FREE. The opening in real time with movies: ended, no crash, no NOT DRAWN. verify5: 24 wave units
-and 11 legacy units (13 functions) match in five releases. Decided (agent), in the lane's log: own memory and
+The opening now repeats under DW2_LOCKSTEP (PC guard, lockstep only: StartOpening seeds rand with the clock read as
+0, RunOpening takes no step without its picture; it had followed the time of day and the machine's speed). Against
+main 1a110d69 with the same two fixes (the opening, lockstep, PAD=/dev/null): 43 of 43 tick frames identical,
+every tick equal (12,931), and `DW2_SCENEHASH` (per-program-run input and output hashes, patched into the base
+too): all 555,576 distinct program inputs of the base seen with the same output. Free Mode against main's
+baseline 1a110d69: every tick equal (11,938) and 30 of 30 frames identical. The opening in real time with movies: ended, no crash, no NOT DRAWN. verify5: 26
+wave units and 11 legacy units (13 functions) match in five releases. Decided (agent), in the lane's log: own memory and
 registers for the scenes' programs, prim packets decoded at load with the data read at the MARK, two MARKs a job,
 the "models" family for all of the scenes, no static data in a game unit's PC branch. Main's functions with no caller
 left: in vu.c `dw2_vu1_vf_set`, `_vi_get`, `_vi_set`, `_clip_set`, `_acc_set`, `_pc`, `_pc_set`, `_top`, `_kick`,

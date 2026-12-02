@@ -2489,7 +2489,7 @@ static void sh_end(u32 pc)
     u32 h = 2166136261u, k;
     char line[32];
     long write(int fd, const void *buf, unsigned int n);
-    if (sh_fd < 0 || (sh_in & 63))
+    if (sh_fd < 0 || ((sh_in & 63) && (sh_at & 0xffff) < 0x2000))     /* (ParticleVu1: every run) */
         return;
     for (k = 0; k < nkicks; k++) {             /* (the GS reads no fourth word of a packed ST: not hashed) */
         const u32 *q = kick_at[k], *end = q + kick_len[k] * 4;
