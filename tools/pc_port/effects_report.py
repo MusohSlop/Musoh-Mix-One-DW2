@@ -83,8 +83,8 @@ def main():
                                    psm(k[3] & 0xff), psm(k[3] >> 8), bool(k[4] & 0xff), k[5], k[6], k[7]))
     for key, n in c.most_common(30):
         print('  %8d  first %6d  %s' % (n, f[key], key))
-    print('  (sizes vary per copy; largest seen: %s)' % max(((k[2] & 0xffff, k[2] >> 16) for k, s, n, fi in fx[8]),
-                                                              default=None))
+    print('  (sizes vary per copy; largest seen: %s)' % (max(((k[2] & 0xffff, k[2] >> 16) for k, s, n, fi in fx[8]),
+                                                              default=None),))
     print('== textures that are a render target (fx3): source, texture base, target base, format, drawn into itself, '
           'size, drawn into, opening')
     c, f = by(fx[3], lambda k, s: (name(s), '%x' % k[0], '%x' % k[1], psm(k[2]), k[3], '%dx%d' % (k[4] & 0xffff, k[4] >> 16),

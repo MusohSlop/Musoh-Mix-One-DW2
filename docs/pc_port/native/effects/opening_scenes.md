@@ -19,6 +19,7 @@ The plan names `101_Scene00` to `125_Scene08`; the opening has three more (`127_
 | `CEffect2D` chunks 0-3 and masks | read the active buffer or the save buffer as a texture, mid-frame | [effect2d.md](effect2d.md) |
 | `g_FeedBackPCRTC` | every step: EXTWRITE 0 unless `_bPCRTCBlur` | [feedback_blur.md](feedback_blur.md) |
 | 32-bit buffers over the game's 16-bit ones | the opening's buffers lie in the memory of the game's; the port gives up the game's targets when the opening's appear (`gt_get`) and the other way round after it | [display_setup.md](display_setup.md) |
+| the opening's depth and save buffers over the game's texture slots | blocks 0x1180-0x22c0: after the opening the game's uploads (fonts, the title, model pages, palettes) land in memory the opening's targets still own, which the port marks stale (seen: `fx7`, [README.md](README.md#measurements)) | with handles (Step 5.1) nothing is shared |
 
 ## Each scene
 
@@ -42,9 +43,10 @@ without depth writes. The stage (`131_StageRender`): fogged fans. None of them r
 
 ## Destination alpha
 
-The plan's table says the opening is "built on ... destination alpha". This lane's census of the opening (blend
-equations with Ad as the factor, destination-alpha tests, FBA) is in [README.md](README.md#measurements); the
-conclusion is there.
+The plan's table says the opening is "built on ... destination alpha". Measured: the only use is the shadows'
+destination alpha test ([shadows_dest_alpha.md](shadows_dest_alpha.md)); no draw blends by the destination alpha
+and none uses FBA. So the opening needs a target that keeps the GS's alpha, not an offscreen target with a
+separate alpha channel.
 
 ## How the port does it today
 

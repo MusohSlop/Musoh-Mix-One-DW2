@@ -52,9 +52,11 @@ for the internal resolution.
 
 ## Seen running
 
-The attract opening run (US): the StoreImage table (`fx5`) and the loads into the shown buffer (`fx7`) in
-[README.md](README.md#measurements); the port's own log line "the picture to turn grey is not the renderer's" did
-not appear when it worked.
+The whole US attract opening: one StoreImage in the run (`fx5`), at vertical blank 4,036, of buffer 0x8c0, 640 x 224,
+PSMCT32, while the opening ran: the grey-out's start. The port's log line "the picture to turn grey is not the
+renderer's" did not appear, so the shortcut took it. The grey steps' loads are not in the census: the shortcut
+returns before the hook (`g_xfer_drop`). The arithmetic differences above are read off the code (gs.frag against
+`GrayOut`), not seen in pictures.
 
 ## Replacement with the renderer
 

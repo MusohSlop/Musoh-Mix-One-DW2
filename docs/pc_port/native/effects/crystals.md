@@ -56,9 +56,11 @@ pixels read as a texture.
 
 ## Seen running
 
-US Free Mode script (title, mode menu): the census's `CrystalCubePkt` row (46,032 kicks, 5,754 transfers in the
-layouts lane's run 2, [../layouts/index.md](../layouts/index.md)); this lane's copies table (`fx8`) in
-[README.md](README.md#measurements).
+US Free Mode script (title, mode menu), this lane's census (`fx8`): every local-to-local copy of the run is the
+crystals' (`CrystalCubePkt`), 2,880 from block 0 and 2,874 from block 0x500 (the two frame buffers, each while it
+was the **shown** one), all PSMCT16 to the work area at block 0x15c0 (texture slot 3), source and destination at
+the same place, the largest 193 x 60 pixels. No other copy anywhere in Free Mode or the opening. `DW2_GPUSTATS` over the same 600 frames: 5,754 readbacks and 5,753 partial decodes, i.e. every copy took the readback-and-decode path (`gt_download`, then `texture_part` from GS memory), not the target-to-texture `texture_copy` (this run was at x1, `DW2_RESOLUTION=1`; why the copy path was not taken was not looked into). (The layouts
+lane's run counted 46,032 face kicks and 5,754 transfers, [../layouts/index.md](../layouts/index.md).)
 
 ## Replacement with the renderer
 

@@ -91,10 +91,13 @@ half-line offset (`_nHalfOffset`, taken off every Y).
 
 ## Seen running
 
-The layouts lane's opening census counted the passes' sprites (SPRITE, textured UV: 12,746 kicks in 240 s;
-[../layouts/opening.md](../layouts/opening.md)). This lane's frame-buffer texture table (`fx3`) in
-[README.md](README.md#measurements) gives each target read as a texture, whether the draw reads the target it
-writes, and how often.
+The whole US attract opening (this lane's census, `fx3`, counted per draw state that names a target as its
+texture): the save buffer (block 0x1a40) read while drawing into frame buffer 0 or 0x8c0, 13,153; a frame buffer
+read while drawing into the save buffer, 1,827 (the saves and the defocus's shrink); **a frame buffer read while
+drawing into itself**, 2,221, from vertical blank 3,170 on (scene 06's and scene 10's zoom blur). The port made
+6,375 target-to-texture copies for them (`texture_copy`) and 9 readbacks in the whole opening. No local-to-local
+copy, and the passes are the only draws in the opening that read a target. Which scene drew which pass is read off
+the code (the census names the display list, not the scene).
 
 ## Replacement with the renderer
 

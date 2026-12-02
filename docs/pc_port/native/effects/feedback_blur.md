@@ -64,17 +64,28 @@ pixel-identical with, and the GS manual does not give the merge circuit's roundi
 
 ## Seen running
 
-US, scratch census build (README, "Measuring"), Free Mode script and attract opening: see the table "display
-circuits" in [README.md](README.md#measurements). Read off the code only: the EXTDATA rectangle and WFFMD
-semantics.
+US, scratch census build (README, "Measuring"), the display registers at each finished frame:
+
+- **Stage intro** (Free Mode script, about vertical blank 2,420): 4 frames with EXTWRITE 1 and EN1 0 (the warm-up
+  `SetFeedBack(0, 0)` calls: the write-back still runs, so each of the four history buffers first receives a plain
+  picture), then about 350 frames with EN1 1, MMOD 1, AMOD 1, SLBG 0, ALP 232, EXTBUF width 640, FBIN 0, WFFMD 1,
+  EXTDATA 0x01819284, the base turning through **0x15c0, 0x1e80, 0x2740, 0x3000** (one per field and buffer ID,
+  70 pages apart) with DISPFB1 reading the one written two fields before; then EXTWRITE 0. Block 0x15c0 is texture
+  slot 3 (`game_gulTexData[3]`), the same area the crystals use as their work texture ([crystals.md](crystals.md)):
+  the four 32-bit buffers lie over the texture area.
+- **Opening scene 06** (whole attract opening): 2 frames with EXTWRITE 1 and EN1 0 (`_uiFrameNum` 0 and 1), then
+  320 frames with EN1 1, ALP 190, EXTBUF base 0x1a40 (page 210) and DISPFB1 page 210 for both fields.
+- Everywhere else: EN1 0, EXTWRITE 0; PMODE MMOD 1, AMOD 1 (the SDK's default), SMODE2 3 (interlace, field mode).
+
+Read off the code only: the EXTDATA rectangle and WFFMD semantics.
 
 ## Replacement with the renderer
 
 A post pass after the frame, before `r_present`:
 
 1. Keep a history target per field parity for the stage intro (`hist[tick & 1]`), one for the opening, the size of
-   the internal picture, cleared to black when the blur starts (on the PS2 the buffers hold whatever was there:
-   texture pixels in the stage intro's case, the "graphical bug" cheat 11 hides).
+   the internal picture. While the write-back is on and EN1 is off (the warm-up frames), the history gets the
+   plain frame, as on the PS2, so the blur starts from real pictures.
 2. On each frame with EN1 set: out = round((a x hist + (255 - a) x frame) / 255) per channel, shown, and written to
    the history the next frame of that parity reads. With EN1 clear: show the frame, leave the histories.
 3. The game side: `SetFeedBack` / `StopFeedBack` / `g_FeedBackPCRTC` under the PC switch call a renderer function

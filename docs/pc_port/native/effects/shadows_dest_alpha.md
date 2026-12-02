@@ -40,9 +40,10 @@ path, as the Step 1 checks showed (the engines' output goes through the same GPU
 
 ## Seen running
 
-US attract opening: about 5.1 million shadow kicks into each of the two frame buffers in the first 2,000 steps
-(test 0x0c00d, ALPHA 0x44, TRISTRIP flat untextured); [README.md](README.md#measurements). Nothing else in the
-opening uses the destination alpha, a blend by destination alpha, or FBA.
+US attract opening: about 5.1 million shadow kicks into each of the two frame buffers in the first 2,000 steps,
+at least 24.6 million over the whole opening (test 0x0c00d, ALPHA 0x44, TRISTRIP flat untextured, the 32-bit
+buffers 0 and 0x8c0); [README.md](README.md#measurements). Nothing else in the opening or in Free Mode uses the
+destination alpha test, a blend by destination alpha, or FBA.
 
 ## Replacement with the renderer
 
