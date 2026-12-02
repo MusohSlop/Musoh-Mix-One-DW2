@@ -406,7 +406,7 @@ static int compute(const njob *jb, u32 *ends)
    as DRAW_POLY's; the vertex lies beyond the far plane when z - I is not negative (I 4192000 for the first vertex
    of a batch, 4185600 for the rest); its XYZF2 gets the ADC bit when it does, or when its screen x or y is over
    2388 or under -1708 (the program's two CLIPW against the guard window). */
-typedef struct { const nref *refs; u32 count, y, bone; } wjob;
+typedef struct { const nref *refs; u32 count, y, bone; u32 tex[8] __attribute__((aligned(16))); } wjob;   /* (refs 0: a TEX0 in tex) */
 static wjob (*wjobs)[JOBS / 2];              /* [SLOTS], dw2_big_alloc */
 
 static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 y12, u32 bone)
@@ -492,6 +492,11 @@ static void weapon_mark(int s, int i)
     if (!wjobs || i >= nwjobs[s])
         return;
     w = &wjobs[s][i];
+    if (!w->refs) {                             /* the weapons' TEX0 (draw_weapon's DIRECT): a GIF tag and TEX0_2 */
+        u32 *t = (u32 *)w->tex;
+        dw2_gs_native(t, 2, (u32)t, 32);
+        return;
+    }
     if (unit_ok && w->count <= 64 && w->bone + 3 < MAX_BONES * 4) {
         for (r = 0; r < w->count; r++) {
             const u32 *d = w->refs[r].data;
@@ -528,6 +533,32 @@ vu: {
 }
 
 static int last_native;                      /* (game thread) the last model drawn was taken here */
+
+/* draw_weapon (PC guard): the weapons' TEX0, which the PS2 sent by DIRECT before their blocks; 1 if handed over here
+   (a MARK in `pk`), 0 if the caller is to send it (the unit was not drawn here) */
+int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
+{
+    int s, k;
+    wjob *w;
+    if (!last_native || !dw2_native_on("models"))
+        return 0;
+    s = slot_now();
+    if (!wjobs)
+        wjobs = dw2_big_alloc(SLOTS * sizeof *wjobs);
+    if (nwjobs[s] >= JOBS / 2)
+        return 0;
+    k = nwjobs[s]++;
+    w = &wjobs[s][k];
+    w->refs = 0;
+    w->count = 0;
+    w->tex[0] = 0x8001u; w->tex[1] = 0x10000000u; w->tex[2] = 7; w->tex[3] = 0;   /* NLOOP 1, EOP; TEX0_2 */
+    w->tex[4] = (u32)tex0; w->tex[5] = (u32)(tex0 >> 32); w->tex[6] = 0; w->tex[7] = 0;
+    sceVif1PkCnt(pk, 0);
+    sceVif1PkAlign(pk, 2, 0);
+    sceVif1PkAddCode(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
+    sceVif1PkTerminate(pk);
+    return 1;
+}
 
 /* draw_weapon (PC guard): 1 if the weapon is drawn here (the packet `pk` has its MARK in place of the upload of
    quadword 12 and of the blocks), 0 if not (nothing added) */
