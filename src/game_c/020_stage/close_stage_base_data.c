@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 /* stage.c: close_stage_base_data */
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef unsigned long long u64;
@@ -20,7 +23,11 @@ extern Quad *sceVif1PkReserve(void *packet, int qwc);
 void close_stage_base_data(void *packet)
 {
     Quad *p = Pinf.start;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    Quad *end = d2_reserve(packet, 4);
+#else
     Quad *end = sceVif1PkReserve(packet, 4);
+#endif
     int size = end - p;
 
     Pinf.last[20] |= 0x8000;

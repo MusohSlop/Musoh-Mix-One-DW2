@@ -1,5 +1,8 @@
 #include "ee_macros.h"
 #include "020_stage.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 typedef struct EventEnvPacket {
     StageQword head;
@@ -28,7 +31,11 @@ static __inline__ EventEnvPacket *InitializeEnvironment(StageVif1Packet *pk, Sta
     }
     if (flags & 2)
         mode++;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    env = d2_reserve(pk, sizeof(EventEnvPacket) / sizeof(unsigned int));
+#else
     env = sceVif1PkReserve(pk, sizeof(EventEnvPacket) / sizeof(unsigned int));
+#endif
     init_env_packet(env, matrix, mode, lights);
     return env;
 }
@@ -69,8 +76,7 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                 {   /* the block drawn without the vector unit (port/src/native_stage.c) */
                     extern int dw2_native_ref(void *, const void *, unsigned int);
-                    if (!dw2_native_ref(packet, ref + 1, size))
-                        sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+                    dw2_native_ref(packet, ref + 1, size);
                 }
 #else
                 sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
@@ -94,7 +100,11 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
         local[3][2] = object->pos[2];
         sceVu0MulMatrix(matrix, matrix, local);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    env = d2_reserve(packet, sizeof(EventEnvPacket) / sizeof(unsigned int));
+#else
     env = sceVif1PkReserve(packet, sizeof(EventEnvPacket) / sizeof(unsigned int));
+#endif
     init_env_packet(env, matrix, 2, 0);
     n = object->count;
     ref = (StageQword *)object->refs;
@@ -103,8 +113,7 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         {   /* the block drawn without the vector unit (port/src/native_stage.c) */
             extern int dw2_native_ref(void *, const void *, unsigned int);
-            if (!dw2_native_ref(packet, ref + 1, size2))
-                sceVif1PkRef(packet, ref + 1, size2, 0, 0, 0);
+            dw2_native_ref(packet, ref + 1, size2);
         }
 #else
         sceVif1PkRef(packet, ref + 1, size2, 0, 0, 0);

@@ -1,6 +1,9 @@
 #include "frame_parity.h"
 /* stage.c: draw_briefing_object */
 #include "020_stage.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 typedef struct BriefingRef {
     int qwc;
@@ -32,7 +35,11 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
 
     selection = *(StageRefList **)((unsigned char *)selection + sizeof(Briefing_objp->count));
     list = selection;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    env = d2_reserve(packet, 76);
+#else
     env = sceVif1PkReserve(packet, 76);
+#endif
     base = 0.0f;
     init_env_packet(env, world, 0, 0);
     env->tail.w[0] = 0x14000380;
@@ -52,8 +59,7 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             {   /* the block drawn without the vector unit (port/src/native_stage.c) */
                 extern int dw2_native_ref(void *, const void *, unsigned int);
-                if (!dw2_native_ref(packet, ref + 1, size))
-                    sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+                dw2_native_ref(packet, ref + 1, size);
             }
 #else
             sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
