@@ -320,6 +320,13 @@ units verified in five releases. Merged with main c4b18305: US free against main
 equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. The vu.c functions it left without a caller are
 removed (54fc0d73). Details: docs/pc_port/native/lanes/native-stage.md.
 
+**Main after native-vu0b and native-gpu (e4211670, 2026-12-02).** Against main's baselines of 4948e5f5 (recorded
+after native-vu0b's merge: the heap 64 KB lower; their frames identical to 40b703d4's and native-hw2's opening):
+US Free Mode, soak and the opening every tick equal (13,303, 34,442, 16,806) and 30, 30 and 55 frames identical.
+`nm` (the final audit's patterns): `dw2_ps2mem_*` (Step 9), `iop_modules` (003_system's data, with init_system's
+module loads), and the packet and device libraries' 74 (`sceDev*`, `sceDma*`, `sceGifPk*`, `sceVif1Pk*`), which
+native-libs takes out but for 28 the port's own packet use keeps (its hand-back).
+
 **Step 10.2 (2026-12-02): the vertical blank without a signal.** The 60 Hz timer signal (SIGALRM, `setitimer`;
 signals.c's redirect of the game thread on Windows) is gone: the game's own thread runs the vertical-blank handlers
 where it waits (`dw2_vblank_poll`, platform.c): `dw2_pc_idle` (wait_vsync, SyncVSync, RunOpening), `sceGsSyncV`
