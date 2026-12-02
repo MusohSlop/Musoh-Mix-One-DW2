@@ -84,3 +84,4 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   units. `pc_link.py`, `platform.c`, `runtime.c`, `ps2mem.c`, `include/ee_macros.h`: shared, small separate hunks.
   Main merges and tests until they hand back.
 - 2026-12-02: lane native-vu0b has handed back (merged at 4948e5f5); `vu.c` (now only under port/tests/ref/), `native_vu0.c`, `vu0lib.c` and the VU0 macro layer are main's again. Main's baselines of 4948e5f5 replace 40b703d4's (the heap moved -64 KB).
+- 2026-12-02: lane native-gpu has handed back (merged after native-vu0b); the renderer files and the display units are main's again; native-libs keeps its files.
