@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 typedef unsigned long long u64;
 typedef struct {char pad[40];u64 color;char tail[32];} FogPacket;
 typedef struct {char pad[502];unsigned short alpha;char pad2[10];unsigned short mode;} Effect;
@@ -26,6 +29,16 @@ void _DrawStgEfctFog(Effect *effect,int frame) {
     ((u64)effect->alpha<<24)|0x3f80000000808080ULL;
  }
  packet=&gVif1Packet[frame];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ d2_open_inline();   /* (the block the frame held: the blend, test, dither, filter and clamp words, then the fog tile) */
+ d2s_env_words(flash?_sThunderAlpha:SheetAlphaADD2,4);
+ d2s_env_words(TestReg,1);
+ d2s_env_words(EffDimxRegD,1);
+ d2s_env_words(Tex1RegOn,1);
+ d2s_env_words(ClampRegOff,1);
+ {const u64 *w=(const u64 *)fog+4;int k;d2_tag(0,0);d2_word(0,w[0]);d2_word(1,w[1]);for(k=0;k<4;k++)d2_word(5,w[2+k]);d2_tag_end();}
+ d2_close(packet);
+#else
  sceVif1PkCnt(packet,0);sceVif1PkAlign(packet,2,0);sceVif1PkAlign(packet,2,3);sceVif1PkOpenDirectCode(packet,0);
  sceVif1PkAddDirectDataN(packet,flash?_sThunderAlpha+16:SheetAlphaADD2+16,5);
  sceVif1PkAddDirectDataN(packet,TestReg+16,2);
@@ -34,4 +47,5 @@ void _DrawStgEfctFog(Effect *effect,int frame) {
  sceVif1PkAddDirectDataN(packet,ClampRegOff+16,2);
  sceVif1PkAddDirectDataN(packet,(char*)fog+16,4);
  sceVif1PkCloseDirectCode(packet);sceVif1PkTerminate(packet);
+#endif
 }

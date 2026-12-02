@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 /* stage.c: draw_one_cell */
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef unsigned long long u64;
@@ -33,7 +36,11 @@ extern Quad *sceVif1PkReserve(void *packet, int qwc);
 /* Same body as init_stbase_head; inlined here in the original. */
 static __inline__ Quad *stage_base_head(void *packet, int addr)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    Quad *p = d2_reserve(packet, 24);
+#else
     Quad *p = sceVif1PkReserve(packet, 24);
+#endif
     unsigned int unpack;
 
     p[0].q = (u128){0};
@@ -84,7 +91,11 @@ static __inline__ void cells_image_close(Quad *p, Quad *end)
 static inline void FlushCells(void *packet)
 {
     Quad *p = Pinf.start;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    Quad *end = d2_reserve(packet, 4);
+#else
     Quad *end = sceVif1PkReserve(packet, 4);
+#endif
     int size = end - p;
     unsigned int tag = size | 0x10000000;
     ((unsigned int *)Pinf.last)[20] |= 0x8000;
@@ -122,10 +133,10 @@ static void draw_one_cell_image(CellVertex *v0, float *pos, void *packet)
 
     tex += v0->tex;
     if (!Blk_num) {
-        Pinf.start = sceVif1PkReserve(packet, 12);
+        Pinf.start = d2_reserve(packet, 12);
         Pinf.b = 1;
     }
-    p = sceVif1PkReserve(packet, 84);                /* the header (5) and the four arrays (16) */
+    p = d2_reserve(packet, 84);                /* the header (5) and the four arrays (16) */
     __builtin_memset(p, 0, 84 * 4);
     p[0].w[0] = 1;
     p[0].w[1] = 1;
@@ -206,11 +217,19 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
 #endif
     tex += v0->tex;
     if (!Blk_num) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        Pinf.start = d2_reserve(packet, 12);
+#else
         Pinf.start = sceVif1PkReserve(packet, 12);
+#endif
         Pinf.b = 1;
     }
     head = stage_base_head(packet, 4);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    q = (unsigned int *)d2_reserve(packet, 48);
+#else
     q = (unsigned int *)sceVif1PkReserve(packet, 48);
+#endif
     q[0] = Pinf.b | 0x68088000;
     xyz = (float *)(q + 1);
     top = (float *)(q + 13);

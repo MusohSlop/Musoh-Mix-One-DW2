@@ -1,5 +1,8 @@
 #include "frame_parity.h"
 #include "003_system.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 typedef struct GifPacket { u32 word[4]; } GifPacket;
 typedef struct Vif1Packet { void *base; void *current; u32 rest[6]; } Vif1Packet;
@@ -27,10 +30,17 @@ void set_main_callback(void)
     sceGsSyncV(0);
 #endif
     DisableIntc(2);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2_packet_init(&gPacket[0], (void *)0x100000, 1);    /* (the frame's packets: port/src/draw2d.c) */
+    d2_packet_init(&gPacket[1], (void *)0x110000, 1);
+    d2_packet_init(&gVif1Packet[0], (void *)0x120000, 0);
+    d2_packet_init(&gVif1Packet[1], (void *)0x190000, 0);
+#else
     sceGifPkInit(&gPacket[0], (void *)0x100000);
     sceGifPkInit(&gPacket[1], (void *)0x110000);
     sceVif1PkInit(&gVif1Packet[0], (void *)0x120000);
     sceVif1PkInit(&gVif1Packet[1], (void *)0x190000);
+#endif
     FlushCache(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     {   /* PC: timer 1 counts from 0 (port/src/platform.c); timer 0 is never read */

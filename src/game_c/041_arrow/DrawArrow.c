@@ -1,6 +1,9 @@
 #include "frame_parity.h"
 #include "041_arrow.h"
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 /* Europe (PAL, 50 Hz): frame counts are x5/6. */
 #if DW2_PAL
@@ -52,6 +55,20 @@ void DrawArrow(void)
         }
     }
     packet=(DW2_FRAME_PARITY<<5)+gVif1Packet;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2_open_inline();                   /* (the block the frame held: CLAMP_2, ALPHA_2, TEST_2) */
+    d2_tag(0, 0);
+    d2_ad(9, 5);
+    d2_ad(0x43, 0x48);
+    d2_ad(0x48, 0x51ff9);
+    d2_tag_end();
+    d2_close(packet);
+    {   /* the model and this frame's list handed to the natives in place of their upload and DRAW_ARROW's start
+           (port/src/native_stage.c) */
+        extern int dw2_native_arrows_job(void *, const void *, const void *);
+        dw2_native_arrows_job(packet, gArrowModel, (DW2_FRAME_PARITY*0xfd0)+gArrowLW);
+    }
+#else
     sceVif1PkCnt(packet,0);
     sceVif1PkAlign(packet,2,0);
     sceVif1PkAddCode(packet,0x11000000);
@@ -68,16 +85,6 @@ void DrawArrow(void)
     sceVif1PkAddDirectDataN(packet,tag,1);
     sceVif1PkCloseDirectCode(packet);
     sceVif1PkTerminate(packet);
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    {   /* the model and this frame's list handed to the natives in place of their upload and DRAW_ARROW's start
-           (port/src/native_stage.c); the references only when the arrows are not drawn there */
-        extern int dw2_native_arrows_job(void *, const void *, const void *);
-        if (!dw2_native_arrows_job(packet, gArrowModel, (DW2_FRAME_PARITY*0xfd0)+gArrowLW)) {
-            sceVif1PkRef(packet,gArrowModel,0x85,0,0,0);
-            sceVif1PkRef(packet,(DW2_FRAME_PARITY*0xfd0)+gArrowLW,0xfd,0,0,0);
-        }
-    }
-#else
     sceVif1PkRef(packet,gArrowModel,0x85,0,0,0);
     sceVif1PkRef(packet,(DW2_FRAME_PARITY*0xfd0)+gArrowLW,0xfd,0,0,0);
 #endif

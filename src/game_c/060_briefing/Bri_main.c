@@ -9,6 +9,9 @@ typedef int s128 __attribute__((mode(TI))); typedef unsigned int u128 __attribut
 #define NULL ((void *)0)
 #include "ee_macros.h"
 #include "060_briefing.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 #define BRI_FIELD(p,t,o) (*(t)((char *)(p)+(o)))
 void Bri_draw();                          /* extern */
 s32 Bri_fade_loop();                         /* extern */
@@ -890,8 +893,13 @@ block_176:
             Bri_draw(1);
             if (brbuf->loading_state == 3) {
                 for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    d2s_ref_glyph(gVif1Packet[DW2_FRAME_PARITY],   /* (the help line's glyphs as the renderer's draws) */
+                        &((BriGlyph (*)[BRI_LOOP_GLYPHS])((char *)brbuf + BRI_LOOP_OFS))[DW2_FRAME_PARITY][i]);
+#else
                     sceVif1PkRef(gVif1Packet[DW2_FRAME_PARITY],
                         &((BriGlyph (*)[BRI_LOOP_GLYPHS])((char *)brbuf + BRI_LOOP_OFS))[DW2_FRAME_PARITY][i], 9, 0, 0, 0);
+#endif
                 }
             }
             KPutsVifTrans();

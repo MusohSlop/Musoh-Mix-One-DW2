@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 typedef unsigned long long u64;
 struct Fade144{unsigned char header[48],sprite[80];u64 vertex[6];};
 extern struct Fade144 fade_buff[2];
@@ -11,5 +14,9 @@ void fade_set_alpha(void*vif,int frame){
  if(fade_data[3])SetAlphaEnv(fade_buff[frame].sprite,1,128,128,1);
  else SetAlphaEnv(fade_buff[frame].sprite,3,128,128,1);
  GetVertices(frame)[3]=((u64)alpha<<24)|0x100808080ULL;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ d2s_ref_fade(vif,&fade_buff[frame]);   /* (the fade as the renderer's draws) */
+#else
  sceVif1PkRef(vif,&fade_buff[frame],11,0,0,0);
+#endif
 }

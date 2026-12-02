@@ -47,6 +47,7 @@ extern "C" void dw2_pc_opening_step(int drawn);
 extern "C" void dw2_pc_idle(void);
 /* PC: the step's display list is also the frame's command list (port/src/render.c): begun before the scene writes it */
 extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+extern "C" void r_send(int chan, const void *tag);
 #endif
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
 #if DW2_PLATFORM == DW2_PLATFORM_PC
@@ -133,7 +134,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
 #endif
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-   if(!gray.Active()){FlushCache(0);r_list_read_raw(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
+   if(!gray.Active()){FlushCache(0);r_list_read_raw(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);r_send(0,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
 #else
    if(!gray.Active()){FlushCache(0);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
 #endif

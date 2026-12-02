@@ -9,6 +9,7 @@
 #include "ee_macros.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_render.h"
+#include "dw2_draw2d.h"
 #endif
 typedef struct GifPacket { u32 word[4]; } GifPacket;
 typedef struct Vif1Packet { void *base; unsigned short *current; u32 rest[6]; } Vif1Packet;
@@ -68,11 +69,15 @@ int main_callback(int cause)
 #else
     if (sceGsSyncPath(1, 0)) {
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* (PC: no DMA, VIF or VU to stop) */
+#else
         sceDmaPause(gDrawDmaChan);
         sceDmaPause(gVU1DmaChan);
         sceDevVif1Pause(0);
         sceDevVif1Reset();
         sceDevVu1Reset();
+#endif
 #if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
         sceGsResetPath();               /* (PC: no drawing path to reset, nothing to flush) */
         sceGsResetGraph(1, 1, DW2_GS_MODE, gInterraceMode);
@@ -103,6 +108,36 @@ int main_callback(int cause)
 #else
     sceGsSwapDBuffDc(db, giDispFrame);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {
+        extern void d2_check_sent(int again);    /* (DW2_D2CHECK: port/src/draw2d.c) */
+        d2_check_sent(gbMainRun);
+    }
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (gbMainRun) {
+        if (*(unsigned short *)gPacket[SPR_FRAME ^ 1].word[1])
+            r_send(1, (void *)gPacket[SPR_FRAME ^ 1].word[1]);
+        if (*gVif1Packet[SPR_FRAME ^ 1].current)
+            r_send(0, gVif1Packet[SPR_FRAME ^ 1].current);
+    } else {
+        if (*(unsigned short *)gPacket[SPR_FRAME].word[1])
+            r_send(1, (void *)gPacket[SPR_FRAME].word[1]);
+        if (*gVif1Packet[SPR_FRAME].current)
+            r_send(0, gVif1Packet[SPR_FRAME].current);
+        SPR_FRAME ^= 1;
+        d2_packet_reset(&gPacket[SPR_FRAME], 1);
+        d2_packet_reset(&gVif1Packet[SPR_FRAME], 0);
+        frame = giDispFrame;
+        vif = &gVif1Packet[SPR_FRAME];
+        d2_open_inline();                /* (the frame's header block: DTHE, DIMX) */
+        d2_tag(0, 0);
+        d2_ad(0x45, 1);
+        d2_ad(0x44, gDither[frame]);
+        d2_tag_end();
+        d2_close(vif);
+        (void)tag;
+#else
     if (gbMainRun) {
         if (*(unsigned short *)gPacket[SPR_FRAME ^ 1].word[1])
             sceDmaSend(gDrawDmaChan, (void *)gPacket[SPR_FRAME ^ 1].word[1]);
@@ -133,6 +168,7 @@ int main_callback(int cause)
         sceVif1PkAddDirectDataN(vif, tag, 1);
         sceVif1PkCloseDirectCode(vif);
         sceVif1PkTerminate(vif);
+#endif
         init_dprint(SPR_FRAME);
         CheckPadVSyncCallBack();
         CheckPadData();

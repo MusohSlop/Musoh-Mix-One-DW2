@@ -1,5 +1,8 @@
 #include "frame_parity.h"
 #include "ee_macros.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 typedef unsigned int U;
 typedef struct __attribute__((aligned(16))) {float x,y,z,w;} Vector;
 typedef struct {Vector columns[4];} Matrix;
@@ -42,5 +45,9 @@ static __inline__ void draw_shadow_geometry(Vector *position,Q *draw,float xangl
 void DispShadow2(Vector *position,Q *shadow,float xangle,float yangle){
  int frame=DW2_FRAME_PARITY;void *packet=&gVif1Packet[frame];Q *draw=shadow+frame*22;
  draw_shadow_geometry(position,draw,xangle,yangle);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ d2s_ref_shadow(packet,draw);   /* (the shadow as the renderer's draws) */
+#else
  sceVif1PkRef(packet,draw,22,0,0,0);
+#endif
 }

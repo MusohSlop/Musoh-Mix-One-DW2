@@ -127,6 +127,17 @@ void KCNT_DrawCombo(void)
         }
         power /= 10;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the combo as the renderer's draws: the label, then the digits' quads */
+        int k;
+        d2_open(packet, sizeof(*packet) / sizeof(u_long128));
+        d2s_sprite(&packet->label);
+        for (k = 0; k < COMBO_DIGITS * COMBO_TRAILS; k++)
+            d2s_gourtex(&packet->digits[k]);
+        d2_close(&gVif1Packet[DW2_FRAME_PARITY]);
+    }
+#else
     sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], (u_long128 *)packet,
                  sizeof(*packet) / sizeof(u_long128), 0, 0, 0);
+#endif
 }

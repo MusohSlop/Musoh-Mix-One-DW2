@@ -1,5 +1,8 @@
 #include "ee_macros.h"
 #include "061_eveffect.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 
 void DrawEventFogOne(SplashSheet *sheet, int buf)
 {
@@ -24,10 +27,19 @@ void DrawEventFogOne(SplashSheet *sheet, int buf)
         SHEET_VERTEXsetXYZF(vertices, i, out[0], out[1], (unsigned short)out[2], (unsigned char)out[3]);
         SHEET_VERTEXsetSTQ(sheet, vertices, i, q);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2s_ref_env(pk, SheetAlphaADD2, 4);
+    d2s_ref_env(pk, TestReg, 1);
+    d2s_ref_env(pk, Tex1RegOn, 1);
+    d2s_ref_env(pk, SHEET_PACKET(sheet, 2), 1);
+    d2s_ref_env(pk, sheet->f1f2 != 2 ? EffDimxRegD : EffDimxReg, 1);
+    d2s_ref_sheet(pk, packet);
+#else
     sceVif1PkRef(pk, SheetAlphaADD2, 6, 0, 0, 0);
     sceVif1PkRef(pk, TestReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, Tex1RegOn, 3, 0, 0, 0);
     sceVif1PkRef(pk, SHEET_PACKET(sheet, 2), 3, 0, 0, 0);
     sceVif1PkRef(pk, sheet->f1f2 != 2 ? EffDimxRegD : EffDimxReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, packet, 9, 0, 0, 0);
+#endif
 }

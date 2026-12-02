@@ -2,6 +2,7 @@
 #include "region.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_render.h"
+#include "dw2_draw2d.h"
 #endif
 #if DW2_REGION >= DW2_REGION_EU
 extern void g_SetBlurPCRTC(int);
@@ -20,7 +21,11 @@ namespace {
 
     int InitOpening()
     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        g_pDmaVif = (sceDmaChan *)d2_channel(1);   /* (PC: a control word nothing reads: port/src/draw2d.c) */
+#else
         g_pDmaVif = sceDmaGetChan(1);
+#endif
         g_pDmaVif->chcr.TTE = 1;
         g_pad.m_nRepeat = 90;
         if (!InitScene()) {

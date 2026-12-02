@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 /* SceneManager.cpp: scene resources; shared constructor layouts follow exact CBaseScene::Create. */
 inline void*operator new(unsigned,void*p){return p;}
 inline void*operator new[](unsigned,void*p){return p;}
@@ -28,7 +31,11 @@ extern "C" int Create__13CSceneManagerss(Scene *self, short width, short height)
     if (!_13CSceneManager$m_pSpriteManager) return 0;
     _13CSceneManager$m_pSceneReader = new CSdfReader;
     _13CSceneManager$m_pTexManager->Init(width, height);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned *channel = (unsigned *)d2_channel(1);   /* (PC: a control word nothing reads: port/src/draw2d.c) */
+#else
     unsigned *channel = (unsigned *)sceDmaGetChan(1);
+#endif
     *channel |= 0x40;
     FlushCache(0);
     return 1;

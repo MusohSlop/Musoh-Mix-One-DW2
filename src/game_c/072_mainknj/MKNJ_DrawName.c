@@ -402,8 +402,23 @@ void MKNJ_DrawName(void)
             }
         }
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        {   /* the plate as the renderer's draws: the name (US: a strip of letters), then the four icons */
+            int k;
+            d2_open(pkt, sizeof(*pkt) / sizeof(u_long128));
+        #if DW2_REGION >= DW2_REGION_US
+            d2s_gourtex_strip(&pkt->name, MKNJ_NAME_CELLS);
+        #else
+            d2s_gourtex(&pkt->name);
+        #endif
+            for (k = 0; k < 4; k++)
+                d2s_sprite(&pkt->icon[k]);
+            d2_close(&gVif1Packet[MKNJ_DBUF]);
+        }
+#else
         sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
                      sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
+#endif
     }
 }
 #else
@@ -633,8 +648,23 @@ void MKNJ_DrawName(void)
             }
         }
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        {   /* the plate as the renderer's draws: the name (US: a strip of letters), then the four icons */
+            int k;
+            d2_open(pkt, sizeof(*pkt) / sizeof(u_long128));
+        #if DW2_REGION >= DW2_REGION_US
+            d2s_gourtex_strip(&pkt->name, MKNJ_NAME_CELLS);
+        #else
+            d2s_gourtex(&pkt->name);
+        #endif
+            for (k = 0; k < 4; k++)
+                d2s_sprite(&pkt->icon[k]);
+            d2_close(&gVif1Packet[MKNJ_DBUF]);
+        }
+#else
         sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
                      sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
+#endif
     }
 }
 #endif

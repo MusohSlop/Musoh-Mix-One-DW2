@@ -1,5 +1,8 @@
 #include "frame_parity.h"
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 /* Germany: the two mode buffers at the start are 1728 bytes each (1440 elsewhere), so every member after them is 576 B further on. */
 #if DW2_REGION == DW2_REGION_DE
 #define STG_MODE_N 1728
@@ -17,8 +20,15 @@ extern void g_draw_mode_moji_vifgt(void *,void *);
 void stgclear1_draw(void) {
     int *index=(int *)DW2_FRAME_PARITY_ADDR;
     VifPacket *packet=&gVif1Packet[*index];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2s_ref_env(packet,cl1buf+STG_AFTER_MODES(2880)+*index*144,7);
+    g_draw_briefing_back(packet,cl1buf+STG_AFTER_MODES(3712)+*index*112);
+    d2s_ref_gours(packet,cl1buf+STG_AFTER_MODES(3168)+*index*272,3);
+    g_draw_mode_moji_vifgt(packet,cl1buf+*index*STG_MODE_N);
+#else
     sceVif1PkRef(packet,cl1buf+STG_AFTER_MODES(2880)+*index*144,9,0,0,0);
     g_draw_briefing_back(packet,cl1buf+STG_AFTER_MODES(3712)+*index*112);
     sceVif1PkRef(packet,cl1buf+STG_AFTER_MODES(3168)+*index*272,17,0,0,0);
     g_draw_mode_moji_vifgt(packet,cl1buf+*index*STG_MODE_N);
+#endif
 }

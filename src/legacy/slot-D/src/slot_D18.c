@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 struct FaceSector18 {int sector, length; int other[2];};
 extern struct FaceSector18 face_mot_sec[];
 extern int sec_read(int,int);
@@ -13,7 +16,11 @@ struct Gob18 {int x;struct Gob18 *next;unsigned char pad[20];unsigned flags;};
 extern struct Gob18 *pGobjHead,*pGob_tr,*pGob_tr_tmp;
 void init_stage_transparent_gobp(void){struct Gob18 *p=pGobjHead;pGob_tr=0;pGob_tr_tmp=p;while(p){if(p->flags&0x4000){pGob_tr=p;break;}p=p->next;}}
 extern void sceVif1PkRef(void *,void *,int,int,int,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void g_draw_briefing_back(void *a,void*b){d2s_ref_gour(a,b);}   /* (the background as the renderer's draws) */
+#else
 void g_draw_briefing_back(void *a,void*b){sceVif1PkRef(a,b,7,0,0,0);}
+#endif
 struct Thunder18 {unsigned char pad[0x204];int a,b;};
 extern struct Thunder18 _sThunderInfo;
 extern void *_psSheetObj;

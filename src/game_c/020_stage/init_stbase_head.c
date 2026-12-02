@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 /* stage.c: init_stbase_head */
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef unsigned long long u64;
@@ -18,7 +21,11 @@ extern Quad *sceVif1PkReserve(void *packet, int qwc);
 
 Quad *init_stbase_head(void *packet, int addr)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    Quad *p = d2_reserve(packet, 24);
+#else
     Quad *p = sceVif1PkReserve(packet, 24);
+#endif
     unsigned int unpack;
 
     p[0].q = (u128){0};

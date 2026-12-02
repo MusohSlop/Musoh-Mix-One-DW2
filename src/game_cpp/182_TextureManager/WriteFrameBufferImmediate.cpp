@@ -3,6 +3,7 @@ struct Header{short type;};struct TexInfo{char pad[32];short tbp[6];char pad2[4]
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the list sent is a command list too (port/src/render.c): its records read where it is sent */
 extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+extern "C" void r_send(int chan, const void *tag);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_render.h"     /* PC: the renderer's sync (port/src/platform.c) */
@@ -16,5 +17,7 @@ extern "C" void WriteFrameBufferImmediate__8CTexturesss(Texture*s,short base,sho
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  r_list_open_raw(buffer,sizeof buffer);r_list_read_raw(buffer);
-#endif
+ r_send(0,buffer);}   /* (the render thread plays the list: port/src/render.c) */
+#else
  sceDmaSend(sceDmaGetChan(1),buffer);}
+#endif

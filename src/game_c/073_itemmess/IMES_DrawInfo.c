@@ -151,6 +151,15 @@ void IMES_DrawInfo(void)
    sprite_texture(qd,&iv0,&iv1);
    qd->rgbaq=((u64)col[j/2]<<24)|0x100808080ULL;
   }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  {  /* the pop-up as the renderer's draws: four sprites */
+   int k;
+   d2_open(pkt,0x35);
+   for(k=0;k<4;k++)d2s_sprite(&pkt->quad[k].gs);
+   d2_close(&gVif1Packet[FRAME]);
+  }
+#else
   sceVif1PkRef(&gVif1Packet[FRAME],pkt,0x35,0,0,0);
+#endif
  }
 }

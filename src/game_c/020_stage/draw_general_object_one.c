@@ -1,5 +1,8 @@
 /* stage.c: draw_general_object_one */
 #include "020_stage.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 typedef union StagePkQuad {
     StageQuad q;
@@ -53,7 +56,7 @@ enum {
 extern int dw2_native_gs(void *, int);
 static inline void BeginAlpha(void *packet)
 {
-    StagePkQuad *p = sceVif1PkReserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_ALPHA_REGS));
+    StagePkQuad *p = d2_reserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_ALPHA_REGS));
     p[2].l[0] = STAGE_DRAW_GIF_TAG(STAGE_ALPHA_REGS); p[2].l[1] = STAGE_GIF_AD;
     p[3].l[0] = 0x8000000044ULL; p[3].l[1] = STAGE_GS_ALPHA_2;
     p[4].l[0] = 0x5000f; p[4].l[1] = STAGE_GS_TEST_2;
@@ -63,7 +66,7 @@ static inline void BeginAlpha(void *packet)
 
 static inline StagePkQuad *BeginTest(void *packet)
 {
-    StagePkQuad *p = sceVif1PkReserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_TEST_REGS));
+    StagePkQuad *p = d2_reserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_TEST_REGS));
     p[2].l[0] = STAGE_DRAW_GIF_TAG(STAGE_TEST_REGS); p[2].l[1] = STAGE_GIF_AD;
     p[3].l[0] = 0; p[3].l[1] = STAGE_GS_ALPHA_2;
     p[4].l[0] = 0; p[4].l[1] = STAGE_GS_FOGCOL;
@@ -115,7 +118,11 @@ static inline void *InitializeEnvironment(void *pk, StageMatrix matrix, void *li
     }
     if (flags & 2)
         mode++;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    env = d2_reserve(pk, 76);
+#else
     env = sceVif1PkReserve(pk, 76);
+#endif
     init_env_packet(env, matrix, mode, lights);
     return env;
 }
@@ -159,8 +166,7 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             {   /* the block drawn without the vector unit (port/src/native_stage.c) */
                 extern int dw2_native_ref(void *, const void *, unsigned int);
-                if (!dw2_native_ref(packet, ref + 1, size))
-                    sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+                dw2_native_ref(packet, ref + 1, size);
             }
 #else
             sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);

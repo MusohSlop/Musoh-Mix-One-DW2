@@ -6,11 +6,11 @@ extern Packet gVif1Packet[2];extern Matrix GsWSMATRIX,GsWCMATRIX;
 extern void sceVif1PkCnt(Packet*,int),sceVif1PkAlign(Packet*,int,int),sceVif1PkAddDataN(Packet*,void*,int),sceVif1PkTerminate(Packet*),GetViewZd(float*),CreateViewingMatrix(Part*,float*),sceVu0CopyMatrix(Matrix*,Matrix*);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the batches and the set-up handed to the natives in place of the quadwords copied into the packet
-   (port/src/native_stage.c); copied only when the particles are not drawn there */
+   (port/src/native_stage.c); (the vector unit is gone: nothing is copied into the packet) */
 extern int dw2_native_particle_blocks(void*,const void*,int,int),dw2_native_particle_env(void*,const void*,const void*,const void*,const void*);
 extern void dw2_native_particle_direct(void*,const unsigned int*);
-void send_myself_vu1(Part*p,int index){Packet*q=&gVif1Packet[index];int i;if(dw2_native_particle_blocks(q,p->blocks[0].p+4,p->count,sizeof(Block)))return;sceVif1PkCnt(q,0);i=0;sceVif1PkAlign(q,2,0);for(i=0;i<p->count;i++)sceVif1PkAddDataN(q,&p->blocks[i],56);sceVif1PkTerminate(q);}
-void particle_matrix_send(Part*p,int index){float view[4];Packet*q=&gVif1Packet[index];GetViewZd(view);CreateViewingMatrix(p,view);sceVu0CopyMatrix(&p->matrix1,&GsWSMATRIX);sceVu0CopyMatrix(&p->matrix2,&GsWCMATRIX);sceVif1PkCnt(q,0);sceVif1PkAlign(q,2,0);dw2_native_particle_direct(q,p->initial);sceVif1PkTerminate(q);if(dw2_native_particle_env(q,p->colors,&p->matrix1,(const char*)&p->matrix0+16,&p->matrix2))return;sceVif1PkCnt(q,0);sceVif1PkAlign(q,2,0);sceVif1PkAddDataN(q,p->colors,28);sceVif1PkAddDataN(q,p->data0,20);sceVif1PkAddDataN(q,&p->matrix0,20);sceVif1PkAddDataN(q,p->data1,20);sceVif1PkTerminate(q);}
+void send_myself_vu1(Part*p,int index){Packet*q=&gVif1Packet[index];dw2_native_particle_blocks(q,p->blocks[0].p+4,p->count,sizeof(Block));}
+void particle_matrix_send(Part*p,int index){float view[4];Packet*q=&gVif1Packet[index];GetViewZd(view);CreateViewingMatrix(p,view);sceVu0CopyMatrix(&p->matrix1,&GsWSMATRIX);sceVu0CopyMatrix(&p->matrix2,&GsWCMATRIX);dw2_native_particle_direct(q,p->initial);dw2_native_particle_env(q,p->colors,&p->matrix1,(const char*)&p->matrix0+16,&p->matrix2);}
 #else
 void send_myself_vu1(Part*p,int index){Packet*q=&gVif1Packet[index];int i;sceVif1PkCnt(q,0);i=0;sceVif1PkAlign(q,2,0);for(i=0;i<p->count;i++)sceVif1PkAddDataN(q,&p->blocks[i],56);sceVif1PkTerminate(q);}
 void particle_matrix_send(Part*p,int index){float view[4];Packet*q=&gVif1Packet[index];GetViewZd(view);CreateViewingMatrix(p,view);sceVu0CopyMatrix(&p->matrix1,&GsWSMATRIX);sceVu0CopyMatrix(&p->matrix2,&GsWCMATRIX);sceVif1PkCnt(q,0);sceVif1PkAlign(q,2,0);sceVif1PkAddDataN(q,p->initial,44);sceVif1PkAddDataN(q,p->colors,28);sceVif1PkAddDataN(q,p->data0,20);sceVif1PkAddDataN(q,&p->matrix0,20);sceVif1PkAddDataN(q,p->data1,20);sceVif1PkTerminate(q);}

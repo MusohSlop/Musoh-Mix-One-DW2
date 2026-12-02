@@ -1,5 +1,6 @@
 #include "168_SceneManager.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
 #include "dw2_native.h"
 #endif
 extern "C" void *memcpy(void *, const void *, unsigned);
@@ -34,7 +35,7 @@ u32 *CSceneManager::RenderSceneSetup(u32 *packet)
         u32 *start = packet;
         packet = m_pCamera->AddChunk(packet + 4);
         AddLightChunk(m_pLightManager, packet);
-        vif = sceDmaGetChan(1);
+        vif = (sceDmaChan *)d2_channel(1);   /* (a control word nothing reads: port/src/draw2d.c) */
         vif->chcr.TTE = 1;
         ResetTextures(m_pTexManager);
         return dw2_scene_setup(start, start + 4);
@@ -48,7 +49,11 @@ u32 *CSceneManager::RenderSceneSetup(u32 *packet)
     *packet++ = 0x6c0f0000;
     packet = m_pCamera->AddChunk(packet);
     packet = AddLightChunk(m_pLightManager,packet);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    vif = (sceDmaChan *)d2_channel(1);
+#else
     vif = sceDmaGetChan(1);
+#endif
     vif->chcr.TTE = 1;
     ResetTextures(m_pTexManager);
     return packet;

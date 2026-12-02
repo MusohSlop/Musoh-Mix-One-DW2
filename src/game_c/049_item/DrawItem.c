@@ -1,5 +1,8 @@
 #include "049_item.h"
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 #if DW2_PAL
 #define ITEM_FADE 100 /* PAL: 120 frames x 5/6 */
 #else
@@ -19,6 +22,37 @@ void DrawItem(void)
 
     disp_item_shadow();
     packet = gVif1Packet[ITEM_DBUF_ID];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2_open_inline();                   /* (the block the frame held: TEST_2, TEXA) */
+    d2_tag(0, 0);
+    d2_ad(72, 0x5000d);
+    d2_ad(59, 0x8000008080ULL);
+    d2_tag_end();
+    d2_close(packet);
+    item = gItemBuf;
+    for (i = 63; i >= 0; i--, item++) {
+        if (!item->active)
+            continue;
+        if (item->holder)
+            continue;
+        if (bInViewVolume(item->pos)) {
+            if (item->timer >= ITEM_FADE) {
+                data[0] = 136;
+                scale = 128.0f;
+            } else {
+                data[0] = 68;
+                scale = item->timer * 128.0f / ITEM_FADE;
+            }
+            d2_open_inline();           /* (ALPHA_2) */
+            d2_tag(0, 0);
+            d2_ad(67, data[0]);
+            d2_tag_end();
+            d2_close(packet);
+            draw_model2(packet, pgItemModelData, *(int *)item->active, item, scale);
+            item->f5e = 1;
+        } else {
+            item->f5e = 0;
+#else
     sceVif1PkCnt(packet, 0);
     sceVif1PkAlign(packet, 2, 0);
     sceVif1PkAddCode(packet, 0x11000000);
@@ -64,6 +98,7 @@ void DrawItem(void)
             item->f5e = 1;
         } else {
             item->f5e = 0;
+#endif
         }
     }
 }

@@ -114,6 +114,50 @@ static inline int Mosaic(void)
     return ((ExtendedContext *)&kc)->mosaic;
 }
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the printer's packets as the renderer's draws, each in the order of its words (port/include/dw2_draw2d.h;
+   docs/pc_port/native/layouts/kanji_text.md): an environment (eight state words), a register packet (one), a seat's
+   band (KGR_TAG: PRIM, then RGBAQ and XYZ2 of four corners), a letter (VGT_TAG: TEX0_2, PRIM, then RGBAQ, UV and
+   XYZ2 of four corners). Each is one reference of the PS2's frame, so each is its own recording. */
+#include "dw2_setprim_rec.h"
+static void kpc_env(sceVif1Packet *pk, EnvironmentPacket *e)
+{
+ d2_open(e, PACKET_QWORDS(EnvironmentPacket));
+ d2_tag(0, 0);
+ d2_ads(&e->writes[0].data, 8);
+ d2_tag_end();
+ d2_close(pk);
+}
+static void kpc_reg(sceVif1Packet *pk, RegisterPacket *r)
+{
+ d2_open(r, PACKET_QWORDS(RegisterPacket));
+ d2_tag(0, 0);
+ d2_ad((int)(r->write.addr & 0xff), r->write.data);
+ d2_tag_end();
+ d2_close(pk);
+}
+static void kpc_band(sceVif1Packet *pk, SeatBand *b)
+{
+ int k;
+ d2_open(b, PACKET_QWORDS(SeatBand));
+ d2_tag(0, 0);
+ d2_word(0, b->prim);
+ for (k = 0; k < 4; k++) {
+  d2_word(1, b->vertex[k].rgbaq);
+  d2_word(5, d2s_words(&b->vertex[k].xyz)[0]);
+ }
+ d2_tag_end();
+ d2_close(pk);
+}
+static void kpc_glyph(sceVif1Packet *pk, void *g)
+{
+ d2_open(g, PACKET_QWORDS(GlyphPacket));
+ d2_tag(0, 0);
+ d2s_gourtex_words(&((GlyphPacket *)g)->tex0);
+ d2_tag_end();
+ d2_close(pk);
+}
+#endif
 static inline RegisterPacket *FramePacket(RegisterPacket *base,int frame){return base+frame;}
 void KPutsVifTrans(void){
  int frame;
@@ -161,6 +205,42 @@ void KPutsVifTrans(void){
   }
  }
  KPutsSpControl();
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(SeatsEnabled()){
+  kpc_env(packet,&view->seat_env);
+  InitRegister(fixed);fixed->write.data=0x2121121221211212ULL;fixed->write.addr=0x44;
+  kpc_reg(packet,fixed);
+  for(i=0;i<4;i++)if(kc.seat[i].used==1){
+   SeatBand *band = SeatspSelect(2, i);
+   for (j = 0; j < 3; j++, band++)
+    kpc_band(packet,band);
+  }
+  InitRegister(restore);restore->write.data=gDither[frame];restore->write.addr=0x44;
+  kpc_reg(packet,restore);
+ }
+ if(kc.sp_enabled){
+  kpc_env(packet,sprite);
+  mode=0;
+  for(i=0;i<KC_ENTRIES;i++){
+   if(kc.entry[i].active==1){
+    if(Mosaic()){
+     if(mode==0&&kc.entry[i].pad==1){
+      int level=Mosaic()&15;
+      InitRegister(mosaic);
+      if(level){u64 mask=(unsigned int)(0x3ff-mosaic_masks[level]);u64 high=(mask<<24)|15;mosaic->write.data=(mask<<4)|high;}
+      else mosaic->write.data=5;
+      mosaic->write.addr=9;kpc_reg(packet,mosaic);mode=1;
+     }else if(mode==1&&kc.entry[i].pad==0){
+      InitRegister(normal);normal->write.data=5;normal->write.addr=9;
+      kpc_reg(packet,normal);mode=0;
+     }
+    }
+    for(j=(int)kc.entry[i].start;j<=(int)kc.entry[i].end;j++)kpc_glyph(packet,KspbufSelect(2,j));
+   }
+  }
+  kpc_env(packet,final);
+ }
+#else
  if(SeatsEnabled()){
   sceVif1PkRef(packet,(u_long128 *)&view->seat_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
   InitRegister(fixed);fixed->write.data=0x2121121221211212ULL;fixed->write.addr=0x44;
@@ -195,6 +275,7 @@ void KPutsVifTrans(void){
   }
   sceVif1PkRef(packet,(u_long128 *)final,PACKET_QWORDS(EnvironmentPacket),0,0,0);
  }
+#endif
 #if DW2_REGION < DW2_REGION_US
  {
  ExtendedContext *ext=(ExtendedContext *)&kc;

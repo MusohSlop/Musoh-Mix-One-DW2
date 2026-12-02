@@ -1,5 +1,8 @@
 /* stage.c: draw_model2 */
 #include "020_stage.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 typedef struct DrawModelEnvironment {
     StageQword head, unpack;
@@ -21,7 +24,11 @@ void draw_model2(StageVif1Packet *packet, StageFreeObjects *objects, int index, 
     /* The pointer table follows the count word. */
     selection = *(StageRefList **)((unsigned char *)selection + sizeof(objects->count));
     list = selection;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    env = d2_reserve(packet, sizeof(DrawModelEnvironment) / sizeof(unsigned int));
+#else
     env = sceVif1PkReserve(packet, sizeof(DrawModelEnvironment) / sizeof(unsigned int));
+#endif
 
     init_env_packet(env, world, 0, 1);
     n = list->count;
@@ -36,8 +43,7 @@ void draw_model2(StageVif1Packet *packet, StageFreeObjects *objects, int index, 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             {   /* the block drawn without the vector unit (port/src/native_stage.c) */
                 extern int dw2_native_ref(void *, const void *, unsigned int);
-                if (!dw2_native_ref(packet, ref + 1, qwc))
-                    sceVif1PkRef(packet, ref + 1, qwc, 0, 0, 0);
+                dw2_native_ref(packet, ref + 1, qwc);
             }
 #else
             sceVif1PkRef(packet, ref + 1, qwc, 0, 0, 0);

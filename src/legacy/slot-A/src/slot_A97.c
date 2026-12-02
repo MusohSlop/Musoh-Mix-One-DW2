@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 typedef struct {int count;int pad[2];float value;} Ref;
 typedef struct {Ref*p;unsigned int flags;} Entry;
 typedef struct {int count;Entry entries[1];} Model;
@@ -6,7 +9,7 @@ extern void init_env_packet(void*,int,int,int),sceVif1PkRef(void*,void*,int,int,
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* the blocks drawn without the vector unit (port/src/native_stage.c) */
 extern int dw2_native_ref(void*,const void*,unsigned int);
-static __inline__ void refs(int count,Ref*p,void*packet){int i;for(i=0;i<count;i++){int n=p->count;if(!dw2_native_ref(packet,p+1,n))sceVif1PkRef(packet,p+1,n,0,0,0);p=p+n+1;}}
+static __inline__ void refs(int count,Ref*p,void*packet){int i;for(i=0;i<count;i++){int n=p->count;dw2_native_ref(packet,p+1,n);p=p+n+1;}}
 #else
 static __inline__ void refs(int count,Ref*p,void*packet){int i;for(i=0;i<count;i++){int n=p->count;sceVif1PkRef(packet,p+1,n,0,0,0);p=p+n+1;}}
 #endif

@@ -39,7 +39,14 @@ PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-section
 # kernel, the C runtime and the SIF RPC services stay with port/. Where port/src defines the same function, the
 # port's wins (stage 3 weakens the library copy).
 # (graphdev left on 2026-12-02: the game calls the renderer's display and image calls instead, port/src/display.c)
-PC_LIBRARY_TUS = ('devvu0', 'devvu1', 'devvif0', 'devvif1', 'libgifpk', 'libvifpk')
+# (The VIF and VU device units 216-219, devvu0, devvu1, devvif0 and devvif1, left with their last game callers: lane
+# native-libs, 2026-12-02. The packet libraries libgifpk and libvifpk stay while port/src (render.c, native_stage.c,
+# native_model.c) keeps the frame's lists and the natives' jobs in packets.)
+PC_LIBRARY_TUS = ('libgifpk', 'libvifpk')
+# Of those, only the functions port/src still calls (render.c's marks, native_stage.c, native_model.c); the game calls none
+# of them since lane native-libs (its builders record renderer calls: port/src/draw2d.c).
+PC_LIBRARY_KEEP = {'sceGifPkCnt', 'sceGifPkTerminate', 'sceVif1PkAddCode', 'sceVif1PkAddDataN', 'sceVif1PkAddUpkData32N',
+                   'sceVif1PkAlign', 'sceVif1PkCloseUpkCode', 'sceVif1PkCnt', 'sceVif1PkOpenUpkCode', 'sceVif1PkTerminate'}
 
 
 def pc_library_tu(tu):
@@ -55,7 +62,8 @@ def link_items(region):
     """Every unit the PC link compiles: the built game units, the SDK libraries built for PC, and the data units."""
     # 'unmapped': two CMatrix functions the European releases place outside any translation unit's range
     items = pc_syntax.units_for(['game_c', 'game_cpp', 'unmapped'], region)
-    items += pc_syntax.units_for(['library'], region, pc_library_tu)
+    items += [it for it in pc_syntax.units_for(['library'], region, pc_library_tu)
+              if set(it['functions']) & PC_LIBRARY_KEEP]
     for p in sorted((ROOT / 'src').rglob('_data.c')):
         if 'src/library/' in p.as_posix() and not pc_library_tu(p.parent.name):
             continue   # the SDK/C library is replaced by port/, its data with it (except the libraries built for PC)

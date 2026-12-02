@@ -170,6 +170,16 @@ void STGTL_MoveDraw(int t)
     }
     STGTL_SetXY(spr, r, 0xffff, a);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the title as the renderer's draws: the background, then the two letters' sprites */
+        d2_open(pkt, sizeof(*pkt) / sizeof(u_long128));
+        d2s_sprite(&pkt->bg.gs);
+        d2s_sprite(&pkt->font[0].gs);
+        d2s_sprite(&pkt->font[1].gs);
+        d2_close(&gVif1Packet[STGTL_DBUF_ID]);
+    }
+#else
     sceVif1PkRef(&gVif1Packet[STGTL_DBUF_ID], (u_long128 *)pkt,
                  sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
+#endif
 }

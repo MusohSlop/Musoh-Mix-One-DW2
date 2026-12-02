@@ -6,6 +6,9 @@
 #define CINE_Y_SHIFT 0
 #endif
 #include "059_evefunc.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 typedef struct CineTile {
     u64 tag[2], primitive, color;
@@ -67,6 +70,25 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
        the bars are counted as always and not drawn */
     if (MOD_ON(NO_BLACK_BARS))
         return;
-#endif
+    {   /* the bars as the renderer's draws, in the order of their packet (docs/pc_port/native/layouts/fade_screen.md) */
+        CineData *c = &_sCineData[index];
+        int i;
+        d2_open(c, sizeof(CineData) / sizeof(u128));
+        d2_tag(0, 0);                   /* TEST_2 */
+        d2_ad((int)c->alpha_reg, c->alpha);
+        d2_tag_end();
+        for (i = 0; i < 2; i++) {       /* two tiles: PRIM, RGBAQ, two XYZ2 */
+            CineTile *t = &c->tile[i];
+            d2_tag(0, 0);
+            d2_word(0, t->primitive);
+            d2_word(1, t->color);
+            d2_word(5, D2_XYZ(t->x0, t->y0, t->z0));
+            d2_word(5, D2_XYZ(t->x1, t->y1, t->z1));
+            d2_tag_end();
+        }
+        d2_close(packet);
+    }
+#else
     sceVif1PkRef(packet, &_sCineData[index], sizeof(CineData) / sizeof(u128), 0, 0, 0);
+#endif
 }

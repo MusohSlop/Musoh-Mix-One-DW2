@@ -1,5 +1,8 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "frame_parity.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 #else
 #define DW2_FRAME_PARITY_ADDR 0x70003ffc
 #define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
@@ -23,8 +26,15 @@ void stgclear0_draw(void) {
   }
  }
  qwc=9;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ d2s_ref_env(packet,(char*)cl0buf+4608+DW2_FRAME_PARITY*144,7);
+ d2s_ref_page(packet,(char*)cl0buf+4896+DW2_FRAME_PARITY*12816,801,1,192,6);
+ g_draw_mode_moji_vifgt(packet,(char*)cl0buf+DW2_FRAME_PARITY*1440);
+ for(i=0;i<6;i++)d2s_ref_glyph(packet,cl0buf->fonts[DW2_FRAME_PARITY][i]);
+#else
  sceVif1PkRef(packet,(char*)cl0buf+4608+DW2_FRAME_PARITY*144,9,0,0,0);
  sceVif1PkRef(packet,(char*)cl0buf+4896+DW2_FRAME_PARITY*12816,801,0,0,0);
  g_draw_mode_moji_vifgt(packet,(char*)cl0buf+DW2_FRAME_PARITY*1440);
  for(i=0;i<6;i++)sceVif1PkRef(packet,cl0buf->fonts[DW2_FRAME_PARITY][i],qwc,0,0,0);
+#endif
 }

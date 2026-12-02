@@ -1,5 +1,8 @@
 #include "ee_macros.h"
 #include "061_eveffect.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 
 static __inline__ float project_fog_vertex(int *iv, EffectMatrix work, EffectVector *position)
 {
@@ -58,10 +61,19 @@ void DrawFireTorch(SplashSheet *sheet, int buf)
         SHEET_VERTEXsetXYZF(vertices, i, iv[0], iv[1], (unsigned short)(unsigned int)screen[i][2], (unsigned char)iv[3]);
         SHEET_VERTEXsetSTQ(sheet, vertices, i, q);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2s_ref_env(pk, SheetAlphaADD1, 4);
+    d2s_ref_env(pk, TestReg, 1);
+    d2s_ref_env(pk, EffDimxReg, 1);
+    d2s_ref_env(pk, Tex1RegOn, 1);
+    d2s_ref_env(pk, SHEET_PACKET(sheet, 2), 1);
+    d2s_ref_sheet(pk, packet);
+#else
     sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
     sceVif1PkRef(pk, TestReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, EffDimxReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, Tex1RegOn, 3, 0, 0, 0);
     sceVif1PkRef(pk, SHEET_PACKET(sheet, 2), 3, 0, 0, 0);
     sceVif1PkRef(pk, packet, 9, 0, 0, 0);
+#endif
 }

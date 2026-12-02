@@ -1,5 +1,8 @@
 #include "frame_parity.h"
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 /* Text buffers: France 1440/1008, Germany 1728/1728, 1440/864 elsewhere (as in stgclear0_init);
    the moji buffers are the 144-byte font packets, and every member after them moves 288 / 2304 B. */
 #if DW2_REGION == DW2_REGION_FR
@@ -33,8 +36,15 @@ void stgclear0_draw(void) {
   }
  }
  qwc=9;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ d2s_ref_env(packet,(char*)cl0buf+CL0_AT(4608)+DW2_FRAME_PARITY*144,7);
+ d2s_ref_page(packet,(char*)cl0buf+CL0_AT(4896)+DW2_FRAME_PARITY*12816,801,1,192,6);
+ g_draw_mode_moji_vifgt(packet,(char*)cl0buf+DW2_FRAME_PARITY*STG0_MODE_N);
+ for(i=0;i<STG0_FONTS;i++)d2s_ref_glyph(packet,cl0buf->fonts[DW2_FRAME_PARITY][i]);
+#else
  sceVif1PkRef(packet,(char*)cl0buf+CL0_AT(4608)+DW2_FRAME_PARITY*144,9,0,0,0);
  sceVif1PkRef(packet,(char*)cl0buf+CL0_AT(4896)+DW2_FRAME_PARITY*12816,801,0,0,0);
  g_draw_mode_moji_vifgt(packet,(char*)cl0buf+DW2_FRAME_PARITY*STG0_MODE_N);
  for(i=0;i<STG0_FONTS;i++)sceVif1PkRef(packet,cl0buf->fonts[DW2_FRAME_PARITY][i],qwc,0,0,0);
+#endif
 }

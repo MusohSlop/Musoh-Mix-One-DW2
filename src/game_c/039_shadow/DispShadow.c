@@ -1,5 +1,8 @@
 #include "ee_macros.h"
 #include "039_shadow.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 
 void DispShadow(float *pos, Shadow *shadow, float rot_x, float rot_y)
 {
@@ -42,5 +45,9 @@ void DispShadow(float *pos, Shadow *shadow, float rot_x, float rot_y)
             q->w[3] = fog | 0x8000;
         q++;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2s_ref_shadow(pk, packet);   /* (the shadow as the renderer's draws) */
+#else
     sceVif1PkRef(pk, packet, 22, 0, 0, 0);
+#endif
 }

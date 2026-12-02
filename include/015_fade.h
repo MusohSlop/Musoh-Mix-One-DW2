@@ -12,4 +12,8 @@ extern unsigned int fade_data[4];
 extern int SetAlphaEnv(u64 *, int, unsigned char, unsigned char, int);
 extern void init_tile_tag(void *, int);
 extern void sceVif1PkRef(void *, void *, int, int, int, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#define fade_record(pk, f) d2s_ref_fade(pk, f)   /* (PC: the fade as the renderer's draws) */
+#endif
 #endif

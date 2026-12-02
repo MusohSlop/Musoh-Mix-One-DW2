@@ -8,9 +8,9 @@ extern void AngMovOfView(float),MoveOfView(float),SetView(void);
 extern void msSeOn(int,int,int,int,int);
 extern u128*sceVif1PkReserve(void*,int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC: the same reference, through sceVif1PkRef, so the renderer can take it (port/src/render_pk.c) */
-extern void sceVif1PkRef(void*,void*,unsigned int,unsigned int,unsigned int,unsigned int);
-void renew_zbuffer_mini(void*packet){sceVif1PkRef(packet,Brief_stgenv,6,0,0,0);}
+/* PC: the depth reset as the renderer's draws (include/dw2_setprim_rec.h) */
+#include "dw2_setprim_rec.h"
+void renew_zbuffer_mini(void*packet){d2s_ref_zbuff(packet,Brief_stgenv);}
 #else
 void renew_zbuffer_mini(void*packet){union Packet{u128 whole;unsigned int words[4];};union Packet*p=(union Packet*)sceVif1PkReserve(packet,4);p->whole=(u128){0};p->words[0]=0x30000006;p->words[1]=(unsigned int)Brief_stgenv;}
 #endif

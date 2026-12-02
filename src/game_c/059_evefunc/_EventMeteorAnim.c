@@ -1,6 +1,9 @@
 #include "frame_parity.h"
 #include "ee_macros.h"
 #include "059_evefunc.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 
 #define SCRATCH_BUFFER (DW2_FRAME_PARITY)
 
@@ -174,6 +177,28 @@ void _EventMeteorAnim(void)
         tile->vertex[3].z = 0xffff;
     }
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the streak as the renderer's draws, in the order of its packet (docs/pc_port/native/layouts/fade_screen.md) */
+        MeteorData *m = &_sMeteorData[SCRATCH_BUFFER];
+        int i;
+        d2_open(m, 13);
+        d2_tag(0, 0);                   /* TEXA, TEST_2, ALPHA_2 */
+        d2_ads(m->ad, 3);
+        d2_tag_end();
+        d2_tag(0, 0);                   /* TEX0_2, PRIM, then RGBAQ, UV, XYZ2 a corner */
+        d2_word(7, m->tile.head[2]);
+        d2_word(0, m->tile.head[3]);
+        for (i = 0; i < 4; i++) {
+            GourTexVertex *v = &m->tile.vertex[i];
+            d2_word(1, v->rgba);
+            d2_word(3, (u64)v->u | (u64)v->v << 16);
+            d2_word(5, D2_XYZ(v->x, v->y, v->z));
+        }
+        d2_tag_end();
+        d2_close(&gVif1Packet[SCRATCH_BUFFER]);
+    }
+#else
     sceVif1PkRef(&gVif1Packet[SCRATCH_BUFFER], &_sMeteorData[SCRATCH_BUFFER], 13, 0, 0, 0);
+#endif
     advance_meteor(meteor);
 }
