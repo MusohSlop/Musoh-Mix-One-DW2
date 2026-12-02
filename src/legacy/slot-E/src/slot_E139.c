@@ -9,7 +9,9 @@ typedef struct {u32 command,address,pad,vif;GifTag tag;u64 registers[14];} MenuP
 extern void FlushCache(int);
 extern int SetAlphaEnv(void *,int,int,int,int);
 void g_set_DefMenuEnv(MenuPacket *packet) {
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);FlushCache(0);
+#endif
     *(u128 *)&packet->tag=(u128){0};
     packet->command=0x11000000;packet->pad=0;packet->address=0;packet->vif=0x50000008;
     packet->tag.loops=7;packet->tag.eop=1;packet->tag.registers=1;packet->tag.reg0=14;
@@ -17,5 +19,7 @@ void g_set_DefMenuEnv(MenuPacket *packet) {
     packet->registers[2]=1;packet->registers[3]=21;
     SetAlphaEnv(&packet->registers[4],2,128,64,1);
     packet->registers[12]=0;packet->registers[13]=9;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
 }

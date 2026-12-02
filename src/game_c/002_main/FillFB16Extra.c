@@ -24,7 +24,9 @@ void FillFB16Extra(int x, int y, int width, int height)
 #endif
         data = memalign(16, width * 2);
         memset(data, 255, width * 2);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_image_load(image, data);
 #else

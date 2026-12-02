@@ -24,7 +24,7 @@ extern int sceGsSyncPath(int,unsigned short);
 extern int kSndWrapBGMstop(void);
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-static inline void ClearLine(short y){ImageLoad load;void *p;r_image_load_init(&load,0,gResH/64,2,0,y,640,1);p=memalign(16,1280);memset(p,255,1280);FlushCache(0);r_image_load(&load,p);r_sync(0);free(p);}
+static inline void ClearLine(short y){ImageLoad load;void *p;r_image_load_init(&load,0,gResH/64,2,0,y,640,1);p=memalign(16,1280);memset(p,255,1280);r_image_load(&load,p);r_sync(0);free(p);}
 #else
 static inline void ClearLine(short y){ImageLoad load;void *p;sceGsSetDefLoadImage(&load,0,gResH/64,2,0,y,640,1);p=memalign(16,1280);memset(p,255,1280);FlushCache(0);sceGsExecLoadImage(&load,p);sceGsSyncPath(0,0);free(p);}
 #endif

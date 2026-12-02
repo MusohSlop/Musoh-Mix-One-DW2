@@ -15,7 +15,10 @@ extern void FlushCache(int),SetCameraPos(float*),SetCameraInt(float*),SetView(vo
 void stgclear_model_init(float *camera,float *target,float *direction,float *position) {
  int mode,weapon1,weapon2;
  Frame *frame;
- stgclear_unit=memalign(16,sizeof(Unit));FlushCache(0);
+ stgclear_unit=memalign(16,sizeof(Unit));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+ FlushCache(0);
+#endif
  camera[0]=0;camera[1]=-110;camera[2]=450;camera[3]=1;
  target[0]=100;target[1]=-110;target[2]=0;target[3]=1;
  SetCameraPos(camera);SetCameraInt(target);SetView();make_stage_clip_matrix();

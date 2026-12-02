@@ -13,7 +13,9 @@ void g_make_moji_vifgt(u64 *packet,int font,int x,int y,const char *text,int cou
     length=g_strlen2(text);
     for(i=0;i<count;i++) {
         if(i<length)ch=*text++;else ch=32;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
         OMakeMsgVifgt(ch,packet,OFontSize[font],font,x,y);
         packet[5]=860;
         packet[4]=(packet[4]&0xfff8001fffffffffULL)|((gulClutData[(int)palette][0]>>6)<<37);

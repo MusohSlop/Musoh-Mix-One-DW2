@@ -42,7 +42,11 @@ extern void*memalign(unsigned,unsigned);extern void FlushCache(int),setup_View(v
 extern int g_set_font_moji3(void*,const char*,const short*,int),g_kPutNum3(void*,const char*,const short*,int),g_set_font_moji(void*,const char*,int,int,int,int,int);
 extern int g_set_font_mojiF(void*,const char*,int,int,int,int,int,int,int,int);
 void stgclear1_init(void){int xy[4],value;int i,j;struct Packet*p;struct Gour*g;
-cl1buf=memalign(16,sizeof(struct Clear1));FlushCache(0);setup_View();stgclear_model_init(cl1buf->model2,cl1buf->model3,cl1buf->model0,cl1buf->model1);
+cl1buf=memalign(16,sizeof(struct Clear1));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+FlushCache(0);
+#endif
+setup_View();stgclear_model_init(cl1buf->model2,cl1buf->model3,cl1buf->model0,cl1buf->model1);
 value=maindata[0x3dcc/4];g_IntMinMaxClip(&value,0,cl1_data_max[0]);cl1buf->values[0]=cl1buf->targets[0]=value;
 value=maindata[0x3dec/4];g_IntMinMaxClip(&value,0,cl1_data_max[1]);cl1buf->values[1]=0;cl1buf->targets[1]=value;
 value=0;for(i=0;i<19;i++){if(maindata[0x3d80/4+i]<256){cl1buf->items[i]=maindata[0x3d80/4+i];value++;}}

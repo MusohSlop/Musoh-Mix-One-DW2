@@ -28,7 +28,7 @@ u64 LoadTim2Img(void *pixels,Image114 *image,unsigned short x,unsigned short y,i
  dw2_texture_load((int)(gulTexData[texture].address>>6),blocks,psm,x,y,width,height,pixels);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- FlushCache(0);SetDraw(0);r_image_load(env,pixels);WaitLoadImage();SetDraw(1);
+ SetDraw(0);r_image_load(env,pixels);WaitLoadImage();SetDraw(1);
 #else
  FlushCache(0);SetDraw(0);sceGsExecLoadImage(env,pixels);WaitLoadImage();SetDraw(1);
 #endif

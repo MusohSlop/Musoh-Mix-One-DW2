@@ -139,17 +139,33 @@ void init_stagesel(void)
  j=0;n=0;p=0;g=0;t=0;file=0;tim_a=0;tim_b=0;
 #endif
  ssel_buff=memalign(16,0x2ee0 + 288 * (SSEL_TITLE_N + SSEL_SUB_N + SSEL_MODE_N - 21));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
  FlushCache(0);
+#endif
  stage_work->frame=30;
- file=sec_read(SSEL_BACK_SECTOR,0x61);FlushCache(0);tim_a=load_tim(file,0,0,0x22,0x105,0);free(file);
- file=sec_read(SSEL_NAME_SECTOR,SSEL_NAME_SIZE);FlushCache(0);tim_b=load_tim(file,0,0,0x2b,0x129,0);free(file);
+ file=sec_read(SSEL_BACK_SECTOR,0x61);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+ FlushCache(0);
+#endif
+ tim_a=load_tim(file,0,0,0x22,0x105,0);free(file);
+ file=sec_read(SSEL_NAME_SECTOR,SSEL_NAME_SIZE);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+ FlushCache(0);
+#endif
+ tim_b=load_tim(file,0,0,0x2b,0x129,0);free(file);
  for(i=0;i<8;i++){
-  file=sec_read(ststill_file_sec[i].sector,ststill_file_sec[i].size);FlushCache(0);
+  file=sec_read(ststill_file_sec[i].sector,ststill_file_sec[i].size);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+  FlushCache(0);
+#endif
   stage_work->texture[i]=load_tim(file,0,0,i+0x23,i+0x106,0);free(file);
   if(check_can_play_stage(i))can_use_stage[i]=1;else can_use_stage[i]=0;
  }
  for(i=0;i<3;i++){
-  file=sec_read(stfog_file_sec[i].sector,stfog_file_sec[i].size);FlushCache(0);
+  file=sec_read(stfog_file_sec[i].sector,stfog_file_sec[i].size);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+  FlushCache(0);
+#endif
   fog[i]=load_tim(file,(i<<7)&0x80,(i<<6)&0x80,0x2c,i+0x12a,0);free(file);
  }
  stage_work->timer=0;
@@ -158,7 +174,9 @@ void init_stagesel(void)
 #if DW2_REGION < DW2_REGION_EU
   Packet *pk;
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
   FlushCache(0);
+#endif
   g_set_DefMenuEnv(&stage_work->environment[i]);
 #if DW2_REGION >= DW2_REGION_EU
   /* Europe: the titles use g_make_moji_vifgt2 with an explicit 32 x 32 glyph size. */

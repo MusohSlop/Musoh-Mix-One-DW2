@@ -19,7 +19,7 @@ extern "C" int SetupOpeningTexture__Fv(){
  Init__15CTextureManagerii(&textures,13440,16384);
  if(!AddTextureFromFTX__15CTextureManagerPUI80(&textures,data))exit(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- FixTexture__15CTextureManageri(&textures,0);FlushCache(0);r_sync(0);
+ FixTexture__15CTextureManageri(&textures,0);r_sync(0);
 #else
  FixTexture__15CTextureManageri(&textures,0);FlushCache(0);sceGsSyncPath(0,0);
 #endif
@@ -28,7 +28,7 @@ extern "C" int SetupOpeningTexture__Fv(){
  InitColor(&g_sprite);
  p[0]=0x4000000d;p[1]=(U)&g_sprite;p+=2;*p++=0;*p++=0x5000000d;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;FlushCache(0);r_sync(0);MEMFREE(data);return 1;
+ p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;r_sync(0);MEMFREE(data);return 1;
 #else
  p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;FlushCache(0);sceGsSyncPath(0,0);MEMFREE(data);return 1;
 #endif

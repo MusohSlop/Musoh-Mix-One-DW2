@@ -107,7 +107,9 @@ u64 LoadTim2Clt(void *palette, Tim2Image *image, s32 bank_index, s32 unused, s32
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             DW2_TEXTURE_LOAD((s16)address_blocks, (s16)transfer_blocks, (s16)entry->psm, 0, 0, transfer_width, transfer_height, palette);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
             FlushCache(0);
+#endif
             SetDraw(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             r_image_load(env, (qword *)palette);

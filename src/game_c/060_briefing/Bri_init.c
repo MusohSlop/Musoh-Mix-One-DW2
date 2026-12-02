@@ -119,7 +119,9 @@ static __inline__ void init_stage(float m[4][4],float *rot,float *trans,float li
     sceVu0NormalLightMatrix(normal,bf_light0,bf_light1,bf_light2);
     sceVu0MulMatrix(light,normal,work);
     sceVu0LightColorMatrix(color,bf_color0,bf_color1,bf_color2,bf_ambient);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
 }
 static __inline__ void set_object(float m[4][4],float *rot,float *trans,float light[4][4],float scale)
 {
@@ -330,7 +332,9 @@ void Bri_init(int mode)
     BriGroup *g;
     SetClearColor(0,0,0);
     brbuf=memalign(16,sizeof(BriefingBuf));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     brbuf->menu_count=6;
     brbuf->mode6618=mode;
     brbuf->game=(MD_INT(0x3e98)==1);
@@ -491,7 +495,9 @@ void Bri_init(int mode)
         SetAlphaEnv((u64 *)((char *)brbuf+0x20a0+BRI_BASE+j*0x90)+8,2,128,128,1);
         g_make_mode_moji_vifgt((char *)brbuf+j*BRI_MODE_SIZE);
         p=(BriPacket *)((char *)brbuf+0x21c0+BRI_BASE+j*sizeof(BriPacket));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
         init_vif(p->vif,BRI_PACKET_QWC-1);
         set_sptex_tag(p->gif,14);
         for(i=0;i<14;i++){

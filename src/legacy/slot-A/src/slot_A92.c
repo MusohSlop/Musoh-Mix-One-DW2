@@ -40,7 +40,7 @@ void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0
 #endif
 #else
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;FlushCache(0);sceDmaSend(gDrawDmaChan,tags);r_sync(0);}
+void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;sceDmaSend(gDrawDmaChan,tags);r_sync(0);}
 #else
 void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;FlushCache(0);sceDmaSend(gDrawDmaChan,tags);sceGsSyncPath(0,0);}
 #endif

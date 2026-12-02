@@ -123,18 +123,24 @@ void init_charsel(void)
     GourT *t;
     Gour *g;
     csel_buff = memalign(16, CSEL_VEC_OFS + 0x50);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     work->frame = 30;
     work->side = 0;
     play_side_select = 0;
     work->count = 0;
     file = sec_read(CSEL_TIM_SECTOR, 0x11);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     tim = load_tim(file, 0, 0, 1, 0x131, 0);
     free(file);
     for (i = 0; i < 3; i++) {
         file = sec_read(stfog_file_sec[i].sector, stfog_file_sec[i].size);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
         fog[i] = load_tim(file, (i << 7) & 0x80, (i << 6) & 0x80, 0x2c, i + 0x12a, 0);
         free(file);
     }

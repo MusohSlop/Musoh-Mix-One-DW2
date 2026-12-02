@@ -87,7 +87,9 @@ void stgclear3_init(void)
     } xy;
 
     cl3buf = memalign(16, sizeof(struct Clear3));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     setup_View();
     stgclear_model_init(cl3buf->camera, cl3buf->target, cl3buf->direction, cl3buf->position);
     cl3buf->count = 0;

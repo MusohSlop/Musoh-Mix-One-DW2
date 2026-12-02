@@ -128,7 +128,9 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                     DW2_TEXTURE_LOAD(address_blocks, transfer_blocks, bank->psm, tile_x, tile_y, 8, 2, tile_buffer);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
                     FlushCache(0);
+#endif
                     SetDraw(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                     r_image_load(env, (qword *)tile_buffer);

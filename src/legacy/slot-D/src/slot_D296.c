@@ -19,24 +19,24 @@ void ClearScreen__16_GLOBAL_$N$g_padUc(unsigned char color){
  for(i=0;i<2;i++){
   short bp=Page296(g_gsDBuff.disp[i].frame);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-  r_image_load_init(&load,bp,10,0,0,0,640,200);FlushCache(0);r_image_load(&load,p);r_sync(0);
+  r_image_load_init(&load,bp,10,0,0,0,640,200);r_image_load(&load,p);r_sync(0);
 #else
   sceGsSetDefLoadImage(&load,bp,10,0,0,0,640,200);FlushCache(0);sceGsExecLoadImage(&load,p);sceGsSyncPath(0,0);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-  r_image_load_init(&load,bp,10,0,0,200,640,_16_GLOBAL_$N$g_pad$g_nScreenHeight-200);FlushCache(0);r_image_load(&load,p+640*200*4);r_sync(0);
+  r_image_load_init(&load,bp,10,0,0,200,640,_16_GLOBAL_$N$g_pad$g_nScreenHeight-200);r_image_load(&load,p+640*200*4);r_sync(0);
 #else
   sceGsSetDefLoadImage(&load,bp,10,0,0,200,640,_16_GLOBAL_$N$g_pad$g_nScreenHeight-200);FlushCache(0);sceGsExecLoadImage(&load,p+640*200*4);sceGsSyncPath(0,0);
 #endif
  }
  bp=_16_GLOBAL_$N$g_pad$g_nScreenHeight*30;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- r_image_load_init(&load,bp,10,0,0,0,640,200);FlushCache(0);r_image_load(&load,p);r_sync(0);
+ r_image_load_init(&load,bp,10,0,0,0,640,200);r_image_load(&load,p);r_sync(0);
 #else
  sceGsSetDefLoadImage(&load,bp,10,0,0,0,640,200);FlushCache(0);sceGsExecLoadImage(&load,p);sceGsSyncPath(0,0);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- r_image_load_init(&load,bp,10,0,0,200,640,_16_GLOBAL_$N$g_pad$g_nScreenHeight-200);FlushCache(0);r_image_load(&load,p+640*200*4);r_sync(0);
+ r_image_load_init(&load,bp,10,0,0,200,640,_16_GLOBAL_$N$g_pad$g_nScreenHeight-200);r_image_load(&load,p+640*200*4);r_sync(0);
 #else
  sceGsSetDefLoadImage(&load,bp,10,0,0,200,640,_16_GLOBAL_$N$g_pad$g_nScreenHeight-200);FlushCache(0);sceGsExecLoadImage(&load,p+640*200*4);sceGsSyncPath(0,0);
 #endif

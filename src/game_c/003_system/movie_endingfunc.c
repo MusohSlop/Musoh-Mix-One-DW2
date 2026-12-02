@@ -27,7 +27,6 @@ void movie_endingfunc(int arg)
     d2_packet_reset(&gVif1Packet[DW2_FRAME_PARITY], 0);
     ending_funccall(DW2_FRAME_PARITY, arg);
     d2_packet_end(&gVif1Packet[DW2_FRAME_PARITY]);
-    FlushCache(0);
     r_send(0, gVif1Packet[DW2_FRAME_PARITY].current);
 #else
     sceVif1PkReset(&gVif1Packet[DW2_FRAME_PARITY]);

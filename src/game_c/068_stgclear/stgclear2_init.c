@@ -30,7 +30,11 @@ struct Clear2{char modes[2][STG_MODE_N],env[2][144];struct Packet2 packets[2];ch
 extern struct Clear2*cl2buf;extern int cl2_data_max;extern u64 SPTEX_TAG[2];extern short bf_s_xy[18][9],cl2_mj_xy[13][STG_XY_W],cl2_g_xy[];extern const char*cl2_moji[9];
 extern int set_general_name_id(int);extern void g_init_SpriTex(void*,int),g_set_SprtXYZ(void*,int*,unsigned),g_set_SprtUV(void*,int*),stgclear2_set_bu_kai(void);extern int stgclear2_set_go_param(int),stgclear2_set_goei(int);
 void stgclear2_init(void){int xy[4],i,j;struct Packet2*p;struct Sprite64*spr;struct Gour*g;
-cl2buf=memalign(16,sizeof(struct Clear2));FlushCache(0);setup_View();stgclear_model_init(cl2buf->model2,cl2buf->model3,cl2buf->model0,cl2buf->model1);
+cl2buf=memalign(16,sizeof(struct Clear2));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+FlushCache(0);
+#endif
+setup_View();stgclear_model_init(cl2buf->model2,cl2buf->model3,cl2buf->model0,cl2buf->model1);
 i=maindata[0x3de8/4]+maindata[0x3de4/4];g_IntMinMaxClip(&i,-cl2_data_max,cl2_data_max);cl2buf->values[0]=i;set_general_name_id(i);
 j=maindata[0x3de0/4];g_IntMinMaxClip(&j,-cl1_data_max[6],cl1_data_max[6]);i+=j;g_IntMinMaxClip(&i,0,99999);cl2buf->total=i;
 cl2buf->name_id=((unsigned char*)maindata)[0x3e90];cl2buf->button=maindata[0x3e04/4];cl2buf->stats[0]=maindata[0x3ddc/4];cl2buf->stats[1]=maindata[0x3dd4/4];cl2buf->stats[2]=maindata[0x3dd8/4];stgclear2_set_go_param(1);g_init_font_moji(cl2buf->font);
