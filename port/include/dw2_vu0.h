@@ -48,6 +48,37 @@ unsigned int dw2_ee_status(void);
 void dw2_ee_di(void);
 void dw2_ee_ei(void);
 
+/* DW2_VU0TRACE builds (port/src/runtime.c): which primitive reads the state another left. Resources: VF r lane l
+   4r+l, ACC lane l 128+l, VI n 132+n, the data memory 164. */
+#define DW2_TR_NRES 165
+#define DW2_TR_MEM 164u
+#ifdef DW2_VU0TRACE
+void dw2_tr_begin(unsigned int id);
+void dw2_tr_r(unsigned int res);
+void dw2_tr_w(unsigned int res);
+void dw2_tr_soft(int on);
+void dw2_tr_callms(unsigned int address);
+#define DW2_TR_BEGIN(id) dw2_tr_begin(id)
+#define DW2_TR_CALLMS(a) dw2_tr_callms(a)
+#define DW2_TR_RF(r, l) do { if (r) dw2_tr_r((unsigned int)(r) * 4u + (unsigned int)(l)); } while (0)
+#define DW2_TR_WF(r, l) do { if ((r) > 0) dw2_tr_w((unsigned int)(r) * 4u + (unsigned int)(l)); } while (0)
+#define DW2_TR_RVI(n) do { if (n) dw2_tr_r(132u + (unsigned int)(n)); } while (0)
+#define DW2_TR_WVI(n) do { if (n) dw2_tr_w(132u + (unsigned int)(n)); } while (0)
+#define DW2_TR_R(x) dw2_tr_r(x)
+#define DW2_TR_W(x) dw2_tr_w(x)
+#define DW2_TR_SOFT(on) dw2_tr_soft(on)
+#else
+#define DW2_TR_BEGIN(id) ((void)0)
+#define DW2_TR_CALLMS(a) ((void)0)
+#define DW2_TR_RF(r, l) ((void)0)
+#define DW2_TR_WF(r, l) ((void)0)
+#define DW2_TR_RVI(n) ((void)0)
+#define DW2_TR_WVI(n) ((void)0)
+#define DW2_TR_R(x) ((void)0)
+#define DW2_TR_W(x) ((void)0)
+#define DW2_TR_SOFT(on) ((void)0)
+#endif
+
 enum { DW2_VU_ADD, DW2_VU_SUB, DW2_VU_MUL, DW2_VU_MADD, DW2_VU_MSUB, DW2_VU_MAX, DW2_VU_MINI };
 enum { DW2_BC_VEC = -1, DW2_BC_X = 0, DW2_BC_Y = 1, DW2_BC_Z = 2, DW2_BC_W = 3, DW2_BC_Q = 4, DW2_BC_I = 5 };
 #define DW2_ACC (-1)
@@ -106,6 +137,9 @@ static __inline__ float dw2_vf_get(int r, int lane)
 
 static __inline__ void dw2_vf_load(int r, const void *address)
 {
+    int l;
+    for (l = 0; l < 4; l++)
+        DW2_TR_WF(r, l);
     if (r)
         __builtin_memcpy(&dw2_vu0.vf[r], address, 16);
 }
@@ -113,6 +147,9 @@ static __inline__ void dw2_vf_load(int r, const void *address)
 static __inline__ void dw2_vf_store(int r, void *address)
 {
     dw2_qword q = dw2_vu0.vf[r];
+    int l;
+    for (l = 0; l < 4; l++)
+        DW2_TR_RF(r, l);
     if (r == 0) {
         q.f[0] = q.f[1] = q.f[2] = 0.0f;
         q.f[3] = 1.0f;
@@ -129,6 +166,15 @@ static __inline__ void dw2_vu_fmac(int op, int mask, int fd, int fs, int ft, int
     float out[4];
     unsigned int mac = 0;
     int lane;
+    for (lane = 0; lane < 4; lane++) {
+        if (!(mask & (8 >> lane)) || (op == DW2_VU_SUB && bc == DW2_BC_VEC && fs == ft))
+            continue;
+        DW2_TR_RF(fs, lane);
+        if (bc == DW2_BC_Q) DW2_TR_RVI(22);
+        else if (bc == DW2_BC_I) DW2_TR_RVI(21);
+        else DW2_TR_RF(ft, bc == DW2_BC_VEC ? lane : bc);
+        if (op == DW2_VU_MADD || op == DW2_VU_MSUB) DW2_TR_R(128u + (unsigned int)lane);
+    }
     for (lane = 0; lane < 4; lane++) {
         double a = dw2_vu_in(dw2_vf_get(fs, lane)), b, r;
         if (bc == DW2_BC_Q)
@@ -152,6 +198,10 @@ static __inline__ void dw2_vu_fmac(int op, int mask, int fd, int fs, int ft, int
         if (!(mask & (8 >> lane)))
             continue;
         if (fd == DW2_ACC)
+            DW2_TR_W(128u + (unsigned int)lane);
+        else
+            DW2_TR_WF(fd, lane);
+        if (fd == DW2_ACC)
             dw2_vu0.acc.f[lane] = out[lane];
         else if (fd)
             dw2_vu0.vf[fd].f[lane] = out[lane];
@@ -160,14 +210,23 @@ static __inline__ void dw2_vu_fmac(int op, int mask, int fd, int fs, int ft, int
         if (dw2_fbits(out[lane]) & 0x80000000u)
             mac |= 0x80u >> lane;
     }
-    if (op != DW2_VU_MAX && op != DW2_VU_MINI)
+    if (op != DW2_VU_MAX && op != DW2_VU_MINI) {
+        DW2_TR_WVI(17);
         dw2_vu0.vi[17] = mac;
+    }
 }
 
 /* VOPMULA ACC, fs, ft / VOPMSUB fd, fs, ft (the two halves of a cross product, .xyz). */
 static __inline__ void dw2_vu_opmula(int fs, int ft)
 {
-    float x = dw2_vu_out(dw2_vu_in(dw2_vf_get(fs, 1)) * dw2_vu_in(dw2_vf_get(ft, 2)));
+    float x;
+    int k;
+    for (k = 0; k < 3; k++) {
+        DW2_TR_RF(fs, k);
+        DW2_TR_RF(ft, k);
+        DW2_TR_W(128u + (unsigned int)k);
+    }
+    x = dw2_vu_out(dw2_vu_in(dw2_vf_get(fs, 1)) * dw2_vu_in(dw2_vf_get(ft, 2)));
     float y = dw2_vu_out(dw2_vu_in(dw2_vf_get(fs, 2)) * dw2_vu_in(dw2_vf_get(ft, 0)));
     float z = dw2_vu_out(dw2_vu_in(dw2_vf_get(fs, 0)) * dw2_vu_in(dw2_vf_get(ft, 1)));
     dw2_vu0.acc.f[0] = x; dw2_vu0.acc.f[1] = y; dw2_vu0.acc.f[2] = z;
@@ -176,6 +235,12 @@ static __inline__ void dw2_vu_opmsub(int fd, int fs, int ft)
 {
     float p[3], o[3];
     int k;
+    for (k = 0; k < 3; k++) {
+        DW2_TR_RF(fs, k);
+        DW2_TR_RF(ft, k);
+        DW2_TR_R(128u + (unsigned int)k);
+        DW2_TR_WF(fd, k);
+    }
     p[0] = dw2_vu_out(dw2_vu_in(dw2_vf_get(fs, 1)) * dw2_vu_in(dw2_vf_get(ft, 2)));
     p[1] = dw2_vu_out(dw2_vu_in(dw2_vf_get(fs, 2)) * dw2_vu_in(dw2_vf_get(ft, 0)));
     p[2] = dw2_vu_out(dw2_vu_in(dw2_vf_get(fs, 0)) * dw2_vu_in(dw2_vf_get(ft, 1)));
@@ -192,6 +257,11 @@ static __inline__ void dw2_vu_move(int mask, int fd, int fs, int rotate)
     float v[4];
     int lane;
     for (lane = 0; lane < 4; lane++)
+        if (mask & (8 >> lane)) {
+            DW2_TR_RF(fs, rotate ? (lane + 1) & 3 : lane);
+            DW2_TR_WF(fd, lane);
+        }
+    for (lane = 0; lane < 4; lane++)
         v[lane] = dw2_vf_get(fs, rotate ? (lane + 1) & 3 : lane);
     if (fd)
         for (lane = 0; lane < 4; lane++)
@@ -204,6 +274,11 @@ static __inline__ void dw2_vu_abs(int mask, int ft, int fs)
 {
     float v[4];
     int lane;
+    for (lane = 0; lane < 4; lane++)
+        if (mask & (8 >> lane)) {
+            DW2_TR_RF(fs, lane);
+            DW2_TR_WF(ft, lane);
+        }
     for (lane = 0; lane < 4; lane++)
         v[lane] = dw2_bitsf(dw2_fbits(dw2_vf_get(fs, lane)) & 0x7fffffffu);
     if (ft)
@@ -227,6 +302,11 @@ static __inline__ dw2_qword dw2_prot3w(dw2_qword q)
 static __inline__ void dw2_vu_ftoi(int mask, int fd, int fs, int bits)
 {
     int v[4], lane;
+    for (lane = 0; lane < 4; lane++)
+        if (mask & (8 >> lane)) {
+            DW2_TR_RF(fs, lane);
+            DW2_TR_WF(fd, lane);
+        }
     for (lane = 0; lane < 4; lane++) {
         double x = dw2_vu_in(dw2_vf_get(fs, lane)) * (double)(1 << bits);
         v[lane] = x >= 2147483647.0 ? 2147483647 : x <= -2147483648.0 ? (int)0x80000000u : (int)x;
@@ -243,6 +323,11 @@ static __inline__ void dw2_vu_itof(int mask, int fd, int fs, int bits)
     float v[4];
     int lane;
     for (lane = 0; lane < 4; lane++)
+        if (mask & (8 >> lane)) {
+            DW2_TR_RF(fs, lane);
+            DW2_TR_WF(fd, lane);
+        }
+    for (lane = 0; lane < 4; lane++)
         v[lane] = dw2_vu_out((double)(fs ? dw2_vu0.vf[fs].i[lane] : (lane == 3 ? 0x3f800000 : 0)) / (double)(1 << bits));
     if (fd)
         for (lane = 0; lane < 4; lane++)
@@ -256,6 +341,7 @@ static __inline__ void dw2_vu_clipw(int fs, int ft)
     double w = dw2_vu_in(dw2_vf_get(ft, 3));
     double x = dw2_vu_in(dw2_vf_get(fs, 0)), y = dw2_vu_in(dw2_vf_get(fs, 1)), z = dw2_vu_in(dw2_vf_get(fs, 2));
     unsigned int f = 0;
+    DW2_TR_RF(fs, 0); DW2_TR_RF(fs, 1); DW2_TR_RF(fs, 2); DW2_TR_RF(ft, 3); DW2_TR_WVI(18);
     if (w < 0)
         w = -w;
     if (x > w) f |= 1;
@@ -271,7 +357,9 @@ static __inline__ void dw2_vu_clipw(int fs, int ft)
 static __inline__ void dw2_vu_div(int fs, int fsf, int ft, int ftf)
 {
     double t = dw2_vu_in(dw2_vf_get(ft, ftf)), s = dw2_vu_in(dw2_vf_get(fs, fsf));
-    float q = t == 0.0 ? dw2_bitsf(((dw2_fbits((float)s) ^ dw2_fbits((float)t)) & 0x80000000u) | 0x7f7fffffu)
+    float q;
+    DW2_TR_RF(fs, fsf); DW2_TR_RF(ft, ftf); DW2_TR_WVI(22); DW2_TR_WVI(16);
+    q = t == 0.0 ? dw2_bitsf(((dw2_fbits((float)s) ^ dw2_fbits((float)t)) & 0x80000000u) | 0x7f7fffffu)
                        : dw2_vu_out(s / t);
     dw2_vu0.vi[22] = dw2_fbits(q);
     /* status: I (0/0) 0x10 and D (x/0) 0x20 with their sticky bits; only the divide unit changes them */
@@ -280,6 +368,7 @@ static __inline__ void dw2_vu_div(int fs, int fsf, int ft, int ftf)
 static __inline__ void dw2_vu_sqrt(int ft, int ftf)
 {
     double t = dw2_vu_in(dw2_vf_get(ft, ftf));
+    DW2_TR_RF(ft, ftf); DW2_TR_WVI(22); DW2_TR_WVI(16);
     dw2_vu0.vi[22] = dw2_fbits(dw2_vu_out(__builtin_sqrt(t < 0 ? -t : t)));
     dw2_vu0.vi[16] = (dw2_vu0.vi[16] & ~0x30u) | (t < 0 ? 0x410u : 0u);
 }
@@ -288,6 +377,7 @@ static __inline__ void dw2_vu_rsqrt(int fs, int fsf, int ft, int ftf)
     double t = dw2_vu_in(dw2_vf_get(ft, ftf)), s = dw2_vu_in(dw2_vf_get(fs, fsf)), r;
     unsigned int sign = (dw2_fbits(dw2_vf_get(fs, fsf)) ^ dw2_fbits(dw2_vf_get(ft, ftf))) & 0x80000000u;
     unsigned int st = t < 0 ? 0x410u : 0u;
+    DW2_TR_RF(fs, fsf); DW2_TR_RF(ft, ftf); DW2_TR_WVI(22); DW2_TR_WVI(16);
     if (t < 0)
         t = -t;
     r = __builtin_sqrt(t);
@@ -301,14 +391,15 @@ static __inline__ void dw2_vu_rsqrt(int fs, int fsf, int ft, int ftf)
 }
 
 /* VU0 integer unit and data memory. */
-static __inline__ unsigned int dw2_vi_get(int r) { return r ? dw2_vu0.vi[r] : 0; }
+static __inline__ unsigned int dw2_vi_get(int r) { DW2_TR_RVI(r); return r ? dw2_vu0.vi[r] : 0; }
 static __inline__ void dw2_vi_set(int r, unsigned int v)
 {
     if (r == 0)
         return;
+    DW2_TR_WVI(r);
     dw2_vu0.vi[r] = r < 16 ? (v & 0xffffu) : v;
 }
-static __inline__ void dw2_vu_mtir(int it, int fs, int fsf) { dw2_vi_set(it, dw2_fbits(dw2_vf_get(fs, fsf)) & 0xffffu); }
+static __inline__ void dw2_vu_mtir(int it, int fs, int fsf) { DW2_TR_RF(fs, fsf); dw2_vi_set(it, dw2_fbits(dw2_vf_get(fs, fsf)) & 0xffffu); }
 /* A word of VU0's data address space: 4 KB of memory at byte addresses 0-0xfff, and VU1's registers at
    0x4000-0x43ff (VF00-VF31, then VI00-VI31, a quadword each: port/src/vu.c). The game turns fog off for the model
    program by storing (0, 0, 255, 0) to quadword 1054, VU1's VF30. */
@@ -326,6 +417,8 @@ static __inline__ void dw2_vu_sqi(int mask, int fs, int it)
     for (lane = 0; lane < 4; lane++)
         if (mask & (8 >> lane)) {
             float f = dw2_vf_get(fs, lane);
+            DW2_TR_RF(fs, lane);
+            DW2_TR_W(DW2_TR_MEM);
             __builtin_memcpy(dw2_vu0_mem_word(dw2_vi_get(it), lane), &f, 4);
         }
     dw2_vi_set(it, dw2_vi_get(it) + 1);
@@ -334,16 +427,32 @@ static __inline__ void dw2_vu_lqi(int mask, int ft, int is)
 {
     int lane;
     for (lane = 0; lane < 4; lane++)
+        if ((mask & (8 >> lane)) && ft) {
+            DW2_TR_R(DW2_TR_MEM);
+            DW2_TR_WF(ft, lane);
+        }
+    for (lane = 0; lane < 4; lane++)
         if ((mask & (8 >> lane)) && ft)
             __builtin_memcpy(&dw2_vu0.vf[ft].f[lane], dw2_vu0_mem_word(dw2_vi_get(is), lane), 4);
     dw2_vi_set(is, dw2_vi_get(is) + 1);
 }
 
 /* COP2 moves between EE GPRs and VU0. */
-static __inline__ void dw2_qmtc2(int fd, const dw2_qword *q) { if (fd) dw2_vu0.vf[fd] = *q; }
+static __inline__ void dw2_qmtc2(int fd, const dw2_qword *q)
+{
+    int l;
+    for (l = 0; l < 4; l++)
+        DW2_TR_WF(fd, l);
+    if (fd)
+        dw2_vu0.vf[fd] = *q;
+}
 static __inline__ dw2_qword dw2_qmfc2(int fs)
 {
     dw2_qword q = dw2_vu0.vf[fs];
+    DW2_TR_RF(fs, 0);
+    DW2_TR_SOFT(1);
+    DW2_TR_RF(fs, 1); DW2_TR_RF(fs, 2); DW2_TR_RF(fs, 3);
+    DW2_TR_SOFT(0);
     if (fs == 0) {
         q.f[0] = q.f[1] = q.f[2] = 0.0f;
         q.f[3] = 1.0f;
