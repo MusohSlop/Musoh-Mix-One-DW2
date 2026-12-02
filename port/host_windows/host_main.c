@@ -20,6 +20,7 @@
 #include <stdarg.h>
 
 u32 img_lo = 0xffffffffu, img_hi, img_text_lo = 0xffffffffu, img_text_hi;
+u32 img_bias;                       /* where a relocatable image (ET_DYN) lies, less its link addresses */
 char host_dir[MAX_PATH];
 extern IMAGE_DOS_HEADER __ImageBase;
 HMODULE host_module = (HMODULE)&__ImageBase;
@@ -358,10 +359,24 @@ static void load_elf(void)
         snprintf(elf_name, sizeof elf_name, "dw2.elf");
     }
     eh = (const Elf32_Ehdr *)elf;
-    if (memcmp(eh->ident, "\177ELF", 4) || eh->ident[4] != 1 || eh->machine != 3 || eh->type != 2)
+    if (memcmp(eh->ident, "\177ELF", 4) || eh->ident[4] != 1 || eh->machine != 3 || (eh->type != 2 && eh->type != 3))
         host_fatal("%s is not a 32-bit x86 ELF executable", path);
     ph = (const Elf32_Phdr *)(elf + eh->phoff);
-    {   /* the segments outside the PS2 range (the code, tools/pc_port/pc_link.py CODE_BASE): one region */
+    if (eh->type == 3) {   /* relocatable (PIE, native plan Step 9.6): all of it wherever Windows has room */
+        u32 lo = 0xffffffffu, hi = 0;
+        u8 *base;
+        for (i = 0; i < eh->phnum; i++)
+            if (ph[i].type == 1) {
+                if (ph[i].vaddr < lo) lo = ph[i].vaddr;
+                if (ph[i].vaddr + ph[i].memsz > hi) hi = ph[i].vaddr + ph[i].memsz;
+            }
+        lo &= ~0xfffu;
+        hi = (hi + 0xfffu) & ~0xfffu;
+        base = (u8 *)VirtualAlloc(0, hi - lo, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+        if (!base)
+            host_fatal("dw2.elf: no room for the image (%u KB, error %lu)", (hi - lo) / 1024, GetLastError());
+        img_bias = (u32)base - lo;
+    } else {   /* the segments outside the PS2 range (the code, tools/pc_port/pc_link.py CODE_BASE): one region */
         u32 lo = 0xffffffffu, hi = 0;
         for (i = 0; i < eh->phnum; i++)
             if (ph[i].type == 1 && ph[i].vaddr >= 0x02000000u) {
@@ -376,18 +391,19 @@ static void load_elf(void)
     for (i = 0; i < eh->phnum; i++) {
         if (ph[i].type == 1) {           /* PT_LOAD */
             u32 lo = ph[i].vaddr & ~0xfffu, hi = (ph[i].vaddr + ph[i].memsz + 0xfffu) & ~0xfffu;
-            if (lo < 0x02000000u && (lo < 0x00100000u || hi > 0x01f58000u))   /* ps2mem.h DW2_HEAP_TOP */
+            if (!img_bias && lo < 0x02000000u && (lo < 0x00100000u || hi > 0x01f58000u))   /* ps2mem.h DW2_HEAP_TOP */
                 host_fatal("dw2.elf: a segment overlaps the PS2 RAM layout's fixed parts (%08x)", ph[i].vaddr);
-            memcpy((void *)ph[i].vaddr, elf + ph[i].offset, ph[i].filesz);
-            memset((u8 *)ph[i].vaddr + ph[i].filesz, 0, ph[i].memsz - ph[i].filesz);
-            if (ph[i].vaddr < img_lo) img_lo = ph[i].vaddr;
-            if (ph[i].vaddr + ph[i].memsz > img_hi) img_hi = ph[i].vaddr + ph[i].memsz;
+            u32 at = ph[i].vaddr + img_bias;
+            memcpy((void *)at, elf + ph[i].offset, ph[i].filesz);
+            memset((u8 *)at + ph[i].filesz, 0, ph[i].memsz - ph[i].filesz);
+            if (at < img_lo) img_lo = at;
+            if (at + ph[i].memsz > img_hi) img_hi = at + ph[i].memsz;
             if (ph[i].flags & 1) {        /* PF_X */
-                if (ph[i].vaddr < img_text_lo) img_text_lo = ph[i].vaddr;
-                if (ph[i].vaddr + ph[i].memsz > img_text_hi) img_text_hi = ph[i].vaddr + ph[i].memsz;
+                if (at < img_text_lo) img_text_lo = at;
+                if (at + ph[i].memsz > img_text_hi) img_text_hi = at + ph[i].memsz;
             }
         } else if (ph[i].type == 2) {    /* PT_DYNAMIC */
-            dyn = (const Elf32_Dyn *)ph[i].vaddr;
+            dyn = (const Elf32_Dyn *)(ph[i].vaddr + img_bias);
         } else if (ph[i].type == 7) {
             host_fatal("dw2.elf uses ELF thread-local storage, which this host does not provide");
         }
@@ -400,6 +416,10 @@ static void load_elf(void)
             nsyms = sh[i].size / sizeof(Elf32_Sym);
             strtab = (const char *)(elf + sh[sh[i].link].offset);
         }
+    if (symtab && img_bias)              /* the symbols where the image lies (the file's copy is ours to change) */
+        for (i = 0; i < nsyms; i++)
+            if (symtab[i].shndx && symtab[i].shndx < 0xff00u)
+                ((Elf32_Sym *)symtab)[i].value += img_bias;
     if (symtab) {
         by_addr = (u32 *)VirtualAlloc(0, nsyms * 4 + 4, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
         for (i = 0; i < nsyms; i++) {
@@ -413,17 +433,17 @@ static void load_elf(void)
         host_fatal("dw2.elf has no dynamic section");
     for (; dyn->tag; dyn++) {
         switch (dyn->tag) {
-        case 5: dynstr = (const char *)dyn->val; break;
-        case 6: dynsym = (const Elf32_Sym *)dyn->val; break;
-        case 23: jmprel = dyn->val; break;
+        case 5: dynstr = (const char *)(dyn->val + img_bias); break;
+        case 6: dynsym = (const Elf32_Sym *)(dyn->val + img_bias); break;
+        case 23: jmprel = dyn->val + img_bias; break;
         case 2: pltrelsz = dyn->val; break;
-        case 17: reltab = dyn->val; break;
+        case 17: reltab = dyn->val + img_bias; break;
         case 18: relsz = dyn->val; break;
-        case 12: dt_init = dyn->val; break;
-        case 13: dt_fini = dyn->val; break;
-        case 25: dt_init_array = dyn->val; break;
+        case 12: dt_init = dyn->val + img_bias; break;
+        case 13: dt_fini = dyn->val + img_bias; break;
+        case 25: dt_init_array = dyn->val + img_bias; break;
         case 27: dt_init_arraysz = dyn->val; break;
-        case 26: dt_fini_array = dyn->val; break;
+        case 26: dt_fini_array = dyn->val + img_bias; break;
         case 28: dt_fini_arraysz = dyn->val; break;
         }
     }
@@ -434,20 +454,21 @@ static void load_elf(void)
             u32 type = rel[i].info & 0xff, s = rel[i].info >> 8;
             const Elf32_Sym *sym = &dynsym[s];
             const char *name = dynstr + sym->name;
-            u32 *at = (u32 *)rel[i].offset;
+            u32 *at = (u32 *)(rel[i].offset + img_bias);
             void *def;
             if (type == 8) {             /* R_386_RELATIVE */
-                continue;                /* a fixed-address executable: already final */
+                *at += img_bias;         /* (0 for a fixed-address executable: already final) */
+                continue;
             }
             if (type == 5) {             /* R_386_COPY: library data the image keeps a copy of */
                 memset(at, 0, sym->size);   /* only C++ type information nothing in the game compares */
                 continue;
             }
-            if (type != 6 && type != 7 && type != 1)
+            if (type != 6 && type != 7 && type != 1 && type != 2)
                 host_fatal("dw2.elf: relocation type %u (%s) is not supported", type, name);
             def = lx_resolve(name);
             if (!def && sym->shndx)      /* the image's own definition (a weak import it also defines) */
-                def = (void *)sym->value;
+                def = (void *)(sym->value + img_bias);
             if (!def && !strcmp(name, "__gmon_start__"))
                 def = 0;
             else if (!def) {
@@ -461,6 +482,8 @@ static void load_elf(void)
             }
             if (type == 1)
                 *at += (u32)def;
+            else if (type == 2)          /* R_386_PC32: a call from code built without -fpie (DT_TEXTREL) */
+                *at += (u32)def - (u32)at;
             else
                 *at = (u32)def;
         }
