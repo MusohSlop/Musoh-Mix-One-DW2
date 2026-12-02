@@ -38,21 +38,44 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 final audit passes (AGENTS.md, last section). Main does Steps 5 and 6 and integrates three lanes
 (docs/pc_port/native/lanes/): **native-vu0** (Step 7.2), **native-layouts** (the packet builders' structures, for
 Step 6) and **native-tests** (pad scripts and the standing tests on five releases, then Step 8 and Step 10.3), each
-in `..\worktrees\<lane>` on its own branch. The Linux build guest is shared under `flock /tmp/dw2-vm.lock`.
+in `..\worktrees\<lane>` on its own branch. The Linux build guest is shared; only real-time runs take its lock
+(`flock /tmp/dw2-vm.lock`), see the lanes README.
+
+Lanes (2026-12-01, night): **native-layouts done and merged** (docs/pc_port/native/layouts/). **native-vu0 done,
+not merged yet**: 22 primitives switched to C (`port/include/ee_macros_native.h`), equality test 12.4 million
+cases equal, five-region proof on its two game units; its digest comparison was spoiled by lockstep holes (fixed on
+main since: below) and must be repeated by main before merging. **native-tests running**: EU and FR pad scripts
+reach a battle; the ABI report (10.3) is empty for EU on its branch.
 
 Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), the sound memory
 images and the IOP heap (Step 8, part), the timers (Step 9.1), the float trap (Step 10.1). Native by default; the
 software renderer and GDI fallback are gone.
 
+Uncommitted on main at this writing (being tested together, US lockstep A/B against main): the stage env hook
+(`init_env_packet` → `dw2_native_env`, Step 6), `dw2_dma_settle` (a frame's transfer ends before the game goes on),
+`dw2_render_gif_now` for `sceGsExecLoadImage` (the JP crash), host textures in shared memory blocks (`NTEX` 16384,
+`img_create_tex` in vk.c), the deferred-free list outside the heap, 2D/GS checks for impossible buffer formats.
+Set aside in the scratchpad (`main/native_model.c.unitcopy`): copying a model's unit packet when its job is made.
+
 Next three items for main:
-1. The DMA stall: a VIF1 transfer that does not end (seen once in a US and once in a German soak, the DMA thread
-   inside channel 1 with the GS idle). `dw2_dma_wait` now reports where the DMA thread is every 6 s instead of
-   giving up; find the cause, then commit (the wait change is uncommitted until then).
-2. Step 6 groundwork: the natives' register inputs from their set-ups instead of VU registers (`InitDrawVU1`'s
-   camera, `init_env_packet`'s MulMatrix matrices, `set_stage_draw_env`'s fog, the I register), so a native runs
-   from game data alone.
-3. Step 5: the texture uploads (`LoadImageEnv`, the heap packets' image transfers) into an address-keyed store
-   that the renderer reads, then the screen effects one by one.
+1. Finish the A/B of the uncommitted set above (lockstep must first repeat itself: a run against a second run of
+   the same build), commit, tell native-tests the JP fix is in, then test the unit copy the same way.
+2. Merge native-vu0 after its digest A/B on main's now-repeatable lockstep; then give `native_vu0.c` pure entry
+   points (`dw2_vu0_sin(x)`, ..., the constant table as an argument) so the lane's remaining primitives can switch.
+3. Step 6 by families: the stage's other set-ups (`Stage_Giftag_trans` packets, `set_stage_draw_env`) through the
+   same hook as the env; then the natives' inputs as named state instead of VU memory and registers.
+
+* **Found, 2026-12-01: the crashes with "more than 4096 textures".** Two causes. (1) Japanese text: `PutKanji` keeps
+  `sceGsExecLoadImage`'s set-up on its stack, and the 2D path read it by reference when the stream played it (the
+  caller had returned): garbage formats and coordinates. Now read at the call (`dw2_render_gif_now`), as the
+  library sends it before returning. (2) Late reads: the DMA thread can play a frame after the game started writing
+  the buffers it references again (unit slots, text, effects): on the PS2 a transfer always ended early in the next
+  frame. `dw2_dma_settle` lets the frame just sent end before the game goes on (at most a second, logged). Also
+  the host's texture table was 4096 with one memory allocation each (a driver limit); textures now share blocks.
+* **Found, 2026-12-01: lockstep was not repeatable.** Runs of one build differed at loading screens, because the
+  1-second fallback gave blanks while the game waited on something else: `sceGsSyncV` (a wait for a blank it did
+  not declare), DMA waits and the GS drain of `sceGsSyncPath`. All three now hold or count correctly; the fallback
+  logs where the game thread is (`addr2line` on the running program).
 
 * **Decided (agent), 2026-12-01: the shape of Step 6.** The frame becomes a list of renderer commands recorded on
   the game thread in the order the packet would have had (the 2D recorder of Step 4 generalised), and a render
