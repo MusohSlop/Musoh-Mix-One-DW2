@@ -1,6 +1,9 @@
 /* CBaseScene::Create(short, short) (0x2c78c0). From legacy slot_D535; wave6/big2: effect array first[10][20]
  * (outer loop count 9 in the original), native / for the two RotateY/RotateX angles (wave6/big2b: 990721-divnop cc1plus). */
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 #if DW2_REGION >= DW2_REGION_US
 #define CEFFECT2D_SIZE 0x510 /* SLUS_200.79: new CEffect2D is 1296 bytes (m_aDefocus has 17 rows) */
 #else
@@ -36,6 +39,10 @@ extern "C" int Create__10CBaseSceness(Scene*self,short width,short height){
  _13CSceneManager$m_pLightManager=new CLightManager;if(!_13CSceneManager$m_pLightManager)return 0;
  _13CSceneManager$m_pCamera=new CCamera;if(!_13CSceneManager$m_pCamera)return 0;
  _13CSceneManager$m_pSpriteManager=new SpriteManager;if(!_13CSceneManager$m_pSpriteManager)return 0;
- _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)sceDmaGetChan(1);*channel|=0x40;FlushCache(0);sceDmaSend(channel,ParticleVu1);sceGsSyncPath(0,0);
+ _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)sceDmaGetChan(1);*channel|=0x40;FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(!dw2_scene_on())   /* PC: the scenes drawn natively run ParticleVu1 themselves (port/src/native_stage.c): nothing to upload */
+#endif
+ sceDmaSend(channel,ParticleVu1);sceGsSyncPath(0,0);
  _10CBaseScene$m_pEffect3D=new CEffect3D;_10CBaseScene$m_pEffect2D=new CEffect2D;_10CBaseScene$m_pLocus=new CLocus;return 1;
 }

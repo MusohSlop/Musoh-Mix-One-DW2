@@ -29,6 +29,27 @@ static inline SMatrixSet *MatrixSetAt(SMatrixSet *buffer, unsigned index)
 unsigned int *CBaseModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                                      int count, CTextureManager *)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on()) {
+        /* PC: the fog word (qw 19), each batch's state and the batch as scene jobs (include/177_ModelObj.h) */
+        if (model->useFog)
+            p = dw2_scene_word(p, VU_FOG, fog);
+        unsigned int key = 0xffffffff;
+        int repeats = 0;
+        for (SPrimData *last = prim + count; prim != last; prim++) {
+            if (prim->state.key != key) { repeats = 0; key = prim->state.key; } else ++repeats;
+            if (repeats < 2) {
+                SMatrixSet *set = MatrixSetAt(matrices[current], prim->state.fields.node);
+                if ((prim->state.fields.flags >> 1) & 1)
+                    p = PcBatchState(p, 1, set, 8, (char *)this + sizeof(CBaseObj) + current * sizeof(currentWorld[0]));
+                else
+                    p = PcBatchState(p, 0, &set->world, 4, 0);
+            }
+            p = dw2_scene_batch(p, prim->packet, prim->qwc);
+        }
+        return p;
+    }
+#endif
     if (model->useFog) {
         p[0] = DMA_CNT | 1;
         p[1] = 0;

@@ -1,4 +1,7 @@
 #include "166_CoreShader.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 
 /* CVector with its inline assignment (sceVu0CopyVector), as the light loop uses it. */
 struct SColor : CVector {
@@ -105,6 +108,10 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
     }
     u32 size = prim->size;
     u32 *chunk = prim->data;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on())
+        return dw2_scene_batch(p, chunk, size);     /* PC: the batch as a scene job */
+#endif
     p[2] = 0;
     p[3] = 0;
     p[0] = size | 0x40000000;

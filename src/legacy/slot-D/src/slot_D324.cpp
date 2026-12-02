@@ -9,11 +9,30 @@ extern "C" void Unit__7CMatrix(Matrix312*),GetLocalToWorldMatrix__C9CClothObjR7C
 extern "C" U*AddChunk__15CTextureManagerPUiii(void*,U*,int,int);
 static inline U*Pair312(U*p,U x,U y){p[0]=x;p[1]=y;return p+2;}
 extern "C" void sceVu0MulMatrix(Matrix312*,Matrix312*,Matrix312*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+/* PC, the scenes drawn natively: the matrix (copied, as it was into the packet), the batch and this frame's
+   vertices as scene jobs (port/include/dw2_native.h) */
+static U*ShadowPC(Cloth312*s,U*p,Matrix312*shadow,Matrix312*m){
+ int index=0;
+ for(Prim312**it=s->prims.Begin();it!=s->prims.End();it++){
+  if(index<2){p=dw2_scene_mode(p,0);p=dw2_scene_matrix(p,274,s->world?shadow:m,4,1);}
+  Prim312*prim=*it;
+  p=dw2_scene_batch(p,prim->packet->data,prim->packet->qwc);
+  p=dw2_scene_batch(p,prim->buffer[prim->index],prim->qwc);
+  index++;
+ }
+ return p;
+}
+#endif
 extern "C" U*AddChunkShadowPacket__9CClothObjPUiPA3_f(Cloth312*s,U*p,Matrix312*shadow){
  if(!s->visible||!s->shadow)return p;
  if(s->actor&&!s->actor->visible)return p;
  Matrix312 m;Unit__7CMatrix(&m);int index=0;
  if(!s->world){GetLocalToWorldMatrix__C9CClothObjR7CMatrix(s,&m);sceVu0MulMatrix(&m,shadow,&m);}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(dw2_scene_on())return ShadowPC(s,p,shadow,&m);
+#endif
  for(Prim312**it=s->prims.Begin();it!=s->prims.End();it++){
   if(index<2){
    p=Pair312(p,0x10000000,0);bool world=s->world;*p++=0x60018111;*p++=0;

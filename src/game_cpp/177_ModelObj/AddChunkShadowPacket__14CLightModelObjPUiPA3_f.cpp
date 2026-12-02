@@ -21,6 +21,42 @@ static inline const SMatrixSet *MatrixSetAtOffset(const SMatrixSet *buffer, unsi
 
 unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*projection)[4])
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on()) {
+        /* PC: each batch's state (the projected matrices copied, as they were computed into the packet) and the batch
+           as scene jobs (include/177_ModelObj.h) */
+        SPrimData *prim = model->prims + model->header->color_offset;
+        SPrimData *last = prim + model->GetPrimCount();
+        CEnvelopePrim *env = envPrimTable;
+        unsigned int key = 0xffffffff;
+        int repeats = 0;
+        float output[4][4] __attribute__((aligned(16)));
+        for (; prim != last; prim++) {
+            if (prim->state.key != key) { repeats = 0; key = prim->state.key; } else ++repeats;
+            const SMatrixSet *set = MatrixSetAtOffset(matrices[current], prim->state.fields.node * sizeof(SMatrixSet));
+            if (repeats < 2) {
+                if (prim->state.fields.flags == 2) {
+                    const CMatrix *world = reinterpret_cast<const CMatrix *>(
+                        current * sizeof(currentWorld[0]) + reinterpret_cast<unsigned int>(this) + sizeof(CBaseObj));
+                    sceVu0MulMatrix(output, projection, world->m);
+                    p = dw2_scene_mode(p, 1);
+                    p = dw2_scene_matrix(p, 274, &set->local, 8, 0);
+                    p = dw2_scene_matrix(p, 282, output, 4, 1);
+                } else {
+                    sceVu0MulMatrix(output, projection, set->world.m);
+                    p = dw2_scene_mode(p, 0);
+                    p = dw2_scene_matrix(p, 274, output, 4, 1);
+                }
+            }
+            p = dw2_scene_batch(p, prim->packet, prim->qwc);
+            if (prim->state.fields.flags == 8) {
+                p = dw2_scene_batch(p, env->packets[current], env->qwc);
+                env++;
+            }
+        }
+        return p;
+    }
+#endif
     SPrimData *end;
     int repeats=0;
     unsigned int key=0xffffffff;

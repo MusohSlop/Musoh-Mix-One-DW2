@@ -1,5 +1,8 @@
 #pragma interface
 typedef unsigned int u32;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"  /* PC: the scenes' engines as scene jobs */
+#endif
 class CTextureManager;
 class CBaseObj{public:char prefix[92];virtual~CBaseObj();virtual void Update();virtual u32*AddChunkNormalPacket(u32*,CTextureManager*);virtual u32*AddChunkAlphaPacket(u32*,CTextureManager*);};
 class CLightManager{public:char prefix[160];int mode;};
@@ -10,9 +13,15 @@ class CSceneManager{public:static CLightManager*m_pLightManager;static CSpriteMa
 static inline void AddCall(u32*&packet,u32*engine){packet[0]=0x50000000;packet[1]=(u32)engine;packet+=2;}
 u32*CSceneManager::RenderScene(u32*packet){
  packet=RenderSceneSetup(packet);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(dw2_scene_on())packet=dw2_scene_engine(packet,!m_pLightManager->mode?DW2_PARALLEL_ENGINE:DW2_POINT_ENGINE,1);else{
+#endif
  if(!m_pLightManager->mode)AddCall(packet,ParallelEngine);else AddCall(packet,PointEngine);
  *packet++=0;*packet++=0;
  packet[0]=0x10000000;packet[1]=0;packet+=2;*packet++=0x14000000;*packet++=0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ }
+#endif
  packet=m_pSpriteManager->RenderBack(packet,m_pTexManager);
  for(int i=0;i<m_objArray.Count();i++)packet=m_objArray[i]->AddChunkNormalPacket(packet,m_pTexManager);
  for(int i=0;i<m_objArray.Count();i++)packet=m_objArray[i]->AddChunkAlphaPacket(packet,m_pTexManager);

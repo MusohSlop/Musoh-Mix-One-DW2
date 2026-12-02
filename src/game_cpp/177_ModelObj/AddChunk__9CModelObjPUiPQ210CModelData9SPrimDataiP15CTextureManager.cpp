@@ -17,6 +17,43 @@ static inline SMatrixSet *MatrixSetAt(SMatrixSet *buffer, unsigned index)
 unsigned int *CModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                                       int count, CTextureManager *textures)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (dw2_scene_on()) {
+        /* PC: the fog word (qw 19), each batch's state and the batch as scene jobs (include/177_ModelObj.h) */
+        if (model->useFog)
+            p = dw2_scene_word(p, 0x13, fog);
+        int texture = -1, repeats = 0;
+        unsigned int key = 0xffffffff;
+        for (int remaining = count; remaining != 0; remaining--, prim++) {
+            if (prim->texture != texture) {
+                texture = prim->texture;
+                p = textures->AddChunk(p, texture, 0);
+            }
+            if (prim->state.key != key) { key = prim->state.key; repeats = 0; } else repeats++;
+            SMatrixSet *set = MatrixSetAt(matrices[current], prim->state.fields.node);
+            switch (prim->state.fields.flags) {
+            case 2:
+                if (repeats < 2)
+                    p = PcBatchState(p, 1, set, 8, (char *)this + sizeof(CBaseObj) + current * sizeof(currentWorld[0]));
+                p = dw2_scene_batch(p, prim->packet, prim->qwc);
+                break;
+            case 8:
+                if (repeats < 2)
+                    p = PcBatchState(p, 0, &set->world, 4, 0);
+                p = dw2_scene_batch(p, prim->packet, prim->qwc);
+                p = dw2_scene_batch(p, envelope->packets[current], envelope->qwc);
+                envelope++;
+                break;
+            default:
+                if (repeats < 2)
+                    p = PcBatchState(p, 0, &set->world, 4, 0);
+                p = dw2_scene_batch(p, prim->packet, prim->qwc);
+                break;
+            }
+        }
+        return p;
+    }
+#endif
     if (model->useFog) {
         p[0]=0x10000001;p[1]=0;p+=2;
         *p++=0x11000000;*p++=0x60010013;

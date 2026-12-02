@@ -18,15 +18,19 @@
    Native plan, Step 6: the set-ups (set_stage_draw_env's draw environment, init_env_packet's matrices and program,
    InitDrawVU1's camera, the GS register writes of Stage_Giftag_trans) reach the natives the same way, as jobs named
    by a MARK, and leave what the drawing programs read in named state here (`denv`, `st` below), not in VU1's
-   registers and memory: the stage's and the models' drawing never touches the vector unit or the VIF. The vector
-   unit's registers are met only at the edge with the families that still use them (`bridge` below).
+   registers and memory: the stage's and the models' drawing never touches the vector unit or the VIF. So do the
+   arrows, the battle particles and the attract opening's C++ scenes (their engines and ParticleVu1, below): no
+   program here reads or writes the vector unit's registers or memory.
 
    DW2_NATIVE=stage turns it on (this and the briefing map below). */
 typedef unsigned int u32;
 typedef unsigned short u16;
+typedef unsigned char u8;
 typedef float v4 __attribute__((vector_size(16), may_alias));
 typedef int v4i __attribute__((vector_size(16), may_alias));
 typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
+
+#include "dw2_native.h"
 
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
@@ -34,13 +38,6 @@ void dw2_log(const char *a, const char *b);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 int dw2_native_on(const char *family);
-/* (the vector unit, used here only by the C++ scenes' engines and at the edge with them: `bridge`) */
-void dw2_vu1_vf_get(int r, unsigned int out[4]);
-unsigned int dw2_vu1_i(void);
-unsigned int dw2_vu1_clip(void);
-void dw2_vu1_clip_set(unsigned int c);
-void dw2_vu1_mem_get(unsigned int qw, unsigned int n, unsigned int *out);
-void dw2_vu1_mem_set(unsigned int qw, unsigned int n, const unsigned int *in);
 
 /* ---------------------------------------------------------------- the vector unit's arithmetic */
 
@@ -359,8 +356,9 @@ int dw2_native_initdraw(void *pk, int entry, const void *ws, const void *nl, con
 
    What the set-up programs leave for the drawing programs. `denv` is set_stage_draw_env's upload (VU qw 98-107 on the
    PS2). `st` holds what Stage_initialize_code, MulMatrix and INITIALIZE put in VU1's registers, by name, laid out in
-   the registers' order so that the edge with the families still on the vector unit (`bridge`) can hand them over
-   register by register. On the vector unit INITIALIZE loads the camera over MulMatrix's products (vf04-15) and its
+   the registers' order: the arrows and the battle particles read and leave registers there as the programs did
+   on the vector unit (DRAW_ARROW reads the camera INITIALIZE left; the models' fog reads vf30, which the arrows and
+   particles overwrite). On the vector unit INITIALIZE loads the camera over MulMatrix's products (vf04-15) and its
    depth range into vf01.w: here too, into the same fields. */
 static struct {
     v4 fog;          /* .z .w the fog base and scale (Fog_inf[4], [5]) */
@@ -391,7 +389,6 @@ static int st_prog;                    /* the stage program init_env_packet's se
 static int st_wait;                    /* its MSCNT to START not come yet */
 static unsigned char st_lanes[32];     /* the lanes (8 x, 4 y, 2 z, 1 w) of each register set here */
 static int st_own_I, st_own_clip;
-static int stage_code = 1;             /* VU1's program memory holds the stage's and MPG_Start's code (InitVU) */
 
 static void st_set(int r, v4 x, int mask)
 {
@@ -399,50 +396,25 @@ static void st_set(int r, v4 x, int mask)
     st_lanes[r] |= (unsigned char)mask;
 }
 
-/* ---- the edge with the vector unit's registers
-
-   The other families' programs (the arrows, the particles, the C++ scenes' engines, below in this file) and the
-   vector unit itself, wherever something still runs on it, keep their registers in vu.c. When one of their programs
-   starts, what was set here goes there first and is let go, since that program may change any register
-   (bridge_out). A stage or model program that reads a register no set-up here has set since then takes it from
-   there (bridge_in): counted and logged, it means a dependence between families the named state does not hold. */
-void dw2_vu1_vf_set(int r, const unsigned int in[4]);
-void dw2_vu1_vi_set(int r, unsigned int val);
-static u32 bridge_reads;
-
-static void bridge_out(void)
+/* register r, I and the clip flags as the stage's, models', arrows' and particles' programs read them. A lane no
+   set-up here has set is VU1's register as its register file holds it: no VU1 program runs any more (every family
+   is native), but the game's VU0 code reaches VU1's registers (VU0 addresses 0x4000-0x43ff, vu.c), and in the title
+   and the character select the models' fog reads vf30 lanes that only that left (5,373 reads in a US Free Mode
+   run; counted and logged). These reads, and dw2_vu1_vf_get/dw2_vu1_i/dw2_vu1_clip below, go when that state has a
+   name of its own on the VU0 side. */
+void dw2_vu1_vf_get(int r, unsigned int out[4]);
+unsigned int dw2_vu1_i(void);
+unsigned int dw2_vu1_clip(void);
+static u32 vu1_reads;
+static void vu1_note(const char *what, int r, const u32 *w)
 {
-    int r;
-    for (r = 1; r < 32; r++)
-        if (st_lanes[r]) {
-            u32 w[4];
-            v4 x;
-            dw2_vu1_vf_get(r, w);
-            __builtin_memcpy(&x, w, 16);
-            x = lanes(x, st.vf[r - 1], st_lanes[r]);
-            __builtin_memcpy(w, &x, 16);
-            dw2_vu1_vf_set(r, w);
-            st_lanes[r] = 0;
-        }
-    if (st_own_I)
-        dw2_vu1_vi_set(21, fbits(st_I));
-    if (st_own_clip)
-        dw2_vu1_clip_set(st_clip);
-    st_own_I = st_own_clip = 0;
-    st_prog = 0;                       /* (the vector unit's program counter has moved on) */
-    st_wait = 0;
-}
-
-static void bridge_note(const char *what, int r)
-{
-    if (++bridge_reads <= 10 || bridge_reads % 1000 == 0) {
-        char line[120];
-        snprintf(line, sizeof line, "%s %d as another program left it (%u such)", what, r, bridge_reads);
+    if (++vu1_reads <= 10 || vu1_reads % 1000 == 0) {
+        char line[160];
+        snprintf(line, sizeof line, "%s %d as VU1's register file holds it (%08x %08x %08x %08x; %u such)", what, r,
+                 w[0], w[1], w[2], w[3], vu1_reads);
         dw2_log("native stage: ", line);
     }
 }
-
-/* register r as the stage's and the models' programs read it */
 static v4 rd(int r)
 {
     if (st_lanes[r] != 15) {
@@ -450,7 +422,7 @@ static v4 rd(int r)
         v4 x;
         dw2_vu1_vf_get(r, w);
         __builtin_memcpy(&x, w, 16);
-        bridge_note("register vf", r);
+        vu1_note("register vf", r, w);
         return lanes(x, st.vf[r - 1], st_lanes[r]);
     }
     return st.vf[r - 1];
@@ -458,8 +430,9 @@ static v4 rd(int r)
 static float rd_I(void)
 {
     if (!st_own_I) {
-        bridge_note("the I register", 21);
-        return bitsf(dw2_vu1_i());
+        u32 w[4] = { dw2_vu1_i(), 0, 0, 0 };
+        vu1_note("the I register", 21, w);
+        return bitsf(w[0]);
     }
     return st_I;
 }
@@ -566,11 +539,9 @@ static int env_program(u32 imm)
 
 static void env_mark(const u32 *t)
 {
-    static u32 odd, noload;
+    static u32 odd;
     const u32 *codes = t + 18 * 4;
     int k;
-    if (!stage_code)
-        never(&noload, "a stage set-up while VU1 holds a C++ scene's code", codes[0], frames);
     for (k = 0; k < 4; k++) {
         u32 c = codes[k] >> 24 & 0x7f;
         if (c == 0x14 || c == 0x15) {
@@ -1556,22 +1527,6 @@ static int shape4(void)
     return base <= 0x106;
 }
 
-static void load_regs(vregs *R, u32 clip)
-{
-    u32 r[4], k;
-    for (k = 1; k < 32; k++) {
-        dw2_vu1_vf_get((int)k, r);
-        __builtin_memcpy(&R->f[k], r, 16);
-    }
-    R->f[0] = vf0;
-    R->acc = vf0;
-    R->I = bitsf(dw2_vu1_i());
-    R->q = 0;
-    R->clip = clip;
-    for (k = 0; k < 16; k++)
-        R->vi[k] = 0;
-}
-
 /* Stage_base_code1 (FIRST): pre-lit (the vertex colour as it is, the alpha vf30.x), textured, fogged, with the
    clipper of SECOND. As second(). */
 static u32 first(u32 *out, u32 room, u32 *clipp)
@@ -1819,40 +1774,13 @@ static u32 run_stage(int prog, u32 *out, u32 room, u32 *clipp)
     return 0;
 }
 
-/* DW2_STAGECHECK=1 (the C++ scenes' engines below): a program computed here is run by the vector unit
-   too, its kicks compared word for word with the kicks computed here (port/src/gs.c calls dw2_stage_check at each
-   kick while one is checked). The stage's own batches and set-ups no longer reach the vector unit to compare. */
-unsigned int dw2_vu1_pc(void);
-int dw2_stage_checking;
-static u32 chk_n, chk_k, chk_block;
-static unsigned int chk_blocks, chk_bad;
+/* DW2_STAGECHECK (port/src/gs.c calls dw2_stage_check at each kick while dw2_stage_checking > 0) compared a program
+   computed here with the vector unit running it too. No program reaches the vector unit now: nothing to compare.
+   (gs.c's call and this stub can go.) */
+int dw2_stage_checking = -1;
 void dw2_stage_check(const unsigned char *mem, unsigned int addr, unsigned int size)
 {
-    u32 n, j;
-    if (!chk_n)
-        return;
-    if (chk_k >= chk_n) {
-        if (++chk_bad <= 30) {
-            char line[96];
-            snprintf(line, sizeof line, "block %08x: a kick more than the %u computed here", chk_block, chk_n);
-            dw2_log("stage check: ", line);
-        }
-        return;
-    }
-    n = kick_len[chk_k];
-    for (j = 0; j < n * 4; j++) {
-        u32 vu = *(const u32 *)(mem + ((addr * 16 + j * 4) & (size - 1))), mine = kick_at[chk_k][j];
-        if (vu != mine) {
-            if (++chk_bad <= 30) {
-                char line[200];
-                snprintf(line, sizeof line, "block %08x kick %u of %u (pc %04x): quadword %u of %u word %u: the vector unit %08x, here %08x",
-                         chk_block, chk_k, chk_n, dw2_vu1_pc(), j / 4, n, j % 4, vu, mine);
-                dw2_log("stage check: ", line);
-            }
-            break;
-        }
-    }
-    chk_k++;
+    (void)mem; (void)addr; (void)size;
 }
 
 static void buffers(void)
@@ -1887,8 +1815,8 @@ static void count(void)
 {
     if (++stats[0] == 1 || stats[0] % 50000 == 0) {
         char line[120];
-        snprintf(line, sizeof line, "%u batches and blocks drawn; registers from other programs %u; most jobs a frame %d",
-                 stats[0], bridge_reads, jobs_most);
+        snprintf(line, sizeof line, "%u batches and blocks drawn; registers from VU1's register file %u; most jobs a frame %d",
+                 stats[0], vu1_reads, jobs_most);
         dw2_log("native stage: ", line);
     }
 }
@@ -1947,9 +1875,6 @@ bad:
 /* set_stage_draw_env's draw environment, then its Stage_initialize_code */
 static void drawenv_mark(const u32 *q)
 {
-    static u32 noload;
-    if (!stage_code)
-        never(&noload, "a draw environment while VU1 holds a C++ scene's code", 0, frames);
     __builtin_memcpy(&denv.fog, q, 16);
     __builtin_memcpy(&denv.gif, q + 4, 16);
     __builtin_memcpy(denv.ws, q + 8, 64);
@@ -2015,76 +1940,24 @@ void dw2_native_cells_mark(unsigned int imm)
 
 /* ---------------------------------------------------------------- program starts the VIF still makes
 
-   vu.c hands every VU1 program start to dw2_native_setup. The stage's and the models' set-ups, the arrows and the battle
-   particles come as jobs now (none of them starts a program through the VIF: start_note counts what still does,
-   which is only the C++ scenes of the attract opening), but a builder can still start one through the VIF
-   (CEffect3D::AddChunkAlphaPacket's MSCAL 0x400, with no upload of its own: Stage_initialize while VU1 micro memory
-   holds the stage's code, ParticleVu1 in the opening): a stage set-up is done here from what the VIF left in VU memory
-   where it reads it, into the named state, with the vector unit's program counter left as the program leaves it.
-   Every other program (the engines below, or the vector unit itself) first gets the named state (bridge_out). */
+   vu.c hands every VU1 program start (MSCAL, MSCALF, MSCNT) to dw2_native_setup. Every family's set-ups and batches
+   come as jobs now: the stage's and the models' set-ups, the arrows, the battle particles and the attract opening's
+   C++ scenes (below). What still starts a program through the VIF is counted here by where it starts (Step 6's
+   census: start_note, the first three of each kind and every ten-thousandth logged) and left to the vector unit,
+   which is what the packet path (DW2_NATIVE without a family) needs. With every family native the count stays 0.
+   (vu.c's hook, this function and dw2_native_program_done can go with the VIF.) */
 
-unsigned int dw2_vu1_micro_gen(void);
-int dw2_vu1_micro_is(unsigned int addr, const void *code, unsigned int bytes);
-void dw2_vu1_acc_set(const unsigned int in[4]);
-void dw2_vu1_pc_set(unsigned int pc);
-unsigned int dw2_vu1_top(void);
-void dw2_vu1_kick(unsigned int qw);
-
-/* the stage's programs, as stage_mpg_send uploads them: VU address, which upload packet (Stage_initialize_code,
-   Stage_Giftag_trans, Stage_initialize_matrix, Stage_base_code, 1, 2, 3, 4), where its code starts in it,
-   instructions. stage_mpg_send says where the packets are (they come from the disc's VU sections). */
-static const struct { u32 vu, pk, off, n; } stage_code_at[9] = {
-    { 0x2000, 0, 0x18, 5 }, { 0x2040, 1, 0x18, 16 }, { 0x20e8, 2, 0x18, 39 }, { 0x1c00, 3, 0x18, 98 },
-    { 0x2240, 4, 0x18, 123 }, { 0x2800, 5, 0x18, 256 }, { 0x3000, 5, 0x820, 219 }, { 0x3800, 6, 0x18, 95 },
-    { 0x3b80, 7, 0x18, 86 } };
-static const unsigned char *volatile stage_pk[8];
-static volatile unsigned int stage_pk_gen;
+/* stage_mpg_send and InitVU (PC guard) said where the stage's and MPG_Start's code was, for set-ups the VIF
+   started; none is started by the VIF now, so nothing is kept (their callers can go) */
 void dw2_native_stage_code(const unsigned char *const *code)
 {
-    int k;
-    for (k = 0; k < 8; k++)
-        stage_pk[k] = code[k];
-    stage_pk_gen++;
-    stage_code = 1;                    /* (game thread: before the stream that follows) */
+    (void)code;
 }
-static int code_ok(u32 mask)
-{
-    static unsigned int gen, pk_gen;
-    static u32 ok;
-    u32 k;
-    if (gen != dw2_vu1_micro_gen() || pk_gen != stage_pk_gen) {
-        gen = dw2_vu1_micro_gen();
-        pk_gen = stage_pk_gen;
-        ok = 0;
-        for (k = 0; k < 9; k++)
-            if (stage_pk[stage_code_at[k].pk] &&
-                dw2_vu1_micro_is(stage_code_at[k].vu, stage_pk[stage_code_at[k].pk] + stage_code_at[k].off, stage_code_at[k].n * 8))
-                ok |= 1u << k;
-    }
-    return (ok & mask) == mask;
-}
-
-/* InitVU says where MPG_Start's upload packet is (its code from 0x38; the arrows check theirs against it) */
-static const char *volatile model_pk;
-static volatile unsigned int model_pk_gen;
 void dw2_native_model_code(const char *pk)
 {
-    model_pk = pk;
-    model_pk_gen++;
+    (void)pk;
 }
 
-static u32 vif_setups;                 /* the stage's set-ups started by the VIF (logged) */
-static void vif_setup_note(u32 at)
-{
-    if (++vif_setups <= 5 || vif_setups % 1000 == 0) {
-        char line[96];
-        snprintf(line, sizeof line, "a set-up at %04x started by the VIF (%u such)", at, vif_setups);
-        dw2_log("native stage: ", line);
-    }
-}
-
-/* every VU1 program start the VIF still makes (MSCAL, MSCALF, MSCNT), counted by where it starts: Step 6's census
-   (the first three of each kind and every ten-thousandth are logged) */
 static u32 vif_starts;
 static void start_note(u32 at, int cont)
 {
@@ -2108,98 +1981,12 @@ static void start_note(u32 at, int cont)
 
 int dw2_native_setup(unsigned int at, int cont)
 {
-    static int on = -1;
     start_note(at, cont);
-    if (on < 0)
-        on = dw2_native_on("stage");
-    if (on && !cont) {
-        u32 m[16 * 4];
-        int prog = at == 0x1c00 ? 1 : at == 0x2800 ? 2 : at == 0x3800 ? 3 : at == 0x2240 ? 4 : at == 0x3b80 ? 5 : 0;
-        if (at == 0x2000 && code_ok(1u << 0)) {                    /* Stage_initialize_code */
-            vif_setup_note(at);
-            if (!denv.set) {                   /* (no draw environment as a job yet: what the VIF uploaded) */
-                u32 q[10 * 4];
-                dw2_vu1_mem_get(98, 10, q);
-                __builtin_memcpy(&denv.fog, q, 16);
-                __builtin_memcpy(&denv.gif, q + 4, 16);
-                __builtin_memcpy(denv.ws, q + 8, 64);
-                __builtin_memcpy(denv.scrnclip, q + 24, 64);
-                denv.set = 1;
-            }
-            stage_initialize();
-            dw2_vu1_pc_set(0x2028);
-            return 1;
-        }
-        if (prog && code_ok(1u << (prog == 1 ? 3 : prog == 2 ? 5 : prog == 3 ? 7 : prog == 4 ? 4 : 8) | 1u << 2)) {                           /* MulMatrix, then before START */
-            vif_setup_note(at);
-            dw2_vu1_mem_get(0, 16, m);
-            mul_matrix(m);
-            st_prog = prog;
-            st_wait = 1;
-            dw2_vu1_pc_set(at + (at == 0x1c00 ? 0x20 : 0x28));
-            return 1;
-        }
-    }
-    if (on && cont && st_wait && (at == 0x1c20 || at == 0x2268 || at == 0x2828 || at == 0x3828 || at == 0x3ba8)) {
-        st_wait = 0;                                               /* the set-up's MSCNT: "nop E" up to START */
-        dw2_vu1_pc_set(at + 0x10);
-        return 1;
-    }
-    /* another program: the named state goes to the vector unit's registers first */
-    bridge_out();
-    if (!cont && (at == 0x60 || at == 0x70 || at == 0x80) && dw2_native_on("models")) {   /* INITIALIZE by the VIF */
-        static unsigned int gen, pk_gen;
-        static int ok;
-        if (gen != dw2_vu1_micro_gen() || pk_gen != model_pk_gen) {
-            gen = dw2_vu1_micro_gen();
-            pk_gen = model_pk_gen;
-            ok = model_pk && dw2_vu1_micro_is(0x60, model_pk + 0x38 + 0x60, 0xc0);
-        }
-        if (ok) {
-            u32 q[12 * 4], f[4];
-            vif_setup_note(at);
-            dw2_vu1_mem_get(0, 12, q);
-            initialize(q, at == 0x60 ? 0x0c : at == 0x70 ? 0x0e : 0x10);
-            bridge_out();                  /* (and left as the program leaves them, for the vector unit's models) */
-            dw2_vu1_mem_get(383, 1, f);
-            f[3] = at == 0x60 ? 0x4a7f7800u : at == 0x70 ? 0x4a7fdc00u : 0x4a7e4c00u;
-            dw2_vu1_mem_set(383, 1, f);
-            dw2_vu1_vi_set(2, 12);
-            dw2_vu1_vi_set(14, 0);
-            dw2_vu1_pc_set(0x120);
-            return 1;
-        }
-    }
-    if (!cont && at == 0x2040 && on && code_ok(1u << 1)) {        /* Stage_Giftag_trans by the VIF */
-        u32 q[16], top = dw2_vu1_top() & 0xffff;
-        vif_setup_note(at);
-        dw2_vu1_mem_get(top, 4, q);
-        dw2_vu1_vf_set(25, q); dw2_vu1_vf_set(26, q + 4); dw2_vu1_vf_set(27, q + 8); dw2_vu1_vf_set(28, q + 12);
-        dw2_vu1_mem_set(top + 0x106, 4, q);
-        dw2_vu1_vi_set(3, top);
-        dw2_vu1_vi_set(2, top + 0x106);
-        dw2_vu1_kick(top + 0x106);
-        dw2_vu1_pc_set(0x20c0);
-        return 1;
-    }
-    if (at >= 0x2000 && at < 0x2320 && dw2_native_on("effects") && !getenv("DW2_VUSETUP")) {
-        int dw2_native_particle_vu1(unsigned int at, int cont);
-        int r = dw2_native_particle_vu1(at, cont);
-        if (r >= 0) {
-            stage_code = 0;                /* (ParticleVu1 is where the stage's set-ups were) */
-            return r;
-        }
-    }
-    if (at < 0x800) {                              /* the C++ scenes' engines, when one is there */
-        int dw2_native_engines(unsigned int at, int cont);
-        if (dw2_native_engines(at, cont))
-            return 1;
-    }
-    if (on && stage_code && at >= 0x1c00 && at < 0x3e40) {
-        static u32 vu;
-        never(&vu, "a stage program on the vector unit", at, (u32)cont);
-    }
     return 0;
+}
+
+void dw2_native_program_done(void)
+{
 }
 
 /* ---------------------------------------------------------------- the arrows: MPG_Start's DRAW_ARROW (MSCAL 0x04)
@@ -2643,60 +2430,113 @@ static void particles_mark(const sjob *j)
             family_count(1);
 }
 
-/* ---------------------------------------------------------------- the C++ scenes' engines
+/* ---------------------------------------------------------------- the C++ scenes: the engines and ParticleVu1
 
-   The scene manager (082_BaseScene, 123_Scene07, 131_StageRender) uploads one of five programs to VU1 address 0 by
-   a DMA call (NoLightEngine and FixEngine for the stage, ParallelEngine or PointEngine for the models, ShadowEngine
-   for the shadows), starts it with MSCAL 0 (the first two build the screen matrix from qw 0-3 and 15-18 there; the
-   others only stop at SETUP) and sends its batches, each with an MSCNT. Each is done here when the stream starts
-   it, from VU memory as the VIF left it, while VU1 micro memory holds that program (the build's table of the
-   disc's programs says); registers, memory, the clip flags and the stopping point are written back as the program
-   leaves them. DW2_NATIVE=models. */
+   The attract opening's scenes draw with five programs the PS2 uploaded to VU1 address 0 by a DMA call before each
+   use (NoLightEngine and FixEngine for the stage, ParallelEngine or PointEngine for the models, ShadowEngine for the
+   shadows) and with ParticleVu1 at 0x2000 (CEffect3D's particles, uploaded by CBaseScene::Create). The builders
+   hand their data over as scene jobs (port/include/dw2_native.h; below: the scene's jobs), which run here when the
+   stream reaches their MARK: the camera and lights, the engine, an object's matrix, each batch's state and its prim
+   packet as decoded at load. The programs keep their own memory (`mem_engines`, laid out as they read it: the
+   scene's block at qw 0-19 and the batches at TOP in the double buffer from qw 20 and 522, which the jobs fill as the
+   VIF's unpacks did) and their own register file (ER): nothing else reads or writes either, and no VU register or
+   memory is read or written. DW2_NATIVE=models. */
 
-int dw2_vu1_program_is(const char *name);
+static vregs ER;                       /* the scenes' programs' registers (vf, vi, I, Q, ACC, the clip flags) */
+static u32 sc_top;                     /* TOP of the batch being run */
+static u32 sc_pc;                      /* where the last program stopped: an MSCNT resumes there */
 
-static vregs ER;
+/* DW2_SCENEHASH=FILE: a check for comparing two builds whose openings show different steps at the same tick (the
+   opening's pictures follow the machine's time: its loading screen and the steps that go without their picture).
+   For one program run in 64, picked by its inputs, a line "inputs outputs": a hash of what the program reads (its
+   entry, the scene block qw 0-19, the batch at TOP, the batch's state at TOP + 273-285, the clip flags it carries
+   on) and of the GS packets it kicks. Two builds must give the same outputs for the same inputs. */
+static int sh_fd = -2;
+static u32 sh_in, sh_at;
+static u32 sh_fnv(u32 h, const u32 *w, u32 n)
+{
+    while (n--) {
+        h ^= *w++;
+        h *= 16777619u;
+    }
+    return h;
+}
+static void sh_begin(u32 top)
+{
+    u32 h = 2166136261u, n, k, c;
+    if (sh_fd == -2) {
+        int open(const char *path, int flags, ...);
+        const char *e = getenv("DW2_SCENEHASH");
+        sh_fd = e ? open(e, 0x241, 0644) : -1;
+    }
+    if (sh_fd < 0)
+        return;
+    top &= 1023;
+    h = sh_fnv(h, &sh_at, 1);
+    h = sh_fnv(h, arrow_vm, 20 * 4);
+    n = (sh_at & 0xffff) >= 0x2000 ? 5 : 4 * (arrow_vm[top * 4] & 0x7fff) + 2;
+    if (n > 273)
+        n = 273;
+    for (k = 0; k < n; k++)
+        h = sh_fnv(h, arrow_vm + ((top + k) & 1023) * 4, 4);
+    for (k = 273; k < 286; k++)
+        h = sh_fnv(h, arrow_vm + ((top + k) & 1023) * 4, 4);
+    c = ER.clip & 0x3ffff;
+    sh_in = sh_fnv(h, &c, 1);
+}
+static void sh_end(u32 pc)
+{
+    u32 h = 2166136261u, k;
+    char line[32];
+    long write(int fd, const void *buf, unsigned int n);
+    if (sh_fd < 0 || (sh_in & 63))
+        return;
+    for (k = 0; k < nkicks; k++) {             /* (the GS reads no fourth word of a packed ST: not hashed) */
+        const u32 *q = kick_at[k], *end = q + kick_len[k] * 4;
+        while (q < end) {
+            u32 nloop = q[0] & 0x7fff, flg = (q[1] >> 26) & 3, nreg = q[1] >> 28, i, r;
+            u32 regs[2] = { q[2], q[3] };
+            h = sh_fnv(h, q, 4);
+            q += 4;
+            if (!nreg)
+                nreg = 16;
+            if (flg != 0) {
+                u32 n = flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
+                n = n * 4 > (u32)(end - q) ? (u32)(end - q) / 4 : n;
+                h = sh_fnv(h, q, n * 4);
+                q += n * 4;
+            } else
+                for (i = 0; i < nloop && q < end; i++)
+                    for (r = 0; r < nreg && q < end; r++, q += 4) {
+                        u32 reg = (regs[r / 8] >> (r % 8 * 4)) & 15;
+                        h = sh_fnv(h, q, reg == 2 ? 3 : 4);
+                    }
+        }
+    }
+    h = sh_fnv(h, &pc, 1);
+    k = (u32)snprintf(line, sizeof line, "%08x %08x\n", sh_in, h);
+    write(sh_fd, line, k);
+}
+
 static int eng_begin(void)
 {
-    u32 k;
     mem_use(&mem_engines);
-    dw2_vu1_mem_get(0, 1024, arrow_vm);
-    load_regs(&ER, dw2_vu1_clip());
-    {
-        unsigned int dw2_vu1_vi_get(int r);
-        for (k = 1; k < 16; k++)
-            ER.vi[k] = dw2_vu1_vi_get((int)k) & 0xffff;
-    }
+    ER.f[0] = vf0;
+    ER.acc = vf0;                      /* (as the natives always began: no program reads ACC or Q before writing) */
+    ER.q = 0;
     nkicks = 0;
     kick_used = 0;
+    sh_begin(sc_top);
     return 1;
 }
 
 static int eng_end(u32 pc)
 {
-    u32 k, r[4];
-    if (dw2_stage_checking == 0)
-        dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
-    if (dw2_stage_checking > 0) {
-        chk_n = nkicks;
-        chk_k = 0;
-        chk_block = 0x41520000u;
-        return 0;
-    }
+    u32 k;
+    sh_end(pc);
     for (k = 0; k < nkicks; k++)
         dw2_gs_native(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k] * 16);
-    dw2_vu1_mem_set(0, 1024, arrow_vm);
-    for (k = 1; k < 32; k++) {
-        __builtin_memcpy(r, &ER.f[k], 16);
-        dw2_vu1_vf_set((int)k, r);
-    }
-    __builtin_memcpy(r, &ER.acc, 16);
-    dw2_vu1_acc_set(r);
-    dw2_vu1_vi_set(21, fbits(ER.I));
-    dw2_vu1_clip_set(ER.clip);
-    for (k = 1; k < 16; k++)
-        dw2_vu1_vi_set((int)k, ER.vi[k]);
-    dw2_vu1_pc_set(pc);
+    sc_pc = pc;
     return 1;
 }
 
@@ -2724,7 +2564,7 @@ static int nolight(int from_start)
         MAT4(f[4], f[9], f[10], f[11], f[12], f[19], B(f[19], 3));
         return eng_end(0xb8);
     }
-    vi[8] = dw2_vu1_top() & 0xffff;                                       /* SETUP */
+    vi[8] = sc_top & 0xffff;                                       /* SETUP */
     vi[7] = arrow_vm[(vi[8] & 1023) * 4] & 0xffff;
     vi[3] = (vi[8] + 1) & 0xffff;
     vi[4] = (vi[3] + vi[7]) & 0xffff;
@@ -2811,7 +2651,7 @@ static int fixengine(int from_start)
         f[31] = lanes(f[31], vmadd(ER.acc, f[15], B(f[18], 2)), 14);
         return eng_end(0x100);
     }
-    vi[8] = dw2_vu1_top() & 0xffff;                                       /* SETUP */
+    vi[8] = sc_top & 0xffff;                                       /* SETUP */
     vi[7] = arrow_vm[(vi[8] & 1023) * 4] & 0xffff;
     ER.I = bitsf(0x301e4000u);                                            /* loi 5.757101462222636e-10 */
     f[21] = lanes(f[21], vadd(vf0, BI(&ER)), 4); f[20] = EQ(vi[8]);
@@ -2924,7 +2764,7 @@ static void eng_setup(int shadow)
 {
     v4 *f = EF;
     u32 *vi = EV;
-    vi[8] = dw2_vu1_top() & 0xffff;
+    vi[8] = sc_top & 0xffff;
     vi[13] = arrow_vm[((vi[8] + 273) & 1023) * 4] & 0xffff;
     vi[7] = arrow_vm[(vi[8] & 1023) * 4] & 0xffff;
     if (shadow) {
@@ -3538,7 +3378,7 @@ static int particle_vu1(void)
     v4 *f = EF;
     u32 *vi = EV;
     eng_begin();
-    vi[8] = dw2_vu1_top() & 0xffff;                                       /* PARTICLE */
+    vi[8] = sc_top & 0xffff;                                       /* PARTICLE */
     LD(1, vi[8]); LD(5, 0); LD(6, 1); LD(7, 2); LD(8, 3);
     MULA(f[5], f[1], 0); LD(2, vi[8] + 1);
     MADDA(f[6], f[1], 1); MADDA(f[7], f[1], 2);
@@ -3602,67 +3442,506 @@ static int particle_vu1(void)
     return eng_end(0x2310);
 }
 
-int dw2_native_engines(unsigned int at, int cont)
+/* ---------------------------------------------------------------- the scenes' jobs
+
+   What the C++ scenes' builders hand over (port/include/dw2_native.h), recorded on the game thread as a frame's
+   list of operations, each naming what the PS2 sent and where its program reads it: the camera and lights and an
+   object's matrix in the scene's block (qw 0-19), a batch's vertex mode and matrices and the batch itself at TOP,
+   the engine (which starts the double buffer again, as its upload's BASE 0x14 and OFFSET 0x1f6 did), a program's
+   start (MSCAL) and continuation (MSCNT). A job is a run of them, announced in the packet by one DMA tag (cnt, no
+   data) whose upper words are two VIF MARKs: 0x4c00 | slot << 12, then 0x8000 | the job's index. Calls that follow
+   each other with nothing else written in the packet in between join the same job. A frame begins with the scene
+   manager's set-up (dw2_scene_setup), in the slot of the display list it is built in.
+
+   A model's prim packets (CModelData::SPrimData::packet: a GIF tag, texture coordinates, colours, positions and
+   normals, each in the form the program reads, and the MSCNT that runs it) are decoded once, when the model is
+   created (dw2_scene_load), into the streams' places and forms (`sdec`); a frame's own vertices (an envelope's, a
+   cloth's) are packets of the same kind, decoded the first time they are met. The data is read where it lies when
+   the stream reaches the MARK, as the DMA read it: models' vertices changed after loading are drawn as changed. */
+
+enum { SC_MEM, SC_WORD, SC_TMEM, SC_TWORD, SC_BATCH, SC_ENGINE, SC_START, SC_CONT };
+typedef struct { u16 kind, n; u32 at, val; const void *src; } sop;
+typedef struct { u32 first, count; } srun;
+enum { SF_V4, SF_V3, SF_V2, SF_V4B, SF_S };    /* V4-32, V3-32, V2-32, V4-8 (unsigned), S-32 */
+typedef struct { u8 fmt, usn; u16 at; u16 num; u16 off; u32 code; } sseg;
+typedef struct { const u32 *pk; u32 qwc; u8 nseg, cont, ok, pad; sseg seg[6]; } sdec;
+
+#define SC_OPS 65536
+#define SC_JOBS 32768
+#define SC_DATA (2u << 20)
+#define SC_DECS 16384
+static sop (*sc_ops)[SC_OPS];
+static srun (*sc_jobs)[SC_JOBS];
+static unsigned char *sc_data[SLOTS];
+static u32 sc_nops[SLOTS], sc_njobs[SLOTS], sc_ndata[SLOTS];
+static u32 sc_frame;                   /* (game thread) the scene frames begun */
+static u32 sc_s;                       /* their slot */
+static u32 *sc_open;                   /* the packet just after the last job's tag, while nothing was written since */
+static int sc_full;                    /* this frame's table is full: the rest is dropped (logged) */
+static sdec *sc_decs;                  /* the decoded packets, by address */
+
+int dw2_scene_on(void)
 {
     static int on = -1;
     if (on < 0)
-        on = dw2_native_on("models") && !getenv("DW2_VUSETUP");
-    if (!on)
-        return 0;
-    if (dw2_vu1_program_is("NoLightEngine")) {
-        if (!cont && at == 0)
-            return nolight(1);
-        if (cont && (at == 0xb8 || at == 0x210))
-            return nolight(0);
-        return 0;
-    }
-    if (dw2_vu1_program_is("FixEngine")) {
-        if (!cont && at == 0)
-            return fixengine(1);
-        if (cont && (at == 0x100 || at == 0x358))
-            return fixengine(0);
-        return 0;
-    }
-    {
-        static const struct { const char *name; u32 resume; int (*run)(void); } e[3] = {
-            { "ShadowEngine", 0x208, shadow_engine }, { "ParallelEngine", 0x2d0, parallel_engine },
-            { "PointEngine", 0x510, point_engine } };
-        int k;
-        for (k = 0; k < 3; k++) {
-            if (!dw2_vu1_program_is(e[k].name))
-                continue;
-            if (!cont && at == 0) {                    /* "nop E": it stops at SETUP */
-                if (dw2_stage_checking == 0)
-                    dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
-                if (dw2_stage_checking > 0)
-                    return 0;
-                dw2_vu1_pc_set(0x10);
-                return 1;
-            }
-            if (cont && (at == 0x10 || at == e[k].resume))
-                return e[k].run();
-            return 0;
-        }
-    }
-    return 0;
+        on = dw2_native_on("models");
+    return on;
 }
 
-/* (vu.c, after a VU1 program ran) a check of a program started here ends with it */
-void dw2_native_program_done(void)
+static void sc_alloc(void)
 {
-    if (chk_n && chk_block == 0x41520000u) {
-        if (chk_k != chk_n && ++chk_bad <= 30) {
-            char line[96];
-            snprintf(line, sizeof line, "a program: %u kicks, %u here", chk_k, chk_n);
-            dw2_log("stage check: ", line);
-        }
-        if (++chk_blocks % 2000 == 0) {
-            char line[96];
-            snprintf(line, sizeof line, "%u checked, %u reports", chk_blocks, chk_bad);
-            dw2_log("stage check: ", line);
-        }
-        chk_n = 0;
+    if (!sc_ops) {
+        int k;
+        sc_ops = dw2_big_alloc(SLOTS * sizeof *sc_ops);
+        sc_jobs = dw2_big_alloc(SLOTS * sizeof *sc_jobs);
+        for (k = 0; k < SLOTS; k++)
+            sc_data[k] = dw2_big_alloc(SC_DATA);
+        sc_decs = dw2_big_alloc(SC_DECS * sizeof *sc_decs);
     }
+}
+
+/* a packet's streams: each UNPACK to TOPS (V4-32, V3-32, V2-32, V4-8, S-32, unmasked) and where its data lies, then
+   the MSCNT that ends it (and nothing but padding after); 0 if it holds anything else */
+static int sc_decode(sdec *d, const u32 *pk, u32 qwc)
+{
+    u32 nw = qwc * 4, i = 0;
+    d->pk = pk;
+    d->qwc = qwc;
+    d->nseg = 0;
+    d->cont = 0;
+    d->ok = 0;
+    while (i < nw) {
+        u32 c = pk[i], cmd = (c >> 24) & 0x7f, num = (c >> 16) & 0xff, words;
+        sseg *g;
+        if (cmd == 0) {
+            i++;
+            continue;
+        }
+        if (cmd == 0x17) {
+            for (i++; i < nw; i++)
+                if (pk[i])
+                    return 0;
+            d->cont = 1;
+            break;
+        }
+        if ((cmd & 0x70) != 0x60 || !(c & 0x8000) || d->nseg >= 6)
+            return 0;
+        if (!num)
+            num = 256;
+        g = &d->seg[d->nseg];
+        switch (cmd & 0x0f) {
+        case 0x0c: g->fmt = SF_V4; words = num * 4; break;
+        case 0x08: g->fmt = SF_V3; words = num * 3; break;
+        case 0x04: g->fmt = SF_V2; words = num * 2; break;
+        case 0x0e: g->fmt = SF_V4B; words = num; break;
+        case 0x00: g->fmt = SF_S; words = num; break;
+        default: return 0;
+        }
+        g->usn = (c >> 14) & 1;
+        g->at = (u16)(c & 0x3ff);
+        g->num = (u16)num;
+        g->off = (u16)(i + 1);
+        g->code = c;
+        if (i + 1 + words > nw)
+            return 0;
+        i += 1 + words;
+        d->nseg++;
+    }
+    d->ok = 1;
+    return 1;
+}
+
+static u32 sc_hash(const u32 *pk)
+{
+    u32 a = (u32)pk >> 4;
+    return (a ^ (a >> 13) ^ (a >> 21)) & (SC_DECS - 1);
+}
+
+/* the table's entry for a packet: its own, else a free one, else one of the 8 it may use, by turns (game thread) */
+static sdec *sc_entry(const u32 *pk)
+{
+    static u32 turn;
+    u32 h = sc_hash(pk), k;
+    sdec *free_one = 0;
+    for (k = 0; k < 8; k++) {
+        sdec *d = &sc_decs[(h + k) & (SC_DECS - 1)];
+        if (d->pk == pk)
+            return d;
+        if (!d->pk && !free_one)
+            free_one = d;
+    }
+    return free_one ? free_one : &sc_decs[(h + (turn++ & 7)) & (SC_DECS - 1)];
+}
+
+/* the decoded packet (game thread): from the table when it still describes these words, else decoded again */
+static const sdec *sc_find(const u32 *pk, u32 qwc)
+{
+    static u32 late;
+    sdec *d = sc_entry(pk);
+    if (d->pk == pk && d->qwc == qwc && d->ok) {
+        u32 k;
+        for (k = 0; k < d->nseg; k++)
+            if (pk[d->seg[k].off - 1] != d->seg[k].code)
+                break;
+        if (k == d->nseg)
+            return d;
+    }
+    if (d->pk == pk && ++late % 1000 == 1) {
+        char line[96];
+        snprintf(line, sizeof line, "packets decoded again (changed since): %u", late);
+        dw2_log("native scenes: ", line);
+    }
+    sc_decode(d, pk, qwc);
+    return d;
+}
+
+/* CModelData::Create (PC guard): each prim's packet decoded now */
+void dw2_scene_load(const void *prims, int count)
+{
+    const u32 *p = (const u32 *)prims;
+    int k;
+    if (!dw2_scene_on())
+        return;
+    sc_alloc();
+    for (k = 0; k < count; k++, p += 4)
+        if (p[0])
+            sc_decode(sc_entry((const u32 *)p[0]), (const u32 *)p[0], p[1]);
+}
+
+/* the job the next operations join: a new one, its tag at p, unless nothing was written since the last one's */
+static u32 *sc_tag(u32 *p)
+{
+    static u32 full;
+    u32 s = sc_s, k;
+    sc_alloc();
+    if (p == sc_open && !sc_full)
+        return p;
+    if (sc_full || sc_njobs[s] >= SC_JOBS) {
+        if (!sc_full)
+            never(&full, "a scene frame with too many jobs", sc_njobs[s], sc_frame);
+        sc_full = 1;
+        return p;
+    }
+    k = sc_njobs[s]++;
+    sc_jobs[s][k].first = sc_nops[s];
+    sc_jobs[s][k].count = 0;
+    p[0] = 0x10000000u;
+    p[1] = 0;
+    p[2] = 0x07000000u | 0x4c00u | s << 12;
+    p[3] = 0x07000000u | 0x8000u | k;
+    sc_open = p + 4;
+    return p + 4;
+}
+
+static void sc_op(u32 kind, u32 n, u32 at, const void *src, u32 val)
+{
+    static u32 full;
+    u32 s = sc_s;
+    sop *o;
+    if (sc_full)
+        return;
+    if (sc_nops[s] >= SC_OPS) {
+        never(&full, "a scene frame with too many operations", sc_nops[s], sc_frame);
+        sc_full = 1;
+        return;
+    }
+    o = &sc_ops[s][sc_nops[s]++];
+    o->kind = (u16)kind;
+    o->n = (u16)n;
+    o->at = at;
+    o->src = src;
+    o->val = val;
+    sc_jobs[s][sc_njobs[s] - 1].count++;
+}
+
+/* room for n bytes of this frame's copies (16-aligned); 0 if full (logged) */
+static void *sc_room(u32 n)
+{
+    static u32 full;
+    u32 s = sc_s;
+    void *r;
+    n = (n + 15) & ~15u;
+    if (sc_ndata[s] + n > SC_DATA) {
+        never(&full, "a scene frame with too much data", sc_ndata[s], sc_frame);
+        sc_full = 1;
+        return 0;
+    }
+    r = sc_data[s] + sc_ndata[s];
+    sc_ndata[s] += n;
+    return r;
+}
+
+static const void *sc_copy(const void *data, u32 n)
+{
+    void *r = sc_room(n * 16);
+    if (r)
+        __builtin_memcpy(r, data, n * 16);
+    return r;
+}
+
+/* A frame's slot follows the display list it is built in (the list's start): a step the opening makes without its
+   picture builds its list again in the same buffer, never sent, while the DMA still reads the other buffer's list;
+   so a list's jobs are kept until that buffer is built again, however many steps go without their picture. */
+unsigned int *dw2_scene_setup(unsigned int *p, const void *data)
+{
+    static u32 *starts[SLOTS], used[SLOTS];
+    const void *c;
+    u32 k, s = 0;
+    sc_alloc();
+    sc_frame++;
+    for (k = 1; k < SLOTS; k++)          /* (the least lately used) */
+        if (used[k] < used[s])
+            s = k;
+    for (k = 0; k < SLOTS; k++)          /* (this list's own) */
+        if (starts[k] == p)
+            s = k;
+    starts[s] = p;
+    used[s] = sc_frame;
+    sc_s = s;
+    sc_nops[sc_s] = sc_njobs[sc_s] = sc_ndata[sc_s] = 0;
+    sc_open = 0;
+    sc_full = 0;
+    c = sc_copy(data, 15);
+    p = sc_tag(p);
+    if (c)
+        sc_op(SC_MEM, 15, 0, c, 0);
+    return p;
+}
+
+unsigned int *dw2_scene_engine(unsigned int *p, int engine, int start)
+{
+    p = sc_tag(p);
+    sc_op(SC_ENGINE, 0, (u32)engine, 0, 0);
+    if (start)
+        sc_op(SC_START, 0, 0, 0, 0);
+    return p;
+}
+
+unsigned int *dw2_scene_start(unsigned int *p, unsigned int addr)
+{
+    p = sc_tag(p);
+    sc_op(SC_START, 0, addr, 0, 0);
+    return p;
+}
+
+unsigned int *dw2_scene_depth(unsigned int *p, float fnear, float ffar)
+{
+    float q[4] = { 0, 0, fnear, ffar };
+    return dw2_scene_block(p, 19, q, 1, 1);
+}
+
+unsigned int *dw2_scene_word(unsigned int *p, unsigned int at, unsigned int value)
+{
+    p = sc_tag(p);
+    sc_op(SC_WORD, 1, at, 0, value);
+    return p;
+}
+
+unsigned int *dw2_scene_block(unsigned int *p, unsigned int at, const void *data, unsigned int n, int copy)
+{
+    const void *c = copy ? sc_copy(data, n) : data;
+    p = sc_tag(p);
+    if (c)
+        sc_op(SC_MEM, n, at, c, 0);
+    return p;
+}
+
+unsigned int *dw2_scene_object(unsigned int *p, const void *matrix)
+{
+    p = dw2_scene_block(p, 15, matrix, 4, 0);
+    sc_op(SC_START, 0, 0, 0, 0);
+    return p;
+}
+
+unsigned int *dw2_scene_mode(unsigned int *p, unsigned int mode)
+{
+    p = sc_tag(p);
+    sc_op(SC_TWORD, 1, 0x111, 0, mode);
+    return p;
+}
+
+unsigned int *dw2_scene_matrix(unsigned int *p, unsigned int at, const void *data, unsigned int n, int copy)
+{
+    const void *c = copy ? sc_copy(data, n) : data;
+    p = sc_tag(p);
+    if (c)
+        sc_op(SC_TMEM, n, at, c, 0);
+    return p;
+}
+
+unsigned int *dw2_scene_batch(unsigned int *p, const void *packet, unsigned int qwc)
+{
+    static u32 shape;
+    const sdec *d;
+    void *c;
+    sc_alloc();
+    d = sc_find((const u32 *)packet, qwc);
+    if (!d->ok) {
+        never(&shape, "a scene batch of another shape", (u32)packet, qwc);
+        return p;
+    }
+    c = sc_room(sizeof *d);
+    p = sc_tag(p);
+    if (c) {
+        __builtin_memcpy(c, d, sizeof *d);
+        sc_op(SC_BATCH, 0, 0, c, 0);
+    }
+    return p;
+}
+
+void *dw2_scene_room(unsigned int n)
+{
+    sc_alloc();
+    return sc_room(n * 16);
+}
+
+unsigned int *dw2_scene_image(unsigned int *p, const void *image, unsigned int n)
+{
+    const unsigned char *b = (const unsigned char *)image;     /* (built in the frame's room: not copied again) */
+    p = dw2_scene_matrix(p, 0, image, n, !(b >= sc_data[sc_s] && b < sc_data[sc_s] + SC_DATA));
+    sc_op(SC_CONT, 0, 0, 0, 0);
+    return p;
+}
+
+unsigned int *dw2_scene_particle(unsigned int *p, const void *matrix, const unsigned char *color)
+{
+    u32 q[5 * 4], k;
+    __builtin_memcpy(q, matrix, 64);
+    for (k = 0; k < 4; k++)
+        q[16 + k] = color[k];
+    return dw2_scene_image(p, q, 5);
+}
+
+/* ---- at the MARK (DMA thread) */
+
+static struct {
+    int engine;                        /* the engine at VU1 address 0 (DW2_*_ENGINE), 0 none yet */
+    int particle;                      /* the program stopped (or to resume) is ParticleVu1, not the engine */
+    u32 base, offset, tops;            /* the double buffer, as the VIF kept it */
+    int dbf;
+} sc;
+
+/* a batch's streams at TOP, each vector as the VIF's unpack writes it (V3: w 0; V2: x y x y; S: all four) */
+static void sc_lay(const sdec *d, u32 top)
+{
+    u32 g, k;
+    for (g = 0; g < d->nseg; g++) {
+        const sseg *e = &d->seg[g];
+        const u32 *src = d->pk + e->off;
+        for (k = 0; k < e->num; k++) {
+            u32 *q = arrow_vm + ((top + e->at + k) & 1023) * 4;
+            switch (e->fmt) {
+            case SF_V4: q[0] = src[k * 4]; q[1] = src[k * 4 + 1]; q[2] = src[k * 4 + 2]; q[3] = src[k * 4 + 3]; break;
+            case SF_V3: q[0] = src[k * 3]; q[1] = src[k * 3 + 1]; q[2] = src[k * 3 + 2]; q[3] = 0; break;
+            case SF_V2: q[0] = q[2] = src[k * 2]; q[1] = q[3] = src[k * 2 + 1]; break;
+            case SF_S: q[0] = q[1] = q[2] = q[3] = src[k]; break;
+            default: {
+                const unsigned char *b = (const unsigned char *)src + k * 4;
+                int i;
+                for (i = 0; i < 4; i++)
+                    q[i] = e->usn ? b[i] : (u32)(int)(signed char)b[i];
+            }
+            }
+        }
+    }
+}
+
+/* a program start (MSCAL: from at) or continuation (MSCNT): TOP and the double buffer as the VIF moves them */
+static void sc_run(int start, u32 at)
+{
+    static u32 bad;
+    int ok = 1;
+    sc_top = sc.tops;
+    sc.tops = sc.base + (sc.dbf ? sc.offset : 0);
+    sc.dbf ^= 1;
+    sh_at = start ? at : (sc_pc | 0x10000u);
+    if (start) {
+        if (at == 0x2000) {                            /* ParticleVu1: "nop E", it stops at PARTICLE */
+            sc.particle = 1;
+            sc_pc = 0x2010;
+            return;
+        }
+        sc.particle = 0;
+        switch (sc.engine) {
+        case DW2_NO_LIGHT_ENGINE: ok = at == 0 && nolight(1); break;
+        case DW2_FIX_ENGINE: ok = at == 0 && fixengine(1); break;
+        case DW2_SHADOW_ENGINE: case DW2_PARALLEL_ENGINE: case DW2_POINT_ENGINE:
+            ok = at == 0;
+            sc_pc = 0x10;                              /* "nop E": they stop at SETUP */
+            break;
+        default: ok = 0;
+        }
+    } else if (sc.particle)
+        ok = (sc_pc == 0x2010 || sc_pc == 0x22e0 || sc_pc == 0x2310) && particle_vu1();
+    else switch (sc.engine) {
+        case DW2_NO_LIGHT_ENGINE: ok = (sc_pc == 0xb8 || sc_pc == 0x210) && nolight(0); break;
+        case DW2_FIX_ENGINE: ok = (sc_pc == 0x100 || sc_pc == 0x358) && fixengine(0); break;
+        case DW2_SHADOW_ENGINE: ok = (sc_pc == 0x10 || sc_pc == 0x208) && shadow_engine(); break;
+        case DW2_PARALLEL_ENGINE: ok = (sc_pc == 0x10 || sc_pc == 0x2d0) && parallel_engine(); break;
+        case DW2_POINT_ENGINE: ok = (sc_pc == 0x10 || sc_pc == 0x510) && point_engine(); break;
+        default: ok = 0;
+    }
+    if (!ok)
+        never(&bad, "a scene batch its program could not run", (u32)sc.engine << 16 | (u32)start, sc_pc);
+    else
+        family_count(2);
+}
+
+static void sc_job(u32 s, u32 k)
+{
+    static u32 lost;
+    u32 i;
+    if (!sc_jobs || k >= sc_njobs[s]) {
+        never(&lost, "a scene MARK without its job", s, k);
+        return;
+    }
+    mem_use(&mem_engines);
+    for (i = 0; i < sc_jobs[s][k].count; i++) {
+        const sop *o = &sc_ops[s][sc_jobs[s][k].first + i];
+        u32 j, *q;
+        switch (o->kind) {
+        case SC_MEM: case SC_TMEM:
+            for (j = 0; j < o->n; j++)
+                __builtin_memcpy(arrow_vm + ((o->at + (o->kind == SC_TMEM ? sc.tops : 0) + j) & 1023) * 4,
+                                 (const u32 *)o->src + j * 4, 16);
+            break;
+        case SC_WORD: case SC_TWORD:
+            q = arrow_vm + ((o->at + (o->kind == SC_TWORD ? sc.tops : 0)) & 1023) * 4;
+            q[0] = q[1] = q[2] = q[3] = o->val;
+            break;
+        case SC_BATCH:
+            sc_lay((const sdec *)o->src, sc.tops);
+            if (((const sdec *)o->src)->cont)
+                sc_run(0, 0);
+            break;
+        case SC_ENGINE:                                /* (its upload: BASE 0x14, OFFSET 0x1f6) */
+            sc.engine = (int)o->at;
+            sc.base = 0x14;
+            sc.offset = 0x1f6;
+            sc.dbf = 0;
+            sc.tops = sc.base;
+            break;
+        case SC_START: sc_run(1, o->at); break;
+        case SC_CONT: sc_run(0, 0); break;
+        }
+    }
+}
+
+/* (native_model.c, at every MARK first) 1 if the MARK was a scene job's, or the first half of one */
+int dw2_native_scene_mark(unsigned int imm)
+{
+    static int pending = -1;
+    if (pending >= 0) {
+        u32 s = (u32)pending;
+        pending = -1;
+        sc_job(s, imm & 0x7fff);
+        return 1;
+    }
+    if ((imm & 0xcc00) == 0x4c00) {
+        pending = (int)((imm >> 12) & (SLOTS - 1));
+        return 1;
+    }
+    return 0;
 }
 
 /* DrawArrow (PC guard): in place of sceVif1PkRef(pk, model, 0x85) and sceVif1PkRef(pk, list, 0xfd), which uploaded the
@@ -3686,14 +3965,16 @@ int dw2_native_arrows_job(void *pk, const void *model, const void *list)
     return 1;
 }
 
-/* the arrows' lists and the particles' batches drawn here (logged at the first and every 20,000th) */
+/* the arrows' lists and the particles' batches drawn here, the scenes' programs run (logged at the first and every
+   20,000th, the scenes' every millionth) */
 static void family_count(int k)
 {
-    static u32 n[2];
-    static const char *const what[2] = { "arrow lists", "particle batches" };
-    if (++n[k] == 1 || n[k] % 20000 == 0) {
-        char line[80];
-        snprintf(line, sizeof line, "%u %s drawn", n[k], what[k]);
+    static u32 n[3];
+    static const char *const what[3] = { "arrow lists drawn", "particle batches drawn",
+                                         "C++ scene programs run (the attract opening)" };
+    if (++n[k] == 1 || n[k] % (k == 2 ? 1000000 : 20000) == 0) {
+        char line[96];
+        snprintf(line, sizeof line, "%u %s", n[k], what[k]);
         dw2_log("native stage: ", line);
     }
 }
@@ -3705,22 +3986,4 @@ static void arrows_mark(const sjob *j)
         never(&shape, "arrows of another shape", (u32)j->batch, 0);
     else
         family_count(0);
-}
-
-/* ParticleVu1's program starts (-1: ParticleVu1 is not what VU1 micro memory holds) */
-int dw2_native_particle_vu1(unsigned int at, int cont)
-{
-    if (!dw2_vu1_program_is("ParticleVu1"))
-        return -1;
-    if (!cont && at == 0x2000) {                       /* "nop E": it stops at PARTICLE */
-        if (dw2_stage_checking == 0)
-            dw2_stage_checking = getenv("DW2_STAGECHECK") ? 1 : -1;
-        if (dw2_stage_checking > 0)
-            return 0;
-        dw2_vu1_pc_set(0x2010);
-        return 1;
-    }
-    if (cont && (at == 0x2010 || at == 0x22e0 || at == 0x2310))
-        return particle_vu1();
-    return 0;
 }

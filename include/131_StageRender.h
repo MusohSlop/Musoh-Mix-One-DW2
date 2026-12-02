@@ -188,4 +188,10 @@ static inline U *Engine(U *p, const U *engine, U tag) { p[0] = tag; p[1] = (U)en
     *p++ = 0x14000000; \
     *p++ = 0;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+/* PC (the scenes drawn natively): an object's matrix and its MSCAL 0 as a scene job, in place of SR_MODEL */
+#define SR_MODEL_PC(p, obj) p = dw2_scene_object(p, &(obj)->m_matrix);
+#endif
+
 #endif
