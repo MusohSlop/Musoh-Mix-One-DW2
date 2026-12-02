@@ -79,10 +79,9 @@ Lanes (2026-12-02, morning):
   (tick 9738); bisecting and a rerun once the sound followed the ticks under lockstep showed it was the real-time
   sound hole, not the VU0 code: the same build with the switch off and on, 30 of 30 frames and every tick equal.
 - **native-memory**: done, merged (below).
-- **native-stage**: running (Step 6 for the stage and the models: natives on named state, builders without VIF
-  codes); owns `native_stage.c`, `native_model.c` and those game units for its run (AGENTS.md).
+- **native-stage**: done, merged (7d6f3111, below); its files are main's again.
 
-**native-stage (2026-12-02, branch `native-stage`, not merged): Step 6 for the stage and the models.** The
+**native-stage (2026-12-02): done, merged at 7d6f3111; Step 6 for the stage and the models.** The
 set-ups reach `port/src/native_stage.c` as jobs announced by a VIF MARK, handed over by the builders under the PC
 guard: `set_stage_draw_env`/`set_world_env`/`draw_stage_transparent` (the draw environment of VU qw 98-107, and the
 first's DIRECT block), `init_env_packet` (matrices and program), the `Stage_Giftag_trans` builders (`set_mipmap_off`,
@@ -98,8 +97,8 @@ DW2_NATIVECHECK is gone; DW2_STAGECHECK and DW2_VUSETUP now cover only the arrow
 branch point (lockstep): US free (battle frames identical) and soak (PASS, 13 of 13), FR and JP free (13 of 13; the
 digest differs by group_def_data's link address only, dumps compared), EU and DE free (PASS, 13 of 13); 18 game
 units verified in five releases. Merged with main c4b18305: US free against main's baseline 253bdad0, every tick
-equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. vu.c functions with no caller left: `dw2_vif1_flip_tops`,
-`dw2_vif1_program`, `dw2_vif1_unpack_plain`, `dw2_vif1_tops_at`. Details: docs/pc_port/native/lanes/native-stage.md.
+equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. The vu.c functions it left without a caller are
+removed (54fc0d73). Details: docs/pc_port/native/lanes/native-stage.md.
 
 **native-memory (2026-12-02): done, merged.** Step 9's to-do list is docs/pc_port/native/memory/ (README.md:
 one row per site with the change and when): scratchpad 323 sites (the frame parity word 0x70003ffc in about 140
@@ -114,21 +113,21 @@ runs of the base.
 
 Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), 7.2 in part (22
 primitives), 8 in part (sound memory images, IOP heap, PCM at load, bank handles), 9.1 (timers), 10.1 (the float
-trap), 10.3 (no call shims). Native by default; the software renderer and GDI fallback are gone. Lockstep is
-repeatable (two runs of one build: the same digest, but for a few ticks around character select, ~2500-2535).
-The texture crashes are fixed (1cdb96d1). The stage set-up packet reaches its program without the VIF (Step 6).
+trap), 10.3 (no call shims). Native by default; the software renderer and GDI fallback are gone. 
+The texture crashes are fixed (1cdb96d1). Step 6 for the stage and the models is done (native-stage): their drawing
+uses neither VU1 nor VIF.
 Lockstep is fully repeatable since da1db710 (the sound follows the ticks). Step 10.1: no float trap left on any
-release's Free Mode or soak runs (SetView fixed, 37722f0b and 1e172998). `pc-windows` holds a build of all five
-releases from 2026-12-02 (main at b1425708); the Downloads copy is older (refreshing it needs Daniel's word).
+release's Free Mode or soak runs (SetView fixed, 37722f0b and 1e172998). `pc-windows` and the Downloads copy hold a build of all
+five releases from main at 253bdad0 (2026-12-02, Daniel approved the refresh).
 
 Next three items for main:
-1. Integrate native-stage when it hands back (A/B on main's now fully repeatable lockstep: two runs of one build
-   give 30/30 frames and every tick equal since da1db710; judge a lane against that).
-2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md) with native-stage, which owns the natives now.
-3. Step 5 in main's files (see the decision below): textures from the uploads (a store keyed by upload)
-   and the renderer interface additions effects/README.md lists; then the frame's command list (the render thread
-   playing a frame's recorded commands where `sceDmaSend` started the chain) once native-stage has the stage and
-   models off the VIF.
+1. Step 6 for the remaining VU1 families: the arrows, the particles and the C++ scenes' engines (`CEffect3D`, the
+   opening) still run their natives on VU state started through the VIF, as the stage did; the same work as
+   native-stage (named state, builders handing data). Then the frame's command list (the render thread playing a
+   frame's recorded commands where `sceDmaSend` started the chain) and the deletion of DMA, VIF and VU1.
+2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md): all ~140 readers and the two natives at once.
+3. Step 5 in main's files (see the decision below): textures from the uploads (a store keyed by upload) and the
+   renderer interface additions effects/README.md lists.
 
 * **Found, 2026-12-01: the crashes with "more than 4096 textures".** Two causes. (1) Japanese text: `PutKanji` keeps
   `sceGsExecLoadImage`'s set-up on its stack, and the 2D path read it by reference when the stream played it (the
