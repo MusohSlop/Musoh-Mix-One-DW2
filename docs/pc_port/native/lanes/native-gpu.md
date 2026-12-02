@@ -71,8 +71,16 @@ is left.
 - 2026-12-02: lane opened by main (branch `native-gpu` from 8ffe73f5, worktree `..\worktrees\native-gpu`).
 - Done: (1) bdc9faa3 the display by name and every sceGs* call replaced (Free Mode, soak, opening, verify5: Log);
   (2) d621ea61 gs.c + gs_gpu.h folded into `port/src/render_gpu.c`; (3) 824d29a3 dw2_gpu_api by name (version 11),
-  render.vert/render.frag, the renderer setting gone. Tests of (2) and (3), the five-release runs, the Windows
-  build and the CPU measurement: the Log.
+  render.vert/render.frag, the renderer setting gone; main 50be5a61 merged (d9036232); (4) 34a85d0b the image
+  set-up records' tags written whole (JP). Exit test done (Log; NATIVE_PLAN Progress): US Free Mode, soak, opening,
+  EU/FR/DE/JP Free Mode, Windows host build, verify5, `nm`, CPU time. Handed back 2026-12-02.
+- Left (not this lane's or later): render_pk.c (sceVif1PkRef and the other packet-library replacements), gif_scan,
+  direct_scan and the `r_list_*` reader lose their callers as native-libs goes on (render.c is this lane's file:
+  main or the next lane deletes them then); the GS's arithmetic kept where it defines pixels (the renderer's state
+  word in render_gpu.c, `r_state_word`/`r_material_word` reading the game's words, render.frag) as documented
+  exceptions; the feedback blur (its state is named in r_display, drawing it is Daniel's later change);
+  docs/pc_port/native/memory/registers.md and mirrors.md still list the removed sites (memory_report.py, native-memory's
+  generator, not re-run).
 - Guest helpers (scratchpad `native-gpu/`): `build_ref.sh REF [DIR]` (a commit into ~/wt/DIR, built in the
   background into /tmp/native-gpu/lin), `g.sh CMD` (a command without a sync), `ab.sh TAG KIND` (on the guest as
   $OUT/ab.sh: a lockstep US run in a folder of its own, compared with $BASE), `rbuild.sh`, `rruns.sh` (regions),
@@ -129,3 +137,7 @@ is left.
   identical against 40b703d4; the digest differs from tick 4944, and the dumps of tick 5000 differ in 510 words,
   every one by -0x40: the pointers into the game's static data, moved 64 bytes by the port's (the graphdev data unit
   left the link), as native-hw2 found at the same tick.
+- With the fix (34a85d0b, lockstep): US Free Mode against 40b703d4 every tick equal (11,217) and 30 of 30 frames;
+  EU (8,137 ticks compared), FR (10,656), DE (11,639) against builds of 40b703d4 every tick equal and 30 of 30
+  frames each; JP 30 of 30 frames (digest: the static data's move, above). The soak and the opening were run on
+  d9036232 (above); the fix changes only stack-held image records, which US does not use (Free Mode the same).

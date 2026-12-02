@@ -123,8 +123,12 @@ are out of the PC link, nothing reads 0x12000000 and the page is not mapped (ps2
 and `gs.frag` are `render.vert`/`render.frag`). `DW2_OPT_RENDERER` and the `renderer` setting are gone. Tested on the
 guest (Linux, lockstep), the merged d9036232: US Free Mode against main's baseline 40b703d4 every tick equal
 (12,860) and 30 of 30 frames identical, the soak every tick equal (24,932) and 30 of 30, the opening (alone) against
-native-hw2/91efbdaa every tick equal and 55 of 55; EU, FR, DE, JP Free Mode against builds of 40b703d4: every tick
-equal and 30 of 30 frames in each (lane Log); the Windows host builds (not run: Defender); verify5 for all 47 edited
+native-hw2/91efbdaa every tick equal and 55 of 55; with the JP fix (34a85d0b) US Free Mode again 30 of 30 and
+every tick, EU, FR, DE Free Mode against builds of 40b703d4 every tick equal and 30 of 30 frames each, JP 30 of 30
+frames, its digest differing from tick 4944 by the static data's move only (dumps of tick 5000: 510 words, every
+one by -0x40). Found and fixed: the Japanese PutKanji and KanjiLoadUV keep their image set-up record on the stack,
+whose tag words the library filled field by field over stack garbage; **Decided (agent):** the port writes the
+tags whole; the Windows host builds (not run: Defender); verify5 for all 47 edited
 units as at the parent; `nm`: no `sceGs`, `dw2_gs_`, `dw2_gif_`, `dw2_dma_` symbol (31 of Step 6's patterns left,
 all native-libs': sceDma, sceGifPk, sceVif1Pk). Found: the opening's lockstep run is not repeatable beside another
 game run (once: a shifted timeline from tick 2100); alone it matched every time. Left: render_pk.c, gif_scan,
