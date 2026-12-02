@@ -66,11 +66,23 @@ caller left.
   the VIF's words only when the family is off (DW2_NATIVE without stage/models). `native_model.c`: camera from
   InitDrawVU1's job copy, fog from the named vf30 (`dw2_native_fog`), no fallback to the vector unit at the MARK
   (logged "NOT DRAWN"), DW2_NATIVECHECK gone (stubs kept for gs.c/vu.c). Committed 605a9eee (US A/B passed, verify5 passed on the 15 units).
-- 2026-12-02 (lane, second piece, being tested): the cells without UNPACK words: with the stage native,
-  draw_one_cell writes each cell as the program reads it at TOP (21 whole quadwords: header, positions, normals,
-  colours, texture coordinates), FlushCells/close_stage_base_data/flush_blocks close the batch with the count
-  (`dw2_native_cell_image`); the native copies the image. Not yet: weapons' DIRECT TEX0 (slot_E288), the unit
-  packet's prebuilt words (built once at load), EU/DE/FR/JP runs, the soak and the opening.
+- 2026-12-02 (lane, second piece, 48f261d2): the cells without UNPACK words: with the stage native, draw_one_cell
+  writes each cell as the program reads it at TOP (21 whole quadwords), FlushCells/close_stage_base_data/
+  flush_blocks close the batch with the count (`dw2_native_cell_image`); and the clipper's qw 67 fix (Log).
+- 2026-12-02 (third piece, dc054e82): draw_weapon's DIRECT TEX0 as a weapon job (`dw2_native_weapon_tex`).
+- Tested at dc054e82 against the branch point 5257fb3c (lockstep, Linux guest): US us_free (battle frames
+  identical, the rest as base against base), US us_soak 600 s (PASS, 13 of 13 frames identical), FR fr_free (13 of
+  13 identical; digest differs from 2484 only by group_def_data's address, 0x40 lower in this link: dump compared),
+  JP jp_free (13 of 13 identical; digest differs from 4944 on: presumably the same address, the dump was cut by the
+  guest's resize). verify5: all 18 edited units match in five releases.
+- NEXT (a fresh session can continue from here): after the guest is back (its /tmp is gone: rebuild the base from
+  ~/wt/native-stage-base or `git archive 5257fb3c`, copy discs one at a time from pc-windowsgamefiles), run
+  EU and DE free (pads eu_free, de_free; scratch script region_ab.sh in the lane's scratchpad folder), the JP
+  digest dump at tick 6000 (DW2_DIGESTDUMP), and the opening (attract with movies, real time, under the lock:
+  no crash, no NOT DRAWN). Left by design: the unit packet's prebuilt VIF words (built once, read as data), the
+  models' game-thread path to the vector unit (shape / no camera: logged, none seen), the set-ups CEffect3D still
+  starts through the VIF (MSCAL 0x400; logged, read from the named draw environment), the parity word.
+
 
 ## Log
 
