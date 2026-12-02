@@ -324,17 +324,6 @@ static u32 draw_batch(const u32 *in, u32 *o, const u32 *unit, float fog, float d
     return 4 + 3 * count;
 }
 
-/* ---------------------------------------------------------------- the check (DW2_NATIVECHECK), gone
-
-   It let the vector unit draw each model too and compared the kicks: since Step 6 the vector unit no longer gets a
-   model's camera, fog or packets, so there is nothing to compare with. port/src/gs.c and vu.c still name these. */
-int dw2_native_checking;
-const u32 *dw2_vu_unpack_src;
-void dw2_native_check(const unsigned char *mem, unsigned int addr, unsigned int size)
-{
-    (void)mem; (void)addr; (void)size;
-}
-
 /* ---------------------------------------------------------------- at the MARK (DMA thread) */
 
 /* compute job `jb` into `out`; the blocks' ends (per reference) in ends[]; 0 if a value left the finite range */

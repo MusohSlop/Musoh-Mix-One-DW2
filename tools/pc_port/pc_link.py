@@ -651,28 +651,16 @@ def stage3(built, a, out, defs, unresolved):
     pobj = out / 'port'
     pobj.mkdir(exist_ok=True)
     port_objs, provided = [], set()
-    # The VU1 microprograms of this region's executable as C (tools/pc_port/vu_compile.py; port/src/vu.c includes
-    # the result). Derived from game code, so it is made here, in the build directory.
-    gen = out / 'gen'
-    gen.mkdir(exist_ok=True)
+    # (The VU1 microprograms were compiled to C here by tools/pc_port/vu_compile.py for port/src/vu.c until Step 6:
+    # every VU1 program is C in port/src now, and vu.c has no VU1.)
     vuc = []
-    elfs = sorted(p for p in Path(a.evidence).glob('S[A-Z][A-Z][A-Z]_[0-9][0-9][0-9].[0-9][0-9]') if p.is_file())
-    if elfs:
-        r = subprocess.run([sys.executable, str(ROOT / 'tools/pc_port/vu_compile.py'), str(elfs[0]), '--out',
-                            str(gen / 'vu_compiled.h')], capture_output=True, text=True)
-        if r.returncode:
-            raise RuntimeError('vu_compile failed:\n' + r.stderr[-800:])
-        print('stage 3: ' + r.stdout.strip().replace('\n', '\n         '))
-        vuc = ['-I', str(gen), '-D', 'DW2_VU_COMPILED']
-    else:
-        print('stage 3: no executable in the evidence directory: the VU1 programs stay interpreted')
 
     def port_compile(src, o, extra):
         cc = a.cxx if src.suffix == '.cpp' else a.cc
         cmd = [cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
                '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + \
               (['-D', 'DW2_PAL=1'] if a.pal else []) + vuc + extra + ['-c', str(src), '-o', str(o)]
-        # an object is kept while nothing it was made from has changed (vu.c with its compiled programs takes long)
+        # an object is kept while nothing it was made from has changed
         pre = subprocess.run(cmd[:-4] + ['-E', str(src)], capture_output=True)
         key = hashlib.sha256(' '.join(cmd).encode() + pre.stdout).hexdigest()
         stamp = Path(str(o) + '.key')

@@ -2361,8 +2361,7 @@ void dw2_pc_opening(int on)
                : "the attract opening has ended", 0);
     {   /* how it went: the opening is made for one step a vertical blank (its music lasts as long as its steps) */
         extern unsigned int dw2_sync_stats[4], dw2_times[8];
-        static unsigned int s0[4], t0[8], vc0[2];
-        static unsigned long long tsc0;
+        static unsigned int s0[4], t0[8];
         static long long began;
         if (!on && began) {
             char line[200];
@@ -2371,30 +2370,8 @@ void dw2_pc_opening(int on)
                      opening_steps[0] + opening_steps[1], opening_steps[0], blanks, (unsigned int)((dw2_now_us() - began) / 1000), (dw2_sync_stats[1] - s0[1]) / 1000,
                      (dw2_sync_stats[2] - s0[2]) / 1000, (dw2_sync_stats[3] - s0[3]) / 1000, (dw2_times[0] - t0[0]) / 1000, (dw2_times[2] - t0[2]) / 1000);
             dw2_log("the opening ran ", line);
-            {
-                extern unsigned int dw2_vu_counts[4];
-                extern unsigned long long dw2_vu_cycles[4];
-                extern int dw2_vu_cycles_on;
-                snprintf(line, sizeof line, "%u VU1 program starts, %u checks of the program memory after uploads", dw2_vu_counts[1] - vc0[1], dw2_vu_counts[0] - vc0[0]);
-                dw2_log("the opening ran ", line);
-                if (dw2_vu_cycles_on) {
-                    double per_ms = (double)(__builtin_ia32_rdtsc() - tsc0) / ((double)(dw2_now_us() - began) / 1000.0);
-                    snprintf(line, sizeof line, "VIF1 data %u ms, of that VU1 programs %u ms, of that XGKICK %u ms", (unsigned int)((double)dw2_vu_cycles[2] / per_ms),
-                             (unsigned int)((double)dw2_vu_cycles[0] / per_ms), (unsigned int)((double)dw2_vu_cycles[1] / per_ms));
-                    dw2_log("the opening ran ", line);
-                }
-            }
         }
         opening_steps[0] = opening_steps[1] = 0;
-        {
-            extern unsigned int dw2_vu_counts[4];
-            extern unsigned long long dw2_vu_cycles[4];
-            extern int dw2_vu_cycles_on;
-            vc0[0] = dw2_vu_counts[0]; vc0[1] = dw2_vu_counts[1];
-            dw2_vu_cycles_on = getenv("DW2_OPENINGLOG") != 0;
-            dw2_vu_cycles[0] = dw2_vu_cycles[1] = dw2_vu_cycles[2] = 0;
-            tsc0 = __builtin_ia32_rdtsc();
-        }
         __builtin_memcpy(s0, dw2_sync_stats, sizeof s0);
         __builtin_memcpy(t0, dw2_times, sizeof t0);
         began = dw2_now_us();

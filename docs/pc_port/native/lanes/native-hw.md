@@ -72,7 +72,10 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   (4) dmac.c replaced by the render thread's send queue; (5) the VIF and VU1 out of vu.c, rd()'s fallback named;
   (6) the GPU translator driven by materials (gs.c's GIF parser and register model out); (7) the target pictures and
   screen effects as renderer operations (the GS memory out); the grey-out as its own commit; (8) dw2_gpu_api.
-- Done: (1) infrastructure (1129cd36, DW2_LIST, default the chain). In progress: (1) the check's findings, (2).
+- Done: (1) the lists (1129cd36, 5cb7ac4d: default on), (2) (5cb7ac4d), (3) read where sent (599cfcea), (4) dmac.c
+  deleted (f0a64e7e), (5) VU1 and the VIF out of vu.c (next commit). Not begun: (6), (7), (8); the game-side calls of
+  003_system and the 2D and opening builders still use the libraries' names (the nm exit test fails, State below).
+- Lane baselines of 5cb7ac4d (after the static-data move): `$OUT/b2/ab/{free,soak,opening}` on the guest.
 - Guest helpers (not in the repository): `~/nhw-gbuild.sh TAG` builds the synced tree as `~/wt/native-hw-TAG` into
   `$OUT/TAG/lin`; `~/nhw-grun.sh BUILD NAME SECS "ENV" [PAD] [TICKS]` runs it in lockstep into `$OUT/BUILD/ab/NAME`.
 
@@ -101,3 +104,11 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   in 25 C++ units still write the PS2's records there; like Step 4's 2D reader this reads a layout the builders
   write, and their rewrite to record directly is left (the list of builders: docs/pc_port/native/layouts/
   opening.md and index.md). The scenes' MARKs are recorded by their builders (sc_tag) as before.
+- Decided (agent): the render thread replaces the DMA thread one for one (a queue of sends in the order the game
+  makes them, a channel busy until what was sent on it is played), because the frames' timing (frame N played
+  while N+1 is built, data read when played) is what keeps the pictures identical; the game's waits
+  (sceGsSyncPath, the library's) wait on that. A send without a list is logged and not drawn (none in the tests).
+- Decided (agent): what the game's VU0 code stores at VU1's register addresses (0x4000-0x43ff of VU0's data
+  space: the fog switch to vf30) is kept by name in native_stage.c (vu0_put_vf, vu0_put_vi) and is what rd()
+  reads for a lane no set-up has set, because no VU1 program runs: that storage was VU1's register file only in
+  name. vu.c keeps the VU0 interpreter (Step 7) and nothing of VU1 or the VIF; vu_compile.py leaves the build.

@@ -10,7 +10,6 @@ typedef unsigned int u32;
 typedef unsigned long long u64;
 
 void dw2_render_enqueue(const void *qw, unsigned int count);    /* gs.c */
-void dw2_vif1_data(const void *data, unsigned int qwc, int unit);   /* vu.c */
 void dw2_gif_data(const void *qw, unsigned int count);              /* gs.c */
 int dw2_render_direct(const void *data, unsigned int qwc);
 int dw2_render_gif(const void *data, unsigned int qwc);
@@ -547,8 +546,11 @@ void dw2_render_play(unsigned int imm)
             break;
         if (p[0] == RC_REF) {
             const void *d = (const void *)p[2];
-            if (p[1] == 0 && !dw2_render_direct(d, p[3]))
-                dw2_vif1_data(d, p[3], 0);
+            if (p[1] == 0 && !dw2_render_direct(d, p[3])) {
+                static u32 told;                    /* (the VIF is gone: the 2D reader took it when it was added) */
+                if (told++ < 10)
+                    dw2_log("2d: ", "a reference the 2D reader no longer takes, not drawn");
+            }
             else if (p[1] == 1 && !dw2_render_gif(d, p[3]))
                 dw2_gif_data(d, p[3]);
             else if (p[1] == 2)
