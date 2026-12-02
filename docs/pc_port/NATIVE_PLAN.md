@@ -89,7 +89,7 @@ Lanes (2026-12-02, morning):
   the translator, the GS memory, dw2_gpu_api and the game's library names left.
 - **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
   C++ scenes' engines left (proposal in its brief).
-- **native-hw2**: handed back (branch `native-hw2`, below): the translator on named state (gs.c's GIF parser and
+- **native-hw2**: done, merged (40b703d4): the translator on named state (gs.c's GIF parser and
   register model gone), no GS memory, the grey-out by the game's arithmetic; the display set-up, dw2_gpu_api and
   the game's library calls left.
 
@@ -260,12 +260,13 @@ Lockstep is fully repeatable since da1db710 (the sound follows the ticks). Step 
 release's Free Mode or soak runs (SetView fixed, 37722f0b and 1e172998). `pc-windows` and the Downloads copy hold a build of all
 five releases from main at 253bdad0 (2026-12-02, Daniel approved the refresh).
 
-Next three items for main:
-1. Integrate native-scenes and native-textures as they hand back (each judged against main's stored baseline;
-   `tools/pc_port/base_run.sh`), then remove from gs.c, vu.c and dmac.c what they leave without a caller.
-2. The frame's command list: once no VU1 program is started by the VIF, the render thread plays a frame's recorded
-   commands where `sceDmaSend` started the chain; then DMA, VIF, VU1 and (after native-textures) the GS memory go
-   (Step 6 items 1-6, `last-packet-renderer` tagged first).
+Next three items for main (2026-12-02, after native-hw2's merge at 40b703d4: dmac.c, the VIF, VU1, the GS register
+model, the GIF parser and the GS memory are gone; baselines `~/dw2-baselines/native-hw2/91efbdaa`):
+1. Step 6's rest as lanes: the display set-up and `dw2_gpu_api` as the renderer interface, gs.c and gs_gpu.h folded
+   into render.c (port side); the game's library calls in about 160 units (game side, verify5 unit by unit), until
+   `nm` finds no `sceDma`/`sceVif1`/`sceGif`/`sceGs`/`dw2_gs_`/`dw2_gif_`/`dw2_dma_` symbol.
+2. Step 7.2's rest (pure VU0 entry points, INIT_REGS as a table, the VU0 interpreter deleted), then the measurement
+   after Step 6.
 3. Step 10.2 (the interrupt model) and Step 9 (the memory model, 64-bit) after Step 6, from the lists in
    docs/pc_port/native/memory/.
 

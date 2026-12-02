@@ -75,3 +75,4 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   units of its brief; main only merges and tests until it hands back.
 - 2026-12-02: lane native-hw's first part is merged (c856ccd4: dmac.c, the VIF and VU1 gone). Its second part runs as
   branch `native-hw2` (`..\worktrees\native-hw2`) with the same ownership as above until it hands back.
+- 2026-12-02: lane native-hw2 has handed back (merged at 40b703d4); its files are main's again.
