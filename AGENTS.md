@@ -73,3 +73,5 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   that lane owns `gs.c`, `gs_gpu.h`, `render.c`, `render_pk.c`, `dmac.c`, `vu.c`, `gslib.c`, `texstore.c`,
   `native_stage.c`, `native_model.c`, `dw2_render.h`, `dw2_native.h`, `dw2_host.h`, the host's renderer and the game
   units of its brief; main only merges and tests until it hands back.
+- 2026-12-02: lane native-hw's first part is merged (c856ccd4: dmac.c, the VIF and VU1 gone). Its second part runs as
+  branch `native-hw2` (`..\worktrees\native-hw2`) with the same ownership as above until it hands back.

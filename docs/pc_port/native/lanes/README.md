@@ -63,6 +63,8 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
   to `$OUT/gf/<r>/disc.bin` for the run and delete the copy afterwards.
 - Digests: since 2026-12-01 the tick digest hashes a pointer into the game heap as its offset, so builds whose
   port data differ in size compare. A difference that remains is a difference in the simulation.
+- Before handing back, a lane stops every process it started on the guest (wait loops included: on 2026-12-02 four
+  finished lane's `while ... ; do read -t ...` loops spun at 100% for seven hours).
 - At most two heavy processes of a lane on the guest at a time (a build is one, a game run is one): the guest has 14
   cores for main and every lane. Its root disk is small and nearly full: delete a lane's `~/wt/<lane>-*` copies and
   bulky `/tmp/<lane>` files when done with them.
