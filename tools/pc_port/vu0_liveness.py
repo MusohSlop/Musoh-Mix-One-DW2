@@ -287,12 +287,10 @@ def report_trace(paths, result):
     """Edges recorded by DW2_VU0TRACE builds (several files: their union), by primitive name."""
     edges, used = {}, set()
     for path in paths.split(','):
-        names = []
+        names = re.search(r'#define DW2_TR_NAMES "([^"]*)"', HDR.read_text(encoding='latin1')).group(1).split()
         for line in open(path):
             p = line.split()
-            if p and p[0] == 'names':
-                names = p[1:]
-            elif p and p[0] == 'edge':
+            if p and p[0] == 'edge':
                 w, r = names[int(p[1])], names[int(p[2])]
                 soft = len(p) > 5
                 d = edges.setdefault((w, r), {})

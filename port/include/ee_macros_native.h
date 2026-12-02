@@ -329,6 +329,89 @@ static __inline__ unsigned int dw2n_half_project_flag(dw2n_q *proj, dw2n_q *keep
     return (dot == 0.0f ? 8u : 0u) | ((dw2n_bits(dot) & 0x80000000u) ? 0x80u : 0u);
 }
 
+/* ee_vu0_dist3d / ee_vu0_dist2d: |b - a| over xyz or xz. The replay moves lanes by multiplying with VF31.x, which
+   only EE_VU0_INIT_REGS writes (1.0; the trace builds record no other writer before a read) */
+static __inline__ float dw2n_dist3d(const void *a, const void *b)
+{
+    dw2n_q p = dw2n_load(a), q = dw2n_load(b);
+    float dx = dw2n_sub(q.f[0], p.f[0]), dy = dw2n_sub(q.f[1], p.f[1]), dz = dw2n_sub(q.f[2], p.f[2]);
+    float acc = dw2n_mul(dx, dx);
+    acc = dw2n_madd(acc, dw2n_mul(1.0f, dy), dy);
+    return dw2n_sqrt_q(dw2n_madd(acc, dw2n_mul(1.0f, dz), dz));
+}
+static __inline__ float dw2n_dist2d(const void *a, const void *b)
+{
+    dw2n_q p = dw2n_load(a), q = dw2n_load(b);
+    float dx = dw2n_sub(q.f[0], p.f[0]), dz = dw2n_sub(q.f[2], p.f[2]);
+    return dw2n_sqrt_q(dw2n_madd(dw2n_mul(dx, dx), dw2n_mul(1.0f, dz), dz));
+}
+
+/* ------------------------------------------------------------------ the cloth normals (CClothObj::CalcNormalVector)
+
+   EE_VU0_NORMAL_PIPE_INIT / _STEP / _DRAIN: a software pipeline three steps deep. A step takes the edges of
+   its quad (VF5, VF6), the cross product of the edges one step back (VF7, kept in VF10, then VF11), the
+   squared length summed over two steps (VF8, VF9) and its reciprocal root (Q), and stores the normal of the
+   quad three steps back (VF12, w 0). The first three stores land in the caller's dummy. */
+typedef struct dw2n_normal_pipe {
+    dw2n_q e5, e6, sq, n10, n11;
+    float q;
+} dw2n_normal_pipe;
+
+static __inline__ void dw2n_normal_pipe_init(dw2n_normal_pipe *s)
+{
+    __builtin_memset(s, 0, sizeof *s);
+}
+
+/* VRSQRT Q, vf0.w, ft: 1 / sqrt |t|; 1 / 0 the largest value with the sign of t */
+static __inline__ float dw2n_rsqrt_one(float t)
+{
+    double v = dw2n_in(t), r;
+    if (v < 0)
+        v = -v;
+    r = __builtin_sqrt(v);
+    if (r == 0.0)
+        return dw2n_float((dw2n_bits(t) & 0x80000000u) | 0x7f7fffffu);
+    return dw2n_out(1.0 / (double)dw2n_out(r));
+}
+
+/* one step; p0 null for a drain step (no new quad) */
+static __inline__ void dw2n_normal_pipe_step(dw2n_normal_pipe *s, void *out, const void *p0, const void *p1,
+                                             const void *p2, const void *p3)
+{
+    float acc[3], sum;
+    dw2n_q n7, o;
+    int k;
+    acc[0] = dw2n_mul(s->e6.f[1], s->e5.f[2]);
+    acc[1] = dw2n_mul(s->e6.f[2], s->e5.f[0]);
+    acc[2] = dw2n_mul(s->e6.f[0], s->e5.f[1]);
+    n7.f[0] = dw2n_out(dw2n_in(acc[0]) - (double)dw2n_mul(s->e5.f[1], s->e6.f[2]));
+    n7.f[1] = dw2n_out(dw2n_in(acc[1]) - (double)dw2n_mul(s->e5.f[2], s->e6.f[0]));
+    n7.f[2] = dw2n_out(dw2n_in(acc[2]) - (double)dw2n_mul(s->e5.f[0], s->e6.f[1]));
+    sum = dw2n_add(s->sq.f[0], s->sq.f[2]);
+    for (k = 0; k < 3; k++)
+        o.f[k] = dw2n_mul(s->n11.f[k], s->q);
+    o.f[3] = 0.0f;
+    if (p0) {
+        dw2n_q a = dw2n_load(p0), b = dw2n_load(p1);
+        for (k = 0; k < 4; k++)
+            s->e5.f[k] = dw2n_sub(b.f[k], a.f[k]);
+    }
+    for (k = 0; k < 3; k++)
+        s->sq.f[k] = dw2n_mul(n7.f[k], n7.f[k]);
+    s->q = dw2n_rsqrt_one(sum);
+    for (k = 0; k < 3; k++)
+        s->n11.f[k] = s->n10.f[k];
+    if (p0) {
+        dw2n_q c = dw2n_load(p2), d = dw2n_load(p3);
+        for (k = 0; k < 4; k++)
+            s->e6.f[k] = dw2n_sub(d.f[k], c.f[k]);
+    }
+    for (k = 0; k < 3; k++)
+        s->n10.f[k] = n7.f[k];
+    dw2n_store(out, &o);
+    s->sq.f[0] = dw2n_add(s->sq.f[0], s->sq.f[1]);
+}
+
 /* ------------------------------------------------------------------ the stage clip (037_stageclp)
 
    set_mat2vu0reg loads GsWCMATRIX1/2 once a frame (VF1-VF4, VF5-VF8) for the clip tests that follow in other
@@ -413,6 +496,7 @@ static __inline__ void dw2n_clip_bbox8(int which, int *first, int *second)
 
    A switched function's replay is compiled under the name dw2_replay_<name> (and never called); a switched
    statement macro is defined again. The public names then lead to the dw2n_ forms. */
+#ifndef DW2N_NO_FUNCS
 #define ee_copy16 dw2_replay_ee_copy16
 #define ee_copy16_nomem dw2_replay_ee_copy16_nomem
 #define ee_copy16_split dw2_replay_ee_copy16_split
@@ -435,7 +519,19 @@ static __inline__ void dw2n_clip_bbox8(int which, int *first, int *second)
 #define ee_vu0_mul_matrix dw2_replay_ee_vu0_mul_matrix
 #define ee_vu0_copy_matrix dw2_replay_ee_vu0_copy_matrix
 #define ee_vu0_normalize3 dw2_replay_ee_vu0_normalize3
+#endif
+#ifndef DW2N_NO_CLIP
+#define ee_vu0_load_wc_matrices dw2_replay_ee_vu0_load_wc_matrices
+#define ee_vu0_dist3d dw2_replay_ee_vu0_dist3d
+#define ee_vu0_dist2d dw2_replay_ee_vu0_dist2d
+#define ee_vu0_clip2_wcm1 dw2_replay_ee_vu0_clip2_wcm1
+#define ee_vu0_clip2_wcm2 dw2_replay_ee_vu0_clip2_wcm2
+#define ee_vu0_bbox_corners dw2_replay_ee_vu0_bbox_corners
+#define ee_vu0_clip_bbox8_wcm1 dw2_replay_ee_vu0_clip_bbox8_wcm1
+#define ee_vu0_clip_bbox8_wcm2 dw2_replay_ee_vu0_clip_bbox8_wcm2
+#endif
 #include "ee_macros_pc.h"
+#ifndef DW2N_NO_FUNCS
 #undef ee_copy16
 #undef ee_copy16_nomem
 #undef ee_copy16_split
@@ -458,6 +554,18 @@ static __inline__ void dw2n_clip_bbox8(int which, int *first, int *second)
 #undef ee_vu0_mul_matrix
 #undef ee_vu0_copy_matrix
 #undef ee_vu0_normalize3
+#endif
+#ifndef DW2N_NO_CLIP
+#undef ee_vu0_load_wc_matrices
+#undef ee_vu0_dist3d
+#undef ee_vu0_dist2d
+#undef ee_vu0_clip2_wcm1
+#undef ee_vu0_clip2_wcm2
+#undef ee_vu0_bbox_corners
+#undef ee_vu0_clip_bbox8_wcm1
+#undef ee_vu0_clip_bbox8_wcm2
+#endif
+#ifndef DW2N_NO_FUNCS
 #define ee_copy16 dw2n_copy16
 #define ee_copy16_nomem dw2n_copy16
 #define ee_copy16_split dw2n_copy16
@@ -480,6 +588,20 @@ static __inline__ void dw2n_clip_bbox8(int which, int *first, int *second)
 #define ee_vu0_mul_matrix dw2n_vu0_mul_matrix
 #define ee_vu0_copy_matrix dw2n_vu0_copy_matrix
 #define ee_vu0_normalize3 dw2n_vu0_normalize3
+#endif
+#ifndef DW2N_NO_CLIP
+#define ee_vu0_load_wc_matrices dw2n_load_wc_matrices
+#define ee_vu0_dist3d dw2n_dist3d
+#define ee_vu0_dist2d dw2n_dist2d
+#define ee_vu0_clip2_wcm1(a, b) dw2n_clip2(0, a, b)
+#define ee_vu0_clip2_wcm2(a, b) dw2n_clip2(1, a, b)
+#define ee_vu0_bbox_corners dw2n_bbox_corners
+#define ee_vu0_clip_bbox8_wcm1(first, second) dw2n_clip_bbox8(0, first, second)
+#define ee_vu0_clip_bbox8_wcm2(first, second) dw2n_clip_bbox8(1, first, second)
+#undef EE_VU0_LOAD_WC_MATRICES
+#define EE_VU0_LOAD_WC_MATRICES(m1, m2) dw2n_load_wc_matrices(m1, m2)
+#endif
+#ifndef DW2N_NO_MACROS
 #undef EE_COPY16
 #define EE_COPY16(destination, source) dw2n_copy16(destination, source)
 #undef EE_VSUB_XYZW
@@ -498,6 +620,7 @@ static __inline__ void dw2n_clip_bbox8(int which, int *first, int *second)
 #define EE_VU0_PROJECT_XYZ(dir, vec) dw2n_project_xyz(dir, vec)
 #undef EE_VU0_PROJECT_XYZ_NM
 #define EE_VU0_PROJECT_XYZ_NM(dir, vec) dw2n_project_xyz(dir, vec)
+#endif
 #endif
 
 #endif /* DW2_EE_MACROS_NATIVE_H */

@@ -314,7 +314,46 @@ static void t_clip(void)
     }
 }
 
+/* a run of pipeline steps and the drain; the first three stores (the caller's dummy) are not compared */
+static void t_normal_pipe(void)
+{
+    dw2n_normal_pipe s;
+    qw p[4], o1, o2;
+    int k, j, n = 1 + rnd() % 12;
+    scramble();
+    EE_VU0_NORMAL_PIPE_INIT();
+    dw2n_normal_pipe_init(&s);
+    for (k = 0; k < n + 3; k++) {
+        rbytes(&o1, 16); o2 = o1;
+        if (k < n) {
+            for (j = 0; j < 4; j++) rq(&p[j]);
+            EE_VU0_NORMAL_PIPE_STEP(&o1, &p[0], &p[1], &p[2], &p[3]);
+            dw2n_normal_pipe_step(&s, &o2, &p[0], &p[1], &p[2], &p[3]);
+        } else {
+            EE_VU0_NORMAL_PIPE_DRAIN(&o1);
+            dw2n_normal_pipe_step(&s, &o2, 0, 0, 0, 0);
+        }
+        if (k >= 3)
+            report("EE_VU0_NORMAL_PIPE", &o1, &o2, 16);
+    }
+}
+
+/* with VF31 as EE_VU0_INIT_REGS leaves it (1, 1, 1, 1) */
+static void t_dist(void)
+{
+    qw a, b;
+    float r1, r2;
+    int k;
+    rq(&a); rq(&b);
+    scramble();
+    for (k = 0; k < 4; k++) dw2_vu0.vf[31].f[k] = 1.0f;
+    if (rnd() & 1) { r1 = ee_vu0_dist3d(&a, &b); r2 = dw2n_dist3d(&a, &b); report("ee_vu0_dist3d", &r1, &r2, 4); }
+    else { r1 = ee_vu0_dist2d(&a, &b); r2 = dw2n_dist2d(&a, &b); report("ee_vu0_dist2d", &r1, &r2, 4); }
+}
+
 static const struct { const char *name; void (*run)(void); } tests[] = {
+    { "dist3d / dist2d", t_dist },
+    { "EE_VU0_NORMAL_PIPE", t_normal_pipe },
     { "clip (wc matrices, pair, box)", t_clip },
     { "EE_VU0_HALF_PROJECT_FLAG", t_half_project_flag },
     { "copy16", t_copy16 }, { "copy16_nomem", t_copy16_nomem }, { "copy16_split", t_copy16_split },

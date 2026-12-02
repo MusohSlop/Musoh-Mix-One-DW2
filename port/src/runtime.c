@@ -75,7 +75,6 @@ int close(int fd);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 static struct { unsigned short prim; unsigned int inv; } tr_tag[DW2_TR_NRES];
 static unsigned int tr_inv, tr_prim, tr_soft, tr_key[1 << 16], tr_count[1 << 16];
-static const char tr_names[] = DW2_TR_NAMES;
 
 static void tr_dump(void)
 {
@@ -87,9 +86,6 @@ static void tr_dump(void)
         path = getenv("DW2_VU0TRACE"), fd = 0;
     if (!path || (fd = open(path, 0x241, 0644)) < 0)
         return;
-    write(fd, "names ", 6);
-    write(fd, tr_names, sizeof tr_names - 1);
-    write(fd, "\n", 1);
     for (k = 0; k < (1u << 16); k++)
         if (tr_key[k]) {
             unsigned int key = tr_key[k] - 1, res = key & 0xff;

@@ -2,9 +2,10 @@
 #define DW2_EE_MACROS_H
 #include "platform.h"
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-/* PC build: the same primitives replayed in C on the VU0/EE state of port/include/dw2_vu0.h,
-   generated from this file by tools/pc_port/ee_macros_pc.py. */
-#include "ee_macros_pc.h"
+/* PC build: the primitives in plain C where nothing reads the VU0 state they leave (port/include/
+   ee_macros_native.h), the others replayed in C on the VU0/EE state of port/include/dw2_vu0.h, generated from
+   this file by tools/pc_port/ee_macros_pc.py (ee_macros_native.h includes it). */
+#include "ee_macros_native.h"
 #else /* PS2 */
 /*
  * Shared EE / VU0 macro-mode primitives for the `exact-macro` tier (docs/PROCESS.md 2-3).
