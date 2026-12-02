@@ -1,5 +1,8 @@
 #include "ee_macros.h"
 #include "029_effect.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 
 static __inline__ float project_fog_vertex(int *iv, sceVu0FMATRIX world, float *position)
 {
@@ -91,6 +94,52 @@ void draw_sheet(Sheet *sheet, int index)
         vertex_xyzf(body, i, iv[0], iv[1], (u16)iv[2], (unsigned char)iv[3]);
         vertex_stq((SheetInfo *)sheet, body, i, q);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    switch (sheet->state[0]) {
+    case 1:
+        d2s_ref_env(pk, SheetAlphaADD1, 4);
+        break;
+    case 2:
+        d2s_ref_env(pk, SheetAlphaADD2, 4);
+        break;
+    case 3:
+        d2s_ref_env(pk, SheetAlphaSUB, 4);
+        break;
+    case 0:
+        d2s_ref_env(pk, SheetAlphaOff, 4);
+        break;
+    }
+    size = 3;
+    if (sheet->state[0] == 0) {
+        d2s_ref_env(pk, TestRegNoAlpha, 1);
+    } else {
+        d2s_ref_env(pk, TestReg, 1);
+    }
+    switch (sheet->state[1]) {
+    case 0:
+        d2s_ref_env(pk, EffDimxReg, 1);
+        break;
+    case 1:
+        d2s_ref_env(pk, EffDimxRegD, 1);
+        break;
+    case 2:
+    default:
+        ((struct SheetReg *)RetDimxReg)->data = gDither[index];
+        d2s_ref_env(pk, RetDimxReg, 1);
+        break;
+    }
+    switch (sheet->state[4]) {
+    case 0:
+    default:
+        d2s_ref_env(pk, Tex1RegOn, 1);
+        break;
+    case 1:
+        d2s_ref_env(pk, Tex1RegOff, 1);
+        break;
+    }
+    d2s_ref_env(pk, &sheet->clamp, 1);
+    d2s_ref_sheet(pk, packet);
+#else
     switch (sheet->state[0]) {
     case 1:
         sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
@@ -135,4 +184,5 @@ void draw_sheet(Sheet *sheet, int index)
     }
     sceVif1PkRef(pk, &sheet->clamp, size, 0, 0, 0);
     sceVif1PkRef(pk, packet, 9, 0, 0, 0);
+#endif
 }

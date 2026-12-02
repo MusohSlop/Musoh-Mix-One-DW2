@@ -1,5 +1,8 @@
 #include "ee_macros.h"
 #include "029_effect.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_setprim_rec.h"
+#endif
 extern int gGameMode;
 extern sceVu0FMATRIX ViewRotMatForEffLight;
 static __inline__ float project_fog_vertex(int *iv, sceVu0FMATRIX world, float *position)
@@ -73,10 +76,19 @@ void draw_sheet_light(Sheet *sheet, int index)
     vertex_stq(sheet, body, 2, q);
     vertex_alpha(body, 3, alpha);
     vertex_stq(sheet, body, 3, q);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    d2s_ref_env(pk, SheetAlphaADD1, 4);
+    d2s_ref_env(pk, TestReg, 1);
+    d2s_ref_env(pk, EffDimxRegD, 1);
+    d2s_ref_env(pk, Tex1RegOn, 1);
+    d2s_ref_env(pk, &sheet->clamp, 1);
+    d2s_ref_sheet(pk, packet);
+#else
     sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
     sceVif1PkRef(pk, TestReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, EffDimxRegD, 3, 0, 0, 0);
     sceVif1PkRef(pk, Tex1RegOn, 3, 0, 0, 0);
     sceVif1PkRef(pk, &sheet->clamp, 3, 0, 0, 0);
     sceVif1PkRef(pk, packet, 9, 0, 0, 0);
+#endif
 }
