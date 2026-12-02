@@ -1,6 +1,6 @@
 /* port/src/gs.c: a software Graphics Synthesizer and the VIF1 front end (PC build only).
 
-   The DMA controller (dmac.c) hands this file the GIF channel's data (PATH3); vu.c hands it VIF1 DIRECT/DIRECTHL
+   The render thread (render.c) hands this file the frame lists' GIF data and DIRECT blocks; vu.c hands it VIF1 DIRECT/DIRECTHL
    payloads (PATH2) through dw2_gif_data and VU1 XGKICKs (PATH1) through dw2_gs_xgkick.
 
    GIF: PACKED, REGLIST and IMAGE tags. GS: the drawing registers of both contexts, host-to-local and local-to-
@@ -1117,7 +1117,7 @@ static u32 *queue;
 static volatile u32 q_head, q_tail;
 static volatile long long gs_busy_from;    /* when the GS thread began the chunk it is drawing, or 0 (dw2_gs_queue_state) */
 static u32 *qsrc;                               /* DW2_GSCENSUS: beside each quadword, the address it came from */
-extern unsigned int dw2_census_src;             /* (dmac.c) */          /* written by producers / by the GS thread, in quadwords */
+extern unsigned int dw2_census_src;             /* (render.c) */          /* written by producers / by the GS thread, in quadwords */
 
 /* DW2_TIMELINE=N: from vertical blank N, 400 lines: each blank (display buffer, queue) and each turn of the drawing
    to another buffer, with its time after the blank */
@@ -1283,7 +1283,7 @@ static void gs_start(void)
     pthread_create(&th, 0, gs_thread, 0);
 }
 
-/* (dmac.c, a channel that does not end: where the GS thread is) */
+/* (render.c, a send that is not played: where the GS thread is) */
 void dw2_gs_queue_state(unsigned int *v)
 {
     long long b = gs_busy_from;
@@ -1315,7 +1315,7 @@ static void enqueue(const u32 *qw, unsigned int count)
     }
 }
 
-/* dmac.c: the VIF1 data that follows comes from this address (a ref tag: a model's, a stage piece's or a unit's own
+/* render.c: the VIF1 data that follows comes from this address (a ref tag: a model's, a stage piece's or a unit's own
    block), or from the chain's own packets (0). It goes into the queue between GIF packets, in order with what VU1
    then draws from that data; the GPU renderer names what it draws by it (gs_gpu.h, g_match). */
 void dw2_gs_source(unsigned int address, unsigned int qwc)
@@ -1338,7 +1338,7 @@ static void gray_take(u32 base)
     dw2_gs_drain();
 }
 
-/* dmac.c: a transfer the game sent at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
+/* render.c: a send the game made at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
 void dw2_gs_tick(unsigned int tick)
 {
     u32 q[4] = { 0, 0, TICK_MARK, tick };
@@ -1351,12 +1351,12 @@ void dw2_gs_drain(void)
 {
     struct dw2_ts nap = { 0, 50000 };
     unsigned int spins = 0;
-    extern volatile int dw2_dma_waiting;     /* (platform.c: lockstep holds the blank meanwhile, as for a transfer) */
-    int was = dw2_dma_waiting;
-    dw2_dma_waiting = 1;
+    extern volatile int dw2_render_waiting;     /* (platform.c: lockstep holds the blank meanwhile, as for a transfer) */
+    int was = dw2_render_waiting;
+    dw2_render_waiting = 1;
     while (queue && q_head != q_tail)
         relax(&spins, &nap);
-    dw2_dma_waiting = was;
+    dw2_render_waiting = was;
 }
 
 /* port/src/render.c: a renderer's command (RENDER_MARK and its quadwords), in order with the packets */

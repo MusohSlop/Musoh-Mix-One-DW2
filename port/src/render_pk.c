@@ -128,15 +128,3 @@ void sceGifPkCloseGifTag(sceGifPacket *pPacket)
     pPacket->pCurrent = p;
     r_list_gif(t, 0);
 }
-
-/* sceVif1PkReserve: room the caller fills itself (DW2_LIST=check notes who, for a block the lists do not have) */
-int r_list_mode(void);
-void r_list_reserved(const void *at, unsigned int words, unsigned int caller);
-u_int *sceVif1PkReserve(sceVif1Packet *pPacket, u_int count)
-{
-    u_int *p = pPacket->pCurrent;
-    pPacket->pCurrent += count;
-    if (r_list_mode() == 2)
-        r_list_reserved(p, count, (u_int)__builtin_return_address(0));
-    return p;
-}

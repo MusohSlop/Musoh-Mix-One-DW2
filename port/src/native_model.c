@@ -611,14 +611,14 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
 static void native_mark(unsigned int imm);
 void dw2_native_mark(unsigned int imm)
 {
-    extern volatile unsigned int dw2_dma_at[4];   /* (dmac.c: where the DMA thread is) */
+    extern volatile unsigned int r_send_at[4];    /* (render.c: where the render thread is) */
     int dw2_native_scene_mark(unsigned int imm);   /* the C++ scenes' jobs: two MARKs each (native_stage.c) */
     if (dw2_native_scene_mark(imm))
         return;
-    dw2_dma_at[2] = imm;
-    dw2_dma_at[3] = 1;
+    r_send_at[2] = imm;
+    r_send_at[3] = 1;
     native_mark(imm);
-    dw2_dma_at[3] = 0;
+    r_send_at[3] = 0;
 }
 
 static void native_mark(unsigned int imm)

@@ -485,7 +485,7 @@ static void record_mark(void *vif1_packet, int gif)
     pieces[k].n = rec_head - rec_from;
     pieces[k].seq = rec_seq;
     __sync_synchronize();
-    if (gif) {                                      /* (a quadword of its own, which dmac.c knows) */
+    if (gif) {                                      /* (a quadword of its own: the list entry names it) */
         u32 *p;
         sceGifPkCnt(vif1_packet, 0, 0, 0);
         p = *(u32 **)vif1_packet;
@@ -742,9 +742,9 @@ int dw2_render_gif(const void *data, unsigned int qwc)
    (sceGifPkCloseGifTag), and a reference the 2D reader left as one. The libraries write a packet forward, and the
    skips over room reserved for a job go forward too, so the stream met these in the order of their places: a list
    is played in that order (sorted when it is sent), without a DMA tag or VIF code read. Data an entry names is read
-   when it is played, as the DMA read it. sceDmaSend of a packet with a list plays the list (dmac.c, run_chain);
-   DW2_LIST=0 walks the chain as before, DW2_LIST=check walks it and compares what it meets with the list (the
-   default: the lists). */
+   when it is played, as the DMA read it. sceDmaSend of a packet plays its list on the render thread
+   (below). Until the lists replaced it the DMA controller walked the chain (dmac.c, deleted); DW2_LIST=check
+   compared the two event by event (render.c at 599cfcea). */
 enum { LE_MARK = 1, LE_DIRECT, LE_REF, LE_GIF, LE_PIECE, LE_REFD, LE_VIFS };   /* LE_REFD: DIRECT data a ref tag at `at` names; LE_VIFS: VIF codes and data after a cnt tag */
 typedef struct lent { u32 at, kind, a, b; } lent;
 typedef struct rlist { u32 base, *const *cur, end; int gif; lent *e; u32 n, sorted; } rlist;   /* cur: the packet's write pointer; 0: a list of fixed room (end) */
@@ -752,16 +752,6 @@ typedef struct rlist { u32 base, *const *cur, end; int gif; lent *e; u32 n, sort
 #define LIST_E (1u << 17)
 static rlist lists[LISTS];
 static int nlists;
-
-int r_list_mode(void)                               /* 0 the chain, 1 the lists, 2 both, compared */
-{
-    static int mode = -1;
-    if (mode < 0) {
-        const char *e = getenv("DW2_LIST");
-        mode = !e ? 1 : e[0] == 'c' ? 2 : e[0] != '0';
-    }
-    return mode;
-}
 
 /* sceVif1PkInit/Reset, sceGifPkInit/Reset (render_pk.c): the packet starts again, its list with it */
 void r_list_open(void *packet, int gif)
@@ -798,7 +788,7 @@ static void list_add(const void *at, u32 kind, u32 a, u32 b)
 {
     rlist *l = raw_list ? raw_list : list_at((u32)at);
     lent *e;
-    if (!l || r_list_mode() == 0)
+    if (!l)
         return;
     if (l->n == LIST_E) {
         static u32 told;
@@ -979,7 +969,7 @@ static void ref_events(const u32 *w, u32 qwc, ev_fn fn)
     }
 }
 
-int dw2_src_marked;              /* a reference's data came last: the next data says the source is 0 (dmac.c's deliver, the lists) */
+int dw2_src_marked;              /* a reference's data came last: the next data says the source is 0 (as the DMA controller's deliveries did) */
 
 /* GIF data: each tag and its data (n quadwords from q) as an event */
 void r_gif_events(const unsigned int *q, unsigned int n, void (*fn)(unsigned int, unsigned int, unsigned int))
@@ -1034,7 +1024,7 @@ static int list_events(const rlist *l, ev_fn fn, int marked)
     return marked;
 }
 
-/* playing: what vu.c's VIF and dmac.c's deliver did with each */
+/* playing: what the VIF and the DMA controller did with each */
 extern unsigned int dw2_gs_path;
 void dw2_native_mark(unsigned int imm);
 void dw2_gs_source(unsigned int address, unsigned int qwc);
@@ -1049,125 +1039,209 @@ static void play_event(u32 kind, u32 a, u32 b)
     }
 }
 
-/* the check: the events of the list being compared, and how far the chain has come */
-static struct { u32 kind, a, b; } *chk_ev;
-static u32 chk_n, chk_at, chk_bad, chk_sends, chk_events;
-static const rlist *chk_list;
-int dw2_list_checking;
-static void chk_put(u32 kind, u32 a, u32 b)
+
+/* ---------------------------------------------------------------- sending: the render thread (Step 6)
+
+   What the game sends goes to the render thread in the order it is sent: a packet's list (sceDmaSend of a
+   packet that has one, on the VIF1 or the GIF channel) or a recorded 2D piece (the draw environment, an image
+   load: gslib.c). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
+   the natives at their jobs, the 2D pieces, the packets' DIRECT and GIF data, into the GS thread's queue. The game
+   sees a channel busy until what it sent on it has been played, as it saw a transfer: it waits for that before
+   writing a packet again (r_send_wait), and main_callback's frame is let end before the game goes on
+   (r_send_settle). */
+typedef unsigned long dw2_pthread_t;
+int pthread_create(dw2_pthread_t *t, const void *attr, void *(*fn)(void *), void *arg);
+int pthread_sigmask(int how, const void *set, void *old);
+struct dw2_timespec { long tv_sec, tv_nsec; };
+int nanosleep(const struct dw2_timespec *req, struct dw2_timespec *rem);
+long long dw2_now_us(void);
+extern unsigned int dw2_times[8];
+void dw2_fpu_mode(void);
+void dw2_field_update(void);
+void dw2_gs_tick(unsigned int tick);
+void dw2_gs_queue_state(unsigned int *v);
+unsigned int dw2_script_clock(void);
+#define SPINS 3000u
+#define NAP_MAX 500000
+static void nap_grown(const struct dw2_timespec *nap, unsigned int naps)
 {
-    if (chk_n < LIST_E * 2) {
-        chk_ev[chk_n].kind = kind; chk_ev[chk_n].a = a; chk_ev[chk_n].b = b;
-        chk_n++;
-    }
+    struct dw2_timespec t = *nap;
+    t.tv_nsec = naps < 6 ? nap->tv_nsec << naps : NAP_MAX;
+    if (t.tv_nsec > NAP_MAX)
+        t.tv_nsec = NAP_MAX;
+    nanosleep(&t, 0);
 }
-/* (check mode) who reserved which room of a packet: a ring of the last 65536 */
-static struct rsv_ { u32 from, to, caller; } *rsv;
-static u32 rsv_n;
-void r_list_reserved(const void *at, unsigned int words, unsigned int caller)
+
+enum { S_LIST = 1, S_PIECE };
+#define SENDS 256
+static struct { u32 kind, chan, tick; rlist *l; u32 k; } sends[SENDS];
+static volatile u32 s_head, s_tail;                  /* written by the game's thread / by the render thread */
+static volatile u32 s_pending[2];                    /* per channel (0 VIF1, 1 GIF): sent and not yet played */
+unsigned int r_send_last[2];                         /* the last VIF1 send: when it began playing (us, low word), how long */
+volatile unsigned int r_send_at[4];                  /* where the render thread is: the send, how many, the MARK, in it */
+unsigned int dw2_census_src;                         /* DW2_GSCENSUS: the address of the data being played */
+int dw2_census_on = -1;
+
+static void *render_thread(void *arg)
 {
-    u32 k;
-    if (!rsv)
-        rsv = dw2_big_alloc(65536 * sizeof *rsv);
-    k = rsv_n++ & 65535;
-    rsv[k].from = (u32)at; rsv[k].to = (u32)at + words * 4; rsv[k].caller = caller;
-}
-static u32 rsv_caller(u32 a)
-{
-    u32 i;
-    if (!rsv)
-        return 0;
-    for (i = 0; i < 65536; i++) {
-        u32 k = (rsv_n - 1 - i) & 65535;
-        if (a >= rsv[k].from && a < rsv[k].to)
-            return rsv[k].caller;
+    struct dw2_timespec nap = { 0, 20000 };
+    unsigned int all[32], idle = 0;
+    int i;
+    (void)arg;
+    /* signals (the vertical blank, the watchdog, crashes of the game thread) go to the game's thread: the
+       interrupt handlers are game code and must not run here */
+    for (i = 0; i < 32; i++)
+        all[i] = 0xffffffffu;
+    all[0] &= ~(1u << (27 - 1));                     /* SIGPROF stays: the profiler and the watchdog are port code */
+    pthread_sigmask(0, all, 0);
+    dw2_fpu_mode();
+    for (;;) {
+        u32 t = s_tail;
+        if (t != s_head) {
+            u32 k = t & (SENDS - 1), ch = sends[k].chan;
+            long long t0 = dw2_now_us();
+            __sync_synchronize();
+            r_send_at[0] = sends[k].l ? sends[k].l->base : sends[k].k;
+            r_send_at[1]++;
+            if (sends[k].tick)
+                dw2_gs_tick(sends[k].tick - 1);
+            if (sends[k].kind == S_LIST) {
+                dw2_census_src = sends[k].l->base;
+                dw2_src_marked = list_events(sends[k].l, play_event, dw2_src_marked);
+            } else {
+                dw2_census_src = 0;
+                dw2_render_play(sends[k].k);
+            }
+            dw2_times[ch] += (unsigned int)(dw2_now_us() - t0);
+            if (ch == 0) {
+                r_send_last[0] = (unsigned int)t0;
+                r_send_last[1] = (unsigned int)(dw2_now_us() - t0);
+            }
+            __sync_synchronize();
+            s_tail = t + 1;
+            __sync_fetch_and_sub(&s_pending[ch], 1);
+            dw2_field_update();
+            idle = 0;
+            continue;
+        }
+        if (++idle < SPINS) {
+            __asm__ volatile("pause");
+            continue;
+        }
+        dw2_field_update();                          /* GS CSR FIELD follows real time (platform.c) */
+        nap_grown(&nap, idle - SPINS);
     }
     return 0;
 }
 
-static void chk_report(const char *what, u32 kind, u32 a, u32 b)
+static void send_add(u32 kind, u32 chan, rlist *l, u32 k, u32 tick)
 {
-    static u32 seen[512];
-    u32 key = kind == EV_DIRECT ? ((const u32 *)a)[1] ^ ((const u32 *)a)[2] * 31u ^ ((const u32 *)a)[4] * 977u ^ b : kind << 24 ^ b ^ (a & 0xf000u), i;
-    key |= 1;
-    chk_bad++;
-    for (i = 0; i < 512 && seen[i] && seen[i] != key; i++)
-        ;
-    if (i < 512 && !seen[i]) {                     /* (each kind of difference once: by the data's first words) */
-        seen[i] = key;
-        char line[200];
-        snprintf(line, sizeof line, "%s at event %u of %u (list %08x, %u entries): the chain %u %08x %u, the list %u %08x %u",
-                 what, chk_at, chk_n, chk_list ? chk_list->base : 0, chk_list ? chk_list->n : 0, kind, a, b,
-                 chk_at < chk_n ? chk_ev[chk_at].kind : 0, chk_at < chk_n ? chk_ev[chk_at].a : 0,
-                 chk_at < chk_n ? chk_ev[chk_at].b : 0);
-        dw2_log("list check: ", line);
-        if (kind == EV_DIRECT) {                     /* (whose: the data and the two quadwords before it) */
-            const u32 *d = (const u32 *)a - 8;
-            snprintf(line, sizeof line, "%08x %08x %08x %08x | %08x %08x %08x %08x | %08x %08x %08x %08x | %08x %08x %08x %08x",
-                     d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7], d[8], d[9], d[10], d[11], d[12], d[13], d[14], d[15]);
-            dw2_log("list check: the DIRECT block: ", line);
-            snprintf(line, sizeof line, "reserved by the code at %08x", rsv_caller(a));
-            dw2_log("list check: ", line);
-        }
+    static volatile int started;
+    struct dw2_timespec nap = { 0, 20000 };
+    u32 h = s_head, waits = 0;
+    if (!started && !__sync_lock_test_and_set(&started, 1)) {
+        dw2_pthread_t th;
+        if (pthread_create(&th, 0, render_thread, 0))
+            dw2_log("lists: ", "cannot start the render thread");
     }
+    while (h - s_tail >= SENDS)                      /* (full: the game waits, as for a busy channel) */
+        nap_grown(&nap, waits < 6 ? waits++ : 6);
+    sends[h & (SENDS - 1)].kind = kind;
+    sends[h & (SENDS - 1)].chan = chan;
+    sends[h & (SENDS - 1)].l = l;
+    sends[h & (SENDS - 1)].k = k;
+    sends[h & (SENDS - 1)].tick = tick;
+    __sync_fetch_and_add(&s_pending[chan], 1);
+    __sync_synchronize();
+    s_head = h + 1;
 }
 
-/* dmac.c, run_chain: a transfer starts at `tag` on channel ch (1 VIF1, 2 GIF). 1: its list was played (the chain is
-   not to be walked); 0: walk it (in check mode, compared with the list) */
-int r_list_play(unsigned int tag, int ch)
+/* 1 while something sent on the channel (0 VIF1, 1 GIF) is not played yet */
+int r_send_busy(int chan) { return s_pending[chan & 1] != 0; }
+
+/* wait until what was sent on the channel has been played (the game writes the packet again after this). It does
+   not give up: it says every 6 seconds where the render and GS threads are. */
+void r_send_wait(int chan)
+{
+    struct dw2_timespec nap = { 0, 20000 };
+    unsigned int spins = 0;
+    int n = 0;
+    extern volatile int dw2_render_waiting;             /* (platform.c: lockstep holds the blank meanwhile) */
+    int was = dw2_render_waiting;
+    dw2_render_waiting = 1;
+    while (s_pending[chan & 1]) {
+        if (++spins < SPINS) {
+            __asm__ volatile("pause");
+            continue;
+        }
+        if (++n % 12000 == 0) {                      /* about 6 seconds of naps */
+            char line[200];
+            unsigned int g[2];
+            dw2_gs_queue_state(g);
+            snprintf(line, sizeof line, "channel %d for %d s; the render thread at send %u (%x, MARK %04x, %s); the GS "
+                     "queue %u quadwords, the GS thread %u ms in a chunk", chan, n / 2000, r_send_at[1], r_send_at[0],
+                     r_send_at[2] & 0xffff, r_send_at[3] ? "inside it" : "done", g[0], g[1]);
+            dw2_log("a send is not played: ", line);
+        }
+        nap_grown(&nap, spins - SPINS);
+    }
+    dw2_render_waiting = was;
+}
+
+/* the game sends a packet (tag: its start) on the VIF1 channel (chan 0) or the GIF channel (1): its list */
+void r_send(int chan, const void *tag)
 {
     rlist *l;
-    int mode = r_list_mode();
-    if (!mode || !(l = list_sent(tag)) || l->gif != (ch == 2))
-        return 0;
-    if (mode == 1) {
-        dw2_src_marked = list_events(l, play_event, dw2_src_marked);
-        return 1;
+    r_send_wait(chan);                               /* (a packet is not sent again while it is being played) */
+    l = list_sent((u32)tag);
+    if (!l || l->gif != (chan == 1)) {
+        static u32 told;
+        if (told++ < 10) {
+            char line[64];
+            snprintf(line, sizeof line, "%08x on channel %d", (u32)tag, chan);
+            dw2_log("lists: a packet sent without its list, not drawn: ", line);
+        }
+        return;
     }
-    if (!chk_ev)
-        chk_ev = dw2_big_alloc(LIST_E * 2 * sizeof *chk_ev);
-    chk_n = chk_at = 0;
-    {
-        list_events(l, chk_put, dw2_src_marked);     /* (the chain's deliveries keep the state while walking) */
-    }
-    chk_list = l;
-    dw2_list_checking = 1;
-    return 0;
+    send_add(S_LIST, (u32)chan & 1, l, 0, dw2_script_clock() + 1);
 }
 
-/* (check mode) the chain met an event: vu.c (MARK, DIRECT), dmac.c (GIF data, a piece, a source) */
-void r_list_seen(unsigned int kind, unsigned int a, unsigned int b)
+/* gslib.c: the recorded 2D piece k, on the GIF channel */
+void r_send_piece(unsigned int k)
 {
-    if (!chk_list)
-        return;
-    chk_events++;
-    if (chk_at >= chk_n)
-        chk_report("an event the list does not have", kind, a, b);
-    else if (chk_ev[chk_at].kind != kind || chk_ev[chk_at].a != a || (b && chk_ev[chk_at].b && chk_ev[chk_at].b != b)) {
-        chk_report("a different event", kind, a, b);
-        if (kind != EV_SOURCE && chk_ev[chk_at].kind == EV_SOURCE)
-            chk_at++;                                /* (resynchronise past a source mark) */
-        else if (kind == EV_SOURCE)
+    send_add(S_PIECE, 1, 0, k, 0);
+}
+
+/* After the vertical-blank handlers (platform.c): the frame main_callback has just sent is played before the
+   game's thread goes back to building the next one: on the PS2 a frame's transfer always ended early in the next
+   frame, before the game came back to the buffers it reads (the unit slots, the text printer's letters, the effect
+   packets, the 2D buffers: one copy each, written again every frame). The wait ends after a second at most, and
+   says so, so that a send that waits on something else cannot hold the game. */
+void r_send_settle(void)
+{
+    long long until = dw2_now_us() + 1000000;
+    struct dw2_timespec nap = { 0, 20000 };
+    unsigned int spins = 0;
+    while (s_pending[0] || s_pending[1]) {
+        if (++spins < SPINS) {
+            __asm__ volatile("pause");
+            continue;
+        }
+        if (dw2_now_us() > until) {
+            static unsigned int told;
+            if (told++ < 20)
+                dw2_log("lists: ", "a frame's sends were not played within a second of its vertical blank");
             return;
+        }
+        nap_grown(&nap, spins - SPINS);
     }
-    chk_at++;
 }
 
-void r_list_check_end(void)
+/* The game's DMA library call (main_callback, the opening, the ending): a channel is its registers' address,
+   0x10009000 VIF1 and 0x1000a000 GIF, as sceDmaGetChan (platform.c) gives it */
+void sceDmaSend(void *chan, void *tag)
 {
-    if (!chk_list)
-        return;
-    while (chk_at < chk_n && chk_ev[chk_at].kind == EV_SOURCE)
-        chk_at++;                                    /* (the chain says it at its next delivery) */
-    if (chk_at < chk_n)
-        chk_report("the chain ended before the list", 0, 0, 0);
-    if (++chk_sends % 2000 == 0) {
-        char line[96];
-        snprintf(line, sizeof line, "%u sends, %u events compared, %u different", chk_sends, chk_events, chk_bad);
-        dw2_log("list check: ", line);
-    }
-    chk_list = 0;
-    dw2_list_checking = 0;
+    r_send((u32)chan == 0x1000a000u, tag);
 }
 
 /* the same, read now even while recording (its values go into the recording, not a reference to it): for drawing

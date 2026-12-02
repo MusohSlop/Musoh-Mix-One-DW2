@@ -2314,7 +2314,7 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
     extern unsigned int dw2_times[8];
     static int on = -1;
     static long long last;
-    extern unsigned int dw2_sync_last[6], dw2_vif1_chain[2], dw2_gs_show_us[2];
+    extern unsigned int dw2_sync_last[6], r_send_last[2], dw2_gs_show_us[2];
     static unsigned int lv, lg, pv, pg, pw, lines, hist[16], seen;
     opening_steps[drawn != 0]++;
     if (on < 0)
@@ -2329,9 +2329,9 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
             dw2_log("opening: caught up ", line);
         }
 
-        if (dw2_vif1_chain[0] != seen) {    /* each VIF1 transfer once: how long they take, in 2 ms classes */
-            seen = dw2_vif1_chain[0];
-            hist[dw2_vif1_chain[1] / 2000 > 15 ? 15 : dw2_vif1_chain[1] / 2000]++;
+        if (r_send_last[0] != seen) {    /* each VIF1 transfer once: how long they take, in 2 ms classes */
+            seen = r_send_last[0];
+            hist[r_send_last[1] / 2000 > 15 ? 15 : r_send_last[1] / 2000]++;
             if ((opening_steps[0] + opening_steps[1]) % 600 == 0) {
                 char line[160];
                 snprintf(line, sizeof line, "%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u", hist[0], hist[1], hist[2], hist[3], hist[4],
