@@ -1,4 +1,7 @@
 #include "098_feffect.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"
+#endif
 #include "region.h"
 
 /* EU (SLES_500.57): ZBUF base page: PAL buffers are 640x512 (2 * 0xa0000 / 8K = 0xa0; US/JP 0x8c). */
@@ -13,7 +16,18 @@
 unsigned int *CEffect2D::ResetFrameBuffGSReg(unsigned int *pkt)
 {
     u64 *p;
-
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {
+        d2_u64 q[4];
+        q[0] = 0x5004b;
+        q[1] = 71;
+        q[2] = (0x1000000 | FEFFECT_ZBP);
+        q[3] = 78;
+        (void)p;
+        d2_list_ads(pkt, q, 2);     /* (PC: recorded into the opening's list: port/include/dw2_draw2d.h) */
+        return pkt;
+    }
+#else
     *pkt++ = 0x10000003;
     *pkt++ = 0;
     *pkt++ = 0x13000000;
@@ -26,4 +40,5 @@ unsigned int *CEffect2D::ResetFrameBuffGSReg(unsigned int *pkt)
     p[4] = (0x1000000 | FEFFECT_ZBP);
     p[5] = 78;
     return (unsigned int *)(p + 6);
+#endif
 }

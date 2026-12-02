@@ -4,7 +4,9 @@
 #endif
 
 typedef struct DmaChan { int chcr; } DmaChan;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
 extern char *iop_modules[];
+#endif
 extern DmaChan *gDrawDmaChan, *gVU1DmaChan;
 static void (*gUserCallBack)(void);
 extern volatile unsigned char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
@@ -28,6 +30,13 @@ void init_system(void)
     char path[256];
     int i;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: no IOP to reboot or to load modules into (its services are the port's: the disc, the pads, the memory card,
+       the sound); the disc is opened */
+    (void)path;
+    (void)i;
+    sceCdInit(0);
+#else
     sceSifInitRpc(0);
     while (!sceCdInit(0))
         ;
@@ -44,6 +53,7 @@ void init_system(void)
         strcat(path, ";1");
         sceSifLoadModule(path, 0, "");
     }
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     /* (PC: no VIF, VU or DMA controller to reset) */
 #else

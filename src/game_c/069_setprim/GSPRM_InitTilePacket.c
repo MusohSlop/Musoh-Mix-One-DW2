@@ -2,8 +2,10 @@
 
 void GSPRM_InitTilePacket(GsprmTilePacket *p, int *xy, int z, int *wh, int *col)
 {
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* (PC: the GIF tags are not read: the recorders say the words, include/dw2_setprim_rec.h) */
     p->env.tag[0] = 0x1000000000000007ULL;
     p->env.tag[1] = 0xe;
+#endif
     p->env.tex1.data = 1;
     p->env.tex1.addr = 0x15;
     p->env.clamp.data = 0;
@@ -18,8 +20,10 @@ void GSPRM_InitTilePacket(GsprmTilePacket *p, int *xy, int z, int *wh, int *col)
     p->env.test.addr = 0x48;
     p->env.dthe.data = 0;
     p->env.dthe.addr = 0x45;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
     p->env.ptag[0] = TL_TAG[0] + 1;
     p->env.ptag[1] = TL_TAG[1];
+#endif
     init_tile(&p->prim, 1);
     p->xyz[0].x = (gScreenX + xy[0]) << 4;
     p->xyz[0].y = (gScreenY + xy[1] / gResV_div) << 4;

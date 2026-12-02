@@ -27,9 +27,17 @@ float g_linePos(float start, float end, float rate) {
  if(rate<0.0f)rate=0.0f;
  return start+(end-start)*rate;
 }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the VIF quadword in front of a 2D packet (FLUSH, DIRECT count) is not written: the packets' builders record their
+   words (port/include/dw2_draw2d.h) and nothing reads it */
+void GSPRM_InitVif1Code(unsigned int *p, unsigned int count) {
+ (void)p;(void)count;
+}
+#else
 void GSPRM_InitVif1Code(unsigned int *p, unsigned int count) {
  p[3]=count|0x50000000;p[0]=0x11000000;p[2]=0;p[1]=0;
 }
+#endif
 void g_ivector_SetInitData(int *out, short *in, int type) {
  out[0]=in[0];out[2]=in[2];
  if(type<1)type=1;

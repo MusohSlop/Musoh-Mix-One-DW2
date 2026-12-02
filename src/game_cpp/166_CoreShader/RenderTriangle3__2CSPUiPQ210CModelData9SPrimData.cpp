@@ -1,4 +1,7 @@
 #include "166_CoreShader.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"     /* PC: the strips recorded into the opening's list */
+#endif
 
 /* CVector with its inline constructors and conversion, as this function uses them. */
 struct SVec : CVector {
@@ -30,6 +33,13 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
     int qwc = count;
     qwc *= 3;
     qwc += 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the strip recorded into the opening's list (port/include/dw2_draw2d.h): a Gouraud, textured triangle strip,
+       per vertex ST (with Q), RGBAQ, XYZF2 */
+    d2_list_begin();
+    d2_direct();
+    d2_tag(1, 0x1c);
+#else
     packet[1] = 0;
     packet[0] = qwc | 0x10000000;
     packet += 2;
@@ -40,6 +50,7 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         | ((u64)0x1c << 47) | ((u64)3 << 60);
     ((u64 *)packet)[1] = 0x412;
     packet += 4;
+#endif
     for (int i = 0; i < count; i++, colors++, positions++, normals++) {
         int j;
         SVec position((*positions)[0], (*positions)[1], (*positions)[2], 1.0f);
@@ -58,9 +69,18 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
             texture[0] = asinf(normal[0] / sinf(angle)) / g_fPI;
             texture[1] = 1.0f - (angle / g_fPI - 0.25f);
             texture[2] = 1.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            {
+                float st[4] __attribute__((aligned(16)));
+                sceVu0ScaleVector(st, texture, q);
+                d2_st(st[0], st[1], st[2], 1);
+            }
+        }
+#else
             sceVu0ScaleVector((float *)packet, texture, q);
         }
         packet += 4;
+#endif
         SVec color(0, 0, 0, 0);
         SVec normal((*normals)[0], (*normals)[1], (*normals)[2], 0.0f);
         float scaled[4];
@@ -127,6 +147,19 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
             rgba[c] += specularColor[c] * color[c];
             if (rgba[c] > 255.0f) rgba[c] = 255.0f;
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        {
+            int c[4] __attribute__((aligned(16))), x[4] __attribute__((aligned(16)));
+            sceVu0FTOI0Vector(c, rgba);
+            d2_p_rgba(c[0], c[1], c[2], c[3]);
+            position *= CSceneManager::m_pCamera->screen;
+            sceVu0FTOI4Vector(x, &position.x);
+            d2_p_xyzf(x[0], x[1], x[2], clip & 0x3ffff ? 0x8000 : 0);
+        }
+    }
+    d2_tag_end();
+    d2_list_end(packet);
+#else
         sceVu0FTOI0Vector((int *)packet, rgba);
         packet += 4;
         position *= CSceneManager::m_pCamera->screen;
@@ -134,5 +167,6 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         packet += 3;
         *packet++ = clip & 0x3ffff ? 0x8000 : 0;
     }
+#endif
     return packet;
 }

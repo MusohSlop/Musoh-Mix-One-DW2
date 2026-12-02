@@ -193,7 +193,7 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
 
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_SOURCE = 7, RC_TICK = 8, RC_GRAY = 9 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9 };
 static volatile unsigned int dw2_draw_clock;     /* the tick the drawing is of (dw2_draw_tick) */
 static void frame_switch(u32 was, u32 now);
 static void frame_out(int done_fbp, int to_file);
@@ -289,7 +289,7 @@ typedef struct gstate {                    /* everything two primitives must sha
 
 typedef struct graw { dw2_gpu_vertex v; u32 kick; } graw;
 typedef struct grun { gstate st; int type, first, n, match, ref; u32 sig, look, key; float cx, cy, ext; } grun;
-typedef struct gref { u32 addr, size, key; } gref;      /* a block of data the tick drew from (dw2_draw_source) */
+typedef struct gref { u32 addr, size, key; } gref;      /* a block of data the tick drew from (r_object) */
 #define REF_MAX 8192
 
 static const dw2_gpu_api *gpu;
@@ -1660,7 +1660,7 @@ static void g_centre(grun *r, const graw *raw)
 /* Pair this tick's runs with the previous tick's, so each vertex can be drawn halfway between its two places.
 
    What a run is, is known from where its data came from. The game's VIF1 list draws nearly everything from blocks
-   it refers to by address (dw2_draw_source): each piece of the stage from its own block, the same in every tick; each
+   it refers to by address (r_object): each piece of the stage from its own block, the same in every tick; each
    unit's parts from a block of that unit's own, which the game keeps twice and uses in turn (this tick the one, the
    next tick its twin, usually right beside it), followed by the model's blocks, which units of one kind share. So:
    * a block's name is its address, or for a block with a twin the lower address of the two (twins are learned:
@@ -3023,8 +3023,7 @@ static void render_cmd(const u32 *p, u32 nqw)
     case RC_STATE:
         render_state((const r_state *)(p + 4));
         return;
-    case RC_OBJECT:
-    case RC_SOURCE:                          /* what the draws are of (dw2_draw_source) */
+    case RC_OBJECT:                          /* what the draws are of (r_object) */
         if (gpu_on)
             g_source(p[1], p[2]);
         return;
@@ -3272,8 +3271,9 @@ void dw2_draw_queue_state(unsigned int *v)
 
 /* DW2_SENDHASH=1 (a measurement): the drawing thread's commands hashed as they are queued, one log line a lockstep
    tick (at each tick's first send): two builds that queue the same commands log the same lines, so a change of how
-   the frame is recorded is compared command by command, not only by its pictures. What a draw is of (RC_OBJECT,
-   RC_SOURCE: an address) is hashed by its size only, since the game's data moves with the port's. */
+   the frame is recorded is compared command by command, not only by its pictures. What a draw is of (RC_OBJECT:
+   an address) is hashed by its size only, since the game's data moves with the port's. DW2_SENDHASH=TICK also logs
+   that tick's commands one by one. */
 static struct { int on; u32 h, n, tick, detail; } *sendhash;
 static void sendhash_add(const u32 *qw, unsigned int count)
 {
@@ -3288,14 +3288,14 @@ static void sendhash_add(const u32 *qw, unsigned int count)
         sendhash->n = 0;
         return;
     }
-    if (k == RC_OBJECT || k == RC_SOURCE) {
+    if (k == RC_OBJECT) {
         b = (const unsigned char *)(qw + 6);
         n = 4;
         sendhash->h = (sendhash->h ^ 'S') * 16777619u;
     }
     for (i = 0; i < n; i++)
         sendhash->h = (sendhash->h ^ b[i]) * 16777619u;
-    if (sendhash->tick == sendhash->detail && sendhash->detail) {   /* (DW2_SENDHASH=TICK: that tick's commands) */
+    if (sendhash->tick + 1 == sendhash->detail) {   /* (DW2_SENDHASH=TICK: that tick's commands) */
         char line[160];
         u32 h = 2166136261u;
         for (i = 0; i < n; i++)
@@ -3314,7 +3314,7 @@ static void enqueue(const u32 *qw, unsigned int count)
     if (!sendhash) {
         sendhash = dw2_big_alloc(sizeof *sendhash);
         sendhash->on = getenv("DW2_SENDHASH") != 0;
-        sendhash->detail = sendhash->on ? (u32)atoi(getenv("DW2_SENDHASH")) : 0;
+        sendhash->detail = sendhash->on ? (u32)atoi(getenv("DW2_SENDHASH")) + 1 : 0;
         sendhash->h = 2166136261u;
     }
     if (sendhash->on)
@@ -3335,17 +3335,6 @@ static void enqueue(const u32 *qw, unsigned int count)
         qw += n * 4;
         count -= n;
     }
-}
-
-/* render.c: the VIF1 data that follows comes from this address (a ref tag: a model's, a stage piece's or a unit's own
-   block), or from the chain's own packets (0). It goes into the queue between GIF packets, in order with what VU1
-   then draws from that data; the GPU renderer names what it draws by it (g_match, below). */
-void dw2_draw_source(unsigned int address, unsigned int qwc)
-{
-    u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_SOURCE, address, qwc, 0 };
-    if (!gpu)
-        return;
-    enqueue(q, 2);
 }
 
 /* The opening's picture that turns grey (g_gray, below): the game has fetched the buffer at block `base`

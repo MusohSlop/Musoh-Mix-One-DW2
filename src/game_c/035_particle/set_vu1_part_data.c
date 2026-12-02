@@ -24,6 +24,7 @@ void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
   float *pos, *velocity;
   int *color;
 
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* (PC: a block's VIF codes are not read: the natives take its vertices, native_stage.c) */
   {
    unsigned char *byte_base = (unsigned char *)p + i * sizeof(PBlock);
 
@@ -36,6 +37,7 @@ void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
    else
     BLOCK_WORD(byte_base, tail[0]) = 0x17000000;
   }
+#endif
   {
    unsigned char *byte_base = (unsigned char *)p + i * sizeof(PBlock);
    PVertex *first = p->block[i].vertex;

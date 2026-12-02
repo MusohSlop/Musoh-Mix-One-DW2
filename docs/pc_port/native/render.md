@@ -81,3 +81,25 @@ Since lane native-libs (2026-12-02) the game's 2D builders say what their packet
 calls (`port/src/draw2d.c`), which make the same draws this reader made; `render_pk.c` (the port's `sceVif1PkRef` and
 the libraries' begin/close calls), `dw2_render_direct` and `direct_scan` are gone. `gif_scan` still reads the natives'
 output and the draw environments' GIF data.
+
+## The frame's command lists without packets (Step 6, lane native-lists)
+
+Since lane native-lists (2026-12-02) nothing is written into the game's packets or display lists for the renderer:
+
+- **The lists** (render.c) are kept per packet of the game's (`gVif1Packet`, `gPacket`) and per display list of the
+  opening's (RunOpening's two, the loading picture's `g_displayList`, InitGraphics', WriteFrameBufferImmediate's on the
+  stack: `r_list_begin`). An entry is a recorded piece (`r_record_mark`, `r_record_at`), a job of the natives
+  (`r_list_job`, `r_list_mark`: its number) or a job of the opening's scenes (`r_list_scene`), with the place the game
+  had written up to when it was added; a list is played in the order of its places when it is sent (`r_send`).
+  main_callback sends a list that has entries (`r_list_entries`). The packet libraries are out of the PC link.
+- **The opening's builders** (the C++ scenes' textures, effects, sprites, trails, fans and strips) say their blocks
+  with draw2d.c's calls (`d2_list_begin`, `d2_ref`, `d2_direct`, `d2_image`, `d2_late`, `d2_list_end`); a block the
+  old list referenced is said by a function of its unit when the list is played (`d2_late`), as the DMA read it then.
+  The raw reader (`r_list_read_raw`, `r_list_tag`) and the check `DW2_D2CHECK` are gone.
+- **Drawing-state records** (the double buffers' set-ups, `set_dimx`, an image load's set-up, the stage's register
+  writes) are read as (value, address) pairs (`r_state_pairs`), not as GIF data; the model natives give draws.
+- `DW2_SENDHASH=1` logs a hash of the drawing thread's commands per lockstep tick (`=TICK`: that tick's commands): the
+  measure each step of the lane was compared with.
+
+What still reads GIF data: `gif_scan` behind `dw2_native_draw`, for the VU programs' kicks the stage, arrow, particle
+and scene natives compute (their output as the programs left it for the drawing chip).
