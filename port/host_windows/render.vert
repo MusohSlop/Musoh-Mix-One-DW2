@@ -1,9 +1,10 @@
 #version 450
-/* port/host_windows/gs.vert: the GS renderer's vertex shader (vk.c).
+/* port/host_windows/render.vert: the renderer's vertex shader (vk.c).
 
-   Vertices arrive in the GS's window coordinates (pixels of the draw buffer, after XYOFFSET), with the depth as a
-   fraction of the depth format's range. The GS has no W: everything is interpolated linearly on the screen, and
-   texture coordinates are divided by Q per pixel (gs.frag). */
+   Vertices arrive in the game's window coordinates (pixels of the draw buffer, the origin taken off), with the depth
+   as a fraction of the depth buffer's range. There is no W (the game's projected vertices, the PS2's arithmetic kept
+   as Daniel's pixel-identical decision asks): everything is interpolated linearly on the screen, and texture
+   coordinates are divided by Q per pixel (render.frag). */
 layout(location = 0) in vec3 pos;
 layout(location = 1) in vec4 col;       /* 0..1 of 0..255 */
 layout(location = 2) in vec3 stq;       /* S x width, T x height, Q (or U, V, 1) */

@@ -1,6 +1,9 @@
 /* Upload a TIM palette to an allocated GS address and return its TEX0 fields. */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_texload.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #endif
 #define NULL 0
 typedef signed char s8;
@@ -131,13 +134,21 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
                     tile_x = (tile_index - (tile_row * 2)) * 8;
                     tile_index += 1;
                     upload_tile->words[3] = last_word;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    r_image_load_init(env, address >> 6, transfer_blocks, storage_mode, tile_x, tile_y, 8, 2);
+#else
                     sceGsSetDefLoadImage(env, address >> 6, transfer_blocks, storage_mode, tile_x, tile_y, 8, 2);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                     DW2_TEXTURE_LOAD(address >> 6, transfer_blocks, storage_mode, tile_x, tile_y, 8, 2, upload_tile);
 #endif
                     FlushCache(0);
                     SetDraw(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    r_image_load(env, (qword *)upload_tile);
+#else
                     sceGsExecLoadImage(env, (qword *)upload_tile);
+#endif
                     WaitLoadImage();
                     SetDraw(1);
                 } while ((s32) tile_index < tile_count);

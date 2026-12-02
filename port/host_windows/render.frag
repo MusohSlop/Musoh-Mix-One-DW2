@@ -1,10 +1,13 @@
 #version 450
-/* port/host_windows/gs.frag: the GS pixel pipeline up to the frame buffer (vk.c): texturing with the GS's own
-   wrap modes and filter, TFX, fog, alpha test. The values are the GS's integers (0..255, alpha 0x80 = 1.0) kept in
-   floats and truncated where the GS truncates, as port/src/gs.c does it (the reference).
+/* port/host_windows/render.frag: the renderer's pixel arithmetic up to the target (vk.c): texturing with the wrap
+   modes and filter the game's data asks for, the texture function, fog, alpha test. A documented exception to the
+   renderer speaking by name: the arithmetic that defines the pixels is the PS2 drawing chip's, kept exactly
+   (Daniel's pixel-identical decision): the values are its integers (0..255, alpha 0x80 = 1.0) kept in floats and
+   truncated where it truncates; the blend is (A - B) x C / 128 + D (vk.c blend_for).
 
-   Outputs: colour 0 is what the frame buffer gets (alpha as min(A, 0x80) / 0x80, which makes the destination-alpha
-   blend factor the GS's Ad / 0x80); colour 1 (the second blend source) carries the GS's blend coefficient As. */
+   Outputs: colour 0 is what the target gets (alpha as min(A, 0x80) / 0x80, which makes the destination-alpha blend
+   factor Ad / 0x80); colour 1 (the second blend source) carries the blend coefficient As. The flags word is vk.c's
+   (draw_flags: the draw's material, dw2_gpu_draw, in bits). */
 layout(location = 0) in vec4 v_col;
 layout(location = 1) in vec3 v_stq;
 layout(location = 2) in float v_fog;
@@ -29,7 +32,7 @@ const int F_TME = 1, F_FST = 2, F_TCC = 16, F_FGE = 32, F_LINEAR = 64, F_ATE = 2
           F_HIRES = 1 << 25,            /* the texture has several pixels for each of the GS's texels */
           F_FBTEX = 1 << 26,            /* its alpha is a frame buffer's: made the texture format's (fogcol) */
           F_RAWA = 1 << 27,             /* the output is a texture: alpha as the GS's value / 255 */
-          F_GRAY = 1 << 29;             /* the texel's red and blue go aref steps toward its green (DW2_GPU_GRAY) */
+          F_GRAY = 1 << 29;             /* the texel's red and blue go aref steps toward its green (dw2_gpu_draw.gray) */
 
 int wrapc(int c, int size, int mode, int lo, int hi)
 {

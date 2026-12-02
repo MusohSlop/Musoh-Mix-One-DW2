@@ -18,7 +18,7 @@
    loads are played later, on the GS thread, in the order of the frame's stream, between draws that may still name
    what the same slot held before (the opening streams forty textures through two places a frame, the font page is
    rewritten while text is on screen). So a load is kept until the stream reaches the transfer the game sends
-   with it (gs_gpu.h's gpu_xfer calls tn_xfer) and only then written into the table. A loader that waits for its
+   with it (render_gpu.c's gpu_xfer calls tn_xfer) and only then written into the table. A loader that waits for its
    transfer (all but the opening's display lists) is matched first. */
 typedef unsigned int u32;
 typedef unsigned short u16;
@@ -426,7 +426,7 @@ void tn_xfer(u32 dir, u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h, 
     }
 }
 
-/* (gs_gpu.h) a picture's pixels a copy puts into texture memory (the crystals: a piece of the shown frame), as the
+/* (render_gpu.c) a picture's pixels a copy puts into texture memory (the crystals: a piece of the shown frame), as the
    copy stores them in its format: into the table as a load would write them */
 void tn_store(u32 bp, u32 bw, u32 psm, u32 x0, u32 y0, u32 w, u32 h, const void *texels)
 {

@@ -2,6 +2,9 @@
  * (outer loop count 9 in the original), native / for the two RotateY/RotateX angles (wave6/big2b: 990721-divnop cc1plus). */
 #include "region.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_native.h"
 #endif
 #if DW2_REGION >= DW2_REGION_US
@@ -43,6 +46,10 @@ extern "C" int Create__10CBaseSceness(Scene*self,short width,short height){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  if(!dw2_scene_on())   /* PC: the scenes drawn natively run ParticleVu1 themselves (port/src/native_stage.c): nothing to upload */
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ sceDmaSend(channel,ParticleVu1);r_sync(0);
+#else
  sceDmaSend(channel,ParticleVu1);sceGsSyncPath(0,0);
+#endif
  _10CBaseScene$m_pEffect3D=new CEffect3D;_10CBaseScene$m_pEffect2D=new CEffect2D;_10CBaseScene$m_pLocus=new CLocus;return 1;
 }

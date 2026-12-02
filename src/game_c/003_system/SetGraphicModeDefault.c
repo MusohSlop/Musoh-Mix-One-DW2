@@ -5,8 +5,13 @@
 #define DW2_RES_V 216
 #endif
 typedef unsigned long long u64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int r_sync(int);                  /* PC: the renderer's wait for the drawing (port/src/platform.c) */
+void WaitLoadImage(void) {r_sync(0);}
+#else
 extern int sceGsSyncPath(int,int);
 void WaitLoadImage(void) {sceGsSyncPath(0,0);}
+#endif
 extern void SetGraphicMode(int,int,int,int),msSeOff(int);
 void SetGraphicModeDefault(void) {SetGraphicMode(640,DW2_RES_V,2,1);}
 void IntoBriefingPlayer(void) {msSeOff(0);}

@@ -1,4 +1,7 @@
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #if DW2_REGION >= DW2_REGION_EU
 #define GRAY_SCENE_H(s) ((s)->height)
 #else
@@ -18,10 +21,26 @@ void GrayGetScene__8CGrayOuts(GrayOut *self, short buffer) {
     self->state=0;
     if (self->image) {
         FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0,0);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_image_store_init(store,buffer,self->width/64,0,0,0,self->width,GRAY_SCENE_H(self));
+#else
         sceGsSetDefStoreImage(store,buffer,self->width/64,0,0,0,self->width,GRAY_SCENE_H(self));
+#endif
         FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_image_store(store,self->image);
+#else
         sceGsExecStoreImage(store,self->image);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0,0);
+#endif
     }
 }

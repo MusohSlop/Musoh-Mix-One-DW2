@@ -6,6 +6,9 @@ extern Vif1Packet gVif1Packet[2];
 extern int gVU1DmaChan;
 extern int sceGsSyncPath(int mode, unsigned short timeout);
 extern void sceGsResetPath(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int r_sync(int mode);
+#endif
 extern void sceVif1PkReset(Vif1Packet *), sceVif1PkEnd(Vif1Packet *, int), sceVif1PkTerminate(Vif1Packet *);
 extern void ending_funccall(int buffer, int arg);
 extern void FlushCache(int);
@@ -13,15 +16,23 @@ extern void sceDmaSend(int channel, void *tag);
 
 void movie_endingfunc(int arg)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_sync(0);                          /* PC: the renderer's wait for the drawing (never fails) */
+#else
     if (sceGsSyncPath(0, 0) < 0)
         sceGsResetPath();
+#endif
     sceVif1PkReset(&gVif1Packet[DW2_FRAME_PARITY]);
     ending_funccall(DW2_FRAME_PARITY, arg);
     sceVif1PkEnd(&gVif1Packet[DW2_FRAME_PARITY], 0);
     sceVif1PkTerminate(&gVif1Packet[DW2_FRAME_PARITY]);
     FlushCache(0);
     sceDmaSend(gVU1DmaChan, gVif1Packet[DW2_FRAME_PARITY].current);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_sync(0);
+#else
     if (sceGsSyncPath(0, 0) < 0)
         sceGsResetPath();
+#endif
     DW2_FRAME_PARITY ^= 1;
 }

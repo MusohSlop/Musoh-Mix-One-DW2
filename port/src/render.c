@@ -2,14 +2,14 @@
 
    During the packet period a draw goes into the GS thread's queue as a command (a RENDER_MARK quadword: 0, the
    quadwords that follow, the mark, 0), in order with the packets drawn before and after it, and the GS thread
-   plays it (port/src/gs.c, render_cmd). Calls come from the thread that feeds that queue at the time (the one
+   plays it (port/src/render_gpu.c, render_cmd). Calls come from the thread that feeds that queue at the time (the one
    reading the game's drawing stream). */
 #include "dw2_render.h"
 
 typedef unsigned int u32;
 typedef unsigned long long u64;
 
-void dw2_render_enqueue(const void *qw, unsigned int count);    /* gs.c */
+void dw2_render_enqueue(const void *qw, unsigned int count);    /* render_gpu.c */
 int dw2_render_direct(const void *data, unsigned int qwc);
 int dw2_render_gif(const void *data, unsigned int qwc);
 void r_state_pixels(const unsigned int *qw, unsigned int n);
@@ -60,7 +60,7 @@ int r_texture_game(unsigned long long descriptor)
    later), and a draw names the version current when it is recorded (r_draw). Versions are what the GS thread
    reads (r_pixels_get): the packet period gives each version a TEX0 word of its own that no game texture can have
    (TBP0 0x3fff, CSM 1; the version in CBP and CSA), so a material with such a handle plays through the same
-   drawing state as the game's textures (gs.c's render_material) and gs_gpu.h decodes it from here, not from GS
+   drawing state as the game's textures (render_gpu.c's render_material), which decodes it from here, not from GS
    memory. */
 #define PIX_BASE 0x60000000
 #define PIX_N 4096                                  /* handles */
@@ -74,7 +74,7 @@ static volatile int plock;
 
 static u32 tw_of(int n) { u32 e = 0; while ((1 << e) < n && e < 10) e++; return e; }
 
-u64 dw2_render_texture_word(int handle)             /* (gs.c) */
+u64 dw2_render_texture_word(int handle)             /* (render_gpu.c) */
 {
     u32 h = (u32)(handle - GAME_BASE);
     if (handle >= PIX_BASE + PIX_N && handle < PIX_BASE + PIX_N + (int)PIXS_N && pixvs) {   /* a version */
@@ -86,7 +86,7 @@ u64 dw2_render_texture_word(int handle)             /* (gs.c) */
     return gtab && h < GT_N ? gtab[h * 2] : 0;
 }
 
-/* (gs_gpu.h) the pixels of the TEX0 word of a version, or 0 when t0 is no such word */
+/* (render_gpu.c) the pixels of the TEX0 word of a version, or 0 when t0 is no such word */
 const unsigned int *r_pixels_get(unsigned long long t0, int *w, int *h)
 {
     u32 k = (u32)(t0 >> 37 & 0x3fff) | (u32)(t0 >> 56 & 31) << 14;
@@ -781,7 +781,7 @@ int dw2_render_direct(const void *data, unsigned int qwc)
 }
 
 /* the recording so far as a piece of its own, played when the stream reaches the quadword the caller puts in its
-   place (port/src/gslib.c): its number */
+   place (r_draw_env, r_image_load, below): its number */
 unsigned int dw2_render_piece(void)
 {
     u32 k = rec_seq++ & (REC_PIECES - 1);
@@ -1137,7 +1137,7 @@ static void play_event(u32 kind, u32 a, u32 b)
 
    What the game sends goes to the render thread in the order it is sent: a packet's list (sceDmaSend of a
    packet that has one, on the VIF1 or the GIF channel) or a recorded 2D piece (the draw environment, an image
-   load: gslib.c). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
+   load: r_draw_env, r_image_load). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
    the natives at their jobs, the 2D pieces, the packets' DIRECT and GIF data, into the GS thread's queue. The game
    sees a channel busy until what it sent on it has been played, as it saw a transfer: it waits for that before
    writing a packet again (r_send_wait), and main_callback's frame is let end before the game goes on
@@ -1295,7 +1295,7 @@ void r_send(int chan, const void *tag)
     send_add(S_LIST, (u32)chan & 1, l, 0, dw2_script_clock() + 1);
 }
 
-/* gslib.c: the recorded 2D piece k, on the GIF channel */
+/* r_draw_env, r_image_load: the recorded 2D piece k, on the GIF channel */
 void r_send_piece(unsigned int k)
 {
     send_add(S_PIECE, 1, 0, k, 0);
@@ -1344,4 +1344,128 @@ int dw2_render_gif_now(const void *data, unsigned int qwc)
     r_object((u32)data, qwc);
     gif_scan((const u32 *)data, qwc, 1);
     return 1;
+}
+
+/* ---------------------------------------------------------------- the game's drawing set-ups and images
+
+   A drawing set-up record the game sends on its own (its double buffer's, r_dbuff_swap, or the opening's: a tag and
+   the set-up's words), and an image load or store with its set-up record (the layout the SDK's library gave them:
+   the game fills and keeps them, LoadImageEnv and the rest). What the record sends is read into the renderer's
+   draws and state words now (the 2D reader, above) and the piece it became goes to the render thread in its place
+   among the game's sends (r_send_piece): the drawing set-up reaches the drawing before the scene sent after it.
+   Each first waits until what was sent on the GIF channel before has been played, as the library waited for the
+   channel. (Before Step 6's end these were the SDK's sceGsPutDrawEnv, sceGsExecLoadImage, sceGsExecStoreImage,
+   port/src/gslib.c.) */
+static void not_drawn(const char *who)
+{
+    static unsigned int told;
+    if (told++ < 10)
+        dw2_log(who, ": GIF data the 2D reader does not take, not drawn");
+}
+
+/* record: a GIF tag followed by the set-up's words; NLOOP + 1 quadwords. Read when the piece is played (the game
+   writes the set-up again after sending it, as the DMA read it late). */
+int r_draw_env(const void *record)
+{
+    const u32 *giftag = (const u32 *)record;
+    r_send_wait(1);
+    r_record_begin();
+    if (!dw2_render_gif(giftag, (giftag[0] & 0x7fff) + 1)) {
+        r_record_cancel();
+        not_drawn("a drawing set-up");
+        return 0;
+    }
+    r_send_piece(dw2_render_piece());
+    return 0;
+}
+
+/* (the library's u_long casts of shorts: sign-extended) */
+static u64 sx64(int v) { return (u64)(long long)v; }
+
+/* an image load's set-up record (6 quadwords: a tag and the transfer's four words, then the image's tag, whose
+   NLOOP is the image's quadword count); 0 for an image too large for one */
+int r_image_load_init(void *record, short base, short width, short format, short x, short y, short w, short h)
+{
+    u64 *lp = (u64 *)record;
+    int size = 0;
+    switch (format) {
+    case 0x00: case 0x30: size = w * h >> 2; break;
+    case 0x01: case 0x31: size = w * h * 3 >> 4; break;
+    case 0x02: case 0x0a: case 0x32: case 0x3a: size = w * h >> 3; break;
+    case 0x13: case 0x1b: size = w * h >> 4; break;
+    case 0x14: case 0x24: case 0x2c: size = w * h >> 5; break;
+    }
+    if (size > 32767) {
+        dw2_log("images: ", "a load too large for one transfer, not set up");
+        return 0;
+    }
+    /* (the tags whole: the library set their fields only, and a record on the caller's stack, PutKanji's and
+       KanjiLoadUV's in the Japanese release, kept whatever the stack held in the others, which the reader then took
+       for a prim, a flag or a count) */
+    lp[0] = 4 | 1ull << 60;
+    lp[1] = 0xe;
+    lp[2] = sx64(base) << 32 | sx64(width) << 48 | sx64(format) << 56;
+    lp[3] = 0x50;
+    lp[4] = sx64(x) << 32 | sx64(y) << 48;
+    lp[5] = 0x51;
+    lp[6] = sx64(w) | sx64(h) << 32;
+    lp[7] = 0x52;
+    lp[8] = 0;
+    lp[9] = 0x53;
+    lp[10] = (u64)(size & 0x7fff) | 1ull << 15 | 2ull << 58;
+    lp[11] = 0;
+    return 6;
+}
+
+/* the image: the set-up is read now (the caller's may be on its stack: the Japanese release's PutKanji), the
+   texels when the piece is played */
+int r_image_load(const void *record, const void *texels)
+{
+    const u32 *lp = (const u32 *)record;
+    r_send_wait(1);
+    r_record_begin();
+    if (!dw2_render_gif_now(lp, 5)) {
+        r_record_cancel();
+        not_drawn("an image load");
+        return 0;
+    }
+    r_state_pixels((const unsigned int *)texels, lp[20] & 0x7fff);
+    r_send_piece(dw2_render_piece());
+    return 0;
+}
+
+/* an image store's set-up record (7 quadwords: the words of the transfer back) */
+int r_image_store_init(void *record, short base, short width, short format, short x, short y, short w, short h)
+{
+    u32 *v = (u32 *)record;
+    u64 *sp = (u64 *)record;
+    v[0] = 0; v[1] = 0x06008000; v[2] = 0x13000000; v[3] = 0x50000006;
+    sp[2] = 5 | 1ull << 15 | 1ull << 60;
+    sp[3] = 0xe;
+    sp[4] = sx64(base) | sx64(width) << 16 | sx64(format) << 24;
+    sp[5] = 0x50;
+    sp[6] = sx64(x) | sx64(y) << 16;
+    sp[7] = 0x51;
+    sp[8] = sx64(w) | sx64(h) << 32;
+    sp[9] = 0x52;
+    sp[10] = 0;
+    sp[11] = 0x61;
+    sp[12] = 1;
+    sp[13] = 0x53;
+    return 7;
+}
+
+/* the rectangle the record names, from the buffer once everything sent before has been drawn (render_gpu.c) */
+void dw2_draw_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
+                          unsigned int w, unsigned int h, unsigned char *dst);
+int r_image_store(const void *record, void *dst)
+{
+    const u32 *sp = (const u32 *)record;
+    u64 bitblt = sp[8] | (u64)sp[9] << 32, trxpos = sp[12] | (u64)sp[13] << 32, trxreg = sp[16] | (u64)sp[17] << 32;
+    r_send_wait(1);
+    r_send_wait(0);
+    dw2_draw_store_image((u32)(bitblt & 0x3fff), (u32)(bitblt >> 16 & 0x3f), (u32)(bitblt >> 24 & 0x3f),
+                         (u32)(trxpos & 0x7ff), (u32)(trxpos >> 16 & 0x7ff),
+                         (u32)(trxreg & 0xfff), (u32)(trxreg >> 32 & 0xfff), (unsigned char *)dst);
+    return 0;
 }

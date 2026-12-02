@@ -7,6 +7,9 @@ extern GifPacket gPacket[2];
 extern Vif1Packet gVif1Packet[2];
 extern int giIntcHandlerID;
 extern int sceGsSyncV(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int r_vsync(void), r_display_field(void);
+#endif
 extern void DisableIntc(int), EnableIntc(int), FlushCache(int);
 extern void sceGifPkInit(GifPacket *, void *), sceVif1PkInit(Vif1Packet *, void *);
 extern int AddIntcHandler(int, int (*)(int), int);
@@ -16,8 +19,13 @@ void set_main_callback(void)
 {
     int field;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_vsync();                          /* PC: the renderer's display (port/src/display.c, platform.c) */
+    r_vsync();
+#else
     sceGsSyncV(0);
     sceGsSyncV(0);
+#endif
     DisableIntc(2);
     sceGifPkInit(&gPacket[0], (void *)0x100000);
     sceGifPkInit(&gPacket[1], (void *)0x110000);
@@ -34,12 +42,20 @@ void set_main_callback(void)
     *(volatile int *)0x10000010 = 0x83;
     *(volatile int *)0x10000810 = 0x83;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    field = r_vsync();
+#else
     field = sceGsSyncV(0);
+#endif
     gbMainRun = 0;
     gbDrawFlag = 1;
     giFrameCnt = 0;
     DW2_FRAME_PARITY = !field;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    giVSyncCnt = r_display_field();
+#else
     giVSyncCnt = (*(volatile u64 *)0x12001000 >> 13) & 1;
+#endif
     giIntcHandlerID = AddIntcHandler(2, main_callback, 0);
     EnableIntc(2);
 }

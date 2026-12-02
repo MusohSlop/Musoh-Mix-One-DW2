@@ -58,14 +58,13 @@ appear there.
 
 `dw2.ini` beside the program holds them (it is written with the defaults at the first start); the function keys
 change them while the game runs and save them. An environment variable overrides the file. The game's own
-option screen has them as well (all but the renderer): Options > GRAPHICS shows RESOLUTION, FRAME RATE, SCREEN
+option screen has them as well: Options > GRAPHICS shows RESOLUTION, FRAME RATE, SCREEN
 MODE, VSYNC, ASPECT RATIO and ANTI-ALIASING, changed with left and right like the rows of the other pages, and DEFAULT there puts
 them back (resolution `auto`, 60, a window, no vsync, 4:3). GRAPHICS stands in the main option menu where the PS2
 game has SCREEN ADJUST, which moves the picture on a television and has nothing to move here.
 
 | `dw2.ini` | Variable | Values |
 |---|---|---|
-| `renderer` | `DW2_RENDERER` | `vulkan`: the GPU draws at the internal resolution. The only renderer: the software GS and the GDI picture are gone (a PC needs Vulkan 1.3) |
 | `native` | `DW2_NATIVE` | `all` (default): the PC does the PS2's vector-unit programs, and reads its drawing packets itself. `none`, or a list of `models`, `stage`, `clipped`, `effects`, `vu0`, `render`, `2d`: those only, the rest the PS2's way (for tests: the pictures are the same) |
 | `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
 | `fps` | `DW2_FPS` | `30`, `60` (default), `120` or `unlocked`. The game always runs its 60 ticks; over 60 the pictures between two ticks are made up (Vulkan renderer): one a tick at 120, and unlocked three (240 pictures a second) without vsync, or with vsync as many whole pictures a tick as the display shows (60 at 60 Hz, 120 at 144 Hz, 240 at 240 Hz) |

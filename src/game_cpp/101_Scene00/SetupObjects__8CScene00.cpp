@@ -9,6 +9,9 @@
    old g++ places the vtable pointer after the members of the first polymorphic class (0x5c).
    Field names are descriptive. */
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 #pragma interface
 
 extern "C" void exit(int);
@@ -717,26 +720,46 @@ void CScene00::SetupObjects()
     if (CSceneManager::m_modelArray[30]) {
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[30]]);
         FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0, 0);
+#endif
     }
     if (CSceneManager::m_modelArray[28]) {
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[28]]);
         FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0, 0);
+#endif
     }
     if (CSceneManager::m_modelArray[29]) {
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[29]]);
         FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0, 0);
+#endif
     }
     FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_sync(0);
+#else
     sceGsSyncPath(0, 0);
+#endif
     for (int i = 31; i < 53; i++) {
 #if DW2_REGION < DW2_REGION_EU  /* SLES_500.57 only flushes here: no FixTexture in this loop */
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[i]]);
 #endif
         FlushCache(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_sync(0);
+#else
         sceGsSyncPath(0, 0);
+#endif
     }
 
     DisableIntc(2);

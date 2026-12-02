@@ -13,54 +13,69 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 10
+#define DW2_HOST_API_VERSION 11
 
-/* (version 3) The host's GPU renderer, for the port's GS (port/src/gs.c draws through it instead of rasterising
-   itself; port/host_windows/vk.c is the Vulkan implementation). The GS keeps its memory as the reference: the
-   host only holds render targets (the game's frame and depth buffers at a multiple of their size, the internal
-   resolution, which the GS never needs to know), decoded textures, and draws triangles with the GS's state.
-   Coordinates are the GS's window pixels; a target of ymul 2 holds a whole picture for a buffer the game uses as
-   one field (each row of the buffer is two rows of the picture). All calls come from the GS thread. */
+/* (version 3) The host's GPU renderer: what the port's renderer (port/src/render_gpu.c) draws through, so the image
+   never rasterises itself (port/host_windows/vk.c is the Vulkan implementation, also the Linux host's). The host
+   holds render targets (the game's frame and depth buffers at a multiple of their size, the internal resolution,
+   which the port never needs to know), textures, and draws triangles with a material by name. Coordinates are the
+   game's window pixels; a target of ymul 2 holds a whole picture for a buffer the game uses as one field (each of
+   its rows is two rows of the picture). All calls come from the renderer's drawing thread.
+
+   (version 11) A draw names its material (it was the PS2 drawing chip's register bits until then). What defines a
+   pixel is still the game's arithmetic, kept on purpose (Daniel's pixel-identical decision): the colours are the
+   game's integers (0..255, alpha 0x80 = 1.0), the blend is (A - B) x C / 128 + D, the texture function, fog and
+   alpha test as the game's data asks for them (the host's shader does that arithmetic: render.frag). */
 typedef struct dw2_gpu_vertex {
-    float x, y, z;                  /* window pixels (after XYOFFSET); depth as a fraction of the format's range */
+    float x, y, z;                  /* window pixels (the origin taken off); depth as a fraction of its range */
     unsigned int rgba;              /* R in the low byte */
-    float s, t, q;                  /* S x width, T x height, Q; or U, V, 1 (DW2_GPU_FST) */
-    float f;                        /* fog, 0..255 */
+    float s, t, q;                  /* S x width, T x height, Q; or U, V, 1 (texels) */
+    float f;                        /* fog, 0 (all fog) .. 255 (none) */
 } dw2_gpu_vertex;
-
-enum { DW2_GPU_TME = 1, DW2_GPU_FST = 2, DW2_GPU_TFX_SHIFT = 2, DW2_GPU_TCC = 16, DW2_GPU_FGE = 32, DW2_GPU_LINEAR = 64,
-       DW2_GPU_WMS_SHIFT = 7, DW2_GPU_WMT_SHIFT = 9, DW2_GPU_ATE = 2048, DW2_GPU_ATST_SHIFT = 12,
-       DW2_GPU_FAILED = 1 << 15,    /* draw the pixels that fail the alpha test instead of those that pass */
-       DW2_GPU_FBA = 1 << 17, DW2_GPU_A16 = 1 << 18 /* the buffer keeps one alpha bit */,
-       DW2_GPU_WIDE = 1 << 28 /* (version 5) in a wide picture: a scissor at the target's edge is the picture's edge */,
-       /* (version 10) the texel's red and blue go toward its green as the game's loop moves them (CGrayOut::GrayOut,
-          the opening's picture that turns grey): `aref`'s low byte times, by the step in its second byte, on the
-          bytes (they overshoot and wrap) */
-       DW2_GPU_GRAY = 1 << 29 };
 
 typedef struct dw2_gpu_draw {
     int target, ztarget, texture;   /* target ids; ztarget -1: no depth buffer; texture handle or -1 */
-    unsigned int flags;             /* DW2_GPU_* */
-    unsigned int blend;             /* the ALPHA register's A B C D in bits 0-7, FIX in 8-15, bit 16: blending on */
-    unsigned int depth;             /* bits 0-1 ZTST, bit 2 test on, bit 3 write */
+    /* the texture: used, its coordinates in texels (U, V) rather than fractions with Q, how the texel is used
+       (r_texfunc: modulate, decal, highlight, highlight 2), its alpha used (else the colour's), filtered when
+       magnified, the wrap each way (r_wrap) with its region (MIN/MAX or mask/fix: u0 u1 v0 v1), its size */
+    unsigned char textured, texels, texfunc, texture_alpha, linear, wrap_u, wrap_v, pad0;
+    int clamp[4];
+    int tw, th;
+    /* the alpha test (r_test) against aref; `failed`: draw the pixels that fail it instead of those that pass */
+    unsigned char atest_on, atest, failed, pad1;
+    int aref;
+    /* the depth test (r_test: R_NEVER, R_ALWAYS, R_GEQUAL, R_GREATER; larger is nearer) and whether depth is written */
+    unsigned char ztest_on, ztest, zwrite, pad2;
+    /* colour = (A - B) x C / 128 + D: A, B, D r_blend_term (source, destination, 0), C r_blend_scale (source alpha,
+       destination alpha, `blend_fixed`) */
+    unsigned char blend_on, blend_a, blend_b, blend_c, blend_d, blend_fixed, pad3[2];
+    unsigned char fog;              /* towards fogcol by the vertices' fog */
+    unsigned char alpha_bit;        /* every written pixel's alpha has its top bit */
+    unsigned char one_bit_alpha;    /* the target keeps one alpha bit (a 16-bit buffer of the game's) */
+    unsigned char wide;             /* in a wide picture: a scissor at the target's edge is the picture's edge */
+    unsigned char gray, pad4[3];    /* the grey-out: the texel's red and blue go toward its green as the game's loop
+                                       moves them (CGrayOut::GrayOut): aref's low byte times by the step in its
+                                       second byte, on the bytes (they overshoot and wrap) */
+    unsigned int fogcol;            /* R in the low byte */
     unsigned int wmask;             /* channels written: 1 R, 2 G, 4 B, 8 A */
     int sc[4];                      /* scissor x0 y0 x1 y1, inclusive */
-    int aref;
-    unsigned int fogcol;
-    int clamp[4];                   /* MINU MAXU MINV MAXV */
-    int tw, th;
     const dw2_gpu_vertex *v;        /* triangles, three vertices each */
     int nv;
 } dw2_gpu_draw;
 
-enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictures per second: 30, 60, 120 */,
-       DW2_OPT_SCALE = 2 /* the internal resolution, times the GS's */,
+/* (version 11) how texture_copy makes a target's alpha the texture's: the texture's bits a texel (32, 24 or 16)
+   and, for 24 and 16 bits, the alpha a texel gets (alpha0; alpha1 for a 16-bit texel with its top bit set), black
+   with no alpha when black_clear */
+typedef struct dw2_gpu_texalpha { int bits, alpha0, alpha1, black_clear; } dw2_gpu_texalpha;
+
+enum { /* 0: unused (it said which renderer draws; only the GPU one is left) */ DW2_OPT_FPS = 1 /* pictures per second: 30, 60, 120 */,
+       DW2_OPT_SCALE = 2 /* the internal resolution, times the game's 640 x 448 */,
        /* (version 4, dw2_host_api.setting) */
        DW2_OPT_WINDOW = 3 /* 0 a window, 1 full screen, 2 a borderless window over the screen */,
        DW2_OPT_VSYNC = 4 /* 1: pictures wait for the display's refresh */,
        DW2_OPT_SCALE_MAX = 5, DW2_OPT_FPS_MAX = 6 /* read only: the most the host can do now */,
        DW2_OPT_ASPECT = 7 /* the picture's shape: 0 4:3, 1 16:9, 2 21:9 */,
-       DW2_OPT_WIDE = 8 /* read only: columns of the GS's pixels the GPU renderer's pictures have on each side of
+       DW2_OPT_WIDE = 8 /* read only: columns of the game's pixels the GPU renderer's pictures have on each side of
                            the game's 640 now (0: 4:3) */,
        DW2_OPT_ASPECT_MAX = 9 /* read only */,
        DW2_OPT_CAMSTICK = 10 /* 1: the right stick turns the battle camera (port/src/camera.c) */,
@@ -88,29 +103,29 @@ enum { DW2_OPT_RENDERER = 0 /* 1: the GPU renderer */, DW2_OPT_FPS = 1 /* pictur
        DW2_OPT_RESUME = 21 };
 
 typedef struct dw2_gpu_api {
-    /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the GS's pixels */
+    /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the game's pixels */
     void (*target)(int id, int w, int h, int ymul, int depth);
-    /* decoded pixels (R in the low byte, the GS's alpha) into a texture: `handle`, or a free one when negative */
+    /* decoded pixels (R in the low byte, the game's alpha: 0x80 opaque) into a texture: `handle`, or a free one when negative */
     int (*texture)(int handle, int w, int h, const unsigned int *rgba);
     void (*texture_part)(int handle, int x, int y, int w, int h, const unsigned int *rgba);
     void (*texture_free)(int handle);
     void (*draw)(const dw2_gpu_draw *d);
-    /* a colour target's rectangle at the GS's resolution: out of it (alpha 255 = the GS's 0x80), and into it */
+    /* a colour target's rectangle at the game's resolution: out of it (alpha 255 = the game's 0x80), and into it */
     void (*read)(int target, int x, int y, int w, int h, unsigned int *rgba);
     void (*write)(int target, int x, int y, int w, int h, const unsigned int *rgba);
     void (*show)(int target, int x, int y, int w, int h);   /* that rectangle of a target into the window */
     void (*flush)(void);
     int (*option)(int which);       /* DW2_OPT_* (the user's settings; they can change while the game runs) */
-    /* (version 5) a colour target's rectangle (sx, sy, w x h of the GS's pixels) into the texels (x, y) on of a
-       texture, kept at the internal resolution from then on (until `texture` gives it pixels again): the GS's
-       copy of a piece of the screen into a texture. `alpha` says how the target's alpha becomes the texture's:
-       bits 0-7 the texture's format (0: 32 bits, 1: 24 bits, 2: 16 bits), 8-15 TA0, 16-23 TA1, 24 AEM. */
-    void (*texture_copy)(int handle, int x, int y, int w, int h, int target, int sx, int sy, unsigned int alpha);
+    /* (version 5) a colour target's rectangle (sx, sy, w x h of the game's pixels) into the texels (x, y) on of a
+       texture, kept at the internal resolution from then on (until `texture` gives it pixels again): a piece of the
+       picture as a texture (the crystals, the opening's passes, the grey-out). (version 11) `alpha` says how the
+       target's alpha becomes the texture's. */
+    void (*texture_copy)(int handle, int x, int y, int w, int h, int target, int sx, int sy, const dw2_gpu_texalpha *alpha);
 } dw2_gpu_api;
 
 typedef struct dw2_host_api {
     unsigned int version;
-    /* a finished frame: w x h pixels, 3 bytes each (R, G, B), rows top to bottom. Called on the GS thread. */
+    /* a finished frame: w x h pixels, 3 bytes each (R, G, B), rows top to bottom. Called on the renderer's drawing thread. */
     void (*present)(const unsigned char *rgb, int w, int h);
     /* pad `port` (0 or 1): PS2 button bits (bit set = pressed; select l3 r3 start up right down left l2 r2 l1 r1
        triangle circle cross square from bit 0), and the two sticks as right x, right y, left x, left y

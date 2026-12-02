@@ -38,7 +38,8 @@ PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-section
 # writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
 # kernel, the C runtime and the SIF RPC services stay with port/. Where port/src defines the same function, the
 # port's wins (stage 3 weakens the library copy).
-PC_LIBRARY_TUS = ('graphdev', 'devvu0', 'devvu1', 'devvif0', 'devvif1', 'libgifpk', 'libvifpk')
+# (graphdev left on 2026-12-02: the game calls the renderer's display and image calls instead, port/src/display.c)
+PC_LIBRARY_TUS = ('devvu0', 'devvu1', 'devvif0', 'devvif1', 'libgifpk', 'libvifpk')
 
 
 def pc_library_tu(tu):

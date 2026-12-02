@@ -11,6 +11,9 @@
 #endif
 #include "003_system.h"
 #include "194_graphdev.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"
+#endif
 
 typedef struct GsStatus { char pad[0x15e0]; int offset_x; int offset_y; } GsStatus;
 extern GsStatus gstatus;
@@ -31,17 +34,32 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
 {
     sceGsDBuffDc *buffer;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the renderer's display and the game's double buffer (port/src/display.c) */
+    r_vsync();
+    r_vsync();
+    giVSyncCnt = r_display_field();
+#else
     sceGsSyncV(0);
     sceGsSyncV(0);
     giVSyncCnt = (*(volatile u64 *)0x12001000 >> 13) & 1;
+#endif
     gResH = width;
     gResV = height;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_display_frame_mode = ffmode;
+#else
     sceGsFFMode = ffmode;
+#endif
     gInterraceMode = ffmode;
     gResV_div = (gInterraceMode ^ 1) ? 1 : 2;
     gScreenX = 0x800 - gResH / 2;
     gScreenY = 0x800 - gResV / 2;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    r_dbuff_init(gpDBuffPtr, psm, width, height, 2, 50, 1);
+#else
     sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, psm, width, height, 2, 50, 1);
+#endif
     if (ffmode == 0) {
         unsigned char zpsm;
         int w, h; long fbp;

@@ -12,7 +12,4 @@
 #define DW2_REG32(address) (*(volatile unsigned int *)(address))
 #define DW2_REG64(address) (*(volatile unsigned long long *)(address))
 
-/* GS privileged registers the platform layer maintains. */
-#define DW2_GS_CSR 0x12001000u
-
 #endif

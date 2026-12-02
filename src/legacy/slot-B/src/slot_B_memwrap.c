@@ -1,6 +1,13 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#endif
 typedef unsigned long long u64;
 extern int sceGsSyncPath(int,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void WaitLoadImage(void) {r_sync(0);}
+#else
 void WaitLoadImage(void) {sceGsSyncPath(0,0);}
+#endif
 extern void SetGraphicMode(int,int,int,int),msSeOff(int);
 void SetGraphicModeDefault(void) {SetGraphicMode(640,216,2,1);}
 void IntoBriefingPlayer(void) {msSeOff(0);}

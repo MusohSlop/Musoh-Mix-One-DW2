@@ -11,6 +11,9 @@
 #endif
 #include "003_system.h"
 #include "194_graphdev.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_render.h"
+#endif
 
 extern sceGsDBuffDc gDBuff;
 extern volatile unsigned char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
@@ -33,8 +36,14 @@ void set_main_graph(void)
     gResV_div = (gInterraceMode ^ 1) ? 1 : 2;
     gScreenX = 0x800 - gResH / 2;
     gScreenY = 0x800 - gResV / 2;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the renderer's display and the game's double buffer (port/src/display.c) */
+    r_display_reset(0, 1, DW2_GS_MODE, gInterraceMode);
+    r_dbuff_init(gpDBuffPtr, 2, gResH, gResV, 2, 50, 1);
+#else
     sceGsResetGraph(0, 1, DW2_GS_MODE, gInterraceMode);
     sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, 2, gResH, gResV, 2, 50, 1);
+#endif
     {
         sceGsDBuffDc *buffer = (sceGsDBuffDc *)gpDBuffPtr;
         buffer->disp[0].pmode &= ~2;
