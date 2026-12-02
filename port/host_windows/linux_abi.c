@@ -103,6 +103,8 @@ HANDLE host_create_thread_late(LPTHREAD_START_ROUTINE fn, void *arg, DWORD *tid)
     return h;
 }
 
+static u32 lx_pthread_self(void) { return (u32)GetCurrentThreadId(); }   /* (platform.c: which thread polls the blanks) */
+
 static int lx_pthread_create(u32 *t, const void *attr, void *(*fn)(void *), void *arg)
 {
     thread_start *s = (thread_start *)HeapAlloc(GetProcessHeap(), 0, sizeof *s);
@@ -676,7 +678,7 @@ static const struct { const char *name; void *fn; } table[] = {
     F("mkdir", lx_mkdir), F("opendir", lx_opendir), F("readdir", lx_readdir), F("closedir", lx_closedir),
     F("mmap", lx_mmap), F("mprotect", lx_mprotect),
     F("pause", lx_pause), F("setitimer", lx_setitimer), F("sigaction", lx_sigaction), F("signal", lx_signal),
-    F("pthread_create", lx_pthread_create), F("pthread_sigmask", lx_pthread_sigmask),
+    F("pthread_create", lx_pthread_create), F("pthread_sigmask", lx_pthread_sigmask), F("pthread_self", lx_pthread_self),
     F("printf", lx_printf), F("puts", lx_puts), F("snprintf", lx_snprintf), F("sprintf", lx_sprintf),
     F("vsnprintf", lx_vsnprintf),
 };
