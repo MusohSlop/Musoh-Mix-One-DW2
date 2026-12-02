@@ -24,7 +24,7 @@ like addresses are counted under `not-address` so the totals can be checked, nev
 DIR/sites.json gets every site; the docs under docs/pc_port/native/memory/ are written from it by hand.
 Needs the extracted inputs only for nothing: it reads sources (stdlib only, plus the project's link selection).
 """
-import argparse, collections, json, re, sys
+import argparse, collections, json, os, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,8 +97,8 @@ TAG_OR = re.compile(r'(?:' + HEX + r')\s*\|\s*\(?|\|\s*(?:' + HEX + r')')
 
 
 def address_macros(paths):
-    """{name: (kind, value, where)} for every #define whose body uses a scratchpad or register address as an
-    address (a pointer cast in front of it), or another such macro."""
+    """{(name, defining file): (kind, value, where)} for every #define whose body uses a scratchpad or register
+    address as an address (a pointer cast in front of it), or another such macro (of the same file or a header)."""
     found = {}
     texts = {}
     for p in paths:
@@ -110,7 +110,8 @@ def address_macros(paths):
         for p, t in texts.items():
             for m in DEFINE.finditer(t):
                 name, body = m.group(1), m.group(3)
-                if name in found:
+                rel = str(p.relative_to(ROOT))
+                if (name, rel) in found:
                     continue
                 for h in re.finditer(HEX, body):
                     v = hexval(h.group())
@@ -118,12 +119,14 @@ def address_macros(paths):
                     if v == 0x70003ffc:
                         kind = 'spr-frame'
                     if kind and (POINTER_CAST.search(body[:h.start()]) or re.search(r'\(\s*' + re.escape(h.group()) + r'\s*\+', body)):
-                        found[name] = (kind, v, '%s:%d' % (p.relative_to(ROOT), t.count('\n', 0, m.start()) + 1))
+                        found[(name, rel)] = (kind, v, '%s:%d' % (rel, t.count('\n', 0, m.start()) + 1))
                         break
                 else:
                     for n in re.findall(r'[A-Za-z_]\w*', body):
-                        if n in found and n != name:
-                            found[name] = (found[n][0], found[n][1], '%s:%d' % (p.relative_to(ROOT), t.count('\n', 0, m.start()) + 1))
+                        src = next((k for k in found if k[0] == n and n != name and
+                                    (k[1] == rel or k[1].startswith(('include/', 'port/include/')))), None)
+                        if src:
+                            found[(name, rel)] = (found[src][0], found[src][1], '%s:%d' % (rel, t.count('\n', 0, m.start()) + 1))
                             break
     return found
 
@@ -271,6 +274,8 @@ def scan_file(p, macros, regions, sites, notaddr):
             continue                    # a declaration or definition, not a call
         add('cache', m.start(), m.group(1), None)
     # macros that name an address
+    # a macro defined in a source file names an address in that file only; one from a header wherever it is used
+    macros = {k[0]: v for k, v in macros.items() if k[1] == rel or k[1].startswith(('include/', 'port/include/'))}
     if macros:
         names = re.compile(r'\b(' + '|'.join(sorted(map(re.escape, macros), key=len, reverse=True)) + r')\b')
         for m in names.finditer(t):
@@ -291,7 +296,7 @@ def main():
     by_file = collections.OrderedDict()
     for r in a.regions.split(','):
         for it in pc_link.link_items(r):
-            p = Path(it['unit']['source']).resolve()
+            p = Path(os.path.abspath(it['unit']['source']))   # (not resolve(): the SDK-assisted sources are links)
             by_file.setdefault(p, []).append(r)
     files = list(by_file.items())
     # the headers the built sources include (by name, transitively)
@@ -311,8 +316,8 @@ def main():
                 todo.append(h)
     for d in ('include', 'port/include', 'port/src', 'port/host_linux', 'port/host_windows'):
         for p in sorted((ROOT / d).rglob('*')):
-            if p.suffix in ('.c', '.h', '.cpp', '.inc') and p.resolve() not in by_file:
-                files.append((p.resolve(), ['port'] if d.startswith('port') else
+            if p.suffix in ('.c', '.h', '.cpp', '.inc') and Path(os.path.abspath(p)) not in by_file:
+                files.append((Path(os.path.abspath(p)), ['port'] if d.startswith('port') else
                               ['header'] if p in used else ['header-unused']))
     macros = address_macros([p for p, _ in files])
     sites, notaddr = [], collections.Counter()
@@ -328,7 +333,7 @@ def main():
     print('sites by build:', dict(collections.Counter(s['build'] for s in sites)))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'sites.json').write_text(json.dumps(dict(macros={k: list(v) for k, v in macros.items()},
+    (out / 'sites.json').write_text(json.dumps(dict(macros={'%s@%s' % k: list(v) for k, v in macros.items()},
                                                     not_address=dict(notaddr), sites=sites), indent=1) + '\n')
     c = collections.Counter(s['cat'] for s in sites)
     print('files:', len(files), ' macros naming an address:', len(macros))

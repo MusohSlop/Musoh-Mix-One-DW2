@@ -26,6 +26,8 @@ import pc_syntax  # noqa: E402
 import pc_model  # noqa: E402
 
 REGIONS = ('jp', 'us', 'eu', 'fr', 'de')
+import os  # noqa: E402
+C_LOCALE = dict(os.environ, LC_ALL='C')     # ASCII quotes in the diagnostics
 WARN = re.compile(r'^(.+?):(\d+):(?:\d+:)?\s*(?:warning|error): (.*?)(?: \[(-W[\w-]+|-fpermissive)\])?$')
 KEEP = re.compile(r'cast (?:from|to) pointer (?:from|to) integer of different size|cast from .* to .* loses precision'
                   r'|makes (?:integer from pointer|pointer from integer) without a cast'
@@ -65,7 +67,7 @@ def cast_one(job):
             src = Path(unit['source'])
             cmd = ['gcc', '-m64', '-fsyntax-only', '-fpermissive', '-nostdinc', '-I', str(ROOT / 'port/include'),
                    '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', 'DW2_REGION=1', '-msse2', str(src)]
-            r = subprocess.run(cmd, capture_output=True, text=True, encoding='latin1', cwd=str(ROOT))
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), env=C_LOCALE)
         else:
             text, cxx, _ = preprocess(unit, region)
             with tempfile.NamedTemporaryFile('w', suffix='.ii' if cxx else '.i', delete=False, encoding='latin1') as f:
@@ -74,7 +76,7 @@ def cast_one(job):
             flags = pc_syntax.CXX_FLAGS if cxx else pc_syntax.C_FLAGS
             cmd = ['g++' if cxx else 'gcc', '-m64', '-fsyntax-only', '-x', 'c++-cpp-output' if cxx else 'cpp-output'] + \
                 flags + ['-fpermissive', '-Wint-to-pointer-cast', name]
-            r = subprocess.run(cmd, capture_output=True, text=True, encoding='latin1', cwd=str(ROOT))
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=str(ROOT), env=C_LOCALE)
             Path(name).unlink()
         seen = set()
         for line in r.stderr.splitlines():
@@ -86,7 +88,7 @@ def cast_one(job):
             if not p.is_absolute():
                 p = (ROOT / p)
             try:
-                rel = str(p.resolve().relative_to(ROOT))
+                rel = str(Path(os.path.abspath(p)).relative_to(ROOT))
             except ValueError:
                 rel = f
             key = (rel, ln, msg)
@@ -107,7 +109,7 @@ def casts(a):
     jobs, done = [], set()
     for r in REGIONS:
         for it in pc_link.link_items(r):
-            p = str(Path(it['unit']['source']).resolve())
+            p = os.path.abspath(it['unit']['source'])
             if p in done:
                 continue
             done.add(p)
