@@ -67,6 +67,17 @@ void DrawArrow(void)
     sceVif1PkAddDirectDataN(packet,tag,1);
     sceVif1PkCloseDirectCode(packet);
     sceVif1PkTerminate(packet);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the model and this frame's list handed to the natives in place of their upload and DRAW_ARROW's start
+           (port/src/native_stage.c); the references only when the arrows are not drawn there */
+        extern int dw2_native_arrows_job(void *, const void *, const void *);
+        if (!dw2_native_arrows_job(packet, gArrowModel, (*(int*)0x70003ffc*0xfd0)+gArrowLW)) {
+            sceVif1PkRef(packet,gArrowModel,0x85,0,0,0);
+            sceVif1PkRef(packet,(*(int*)0x70003ffc*0xfd0)+gArrowLW,0xfd,0,0,0);
+        }
+    }
+#else
     sceVif1PkRef(packet,gArrowModel,0x85,0,0,0);
     sceVif1PkRef(packet,(*(int*)0x70003ffc*0xfd0)+gArrowLW,0xfd,0,0,0);
+#endif
 }

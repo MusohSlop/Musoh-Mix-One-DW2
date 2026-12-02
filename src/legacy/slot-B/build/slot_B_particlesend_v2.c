@@ -4,5 +4,13 @@ typedef struct Block{unsigned int p[56];}Block;
 typedef struct Part{unsigned char p[0x10];unsigned int initial[44];Block blocks[10];unsigned int colors[28];Matrix matrix0;unsigned int p2[4];unsigned int data0[4];Matrix matrix1;unsigned int data1[4];Matrix matrix2;unsigned char p3[20];unsigned short count;}Part;
 extern Packet gVif1Packet[2];extern Matrix GsWSMATRIX,GsWCMATRIX;
 extern void sceVif1PkCnt(Packet*,int),sceVif1PkAlign(Packet*,int,int),sceVif1PkAddDataN(Packet*,void*,int),sceVif1PkTerminate(Packet*),GetViewZd(float*),CreateViewingMatrix(Part*,float*),sceVu0CopyMatrix(Matrix*,Matrix*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the batches and the set-up handed to the natives in place of the quadwords copied into the packet
+   (port/src/native_stage.c); copied only when the particles are not drawn there */
+extern int dw2_native_particle_blocks(void*,const void*,int,int),dw2_native_particle_env(void*,const void*,const void*,const void*,const void*);
+void send_myself_vu1(Part*p,int index){Packet*q=&gVif1Packet[index];int i;if(dw2_native_particle_blocks(q,p->blocks[0].p+4,p->count,sizeof(Block)))return;sceVif1PkCnt(q,0);i=0;sceVif1PkAlign(q,2,0);for(i=0;i<p->count;i++)sceVif1PkAddDataN(q,&p->blocks[i],56);sceVif1PkTerminate(q);}
+void particle_matrix_send(Part*p,int index){float view[4];Packet*q=&gVif1Packet[index];GetViewZd(view);CreateViewingMatrix(p,view);sceVu0CopyMatrix(&p->matrix1,&GsWSMATRIX);sceVu0CopyMatrix(&p->matrix2,&GsWCMATRIX);sceVif1PkCnt(q,0);sceVif1PkAlign(q,2,0);sceVif1PkAddDataN(q,p->initial,44);sceVif1PkTerminate(q);if(dw2_native_particle_env(q,p->colors,&p->matrix1,(const char*)&p->matrix0+16,&p->matrix2))return;sceVif1PkCnt(q,0);sceVif1PkAlign(q,2,0);sceVif1PkAddDataN(q,p->colors,28);sceVif1PkAddDataN(q,p->data0,20);sceVif1PkAddDataN(q,&p->matrix0,20);sceVif1PkAddDataN(q,p->data1,20);sceVif1PkTerminate(q);}
+#else
 void send_myself_vu1(Part*p,int index){Packet*q=&gVif1Packet[index];int i;sceVif1PkCnt(q,0);i=0;sceVif1PkAlign(q,2,0);for(i=0;i<p->count;i++)sceVif1PkAddDataN(q,&p->blocks[i],56);sceVif1PkTerminate(q);}
 void particle_matrix_send(Part*p,int index){float view[4];Packet*q=&gVif1Packet[index];GetViewZd(view);CreateViewingMatrix(p,view);sceVu0CopyMatrix(&p->matrix1,&GsWSMATRIX);sceVu0CopyMatrix(&p->matrix2,&GsWCMATRIX);sceVif1PkCnt(q,0);sceVif1PkAlign(q,2,0);sceVif1PkAddDataN(q,p->initial,44);sceVif1PkAddDataN(q,p->colors,28);sceVif1PkAddDataN(q,p->data0,20);sceVif1PkAddDataN(q,&p->matrix0,20);sceVif1PkAddDataN(q,p->data1,20);sceVif1PkTerminate(q);}
+#endif
