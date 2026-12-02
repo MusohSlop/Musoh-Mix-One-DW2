@@ -2,10 +2,11 @@
    docs/pc_port/NATIVE_PLAN.md, Step 2).
 
    draw_one_cell (020_stage) builds each visible cell of the battle's ground on the CPU every frame, straight into the
-   packet: per cell an UNPACK of a 5-quadword header (a set count, a GIF tag with two A+D writes: the cell's TEX0 and
-   the texture's own, and the vertices' GIF tag), then UNPACK V3 of 4 positions and 4 normals, V3 of 4 colours and V2
-   of 4 texture coordinates, all relative to TOPS; FlushCells (and close_stage_base_data at the end) closes a batch
-   with a data tag of its length, STCYCL 4,4, an UNPACK of the cell count and MSCNT. The program the MSCNT resumes is
+   packet: per cell a 5-quadword header (a set count, a GIF tag with two A+D writes: the cell's TEX0 and the
+   texture's own, and the vertices' GIF tag), then 4 positions and 4 normals, 4 colours and 4 texture coordinates;
+   FlushCells (and close_stage_base_data, flush_blocks) closes a batch with the cell count. On the PS2 these were
+   UNPACKs relative to TOPS and an MSCNT; with the stage drawn here the PC build writes the batch as the program reads
+   it at TOP, in whole quadwords (dw2_native_cell_image). The program the MSCNT resumes is
    the one init_env_packet started (Stage_base_code3, THIRD_*, in the battle: lit, textured, fogged, no clipper).
 
    Here the batch's data tag becomes a `next` tag that sends only a VIF MARK and goes on after the batch; the batch
@@ -210,9 +211,9 @@ static void mark_tag(u32 *t, const void *after, u32 s, int k, u32 c2, u32 c3)
     t[7] = c3;
 }
 
-/* FlushCells / close_stage_base_data / flush_blocks (PC guard): `start` is the batch's data tag, `end` the quadword
-   with its MSCNT. The batch's words (its UNPACKs: the cell data is laid out for them) are read at the MARK. */
-void dw2_native_cells(void *start, void *end)
+/* FlushCells / close_stage_base_data / flush_blocks (PC guard): a batch of cells as the program reads it at TOP, from
+   the third quadword of `start` (the cell count) to the one before `end`; the first two become the MARK's */
+void dw2_native_cell_image(void *start, void *end)
 {
     u32 *t = (u32 *)start, s;
     u32 qwc = (u32)((char *)end - (char *)start) / 16 + 1;
@@ -482,10 +483,12 @@ void dw2_native_fog(float *base, float *scale)
 
 /* ---- the set-up programs */
 
-/* Stage_initialize_code (MSCAL 0x400): vf30 = qw 98, vf31 = qw 99, I = 255 (and qw 67 = qw 99, which no program
-   here reads) */
+/* Stage_initialize_code (MSCAL 0x400): vf30 = qw 98, vf31 = qw 99, I = 255, and qw 67 = qw 99: the clipper's
+   polygons take their GIF tag from qw 67 (DrawScissorPolygon writes only its count) */
+static v4 st_qw67;
 static void stage_initialize(void)
 {
+    st_qw67 = denv.gif;
     st_set(30, denv.fog, 15);
     st_set(31, denv.gif, 15);
     st_I = 255.0f;
@@ -589,47 +592,14 @@ static u32 *in_mem, *out_mem;
 #define QWU(i) (in_mem + (i) * 4)
 #define LDQ(i) (*(const v4u *)(in_mem + (i) * 4))
 
-/* the batch as the program sees it at TOP (0 here): the VIF's UNPACKs of its words; 0 if another shape */
+/* a cells batch as the program sees it at TOP (0 here); 0 if too long */
 static int lay_out(const u32 *w, u32 nw)
 {
-    u32 i = 8;                                       /* (tag and UNPACK quadwords: rewritten above) */
+    if (nw < 12 || nw - 8 > IN_QW * 4)
+        return 0;
     __builtin_memset(in_mem, 0, IN_QW * 16);
-    in_mem[0] = w[8];                                /* the cell count: UNPACK V4-32 1 to TOPS + 0 */
-    in_mem[1] = w[9];
-    in_mem[2] = w[10];
-    in_mem[3] = w[11];
-    i = 12;
-    while (i < nw) {
-        u32 code = w[i], cmd = (code >> 24) & 0x7f, n = (code >> 16) & 0xff, at = code & 0x3ff, k;
-        if (code == 0) {
-            i++;
-            continue;
-        }
-        if (cmd == 0x17)                             /* MSCNT: the end */
-            return 1;
-        if (!(code & 0x8000) || !n)
-            return 0;
-        if (cmd == 0x6c) {                           /* V4-32 */
-            if (at + n > IN_QW || i + 1 + n * 4 > nw)
-                return 0;
-            __builtin_memcpy(in_mem + at * 4, w + i + 1, n * 16);
-            i += 1 + n * 4;
-        } else if (cmd == 0x68) {                    /* V3-32: x y z, w untouched */
-            if (at + n > IN_QW || i + 1 + n * 3 > nw)
-                return 0;
-            for (k = 0; k < n; k++)
-                __builtin_memcpy(in_mem + (at + k) * 4, w + i + 1 + k * 3, 12);
-            i += 1 + n * 3;
-        } else if (cmd == 0x64) {                    /* V2-32: x y */
-            if (at + n > IN_QW || i + 1 + n * 2 > nw)
-                return 0;
-            for (k = 0; k < n; k++)
-                __builtin_memcpy(in_mem + (at + k) * 4, w + i + 1 + k * 2, 8);
-            i += 1 + n * 2;
-        } else
-            return 0;
-    }
-    return 0;
+    __builtin_memcpy(in_mem, w + 8, (nw - 12) * 4);     /* (the count to the quadword before the end) */
+    return 1;
 }
 
 /* run THIRD on in_mem, its GS packet into out (room quadwords); the quadwords written, 0 if it cannot be done here;
@@ -1079,8 +1049,9 @@ static u32 *bcopy_mem;
    it with qw 104-107, set_stage_draw_env's SCRNCLIP2, and kicks it from VU qw 64) and the triangle itself given the
    ADC bit. The clipper works in VU memory below TOP (its polygons at 0x10 and 0x28, its packet at 0x40, a stack at
    0x5c-0x63 saving registers around it): here a memory of its own (`sm_mem`), with the draw environment's
-   SCRNCLIP2 at qw 104-107. Everything else it reads there it has written itself in the same triangle (the grown
-   triangle and its closing vertex, each plane's polygon and closing vertex, the stack, the packet's tag), so what
+   SCRNCLIP2 at qw 104-107 and Stage_initialize's GIF tag template at qw 67 (the polygon's tag: only its count is
+   written per polygon). Everything else it reads there it has written itself in the same triangle (the grown
+   triangle and its closing vertex, each plane's polygon and closing vertex, the stack, the packet's A+D tag), so what
    the vector unit's memory held before does not reach its output. */
 
 typedef struct { v4 f[32]; v4 acc; float q, I; u32 vi[16]; u32 clip; } vregs;
@@ -1093,10 +1064,12 @@ static u32 kick_used;
 static const u32 *kick_at[KICKS];
 static u32 kick_len[KICKS], nkicks;
 
-/* the clipper's memory before its first triangle of a batch: the draw environment's projection at qw 104-107 */
+/* the clipper's memory before its first triangle of a batch: the draw environment's projection at qw 104-107 and
+   Stage_initialize's GIF tag at qw 67 */
 static void sm_ready(void)
 {
     __builtin_memcpy(sm_mem + 104 * 4, denv.scrnclip, 64);
+    __builtin_memcpy(sm_mem + 67 * 4, &st_qw67, 16);      /* (Stage_initialize's copy of the GIF tag template) */
 }
 
 /* the registers a stage drawing program reads that a set-up left (vf01-07, 09-16, vf30, I); the others it writes

@@ -55,6 +55,32 @@ static __inline__ Quad *stage_base_head(void *packet, int addr)
     return p;
 }
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: with the stage drawn natively, a batch of cells is written as the program reads it at TOP (the cell count;
+   per cell its header, then its positions, normals, colours and texture coordinates as whole quadwords), without
+   the UNPACK words the VIF needed, and handed to the natives at its close (port/src/native_stage.c,
+   dw2_native_cell_image); otherwise the PS2's packet as below. */
+extern int dw2_native_on(const char *family);
+extern void dw2_native_cell_image(void *start, void *end);
+static int cells_native = -1;
+static __inline__ int cells_as_image(void)
+{
+    if (cells_native < 0)
+        cells_native = dw2_native_on("stage");
+    return cells_native;
+}
+
+/* the batch's close: the count in its third quadword; its first two become the MARK's (dw2_native_cell_image) */
+static __inline__ void cells_image_close(Quad *p, Quad *end)
+{
+    p[2].q = (u128){0};
+    p[2].w[0] = Blk_num;
+    end->q = (u128){0};
+    Blk_num = 0;
+    dw2_native_cell_image(p, end);
+}
+#endif
+
 static inline void FlushCells(void *packet)
 {
     Quad *p = Pinf.start;
@@ -62,6 +88,12 @@ static inline void FlushCells(void *packet)
     int size = end - p;
     unsigned int tag = size | 0x10000000;
     ((unsigned int *)Pinf.last)[20] |= 0x8000;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (cells_as_image()) {
+        cells_image_close(p, end);
+        return;
+    }
+#endif
     p->q = (u128){0};
     p->w[0] = tag;
     p->w[3] = 0x01000404;
@@ -74,13 +106,86 @@ static inline void FlushCells(void *packet)
     end->q = (u128){0};
     end->w[0] = 0x17000000;
     Blk_num = 0;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    {   /* the batch drawn without the vector unit (port/src/native_stage.c) */
-        extern void dw2_native_cells(void *, void *);
-        dw2_native_cells(Pinf.start, end);
-    }
-#endif
 }
+
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* draw_one_cell's batch as the program reads it (see cells_as_image): the same values, in whole quadwords */
+static void draw_one_cell_image(CellVertex *v0, float *pos, void *packet)
+{
+    CellVertex *v1 = v0 + 161;
+    float z = pos[2];
+    float x = pos[0];
+    StageTexInfo *tex = Stg_texinfp;
+    Quad *p;
+    float *xyz, *top, *rgb, *uv;
+    int i;
+
+    tex += v0->tex;
+    if (!Blk_num) {
+        Pinf.start = sceVif1PkReserve(packet, 12);
+        Pinf.b = 1;
+    }
+    p = sceVif1PkReserve(packet, 84);                /* the header (5) and the four arrays (16) */
+    __builtin_memset(p, 0, 84 * 4);
+    p[0].w[0] = 1;
+    p[0].w[1] = 1;
+    p[1].l[0] = 0x1000000000000002ULL;
+    p[1].l[1] = 14;
+    p[2].w[2] = 9;
+    p[3].w[2] = 7;
+    p[4].l[0] = 4 | (0xc479ULL << 46);
+    p[4].l[1] = 0x412;
+    p[2].l[0] = tex->tex0;
+    p[3].l[0] = Stg_tex0_buff[tex->id];
+    Pinf.last = p - 1;                              /* (FlushCells sets EOP in word 20 from it: the vertices' tag) */
+    Pinf.b += 21;
+    Blk_num++;
+    xyz = (float *)(p + 5);
+    top = (float *)(p + 9);
+    rgb = (float *)(p + 13);
+    uv = (float *)(p + 17);
+    for (i = 0; ; ) {
+        xyz[0] = x;
+        xyz[1] = v0->h;
+        xyz[2] = z;
+        xyz += 4;
+        top[0] = v0->x;
+        top[1] = v0->y;
+        top[2] = v0->z;
+        top += 4;
+        uv[0] = tex->uv[i * 2][0];
+        uv[1] = tex->uv[i * 2][1];
+        uv += 4;
+        rgb[0] = v0->r;
+        rgb[1] = v0->g;
+        rgb[2] = v0->b;
+        rgb += 4;
+        v0++;
+        xyz[0] = x;
+        xyz[1] = v1->h;
+        xyz[2] = z + 500.0f;
+        xyz += 4;
+        top[0] = v1->x;
+        top[1] = v1->y;
+        top[2] = v1->z;
+        top += 4;
+        uv[0] = tex->uv[i * 2 + 1][0];
+        uv[1] = tex->uv[i * 2 + 1][1];
+        uv += 4;
+        rgb[0] = v1->r;
+        rgb[1] = v1->g;
+        rgb[2] = v1->b;
+        rgb += 4;
+        v1++;
+        if (++i >= 2)
+            break;
+        x += 500.0f;
+    }
+    if ((unsigned int)(Pinf.b + 21) > 262) {
+        FlushCells(packet);
+    }
+}
+#endif
 
 void draw_one_cell(CellVertex *v0, float *pos, void *packet)
 {
@@ -93,6 +198,12 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     float *xyz, *top, *rgb, *uv;
     int i;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (cells_as_image()) {
+        draw_one_cell_image(v0, pos, packet);
+        return;
+    }
+#endif
     tex += v0->tex;
     if (!Blk_num) {
         Pinf.start = sceVif1PkReserve(packet, 12);

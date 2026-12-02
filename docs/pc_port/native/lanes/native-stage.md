@@ -65,9 +65,12 @@ caller left.
   Builders under the PC guard hand data (`dw2_native_env`, `_drawenv`, `_direct`, `_gs`, `_initdraw`), which write
   the VIF's words only when the family is off (DW2_NATIVE without stage/models). `native_model.c`: camera from
   InitDrawVU1's job copy, fog from the named vf30 (`dw2_native_fog`), no fallback to the vector unit at the MARK
-  (logged "NOT DRAWN"), DW2_NATIVECHECK gone (stubs kept for gs.c/vu.c). Not yet: the cells' own UNPACK words
-  (draw_one_cell/FlushCells/close_stage_base_data/flush_blocks still lay the batch out for UNPACKs, which the native
-  reads as a layout; the VIF never sees them), weapons' DIRECT TEX0 (slot_E288), the unit packet's prebuilt words.
+  (logged "NOT DRAWN"), DW2_NATIVECHECK gone (stubs kept for gs.c/vu.c). Committed 605a9eee (US A/B passed, verify5 passed on the 15 units).
+- 2026-12-02 (lane, second piece, being tested): the cells without UNPACK words: with the stage native,
+  draw_one_cell writes each cell as the program reads it at TOP (21 whole quadwords: header, positions, normals,
+  colours, texture coordinates), FlushCells/close_stage_base_data/flush_blocks close the batch with the count
+  (`dw2_native_cell_image`); the native copies the image. Not yet: weapons' DIRECT TEX0 (slot_E288), the unit
+  packet's prebuilt words (built once at load), EU/DE/FR/JP runs, the soak and the opening.
 
 ## Log
 
@@ -90,3 +93,9 @@ caller left.
 - Decided (agent): what Stage_Giftag_trans leaves in vf25-28/vi02/vi03/TOP+0x106, MulMatrix's ACC/vi01/vi02/vi15,
   Stage_initialize's qw 67 and INITIALIZE's qw 383/vi02/vi14 are not kept because no program reads them before
   writing them (MulMatrix rewrites vf25-28; the native models take the depth from their job).
+- Found (A/B, 2026-12-02): the first piece (605a9eee) drew the clipper's polygons with a wrong GIF tag: their tag is
+  qw 67 of VU memory, which Stage_initialize copies from qw 99 and DrawScissorPolygon only gives a count; the
+  first piece dropped that copy as unread. Seen as a grey shape at the bottom of US battle frame 7800 (base against
+  base identical there). Fixed: `st_qw67`, put into the clipper's memory with SCRNCLIP2.
+- Main's note (2026-12-02): native-memory proposes `dw2_frame_parity` for the parity word 0x70003ffc read in
+  slot_now() of both files; left for after this lane's work (it needs the five-region proof of ~140 units).
