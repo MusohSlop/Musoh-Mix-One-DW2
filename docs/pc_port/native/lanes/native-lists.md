@@ -69,8 +69,13 @@ NATIVE_PLAN.md on the branch, and a final message to main: what is gone, the exi
   init words guarded: the setprim packets' GIF tags, GSPRM_InitVif1Code, the PacketUtils packets' VIF/GIF words, the
   sprite packet's tag, the particles' VIF codes. `nm` of the US image: no symbol of the exit test's patterns.
 - Left: `gif_scan` for the VU programs' kicks (stage cells and briefing map, arrows, battle particles, the scenes'
-  engines and ParticleVu1: `dw2_native_draw`); the other init functions' packet words (list in the Log); see the
-  hand-back for the tests.
+  engines and ParticleVu1: `dw2_native_draw`): converting them means emitting draws from each translated program's
+  output stage (THIRD and the other stage programs, DRAW_ARROW, the particles' program, the five engines, ParticleVu1);
+  the other init functions' packet words and native-libs' per-frame builders' VIF/GIF words (list in the Log).
+- 2026-12-02, hand-back: commits f44df58b (DW2_SENDHASH), 92504ecd (the lists, the opening, the readers),
+  3d69a5cd (d2_packet_end, docs); main has not moved since the branch point (nothing to merge). Tests: the Log's last
+  entries and the Progress entry in NATIVE_PLAN.md. Guest helpers: `~/nlist/` (copies in the scratchpad's
+  `native-lists` folder).
 
 ## Log
 - Decided (agent): a measurement for every step of this lane, `DW2_SENDHASH=1` (render_gpu.c's queue): one log line
@@ -144,3 +149,11 @@ NATIVE_PLAN.md on the branch, and a final message to main: what is gone, the exi
 - The soak's digest move proved: dumps of soak tick 20,000 (base f44df58b, mine): 537 words differ, every one by
   -0x1040. The final build (d2_packet_end gone): Free Mode every command of every tick as the base (13,757 ticks), 30
   of 30 frames identical against main's us_free; `nm` of the US image: 0 symbols of the exit test's patterns.
+- The final build's opening (3d69a5cd, no pad, lockstep, no other run of this lane beside it): 55 of 55 frames
+  identical against main's opening; the digest differs from tick 5573 (the static data's move).
+- CPU time on the guest (real time, US Free Mode 180 s, under the lock, base and mine alternated twice, CPU seconds
+  from /proc by thread name): the game's threads (unnamed: game, render, drawing) base 123.4 and 116.2 s, mine 113.6
+  and 115.7 s; the whole process base 417.5 and 413.9, mine 413.0 and 395.4 (llvmpipe's threads most of it): no worse
+  within the spread.
+- The opening's digest move proved: dumps of opening tick 8000 (base f44df58b, the final build): 534 words differ,
+  every one by -0x1040.

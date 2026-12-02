@@ -133,7 +133,15 @@ stage's register writes are read as (value, address) pairs (`r_state_pairs`), th
 `iop_modules` and init_system's IOP start-up under the PC guard; the setprim, PacketUtils, sprite and particle inits
 write no VIF codes or GIF tags on the PC. A measurement for every step: `DW2_SENDHASH=1` (render_gpu.c), a hash of the
 drawing thread's commands per lockstep tick (`=TICK`: that tick's commands), compared between two builds. Tested
-(guest, Linux, lockstep, under other lanes' load 10-15): RESULTS. Left: `gif_scan` for the VU programs' kicks (the
+(guest, Linux, lockstep, under other lanes' load 10-15): US Free Mode every command of every tick as the branch point's build (DW2_SENDHASH)
+and 30 of 30 frames identical against main's us_free; the soak 30 of 30 against us_soak; the opening 55 of 55 against
+main's opening (the final build, 3d69a5cd, alone on the guest's lane side); every digest moved only by the game's static data, -0x1040 (dumps of Free Mode tick 3000:
+510 words, of soak tick 20,000: 537 words, of opening tick 8000: 534 words, every one by -0x1040); EU, FR, DE, JP Free Mode 30 of 30 frames each
+against builds of the branch point; verify5: every edited unit as at the parent in five releases (wave all match;
+legacy EU, FR, DE 6 failed claims before and after); the Windows host builds (not run: Defender); `nm` of the US image:
+no symbol of sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu), dw2_gs_, dw2_gif_, dw2_dma_, dw2_vu, iop_; CPU time on the guest (real time, US Free
+Mode 180 s, under the lock, alternated): the game's threads 113.6 and 115.7 s against the branch point's 123.4 and
+116.2, the process 413.0 and 395.4 against 417.5 and 413.9: no worse within the spread. Left: `gif_scan` for the VU programs' kicks (the
 stage, arrow, particle and scene natives' output, as the programs left it for the drawing chip); the packet words
 of the other init functions and of native-libs' per-frame builders (the brief's Log lists them).
 
