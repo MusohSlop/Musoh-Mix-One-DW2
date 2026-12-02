@@ -1,4 +1,21 @@
 #include "020_stage.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the register writes handed to the natives (port/src/native_stage.c, dw2_native_gs); the caller fills the
+   blend before the stream reaches them */
+extern int dw2_native_gs(void *, int);
+StageQword *set_alphatest_on2(void *pk)
+{
+    StageQword *q = sceVif1PkReserve(pk, 24);
+    q[2].d[0] = 0x1000000000008002ULL;
+    q[2].d[1] = 14;
+    q[3].d[0] = 0;
+    q[3].d[1] = 67;
+    q[4].d[0] = 0;
+    q[4].d[1] = 61;
+    dw2_native_gs(q, 2);
+    return q + 3;
+}
+#else
 
 StageQword *set_alphatest_on2(void *pk)
 {
@@ -28,3 +45,4 @@ StageQword *set_alphatest_on2(void *pk)
     q->d[1] = 0;
     return ret;
 }
+#endif

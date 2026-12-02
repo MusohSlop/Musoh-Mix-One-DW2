@@ -64,9 +64,20 @@ clip-space position, colour, texture coordinate, interpolated by the distance to
 ## Drawn natively
 
 The batch's data tag (cells) or the reference (blocks) becomes a VIF MARK; the block is copied when queued (water
-and vertex-animated objects are rewritten by the game while the DMA thread is still behind). At the MARK the
-program is chosen from where the vector unit stopped, the batch is laid out over the VU memory it would land in,
-the program runs in C and its kicks go to the GS in order (the clipper's before the main list). The block still
-goes into the VIF without its MSCNTs, each a flip of the double buffer, so VU memory is left as the stream would
-leave it. The set-ups are done in C when the stream starts them. `DW2_STAGECHECK=1` lets the vector unit draw
-every batch too and compares its kicks word for word; `DW2_VUSETUP=1` leaves the set-ups to it.
+and vertex-animated objects are rewritten by the game while the DMA thread is still behind). At the MARK the batch is
+laid out as the program would see it at TOP (from zero: no lane the UNPACKs leave alone reaches the output), the
+program runs in C and its kicks go to the GS in order (the clipper's before the main list).
+
+Since Step 6 (lane native-stage) the set-ups come the same way, as jobs the builders hand over under the PC guard
+(`port/src/native_stage.c`): `set_stage_draw_env`, `set_world_env` and `draw_stage_transparent` hand over the ten
+quadwords of qw 98-107 (`dw2_native_drawenv`) and, for the first, the DIRECT block of drawing state
+(`dw2_native_direct`); `init_env_packet` its matrices and program (`dw2_native_env`); the `Stage_Giftag_trans`
+builders their GIF tag and A+D writes (`dw2_native_gs`); `InitDrawVU1` its camera (`dw2_native_initdraw`). At the
+MARK each fills named state: `denv` (the fog constants, the GIF tag template, world-to-screen, SCRNCLIP2) and `st`
+(what Stage_initialize, MulMatrix and INITIALIZE leave in vf01-31, I, the clip flags, and the stage program waiting
+at its START), which the drawing programs read. The clipper's memory is its own (SCRNCLIP2 at qw 104-107; all
+else it reads it has written in the same triangle). The VIF sees none of it but the MARK (and BASE/OFFSET for the
+families still on the VIF). Where another program (arrows, particles, the C++ scenes' engines, anything on the
+vector unit) starts, the named registers go to vu.c first; a drawing program here that finds a register no set-up
+here has set since takes it from vu.c and counts it (`registers from other programs` in the log). There is no
+fallback to the vector unit: what cannot be drawn here is logged as `NOT DRAWN`.

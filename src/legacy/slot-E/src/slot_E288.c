@@ -18,6 +18,23 @@ void draw_weapon(struct Weapon *first,struct Weapon *second){
  {extern void dw2_dev_weapon(const void*);dw2_dev_weapon(first);dw2_dev_weapon(second);}   /* (development: DW2_MODELDUMP) */
  extern int dw2_native_weapon(void*,const void*,unsigned int,unsigned int);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* PC: the weapons' TEX0 handed to the natives when its unit was drawn there (port/src/native_model.c) */
+ texture=first?first:second;
+ {extern int dw2_native_weapon_tex(void*,u64);if(!dw2_native_weapon_tex(packet,texture->texture)){
+ sceVif1PkCnt(packet,0);
+ sceVif1PkAlign(packet,2,0);
+ sceVif1PkAddCode(packet,0x11000000);
+ sceVif1PkAlign(packet,2,3);
+ sceVif1PkOpenDirectCode(packet,0);
+ tag[0]=0x1000000000008001ULL;tag[1]=7;
+ sceVif1PkAddDirectDataN(packet,tag,1);
+ tag[0]=texture->texture;tag[1]=0;
+ sceVif1PkAddDirectDataN(packet,tag,1);
+ sceVif1PkCloseDirectCode(packet);
+ sceVif1PkTerminate(packet);
+ }}
+#else
  sceVif1PkCnt(packet,0);
  texture=first?first:second;
  sceVif1PkAlign(packet,2,0);
@@ -30,6 +47,7 @@ void draw_weapon(struct Weapon *first,struct Weapon *second){
  sceVif1PkAddDirectDataN(packet,tag,1);
  sceVif1PkCloseDirectCode(packet);
  sceVif1PkTerminate(packet);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  /* PC: the weapon drawn without the vector unit when its unit was (port/src/native_model.c) */
  if(first&&!dw2_native_weapon(packet,first,(unsigned int)((texture->texture>>32)&0x7ffe0),128)){

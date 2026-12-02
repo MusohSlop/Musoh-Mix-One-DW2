@@ -47,11 +47,15 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
     }
     packet->light[3][0] = 128.0f;
     sceVu0CopyMatrix(packet->clip, GsWCMATRIX2);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    packet->tail.q = (StageQuad){0};    /* (the head: port/src/native_stage.c, below) */
+#else
     packet->head.q = (StageQuad){0};
     packet->unpack.q = (StageQuad){0};
     packet->head.w[0] = 0x10000012;
     packet->tail.q = (StageQuad){0};
     packet->unpack.w[3] = 0x6c100000;
+#endif
     packet->light[3][3] = 1.0f;
     if (mode == 0)
         packet->tail.w[0] = 0x14000700;
@@ -63,8 +67,9 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
         packet->tail.w[0] = 0x14000448;
     packet->tail.w[1] = 0x17000000;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    {   /* the set-up read without the VIF (port/src/native_stage.c) */
-        extern void dw2_native_env(void *);
+    {   /* the set-up handed to the natives, read when the stream reaches it; the VIF's words for it are written
+           there only when the stage is not drawn natively (port/src/native_stage.c) */
+        extern int dw2_native_env(void *);
         dw2_native_env(packet);
     }
 #endif

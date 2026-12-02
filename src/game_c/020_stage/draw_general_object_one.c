@@ -47,6 +47,30 @@ enum {
 #define STAGE_DRAW_GIF_TAG(registers) (0x1000000000008000ULL | (registers))
 #define STAGE_DRAW_VIF_MSCAL 0x14000408
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the register writes handed to the natives, which make the VIF's words for them only when the stage is not
+   drawn natively (port/src/native_stage.c, dw2_native_gs) */
+extern int dw2_native_gs(void *, int);
+static inline void BeginAlpha(void *packet)
+{
+    StagePkQuad *p = sceVif1PkReserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_ALPHA_REGS));
+    p[2].l[0] = STAGE_DRAW_GIF_TAG(STAGE_ALPHA_REGS); p[2].l[1] = STAGE_GIF_AD;
+    p[3].l[0] = 0x8000000044ULL; p[3].l[1] = STAGE_GS_ALPHA_2;
+    p[4].l[0] = 0x5000f; p[4].l[1] = STAGE_GS_TEST_2;
+    p[5].l[0] = 0; p[5].l[1] = STAGE_GS_DTHE;
+    dw2_native_gs(p, STAGE_ALPHA_REGS);
+}
+
+static inline StagePkQuad *BeginTest(void *packet)
+{
+    StagePkQuad *p = sceVif1PkReserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_TEST_REGS));
+    p[2].l[0] = STAGE_DRAW_GIF_TAG(STAGE_TEST_REGS); p[2].l[1] = STAGE_GIF_AD;
+    p[3].l[0] = 0; p[3].l[1] = STAGE_GS_ALPHA_2;
+    p[4].l[0] = 0; p[4].l[1] = STAGE_GS_FOGCOL;
+    dw2_native_gs(p, STAGE_TEST_REGS);
+    return p + 3;
+}
+#else
 static inline void BeginAlpha(void *packet)
 {
     StagePkQuad *p = sceVif1PkReserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_ALPHA_REGS));
@@ -72,6 +96,7 @@ static inline StagePkQuad *BeginTest(void *packet)
     p->l[0] = 0; p->l[1] = 0; p->w[0] = STAGE_DRAW_VIF_MSCAL;
     return test;
 }
+#endif
 
 static inline void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
 {

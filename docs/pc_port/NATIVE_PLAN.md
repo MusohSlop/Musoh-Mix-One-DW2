@@ -82,6 +82,25 @@ Lanes (2026-12-02, morning):
 - **native-stage**: running (Step 6 for the stage and the models: natives on named state, builders without VIF
   codes); owns `native_stage.c`, `native_model.c` and those game units for its run (AGENTS.md).
 
+**native-stage (2026-12-02, branch `native-stage`, not merged): Step 6 for the stage and the models.** The
+set-ups reach `port/src/native_stage.c` as jobs announced by a VIF MARK, handed over by the builders under the PC
+guard: `set_stage_draw_env`/`set_world_env`/`draw_stage_transparent` (the draw environment of VU qw 98-107, and the
+first's DIRECT block), `init_env_packet` (matrices and program), the `Stage_Giftag_trans` builders (`set_mipmap_off`,
+`set_alphatest_on/on2`, `set_draw_ministage_env`, `draw_general_object_one`, `draw_stage_by_link_object(_main)`),
+`InitDrawVU1` (a copy of the camera) and `draw_weapon`'s TEX0; the cells are written as the program reads them at
+TOP (no UNPACK words). At the MARK they fill named state (`denv`; `st`: what Stage_initialize, MulMatrix and
+INITIALIZE leave in the registers, the vector unit's overlap kept) that the drawing programs read; the clipper has
+its own memory (SCRNCLIP2, and Stage_initialize's GIF tag at qw 67). The stage's and models' drawing touches no VU1
+register, VU memory or VIF; no fallback to the vector unit at a MARK (`NOT DRAWN` in the log, none seen). Other
+families' programs get the named registers first (`bridge_out`); a register no set-up here has set since is read
+from vu.c and counted. The game units write the VIF's words only through the port, when the family is off.
+DW2_NATIVECHECK is gone; DW2_STAGECHECK and DW2_VUSETUP now cover only the arrows and engines. Tested against the
+branch point (lockstep): US free (battle frames identical) and soak (PASS, 13 of 13), FR and JP free (13 of 13; the
+digest differs by group_def_data's link address only, dumps compared), EU and DE free (PASS, 13 of 13); 18 game
+units verified in five releases. Merged with main c4b18305: US free against main's baseline 253bdad0, every tick
+equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. vu.c functions with no caller left: `dw2_vif1_flip_tops`,
+`dw2_vif1_program`, `dw2_vif1_unpack_plain`, `dw2_vif1_tops_at`. Details: docs/pc_port/native/lanes/native-stage.md.
+
 **native-memory (2026-12-02): done, merged.** Step 9's to-do list is docs/pc_port/native/memory/ (README.md:
 one row per site with the change and when): scratchpad 323 sites (the frame parity word 0x70003ffc in about 140
 functions: one change for every site, with main's two natives), mirrors 30 (2 open, Step 6), registers 320 (162

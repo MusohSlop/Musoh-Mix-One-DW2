@@ -10,20 +10,18 @@
    Here the game's packet carries, in place of the unit's upload and the model's blocks, a VIF MARK naming the
    model (0xc000 | slot << 12 | index); when the stream reaches it (vu.c, on the DMA thread, in the stream's
    order), dw2_native_mark computes the model in C, from the same memory the vector unit would read at that moment
-   (the unit's packet, the camera InitDrawVU1 put in the stream, the fog constants set_stage_draw_env put there),
+   (the unit's packet; the camera InitDrawVU1 handed over and the fog constants of the named state, port/src/
+   native_stage.c),
    and hands each finished GS packet to the GS as the vector unit's kick would have. No VIF code is interpreted
    and no vector-unit program runs for it.
 
    Daniel's rule is pixel-identical (2026-11-30): every value is computed as the vector unit computes it (the
    EE's rounding, products and sums rounded one at a time in the program's order), so each GS packet is the one
    the vector unit kicks, word for word, but the fourth word of each STQ, which the GS does not read. A model
-   whose arithmetic leaves the finite range is given to the vector unit after all, there and then (its packets
-   go into the VIF where the MARK was). Models the game draws outside disp_unit, or whose blocks are not the
-   shape described in model_format.md, are the vector unit's as before.
+   whose arithmetic leaves the finite range is not drawn (logged: none seen in the measured runs); one whose blocks
+   are not the shape described in model_format.md is left to the vector unit (logged, none seen).
 
-   DW2_NATIVE=models turns it on (a list of families, docs/pc_port/NATIVE_PLAN.md 4.3). DW2_NATIVECHECK=1 computes
-   each model here at its MARK and lets the vector unit draw it too, comparing every batch the vector unit kicks
-   with the one computed here (the first differences go to the log). */
+   DW2_NATIVE=models turns it on (a list of families, docs/pc_port/NATIVE_PLAN.md 4.3). */
 typedef unsigned int u32;
 typedef int s32;
 typedef unsigned short u16;
@@ -37,8 +35,6 @@ void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
-void dw2_vif1_data(const void *qw, unsigned int count, int tte);
-void dw2_vu1_vf_get(int r, unsigned int out[4]);
 void sceVif1PkCnt(void *pk, unsigned int flag);
 void sceVif1PkAddCode(void *pk, unsigned int code);
 void *sceVif1PkTerminate(void *pk);
@@ -91,7 +87,7 @@ int dw2_native_on(const char *family)
 #define SLOTS 4
 #define JOBS 4096
 #define OUT_QW (64 * 1024)
-typedef struct { const u32 *unit; const void *header; const u32 *camera, *fog; float depth; u32 unit_qwc; } njob;
+typedef struct { const u32 *unit; const void *header; const u32 *camera; float depth; u32 unit_qwc; } njob;
 static njob (*jobs)[JOBS];                  /* [SLOTS] (dw2_big_alloc: statics this large would take the game's heap) */
 static int njobs[SLOTS];
 static int nwjobs[SLOTS];
@@ -115,44 +111,33 @@ static int slot_now(void)
 
 /* ---------------------------------------------------------------- state from the game's side
 
-   Where the stream holds what the vector unit's registers would hold when a model is drawn:
-   * the camera, the GsWSMATRIX copy InitDrawVU1 puts in the stream for INITIALIZE, and the depth range of the
-     entry it calls (INITIALIZE_NEAR, _NORMAL or _EVENT);
-   * the fog constants base and scale (register vf30 .z .w), which the stage's set-up program loads from the
-     quadword set_stage_draw_env puts in the stream (Fog_inf[4], Fog_inf[5]). Other programs overwrite them
-     (particles, arrows, the scene engines); in the battle's order (GameLoop) none runs between the stage's set-up
-     (draw_stage) and the units' models (disp_unit): the far scene and the shadows are GS packets, and the items
-     run the stage's programs, whose MulMatrix loads only .x. So a model is drawn here only inside disp_unit's
-     model loop, in a frame whose stage set-up was seen. */
+   What the vector unit's registers would hold when a model is drawn:
+   * the camera and the depth range of the entry InitDrawVU1 starts (INITIALIZE_NEAR, _NORMAL or _EVENT), handed
+     over by InitDrawVU1 (port/src/native_stage.c, dw2_native_initdraw: a copy of the 12 quadwords it uploaded);
+   * the fog constants base and scale (register vf30 .z .w), as the stage's set-ups left them in the named state
+     (native_stage.c, dw2_native_fog), read at the model's MARK in the stream's order. */
 static const u32 *camera_at;
 static float depth_range;
-static const u32 *fog_at;
-static u32 fog_frame;
-static int in_units;
-unsigned int *dw2_native_camera_words;      /* InitDrawVU1 (PC): where its packet holds the camera */
-
 static u32 camera_frame;
-void dw2_native_camera(int entry)
+
+/* InitDrawVU1 (through native_stage.c): the camera of this frame's models, and INITIALIZE's entry */
+void dw2_native_camera_set(const u32 *camera, int entry)
 {
-    camera_at = dw2_native_camera_words;
+    camera_at = camera;
     slot_now();
     camera_frame = frames;
     depth_range = entry == 0x0c ? 4185600.0f : entry == 0x0e ? 4192000.0f : 4166400.0f;
 }
+void dw2_native_fog(float *base, float *scale);  /* native_stage.c */
 
-/* set_stage_draw_env (PC): `words` is the quadword of its packet that holds Fog_inf[4] and Fog_inf[5] in .z .w */
-void dw2_native_fog_at(const void *words)
+/* a loud line for what should never happen */
+static void never(u32 *count, const char *what, u32 a, u32 b)
 {
-    fog_at = (const u32 *)words;
-    slot_now();
-    fog_frame = frames;
-}
-
-void dw2_native_units(int on)
-{
-    in_units = on;
-    if (!on)
-        fog_at = 0;
+    if (++*count <= 5 || *count % 1000 == 0) {
+        char line[200];
+        snprintf(line, sizeof line, "NOT DRAWN: %s (%08x %08x; %u such)", what, a, b, *count);
+        dw2_log("native models: ", line);
+    }
 }
 
 /* ---------------------------------------------------------------- the arithmetic
@@ -336,47 +321,15 @@ static u32 draw_batch(const u32 *in, u32 *o, const u32 *unit, float fog, float d
     return 4 + 3 * count;
 }
 
-/* ---------------------------------------------------------------- the check (DW2_NATIVECHECK)
+/* ---------------------------------------------------------------- the check (DW2_NATIVECHECK), gone
 
-   At a model's MARK its batches are computed and kept by where their data lies; the vector unit then draws the
-   model, and each of its kicks is compared with the batch that came from the same data (the UNPACK that brought
-   it, vu.c). */
+   It let the vector unit draw each model too and compared the kicks: since Step 6 the vector unit no longer gets a
+   model's camera, fog or packets, so there is nothing to compare with. port/src/gs.c and vu.c still name these. */
 int dw2_native_checking;
 const u32 *dw2_vu_unpack_src;
-#define CHECK_N 512
-static struct { const u32 *in; u32 at, n; } check_batch[CHECK_N];
-static int check_n;
-static unsigned int checked, mismatched;
-
 void dw2_native_check(const unsigned char *mem, unsigned int addr, unsigned int size)
 {
-    int k;
-    u32 j;
-    for (k = 0; k < check_n; k++)
-        if (check_batch[k].in == dw2_vu_unpack_src)
-            break;
-    if (k == check_n)
-        return;
-    checked++;
-    for (j = 0; j < check_batch[k].n * 4; j++) {
-        u32 vu = *(const u32 *)(mem + ((addr * 16 + j * 4) & (size - 1))), mine = out[check_batch[k].at * 4 + j];
-        if (j >= 16 && (j - 16) % 12 == 3)
-            continue;                                   /* STQ's fourth word: not the GS's */
-        if (vu != mine) {
-            if (++mismatched <= 20) {
-                char line[160];
-                snprintf(line, sizeof line, "batch at %08x, quadword %u word %u: the vector unit %08x, here %08x (%u checked, %u differ)",
-                         (u32)dw2_vu_unpack_src, j / 4, j % 4, vu, mine, checked, mismatched);
-                dw2_log("native check: ", line);
-            }
-            return;
-        }
-    }
-    if (checked % 100000 == 0) {
-        char line[96];
-        snprintf(line, sizeof line, "%u batches checked, %u differ", checked, mismatched);
-        dw2_log("native check: ", line);
-    }
+    (void)mem; (void)addr; (void)size;
 }
 
 /* ---------------------------------------------------------------- at the MARK (DMA thread) */
@@ -403,15 +356,7 @@ static int compute(const njob *jb, u32 *ends)
     }
     {   /* the fog of the model: its origin's depth (bone 0's row 3 .w, at least 1) */
         float w = screen_rows[3][3], qv, t, base, scale;
-        if (jb->fog) {
-            __builtin_memcpy(&base, jb->fog + 2, 4);
-            __builtin_memcpy(&scale, jb->fog + 3, 4);
-        } else {                                  /* vf30 as the vector unit holds it here (see dw2_native_skinned) */
-            u32 r30[4];
-            dw2_vu1_vf_get(30, r30);
-            __builtin_memcpy(&base, &r30[2], 4);
-            __builtin_memcpy(&scale, &r30[3], 4);
-        }
+        dw2_native_fog(&base, &scale);
         if (!(w > 1.0f))
             w = 1.0f;
         qv = 1.0f / w;
@@ -422,7 +367,6 @@ static int compute(const njob *jb, u32 *ends)
         fog = t;
     }
     unit_fog = fog;
-    check_n = 0;
     for (r = 0; r < h->ref_count; r++) {
         const u32 *w = h->refs[r].data;
         u32 nw = h->refs[r].qwc * 4, i = 0;
@@ -439,12 +383,6 @@ static int compute(const njob *jb, u32 *ends)
             got = draw_batch(w + i + 1, out + used * 4, unit, fog, jb->depth);
             if (!got)
                 return 0;
-            if (dw2_native_checking && check_n < CHECK_N) {
-                check_batch[check_n].in = w + i + 1;
-                check_batch[check_n].at = used;
-                check_batch[check_n].n = got;
-                check_n++;
-            }
             used += got;
             i += 1 + n * 4 + 1;
         }
@@ -468,7 +406,7 @@ static int compute(const njob *jb, u32 *ends)
    as DRAW_POLY's; the vertex lies beyond the far plane when z - I is not negative (I 4192000 for the first vertex
    of a batch, 4185600 for the rest); its XYZF2 gets the ADC bit when it does, or when its screen x or y is over
    2388 or under -1708 (the program's two CLIPW against the guard window). */
-typedef struct { const nref *refs; u32 count, y, bone; } wjob;
+typedef struct { const nref *refs; u32 count, y, bone; u32 tex[8] __attribute__((aligned(16))); } wjob;   /* (refs 0: a TEX0 in tex) */
 static wjob (*wjobs)[JOBS / 2];              /* [SLOTS], dw2_big_alloc */
 
 static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 y12, u32 bone)
@@ -554,6 +492,11 @@ static void weapon_mark(int s, int i)
     if (!wjobs || i >= nwjobs[s])
         return;
     w = &wjobs[s][i];
+    if (!w->refs) {                             /* the weapons' TEX0 (draw_weapon's DIRECT): a GIF tag and TEX0_2 */
+        u32 *t = (u32 *)w->tex;
+        dw2_gs_native(t, 2, (u32)t, 32);
+        return;
+    }
     if (unit_ok && w->count <= 64 && w->bone + 3 < MAX_BONES * 4) {
         for (r = 0; r < w->count; r++) {
             const u32 *d = w->refs[r].data;
@@ -583,23 +526,39 @@ static void weapon_mark(int s, int i)
         }
         return;
     }
-vu: {   /* the vector unit: quadword 12 and the weapon's blocks, here in the stream */
-        static u32 up[8] __attribute__((aligned(16)));
-        up[0] = 0x01000404u;                       /* STCYCL 4, 4 */
-        up[1] = 0;
-        up[2] = 0;
-        up[3] = 0x6c01000cu;                       /* UNPACK V4-32, one quadword, to 12 */
-        up[4] = 0;
-        up[5] = w->y;
-        up[6] = w->bone;
-        up[7] = 0;
-        dw2_vif1_data(up, 2, 0);
-        for (r = 0; r < w->count; r++)
-            dw2_vif1_data(w->refs[r].data, w->refs[r].qwc, 0);
+vu: {
+        static u32 range;
+        never(&range, unit_ok ? "a weapon whose arithmetic leaves the finite range" : "a weapon of a model not drawn", (u32)w->refs, w->count);
     }
 }
 
 static int last_native;                      /* (game thread) the last model drawn was taken here */
+
+/* draw_weapon (PC guard): the weapons' TEX0, which the PS2 sent by DIRECT before their blocks; 1 if handed over here
+   (a MARK in `pk`), 0 if the caller is to send it (the unit was not drawn here) */
+int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
+{
+    int s, k;
+    wjob *w;
+    if (!last_native || !dw2_native_on("models"))
+        return 0;
+    s = slot_now();
+    if (!wjobs)
+        wjobs = dw2_big_alloc(SLOTS * sizeof *wjobs);
+    if (nwjobs[s] >= JOBS / 2)
+        return 0;
+    k = nwjobs[s]++;
+    w = &wjobs[s][k];
+    w->refs = 0;
+    w->count = 0;
+    w->tex[0] = 0x8001u; w->tex[1] = 0x10000000u; w->tex[2] = 7; w->tex[3] = 0;   /* NLOOP 1, EOP; TEX0_2 */
+    w->tex[4] = (u32)tex0; w->tex[5] = (u32)(tex0 >> 32); w->tex[6] = 0; w->tex[7] = 0;
+    sceVif1PkCnt(pk, 0);
+    sceVif1PkAlign(pk, 2, 0);
+    sceVif1PkAddCode(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
+    sceVif1PkTerminate(pk);
+    return 1;
+}
 
 /* draw_weapon (PC guard): 1 if the weapon is drawn here (the packet `pk` has its MARK in place of the upload of
    quadword 12 and of the blocks), 0 if not (nothing added) */
@@ -608,7 +567,7 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
     const struct { u32 tex[2]; u32 unused, count; const nref *refs; } *wp = weapon;
     u32 r;
     int s, k;
-    if (!last_native || !dw2_native_on("models") || dw2_native_checking)
+    if (!last_native || !dw2_native_on("models"))
         return 0;
     for (r = 0; r < wp->count; r++) {          /* this program's batches only */
         const u32 *d = wp->refs[r].data;
@@ -692,29 +651,10 @@ static void native_mark(unsigned int imm)
     if (!out)
         out = dw2_big_alloc(OUT_QW * 16);
     unit_ok = 0;
-    if (h->ref_count > 256 || !compute(jb, ends)) {
-        /* the vector unit after all: the unit's upload and the model's blocks, here in the stream */
-        if (++stats[2] <= 3 || stats[2] % 2000 == 0) {
-            char line[96];
-            snprintf(line, sizeof line, "%u models to the vector unit at their MARK (bones %u, references %u)",
-                     stats[2], jb->unit[13 * 4 + 2], h->ref_count);
-            dw2_log("native models: ", line);
-        }
-        if (!dw2_native_checking) {
-            dw2_vif1_data(jb->unit, jb->unit_qwc, 0);
-            for (r = 0; r < h->ref_count; r++)
-                dw2_vif1_data(h->refs[r].data, h->refs[r].qwc, 0);
-        }
-        check_n = 0;
-        return;
-    }
-    if (dw2_native_checking) {                    /* (the vector unit draws it: its packets follow the MARK) */
-        static u32 marks;
-        if (++marks % 2000 == 0) {
-            char line[96];
-            snprintf(line, sizeof line, "%u models computed at their MARK, %u batches checked, %u differ", marks, checked, mismatched);
-            dw2_log("native check: ", line);
-        }
+    if (h->ref_count > 256 || !compute(jb, ends)) {     /* (a value out of the finite range; on the PS2 the vector unit's) */
+        static u32 range;
+        stats[2]++;
+        never(&range, "a model whose arithmetic leaves the finite range", (u32)jb->unit, h->ref_count);
         return;
     }
     stats[0]++;
@@ -739,29 +679,30 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     const u32 *unit = (const u32 *)unit_packet;
     const nheader *h = (const nheader *)header_p;
     int s, k;
-    {
-        static int ck = -1;
-        if (ck < 0)
-            dw2_native_checking = ck = getenv("DW2_NATIVECHECK") != 0;
-    }
+    static u32 nocam, full, shape;
     last_native = 0;
-    if (!dw2_native_on("models") && !dw2_native_checking)
+    if (!dw2_native_on("models"))
         return 0;
+    /* (the vector unit draws what is not taken here: with the camera and fog the named state hands it, but
+       none of these is seen in the measured runs) */
     s = slot_now();
-    if (!camera_at || camera_frame != frames || njobs[s] >= JOBS)
+    if (!camera_at || camera_frame != frames) {
+        never(&nocam, "(to the vector unit) a model before its frame's camera", (u32)unit, frames);
         return 0;
+    }
+    if (njobs[s] >= JOBS) {
+        never(&full, "(to the vector unit) a frame with too many models", (u32)unit, frames);
+        return 0;
+    }
     if (!model_shape(h) || unit[13 * 4 + 2] - 1 >= MAX_BONES) {
         stats[1]++;
+        never(&shape, "(to the vector unit) a model of another shape", (u32)unit, unit[13 * 4 + 2]);
         return 0;
     }
     k = njobs[s]++;
     jobs[s][k].unit = unit;
     jobs[s][k].header = header_p;
     jobs[s][k].camera = camera_at;
-    /* the fog constants: where the stage's set-up put them in this frame (disp_unit in a battle); elsewhere
-       (character select, the option screen, events without a stage) whichever program loaded vf30 last, which
-       is read from the vector unit's register when the stream reaches the MARK */
-    jobs[s][k].fog = fog_at && in_units && fog_frame == frames ? fog_at : 0;
     jobs[s][k].depth = depth_range;
     jobs[s][k].unit_qwc = unit[13 * 4 + 2] * 4 + 14;
     /* a data tag holding the MARK: aligned past the tag itself (the game's chains do not send a tag's upper
@@ -770,6 +711,6 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     sceVif1PkAlign(pk, 2, 0);
     sceVif1PkAddCode(pk, 0x07000000u | 0xc000u | (u32)s << 12 | (u32)k);
     sceVif1PkTerminate(pk);
-    last_native = !dw2_native_checking;
-    return !dw2_native_checking;
+    last_native = 1;
+    return 1;
 }

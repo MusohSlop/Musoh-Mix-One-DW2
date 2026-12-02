@@ -79,11 +79,11 @@ too, comparing every kick word for word: 600,000 batches with no difference (202
 Mode battle). Pictures with `DW2_NATIVE=models` against the packet path: identical (19 battle frames,
 DW2_LOCKSTEP, tools/pc_port/shot_compare.py).
 
-A model that the vector unit should still draw: one whose blocks are another shape. A model whose
-arithmetic leaves the finite range at its MARK goes to the vector unit there and then. Outside
-`disp_unit` (the option screen's model, the item result screen) and in frames without a stage set-up,
-the fog constants are read from the register at the MARK.
-
-`InitDrawVU1`'s INITIALIZE is done in C too when the stream starts it (port/src/native_stage.c,
-`initialize`): the depth range into vf01.w and qw 383.w, vf29 255, qw 0-11 into vf04-15, I 255,
-stopping at INIT_POLY. MPG_Start's DRAW_ARROW (the arrows) is in the same file.
+Since Step 6 (lane native-stage): `InitDrawVU1` hands its camera and entry over as a job (`dw2_native_initdraw`,
+a copy of the 12 quadwords); its INITIALIZE fills the named state of port/src/native_stage.c (the depth range
+into vf01.w, vf29 255, qw 0-11 into vf04-15, I 255), and the frame's models take the camera from the copy. A
+model's fog constants are vf30 .z .w as the named state holds them at its MARK (`dw2_native_fog`): the stage's
+Stage_initialize in a battle, whatever program loaded vf30 last elsewhere. A model whose blocks are another shape,
+or drawn before its frame's camera, is still left to the vector unit (logged, none seen); one whose arithmetic
+leaves the finite range at its MARK is not drawn (logged as `NOT DRAWN`). `DW2_NATIVECHECK` is gone: the vector
+unit no longer gets a model's camera to draw it with. MPG_Start's DRAW_ARROW (the arrows) is in the same file.
