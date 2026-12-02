@@ -99,6 +99,10 @@ Lanes (2026-12-02, morning):
   display set-up, `dw2_gpu_api` as the renderer interface, gs.c folded into render.c, every `sceGs*` call); Step
   6's game side (the builders record renderer commands: no `sceDma`/`sceVif1Pk`/`sceGifPk`); Step 7.2's rest (the
   VU0 interpreter deleted). Baselines: `~/dw2-baselines/main/40b703d4/{us_free,us_soak}`.
+- **native-libs** (branch `native-libs`, handed back 2026-12-02): every game unit's `sceVif1Pk*`/`sceGifPk*`/`sceDma*`/
+  `sceDev*` call replaced under the PC guard (the builders record renderer calls through `port/src/draw2d.c`; the
+  frame's sends are `r_send`); the units 216-219 out of the PC link; the opening's raw display lists (r_list_read_raw)
+  and the port's own packet use left (below).
 - **native-hw2**: done, merged (40b703d4): the translator on named state (gs.c's GIF parser and
   register model gone), no GS memory, the grey-out by the game's arithmetic; the display set-up, dw2_gpu_api and
   the game's library calls left.
@@ -249,6 +253,26 @@ digest differs by group_def_data's link address only, dumps compared), EU and DE
 units verified in five releases. Merged with main c4b18305: US free against main's baseline 253bdad0, every tick
 equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. The vu.c functions it left without a caller are
 removed (54fc0d73). Details: docs/pc_port/native/lanes/native-stage.md.
+
+**native-libs (2026-12-02): Step 6's game side: the builders record renderer calls.** Branch `native-libs` from
+8ffe73f5, merged with main 50be5a61. Every game unit the PC build links (game_c, game_cpp and the legacy slots, in
+every copy the ledgers pick per region) stopped calling `sceVif1Pk*`, `sceGifPk*`, `sceDma*` and `sceDev*` under the
+PC guard: a 2D builder says what its packet held as calls of `port/include/dw2_draw2d.h` (`port/src/draw2d.c`;
+shapes shared in `include/dw2_setprim_rec.h`), which make exactly the `r_draw`/`r_state_word` stream the 2D reader
+made from the packet (pixel-identical by construction); blocks written into the frame's packet are recorded where
+they stood; the stage natives' job room is reserved with `d2_reserve`; the frame's packets are begun and ended with
+`d2_packet_*` and sent with `r_send`; the fallbacks to a VU1 that is gone are dropped. Measured with `DW2_D2CHECK=1`
+(every recording compared with the packet the builder also wrote, and every recorded buffer again at the send):
+nothing differs but `EndOfPacket` (recorded with its send-time value) over 9 million recordings; it found the weapon
+trails' PRIM that set_locus_tex_on changes. The units 216-219 left the PC link with platform.c's DMA/VIF/VU stubs:
+`nm` finds 28 symbols of the patterns (from 74), all port-side: render.c's `sceDmaSend` (no caller) and the packet
+libraries 220-246 that render.c, render_pk.c and native_*.c still use. Tested (US, Linux, lockstep): Free Mode every
+tick equal and 30 of 30 frames identical against `~/dw2-baselines/main/40b703d4`, the soak (below), the attract
+opening every tick equal and 55 of 55 frames identical against native-hw2's 91efbdaa baseline; EU, FR, DE, JP
+(below); every edited unit matching in five releases (verify5). Left: the opening's raw display lists (about 40
+builders in 25 C++ units write DMA records that render.c's `r_list_read_raw` reads); the init functions still write
+the packets' VIF codes and GIF tags (never read; the check compares against them); the port's own packet use.
+Details and the list of render.c's functions left without a caller: docs/pc_port/native/lanes/native-libs.md.
 
 **Step 10.2 (2026-12-02): the vertical blank without a signal.** The 60 Hz timer signal (SIGALRM, `setitimer`;
 signals.c's redirect of the game thread on Windows) is gone: the game's own thread runs the vertical-blank handlers

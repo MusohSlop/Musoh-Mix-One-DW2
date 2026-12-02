@@ -204,3 +204,16 @@ the order its packet held them, and no packet is handed on or read:
 - **Files.** The PC branch is `#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1`; a unit that needs the header
   includes `dw2_draw2d.h` (or `dw2_setprim_rec.h`) under the same guard; verify5 on every edited unit (it takes
   seconds). Units with CRLF line ends stay CRLF.
+- **Blocks written into the frame's packet** (a DIRECT block a builder wrote with `sceVif1PkOpenDirectCode`/
+  `AddDirectDataN`, or copied in with `AddDataN`): `d2_open_inline()` instead of `d2_open` (no object is named: the
+  list played such a block under whatever the frame drew before), then the same calls and `d2_close(pk)`.
+- **The GIF channel's packet** (gPacket): `d2_close_gif(pk)`.
+- **Data the port's natives read when the frame is played** (the stage's set-ups and batches, `init_env_packet`,
+  the particles' and arrows' jobs): the room is reserved in the frame's packet with `d2_reserve(pk, words)` (the
+  library's arithmetic), and the natives' own calls (`dw2_native_ref`, `dw2_native_gs`, ...) announce them, as
+  before. A fallback that sent such a block to VU1 when the natives declined it is dropped: there is no VU1.
+- **The frame's packets** are begun and ended with `d2_packet_init`/`d2_packet_reset`/`d2_packet_end` and sent with
+  render.c's `r_send(chan, list)` (0 VIF1, 1 GIF); a DMA channel handle the game only sets bits in is `d2_channel`.
+- **Which copy is linked**: the ledger picks, per region, a `src/game_c` unit or a legacy slot for a function (for
+  example `fade_set_alpha` is legacy A292's `global.c`; `draw_stagesel` is legacy E135 in JP/US/EU and game_c in
+  FR/DE): convert every copy, and judge "no call left" by `nm -u` of the built objects, not by the sources.

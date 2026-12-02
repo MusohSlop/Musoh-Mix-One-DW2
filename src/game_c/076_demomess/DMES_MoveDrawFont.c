@@ -25,7 +25,7 @@ void DMES_MoveDrawFont(void){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
   { /* "DEMO" as the renderer's draws: DMES_N sprites */
     d2_open(packet,DMES_N*13+1);
-    for(i=0;i<DMES_N;i++)d2s_sprite(((packet+16+i*208));
+    for(i=0;i<DMES_N;i++)d2s_sprite(packet+16+i*208);
     d2_close(gVif1Packet[DW2_FRAME_PARITY]);
   }
 #else
