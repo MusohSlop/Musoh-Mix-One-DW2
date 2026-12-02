@@ -61,6 +61,17 @@ NATIVE_PLAN.md on the branch, and a final message to main: what is deleted, the 
 ## State
 
 - 2026-12-02: lane opened by main (branch `native-vu0b` from 8ffe73f5, worktree `..\worktrees\native-vu0b`).
+- 2026-12-02: Goal 1-3 and 5 done (commit 4840ded6 and after): `native_vu0.c` has the nine routines as `dw2m_*`
+  functions of their arguments, the constants a table; `ee_macros_native.h` defines every primitive without the
+  replay; vu.c, dw2_vu0.h, ee_macros_pc.h leave the build (frozen in `port/tests/ref/` as the test's oracle);
+  ee_macros_pc.py and vu0_liveness.py deleted; the libvu0 names renamed at the link (`pc_link.py libvu0_names`);
+  dw2_vu1_reg_word is native_stage.c's `dw2_stage_vu1_word`. The US image has no `sceVu0*`, `sceVpu0*` or `dw2_vu*`
+  symbol. `vu0_equal.c` (`tools/pc_port/vu0_equal.sh N ELF [only]`): 48 forms, 0 differ.
+  A/B so far: US Free Mode 30 of 30 frames identical; the digest differs from tick 5039 (the battle) only by the heap:
+  the port's BSS shrank by 38 KB, `_end` crossed a 64 KB line and the heap (its start rounded to 64 KB, ps2mem.c)
+  starts 64 KB lower; the dumps of tick 6000 (this build and a build of 75f3c47f, whose digest equals main's
+  baseline in every tick) differ in 618 words, every one by -0x10000.
+  Guest: `~/wt/native-vu0b-base` is 75f3c47f (this branch's diff applied in reverse) for such dumps.
 
 ## Log
 
@@ -106,3 +117,21 @@ NATIVE_PLAN.md on the branch, and a final message to main: what is deleted, the 
   two stores go to VU1's VF30, and nothing reads VU0 memory now that ROTZYX_TRANS keeps its scratch in C.
 - Decided (agent): an angle whose reduction never ends (NaN, Inf, |x| beyond 2^20 or so) hangs the routine as main's
   native_vu0.c did (the interpreter's 500000-pair cut-off went with it); the test keeps |x| < 2^14.
+- 2026-12-02, A/B at 4840ded6 (US, lockstep; base = 75f3c47f built on the guest, whose digest equals main's
+  baselines of 40b703d4 and native-hw2/91efbdaa in every tick):
+  - vu0_equal.c, 5000 cases a form: 48 forms, 347643 cases, 0 differ.
+  - Free Mode 330 s: 30 of 30 frames identical with ~/dw2-baselines/main/40b703d4/us_free; the digest equal to tick
+    5038 and different from 5039 on, by heap pointers only: the port's BSS is 38 KB smaller (the interpreter's
+    decode cache, program memory and the register file), `_end` went from 0x4d1c44 to 0x4c8774, below a 64 KB line,
+    so the heap (its start rounded up to 64 KB, ps2mem.c) starts at 0x4d0000 instead of 0x4e0000; DW2_DIGESTDUMP of
+    tick 6000, this build against the base build: 618 words differ, every one by -0x10000.
+  - The opening (`PAD=/dev/null`, 420 s, pads/opening_ticks.txt): against native-hw2/91efbdaa 27 of 55 frames
+    identical, the simulation parting at tick 2810. The same build with a 40 KB array added to the port's BSS
+    (heap back at 0x4e0000, nothing else changed): 55 of 55 frames identical and every tick equal (12127). So the
+    VU0 code is the same and **the opening's simulation depends on where the heap starts** (a finding for main: any
+    change of the port's data that moves `_end` across a 64 KB line changes the opening; Free Mode's frames do not
+    change, only its heap pointers).
+  - verify5 (the five wave units and slot_A247): every release matches (5 of 5 functions, the legacy unit exact).
+- Decided (agent): no padding to hold the heap where it was: an array that exists only to keep `_end` above a line
+  would hide the opening's dependence on the heap's address rather than fix it, and the next change of the port's
+  size (native-gpu, native-libs) moves it anyway. The padded run is the proof that the VU0 change itself is exact.
