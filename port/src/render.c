@@ -2,14 +2,14 @@
 
    During the packet period a draw goes into the GS thread's queue as a command (a RENDER_MARK quadword: 0, the
    quadwords that follow, the mark, 0), in order with the packets drawn before and after it, and the GS thread
-   plays it (port/src/gs.c, render_cmd). Calls come from the thread that feeds that queue at the time (the one
+   plays it (port/src/render_gpu.c, render_cmd). Calls come from the thread that feeds that queue at the time (the one
    reading the game's drawing stream). */
 #include "dw2_render.h"
 
 typedef unsigned int u32;
 typedef unsigned long long u64;
 
-void dw2_render_enqueue(const void *qw, unsigned int count);    /* gs.c */
+void dw2_render_enqueue(const void *qw, unsigned int count);    /* render_gpu.c */
 int dw2_render_direct(const void *data, unsigned int qwc);
 int dw2_render_gif(const void *data, unsigned int qwc);
 void r_state_pixels(const unsigned int *qw, unsigned int n);
@@ -60,7 +60,7 @@ int r_texture_game(unsigned long long descriptor)
    later), and a draw names the version current when it is recorded (r_draw). Versions are what the GS thread
    reads (r_pixels_get): the packet period gives each version a TEX0 word of its own that no game texture can have
    (TBP0 0x3fff, CSM 1; the version in CBP and CSA), so a material with such a handle plays through the same
-   drawing state as the game's textures (gs.c's render_material) and gs_gpu.h decodes it from here, not from GS
+   drawing state as the game's textures (render_gpu.c's render_material), which decodes it from here, not from GS
    memory. */
 #define PIX_BASE 0x60000000
 #define PIX_N 4096                                  /* handles */
@@ -74,7 +74,7 @@ static volatile int plock;
 
 static u32 tw_of(int n) { u32 e = 0; while ((1 << e) < n && e < 10) e++; return e; }
 
-u64 dw2_render_texture_word(int handle)             /* (gs.c) */
+u64 dw2_render_texture_word(int handle)             /* (render_gpu.c) */
 {
     u32 h = (u32)(handle - GAME_BASE);
     if (handle >= PIX_BASE + PIX_N && handle < PIX_BASE + PIX_N + (int)PIXS_N && pixvs) {   /* a version */
@@ -86,7 +86,7 @@ u64 dw2_render_texture_word(int handle)             /* (gs.c) */
     return gtab && h < GT_N ? gtab[h * 2] : 0;
 }
 
-/* (gs_gpu.h) the pixels of the TEX0 word of a version, or 0 when t0 is no such word */
+/* (render_gpu.c) the pixels of the TEX0 word of a version, or 0 when t0 is no such word */
 const unsigned int *r_pixels_get(unsigned long long t0, int *w, int *h)
 {
     u32 k = (u32)(t0 >> 37 & 0x3fff) | (u32)(t0 >> 56 & 31) << 14;
@@ -781,7 +781,7 @@ int dw2_render_direct(const void *data, unsigned int qwc)
 }
 
 /* the recording so far as a piece of its own, played when the stream reaches the quadword the caller puts in its
-   place (port/src/gslib.c): its number */
+   place (r_draw_env, r_image_load, below): its number */
 unsigned int dw2_render_piece(void)
 {
     u32 k = rec_seq++ & (REC_PIECES - 1);
@@ -1137,7 +1137,7 @@ static void play_event(u32 kind, u32 a, u32 b)
 
    What the game sends goes to the render thread in the order it is sent: a packet's list (sceDmaSend of a
    packet that has one, on the VIF1 or the GIF channel) or a recorded 2D piece (the draw environment, an image
-   load: gslib.c). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
+   load: r_draw_env, r_image_load). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
    the natives at their jobs, the 2D pieces, the packets' DIRECT and GIF data, into the GS thread's queue. The game
    sees a channel busy until what it sent on it has been played, as it saw a transfer: it waits for that before
    writing a packet again (r_send_wait), and main_callback's frame is let end before the game goes on
@@ -1295,7 +1295,7 @@ void r_send(int chan, const void *tag)
     send_add(S_LIST, (u32)chan & 1, l, 0, dw2_script_clock() + 1);
 }
 
-/* gslib.c: the recorded 2D piece k, on the GIF channel */
+/* r_draw_env, r_image_load: the recorded 2D piece k, on the GIF channel */
 void r_send_piece(unsigned int k)
 {
     send_add(S_PIECE, 1, 0, k, 0);
@@ -1451,7 +1451,7 @@ int r_image_store_init(void *record, short base, short width, short format, shor
     return 7;
 }
 
-/* the rectangle the record names, from the buffer once everything sent before has been drawn (gs.c) */
+/* the rectangle the record names, from the buffer once everything sent before has been drawn (render_gpu.c) */
 void dw2_draw_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm, unsigned int x0, unsigned int y0,
                           unsigned int w, unsigned int h, unsigned char *dst);
 int r_image_store(const void *record, void *dst)

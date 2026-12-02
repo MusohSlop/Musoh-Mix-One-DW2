@@ -344,7 +344,7 @@ unsigned int dw2_script_clock(void)
 {
     return lockstep > 0 ? waited_ticks : vblank_count;
 }
-volatile int dw2_render_waiting;         /* render.c, gs.c: the game's thread waits for its sends to be played or drawn */
+volatile int dw2_render_waiting;         /* render.c, render_gpu.c: the game's thread waits for its sends to be played or drawn */
 static int lockstep_hold(void)
 {
     static long long last;
@@ -701,13 +701,13 @@ int r_vsync(void)
 
 /* mode 0: wait until PATH1-3 are idle (the VIF1 and GIF channels have ended; the VU1 programs run inside the
    VIF1 transfer) and the GS has drawn what it was given; mode 1: report whether the DMA paths are busy. The
-   GS draws from a queue on its own thread (gs.c), so transfers end at PS2 speed. */
+   GS draws from a queue on its own thread (render_gpu.c), so transfers end at PS2 speed. */
 void r_send_wait(int chan);
 int r_send_busy(int chan);
 void dw2_draw_drain(void);
 unsigned int dw2_sync_last[6];         /* the last wait that waited: began this long after its VIF1 transfer did, the
                                           transfer's length, the wait's, and from the transfer's start to the wait's end */
-unsigned int dw2_sync_stats[4];        /* calls, microseconds inside, microseconds between calls (gs_gpu.h reports) */
+unsigned int dw2_sync_stats[4];        /* calls, microseconds inside, microseconds between calls (render_gpu.c reports) */
 int r_sync(int mode)
 {
     static long long left;
@@ -724,7 +724,7 @@ int r_sync(int mode)
     bad = 0;
     dw2_sync_last[4] = (unsigned int)(now_us() - t0);      /* (of the wait: for the transfers; the rest for the GS) */
     if (!bad)
-        dw2_draw_drain();                /* and the GS has drawn everything (gs.c queue) */
+        dw2_draw_drain();                /* and the GS has drawn everything (render_gpu.c's queue) */
     left = now_us();
     dw2_sync_stats[1] += (unsigned int)(left - t0);
     if (left - t0 > 300) {             /* a wait that waited: for the VIF1 transfer that has just ended */

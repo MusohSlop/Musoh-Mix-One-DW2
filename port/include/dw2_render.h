@@ -5,7 +5,7 @@
    thread that reads the game's drawing stream); each takes effect in order with everything drawn before it.
 
    While the packet path still draws part of every frame, the renderer's draws go into the same queue as the
-   packets (port/src/render.c) and the GS thread plays them where they stand (gs_gpu.h, g_render). A field of the
+   packets (port/src/render.c) and the drawing thread plays them where they stand (port/src/render_gpu.c). A field of the
    material that is not given (R_SET_*) stays as the draw before left it, as the game's drawing state does. */
 #ifndef DW2_RENDER_H
 #define DW2_RENDER_H

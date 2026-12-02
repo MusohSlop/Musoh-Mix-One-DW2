@@ -81,7 +81,7 @@ static const int wide_pad[4] = { 0, 107, 240, 64 };
 static const char *const aspect_name[4] = { "4:3", "16:9", "21:9", "16:10" };
 
 /* fps = 1000 is "unlocked". The game makes a tick 60 times a second whatever is shown; more pictures are
-   in-between ones (port/src/gs_gpu.h), up to three a tick: 240 pictures a second, which is what unlocked gives
+   in-between ones (port/src/render_gpu.c), up to three a tick: 240 pictures a second, which is what unlocked gives
    without vsync. With vsync a picture more than the display shows would hold the game back, so there it is as
    many whole pictures a tick as the display's rate has room for (60 at 60 Hz, 120 at 144, 240 at 240). */
 #define FPS_UNLOCKED 1000
