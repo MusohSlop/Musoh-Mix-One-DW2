@@ -43,24 +43,24 @@ updated, a final message to main with the per-release results and anything that 
 
 ## State
 
-- 2026-12-01: lane opened by main.
-- Item 1 (pads), done but for JP and real time: `tools/pc_port/pads/<r>_free.txt` and `<r>_soak.txt` for all five
-  (committed 6354d9cc, 5e799219). Lockstep (DW2_FIXED_SEED=1) checked by frames: EU, FR, DE free reach Hu Lao Gate
-  (~5300) and fight on; the PAL soaks (= us_soak) reach the Yellow Turban battle (~3900). JP: `jp_free` = us_free
-  (the JP title confirms with circle; it reached the battle at ~6200 once), but the JP program dies with "vulkan:
-  more than 4096 textures" depending on timing (**known main bug**, main is fixing it: model natives read the unit
-  slot late); re-check JP and the real-time runs (same death in an EU real-time battle) after main's fix.
-  `tools/pc_port/region_run.sh` runs one release (lockstep or real time, STOP=N, frames by tick, own run folder).
-- Item 2: `tools/pc_port/standing5.sh` written (free + float-trap survey, soak, attract), not yet run; baselines
-  not yet recorded.
-- Item 4 (10.3): declarations corrected under the PC guard (main, legacy, game_cpp units; sdk units through
-  `pc_syntax.PC_SDK_PATCH`); `abi_shims` counts C++ as prototyped and classes with a copy constructor or destructor
-  as passed by reference. The report was empty on all five releases with two units failing to compile (fixed,
-  relinking). verify5: every edited unit matches in all five (the legacy failed claims, US 8 and PAL 10, are the
-  same at the base). Next: digest unchanged, then delete passthrough.c and the shim generation.
-- Item 3 (Step 8): written, not yet tested: PCM decoded once per sample (pcm_sample), bank handles from
-  045_msnd LoadBankData (dw2_snd_bank_load/bind), no register batches (dw2_snd_master_volume from slot_C11,
-  InitSnd's list left out). Test: `DW2_WAV` of the base and new US lockstep runs, `tools/pc_port/wav_compare.py`.
+- 2026-12-02. Commits: pads 6354d9cc, 5e799219; 10.3 5af63fb8; step 8 819ee333; stage-clear hang and
+  sceVu0Normalize e1e34171; scripts and brief 5e7936c8 and later.
+- Item 1 (pads): `pads/<r>_free.txt`, `<r>_soak.txt` for all five. Lockstep checked by frames for US, EU, FR, DE.
+  JP (`jp_free` = us_free: the JP title confirms with circle) reached the battle once, then died with "vulkan: more
+  than 4096 textures" (**main bug**, PutKanji's LoadImage read late; main's fix pending): re-check JP after it.
+  Not checked: real time (the EU real-time battle died the same way; main's lockstep and model fixes pending).
+- Item 2 (standing tests): `tools/pc_port/standing5.sh record|check [regions] [free soak attract]`. Baselines
+  in the guest's `~/dw2-baselines/native-tests/<r>` (README there): free us/eu/de from the branch base 3cf39e16,
+  soak us from 3cf39e16, soak eu/de from e1e34171 (the base hangs after the won battle), fr from this branch.
+  Not recorded: JP (texture crash), attract (real time, 21 min under the lock per release). Float survey: no trap
+  in US free/soak, DE/EU free/soak (after e1e34171). Caveat: two lockstep runs of one build differed around
+  character select on the busy guest (before main's lockstep fixes e7af6b18, d0630e6d); re-record after merging.
+- Item 3 (step 8): PCM once per sample, bank handles from LoadBankData, no register batches, status from the
+  mixer (it was already). Capture equal to the base's sample for sample through 21.5 s with DW2_SNDQUIRK=1 (the
+  old block-boundary sample); later both differ by event timing like two base runs do. Not done: 045_msnd calling
+  mixer functions directly instead of the batch words (the plan's "later"); a listening check.
+- Item 4 (10.3): done. abi_report.json empty on all five; pc_link stops on a disagreement; passthrough.c gone.
+  The narrow-return wrappers stay (vtable and pointer calls).
 - Guest rules (main, 2026-12-01): the lock only for real-time runs; at most two heavy processes of this lane.
 
 ## Log
@@ -87,3 +87,13 @@ updated, a final message to main with the per-release results and anything that 
 - Found: the mixer before Step 8 interpolated the first sample of every 28-sample ADPCM block from the block
   before's second-to-last sample (it kept pcm[27] of pcm[1..28]): a one-sample step every 28 samples.
   DW2_SNDQUIRK=1 plays it that way again for comparing captures.
+- Found and fixed (2026-12-02): the PAL soaks (EU, DE; FR the same data) hung at the stage-clear screen after the
+  Yellow Turban battle was won (tick ~27780): KPuts' word wrap went round for ever on "Kampfmoral" (DE) in a window
+  0 wide. Port-side, not on a PS2: stgclear0_init chose the width of a cl0_mj_xy row (9 shorts in the European
+  data, 8 in the US) by `DW2_PAL`, which the PC build leaves 0 for every release (US timing), so the fourth
+  heading read the row before's size as its position and a width of 0. Under the PC guard the European row width
+  (and STG0_MOJI_ARG) follow DW2_REGION now; stgclear1_init's name-list y (156, the 512-line picture) likewise.
+  Other `#if DW2_PAL` blocks that are about layout rather than time may have the same fault (121 files use it):
+  not audited.
+- Fixed: sceVu0Normalize (port/src/vu0lib.c) squared and multiplied in float and trapped once in the DE soak; it
+  now computes in double and clamps (VM/VA), as the other functions there.
