@@ -85,3 +85,21 @@ lose.
   texels (a mask per block).
 - verify5 (the 10 wave units and legacy C311): all match in all five releases but KanjiLoadUV in EU, FR, DE, which
   fails the same at the base (checked: the PAL releases have the US version there; the edit is in the Japanese one).
+- 2026-12-02, second and third check runs: the opening's list loads now name their texels in their transfer:
+  nothing differs (4.1 million texels, 10.8 million palette entries). Free Mode: palettes in blocks another format
+  held (the stage title's font palettes in the font's own slot) read texel by texel (what this format's loads wrote
+  since); 20.2 million texels and 22.1 million palette entries, none differ.
+- Decided (agent): a texel of a texture that lies under another format's load reads 0 ("not the texture's"),
+  counted and logged per TEX0, instead of reading GS memory, because translating it would mean the GS's byte layout
+  across formats (the model again), and those texels are not the texture's: the stage title's font slot keeps its
+  palettes in its first rows, and a few TEX0s (3c80, 3d00, 3e80, 2f40, 2f7c in US Free Mode) reach into the next
+  slot. Checked by the pictures: Free Mode 30 of 30 frames identical with them (US), the other releases below.
+- Decided (agent): a block a render target's picture was read back into (`gt_download`) or a copy wrote is a
+  picture's (`pic`): a texture or palette reading one comes from the GS model as a target's picture; otherwise a
+  texture lying in a target's blocks (the opening's targets lie over the game's texture slots) is the table's.
+- Found: the table's palette was looked up at every drawing state with a paletted texture (256 entries each); with
+  the guest loaded (load 22-27) the GS thread then fell behind and `dw2_dma_settle`'s one-second limit fired in an
+  EU run, whose simulation then differed from tick 7,190 (the run with the table off had the same message; frames 30
+  of 30 identical). Fixed: palettes kept until the table changes (`tn_clut_hash`'s cache).
+- US Free Mode, the table on (no check) against main's baseline c0d440c8: every tick equal (12,232 compared, the run
+  slower under load), 30 of 30 frames identical; from the GS model only the crystals' copied texture.

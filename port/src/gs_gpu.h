@@ -605,19 +605,42 @@ static u32 tn_colour(u64 t0, u32 psm, u32 v)
    tn_pal 0 when the table cannot answer (then clut_hash, the GS model's) */
 static u64 tn_clut_hash(u64 t0)
 {
-    u32 psm = bits(t0, 20, 6), i, n, at;
-    u64 h = 0xcbf29ce484222325ull;
+    /* (a palette is looked up for every drawing state with a paletted texture, many thousand times a tick: kept
+       until the table changes, by CBP, CPSM, CSM, CSA and the texture's format) */
+    static struct tpc { u64 key, h; u32 gen; int pal, is16; u32 e[256]; } *tpc;
+    u32 tn_written(void);
+    u32 psm = bits(t0, 20, 6), i, n, at, gen = tn_written();
+    u64 h = 0xcbf29ce484222325ull, key = ((t0 >> 37) & 0xffffff) | (u64)(psm == PSMT8) << 24 | 1ull << 40;
+    struct tpc *c;
     tn_pal = 0;
     if (psm != PSMT8 && psm != PSMT4)
         return psm == PSMT8H || psm == PSMT4HL || psm == PSMT4HH ? clut_hash(t0) : 0;
-    if ((tn_pal = tn_palette(t0, tn_clut, &tn_16)) <= 0)
-        return clut_hash(t0);
-    tn_pal = 1;
     n = psm == PSMT8 ? 256 : 16;
     at = psm == PSMT8 ? 0 : (bits(t0, 56, 5) & 15) * 16;
-    for (i = 0; i < n; i++)
-        h = (h ^ tn_clut[at + i]) * 0x100000001b3ull;
-    h = (h ^ (u64)tn_16 ^ (psm == PSMT8 ? 0 : 0x44)) * 0x100000001b3ull;
+    if (!tpc)
+        tpc = dw2_big_alloc(256 * sizeof *tpc);
+    c = &tpc[(u32)((key * 0x9e3779b97f4a7c15ull) >> 56)];
+    if (c->key == key && c->gen == gen) {
+        tn_pal = c->pal;
+        if (tn_pal <= 0)
+            return clut_hash(t0);
+        __builtin_memcpy(tn_clut + at, c->e, n * 4);
+        tn_16 = c->is16;
+        h = c->h;
+    } else {
+        c->key = key;
+        c->gen = gen;
+        c->pal = tn_pal = tn_palette(t0, tn_clut, &tn_16);
+        if (tn_pal <= 0)
+            return clut_hash(t0);
+        for (i = 0; i < n; i++)
+            h = (h ^ tn_clut[at + i]) * 0x100000001b3ull;
+        h = (h ^ (u64)tn_16 ^ (psm == PSMT8 ? 0 : 0x44)) * 0x100000001b3ull;
+        __builtin_memcpy(c->e, tn_clut + at, n * 4);
+        c->is16 = tn_16;
+        c->h = h;
+    }
+    tn_pal = 1;
     if (tn_mode() == 2) {                      /* the GS model's palette buffer, as the draw will read it */
         int bad = tn_16 != gs.clut16;
         for (i = 0; i < n; i++)
