@@ -510,6 +510,7 @@ static void gslog(int type, u64 attr, ctx *c, const struct vtx *v)
    table goes to gscensus.txt in the current directory every 600 vertical blanks (written over). */
 static int census_on = -1;
 static u32 census_src;                  /* where the data being drawn came from (dw2_gs_source; native plan, step 0) */
+static u32 rc_obj, rc_obj_size, rc_in;    /* the renderer's last object, and whether a command is being played (a check) */
 #define CENS_MAX 16384
 static struct cen { u32 k[10]; u32 n, first; } *cens;
 static int ncens;
@@ -717,6 +718,18 @@ static void reg_write(int r, u64 v)
         int k = snprintf(line, sizeof line, "reg %02x %016llx path %u\n", r, v, dw2_gs_path);
         write(gslog_fd, line, (unsigned int)k);
     }
+    if (r >= 0x4c && r <= 0x4f) {          /* FRAME, ZBUF in a format the GS does not have: whose data it was */
+        u32 psm = (u32)(v >> 24) & (r <= 0x4d ? 0x3fu : 0xfu);
+        int ok = r <= 0x4d ? (psm <= 2 || psm == 0xa || (psm >= 0x30 && psm <= 0x32) || psm == 0x3a) : (psm <= 2 || psm == 0xa);
+        static u32 told;
+        if (!ok && told++ < 12) {
+            char line[160];
+            snprintf(line, sizeof line, "register %02x = %016llx; %s, the renderer's last object %08x (%u bytes), path %u, "
+                     "data %08x", r, v, rc_in ? "a renderer command" : "a packet", rc_obj, rc_obj_size, dw2_gs_path,
+                     census_src);
+            dw2_log("gs: an impossible buffer format: ", line);
+        }
+    }
     if (r > 5 && r != 0x0a && r != 0x0c && r != 0x0d)
         g_dirty = 1;                       /* the GPU renderer's drawing state is built again at the next vertex */
     switch (r) {
@@ -835,7 +848,14 @@ static void render_material(const r_material *m)
         reg_write(0x4a + k, m->alpha_bit & 1);
 }
 
+static void render_cmd_(const u32 *p, u32 nqw);
 static void render_cmd(const u32 *p, u32 nqw)
+{
+    rc_in = 1;
+    render_cmd_(p, nqw);
+    rc_in = 0;
+}
+static void render_cmd_(const u32 *p, u32 nqw)
 {
     census_src = 1;                          /* (DW2_GSCENSUS: the renderer's, not a packet) */
     if (p[0] == RC_PIXELS) {
@@ -849,6 +869,8 @@ static void render_cmd(const u32 *p, u32 nqw)
         return;
     }
     if (p[0] == RC_OBJECT) {
+        rc_obj = p[1];
+        rc_obj_size = p[2];
         if (gpu_on)
             g_source(p[1], p[2]);
         return;
@@ -1255,8 +1277,12 @@ void dw2_gs_drain(void)
 {
     struct dw2_ts nap = { 0, 50000 };
     unsigned int spins = 0;
+    extern volatile int dw2_dma_waiting;     /* (platform.c: lockstep holds the blank meanwhile, as for a transfer) */
+    int was = dw2_dma_waiting;
+    dw2_dma_waiting = 1;
     while (queue && q_head != q_tail)
         relax(&spins, &nap);
+    dw2_dma_waiting = was;
 }
 
 /* port/src/render.c: a renderer's command (RENDER_MARK and its quadwords), in order with the packets */
