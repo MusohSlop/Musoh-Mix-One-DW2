@@ -543,11 +543,3 @@ void tn_report(char *line, unsigned int size)
              "%u blocks the GS model's, %u loads already in place", stats[0], stats[1], stats[4], stats[2], stats[3], stats[5]);
 }
 
-/* (the earlier store of the uploads, DW2_TEXSTORE=check, is replaced by the table above and its check,
-   DW2_TEXNATIVE=check in gs_gpu.h; gs.c still calls these) */
-int tst_checking(void) { return 0; }
-void tst_put(u32 dpsm, u32 dbp, u32 dbw, u32 x, u32 y, u32 v) { (void)dpsm; (void)dbp; (void)dbw; (void)x; (void)y; (void)v; }
-void tst_check(int kind, u32 psm, u32 bp, u32 bw, u32 x, u32 y, u32 want)
-{
-    (void)kind; (void)psm; (void)bp; (void)bw; (void)x; (void)y; (void)want;
-}

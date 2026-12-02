@@ -129,10 +129,6 @@ static void make_columns(void)
 enum { PSMCT32 = 0x00, PSMCT24 = 0x01, PSMCT16 = 0x02, PSMCT16S = 0x0a, PSMT8 = 0x13, PSMT4 = 0x14,
        PSMT8H = 0x1b, PSMT4HL = 0x24, PSMT4HH = 0x2c, PSMZ32 = 0x30, PSMZ24 = 0x31, PSMZ16 = 0x32, PSMZ16S = 0x3a };
 
-/* port/src/texstore.c: the textures and palettes as uploaded (native plan Step 5; DW2_TEXSTORE=check) */
-int tst_checking(void);
-void tst_put(u32 dpsm, u32 dbp, u32 dbw, u32 x, u32 y, u32 v);
-void tst_check(int kind, u32 psm, u32 bp, u32 bw, u32 x, u32 y, u32 want);
 
 /* word address of a 32-bit format pixel; bp in 256-byte blocks, bw in 64-pixel units */
 static u32 addr32(u32 bp, u32 bw, u32 x, u32 y, int z)
@@ -404,21 +400,15 @@ static void load_clut(u64 tex0)
             x = bits(gs.texclut, 6, 6) * 16 + i;
             y = bits(gs.texclut, 12, 10);
             c = vram_read(cpsm ? PSMCT16 : PSMCT32, cbp, bits(gs.texclut, 0, 6), x, y);
-            if (tst_checking())
-                tst_check(1, cpsm ? PSMCT16 : PSMCT32, cbp, bits(gs.texclut, 0, 6), x, y, c);
         } else if (four) {       /* CSM1, 8x2 */
             x = i & 7;
             y = i >> 3;
             c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
-            if (tst_checking())
-                tst_check(1, cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y, c);
         } else {                 /* CSM1, 16x16 with index bits 3 and 4 swapped */
             u32 j = (i & 0xe7) | ((i & 8) << 1) | ((i & 16) >> 1);
             x = j & 15;
             y = j >> 4;
             c = vram_read(cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y);
-            if (tst_checking())
-                tst_check(1, cpsm == 0 ? PSMCT32 : cpsm, cbp, 1, x, y, c);
         }
         if (gs.clut16 != (cpsm != 0))
             clut_gen++;
@@ -529,8 +519,6 @@ static u32 tex_fetch_raw(u64 tex0, int x, int y)
 {
     u32 tbp = bits(tex0, 0, 14), tbw = bits(tex0, 14, 6), psm = bits(tex0, 20, 6), v;
     v = vram_read(psm, tbp, tbw, (u32)x, (u32)y);
-    if (tst_checking())
-        tst_check(0, psm, tbp, tbw, (u32)x, (u32)y, v);   /* (DW2_TEXSTORE=check, port/src/texstore.c) */
     switch (psm) {
     case PSMCT32: return v;
     case PSMCT24: return v | ((bits(gs.texa, 15, 1) && !(v & 0xffffff)) ? 0 : bits(gs.texa, 0, 8) << 24);
@@ -778,8 +766,6 @@ static void xfer_data(const u32 *w, unsigned int nwords)
         const u8 *b = (const u8 *)w;
         for (i = 0; i + 3 <= nwords * 4 && gs.xy < (int)rh; i += 3) {
             vram_write((int)dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
-            if (tst_checking())
-                tst_put(dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, b[i] | b[i + 1] << 8 | b[i + 2] << 16);
             if (++gs.xx >= (int)rw) { gs.xx = 0; gs.xy++; }
         }
     } else {
@@ -789,8 +775,6 @@ static void xfer_data(const u32 *w, unsigned int nwords)
             for (k = 0; k < per && gs.xy < (int)rh; k++) {
                 u32 v = bpp == 32 ? w[i] : (w[i] >> (k * bpp)) & ((1u << bpp) - 1);
                 vram_write((int)dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, v);
-                if (tst_checking())
-                    tst_put(dpsm, dbp, dbw, (dx + gs.xx) & 2047, (dy + gs.xy) & 2047, v);
                 if (++gs.xx >= (int)rw) { gs.xx = 0; gs.xy++; }
             }
         }

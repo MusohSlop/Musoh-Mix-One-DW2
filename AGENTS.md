@@ -67,3 +67,5 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   and model units of its brief; native-textures owns `render.c`, `port/include/dw2_render.h`, `gs_gpu.h`,
   `texstore.c` and the texture loaders and TEX0 users of its brief. Main keeps `gs.c`, `dmac.c`, `vu.c`, `render_pk.c`
   and `platform.c`, integrates both, and does the frame's command list once both are in.
+- 2026-12-02: lane native-textures has handed back (merged at f50ff6e3); `render.c`, `dw2_render.h`, `gs_gpu.h`,
+  `texstore.c` and the texture loaders are main's again. native-scenes keeps its files until it hands back.
