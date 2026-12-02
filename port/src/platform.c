@@ -346,7 +346,7 @@ static int lockstep_hold(void)
         lockstep = getenv("DW2_LOCKSTEP") != 0;
     if (!lockstep)
         return 0;
-    if (dw2_dma_waiting && last && t - last < 5000000)
+    if (dw2_dma_waiting && last && t - last < 30000000)
         return 1;                       /* a transfer the game waits for: its length is the machine's, not a tick */
     if (!game_waits && !load_waits && last && t - last < 1000000)
         return 1;
