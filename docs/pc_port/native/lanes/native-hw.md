@@ -73,9 +73,22 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   (6) the GPU translator driven by materials (gs.c's GIF parser and register model out); (7) the target pictures and
   screen effects as renderer operations (the GS memory out); the grey-out as its own commit; (8) dw2_gpu_api.
 - Done: (1) the lists (1129cd36, 5cb7ac4d: default on), (2) (5cb7ac4d), (3) read where sent (599cfcea), (4) dmac.c
-  deleted (f0a64e7e), (5) VU1 and the VIF out of vu.c (next commit). Not begun: (6), (7), (8); the game-side calls of
-  003_system and the 2D and opening builders still use the libraries' names (the nm exit test fails, State below).
-- Lane baselines of 5cb7ac4d (after the static-data move): `$OUT/b2/ab/{free,soak,opening}` on the guest.
+  deleted (f0a64e7e), (5) VU1 and the VIF out of vu.c, vu_compile.py out of the build (11157668), the lists' GIF
+  data through the renderer (dbc52928). Tested after each (Log, commit messages); EU, FR, DE, JP Free Mode 30 of 30
+  frames identical against builds of 1607a527.
+- Next, in order: (6) the GPU translator driven by the renderer's materials: render_cmd (gs.c) turns a material back
+  into GS register writes for g_state_build (gs_gpu.h, a `ctx` of TEX0, FRAME, ...); give gs_gpu.h a state of named
+  fields set by the commands, then gs.c's GIF parser (gif_qwords, now only the fallbacks: dw2_render_play's GIF
+  references, dw2_gs_native when dw2_native_draw declines, play_gif's count) and reg_write go. (7) The GS memory:
+  the crystals' local copy (gpu_xfer local to local, then the face's texture read back: gt_download), CEffect2D's
+  target textures (texture_copy), the grey-out's StoreImage (dw2_gs_store_image reads vram), loads into targets
+  (ClearLine), the display set-up (PMODE/DISPFB read by frame_switch and disp_rows); effects/README.md has the
+  renderer calls they need. The grey-out as its own commit (its picture differences listed). (8) dw2_gpu_api.
+  (9) The game side, PC guard: 003_system's sceDev*/sceDma*/sceGs*/sceGifPk*/sceVif1Pk* calls, the gVif1Packet
+  buffers (now list memory), InitDrawVU1's packet, the ~40 opening builders that still write the PS2's records
+  (r_list_read_raw reads them), the 2D builders' library calls; the nm exit test counts 76 symbols of its patterns.
+- Lane baselines on the guest's disk: `~/dw2-baselines/native-hw/dbc52928/{us_free,opening}` (the lane's last code; the VU1
+  memories moved the game's static data again at 11157668, so compare the next step with these, not 1607a527's).
 - Guest helpers (not in the repository): `~/nhw-gbuild.sh TAG` builds the synced tree as `~/wt/native-hw-TAG` into
   `$OUT/TAG/lin`; `~/nhw-grun.sh BUILD NAME SECS "ENV" [PAD] [TICKS]` runs it in lockstep into `$OUT/BUILD/ab/NAME`.
 
@@ -112,3 +125,9 @@ on the branch, and a final message to main: what is deleted, the exit test's res
   space: the fog switch to vf30) is kept by name in native_stage.c (vu0_put_vf, vu0_put_vi) and is what rd()
   reads for a lane no set-up has set, because no VU1 program runs: that storage was VU1's register file only in
   name. vu.c keeps the VU0 interpreter (Step 7) and nothing of VU1 or the VIF; vu_compile.py leaves the build.
+- Decided (agent): the GIF data the lists hand on (DIRECT blocks, GIF packets' tags) is read into the renderer's
+  draws and state words by the 2D reader's gif_scan on the render thread (dbc52928), because that reader was proved
+  pixel-identical on the game's 2D (Step 4) and then the GS thread's queue carries only renderer commands: the
+  step before gs.c's GIF parser can go. What it does not read still goes to the GS as it is, counted
+  (dw2_gs_stats[7]) and logged; none in Free Mode or the opening. No static was added for the count: a port static
+  moves the game's data (the digest then differs by pointers).

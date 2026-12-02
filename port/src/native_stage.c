@@ -1822,7 +1822,7 @@ static void count(void)
 {
     if (++stats[0] == 1 || stats[0] % 50000 == 0) {
         char line[120];
-        snprintf(line, sizeof line, "%u batches and blocks drawn; registers from VU1's register file %u; most jobs a frame %d",
+        snprintf(line, sizeof line, "%u batches and blocks drawn; registers as the game's VU0 code left them %u; most jobs a frame %d",
                  stats[0], vu1_reads, jobs_most);
         dw2_log("native stage: ", line);
     }
