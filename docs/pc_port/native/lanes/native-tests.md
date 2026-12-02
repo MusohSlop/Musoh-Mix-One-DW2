@@ -110,10 +110,12 @@ updated, a final message to main with the per-release results and anything that 
     stgclear1_init's name-list y.
   * `#if DW2_REGION >= DW2_REGION_EU` (about 2000 blocks; screened for time): mostly the 512-line picture
     (menu rows, KPuts y, fades, ending credits, movie frame), text and data shapes: right. About time (wrong on
-    the PC): 066_gameflow.h GAMEFLOW_FPS 50 (play time 6/5 too long; fixed: 60 under the PC guard). To look at:
-    053_ending StillControl's 50 Hz still schedule (start 67, a still per 150 ticks, 200-tick pan, with the
-    512-line screen in the same block), 048_event _SetEvScheduler.c:823 (camera keys *60/50), 010_motion
-    interpolate_motion's "50 Hz step" clamp; each needs a run of the ending or the event to decide.
+    the PC): 066_gameflow.h GAMEFLOW_FPS 50 (play time 6/5 too long; fixed: 60 under the PC guard). Looked at after:
+    053_ending StillControl already splits it (schedule by DW2_PAL, screen height by DW2_REGION): right.
+    048_event _SetEvScheduler.c:823 converts the release's camera keys (its file, in 50ths) by DW2_REGION and
+    steps by DW2_PAL: right. 010_motion interpolate_motion's European body clamps the step to the frames left;
+    with the US step of 1.0 it can change only the last interpolation step of a blend. Decided (agent): left as the
+    release's code, because it matches that release's binary and the difference is one step of a pose blend.
 - FR baselines (2026-12-02, this branch's build): free recorded (no trap); soak to tick 42158, but the float survey
   caught three sites, once each: SetView (004_view/SetView.c:70) and the SDK unit setScreenClipMatrix
   (screen_projection_corrected.c:8, 9): the 10.1 sites of the European releases seen once more in France; not
