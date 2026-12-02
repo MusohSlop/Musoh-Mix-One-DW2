@@ -1030,12 +1030,34 @@ static int list_events(const rlist *l, ev_fn fn, int marked)
 extern unsigned int dw2_gs_path;
 void dw2_native_mark(unsigned int imm);
 void dw2_gs_source(unsigned int address, unsigned int qwc);
+/* GIF data a list hands on (DIRECT blocks, a GIF packet's tags): read into the renderer's draws and state words, as
+   the 2D reader reads the game's 2D packets; what it does not know goes to the GS as it is (logged) */
+static void play_gif(u32 a, u32 b, u32 path)
+{
+    if (gif_scan((const u32 *)a, b, 0)) {
+        gif_scan((const u32 *)a, b, 1);
+        return;
+    }
+    {                                                /* (counted in dw2_gs_stats[7]: no static of its own, the data stays put) */
+        extern unsigned int dw2_gs_stats[8];
+        if (dw2_gs_stats[7]++ < 10) {
+            char line[96];
+            snprintf(line, sizeof line, "%08x, %u quadwords: %08x %08x %08x %08x", a, b, ((const u32 *)a)[0],
+                     ((const u32 *)a)[1], ((const u32 *)a)[2], ((const u32 *)a)[3]);
+            dw2_log("lists: GIF data the renderer does not read, to the GS as it is: ", line);
+        }
+    }
+    dw2_gs_path = path;
+    dw2_gif_data((const void *)a, b);
+    dw2_gs_path = 0;
+}
+
 static void play_event(u32 kind, u32 a, u32 b)
 {
     switch (kind) {
     case EV_MARK: dw2_native_mark(a); break;
-    case EV_DIRECT: dw2_gs_path = 2; dw2_gif_data((const void *)a, b); dw2_gs_path = 0; break;
-    case EV_GIF: dw2_gs_path = 3; dw2_gif_data((const void *)a, b); dw2_gs_path = 0; break;
+    case EV_DIRECT: play_gif(a, b, 2); break;
+    case EV_GIF: play_gif(a, b, 3); break;
     case EV_PIECE: dw2_render_play(a); break;
     case EV_SOURCE: dw2_gs_source(a, b); break;
     }
