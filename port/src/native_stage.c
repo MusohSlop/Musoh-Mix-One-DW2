@@ -34,8 +34,7 @@ void dw2_log(const char *a, const char *b);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void dw2_gs_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
 int dw2_native_on(const char *family);
-/* (the vector unit, used here only by the other families' programs and at the edge with them: `bridge`) */
-void dw2_vif1_data(const void *qw, unsigned int count, int tte);
+/* (the vector unit, used here only by the C++ scenes' engines and at the edge with them: `bridge`) */
 void dw2_vu1_vf_get(int r, unsigned int out[4]);
 unsigned int dw2_vu1_i(void);
 unsigned int dw2_vu1_clip(void);
@@ -1820,7 +1819,7 @@ static u32 run_stage(int prog, u32 *out, u32 room, u32 *clipp)
     return 0;
 }
 
-/* DW2_STAGECHECK=1 (the arrows and the C++ scenes' engines below): a program computed here is run by the vector unit
+/* DW2_STAGECHECK=1 (the C++ scenes' engines below): a program computed here is run by the vector unit
    too, its kicks compared word for word with the kicks computed here (port/src/gs.c calls dw2_stage_check at each
    kick while one is checked). The stage's own batches and set-ups no longer reach the vector unit to compare. */
 unsigned int dw2_vu1_pc(void);
@@ -2016,13 +2015,13 @@ void dw2_native_cells_mark(unsigned int imm)
 
 /* ---------------------------------------------------------------- program starts the VIF still makes
 
-   vu.c hands every VU1 program start to dw2_native_setup. The stage's and the models' set-ups come as jobs now, but a
-   builder outside this lane can still start one through the VIF (CEffect3D::AddChunkAlphaPacket's Stage_initialize,
-   MSCAL 0x400, with no upload of its own): those are done here from what the VIF left in VU memory where they read it,
-   into the named state, with the vector unit's program counter left as the program leaves it. Every other program
-   (the other families' programs here, or the vector unit itself) first gets the named state (bridge_out). While VU1
-   micro memory holds the stage's code (stage_mpg_send says where it is; a C++ scene's engines and ParticleVu1 load
-   over it). */
+   vu.c hands every VU1 program start to dw2_native_setup. The stage's and the models' set-ups, the arrows and the battle
+   particles come as jobs now (none of them starts a program through the VIF: start_note counts what still does,
+   which is only the C++ scenes of the attract opening), but a builder can still start one through the VIF
+   (CEffect3D::AddChunkAlphaPacket's MSCAL 0x400, with no upload of its own: Stage_initialize while VU1 micro memory
+   holds the stage's code, ParticleVu1 in the opening): a stage set-up is done here from what the VIF left in VU memory
+   where it reads it, into the named state, with the vector unit's program counter left as the program leaves it.
+   Every other program (the engines below, or the vector unit itself) first gets the named state (bridge_out). */
 
 unsigned int dw2_vu1_micro_gen(void);
 int dw2_vu1_micro_is(unsigned int addr, const void *code, unsigned int bytes);
@@ -2660,14 +2659,7 @@ static vregs ER;
 static int eng_begin(void)
 {
     u32 k;
-    if (!arrow_vm) {
-        arrow_vm = dw2_big_alloc(1024 * 16);
-        if (!kick_mem) {
-            bcopy_mem = dw2_big_alloc(OUT_QW * 16);
-            sm_mem = dw2_big_alloc(128 * 16);
-            kick_mem = dw2_big_alloc(KICK_QW * 16);
-        }
-    }
+    mem_use(&mem_engines);
     dw2_vu1_mem_get(0, 1024, arrow_vm);
     load_regs(&ER, dw2_vu1_clip());
     {
@@ -3661,7 +3653,7 @@ void dw2_native_program_done(void)
     if (chk_n && chk_block == 0x41520000u) {
         if (chk_k != chk_n && ++chk_bad <= 30) {
             char line[96];
-            snprintf(line, sizeof line, "arrows: %u kicks, %u here", chk_k, chk_n);
+            snprintf(line, sizeof line, "a program: %u kicks, %u here", chk_k, chk_n);
             dw2_log("stage check: ", line);
         }
         if (++chk_blocks % 2000 == 0) {

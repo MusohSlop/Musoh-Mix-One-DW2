@@ -80,6 +80,25 @@ Lanes (2026-12-02, morning):
   sound hole, not the VU0 code: the same build with the switch off and on, 30 of 30 frames and every tick equal.
 - **native-memory**: done, merged (below).
 - **native-stage**: done, merged (7d6f3111, below); its files are main's again.
+- **native-vu1**: handed back (branch `native-vu1`, below): arrows, battle particles and the parity word done; the
+  C++ scenes' engines left (proposal in its brief).
+
+**native-vu1 (2026-12-02): the arrows, the battle particles and the frame parity word; the C++ scenes left.**
+DrawArrow and particle_matrix_send/send_myself_vu1 (PC guard) hand their data to `native_stage.c` as jobs announced
+by a MARK in place of the UNPACKs, MSCAL 0x04/0x300 and MSCNTs; DRAW_ARROW and ParticleMpgStart run there on their
+own memory, reading and writing only the named register state (`st`; the arrows read the camera vf04-07 and leave
+vf30.w as on the PS2) and `part_env`. The frame parity word is `dw2_frame_parity` (`include/frame_parity.h`:
+`DW2_FRAME_PARITY`, `DW2_FRAME_PARITY_ADDR`) in all 112 game files and both natives, `check_hit_part` (a matched
+unit outside the repository) overridden in `port/src/frame_parity.c`. A census of every VU1 start the VIF still
+makes is in the log (`start_note`): none in the Free Mode runs of all five releases. Tested: US Free Mode against
+main's baseline 6a06eaf2, every tick equal and 30 of 30 frames identical after each piece; EU, DE, JP Free Mode
+against a build of 6a06eaf2, the same simulation and 30 of 30 frames identical; FR 30 of 30 identical, the digest
+differing only by group_def_data's link address (dumps compared); US soak (700 s, lockstep) against a build of 6a06eaf2: every tick equal (29,423), 30 of 30 identical; verify5 for every edited unit (legacy
+units: the same claims fail outside Japan as at 6a06eaf2); the opening ends without a crash. Left: NoLightEngine, FixEngine, the shadow/parallel/point engines, ParticleVu1 and
+CEffect3D's MSCAL 0x400, all in the attract opening (about 6,400 VIF starts a frame from the models' prim packets,
+built at load, and about 35 C++ builders): moving them needs the prim packets decoded at load and the builders
+recording draws, a rewrite for Step 6's command list (proposal: docs/pc_port/native/lanes/native-vu1.md). No vu.c or
+dmac.c function lost its last caller (the opening's engines still use the VU1 accessors).
 
 **native-stage (2026-12-02): done, merged at 7d6f3111; Step 6 for the stage and the models.** The
 set-ups reach `port/src/native_stage.c` as jobs announced by a VIF MARK, handed over by the builders under the PC
