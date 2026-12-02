@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_017_MINIMAP_H
 #define DW2_017_MINIMAP_H
 /* Shared types for /home/asuzuki/act3/sc/minimap.c */
@@ -36,7 +37,7 @@ extern PlayerBuff player_buff;
 extern unsigned char field_wall_data[33][33];
 extern void sceVif1PkRef(VifPacket*,void*,int,int,int,int);
 extern void set_minimap_group_unit(float*,float*),set_minimap_group_focus(float*,float*),set_minimap_unit(void);
-#define MM_BUFFER (*(int*)0x70003ffc)
+#define MM_BUFFER (DW2_FRAME_PARITY)
 extern MiniMapData mm_data;
 extern float mini_map_data[][4];
 extern CompassPacket compass[2];

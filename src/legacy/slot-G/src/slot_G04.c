@@ -1,10 +1,16 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long u64;
 extern int TitleLoadDisp,TitleLoadTimer;
 extern unsigned char TitleLoadPkt[2][2304],gVif1Packet[2][32];
 extern void sceVif1PkRef(void*,void*,int,int,int,int);
 void TITLE_LoadDraw(void){
  if(TitleLoadDisp){
-  unsigned char *packet=TitleLoadPkt[*(int*)0x70003ffc];
+  unsigned char *packet=TitleLoadPkt[DW2_FRAME_PARITY];
   int timer=TitleLoadTimer+160,i,c[3];
   u64 *p=(u64*)(packet+176);
   for(i=0;i<11;i++){
@@ -15,7 +21,7 @@ void TITLE_LoadDraw(void){
    *p=(u64)c[0]|((u64)c[1]<<8)|((u64)c[2]<<16)|0x80000000ULL|0x100000000ULL;
    timer-=2;p+=26;
   }
-  sceVif1PkRef(gVif1Packet[*(int*)0x70003ffc],packet,144,0,0,0);
+  sceVif1PkRef(gVif1Packet[DW2_FRAME_PARITY],packet,144,0,0,0);
   TitleLoadTimer++;
  }
 }

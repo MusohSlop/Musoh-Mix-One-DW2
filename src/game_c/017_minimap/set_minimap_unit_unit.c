@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "017_minimap.h"
 /* minimap.c: set_minimap_unit_unit - player arrow, officer and soldier markers in the unit map. */
 
@@ -121,7 +122,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     }
 
     u = player_buff_child;
-    mb = (int *)0x70003ffc;
+    mb = (int *)DW2_FRAME_PARITY_ADDR;
     for (i = 0; i < 8; i++) {
         if (u->visible) {
             int a = 96;

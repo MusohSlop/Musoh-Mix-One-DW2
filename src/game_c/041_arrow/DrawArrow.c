@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "041_arrow.h"
 #include "region.h"
 
@@ -22,7 +23,7 @@ extern void sceVif1PkRef(void *,void *,int,int,int,int);
 static __inline__ ArrowDrawRecord *arrow_record(int index)
 {
     int offset=index<<6;
-    int bank=*(int*)0x70003ffc;
+    int bank=DW2_FRAME_PARITY;
     return (ArrowDrawRecord *)(offset+bank*0xfd0+(unsigned int)gArrowLW);
 }
 void DrawArrow(void)
@@ -50,7 +51,7 @@ void DrawArrow(void)
             arrow_record(i)->visibility=0.0f;
         }
     }
-    packet=(*(int*)0x70003ffc<<5)+gVif1Packet;
+    packet=(DW2_FRAME_PARITY<<5)+gVif1Packet;
     sceVif1PkCnt(packet,0);
     sceVif1PkAlign(packet,2,0);
     sceVif1PkAddCode(packet,0x11000000);
@@ -67,6 +68,17 @@ void DrawArrow(void)
     sceVif1PkAddDirectDataN(packet,tag,1);
     sceVif1PkCloseDirectCode(packet);
     sceVif1PkTerminate(packet);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {   /* the model and this frame's list handed to the natives in place of their upload and DRAW_ARROW's start
+           (port/src/native_stage.c); the references only when the arrows are not drawn there */
+        extern int dw2_native_arrows_job(void *, const void *, const void *);
+        if (!dw2_native_arrows_job(packet, gArrowModel, (DW2_FRAME_PARITY*0xfd0)+gArrowLW)) {
+            sceVif1PkRef(packet,gArrowModel,0x85,0,0,0);
+            sceVif1PkRef(packet,(DW2_FRAME_PARITY*0xfd0)+gArrowLW,0xfd,0,0,0);
+        }
+    }
+#else
     sceVif1PkRef(packet,gArrowModel,0x85,0,0,0);
-    sceVif1PkRef(packet,(*(int*)0x70003ffc*0xfd0)+gArrowLW,0xfd,0,0,0);
+    sceVif1PkRef(packet,(DW2_FRAME_PARITY*0xfd0)+gArrowLW,0xfd,0,0,0);
+#endif
 }

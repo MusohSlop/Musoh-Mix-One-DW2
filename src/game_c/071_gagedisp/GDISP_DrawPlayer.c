@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* gagedisp.c: player bars, ammunition digits and timed bonus gauges. */
 #include "region.h"
 #include "069_setprim.h"
@@ -80,7 +81,7 @@ void GDISP_DrawPlayer(void)
     PlayerGaugeSprite *s, *digit_sprite;
     GsprmTexInfo *t, *digit_info;
     int percent, delta = GdPlMaxLenNow - 64, i, place, index, arrows;
-    PlayerGaugePacket *p = &GdPlPkt[*(int *)0x70003ffc];
+    PlayerGaugePacket *p = &GdPlPkt[DW2_FRAME_PARITY];
     u_long64 texture;
     GsprmTexInfo *tex = GdPlTexInfo, *tex2;
 
@@ -181,6 +182,6 @@ void GDISP_DrawPlayer(void)
             s->gs.xyz1.x = (gScreenX + ((unsigned short)t->x + (unsigned short)GdPlTimeLen[i])) << 4;
         }
     }
-    sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], (u_long128 *)p,
+    sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], (u_long128 *)p,
                  sizeof(*p) / sizeof(u_long128), 0, 0, 0);
 }

@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 typedef unsigned int U;
 typedef struct __attribute__((aligned(16))) {float x,y,z,w;} Vector;
@@ -39,7 +40,7 @@ static __inline__ void draw_shadow_geometry(Vector *position,Q *draw,float xangl
  }
 }
 void DispShadow2(Vector *position,Q *shadow,float xangle,float yangle){
- int frame=*(int*)0x70003ffc;void *packet=&gVif1Packet[frame];Q *draw=shadow+frame*22;
+ int frame=DW2_FRAME_PARITY;void *packet=&gVif1Packet[frame];Q *draw=shadow+frame*22;
  draw_shadow_geometry(position,draw,xangle,yangle);
  sceVif1PkRef(packet,draw,22,0,0,0);
 }

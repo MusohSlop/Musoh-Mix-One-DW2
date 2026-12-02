@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned char u8;
 typedef struct { u8 data[32]; } VifPacket;
 extern VifPacket gVif1Packet[2];
@@ -6,7 +12,7 @@ extern void sceVif1PkRef(void *,void *,int,int,int,int);
 extern void g_draw_briefing_back(void *,void *);
 extern void g_draw_mode_moji_vifgt(void *,void *);
 void stgclear2_draw(void) {
-    int *index=(int *)0x70003ffc;
+    int *index=(int *)DW2_FRAME_PARITY_ADDR;
     VifPacket *packet=&gVif1Packet[*index];
     sceVif1PkRef(packet,cl2buf+2880+*index*144,9,0,0,0);
     g_draw_briefing_back(packet,cl2buf+6048+*index*112);

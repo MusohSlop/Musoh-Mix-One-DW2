@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "069_setprim.h"
 typedef unsigned long long u64;
@@ -34,7 +35,7 @@ extern void GetViewRot(float *),sceVu0TransMatrix(FMat,FMat,float *),sceVu0MulMa
 extern void sceVu0ApplyMatrix(float *,FMat,float *),sceVu0ScaleVector(float *,float *,float),sceVu0FTOI4Vector(int *,float *);
 extern int sceVu0ClipAll(float *,float *,FMat,float *,int);
 extern void sceVif1PkRef(VifPacket *,void *,int,int,int,int);
-#define FRAME (*(int *)0x70003ffc)
+#define FRAME (DW2_FRAME_PARITY)
 static __inline__ float project_fog_vertex(int *iv, FMat world, float *position)
 {
  FVec v;

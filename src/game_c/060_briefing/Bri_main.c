@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* briefing.c: menu state machine and loading camera transitions.
  * Camera interpolation expands the exact g_cosPos/g_sinPos siblings. The packet
  * portions still use byte views. */
@@ -160,7 +161,7 @@ static __inline__ void us_set_gour_xyz(BriInitGour *p, int *v, int z)
 { p->v[0].x = v[0]; p->v[0].y = v[1]; p->v[0].z = z; p->v[1].x = v[2]; p->v[1].y = v[1]; p->v[1].z = z;
   p->v[2].x = v[0]; p->v[2].y = v[3]; p->v[2].z = z; p->v[3].x = v[2]; p->v[3].y = v[3]; p->v[3].z = z; }
 static __inline__ void us_set_sprt_uv(BriInitSprt *p, int *v) { p->u0 = v[0]; p->v0 = v[1]; p->u1 = v[2]; p->v1 = v[3]; }
-#define BRI_US_PACKET ((BriInitPacket *)((char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0 + BRI_BASE)))
+#define BRI_US_PACKET ((BriInitPacket *)((char *)brbuf + ((DW2_FRAME_PARITY * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0 + BRI_BASE)))
 #define BRI_US_SPRITES(colour) \
     for (us_i = 0; us_i < 3; us_i++) { \
         BriInitSprt *s = &p->spr[us_i]; \
@@ -740,7 +741,7 @@ block_176:
             default:                                /* switch 6 */
                 break;
             case 1:                                 /* switch 6 */
-                temp_a6 = (char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0 + BRI_BASE);
+                temp_a6 = (char *)brbuf + ((DW2_FRAME_PARITY * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0 + BRI_BASE);
                 temp_a1_2 = brbuf->loading_time;
                 if (temp_a1_2 < 0x1E) {
                     side = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
@@ -790,7 +791,7 @@ block_176:
                 }
                 temp_a1_4 = ((u64)side << 0x18) | 0x100808080ULL;
                 for (i = 0; i < BRI_MODE_GLYPHS; i++) {
-                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * BRI_MODE_SIZE + ((int)brbuf + 0x20) + i * 0x90);
+                    BriGlyph *glyph = (BriGlyph *)(DW2_FRAME_PARITY * BRI_MODE_SIZE + ((int)brbuf + 0x20) + i * 0x90);
                     glyph->reg[2] = temp_a1_4;
                     glyph->reg[5] = temp_a1_4;
                     glyph->reg[8] = temp_a1_4;
@@ -828,7 +829,7 @@ block_176:
                 if ((brbuf->loading_time / temp_a2) & 1) temp_hi_2 = temp_a2 - temp_hi_2;
                 temp_a0_8 = ((s64)temp_hi_2 << 0x18) | 0x100808080ULL;
                 for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
-                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
+                    BriGlyph *glyph = (BriGlyph *)(DW2_FRAME_PARITY * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
                     glyph->reg[2] = temp_a0_8;
                     glyph->reg[5] = temp_a0_8;
                     glyph->reg[8] = temp_a0_8;
@@ -879,7 +880,7 @@ block_176:
             temp_s2_4 = ((s64)0xC000 << 0x11);
             brbuf->loading_time = (s32) (brbuf->loading_time + 1);
             set_briefing_model(1);
-            temp_s0 = (void *)(*(s32 *)0x70003FFC * 0x70 + (int)brbuf + 0x3C00 - BRI_SHIFT + BRI_BASE);
+            temp_s0 = (void *)(DW2_FRAME_PARITY * 0x70 + (int)brbuf + 0x3C00 - BRI_SHIFT + BRI_BASE);
             temp_s1 = (s32) counter_345 >> 3;
             BRI_FIELD(temp_s0, s64 *, 8) = (s64) (((u64)(g_get_blink(temp_s1, 0x40) + 0x10) << 0x10) | temp_s2_4);
             BRI_FIELD(temp_s0, s64 *, 0x18) = (s64) (((u64)(g_get_blink(temp_s1 + 0x20, 0x40) + 0x10) << 0x10) | temp_s2_4);
@@ -889,14 +890,14 @@ block_176:
             Bri_draw(1);
             if (brbuf->loading_state == 3) {
                 for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
-                    sceVif1PkRef(gVif1Packet[*(s32 *)0x70003FFC],
-                        &((BriGlyph (*)[BRI_LOOP_GLYPHS])((char *)brbuf + BRI_LOOP_OFS))[*(s32 *)0x70003FFC][i], 9, 0, 0, 0);
+                    sceVif1PkRef(gVif1Packet[DW2_FRAME_PARITY],
+                        &((BriGlyph (*)[BRI_LOOP_GLYPHS])((char *)brbuf + BRI_LOOP_OFS))[DW2_FRAME_PARITY][i], 9, 0, 0, 0);
                 }
             }
             KPutsVifTrans();
             kSndWrapFlush(1);
             if (brbuf->fade_active == 1) {
-                brbuf->fade_done = fade_proc(gVif1Packet[*(s32 *)0x70003FFC], *(s32 *)0x70003FFC);
+                brbuf->fade_done = fade_proc(gVif1Packet[DW2_FRAME_PARITY], DW2_FRAME_PARITY);
                 brbuf->fade_volume = brbuf->bgm_volume * (60 - brbuf->loading_fade) / 60;
                 clip_ptr(&brbuf->fade_volume, 0, 0x1FFF);
                 kSndWrapBGMvolume(brbuf->fade_volume);

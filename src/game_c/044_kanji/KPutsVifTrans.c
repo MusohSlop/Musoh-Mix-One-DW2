@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "044_kanji.h"
 #include "069_setprim.h"
 #include "230_libvifpk.h"
@@ -123,7 +124,7 @@ void KPutsVifTrans(void){
  unsigned int id;
  EnvironmentPacket *final;
  int i,j,mode;
- frame=*(int*)0x70003ffc;
+ frame=DW2_FRAME_PARITY;
  view=(PacketView*)&kc;
  packet=&gVif1Packet[frame];
  sprite=&view->sprite_env;

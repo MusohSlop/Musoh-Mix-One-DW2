@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef struct {char prefix[2880];char fonts[2][6][144];char rest[36860];int flags[54],models[54];} StageClear;
 extern StageClear *cl0buf;
 extern char gVif1Packet[2][32];
@@ -5,9 +11,9 @@ extern void set_stage_draw_env(void*,int),g_draw_briefing_back(void*,void*),draw
 extern void sceVif1PkRef(void*,void*,int,int,int,int);
 void stgclear0_draw(void) {
  int i,qwc;
- char *packet=gVif1Packet[*(int*)0x70003ffc];
+ char *packet=gVif1Packet[DW2_FRAME_PARITY];
  set_stage_draw_env(packet,0);
- g_draw_briefing_back(packet,(char*)cl0buf+30528+*(int*)0x70003ffc*112);
+ g_draw_briefing_back(packet,(char*)cl0buf+30528+DW2_FRAME_PARITY*112);
  draw_briefing_stage((char*)cl0buf+31152,(char*)cl0buf+31216,(char*)cl0buf+31280);
  set_draw_ministage_env(packet,1);
  for(i=0;i<54;i++) {
@@ -17,8 +23,8 @@ void stgclear0_draw(void) {
   }
  }
  qwc=9;
- sceVif1PkRef(packet,(char*)cl0buf+4608+*(int*)0x70003ffc*144,9,0,0,0);
- sceVif1PkRef(packet,(char*)cl0buf+4896+*(int*)0x70003ffc*12816,801,0,0,0);
- g_draw_mode_moji_vifgt(packet,(char*)cl0buf+*(int*)0x70003ffc*1440);
- for(i=0;i<6;i++)sceVif1PkRef(packet,cl0buf->fonts[*(int*)0x70003ffc][i],qwc,0,0,0);
+ sceVif1PkRef(packet,(char*)cl0buf+4608+DW2_FRAME_PARITY*144,9,0,0,0);
+ sceVif1PkRef(packet,(char*)cl0buf+4896+DW2_FRAME_PARITY*12816,801,0,0,0);
+ g_draw_mode_moji_vifgt(packet,(char*)cl0buf+DW2_FRAME_PARITY*1440);
+ for(i=0;i<6;i++)sceVif1PkRef(packet,cl0buf->fonts[DW2_FRAME_PARITY][i],qwc,0,0,0);
 }

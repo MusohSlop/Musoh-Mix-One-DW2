@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 
 /* get_lw: bring the world matrices of a coordinate chain up to date (GsGetLw-style): walk to
@@ -12,7 +13,7 @@ typedef struct LwCoord {
     char pad8d[3];
 } LwCoord;
 
-#define FRAME_PARITY (*(int *)0x70003ffc)
+#define FRAME_PARITY (DW2_FRAME_PARITY)
 
 void get_lw(LwCoord *coord)
 {

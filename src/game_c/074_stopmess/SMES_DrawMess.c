@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* stopmess.c: SMES_DrawMess */
 typedef unsigned long long u64;
 
@@ -54,7 +55,7 @@ void SMES_DrawMess(void)
     SMesPacket *p;
     unsigned char *d;
 
-    p = &SMMesPkt[*(int *)0x70003ffc];
+    p = &SMMesPkt[DW2_FRAME_PARITY];
     d = p->base.data;
     SMES_SET_TILE(d, SMES_BaseXY, SMES_BaseWH, SMES_BaseCol)
     for (i = 0; i < 2; i++) {
@@ -75,5 +76,5 @@ void SMES_DrawMess(void)
         d = p->line[i].data;
         SMES_SET_TILE(d, SMES_LineXY[i], SMES_LineWH, SMES_LineCol)
     }
-    sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], p, 82, 0, 0, 0);
+    sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], p, 82, 0, 0, 0);
 }

@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef struct {int count;int pad[2];float value;} Ref;
 typedef struct {unsigned int p;unsigned int flags;} Entry;
 typedef struct {int count;Entry entries[1];} Model;
@@ -14,7 +20,7 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union{u128 q;unsigned int w[4];}Quad;
 extern char gVif1Packet[64],Brief_stgenv[96];extern Model*Stg_brief_objp;extern void sceVu0CopyMatrix(void*,void*);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-void draw_briefing_stage(void*matrix,void*light,void*color){void*packet=gVif1Packet+*(int*)0x70003ffc*32;Model*m=Stg_brief_objp;Entry*e=m->entries;char*env=sceVif1PkReserve(packet,76);Quad*q;init_env_packet(env,matrix,0,0);*(unsigned int*)(env+288)=0x14000380;refs(e->flags&255,(Ref*)e->p,packet);sceVu0CopyMatrix(env+96,light);sceVu0CopyMatrix(env+224,color);*(float*)(env+144)=128.0f;(void)q;sceVif1PkRef(packet,Brief_stgenv,6,0,0,0);}  /* PC: the same reference, for the renderer (port/src/render_pk.c) */
+void draw_briefing_stage(void*matrix,void*light,void*color){void*packet=gVif1Packet+DW2_FRAME_PARITY*32;Model*m=Stg_brief_objp;Entry*e=m->entries;char*env=sceVif1PkReserve(packet,76);Quad*q;init_env_packet(env,matrix,0,0);*(unsigned int*)(env+288)=0x14000380;refs(e->flags&255,(Ref*)e->p,packet);sceVu0CopyMatrix(env+96,light);sceVu0CopyMatrix(env+224,color);*(float*)(env+144)=128.0f;(void)q;sceVif1PkRef(packet,Brief_stgenv,6,0,0,0);}  /* PC: the same reference, for the renderer (port/src/render_pk.c) */
 #else
-void draw_briefing_stage(void*matrix,void*light,void*color){void*packet=gVif1Packet+*(int*)0x70003ffc*32;Model*m=Stg_brief_objp;Entry*e=m->entries;char*env=sceVif1PkReserve(packet,76);Quad*q;init_env_packet(env,matrix,0,0);*(unsigned int*)(env+288)=0x14000380;refs(e->flags&255,(Ref*)e->p,packet);sceVu0CopyMatrix(env+96,light);sceVu0CopyMatrix(env+224,color);*(float*)(env+144)=128.0f;q=sceVif1PkReserve(packet,4);q->q=(u128){0};q->w[0]=0x30000006;q->w[1]=(unsigned int)Brief_stgenv;}
+void draw_briefing_stage(void*matrix,void*light,void*color){void*packet=gVif1Packet+DW2_FRAME_PARITY*32;Model*m=Stg_brief_objp;Entry*e=m->entries;char*env=sceVif1PkReserve(packet,76);Quad*q;init_env_packet(env,matrix,0,0);*(unsigned int*)(env+288)=0x14000380;refs(e->flags&255,(Ref*)e->p,packet);sceVu0CopyMatrix(env+96,light);sceVu0CopyMatrix(env+224,color);*(float*)(env+144)=128.0f;q=sceVif1PkReserve(packet,4);q->q=(u128){0};q->w[0]=0x30000006;q->w[1]=(unsigned int)Brief_stgenv;}
 #endif

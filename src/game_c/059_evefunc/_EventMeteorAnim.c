@@ -1,7 +1,8 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
-#define SCRATCH_BUFFER (*(int *)0x70003ffc)
+#define SCRATCH_BUFFER (DW2_FRAME_PARITY)
 
 static __inline__ u64 meteor_rgbaq(u64 gray)
 {

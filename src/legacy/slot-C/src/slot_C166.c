@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long U64;
 typedef struct Item166 {char pad[0x40];float position[4];char gap50[8];float height;short age,visible;void*model;int hidden;char gap68[8];unsigned char shadow[0x370];}Item166;
 extern Item166 gItemBuf[64];extern unsigned char gVif1Packet[2][32];
@@ -5,7 +11,7 @@ extern void sceVif1PkCnt(void*,int),sceVif1PkAlign(void*,int,int),sceVif1PkAddCo
 extern void*sceVif1PkTerminate(void*);
 extern void DispShadow(float*,void*,float,float);
 void disp_item_shadow(void){
- float position[4];U64 data[2];void*packet=gVif1Packet[*(unsigned*)0x70003ffc];Item166*item;int i;
+ float position[4];U64 data[2];void*packet=gVif1Packet[*(unsigned *)DW2_FRAME_PARITY_ADDR];Item166*item;int i;
  sceVif1PkCnt(packet,0);sceVif1PkAlign(packet,2,0);sceVif1PkAddCode(packet,0x11000000);sceVif1PkAlign(packet,2,3);sceVif1PkOpenDirectCode(packet,0);
  data[0]=0x1000000000008002ULL;data[1]=14;sceVif1PkAddDirectDataN(packet,data,1);
  data[0]=0x44;data[1]=0x43;sceVif1PkAddDirectDataN(packet,data,1);

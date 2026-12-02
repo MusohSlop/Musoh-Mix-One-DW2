@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* killcnt.c: KCNT_DrawCount */
 #include "069_setprim.h"
 #include "230_libvifpk.h"
@@ -60,7 +61,7 @@ void KCNT_DrawCount(void)
         if (pulse >= 9)
             pulse = flip;
     }
-    packet = &KCntPkt[*(int *)0x70003ffc];
+    packet = &KCntPkt[DW2_FRAME_PARITY];
     t = &KCntTexInfo[0];
     offset = pulse * 2;
     s = &packet->sprite[0];
@@ -187,6 +188,6 @@ void KCNT_DrawCount(void)
             power /= 10;
         }
     }
-    sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], (u_long128 *)packet,
+    sceVif1PkRef(&gVif1Packet[DW2_FRAME_PARITY], (u_long128 *)packet,
                  sizeof(*packet) / sizeof(u_long128), 0, 0, 0);
 }

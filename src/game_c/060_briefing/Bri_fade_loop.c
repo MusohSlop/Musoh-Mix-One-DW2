@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
 typedef unsigned long long u64;
@@ -24,7 +25,7 @@ int Bri_fade_loop(int out) {
    set_menu_VS(0);g_all_clear_font_moji((char*)brbuf+16064-BRI_SHIFT+BRI_BASE);set_menu_item_moji();set_menu_VS(1);
   }
   Bri_set();Bri_draw(1);KPutsVifTrans();kSndWrapFlush(1);
-  frame=*(int*)0x70003ffc;
+  frame=DW2_FRAME_PARITY;
   done=fade_proc(&gVif1Packet[frame],frame);
   if(out) {
    brbuf->current=brbuf->start+(brbuf->target-brbuf->start)*count/20;

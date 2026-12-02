@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "068_stgclear.h"
 /* Europe: the stage-clear work areas (cl1buf, cl2buf, cl3buf) have a 256-byte text buffer
  * (64 in Japan and the US), so every member after it is 192 bytes further on. */
@@ -79,7 +80,7 @@ void stgclear2_set(int active) {
   case 3:case 11:cl2buf->counter=-1;break;
   case 10:cl2buf->values[0]=cl2buf->total;cl2buf->counter++;goto refresh;
   }
-  stgclear2_set_gauge((*(int *)0x70003ffc));
-  g_set_briefing_back(cl2buf->backs[(*(int *)0x70003ffc)]);
+  stgclear2_set_gauge((DW2_FRAME_PARITY));
+  g_set_briefing_back(cl2buf->backs[(DW2_FRAME_PARITY)]);
  }
 }

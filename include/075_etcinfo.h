@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_075_ETCINFO_H
 #define DW2_075_ETCINFO_H
 /* etcinfo.c: on-field banner (ban) sprite. */
@@ -5,7 +6,7 @@ typedef unsigned long long u_long64;
 typedef float EVec4[4] __attribute__((aligned(16)));
 
 /* Current double-buffer index, kept in scratchpad RAM. */
-#define EINF_DBUF_ID (*(int *)0x70003ffc)
+#define EINF_DBUF_ID (DW2_FRAME_PARITY)
 
 #define EINF_GS_RGBAQ(r, g, b, a, q) \
     ((u_long64)(r) | ((u_long64)(g) << 8) | ((u_long64)(b) << 16) | ((u_long64)(a) << 24) | ((u_long64)(q) << 32))

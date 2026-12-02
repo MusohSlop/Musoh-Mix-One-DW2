@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 /* Germany: the two mode buffers at the start are 1728 bytes each (1440 elsewhere), so every member after them is 576 B further on. */
 #if DW2_REGION == DW2_REGION_DE
@@ -31,5 +32,5 @@ void stgclear3_set(void) {
  }
  frame->direction[0]=direction[0]; frame->direction[1]=direction[1]; frame->direction[2]=direction[2]; frame->direction[3]=direction[3]; frame->position[0]=position[0]; frame->position[1]=position[1]; frame->position[2]=position[2]; frame->position[3]=position[3];
  SetCameraPos(camera);SetCameraInt(target);SetView();make_stage_clip_matrix();SetLight();calc_unit_matrix();disp_unit();
- gGameMode=mode;g_set_briefing_back(cl3buf->back[*(int*)0x70003ffc]);
+ gGameMode=mode;g_set_briefing_back(cl3buf->back[DW2_FRAME_PARITY]);
 }

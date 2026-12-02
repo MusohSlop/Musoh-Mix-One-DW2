@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_EU
 #define DW2_GS_MODE 3
@@ -31,7 +32,7 @@ extern void sceVif1PkOpenDirectCode(Vif1Packet *, int), sceVif1PkCloseDirectCode
 extern void sceVif1PkAddDirectDataN(Vif1Packet *, u64 *, int), sceVif1PkTerminate(Vif1Packet *);
 extern void init_dprint(int), CheckPadVSyncCallBack(void), CheckPadData(void);
 
-#define SPR_FRAME (*(int *)0x70003ffc)
+#define SPR_FRAME (DW2_FRAME_PARITY)
 
 int main_callback(int cause)
 {

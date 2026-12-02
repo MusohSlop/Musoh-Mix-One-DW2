@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned int u32;
 typedef unsigned long long u64;
 struct VifPacket {u32 data[8];};
@@ -8,7 +14,7 @@ extern void sceVif1PkCnt(void*,int),sceVif1PkAlign(void*,int,int),sceVif1PkAddCo
 extern void *sceVif1PkTerminate(void*);
 extern void sceVif1PkOpenUpkCode(void*,int,int,int,int),sceVif1PkAddUpkData32(void*,int),sceVif1PkCloseUpkCode(void*),sceVif1PkRef(void*,void*,int,int,int,int);
 void draw_weapon(struct Weapon *first,struct Weapon *second){
- struct VifPacket *packet=&gVif1Packet[*(int*)0x70003ffc];
+ struct VifPacket *packet=&gVif1Packet[DW2_FRAME_PARITY];
  struct Weapon *texture;
  struct WeaponRef *ref;
  u32 i;

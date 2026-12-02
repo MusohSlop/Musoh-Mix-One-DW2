@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 typedef unsigned char u8;
 typedef struct {int active;u8 rest[36];} StillAnime;
 #include "region.h"
@@ -34,7 +35,7 @@ void ending_funccall(int frame,unsigned int tick) {
 #endif
     MojiControl(tick);StillControl(frame,tick);
     for(i=0;i<8;++i)still_anime(frame,tick,i);
-    buffer=*(int *)0x70003ffc;
+    buffer=DW2_FRAME_PARITY;
     vif=&gVif1Packet[buffer];
     sceVif1PkRef(vif,ecp->header[buffer],10,0,0,0);
     for(j=0;j<8;++j) {

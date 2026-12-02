@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* briefing.c: Bri_draw */
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
@@ -28,7 +29,7 @@ extern void set_draw_ministage_env(void *packet, int mode);
 extern void draw_briefing_object(BriMatrix *object, int kind, BriMatrix *orientation, void *env, float alpha);
 extern void sceVif1PkRef(void *packet, void *addr, int size, int opt1, int opt2, int flag);
 
-#define SPR_FRAME (*(int *)0x70003ffc)
+#define SPR_FRAME (DW2_FRAME_PARITY)
 
 struct BriFramePackets {char packets[2][BRI_MODE_GLYPHS][144];};
 struct BriHeaderPackets {char pad[0x3cc0 - BRI_SHIFT + BRI_BASE];char frame[2][256];};

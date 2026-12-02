@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "054_charsel.h"
 typedef struct {char pad[CSEL_VEC_OFS+0x24];int selected;char gap[0x14];int side_prompt,army;} Select123;
 extern Select123 *csel_buff;
@@ -17,7 +18,7 @@ int charsel_main_loop(void)
  if(result!=2){
   g_kPutsLoop(cs_explain[0]);
   do {
-   set_List_control(*(int*)0x70003ffc);set_charsel();calc_unit_matrix();SetView();SetLight();disp_unit();draw_charsel();draw_List_control(*(int*)0x70003ffc);KPutsVifTrans();kSndWrapFlush(1);wait_vsync();result=pad_charsel();
+   set_List_control(DW2_FRAME_PARITY);set_charsel();calc_unit_matrix();SetView();SetLight();disp_unit();draw_charsel();draw_List_control(DW2_FRAME_PARITY);KPutsVifTrans();kSndWrapFlush(1);wait_vsync();result=pad_charsel();
    if(!csel_buff->side_prompt&&!result){
     if(maindata.stage==CSEL_STAGE_FREE&&gstatus.side_unlocked)play_side_select=1;
     if(play_side_select){result=3;g_kPutsLoop(cs_explain[1]);csel_buff->side_prompt=1;}
@@ -26,7 +27,7 @@ int charsel_main_loop(void)
   }while(result==3);
   if(csel_buff->side_prompt&&result==1){csel_buff->side_prompt=0;goto restart;}
   g_kPutsLoopClear();
-  if(!result){do{set_List_control(*(int*)0x70003ffc);done=set_end_charsel();disp_unit();draw_charsel();draw_List_control(*(int*)0x70003ffc);KPutsVifTrans();kSndWrapFlush(1);wait_vsync();if(pad_data&8)if(ResetPressed()){result=2;break;}}while(!done);}
+  if(!result){do{set_List_control(DW2_FRAME_PARITY);done=set_end_charsel();disp_unit();draw_charsel();draw_List_control(DW2_FRAME_PARITY);KPutsVifTrans();kSndWrapFlush(1);wait_vsync();if(pad_data&8)if(ResetPressed()){result=2;break;}}while(!done);}
   if(result!=2){if(result==1){result=charsel_fade_loop(1,1);if(result!=2)result=1;}else result=charsel_fade_loop(1,result);}
  }
  g_all_clear_font_moji((char*)csel_buff+CSEL_PKT_OFS+0x1ac0);wait_vsync();wait_vsync();return result;

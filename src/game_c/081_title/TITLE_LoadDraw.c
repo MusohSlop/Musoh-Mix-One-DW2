@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 /* SLES_500.58 / SLES_500.59: the loading text has 19 (French) / 17 (German) glyphs, EU 11; each glyph is 13
    quadwords of the load packet, plus one for the tag. */
@@ -15,7 +16,7 @@ extern unsigned char TitleLoadPkt[2][TITLE_LOAD_QWC * 16],gVif1Packet[2][32];
 extern void sceVif1PkRef(void*,void*,int,int,int,int);
 void TITLE_LoadDraw(void){
  if(TitleLoadDisp){
-  unsigned char *packet=TitleLoadPkt[*(int*)0x70003ffc];
+  unsigned char *packet=TitleLoadPkt[DW2_FRAME_PARITY];
   int timer=TitleLoadTimer+160,i,c[3];
   u64 *p=(u64*)(packet+176);
   for(i=0;i<TITLE_LOAD_GLYPHS;i++){
@@ -26,7 +27,7 @@ void TITLE_LoadDraw(void){
    *p=(u64)c[0]|((u64)c[1]<<8)|((u64)c[2]<<16)|0x80000000ULL|0x100000000ULL;
    timer-=2;p+=26;
   }
-  sceVif1PkRef(gVif1Packet[*(int*)0x70003ffc],packet,TITLE_LOAD_QWC,0,0,0);
+  sceVif1PkRef(gVif1Packet[DW2_FRAME_PARITY],packet,TITLE_LOAD_QWC,0,0,0);
   TitleLoadTimer++;
  }
 }

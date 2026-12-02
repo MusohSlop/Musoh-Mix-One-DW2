@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #ifndef DW2_039_SHADOW_H
 #define DW2_039_SHADOW_H
 /* shadow.c: round blob shadows drawn as a VIF1 packet referenced from the frame packet. */
@@ -34,6 +35,6 @@ extern void sceVu0MulMatrix(ShadowMatrix, ShadowMatrix, ShadowMatrix);
 extern void sceVu0RotTransPers(ShadowQuad *, ShadowMatrix, ShadowVector, int);
 extern void sceVif1PkRef(void *, void *, int, int, int, int);
 
-#define SHADOW_DBUF_ID (*(int *)0x70003ffc)
+#define SHADOW_DBUF_ID (DW2_FRAME_PARITY)
 
 #endif

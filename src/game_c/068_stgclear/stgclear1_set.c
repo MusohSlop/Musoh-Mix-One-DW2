@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 /* Europe: the stage-clear work areas (cl1buf, cl2buf, cl3buf) have a 256-byte text buffer
  * (64 in Japan and the US), so every member after it is 192 bytes further on. */
@@ -89,6 +90,6 @@ void stgclear1_set(int active) {
    g_clear_font_moji(cl1buf->font,cl1buf->text_ids[6]);
    cl1buf->text_ids[6]=g_kPutNum3(cl1buf->font,cl1buf->text,cl1_mj_xy[13],sum);
   }
-  g_set_briefing_back(cl1buf->backs[*(int*)0x70003ffc]);
+  g_set_briefing_back(cl1buf->backs[DW2_FRAME_PARITY]);
  }
 }

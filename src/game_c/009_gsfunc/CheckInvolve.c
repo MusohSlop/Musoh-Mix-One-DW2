@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "region.h"
@@ -87,7 +88,7 @@ extern int rand(void);
     if ((src) > IV_PI) (dst) = (src) - 2.0f * IV_PI; \
     else { (dst) = (src); if ((dst) <= -IV_PI) (dst) += 2.0f * IV_PI; }
 
-#define IV_FRAME (*(int *)0x70003ffc)
+#define IV_FRAME (DW2_FRAME_PARITY)
 
 static __inline__ float iv_wrap(float angle)
 {

@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* Far-scene GS packets, with native qword/dword/word DMA header views. */
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -45,7 +46,7 @@ void draw_farscene(void){
   height=-vertical;
   width=gResH;
   resv=gResV;
-  packet=gVif1Packet[*(int*)0x70003ffc];
+  packet=gVif1Packet[DW2_FRAME_PARITY];
   upper=height+screeny;
   lower=upper-th;
   clipped=lower-100.0f;
@@ -74,12 +75,12 @@ void draw_farscene(void){
    h->dword[1]=9;
   }
   if(height-th>0){
-   Gour152*g=&Fscenes[*(int*)0x70003ffc].sky;
+   Gour152*g=&Fscenes[DW2_FRAME_PARITY].sky;
    g->vertex[2].xy.y=fixed[0];
    g->vertex[3].xy.y=fixed[0];
    g->vertex[0].xy.y=fixed[2];
    g->vertex[1].xy.y=fixed[2];
-   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(7);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h0;}
+   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(7);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h0;}
    g->vertex[0].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[1].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[2].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
@@ -96,7 +97,7 @@ void draw_farscene(void){
    if(maindata.stage==6)offset=40.0f;
    texture=2;
    if(height-offset>0){
-    p=Fscenes[*(int*)0x70003ffc].bottom;
+    p=Fscenes[DW2_FRAME_PARITY].bottom;
     count=0;
     for(;count<4 && !(screenx+bottomoff>screenx+width);count++,p++){
      v[0]=bottomoff+screenx;
@@ -107,8 +108,8 @@ void draw_farscene(void){
      p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
     }
     size=count*80;
-   Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|(size/16);
-    {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
+   Fscenes[DW2_FRAME_PARITY].h3.code[3]=0x50000000|(size/16);
+    {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h3;}
    }
    {
     float sun_y;
@@ -117,8 +118,8 @@ void draw_farscene(void){
     if(sun_y+32.0f>0 &&sun_y<resv){
      float right=width-offset;
      if(horizontal<offset+64.0f||horizontal>1024.0f-right){
-      q=&Fscenes[*(int*)0x70003ffc].corner;
-      {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(6);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
+      q=&Fscenes[DW2_FRAME_PARITY].corner;
+      {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|(6);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h2;}
       q->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
       if(horizontal>1024.0f-right)v[0]=screenx+(offset+1024.0f-horizontal);
       else v[0]=screenx+(offset-horizontal);
@@ -137,7 +138,7 @@ void draw_farscene(void){
    }
   }
   if(maindata.stage!=7){
-   p=Fscenes[*(int*)0x70003ffc].top;
+   p=Fscenes[DW2_FRAME_PARITY].top;
    count=0;
    for(;count<4 && !(screenx+width<screenx+xoff);count++,p++){
     v[2]=(screenx+tile)+xoff;
@@ -151,8 +152,8 @@ void draw_farscene(void){
     p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
    }
    size=count*80;
-   Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|(size/16);
-   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
+   Fscenes[DW2_FRAME_PARITY].h1.code[3]=0x50000000|(size/16);
+   {h=sceVif1PkReserve(packet,4);h->quad=(u128){0};h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[DW2_FRAME_PARITY].h1;}
   }
  }
 }

@@ -1,3 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "frame_parity.h"
+#else
+#define DW2_FRAME_PARITY_ADDR 0x70003ffc
+#define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
+#endif
 typedef unsigned long long u64;
 typedef struct {char data[32];} VifPacket;
 typedef struct {char pad[26140];int ticks;char pad2[1088];int target,start,current;} Briefing;
@@ -22,7 +28,7 @@ int Bri_fade_loop(int out) {
    set_menu_VS(0);g_all_clear_font_moji((char*)brbuf+16064);set_menu_item_moji();set_menu_VS(1);
   }
   Bri_set();Bri_draw(1);KPutsVifTrans();kSndWrapFlush(1);
-  frame=*(int*)0x70003ffc;
+  frame=DW2_FRAME_PARITY;
   done=fade_proc(&gVif1Packet[frame],frame);
   if(out) {
    brbuf->current=brbuf->start+(brbuf->target-brbuf->start)*count/20;

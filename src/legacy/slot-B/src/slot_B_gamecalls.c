@@ -7,13 +7,7 @@ void setup_sheet(void){clearList();setup_loat_tex();}
 extern void *sceDmaGetChan(int);
 extern void sceDmaSend(void *,void *);
 extern unsigned char ParticleMpgStart[];
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* where the particle program is, for it to run without the vector unit (port/src/native_stage.c) */
-extern void dw2_native_particle_code(const void*);
-void particle_mpg_send(void){void *chan=sceDmaGetChan(1);sceDmaSend(chan,ParticleMpgStart);dw2_native_particle_code(ParticleMpgStart);}
-#else
 void particle_mpg_send(void){void *chan=sceDmaGetChan(1);sceDmaSend(chan,ParticleMpgStart);}
-#endif
 typedef unsigned long long u64;
 extern u64 SHEET_TAG[2];
 void getSheetGiftag(u64 *out){out[0]=SHEET_TAG[0]+1;out[1]=SHEET_TAG[1];}

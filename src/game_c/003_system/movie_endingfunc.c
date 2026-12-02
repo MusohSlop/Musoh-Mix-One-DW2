@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "003_system.h"
 
 typedef struct Vif1Packet { void *base; void *current; u32 rest[6]; } Vif1Packet;
@@ -14,13 +15,13 @@ void movie_endingfunc(int arg)
 {
     if (sceGsSyncPath(0, 0) < 0)
         sceGsResetPath();
-    sceVif1PkReset(&gVif1Packet[*(int *)0x70003ffc]);
-    ending_funccall(*(int *)0x70003ffc, arg);
-    sceVif1PkEnd(&gVif1Packet[*(int *)0x70003ffc], 0);
-    sceVif1PkTerminate(&gVif1Packet[*(int *)0x70003ffc]);
+    sceVif1PkReset(&gVif1Packet[DW2_FRAME_PARITY]);
+    ending_funccall(DW2_FRAME_PARITY, arg);
+    sceVif1PkEnd(&gVif1Packet[DW2_FRAME_PARITY], 0);
+    sceVif1PkTerminate(&gVif1Packet[DW2_FRAME_PARITY]);
     FlushCache(0);
-    sceDmaSend(gVU1DmaChan, gVif1Packet[*(int *)0x70003ffc].current);
+    sceDmaSend(gVU1DmaChan, gVif1Packet[DW2_FRAME_PARITY].current);
     if (sceGsSyncPath(0, 0) < 0)
         sceGsResetPath();
-    *(int *)0x70003ffc ^= 1;
+    DW2_FRAME_PARITY ^= 1;
 }

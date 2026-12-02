@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 /* Europe runs at 50 Hz: frame counts x5/6, rounded to nearest. */
 #if DW2_PAL
@@ -45,7 +46,7 @@ extern GsprmTexInfo StgTLBgTexInfo;
 extern GsprmTexInfo StgTLFontTexInfo[2];
 extern sceVif1Packet gVif1Packet[2];
 
-#define STGTL_DBUF_ID (*(int *)0x70003ffc)
+#define STGTL_DBUF_ID (DW2_FRAME_PARITY)
 
 static __inline__ void STGTL_SetXY(StgSprtPkt *spr, int *r, unsigned z, int a)
 {

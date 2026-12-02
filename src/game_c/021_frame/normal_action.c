@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* frame.c: normal_action. Rewritten from the wave-2 m2c draft on the original control flow
    (switch on the current motion through a 125-entry jump table). */
@@ -25,7 +26,7 @@ extern int fptosi(float);
 #define AT_LAST_FRAME(f) (fptosi((f)->current) >= fptosi(FRAMES(f) - (f)->speed))
 #endif
 
-#define BUF (*(int *)0x70003ffc)
+#define BUF (DW2_FRAME_PARITY)
 #define PI 3.1415927f
 #define PI2 6.2831855f
 #define FRAMES(f) ((float)(f)->motion_set->frames)

@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "068_stgclear.h"
 /* France and Germany: the save prompt is translated (the German text uses the font's } for o-umlaut)
    and in Germany sits lower. */
@@ -68,7 +69,7 @@ extern void MusouMCardKPutsEria(int, int, int, int, int, int, int, int, int);
 extern int set_save_data(void);
 extern void ClearDispUnitAll(void), free(void *), g_exit_font_moji(void *, int);
 
-#define BUF (*(int *)0x70003ffc)
+#define BUF (DW2_FRAME_PARITY)
 
 #define stgclear_draw(m) \
     switch (m) { \

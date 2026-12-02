@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 #if DW2_REGION == DW2_REGION_FR
 #define SSEL_FONT_OFS 13504   /* ssel_buff font slots (as set_stagesel) */
@@ -26,7 +27,7 @@ static inline int stage_fade(int out) {
     do {
         int frame;
         set_stagesel();draw_stagesel();KPutsVifTrans();kSndWrapFlush(1);
-        frame=*(int *)0x70003ffc;
+        frame=DW2_FRAME_PARITY;
         done=fade_proc(&gVif1Packet[frame],frame);
         wait_vsync();
         if((pad_data&8) && reset_pressed()) {result=2;break;}

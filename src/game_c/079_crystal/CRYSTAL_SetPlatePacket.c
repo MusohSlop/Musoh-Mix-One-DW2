@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "region.h"
 #include "247_libvu0.h"
@@ -59,7 +60,7 @@ void CRYSTAL_SetPlatePacket(int index)
     screen[0][2] >>= 4;
     screen[1][2] >>= 4;
     CrystalPlateZ[index] = (screen[0][2] + screen[1][2]) / 2;
-    packet = &CrystalPlatePkt[*(unsigned *)0x70003ffc][index];
+    packet = &CrystalPlatePkt[*(unsigned *)DW2_FRAME_PARITY_ADDR][index];
     sprite = &packet->sprite[0].registers;
     Coordinates(sprite, screen);
     sprite = &packet->sprite[1].registers;

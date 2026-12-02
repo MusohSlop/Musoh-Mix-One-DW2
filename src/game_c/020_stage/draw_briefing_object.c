@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 /* stage.c: draw_briefing_object */
 #include "020_stage.h"
 
@@ -18,7 +19,7 @@ extern void sceVu0CopyMatrix(StageMatrix dst, StageMatrix src);
 
 void draw_briefing_object(StageMatrix world, int index, StageMatrix light, StageMatrix color, float alpha)
 {
-    void *packet = &gVif1Packet[*(int *)0x70003ffc];
+    void *packet = &gVif1Packet[DW2_FRAME_PARITY];
     unsigned int offset = (unsigned int)index * sizeof(Briefing_objp->list[0]);
     void *selection = (unsigned char *)Briefing_objp + offset;
     StageRefList *list;

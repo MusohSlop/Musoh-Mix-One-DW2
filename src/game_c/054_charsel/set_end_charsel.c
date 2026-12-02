@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "054_charsel.h"
 #define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 typedef unsigned long long u64;
@@ -30,7 +31,7 @@ int set_end_charsel(void)
  }
  if(play_side_select){
   for(i=2;i<6;i++){
-   Cursor122 *p=&csel_buff->frames[*(int*)0x70003ffc].cursor[i-2];int value;u64 color;
+   Cursor122 *p=&csel_buff->frames[DW2_FRAME_PARITY].cursor[i-2];int value;u64 color;
    set_ps_cursor(p,i);value=(csel_buff->ticks*32)%448;if(value<224)value+=8;else value=455-value;
    color=SCE_GS_SET_RGBAQ(value,value,value,0x80,1);
    p->data[1]=p->data[3]=p->data[5]=p->data[7]=color;

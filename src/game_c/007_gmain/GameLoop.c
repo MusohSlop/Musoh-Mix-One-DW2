@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* GameLoop (0x20dfa0). Self-contained declarations; TODO move into include/007_gmain.h. */
 #include "ee_macros.h"
@@ -27,7 +28,7 @@ extern volatile int g_bSoftReset;
 extern volatile unsigned long long pad_tr;
 extern void g_ClearEventStack(void),start_scienario_set(void),set_cof2light(int),SetDraw(int),msSeOn(unsigned int,unsigned int,unsigned char,unsigned char,unsigned char),fade_start(int,int,int),IntoBriefingPlayer(void),GameBriefingProc(void),ExitBriefingPlayer(void),algo_disp_check(void),CheckDispUnit(void),calc_unit_matrix(void),set_List_control(int),set_camera_player(struct Player459*),SetVibration(int,int,int),SetLight(void),SetView(void),CheckAttack(void),set_effects(void),MoveArrow(void),action(struct Player459*),MoveItem(void),move_comalgo(void),horse_action(void),MobjListCont(void),SetWeaponLocus(void),MKNJ_MoveName(void),EINF_MoveBan(void),IMES_MoveInfo(void),set_minimap(void),set_mainsprt(void),set_situation_disp(void),every_stage_anim_renew(void),dismount_horse(void*),g_WinCamSetBaseDynamic(int,const float*,float*,float*),SetViewBaseMATRIX(const float*,float),SetPlayerMotion(int),ClipDispUnit(void),g_EventSetFadeFlag(int),g_EventSetEndFlag(int),g_EventSaveFadeType(int),GetViewPos(Quad*),draw_stage(Quad*),draw_farscene(void),DrawItem(void),disp_shadows(void),disp_unit(void),DrawArrow(void),draw_stage_transparent(void),fade_set_alpha_fixed(struct Packet459*,int,int),draw_List_control(int),draw_minimap(void),DMES_MoveDrawFont(void),MKNJ_DrawName(void),EINF_DrawBan(void),IMES_DrawInfo(void),draw_mainsprt(void),KPutsVifTrans(void),fade_set_alpha(struct Packet459*,int),SMES_DrawMess(void),g_EventSetCinemaScope(struct Packet459*,int),msSePointEnv(void),kSndWrapFlush(int),SetClearColor(int,int,int);
 extern int fade_set_time(void),kSndWrapBGMstatus(void),SMES_MoveMess(int),g_EventGetFadeFlag(void),g_EventGetEndFlag(void),g_EventGetCancelFlag(void);
-static __inline__ int Frame(void){return *(int*)0x70003ffc;}
+static __inline__ int Frame(void){return DW2_FRAME_PARITY;}
 static __inline__ void Toggle(unsigned int f){if(gGameMode&f)gGameModeClear|=f;else gGameModeSet|=f;}
 int GameLoop(void)
 {
@@ -94,7 +95,7 @@ int GameLoop(void)
   }
   GetViewPos((Quad*)view);draw_stage((Quad*)view);draw_farscene();if(!(gGameMode&2))DrawItem();disp_shadows();disp_unit();DrawArrow();draw_stage_transparent();
   if(gGameMode&0x1400){int f=Frame();fade_set_alpha_fixed(&gVif1Packet[f],f,48);}
-  {int *fp=(int*)0x70003ffc;
+  {int *fp=(int*)DW2_FRAME_PARITY_ADDR;
   /* NO HUD (0x2c3234: the cheat points the morale gauge's packet into the player gauge's, and the pictures of
      the battle screen are lost with it): the map and the gauges, counts and clock are not drawn */
   draw_List_control(*fp);if(!MOD_ON(NO_HUD))draw_minimap();DMES_MoveDrawFont();

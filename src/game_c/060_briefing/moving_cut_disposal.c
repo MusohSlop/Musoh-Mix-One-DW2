@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_US
 /* US-only: clears the three event frame rects and collapses their jr gouraud blocks. Types copied from Bri_set.c. */
@@ -133,7 +134,7 @@ extern volatile int gScreenX, gScreenY, gResV_div;
 extern int get_locus_id(BriGroup *group);
 extern int g_get_blink(int frame, int period);
 
-#define SPR_FRAME (*(int *)0x70003ffc)
+#define SPR_FRAME (DW2_FRAME_PARITY)
 #define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
     ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | ((u64)(q) << 32))
 #define RGBAQ(r, g, b, a) SCE_GS_SET_RGBAQ(r, g, b, a, 1)

@@ -1,3 +1,4 @@
+#include "frame_parity.h"
 #include "ee_macros.h"
 #include "009_gsfunc.h"
 
@@ -34,7 +35,7 @@ typedef struct SwingObject {
 
 extern CharaParam gCharaParam[39];
 
-#define FRAME_PARITY (*(int *)0x70003ffc)
+#define FRAME_PARITY (DW2_FRAME_PARITY)
 
 void swing_object(SwingObject *obj)
 {
