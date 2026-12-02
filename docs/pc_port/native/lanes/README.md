@@ -12,6 +12,8 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-memory | `native-memory`, `..\worktrees\native-memory` | [native-memory.md](native-memory.md): Step 9 preparation (PS2 addresses, 64-bit) |
 | native-effects | `native-effects`, `..\worktrees\native-effects` | [native-effects.md](native-effects.md): Step 5 preparation (screen effects, palettes; notes only) |
 | native-stage | `native-stage`, `..worktrees
+| native-vu1 | `native-vu1`, `..worktrees
+ative-vu1` | [native-vu1.md](native-vu1.md): Step 6 for the arrows, particles and engines, then the frame parity word; owns native_stage.c and native_model.c for its run |
 ative-stage` | [native-stage.md](native-stage.md): Step 6 for the stage and the models (natives on named state, builders without VIF codes); owns native_stage.c and native_model.c for its run |
 
 ## Rules every lane keeps

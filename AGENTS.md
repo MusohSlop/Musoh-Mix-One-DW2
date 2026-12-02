@@ -59,3 +59,6 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   model game units of its brief belong to that lane, not to main; main keeps the other files listed above.
 - 2026-12-02: lane native-stage has handed back (merged at 7d6f3111); `port/src/native_stage.c`, `native_model.c` and
   those game units are main's again.
+- 2026-12-02: for the run of lane native-vu1, `port/src/native_stage.c`, `port/src/native_model.c`,
+  `port/include/dw2_native.h` and the game units of its brief belong to that lane; main keeps gs.c, gs_gpu.h, render.c,
+  render_pk.c, dmac.c, vu.c and dw2_render.h (Step 5).
