@@ -126,8 +126,9 @@ Next three items for main:
    native-stage (named state, builders handing data). Then the frame's command list (the render thread playing a
    frame's recorded commands where `sceDmaSend` started the chain) and the deletion of DMA, VIF and VU1.
 2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md): all ~140 readers and the two natives at once.
-3. Step 5 in main's files (see the decision below): textures from the uploads (a store keyed by upload) and the
-   renderer interface additions effects/README.md lists.
+3. Step 5, game side (see the decision below): the texture loaders decode at load and draws name textures by
+   handle; a lane for the game units (texture_upload.md), main for the renderer's side (`r_texture_create`, handles
+   in the material, the interface additions effects/README.md lists).
 
 * **Found, 2026-12-01: the crashes with "more than 4096 textures".** Two causes. (1) Japanese text: `PutKanji` keeps
   `sceGsExecLoadImage`'s set-up on its stack, and the 2D path read it by reference when the stream played it (the
@@ -159,6 +160,17 @@ Next three items for main:
   at block 0x11c0; read as 0) but for three: one with a local copy (the crystals' area, Free Mode) and two with a
   target's picture (the opening). So a store of the uploads, never-written texels 0, covers all palettes and all
   but those three decodes, which are the frame-buffer effects.
+  **Tried 2026-12-02, and why the store is not the way:** `port/src/texstore.c` (`DW2_TEXSTORE=check`) kept the uploads
+  as surfaces (base, width, format; reads placed by page and block, past the width wrapped as the GS does,
+  overlaps by write order) and compared every decoded texel and palette entry with the GS model. Textures came close
+  (Free Mode: 15,000 of 18.8 million texels differ), but palettes are read in another format or width than they
+  were uploaded with (a palette uploaded in 32-bit pieces and read as 16-bit entries, at a block inside another
+  upload), and answering such reads means translating through the GS's byte addresses: the GS memory model again
+  under another name. **Decided (agent): the GS memory model goes with Step 5's game side instead**: the texture
+  loaders (`005_texture`, the opening's `CTexture`) decode each texture and palette at load (`r_texture_create`), and
+  the game's draws name a texture by handle instead of by GS address (docs/pc_port/native/layouts/texture_upload.md
+  lists the users: the model and stage TEX0s, the HUD's `(gulClutData[80 + n] >> 6) << 37`, the font, the effects).
+  The check tool stays (off unless set) for that work: its texel comparison holds a new decoder to the model's.
 * **Decided (agent), 2026-12-01: the shape of Step 6.** The frame becomes a list of renderer commands recorded on
   the game thread in the order the packet would have had (the 2D recorder of Step 4 generalised), and a render
   thread plays a frame's list where `main_callback`'s `sceDmaSend` started the chain. That keeps today's timing
