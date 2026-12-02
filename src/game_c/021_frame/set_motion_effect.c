@@ -23,8 +23,18 @@ extern int SetArrow2(struct Vector *position, struct Vector *angles,
                      struct ArrowOwner *owner, int mode);
 extern void effect_hajiki(float *pos, float *dir);
 extern void effect_hajiki_light(float *pos, float *dir);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void effect_smoke(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+#define effect_smoke(p, a, b, s, c, d) (effect_smoke)(p, a, b, c, d, s)   /* (the definition takes the scale last) */
+#else
 extern void effect_smoke(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void effect_sibuki(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+#define effect_sibuki(p, a, b, s, c, d) (effect_sibuki)(p, a, b, c, d, s)   /* (the definition takes the scale last) */
+#else
 extern void effect_sibuki(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
+#endif
 #if DW2_PAL
 /* fptosi is a pure conversion: Europe keeps f->motion in saved registers across the frame tests */
 extern int fptosi(float) __attribute__((const));

@@ -1,6 +1,11 @@
 struct Rob31 {unsigned char pad[0x94];unsigned char *model;};
 extern struct Rob31 *EvrobLiveID[50];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void SetMotionFace(void*,int,int,int);   /* as defined */
+#define SetMotionFace(m,a,b,c) (SetMotionFace)(m,(unsigned char)(a),(unsigned char)(b),c)   /* the caller passes bytes */
+#else
 extern void SetMotionFace(void*,unsigned char,unsigned char,int);
+#endif
 void set_face_anim(unsigned char id,unsigned char a,unsigned char b){struct Rob31 *p=EvrobLiveID[id];if(p&&p->model)SetMotionFace(p->model+0x2140,a,b,10);}
 struct Font31 {int handles[50];int active[50];};
 extern void KPutsPlconClear(int),KPutsSeatClear(void),KPutsClear(void),KPutsStandard(void),FlushCache(int),KPutsPlAlphaSet(int,int,int);

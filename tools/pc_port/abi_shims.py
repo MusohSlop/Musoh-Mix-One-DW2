@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PC port: argument shims between callers and callees whose prototypes disagree (used by pc_link.py).
+"""PC port: do the calls' declarations agree with the definitions on i386? (used by pc_link.py, stage 2b)
 
 On the EE every integer and pointer argument is one 64-bit register and 32-bit values are held sign-extended,
 so a caller that declares `f(void*, int, int)` for a definition `f(void*, short, u64)` passes the right values:
@@ -9,27 +9,28 @@ callee reading an int where the caller stored a short sees garbage upper bits. S
 
 The compile keeps DWARF (-g). For every object this module reads the external definitions and the declarations
 that call sites name (DW_TAG_call_site's DW_AT_call_origin), reduces each signature to its i386 meaning, and
-compares a caller's declaration with the callee's definition (names after pc_link's renaming). Where they
-disagree, a generated C shim with the caller's prototype converts the arguments as the EE would have and calls
-the definition; the caller object's reference is redirected to the shim. Game sources are not changed.
+compares a caller's declaration with the callee's definition (names after pc_link's renaming). pc_link writes
+every disagreement to abi_report.json and stops: the declaration is corrected in the source under the PC guard
+(native plan, Step 10.3; until 2026-12-01 a generated shim with the caller's prototype converted the arguments).
 
-Needs a shim (`kinds` in the report):
+Disagreements (`kind` in the report):
   reorder   int and float arguments interleave differently: on the EE integers fill $4.. and floats $f12.. each
-            in order, so `f(int, float)` and `f(float, int)` are the same call there (the shim maps them so)
+            in order, so `f(int, float)` and `f(float, int)` are the same call there
   words     an argument takes a different number of stack words (64-bit against 32-bit, float against double)
-  widen     the callee's integer argument is wider than the caller's (the EE would have extended it)
-  missing   the callee reads more arguments of a register file than the caller passes (the shim passes 0)
+  widen     the callee's integer argument is wider than the caller's (the EE caller had narrowed it)
+  missing   the callee reads more arguments of a register file than the caller passes
   ret       the callee's return is narrower than what the caller reads, or float against integer
-  struct    a by-value struct argument against another type or size (listed for review, not shimmed)
-Unprototyped calls (`f()` in C) cannot be shimmed by signature; those whose definition takes a 64-bit, float or
-struct argument are listed as `unprototyped` for review.
+  struct    a by-value struct argument against another type or size
+Unprototyped calls (`f()` in C) whose definition takes a 64-bit, float or struct argument are listed as
+`unprototyped`. C++ declarations are always prototyped, and a C++ class with a copy constructor or a destructor
+is passed by value as a pointer to a copy.
 
 An unprototyped call that passes fewer arguments than the definition takes is refused (pc_link.py stops): on the
 EE it works when the registers happen to hold the values, and matched code does that on purpose (BowAiming ends
 in `BowLockOn()` with the player still in $a0); on the PC the callee reads stack words nobody wrote. The source
 gives such a call its arguments under a PC guard. `short_calls` finds them from the unit's source text.
 """
-import hashlib, os, re, subprocess
+import re, subprocess
 
 TAG = re.compile(r'^ <(\d+)><([0-9a-f]+)>: Abbrev Number: (\d+)(?: \((\w+)\))?')
 ATTR = re.compile(r'^    <[0-9a-f]+>\s+(DW_AT_\w+)\s*: (.*)$')
@@ -88,6 +89,34 @@ def attr(dies, off, name, follow=('DW_AT_specification', 'DW_AT_abstract_origin'
     return None
 
 
+def by_reference(dies, off):
+    """A C++ class with a copy constructor or a destructor of its own is passed "by value" as a pointer to a copy on
+    i386 (the Itanium ABI), whatever its size; DWARF still gives the class with its size. True when the class's die,
+    or the die of its full definition in the same object when this one only declares it, has such a member."""
+    name = sval(dies[off]['attrs'].get('DW_AT_name'))
+    cands = [off]
+    if 'DW_AT_declaration' in dies[off]['attrs'] and name:
+        cands += [o for o, d in dies.items()
+                  if d['tag'] == dies[off]['tag'] and sval(d['attrs'].get('DW_AT_name')) == name
+                  and 'DW_AT_declaration' not in d['attrs']]
+    for c in cands:
+        cname = sval(dies[c]['attrs'].get('DW_AT_name', ''))
+        for k in dies[c]['children']:
+            m = dies[k]
+            if m['tag'] != 'DW_TAG_subprogram':
+                continue
+            mname = sval(m['attrs'].get('DW_AT_name', ''))
+            if mname.startswith('~'):
+                return True
+            if mname == cname and cname:
+                params = [p for p in m['children'] if dies[p]['tag'] == 'DW_TAG_formal_parameter'
+                          and 'DW_AT_artificial' not in dies[p]['attrs']]
+                if len(params) == 1 and dies.get(ref(dies[params[0]]['attrs'].get('DW_AT_type')), {}).get('tag') in \
+                        ('DW_TAG_reference_type', 'DW_TAG_rvalue_reference_type'):
+                    return True
+    return False
+
+
 def tclass(dies, off, depth=0):
     """The i386 meaning of a type: 'v', 'i<size><s|u>', 'p', 'f<size>', 's<size>'."""
     if off is None:
@@ -111,6 +140,8 @@ def tclass(dies, off, depth=0):
     if t == 'DW_TAG_enumeration_type':
         return 'i%ds' % (size or 4)
     if t in ('DW_TAG_structure_type', 'DW_TAG_union_type', 'DW_TAG_class_type'):
+        if by_reference(dies, off):
+            return 'p'
         if size is None:
             spec = attr(dies, off, 'DW_AT_byte_size', follow=('DW_AT_specification', 'DW_AT_signature'))
             size = int(spec.split()[0], 0) if spec else 0
@@ -150,6 +181,10 @@ def name_of(dies, off):
 def object_sigs(obj):
     """({name: sig} of external definitions, {name: sig} of called declarations) for one object."""
     dies = parse(obj)
+    # C++ declares every function with its parameters, but its DWARF has no DW_AT_prototyped: a C++ object's
+    # signatures are prototyped (else its calls would be listed as unprototyped and never compared)
+    cxx = any(d['tag'] == 'DW_TAG_compile_unit' and
+              any(k in d['attrs'].get('DW_AT_language', '') for k in ('C++', 'C_plus_plus')) for d in dies.values())
     defs, calls = {}, {}
     for off, d in dies.items():
         if d['tag'] == 'DW_TAG_subprogram' and 'DW_AT_declaration' not in d['attrs'] and \
@@ -158,12 +193,16 @@ def object_sigs(obj):
             n = name_of(dies, off)
             if n:
                 defs[n] = signature(dies, off)
+                if cxx:
+                    defs[n] = defs[n][:3] + (True,)
         elif d['tag'] in ('DW_TAG_call_site', 'DW_TAG_GNU_call_site'):
             o = ref(d['attrs'].get('DW_AT_call_origin') or d['attrs'].get('DW_AT_abstract_origin'))
             if o in dies and 'DW_AT_declaration' in dies[o]['attrs']:
                 n = name_of(dies, o)
                 if n and n not in calls:
                     calls[n] = signature(dies, o)
+                    if cxx:
+                        calls[n] = calls[n][:3] + (True,)
     return defs, calls
 
 
@@ -261,107 +300,6 @@ def ctype(c):
     w, s = int(c[1:-1]), c[-1]
     base = {1: 'char', 2: 'short', 4: 'int', 8: 'long long'}.get(w, 'int')
     return ('unsigned ' if s == 'u' else 'signed ' if w == 1 else '') + base
-
-
-def convert(expr, src, dst):
-    """C expression converting a value of class src to class dst, as the EE's registers would."""
-    if src == dst:
-        return expr
-    if dst[0] == 's' or src[0] == 's':
-        return expr if src == dst else '(%s){0}' % ctype(dst)
-    if dst == 'p':
-        return '(void *)(int)%s' % expr if src[0] == 'i' else '(void *)(int)(%s)' % expr
-    if src == 'p':
-        return '(%s)(int)%s' % (ctype(dst), expr)
-    if dst[0] == 'i' and width(dst) == 8 and src[0] == 'i' and width(src) == 4:
-        return '(%s)(int)%s' % (ctype(dst), expr)      # 32-bit values are held sign-extended in EE registers
-    return '(%s)%s' % (ctype(dst), expr)
-
-
-def zero(c):
-    return '(%s){0}' % ctype(c) if c[0] == 's' else '(%s)0' % ctype(c)
-
-
-def shim_name(target, csig, forward=None):
-    key = (target, csig, sorted(forward.items())) if forward else (target, csig)
-    h = hashlib.sha1(repr(key).encode()).hexdigest()[:8]
-    return 'dw2_abi_%s_%s' % (re.sub(r'[^A-Za-z0-9_]', '_', target)[:60], h)
-
-
-def forward_map(dsig, csig, osig):
-    """{callee parameter index: stack word of the calling function's own arguments} for the parameters a call
-    does not pass but the calling function received in the same EE register.
-
-    On the EE a function can hand its incoming $a0.. or $f12.. to a callee without naming them: nothing touched
-    the registers in between. Matched units do this (`void ChargeOfView_Target(void)` calls
-    `ChaseOfView(-220, 500, 700, 12)`, whose first two parameters are the pointers set_camera_player passed to
-    ChargeOfView_Target). osig is the calling function as other units declare it, with the parameters its
-    definition leaves out; on i386 those callers pushed them, and the shim reads them from the calling function's
-    frame (game units are compiled with frame pointers and without sibling calls for this)."""
-    if not osig:
-        return {}
-    out = {}
-    ds, os_ = ee_slots(dsig[1]), ee_slots(osig[1])
-    for di, ci in arg_map(dsig, csig):
-        if ci is not None:
-            continue
-        k = ee_class(dsig[1][di])
-        n = ds[k].index(di)
-        if n >= len(os_[k]):
-            continue
-        oi = os_[k][n]
-        if words(osig[1][oi]) != 1 or words(dsig[1][di]) != 1:
-            continue
-        out[di] = sum(words(p) for p in osig[1][:oi])
-    return out
-
-
-def calling_functions(obj, symbol):
-    """Names of the functions in object file obj whose code calls symbol."""
-    r = subprocess.run(['objdump', '-dr', '--no-show-raw-insn', obj], capture_output=True, text=True,
-                       env=dict(os.environ, LC_ALL='C'))
-    found, cur = [], None
-    for line in r.stdout.splitlines():
-        m = re.match(r'^[0-9a-f]+ <(.+)>:$', line)
-        if m:
-            cur = m.group(1)
-            continue
-        m = re.search(r'R_386_(?:PC32|PLT32)\s+(\S+)', line)
-        if m and m.group(1) == symbol and cur and cur not in found:
-            found.append(cur)
-    return found
-
-
-def shim_code(target, dsig, csig, shim, forward=None):
-    dret, dpar, dvar, _ = dsig
-    cret, cpar, cvar, _ = csig
-    k = shim[len('dw2_abi_'):]
-    proto = ', '.join(ctype(p) for p in dpar) or 'void'
-    if dvar:
-        proto = (proto + ', ...') if dpar else '...'
-    lines = ['%s dw2_t_%s(%s) __asm__("%s");' % (ctype(dret), k, proto, target)]
-    params = ', '.join('%s a%d' % (ctype(p), i) for i, p in enumerate(cpar)) or 'void'
-    args = []
-    for di, ci in arg_map(dsig, csig):
-        if ci is not None:
-            args.append(convert('a%d' % ci, cpar[ci], dpar[di]))
-        elif forward and di in forward:               # the calling function's own argument (forward_map)
-            word = '((unsigned int *)__builtin_frame_address(1))[%d]' % (2 + forward[di])
-            args.append('(*(float *)&%s)' % word if dpar[di] == 'f4' else '(%s)%s' % (ctype(dpar[di]), word))
-        else:
-            args.append(zero(dpar[di]))
-    if dvar:
-        args += ['a%d' % i for i in range(len(dpar), len(cpar))]
-    call = 'dw2_t_%s(%s)' % (k, ', '.join(args))
-    lines.append('%s %s(%s) __asm__("%s");' % (ctype(cret), 'dw2_s_' + k, params, shim))
-    if cret == 'v':
-        body = '%s;' % call
-    elif dret == 'v' or ee_class(cret) != ee_class(dret) or (cret[0] == 's') != (dret[0] == 's'):
-        body = '%s; return %s;' % (call, zero(cret))    # the EE caller read a register the callee never set
-    else:
-        body = 'return %s;' % convert(call, dret, cret)
-    lines.append('%s %s(%s) { %s }' % (ctype(cret), 'dw2_s_' + k, params, body))
-    return lines
 
 
 def cu_source(obj):

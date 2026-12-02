@@ -88,11 +88,46 @@ def kind(msg):
     return 'other'
 
 
+# set_sheet_obj called as the PS2 definition takes it: (texture, alpha) moved before (width, height). A declaration
+# with the name in parentheses is not expanded by the macro.
+SSO_MACRO = '#define set_sheet_obj(s,p,w,h,t,a) (set_sheet_obj)(s,p,t,a,w,h)'
+# the same for a unit whose types header declares it: the header's declaration is put under another name
+SSO_HEADER = ('#define set_sheet_obj dw2_set_sheet_obj_ps2\n#include "%s"\n#undef set_sheet_obj\n'
+              'extern void (set_sheet_obj)(SplashSheet*,EffectVector*,EffectTexture,unsigned short,float,float);\n'
+              + SSO_MACRO)
+
 # The Modifications (include/mods.h) at places in units whose source is not in the repository: the PC compile's
 # copy of the unit gets them, the unit itself stays as it is.
 PC_SDK_PATCH = {
     # AGGRESSIVE AI, battle_algo_unit_archer (0x237da0)
     'battle_archer_direct.c': [('(u->active&&u->type==6)', '(u->active&&MOD_AI_TYPE(u->type)==6)')],
+    # native plan 10.3: a declaration that disagrees with the definition (abi_report.json), said as defined, the
+    # call's arguments as the EE passed them (it kept integers and floats apart)
+    'E434_fragmentradius.c': [('extern void effect_smoke(FragmentVector*,float,int,int,int,int);',
+                               'extern void effect_smoke(FragmentVector*,unsigned short,unsigned short,unsigned short,'
+                               'unsigned short,float);\n#define effect_smoke(p,s,a,b,c,d) (effect_smoke)(p,a,b,c,d,s)')],
+    # set_sheet_obj takes the texture and alpha before the floats on the PC (src/game_c/029_effect/set_sheet_obj.c),
+    # as most of its callers declare it; these declare the order of its PS2 definition
+    **{name: [(old, new if new.startswith('#define set_sheet_obj dw2') else SSO_MACRO + '\n' + new)]
+       for name, old, new in (
+        ('charge_splitparams.c', 'extern void set_sheet_obj(struct Sheet*,const Vector*,float,float,u64,unsigned short);',
+         'extern void (set_sheet_obj)(struct Sheet*,const Vector*,u64,unsigned short,float,float);'),
+        ('charge_part_splitparams.c',
+         'extern void set_sheet_obj(struct Sheet*,const Vector*,float,float,u64,unsigned short);',
+         'extern void (set_sheet_obj)(struct Sheet*,const Vector*,u64,unsigned short,float,float);'),
+        ('E412_splitparams.c', 'extern void set_sheet_obj(Sheet*,Vector*,float,float,u64,u16),',
+         'extern void (set_sheet_obj)(Sheet*,Vector*,u64,u16,float,float),'),
+        ('csel_poli_index.c', 'extern void set_sheet_obj(Sheet*,const Vec*,float,float,U64,unsigned short);',
+         'extern void (set_sheet_obj)(Sheet*,const Vec*,U64,unsigned short,float,float);'),
+        ('fireship_splitparams.c', 'extern void set_sheet_obj(Effect*,Vector*,float,float,U64,int),',
+         'extern void (set_sheet_obj)(Effect*,Vector*,U64,int,float,float),'),
+        ('E444_windpointers.c', 'extern void sceVu0ScaleVector(WindVector*,const WindVector*,float),'
+         'set_sheet_obj(WindSheet*,WindVector*,float,float,WindTexture,unsigned short),',
+         'extern void sceVu0ScaleVector(WindVector*,const WindVector*,float),'
+         '(set_sheet_obj)(WindSheet*,WindVector*,WindTexture,unsigned short,float,float),'),
+        ('E423_splashinit.c', '#include "E423_types.h"', SSO_HEADER % 'E423_types.h'),
+        ('E432_fallslife.c', '#include "E432_types.h"', SSO_HEADER % 'E432_types.h'),
+    )},
 }
 
 

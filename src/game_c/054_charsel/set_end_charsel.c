@@ -10,7 +10,12 @@ extern Select122 *csel_buff;
 extern int menuLoadVoice,play_side_select;
 extern unsigned char g_csel_char_table[28][2];
 extern void msVoiceOn(int,int,int,int,int);extern int msGetChStat(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_motion(float,int,Motion122*),set_next_motion(int,Motion122*,float),run_frame0(Motion122*),set_ps_cursor(Cursor122*,int),calc_unit_matrix(void),SetView(void),SetLight(void);
+#define set_next_motion(f, m, w) (set_next_motion)(m, w, f)   /* the definition takes the float last */
+#else
 extern void set_motion(float,int,Motion122*),set_next_motion(float,int,Motion122*),run_frame0(Motion122*),set_ps_cursor(Cursor122*,int),calc_unit_matrix(void),SetView(void),SetLight(void);
+#endif
 int set_end_charsel(void)
 {
  int stopped=0,i;Model122 *model=&csel_buff->models[csel_buff->selected];Motion122 *motion=&model->motion;

@@ -9,7 +9,11 @@ extern struct {
     int position_count;
     unsigned char rest[0x11c];
 } situation_data;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+int set_situation_data(int id,int attribute,int value,float x,float z)   /* PC: in the order its callers pass them (the EE kept ints and floats apart) */
+#else
 int set_situation_data(float x,float z,int id,int attribute,int value)
+#endif
 {
     int index;
     if (situation_data.count >= 32) return 0;

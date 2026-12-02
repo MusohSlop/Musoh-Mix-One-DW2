@@ -76,7 +76,12 @@ extern int fptosi(float), rand(void);
 extern void change_attack_target(DmgUnit *, DmgUnit *), set_player_target(DmgUnit *);
 extern void IncreaseSpecialPower(DmgUnit *, int), ChangeHP(DmgUnit *, int);
 extern void SetViewOfKO_Spot(float *, float *), kill_unit(DmgUnit *, DmgUnit *, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void dismount_horse(DmgUnit *), set_motion(float, int, DmgMotion *), set_next_motion(int, DmgMotion *, float);
+#define set_motion(m, v, f) (set_motion)(f, m, v)   /* PC: the definition takes the float first */
+#else
 extern void dismount_horse(DmgUnit *), set_motion(int, DmgMotion *, float), set_next_motion(int, DmgMotion *, float);
+#endif
 extern void set_damage_effects(DmgUnit *, DmgUnit *, DmgAttack *, int, int);
 
 static __inline__ void calc_damage(DmgUnit *u, DmgUnit *v, DmgAttack *atk, int bit, int *damage, float *rate)

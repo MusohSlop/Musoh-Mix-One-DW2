@@ -25,7 +25,12 @@ typedef struct {
 extern sceVif1Packet gVif1Packet[2];
 typedef struct { CselBuff state; int fog_phase[3]; } CharSelectWork;
 extern CselBuff *csel_buff;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void kiri_move(SpritePacket *, int *, int, int);   /* as defined */
+#define kiri_move(s, f, t, d) (kiri_move)(s, (int *)(int)(f), t, d)
+#else
 extern void kiri_move(SpritePacket *, long, int, int); /* FAKEMATCH: fog pointer passed as a long, see draw_charsel */
+#endif
 extern void g_SelLR_move(SelGour *, int, int, int);
 extern void g_draw_mode_moji_vifgt(void *, FontPacket *);
 #define ACTIVE_FRAME (*(int *)0x70003ffc)

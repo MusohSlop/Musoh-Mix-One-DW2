@@ -11,7 +11,12 @@ extern unsigned char _byStgEfctSEID,_byStgEfctWindMode,_byStgEfctFireMode;
 extern struct ThunderPacket632 _sThunderAlpha;
 extern struct {char prefix[0x204];int active,timer;} _sThunderInfo;
 extern u64 aREGSET_TAG[2],SNOW_TEX;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void GetViewPos(Vector632*),UnlinkList(struct Sheet632*),set_sheet_obj(struct Sheet632*,const Vector632*,u64,unsigned short,float,float),get_fog_param(float*,float*),SetAllStgEfctObj(struct Sheet632*),DrawAllStgEfctObj(struct Sheet632*,int);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void GetViewPos(Vector632*),UnlinkList(struct Sheet632*),set_sheet_obj(struct Sheet632*,const Vector632*,float,float,u64,unsigned short),get_fog_param(float*,float*),SetAllStgEfctObj(struct Sheet632*),DrawAllStgEfctObj(struct Sheet632*,int);
+#endif
 extern struct Sheet632*getList(int);
 void g_InitStageEffectWeather(void){
  Vector632 view,position;

@@ -2,7 +2,12 @@ extern struct {char pad[0x3e91];unsigned char scenario;} maindata;
 extern unsigned char far_col[8][4],sky_col[8][4];
 extern int Fog_color[4],Sky_color[4],Sky_bright[4];
 extern float Light_cof[4][4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void sceVu0ITOF0Vector(float*,int*),sceVu0FTOI0Vector(int*,float*),sceVu0MulVector(float*,float*,float*),sceVu0ClampVector(float*,float*,float,float),SetClearColor(int,int,int);
+#define SetClearColor(r,g,b) (SetClearColor)((unsigned char)(r),(unsigned char)(g),(unsigned char)(b))   /* PC: as defined; the caller passes bytes */
+#else
 extern void sceVu0ITOF0Vector(float*,int*),sceVu0FTOI0Vector(int*,float*),sceVu0MulVector(float*,float*,float*),sceVu0ClampVector(float*,float*,float,float),SetClearColor(unsigned char,unsigned char,unsigned char);
+#endif
 void set_cof2light_fscn(void)
 {
  int color[4] __attribute__((aligned(16)));

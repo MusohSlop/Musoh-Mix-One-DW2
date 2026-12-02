@@ -22,7 +22,12 @@ typedef struct Sheet {
 extern u64 FIRE1_TEX;
 extern int rand(void);
 extern Sheet *getList(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_sheet_obj(Sheet *, const Vector *, u64, unsigned short, float, float);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void set_sheet_obj(Sheet *, const Vector *, float, float, u64, unsigned short);
+#endif
 extern void _ControlSheetFirePillar(Sheet *);
 static inline void SetVertexColor(Vertex *vertex,unsigned int rgba){vertex->rgba=rgba;vertex->q=1.0f;}
 static inline void SetStripColor(Sheet *sheet,int k,unsigned int rgba){

@@ -21,9 +21,19 @@ typedef struct MotionPlayer {
     int *data;                  /* 0x30 */
 } MotionPlayer;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_interpolate_motion(int *motion, RunMotionModel *model, int first, int last, float rate);
+#define set_interpolate_motion(m, md, f, l, flag, r) (set_interpolate_motion)(m, md, f, l, r)   /* (the definition takes no flag) */
+#else
 extern void set_interpolate_motion(int *motion, RunMotionModel *model, int first, int last, int flag, float rate);
+#endif
 /* The float precedes integer setup at this call site; the EE uses separate argument banks. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void run_frame_motion(int *motion, RunMotionModel *model, unsigned int first, unsigned int last, float frame);
+#define run_frame_motion(fr, m, md, f, l, flag) (run_frame_motion)(m, md, f, l, fr)   /* (as the definition: no flag) */
+#else
 extern void run_frame_motion(float frame, int *motion, RunMotionModel *model, int first, int last, int flag);
+#endif
 extern void RunFaceMotion(RunMotionModel *model);
 
 void run_motion(MotionPlayer *player, RunMotionModel *model)

@@ -6,7 +6,12 @@ typedef unsigned long long u64;
 extern u64 (*gulClutData)[4];
 extern int g_strlen2(const char *);
 extern void FlushCache(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int OMakeMsgVifgt2(int, void *, unsigned int,unsigned int,int,int,int);   /* as defined */
+#define OMakeMsgVifgt2(c, p, w, h, f, x, y) (OMakeMsgVifgt2)((unsigned char)(c), p, w, h, f, x, y)   /* the callers pass a byte */
+#else
 extern void OMakeMsgVifgt2(unsigned char, void *, int, int, int, int, int);
+#endif
 
 void g_make_moji_vifgt2(u64 *packet, int font, int x, int y, int w, int h, const char *text, int count, u64 palette)
 {

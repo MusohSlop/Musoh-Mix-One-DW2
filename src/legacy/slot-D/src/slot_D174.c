@@ -6,7 +6,12 @@ struct Cell173{unsigned char pad0[8];signed char count[2];unsigned char tail[6];
 extern struct Main173 maindata;
 extern struct Cell173 map_info[256];
 extern short dir_to_block[9][2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int check_wall_and_breakable(unsigned char*,unsigned char*,int,unsigned char,unsigned char);   /* as defined */
+#define check_wall_and_breakable(a,b,c,d,e) (check_wall_and_breakable)(a,b,(unsigned char)(c),d,e)   /* the caller passes a byte */
+#else
 extern int check_wall_and_breakable(unsigned char*,unsigned char*,unsigned char,unsigned char,int);
+#endif
 int check_around_field(struct Unit173*p,int group){
  int i,result=0,mode=1;unsigned char point[2];
  if(p->flags&1)mode=2;

@@ -9,7 +9,12 @@ typedef struct Sheet {char prefix[64];Strip strip[2];char gap[80];float rotation
 extern Sheet *getList(int);
 extern int rand(void);
 extern u64 SMOKE1_TEX;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_sheet_obj(Sheet*,const Vector*,u64,unsigned short,float,float);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void set_sheet_obj(Sheet*,const Vector*,float,float,u64,unsigned short);
+#endif
 extern void _ControlEffectSyokuFireSmoke(Sheet*);
 static inline void Color(Vertex* v,unsigned color){v->q=1.0f;v->color=color;}
 static inline void ColorPair(Sheet* sheet,int n,unsigned color){Vertex* v=&sheet->strip[0].vertices[n];Color(v,color);v=&sheet->strip[1].vertices[n];Color(v,color);}

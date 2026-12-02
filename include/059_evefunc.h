@@ -222,7 +222,12 @@ short *g_EventSetElse(short *cmd);
 void g_EventSetEndIf(short *cmd);
 void g_EventShowShip(int type, int show, int create);
 void g_EventMoveShip(int id, float speed);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void SetMobjEventFlag(int flag);   /* as defined */
+#define SetMobjEventFlag(f) (SetMobjEventFlag)((unsigned char)(f))   /* the callers pass a byte */
+#else
 void SetMobjEventFlag(unsigned char flag);
+#endif
 void g_EventShowObject(int a, int b, int c);
 void _SetCancelEventSpecial(short *cmd);
 void msSeOff(int id);

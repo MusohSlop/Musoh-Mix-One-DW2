@@ -1,7 +1,13 @@
 #include "ee_macros.h"
 #include "029_effect.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#undef set_sheet_obj
+/* PC: the texture and alpha before the floats, as most callers pass them (the EE kept ints and floats apart) */
+void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height)
+#else
 void set_sheet_obj(Sheet *sheet, const Vector *position, float width, float height, u64 texture, u16 alpha)
+#endif
 {
     unsigned int i;
     float half_width, half_height;

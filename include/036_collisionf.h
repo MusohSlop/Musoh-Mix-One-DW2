@@ -80,7 +80,11 @@ typedef struct StageCell {
 extern StageCell *Stg_basep;
 
 extern int fptosi(float value);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern unsigned char CheckInBox(CollisionObject *object, const float *minimum, const float *maximum);   /* as defined */
+#else
 extern int CheckInBox(CollisionObject *object, const float *minimum, const float *maximum);
+#endif
 extern int CheckInFobj(const float *position);
 extern int SearchCobj(float *position, float *normal, CollisionObject *object,
                       const float *from, const float *to, int mode);

@@ -14,8 +14,16 @@ extern struct Option145*ocp;
 extern struct {unsigned char prefix[0x1e34];int edit[24];}gstatus;
 extern volatile u64 pad_tr,pad_rp;extern u64 opad[14];
 extern int oe_scsel_max[12],oped_char2modelno[28];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void OSeMove(void),OSeMaru(void),OSeBatsu(void),od_edit_chk(void),scene_move(unsigned int),chrsel_move(unsigned int);   /* as defined */
+#else
 extern void OSeMove(void),OSeMaru(void),OSeBatsu(void),od_edit_chk(void),scene_move(u64),chrsel_move(u64);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int possel_move(int),OptionOpEdKaoChg(void),OptionEditPlayLoop(int);   /* as defined */
+#else
 extern int possel_move(u64),OptionOpEdKaoChg(void),OptionEditPlayLoop(int);
+#endif
 static __inline__ void UpdateCharacter(void){int i,model=gstatus.edit[ocp->position];for(i=0;i<28;i++)if(model==oped_char2modelno[i])break;if(i==28)i=0;ocp->character=i;}
 int OptionOpEdInput(int frame){
  unsigned int i;u64 key,pressed=pad_tr;

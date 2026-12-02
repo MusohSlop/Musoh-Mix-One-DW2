@@ -12,6 +12,9 @@
 #pragma interface
 
 extern "C" void exit(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" int CreateFromSDF__10CClothDataPUI80i(void *, void *, int);   /* as defined (154_GrayOut) */
+#endif
 extern float g_fPI;
 
 class CMatrix {
@@ -164,7 +167,11 @@ public:
     char pad138[8];
 
     virtual ~CLightModelObj();
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char InitEnvelope();   /* as defined: a bool */
+#else
     int InitEnvelope();
+#endif
     CLightModelObj(CModelData *data, CMotionData *motionData, int material)
         : CBaseModelObj(data, motionData, material)
     {
@@ -546,7 +553,11 @@ void CScene00::SetupObjects()
         const int &sectors = g_sdfUserDataInfo[i].size;
         int size = sectors << 11;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        m_clothDataArray.Add((CClothData *)CreateFromSDF__10CClothDataPUI80i(g_pCurrentArena, 0, 0));   /* PC: the definition (154_GrayOut) takes three: the arena as its first, as the EE passed it; the third as the port passed it */
+#else
         m_clothDataArray.Add(CClothData::CreateFromSDF((UI80 *)g_pCurrentArena, 0));
+#endif
         g_pCurrentArena += size;
         Trace("Flag [%d]\n", i);
     }

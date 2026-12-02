@@ -34,7 +34,11 @@ extern ListMatrix ViewRotMatForEffLight;
 extern ListMatrix GsWSMATRIX;
 extern void sceVif1PkRef(ListPacket*,void*,int,int,int,int);
 extern void GetViewRot(ListVector*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern float sheetRotTransPers(int*,ListMatrix*,ListVector*);   /* as defined: it returns a float the callers ignore */
+#else
 extern void sheetRotTransPers(int*,ListMatrix*,ListVector*);
+#endif
 
 extern inline void Zsort(Effect **list,int first,int last)
 {

@@ -2,7 +2,12 @@
 typedef unsigned char u8;typedef unsigned long long u64;
 typedef struct{u64 words[4],tag,flag;u8 pad[96];}Env;
 typedef struct{u8 pad[16];Env env[2];u8 pad1[144];float f[12];short state[56];void(*update)(void*);void(*draw)(void*);}Sheet;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*getList(int);extern void set_sheet_obj(void*,void*,u64,int,float,float),set_fire(void*),set_smoke(void*),set_smoke_loop(void*),draw_sheet(void*);extern u64 FIRE1_TEX,SMOKE1_TEX;extern int rand(void);
+#define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */
+#else
 extern void*getList(int);extern void set_sheet_obj(void*,void*,float,float,u64,int),set_fire(void*),set_smoke(void*),set_smoke_loop(void*),draw_sheet(void*);extern u64 FIRE1_TEX,SMOKE1_TEX;extern int rand(void);
+#endif
 static inline void Alpha(Sheet*s){unsigned i=0;Env*p=s->env;s->state[5]=0;for(;i<2;i++,p++){if(p->flag)p->tag=636;else p->tag=620;}}
 extern u64 RAMPIKA_TEX;extern void set_rambuPIKA(void*);
 static inline void Pika(void*pos){Sheet*s=getList(2);if(s){set_sheet_obj(s,pos,200,200,RAMPIKA_TEX,128);Alpha(s);s->f[8]=2;s->f[9]=2;s->f[10]=2;s->f[11]=1;s->f[0]=0.001953125f;s->f[1]=0.50390625f;s->f[2]=0.001953125f;s->f[3]=0.99609375f;s->f[4]=0.248046875f;s->f[5]=0.50390625f;s->f[6]=0.248046875f;s->f[7]=0.99609375f;s->update=set_rambuPIKA;s->draw=draw_sheet;}}

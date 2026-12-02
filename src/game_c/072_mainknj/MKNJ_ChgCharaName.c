@@ -16,7 +16,11 @@ extern volatile int gScreenX;
    each UV word is read from rect just before its store, then the CLAMP word; new 5th argument unused. */
 extern unsigned char *chara_name[256];
 extern char mojimember[3][48];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern unsigned char ToUpper(unsigned char);   /* as defined */
+#else
 extern int ToUpper(int);
+#endif
 extern unsigned int strlen(const unsigned char*);
 
 static inline unsigned int MKNJ_MojiIndex(int ch)

@@ -8,7 +8,15 @@ static __inline__ void setup_model(Model*m,ModelChunk*data){ModelChunk*p;ModelIt
 void init_model_data2(Model*m){setup_model(m,m->data);}
 void init_model_data(Model*m,int*file){ModelChunk*data=sec_read(file[0],file[1]);m->data=data;setup_model(m,data);m->prefix=0;m->other=0;}
 extern int gMotionTable[25];extern u8 gMotionData[384];extern void init_motion_data2(void*,int),init_event_motion(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int ViewDebFlag;extern void ChaseOfView(float *,float *,float,float,float,float);   /* as defined */
+#else
 extern int ViewDebFlag;extern void ChaseOfView(float,float,float,float);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void ChargeOfView_Target(float *target,float *dir){if(ViewDebFlag==0)ChaseOfView(target,dir,-220.0f,500.0f,700.0f,12.0f);}   /* PC: the target and direction its caller passes, which ChaseOfView reads (the EE left them in $a0, $a1) */
+#else
 void ChargeOfView_Target(void){if(ViewDebFlag==0)ChaseOfView(-220.0f,500.0f,700.0f,12.0f);}
+#endif
 extern unsigned short g_aPadData[34];extern unsigned long long pad_data,pad_tr,pad_rp;
 extern void CheckPadVSyncCallBack(void),CheckPadData(void);

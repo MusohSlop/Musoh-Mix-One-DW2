@@ -7,7 +7,11 @@ struct Message617{int value,previous,handle;};
 struct Option617{unsigned char pad[OC_OFS(0x35180)];struct Frame617 frame[2];unsigned char gap[0x23f4];unsigned tick;unsigned char gap2[0xac + OC_GROW];struct Message617 message[8];};
 extern struct Option617 *ocp;
 extern int Kajyuu(int,int,int,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void KPutsPlRGBSet(unsigned int,unsigned long long,unsigned long long,unsigned long long);   /* as defined */
+#else
 extern int KPutsPlRGBSet(int,int,int,int);
+#endif
 static __inline__ u64 rgba(int r, int g, int b, int a, int q)
 {
     return (u64)r | ((u64)g << 8) | ((u64)b << 16) |

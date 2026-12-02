@@ -24,7 +24,12 @@ typedef struct FaceMotionModel {
     int custom;                 /* 0x21d8 */
 } FaceMotionModel;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_interpolate_motion(int *motion, FaceMotionModel *model, int first, int last, float rate);
+#define set_interpolate_motion(m, md, f, l, flag, r) (set_interpolate_motion)(m, md, f, l, r)   /* (the definition takes no flag) */
+#else
 extern void set_interpolate_motion(int *motion, FaceMotionModel *model, int first, int last, int flag, float rate);
+#endif
 #if DW2_REGION >= DW2_REGION_EU
 /* Europe: the float precedes integer setup at this call site (as in run_motion); the EE uses separate argument banks. */
 extern void run_frame_motion(float frame, int *motion, FaceMotionModel *model, int first, int last);
