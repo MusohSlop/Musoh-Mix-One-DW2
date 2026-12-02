@@ -3,10 +3,9 @@
    dw2.exe (launcher.c) calls dw2host_run with its own image base. From there:
 
    1. The launcher's image, which only held the PS2 address range free, is unmapped. Main RAM becomes one
-      32 MB page-file section mapped at 0x00100000 (executable: the program lives in it, as on the PS2) and at
-      the uncached mirrors 0x20100000 and 0x30100000, so a write through any alias is seen through the others.
-      The scratchpad (0x70000000) is plain memory; no hardware register page is mapped (native plan Step 9.1),
-      as in the Linux build (port/src/ps2mem.c).
+      32 MB page-file section mapped at 0x00100000 (executable: the program lives in it, as on the PS2). Neither
+      the uncached mirrors, the scratchpad nor a hardware register page is mapped (native plan Step 9.1-9.3), as
+      in the Linux build (port/src/ps2mem.c).
    2. dw2.elf, the game image that tools/pc_port/pc_link.py links for this host, is read from beside dw2.exe and
       its segments are copied to their addresses, which lie inside the RAM window.
    3. Its imports (the Linux C library names the image calls) are bound to linux_abi.c, which gives each the
@@ -218,13 +217,10 @@ typedef LONG (NTAPI *nt_unmap_t)(HANDLE, PVOID);
 
 static void map_ps2_space(void *launcher_base)
 {
-    static const struct { u32 at, size; const char *what; } plain[] = {
-        { 0x70000000u, 0x10000, "scratchpad" },
-    };
     nt_unmap_t unmap = (nt_unmap_t)GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtUnmapViewOfSection");
     HANDLE ram;
     void *v;
-    int i, tries;
+    int tries;
     LONG st;
     /* Windows keeps reading the program's PE headers at its original base, 0x00100000: the kernel takes default
        thread stack sizes from them (every CreateThread fails with ERROR_BAD_EXE_FORMAT without them) and window
@@ -253,12 +249,6 @@ static void map_ps2_space(void *launcher_base)
     if (!v)
         host_fatal("cannot map the PS2 main RAM at 0x00100000 (error %lu)", GetLastError());
     memcpy(v, headers, 0x1000);
-    if (!MapViewOfFileEx(ram, FILE_MAP_WRITE | FILE_MAP_READ, 0, 0x00100000u, 0x01f00000u, (void *)0x20100000u) ||
-        !MapViewOfFileEx(ram, FILE_MAP_WRITE | FILE_MAP_READ, 0, 0x00100000u, 0x01f00000u, (void *)0x30100000u))
-        host_fatal("cannot map the uncached RAM mirrors (error %lu)", GetLastError());
-    for (i = 0; i < (int)(sizeof plain / sizeof plain[0]); i++)
-        if (!VirtualAlloc((void *)plain[i].at, plain[i].size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE))
-            host_fatal("cannot map the PS2 %s at %08x (error %lu)", plain[i].what, plain[i].at, GetLastError());
 }
 
 /* ---------------------------------------------------------------- ELF */
