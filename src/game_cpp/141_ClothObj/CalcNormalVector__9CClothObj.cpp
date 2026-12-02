@@ -53,7 +53,13 @@ void CClothObj::CalcNormalVector()
     dummy.Unit();
     CVector *ring[4] = { &dummy, &dummy, &dummy, &dummy };
     unsigned int n = m_data->Count();
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the pipeline's registers in a local (port/include/ee_macros_native.h) */
+    dw2n_normal_pipe pipe;
+    dw2n_normal_pipe_init(&pipe);
+#else
     EE_VU0_NORMAL_PIPE_INIT();
+#endif
     k = 0;
     for (i = 0; i < n; i++) {
         CVector *p0, *p1, *p2, *p3;
@@ -88,10 +94,18 @@ void CClothObj::CalcNormalVector()
                 continue;
             p3 = &m_pos[q3];
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        dw2n_normal_pipe_step(&pipe, ring[k & 3], p0, p1, p2, p3);
+#else
         EE_VU0_NORMAL_PIPE_STEP(ring[k & 3], p0, p1, p2, p3);
+#endif
         ring[(k + 3) & 3] = &m_normal[i];
         k++;
     }
     for (i = k + 3; k < i; k++)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        dw2n_normal_pipe_step(&pipe, ring[k & 3], 0, 0, 0, 0);
+#else
         EE_VU0_NORMAL_PIPE_DRAIN(ring[k & 3]);
+#endif
 }

@@ -62,6 +62,15 @@ public:
                 f->x = f->y = f->z = 0.0f;
                 break;
             case 2: {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                /* PC: the projection (VF5) and the vector as loaded (VF2) handed over in locals
+                   (port/include/ee_macros_native.h) */
+                dw2n_q projected, kept;
+                if (dw2n_half_project_flag(&projected, &kept, &d->direction, f))
+                    dw2n_store(f, &projected);
+                else
+                    dw2n_store(f, &kept);
+#else
                 int flag;
                 CVector *out = f;
                 EE_VU0_HALF_PROJECT_FLAG_NM(flag, &d->direction, f);
@@ -69,6 +78,7 @@ public:
                     EE_SQC2_VF_NM(5, out, 0);
                 else
                     EE_SQC2_VF_NM(2, out, 0);
+#endif
                 break;
             }
             case 1:
