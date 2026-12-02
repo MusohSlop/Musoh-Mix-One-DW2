@@ -130,7 +130,8 @@ one by -0x40). Found and fixed: the Japanese PutKanji and KanjiLoadUV keep their
 whose tag words the library filled field by field over stack garbage; **Decided (agent):** the port writes the
 tags whole; the Windows host builds (not run: Defender); verify5 for all 47 edited
 units as at the parent; `nm`: no `sceGs`, `dw2_gs_`, `dw2_gif_`, `dw2_dma_` symbol (31 of Step 6's patterns left,
-all native-libs': sceDma, sceGifPk, sceVif1Pk). Found: the opening's lockstep run is not repeatable beside another
+all native-libs': sceDma, sceGifPk, sceVif1Pk); CPU time on the guest (Free Mode 180 s, against main 50be5a61) no
+worse within the spread: game threads 114.5 and 114.9 s against 111.2 and 117.5. Found: the opening's lockstep run is not repeatable beside another
 game run (once: a shifted timeline from tick 2100); alone it matched every time. Left: render_pk.c, gif_scan,
 direct_scan and the `r_list_*` reader lose their callers as native-libs goes on; the GS's arithmetic in the
 renderer's state word and the shader (the documented exceptions); docs/pc_port/native/memory/registers.md and

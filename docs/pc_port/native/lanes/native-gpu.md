@@ -141,3 +141,7 @@ is left.
   EU (8,137 ticks compared), FR (10,656), DE (11,639) against builds of 40b703d4 every tick equal and 30 of 30
   frames each; JP 30 of 30 frames (digest: the static data's move, above). The soak and the opening were run on
   d9036232 (above); the fix changes only stack-held image records, which US does not use (Free Mode the same).
+- CPU time (the guest, not the reference PC: real time, US Free Mode 180 s, the software Vulkan, under the lock,
+  alternated; CPU seconds from /proc): main 50be5a61 (the merge's other parent, so main's Step 10.2 is in both) game
+  threads 111.2 and 117.5, the whole process 382.0 and 385.7; this lane (34a85d0b) 114.5 and 114.9, 390.3 and 383.1:
+  no worse within the runs' spread. (Against 40b703d4 itself the numbers would mix in main's Step 10.2.)
