@@ -53,8 +53,13 @@ interface as it is (`port/include/dw2_render.h`).
 - 2026-12-02: notes written in docs/pc_port/native/effects/ (feedback_blur, crystals, effect2d, grayout,
   fades_letterbox, display_setup, opening_scenes, shadows_dest_alpha); `tools/pc_port/effects_report.py` reads a
   census with the lane's `fx` lines. The scratch build's hooks (not committed) are described in effects/README.md
-  "Measuring"; the patched gs.c / gs_gpu.h copies are in the session scratchpad `native-effects/`. Next: palettes.md
-  and README.md (index) from the Free Mode and whole-opening census runs (`/tmp/native-effects/cen/{free,open}`).
+  "Measuring"; the patched gs.c / gs_gpu.h copies are in the session scratchpad `native-effects/`.
+- 2026-12-02: **done.** palettes.md and README.md (the index ranked by work, the interface gaps, the measurements)
+  written from the Free Mode (`free2`) and whole-opening (`open2`) census runs; their `gscensus.txt` and `dw2.log`
+  are kept on the guest in `/tmp/native-effects/cen/` (11 MB; the builds and digests deleted). Progress entry added
+  to NATIVE_PLAN.md. Open ends, if anyone continues: which opening textures have several palette frames (needs a
+  count by `CTexture`), why the crystals' copies take the readback path rather than `texture_copy` at x1, the PAL
+  releases (only US was measured).
 
 ## Log
 

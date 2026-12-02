@@ -55,6 +55,17 @@ cases equal, five-region proof on its two game units; its digest comparison was 
 main since: below) and must be repeated by main before merging. **native-tests running**: EU and FR pad scripts
 reach a battle; the ABI report (10.3) is empty for EU on its branch.
 
+**native-effects done (2026-12-02, branch `native-effects`, not merged):** Step 5 preparation, notes only, in
+docs/pc_port/native/effects/ (index README.md ranked by work: palettes, CEffect2D passes, display set-up, opening,
+feedback blur, grey-out, crystals, shadows, fades), measured with a scratch census build (US Free Mode and the whole
+opening). Found: **the port has never shown the feedback blur** (stage intro, opening scene 06: PMODE.EN1 and the
+write-back are ignored), a decision for Daniel before Step 5 touches it; the grey-out's shortcut (`g_gray`) clamps
+at G and uses step 2 in every region, unlike the game's loop (PAL step 3); the defocus is a depth of field (its
+sprites are depth-tested against the scene); in the game no palette changes under a texture (every change is
+another palette slot, 98.7% within one tick); the opening's only destination-alpha use is the shadows.
+`dw2_render.h` lacks what the effects need (target choice, mid-pass copy, previous picture, post pass with history,
+indexed textures): README.md "What does not fit".
+
 Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), the sound memory
 images and the IOP heap (Step 8, part), the timers (Step 9.1), the float trap (Step 10.1). Native by default; the
 software renderer and GDI fallback are gone.
