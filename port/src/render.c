@@ -455,10 +455,26 @@ void dw2_render_play(unsigned int imm)
 /* a word of the drawing state that is no part of a material (the drawing area, its origin and clip, the
    dither, a transfer's set-up): the packet period passes it to the GS thread as it is (Step 6 gives each a call
    of its own) */
+static u32 last_obj[2], last_obj_size[2];     /* (the stream thread's, the recording thread's: a check's report) */
 void r_state_word(int reg, unsigned long long value)
 {
-    u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_WORD, (u32)reg, (u32)value, (u32)(value >> 32) };
-    put(q, 2);
+    if (reg >= 0x4c && reg <= 0x4f) {          /* FRAME, ZBUF: a format the GS has, else say whose packet it was */
+        u32 psm = (u32)(value >> 24) & (reg <= 0x4d ? 0x3fu : 0xfu);
+        int ok = reg <= 0x4d ? (psm == 0 || psm == 1 || psm == 2 || psm == 0xa || psm == 0x30 || psm == 0x31 ||
+                                psm == 0x32 || psm == 0x3a) : (psm <= 2 || psm == 0xa);
+        static u32 told;
+        if (!ok && told++ < 12) {
+            char line[120];
+            snprintf(line, sizeof line, "register %02x = %016llx from the packet at %08x (%u quadwords)%s", reg, value,
+                     last_obj[recording()], last_obj_size[recording()], recording() ? ", recorded" : "");
+            dw2_log("2d: an impossible buffer format: ", line);
+        }
+    }
+    {
+        u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_WORD, (u32)reg, (u32)value,
+                                                   (u32)(value >> 32) };
+        put(q, 2);
+    }
 }
 
 /* the pixels of a transfer the state words set up (r_state_word), n quadwords: the packet period's textures (Step 5
@@ -487,6 +503,8 @@ void r_state_pixels(const unsigned int *qw, unsigned int n)
 
 void r_object(unsigned int id, unsigned int size)
 {
+    last_obj[recording()] = id;
+    last_obj_size[recording()] = size;
     u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_OBJECT, id, size, 0 };
     if (recording() && getenv("DW2_2DCHECK"))
         q[7] = data_hash(id, size);
@@ -595,6 +613,19 @@ int dw2_render_gif(const void *data, unsigned int qwc)
         record_ref(1, data, qwc);
         return 1;
     }
+    r_object((u32)data, qwc);
+    gif_scan((const u32 *)data, qwc, 1);
+    return 1;
+}
+
+/* the same, read now even while recording (its values go into the recording, not a reference to it): for drawing
+   data that is gone by the time the stream reaches it. sceGsExecLoadImage's set-up is such: the library sends it
+   before it returns, and the Japanese release's PutKanji keeps it on its stack (read later, it was the next call's
+   stack: garbage formats and coordinates, and the host's textures ran out, 2026-12-01) */
+int dw2_render_gif_now(const void *data, unsigned int qwc)
+{
+    if (!gif_scan((const u32 *)data, qwc, 0))
+        return 0;
     r_object((u32)data, qwc);
     gif_scan((const u32 *)data, qwc, 1);
     return 1;

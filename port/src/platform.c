@@ -495,6 +495,10 @@ static void vblank_tick(int sig)
     run_handlers(3);
     if (lockstep > 0)
         field_set((int)(vblank_count & 1));           /* (and the new field after them) */
+    {
+        void dw2_dma_settle(void);             /* dmac.c: the frame just sent ends before the game goes on */
+        dw2_dma_settle();
+    }
     dw2_gs_vsync();
     unit_probe();
     dw2_audio_tick();                          /* DW2_WAV without a host: the sound output, one field at a time */
