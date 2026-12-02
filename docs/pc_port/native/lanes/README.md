@@ -19,10 +19,8 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-gpu | `native-gpu`, `..\worktrees\native-gpu` | [native-gpu.md](native-gpu.md): Step 6's port side: the display set-up, dw2_gpu_api as the renderer interface, gs.c folded into render.c; every sceGs* call; owns the renderer files for its run |
 | native-libs | `native-libs`, `..\worktrees\native-libs` | [native-libs.md](native-libs.md): Step 6's game side: the builders record renderer commands; no sceDma/sceVif1Pk/sceGifPk; owns those game units for its run |
 | native-vu0b | `native-vu0b`, `..\worktrees\native-vu0b` | [native-vu0b.md](native-vu0b.md): Step 7.2's rest: pure VU0 entry points, INIT_REGS as a table, the VU0 interpreter deleted; owns vu.c and native_vu0.c for its run |
-| native-lists | `native-lists`, `..worktrees
-ative-lists` | [native-lists.md](native-lists.md): Step 6's last part: the opening's lists and the natives' jobs without packets; owns the renderer and natives for its run |
-| native-map | `native-map`, `..worktrees
-ative-map` | [native-map.md](native-map.md): Step 9 items 1-7 (32-bit): the PS2 address map taken apart; owns ps2mem.c and the hosts' address handling for its run |
+| native-lists | `native-lists`, `..\worktrees\native-lists` | [native-lists.md](native-lists.md): Step 6's last part: the opening's lists and the natives' jobs without packets; owns the renderer and natives for its run |
+| native-map | `native-map`, `..\worktrees\native-map` | [native-map.md](native-map.md): Step 9 items 1-7 (32-bit): the PS2 address map taken apart; owns ps2mem.c and the hosts' address handling for its run |
 
 ## Rules every lane keeps
 
