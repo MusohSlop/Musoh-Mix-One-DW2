@@ -60,6 +60,13 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
   bulky `/tmp/<lane>` files when done with them.
 - Lockstep is repeatable since 2026-12-02 (main's commits e7af6b18 to the 64 KB heap start): two runs of one build
   give the same tick digest; frames can still differ where the game shows real time (the text crawl's help line).
+- **Baselines are kept per main commit** (2026-12-02): `tools/pc_port/base_run.sh SHA`, run in a guest checkout of
+  main at SHA (main keeps `..\worktrees\mainbase` for that), records the lockstep Free Mode run once in
+  `~/dw2-baselines/main/<sha>/us_free/` and prints the folder; later calls reuse it. Lockstep repeats exactly, so a
+  change is judged against that one run, not against the base run again (and twice) each time.
+- Lockstep runs on this PC's GPU (`tools/pc_port/win_fetch.sh`, `tick_ab_win.ps1`, `ab_compare_win.ps1`) work but
+  gain little (54 ticks a second against the guest's 43: the game and DMA threads are the limit, not the drawing),
+  and Windows Defender blocks `dw2.exe` outside the folder Daniel excluded. Use the guest.
 - The PS2 link evidence `pc_link.py --evidence` needs lives on the guest's disk as `~/regions/link-<r>`
   (`link_build.py --out ~/regions/link-<r> [--region <r>] --data`), with `/tmp/regions` a link to it. `/tmp` is a
   tmpfs and empties at every restart of the guest: after one, `ln -sfn ~/regions /tmp/regions` (2026-12-02: the
