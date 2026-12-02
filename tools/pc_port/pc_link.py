@@ -26,13 +26,18 @@ PC_FP = ['-msse2', '-mfpmath=sse']
 # EE address range holding .vutext and .vudata in every region, and where the PC build places it (the top of the
 # emulated RAM, above the heap: port/src/ps2mem.c heap_hi, port/src/cdvd.c)
 VU_SECTIONS = (0x00320000, 0x003d0000)   # .vutext and .vudata lie in 0x3294f0..0x3cf600 in all five regions
-VU_RELOCATE = 0x01f50000                  # so they end below 0x02000000; the game stack is in the gap between them
+VU_RELOCATE = 0x01f50000                  # so they end below 0x02000000
 # Frame pointers and no sibling calls: backtraces walk through game code. (Until 2026-12-01 an ABI shim also read
 # the calling function's own arguments from its frame; the shims are gone, native plan 10.3.)
 # -fkeep-static-functions: a ledger function whose source writes it `static` and calls it from no other function
 # of the file (045_msnd's LoadBankData) is still the function other units call; it is made global in stage 2.
+# -ftrivial-auto-var-init=zero: some game functions read locals they never set (check_move hands
+# CollisionDetectCobjUnit a vector whose height is whatever the stack held). On the PS2 such a word is a stale PS2
+# address, about 1e-38 as a float; the PC build used to keep the game's stack in PS2 RAM for that reason. Every
+# local starts at zero instead (native plan Step 9.4), and the game runs on the host's stack.
 PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections',
-            '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls', '-fkeep-static-functions'] + PC_FP
+            '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls', '-fkeep-static-functions',
+            '-ftrivial-auto-var-init=zero'] + PC_FP
 
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
 # writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
@@ -780,8 +785,7 @@ def stage3(built, a, out, defs, unresolved):
            '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
            # the data inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts, above the
            # game's fixed packet buffers (0x100000-0x1fffff); the code outside it (link_script)
-           '-Wl,-T,' + str(script), '-Wl,-Ttext-segment=0x00200000',
-           '-Wl,--wrap=main']                       # port/src/runtime.c: the game's main on a stack in PS2 RAM
+           '-Wl,-T,' + str(script), '-Wl,-Ttext-segment=0x00200000']
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
     if r.returncode == 0:

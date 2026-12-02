@@ -326,6 +326,14 @@ char *getenv(const char *name);
 int snprintf(char *out, unsigned int size, const char *format, ...);
 void backtrace_symbols_fd(void *const *buffer, int size, int fd);
 int backtrace(void **buffer, int size);
+/* a frame pointer of the calling thread's stack: at or above this function's own frame and within 1 MB of it
+   (the walks below follow frames up the stack; game code keeps frame pointers) */
+static __attribute__((noinline)) int on_stack(const void *fp)
+{
+    char here;
+    return fp && !((unsigned int)fp & 3) && (unsigned int)fp - (unsigned int)&here < 0x100000u;
+}
+
 static void heap_log(dw2_size_t n, void *p, void *caller)
 {
     static int limit = -2;
@@ -346,7 +354,7 @@ static void heap_log(dw2_size_t n, void *p, void *caller)
             void *frames[5];
             const unsigned int *fp = (const unsigned int *)caller;
             int k;
-            for (k = 0; k < 5 && fp && (unsigned int)fp > 0x00100000u && (unsigned int)fp < 0x02000000u; k++) {
+            for (k = 0; k < 5 && on_stack(fp); k++) {
                 frames[k] = (void *)fp[1];
                 fp = (const unsigned int *)fp[0];
             }
@@ -375,7 +383,7 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
     int seen = 0;
     if (!heap_checking() || reported)
         return;
-    if (fresh && (unsigned int)caller > 0x00100000u && (unsigned int)caller < 0x02000000u)
+    if (fresh && on_stack(caller))
         block_of(fresh)->next = (dw2_block *)((const unsigned int *)caller)[1];
     for (b = (dw2_block *)heap_lo; (unsigned int)b < heap_top; prev = b, b = after(b)) {
         unsigned int size = bsize(b);
@@ -406,7 +414,7 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
             backtrace_symbols_fd(frames, 1, 2);
         }
         dw2_log("heap: the call that found it:", 0);
-        for (k = 0; k < 6 && fp && (unsigned int)fp > 0x00100000u && (unsigned int)fp < 0x02000000u; k++) {
+        for (k = 0; k < 6 && on_stack(fp); k++) {
             frames[k] = (void *)fp[1];
             fp = (const unsigned int *)fp[0];
         }
@@ -432,7 +440,7 @@ static void span_mark(void *p, void *fp)
     b = block_of(p);
     b->prev = (dw2_block *)heap_span;
     if (heap_span && !heap_checking())
-        b->next = (unsigned int)fp > 0x00100000u && (unsigned int)fp < 0x02000000u ? (dw2_block *)((const unsigned int *)fp)[1] : 0;
+        b->next = on_stack(fp) ? (dw2_block *)((const unsigned int *)fp)[1] : 0;
 }
 
 void *malloc(dw2_size_t n)

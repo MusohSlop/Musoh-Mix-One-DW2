@@ -35,7 +35,7 @@ ld -m elf_i386 -r -T "$HERE/host.ld" "$OUT/obj/host_linux.o" "$OUT/obj/vk.o" -o 
 # to it is kept local (hide.map: every function here that libc, libm or libstdc++ also has, and the two operator
 # deletes host_linux.c defines).
 LINK_ARGS="@$LINK/objects.txt $OUT/obj/host.o $LINK/aliases.ld -Wl,--as-needed /usr/lib32/libstdc++.so.6 -Wl,--no-as-needed -lm -ldl -lpthread
-           -Wl,--no-warn-rwx-segments -Wl,-T,$LINK/pc.ld -Wl,-Ttext-segment=0x00200000 -Wl,--wrap=main"
+           -Wl,--no-warn-rwx-segments -Wl,-T,$LINK/pc.ld -Wl,-Ttext-segment=0x00200000"
 $CC -m32 -no-pie -o "$OUT/obj/probe" $LINK_ARGS
 nm --defined-only "$OUT/obj/probe" | awk '$2 ~ /^[TtWw]$/ {print $3}' | sort -u > "$OUT/obj/exe_fn.txt"
 for l in /lib32/libc.so.6 /lib32/libm.so.6 /usr/lib32/libstdc++.so.6; do

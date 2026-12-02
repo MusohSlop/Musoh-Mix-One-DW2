@@ -168,38 +168,11 @@ void dw2_crash_report(int sig, void *info, void *context)
     _exit(4);
 }
 
-/* The game's thread runs on a stack inside the emulated PS2 RAM (0x01f80000-0x01fc0000, 256 KB: the gap between
-   the VU programs' .vutext and .vudata, cdvd.c; the PS2's own stack is 64 KB), as on the console, where the
-   stack is at the top of RAM. Game code reads variables it never set: check_move hands
-   CollisionDetectCobjUnit a vector whose height is whatever the stack held. On the PS2 a stale stack word is
-   usually a PS2 address (0x00200000-0x01ffffff), which as a float is about 1e-38: zero, for the game's purposes.
-   The host's stack is near 0xff000000, and such a word as a float is a NaN pattern, the largest negative number to
-   the EE: units walked through walls and off the map. pc_link wraps main (-Wl,--wrap=main). */
-int __real_main(int argc, char **argv);
-static int game_argc, game_ret;
-static char **game_argv;
-
-static void game_on_its_stack(void)
-{
-    game_ret = __real_main(game_argc, game_argv);
-}
-
-int __wrap_main(int argc, char **argv)
-{
-    unsigned int top = 0x01fc0000u - 64u;
-    game_argc = argc;
-    game_argv = argv;
-    if (getenv("DW2_HOSTSTACK")) {                    /* debug: the host's stack, as before */
-        game_on_its_stack();
-        return game_ret;
-    }
-    __asm__ volatile("movl %%esp, %%esi\n\t"
-                     "movl %0, %%esp\n\t"
-                     "call *%1\n\t"
-                     "movl %%esi, %%esp"
-                     : : "r"(top), "r"(game_on_its_stack) : "esi", "eax", "ecx", "edx", "memory", "cc");
-    return game_ret;
-}
+/* The game's thread runs on the host's stack (native plan Step 9.4). Until then it ran on a stack inside the
+   emulated PS2 RAM, because game code reads variables it never set (check_move hands CollisionDetectCobjUnit a
+   vector whose height is whatever the stack held): a stale PS2 stack word is a PS2 address, about 1e-38 as a
+   float, while a host stack word near 0xff000000 is a NaN pattern and units walked through walls. The game's
+   units are compiled with -ftrivial-auto-var-init=zero now (pc_link.py PC_EXTRA): such a local starts at zero. */
 
 struct dw2_sigaction {
     void (*action)(int, void *, void *);
