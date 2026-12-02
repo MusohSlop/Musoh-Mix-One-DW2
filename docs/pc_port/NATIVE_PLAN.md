@@ -74,13 +74,23 @@ Lanes (2026-12-02, morning):
   European play time at 60 ticks; region-conditional audit). Asked to merge main, re-check JP and re-record the
   baselines. Open: FR soak float traps in `SetView` and the SDK's `setScreenClipMatrix`; three region blocks to
   decide by a run (ending stills, event camera keys, interpolate_motion).
-- **native-vu0**: merged (ca1cd5aa): 22 inline primitives in C. **But main's A/B shows a simulation change**: from
-  tick 9738 of the US Free Mode run the battle state differs from main before the merge (7159 words at tick 9740:
-  unit headings, positions), while two runs of the base agree there. Being bisected with the header's switches
-  (`DW2N_NO_FUNCS`, `_NO_CLIP`, `_NO_MACROS`); fix forward or turn the guilty part off.
-- **native-memory**: running (Step 9 preparation, 64-bit list, docs/pc_port/native/memory/).
+- **native-vu0**: merged (ca1cd5aa): 22 inline primitives in C. Main's A/B first showed a late simulation change
+  (tick 9738); bisecting and a rerun once the sound followed the ticks under lockstep showed it was the real-time
+  sound hole, not the VU0 code: the same build with the switch off and on, 30 of 30 frames and every tick equal.
+- **native-memory**: done, merged (below).
 - **native-stage**: running (Step 6 for the stage and the models: natives on named state, builders without VIF
   codes); owns `native_stage.c`, `native_model.c` and those game units for its run (AGENTS.md).
+
+**native-memory (2026-12-02): done, merged.** Step 9's to-do list is docs/pc_port/native/memory/ (README.md:
+one row per site with the change and when): scratchpad 323 sites (the frame parity word 0x70003ffc in about 140
+functions: one change for every site, with main's two natives), mirrors 30 (2 open, Step 6), registers 320 (162
+open, all Step 6), cache calls 93 (now), the port's own map 37 (port.md), and for 64-bit 347 pointer/integer
+conversions (107 go with Step 6), 1280 pointer words in the data units, 559 types that move with 186 partial views
+(the main cost), 15 file-backed structures (files.md). `data_false_pointers.py` now covers every release: none.
+Changed (4da2795c, under the PC guard): the stage clipper's draw-link list out of the scratchpad, `gpDBuffPtr`
+without the uncached mirror (no game code forms a mirror address now), size assertions in four disc loaders;
+verify5 21 of 21 units in five releases; lockstep A/B in five releases the same simulation, judged against two
+runs of the base.
 
 Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), 7.2 in part (22
 primitives), 8 in part (sound memory images, IOP heap, PCM at load, bank handles), 9.1 (timers), 10.1 (the float
@@ -89,9 +99,9 @@ repeatable (two runs of one build: the same digest, but for a few ticks around c
 The texture crashes are fixed (1cdb96d1). The stage set-up packet reaches its program without the VIF (Step 6).
 
 Next three items for main:
-1. The VU0 merge's simulation change: bisect, fix (or switch the guilty part off and hand it back to a lane).
-2. The last lockstep hole (ticks ~2500-2535): the disc read's real-time cap was 2 s (now 30 s, uncommitted); check
-   with two runs.
+1. Commit the last lockstep holes once two runs repeat: the sound made at the tick under lockstep (character select
+   waited for a voice line on the host's clock), the drain skipped there, the disc read and fallback caps raised.
+2. The frame parity word (`DW2_FRAME_PARITY`, memory/scratchpad.md) with native-stage, which owns the natives now.
 3. Step 5 in main's files: textures from the uploads (a store keyed by upload, palettes per effects/palettes.md)
    and the renderer interface additions effects/README.md lists; then the frame's command list (the render thread
    playing a frame's recorded commands where `sceDmaSend` started the chain) once native-stage has the stage and

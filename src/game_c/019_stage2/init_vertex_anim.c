@@ -3,6 +3,13 @@ typedef struct Chunk{int vertices,reserved,qwords,unused;}Chunk;
 typedef struct Part{int qwords;unsigned pad[7];int chunks;unsigned pad2[3];}Part;
 typedef struct Animation{unsigned short flags,parts;unsigned int data;unsigned int vertices;unsigned reserved;unsigned short duration,pad;float extent1,extent2,current,phase,speed,height,spread,step;}Animation;
 typedef struct AnimationList{int count;unsigned int items[1];}AnimationList;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (native plan Step 9, 64-bit): the sizes these have in the stage file; the offsets made pointers stay 4 bytes */
+typedef char dw2_size_Chunk[sizeof(Chunk) == 16 ? 1 : -1];
+typedef char dw2_size_Part[sizeof(Part) == 48 ? 1 : -1];
+typedef char dw2_size_Animation[sizeof(Animation) == 52 ? 1 : -1];
+typedef char dw2_size_AnimationList[sizeof(AnimationList) == 8 ? 1 : -1];
+#endif
 extern AnimationList*Stg_vanip;
 extern void init_object_packet(Part*,int,void*);
 void init_vertex_anim(void*context){

@@ -15,6 +15,13 @@ typedef struct EventMotionClip {
     EventMotionStream stream;
 } EventMotionClip;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (native plan Step 9, 64-bit): the sizes these have in the event motion file */
+typedef char dw2_size_EventMotionFile[sizeof(EventMotionFile) == 4 ? 1 : -1];
+typedef char dw2_size_EventMotionStream[sizeof(EventMotionStream) == 8 ? 1 : -1];
+typedef char dw2_size_EventMotionClip[sizeof(EventMotionClip) == 12 ? 1 : -1];
+#endif
+
 void init_event_motion(void)
 {
     int i;
