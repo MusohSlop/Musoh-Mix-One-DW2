@@ -41,6 +41,12 @@ docs/pc_port/native/effects/feedback_blur.md). Adding it is new pixels with no r
 pixel-identical with today's port means leaving it out. Daniel chose (b): add it as the PS2 shows it, as its own change after Step 5, compared by eye (until then the native
 work keeps it absent, so Step 5's A/B stays pixel-identical).
 
+* **Decided (agent), 2026-12-02: the sound command words stay (Step 8, item 6's "later").** `045_msnd` and about
+  20 legacy units encode note, volume and program changes as 32-bit words into `uSndBatchBuf`, and the mixer
+  decodes them (audio.c, `kesSndProcessBatch`): a message format between the game's code and the mixer, defined by
+  the game's encoders, not a hardware interface (nothing of the IOP or SPU is behind it, and no line of section 15
+  names it). Rewriting 23 units to call `snd_note_on` and the like directly would change no sound and only move
+  the same decoding into each caller, so the words stay; the decoder is documented in audio.c.
 * **Decided (agent), 2026-12-02: the grey-out follows the game's own arithmetic.** The port's grey-out shader stops
   at the grey, never wraps and uses step 2 in every release; the game's loop overshoots, flips odd differences about
   the grey, wraps bytes and steps 3 in the PAL releases (docs/pc_port/native/effects/grayout.md). The game's code
@@ -244,6 +250,24 @@ units verified in five releases. Merged with main c4b18305: US free against main
 equal and 30 of 30 frames identical; the opening (attract with movies, 12 minutes) without a crash or `NOT DRAWN`. The vu.c functions it left without a caller are
 removed (54fc0d73). Details: docs/pc_port/native/lanes/native-stage.md.
 
+**Step 10.2 (2026-12-02): the vertical blank without a signal.** The 60 Hz timer signal (SIGALRM, `setitimer`;
+signals.c's redirect of the game thread on Windows) is gone: the game's own thread runs the vertical-blank handlers
+where it waits (`dw2_vblank_poll`, platform.c): `dw2_pc_idle` (wait_vsync, SyncVSync, RunOpening), `sceGsSyncV`
+(`dw2_vblank_wait`), the disc reads (cdvd.c) and the movie's frame wait (movie.c). A poll runs one tick for each
+field boundary passed since the last, back to back, and drops the ones that pass during a handler (as the
+interrupt controller does); in lockstep a blank goes only to a wait, at most one a field; only the game's thread
+polls (the one that adds the handlers; `pthread_self` added to the Windows loader). Evidence that every wait is
+known: no stored lockstep run (Free Mode, soak, opening, every commit) ever logged the signal model's 10 s fallback.
+Found: the signal model gave every lockstep run one blank 16 ms after the start, before any wait; without it the
+field parity moves and Free Mode differs from tick 5225 (the 830 logged blanks of both models are otherwise the
+same); lockstep now starts with it counted. Tested (US, Linux): lockstep Free Mode and soak against
+`~/dw2-baselines/main/40b703d4` every tick equal (12,508 and 27,068) and 30 of 30 frames identical each; real time
+(Xvfb, `DW2_LATELOG=1`): the attract opening with movies for 12 minutes runs as the build before (the same movie
+timings, two rounds of the loop) and Free Mode reaches the battle (30 frames), no crash; late polls only at the
+port's waits: one 0.7 s gap between disc reads in a load and slow frames on the loaded guest (6-16 fields). The
+Windows host builds (not run: Defender). Left: signals.c's timer thread and redirect code are now unused; they go
+with Step 10.4 (signals.c and the loader removed), not separately.
+
 **native-memory (2026-12-02): done, merged.** Step 9's to-do list is docs/pc_port/native/memory/ (README.md:
 one row per site with the change and when): scratchpad 323 sites (the frame parity word 0x70003ffc in about 140
 functions: one change for every site, with main's two natives), mirrors 30 (2 open, Step 6), registers 320 (162
@@ -257,7 +281,7 @@ runs of the base.
 
 Done: Steps 1, 2 (stage programs), 4 (2D through the renderer), 7.1 (the resident VU0 program), 7.2 in part (22
 primitives), 8 in part (sound memory images, IOP heap, PCM at load, bank handles), 9.1 (timers), 10.1 (the float
-trap), 10.3 (no call shims). Native by default; the software renderer and GDI fallback are gone. 
+trap), 10.2 (the interrupt model: no timer signal), 10.3 (no call shims). Native by default; the software renderer and GDI fallback are gone. 
 The texture crashes are fixed (1cdb96d1). Step 6 for the stage and the models is done (native-stage): their drawing
 uses neither VU1 nor VIF.
 Lockstep is fully repeatable since da1db710 (the sound follows the ticks). Step 10.1: no float trap left on any

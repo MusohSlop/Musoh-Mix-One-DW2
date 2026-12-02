@@ -1,10 +1,10 @@
 /* port/src/platform.c: the EE kernel, SIF/IOP, GS timing and device services the game calls (PC build only).
 
-   Interrupts: AddIntcHandler / EnableIntc keep the game's handlers; a 60 Hz timer (setitimer, SIGALRM) is the
-   vertical blank. Each tick flips the GS CSR field bit, sets VSINT, and calls the enabled handlers for
-   INTC_VBLANK_S (2) and INTC_VBLANK_E (3) on the main thread's stack, as an interrupt would. sceGsSyncV
-   waits for the next tick. With DW2_WATCHDOG=N in the environment, the tick prints a backtrace of the
-   interrupted code after N seconds and exits (the build guest has no debugger).
+   Interrupts: AddIntcHandler / EnableIntc keep the game's handlers; the vertical blank (60 Hz, 50 with PAL timing)
+   is run by the game's own thread where it waits (dw2_vblank_poll, Step 10.2): each tick flips the display's field
+   (r_display_field) and calls the enabled handlers for INTC_VBLANK_S (2) and INTC_VBLANK_E (3). r_vsync (the
+   game's sceGsSyncV on the PS2) waits for the next tick. With DW2_WATCHDOG=N in the environment, a CPU-time signal prints a backtrace after N
+   seconds and exits (the build guest has no debugger).
    SIF/IOP: the IOP is not emulated; module loads, reboots and syncs succeed at once.
    GS / DMA / VIF / VU: headless for now. DMA channel pointers are the PS2 register addresses (mapped by
    ps2mem.c); sceDmaSend accepts a packet and does nothing with it yet (the renderer is phase 5). */
@@ -214,7 +214,7 @@ static void peek(void)
     }
 }
 
-/* GS CSR FIELD follows real time, as on the hardware: it changes once per field (16.683 ms), at the end of
+/* The display's field follows real time, as on the hardware: it changes once per field (16.683 ms), at the end of
    vertical blank, about 1.4 ms after the vertical-blank-start interrupt. During that interrupt FIELD still shows
    the field that just ended; set_main_callback starts its counter at FIELD, and main_callback spins until FIELD
    differs from the counter's parity, which holds at every tick in steady state. When it does not (ticks were
@@ -315,23 +315,27 @@ static void *gs_clock(void *arg)
 /* The game waits for its vertical-blank handler in loops that do nothing (`while (!gbMainRun) {}` in wait_vsync,
    the same on a counter in RunOpening): the PS2 has one processor and nothing else to give it to. On the PC such a
    loop is a core at 100 % for as long as the game runs. Under a PC guard the loops call this: the thread sleeps
-   until the handler has run, or a fifth of a millisecond, and the loop looks again. The vertical blank reaches a
-   sleeping game thread at once (the tick is a signal, and a sleep ends when one arrives). */
+   until the vertical blank is due, runs its handlers (dw2_vblank_poll), and the loop looks again. */
 static volatile int game_waits;         /* the game's thread waits for a vertical blank (DW2_LOCKSTEP) */
 static volatile int load_waits;         /* a disc read waits for one (dw2_lockstep_read) */
+void dw2_vblank_poll(void);
+static void vblank_nap(void);
 void dw2_pc_idle(void)
 {
-    struct dw2_timespec nap = { 0, 200000 };
     game_waits = 1;
-    nanosleep(&nap, 0);
+    dw2_vblank_poll();
+    if (game_waits)
+        vblank_nap();
 }
 
 /* ---------------------------------------------------------------- tests: lockstep and the tick digest
 
    DW2_LOCKSTEP=1: a vertical blank reaches the game only while its thread waits for one (dw2_pc_idle), so every
    tick of the game sees exactly one, however long the tick took, and a run with the same scripted pad
-   (DW2_PAD, counted in vertical blanks) and DW2_FIXED_SEED=1 repeats tick for tick. A loop that waits without
-   dw2_pc_idle gets its blank after a quarter of a second.
+   (DW2_PAD, counted in vertical blanks) and DW2_FIXED_SEED=1 repeats tick for tick. (Since Step 10.2 every
+   blank is given at a wait, lockstep or not: a loop that waits without dw2_pc_idle would wait for ever. The
+   lockstep runs of Free Mode, the soak and the opening never needed the 10 s fallback of the signal model, whose
+   log line said when a blank was given without a wait.)
 
    DW2_DIGEST=file: at every vertical blank the game waited for, one line "blank hash": a hash of what the game
    simulates (maindata, the groups and units, the player, the random seed). The native-renderer work proves with
@@ -355,22 +359,8 @@ static int lockstep_hold(void)
         return 0;
     if (dw2_render_waiting && last && t - last < 30000000)
         return 1;                       /* a transfer the game waits for: its length is the machine's, not a tick */
-    if (!game_waits && !load_waits && last && t - last < 10000000)   /* (10 s: long work, a bank's PCM say, is no wait) */
-        return 1;
-    if (last && !game_waits && !load_waits) {
-        static int told;
-        if (told++ < 20) {
-            dw2_log("lockstep: ", "a blank given after 10 s without a wait for one (a wait the lockstep does not know)");
-            if (told <= 4) {                    /* where the game's thread is (the handler runs on it) */
-                void *frames[16];
-                char line[200];
-                int n = backtrace(frames, 16), i, k = 0;
-                for (i = 0; i < n && k < (int)sizeof line - 10; i++)
-                    k += snprintf(line + k, sizeof line - (unsigned int)k, "%x ", (unsigned int)frames[i]);
-                dw2_log("lockstep: the game thread at ", line);
-            }
-        }
-    }
+    if (!game_waits && !load_waits)
+        return 1;                       /* (a poll outside a wait: lockstep gives blanks only to waits) */
     last = t;
     return 0;
 }
@@ -431,19 +421,9 @@ static void digest(int waited)
     }
 }
 
-static void vblank_tick(int sig)
+static void vblank_tick(void)
 {
     static long long last_end, tick_start;
-    (void)sig;
-    if (in_tick)
-        return;
-    if (lockstep_hold())
-        return;
-    /* A tick that was already pending when the previous handler ended (the handler overran the field, e.g.
-       waiting on a slow VIF1 transfer) is dropped, as the INTC drops a vertical blank that arrives during its
-       handler on the PS2; otherwise the game's thread would never run between handlers. */
-    if (last_end && now_us() - last_end < 3000)
-        return;
     in_tick = 1;
     tick_start = now_us();
     {
@@ -535,6 +515,90 @@ static void vblank_tick(int sig)
     dw2_times[6] += (unsigned int)(last_end - tick_start);
     dw2_times[7]++;
     in_tick = 0;
+}
+
+/* Step 10.2: the vertical blank without an interrupt. Until 2026-12-02 a 60 Hz timer signal (SIGALRM; signals.c
+   on Windows) stopped the game's thread wherever it was and ran the handlers on its stack. Now the game's thread
+   runs them itself, at the places it waits: dw2_pc_idle (wait_vsync and the like), r_vsync (dw2_vblank_wait),
+   the disc reads (cdvd.c) and the movie's frame wait (movie.c). A poll runs one tick for every field boundary
+   passed since the last one ended, back to back (the game counts them: giVSyncCnt, the play time), but not the
+   boundaries that passed while a handler ran: the PS2's interrupt controller drops a vertical blank that arrives
+   during its handler, and so did the signal model. In lockstep a poll gives a blank only to a wait, at most one a
+   field. Work that runs for several fields without a poll shows as a late poll (DW2_LATELOG=1 logs where).
+   What the signal could interrupt and a poll cannot is code between waits; the game disables interrupts there
+   anyway (EE_DI) or does nothing that a handler reads half-done (the lockstep runs, which deliver only at waits,
+   repeat exactly). */
+static long long vb_due;                 /* the next field boundary (real time) */
+static dw2_pthread_t vb_thread;            /* the game's thread (the one that adds the handlers): the only one that polls */
+dw2_pthread_t pthread_self(void);
+void dw2_vblank_poll(void)
+{
+    long long t;
+    int n = 0;
+    if (in_tick || (vb_thread && pthread_self() != vb_thread))
+        return;
+    t = now_us();
+    if (!vb_due)
+        vb_due = t + FIELD_US;
+    if (t < vb_due)
+        return;
+    if (lockstep < 0)
+        lockstep = getenv("DW2_LOCKSTEP") != 0;
+    if (lockstep > 0) {
+        if (!lockstep_hold()) {             /* a wait, and no transfer the game waits for */
+            vblank_tick();
+            vb_due += FIELD_US;
+            if (vb_due < t)
+                vb_due = t;
+        }
+        return;
+    }
+    {
+        long long late = (t - vb_due) / FIELD_US;   /* boundaries passed before this one */
+        static int latelog = -1;
+        if (latelog < 0)
+            latelog = getenv("DW2_LATELOG") != 0;
+        if (late >= 6 && latelog && (handler_head || handler_tail)) {   /* (not at the start: no handler yet) */
+            static int told;
+            char line[96];
+            if (told++ < 40) {
+                snprintf(line, sizeof line, "%d fields without a poll, ended at %p", (int)late,
+                         __builtin_return_address(0));
+                dw2_log("vblank: ", line);
+            }
+        }
+        if (late > 30)
+            vb_due = t - (t - vb_due) % FIELD_US;    /* a stall (a debugger, a dragged window): one blank for it */
+    }
+    while (vb_due <= t && n++ < 32) {
+        vblank_tick();
+        vb_due += FIELD_US;
+    }
+    t = now_us();
+    while (vb_due <= t)                         /* (boundaries during the handlers are dropped) */
+        vb_due += FIELD_US;
+}
+
+/* sleep until the next field boundary (at most 2 ms at a time, so a waiting loop looks at its flag again) */
+static void vblank_nap(void)
+{
+    long long left = vb_due - now_us();
+    struct dw2_timespec nap = { 0, 200000 };
+    if (left > 2000) left = 2000;
+    if (left > 200) nap.tv_nsec = (long)(left * 1000);
+    nanosleep(&nap, 0);
+}
+
+/* wait for the next vertical blank: its handlers have run when this returns (r_vsync) */
+void dw2_vblank_wait(void)
+{
+    unsigned int start = vblank_count;
+    while (vblank_count == start) {
+        game_waits = 1;                       /* (lockstep: a wait for a blank, which it lets through) */
+        dw2_vblank_poll();
+        if (vblank_count == start)
+            vblank_nap();
+    }
 }
 
 /* The watchdog has its own signal (SIGPROF, CPU time), so it also fires inside a stuck interrupt handler. */
@@ -634,11 +698,16 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
         signal(27, watchdog);                 /* SIGPROF */
         setitimer(2, &d, 0);                  /* ITIMER_PROF */
     }
-    signal(14, vblank_tick);                  /* SIGALRM */
-    t.interval.tv_sec = 0;
-    t.interval.tv_usec = FIELD_US;            /* the field rate: NTSC 59.94 Hz, PAL 50 Hz */
-    t.value = t.interval;
-    setitimer(0, &t, 0);                      /* ITIMER_REAL */
+    (void)t;                                  /* (no timer signal: the game's waits run the blanks, dw2_vblank_poll) */
+    if (getenv("DW2_LOCKSTEP")) {
+        /* The signal model's first tick came 16 ms after the start, before the game waited for anything or added
+           a handler: in lockstep, one blank no wait asked for, which set the count and the field to 1. Every
+           lockstep run until Step 10.2 has it, and the frame parity follows it (without it the Free Mode run
+           differs from tick 5225: the blank lists of the two models are otherwise the same, all 830 logged). So
+           lockstep starts where that tick left it. */
+        vblank_count = 1;
+        field_set(1);
+    }
     {
         dw2_pthread_t th;
         pthread_create(&th, 0, gs_clock, 0);
@@ -648,6 +717,8 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
 int AddIntcHandler(int cause, int (*fn)(int), int next)
 {
     int i;
+    if (!vb_thread)
+        vb_thread = pthread_self();           /* (the game's thread: the blanks run on it, dw2_vblank_poll) */
     for (i = 0; i < DW2_MAX_HANDLERS; i++)
         if (!handlers[i].used) {
             handlers[i].cause = cause;
@@ -691,11 +762,7 @@ unsigned int dw2_vblanks(void) { return vblank_count; }
 /* the game waits for the next vertical blank (sceGsSyncV on the PS2): the field shown then */
 int r_vsync(void)
 {
-    unsigned int start = vblank_count;
-    while (vblank_count == start) {
-        game_waits = 1;                       /* (lockstep: a wait for a blank, which it lets through) */
-        pause();
-    }
+    dw2_vblank_wait();
     return display_field;
 }
 
@@ -766,23 +833,29 @@ int sceSifLoadModule(const char *path, int argc, const char *args) { (void)path;
 
 
 /* DW2_LOCKSTEP: a disc read takes a vertical blank for every 24 sectors (cdvd.c, sceCdRead), as a read takes time
-   on the PS2. A loading screen then sees as many blanks however fast the PC reads, and a run repeats through it;
-   the blanks that loops get without waiting (lockstep_hold) come after a second now, not a quarter. */
+   on the PS2. A loading screen then sees as many blanks however fast the PC reads, and a run repeats through it.
+   (Real time: a read is also a place where the blanks due are run, dw2_vblank_poll.) */
 void dw2_lockstep_read(unsigned int sectors)
 {
     static unsigned int acc;
     if (lockstep < 0)
         lockstep = getenv("DW2_LOCKSTEP") != 0;
-    if (lockstep <= 0 || in_tick)
+    if (in_tick)
         return;
+    if (lockstep <= 0) {
+        dw2_vblank_poll();                    /* (real time: the blanks due while the game loads) */
+        return;
+    }
     acc += sectors;
     while (acc >= 24) {
-        struct dw2_timespec nap = { 0, 200000 };
         long long t0 = now_us();
         acc -= 24;
         load_waits = 1;
-        while (load_waits && now_us() - t0 < 30000000)    /* (a busy machine can take seconds to give it) */
-            nanosleep(&nap, 0);
+        while (load_waits && now_us() - t0 < 30000000) {  /* (a busy machine can take seconds to give it) */
+            dw2_vblank_poll();
+            if (load_waits)
+                vblank_nap();
+        }
         if (load_waits) {
             static int told;
             if (told++ < 5)
