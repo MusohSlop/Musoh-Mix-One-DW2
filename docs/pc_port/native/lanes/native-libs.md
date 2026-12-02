@@ -145,3 +145,17 @@ left, what in render.c has no caller.
   packet library's Cnt/Align/AddCode/Terminate/AddDataN (render.c's marks, native_stage.c).
 - The check (`DW2_D2CHECK`, draw2d.c's second half, and main_callback's `d2_check_sent` call) is kept for the
   opening's family; it goes, with the packets' init writes, when that family is done.
+- Decided (agent): the retained packets (the text printer's letters and seats, the menus' glyphs, the unit slots)
+  are recorded again every frame from the game's buffers (as the 2D reader read them every frame), not recorded once
+  and replayed: the recording costs what the reader cost, a letter's buffer is the game's record of it, and replaying
+  an old recording would need the game to say when a letter changes, which it does by rewriting the buffer.
+- Hand-back tests (2026-12-02, merged with main 50be5a61, `DW2_D2CHECK=1`): US Free Mode every tick equal (12,959)
+  and 30 of 30 frames identical against `~/dw2-baselines/main/40b703d4/us_free`; the soak every tick equal (31,995)
+  and 30 of 30 against `us_soak`; the attract opening (no pad) every tick equal (13,677) and 55 of 55 against
+  `~/dw2-baselines/native-hw2/91efbdaa/opening`; EU, FR, DE, JP Free Mode against builds of the branch point (40b703d4's
+  code), lockstep to 6,100 ticks (`~/nl/region.sh` in the scratchpad): 30 of 30 frames identical in each, every tick
+  equal in EU, FR, JP; DE from tick 2,552 by a move of the game's static data (+0x1000 in the DE build: the dumps of
+  tick 3000 differ in 510 words, every one by +0x1000); the check found nothing but EndOfPacket in any release; every
+  edited unit verify5 (wave: all match; legacy failed claims as at the parent: us 1, eu 1, fr 5, de 9); the
+  Windows host builds (not run: Defender); `nm` of the US image: 28 symbols of `sce(Dma|Vif1|Gif)`, none from a game
+  object (render.c's sceDmaSend, the packet libraries for render.c, render_pk.c, native_*.c), no `sceDev*`.

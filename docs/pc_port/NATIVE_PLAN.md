@@ -267,9 +267,11 @@ nothing differs but `EndOfPacket` (recorded with its send-time value) over 9 mil
 trails' PRIM that set_locus_tex_on changes. The units 216-219 left the PC link with platform.c's DMA/VIF/VU stubs:
 `nm` finds 28 symbols of the patterns (from 74), all port-side: render.c's `sceDmaSend` (no caller) and the packet
 libraries 220-246 that render.c, render_pk.c and native_*.c still use. Tested (US, Linux, lockstep): Free Mode every
-tick equal and 30 of 30 frames identical against `~/dw2-baselines/main/40b703d4`, the soak (below), the attract
-opening every tick equal and 55 of 55 frames identical against native-hw2's 91efbdaa baseline; EU, FR, DE, JP
-(below); every edited unit matching in five releases (verify5). Left: the opening's raw display lists (about 40
+tick equal (12,959) and 30 of 30 frames identical against `~/dw2-baselines/main/40b703d4`, the soak every tick
+equal (31,995) and 30 of 30 frames identical, the attract opening every tick equal (13,677) and 55 of 55 frames
+identical against native-hw2's 91efbdaa baseline; EU, FR, DE, JP Free Mode against builds of 40b703d4 (lockstep to 6,100 ticks: 30 of 30 frames identical in each; every tick equal in EU, FR and JP; DE from tick 2,552
+by a move of the game's static data in the DE build, +0x1000: dumps of tick 3000 differ in 510 words, every one by
++0x1000, the pointer words native-hw2 found); every edited unit matching in five releases (verify5). Left: the opening's raw display lists (about 40
 builders in 25 C++ units write DMA records that render.c's `r_list_read_raw` reads); the init functions still write
 the packets' VIF codes and GIF tags (never read; the check compares against them); the port's own packet use.
 Details and the list of render.c's functions left without a caller: docs/pc_port/native/lanes/native-libs.md.
