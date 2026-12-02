@@ -32,6 +32,7 @@ long long dw2_now_us(void);
 int dw2_disc_read(unsigned int lsn, unsigned int count, unsigned char *out);
 struct dw2_ts { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_ts *req, struct dw2_ts *rem);
+void dw2_vblank_poll(void);                /* platform.c: the vertical blanks due run here too (Step 10.2) */
 int snprintf(char *out, unsigned int size, const char *format, ...);
 char *getenv(const char *name);
 typedef struct { unsigned int lsn, size; char name[16]; unsigned char date[8]; } dw2_cdl_file;
@@ -200,6 +201,7 @@ static void show(const u8 *y, const u8 *cb, const u8 *cr, int w, int h, int stri
         now = dw2_now_us();
         if (now >= due)
             break;
+        dw2_vblank_poll();
         if (due - now > 1500) {
             struct dw2_ts nap = { 0, 1000000 };
             nanosleep(&nap, 0);
