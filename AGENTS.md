@@ -55,3 +55,5 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
 `port/src/native_*.c` and `port/include/dw2_render.h`. Lanes keep to the files their brief allows; `platform.c` and
 `runtime.c` are shared with small separate hunks. Long runs on the Linux build guest take its lock
 (`flock /tmp/dw2-vm.lock`); lane outputs stay under `/tmp/<lane>`.
+- 2026-12-02: for the run of lane native-stage, `port/src/native_stage.c`, `port/src/native_model.c` and the stage and
+  model game units of its brief belong to that lane, not to main; main keeps the other files listed above.

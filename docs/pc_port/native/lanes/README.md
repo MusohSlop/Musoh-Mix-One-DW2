@@ -11,6 +11,8 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-tests | `native-tests`, `..\worktrees\native-tests` | [native-tests.md](native-tests.md): pad scripts and exit tests on five releases, then Step 8 and Step 10.3 |
 | native-memory | `native-memory`, `..\worktrees\native-memory` | [native-memory.md](native-memory.md): Step 9 preparation (PS2 addresses, 64-bit) |
 | native-effects | `native-effects`, `..\worktrees\native-effects` | [native-effects.md](native-effects.md): Step 5 preparation (screen effects, palettes; notes only) |
+| native-stage | `native-stage`, `..worktrees
+ative-stage` | [native-stage.md](native-stage.md): Step 6 for the stage and the models (natives on named state, builders without VIF codes); owns native_stage.c and native_model.c for its run |
 
 ## Rules every lane keeps
 
