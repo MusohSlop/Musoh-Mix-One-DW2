@@ -1,7 +1,12 @@
 typedef unsigned char u8;
 extern u8 *unit_group;
 extern u8 maindata[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the game object's list and pobj pointers (general_object_clip2's Gobject) */
+typedef struct Obj {struct Obj *prev;struct Obj *next;void *dw2_pobj;u8 pad[15];u8 id;unsigned int flags;} Obj;
+#else
 typedef struct Obj {int prefix;struct Obj *next;u8 pad[19];u8 id;unsigned int flags;} Obj;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"
 /* PC (64-bit): the stage file's words (include/dw2_fileptr.h): items[i] from the list, object the game object's word */

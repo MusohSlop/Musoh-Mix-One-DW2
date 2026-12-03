@@ -5,11 +5,19 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 typedef unsigned long long u64;
 typedef unsigned short u16;
 typedef union {u128 value;float element[4];} Vector;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Sheet {
+ char prefix[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_prefix_10[336];Vector position;
+ char gap[0x70];float scaleX,scaleY;char gap2[0x14];
+ u16 life,age,unknown200,unknown202,frame,first,frames,delay,tick;
+} Sheet;
+#else
 typedef struct Sheet {
  char prefix[0x160];Vector position;
  char gap[0x70];float scaleX,scaleY;char gap2[0x14];
  u16 life,age,unknown200,unknown202,frame,first,frames,delay,tick;
 } Sheet;
+#endif
 typedef struct Effect {
  char body[0x990];float texcoords[4][4];char pad[288];
  u16 alpha,timer,count,pad1;float scale;char pad2[68];

@@ -5,6 +5,16 @@
 struct ModelHeader207 { char pad0[16]; int bones; };
 struct MotionHeader207 { char pad0[28]; int frames; };
 struct ModelData207 { ModelHeader207 *data; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the motion data's header pointer and the motion's data pointer typed (CMotionData, SMotionInfo2) */
+struct MotionData207 { MotionHeader207 *data; MotionHeader207 *Header() const { return data; } };
+struct Motion207 {
+    MotionData207 *data;
+    int first, end, current;
+    void Current(int n) { current = n; }
+    void Assign(MotionData207 *m) { MotionHeader207 *h = m->Header(); data = m; int last = h->frames - 1; current = 0; first = 0; end = last; }
+};
+#else
 struct MotionData207 { unsigned int data; MotionHeader207 *Header() const { return (MotionHeader207 *)data; } };
 struct Motion207 {
     unsigned int data;
@@ -12,6 +22,7 @@ struct Motion207 {
     void Current(int n) { current = n; }
     void Assign(MotionData207 *m) { MotionHeader207 *h = m->Header(); data = (unsigned int)m; int last = h->frames - 1; current = 0; first = 0; end = last; }
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Cloth207 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12]; bool reset; };
 #else

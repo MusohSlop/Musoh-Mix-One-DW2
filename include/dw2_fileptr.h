@@ -75,4 +75,27 @@ extern char dw2_rel32_base[] __asm__("group_info");    /* any symbol of the game
 #define DW2_REL_WORD(e) ((unsigned int)(e))
 #endif
 
+/* The C++ views of such a record (the cloth classes' views of CClothData) declare the member
+
+       DW2_REL32_IN(T, OFF) name;  a member OFF bytes into the record whose target's offset it keeps
+
+   On x86-64 that is a 4-byte word that reads, converts and stores like the T * it is on the PS2 (so the function
+   bodies keep the PS2 text): its value is the record's address (the member's own address less OFF) plus the word,
+   0 being a null pointer. A packet whose word keeps its target's offset from the packet itself (the cloth
+   record's texture packets) names it with OFF 0. On the 32-bit PC build it is the plain T *. */
+#ifdef __cplusplus
+#if __SIZEOF_POINTER__ == 8
+template <class T, int OFF> struct __attribute__((packed)) dw2_rel32_in {
+    int dw2_off;
+    char *dw2_base() const { return (char *)this - OFF; }
+    operator T *() const { return dw2_off ? (T *)(dw2_base() + dw2_off) : (T *)0; }
+    T *operator->() const { return *this; }
+    dw2_rel32_in &operator=(T *p) { dw2_off = p ? (int)((char *)p - dw2_base()) : 0; return *this; }
+};
+#define DW2_REL32_IN(T, OFF) dw2_rel32_in<T, OFF>
+#else
+#define DW2_REL32_IN(T, OFF) T *
+#endif
+#endif
+
 #endif

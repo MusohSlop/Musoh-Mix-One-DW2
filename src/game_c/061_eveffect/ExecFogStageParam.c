@@ -7,7 +7,11 @@
 #define FOG_STAGE_TIME 60
 #endif
 typedef unsigned short u16;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_10[486];u16 alpha;} Sheet;
+#else
 typedef struct {char pad[502];u16 alpha;} Sheet;
+#endif
 typedef struct {char pad[16];u16 ticks;char pad2[4];u16 time;char pad3[56];float normal,target,speed;Sheet *sheet,*other;} Fog;
 typedef struct {char pad[36];char *state;} Player;
 typedef struct {float near,far;} FogRange;

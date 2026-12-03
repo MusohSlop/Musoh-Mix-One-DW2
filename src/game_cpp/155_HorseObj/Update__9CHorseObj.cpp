@@ -2,7 +2,11 @@
 
 static inline float (*NodeMatrix(HorseNodeMatrix *buffer, int index, int which))[4]
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __INTPTR_TYPE__ address = index * 192 + (__INTPTR_TYPE__)buffer;
+#else
     int address = index * 192 + (int)buffer;
+#endif
     address += which * 64;
     return (float (*)[4])address;
 }

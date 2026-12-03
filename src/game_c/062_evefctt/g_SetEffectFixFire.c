@@ -6,6 +6,31 @@ typedef union Vector {
     u128 bits;
 } Vector;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the list node's next and prev pointers, the packets' 16-alignment and the draw pointer named
+   (029_effect.h's Sheet: 0x280 bytes on x86-64) */
+typedef struct Sheet {
+    char prefix[8];
+    void *dw2_p8[2];
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char dw2_prefix_10[0x1b0 - 0x10];
+    Vector rotation;
+    float uv[8];
+    float scale[4];
+    unsigned short blend_mode;
+    char pad1f2[10];
+    unsigned short life, age;
+    char pad200[4];
+    unsigned short frame, first_frame, frame_count, delay, tick;
+    unsigned short tile_width, tile_height;
+    char pad212[14];
+    Vector anchor;
+    char pad230[48];
+    void (*update)(struct Sheet *, int); /* 0x260, called with the frame index */
+    void *dw2_p264;
+    char tail[16 - 2 * sizeof(void *)];
+} Sheet;
+#else
 typedef struct Sheet {
     char prefix[0x1b0];
     Vector rotation;
@@ -23,6 +48,7 @@ typedef struct Sheet {
     void (*update)(struct Sheet *, int); /* 0x260, called with the frame index */
     char tail[12];
 } Sheet;
+#endif
 
 extern Vector *_pfPos[2];
 extern u64 FIRE1_TEX, SMOKE1_TEX;

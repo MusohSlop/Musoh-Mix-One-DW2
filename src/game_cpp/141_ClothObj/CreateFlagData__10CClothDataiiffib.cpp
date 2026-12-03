@@ -18,6 +18,37 @@ struct SFlagStripHeader {
     unsigned int gif[4];
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+/* PC: the record's pointer words stay 4 bytes on x86-64, offsets from the record (a chunk's from the chunk), as
+   CClothData::Create keeps them (slot_D298; 141_ClothObj.h's view) */
+struct SClothChunk {
+    DW2_REL32_IN(SFlagStripHeader, 0x00) packet;
+    int qwc;
+    unsigned short reserved[3];
+    unsigned short texture;
+};
+
+class CClothData {
+public:
+    int m_type;                 /* 0x00 */
+    int m_pad4;
+    int m_8, m_c;               /* 0x08 */
+    int m_count;                /* 0x10 */
+    int m_14;                   /* 0x14 */
+    int m_18, m_1c;             /* 0x18 */
+    int m_20;                   /* 0x20 */
+    float m_dx, m_dy;           /* 0x24 */
+    DW2_REL32_IN(unsigned char, 0x2c) m_flags; /* 0x2c */
+    DW2_REL32_IN(SClothQuad, 0x30) m_quads;    /* 0x30 */
+    DW2_REL32_IN(CVector, 0x34) m_pos;         /* 0x34 */
+    DW2_REL32_IN(CVector, 0x38) m_normal;      /* 0x38 */
+    DW2_REL32_IN(CVector, 0x3c) m_pos0;        /* 0x3c */
+    DW2_REL32_IN(SClothChunk, 0x40) m_chunks;  /* 0x40 */
+    DW2_REL32_IN(char, 0x44) m_44;             /* 0x44: the collision data pointer (141_ClothObj.h), set to 0 here */
+    static CClothData *CreateFlagData(int w, int h, float width, float height, int tex, bool vertical);
+};
+#else
 struct SClothChunk {
     SFlagStripHeader *packet;
     int qwc;
@@ -41,13 +72,10 @@ public:
     CVector *m_normal;          /* 0x38 */
     CVector *m_pos0;            /* 0x3c */
     SClothChunk *m_chunks;      /* 0x40 */
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    void *m_44;                 /* 0x44: the collision data pointer (141_ClothObj.h), set to 0 here */
-#else
     int m_44;                   /* 0x44 */
-#endif
     static CClothData *CreateFlagData(int w, int h, float width, float height, int tex, bool vertical);
 };
+#endif
 
 enum {
     QwordBytes = 16,

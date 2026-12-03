@@ -1,6 +1,11 @@
 typedef unsigned long long u64;
 typedef struct {char header[32];char vertices[112];} Packet;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the list node's next and prev pointers named, the packets 16-aligned (029_effect.h) */
+typedef struct Sheet {char header[8];void *dw2_p8[2];char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Packet packets[2];char texture[48];float position[4];char pad0[72];int state;char pad1[64];unsigned short flag,counter,field512,kind,texture_id,u0,v0,u1,v1,u2,v2;char pad2[14];float velocity[4];char pad3[48];void(*exec)();void(*draw)();} Sheet;
+#else
 typedef struct Sheet {char header[16];Packet packets[2];char texture[48];float position[4];char pad0[72];int state;char pad1[64];unsigned short flag,counter,field512,kind,texture_id,u0,v0,u1,v1,u2,v2;char pad2[14];float velocity[4];char pad3[48];void(*exec)();void(*draw)();} Sheet;
+#endif
 extern Sheet *getList(int);
 extern void set_sheet_obj(Sheet*,float*,u64,unsigned short,float,float),set_fog_sheet_obj(Sheet*),SHEET_VERTEXsetRGBA(void*,int,int,int,int,unsigned short),Setsheet_objST(Sheet*),sceVu0ScaleVector(float*,float*,float);
 extern void ExecEventFogOne(),DrawEventFogOne();

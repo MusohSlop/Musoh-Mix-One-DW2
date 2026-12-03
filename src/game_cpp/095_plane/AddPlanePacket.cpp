@@ -17,6 +17,19 @@ struct PlaneInfo {
 extern float vPlane[4][4],vNormalStq[4][4],vHitStq[16][4][4];
 u32*g_MakeParticlePacketCNT(u32*,CMatrix,unsigned char*);
 u32*g_MakeParticleDataPacketCNT(u32*,float(*)[4],float(*)[4]);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_effect3d.h"
+class CEffect3D{
+public:
+ struct dw2_E3DToPlanes prefix;   /* PC: its pointers named (dw2_effect3d.h) */
+ int nextPlane;
+ PlaneInfo planeInfo[20];
+ char pad[12];
+ DW2_E3D_A16(c940);
+ Plane planes[20];
+ u32*AddPlanePacket(u32*,CTextureManager*);
+};
+#else
 class CEffect3D{
 public:
  char prefix[0xc890];
@@ -26,6 +39,7 @@ public:
  Plane planes[20];
  u32*AddPlanePacket(u32*,CTextureManager*);
 };
+#endif
 u32*CEffect3D::AddPlanePacket(u32*packet,CTextureManager*textures){
  CMatrix view,transform,rotation;Color color;int frame;float inv=1.0f/128.0f,frames=16.0f;int last=15;unsigned char a64=64;unsigned char g128=128;
  CSceneManager::m_pCamera->GetLookAtCameraMatrix(view);
