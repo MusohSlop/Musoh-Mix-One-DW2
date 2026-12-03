@@ -175,6 +175,12 @@ def compile_with_model(cmd, cxx, compiler='2.9-ee-991111', statics=None):
                 r.returncode, r.stderr = 1, str(e)
                 return r
             r.statics = got
+        if cxx and 'mingw32' in cmd[0]:
+            # The Windows program (tools/pc_port/pc_win.py): MinGW's g++ makes every function of a file that says
+            # `#pragma interface` a linkonce copy emitted only where it is used, so a unit's own definitions
+            # vanished. Without the pragma they are emitted as on Linux (the inline ones each unit may still emit
+            # are linkonce copies: pc_win.py keeps the program's own definition).
+            text = re.sub(r'(?m)^[ \t]*#[ \t]*pragma[ \t]+interface\b.*$', '', text)
         if cxx:
             import cxx_virtual      # GCC 2.9's object model for the units that say `virtual`
             try:
@@ -184,7 +190,9 @@ def compile_with_model(cmd, cxx, compiler='2.9-ee-991111', statics=None):
                 return r
         f.write(text)
         name = f.name
-    std = [x for x in cmd if x.startswith(('-std=', '-f', '-msse', '-mfpmath=')) or x == '-g']
+    # (the -mabi, -mno-ms-bitfields, -mincoming-stack-boundary and -Wa flags: the Windows program's, pc_win.py)
+    std = [x for x in cmd if x.startswith(('-std=', '-f', '-msse', '-mfpmath=', '-mabi=', '-mno-ms-bitfields',
+                                           '-mincoming-stack-boundary=', '-Wa,')) or x == '-g']
     comp = cmd[:mode_end] + ['-w', '-malign-double', '-x', 'c++-cpp-output' if cxx else 'cpp-output'] + std + [name]
     r2 = subprocess.run(comp, capture_output=True, text=True, cwd=str(ROOT))
     Path(name).unlink()

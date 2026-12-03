@@ -1,4 +1,4 @@
-/* port/host_windows/video.c: the game window and the picture settings (dw2host.dll).
+/* port/host_windows/video.c: the game window and the picture settings (Windows program).
 
    The window shows what the GPU renderer (vk.c) draws at the chosen internal resolution, and the movie player's
    finished RGB frames scaled to fit; the game needs Vulkan 1.3 (there is no other renderer). The picture has the
@@ -383,10 +383,8 @@ void video_present(const unsigned char *rgb, int w, int h)
     int i, n = w * h;
     if (w <= 0 || h <= 0)
         return;
-    if (vk_on) {                          /* the game thread (a movie) must not take a signal inside the driver */
-        sig_host_enter();
+    if (vk_on) {
         vk_present_rgb(rgb, w, h);
-        sig_host_leave();
         return;
     }
     EnterCriticalSection(&frame_lock);
@@ -766,7 +764,7 @@ void video_init(void)
     sh = GetSystemMetrics(SM_CYSCREEN);
     memset(&wc, 0, sizeof wc);
     wc.lpfnWndProc = wndproc;
-    wc.hInstance = host_module;             /* the launcher's image is gone (host_main.c) */
+    wc.hInstance = host_module;
     wc.hCursor = LoadCursorA(0, (LPCSTR)IDC_ARROW);
     wc.hIcon = LoadIconA(0, (LPCSTR)IDI_APPLICATION);
     wc.lpszClassName = "dw2port";

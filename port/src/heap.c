@@ -90,11 +90,28 @@ static void heap_arena(void)
 extern char __dw2_data_start[], __dw2_code_start[], __dw2_code_end[];
 char *getenv(const char *name);
 unsigned int dw2_packet_canon(unsigned int w);
+#ifdef DW2_HOST_WINDOWS
+/* The Windows program lays out its data and code otherwise than the Linux program (another linker, another format),
+   so a pointer into them is hashed as the Linux program has the same object at the same offset in its canonical
+   form, and a heap pointer from the Linux program's heap start: the host knows both programs' names
+   (port/host_windows/host_main.c, DW2_DIGESTMAP: the Linux program's symbols). Then the Windows program's digest is
+   the Linux program's, tick for tick. Returns 0 for a word that points into neither. */
+int dw2_win_canon(unsigned int w, unsigned int lo, unsigned int hi, unsigned int *out);
+#endif
 unsigned int dw2_canon_word(unsigned int w)
 {
     static int rel;                          /* 0: not read yet, 1: off, 2: on (BSS: no port .data moves the game's) */
     if (!rel)
         rel = getenv("DW2_DIGESTREL") ? 2 : 1;
+#ifdef DW2_HOST_WINDOWS
+    if (rel == 1) {
+        unsigned int c;
+        if (dw2_win_canon(w, heap_lo, heap_hi, &c))
+            return c;
+        c = dw2_packet_canon(w);
+        return c ? c : w;
+    }
+#endif
     if (w - heap_lo < heap_hi - heap_lo)
         return rel == 2 ? 0xa0000000u + (w - heap_lo) : w - heap_lo + dw2_heap_canon;
     if (w - (unsigned int)__dw2_data_start < (unsigned int)_end - (unsigned int)__dw2_data_start)

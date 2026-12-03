@@ -64,6 +64,35 @@ native-m64-types and native-win run** (briefs in docs/pc_port/native/lanes/). Ma
 64-bit lanes have the sources ready, Step 9's exit test on five releases and the attract loop, the measurement
 after Step 9, the docs and settings items, the feedback blur. Main's baselines: `~/dw2-baselines/main/620c06595/`.
 
+**Step 14.4, lane native-win (2026-12-03): the game is a native Windows executable per release.** `dw2-us.exe`,
+`dw2-jp.exe`, `dw2-eu.exe`, `dw2-fr.exe`, `dw2-de.exe`: the game's units, `port/src` and the host compiled by
+MinGW-w64 i686 and linked into one PE (relocatable, `DYNAMIC_BASE`, NX; only Windows DLLs: GDI32, KERNEL32, msvcrt,
+SETUPAPI, USER32, WINMM, and the Vulkan loader loaded by name). pc_link.py writes `win_plan.json` (every unit in link
+order with what stages 2 to 3 did to its object) instead of linking `dw2win.elf`; `tools/pc_port/pc_win.py`
+compiles everything again with MinGW and replays those decisions on the COFF objects; `port/host_windows/build.sh`
+links (the commands are as before). `dw2.exe` starts the first `dw2-*.exe`, which starts the disc's release in its
+place. Deleted: `linux_abi.c`, `signals.c`, the ELF loader and the PS2 address map of `host_main.c`, the launcher's
+reservation and fixed image base, `dw2host.dll`, `DW2_WATCHPAGE`, the `port_win` compile. Crashes: an
+unhandled-exception filter, the only handler (`DW2_CRASHTEST` under Wine: report, crash log file, exit code 4).
+`posix.c` has the few POSIX calls of port/src on Windows; the thread block is the executable's static TLS. The
+Windows program's tick digest hashes pointers as the Linux program has them (`DW2_DIGESTMAP`), and
+`tools/pc_port/win_ab.sh` runs it headless under Wine in lockstep: US Free Mode against `620c06595`, all 9,762
+ticks equal and 30 of 30 frames identical (and against the Linux build of the same tree, after merging main
+70845be0: 11,844 ticks equal, 30/30); the opening all 8,279 ticks equal and 55 of 55 frames identical; the Linux
+build of the branch the same as its
+baseline (all 9,762 ticks, 30/30); all five
+releases build (every unit by MinGW, no unresolved name). Decisions (agent): the lane brief's Log
+(names without MinGW's underscore, `-mabi=sysv` for C++ members, weak definitions, `#pragma interface`, the
+constructors' order, one exe per release, image base 0x60000000, the digest's pointers, anonymous memory high,
+`DW2_ASPECT=16:10` in the Wine runs as the Linux program has it under xvfb). **Left for main:** (1) the
+float maths: glibc's i386 `sinf` and `powf` differ from MinGW's (and from `(float)sin(double)`) in about 1.4 % and
+0.06 % of inputs, and msvcrt's `acos`, `tan` (Wine's or Microsoft's) from glibc's in the last bits of the double;
+none shows in Free Mode or the opening (a Linux build with double-based `sinf`/`powf` gives the baselines exactly;
+acosf/tanf agree after rounding), but to be bit-identical on any Windows the port should own these functions in
+both programs (fdlibm-style, in mathfix.c); (2) a run on Daniel's Windows (his excluded folder:
+`tools/pc_port/win_fetch.sh` now fetches `dw2.exe` and `dw2-<r>.exe`); (3) docs: BUILD_PLAN.md (lines about
+dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment.
+
 **Step 9, main (2026-12-03): the PS2 address map is gone on Linux.** After native-map's 9.1-9.5:
 - adec08c9: the renderer names what it draws by its whole address (draw2d.c d2_name, render.c's list lookups had
   masked to the window and read bit 31 as the scratchpad); the game thread runs on the host's stack (`__wrap_main`

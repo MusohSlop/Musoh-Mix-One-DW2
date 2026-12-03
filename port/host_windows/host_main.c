@@ -1,30 +1,32 @@
-/* port/host_windows/host_main.c: the Windows host's start-up and ELF loader (dw2host.dll).
+/* port/host_windows/host_main.c: the Windows program's start-up, crash log and the game files (dw2-<release>.exe).
 
-   dw2.exe (launcher.c) calls dw2host_run with its own image base. From there:
+   The game, the port (port/src) and this host are one ordinary Windows executable per release, compiled by MinGW
+   and linked together (port/host_windows/build.sh, tools/pc_port/pc_win.py; native plan Step 14.4), as the Linux
+   program is with its host (port/host_linux). Its start:
 
-   1. The launcher's image, which only held the PS2 address range free, is unmapped. Main RAM becomes one
-      32 MB page-file section mapped at 0x00100000 (executable: the program lives in it, as on the PS2). Neither
-      the uncached mirrors, the scratchpad nor a hardware register page is mapped (native plan Step 9.1-9.3), as
-      in the Linux build (port/src/ps2mem.c).
-   2. dw2.elf, the game image that tools/pc_port/pc_link.py links for this host, is read from beside dw2.exe and
-      its segments are copied to their addresses, which lie inside the RAM window.
-   3. Its imports (the Linux C library names the image calls) are bound to linux_abi.c, which gives each the
-      Linux i386 behaviour the image was compiled against.
-   4. dw2_host in the image is pointed at this host's services (dw2_host.h): the window and the pad.
-   5. The game thread runs the image's initialisers and main; this first thread runs the window.
+   1. host_first, the first constructor (before the port's own, which read the disc): the folder, the log, the
+      crash filter, the game files and with them the release. A disc of another release starts that release's
+      program in this one's place (become).
+   2. The port's and the game's constructors, in the Linux program's order (pc_win.py).
+   3. main: the window, the Vulkan renderer, the pad and the sound; dw2_host is pointed at them (dw2_host.h). The
+      game thread runs the game's main; this first thread runs the window.
 
-   Nothing from the game is part of the host: the program image is built from the decomp, and every game file
-   is read at run time from the user's own disc image in gamefiles\ (port/src/cdvd.c). */
+   Nothing from the game is part of the program: it is built from the decomp, and every game file is read at run
+   time from the user's own disc image in gamefiles\ (port/src/cdvd.c). */
 #include "host.h"
 #include <stdio.h>
 #include <stdarg.h>
 
-u32 img_lo = 0xffffffffu, img_hi, img_text_lo = 0xffffffffu, img_text_hi;
-u32 img_bias;                       /* where a relocatable image (ET_DYN) lies, less its link addresses */
+u32 img_lo, img_hi, img_text_lo, img_text_hi;   /* the program's image, and its code (.text) */
 char host_dir[MAX_PATH];
 extern IMAGE_DOS_HEADER __ImageBase;
 HMODULE host_module = (HMODULE)&__ImageBase;
-u8 host_pe_headers[0x1000];         /* the launcher's PE headers, data directories cleared (map_ps2_space) */
+
+/* the port's and the game's names (they are compiled without MinGW's leading underscore: pc_win.py) */
+extern dw2_host_api *dw2_host_slot __asm__("dw2_host");             /* port/src/services.c */
+extern int dw2_image_region_v __asm__("dw2_image_region");          /* port/src/cdvd.c: the release this is */
+extern int dw2_image_pal_v __asm__("dw2_image_pal");
+extern int dw2_game_main(int argc, char **argv, char **envp) __asm__("main");
 
 /* ---------------------------------------------------------------- log */
 
@@ -189,123 +191,230 @@ static void log_open(void)
     }
 }
 
-/* ---------------------------------------------------------------- calling image code */
-
-/* call fn(a, b, c, d) with %esp 16-byte aligned at the call, as image code expects */
-u32 call_image4(const void *fn, u32 a, u32 b, u32 c, u32 d)
+void host_exit(int code)
 {
-    u32 r, args[4];
-    args[0] = a; args[1] = b; args[2] = c; args[3] = d;
-    __asm__ volatile(
-        "movl %%esp, %%edi\n\t"
-        "subl $16, %%esp\n\t"
-        "andl $-16, %%esp\n\t"
-        "movl 0(%%esi), %%ecx\n\t" "movl %%ecx, 0(%%esp)\n\t"
-        "movl 4(%%esi), %%ecx\n\t" "movl %%ecx, 4(%%esp)\n\t"
-        "movl 8(%%esi), %%ecx\n\t" "movl %%ecx, 8(%%esp)\n\t"
-        "movl 12(%%esi), %%ecx\n\t" "movl %%ecx, 12(%%esp)\n\t"
-        "call *%%eax\n\t"
-        "movl %%edi, %%esp"
-        : "=a"(r)
-        : "a"(fn), "S"(args)
-        : "edi", "ecx", "edx", "memory", "cc");
-    return r;
+    host_log("exit %d", code);
+    input_rumble_off();
+    if (code == 4 || code == 5 || code == 134)   /* the game's crash report, a failed port buffer, abort() */
+        host_crash_log(0, 1);
+    if (log_file != INVALID_HANDLE_VALUE)
+        FlushFileBuffers(log_file);
+    TerminateProcess(GetCurrentProcess(), (UINT)code);
+    for (;;) ;
 }
 
-/* ---------------------------------------------------------------- the PS2 address space */
+/* ---------------------------------------------------------------- the program's own symbols
 
-typedef LONG (NTAPI *nt_unmap_t)(HANDLE, PVOID);
-
-static void map_ps2_space(void *launcher_base)
-{
-    nt_unmap_t unmap = (nt_unmap_t)GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtUnmapViewOfSection");
-    HANDLE ram;
-    void *v;
-    int tries;
-    LONG st;
-    /* Windows keeps reading the program's PE headers at its original base, 0x00100000: the kernel takes default
-       thread stack sizes from them (every CreateThread fails with ERROR_BAD_EXE_FORMAT without them) and window
-       creation reads them too. PS2 RAM takes the launcher's place there, so a copy of the headers, with every
-       data directory cleared (nothing may be looked up through them), is written into its first page below. The
-       host creates all of its threads before the game runs and may write that page. */
-    u8 *headers = host_pe_headers;
-    memcpy(headers, launcher_base, 0x1000);
-    {
-        IMAGE_NT_HEADERS32 *nt = (IMAGE_NT_HEADERS32 *)(headers + ((IMAGE_DOS_HEADER *)headers)->e_lfanew);
-        memset(nt->OptionalHeader.DataDirectory, 0, sizeof nt->OptionalHeader.DataDirectory);
-    }
-    st = unmap(GetCurrentProcess(), launcher_base);
-    if (st)
-        host_fatal("cannot release the launcher's address range (status %lx)", (unsigned long)st);
-    ram = CreateFileMappingA(INVALID_HANDLE_VALUE, 0, PAGE_EXECUTE_READWRITE, 0, 0x02000000u, 0);
-    if (!ram)
-        host_fatal("cannot create the PS2 main RAM object (error %lu)", GetLastError());
-    for (tries = 0; tries < 50; tries++) {
-        v = MapViewOfFileEx(ram, FILE_MAP_WRITE | FILE_MAP_READ | FILE_MAP_EXECUTE, 0, 0x00100000u, 0x01f00000u,
-                            (void *)0x00100000u);
-        if (v)
-            break;
-        Sleep(1);   /* another thread of the process took part of the range for a moment: try again */
-    }
-    if (!v)
-        host_fatal("cannot map the PS2 main RAM at 0x00100000 (error %lu)", GetLastError());
-    memcpy(v, headers, 0x1000);
-}
-
-/* ---------------------------------------------------------------- ELF */
-
-typedef struct { u8 ident[16]; u16 type, machine; u32 version, entry, phoff, shoff, flags;
-                 u16 ehsize, phentsize, phnum, shentsize, shnum, shstrndx; } Elf32_Ehdr;
-typedef struct { u32 type, offset, vaddr, paddr, filesz, memsz, flags, align; } Elf32_Phdr;
-typedef struct { u32 name, type, flags, addr, offset, size, link, info, addralign, entsize; } Elf32_Shdr;
-typedef struct { u32 name, value, size; u8 info, other; u16 shndx; } Elf32_Sym;
-typedef struct { u32 offset, info; } Elf32_Rel;
-typedef struct { int tag; u32 val; } Elf32_Dyn;
-
-static u8 *elf;                      /* the whole file, kept for its symbol table */
-static const Elf32_Sym *symtab;
+   The executable keeps its COFF symbol table (build.sh does not strip it): the names of the game's, the port's and
+   the host's functions and data, for backtraces, the crash log, the profiler and DW2_PEEK / DW2_POKE (port/src/
+   platform.c dlsym, posix.c). It is read from the file once, when first needed, and moved to where Windows put the
+   image (address randomisation). */
+typedef struct { u32 addr; const char *name; u8 global, func; u16 dup; } img_sym;
+static img_sym *syms;                /* by address */
 static u32 nsyms;
-static const char *strtab;
-static u32 *by_addr;                 /* indices of function and object symbols, sorted by address */
-static u32 nby_addr;
-static u32 dt_init, dt_init_array, dt_init_arraysz, dt_fini, dt_fini_array, dt_fini_arraysz;
+static volatile LONG syms_state;     /* 0 not read, 1 reading, 2 ready */
+
+/* name tables (open addressing, a fixed size): how often a local name came before (two units may each have a
+   static of one name; the k-th of them in one program is the k-th in the other, both linked in one order), and the
+   Linux program's symbols by name and that count (dw2_win_canon) */
+typedef struct { const char *name; u32 dup, value; } name_slot;
+typedef struct { name_slot *s; u32 mask; } name_table;
+
+static void table_make(name_table *t, u32 n)
+{
+    u32 cap = 1024;
+    while (cap < 2 * n)
+        cap *= 2;
+    t->s = (name_slot *)VirtualAlloc(0, cap * sizeof *t->s, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    t->mask = t->s ? cap - 1 : 0;
+}
+
+static name_slot *table_slot(name_table *t, const char *name, u32 dup)
+{
+    u32 h = 2166136261u ^ dup;
+    const char *p;
+    if (!t->s)
+        return 0;
+    for (p = name; *p; p++)
+        h = (h ^ (u8)*p) * 16777619u;
+    for (h &= t->mask; t->s[h].name; h = (h + 1) & t->mask)
+        if (t->s[h].dup == dup && !strcmp(t->s[h].name, name))
+            return &t->s[h];
+    return &t->s[h];                         /* (empty: the caller fills it) */
+}
+
+/* how many times the name came before; counts this one */
+static u32 table_count(name_table *t, const char *name)
+{
+    name_slot *s = table_slot(t, name, 0xffffffffu);
+    if (!s)
+        return 0;
+    if (!s->name) {
+        s->name = name;
+        s->dup = 0xffffffffu;
+    }
+    return s->value++;
+}
+
+static name_table local_count;
+#define name_count(name) table_count(&local_count, (name))
+
+static int cmp_sym(const void *a, const void *b)
+{
+    u32 x = ((const img_sym *)a)->addr, y = ((const img_sym *)b)->addr;
+    return x < y ? -1 : x > y;
+}
+
+static void image_ranges(void)
+{
+    const u8 *base = (const u8 *)GetModuleHandleA(0);
+    const IMAGE_NT_HEADERS32 *nt = (const IMAGE_NT_HEADERS32 *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
+    const IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
+    int k;
+    img_lo = (u32)base;
+    img_hi = img_lo + nt->OptionalHeader.SizeOfImage;
+    for (k = 0; k < nt->FileHeader.NumberOfSections; k++)
+        if (!memcmp(sh[k].Name, ".text", 6)) {
+            img_text_lo = img_lo + sh[k].VirtualAddress;
+            img_text_hi = img_text_lo + sh[k].Misc.VirtualSize;
+        }
+}
+
+static void read_symbols(void)
+{
+    char path[MAX_PATH];
+    const u8 *base = (const u8 *)GetModuleHandleA(0);
+    const IMAGE_NT_HEADERS32 *nt = (const IMAGE_NT_HEADERS32 *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
+    const IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
+    u32 symptr = nt->FileHeader.PointerToSymbolTable, n = nt->FileHeader.NumberOfSymbols, i, size;
+    DWORD got;
+    u8 *t;
+    const char *strtab;
+    HANDLE f;
+    if (!symptr || !n)
+        return;
+    GetModuleFileNameA(0, path, sizeof path);
+    f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, 0, OPEN_EXISTING, 0, 0);
+    if (f == INVALID_HANDLE_VALUE)
+        return;
+    size = GetFileSize(f, 0);
+    if (size == INVALID_FILE_SIZE || size <= symptr || size - symptr < n * 18 + 4) {
+        CloseHandle(f);
+        return;
+    }
+    t = (u8 *)VirtualAlloc(0, size - symptr + 1, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!t || SetFilePointer(f, (LONG)symptr, 0, FILE_BEGIN) == INVALID_SET_FILE_POINTER ||
+        !ReadFile(f, t, size - symptr, &got, 0) || got != size - symptr) {
+        CloseHandle(f);
+        return;
+    }
+    CloseHandle(f);
+    strtab = (const char *)t + n * 18;
+    syms = (img_sym *)VirtualAlloc(0, n * sizeof *syms + 16, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!syms)
+        return;
+    table_make(&local_count, n);
+    for (i = 0; i < n; i += 1 + t[i * 18 + 17]) {
+        const u8 *e = t + i * 18;
+        short sec = *(const short *)(e + 12);
+        u16 type = *(const u16 *)(e + 14);
+        u8 scl = e[16];
+        char *name;
+        if (sec <= 0 || sec > nt->FileHeader.NumberOfSections || (scl != 2 && scl != 3))
+            continue;
+        if (*(const u32 *)e == 0) {
+            name = (char *)strtab + *(const u32 *)(e + 4);
+        } else {                                    /* a short name, in place: end it (the aux words follow) */
+            static char shorts[1 << 20];
+            static u32 used;
+            if (used + 9 > sizeof shorts)
+                continue;
+            name = shorts + used;
+            memcpy(name, e, 8);
+            name[8] = 0;
+            used += (u32)strlen(name) + 1;
+        }
+        if (name[0] == '.' || (scl == 3 && name[0] == 'L' && name[1] >= 'A' && name[1] <= 'Z'))
+            continue;                               /* sections, the assembler's own labels */
+        syms[nsyms].addr = img_lo + sh[sec - 1].VirtualAddress + *(const u32 *)(e + 8);
+        syms[nsyms].name = name;
+        syms[nsyms].global = scl == 2;
+        syms[nsyms].func = (type & 0x30) == 0x20;
+        syms[nsyms].dup = scl == 2 ? 0 : (u16)(name_count(name) + 1);   /* (a local: 1 for the first of its name) */
+        nsyms++;
+    }
+    qsort(syms, nsyms, sizeof *syms, cmp_sym);
+}
+
+static int symbols_ready(void)
+{
+    if (syms_state == 2)
+        return 1;
+    if (InterlockedCompareExchange(&syms_state, 1, 0) == 0) {
+        read_symbols();
+        syms_state = 2;
+        return 1;
+    }
+    while (syms_state != 2)
+        Sleep(1);
+    return 1;
+}
 
 void *img_symbol(const char *name)
 {
     u32 i;
+    symbols_ready();
     for (i = 0; i < nsyms; i++)
-        if (symtab[i].shndx && symtab[i].value && (symtab[i].info >> 4) != 0 && !strcmp(strtab + symtab[i].name, name))
-            return (void *)symtab[i].value;
+        if (syms[i].global && !strcmp(syms[i].name, name))
+            return (void *)syms[i].addr;
     for (i = 0; i < nsyms; i++)      /* a local one if no global has the name */
-        if (symtab[i].shndx && symtab[i].value && !strcmp(strtab + symtab[i].name, name))
-            return (void *)symtab[i].value;
+        if (!strcmp(syms[i].name, name))
+            return (void *)syms[i].addr;
     return 0;
-}
-
-static int cmp_addr(const void *a, const void *b)
-{
-    u32 x = symtab[*(const u32 *)a].value, y = symtab[*(const u32 *)b].value;
-    return x < y ? -1 : x > y;
 }
 
 const char *img_symbol_at(u32 addr, u32 *offset)
 {
-    u32 lo = 0, hi = nby_addr;
-    const Elf32_Sym *s;
-    if (!nby_addr || addr < img_lo || addr >= img_hi)
+    u32 lo = 0, hi;
+    symbols_ready();
+    hi = nsyms;
+    if (!nsyms || addr < img_lo || addr >= img_hi || addr < syms[0].addr)
         return 0;
     while (hi - lo > 1) {
         u32 mid = (lo + hi) / 2;
-        if (symtab[by_addr[mid]].value <= addr) lo = mid; else hi = mid;
+        if (syms[mid].addr <= addr) lo = mid; else hi = mid;
     }
-    s = &symtab[by_addr[lo]];
-    if (s->value > addr || (s->size && addr - s->value >= s->size + 64))
-        return 0;
-    *offset = addr - s->value;
-    return strtab + s->name;
+    *offset = addr - syms[lo].addr;
+    return syms[lo].name;
 }
 
-static u8 *read_file(const char *path, u32 *size)
+/* the symbol containing addr (img_symbol_at's), or 0 */
+static const img_sym *sym_at(u32 addr)
+{
+    u32 lo = 0, hi;
+    symbols_ready();
+    hi = nsyms;
+    if (!nsyms || addr < syms[0].addr)
+        return 0;
+    while (hi - lo > 1) {
+        u32 mid = (lo + hi) / 2;
+        if (syms[mid].addr <= addr) lo = mid; else hi = mid;
+    }
+    return &syms[lo];
+}
+
+/* ---------------------------------------------------------------- the tick digest's canonical words
+
+   port/src/heap.c dw2_canon_word hashes a pointer of the game's state as the Linux program has it: into the heap as
+   the offset from the heap's start plus where the heap began in the PS2 window build of that program, into its
+   data or code as that address in the window build's layout. This program's data and code lie otherwise, so a word
+   that points into them is taken as the object it points into (the symbol and the offset) and given the address
+   that object has in the Linux program: DW2_DIGESTMAP names a file of the Linux program's symbols (`nm -p`, in its
+   symbol table's order: tools/pc_port/win_ab.sh). Then the digest of a lockstep run is the Linux program's, tick for
+   tick, where the game did the same. Without the file the heap's offsets are this program's own and data and code
+   pointers stay as they are: such digests compare only with this program's. */
+/* a whole file, with a byte to spare after it; 0 if it cannot be read */
+static u8 *read_file_opt(const char *path, u32 *size)
 {
     HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
     DWORD n, got;
@@ -313,242 +422,244 @@ static u8 *read_file(const char *path, u32 *size)
     if (f == INVALID_HANDLE_VALUE)
         return 0;
     n = GetFileSize(f, 0);
-    p = (u8 *)VirtualAlloc(0, n + 16, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-    if (!p || !ReadFile(f, p, n, &got, 0) || got != n)
-        host_fatal("cannot read %s", path);
+    p = n == INVALID_FILE_SIZE ? 0 : (u8 *)VirtualAlloc(0, n + 16, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    if (!p || !ReadFile(f, p, n, &got, 0) || got != n) {
+        if (p)
+            VirtualFree(p, 0, MEM_RELEASE);
+        CloseHandle(f);
+        return 0;
+    }
     CloseHandle(f);
     *size = n;
     return p;
 }
 
-static const char *unbound_name[256];
-static int nunbound;
+extern char win_data_start[] __asm__("__dw2_data_start"), win_end[] __asm__("_end");
+extern char win_code_start[] __asm__("__dw2_code_start"), win_code_end[] __asm__("__dw2_code_end");
+static name_table linux_syms;
+static u32 linux_heap_canon, linux_ready;
 
-/* one reporting function per unbound import name (the PLT slot calls it with no way to say which) */
-#define UNBOUND(k) static void unbound_##k(void) { host_fatal("the game called %s, which this host does not provide", unbound_name[k]); }
-UNBOUND(0) UNBOUND(1) UNBOUND(2) UNBOUND(3) UNBOUND(4) UNBOUND(5) UNBOUND(6) UNBOUND(7)
-static void (*const unbound_fns[8])(void) = { unbound_0, unbound_1, unbound_2, unbound_3, unbound_4, unbound_5,
-                                              unbound_6, unbound_7 };
-
-extern int host_region;
-static const char *image_name(void);
-static char elf_name[24] = "dw2.elf";
-
-static void load_elf(void)
+static void linux_map(void)
 {
-    char path[MAX_PATH + 16];
-    u32 size, i, nrel;
-    const Elf32_Ehdr *eh;
-    const Elf32_Phdr *ph;
-    const Elf32_Shdr *sh;
-    const Elf32_Dyn *dyn = 0;
-    const Elf32_Sym *dynsym = 0;
-    const char *dynstr = 0;
-    const Elf32_Rel *rel;
-    u32 jmprel = 0, pltrelsz = 0, reltab = 0, relsz = 0;
-    /* the release's own image, dw2-<key>.elf; a lone dw2.elf serves too (its release is checked after loading) */
-    snprintf(elf_name, sizeof elf_name, "%s", image_name());
-    snprintf(path, sizeof path, "%s%s", host_dir, elf_name);
-    elf = read_file(path, &size);
-    if (!elf) {
-        snprintf(path, sizeof path, "%sdw2.elf", host_dir);
-        elf = read_file(path, &size);
-        if (!elf)
-            host_fatal("The game program %s was not found beside dw2.exe.\n\nThe disc found is another release than "
-                       "this copy of the port has a program for.", elf_name);
-        snprintf(elf_name, sizeof elf_name, "dw2.elf");
+    char path[MAX_PATH];
+    u32 size, at, n = 0, exec = 0, end = 0, dstart = 0, cstart = 0, cend = 0, k;
+    u8 *text;
+    name_table cnt;
+    linux_ready = 1;
+    if (!GetEnvironmentVariableA("DW2_DIGESTMAP", path, sizeof path) || !(text = read_file_opt(path, &size))) {
+        linux_heap_canon = ((u32)win_end - img_lo + 0x00200000u + 0xffffu) & ~0xffffu;
+        host_log("digest: without DW2_DIGESTMAP (the Linux program's symbols), this program's own canonical words");
+        return;
     }
-    eh = (const Elf32_Ehdr *)elf;
-    if (memcmp(eh->ident, "\177ELF", 4) || eh->ident[4] != 1 || eh->machine != 3 || (eh->type != 2 && eh->type != 3))
-        host_fatal("%s is not a 32-bit x86 ELF executable", path);
-    ph = (const Elf32_Phdr *)(elf + eh->phoff);
-    if (eh->type == 3) {   /* relocatable (PIE, native plan Step 9.6): all of it wherever Windows has room */
-        u32 lo = 0xffffffffu, hi = 0;
-        u8 *base;
-        for (i = 0; i < eh->phnum; i++)
-            if (ph[i].type == 1) {
-                if (ph[i].vaddr < lo) lo = ph[i].vaddr;
-                if (ph[i].vaddr + ph[i].memsz > hi) hi = ph[i].vaddr + ph[i].memsz;
-            }
-        lo &= ~0xfffu;
-        hi = (hi + 0xfffu) & ~0xfffu;
-        base = (u8 *)VirtualAlloc(0, hi - lo, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-        if (!base)
-            host_fatal("dw2.elf: no room for the image (%u KB, error %lu)", (hi - lo) / 1024, GetLastError());
-        img_bias = (u32)base - lo;
-    } else {   /* the segments outside the PS2 range (the code, tools/pc_port/pc_link.py CODE_BASE): one region */
-        u32 lo = 0xffffffffu, hi = 0;
-        for (i = 0; i < eh->phnum; i++)
-            if (ph[i].type == 1 && ph[i].vaddr >= 0x02000000u) {
-                if (ph[i].vaddr < lo) lo = ph[i].vaddr;
-                if (ph[i].vaddr + ph[i].memsz > hi) hi = ph[i].vaddr + ph[i].memsz;
-            }
-        lo &= ~0xffffu;
-        hi = (hi + 0xfffu) & ~0xfffu;
-        if (hi && VirtualAlloc((void *)lo, hi - lo, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE) != (void *)lo)
-            host_fatal("dw2.elf: cannot place the code at %08x-%08x (error %lu)", lo, hi, GetLastError());
-    }
-    for (i = 0; i < eh->phnum; i++) {
-        if (ph[i].type == 1) {           /* PT_LOAD */
-            u32 lo = ph[i].vaddr & ~0xfffu, hi = (ph[i].vaddr + ph[i].memsz + 0xfffu) & ~0xfffu;
-            if (!img_bias && lo < 0x02000000u && (lo < 0x00100000u || hi > 0x01f58000u))   /* ps2mem.h DW2_HEAP_TOP */
-                host_fatal("dw2.elf: a segment overlaps the PS2 RAM layout's fixed parts (%08x)", ph[i].vaddr);
-            u32 at = ph[i].vaddr + img_bias;
-            memcpy((void *)at, elf + ph[i].offset, ph[i].filesz);
-            memset((u8 *)at + ph[i].filesz, 0, ph[i].memsz - ph[i].filesz);
-            if (at < img_lo) img_lo = at;
-            if (at + ph[i].memsz > img_hi) img_hi = at + ph[i].memsz;
-            if (ph[i].flags & 1) {        /* PF_X */
-                if (at < img_text_lo) img_text_lo = at;
-                if (at + ph[i].memsz > img_text_hi) img_text_hi = at + ph[i].memsz;
-            }
-        } else if (ph[i].type == 2) {    /* PT_DYNAMIC */
-            dyn = (const Elf32_Dyn *)(ph[i].vaddr + img_bias);
-        } else if (ph[i].type == 7) {
-            host_fatal("dw2.elf uses ELF thread-local storage, which this host does not provide");
-        }
-    }
-    /* the full symbol table (the image is linked with -g and not stripped) */
-    sh = (const Elf32_Shdr *)(elf + eh->shoff);
-    for (i = 0; i < eh->shnum; i++)
-        if (sh[i].type == 2) {           /* SHT_SYMTAB */
-            symtab = (const Elf32_Sym *)(elf + sh[i].offset);
-            nsyms = sh[i].size / sizeof(Elf32_Sym);
-            strtab = (const char *)(elf + sh[sh[i].link].offset);
-        }
-    if (symtab && img_bias)              /* the symbols where the image lies (the file's copy is ours to change) */
-        for (i = 0; i < nsyms; i++)
-            if (symtab[i].shndx && symtab[i].shndx < 0xff00u)
-                ((Elf32_Sym *)symtab)[i].value += img_bias;
-    if (symtab) {
-        by_addr = (u32 *)VirtualAlloc(0, nsyms * 4 + 4, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-        for (i = 0; i < nsyms; i++) {
-            int type = symtab[i].info & 15;
-            if (symtab[i].shndx && symtab[i].value >= img_lo && symtab[i].value < img_hi && (type == 1 || type == 2))
-                by_addr[nby_addr++] = i;
-        }
-        qsort(by_addr, nby_addr, 4, cmp_addr);
-    }
-    if (!dyn)
-        host_fatal("dw2.elf has no dynamic section");
-    for (; dyn->tag; dyn++) {
-        switch (dyn->tag) {
-        case 5: dynstr = (const char *)(dyn->val + img_bias); break;
-        case 6: dynsym = (const Elf32_Sym *)(dyn->val + img_bias); break;
-        case 23: jmprel = dyn->val + img_bias; break;
-        case 2: pltrelsz = dyn->val; break;
-        case 17: reltab = dyn->val + img_bias; break;
-        case 18: relsz = dyn->val; break;
-        case 12: dt_init = dyn->val + img_bias; break;
-        case 13: dt_fini = dyn->val + img_bias; break;
-        case 25: dt_init_array = dyn->val + img_bias; break;
-        case 27: dt_init_arraysz = dyn->val; break;
-        case 26: dt_fini_array = dyn->val + img_bias; break;
-        case 28: dt_fini_arraysz = dyn->val; break;
-        }
-    }
-    for (int pass = 0; pass < 2; pass++) {
-        rel = (const Elf32_Rel *)(pass ? jmprel : reltab);
-        nrel = (pass ? pltrelsz : relsz) / sizeof(Elf32_Rel);
-        for (i = 0; rel && i < nrel; i++) {
-            u32 type = rel[i].info & 0xff, s = rel[i].info >> 8;
-            const Elf32_Sym *sym = &dynsym[s];
-            const char *name = dynstr + sym->name;
-            u32 *at = (u32 *)(rel[i].offset + img_bias);
-            void *def;
-            if (type == 8) {             /* R_386_RELATIVE */
-                *at += img_bias;         /* (0 for a fixed-address executable: already final) */
+    text[size] = 0;
+    for (at = 0; at < size; at++)
+        if (text[at] == '\n')
+            n++;
+    table_make(&linux_syms, n);
+    table_make(&cnt, n);
+    for (k = 0; k < 2; k++)                    /* first the ranges, then the names */
+        for (at = 0; at < size;) {
+            char *line = (char *)text + at, *nl = strchr(line, '\n'), *name;
+            u32 addr;
+            char type;
+            if (!nl)
+                nl = line + strlen(line);
+            at = (u32)(nl - (char *)text) + 1;
+            if (k == 0 && *nl == '\n')
+                *nl = 0;
+            if (line[0] == ' ' || strlen(line) < 12 || line[8] != ' ' || line[10] != ' ')
+                continue;                      /* (an undefined name) */
+            addr = strtoul(line, 0, 16);
+            type = line[9];
+            name = line + 11;
+            if (k == 0) {
+                if (!strcmp(name, "__executable_start")) exec = addr;
+                else if (!strcmp(name, "_end")) end = addr;
+                else if (!strcmp(name, "__dw2_data_start")) dstart = addr;
+                else if (!strcmp(name, "__dw2_code_start")) cstart = addr;
+                else if (!strcmp(name, "__dw2_code_end")) cend = addr;
                 continue;
             }
-            if (type == 5) {             /* R_386_COPY: library data the image keeps a copy of */
-                memset(at, 0, sym->size);   /* only C++ type information nothing in the game compares */
-                continue;
+            {
+                u32 dup = (type >= 'a' && type <= 'z') ? table_count(&cnt, name) + 1 : 0;
+                name_slot *s = table_slot(&linux_syms, name, dup);
+                if (!s || s->name)
+                    continue;
+                if (addr - dstart < end - dstart)
+                    s->value = addr - exec + 0x00200000u;
+                else if (addr - cstart < cend - cstart)
+                    s->value = addr - cstart + 0x13000000u;
+                else
+                    continue;
+                s->name = name;
+                s->dup = dup;
             }
-            if (type != 6 && type != 7 && type != 1 && type != 2)
-                host_fatal("dw2.elf: relocation type %u (%s) is not supported", type, name);
-            def = lx_resolve(name);
-            if (!def && sym->shndx)      /* the image's own definition (a weak import it also defines) */
-                def = (void *)(sym->value + img_bias);
-            if (!def && !strcmp(name, "__gmon_start__"))
-                def = 0;
-            else if (!def) {
-                if (nunbound < 8) {
-                    unbound_name[nunbound] = name;
-                    def = (void *)unbound_fns[nunbound++];
-                } else {
-                    def = (void *)unbound_fns[7];
-                }
-                host_log("import %s: not provided by the host", name);
-            }
-            if (type == 1)
-                *at += (u32)def;
-            else if (type == 2)          /* R_386_PC32: a call from code built without -fpie (DT_TEXTREL) */
-                *at += (u32)def - (u32)at;
-            else
-                *at = (u32)def;
         }
+    linux_heap_canon = (end - exec + 0x00200000u + 0xffffu) & ~0xffffu;
+    host_log("digest: the Linux program's canonical words (%s: heap at %08x)", path, linux_heap_canon);
+    if (img_lo < 0x10000000u)               /* (Windows did not give the program its preferred place) */
+        host_log("digest: the program lies low, at %08x: a number of the game there is taken for a pointer", img_lo);
+}
+
+int win_canon(u32 w, u32 lo, u32 hi, u32 *out) __asm__("dw2_win_canon");
+int win_canon(u32 w, u32 lo, u32 hi, u32 *out)
+{
+    const img_sym *s;
+    name_slot *l;
+    if (!linux_ready)
+        linux_map();
+    if (w - lo < hi - lo) {
+        *out = w - lo + linux_heap_canon;
+        return 1;
     }
-    host_log("%s loaded: %08x-%08x, %u symbols", elf_name, img_lo, img_hi, nsyms);
+    if (!linux_syms.s || (w - (u32)win_data_start >= (u32)win_end - (u32)win_data_start &&
+                          w - (u32)win_code_start >= (u32)win_code_end - (u32)win_code_start))
+        return 0;
+    s = sym_at(w);
+    l = s ? table_slot(&linux_syms, s->name, s->dup) : 0;
+    if (!l || !l->name) {
+        static int told;
+        if (told++ < 20)
+            host_log("digest: %08x (%s+%x) has no object of that name in the Linux program", w, s ? s->name : "?",
+                     s ? w - s->addr : 0);
+        return 0;
+    }
+    *out = l->value + (w - s->addr);
+    return 1;
+}
+
+/* DW2_CANONTEST=in,out (a test of the above): the words of a digest dump (DW2_DIGESTDUMP) as this program hashes
+   them, heap at 0xa4000000 as a digest run has it, into out; the program then ends */
+static void canon_test(void)
+{
+    char spec[2 * MAX_PATH], *comma;
+    u32 size, i, *w;
+    u8 *in;
+    HANDLE f;
+    DWORD put;
+    if (!GetEnvironmentVariableA("DW2_CANONTEST", spec, sizeof spec) || !(comma = strchr(spec, ',')))
+        return;
+    *comma = 0;
+    if (!(in = read_file_opt(spec, &size)))
+        host_fatal("DW2_CANONTEST: cannot read %s", spec);
+    w = (u32 *)in;
+    for (i = 0; i < size / 4; i++) {
+        u32 c;
+        if (win_canon(w[i], 0xa4000000u, 0xa4000000u + 0x01b112b0u, &c))
+            w[i] = c;
+    }
+    f = CreateFileA(comma + 1, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    WriteFile(f, in, size & ~3u, &put, 0);
+    CloseHandle(f);
+    host_log("DW2_CANONTEST: %u words", size / 4);
+    ExitProcess(0);
+}
+
+/* ---------------------------------------------------------------- the crash log's report
+
+   The only handler the program installs (native plan section 15): an exception nothing handled, on any thread,
+   is written to dw2.log as the Linux program writes a fault (port/src/runtime.c): what and where, the registers,
+   the calls that led there by the frame pointers (game and port code keep them) and the code addresses on the
+   stack, each named by the program's symbols; then the crash log file, and the program ends with code 4. */
+int host_backtrace_from(const u32 *fp, void **buf, int n);
+void host_symbol_line(u32 a, char *line, int size);
+extern HANDLE host_game_thread;
+
+static LONG WINAPI crash_filter(EXCEPTION_POINTERS *x)
+{
+    static volatile LONG once;
+    const EXCEPTION_RECORD *r = x->ExceptionRecord;
+    const CONTEXT *c = x->ContextRecord;
+    char line[300];
+    void *frames[48];
+    int n, i, m;
+    if (InterlockedExchange(&once, 1)) {     /* a second fault while reporting the first */
+        Sleep(10000);
+        TerminateProcess(GetCurrentProcess(), 4);
+    }
+    host_crash_note("a fault (exception %08lx) in the program's code (the log below says where)",
+                    (unsigned long)r->ExceptionCode);
+    host_log("crash: exception %08lx at %08lx%s", (unsigned long)r->ExceptionCode, (unsigned long)(u32)r->ExceptionAddress,
+             GetCurrentThread() && GetCurrentThreadId() == GetThreadId(host_game_thread) ? " (the game thread)" : "");
+    if ((r->ExceptionCode == EXCEPTION_ACCESS_VIOLATION || r->ExceptionCode == EXCEPTION_IN_PAGE_ERROR) &&
+        r->NumberParameters >= 2)
+        host_log("  %s address %08lx", r->ExceptionInformation[0] == 0 ? "reading" : r->ExceptionInformation[0] == 8 ?
+                 "executing" : "writing", (unsigned long)r->ExceptionInformation[1]);
+    host_log("  eax ecx edx ebx esi edi ebp esp %08lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx",
+             c->Eax, c->Ecx, c->Edx, c->Ebx, c->Esi, c->Edi, c->Ebp, c->Esp);
+    host_log("  eip %08lx eflags %08lx", c->Eip, c->EFlags);
+    host_log("backtrace:");
+    host_symbol_line((u32)c->Eip, line, sizeof line);
+    host_log_write(line, (unsigned int)strlen(line));
+    n = host_backtrace_from((const u32 *)c->Ebp, frames, 48);
+    for (i = 0; i < n; i++) {
+        host_symbol_line((u32)frames[i], line, sizeof line);
+        host_log_write(line, (unsigned int)strlen(line));
+    }
+    /* the frame chain stops at a bad call (through a null pointer): the code addresses on the stack instead */
+    host_log("code addresses on the stack (newest first):");
+    {
+        const u32 *sp = (const u32 *)c->Esp;
+        MEMORY_BASIC_INFORMATION mi;
+        int words = 0;
+        if (VirtualQuery(sp, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & PAGE_GUARD))
+            words = (int)(((u32)mi.BaseAddress + mi.RegionSize - (u32)sp) / 4);
+        for (i = 0, m = 0; i < words && i < 256 && m < 24; i++)
+            if (sp[i] >= img_text_lo && sp[i] < img_text_hi) {
+                host_symbol_line(sp[i], line, sizeof line);
+                host_log_write(line, (unsigned int)strlen(line));
+                m++;
+            }
+    }
+    host_exit(4);
+    return EXCEPTION_EXECUTE_HANDLER;
 }
 
 /* ---------------------------------------------------------------- the game thread */
 
 static dw2_host_api host_api;
 HANDLE host_game_thread;
+static u32 main_mxcsr;
+static u16 main_fcw;
 
-static void run_initialisers(void)
-{
-    u32 i, off;
-    int trace = GetEnvironmentVariableA("DW2_HOSTTRACE", 0, 0) != 0;
-    if (dt_init)
-        CALL_IMAGE0(dt_init);
-    for (i = 0; i < dt_init_arraysz / 4; i++) {
-        u32 fn = ((u32 *)dt_init_array)[i];
-        if (trace) {
-            const char *s = img_symbol_at(fn, &off);
-            host_log("initialiser %08x %s", fn, s ? s : "?");
-        }
-        if (fn && fn != 0xffffffffu)
-            CALL_IMAGE3(fn, 0, 0, 0);
-    }
-    if (trace)
-        host_log("initialisers done");
-}
-
-void lx_run_fini(void)
-{
-    u32 i;
-    for (i = dt_fini_arraysz / 4; i-- > 0;) {
-        u32 fn = ((u32 *)dt_fini_array)[i];
-        if (fn && fn != 0xffffffffu)
-            CALL_IMAGE0(fn);
-    }
-    if (dt_fini)
-        CALL_IMAGE0(dt_fini);
-}
-
+/* The game's main on a thread of its own with a large stack (the Linux program runs it on the main thread's 8 MB),
+   with the floating-point modes the port's constructors set on the first thread (port/src/runtime.c: the EE's
+   rounding and flushing), as a Linux thread inherits them. */
 static DWORD WINAPI game_thread(void *arg)
 {
     static char *argv[2] = { "dw2", 0 };
     static char *envp[1] = { 0 };
-    void *main_fn = img_symbol("main");
-    u32 ret;
+    int ret;
     (void)arg;
-    lx_thread_setup();
-    host_log("game thread: initialisers");
+    __asm__ volatile("ldmxcsr %0" : : "m"(main_mxcsr));
+    __asm__ volatile("fldcw %0" : : "m"(main_fcw));
     host_started = 1;
-    if (!main_fn)
-        host_fatal("dw2.elf has no main");
-    run_initialisers();
-    ret = CALL_IMAGE3(main_fn, 1, argv, envp);
-    host_log("the game's main returned %d", (int)ret);
-    host_exit((int)ret);
+    ret = dw2_game_main(1, argv, envp);
+    host_log("the game's main returned %d", ret);
+    host_exit(ret);
 }
 
-/* every 5 s (DW2_HOSTSTATUS=1, or always until the first frame): vertical blanks, signal delivery, frames, and
-   where the game thread is */
-extern volatile LONG sig_stats[4];
-u32 sig_game_eip(u32 *chain, int max);
+/* where the game thread is: its instruction and the return addresses of its frames */
+static u32 game_where(u32 *chain, int max)
+{
+    CONTEXT c;
+    u32 eip = 0;
+    int k;
+    for (k = 0; k < max; k++)
+        chain[k] = 0;
+    if (!host_game_thread || SuspendThread(host_game_thread) == (DWORD)-1)
+        return 0;
+    c.ContextFlags = CONTEXT_CONTROL;
+    if (GetThreadContext(host_game_thread, &c)) {
+        eip = c.Eip;
+        host_backtrace_from((const u32 *)c.Ebp, (void **)chain, max);
+    }
+    ResumeThread(host_game_thread);
+    return eip;
+}
+
+/* every 5 s (DW2_HOSTSTATUS=1, or always until the first frame): vertical blanks, frames, and where the game
+   thread is */
 extern volatile LONG video_frames;
 
 static DWORD WINAPI status_thread(void *arg)
@@ -568,33 +679,26 @@ static DWORD WINAPI status_thread(void *arg)
             u32 chain[8];
             char line[600];
             int k, n = 0;
-            eip = sig_game_eip(chain, 8);
+            eip = game_where(chain, 8);
             s = img_symbol_at(eip, &off);
-            host_log("status: game frames %u heap top %08x vblanks %u ticks %ld redirected %ld deferred-run %ld missed %ld frames %ld game at %08x %s+%x",
-                     game_frames ? *game_frames : 0, heap_top ? *heap_top : 0, vblanks ? vblanks() : 0, sig_stats[0], sig_stats[1], sig_stats[2], sig_stats[3], video_frames,
-                     eip, s ? s : "(host or system)", off);
+            host_log("status: game frames %u heap top %08x vblanks %u frames %ld game at %08x %s+%x",
+                     game_frames ? *game_frames : 0, heap_top ? *heap_top : 0, vblanks ? vblanks() : 0, video_frames,
+                     eip, s ? s : "(Windows)", off);
             line[0] = 0;
             for (k = 0; k < 8 && chain[k] && n < 520; k++) {
                 s = img_symbol_at(chain[k], &off);
                 n += snprintf(line + n, sizeof line - n, " %s+%x", s ? s : "?", off);
             }
             host_log("  stack:%s", line);
-            {
-                void sig_state(long *v);
-                long v[3];
-                sig_state(v);
-                host_log("  delivery: in a host call %ld, in a handler %ld, tick pending %ld", v[0], v[1], v[2]);
-            }
         }
     }
     return 0;
 }
 
-/* DW2_HOSTPROFILE=1: sample where each thread that runs image code is, 1000 times a second; every 10 s write the
-   busiest functions of each thread with their share of its samples; time in the host or Windows goes to the image
-   function that called (the first address of image code on the stack) */
-int lx_pool_threads(HANDLE *out, int max);
-extern HANDLE host_game_thread;
+/* DW2_HOSTPROFILE=1: sample where the game thread and the port's threads are, 1000 times a second; every 10 s write
+   the busiest functions of each thread with their share of its samples; time in Windows or a driver goes to the
+   program's function that called (the first address of the program's code on the stack) */
+int host_port_threads(HANDLE *out, int max);      /* posix.c */
 #define PROF_SLOTS 4096
 typedef struct { u32 fn; u32 count; } prof_slot;
 
@@ -611,7 +715,7 @@ static DWORD WINAPI profile_thread(void *arg)
         int n, t;
         Sleep(1);
         th[0] = host_game_thread;
-        n = 1 + lx_pool_threads(th + 1, 16);
+        n = 1 + host_port_threads(th + 1, 16);
         for (t = 0; t < n; t++) {
             CONTEXT c;
             u32 eip, off = 0, h, k;
@@ -688,8 +792,8 @@ static DWORD WINAPI profile_thread(void *arg)
 
    The folder gamefiles\ beside the program holds the user's disc images, one release to a folder by habit
    (gamefiles\us, gamefiles\de, ...) though any folder name will do: a disc is known by what is on it, the boot
-   executable in its root directory (dw2_regions.h). Each release has its own game image, dw2-<key>.elf, built from
-   that release's source, and the host runs the one that belongs to the disc. With several discs there, `game=` in
+   executable in its root directory (dw2_regions.h). Each release has its own program, dw2-<key>.exe, built from
+   that release's source, and the one that belongs to the disc runs (become). With several discs there, `game=` in
    dw2.ini (or DW2_GAME) says which; left at auto, the first found of US, Europe, Japan, France, Germany. */
 #include "dw2_regions.h"
 
@@ -765,6 +869,11 @@ static void scan_folder(const char *dir)
         } while (FindNextFileA(h, &fd));
         FindClose(h);
     }
+}
+
+static u8 *read_file(const char *path, u32 *size)
+{
+    return read_file_opt(path, size);
 }
 
 /* game= from dw2.ini, before the settings proper are read (video.c): the release is chosen first of all */
@@ -893,11 +1002,42 @@ static void find_mod_files(void)
     host_log("mod disc: %s", path);
 }
 
-static const char *image_name(void)
+/* the program of a release, beside this one */
+static void program_of(int region, char *path, int size)
 {
-    static char name[24];
-    snprintf(name, sizeof name, "dw2-%s.elf", dw2_regions[host_region < 0 ? 1 : host_region].key);
-    return name;
+    snprintf(path, size, "%sdw2-%s.exe", host_dir, dw2_regions[region < 0 || region >= DW2_REGIONS ? 1 : region].key);
+}
+
+/* The disc found is another release's: that release's program runs in this one's place, with the same environment
+   and command line (as the Linux program executes the other, host_linux.c become). This one waits for it and ends
+   with its exit code, so whoever started this one sees the game end. */
+static void become(int region)
+{
+    char exe[MAX_PATH + 32];
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    DWORD code = 9;
+    program_of(region, exe, sizeof exe);
+    if (GetFileAttributesA(exe) == INVALID_FILE_ATTRIBUTES)
+        host_fatal("This is the program of %s, but the disc found is %s.\n\nThis copy of the port has no %s for it.",
+                   dw2_regions[dw2_image_region_v].title, dw2_regions[region].title, exe + lstrlenA(host_dir));
+    host_log("the disc is %s: %s runs in this program's place", dw2_regions[region].title, exe + lstrlenA(host_dir));
+    if (files_from_scan)
+        SetEnvironmentVariableA("DW2_GAMEFILES", 0);    /* (it looks at the game files itself, as this one did) */
+    if (log_file != INVALID_HANDLE_VALUE) {
+        CloseHandle(log_file);                          /* (the other program writes dw2.log) */
+        log_file = INVALID_HANDLE_VALUE;
+    }
+    memset(&si, 0, sizeof si);
+    si.cb = sizeof si;
+    if (!CreateProcessA(exe, GetCommandLineA(), 0, 0, TRUE, 0, 0, host_dir, &si, &pi)) {
+        log_open();
+        host_fatal("%s could not be started (error %lu).", exe, GetLastError());
+    }
+    AllowSetForegroundWindow(pi.dwProcessId);
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    GetExitCodeProcess(pi.hProcess, &code);
+    ExitProcess(code);
 }
 
 /* ---------------------------------------------------------------- languages
@@ -937,7 +1077,7 @@ static void find_languages(void)
         r = order[k];
         if (r == host_region || !region_disc[r][0])
             continue;
-        snprintf(val, sizeof val, "%sdw2-%s.elf", host_dir, dw2_regions[r].key);
+        program_of(r, val, sizeof val);
         if (GetFileAttributesA(val) != INVALID_FILE_ATTRIBUTES)
             host_text_have |= 1u << r;
         if ((r != 0) != family)
@@ -1154,7 +1294,7 @@ void host_restart(void)
         snprintf(name, sizeof name, "DW2_VOICE_%d", i);
         SetEnvironmentVariableA(name, 0);
     }
-    GetModuleFileNameA(0, exe, sizeof exe);
+    program_of(host_text_choice, exe, sizeof exe);           /* (the chosen release's program) */
     memset(&si, 0, sizeof si);
     si.cb = sizeof si;
     if (log_file != INVALID_HANDLE_VALUE) {
@@ -1200,42 +1340,45 @@ static void find_saves(void)
     host_log("saves: %s", path);
 }
 
-__declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
+/* ---------------------------------------------------------------- the start
+
+   First of all, before the port's own start-up (its constructors have the numbers 101 and up, and they read the
+   disc): the folder, the log, the crash filter, the disc and with it the release, which may be another program's. */
+__attribute__((constructor(100))) static void host_first(void)
 {
-    HANDLE th;
-    DWORD tid;
     char *slash;
-    /* everything that allocates comes after the PS2 range is ours */
-    map_ps2_space(launcher_base);
     GetModuleFileNameA(0, host_dir, sizeof host_dir);
     slash = strrchr(host_dir, '\\');
     if (slash) slash[1] = 0; else host_dir[0] = 0;
     SetCurrentDirectoryA(host_dir);
     log_open();
-    host_log("PS2 address space mapped");
+    image_ranges();
+    host_log("the program: %08x-%08x", img_lo, img_hi);
+    SetUnhandledExceptionFilter(crash_filter);
+    canon_test();
+    find_game_files();
+    if (host_region != dw2_image_region_v)
+        become(host_region);
     resume_begin();
     find_saves();
-    find_game_files();
     find_mod_files();
     {
         char gf[MAX_PATH];
         GetEnvironmentVariableA("DW2_GAMEFILES", gf, sizeof gf);
         host_log("game files: %s", gf);
     }
-    load_elf();
     resume_family();
-    {   /* the image is the disc's release? (dw2_image_region, port/src/cdvd.c; an image without it is the US one) */
-        int *reg = (int *)img_symbol("dw2_image_region");
-        int is = reg ? *reg : 1;
-        if (is != host_region)
-            host_fatal("%s is the program of %s, but the disc found is %s.\n\nThis copy of the port has no %s for it.",
-                       elf_name, dw2_regions[is < 0 || is >= DW2_REGIONS ? 1 : is].title,
-                       dw2_regions[host_region].title, image_name());
-        reg = (int *)img_symbol("dw2_image_pal");
-        host_pal = reg && *reg;
-        host_log("release: %s, %s ticks a second", dw2_regions[host_region].title, host_pal ? "50" : "60");
-        find_languages();
-    }
+    host_pal = dw2_image_pal_v;
+    host_log("release: %s, %s ticks a second", dw2_regions[host_region].title, host_pal ? "50" : "60");
+    find_languages();
+}
+
+/* ... and after the constructors: the window, the renderer, the pad and the sound for the game, and its thread */
+int main(int argc, char **argv)
+{
+    DWORD tid;
+    HANDLE th;
+    (void)argc; (void)argv;
     host_api.version = DW2_HOST_API_VERSION;
     host_api.present = video_present;
     host_api.pad = input_pad;
@@ -1250,29 +1393,25 @@ __declspec(dllexport) void __stdcall dw2host_run(void *launcher_base)
         host_api.carry = host_carry;
         host_api.rumble = input_rumble;
     }
-    {
-        dw2_host_api **slot = (dw2_host_api **)img_symbol("dw2_host");
-        if (!slot)
-            host_fatal("dw2.elf has no dw2_host (it was not built for this host)");
-        *slot = &host_api;
-    }
     video_init();
     {
         const dw2_gpu_api *video_gpu(void);
-        host_api.gpu = video_gpu();        /* before the image's first thread starts */
+        host_api.gpu = video_gpu();
     }
     input_init();
     audio_init();
-    /* every host thread starts here, while the PE header copy at 0x00100000 is intact (map_ps2_space) */
-    th = CreateThread(0, 4u << 20, game_thread, 0, CREATE_SUSPENDED | STACK_SIZE_PARAM_IS_A_RESERVATION, &tid);
+    dw2_host_slot = &host_api;
+    __asm__ volatile("stmxcsr %0" : "=m"(main_mxcsr));
+    __asm__ volatile("fnstcw %0" : "=m"(main_fcw));
+    th = CreateThread(0, 16u << 20, game_thread, 0, CREATE_SUSPENDED | STACK_SIZE_PARAM_IS_A_RESERVATION, &tid);
     if (!th)
         host_fatal("cannot start the game thread (error %lu)", GetLastError());
-    sig_init(tid, th);
-    lx_thread_pool_init();
-    CreateThread(0, 64 << 10, status_thread, 0, 0, 0);
     host_game_thread = th;
+    CreateThread(0, 64 << 10, status_thread, 0, 0, 0);
     if (GetEnvironmentVariableA("DW2_HOSTPROFILE", 0, 0))
         CreateThread(0, 64 << 10, profile_thread, 0, 0, 0);
+    host_log("the host is up, the game starts");
     ResumeThread(th);
     video_run();
 }
+
