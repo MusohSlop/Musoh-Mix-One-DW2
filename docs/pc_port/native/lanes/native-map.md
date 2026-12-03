@@ -59,18 +59,18 @@ item, what is left for the 64-bit lane.
 ## State
 
 - 2026-12-02: lane opened by main (branch `native-map` from 462afce0, worktree `..\worktrees\native-map`).
-- Done and committed: 9.1 (no register page), 9.2 (no scratchpad; `port/src/named_memory.c`), 9.3 (no mirror; the
-  cache calls out of every C unit), 9.4 (zero-init, host stack, no `--wrap=main`), 9.5 (the heap is `heap_arena`,
-  in the window by default), the Windows loader for a PIE image, `pc_link.py --pie` (off), dump_compare.py,
-  data_false_pointers.py (0 numbers).
-- Open in 9.4: the soak differs from main's baseline from tick 32436 (one unit's contact test: range 1e6 against
-  173196); the cause is the zero-init of some game unit (zero-init alone on the PS2-RAM stack differs the same way);
-  being bisected by unit groups (`zi.sh` in the lane's scratch folder: the pre-9.4 tree with the flag for a regex
-  of units).
-- Blocked on lane native-lists (render.c, draw2d.c name what they draw by PS2-masked addresses): the heap anywhere,
-  PIE / address randomisation, the packet buffers and VU sections off the window, then 9.7's deletions.
-- Next: the soak cause; then the five releases (base recorded: `~/dw2-baselines/native-map/68b20760/<r>`, by
-  standing5.sh record from a 68b20760 build), the attract loop, merge main, hand back.
+- Done and committed: 9.1 (no register page), 9.2 (no scratchpad; `port/src/named_memory.c`), 9.3 (no mirror; no
+  cache call left in any object of the link; platform.c's FlushCache gone), 9.4 (zero-init, host stack, no
+  `--wrap=main`; CollisionDetectUnitLine's stale `up` guarded: see the Log), 9.5 (the heap is `heap_arena`, in the
+  window by default), the Windows loader for a PIE image, `pc_link.py --pie` (off), dump_compare.py,
+  data_false_pointers.py (0 numbers). Main merged at af213b52 (lane native-lists).
+- Blocked on the renderer (render.c `list_sent` / `list_open` `& 0x0fffffff`, draw2d.c `d2_name` `& 0x01ffffff` and
+  bit 31; main's files): the heap anywhere (HEAP_ANYWHERE), PIE by default, the packet buffers off 0x100000 (code in
+  the Log), the VU sections and their aliases off the window, then 9.7's deletions.
+- Next: the US A/B of the merged branch against main's e33f1882 baselines (the soak is expected to differ from tick
+  32436: the 9.4 guard), the four other releases (their 68b20760 Free Mode recorded:
+  `~/dw2-baselines/native-map/68b20760/<r>`; re-record from e33f1882 for a frame-exact comparison), the attract loop,
+  the Progress entry, hand back.
 
 ## Log
 
@@ -121,3 +121,21 @@ item, what is left for the 64-bit lane.
   `(int)p < (int)end` loops compare within one object (no object straddles 0x80000000); no pointer is hashed,
   divided or taken modulo. The PS2-masked addresses are all in the port's renderer (above). data_false_pointers.py:
   0 words are numbers (it now reads the PS2 text of a PC guard in a data unit).
+- 9.4, the soak: with every local zeroed the US soak differed from main's baseline from tick 32436 (one unit found
+  an enemy in reach: range 173196 instead of 1e6). Bisected on the pre-9.4 tree, zero-init given to unit groups
+  (each run past tick 32436 in 900 s): 026_unitalgo+036_collisionf differ, 016_comalgo+legacy slot-B+021_frame do
+  not; 036_collisionf differs, 026_unitalgo not; CollisionDetectUnitLine.c alone differs. Its `up` has x and y set
+  only; the outer product multiplies direction.y (exactly 0) by up.z. On the EE that is 0 whatever the stack held;
+  on the PC a stale NaN or infinity pattern (an int -1) made normalUL a NaN. A copy of the function with a logging
+  block diverged already at tick 4646: its result depends on the stack's leftovers.
+- Decided (agent): CollisionDetectUnitLine sets up.z = up.w = 0 under the PC guard (what the EE computes with), and
+  the game units keep -ftrivial-auto-var-init=zero. The soak therefore differs from main's soak baselines from tick
+  32436: a correction toward the PS2, not a pointer move; main's soak baseline needs re-recording after the merge.
+  Reason: NATIVE_PLAN 13 item 4 says a place where zero and the stale value differ is a real bug to guard in source;
+  the stale value was a host-stack accident the PS2 cannot produce.
+- Main merged (af213b52): three conflicts were cache calls inside PC branches native-lists rewrote; main's lines
+  without FlushCache. The opening's C++ units' cache calls deleted afterwards (their owner has handed back).
+- The packet-buffer move, ready for when the renderer uses whole addresses: set_main_callback's PC branch calls
+  `dw2_packet_buffer(0x100000)` etc. (named_memory.c: a 1 MB `dw2_big_alloc` block with the PS2 offsets), and
+  dw2_canon_word maps that block to 0x100000. Tried on this branch: "a packet sent without its list" (render.c
+  masks the sent address to 28 bits), so taken out again.
