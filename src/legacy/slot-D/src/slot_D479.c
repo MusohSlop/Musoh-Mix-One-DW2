@@ -1,8 +1,16 @@
 struct Def469 {unsigned char p0[6],linked,p7;unsigned short hp;unsigned char leader,p11[4],parent,rank,p17,character,behavior,p20[6];unsigned short value;unsigned char p28[4];};
 struct Unit469 {float pos[2],prev[2],target[2];unsigned char pad0[6],from[2],pad1[2],dest[2],pad2[2],units,bit;unsigned short timer;short hp,current,max;unsigned char team,moveMask,wait,killer,pad3,mode,flags,unknown,targetUnit,dead,pad4,kills;unsigned short timer2,totalKills;int score;unsigned char pad5[8];struct Def469*definition;};
 struct Cell469 {unsigned char departures[2],arrivals[2],pad[4],groups[2],units[2];int mask;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Soldier478 {unsigned char pad[10];signed char x,z;unsigned char pad12[16],active,visible,pad30[82]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad30_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_1a0[92]; void *dw2_p1fc; unsigned char dw2_pad30_200[28]; void *dw2_p21c; unsigned char dw2_pad30_220[48];};
+#else
 struct Soldier478 {unsigned char pad[10];signed char x,z;unsigned char pad12[16],active,visible,pad30[562];};
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Battle478 {struct Soldier478 units[9];unsigned char pad[12]; void *dw2_p14dc;};
+#else
 struct Battle478 {struct Soldier478 units[9];unsigned char pad[16];};
+#endif
 struct Main478 {unsigned char pad[0x3e30];struct Soldier478*player;};
 extern struct Battle478*unit_group;extern struct Main478 maindata;
 extern int abs(int);

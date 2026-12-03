@@ -8,7 +8,11 @@
 #define wait_mode wait_mode_a
 #define mounted mounted_a
 #define check_jump_attack check_jump_attack_a
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit{unsigned char p[0x10];short max,charge;unsigned char active,p1[2],type,p2[9],flags,p3,skill,weapon,p4[13];unsigned short timer;unsigned char p5[0x3c]; void *dw2_p70;unsigned int*status; void *dw2_p78, *dw2_p7c, *dw2_p80, *dw2_p84, *dw2_p88; unsigned char dw2_p6_8c[0x158];unsigned int state;}Unit;
+#else
 typedef struct Unit{unsigned char p[0x10];short max,charge;unsigned char active,p1[2],type,p2[9],flags,p3,skill,weapon,p4[13];unsigned short timer;unsigned char p5[0x40];unsigned int*status;unsigned char p6[0x16c];unsigned int state;}Unit;
+#endif
 extern int rand(void),check_jump_attack(void*,Unit*,Unit*);
 extern unsigned char battle_percentage[2][10][9];extern unsigned short available_flag[2][8];
 static __inline__ int mounted(Unit*u){if(!u->active||u->type!=6)return 0;return 1;}
@@ -25,6 +29,20 @@ static void cavalry_tu_prelude(void*g,Unit*u,Unit*t){int special,allowed,skill,w
 #else
 #define JUMP_ATTACK(g,u,t) check_jump_attack(g,u,t)
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit {
+    unsigned char pad00[0x10];
+    short max, charge;
+    unsigned char index, pad15[2], action;
+    unsigned char pad18[9], flags, pad22, skill, weapon, pad25[13];
+    unsigned short timer;
+    unsigned char pad34[60]; void *dw2_p70;
+    unsigned int *motion_flags;
+    unsigned char pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad78_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad78_8c_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad78_8c_1a0[68];
+    unsigned int control;
+    unsigned char pad1e8[20]; void *dw2_p1fc; unsigned char dw2_pad1e8_200[28]; void *dw2_p21c; unsigned char dw2_pad1e8_220[48];
+} Unit;
+#else
 typedef struct Unit {
     unsigned char pad00[0x10];
     short max, charge;
@@ -37,6 +55,7 @@ typedef struct Unit {
     unsigned int control;
     unsigned char pad1e8[0x68];
 } Unit;
+#endif
 extern int rand(void),check_jump_attack(void*,Unit*,Unit*);
 static __inline__ int cavalry_follower(const Unit*u){if(!u->index||MOD_AI_TYPE(u->action)!=6)return 0;return 1;}
 static __inline__ void wait_mode(Unit*u){u->control|=0x14000;u->flags&=~2;u->timer=80;}

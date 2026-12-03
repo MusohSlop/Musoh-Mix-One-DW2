@@ -26,7 +26,11 @@ struct Clear2{char modes[2][STG_MODE_N],env[2][144];struct Packet2 packets[2];ch
 extern struct Clear2*cl2buf;extern int cl2_data_max;extern u64 SPTEX_TAG[2];extern short bf_s_xy[18][9],cl2_mj_xy[13][STG_XY_W],cl2_g_xy[];extern const char*cl2_moji[9];
 extern int set_general_name_id(int);extern void g_init_SpriTex(void*,int),g_set_SprtXYZ(void*,int*,unsigned),g_set_SprtUV(void*,int*);extern int stgclear2_set_bu_kai(void);extern int stgclear2_set_go_param(int),stgclear2_set_goei(int);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[32]; void *dw2_p20; void *dw2_p24; void *dw2_p28; void *dw2_p2c; void *dw2_p30; void *dw2_p34; void *dw2_p38; char dw2_pad_3c[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float direction[4],position[4];} Frame;
+#else
 typedef struct {char pad[64];float direction[4],position[4];} Frame;
+#endif
 typedef struct {char pad[80];Frame frame;} Unit;
 extern Unit *stgclear_unit;extern int gGameMode;
 extern void run_frame0(Frame*),SetCameraPos(float*),SetCameraInt(float*),SetView(void),make_stage_clip_matrix(void),SetLight(void),calc_unit_matrix(void),disp_unit(void),g_set_briefing_back(void*),stgclear2_set_gauge(int),g_clear_font_moji(void*,int);

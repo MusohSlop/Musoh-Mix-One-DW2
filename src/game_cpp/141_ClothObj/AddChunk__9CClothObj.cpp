@@ -12,11 +12,19 @@ public:
     unsigned int *AddChunk(unsigned int *packet, int texture, int flag);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char m_base[0x5c];
+    virtual ~CBaseObj();
+};
+#else
 class CBaseObj {
 public:
     char m_base[0x5c];
     virtual ~CBaseObj();
 };
+#endif
 
 namespace CU {
 template <class T, int N> class CPtrArray {

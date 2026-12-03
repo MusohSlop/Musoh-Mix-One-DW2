@@ -38,6 +38,16 @@ public:
     unsigned int *AddChunk(unsigned int *p, int id, int flag);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj : public CMatrix { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CVector m_pos;              /* 0x40 */
+    float m_scale;              /* 0x50 */
+    short m_texture;            /* 0x54 */
+    char pad56[6]; void *dw2_p5c;
+    unsigned int *PostsetChunk(unsigned int *p);
+};
+#else
 class CBaseObj : public CMatrix {
 public:
     CVector m_pos;              /* 0x40 */
@@ -46,7 +56,17 @@ public:
     char pad56[0x60 - 0x56];
     unsigned int *PostsetChunk(unsigned int *p);
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CPlaneObj2 : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); public:
+    CPlaneData2 *m_pData;       /* 0x60 */
+    float m_uOffset;            /* 0x64 */
+    float m_vOffset;            /* 0x68 */
+    unsigned int *AddChunkNormalPacket(unsigned int *p, CTextureManager *tm);
+};
+#else
 class CPlaneObj2 : public CBaseObj {
 public:
     CPlaneData2 *m_pData;       /* 0x60 */
@@ -54,6 +74,7 @@ public:
     float m_vOffset;            /* 0x68 */
     unsigned int *AddChunkNormalPacket(unsigned int *p, CTextureManager *tm);
 };
+#endif
 
 union UL {
     unsigned long ul;

@@ -29,6 +29,17 @@ typedef union {
     u16 packed;
 } UnitTarget;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {
+    u8 pad0[0x18];
+    UnitTarget target;
+    u8 pad1a[2];
+    u8 dead, visible;
+    u8 pad1e[82]; void *dw2_p70;
+    unsigned int *status;
+    u8 pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; u8 dw2_pad78_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_dw2_pad78_8c_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_dw2_pad78_8c_1a0[92]; void *dw2_p1fc; u8 dw2_pad78_200[28]; void *dw2_p21c; u8 dw2_pad78_220[48];
+} Unit;
+#else
 typedef struct {
     u8 pad0[0x18];
     UnitTarget target;
@@ -38,13 +49,23 @@ typedef struct {
     unsigned int *status;
     u8 pad78[0x250 - 0x78];
 } Unit;
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {
+    Unit unit[9];
+    u8 side, leader;
+    short index;
+    u8 pad14d4[8]; void *dw2_p14dc;
+} UnitGroup;
+#else
 typedef struct {
     Unit unit[9];
     u8 side, leader;
     short index;
     u8 pad14d4[12];
 } UnitGroup;
+#endif
 
 typedef struct {
     u8 pad[0x3e38];

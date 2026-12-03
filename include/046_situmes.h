@@ -48,6 +48,23 @@ typedef struct SituGroup {
     SituUnitData *data;
 } SituGroup;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct SituUnit {
+    unsigned char pad0[8];
+    unsigned char cell_x;           /* 0x08: map cell of the unit */
+    signed char cell_y;             /* 0x09 */
+    unsigned char pada[0xc], side;
+    unsigned char pad17[0xf], kind;
+    unsigned char pad27, type;
+    unsigned char pad29[7];
+    unsigned short kills;           /* 0x30 */
+    unsigned char pad32[62]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad32_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad32_90[4];
+    float heading;
+    unsigned char pad98[0x108];
+    SituVector position;
+    unsigned char tail[76]; void *dw2_p1fc; unsigned char dw2_tail_200[28]; void *dw2_p21c; unsigned char dw2_tail_220[160]; void *dw2_p2c0; void *dw2_p2c4; void *dw2_p2c8; void *dw2_p2cc; void *dw2_p2d0; void *dw2_p2d4; void *dw2_p2d8; unsigned char dw2_tail_2dc[4]; char dw2_a2e0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_2e0[272]; char dw2_a3f0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_3f0[92]; void *dw2_p44c; unsigned char dw2_tail_450[28]; void *dw2_p46c; unsigned char dw2_tail_470[160]; void *dw2_p510; void *dw2_p514; void *dw2_p518; void *dw2_p51c; void *dw2_p520; void *dw2_p524; void *dw2_p528; unsigned char dw2_tail_52c[4]; char dw2_a530[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_530[272]; char dw2_a640[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_640[92]; void *dw2_p69c; unsigned char dw2_tail_6a0[28]; void *dw2_p6bc; unsigned char dw2_tail_6c0[160]; void *dw2_p760; void *dw2_p764; void *dw2_p768; void *dw2_p76c; void *dw2_p770; void *dw2_p774; void *dw2_p778; unsigned char dw2_tail_77c[4]; char dw2_a780[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_780[272]; char dw2_a890[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_890[92]; void *dw2_p8ec; unsigned char dw2_tail_8f0[28]; void *dw2_p90c; unsigned char dw2_tail_910[160]; void *dw2_p9b0; void *dw2_p9b4; void *dw2_p9b8; void *dw2_p9bc; void *dw2_p9c0; void *dw2_p9c4; void *dw2_p9c8; unsigned char dw2_tail_9cc[4]; char dw2_a9d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_9d0[272]; char dw2_aae0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_ae0[92]; void *dw2_pb3c; unsigned char dw2_tail_b40[28]; void *dw2_pb5c; unsigned char dw2_tail_b60[160]; void *dw2_pc00; void *dw2_pc04; void *dw2_pc08; void *dw2_pc0c; void *dw2_pc10; void *dw2_pc14; void *dw2_pc18; unsigned char dw2_tail_c1c[4]; char dw2_ac20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_c20[272]; char dw2_ad30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_d30[92]; void *dw2_pd8c; unsigned char dw2_tail_d90[28]; void *dw2_pdac; unsigned char dw2_tail_db0[160]; void *dw2_pe50; void *dw2_pe54; void *dw2_pe58; void *dw2_pe5c; void *dw2_pe60; void *dw2_pe64; void *dw2_pe68; unsigned char dw2_tail_e6c[4]; char dw2_ae70[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_e70[272]; char dw2_af80[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_f80[92]; void *dw2_pfdc; unsigned char dw2_tail_fe0[28]; void *dw2_pffc; unsigned char dw2_tail_1000[160]; void *dw2_p10a0; void *dw2_p10a4; void *dw2_p10a8; void *dw2_p10ac; void *dw2_p10b0; void *dw2_p10b4; void *dw2_p10b8; unsigned char dw2_tail_10bc[4]; char dw2_a10c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_10c0[272]; char dw2_a11d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_11d0[92]; void *dw2_p122c; unsigned char dw2_tail_1230[28]; void *dw2_p124c; unsigned char dw2_tail_1250[160]; void *dw2_p12f0; void *dw2_p12f4; void *dw2_p12f8; void *dw2_p12fc; void *dw2_p1300; void *dw2_p1304; void *dw2_p1308; unsigned char dw2_tail_130c[4]; char dw2_a1310[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_1310[272]; char dw2_a1420[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_1420[92]; void *dw2_p147c; unsigned char dw2_tail_1480[28]; void *dw2_p149c; unsigned char dw2_tail_14a0[60]; void *dw2_p14dc;
+} SituUnit;
+#else
 typedef struct SituUnit {
     unsigned char pad0[8];
     unsigned char cell_x;           /* 0x08: map cell of the unit */
@@ -63,6 +80,7 @@ typedef struct SituUnit {
     SituVector position;
     unsigned char tail[0x1330];
 } SituUnit;
+#endif
 
 typedef struct SituEvent {
     SituVector position;

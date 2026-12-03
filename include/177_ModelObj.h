@@ -131,6 +131,23 @@ public:
 
 struct SBaseMatrix { CMatrix matrix; float scale[4]; };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix root;
+    float position[4];
+    float scale;
+    short texture;
+    unsigned char visible, active, flags;
+    char padding[3];
+    virtual ~CBaseObj();
+    virtual void Update();
+    virtual void Render3();
+    virtual void Render4();
+    virtual void Virtual5();
+    virtual void Virtual6();
+};
+#else
 class CBaseObj {
 public:
     CMatrix root;
@@ -146,7 +163,36 @@ public:
     virtual void Virtual5();
     virtual void Virtual6();
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseModelObj : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    struct SMotionInfo {
+        CMotionData *data;
+        int first, last, current;
+    };
+    CMatrix currentWorld[2];           /* 0x060 */
+    CBaseModelObj *parent;             /* 0x0e0 */
+    int parentIndex;                   /* 0x0e4 */
+    SMotionInfo motion, previousMotion;/* 0x0e8,0x0f8 */
+    SMatrixSet *matrices[2];            /* 0x108 */
+    SBaseMatrix *base;                  /* 0x110 */
+    CModelData *model;                  /* 0x114 */
+    int current;                        /* 0x118 */
+    int activeFlag;                     /* 0x11c */
+    int fog;                            /* 0x120 */
+    virtual void Update();
+    virtual void Virtual7();
+    virtual void SetBaseFrame();
+    virtual void SetCurrentFrame(CMotionData::SFrameHeader *);
+    virtual void SetCurrentFrameNoCalc(CMotionData::SFrameHeader *);
+    void SetPrevMatrix();
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
+    CModelData *GetModel() { return model; }
+    SMatrixSet *GetMatrix(int index) { return &matrices[current][index]; }
+};
+#else
 class CBaseModelObj : public CBaseObj {
 public:
     struct SMotionInfo {
@@ -173,10 +219,53 @@ public:
     CModelData *GetModel() { return model; }
     SMatrixSet *GetMatrix(int index) { return &matrices[current][index]; }
 };
+#endif
 
 extern "C" void *memalign(unsigned, unsigned);
 extern "C" void *memset(void *, int, unsigned);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CLightModelObj : public CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    virtual ~CLightModelObj();
+    class CEnvelopePrim {
+    public:
+        SPrimData *prim;
+        unsigned int *vertices;
+        int count;
+        unsigned int qwc;
+        unsigned int *packets[2];
+        CEnvelopePrim() { memset(this, 0, sizeof(*this)); }
+        ~CEnvelopePrim();
+        bool Create(SPrimData *source) {
+            prim = source;
+            count = source->packet[1] & 0x7fff;
+            unsigned int words = count * 6;
+            int padding = 4 - ((words + 2) & 3);
+            if (padding == 4) padding = 0;
+            qwc = (unsigned)(words + (padding + 2)) >> 2;
+            vertices = source->packet + source->qwc * 4;
+            unsigned int unpack = 0x68000000;
+            for (int buffer = 0; buffer < 2; buffer++) {
+                packets[buffer] = (unsigned int *)memalign(16, qwc * 16);
+                if (!packets[buffer]) return false;
+                unsigned int *p = packets[buffer];
+                *p = (count * 2 + 1) | unpack | ((count << 17) | 0x8000);
+                p += count * 6 + 1;
+                *p++ = 0x17000000;
+                for (int i=0; i<padding; i++) *p++ = 0;
+            }
+            return true;
+        }
+    };
+    char pad124[0xc];
+    CEnvelopePrim *envPrimTable;
+    CEnvelopePrim *envelope;
+    bool InitEnvelope();
+    unsigned int *AddChunkShadowPacket(unsigned int *, float (*)[4]);
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
+};
+#else
 class CLightModelObj : public CBaseModelObj {
 public:
     virtual ~CLightModelObj();
@@ -217,12 +306,21 @@ public:
     unsigned int *AddChunkShadowPacket(unsigned int *, float (*)[4]);
     unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CModelObj : public CLightModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    virtual ~CModelObj();
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
+};
+#else
 class CModelObj : public CLightModelObj {
 public:
     virtual ~CModelObj();
     unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
 };
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_native.h"

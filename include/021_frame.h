@@ -94,6 +94,10 @@ typedef struct Frame {
     struct Frame *rider;         /* 0x038 */
     short motion;                /* 0x03c */
     short next_motion;           /* 0x03e */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: 16-aligned in 64-bit, as the views that read a vector here have it (m64_views.py; a no-op in 32-bit) */
+    char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#endif
     unsigned char pad40[4];
     float angle;                 /* 0x044 */
     unsigned char pad48[8];

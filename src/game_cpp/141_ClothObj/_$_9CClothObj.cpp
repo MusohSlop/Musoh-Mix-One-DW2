@@ -9,6 +9,18 @@ public:
 class CMatrix;
 class CTextureManager;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char m_base[0x5c];
+    virtual ~CBaseObj();
+    virtual void Update() = 0;
+    virtual void AddChunkNormalPacket(unsigned int *packet, CTextureManager *texture) = 0;
+    virtual void AddChunkAlphaPacket(unsigned int *packet, CTextureManager *texture) = 0;
+    virtual void AddChunkShadowPacket(unsigned int *packet, float (*light)[4]) = 0;
+    virtual bool ClipTest(CMatrix &matrix);
+};
+#else
 class CBaseObj {
 public:
     char m_base[0x5c];
@@ -19,6 +31,7 @@ public:
     virtual void AddChunkShadowPacket(unsigned int *packet, float (*light)[4]) = 0;
     virtual bool ClipTest(CMatrix &matrix);
 };
+#endif
 
 class CCollisionObject {
 public:

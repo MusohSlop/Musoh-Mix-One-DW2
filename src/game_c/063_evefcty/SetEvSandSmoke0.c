@@ -2,7 +2,11 @@
 typedef struct {char pad[48];float position[4];} Transform;
 typedef struct {char pad[128];Transform *matrices[2];char tail[8];} Bone;
 typedef struct {char pad[12];Bone *bones;} Model;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {float time;char pad[28]; void *dw2_p20; void *dw2_p24; void *dw2_p28; void *dw2_p2c; void *dw2_p30;Model *model;char pad1[0]; void *dw2_p38;short motion;char pad2[2]; char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2_40[336];unsigned char active;} Frame;
+#else
 typedef struct {float time;char pad[48];Model *model;char pad1[4];short motion;char pad2[338];unsigned char active;} Frame;
+#endif
 typedef struct {char pad[96];Frame frame;} Unit;
 typedef struct {char pad[16];unsigned short timer;} Effect;
 extern Unit *EvrobLiveID[50];extern int g_bEventNow;

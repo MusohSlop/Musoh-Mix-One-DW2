@@ -1,6 +1,14 @@
 typedef float Vector[4] __attribute__((aligned(16)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[32]; void *dw2_p20; void *dw2_p24; void *dw2_p28; void *dw2_p2c; void *dw2_p30; void *dw2_p34; void *dw2_p38; char dw2_pad_3c[4];float direction[4],position[4];} Frame;
+#else
 typedef struct {char pad[64];float direction[4],position[4];} Frame;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad0[22];unsigned char kind,motion;char pad1[4];unsigned char flag;char pad2[9];unsigned char char_id,param1,param2;char pad3[39];Frame frame;char pad4[240]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4_1a0[92]; void *dw2_p1fc; char dw2_pad4_200[28]; void *dw2_p21c; char dw2_pad4_220[48];} Unit;
+#else
 typedef struct {char pad0[22];unsigned char kind,motion;char pad1[4];unsigned char flag;char pad2[9];unsigned char char_id,param1,param2;char pad3[39];Frame frame;char pad4[416];} Unit;
+#endif
 extern Unit *stgclear_unit;
 extern int gGameMode;
 extern unsigned char maindata[];

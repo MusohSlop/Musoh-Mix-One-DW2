@@ -48,11 +48,19 @@ struct SModelHeader {
     int node_count;             /* 0x10 */
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct CModelData {
+    SModelHeader *header;       /* 0x00 */
+    char pad4[0]; void *dw2_p4;
+    CModelNode *nodes;          /* 0x08 */
+};
+#else
 struct CModelData {
     SModelHeader *header;       /* 0x00 */
     char pad4[4];
     CModelNode *nodes;          /* 0x08 */
 };
+#endif
 
 struct SNodeMatrix {            /* 0x50 bytes */
     CMatrix matrix;             /* 0x00 */
@@ -68,6 +76,18 @@ struct SMotionState {
     int frame;                  /* 0x0c */
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char pad0[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad0_60[128]; void *dw2_pe0; char dw2_pad0_e4[4];
+    SMotionState m_motion;      /* 0xe8 */
+    char padf8[0]; void *dw2_pf8; char dw2_padf8_fc[12]; void *dw2_p108; void *dw2_p10c;
+    SNodeMatrix *m_pNodeMatrix; /* 0x110 */
+    CModelData *m_pModel;       /* 0x114 */
+
+    void SetMotion(CMotionData *motion, int start, int flag);
+};
+#else
 class CBaseModelObj {
 public:
     char pad0[0xe8];
@@ -78,5 +98,6 @@ public:
 
     void SetMotion(CMotionData *motion, int start, int flag);
 };
+#endif
 
 #endif

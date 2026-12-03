@@ -18,8 +18,16 @@ typedef struct Wall {u8 d[33][33];} Wall;
 typedef struct PlayerStat {u8 d[48];} __attribute__((aligned(8))) PlayerStat;
 typedef struct Situation {u8 d[2296];} __attribute__((aligned(8))) Situation;
 typedef struct Bobj {struct Bobj *next;void *obj;u8 pad8,state,saved;} Bobj;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Soldier {u8 pad0[12];short hp,hp2,max;u8 pad18[10],dead,pad29[10],level;u8 pad40[72]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; u8 dw2_pad40_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad40_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad40_1a0[92]; void *dw2_p1fc; u8 dw2_pad40_200[28]; void *dw2_p21c; u8 dw2_pad40_220[48];} Soldier;
+#else
 typedef struct Soldier {u8 pad0[12];short hp,hp2,max;u8 pad18[10],dead,pad29[10],level;u8 pad40[592-40];} Soldier;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit {u8 pad0[12];short h12;u8 pad14[2];short h16,h18;u8 pad20[2],state;u8 pad23[89]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; u8 dw2_pad23_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad23_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad23_1a0[92]; void *dw2_p1fc; u8 dw2_pad23_200[28]; void *dw2_p21c; u8 dw2_pad23_220[48];Soldier soldier[8];u8 tail[12]; void *dw2_p14dc;} Unit;
+#else
 typedef struct Unit {u8 pad0[12];short h12;u8 pad14[2];short h16,h18;u8 pad20[2],state;u8 pad23[0x250-23];Soldier soldier[8];u8 tail[16];} Unit;
+#endif
 typedef struct Main {u8 pad0[0x3e00];int bgm_num;u8 pad1[0x3e30-0x3e04];Unit *unit;u8 pad2[4];u8 player;u8 pad3[0x3e90-0x3e39];u8 player_no,stage,pad4[2];int mode;u8 pad5[8];} __attribute__((aligned(8))) Main;
 typedef struct SaveBlock {DefTable defs;GroupTable groups;Algo algo;Main main;PlayerStat player;Situation situation;unsigned long long event;u8 list[128];Wall wall;u8 saved;u8 tail[0x12c10-0x12c02];} SaveBlock;
 typedef struct GameFlowStatus2 {SaveBlock musou,free;} GameFlowStatus2;
