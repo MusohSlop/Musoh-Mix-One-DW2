@@ -47,8 +47,12 @@ struct CTexture { /* Alias-set retype: the one-member union gives the header poi
 template <class T>
 static inline T *RecordAt(T *records, unsigned index)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1   /* (the address not made a number: 64-bit) */
+    return reinterpret_cast<T *>(reinterpret_cast<char *>(records) + index * sizeof(T));
+#else
     unsigned address = index * sizeof(T) + reinterpret_cast<unsigned>(records);
     return reinterpret_cast<T *>(address);
+#endif
 }
 
 static inline U*Put(U*p,U a){*p++=a;return p;}
@@ -85,10 +89,14 @@ static void dw2_list_xfer(const Transfer *t, const ImagePacket *image)
 #endif
 U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame) {
  ImagePacket *image;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1   /* (an offset inside the object, not the object's address made a number: 64-bit) */
+ RegEnv *regEnv=&env[context];     /* (this+16: env[0] on the PS2) */
+#else
  unsigned a=context*sizeof(RegEnv);
  a+=(unsigned)this;
  a+=16;
  RegEnv *regEnv=(RegEnv*)a;
+#endif
  regEnv->tex0.fields.TBP0=base;
  regEnv->tex0.fields.CBP=clut;
  if(header->additionalMipCount) {

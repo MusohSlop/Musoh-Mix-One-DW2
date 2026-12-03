@@ -22,4 +22,8 @@ case 37:case 38:
 #else
 case 33:case 36:case 37:case 38:
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+flags=gReadClutType[style];break;default:flags=0;break;}m->texture=init_model_texture2(&tim_file_sec[id],base+i,&tex,flags);if(m->data){/* PC (64-bit): the header's two words keep their offsets from the header (set_draw_model, include/dw2_fileptr.h); an item (the model's own memory) keeps its part's address as a pointer */typedef struct {u32 a,b;void*data;u32 pad;} Item;Block*data=m->data,*p;Item*out;unsigned j;p=(Block*)((char*)data+(int)data->word[2]);m->count=p->word[0];p++;m->parts=pMemAlign(16,m->count*sizeof(Item));out=(Item*)m->parts;for(j=0;j<m->count;j++,out++){out->a=p->word[0];out->data=p+1;out->b=p->word[1];p+=p->word[2];}}}InitWeaponTexture();InitHorseTexture();}
+#else
 flags=gReadClutType[style];break;default:flags=0;break;}m->texture=init_model_texture2(&tim_file_sec[id],base+i,&tex,flags);if(m->data){Block*data=m->data,*p,*out;unsigned j;data->word[1]+=(u32)data;data->word[2]+=(u32)data;p=(Block*)data->word[2];m->count=p->word[0];p++;m->parts=pMemAlign(16,m->count*16);out=m->parts;for(j=0;j<m->count;j++,out++){out->word[0]=p->word[0];out->word[2]=(u32)(p+1);out->word[1]=p->word[1];p+=p->word[2];}}}InitWeaponTexture();InitHorseTexture();}
+#endif

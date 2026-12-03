@@ -1,5 +1,8 @@
 #include "024_ddinit.h"
 #include "021_frame.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+#endif
 
 typedef struct SelectMotionFile {
     int count;
@@ -26,13 +29,16 @@ typedef struct SelectModelItem {
 } SelectModelItem;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC (native plan Step 9, 64-bit): the sizes these have in the character select's model and motion files;
-   SelectModelItem.data is kept in the file's layout, so it must stay 4 bytes */
+/* PC (native plan Step 9, 64-bit): the sizes these have in the character select's model and motion files (the
+   header's offsets stay offsets, include/dw2_fileptr.h). SelectModelItem is not in a file: it is the model's
+   item array (pMemAlign below, Model.parts), whose pointer grows with the build; 16 bytes with 4-byte pointers. */
 typedef char dw2_size_SelectMotionFile[sizeof(SelectMotionFile) == 4 ? 1 : -1];
 typedef char dw2_size_SelectMotionFrame[sizeof(SelectMotionFrame) == 12 ? 1 : -1];
 typedef char dw2_size_SelectModelHeader[sizeof(SelectModelHeader) == 16 ? 1 : -1];
 typedef char dw2_size_SelectModelPart[sizeof(SelectModelPart) == 16 ? 1 : -1];
+#if __SIZEOF_POINTER__ == 4
 typedef char dw2_size_SelectModelItem[sizeof(SelectModelItem) == 16 ? 1 : -1];
+#endif
 #endif
 
 extern File tim_file_sec[39];
@@ -48,9 +54,14 @@ static inline void init_select_model(Model *model)
     SelectModelItem *out;
     u32 i;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): the header's two words keep their offsets from the header (set_draw_model) */
+    part = DW2_FILE_PTR(SelectModelPart, data, data->parts_offset);
+#else
     data->offset4 += (u32)data;
     data->parts_offset += (u32)data;
     part = (SelectModelPart *)data->parts_offset;
+#endif
     model->count = part->word0;
     part++;
     model->parts = pMemAlign(16, model->count * sizeof(*out));
@@ -115,7 +126,12 @@ static inline void init_select_motion(Motion *motion)
         }
         if (((SelectMotionFrame *)frame)->set.pad0 == 0)
             frame = base;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC (64-bit): MotionEntry.param keeps the motion set's offset from its entry (set_motion) */
+        entry->param = DW2_FILE_OFF(entry, &((SelectMotionFrame *)frame)->set);
+#else
         entry->param = (int)&((SelectMotionFrame *)frame)->set;
+#endif
     }
     motion->count = i;
     motion->flag = 1;

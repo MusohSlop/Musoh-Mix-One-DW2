@@ -1,4 +1,7 @@
 #include "024_ddinit.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+#endif
 
 void init_motion_data2(Motion *motion, int player)
 {
@@ -32,6 +35,11 @@ void init_motion_data2(Motion *motion, int player)
             frame += size[j] / 4 * 4;
         if (((int *)frame)[1] == 0)
             frame = base;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC (64-bit): MotionEntry.param keeps the motion set's offset from its entry (set_motion) */
+        entry[1] = DW2_FILE_OFF(entry, frame + 4);
+#else
         entry[1] = (int)(frame + 4);
+#endif
     }
 }

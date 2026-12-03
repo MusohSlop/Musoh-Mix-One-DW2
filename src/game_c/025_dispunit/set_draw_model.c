@@ -1,6 +1,9 @@
 #include "009_gsfunc.h"
 #include "021_frame.h"
 #include "024_ddinit.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+#endif
 
 typedef struct DrawMotion {
     unsigned char pad0[0x24];
@@ -37,7 +40,13 @@ void set_draw_model(Draw *draw, Model *model, DrawMotion *motion, int palette)
 
     draw->palette = palette;
     draw->model = model;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): the model header's second word keeps its offset from the header (setup_model,
+       init_select_model, init_stage_model) */
+    data = DW2_FILE_PTR(unsigned int, model->data, model->data->word[1]);
+#else
     data = (unsigned int *)model->data->word[1];
+#endif
     draw->motion = motion;
     packed = *data++;
     base = draw->coordinates;

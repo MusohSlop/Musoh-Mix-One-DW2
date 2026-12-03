@@ -1,4 +1,7 @@
 #include "056_eventini.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+#endif
 
 typedef struct EventMotionFile {
     int count;
@@ -67,6 +70,11 @@ void init_event_motion(void)
         }
         if (((const EventMotionClip *)p)->stream.curve_count == 0)
             p = base;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC (64-bit): the entry (a MotionEntry: param) keeps the stream's offset from itself (set_motion) */
+        e->data = DW2_FILE_OFF(e, &((const EventMotionClip *)p)->stream);
+#else
         e->data = (int)&((const EventMotionClip *)p)->stream;
+#endif
     }
 }
