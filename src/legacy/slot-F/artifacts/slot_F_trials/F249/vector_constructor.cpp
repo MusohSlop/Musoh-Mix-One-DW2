@@ -3,7 +3,11 @@ extern "C" void exit(int);
 extern float g_fPI;
 class CMatrix{public:float values[16];void Unit();void RotateX(float);CMatrix(){Unit();}};
 class CVector{public:float x,y,z,w;void Unit();CVector(){Unit();}CVector(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));public:CMatrix root;CVector position;float scale;short texture;unsigned char visible,active,flags;char padding[3];virtual~CBaseObj();CBaseObj(int material):position(0,0,0,1){scale=1;texture=material;visible=1;active=1;flags=0;}};
+#else
 class CBaseObj{public:CMatrix root;CVector position;float scale;short texture;unsigned char visible,active,flags;char padding[3];virtual~CBaseObj();CBaseObj(int material):position(0,0,0,1){scale=1;texture=material;visible=1;active=1;flags=0;}};
+#endif
 struct ModelHeader{char prefix[16];int count;};
 class CModelData{public:ModelHeader*header;};
 class CMotionData;

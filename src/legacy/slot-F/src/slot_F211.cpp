@@ -5,5 +5,9 @@ class CMatrix{public:typedef float Rows[4][4];Rows m;operator Rows&();CMatrix&op
 struct Bone{char pad[128];CMatrix matrix;};
 struct CBaseModelObj{char pad[264];Bone*matrices[2];char gap[8];int current;const CMatrix&GetMatrix(int index)const{return matrices[current][index].matrix;}};
 struct CClothData{char pad[8];int bone;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CClothObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));CMatrix matrix;CVector position;char pad[12]; void *dw2_p5c;char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); CClothData*data;CBaseModelObj*parent;public:void GetLocalToWorldMatrix(CMatrix&)const;};
+#else
 class CClothObj{CMatrix matrix;CVector position;char pad[16];CClothData*data;CBaseModelObj*parent;public:void GetLocalToWorldMatrix(CMatrix&)const;};
+#endif
 void CClothObj::GetLocalToWorldMatrix(CMatrix&out)const{if(!parent){out=matrix;out.Translate(position);}else out=parent->GetMatrix(data->bone);}

@@ -22,7 +22,11 @@ void SetMotionAt(Motion*m,int f);
 };
 struct Part:BaseModel247{char lightTail[32];};
 struct Actor:Part{MotionState motion;Part sub[2];int pad976;Model*models[4];int count;void SetExtra(Motion*m){motion.data=m;if(m)motion.Start(m);}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CScene03 { public: void *unknown; int phase,deadlines[3],finish,type;Actor*a,*b;int Update(); };
+#else
 class CScene03 { public: int unknown,phase,deadlines[3],finish,type;Actor*a,*b;int Update(); };
+#endif
 struct Vector {float x,y,z,w;Vector(){}Vector(float X,float Y,float Z,float W){x=X;y=Y;z=Z;w=W;}} __attribute__((aligned(16)));
 struct Color {unsigned char r,g,b,a;};
 /* Original local color constants occupy separate initialized data spans. */

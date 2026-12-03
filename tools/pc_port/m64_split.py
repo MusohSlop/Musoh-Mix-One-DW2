@@ -240,9 +240,16 @@ def main():
     for x in a.skip:
         ptrs.pop(int(x, 0), None)
     P = sorted(ptrs)
-    print('%s: %d views, pointers at %s' % (a.type, len(views), ', '.join('0x%x' % p for p in P)))
+    runs = []                       # runs of consecutive pointers, printed as one range
     for p in P:
-        print('   0x%x  %s' % (p, '; '.join(ptrs[p][:4])))
+        if runs and runs[-1][1] + 4 == p:
+            runs[-1][1] = p
+        else:
+            runs.append([p, p])
+    print('%s: %d views, pointers at %s' % (a.type, len(views), ', '.join(
+        '0x%x' % r[0] if r[0] == r[1] else '0x%x-0x%x' % tuple(r) for r in runs)))
+    for r in runs:
+        print('   0x%x%s  %s' % (r[0], '' if r[0] == r[1] else '-0x%x' % r[1], '; '.join(ptrs[r[0]][:4])))
     pset = set(P)
 
     def canon(o):
@@ -285,7 +292,7 @@ def main():
     files = {}
     for f in list((ROOT / 'src').rglob('*.c')) + list((ROOT / 'src').rglob('*.cpp')):
         files.setdefault(f.name, []).append(f)
-    patches, manual = [], []
+    patches, manual, covered = [], [], {}
     for v in views:
         need = collections.defaultdict(list)     # padding member -> pointers inside it
         for p in P:
@@ -295,8 +302,7 @@ def main():
                 if k in ('ptr', 'ptrs') and (p - o) % 4 == 0:
                     break
                 if '.' in path or '[' in path or not PAD_NAME.match(path):
-                    manual.append('%s: %s covers pointer 0x%x (member %s at 0x%x, %d bytes)' % (
-                        ','.join(v['units'][:3]), v['tname'], p, path, o, s))
+                    covered.setdefault((','.join(v['units'][:3]), v['tname'], path, o, s), []).append(p)
                 else:
                     need[(path, o, s)].append(p)
                 break
@@ -393,6 +399,10 @@ def main():
                     f.write_bytes(new_text.encode('latin1'))
     Path(a.patch).write_text(''.join(patches), encoding='latin1')
     print('%d files in %s' % (len(patches), a.patch))
+    for (us, tname, path, o, s), pp in covered.items():
+        manual.insert(0, '%s: %s covers %s 0x%x%s (member %s at 0x%x, %d bytes)' % (
+            us, tname, 'pointer' if len(pp) == 1 else '%d pointers' % len(pp), pp[0],
+            '' if len(pp) == 1 else '-0x%x' % pp[-1], path, o, s))
     for m in manual:
         print('   BY HAND', m)
 

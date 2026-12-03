@@ -45,12 +45,21 @@ struct Data {
     CVector &Normal(int i) { return normals[i]; }
     bool IsFixed(int i) { return (flags[i] & 1) != 0; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Cloth { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad[92]; void *dw2_p5c;
+    char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); Data *data;
+    char gap[0]; void *dw2_p64[4097]; char dw2_gap_4068[4]; void *dw2_p406c[4098]; char dw2_gap_8074[4]; void *dw2_p8078[4]; char dw2_gap_8088[4]; void *dw2_p808c[2]; char dw2_gap_8094[4]; void *dw2_p8098[2]; char dw2_gap_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_gap_80a4[20]; void *dw2_p80b8[4096]; char dw2_gap_c0b8[4]; void *dw2_pc0bc[2]; char dw2_gap_c0c4[12]; char dw2_ac0d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_pc0d0[2]; char dw2_gap_c0d8[4]; void *dw2_pc0dc[2]; char dw2_gap_c0e4[4];
+    Array springs;
+};
+#else
 struct Cloth {
     char pad[96];
     Data *data;
     char gap[0xc0e8 - 100];
     Array springs;
 };
+#endif
 
 extern "C" void CreateFixedNormalInteraction__14CEulerClothObjiiiiif(Cloth *self, int origin, int first, int second,
                                                                        int tip0, int tip, float stiffness)

@@ -27,7 +27,11 @@ public:
         _10CBaseScene$m_pCameraMotion=0; _10CBaseScene$m_pLightMotion=0; _10CBaseScene$m_pData=0;
     }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CScene00: public CBaseScene { public: int actor;          /* PC: the scene state (Update) */ virtual ~CScene00(); CScene00(){actor=0;} };
+#else
 class CScene00: public CBaseScene { public: CHumanObj *actor; virtual ~CScene00(); CScene00(){actor=0;} };
+#endif
 class CScene01: public CBaseScene { public: CHumanObj *actor; virtual ~CScene01(); CScene01(){actor=0;} };
 class CScene02: public CBaseScene { public: CHumanObj *actors[2]; virtual ~CScene02(); CScene02(){actors[0]=0;actors[1]=0;} };
 class CScene03: public CBaseScene { public: int mode,frames[4],leader; CHumanObj *actors[2]; virtual ~CScene03(); CScene03(){mode=0;actors[0]=0;actors[1]=0;} };

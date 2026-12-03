@@ -7,7 +7,12 @@ class CWinDib{public:int headerSize;int width;int height;short planes,bits;char 
 struct Header;
 class CTexture {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ struct SRegEnv { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));   /* PC: the GIF packet qword-aligned, */
+  char data[0x60]; void *dw2_p60[2]; char dw2_tail[8]; SRegEnv(); };                         /* its two transfer pointers typed */
+#else
  struct SRegEnv { char data[112]; SRegEnv(); };
+#endif
  Header *header;
  int field4, field8;
  unsigned flags;

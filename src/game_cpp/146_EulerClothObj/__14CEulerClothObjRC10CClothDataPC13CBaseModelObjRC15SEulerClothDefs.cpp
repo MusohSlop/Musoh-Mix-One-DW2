@@ -127,6 +127,9 @@ class CEulerClothObj;
 class CEulerGlobalInteraction : public CEulerInteraction {
 public:
     float drag, damping;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    float dw2_pad0c;            /* PC: the word at 0x0c named, so the 64-bit layout keeps it before the 16-aligned wind */
+#endif
     CVector wind, gravity;
     CEulerGlobalInteraction(const CVector &g, float d, float k, CVector w)
         : drag(d - k), damping(k), wind(w), gravity(g)
@@ -136,6 +139,28 @@ public:
     virtual void Calculate(CEulerClothObj &);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the members 141_ClothObj.h names between 0x64 and 0x80b8 (the parent, the two primitive arrays, the three
+   vector arrays), so the pointers have their 64-bit size; the object 16-aligned as every view of it is (CBaseObj) */
+struct dw2_ClothPrims { void *items[4096]; int count; void **first, **after; };
+struct dw2_ClothVectors { void *data, *last; int count; };
+class CClothRoot { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char pad0[92];
+    virtual ~CClothRoot();      /* vptr 0x5c */
+};
+class CClothObj : public CClothRoot {
+public:
+    CClothData *data;           /* 0x60 */
+    const CBaseModelObj *dw2_parent;                    /* 0x64 */
+    dw2_ClothPrims dw2_prims[2];                        /* 0x68, 0x4074 */
+    dw2_ClothVectors dw2_vectors[3];                    /* 0x8080 */
+    char pad80a4[0x80b8 - 0x80a4];
+    CU::CPtrArray<CCollisionObject, 4096> collisions;  /* 0x80b8 */
+    char pad[0xc0d0 - 0xc0c4];
+    CClothObj(const CClothData &, const CBaseModelObj *, float);
+};
+#else
 class CClothRoot {
 public:
     char pad0[92];
@@ -149,9 +174,13 @@ public:
     char pad[0xc0d0 - 0x80b8 - sizeof(CU::CPtrArray<CCollisionObject, 4096>)];
     CClothObj(const CClothData &, const CBaseModelObj *, float);
 };
+#endif
 
 class CEulerClothObj : public CClothObj {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_ac0d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#endif
     CVector3N force;                                    /* 0xc0d0 */
     CDiagonalHalfProjectionMatrix3N degree;             /* 0xc0dc */
     CU::CPtrArray<CEulerInteraction, 4096> interactions;  /* 0xc0e8 */

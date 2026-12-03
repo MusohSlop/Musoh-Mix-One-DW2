@@ -7,6 +7,17 @@ struct CCylinderData {
     float height;               /* 0x18 */
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CCylinderCollisionObject {
+public:
+    char pad0[584];
+    CCylinderData *m_data;      /* 0x248 */
+    char pad24c[0]; void *dw2_p24c;
+    float m_radius;             /* 0x250 */
+    float m_height;             /* 0x254 */
+    void CorrectScale(float scale);
+};
+#else
 class CCylinderCollisionObject {
 public:
     char pad0[584];
@@ -16,6 +27,7 @@ public:
     float m_height;             /* 0x254 */
     void CorrectScale(float scale);
 };
+#endif
 
 void CCylinderCollisionObject::CorrectScale(float scale)
 {

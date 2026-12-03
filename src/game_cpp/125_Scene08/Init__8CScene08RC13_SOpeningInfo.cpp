@@ -35,7 +35,11 @@ struct Actor251 : BaseObj251 {
     void Show(bool b) { active = b; visible = b; }
     void Enable(bool b) { active = b; draw = b; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Cloth251 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12]; bool reset; };
+#else
 struct Cloth251 { char pad[0x80b0]; bool reset; };
+#endif
 struct Human251 : Actor251 {
     Motion251 secondary;
     Actor251 weapon[2];
@@ -55,7 +59,11 @@ struct Scene08Info { int leader[3], stage, time, weather; };
 struct _SOpeningInfo { char pad0[0x88]; Scene08Info scene; char pad1[0xd0 - 0x88 - sizeof(Scene08Info)]; int skip; };
 class CScene08 {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *unknown;              /* PC: the vtable pointer */
+#else
     int unknown;
+#endif
     Human251 *actors[3];
     Human251 *others[12];
     int frames[7];

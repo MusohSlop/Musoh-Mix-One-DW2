@@ -7,7 +7,11 @@ struct Motion10{MotionData10*data;int first,end,current;};
 struct BaseObj10{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
 struct Actor10:BaseObj10{char pad2[128];Actor10*parent;int bone;Motion10 motion;char pad3[28];ModelData10*model;int pad4;int active;char pad5[32];
  void Attach(Actor10*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData10*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Cloth10{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12];int reset;};
+#else
 struct Cloth10{char pad[0x80b0];int reset;};
+#endif
 struct Human10:Actor10{Motion10 secondary;Actor10 weapon[2];int pad6;Cloth10*cloth[4];int count;
  void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
 extern MotionData10 *_13CSceneManager$m_motionArray[515];
@@ -48,7 +52,11 @@ struct Pot {
 
 struct Scene10Info{int leader[3],stage,time,weather;};
 struct _SOpeningInfo{char pad[184];Scene10Info scene10;char pad2[208-184-sizeof(Scene10Info)];int skip;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CScene10 { public: void *unknown;Human10*actors[3];int step;int frames[3];void Init(const _SOpeningInfo&); };
+#else
 class CScene10 { public: int unknown;Human10*actors[3];int step;int frames[3];void Init(const _SOpeningInfo&); };
+#endif
 extern Human10 *_10CBaseScene$m_leaderArray[4099];
 extern int _13CSceneManager$m_nCurrentTick,_nScaleNum;
 extern float g_fPI;

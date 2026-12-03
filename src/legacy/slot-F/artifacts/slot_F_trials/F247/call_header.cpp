@@ -4,7 +4,11 @@ typedef unsigned int u32;
 #include "dw2_native.h"  /* PC: the scenes' engines as scene jobs */
 #endif
 class CTextureManager;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));public:char prefix[92];virtual~CBaseObj();virtual void Update();virtual u32*AddChunkNormalPacket(u32*,CTextureManager*);virtual u32*AddChunkAlphaPacket(u32*,CTextureManager*);};
+#else
 class CBaseObj{public:char prefix[92];virtual~CBaseObj();virtual void Update();virtual u32*AddChunkNormalPacket(u32*,CTextureManager*);virtual u32*AddChunkAlphaPacket(u32*,CTextureManager*);};
+#endif
 class CLightManager{public:char prefix[160];int mode;};
 class CSpriteManager{public:u32*RenderBack(u32*,CTextureManager*);u32*RenderFront(u32*,CTextureManager*);};
 struct Objects{CBaseObj*items[512];int count;CBaseObj**begin,**end;CBaseObj*operator[](int i){return items[i];}int Count(){return count;}};

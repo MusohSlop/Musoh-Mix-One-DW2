@@ -81,6 +81,34 @@ public:
 
 class CMotionData;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix root;                       /* 0x00 */
+    CVector position;                   /* 0x40 */
+    float scale;                        /* 0x50 */
+    short texture;                      /* 0x54 */
+    unsigned char visible;              /* 0x56 */
+    unsigned char active;               /* 0x57 */
+    unsigned char flags;                /* 0x58 */
+    char padding[3];
+                                        /* vtable 0x5c */
+    virtual ~CBaseObj();
+    CBaseObj(int material) : position(0, 0, 0, 1)
+    {
+        scale = 1;
+        texture = material;
+        visible = 1;
+        active = 1;
+        flags = 0;
+    }
+    CMatrix &GetMatrix() { return root; }
+    void SetVisible(bool b) { visible = b; }
+    void RotateX(float angle);
+    void RotateY(float angle);
+    void RotateZ(float angle);
+};
+#else
 class CBaseObj {
 public:
     CMatrix root;                       /* 0x00 */
@@ -107,6 +135,7 @@ public:
     void RotateY(float angle);
     void RotateZ(float angle);
 };
+#endif
 
 struct SMatrixSet {                     /* 0xc0 bytes per node */
     CMatrix local, related, world;
@@ -322,22 +351,39 @@ public:
     void SetTextureID(unsigned int texture);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CClothObj : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CClothObj(int material);
+    void Activate(bool active);
+};
+#else
 class CClothObj : public CBaseObj {
 public:
     CClothObj(int material);
     void Activate(bool active);
 };
+#endif
 
 struct SEulerClothDefs {
     char pad[0x4c];
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CEulerClothObj : public CClothObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); public:
+    char pad60[0]; void *dw2_p60[4098]; char dw2_pad60_4068[4]; void *dw2_p406c[4098]; char dw2_pad60_8074[4]; void *dw2_p8078[4]; char dw2_pad60_8088[4]; void *dw2_p808c[2]; char dw2_pad60_8094[4]; void *dw2_p8098[2]; char dw2_pad60_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad60_80a4[20]; void *dw2_p80b8[4096]; char dw2_pad60_c0b8[4]; void *dw2_pc0bc[2]; char dw2_pad60_c0c4[12]; char dw2_ac0d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_pc0d0[2]; char dw2_pad60_c0d8[4]; void *dw2_pc0dc[2]; char dw2_pad60_c0e4[4]; void *dw2_pc0e8[4096]; char dw2_pad60_100e8[4]; void *dw2_p100ec[2]; char dw2_pad60_100f4[12];
+    CEulerClothObj(const CClothData &data, const CBaseModelObj *owner, const SEulerClothDefs &defs);
+    void SetWind(const CVector &wind);
+};
+#else
 class CEulerClothObj : public CClothObj {
 public:
     char pad60[0x10100 - 0x60];
     CEulerClothObj(const CClothData &data, const CBaseModelObj *owner, const SEulerClothDefs &defs);
     void SetWind(const CVector &wind);
 };
+#endif
 
 class CHorseObj : public CLightModelObj {
 public:

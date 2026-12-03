@@ -67,6 +67,34 @@ public:
 
 class CMotionData;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix root;                       /* 0x00 */
+    CVector position;                   /* 0x40 */
+    float scale;                        /* 0x50 */
+    short texture;                      /* 0x54 */
+    unsigned char visible;              /* 0x56 */
+    unsigned char active;               /* 0x57 */
+    unsigned char flags;                /* 0x58 */
+    char padding[3];
+                                        /* vtable 0x5c */
+    virtual ~CBaseObj();
+    CBaseObj(int material) : position(0, 0, 0, 1)
+    {
+        scale = 1;
+        texture = material;
+        visible = 1;
+        active = 1;
+        flags = 0;
+    }
+    CMatrix &GetMatrix() { return root; }
+    void SetVisible(bool b) { visible = b; }
+    void RotateX(float angle);
+    void RotateY(float angle);
+    void RotateZ(float angle);
+};
+#else
 class CBaseObj {
 public:
     CMatrix root;                       /* 0x00 */
@@ -93,6 +121,7 @@ public:
     void RotateY(float angle);
     void RotateZ(float angle);
 };
+#endif
 
 struct SMatrixSet {                     /* 0xc0 bytes per node */
     CMatrix local, related, world;

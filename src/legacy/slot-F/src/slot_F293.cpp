@@ -7,9 +7,17 @@ template<class T,int N>struct CPtrArray{
 };
 }
 class Human;class Horse;class ClothData;class ClothObj;class FixModel;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));public:char pad[92];virtual~CBaseObj();};
+#else
 class CBaseObj{public:char pad[92];virtual~CBaseObj();};
+#endif
 class CEffect3D:public CBaseObj{public:virtual~CEffect3D();};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CEffect2D:public CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));public:virtual~CEffect2D();};
+#else
 class CEffect2D:public CBaseObj{public:virtual~CEffect2D();};
+#endif
 class CLocus:public CBaseObj{public:virtual~CLocus();};
 extern "C" {
 void ClearStage__2SRv(void),MEMFREE(void*);
