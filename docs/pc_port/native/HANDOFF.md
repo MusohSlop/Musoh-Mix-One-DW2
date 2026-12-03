@@ -33,10 +33,10 @@ Done: Steps 1-8, 9 (Linux: main adec08c9, 620c0659; Windows: native-win), 10.1-1
 executable per release, native-win merged a55fc1a7), the feedback blur (native-blur merged d36f7c03; frames for
 Daniel's by-eye check in the session scratchpad `native-blur\png\`). Merged lanes: native-layouts, -effects, -tests,
 -vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs, -lists, -map, -win, -blur, and the
-64-bit lanes' first runs. **Main's baselines: `~/dw2-baselines/main/bc6c9a2b9/{us_free,us_soak,opening}`**, and
-standing5's records for five releases (free, soak) in `~/dw2-baselines/native-bc6c9a2b9` (since 2583725d the digest
-is reproducible run to run: NATIVE_PLAN Progress, "Main, 2026-12-03 (afternoon)"; older baselines are kept for older
-trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64-bit MinGW compiler on the guest
+64-bit lanes' first runs. **Main's baselines: `~/dw2-baselines/main/938834423/{us_free,us_soak,opening}`**
+(newlib's maths), and standing5's records for five releases (free, soak) in `~/dw2-baselines/native-938834423`
+(since 2583725d the digest is reproducible run to run: NATIVE_PLAN Progress, "Main, 2026-12-03 (afternoon)"; older
+baselines are kept for older trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64-bit MinGW compiler on the guest
 (installed 2026-12-03). The other four releases' discs are on the guest in `/tmp/maingf/<r>/disc.bin` (main's;
 they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
 
@@ -55,9 +55,9 @@ temporary files in a scratchpad subfolder of its own; hand-back = commits, State
 message). If a lane's work looks finished, run its exit test yourself and merge it (`git merge --no-ff <lane>`,
 resolve NATIVE_PLAN.md conflicts by keeping both entries), then record baselines at the merge.
 
-Main's next items: integrating native-byname and native-m64-run (exit test, merge, new baselines); new baselines at
-the merge of native-libm (its maths moves the simulation slightly: `tools/pc_port/baselines.sh`); the measurement
-after Step 9 (CPU per thread, `tools/pc_port/cpu_threads.sh`, real time under the lock, on a quiet guest); re-read
+Main's next items: integrating native-byname and native-m64-run (exit test, merge, new baselines with
+`tools/pc_port/baselines.sh SHA PREV`); the measurement after Step 9 (CPU per thread, `tools/pc_port/cpu_threads.sh`,
+real time under the lock, on a quiet guest); re-read
 the two host READMEs against the program; then the final audit on five releases, Linux and Windows, 32- and 64-bit
 (`tools/pc_port/final_audit.py image|run|source`, `packet_words.py` and native-byname's port-side census for item 1;
 Windows under Wine on the guest, and a run on Daniel's PC from Downloads, which needs his word to refresh). Done by
@@ -84,7 +84,7 @@ frame_parity.c's second check_hit_part gone, the launcher's renderer box and `re
   compare the dumps (every differing word off by the same amount).
 - Baselines per main commit: `tools/pc_port/base_run.sh SHA` in a guest copy of that commit (check it out in
   `..\worktrees\mainbase`, sync with `guest.sh mainbase`), stored in `~/dw2-baselines/main/<sha>/<pad>/`. Current:
-  **`~/dw2-baselines/main/bc6c9a2b9/{us_free,us_soak,opening}`**, all three and standing5's records made by
+  **`~/dw2-baselines/main/938834423/{us_free,us_soak,opening}`**, all three and standing5's records made by
   `tools/pc_port/baselines.sh SHA` (builds five releases, runs the three side by side, `standing5.sh record`).
 - Only real-time runs take the guest's lock (`flock /tmp/dw2-vm.lock`); lockstep runs and builds do not. At most
   two heavy processes per lane. Lanes stop their guest processes and delete bulky files before handing back.

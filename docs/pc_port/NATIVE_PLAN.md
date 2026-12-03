@@ -196,6 +196,19 @@ Final tests after merging main e63700e8 (native-m64-data and native-m64-types me
 - standing5 check free against `~/dw2-baselines/native-bc6c9a2b9`: 5 passed (us 9,085 ticks, jp 9,031, eu 9,004,
   fr 9,018, de 9,129: digest same, 30 of 30 frames each, no float trap).
 
+**Main, 2026-12-03 (late night): the final-audit review's port leftovers; new baselines at 93883442.**
+- 93883442: the Windows mmap places the port's blocks from 0xb0000000 down only in digest runs (otherwise where
+  Windows chooses, randomised); the crash report dumps arguments that lie in the heap or the image (not the old RAM
+  window 0x00100000-0x01ffffc0) and its handlers run on their own stack; frame_parity.c holds only the parity word
+  (the SDK copy of check_hit_part reads it); the launcher's one-entry renderer box gone; host_linux.c's header without
+  `dw2host.dll`. Against b5be3551 beside it: Free Mode 10,729, soak 23,244 and opening 8,732 ticks every one equal;
+  frames 30/30, 30/30, 53/55 (the blur's 2700/2800); the Windows host builds.
+- **Baselines at 93883442** (`tools/pc_port/baselines.sh 938834423 bc6c9a2b9`): five releases 0 failed; US Free Mode
+  11,121 ticks, soak 26,817, opening 9,974, no crash line, in `~/dw2-baselines/main/938834423`; standing5's records
+  (free and soak, five releases: 10 passed, no float trap) in `~/dw2-baselines/native-938834423`. Against bc6c9a2b
+  exactly what native-libm reported: the digest from tick 2555 (Free Mode), 1657 (soak) and 5573 (opening) to the end
+  (pointers that moved: native-libm's dumps, every differing word -0x40), frames 28/30, 23/30 and 53/55.
+
 **Main, 2026-12-03 (night): native-m64-port, native-libm and native-initwords' second run merged; the attract loop.**
 - Merged: native-m64-port (b7c663dd: the `-m64` switch; port/ is main's again), native-initwords' second run
   (b602c3d6: the census without its two gaps, 68 more unread packet words guarded out; its A/B against b7c663dd every
