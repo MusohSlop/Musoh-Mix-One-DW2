@@ -1,0 +1,562 @@
+#!/usr/bin/env python3
+"""Native plan section 1 item 1, the game side: the VIF codes and GIF tags the PC build still writes (build guest).
+
+    python3 tools/pc_port/packet_words.py scan --out DIR [--regions us,jp,eu,fr,de] [--jobs 6]
+    python3 tools/pc_port/packet_words.py report --scan DIR [--doc docs/pc_port/native/memory/packetwords.md]
+    python3 tools/pc_port/packet_words.py dump SUBSTRING [--region us]     (one unit's GIMPLE, for reading)
+
+scan: every unit the PC link compiles in each release (pc_link.link_items: game units, the SDK libraries built for
+the PC, the data units), preprocessed as the PC build compiles it (m64_audit.preprocess, -m32: only the PC branches
+are left), is compiled by the guest's gcc to GIMPLE (-O0, -fdump-tree-gimple-lineno): there every macro is expanded,
+every enumerator and constant expression folded, and each statement carries its source file and line. A site is
+a statement of a function that writes a packet word:
+
+  vif     a 32-bit word whose top byte is a VIF command with the operands it can take (STCYCL, OFFSET, BASE, ITOP,
+          STMOD, MSKPATH3, MARK, FLUSHE, FLUSH, FLUSHA, MSCAL, MSCALF, MSCNT, STMASK, STROW, STCOL, MPG, DIRECT,
+          DIRECTHL, UNPACK: the operand fields a command does not have are zero, UNPACK's bits 10-13 are zero),
+          stored, or a constant part of a stored value (`n | 0x50000000`, `0x6c000000 + (num << 16)`), or passed
+          to a call that stores it;
+  giftag  a 64-bit word shaped as a GIF tag (bits 16-45 zero, PRE/PRIM/FLG/NREG not all zero, FLG not 3), the
+          same as part of a value or a call argument, a 128-bit constant holding one, or a store into a field of a
+          structure laid out as a GIF tag (bit-fields of 15 and 1 bits first: NLOOP, EOP, then PRE, PRIM, FLG,
+          NREG, the register nibbles);
+  regs    the constant stored right after a GIF tag into the same object (the tag's register list);
+  test    a comparison with such a word (code that reads packet words).
+
+A store of 0 (a NOP, an empty tag) is not a site; nor is a VIF code with its interrupt bit (bit 31), which the game
+never sets: a number with bit 31 set is a mask or a negative number far more often. Constants in the file-scope
+initialisers of the preprocessed text (data units, static tables) are listed apart as `data` (words in the image,
+not built at run time; some are templates a function copies). One row per site (file, line, function, the word,
+the releases); DIR/sites.json. Each site is then matched with the documented exceptions below (EXCEPTIONS: words
+that are numbers, not packet words, and words the PC reads, with the reader), and with candidate readers: reads of
+the same field or global in the GIMPLE of every PC unit and in port/src.
+
+report: docs/pc_port/native/memory/packetwords.md from DIR/sites.json. The VERDICT line (scan and report) counts
+the run-time sites (vif, giftag, regs, test) outside the documented exceptions: section 15's game-side check of
+item 1 is "packet_words.py: 0 sites outside the documented exceptions".
+"""
+import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools/pc_port'))
+
+REGIONS = ('us', 'jp', 'eu', 'fr', 'de')
+DOC = ROOT / 'docs/pc_port/native/memory/packetwords.md'
+RUNTIME_KINDS = ('vif', 'giftag', 'regs', 'test')
+
+# The documented exceptions: (file regex, function regex or None, value regex or None, class, why, reader).
+# class 'number': the word is not a packet word (the census matches its shape only); 'read': the PC reads it (the
+# reader's file:line), a site for main's port-side step; 'sdk': in an SDK-assisted unit outside the repository
+# (changed only through pc_syntax.PC_SDK_PATCH, main's).
+EXCEPTIONS = [
+    # numbers of a packet word's shape
+    (r'include/ee_float\.h$', r'^ee_(number|sqrtf|fdiv)$', None, 'number',
+     'the float exponent mask 0x7f800000 (Inf/NaN tests of the EE float model)', None),
+    (r'src/game_c/045_msnd/|slot-B/.*slot_B_(ms|voiceoff)|slot-C/src/slot_C(308|309|60a|63|66|67|86)\.c$|slot-D/src/slot_D601\.c$',
+     None, None, 'number', 'the sound driver\'s command words (a command number in bits 24-31, bit 29 a note flag), '
+     'queued for the sound thread: not VIF codes', None),
+    (r'src/game_c/046_situmes/scenario_', None, None, 'number', 'a unit group\'s 64-bit flag word compared', None),
+    (r'src/game_c/021_frame/normal_action\.c$', r'^normal_action$', None, 'number', 'a motion\'s bit field compared', None),
+    (r'src/game_c/005_texture/Load(Clut0|Clut0ToAdr|Tim2Clt)\.c$', None, None, 'number',
+     'a texture descriptor for r_texture_game (base blocks at bit 37, the load flag in bits 63/48-63): no GIF tag', None),
+]
+
+VIF_OPS = {0x01: 'STCYCL', 0x02: 'OFFSET', 0x03: 'BASE', 0x04: 'ITOP', 0x05: 'STMOD', 0x06: 'MSKPATH3', 0x07: 'MARK',
+           0x10: 'FLUSHE', 0x11: 'FLUSH', 0x13: 'FLUSHA', 0x14: 'MSCAL', 0x15: 'MSCALF', 0x17: 'MSCNT',
+           0x20: 'STMASK', 0x30: 'STROW', 0x31: 'STCOL', 0x4a: 'MPG', 0x50: 'DIRECT', 0x51: 'DIRECTHL'}
+UNPACK_FMT = ['S-32', 'S-16', 'S-8', None, 'V2-32', 'V2-16', 'V2-8', None, 'V3-32', 'V3-16', 'V3-8', None,
+              'V4-32', 'V4-16', 'V4-8', 'V4-5']
+
+
+def vif_name(v):
+    """The VIF command a 32-bit word is, or None."""
+    v &= 0xffffffff
+    cmd, num, imm = v >> 24, (v >> 16) & 0xff, v & 0xffff
+    if cmd & 0x80:
+        return None
+    if 0x60 <= cmd <= 0x7f:
+        fmt = UNPACK_FMT[cmd & 0xf]
+        if fmt is None or v & 0x3c00:
+            return None
+        return 'UNPACK %s%s num %d addr 0x%x%s%s' % (fmt, ' mask' if cmd & 0x10 else '', num, imm & 0x3ff,
+                                                     ' usn' if imm & 0x4000 else '', ' flg' if imm & 0x8000 else '')
+    op = VIF_OPS.get(cmd)
+    if op is None:
+        return None
+    if op == 'MPG':
+        return 'MPG num %d addr 0x%x' % (num, imm)
+    if num:
+        return None
+    if op in ('FLUSHE', 'FLUSH', 'FLUSHA', 'MSCNT', 'STMASK', 'STROW', 'STCOL'):
+        return op if not imm else None
+    if op == 'STCYCL':
+        return 'STCYCL cl %d wl %d' % (imm & 0xff, imm >> 8) if imm & 0xff and imm >> 8 else None
+    if op in ('OFFSET', 'BASE', 'ITOP'):
+        return '%s 0x%x' % (op, imm) if imm < 0x400 else None
+    if op == 'STMOD':
+        return 'STMOD %d' % imm if imm <= 2 else None
+    if op == 'MSKPATH3':
+        return 'MSKPATH3 %d' % (imm >> 15) if imm in (0, 0x8000) else None
+    return '%s 0x%x' % (op, imm)
+
+
+def gif_name(v):
+    """The GIF tag a 64-bit word is, or None."""
+    v &= 0xffffffffffffffff
+    if not v >> 32 or (v >> 16) & ((1 << 30) - 1):
+        return None
+    nloop, eop, pre, prim, flg, nreg = v & 0x7fff, (v >> 15) & 1, (v >> 46) & 1, (v >> 47) & 0x7ff, (v >> 58) & 3, v >> 60
+    if flg == 3:
+        return None
+    return 'GIF tag nloop %d%s%s flg %s nreg %d' % (nloop, ' eop' if eop else '', (' prim 0x%x' % prim) if pre else
+                                                  ('' if not prim else ' prim? 0x%x' % prim), ('PACKED', 'REGLIST', 'IMAGE')[flg],
+                                                  nreg or 16)
+
+
+def word_name(c):
+    """('vif'|'giftag', description) for an integer constant of any width, or None."""
+    if c < 0:
+        c &= 0xffffffff if c >= -0x80000000 else 0xffffffffffffffff
+    if c > 0xffffffff:
+        g = gif_name(c)
+        if g:
+            return 'giftag', g
+        halves = [vif_name(h) if h else '' for h in (c & 0xffffffff, c >> 32)]
+        if all(n is not None for n in halves):          # two VIF codes (or one and a NOP) in one 64-bit store
+            return 'vif', ' + '.join(n or 'NOP' for n in halves)
+        return None
+    if c == 0:
+        return None
+    n = vif_name(c)
+    return ('vif', n) if n else None
+
+
+# ---------------------------------------------------------------------------------------------------------- GIMPLE
+
+def pc_text(unit, region):
+    import m64_audit
+    return m64_audit.preprocess(unit, region, m64=False)[:2]
+
+
+def gimple_of(text, cxx):
+    import pc_syntax
+    d = Path(tempfile.mkdtemp(prefix='pw_'))
+    try:
+        src = d / ('u.ii' if cxx else 'u.i')
+        src.write_text(text, encoding='latin1')
+        dump = d / 'g.txt'
+        flags = pc_syntax.CXX_FLAGS if cxx else pc_syntax.C_FLAGS
+        cmd = ['g++' if cxx else 'gcc', '-m32', '-O0', '-w', '-fpermissive', '-S', '-o', '/dev/null', '-x',
+               'c++-cpp-output' if cxx else 'cpp-output'] + flags + ['-msse2', '-fdump-tree-gimple-lineno=' + str(dump), str(src)]
+        r = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+        g = dump.read_text(encoding='latin1') if dump.exists() else ''
+        err = None if r.returncode == 0 else (r.stderr[-400:] or 'gcc failed')
+        return g, err
+    finally:
+        for f in d.iterdir():
+            f.unlink()
+        d.rmdir()
+
+
+LOC = re.compile(r'\[([^\[\]:]+):(\d+):\d+\] ')
+STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+CONST = re.compile(r'(?<![\w.$\[])(-?\d+)(?![\w.\]])')
+VEC = re.compile(r'\{ ?(-?\d+(?:, -?\d+)+) ?\}')
+MEMBER = re.compile(r'(?:\.|->)(\w+)')
+HEADER = re.compile(r'^(?![\[{}<;#\s]).*\(.*\)\s*$')
+
+
+def func_name(header):
+    h = header.split(' (')[0].strip()
+    # "void CFoo::Bar", "static int f", "struct X * g": the name is the last word, with C++ qualification
+    m = re.search(r'([\w:~<>,]+(?:operator\s*\S+)?)$', h)
+    return m.group(1) if m else h
+
+
+def rel(f):
+    f = f.replace('\\', '/')
+    for root in (str(ROOT) + '/', '/home/dw2/wt/'):
+        if f.startswith(root):
+            f = f[len(root):]
+            if root == '/home/dw2/wt/':
+                f = f.split('/', 1)[1] if '/' in f else f
+            break
+    m = re.match(r'/tmp/pc_sdk_[0-9a-f]+/(.*)$', f)
+    return ('sdk:' + m.group(1)) if m else f
+
+
+def gif_fields(text):
+    """(tag-field names, every bit-field name elsewhere) of the structures laid out as a GIF tag in a unit's text."""
+    tag, other = set(), set()
+    for body in re.findall(r'\{([^{}]*)\}', text):
+        decls = []
+        for d in body.split(';'):
+            for part in d.split(','):
+                part = part.strip()
+                if not part:
+                    continue
+                m = re.search(r'(\w+)\s*:\s*(\d+)$', part)
+                if m:
+                    decls.append((m.group(1), int(m.group(2))))
+                    continue
+                m = re.search(r'(\w+)\s*(?:\[[^\]]*\]\s*)*$', part)
+                decls.append((m.group(1) if m else '', None))
+        if len(decls) >= 2 and decls[0][1] == 15 and decls[1][1] == 1:
+            tag |= {n for n, w in decls if w is not None}
+        else:
+            other |= {n for n, w in decls if n}
+    return tag, other - tag
+
+
+CHAIN = re.compile(r'(?<![\w.>])([A-Za-z_][\w]*)((?:\.\d\w*)?(?:\[[^\[\]]*\])*(?:(?:\.|->)[A-Za-z_]\w*(?:\[[^\[\]]*\])*)*)')
+NOT_ROOT = re.compile(r'^(MEM|D|if|goto|return|case|switch|sizeof|struct|union|unsigned|signed|int|char|short|long|float|'
+                      r'double|void|const|volatile|static|else|default)$')
+
+
+def handles(expr, local, every=False):
+    """What an expression names: '@global', '.member' and '.outer.member' of each access chain. A site's (every=False):
+    its most specific member key and its global; a reader's (every=True): every key."""
+    out = set()
+    for m in CHAIN.finditer(expr or ''):
+        root, rest = m.group(1), m.group(2)
+        mem = re.findall(r'(?:\.|->)([A-Za-z_]\w*)', re.sub(r'^\.\d\w*', '', rest))
+        if not NOT_ROOT.match(root) and root not in local and not re.match(r'^_\d', root):
+            out.add('@' + root)
+        if every:
+            out |= {'.' + x for x in mem} | {'.%s.%s' % p for p in zip(mem, mem[1:])}
+        elif mem:
+            out.add('.%s.%s' % tuple(mem[-2:]) if len(mem) > 1 else '.' + mem[-1])
+    return out
+
+
+TAG_KEY = {'loops', 'nloop', 'NLOOP', 'eop', 'EOP', 'nreg', 'NREG', 'registers', 'flg', 'FLG', 'pre', 'PRE'}
+
+
+def lhs_base(lhs):
+    """The object a store writes into: the left side without its last member or index."""
+    lhs = lhs.strip()
+    m = re.match(r'^(.*?)(?:\[[^\[\]]*\]|(?:\.|->)\w+)$', lhs)
+    return m.group(1) if m else lhs
+
+
+def scan_gimple(g, tagf, otherf):
+    """Sites and reads of one unit's GIMPLE. sites: (file, line, func, kind, word, text); reads: {member: [(file, line)]},
+    globals read: {name: [(file, line)]}."""
+    sites, reads = [], collections.defaultdict(set)
+    func, last, local = None, None, set()
+    pending_tag = None          # (base, func) of the last GIF tag store, for its register list
+    for raw in g.split('\n'):
+        if HEADER.match(raw):
+            func, last, pending_tag = func_name(raw), None, None
+            local = set(re.findall(r'[(,]\s*[^,()]*?(\w+)\s*(?=[,)])', raw.split(' (', 1)[1] if ' (' in raw else ''))
+            continue
+        if func is None:
+            continue
+        m = LOC.search(raw)
+        if m:
+            last = (rel(m.group(1)), int(m.group(2)))
+        stmt = STRING.sub('""', LOC.sub('', raw)).strip()
+        d = re.match(r'^(?:static |const |volatile |struct |union |unsigned |signed |register )*[\w:<>]+[\s*&]+'
+                     r'(?:const\s+)?([A-Za-z_][\w.]*)(?:\[[^\]]*\])*(?: = .*)?;$', stmt)
+        if d and not m:
+            local.add(d.group(1))          # a declaration (no location): a local
+        if not stmt or last is None or stmt in ('{', '}') or stmt.endswith(':'):
+            continue
+        f, ln = last
+        kind = None
+        if stmt.startswith('if (') or stmt.startswith('case ') or stmt.startswith('switch'):
+            kind = 'test'
+            lhs, rhs = None, stmt
+        elif re.match(r'^[^=]*[^=!<>]=[^=]', stmt) and not stmt.startswith('return'):
+            lhs, rhs = stmt.split('=', 1)
+            lhs = re.sub(r'^[\w\s*]+\s(?=[\w.]+$)', '', lhs.strip())      # a declaration's type
+            kind = 'store'
+        elif re.match(r'^[\w:~.<>]+ \(', stmt):
+            lhs, rhs = None, stmt[stmt.index('('):]
+            kind = 'call'
+        else:
+            lhs, rhs = None, stmt
+        # what this statement reads (the right side's members and globals): the candidate readers of a site
+        for key in handles(rhs if kind == 'store' else stmt, local, every=True):
+            reads[key].add((f, ln, func))
+        words = []
+        vec = VEC.search(rhs)
+        if vec:
+            vals = [int(x) for x in vec.group(1).split(', ')]
+            for i, x in enumerate(vals):
+                w = word_name(x)
+                if w:
+                    words.append(w)
+            for i in range(0, len(vals) - 1, 2):
+                g64 = gif_name((vals[i] & 0xffffffff) | (vals[i + 1] & 0xffffffff) << 32) if len(vals) == 4 else None
+                if g64:
+                    words.append(('giftag', g64))
+        elif kind in ('store', 'call', 'test'):
+            ops = rhs
+            if kind == 'store' and re.search(r'(?<![&|])&(?![&])\s*-?\d|\^\s*-?\d|-\s*\d|>>|\s%\s|\s/\s', rhs):
+                ops = ''            # masks, differences, shifts down: reading bits, not building a word
+            for c in CONST.findall(ops):
+                w = word_name(int(c))
+                if w:
+                    words.append(w)
+        if kind == 'store' and lhs is not None:
+            mem = MEMBER.findall(lhs)
+            if mem and not words and (mem[-1] in TAG_KEY & tagf or
+                                      (mem[-1] in tagf and pending_tag and lhs_base(lhs) == pending_tag[0])):
+                words.append(('giftag', 'GIF tag field %s' % mem[-1]))
+            elif (not words and pending_tag and pending_tag[1] is not None and lhs_base(lhs) == pending_tag[0]
+                  and re.match(r'^\s*-?\d+\s*;?\s*$', rhs) and int(re.sub(r'[^\d-]', '', rhs)) != 0):
+                words.append(('regs', 'register list 0x%x' % (int(re.sub(r'[^\d-]', '', rhs)) & 0xffffffffffffffff)))
+                pending_tag = (pending_tag[0], None)
+        if not words:
+            continue
+        hs = sorted(handles(lhs, local)) if lhs else []
+        for k, desc in words:
+            sk = 'test' if kind == 'test' else k
+            sites.append((f, ln, func, sk, desc, stmt[:160], hs))
+            if kind == 'store' and lhs is not None and k == 'giftag':
+                pending_tag = (lhs_base(lhs), True)
+    return sites, reads
+
+
+# ------------------------------------------------------------------------------------------------- data literals
+
+LIT = re.compile(r'(?<![\w.])(0[xX][0-9a-fA-F]+|\d+)[uUlL]*(?![\w.])')
+LINEMARK = re.compile(r'^#\s*(\d+)\s+"([^"]*)"')
+
+
+def scan_literals(text):
+    """Words of the VIF/GIF shapes in file-scope initialisers (lines that read as rows of a table)."""
+    out, f, ln, depth = [], '?', 0, 0
+    for raw in text.split('\n'):
+        m = LINEMARK.match(raw)
+        if m:
+            ln, f = int(m.group(1)), rel(m.group(2))
+            continue
+        s = STRING.sub('""', raw)
+        if re.match(r'^[\s{]*(?:0[xX][0-9a-fA-F]+|\d+)[uUlL]*\s*[,}]', s) or re.search(r'=\s*\{', s):
+            for c in LIT.findall(s):
+                w = word_name(int(c, 0) if not re.match(r'^0\d', c) else int(c, 8))
+                if w:
+                    out.append((f, ln, None, 'data', w[1], raw.strip()[:160], []))
+        ln += 1
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------- scan
+
+def prep_one(job):
+    unit, region, group = job
+    try:
+        text, cxx = pc_text(unit, region)
+    except Exception as e:                               # noqa: BLE001
+        return dict(source=str(unit['source']), region=region, group=group, error='cpp: ' + str(e)[-300:])
+    return dict(source=str(unit['source']), region=region, group=group, text=text, cxx=cxx,
+                key=hashlib.sha1((('++' if cxx else 'c') + text).encode('latin1', 'replace')).hexdigest())
+
+
+def gimple_one(job):
+    text, cxx = job
+    g, err = gimple_of(text, cxx)
+    tagf, otherf = gif_fields(text)
+    sites, reads = scan_gimple(g, tagf, otherf)
+    sites += [s for s in scan_literals(text) if not any((s[0], s[1]) == (x[0], x[1]) for x in sites)]
+    return dict(sites=sites, reads={k: sorted(v) for k, v in reads.items()}, error=err)
+
+
+def port_reads():
+    """{member or @global: [(file, line)]} of port/src and port/include (text search of reads: not an assignment's
+    left side)."""
+    out = collections.defaultdict(set)
+    for p in sorted(list((ROOT / 'port/src').rglob('*.[ch]')) + list((ROOT / 'port/include').rglob('*.h'))):
+        r = str(p.relative_to(ROOT))
+        for i, line in enumerate(p.read_text(encoding='latin1').split('\n'), 1):
+            s = re.sub(r'//.*|/\*.*?\*/', '', STRING.sub('""', line))
+            parts = re.split(r'(?<![=!<>+\-*/%&|^])=(?!=)', s)
+            for key in handles(parts[-1] if len(parts) > 1 else s, set(), every=True):
+                out[key].add((r, i, None))
+    return out
+
+
+def exception_of(s):
+    for fre, fnre, vre, cls, why, reader in EXCEPTIONS:
+        if re.search(fre, s['file']) and (fnre is None or re.search(fnre, s['function'] or '')) and \
+                (vre is None or re.search(vre, s['word'])):
+            return dict(cls=cls, why=why, reader=reader)
+    return None
+
+
+def verdict(rows):
+    open_ = [r for r in rows if r['kind'] in RUNTIME_KINDS and not r.get('exception')]
+    return open_
+
+
+def scan(a):
+    import pc_link
+    jobs = [(it['unit'], r, it['group']) for r in a.regions for it in pc_link.link_items(r)]
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        pre = list(ex.map(prep_one, jobs))
+    errors = [dict(source=p['source'], region=p['region'], error=p['error']) for p in pre if 'error' in p]
+    texts = {}
+    for p in pre:
+        if 'key' in p:
+            texts.setdefault(p['key'], (p['text'], p['cxx']))
+    keys = sorted(texts)
+    print('units: %d (%d preprocessed texts to compile; %d preprocessing errors)' % (len(pre), len(keys), len(errors)),
+          flush=True)
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        res = dict(zip(keys, ex.map(gimple_one, [texts[k] for k in keys])))
+    for p in pre:
+        p.pop('text', None)
+    sites, reads = {}, collections.defaultdict(set)
+    for p in pre:
+        if 'key' not in p:
+            continue
+        r = res[p['key']]
+        if r['error']:
+            errors.append(dict(source=p['source'], region=p['region'], error=r['error']))
+        for f, ln, fn, kind, word, text, hs in r['sites']:
+            k = (f, ln, kind, word)
+            s = sites.setdefault(k, dict(file=f, line=ln, function=fn, kind=kind, word=word, text=text, units=set(),
+                                         regions=set(), handles=set()))
+            s['units'].add(os.path.relpath(p['source'], ROOT))
+            s['regions'].add(p['region'])
+            s['handles'] |= set(hs)
+    for r in res.values():
+        for k, v in r['reads'].items():
+            reads[k] |= {tuple(x) for x in v}
+    pr = port_reads()
+    rows = sorted(sites.values(), key=lambda s: (s['file'], s['line'], s['kind'], s['word']))
+    for s in rows:
+        s['units'], s['regions'], s['handles'] = sorted(s['units']), sorted(s['regions']), sorted(s['handles'])
+        cand = set()
+        for key in s['handles']:
+            # reads of the same field or global in another function of the game's PC text, or in port/
+            cand |= {x[:2] for x in reads.get(key, ()) if x[2] != s['function']}
+            cand |= {x[:2] for x in pr.get(key, ())}
+        s['readers'] = len(cand)
+        s['reader_sample'] = ['%s:%d' % x for x in sorted(cand, key=lambda x: (not x[0].startswith('port/'), x))[:6]]
+        s['exception'] = exception_of(s)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'sites.json').write_text(json.dumps(dict(units=len(pre), texts=len(keys), errors=errors, sites=rows),
+                                               indent=1) + '\n')
+    summary(rows, errors)
+    return 0 if not verdict(rows) and not errors else 1
+
+
+def summary(rows, errors):
+    c = collections.Counter(r['kind'] for r in rows)
+    op = verdict(rows)
+    fns = collections.Counter((r['file'], r['function']) for r in op)
+    print('sites: %s; outside the exceptions: %d sites in %d functions; errors %d' % (dict(c), len(op), len(fns), len(errors)))
+    print('VERDICT packet_words: %s (%d run-time sites outside the documented exceptions)'
+          % ('PASS' if not op and not errors else 'FAIL', len(op)))
+
+
+# -------------------------------------------------------------------------------------------------------- report
+
+def md(s):
+    return str(s if s is not None else '').replace('|', '\\|').replace('\n', ' ').strip()
+
+
+def report(a):
+    d = json.loads((Path(a.scan) / 'sites.json').read_text())
+    rows = d['sites']
+    for r in rows:
+        r['exception'] = exception_of(r)        # the table here is the current one
+    op = verdict(rows)
+    run = [r for r in rows if r['kind'] in RUNTIME_KINDS]
+    read = [r for r in run if r['exception'] and r['exception']['cls'] == 'read']
+    nums = [r for r in run if r['exception'] and r['exception']['cls'] != 'read']
+    data = [r for r in rows if r['kind'] == 'data']
+    L = ['# Packet words the PC build writes (section 1 item 1, the game side)', '',
+         'Generated by `tools/pc_port/packet_words.py` (lane native-initwords): `scan --out DIR` on the build guest, then',
+         '`report --scan DIR`. Do not edit by hand. One row per site: a statement of the PC build\'s preprocessed game',
+         'source (five releases) that writes a VIF code or a GIF tag, compiled to GIMPLE so that every macro, enumerator',
+         'and constant expression is folded (the tool\'s docstring has the rules).', '',
+         '**VERDICT: %s** (%d run-time sites outside the documented exceptions; %d preprocessed units, %d texts, %d errors).'
+         % ('PASS' if not op and not d['errors'] else 'FAIL', len(op), d['units'], d['texts'], len(d['errors'])), '',
+         '| | sites | functions |', '|---|---:|---:|']
+    for name, rs in (('outside the exceptions (to guard out)', op), ('read on the PC (main\'s port side)', read),
+                     ('documented: not packet words, or SDK units', nums), ('data: words in initialisers (not built at run time)', data)):
+        L.append('| %s | %d | %d |' % (name, len(rs), len({(r['file'], r['function']) for r in rs})))
+    L += ['', '## Outside the exceptions', '']
+    if op:
+        L += ['| site | function | kind | word | regions | text | candidate readers |', '|---|---|---|---|---|---|---|']
+        for r in op:
+            L.append('| %s:%d | %s | %s | %s | %s | %s | %s |' % (
+                r['file'], r['line'], md(r['function']), r['kind'], md(r['word']), ','.join(r['regions']),
+                md('`%s`' % r['text'][:90]), md('%d: %s' % (r['readers'], ', '.join(r['reader_sample'][:3])) if r['readers'] else '-')))
+    else:
+        L.append('None.')
+    L += ['', '## Read on the PC (sites for main\'s port-side step)', '',
+          'A word the PC reads is not guarded out: the reader (a native reading its inputs, a recorder reading a',
+          'field) is named; main\'s port-side step makes the reader take the value by name.', '']
+    if read:
+        L += ['| site | function | word | reader | why |', '|---|---|---|---|---|']
+        for r in read:
+            L.append('| %s:%d | %s | %s | %s | %s |' % (r['file'], r['line'], md(r['function']), md(r['word']),
+                                                       md(r['exception']['reader']), md(r['exception']['why'])))
+    else:
+        L.append('None.')
+    L += ['', '## Documented: not packet words', '']
+    if nums:
+        L += ['| site | function | word | why |', '|---|---|---|---|']
+        for r in nums:
+            L.append('| %s:%d | %s | %s | %s |' % (r['file'], r['line'], md(r['function']), md(r['word']),
+                                                  md(r['exception']['why'])))
+    else:
+        L.append('None.')
+    L += ['', '## Data: packet words in initialisers', '',
+          'Words of the shapes in file-scope tables (data units, static arrays): in the image, not built at run time.',
+          'Listed for reading; a table a function copies into a packet is a template (the copy is the function\'s).', '',
+          '| site | word | regions | text |', '|---|---|---|---|']
+    for r in data:
+        L.append('| %s:%d | %s | %s | %s |' % (r['file'], r['line'], md(r['word']), ','.join(r['regions']),
+                                             md('`%s`' % r['text'][:100])))
+    if d['errors']:
+        L += ['', '## Errors', '']
+        L += ['- %s (%s): %s' % (e['source'], e['region'], md(e['error'])[:200]) for e in d['errors']]
+    Path(a.doc).write_text('\n'.join(L) + '\n', encoding='utf-8', newline='\n') if sys.version_info >= (3, 10) else \
+        Path(a.doc).write_bytes(('\n'.join(L) + '\n').encode('utf-8'))
+    summary(rows, d['errors'])
+    return 0 if not op and not d['errors'] else 1
+
+
+def dump(a):
+    import pc_link
+    for it in pc_link.link_items(a.region):
+        if a.match in str(it['unit']['source']):
+            text, cxx = pc_text(it['unit'], a.region)
+            g, err = gimple_of(text, cxx)
+            print('==', it['unit']['source'], err or '')
+            print(g)
+            tagf, otherf = gif_fields(text)
+            for s in scan_gimple(g, tagf, otherf)[0] + scan_literals(text):
+                print('SITE', s)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('scan')
+    s.add_argument('--out', required=True)
+    s.add_argument('--jobs', type=int, default=6)
+    s.add_argument('--regions', default=','.join(REGIONS))
+    r = sub.add_parser('report')
+    r.add_argument('--scan', required=True)
+    r.add_argument('--doc', default=str(DOC))
+    d = sub.add_parser('dump')
+    d.add_argument('match')
+    d.add_argument('--region', default='us')
+    a = ap.parse_args()
+    if hasattr(a, 'regions'):
+        a.regions = [x for x in a.regions.split(',') if x]
+    sys.exit(dict(scan=scan, report=report, dump=dump)[a.cmd](a))
+
+
+if __name__ == '__main__':
+    main()
