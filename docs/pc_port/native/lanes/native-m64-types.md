@@ -254,6 +254,29 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   (CheckHitBrokenObject, 058_mobcon.h, slot_B_cobjlist, slot_B_cobjothers), 036_collisionf.h's CollisionObject,
   040_cobcon.h's Object. Goal 2: SetPobjAddr's object number, InitTraceData's offsets (`__builtin_offsetof`),
   set_u_info's dead use and the crystal's GS page word read through `__INTPTR_TYPE__`.
+- run 4 hand-back (main f98bbc800 merged in, 887d206d1; slot_D324's DMA-path word went back to the PS2 text, now
+  inside main's PS2-only packet path): five releases' 32-bit objects identical to main's tree (this branch's diff
+  against main reversed, guest, debug stripped: us 2042, jp 2010, eu/fr/de 2055 units, 0 failed each; only
+  InitOpening's anonymous-namespace tag differs, its disassembly with the tag masked identical), so no lockstep run;
+  verify5 (above and after the merge: CRYSTAL_MakeCubePacket, slot_D324) as in the commit; m64_views: types
+  disagreeing us 83 -> 81, jp 82 -> 80, eu/fr/de 85 -> 84 (the list objects' kinds are different type names, checked
+  by offset against include/dw2_listobj.h instead); memory_report.py on the merged tree: pointers64 150 lines,
+  "now (64-bit)" 47 -> 25; 560 type names moved, 182 with several views (layouts64.md and pointers64.md committed).
+  **Handed back.**
+- **Left (next run, in this order):** the display model (0x21e0 a unit, `Display`/`DisplayModel`/`Disp`/`MdlUnit`/
+  `DispModel`/... 38 views under ~25 names: pointers at 0x08-0x1c, two weapon sides at 0x3b0 and 0x1270 (stride
+  0xec0, range and model pointers at +0xeb0/+0xeb4; the side's `locus` may hold more), the face motions' data pointers
+  at 0x2148 + 0x20 i, Disp's screen vector 16-aligned at 0x30): design its canonical x86-64 layout first, then
+  slot_D31's `model + 0x2140` (the faces) pointer-size aware; then the other C types (Model, Matrix, Motion, Army,
+  Entry, FieldCell, Header, Actor, ...; one name is often several objects: pick by size and units); goal 2's rest
+  (pointers64.md "now (64-bit)" 25 rows: set_effects' M2C_FIELD reads, the long one-line legacy functions,
+  fobjdata_address, slot_B_water_pointer, slot_F37/F41/F47/F48/F61).
+- **For main (or lane native-m64-port):** the data units' definitions behind these objects need their x86-64 room,
+  and m64_extern_sizes.py does not see them (they are `static` in the data units): 043_miyalist/_data.c's list
+  globals (SheetObjStack ... EndOfEvContObj, `static u_char X[4]`, are pointers: 8 bytes) and ZsortEffectObj (800
+  pointers: 6400 bytes, clearList now clears `800 * sizeof(void *)`), 059_evefunc/_data.c's `_sMotEveData` (2048 ->
+  at least 0x9f8: MotEveData is 0x9f0 on x86-64, one view's tail 0x9f8). cache.md differs from a regeneration on the
+  merged tree only by native-initwords' moved line numbers (main's to regenerate).
 
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 
