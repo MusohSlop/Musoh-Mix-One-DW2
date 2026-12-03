@@ -768,8 +768,7 @@ int DisableIntc(int cause)
     return was;
 }
 
-void FlushCache(int mode) { (void)mode; }
-void iFlushCache(int mode) { (void)mode; }
+/* (FlushCache and iFlushCache: no caller since native plan Step 9.3; the game's calls are PS2-only) */
 
 /* ---------------------------------------------------------------- GS */
 

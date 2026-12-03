@@ -94,7 +94,9 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
 #endif
     bytes=H*(PF==0?2560:1280);
     if(!field) {
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
         g_gsDBuff.draw0.frame1.FBP=g_gsDBuff.disp[1].dispfb.FBP=(unsigned)bytes>>12;
         g_gsDBuff.disp[1].display.DH=H-1;
         bytes*=3;
@@ -120,7 +122,9 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
         p[2]=0;
         p[3]=0;
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_send(0,DL);   /* (the render thread plays the list: port/src/render.c) */
 #else

@@ -128,7 +128,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    if(++pcPalSteps%5==0)_16_GLOBAL_$N$g_pad$g_nVSyncCount++;
 #endif
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-   g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);r_dbuff1_swap(&g_gsDBuff,g_nActiveBuff);
+   g_FeedBackPCRTC__Fi(g_nActiveBuff);r_dbuff1_swap(&g_gsDBuff,g_nActiveBuff);
 #else
    g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);sceGsSwapDBuff(&g_gsDBuff,g_nActiveBuff);
 #endif
@@ -138,7 +138,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
 #endif
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-   if(!gray.Active()){FlushCache(0);r_send(0,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
+   if(!gray.Active()){r_send(0,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
 #else
    if(!gray.Active()){FlushCache(0);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
 #endif
@@ -146,7 +146,7 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
   }
  }while(!done);
 #if DW2_PLATFORM == DW2_PLATFORM_PC
- FlushCache(0);r_sync(0);
+ r_sync(0);
 #else
  FlushCache(0);sceGsSyncPath(0,0);
 #endif
