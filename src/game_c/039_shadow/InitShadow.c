@@ -18,12 +18,16 @@ void InitShadow(Shadow *shadow, float radius)
 
     shadow->radius = radius;
     for (packet = shadow->packets, i = 0; i < 2; i++, packet++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF quadword or GIF tag (d2s_ref_shadow says the tag as a call and reads the ten vertices) */
+#else
         packet->quad[0].w[0] = 0;
         packet->quad[0].w[1] = 0;
         packet->quad[0].w[2] = 0;
         packet->quad[0].w[3] = 0x50000015;
         packet->quad[1].d[0] = 0x2136c0000000800aULL;
         packet->quad[1].d[1] = 0x41;
+#endif
         q = &packet->quad[2];
         q = InitCommand(q, 0, 0x60);
         q = InitCommand(q, 0, 0);

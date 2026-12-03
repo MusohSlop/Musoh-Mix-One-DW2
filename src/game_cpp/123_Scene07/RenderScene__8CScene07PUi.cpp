@@ -55,8 +55,8 @@ extern "C" U *RenderScene__8CScene07PUi(Scene207r *s, U *p)
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     if (dw2_scene_on())                /* PC: the engine as a scene job */
         p = dw2_scene_engine(p, _13CSceneManager$m_pLightManager->type == 0 ? DW2_PARALLEL_ENGINE : DW2_POINT_ENGINE, 1);
-    else {
-#endif
+    /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     if (_13CSceneManager$m_pLightManager->type == 0)
         p = Engine207(p, ParallelEngine);
     else
@@ -66,8 +66,6 @@ extern "C" U *RenderScene__8CScene07PUi(Scene207r *s, U *p)
     p = End207(p);
     *p++ = 0x14000000;
     *p++ = 0;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    }
 #endif
     p = DisableAlphaBlend__2PUPUi(p);
     for (int i = 0; i < _10CBaseScene$m_horseArray.count; i++) {

@@ -198,6 +198,19 @@ static __inline__ void set_init_data(int *out, short *in, int type)
     }
 }
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the briefing packet's VIF quadwords and GIF tags are not written (its recorders read the sprites', bars' and
+   quads' words by field and say the tags as calls) */
+static __inline__ void init_vif(unsigned int *p, unsigned int count)
+{
+    (void)p, (void)count;
+}
+
+static __inline__ void set_sptex_tag(u64 *tag, int n)
+{
+    (void)tag, (void)n;
+}
+#else
 static __inline__ void init_vif(unsigned int *p, unsigned int count)
 {
     p[0] = 0x11000000;
@@ -211,6 +224,7 @@ static __inline__ void set_sptex_tag(u64 *tag, int n)
     tag[0] = SPTEX_TAG[0] + n;
     tag[1] = (SPTEX_TAG[1] & ~15ULL) | 7;
 }
+#endif
 
 static __inline__ void add_gscreen(int *v)
 {
@@ -281,9 +295,13 @@ static __inline__ void sel_lr_init(u64 *tag, BriGour *gour, SelStyle *pos, int c
     int i;
     int x, x0, x2, y0, y1, y3;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    selgifcnt = count >> 1;     /* PC: no GIF tag (the arrows' recorder reads the quads) */
+#else
     tag[0] = GR_TAG[0] + count;
     selgifcnt = count >> 1;
     tag[1] = GR_TAG[1];
+#endif
     for (i = 0; i < count; i++) {
         init_gour(gour, 1);
         {
@@ -569,7 +587,11 @@ void Bri_init(int mode)
             add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
             set_init_data(rect,bf_s_xy[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);s->rgba=BLACK;
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag */
+#else
         p->tag830[0]=GR_TAG[0]+9;p->tag830[1]=GR_TAG[1];
+#endif
         g=&p->gour[0];
         init_gour(g,1);set_init_data(rect,bf_g_xy[0],gResV_div);
         add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
@@ -580,6 +602,9 @@ void Bri_init(int mode)
             init_gour(g,1);set_init_data(rect,bf_g_xy[3+i],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
             line=&((BriLine (*)[2])((char *)brbuf+0x3cc0-BRI_SHIFT+BRI_BASE))[j][i];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            line->gif[2]=0x30a;     /* PC: the PRIM only (no VIF quadword or GIF tag) */
+#else
             line->vif[0]=0x11000000;
             line->vif[1]=0;
             line->vif[2]=0;
@@ -587,6 +612,7 @@ void Bri_init(int mode)
             line->gif[0]=LS5_TAG[0];
             line->gif[1]=LS5_TAG[1];
             line->gif[2]=0x30a;
+#endif
             {
             int x,y;short *xy=bf_g_xy[3+i];
             x=gScreenX+xy[0];
@@ -622,8 +648,12 @@ void Bri_init(int mode)
         g=&p->gour[6];
         init_gour(g,1);set_init_data(rect,bf_g_xy[2],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag */
+#else
         p->tagbc0[0]=GR_TAG[0]+BRI_EVENTS;
         p->tagbc0[1]=GR_TAG[1];
+#endif
         g=p->jr;
         for(i=0;i<BRI_EVENTS;i++,g++){
             init_gour(g,1);rect[0]=rect[1]=rect[2]=rect[3]=0;set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);

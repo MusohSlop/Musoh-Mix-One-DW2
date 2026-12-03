@@ -64,7 +64,8 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
         }
         return p;
     }
-#endif
+    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     SPrimData *end;
     int repeats=0;
     unsigned int key=0xffffffff;
@@ -156,4 +157,5 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
         p[2]=0;p[3]=0;p+=4;
     }
     return p;
+#endif
 }

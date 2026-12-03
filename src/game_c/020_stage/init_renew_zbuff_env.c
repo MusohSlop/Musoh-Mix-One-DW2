@@ -14,6 +14,10 @@ void init_renew_zbuff_env(void)
     union Quad *packet = &Brief_stgenv.header;
     struct Tile *tile;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: no VIF quadword or GIF tag (d2s_ref_zbuff records TEST_2 and the tile from their words) */
+    packet += 2;
+#else
     packet->all = (u128){0};
     packet->words[0] = 0x11000000;
     packet->words[3] = 0x50000005;
@@ -21,6 +25,7 @@ void init_renew_zbuff_env(void)
     packet->values[0] = 0x1000000000000001ULL;
     packet->values[1] = 14;
     ++packet;
+#endif
     packet->values[0] = 0x32001;
     packet->values[1] = 72;
     ++packet;

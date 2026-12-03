@@ -46,6 +46,11 @@ void g_EventInitCinemaScope(void)
     for (i = 0; i < 2; i++) {
         CineData *frame = &_sCineData[i];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF quadword or GIF tag (g_EventSetCinemaScope records TEST_2 and the tiles by field) */
+        frame->alpha = GS_TEST_DEPTH_ALWAYS | GS_TEST_ATST_NE;
+        frame->alpha_reg = GS_REG_TEST_2;
+#else
         *(u128 *)&_sCineData[i].giftag = (u128){0};
         frame->header[2] = VIF_FLUSH;
         frame->giftag.nloop = 1;
@@ -57,6 +62,7 @@ void g_EventInitCinemaScope(void)
         frame->alpha_reg = GS_REG_TEST_2;
         frame->header[0] = 0;
         frame->header[1] = 0;
+#endif
         {
             CineTile *upper = &_sCineData[i].tile[0];
             init_tile_tag(upper, 1);

@@ -40,7 +40,8 @@ u32 *CSceneManager::RenderSceneSetup(u32 *packet)
         ResetTextures(m_pTexManager);
         return dw2_scene_setup(start, start + 4);
     }
-#endif
+    ResetTextures(m_pTexManager); return packet;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
 
     packet[0] = 0x1000000f;
     packet[1] = 0;
@@ -57,4 +58,5 @@ u32 *CSceneManager::RenderSceneSetup(u32 *packet)
     vif->chcr.TTE = 1;
     ResetTextures(m_pTexManager);
     return packet;
+#endif
 }

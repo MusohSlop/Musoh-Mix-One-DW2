@@ -8,9 +8,13 @@ typedef struct {
 typedef struct {u32 command,address,pad,vif;GifTag tag;u64 registers[16];} MenuPacket;
 extern u64 blend_values[4][4];
 static inline void init_font_packet(MenuPacket*p,int blend,int primitive,int color){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* PC: no VIF quadword or GIF tag (the text printer's recorder reads the eight pairs after them) */
+#else
  *(u128*)&p->tag=(u128){0};
  p->command=0x11000000;p->address=0;p->pad=0;p->vif=0x50000009;
  p->tag.loops=8;p->tag.eop=1;p->tag.registers=1;p->tag.reg0=14;
+#endif
  p->registers[0]=0x5000d;p->registers[1]=72;
  p->registers[2]=1;p->registers[3]=69;
  p->registers[4]=primitive;p->registers[5]=21;

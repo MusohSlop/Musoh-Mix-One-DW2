@@ -56,11 +56,18 @@ extern sceVif1Packet gVif1Packet[2];
 extern u64 gDither[2];
 extern void KPutsPlconClear(unsigned),KPutsVifcodeSort(void),KPutsSeatControlFade(int),KPutsSeatControlCaution(int,int),KPutsSpControl(void);
 static int mosaic_masks[16]={0,1,1,1,3,3,3,7,7,3,3,3,1,1,1,0};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: no VIF quadword or GIF tag (kpc_reg records the packet's one A+D write by field) */
+static inline void InitRegister(RegisterPacket *p){
+ (void)p;
+}
+#else
 static inline void InitRegister(RegisterPacket *p){
  p->vif[0]=0x11000000;p->vif[1]=0;p->vif[2]=0;p->vif[3]=0x50000002;
  p->tag.q=(u_long128){0};
  p->tag.b.nloop=1;p->tag.b.eop=1;p->tag.b.nreg=1;p->tag.b.reg0=14;
 }
+#endif
 typedef struct {
     int active, mode;
     int from_alpha, to_alpha, clear_on_finish;

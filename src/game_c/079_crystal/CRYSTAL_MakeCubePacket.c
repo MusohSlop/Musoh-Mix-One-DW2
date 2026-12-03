@@ -195,10 +195,18 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         source_page = frame ? CrystalAlternateFrameBase : 0;
         /* The signed work-page word feeds both BITBLTBUF and TEX0. */
         work_page = (int)CrystalWorkBufferAddr;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag (CRYSTAL_RecordCube says the tags as calls) */
+#else
         pkt->transfer_tag.control = CubeTransferTag;
+#endif
         pkt->bitblt.data = CrystalSourceLayout | source_page |
                            ((U64)work_page << 32) | CrystalDestinationLayout;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag (CRYSTAL_RecordCube says the tags as calls) */
+#else
         pkt->transfer_tag.registers = GifAd;
+#endif
         bitblt->addr = 0x50;
         {
             int x = ibox[0] - 1, y = ibox[1] - 1;
@@ -220,16 +228,32 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         clamp->addr = 9;
         pkt->test.data = 0x50000;
         test->addr = 0x48;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag (CRYSTAL_RecordCube says the tags as calls) */
+#else
         pkt->texture_tag.control = CubeTextureTag;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag (CRYSTAL_RecordCube says the tags as calls) */
+#else
         pkt->texture_tag.registers = CubeTextureRegisters;
+#endif
         pkt->v[0].xyz = *(U128 *)xyz[0];
         pkt->color = *(U128 *)icolor;
         pkt->v[0].st = *(U128 *)st[0];
         pkt->v[1].st = *(U128 *)st[1];
         pkt->v[1].xyz = *(U128 *)xyz[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag (CRYSTAL_RecordCube says the tags as calls) */
+#else
         pkt->specular_tag.control = CubeSpecularTag;
+#endif
         pkt->alpha.data = 0x48;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag (CRYSTAL_RecordCube says the tags as calls) */
+#else
         pkt->specular_tag.registers = CubeSpecularRegisters;
+#endif
         pkt->v[2].st = *(U128 *)st[2];
         alpha->addr = 0x43;
         pkt->v[2].xyz = *(U128 *)xyz[2];

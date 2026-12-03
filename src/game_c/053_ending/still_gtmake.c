@@ -14,12 +14,16 @@ void still_gtmake(int index)
         EndingWork *w = (EndingWork *)((StillPacket *)ecp + frame * 8 + index);
         int x, y, width;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF quadword or GIF tag (the still's recorder reads the sprite's words) */
+#else
         w->packet[0][0].header[0] = 0x11000000;
         w->packet[0][0].header[1] = 0;
         w->packet[0][0].header[2] = 0;
         w->packet[0][0].header[3] = 0x50000008;
         w->packet[0][0].tag[0] = VGT_TAG[0];
         w->packet[0][0].tag[1] = VGT_TAG[1];
+#endif
         x = gScreenX;
         x += 640;
         x -= still_wxy[index][0];

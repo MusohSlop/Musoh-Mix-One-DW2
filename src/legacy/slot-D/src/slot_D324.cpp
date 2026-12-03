@@ -36,7 +36,8 @@ extern "C" U*AddChunkShadowPacket__9CClothObjPUiPA3_f(Cloth312*s,U*p,Matrix312*s
  if(!s->world){GetLocalToWorldMatrix__C9CClothObjR7CMatrix(s,&m);sceVu0MulMatrix(&m,shadow,&m);}
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  if(dw2_scene_on())return ShadowPC(s,p,shadow,&m);
-#endif
+    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
  for(Prim312**it=s->prims.Begin();it!=s->prims.End();it++){
   if(index<2){
    p=Pair312(p,0x10000000,0);bool world=s->world;*p++=0x60018111;*p++=0;
@@ -50,4 +51,5 @@ extern "C" U*AddChunkShadowPacket__9CClothObjPUiPA3_f(Cloth312*s,U*p,Matrix312*s
   index++;
  }
  return p;
+#endif
 }

@@ -39,10 +39,14 @@ void init_farscene(void){
   corner=&Fscenes[frame].corner;
   Fscenes[frame].h2.quad=(u128){0};
   Fscenes[frame].h3.quad=(u128){0};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no VIF quadword or GIF tag */
+#else
   Fscenes[frame].h0.code[3]=0x50000006;
   Fscenes[frame].h2.code[3]=0x50000005;
   Fscenes[frame].h1.code[3]=0x5000000f;
   Fscenes[frame].h3.code[3]=0x5000000f;
+#endif
   init_gour_tag(g,1);
   g->vertex[0].xy.x=x<<4;
   g->vertex[0].xy.y=y<<4;

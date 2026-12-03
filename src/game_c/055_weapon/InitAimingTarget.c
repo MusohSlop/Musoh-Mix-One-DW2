@@ -19,8 +19,12 @@ void InitAimingTarget(void) {
  float value[4];int integer[4],i;Target *target=gAimingTarget;
  u64 tex=(sprt_tex0&0xfff8001fffffffffULL)|((gulClutData[110][0]>>6)<<37);
  for(i=1;i>=0;i--,target++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no VIF quadword or GIF tag (SetAimingTarget records the words after them) */
+#else
   target->vif[0]=0x11000000;target->vif[1]=0;target->vif[2]=0;target->vif[3]=0x50000005;
   target->tag[0]=0x8400000000008001ULL;target->tag[1]=0x53531079;
+#endif
   target->primitive=5;target->texture=tex;target->texture_register=790;
   value[0]=AIM_U0;value[1]=AIM_V0;value[2]=AIM_U1;value[3]=AIM_V1;
   sceVu0FTOI4Vector(integer,value);
