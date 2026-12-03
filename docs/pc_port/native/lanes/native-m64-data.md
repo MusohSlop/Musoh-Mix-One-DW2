@@ -102,6 +102,8 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
     a data unit whose zero-filled structure grew past its room shows there.
   - main: four globals are declared larger than defined in 32-bit too (situation_data, main_gulClutData in
     EU/FR/DE, icon_sys, dir_to_block; Log).
+- 2026-12-03: second run merged into main (0b1a0149). **The lane is done**: its native-m64-types items went into
+  that lane's third run, the digest item to native-m64-port, the four globals to main.
 
 ## Log
 

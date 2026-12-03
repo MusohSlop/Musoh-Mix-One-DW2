@@ -141,6 +141,35 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   (8), size 0x08, pad 0x0c (6), texture 0x12; size 0x18 (32-bit: 0x10, texture 0x0e). If CreateFromSDF lays the
   file over the object, the pointer words are file offsets that it must widen into these slots.
 
+- 2026-12-03: both 64-bit lanes' second runs merged into main (0b1a0149, f7abc34d). **Third run opened by main from
+  main's merge** (native-m64-data is done as a lane; its leftovers are this run's). Goal, in this order:
+  1. CHumanObj, CEffect3D (the "Left" list above).
+  2. native-m64-data's hand-off: the cloth classes' views read CClothData's record words with `DW2_REL_FROM` and
+     `CreateFromFlagData` stores them with `DW2_REL_SET_FROM` (include/dw2_fileptr.h; the record's words are
+     offsets from the record on x86-64); the game-object views (`Obj` with its `next` pointer; `StageModel` pads
+     over it) agree; `init_comalgo`'s `AdvanceRecord` keeps a pointer in an unsigned int; slot_A49 and slot_A56
+     step through `unit_group` by 5344 (0x14e0) bytes where a group is 0x16a0 on x86-64 (`sizeof`, or a
+     pointer-size-aware constant under the guard). Then re-run `tools/pc_port/m64_extern_sizes.py` (native-m64-data's
+     tool: data units' globals sized for x86-64) and apply its `--fix` if the views changed a size.
+  3. The C types by units (Sheet first, then Model, Gobj, Matrix, Evrob, Motion, Army, Vertex, Effect, Entry,
+     FieldCell, ...), then goal 2's rest (the sums kept in integers, the "pointer kept in an integer" rows, the long
+     one-line legacy functions).
+  - **Decided (main): the SDK-assisted units stay outside the repository** (they are the matching project's own
+    archive, `artifacts/sdk_assisted`, which verify_all and rebuild_sdk_assisted build from). Their PC changes are
+    entries in `PC_SDK_PATCH` in `tools/pc_port/pc_syntax.py` (the existing mechanism: text replaced in the PC
+    compile's copy only, each old text present exactly once or the build stops), so the PS2 match cannot move. This
+    lane may edit `PC_SDK_PATCH` for the Sheet/Unit/group views of the 16 units listed above (E410-E414, C364, C368,
+    rambuwa0-3, csel_poli_index, shift_same_lifetimes, set_damage_effects, player_move_pointer,
+    battle_archer_direct); `m64_split.py --patch` output can be turned into such pairs.
+  - **Decided (main): this lane may edit `tools/pc_port/cxx_virtual.py`** for `155_HorseObj.h`'s vtable entries
+    (`HorseVEntry {short delta, short index, void (*func)}` read as `vtable[10]`: in 64-bit the tables must keep
+    that entry layout, 16 bytes an entry, 32-bit output byte-identical). Lane native-m64-port owns pc_link.py,
+    pc_model.py, abi_shims.py and the hosts; describe anything needed there in the hand-back.
+  - Tests as in runs 1-2: the 32-bit objects byte-identical to main's (debug stripped) where only views change;
+    otherwise the lockstep A/B against main's tree built beside (`DW2_DIGESTREL=1` both sides when the image's data
+    moves); verify5 for every edited game unit; `m64_views.py` per release; at the end the soak, the opening and
+    standing5's four other releases, and memory_report.py.
+
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 
     python3 tools/pc_port/m64_views.py --out $OUT/v [--region r] [--type NAME ...]     # findings per type name
