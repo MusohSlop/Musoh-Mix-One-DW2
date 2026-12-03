@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CTexture{public:struct SRegEnv{char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char data[0x60];void*dw2_p60[2];char dw2_tail[8];SRegEnv();};void*a;int b,c,flags;SRegEnv env[2];CTexture(){a=0;c=0;b=0;flags=0;}~CTexture();};
+#else
 class CTexture{public:struct SRegEnv{char data[112];SRegEnv();};int a,b,c,flags;SRegEnv env[2];CTexture(){a=0;c=0;b=0;flags=0;}~CTexture();};
+#endif
 struct Manager{CTexture*items[4096];int count;};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern "C" {void Trace__FPCce(const char*,...);unsigned char Create__8CTexturePUI80b(CTexture*,void*,bool);}   /* as defined */

@@ -69,9 +69,17 @@ void init_vertex_anim(void*context){
    for(k=0;k<nchunks;k++){
     int m,n=chunk->vertices,chunkwords=chunk->qwords;
     for(m=0;m<n;m++){*vertices+=(unsigned)part;vertices++;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    chunk=(Chunk*)((__UINTPTR_TYPE__)chunk+chunkwords*16);
+#else
     chunk=(Chunk*)((unsigned)chunk+chunkwords*16);
+#endif
    }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   part=(Part*)((__UINTPTR_TYPE__)part+partwords*16+16);
+#else
    part=(Part*)((unsigned)part+partwords*16+16);
+#endif
   }
   a->flags&=0x7fff;
  }

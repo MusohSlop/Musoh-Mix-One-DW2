@@ -108,6 +108,20 @@ struct CClothData {
 };
 class CBaseModelObj;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CCollisionObject {
+public:
+    char pad0[584]; void *dw2_p248;
+    virtual ~CCollisionObject();
+    virtual void Unknown16();
+    virtual void Unknown24();
+    virtual int Collide(CVector &, CVector &, CVector &, float);
+    virtual void SetRadius(float);
+    void Tick();
+    void vu0LoadMatrix();
+    void SetNextFrame(const CBaseModelObj &, int);
+};
+#else
 class CCollisionObject {
 public:
     char pad0[0x24c];
@@ -120,6 +134,7 @@ public:
     void vu0LoadMatrix();
     void SetNextFrame(const CBaseModelObj &, int);
 };
+#endif
 
 class CEulerClothObj;
 class CEulerInteraction {
@@ -128,6 +143,30 @@ public:
     virtual void Calculate(CEulerClothObj &);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the two primitive arrays of 141_ClothObj.h typed, so the pointers have their 64-bit size; the object
+   16-aligned as every view of it is (CBaseObj) */
+struct dw2_ClothPrims { void *items[4096]; int count; void **first, **after; };
+class CClothRoot { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char pad0[92];
+    virtual ~CClothRoot();      /* vptr 0x5c */
+};
+class CClothObj : public CClothRoot {
+public:
+    CClothData *data;           /* 0x60 */
+    CBaseModelObj *parent;      /* 0x64 */
+    dw2_ClothPrims dw2_prims[2];                        /* 0x68, 0x4074 */
+    CVector3N position;         /* 0x8080 */
+    CVector3N normal;           /* 0x808c */
+    CVector3N velocity;         /* 0x8098 */
+    char pad80a4[0x80b4 - 0x80a4];
+    int collision;              /* 0x80b4 */
+    CU::CPtrArray<CCollisionObject, 4096> collisions;  /* 0x80b8 */
+    char pad[0xc0d0 - 0xc0c4];
+    void CalcNormalVector();
+};
+#else
 class CClothRoot {
 public:
     char pad0[92];
@@ -147,9 +186,13 @@ public:
     char pad[0xc0d0 - 0x80b8 - sizeof(CU::CPtrArray<CCollisionObject, 4096>)];
     void CalcNormalVector();
 };
+#endif
 
 class CEulerClothObj : public CClothObj {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_ac0d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#endif
     CVector3N force;                                    /* 0xc0d0 */
     CDiagonalHalfProjectionMatrix3N degree;             /* 0xc0dc */
     CU::CPtrArray<CEulerInteraction, 4096> interactions;  /* 0xc0e8 */

@@ -3,7 +3,11 @@ extern "C" void Unit__7CMatrix(void*),sceVu0CopyMatrix(void*,void*),sceVu0MulMat
 extern "C" void*__opRA3_A3_f__7CMatrix(void*);
 class CMatrix{public:typedef float Rows[4][4];union{float m[16];Rows rows;};operator Rows&(){return rows;}CMatrix(){Unit__7CMatrix(this);}CMatrix(const CMatrix&v){sceVu0CopyMatrix(this,__opRA3_A3_f__7CMatrix((void*)&v));} void operator*=(const CMatrix&);CMatrix&operator=(const CMatrix&v){sceVu0CopyMatrix(this,__opRA3_A3_f__7CMatrix((void*)&v));return*this;}void Inverse(const CMatrix&v){sceVu0InversMatrix(this,(void*)&v);}void Mul(const CMatrix&a,const CMatrix&b){sceVu0MulMatrix(this,(void*)&a,(void*)&b);}};
 struct SCollisionObjData{unsigned bone;char pad[28];CMatrix matrix;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct ModelNode513{CMatrix matrix;char pad[80];};struct ModelData513{char pad[8];ModelNode513*nodes;CMatrix&GetMatrix(unsigned i){return nodes[i].matrix;}};struct World513{CMatrix first,second,world;};class CBaseModelObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));public:char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_60[128]; void *dw2_pe0; char dw2_pad_e4[4]; void *dw2_pe8; char dw2_pad_ec[12]; void *dw2_pf8; char dw2_pad_fc[12];World513*frames[2];char pad2[0]; void *dw2_p110;ModelData513*model;int current;};
+#else
 struct ModelNode513{CMatrix matrix;char pad[80];};struct ModelData513{char pad[8];ModelNode513*nodes;CMatrix&GetMatrix(unsigned i){return nodes[i].matrix;}};struct World513{CMatrix first,second,world;};class CBaseModelObj{public:char pad[264];World513*frames[2];char pad2[4];ModelData513*model;int current;};
+#endif
 class CCollisionObject{CMatrix m0[2],m1[2],m2[2],m3[2],matrix;int pad,index;const SCollisionObjData*data;public:virtual~CCollisionObject();virtual float GetScale(unsigned)const;void Initialize(const CBaseModelObj&,unsigned);};
 void CCollisionObject::Initialize(const CBaseModelObj&obj,unsigned bone){
 sceVu0MulMatrix(&m0[0],&obj.frames[obj.current][data->bone].world,(void*)&data->matrix);

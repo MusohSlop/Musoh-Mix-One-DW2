@@ -13,7 +13,11 @@ struct Skeleton{CMatrix*matrices;int index;};
 struct ModelMatrix{CMatrix a,b;Node*node;Bone*skeleton;Skeleton*skel;Envelope*envelope;};
 class CModelData{public:void*header,*prims;ModelMatrix*matrices;Skeleton*skeletons;Envelope*envelopes;void*cache;int primCount,vertexCount,skeletonCount,envelopeCount;void InitDeformVertex();ModelMatrix*GetMatrix(int i){return matrices+i;}int EnvelopeCount(){return envelopeCount;}int SkeletonCount(){return skeletonCount;}int PrimCount(){return primCount;}};
 struct PrimPacket{void*prim;Vertex**source;unsigned count,qwords;unsigned*buffer[2];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CLightModelObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));public:char prefix[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_prefix_60[128]; void *dw2_pe0; char dw2_prefix_e4[4]; void *dw2_pe8; char dw2_prefix_ec[12]; void *dw2_pf8; char dw2_prefix_fc[12];Triple*matrices[2];void*env;CModelData*model;int current,active;char padding[4]; char dw2_a124[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_padding_124[12];PrimPacket*packets;Triple&GetMatrix(int i){return matrices[current][i];}void UpdateEnvelope();};
+#else
 class CLightModelObj{public:char prefix[264];Triple*matrices[2];void*env;CModelData*model;int current,active;char padding[16];PrimPacket*packets;Triple&GetMatrix(int i){return matrices[current][i];}void UpdateEnvelope();};
+#endif
 void CLightModelObj::UpdateEnvelope(){
  model->InitDeformVertex();
  Envelope*envelope=model->envelopes;

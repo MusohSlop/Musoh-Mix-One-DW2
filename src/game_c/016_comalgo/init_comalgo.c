@@ -63,7 +63,11 @@ static inline void InitializeGroup(Group*g,int side,int i,float x,float z){g->fi
 static inline void MakePoint(float x,float z,u8*point){point[0]=fptosi(x)/5000;point[1]=fptosi(z)/5000;}
 /* Use 32-bit EE addresses to keep the record scan linear across both rows. */
 static inline void *AdvanceRecord(void *record, unsigned int size){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ return (void *)((__UINTPTR_TYPE__)record + size);
+#else
  return (void *)((unsigned int)record + size);
+#endif
 }
 void init_comalgo(void){
  int side,i,j;u8 army;Group*g;Def*d;float position[2];u8 point[2];u8 playerPoint[2];

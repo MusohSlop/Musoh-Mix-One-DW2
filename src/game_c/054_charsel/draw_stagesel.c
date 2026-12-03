@@ -45,8 +45,16 @@ static void ssel_record(VifPacket *vif, const unsigned char *pkt)
 void draw_stagesel(void) {
     int i,qwc=9;
     VifPacket *vif;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    kiri_move((void *)(DW2_FRAME_PARITY*2576+(__UINTPTR_TYPE__)ssel_buff+1760),ssel_buff+SSEL_TIMER_OFS+88,*(int *)(ssel_buff+SSEL_TIMER_OFS+16),65524);
+#else
     kiri_move((void *)(DW2_FRAME_PARITY*2576+(unsigned int)ssel_buff+1760),ssel_buff+SSEL_TIMER_OFS+88,*(int *)(ssel_buff+SSEL_TIMER_OFS+16),65524);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    g_SelLR_move((void *)(DW2_FRAME_PARITY*2576+(__UINTPTR_TYPE__)ssel_buff+2544),*(int *)(ssel_buff+SSEL_TIMER_OFS),10,*(int *)(ssel_buff+SSEL_TIMER_OFS+12));
+#else
     g_SelLR_move((void *)(DW2_FRAME_PARITY*2576+(unsigned int)ssel_buff+2544),*(int *)(ssel_buff+SSEL_TIMER_OFS),10,*(int *)(ssel_buff+SSEL_TIMER_OFS+12));
+#endif
     vif=&gVif1Packet[DW2_FRAME_PARITY];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     d2s_ref_env(vif,ssel_buff+DW2_FRAME_PARITY*144,7);

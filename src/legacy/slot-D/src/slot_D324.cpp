@@ -4,7 +4,11 @@ struct Packet312{U*data;int qwc;U pad;unsigned short pad2,texture;};
 struct Prim312{Packet312*packet;U*buffer[2];int qwc,index;};
 struct Array312{Prim312*data[4096];int count;Prim312**begin,**end;Prim312**&Begin(){begin=data;return begin;}Prim312**&End(){end=data+count;return end;}};
 struct Actor320{char pad[86];unsigned char visible,shadow;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Cloth312{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[86];unsigned char visible,shadow;char pad1[4]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60;Actor320*actor;Array312 prims,alpha;char pad2[0]; void *dw2_p8080[2]; char dw2_pad2_8088[4]; void *dw2_p808c[2]; char dw2_pad2_8094[4]; void *dw2_p8098[2]; char dw2_pad2_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad2_80a4[4];bool world;};
+#else
 struct Cloth312{char pad[86];unsigned char visible,shadow;char pad1[12];Actor320*actor;Array312 prims,alpha;char pad2[40];bool world;};
+#endif
 extern "C" void Unit__7CMatrix(Matrix312*),GetLocalToWorldMatrix__C9CClothObjR7CMatrix(Cloth312*,Matrix312*);
 extern "C" U*AddChunk__15CTextureManagerPUiii(void*,U*,int,int);
 static inline U*Pair312(U*p,U x,U y){p[0]=x;p[1]=y;return p+2;}

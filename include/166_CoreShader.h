@@ -137,7 +137,11 @@ struct SNodeArray {
     int count;                  /* 0x1080 */
     char tail[12];
     void Reset() { count = 0; }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    SNode *Push() { return (SNode *)(count++ * 64 + (__INTPTR_TYPE__)nodes); }
+#else
     SNode *Push() { return (SNode *)(count++ * 64 + (int)nodes); }
+#endif
 };
 
 struct SNodeArraySet {

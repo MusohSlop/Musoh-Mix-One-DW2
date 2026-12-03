@@ -16,6 +16,50 @@ public:
     unsigned int *AddChunk(unsigned int *pkt, int no, int flag);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CEffect2D { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    unsigned char m_pad0[92]; void *dw2_p5c;
+    char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char m_aFBType[4];     /* 0x60 */
+    int m_aFBParam[4];              /* 0x64 */
+    int m_nFrame;                   /* 0x74 */
+    unsigned char m_LoadColor[4];   /* 0x78: r, g, b, a */
+    unsigned char m_Color2[3];      /* 0x7c: flash colour; m_Flash is its alpha */
+    unsigned char m_Flash;          /* 0x7f */
+    int m_nScaleNum;                /* 0x80 */
+    int m_nFade;                    /* 0x84 */
+    int m_nFadeType;                /* 0x88 */
+    float m_aDefocus[CEFFECT2D_DEFOCUS_ROWS][17]; /* 0x8c: random offsets 0..7 */
+
+    void SetFrameBuffEffectInfo(unsigned char no, unsigned char type, int param);
+    void SetLoadColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
+    void SetScaleNum(int num);
+    void SetFlash();
+    void Update();
+    void ClearFrameBuffEffect();
+    unsigned int *AddFrameBuffEffectShake(unsigned int *pkt);
+    unsigned int *AddFrameBuffEffectScale(unsigned int *pkt);
+    unsigned int *AddFrameBuffEffectDefocus(unsigned int *pkt);
+    unsigned int *AddNormalSpr(unsigned int *pkt, unsigned char *rgba, int blend);
+    unsigned int *AddMaskSpr(unsigned int *pkt);
+    unsigned int *AddStripSpr(unsigned int *pkt, unsigned int addr);
+    unsigned int *AddChunkFrameBuffSpr(unsigned int *pkt, CTextureManager *tex, unsigned char no);
+    void SetFade(int type);
+    void ClearFade();
+    unsigned int *SetZTestGSReg(unsigned int *pkt);
+    unsigned int *ResetZTestGSReg(unsigned int *pkt);
+    unsigned int *SetAlphaGSReg(unsigned int *pkt);
+    unsigned int *ResetAlphaGSReg(unsigned int *pkt);
+    unsigned int *SetFrameBuffGSReg(unsigned int *pkt);
+    unsigned int *ResetFrameBuffGSReg(unsigned int *pkt);
+    unsigned int *ChangeFrameBuff(unsigned int *pkt, unsigned int addr);
+    unsigned int *SetFrameBuffTexReg(unsigned int *pkt, unsigned int addr);
+    unsigned int *SetFrameBuffSpr(unsigned int *pkt, unsigned int addr, int x0, int y0, int x1, int y1,
+                                  unsigned int h, unsigned int alpha);
+    unsigned int *AddFrameBuffEffectLoad(unsigned int *pkt);
+    unsigned int *AddFrameBuffEffectSave(unsigned int *pkt);
+};
+#else
 class CEffect2D {
 public:
     unsigned char m_pad0[0x60];
@@ -58,6 +102,7 @@ public:
     unsigned int *AddFrameBuffEffectLoad(unsigned int *pkt);
     unsigned int *AddFrameBuffEffectSave(unsigned int *pkt);
 };
+#endif
 
 typedef unsigned long long u64;
 

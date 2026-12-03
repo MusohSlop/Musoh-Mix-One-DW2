@@ -187,7 +187,11 @@ void set_jr_moji(void)
     for (i = 0; i < brbuf->count; i++) {
         /* integer address form: the original adds i*16 to brbuf before the 0x6370 offset
            (sll; addu idx,brbuf; addiu) and loop.c does not strength-reduce it */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (__INTPTR_TYPE__)brbuf + 0x6370 + BRI_BASE), 0);
+#else
         sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x6370 + BRI_BASE), 0);
+#endif
         v[0] = (v[0] >> 4) - gScreenX;
         v[1] = ((v[1] >> 4) - gScreenY) * gResV_div;
         brbuf->rect[i].w = KPutsStrLen(brbuf->text[i]) * 18;

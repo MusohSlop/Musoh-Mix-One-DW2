@@ -68,7 +68,7 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   `vjudge`-style judging of `m64_views.py --type CTextureManager CM2TexManager TextureManager` output).
 - 2026-12-03: main merged (099b0fa1) for the hand-back; final tests in the Log; layouts64.md and pointers64.md
   regenerated. **Handed back** (this run ends here; the items below are for the lane's next run).
-- **Left (next run of this lane, in this order):** the other C++ classes m64_views lists (CClothObj and the cloth
+- **Left after run 1 (run 2's goal; see run 2's own list below):** the other C++ classes m64_views lists (CClothObj and the cloth
   family with 146_EulerClothObj's pad arrays that go negative in 64-bit: give `Tick__14CEulerClothObjf.cpp` and the
   ctor the CPtrArray layouts of 141_ClothObj.h; CCamera, CEffect2D/3D, CLocus, CTexture, CVector3N, the
   CPtrArray templates, CScene00-10), then the C types by units (`m64_views.py` summary, most units first: MainData
@@ -77,6 +77,69 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   goal 2, the casts of pointers64.md (rows "now (64-bit)", game units). Per object: `m64_views.py --type ...` on
   every release, `m64_split.py` (`--align`, `--struct-align 16` for C++ classes with bases), hand edits for named
   members over pointers, then the 32-bit object comparison, verify5, the A/B.
+
+- 2026-12-03: second run opened by main from 09ee46519 (goal: the "Left" list above, then regenerate the docs).
+- 2026-12-03, run 2 commit 1: `m64_views.py` compiles C++ with `-femit-class-debug-always` (a class with virtuals was
+  described only in the unit of its key function, so most C++ views were missing: 119 -> 132 types disagreed at
+  first) and no longer counts empty views (size 1, or a vtable pointer only) or zero-length markers. The cloth object
+  agrees in all its 27 views under 13 names (CClothObj, CEulerClothObj, Cloth, Cloth01-Cloth312): 64-bit layout
+  CBaseObj 0x70, m_data 0x70, m_parent 0x78, m_prim 0x80, m_prim2 0x8098, m_pos/m_normal/m_prev 0x100b0/0x100c8/
+  0x100e0 (0x18 each), m_scale2 0x100f8, m_collision 0x10110, CClothObj 0x18130 (dsize 0x18128); CEulerClothObj's
+  force 0x18140 (16-aligned, as the PS2's 0xc0d0 is), degree 0x18158, interactions 0x18170, calcPerFrame 0x20188,
+  scale 0x2018c, size 0x20190. 146_EulerClothObj's Tick and ctor compile for x86-64 (the CPtrArray layouts of
+  141_ClothObj.h). Also: CClothData (7 views), CClothObj::CClothPrim, the CPtrArray templates (`int pad[2]` ->
+  pointers), CCollisionObject/CCylinderCollisionObject (data pointer 0x248, vptr 0x250, cylinder 0x258), CTexture
+  (header pointer; the two GIF environments 16-aligned with their transfer/palette pointers typed: env 0x20 and
+  0xa0, size 0x120), CEffect2D, CEulerGlobalInteraction, CBaseObj (every view 16-aligned), CScene00-10 (the vtable
+  slot an `int unknown` in eight views). 110 types disagree (US).
+- 2026-12-03, run 2 commit 2: CTextureManager (10 views, 39 units; the `int pad[2]` after a pointer array's count
+  typed as the begin/end pointers in 13 more units), CModelData (the counts at 0x18-0x20 are ints, as Create has
+  them), CBaseModelObj, CLightModelObj (+CEnvelopePrim), CModelObj, CHorseObj (155_HorseObj.h) agree. The model
+  family's 64-bit offsets: CBaseObj 0x70; parent 0xf0, motion 0x100, previousMotion 0x118, matrices 0x130, base
+  0x140, model 0x148, current 0x150, activeFlag 0x154, fog 0x158; CLightModelObj's part from 0x160 (32-bit 0x124,
+  16-aligned): envPrimTable 0x170, envelope 0x178; CModelObj/CHumanObj/CHorseObj parts from 0x190 (32-bit 0x140).
+  100 types disagree (US).
+- 2026-12-03, run 2 commit 3 (goal 2, first pass): 54 lines in 31 game units and 166_CoreShader.h, the casts of
+  pointers64.md's "pointer arithmetic in an integer" (where the sum goes back into a pointer), "pointer compared /
+  tested as a number" rows: each integer cast on the line is `__UINTPTR_TYPE__` / `__INTPTR_TYPE__` under the PC guard
+  (the compiler's own names for uintptr_t / intptr_t: no header needed in any unit, the same types in 32-bit). The
+  casts audit (game units) went from 176 to 119 sites (game_c 76 -> 38, game_cpp 70 -> 56, legacy 26 -> 22, include
+  4 -> 3). Left by hand: the sums kept in an integer (`int address = index * 192 + (int)buffer` in
+  Update__9CHorseObj, the `reinterpret_cast<unsigned>` model/scene sites of 177_ModelObj, 157_HumanObj, the
+  Scene01/02/10 Init position addresses, get_rand_army's `group_address`, SetPobjAddr's `no`, InitTraceData's
+  offsets, MakeLocusPacket), long one-line legacy functions (result_refrection.c:20, fobjdata_address.c,
+  slot_B_water_pointer.c, slot_F37.c, slot_F41.c), Scene07's `Assign` (`data = (unsigned int)m`), csel's `fog`;
+  and every "pointer kept in an integer" row (a field or variable to retype).
+- 2026-12-03, run 2 commit 4: the scene object's vtable slot typed in 22 more views (Scene01/205/206/207/207r/243/
+  245/246/251/266/282, CScene08's SetupCut6; 10 game and 11 legacy units, two headers); Update__8CScene05's CEffect2D
+  and CEffect3D 16-aligned (PAL views). C++ classes still disagreeing, all releases: CHumanObj, CEffect3D;
+  CCollisionObject only by vu0LoadMatrix's vptr-less view's size (0x250 -> 0x250 against 0x258: no member moves, no
+  array or `new` of that view); PAL's CScene05 only by an empty base class's one byte over the explicit vtable slot
+  (no member moves). Types disagreeing: us 99, jp 96, eu/fr/de 102 (at the run's start, with the new compile flag:
+  us 132).
+- 2026-12-03, run 2 hand-back: main 70845be0b and bf7dd69e2 merged (the latter port/ only); layouts64.md,
+  pointers64.md (and cache.md, registers.md, mirrors.md) regenerated by memory_report.py on the merged branch:
+  pointers64 227 lines (284 on main with its port rows), "now (64-bit)" 82 (139 on main); layouts 583 type names moved, 189 with several views. **Handed back.**
+- **Left (next run of this lane, in this order):** CHumanObj (slot_F266's flat view and packet_cursor's
+  weapons[]: CModelObj elements 0x190 apart in 64-bit) and CEffect3D (its smoke/plane/lens arrays: 16-aligned vector
+  data around model and owner pointers; design the canonical layout from slot_G02, AddPlanePacket and
+  CheckLenzFlareDisp first); then the C types by units (`m64_views.py` summary: Sheet first: a `next` pointer at 0x08
+  that 13 views cover with `header[16]`/`first`/`prefix`, the 8-byte tail at 0x268 that 0x270-sized views leave to
+  alignment, and 11 of its views in units outside the repository; then Model, Gobj, Matrix, Evrob, Motion, Army,
+  Vertex, Effect, Entry, FieldCell, ...; MainData/Main and Group/group_info stay native-m64-data's); then goal 2's
+  rest: the sums kept in integers and the "pointer kept in an integer" rows (retype the variable or field), the long
+  one-line legacy functions.
+- **For main:** units of the PC link outside the repository (artifacts/sdk_assisted, main's guest copy) that hold
+  Sheet views m64_split cannot edit: E410_vertices.c, E411_vertices.c, E412_splitparams.c, E413_stores.c,
+  E414_natural.c, C364_lensflare.c, C368_hexpoli.c, rambuwa0_tail01.c, rambuwa1_schedule07.c, rambuwa2_family.c,
+  rambuwa3_family.c, csel_poli_index.c (and the four of the first run). The vtable entries of `155_HorseObj.h`
+  (`HorseVEntry {short delta, short index, void (*func)}`, read as `vtable[10]`) need cxx_virtual.py's tables to keep
+  that entry layout in 64-bit (16 bytes an entry).
+- **For lane native-m64-data (CClothData's loader):** CClothData in 64-bit (every view agrees): 0x00-0x2c as in the
+  file (ints and floats, unchanged), then the pointers 8 bytes each from 0x30: m_flags 0x30, m_quads 0x38,
+  m_basePos 0x40, m_baseNormal 0x48, m_weights 0x50, m_tex 0x58, m_collision 0x60; size 0x68. SClothTex: addr 0x00
+  (8), size 0x08, pad 0x0c (6), texture 0x12; size 0x18 (32-bit: 0x10, texture 0x0e). If CreateFromSDF lays the
+  file over the object, the pointer words are file offsets that it must widen into these slots.
 
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 
@@ -143,5 +206,26 @@ information stripped (objcopy --strip-debug; objdump -dr -s) before and after.
     trap).
   - layouts64.md and pointers64.md regenerated (memory_report.py on the merged tree): pointers64 319 rows, "now
     (64-bit)" 175; unit_algo_one.c no longer among the units that do not compile for x86-64.
+- Decided (agent), 2026-12-03 (run 2): **a member that the views name as a number where another view has a pointer
+  gets the pointer type in its PC branch when nothing reads it as a number** (CVector3N's `int m_count, m_pad` over
+  the end pointer: `CVector *m_end; int m_count`, the count where 141_ClothObj.h has it; CClothData's `int m_44`;
+  the scenes' `int unknown` vtable slot). Where a body reads it as a number (CScene00's `state`, which Update
+  switches on, against `CHumanObj *actor` in the static-init unit), the number wins and the other view gets `int`.
+- Decided (agent), 2026-12-03 (run 2): **a GIF packet inside an object stays 16-aligned in 64-bit** (CTexture's two
+  register environments): the port reads it qword by qword; the pointers after its tag and registers grow.
+- Decided (agent), 2026-12-03 (run 2): **the cloth object's derived part starts 16-aligned** (CEulerClothObj's
+  force at 0x18140): the PS2's 0xc0d0 is CClothObj's 0xc0c4 rounded to its 16-byte alignment, and the views that pad
+  through those 12 bytes keep them.
+- Decided (agent), 2026-12-03 (run 2): an `#if` PC block that only adds a member (a zero-length alignment marker,
+  a named padding word) inside a class is used where duplicating a long class would add nothing: the PS2's
+  preprocessed text is unchanged (verify5 proves the match).
+- Decided (agent), 2026-12-03 (run 2): **a pointer cast is widened only where the result goes back into a pointer
+  (or is compared or tested)**: `(unsigned int)p` -> `(__UINTPTR_TYPE__)p` on such lines, every integer cast on the
+  line alike (an int offset widened to the pointer's size adds the same way; `sizeof(int)` is not touched). Where the
+  sum is kept in an `int` variable or field, widening the cast alone would hide the truncation from the casts audit,
+  so those stay for a retyping by hand.
+- 2026-12-03 (run 2): verify5 failures that are the same at the parent 09ee46519: `slot_E135` (draw_stagesel,
+  MISMATCH @0x24) in fr/de; `slot_D287` (Update__8CScene10,
+  MISMATCH @0x230) in eu/fr/de; `SetFlash__9CEffect2D.cpp` and `Update__9CEffect2D.cpp` in eu/fr/de.
 - 2026-12-03: `check_jump_attack.c` fails verify5 in us/eu/fr/de at the parent as well (the function is gone in
   those releases); the legacy picks give the same counts at the parent (jp/us 18, eu/fr 16, de 15 exact).

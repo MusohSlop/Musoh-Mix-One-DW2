@@ -14,9 +14,17 @@ struct MatrixSet246{Matrix246 local,related,world;};
 struct BaseMatrix246{Matrix246 matrix;Vector246 vector;};
 struct BaseModel246:BaseObj251{Matrix246 world[2];BaseModel246*parent;int bone;Motion251 motion,previousMotion;MatrixSet246*matrices[2];BaseMatrix246*base;ModelData251*model;int current;int active;virtual~BaseModel246();void Attach(BaseModel246*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData251*p){model=p;}};
 struct Actor251:BaseModel246{char lightTail[32];void Show(bool b){visible=b;active=b;}void Enable(bool b){SetActive(true);SetDraw(b);}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Cloth251{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12];int reset;};
+#else
 struct Cloth251{char pad[0x80b0];int reset;};
+#endif
 struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene573{void*unknown;int mode,frames[4],leader;Human251*actors[2];};
+#else
 struct Scene573{int unknown,mode,frames[4],leader;Human251*actors[2];};
+#endif
 extern MotionData251 *_13CSceneManager$m_motionArray[515];
 extern ModelData251 *_13CSceneManager$m_modelArray[515];
 extern char _10CBaseScene$m_clothArray[16396];
@@ -44,7 +52,11 @@ extern "C" void CreateSun__9CEffect3DPf(CEffect3D*,float*),SetObjectForLenzflare
 extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(CEffect2D*,unsigned char,unsigned char,int),InitStage__2SRi7OP_TIME10OP_WEATHERfb(int,int,int,float,bool);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+enum OP_LEADER{};class CScene04 { public: void *unknown;Human251*a,*b;OP_LEADER leader;void Init(const _SOpeningInfo&); };
+#else
 enum OP_LEADER{};class CScene04 { public: int unknown;Human251*a,*b;OP_LEADER leader;void Init(const _SOpeningInfo&); };
+#endif
 extern Human251 *_10CBaseScene$m_horseArray[4099];
 extern int S04_SOLDIER_NUM,_nHitCnt;
 extern float g_fPI;
