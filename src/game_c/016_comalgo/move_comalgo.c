@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 typedef unsigned char u8;
 
 typedef struct { float x, z; } Pair;
@@ -18,7 +21,11 @@ typedef struct {
     u8 move, wait, killer, index, slot, field_flags;
     u8 pad37[2], dead;
     u8 pad3a[18];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(Definition) definition;
+#else
     Definition *definition;
+#endif
 } Info;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -111,7 +118,11 @@ void move_comalgo(void)
             if (info->dead)
                 continue;
             if (info->wait && info->move != 4) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                Definition *d = DW2_REL(info->definition);
+#else
                 Definition *d = info->definition;
+#endif
                 if (d->state == 2 || d->state == 5 || d->state == 7 || d->state == 4 || d->state == 8)
                     continue;
                 if (d->state == 0 && !(gGameMode & 8))
@@ -128,14 +139,22 @@ void move_comalgo(void)
     snap = enemy_for_check_org;
     for (i = 0; i < 2; i++)
         for (j = 0; j < 255; j++, info++, snap++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            snap->active = DW2_REL(info->definition)->state;
+#else
             snap->active = info->definition->state;
+#endif
             snap->dead = info->dead;
             snap->move = info->move;
             snap->row = info->row;
             snap->col = info->col;
             snap->field_flags = info->field_flags;
             snap->slot = info->slot;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            snap->style = DW2_REL(info->definition)->style;
+#else
             snap->style = info->definition->style;
+#endif
             snap->pos = info->pos;
         }
 

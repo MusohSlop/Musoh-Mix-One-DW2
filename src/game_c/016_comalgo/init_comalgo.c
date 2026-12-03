@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #if DW2_PAL
@@ -18,7 +21,11 @@ typedef struct Def {
     u8 character, state, pad12[2];
     u8 unit_count, leader, category, pad17, type, appearance, pad20, target, pad22[10];
 } Def;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group {float x,z,oldx,oldz,targetx,targetz,angle;u8 direction,pad29,from[2],near[2],dest[2],oldDest[2],unit_count,pad39;short timer,hp,current,max;u8 side,move,wait,killer,index,slot,flags,field,target,inactive,army,kills;short timer2,totalKills;int score;short a44,a46,a48;u8 a4a,level;DW2_REL32(Def) def;}Group;
+#else
 typedef struct Group {float x,z,oldx,oldz,targetx,targetz,angle;u8 direction,pad29,from[2],near[2],dest[2],oldDest[2],unit_count,pad39;short timer,hp,current,max;u8 side,move,wait,killer,index,slot,flags,field,target,inactive,army,kills;short timer2,totalKills;int score;short a44,a46,a48;u8 a4a,level;Def*def;}Group;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct Unit {u8 pad[112]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; u8 dw2_pad_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_1a0[92]; void *dw2_p1fc; u8 dw2_pad_200[28]; void *dw2_p21c; u8 dw2_pad_220[160]; void *dw2_p2c0; void *dw2_p2c4; void *dw2_p2c8; void *dw2_p2cc; void *dw2_p2d0; void *dw2_p2d4; void *dw2_p2d8; u8 dw2_pad_2dc[4]; char dw2_a2e0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_2e0[272]; char dw2_a3f0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_3f0[92]; void *dw2_p44c; u8 dw2_pad_450[28]; void *dw2_p46c; u8 dw2_pad_470[160]; void *dw2_p510; void *dw2_p514; void *dw2_p518; void *dw2_p51c; void *dw2_p520; void *dw2_p524; void *dw2_p528; u8 dw2_pad_52c[4]; char dw2_a530[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_530[272]; char dw2_a640[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_640[92]; void *dw2_p69c; u8 dw2_pad_6a0[28]; void *dw2_p6bc; u8 dw2_pad_6c0[160]; void *dw2_p760; void *dw2_p764; void *dw2_p768; void *dw2_p76c; void *dw2_p770; void *dw2_p774; void *dw2_p778; u8 dw2_pad_77c[4]; char dw2_a780[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_780[272]; char dw2_a890[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_890[92]; void *dw2_p8ec; u8 dw2_pad_8f0[28]; void *dw2_p90c; u8 dw2_pad_910[160]; void *dw2_p9b0; void *dw2_p9b4; void *dw2_p9b8; void *dw2_p9bc; void *dw2_p9c0; void *dw2_p9c4; void *dw2_p9c8; u8 dw2_pad_9cc[4]; char dw2_a9d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_9d0[272]; char dw2_aae0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_ae0[92]; void *dw2_pb3c; u8 dw2_pad_b40[28]; void *dw2_pb5c; u8 dw2_pad_b60[160]; void *dw2_pc00; void *dw2_pc04; void *dw2_pc08; void *dw2_pc0c; void *dw2_pc10; void *dw2_pc14; void *dw2_pc18; u8 dw2_pad_c1c[4]; char dw2_ac20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_c20[272]; char dw2_ad30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_d30[92]; void *dw2_pd8c; u8 dw2_pad_d90[28]; void *dw2_pdac; u8 dw2_pad_db0[160]; void *dw2_pe50; void *dw2_pe54; void *dw2_pe58; void *dw2_pe5c; void *dw2_pe60; void *dw2_pe64; void *dw2_pe68; u8 dw2_pad_e6c[4]; char dw2_ae70[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_e70[272]; char dw2_af80[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_f80[92]; void *dw2_pfdc; u8 dw2_pad_fe0[28]; void *dw2_pffc; u8 dw2_pad_1000[160]; void *dw2_p10a0; void *dw2_p10a4; void *dw2_p10a8; void *dw2_p10ac; void *dw2_p10b0; void *dw2_p10b4; void *dw2_p10b8; u8 dw2_pad_10bc[4]; char dw2_a10c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_10c0[272]; char dw2_a11d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_11d0[92]; void *dw2_p122c; u8 dw2_pad_1230[28]; void *dw2_p124c; u8 dw2_pad_1250[160]; void *dw2_p12f0; void *dw2_p12f4; void *dw2_p12f8; void *dw2_p12fc; void *dw2_p1300; void *dw2_p1304; void *dw2_p1308; u8 dw2_pad_130c[4]; char dw2_a1310[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_1310[272]; char dw2_a1420[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad_1420[92]; void *dw2_p147c; u8 dw2_pad_1480[28]; void *dw2_p149c; u8 dw2_pad_14a0[50];short index,inactive;u8 end[6]; void *dw2_p14dc;}Unit;
 #else
@@ -32,8 +39,17 @@ typedef struct Army {
     int hp;
     u8 end[12];
 } Army;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct Main {Army army[2][ARMIES_PER_SIDE];u8 pad[176];int dw2_player_off;u8 pad1[4],playerIndex,pad2[7];int unitCounts[2];u8 pad3[73],scenario,pad4[15];}Main;   /* dw2_player_off: DW2_MAIN_UNIT */
+#else
 typedef struct Main {Army army[2][ARMIES_PER_SIDE];u8 pad[176];Unit*player;u8 pad1[4],playerIndex,pad2[7];int unitCounts[2];u8 pad3[73],scenario,pad4[15];}Main;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Algo {u8 p0[2],f2,f3;int f4;u8 p8[4],f12,f13,f14,p15,states[44];DW2_REL32(void) scenario;int bgm;u8 rest[12];}Algo;
+#else
 typedef struct Algo {u8 p0[2],f2,f3;int f4;u8 p8[4],f12,f13,f14,p15,states[44];void*scenario;int bgm;u8 rest[12];}Algo;
+#endif
 typedef struct UnitData {u8 p[6],level;}UnitData;
 extern Unit*unit_group;extern Algo algo_buff;extern Main maindata;extern u8 scenario_data[8][272];extern Def group_def_data[2][GROUPS_PER_SIDE];extern Group group_info[2][GROUPS_PER_SIDE];extern UnitData unit_data_table[256];extern u8 field_wall_data[33][33];
 extern void*memalign(int,int);extern int NowBgmVolumGet(void),fptosi(float);extern void env_sound_set(int),default_data_revision(void),set_player_num(void),srand(unsigned),init_maindata_for_algo(void),init_player_for_algo(u8*),base_field_calc(Group*,float*),init_army_data(int,int,int),set_map_info(void),change_map_info_status(void),set_to_unit_group(Group*,Unit*,int),calc_mutual_dist(int),get_next_field(Group*),init_maindata_unit_cnt(int,int),scenario_open_door_init(void),calc_total_morale(void),scenario_apear_army(int,int,int);
@@ -52,7 +68,11 @@ static inline void *AdvanceRecord(void *record, unsigned int size){
 void init_comalgo(void){
  int side,i,j;u8 army;Group*g;Def*d;float position[2];u8 point[2];u8 playerPoint[2];
  unit_group=memalign(16,(PLAYER_DEPLOYMENT_SLOT+1)*sizeof(*unit_group));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ algo_buff.f13=0;algo_buff.f3=0;algo_buff.f2=0;DW2_REL_SET(algo_buff.scenario,scenario_data[maindata.scenario]);algo_buff.f12=0;algo_buff.f4=0;algo_buff.f14=0;
+#else
  algo_buff.f13=0;algo_buff.f3=0;algo_buff.f2=0;algo_buff.scenario=scenario_data[maindata.scenario];algo_buff.f12=0;algo_buff.f4=0;algo_buff.f14=0;
+#endif
  algo_buff.bgm=NowBgmVolumGet();env_sound_set(1);
  {u8*p=&algo_buff.states[43];for(side=43;side>=0;side--)*p--=0;}
  COMALGO_READ_DATA();default_data_revision();set_player_num();
@@ -63,13 +83,21 @@ void init_comalgo(void){
 #endif
  COMALGO_INIT_MAP_INFO();
  {Unit*u=unit_group;int k;for(k=PLAYER_DEPLOYMENT_SLOT;k>=0;k--,u++){u->index=NO_GROUP_INDEX;u->inactive=1;}}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ init_maindata_for_algo();maindata.dw2_player_off=DW2_MAIN_UNIT_OFF(&unit_group[PLAYER_DEPLOYMENT_SLOT]);init_player_for_algo(playerPoint);
+#else
  init_maindata_for_algo();maindata.player=&unit_group[PLAYER_DEPLOYMENT_SLOT];init_player_for_algo(playerPoint);
+#endif
  g=&group_info[0][0];d=&group_def_data[0][0];
  for(side=0;side<2;side++){
   army=0;
   for(i=0;i<GROUPS_PER_SIDE;i++,
       g=AdvanceRecord(g,sizeof(*g)),d=AdvanceRecord(d,sizeof(*d))){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   DW2_REL_SET(g->def,d);
+#else
    g->def=d;
+#endif
    position[0]=(float)d->x*100.0f;position[1]=(float)d->z*100.0f;
    MakePoint(position[0],position[1],point);
    InitializeGroup(g,side,i,(float)d->x*100.0f,(float)d->z*100.0f);
@@ -112,11 +140,19 @@ void init_comalgo(void){
  }
  g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=0;i<GROUPS_PER_SIDE;i++,g=AdvanceRecord(g,sizeof(*g))){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  int leader_index = DW2_REL(g->def)->leader;
+#else
   int leader_index = g->def->leader;
+#endif
   int leader_offset = leader_index * (int)sizeof(Group);
   int side_offset = side * (int)sizeof(group_info[0]);
   Group *leader = (Group *)((u8 *)&group_info + (leader_offset + side_offset));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  int army_leader = DW2_REL(leader->def)->leader;
+#else
   int army_leader = leader->def->leader;
+#endif
   int army_index;
   if (army_leader == leader_index)
    army_index = leader->army;
@@ -152,12 +188,20 @@ void init_comalgo(void){
  }
  calc_mutual_dist(1);g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=0;i<GROUPS_PER_SIDE;i++,g=AdvanceRecord(g,sizeof(*g))){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(!g->inactive){int t=DW2_REL(g->def)->type;if(!((t==2||t==5||t==7||t==4||t==8)&&g->wait&&g->move!=4))get_next_field(g);}
+#else
   if(!g->inactive){int t=g->def->type;if(!((t==2||t==5||t==7||t==4||t==8)&&g->wait&&g->move!=4))get_next_field(g);}
+#endif
  }
  g=&group_info[0][0];for(side=0;side<2;side++){
   int n=maindata.unitCounts[side];
   for(i=0;i<GROUPS_PER_SIDE;i++,g=AdvanceRecord(g,sizeof(*g)))if(!g->inactive)n+=g->unit_count;
   init_maindata_unit_cnt(side,n);
  }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ scenario_open_door_init();g=&group_info[0][maindata.playerIndex];DW2_REL(g->def)->state=254;calc_total_morale();g=&group_info[0][maindata.playerIndex];if(DW2_REL(g->def)->appearance==2)scenario_apear_army(0,g->army,2);
+#else
  scenario_open_door_init();g=&group_info[0][maindata.playerIndex];g->def->state=254;calc_total_morale();g=&group_info[0][maindata.playerIndex];if(g->def->appearance==2)scenario_apear_army(0,g->army,2);
+#endif
 }

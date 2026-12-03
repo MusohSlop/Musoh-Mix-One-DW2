@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "072_mainknj.h"
 
 typedef struct {
@@ -9,7 +12,11 @@ typedef struct {
 
 typedef struct {
     u8 prefix[76];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(NameGroupDefinition) definition;
+#else
     NameGroupDefinition *definition;
+#endif
 } NameGroup;
 
 typedef struct {
@@ -43,9 +50,21 @@ void MKNJ_InitTex(void)
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 255; j++) {
             NameGroup *g = &group_info[i][j];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL(g->definition)->units) {
+#else
             if (g->definition->units) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                tex[unit_data_table[DW2_REL(g->definition)->character].name].flag = 1;
+#else
                 tex[unit_data_table[g->definition->character].name].flag = 1;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                tex[unit_data_table[DW2_REL(g->definition)->sub].name].flag = 1;
+#else
                 tex[unit_data_table[g->definition->sub].name].flag = 1;
+#endif
             }
         }
     }

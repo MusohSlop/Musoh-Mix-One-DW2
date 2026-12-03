@@ -7,10 +7,26 @@ typedef unsigned char u_char;
 
 
 static u_int cobjFile[32];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pCobjHeapHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pCobjHeapHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pCobjHeap[2] __attribute__((aligned(16)));
+#else
 extern u_int pCobjHeap[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pCobjHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pCobjHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pCobjTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pCobjTail[1];
+#endif
 
 /* .data 128 B */
 static u_int cobjFile[32] = {
@@ -44,18 +60,46 @@ static u_int cobjFile[32] = {
 #endif
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pCobjHeapHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pCobjHeapHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pCobjHeap[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pCobjHeap[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pCobjHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pCobjHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pCobjTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pCobjTail[1] = {
     0
 };
+#endif

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 
 void set_situation_morale_dead(SituGroupInfo *group, int target)
@@ -5,17 +8,41 @@ void set_situation_morale_dead(SituGroupInfo *group, int target)
     SituGroupInfo *enemy, *helper;
     int enemy_name, name, army, home;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (target >= 255 || DW2_REL(group->data)->state >= 5)
+#else
     if (target >= 255 || group->data->state >= 5)
+#endif
         return;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (DW2_REL(group_info[group->side ^ 1][target].data)->state < 5)
+#else
     if (group_info[group->side ^ 1][target].data->state < 5)
+#endif
         enemy = &group_info[group->side ^ 1][target];
     else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        enemy = &group_info[group->side ^ 1][DW2_REL(group_info[group->side ^ 1][target].data)->parent];
+#else
         enemy = &group_info[group->side ^ 1][group_info[group->side ^ 1][target].data->parent];
+#endif
     if (!check_dead_for_leader(enemy)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        enemy_name = DW2_REL(enemy->data)->name;
+#else
         enemy_name = enemy->data->name;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        name = DW2_REL(group->data)->name;
+#else
         name = group->data->name;
+#endif
         if (group->side == 0) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL(group->data)->state == 1) {
+#else
             if (group->data->state == 1) {
+#endif
                 situ_push_message(49, enemy_name, name, group->x, group->z);
             } else {
                 if ((maindata.map == 14 || maindata.map == 1) && name == 2)
@@ -40,7 +67,11 @@ void set_situation_morale_dead(SituGroupInfo *group, int target)
                 if (army != home) {
                     helper = &group_info[0][(maindata.army[0] + army)->leader];
                     if (!check_dead_for_leader(helper)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        name = DW2_REL(helper->data)->name;
+#else
                         name = helper->data->name;
+#endif
                         situ_push_message(13, name, enemy_name, helper->x, helper->z);
                         change_army_morale(0, army, 50);
                     }

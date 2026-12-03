@@ -67,6 +67,33 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
   port/src, a digest that compares a 64-bit run with the 32-bit baselines), beside the second runs of native-m64-data
   and native-m64-types, so the three meet when the game side compiles.
 
+**native-m64-data, second run (2026-12-03): handed back (branch `native-m64-data`, main 478f74ce merged in).**
+Brief lanes/native-m64-data.md (State, Log). All in include/dw2_fileptr.h and memory/files.md:
+- maindata 0x3e30 (main's decision): the player's unit kept as its offset from unit_group on the PC
+  (`DW2_MAIN_UNIT`); every view names it `dw2_player_off` (29 units, three headers).
+- Group / group_info and algo_buff, the suspend block's records: their pointer words (the Def at 0x4c, the scenario
+  row at 0x3c) are `DW2_REL32`: the pointer on the 32-bit PC (objects unchanged), a 4-byte offset into the static
+  data on x86-64, so both keep 0x50 bytes and a save loads in either build. `tools/pc_port/m64_rel32.py` found the
+  90 declarations in the five releases' links and rewrote the 400 uses an x86-64 compile refused.
+- The stage's vertex animations and water keep the file's offsets on the PC (the vertex list rebased to the
+  animation; the game object's word an offset in the game-object block, `DW2_VAN_GOBJ`); CClothData::Create's
+  words are `DW2_REL32`, offsets from the record on x86-64 (the cloth classes' readers are native-m64-types').
+- Found: the data units define the globals the game keeps pointers in (and zero-filled structures with pointers)
+  4 bytes wide; `tools/pc_port/m64_extern_sizes.py` compares every global's definition with the x86-64
+  declarations the units use (110 a release) and `--fix` gave the zero-filled ones their x86-64 room in 25 data
+  units (four left, each declared larger in 32-bit too: main's).
+- Left: the cloth views, the game-object views and two unit_group strides (native-m64-types); group_info's 0x4c
+  word in the digest across widths (native-m64-port); rerun m64_extern_sizes.py after the views change.
+Tests (guest): every commit's 32-bit objects identical to its parent's or its lockstep A/B equal; final, merged with
+main 478f74ce, against main's tip built beside it, lockstep with DW2_DIGESTREL=1: US Free Mode PASS (12067 ticks,
+0 differing, 30/30 frames), soak PASS (21204, 0, 30/30), opening PASS twice (9389 and 9466, 0), frames 52/55 and
+53/55 where main's own two runs differ at the same frames (1000, 2700, 2800); JP, EU, FR, DE Free Mode side by side
+with main's tip built for each: PASS (7160, 9557, 9649, 9014 ticks, 0 differing), 30/30 frames each, no crash;
+the final tree's 32-bit US objects identical to the tested build's; verify5 for every edited unit (all match where
+they matched at main 478f74ce); data_check of the 25 data units in five releases; every unit of the five links
+compiles for x86-64 but 146_EulerClothObj's two (as before); pointers64.md regenerated: no "file offset made a
+pointer" row left, "pointer kept in an integer" 31 -> 27.
+
 **native-m64-types handed back (2026-12-03, branch `native-m64-types`; brief lanes/native-m64-types.md): the
 first objects' views agree in 64-bit.** Tools: `m64_views.py` (per type name, from the DWARF of a -m32 and a -m64
 compile: do the views of an object give every member one 64-bit offset; "hidden pointer" = a view pads over another

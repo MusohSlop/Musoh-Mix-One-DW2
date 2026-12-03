@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 typedef unsigned long long u64;
 typedef float ModelVector[4] __attribute__((aligned(16)));
 typedef struct { int handles[50], used[50]; } FontSlots;
@@ -47,7 +50,11 @@ typedef struct {
     short kills;
     int score;
     char pad44[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(Cl3GroupData) data;
+#else
     Cl3GroupData *data;
+#endif
 } Cl3Group;
 
 extern struct Clear3 *cl3buf;
@@ -96,8 +103,16 @@ void stgclear3_init(void)
     for (a = 0; a < 2; a++) {
         for (j = 0; j < 255; j++) {
             g = &group_info[a][j];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL(g->data)->side < 5) {
+#else
             if (g->data->side < 5) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                cl3buf->rank[cl3buf->count * 3] = DW2_REL(g->data)->name;
+#else
                 cl3buf->rank[cl3buf->count * 3] = g->data->name;
+#endif
                 tmp = g->score;
                 g_IntMinMaxClip(&tmp, -cl3_data_max[1], cl3_data_max[1]);
                 cl3buf->rank[cl3buf->count * 3 + 1] = tmp;

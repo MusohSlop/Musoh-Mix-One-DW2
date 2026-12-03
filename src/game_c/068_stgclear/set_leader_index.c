@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 #if DW2_REGION == DW2_REGION_FR
 #define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
@@ -43,12 +46,20 @@ void set_leader_index(int army, int time)
         const Army *entry = &maindata.army[army][cl0buf->replay_index[army][replay_slot]];
         cl0buf->indices[army][replay_slot] = -1;
         if (army != 1) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (!DW2_REL(get_group(army, entry->leader)->data)->side && maindata.leader >= 251)
+#else
             if (!get_group(army, entry->leader)->data->side && maindata.leader >= 251)
+#endif
                 goto next;
             if (cl0buf->replay_index[army][replay_slot] >= 11)
                 goto next;
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (entry->appeared / FR(1800) <= time && DW2_REL(get_group(army, entry->leader)->data)->appear != 4)
+#else
         if (entry->appeared / FR(1800) <= time && get_group(army, entry->leader)->data->appear != 4)
+#endif
             cl0buf->indices[army][replay_slot] = leader_count++;
     next:
         if (++replay_slot >= 12)

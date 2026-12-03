@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 
 void scenario_kanto_enemy(void)
@@ -23,7 +26,11 @@ void scenario_kanto_enemy(void)
             other = leader - 2;
             for (i = 0; i < 255; i++, other++) {
                 if (leader->army == other->army)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(other->data)->hold = 0;
+#else
                     other->data->hold = 0;
+#endif
             }
         }
     }
@@ -39,7 +46,11 @@ void scenario_kanto_enemy(void)
             other = group - 1;
             for (i = 0; i < 255; i++, other++) {
                 if (leader->army == other->army)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(other->data)->hold = 0;
+#else
                     other->data->hold = 0;
+#endif
             }
         }
     }
@@ -50,7 +61,11 @@ void scenario_kanto_enemy(void)
             unit = &group_info[0][0];
 
             for (i = 0; i < 255; i++, unit++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (!unit->hidden && (DW2_REL(unit->data)->parent == 12 || DW2_REL(unit->data)->parent == 13)) {
+#else
                 if (!unit->hidden && (unit->data->parent == 12 || unit->data->parent == 13)) {
+#endif
                     dx = other->x - unit->x;
                     dz = other->z - unit->z;
                     if (dx * dx + dz * dz <= 64000000.0f) {
@@ -73,7 +88,11 @@ void scenario_kanto_enemy(void)
         group = unit - 18;
 
         for (j = 0; j < 255; j++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (!group->hidden && group->army == army && DW2_REL(group->data)->cell)
+#else
             if (!group->hidden && group->army == army && group->data->cell)
+#endif
                 group->mode = 4;
         }
     }
@@ -90,7 +109,11 @@ void scenario_kanto_enemy(void)
                 other = leader;
                 for (i = 0; i < 255; i++, other++) {
                     if (leader->army == other->army)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(other->data)->hold = 0;
+#else
                         other->data->hold = 0;
+#endif
                 }
             }
         } else {
@@ -152,9 +175,21 @@ void scenario_kanto_enemy(void)
         situ_push_message(110, 0, 0, unit->x, unit->z);
         unit = &group_info[1][0];
         for (i = 0; i < 255; i++, unit++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (!unit->hidden && DW2_REL(unit->data)->kind != 4 && DW2_REL(unit->data)->kind != 5) {
+#else
             if (!unit->hidden && unit->data->kind != 4 && unit->data->kind != 5) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                DW2_REL(unit->data)->kind = 1;
+#else
                 unit->data->kind = 1;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                DW2_REL(unit->data)->guard = 0;
+#else
                 unit->data->guard = 0;
+#endif
             }
         }
     }

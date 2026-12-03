@@ -23,16 +23,28 @@ extern void *sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_p
 extern u_int sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_pad$g_sceneTable");
 #endif
 extern u_int sym__16_GLOBAL__N_g_pad_g_viewInfo[60] __asm__("_16_GLOBAL_$N$g_pad$g_viewInfo");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int g_gsDBuff[284] __attribute__((aligned(16)));
+#else
 extern u_int g_gsDBuff[140];
+#endif
 extern u_int g_nActiveBuff[1];
 extern u_int g_nSceneID[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int g_pDmaVif[2] __attribute__((aligned(16)));
+#else
 extern u_int g_pDmaVif[1];
+#endif
 extern u_int sym__16_GLOBAL__N_g_pad_g_nScreenCaptureNum[1] __asm__("_16_GLOBAL_$N$g_pad$g_nScreenCaptureNum");
 extern u_int sym__16_GLOBAL__N_g_pad_g_nScreenHeight[1] __asm__("_16_GLOBAL_$N$g_pad$g_nScreenHeight");
 extern u_int sym__16_GLOBAL__N_g_pad_g_nWaitCount[1] __asm__("_16_GLOBAL_$N$g_pad$g_nWaitCount");
 extern u_int sym__16_GLOBAL__N_g_pad_g_fAspect[1] __asm__("_16_GLOBAL_$N$g_pad$g_fAspect");
 extern u_int sym__16_GLOBAL__N_g_pad_g_fMaxZ[1] __asm__("_16_GLOBAL_$N$g_pad$g_fMaxZ");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_pScene[2] __asm__("_16_GLOBAL_$N$g_pad$g_pScene") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_pScene[1] __asm__("_16_GLOBAL_$N$g_pad$g_pScene");
+#endif
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene00[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene00");
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene01[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene01");
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene05[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene05");
@@ -42,7 +54,11 @@ extern char *sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$
 #else
 extern u_int sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad$g_pSettingFileName");
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_pDisplayList[4] __asm__("_16_GLOBAL_$N$g_pad$g_pDisplayList") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_pDisplayList[2] __asm__("_16_GLOBAL_$N$g_pad$g_pDisplayList");
+#endif
 extern u_int sym__16_GLOBAL__N_g_pad_g_nVSyncHandlerID[1] __asm__("_16_GLOBAL_$N$g_pad$g_nVSyncHandlerID");
 extern u_char sym__16_GLOBAL__N_g_pad_g_nPixelFormat[2] __asm__("_16_GLOBAL_$N$g_pad$g_nPixelFormat");
 extern u_int sym__16_GLOBAL__N_g_pad_nOffsetX[1] __asm__("_16_GLOBAL_$N$g_pad$nOffsetX");
@@ -103,9 +119,16 @@ u_int sym__16_GLOBAL__N_g_pad_g_viewInfo[60] __asm__("_16_GLOBAL_$N$g_pad$g_view
     0
 };
 /* .data 560 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 576 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int g_gsDBuff[284] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int g_gsDBuff[140] = {
     0
 };
+#endif
 /* .sdata 4 B */
 u_int g_nActiveBuff[1] = {
     0
@@ -115,9 +138,16 @@ u_int g_nSceneID[1] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int g_pDmaVif[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int g_pDmaVif[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
 u_int sym__16_GLOBAL__N_g_pad_g_nScreenCaptureNum[1] __asm__("_16_GLOBAL_$N$g_pad$g_nScreenCaptureNum") = {
     0
@@ -143,9 +173,16 @@ u_int sym__16_GLOBAL__N_g_pad_g_fMaxZ[1] __asm__("_16_GLOBAL_$N$g_pad$g_fMaxZ") 
     0x4afffffe
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__16_GLOBAL__N_g_pad_g_pScene[2] __asm__("_16_GLOBAL_$N$g_pad$g_pScene") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_pScene[1] __asm__("_16_GLOBAL_$N$g_pad$g_pScene") = {
     0
 };
+#endif
 /* .sdata 8 B */
 u_int sym__16_GLOBAL__N_g_pad_g_scene00[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene00") = {
     0
@@ -174,9 +211,16 @@ u_int sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad
 };
 #endif
 /* .sdata 8 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 16 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__16_GLOBAL__N_g_pad_g_pDisplayList[4] __asm__("_16_GLOBAL_$N$g_pad$g_pDisplayList") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_pDisplayList[2] __asm__("_16_GLOBAL_$N$g_pad$g_pDisplayList") = {
     0
 };
+#endif
 /* .sdata 4 B */
 u_int sym__16_GLOBAL__N_g_pad_g_nVSyncHandlerID[1] __asm__("_16_GLOBAL_$N$g_pad$g_nVSyncHandlerID") = {
     0

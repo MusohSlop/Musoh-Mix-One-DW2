@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 typedef struct { unsigned char pad[18], kind; } BcData;
 typedef struct { unsigned char x, z; } BcCell;
 typedef struct { float x, z; } BcPosition;
@@ -16,14 +19,22 @@ typedef struct {
     char pad28[14];
     unsigned char block_mask;   /* 0x36 */
     char pad37[21];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(BcData) data;               /* 0x4c */
+#else
     BcData *data;               /* 0x4c */
+#endif
 } BcUnit;
 extern unsigned char block_data[80][80];
 
 void set_from_unit_block_check(BcUnit *g)
 {
     int i, flag, mask, m;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (DW2_REL(g->data)->kind == 4) return;
+#else
     if (g->data->kind == 4) return;
+#endif
     m = g->block_mask;
     flag = 1;
     for (i = 0; i < BLOCKS_PER_CELL; i++) {

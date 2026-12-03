@@ -67,8 +67,16 @@ extern void *enemy_for_check_org[1];
 #else
 extern u_int enemy_for_check_org[1];
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int unit_group[2] __attribute__((aligned(16)));
+#else
 extern u_int unit_group[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int enemy_for_check[2] __attribute__((aligned(16)));
+#else
 extern u_int enemy_for_check[1];
+#endif
 static u_char group_def_data[16320];
 static u_char search_map_data[864];
 static u_char mutual_dist_low[2928];
@@ -560,13 +568,27 @@ u_int enemy_for_check_org[1] = {
 };
 #endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int unit_group[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int unit_group[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int enemy_for_check[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int enemy_for_check[1] = {
     0
 };
+#endif
 /* .bss 16320 B, size from next symbol */
 static u_char group_def_data[16320];
 /* .bss 864 B, size from next symbol */

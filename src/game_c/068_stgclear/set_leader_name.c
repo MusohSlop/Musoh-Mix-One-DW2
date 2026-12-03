@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 #if DW2_REGION == DW2_REGION_FR
 #define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
@@ -83,9 +86,17 @@ void set_leader_name(int army)
 #if DW2_REGION >= DW2_REGION_US
                     x = cl0_leader_xy[side].x;
                     y = cl0_leader_xy[side].y + slot * 24;
-                    name = chara_name[((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data->name];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    name = chara_name[DW2_REL(((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data)->name];
 #else
                     name = chara_name[((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data->name];
+#endif
+#else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    name = chara_name[DW2_REL(((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data)->name];
+#else
+                    name = chara_name[((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data->name];
+#endif
                     x = cl0_leader_xy[side].x;
                     y = cl0_leader_xy[side].y + slot * 24;
 #endif

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 /* briefing.c: allocate the briefing scene and initialize both GS packet pages.
  * Matrix and packet helpers are recovered from their out-of-line siblings. */
 #include "ee_macros.h"
@@ -71,7 +74,11 @@ typedef struct BriGroup {
     float angle;
     unsigned char pad1c[0x26-0x1c], count, pad27[0x34-0x27], type;
     unsigned char pad35[0x4c-0x35];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(BriLeader) leader;
+#else
     BriLeader *leader;
+#endif
 } BriGroup;
 typedef struct BriGeneral { unsigned char prefix[0x258]; int group; unsigned char tail[0x290-0x25c]; } __attribute__((aligned(16))) BriGeneral;
 extern BriGroup group_info[2][255];
@@ -367,7 +374,11 @@ void Bri_init(int mode)
             if(active>=4){
                 int group_id=((BriGeneral (*)[12])maindata)[i][j].group;
                 g=&group_info[i][group_id];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if(DW2_REL(g->leader)->player==0){brbuf->player=j;brbuf->enemy_player=group_id;}
+#else
                 if(g->leader->player==0){brbuf->player=j;brbuf->enemy_player=group_id;}
+#endif
 
                 if(active<5)continue;
                 brbuf->group_id[n]=group_id;
@@ -380,10 +391,22 @@ void Bri_init(int mode)
                 models()->pos[n][2]=g->z/100.0f-400.0f;
 #else
                 if(mode==0){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if(DW2_REL(g->leader)->active==0)continue;
+#else
                     if(g->leader->active==0)continue;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[DW2_REL(g->leader)->direction];
+#else
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[g->leader->direction];
+#endif
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    models()->pos[n][0]=DW2_REL(g->leader)->x-400.0f;models()->pos[n][2]=DW2_REL(g->leader)->z-400.0f;
+#else
                     models()->pos[n][0]=g->leader->x-400.0f;models()->pos[n][2]=g->leader->z-400.0f;
+#endif
                 }else{
                     if(g->count==0)continue;
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
@@ -392,7 +415,11 @@ void Bri_init(int mode)
                     models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if(DW2_REL(g->leader)->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
+#else
                 if(g->leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
+#endif
                 else{brbuf->object_kind[n]=bf_team[i];brbuf->object_scale[n]=g->type==0?1.0f:0.7f;}
                 {float h=object_height(brbuf->object_kind[n]);
                 models()->pos[n][1]=h;}
@@ -405,7 +432,11 @@ void Bri_init(int mode)
         for(j=0;j<255;j++){
             g=&group_info[0][j];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if(DW2_REL(g->leader)->player==0){
+#else
             if(g->leader->player==0){
+#endif
                 brbuf->player=11;
                 brbuf->enemy_player=j;
                 n=general_marker(0,brbuf->player);
@@ -416,9 +447,17 @@ void Bri_init(int mode)
                 models()->pos[n][0]=g->x/100.0f-400.0f;models()->pos[n][2]=g->z/100.0f-400.0f;
 #else
                 if(mode==0){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[DW2_REL(g->leader)->direction];
+#else
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[g->leader->direction];
+#endif
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    models()->pos[n][0]=DW2_REL(g->leader)->x-400.0f;models()->pos[n][2]=DW2_REL(g->leader)->z-400.0f;
+#else
                     models()->pos[n][0]=g->leader->x-400.0f;models()->pos[n][2]=g->leader->z-400.0f;
+#endif
                 }else{
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;

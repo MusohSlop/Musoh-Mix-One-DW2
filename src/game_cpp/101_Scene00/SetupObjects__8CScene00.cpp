@@ -16,7 +16,7 @@
 
 extern "C" void exit(int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-extern "C" int CreateFromSDF__10CClothDataPUI80i(void *, void *, int);   /* as defined (154_GrayOut) */
+extern "C" void *CreateFromSDF__10CClothDataPUI80i(void *, void *, int);   /* as defined (154_GrayOut; the record's address) */
 #endif
 extern float g_fPI;
 

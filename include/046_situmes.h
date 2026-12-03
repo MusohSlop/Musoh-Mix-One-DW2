@@ -2,6 +2,10 @@
 #define DW2_046_SITUMES_H
 /* situmes.c: battle situation messages and event triggers. */
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"                /* DW2_MAIN_UNIT: maindata's word at 0x3e30 */
+#define SITU_PLAYER DW2_MAIN_UNIT(SituUnit, maindata.dw2_player_off)    /* the PS2 text's maindata.player */
+#endif
 /* Region differences (US = SLUS_200.79). The US frees KPuts handles at 128 instead of 256, has one
    stage more before the event stage, keeps 3 saved messages, moved the officer name and message
    text out of situation_data (which init_situation restores from a stage save), and reorders a
@@ -45,7 +49,11 @@ typedef struct SituGroup {
     float heading;
     unsigned char pad1c[0x19], unit;
     unsigned char pad36[0x16];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(SituUnitData) data;
+#else
     SituUnitData *data;
+#endif
 } SituGroup;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -201,7 +209,11 @@ typedef struct SituGroupInfo {
     unsigned char hidden;           /* 0x39 */
     unsigned char army;             /* 0x3a */
     unsigned char pad3b[0x11];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(SituGroupData) data;            /* 0x4c */
+#else
     SituGroupData *data;            /* 0x4c */
+#endif
 } SituGroupInfo;
 
 /* Give a group a new order (inlined at every call site in the original). The parameter is
@@ -209,7 +221,11 @@ typedef struct SituGroupInfo {
    SImode constant and is materialised with lui 0xffff / ori, as in the original. */
 static __inline__ void situ_change_order(SituGroupInfo *group, unsigned int order)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL(group->data)->order = order;
+#else
     group->data->order = order;
+#endif
     group->alert = 0;
 }
 
@@ -232,7 +248,11 @@ typedef struct SituArmy {
 extern struct {
     SituArmy army[2][12];
     unsigned char pad3d80[0xb0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int dw2_player_off;             /* 0x3e30: the player's unit, its offset from unit_group (DW2_MAIN_UNIT) */
+#else
     SituUnit *player;               /* 0x3e30 */
+#endif
     unsigned char result;           /* 0x3e34: 1 = scenario cleared */
     unsigned char escape;           /* 0x3e35 */
     unsigned char retreat;          /* 0x3e36 */
@@ -304,7 +324,11 @@ extern struct {
     unsigned char stop;             /* 0x0d */
     unsigned char pade[2];
     unsigned char flag[44];         /* 0x10 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(struct SituDoorInfo) door;      /* 0x3c */
+#else
     struct SituDoorInfo *door;      /* 0x3c */
+#endif
 } __attribute__((aligned(8))) algo_buff;   /* 8-aligned: adjacent flag tests merge into ld */
 
 typedef struct SituPlayer {

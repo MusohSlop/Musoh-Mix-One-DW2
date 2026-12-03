@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 #if DW2_PAL
@@ -12,8 +15,16 @@ static __inline__ void apply_reinforcement_orders(SituGroupInfo *group,
                                                   unsigned char appear)
 {
     situ_change_order(group, order);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL(group->data)->appear = appear;
+#else
     group->data->appear = appear;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL(group->data)->guard = guard;
+#else
     group->data->guard = guard;
+#endif
 }
 
 void scenario_iryou_shoku(void)
@@ -32,8 +43,16 @@ void scenario_iryou_shoku(void)
         other = &group_info[0][0];
         group = &group_info[0][1];
         for (i = 0; i < 255; i++, other++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (other->army == group->army && DW2_REL(other->data)->kind != 3)
+#else
             if (other->army == group->army && other->data->kind != 3)
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                DW2_REL(other->data)->guard = 5;
+#else
                 other->data->guard = 5;
+#endif
         }
         situ_push_message(203, 0, 0, 50000.0f, 45000.0f);
         group = &group_info[1][2];
@@ -80,7 +99,11 @@ void scenario_iryou_shoku(void)
                 situ_push_message(208, 0, 0, 0, 0);
                 group = other;
                 for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if (!group->hidden && (i == 15 || DW2_REL(group->data)->parent == 15)) {
+#else
                     if (!group->hidden && (i == 15 || group->data->parent == 15)) {
+#endif
                         apply_reinforcement_orders(group, 1, 30, 3);
                     }
                 }
@@ -136,16 +159,36 @@ void scenario_iryou_shoku(void)
                 group = &group_info[1][0];
                 for (i = 0; i < 255; i++, group++) {
                     if (!group->hidden && group->army == other->army) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->guard = 3;
+#else
                         group->data->guard = 3;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->kind = 1;
+#else
                         group->data->kind = 1;
+#endif
                     }
                 }
                 group = &group_info[0][0];
                 for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if (!group->hidden && (i == 15 || DW2_REL(group->data)->parent == 15)) {
+#else
                     if (!group->hidden && (i == 15 || group->data->parent == 15)) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->appear = 0;
+#else
                         group->data->appear = 0;
+#endif
                         group->alert = 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->guard = 2;
+#else
                         group->data->guard = 2;
+#endif
                     }
                 }
             }

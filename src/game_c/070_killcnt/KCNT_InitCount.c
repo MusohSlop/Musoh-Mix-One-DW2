@@ -5,7 +5,12 @@ typedef unsigned long long u64;
 #if DW2_REGION >= DW2_REGION_US
 /* US: the KO counter starts from the player's stage KO count (maindata.player, halfword at 0x30). */
 struct KcntUnit { unsigned char pad0[0x30]; unsigned short ko; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+struct KcntMainData { unsigned char pad0[0x3e30]; int dw2_player_off; };     /* the player's unit: DW2_MAIN_UNIT */
+#else
 struct KcntMainData { unsigned char pad0[0x3e30]; struct KcntUnit *player; };
+#endif
 extern struct KcntMainData maindata;
 #endif
 
@@ -34,7 +39,11 @@ void KCNT_InitCount(void)
 
 #if DW2_REGION >= DW2_REGION_US
     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        int ko = DW2_MAIN_UNIT(struct KcntUnit, maindata.dw2_player_off)->ko;
+#else
         int ko = maindata.player->ko;
+#endif
 
         KCntTimer = 0;
         KCntBackUp = ko < 10000 ? ko : 9999;
