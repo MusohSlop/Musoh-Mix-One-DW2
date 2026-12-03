@@ -125,7 +125,7 @@ def split_decl(body, name, lo, size, ptrs):
         else re.match(r'^(?P<spec>\s*.*?[\w)])\s*$', first, re.S)
     if not sm:
         return None, 'cannot read the type of %s' % name
-    spec = sm.group('spec').strip()
+    spec = bare(sm.group('spec'))
     if re.fullmatch(r'(?:(?:unsigned|signed)\s+)?char|u8|s8|u_char|uchar|UCHAR|BYTE|u_int8_t|uint8_t|int8_t', spec) and esz != 1:
         return None, '%s[%s] is not %d bytes here (another region\'s definition, or split already)' % (name, m.group(1), size)
     pieces, cur = [], lo
@@ -170,7 +170,12 @@ def mark_before(body, name, at):
     if not sm:
         return None, 'cannot read the type of %s' % name
     cut = body.rfind(',', 0, m.start())
-    return body[:cut] + '; ' + MARK % at + '; ' + sm.group('spec').strip() + ' ' + body[cut + 1:].lstrip(), None
+    return body[:cut] + '; ' + MARK % at + '; ' + bare(sm.group('spec')) + ' ' + body[cut + 1:].lstrip(), None
+
+
+def bare(spec):
+    """a declaration's type specifier without the comments and line breaks before it"""
+    return ' '.join(re.sub(r'/\*.*?\*/|//[^\n]*', ' ', spec, flags=re.S).split())
 
 
 def main():
@@ -187,6 +192,9 @@ def main():
                     'aligned views have (zero-length 64-bit-only aligned markers), so the offsets agree')
     ap.add_argument('--align-at', nargs='*', default=[], metavar='OFF[:N]',
                     help='64-bit alignments to give at these 32-bit offsets (N, default 16), besides --align\'s')
+    ap.add_argument('--struct-align', type=int, default=0, metavar='N',
+                    help='give every view an N-byte alignment in 64-bit (a marker as its first member), so the '
+                    'object\'s size and a derived class\'s first member agree')
     ap.add_argument('--write', metavar='PRISTINE', help='also edit the files in place (this checkout, on the guest), '
                     'keeping each file as it was first under PRISTINE/ (for one combined diff of several runs)')
     a = ap.parse_args()
@@ -204,7 +212,8 @@ def main():
         name, _, sizes = spec.partition(':')
         row = next((r for r in d['types'] if r['type'] == name), None)
         if row is None or not row['distinct']:
-            sys.exit('no views of %s in %s (run m64_views.py --type %s)' % (name, a.views, name))
+            print('   (no views of %s in %s: not in this release, or run m64_views.py --type %s)' % (name, a.views, name))
+            continue
         for v in row['distinct']:
             if size_ok(v['size32'], sizes or a.sizes) and (not a.units or any(u in a.units for u in v['units'])):
                 views.append(dict(v, tname=name))
@@ -303,7 +312,7 @@ def main():
                 need[(path, o, s)].append(('a', at))
             else:
                 manual.append('%s: %s alignment at 0x%x inside member %s' % (','.join(v['units'][:3]), v['tname'], at, path))
-        if not need:
+        if not need and not a.struct_align:
             continue
         for u in v['units']:
             cands = [f for f in files.get(u, []) if 'artifacts' not in f.parts] or files.get(u, [])
@@ -311,12 +320,17 @@ def main():
                 manual.append('%s: source file not found once (%d)' % (u, len(cands)))
                 continue
             f = cands[0]
-            raw = f.read_bytes()
-            text = raw.decode('latin1')
-            defs = find_defs(text, v['tname'])
-            lines_ctx = pc_context(text.split('\n'))
-            line_of = lambda pos: text.count('\n', 0, pos)
-            defs = [x for x in defs if lines_ctx[line_of(x[0])] != 'ps2']
+            heads = [f] + [ROOT / 'include' / h for h in re.findall(r'#\s*include\s*"([^"]+)"', f.read_text(encoding='latin1'))
+                           if (ROOT / 'include' / h).is_file()]
+            for f in heads:             # the unit, then the headers it includes from include/
+                raw = f.read_bytes()
+                text = raw.decode('latin1')
+                defs = find_defs(text, v['tname'])
+                lines_ctx = pc_context(text.split('\n'))
+                line_of = lambda pos: text.count('\n', 0, pos)
+                defs = [x for x in defs if lines_ctx[line_of(x[0])] != 'ps2']
+                if defs:
+                    break
             if not defs:
                 manual.append('%s: no definition of %s in the unit (a header?)' % (u, v['tname']))
                 continue
@@ -340,6 +354,11 @@ def main():
                         break
                     body = nb
                 if not ok:
+                    continue
+                if a.struct_align and 'dw2_a0[' not in body:
+                    ALIGN[0] = a.struct_align       # the whole object that aligned in 64-bit (its size rounds up)
+                    body = body[:1] + ' ' + MARK % 0 + ';' + body[1:]
+                if body == new_text[b:e]:
                     continue
                 ls = new_text.rfind('\n', 0, s0) + 1
                 le = new_text.find('\n', s1)

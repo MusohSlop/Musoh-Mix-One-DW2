@@ -51,12 +51,21 @@ typedef struct {
 } Unit;
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {
+    Unit unit[9];
+    u8 side, leader;
+    short index;
+    u8 pad14d4[8]; void *dw2_p14dc;
+} UnitGroup;
+#else
 typedef struct {
     Unit unit[9];
     u8 side, leader;
     short index;
     u8 pad14d4[12];
 } UnitGroup;
+#endif
 
 typedef struct {
     u8 pad[0x3e38];

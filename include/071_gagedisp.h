@@ -71,6 +71,34 @@ typedef struct EnemyPacket {
 } EnemyPacket;
 
 /* Unit record (0x250 bytes). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct GdUnit {
+    char pad0[8];
+    signed char x, y;           /* 0x08 */
+    char pad0a[2];
+    short life;                 /* 0x0c */
+    short life_back;            /* 0x0e */
+    short max;                  /* 0x10 */
+    char pad12[2];
+    unsigned char unit_id;      /* 0x14 */
+    unsigned char team;         /* 0x15 */
+    char pad16[2];
+    unsigned char index;        /* 0x18 */
+    unsigned char group;        /* 0x19 */
+    char pad1a;
+    unsigned char group_id;     /* 0x1b */
+    char pad1c;
+    unsigned char active;       /* 0x1d */
+    char pad1e[7];
+    unsigned char name;         /* 0x25 */
+    unsigned char model;        /* 0x26 */
+    char pad27[2];
+    unsigned char team_id;      /* 0x29 */
+    char pad2a[0x23];
+    unsigned char corps;        /* 0x4d */
+    char pad4e[34]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_pad4e_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4e_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4e_1a0[92]; void *dw2_p1fc; char dw2_pad4e_200[28]; void *dw2_p21c; char dw2_pad4e_220[48];
+} GdUnit;
+#else
 typedef struct GdUnit {
     char pad0[8];
     signed char x, y;           /* 0x08 */
@@ -97,14 +125,24 @@ typedef struct GdUnit {
     unsigned char corps;        /* 0x4d */
     char pad4e[0x250 - 0x4e];
 } GdUnit;
+#endif
 
 /* Unit group (0x14e0 bytes). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct GdGroup {
+    GdUnit units[9];
+    char pad14d0[2];
+    short side;                 /* 0x14d2 */
+    char pad14d4[8]; void *dw2_p14dc;
+} GdGroup;
+#else
 typedef struct GdGroup {
     GdUnit units[9];
     char pad14d0[2];
     short side;                 /* 0x14d2 */
     char pad14d4[12];
 } GdGroup;
+#endif
 
 typedef struct GdCorps {
     char pad0[0x258];

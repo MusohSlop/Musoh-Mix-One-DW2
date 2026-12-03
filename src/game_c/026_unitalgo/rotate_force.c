@@ -10,7 +10,11 @@ typedef struct Unit{unsigned char pad[0x18];unsigned char unit_id,group_id,pad1[
 #else
 typedef struct Unit{unsigned char pad[0x18];unsigned char unit_id,group_id,pad1[2],inactive,active,pad2[3],flags;unsigned char pad3[0x1e];float desired;unsigned char pad4[0x50];float angle;unsigned char pad5[0x108];float pos[4];unsigned char tail[0xa0];}Unit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group{Unit unit[9];unsigned char pad[12]; void *dw2_p14dc;}Group;
+#else
 typedef struct Group{Unit unit[9];unsigned char pad[16];}Group;
+#endif
 extern Group*unit_group;extern int get_direction(float*,float*,float*);
 
 /* Wrap an angle into (-pi, pi]; written out at every site in the original. */

@@ -5,7 +5,11 @@ typedef struct Unit { u8 pad[16]; u16 hp; u8 pad1[54]; int service; u8 rest[36];
 #else
 typedef struct Unit { u8 pad[16]; u16 hp; u8 pad1[54]; int service; u8 rest[516]; } Unit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group { Unit units[9]; u8 pad[12]; void *dw2_p14dc; } Group;
+#else
 typedef struct Group { Unit units[9]; u8 pad[16]; } Group;
+#endif
 typedef struct GroupDef { u8 pad[8]; u16 hp; u8 pad2[22]; } GroupDef;
 typedef struct Info { u8 pad[42]; u16 hp; u8 pad1[20]; int service; u8 pad2[8]; void *def; } Info;
 extern MainData maindata; extern Group *unit_group; extern GroupDef group_def_data[]; extern Info group_info[2][255];

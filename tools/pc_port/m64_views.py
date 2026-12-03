@@ -106,6 +106,8 @@ def type_size(dies, d):
             if cd['tag'] == 'DW_TAG_subrange_type':
                 ub = aint(cd, 'DW_AT_upper_bound')
                 cnt = aint(cd, 'DW_AT_count')
+                if ub is not None and (ub < 0 or ub >= 0x7fffffff):
+                    ub = -1         # a zero-length array (g++ writes the bound as -1 unsigned)
                 n *= (cnt if cnt is not None else (ub + 1 if ub is not None else 0))
         return n * type_size(dies, strip_type(dies, aref(d)))
     return 0

@@ -6,7 +6,11 @@ typedef struct Unit{unsigned char pad[0x14];unsigned char active;unsigned char p
 #else
 typedef struct Unit{unsigned char pad[0x14];unsigned char active;unsigned char pad2[6];unsigned char kind,flag1,flag2;unsigned char pad3[0x82];float pos[4];unsigned char pad4[0x130];unsigned char hidden;unsigned char pad5[3];int state,pad6;short timer1,timer2;unsigned char tail[0x60];}Unit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group{Unit unit[9];unsigned char side,pad;short index;unsigned short disabled;unsigned char tail[6]; void *dw2_p14dc;}Group;
+#else
 typedef struct Group{Unit unit[9];unsigned char side,pad;short index;unsigned short disabled;unsigned char tail[10];}Group;
+#endif
 typedef struct GroupInfo{unsigned char data[80];}GroupInfo;
 extern GroupInfo group_info[2][255];extern unsigned int gGameMode;
 extern void player_algo_manual(Unit*,GroupInfo*,Group*),unit_algo_one(Unit*,GroupInfo*,Group*),player_isolation_check_and_mes(GroupInfo*,Unit*);

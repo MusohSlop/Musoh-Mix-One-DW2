@@ -29,6 +29,39 @@ typedef struct SgGroup {
     u8 a4a, level;                                   /* 0x4a */
     SgDef *def;                                      /* 0x4c */
 } SgGroup;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct SgUnit {
+    float dst[2];               /* 0x00: formation target x,z (leader: heading) */
+    signed char cell[2];        /* 0x08 */
+    signed char block[2];       /* 0x0a */
+    short hp, hpmax;            /* 0x0c */
+    unsigned short life, lifemax; /* 0x10 */
+    u8 index, side, kind, action, target, enemy, mode, slot, dead, visible; /* 0x14 */
+    signed char attack, defense;/* 0x1e */
+    u8 a20, a21, level;         /* 0x20 */
+    signed char a23, a24;       /* 0x23 */
+    u8 a25, a26, a27, a28;      /* 0x25 */
+    signed char locus;          /* 0x29 */
+    u8 a2a, a2b, a2c, kills, a2e, a2f; /* 0x2a */
+    unsigned short totalKills;  /* 0x30 */
+    short wait;                 /* 0x32 */
+    char pad34[2];
+    short a36, a38, a3a;        /* 0x36 */
+    float range, face, pitch;   /* 0x3c */
+    int value;                  /* 0x48 */
+    u8 flags, army;             /* 0x4c */
+    char pad4e[2];
+    u8 motion[0x0c];            /* 0x50 */
+    float heading;              /* 0x5c */
+    char pad60[16]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_pad60_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad60_90[4];
+    float desiredHeading;       /* 0x94 */
+    char pad98[8];
+    SgVec world;               /* 0xa0 */
+    char padb0[240]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_padb0_1a0[64];
+    u8 active;                  /* 0x1e0 */
+    char pad1e1[27]; void *dw2_p1fc; char dw2_pad1e1_200[28]; void *dw2_p21c; char dw2_pad1e1_220[48];
+} SgUnit;                       /* 0x250 */
+#else
 typedef struct SgUnit {
     float dst[2];               /* 0x00: formation target x,z (leader: heading) */
     signed char cell[2];        /* 0x08 */
@@ -60,6 +93,7 @@ typedef struct SgUnit {
     u8 active;                  /* 0x1e0 */
     char pad1e1[0x6f];
 } SgUnit;                       /* 0x250 */
+#endif
 typedef struct SgUnits {
     SgUnit unit[ACTORS_PER_GROUP];
     u8 side, leader;            /* 0x14d0 */

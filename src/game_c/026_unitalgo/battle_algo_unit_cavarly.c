@@ -25,7 +25,7 @@ typedef struct Unit {
     MotionInfo *motion;                 /* 0x7c */
     B pad80[0]; void *dw2_p80; void *dw2_p84; void *dw2_p88;
     short motionId;                     /* 0x8c */
-    B pad8e[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); /* 0x8c */
+    B pad8e[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     B dw2_pad8e_90[4];
     float angle;                        /* 0x94 */
     B pad98[264];
