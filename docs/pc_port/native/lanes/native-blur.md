@@ -61,3 +61,24 @@ on the branch (with the PNG paths for Daniel), and a final message: what was don
 - 2026-12-03: lane opened by main (branch `native-blur`, worktree `..\worktrees\native-blur`).
 
 ## Log
+
+- 2026-12-03, Decided (agent): **the game's own state, no game unit changed.** `SetFeedBack`, `StopFeedBack` and
+  `g_FeedBackPCRTC` already report screen 0 and the write-back by name (`r_display_word`) under their PC guards,
+  and EN1/ALP come with every display record `r_dbuff_swap` puts; a renderer call made by those functions instead
+  would say the same thing again and need verify5 on three units for nothing. The renderer reads `r_display_state`.
+- Decided (agent): **the feedback's state goes to the drawing in order**, as a piece of its own sent at the double
+  buffer's turn just before the drawing set-up (`r_display_feedback`, `RC_FEEDBACK`), only when it changed and never
+  before the first feedback. `r_display_state` itself is written by the game thread ahead of the drawing still
+  queued, so reading it at the frame's end could mix the wrong frame (the first and last frames of the intro).
+- Decided (agent): **histories kept by the block the write-back names**, not by field parity or by place: the
+  PS2's model (screen 0 reads a buffer, the write-back writes one), which gives k = 2 for the stage intro (four
+  buffers, a pair per field) and k = 1 for the opening (one buffer) without telling them apart.
+- Decided (agent): **the mix goes into a target of its own (12)**, shown and shot instead of the frame buffer; the
+  game's frame buffer stays as drawn, as on the PS2 (scene 06's own zoom blur reads its targets).
+- Decided (agent): **rounding**: the host's fixed blend with F = round(ALP x 128 / 255) (116, 95), rounded to the
+  nearest per channel: the nearest the renderer's blend (A - B) x C / 128 + D offers. Consequence: a trail over
+  black stops at 5 / 255 instead of reaching 0 while the feedback runs.
+- Decided (agent): **no pictures between two ticks while the feedback runs** (120 pictures a second): the PS2 mixes
+  once a field; in-between pictures without the mix would flicker against the mixed ones.
+- Decided (agent): **the histories are given back when the mix and the write-back are both off** (the game always
+  fills them again in warm-up frames before it reads them), and the wide picture's side columns are mixed too.

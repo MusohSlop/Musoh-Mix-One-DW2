@@ -229,11 +229,35 @@ void r_dbuff1_init(void *db, short psm, short w, short h, short ztest, short zps
     }
 }
 
+/* The feedback blur (docs/pc_port/native/effects/feedback_blur.md): screen 0 mixed over the picture by the fixed
+   alpha, and the write-back of the mix into a buffer, as the game set them (its records' mode word, SetFeedBack's
+   and g_FeedBackPCRTC's screen 0 and write-back). The drawing gets them in order, ahead of the drawing set-up that
+   ends the frame they are shown with (render.c, r_display_feedback; render_gpu.c, g_feedback), when they change. */
+void r_display_feedback(unsigned int flags, unsigned int read_block, unsigned int write_block);
+static void feedback_send(void)
+{
+    static u32 last[3];
+    static int sent;
+    const r_display *d = &r_display_state;
+    u32 now[3];
+    now[0] = d->on[0] | d->mix_fixed << 1 | d->wb_on << 2 | (d->alpha & 255) << 8;
+    now[1] = d->screen[0].base * 32;      /* (pages to blocks) */
+    now[2] = d->wb_base;
+    if (sent && now[0] == last[0] && now[1] == last[1] && now[2] == last[2])
+        return;
+    if (!sent && !(now[0] & 5))
+        return;                               /* (as the drawing starts: nothing mixed, nothing written back) */
+    sent = 1;
+    last[0] = now[0]; last[1] = now[1]; last[2] = now[2];
+    r_display_feedback(now[0], now[1], now[2]);
+}
+
 /* show picture `id` of a double buffer and send its drawing set-up (sceGsSwapDBuff(Dc)) */
 int r_dbuff_swap(void *db, int id)
 {
     u64 *d = (u64 *)db;
     r_display_put(d + (id & 1) * 5);
+    feedback_send();
     return r_draw_env(d + ((id & 1) ? DC_TAG1 : DC_TAG0));
 }
 
@@ -241,6 +265,7 @@ int r_dbuff1_swap(void *db, int id)
 {
     u64 *d = (u64 *)db;
     r_display_put(d + (id & 1) * 5);
+    feedback_send();
     return r_draw_env(d + ((id & 1) ? D1_TAG1 : D1_TAG0));
 }
 
