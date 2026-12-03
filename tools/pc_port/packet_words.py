@@ -100,18 +100,6 @@ EXCEPTIONS = [
      'by count: none of its packet words is copied or read', None),
     # read on the PC: the natives (port/src/native_stage.c, native_model.c) and the renderer's records (render.c) still
     # take these words as their input; main's port-side step (section 1 item 1) makes them read the values by name
-    (r'src/game_c/020_stage/draw_one_cell\.c$', r'^draw_one_cell_image$',
-     r'^GIF tag nloop (2 flg PACKED nreg 1|4 prim 0x23c flg PACKED nreg 3)$', 'read',
-     'a stage cell\'s two GIF tags (its A+D pairs\', its vertices\') in the batch laid out as the program reads it',
-     'port/src/native_stage.c:216 dw2_native_cell_image, 539 lay_out, 550 third, 812 base_code (the tags kicked)'),
-    (r'src/game_c/020_stage/(draw_one_cell|close_stage_base_data)\.c$|slot-A/src/slot_A183\.c$',
-     r'^(FlushCells|close_stage_base_data|flush_blocks)$', r'^GIF tag word: EOP set ', 'read',
-     'the batch\'s last vertices\' tag ended (EOP) at the batch\'s close',
-     'port/src/native_stage.c:539 lay_out, 812 base_code (the tags kicked)'),
-    (r'slot-A/src/slot_A(182|185|88)\.c$', r'^(set_stage_draw_env|draw_stage_transparent|set_world_env)$',
-     r'^GIF tag nloop 0 eop prim 0x27d flg PACKED nreg 3$', 'read',
-     'the vertices\' GIF tag of the 10 quadwords uploaded to VU qw 98-107, the stage program\'s input',
-     'port/src/native_stage.c:1828 drawenv_mark (1831: denv.gif)'),
     (r'include/141_ClothObj\.h$', r'^CClothObj::CClothPrim::CClothPrim$', r'^(UNPACK V3-32 num 0 addr 0x0 flg|MSCNT)$',
      'read', 'a cloth\'s frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes\' natives',
      'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670)'),

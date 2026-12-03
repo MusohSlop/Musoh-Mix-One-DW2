@@ -57,6 +57,12 @@ EXCEPTIONS = [
     (r'port/host_windows/host_main\.c$', r'^linux_map$', r'^vifcmd$', 'an address of the program\'s image'),
     (r'port/src/native_model\.c$', r'^emit$', r'^eop$',
      'a vertex\'s ADC bit (bit 15 of its XYZF2 word\'s fourth word: no triangle ends there), a vertex\'s, not a tag\'s'),
+    (r'port/src/native_stage\.c$', r'^run_vertex$', r'^eop$',
+     'a vertex\'s ADC bit (bit 15 of its position\'s fourth word: no triangle ends there), a vertex\'s, not a tag\'s'),
+    (r'port/src/native_stage\.c$', r'^(lay_segment|file_run)$', r'^(vifcmd|nloop|prim|flg|regs)$',
+     'the stage file\'s blocks (the briefing map\'s and the stage objects\' data as the file holds them: STCYCL, '
+     'UNPACKs and MSCNTs, the groups\' and sets\' GIF tags in their data), read at the MARK into the program\'s input '
+     'image (lay_segment) and the runs that take the tags\' places (file_run); nothing is kicked or sent'),
     # a format a file carries (NATIVE_PLAN section 1: "if it describes how a file is laid out ... it stays")
     (r'port/src/native_model\.c$', r'^(model_shape|dw2_native_weapon|batch_count|batch_head)$', r'^(vifcmd|nloop)$',
      'the model file\'s blocks (docs/pc_port/native/model_format.md): batches of [UNPACK V4-32][data][MSCAL], the '

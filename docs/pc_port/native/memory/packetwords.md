@@ -11,7 +11,7 @@ file, its functions and its words: another word, even in the same function, is a
 | | sites | functions |
 |---|---:|---:|
 | outside the exceptions (to guard out) | 0 | 0 |
-| read on the PC (main's port side) | 17 | 11 |
+| read on the PC (main's port side) | 9 | 4 |
 | documented: not packet words, or SDK units | 43 | 35 |
 | data: words in initialisers (not built at run time) | 38 | 8 |
 
@@ -28,10 +28,6 @@ field) is named; main's port-side step makes the reader take the value by name.
 |---|---|---|---|---|
 | include/141_ClothObj.h:280 | CClothObj::CClothPrim::CClothPrim | UNPACK V3-32 num 0 addr 0x0 flg | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
 | include/141_ClothObj.h:285 | CClothObj::CClothPrim::CClothPrim | MSCNT | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| src/game_c/020_stage/close_stage_base_data.c:33 | close_stage_base_data | GIF tag word: EOP set (\|= 0x8000) | port/src/native_stage.c:539 lay_out, 812 base_code (the tags kicked) | the batch's last vertices' tag ended (EOP) at the batch's close |
-| src/game_c/020_stage/draw_one_cell.c:90 | FlushCells | GIF tag word: EOP set (\|= 0x8000) | port/src/native_stage.c:539 lay_out, 812 base_code (the tags kicked) | the batch's last vertices' tag ended (EOP) at the batch's close |
-| src/game_c/020_stage/draw_one_cell.c:133 | draw_one_cell_image | GIF tag nloop 2 flg PACKED nreg 1 | port/src/native_stage.c:216 dw2_native_cell_image, 539 lay_out, 550 third, 812 base_code (the tags kicked) | a stage cell's two GIF tags (its A+D pairs', its vertices') in the batch laid out as the program reads it |
-| src/game_c/020_stage/draw_one_cell.c:137 | draw_one_cell_image | GIF tag nloop 4 prim 0x23c flg PACKED nreg 3 | port/src/native_stage.c:216 dw2_native_cell_image, 539 lay_out, 550 third, 812 base_code (the tags kicked) | a stage cell's two GIF tags (its A+D pairs', its vertices') in the batch laid out as the program reads it |
 | src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:198 | CClothData::CreateFlagData | UNPACK V4-32 num 0 addr 0x0 flg | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program's kick (sh_end:2389) | a flag's strip packet: the UNPACK to TOPS (decoded) and the strip's GIF tag with its register list (in the unpacked data, kicked by the scene program) |
 | src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:200 | CClothData::CreateFlagData | GIF tag nloop 0 eop prim 0x1c flg PACKED nreg 3 (two 32-bit words) | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program's kick (sh_end:2389) | a flag's strip packet: the UNPACK to TOPS (decoded) and the strip's GIF tag with its register list (in the unpacked data, kicked by the scene program) |
 | src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:201 | CClothData::CreateFlagData | register list 0x412 | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program's kick (sh_end:2389) | a flag's strip packet: the UNPACK to TOPS (decoded) and the strip's GIF tag with its register list (in the unpacked data, kicked by the scene program) |
@@ -39,10 +35,6 @@ field) is named; main's port-side step makes the reader take the value by name.
 | src/game_cpp/159_PlaneObj2/AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager.cpp:126 | CPlaneObj2::AddChunkNormalPacket | GIF tag nloop 0 prim 0x1c flg PACKED nreg 3 | port/src/native_stage.c:3696 dw2_scene_image | the plane's batch built by the frame (its GIF tag first), copied as the program reads it at TOP |
 | src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:28 | CreateEnvelope | UNPACK V3-32 num 0 addr 0x0 | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
 | src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:38 | CreateEnvelope | MSCNT | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| src/legacy/slot-A/src/slot_A182.c:11 | set_stage_draw_env | GIF tag nloop 0 eop prim 0x27d flg PACKED nreg 3 | port/src/native_stage.c:1828 drawenv_mark (1831: denv.gif) | the vertices' GIF tag of the 10 quadwords uploaded to VU qw 98-107, the stage program's input |
-| src/legacy/slot-A/src/slot_A183.c:12 | flush_blocks | GIF tag word: EOP set (\|= 0x8000) | port/src/native_stage.c:539 lay_out, 812 base_code (the tags kicked) | the batch's last vertices' tag ended (EOP) at the batch's close |
-| src/legacy/slot-A/src/slot_A185.c:18 | draw_stage_transparent | GIF tag nloop 0 eop prim 0x27d flg PACKED nreg 3 | port/src/native_stage.c:1828 drawenv_mark (1831: denv.gif) | the vertices' GIF tag of the 10 quadwords uploaded to VU qw 98-107, the stage program's input |
-| src/legacy/slot-A/src/slot_A88.c:14 | set_world_env | GIF tag nloop 0 eop prim 0x27d flg PACKED nreg 3 | port/src/native_stage.c:1828 drawenv_mark (1831: denv.gif) | the vertices' GIF tag of the 10 quadwords uploaded to VU qw 98-107, the stage program's input |
 
 ## Documented: not packet words
 

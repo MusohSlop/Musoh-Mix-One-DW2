@@ -2,8 +2,8 @@
    docs/pc_port/NATIVE_PLAN.md, Step 2).
 
    draw_one_cell (020_stage) builds each visible cell of the battle's ground on the CPU every frame, straight into the
-   packet: per cell a 5-quadword header (a set count, a GIF tag with two A+D writes: the cell's TEX0 and the
-   texture's own, and the vertices' GIF tag), then 4 positions and 4 normals, 4 colours and 4 texture coordinates;
+   packet: per cell a 5-quadword header (a set count, a run of two drawing-state pairs: the cell's TEX0 and the
+   texture's own, and the vertices' run: port/include/dw2_native.h, where the PS2 had GIF tags), then 4 positions and 4 normals, 4 colours and 4 texture coordinates;
    FlushCells (and close_stage_base_data, flush_blocks) closes a batch with the cell count. On the PS2 these were
    UNPACKs relative to TOPS and an MSCNT; with the stage drawn here the PC build writes the batch as the program reads
    it at TOP, in whole quadwords (dw2_native_cell_image). The program the MSCNT resumes is
@@ -13,7 +13,7 @@
    stays where it is. When the stream reaches the MARK (vu.c, DMA thread), the batch is laid out as the program sees
    it and Stage_base_code3's arithmetic runs in C, the vector unit's rules throughout (an operand's Inf/NaN pattern
    read as the largest finite value, products and sums rounded toward zero one at a time in the program's order), and
-   the finished GS packet goes to the GS where the kick was.
+   the program's output (the runs it copied and the vertices it computed) is drawn by the runs' names (runs_draw).
 
    Native plan, Step 6: the set-ups (set_stage_draw_env's draw environment, init_env_packet's matrices and program,
    InitDrawVU1's camera, the GS register writes of Stage_Giftag_trans) reach the natives the same way, as jobs named
@@ -306,7 +306,7 @@ int dw2_native_initdraw(void *pk, int entry, const void *ws, const void *nl, con
    depth range into vf01.w: here too, into the same fields. */
 static struct {
     v4 fog;          /* .z .w the fog base and scale (Fog_inf[4], [5]) */
-    v4 gif;          /* the vertices' GIF tag template */
+    v4 gif;          /* the vertices' run (dw2_run, where the PS2 had their GIF tag template) */
     v4 ws[4];        /* world to screen (GsWSMATRIX): MulMatrix's left factor */
     v4 scrnclip[4];  /* clip to screen (SCRNCLIP2): the clipper's projection */
     int set;         /* one has arrived */
@@ -415,7 +415,7 @@ void dw2_native_fog(float *base, float *scale)
 /* ---- the set-up programs */
 
 /* Stage_initialize_code (MSCAL 0x400): vf30 = qw 98, vf31 = qw 99, I = 255, and qw 67 = qw 99: the clipper's
-   polygons take their GIF tag from qw 67 (DrawScissorPolygon writes only its count) */
+   polygons take their run from qw 67 (DrawScissorPolygon writes only its count) */
 static v4 st_qw67;
 static void stage_initialize(void)
 {
@@ -530,7 +530,7 @@ static u32 third(u32 *out, u32 room, u32 *clipp)
             if (!sets || sets > 256)
                 return 0;
             for (s = 0; s < sets; s++) {
-                u32 nv = QWU(t)[0] & 0x7fffu;
+                u32 nv = ((const dw2_run *)QWU(t))->count;            /* (a run: dw2_native.h) */
                 if (!nv)
                     return 0;
                 t += 1 + 4 * nv;
@@ -567,7 +567,7 @@ static u32 third(u32 *out, u32 room, u32 *clipp)
         for (;;) {                                     /* THIRD_SETDATA_LOOP */
             vi10 = QWU(vi6)[0] & 0xffff;
             vi3 = (vi6 + 1) & 0xffff;
-            vi12 = vi10 & 0x7fff;
+            vi12 = vi10;                                /* (the run's count: no end bit to mask off) */
             vi4 = (vi3 + vi12) & 0xffff;
             vi5 = (vi4 + vi12) & 0xffff;
             f8 = LDQ(vi4); vi4 = (vi4 + 1) & 0xffff;
@@ -773,6 +773,63 @@ static int lay_segment(const u32 *w, u32 nw, u32 *at)
     return 2;
 }
 
+/* a GIF tag the stage's file holds in a block's data (a group's A+D tag before its two pairs, a set's vertices' tag)
+   read into the run (dw2_run) that takes its place in the program's input, as the game's cells hold them; 0 if of a
+   kind the programs' output has no run for (the block is then not drawn: logged) */
+static int file_run(u32 *q)
+{
+    unsigned long long lo = q[0] | (unsigned long long)q[1] << 32;
+    u32 nloop = (u32)lo & 0x7fff, pre = (u32)(lo >> 46) & 1, prim = (u32)(lo >> 47) & 0x7ff;
+    u32 flg = (u32)(lo >> 58) & 3, nreg = (u32)(lo >> 60) & 15, kind;
+    dw2_run *r = (dw2_run *)q;
+    if (!nloop && !pre)
+        kind = DW2_RUN_PAIRS;                                         /* (nothing: an empty run) */
+    else if (flg)
+        return 0;
+    else if (nreg == 1 && (q[2] & 15) == 0xe)
+        kind = DW2_RUN_PAIRS;                                         /* A+D */
+    else if (nreg == 3 && (q[2] & 0xfff) == 0x412)
+        kind = pre ? DW2_RUN_VERTICES_PRIM : DW2_RUN_VERTICES;        /* ST, RGBAQ, XYZF2 */
+    else if (nreg == 2 && (q[2] & 0xff) == 0x41)
+        kind = pre ? DW2_RUN_COLOURED_PRIM : DW2_RUN_COLOURED;        /* RGBAQ, XYZF2 */
+    else
+        return 0;
+    r->flags = q[3] & DW2_RUN_LIST;     /* (the set's list bit, in the tag's fourth word, past its NREG registers) */
+    r->count = nloop;
+    r->kind = kind;
+    r->prim = pre ? prim : 0;
+    return 1;
+}
+
+/* the tags of one MSCNT segment laid out in in_mem (lay_segment) read into runs, by the layout the program `prog`
+   reads: per group a set count (and for Stage_base_code, when its .y is not 0, otherwise always) three header
+   quadwords, per set its tag and three (Stage_base_code) or four arrays of its vertex count; 0 another shape */
+static int file_runs(int prog)
+{
+    u32 groups = QWU(0)[0] & 0xffffu, base = 1, g;
+    if (!groups || groups > 0x7fff)
+        return 0;
+    for (g = 0; g < groups; g++) {
+        u32 sets, s, t, head;
+        if (base + 4 > IN_QW)
+            return 0;
+        sets = QWU(base)[0] & 0xffffu;
+        head = prog != DW2_STAGE_BASE || (QWU(base)[1] & 0xffffu);
+        if (!sets || sets > 0x7fff || (head && !file_run(QWU(base + 1))))
+            return 0;
+        t = base + (head ? 4 : 1);
+        for (s = 0; s < sets; s++) {
+            u32 nv;
+            if (t >= IN_QW || !file_run(QWU(t)))
+                return 0;
+            nv = ((const dw2_run *)QWU(t))->count;
+            t += 1 + (prog == DW2_STAGE_BASE ? 3 : 4) * nv;
+        }
+        base = t;
+    }
+    return 1;
+}
+
 /* Stage_base_code from START on in_mem (TOP 0), its GS packet at out (room quadwords); the quadwords written, 0 if
    it cannot be done here. *clipp: the clip flags, in and out. */
 static u32 base_code(u32 *out, u32 room, u32 *clipp)
@@ -799,7 +856,7 @@ static u32 base_code(u32 *out, u32 room, u32 *clipp)
                 u32 nv;
                 if (t >= IN_QW)
                     return 0;
-                nv = QWU(t)[0] & 0x7fffu;
+                nv = ((const dw2_run *)QWU(t))->count;            /* (a run: dw2_native.h) */
                 if (!nv)
                     return 0;
                 t += 1 + 3 * nv;
@@ -843,7 +900,7 @@ static u32 base_code(u32 *out, u32 room, u32 *clipp)
             if (vi7 + 1 > 0x106 + room)
                 return 0;
             STQ(vi7, f20); vi7 = (vi7 + 1) & 0xffff;
-            vi10 &= 0x7fff;
+            /* (vi10: the run's count, no end bit to mask off) */
             vi3 = (vi6 + 1) & 0xffff;
             vi4 = (vi3 + vi10) & 0xffff;
             f17 = LDQ(vi3); vi3 = (vi3 + 1) & 0xffff;
@@ -951,7 +1008,7 @@ static u32 *bcopy_mem;
    it with qw 104-107, set_stage_draw_env's SCRNCLIP2, and kicks it from VU qw 64) and the triangle itself given the
    ADC bit. The clipper works in VU memory below TOP (its polygons at 0x10 and 0x28, its packet at 0x40, a stack at
    0x5c-0x63 saving registers around it): here a memory of its own (`sm_mem`), with the draw environment's
-   SCRNCLIP2 at qw 104-107 and Stage_initialize's GIF tag template at qw 67 (the polygon's tag: only its count is
+   SCRNCLIP2 at qw 104-107 and Stage_initialize's vertices' run at qw 67 (the polygon's run: only its count is
    written per polygon). Everything else it reads there it has written itself in the same triangle (the grown
    triangle and its closing vertex, each plane's polygon and closing vertex, the stack, the packet's A+D tag), so what
    the vector unit's memory held before does not reach its output. */
@@ -966,6 +1023,7 @@ static u32 kick_used;
 static const u32 *kick_at[KICKS];
 static u32 kick_len[KICKS], nkicks;
 static unsigned char kick_runs[KICKS];               /* 1: the kick is runs (dw2_run), drawn by their names */
+static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size);
 
 /* the clipper's memory before its first triangle of a batch: the draw environment's projection at qw 104-107 and
    Stage_initialize's GIF tag at qw 67 */
@@ -1025,24 +1083,17 @@ static const v4 vf0 = { 0.0f, 0.0f, 0.0f, 1.0f };
 #define BI(R) B(((v4){ (R)->I, 0, 0, 0 }), 0)
 #define BQ(R) B(((v4){ (R)->q, 0, 0, 0 }), 0)
 
-/* a packet in VU memory from qw a, as XGKICK reads it (tags up to EOP), onto the clipper's list; 0 if full */
-static int sm_kick(u32 a)
+/* the clipper's output in its memory from qw a, its runs (dw2_run) of n quadwords (the program knows how many it
+   wrote, where the PS2's XGKICK read tags up to EOP), onto the clipper's list; 0 if full */
+static int sm_kick(u32 a, u32 n)
 {
-    u32 n = 0, guard = 0, k;
-    for (;;) {
-        const u32 *tag = sm_mem + ((a + n) & 127) * 4;
-        u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28;
-        if (!nreg) nreg = 16;
-        n += 1 + (flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop);
-        if (eop || ++guard > 64 || n > 120)
-            break;
-    }
+    u32 k;
     if (n > 120 || kick_used + n > KICK_QW || nkicks >= KICKS)
         return 0;
     for (k = 0; k < n; k++)
         __builtin_memcpy(kick_mem + (kick_used + k) * 4, sm_mem + ((a + k) & 127) * 4, 16);
     kick_at[nkicks] = kick_mem + kick_used * 4;
-    kick_runs[nkicks] = 0;
+    kick_runs[nkicks] = 1;
     kick_len[nkicks++] = n;
     kick_used += n;
     return 1;
@@ -1135,7 +1186,7 @@ static int plane(vregs *R, u32 cur, u32 next, u32 rot, u32 src, u32 dst, u32 cou
 static int scissor(vregs *R, const u32 *in, u32 *outq)
 {
     v4 *f = R->f;
-    u32 *vi = R->vi;
+    u32 *vi = R->vi, nv;
 #define INQ(a) (*(const v4u *)(in + (a) * 4))
 #define OUTQ(a) (*(const v4u *)(outq + ((a) - 0x106) * 4))
     R->acc = vadd(f[22], f[23]); R->I = 1.0f;                                        /* PUSHTRIANGLE */
@@ -1171,11 +1222,11 @@ static int scissor(vregs *R, const u32 *in, u32 *outq)
         vi[4] = vi[3];
         f[26] = INQ(vi[4] + 1);
         vi[2] = 0x40;
-        vi[11] = 0x8000;
+        vi[11] = 0;                            /* (an empty run of pairs: the PS2 kicked the tag with no loop, ended) */
         SMQ(64) = f[26];
         sm_mem[64 * 4] = vi[11];
         f[17] = SMQ(104); f[18] = SMQ(105); f[19] = SMQ(106);
-        if (!sm_kick(0x40))
+        if (!sm_kick(0x40, 1))
             return 0;
         f[20] = SMQ(107);
         vi[3] = vi[8];
@@ -1183,8 +1234,8 @@ static int scissor(vregs *R, const u32 *in, u32 *outq)
         vi[7] = vi[2] + 5;
         f[27] = INQ(vi[4] + 2);
         R->acc = vmul(f[17], B(f[21], 0)); f[28] = INQ(vi[4] + 3);
-        R->acc = vmadd(R->acc, f[18], B(f[21], 1)); vi[11] = (vi[10] + 0x7fff) & 0xffff;
-        R->acc = vmadd(R->acc, f[19], B(f[21], 2)); vi[11] = (vi[11] + 1) & 0xffff;
+        R->acc = vmadd(R->acc, f[18], B(f[21], 1)); vi[11] = vi[10];   /* (the vertices' run's count: no end bit) */
+        R->acc = vmadd(R->acc, f[19], B(f[21], 2)); nv = vi[10];
         f[25] = vmadd(R->acc, f[20], B(f[21], 3)); sm_mem[(vi[2] + 3) * 4] = vi[11];
         vi[11] = 2;
         sm_mem[vi[2] * 4] = vi[11];
@@ -1213,7 +1264,7 @@ static int scissor(vregs *R, const u32 *in, u32 *outq)
             f[27] = SMQ(vi[3] + 1);
             SMQ(vi[7] - 2) = f[26];
         } while (vi[10]);
-        if (!sm_kick(0x40))
+        if (!sm_kick(0x40, 3 + 1 + 3 * nv))    /* (the pairs' run and its two, the vertices' run and its vertices) */
             return 0;
     }
     return 1;
@@ -1278,7 +1329,7 @@ static u32 second(u32 *out, u32 room, u32 *clipp)
                 u32 nv;
                 if (t >= IN_QW)
                     return 0;
-                nv = QWU(t)[0] & 0x7fffu;
+                nv = ((const dw2_run *)QWU(t))->count;            /* (a run: dw2_native.h) */
                 if (!nv)
                     return 0;
                 t += 1 + 4 * nv;
@@ -1446,7 +1497,7 @@ static int shape4(void)
             u32 nv;
             if (t >= IN_QW)
                 return 0;
-            nv = QWU(t)[0] & 0x7fffu;
+            nv = ((const dw2_run *)QWU(t))->count;            /* (a run: dw2_native.h) */
             if (!nv)
                 return 0;
             t += 1 + 4 * nv;
@@ -1764,13 +1815,13 @@ static void brief_mark(unsigned int imm)
         r = lay_segment(j->data, nw, &at);
         if (r == 2)
             break;
-        if (!r || nseg >= 64)
+        if (!r || nseg >= 64 || !file_runs(prog))
             goto bad;
         n = run_stage(prog, out_mem + used * 4, OUT_QW - used, &clip);
         if (!n || nkicks >= KICKS)
             goto bad;
         kick_at[nkicks] = out_mem + used * 4;
-        kick_runs[nkicks] = 0;
+        kick_runs[nkicks] = 1;
         kick_len[nkicks++] = n;
         used += n;
         nseg++;
@@ -1779,7 +1830,7 @@ static void brief_mark(unsigned int imm)
         goto bad;
     count();
     for (r = 0; r < (int)nkicks; r++)
-        dw2_draw_native(kick_at[r], kick_len[r], (__UINTPTR_TYPE__)j->data, j->qwc * 16);
+        runs_draw(kick_at[r], kick_len[r], (__UINTPTR_TYPE__)j->data, j->qwc);
     wr_clip(clip);
     return;
 bad:
@@ -1842,11 +1893,11 @@ void dw2_native_cells_mark(unsigned int imm)
     if (lay_out(j->batch, j->qwc * 4) && (n = run_stage(prog, out_mem, OUT_QW, &clip)) != 0 && nkicks < KICKS) {
         u32 k;
         kick_at[nkicks] = out_mem;
-        kick_runs[nkicks] = 0;
+        kick_runs[nkicks] = 1;
         kick_len[nkicks++] = n;
         count();
         for (k = 0; k < nkicks; k++)
-            dw2_draw_native(kick_at[k], kick_len[k], (__UINTPTR_TYPE__)j->batch, j->qwc * 16);
+            runs_draw(kick_at[k], kick_len[k], (__UINTPTR_TYPE__)j->batch, j->qwc);
         wr_clip(clip);
         return;
     }
@@ -1915,9 +1966,10 @@ static int vm_kick(u32 a)
    (S, T, Q; the colour, a byte a lane; x and y in sixteenths of a pixel, the depth and the fog four bits up, the ADC
    bit 15 of the fourth word: no triangle ends there). The draws are those the drawing chip's reading of the PS2's tags
    made (port/src/render.c had it read so until lane native-byname), draw for draw. */
-static u32 run_len(const u32 *h)
+static u32 run_len(const dw2_run *h)
 {
-    return 1 + (h[1] == DW2_RUN_PAIRS ? h[0] : h[1] == DW2_RUN_QUADS ? 9 * h[0] : 3 * h[0]);
+    return 1 + (h->kind == DW2_RUN_PAIRS ? h->count : h->kind == DW2_RUN_QUADS ? 9 * h->count :
+                h->kind >= DW2_RUN_COLOURED ? 2 * h->count : 3 * h->count);
 }
 
 /* a vertex as the program wrote it for the drawing chip: its S, T, Q (st), colour (c: a byte a lane) and position
@@ -1942,11 +1994,11 @@ static int vm_runs(u32 a)
 {
     u32 n = 0, guard = 0, k;
     for (;;) {
-        const u32 *h = arrow_vm + ((a + n) & 1023) * 4;
-        if (h[1] < DW2_RUN_PAIRS || h[1] > DW2_RUN_QUADS)
+        const dw2_run *h = (const dw2_run *)(arrow_vm + ((a + n) & 1023) * 4);
+        if (h->kind < DW2_RUN_PAIRS || h->kind > DW2_RUN_COLOURED_PRIM)
             return 0;
         n += run_len(h);
-        if (h[3] || ++guard > 64 || n > 1024)
+        if ((h->flags & DW2_RUN_LAST) || ++guard > 64 || n > 1024)
             break;
     }
     if (n > 1024 || kick_used + n > KICK_QW || nkicks >= KICKS)
@@ -1960,10 +2012,11 @@ static int vm_runs(u32 a)
     return 1;
 }
 
-/* n quadwords of runs (vm_runs) drawn, named (r_object) as what they are of */
+/* n quadwords of runs drawn, named (r_object) as what they are of: `name` and its `size` in quadwords */
 static r_vertex *run_vs;
-static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name)
+static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size)
 {
+    static const u32 stq1[4] = { 0, 0, 0x3f800000u, 0 };      /* (a coloured vertex: S, T 0 and Q 1, as a tag left them) */
     u32 at = 0;
     static u32 drawn;
     if (!run_vs)
@@ -1973,27 +2026,31 @@ static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name)
         snprintf(line, sizeof line, "%u outputs drawn by their runs", drawn);
         dw2_log("native stage: ", line);
     }
-    r_object(name, n);
+    r_object(name, size);
     while (at < n) {
-        const u32 *h = q + at * 4, *w = h + 4;
-        u32 count = h[0], j;
+        const dw2_run *h = (const dw2_run *)(q + at * 4);
+        const u32 *w = q + at * 4 + 4;
+        u32 count = h->count, j;
         r_material m;
         at += run_len(h);
-        if (h[1] == DW2_RUN_PAIRS) {
+        if (h->kind == DW2_RUN_PAIRS) {
             r_state_pairs((const unsigned long long *)w, count);
             continue;
         }
         __builtin_memset(&m, 0, sizeof m);
-        if (h[1] != DW2_RUN_VERTICES)
-            r_material_word(&m, 0, h[2]);
-        if (h[1] == DW2_RUN_QUADS) {           /* a colour, then four corners of S, T, Q and the position */
+        if (h->kind != DW2_RUN_VERTICES && h->kind != DW2_RUN_COLOURED)
+            r_material_word(&m, 0, h->prim);
+        if (h->kind == DW2_RUN_QUADS) {        /* a colour, then four corners of S, T, Q and the position */
             for (j = 0; j < count && j < 256; j++, w += 36) {
                 u32 c;
                 for (c = 0; c < 4; c++)
                     run_vertex(&run_vs[j * 4 + c], w + 4 + c * 8, w, w + 8 + c * 8);
             }
             j *= 4;
-        } else
+        } else if (h->kind >= DW2_RUN_COLOURED)    /* the colour and the position */
+            for (j = 0; j < count && j < 1024; j++, w += 8)
+                run_vertex(&run_vs[j], stq1, w, w + 4);
+        else
             for (j = 0; j < count && j < 1024; j++, w += 12)
                 run_vertex(&run_vs[j], w, w + 4, w + 8);
         if (m.set || j)
@@ -2133,7 +2190,7 @@ static int draw_arrow(const u32 *model, const u32 *list)
             break;
     }
     for (k = 0; k < nkicks; k++)
-        runs_draw(kick_at[k], kick_len[k], 0x41520000u);
+        runs_draw(kick_at[k], kick_len[k], 0x41520000u, kick_len[k]);
     /* the vf lanes DRAW_ARROW wrote, for the programs after it (ACC, Q and the integer registers: no program after
        it reads them before writing them) */
     for (k = 16; k <= 19; k++)
@@ -2280,7 +2337,7 @@ static int particle_run(int from_start, const u32 *batch)
     if (!vm_runs(vi[10]))
         return 0;
     for (k = 0; k < nkicks; k++)
-        runs_draw(kick_at[k], kick_len[k], 0x50410000u);
+        runs_draw(kick_at[k], kick_len[k], 0x50410000u, kick_len[k]);
     for (k = from_start ? 1 : 18; k < 32; k++)       /* (f1-17: what the MSCAL loaded) */
         st_set((int)k, f[k], 15);
     st_I = R->I;
@@ -2498,7 +2555,7 @@ static int eng_end(u32 pc)
     sh_end(pc);
     for (k = 0; k < nkicks; k++)
         if (kick_runs[k])
-            runs_draw(kick_at[k], kick_len[k], 0x454e0000u);
+            runs_draw(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k]);
         else
             dw2_draw_native(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k] * 16);
     sc_pc = pc;
