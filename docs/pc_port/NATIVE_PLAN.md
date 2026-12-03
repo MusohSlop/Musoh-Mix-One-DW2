@@ -61,6 +61,33 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
   in five releases, the 15 legacy ids as at main (jp 22 exact; us, eu, fr, de 21 exact and 1 failed claim, the
   same at b7c663dd).
 
+**native-libm handed back (2026-12-03, branch `native-libm`; brief lanes/native-libm.md): the game's float maths
+are the port's own, newlib's, bit for bit the same in the Linux and Windows programs.** `port/src/newlib_libm.c`
+holds newlib's single-precision functions (the text of the PS2's own matched units 260-285: sinf, tanf, atanf,
+acosf, asinf, fmodf, powf, sqrtf with their kernels and argument reduction; newlib's cosf), `mathfix.c` the names
+the objects use with its finite edges (NaN in as 0, results clamped to the float range); atan2f and logf dropped
+(unused). The list, every release, Linux and Windows: acosf asinf atanf fmodf powf sinf sqrtf tanf (no double
+function); cosf and sincosf owned too. No link-order change was needed. `tools/pc_port/libm_agree.sh`: the list
+check and the agreement test (the programs' own port objects, 4.2 million inputs per function and the edges,
+gcc -m32 and MinGW under Wine): identical for all 9 functions under the game's MXCSR and the C runtime's; against
+the earlier Linux results (the game's MXCSR) e.g. sinf 18 %, tanf 9 %, acosf 18 % of inputs differ, nearly all by
+1 ulp (Log). Tests after merging main
+b01a9873 (main's program built here equals the bc6c9a2b9 baselines on all three US runs):
+- The maths change little: in a same-layout comparison US Free Mode differs at ticks 8086-8235 only (tanf alone
+  makes it), the opening at no tick, the soak at 26386-26389, JP at no tick, EU/FR/DE from tick 7263; frames by
+  one-pixel edge moves (US Free 2 of 30, soak 7 of 30, JP 1, EU/FR/DE 5 of 30; largest 203 at an edge, identical to
+  the eye; PNGs in the session scratchpad `native-libm\png\`).
+- Against main's baselines the digest differs over long stretches that are pointer moves: the port's added code
+  moves the image's data 64 bytes and the digest hashes data pointers as image offsets (dumps: every differing word
+  -0x40). New baselines are needed at the merge.
+- Windows under Wine against Linux: Free Mode every tick and 30/30 frames; opening and soak frames identical
+  (but the blur's 2700/2800) and digests equal except windows where the Windows program hashes game numbers
+  0x600xxxxx (inside its image at 0x60000000) as code pointers. **For main**: that, and the opening's blur frames
+  2700/2800, which differ between two runs of one program.
+- Decided (agent): the PS2's matched newlib text copied into port/src (not the library units built for PC);
+  exactly the functions the objects use; finite edges for all; no link hunks; an #error guard against FMA,
+  fast-math and x87; the test over the programs' own objects (the brief's Log has the reasons).
+
 **Lane native-initwords, 2026-12-03 (first run, on its branch): section 1 item 1's game side, the census and the
 guards.**
 - **`tools/pc_port/packet_words.py`** (scan, report): every unit pc_link.link_items compiles in five releases
