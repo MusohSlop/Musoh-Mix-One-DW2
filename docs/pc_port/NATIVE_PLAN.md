@@ -182,6 +182,26 @@ Final tests after merging main e63700e8 (native-m64-data and native-m64-types me
 - standing5 check free against `~/dw2-baselines/native-bc6c9a2b9`: 5 passed (us 9,085 ticks, jp 9,031, eu 9,004,
   fr 9,018, de 9,129: digest same, 30 of 30 frames each, no float trap).
 
+**Main, 2026-12-03 (night): native-m64-port, native-libm and native-initwords' second run merged; the attract loop.**
+- Merged: native-m64-port (b7c663dd: the `-m64` switch; port/ is main's again), native-initwords' second run
+  (b602c3d6: the census without its two gaps, 68 more unread packet words guarded out; its A/B against b7c663dd every
+  tick equal in five releases), native-libm (8b534069).
+- **Decided (agent), under Daniel's standing approval of the recommended option: the game's float maths are
+  newlib's** (the PS2's own library, port/src/newlib_libm.c) in the Linux and Windows programs. They agree bit for
+  bit; against the glibc-built baselines the simulation moves where glibc rounded otherwise (US Free Mode ticks
+  8086-8235, EU/FR/DE from tick 7263; frames with edges one pixel apart: native-libm's Progress entry), so main
+  records new baselines at the merge. Reason: decision 3's own reason (a comparison with the PS2 stays valid) and one
+  set of results for both programs, instead of keeping glibc's rounding, which is the PC library's, not the game's.
+- **Decided (agent), same approval: the build guest has the 64-bit packages** `wine64`, `libsdl2-2.0-0:amd64` and
+  `mesa-vulkan-drivers:amd64` (Debian 13), for the 64-bit program's frames and the 64-bit Windows program under Wine.
+- **Step 9's exit line "a 30-minute attract loop ends with the heap where it started": PASS** at f98bbc80 (US, real
+  time under the lock, movies, `DW2_HEAPSPAN=1`, 1800 s): no crash or out-of-memory; the opening ran five times and
+  each time "returned with everything it allocated freed".
+- The globals native-m64-data found declared larger than defined (situation_data, m_modelArray, gHorseInfo,
+  main_gulClutData, maindata, icon_sys, dir_to_block, Fog_inf, g_gsDBuff): a read of every use found no access past
+  the defined end in code the PC compiles (the bounds: situation_data's queue `count < 32`, HORSE_MAX 48, the CLUT
+  writer's 19456 bytes, `direction % 8`, ...); the larger views are harmless. Nothing to change.
+
 **Main, 2026-12-03 (evening): the 64-bit game lanes' second runs merged, a final-audit tool, lane native-initwords.**
 - Merged native-m64-data (0b1a0149; the lane is done) and native-m64-types' second run (f7abc34d). Exit test of the
   merged tree, guest, against bc6c9a2b's build beside it (both `DW2_DIGESTREL=1`, side by side, loaded guest): Free
