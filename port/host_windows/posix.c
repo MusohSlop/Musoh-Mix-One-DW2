@@ -249,9 +249,17 @@ void *px_mmap(void *addr, u32 len, int prot, int flags, int fd, long off)
        whose pointers the tick digest hashes as their PS2 addresses) must not lie where a number of the game could
        be taken for a pointer into them. Bottom-up they lay at 0x0a.. (a unit's 0x0a5c0000 was), Wine's
        MEM_TOP_DOWN gives 0x3ddd0000 and below (small positive floats), and above 0xc0000000 Wine has nothing to
-       give. (A 32-bit Windows without the upper 2 GB gives what it has.) */
+       give. (A 32-bit Windows without the upper 2 GB gives what it has.) That placement is for digest runs only
+       (DW2_DIGEST), as heap.c's dw2_big_alloc does on Linux: in a player's run Windows chooses the address, which
+       its address randomisation moves from run to run (the native plan's final audit: no mapping at a fixed
+       address). */
+    static int digest = -1;
+    if (digest < 0)
+        digest = getenv("DW2_DIGEST") != 0;
     p = addr ? VirtualAlloc(addr, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot)) : 0;
-    if (!p) {
+    if (!p && !digest)
+        p = VirtualAlloc(0, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot));
+    if (!p && digest) {
         static haddr below = 0xb0000000u;
         static CRITICAL_SECTION lock;
         static volatile LONG init;

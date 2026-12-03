@@ -76,7 +76,8 @@ def propose_address(s):
         return 'already the PC branch', 'done'
     if cat == 'spr-frame':
         if f.startswith('artifacts/') and s['func'] == 'check_hit_part':
-            return 'nothing: port/src/frame_parity.c defines check_hit_part again (pc_link weakens this copy)', 'done'
+            return ('nothing: its PC copy reads `dw2_frame_parity` (pc_syntax.py PC_SDK_PATCH, the archive text '
+                    'unchanged)', 'done')
         if f.startswith('port/'):
             return ('read `dw2_frame_parity` (the variable that replaces the word), in the same change as the game '
                     'sites', 'now, with main (native_*.c)')
