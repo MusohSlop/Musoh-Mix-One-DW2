@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 #if DW2_PAL
@@ -160,7 +163,11 @@ void scenario_koroukan_allies(void)
                 if (count != target) {
                     /* situ_push_message(69, ...) spelled out so the point count shares one. */
                     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    int id = 69, kind = DW2_REL(group->data)->name;
+#else
                     int id = 69, kind = group->data->name;
+#endif
                     if (situation_data.count < 32) {
                         situation_data.id[situation_data.count] = id;
                         situation_data.kind[situation_data.count] = kind;

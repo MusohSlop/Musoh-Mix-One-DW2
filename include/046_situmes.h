@@ -49,7 +49,11 @@ typedef struct SituGroup {
     float heading;
     unsigned char pad1c[0x19], unit;
     unsigned char pad36[0x16];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(SituUnitData) data;
+#else
     SituUnitData *data;
+#endif
 } SituGroup;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -205,7 +209,11 @@ typedef struct SituGroupInfo {
     unsigned char hidden;           /* 0x39 */
     unsigned char army;             /* 0x3a */
     unsigned char pad3b[0x11];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(SituGroupData) data;            /* 0x4c */
+#else
     SituGroupData *data;            /* 0x4c */
+#endif
 } SituGroupInfo;
 
 /* Give a group a new order (inlined at every call site in the original). The parameter is
@@ -213,7 +221,11 @@ typedef struct SituGroupInfo {
    SImode constant and is materialised with lui 0xffff / ori, as in the original. */
 static __inline__ void situ_change_order(SituGroupInfo *group, unsigned int order)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL(group->data)->order = order;
+#else
     group->data->order = order;
+#endif
     group->alert = 0;
 }
 
@@ -312,7 +324,11 @@ extern struct {
     unsigned char stop;             /* 0x0d */
     unsigned char pade[2];
     unsigned char flag[44];         /* 0x10 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(struct SituDoorInfo) door;      /* 0x3c */
+#else
     struct SituDoorInfo *door;      /* 0x3c */
+#endif
 } __attribute__((aligned(8))) algo_buff;   /* 8-aligned: adjacent flag tests merge into ld */
 
 typedef struct SituPlayer {

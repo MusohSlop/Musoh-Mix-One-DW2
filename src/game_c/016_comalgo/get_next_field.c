@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -28,7 +31,11 @@ typedef struct {
     short timer2, total_kills;
     int score;
     u8 pad44[6], route_failed, level;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupDef) definition;
+#else
     GroupDef *definition;
+#endif
 } Group;
 
 extern Group group_info[2][GROUPS_PER_SIDE];
@@ -93,8 +100,16 @@ void get_next_field(Group *group)
 
     nb = 0;
     if (group->move == 4) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        point.x = DW2_REL(group->definition)->base >> 4;
+#else
         point.x = group->definition->base >> 4;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        point.z = DW2_REL(group->definition)->base & 15;
+#else
         point.z = group->definition->base & 15;
+#endif
         if ((WALL(point) & flags_of(group)) && group->fallback.packed)
             copy_point(&point, &group->fallback.point);
     } else if (group->locked) {
@@ -111,21 +126,53 @@ void get_next_field(Group *group)
         other = group->side ^ 1;
         point.x = group_info[other][group->target_index].from.point.x;
         point.z = group_info[other][group->target_index].from.point.z;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    } else if (DW2_REL(group->definition)->order == 3) {
+#else
     } else if (group->definition->order == 3) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        point.x = group_info[group->side][DW2_REL(group->definition)->target].from.point.x;
+#else
         point.x = group_info[group->side][group->definition->target].from.point.x;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        point.z = group_info[group->side][DW2_REL(group->definition)->target].from.point.z;
+#else
         point.z = group_info[group->side][group->definition->target].from.point.z;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        group->next_direction = group_info[group->side][DW2_REL(group->definition)->target].direction;
+#else
         group->next_direction = group_info[group->side][group->definition->target].direction;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (group_info[group->side][DW2_REL(group->definition)->target].field_flags != group->field_flags &&
+#else
         if (group_info[group->side][group->definition->target].field_flags != group->field_flags &&
+#endif
             group->fallback.packed)
             copy_point(&point, &group->fallback.point);
     } else if (group->wait == 0) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        point.x = DW2_REL(group->definition)->destination >> 4;
+#else
         point.x = group->definition->destination >> 4;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        point.z = DW2_REL(group->definition)->destination & 15;
+#else
         point.z = group->definition->destination & 15;
+#endif
         if ((WALL(point) & flags_of(group)) && group->fallback.packed)
             copy_point(&point, &group->fallback.point);
     } else {
         other = group->side ^ 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        target = &group_info[other][DW2_REL(group->definition)->target];
+#else
         target = &group_info[other][group->definition->target];
+#endif
         point.x = fptosi(target->position[0]) / CELL_SIZE;
         point.z = fptosi(target->position[1]) / CELL_SIZE;
     again2: /* FAKEMATCH: the original has a block boundary here at gcse time, so its flags load starts a block

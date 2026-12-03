@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 #if DW2_PAL
@@ -30,7 +33,11 @@ void scenario_kanto_allies(void)
                 group = other - 2;
                 for (i = 0; i < 255; i++, group++) {
                     if (other->army == group->army)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->hold = 0;
+#else
                         group->data->hold = 0;
+#endif
                 }
             }
         }
@@ -46,7 +53,11 @@ void scenario_kanto_allies(void)
             group = other;
             for (i = 0; i < 255; i++, group++) {
                 if (other->army == group->army)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(group->data)->hold = 0;
+#else
                     group->data->hold = 0;
+#endif
             }
         }
     }
@@ -99,9 +110,21 @@ void scenario_kanto_allies(void)
             situ_push_message(94, 0, 0, group_info[1][0].x, other->z);
             other = &group_info[0][0];
             for (i = 0; i < 255; i++, other++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (!other->hidden && DW2_REL(other->data)->rank != 2 && DW2_REL(other->data)->rank != 3) {
+#else
                 if (!other->hidden && other->data->rank != 2 && other->data->rank != 3) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(other->data)->kind = 1;
+#else
                     other->data->kind = 1;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(other->data)->guard = 0;
+#else
                     other->data->guard = 0;
+#endif
                 }
             }
         }
@@ -113,7 +136,11 @@ void scenario_kanto_allies(void)
         if (!check_dead_for_leader(group) && !check_dead_for_leader(target)
             && !check_dead_for_leader(other + 18)) {
             for (i = 0; i < 255; i++, other++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (!other->hidden && DW2_REL(other->data)->parent == 18) {
+#else
                 if (!other->hidden && other->data->parent == 18) {
+#endif
                     float x = other->x;
                     float z = other->z;
 
@@ -141,7 +168,11 @@ void scenario_kanto_allies(void)
         member = other - 12;
         army = other->army;
         for (i = 0; i < 255; i++, member++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (!member->hidden && member->army == army && DW2_REL(member->data)->cell)
+#else
             if (!member->hidden && member->army == army && member->data->cell)
+#endif
                 member->mode = 4;
         }
     }

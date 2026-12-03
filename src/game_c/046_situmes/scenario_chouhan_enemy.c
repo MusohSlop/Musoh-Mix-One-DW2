@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 #if DW2_PAL
@@ -66,10 +69,18 @@ void scenario_chouhan_enemy(void)
             if (count >= 2) {
                 algo_buff.flag[4] = 1;
                 group = &group_info[0][0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (DW2_REL(group->data)->appear == 2) {
+#else
                 if (group->data->appear == 2) {
+#endif
                     situ_push_message(126, maindata.map, 0, 0, 0);
                 } else {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    situ_push_message(126, DW2_REL(group->data)->name, 0, 0, 0);
+#else
                     situ_push_message(126, group->data->name, 0, 0, 0);
+#endif
                     situ_push_message(127, maindata.map, 0, 0, 0);
                 }
             }
@@ -96,16 +107,36 @@ void scenario_chouhan_enemy(void)
             situ_push_message(129, 0, 0, 0, 0);
             group = &group_info[1][0];
             for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (!group->hidden && DW2_REL(group->data)->kind != 5) {
+#else
                 if (!group->hidden && group->data->kind != 5) {
+#endif
                     if (i == 3) {
                         situ_change_order(group, -59);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->kind = 7;
+#else
                         group->data->kind = 7;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        if (DW2_REL(group->data)->state == 6)
+#else
                         if (group->data->state == 6)
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                            DW2_REL(group->data)->state = 5;
+#else
                             group->data->state = 5;
+#endif
                     } else {
                         situ_change_order(group, -4);
                     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(group->data)->appear = 3;
+#else
                     group->data->appear = 3;
+#endif
                 }
             }
             situ_push_message(130, 0, 0, 0, 0);
@@ -123,7 +154,11 @@ void scenario_chouhan_enemy(void)
             maindata.escape = 1;
             situ_push_message(271, 0, 0, 62500.0f, 27500.0f);
             situ_push_message(238, group->army, 850, 0, 0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            DW2_REL(group->data)->kind = 7;
+#else
             group->data->kind = 7;
+#endif
             algo_buff.flag[7] = 1;
         }
     }

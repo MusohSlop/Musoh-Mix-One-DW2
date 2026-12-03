@@ -1,4 +1,7 @@
 /* US-only (SLUS_200.79 0x21eb68): the Japanese build has no load_comalgo (resume a suspended battle from gstatus2). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 
 #if DW2_REGION >= DW2_REGION_US
@@ -10,8 +13,16 @@ typedef struct Def {
     u8 character, state, pad12[2];
     u8 unit_count, leader, category, saved, type, appearance, pad20, target, pad22[10];
 } Def;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group {float x,z,oldx,oldz,targetx,targetz,angle;u8 direction,pad29,from[2],near[2],dest[2],oldDest[2],unit_count,pad39;short timer,hp,current,max;u8 side,move,wait,killer,index,slot,flags,field,target,inactive,army,kills;short timer2,totalKills;int score;short a44,a46,a48;u8 a4a,level;DW2_REL32(Def) def;} Group;
+#else
 typedef struct Group {float x,z,oldx,oldz,targetx,targetz,angle;u8 direction,pad29,from[2],near[2],dest[2],oldDest[2],unit_count,pad39;short timer,hp,current,max;u8 side,move,wait,killer,index,slot,flags,field,target,inactive,army,kills;short timer2,totalKills;int score;short a44,a46,a48;u8 a4a,level;Def*def;} Group;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Algo {u8 pad[60];DW2_REL32(void) scenario;int bgm;u8 rest[12];} __attribute__((aligned(8))) Algo;
+#else
 typedef struct Algo {u8 pad[60];void *scenario;int bgm;u8 rest[12];} __attribute__((aligned(8))) Algo;
+#endif
 typedef struct DefTable {Def d[2][255];} __attribute__((aligned(8))) DefTable;
 typedef struct GroupTable {Group g[2][255];} __attribute__((aligned(8))) GroupTable;
 typedef struct Wall {u8 d[33][33];} Wall;
@@ -73,13 +84,21 @@ void load_comalgo(void)
     maindata.unit = &unit_group[144];
 #endif
     algo_buff = save->algo;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL_SET(algo_buff.scenario, scenario_data[maindata.stage]);
+#else
     algo_buff.scenario = scenario_data[maindata.stage];
+#endif
     group_def_data = save->defs;
     group_info = save->groups;
     g = group_info.g[0];
     for (side = 0; side < 2; side++) {
         for (i = 0; i < 255; i++, g++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            g->slot = 145; DW2_REL_SET(g->def, &group_def_data.d[side][i]);
+#else
             g->slot = 145; g->def = &group_def_data.d[side][i];
+#endif
             if (!g->inactive && g->hp <= 0) {g->unit_count = 0; g->max = 0; g->current = 0; g->hp = 0; dead_check(g, 0);}
         }
     }
@@ -110,11 +129,19 @@ void load_comalgo(void)
         }
     }
     g = &group_info.g[0][maindata.player];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL(g->def)->state = 254;
+#else
     g->def->state = 254;
+#endif
     calc_mutual_dist(1);
     g = group_info.g[0];
     for (side = 0; side < 2; side++) for (i = 0; i < 255; i++, g++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (!g->inactive) {int t = DW2_REL(g->def)->type; if (!((t == 2 || t == 5 || t == 7 || t == 4 || t == 8) && g->wait && g->move != 4)) get_next_field(g);}
+#else
         if (!g->inactive) {int t = g->def->type; if (!((t == 2 || t == 5 || t == 7 || t == 4 || t == 8) && g->wait && g->move != 4)) get_next_field(g);}
+#endif
     }
     g = group_info.g[0];
     for (side = 0; side < 2; side++) {

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 
 /* situ_push_message with the point count passed in, so the group loop keeps its own 1. */
@@ -53,12 +56,24 @@ void army_leader_dead_check_and_mes(void)
             }
             for (j = 0; j < 255; j++, group++) {
                 one = 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if ((DW2_REL(group->data)->state == 3 || DW2_REL(group->data)->state == 4) && group->army == i
+#else
                 if ((group->data->state == 3 || group->data->state == 4) && group->army == i
+#endif
                     && j != army->leader && !check_dead_for_leader(group)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    PushMessage(id, DW2_REL(group->data)->name, 0, one, group->x, group->z);
+#else
                     PushMessage(id, group->data->name, 0, one, group->x, group->z);
+#endif
                 }
             }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            situ_push_message(leader_id, DW2_REL(leader->data)->name, 0, leader->x, leader->z);
+#else
             situ_push_message(leader_id, leader->data->name, 0, leader->x, leader->z);
+#endif
         }
     }
 }

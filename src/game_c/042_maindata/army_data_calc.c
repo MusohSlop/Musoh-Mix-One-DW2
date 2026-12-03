@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "042_maindata.h"
 #include "region.h"
 #if DW2_PAL /* 50 Hz frame counts */
@@ -76,13 +79,25 @@ void army_data_calc(void)
     for(k=0;k<12;k++)if((eng>>k)&1)if(maindata.army[side^1][k].morale>=max)max=maindata.army[side^1][k].morale;
     if(max/100-(short)mor/100>=3&&g->type==2){
      if(a->w26c==0&&check_dead_for_leader(g)==0){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+      if(side==0)set_situation_data((DW2_REL(g->data)->side^1)==0?27:26,DW2_REL(g->data)->name,0,g->x,g->z);
+#else
       if(side==0)set_situation_data((g->data->side^1)==0?27:26,g->data->name,0,g->x,g->z);
+#endif
       a->kind=1;
       if(g->level<3){
        a->kind=0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+       if(side==0)set_situation_data(rand()%3+31,DW2_REL(g->data)->name,0,g->x,g->z);
+#else
        if(side==0)set_situation_data(rand()%3+31,g->data->name,0,g->x,g->z);
+#endif
       }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+      else if((rand()&3)==0&&side==0)set_situation_data(rand()%3+28,DW2_REL(g->data)->name,0,g->x,g->z);
+#else
       else if((rand()&3)==0&&side==0)set_situation_data(rand()%3+28,g->data->name,0,g->x,g->z);
+#endif
      }
      a->w26c=(a->w26c+1)%ARMY_CALC_2MIN;
     }

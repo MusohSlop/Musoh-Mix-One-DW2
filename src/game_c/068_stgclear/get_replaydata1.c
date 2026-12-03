@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 #if DW2_REGION == DW2_REGION_FR
 #define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
@@ -18,7 +21,11 @@ struct Clear0{char prefix[0x7ab0 + CL0_GROW];float matrices[54][16];Vec rotation
 struct Replay{u16 health[200];u8 point[200];int group,unknown,death,leave;char tail[40];};
 struct MainData{struct Replay records[2][12];};
 struct GroupState{char prefix[4];u8 direction;char gap[11];u8 special;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Group{char prefix[52];u8 flag;char gap[23];DW2_REL32(struct GroupState) state;};
+#else
 struct Group{char prefix[52];u8 flag;char gap[23];struct GroupState*state;};
+#endif
 extern struct Clear0*cl0buf;extern struct MainData maindata;extern struct Group group_info[2][255];extern int bf_team[2];extern float bf_obj_dir[];
 extern int g_get_smallmap_dir(float,float);extern float g_get_smallmap_height(int,float,float);extern void g_set_objMatrix(float*,float*,float*,float*,float),set_leader_index(int,int),g_IntMinMaxClip(int*,int,int);
 void get_replaydata1(int frame,int update){int j;int i;int k;int total;int count;int index;struct Replay* r;struct Group* g;
@@ -33,9 +40,17 @@ void get_replaydata1(int frame,int update){int j;int i;int k;int total;int count
  g=&group_info[i][r->group];
  cl0buf->position[index][0]=(float)(((total&0xf0)>>4)*50)-400.0f+25.0f;
  cl0buf->position[index][2]=(float)((total&15)*50)-400.0f+25.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(frame==0)cl0buf->direction[i][j]=DW2_REL(g->state)->direction;
+#else
  if(frame==0)cl0buf->direction[i][j]=g->state->direction;
+#endif
  for(k=frame;k<=cl0buf->time;k++)if(r->point[k]!=total){total=g_get_smallmap_dir((float)((r->point[k]>>4)-((total>>4)&15))*50.0f,(float)((r->point[k]&15)-(total&15))*50.0f);if(total>=0)cl0buf->direction[i][j]=total;break;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(!DW2_REL(g->state)->special){cl0buf->models[index]=4;cl0buf->scale[index]=1.0f;}
+#else
  if(!g->state->special){cl0buf->models[index]=4;cl0buf->scale[index]=1.0f;}
+#endif
  else{cl0buf->models[index]=bf_team[i];if(!g->flag)cl0buf->scale[index]=1.0f;else cl0buf->scale[index]=0.7f;}
  {float x=cl0buf->position[index][0],z=cl0buf->position[index][2];cl0buf->position[index][1]=g_get_smallmap_height(cl0buf->models[index],x,z);}
  cl0buf->rotation[index][0]=0;cl0buf->rotation[index][1]=bf_obj_dir[cl0buf->direction[i][j]];cl0buf->rotation[index][2]=0;cl0buf->rotation[index][3]=1.0f;

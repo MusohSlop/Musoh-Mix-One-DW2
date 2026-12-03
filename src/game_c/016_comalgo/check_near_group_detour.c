@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 typedef unsigned char u8;
 
 enum { GROUPS_PER_SIDE = 255, NO_TARGET = 255, NO_UNIT_SLOT = 145 };
@@ -18,7 +21,11 @@ typedef struct {
     u8 pad24[0x30 - 0x24];
     u8 side, move, wait, killer, index, unit_slot, field_flags;
     u8 pad37[0x4c - 0x37];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupDef) definition;
+#else
     GroupDef *definition;
+#endif
 } Group;
 
 typedef struct {
@@ -61,7 +68,11 @@ extern int check_influence(Group *, EnemySnapshot *, int);
 static __inline__ int can_target_on_field(Group *group, u8 flags, int mode)
 {
  int allow = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if ((unsigned int)(DW2_REL(group->definition)->style - 2) < 2) {
+#else
  if ((unsigned int)(group->definition->style - 2) < 2) {
+#endif
   allow = 1;
  } else if (mode) {
   if (flags) {
@@ -84,7 +95,11 @@ static __inline__ int can_target_on_field(Group *group, u8 flags, int mode)
 static __inline__ int can_target_on_field_scan(Group *group, u8 flags, int mode)
 {
  int allow = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if ((unsigned int)(DW2_REL(group->definition)->style - 2) < 2) {
+#else
  if ((unsigned int)(group->definition->style - 2) < 2) {
+#endif
   allow = 1;
  } else if (mode) {
   if (flags) {
@@ -113,9 +128,21 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
     float nearest, distance;
     float dx, dz;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (DW2_REL(group->definition)->order != 2 && DW2_REL(group->definition)->order != 5 &&
+#else
     if (group->definition->order != 2 && group->definition->order != 5 &&
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        DW2_REL(group->definition)->order != 7 && DW2_REL(group->definition)->order != 4 &&
+#else
         group->definition->order != 7 && group->definition->order != 4 &&
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        DW2_REL(group->definition)->order != 8)
+#else
         group->definition->order != 8)
+#endif
         primary = 0;
     secondary = 1;
     *alternate = NO_TARGET;
@@ -124,7 +151,11 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
     if (!(field_wall_data[group->destination.x * 2 + 1][group->destination.z * 2 + 1] & 4) &&
         check_around_field(group, side, mode)) {
         nearest = limit;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (group->side == 1 && DW2_REL(group->definition)->category < 5) {
+#else
         if (group->side == 1 && group->definition->category < 5) {
+#endif
             enemy = &enemy_for_check[maindata.player_group];
             if (can_target_on_field(group, enemy->field_flags, mode)) {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

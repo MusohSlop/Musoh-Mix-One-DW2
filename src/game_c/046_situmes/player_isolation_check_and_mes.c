@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 
@@ -29,7 +32,11 @@ void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
         if (choice == 2) {
             if (group->index != 0) {
                 timer = player->mes_timer;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                kind = DW2_REL(group_info[group->side][0].data)->name;
+#else
                 kind = group_info[group->side][0].data->name;
+#endif
                 situ_push_message(46, kind, timer, 0, 0);
             } else {
                 army = get_rand_army(0, group->army);
@@ -37,7 +44,11 @@ void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
                     SituGroupInfo *speaker = &group_info[0][situ_army(0, army)->leader];
 
                     timer = player->mes_timer;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    kind = DW2_REL(speaker->data)->name;
+#else
                     kind = speaker->data->name;
+#endif
                     situ_push_message(47, kind, timer, 0, 0);
                 }
             }

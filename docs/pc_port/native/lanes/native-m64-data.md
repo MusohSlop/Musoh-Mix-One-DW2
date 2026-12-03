@@ -119,3 +119,22 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
     default canonical words count a data pointer from __executable_start, so code that grows (488 bytes here) moves
     every pointer into the data (group_info's Def pointers) and the default digest differs from the battle's start
     on, tick for tick (seen: ticks 5039-12301), with the same frames.
+  - Group / group_info and algo_buff (the suspend block's records): on x86-64 their pointer words stay 4 bytes,
+    so the army table keeps 0x50 bytes a group and algo_buff 0x50, as saved (the group's Def at 0x4c, algo_buff's
+    scenario row at 0x3c). `DW2_REL32(T) name;` declares such a member: `T *` on the 32-bit PC (its objects stay
+    the same), on x86-64 a packed 4-byte structure holding the target's offset from the game's static data
+    (group_info's address; the targets are group_def_data and scenario_data). `DW2_REL(x->name)` reads it,
+    `DW2_REL_SET` writes it, `DW2_REL_AT(T, addr)` reads one by address (slot_A49, slot_A56: `*(u8 **)(p + 76)`).
+    tools/pc_port/m64_rel32.py found the 90 declarations (-m32 debug information of every unit of the five
+    releases' links: structures of 0x50 bytes with a pointer at 0x4c or 0x3c, and the variables' own types),
+    rewrote them, compiled every unit for x86-64 and rewrote the 400 uses the compiler refused; 16 by hand (the
+    writes in init_comalgo, load_comalgo, set_army_data, slot_C128; three names the tool wrapped wrongly).
+  - Decided (agent): the group's Def and algo_buff's scenario keep a pointer on the 32-bit PC and an offset only on
+    x86-64 (unlike maindata 0x3e30): group_info is hashed by the tick digest, and a new value there would make
+    every tick differ from main's baselines; a save made by either build loads in the other because
+    load_comalgo and set_army_data set every Def and the scenario again after copying the block back.
+  - Decided (agent): an offset into the game's static data, not an index: the uses stay one expression each, and
+    the record layout and the PS2 text are untouched; the views that pad over the word need nothing.
+  - For main's -m64 digest: group_info's word at 0x4c of every group holds a small offset on x86-64 where the
+    32-bit build holds a pointer into the data; canonicalise it (as the Def's offset from group_def_data) to
+    compare a 32-bit and a 64-bit run.

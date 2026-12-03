@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 #include "region.h"
 #if DW2_PAL
@@ -33,7 +36,11 @@ static __inline__ int AddSituation(int id,int attribute,int value,float x,float 
 
 static __inline__ void AddPosition(int id,float x,float z){situation_data.positions[id][situation_data.position_count][0]=x;situation_data.positions[id][situation_data.position_count][1]=z;situation_data.position_count++;}
 typedef struct Data {char pad[5];unsigned char command;char gap[4];unsigned char attribute;} Data;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group {float x,z;char pad[16];union{unsigned long long flags;struct{char pad[6];unsigned char x,y;}cell;}u;char pad2[16];unsigned char p48,state,flag,army2,p52,command,p54,p55,p56,dead,army;char pad3[17];DW2_REL32(Data) data;} Group;
+#else
 typedef struct Group {float x,z;char pad[16];union{unsigned long long flags;struct{char pad[6];unsigned char x,y;}cell;}u;char pad2[16];unsigned char p48,state,flag,army2,p52,command,p54,p55,p56,dead,army;char pad3[17];Data*data;} Group;
+#endif
 extern Group group_info[2][255];
 #if DW2_REGION >= DW2_REGION_US
 /* US: the fire event also sets flag 27; the final message waits for flag 28 */
@@ -57,15 +64,31 @@ static __inline__ Army *GetArmy(int side,int index){int offset=index*sizeof(Army
 void scenario_iryou_go(void){
  Group*g,*other;int i,index,morale;
  if(!algo_buff.init){algo_buff.init=1;g=&group_info[0][0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  AddSituation(189,DW2_REL(g->data)->attribute,0,group_info[1][2].x,group_info[1][2].z);
+#else
   AddSituation(189,g->data->attribute,0,group_info[1][2].x,group_info[1][2].z);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  AddSituation(190,DW2_REL(g->data)->attribute,0,50000,45000);
+#else
   AddSituation(190,g->data->attribute,0,50000,45000);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  AddSituation(191,DW2_REL(g->data)->attribute,0,group_info[1][3].x,group_info[1][3].z);
+#else
   AddSituation(191,g->data->attribute,0,group_info[1][3].x,group_info[1][3].z);
+#endif
  }
  if(!algo_buff.death1){g=&group_info[1][3];if(!check_dead_for_leader(g)){if(check_dead_for_leader_down(&group_info[1][2])){AddSituation(192,0,0,0,0);AddSituation(240,g->army,300,0,0);algo_buff.death1=1;}}else algo_buff.death1=1;}
  if(!algo_buff.death2){g=&group_info[1][2];if(!check_dead_for_leader(g)){if(check_dead_for_leader_down(&group_info[1][9])){AddSituation(193,0,0,0,0);morale=get_higer_morale(1,GetArmy(1,g->army)->data)+200;AddSituation(238,g->army,morale,0,0);algo_buff.death2=1;}}else algo_buff.death2=1;}
  if(!algo_buff.death3){g=&group_info[1][2];if(!check_dead_for_leader(g)){if(check_dead_for_leader_down(&group_info[1][3])){AddSituation(194,0,0,0,0);AddSituation(240,g->army,300,0,0);algo_buff.death3=1;}}else algo_buff.death3=1;}
  if(!algo_buff.time_event){Group*target=&group_info[1][2];if(!check_dead_for_leader(target)&&!check_dead_for_leader(&group_info[0][5])){if(maindata.time>=FR(10800)){algo_buff.time_event=1;other=target+8;g=target;AddSituation(246,1,g->army,0,0);AddSituation(195,0,0,other->x,other->z);}}else algo_buff.time_event=1;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(!algo_buff.command_event){g=&group_info[0][2];if(!check_dead_for_leader(g)&&!check_dead_for_leader(&group_info[1][3])){if(check_dead_for_leader(&group_info[1][15])){algo_buff.command_event=1;AddSituation(196,0,0,g->x,g->z);DW2_REL(g->data)->command=52;g->flag=0;}}else algo_buff.command_event=1;}
+#else
  if(!algo_buff.command_event){g=&group_info[0][2];if(!check_dead_for_leader(g)&&!check_dead_for_leader(&group_info[1][3])){if(check_dead_for_leader(&group_info[1][15])){algo_buff.command_event=1;AddSituation(196,0,0,g->x,g->z);g->data->command=52;g->flag=0;}}else algo_buff.command_event=1;}
+#endif
  if(!algo_buff.fire){g=&group_info[0][2];if(!check_dead_for_leader(g)&&!check_dead_for_leader(&group_info[1][3])){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
   if(algo_buff.command_event&&(maindata.character==7?IRYOU_PLAYER->count>=50:g->command==145)&&(g->u.flags&0xffff000000000000ULL)==0x0403000000000000ULL){

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 #if DW2_PAL
@@ -40,8 +43,16 @@ void scenario_gojougen_shoku(void)
                 situ_push_message(222, 0, 0, 0, 0);
                 group = &group_info[0][0];
                 for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if (!group->hidden && group->army == target->army && DW2_REL(group->data)->kind == 2)
+#else
                     if (!group->hidden && group->army == target->army && group->data->kind == 2)
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->kind = 1;
+#else
                         group->data->kind = 1;
+#endif
                 }
             }
         } else {
@@ -57,8 +68,16 @@ void scenario_gojougen_shoku(void)
             algo_buff.flag[8] = 1;
             for (i = 0; i < 255; i++, group++) {
                 if (!group->hidden && group->army == target->army
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    && (DW2_REL(group->data)->kind == 2 || DW2_REL(group->data)->kind == 7))
+#else
                     && (group->data->kind == 2 || group->data->kind == 7))
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(group->data)->kind = 1;
+#else
                     group->data->kind = 1;
+#endif
             }
         }
     }
@@ -73,8 +92,16 @@ void scenario_gojougen_shoku(void)
                 situ_push_message(240, target->army, 100, 0, 0);
                 group = &group_info[1][0];
                 for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if (group->army == target->army && (DW2_REL(group->data)->kind == 2 || DW2_REL(group->data)->kind == 7))
+#else
                     if (group->army == target->army && (group->data->kind == 2 || group->data->kind == 7))
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->kind = 1;
+#else
                         group->data->kind = 1;
+#endif
                 }
                 situ_push_message(224, 0, 0, 0, 0);
             }
@@ -106,8 +133,16 @@ void scenario_gojougen_shoku(void)
                 target = group;
                 group = group_info[0];
                 for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if (!group->hidden && group->army == target->army && DW2_REL(group->data)->kind == 2)
+#else
                     if (!group->hidden && group->army == target->army && group->data->kind == 2)
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(group->data)->kind = 1;
+#else
                         group->data->kind = 1;
+#endif
                 }
             }
         } else {

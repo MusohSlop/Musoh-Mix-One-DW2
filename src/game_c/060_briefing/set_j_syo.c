@@ -1,4 +1,7 @@
 /* briefing.c: set_j_syo */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
 typedef struct {int handles[50],used[50];} FontSlots;
@@ -47,7 +50,11 @@ static __inline__ int set_font_col(FontSlots *slots,const char *text,const short
 
 typedef unsigned char u8;
 typedef struct GroupDef { u8 pad0[10]; u8 chara; } GroupDef;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct GroupInfo { u8 pad0[76]; DW2_REL32(GroupDef) def; } GroupInfo;
+#else
 typedef struct GroupInfo { u8 pad0[76]; GroupDef *def; } GroupInfo;
+#endif
 typedef struct General { u8 pad0[0x258]; int group; u8 pad25c[0x290 - 0x25c]; } General;
 typedef struct MainData { General general[2][12]; } MainData;
 typedef struct BriefingBuf {
@@ -73,7 +80,11 @@ void set_j_syo(int side)
     BRI_PUT_TYPE(2);
     buf = brbuf;
     group = (&maindata.general[0][0] + buf->leader[side] + side * 12)->group;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    name = chara_name[DW2_REL((&group_info[0][0] + group + side * 255)->def)->chara];
+#else
     name = chara_name[(&group_info[0][0] + group + side * 255)->def->chara];
+#endif
     set_font_col(&buf->font, name, bf_j_xy[6], 1);
     BRI_PUT_TYPE(0);
 }

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "042_maindata.h"
 
 static inline int leader_appearance(const Army *army, int side)
@@ -7,7 +10,11 @@ static inline int leader_appearance(const Army *army, int side)
     unsigned int group_address = (unsigned int)&group_info + group_offset;
     const GroupInfo *leader = (const GroupInfo *)(side_offset + group_address);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    return DW2_REL(leader->data)->appear;
+#else
     return leader->data->appear;
+#endif
 }
 
 int get_rand_army(int side, int army)

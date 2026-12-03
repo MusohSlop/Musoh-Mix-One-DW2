@@ -1,5 +1,12 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 struct Def179{unsigned char pad0[16],type,pad1[2],kind;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Unit179{unsigned char pad0[30],from[2],pad1[2],dest[2],pad2[12],team,moveMask,pad3[4],flags,pad4[21];DW2_REL32(struct Def179) definition;};
+#else
 struct Unit179{unsigned char pad0[30],from[2],pad1[2],dest[2],pad2[12],team,moveMask,pad3[4],flags,pad4[21];struct Def179*definition;};
+#endif
 struct Player179{unsigned char pad[8];signed char point[2];};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"
@@ -16,8 +23,16 @@ extern int check_wall_and_breakable(unsigned char*,void*,int,unsigned char,int);
 extern int abs(int);
 int check_can_move_base_supgene(struct Unit179*p,int group){
  int result=1,mask,i;unsigned char point[2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if((unsigned)(DW2_REL(p->definition)->type-1)<2){
+#else
  if((unsigned)(p->definition->type-1)<2){
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  mask=p->moveMask;if(DW2_REL(p->definition)->kind==3)mask=4;
+#else
   mask=p->moveMask;if(p->definition->kind==3)mask=4;
+#endif
   if(p->team==1){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
    int dx=abs(p->dest[0]-D181_PLAYER->point[0]);

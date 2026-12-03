@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 /* briefing.c: set_sh_moji (0x2a4bd8): win/loss conditions text, then the two general labels.
  * From legacy slot_D403 (prefix 1612 B exact); wave6/big2: volatile gScreenX/gScreenY/gResV_div
  * (route B, as set_jr_moji) and group address formed as (char *)group_info + (j*80 + i*20400). */
@@ -65,7 +68,11 @@ static const char sonkenJr_str385[] __attribute__((section(".sdata.sonkenJr"))) 
 static const char sonkenPp_str385[] __attribute__((section(".sdata.sonkenPp"))) = "\x91\xb7\x8c\x98";
 #endif
 struct Main385{char pad[16016];unsigned char leader,stage,pad2[6];int mode;};extern struct Main385 maindata;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Def385{char pad[10];unsigned char character;};struct Group385{char pad[76];DW2_REL32(struct Def385) definition;};extern struct Group385 group_info[2][255];
+#else
 struct Def385{char pad[10];unsigned char character;};struct Group385{char pad[76];struct Def385*definition;};extern struct Group385 group_info[2][255];
+#endif
 extern const char *bf_shohai[16][5],*chara_name[];extern short bf_shohai_xy[][2];extern int GsWSMATRIX[16];extern volatile int gScreenX,gScreenY,gResV_div;
 extern void sceVu0RotTransPers(int*,int*,float*,int),g_kWindowCol(int,int),KWindowPutType(int),KPutsPlconClear(int),g_strcpy2(char*,const char*),g_strncpy2(char*,const char*,int);
 extern int KPutsStrLen(const char*),g_strncmp2(const char*,const char*,int);
@@ -114,7 +121,11 @@ void set_sh_moji(void){int xy[4],variant,i,mode;
  if((brbuf->type==1?mode+1:mode)==2){for(i=0;i<2;i++){if(brbuf->labels[i]>=0){
   clear_font(&brbuf->font,brbuf->ids[i]);if(i==0)g_kWindowCol(15,5);else g_kWindowCol(15,4);
   project385(xy,brbuf->position[brbuf->labels[i]]);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  brbuf->ids[i]=put_font(&brbuf->font,chara_name[DW2_REL(get_group385(i,brbuf->groups[brbuf->labels[i]])->definition)->character],
+#else
   brbuf->ids[i]=put_font(&brbuf->font,chara_name[get_group385(i,brbuf->groups[brbuf->labels[i]])->definition->character],
+#endif
 #if DW2_REGION >= DW2_REGION_US
   xy[0]-90,xy[1]-30,180,20,1);
 #else

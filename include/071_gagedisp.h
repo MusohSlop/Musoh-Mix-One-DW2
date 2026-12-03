@@ -174,7 +174,11 @@ typedef struct GdGroupName {
 
 typedef struct GdGroupEntry {
     char pad0[0x4c];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GdGroupName) info;          /* 0x4c */
+#else
     GdGroupName *info;          /* 0x4c */
+#endif
 } GdGroupEntry;
 
 typedef struct GdGroupInfo {
