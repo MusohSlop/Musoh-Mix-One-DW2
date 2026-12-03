@@ -50,7 +50,9 @@ static __inline__ void make_moji(u64 *packet,int font,int x,int y,const char *te
     length=g_strlen2(text);
     for(i=0;i<count;i++) {
         if(i<length)ch=*text++;else ch=32;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
         BRI_MOJI(ch,packet,font,x,y);
         packet[5]=860;
         packet[4]=(packet[4]&0xfff8001fffffffffULL)|((gulClutData[(int)palette][0]>>6)<<37);

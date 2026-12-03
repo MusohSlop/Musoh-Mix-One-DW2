@@ -3,10 +3,9 @@
    dw2.exe (launcher.c) calls dw2host_run with its own image base. From there:
 
    1. The launcher's image, which only held the PS2 address range free, is unmapped. Main RAM becomes one
-      32 MB page-file section mapped at 0x00100000 (executable: the program lives in it, as on the PS2) and at
-      the uncached mirrors 0x20100000 and 0x30100000, so a write through any alias is seen through the others.
-      The EE register window (0x10000000), VU memory (0x11000000) and the scratchpad (0x70000000) are plain
-      memory, as in the Linux build (port/src/ps2mem.c).
+      32 MB page-file section mapped at 0x00100000 (executable: the program lives in it, as on the PS2). Neither
+      the uncached mirrors, the scratchpad nor a hardware register page is mapped (native plan Step 9.1-9.3), as
+      in the Linux build (port/src/ps2mem.c).
    2. dw2.elf, the game image that tools/pc_port/pc_link.py links for this host, is read from beside dw2.exe and
       its segments are copied to their addresses, which lie inside the RAM window.
    3. Its imports (the Linux C library names the image calls) are bound to linux_abi.c, which gives each the
@@ -21,6 +20,7 @@
 #include <stdarg.h>
 
 u32 img_lo = 0xffffffffu, img_hi, img_text_lo = 0xffffffffu, img_text_hi;
+u32 img_bias;                       /* where a relocatable image (ET_DYN) lies, less its link addresses */
 char host_dir[MAX_PATH];
 extern IMAGE_DOS_HEADER __ImageBase;
 HMODULE host_module = (HMODULE)&__ImageBase;
@@ -218,15 +218,10 @@ typedef LONG (NTAPI *nt_unmap_t)(HANDLE, PVOID);
 
 static void map_ps2_space(void *launcher_base)
 {
-    static const struct { u32 at, size; const char *what; } plain[] = {
-        { 0x10000000u, 0x10000, "EE registers" },
-        { 0x11000000u, 0x10000, "VU memory" },
-        { 0x70000000u, 0x10000, "scratchpad" },
-    };
     nt_unmap_t unmap = (nt_unmap_t)GetProcAddress(GetModuleHandleA("ntdll.dll"), "NtUnmapViewOfSection");
     HANDLE ram;
     void *v;
-    int i, tries;
+    int tries;
     LONG st;
     /* Windows keeps reading the program's PE headers at its original base, 0x00100000: the kernel takes default
        thread stack sizes from them (every CreateThread fails with ERROR_BAD_EXE_FORMAT without them) and window
@@ -255,12 +250,6 @@ static void map_ps2_space(void *launcher_base)
     if (!v)
         host_fatal("cannot map the PS2 main RAM at 0x00100000 (error %lu)", GetLastError());
     memcpy(v, headers, 0x1000);
-    if (!MapViewOfFileEx(ram, FILE_MAP_WRITE | FILE_MAP_READ, 0, 0x00100000u, 0x01f00000u, (void *)0x20100000u) ||
-        !MapViewOfFileEx(ram, FILE_MAP_WRITE | FILE_MAP_READ, 0, 0x00100000u, 0x01f00000u, (void *)0x30100000u))
-        host_fatal("cannot map the uncached RAM mirrors (error %lu)", GetLastError());
-    for (i = 0; i < (int)(sizeof plain / sizeof plain[0]); i++)
-        if (!VirtualAlloc((void *)plain[i].at, plain[i].size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE))
-            host_fatal("cannot map the PS2 %s at %08x (error %lu)", plain[i].what, plain[i].at, GetLastError());
 }
 
 /* ---------------------------------------------------------------- ELF */
@@ -370,10 +359,24 @@ static void load_elf(void)
         snprintf(elf_name, sizeof elf_name, "dw2.elf");
     }
     eh = (const Elf32_Ehdr *)elf;
-    if (memcmp(eh->ident, "\177ELF", 4) || eh->ident[4] != 1 || eh->machine != 3 || eh->type != 2)
+    if (memcmp(eh->ident, "\177ELF", 4) || eh->ident[4] != 1 || eh->machine != 3 || (eh->type != 2 && eh->type != 3))
         host_fatal("%s is not a 32-bit x86 ELF executable", path);
     ph = (const Elf32_Phdr *)(elf + eh->phoff);
-    {   /* the segments outside the PS2 range (the code, tools/pc_port/pc_link.py CODE_BASE): one region */
+    if (eh->type == 3) {   /* relocatable (PIE, native plan Step 9.6): all of it wherever Windows has room */
+        u32 lo = 0xffffffffu, hi = 0;
+        u8 *base;
+        for (i = 0; i < eh->phnum; i++)
+            if (ph[i].type == 1) {
+                if (ph[i].vaddr < lo) lo = ph[i].vaddr;
+                if (ph[i].vaddr + ph[i].memsz > hi) hi = ph[i].vaddr + ph[i].memsz;
+            }
+        lo &= ~0xfffu;
+        hi = (hi + 0xfffu) & ~0xfffu;
+        base = (u8 *)VirtualAlloc(0, hi - lo, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+        if (!base)
+            host_fatal("dw2.elf: no room for the image (%u KB, error %lu)", (hi - lo) / 1024, GetLastError());
+        img_bias = (u32)base - lo;
+    } else {   /* the segments outside the PS2 range (the code, tools/pc_port/pc_link.py CODE_BASE): one region */
         u32 lo = 0xffffffffu, hi = 0;
         for (i = 0; i < eh->phnum; i++)
             if (ph[i].type == 1 && ph[i].vaddr >= 0x02000000u) {
@@ -388,18 +391,19 @@ static void load_elf(void)
     for (i = 0; i < eh->phnum; i++) {
         if (ph[i].type == 1) {           /* PT_LOAD */
             u32 lo = ph[i].vaddr & ~0xfffu, hi = (ph[i].vaddr + ph[i].memsz + 0xfffu) & ~0xfffu;
-            if (lo < 0x02000000u && (lo < 0x00100000u || hi > 0x01f58000u))   /* ps2mem.h DW2_HEAP_TOP */
+            if (!img_bias && lo < 0x02000000u && (lo < 0x00100000u || hi > 0x01f58000u))   /* ps2mem.h DW2_HEAP_TOP */
                 host_fatal("dw2.elf: a segment overlaps the PS2 RAM layout's fixed parts (%08x)", ph[i].vaddr);
-            memcpy((void *)ph[i].vaddr, elf + ph[i].offset, ph[i].filesz);
-            memset((u8 *)ph[i].vaddr + ph[i].filesz, 0, ph[i].memsz - ph[i].filesz);
-            if (ph[i].vaddr < img_lo) img_lo = ph[i].vaddr;
-            if (ph[i].vaddr + ph[i].memsz > img_hi) img_hi = ph[i].vaddr + ph[i].memsz;
+            u32 at = ph[i].vaddr + img_bias;
+            memcpy((void *)at, elf + ph[i].offset, ph[i].filesz);
+            memset((u8 *)at + ph[i].filesz, 0, ph[i].memsz - ph[i].filesz);
+            if (at < img_lo) img_lo = at;
+            if (at + ph[i].memsz > img_hi) img_hi = at + ph[i].memsz;
             if (ph[i].flags & 1) {        /* PF_X */
-                if (ph[i].vaddr < img_text_lo) img_text_lo = ph[i].vaddr;
-                if (ph[i].vaddr + ph[i].memsz > img_text_hi) img_text_hi = ph[i].vaddr + ph[i].memsz;
+                if (at < img_text_lo) img_text_lo = at;
+                if (at + ph[i].memsz > img_text_hi) img_text_hi = at + ph[i].memsz;
             }
         } else if (ph[i].type == 2) {    /* PT_DYNAMIC */
-            dyn = (const Elf32_Dyn *)ph[i].vaddr;
+            dyn = (const Elf32_Dyn *)(ph[i].vaddr + img_bias);
         } else if (ph[i].type == 7) {
             host_fatal("dw2.elf uses ELF thread-local storage, which this host does not provide");
         }
@@ -412,6 +416,10 @@ static void load_elf(void)
             nsyms = sh[i].size / sizeof(Elf32_Sym);
             strtab = (const char *)(elf + sh[sh[i].link].offset);
         }
+    if (symtab && img_bias)              /* the symbols where the image lies (the file's copy is ours to change) */
+        for (i = 0; i < nsyms; i++)
+            if (symtab[i].shndx && symtab[i].shndx < 0xff00u)
+                ((Elf32_Sym *)symtab)[i].value += img_bias;
     if (symtab) {
         by_addr = (u32 *)VirtualAlloc(0, nsyms * 4 + 4, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
         for (i = 0; i < nsyms; i++) {
@@ -425,17 +433,17 @@ static void load_elf(void)
         host_fatal("dw2.elf has no dynamic section");
     for (; dyn->tag; dyn++) {
         switch (dyn->tag) {
-        case 5: dynstr = (const char *)dyn->val; break;
-        case 6: dynsym = (const Elf32_Sym *)dyn->val; break;
-        case 23: jmprel = dyn->val; break;
+        case 5: dynstr = (const char *)(dyn->val + img_bias); break;
+        case 6: dynsym = (const Elf32_Sym *)(dyn->val + img_bias); break;
+        case 23: jmprel = dyn->val + img_bias; break;
         case 2: pltrelsz = dyn->val; break;
-        case 17: reltab = dyn->val; break;
+        case 17: reltab = dyn->val + img_bias; break;
         case 18: relsz = dyn->val; break;
-        case 12: dt_init = dyn->val; break;
-        case 13: dt_fini = dyn->val; break;
-        case 25: dt_init_array = dyn->val; break;
+        case 12: dt_init = dyn->val + img_bias; break;
+        case 13: dt_fini = dyn->val + img_bias; break;
+        case 25: dt_init_array = dyn->val + img_bias; break;
         case 27: dt_init_arraysz = dyn->val; break;
-        case 26: dt_fini_array = dyn->val; break;
+        case 26: dt_fini_array = dyn->val + img_bias; break;
         case 28: dt_fini_arraysz = dyn->val; break;
         }
     }
@@ -446,20 +454,21 @@ static void load_elf(void)
             u32 type = rel[i].info & 0xff, s = rel[i].info >> 8;
             const Elf32_Sym *sym = &dynsym[s];
             const char *name = dynstr + sym->name;
-            u32 *at = (u32 *)rel[i].offset;
+            u32 *at = (u32 *)(rel[i].offset + img_bias);
             void *def;
             if (type == 8) {             /* R_386_RELATIVE */
-                continue;                /* a fixed-address executable: already final */
+                *at += img_bias;         /* (0 for a fixed-address executable: already final) */
+                continue;
             }
             if (type == 5) {             /* R_386_COPY: library data the image keeps a copy of */
                 memset(at, 0, sym->size);   /* only C++ type information nothing in the game compares */
                 continue;
             }
-            if (type != 6 && type != 7 && type != 1)
+            if (type != 6 && type != 7 && type != 1 && type != 2)
                 host_fatal("dw2.elf: relocation type %u (%s) is not supported", type, name);
             def = lx_resolve(name);
             if (!def && sym->shndx)      /* the image's own definition (a weak import it also defines) */
-                def = (void *)sym->value;
+                def = (void *)(sym->value + img_bias);
             if (!def && !strcmp(name, "__gmon_start__"))
                 def = 0;
             else if (!def) {
@@ -473,6 +482,8 @@ static void load_elf(void)
             }
             if (type == 1)
                 *at += (u32)def;
+            else if (type == 2)          /* R_386_PC32: a call from code built without -fpie (DT_TEXTREL) */
+                *at += (u32)def - (u32)at;
             else
                 *at = (u32)def;
         }
@@ -520,7 +531,7 @@ static DWORD WINAPI game_thread(void *arg)
 {
     static char *argv[2] = { "dw2", 0 };
     static char *envp[1] = { 0 };
-    void *main_fn = img_symbol("__wrap_main");
+    void *main_fn = img_symbol("__wrap_main");   /* (runtime.c: the game's stack in PS2 RAM, for now) */
     u32 ret;
     (void)arg;
     lx_thread_setup();

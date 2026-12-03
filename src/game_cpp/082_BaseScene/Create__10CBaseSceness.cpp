@@ -44,7 +44,7 @@ extern "C" int Create__10CBaseSceness(Scene*self,short width,short height){
  _13CSceneManager$m_pCamera=new CCamera;if(!_13CSceneManager$m_pCamera)return 0;
  _13CSceneManager$m_pSpriteManager=new SpriteManager;if(!_13CSceneManager$m_pSpriteManager)return 0;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)d2_channel(1);*channel|=0x40;FlushCache(0);
+ _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)d2_channel(1);*channel|=0x40;
  /* PC: the scenes run ParticleVu1 natively (port/src/native_stage.c): nothing to upload */
  r_sync(0);
 #else

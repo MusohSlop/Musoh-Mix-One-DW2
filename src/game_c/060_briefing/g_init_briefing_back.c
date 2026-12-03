@@ -43,7 +43,9 @@ void g_init_briefing_back(BackPacket *packet)
     int rect[4];
     GourPacket *gour;
 
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     packet->dma[0] = 0x11000000;
     packet->dma[2] = 0;
     packet->dma[1] = 0;

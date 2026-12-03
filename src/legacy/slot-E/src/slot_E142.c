@@ -19,5 +19,8 @@ void NowLoading(void) {
     sceVif1PkEnd(gVif1Packet[DW2_FRAME_PARITY],0);
     sceVif1PkTerminate(gVif1Packet[DW2_FRAME_PARITY]);
 #endif
-    iFlushCache(0);SetSwap(1);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
+    iFlushCache(0);
+#endif
+    SetSwap(1);
 }

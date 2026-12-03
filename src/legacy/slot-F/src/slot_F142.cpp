@@ -19,7 +19,7 @@ extern "C" int SetupOpeningTexture__Fv(){
  Init__15CTextureManagerii(&textures,13440,16384);
  if(!AddTextureFromFTX__15CTextureManagerPUI80(&textures,data))exit(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- FixTexture__15CTextureManageri(&textures,0);FlushCache(0);r_sync(0);
+ FixTexture__15CTextureManageri(&textures,0);r_sync(0);
 #else
  FixTexture__15CTextureManageri(&textures,0);FlushCache(0);sceGsSyncPath(0,0);
 #endif
@@ -28,7 +28,7 @@ extern "C" int SetupOpeningTexture__Fv(){
     which CScene00::RenderScene and OnHandleVSync record with g_sprite (no DMA, VIF or GIF words) */
  {U64*d=(U64*)g_displayList;U64*src=textures.textures.items[0]->regs;d[0]=src[2];d[1]=src[3];d[2]=src[4];d[3]=src[5];d[4]=src[6];d[5]=src[7];}
  InitColor(&g_sprite);
- FlushCache(0);r_sync(0);MEMFREE(data);return 1;
+ r_sync(0);MEMFREE(data);return 1;
 #else
  U*p=g_displayList;p[0]=0x10000004;p[1]=0;p+=2;*p++=0x13000000;*p++=0x50000004;
  p=AddEnv(p,textures.textures.items[0]->regs);

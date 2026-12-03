@@ -99,7 +99,9 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     DW2_TEXTURE_LOAD(((const TexBuffData *)(off + (int)gulTexData))->address >> 6, blocks, psm, x, y, width, height, pixels);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     SetDraw(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     r_image_load(env, pixels);

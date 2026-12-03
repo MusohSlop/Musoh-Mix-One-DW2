@@ -366,13 +366,29 @@ static int lockstep_hold(void)
 }
 
 /* (2026-12-01: hashing heap pointers by their offset made equal values differ between builds, a number in the
-   heap's range not being a pointer; the heap's start is rounded to 64 KB instead, ps2mem.c) */
+   heap's low range in the window not being a pointer; the heap's start was rounded to 64 KB instead. Since Step 9.5
+   the arena lies high, where no game number falls, and fnv_canon hashes its pointers as the window's addresses.) */
 static unsigned int fnv(unsigned int h, const void *p, unsigned int n)
 {
     const unsigned char *b = (const unsigned char *)p;
     unsigned int i;
     for (i = 0; i < n; i++)
         h = (h ^ b[i]) * 16777619u;
+    return h;
+}
+
+/* the game's state word by word, each as dw2_canon_word gives it (ps2mem.c: a pointer into the heap's arena as the
+   address it had when the heap lay in the PS2 RAM window, Step 9.5), so builds whose memory lies elsewhere hash
+   the same; everything else as it is */
+unsigned int dw2_canon_word(unsigned int w);
+static unsigned int fnv_canon(unsigned int h, const void *p, unsigned int n)
+{
+    const unsigned int *w = (const unsigned int *)p;
+    unsigned int i, c;
+    for (i = 0; i < n / 4; i++) {
+        c = dw2_canon_word(w[i]);
+        h = fnv(h, &c, 4);
+    }
     return h;
 }
 
@@ -390,11 +406,11 @@ static void digest(int waited)
     }
     if (fd < 0 || !waited)
         return;
-    h = fnv(h, maindata, 0x3e00);
-    h = fnv(h, group_info, 0x9f60);
-    h = fnv(h, gPlayerData, 0x30);
+    h = fnv_canon(h, maindata, 0x3e00);
+    h = fnv_canon(h, group_info, 0x9f60);
+    h = fnv_canon(h, gPlayerData, 0x30);
     if (unit_group)
-        h = fnv(h, unit_group, 145 * 5344);
+        h = fnv_canon(h, unit_group, 145 * 5344);
     h = fnv(h, &dw2_rand_next, 4);
     write(fd, line, (unsigned int)snprintf(line, sizeof line, "%u %08x\n", waited_ticks, h));
     {   /* DW2_DIGESTDUMP=N: what tick N's hash was made of, to digest-N.bin beside the digest */
@@ -752,8 +768,7 @@ int DisableIntc(int cause)
     return was;
 }
 
-void FlushCache(int mode) { (void)mode; }
-void iFlushCache(int mode) { (void)mode; }
+/* (FlushCache and iFlushCache: no caller since native plan Step 9.3; the game's calls are PS2-only) */
 
 /* ---------------------------------------------------------------- GS */
 

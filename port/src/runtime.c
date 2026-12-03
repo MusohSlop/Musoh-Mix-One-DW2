@@ -14,6 +14,7 @@ dw2_sighandler signal(int sig, dw2_sighandler handler);
 int backtrace(void **buffer, int size);
 void backtrace_symbols_fd(void *const *buffer, int size, int fd);
 void _exit(int status);
+int dw2_in_heap(unsigned int a);          /* ps2mem.c */
 
 
 /* The C library's character table. The game was built against newlib, whose toupper and isdigit are macros over
@@ -138,7 +139,7 @@ void dw2_crash_report(int sig, void *info, void *context)
                 unsigned int a;
                 for (a = 0; a < 3; a++) {
                     p0 = fp2[2 + a];
-                    if (p0 >= 0x00100000u && p0 < 0x01ffffc0u && !(p0 & 3)) {
+                    if (((p0 >= 0x00100000u && p0 < 0x01ffffc0u) || dw2_in_heap(p0)) && !(p0 & 3)) {
                         for (j = 0; j < 16; j++) {
                             dw2_hex(row + 9 * j, ((const unsigned int *)p0)[j]);
                             row[9 * j + 8] = ' ';
@@ -168,13 +169,16 @@ void dw2_crash_report(int sig, void *info, void *context)
     _exit(4);
 }
 
-/* The game's thread runs on a stack inside the emulated PS2 RAM (0x01f80000-0x01fc0000, 256 KB: the gap between
-   the VU programs' .vutext and .vudata, cdvd.c; the PS2's own stack is 64 KB), as on the console, where the
-   stack is at the top of RAM. Game code reads variables it never set: check_move hands
-   CollisionDetectCobjUnit a vector whose height is whatever the stack held. On the PS2 a stale stack word is
-   usually a PS2 address (0x00200000-0x01ffffff), which as a float is about 1e-38: zero, for the game's purposes.
-   The host's stack is near 0xff000000, and such a word as a float is a NaN pattern, the largest negative number to
-   the EE: units walked through walls and off the map. pc_link wraps main (-Wl,--wrap=main). */
+/* The game's thread runs on a stack inside the emulated PS2 RAM (0x01f80000-0x01fc0000; pc_link wraps main,
+   -Wl,--wrap=main). It went there because game code reads variables it never set: a stale host stack word near
+   0xff000000 is a NaN pattern. That reason is gone (native plan Step 9.4): game units are compiled with
+   -ftrivial-auto-var-init=zero, every local starts at zero, and CollisionDetectUnitLine's one difference is
+   guarded in source; on the host's stack Free Mode and the soak run tick for tick as here. It stays here for now
+   because the renderer names what it draws by address with the PS2's masks (draw2d.c d2_name: bit 31 read as the
+   scratchpad, & 0x01ffffff): a stack object near 0xff000000 (the opening builds some of its packets in locals)
+   gets the name of a scratchpad address, and 30 of the opening's 55 lockstep frames came out differently. Once
+   the renderer names by whole addresses, delete this and --wrap=main (pc_link.py, build.sh). DW2_HOSTSTACK=1 runs
+   the game on the host's stack (tests). */
 int __real_main(int argc, char **argv);
 static int game_argc, game_ret;
 static char **game_argv;
@@ -189,7 +193,7 @@ int __wrap_main(int argc, char **argv)
     unsigned int top = 0x01fc0000u - 64u;
     game_argc = argc;
     game_argv = argv;
-    if (getenv("DW2_HOSTSTACK")) {                    /* debug: the host's stack, as before */
+    if (getenv("DW2_HOSTSTACK")) {
         game_on_its_stack();
         return game_ret;
     }

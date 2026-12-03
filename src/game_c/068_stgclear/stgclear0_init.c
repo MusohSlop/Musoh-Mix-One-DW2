@@ -125,7 +125,9 @@ static inline void MakeStar(Sprite *sprite,int side,int j,int k){
 void stgclear0_init(void){
  int i,j,side;
  cl0buf=memalign(16,sizeof(StageClear));
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
  FlushCache(0);
+#endif
  g_init_font_moji(&cl0buf->font);
  setup_View();SetView();make_stage_clip_matrix();
  g_init_briefing_stage(cl0buf->stage,cl0buf->stage_rotation,cl0buf->stage_translation,cl0buf->stage_light,cl0buf->stage_color,0);

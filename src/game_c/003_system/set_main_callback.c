@@ -41,7 +41,9 @@ void set_main_callback(void)
     sceVif1PkInit(&gVif1Packet[0], (void *)0x120000);
     sceVif1PkInit(&gVif1Packet[1], (void *)0x190000);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     {   /* PC: timer 1 counts from 0 (port/src/platform.c); timer 0 is never read */
         extern void dw2_timer_start(void);

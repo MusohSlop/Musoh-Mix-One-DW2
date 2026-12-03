@@ -113,5 +113,7 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
             disp[i].dy = h;
         }
     }
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
 }

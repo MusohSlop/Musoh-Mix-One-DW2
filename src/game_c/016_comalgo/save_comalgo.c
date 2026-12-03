@@ -91,6 +91,8 @@ void save_comalgo(void)
         } while (p);
     }
     if (maindata.mode == 4) save_engi_data();
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
 }
 #endif

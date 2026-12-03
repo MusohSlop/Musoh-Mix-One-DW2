@@ -72,7 +72,9 @@ u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     DW2_TEXTURE_LOAD(address, blocks, psm, 0, 0, width, height, pixels);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     SetDraw(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     r_image_load(env, pixels);

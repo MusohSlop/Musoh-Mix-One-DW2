@@ -142,7 +142,9 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                     DW2_TEXTURE_LOAD(address >> 6, transfer_blocks, storage_mode, tile_x, tile_y, 8, 2, upload_tile);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
                     FlushCache(0);
+#endif
                     SetDraw(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                     r_image_load(env, (qword *)upload_tile);

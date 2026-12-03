@@ -86,7 +86,9 @@ int OnHandleVSync(int cause)
 #endif
         }
         g_nActiveBuff ^= 1;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         iFlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_sync(0);
 #else

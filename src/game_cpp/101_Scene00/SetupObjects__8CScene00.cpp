@@ -719,7 +719,9 @@ void CScene00::SetupObjects()
 
     if (CSceneManager::m_modelArray[30]) {
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[30]]);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_sync(0);
 #else
@@ -728,7 +730,9 @@ void CScene00::SetupObjects()
     }
     if (CSceneManager::m_modelArray[28]) {
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[28]]);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_sync(0);
 #else
@@ -737,14 +741,18 @@ void CScene00::SetupObjects()
     }
     if (CSceneManager::m_modelArray[29]) {
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[29]]);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_sync(0);
 #else
         sceGsSyncPath(0, 0);
 #endif
     }
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     r_sync(0);
 #else
@@ -754,7 +762,9 @@ void CScene00::SetupObjects()
 #if DW2_REGION < DW2_REGION_EU  /* SLES_500.57 only flushes here: no FixTexture in this loop */
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[i]]);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_sync(0);
 #else

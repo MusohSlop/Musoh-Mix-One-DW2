@@ -544,9 +544,17 @@ u_int algo_buff[20] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the snapshots move_comalgo writes, in the scratchpad from 0x70000000 on the PS2 (port/src/scratchpad.c) */
+extern unsigned char dw2_enemy_check[];
+u_int enemy_for_check_org[1] = {
+    (u_int)dw2_enemy_check
+};
+#else
 u_int enemy_for_check_org[1] = {
     0x70000000
 };
+#endif
 /* .sdata 4 B */
 u_int unit_group[1] = {
     0

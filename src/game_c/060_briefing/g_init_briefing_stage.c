@@ -27,5 +27,7 @@ void g_init_briefing_stage(float m[4][4], float *rot, float *trans, float light[
     sceVu0NormalLightMatrix(normal, bf_light0, bf_light1, bf_light2);
     sceVu0MulMatrix(light, normal, work);
     sceVu0LightColorMatrix(color, bf_color0, bf_color1, bf_color2, bf_ambient);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
 }

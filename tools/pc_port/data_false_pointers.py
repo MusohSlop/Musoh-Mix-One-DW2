@@ -44,6 +44,8 @@ def region_test(s, value):
     p = re.match(r'^#(?:el)?if\s+(!?)\s*DW2_PAL$', s)       # include/region.h: DW2_PAL is the three European ones
     if p:
         return (value >= 2) != bool(p.group(1))
+    if re.match(r'^#if\s+defined\(DW2_PLATFORM\)\s*&&\s*DW2_PLATFORM\s*==\s*1$', s):
+        return False                # a PC guard: the PS2 text (#else) is what the disc's program holds
     m = COND.match(s)
     if not m:
         raise ValueError('unexpected conditional: ' + s)

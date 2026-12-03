@@ -90,6 +90,8 @@ int GameMain(void)
     kSndWrapFlush(1);
     InitSound(0, 0, 0);
     LoadBankSet(0);
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
+#endif
     return ret;
 }

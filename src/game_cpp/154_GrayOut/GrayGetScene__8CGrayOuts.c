@@ -20,7 +20,9 @@ void GrayGetScene__8CGrayOuts(GrayOut *self, short buffer) {
 #endif
     self->state=0;
     if (self->image) {
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_sync(0);
 #else
@@ -31,7 +33,9 @@ void GrayGetScene__8CGrayOuts(GrayOut *self, short buffer) {
 #else
         sceGsSetDefStoreImage(store,buffer,self->width/64,0,0,0,self->width,GRAY_SCENE_H(self));
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
         FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         r_image_store(store,self->image);
 #else

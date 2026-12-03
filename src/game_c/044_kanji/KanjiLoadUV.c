@@ -82,7 +82,9 @@ void KanjiLoadUV(char *text, int x, int y)
         if ((unsigned char)(first + 0x80) < 0x20 || (unsigned char)(first + 0x20) < 0x1d) {
             KanjiGlyph *glyph = &KanjiFont[FindGlyph((first << 8) | second)];
             text++;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
             FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             r_image_load_init(&image, (short)(gulTexData[2].address >> 6), 16, 20, x, y,
                                 KANJI_CELL_SIZE, KANJI_CELL_SIZE);
@@ -94,7 +96,9 @@ void KanjiLoadUV(char *text, int x, int y)
             DW2_TEXTURE_LOAD((short)(gulTexData[2].address >> 6), 16, 20, x, y, KANJI_CELL_SIZE, KANJI_CELL_SIZE,
                              glyph->pixels);
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
             FlushCache(0);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             r_image_load(&image, glyph->pixels);
 #else
