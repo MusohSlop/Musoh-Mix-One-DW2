@@ -86,6 +86,55 @@ InitOpening's anonymous-namespace tag differs), so no lockstep run was needed; v
 other list objects sharing Sheet's node (Effect, SplashSheet, Evrob, ...), the remaining C types, the DMA path's
 packet words (main's), the long one-line legacy functions.
 
+**native-m64-port handed back (2026-12-03, branch `native-m64-port`; brief lanes/native-m64-port.md): one switch
+builds the 64-bit program; it links and runs 40 ticks, as far as the game side lets it.** `pc_link.py --m64` (and
+`--keep-going`) compiles and links everything for x86-64 (position-independent, `-pie`), and `port/host_linux/
+build.sh`, `port/host_windows/build.sh` and `pc_win.py` follow the link folder's `width.txt` (x86_64-w64-mingw32 for
+the Windows program: it links, PE32+, high-entropy ASLR; not run: the guest has no wine64). Stage 2b checks the
+calls with System V x86-64's rules (abi_shims.py 'sysv64': arguments by register and stack place, structures by
+eight-byte classes) and records Microsoft x64's (abi_report_win64.json, a stop for pc_win.py), the C library's
+size_t calls and the game's calls into port/src. port/src and the Windows host are 64-bit clean (`dw2_word.h`;
+heap.c, runtime.c, render.c/render_gpu.c names and references by whole address, the natives, movie.c, mods.c, ...).
+The digest across widths: the 64-bit program hashes its four objects in the 32-bit layout (`digest64.c`,
+`DW2_WIDEMAP` from `tools/pc_port/digest_map.py`: the unit group 0x14e0 <- 0x16a0 from the DWARF, 82 pointers) and
+each pointer as the 32-bit program's canonical word (data and code by symbol, the heap by allocation number from a
+32-bit run's `DW2_ALLOCLOG`): its 40 ticks equal the 32-bit run's. **For the 64-bit lanes:** 54 calls pass a
+pointer where the callee takes an int or the reverse (TITLE_Init -> CRYSTAL_Init is where the program faults at
+tick 40), 96 pass a C library size as `unsigned int`, msPlayMovie passes the movie callbacks as ints, SPrimData is
+a file record with a pointer (list in the brief). **For main:** frames of the 64-bit program need
+`libsdl2-2.0-0:amd64` and `mesa-vulkan-drivers:amd64` on the guest (it runs with DW2_NOHOST until then), the 64-bit
+Windows program `wine64` (Daniel's call). The 32-bit programs are the same: objects identical but heap.o,
+platform.o, render.o, native_stage.o; tests below. Decided (agent): position-independent 64-bit code; pc_model's
+rewrite the same for both widths; `--keep-going` for a program not to run; x86-64's rules as above; port
+definitions keep 32-bit size parameters; a 64-bit arena twice the PS2 heap with 32-byte headers; names by whole
+address; the wide digest reproduces the 32-bit digest; the 64-bit program headless on the guest; its crash report
+from constructor 102 (reasons in the brief's Log).
+Tests before main moved (on the branch point 478f74ce):
+- 32-bit objects against the branch point's build: US 2065 of 2070, DE 2078 of 2083 identical (debug stripped);
+  the five that differ are heap.o, platform.o, render.o, native_stage.o (meant) and InitOpening (its anonymous
+  namespace's tag, now from the file name).
+- US Free Mode against `~/dw2-baselines/main/bc6c9a2b9/us_free`: digest equal on 11,789 ticks, 30 of 30 frames
+  identical (Linux; the same with DW2_ALLOCLOG on; and the Windows program under Wine).
+- US soak against `.../us_soak`: digest equal on all 22,131 ticks the run reached, 30 of 30 frames identical.
+- US opening against `.../opening`: digest equal on all 11,340 ticks; 53 of 55 frames identical, 2700 and 2800
+  (scene 06's feedback blur, levels 1-3) differ. **For main:** they differ between two lockstep runs of one build
+  as well, the branch point's (bc6c9a2b9) included: 2,428 and 3,244 pixels between two of its runs, 126 and 16,836
+  between two of this lane's; the blur's frames are not repeatable in lockstep (native-blur's note says they were).
+- standing5 free against `~/dw2-baselines/native-bc6c9a2b9`: us, jp, eu, fr PASS (digest same, 30 of 30 frames, no
+  float trap); de had no record yet (main was recording it): DE Free Mode against a build of the branch point
+  instead: digest equal on 9,118 ticks, 30 of 30 frames identical.
+- 64-bit: as above (links with --keep-going; 40 ticks; wide digest equal on all 40).
+Final tests after merging main e63700e8 (native-m64-data and native-m64-types merged there; guest):
+- 64-bit: every US unit compiles for x86-64 (2042 of 2042); stage 2b 150 calls (54 `pointer`, 96 `widen`), 2 into
+  port/src (koeiPlayMovie); the program runs 40 ticks without host and faults in CRYSTAL_Init as before; the wide
+  digest (maindata by MainData, gPlayerData by PlayerData 0x30 -> 0x38, the unit group) equal on all 40 ticks.
+- US Free Mode against `~/dw2-baselines/main/bc6c9a2b9/us_free`: digest equal on 11,789 ticks, 30 of 30 frames.
+- US soak against `.../us_soak`: digest equal on all 29,330 ticks of the baseline, 30 of 30 frames.
+- US opening against `.../opening`: digest equal on all 12,095 ticks of the baseline; 53 of 55 frames identical,
+  2700 and 2800 by 87 and 9 pixels of level 1 (scene 06, which varies from run to run as above).
+- standing5 check free against `~/dw2-baselines/native-bc6c9a2b9`: 5 passed (us 9,085 ticks, jp 9,031, eu 9,004,
+  fr 9,018, de 9,129: digest same, 30 of 30 frames each, no float trap).
+
 **Main, 2026-12-03 (evening): the 64-bit game lanes' second runs merged, a final-audit tool, lane native-initwords.**
 - Merged native-m64-data (0b1a0149; the lane is done) and native-m64-types' second run (f7abc34d). Exit test of the
   merged tree, guest, against bc6c9a2b's build beside it (both `DW2_DIGESTREL=1`, side by side, loaded guest): Free

@@ -1078,13 +1078,18 @@ void dw2_operator_delete(void *p) { dw2_game_free(p); }
 void dw2_operator_delete_array(void *p) { dw2_game_free(p); }
 
 /* a crash: where, and the calls that led there, into dw2.log */
+#ifdef __x86_64__
+#define HOST_REG_PC REG_RIP
+#else
+#define HOST_REG_PC REG_EIP
+#endif
 static void crashed(int sig, siginfo_t *si, void *ctx)
 {
     ucontext_t *u = ctx;
     void *bt[48];
     int n;
-    dprintf(2, "[host] crash: signal %d at %p, address %p\n", sig, (void *)u->uc_mcontext.gregs[REG_EIP], si->si_addr);
-    bt[0] = (void *)u->uc_mcontext.gregs[REG_EIP];
+    dprintf(2, "[host] crash: signal %d at %p, address %p\n", sig, (void *)u->uc_mcontext.gregs[HOST_REG_PC], si->si_addr);
+    bt[0] = (void *)u->uc_mcontext.gregs[HOST_REG_PC];
     n = backtrace(bt + 1, 47);
     backtrace_symbols_fd(bt, n + 1, 2);
     dw2_crash_file("a fault (see the log below for where)");
@@ -1163,8 +1168,13 @@ __attribute__((constructor)) static void host_start(void)
         return;
     {   /* a copy beside the program first (lib/), then the system's, then Steam's own runtime (a Steam Deck in
            desktop mode has the 32-bit SDL2 nowhere else) */
+#ifdef __x86_64__
+        static const char *const steam[2] = { "%s/.local/share/Steam/ubuntu12_32/steam-runtime/usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0",
+                                              "%s/.steam/root/ubuntu12_32/steam-runtime/usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0" };
+#else
         static const char *const steam[2] = { "%s/.local/share/Steam/ubuntu12_32/steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0",
                                               "%s/.steam/root/ubuntu12_32/steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0" };
+#endif
         char path[MAX_PATH + 160];
         snprintf(path, sizeof path, "%slib/libSDL2-2.0.so.0", host_dir);
         sdl = dlopen(path, RTLD_NOW | RTLD_GLOBAL);

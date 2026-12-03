@@ -4,7 +4,7 @@
    and crash backtraces (the watchdog is in platform.c). */
 
 /* Host C library, declared here because the port is compiled without system headers. */
-typedef unsigned int dw2_size_t;
+typedef __SIZE_TYPE__ dw2_size_t;
 int write(int fd, const void *buf, dw2_size_t n);
 char *getenv(const char *name);
 int atoi(const char *s);
@@ -14,7 +14,7 @@ dw2_sighandler signal(int sig, dw2_sighandler handler);
 int backtrace(void **buffer, int size);
 void backtrace_symbols_fd(void *const *buffer, int size, int fd);
 void _exit(int status);
-int dw2_in_heap(unsigned int a);          /* heap.c */
+int dw2_in_heap(__UINTPTR_TYPE__ a);          /* heap.c */
 
 
 /* The C library's character table. The game was built against newlib, whose toupper and isdigit are macros over
@@ -84,6 +84,58 @@ static void dw2_hex(char *out, unsigned int v)
 
 extern char __executable_start[], etext[];
 
+#if __SIZEOF_POINTER__ == 8
+/* x86-64 Linux: siginfo's si_addr at +16; ucontext's gregs at +40, 8 bytes each (RBP 10, RSP 15, RIP 16). */
+static void dw2_hex64(char *out, unsigned long long v)
+{
+    dw2_hex(out, (unsigned int)(v >> 32));
+    dw2_hex(out + 8, (unsigned int)v);
+}
+
+void dw2_crash_report(int sig, void *info, void *context)
+{
+    void *frames[64];
+    char line[160];
+    unsigned long long *g = (unsigned long long *)((char *)context + 40), rip = g[16], *sp = (unsigned long long *)g[15];
+    unsigned long long lo = (unsigned long long)__executable_start, hi = (unsigned long long)etext;
+    int n = backtrace(frames, 64), i, m = 0, k;
+    static const int order[16] = { 13, 14, 12, 11, 9, 8, 10, 15, 0, 1, 2, 3, 4, 5, 6, 7 };
+    dw2_log(sig == 11 ? "crash: SIGSEGV" : sig == 8 ? "crash: SIGFPE (integer divide by zero?)" :
+            sig == 4 ? "crash: SIGILL" : "crash: SIGBUS", 0);
+    dw2_hex64(line, *(unsigned long long *)((char *)info + 16));
+    dw2_log("  fault address ", line);
+    dw2_hex64(line, rip);
+    dw2_log("  rip ", line);
+    for (k = 0; k < 16; k += 8) {       /* rax rcx rdx rbx rsi rdi rbp rsp, then r8-r15 */
+        for (i = 0; i < 8; i++) {
+            dw2_hex64(line + 17 * i, g[order[k + i]]);
+            line[17 * i + 16] = ' ';
+        }
+        line[135] = 0;
+        dw2_log(k ? "  r8-r15 " : "  rax rcx rdx rbx rsi rdi rbp rsp ", line);
+    }
+    if (g[10] > 0x1000 && !(g[10] & 7)) {   /* the faulting function's frame: its return address */
+        const unsigned long long *fp2 = (const unsigned long long *)g[10];
+        dw2_hex64(line, fp2[1]);
+        dw2_log("  return address ", line);
+    }
+    dw2_log("backtrace:", 0);
+    backtrace_symbols_fd(frames, n, 2);
+    /* the unwinder stops at a bad PC (a call through a null pointer): code addresses on the stack instead */
+    frames[m++] = (void *)rip;
+    for (i = 0; i < 256 && m < 24; i++)
+        if (sp[i] >= lo && sp[i] < hi)
+            frames[m++] = (void *)sp[i];
+    dw2_log("code addresses on the stack (newest first):", 0);
+    backtrace_symbols_fd(frames, m, 2);
+    {
+        extern void dw2_crash_file(const char *what) __attribute__((weak));
+        if (dw2_crash_file)
+            dw2_crash_file("a fault in the game's code");
+    }
+    _exit(4);
+}
+#else
 /* i386 Linux: siginfo's si_addr at +12; ucontext's gregs at +20 (EBP 6, ESP 7, EIP 14). */
 void dw2_crash_report(int sig, void *info, void *context)
 {
@@ -168,6 +220,7 @@ void dw2_crash_report(int sig, void *info, void *context)
     }
     _exit(4);
 }
+#endif
 
 /* The game's thread runs on the host's stack (native plan Step 9.4). It once ran on a stack inside the emulated PS2
    RAM, because game code reads variables it never set and a stale host stack word is a NaN pattern; game units are
@@ -203,18 +256,34 @@ void dw2_fpu_mode(void)
    single step after it arms them again. Map an address with addr2line -f -e on the running program. */
 int open(const char *path, int flags, ...);
 int close(int fd);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 
 #define FPE_ARMED ((1u << 7) | (1u << 9) | (1u << 10))   /* IM, ZM, OM */
 #define FPE_FLAGS ((1u << 0) | (1u << 2) | (1u << 3))    /* IE, ZE, OE */
+#if __SIZEOF_POINTER__ == 8
+/* x86-64 Linux contexts: gregs at +40, 8 bytes each (RIP 16, EFLAGS 17), the float state's pointer at +224, MXCSR
+   at +24 in it */
+typedef unsigned long long dw2_greg;
+#define CTX_GREGS(c) ((dw2_greg *)((char *)(c) + 40))
+#define CTX_MXCSR(c) (*(unsigned char **)((char *)(c) + 224) ? \
+                      (unsigned int *)(*(unsigned char **)((char *)(c) + 224) + 24) : (unsigned int *)0)
+#define G_IP 16
+#define G_FLAGS 17
+#define IP_FORMAT "%016llx %u\n"
+#else
 /* i386 Linux contexts (port/host_windows/signals.c builds the same): gregs at +20 (EIP 14, EFLAGS 16), the
    float state's pointer at +96, MXCSR at +136 in it */
+typedef unsigned int dw2_greg;
 #define CTX_GREGS(c) ((unsigned int *)((char *)(c) + 20))
 #define CTX_MXCSR(c) (*(unsigned char **)((char *)(c) + 96) ? \
                       (unsigned int *)(*(unsigned char **)((char *)(c) + 96) + 136) : (unsigned int *)0)
+#define G_IP 14
+#define G_FLAGS 16
+#define IP_FORMAT "%08x %u\n"
+#endif
 
 static char fpe_path[256];
-static struct { unsigned int ip, n; } fpe_sites[2048];
+static struct { dw2_greg ip; unsigned int n; } fpe_sites[2048];
 static int fpe_nsites;
 static unsigned int fpe_traps;
 static volatile int fpe_stepping;
@@ -226,11 +295,11 @@ static void fpe_write(void)
     if (fd < 0)
         return;
     for (k = 0; k < fpe_nsites; k++)
-        write(fd, line, (dw2_size_t)snprintf(line, sizeof line, "%08x %u\n", fpe_sites[k].ip, fpe_sites[k].n));
+        write(fd, line, (dw2_size_t)snprintf(line, sizeof line, IP_FORMAT, fpe_sites[k].ip, fpe_sites[k].n));
     close(fd);
 }
 
-static void fpe_note(unsigned int ip)
+static void fpe_note(dw2_greg ip)
 {
     int k;
     fpe_traps++;
@@ -260,28 +329,47 @@ void dw2_fpe_arm(void)
 
 static void fpe_trap(int sig, void *info, void *context)   /* SIGFPE */
 {
-    unsigned int *g = CTX_GREGS(context), *mx = CTX_MXCSR(context);
+    dw2_greg *g = CTX_GREGS(context); unsigned int *mx = CTX_MXCSR(context);
     if (!fpe_path[0] || !mx || !(*mx & FPE_FLAGS)) {      /* not the survey's: an integer division by zero */
         dw2_crash_report(sig, info, context);
         return;
     }
-    fpe_note(g[14]);
+    fpe_note(g[G_IP]);
     *mx = (*mx | FPE_ARMED) & ~0x3fu;
-    g[16] |= 0x100u;                                       /* the trap flag: SIGTRAP after the instruction */
+    g[G_FLAGS] |= 0x100u;                                       /* the trap flag: SIGTRAP after the instruction */
     fpe_stepping = 1;
 }
 
 static void fpe_step(int sig, void *info, void *context)   /* SIGTRAP */
 {
-    unsigned int *g = CTX_GREGS(context), *mx = CTX_MXCSR(context);
+    dw2_greg *g = CTX_GREGS(context); unsigned int *mx = CTX_MXCSR(context);
     if (!fpe_stepping || !mx) {
         dw2_crash_report(sig, info, context);
         return;
     }
     fpe_stepping = 0;
-    g[16] &= ~0x100u;
+    g[G_FLAGS] &= ~0x100u;
     *mx = (*mx & ~FPE_ARMED) & ~0x3fu;
 }
+
+#if __SIZEOF_POINTER__ == 8 && !defined(DW2_HOST_WINDOWS)
+/* (64-bit: the crash report from the first constructor on, so that a fault in a start-up function of the game's
+   (dw2_game_ctors, priority 60000) or the port's is reported too; the float mode stays where the 32-bit program sets
+   it, below, so both programs compute their start-up alike) */
+__attribute__((constructor(102))) static void dw2_crash_early(void)
+{
+    static const int sigs[4] = { 11, 7, 4, 8 };
+    struct dw2_sigaction sa;
+    int i;
+    for (i = 0; i < 32; i++)
+        sa.mask[i] = 0;
+    sa.action = dw2_crash_report;
+    sa.flags = 4;                                     /* SA_SIGINFO */
+    sa.restorer = 0;
+    for (i = 0; i < 4; i++)
+        sigaction(sigs[i], &sa, 0);
+}
+#endif
 
 __attribute__((constructor)) static void dw2_runtime_init(void)
 {

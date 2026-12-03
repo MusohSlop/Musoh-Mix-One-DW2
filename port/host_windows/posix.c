@@ -252,10 +252,10 @@ void *px_mmap(void *addr, u32 len, int prot, int flags, int fd, long off)
        give. (A 32-bit Windows without the upper 2 GB gives what it has.) */
     p = addr ? VirtualAlloc(addr, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot)) : 0;
     if (!p) {
-        static u32 below = 0xb0000000u;
+        static haddr below = 0xb0000000u;
         static CRITICAL_SECTION lock;
         static volatile LONG init;
-        u32 at = below, size = (len + 0xffffu) & ~0xffffu;
+        haddr at = below, size = (len + 0xffffu) & ~(haddr)0xffffu;
         MEMORY_BASIC_INFORMATION mi;
         if (InterlockedCompareExchange(&init, 1, 0) == 0) {
             InitializeCriticalSection(&lock);
@@ -267,11 +267,11 @@ void *px_mmap(void *addr, u32 len, int prot, int flags, int fd, long off)
         /* (tried at each place: Wine reports the upper 2 GB as one reservation of its own and still allocates
            there; what is committed is skipped whole, anything else a megabyte at a time) */
         while (!p && at > 0x80000000u + size) {
-            at = (at - size) & ~0xffffu;
+            at = (at - size) & ~(haddr)0xffffu;
             p = VirtualAlloc((void *)at, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot));
             if (!p && VirtualQuery((void *)at, &mi, sizeof mi) && mi.State == MEM_COMMIT &&
-                (u32)mi.AllocationBase < at)
-                at = (u32)mi.AllocationBase;                           /* (next: below what is there) */
+                (haddr)mi.AllocationBase < at)
+                at = (haddr)mi.AllocationBase;                           /* (next: below what is there) */
             else if (!p)
                 at = at + size - (1u << 20);
         }
@@ -282,7 +282,7 @@ void *px_mmap(void *addr, u32 len, int prot, int flags, int fd, long off)
     if (!p)
         p = VirtualAlloc(0, len, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, win_prot(prot));
     if (p && len >= (1u << 20))
-        host_log("memory: %u KB at %08x", len >> 10, (u32)p);
+        host_log("memory: %u KB at %p", (unsigned int)(len >> 10), p);
     return p ? p : (void *)-1;
 }
 
@@ -561,24 +561,24 @@ void px_qsort(void *base, u32 n, u32 size, int (*cmp)(const void *, const void *
 
 /* ---------------------------------------------------------------- backtraces and names */
 
-static int readable_frame(const u32 *fp)
+static int readable_frame(const haddr *fp)
 {
     MEMORY_BASIC_INFORMATION m;
-    if (!fp || ((u32)fp & 3))
+    if (!fp || ((haddr)fp & (sizeof(haddr) - 1)))
         return 0;
     if (!VirtualQuery(fp, &m, sizeof m) || m.State != MEM_COMMIT || (m.Protect & (PAGE_NOACCESS | PAGE_GUARD)))
         return 0;
-    return (u32)fp + 8 <= (u32)m.BaseAddress + m.RegionSize;
+    return (haddr)fp + 2 * sizeof(haddr) <= (haddr)m.BaseAddress + m.RegionSize;
 }
 
 /* the return addresses of the frames from fp up (the game's and the port's code keep frame pointers) */
-int host_backtrace_from(const u32 *fp, void **buf, int n)
+int host_backtrace_from(const haddr *fp, void **buf, int n)
 {
     int k = 0;
     while (k < n && readable_frame(fp) && fp[1]) {     /* (a return address of 0: the thread's first frame) */
-        const u32 *up = (const u32 *)fp[0];
+        const haddr *up = (const haddr *)fp[0];
         buf[k++] = (void *)fp[1];
-        if (up <= fp || (u32)up - (u32)fp > 0x100000u)
+        if (up <= fp || (haddr)up - (haddr)fp > 0x100000u)
             break;
         fp = up;
     }
@@ -588,16 +588,16 @@ int host_backtrace_from(const u32 *fp, void **buf, int n)
 int px_backtrace(void **buf, int n) PORT(backtrace);
 int px_backtrace(void **buf, int n)
 {
-    return host_backtrace_from((const u32 *)__builtin_frame_address(0), buf, n);
+    return host_backtrace_from((const haddr *)__builtin_frame_address(0), buf, n);
 }
 
 /* one line an address: the function of the program it is in, or the module */
-void host_symbol_line(u32 a, char *line, int size)
+void host_symbol_line(haddr a, char *line, int size)
 {
     u32 off = 0;
     const char *s = img_symbol_at(a, &off);
     if (s)
-        snprintf(line, size, "  %08x %s+0x%x\n", a, s, off);
+        snprintf(line, size, "  %0*llx %s+0x%x\n", (int)sizeof(haddr) * 2, (unsigned long long)a, s, off);
     else {
         HMODULE m = 0;
         char name[MAX_PATH] = "?";
@@ -608,7 +608,8 @@ void host_symbol_line(u32 a, char *line, int size)
             slash = strrchr(name, '\\');
             if (slash) memmove(name, slash + 1, strlen(slash));
         }
-        snprintf(line, size, "  %08x %s+0x%x\n", a, name, m ? a - (u32)m : a);
+        snprintf(line, size, "  %0*llx %s+0x%x\n", (int)sizeof(haddr) * 2, (unsigned long long)a, name,
+                 (u32)(m ? a - (haddr)m : a));
     }
 }
 
@@ -618,7 +619,7 @@ void px_backtrace_symbols_fd(void *const *buf, int n, int fd)
     int i;
     for (i = 0; i < n; i++) {
         char line[256];
-        host_symbol_line((u32)buf[i], line, sizeof line);
+        host_symbol_line((haddr)buf[i], line, sizeof line);
         px_write(fd, line, (u32)strlen(line));
     }
 }

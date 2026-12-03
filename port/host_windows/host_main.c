@@ -17,7 +17,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-u32 img_lo, img_hi, img_text_lo, img_text_hi;   /* the program's image, and its code (.text) */
+haddr img_lo, img_hi, img_text_lo, img_text_hi;   /* the program's image, and its code (.text) */
 char host_dir[MAX_PATH];
 extern IMAGE_DOS_HEADER __ImageBase;
 HMODULE host_module = (HMODULE)&__ImageBase;
@@ -26,7 +26,11 @@ HMODULE host_module = (HMODULE)&__ImageBase;
 extern dw2_host_api *dw2_host_slot __asm__("dw2_host");             /* port/src/services.c */
 extern int dw2_image_region_v __asm__("dw2_image_region");          /* port/src/cdvd.c: the release this is */
 extern int dw2_image_pal_v __asm__("dw2_image_pal");
+#ifdef _WIN64      /* (no leading underscore on x86-64: the game's main is renamed apart from this program's own, pc_win.py) */
+extern int dw2_game_main(int argc, char **argv, char **envp) __asm__("dw2_game_main");
+#else
 extern int dw2_game_main(int argc, char **argv, char **envp) __asm__("main");
+#endif
 
 /* ---------------------------------------------------------------- log */
 
@@ -209,7 +213,7 @@ void host_exit(int code)
    the host's functions and data, for backtraces, the crash log, the profiler and DW2_PEEK / DW2_POKE (port/src/
    platform.c dlsym, posix.c). It is read from the file once, when first needed, and moved to where Windows put the
    image (address randomisation). */
-typedef struct { u32 addr; const char *name; u8 global, func; u16 dup; } img_sym;
+typedef struct { haddr addr; const char *name; u8 global, func; u16 dup; } img_sym;
 static img_sym *syms;                /* by address */
 static u32 nsyms;
 static volatile LONG syms_state;     /* 0 not read, 1 reading, 2 ready */
@@ -261,17 +265,17 @@ static name_table local_count;
 
 static int cmp_sym(const void *a, const void *b)
 {
-    u32 x = ((const img_sym *)a)->addr, y = ((const img_sym *)b)->addr;
+    haddr x = ((const img_sym *)a)->addr, y = ((const img_sym *)b)->addr;
     return x < y ? -1 : x > y;
 }
 
 static void image_ranges(void)
 {
     const u8 *base = (const u8 *)GetModuleHandleA(0);
-    const IMAGE_NT_HEADERS32 *nt = (const IMAGE_NT_HEADERS32 *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
+    const IMAGE_NT_HEADERS *nt = (const IMAGE_NT_HEADERS *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
     const IMAGE_SECTION_HEADER *sh = IMAGE_FIRST_SECTION(nt);
     int k;
-    img_lo = (u32)base;
+    img_lo = (haddr)base;
     img_hi = img_lo + nt->OptionalHeader.SizeOfImage;
     for (k = 0; k < nt->FileHeader.NumberOfSections; k++)
         if (!memcmp(sh[k].Name, ".text", 6)) {
@@ -373,7 +377,7 @@ void *img_symbol(const char *name)
     return 0;
 }
 
-const char *img_symbol_at(u32 addr, u32 *offset)
+const char *img_symbol_at(haddr addr, u32 *offset)
 {
     u32 lo = 0, hi;
     symbols_ready();
@@ -384,12 +388,12 @@ const char *img_symbol_at(u32 addr, u32 *offset)
         u32 mid = (lo + hi) / 2;
         if (syms[mid].addr <= addr) lo = mid; else hi = mid;
     }
-    *offset = addr - syms[lo].addr;
+    *offset = (u32)(addr - syms[lo].addr);
     return syms[lo].name;
 }
 
 /* the symbol containing addr (img_symbol_at's), or 0 */
-static const img_sym *sym_at(u32 addr)
+static const img_sym *sym_at(haddr addr)
 {
     u32 lo = 0, hi;
     symbols_ready();
@@ -447,7 +451,7 @@ static void linux_map(void)
     name_table cnt;
     linux_ready = 1;
     if (!GetEnvironmentVariableA("DW2_DIGESTMAP", path, sizeof path) || !(text = read_file_opt(path, &size))) {
-        linux_heap_canon = ((u32)win_end - img_lo + 0x00200000u + 0xffffu) & ~0xffffu;
+        linux_heap_canon = ((u32)(haddr)win_end - (u32)img_lo + 0x00200000u + 0xffffu) & ~0xffffu;
         host_log("digest: without DW2_DIGESTMAP (the Linux program's symbols), this program's own canonical words");
         return;
     }
@@ -498,7 +502,7 @@ static void linux_map(void)
     linux_heap_canon = (end - exec + 0x00200000u + 0xffffu) & ~0xffffu;
     host_log("digest: the Linux program's canonical words (%s: heap at %08x)", path, linux_heap_canon);
     if (img_lo < 0x10000000u)               /* (Windows did not give the program its preferred place) */
-        host_log("digest: the program lies low, at %08x: a number of the game there is taken for a pointer", img_lo);
+        host_log("digest: the program lies low, at %08x: a number of the game there is taken for a pointer", (u32)img_lo);
 }
 
 int win_canon(u32 w, u32 lo, u32 hi, u32 *out) __asm__("dw2_win_canon");
@@ -512,8 +516,8 @@ int win_canon(u32 w, u32 lo, u32 hi, u32 *out)
         *out = w - lo + linux_heap_canon;
         return 1;
     }
-    if (!linux_syms.s || (w - (u32)win_data_start >= (u32)win_end - (u32)win_data_start &&
-                          w - (u32)win_code_start >= (u32)win_code_end - (u32)win_code_start))
+    if (!linux_syms.s || (w - (u32)(haddr)win_data_start >= (u32)(haddr)win_end - (u32)(haddr)win_data_start &&
+                          w - (u32)(haddr)win_code_start >= (u32)(haddr)win_code_end - (u32)(haddr)win_code_start))
         return 0;
     s = sym_at(w);
     l = s ? table_slot(&linux_syms, s->name, s->dup) : 0;
@@ -521,10 +525,10 @@ int win_canon(u32 w, u32 lo, u32 hi, u32 *out)
         static int told;
         if (told++ < 20)
             host_log("digest: %08x (%s+%x) has no object of that name in the Linux program", w, s ? s->name : "?",
-                     s ? w - s->addr : 0);
+                     s ? (u32)(w - s->addr) : 0);
         return 0;
     }
-    *out = l->value + (w - s->addr);
+    *out = l->value + (u32)(w - s->addr);
     return 1;
 }
 
@@ -561,8 +565,18 @@ static void canon_test(void)
    is written to dw2.log as the Linux program writes a fault (port/src/runtime.c): what and where, the registers,
    the calls that led there by the frame pointers (game and port code keep them) and the code addresses on the
    stack, each named by the program's symbols; then the crash log file, and the program ends with code 4. */
-int host_backtrace_from(const u32 *fp, void **buf, int n);
-void host_symbol_line(u32 a, char *line, int size);
+int host_backtrace_from(const haddr *fp, void **buf, int n);
+void host_symbol_line(haddr a, char *line, int size);
+/* the registers of a context (the 64-bit program's: pc_link.py --m64) */
+#ifdef _WIN64
+#define CTX_IP(c) ((haddr)(c)->Rip)
+#define CTX_SP(c) ((haddr)(c)->Rsp)
+#define CTX_FP(c) ((haddr)(c)->Rbp)
+#else
+#define CTX_IP(c) ((haddr)(c)->Eip)
+#define CTX_SP(c) ((haddr)(c)->Esp)
+#define CTX_FP(c) ((haddr)(c)->Ebp)
+#endif
 extern HANDLE host_game_thread;
 
 static LONG WINAPI crash_filter(EXCEPTION_POINTERS *x)
@@ -579,31 +593,39 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *x)
     }
     host_crash_note("a fault (exception %08lx) in the program's code (the log below says where)",
                     (unsigned long)r->ExceptionCode);
-    host_log("crash: exception %08lx at %08lx%s", (unsigned long)r->ExceptionCode, (unsigned long)(u32)r->ExceptionAddress,
+    host_log("crash: exception %08lx at %p%s", (unsigned long)r->ExceptionCode, r->ExceptionAddress,
              GetCurrentThread() && GetCurrentThreadId() == GetThreadId(host_game_thread) ? " (the game thread)" : "");
     if ((r->ExceptionCode == EXCEPTION_ACCESS_VIOLATION || r->ExceptionCode == EXCEPTION_IN_PAGE_ERROR) &&
         r->NumberParameters >= 2)
-        host_log("  %s address %08lx", r->ExceptionInformation[0] == 0 ? "reading" : r->ExceptionInformation[0] == 8 ?
-                 "executing" : "writing", (unsigned long)r->ExceptionInformation[1]);
+        host_log("  %s address %p", r->ExceptionInformation[0] == 0 ? "reading" : r->ExceptionInformation[0] == 8 ?
+                 "executing" : "writing", (void *)r->ExceptionInformation[1]);
+#ifdef _WIN64
+    host_log("  rax rcx rdx rbx rsi rdi rbp rsp %016llx %016llx %016llx %016llx %016llx %016llx %016llx %016llx",
+             c->Rax, c->Rcx, c->Rdx, c->Rbx, c->Rsi, c->Rdi, c->Rbp, c->Rsp);
+    host_log("  r8-r15 %016llx %016llx %016llx %016llx %016llx %016llx %016llx %016llx",
+             c->R8, c->R9, c->R10, c->R11, c->R12, c->R13, c->R14, c->R15);
+    host_log("  rip %016llx eflags %08lx", c->Rip, c->EFlags);
+#else
     host_log("  eax ecx edx ebx esi edi ebp esp %08lx %08lx %08lx %08lx %08lx %08lx %08lx %08lx",
              c->Eax, c->Ecx, c->Edx, c->Ebx, c->Esi, c->Edi, c->Ebp, c->Esp);
     host_log("  eip %08lx eflags %08lx", c->Eip, c->EFlags);
+#endif
     host_log("backtrace:");
-    host_symbol_line((u32)c->Eip, line, sizeof line);
+    host_symbol_line(CTX_IP(c), line, sizeof line);
     host_log_write(line, (unsigned int)strlen(line));
-    n = host_backtrace_from((const u32 *)c->Ebp, frames, 48);
+    n = host_backtrace_from((const haddr *)CTX_FP(c), frames, 48);
     for (i = 0; i < n; i++) {
-        host_symbol_line((u32)frames[i], line, sizeof line);
+        host_symbol_line((haddr)frames[i], line, sizeof line);
         host_log_write(line, (unsigned int)strlen(line));
     }
     /* the frame chain stops at a bad call (through a null pointer): the code addresses on the stack instead */
     host_log("code addresses on the stack (newest first):");
     {
-        const u32 *sp = (const u32 *)c->Esp;
+        const haddr *sp = (const haddr *)CTX_SP(c);
         MEMORY_BASIC_INFORMATION mi;
         int words = 0;
         if (VirtualQuery(sp, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & PAGE_GUARD))
-            words = (int)(((u32)mi.BaseAddress + mi.RegionSize - (u32)sp) / 4);
+            words = (int)(((haddr)mi.BaseAddress + mi.RegionSize - (haddr)sp) / sizeof *sp);
         for (i = 0, m = 0; i < words && i < 256 && m < 24; i++)
             if (sp[i] >= img_text_lo && sp[i] < img_text_hi) {
                 host_symbol_line(sp[i], line, sizeof line);
@@ -640,10 +662,10 @@ static DWORD WINAPI game_thread(void *arg)
 }
 
 /* where the game thread is: its instruction and the return addresses of its frames */
-static u32 game_where(u32 *chain, int max)
+static haddr game_where(haddr *chain, int max)
 {
     CONTEXT c;
-    u32 eip = 0;
+    haddr eip = 0;
     int k;
     for (k = 0; k < max; k++)
         chain[k] = 0;
@@ -651,8 +673,8 @@ static u32 game_where(u32 *chain, int max)
         return 0;
     c.ContextFlags = CONTEXT_CONTROL;
     if (GetThreadContext(host_game_thread, &c)) {
-        eip = c.Eip;
-        host_backtrace_from((const u32 *)c.Ebp, (void **)chain, max);
+        eip = CTX_IP(&c);
+        host_backtrace_from((const haddr *)CTX_FP(&c), (void **)chain, max);
     }
     ResumeThread(host_game_thread);
     return eip;
@@ -670,20 +692,21 @@ static DWORD WINAPI status_thread(void *arg)
     int always = GetEnvironmentVariableA("DW2_HOSTSTATUS", 0, 0) != 0;
     (void)arg;
     for (;;) {
-        u32 eip, off = 0;
+        haddr eip;
+        u32 off = 0;
         const char *s;
         Sleep(5000);
         if (!always && video_frames)
             continue;
         {
-            u32 chain[8];
+            haddr chain[8];
             char line[600];
             int k, n = 0;
             eip = game_where(chain, 8);
             s = img_symbol_at(eip, &off);
-            host_log("status: game frames %u heap top %08x vblanks %u frames %ld game at %08x %s+%x",
+            host_log("status: game frames %u heap top %08x vblanks %u frames %ld game at %p %s+%x",
                      game_frames ? *game_frames : 0, heap_top ? *heap_top : 0, vblanks ? vblanks() : 0, video_frames,
-                     eip, s ? s : "(Windows)", off);
+                     (void *)eip, s ? s : "(Windows)", off);
             line[0] = 0;
             for (k = 0; k < 8 && chain[k] && n < 520; k++) {
                 s = img_symbol_at(chain[k], &off);
@@ -700,7 +723,7 @@ static DWORD WINAPI status_thread(void *arg)
    program's function that called (the first address of the program's code on the stack) */
 int host_port_threads(HANDLE *out, int max);      /* posix.c */
 #define PROF_SLOTS 4096
-typedef struct { u32 fn; u32 count; } prof_slot;
+typedef struct { haddr fn; u32 count; } prof_slot;
 
 static DWORD WINAPI profile_thread(void *arg)
 {
@@ -718,20 +741,21 @@ static DWORD WINAPI profile_thread(void *arg)
         n = 1 + host_port_threads(th + 1, 16);
         for (t = 0; t < n; t++) {
             CONTEXT c;
-            u32 eip, off = 0, h, k;
+            haddr eip;
+            u32 off = 0, h, k;
             const char *s;
             if (SuspendThread(th[t]) == (DWORD)-1)
                 continue;
             c.ContextFlags = CONTEXT_CONTROL;
-            eip = GetThreadContext(th[t], &c) ? c.Eip : 0;
+            eip = GetThreadContext(th[t], &c) ? CTX_IP(&c) : 0;
             s = img_symbol_at(eip, &off);
             if (!s && eip) {              /* outside the image (the host, Windows): the image function that called */
-                const u32 *sp = (const u32 *)c.Esp;
+                const haddr *sp = (const haddr *)CTX_SP(&c);
                 MEMORY_BASIC_INFORMATION mi;
-                u32 via = 0;
+                haddr via = 0;
                 int w, nw = 0;
                 if (VirtualQuery(sp, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & PAGE_GUARD))
-                    nw = (int)(((u32)mi.BaseAddress + mi.RegionSize - (u32)sp) / 4);
+                    nw = (int)(((haddr)mi.BaseAddress + mi.RegionSize - (haddr)sp) / sizeof *sp);
                 if (nw > 96) nw = 96;
                 for (w = 0; w < nw && !via; w++)
                     if (img_symbol_at(sp[w], &off))
@@ -742,7 +766,7 @@ static DWORD WINAPI profile_thread(void *arg)
                 ResumeThread(th[t]);
                 eip = s ? eip - off : 1;
             }
-            h = (eip * 2654435761u) >> 20;
+            h = ((u32)eip * 2654435761u) >> 20;
             for (k = 0; k < 64; k++, h = (h + 1) & (PROF_SLOTS - 1))
                 if (slots[t][h].fn == eip || !slots[t][h].fn) {
                     slots[t][h].fn = eip;
@@ -775,7 +799,7 @@ static DWORD WINAPI profile_thread(void *arg)
                 if (!slots[t][best].count)
                     break;
                 {
-                    const char *s = slots[t][best].fn == 1 ? "(host or system)" : img_symbol_at(slots[t][best].fn & ~1u, &off);
+                    const char *s = slots[t][best].fn == 1 ? "(host or system)" : img_symbol_at(slots[t][best].fn & ~(haddr)1, &off);
                     host_log("  %5.1f%%  %s%s", 100.0 * slots[t][best].count / totals[t],
                              slots[t][best].fn != 1 && (slots[t][best].fn & 1) ? "host or system, called from " : "", s ? s : "?");
                 }
@@ -1353,7 +1377,7 @@ __attribute__((constructor(100))) static void host_first(void)
     SetCurrentDirectoryA(host_dir);
     log_open();
     image_ranges();
-    host_log("the program: %08x-%08x", img_lo, img_hi);
+    host_log("the program: %p-%p", (void *)img_lo, (void *)img_hi);
     SetUnhandledExceptionFilter(crash_filter);
     canon_test();
     find_game_files();

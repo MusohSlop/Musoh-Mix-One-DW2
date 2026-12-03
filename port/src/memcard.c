@@ -10,7 +10,7 @@
    gives them: GetInfo 0 (formatted; -1 the first time, a newly inserted card), Open a descriptor or -4 (no such
    file), Read and Write the byte count, Seek the new position, GetDir the number of entries (with "." and ".." for
    "dir/ *", as on a card), Mkdir 0 or -4 (it exists), Chdir 0 or -4. */
-typedef unsigned int dw2_size_t;
+typedef __SIZE_TYPE__ dw2_size_t;
 int open(const char *path, int flags, ...);
 int close(int fd);
 long read(int fd, void *buf, dw2_size_t n);

@@ -1,7 +1,7 @@
 /* port/src/services.c: headless pad, memory card and sound services, libgcc and GCC 2.9 C++ runtime helpers
    (PC build only). These let the game run without a window, input or audio; each is replaced by the real port
    service later (SDL input, save files, the SPU2-style mixer). */
-typedef unsigned int dw2_size_t;
+typedef __SIZE_TYPE__ dw2_size_t;
 void free(void *);
 void abort(void);
 void dw2_log(const char *a, const char *b);

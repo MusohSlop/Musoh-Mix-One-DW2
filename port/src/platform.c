@@ -8,7 +8,7 @@
    SIF/IOP: the IOP is not emulated; module loads, reboots and syncs succeed at once.
    (No GS, DMA, VIF or VU: the game's frames are the renderer's command lists, port/src/render.c.) */
 
-typedef unsigned int dw2_size_t;
+typedef __SIZE_TYPE__ dw2_size_t;
 typedef void (*dw2_sighandler)(int);
 dw2_sighandler signal(int sig, dw2_sighandler handler);
 struct dw2_timeval { long tv_sec, tv_usec; };
@@ -69,7 +69,7 @@ static void run_handlers(int cause)
    28 unit slots and the 28 horse slots are shown, and the first unit's two weapon models (pointer, packet count) */
 int snprintf(char *s, __SIZE_TYPE__ n, const char *f, ...);
 int open(const char *path, int flags, ...);
-int write(int fd, const void *buf, unsigned int n);
+int write(int fd, const void *buf, __SIZE_TYPE__ n);
 int close(int fd);
 extern unsigned char *gDData __attribute__((weak));
 extern int gGameMode __attribute__((weak));
@@ -91,7 +91,7 @@ static void unit_probe(void)
     for (i = 0; i < 2; i++) {
         w[i] = *(unsigned int *)(gDData + 0x3b0 + i * 0xec0 + 0xeb4);
         if (w[i] >= 0x100000 && w[i] < 0x2000000)
-            n[i] = *(unsigned int *)(w[i] + 12);
+            n[i] = *(unsigned int *)(__UINTPTR_TYPE__)(w[i] + 12);     /* (a PS2 RAM address: the 32-bit window build's) */
     }
     snprintf(line, sizeof line, "mode %x units %07x horses %07x coords %d bones %d weapon %x (%u) %x (%u)", (unsigned int)gGameMode, units,
              horses, *(short *)(gDData + 0x20), *(short *)(gDData + 0x22), w[0], n[0], w[1], n[1]);
@@ -99,15 +99,15 @@ static void unit_probe(void)
     {   /* once: the start of the first weapon's first packet (the VIF codes of a rigid model) */
         static int dumped;
         if (!dumped && n[0] && n[0] < 64) {
-            unsigned int refs = *(unsigned int *)(w[0] + 16), q;
+            unsigned int refs = *(unsigned int *)(__UINTPTR_TYPE__)(w[0] + 16), q;
             if (refs >= 0x100000 && refs < 0x2000000) {
-                unsigned int qwc = *(unsigned int *)(refs + 4), pk = *(unsigned int *)(refs + 8);
+                unsigned int qwc = *(unsigned int *)(__UINTPTR_TYPE__)(refs + 4), pk = *(unsigned int *)(__UINTPTR_TYPE__)(refs + 8);
                 dumped = 1;
-                snprintf(line, sizeof line, "tex0 %08x%08x refs %x qwc %u packet %x", *(unsigned int *)(w[0] + 4),
-                         *(unsigned int *)w[0], refs, qwc, pk);
+                snprintf(line, sizeof line, "tex0 %08x%08x refs %x qwc %u packet %x", *(unsigned int *)(__UINTPTR_TYPE__)(w[0] + 4),
+                         *(unsigned int *)(__UINTPTR_TYPE__)w[0], refs, qwc, pk);
                 dw2_log("weapon: ", line);
                 for (q = 0; q < 24 && q < qwc && pk >= 0x100000 && pk < 0x2000000; q++) {
-                    const unsigned int *d = (const unsigned int *)(pk + q * 16);
+                    const unsigned int *d = (const unsigned int *)(__UINTPTR_TYPE__)(pk + q * 16);
                     snprintf(line, sizeof line, "%02u: %08x %08x %08x %08x", q, d[0], d[1], d[2], d[3]);
                     dw2_log("weapon: ", line);
                 }
@@ -405,6 +405,8 @@ static void canon_dump(int d, const void *p, unsigned int n)
 extern unsigned char maindata[], group_info[], gPlayerData[];
 extern unsigned char *unit_group;
 extern unsigned int dw2_rand_next;            /* services.c: the game's rand() */
+void dw2_alloc_log_flush(void);               /* heap.c */
+const unsigned char *dw2_wide_object(int k, unsigned int *size);     /* digest64.c (the 64-bit program) */
 static void digest(int waited)
 {
     static int fd = -2;
@@ -416,11 +418,25 @@ static void digest(int waited)
     }
     if (fd < 0 || !waited)
         return;
+    dw2_alloc_log_flush();                  /* (heap.c: DW2_ALLOCLOG, written up to this tick) */
+#if __SIZEOF_POINTER__ == 8
+    {   /* the 64-bit program: its objects in the 32-bit program's layout, its pointers as that program's words
+           (digest64.c, DW2_WIDEMAP) */
+        int k;
+        for (k = 0; k < 4; k++) {
+            unsigned int n;
+            const unsigned char *b = dw2_wide_object(k, &n);
+            if (b)
+                h = fnv(h, b, n);
+        }
+    }
+#else
     h = fnv_canon(h, maindata, 0x3e00);
     h = fnv_canon(h, group_info, 0x9f60);
     h = fnv_canon(h, gPlayerData, 0x30);
     if (unit_group)
         h = fnv_canon(h, unit_group, 145 * 5344);
+#endif
     h = fnv(h, &dw2_rand_next, 4);
     write(fd, line, (unsigned int)snprintf(line, sizeof line, "%u %08x\n", waited_ticks, h));
     {   /* DW2_DIGESTDUMP=N: what tick N's hash was made of, to digest-N.bin beside the digest */
@@ -448,11 +464,22 @@ static void digest(int waited)
             snprintf(name, sizeof name, "digest-%d.canon", at);
             d = open(name, 0x241, 0644);
             if (d >= 0) {
+#if __SIZEOF_POINTER__ == 8
+                int k;                      /* (the 64-bit program: the words hashed, in the 32-bit layout; the .bin
+                                               above is this program's memory with the 32-bit sizes, for reading only) */
+                for (k = 0; k < 4; k++) {
+                    unsigned int n;
+                    const unsigned char *b = dw2_wide_object(k, &n);
+                    if (b)
+                        write(d, b, n);
+                }
+#else
                 canon_dump(d, maindata, 0x3e00);
                 canon_dump(d, group_info, 0x9f60);
                 canon_dump(d, gPlayerData, 0x30);
                 if (unit_group)
                     canon_dump(d, unit_group, 145 * 5344);
+#endif
                 write(d, &dw2_rand_next, 4);
                 close(d);
             }
@@ -654,12 +681,18 @@ static void watchdog(int sig)
 /* DW2_PROFILE=1: sample the running thread's EIP 250 times per CPU second; on SIGTERM (the end of a timed run)
    print the 1500 busiest 64-byte code ranges with their symbols. */
 #define PROF_BINS 65536
-static unsigned int *prof_addr, *prof_count, prof_total;   /* outside the emulated RAM (dw2_big_alloc) */
+static __UINTPTR_TYPE__ *prof_addr;
+static unsigned int *prof_count, prof_total;   /* outside the emulated RAM (dw2_big_alloc) */
 void *dw2_big_alloc(unsigned int size);
 
 static void prof_sample(int sig, void *info, void *context)
 {
+#if __SIZEOF_POINTER__ == 8
+    __UINTPTR_TYPE__ eip = ((__UINTPTR_TYPE__ *)((char *)context + 40))[16] & ~(__UINTPTR_TYPE__)63;     /* (x86-64: RIP) */
+    unsigned int h = (unsigned int)(eip >> 6) * 2654435761u >> 16, i;
+#else
     unsigned int eip = ((unsigned int *)((char *)context + 20))[14] & ~63u, h = (eip >> 6) * 2654435761u >> 16, i;
+#endif
     (void)sig;
     (void)info;
     for (i = 0; i < 64; i++, h = (h + 1) & (PROF_BINS - 1))
@@ -720,7 +753,7 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
 #else
     if (getenv("DW2_PROFILE")) {
         struct dw2_sigaction_p sa;
-        prof_addr = dw2_big_alloc(PROF_BINS * 4);
+        prof_addr = dw2_big_alloc(PROF_BINS * sizeof *prof_addr);
         prof_count = dw2_big_alloc(PROF_BINS * 4);
         struct dw2_itimerval d;
         int i;

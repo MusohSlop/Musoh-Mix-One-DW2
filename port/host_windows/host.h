@@ -8,13 +8,15 @@
 typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
+/* an address as an integer: 4 bytes in the 32-bit program, 8 in the 64-bit one (pc_link.py --m64) */
+typedef UINT_PTR haddr;
 
 /* ---------------------------------------------------------------- the program (host_main.c) */
 
-extern u32 img_lo, img_hi;          /* the program's image where Windows put it */
-extern u32 img_text_lo, img_text_hi; /* its code */
+extern haddr img_lo, img_hi;          /* the program's image where Windows put it */
+extern haddr img_text_lo, img_text_hi; /* its code */
 void *img_symbol(const char *name);  /* a function or global of the program by name (its symbol table), or 0 */
-const char *img_symbol_at(u32 addr, u32 *offset);   /* the function or object containing addr, or 0 */
+const char *img_symbol_at(haddr addr, u32 *offset);   /* the function or object containing addr, or 0 */
 void host_log(const char *fmt, ...);
 void host_log_write(const char *s, unsigned int n);
 void host_fatal(const char *fmt, ...) __attribute__((noreturn));

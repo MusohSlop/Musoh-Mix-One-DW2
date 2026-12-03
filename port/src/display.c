@@ -20,7 +20,7 @@
 typedef unsigned int u32;
 typedef unsigned long long u64;
 void dw2_log(const char *a, const char *b);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 
 r_display r_display_state;
 
