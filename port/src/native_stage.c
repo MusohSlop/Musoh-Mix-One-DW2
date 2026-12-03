@@ -41,8 +41,8 @@ void r_list_job(void *packet, unsigned int imm);           /* render.c: a job at
 void r_list_mark(const void *at, unsigned int imm);
 void r_list_scene(const void *at, unsigned int s, unsigned int k);    /* render.c: the opening's scene jobs */
 int r_list_scene_last(const void *at, unsigned int s, unsigned int k);
-int snprintf(char *out, unsigned int size, const char *format, ...);
-void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
+void dw2_draw_native(const u32 *qw, unsigned int n, __UINTPTR_TYPE__ name, unsigned int size);
 int dw2_native_on(const char *family);
 
 /* ---------------------------------------------------------------- the vector unit's arithmetic */
@@ -1815,11 +1815,11 @@ static void brief_mark(unsigned int imm)
         goto bad;
     count();
     for (r = 0; r < (int)nkicks; r++)
-        dw2_draw_native(kick_at[r], kick_len[r], (u32)j->data, j->qwc * 16);
+        dw2_draw_native(kick_at[r], kick_len[r], (__UINTPTR_TYPE__)j->data, j->qwc * 16);
     wr_clip(clip);
     return;
 bad:
-    never(&shape, "a block of another shape", (u32)j->data, j->qwc);
+    never(&shape, "a block of another shape", (u32)(__UINTPTR_TYPE__)j->data, j->qwc);
 }
 
 /* ---------------------------------------------------------------- at the MARK */
@@ -1839,7 +1839,7 @@ static void drawenv_mark(const u32 *q)
    first quadword, which the program kicked as they were) */
 static void gs_mark(const u32 *q, u32 n)
 {
-    r_object((u32)q, n);
+    r_object((__UINTPTR_TYPE__)q, n);
     r_state_pairs((const unsigned long long *)(q + 4), n - 1);
 }
 
@@ -1881,11 +1881,11 @@ void dw2_native_cells_mark(unsigned int imm)
         kick_len[nkicks++] = n;
         count();
         for (k = 0; k < nkicks; k++)
-            dw2_draw_native(kick_at[k], kick_len[k], (u32)j->batch, j->qwc * 16);
+            dw2_draw_native(kick_at[k], kick_len[k], (__UINTPTR_TYPE__)j->batch, j->qwc * 16);
         wr_clip(clip);
         return;
     }
-    never(&shape, "a cells batch of another shape", (u32)j->batch, j->qwc);
+    never(&shape, "a cells batch of another shape", (u32)(__UINTPTR_TYPE__)j->batch, j->qwc);
 }
 
 /* ---------------------------------------------------------------- the arrows: MPG_Start's DRAW_ARROW (MSCAL 0x04)
@@ -2327,7 +2327,7 @@ static void particles_mark(const sjob *j)
         never(&noenv, "particles before their set-up (drawn with zero matrices)", 0, frames);
     for (i = 0; i * 12 < j->qwc; i++)
         if (!particle_run(i == 0, j->batch + i * 12 * 4))
-            never(&shape, "a particle batch whose packet is not the program's", (u32)j->batch, i);
+            never(&shape, "a particle batch whose packet is not the program's", (u32)(__UINTPTR_TYPE__)j->batch, i);
         else
             family_count(1);
 }
@@ -2390,7 +2390,7 @@ static void sh_end(u32 pc)
 {
     u32 h = 2166136261u, k;
     char line[32];
-    long write(int fd, const void *buf, unsigned int n);
+    long write(int fd, const void *buf, __SIZE_TYPE__ n);
     if (sh_fd < 0 || ((sh_in & 63) && (sh_at & 0xffff) < 0x2000))     /* (ParticleVu1: every run) */
         return;
     for (k = 0; k < nkicks; k++) {             /* (the GS reads no fourth word of a packed ST: not hashed) */
@@ -3454,7 +3454,7 @@ static int sc_decode(sdec *d, const u32 *pk, u32 qwc)
 
 static u32 sc_hash(const u32 *pk)
 {
-    u32 a = (u32)pk >> 4;
+    u32 a = (u32)(__UINTPTR_TYPE__)pk >> 4;
     return (a ^ (a >> 13) ^ (a >> 21)) & (SC_DECS - 1);
 }
 
@@ -3499,14 +3499,15 @@ static const sdec *sc_find(const u32 *pk, u32 qwc)
 /* CModelData::Create (PC guard): each prim's packet decoded now */
 void dw2_scene_load(const void *prims, int count)
 {
-    const u32 *p = (const u32 *)prims;
+    /* the prims as CModelData::SPrimData has them (include/177_ModelObj.h): the packet's address, its quadwords */
+    const struct { const u32 *packet; u32 qwc, key; unsigned short material, texture; } *p = prims;
     int k;
     if (!dw2_scene_on())
         return;
     sc_alloc();
-    for (k = 0; k < count; k++, p += 4)
-        if (p[0])
-            sc_decode(sc_entry((const u32 *)p[0]), (const u32 *)p[0], p[1]);
+    for (k = 0; k < count; k++, p++)
+        if (p->packet)
+            sc_decode(sc_entry(p->packet), p->packet, p->qwc);
 }
 
 /* the job the next operations join: a new one at the place p of the scene's list, unless the list's last entry is the
@@ -3674,7 +3675,7 @@ unsigned int *dw2_scene_batch(unsigned int *p, const void *packet, unsigned int 
     sc_alloc();
     d = sc_find((const u32 *)packet, qwc);
     if (!d->ok) {
-        never(&shape, "a scene batch of another shape", (u32)packet, qwc);
+        never(&shape, "a scene batch of another shape", (u32)(__UINTPTR_TYPE__)packet, qwc);
         return p;
     }
     c = sc_room(sizeof *d);
@@ -3861,7 +3862,7 @@ static void arrows_mark(const sjob *j)
 {
     static u32 shape;
     if (!draw_arrow(j->aux, j->batch))
-        never(&shape, "arrows of another shape", (u32)j->batch, 0);
+        never(&shape, "arrows of another shape", (u32)(__UINTPTR_TYPE__)j->batch, 0);
     else
         family_count(0);
 }

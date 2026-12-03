@@ -13,11 +13,11 @@
 #include "pc_mods.h"
 
 int open(const char *path, int flags, ...);
-int read(int fd, void *buf, unsigned int n);
-int write(int fd, const void *buf, unsigned int n);
+int read(int fd, void *buf, __SIZE_TYPE__ n);
+int write(int fd, const void *buf, __SIZE_TYPE__ n);
 int close(int fd);
 char *getenv(const char *name);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
 
 int dw2_mods[DW2_MOD_COUNT];
@@ -114,14 +114,14 @@ void dw2_mods_save(void)
      mem_lev_to + 10, + 11 [368d4a]  the model and the moves of a bodyguard of the highest rank
      gAtkDataArrow + 9 [368629]      an arrow's damage (VERY HARD)                                              */
 #include "pc_mods_data.h"
-void *memcpy(void *dst, const void *src, unsigned int n);
+void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 extern int gMaxDispCnt, MKNJ_NameDisp, TitleWorldTimer;
-extern unsigned int movie_abortfunc[1];
+extern void *movie_abortfunc[1];
 int movie_skip_key(void);
 extern unsigned char gAtkDataInvolve[], scenario_data[], unit_data_table[], gstatus[], mem_lev_to[], gMotionTable[],
                      gAtkDataArrow[];
 
-typedef struct { unsigned char was[4]; char held; } Kept;
+typedef struct { unsigned char was[sizeof(void *)]; char held; } Kept;     /* (a pointer at most) */
 
 /* `n` bytes at `at`: `bytes` while `on`, and what was there before when that ends */
 static void hold(int on, void *at, const void *bytes, int n, Kept *k)
@@ -151,7 +151,7 @@ static void hold_byte(int on, unsigned char *at, int value, Kept *k)
    as it was, so an event sets the range it wants. dw2_mod_far says the far range is in force; dw2_mod_fog is
    the range the game meant meanwhile, put back when the modification is switched off. */
 extern float Fog_inf[6];                            /* 020_stage: [2] near, [3] far */
-extern unsigned char TopOfEvContObj[4];
+extern unsigned char TopOfEvContObj[sizeof(void *)];
 int dw2_mod_far;
 float dw2_mod_fog[2];
 static char fog_held;
@@ -171,8 +171,9 @@ void dw2_mod_fog_game(float *near_far)
 
 static void fog_tick(void)
 {
-    int event_runs, far;
-    memcpy(&event_runs, TopOfEvContObj, 4);
+    __UINTPTR_TYPE__ event_runs;           /* (the list's head: a pointer) */
+    int far;
+    memcpy(&event_runs, TopOfEvContObj, sizeof event_runs);
     far = MOD(DRAW_DISTANCE) && !event_runs;
     if (far) {
         if (!fog_held || Fog_inf[2] != FOG_NEAR || Fog_inf[3] != FOG_FAR) {     /* the game's own (an event's) */
@@ -238,8 +239,8 @@ void dw2_mods_tick(void)
     hold_byte(MOD(VERY_HARD), gAtkDataArrow + 9, 0x24, &arrow);
     {   /* SKIP WITH X [3e22b0]: every movie asks movie_skip_key whether to end */
         static Kept skip;
-        unsigned int key = (unsigned int)movie_skip_key;
-        hold(MOD(SKIP_WITH_X), movie_abortfunc, &key, 4, &skip);
+        void *key = (void *)movie_skip_key;
+        hold(MOD(SKIP_WITH_X), movie_abortfunc, &key, sizeof key, &skip);
     }
     fog_tick();
 }

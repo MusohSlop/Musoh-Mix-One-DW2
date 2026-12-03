@@ -21,4 +21,5 @@ env DW2_NOMOVIE=1 DW2_RESOLUTION=1 DW2_FIXED_SEED=1 DW2_LOCKSTEP=1 DW2_DIGEST=$D
     DW2_TICKSHOTS="$(cat "$TICKS")" DW2_PAD="$(cat "$PAD")" $ENVS \
     xvfb-run -a -s '-screen 0 1280x800x24' timeout -s KILL $SECS ./dw2-$REG > $D/run.out 2>&1
 cp dw2.log $D/ 2>/dev/null
-echo "$T: $(wc -l < $D/digest.txt) ticks, $(ls $D/*.ppm 2>/dev/null | wc -l) frames; $(grep -c 'crash\|fatal' $D/dw2.log) crash lines"
+LOG=$D/dw2.log; [ -f "$LOG" ] || LOG=$D/run.out     # (DW2_NOHOST: no host, no dw2.log; the 64-bit program on the guest)
+echo "$T: $(wc -l < $D/digest.txt) ticks, $(ls $D/*.ppm 2>/dev/null | wc -l) frames; $(grep -c 'crash\|fatal' $LOG) crash lines"

@@ -12,8 +12,8 @@ typedef unsigned char u8;
 
 char *getenv(const char *name);
 int open(const char *path, int flags, ...);
-int write(int fd, const void *buf, unsigned int n);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int write(int fd, const void *buf, __SIZE_TYPE__ n);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 
 static int dump_fd = -2;
 static const void *seen[512];
@@ -110,7 +110,7 @@ void dw2_dev_model(const void *header, const void *unit, int unit_qwc)
             return;
     seen[nseen++] = header;
     k = snprintf(line, sizeof line, "model %08x: tag %08x%08x, %u references; the unit's packet %d qw\n",
-                 (u32)header, h->tag[1], h->tag[0], h->ref_count, unit_qwc);
+                 (u32)(__UINTPTR_TYPE__)header, h->tag[1], h->tag[0], h->ref_count, unit_qwc);
     out(line, k);
     {
         const u32 *u = (const u32 *)unit;
@@ -122,7 +122,7 @@ void dw2_dev_model(const void *header, const void *unit, int unit_qwc)
         }
     }
     for (r = 0; r < h->ref_count && r < 64; r++) {
-        k = snprintf(line, sizeof line, " reference %u: %u qw at %08x\n", r, h->refs[r].qwc, (u32)h->refs[r].data);
+        k = snprintf(line, sizeof line, " reference %u: %u qw at %08x\n", r, h->refs[r].qwc, (u32)(__UINTPTR_TYPE__)h->refs[r].data);
         out(line, k);
         vif_list(h->refs[r].data, h->refs[r].qwc);
     }
@@ -143,10 +143,10 @@ void dw2_dev_weapon(const void *weapon)
         if (seen[k] == weapon)
             return;
     seen[nseen++] = weapon;
-    k = snprintf(line, sizeof line, "weapon %08x: %u references\n", (u32)weapon, w->count);
+    k = snprintf(line, sizeof line, "weapon %08x: %u references\n", (u32)(__UINTPTR_TYPE__)weapon, w->count);
     out(line, k);
     for (r = 0; r < w->count && r < 16; r++) {
-        k = snprintf(line, sizeof line, " reference %u: %u qw at %08x\n", r, w->refs[r].qwc, (u32)w->refs[r].data);
+        k = snprintf(line, sizeof line, " reference %u: %u qw at %08x\n", r, w->refs[r].qwc, (u32)(__UINTPTR_TYPE__)w->refs[r].data);
         out(line, k);
         vif_list(w->refs[r].data, w->refs[r].qwc);
     }

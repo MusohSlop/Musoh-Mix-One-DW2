@@ -26,7 +26,7 @@ typedef unsigned char u8;
 typedef unsigned long long u64;
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 char *getenv(const char *name);
 
 /* ---------------------------------------------------------------- formats and blocks */

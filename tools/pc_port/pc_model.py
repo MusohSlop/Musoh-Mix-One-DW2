@@ -126,7 +126,13 @@ def named_anonymous_namespace(text):
     C++ makes them internal and drops the ones the file itself does not use. A per-file name keeps them external
     and apart; gcc2_demangle.normalize reads `dw2_anon_<hash>::` as the anonymous namespace when pairing names."""
     import hashlib
-    tag = 'dw2_anon_' + hashlib.sha1(text.encode('latin1', 'replace')).hexdigest()[:10]
+    # (the tag is the unit's file name hashed, not its text: the text differs between the compilers of one program,
+    # Linux's gcc and MinGW's (__UINTPTR_TYPE__ is `long unsigned int` on one x86-64 and `long long unsigned int` on
+    # the other), and between checkouts (the line markers' paths), and the Windows program renames its objects'
+    # names by the Linux program's)
+    m = re.match(r'\s*#\s*\d+\s+"([^"]*)"', text)
+    key = m.group(1).replace('\\', '/').rsplit('/', 1)[-1] if m else text
+    tag = 'dw2_anon_' + hashlib.sha1(key.encode('latin1', 'replace')).hexdigest()[:10]
     return re.sub(r'\bnamespace(\s*)\{', 'namespace %s {} using namespace %s; namespace %s {' % (tag, tag, tag), text)
 
 

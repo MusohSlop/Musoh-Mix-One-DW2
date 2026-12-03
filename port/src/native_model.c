@@ -34,7 +34,7 @@ char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
 void r_list_job(void *packet, unsigned int imm);           /* render.c: a job at the place the frame's packet is written up to */
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 #include "dw2_render.h"
 extern float GsWSMATRIX[4][4];
 
@@ -385,7 +385,7 @@ static int compute(const njob *jb, u32 *ends)
    a pixel, its depth and fog four bits up and the "no triangle ends here" bit 15 of the fourth word, as the drawing
    chip took them. The draws are named by the block they are of (r_object). */
 static r_vertex *vtx;
-static void emit(const u32 *o, u32 qwc, u32 name, u32 size)
+static void emit(const u32 *o, u32 qwc, __UINTPTR_TYPE__ name, u32 size)
 {
     u32 at = 0;
     if (!vtx)
@@ -524,7 +524,7 @@ static void weapon_mark(int s, int i)
         u32 *t = (u32 *)w->tex;
         r_material m;
         unsigned long long tex0 = t[4] | (unsigned long long)t[5] << 32;
-        r_object((u32)t, 2);
+        r_object((__UINTPTR_TYPE__)t, 2);
         __builtin_memset(&m, 0, sizeof m);
         if (!r_material_word(&m, 7, tex0))        /* (TEX0_2 given as its register, not as a pair) */
             r_state_word(7, tex0);
@@ -556,14 +556,14 @@ static void weapon_mark(int s, int i)
         }
         used = 0;
         for (r = 0; r < w->count; r++) {
-            emit(out + used * 4, ends[r] - used, (u32)w->refs[r].data, w->refs[r].qwc * 16);
+            emit(out + used * 4, ends[r] - used, (__UINTPTR_TYPE__)w->refs[r].data, w->refs[r].qwc * 16);
             used = ends[r];
         }
         return;
     }
 vu: {
         static u32 range;
-        never(&range, unit_ok ? "a weapon whose arithmetic leaves the finite range" : "a weapon of a model not drawn", (u32)w->refs, w->count);
+        never(&range, unit_ok ? "a weapon whose arithmetic leaves the finite range" : "a weapon of a model not drawn", (u32)(__UINTPTR_TYPE__)w->refs, w->count);
     }
 }
 
@@ -683,16 +683,16 @@ static void native_mark(unsigned int imm)
     if (h->ref_count > 256 || !compute(jb, ends)) {     /* (a value out of the finite range; on the PS2 the vector unit's) */
         static u32 range;
         stats[2]++;
-        never(&range, "a model whose arithmetic leaves the finite range", (u32)jb->unit, h->ref_count);
+        never(&range, "a model whose arithmetic leaves the finite range", (u32)(__UINTPTR_TYPE__)jb->unit, h->ref_count);
         return;
     }
     stats[0]++;
     unit_ok = 1;
     unit_drawn = jb->unit;
-    r_object((u32)jb->unit, 4);                 /* qw 2-3: TEX0 and ALPHA, as DIRECT 3 gave them */
+    r_object((__UINTPTR_TYPE__)jb->unit, 4);                 /* qw 2-3: TEX0 and ALPHA, as DIRECT 3 gave them */
     r_state_pairs((const unsigned long long *)(jb->unit + 8), 2);
     for (r = 0; r < h->ref_count; r++) {
-        emit(out + at * 4, ends[r] - at, (u32)h->refs[r].data, h->refs[r].qwc * 16);
+        emit(out + at * 4, ends[r] - at, (__UINTPTR_TYPE__)h->refs[r].data, h->refs[r].qwc * 16);
         at = ends[r];
     }
     if (stats[0] % 100000 == 1) {
@@ -717,16 +717,16 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
        none of these is seen in the measured runs) */
     s = slot_now();
     if (!camera_at || camera_frame != frames) {
-        never(&nocam, "(to the vector unit) a model before its frame's camera", (u32)unit, frames);
+        never(&nocam, "(to the vector unit) a model before its frame's camera", (u32)(__UINTPTR_TYPE__)unit, frames);
         return 0;
     }
     if (njobs[s] >= JOBS) {
-        never(&full, "(to the vector unit) a frame with too many models", (u32)unit, frames);
+        never(&full, "(to the vector unit) a frame with too many models", (u32)(__UINTPTR_TYPE__)unit, frames);
         return 0;
     }
     if (!model_shape(h) || unit[13 * 4 + 2] - 1 >= MAX_BONES) {
         stats[1]++;
-        never(&shape, "(to the vector unit) a model of another shape", (u32)unit, unit[13 * 4 + 2]);
+        never(&shape, "(to the vector unit) a model of another shape", (u32)(__UINTPTR_TYPE__)unit, unit[13 * 4 + 2]);
         return 0;
     }
     k = njobs[s]++;

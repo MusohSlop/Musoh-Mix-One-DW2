@@ -7,8 +7,10 @@
    the PS2 kept in the scratchpad are named port memory (named_memory.c, frame_parity.c), no unit forms a mirror
    address and nothing reads a hardware register. */
 
+#include "dw2_word.h"
+/* (a size the game passes: the low 32 bits of the register, whatever width the caller's declaration gives it) */
 typedef unsigned int dw2_size_t;
-void *mmap(void *addr, dw2_size_t len, int prot, int flags, int fd, long off);
+void *mmap(void *addr, __SIZE_TYPE__ len, int prot, int flags, int fd, long off);
 void dw2_log(const char *a, const char *b);
 void _exit(int);
 char *getenv(const char *name);
@@ -17,7 +19,7 @@ char *getenv(const char *name);
 #define MAP_PRIVATE 0x02
 #define MAP_ANONYMOUS 0x20
 
-static unsigned int heap_lo, heap_hi;   /* the allocator's arena (heap_arena) */
+static dw2_uptr heap_lo, heap_hi;       /* the allocator's arena (heap_arena) */
 
 
 /* The PS2 heap runs from the program's _end to the 64 KB stack under 0x1ff0000: 27.07 MB on the US disc, less on
@@ -26,7 +28,7 @@ static unsigned int heap_lo, heap_hi;   /* the allocator's arena (heap_arena) */
 #ifndef DW2_REGION
 #define DW2_REGION 1
 #endif
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 static const unsigned int ps2_end[5] = { 0x00474914u, 0x004ced54u, 0x00501cd4u, 0x00510214u, 0x00511654u };  /* jp us eu fr de */
 #define PS2_HEAP_SIZE (0x01fe0000u - ps2_end[DW2_REGION])
 static void heap_check(void)
@@ -34,7 +36,7 @@ static void heap_check(void)
     unsigned int ps2 = PS2_HEAP_SIZE;
     if (heap_hi - heap_lo < ps2) {
         char line[64];
-        snprintf(line, sizeof line, "%u KB, the PS2's is %u KB", (heap_hi - heap_lo) / 1024, ps2 / 1024);
+        snprintf(line, sizeof line, "%u KB, the PS2's is %u KB", (unsigned int)(heap_hi - heap_lo) / 1024, ps2 / 1024);
         dw2_log("the heap is smaller than this release's on the PS2: ", line);
     }
 }
@@ -52,12 +54,20 @@ static void heap_check(void)
    digest still differs, a dump of the tick decides (tools/pc_port/dump_compare.py). */
 extern char _end[], __executable_start[];
 unsigned int dw2_heap_canon;
+/* (64-bit: twice the PS2's heap. The game's objects that hold pointers are larger there, and every block's header
+   is 32 bytes, not 16: the PS2's size would run out where the PS2 does not. heap_check still says when the arena is
+   smaller than the PS2's.) */
+#if __SIZEOF_POINTER__ == 8
+#define ARENA_SIZE (PS2_HEAP_SIZE * 2u)
+#else
+#define ARENA_SIZE PS2_HEAP_SIZE
+#endif
 static void heap_arena(void)
 {
-    unsigned int size = (PS2_HEAP_SIZE + 15u) & ~15u, hint = 0;
+    dw2_uptr size = (ARENA_SIZE + 15u) & ~15u, hint = 0;
     const char *e = getenv("DW2_HEAPAT");
     char *p, line[64];
-    dw2_heap_canon = ((unsigned int)_end - (unsigned int)__executable_start + 0x00200000u + 0xffffu) & ~0xffffu;
+    dw2_heap_canon = ((unsigned int)(dw2_uptr)_end - (unsigned int)(dw2_uptr)__executable_start + 0x00200000u + 0xffffu) & ~0xffffu;
     for (; e && *e; e++)
         if ((*e >= '0' && *e <= '9') || ((*e | 32) >= 'a' && (*e | 32) <= 'f'))
             hint = hint * 16 + (unsigned int)(*e <= '9' ? *e - '0' : (*e | 32) - 'a' + 10);
@@ -69,10 +79,10 @@ static void heap_arena(void)
             dw2_log("cannot allocate the game's heap", 0);
             _exit(5);
         }
-        heap_lo = ((unsigned int)p + 0xffffu) & ~0xffffu;
+        heap_lo = ((dw2_uptr)p + 0xffffu) & ~(dw2_uptr)0xffffu;
         heap_hi = heap_lo + size;
     }
-    snprintf(line, sizeof line, "%08x-%08x (%u KB)", heap_lo, heap_hi, (heap_hi - heap_lo) / 1024);
+    snprintf(line, sizeof line, DW2_PX "-" DW2_PX " (%u KB)", DW2_PXA(heap_lo), DW2_PXA(heap_hi), (unsigned int)(heap_hi - heap_lo) / 1024);
     dw2_log("heap: the arena at ", line);
     heap_check();
 }
@@ -89,7 +99,7 @@ static void heap_arena(void)
    moved image) or are the window build's own, where canonical and raw words are the same. */
 extern char __dw2_data_start[], __dw2_code_start[], __dw2_code_end[];
 char *getenv(const char *name);
-unsigned int dw2_packet_canon(unsigned int w);
+unsigned int dw2_packet_canon(__UINTPTR_TYPE__ w);
 #ifdef DW2_HOST_WINDOWS
 /* The Windows program lays out its data and code otherwise than the Linux program (another linker, another format),
    so a pointer into them is hashed as the Linux program has the same object at the same offset in its canonical
@@ -112,6 +122,9 @@ unsigned int dw2_canon_word(unsigned int w)
         return c ? c : w;
     }
 #endif
+#if __SIZEOF_POINTER__ == 8
+    return w;           /* (the 64-bit program hashes its state through its 32-bit layout: digest64.c) */
+#else
     if (w - heap_lo < heap_hi - heap_lo)
         return rel == 2 ? 0xa0000000u + (w - heap_lo) : w - heap_lo + dw2_heap_canon;
     if (w - (unsigned int)__dw2_data_start < (unsigned int)_end - (unsigned int)__dw2_data_start)
@@ -124,10 +137,20 @@ unsigned int dw2_canon_word(unsigned int w)
             return p;
     }
     return w;
+#endif
 }
 
+#if __SIZEOF_POINTER__ == 8
+/* the arena's bounds (the 64-bit program's digest, digest64.c) */
+void dw2_heap_bounds(dw2_uptr *lo, dw2_uptr *hi)
+{
+    *lo = heap_lo;
+    *hi = heap_hi;
+}
+#endif
+
 /* an address inside the game's heap (the crash log's argument dumps, runtime.c) */
-int dw2_in_heap(unsigned int a)
+int dw2_in_heap(dw2_uptr a)
 {
     return a - heap_lo < heap_hi - heap_lo;
 }
@@ -150,15 +173,15 @@ static void dw2_heap_init(void)
 void *dw2_big_alloc(dw2_size_t size)
 {
     static int digest = -1;
-    static unsigned int below = 0xb0000000u;
+    static dw2_uptr below = 0xb0000000u;
     void *p;
     if (digest < 0)
         digest = getenv("DW2_DIGEST") != 0;
     if (digest) {
-        unsigned int want = (below - size) & ~0xfffu;
+        dw2_uptr want = (below - size) & ~(dw2_uptr)0xfffu;
         p = mmap((void *)want, size, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-        if (p != (void *)-1 && (unsigned int)p < below)
-            below = (unsigned int)p;
+        if (p != (void *)-1 && (dw2_uptr)p < below)
+            below = (dw2_uptr)p;
     } else
         p = mmap(0, size, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (p == (void *)-1) {
@@ -184,12 +207,21 @@ __attribute__((constructor(101))) static void dw2_heap_ctor(void)
    memalign beyond 16 bytes over-allocates and stores, just below the aligned address, the block's address and an
    odd marker (a header's prev_size is never odd), so free() finds the block again. */
 
+#if __SIZEOF_POINTER__ == 8
+/* (64-bit: the two links are 8 bytes each, so the header is 32 bytes; its last two words keep the block's
+   allocation number and the size asked for, which the digest across widths reads: digest64.c) */
+typedef struct dw2_block { struct dw2_block *next, *prev; unsigned int prev_size, size, serial, asked; } dw2_block;
+#define HDR 32u
+static unsigned int alloc_serial;
+unsigned int dw2_heap_changes;         /* (allocations and frees so far: digest64.c's index of the blocks) */
+#else
 typedef struct dw2_block { struct dw2_block *next, *prev; unsigned int prev_size, size; } dw2_block;
 #define HDR 16u
+#endif
 #define FREE 1u
 #define ALIGNED_MARK 0xa11a11edu
 static dw2_block *free_list;
-static unsigned int heap_top;
+static dw2_uptr heap_top;
 /* No lock: every allocation is on the game's thread (the DMA thread never allocates), and a lock would deadlock
    when the vertical-blank interrupt, which runs on that same thread, frees or allocates. */
 static void lock(void) { }
@@ -235,6 +267,52 @@ static dw2_block *grow(unsigned int size)
     return b;
 }
 
+/* DW2_ALLOCLOG=file (with a digest run): every allocation in order, three words each: where the block given out
+   lies (its offset from the arena's start), the size and the alignment asked for; the first record is the marker
+   "DW2A", 1, and the window address the digest hashes the arena's start as (dw2_heap_canon). The 64-bit program's
+   digest reads a 32-bit run's log (DW2_ALLOCMAP, digest64.c) to hash a heap pointer as the 32-bit program has the
+   same block, allocation for allocation. Kept in port memory (no static of the image grows: the heap's canonical
+   start, from _end, stays where it is), written out when full and at every tick of the digest
+   (dw2_alloc_log_flush). */
+int open(const char *path, int flags, ...);
+long write(int fd, const void *buf, __SIZE_TYPE__ n);
+#define ALLOG_RECORDS 4096
+void dw2_alloc_log_flush(void);
+static unsigned int *allog;              /* [0] the file (-1: none), [1] records held, then the records */
+static void alloc_log(dw2_uptr user, dw2_size_t n, dw2_size_t align)
+{
+    unsigned int *r;
+    if (!allog) {
+        const char *e = getenv("DW2_ALLOCLOG");
+        static unsigned int off[1] = { 0xffffffffu };
+        if (!e) {
+            allog = off;
+            return;
+        }
+        allog = dw2_big_alloc((2 + 3 * (ALLOG_RECORDS + 1)) * 4);
+        allog[0] = (unsigned int)open(e, 0x241, 0644);      /* O_WRONLY | O_CREAT | O_TRUNC */
+        allog[1] = 1;
+        allog[2] = 0x41325744u;                              /* "DW2A" */
+        allog[3] = 1;
+        allog[4] = dw2_heap_canon;
+    }
+    if (allog[0] == 0xffffffffu)
+        return;
+    r = allog + 2 + 3 * allog[1]++;
+    r[0] = (unsigned int)(user - heap_lo);
+    r[1] = n;
+    r[2] = align;
+    if (allog[1] == ALLOG_RECORDS + 1)
+        dw2_alloc_log_flush();
+}
+void dw2_alloc_log_flush(void)
+{
+    if (!allog || allog[0] == 0xffffffffu || !allog[1])
+        return;
+    write((int)allog[0], allog + 2, allog[1] * 12u);
+    allog[1] = 0;
+}
+
 static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
 {
     dw2_block *b;
@@ -256,7 +334,7 @@ static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
             dw2_block *rest = (dw2_block *)((char *)b + need);
             rest->size = bsize(b) - need;
             rest->prev_size = need;
-            if ((unsigned int)after(rest) < heap_top)
+            if ((dw2_uptr)after(rest) < heap_top)
                 after(rest)->prev_size = rest->size;
             else
                 last_size = rest->size;
@@ -297,26 +375,47 @@ static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
         return 0;
     }
     unlock();
+#if __SIZEOF_POINTER__ == 8
+    b->serial = ++alloc_serial;
+    b->asked = n;
+    dw2_heap_changes++;
+#endif
     if (align > 16) {
-        unsigned int user = ((unsigned int)b + HDR + 16 + align - 1) & ~(align - 1);
-        ((unsigned int *)user)[-1] = (unsigned int)b;
-        ((unsigned int *)user)[-2] = ALIGNED_MARK;
+        /* the block's address in the word below the aligned address, the marker in the 4 bytes below that */
+        dw2_uptr user = ((dw2_uptr)b + HDR + 16 + align - 1) & ~(dw2_uptr)(align - 1);
+        ((dw2_uptr *)user)[-1] = (dw2_uptr)b;
+        ((unsigned int *)((dw2_uptr *)user - 1))[-1] = ALIGNED_MARK;
+        alloc_log(user, n, align);
         return (void *)user;
     }
+    alloc_log((dw2_uptr)b + HDR, n, align);
     return (char *)b + HDR;
 }
 
+#if __SIZEOF_POINTER__ == 8
+/* the blocks in use, in address order: where each starts (its header), ends, its allocation number and the size
+   asked for (the 64-bit program's digest, digest64.c, finds the block a heap pointer points into) */
+void dw2_heap_each(void (*fn)(void *ctx, dw2_uptr block, dw2_uptr end, unsigned int serial, unsigned int asked),
+                   void *ctx)
+{
+    dw2_block *b;
+    for (b = (dw2_block *)heap_lo; (dw2_uptr)b < heap_top && bsize(b) >= 16; b = after(b))
+        if (!(b->size & FREE))
+            fn(ctx, (dw2_uptr)b, (dw2_uptr)b + bsize(b), b->serial, b->asked);
+}
+#endif
+
 static dw2_block *block_of(void *p)
 {
-    unsigned int *w = (unsigned int *)p;
-    if (w[-2] == ALIGNED_MARK)
+    dw2_uptr *w = (dw2_uptr *)p;
+    if (((unsigned int *)(w - 1))[-1] == ALIGNED_MARK)
         return (dw2_block *)w[-1];
     return (dw2_block *)((char *)p - HDR);
 }
 
 /* DW2_HEAPLOG=N (debug): report every allocation of N bytes or more with its caller and address */
 char *getenv(const char *name);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 void backtrace_symbols_fd(void *const *buffer, int size, int fd);
 int backtrace(void **buffer, int size);
 /* a frame pointer of the calling thread's stack: at or above this function's own frame and within 1 MB of it
@@ -324,7 +423,7 @@ int backtrace(void **buffer, int size);
 static __attribute__((noinline)) int on_stack(const void *fp)
 {
     char here;
-    return fp && !((unsigned int)fp & 3) && (unsigned int)fp - (unsigned int)&here < 0x100000u;
+    return fp && !((dw2_uptr)fp & (sizeof(void *) - 1)) && (dw2_uptr)fp - (dw2_uptr)&here < 0x100000u;
 }
 
 static void heap_log(dw2_size_t n, void *p, void *caller)
@@ -341,15 +440,15 @@ static void heap_log(dw2_size_t n, void *p, void *caller)
     }
     if (limit >= 0 && n >= (dw2_size_t)limit) {
         char line[96];
-        snprintf(line, sizeof line, "%u bytes at %08x, top %08x, caller:", n, (unsigned int)p, heap_top);
+        snprintf(line, sizeof line, "%u bytes at " DW2_PX ", top " DW2_PX ", caller:", n, DW2_PXA(p), DW2_PXA(heap_top));
         dw2_log("heap: ", line);
         {   /* caller: the frame of the game function that called the allocator (game code keeps frame pointers) */
             void *frames[5];
-            const unsigned int *fp = (const unsigned int *)caller;
+            const dw2_uptr *fp = (const dw2_uptr *)caller;
             int k;
             for (k = 0; k < 5 && on_stack(fp); k++) {
                 frames[k] = (void *)fp[1];
-                fp = (const unsigned int *)fp[0];
+                fp = (const dw2_uptr *)fp[0];
             }
             backtrace_symbols_fd(frames, k, 2);
         }
@@ -377,10 +476,10 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
     if (!heap_checking() || reported)
         return;
     if (fresh && on_stack(caller))
-        block_of(fresh)->next = (dw2_block *)((const unsigned int *)caller)[1];
-    for (b = (dw2_block *)heap_lo; (unsigned int)b < heap_top; prev = b, b = after(b)) {
+        block_of(fresh)->next = (dw2_block *)((const dw2_uptr *)caller)[1];
+    for (b = (dw2_block *)heap_lo; (dw2_uptr)b < heap_top; prev = b, b = after(b)) {
         unsigned int size = bsize(b);
-        if (size < 16 || (size & 15) || (unsigned int)b + size > heap_top || (prev && b->prev_size != bsize(prev))) {
+        if (size < 16 || (size & 15) || (dw2_uptr)b + size > heap_top || (prev && b->prev_size != bsize(prev))) {
             bad = b;
             break;
         }
@@ -395,12 +494,12 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
     if (bad) {
         char line[200];
         void *frames[6];
-        const unsigned int *fp = (const unsigned int *)caller;
+        const dw2_uptr *fp = (const dw2_uptr *)caller;
         int k;
         reported = 1;
-        snprintf(line, sizeof line, "%s at %08x (size %08x, size before %08x), top %08x, seen at a %s of %08x; the block before it: %08x, %u bytes, allocated by:",
-                 why, (unsigned int)bad, bad->size, bad->prev_size, heap_top, what, (unsigned int)(fresh ? fresh : freed),
-                 (unsigned int)prev, prev ? bsize(prev) : 0);
+        snprintf(line, sizeof line, "%s at " DW2_PX " (size %08x, size before %08x), top " DW2_PX ", seen at a %s of " DW2_PX "; the block before it: " DW2_PX ", %u bytes, allocated by:",
+                 why, DW2_PXA(bad), bad->size, bad->prev_size, DW2_PXA(heap_top), what, DW2_PXA(fresh ? fresh : freed),
+                 DW2_PXA(prev), prev ? bsize(prev) : 0);
         dw2_log("heap: ", line);
         if (prev && !(prev->size & FREE)) {
             frames[0] = (void *)prev->next;
@@ -409,7 +508,7 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
         dw2_log("heap: the call that found it:", 0);
         for (k = 0; k < 6 && on_stack(fp); k++) {
             frames[k] = (void *)fp[1];
-            fp = (const unsigned int *)fp[0];
+            fp = (const dw2_uptr *)fp[0];
         }
         backtrace_symbols_fd(frames, k, 2);
     }
@@ -425,21 +524,27 @@ static void heap_verify(const char *what, void *caller, void *fresh, void *freed
    function gave the rest back itself. It only watches now: a line in the log means a destructor is not doing
    its work again. DW2_HEAPSPAN=1 lists what is left by who asked. */
 static unsigned int heap_span;
+/* the calling function's frame pointer (its caller's frame: where the allocation was asked from) */
+#if __SIZEOF_POINTER__ == 8
+#define DW2_FRAME(fp) __asm__ volatile("movq %%rbp, %0" : "=r"(fp))
+#else
+#define DW2_FRAME(fp) __asm__ volatile("movl %%ebp, %0" : "=r"(fp))
+#endif
 static void span_mark(void *p, void *fp)
 {
     dw2_block *b;
     if (!p)
         return;
     b = block_of(p);
-    b->prev = (dw2_block *)heap_span;
+    b->prev = (dw2_block *)(dw2_uptr)heap_span;
     if (heap_span && !heap_checking())
-        b->next = on_stack(fp) ? (dw2_block *)((const unsigned int *)fp)[1] : 0;
+        b->next = on_stack(fp) ? (dw2_block *)((const dw2_uptr *)fp)[1] : 0;
 }
 
 void *malloc(dw2_size_t n)
 {
     void *fp, *p;
-    __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
+    DW2_FRAME(fp);
     p = alloc_aligned(n, 16);
     heap_log(n, p, fp);
     heap_verify("malloc", fp, p, 0);
@@ -449,7 +554,7 @@ void *malloc(dw2_size_t n)
 void *memalign(dw2_size_t align, dw2_size_t n)
 {
     void *fp, *p;
-    __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
+    DW2_FRAME(fp);
     p = alloc_aligned(n, align);
     heap_log(n, p, fp);
     heap_verify("memalign", fp, p, 0);
@@ -462,7 +567,7 @@ void *memalign(dw2_size_t align, dw2_size_t n)
 unsigned int dw2_heap_span(int on, int report)
 {
     static unsigned int number;
-    struct { unsigned int from, bytes, count; } who[256];
+    struct { dw2_uptr from; unsigned int bytes, count; } who[256];
     dw2_block *b;
     unsigned int total = 0, blocks = 0;
     int n = 0, i, k;
@@ -473,17 +578,17 @@ unsigned int dw2_heap_span(int on, int report)
     }
     if (!heap_span)
         return 0;
-    for (b = (dw2_block *)heap_lo; (unsigned int)b < heap_top; b = after(b)) {
+    for (b = (dw2_block *)heap_lo; (dw2_uptr)b < heap_top; b = after(b)) {
         if (bsize(b) < 16)
             break;                          /* (a damaged heap: no further) */
-        if ((b->size & FREE) || (unsigned int)b->prev != heap_span)
+        if ((b->size & FREE) || (dw2_uptr)b->prev != heap_span)
             continue;
         total += bsize(b);
         blocks++;
-        for (i = 0; i < n && who[i].from != (unsigned int)b->next; i++)
+        for (i = 0; i < n && who[i].from != (dw2_uptr)b->next; i++)
             ;
         if (i == n && n < 256) {
-            who[n].from = (unsigned int)b->next; who[n].bytes = 0; who[n].count = 0;
+            who[n].from = (dw2_uptr)b->next; who[n].bytes = 0; who[n].count = 0;
             n++;
         }
         if (i < n) {
@@ -493,7 +598,7 @@ unsigned int dw2_heap_span(int on, int report)
     }
     if (report && total) {
         char line[120];
-        snprintf(line, sizeof line, "%u bytes in %u blocks; heap top %08x of %08x", total, blocks, heap_top, heap_hi);
+        snprintf(line, sizeof line, "%u bytes in %u blocks; heap top " DW2_PX " of " DW2_PX, total, blocks, DW2_PXA(heap_top), DW2_PXA(heap_hi));
         dw2_log("heap: allocated in the span and not freed: ", line);
         for (k = 0; k < 24; k++) {
             void *frame[1];
@@ -530,20 +635,23 @@ void free(void *p)
         return;
     if (heap_checking()) {
         void *fp;
-        __asm__ volatile("movl %%ebp, %0" : "=r"(fp));
+        DW2_FRAME(fp);
         heap_verify("free", fp, 0, p);
     }
+#if __SIZEOF_POINTER__ == 8
+    dw2_heap_changes++;
+#endif
     b = block_of(p);
     lock();
     b->size &= ~FREE;
     /* merge with the next block */
     nb = after(b);
-    if ((unsigned int)nb < heap_top && (nb->size & FREE)) {
+    if ((dw2_uptr)nb < heap_top && (nb->size & FREE)) {
         unlink_block(nb);
         b->size += bsize(nb);
     }
     /* merge with the previous block */
-    if ((unsigned int)b > heap_lo && b->prev_size) {
+    if ((dw2_uptr)b > heap_lo && b->prev_size) {
         dw2_block *pb = (dw2_block *)((char *)b - b->prev_size);
         if (pb->size & FREE) {
             unlink_block(pb);
@@ -552,8 +660,8 @@ void free(void *p)
         }
     }
     nb = after(b);
-    if ((unsigned int)nb >= heap_top) {      /* the top block: give it back */
-        heap_top = (unsigned int)b;
+    if ((dw2_uptr)nb >= heap_top) {      /* the top block: give it back */
+        heap_top = (dw2_uptr)b;
         last_size = b->prev_size;
     } else {
         nb->prev_size = bsize(b);

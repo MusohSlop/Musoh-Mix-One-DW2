@@ -167,13 +167,23 @@ extern dw2_host_api *dw2_host;
    emulated: a call to __emutls_get_address for each use.) The names are assembler names, the same for the port
    (compiled without MinGW's leading underscore) and the host. */
 extern unsigned char dw2_thread_block_storage[DW2_HOST_TLS_BYTES] __asm__("dw2_thread_block_storage");
+#ifdef _WIN64
+/* (the 64-bit program: the slot array at %gs:0x58; MinGW x86-64 names have no leading underscore) */
+extern char dw2_tls_start[] __asm__("_tls_start");
+extern unsigned int dw2_tls_index __asm__("_tls_index");
+#else
 extern char dw2_tls_start[] __asm__("__tls_start");
 extern unsigned int dw2_tls_index __asm__("__tls_index");
+#endif
 static __inline__ void *dw2_thread_block(void) __attribute__((always_inline));
 static __inline__ void *dw2_thread_block(void)
 {
     char **slots;
+#ifdef _WIN64
+    __asm__("movq %%gs:0x58, %0" : "=r"(slots));
+#else
     __asm__("movl %%fs:0x2c, %0" : "=r"(slots));
+#endif
     return slots[dw2_tls_index] + (dw2_thread_block_storage - (unsigned char *)dw2_tls_start);
 }
 #define DW2_THREAD_BLOCK() dw2_thread_block()
