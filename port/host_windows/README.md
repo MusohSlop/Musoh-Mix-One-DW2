@@ -29,8 +29,9 @@ global and weak names, the data's alignment, the narrow-return and destructor wr
 `tools/pc_port/pc_win.py` on it, which compiles every unit and `port/src` again with `i686-w64-mingw32-gcc`/`g++`
 into COFF objects and does the same to them (its text says how and why: names without MinGW's leading underscore,
 `-mabi=sysv` for member functions, GCC's structure layout, weak definitions, the constructors' order), then links
-them with the host. The C library is MinGW's (msvcrt and MinGW's own C99 formatted output); `posix.c` has the few
-POSIX calls of `port/src` that Windows lacks.
+them with the host. The C library is MinGW's (msvcrt and MinGW's own C99 formatted output), the float maths the
+port's own (newlib's, `port/src/newlib_libm.c`, as in the Linux program); `posix.c` has the few POSIX calls of
+`port/src` that Windows lacks.
 
 ## Run
 
@@ -143,8 +144,8 @@ Saves go to `save folder\` beside the program (the memory card's files, as the g
 folder that has `saves\card1\`, where they were first kept, and no `save folder` goes on using that.
 Sound plays through the default output device (waveOut, 48 kHz).
 
-The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRACE`, `DW2_HEAPLOG`,
-`DW2_GSLOG`, `DW2_VRAMDUMP`, ...; see `docs/pc_port/BUILD_PLAN.md`). The host adds:
+The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRACE`, `DW2_HEAPLOG`, ...;
+see `docs/pc_port/BUILD_PLAN.md`). The host adds:
 
 | Switch | What it does |
 |---|---|
@@ -159,16 +160,12 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_WAVOUT=file` | the sound as it is played, written to that file (48 kHz stereo .wav) |
 | `DW2_REVERB=off` or `only` | the sound without its reverb, or the reverb alone (to compare) |
 | `DW2_NOCRASHBOX=1` | no message box after a crash log is written (unattended runs) |
-| `DW2_VUC=0` or `check` | the VU1 programs interpreted instead of compiled, or run both ways with every difference reported |
-| `DW2_VIFCHECK=1` | every UNPACK decoded in place is also decoded word by word and compared |
-| `DW2_OPENINGLOG=1` | the opening: for each step taken without its picture, what the picture before took; where the VIF thread's time went |
+| `DW2_OPENINGLOG=1` | the opening: for each step taken without its picture, what the picture before took, and where the time went |
 | `DW2_SPRITELOG=N` | from vertical blank N on, every textured sprite once: its corners, its texture coordinates, its texture's size |
 | `DW2_POKE=name+HEX=HEX[,...]` | for tests: a word written into a named global of the game at that offset, at every vertical blank (`gstatus+1e20=1`: OPENING EDIT unlocked) |
 | `DW2_CRASHTEST=N` or `N,jump` | a fault in game code, or a jump to nowhere, at vertical blank N (to try the crash log) |
 | `DW2_HEAPCHECK=1` | every allocator call checks the whole heap; the first damage is reported with its owner (slow) |
 | `DW2_HEAPSPAN=1` | when the attract opening ends: what it left allocated, by who asked for it, or that it left nothing (a check only: nothing is freed for it; without the switch a line appears only if something is left) |
-| `DW2_KICKLOG=N`, `DW2_DIRECTLOG=N` | after vertical blank N: each kind of GS packet a VU1 program kicks, or the VIF sends directly, once |
-| `DW2_GSLOG_NOT=HEX` | with `DW2_GSLOG`: leave out primitives drawn to that FRAME value |
 | `DW2_CAMLOG=1` | a line a tick in `dw2.log` while a battle runs: the right stick, the camera's place from the player, its pitch and yaw |
 | `DW2_SHOWLOG=1` | every 300 pictures: how far apart they were shown |
 | `DW2_SHARP=1` | the window scales with hard pixels |
@@ -192,12 +189,14 @@ the floating-point modes the port's constructors set (the EE's rounding and flus
 window. The image is relocatable and Windows puts it where it likes (`DYNAMIC_BASE`; its preferred base is high,
 0x60000000, where the game's numbers do not fall: the tick digest takes a word that points into the program for a pointer). No PS2 address is mapped and no address range is held.
 
-**The C library.** MinGW's directly: memory and string functions, the maths, MinGW's C99 formatted output (glibc's
-formatting), `atoi`. `posix.c` has the POSIX calls `port/src` makes with the Linux values it was written with:
-descriptors on Windows handles (`open`'s Linux flags, `pread` at an offset for the music stream's thread), anonymous
-memory (from 0xb0000000 down, where the game's numbers seldom fall: the digest takes a word pointing into the
-port's buffers for a pointer), `clock_gettime` and `nanosleep` (a high-resolution waitable timer), a directory listing in the layout
-`memcard.c` reads, `getenv` from the environment Windows keeps (the host sets the disc's paths there), threads that
+**The C library.** MinGW's directly: memory and string functions, MinGW's C99 formatted output (glibc's
+formatting), `atoi`. The float maths (`sinf`, `powf`, ...) are not MinGW's but newlib's single-precision ones, the
+PS2's own library, in `port/src/newlib_libm.c`: the Windows and Linux programs compute them alike, bit for bit.
+`posix.c` has the POSIX calls `port/src` makes with the Linux values it was written with: descriptors on Windows
+handles (`open`'s Linux flags, `pread` at an offset for the music stream's thread), anonymous memory (where Windows
+chooses, at random; in a digest run from 0xb0000000 down, where the game's numbers seldom fall, as the digest takes
+a word pointing into the port's buffers for a pointer), `clock_gettime` and `nanosleep` (a high-resolution waitable
+timer), a directory listing in the layout `memcard.c` reads, `getenv` from the environment Windows keeps (the host sets the disc's paths there), threads that
 start with their creator's floating-point modes (Windows starts a thread with 53-bit x87 precision and its own
 MXCSR), a stable `qsort` as glibc's (equal elements keep their order: the smoke's depth sort), `backtrace` by the
 frame pointers and `dlsym` from the program's symbol table. There are no signals: the vertical blank is the game's
