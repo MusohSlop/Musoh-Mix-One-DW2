@@ -104,3 +104,6 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   pc_link.py too, for the -m64 switch), `dw2_host.h`'s thread-block part and port/src hunks under
   `#ifdef DW2_HOST_WINDOWS`; `runtime.c` and `platform.c` shared (small separate hunks). It edits no game source and
   no renderer file.
+- 2026-12-03: lane native-blur opens (the feedback blur, Daniel's decision of 2026-12-02): it owns `display.c`,
+  `render_gpu.c`, `render.c`, `dw2_render.h` and the feedback's game units (InitFeedBack/SetFeedBack/StopFeedBack,
+  g_InitPCRTC/g_FeedBackPCRTC, g_SetBlurPCRTC, and scene 06's or the stage title's if needed); not the Vulkan host.
