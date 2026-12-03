@@ -141,10 +141,26 @@ static void dw2_heap_init(void)
 }
 
 /* Large port buffers (frame dumps, the named buffers of named_memory.c): anonymous memory anywhere, so they do not
-   take the game's heap. */
+   take the game's heap. In a run that writes a digest (DW2_DIGEST) they are asked for from 0xb0000000 down, above
+   the arena: the canonical words take a number inside the packet block or the stage clipper's list for a pointer
+   there, and where the system put them by itself, around 0xc0000000-0xf7ffffff, the game's negative floats fall
+   (2026-12-03: in about one soak run in seven the packet block lay over -1220.0, 0xc4988000, a unit's coordinate,
+   and the digest differed from tick 5626 to 12904 with the game the same; the Windows host does this since Step
+   14.4, port/host_windows/posix.c). */
 void *dw2_big_alloc(dw2_size_t size)
 {
-    void *p = mmap(0, size, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    static int digest = -1;
+    static unsigned int below = 0xb0000000u;
+    void *p;
+    if (digest < 0)
+        digest = getenv("DW2_DIGEST") != 0;
+    if (digest) {
+        unsigned int want = (below - size) & ~0xfffu;
+        p = mmap((void *)want, size, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        if (p != (void *)-1 && (unsigned int)p < below)
+            below = (unsigned int)p;
+    } else
+        p = mmap(0, size, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (p == (void *)-1) {
         dw2_log("cannot allocate a port buffer", 0);
         _exit(5);
