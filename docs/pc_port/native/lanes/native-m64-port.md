@@ -75,9 +75,10 @@ needs, the tests with numbers, every "Decided (agent)".
   high-entropy ASLR, the same DLLs as the 32-bit one); it cannot run on the guest (no wine64). 32-bit Linux and
   Windows Free Mode equal to main's baseline (numbers in the commit).
 - 2026-12-03, **handed back** (main had not moved: nothing to merge). Final tests in NATIVE_PLAN's Progress entry
-  and the hand-back commit. **Left:** the game side's list below (the 64-bit lanes: 54 `pointer` calls, 95 `widen`
-  C-library sizes, msPlayMovie's callbacks, SPrimData and the model header views; 146_EulerClothObj's two units
-  come with native-m64-types' run 2); then
+  and the hand-back commit; main moved meanwhile (native-m64-data and native-m64-types merged): merged (e63700e8),
+  the tests run again (Progress entry). After the merge every US unit compiles for x86-64 (2042 of 2042). **Left:**
+  the game side's list below (the 64-bit lanes: 54 `pointer` calls, 96 `widen` C-library sizes, msPlayMovie's
+  callbacks, SPrimData and the model header views); then
   run the 64-bit program again (`--m64` without `--keep-going` once stage 2b is empty) with the wide digest against
   a 32-bit run, the soak and the opening, and the 64-bit Windows program under wine64 (main: the guest's packages,
   Daniel's word). **For main:** regenerate pointers64.md after merging the three 64-bit lanes (the port rows are done
@@ -198,14 +199,14 @@ them in `abi_report.json` (stage 2b) and `abi_report_port.json` (calls into port
   SetItemResult; 059_evefunc/g_EventShootArrowTarget.c: SetArrow; 059_evefunc/g_InitEventData.c:
   init_splash_ship_table; 079_crystal/CRYSTAL_Init.c: GSPRM_InitSprtPacket; 081_title/TITLE_Init.c: CRYSTAL_Init
   (the first the 64-bit program meets: it faults at tick 40).
-- **A size passed to the C library as `unsigned int` (95 calls, `widen`: memset 60, memcpy 32, memmove 2, qsort
+- **A size passed to the C library as `unsigned int` (96 calls, `widen`: memset 61, memcpy 32, memmove 2, qsort
   1):** the units' own declarations of those functions (`__SIZE_TYPE__` for the size, the same type on i386); the
   units are listed in `abi_report.json` (75 game_c/game_cpp units, 30 legacy, 5 SDK-assisted).
 - **The movie player's callbacks (port/src movie.c takes them as pointers now):** 057_movie/msPlayMovie.c and its
   legacy copies E/slot_E133, E/slot_E83 declare `koeiPlayMovie(int, void *, int, int, int, int, int, int)` and pass
   msAbortCallback/msFrameCallback as ints: `int (*)(void)` and `void (*)(int)` (and `play_movie`'s a, b).
-- **Units that do not compile for x86-64:** 146_EulerClothObj's ctor and Tick (fixed on branch native-m64-types,
-  run 2, not yet in main).
+- **Units that do not compile for x86-64:** none since main e63700e8 (146_EulerClothObj's ctor and Tick came with
+  native-m64-types' second run).
 - **Views the port reads (port/src) that follow the game's 64-bit layouts:** CModelData::SPrimData (include/
   177_ModelObj.h: a file record of 16 bytes whose `packet` word Create relocates in place; on x86-64 the record is 24
   bytes and the file's 16: it needs DW2_FILE_PTR as the other model headers have; port/src native_stage.c
