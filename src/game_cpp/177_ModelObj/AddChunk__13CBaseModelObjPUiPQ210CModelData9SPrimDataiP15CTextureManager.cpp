@@ -22,7 +22,11 @@ enum {
 
 static inline SMatrixSet *MatrixSetAt(SMatrixSet *buffer, unsigned index)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __UINTPTR_TYPE__ address = index * sizeof(SMatrixSet) + reinterpret_cast<__UINTPTR_TYPE__>(buffer);
+#else
     unsigned address = index * sizeof(SMatrixSet) + reinterpret_cast<unsigned>(buffer);
+#endif
     return reinterpret_cast<SMatrixSet *>(address);
 }
 

@@ -5,7 +5,11 @@ typedef union {u128 q;float f[4];} Vector __attribute__((aligned(16)));
 typedef struct {char pad[16];unsigned short counter,mode;char pad2[12];Vector position;} EventBlast;
 typedef struct {char data[112];} SheetVertices;
 typedef struct {char header[32];SheetVertices vertices;} SheetPacket;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));SheetPacket packet[2];char pad2[128];Vector velocity;char pad3[48];unsigned short kind,enabled,type,alpha,pad4[3],mode;char pad5[4];unsigned short frame,subframe,width,x,y,height,limit;char pad6[78];void(*update)();void(*draw)();} Sheet;
+#else
 typedef struct {char pad[16];SheetPacket packet[2];char pad2[128];Vector velocity;char pad3[48];unsigned short kind,enabled,type,alpha,pad4[3],mode;char pad5[4];unsigned short frame,subframe,width,x,y,height,limit;char pad6[78];void(*update)();void(*draw)();} Sheet;
+#endif
 extern int g_bEventNow;
 extern u64 SMOKE1_TEX;
 extern Vector gZeroVector;

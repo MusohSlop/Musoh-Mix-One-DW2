@@ -6,6 +6,22 @@
 typedef float StageMatrix[4][4] __attribute__((aligned(16)));
 typedef unsigned int StageQuad __attribute__((mode(TI)));
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a game object (general_object_clip2's Gobject): its list and pobj pointers named, the light matrix
+   16-aligned */
+typedef struct StageModel {
+    void *dw2_prev, *dw2_next, *dw2_pobj;
+    unsigned char prefix_c[2];
+    unsigned short object;          /* 0x0e: index into Stg_free_objp */
+    unsigned char gap10[10];
+    unsigned char alpha;            /* 0x1a */
+    unsigned char gap1b;
+    unsigned int flags;             /* 0x1c */
+    char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char light[0x40];      /* 0x20 */
+    StageMatrix matrix;             /* 0x60 */
+} StageModel;
+#else
 typedef struct StageModel {
     unsigned char prefix[14];
     unsigned short object;          /* 0x0e: index into Stg_free_objp */
@@ -16,6 +32,7 @@ typedef struct StageModel {
     unsigned char light[0x40];      /* 0x20 */
     StageMatrix matrix;             /* 0x60 */
 } StageModel;
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): a vertex animation of the stage file (Stg_vanip) keeps its words (include/dw2_fileptr.h): refs is

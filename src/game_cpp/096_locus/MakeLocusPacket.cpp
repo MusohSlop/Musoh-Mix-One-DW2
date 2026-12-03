@@ -25,7 +25,11 @@ unsigned* CLocus::MakeLocusPacket(unsigned*out,tagLocasData*data,CMatrix first,C
  float t;
  unsigned clipping;
  int i,j,k,count;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ for(i=0;i<10;i++)for(j=0;j<2;j++)sceVu0ApplyMatrix(raw[i][j],(const float (*)[4])((i<<6)+(__UINTPTR_TYPE__)data),data->endpoints[j]);
+#else
  for(i=0;i<10;i++)for(j=0;j<2;j++)sceVu0ApplyMatrix(raw[i][j],(const float (*)[4])((i<<6)+(unsigned)data),data->endpoints[j]);
+#endif
  count=0;
  for(i=0;i<10;i++){
   for(j=0;j<2;j++)sceVu0CopyVector(expanded[count][j],raw[i][j]);

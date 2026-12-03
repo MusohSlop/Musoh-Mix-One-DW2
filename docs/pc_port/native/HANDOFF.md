@@ -43,8 +43,8 @@ they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
 - **native-initwords** (from main's commit that opened it): section 1 item 1's game side, a census of the VIF
   codes and GIF tags still written on the PC and those writes guarded out.
-- **native-m64-types**, third run from d86ee5ce (64-bit, game side: CHumanObj, CEffect3D, native-m64-data's
-  leftovers, the C types with the SDK-assisted units' views through `PC_SDK_PATCH`, the casts' rest).
+- **native-m64-types**, fourth run from ee79a9f5 (64-bit, game side: three views a review found missed, the list
+  objects sharing Sheet's node, the other C types, the casts' rest; run 3 merged at 81e34a85).
   native-m64-data is done (second run merged 0b1a0149; native-m64-types' second run merged f7abc34d).
 - **native-m64-port** (from 478f74ce: the `-m64` switch, the link's x86-64 checks, port/src for 64-bit, a digest
   that compares a 64-bit run with the 32-bit baselines; owns port/ and the build tools for its run).

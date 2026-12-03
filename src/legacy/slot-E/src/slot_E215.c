@@ -1,5 +1,9 @@
 typedef struct {char pad[592];float brightness;} Environment;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_10[494];unsigned short intensity;} Sheet;
+#else
 typedef struct {char pad[510];unsigned short intensity;} Sheet;
+#endif
 extern Sheet *_psSheetObj;
 extern unsigned char _byStgEfctSEID;
 extern void *memset(void*,int,unsigned);

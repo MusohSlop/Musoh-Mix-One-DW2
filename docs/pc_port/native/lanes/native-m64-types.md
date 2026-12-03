@@ -169,6 +169,63 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
     otherwise the lockstep A/B against main's tree built beside (`DW2_DIGESTREL=1` both sides when the image's data
     moves); verify5 for every edited game unit; `m64_views.py` per release; at the end the soak, the opening and
     standing5's four other releases, and memory_report.py.
+- 2026-12-03, run 3 commit 1 (2fb420d3): **CHumanObj** (the flat views name the second motion's data pointer at
+  0x140: weapons at 0x1b0 on x86-64, 0x190 apart) and **CEffect3D** (0xd150; 0xd4c0 on x86-64: include/
+  dw2_effect3d.h lays out the vtable pointer at 0x5c, the 40 smoke objects' models at 0x7100 with 16-aligned
+  positions, the plane owners at 0xc894, the lens flare's objects at 0xcd38, the plane and indelible arrays
+  16-aligned; CBaseScene::Create's view, AddPlanePacket, plane.h, slot_A261, slot_G02 use it) agree.
+- run 3 commit 2 (8dd5c588), native-m64-data's hand-off: the cloth record's C++ views read and store its seven
+  pointer words through `DW2_REL32_IN(T, OFF)` (include/dw2_fileptr.h: on x86-64 a 4-byte word that converts to and
+  is assigned from the T *, the record being the member's address less OFF; the PS2 function bodies unchanged),
+  141_ClothObj.h, CreateFlagData, CalcNormalVector, CEulerClothObj's Tick and ctor, AddChunk, slot_A283; a texture
+  packet's data word is now an offset from the packet (slot_D298). The game object (0xa0; 0xb0: prev, next, pobj at
+  0x00/0x08/0x10) named so in 058_mobcon.h, 059_evefunc.h, 020_stage.h's StageModel, slot_A49/A52/A376's Obj,
+  slot_B_cobjothers, the GObject views (slot_E90/E91/E118/E119, start_event_fire_tent). slot_A49/A56 step through
+  unit_group by 0x16a0 on x86-64 and read the leader's status at 0x78. init_comalgo's AdvanceRecord was already
+  widened (run 2). m64_extern_sizes.py: nothing new (the three known variables).
+- run 3 commit 3 (2567562d): **Sheet** (0x270; 0x280 on x86-64): the list node's next/prev at 0x08/0x0c named, the
+  packets 16-aligned at 0x10 (0x20), draw at 0x278, the PS2's 8-byte tail only alignment; 30 views (65 units) agree,
+  18 of them in SDK-assisted units through PC_SDK_PATCH pairs (pc_syntax.py; the rambuwa units' types.h inlined).
+- run 3 commit 4 (ce3f99c9): the battle unit and group views of the four SDK-assisted units of run 1 (PC_SDK_PATCH).
+- 155_HorseObj.h's vtable entries needed no change: `HorseVEntry {short, short, void (*)}` and cxx_virtual.py's
+  `struct __dw2_vte {short, short, void *}` are both 16 bytes with the function at 8 on x86-64, and the data units
+  define `_vt$9CHorseObj` as `struct __dw2_vte[11]` (native-m64-data); cxx_virtual.py is unchanged.
+- run 3 commit 5: goal 2, the sums kept in integers: the matrix/packet address helpers of 155_HorseObj,
+  157_HumanObj, 177_ModelObj (four AddChunk/Update units, AddChunkShadowPacket), 182_TextureManager's Create,
+  the Scene01/02/10 position addresses, MakeLocusPacket, SetLightWithLocal, result_refrection keep the address in
+  `__UINTPTR_TYPE__` / `__INTPTR_TYPE__` under the PC guard; 123_Scene07.h's MotionData207/Motion207 data words typed
+  as pointers.
+- run 3 hand-back (main fe2941d25 merged in, 986c0a91): five releases' 32-bit objects identical to main's tree
+  (fe2941d25 built beside: us 2042, jp 2010, eu/fr/de 2055 units, 0 failed each; one object differs per release,
+  InitOpening, only by its anonymous-namespace tag), so no lockstep run was needed; m64_views: types disagreeing
+  us 99 -> 83, jp 96 -> 82, eu/fr/de 102 -> 85 (none of this run's objects among them; Gobject's one "hidden
+  pointer" is general_object_clip2's union `{int number; void *address}`, no member moves); layouts64.md and
+  pointers64.md regenerated (memory_report.py on the merged tree: pointers64 190 lines, "now (64-bit)" 47, 82 at
+  run 2's end; 541 type names moved, 189 with several views). **Handed back.**
+- **Left (next run, in this order):** the other list objects that share Sheet's list node (next/prev at 0x08/0x0c,
+  data after it: `Effect` 29 views, `SplashSheet`, `Evrob`, slot_B_listcontrol's Cont/Vu/Ev, RambuEffect in
+  029_effect.h, whose 0x10 holds u16 data, not packets); then the C types by units (Model, Matrix, Motion, Army,
+  Entry, FieldCell, Header, Actor, Display, ...; `Unit`/`Object`/`Obj` are several objects each: pick by size);
+  EventState (slot_E91's ships[] pointer array at 928); the collision object Cobj (`Gobj *link` at 0x0c); goal 2's
+  rest: 82 game sites, most of them the DMA path's packet words (`p[1] = (u32)pointer`, main's with Step 6), and the
+  long one-line legacy functions (fobjdata_address, slot_B_water_pointer, slot_F37, slot_F41, slot_F47/F48's
+  ref_prim, slot_F61), set_effects' M2C_FIELD reads, SetPobjAddr's `no = (int)g->pobj`, InitTraceData's offsetof.
+- **For main:** cache.md, mirrors.md and registers.md came out different from the branch's copies when
+  memory_report.py ran on the merged tree (main's to regenerate; this lane committed only layouts64.md and
+  pointers64.md). The DMA path's packet words in game C++ (AddChunk's `packet[1]`, 177_ModelObj's `p[1]`,
+  166_CoreShader) truncate on x86-64 when `dw2_scene_on()` is off.
+- 2026-12-03: run 3 merged into main (81e34a85). Main's checks before the merge: the 32-bit objects of main and the
+  branch in five releases (guest, debug stripped): identical but InitOpening, whose disassembly with the
+  `dw2_anon_` tag masked is identical; a read-only review of the diff (guards and PS2 text, every new PC_SDK_PATCH
+  pair applied to its archive file, the cloth design): no rule broken, three 64-bit views missed, each confirmed by a
+  second reader. **First in the next run:** (1) `Data309` in slot_D311.cpp:9 (RecoverInitialState__9CClothObj) and
+  slot_D319.cpp:10 (Activate__9CClothObjb), cloth-record views with plain pointers (flags, positions, normals) where
+  CClothData has `DW2_REL32_IN` words at 0x2c/0x34/0x38; (2) `Packet312` in slot_D324.cpp:3
+  (AddChunkShadowPacket__9CClothObj, ShadowPC), the texture packet's view with `U *data` where the packet's word is
+  an offset from the packet (slot_D298, SClothTex); (3) four game-object views in the PS2 layout: slot_E195.c:1
+  (`GObj`), slot_E266.c:1 (`Object`), init_effect_data.c:14-19 (`FireGobj`), slot_B_event_init.c:3
+  (`EventObject`, its flags at 0x1c, ORed in the PC branch through `DW2_VAN_GOBJ`), against prev/next/pobj at
+  0x00/0x08/0x10 and the type/group byte at 0x27, flags at 0x28 on x86-64.
 
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 
@@ -258,3 +315,29 @@ information stripped (objcopy --strip-debug; objdump -dr -s) before and after.
   MISMATCH @0x230) in eu/fr/de; `SetFlash__9CEffect2D.cpp` and `Update__9CEffect2D.cpp` in eu/fr/de.
 - 2026-12-03: `check_jump_attack.c` fails verify5 in us/eu/fr/de at the parent as well (the function is gone in
   those releases); the legacy picks give the same counts at the parent (jp/us 18, eu/fr 16, de 15 exact).
+- Run 3, 2026-12-03: a second agent edited this worktree for a few minutes at the run's start (dw2_fileptr.h got a
+  `DW2_SELF32` design, then went back to this run's text); reported to main; this run kept its own design.
+- Decided (agent), run 3: **CEffect3D's smoke objects keep their positions 16-aligned in 64-bit** (0x60 an object,
+  not 0x58): on the PS2 the four positions follow the model pointer and type at 0x10, the place a
+  `sceVu0FVECTOR pos[4]` takes; nothing else reads them, so the safe reading costs 0x100 bytes.
+- Decided (agent), run 3: **the cloth record's C++ views use a member type that converts** (`DW2_REL32_IN(T, OFF)`,
+  a template under `__SIZEOF_POINTER__ == 8` in C++ only) instead of rewriting their bodies with `DW2_REL_FROM`:
+  the bodies (141_ClothObj.h's inline accessors, CreateFlagData's stores, GetCurrentFixedVertex, Update's packet
+  macros) then stay the PS2 text, and the 32-bit build sees the plain pointers (objects identical).
+- Decided (agent), run 3: **a cloth texture packet's data word keeps its target's offset from the packet**, not from
+  the record (slot_D298 changed: `DW2_REL_SET_FROM(p, ...)`): its readers (SClothTex::VertexCount, Update's packet
+  macros, AddChunk) hold only the packet; the 32-bit build is unchanged.
+- Decided (agent), run 3: **the game object's word at 0x08 (`pobj`) is a pointer in every view** (general_object_
+  clip2's union `{number, address}` and OpenGobjectFile's view name it so): 0xb0 bytes on x86-64.
+- Decided (agent), run 3: **Sheet's 64-bit layout is 0x280 bytes, the 8 bytes after draw only the PS2's
+  alignment** (the views that end at draw are 0x270 on the PS2 too); 029_effect.h's `tail` and g_SetEffectFixFire's
+  are `16 - 2 * sizeof(void *)` bytes, so no view needs a tail added.
+- Decided (agent), run 3: the SDK-assisted units' PC_SDK_PATCH pairs are added after the table
+  (`PC_SDK_PATCH.setdefault(name, []).extend(pairs)`), so units that already had a pair keep it; a unit whose
+  view is in an included header (the rambuwa units' slot-B/types.h) gets the header's text inlined in place of
+  its `#include` (the PC copy only).
+- Decided (agent), run 3: Army656 (battle_archer_direct's group view) keeps one padding array before its leader
+  pointer (0x1690 on x86-64; the view 0x16a0 like the group): only `army->leader` is read, so the judge's "hidden
+  pointer" findings for it are about padding, no member moves.
+- 2026-12-03 (run 3): verify5 failure that is the same at the parent d86ee5ce3: `slot_E193` (InitEventFogOne,
+  MISMATCH @0x18c) in eu/fr/de.

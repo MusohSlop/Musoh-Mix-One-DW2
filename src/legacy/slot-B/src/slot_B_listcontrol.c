@@ -1,5 +1,9 @@
 typedef struct Cont{unsigned short state;unsigned char p[6];struct Cont*next;unsigned char p2[0x58];void(*control)(void*,void*);}Cont;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Sheet{unsigned short state;unsigned char p[6];struct Sheet*next;unsigned char p2[0]; void *dw2_pc; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p2_10[592];void(*control)(void*,void*);}Sheet;
+#else
 typedef struct Sheet{unsigned short state;unsigned char p[6];struct Sheet*next;unsigned char p2[0x254];void(*control)(void*,void*);}Sheet;
+#endif
 typedef struct Vu{unsigned short state;unsigned char p[6];struct Vu*next;unsigned char p2[0xb4c];void(*control)(void*,void*);}Vu;
 typedef struct Ev{unsigned short state;unsigned char p[6];struct Ev*next;unsigned char p2[0x274];void(*control)(void*);}Ev;
 extern Cont *TopOfEvContObj,*TopOfContObj;extern Sheet *TopOfSheetObj,*TopOfEffectObj,*TopOfEffLightObj;extern Vu*TopOfVu1PartObj;extern Ev*TopOfEvrobObj;extern void UnlinkListReal(void*);

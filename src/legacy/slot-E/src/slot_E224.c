@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Sheet {char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_10[336];float position[4];char pad1[112];float width,height;char pad2[14];unsigned short alpha;char pad3[4];unsigned short timer,duration;char pad4[4];unsigned short texture,start,end,delay,frame;char pad5[18];float spawn[4];} Sheet;
+#else
 typedef struct Sheet {char pad[352];float position[4];char pad1[112];float width,height;char pad2[14];unsigned short alpha;char pad3[4];unsigned short timer,duration;char pad4[4];unsigned short texture,start,end,delay,frame;char pad5[18];float spawn[4];} Sheet;
+#endif
 extern int g_bEventNow;
 extern int rand(void);
 extern void UnlinkList(Sheet*),Setsheet_objST(Sheet*),_AddEffectSyokuFireSmoke(float*);

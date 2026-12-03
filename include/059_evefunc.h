@@ -8,6 +8,21 @@ typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
 void sceVu0Normalize(float *dst, float *src);
 void SetArrow(float *position, float *rotation, int type);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the pobj pointer at 0x08 named (general_object_clip2's Gobject) */
+typedef struct Gobj {
+    struct Gobj *prev;                /* 0x00 */
+    struct Gobj *next;                /* 0x04 */
+    void *dw2_pobj;                   /* 0x08 */
+    unsigned char pad0c[15];
+    unsigned char type;               /* 0x1b */
+    unsigned int flags;               /* 0x1c */
+    sceVu0FVECTOR position;           /* 0x20 */
+    sceVu0FVECTOR rotation;           /* 0x30 */
+    float box[2][4];                  /* 0x40 */
+    sceVu0FMATRIX matrix;             /* 0x60 */
+} Gobj;
+#else
 typedef struct Gobj {
     struct Gobj *prev;                /* 0x00 */
     struct Gobj *next;                /* 0x04 */
@@ -19,6 +34,7 @@ typedef struct Gobj {
     float box[2][4];                  /* 0x40 */
     sceVu0FMATRIX matrix;             /* 0x60 */
 } Gobj;
+#endif
 
 extern Gobj *pGobjHead;
 
