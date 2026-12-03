@@ -1,4 +1,7 @@
 /* briefing.c: check_on_game */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 typedef unsigned char u8;
 
 typedef struct GroupDef {
@@ -9,7 +12,11 @@ typedef struct GroupDef {
 } GroupDef;
 typedef struct GroupInfo {
     u8 pad0[76];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupDef) def;          /* 0x4c */
+#else
     GroupDef *def;          /* 0x4c */
+#endif
 } GroupInfo;
 typedef struct General {
     u8 pad0[0x258];
@@ -37,7 +44,11 @@ int check_on_game(int side, int general)
 
     if (side == 0) {
         for (i = 0; i < 11; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL((group_info[0] + (maindata.general[0] + i)->group)->def)->alive == 0) {
+#else
             if ((group_info[0] + (maindata.general[0] + i)->group)->def->alive == 0) {
+#endif
                 first = i;
                 break;
             }
@@ -51,7 +62,11 @@ int check_on_game(int side, int general)
             result = 0;
         } else if (maindata.time >= g->retreat) {
             result = 2;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        } else if (DW2_REL((&group_info[0][0] + g->group + side * 255)->def)->state == 4) {
+#else
         } else if ((&group_info[0][0] + g->group + side * 255)->def->state == 4) {
+#endif
             result = 3;
         } else if (maindata.time < g->appear) {
             result = side == 0 ? 4 : 1;

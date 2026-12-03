@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 /* briefing.c: set_menu_VS (0x2a3870), VS menu labels. Written from the asm (wave6/big2c); font helpers as in
  * the exact set_jr_moji / set_sh_moji. The row counter i is shared by the label, general and clear loops (as in the
  * original: one pseudo, so PRE moves i + 1 up and no loop is strength reduced). */
@@ -47,7 +50,11 @@ typedef struct Group {
     char pad0[0x34];
     unsigned char index;        /* 0x34 */
     char pad35[0x4c - 0x35];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupDef) def;              /* 0x4c */
+#else
     GroupDef *def;              /* 0x4c */
+#endif
 } Group;
 
 extern BriefingBuf *brbuf;
@@ -207,7 +214,11 @@ void set_menu_VS(int on)
                     int group_id = army->leader_group;
 
                     if (!(group_info[side] + group_id)->index) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        brbuf->text_slots[side + 6] = VS_GEN_PUT(&brbuf->fonts, chara_name[DW2_REL((group_info[side] + group_id)->def)->character],
+#else
                         brbuf->text_slots[side + 6] = VS_GEN_PUT(&brbuf->fonts, chara_name[(group_info[side] + group_id)->def->character],
+#endif
                                                          VS_GEN_RECT(side), 1);
                         break;
                     }

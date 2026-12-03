@@ -11,19 +11,67 @@ static u_int lineFile[32];
 static u_int unitLineFile[32];
 static u_int sebFile[32];
 static u_int weatherFile[32];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int fieldObj[4096] __attribute__((aligned(16)));
+#else
 extern u_int fieldObj[2048];
+#endif
 extern u_int weather[64];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pLineListHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pLineListHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pLineListTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pLineListTail[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pULineListHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pULineListHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pULineListTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pULineListTail[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pAreaSeHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pAreaSeHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pFobjHeapHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pFobjHeapHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pFobjHeap[2] __attribute__((aligned(16)));
+#else
 extern u_int pFobjHeap[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pLineHeapHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pLineHeapHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pLineHeap[2] __attribute__((aligned(16)));
+#else
 extern u_int pLineHeap[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pUlHeapHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pUlHeapHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pUlHeap[2] __attribute__((aligned(16)));
+#else
 extern u_int pUlHeap[1];
+#endif
 static u_char fieldHeaderNum[4];
 static u_char blockHeaderNum[4];
 
@@ -183,57 +231,141 @@ static u_int weatherFile[32] = {
 #endif
 };
 /* .data 8192 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 16384 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int fieldObj[4096] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int fieldObj[2048] = {
     0
 };
+#endif
 /* .data 256 B */
 u_int weather[64] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pLineListHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pLineListHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pLineListTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pLineListTail[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pULineListHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pULineListHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pULineListTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pULineListTail[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pAreaSeHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pAreaSeHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pFobjHeapHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pFobjHeapHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pFobjHeap[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pFobjHeap[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pLineHeapHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pLineHeapHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pLineHeap[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pLineHeap[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pUlHeapHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pUlHeapHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pUlHeap[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pUlHeap[1] = {
     0
 };
+#endif
 /* .sbss 4 B, size from next symbol */
 static u_char fieldHeaderNum[4];
 /* .sbss 4 B, size from next symbol */

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 #if DW2_PAL /* 50 Hz: 5 min */
@@ -32,7 +35,11 @@ void scenario_sekiheki_gi(void)
     if (!algo_buff.flag[2]) {
       leader = &group_info[1][7];
       if (check_dead_for_leader(leader)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        name = DW2_REL((leader + -7)->data)->name;
+#else
         name = (leader + -7)->data->name;
+#endif
         situ_push_message(SITU_GI_DEAD_MES, name, 0, 0, 0);
         algo_buff.flag[2] = 1;
         algo_buff.flag[3] = 1;
@@ -59,13 +66,21 @@ void scenario_sekiheki_gi(void)
         maindata.result = 1;
         situ_push_message(272, 0, 0, 0, 0);
         situ_push_message(242, 0, 0, 0, 0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        name = DW2_REL((group_info[0] + 0)->data)->name;
+#else
         name = (group_info[0] + 0)->data->name;
+#endif
         situ_push_message(159, name, 0, 0, 0);
         situ_push_message(241, 0, -200, 0, 0);
         situ_push_message(241, 1, 200, 0, 0);
         group = &group_info[0][0];
         situ_change_order(group, 93);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        DW2_REL(group->data)->appear = 3;
+#else
         group->data->appear = 3;
+#endif
         algo_buff.time = maindata.time;
       }
     }

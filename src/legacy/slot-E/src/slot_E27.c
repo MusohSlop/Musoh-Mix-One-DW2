@@ -2,6 +2,17 @@ typedef unsigned char u8;
 typedef unsigned int u32;
 typedef struct { u8 pad[86]; u8 active,visible; } BaseModel;
 typedef struct { u8 pad[20]; unsigned int alpha; } ClothData;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { void *items[4096]; int count; void **begin, **end; } ClothPrims;
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    BaseModel base;
+    u8 pad[4]; void *dw2_p5c;
+    char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); ClothData *data;
+    BaseModel *parent;
+    ClothPrims normal[1];       /* PC: the two primitive arrays (CPtrArray2<CClothPrim, 4096>) typed */
+    ClothPrims alpha[1];
+} Cloth;
+#else
 typedef struct {
     BaseModel base;
     u8 pad[8];
@@ -10,6 +21,7 @@ typedef struct {
     u8 normal[0x400c];
     u8 alpha[0x400c];
 } Cloth;
+#endif
 extern u32 *DisableAlphaBlend__2PUPUi(u32 *);
 extern u32 *EnableAlphaBlend__2PUPUi(u32 *);
 extern u32 *EnableAlphaBlend__2PUPUiUc(u32 *,u8);

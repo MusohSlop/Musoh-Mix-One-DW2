@@ -1,5 +1,8 @@
 #ifndef DW2_026_UNITALGO_H
 #define DW2_026_UNITALGO_H
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 /* Shared declarations for /home/asuzuki/act3/sc/unitalgo.c (TU 026). Field names are
    reconstructions; only offsets are evidenced by the original code. */
 
@@ -142,7 +145,11 @@ typedef struct {
     char pad3e[2];
     int value;                  /* 0x40 */
     char pad44[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(unsigned char) data;        /* 0x4c */
+#else
     unsigned char *data;        /* 0x4c */
+#endif
 } Group;                        /* 0x50 */
 
 extern Group group_info[2][255];

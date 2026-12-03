@@ -72,7 +72,11 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         if (BATTLE_UNIT_TYPE(units) == 4) return;
         /* FAKEMATCH: integer sum keeps the original operand order (target offset + (group index
            product + unit_group)), which the pointer form expands the other way round. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        t0 = (Unit *)(u->target * sizeof(Unit) + (__INTPTR_TYPE__)(ei * sizeof(Units) + (__INTPTR_TYPE__)unit_group));
+#else
         t0 = (Unit *)(u->target * sizeof(Unit) + (int)(ei * sizeof(Units) + (int)unit_group));
+#endif
         if (u->kind != 2 && u->kind != 3) {
             if (u->attack < 3 || (u->index && MOD_AI_TYPE(u->action) == 6)) u->order |= 0x14000;
             else u->order |= 0x4000;

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "042_maindata.h"
 #include "region.h"
 
@@ -37,7 +40,11 @@ void init_army_data(int side, int index, int leader)
         int side_offset = side * (int)sizeof(group_info[0]);
         const GroupInfo *group = (const GroupInfo *)((const unsigned char *)&group_info
                                                      + (leader_offset + side_offset));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        appearance = DW2_REL(group->data)->appear;
+#else
         appearance = group->data->appear;
+#endif
     }
     if ((appearance != 1 && appearance != 2 && appearance != 4)
         || (side == 0 && leader == maindata.leader)) {

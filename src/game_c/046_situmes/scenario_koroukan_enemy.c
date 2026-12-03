@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 extern struct {
     unsigned char prefix[13];
@@ -26,13 +29,21 @@ static __inline__ int AddSituation(int id,int attribute,int value,float x,float 
 }
 
 typedef struct Data140 {char pad[5];unsigned char command;char gap[9];unsigned char leader;char gap2[2];unsigned char state;} Data140;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group140 {float x,z;char pad[0x2a];unsigned char flag;char gap[7];unsigned char army;char gap2[0x11];DW2_REL32(Data140) data;} Group140;
+#else
 typedef struct Group140 {float x,z;char pad[0x2a];unsigned char flag;char gap[7];unsigned char army;char gap2[0x11];Data140*data;} Group140;
+#endif
 extern Group140 group_info[2][255];
 extern struct {char pad[4];int time;char gap[14];unsigned char init,ambush,gap18,defeat;char tail[54];} algo_buff;
 extern struct {char pad[0x3e64];int time;char gap[0x28];unsigned char character;} maindata;
 extern int check_dead_for_leader(Group140*),check_dead_for_leader_down(Group140*);
 static __inline__ void RestoreArmy(Group140 *g,Group140 *target,int paused,int waiting,int active){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ int i;for(i=255;--i>=0;g++)if(g->army==target->army){Data140 *data=DW2_REL(g->data);int state=data->state;if(state==paused||state==waiting)data->state=active;}
+#else
  int i;for(i=255;--i>=0;g++)if(g->army==target->army){Data140 *data=g->data;int state=data->state;if(state==paused||state==waiting)data->state=active;}
+#endif
 }
 void scenario_koroukan_enemy(void)
 {
@@ -40,7 +51,11 @@ void scenario_koroukan_enemy(void)
  if(!algo_buff.init){
   algo_buff.init=1;AddSituation(76,0,0,0,0);AddSituation(80,0,0,0,0);
   g=group_info[0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  for(i=0;i<255;i++,g++)if(i==1||DW2_REL(g->data)->leader==1){DW2_REL(g->data)->command=104;g->flag=0;}
+#else
   for(i=0;i<255;i++,g++)if(i==1||g->data->leader==1){g->data->command=104;g->flag=0;}
+#endif
  }
  if(!algo_buff.ambush){
   if(maindata.character==12||algo_buff.defeat)algo_buff.ambush=1;

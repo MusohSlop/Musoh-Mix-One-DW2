@@ -9,12 +9,28 @@ typedef unsigned char u_char;
 static u_int gMaxDispUnitGame[8];
 static u_int gStageClutTable[10];
 static u_int gInitMotTblData[124];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gModelData[628] __attribute__((aligned(16)));
+#else
 extern u_int gModelData[312];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gMotionData[192] __attribute__((aligned(16)));
+#else
 extern u_int gMotionData[96];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gCommonMotion[8] __attribute__((aligned(16)));
+#else
 extern u_int gCommonMotion[4];
+#endif
 extern u_int gModelTable[40];
 extern u_int gMotionTable[25];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gDData[2] __attribute__((aligned(16)));
+#else
 extern u_int gDData[1];
+#endif
 static u_int gMaxDispCnt[1];
 static u_char gDispListCnt[4];
 static u_char gDispList[1024];
@@ -49,17 +65,38 @@ static u_int gInitMotTblData[124] = {
     [111] = 0x40c90fdb, 0x00000000, 0x437a0000
 };
 /* .data 1248 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 1872 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gModelData[628] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gModelData[312] = {
     0
 };
+#endif
 /* .data 384 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 768 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gMotionData[192] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gMotionData[96] = {
     0
 };
+#endif
 /* .data 16 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gCommonMotion[8] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gCommonMotion[4] = {
     0
 };
+#endif
 /* .data 160 B */
 u_int gModelTable[40] = {
     0
@@ -69,9 +106,16 @@ u_int gMotionTable[25] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gDData[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gDData[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
 static u_int gMaxDispCnt[1] = {
     0x0000001c

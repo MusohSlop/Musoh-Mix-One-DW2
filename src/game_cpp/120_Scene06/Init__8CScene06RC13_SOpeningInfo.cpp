@@ -25,7 +25,11 @@ struct Actor206 : BaseObj206 {
     void SetModel(ModelData206 *p) { model = p; }
     void Show(bool b) { visible = b; active = b; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Cloth206 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12]; bool reset; };
+#else
 struct Cloth206 { char pad[0x80b0]; bool reset; };
+#endif
 struct Human206 : Actor206 {
     char secondary[16];
     Actor206 weapon[2];
@@ -34,7 +38,11 @@ struct Human206 : Actor206 {
     int count;
     void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene206 { void *unknown; Human206 *actor; };
+#else
 struct Scene206 { int unknown; Human206 *actor; };
+#endif
 struct SceneInfo206 { int leader; int time; int weather; };
 struct OpeningInfo206 { char pad0[88]; SceneInfo206 scene; };
 struct Sprite206 { char pad[240]; int id, pad2, enabled; };

@@ -3,7 +3,11 @@ typedef unsigned int U;
 #include "dw2_native.h"  /* PC: the scenes' engines as scene jobs */
 #endif
 struct Obj253{char pad0[86];unsigned char visible;char pad1[5];virtual ~Obj253();virtual void Update();virtual U*Render(U*,void*);virtual U*RenderAlpha(U*,void*);};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Array253{Obj253*data[4096];int count;void*pad[2];};
+#else
 struct Array253{Obj253*data[4096];int count;int pad[2];};
+#endif
 struct Light253{char pad[160];int type;};
 extern void *_13CSceneManager$m_pSpriteManager,*_13CSceneManager$m_pTexManager;
 extern Light253 *_13CSceneManager$m_pLightManager;

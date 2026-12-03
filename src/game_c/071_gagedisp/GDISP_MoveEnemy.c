@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "071_gagedisp.h"
 
 extern GdMainData maindata;
@@ -10,7 +13,11 @@ extern int abs(int);
 
 void GDISP_MoveEnemy(void)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    GdUnit *player = DW2_MAIN_UNIT(GdUnit, maindata.dw2_player_off);
+#else
     GdUnit *player = maindata.player;
+#endif
     GdUnit *unit = 0;
     int show = 0;
 
@@ -74,7 +81,11 @@ void GDISP_MoveEnemy(void)
             int leader_offset = corps->leader * (int)sizeof(GdGroupEntry);
             const GdGroupEntry *leader = (const GdGroupEntry *)((const unsigned char *)&group_info
                 + (leader_offset + side_offset));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            GdEnCorpsNameID = DW2_REL(leader->info)->name;
+#else
             GdEnCorpsNameID = leader->info->name;
+#endif
         }
         {
             int morale = maindata.corps[unit->team][unit->corps].morale;

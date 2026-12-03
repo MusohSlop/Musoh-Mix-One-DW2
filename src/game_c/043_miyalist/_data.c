@@ -5,7 +5,11 @@ typedef unsigned int u_int;
 typedef unsigned char u_char;
 
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int EvrobLiveID[100] __attribute__((aligned(16)));
+#else
 extern u_int EvrobLiveID[50];
+#endif
 extern u_int ViewRotForEffect[4];
 extern u_int ViewRotMatForEffLight[16];
 static u_char SheetObjStack[4];
@@ -32,9 +36,16 @@ static u_char EndOfEvContObj[4];
 static u_char ZsortEffectObj[3200];
 
 /* .data 200 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 400 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int EvrobLiveID[100] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int EvrobLiveID[50] = {
     0
 };
+#endif
 /* .data 16 B */
 u_int ViewRotForEffect[4] = {
     0

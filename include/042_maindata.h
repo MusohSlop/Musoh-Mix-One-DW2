@@ -1,6 +1,9 @@
 /* maindata.c (042_maindata.c): battle-wide army/morale bookkeeping. Layout from the original accesses. */
 #ifndef DW2_042_MAINDATA_H
 #define DW2_042_MAINDATA_H
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"                /* DW2_MAIN_UNIT: maindata's word at 0x3e30 */
+#endif
 
 typedef struct GroupData {
     unsigned char pad0[0xa];
@@ -25,7 +28,11 @@ typedef struct GroupInfo {
     unsigned char dead;             /* 0x39 */
     unsigned char army;             /* 0x3a */
     unsigned char pad3b[0x11];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupData) data;                /* 0x4c */
+#else
     GroupData *data;                /* 0x4c */
+#endif
 } GroupInfo;
 extern GroupInfo group_info[2][255];
 
@@ -61,7 +68,11 @@ typedef struct MainData {
     int w3dfc, w3e00, w3e04, w3e08; /* 0x3dfc */
     int w3e0c;                      /* 0x3e0c */
     Block32 extra;                  /* 0x3e10 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int dw2_player_off, w3e34;      /* 0x3e30: the player's unit, its offset from unit_group (DW2_MAIN_UNIT) */
+#else
     int w3e30, w3e34;               /* 0x3e30 */
+#endif
     unsigned char leader;           /* 0x3e38 */
     unsigned char pad3e39;
     unsigned short isolation_timer; /* 0x3e3a */

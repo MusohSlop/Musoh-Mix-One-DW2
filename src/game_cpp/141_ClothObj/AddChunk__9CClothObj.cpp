@@ -45,6 +45,22 @@ struct CClothTex {
     unsigned short texture;         /* 0x0e */
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CClothObj : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    class CClothPrim {
+    public:
+        CClothTex *tex;             /* 0x00 */
+        unsigned int *buf[2];       /* 0x04 */
+        int qwc;                    /* 0x0c */
+        int index;                  /* 0x10 */
+    };
+    char m_pad60[0]; void *dw2_p60[4098]; char dw2_m_pad60_4068[4]; void *dw2_p406c[4098]; char dw2_m_pad60_8074[4]; void *dw2_p8078[4]; char dw2_m_pad60_8088[4]; void *dw2_p808c[2]; char dw2_m_pad60_8094[4]; void *dw2_p8098[2]; char dw2_m_pad60_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_m_pad60_80a4[4];
+    int m_world;                    /* 0x80a8 */
+    void GetLocalToWorldMatrix(CMatrix &matrix) const;
+    unsigned int *AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim, 4096> &prims, CTextureManager *manager);
+};
+#else
 class CClothObj : public CBaseObj {
 public:
     class CClothPrim {
@@ -59,6 +75,7 @@ public:
     void GetLocalToWorldMatrix(CMatrix &matrix) const;
     unsigned int *AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim, 4096> &prims, CTextureManager *manager);
 };
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_native.h"

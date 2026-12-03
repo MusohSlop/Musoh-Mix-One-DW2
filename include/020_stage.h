@@ -17,12 +17,23 @@ typedef struct StageModel {
     StageMatrix matrix;             /* 0x60 */
 } StageModel;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a vertex animation of the stage file (Stg_vanip) keeps its words (include/dw2_fileptr.h): refs is
+   the offset from the animation, model the game object's word (DW2_VAN_GOBJ) */
+typedef struct VertexAnimObject {
+    unsigned short flags;
+    unsigned short count;
+    unsigned int refs;              /* 0x04: { qwc, data[qwc] } ..., from the animation */
+    unsigned char gap8[4];
+    unsigned int model;             /* 0x0c: the StageModel (game object): DW2_VAN_GOBJ */
+#else
 typedef struct VertexAnimObject {
     unsigned short flags;
     unsigned short count;
     unsigned int *refs;             /* 0x04: { qwc, data[qwc] } ... */
     unsigned char gap8[4];
     StageModel *model;              /* 0x0c */
+#endif
     unsigned char gap10[12];
     float angle;                    /* 0x1c */
     unsigned char gap20[20];

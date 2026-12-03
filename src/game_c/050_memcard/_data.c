@@ -83,7 +83,11 @@ extern void *mmc_func02[35];
 #else
 extern u_int mmc_func02[35];
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int Mc2Data[92] __attribute__((aligned(16)));
+#else
 extern u_int Mc2Data[43];
+#endif
 #else
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 static void *mmc_func00[27];
@@ -100,9 +104,17 @@ extern void *mmc_func02[27];
 #else
 extern u_int mmc_func02[27];
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int Mc2Data[92] __attribute__((aligned(16)));
+#else
 extern u_int Mc2Data[38];
 #endif
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int musou_loadp[2] __attribute__((aligned(16)));
+#else
 extern u_int musou_loadp[1];
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern char *dirname[1];
 #else
@@ -489,6 +501,12 @@ u_int mmc_func02[27] = {
     (u_int)MMcSaveEnd
 };
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit MC2DATA, declared up to 184 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int Mc2Data[92] __attribute__((aligned(16))) = {
+    0
+};
+#else
 #if DW2_REGION >= DW2_REGION_US
 /* .data 172 B */
 u_int Mc2Data[43] = {
@@ -498,10 +516,18 @@ u_int Mc2Data[38] = {
 #endif
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int musou_loadp[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int musou_loadp[1] = {
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .sdata 4 B */
 char *dirname[1] = {

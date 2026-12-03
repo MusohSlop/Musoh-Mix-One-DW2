@@ -145,7 +145,11 @@ void SetWeaponLocus(void) {
                                 var_f20 = 2.0f;
                             }
                             temp_v0_3 = var_a4 * 0xEC0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                            temp_s3 = (void *)(temp_v0_3 + (__INTPTR_TYPE__)var_s5);
+#else
                             temp_s3 = (void *)(temp_v0_3 + (s32)var_s5);
+#endif
                             temp_s3 += 0x3B0;
                             set_locus_tex_on(var_s5 + (temp_v0_3 + 0x3B0), ((u16) temp_v0->flags >> 3) & 1);
                             update_weapon_trace(temp_s3, var_s0,

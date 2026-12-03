@@ -34,7 +34,11 @@ struct CShadowObj {
     virtual U *RenderAlpha(U *, void *);
     virtual U *RenderShadow(U *, float (*)[4]);
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct ShadowArray { CShadowObj *data[4096]; int count; void *pad[2]; };
+#else
 struct ShadowArray { CShadowObj *data[4096]; int count; int pad[2]; };
+#endif
 static inline U *Engine(U *p, char *engine) { p[0] = 0x50000001; p[1] = (U)engine; p += 2; return p; }
 static inline U *End(U *p) { p[0] = 0x10000000; p[1] = 0; p += 2; return p; }
 extern CLightManager *_13CSceneManager$m_pLightManager;

@@ -1,5 +1,12 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 struct Def352{unsigned char pad[20];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Unit352{float pos[2],prev[2],target[2];unsigned char pad0[6],from[2],pad1[2],dest[2],pad2[2],units,bit;unsigned short timer,hp,current,max;unsigned char team,moveMask,wait,moraleType,pad3,mode,flags,unknown,targetUnit,dead,pad4,kills;unsigned short timer2,totalKills;int score;unsigned char pad5[8];DW2_REL32(struct Def352) definition;};
+#else
 struct Unit352{float pos[2],prev[2],target[2];unsigned char pad0[6],from[2],pad1[2],dest[2],pad2[2],units,bit;unsigned short timer,hp,current,max;unsigned char team,moveMask,wait,moraleType,pad3,mode,flags,unknown,targetUnit,dead,pad4,kills;unsigned short timer2,totalKills;int score;unsigned char pad5[8];struct Def352*definition;};
+#endif
 struct Cell352{unsigned char departures[2],arrivals[2],pad[4],groups[2],units[2];int mask;};
 extern struct Unit352 group_info[2][255];extern struct Cell352 map_info[256];extern unsigned char field_wall_data[33][33],block_data[80][80];
 extern int rand(void);extern void get_opposite_player_base_point(struct Unit352*,unsigned char*);

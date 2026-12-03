@@ -1,5 +1,9 @@
 struct Obj245{char pad[92];virtual ~Obj245();virtual void Update();};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene245{void*unknown;};
+#else
 struct Scene245{int unknown;};
+#endif
 struct Sprite245;
 struct Manager245{char pad[0x400c];Sprite245*sprite;};
 struct Frame245{char pad[28];int end;};

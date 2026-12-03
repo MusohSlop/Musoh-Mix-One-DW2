@@ -29,11 +29,19 @@ typedef struct HorseNodeDesc {      /* 144 bytes */
     unsigned char pad84[12];
 } HorseNodeDesc;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct HorseModel {         /* PC: CModelData, its info pointer at 0x04 */
+    HorseMotionHeader *header;      /* 0x00 */
+    void *pad4;
+    HorseNodeDesc *nodes;           /* 0x08 */
+} HorseModel;
+#else
 typedef struct HorseModel {
     HorseMotionHeader *header;      /* 0x00 */
     int pad4;
     HorseNodeDesc *nodes;           /* 0x08 */
 } HorseModel;
+#endif
 
 typedef struct HorseNodeMatrix {    /* 192 bytes */
     float world[4][4];
@@ -59,6 +67,45 @@ typedef struct HorsePrev {
     float pad[4];
 } HorsePrev;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the base classes' pointers named and their 64-bit alignments (178_ModelObj.h), so every member has the
+   offset the full views give it in 64-bit */
+#define DW2_A16 __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)))
+struct CHorseObj {
+    char dw2_a0[0] DW2_A16;
+    HorseRoot root;                 /* 0x000 */
+    unsigned char pad030[0x2c];
+    HorseVEntry *vtable;            /* 0x05c */
+    char dw2_a60[0] DW2_A16;
+    HorsePrev prev[2];              /* 0x060 */
+    void *dw2_pe0;                  /* 0x0e0: parent */
+    unsigned char pad0e4[4];
+    HorseMotion *motion_a;          /* 0x0e8 */
+    int loop_a;                     /* 0x0ec */
+    int end_a;                      /* 0x0f0 */
+    int frame_a;                    /* 0x0f4 */
+    void *dw2_pf8;                  /* 0x0f8: the previous motion */
+    unsigned char pad0fc[12];
+    HorseNodeMatrix *nodes[2];      /* 0x108 */
+    void *pad110;                   /* 0x110: the base matrices */
+    HorseModel *model;              /* 0x114 */
+    int buffer;                     /* 0x118 */
+    int active;                     /* 0x11c */
+    int dw2_fog;                    /* 0x120 */
+    char dw2_a124[0] DW2_A16;
+    unsigned char pad124[12];
+    void *dw2_p130[2];              /* 0x130: the envelope table and envelope */
+    unsigned char pad138[8];
+    char dw2_a140[0] DW2_A16;
+    HorseMotion *motion_b;          /* 0x140 */
+    int loop_b;                     /* 0x144 */
+    int end_b;                      /* 0x148 */
+    int frame_b;                    /* 0x14c */
+
+    void Update();
+};
+#undef DW2_A16
+#else
 struct CHorseObj {
     HorseRoot root;                 /* 0x000 */
     unsigned char pad030[0x2c];
@@ -83,6 +130,7 @@ struct CHorseObj {
 
     void Update();
 };
+#endif
 
 /* Base-class methods and libvu0, referenced by their link names. */
 extern "C" {

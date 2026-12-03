@@ -15,6 +15,22 @@ public:
     void WriteFrameBufferImmediate(short, short, short);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CTextureManager {         /* PC: the two pointer arrays with their counts and begin/end pointers */
+public:
+    CTexture *textures[0x1000];
+    int dw2_textureCount; void *dw2_p4004[2];
+    void *dw2_files[0x1000];
+    int dw2_fileCount; void *dw2_p8010[2];
+    short currentTexture, currentChunk;
+    short environment, bank;
+    short start[2], end[2];
+    virtual ~CTextureManager();
+    virtual int Init(int, int);
+    virtual void Clear();
+    void FixTexture(int);
+};
+#else
 class CTextureManager {
 public:
     CTexture *textures[0x2006];
@@ -26,6 +42,7 @@ public:
     virtual void Clear();
     void FixTexture(int);
 };
+#endif
 
 void CTextureManager::FixTexture(int index)
 {

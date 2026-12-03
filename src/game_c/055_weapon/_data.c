@@ -12,7 +12,11 @@ static u_int gOriginalWeaponID[28];
 static u_int weapon_mdl_sec[100];
 static u_int weapon_tim[4];
 static u_int locus_tim[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gModelWeapon[404] __attribute__((aligned(16)));
+#else
 extern u_int gModelWeapon[200];
+#endif
 extern u_int gWeaponTex0[2];
 extern u_int gLocusTex0[2];
 static u_char gAimingTarget[192];
@@ -208,9 +212,16 @@ static u_int locus_tim[4] = {
 #endif
 };
 /* .data 800 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 1200 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gModelWeapon[404] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gModelWeapon[200] = {
     0
 };
+#endif
 /* .sdata 8 B */
 u_int gWeaponTex0[2] = {
     0

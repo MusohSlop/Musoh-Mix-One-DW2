@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "017_minimap.h"
 /* minimap.c: set_minimap_group_unit - the player's group arrow and the group markers of both sides. */
@@ -44,7 +47,11 @@ typedef struct MiniGroupInfo {
     unsigned char pad1c[20];
     unsigned char side, state;
     unsigned char pad32[26];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(unsigned char) leader;
+#else
     unsigned char *leader;
+#endif
 } MiniGroupInfo;
 
 #define MM_TRI_VERTEX(n, src) \
@@ -132,7 +139,11 @@ void set_minimap_group_unit(float *pos, float *scale)
                 }
                 info = g->info;
                 /* SHOW OFFICERS ON MINIMAP (0x22451c): the bright mark for every leader of the kinds under 5 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (MOD_PICK(MINIMAP_OFFICERS, DW2_REL(info->leader)[16] == 1, DW2_REL(info->leader)[16] < 5)) {
+#else
                 if (MOD_PICK(MINIMAP_OFFICERS, info->leader[16] == 1, info->leader[16] < 5)) {
+#endif
                     if (info->side == 0) {
                         c[0] = 64; c[1] = 64; c[2] = 128;
                         c[3] = (mm_data.alpha << 7) / 30;
@@ -160,7 +171,11 @@ void set_minimap_group_unit(float *pos, float *scale)
                         c[1] = 255 - (255 - c[1]) * (g->timer - 60) / 60;
                         c[2] = 64 - (64 - c[2]) * (g->timer - 60) / 60;
                     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                } else if (DW2_REL(ic->leader)[16] == 1) {
+#else
                 } else if (ic->leader[16] == 1) {
+#endif
                     if (ic->side == 0) {
                         if (g->timer < 60) {
                             c[0] = 64; c[1] = 64; c[2] = 128;

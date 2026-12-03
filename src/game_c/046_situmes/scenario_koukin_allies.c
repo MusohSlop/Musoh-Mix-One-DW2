@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 
 void scenario_koukin_allies(void)
@@ -15,8 +18,13 @@ void scenario_koukin_allies(void)
         group = &group_info[1][0];
         found = 0;
         for (i = 0; i < 12; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            x = group->x - SITU_PLAYER->position.axis[0];
+            z = group->z - SITU_PLAYER->position.axis[2];
+#else
             x = group->x - maindata.player->position.axis[0];
             z = group->z - maindata.player->position.axis[2];
+#endif
             if (x * x + z * z < 4000000.0f) {
                 found = 1;
                 break;
@@ -47,7 +55,11 @@ void scenario_koukin_allies(void)
                 break;
             }
             if (!check_dead_for_leader_down(group))
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                situ_push_message(60, DW2_REL(group->data)->name, 0, x, z);
+#else
                 situ_push_message(60, group->data->name, 0, x, z);
+#endif
         }
     }
     if (!algo_buff.flag[7]) {

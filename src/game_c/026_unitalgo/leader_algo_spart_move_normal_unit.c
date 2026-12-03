@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "ee_macros.h"
 #include "026_unitalgo.h"
 #include "region.h"
@@ -29,9 +32,17 @@ void leader_algo_spart_move_normal_unit(Group *g, Unit *u, Units *units, int ene
         if (move_leader_to(u, target, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f))) {
             if ((units->data[5] >> 4) == g->cell[0] && (units->data[5] & 0xf) == g->cell[1]) {
                 g->unknown = 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                DW2_REL(g->data)[19] = 0;
+#else
                 g->data[19] = 0;
+#endif
             }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (maindata.time >= *(unsigned short *)(DW2_REL(g->data) + 24) * FR(60)) {
+#else
             if (maindata.time >= *(unsigned short *)(g->data + 24) * FR(60)) {
+#endif
                 if (!check_field_cant_move(g, g->base, 1, 0, g->health)) {
                     int i, ok = 1;
                     Unit *p;

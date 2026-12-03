@@ -1,4 +1,7 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
 #endif
 extern struct {
@@ -28,7 +31,11 @@ static __inline__ int AddSituation(int id,int attribute,int value,float x,float 
 }
 
 typedef struct Data138 {char pad[10];unsigned char character;} Data138;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group138 {float x,z;char pad[0x28];unsigned char side;char gap[3];unsigned char index;char gap2[5];unsigned char army;char gap3[0x11];DW2_REL32(Data138) data;} Group138;
+#else
 typedef struct Group138 {float x,z;char pad[0x28];unsigned char side;char gap[3];unsigned char index;char gap2[5];unsigned char army;char gap3[0x11];Data138*data;} Group138;
+#endif
 typedef struct Army138 {char pad[0x258];int leader;char gap[0x14];short morale;unsigned char inactive,pad273;int contact,battles;char tail[0x14];} Army138;
 extern Group138 group_info[2][255];
 extern struct {Army138 army[2][12];char gap[0xb8];unsigned char player;} maindata;
@@ -55,8 +62,16 @@ void set_situation_begin_battle(Group138 *group,int index)
 #else
  if(self->leader==maindata.player||group->side!=0)return;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ a=DW2_REL(group_info[0][self->leader].data)->character;
+#else
  a=group_info[0][self->leader].data->character;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ b=DW2_REL(group_info[1][enemy->leader].data)->character;
+#else
  b=group_info[1][enemy->leader].data->character;
+#endif
  AddSituation(0,a,b,group->x,group->z);
  if(get_contact_army_cnt(enemy)==1&&get_contact_army_cnt(self)>=3){
   AddSituation(rand()%2+1,a,0,group->x,group->z);return;

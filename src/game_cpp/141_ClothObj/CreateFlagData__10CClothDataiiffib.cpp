@@ -41,7 +41,11 @@ public:
     CVector *m_normal;          /* 0x38 */
     CVector *m_pos0;            /* 0x3c */
     SClothChunk *m_chunks;      /* 0x40 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *m_44;                 /* 0x44: the collision data pointer (141_ClothObj.h), set to 0 here */
+#else
     int m_44;                   /* 0x44 */
+#endif
     static CClothData *CreateFlagData(int w, int h, float width, float height, int tex, bool vertical);
 };
 

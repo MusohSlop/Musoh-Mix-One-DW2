@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
 /* briefing.c: subordinate unit labels of the selected corps. */
@@ -82,7 +85,11 @@ typedef struct {
     char pad27[0x3a - 0x27];
     unsigned char army_index;
     char pad3b[0x4c - 0x3b];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupDefinition) definition;
+#else
     GroupDefinition *definition;
+#endif
 } GroupInfo;
 
 typedef struct {
@@ -121,7 +128,11 @@ static inline int troop_count(int side, int general, int mode)
     total = (&group_info[0][0] + group + side * 255)->soldiers;
 #else
     if (mode == 0)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        total = DW2_REL((&group_info[0][0] + group + side * 255)->definition)->soldiers;
+#else
         total = (&group_info[0][0] + group + side * 255)->definition->soldiers;
+#endif
     else
         total = (&group_info[0][0] + group + side * 255)->soldiers;
 #endif
@@ -142,7 +153,11 @@ static inline int troop_count(int side, int general, int mode)
 #else
         if (mode == 0) {
             if (info->army_index == leader)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                total += DW2_REL(info->definition)->soldiers;
+#else
                 total += info->definition->soldiers;
+#endif
         } else if (info->army_index == leader) {
             total += info->soldiers;
         }
@@ -169,17 +184,33 @@ int set_j_bu(int side) {
   {
    const char *row_entry = (const char *)&group_info + i * (int)sizeof(GroupInfo);
    unsigned int row_offset = side * sizeof(group_info[0]);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   entry = (GroupInfo *)(row_offset + (__UINTPTR_TYPE__)row_entry);
+#else
    entry = (GroupInfo *)(row_offset + (unsigned int)row_entry);
+#endif
   }
 #if DW2_REGION >= DW2_REGION_US
   if(!entry->soldiers)continue;
 #else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(!brbuf->mode){if(!DW2_REL(entry->definition)->soldiers)continue;}
+#else
   if(!brbuf->mode){if(!entry->definition->soldiers)continue;}
+#endif
   else if(!entry->soldiers)continue;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(DW2_REL(entry->definition)->category>4)continue;
+#else
   if(entry->definition->category>4)continue;
+#endif
   if(entry->army_index==army_index) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   set_font_col(&brbuf->fonts,chara_name[DW2_REL(entry->definition)->character],&bf_j_xy[7+count],1);
+#else
    set_font_col(&brbuf->fonts,chara_name[entry->definition->character],&bf_j_xy[7+count],1);
+#endif
    count++;
   }
  }

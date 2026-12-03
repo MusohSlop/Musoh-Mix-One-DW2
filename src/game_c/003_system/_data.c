@@ -11,7 +11,11 @@ static u_int gSetDIMX[32];
 static u_int iop_modules[11];
 #endif
 extern u_int gPacket[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gVif1Packet[36] __attribute__((aligned(16)));
+#else
 extern u_int gVif1Packet[16];
+#endif
 extern u_int gDBuff[204];
 static u_int FeedBackID[1];
 extern u_int gResV_div[1];
@@ -34,9 +38,21 @@ extern u_char gbCrtBCol_R[1];
 extern u_char gbCrtBCol_G[1];
 extern u_char gbCrtBCol_B[1];
 extern u_int giIntcHandlerID[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gpDBuffPtr[2] __attribute__((aligned(16)));
+#else
 extern u_int gpDBuffPtr[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gDrawDmaChan[2] __attribute__((aligned(16)));
+#else
 extern u_int gDrawDmaChan[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gVU1DmaChan[2] __attribute__((aligned(16)));
+#else
 extern u_int gVU1DmaChan[1];
+#endif
 extern u_int giDispFrame[1];
 static u_char gUserCallBack[4];
 static u_char Crtc1DispEnv[64];
@@ -68,9 +84,16 @@ u_int gPacket[8] = {
     0
 };
 /* .data 64 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 96 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gVif1Packet[36] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gVif1Packet[16] = {
     0
 };
+#endif
 /* .data 816 B */
 u_int gDBuff[204] = {
     0
@@ -160,17 +183,38 @@ u_int giIntcHandlerID[1] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gpDBuffPtr[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gpDBuffPtr[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gDrawDmaChan[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gDrawDmaChan[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gVU1DmaChan[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gVU1DmaChan[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
 u_int giDispFrame[1] = {
     0

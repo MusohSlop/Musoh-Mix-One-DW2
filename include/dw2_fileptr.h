@@ -16,4 +16,63 @@
    what it reaches, as with an entry that keeps its target's offset from itself) */
 #define DW2_FILE_OFF(base, p) ((int)((char *)(p) - (char *)(base)))
 
+/* maindata's word at 0x3e30, the player's unit (`&unit_group[144]`: init_comalgo, load_comalgo, set_army_data).
+   The bytes after it are used (0x3e34-0x3e36), and maindata is saved whole into the suspend block, so the word
+   stays 4 bytes: on the PC it keeps the unit's byte offset from unit_group, and is written and read only through
+   these two. Every view names it `dw2_player_off` on the PC, so a use the PS2 text makes of it as a pointer does
+   not compile. (unit_group under a name of its own: the units declare it with types of their own, or not at all.) */
+extern char *dw2_unit_group __asm__("unit_group");
+#define DW2_MAIN_UNIT(T, word) DW2_FILE_PTR(T, dw2_unit_group, word)
+#define DW2_MAIN_UNIT_OFF(p) DW2_FILE_OFF(dw2_unit_group, p)
+
+/* The stage's vertex animations (Stg_vanip, init_vertex_anim): on the PC the list keeps each animation's offset
+   from Stg_vanip, an animation its part data's (0x04) and its vertex list's (0x08) offsets from itself, and the
+   vertex list's words, which the file keeps from each part, are made offsets from the animation (one base). The
+   record's word at 0x0c is the game object the animation moves with (link_van_with_gob, slot_A49); game objects
+   come from one block (pGobjHeapHead: OpenGobjectFile, NewGobject), so on the PC the word keeps the object's
+   offset in that block plus one (0: none). */
+extern unsigned char *dw2_gobj_heap_head __asm__("pGobjHeapHead");
+#define DW2_VAN_GOBJ(T, word) ((word) ? (T *)(dw2_gobj_heap_head + (word) - 1) : (T *)0)
+#define DW2_VAN_GOBJ_WORD(p) ((p) ? (unsigned int)((unsigned char *)(p) - dw2_gobj_heap_head) + 1u : 0u)
+
+/* A pointer word of a record that is saved whole or hashed by the tick digest, and that every view steps through
+   by its PS2 size: the army table's group (group_info, 0x50 bytes: its Def at 0x4c) and algo_buff (0x50 bytes: its
+   scenario row at 0x3c), both copied into the suspend block by save_comalgo. On x86-64 the member keeps a 32-bit
+   offset into the game's static data (where every such target lies: group_def_data, scenario_data), so the record
+   keeps its size and layout; on the 32-bit PC build it is the plain pointer (the same objects as before).
+
+       DW2_REL32(T) name;          the member's declaration (`T *name` on the PS2; one name a declaration)
+       DW2_REL(x->name)            its value, a T *
+       DW2_REL_SET(x->name, p)     stores p
+       DW2_REL_AT(T, addr)         the value of such a word read by its address (`*(T **)(p + 76)`)
+
+   A record that a file is loaded into and whose words the loader turns into pointers in place, while C++
+   objects keep a pointer to the record (CClothData: SCENE.SDF's cloth, slot_D298), declares the members the same
+   way and keeps on x86-64 each target's byte offset from the record itself:
+
+       DW2_REL_FROM(rec, rec->name)        its value
+       DW2_REL_SET_FROM(rec, rec->name, p) stores p
+       DW2_REL_WORD(rec->name)             the 32-bit word as it is (the file's own offset, before the loader)
+
+   On x86-64 the member is a packed 4-byte structure, so a use that the PS2 text makes of it as a pointer does not
+   compile. 0 stands for a null pointer. tools/pc_port/m64_rel32.py finds the declarations and rewrites the uses. */
+#if __SIZEOF_POINTER__ == 8
+extern char dw2_rel32_base[] __asm__("group_info");    /* any symbol of the game's static data would do */
+#define DW2_REL32(T) struct __attribute__((packed)) { int dw2_off; T *dw2_t[0]; }
+#define DW2_REL(e) ((__typeof__((e).dw2_t[0]))((e).dw2_off ? dw2_rel32_base + (e).dw2_off : (char *)0))
+#define DW2_REL_SET(e, p) ((e).dw2_off = (p) ? (int)((char *)(p) - dw2_rel32_base) : 0)
+#define DW2_REL_AT(T, addr) (*(int *)(addr) ? (T *)(dw2_rel32_base + *(int *)(addr)) : (T *)0)
+#define DW2_REL_FROM(base, e) ((__typeof__((e).dw2_t[0]))((char *)(base) + (e).dw2_off))
+#define DW2_REL_SET_FROM(base, e, p) ((e).dw2_off = (int)((char *)(p) - (char *)(base)))
+#define DW2_REL_WORD(e) ((unsigned int)(e).dw2_off)
+#else
+#define DW2_REL32(T) T *
+#define DW2_REL(e) (e)
+#define DW2_REL_SET(e, p) ((e) = (p))
+#define DW2_REL_AT(T, addr) (*(T **)(addr))
+#define DW2_REL_FROM(base, e) (e)
+#define DW2_REL_SET_FROM(base, e, p) ((e) = (p))
+#define DW2_REL_WORD(e) ((unsigned int)(e))
+#endif
+
 #endif

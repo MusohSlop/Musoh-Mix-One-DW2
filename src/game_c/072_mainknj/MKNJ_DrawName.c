@@ -91,7 +91,12 @@ typedef struct MknjFog {
     float base, scale;
 } MknjFog;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+extern struct { u8 pad[0x3e30]; int dw2_player_off; } maindata;     /* the player's unit: DW2_MAIN_UNIT */
+#else
 extern struct { u8 pad[0x3e30]; MknjCharInfo *player; } maindata;
+#endif
 extern MknjChar *gDData;
 extern u64 sprt_tex0;
 extern int MKNJ_NameDisp;
@@ -170,7 +175,11 @@ void MKNJ_DrawName(void)
 
     if (gGameMode & 0x802)
         return;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    player = DW2_MAIN_UNIT(MknjCharInfo, maindata.dw2_player_off)->kind;
+#else
     player = maindata.player->kind;
+#endif
     GetViewRot(pos);
     {
         float rx = pos[0], ry = pos[1];
@@ -438,7 +447,11 @@ void MKNJ_DrawName(void)
 
     if (gGameMode & 0x802)
         return;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    player = DW2_MAIN_UNIT(MknjCharInfo, maindata.dw2_player_off)->kind;
+#else
     player = maindata.player->kind;
+#endif
     GetViewRot(pos);
     {
         float rx = pos[0], ry = pos[1];

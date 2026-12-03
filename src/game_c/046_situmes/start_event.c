@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "ee_macros.h"
 #include "046_situmes.h"
 
@@ -17,9 +20,21 @@ void start_event(int mode, SituGroup *group, int arg)
         event.position.axis[3] = 1.0f;
         event.position.axis[1] = get_height2(event.position.axis, normal.axis, 0, 0);
         event.heading = group->heading;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        event.kind = unit_data_table[DW2_REL(group->data)->kind][2];
+#else
         event.kind = unit_data_table[group->data->kind][2];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        event.type = unit_data_table[DW2_REL(group->data)->kind][4];
+#else
         event.type = unit_data_table[group->data->kind][4];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (mode == 0 && (DW2_REL(group->data)->side == 4 || DW2_REL(group->data)->side == 5))
+#else
         if (mode == 0 && (group->data->side == 4 || group->data->side == 5))
+#endif
             event.side = 1;
         else
             event.side = 0;

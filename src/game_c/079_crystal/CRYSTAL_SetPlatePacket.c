@@ -65,7 +65,11 @@ void CRYSTAL_SetPlatePacket(int index)
     Coordinates(sprite, screen);
     sprite = &packet->sprite[1].registers;
     Coordinates(sprite, screen);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    mode = ((CrystalManager *)(index * sizeof(CrystalManager) + (__UINTPTR_TYPE__)CrystalManage))->mode;
+#else
     mode = ((CrystalManager *)(index * sizeof(CrystalManager) + (unsigned int)CrystalManage))->mode;
+#endif
     if (mode < 3) {
         sprite->tex0 = TitleModeTex0;
         row = mode * 48;

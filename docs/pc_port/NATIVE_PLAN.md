@@ -79,6 +79,77 @@ Final tests (guest; main had not moved from the branch point 478f74ce, nothing t
   float trap); de had no record yet (main was recording it): DE Free Mode against a build of the branch point
   instead: digest equal on 9,118 ticks, 30 of 30 frames identical.
 - 64-bit: as above (links with --keep-going; 40 ticks; wide digest equal on all 40).
+**Main, 2026-12-03 (afternoon): four lanes merged, the digest made reproducible, two lanes opened.**
+- Merged: native-m64-data (77676a3d), native-m64-types (09ee4651: the merged Linux program's .text/.data/.bss
+  byte-identical to the parent's), native-win (a55fc1a7: Linux and Windows-under-Wine Free Mode equal to the
+  baseline and to each other tick for tick), native-blur (d36f7c03: only the intro's and scene 06's frames differ;
+  the Windows program draws the blur as the Linux one does). Memory reports regenerated (70845be0).
+- **The lockstep digest was not reproducible run to run, and the game was.** Runs of one program differed in
+  stretches (the soak 5626-12904 or windows 244 ticks apart, the opening's windows from about 6800): the canonical
+  dumps showed the game's state equal and two words of unit_group hashed differently, the float -1220.0
+  (0xc4988000), which the digest took for a pointer into the port's 1 MB packet block when the system happened to map
+  the block over that address (about one run in seven; address randomisation and the frame shots' own maps decide).
+  Fixed (2583725d): in digest runs the port's large blocks are asked for from 0xb0000000 down, above the arena, as the
+  Windows host does; pointers into the stage clipper's list are canonical too (bf7dd69e), and `DW2_DIGESTDUMP`
+  writes the words as hashed (digest-N.canon). Six randomised runs side by side then agreed tick for tick. The
+  620c06595 soak baseline was one of the bad runs: **main's baselines are now `~/dw2-baselines/main/bc6c9a2b9/`** and
+  standing5's records `~/dw2-baselines/native-bc6c9a2b9` (five releases, free and soak; `tools/pc_port/baselines.sh`).
+  Five releases compiled with 0 failed; against 620c06595 Free Mode and the opening every tick equal, frames 28/30 and
+  53/55 (the blur's: free 2200/2400, opening 2700/2800).
+- pc_syntax.py: one folder per SDK-assisted unit's text, reused (bc6c9a2b; 70,000 folders had piled up in /tmp).
+- **Decided (agent): the port owns the game's float maths**, newlib's single-precision functions (the PS2's
+  library) and fdlibm's double ones, the same code in the Linux and Windows programs (lane native-win found glibc's
+  sinf/powf and msvcrt's acos/tan disagree in the last bits): Linux and Windows then agree bit for bit on any
+  Windows; the Linux program's results may move where glibc rounded otherwise, which is measured (lane native-libm).
+- **Decided (agent): main's -m64 work runs as lane native-m64-port** (the switch, the link's x86-64 checks,
+  port/src, a digest that compares a 64-bit run with the 32-bit baselines), beside the second runs of native-m64-data
+  and native-m64-types, so the three meet when the game side compiles.
+
+**native-m64-data, second run (2026-12-03): handed back (branch `native-m64-data`, main 478f74ce merged in).**
+Brief lanes/native-m64-data.md (State, Log). All in include/dw2_fileptr.h and memory/files.md:
+- maindata 0x3e30 (main's decision): the player's unit kept as its offset from unit_group on the PC
+  (`DW2_MAIN_UNIT`); every view names it `dw2_player_off` (29 units, three headers).
+- Group / group_info and algo_buff, the suspend block's records: their pointer words (the Def at 0x4c, the scenario
+  row at 0x3c) are `DW2_REL32`: the pointer on the 32-bit PC (objects unchanged), a 4-byte offset into the static
+  data on x86-64, so both keep 0x50 bytes and a save loads in either build. `tools/pc_port/m64_rel32.py` found the
+  90 declarations in the five releases' links and rewrote the 400 uses an x86-64 compile refused.
+- The stage's vertex animations and water keep the file's offsets on the PC (the vertex list rebased to the
+  animation; the game object's word an offset in the game-object block, `DW2_VAN_GOBJ`); CClothData::Create's
+  words are `DW2_REL32`, offsets from the record on x86-64 (the cloth classes' readers are native-m64-types').
+- Found: the data units define the globals the game keeps pointers in (and zero-filled structures with pointers)
+  4 bytes wide; `tools/pc_port/m64_extern_sizes.py` compares every global's definition with the x86-64
+  declarations the units use (110 a release) and `--fix` gave the zero-filled ones their x86-64 room in 25 data
+  units (four left, each declared larger in 32-bit too: main's).
+- Left: the cloth views, the game-object views and two unit_group strides (native-m64-types); group_info's 0x4c
+  word in the digest across widths (native-m64-port); rerun m64_extern_sizes.py after the views change.
+Tests (guest): every commit's 32-bit objects identical to its parent's or its lockstep A/B equal; final, merged with
+main 478f74ce, against main's tip built beside it, lockstep with DW2_DIGESTREL=1: US Free Mode PASS (12067 ticks,
+0 differing, 30/30 frames), soak PASS (21204, 0, 30/30), opening PASS twice (9389 and 9466, 0), frames 52/55 and
+53/55 where main's own two runs differ at the same frames (1000, 2700, 2800); JP, EU, FR, DE Free Mode side by side
+with main's tip built for each: PASS (7160, 9557, 9649, 9014 ticks, 0 differing), 30/30 frames each, no crash;
+the final tree's 32-bit US objects identical to the tested build's; verify5 for every edited unit (all match where
+they matched at main 478f74ce); data_check of the 25 data units in five releases; every unit of the five links
+compiles for x86-64 but 146_EulerClothObj's two (as before); pointers64.md regenerated: no "file offset made a
+pointer" row left, "pointer kept in an integer" 31 -> 27.
+
+**native-m64-types second run handed back (2026-12-03, branch `native-m64-types`; brief lanes/native-m64-types.md):
+the C++ classes' views agree in 64-bit; goal 2 started.** `m64_views.py` now compiles C++ with
+`-femit-class-debug-always` (a class with virtuals had been described only where its key function is, so most C++
+views were missing: 132 disagreeing type names in US at the start of the run, not 119) and ignores empty views. Done
+(US, all views agree): the cloth object under 13 names (27 views; 146_EulerClothObj's Tick and ctor compile for x86-64
+with 141_ClothObj.h's CPtrArray layouts; CEulerClothObj's part 16-aligned at 0x18140), CClothData (64-bit offsets
+for lane native-m64-data's loader in the brief), the collision objects, CTexture (its GIF environments 16-aligned),
+CEffect2D, the scenes (the vtable slot that eight and then 22 views name `int unknown`), CBaseObj, CTextureManager (39
+units), CModelData (0x18-0x20 are counts), CBaseModelObj/CLightModelObj/CModelObj (fog word at 0x120 named so the
+derived part starts at 0x124, 16-aligned in 64-bit), CHorseObj, the CPtrArray templates. Goal 2: 54 lines in 31 game
+units, every integer cast of a pointer sum/compare/test that goes back into a pointer is `__UINTPTR_TYPE__` /
+`__INTPTR_TYPE__` (pointers64.md regenerated on the branch with main bf7dd69e2 merged: 227 lines, "now (64-bit)" 82 against 139). Types disagreeing in
+64-bit: us 99, jp 96, eu/fr/de 102. Decided (agent) calls in the brief's Log. Left: CHumanObj
+and CEffect3D, ~95 C type names (Sheet's `next` pointer at 8 first), the sums kept in integers and every "pointer
+kept in an integer" row, eleven Sheet views and others whose units live outside the repository (main's). Tests: the
+32-bit program unchanged (every object identical to main 09ee46519's but InitOpening's anonymous-namespace tag; the
+linked .text/.rodata/.data identical) in all five releases, so no lockstep run was needed; verify5 for every edited
+unit (failures only where 09ee46519 fails the same).
 
 **native-m64-types handed back (2026-12-03, branch `native-m64-types`; brief lanes/native-m64-types.md): the
 first objects' views agree in 64-bit.** Tools: `m64_views.py` (per type name, from the DWARF of a -m32 and a -m64
@@ -172,7 +243,8 @@ none shows in Free Mode or the opening (a Linux build with double-based `sinf`/`
 acosf/tanf agree after rounding), but to be bit-identical on any Windows the port should own these functions in
 both programs (fdlibm-style, in mathfix.c); (2) a run on Daniel's Windows (his excluded folder:
 `tools/pc_port/win_fetch.sh` now fetches `dw2.exe` and `dw2-<r>.exe`); (3) docs: BUILD_PLAN.md (lines about
-dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment.
+dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment. (Main, 2026-12-03: BUILD_PLAN.md
+and effects/README.md row 5 done; host_linux.c's header waits for lane native-m64-port, which owns port/.)
 
 **Step 9, main (2026-12-03): the PS2 address map is gone on Linux.** After native-map's 9.1-9.5:
 - adec08c9: the renderer names what it draws by its whole address (draw2d.c d2_name, render.c's list lookups had

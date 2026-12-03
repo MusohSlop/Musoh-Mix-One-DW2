@@ -84,6 +84,17 @@ typedef struct EffectBone {
     unsigned char tail[8];
 } EffectBone;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the address in an integer as wide as a pointer, the matrix pointers by their size and offset (the
+   same numbers on the 32-bit PC: int, 4 and 0x80) */
+static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone, int size)
+{
+    __INTPTR_TYPE__ t = bone * size;
+    t += (__INTPTR_TYPE__)bones;
+    t += DW2_FRAME_PARITY * (int)sizeof(float *);
+    return *(float **)(t + (int)__builtin_offsetof(EffectBone, matrix));
+}
+#else
 static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone, int size)
 {
     int t = bone * size;
@@ -91,6 +102,7 @@ static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone, int siz
     t += DW2_FRAME_PARITY * 4;
     return *(float **)(t + 0x80);
 }
+#endif
 void set_effects(void) {
     float sp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));

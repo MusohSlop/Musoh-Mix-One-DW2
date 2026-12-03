@@ -32,7 +32,12 @@ typedef struct {char header[16];Sprite sprites[17];char name[256];} Packet;
 #define GDPL_MKNJ_PARAMS void*,int,int,int,int,int,int
 #endif
 typedef struct {char pad[37];unsigned char name,model;} Unit;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct {char pad[15920];int dw2_player_off;} MainData;    /* the player's unit: DW2_MAIN_UNIT */
+#else
 typedef struct {char pad[15920];Unit *player;} MainData;
+#endif
 typedef struct {int x,y,z,w;} Coord;
 extern MainData maindata;
 extern Packet GdPlPkt[2];
@@ -51,7 +56,11 @@ void GDISP_InitPlayer(void) {
  Unit *unit;
  GdPlMaxLenNow=0;GdPlLifeLenNow=0;GdPlLifeLenTimer=0;GdPlMusoLenNow=0;GdPlMusoTimer=0;
  GdPlMusoRGB[0]=GdPlMusoRGB[1]=GdPlMusoRGB[2]=GdPlMusoRGB[3]=128;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ unit=DW2_MAIN_UNIT(Unit,maindata.dw2_player_off);
+#else
  unit=maindata.player;
+#endif
  GdPlYumiCount=0;
  for(i=2;i>=0;i--)GdPlTimeLen[i]=0;
  model=unit->model;name=unit->name;

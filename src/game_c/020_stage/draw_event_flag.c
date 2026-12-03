@@ -58,7 +58,11 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
         return;
     object = pEvent_flags;
     object->flags |= 0x8000;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    model = DW2_VAN_GOBJ(StageModel, object->model);
+#else
     model = object->model;
+#endif
     /* Same slot-then-list cursor as draw_briefing_object. */
     list = (StageRefList *)((unsigned char *)Stg_free_objp + (unsigned int)model->object * sizeof(Stg_free_objp->list[0]));
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -117,7 +121,11 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
 #endif
     init_env_packet(env, matrix, 2, 0);
     n = object->count;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    ref = DW2_FILE_PTR(StageQword, object, object->refs);     /* (from the animation) */
+#else
     ref = (StageQword *)object->refs;
+#endif
     for (j = 0; j < n; j++) {
         size2 = ref->w[0];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

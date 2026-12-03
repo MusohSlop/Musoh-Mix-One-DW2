@@ -31,7 +31,11 @@ struct _SOpeningInfo;
 
 class CScene08 {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *unknown;              /* PC: the vtable pointer */
+#else
     int unknown;
+#endif
     Human251 *actors[3];
     Human251 *others[12];
     int frames[7];

@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -45,7 +48,11 @@ extern MainData maindata;
 extern GameStatus gstatus, gstatus_init;
 extern u8 char_homeland[CHARACTER_COUNT];
 extern Bonus revision_data[4][3];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern struct { u8 pad0[60]; DW2_REL32(const Scenario) data; } algo_buff;
+#else
 extern struct { u8 pad0[60]; const Scenario *data; } algo_buff;
+#endif
 
 /* Modifications. SAME SCALING (and VERY HARD and AGGRESSIVE AI, which contain it) reads the player's character
    as 0, Zhao Yun, wherever the scaling asks for it (0x21e2a8, kept in a register for the homeland too, and
@@ -59,8 +66,16 @@ void default_data_revision(void)
     GroupDef *group;
 
     if (!gstatus.clear[SCALE_CHARACTER] && !MOD_ON(SCALING_CLEARED)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        hp_bonus = DW2_REL(algo_buff.data)->hp_bonus[maindata.side_swap][maindata.difficulty];
+#else
         hp_bonus = algo_buff.data->hp_bonus[maindata.side_swap][maindata.difficulty];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        bonus = DW2_REL(algo_buff.data)->combat_bonus[maindata.side_swap][maindata.difficulty];
+#else
         bonus = algo_buff.data->combat_bonus[maindata.side_swap][maindata.difficulty];
+#endif
         attack_bonus = bonus;
     } else {
         switch (char_homeland[SCALE_CHARACTER]) {
@@ -100,7 +115,11 @@ void default_data_revision(void)
         /* Walk the two contiguous side rows with the native EE address. */
         group = &group_def_data[0][0];
         for (side = 0; side < 2; side++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            for (i = 0; i < GROUPS_PER_SIDE; i++, group = (GroupDef *)((__UINTPTR_TYPE__)group + sizeof(*group))) {
+#else
             for (i = 0; i < GROUPS_PER_SIDE; i++, group = (GroupDef *)((unsigned int)group + sizeof(*group))) {
+#endif
                 int attack = group->attack + attack_bonus;
                 int defense = group->defense + bonus;
                 int hp;

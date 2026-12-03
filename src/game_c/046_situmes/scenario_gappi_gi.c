@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 #include "region.h"
 #if DW2_PAL
@@ -30,8 +33,16 @@ void scenario_gappi_gi(void)
             situ_push_message(180, 0, 0, target[6].x, group->z);
             leader = target - 3;
             for (i = 0; i < 255; i++, leader++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (leader->army == group->army && DW2_REL(leader->data)->kind == 2) {
+#else
                 if (leader->army == group->army && leader->data->kind == 2) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(leader->data)->appear = 3;
+#else
                     leader->data->appear = 3;
+#endif
                     situ_change_order(leader, target->map_x << 4 | target->map_y);
                 }
             }
@@ -52,8 +63,16 @@ void scenario_gappi_gi(void)
             situ_push_message(181, 0, 0, leader->x, leader->z);
             group = leader - 7;
             for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (group->army == leader->army && DW2_REL(group->data)->kind == 2) {
+#else
                 if (group->army == leader->army && group->data->kind == 2) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(group->data)->appear = 3;
+#else
                     group->data->appear = 3;
+#endif
                     situ_change_order(group, target->map_x << 4 | target->map_y);
                 }
             }
@@ -78,11 +97,27 @@ void scenario_gappi_gi(void)
             member = &group_info[1][0];
             for (i = 0; i < 255; i++, member++) {
                 if (member->army == group->army || member->army == leader->army) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if (DW2_REL(member->data)->kind == 2) {
+#else
                     if (member->data->kind == 2) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(member->data)->kind = 1;
+#else
                         member->data->kind = 1;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(member->data)->appear = 0;
+#else
                         member->data->appear = 0;
+#endif
                         member->alert = 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        DW2_REL(member->data)->guard = 5;
+#else
                         member->data->guard = 5;
+#endif
                     }
                 }
             }
@@ -104,14 +139,26 @@ void scenario_gappi_gi(void)
             group = &group_info[1][0];
             target = group;
             for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (DW2_REL(group->data)->kind == 2 && target->army != group->army)
+#else
                 if (group->data->kind == 2 && target->army != group->army)
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    DW2_REL(group->data)->kind = 1;
+#else
                     group->data->kind = 1;
+#endif
             }
         }
     }
     if (!algo_buff.flag[9] && algo_buff.flag[8] && maindata.time >= algo_buff.time + FR(3600)) {
         algo_buff.flag[9] = 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        name = DW2_REL(group_info[1][0].data)->name;
+#else
         name = group_info[1][0].data->name;
+#endif
         situ_push_message(185, name, 0, 0, 0);
         situ_push_message(273, 0, 0, 58500.0f, 38500.0f);
         situ_push_message(246, 1, group_info[1][6].army, 0, 0);
