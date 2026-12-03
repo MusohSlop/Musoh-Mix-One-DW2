@@ -12,6 +12,12 @@ void set_env_4fs(void *packet) {
 #else
     Qword *q=sceVif1PkReserve(packet,16);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the room as before; no DMA tag, VIF quadword or GIF tag, only the CLAMP_2 pair */
+    q+=3;
+    q->d[0]=5;
+    q->d[1]=9;
+#else
     q->d[0]=0;q->d[1]=0;
     q->w[0]=0x10000003;
     ++q;
@@ -24,4 +30,5 @@ void set_env_4fs(void *packet) {
     ++q;
     q->d[0]=5;
     q->d[1]=9;
+#endif
 }

@@ -100,6 +100,13 @@ extern u64 VGT_TAG[2];
 extern volatile int gScreenX, gScreenY, gResV_div;
 extern int Kajyuu(int from, int rest, int to, int done);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: no VIF quadword or GIF tag (the stills' recorder reads the sprite's words) */
+static __inline__ void still_init_packet(StillPacket *packet)
+{
+    (void)packet;
+}
+#else
 static __inline__ void still_init_packet(StillPacket *packet)
 {
     packet->header[0] = 0x11000000;
@@ -109,6 +116,7 @@ static __inline__ void still_init_packet(StillPacket *packet)
     packet->tag[0] = VGT_TAG[0];
     packet->tag[1] = VGT_TAG[1];
 }
+#endif
 
 static __inline__ void still_uv(StillBody *p, int width, int height)
 {

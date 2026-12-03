@@ -46,6 +46,9 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
     if (index < 14) {
         iyncp->visible[index] = visible;
         pk = &iyncp->packets[frame][index];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        sp = &pk->sprite;   /* PC: no VIF quadword or GIF tag (the sprite's recorder reads its words) */
+#else
         pk->tag[0] = 0x11000000;
         pk->tag[3] = 0x50000008;
         sp = &pk->sprite;
@@ -53,6 +56,7 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
         pk->giftag[1] = VGT_TAG[1];
         pk->tag[1] = 0;
         pk->tag[2] = 0;
+#endif
         t = sprt_tex0;
         t = (t & 0xfff8001fffffffffULL) | ((gulClutData[iynid[index].palette + 80].address >> 6) << 37);
         sp->tex0 = t;

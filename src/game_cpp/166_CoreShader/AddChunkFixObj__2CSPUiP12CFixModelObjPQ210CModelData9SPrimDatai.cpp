@@ -59,7 +59,8 @@ u32 *CS::AddChunkFixObj(u32 *packet, CFixModelObj *object,
         data = camera->AddChunk(packet) - 32;
         return dw2_scene_block(packet, 0, data, 8, 1);
     }
-#endif
+    return packet;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     packet[1] = (u32)object;
     packet[0] = 0x40000004;
     packet += 2;
@@ -88,4 +89,5 @@ u32 *CS::AddChunkFixObj(u32 *packet, CFixModelObj *object,
     *packet++ = 0;
     *packet++ = 0x6c080000;
     return camera->AddChunk(packet);
+#endif
 }

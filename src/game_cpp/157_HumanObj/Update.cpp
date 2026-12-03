@@ -8,7 +8,11 @@ static inline void Update(Horse*s){((void(*)(void*))s->vtable[2].fn)((char*)s+s-
 
 static inline Matrix *MatrixAt(Triple *buffer, unsigned index, unsigned which)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __UINTPTR_TYPE__ address = index * sizeof(Triple) + reinterpret_cast<__UINTPTR_TYPE__>(buffer);
+#else
     unsigned address = index * sizeof(Triple) + reinterpret_cast<unsigned>(buffer);
+#endif
     address += which * sizeof(Matrix);
     return reinterpret_cast<Matrix *>(address);
 }

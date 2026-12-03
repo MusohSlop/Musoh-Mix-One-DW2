@@ -17,7 +17,7 @@ class CLightModelObj:public CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SI
 class CLightModelObj:public CBaseObj{public:char model[224];u32*AddChunkNormalPacket(u32*,CTextureManager*);};
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-class CHumanObj:public CLightModelObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_a140[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); public:char secondary[16];CModelObj weapons[2];int unknown;CBaseObj*attachments[4];int count;u32*AddChunkNormalPacket(u32*,CTextureManager*);};
+class CHumanObj:public CLightModelObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_a140[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); public:void*dw2_p140;char secondary[12];CModelObj weapons[2];int unknown;CBaseObj*attachments[4];int count;u32*AddChunkNormalPacket(u32*,CTextureManager*);};
 #else
 class CHumanObj:public CLightModelObj{public:char secondary[16];CModelObj weapons[2];int unknown;CBaseObj*attachments[4];int count;u32*AddChunkNormalPacket(u32*,CTextureManager*);};
 #endif

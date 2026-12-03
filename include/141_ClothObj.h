@@ -83,6 +83,24 @@ struct SClothFlag {
     unsigned char fixedPosition : 1, fixedNormal : 1, pad : 6;
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+/* PC: the cloth record's pointer words stay 4 bytes on x86-64 (offsets: the record's from the record, a packet's
+   from the packet; CClothData::Create, slot_D298), read and stored as the pointers they are (dw2_fileptr.h) */
+struct SClothTex {
+    DW2_REL32_IN(unsigned int, 0x00) addr; /* 0x00 */
+    unsigned int size;          /* 0x04 */
+    char pad8[6];
+    unsigned short texture;     /* 0x0e */
+    int VertexCount() const
+    {
+        int n = addr[1] & 0x7fff;
+        if (!n)
+            n = addr[4] & 0x7fff;
+        return n;
+    }
+};
+#else
 struct SClothTex {
     unsigned int *addr;         /* 0x00 */
     unsigned int size;          /* 0x04 */
@@ -96,6 +114,7 @@ struct SClothTex {
         return n;
     }
 };
+#endif
 
 struct SCollisionObjData { char data[0x60]; };
 
@@ -130,6 +149,35 @@ public:
 };
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CClothData {
+public:
+    char m_pad0[8];
+    int m_rootJoint;                /* 0x08 */
+    unsigned int m_blockCount;      /* 0x0c */
+    unsigned int m_count;           /* 0x10 */
+    char m_pad14[4];
+    unsigned int m_primCount;       /* 0x18 */
+    unsigned int m_primCount2;      /* 0x1c */
+    unsigned int m_collisionCount;  /* 0x20 */
+    char m_pad24[8];
+    DW2_REL32_IN(SClothFlag, 0x2c) m_flags;            /* 0x2c (PC: see SClothTex) */
+    DW2_REL32_IN(int, 0x30) m_quads;                   /* 0x30 */
+    DW2_REL32_IN(CVector, 0x34) m_basePos;             /* 0x34 */
+    DW2_REL32_IN(CVector, 0x38) m_baseNormal;          /* 0x38 */
+    DW2_REL32_IN(int, 0x3c) m_weights;                 /* 0x3c */
+    DW2_REL32_IN(SClothTex, 0x40) m_tex;               /* 0x40 */
+    DW2_REL32_IN(SCollisionObjData, 0x44) m_collision; /* 0x44 */
+    unsigned int Count() const { return m_count; }
+    SClothTex *Tex(unsigned int i) const { return &m_tex[i]; }
+    unsigned int CollisionCount() const { return m_collisionCount; }
+    bool IsSkinned() const { return m_blockCount >= 2; }
+    int FixedPosition(unsigned int i) const { return m_flags[i].fixedPosition; }
+    int FixedNormal(unsigned int i) const { return m_flags[i].fixedNormal; }
+    bool GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &pos, CVector3N &normal, bool local) const;
+};
+typedef char dw2_size_CClothData[sizeof(CClothData) == 0x48 ? 1 : -1];
+#else
 class CClothData {
 public:
     char m_pad0[8];
@@ -156,6 +204,7 @@ public:
     int FixedNormal(unsigned int i) const { return m_flags[i].fixedNormal; }
     bool GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &pos, CVector3N &normal, bool local) const;
 };
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));

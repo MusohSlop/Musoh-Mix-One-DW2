@@ -14,4 +14,8 @@ void particle_mpg_send(void){void *chan=sceDmaGetChan(1);sceDmaSend(chan,Particl
 #endif
 typedef unsigned long long u64;
 extern u64 SHEET_TAG[2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void getSheetGiftag(u64 *out){}
+#else
 void getSheetGiftag(u64 *out){out[0]=SHEET_TAG[0]+1;out[1]=SHEET_TAG[1];}
+#endif

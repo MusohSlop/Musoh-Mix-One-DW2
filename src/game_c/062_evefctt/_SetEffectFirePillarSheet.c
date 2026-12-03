@@ -4,6 +4,23 @@ typedef unsigned long long u64;
 typedef struct {float element[4];} Vector __attribute__((aligned(16)));
 typedef struct {u64 st;unsigned int rgba;float q;u64 xyz;} Vertex;
 typedef struct {Vertex vertex[4];char tail[48];} Strip;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Sheet {
+    char prefix[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_prefix_10[48];
+    Strip strip[2];
+    char pad160[80];
+    float rotation[3];
+    char pad1bc[56];
+    unsigned short orientation;
+    char pad1f6[6];
+    unsigned short life;
+    char pad1fe[6];
+    unsigned short frame, first_frame, frame_count, delay, tick;
+    unsigned short tile_width, tile_height;
+    char pad212[78];
+    void (*update)(struct Sheet *);
+} Sheet;
+#else
 typedef struct Sheet {
     char prefix[64];
     Strip strip[2];
@@ -19,6 +36,7 @@ typedef struct Sheet {
     char pad212[78];
     void (*update)(struct Sheet *);
 } Sheet;
+#endif
 extern u64 FIRE1_TEX;
 extern int rand(void);
 extern Sheet *getList(int);

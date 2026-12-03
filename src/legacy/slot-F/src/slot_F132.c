@@ -1,7 +1,11 @@
 /* Inferred sheet argument order uses the same EE register ABI as earlier independently reconstructed callers. */
 typedef unsigned char u8;typedef unsigned long long u64;
 typedef struct{u64 words[4],tag,flag;u8 pad[96];}Env;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct{u8 pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Env env[2];u8 pad1[144];float f[12];short state[56];void(*update)(void*);void(*draw)(void*);}Sheet;
+#else
 typedef struct{u8 pad[16];Env env[2];u8 pad1[144];float f[12];short state[56];void(*update)(void*);void(*draw)(void*);}Sheet;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void*getList(int);extern void set_sheet_obj(void*,void*,u64,int,float,float),set_fire(void*),set_smoke(void*),set_smoke_loop(void*),draw_sheet(void*);extern u64 FIRE1_TEX,SMOKE1_TEX;extern int rand(void);
 #define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */

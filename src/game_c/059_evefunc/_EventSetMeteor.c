@@ -47,6 +47,10 @@ void _EventSetMeteor(short endpoints[6], float translation[4])
     for (i = 0, off = 0; i < 2; i++, off += sizeof(MeteorData)) {
         p = &_sMeteorData[i];
         q = (MeteorData *)((char *)base + off);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF quadword or GIF tag (the meteor's recorder reads the A+D pairs and the tile) */
+        (void)q;
+#else
         *(u128 *)&q->giftag = (u128){0};
         p->dma[2] = VIF_FLUSH;
         p->dma[3] = VIF_DIRECT | METEOR_GIF_QWORDS;
@@ -56,6 +60,7 @@ void _EventSetMeteor(short endpoints[6], float translation[4])
         p->giftag.nreg = 1;
         p->dma[1] = 0;
         p->giftag.reg0 = GIF_REG_AD;
+#endif
         p->ad[0] = 0x8000008000ULL;
         p->ad[1] = GS_TEXA;
         t = &_sMeteorData[i].tile;

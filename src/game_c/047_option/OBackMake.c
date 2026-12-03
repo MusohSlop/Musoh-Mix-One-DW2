@@ -122,6 +122,9 @@ void OBackMake(int id)
         break;
     }
     packet = &ocp->packet[0][ocp->list[id].head->packet];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    quad = &packet->quad;   /* PC: no VIF quadword or GIF tag (the recorder reads the quad's words) */
+#else
     packet->header[1] = 0;
     quad = &packet->quad;
     packet->header[0] = 0x11000000;
@@ -129,6 +132,7 @@ void OBackMake(int id)
     packet->header[2] = 0;
     packet->header[3] = 0x50000008;
     packet->tag[1] = VGT_TAG[1];
+#endif
     quad->texture = OTexGet(id, 2);
     /* Triangle strip, Gouraud shading, fixed UVs, draw context 2. */
     quad->primitive = 4ULL | (1ULL << 3) | ((u64)oid[id].textured << 4)

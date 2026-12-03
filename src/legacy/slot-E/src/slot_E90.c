@@ -1,6 +1,11 @@
 typedef unsigned char u8;
 typedef struct Link { void *prev;struct Link *next; } Link;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the game object's pobj pointer at 0x08 named (general_object_clip2's Gobject) */
+typedef struct { Link link;void *dw2_pobj;u8 pad[15];u8 group;unsigned int flags; } GObject;
+#else
 typedef struct { Link link;u8 pad[19];u8 group;unsigned int flags; } GObject;
+#endif
 typedef struct { Link link;u8 pad[14];unsigned short flags;u8 pad2[7];u8 group; } CObject;
 extern Link *pGobjHead;
 extern Link *pCobjHead;

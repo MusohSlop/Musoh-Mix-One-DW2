@@ -14,14 +14,22 @@ extern void sceVu0LightColorMatrix(float (*)[4],float *,float *,float *,float *)
 void SetLightWithLocal(float (*lmat)[4],float (*cmat)[4],float *pos)
 {
  LightSnapshot snapshot;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ __UINTPTR_TYPE__ source_address;
+#else
  unsigned int source_address;
+#endif
  LocalLight *l;
  float d,f;
  float *col;
  int i,last,active;
 
  /* The native snapshot starts at the third light and spans adjacent BSS storage. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ source_address = (__UINTPTR_TYPE__)&gLightInfo[2];
+#else
  source_address = (unsigned int)&gLightInfo[2];
+#endif
  for (i = 0, col = snapshot.color[0]; i < 3; col += 4, source_address += sizeof(LightPair), i++) {
   ee_copy16(snapshot.direction[i], (const void *)source_address);
   ee_copy16(col, (const void *)(source_address + sizeof(sceVu0FVECTOR)));

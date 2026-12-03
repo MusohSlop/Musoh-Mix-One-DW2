@@ -24,6 +24,24 @@ typedef float MobjVector[4] __attribute__((aligned(16)));
 typedef float MobjMatrix[4][4] __attribute__((aligned(16)));
 
 /* Graphic object placed on the stage grid. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): its list pointers and its pobj pointer named (general_object_clip2's Gobject) */
+typedef struct Gobj {
+    struct Gobj *prev, *next;
+    void *dw2_pobj;
+    unsigned char prefix_c[4];
+    unsigned char flags;
+    unsigned char gap11[3];
+    unsigned char block_x, block_z, cell_x, cell_z;
+    unsigned char gap18[4];
+    unsigned int attr;              /* 0x1c */
+    MobjVector pos;     /* 0x20; pos[3] is the scale */
+    MobjVector rot;     /* 0x30 */
+    MobjVector min;     /* 0x40 */
+    MobjVector max;     /* 0x50 */
+    MobjMatrix matrix;  /* 0x60 */
+} Gobj;
+#else
 typedef struct Gobj {
     unsigned char prefix[16];
     unsigned char flags;
@@ -37,6 +55,7 @@ typedef struct Gobj {
     MobjVector max;     /* 0x50 */
     MobjMatrix matrix;  /* 0x60 */
 } Gobj;
+#endif
 
 /* Collision object. */
 typedef struct Cobj {

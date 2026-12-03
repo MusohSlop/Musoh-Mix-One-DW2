@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_10[416];float rotation[4];char pad1[32];float scale[4];char pad2[20];unsigned short texture,start,end;} Sheet;
+#else
 typedef struct {char pad[432];float rotation[4];char pad1[32];float scale[4];char pad2[20];unsigned short texture,start,end;} Sheet;
+#endif
 extern void Setsheet_objST(Sheet*);extern int rand(void);
 void ExecSmokeOne(Sheet *sheet) {
  float angle,scale;unsigned texture;

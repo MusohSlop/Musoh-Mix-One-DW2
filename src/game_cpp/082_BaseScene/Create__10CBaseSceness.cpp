@@ -36,7 +36,13 @@ class CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 
 class CBaseObj{CMatrix matrix;CVector position;float scale;short texture;unsigned char active,visible,flags,pad[3];public:virtual~CBaseObj();CBaseObj(int t):position(0,0,0),scale(1),texture(t),active(1),visible(1),flags(0){}};
 #endif
 struct Record534{CVector a,b;char tail[16];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_effect3d.h"
+/* PC: the smoke objects', the planes' and the lens flare's pointers named (include/dw2_effect3d.h; 0xd4c0 bytes on x86-64) */
+class CEffect3D:public CBaseObj{char pad0[16];Record534 first[10][20];char pad1[0x2600-0x25f0];Record534 second[400];dw2_E3DSmokeObj dw2_smokeObj[40];char pad2[0x7d90-0x7d80];Record534 third[20][20];int dw2_nextPlane;dw2_E3DPlaneInfo dw2_planeInfo[20];char pad3[0xc940-0xc934];Record534 fourth[20],fifth;int dw2_cd30[2];void*dw2_pcd38[10];char pad4[0xcd90-0xcd60];Record534 sixth[20];public:virtual~CEffect3D();void ClearParticle();CEffect3D():CBaseObj(0){ClearParticle();}};
+#else
 class CEffect3D:public CBaseObj{char pad0[16];Record534 first[10][20];char pad1[0x2600-0x25f0];Record534 second[400];char pad2[0x7d90-0x7100];Record534 third[20][20];char pad3[0xc940-0xc890];Record534 fourth[20],fifth;char pad4[0xcd90-0xcd30];Record534 sixth[20];public:virtual~CEffect3D();void ClearParticle();CEffect3D():CBaseObj(0){ClearParticle();}};
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 class CEffect2D:public CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[CEFFECT2D_SIZE-96];public:virtual~CEffect2D();void ClearFrameBuffEffect();CEffect2D():CBaseObj(0){ClearFrameBuffEffect();}};
 #else

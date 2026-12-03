@@ -101,6 +101,15 @@ SSO_HEADER = ('#define set_sheet_obj dw2_set_sheet_obj_ps2\n#include "%s"\n#unde
 PC_SDK_PATCH = {
     # AGGRESSIVE AI, battle_algo_unit_archer (0x237da0)
     'battle_archer_direct.c': [('(u->active&&u->type==6)', '(u->active&&MOD_AI_TYPE(u->type)==6)')],
+    # the frame parity word (the PS2's scratchpad 0x70003ffc) is port/src/frame_parity.c's variable on the PC, as
+    # include/frame_parity.h has it for the units in the repository (native plan section 15: no PS2 address in the
+    # PC build's preprocessed source); in order, each text then present once
+    'check_hit_part_frame.c': [
+        (' int frame; if(!hit)return 0; frame=*(volatile int*)0x70003ffc;',
+         ' extern int dw2_frame_parity; int frame; if(!hit)return 0; frame=*(volatile int*)&dw2_frame_parity;'),
+        ('plane[1].v,part->matrix[*(volatile int*)0x70003ffc]', 'plane[1].v,part->matrix[*(volatile int*)&dw2_frame_parity]'),
+        (' frame=*(volatile int*)0x70003ffc;', ' frame=*(volatile int*)&dw2_frame_parity;'),
+        ('plane[3].v,part->matrix[*(volatile int*)0x70003ffc]', 'plane[3].v,part->matrix[*(volatile int*)&dw2_frame_parity]')],
     # native plan 10.3: a declaration that disagrees with the definition (abi_report.json), said as defined, the
     # call's arguments as the EE passed them (it kept integers and floats apart)
     'E434_fragmentradius.c': [('extern void effect_smoke(FragmentVector*,float,int,int,int,int);',
@@ -129,6 +138,87 @@ PC_SDK_PATCH = {
         ('E432_fallslife.c', '#include "E432_types.h"', SSO_HEADER % 'E432_types.h'),
     )},
 }
+
+# Native plan Step 9, 64-bit (lane native-m64-types): the SDK-assisted units' views of the effect sheet (include/
+# 029_effect.h's Sheet: 0x270 bytes on the PS2, 0x280 on x86-64) name the list node's next and prev pointers (0x08,
+# 0x0c) and align the packets at 0x10 to 16 in 64-bit, as the views in the repository do; the 32-bit layout is the
+# same (the pointers are 4 bytes where the header's bytes were, the marker 1-aligned).
+_M64_A10 = 'char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));'
+_M64_HEAD = 'void *dw2_p8[2];' + _M64_A10
+_M64_RAMBU_TYPES = (    # slot-B/types.h, which the rambuwa units include, with its Sheet so
+    'typedef unsigned char B;\n'
+    'typedef unsigned long long U64;\n'
+    'typedef unsigned int Quad __attribute__((mode(TI)));\n'
+    'typedef union Vector{float v[4];Quad quad;}Vector;\n'
+    'typedef struct DrawRecord {B prefix[32];U64 primitive,texture;B tail[96];}DrawRecord;\n'
+    'typedef struct Sheet {\n'
+    ' B prefix[8];' + _M64_HEAD + 'DrawRecord records[2];B unused130[64];\n'
+    ' Vector vertices[4],rotation;\n'
+    ' float uv[4][2];Vector scale;\n'
+    ' unsigned int unused1f0;unsigned short mode;B unused1f6[4];unsigned short phase;\n'
+    ' B unused1fc[100];void(*update)(struct Sheet*);void(*draw)(struct Sheet*);\n'
+    '}Sheet;\n'
+    'extern Sheet*getList(int);\n'
+    'extern void set_sheet_obj(Sheet*,const Vector*,U64,int,float,float);\n'
+    'extern void set_rambuWA(Sheet*),draw_sheet(Sheet*);\n')
+_M64_CHARGE = [(' unsigned char header[16];struct Packet packet[2];',
+                ' unsigned char header[8];' + _M64_HEAD + 'struct Packet packet[2];'),
+               ('typedef char SheetSize[sizeof(struct Sheet)==624?1:-1];',
+                'typedef char SheetSize[sizeof(struct Sheet)==(sizeof(void *)==8?0x280:624)?1:-1];')]
+_M64_GURD = [(' unsigned char first[16];Env env[2];', ' unsigned char first[8];' + _M64_HEAD + 'Env env[2];')]
+_M64_E410 = [(' char prefix[0x10];SheetPacket packets[2];', ' char prefix[8];' + _M64_HEAD + 'SheetPacket packets[2];')]
+_M64_E412 = [(' char prefix[16];Packet packets[2];', ' char prefix[8];' + _M64_HEAD + 'Packet packets[2];')]
+_M64_RAMBU = [('#include "types.h"', _M64_RAMBU_TYPES)]
+for _name, _pairs in {
+        'charge_splitparams.c': _M64_CHARGE, 'charge_part_splitparams.c': _M64_CHARGE,
+        'A407_helper_order.c': _M64_CHARGE,
+        'init_gurd.c': _M64_GURD, 'init_hajiki.c': _M64_GURD,
+        'fire_smoke.c': [('typedef struct{char pad0[0x160];Vector position;',
+                          'typedef struct{char pad0[8];' + _M64_HEAD + 'char dw2_pad0_10[0x150];Vector position;')],
+        'E410_vertices.c': _M64_E410, 'E411_vertices.c': _M64_E410,
+        'E412_splitparams.c': _M64_E412, 'E413_stores.c': _M64_E412, 'E414_natural.c': _M64_E412,
+        'C364_lensflare.c': [(' char pad0[0x160];float position[4];',
+                              ' char pad0[8];' + _M64_HEAD + 'char dw2_pad0_10[0x150];float position[4];')],
+        'C368_hexpoli.c': [(' char pad0[0x10];Packet packet[2];', ' char pad0[8];' + _M64_HEAD + 'Packet packet[2];')],
+        'csel_poli_index.c': [('struct Sheet {char prefix[48];',
+                               'struct Sheet {char prefix[8];' + _M64_HEAD + 'char dw2_prefix_10[32];')],
+        'rambuwa0_tail01.c': _M64_RAMBU, 'rambuwa1_schedule07.c': _M64_RAMBU, 'rambuwa2_family.c': _M64_RAMBU,
+        'rambuwa3_family.c': _M64_RAMBU,
+        # the battle unit (0x250; 0x280 on x86-64: pointers at 0x70-0x88, 0x1fc, 0x21c, 16-aligned from 0x90) and
+        # its group (0x14e0; 0x16a0: nine units, a pointer at 0x14dc), as unit_algo_one.c's Unit and UnitGroup
+        'shift_same_lifetimes.c': [
+            (' char p2[0xc];unsigned char team;char p3[0x27];unsigned *status;',
+             ' char p2[0xc];unsigned char team;char p3[0x23];void *dw2_p70;unsigned *status;'),
+            (' char p4[0x10];Mount *mount;short action;char p5[6];float angle;',
+             ' void *dw2_p78[4];Mount *mount;short action;char p5[2];' + _M64_A10.replace('a10', 'a90')
+             + 'char dw2_p5_90[4];float angle;')],
+        'set_damage_effects.c': [
+            (' unsigned char prefix[0x24];int *flags;unsigned char gap28[0x150-0x28];Vector position;',
+             ' unsigned char prefix[0x20];void *dw2_p70;int *flags;void *dw2_p78[5];unsigned char dw2_gap3c[4];'
+             + _M64_A10.replace('a10', 'a40') + 'unsigned char gap28[0x150-0x40];Vector position;'),
+            ('unsigned char gap191[0x1c0-0x191];float damage;',
+             'unsigned char gap191[0x1ac-0x191];void *dw2_p1fc;unsigned char dw2_gap1b0[0x1c0-0x1b0];float damage;')],
+        'player_move_pointer.c': [
+            (' unsigned char prefix[0x90];',
+             ' unsigned char prefix[0x70];void *dw2_p70[7];unsigned char dw2_8c[4];' + _M64_A10.replace('a10', 'a90')),
+            (' unsigned char tail[0x14e0-0xb0];',
+             ' unsigned char dw2_b0[0x1fc-0xb0];void *dw2_p1fc;unsigned char dw2_200[0x1c];void *dw2_p21c;'
+             'unsigned char dw2_220[0x30];\n'
+             ' struct { unsigned char a[0x70];void *p70[7];unsigned char a8c[4];' + _M64_A10.replace('a10', 'a90')
+             + 'unsigned char a90[0x1fc-0x90];void *p1fc;unsigned char a200[0x1c];void *p21c;unsigned char a220[0x30]; }'
+             ' dw2_units[8];\n'
+             ' unsigned char dw2_14d0[0xc];void *dw2_p14dc;')],
+        'battle_archer_direct.c': [
+            ('char pad5[44];U*status;char pad6[20];short distance;char pad7[6];float desiredHeading;',
+             'char pad5[40];void*dw2_p70;U*status;void*dw2_p78[5];short distance;char pad7[2];'
+             + _M64_A10.replace('a10', 'a90') + 'char dw2_pad7_90[4];float desiredHeading;'),
+            ('char pad11[48];float aimPitch',
+             'char pad11[0xc];void*dw2_p1fc;char dw2_pad11_200[0x1c];void*dw2_p21c;float aimPitch'),
+            ('typedef struct Army656{char pad[5340];Leader656*leader;}Army656;',
+             'typedef struct Army656{char pad[sizeof(void *)==8?0x1690:5340];Leader656*leader;'
+             'char dw2_tail[sizeof(void *)==8?8:0];}Army656;')],
+}.items():
+    PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
 
 
 def sdk_copy(unit):

@@ -80,6 +80,19 @@ struct ClothNeighbors {
     int left, right, previousRow, nextRow;
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+/* PC: the record's pointer words stay 4 bytes on x86-64 (offsets from the record: slot_D298, 141_ClothObj.h) */
+struct CClothData {
+    char pad0[16];
+    unsigned int count;         /* 0x10 */
+    char pad14[0x24 - 0x14];
+    float spacingX, spacingY;  /* 0x24 */
+    DW2_REL32_IN(unsigned char, 0x2c) flags;   /* 0x2c */
+    DW2_REL32_IN(ClothNeighbors, 0x30) links;  /* 0x30 */
+    unsigned int Count() const { return count; }
+};
+#else
 struct CClothData {
     char pad0[16];
     unsigned int count;         /* 0x10 */
@@ -89,6 +102,7 @@ struct CClothData {
     ClothNeighbors *links;      /* 0x30 */
     unsigned int Count() const { return count; }
 };
+#endif
 class CBaseModelObj;
 struct SEulerClothDefs {
     float gravity, drag, damping, stretch, compress, bending, shearing, scale;

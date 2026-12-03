@@ -5,7 +5,11 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union Vector {u128 bits;float values[4];} Vector;
 typedef struct Vertex {u64 st;unsigned color;float q;u64 xyz;} Vertex;
 typedef struct Strip {Vertex vertices[4];char tail[48];} Strip;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Sheet {char prefix[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_prefix_10[48];Strip strip[2];char gap[80];float rotation[3];char gap2[64];unsigned short life,left,age,unused,size_x,size_y,first,second,third,fourth,fifth;char gap3[14];Vector origin;char gap4[48];void(*update)(struct Sheet*);} Sheet;
+#else
 typedef struct Sheet {char prefix[64];Strip strip[2];char gap[80];float rotation[3];char gap2[64];unsigned short life,left,age,unused,size_x,size_y,first,second,third,fourth,fifth;char gap3[14];Vector origin;char gap4[48];void(*update)(struct Sheet*);} Sheet;
+#endif
 extern Sheet *getList(int);
 extern int rand(void);
 extern u64 SMOKE1_TEX;

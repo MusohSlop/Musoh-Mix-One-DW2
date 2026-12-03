@@ -68,6 +68,92 @@ b01a9873 (main's program built here equals the bc6c9a2b9 baselines on all three 
   exactly the functions the objects use; finite edges for all; no link hunks; an #error guard against FMA,
   fast-math and x87; the test over the programs' own objects (the brief's Log has the reasons).
 
+**Lane native-initwords, 2026-12-03 (first run, on its branch): section 1 item 1's game side, the census and the
+guards.**
+- **`tools/pc_port/packet_words.py`** (scan, report): every unit pc_link.link_items compiles in five releases
+  (10,217 units, 3,205 distinct preprocessed texts), compiled by the guest's gcc to GIMPLE (`-O0
+  -fdump-tree-gimple-lineno`: macros, enumerators and constant expressions folded, each statement with its file, line
+  and function): VIF codes by command and operands, 64-bit GIF tags by shape, stores into GIF-tag bit-fields, the
+  register list after a tag, copies of named template tables (GT_TAG, VGT_TAG, REGSET_TAG ...), comparisons; static
+  initialisers listed apart as data. Documented exceptions: numbers of a packet word's shape, and the words the PC
+  reads, each with its reader. Generated doc: docs/pc_port/native/memory/packetwords.md. Section 15's game-side check
+  of item 1: **`packet_words.py: 0 sites outside the documented exceptions`** (VERDICT line).
+- Census: at the branch point 363 run-time sites outside the exceptions in 91 functions; now **0 (PASS)**. Guarded out
+  (PC guard, PS2 text in the `#else`): the 2D builders' init words (fade, minimap, kanji, options, menus, briefing,
+  character and stage select, stage clear, crystal, shadow, events, aiming mark, stage effects, far scene, the tag
+  helpers init_*_tag), and the scenes' packet paths for the natives off (no VU1 since Step 6: they drew nothing).
+- **Read on the PC (for main's port-side step), 102 sites in 44 functions**, each row in packetwords.md with its
+  reader: the stage natives' inputs (env_mark's MSCAL/MSCNT, the cells' UNPACKs and tags, register writes counted
+  by their tag, VU qw 98-107), the model packets (native_model.c draw_batch/emit), the arrows and particles (as VU
+  data), the trail's PRIM in its tag word, the scenes' frame vertex packets (sc_decode) and the plane's image, the GS
+  records of textures/PacketUtils/SetGsRegster/set_dimx (render.c r_draw_env, dw2_render_play, r_image_load_init).
+- Tests (guest, US 32-bit, side by side with the branch point's build, both `DW2_DIGESTREL=1`): Free Mode 9,967 ticks
+  every tick equal, 30/30 frames; soak 28,864 ticks equal, 30/30; opening 14,074 ticks equal, 54/55 (frame 2700, the
+  blur's, 146 pixels by 1: differs between two runs of one program too); JP, EU, FR, DE Free Mode (standing5 runs of region builds of both trees side by side): 9,013, 9,092, 9,040, 9,000 ticks every tick equal, 30/30 frames each, no float trap; verify5 of every edited unit
+  (46 wave units, 23 legacy units): every wave function matches in five releases, legacy as at the parent (eu, fr,
+  de: 1 failed claim each before and after). Main moved during the hand-back (native-m64-types' third run): merged (198cd54b); the merged
+  tree against main's 9fb8131b built beside: Free Mode 11,275 ticks equal, 30/30, census PASS, the five co-edited units
+  match in five releases.
+
+**native-m64-types third run handed back (2026-12-03, branch `native-m64-types`, main fe2941d25 merged in; brief
+lanes/native-m64-types.md).** Views that now agree in 64-bit, all five releases: CHumanObj, CEffect3D (0xd4c0 on
+x86-64; include/dw2_effect3d.h names the pointers its partial views pad over), the effect sheet (Sheet, 30 views in
+65 units: the list node's next/prev at 0x08/0x0c, packets 16-aligned, 0x280 bytes), the game object (prev, next,
+pobj: Gobj, Gobject, GObject, StageModel, Obj; 0xb0 bytes). native-m64-data's hand-off: the cloth record's C++ views
+read its 4-byte words through `DW2_REL32_IN(T, OFF)` (include/dw2_fileptr.h; a texture packet's word now from the
+packet), slot_A49/A56 step through unit_group by 0x16a0 on x86-64; m64_extern_sizes nothing new. The SDK-assisted
+units' views (18 with Sheet, the four with the battle unit/group) as PC_SDK_PATCH pairs in pc_syntax.py (PC copy
+only). 155_HorseObj.h's vtable entries needed nothing (16 bytes with the function at 8, as `__dw2_vte`). Goal 2: the
+address helpers that keep a pointer sum in an integer use `__UINTPTR_TYPE__` (game cast sites 105 -> 82; the rest is
+mostly the DMA path's packet words). Types disagreeing: us 99 -> 83, jp 96 -> 82, eu/fr/de 102 -> 85; pointers64.md
+"now (64-bit)" 82 -> 47. Tests: every commit's 32-bit US objects identical to main's (debug stripped) and at the
+hand-back all five releases' against main fe2941d25 built beside (2042/2010/2055/2055/2055 units, 0 failed, only
+InitOpening's anonymous-namespace tag differs), so no lockstep run was needed; verify5 for every edited game unit
+(failing only where the parent fails: slot_E193 in eu/fr/de). Decided (agent) calls in the brief's Log. Left: the
+other list objects sharing Sheet's node (Effect, SplashSheet, Evrob, ...), the remaining C types, the DMA path's
+packet words (main's), the long one-line legacy functions.
+
+**Main, 2026-12-03 (evening): the 64-bit game lanes' second runs merged, a final-audit tool, lane native-initwords.**
+- Merged native-m64-data (0b1a0149; the lane is done) and native-m64-types' second run (f7abc34d). Exit test of the
+  merged tree, guest, against bc6c9a2b's build beside it (both `DW2_DIGESTREL=1`, side by side, loaded guest): Free
+  Mode 6,791 ticks and soak 11,839 every tick equal, 30/30 frames each; the opening 3,403 ticks equal, 27/29 frames
+  (2700 and 2800, the blur's, which differ between two runs of one program too); five releases 0 failed; verify5 of
+  the six game units both lanes edited: 6 of 6 functions match in each release. standing5's records at bc6c9a2b
+  (`~/dw2-baselines/native-bc6c9a2b9`): free and soak in five releases, 10 passed, no float trap.
+- native-m64-types' third run opened (d86ee5ce): CHumanObj, CEffect3D, native-m64-data's leftovers, the C types,
+  the SDK-assisted units' views. **Decided (main): the SDK-assisted units stay outside the repository** (the
+  matching project's own archive); their PC changes are `PC_SDK_PATCH` entries in pc_syntax.py (the PC compile's
+  copy only, so the PS2 match cannot move).
+- **`tools/pc_port/final_audit.py`** (cf674271 and after): section 15's lines a program can check. `image` at
+  bc6c9a2b: PASS in five releases (item 8's files gone and not included, `nm` clean, no `.vutext`/`.vudata`, PIE,
+  `abi_report.json` empty, linux_abi.c and signals.c gone, the SSE mask); `run`: the program, its heap and its stack
+  at different addresses run to run (repeated up to five runs, as a 32-bit program's load address has 8 bits of
+  randomisation), signals caught only the crash logger's (4, 7, 8, 11) and glibc's own (33); `source` (10,217
+  preprocessed units of five releases): one leftover found and fixed, check_hit_part_frame.c's PC copy read the
+  frame parity at 0x70003ffc (a `PC_SDK_PATCH` entry: it reads `dw2_frame_parity`). An adversarial review (four
+  lenses, a skeptic per finding: 12 findings, 2 confirmed) made the run check repeat on a chance coincidence and the
+  source verdict name each `| 0x20000000` that makes no address. **Decided (agent): the source line reads "no
+  `| 0x20000000` that makes an address"**: the six left are bit 29 of the sound driver's note word (msSeOn3DEnv,
+  msVoiceOn3D, slot_B_voiceoff, slot_C66/67/86), the line's intent is section 1 item 6's uncached mirror, and spelling
+  the same bit differently in six matched units would prove nothing. **Decided (agent): `port/tests/ref` stays** (the
+  old VU0 replay as port/tests/vu0_equal.c's oracle for decision 3, bit-identical VU0 maths; no program build reads
+  port/tests); the audit's item-8 line is about the program's sources.
+- Found by the review (not the tool's lines; main's next port items once native-m64-port hands port/ back):
+  section 1 item 1 is not yet true: render.c's `gif_scan` reads the VU programs' output as GIF data
+  (`dw2_native_draw`), native_stage.c's `env_mark` reads VIF codes; the game still writes packet words nobody reads
+  (lane native-initwords, below). The Windows mmap (posix.c) places blocks from a fixed 0xb0000000 down in every run
+  (address randomisation for the Windows audit line). runtime.c's crash report still reads arguments in the old RAM
+  window 0x00100000-0x01ffffc0 and runs without its own stack. Dead IPU/DMA register words in
+  `src/game_cpp/_data/data_only_var.c/_data.c` (never read). port/src/frame_parity.c's second check_hit_part can go
+  now that the SDK copy reads the variable.
+- **Lane native-initwords opened** (brief lanes/native-initwords.md): a census of the VIF codes and GIF tags the PC
+  build still writes (`packet_words.py`, to become item 1's game-side audit check), and those writes guarded out
+  function by function where nothing on the PC reads them.
+- Two mistakes of main's on the guest: a `pkill -x dw2-us` killed every lane's US runs for a moment (the lanes were
+  told; main's exit test was run again); and the messages telling them started a second copy of each running lane
+  agent in its worktree for about five minutes (native-m64-types' copy touched the cloth files; stopped, the lanes'
+  own agents went on). Lane agents of a workflow are not reached by a message: note in a lane's brief instead.
+
 **Main, 2026-12-03 (afternoon): four lanes merged, the digest made reproducible, two lanes opened.**
 - Merged: native-m64-data (77676a3d), native-m64-types (09ee4651: the merged Linux program's .text/.data/.bss
   byte-identical to the parent's), native-win (a55fc1a7: Linux and Windows-under-Wine Free Mode equal to the
@@ -1380,7 +1466,7 @@ The migration is finished when every line below is true for all five releases, o
 - [ ] The files named in section 1, item 8, are gone, and nothing includes them.
 - [ ] `nm` on the image shows no symbol matching `sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)`, `dw2_vu`, `dw2_gs`, `dw2_dma`, `iop_`, `spu_` or `ps2mem`.
 - [ ] The image has no `.vutext` or `.vudata` section.
-- [ ] A search of the PC build's preprocessed game source finds no `0x1000`, `0x1100`, `0x1200` or `0x7000` address constant used as a pointer, and no `| 0x20000000`.
+- [ ] A search of the PC build's preprocessed game source finds no `0x1000`, `0x1100`, `0x1200` or `0x7000` address constant used as a pointer, and no `| 0x20000000` that makes an address (the uncached mirror; bit 29 of the sound driver's note word is a number, and `tools/pc_port/final_audit.py source` names each such site in its verdict).
 - [ ] The process map has no mapping at a fixed address; address randomisation is on.
 - [ ] No signal or exception handler is installed except the crash logger.
 - [ ] SSE exceptions are masked.

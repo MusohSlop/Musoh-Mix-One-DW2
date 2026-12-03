@@ -37,7 +37,8 @@ extern "C" U *RenderObject__2SRPUi(U *p)
         }
         return p;
     }
-#endif
+    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     p = Engine(p, FixEngine, 0x50000001);
     ffar = _13CSceneManager$m_pCamera->m_far;
     fnear = _13CSceneManager$m_pCamera->m_near;
@@ -56,4 +57,5 @@ extern "C" U *RenderObject__2SRPUi(U *p)
         p = obj->RenderAlpha(p, _13CSceneManager$m_pTexManager);
     }
     return p;
+#endif
 }

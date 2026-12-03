@@ -41,8 +41,11 @@ trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64
 they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
 
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
-- **native-m64-types**, third run from d86ee5ce (64-bit, game side: CHumanObj, CEffect3D, native-m64-data's
-  leftovers, the C types with the SDK-assisted units' views through `PC_SDK_PATCH`, the casts' rest).
+- **native-initwords**, second run (first merged at 737290f9: census 363 -> 0 outside the exceptions, 102 words
+  still read on the PC listed with their readers in docs/pc_port/native/memory/packetwords.md for main's port-side
+  step): the census's two gaps a review found (GIF tags written as 32-bit words; whole-file exceptions).
+- **native-m64-types**, fourth run from ee79a9f5 (64-bit, game side: three views a review found missed, the list
+  objects sharing Sheet's node, the other C types, the casts' rest; run 3 merged at 81e34a85).
   native-m64-data is done (second run merged 0b1a0149; native-m64-types' second run merged f7abc34d).
 - **native-m64-port** (from 478f74ce: the `-m64` switch, the link's x86-64 checks, port/src for 64-bit, a digest
   that compares a 64-bit run with the 32-bit baselines; owns port/ and the build tools for its run).
@@ -55,7 +58,11 @@ temporary files in a scratchpad subfolder of its own; hand-back = commits, State
 message). If a lane's work looks finished, run its exit test yourself and merge it (`git merge --no-ff <lane>`,
 resolve NATIVE_PLAN.md conflicts by keeping both entries), then record baselines at the merge.
 
-Main's next items: integrating the four running lanes (exit test, merge, new baselines); the 30-minute attract loop
+Main's next items: integrating the running lanes (exit test, merge, new baselines); once native-m64-port hands port/
+back, the port items NATIVE_PLAN Progress "Main, 2026-12-03 (evening)" lists (section 1 item 1's port side: the
+natives write draws instead of GIF data for `gif_scan`, `env_mark` without VIF codes; the Windows mmap at random
+places; the crash report's old RAM window; frame_parity.c's second check_hit_part); the final audit's checks:
+`tools/pc_port/final_audit.py image|run|source` (and native-initwords' packet_words.py for item 1); the 30-minute attract loop
 (heap where it started; standing5's attract test, under the lock); the measurement after Step 9 (CPU per thread,
 `tools/pc_port/cpu_threads.sh`, real time under the lock, on a quiet guest); the docs and settings items of the
 final audit (BUILD_PLAN.md and effects/README.md row 5 done at dc147cfd; left, all in port/, after lane
