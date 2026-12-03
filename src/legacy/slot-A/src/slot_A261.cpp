@@ -21,7 +21,12 @@ u32*g_MakeParticlePacketCNT(u32*,CMatrix,u8*);
 extern float vBgFireLightStq[4][4];
 extern float vBgFireStq[][4][4],vPlane[4][4],vPlaneLight[4][4];
 struct Particle {float pos[4];float unknown[4];float scale,rot;u8 frame;char pad[7];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_effect3d.h"
+class CEffect3D {struct dw2_E3DToSun prefix;char prefix_cd00[0x38];void*dw2_pcd38[10];char prefix_cd60[0x10];int count;u8 flags[28];DW2_E3D_A16(cd90);Particle parts[1];public:u32*SetZTestGSReg(u32*);u32*ResetZTestGSReg(u32*);u32*AddIndeliblePacket(u32*,CTextureManager*);};
+#else
 class CEffect3D {char prefix[0xcd70];int count;u8 flags[28];Particle parts[1];public:u32*SetZTestGSReg(u32*);u32*ResetZTestGSReg(u32*);u32*AddIndeliblePacket(u32*,CTextureManager*);};
+#endif
 u32*CEffect3D::AddIndeliblePacket(u32*p,CTextureManager*t){
  CMatrix camera,mat,rot;u8 color[4];
  CSceneManager::m_pCamera->GetLookAtCameraMatrix(camera);

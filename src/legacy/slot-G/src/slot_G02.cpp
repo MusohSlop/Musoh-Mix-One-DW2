@@ -13,11 +13,20 @@ struct LMatrix {
 };
 struct Bone { char pad[128]; Matrix matrix; };
 struct Model { char pad[264]; Bone *bones[4]; int current; Bone *GetBone(int n) { return &bones[current][n]; } };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the positions 16-aligned, the base object's vtable pointer named (include/dw2_effect3d.h) */
+struct SmokeObj { Model *model; u8 type; char pad[11]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4][4]; };
+struct Smoke { float pos[4], vel[4], size, rot; u8 alpha; char pad[7]; };
+class CEffect3D {
+public:
+    char pad0[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad0_60[9724 - 96]; u8 smokeActive; char pad1[3];
+#else
 struct SmokeObj { Model *model; u8 type; char pad[11]; float pos[4][4]; };
 struct Smoke { float pos[4], vel[4], size, rot; u8 alpha; char pad[7]; };
 class CEffect3D {
 public:
     char pad0[9724]; u8 smokeActive; char pad1[3];
+#endif
     Smoke smoke[400];
     SmokeObj smokeObj[40];
     void UpdateSmokeObj();

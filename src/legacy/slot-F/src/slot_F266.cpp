@@ -28,7 +28,7 @@ public:
 };
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-class CHumanObj:public CBaseModelObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_a140[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); public:char extra[16];CBaseModelObj weapons[2];void SetWeapon(CModelData*,CModelData*,CMotionData*,CMotionData*);};
+class CHumanObj:public CBaseModelObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_a140[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); public:void*dw2_p140;char extra[12];CBaseModelObj weapons[2];void SetWeapon(CModelData*,CModelData*,CMotionData*,CMotionData*);};
 #else
 class CHumanObj:public CBaseModelObj{public:char extra[16];CBaseModelObj weapons[2];void SetWeapon(CModelData*,CModelData*,CMotionData*,CMotionData*);};
 #endif
