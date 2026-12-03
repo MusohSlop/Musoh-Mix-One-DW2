@@ -59,6 +59,19 @@ on the branch (with the PNG paths for Daniel), and a final message: what was don
 ## State
 
 - 2026-12-03: lane opened by main (branch `native-blur`, worktree `..\worktrees\native-blur`).
+- 2026-12-03: **done.** The blur is drawn (commit 0191b8d2; notes 38989498; main merged): `display.c`
+  `feedback_send` sends the feedback's state in order at each double-buffer turn (`render.c` `r_display_feedback`,
+  `RC_FEEDBACK`); `render_gpu.c` `g_feedback` keeps a history per block written back and shows
+  frame - [frame x F/128] + [history x F/128] in target 12. No game unit changed (no verify5 needed). Tests in the
+  Progress entry of NATIVE_PLAN.md (native-blur, 2026-12-03). Nothing left for this lane; for lane native-win: the
+  Windows host builds with it (no host change needed; the blur uses `texture_copy`, `target`, `draw`).
+- Test method notes for whoever reruns them: run each lockstep run with `DW2_SAVES` at an empty folder of its own;
+  a guest under load 40-60 gives 330 s runs of 7,700-12,500 ticks (all of us_free's 30 frames still come).
+  Digest A/B of two builds: the soak's digest differs between two builds over stretches that come back equal
+  (main's own baseline against a rebuild of the same code: ticks 5626-12904 and windows of 4-14 ticks from 11246).
+  The dump of tick 8000 (DW2_DIGESTDUMP) shows why: 533 words, every one a pointer into one memory-mapped port
+  buffer (probably the stage clipper's link list) that lies 0x42000 elsewhere when the renderer's maps differ; the
+  digest does not take that buffer to a canonical word. Recorded for main in the Progress entry.
 
 ## Log
 

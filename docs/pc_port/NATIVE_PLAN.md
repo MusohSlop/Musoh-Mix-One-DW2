@@ -41,6 +41,42 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**native-blur (2026-12-03): the feedback blur is drawn as the PS2 shows it** (Daniel's decision of 2026-12-02;
+lane brief docs/pc_port/native/lanes/native-blur.md, note effects/feedback_blur.md). Commits 0191b8d2 (code),
+38989498 (notes). No game unit changed: `SetFeedBack`/`StopFeedBack`/`g_FeedBackPCRTC` already reported screen 0
+and the write-back by name, and EN1/ALP come with each display record. `display.c` sends the feedback's state in
+order at each double-buffer turn when it changed (`r_display_feedback`, `RC_FEEDBACK`; nothing before the first
+feedback); `render_gpu.c` `g_feedback` keeps a history texture per block written back (four in the stage intro, a
+pair per field: k = 2; one in the opening: k = 1) and shows frame - [frame x F/128] + [history x F/128] (F = 116 for
+ALP 232, 95 for 190) from target 12; the game's frame buffer stays as drawn. No host change (lane native-win's
+files untouched; the Windows host builds). Tests (lockstep, Linux, guest):
+- US Free Mode against `620c06595/us_free`: digest equal on all 9,762 ticks; 28 of 30 frames identical, 2200 and
+  2400 differ: the stage intro (ticks about 2200-2550), trails by eye. MOD_INTRO_BLUR_FIX on: digest equal, 30 of
+  30 frames identical (the intro too).
+- US opening against `620c06595/opening`: digest equal on all 8,279 ticks; 53 of 55 frames identical, 2700 and 2800
+  differ: scene 06 (by 2900 identical again).
+- US soak against a rebuild of the branch point: 28 of 30 frames identical, 1400 and 1600 differ (the soak's stage
+  intro). Digest (16,512 ticks): equal but ticks 5625-12904, where the dump of tick 8000 shows 533 differing
+  words, all pointers into one port buffer that moved by 0x42000 between the runs (group_info and unit_group words
+  0x5662xxxx / 0x5666xxxx, nodes 0x20 apart: most likely the stage clipper's link list, `dw2_stage_link_start`,
+  memory mapped and not taken to a canonical word as the packet buffers are). Not the blur's: a rebuild of the
+  branch point against main's own baseline differs over the same stretch, the same build twice is equal, and runs
+  without frame shots (base against branch, to 8,147 ticks) are equal throughout. **For main:** canonicalise that
+  buffer in `dw2_canon_word` (named_memory.c, as `dw2_packet_canon`), or the soak's digest will keep moving with
+  the renderer's memory maps.
+- DE, EU, FR Free Mode, branch against a branch-point build of the same release: digest equal (9,124, 9,005, 9,415
+  ticks); only the intro frames differ (DE and EU 2200-2500, FR 2200-2450; EU 2550 and FR 2500 by 1 and 3 levels
+  in 2 and 149 pixels, the intro's last mixed frames); 59, 58 and 59 of 66 frames identical. JP (its title is skipped by
+  START after 70 ticks): digest equal on 5,558 ticks, frames 4870-4940 differ (the title), 73 identical.
+- Frames for Daniel (PNG, in the session scratchpad `native-blur\png\`): `free_blur_2250.png`, `free_blur_2400.png`,
+  `free_blur_2500.png` with `free_fix_*` (the same ticks with MOD_INTRO_BLUR_FIX); `open_blur_2700.png`,
+  `open_blur_2800.png` with `open_base_*`; `de_blur_2250.png` (with `de_base_2250.png`), `fr_blur_2250.png`,
+  `eu_blur_2400.png`, `jp_blur_4900.png` (with `jp_base_4900.png`).
+- Decided (agent): the game's state, not new renderer calls in the game's units; the state sent in order; histories
+  by the block written back; the mix in a target of its own; the products truncated (the host's one-pass blend
+  rounds to the nearest and left a grey ghost at 5 / 255 after the intro); no pictures between ticks while the
+  feedback runs; histories given back when the feedback is off (the brief's Log has the reasons).
+
 **2026-12-03: native-map merged (e300363f); Step 9 done for Linux (adec08c9, 620c0659); lanes native-m64-data,
 native-m64-types and native-win run** (briefs in docs/pc_port/native/lanes/). Main next: the -m64 switch when the
 64-bit lanes have the sources ready, Step 9's exit test on five releases and the attract loop, the measurement
