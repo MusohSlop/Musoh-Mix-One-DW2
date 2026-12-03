@@ -59,17 +59,33 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   `#else`). Done: the battle unit (`Unit`, 0x250: 28 of 30 views agree in all five releases; the two left are SDK
   units outside the repository), its motion frame (`Frame`, unit + 0x50: all views agree), `unit_algo_one.c`
   compiles for x86-64 (its size checks pointer-size aware: 0x250/0x280, the group 0x14e0/0x16a0).
-- Next: the unit group (0x14e0) under its ~19 names (`m64_split.py` run "grp" prepared: pointer list = the
-  unit's nine pointers per element + 0x14dc; the element types of the group views need the unit's pointers by
-  their own names: slot_D609 `soldier`/`leader`, slot_D479, slot_C128, set_u_info, init_minimap, GDISP_*,
-  save_comalgo `Soldier`, set_to_unit_group, set_from_unit_group `actors`; SituUnit is in a header); then the C++
-  scene/model classes; 146_EulerClothObj; the casts.
+- 2026-12-03, commit 2: the unit group (0x14e0) under its 19 type names and the unit records under 9 more (GdUnit,
+  MiniPlayer, SgUnit, Soldier, Actor, ...): 33 group views and 39 unit-record views agree in all five releases.
+- 2026-12-03, commit 3: the C++ scene/model classes: CBaseObj (8 views), CBaseModelObj/CLightModelObj/CModelObj
+  (12-13), CModelData (4), CFixModelObj (3), CSdfReader (4), CPlaneObj2 (2) agree in all five releases; whole
+  objects 16-aligned in 64-bit (`--struct-align 16`) so a derived class starts where every view says.
+  CTextureManager: 7 of 8 views (one still pads the texture array's begin pointer at 0x4004; find it with
+  `vjudge`-style judging of `m64_views.py --type CTextureManager CM2TexManager TextureManager` output).
+- 2026-12-03: main merged (099b0fa1) for the hand-back; final tests in the Log; layouts64.md and pointers64.md
+  regenerated. **Handed back** (this run ends here; the items below are for the lane's next run).
+- **Left (next run of this lane, in this order):** the other C++ classes m64_views lists (CClothObj and the cloth
+  family with 146_EulerClothObj's pad arrays that go negative in 64-bit: give `Tick__14CEulerClothObjf.cpp` and the
+  ctor the CPtrArray layouts of 141_ClothObj.h; CCamera, CEffect2D/3D, CLocus, CTexture, CVector3N, the
+  CPtrArray templates, CScene00-10), then the C types by units (`m64_views.py` summary, most units first: MainData
+  and Main are maindata (native-m64-data's), then Sheet, Model, Gobj, Effect, Entry, FieldCell, Header, Actor,
+  Display, Obj, Block, ...; name collisions are common: pick each object's views by size and by reading them), then
+  goal 2, the casts of pointers64.md (rows "now (64-bit)", game units). Per object: `m64_views.py --type ...` on
+  every release, `m64_split.py` (`--align`, `--struct-align 16` for C++ classes with bases), hand edits for named
+  members over pointers, then the 32-bit object comparison, verify5, the A/B.
 
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 
     python3 tools/pc_port/m64_views.py --out $OUT/v [--region r] [--type NAME ...]     # findings per type name
     python3 tools/pc_port/m64_split.py --views $OUT/v/views64.json --type 'NAME[:SIZES] ...' [--add OFF ...] \
-        [--align] [--align-at OFF[:N] ...] --write PRISTINE --patch X.diff
+        [--align] [--align-at OFF[:N] ...] [--struct-align 16] --write PRISTINE --patch X.diff
+
+`m64_views.py` keeps every view only for the names given with `--type` (and for names with findings); to judge
+several names as one object, merge their `distinct` views and call `m64_views.judge` on them.
 
 One object can have several type names and one name several objects: pick the views by name and 32-bit size.
 Run the split once per release's views (a region's own definitions), in place, then diff against PRISTINE and
@@ -91,8 +107,41 @@ information stripped (objcopy --strip-debug; objdump -dr -s) before and after.
 - Decided (agent), 2026-12-03: `Group` / `group_info` (the army table, 0x50 per group, saved by `save_comalgo` into
   the suspend block) and `maindata` are file-backed/saved or digest-hashed structures: lane native-m64-data's
   (its brief keeps maindata's layout). This lane leaves their pointer fields alone.
-- 2026-12-03: two units of the PC link compile from `artifacts/sdk_assisted` (outside the repository, main's
-  guest copy): `shift_same_lifetimes.c`, `set_damage_effects.c`; their `Unit` views still pad over the unit's
-  pointers. Main's to change (or to move into the repository).
+- 2026-12-03: four units of the PC link compile from `artifacts/sdk_assisted` (outside the repository, main's
+  guest copy): `shift_same_lifetimes.c`, `set_damage_effects.c` (the unit), `player_move_pointer.c`,
+  `battle_archer_direct.c` (the unit group); their views still pad over the unit's pointers. Main's to change (or
+  to move into the repository); the pointer lists are in this file's State (unit: 0x70-0x88, 0x1fc, 0x21c,
+  alignments 0x90 and 0x1a0; group: the same per 0x250 element and 0x14dc).
+- Decided (agent), 2026-12-03: C++ classes are aligned to 16 as a whole in 64-bit (a zero-length marker as the
+  first member, `--struct-align 16`): views disagreed on whether CBaseObj is 16-aligned (0x68 or 0x70 in 64-bit),
+  and with a non-POD base a derived class's first member goes into the base's tail padding, so only a uniform
+  object alignment gives every derived view the same member offsets.
+- Decided (agent), 2026-12-03: a view that names a pointer slot as a number (slot_F110's `int current` set to 0,
+  slot_F66's `unsigned data[12]`) gets the pointer type in its PC branch, with the same stores in the same order
+  (the 32-bit objects stay identical).
+- Decided (agent), 2026-12-03: the 32-bit proof per commit is object identity (all 2094 US objects byte-identical
+  in code and data with the debug information stripped, against main's tree) besides the Free Mode A/B; at the
+  hand-back the same object comparison runs for all five releases against main's tree at the merge, and the other
+  four releases' standing Free Mode runs on this build (record mode: no main baseline exists at
+  ~/dw2-baselines/native; the discs read in place from main's /tmp/maingf instead of copying 2 GB onto the tmpfs).
+- 2026-12-03, hand-back tests (branch with main 099b0fa1 merged, guest):
+  - 32-bit, five releases: pc_link of this branch and of main's tree, 0 failed each (us 2042, jp 2010, eu/fr/de
+    2055 units); every object identical with the debug information stripped but one per release:
+    InitOpening (135_OpeningManager), whose only difference is its anonymous-namespace tag `dw2_anon_<sha1 of the
+    preprocessed text>` (pc_model.py), changed because 168_SceneManager.h's text changed; the code is the same.
+  - US Free Mode, lockstep: against main's 620c06595 baseline PASS (9762 common ticks, 0 differing), 30/30 frames;
+    against main's build of the same tree run back to back PASS (12294 ticks, 0 differing), 30/30 frames. (A first
+    run taken while the audits loaded the guest showed two short windows; main's build, run twice, and this
+    branch's, run again, are the same tick for tick.)
+  - US soak (700 s): 30/30 frames; the digest differs from the 620c06595 baseline at ticks 16172-16185 and
+    16416-16429, and **main's own build of 099b0fa1 differs from that baseline at exactly the same ticks**, while
+    this branch and main's build are equal tick for tick (24536 ticks compared, 0 differing): the baseline's, not
+    this lane's (main: re-record the soak baseline, or look at those windows).
+  - Opening (420 s, no pad): 55/55 frames identical to e300363f's; the digest from tick 5573 on differs as main
+    documented for 620c0659 (the data moved; proved by main's dumps).
+  - standing5 free (record mode, this build) jp/eu/fr/de: PASS each (9018/9059/9015/9088 ticks, 30 frames, no float
+    trap).
+  - layouts64.md and pointers64.md regenerated (memory_report.py on the merged tree): pointers64 319 rows, "now
+    (64-bit)" 175; unit_algo_one.c no longer among the units that do not compile for x86-64.
 - 2026-12-03: `check_jump_attack.c` fails verify5 in us/eu/fr/de at the parent as well (the function is gone in
   those releases); the legacy picks give the same counts at the parent (jp/us 18, eu/fr 16, de 15 exact).
