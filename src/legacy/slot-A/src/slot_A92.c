@@ -34,7 +34,9 @@ void set_dimx2(void*p,int i){Quad tag;sceVif1PkCnt(p,0);sceVif1PkAlign(p,2,0);sc
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;r_draw_env(&tags[1]);r_sync(0);}
+/* (PC: the record r_draw_env reads (port/src/render.c): its tag's NLOOP, PRE and PRIM, then the pair; no DMA tag before
+   it, no register list) */
+void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[1].l[0]=0x1000400000008001ULL;tags[2].l[0]=value;tags[2].l[1]=reg;r_draw_env(&tags[1]);r_sync(0);}
 #else
 void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;sceGsPutDrawEnv(&tags[1]);sceGsSyncPath(0,0);}
 #endif

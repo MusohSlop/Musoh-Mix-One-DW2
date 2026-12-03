@@ -34,13 +34,13 @@ extern u64 Stg_tex0_buff[];
 extern Quad *sceVif1PkReserve(void *packet, int qwc);
 
 /* Same body as init_stbase_head; inlined here in the original. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* (PC: no head with the VIF's UNPACK and the GIF tags: the cells are written as the program reads them,
+   draw_one_cell_image below) */
+#else
 static __inline__ Quad *stage_base_head(void *packet, int addr)
 {
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    Quad *p = d2_reserve(packet, 24);
-#else
     Quad *p = sceVif1PkReserve(packet, 24);
-#endif
     unsigned int unpack;
 
     p[0].q = (u128){0};
@@ -61,6 +61,7 @@ static __inline__ Quad *stage_base_head(void *packet, int addr)
     Pinf.b += 5;
     return p;
 }
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: with the stage drawn natively, a batch of cells is written as the program reads it at TOP (the cell count;
@@ -92,19 +93,15 @@ static inline void FlushCells(void *packet)
 {
     Quad *p = Pinf.start;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* (on the PC only draw_one_cell_image's batches: no VIF codes, the last vertices' tag ended) */
     Quad *end = d2_reserve(packet, 4);
+    ((unsigned int *)Pinf.last)[20] |= 0x8000;
+    cells_image_close(p, end);
 #else
     Quad *end = sceVif1PkReserve(packet, 4);
-#endif
     int size = end - p;
     unsigned int tag = size | 0x10000000;
     ((unsigned int *)Pinf.last)[20] |= 0x8000;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (cells_as_image()) {
-        cells_image_close(p, end);
-        return;
-    }
-#endif
     p->q = (u128){0};
     p->w[0] = tag;
     p->w[3] = 0x01000404;
@@ -117,6 +114,7 @@ static inline void FlushCells(void *packet)
     end->q = (u128){0};
     end->w[0] = 0x17000000;
     Blk_num = 0;
+#endif
 }
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -210,26 +208,17 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     int i;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (cells_as_image()) {
+    if (cells_as_image())
         draw_one_cell_image(v0, pos, packet);
-        return;
-    }
-#endif
+    /* (otherwise nothing: without the stage natives nothing reads a cells batch, no VU1 since Step 6) */
+#else
     tex += v0->tex;
     if (!Blk_num) {
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-        Pinf.start = d2_reserve(packet, 12);
-#else
         Pinf.start = sceVif1PkReserve(packet, 12);
-#endif
         Pinf.b = 1;
     }
     head = stage_base_head(packet, 4);
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    q = (unsigned int *)d2_reserve(packet, 48);
-#else
     q = (unsigned int *)sceVif1PkReserve(packet, 48);
-#endif
     q[0] = Pinf.b | 0x68088000;
     xyz = (float *)(q + 1);
     top = (float *)(q + 13);
@@ -287,4 +276,5 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     if ((unsigned int)(Pinf.b + 21) > 262) {
         FlushCells(packet);
     }
+#endif
 }

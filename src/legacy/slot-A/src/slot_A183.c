@@ -10,7 +10,7 @@ extern PacketInfo Pinf;extern int Blk_num;extern Quad*sceVif1PkReserve(void*,int
 /* the batch handed to the natives as the program reads it (draw_one_cell writes the cells so with the stage drawn
    natively; port/src/native_stage.c) */
 extern int dw2_native_on(const char*);extern void dw2_native_cell_image(void*,void*);
-static __inline__ void flush_blocks(void*packet){if(Blk_num){Quad*p=Pinf.start;Quad*end=d2_reserve(packet,4);int size=end-p;Pinf.last[20]|=0x8000;if(dw2_native_on("stage")){p[2].q=(u128){0};p[2].w[0]=Blk_num;end->q=(u128){0};Blk_num=0;dw2_native_cell_image(p,end);return;}p->q=(u128){0};p->w[0]=size|0x10000000;p->w[3]=0x01000404;p++;p->q=(u128){0};p->w[3]=0x6c018000;p++;p->q=(u128){0};p->w[0]=Blk_num;end->q=(u128){0};end->w[0]=0x17000000;Blk_num=0;}}
+static __inline__ void flush_blocks(void*packet){if(Blk_num){Quad*p=Pinf.start;Quad*end=d2_reserve(packet,4);int size=end-p;Pinf.last[20]|=0x8000;if(dw2_native_on("stage")){p[2].q=(u128){0};p[2].w[0]=Blk_num;end->q=(u128){0};Blk_num=0;dw2_native_cell_image(p,end);return;}(void)size;Blk_num=0;}}   /* (without the stage natives nothing reads a cells batch: no VU1 since Step 6) */
 #else
 static __inline__ void flush_blocks(void*packet){if(Blk_num){Quad*p=Pinf.start;Quad*end=sceVif1PkReserve(packet,4);int size=end-p;Pinf.last[20]|=0x8000;p->q=(u128){0};p->w[0]=size|0x10000000;p->w[3]=0x01000404;p++;p->q=(u128){0};p->w[3]=0x6c018000;p++;p->q=(u128){0};p->w[0]=Blk_num;end->q=(u128){0};end->w[0]=0x17000000;Blk_num=0;}}
 #endif

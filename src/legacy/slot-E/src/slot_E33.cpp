@@ -53,8 +53,12 @@ int CM2TexManager::MakeRefTexture() {
     int id;
     for(int i=0;i<2;++i) {
         CTexture::SRegEnv *env=&texture->environments[i];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* (PC: no GIF tag: the register block is read from its TEXFLUSH on, legacy slot_F57 RegEnvLate) */
+#else
         env->words[0]=0x1000000000008005ULL;
         env->words[1]=14;
+#endif
         env->words[2]=1;
         env->words[3]=63;
         env->words[7]=6;

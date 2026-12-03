@@ -13,6 +13,12 @@ typedef struct {unsigned short count,state;void *data;int a,b;} Motion;
 extern Motion gCommonMotion;
 extern void release_briefing_object(void),release_disp_model(void),InpYNExit(void),KPutsExit(void),McExit(void),g_CloseEventCommonData(void),g_CloseEventMessageData(void),FreeListBuff(void);
 static inline int read_complete(void){return gSecReadListCnt<=gSecReadListNow;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* (PC: the count not added to the sprites' GIF tag: open_GifPk_Ref_spritex, legacy slot_B_gifrefs, takes it as its
+   argument) */
+void flush_dprint(void*p){if(Sp_cnt){AddTest(p);AddAlphaBlendingOff(p);open_GifPk_Ref_spritex(p,Cbp,Sp_cnt);}}
+#else
 void flush_dprint(void*p){if(Sp_cnt){AddTest(p);AddAlphaBlendingOff(p);*Cbp+=Sp_cnt;open_GifPk_Ref_spritex(p,Cbp,Sp_cnt);}}
+#endif
 static inline void init_motion_record(Motion*m,void*p){m->data=p;m->count=*(unsigned short*)p;m->state=1;m->a=0;m->b=0;}
 void exitProgram(void){release_briefing_object();release_disp_model();InpYNExit();KPutsExit();McExit();g_CloseEventCommonData();g_CloseEventMessageData();FreeListBuff();}

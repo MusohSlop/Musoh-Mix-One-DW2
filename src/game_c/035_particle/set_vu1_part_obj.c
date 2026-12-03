@@ -71,14 +71,12 @@ void set_vu1_part_obj(Part *part,const PVector *position,U64 tex0,unsigned short
  part->dma[0]=0;
  part->environmentTag[0]=PARTENVSET_TAG.tag[0];
  part->dma[1]=0;part->dma[2]=0;
-#endif
  {
   U64 environmentRegisters=PARTENVSET_TAG.tag[1];
-#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
   part->dma[3]=0x5000000a;
   part->environmentTag[1]=environmentRegisters;
-#endif
  }
+#endif
  part->primitive=0x25c;part->primitiveAddress=0;part->tex0=tex0;part->tex0Address=7;
  part->tex1=0x61;part->tex1Address=0x15;part->test=0x51001;part->testAddress=0x48;part->clamp=5;part->clampAddress=9;
  SetAlphaEnv(part->alphaEnvironment,1,128,128,1);
