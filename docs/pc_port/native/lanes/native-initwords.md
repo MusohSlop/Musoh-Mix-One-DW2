@@ -80,6 +80,25 @@ the PC (for main), the tests item by item, every "Decided (agent)".
   native_model.c's draw_batch/emit, render.c's r_draw_env / dw2_render_play / r_image_load_init, the trail's recorder
   (PRIM from the tag word) take their inputs by name; then those words can be guarded out and their exceptions
   dropped. InitLocusData's VIF quadword is not read (only its tag word is) and can go with the trail's PRIM.
+- 2026-12-03: first run merged into main (737290f9). Main's checks: a lockstep A/B of its own (US, main's tree beside,
+  `DW2_DIGESTREL=1`: Free Mode 8,679 ticks equal, 30/30; the opening 6,825 equal, 53/55, the blur frames 2700/2800);
+  a read-only review (guards and PS2 text, words still read on untested paths, the census): the game changes correct;
+  two confirmed findings about the census, this lane's **second run's goal**, in this order:
+  1. **GIF tags written as 32-bit words are not seen.** `scan_gimple` pairs 32-bit words only inside a 4-element
+     vector constant; `word_name` tests a GIF tag only for a constant above 0xffffffff; each other 32-bit store goes
+     to `vif_name` alone, which rejects a tag's low word (top byte 0) and a high word with NREG >= 8 or PRE set.
+     Missed sites: set_vu1_part_obj.c:57 (`gifTag[0..3]` = 0x8028, 0x912a4000, 0x24242421, 4: NLOOP 40, EOP, PRE,
+     PRIM 0x254, PACKED, NREG 9 and its register list; read on the PC by native_stage.c:2265's memcpy into
+     part_env) and draw_one_cell.c:101 (`((unsigned int *)Pinf.last)[20] |= 0x8000`, a batch tag's EOP). Pair
+     consecutive 32-bit stores into one base (same array or base + 4) into a 64-bit tag, and see `|=`/`&=` of the
+     tag bits (EOP 0x8000, NLOOP) on words a census row already names; add the rows and their readers.
+  2. **Whole-file exceptions without a function or value filter** (packet_words.py's EXCEPTIONS rows with
+     `function None, value None`: slot_A92.c, 185_PacketUtils/, slot_A176.cpp, slot_E33.cpp, set_vu1_part_obj.c,
+     InitArrow.c, ...) pass every word of the file as "read", read or not. Found: SetGsRegster (slot_A92.c:37, run at
+     start-up by set_main_graph.c:52-53) writes `tags[0].l[0] = 0x70000002` (a DMA END word) and passes `&tags[1]`
+     to r_draw_env, which never reads tags[0]: an unread packet word filed as read. Give every exception a function
+     and a value (or word) filter, so a new or unread word in such a file shows; guard out the unread ones found.
+  Then the census again (VERDICT, read rows), verify5 of edited units, the A/B as in the first run.
 
 ## Log
 - Decided (agent): the census reads GIMPLE, not the source text. Each unit pc_link.link_items compiles (five

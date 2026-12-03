@@ -41,8 +41,9 @@ trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64
 they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
 
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
-- **native-initwords** (from main's commit that opened it): section 1 item 1's game side, a census of the VIF
-  codes and GIF tags still written on the PC and those writes guarded out.
+- **native-initwords**, second run (first merged at 737290f9: census 363 -> 0 outside the exceptions, 102 words
+  still read on the PC listed with their readers in docs/pc_port/native/memory/packetwords.md for main's port-side
+  step): the census's two gaps a review found (GIF tags written as 32-bit words; whole-file exceptions).
 - **native-m64-types**, fourth run from ee79a9f5 (64-bit, game side: three views a review found missed, the list
   objects sharing Sheet's node, the other C types, the casts' rest; run 3 merged at 81e34a85).
   native-m64-data is done (second run merged 0b1a0149; native-m64-types' second run merged f7abc34d).
