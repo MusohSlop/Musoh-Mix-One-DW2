@@ -41,6 +41,21 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Lane native-byname, 2026-12-03 (second run, on its branch; brief lanes/native-byname.md): section 1 item 1's port
+side, part two: no gif_scan.**
+- **Every native output is drawn by its runs' names** (`runs_draw`, native_stage.c): render.c's `gif_scan` and
+  `dw2_native_draw`, render_gpu.c's `dw2_draw_native`, `vm_kick` and the clipper's tag walk are deleted. The stage's
+  cells and set-ups hold runs (`dw2_run`) where the PS2 had GIF tags (draw_one_cell_image, set_stage_draw_env,
+  draw_stage_transparent, set_world_env; no EOP at the batches' close); the stage file's blocks and the model files'
+  prim packets have their tags read into runs when laid out at the MARK (`file_run`, a file format); the five stage
+  programs, the clipper and the scenes' five engines copy and kick runs; the plane's and the flag's strips are runs
+  by name in the game.
+- **Censuses**: `final_audit.py port` (port_words.py) **PASS** (27 sites in 13 functions -> 0 outside 26 documented);
+  packet_words.py PASS, read rows 17 sites in 11 functions -> 5 in 3 (the scenes' frame vertex packets' UNPACK/MSCNT:
+  CClothPrim, CreateEnvelope, CreateFlagData; the lane's next run, then `dw2_scene_on` and the dead fallbacks).
+- Tests: in the brief's Log (US Free Mode, soak, opening against main 22ae7f19d beside, every tick and every draw hash
+  equal outside the opening's blur; JP/EU/FR/DE Free Mode; the Windows host builds; verify5 for the 8 edited units).
+
 **Lane native-byname, 2026-12-03 (first run, on its branch; brief lanes/native-byname.md): section 1 item 1's port
 side, part one.**
 - **`native=` is gone** (`dw2_native_on`, `DW2_NATIVE`, dw2.ini's key on both hosts, the game's three calls): every

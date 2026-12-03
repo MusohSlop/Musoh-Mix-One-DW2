@@ -100,35 +100,18 @@ EXCEPTIONS = [
      'by count: none of its packet words is copied or read', None),
     # read on the PC: the natives (port/src/native_stage.c, native_model.c) and the renderer's records (render.c) still
     # take these words as their input; main's port-side step (section 1 item 1) makes them read the values by name
-    (r'src/game_c/020_stage/draw_one_cell\.c$', r'^draw_one_cell_image$',
-     r'^GIF tag nloop (2 flg PACKED nreg 1|4 prim 0x23c flg PACKED nreg 3)$', 'read',
-     'a stage cell\'s two GIF tags (its A+D pairs\', its vertices\') in the batch laid out as the program reads it',
-     'port/src/native_stage.c:216 dw2_native_cell_image, 539 lay_out, 550 third, 812 base_code (the tags kicked)'),
-    (r'src/game_c/020_stage/(draw_one_cell|close_stage_base_data)\.c$|slot-A/src/slot_A183\.c$',
-     r'^(FlushCells|close_stage_base_data|flush_blocks)$', r'^GIF tag word: EOP set ', 'read',
-     'the batch\'s last vertices\' tag ended (EOP) at the batch\'s close',
-     'port/src/native_stage.c:539 lay_out, 812 base_code (the tags kicked)'),
-    (r'slot-A/src/slot_A(182|185|88)\.c$', r'^(set_stage_draw_env|draw_stage_transparent|set_world_env)$',
-     r'^GIF tag nloop 0 eop prim 0x27d flg PACKED nreg 3$', 'read',
-     'the vertices\' GIF tag of the 10 quadwords uploaded to VU qw 98-107, the stage program\'s input',
-     'port/src/native_stage.c:1828 drawenv_mark (1831: denv.gif)'),
     (r'include/141_ClothObj\.h$', r'^CClothObj::CClothPrim::CClothPrim$', r'^(UNPACK V3-32 num 0 addr 0x0 flg|MSCNT)$',
      'read', 'a cloth\'s frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes\' natives',
-     'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670)'),
+     'port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741)'),
     (r'src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj\.cpp$', r'^CreateEnvelope$',
      r'^(UNPACK V3-32 num 0 addr 0x0|MSCNT)$', 'read',
      'an envelope\'s frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes\' natives',
-     'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670)'),
+     'port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741)'),
     (r'src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib\.cpp$', r'^CClothData::CreateFlagData$',
-     r'^(UNPACK V4-32 num 0 addr 0x0 flg|GIF tag nloop 0 eop prim 0x1c flg PACKED nreg 3 \(two 32-bit words\)|'
-     r'register list 0x412( \(two 32-bit words\))?)$', 'read',
-     'a flag\'s strip packet: the UNPACK to TOPS (decoded) and the strip\'s GIF tag with its register list (in the '
-     'unpacked data, kicked by the scene program)',
-     'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program\'s kick (sh_end:2389)'),
-    (r'src/game_cpp/159_PlaneObj2/AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager\.cpp$',
-     r'^CPlaneObj2::AddChunkNormalPacket$', r'^GIF tag nloop 0 prim 0x1c flg PACKED nreg 3$', 'read',
-     'the plane\'s batch built by the frame (its GIF tag first), copied as the program reads it at TOP',
-     'port/src/native_stage.c:3696 dw2_scene_image'),
+     r'^UNPACK V4-32 num 0 addr 0x0 flg$', 'read',
+     'a flag\'s strip packet: the UNPACK to TOPS, decoded by the scenes\' natives (the strip\'s run after it is '
+     'read by name)',
+     'port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741)'),
 ]
 
 VIF_OPS = {0x01: 'STCYCL', 0x02: 'OFFSET', 0x03: 'BASE', 0x04: 'ITOP', 0x05: 'STMOD', 0x06: 'MSKPATH3', 0x07: 'MARK',

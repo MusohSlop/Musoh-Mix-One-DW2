@@ -200,7 +200,10 @@ static int model_shape(const nheader *h)
    batch's output (`o` below) holds them by name in its quadword 3 (o[12] the count, o[13] 1 when the batch gives its
    primitive, o[14] the PRIM register's value), the two drawing-state pairs in quadwords 1-2, and nothing in quadword
    0; emit() reads that. */
-static u32 batch_count(const u32 *in) { return in[12] & 0x7fff; }
+static u32 batch_count(const u32 *in)
+{
+    return in[12] & 0x7fff;
+}
 static void batch_head(const u32 *in, u32 *o, u32 count)
 {
     __builtin_memset(o, 0, 16);

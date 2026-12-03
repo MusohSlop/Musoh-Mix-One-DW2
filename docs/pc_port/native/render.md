@@ -28,9 +28,9 @@ lane native-gpu); there is no GIF tag, GS register or GS memory any
 more. Textures come from the loaders' table (`texstore.c`), a target's picture used as a texture is a copy on the
 host, and a load into a buffer's place goes into its target.
 
-`DW2_NATIVE=render` sends what the native VU programs compute (`native_model.c`, `native_stage.c`) through the
-renderer: `dw2_native_draw` reads the layout those programs leave their output in (as the vector unit left it
-for the drawing chip) into draws. That reader goes when those files write `r_vertex` themselves.
+What the native VU programs compute (`native_model.c`, `native_stage.c`) reaches the renderer as draws by name: the
+models emit `r_vertex` themselves, the stage, arrow, particle and scene programs' output is drawn from its runs
+(`runs_draw`; lane native-byname: no GIF data is read since its second run).
 
 ## Checked
 
@@ -101,8 +101,8 @@ Since lane native-lists (2026-12-02) nothing is written into the game's packets 
 - `DW2_SENDHASH=1` logs a hash of the drawing thread's commands per lockstep tick (`=TICK`: that tick's commands): the
   measure each step of the lane was compared with.
 
-What still reads GIF data: `gif_scan` behind `dw2_native_draw`, for the VU programs' kicks the stage, arrow, particle
-and scene natives compute (their output as the programs left it for the drawing chip).
+(Then `gif_scan` behind `dw2_native_draw` still read the stage, arrow, particle and scene natives' kicks as GIF data;
+lane native-byname's second run took it out: below.)
 
 ## Reading by name (lane native-byname, 2026-12-03)
 
@@ -128,7 +128,10 @@ from GIF tags or VIF codes they now take by name:
   carries) is read once per batch as the file's format (`batch_count`, `batch_head`), and the output names them; the
   weapons' TEX0 is a field.
 
-Left (the next run's): `gif_scan`/`dw2_native_draw` still draws the stage programs' kicks (THIRD, Stage_base_code,
-SECOND, FIRST, FOURTH and the clipper, whose inputs are the cells' batches, built by draw_one_cell with GIF tags, and
-the stage file's blocks) and the scenes' engines (inputs decoded from the model data and the frame packets of the
-cloth, the envelopes, the flags and the plane: sc_decode). `tools/pc_port/port_words.py` lists every such site.
+Second run: the rest. The stage's cells and set-ups hold runs (draw_one_cell_image; set_stage_draw_env,
+draw_stage_transparent and set_world_env's vertex template; no EOP at a batch's close), the stage file's blocks' and
+the model files' prims' tags are read into runs when laid out at the MARK (`file_run`: the files' format), the plane's
+and the flag's strips are runs by name; THIRD, Stage_base_code, SECOND, FIRST, FOURTH, the clipper and the scenes'
+five engines copy and kick runs (FixEngine and ShadowEngine name their primitive), and `runs_draw` draws every
+kick: `gif_scan`, `dw2_native_draw` and `dw2_draw_native` are deleted. `tools/pc_port/port_words.py`
+(`final_audit.py port`) passes.

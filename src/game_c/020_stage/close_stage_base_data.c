@@ -30,10 +30,9 @@ void close_stage_base_data(void *packet)
 #endif
     int size = end - p;
 
-    Pinf.last[20] |= 0x8000;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    {   /* PC: the cells were written as the program reads them (draw_one_cell): the count, and the batch handed to
-           the natives (port/src/native_stage.c) */
+    {   /* PC: the cells were written as the program reads them (draw_one_cell, runs where the tags were: no end to
+           mark): the count, and the batch handed to the natives (port/src/native_stage.c) */
         extern void dw2_native_cell_image(void *start, void *end);
         p[2].q = (u128){0};
         p[2].w[0] = Blk_num;
@@ -43,6 +42,7 @@ void close_stage_base_data(void *packet)
         dw2_native_cell_image(p, end);
     }
 #else
+    Pinf.last[20] |= 0x8000;
     p->q = (u128){0};
     p->w[0] = size | 0x10000000;
     p->w[3] = 0x01000404;

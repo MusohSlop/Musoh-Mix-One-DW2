@@ -1,5 +1,6 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
+#include "dw2_native.h"
 #endif
 /* stage.c: draw_one_cell */
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -85,9 +86,9 @@ static inline void FlushCells(void *packet)
 {
     Quad *p = Pinf.start;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    /* (on the PC only draw_one_cell_image's batches: no VIF codes, the last vertices' tag ended) */
+    /* (on the PC only draw_one_cell_image's batches: no VIF codes, and runs where the tags were: the program's
+       output needs no end marked) */
     Quad *end = d2_reserve(packet, 4);
-    ((unsigned int *)Pinf.last)[20] |= 0x8000;
     cells_image_close(p, end);
 #else
     Quad *end = sceVif1PkReserve(packet, 4);
@@ -130,15 +131,15 @@ static void draw_one_cell_image(CellVertex *v0, float *pos, void *packet)
     __builtin_memset(p, 0, 84 * 4);
     p[0].w[0] = 1;
     p[0].w[1] = 1;
-    p[1].l[0] = 0x1000000000000002ULL;
-    p[1].l[1] = 14;
+    p[1].l[0] = DW2_RUN_LO(2, DW2_RUN_PAIRS);       /* (runs where the PS2 had GIF tags: port/include/dw2_native.h) */
+    p[1].l[1] = DW2_RUN_HI(0, 0);
     p[2].w[2] = 9;
     p[3].w[2] = 7;
-    p[4].l[0] = 4 | (0xc479ULL << 46);
-    p[4].l[1] = 0x412;
+    p[4].l[0] = DW2_RUN_LO(4, DW2_RUN_VERTICES_PRIM);
+    p[4].l[1] = DW2_RUN_HI(0x23c, 0);
     p[2].l[0] = tex->tex0;
     p[3].l[0] = Stg_tex0_buff[tex->id];
-    Pinf.last = p - 1;                              /* (FlushCells sets EOP in word 20 from it: the vertices' tag) */
+    Pinf.last = p - 1;
     Pinf.b += 21;
     Blk_num++;
     xyz = (float *)(p + 5);

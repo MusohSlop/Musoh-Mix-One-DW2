@@ -93,6 +93,24 @@ after, the tests item by item, every "Decided (agent)".
     as a run) copy runs; the scenes: sc_decode's frame packets (CClothPrim, CreateEnvelope, CreateFlagData, the
     plane) as runs/fields, the engines' kicks through runs_draw; then gif_scan and dw2_native_draw deleted, the
     port census PASS; dw2_scene_on and the game's dead fallbacks after it.
+- 2026-12-03, second run (commits c20af1cdd, 5dcedcd88 on the branch; the Log's last entry has the tests):
+  - **Goal 2 done**: every native output is drawn by its runs' names (`runs_draw`); render.c's `gif_scan` and
+    `dw2_native_draw`, render_gpu.c's `dw2_draw_native`, native_stage.c's `vm_kick` and the tag walks of `sm_kick`
+    and `sh_end` are deleted. The stage: the cells (draw_one_cell_image) and the set-ups' vertex template
+    (set_stage_draw_env, draw_stage_transparent, set_world_env) hold runs, the closers mark no EOP; the stage file's
+    blocks' tags are read into runs at the MARK (`file_run`/`file_runs`); THIRD, Stage_base_code, SECOND, FIRST,
+    FOURTH and the clipper copy runs. The scenes: a batch's tag at TOP (the model files' prims) is read into its run
+    when laid out (`sc_lay`); the plane's and the flag's strips are runs by name in the game; the five engines kick
+    runs, FixEngine and ShadowEngine name their primitive.
+  - **Goal 4 done**: `port_words.py` / `final_audit.py port` **PASS** (0 sites outside 26 documented: the model and
+    stage files' formats, the vertices' ADC bits, numbers of a tag's shape).
+  - **Goal 1**: packet_words.py PASS, read rows 17 sites in 11 functions -> **5 in 3**: the scenes' frame vertex
+    packets the game builds with an UNPACK (and an MSCNT): CClothPrim (include/141_ClothObj.h), CreateEnvelope,
+    CreateFlagData's strip header; their reader is sc_decode.
+  - **Next** (in this order): those five as by-name calls (a `dw2_scene_*` call naming the stream's place, count,
+    format and continue, in AddChunk__9CClothObj, slot_D324 and the envelopes' AddChunk callers, the packets' VIF
+    words guarded out: about 8 C++ units and a header that lane native-m64-run also edits); then `dw2_scene_on()`
+    and the game's dead fallbacks (Goal 5: 24 game units call it).
 
 ## Log
 - 2026-12-03 (first run). Decided (agent): the per-change picture test is the renderer's command stream, not only the
@@ -147,3 +165,39 @@ after, the tests item by item, every "Decided (agent)".
   draw_model_vu1, InitArrow, set_vu1_part_obj) and 6 legacy units (slot_A183, A92, A123, C02, E288,
   particle_data_typedself: 9 functions) match in five releases. packet_words.py PASS (read rows 42 sites in 23
   functions -> 17 in 11); port_words.py FAIL (43 sites in 24 functions at main -> 27 in 13; 0 faults in its table).
+- 2026-12-03 (second run). Decided (agent): the stage file's blocks are read into runs at the MARK, after
+  lay_segment, by the program's own layout (`file_runs(prog)`), not when queued: which program a block runs (and so
+  where its tags lie: Stage_base_code's sets have three arrays and an optional group header, the others four arrays
+  and three header quadwords always) is known only when the set-up job before it has run. The snapshot taken when
+  queued is what is read, so nothing changes in time. `file_run` is the one reader of the files' tags (the stage
+  file's and the model files' prims at TOP), documented in port_words.py as a file format; a quadword that is already
+  a run (its second word a run's kind, where a GIF tag's bits 32-45 are zero) is left as it is, so the game's own
+  data (the flag's strip) can give runs by name through the same path.
+- Decided (agent): the run's fourth word is its flags (`DW2_RUN_LAST`: the program's output ends with it, what vm_runs
+  stops at; `DW2_RUN_LIST`: the stage sets' list bit, which the file keeps in the tag's fourth word past its NREG
+  registers and SECOND and FIRST test); the field was `last`. New kinds `DW2_RUN_COLOURED(_PRIM)` for
+  Stage_base_code's vertices of two quadwords (colour, position): S and T 0 and Q 1, what gif_scan's register state
+  held at a tag without ST.
+- Decided (agent): the clipper kicks the length it wrote (`sm_kick(a, n)`: the empty run 1 quadword; the pairs' run, its
+  two pairs, the vertices' run and three quadwords a vertex) where the PS2's XGKICK read tags to EOP; its first kick,
+  the A+D tag with no loop and EOP, is an empty run of pairs (nothing drawn, as before; r_object still named).
+- Decided (agent): FixEngine and ShadowEngine give their output run the primitive their LOI word carried as a tag's
+  upper word (0x301e4000: PRIM 0x3c; 0x30224000: PRIM 0x44), by name (FIX_PRIM, SHADOW_PRIM); the register value
+  itself is still computed (the programs' I and vf21/vf31 lanes as before).
+- Decided (agent): `runs_draw(q, n, name, size)` takes the size r_object is given, so each caller names its draws as
+  dw2_draw_native did (the stage: the job's quadwords; the arrows, particles and engines: the kick's).
+- Decided (agent): the scenes' frame packets (CClothPrim, CreateEnvelope, CreateFlagData's UNPACK) are left for the
+  next run with their read rows: by-name calls need about eight C++ units and include/141_ClothObj.h, which lane
+  native-m64-run edits for 64-bit now; the port side's census passes with sc_decode documented as their reader and
+  the model files' decoder.
+- 2026-12-03 (second run, final tests at 5dcedcd88, main 22ae7f19d built beside (US) and main's builds of
+  22ae7f19d in /tmp/base-22ae7f19d (JP/EU/FR/DE), both `DW2_DIGESTREL=1 DW2_SENDHASH=1`, side by side; main had not
+  moved): US Free Mode 11,908 ticks every tick equal, 30/30 frames, 11,878 hashes all equal; soak 29,183 ticks equal,
+  30/30, 29,145 hashes all equal; opening 10,723 ticks equal, 53/55 (2700/2800, the blur), 10,591 hashes of which 36
+  differ, all in the blur's window 2657-2809 with the same command counts (main against itself: 19 such ticks in the
+  first run). JP, EU, FR, DE Free Mode (region_run.sh, 330 s): digest every tick equal (10,690, 13,096, 12,705,
+  13,019), 30/30 frames and every hash equal in each (10,660, 13,058, 12,667, 12,981), no float trap. The Windows
+  host builds (port/host_windows/build.sh: dw2-us.exe, dw2.exe, dw2-launcher.exe; not run: Defender). verify5: the
+  wave units draw_one_cell, close_stage_base_data, AddChunkNormalPacket, CreateFlagData and the legacy units
+  slot_A182, A183, A185, A88 match in all five releases. packet_words.py PASS (read rows 17 sites in 11 functions ->
+  5 in 3); port_words.py / `final_audit.py port` PASS (27 sites in 13 functions -> 0 outside 26 documented).

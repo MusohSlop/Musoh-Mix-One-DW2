@@ -23,18 +23,23 @@ enum { DW2_NO_LIGHT_ENGINE = 1, DW2_FIX_ENGINE, DW2_SHADOW_ENGINE, DW2_PARALLEL_
 enum { DW2_STAGE_NONE, DW2_STAGE_BASE, DW2_STAGE_SECOND, DW2_STAGE_THIRD, DW2_STAGE_FIRST, DW2_STAGE_FOURTH };
 
 /* A run: what the game's data for the natives holds, under its PC guard, in a quadword where the PS2's held a GIF tag
-   the vector unit's program copied into what it drew (the arrows' model): `count` drawing-state pairs (value, address)
-   or `count` vertices after it, the vertices' primitive (the PRIM register's value) when the run gives one, and
-   whether the program's output ends with it. A vertex is three quadwords: S, T, Q; the colour; the position (x, y in
-   sixteenths of a pixel, the depth and fog four bits up, the ADC bit 15 of the fourth word). The program reads `count`
-   from the run's first word as it read the tag's loop count; port/src/native_stage.c draws the runs by these names. */
-typedef struct dw2_run { unsigned int count, kind, prim, last; } dw2_run;
+   the vector unit's program copied into what it drew (the arrows' model, the stage's cells and set-ups): `count`
+   drawing-state pairs (value, address) or `count` vertices after it, the vertices' primitive (the PRIM register's
+   value) when the run gives one, and its flags: whether the program's output ends with it (DW2_RUN_LAST), and for a
+   set of the stage's file whether its vertices are a triangle list rather than a strip (DW2_RUN_LIST: the bit SECOND
+   and FIRST test). A vertex is three quadwords: S, T, Q; the colour; the position (x, y in sixteenths of a pixel, the
+   depth and fog four bits up, the ADC bit 15 of the fourth word); a coloured vertex two (the colour, the position).
+   The program reads `count` from the run's first word as it read the tag's loop count; port/src/native_stage.c
+   draws the runs by these names. */
+typedef struct dw2_run { unsigned int count, kind, prim, flags; } dw2_run;
 enum { DW2_RUN_PAIRS = 1, DW2_RUN_VERTICES, DW2_RUN_VERTICES_PRIM,
-       DW2_RUN_QUADS };   /* (`count` quads of the primitive `prim`: a colour, then four corners of two quadwords each, S, T, Q and the
+       DW2_RUN_QUADS,     /* (`count` quads of the primitive `prim`: a colour, then four corners of two quadwords each, S, T, Q and the
                              position: the particles') */
+       DW2_RUN_COLOURED, DW2_RUN_COLOURED_PRIM };    /* (vertices without texture coordinates: the briefing map's) */
+enum { DW2_RUN_LAST = 1, DW2_RUN_LIST = 2 };
 /* the run as two 64-bit words, for data kept as such (the arrows' model) */
 #define DW2_RUN_LO(count, kind) ((unsigned long long)(kind) << 32 | (unsigned long long)(count))
-#define DW2_RUN_HI(prim, last) ((unsigned long long)(last) << 32 | (unsigned long long)(prim))
+#define DW2_RUN_HI(prim, flags) ((unsigned long long)(flags) << 32 | (unsigned long long)(prim))
 
 /* 1 if the C++ scenes are drawn natively (DW2_NATIVE with models) */
 int dw2_scene_on(void);
