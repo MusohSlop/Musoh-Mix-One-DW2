@@ -7,7 +7,11 @@ extern "C" void __aml__7CMatrixRC7CMatrix(CMatrix *, const CMatrix *);
 
 static inline CMatrix &MatrixAt(SMatrixSet *buffer, unsigned index, unsigned which)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __UINTPTR_TYPE__ address = index * sizeof(SMatrixSet) + reinterpret_cast<__UINTPTR_TYPE__>(buffer);
+#else
     unsigned address = index * sizeof(SMatrixSet) + reinterpret_cast<unsigned>(buffer);
+#endif
     address += which * sizeof(CMatrix);
     return *reinterpret_cast<CMatrix *>(address);
 }

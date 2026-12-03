@@ -148,7 +148,11 @@ void CScene02::Init(const _SOpeningInfo&opening){
    m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
    if (n > 0) {
     int remaining = n;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __UINTPTR_TYPE__ positionAddress = reinterpret_cast<__UINTPTR_TYPE__>(p) + sizeof(p->rotation);
+#else
     unsigned int positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+#endif
     do {
      const PotPosition *pos = reinterpret_cast<const PotPosition *>(positionAddress);
      float v[4] __attribute__((aligned(16)));
@@ -161,7 +165,11 @@ void CScene02::Init(const _SOpeningInfo&opening){
      v[1] = -180.0f;
      SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, v, 0);
      ++p;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+     positionAddress = reinterpret_cast<__UINTPTR_TYPE__>(p) + sizeof(p->rotation);
+#else
      positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+#endif
     } while (--remaining);
    }
   }

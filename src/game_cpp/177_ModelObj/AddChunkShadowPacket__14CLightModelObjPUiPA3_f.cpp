@@ -16,7 +16,11 @@ enum {
 
 static inline const SMatrixSet *MatrixSetAtOffset(const SMatrixSet *buffer, unsigned int offset)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    return reinterpret_cast<const SMatrixSet *>(offset + reinterpret_cast<__UINTPTR_TYPE__>(buffer));
+#else
     return reinterpret_cast<const SMatrixSet *>(offset + reinterpret_cast<unsigned int>(buffer));
+#endif
 }
 
 unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*projection)[4])
@@ -37,7 +41,11 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
             if (repeats < 2) {
                 if (prim->state.fields.flags == 2) {
                     const CMatrix *world = reinterpret_cast<const CMatrix *>(
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        current * sizeof(currentWorld[0]) + reinterpret_cast<__UINTPTR_TYPE__>(this) + sizeof(CBaseObj));
+#else
                         current * sizeof(currentWorld[0]) + reinterpret_cast<unsigned int>(this) + sizeof(CBaseObj));
+#endif
                     sceVu0MulMatrix(output, projection, world->m);
                     p = dw2_scene_mode(p, 1);
                     p = dw2_scene_matrix(p, 274, &set->local, 8, 0);

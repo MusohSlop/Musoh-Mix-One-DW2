@@ -33,7 +33,7 @@ static __inline__ void HandleParentLoss(struct Unit469*p){
   struct Unit469*leader;int lost=0;
   /* FAKEMATCH: the leader pointer first holds the byte offset, then gets &group_info added in place (one reused local keeps the sum in leader's register). */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-  leader = (struct Unit469*)(p->team*sizeof(group_info.side[0]) + DW2_REL(p->definition)->parent*sizeof(struct Unit469)); leader = (struct Unit469*)((char*)leader + (unsigned int)&group_info);
+  leader = (struct Unit469*)(p->team*sizeof(group_info.side[0]) + DW2_REL(p->definition)->parent*sizeof(struct Unit469)); leader = (struct Unit469*)((char*)leader + (__UINTPTR_TYPE__)&group_info);
 #else
   leader = (struct Unit469*)(p->team*sizeof(group_info.side[0]) + p->definition->parent*sizeof(struct Unit469)); leader = (struct Unit469*)((char*)leader + (unsigned int)&group_info);
 #endif

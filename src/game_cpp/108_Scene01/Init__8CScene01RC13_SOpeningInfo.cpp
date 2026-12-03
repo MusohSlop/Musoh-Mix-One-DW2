@@ -147,7 +147,11 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
     int remaining = n;
     float v[4] __attribute__((aligned(16)));
     float *pv = v;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __UINTPTR_TYPE__ positionAddress = reinterpret_cast<__UINTPTR_TYPE__>(p) + sizeof(p->rotation);
+#else
     unsigned int positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+#endif
     do {
      const PotPosition *pos = reinterpret_cast<const PotPosition *>(positionAddress);
      memset(pv, 0, sizeof(v));
@@ -159,7 +163,11 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
      v[1] = -180.0f;
      SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, pv, 0);
      ++p;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+     positionAddress = reinterpret_cast<__UINTPTR_TYPE__>(p) + sizeof(p->rotation);
+#else
      positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+#endif
     } while (--remaining);
    }
   }

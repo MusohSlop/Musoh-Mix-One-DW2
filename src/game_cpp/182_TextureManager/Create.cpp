@@ -98,7 +98,11 @@ static __inline__ int TrxBufWidth(int w)
 
 static inline SLoadPacket *TransferAt(SLoadPacket *packets, unsigned index)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __UINTPTR_TYPE__ address = index * sizeof(SLoadPacket) + reinterpret_cast<__UINTPTR_TYPE__>(packets);
+#else
     unsigned address = index * sizeof(SLoadPacket) + reinterpret_cast<unsigned>(packets);
+#endif
     return reinterpret_cast<SLoadPacket *>(address);
 }
 
@@ -196,7 +200,11 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
         int m = 0;
         if (s->header->mipnum > 0) {
             do {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                __UINTPTR_TYPE__ q = m * sizeof(SLoadPacket) + reinterpret_cast<__UINTPTR_TYPE__>(s->env[k].mip);
+#else
                 unsigned q = m * sizeof(SLoadPacket) + reinterpret_cast<unsigned>(s->env[k].mip);
+#endif
                 q += sizeof(SLoadPacket);
                 SLoadPacket *p = reinterpret_cast<SLoadPacket *>(q);
                 THeader *h = s->header;
