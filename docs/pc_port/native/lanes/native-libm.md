@@ -55,5 +55,51 @@ on the branch, and a final message: the functions owned, the agreement test's nu
 ## State
 
 - 2026-12-03: lane opened by main from bc6c9a2b (branch `native-libm`, worktree `..\worktrees\native-libm`).
+- 2026-12-03: the port owns the maths: `port/src/newlib_libm.c` (newlib's float functions, the text of the PS2's own
+  units 260-285) and `mathfix.c` (the public names with the finite edges). The list (US): acosf asinf atanf fmodf
+  powf sinf sqrtf tanf, the same in the Linux and Windows objects; owned also cosf and sincosf. Test tool
+  `tools/pc_port/libm_agree.sh` (+ `libm_agree.c`). US results in the Log ("Results").
 
 ## Log
+
+- Decided (agent): **the implementations are the matched text of the PS2's own newlib units** (`src/library/260_sf_atan`
+  ... `285_sf_copysign`: sf_sin, sf_tan, sf_atan, ef_acos, ef_asin, ef_fmod, ef_pow, ef_sqrt, ef_rem_pio2, kf_sin,
+  kf_cos, kf_tan, kf_rem_pio2, sf_floor, sf_scalbn, sf_copysign, sf_fabs), which is newlib's text (Sun's notice and
+  Cygnus's conversion line kept), copied into `port/src/newlib_libm.c` under the port's names (`dw2_nl_*`, the helpers
+  static), each original file's constants inside its function. Changes: ef_fmod's and ef_sqrt's `ee_div_s` (the EE
+  division macro the matching needed) is newlib's plain `/`; fabsf, floorf, scalbnf and copysignf are the file's own
+  static copies (`nl_*`: GCC would treat those names as its built-ins); cosf is newlib's sf_cos.c (the PS2 program has
+  no cosf). The library units themselves are not compiled for the PC (`PC_LIBRARY_TUS` is empty, and their wrappers
+  return NaN through matherr/errno), so a copy in port/src was the way that keeps game sources and pc_link untouched.
+- Decided (agent): **the functions owned are the ones the objects use**: `nm -u` of every object of the US link
+  against glibc's libm gives acosf asinf atanf fmodf powf sinf sqrtf tanf (the game; port/src calls only sqrtf), and
+  win_undef.txt the same eight. No double function is used by the game or the port (mathfix.c's own acos, asin,
+  atan2, tan, log and sqrt calls went with it), so no fdlibm double code is needed. Owned besides: cosf, and sincosf
+  (GCC turns a sinf and a cosf of one argument into one sincosf call where the C library has it, glibc: it would
+  otherwise reach glibc on Linux only). **mathfix.c's atan2f and logf are dropped**: no object uses them, and newlib's
+  ef_atan2.c / ef_log.c are not among the PS2's units (their text would come from elsewhere). `libm_agree.sh` checks
+  the list for any release: a maths name of glibc's libm used by an object (or left to MinGW in win_undef.txt) that
+  the port does not define fails it.
+- Decided (agent): **finite edges for every owned function** (the brief: mathfix.c's PS2 edge behaviour stays, no NaN
+  or infinity out): acosf/asinf clamp to [-1, 1] (NaN as 0), sqrtf reads |x|, a NaN argument of a one-argument
+  function counts as 0, and every result passes mathfix.c's rule (NaN -> 0, beyond the float range -> the largest
+  float with its sign): powf's overflow, 0**negative, negative**non-integer; fmodf(x, 0). (The PS2's own wrappers,
+  _LIB_VERSION = _XOPEN_ in its s_lib_ver.c, return 0 for acosf/asinf out of the domain and NaN bit patterns
+  elsewhere; mathfix.c's rule was kept as the brief says.)
+- Decided (agent): **no link-order hunks**: the port's objects already come before libstdc++ and `-lm` in the Linux
+  link (pc_link.py, host_linux/build.sh), and on Windows a name the port defines is not in win_undef.txt, so
+  build.sh never aliases it to MinGW's. Checked: the Linux program's `nm -u` has no maths name left and its acosf
+  etc. are its own (`t`); the Windows win_undef.txt has none of the eight.
+- Decided (agent): **a compile guard** in newlib_libm.c: `#error` under fast-math, FMA (`__FMA__`, `__FMA4__`) or
+  `__FLT_EVAL_METHOD__ != 0` (x87): the agreement holds only for SSE arithmetic rounded per operation. Both files
+  compile for x86-64 (gcc -m64, x86_64-w64-mingw32) too.
+- Found: GCC folds newlib's rounding-direction test in sqrtf (`one-tiny >= one`, `one+tiny > one`) at compile time as
+  round-to-nearest, so the port's sqrtf rounds to nearest under the game thread's MXCSR (round toward zero), where the
+  earlier mathfix.c (glibc's double sqrt, rounded to float) truncated. The PS2's own `__ieee754_sqrtf` is the same:
+  its code (US 0x310ab8) has no add.s/sub.s of those constants, GCC 2.9 folded them too. Only negative arguments reach
+  sqrtf in the game (GCC compiles sqrtf to sqrtss and calls the function only for a NaN result).
+- Decided (agent): **the agreement test links the programs' own port objects** (`PC_LINK_DIR/port/*.o` for Linux,
+  `PC_LINK_DIR/obj_win/port/*.o` for Windows) with a driver (`libm_agree.c`, which reaches them by their assembler
+  names and the C library's through dlsym on Linux), runs it natively and under Wine in a prefix of its own, under
+  the game thread's MXCSR (0xffc0: round toward zero, FTZ, DAZ) and the C runtime's (0x1f80), and compares a hash of
+  all results per function; the counts against glibc / msvcrt and against the program before are printed beside.
