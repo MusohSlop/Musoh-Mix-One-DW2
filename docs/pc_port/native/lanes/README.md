@@ -20,7 +20,9 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-libs | `native-libs`, `..\worktrees\native-libs` | [native-libs.md](native-libs.md): Step 6's game side: the builders record renderer commands; no sceDma/sceVif1Pk/sceGifPk; owns those game units for its run |
 | native-vu0b | `native-vu0b`, `..\worktrees\native-vu0b` | [native-vu0b.md](native-vu0b.md): Step 7.2's rest: pure VU0 entry points, INIT_REGS as a table, the VU0 interpreter deleted; owns vu.c and native_vu0.c for its run |
 | native-lists | `native-lists`, `..\worktrees\native-lists` | [native-lists.md](native-lists.md): Step 6's last part: the opening's lists and the natives' jobs without packets; owns the renderer and natives for its run |
-| native-map | `native-map`, `..\worktrees\native-map` | [native-map.md](native-map.md): Step 9 items 1-7 (32-bit): the PS2 address map taken apart; owns ps2mem.c and the hosts' address handling for its run |
+| native-map | `native-map`, `..\worktrees\native-map` | [native-map.md](native-map.md): Step 9 items 1-5 (32-bit): the PS2 address map taken apart; done, merged (items 6-7 are main's) |
+| native-m64-data | `native-m64-data`, `..\worktrees\native-m64-data` | [native-m64-data.md](native-m64-data.md): 64-bit: the data units' pointer words typed, the file-backed structures behind offsets |
+| native-m64-types | `native-m64-types`, `..\worktrees\native-m64-types` | [native-m64-types.md](native-m64-types.md): 64-bit: one definition per object, the pointer casts in game code |
 
 ## Rules every lane keeps
 

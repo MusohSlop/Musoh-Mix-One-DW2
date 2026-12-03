@@ -36,6 +36,12 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**2026-12-03: native-map merged (e300363f); lanes native-m64-data and native-m64-types run** (briefs in
+docs/pc_port/native/lanes/: the data units' pointer words and the file-backed structures; one definition per object
+and the game code's pointer casts). Main: Step 9 items 6-7 (the renderer names by whole addresses, the game thread
+on the host's stack, the data, packet buffers and heap at any address, ASLR, ps2mem.c deleted), then the `-m64`
+switch, then Step 14.4.
+
 **Decided by Daniel (2026-12-02): the feedback blur is added after Step 5.** The PS2 blends the previous picture into the new one with
 the display circuits in two places: the stage intro (the "stage intro blur" of Step 5's exit test) and opening scene
 06. The port has never shown it (the GPU path ignores PMODE.EN1 and the write-back registers;

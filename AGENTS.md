@@ -92,3 +92,10 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   hosts' address handling, the memory tools and lists, and the cache-call, mirror, scratchpad and register-read
   sites. `pc_link.py`, `platform.c`, `runtime.c`, `services.c`: shared, small separate hunks.
 - 2026-12-02: lane native-lists has handed back (merged at e33f1882); the renderer, natives and opening units are main's again. native-map runs.
+- 2026-12-03: lane native-map has handed back (merged at e300363f); ps2mem.c, the hosts' address handling and the
+  memory tools are main's again (main finishes Step 9 items 6-7 and the `-m64` switch). Lanes native-m64-data and
+  native-m64-types open from e300363f: native-m64-data owns the data units (`src/**/_data.c`), their readers' PC
+  branches, the loaders of memory/files.md and `tools/data_units.py`; native-m64-types owns the game's structure
+  definitions and views and the pointer casts in game code (memory/layouts64.md, pointers64.md). `include/*.h`,
+  `memory_report.py`, `m64_audit.py`: shared between the two, small separate hunks. Neither edits `port/`,
+  `pc_link.py` or the hosts (main's).
