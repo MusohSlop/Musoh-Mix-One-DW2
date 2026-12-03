@@ -195,6 +195,25 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   the Scene01/02/10 position addresses, MakeLocusPacket, SetLightWithLocal, result_refrection keep the address in
   `__UINTPTR_TYPE__` / `__INTPTR_TYPE__` under the PC guard; 123_Scene07.h's MotionData207/Motion207 data words typed
   as pointers.
+- run 3 hand-back (main fe2941d25 merged in, 986c0a91): five releases' 32-bit objects identical to main's tree
+  (fe2941d25 built beside: us 2042, jp 2010, eu/fr/de 2055 units, 0 failed each; one object differs per release,
+  InitOpening, only by its anonymous-namespace tag), so no lockstep run was needed; m64_views: types disagreeing
+  us 99 -> 83, jp 96 -> 82, eu/fr/de 102 -> 85 (none of this run's objects among them; Gobject's one "hidden
+  pointer" is general_object_clip2's union `{int number; void *address}`, no member moves); layouts64.md and
+  pointers64.md regenerated (memory_report.py on the merged tree: pointers64 190 lines, "now (64-bit)" 47, 82 at
+  run 2's end; 541 type names moved, 189 with several views). **Handed back.**
+- **Left (next run, in this order):** the other list objects that share Sheet's list node (next/prev at 0x08/0x0c,
+  data after it: `Effect` 29 views, `SplashSheet`, `Evrob`, slot_B_listcontrol's Cont/Vu/Ev, RambuEffect in
+  029_effect.h, whose 0x10 holds u16 data, not packets); then the C types by units (Model, Matrix, Motion, Army,
+  Entry, FieldCell, Header, Actor, Display, ...; `Unit`/`Object`/`Obj` are several objects each: pick by size);
+  EventState (slot_E91's ships[] pointer array at 928); the collision object Cobj (`Gobj *link` at 0x0c); goal 2's
+  rest: 82 game sites, most of them the DMA path's packet words (`p[1] = (u32)pointer`, main's with Step 6), and the
+  long one-line legacy functions (fobjdata_address, slot_B_water_pointer, slot_F37, slot_F41, slot_F47/F48's
+  ref_prim, slot_F61), set_effects' M2C_FIELD reads, SetPobjAddr's `no = (int)g->pobj`, InitTraceData's offsetof.
+- **For main:** cache.md, mirrors.md and registers.md came out different from the branch's copies when
+  memory_report.py ran on the merged tree (main's to regenerate; this lane committed only layouts64.md and
+  pointers64.md). The DMA path's packet words in game C++ (AddChunk's `packet[1]`, 177_ModelObj's `p[1]`,
+  166_CoreShader) truncate on x86-64 when `dw2_scene_on()` is off.
 
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 

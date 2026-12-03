@@ -41,6 +41,24 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**native-m64-types third run handed back (2026-12-03, branch `native-m64-types`, main fe2941d25 merged in; brief
+lanes/native-m64-types.md).** Views that now agree in 64-bit, all five releases: CHumanObj, CEffect3D (0xd4c0 on
+x86-64; include/dw2_effect3d.h names the pointers its partial views pad over), the effect sheet (Sheet, 30 views in
+65 units: the list node's next/prev at 0x08/0x0c, packets 16-aligned, 0x280 bytes), the game object (prev, next,
+pobj: Gobj, Gobject, GObject, StageModel, Obj; 0xb0 bytes). native-m64-data's hand-off: the cloth record's C++ views
+read its 4-byte words through `DW2_REL32_IN(T, OFF)` (include/dw2_fileptr.h; a texture packet's word now from the
+packet), slot_A49/A56 step through unit_group by 0x16a0 on x86-64; m64_extern_sizes nothing new. The SDK-assisted
+units' views (18 with Sheet, the four with the battle unit/group) as PC_SDK_PATCH pairs in pc_syntax.py (PC copy
+only). 155_HorseObj.h's vtable entries needed nothing (16 bytes with the function at 8, as `__dw2_vte`). Goal 2: the
+address helpers that keep a pointer sum in an integer use `__UINTPTR_TYPE__` (game cast sites 105 -> 82; the rest is
+mostly the DMA path's packet words). Types disagreeing: us 99 -> 83, jp 96 -> 82, eu/fr/de 102 -> 85; pointers64.md
+"now (64-bit)" 82 -> 47. Tests: every commit's 32-bit US objects identical to main's (debug stripped) and at the
+hand-back all five releases' against main fe2941d25 built beside (2042/2010/2055/2055/2055 units, 0 failed, only
+InitOpening's anonymous-namespace tag differs), so no lockstep run was needed; verify5 for every edited game unit
+(failing only where the parent fails: slot_E193 in eu/fr/de). Decided (agent) calls in the brief's Log. Left: the
+other list objects sharing Sheet's node (Effect, SplashSheet, Evrob, ...), the remaining C types, the DMA path's
+packet words (main's), the long one-line legacy functions.
+
 **Main, 2026-12-03 (evening): the 64-bit game lanes' second runs merged, a final-audit tool, lane native-initwords.**
 - Merged native-m64-data (0b1a0149; the lane is done) and native-m64-types' second run (f7abc34d). Exit test of the
   merged tree, guest, against bc6c9a2b's build beside it (both `DW2_DIGESTREL=1`, side by side, loaded guest): Free
