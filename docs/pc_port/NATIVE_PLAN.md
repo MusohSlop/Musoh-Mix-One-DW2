@@ -41,6 +41,31 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Lane native-byname, 2026-12-03 (first run, on its branch; brief lanes/native-byname.md): section 1 item 1's port
+side, part one.**
+- **`native=` is gone** (`dw2_native_on`, `DW2_NATIVE`, dw2.ini's key on both hosts, the game's three calls): every
+  family is drawn natively; `dw2_scene_on()` returns 1 until the scenes' fallbacks go.
+- **Read by name now**: the drawing set-ups (`r_draw_state(pairs, n, has_prim, prim)` replaces `r_draw_env`; the double
+  buffers, set_dimx, SetGsRegster; no tag or VIF code in the image records), the opening's texture transfers (texels
+  counted from TRXREG/DPSM; AddTextureFromDIB writes no tag), the trail's PRIM (kept by itself), the shadow's PRIM,
+  the stage set-up's program (`DW2_STAGE_*`), and **runs** (`dw2_run`, port/include/dw2_native.h) where the arrows',
+  the battle particles' and ParticleVu1's programs copied GIF tags (InitArrow, set_vu1_part_obj, MakeParticleDataPS2),
+  drawn by `runs_draw` (native_stage.c) draw for draw as gif_scan drew the tags; the models' output carries the model
+  file's batch header by name. native_dev.c (a VIF lister) is deleted. packet_words.py: PASS, read rows 42 sites in 23
+  functions -> 17 in 11.
+- **Port census**: `tools/pc_port/port_words.py` (`final_audit.py port`): FAIL, 27 sites in 13 functions, all the
+  stage programs' and the scenes' kicks still read by `gif_scan` (render.c) and their inputs' tags (third, base_code,
+  second, shape4, sm_kick, vm_kick, sh_begin/sh_end, lay_segment, sc_decode): the lane's next run (its State, Next).
+- Tests (guest, US 32-bit, main 938834423 merged and built beside, both `DW2_DIGESTREL=1 DW2_SENDHASH=1`, side by side;
+  the sendhash hashes the drawing thread's commands per tick, so equal hashes mean the same draws): Free Mode 13,373
+  ticks every tick equal, 30/30 frames, 13,343 hashes all equal; soak 32,044 equal, 30/30, 32,006 hashes all equal;
+  opening 13,890 equal, 53/55 (2700/2800, the blur), hashes differ only in the blur's windows of both loops
+  (2649-2809, 13341-13498, equal command counts), as between two runs of main's program (measured: 19 such ticks);
+  JP, EU, FR, DE Free Mode (region builds of both trees, 2010/2055/2055/2055 units, 0 failed; 330 s side by side):
+  30/30 frames and every sendhash equal in each (10,335, 13,152, 13,391, 14,050 hashes), no float trap; the digest
+  every tick equal in JP, EU, DE (10,365, 13,190, 14,088 ticks); FR's moves from tick 2510 by the static data's
+  pointers only (dumps of tick 3000: 510 words, every one a `.data` pointer moved by -0x1000, as earlier lanes saw); verify5: 10 wave units and 6 legacy units match in five releases; packet_words.py PASS.
+
 **Lane native-initwords, 2026-12-03 (second run, on its branch): the census's two gaps the review found.**
 - **`packet_words.py`** now sees a GIF tag built 32 bits at a time (two stores into an object's words 2n and 2n + 1
   whose constants or constant parts make a tag, and the register list after it: set_vu1_part_obj's gifTag[0..3],

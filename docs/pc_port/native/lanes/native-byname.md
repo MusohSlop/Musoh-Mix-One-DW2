@@ -136,3 +136,14 @@ after, the tests item by item, every "Decided (agent)".
   VIF codes' constants, register lists), with a table of exceptions by file, function and shape (numbers of the same
   shape: volumes, a vertex's ADC bit, register fields, addresses; the model file's format); a stale row fails it, as
   in packet_words.py. Its VERDICT counts what is left: FAIL until gif_scan's callers are converted.
+- 2026-12-03 (first run, final tests at 077f8c922, main 938834423 built beside, both `DW2_DIGESTREL=1 DW2_SENDHASH=1`):
+  US Free Mode 13,373 ticks every tick equal, 30/30 frames, 13,343 hashes all equal; soak 32,044 equal, 30/30,
+  32,006 hashes all equal; opening 13,890 equal, 53/55 (2700/2800, the blur), 35 hashes differ, all in the blur's
+  windows (2649-2809, 13341-13498) with equal command counts (main against itself: 19 such ticks). JP, EU, FR, DE
+  Free Mode (region_run.sh, 330 s): 30/30 frames and every hash equal in each (10,335, 13,152, 13,391, 14,050), no
+  float trap; digest every tick equal in JP, EU, DE; FR's from tick 2510 by a static data move only (dumps of tick
+  3000: 510 words, all `.data` pointers, all by -0x1000). verify5: 10 wave units (close_stage_base_data,
+  draw_one_cell, AddTextureFromDIB, WriteFrameBuffer, init_env_packet, draw_briefing_object, InitLocusData,
+  draw_model_vu1, InitArrow, set_vu1_part_obj) and 6 legacy units (slot_A183, A92, A123, C02, E288,
+  particle_data_typedself: 9 functions) match in five releases. packet_words.py PASS (read rows 42 sites in 23
+  functions -> 17 in 11); port_words.py FAIL (43 sites in 24 functions at main -> 27 in 13; 0 faults in its table).
