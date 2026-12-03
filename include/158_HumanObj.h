@@ -12,6 +12,22 @@ struct SMotionInfo2 {                   /* 0x10 bytes */
     SMotionInfo2() { data = 0; current = 0; last = 0; first = 0; }
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CHumanObj : public CLightModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    SMotionInfo2 motion2;               /* 0x140 */
+    CModelObj rightWeapon;              /* 0x150 */
+    CModelObj leftWeapon;               /* 0x290 */
+    int field3d0;                       /* 0x3d0 */
+    CClothObj *cloth[4];                /* 0x3d4 */
+    int clothNum;                       /* 0x3e4 */
+    int pad3e8[2];                      /* sizeof 0x3f0 (new CHumanObj) */
+
+    virtual ~CHumanObj();
+    CHumanObj(CModelData *body, CModelData *weapon, int material);
+    void AttachCloth(CClothObj *cloth);
+};
+#else
 class CHumanObj : public CLightModelObj {
 public:
     SMotionInfo2 motion2;               /* 0x140 */
@@ -26,6 +42,7 @@ public:
     CHumanObj(CModelData *body, CModelData *weapon, int material);
     void AttachCloth(CClothObj *cloth);
 };
+#endif
 
 /* The constructor is inline in HumanObj.h (Scene00 SetupObjects inlines it); the out-of-line
    backup copy (0x2ed390) is built by defining DW2_HUMANOBJ_CTOR_LINKAGE empty. */

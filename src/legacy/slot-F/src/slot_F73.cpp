@@ -1,4 +1,8 @@
 struct Display{int width,height,x,y;float ratioX,ratioY;short flags;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Sprite{char pad[224];float x,y;};struct Array{Sprite*items[4096];int count;void*pad[2];int Count(){return count;}};struct Sprites{Array front,back;};
+#else
 struct Sprite{char pad[224];float x,y;};struct Array{Sprite*items[4096];int count,pad[2];int Count(){return count;}};struct Sprites{Array front,back;};
+#endif
 extern "C" {extern Display*g_pDisplayInfo;extern void*_13CSceneManager$m_pCamera;extern Sprites*_13CSceneManager$m_pSpriteManager;extern int previousHeight;void RecalcMatrix__7CCamera(void*),SetScale__7CSpriteff(Sprite*,float,float),SetPosition__7CSpriteff(Sprite*,float,float),Trace__FPCce(const char*,...);
 void SetDisplayInfo__13CSceneManageriiiiffs(void*self,int width,int height,int x,int y,float ratioX,float ratioY,short flags){g_pDisplayInfo->width=width;g_pDisplayInfo->height=height;g_pDisplayInfo->x=x;g_pDisplayInfo->y=y;g_pDisplayInfo->ratioX=ratioX;g_pDisplayInfo->ratioY=ratioY;g_pDisplayInfo->flags=flags;if(_13CSceneManager$m_pCamera){RecalcMatrix__7CCamera(_13CSceneManager$m_pCamera);float ratio=1.0f;if(previousHeight!=height){ratio=2.0f;previousHeight=height;if(height==224)ratio=0.5f;}Trace__FPCce("fRatioY = %f\n",ratio);for(int i=0;i<_13CSceneManager$m_pSpriteManager->back.Count();i++){Sprite*s=_13CSceneManager$m_pSpriteManager->back.items[i];SetScale__7CSpriteff(s,1.0f,ratio);SetPosition__7CSpriteff(s,s->x-g_pDisplayInfo->x,(s->y-g_pDisplayInfo->y)*ratio);}for(int i=0;i<_13CSceneManager$m_pSpriteManager->front.Count()-1;i++){Sprite*s=_13CSceneManager$m_pSpriteManager->front.items[i];SetScale__7CSpriteff(s,1.0f,ratio);SetPosition__7CSpriteff(s,s->x-g_pDisplayInfo->x,(s->y-g_pDisplayInfo->y)*ratio);}}}}

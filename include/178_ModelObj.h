@@ -47,9 +47,13 @@ public:
     void *field0c;
     void *field10;
     void *field14;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int field18, field1c, field20;      /* PC: counts (CModelData::Create), not pointers */
+#else
     void *field18;
     void *field1c;
     void *field20;
+#endif
     char pad24[0xc];
     int GetNodeNum() { return header->node_count; }
     CModelData()
@@ -132,6 +136,48 @@ struct SBaseMatrix {                    /* 0x50 bytes per node */
     CVector vector;
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseModelObj : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    struct SMotionInfo {
+        CMotionData *data;
+        int first, last, current;
+        SMotionInfo();
+    };
+    CMatrix currentWorld[2];            /* 0x060 */
+    CBaseModelObj *parent;              /* 0x0e0 */
+    int parentIndex;                    /* 0x0e4 */
+    SMotionInfo motion;                 /* 0x0e8 */
+    SMotionInfo previousMotion;         /* 0x0f8 */
+    SMatrixSet *matrices[2];            /* 0x108 */
+    SBaseMatrix *base;                  /* 0x110 */
+    CModelData *model;                  /* 0x114 */
+    int current;                        /* 0x118 */
+    int activeFlag;                     /* 0x11c */
+    int dw2_fog;                        /* 0x120: PC, named so the derived part starts where every view has it */
+
+    virtual ~CBaseModelObj();
+    void SetMotion(CMotionData *motionData);
+    void SetActive(bool b) { activeFlag = b; }
+    CModelData *GetModelData() { return model; }
+    CBaseModelObj(CModelData *data, CMotionData *motionData, int material) : CBaseObj(material)
+    {
+        model = data;
+        root.RotateX(g_fPI);
+        current = 0;
+        activeFlag = 1;
+        parent = 0;
+        for (int i = 0; i < 2; i++) {
+            matrices[i] = new SMatrixSet[GetModelData()->GetNodeNum()];
+            if (!matrices[i])
+                exit(0);
+        }
+        base = new SBaseMatrix[model->GetNodeNum()];
+        if (motionData)
+            SetMotion(motionData);
+    }
+};
+#else
 class CBaseModelObj : public CBaseObj {
 public:
     struct SMotionInfo {
@@ -171,7 +217,32 @@ public:
             SetMotion(motionData);
     }
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CLightModelObj : public CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    class CEnvelopePrim {               /* 0x18 bytes */
+    public:
+        void *dw2_p0[2]; char pad8[8]; void *dw2_p10[2];   /* PC: the prim, vertex and packet pointers */
+        ~CEnvelopePrim();
+    };
+    char pad124[12];                    /* PC: 0x120 is the base's fog word (CModelData::Create's view) */
+    CEnvelopePrim *envPrimTable;        /* 0x130 */
+    void *envelope;                     /* 0x134 */
+    char pad138[8];
+
+    virtual ~CLightModelObj();
+    bool InitEnvelope();
+    CLightModelObj(CModelData *data, CMotionData *motionData, int material)
+        : CBaseModelObj(data, motionData, material)
+    {
+        envPrimTable = 0;
+        envelope = 0;
+        InitEnvelope();
+    }
+};
+#else
 class CLightModelObj : public CBaseModelObj {
 public:
     class CEnvelopePrim {               /* 0x18 bytes */
@@ -194,11 +265,20 @@ public:
         InitEnvelope();
     }
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CModelObj : public CLightModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    virtual ~CModelObj();
+    CModelObj(CModelData *data, CMotionData *motionData) : CLightModelObj(data, motionData, -1) {}
+};
+#else
 class CModelObj : public CLightModelObj {
 public:
     virtual ~CModelObj();
     CModelObj(CModelData *data, CMotionData *motionData) : CLightModelObj(data, motionData, -1) {}
 };
+#endif
 
 #endif

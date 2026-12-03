@@ -1,7 +1,11 @@
 #pragma interface
 namespace CU {
 template<class T,int N>struct CPtrArray{
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ T*items[N];int count;void*pad[2];
+#else
  T*items[N];int count,pad[2];
+#endif
  int Count(){return count;}
  void Clear(){for(int i=0;i<count;i++)items[i]=0;count=0;}
 };

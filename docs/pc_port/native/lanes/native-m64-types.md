@@ -92,6 +92,13 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   (header pointer; the two GIF environments 16-aligned with their transfer/palette pointers typed: env 0x20 and
   0xa0, size 0x120), CEffect2D, CEulerGlobalInteraction, CBaseObj (every view 16-aligned), CScene00-10 (the vtable
   slot an `int unknown` in eight views). 110 types disagree (US).
+- 2026-12-03, run 2 commit 2: CTextureManager (10 views, 39 units; the `int pad[2]` after a pointer array's count
+  typed as the begin/end pointers in 13 more units), CModelData (the counts at 0x18-0x20 are ints, as Create has
+  them), CBaseModelObj, CLightModelObj (+CEnvelopePrim), CModelObj, CHorseObj (155_HorseObj.h) agree. The model
+  family's 64-bit offsets: CBaseObj 0x70; parent 0xf0, motion 0x100, previousMotion 0x118, matrices 0x130, base
+  0x140, model 0x148, current 0x150, activeFlag 0x154, fog 0x158; CLightModelObj's part from 0x160 (32-bit 0x124,
+  16-aligned): envPrimTable 0x170, envelope 0x178; CModelObj/CHumanObj/CHorseObj parts from 0x190 (32-bit 0x140).
+  100 types disagree (US).
 - **For lane native-m64-data (CClothData's loader):** CClothData in 64-bit (every view agrees): 0x00-0x2c as in the
   file (ints and floats, unchanged), then the pointers 8 bytes each from 0x30: m_flags 0x30, m_quads 0x38,
   m_basePos 0x40, m_baseNormal 0x48, m_weights 0x50, m_tex 0x58, m_collision 0x60; size 0x68. SClothTex: addr 0x00

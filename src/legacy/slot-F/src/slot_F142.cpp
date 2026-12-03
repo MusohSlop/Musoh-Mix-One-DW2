@@ -6,7 +6,11 @@ typedef unsigned U;typedef unsigned long long U64;
 extern "C" {void*memset(void*,int,unsigned),*malloc(unsigned);void MEMFREE(void*),exit(int),FlushCache(int);int sceGsSyncPath(int,int);extern int _2FU$SECTOR_SIZE;int OpenB__Q22FU5CFilePCc(void*,const char*),GetSectorSize__Q22FU5CFile(void*);void ReadB__Q22FU5CFilePvUiUi(void*,void*,unsigned,unsigned);int Init__15CTextureManagerii(void*,int,int),AddTextureFromFTX__15CTextureManagerPUI80(void*,void*);void FixTexture__15CTextureManageri(void*,int);}
 struct File{char data[40];};extern File g_fileLoading;
 struct Texture{char head[16];U64 regs[8];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Array{Texture*items[4096];int count;void*pad[2];Array(){memset(items,0,16384);count=0;}};
+#else
 struct Array{Texture*items[4096];int count,pad[2];Array(){memset(items,0,16384);count=0;}};
+#endif
 class CTextureManager{public:Array textures,files;short current,frame,context,bank,buffer[2],depth[2];virtual~CTextureManager();CTextureManager(){buffer[0]=buffer[1]=0;}};
 struct Vertex{int u,v,pad[2],color[4],x,y,z,w;};struct Sprite{U64 tag,regs;Vertex v[4];};extern Sprite g_sprite;extern U g_displayList[];
 static inline void InitColor(Sprite*s){unsigned char c[4];memset(c,0,4);c[3]=127;for(int i=0;i<4;i++){s->v[0].color[i]=c[i];s->v[1].color[i]=c[i];s->v[2].color[i]=c[i];s->v[3].color[i]=c[i];}}

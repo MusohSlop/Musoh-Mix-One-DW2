@@ -2,7 +2,11 @@ extern "C" {extern char _vt$12CFixModelObj[],_vt$8CBaseObj[],_vt$15CTextureManag
 struct Fix{float matrix[16];void*model;int active,extra;void*vtable;};
 struct Vector{float x,y,z,w;void Set(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}};
 struct Base{float matrix[16];Vector position;float scale;short texture;unsigned char active,visible,flags;char pad[3];void*vtable;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Array{void*items[4096];int count;void*pad[2];void Clear(){memset(items,0,16384);count=0;}};
+#else
 struct Array{void*items[4096];int count,pad[2];void Clear(){memset(items,0,16384);count=0;}};
+#endif
 struct Manager{Array textures,files;short current,frame,context,bank,buffer[2],depth[2];void*vtable;};
 extern "C" {
 Fix*__12CFixModelObjP10CModelData(Fix*s,void*model){s->vtable=_vt$12CFixModelObj;Unit__7CMatrix(s);s->model=model;s->active=1;s->extra=0;if(model)SetDefaultMatrix__12CFixModelObj(s);else RotateX__7CMatrixf(s,g_fPI);return s;}

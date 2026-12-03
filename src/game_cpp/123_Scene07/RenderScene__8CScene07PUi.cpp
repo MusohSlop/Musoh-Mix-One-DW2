@@ -12,7 +12,11 @@ struct Obj207r {
     virtual U *Render(U *, void *);
     virtual U *RenderAlpha(U *, void *);
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Array207r { Obj207r *data[4096]; int count; void *pad[2]; };
+#else
 struct Array207r { Obj207r *data[4096]; int count; int pad[2]; };
+#endif
 struct Light207r { char pad[160]; int type; };
 struct Scene207r { int unknown; void *actors[7]; void *soldiers[16]; int ticks[4]; int cut; };
 extern void *_13CSceneManager$m_pSpriteManager, *_13CSceneManager$m_pTexManager;

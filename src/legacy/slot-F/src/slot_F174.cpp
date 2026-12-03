@@ -1,5 +1,9 @@
 extern "C" {void*memset(void*,int,unsigned);float sqrtf(float);}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Array{void*items[4096];int count;void*pad[2];Array(){memset(items,0,16384);count=0;}};
+#else
 struct Array{void*items[4096];int count,pad[2];Array(){memset(items,0,16384);count=0;}};
+#endif
 extern Array _10CBaseScene$m_leaderArray,_10CBaseScene$m_horseArray,_10CBaseScene$m_soldierArray,_10CBaseScene$m_clothDataArray,_10CBaseScene$m_clothArray,_10CBaseScene$m_stageArray;
 extern float ALPHA_RSQRT3;
 inline void*operator new(unsigned,void*p){return p;}
