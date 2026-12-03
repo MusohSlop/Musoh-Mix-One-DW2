@@ -2,6 +2,10 @@
 #define DW2_046_SITUMES_H
 /* situmes.c: battle situation messages and event triggers. */
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"                /* DW2_MAIN_UNIT: maindata's word at 0x3e30 */
+#define SITU_PLAYER DW2_MAIN_UNIT(SituUnit, maindata.dw2_player_off)    /* the PS2 text's maindata.player */
+#endif
 /* Region differences (US = SLUS_200.79). The US frees KPuts handles at 128 instead of 256, has one
    stage more before the event stage, keeps 3 saved messages, moved the officer name and message
    text out of situation_data (which init_situation restores from a stage save), and reorders a
@@ -232,7 +236,11 @@ typedef struct SituArmy {
 extern struct {
     SituArmy army[2][12];
     unsigned char pad3d80[0xb0];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int dw2_player_off;             /* 0x3e30: the player's unit, its offset from unit_group (DW2_MAIN_UNIT) */
+#else
     SituUnit *player;               /* 0x3e30 */
+#endif
     unsigned char result;           /* 0x3e34: 1 = scenario cleared */
     unsigned char escape;           /* 0x3e35 */
     unsigned char retreat;          /* 0x3e36 */

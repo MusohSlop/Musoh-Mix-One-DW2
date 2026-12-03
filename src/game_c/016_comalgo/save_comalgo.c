@@ -28,7 +28,12 @@ typedef struct Unit {u8 pad0[12];short h12;u8 pad14[2];short h16,h18;u8 pad20[2]
 #else
 typedef struct Unit {u8 pad0[12];short h12;u8 pad14[2];short h16,h18;u8 pad20[2],state;u8 pad23[0x250-23];Soldier soldier[8];u8 tail[16];} Unit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct Main {u8 pad0[0x3e00];int bgm_num;u8 pad1[0x3e30-0x3e04];int dw2_player_off;u8 pad2[4];u8 player;u8 pad3[0x3e90-0x3e39];u8 player_no,stage,pad4[2];int mode;u8 pad5[8];} __attribute__((aligned(8))) Main;   /* dw2_player_off: DW2_MAIN_UNIT */
+#else
 typedef struct Main {u8 pad0[0x3e00];int bgm_num;u8 pad1[0x3e30-0x3e04];Unit *unit;u8 pad2[4];u8 player;u8 pad3[0x3e90-0x3e39];u8 player_no,stage,pad4[2];int mode;u8 pad5[8];} __attribute__((aligned(8))) Main;
+#endif
 typedef struct SaveBlock {DefTable defs;GroupTable groups;Algo algo;Main main;PlayerStat player;Situation situation;unsigned long long event;u8 list[128];Wall wall;u8 saved;u8 tail[0x12c10-0x12c02];} SaveBlock;
 typedef struct GameFlowStatus2 {SaveBlock musou,free;} GameFlowStatus2;
 typedef struct GameStatus {u8 pad[0x17b0];PlayerStat player[2];} __attribute__((aligned(8))) GameStatus;
@@ -51,7 +56,11 @@ void save_comalgo(void)
     int j;
 
     maindata.bgm_num = gPlayerData.bgm_num;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    u = DW2_MAIN_UNIT(Unit, maindata.dw2_player_off);
+#else
     u = maindata.unit;
+#endif
     u->h18 = u->h12 = u->h16;
     if (u->state == 4) group_def_data.d[0][maindata.player].saved = 4;
     else group_def_data.d[0][maindata.player].saved = 1;

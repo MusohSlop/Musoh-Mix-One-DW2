@@ -6,12 +6,21 @@ typedef struct {char pad[12];short life,old_life,max_life,muso;char pad2[556];Ti
 #endif
 typedef struct {char pad[408];unsigned short flags;} PlayerState;
 typedef struct {char pad[18];short arrows;char pad2[16];PlayerState *state;} PlayerData;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct {char pad[15920];int dw2_player_off;} MainData;   /* the player's unit: DW2_MAIN_UNIT */
+#else
 typedef struct {char pad[15920];Unit *player;} MainData;
+#endif
 extern MainData maindata;
 extern PlayerData gPlayerData;
 extern int GdPlMaxLenNow,GdPlLifeLenNow,GdPlLifeLenTimer,GdPlMusoLenNow,GdPlMusoTimer,GdPlYumiCount,GdPlMusoRGB[4],GdPlTimeLen[3];
 void GDISP_MovePlayer(void) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ Unit *unit=DW2_MAIN_UNIT(Unit,maindata.dw2_player_off);
+#else
  Unit *unit=maindata.player;
+#endif
  PlayerData *player=&gPlayerData;
  int maximum=unit->max_life>1?unit->max_life:1,life=unit->life,i,flag=0;
  PlayerState *state;

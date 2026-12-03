@@ -52,7 +52,11 @@ void army_data_calc(void)
     }
    }
    {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    const PlayerCell *player = DW2_MAIN_UNIT(const PlayerCell, maindata.dw2_player_off);
+#else
     const PlayerCell *player = (const PlayerCell *)maindata.w3e30;
+#endif
     maindata.army[0][11].state[t] = pack_map_cell(player->cell_x, player->cell_z);
    }
   }

@@ -32,7 +32,12 @@ typedef struct Army {
     int hp;
     u8 end[12];
 } Army;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct Main {Army army[2][ARMIES_PER_SIDE];u8 pad[176];int dw2_player_off;u8 pad1[4],playerIndex,pad2[7];int unitCounts[2];u8 pad3[73],scenario,pad4[15];}Main;   /* dw2_player_off: DW2_MAIN_UNIT */
+#else
 typedef struct Main {Army army[2][ARMIES_PER_SIDE];u8 pad[176];Unit*player;u8 pad1[4],playerIndex,pad2[7];int unitCounts[2];u8 pad3[73],scenario,pad4[15];}Main;
+#endif
 typedef struct Algo {u8 p0[2],f2,f3;int f4;u8 p8[4],f12,f13,f14,p15,states[44];void*scenario;int bgm;u8 rest[12];}Algo;
 typedef struct UnitData {u8 p[6],level;}UnitData;
 extern Unit*unit_group;extern Algo algo_buff;extern Main maindata;extern u8 scenario_data[8][272];extern Def group_def_data[2][GROUPS_PER_SIDE];extern Group group_info[2][GROUPS_PER_SIDE];extern UnitData unit_data_table[256];extern u8 field_wall_data[33][33];
@@ -63,7 +68,11 @@ void init_comalgo(void){
 #endif
  COMALGO_INIT_MAP_INFO();
  {Unit*u=unit_group;int k;for(k=PLAYER_DEPLOYMENT_SLOT;k>=0;k--,u++){u->index=NO_GROUP_INDEX;u->inactive=1;}}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ init_maindata_for_algo();maindata.dw2_player_off=DW2_MAIN_UNIT_OFF(&unit_group[PLAYER_DEPLOYMENT_SLOT]);init_player_for_algo(playerPoint);
+#else
  init_maindata_for_algo();maindata.player=&unit_group[PLAYER_DEPLOYMENT_SLOT];init_player_for_algo(playerPoint);
+#endif
  g=&group_info[0][0];d=&group_def_data[0][0];
  for(side=0;side<2;side++){
   army=0;

@@ -81,10 +81,18 @@ typedef struct Group {
     unsigned char *definition;
 } Group;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct Main {
+    unsigned char p[0x3e30];
+    int dw2_player_off;             /* the player's Unit (DW2_MAIN_UNIT) */
+} Main;
+#else
 typedef struct Main {
     unsigned char p[0x3e30];
     Unit *player;
 } Main;
+#endif
 
 extern Group *unit_group;
 extern unsigned short available_flag[2][8];
@@ -184,10 +192,17 @@ int check_can_action(Unit *u)
         u->timer = 0;
     } else if ((unsigned short)(u->motion - 103) < 6) {
         if (fptosi(u->frame) < 9) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (u->power)
+                u->recovery = (DW2_MAIN_UNIT(Unit, maindata.dw2_player_off)->power * 80 / u->power + rand() % 50) / 10;
+            else
+                u->recovery = (DW2_MAIN_UNIT(Unit, maindata.dw2_player_off)->power * 80 + rand() % 50) / 10;
+#else
             if (u->power)
                 u->recovery = (maindata.player->power * 80 / u->power + rand() % 50) / 10;
             else
                 u->recovery = (maindata.player->power * 80 + rand() % 50) / 10;
+#endif
         }
         if (u->recovery && fptosi(u->frame) % u->recovery < 8)
             u->control |= 0x401;

@@ -8,10 +8,18 @@ typedef struct {
     signed char x, z;
 } BlockCoord;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+extern struct {
+    unsigned char prefix[0x3e30];
+    int dw2_player_off;             /* the player's Unit (DW2_MAIN_UNIT) */
+} maindata;
+#else
 extern struct {
     unsigned char prefix[0x3e30];
     Unit *player;
 } maindata;
+#endif
 
 int can_put_block(Group *group, int mode, int group_flags)
 {
@@ -29,7 +37,11 @@ int can_put_block(Group *group, int mode, int group_flags)
             base.x = current.x / 5 * 5;
             base.z = current.z / 5 * 5;
             index = current.x % 5 * 5 + current.z % 5;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            player = DW2_MAIN_UNIT(Unit, maindata.dw2_player_off);
+#else
             player = maindata.player;
+#endif
             for (i = 0; i < 25; i++) {
                 index = (index + 1) % 25;
                 point.x = base.x + index / 5;
@@ -56,7 +68,11 @@ int can_put_block(Group *group, int mode, int group_flags)
             base.x = current.x / 5 * 5;
             base.z = current.z / 5 * 5;
             index = current.x % 5 * 5 + current.z % 5;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            player = DW2_MAIN_UNIT(Unit, maindata.dw2_player_off);
+#else
             player = maindata.player;
+#endif
             for (i = 0; i < 25; i++) {
                 index = (index + 1) % 25;
                 point.x = base.x + index / 5;

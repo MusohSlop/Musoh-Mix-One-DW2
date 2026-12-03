@@ -11,8 +11,18 @@ struct Battle478 {struct Soldier478 units[9];unsigned char pad[12]; void *dw2_p1
 #else
 struct Battle478 {struct Soldier478 units[9];unsigned char pad[16];};
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+struct Main478 {unsigned char pad[0x3e30];int dw2_player_off;};   /* the player's unit: DW2_MAIN_UNIT */
+extern struct Battle478*unit_group;extern struct Main478 maindata;
+extern int abs(int);
+#define D479_PLAYER DW2_MAIN_UNIT(struct Soldier478,maindata.dw2_player_off)
+static __inline__ int Near478(struct Soldier478*p){int result=0;if(p->visible){if(p->active)result=1;else{int dx=abs(D479_PLAYER->x-p->x);int dz=abs(D479_PLAYER->z-p->z);if(dx<=5&&dz<=5)result=1;}}return result;}
+int check_player_around(struct Unit469*p){int result=0;if(p->definition->character){if(p->mode<145){struct Soldier478*s=unit_group[p->mode].units;int i;for(i=0;i<9;i++,s++){if(Near478(s)){result=1;break;}}}else{unsigned char cell[2];cell[0]=(int)p->pos[0]/1000;cell[1]=(int)p->pos[1]/1000;{int dx=abs(D479_PLAYER->x-cell[0]);int dz=abs(D479_PLAYER->z-cell[1]);if(dx<=5&&dz<=5)result=1;}}}return result;}
+#else
 struct Main478 {unsigned char pad[0x3e30];struct Soldier478*player;};
 extern struct Battle478*unit_group;extern struct Main478 maindata;
 extern int abs(int);
 static __inline__ int Near478(struct Soldier478*p){int result=0;if(p->visible){if(p->active)result=1;else{int dx=abs(maindata.player->x-p->x);int dz=abs(maindata.player->z-p->z);if(dx<=5&&dz<=5)result=1;}}return result;}
 int check_player_around(struct Unit469*p){int result=0;if(p->definition->character){if(p->mode<145){struct Soldier478*s=unit_group[p->mode].units;int i;for(i=0;i<9;i++,s++){if(Near478(s)){result=1;break;}}}else{unsigned char cell[2];cell[0]=(int)p->pos[0]/1000;cell[1]=(int)p->pos[1]/1000;{int dx=abs(maindata.player->x-cell[0]);int dz=abs(maindata.player->z-cell[1]);if(dx<=5&&dz<=5)result=1;}}}return result;}
+#endif

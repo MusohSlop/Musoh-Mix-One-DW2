@@ -72,6 +72,10 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
     (slot_D298, with native-m64-types' C++ object definitions), maindata 0x3e30 (shared with native-m64-types:
     proposal in files.md). MotionData207 is native-m64-types' (an in-memory C++ view, not a file).
   - Next for whoever continues: init_vertex_anim's family first (readers listed in files.md), then the water.
+- 2026-12-03: second run opened by main from 09ee46519. Goal: the vertex animations (link_van_with_gob's 0x0c word,
+  the vertex list's per-part offsets), the water (slot_A419), CClothData::Create (slot_D298, loader side), maindata
+  0x3e30 (decided by main: the offset from unit_group behind one accessor; maindata is this lane's this run), Group /
+  group_info's pointer fields (the suspend block's layout kept); then files.md, data64.md, pointers64.md regenerated.
 
 ## Log
 
@@ -101,3 +105,17 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
   (12936 ticks, 0 differing), 55/55 frames; the other four releases' Free Mode against main 9c82a1b9 built here
   (lockstep, side by side): JP, EU, FR, DE digest PASS (13016, 10077, 10695, 12131 ticks compared, 0 differing),
   30/30 frames each, no crash.
+- Second run, 2026-12-03 (from main 09ee46519):
+  - maindata 0x3e30 (main's decision): on the PC the word keeps the player's unit as its byte offset from
+    unit_group, in both PC builds; `DW2_MAIN_UNIT(T, word)` reads it, `DW2_MAIN_UNIT_OFF(p)` makes it
+    (include/dw2_fileptr.h). Every view that named it as a pointer (found from the -m32 debug information of every
+    unit of the five releases' links, tools/pc_port/m64_vars.py) names it `int dw2_player_off` on the PC, so a use
+    left as a pointer does not compile: 29 units and the views in 042_maindata.h, 046_situmes.h, 071_gagedisp.h.
+    Writers: init_comalgo, load_comalgo, set_army_data; no reader tests it for null.
+  - Decided (agent): unit_group is reached under a name of its own (`dw2_unit_group`, an asm label for
+    `unit_group`, as pc_link's own stubs name symbols): the units declare it with types of their own or not at
+    all. The tick digest hashes maindata up to 0x3e00 only, so the word's new value does not reach it.
+  - Decided (agent): the Free Mode A/B for a change that moves the image's data compares with DW2_DIGESTREL=1. The
+    default canonical words count a data pointer from __executable_start, so code that grows (488 bytes here) moves
+    every pointer into the data (group_info's Def pointers) and the default digest differs from the battle's start
+    on, tick for tick (seen: ticks 5039-12301), with the same frames.

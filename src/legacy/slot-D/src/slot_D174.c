@@ -1,7 +1,12 @@
 struct Def173{unsigned char pad[19],kind;};
 struct Unit173{unsigned char pad0[30],from[2],pad1[16],team,moveMask,pad2[4],flags,pad3[21];struct Def173*definition;};
 struct Player173{unsigned char pad[8];signed char x,y;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+struct Main173{unsigned char pad[0x3e30];int dw2_player_off;};   /* the player's unit: DW2_MAIN_UNIT */
+#else
 struct Main173{unsigned char pad[0x3e30];struct Player173*player;};
+#endif
 struct Cell173{unsigned char pad0[8];signed char count[2];unsigned char tail[6];};
 extern struct Main173 maindata;
 extern struct Cell173 map_info[256];
@@ -20,7 +25,11 @@ int check_around_field(struct Unit173*p,int group){
   point[0]=p->from[0]+dir_to_block[i][0];
   if(p->from[1]+dir_to_block[i][1]<0)continue;
   point[1]=p->from[1]+dir_to_block[i][1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(DW2_MAIN_UNIT(struct Player173,maindata.dw2_player_off)->x!=point[0]||DW2_MAIN_UNIT(struct Player173,maindata.dw2_player_off)->y!=point[1])
+#else
   if(maindata.player->x!=point[0]||maindata.player->y!=point[1])
+#endif
    if(!map_info[point[0]*16+point[1]].count[group])continue;
   {int mask=p->moveMask;if(p->definition->kind==3)mask=4;
    if(!check_wall_and_breakable(p->from,point,mask,p->flags,mode)){result=1;break;}

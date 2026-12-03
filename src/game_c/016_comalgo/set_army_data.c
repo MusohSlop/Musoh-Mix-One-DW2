@@ -28,7 +28,12 @@ typedef struct Unit {u8 pad[112]; void *dw2_p70; void *dw2_p74; void *dw2_p78; v
 #else
 typedef struct Unit {u8 pad[5344];} Unit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct Main {Army armies[2][12];u8 pad[0x3e30-24*656];int dw2_player_off;u8 pad1[4];u8 player,pad2[7];int counts[2];u8 pad3[0x3e91-0x3e48];u8 stage,pad4[2];int mode;u8 pad5[4];unsigned short resume;u8 pad6[2];} __attribute__((aligned(8))) Main;   /* dw2_player_off: DW2_MAIN_UNIT */
+#else
 typedef struct Main {Army armies[2][12];u8 pad[0x3e30-24*656];Unit *unit;u8 pad1[4];u8 player,pad2[7];int counts[2];u8 pad3[0x3e91-0x3e48];u8 stage,pad4[2];int mode;u8 pad5[4];unsigned short resume;u8 pad6[2];} __attribute__((aligned(8))) Main;
+#endif
 typedef struct Algo {u8 pad[60];void *scenario;u8 rest[16];} __attribute__((aligned(8))) Algo;
 typedef struct DefTable {Def d[2][255];} __attribute__((aligned(8))) DefTable;
 typedef struct GroupTable {Group g[2][255];} __attribute__((aligned(8))) GroupTable;
@@ -50,7 +55,11 @@ void set_army_data(void) {
   if(maindata.mode==7)save=&gstatus2.free;else save=&gstatus2.musou;
   maindata=save->main;
   maindata.resume=1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  maindata.dw2_player_off=DW2_MAIN_UNIT_OFF(&unit_group[144]);
+#else
   maindata.unit=&unit_group[144];
+#endif
   algo_buff=save->algo;
   algo_buff.scenario=scenario_data[maindata.stage];
   group_def_data=save->defs;

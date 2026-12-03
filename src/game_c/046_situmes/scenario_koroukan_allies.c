@@ -54,7 +54,11 @@ void scenario_koroukan_allies(void)
         if (maindata.map != 3 || check_dead_for_leader(&group_info[1][3])) {
             algo_buff.flag[8] = 1;
         } else {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            const KoroukanPlayer *pl = (const KoroukanPlayer *)SITU_PLAYER;
+#else
             const KoroukanPlayer *pl = (const KoroukanPlayer *)maindata.player;
+#endif
             if (pl->cell.packed != 0x20a) {
                 if (pl->cell.packed == 0x30a
                     && !(*pl->status & 0x08000000)) {
@@ -67,7 +71,11 @@ void scenario_koroukan_allies(void)
         }
     }
     if (!algo_buff.flag[9]) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        player = (const KoroukanPlayer *)SITU_PLAYER;
+#else
         player = (const KoroukanPlayer *)maindata.player;
+#endif
         if ((unsigned int)(player->block[0] - 13) < 9 && (signed char)player->block[1] == 17) {
             algo_buff.flag[9] = 1;
             situ_push_message(272, 0, 0, 0, 0);
@@ -87,7 +95,11 @@ void scenario_koroukan_allies(void)
         if (algo_buff.flag[17] || !found) {
             algo_buff.flag[10] = 1;
             situ_push_message(254, 1, 200, 0, 0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        } else if (SITU_PLAYER->kills >= 100) {
+#else
         } else if (maindata.player->kills >= 100) {
+#endif
             algo_buff.flag[10] = 1;
             situ_push_message(66, maindata.map, 0, 0, 0);
             situ_push_message(67, 0, 0, 0, 0);
@@ -100,7 +112,11 @@ void scenario_koroukan_allies(void)
         if (check_dead_for_leader(leader)) {
             algo_buff.flag[11] = 1;
         } else {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            player = (const KoroukanPlayer *)SITU_PLAYER;
+#else
             player = (const KoroukanPlayer *)maindata.player;
+#endif
             if ((unsigned int)(player->cell.axes.x - 5) < 3 && player->cell.axes.y == 7) {
                 int army = leader->army;
                 algo_buff.flag[11] = 1;

@@ -1,7 +1,13 @@
 struct Def179{unsigned char pad0[16],type,pad1[2],kind;};
 struct Unit179{unsigned char pad0[30],from[2],pad1[2],dest[2],pad2[12],team,moveMask,pad3[4],flags,pad4[21];struct Def179*definition;};
 struct Player179{unsigned char pad[8];signed char point[2];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+struct Main179{unsigned char pad[0x3e30];int dw2_player_off;};   /* the player's unit: DW2_MAIN_UNIT */
+#define D181_PLAYER DW2_MAIN_UNIT(struct Player179,maindata.dw2_player_off)
+#else
 struct Main179{unsigned char pad[0x3e30];struct Player179*player;};
+#endif
 struct Cell179{unsigned char pad0[8];signed char count[2];unsigned char tail[6];};
 extern struct Main179 maindata;
 extern struct Cell179 map_info[256];
@@ -13,10 +19,17 @@ int check_can_move_base_supgene(struct Unit179*p,int group){
  if((unsigned)(p->definition->type-1)<2){
   mask=p->moveMask;if(p->definition->kind==3)mask=4;
   if(p->team==1){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   int dx=abs(p->dest[0]-D181_PLAYER->point[0]);
+   if(dx<2){int dy=abs(p->dest[1]-D181_PLAYER->point[1]);
+    if(dy<2&&!check_wall_and_breakable(p->from,D181_PLAYER->point,mask,p->flags,p->flags)){result=0;goto done;}
+   }
+#else
    int dx=abs(p->dest[0]-maindata.player->point[0]);
    if(dx<2){int dy=abs(p->dest[1]-maindata.player->point[1]);
     if(dy<2&&!check_wall_and_breakable(p->from,maindata.player->point,mask,p->flags,p->flags)){result=0;goto done;}
    }
+#endif
   }
   for(i=0;i<9;i++){
    if(p->dest[0]+dir_to_block[i][0]<0)continue;

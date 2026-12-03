@@ -122,7 +122,11 @@ void scenario_gojougen_shoku(void)
     if (!algo_buff.flag[13]) {
         if (!check_dead_for_leader(&group_info[1][6])) {
             if (map_info[124].groups[0]
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                || (SITU_PLAYER->cell_x == 7 && SITU_PLAYER->cell_y == 12)) {
+#else
                 || (maindata.player->cell_x == 7 && maindata.player->cell_y == 12)) {
+#endif
                 algo_buff.flag[13] = 1;
                 situ_push_message(272, 0, 0, 37500.0f, 60000.0f);
             }

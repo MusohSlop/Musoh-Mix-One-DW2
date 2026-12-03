@@ -10,7 +10,11 @@ extern int abs(int);
 
 void GDISP_MoveEnemy(void)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    GdUnit *player = DW2_MAIN_UNIT(GdUnit, maindata.dw2_player_off);
+#else
     GdUnit *player = maindata.player;
+#endif
     GdUnit *unit = 0;
     int show = 0;
 

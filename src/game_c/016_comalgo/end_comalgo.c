@@ -12,11 +12,20 @@ typedef struct UnitBlock{UnitStats unit;unsigned char tail[36]; void *dw2_p70; v
 #else
 typedef struct UnitBlock{UnitStats unit;unsigned char tail[0x14e0-76];}UnitBlock;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct MainData{
+ unsigned char prefix[0x3dcc];int defeats;unsigned char pad[16];int total;unsigned char pad2[8];
+ int defeatBonus,otherBonus,timeBonus,serviceBonus;unsigned char pad3[52];int dw2_player_off;   /* the player's unit: DW2_MAIN_UNIT */
+ unsigned char pad4[4],player;unsigned char pad5[43];int time;
+}MainData;
+#else
 typedef struct MainData{
  unsigned char prefix[0x3dcc];int defeats;unsigned char pad[16];int total;unsigned char pad2[8];
  int defeatBonus,otherBonus,timeBonus,serviceBonus;unsigned char pad3[52];UnitStats*selected;
  unsigned char pad4[4],player;unsigned char pad5[43];int time;
 }MainData;
+#endif
 extern MainData maindata;extern Group group_info[2][255];extern UnitBlock*unit_group;
 extern void env_sound_set(int),free(void*);
 static inline int Clamp(int maximum,int value){int result=maximum;if(value<=maximum)result=value;return result;}
@@ -40,7 +49,11 @@ void end_comalgo(void){
  maindata.defeatBonus=defeats<10000?defeats:9999;}
  if(maindata.time<=FR(36000))maindata.timeBonus=2000;
  else maindata.timeBonus=2000-((maindata.time/FR(60)-600)/60)*40;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ service=DW2_MAIN_UNIT(UnitStats,maindata.dw2_player_off)->points;
+#else
  service=maindata.selected->points;
+#endif
  total=maindata.defeatBonus+service;
  {int other=maindata.timeBonus+maindata.otherBonus;total+=other;}
  maindata.serviceBonus=service;

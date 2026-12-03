@@ -40,7 +40,11 @@ void scenario_sekiheki_go(void)
             algo_buff.flag[1] = 1;
         }
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (!algo_buff.flag[2] && (SITU_PLAYER->kills >= 100 || maindata.time >= FR(54000))) {
+#else
     if (!algo_buff.flag[2] && (maindata.player->kills >= 100 || maindata.time >= FR(54000))) {
+#endif
         algo_buff.flag[2] = 1;
         situ_push_message(271, 0, 0, 0, 0);
         name = group_info[0][0].data->name;

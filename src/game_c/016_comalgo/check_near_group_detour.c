@@ -36,11 +36,20 @@ typedef struct {
     LeaderUnit leader;
 } PlayerUnits;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+typedef struct {
+    u8 pad0[0x3e30];
+    int dw2_player_off;             /* the player's unit (DW2_MAIN_UNIT) */
+    u8 pad3e34[4], player_group;
+} MainData;
+#else
 typedef struct {
     u8 pad0[0x3e30];
     PlayerUnits *player;
     u8 pad3e34[4], player_group;
 } MainData;
+#endif
 
 extern MainData maindata;
 extern EnemySnapshot *enemy_for_check;
@@ -118,8 +127,13 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
         if (group->side == 1 && group->definition->category < 5) {
             enemy = &enemy_for_check[maindata.player_group];
             if (can_target_on_field(group, enemy->field_flags, mode)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                dx = group->target[0] - DW2_MAIN_UNIT(PlayerUnits, maindata.dw2_player_off)->leader.x;
+                dz = group->target[1] - DW2_MAIN_UNIT(PlayerUnits, maindata.dw2_player_off)->leader.z;
+#else
                 dx = group->target[0] - maindata.player->leader.x;
                 dz = group->target[1] - maindata.player->leader.z;
+#endif
                 distance = dx * dx + dz * dz;
                 if (distance < nearest &&
                     check_influence(group, &enemy_for_check[maindata.player_group], mode)) {

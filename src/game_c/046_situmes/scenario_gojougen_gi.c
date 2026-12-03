@@ -27,7 +27,11 @@ void scenario_gojougen_gi(void)
         index = situ_push_message_index(229, 0, 0, 22500.0f, 55000.0f);
         situ_push_point(index, 47500.0f, 50000.0f);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (!algo_buff.flag[6] && (maindata.time == FR(10800) || SITU_PLAYER->kills >= 100)) {
+#else
     if (!algo_buff.flag[6] && (maindata.time == FR(10800) || maindata.player->kills >= 100)) {
+#endif
         algo_buff.flag[6] = 1;
         algo_buff.time = maindata.time;
         leader = &group_info[1][1];
@@ -86,6 +90,16 @@ void scenario_gojougen_gi(void)
     }
     if (!algo_buff.flag[9]) {
         if (!check_dead_for_leader(&group_info[1][4])) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (SITU_PLAYER->cell_x >= 5 && SITU_PLAYER->cell_x <= 6
+                && SITU_PLAYER->cell_y >= 3 && SITU_PLAYER->cell_y < 6) {
+                algo_buff.flag[9] = 1;
+            } else if (map_info[4 * 16 + 2].groups[0] || map_info[4 * 16 + 5].groups[0]
+                       || map_info[5 * 16 + 2].groups[0]
+                       || (SITU_PLAYER->cell_x == 4 && SITU_PLAYER->cell_y == 2)
+                       || (SITU_PLAYER->cell_x == 5 && SITU_PLAYER->cell_y == 2)
+                       || (SITU_PLAYER->cell_x == 4 && SITU_PLAYER->cell_y == 5)) {
+#else
             if (maindata.player->cell_x >= 5 && maindata.player->cell_x <= 6
                 && maindata.player->cell_y >= 3 && maindata.player->cell_y < 6) {
                 algo_buff.flag[9] = 1;
@@ -94,6 +108,7 @@ void scenario_gojougen_gi(void)
                        || (maindata.player->cell_x == 4 && maindata.player->cell_y == 2)
                        || (maindata.player->cell_x == 5 && maindata.player->cell_y == 2)
                        || (maindata.player->cell_x == 4 && maindata.player->cell_y == 5)) {
+#endif
                 algo_buff.flag[9] = 1;
                 situ_push_message(274, 0, 0, 0, 0);
                 index = situ_push_message_index(235, 0, 0, 25000.0f, 20000.0f);

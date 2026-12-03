@@ -15,8 +15,13 @@ void scenario_koukin_allies(void)
         group = &group_info[1][0];
         found = 0;
         for (i = 0; i < 12; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            x = group->x - SITU_PLAYER->position.axis[0];
+            z = group->z - SITU_PLAYER->position.axis[2];
+#else
             x = group->x - maindata.player->position.axis[0];
             z = group->z - maindata.player->position.axis[2];
+#endif
             if (x * x + z * z < 4000000.0f) {
                 found = 1;
                 break;

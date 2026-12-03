@@ -43,7 +43,13 @@ extern struct {char pad[4];int time;char gap[8];unsigned char init,death1,death2
 #endif
 typedef struct Army {char pad[624];unsigned short morale;char gap[6];int data;char rest[20];} Army;
 typedef struct Player {char pad[8];unsigned char x;signed char y;unsigned char next_x;signed char next_y;char gap[36];unsigned short count;} Player;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+extern struct {Army army[2][12];char pad[176];int dw2_player_off;char gap[2];unsigned char fire,pad2,army_id;char gap2[43];int time;char gap3[40];unsigned char character;} maindata;
+#define IRYOU_PLAYER DW2_MAIN_UNIT(Player, maindata.dw2_player_off)    /* the PS2 text's maindata.player */
+#else
 extern struct {Army army[2][12];char pad[176];Player*player;char gap[2];unsigned char fire,pad2,army_id;char gap2[43];int time;char gap3[40];unsigned char character;} maindata;
+#endif
 extern unsigned char field_wall_data[1089];
 extern int check_dead_for_leader(Group*),check_dead_for_leader_down(Group*),get_higer_morale(int,int);
 extern void minimap_disp(int);
@@ -61,7 +67,11 @@ void scenario_iryou_go(void){
  if(!algo_buff.time_event){Group*target=&group_info[1][2];if(!check_dead_for_leader(target)&&!check_dead_for_leader(&group_info[0][5])){if(maindata.time>=FR(10800)){algo_buff.time_event=1;other=target+8;g=target;AddSituation(246,1,g->army,0,0);AddSituation(195,0,0,other->x,other->z);}}else algo_buff.time_event=1;}
  if(!algo_buff.command_event){g=&group_info[0][2];if(!check_dead_for_leader(g)&&!check_dead_for_leader(&group_info[1][3])){if(check_dead_for_leader(&group_info[1][15])){algo_buff.command_event=1;AddSituation(196,0,0,g->x,g->z);g->data->command=52;g->flag=0;}}else algo_buff.command_event=1;}
  if(!algo_buff.fire){g=&group_info[0][2];if(!check_dead_for_leader(g)&&!check_dead_for_leader(&group_info[1][3])){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(algo_buff.command_event&&(maindata.character==7?IRYOU_PLAYER->count>=50:g->command==145)&&(g->u.flags&0xffff000000000000ULL)==0x0403000000000000ULL){
+#else
   if(algo_buff.command_event&&(maindata.character==7?maindata.player->count>=50:g->command==145)&&(g->u.flags&0xffff000000000000ULL)==0x0403000000000000ULL){
+#endif
    algo_buff.fire=1;
 #if DW2_REGION >= DW2_REGION_US
    algo_buff.fire_flag=1;
@@ -72,10 +82,18 @@ void scenario_iryou_go(void){
   }
  }else algo_buff.fire=1;}
  if(!algo_buff.entered){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(IRYOU_PLAYER->next_x>=20&&IRYOU_PLAYER->next_x<=24&&IRYOU_PLAYER->next_y==39){algo_buff.entered=1;AddSituation(274,0,maindata.army_id,15000,50000);}
+#else
   if(maindata.player->next_x>=20&&maindata.player->next_x<=24&&maindata.player->next_y==39){algo_buff.entered=1;AddSituation(274,0,maindata.army_id,15000,50000);}
+#endif
   else{g=group_info[0];for(i=0;i<255;i++,g++)if(!g->dead&&(unsigned)(g->u.cell.x-1)<4&&g->u.cell.y>=8&&g->u.cell.y<12){algo_buff.entered=1;break;}}
  }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(IRYOU_PLAYER->x>=1&&IRYOU_PLAYER->x<=4&&IRYOU_PLAYER->y>=8&&IRYOU_PLAYER->y<12)minimap_disp(0);else minimap_disp(1);
+#else
  if(maindata.player->x>=1&&maindata.player->x<=4&&maindata.player->y>=8&&maindata.player->y<12)minimap_disp(0);else minimap_disp(1);
+#endif
  if(!algo_buff.retreat_time){g=&group_info[1][0];if(g->state==2&&g->u.cell.x>0&&g->u.cell.x<3&&g->u.cell.y>=13&&g->u.cell.y<15&&g->army2!=maindata.army_id){algo_buff.retreat_time=1;algo_buff.time=maindata.time;}}
  if(!algo_buff.retreat){if((field_wall_data[50]&32)&&(field_wall_data[130]&32)){
   if(algo_buff.retreat_time&&maindata.time>=algo_buff.time+FR(18000)){AddSituation(273,0,0,0,0);AddSituation(247,1,group_info[1][0].army,0,0);index=AddSituation(200,0,0,2500,42500);AddPosition(index,7500,77500);algo_buff.retreat=1;}
