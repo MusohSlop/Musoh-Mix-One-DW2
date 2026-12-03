@@ -10,6 +10,12 @@
 # movies (default off: DW2_NOMOVIE=1). TICKS names the ticks to save (a file of comma-separated ticks, default
 # pads/ticks.txt; an empty file saves none). STOP=N ends a lockstep run once its digest has N ticks.
 #
+# WIN=DIR runs the Windows program DIR/dw2-REGION.exe under Wine instead (port/host_windows/build.sh), as win_ab.sh
+# does: its pointers hashed as the Linux program $LIN/dw2-REGION has them (DW2_DIGESTMAP, so its digest compares with
+# the Linux baselines), the Linux program's picture shape under xvfb (DW2_ASPECT=16:10), a Wine prefix per release
+# (WINEPREFIX, default ~/.wine-st5-REGION) so that runs side by side do not end each other. DW2_FPESITES does
+# nothing there.
+#
 # Writes $AB/TAG (AB defaults to $OUT/ab): frame-N.ppm (N the tick), digest.txt, dw2.log, run.out, and prints one
 # line: ticks, frames, crash lines, the last "native stage" line. Each run has a program folder of its own (the
 # program writes dw2.log and its save folder beside itself), so runs can go side by side. A real-time run goes
@@ -37,9 +43,20 @@ set --
 # a folder of its own for this run (the program writes dw2.log and its save folder beside itself), so that runs
 # side by side do not share them
 RUNDIR=$D/prog
-mkdir -p "$RUNDIR" && cp "$LIN/dw2-$R" "$RUNDIR/" && cd "$RUNDIR" || exit 2
-env DW2_RESOLUTION=1 DW2_GAMEFILES="$DISC" DW2_SHOTDIR=$D DW2_TICKSHOTS="$(cat "$TICKS")" "$@" $ENVS \
-    xvfb-run -a -s '-screen 0 1280x800x24' timeout -s KILL $SECS ./dw2-$R > $D/run.out 2>&1 &
+mkdir -p "$RUNDIR" && cd "$RUNDIR" || exit 2
+if [ -n "$WIN" ]; then
+    [ -f "$WIN/dw2-$R.exe" ] || { echo "$T: no program $WIN/dw2-$R.exe"; exit 2; }
+    cp "$WIN/dw2-$R.exe" . && nm -p "$LIN/dw2-$R" > $D/linux.syms || exit 2
+    export WINEPREFIX=${WINEPREFIX:-$HOME/.wine-st5-$R} WINEDEBUG=-all
+    env DW2_NOCRASHBOX=1 DW2_ASPECT=16:10 DW2_DIGESTMAP=$D/linux.syms DW2_RESOLUTION=1 DW2_GAMEFILES="$DISC" \
+        DW2_SHOTDIR=$D DW2_TICKSHOTS="$(cat "$TICKS")" "$@" $ENVS \
+        xvfb-run -a -s '-screen 0 1280x800x24' timeout -s KILL $SECS sh -c "wine ./dw2-$R.exe; wineserver -w" \
+        > $D/run.out 2>&1 &
+else
+    cp "$LIN/dw2-$R" . || exit 2
+    env DW2_RESOLUTION=1 DW2_GAMEFILES="$DISC" DW2_SHOTDIR=$D DW2_TICKSHOTS="$(cat "$TICKS")" "$@" $ENVS \
+        xvfb-run -a -s '-screen 0 1280x800x24' timeout -s KILL $SECS ./dw2-$R > $D/run.out 2>&1 &
+fi
 PID=$!
 # STOP=N (lockstep): end the run once the digest has N ticks, rather than at the time limit
 while [ -n "$STOP" ] && kill -0 $PID 2>/dev/null; do
@@ -49,6 +66,7 @@ while [ -n "$STOP" ] && kill -0 $PID 2>/dev/null; do
     sleep 5
 done
 wait $PID
+[ -n "$WIN" ] && wineserver -k 2>/dev/null
 cp dw2.log crash* digest-*.bin $D/ 2>/dev/null
 cd $D && rm -rf "$RUNDIR"
 echo "$T: $(cat $D/digest.txt 2>/dev/null | wc -l) ticks, $(ls $D/frame-*.ppm 2>/dev/null | wc -l) frames, $(grep -c 'crash\|fatal' $D/dw2.log 2>/dev/null) crash lines; $(grep 'native stage' $D/dw2.log 2>/dev/null | tail -1 | cut -c1-120)"
