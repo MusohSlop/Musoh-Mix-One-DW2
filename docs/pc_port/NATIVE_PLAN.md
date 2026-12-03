@@ -64,6 +64,12 @@ after Step 9, the docs and settings items, the feedback blur. Main's baselines: 
   3000 and opening tick 6000: 510 `.bss` and 423 heap words, each at the same offset); two runs' process maps: no
   mapping at any PS2 range, the image at a different address each time; `nm`: the only absolute symbols are the five
   VU addresses; verify5: set_main_callback matches in five releases; the Windows host builds.
+- The other four releases (guest, lockstep Free Mode, builds of e300363f against builds of the Step 9 tree, each
+  with its own disc): JP, EU, FR, DE 30 of 30 frames identical each, no crash or float trap, the only absolute symbols
+  the five VU addresses; each digest moves from the tick where the static data's pointers first enter it (JP 4944, EU
+  2555, FR 2510, DE 2552), as the US one does (proved by dumps there). Main's baselines at 620c0659 were recorded on a
+  loaded guest (Free Mode 9,762 ticks, the soak 33,141, the opening 8,279; every frame): longer ones before the final
+  audit.
 - **Decided (agent):** the Windows side of Step 9.7 (the launcher's reservation, the RAM section and mirrors in
   host_main.c, `DW2_WATCHPAGE`) goes with lane native-win's rewrite (Step 14.4 deletes the ELF loader that holds it)
   rather than being patched in code about to be deleted.
