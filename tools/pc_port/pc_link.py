@@ -34,7 +34,7 @@ VU_RELOCATE = 0x01f50000                  # so they end below 0x02000000
 # -ftrivial-auto-var-init=zero: some game functions read locals they never set (check_move hands
 # CollisionDetectCobjUnit a vector whose height is whatever the stack held). On the PS2 such a word is a stale PS2
 # address, about 1e-38 as a float; the PC build used to keep the game's stack in PS2 RAM for that reason. Every
-# local starts at zero instead (native plan Step 9.4), and the game runs on the host's stack.
+# local starts at zero instead (native plan Step 9.4). (The stack stays in PS2 RAM for the renderer's names: runtime.c.)
 PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-sections',
             '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls', '-fkeep-static-functions',
             '-ftrivial-auto-var-init=zero'] + PC_FP
@@ -790,6 +790,7 @@ def stage3(built, a, out, defs, unresolved):
     # built without -fpie, so its absolute addresses become text relocations (-z notext). build.sh links with the
     # same flags (link_flags.txt).
     layout = ['-pie', '-Wl,-z,notext'] if a.pie else ['-no-pie', '-Wl,-Ttext-segment=0x00200000']
+    layout.append('-Wl,--wrap=main')            # port/src/runtime.c: the game's stack in PS2 RAM, for now
     (out / 'link_flags.txt').write_text(' '.join(layout) + '\n')
     cmd = [a.cc, '-m32', layout[0], '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
            '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',

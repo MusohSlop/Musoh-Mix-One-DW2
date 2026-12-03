@@ -531,12 +531,14 @@ static DWORD WINAPI game_thread(void *arg)
 {
     static char *argv[2] = { "dw2", 0 };
     static char *envp[1] = { 0 };
-    void *main_fn = img_symbol("main");
+    void *main_fn = img_symbol("__wrap_main");   /* (runtime.c: the game's stack in PS2 RAM, for now) */
     u32 ret;
     (void)arg;
     lx_thread_setup();
     host_log("game thread: initialisers");
     host_started = 1;
+    if (!main_fn)
+        main_fn = img_symbol("main");
     if (!main_fn)
         host_fatal("dw2.elf has no main");
     run_initialisers();
