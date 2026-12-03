@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 
 static u_int horse_model[8];
@@ -20,7 +23,11 @@ extern u_int gHorseInfoBack[6144];
 extern u_int gHorseInfo[8192];
 extern u_int gHorseInfoBack[8192];
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *gHorseInfoTop[1];
+#else
 extern u_int gHorseInfoTop[1];
+#endif
 
 /* .data 32 B */
 static u_int horse_model[8] = {
@@ -74,7 +81,14 @@ u_int gHorseInfoBack[8192] = {
 #endif
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *gHorseInfoTop[1] = {
+    gHorseInfo
+};
+#else
 /* .sdata 4 B */
 u_int gHorseInfoTop[1] = {
     (u_int)gHorseInfo
 };
+#endif

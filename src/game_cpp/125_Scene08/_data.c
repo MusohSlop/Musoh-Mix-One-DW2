@@ -4,13 +4,20 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 
 static u_int _pnHitFrameCut1[12];
 static u_int _pnHitSoldierCut1[12];
 static u_int _pnHitFrameCut2[3];
 static u_int _pnHitSoldierCut2[3];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static void *_pnHitArray[6];
+#else
 static u_int _pnHitArray[6];
+#endif
 static u_int _pnHitFrameCut3[2];
 static u_int _pnHitSoldierCut3[2];
 static u_char _nHitCnt[8];
@@ -45,11 +52,19 @@ static u_int _pnHitFrameCut2[3] = {
 static u_int _pnHitSoldierCut2[3] = {
     0x00000004, 0x00000001
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 24 B */
+static void *_pnHitArray[6] = {
+    _pnHitFrameCut1, _pnHitFrameCut2, _pnHitFrameCut3, _pnHitSoldierCut1,
+    _pnHitSoldierCut2, _pnHitSoldierCut3
+};
+#else
 /* .data 24 B */
 static u_int _pnHitArray[6] = {
     (u_int)_pnHitFrameCut1, (u_int)_pnHitFrameCut2, (u_int)_pnHitFrameCut3, (u_int)_pnHitSoldierCut1,
     (u_int)_pnHitSoldierCut2, (u_int)_pnHitSoldierCut3
 };
+#endif
 /* .sdata 8 B */
 static u_int _pnHitFrameCut3[2] = {
 #if DW2_REGION >= DW2_REGION_EU

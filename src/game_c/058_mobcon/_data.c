@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 extern u_char MobjNoAct[];
 extern u_char SetAppearance[];
@@ -21,8 +24,16 @@ extern u_char SetSlidingDoorH[];
 extern u_char SetSlidingDoorV[];
 extern u_char SetUpDownMobj[];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static void *MoveMobjAct[12];
+#else
 static u_int MoveMobjAct[12];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static void *MoveMobjPreAct[12];
+#else
 static u_int MoveMobjPreAct[12];
+#endif
 static u_int fragRockAc[20];
 static u_int fragRockOffset[20];
 static u_int fragRockRot[20];
@@ -49,18 +60,36 @@ static u_char fragPotTableState[8];
 static u_char fragBoxTableState[8];
 static u_char rockSeTable[16];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 48 B */
+static void *MoveMobjAct[12] = {
+    SetRevolvingDoorCW, SetRevolvingDoorCC, SetSlidingDoorH, SetSlidingDoorV,
+    SetBridge, SetFallenMobj, SetUpDownMobj, SetBrokenMobj,
+    SetConnectedMobj, SetAppearance, SetDisappearance, SetMoving
+};
+#else
 /* .data 48 B */
 static u_int MoveMobjAct[12] = {
     (u_int)SetRevolvingDoorCW, (u_int)SetRevolvingDoorCC, (u_int)SetSlidingDoorH, (u_int)SetSlidingDoorV,
     (u_int)SetBridge, (u_int)SetFallenMobj, (u_int)SetUpDownMobj, (u_int)SetBrokenMobj,
     (u_int)SetConnectedMobj, (u_int)SetAppearance, (u_int)SetDisappearance, (u_int)SetMoving
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 48 B */
+static void *MoveMobjPreAct[12] = {
+    MobjNoAct, MobjNoAct, MobjNoAct, MobjNoAct,
+    MobjNoAct, SetFallenMobjPre, MobjNoAct, MobjNoAct,
+    MobjNoAct, MobjNoAct, MobjNoAct, SetMovingPre
+};
+#else
 /* .data 48 B */
 static u_int MoveMobjPreAct[12] = {
     (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)MobjNoAct,
     (u_int)MobjNoAct, (u_int)SetFallenMobjPre, (u_int)MobjNoAct, (u_int)MobjNoAct,
     (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)MobjNoAct, (u_int)SetMovingPre
 };
+#endif
 /* .data 80 B */
 static u_int fragRockAc[20] = {
     0x40933333, 0xc1200000, 0x400ccccd, 0x00000000,

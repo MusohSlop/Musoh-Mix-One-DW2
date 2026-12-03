@@ -4,6 +4,10 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct __dw2_vte { short delta, index; void *fn; };   /* cxx_virtual.py's vtable entry */
+#endif
 
 extern u_char Clear__10CBaseScene[];
 extern u_char CreateFromSDF__13CSceneManagerPUI80[];
@@ -24,8 +28,16 @@ extern u_int g_sprite[52];
 extern u_int g_fileLoading[10];
 extern u_int g_fileMain[10];
 extern u_int g_sdfRange[968];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_Q22FU5CFile[2] __asm__("_vt$Q22FU5CFile");
+#else
 extern const u_int sym__vt_Q22FU5CFile[4] __asm__("_vt$Q22FU5CFile");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene00[12] __asm__("_vt$8CScene00");
+#else
 extern const u_int sym__vt_8CScene00[24] __asm__("_vt$8CScene00");
+#endif
 static const u_int MODEL2FTX_TABLE[87];
 static u_int g_nFadeIn[1];
 static u_int g_nFadeOut[1];
@@ -56,10 +68,28 @@ u_int g_fileMain[10] = {
 u_int g_sdfRange[968] = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 16 B */
+const struct __dw2_vte sym__vt_Q22FU5CFile[2] __asm__("_vt$Q22FU5CFile") = {
+    { 0, 0, __tfQ22FU5CFile }, { 0, 0, sym____Q22FU5CFile }
+};
+#else
 /* .rodata 16 B */
 const u_int sym__vt_Q22FU5CFile[4] __asm__("_vt$Q22FU5CFile") = {
     0x00000000, (u_int)__tfQ22FU5CFile, 0x00000000, (u_int)sym____Q22FU5CFile
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene00[12] __asm__("_vt$8CScene00") = {
+    { 0, 0, __tf8CScene00 }, { 0, 0, sym____8CScene00 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene00 },
+    { 0, 0, RenderScene__8CScene00PUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene00RC13_SOpeningInfo }, { 0, 0, Finish__8CScene00 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene00[24] __asm__("_vt$8CScene00") = {
     0x00000000, (u_int)__tf8CScene00, 0x00000000, (u_int)sym____8CScene00,
@@ -69,6 +99,7 @@ const u_int sym__vt_8CScene00[24] __asm__("_vt$8CScene00") = {
     0x00000000, (u_int)RenderScene__8CScene00PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene00RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene00
 };
+#endif
 /* .rodata 348 B */
 static const u_int MODEL2FTX_TABLE[87] = {
     0x00000005, 0x00000006, 0x00000007, 0x00000008,

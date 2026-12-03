@@ -92,7 +92,11 @@ u64 LoadTim2Clt(void *palette, Tim2Image *image, s32 bank_index, s32 unused, s32
         uploaded = 0;
         do {
             row_offset = bank_offset + uploaded * sizeof(ClutEntry);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1   /* (the table's address not made a number: 64-bit) */
+            entry = (ClutEntry *)((char *)gulClutData + row_offset);
+#else
             entry = (ClutEntry *)(row_offset + (u32)gulClutData);
+#endif
             bank_width = entry->width;
             bank_address = entry->address;
             transfer_blocks = (s64)((bank_width + 63) / 64);
@@ -121,7 +125,11 @@ u64 LoadTim2Clt(void *palette, Tim2Image *image, s32 bank_index, s32 unused, s32
             uploaded++;
         } while (--remaining != 0);
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    first_entry = (ClutEntry *)((char *)gulClutData + bank_offset);
+#else
     first_entry = (ClutEntry *)(bank_offset + (u32)gulClutData);
+#endif
     base_blocks = first_entry->address >> 6;
     descriptor = (base_blocks << 37) | (0x8000ULL << 48);
     psm = (s64)first_entry->psm;

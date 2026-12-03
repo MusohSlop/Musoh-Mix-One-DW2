@@ -74,6 +74,24 @@ after Step 9, the docs and settings items, the feedback blur. Main's baselines: 
   host_main.c, `DW2_WATCHPAGE`) goes with lane native-win's rewrite (Step 14.4 deletes the ELF loader that holds it)
   rather than being patched in code about to be deleted.
 
+**native-m64-data (2026-12-03): handed back (branch `native-m64-data`, main 9c82a1b9 merged in).** The data units'
+pointer words are typed for x86-64 under the PC guard: 155 tables in 31 units (string and function tables as
+pointer arrays, rows as structures, 39 vtables as `struct __dw2_vte`), by `tools/pc_port/data64.py` (plan, apply,
+check); data64.md has no row left and all 113 data units compile for the PC in five releases at -m32 and -m64 with
+no pointer/integer conversion. File-backed structures (memory/files.md, "State after lane native-m64-data"): on the
+PC a relocated word keeps a 32-bit offset and its readers add the base (`include/dw2_fileptr.h`, DW2_FILE_PTR):
+done for the motion tables' param, the model header (every relocator in both release groups and both readers), the
+free-object files (stage, items, briefing objects and stage; include/020_stage.h), the texture animations, and the
+texture loaders' and WriteFrameBuffer's integer addresses. Open: the vertex animations (a game object's address in
+a file record's word), the water, CClothData::Create, maindata 0x3e30 (shared with native-m64-types; proposal in
+files.md); MotionData207 is native-m64-types'. For main's `-m64` switch nothing in port/ was needed by this lane;
+port/src/native_model.c's `nheader`/`nref` views of the model items (a pointer each) must follow the items' 64-bit
+layout. Tests: the 32-bit image's sections identical after the data units; verify5 for every edited game unit and
+legacy slot (all match where they matched at the parent); data_check_all 180/180 in five releases; lockstep against
+main's e300363f baselines: Free Mode PASS 30/30, soak PASS 30/30, opening PASS 55/55; the other four releases'
+Free Mode against main 9c82a1b9 built alongside: JP, EU, FR, DE digest PASS (13016, 10077, 10695, 12131 ticks
+  compared, 0 differing), 30/30 frames each, no crash.
+
 **Decided by Daniel (2026-12-02): the feedback blur is added after Step 5.** The PS2 blends the previous picture into the new one with
 the display circuits in two places: the stage intro (the "stage intro blur" of Step 5's exit test) and opening scene
 06. The port has never shown it (the GPU path ignores PMODE.EN1 and the write-back registers;

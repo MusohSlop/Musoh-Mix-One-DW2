@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 
 extern u_int g_pad[80];
@@ -14,7 +17,11 @@ extern u_int sym__16_GLOBAL__N_g_pad_g_scene07[29] __asm__("_16_GLOBAL_$N$g_pad$
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene08[23] __asm__("_16_GLOBAL_$N$g_pad$g_scene08");
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene09[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene09");
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene10[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene10");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_pad$g_sceneTable");
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_pad$g_sceneTable");
+#endif
 extern u_int sym__16_GLOBAL__N_g_pad_g_viewInfo[60] __asm__("_16_GLOBAL_$N$g_pad$g_viewInfo");
 extern u_int g_gsDBuff[140];
 extern u_int g_nActiveBuff[1];
@@ -30,7 +37,11 @@ extern u_int sym__16_GLOBAL__N_g_pad_g_scene00[2] __asm__("_16_GLOBAL_$N$g_pad$g
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene01[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene01");
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene05[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene05");
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene06[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene06");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad$g_pSettingFileName");
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad$g_pSettingFileName");
+#endif
 extern u_int sym__16_GLOBAL__N_g_pad_g_pDisplayList[2] __asm__("_16_GLOBAL_$N$g_pad$g_pDisplayList");
 extern u_int sym__16_GLOBAL__N_g_pad_g_nVSyncHandlerID[1] __asm__("_16_GLOBAL_$N$g_pad$g_nVSyncHandlerID");
 extern u_char sym__16_GLOBAL__N_g_pad_g_nPixelFormat[2] __asm__("_16_GLOBAL_$N$g_pad$g_nPixelFormat");
@@ -72,12 +83,21 @@ u_int sym__16_GLOBAL__N_g_pad_g_scene09[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene0
 u_int sym__16_GLOBAL__N_g_pad_g_scene10[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene10") = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 44 B */
+void *sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_pad$g_sceneTable") = {
+    sym__16_GLOBAL__N_g_pad_g_scene00, sym__16_GLOBAL__N_g_pad_g_scene01, sym__16_GLOBAL__N_g_pad_g_scene02, sym__16_GLOBAL__N_g_pad_g_scene03,
+    sym__16_GLOBAL__N_g_pad_g_scene04, sym__16_GLOBAL__N_g_pad_g_scene05, sym__16_GLOBAL__N_g_pad_g_scene06, sym__16_GLOBAL__N_g_pad_g_scene07,
+    sym__16_GLOBAL__N_g_pad_g_scene08, sym__16_GLOBAL__N_g_pad_g_scene09, sym__16_GLOBAL__N_g_pad_g_scene10
+};
+#else
 /* .data 44 B */
 u_int sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_pad$g_sceneTable") = {
     (u_int)sym__16_GLOBAL__N_g_pad_g_scene00, (u_int)sym__16_GLOBAL__N_g_pad_g_scene01, (u_int)sym__16_GLOBAL__N_g_pad_g_scene02, (u_int)sym__16_GLOBAL__N_g_pad_g_scene03,
     (u_int)sym__16_GLOBAL__N_g_pad_g_scene04, (u_int)sym__16_GLOBAL__N_g_pad_g_scene05, (u_int)sym__16_GLOBAL__N_g_pad_g_scene06, (u_int)sym__16_GLOBAL__N_g_pad_g_scene07,
     (u_int)sym__16_GLOBAL__N_g_pad_g_scene08, (u_int)sym__16_GLOBAL__N_g_pad_g_scene09, (u_int)sym__16_GLOBAL__N_g_pad_g_scene10
 };
+#endif
 /* .data 240 B */
 u_int sym__16_GLOBAL__N_g_pad_g_viewInfo[60] __asm__("_16_GLOBAL_$N$g_pad$g_viewInfo") = {
     0
@@ -142,10 +162,17 @@ u_int sym__16_GLOBAL__N_g_pad_g_scene05[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene0
 u_int sym__16_GLOBAL__N_g_pad_g_scene06[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene06") = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+char *sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad$g_pSettingFileName") = {
+    "setting.txt"
+};
+#else
 /* .sdata 4 B */
 u_int sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad$g_pSettingFileName") = {
     (u_int)"setting.txt"
 };
+#endif
 /* .sdata 8 B */
 u_int sym__16_GLOBAL__N_g_pad_g_pDisplayList[2] __asm__("_16_GLOBAL_$N$g_pad$g_pDisplayList") = {
     0

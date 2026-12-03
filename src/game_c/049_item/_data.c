@@ -4,6 +4,10 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct dw2_row_gItemData { u_int w0; u_int w1; void *w2; };
+#endif
 
 extern u_char ItemResultATK_UP[];
 extern u_char ItemResultDEF_UP[];
@@ -20,9 +24,17 @@ extern u_char ItemResultSaveGame[];
 
 static u_int gItemResultTime[3];
 #if DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static struct dw2_row_gItemData gItemData[25];
+#else
 static u_int gItemData[75];
+#endif
+#else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static struct dw2_row_gItemData gItemData[24];
 #else
 static u_int gItemData[72];
+#endif
 #endif
 static u_int pgItemModelData[1];
 #if DW2_REGION == DW2_REGION_FR
@@ -39,6 +51,39 @@ static u_int gItemResultTime[3] = {
     0x00000708, 0x00000708, 0x00000258
 #endif
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#if DW2_REGION >= DW2_REGION_US
+/* .data 300 B */
+static struct dw2_row_gItemData gItemData[25] = {
+#else
+/* .data 288 B */
+static struct dw2_row_gItemData gItemData[24] = {
+#endif
+    0x00000000, 0x00000032, ItemResultHP_UP, 0x00000001,
+    0x00000064, ItemResultHP_UP, 0x00000002, 0x000000c8,
+    ItemResultHP_UP, 0x00000003, 0x00000190, ItemResultHP_UP,
+    0x00000004, 0x00000005, ItemResultGET_ARROW, 0x00000005,
+    0x0000000a, ItemResultGET_ARROW, 0x00000006, 0x0000000f,
+    ItemResultGET_ARROW, 0x00000007, 0x00000014, ItemResultGET_ARROW,
+    0x00000008, 0x00000001, ItemResultATK_UP, 0x00000009,
+    0x00000002, ItemResultATK_UP, 0x0000000a, 0x00000004,
+    ItemResultATK_UP, 0x0000000b, 0x00000008, ItemResultATK_UP,
+    0x0000000c, 0x00000001, ItemResultDEF_UP, 0x0000000d,
+    0x00000002, ItemResultDEF_UP, 0x0000000e, 0x00000004,
+    ItemResultDEF_UP, 0x0000000f, 0x00000008, ItemResultDEF_UP,
+    0x00000010, 0x0000000a, ItemResultMAX_UP, 0x00000011,
+    0x00000190, ItemResultSP_UP, 0x00000012, 0x00000000,
+    ItemResultKADA, 0x00000013, 0x00000000, ItemResultSET_STATUS,
+    0x00000014, 0x00000001, ItemResultSET_STATUS, 0x00000015,
+    0x00000002, ItemResultSET_STATUS, 0x00000016, 0x0000000a,
+#if DW2_REGION >= DW2_REGION_US
+    ItemResultATK_UP, 0x00000017, 0x000007d0, ItemResultSERVICE_UP,
+    0x00000018, 0x00000000, ItemResultSaveGame
+#else
+    ItemResultATK_UP, 0x00000017, 0x000007d0, ItemResultSERVICE_UP
+#endif
+};
+#else
 #if DW2_REGION >= DW2_REGION_US
 /* .data 300 B */
 static u_int gItemData[75] = {
@@ -70,6 +115,7 @@ static u_int gItemData[72] = {
     (u_int)ItemResultATK_UP, 0x00000017, 0x000007d0, (u_int)ItemResultSERVICE_UP
 #endif
 };
+#endif
 /* .sdata 4 B */
 static u_int pgItemModelData[1] = {
     0

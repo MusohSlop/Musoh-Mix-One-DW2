@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 #if DW2_REGION == DW2_REGION_FR
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
@@ -46,7 +49,11 @@ extern u_char get_lw[];
 extern u_char result_refrection[];
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *cs_explain[];
+#else
 static u_int cs_explain[];
+#endif
 static u_int ss_init_data[72];
 #if DW2_REGION >= DW2_REGION_US
 static u_int stnm_usa_xy[8];
@@ -55,19 +62,43 @@ static u_int ss_init_fogdata0[8];
 static u_int ss_init_fogdata1[24];
 static u_char cs_init_data[414];
 static u_int stage_point_data[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *stage_team_data[8];
+#else
 static u_int stage_team_data[8];
+#endif
 static u_int cs_ps_cursor[12];
 static u_int can_use_char[7];
 static u_int ststill_file_sec[32];
 static u_int stfog_file_sec[12];
 static u_int sym_count_229[4] __asm__("count.229");
 static u_int play_side_select[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *ss_explain[1];
+#else
 static u_int ss_explain[1];
+#endif
 static u_int can_use_stage[2];
 static u_int ssel_buff[1];
 static u_int csel_buff[1];
 static u_int sym_counter_213[1] __asm__("counter.213");
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 8 B */
+static char *cs_explain[] = {
+#if DW2_REGION == DW2_REGION_FR
+    "S\262lectionnez un personnage avec la touche directionnelle et appuyez sur le touche \277.", "S\262lectionnez une all\262geance avec la touche directionnelle et appuyez sur le touche \277."
+#elif DW2_REGION == DW2_REGION_DE
+    "W{hlen Sie die gew|nschte Person mit dem Richtungstaste, und dr|cken Sie dann \277-Taste.", "W{hlen Sie Ihre Zugeh}rigkeit mit dem Richtungstaste, und dr|cken Sie dann \277-Taste."
+#elif DW2_REGION >= DW2_REGION_EU
+    "Select your character with the directional button and press the \277 button.", "Select your affiliation with the directional button and press the \277 button."
+#elif DW2_REGION >= DW2_REGION_US
+    "Select your character with the directional button and press the |.", "Select your affiliation with the directional button and press the |."
+#else
+    "\225\373\214\374\203L\201[\215\266\211E\202\305\203L\203\203\203\211\203N\203^\201[\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", "\225\373\214\374\203L\201[\215\266\211E\202\305\220\250\227\315\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B"
+#endif
+};
+#else
 /* .data 8 B */
 static u_int cs_explain[] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -82,6 +113,7 @@ static u_int cs_explain[] = {
     (u_int)"\225\373\214\374\203L\201[\215\266\211E\202\305\203L\203\203\203\211\203N\203^\201[\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", (u_int)"\225\373\214\374\203L\201[\215\266\211E\202\305\220\250\227\315\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B"
 #endif
 };
+#endif
 /* .data 288 B */
 static u_int ss_init_data[72] = {
 #if DW2_REGION >= DW2_REGION_EU
@@ -292,6 +324,24 @@ static u_int stage_point_data[8] = {
     0x00b700fd, 0x00880178, 0x00ab00e2, 0x006e0098
 #endif
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 32 B */
+static char *stage_team_data[8] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Forces imp\262riales <> Turbans Jaunes", "Troupes alli\262es <> Troupes de Dong Zhuo", "Troupes de Cao Cao <> Troupes de Yuan Shao", "Troupes de Liu Bei <> Troupes de Cao Cao",
+    "Troupes de Sun Quan <> Troupes de Cao Cao", "Troupes de Sun Quan <> Troupes de Cao Cao", "Troupes de Sun Quan <> Troupes de Liu Bei", "Troupes de Liu Bei <> Troupes de Cao Cao"
+#elif DW2_REGION == DW2_REGION_DE
+    "Kaiserliche Armee gegen Gelbe Turbane", "Allierte Streitkr{fte gegen Armee von Dong Zhuo", "Armee von Cao Cao gegen Armee von Yuan Shao", "Armee von Liu Bei gegen Armee von Cao Cao",
+    "Armee von Sun Quan gegen Armee von Cao Cao", "Armee von Sun Quan gegen Armee von Cao Cao", "Armee von Sun Quan gegen Armee von Liu Bei", "Armee von Liu Bei gegen Armee von Cao Cao"
+#elif DW2_REGION >= DW2_REGION_US
+    "Imperial Forces V.S. Yellow Turbans", "Allied Forces V.S. Dong Zhuo's Forces", "Cao Cao's Forces V.S. Yuan Shao's Forces", "Liu Bei's Forces V.S. Cao Cao's Forces",
+    "Sun Quan's Forces V.S. Cao Cao's Forces", "Sun Quan's Forces V.S. Cao Cao's Forces", "Sun Quan's Forces V.S. Liu Bei's Forces", "Liu Bei's Forces V.S. Cao Cao's Forces"
+#else
+    "\223\242\224\260\214R  \211\251\213\320\223}", "\230A\215\207\214R  \223\237\221\354\214R", "\221\202\221\200\214R  \345\315\217\320\214R", "\227\253\224\365\214R  \221\202\221\200\214R",
+    "\221\267\214\240\214R  \221\202\221\200\214R", "\221\267\214\240\214R  \221\202\221\200\214R", "\221\267\214\240\214R  \227\253\224\365\214R", "\227\253\224\365\214R  \221\202\221\200\214R"
+#endif
+};
+#else
 /* .data 32 B */
 static u_int stage_team_data[8] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -308,6 +358,7 @@ static u_int stage_team_data[8] = {
     (u_int)"\221\267\214\240\214R  \221\202\221\200\214R", (u_int)"\221\267\214\240\214R  \221\202\221\200\214R", (u_int)"\221\267\214\240\214R  \227\253\224\365\214R", (u_int)"\227\253\224\365\214R  \221\202\221\200\214R"
 #endif
 };
+#endif
 /* .data 48 B */
 static u_int cs_ps_cursor[12] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -413,6 +464,22 @@ static u_int sym_count_229[4] __asm__("count.229") = {
 static u_int play_side_select[1] = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+static char *ss_explain[1] = {
+#if DW2_REGION == DW2_REGION_FR
+    "S\262lectionnez une partie avec la touche directionnelle et appuyez sur le touche \277."
+#elif DW2_REGION == DW2_REGION_DE
+    "W{hlen Sie den gew|nschten Abschitt mit dem Richtungstaste, und dr|cken Sie dann \277-Taste"
+#elif DW2_REGION >= DW2_REGION_EU
+    "Select your stage with the directional button and press the \277 button."
+#elif DW2_REGION >= DW2_REGION_US
+    "Select your stage with the directional button and press the |."
+#else
+    "\225\373\214\374\203L\201[\215\266\211E\202\305\203X\203e\201[\203W\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B"
+#endif
+};
+#else
 /* .sdata 4 B */
 static u_int ss_explain[1] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -427,6 +494,7 @@ static u_int ss_explain[1] = {
     (u_int)"\225\373\214\374\203L\201[\215\266\211E\202\305\203X\203e\201[\203W\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B"
 #endif
 };
+#endif
 /* .sdata 8 B */
 static u_int can_use_stage[2] = {
     0x00000101

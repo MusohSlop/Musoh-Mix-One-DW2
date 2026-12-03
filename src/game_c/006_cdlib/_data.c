@@ -3,10 +3,17 @@
  * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 
 static u_int gDataSector[2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *gDataFileName[2];
+#else
 static u_int gDataFileName[2];
+#endif
 extern u_int gSecReadListCnt[1];
 extern u_int gSecReadListNow[1];
 extern u_int gLockTime[1];
@@ -17,10 +24,17 @@ static u_char gSecReadList[4096];
 static u_int gDataSector[2] = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 8 B */
+static char *gDataFileName[2] = {
+    "\\LINKDATA.BNS;1", "\\BGM.BNS;1"
+};
+#else
 /* .sdata 8 B */
 static u_int gDataFileName[2] = {
     (u_int)"\\LINKDATA.BNS;1", (u_int)"\\BGM.BNS;1"
 };
+#endif
 /* .sdata 4 B */
 u_int gSecReadListCnt[1] = {
     0

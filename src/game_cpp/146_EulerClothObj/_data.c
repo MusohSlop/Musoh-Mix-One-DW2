@@ -4,6 +4,10 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct __dw2_vte { short delta, index; void *fn; };   /* cxx_virtual.py's vtable entry */
+#endif
 
 extern u_char AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager[];
 extern u_char AddChunkNormalPacket__9CClothObjPUiP15CTextureManager[];
@@ -24,31 +28,80 @@ extern u_char sym____23CEulerSpringInteraction[] __asm__("_$_23CEulerSpringInter
 extern u_char sym____28CEulerFixedNormalInteraction[] __asm__("_$_28CEulerFixedNormalInteraction");
 
 extern u_int sym__23CEulerGlobalInteraction_s_vecWorldWind[4] __asm__("_23CEulerGlobalInteraction$s_vecWorldWind");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_28CEulerFixedNormalInteraction[3] __asm__("_vt$28CEulerFixedNormalInteraction");
+#else
 extern const u_int sym__vt_28CEulerFixedNormalInteraction[6] __asm__("_vt$28CEulerFixedNormalInteraction");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_23CEulerSpringInteraction[3] __asm__("_vt$23CEulerSpringInteraction");
+#else
 extern const u_int sym__vt_23CEulerSpringInteraction[6] __asm__("_vt$23CEulerSpringInteraction");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_23CEulerGlobalInteraction[3] __asm__("_vt$23CEulerGlobalInteraction");
+#else
 extern const u_int sym__vt_23CEulerGlobalInteraction[6] __asm__("_vt$23CEulerGlobalInteraction");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_14CEulerClothObj[8] __asm__("_vt$14CEulerClothObj");
+#else
 extern const u_int sym__vt_14CEulerClothObj[16] __asm__("_vt$14CEulerClothObj");
+#endif
 extern u_int sym__23CEulerGlobalInteraction_s_bUseWorldWind[1] __asm__("_23CEulerGlobalInteraction$s_bUseWorldWind");
 
 /* .data 16 B */
 u_int sym__23CEulerGlobalInteraction_s_vecWorldWind[4] __asm__("_23CEulerGlobalInteraction$s_vecWorldWind") = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 24 B */
+const struct __dw2_vte sym__vt_28CEulerFixedNormalInteraction[3] __asm__("_vt$28CEulerFixedNormalInteraction") = {
+    { 0, 0, __tf28CEulerFixedNormalInteraction }, { 0, 0, sym____28CEulerFixedNormalInteraction },
+    { 0, 0, Calculate__28CEulerFixedNormalInteractionR14CEulerClothObj }
+};
+#else
 /* .rodata 24 B */
 const u_int sym__vt_28CEulerFixedNormalInteraction[6] __asm__("_vt$28CEulerFixedNormalInteraction") = {
     0x00000000, (u_int)__tf28CEulerFixedNormalInteraction, 0x00000000, (u_int)sym____28CEulerFixedNormalInteraction,
     0x00000000, (u_int)Calculate__28CEulerFixedNormalInteractionR14CEulerClothObj
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 24 B */
+const struct __dw2_vte sym__vt_23CEulerSpringInteraction[3] __asm__("_vt$23CEulerSpringInteraction") = {
+    { 0, 0, __tf23CEulerSpringInteraction }, { 0, 0, sym____23CEulerSpringInteraction },
+    { 0, 0, Calculate__23CEulerSpringInteractionR14CEulerClothObj }
+};
+#else
 /* .rodata 24 B */
 const u_int sym__vt_23CEulerSpringInteraction[6] __asm__("_vt$23CEulerSpringInteraction") = {
     0x00000000, (u_int)__tf23CEulerSpringInteraction, 0x00000000, (u_int)sym____23CEulerSpringInteraction,
     0x00000000, (u_int)Calculate__23CEulerSpringInteractionR14CEulerClothObj
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 24 B */
+const struct __dw2_vte sym__vt_23CEulerGlobalInteraction[3] __asm__("_vt$23CEulerGlobalInteraction") = {
+    { 0, 0, __tf23CEulerGlobalInteraction }, { 0, 0, sym____23CEulerGlobalInteraction },
+    { 0, 0, Calculate__23CEulerGlobalInteractionR14CEulerClothObj }
+};
+#else
 /* .rodata 24 B */
 const u_int sym__vt_23CEulerGlobalInteraction[6] __asm__("_vt$23CEulerGlobalInteraction") = {
     0x00000000, (u_int)__tf23CEulerGlobalInteraction, 0x00000000, (u_int)sym____23CEulerGlobalInteraction,
     0x00000000, (u_int)Calculate__23CEulerGlobalInteractionR14CEulerClothObj
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 64 B */
+const struct __dw2_vte sym__vt_14CEulerClothObj[8] __asm__("_vt$14CEulerClothObj") = {
+    { 0, 0, __tf14CEulerClothObj }, { 0, 0, sym____14CEulerClothObj },
+    { 0, 0, Update__9CClothObj }, { 0, 0, AddChunkNormalPacket__9CClothObjPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__9CClothObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }, { 0, 0, Tick__14CEulerClothObjf }
+};
+#else
 /* .rodata 64 B */
 const u_int sym__vt_14CEulerClothObj[16] __asm__("_vt$14CEulerClothObj") = {
     0x00000000, (u_int)__tf14CEulerClothObj, 0x00000000, (u_int)sym____14CEulerClothObj,
@@ -56,6 +109,7 @@ const u_int sym__vt_14CEulerClothObj[16] __asm__("_vt$14CEulerClothObj") = {
     0x00000000, (u_int)AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__9CClothObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix, 0x00000000, (u_int)Tick__14CEulerClothObjf
 };
+#endif
 /* .sdata 4 B */
 u_int sym__23CEulerGlobalInteraction_s_bUseWorldWind[1] __asm__("_23CEulerGlobalInteraction$s_bUseWorldWind") = {
     0
