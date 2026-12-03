@@ -21,10 +21,10 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-vu0b | `native-vu0b`, `..\worktrees\native-vu0b` | [native-vu0b.md](native-vu0b.md): Step 7.2's rest: pure VU0 entry points, INIT_REGS as a table, the VU0 interpreter deleted; owns vu.c and native_vu0.c for its run |
 | native-lists | `native-lists`, `..\worktrees\native-lists` | [native-lists.md](native-lists.md): Step 6's last part: the opening's lists and the natives' jobs without packets; owns the renderer and natives for its run |
 | native-map | `native-map`, `..\worktrees\native-map` | [native-map.md](native-map.md): Step 9 items 1-5 (32-bit): the PS2 address map taken apart; done, merged (items 6-7 are main's) |
-| native-m64-data | `native-m64-data`, `..\worktrees\native-m64-data` | [native-m64-data.md](native-m64-data.md): 64-bit: the data units' pointer words typed, the file-backed structures behind offsets |
-| native-m64-types | `native-m64-types`, `..\worktrees\native-m64-types` | [native-m64-types.md](native-m64-types.md): 64-bit: one definition per object, the pointer casts in game code |
-| native-win | `native-win`, `..\worktrees\native-win` | [native-win.md](native-win.md): Step 14.4: the game as a native Windows executable per release; no ELF loader, linux_abi.c or signals.c |
-| native-blur | `native-blur`, `..\worktrees\native-blur` | [native-blur.md](native-blur.md): the feedback blur (stage intro, opening scene 06) as the PS2 shows it; owns the renderer files for its run |
+| native-m64-data | `native-m64-data`, `..\worktrees\native-m64-data` | [native-m64-data.md](native-m64-data.md): 64-bit: the data units' pointer words typed, the file-backed structures behind offsets (first run merged at 77676a3d; second run from 09ee4651: vertex animations, water, cloth loader, maindata, group_info) |
+| native-m64-types | `native-m64-types`, `..\worktrees\native-m64-types` | [native-m64-types.md](native-m64-types.md): 64-bit: one definition per object, the pointer casts in game code (first run merged at 09ee4651; second run from there: cloth, the other C++ classes, C types, the casts) |
+| native-win | `native-win`, `..\worktrees\native-win` | [native-win.md](native-win.md): Step 14.4: the game as a native Windows executable per release; no ELF loader, linux_abi.c or signals.c; done, merged (a55fc1a7) |
+| native-blur | `native-blur`, `..\worktrees\native-blur` | [native-blur.md](native-blur.md): the feedback blur (stage intro, opening scene 06) as the PS2 shows it; done, merged (d36f7c03) |
 
 ## Rules every lane keeps
 
@@ -56,7 +56,10 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
   runs (soaks, the attract loop, stall hunts, speed measurements). Lockstep runs (`DW2_LOCKSTEP=1`: the same frames
   and digest at any speed), builds and `verify5.sh` run without it; a build uses `--jobs 6` at most so three can
   share the 14 cores. Hold the lock for one run at a time. (Changed 2026-12-01: locking everything made a queue an
-  hour long.)
+  hour long.) (2026-12-03: runs of one program whose digests differed in short windows were the digest, not the
+  game: the port's packet block, mapped where the system chose, lay over a game float in about one run in seven,
+  and the digest took the number for a pointer. Since main's fix the port's blocks lie above the arena in digest
+  runs; a window that comes and goes between runs of one program is a bug to report to main.)
 - A build for a lane: `python3 tools/pc_port/pc_link.py --out $OUT/pc-us --evidence $OUT/link-us --region us
   --jobs 14` then `sh port/host_linux/build.sh $OUT/lin $OUT/pc-us us` (Windows host: `port/host_windows/build.sh
   $OUT/win $OUT/pc-us us`).

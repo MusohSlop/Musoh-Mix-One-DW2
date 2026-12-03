@@ -148,9 +148,16 @@ def sdk_copy(unit):
                     raise SystemExit(f'pc_syntax: {name}: the text of a PC patch is not there once: {old[:60]}')
                 out = out.replace(old, new)
             out = '#include "mods.h"\n' + out
-    d = Path(tempfile.mkdtemp(prefix='pc_sdk_'))
+    # One folder per unit and text, reused by every build (a fresh mkdtemp per compile left 70,000 folders on the
+    # guest by 2026-12-03); written through a rename, so builds side by side never see half a file.
+    import hashlib
+    d = Path(tempfile.gettempdir()) / ('pc_sdk_' + hashlib.sha1((str(src) + '\0' + out).encode('utf-8', 'replace')).hexdigest()[:16])
+    d.mkdir(exist_ok=True)
     p = d / src.name
-    p.write_text(out)
+    if not p.exists() or p.read_text(errors='replace') != out:
+        t = d / (src.name + '.%d.tmp' % os.getpid())
+        t.write_text(out)
+        os.replace(t, p)
     return p
 
 
