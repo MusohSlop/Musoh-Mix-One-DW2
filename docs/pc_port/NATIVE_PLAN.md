@@ -41,6 +41,26 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Lane native-initwords, 2026-12-03 (second run, on its branch): the census's two gaps the review found.**
+- **`packet_words.py`** now sees a GIF tag built 32 bits at a time (two stores into an object's words 2n and 2n + 1
+  whose constants or constant parts make a tag, and the register list after it: set_vu1_part_obj's gifTag[0..3],
+  CreateFlagData's gif[0..3]) and a read-modify-write of a tag word's EOP or NLOOP through its address or an index
+  (FlushCells' `((u32 *)Pinf.last)[20] |= 0x8000`, init_dprint's `*p &= 0xffff8000`). Every documented exception
+  names its file, functions and words; a row without a function or value filter, or one that matches no site, is a
+  fault of the table and fails the VERDICT. The whole-file rows are gone.
+- With the strict table, the first run's sources had **68 run-time sites outside the exceptions in 31 functions**
+  (unread words the whole-file rows hid: SetGsRegster's DMA END, the A+D tags in quadword 2 of the stage's register
+  writes, which gs_mark never reads, the texture records' tags, the model unit's VIF and tag words, the arrows' VIF
+  quadwords, the trail's VIF quadword and A+D tag, the stage cells' packet for the natives off ...). Guarded out
+  (PC guard, PS2 text in the `#else`); now **0 (PASS), 0 faults**. **Read on the PC: 42 sites in 23 functions**, each
+  word with its reader (packetwords.md "Read on the PC": main's port-side step); 42 numbers, 38 data words.
+- Tests (guest, US 32-bit, main b7c663dd merged first and built beside, both `DW2_DIGESTREL=1`, side by side):
+  Free Mode 14,468 ticks every tick equal, 30/30 frames; soak 37,069 equal, 30/30; opening 17,262 equal, 54/55
+  (frame 2800, the blur's, 3 pixels by 1); JP, EU, FR, DE Free Mode (region builds of both trees, 2010/2055 units, 0
+  failed): 15,543, 15,911, 16,314, 16,142 ticks every tick equal, 30/30 each, no float trap; census PASS; verify5: 11 wave units (12 functions) match
+  in five releases, the 15 legacy ids as at main (jp 22 exact; us, eu, fr, de 21 exact and 1 failed claim, the
+  same at b7c663dd).
+
 **Lane native-initwords, 2026-12-03 (first run, on its branch): section 1 item 1's game side, the census and the
 guards.**
 - **`tools/pc_port/packet_words.py`** (scan, report): every unit pc_link.link_items compiles in five releases

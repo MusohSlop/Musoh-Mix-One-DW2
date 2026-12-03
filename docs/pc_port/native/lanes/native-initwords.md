@@ -99,6 +99,22 @@ the PC (for main), the tests item by item, every "Decided (agent)".
      to r_draw_env, which never reads tags[0]: an unread packet word filed as read. Give every exception a function
      and a value (or word) filter, so a new or unread word in such a file shows; guard out the unread ones found.
   Then the census again (VERDICT, read rows), verify5 of edited units, the A/B as in the first run.
+- 2026-12-03, second run, done (both gaps, in order). Commits: 4fff7648 (the census: 32-bit tag pairs, tag-bit
+  read-modify-writes, every exception by function and word, faults of the table in the VERDICT), da6a1cee (main
+  b7c663dd merged: native-m64-port's port), 5bf644cd (the unread words found guarded out, packetwords.md).
+  Census, five releases: with the first run's table PASS (102 read, 39 numbers); with the strict table at the
+  first run's sources FAIL, 68 run-time sites outside the exceptions in 31 functions; now 0 (VERDICT PASS, 0 faults
+  in the table). Read on the PC: 42 sites in 23 functions (each word with its reader); 42 numbers of a packet word's
+  shape (34 functions); 38 data words. Tests: the Log's last entry.
+- Left (main's, port side): the 42 "read" rows of packetwords.md, now each a word the reader takes: init_env_packet's
+  and the briefing's MSCAL/MSCNT (env_mark, brief_mark), the cells' two tags per cell and their EOP
+  (draw_one_cell_image, FlushCells/flush_blocks/close_stage_base_data: lay_out, third, base_code), the vertices' tag
+  of the 10 drawenv quadwords (drawenv_mark's denv.gif), the arrows' tags and register lists (draw_arrow, vm_kick),
+  the particles' draw tag and register list (dw2_native_particle_env) and MakeParticleDataPS2's (dw2_scene_block,
+  sh_end), the trail's strip tag word for its PRIM (InitLocusData, set_locus_tex_on: d2s_ref_locus), the scenes'
+  frame packets (CClothPrim, CreateEnvelope, CreateFlagData: sc_decode and the program's kick), the plane's tag
+  (dw2_scene_image), the texture images' IMAGE tags (dw2_list_xfer's NLOOP), gSetDIMX's and SetGsRegster's tags
+  (r_draw_env's NLOOP, dw2_render_play's PRE/PRIM).
 
 ## Log
 - Decided (agent): the census reads GIMPLE, not the source text. Each unit pc_link.link_items compiles (five
@@ -161,3 +177,48 @@ the PC (for main), the tests item by item, every "Decided (agent)".
   Results: both trees 2042 of 2042 units, 0 failed; Free Mode 11,275 ticks compared, every tick equal, 30 of 30
   frames identical; census VERDICT PASS (packetwords.md regenerated from the merged tree: line numbers of five rows
   moved); verify5 of the five co-edited units: 5 of 5 functions match in jp, us, eu, fr, de.
+- Second run (the review's two gaps). Decided (agent): a GIF tag built 32 bits at a time is two stores into one
+  object's words 2n and 2n + 1 (an array index, or MEM[(int *)p + NB] with a 32-bit type), each a constant or a
+  value with a constant part (`x | C`, `x + C`, through conversions and `iftmp` temporaries); the pair counts when
+  the 64-bit word has a GIF tag's shape (gif_name: bits 16-45 clear, so the high word's low 14 bits are zero), and
+  the pair after a tag is its register list. A pointer reassigned between the stores starts a new object. Where a
+  temporary takes a different constant in each arm (CreateFlagData's `vertical ? 0x302e4000 : 0x300e4000`), the
+  last arm's value is the row's word (PRIM 0x1c; the other arm's 0x5c is the same site).
+- Decided (agent): a read-modify-write of a tag word is a site when it sets or clears EOP (`| 0x8000`, `& ~0x8000`)
+  or replaces NLOOP (`& ~0x7fff`) on a word loaded from the same place, reached by its address or an index (or a
+  member whose name says tag/gif); a member named otherwise is a flag word (the first scan's 4 such rows:
+  draw_event_flag's and vertex_anim_object_clip2's `object->flags |= 0x8000`, unit_algo_one's `unit->action`,
+  FlushBgmReq's `gBgmReq.volume`). A count added to a tag word (`*Cbp += Sp_cnt`) is an addition like any other and
+  is not a site; flush_dprint's was found beside init_dprint's NLOOP clear and guarded by hand.
+- Decided (agent): every exception row has a function and a value filter (the census's description of the word);
+  a row without one is not applied and counts as a fault of the table, and so does a row that matches no site (a
+  stale row would hide a future word): both make the VERDICT FAIL. The read rows were rebuilt by reading each
+  reader: gs_mark (the stage's register writes) takes the n pairs from quadword 3 by its caller's count and never
+  the A+D tag in quadword 2; d2s_ref_env, slot_F57's RegEnvLate and dw2_xfer_late read pairs only; draw_arrow lays
+  out the model and the list from their quadword 1; native_model.c reads the unit's quadwords 2-3, 5 and 9 on;
+  d2s_ref_locus reads the strip tag's PRIM; r_draw_env reads the tag's NLOOP, PRE and PRIM, not the register list
+  nor the quadword before it. Of the first run's 102 read rows, 42 are read; the rest were unread words.
+- Decided (agent): a word only a development dump lists (native_dev.c's DW2_MODELDUMP listing of a model's unit
+  packet, quadwords 0-13) is not read: the dump prints memory, nothing acts on it.
+- Decided (agent): the copy rows of gDispShadowHead and gInitVU1Packet (disp_shadows, InitDrawVU1 hand the table's
+  address to d2s_ref_env, which reads its pairs from quadword 2) are documented numbers: no packet word of them is
+  written or read at run time; the tables' words stay listed as data.
+- Decided (agent): as the first run did for the scenes, the stage cells' packet path for the stage natives off is
+  PS2-only: draw_one_cell writes nothing then (no VU1 since Step 6: it drew nothing), stage_base_head is PS2-only,
+  FlushCells closes only draw_one_cell_image's batch; close_stage_base_data and flush_blocks keep their native close
+  and, natives off, only reset the count; helpers with no caller (init_stbase_head, set_fogc_test) keep PC bodies
+  with the room and the pairs, without the VIF codes and tags.
+- Decided (agent): main moved during the run (b7c663dd: native-m64-port's port, no game source): merged before the
+  guards' tests, the exceptions' reader lines updated to it (dw2_scene_block 3638, dw2_scene_batch 3670,
+  dw2_scene_image 3696, r_draw_env 1148, dw2_render_play 503), and every test compares my tree with b7c663dd built
+  beside it from the same commands.
+- Second run's tests (guest; my tree = 5bf644cd, main b7c663dd merged; main's b7c663dd built beside; both
+  `DW2_DIGESTREL=1`, side by side under the guest's lock): pc_link US 2042 of 2042, 0 failed, both; US Free Mode
+  14,468 ticks compared, every tick equal, 30 of 30 frames; soak 37,069 ticks equal, 30 of 30; opening 17,262 ticks
+  equal, 54 of 55 (frame 2800, the blur's, 3 pixels by 1: the frame that differs between two runs of one program);
+  JP, EU, FR, DE Free Mode (region builds of both trees, 2010/2055 of 2010/2055 units, 0 failed): 15,543, 15,911,
+  16,314, 16,142 ticks compared, every tick equal, 30 of 30 frames each, no float trap. No digested word changed, so
+  no dump comparison. verify5: the 11 wave units (12 functions) match in jp, us, eu, fr, de; the 15 legacy ids (17
+  units): jp 22 exact, 0 failed; us, eu, fr, de 21 exact, 1 failed claim each, the same at b7c663dd. Census VERDICT
+  PASS (packetwords.md regenerated from the merged tree). A wait loop of this lane's first run (started 12:33,
+  waiting on a v2.log that never came) was still on the guest: stopped by its PID.
