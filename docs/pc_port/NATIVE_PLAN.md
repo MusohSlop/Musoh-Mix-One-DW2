@@ -41,6 +41,24 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**native-m64-types second run handed back (2026-12-03, branch `native-m64-types`; brief lanes/native-m64-types.md):
+the C++ classes' views agree in 64-bit; goal 2 started.** `m64_views.py` now compiles C++ with
+`-femit-class-debug-always` (a class with virtuals had been described only where its key function is, so most C++
+views were missing: 132 disagreeing type names in US at the start of the run, not 119) and ignores empty views. Done
+(US, all views agree): the cloth object under 13 names (27 views; 146_EulerClothObj's Tick and ctor compile for x86-64
+with 141_ClothObj.h's CPtrArray layouts; CEulerClothObj's part 16-aligned at 0x18140), CClothData (64-bit offsets
+for lane native-m64-data's loader in the brief), the collision objects, CTexture (its GIF environments 16-aligned),
+CEffect2D, the scenes (the vtable slot that eight and then 22 views name `int unknown`), CBaseObj, CTextureManager (39
+units), CModelData (0x18-0x20 are counts), CBaseModelObj/CLightModelObj/CModelObj (fog word at 0x120 named so the
+derived part starts at 0x124, 16-aligned in 64-bit), CHorseObj, the CPtrArray templates. Goal 2: 54 lines in 31 game
+units, every integer cast of a pointer sum/compare/test that goes back into a pointer is `__UINTPTR_TYPE__` /
+`__INTPTR_TYPE__` (casts audit, game units: 176 -> 119 sites). Decided (agent) calls in the brief's Log. Left: CHumanObj
+and CEffect3D, ~95 C type names (Sheet's `next` pointer at 8 first), the sums kept in integers and every "pointer
+kept in an integer" row, eleven Sheet views and others whose units live outside the repository (main's). Tests: the
+32-bit program unchanged (every object identical to main 09ee46519's but InitOpening's anonymous-namespace tag; the
+linked .text/.rodata/.data identical) in all five releases, so no lockstep run was needed; verify5 for every edited
+unit (failures only where 09ee46519 fails the same).
+
 **native-m64-types handed back (2026-12-03, branch `native-m64-types`; brief lanes/native-m64-types.md): the
 first objects' views agree in 64-bit.** Tools: `m64_views.py` (per type name, from the DWARF of a -m32 and a -m64
 compile: do the views of an object give every member one 64-bit offset; "hidden pointer" = a view pads over another

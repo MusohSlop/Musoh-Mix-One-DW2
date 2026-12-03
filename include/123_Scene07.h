@@ -47,7 +47,11 @@ struct Human207 : Actor207 {
     int count;                  /* 0x3e4 */
     void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene207 { void *unknown; Human207 *actors[7]; Human207 *soldiers[16]; int ticks[4]; int cut; };
+#else
 struct Scene207 { int unknown; Human207 *actors[7]; Human207 *soldiers[16]; int ticks[4]; int cut; };
+#endif
 
 struct Effect207;
 extern Effect207 *_10CBaseScene$m_pEffect3D, *_10CBaseScene$m_pEffect2D;

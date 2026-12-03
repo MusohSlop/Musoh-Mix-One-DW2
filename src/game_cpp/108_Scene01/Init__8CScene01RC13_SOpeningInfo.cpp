@@ -58,7 +58,11 @@ struct Pot {
 
 struct Scene01Info{int leader,stage,time,weather;};
 struct Info01{Scene01Info scene01;char pad[208-sizeof(Scene01Info)];int skip;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene01{void*unknown;Human01*actors[1];};
+#else
 struct Scene01{int unknown;Human01*actors[1];};
+#endif
 extern Human01 *_10CBaseScene$m_leaderArray[4099];
 extern int _13CSceneManager$m_nCurrentTick,nMotionStop;
 extern float g_fPI;

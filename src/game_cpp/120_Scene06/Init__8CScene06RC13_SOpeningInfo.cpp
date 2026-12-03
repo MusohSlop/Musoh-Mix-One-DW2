@@ -38,7 +38,11 @@ struct Human206 : Actor206 {
     int count;
     void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene206 { void *unknown; Human206 *actor; };
+#else
 struct Scene206 { int unknown; Human206 *actor; };
+#endif
 struct SceneInfo206 { int leader; int time; int weather; };
 struct OpeningInfo206 { char pad0[88]; SceneInfo206 scene; };
 struct Sprite206 { char pad[240]; int id, pad2, enabled; };

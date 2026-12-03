@@ -41,7 +41,11 @@ struct Human205 : Actor205 {
     int count;
     void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene205 { void *unknown; Human205 *actor; };
+#else
 struct Scene205 { int unknown; Human205 *actor; };
+#endif
 struct SceneInfo205 { int leader; int stage; int time; int weather; };
 struct OpeningInfo205 { char pad0[72]; SceneInfo205 scene; };
 struct Effect3D205;

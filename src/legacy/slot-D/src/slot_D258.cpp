@@ -2,7 +2,11 @@ struct Header246{char pad[28];int frames;};
 struct MotionData246{Header246*data;};
 struct Motion246{MotionData246*data;int first,end,current;int End(){return end;}void Current(int n){current=n;}void Assign(MotionData246*m){int last=m->data->frames-1;data=m;current=0;first=0;end=last;}};
 struct Actor246{char pad0[86];unsigned char visible,pad1,draw;char pad2[143];Motion246 motion;char pad3[36];bool active;char pad4[32];Motion246 secondary;void Visible(bool b){visible=b;}void Enable(bool b){draw=b;active=b;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene246{void*unknown;Actor246*actors[7];};
+#else
 struct Scene246{int unknown;Actor246*actors[7];};
+#endif
 struct Sprite246{char pad[240];int id,pad2,enabled;};
 struct Manager246{char pad[0x400c];Sprite246*sprite;};
 extern void *_10CBaseScene$m_pEffect3D;

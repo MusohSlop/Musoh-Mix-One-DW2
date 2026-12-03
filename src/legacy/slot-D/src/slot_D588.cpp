@@ -12,7 +12,11 @@ struct Cloth251{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ?
 struct Cloth251{char pad[0x80b0];bool reset;};
 #endif
 struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){int n=count;if(n>0){Cloth251**p=cloth;do{(*p++)->reset=true;}while(--n);}}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene251{void*unknown;Human251*actors[3];Human251*others[12];};
+#else
 struct Scene251{int unknown;Human251*actors[3];Human251*others[12];};
+#endif
 extern MotionData251 *_13CSceneManager$m_motionArray[515];
 extern ModelData251 *_13CSceneManager$m_modelArray[515];
 extern char _10CBaseScene$m_clothArray[16396];

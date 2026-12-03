@@ -110,6 +110,13 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   offsets, MakeLocusPacket), long one-line legacy functions (result_refrection.c:20, fobjdata_address.c,
   slot_B_water_pointer.c, slot_F37.c, slot_F41.c), Scene07's `Assign` (`data = (unsigned int)m`), csel's `fog`;
   and every "pointer kept in an integer" row (a field or variable to retype).
+- 2026-12-03, run 2 commit 4: the scene object's vtable slot typed in 22 more views (Scene01/205/206/207/207r/243/
+  245/246/251/266/282, CScene08's SetupCut6; 10 game and 11 legacy units, two headers); Update__8CScene05's CEffect2D
+  and CEffect3D 16-aligned (PAL views). C++ classes still disagreeing, all releases: CHumanObj, CEffect3D;
+  CCollisionObject only by vu0LoadMatrix's vptr-less view's size (0x250 -> 0x250 against 0x258: no member moves, no
+  array or `new` of that view); PAL's CScene05 only by an empty base class's one byte over the explicit vtable slot
+  (no member moves). Types disagreeing: us 99, jp 96, eu/fr/de 102 (at the run's start, with the new compile flag:
+  us 132).
 - **For lane native-m64-data (CClothData's loader):** CClothData in 64-bit (every view agrees): 0x00-0x2c as in the
   file (ints and floats, unchanged), then the pointers 8 bytes each from 0x30: m_flags 0x30, m_quads 0x38,
   m_basePos 0x40, m_baseNormal 0x48, m_weights 0x50, m_tex 0x58, m_collision 0x60; size 0x68. SClothTex: addr 0x00

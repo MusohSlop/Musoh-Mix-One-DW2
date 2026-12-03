@@ -13,7 +13,11 @@ struct Actor251;
 struct Actor251{char pad0[86];unsigned char visible,pad1,draw;char pad2[135];Actor251*parent;int bone;Motion251 motion;char pad3[28];Data251*model;int pad4;bool active;char pad5[32];void Visible(bool b){visible=b;}void Active(bool b){active=b;}void Enable(bool b){draw=b;active=b;}};
 struct Cloth251{char pad[0x80b0];bool reset;};
 struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){int n=count;if(n>0){Cloth251**p=cloth;do{(*p++)->reset=true;}while(--n);}}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene251{void*unknown;Human251*actors[3];int cut;int ticks[3];};
+#else
 struct Scene251{int unknown;Human251*actors[3];int cut;int ticks[3];};
+#endif
 extern Data251 *_13CSceneManager$m_motionArray[515],*_13CSceneManager$m_modelArray[515];
 extern char _10CBaseScene$m_clothArray[16396];
 extern "C" void SetMotion__13CBaseModelObjP11CMotionData(Actor251*,Data251*);

@@ -1,6 +1,10 @@
 struct Obj266{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];virtual ~Obj266();virtual void Update();void Visible(bool b){visible=b;}};
 struct Actor266{char pad0[86];unsigned char visible,pad1,draw;char pad3[195];bool active;void Visible(bool b){visible=b;}void Enable(bool b){active=b;draw=b;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene266{void*unknown;Actor266*actors[7];Actor266*soldiers[16];int ticks[4];int cut;};
+#else
 struct Scene266{int unknown;Actor266*actors[7];Actor266*soldiers[16];int ticks[4];int cut;};
+#endif
 struct Header266{char pad[28];int frames;};struct Motion266{Header266*data;};
 extern Obj266 *_10CBaseScene$m_pEffect3D,*_10CBaseScene$m_pEffect2D;
 extern Obj266 *_10CBaseScene$m_horseArray[4099];

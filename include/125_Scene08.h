@@ -47,7 +47,11 @@ struct Human251 : Actor251 {
     int count;
     void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene251 { void *unknown; Human251 *actors[3]; Actor251 *others[12]; };
+#else
 struct Scene251 { int unknown; Human251 *actors[3]; Actor251 *others[12]; };
+#endif
 
 extern MotionData251 *_13CSceneManager$m_motionArray[515];
 extern ModelData251 *_13CSceneManager$m_modelArray[515];

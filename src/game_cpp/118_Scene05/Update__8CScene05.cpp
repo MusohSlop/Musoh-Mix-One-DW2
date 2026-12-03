@@ -13,12 +13,18 @@ namespace CU { template <class T, int N> class CPtrArray; }
 
 class CEffect3D {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));  /* PC: CBaseObj's 64-bit alignment */
+#endif
     char m_pad0[92];
     virtual ~CEffect3D();
     virtual void Update();
 };
 class CEffect2D {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));  /* PC: CBaseObj's 64-bit alignment */
+#endif
     char m_pad0[92];
     virtual ~CEffect2D();
     virtual void Update();
