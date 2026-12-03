@@ -175,6 +175,39 @@ for _name, _pairs in {
                                'struct Sheet {char prefix[8];' + _M64_HEAD + 'char dw2_prefix_10[32];')],
         'rambuwa0_tail01.c': _M64_RAMBU, 'rambuwa1_schedule07.c': _M64_RAMBU, 'rambuwa2_family.c': _M64_RAMBU,
         'rambuwa3_family.c': _M64_RAMBU,
+        # the battle unit (0x250; 0x280 on x86-64: pointers at 0x70-0x88, 0x1fc, 0x21c, 16-aligned from 0x90) and
+        # its group (0x14e0; 0x16a0: nine units, a pointer at 0x14dc), as unit_algo_one.c's Unit and UnitGroup
+        'shift_same_lifetimes.c': [
+            (' char p2[0xc];unsigned char team;char p3[0x27];unsigned *status;',
+             ' char p2[0xc];unsigned char team;char p3[0x23];void *dw2_p70;unsigned *status;'),
+            (' char p4[0x10];Mount *mount;short action;char p5[6];float angle;',
+             ' void *dw2_p78[4];Mount *mount;short action;char p5[2];' + _M64_A10.replace('a10', 'a90')
+             + 'char dw2_p5_90[4];float angle;')],
+        'set_damage_effects.c': [
+            (' unsigned char prefix[0x24];int *flags;unsigned char gap28[0x150-0x28];Vector position;',
+             ' unsigned char prefix[0x20];void *dw2_p70;int *flags;void *dw2_p78[5];unsigned char dw2_gap3c[4];'
+             + _M64_A10.replace('a10', 'a40') + 'unsigned char gap28[0x150-0x40];Vector position;'),
+            ('unsigned char gap191[0x1c0-0x191];float damage;',
+             'unsigned char gap191[0x1ac-0x191];void *dw2_p1fc;unsigned char dw2_gap1b0[0x1c0-0x1b0];float damage;')],
+        'player_move_pointer.c': [
+            (' unsigned char prefix[0x90];',
+             ' unsigned char prefix[0x70];void *dw2_p70[7];unsigned char dw2_8c[4];' + _M64_A10.replace('a10', 'a90')),
+            (' unsigned char tail[0x14e0-0xb0];',
+             ' unsigned char dw2_b0[0x1fc-0xb0];void *dw2_p1fc;unsigned char dw2_200[0x1c];void *dw2_p21c;'
+             'unsigned char dw2_220[0x30];\n'
+             ' struct { unsigned char a[0x70];void *p70[7];unsigned char a8c[4];' + _M64_A10.replace('a10', 'a90')
+             + 'unsigned char a90[0x1fc-0x90];void *p1fc;unsigned char a200[0x1c];void *p21c;unsigned char a220[0x30]; }'
+             ' dw2_units[8];\n'
+             ' unsigned char dw2_14d0[0xc];void *dw2_p14dc;')],
+        'battle_archer_direct.c': [
+            ('char pad5[44];U*status;char pad6[20];short distance;char pad7[6];float desiredHeading;',
+             'char pad5[40];void*dw2_p70;U*status;void*dw2_p78[5];short distance;char pad7[2];'
+             + _M64_A10.replace('a10', 'a90') + 'char dw2_pad7_90[4];float desiredHeading;'),
+            ('char pad11[48];float aimPitch',
+             'char pad11[0xc];void*dw2_p1fc;char dw2_pad11_200[0x1c];void*dw2_p21c;float aimPitch'),
+            ('typedef struct Army656{char pad[5340];Leader656*leader;}Army656;',
+             'typedef struct Army656{char pad[sizeof(void *)==8?0x1690:5340];Leader656*leader;'
+             'char dw2_tail[sizeof(void *)==8?8:0];}Army656;')],
 }.items():
     PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
 
