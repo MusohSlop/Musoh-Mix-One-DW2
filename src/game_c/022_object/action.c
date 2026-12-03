@@ -1,7 +1,11 @@
 #include "region.h"
 typedef unsigned long long u64;
 typedef struct Owner {char pad[16];short max;char pad2[10];unsigned char inactive;} Owner;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Model { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[32]; void *dw2_p20;u64 *flags;char pad2[0]; void *dw2_p28[5]; char dw2_pad2_3c[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float rotation[4],position[4];char pad3[96]; void *dw2_pc0[3]; char dw2_pad3_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad3_d0[128];char dw2_a150[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float x,unused,z;} Model;
+#else
 typedef struct Model {char pad[36];u64 *flags;char pad2[24];float rotation[4],position[4];char pad3[240];float x,unused,z;} Model;
+#endif
 typedef struct Player {char pad[18];short stock;char pad2[4];short mapx,mapz;int aiming;Owner*owner;Model*model;} Player;
 #if DW2_REGION >= DW2_REGION_US
 extern struct {char pad[0x3e9e];unsigned short cheat;} maindata;

@@ -57,6 +57,20 @@ typedef struct RideMount {
     float head_angle;            /* 0x5a0 */
 } RideMount;
 struct Frame;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct RideInfo { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[8]; void *dw2_p8;
+    RideMount *horse;            /* 0x0c */
+    unsigned char pad10[0]; void *dw2_p10[2];
+    struct Frame *body;          /* 0x18 */
+    unsigned char pad1c[0]; void *dw2_p1c; unsigned char dw2_pad1c_20[16]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad1c_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad1c_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad1c_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad1c_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad1c_2128[8];
+    char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float depth;                 /* 0x2130 */
+    unsigned char pad2134[20]; void *dw2_p2148; unsigned char dw2_pad2134_214c[28]; void *dw2_p2168; unsigned char dw2_pad2134_216c[28]; void *dw2_p2188; unsigned char dw2_pad2134_218c[28]; void *dw2_p21a8; unsigned char dw2_pad2134_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2134_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2134_21c4[18];
+    short side;                  /* 0x21d6 */
+    int locked;                  /* 0x21d8 */
+    unsigned int flags;          /* 0x21dc: bits 5-6 ground type */
+} RideInfo;
+#else
 typedef struct RideInfo {
     unsigned char pad0[12];
     RideMount *horse;            /* 0x0c */
@@ -69,6 +83,7 @@ typedef struct RideInfo {
     int locked;                  /* 0x21d8 */
     unsigned int flags;          /* 0x21dc: bits 5-6 ground type */
 } RideInfo;
+#endif
 
 typedef struct MotionSet {
     int pad0;
@@ -76,6 +91,69 @@ typedef struct MotionSet {
 } MotionSet;
 
 /* Motion/frame state of a unit (lives at unit + 0x50). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Frame { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float current;               /* 0x000 */
+    float end;                   /* 0x004 */
+    float speed;                 /* 0x008 */
+    float move_angle;            /* 0x00c */
+    float move_speed;            /* 0x010 */
+    float vy;                    /* 0x014 */
+    float step;                  /* 0x018 */
+    float direction;             /* 0x01c */
+    MotionEntry *motions;        /* 0x020 */
+    MotionEntry *entry;          /* 0x024 */
+    Animation *animations;       /* 0x028: motions >= 128 index from it */
+    Animation *animation;        /* 0x02c */
+    struct MotionSet *motion_set; /* 0x030 */
+    RideInfo *ride;              /* 0x034 */
+    struct Frame *rider;         /* 0x038 */
+    short motion;                /* 0x03c */
+    short next_motion;           /* 0x03e */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: 16-aligned in 64-bit, as the views that read a vector here have it (m64_views.py; a no-op in 32-bit) */
+    char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#endif
+    unsigned char pad40[4];
+    float angle;                 /* 0x044 */
+    unsigned char pad48[8];
+    float x, y, z, w;            /* 0x050 */
+    unsigned char pad60[96]; void *dw2_pc0[3]; unsigned char dw2_pad60_cc[4];
+    char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float matrix[2][4][4];       /* 0x0d0: local matrices, double-buffered by DW2_FRAME_PARITY */
+    float pivot_x, pivot_y, pivot_z, pivot_w; /* 0x150 */
+    float prev[4];               /* 0x160 */
+    float normal[4];             /* 0x170 */
+    float base_y;                /* 0x180 */
+    unsigned char pad184[4];
+    float ground_y;              /* 0x188 */
+    unsigned char pad18c[2];
+    signed char kind;            /* 0x18e */
+    signed char voice;           /* 0x18f */
+    unsigned char active;        /* 0x190 */
+    unsigned char pad191;
+    unsigned char motion_flags;  /* 0x192 */
+    unsigned char alt_motion;    /* 0x193 */
+    unsigned int controls;       /* 0x194 */
+    FrameInput input;            /* 0x198 */
+    unsigned char pad1a0[12];
+    void *ground;                /* 0x1ac */
+    short press;                 /* 0x1b0 */
+    short hold;                  /* 0x1b2 */
+    short count;                 /* 0x1b4 */
+    short charge;                /* 0x1b6 */
+    unsigned char pad1b8[4];
+    float input_direction;       /* 0x1bc */
+    float wait;                  /* 0x1c0 */
+    float distance;              /* 0x1c4 */
+    float target_direction;      /* 0x1c8 */
+    struct Frame *partner;       /* 0x1cc */
+    int view_time;               /* 0x1d0 */
+    float view_angle;            /* 0x1d4 */
+    unsigned char pad1d8[8];
+    int view_count;              /* 0x1e0 */
+    float view_base;             /* 0x1e4 */
+} Frame;
+#else
 typedef struct Frame {
     float current;               /* 0x000 */
     float end;                   /* 0x004 */
@@ -137,6 +215,7 @@ typedef struct Frame {
     int view_count;              /* 0x1e0 */
     float view_base;             /* 0x1e4 */
 } Frame;
+#endif
 
 typedef struct FrameUnit {
     unsigned char bytes[80];

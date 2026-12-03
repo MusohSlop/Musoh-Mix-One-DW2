@@ -2,6 +2,31 @@
 #include "021_frame.h"
 #include "024_ddinit.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct DisplayModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[8];
+    FrameUnit *owner;
+    void *coordinates;
+    unsigned char pad10[0]; void *dw2_p10[2];
+    Frame *frame;
+    Model *model;
+    unsigned char pad20[6];
+    signed char visible;
+    unsigned char interpolated;
+    signed char parts[4];
+    unsigned char pad2c[2];
+    short level;
+    char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char pad30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad30_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad30_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_2130[16];
+    unsigned char face[0];          /* 0x2140: the four face motions (RunFaceMotion.c's FaceMotionSet) */
+    struct { struct { float frame, rate; void *data; int r[3]; int pad18[2]; } face[4]; int count; } dw2_faces;
+    char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_face_21c4[0xc];
+    float root_height;
+    short palette;
+    unsigned short motion_flags;
+    int custom;
+    unsigned int flags;
+} DisplayModel;
+#else
 typedef struct DisplayModel {
     unsigned char pad0[8];
     FrameUnit *owner;
@@ -23,6 +48,7 @@ typedef struct DisplayModel {
     int custom;
     unsigned int flags;
 } DisplayModel;
+#endif
 
 typedef struct CharacterParam {
     unsigned char pad0[0xe8];

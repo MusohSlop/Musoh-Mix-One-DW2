@@ -2,7 +2,7 @@
 #include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit{unsigned char pad[0x14];unsigned char active,pad2[2],state;unsigned char pad3[9];unsigned char flags;unsigned char pad4,skill;unsigned char pad5[14];short timer;unsigned char tail[60]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_tail_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_tail_8c_90[272];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];}Unit;
+typedef struct Unit{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char pad[0x14];unsigned char active,pad2[2],state;unsigned char pad3[9];unsigned char flags;unsigned char pad4,skill;unsigned char pad5[14];short timer;unsigned char tail[60]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_tail_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_tail_8c_90[128]; void *dw2_p110[3]; unsigned char dw2_dw2_dw2_tail_8c_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_dw2_tail_8c_90_120[128];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];}Unit;
 #else
 typedef struct Unit{unsigned char pad[0x14];unsigned char active,pad2[2],state;unsigned char pad3[9];unsigned char flags;unsigned char pad4,skill;unsigned char pad5[14];short timer;unsigned char tail[0x16c];float pos[4];}Unit;
 #endif

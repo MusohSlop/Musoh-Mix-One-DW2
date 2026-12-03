@@ -13,7 +13,7 @@ typedef struct EventBaseParameters {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the list objects' x86-64 layout (include/dw2_listobj.h): the scheduler a cont-list object (command
    and camera at 0x70/0x78, the run callback at 0x80), the actor an event robot (the battle unit at 0x20, its
-   frame's pointers named: unit_algo_one.c's Unit, 048_event.h's EvMotion; parameters at 0x2a0, callbacks 0x2c0) */
+   frame's pointers named: unit_algo_one.c's Unit, 048_event.h's EvMotion; parameters at 0x2b0, callbacks 0x2d0) */
 typedef struct EventScript {
     u16 reserved00, id;
     char reserved04[4];
@@ -25,7 +25,7 @@ typedef struct EventScript {
     void *camera;
 } EventScript;
 
-typedef struct EventMotionState {
+typedef struct EventMotionState { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     float frame;
     char reserved04[8];
     float move_angle;
@@ -90,11 +90,11 @@ typedef struct EventActorParameters {
 typedef void (*EventCallback)(void *);
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct EventMotionActor {
+typedef struct EventMotionActor { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     char reserved00[0x8];
     void *dw2_next, *dw2_prev;
     EventMotionModel model;
-    char reservedc0[0x1fc - 0xb0];
+    char reservedc0[96]; void *dw2_p120[3]; char dw2_reservedc0_12c[4]; char dw2_a130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_reservedc0_130[220];
     void *dw2_p1fc;
     char dw2_reserved200[0x1c];
     void *dw2_p21c;

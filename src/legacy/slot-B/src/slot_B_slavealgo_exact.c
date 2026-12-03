@@ -2,12 +2,16 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit{unsigned char p[8];signed char bx,bz,cx,cz;unsigned char p1[9],side,p2[2],state,group,mode,p3[5],range,p4[0x1b];float distance,direction;unsigned char p5[44]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_p5_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p5_8c_90[16];float pos[4];unsigned char p6[240]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p6_1a0[92]; void *dw2_p1fc; unsigned char dw2_p6_200[28]; void *dw2_p21c; unsigned char dw2_p6_220[48];}Unit;
+typedef struct Unit{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char p[8];signed char bx,bz,cx,cz;unsigned char p1[9],side,p2[2],state,group,mode,p3[5],range,p4[0x1b];float distance,direction;unsigned char p5[44]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_p5_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p5_8c_90[16];float pos[4];unsigned char p6[96]; void *dw2_p110[3]; unsigned char dw2_p6_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p6_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p6_1a0[92]; void *dw2_p1fc; unsigned char dw2_p6_200[28]; void *dw2_p21c; unsigned char dw2_p6_220[48];}Unit;
 #else
 typedef struct Unit{unsigned char p[8];signed char bx,bz,cx,cz;unsigned char p1[9],side,p2[2],state,group,mode,p3[5],range,p4[0x1b];float distance,direction;unsigned char p5[0x5c];float pos[4];unsigned char p6[0x1a0];}Unit;
 #endif
 typedef struct Meta{unsigned char p[0x12],style;}Meta;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Units{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Unit unit[9];unsigned char p,leader;short id;unsigned char p1[8];Meta*meta;}Units;
+#else
 typedef struct Units{Unit unit[9];unsigned char p,leader;short id;unsigned char p1[8];Meta*meta;}Units;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct Group{unsigned char p[0x31],mode,p1[0x1a];DW2_REL32(Meta) meta;}Group;
 #else

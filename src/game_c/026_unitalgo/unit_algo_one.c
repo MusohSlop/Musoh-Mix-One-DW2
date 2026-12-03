@@ -7,15 +7,15 @@ typedef struct {char prefix[10];u8 packedFrame;} Animation;
 typedef struct {char prefix[22];u16 flags;} UnitItem;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: every pointer of the unit a pointer member and its 64-bit alignments, as in every view of it (m64_views.py) */
-typedef struct Unit{
+typedef struct Unit{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
  char p00[8];signed char cell[2];u8 block[2];char p0c[8];u8 index,p15,mode,p17,targetUnit,targetGroup,p1a,kind,inactive,dying;char p1e[3];u8 flags;
  char p22[6];u8 weapon;char p29[3];u8 followRange;char p2d[15];float distance,targetAngle;char p44[8];u8 movement;char p4d[3];float frame;
  char p54[28];void*dw2_p70;UnitFlags*behavior;void*dw2_p78;Animation*animation;void*dw2_p80,*dw2_p84,*dw2_p88;short motion;char p8e[2];
  char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char p90[4];float angle;char p98[8];float position[4];
- char pb0[0xf0];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float referencePosition[4];
+ char pb0[96]; void *dw2_p110[3]; char dw2_pb0_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pb0_120[128];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float referencePosition[4];
  char p1b0[0x30];u8 hidden;char p1e1[3];u32 action;char p1e8[4];short keyX,keyY;char p1f0[12];UnitItem*item;char p200[0x1c];void*dw2_p21c;char p220[0x30];
 }Unit;
-typedef struct {Unit units[9];u8 side,leader;char tail[10];void*dw2_p14dc;}UnitGroup;
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Unit units[9];u8 side,leader;char tail[10];void*dw2_p14dc;}UnitGroup;
 #else
 typedef struct Unit{
  char p00[8];signed char cell[2];u8 block[2];char p0c[8];u8 index,p15,mode,p17,targetUnit,targetGroup,p1a,kind,inactive,dying;char p1e[3];u8 flags;
@@ -88,8 +88,8 @@ void unit_algo_one(Unit*unit,GroupInfo*info,UnitGroup*group){
 }
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the PS2 sizes on 32 bits; on 64 bits the sizes every full view of the unit and its group has */
-typedef char check_unit_size[(sizeof(Unit)==(sizeof(void*)==4?0x250:0x280))?1:-1];
-typedef char check_group_size[(sizeof(UnitGroup)==(sizeof(void*)==4?0x14e0:0x16a0))?1:-1];
+typedef char check_unit_size[(sizeof(Unit)==(sizeof(void*)==4?0x250:0x290))?1:-1];
+typedef char check_group_size[(sizeof(UnitGroup)==(sizeof(void*)==4?0x14e0:0x1730))?1:-1];
 #else
 typedef char check_unit_size[(sizeof(Unit)==0x250)?1:-1];
 typedef char check_group_size[(sizeof(UnitGroup)==0x14e0)?1:-1];

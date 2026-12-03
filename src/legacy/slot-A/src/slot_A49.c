@@ -4,8 +4,8 @@ extern u8 maindata[];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the game object's list and pobj pointers (general_object_clip2's Gobject) */
 typedef struct Obj {struct Obj *prev;struct Obj *next;void *dw2_pobj;u8 pad[15];u8 id;unsigned int flags;} Obj;
-/* a unit group is 0x16a0 bytes on x86-64 (unit_algo_one.c's UnitGroup) */
-#define DW2_GROUP_BYTES (__SIZEOF_POINTER__ == 8 ? 0x16a0 : 5344)
+/* a unit group is 0x1730 bytes on x86-64 (unit_algo_one.c's UnitGroup) */
+#define DW2_GROUP_BYTES (__SIZEOF_POINTER__ == 8 ? 0x1730 : 5344)
 #else
 typedef struct Obj {int prefix;struct Obj *next;u8 pad[19];u8 id;unsigned int flags;} Obj;
 #endif

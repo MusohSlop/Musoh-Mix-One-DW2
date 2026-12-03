@@ -38,8 +38,14 @@
     m->coord.trans[2] += from[2] * 20.0f / dist; \
     set_next_motion(13, m, frame_); \
 }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 009_gsfunc.h's GsCoord: 0xa0 bytes, 16-aligned on x86-64 */
+typedef struct CuCoord { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float angles[4];            /* 0x00 */
+#else
 typedef struct CuCoord {
     float angles[4];            /* 0x00 */
+#endif
     float trans[4];             /* 0x10 */
     char pad20[32];
     float matrix[4][4];         /* 0x40 */
@@ -49,6 +55,31 @@ typedef struct CuCoord {
     char tail[3];
 } CuCoord;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct CuMotion { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float frame;                /* 0x000 */
+    char pad4[8];
+    float dir;                  /* 0x00c */
+    float velocity;             /* 0x010 */
+    float height;               /* 0x014 */
+    char pad18[8]; void *dw2_p20;
+    int *flags;                 /* 0x024 */
+    char pad28[0]; void *dw2_p28[4];
+    struct CuMotion *horse;     /* 0x038 */
+    short kind;                 /* 0x03c */
+    char pad3e[2];
+    CuCoord coord;              char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); /* 0x040 */
+    char padd0[0x150 - 0xd0];
+    float pos[4];               /* 0x150 */
+    float prev[4];              /* 0x160 */
+    float move[4];              /* 0x170 */
+    float top, oldtop;          /* 0x180 */
+    float ground;               /* 0x188 */
+    char pad18c[0x1ac - 0x18c];
+    union { float hwork[13]; struct { void *ground; float a[7]; void *partner; float b[4]; } dw2; };   /* 0x1ac: the ground and partner pointers (PC, 64-bit) */
+    float direction[2];         /* 0x1e0 */
+} CuMotion;
+#else
 typedef struct CuMotion {
     float frame;                /* 0x000 */
     char pad4[8];
@@ -72,6 +103,7 @@ typedef struct CuMotion {
     float hwork[13];            /* 0x1ac */
     float direction[2];         /* 0x1e0 */
 } CuMotion;
+#endif
 
 typedef struct CuInfo {
     char pad0[0x17];
@@ -82,6 +114,24 @@ typedef struct CuInfo {
     struct CuInfo *rider;       /* 0x1f0 */
 } CuInfo;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct CuUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned long long hitmask;
+    CuInfo *info;               /* 0x08 */
+    CuCoord *coords;            /* 0x0c */
+    char pad10[0]; void *dw2_p10[2];
+    CuMotion *motion;           /* 0x18 */
+    char pad1c[0]; void *dw2_p1c;
+    short count;                /* 0x20 */
+    char pad22[4];
+    signed char active;         /* 0x26 */
+    char pad27[5];
+    short mode;                 /* 0x2c */
+    char pad2e[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_3b0[3760]; void *dw2_p1260[2]; char dw2_pad2e_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_1270[3760]; void *dw2_p2120[2]; char dw2_pad2e_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_2130[24]; void *dw2_p2148; char dw2_pad2e_214c[28]; void *dw2_p2168; char dw2_pad2e_216c[28]; void *dw2_p2188; char dw2_pad2e_218c[28]; void *dw2_p21a8; char dw2_pad2e_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad2e_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad2e_21c4[20];
+    int mounted;                /* 0x21d8 */
+    int cell;                   /* 0x21dc */
+} CuUnit;
+#else
 typedef struct CuUnit {
     unsigned long long hitmask;
     CuInfo *info;               /* 0x08 */
@@ -98,6 +148,7 @@ typedef struct CuUnit {
     int mounted;                /* 0x21d8 */
     int cell;                   /* 0x21dc */
 } CuUnit;
+#endif
 
 typedef struct CuChara { char pad0[232]; float height; char pad[304 - 236]; } CuChara;
 

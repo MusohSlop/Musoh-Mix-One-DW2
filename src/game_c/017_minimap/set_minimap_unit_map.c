@@ -42,7 +42,7 @@ typedef struct MiniMapStripPacket {
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the battle unit's pointers and 64-bit alignments, as every view of it has them (m64_views.py) */
-typedef struct MiniPlayer {
+typedef struct MiniPlayer { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     MiniUnit unit;
     unsigned char pad1d[0x70 - sizeof(MiniUnit)];
     void *dw2_p70, *dw2_p74, *dw2_p78, *dw2_p7c, *dw2_p80, *dw2_p84, *dw2_p88;
@@ -50,7 +50,7 @@ typedef struct MiniPlayer {
     char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char dw2_pad_90[0x10];
     float world[4];               /* 0xa0 */
-    unsigned char padb0[0xf0];
+    unsigned char padb0[96]; void *dw2_p110[3]; unsigned char dw2_padb0_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_padb0_120[128];
     char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     float position[4];            /* 0x1a0 */
     unsigned char pad1b0[0x4c];

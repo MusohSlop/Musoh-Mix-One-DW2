@@ -12,7 +12,12 @@ extern void SetGraphicMode(int,int,int,int),msSeOff(int);
 void SetGraphicModeDefault(void) {SetGraphicMode(640,216,2,1);}
 void IntoBriefingPlayer(void) {msSeOff(0);}
 unsigned int get_attack_se(unsigned short se) {return se;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a model is 0x30 bytes on x86-64 (024_ddinit.h's Model: its pointers 8 bytes) */
+typedef struct ModelData {unsigned char unknown[__SIZEOF_POINTER__ == 8 ? 48 : 32];} ModelData;
+#else
 typedef struct ModelData {unsigned char unknown[32];} ModelData;
+#endif
 extern ModelData gModelData[39];
 ModelData *GetModelData(int index) {return &gModelData[index];}
 void UnlinkList(unsigned short *list) {*list=3;}

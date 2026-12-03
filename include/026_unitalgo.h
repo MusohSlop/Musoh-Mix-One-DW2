@@ -22,6 +22,89 @@ typedef struct {
     unsigned short flags;       /* 0x16 */
 } UnitExtra;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float dst[2];               /* 0x00: formation target x,z (leader: heading) */
+    signed char cell[2];        /* 0x08: 5000-unit map cell */
+    unsigned char block[2];     /* 0x0a: 1000-unit block */
+    char pad0c[8];
+    unsigned char index;        /* 0x14: slot in its group */
+    unsigned char side;         /* 0x15 */
+    unsigned char kind;         /* 0x16 */
+    unsigned char action;       /* 0x17 */
+    unsigned char target;       /* 0x18: unit slot inside the enemy group */
+    unsigned char enemy;        /* 0x19: enemy group */
+    unsigned char mode;         /* 0x1a */
+    char pad1b;
+    unsigned char dead;         /* 0x1c */
+    unsigned char visible;      /* 0x1d */
+    char pad1e[2];
+    unsigned char attack;       /* 0x20 */
+    unsigned char aflags;       /* 0x21 */
+    char pad22[0x0a];
+    unsigned char stance;       /* 0x2c */
+    char pad2d[5];
+    short wait;                 /* 0x32 */
+    char pad34[8];
+    float range;                /* 0x3c */
+    float face;                 /* 0x40 */
+    float pitch;                /* 0x44 */
+    int value;                  /* 0x48 */
+    unsigned char speed;        /* 0x4c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): every pointer of the unit is a pointer member in every view of it (m64_views.py); the motion
+       frame (the Frame of check_chara_coregion.c and the motion units) starts at 0x50: its pointers are 0x70-0x88,
+       0x1fc and 0x21c of the unit */
+    char pad4d[0x23];
+    void *dw2_p70;              /* 0x70: frame motions */
+    U32 *status;                /* 0x74: frame entry */
+    void *dw2_p78;              /* 0x78: frame animations */
+    void *dw2_p7c;              /* 0x7c: frame animation */
+    void *dw2_p80;              /* 0x80: frame motion set */
+    void *dw2_p84;              /* 0x84: frame ride */
+#else
+    char pad4d[0x27];
+    U32 *status;                /* 0x74 */
+    char pad78[0x10];
+#endif
+    Mount *mount;               /* 0x88 */
+    short motion;               /* 0x8c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: 0x90 (the frame's 0x40) and 0x1a0 16-aligned in 64-bit, as the views that read vectors there have them
+       (no-ops in 32-bit) */
+    char pad8e[2];
+    char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad90[4];
+    float desiredHeading;       /* 0x94 */
+    char pad98[8];
+    float wx, wy, wz;           /* 0xa0 */
+    char padac[100]; void *dw2_p110[3]; char dw2_padac_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_padac_120[128];
+    char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#else
+    char pad8e[6];
+    float desiredHeading;       /* 0x94 */
+    char pad98[8];
+    float wx, wy, wz;           /* 0xa0 */
+    char padac[0xf4];
+#endif
+    float pos[4];               /* 0x1a0 */
+    char pad1b0[0x30];
+    unsigned char active;       /* 0x1e0 */
+    char pad1e1[3];
+    U32 order;                  /* 0x1e4 */
+    char pad1e8[4];
+    short moveX, moveZ;         /* 0x1ec, 0x1ee */
+    char pad1f0[0x0c];
+    UnitExtra *extra;           /* 0x1fc */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char pad200[0x1c];
+    void *dw2_p21c;             /* 0x21c: frame partner */
+    char pad220[0x30];
+#else
+    char pad200[0x50];
+#endif
+} Unit;                         /* 0x250 */
+#else
 typedef struct {
     float dst[2];               /* 0x00: formation target x,z (leader: heading) */
     signed char cell[2];        /* 0x08: 5000-unit map cell */
@@ -103,7 +186,18 @@ typedef struct {
     char pad200[0x50];
 #endif
 } Unit;                         /* 0x250 */
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    Unit unit[9];
+    unsigned char side;         /* 0x14d0 */
+    unsigned char leader;       /* 0x14d1 */
+    short index;                /* 0x14d2: group_info[side][index] */
+    char pad14d4[8];
+    unsigned char *data;        /* 0x14dc */
+} Units;                        /* 0x14e0 */
+#else
 typedef struct {
     Unit unit[9];
     unsigned char side;         /* 0x14d0 */
@@ -112,6 +206,7 @@ typedef struct {
     char pad14d4[8];
     unsigned char *data;        /* 0x14dc */
 } Units;                        /* 0x14e0 */
+#endif
 
 extern Units *unit_group;
 

@@ -19,6 +19,26 @@ typedef struct DisplayFrame {
     char gap160[0x30];
     unsigned char visible;
 } DisplayFrame;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Disp { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad0[8];
+    Owner *owner;
+    GsCoord *coord;
+    Packet *packet[2];
+    union {
+        DisplayFrame *frame;
+        HorseInfo *horse;
+    } actor;
+    char pad1c[0]; void *dw2_p1c; char dw2_pad1c_20[4];
+    unsigned short fade;
+    signed char visible;
+    char pad27[5];
+    short moving;
+    short level;
+    sceVu0FVECTOR screen;
+    char tail[880]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_3b0[3760]; void *dw2_p1260[2]; char dw2_tail_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_1270[3760]; void *dw2_p2120[2]; char dw2_tail_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_2130[24]; void *dw2_p2148; char dw2_tail_214c[28]; void *dw2_p2168; char dw2_tail_216c[28]; void *dw2_p2188; char dw2_tail_218c[28]; void *dw2_p21a8; char dw2_tail_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_tail_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_tail_21c4[28];
+};
+#else
 struct Disp {
     char pad0[8];
     Owner *owner;
@@ -37,6 +57,7 @@ struct Disp {
     sceVu0FVECTOR screen;
     char tail[0x21e0 - 0x40];
 };
+#endif
 typedef struct PlayerData { char pad[0x20]; Owner *unit; DisplayFrame *body; char pad1[4]; Disp *disp; } PlayerData;
 extern PlayerData gPlayerData;
 extern Disp *gDData;

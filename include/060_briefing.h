@@ -70,7 +70,11 @@ typedef struct BriefingBuf {
     short frame_rect[BRI_EVENTS][4];     /* 0x63b0 (US 0x6300) */
     short frame_color[4];       /* 0x63d0 (US 0x6318) */
     unsigned char gap63d8[2 * BRI_TEXT_LEN]; /* two text buffers (US 0x6320) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    int dw2_event_data[BRI_EVENTS]; /* 0x6458 (US 0x6460): (64-bit) the pointers are in dw2_bri_event_data */
+#else
     void *event_data[BRI_EVENTS]; /* 0x6458 (US 0x6460) */
+#endif
     unsigned char gap6468[0x6540 - 0x6468];
     float object_scale[54];     /* 0x6540 */
     int mode6618; /* 0x6618 */

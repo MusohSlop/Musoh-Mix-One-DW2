@@ -34,6 +34,23 @@ typedef struct IvInfo {
     struct IvInfo *rider;       /* 0x1f0 */
 } IvInfo;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct IvMotion { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad00[0x0c];
+    float angle;                /* 0x0c */
+    float frame;                /* 0x10 */
+    float speed;                /* 0x14 */
+    char pad18[8]; void *dw2_p20;
+    IvU64 *flags;               /* 0x24 */
+    char pad28[0]; void *dw2_p28[4];
+    __INTPTR_TYPE__ busy;       /* 0x38: the rider (a pointer, pointer-sized on the PC) */
+    short kind;                 /* 0x3c */
+    char pad3e[2]; char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad3e_40[4];
+    float direction;            /* 0x44 */
+    char pad48[120]; void *dw2_pc0[3]; char dw2_pad48_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad48_d0[128];
+    char dw2_a150[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); IvVec position;             /* 0x150 */
+} IvMotion;
+#else
 typedef struct IvMotion {
     char pad00[0x0c];
     float angle;                /* 0x0c */
@@ -49,12 +66,25 @@ typedef struct IvMotion {
     char pad48[0x150 - 0x48];
     IvVec position;             /* 0x150 */
 } IvMotion;
+#endif
 
 typedef struct IvCoord {
     char pad00[0x80];
     float (*world[2])[4];       /* 0x80 */
 } IvCoord;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct IvUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad00[8];
+    IvInfo *info;               /* 0x08 */
+    IvCoord *coords;            /* 0x0c */
+    char pad10[0]; void *dw2_p10[2];
+    IvMotion *motion;           /* 0x18 */
+    char pad1c[0]; void *dw2_p1c; char dw2_pad1c_20[6];
+    signed char active;         /* 0x26 */
+    char pad27[9]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_3b0[3760]; void *dw2_p1260[2]; char dw2_pad27_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_1270[3760]; void *dw2_p2120[2]; char dw2_pad27_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_2130[24]; void *dw2_p2148; char dw2_pad27_214c[28]; void *dw2_p2168; char dw2_pad27_216c[28]; void *dw2_p2188; char dw2_pad27_218c[28]; void *dw2_p21a8; char dw2_pad27_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad27_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad27_21c4[28];
+} IvUnit;
+#else
 typedef struct IvUnit {
     char pad00[8];
     IvInfo *info;               /* 0x08 */
@@ -65,6 +95,7 @@ typedef struct IvUnit {
     signed char active;         /* 0x26 */
     char pad27[0x21e0 - 0x27];
 } IvUnit;
+#endif
 
 typedef struct IvPlayer {
     char pad00[0x20];

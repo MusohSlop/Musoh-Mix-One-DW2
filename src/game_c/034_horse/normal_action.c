@@ -4,9 +4,16 @@
 typedef struct {unsigned pad,frames;} Motion;
 typedef struct {
  float frame;char p0[4];float offset;char p1[12];float turnSpeed,target;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* PC (64-bit): 034_horse.h's HorseInfo: its pointers 8 bytes, 16-aligned at 0x40 and 0xd0 */
+ void *dw2_p20;unsigned *status;char p3[8];Motion *motion;
+ void *dw2_p34;char p4[4];short action;char p5[2];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_p5_40[4];float heading;char p6[8];float position[4];
+ char p7[0xc0-0x60];void *dw2_pc0[3];char dw2_p7_cc[4];char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_p7_d0[0x150-0xd0];float previous[4];char p8[52];unsigned flags;
+#else
  char p2[4];unsigned *status;char p3[8];Motion *motion;
  char p4[8];short action;char p5[6];float heading;char p6[8];float position[4];
  char p7[240];float previous[4];char p8[52];unsigned flags;
+#endif
  char p9[36];float desired;
 } Horse;
 #if DW2_PAL

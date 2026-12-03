@@ -4,7 +4,12 @@
 typedef unsigned long long u64;
 typedef struct {u64 data[10];} Cursor122;
 typedef struct {char header[0xc20];Cursor122 cursor[4];} Frame122;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the unit's motion frame (021_frame.h's Frame; 054_charsel.h's CselModel) */
+typedef struct {char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float frame,end;char rest[0x18];void *dw2_p20[7];char dw2_r3c[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_r40[128]; void *dw2_pc0[3]; char dw2_dw2_r40_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_r40_d0[220];void *dw2_p1ac;char dw2_r1b0[0x1cc-0x1b0];void *dw2_p1cc;char dw2_r1d0[0x200-0x1d0];} Motion122;
+#else
 typedef struct {float frame,end;char rest[0x1f8];} Motion122;
+#endif
 typedef struct {char header[0x26];unsigned char action;char gap[0x29];Motion122 motion;} Model122;
 typedef struct {char header[CSEL_PKT_OFS];Frame122 frames[2];char gap[0x190];Model122 models[28];char gap2[0x10];int phase;char gap3[0x10];int selected;char gap4[0xc];int voice,ticks;} Select122;
 extern Select122 *csel_buff;

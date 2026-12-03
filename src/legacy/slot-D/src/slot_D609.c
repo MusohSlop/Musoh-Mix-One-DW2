@@ -7,12 +7,12 @@ struct Group85 {unsigned char bytes[76];DW2_REL32(unsigned char) data;};
 struct Group85 {unsigned char bytes[76];unsigned char *data;};
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-struct UnitPart85 {unsigned char bytes[112]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_bytes_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_bytes_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_bytes_1a0[92]; void *dw2_p1fc; unsigned char dw2_bytes_200[28]; void *dw2_p21c; unsigned char dw2_bytes_220[48];};
+struct UnitPart85 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char bytes[112]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_bytes_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_bytes_90[128]; void *dw2_p110[3]; unsigned char dw2_dw2_bytes_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_bytes_90_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_bytes_1a0[92]; void *dw2_p1fc; unsigned char dw2_bytes_200[28]; void *dw2_p21c; unsigned char dw2_bytes_220[48];};
 #else
 struct UnitPart85 {unsigned char bytes[0x250];};
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-struct Unit85 {struct UnitPart85 leader,soldier[8];unsigned char tail[12]; void *dw2_p14dc;};
+struct Unit85 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));struct UnitPart85 leader,soldier[8];unsigned char tail[12]; void *dw2_p14dc;};
 #else
 struct Unit85 {struct UnitPart85 leader,soldier[8];unsigned char tail[0x10];};
 #endif

@@ -8,7 +8,11 @@
 #define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
 #endif
 typedef unsigned char u8;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));u8 pad[8]; void *dw2_p8[4];u8*data;u8 pad2[0]; void *dw2_p1c; u8 dw2_pad2_20[6];signed char active;u8 tail[9]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_tail_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_tail_3b0[3760]; void *dw2_p1260[2]; u8 dw2_tail_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_tail_1270[3760]; void *dw2_p2120[2]; u8 dw2_tail_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_tail_2130[24]; void *dw2_p2148; u8 dw2_tail_214c[28]; void *dw2_p2168; u8 dw2_tail_216c[28]; void *dw2_p2188; u8 dw2_tail_218c[28]; void *dw2_p21a8; u8 dw2_tail_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); u8 dw2_tail_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); u8 dw2_tail_21c4[28];} Model;
+#else
 typedef struct {u8 pad[24];u8*data;u8 pad2[10];signed char active;u8 tail[8633];} Model;
+#endif
 extern Model*gDData;
 extern u8 gVif1Packet[64],gDispShadowHead[64];
 extern void sceVif1PkRef(void*,void*,int,int,int,int),DispShadow(float*,void*,float,float),DispShadow2(float*,void*,float,float);

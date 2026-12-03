@@ -4,6 +4,25 @@ typedef struct MotionEntry { U flags; char pad[12]; } MotionEntry;
 typedef struct Animation Animation;
 typedef struct RideInfo RideInfo;
 typedef struct Motion { short count, flag; char *data; MotionEntry *moves; Animation *attacks; } Motion;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct DispUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad0[0x20];
+    MotionEntry *frames;
+    MotionEntry *frame;
+    Animation *attacks;
+    char pad1[0]; void *dw2_p2c[2];
+    RideInfo *position;
+    char pad2[0]; void *dw2_p38;
+    short motionIndex;
+    char pad3[2]; char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad3_40[128]; void *dw2_pc0[3]; char dw2_pad3_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad3_d0[188];
+    unsigned short frameCount;
+    signed char motionType;
+    char pad4;
+    unsigned char moving;
+    char pad5[2];
+    unsigned char variant;
+} DispUnit;
+#else
 typedef struct DispUnit {
     char pad0[0x20];
     MotionEntry *frames;
@@ -21,6 +40,7 @@ typedef struct DispUnit {
     char pad5[2];
     unsigned char variant;
 } DispUnit;
+#endif
 extern Motion gHorseMotion, gEventMotion, gMotionData[];
 extern int gMotionTable[];
 extern U gGameMode;

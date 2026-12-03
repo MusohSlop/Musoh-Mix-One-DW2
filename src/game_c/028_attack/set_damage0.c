@@ -25,6 +25,26 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 typedef struct DmgAnim { unsigned int flags; int pad[3]; } DmgAnim;
 typedef struct DmgClip { int pad; unsigned int length; } DmgClip;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct DmgMotion { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float frame, p4, speed, dir, velocity, height, knock, knockdir;
+    DmgAnim *anims;
+    unsigned int *state;
+    char pad28[0]; void *dw2_p28[2];
+    DmgClip *clip;
+    char pad34[0]; void *dw2_p34;
+    __INTPTR_TYPE__ horse;   /* (the horse it rides, pointer-sized) */
+    short kind;
+    char pad3e[2]; char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad3e_40[4];
+    float angle;
+    char pad48[120]; void *dw2_pc0[3]; char dw2_pad48_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad48_d0[128];
+    float pos[4];
+    char pad160[0x198 - 0x160];
+    unsigned short hitflags;
+    char pad19a[18]; void *dw2_p1ac; char dw2_pad19a_1b0[16];
+    float stun, nearest, nearestdir;
+} DmgMotion;
+#else
 typedef struct DmgMotion {
     float frame, p4, speed, dir, velocity, height, knock, knockdir;
     DmgAnim *anims;
@@ -43,6 +63,7 @@ typedef struct DmgMotion {
     char pad19a[0x1c0 - 0x19a];
     float stun, nearest, nearestdir;
 } DmgMotion;
+#endif
 typedef struct DmgUnit {
     char pad0[0xc];
     short hp, pad0e, maxhp, pad12;

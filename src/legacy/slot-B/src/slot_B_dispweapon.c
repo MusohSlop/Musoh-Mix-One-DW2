@@ -1,7 +1,16 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a model is 0x30 bytes on x86-64 (024_ddinit.h's Model) */
+typedef struct WeaponModel {unsigned char data[__SIZEOF_POINTER__ == 8 ? 48 : 32];} WeaponModel;
+#else
 typedef struct WeaponModel {unsigned char data[32];} WeaponModel;
+#endif
 typedef struct WeaponRange {unsigned char data[64];} WeaponRange;
 typedef struct WeaponSlot {WeaponRange*range;WeaponModel*model;int slot,id;} WeaponSlot;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct DisplayWeapons { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char pad[8]; void *dw2_p8[6]; unsigned char dw2_pad_20[16]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad_3b0[3760];WeaponSlot first;char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char pad2[0xeb0];WeaponSlot second;} DisplayWeapons;
+#else
 typedef struct DisplayWeapons {unsigned char pad[0x1260];WeaponSlot first;unsigned char pad2[0xeb0];WeaponSlot second;} DisplayWeapons;
+#endif
 typedef struct WeaponUnit {unsigned char pad[0x29],type;} WeaponUnit;
 extern WeaponModel gModelWeapon[25];
 extern WeaponRange gWeaponRange[25];

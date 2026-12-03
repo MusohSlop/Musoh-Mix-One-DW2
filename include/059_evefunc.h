@@ -220,7 +220,7 @@ extern Evrob *EvrobLiveID[];
 /* Model block at Evrob+0x60 (only the fields used here). */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the battle unit's frame (the unit's 0x50: 048_event.h's EvMotion), its pointers named */
-typedef struct EvrobModel {
+typedef struct EvrobModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char pad[0x20];
     void *dw2_p20[6];
     struct EvrobModel *parent;        /* 0x38 */
@@ -249,14 +249,14 @@ extern RunArc _sRunArc[20];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the battle unit (unit_algo_one.c's Unit), its pointers named and its 0x90 16-aligned; the unit at
    the robot's 0x20 and its frame at the robot's 0x70 on x86-64 (include/dw2_listobj.h) */
-typedef struct EvrobAim {
+typedef struct EvrobAim { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char pad[0x70];
     void *dw2_p70[7];
     unsigned char dw2_pad8c[4];
     char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     float base_x;                     /* 0x90 */
     float base_y;                     /* 0x94 */
-    unsigned char pad98[0x1fc - 0x98];
+    unsigned char pad98[120]; void *dw2_p110[3]; unsigned char dw2_pad98_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad98_120[220];
     void *dw2_p1fc;
     unsigned char dw2_pad200[0x1c];
     void *dw2_p21c;

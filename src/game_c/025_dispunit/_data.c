@@ -9,7 +9,7 @@ typedef unsigned char u_char;
 static u_int gMaxDispUnitGame[8];
 static u_int gStageClutTable[10];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
-static u_int gInitMotTblData[130] __attribute__((aligned(16)));   /* x86-64: init_motion_table.c's DispUnit, 520 bytes */
+static u_int gInitMotTblData[140] __attribute__((aligned(16)));   /* x86-64: init_motion_table.c's DispUnit (the unit's motion frame), 0x230 bytes */
 #else
 static u_int gInitMotTblData[124];
 #endif
@@ -64,13 +64,13 @@ static u_int gStageClutTable[10] = {
 };
 /* .data 496 B */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
-/* x86-64: the same values at init_motion_table.c's DispUnit offsets (its five pointers 8 bytes) */
-static u_int gInitMotTblData[130] __attribute__((aligned(16))) = {
+/* x86-64: the same values at init_motion_table.c's DispUnit offsets (the frame's pointers 8 bytes, its GsCoord 0xa0) */
+static u_int gInitMotTblData[140] __attribute__((aligned(16))) = {
     [2] = 0x3f800000, 0x40c90fdb,
-    [18] = 0x01ff0000,
-    [93] = 0x3f800000, [97] = 0x3f800000, [99] = 0x3f800000, [101] = 0x3f800000,
-    [105] = 0xff000000,
-    [117] = 0x40c90fdb, [119] = 0x437a0000
+    [22] = 0x01ff0000,
+    [99] = 0x3f800000, [103] = 0x3f800000, [105] = 0x3f800000, [107] = 0x3f800000,
+    [111] = 0xff000000,
+    [125] = 0x40c90fdb, [127] = 0x437a0000
 };
 #else
 static u_int gInitMotTblData[124] = {

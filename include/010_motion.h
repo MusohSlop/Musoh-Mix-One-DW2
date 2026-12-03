@@ -15,6 +15,18 @@
 #endif
 
 /* One bone of a motion model (0x90 bytes). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct MotionBone { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float trans[4];             /* 0x00 */
+    float rot[4];               /* 0x10 */
+    float target_trans[4];      /* 0x20 */
+    float target_rot[4];        /* 0x30 */
+    unsigned char pad40[64]; void *dw2_p80[3];
+    unsigned char dirty;        /* 0x8c */
+    unsigned char mask;         /* 0x8d */
+    unsigned char pad8e[2];
+} MotionBone;
+#else
 typedef struct MotionBone {
     float trans[4];             /* 0x00 */
     float rot[4];               /* 0x10 */
@@ -25,6 +37,7 @@ typedef struct MotionBone {
     unsigned char mask;         /* 0x8d */
     unsigned char pad8e[2];
 } MotionBone;
+#endif
 
 typedef struct MotionModel {
     unsigned char pad0[12];

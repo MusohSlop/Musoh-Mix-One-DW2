@@ -5,7 +5,11 @@
 #else
 #define HORSE_MAX 64
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Horse{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char pad[32]; void *dw2_p20[2]; unsigned char dw2_pad_28[8]; void *dw2_p30[2]; unsigned char dw2_pad_38[136]; void *dw2_pc0[3]; unsigned char dw2_dw2_pad_38_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad_38_d0[128];float pos[4];unsigned char pad2[0x30];unsigned char displayed;unsigned char pad3[0x5f];unsigned char*rider;int active,timer;short field1,field2;}Horse;
+#else
 typedef struct Horse{unsigned char pad[0x150];float pos[4];unsigned char pad2[0x30];unsigned char displayed;unsigned char pad3[0x5f];unsigned char*rider;int active,timer;short field1,field2;}Horse;
+#endif
 typedef struct Player{unsigned char pad[0x24];Horse*unit;}Player;
 extern Player gPlayerData;extern Horse*gHorseInfoTop;extern unsigned int gGameMode;
 extern void renew_frame_horse(Horse*),SetDispHorse(Horse*),GetOffHorse(void*);extern int bInViewVolumeHorse(float*);

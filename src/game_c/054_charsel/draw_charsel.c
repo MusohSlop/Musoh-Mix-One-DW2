@@ -28,7 +28,12 @@ typedef struct { CselBuff state; int fog_phase[3]; } CharSelectWork;
 extern CselBuff *csel_buff;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void kiri_move(SpritePacket *, int *, int, int);   /* as defined */
+#if __SIZEOF_POINTER__ == 8
+/* (64-bit) the fog phases' address does not fit the int the PS2 carried it in: pass the field itself */
+#define kiri_move(s, f, t, d) ((void)(f), (kiri_move)(s, ((CharSelectWork *)csel_buff)->fog_phase, t, d))
+#else
 #define kiri_move(s, f, t, d) (kiri_move)(s, (int *)(int)(f), t, d)
+#endif
 #else
 extern void kiri_move(SpritePacket *, long, int, int); /* FAKEMATCH: fog pointer passed as a long, see draw_charsel */
 #endif

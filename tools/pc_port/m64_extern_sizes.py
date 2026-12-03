@@ -61,6 +61,30 @@ def var_size(dies, d):
     return mv.type_size(dies, t) or None
 
 
+def stride_of(dies, d):
+    """the step of the variable's elements: an array's element size, or a pointer's target size (a structure,
+    union or class; or an array of them); None for anything else"""
+    t = mv.strip_type(dies, mv.aref(d))
+    if t is None:
+        return None
+    if t['tag'] == 'DW_TAG_array_type':
+        e = mv.strip_type(dies, mv.aref(t))
+        subs = [dies[c] for c in t['children'] if dies[c]['tag'] == 'DW_TAG_subrange_type']
+        size = mv.type_size(dies, e) if e is not None else None
+        if size and len(subs) > 1:          # (a two-dimensional array steps by its rows)
+            for s in subs[1:]:
+                n = mv.aint(s, 'DW_AT_upper_bound', None)
+                size = size * (n + 1) if n is not None else None
+                if size is None:
+                    break
+        return size
+    if t['tag'] == 'DW_TAG_pointer_type':
+        e = mv.strip_type(dies, mv.aref(t))
+        if e is not None and e['tag'] in ('DW_TAG_structure_type', 'DW_TAG_union_type', 'DW_TAG_class_type'):
+            return mv.type_size(dies, e)
+    return None
+
+
 def one(job):
     unit, region, m32 = job
     work = Path(tempfile.mkdtemp(prefix='xs_'))
@@ -97,6 +121,10 @@ def one(job):
                 continue            # a static: no other unit sees it (a data unit's statics are the game's
                                     # globals: the PC link makes them global, tools/pc_port/pc_statics.py)
             out.append(('decl' if decl else 'def', name, size, str(unit['source']), type_name(dies, mv.aref(d))))
+            if not str(unit['source']).endswith('_data.c'):
+                st = stride_of(dies, d if mv.aref(d) is not None else named)
+                if st and st > 1:
+                    out.append(('stride', name, st, str(unit['source']), type_name(dies, mv.aref(d))))
     except Exception as e:
         out.append(('error', str(unit['source']), str(e)[-200:], 0, ''))
     finally:
@@ -229,10 +257,13 @@ def main():
         with cf.ThreadPoolExecutor(a.jobs) as ex:
             res = list(ex.map(one, jobs))
         defs, decls = {}, collections.defaultdict(list)
+        strides = collections.defaultdict(lambda: collections.defaultdict(set))   # name -> stride -> units
         for rows in res:
             for kind, name, size, src, tname in rows:
                 if kind == 'error':
                     print('%s error %s %s' % (region, os.path.relpath(name, ROOT), size.replace('\n', ' ')[:160]))
+                elif kind == 'stride':
+                    strides[name][size].add('%s (%s)' % (os.path.basename(src), tname))
                 elif kind == 'def':
                     defs.setdefault(name, (size, src))
                 else:
@@ -249,6 +280,15 @@ def main():
             print('%s %s def %d (%s) < decl %d (%s, %s)%s' % (
                 region, name, size, os.path.relpath(src, ROOT), s, os.path.relpath(u, ROOT), t,
                 '' if len(big) == 1 else ' and %d more units' % (len(big) - 1)))
+        # Steps: the units that index a global array (or step a global pointer) with elements of different sizes
+        # (in 32-bit they agree, or the PS2 would not run): a view of an object with pointers that does not know
+        # them (`unsigned char data[32]` for a 0x30-byte model on x86-64) steps to the wrong element.
+        odd = {n: s for n, s in strides.items() if len(s) > 1}
+        print('%s: %d globals stepped with different element sizes' % (region, len(odd)))
+        for name in sorted(odd):
+            print('%s STRIDE %s %s' % (region, name, '; '.join(
+                '%d: %s' % (k, ', '.join(sorted(v)[:4]) + (' +%d' % (len(v) - 4) if len(v) > 4 else ''))
+                for k, v in sorted(odd[name].items()))))
 
 
 if __name__ == '__main__':

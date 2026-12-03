@@ -15,6 +15,16 @@ typedef struct FaceMotionSet {
     int count;                  /* 0x80 */
 } FaceMotionSet;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct FaceMotionModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[8]; void *dw2_p8;
+    MotionBone *bones;          /* 0x0c */
+    unsigned char pad10[0]; void *dw2_p10[4]; unsigned char dw2_pad10_20[16]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad10_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad10_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_2130[16];
+    FaceMotionSet faces;        char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); /* 0x2140 */
+    unsigned char pad21c4[0x21d8 - 0x21c4];
+    int custom;                 /* 0x21d8 */
+} FaceMotionModel;
+#else
 typedef struct FaceMotionModel {
     unsigned char pad0[12];
     MotionBone *bones;          /* 0x0c */
@@ -23,6 +33,7 @@ typedef struct FaceMotionModel {
     unsigned char pad21c4[0x21d8 - 0x21c4];
     int custom;                 /* 0x21d8 */
 } FaceMotionModel;
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void set_interpolate_motion(int *motion, FaceMotionModel *model, int first, int last, float rate);

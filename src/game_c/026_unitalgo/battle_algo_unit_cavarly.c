@@ -7,7 +7,7 @@ typedef unsigned int U;
 typedef struct Vec { float x, y, z, w; } __attribute__((aligned(16))) Vec;
 typedef struct MotionInfo { B pad0[4]; H flags; B pad6[4]; B frames; } MotionInfo;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit {
+typedef struct Unit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     B pad0[20];
     B special, pad15, kind, weapon;     /* 0x14 */
     B pad18[8];
@@ -28,7 +28,7 @@ typedef struct Unit {
     B pad8e[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     B dw2_pad8e_90[4];
     float angle;                        /* 0x94 */
-    B pad98[264];
+    B pad98[120]; void *dw2_p110[3]; B dw2_pad98_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); B dw2_pad98_120[128];
     Vec position;                       /* 0x1a0 */
     B pad1b0[52];
     U control;                          /* 0x1e4 */

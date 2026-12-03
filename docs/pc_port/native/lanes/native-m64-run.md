@@ -71,6 +71,13 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   32-bit run's, then faults in the character select (set_draw_model: the display model's views disagree on
   x86-64). Next: the display model (native-m64-types' "Left": canonical layout, m64_split over its ~34 views, the
   raw `+0x3b0`/`+0x1270`/`+0x2140` offsets), then run again; see the Log for the tools and how to run.
+- 2026-12-03, commit 2: canonical x86-64 layouts for the display model, the battle unit with its frame and
+  GsCoord, the horse, the event robot and the character select; the raw-offset (m2c) units remapped. The 64-bit
+  US program runs Free Mode headless through the character select and the briefing into the battle load (tick
+  5038), the wide digest equal to the 32-bit run's to tick 2555 (the briefing; from there group_info's DW2_REL32
+  words, which the map did not know: the digest's map learns them next). It faults in OpenULineFile (the field
+  objects' heaps: records carved at their PS2 sizes from a file-sized block, fieldObj's 32-byte cells). Next: the
+  field objects (fieldObj cells, the fobj/line/uline/gobj/cobj heaps and their records' views), then run again.
 
 ## How to run (guest)
 
@@ -130,3 +137,41 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   the port uses three pointers of a packet): most of its ~60 views are 32-byte arrays; the few typed views with
   pointers are made 32 bytes on x86-64. gPacket's two packets are 32 bytes each on x86-64 (four pointers), its
   two 16-byte views (slot_A135, slot_E142) step by 32 there.
+- 2026-12-03, commit 2 (canonical layouts, the m2c units):
+  - **The display model** (0x21e0 -> 0x2250 on x86-64): its six pointers at 0x08-0x1c, the two sides 16-aligned
+    (0x3b0 -> 0x3d0, the side 0xec0 -> 0xed0 with its range and model pointers at +0xeb0/+0xeb8, the second side at
+    0x1270 -> 0x12a0), the faces at 0x2140 -> 0x2180 (a face 0x28, its data a pointer), 0x21c0/0x21c4 8-aligned.
+    m64_split over its views (32 files) and by hand (008_mdlview.h MdlSide, InitDispBuffer, set_disp_model's
+    faces, SetWeaponLocus, slot_D31, disp_unit's weapon offsets, 055_weapon.h).
+  - **GsCoord** 0x90 -> 0xa0 (16-aligned; workm at 0x80, parent 0x90, dirty 0x98), and with it the **battle
+    unit's frame** (frame+0x40 the GsCoord, its pointers at 0xc0-0xc8 -> 0xe0-0xf0, 0x1e8 -> 0x230) and the
+    **battle unit**, 0x250 -> 0x290 (the group 0x14e0 -> 0x1730): runs A-E of m64_split over the frame, horse,
+    unit-record, event-motion, frame-prefix and coordinate views (MotionBone, CuMotion, DrawMotion, IvMotion,
+    EffectBone, Part, ...), hand splits where a view names a non-pointer over a pointer (calc_unit_matrix's hwork,
+    battle_algo_unit_range1_attack, AppearUnitItem, check_hit, CheckHitBrokenObject, 028_attack.h), the size
+    checks (unit_algo_one.c, DW2_GROUP_BYTES), the event robot element 0x290 -> 0x2e0 (dw2_listobj.h).
+  - **HorseInfo** (pointers at 0x20-0x34, 0xc0-0xc8, 0x1f0; 0x40 and 0xd0 16-aligned), the **character select**
+    (CselModel; csel_buff's 28 models at CSEL_VEC_OFS + 28 * 0x40 on x86-64), Model 0x20 -> 0x30, Motion 0x10 ->
+    0x20, ModelData 48, HorseModel, gInitMotTblData laid out for x86-64.
+  - **The m2c units** that address by raw offsets (draw_model_vu1, set_effects, BowAiming): a PC macro maps each
+    32-bit offset to the canonical 64-bit one (`DW2_DMV1`, `DW2_EFX`, `DW2_BOW`; identity on 32-bit) and
+    M2C_FIELD is redefined through it; lines whose base differs get a `__SIZEOF_POINTER__` choice.
+  - Allocations by `sizeof` (slot_A177's coordinates, slot_B_fragments_v2); draw_charsel passes the fog phases'
+    address itself on x86-64 (the PS2 carried it in an int).
+  - **The briefing**: brbuf's three (JP four) event pointers sit between 4-byte words the alphas use; on x86-64
+    they are kept beside the buffer (Bri_init's `dw2_bri_event_data`, set_jr_moji reads them there), so the
+    buffer's layout stays the PS2's; set_jr_moji's address sum in `__INTPTR_TYPE__`.
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072); verify5 for the 226
+    game units edited or including an edited header and 49 legacy units: jp 231/231, us 236/236, eu/fr/de
+    233/236 (PushHorseInfo, horse_action, init_horse fail at the parent too), legacy jp 68 exact (0 failed
+    claims), us 67 (1), eu 64 (4), fr/de 63 (5), as at the parent; data_check.py for 025_dispunit/_data.c: MATCH
+    in all five releases; the 64-bit US Free Mode run: 5038 ticks, digest equal to tick 2555.
+- Decided (agent): the display model, the GsCoord, the battle unit's frame and the battle unit take canonical
+  x86-64 layouts (every pointer 8 bytes, the 16-byte vectors 16-aligned), and every view and raw offset is moved
+  to them; the battle unit grows to 0x290 and its group to 0x1730. Reason: the frame's GsCoord pointers must be 8
+  bytes, and one layout for all views is the only one the ~200 views can agree on.
+- Decided (agent): m2c units with raw offsets get a per-unit PC macro mapping each 32-bit offset to the canonical
+  one (identity on 32-bit), not a rewrite: the PS2 text stays as it is and the 32-bit objects do not change.
+- Decided (agent): brbuf's event pointers live beside the buffer on x86-64 (one global), not inside it: the
+  4-byte slots are followed by words other units read at fixed offsets, so widening them would move every later
+  offset of ~38 units.

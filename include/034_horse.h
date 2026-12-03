@@ -58,6 +58,40 @@ typedef struct HorseLink {              /* the rider-side motion object; model i
     float neck;                         /* 0x5a8 */
 } HorseLink;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct HorseInfo { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float frame;                        /* 0x00 */
+    float end;                          /* 0x04 */
+    float speed;                        /* 0x08 */
+    char padc[0x14];
+    HorseMotionEntry *table;            /* 0x20 */
+    HorseMotion *motion;                /* 0x24 */
+    char pad28[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *motion_data;                  /* 0x30: the motion data (set_interpolate_motion), a pointer (64-bit) */
+#else
+    int motion_data;                    /* 0x30 */
+#endif
+    HorseLink *link;                    /* 0x34 */
+    char pad38[4];
+    short current;                      /* 0x3c */
+    short next;                         /* 0x3e */
+    HorseVector rotation;               /* 0x40 */
+    HorseVector position;               /* 0x50 */
+    char pad60[96]; void *dw2_pc0[3]; char dw2_pad60_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad60_d0[128];
+    HorseVector previous;               /* 0x150 */
+    HorseVector older;                  /* 0x160 */
+    char pad170[0x10];
+    float height;                       /* 0x180 */
+    char pad184[0xc];
+    unsigned char displayed;            /* 0x190 */
+    char pad191[0x5f];
+    HorseUnit *rider;                   /* 0x1f0 */
+    int used;                           /* 0x1f4 */
+    char pad1f8[6];
+    short number;                       /* 0x1fe */
+} HorseInfo;
+#else
 typedef struct HorseInfo {
     float frame;                        /* 0x00 */
     float end;                          /* 0x04 */
@@ -90,6 +124,7 @@ typedef struct HorseInfo {
     char pad1f8[6];
     short number;                       /* 0x1fe */
 } HorseInfo;
+#endif
 
 extern HorseInfo *gHorseInfoTop;
 extern int gGameMode;

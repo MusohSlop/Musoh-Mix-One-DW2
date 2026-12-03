@@ -4,7 +4,7 @@
    has it (include/dw2_listobj.h): 0x80 (conts), 0xb68 (vu1 parts), 0x2c0 (event robots) on x86-64 */
 typedef struct Cont{unsigned short state;unsigned char p[6];struct Cont*next;void*dw2_prev;DW2_LIST_A10;unsigned char p2[0x54];DW2_LIST_PAD(dw2_p64,0xc);void(*control)(void*,void*);}Cont;
 typedef struct Vu{unsigned short state;unsigned char p[6];struct Vu*next;void*dw2_prev;DW2_LIST_A10;unsigned char p2[0xb48];void(*control)(void*,void*);}Vu;
-typedef struct Ev{unsigned short state;unsigned char p[6];struct Ev*next;void*dw2_prev;DW2_LIST_A10;unsigned char p2[0x270];DW2_LIST_PAD(dw2_unit,0x30);void(*control)(void*);}Ev;
+typedef struct Ev{unsigned short state;unsigned char p[6];struct Ev*next;void*dw2_prev;DW2_LIST_A10;unsigned char p2[0x270];DW2_LIST_PAD(dw2_unit,0x40);void(*control)(void*);}Ev;
 #else
 typedef struct Cont{unsigned short state;unsigned char p[6];struct Cont*next;unsigned char p2[0x58];void(*control)(void*,void*);}Cont;
 #endif

@@ -24,7 +24,7 @@ typedef struct MotionInfo {
 } MotionInfo;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit {
+typedef struct Unit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char p[12];
     short hp;
     unsigned char p1[2];
@@ -41,7 +41,7 @@ typedef struct Unit {
     MotionInfo *motion_info;
     unsigned char p11[0]; void *dw2_p80; void *dw2_p84; void *dw2_p88;
     short motion;
-    unsigned char p12[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p12_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p12_1a0[68];
+    unsigned char p12[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p12_90[128]; void *dw2_p110[3]; unsigned char dw2_dw2_p12_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p12_90_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p12_1a0[68];
     unsigned int control;
     unsigned char p13[20]; void *dw2_p1fc; unsigned char dw2_p13_200[2];
     short age;
@@ -73,6 +73,15 @@ typedef struct Unit {
 } Unit;
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    Unit unit[9];
+    unsigned char side, leader;
+    short index, enabled;
+    unsigned char pad14d6[6];
+    unsigned char *definition;
+} Group;
+#else
 typedef struct Group {
     Unit unit[9];
     unsigned char side, leader;
@@ -80,6 +89,7 @@ typedef struct Group {
     unsigned char pad14d6[6];
     unsigned char *definition;
 } Group;
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"

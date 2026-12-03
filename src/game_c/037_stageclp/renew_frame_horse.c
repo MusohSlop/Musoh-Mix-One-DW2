@@ -10,6 +10,34 @@ typedef union HorseInput {
     } axes;
 } HorseInput;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct RHorse { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[32]; void *dw2_p20;
+    HorseMotion *motion;
+    unsigned char pad28[8]; void *dw2_p30[2]; unsigned char dw2_pad28_38[4];
+    short kind;
+    unsigned char pad3e[2];
+    HVec rot;
+    HVec pos;
+    unsigned char pad60[96]; void *dw2_pc0[3]; unsigned char dw2_pad60_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad60_d0[128];
+    HVec old;
+    HVec prev;
+    unsigned char pad170[0x180 - 0x170];
+    float end_height;
+    float start_height;
+    unsigned char pad188[0x190 - 0x188];
+    unsigned char fixed;
+    unsigned char pad191[0x198 - 0x191];
+    HorseInput input;
+    unsigned char pad1a0[0x1b0 - 0x1a0];
+    unsigned short count;
+    unsigned char pad1b2[0x1bc - 0x1b2];
+    float angle;
+    unsigned char pad1c0[0x1f0 - 0x1c0];
+    HorseUnit *rider;
+    unsigned char tail[0xc];
+} RHorse;
+#else
 typedef struct RHorse {
     unsigned char pad0[0x24];
     HorseMotion *motion;
@@ -36,6 +64,7 @@ typedef struct RHorse {
     HorseUnit *rider;
     unsigned char tail[0xc];
 } RHorse;
+#endif
 
 /* Unit type at 0x17 and the embedded frame motion at 0x50 + 0x3c. */
 typedef struct HorseRiderState {
