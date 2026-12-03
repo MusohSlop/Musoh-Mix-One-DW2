@@ -22,6 +22,15 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
     sceVu0Normalize(direction, delta);
     up[1] = 1.0f;
     up[0] = 0.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the game never sets up's z and w. The outer product takes direction.y * up.z, and direction.y is 0: on
+       the EE 0 times any number is 0, whatever the stack held. On the PC a stale stack word can be a NaN or an
+       infinity (an int -1 is a NaN), which made normalUL a NaN and changed the units' line-of-sight tests: the
+       US soak ran differently from tick 32436 with every local zeroed. Zero is what the EE computes with
+       (native plan Step 9.4). */
+    up[2] = 0.0f;
+    up[3] = 0.0f;
+#endif
     sceVu0OuterProduct((CVector *)normalUL.v, (CVector *)direction, (CVector *)up);
     normalUL.v[1] = 0.0f;
     sceVu0Normalize(normalUL.v, normalUL.v);
