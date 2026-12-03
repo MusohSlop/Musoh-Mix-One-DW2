@@ -117,3 +117,9 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   `-m64` switch and the port's 64-bit work; native-libm owns `port/src/mathfix.c`, a maths file beside it and its
   test tool, with small separate link-order hunks in pc_link.py / pc_win.py / the build scripts. Neither edits game
   sources.
+- 2026-12-03: native-m64-data done (second run merged at 0b1a0149); native-m64-types' second run merged at f7abc34d and
+  its third run opened from d86ee5ce with the same ownership, plus `PC_SDK_PATCH` entries in `tools/pc_port/pc_syntax.py`
+  for the SDK-assisted units' views and `tools/pc_port/cxx_virtual.py` (HorseObj's vtable entries). Lane
+  native-initwords opens: it owns the function bodies (PC branches) of the game units whose VIF codes and GIF tags it
+  guards out, `tools/pc_port/packet_words.py` and `docs/pc_port/native/memory/packetwords.md`; it shares game units
+  with native-m64-types (that lane: the structure views and casts; small separate hunks) and edits nothing in port/.
