@@ -16,6 +16,21 @@ struct SClothQuad {
     int v[4];
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+/* PC: the record's pointer words stay 4 bytes on x86-64 (offsets from the record: slot_D298, 141_ClothObj.h) */
+class CClothData {
+public:
+    char m_pad0[0x10];
+    unsigned int m_count;       /* 0x10 */
+    char m_pad14[0x18];
+    DW2_REL32_IN(SClothFlag, 0x2c) m_flags; /* 0x2c */
+    DW2_REL32_IN(SClothQuad, 0x30) m_quads; /* 0x30 */
+    unsigned int Count() const { return m_count; }
+    int FixedNormal(unsigned int i) const { return m_flags[i].fixedNormal; }
+    int Quad(unsigned int i, int k) const { return m_quads[i].v[k]; }
+};
+#else
 class CClothData {
 public:
     char m_pad0[0x10];
@@ -27,6 +42,7 @@ public:
     int FixedNormal(unsigned int i) const { return m_flags[i].fixedNormal; }
     int Quad(unsigned int i, int k) const { return m_quads[i].v[k]; }
 };
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 class CVector3N {               /* PC: the end pointer at 0x04 and the count at 0x08 (141_ClothObj.h) */

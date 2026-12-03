@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the game object's pobj pointer at 0x08 named (general_object_clip2's Gobject) */
+typedef struct Gobj{void*prev;struct Gobj*next;void*dw2_pobj;unsigned short id;unsigned char pad2[6];unsigned char x,y,pad3[3],kind,pad4,number;unsigned int flags;}Gobj;
+#else
 typedef struct Gobj{void*prev;struct Gobj*next;unsigned char pad[4];unsigned short id;unsigned char pad2[6];unsigned char x,y,pad3[3],kind,pad4,number;unsigned int flags;}Gobj;
+#endif
 typedef struct Cobj{unsigned char pad[12];Gobj*link;unsigned char pad2[6];unsigned short flags,id;unsigned char pad3[3];unsigned char kind,subtype,number;}Cobj;
 typedef struct Mobj{unsigned char pad[0x48];Cobj*owner;int value1,value2;unsigned char number,kind;}Mobj;
 typedef struct Bobj{unsigned int pad;Cobj*owner;unsigned char pad2,kind,pad3[2],x,y;}Bobj;

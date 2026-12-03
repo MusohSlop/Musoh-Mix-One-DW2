@@ -3,8 +3,9 @@ typedef unsigned int Q __attribute__((mode(TI)));
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"
 /* PC (native plan Step 9, 64-bit): CClothData is SCENE.SDF's cloth record, made pointers in place; on x86-64 each
-   of its words keeps the target's byte offset from the record (DW2_REL_FROM, include/dw2_fileptr.h), the packets'
-   data words too, so the record keeps its 0x48 bytes and the packet its 16. The 32-bit PC build compiles the same
+   of its words keeps the target's byte offset from the record (DW2_REL_FROM, include/dw2_fileptr.h), each packet's
+   data word its target's offset from the packet (its readers hold only the packet), so the record keeps its 0x48
+   bytes and the packet its 16. The 32-bit PC build compiles the same
    code as before (the macros are the plain pointers there). Its readers are the cloth classes' views. */
 struct Packet297{DW2_REL32(U) data;int qwc;U pad;unsigned short pad2,texture;};
 struct Collision297{char pad0[16];float radius;char pad1[12];float matrix[16];};
@@ -20,8 +21,8 @@ struct Cloth297*Create__10CClothDataPUI80i(Q*raw,int texture){
  DW2_REL_SET_FROM(d,d->packets,(struct Packet297*)(raw+DW2_REL_WORD(d->packets)));DW2_REL_SET_FROM(d,d->collisions,(struct Collision297*)(raw+DW2_REL_WORD(d->collisions)));
  p=DW2_REL_FROM(d,d->packets);
  for(i=0;i<d->count0+d->count1;i++,p++){
-  int n;DW2_REL_SET_FROM(d,p->data,(U*)(raw+DW2_REL_WORD(p->data)));p->texture+=texture;n=DW2_REL_FROM(d,p->data)[1]&32767;
-  if(!n)n=DW2_REL_FROM(d,p->data)[4]&32767;p->qwc=(n*3+10)/4;
+  int n;DW2_REL_SET_FROM(p,p->data,(U*)(raw+DW2_REL_WORD(p->data)));p->texture+=texture;n=DW2_REL_FROM(p,p->data)[1]&32767;
+  if(!n)n=DW2_REL_FROM(p,p->data)[4]&32767;p->qwc=(n*3+10)/4;
  }
  c=DW2_REL_FROM(d,d->collisions);
  for(j=0;j<d->count2;j++,c++){

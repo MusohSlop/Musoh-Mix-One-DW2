@@ -100,12 +100,23 @@ public:
 };
 }
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+/* PC: the record's pointer words stay 4 bytes on x86-64 (offsets from the record: slot_D298, 141_ClothObj.h) */
+struct CClothData {
+    char pad0[16];
+    int count;                  /* 0x10 */
+    char pad14[0x2c - 0x14];
+    DW2_REL32_IN(unsigned char, 0x2c) flags; /* 0x2c */
+};
+#else
 struct CClothData {
     char pad0[16];
     int count;                  /* 0x10 */
     char pad14[0x2c - 0x14];
     unsigned char *flags;       /* 0x2c */
 };
+#endif
 class CBaseModelObj;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

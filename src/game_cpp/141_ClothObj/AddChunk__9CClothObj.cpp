@@ -38,12 +38,22 @@ public:
 };
 }
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+struct CClothTex {
+    DW2_REL32_IN(unsigned int, 0x00) addr; /* 0x00 (PC: 4 bytes on x86-64, an offset from the packet: 141_ClothObj.h) */
+    unsigned int size;              /* 0x04 */
+    char pad8[6];
+    unsigned short texture;         /* 0x0e */
+};
+#else
 struct CClothTex {
     void *addr;                     /* 0x00 */
     unsigned int size;              /* 0x04 */
     char pad8[6];
     unsigned short texture;         /* 0x0e */
 };
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 class CClothObj : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
@@ -139,7 +149,11 @@ unsigned int *CClothObj::AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim
         }
         count++;
         packet[0] = (*it)->tex->size | 0x40000000;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        packet[1] = (__UINTPTR_TYPE__)(unsigned int *)(*it)->tex->addr;    /* the DMA path's word (pointers64.md) */
+#else
         packet[1] = (unsigned int)(*it)->tex->addr;
+#endif
         packet[2] = 0;
         packet[3] = 0;
         {
