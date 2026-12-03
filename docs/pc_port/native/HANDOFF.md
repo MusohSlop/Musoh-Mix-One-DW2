@@ -1,4 +1,4 @@
-# Handoff: the native conversion (written 2026-12-02, main at the commit that adds this file)
+# Handoff: the native conversion (updated 2026-12-03, main at the commit that changes this file)
 
 A fresh session continues from this file, NATIVE_PLAN.md's Progress (top of section "Progress"), AGENTS.md's last
 section and docs/pc_port/native/lanes/. Read them in that order.
@@ -27,26 +27,23 @@ section and docs/pc_port/native/lanes/. Read them in that order.
 - Measure CPU per thread after Step 6 and after Step 9 (on the guest: real-time runs under the lock; on Daniel's
   PC `run_profile.ps1` if he runs it).
 
-## Where things are (2026-12-02)
+## Where things are (2026-12-03)
 
-Done: Steps 1, 2, 4, 5, 7 (VU0 interpreter deleted), 8 (sound; the command words stay, decided), 10.1, 10.2 (the
-vertical blank run by the game's own waits, no timer signal), 10.3, and Step 6 but its last part. Merged lanes:
-native-layouts, -effects, -tests, -vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs.
+Done: Steps 1-8, 9 for Linux (no PS2 address mapped, a relocatable image with address randomisation, ps2mem.c gone:
+main adec08c9 and 620c0659 after native-map's merge e300363f), 10.1-10.3. Merged lanes: native-layouts, -effects,
+-tests, -vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs, -lists, -map. **Main's
+baselines: `~/dw2-baselines/main/620c06595/{us_free,us_soak,opening}`** (the data moved at 620c0659; e300363f's
+baselines are kept for comparing older trees). Daniel approved Wine and the 64-bit MinGW compiler on the guest
+(installed 2026-12-03). The other four releases' discs are on the guest in `/tmp/maingf/<r>/disc.bin` (main's;
+they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
 
-**native-lists is merged (e33f1882)**: no packet in the frame's lists, the opening records through draw2d, the
-packet libraries and `iop_modules` out of the link; `nm` finds none of the audit's patterns but `dw2_ps2mem_*`.
-Its digests differ from the 68b20760 baselines only by the static data's -0x1040 move (proved by dumps): **main's baselines at e33f1882 are
-recorded (frames identical to 68b20760's): compare against those.** Left from it (small, main's or a later
-lane's): `gif_scan` for the VU programs' kicks (`dw2_native_draw`: each translated program emits draws itself),
-about 45 init functions' and per-frame builders' leftover packet words (list in its brief's Log; some tags are
-still read), platform.c's `sceSif*` stubs perhaps without a caller. Step 6's measurement is in its Log (CPU no
-worse). The Step 6 exit is met but for those.
-
-Running when this was written (a subagent of the old session; it stops when the session ends):
-- **native-map** (`..\worktrees\native-map`, brief native-map.md): Step 9 items 1-7, 32-bit. Had committed 9.1
-  (register/VU pages unmapped), 9.2/9.3 (scratchpad, mirrors unmapped, cache calls deleted), 9.4 (locals zeroed,
-  game thread on the host stack, --wrap=main gone). Left: heap arena, link without fixed addresses + the moved-data
-  proof, ASLR, delete ps2mem.c/ps2mem.h/host.ld/the Windows reservation/DW2_WATCHPAGE.
+Running when this was written (subagents of this session, workflows; they stop when the session ends):
+- **native-m64-data** and **native-m64-types** (64-bit, game side: the data units' pointer words and file-backed
+  structures; one definition per object and the pointer casts). Main then does the `-m64` switch (pc_link.py, the
+  hosts' build scripts, pc_model.py, abi_shims.py: memory/port.md "The link").
+- **native-win** (Step 14.4: native Windows executables per release; it also takes the Windows side of Step 9.7, the
+  launcher's reservation and the RAM section, which live in the ELF loader it deletes). Test under Wine on the guest.
+- **native-blur** (the feedback blur, Daniel's decision, compared by eye).
 
 **To resume a lane**: look at its branch (`git log main..<lane>`) and its brief's State; start a new subagent with
 the same prompt shape as before (work only in its worktree; its brief; the rules above; the guest rules below;
@@ -54,13 +51,11 @@ temporary files in a scratchpad subfolder of its own; hand-back = commits, State
 message). If a lane's work looks finished, run its exit test yourself and merge it (`git merge --no-ff <lane>`,
 resolve NATIVE_PLAN.md conflicts by keeping both entries), then record baselines at the merge.
 
-After those two: the **64-bit lane** (Step 9's 64-bit part: docs/pc_port/native/memory/layouts64.md, data64.md,
-pointers64.md, files.md; BUILD_PLAN.md section 5.1); **Step 14.4** (native Windows executables per release, delete
-linux_abi.c, the ELF loader in host_main.c, signals.c; crash log from a Windows exception filter; cannot be run here
-because of Defender: ask Daniel for a run); the measurement after Step 6 and Step 9; the docs and settings items of
-the final audit (BUILD_PLAN.md, host READMEs, dw2.ini defaults, the launcher); then the final audit on five
-releases, Linux and Windows. Feedback blur (Daniel: add after Step 5, its own change, compared by eye) is also open:
-its state is named in `r_display` (display.c).
+Main's next items: Step 9's exit test on the other four releases (a base-against-new Free Mode comparison was
+running: /tmp/r5.sh on the guest) and the 30-minute attract loop (heap where it started); the measurement after Step 9
+(CPU per thread, real time under the lock); the -m64 switch; integrating the four lanes; the docs and settings items
+of the final audit (BUILD_PLAN.md, host READMEs, dw2.ini defaults, the launcher); then the final audit on five
+releases, Linux and Windows (Windows under Wine on the guest, and a run on Daniel's PC from Downloads if he does it).
 
 ## Tools
 
@@ -89,6 +84,6 @@ its state is named in `r_display` (display.c).
   `DW2_BACKTRACE_AT`, `DW2_PEEK`, `DW2_POKE`, `DW2_D2CHECK=1` (draw2d recordings against the packets, until
   native-lists removes it).
 
-## Audit symbols left at e33f1882 (US `nm`, the final audit's patterns)
+## Audit symbols (US `nm`, the final audit's patterns)
 
-`dw2_ps2mem_ctor`, `dw2_ps2mem_init` (native-map). (native-lists removed the rest at e33f1882.)
+None at 620c0659 (`dw2_ps2mem_*` went with ps2mem.c).
