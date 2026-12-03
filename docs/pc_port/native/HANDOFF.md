@@ -41,16 +41,13 @@ trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64
 they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
 
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
-- **native-initwords**, second run (first merged at 737290f9: census 363 -> 0 outside the exceptions, 102 words
-  still read on the PC listed with their readers in docs/pc_port/native/memory/packetwords.md for main's port-side
-  step): the census's two gaps a review found (GIF tags written as 32-bit words; whole-file exceptions).
-- **native-m64-types**, fourth run from ee79a9f5 (64-bit, game side: three views a review found missed, the list
-  objects sharing Sheet's node, the other C types, the casts' rest; run 3 merged at 81e34a85).
-  native-m64-data is done (second run merged 0b1a0149; native-m64-types' second run merged f7abc34d).
-- **native-m64-port** (from 478f74ce: the `-m64` switch, the link's x86-64 checks, port/src for 64-bit, a digest
-  that compares a 64-bit run with the 32-bit baselines; owns port/ and the build tools for its run).
-- **native-libm** (from 478f74ce: the game's float maths as the port's own, newlib's, so Linux and Windows agree bit
-  for bit).
+- **native-byname** (section 1 item 1's port side: the natives and the renderer read their inputs by name, the
+  natives emit draws instead of GIF data for `gif_scan`, `native=` gone, a port-side census).
+- **native-m64-run** (the 64-bit program runs Free Mode, the soak and the opening with its wide digest equal to the
+  32-bit runs, five releases, Linux and Windows; it took over native-m64-types' and native-m64-port's leftovers).
+Done and merged today: native-m64-data, native-m64-types (four runs, last 9711c122), native-m64-port (b7c663dd),
+native-libm (8b534069: newlib's float maths, Decided (agent)), native-initwords (b602c3d6). The guest has
+`wine64`, `libsdl2-2.0-0:amd64` and `mesa-vulkan-drivers:amd64` (2026-12-03, Daniel's standing approval).
 
 **To resume a lane**: look at its branch (`git log main..<lane>`) and its brief's State; start a new subagent with
 the same prompt shape as before (work only in its worktree; its brief; the rules above; the guest rules below;
@@ -58,23 +55,17 @@ temporary files in a scratchpad subfolder of its own; hand-back = commits, State
 message). If a lane's work looks finished, run its exit test yourself and merge it (`git merge --no-ff <lane>`,
 resolve NATIVE_PLAN.md conflicts by keeping both entries), then record baselines at the merge.
 
-Main's next items: integrating the running lanes (exit test, merge, new baselines); once native-m64-port hands port/
-back, the port items NATIVE_PLAN Progress "Main, 2026-12-03 (evening)" lists (section 1 item 1's port side: the
-natives write draws instead of GIF data for `gif_scan`, `env_mark` without VIF codes; the Windows mmap at random
-places; the crash report's old RAM window; frame_parity.c's second check_hit_part); the final audit's checks:
-`tools/pc_port/final_audit.py image|run|source` (and native-initwords' packet_words.py for item 1); the 30-minute attract loop
-(heap where it started; standing5's attract test, under the lock); the measurement after Step 9 (CPU per thread,
-`tools/pc_port/cpu_threads.sh`, real time under the lock, on a quiet guest); the docs and settings items of the
-final audit (BUILD_PLAN.md and effects/README.md row 5 done at dc147cfd; left, all in port/, after lane
-native-m64-port hands port/ back: host_linux.c's header names `dw2host.dll`; `native=` / `DW2_NATIVE`
-(`dw2_native_on` in native_model.c and native_stage.c, host_linux.c's `ini_get("native")`) still switches families
-whose packet path is gone since Step 6: make them always on and drop the setting; the launcher's renderer box has
-one entry and `settings.c` writes `renderer=vulkan`, which nothing reads: drop both; then re-read the two host
-READMEs against the program); then the final audit on
-five releases, Linux and Windows, 32- and 64-bit (Windows under Wine on the guest, and a run on Daniel's PC from
-Downloads if he does it). Four SDK-assisted units compile from `artifacts/sdk_assisted` outside the repository
-(native-m64-types' hand-back: shift_same_lifetimes.c, set_damage_effects.c, player_move_pointer.c,
-battle_archer_direct.c); their views still pad over pointers: bring them into the repository or type them there.
+Main's next items: integrating native-byname and native-m64-run (exit test, merge, new baselines); new baselines at
+the merge of native-libm (its maths moves the simulation slightly: `tools/pc_port/baselines.sh`); the measurement
+after Step 9 (CPU per thread, `tools/pc_port/cpu_threads.sh`, real time under the lock, on a quiet guest); re-read
+the two host READMEs against the program; then the final audit on five releases, Linux and Windows, 32- and 64-bit
+(`tools/pc_port/final_audit.py image|run|source`, `packet_words.py` and native-byname's port-side census for item 1;
+Windows under Wine on the guest, and a run on Daniel's PC from Downloads, which needs his word to refresh). Done by
+main this round: the 30-minute attract loop (PASS at f98bbc80: five openings, everything freed); the Windows mmap at
+Windows' own places outside digest runs, the crash report without the old RAM window and on its own stack,
+frame_parity.c's second check_hit_part gone, the launcher's renderer box and `renderer=` gone, host_linux.c's header
+(main's commit after 9711c122). The SDK-assisted units stay outside the repository; their PC changes are
+`PC_SDK_PATCH` entries (Decided (main)).
 
 ## Tools
 

@@ -123,3 +123,12 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   native-initwords opens: it owns the function bodies (PC branches) of the game units whose VIF codes and GIF tags it
   guards out, `tools/pc_port/packet_words.py` and `docs/pc_port/native/memory/packetwords.md`; it shares game units
   with native-m64-types (that lane: the structure views and casts; small separate hunks) and edits nothing in port/.
+- 2026-12-03 (night): lanes native-m64-types, native-m64-port, native-libm and native-initwords are done and merged
+  (9711c122, b7c663dd, 8b534069, b602c3d6); port/ is main's again. Two lanes open from main's commit that opens them:
+  native-byname owns port/src/render.c, render_gpu.c, draw2d.c, display.c, native_stage.c, native_model.c,
+  native_dev.c, the renderer headers (dw2_render.h, dw2_draw2d.h, dw2_native.h), include/dw2_setprim_rec.h, the game
+  units' PC branches of the item-1 sites, packet_words.py and packetwords.md, and host_linux.c's `native=` lines;
+  native-m64-run owns the 64-bit work everywhere (game views, casts and 64-bit PC branches, the data units' 64-bit
+  sizes, include/dw2_fileptr.h, PC_SDK_PATCH, the m64 tools, digest_map.py, abi_shims.py, pc_link.py, pc_win.py,
+  pc_model.py, the build scripts, digest64.c, heap.c, small 64-bit hunks elsewhere). Main keeps posix.c, runtime.c,
+  frame_parity.c, settings.c and the rest.
