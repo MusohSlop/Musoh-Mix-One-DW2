@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the game object's list and pobj pointers (general_object_clip2's Gobject) */
+typedef struct GObj {struct GObj *prev;struct GObj *next;void *dw2_pobj;char pad[15];unsigned char group;} GObj;
+#else
 typedef struct GObj {int unknown;struct GObj *next;char pad[19];unsigned char group;} GObj;
+#endif
 typedef struct {char pad[512];unsigned short stage;} Falls;
 extern Falls *g_pFalls;
 extern GObj *pGobjHead,*g_pFireGObjTable[192];

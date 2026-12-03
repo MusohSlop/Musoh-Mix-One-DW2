@@ -1,4 +1,10 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the event robot is its list node and the battle unit at 0x10 (0x20 on x86-64; unit_algo_one.c's
+   Unit): the pointers before the unit's display model (its 0x84) named */
+struct Rob31 {unsigned char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char dw2_pad10[0x70];void *dw2_p80[5];unsigned char *model;};
+#else
 struct Rob31 {unsigned char pad[0x94];unsigned char *model;};
+#endif
 extern struct Rob31 *EvrobLiveID[50];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void SetMotionFace(void*,int,int,int);   /* as defined */

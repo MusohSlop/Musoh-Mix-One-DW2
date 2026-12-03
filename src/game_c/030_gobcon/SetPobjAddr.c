@@ -20,7 +20,11 @@ void SetPobjAddr(void)
     }
     do {
         p = top;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        no = (int)(__INTPTR_TYPE__)g->pobj;   /* the file's object number, kept in the pointer's word until here */
+#else
         no = (int)g->pobj;
+#endif
         found = 0;
         next = g->next;
         for (; p != 0; p = p->next) {

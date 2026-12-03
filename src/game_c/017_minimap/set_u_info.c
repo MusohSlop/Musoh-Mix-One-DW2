@@ -75,5 +75,9 @@ void set_u_info(void)
     /* FAKEMATCH: dead use of buff after the loop (flow deletes it). It makes buff's last use
        fall outside the loop, so loop.c does not mark the &unit_buff[i] giv maybe_dead and
        eliminates the i biv with it (slt against unit_buff+0x10740), as in the original. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    count = (int)(__INTPTR_TYPE__)buff;   /* (the dead use as above; no pointer kept) */
+#else
     count = (int)buff;
+#endif
 }

@@ -6,6 +6,25 @@ typedef unsigned long long u64;
 typedef struct ListVector {float v[4];} ListVector __attribute__((aligned(16)));
 typedef struct ListMatrix {float m[4][4];} ListMatrix __attribute__((aligned(16)));
 /* sheet / effect / light objects: 0x260+ bytes, draw callback at 0x264 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_listobj.h"
+/* PC (64-bit): the list node's prev pointer named, the data 16-aligned, the callbacks where every kind of a pool
+   has them (include/dw2_listobj.h): draw at 0x278 (sheets), 0x2c8 (event robots), 0xb70 (vu1 parts) on x86-64 */
+typedef struct Effect {
+ unsigned short active;unsigned char pad2[6];struct Effect *next;void *dw2_prev;DW2_LIST_A10;
+ unsigned char pad0c[0x150];ListVector position;
+ unsigned char pad170[0xec];float depth;void (*dw2_update)(struct Effect*);
+ void (*draw)(struct Effect*,int);
+} Effect;
+typedef struct EvrobObj {
+ unsigned short active;unsigned char pad2[6];struct EvrobObj *next;void *dw2_prev;DW2_LIST_A10;
+ unsigned char pad0c[0x270];DW2_LIST_PAD(dw2_unit,0x30);void (*dw2_update)(struct EvrobObj*);void (*draw)(struct EvrobObj*);
+} EvrobObj;
+typedef struct Vu1PartObj {
+ unsigned short active;unsigned char pad2[6];struct Vu1PartObj *next;void *dw2_prev;DW2_LIST_A10;
+ unsigned char pad0c[0xb48];void (*dw2_exec)(struct Vu1PartObj*);void (*draw)(struct Vu1PartObj*,int);
+} Vu1PartObj;
+#else
 typedef struct Effect {
  unsigned short active;unsigned char pad2[6];struct Effect *next;
  unsigned char pad0c[0x154];ListVector position;
@@ -20,6 +39,7 @@ typedef struct Vu1PartObj {
  unsigned short active;unsigned char pad2[6];struct Vu1PartObj *next;
  unsigned char pad0c[0xb50];void (*draw)(struct Vu1PartObj*,int);
 } Vu1PartObj;
+#endif
 typedef struct ListPacket {unsigned char data[32];} ListPacket;
 extern Effect *TopOfSheetObj,*TopOfEffectObj,*TopOfEffLightObj;
 extern Vu1PartObj *TopOfVu1PartObj;

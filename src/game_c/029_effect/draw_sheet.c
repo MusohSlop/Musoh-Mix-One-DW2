@@ -31,7 +31,12 @@ static __inline__ void vertex_xyzf(SheetVertexList *p, int n, u16 x, u16 y, u32 
     p->vertex[n].z = (z & 0xffffff) | (fog << 24);
 }
 struct SheetReg { u32 vif[4]; u64 tag[2]; u64 data, address; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the sheet (029_effect.h): the list node's pointers named, the data 16-aligned at 0x20 on x86-64 */
+typedef struct SheetInfo { unsigned char prefix[8]; void *dw2_next, *dw2_prev; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_prefix10[0x1b0]; float st[4][2]; } SheetInfo;
+#else
 typedef struct SheetInfo { unsigned char prefix[0x1c0]; float st[4][2]; } SheetInfo;
+#endif
 static __inline__ void vertex_stq(SheetInfo *sheet, SheetVertexList *p, int n, float q)
 {
     p->vertex[n].s = sheet->st[n][0] * q;

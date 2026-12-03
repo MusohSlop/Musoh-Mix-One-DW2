@@ -1,3 +1,17 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the sheet (029_effect.h): the list node's pointers named, the data 16-aligned at 0x20 on x86-64 */
+struct SheetObject {
+ unsigned char reserved0[8];
+ void *dw2_next,*dw2_prev;
+ char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+ unsigned char dw2_reserved10[0x1b0];
+ float st[8];
+ unsigned char reserved1[0x24];
+ unsigned short index;
+ unsigned char reserved2[8];
+ unsigned short width,height;
+};
+#else
 struct SheetObject {
  unsigned char reserved0[0x1c0];
  float st[8];
@@ -6,6 +20,7 @@ struct SheetObject {
  unsigned char reserved2[8];
  unsigned short width,height;
 };
+#endif
 void Setsheet_objST(struct SheetObject *object) {
  unsigned int columns=256/object->width;
  unsigned int rows=256/object->height;

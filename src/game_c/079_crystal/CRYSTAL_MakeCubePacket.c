@@ -194,7 +194,11 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         /* Select the source frame page before setting up the copy to the work page. */
         source_page = frame ? CrystalAlternateFrameBase : 0;
         /* The signed work-page word feeds both BITBLTBUF and TEX0. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        work_page = (int)(__INTPTR_TYPE__)CrystalWorkBufferAddr;   /* a GS page number kept in a pointer word */
+#else
         work_page = (int)CrystalWorkBufferAddr;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         /* PC: no GIF tag (CRYSTAL_RecordCube says the tags as calls) */
 #else

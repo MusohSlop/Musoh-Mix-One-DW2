@@ -1,6 +1,11 @@
 typedef unsigned long long u64;
 extern volatile u64 gClearColor;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the game object's list and pobj pointers (general_object_clip2's Gobject): flags at 0x28 on x86-64 */
+typedef struct EventObject { void *dw2_prev,*dw2_next,*dw2_pobj;char unknown[0x1c-0xc];unsigned int flags; } EventObject;
+#else
 typedef struct EventObject { char unknown[0x1c];unsigned int flags; } EventObject;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"
 /* PC (64-bit): the vertex animation's word at 0x0c is the game object's (DW2_VAN_GOBJ, include/dw2_fileptr.h) */

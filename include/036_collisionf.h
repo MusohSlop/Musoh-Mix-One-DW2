@@ -8,6 +8,22 @@ typedef struct __attribute__((aligned(16))) CVector {
 typedef float CVec4[4] __attribute__((aligned(16)));
 
 /* Collision object (cobj). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct CollisionObject {
+    unsigned char prefix[0]; void *dw2_p0[2];
+    struct CamPolygon *polygon;     /* 0x08 */
+    unsigned char gap0c[0]; void *dw2_pc[2];
+    unsigned short polygon_count;   /* 0x14 */
+    unsigned short flags;           /* 0x16: bit0 active, bit1 unit collision */
+    unsigned short unused18;
+    unsigned short collision_flags; /* 0x1a */
+    unsigned char unused1c;
+    unsigned char kind;             /* 0x1d */
+    unsigned char gap1e[2]; char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_gap1e_20[32];
+    CVec4 minimum;                  /* 0x40 */
+    CVec4 maximum;                  /* 0x50 */
+} CollisionObject;
+#else
 typedef struct CollisionObject {
     unsigned char prefix[8];
     struct CamPolygon *polygon;     /* 0x08 */
@@ -22,6 +38,7 @@ typedef struct CollisionObject {
     CVec4 minimum;                  /* 0x40 */
     CVec4 maximum;                  /* 0x50 */
 } CollisionObject;
+#endif
 
 typedef struct CollisionNode {
     struct CollisionNode *next;

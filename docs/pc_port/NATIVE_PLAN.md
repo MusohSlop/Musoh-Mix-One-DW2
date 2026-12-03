@@ -115,6 +115,20 @@ guards.**
   tree against main's 9fb8131b built beside: Free Mode 11,275 ticks equal, 30/30, census PASS, the five co-edited units
   match in five releases.
 
+**native-m64-types fourth run handed back (2026-12-03, branch `native-m64-types`, main f98bbc800 merged in; brief
+lanes/native-m64-types.md).** Main's three missed views fixed (slot_D311/D319's cloth record words, slot_D324's
+texture packet word, four game-object views). The effect lists' objects (include/dw2_listobj.h): every object getList
+hands out has its list node (0x18 bytes) and its data 16-aligned at 0x20 on x86-64, each pool's callbacks at one
+offset for all its kinds (sheet 0x270/0x278, vu1 part 0xb68/0xb70, cont 0x80, event robot 0x2c0/0x2c8), getList's
+elements and AllocListBuff/clearList's sizes to match; the event robot is the list node and the battle unit at 0x20;
+the event state `_sMotEveData` (0x9f0 on x86-64, 18 views under 11 names) and the collision object (0x80) named in
+every view; 33 SDK-assisted units through PC_SDK_PATCH pairs. Goal 2: four more casts. Tests: five releases' 32-bit
+objects identical to main's tree (2042/2010/2055/2055/2055 units, only InitOpening's anonymous-namespace tag), so no
+lockstep run; verify5: 145 wave units match in five releases, 63 legacy units fail only where the parent fails;
+types disagreeing us 83 -> 81, jp 82 -> 80, eu/fr/de 85 -> 84; pointers64.md "now (64-bit)" 47 -> 25. Left: the
+display model (0x21e0), the other C types, goal 2's rest; for main: the data units' static list globals,
+ZsortEffectObj and `_sMotEveData` need their x86-64 room (m64_extern_sizes.py does not see statics).
+
 **native-m64-types third run handed back (2026-12-03, branch `native-m64-types`, main fe2941d25 merged in; brief
 lanes/native-m64-types.md).** Views that now agree in 64-bit, all five releases: CHumanObj, CEffect3D (0xd4c0 on
 x86-64; include/dw2_effect3d.h names the pointers its partial views pad over), the effect sheet (Sheet, 30 views in

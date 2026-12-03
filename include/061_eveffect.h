@@ -6,10 +6,22 @@ typedef unsigned long long EffectTexture;
 typedef struct EffectVector { float v[4]; } EffectVector __attribute__((aligned(16)));
 typedef float EffectMatrix[4][4] __attribute__((aligned(16)));
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the effect lists' objects as on x86-64 (include/dw2_listobj.h): the list node's pointers named, the
+   data 16-aligned at 0x20, each pool's callbacks where every kind of it has them */
+typedef struct SplashSource {         /* the falls (a cont-list object: init_effect_data.c's FallsObj) */
+    unsigned char prefix[0x8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char dw2_prefix10[0x20];
+    EffectVector direction, position;
+} SplashSource;
+#else
 typedef struct SplashSource {
     unsigned char prefix[0x30];
     EffectVector direction, position;
 } SplashSource;
+#endif
 
 typedef struct FireVertex {
     EffectTexture st;
@@ -38,6 +50,39 @@ typedef struct SheetPacket {
     unsigned char tag[32];
     SheetVertices v;
 } SheetPacket; /* 0x90 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the sheet's packets at 0x10, 0x20 on x86-64 (029_effect.h's Sheet) */
+#define SHEET_PACKET(sheet, buf) ((SheetPacket *)((unsigned char *)(sheet) + (__SIZEOF_POINTER__ == 8 ? 32 : 16)) + (buf))
+
+/* a sheet-list object: the ship part pointer at 0x250 takes 8 bytes on x86-64 and the 4 unused bytes after it
+   are not kept, so the callbacks stay where every sheet has them (0x270/0x278: include/dw2_listobj.h) */
+typedef struct SplashSheet {
+    unsigned char prefix[8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char dw2_prefix10[0x30];
+    FireStrip strip[2];
+    EffectVector position;          /* 0x160 */
+    float f170[18];                 /* 0x170 */
+    float rotation;                 /* 0x1b8 */
+    unsigned char gap1bc[0x24];
+    EffectVector scale;             /* 0x1e0 */
+    unsigned short state;           /* 0x1f0 */
+    unsigned short f1f2, f1f4;
+    unsigned short alpha;           /* 0x1f6 */
+    unsigned char gap1f8[4];
+    unsigned short life, fade_count, unused200, mode;
+    unsigned short frame, start, end, delay, tick, width, height;
+    unsigned char gap212[14];
+    EffectVector velocity, parameters, direction;
+    struct ShipPart *part;          /* 0x250 */
+    unsigned char gap254[__SIZEOF_POINTER__ == 8 ? 0 : 4];
+    float height_override;
+    unsigned char gap25c[4];
+    void (*update)(struct SplashSheet *);
+    void (*draw)(struct SplashSheet *, int);
+} SplashSheet;
+#else
 #define SHEET_PACKET(sheet, buf) ((SheetPacket *)((unsigned char *)(sheet) + 16) + (buf))
 
 typedef struct SplashSheet {
@@ -63,6 +108,7 @@ typedef struct SplashSheet {
     void (*update)(struct SplashSheet *);
     void (*draw)(struct SplashSheet *, int);
 } SplashSheet;
+#endif
 
 typedef struct ShipPart {
     unsigned char prefix[16], id, gap11[11];
@@ -74,10 +120,20 @@ typedef struct ShipModel {
     unsigned char prefix[0x1e0];
     ShipPart *parts[1];
 } ShipModel;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct ShipObject {           /* the splash ship (a cont-list object: slot_E233's Effect) */
+    unsigned char prefix[0x8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char dw2_prefix10[0x4c];
+    ShipModel *model;                 /* 0x5c (0x70 on x86-64) */
+} ShipObject;
+#else
 typedef struct ShipObject {
     unsigned char prefix[0x5c];
     ShipModel *model;
 } ShipObject;
+#endif
 
 extern SplashSheet *getList(int);
 extern void UnlinkList(SplashSheet *);

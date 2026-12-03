@@ -15,6 +15,20 @@ typedef struct {
     int reserved;               /* 0x1c */
 } Polygon;                      /* 0x20 */
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {
+    int reserved[0]; void *dw2_p0[2];
+    Polygon *polygons;          /* 0x08 */
+    int padding[0]; void *dw2_pc[2];
+    unsigned short count;       /* 0x14 */
+    unsigned short flags;       /* 0x16 */
+    int more[2];
+    Vector position;            /* 0x20 */
+    Vector rotation;            /* 0x30 */
+    float minimum[4];           /* 0x40 bounding box */
+    float maximum[4];           /* 0x50 */
+} Object;
+#else
 typedef struct {
     int reserved[2];
     Polygon *polygons;          /* 0x08 */
@@ -27,6 +41,7 @@ typedef struct {
     float minimum[4];           /* 0x40 bounding box */
     float maximum[4];           /* 0x50 */
 } Object;
+#endif
 
 typedef struct CobjGobj {
     struct CobjGobj *prev;      /* 0x00 */

@@ -3,7 +3,13 @@
 #endif
 typedef unsigned long long u64;
 typedef struct {char pad[40];u64 color;char tail[32];} FogPacket;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a sheet-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
+   0x20 on x86-64 */
+typedef struct {char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_pad10[486];unsigned short alpha;char pad2[10];unsigned short mode;} Effect;
+#else
 typedef struct {char pad[502];unsigned short alpha;char pad2[10];unsigned short mode;} Effect;
+#endif
 typedef struct {char pad[24];float intensity;char pad2[16];int kind,timer;char tail[12];} Thunder;
 typedef struct {char data[32];} VifPacket;
 extern FogPacket _arsStgEfctFog[2];

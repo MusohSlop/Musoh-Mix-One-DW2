@@ -1,5 +1,10 @@
 typedef struct { unsigned char pad[16]; unsigned char second, first; } WeaponFields;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the event robot's parameters at 0x260, 0x2a0 on x86-64 (include/dw2_listobj.h) */
+typedef struct { unsigned char pad[__SIZEOF_POINTER__ == 8 ? 0x2a0 : 0x260]; WeaponFields weapon; } WeaponObject;
+#else
 typedef struct { unsigned char pad[0x260]; WeaponFields weapon; } WeaponObject;
+#endif
 extern WeaponObject *EvrobLiveID[50];
 
 static __inline__ unsigned int clamp_weapon_id(unsigned int value,unsigned int count){return value<count?value:count-1;}

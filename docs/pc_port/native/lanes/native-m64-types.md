@@ -226,6 +226,57 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   (`GObj`), slot_E266.c:1 (`Object`), init_effect_data.c:14-19 (`FireGobj`), slot_B_event_init.c:3
   (`EventObject`, its flags at 0x1c, ORed in the PC branch through `DW2_VAN_GOBJ`), against prev/next/pobj at
   0x00/0x08/0x10 and the type/group byte at 0x27, flags at 0x28 on x86-64.
+- 2026-12-03: **fourth run opened by main from ee79a9f51** (goal: main's three missed views above, then run 3's "Left"
+  list).
+- run 4 commit 1: **main's three missed views**: `Data309` (slot_D311, slot_D319) reads CClothData's words through
+  `DW2_REL32_IN` at 0x2c-0x38 as 141_ClothObj.h does; `Packet312` (slot_D324) names the packet's data word
+  `DW2_REL32_IN(U, 0)` (an offset from the packet), the DMA path's word `(__UINTPTR_TYPE__)(U *)` as in AddChunk;
+  the four game-object views (slot_E195's GObj, slot_E266's Object with its vectors 16-aligned from 0x20,
+  init_effect_data's FireGobj, slot_B_event_init's EventObject) have prev/next/pobj at 0x00/0x08/0x10. **The effect
+  lists' objects** (include/dw2_listobj.h): every object getList hands out starts with the list node (0x18 bytes on
+  x86-64) and its data 16-aligned at 0x20; each pool's callbacks sit at one x86-64 offset for every kind in it
+  (sheet/effect/light 0x270/0x278, element 0x280; vu1 part 0xb68/0xb70, 0xb80; cont/event cont 0x80, 0x90; event
+  robot 0x2c0/0x2c8, 0x2d0), and getList's element types, AllocListBuff's and clearList's sizes follow (the z-sort
+  list and the event robot table cleared by `sizeof`). The event robot is the list node and the battle unit at 0x20
+  (unit_algo_one.c's Unit layout; its frame is 048_event.h's EvMotion, run 1's Frame): 048_event.h, 059_evefunc.h
+  (Evrob, EvrobAim, EvrobModel, EVROB_AIM/EVROB_MODEL at 0x20/0x70), _SetEvScheduler, slot_C100/C104, slot_D31,
+  slot_E225/SetEvSandSmoke0 (the robot's reference position 0x1b0 at 0x1e0), slot_E229, slot_B_weapon_evrob,
+  g_InitEvBlast. Views changed: the 029/035/043/048/059/061/062/063 headers, 21 game C units, 42 legacy units (5 in
+  slot-B/build), and 33 SDK-assisted units through PC_SDK_PATCH pairs (their headers E423/E425/E432_types.h,
+  event_vu_types.h, event_vu_extended.h, E421/E422_types.h, hit/mark_order_types.h inlined, so changed, in the PC
+  copy; the game object `EventModel` of the event sheets with them). `m64_views.py --keep-all` keeps every type's
+  views (to find one object under other names). **The event state** `_sMotEveData` (059_evefunc.h's MotEveData,
+  0x800; 0x9f0 on x86-64): its ship pointers (0x3a0), the catapults' objects, a text cursor at 0x6b4 (slot_E165) and a
+  pointer at 0x7cc (slot_D27, slot_E420) besides the event files' and work pointers, named in its 18 views under 11
+  names (EventState, EventData, EventData13/27/37, MotionEventData, Mot19, Event45, MotionEvents, the anonymous views
+  of slot_E265/E266/E269); g_InitEventData clears the ship pointers as pointers. **The collision object** (Cobject,
+  0x60; 0x80 on x86-64: prev, next, poly, link, polygons at 0x00-0x10, its vectors 16-aligned from 0x20): Cobj
+  (CheckHitBrokenObject, 058_mobcon.h, slot_B_cobjlist, slot_B_cobjothers), 036_collisionf.h's CollisionObject,
+  040_cobcon.h's Object. Goal 2: SetPobjAddr's object number, InitTraceData's offsets (`__builtin_offsetof`),
+  set_u_info's dead use and the crystal's GS page word read through `__INTPTR_TYPE__`.
+- run 4 hand-back (main f98bbc800 merged in, 887d206d1; slot_D324's DMA-path word went back to the PS2 text, now
+  inside main's PS2-only packet path): five releases' 32-bit objects identical to main's tree (this branch's diff
+  against main reversed, guest, debug stripped: us 2042, jp 2010, eu/fr/de 2055 units, 0 failed each; only
+  InitOpening's anonymous-namespace tag differs, its disassembly with the tag masked identical), so no lockstep run;
+  verify5 (above and after the merge: CRYSTAL_MakeCubePacket, slot_D324) as in the commit; m64_views: types
+  disagreeing us 83 -> 81, jp 82 -> 80, eu/fr/de 85 -> 84 (the list objects' kinds are different type names, checked
+  by offset against include/dw2_listobj.h instead); memory_report.py on the merged tree: pointers64 150 lines,
+  "now (64-bit)" 47 -> 25; 560 type names moved, 182 with several views (layouts64.md and pointers64.md committed).
+  **Handed back.**
+- **Left (next run, in this order):** the display model (0x21e0 a unit, `Display`/`DisplayModel`/`Disp`/`MdlUnit`/
+  `DispModel`/... 38 views under ~25 names: pointers at 0x08-0x1c, two weapon sides at 0x3b0 and 0x1270 (stride
+  0xec0, range and model pointers at +0xeb0/+0xeb4; the side's `locus` may hold more), the face motions' data pointers
+  at 0x2148 + 0x20 i, Disp's screen vector 16-aligned at 0x30): design its canonical x86-64 layout first, then
+  slot_D31's `model + 0x2140` (the faces) pointer-size aware; then the other C types (Model, Matrix, Motion, Army,
+  Entry, FieldCell, Header, Actor, ...; one name is often several objects: pick by size and units); goal 2's rest
+  (pointers64.md "now (64-bit)" 25 rows: set_effects' M2C_FIELD reads, the long one-line legacy functions,
+  fobjdata_address, slot_B_water_pointer, slot_F37/F41/F47/F48/F61).
+- **For main (or lane native-m64-port):** the data units' definitions behind these objects need their x86-64 room,
+  and m64_extern_sizes.py does not see them (they are `static` in the data units): 043_miyalist/_data.c's list
+  globals (SheetObjStack ... EndOfEvContObj, `static u_char X[4]`, are pointers: 8 bytes) and ZsortEffectObj (800
+  pointers: 6400 bytes, clearList now clears `800 * sizeof(void *)`), 059_evefunc/_data.c's `_sMotEveData` (2048 ->
+  at least 0x9f8: MotEveData is 0x9f0 on x86-64, one view's tail 0x9f8). cache.md differs from a regeneration on the
+  merged tree only by native-initwords' moved line numbers (main's to regenerate).
 
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 
@@ -341,3 +392,28 @@ information stripped (objcopy --strip-debug; objdump -dr -s) before and after.
   pointer" findings for it are about padding, no member moves.
 - 2026-12-03 (run 3): verify5 failure that is the same at the parent d86ee5ce3: `slot_E193` (InitEventFogOne,
   MISMATCH @0x18c) in eu/fr/de.
+- Decided (agent), run 4: **the effect lists' objects share one header layout and per-pool callback offsets**
+  (include/dw2_listobj.h): the list node is 0x18 bytes on x86-64 and every kind's data starts 16-aligned at 0x20
+  (PS2 0x10 + 0x10: the views' vectors at 0x20, 0x30, ... keep their alignment); set_List_control and
+  draw_List_control call every object of a list through one callback offset, so a pool's callbacks sit after its
+  kind with the most pointers (cont: 0x80, after the event scheduler's, fog stage's and ship object's two pointers
+  at 0x70/0x78), and a kind with fewer pads up to them in 64-bit only. The pools' elements are those objects rounded
+  to 16 (getList's element types, AllocListBuff, clearList), as many elements as on the PS2.
+- Decided (agent), run 4: **a splash sheet's 4 unused bytes after its ship part (or target) pointer at 0x254 are not
+  kept on x86-64** (every view pads them, none names them), so the sheet pool's callbacks stay where run 3's Sheet has
+  them (0x270/0x278) instead of moving every sheet view's tail; the pointer then covers the bytes Sheet's `length`
+  float has there (on the PS2 its 0x254 word did the same).
+- Decided (agent), run 4: **the splash ship's word at 0x5c is a pointer's room** on x86-64 (slot_E233 stores the
+  type there before the ship model's pointer, 061_eveffect.h's ShipObject, replaces it): its int in the low half of
+  the 8 bytes at 0x70.
+- Decided (agent), run 4: **the event robot is the list node and the battle unit**: its model at 0x10 has the unit's
+  layout (pointers at 0x70-0x88, 0x1fc, 0x21c; 16-aligned from 0x90 and 0x1a0), so the robot's views take
+  unit_algo_one.c's x86-64 offsets plus 0x20 (EVROB_AIM 0x20, EVROB_MODEL 0x70, the reference position 0x1e0, the
+  parameters 0x2a0, the callbacks 0x2c0); tail-only views (EvrobObj, Ev, WeaponObject, EvRobot) keep one padding
+  sized for each build rather than every unit pointer.
+- Decided (agent), run 4: slot_E302's `Effect60` (one PS2 struct over the fire table's game objects and over the falls
+  and splash ship objects) is two views in its PC branch, the function text the PS2's.
+- Decided (agent), run 4: views in SDK-assisted headers are changed by inlining the header's text, changed, in place
+  of its `#include` in the PC copy (run 3's rambuwa way); the inlined texts are checked equal to the archive's.
+- Decided (agent), run 4: **the event state's words at 0x6b4 and 0x7cc are pointers** (slot_E165 reads its text
+  cursor there, slot_D27/slot_E420 a pointer at 0x7cc), so MotEveData names them in its PC branch.

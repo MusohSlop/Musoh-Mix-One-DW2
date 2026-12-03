@@ -9,9 +9,17 @@ extern int g_bEventNow;
 extern int _bUnlinkPillar;
 extern int (*movie_abortfunc)(void);
 extern void (*movie_appfunc)(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): cont-list objects (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
+   0x20 on x86-64 */
+struct PillarObject { unsigned char reserved[8]; void *dw2_next, *dw2_prev; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_reserved10[8]; void *sheet; };
+extern void _SetEffectFirePillarSheet(struct PillarObject *,void *);
+struct SplashObject { unsigned char reserved[8]; void *dw2_next, *dw2_prev; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned short timer; };
+#else
 struct PillarObject { unsigned char reserved[0x18]; void *sheet; };
 extern void _SetEffectFirePillarSheet(struct PillarObject *,void *);
 struct SplashObject { unsigned char reserved[0x10]; unsigned short timer; };
+#endif
 void NowLoadingEndCharsel(void){NowLoadingEnd();}
 void InitUnitEvent(void){PushHorseInfo();ClearDispUnitAll();IntoBriefingPlayer();}
 void RecoverUnitEvent(void){ClearDispUnitAll();PopHorseInfo();ExitBriefingPlayer();}

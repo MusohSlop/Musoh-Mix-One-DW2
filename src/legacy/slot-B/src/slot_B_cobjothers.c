@@ -4,7 +4,11 @@ typedef struct Gobj{void*prev;struct Gobj*next;void*dw2_pobj;unsigned short id;u
 #else
 typedef struct Gobj{void*prev;struct Gobj*next;unsigned char pad[4];unsigned short id;unsigned char pad2[6];unsigned char x,y,pad3[3],kind,pad4,number;unsigned int flags;}Gobj;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Cobj{unsigned char pad[0]; void *dw2_p0[3];Gobj*link;unsigned char pad2[0]; void *dw2_p10; unsigned char dw2_pad2_14[2];unsigned short flags,id;unsigned char pad3[3];unsigned char kind,subtype,number;}Cobj;
+#else
 typedef struct Cobj{unsigned char pad[12];Gobj*link;unsigned char pad2[6];unsigned short flags,id;unsigned char pad3[3];unsigned char kind,subtype,number;}Cobj;
+#endif
 typedef struct Mobj{unsigned char pad[0x48];Cobj*owner;int value1,value2;unsigned char number,kind;}Mobj;
 typedef struct Bobj{unsigned int pad;Cobj*owner;unsigned char pad2,kind,pad3[2],x,y;}Bobj;
 extern Gobj*pGobjHead;extern Mobj*NewMobjList(void);extern void InitMobjData(Mobj*);extern Bobj*NewBobjList(int);

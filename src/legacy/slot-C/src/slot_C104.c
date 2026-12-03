@@ -1,10 +1,20 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef signed char s8;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the event robot's model is the battle unit and its motion the unit's frame (048_event.h): their
+   pointers named, the frame's 0x40 16-aligned; the robot's list node's pointers named, its parameters at 0x2a0
+   and callbacks at 0x2c0 on x86-64 (include/dw2_listobj.h) */
+typedef struct Motion100 {float frame;char pad[0x1c];void *dw2_p20[6];struct Motion100 *weapon;char gap[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_gap40[4];float angle;char gap2[8];float position[4];} Motion100;
+typedef struct Model100 {char pad[0x14];u8 id,pad15,visible,kind,pad18,pad19,state,pad1b,flag1c,flag1d;char pad1e[7];u8 model,a,b,type,flag29,c;char gap[0x25];Motion100 motion;} Model100;
+typedef struct Parameters104 {char pad[16];u8 first,second;char tail[14];} Parameters104;
+typedef struct Evrob100 {char header[0x8];void *dw2_next,*dw2_prev;Model100 model;char gap[0x1fc-0xb0];void *dw2_p1fc;char dw2_gap200[0x1c];void *dw2_p21c;char dw2_gap220[0x30];Parameters104 parameters;void(*update)(struct Evrob100*),(*draw)(struct Evrob100*);} Evrob100;
+#else
 typedef struct Motion100 {float frame;char pad[0x34];struct Motion100 *weapon;char gap[8];float angle;char gap2[8];float position[4];} Motion100;
 typedef struct Model100 {char pad[0x14];u8 id,pad15,visible,kind,pad18,pad19,state,pad1b,flag1c,flag1d;char pad1e[7];u8 model,a,b,type,flag29,c;char gap[0x25];Motion100 motion;} Model100;
 typedef struct Parameters104 {char pad[16];u8 first,second;char tail[14];} Parameters104;
 typedef struct Evrob100 {char header[0x10];Model100 model;char gap[0x1a0];Parameters104 parameters;void(*update)(struct Evrob100*),(*draw)(struct Evrob100*);} Evrob100;
+#endif
 extern unsigned char unit_data_table[256][7];
 extern void dismount_horse(Model100*),init_motion_table(Motion100*,int),change_motion_type(Motion100*,int);
 extern int RideHorse(Model100*,int);

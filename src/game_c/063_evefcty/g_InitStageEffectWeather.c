@@ -2,7 +2,13 @@
 typedef unsigned long long u64;
 typedef unsigned int Quad632 __attribute__((mode(TI)));
 typedef union Vector632 {Quad632 bits;float value[4];} Vector632;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a sheet-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
+   0x20, the callbacks at 0x270/0x278 on x86-64 */
+struct Sheet632 {char prefix[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_prefix10[0x1ee];unsigned short kind,state,alpha;char gap[0x254-0x204];float fog0,fog1;char gap2[4];void (*update)(struct Sheet632 *);void (*draw)(struct Sheet632 *,int);};
+#else
 struct Sheet632 {char prefix[0x1fe];unsigned short kind,state,alpha;char gap[0x254-0x204];float fog0,fog1;char gap2[4];void (*update)(struct Sheet632 *);void (*draw)(struct Sheet632 *,int);};
+#endif
 struct ThunderAD632 {u64 data,reg;};
 struct ThunderPacket632 {char prefix[16];u64 tag[2];struct ThunderAD632 ad[4];};
 extern struct Sheet632 *_psSheetObj;

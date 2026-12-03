@@ -1,6 +1,12 @@
 typedef unsigned int U;
 struct Matrix312{float f[16];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+/* PC (64-bit): a cloth texture packet's data word stays 4 bytes, an offset from the packet (SClothTex, slot_D298) */
+struct Packet312{DW2_REL32_IN(U,0) data;int qwc;U pad;unsigned short pad2,texture;};
+#else
 struct Packet312{U*data;int qwc;U pad;unsigned short pad2,texture;};
+#endif
 struct Prim312{Packet312*packet;U*buffer[2];int qwc,index;};
 struct Array312{Prim312*data[4096];int count;Prim312**begin,**end;Prim312**&Begin(){begin=data;return begin;}Prim312**&End(){end=data+count;return end;}};
 struct Actor320{char pad[86];unsigned char visible,shadow;};

@@ -1,6 +1,22 @@
 #include "ee_macros.h"
 #include "061_eveffect.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a cont-list object (include/dw2_listobj.h): its list node's pointers named, its data 16-aligned at
+   0x20, its callback at 0x80 on x86-64 */
+typedef struct FallsObj {
+    unsigned char pad0[0x8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    short active, visible;
+    unsigned char pad14[0x20 - 0x14];
+    EffectVector position;
+    EffectVector direction;
+    unsigned char pad40[0x64 - 0x40];
+    char dw2_pad64[__SIZEOF_POINTER__ == 8 ? 12 : 0];
+    void (*exec)(struct FallsObj *);
+} FallsObj;
+#else
 typedef struct FallsObj {
     unsigned char pad0[0x10];
     short active, visible;
@@ -10,13 +26,25 @@ typedef struct FallsObj {
     unsigned char pad40[0x64 - 0x40];
     void (*exec)(struct FallsObj *);
 } FallsObj;
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the game object's list and pobj pointers (general_object_clip2's Gobject) */
+typedef struct FireGobj {
+    void *dw2_prev;
+    struct FireGobj *next;
+    void *dw2_pobj;
+    unsigned char padc[0x1b - 0xc];
+    unsigned char type;
+} FireGobj;
+#else
 typedef struct FireGobj {
     unsigned char pad0[4];
     struct FireGobj *next;
     unsigned char pad8[0x1b - 8];
     unsigned char type;
 } FireGobj;
+#endif
 
 extern int g_bEventNow, g_pFogStage;
 extern void *g_pFalls;

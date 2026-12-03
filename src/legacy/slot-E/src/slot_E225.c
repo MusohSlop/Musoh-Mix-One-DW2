@@ -6,8 +6,16 @@ typedef struct {float time;char pad[28]; void *dw2_p20; void *dw2_p24; void *dw2
 #else
 typedef struct {float time;char pad[48];Model *model;char pad1[4];short motion;char pad2[338];unsigned char active;} Frame;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the event robot (the battle unit at 0x10: its frame at 0x60, its reference position at 0x1b0) and
+   the cont-list object with their list nodes' pointers named; the unit at 0x20 on x86-64 (include/dw2_listobj.h) */
+typedef struct {char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_pad10[0x50];Frame frame;} Unit;
+typedef struct {char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned short timer;} Effect;
+#define DW2_EVROB_POSITION (__SIZEOF_POINTER__ == 8 ? 480 : 432)
+#else
 typedef struct {char pad[96];Frame frame;} Unit;
 typedef struct {char pad[16];unsigned short timer;} Effect;
+#endif
 extern Unit *EvrobLiveID[50];extern int g_bEventNow;
 extern int bInViewVolume(void*),fptosi(float);
 extern void UnlinkList(Effect*),_SetEvSandSmoke0Sub(float*,unsigned short);
@@ -19,7 +27,11 @@ void SetEvSandSmoke0(Effect *effect,int buffer) {
   unit=*cursor;
   if(!unit)continue;
   frame=&unit->frame;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(!bInViewVolume((char*)unit+DW2_EVROB_POSITION))continue;
+#else
   if(!bInViewVolume((char*)unit+432))continue;
+#endif
   if(!frame->active)continue;
   model=frame->model;
   if(frame->motion!=5)continue;

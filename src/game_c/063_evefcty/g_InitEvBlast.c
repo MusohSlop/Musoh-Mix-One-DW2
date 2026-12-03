@@ -1,3 +1,27 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the list objects' x86-64 layout (include/dw2_listobj.h): the blast a cont-list object (its data
+   16-aligned at 0x20, its callback at 0x80), the event robot's reference position (0x1b0) at 0x1e0 */
+typedef struct EvBlast {
+    char pad0[8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned short counter;
+    unsigned short mode;
+    char pad1[12];
+    float x;
+    float y;
+    float z;
+    float scale;
+    char pad2[52];
+    char dw2_pad64[__SIZEOF_POINTER__ == 8 ? 12 : 0];
+    void (*update)();
+} EvBlast;
+
+typedef struct EvRobot {
+    char pad0[__SIZEOF_POINTER__ == 8 ? 488 : 440];
+    float z;
+} EvRobot;
+#else
 typedef struct EvBlast {
     char pad0[16];
     unsigned short counter;
@@ -15,6 +39,7 @@ typedef struct EvRobot {
     char pad0[440];
     float z;
 } EvRobot;
+#endif
 
 typedef struct PlayerModel {
     char pad0[336];
