@@ -65,6 +65,10 @@ on the branch, and a final message: the functions owned, the agreement test's nu
   Not equal tick for tick: the Windows program's digest in short windows of the opening and the soak (a game
   number hashed as a pointer, the host's canonical words; frames identical) and the opening's blur frames (not
   repeatable in either program): both main's (Log, "For main"). Next (main): merge, record new baselines.
+- 2026-12-03: main f98bbc80 (native-initwords' first run) merged (7bd2c388). US again: Free Mode every one of
+  15,405 ticks and 30/30 frames equal to this lane's run before that merge (28/30 against bc6c9a2b9: 2000, 5400 as
+  above); Windows under Wine against Linux every one of 20,360 ticks, 30/30 frames; libm_agree.sh list OK and all
+  9 functions identical under both MXCSRs.
 
 ## Log
 
