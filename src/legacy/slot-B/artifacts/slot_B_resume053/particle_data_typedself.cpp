@@ -10,7 +10,11 @@ static
 #endif
 U*g_MakeParticleDataPacketCNT(U*p,float uv[4][4],float pos[4][4]){
  float(*d)[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ p+=4;   /* PC: no DMA tag or VIF codes (the scene job copies the 9 quadwords after them) */
+#else
  *p++=0x10000009;*p++=0;*p++=0x13000000;*p++=0x6c090008;
+#endif
  MatrixRows*matrices=(MatrixRows*)p;d=*matrices++;
  d[0][0]=uv[0][0]+0.001f;d[0][1]=uv[0][1]+0.001f;d[0][2]=uv[0][2];d[0][3]=uv[0][3];
  d[1][0]=uv[1][0]-0.001f;d[1][1]=uv[1][1]+0.001f;d[1][2]=uv[1][2];d[1][3]=uv[1][3];

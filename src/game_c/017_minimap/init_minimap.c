@@ -66,9 +66,15 @@ extern MiniEnv m_a_env_on[2];
 #define P16(p, o) (*(unsigned short *)((char *)(p) + (o)))
 #define P32(p, o) (*(unsigned int *)((char *)(p) + (o)))
 #define P64(p, o) (*(u64 *)((char *)(p) + (o)))
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: a block's VIF quadword and GIF tag are not written: draw_minimap's recorders (mm_env, mm_quads, mm_marker)
+   read the words after them by field and say the tags as calls */
+#define MM_HEADER(p, vif, t0, t1) ((void)(p))
+#else
 #define MM_HEADER(p, vif, t0, t1) \
     (P32(p, 0) = 0x11000000, P32(p, 4) = 0, P32(p, 8) = 0, P32(p, 12) = (vif), \
      P64(p, 16) = (t0), P64(p, 24) = (t1))
+#endif
 
 #define MM_UV(p, a, b, c, d) \
     (P16(p, a) = f.h[0], P16(p, b) = f.h[2], P16(p, c) = f.h[4], P16(p, d) = f.h[6])
@@ -128,6 +134,9 @@ void init_minimap(void)
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[436] >> 6) << 37);
 
     for (i = 0; i < 2; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF quadword or GIF tag (mm_env records the eight pairs after them) */
+#else
         ENV[i].tag.q = (u128){0};
         ENV[i].vif[0] = 0x11000000;
         ENV[i].vif[1] = 0;
@@ -137,6 +146,7 @@ void init_minimap(void)
         ENV[i].tag.b.EOP = 1;
         ENV[i].tag.b.NREG = 1;
         ENV[i].tag.b.REGS0 = 0xe;
+#endif
         SetAlphaEnv(ENV[i].data, 2, 0x80, 0x80, 1);
         ENV[i].data[8] = 1;
         ENV[i].data[9] = 0x45;

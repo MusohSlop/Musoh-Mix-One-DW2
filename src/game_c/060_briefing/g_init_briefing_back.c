@@ -46,12 +46,16 @@ void g_init_briefing_back(BackPacket *packet)
 #if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: no VIF quadword or GIF tag (d2s's background recorder reads the quad after them) */
+#else
     packet->dma[0] = 0x11000000;
     packet->dma[2] = 0;
     packet->dma[1] = 0;
     packet->giftag[0] = GR_TAG[0] + 1;
     packet->giftag[1] = GR_TAG[1];
     packet->dma[3] = 0x50000006;
+#endif
     gour = &packet->gour;
     init_gour(gour, 1);
     rect[0] = gScreenX * 16;

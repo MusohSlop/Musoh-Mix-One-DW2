@@ -52,10 +52,18 @@ void g_InitStageEffectWeather(void){
  reg43=0x43;
  _sThunderAlpha.ad[0].data=0x8000000026ULL;
  _byStgEfctSEID=255;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no VIF quadword or GIF tag */
+#else
  _sThunderAlpha.tag[0]=aREGSET_TAG[0];
+#endif
  _byStgEfctWindMode=0;
  _byStgEfctFireMode=0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no VIF quadword or GIF tag */
+#else
  _sThunderAlpha.tag[1]=aREGSET_TAG[1];
+#endif
  ad=_sThunderAlpha.ad;
  _sThunderInfo.active=0;
  _sThunderInfo.timer=0;

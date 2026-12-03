@@ -20,9 +20,13 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
     int i;
     int x, x0, x2, y0, y3;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    selgifcnt = count >> 1;     /* PC: no GIF tag (the arrows' recorder reads the quads) */
+#else
     tag[0] = GR_TAG[0] + count;
     selgifcnt = count >> 1;
     tag[1] = GR_TAG[1];
+#endif
     for (i = 0; i < count; i++) {
         init_gour(&gour->tag, 1);
         {

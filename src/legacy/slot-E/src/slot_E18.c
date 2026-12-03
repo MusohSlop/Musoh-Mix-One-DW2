@@ -13,7 +13,8 @@ u32 *RenderFloor__2SRPUi(u32 *packet) {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     if(dw2_scene_on())   /* PC: the engine and its MSCAL 0 as a scene job */
         return AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager(g_planeObj,dw2_scene_engine(packet,DW2_PARALLEL_ENGINE,1),_13CSceneManager$m_pTexManager);
-#endif
+    return packet;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     packet[0]=0x50000000;
     packet[1]=(u32)ParallelEngine;
     packet[2]=0;
@@ -23,4 +24,5 @@ u32 *RenderFloor__2SRPUi(u32 *packet) {
     packet[6]=0x14000000;
     packet[7]=0;
     return AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager(g_planeObj,packet+8,_13CSceneManager$m_pTexManager);
+#endif
 }

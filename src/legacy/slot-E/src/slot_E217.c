@@ -24,7 +24,6 @@ void DrawAllStgEfctObj(Environment *env,int buffer) {
  }
  packet=&gVif1Packet[buffer];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- data->tag[0]=0x4400000000000000ULL|(count|0x8000);
  d2_open_inline();   /* (the block the frame held: the state words, then the snow or rain: PRIM, RGBAQ (and TEX0_2), then UV and XYZ2 or XYZ2 a point) */
  d2s_env_words(SheetAlphaADD1,4);
  d2s_env_words(TestReg,1);

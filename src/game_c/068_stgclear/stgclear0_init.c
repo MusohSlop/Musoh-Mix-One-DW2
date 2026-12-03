@@ -152,15 +152,23 @@ void stgclear0_init(void){
 #endif
   packet=&cl0buf->packet[i];
   g_set_vifcode4(packet,sizeof(Packet));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no GIF tag */
+#else
   packet->gour_tag[0]=GR_TAG[0]+6;packet->gour_tag[1]=GR_TAG[1];
+#endif
   g_init_briefing_stagename_back(packet->background);
   {
    Gour *gour;
    for(j=0,gour=&packet->gour[0];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j],1);
    for(j=0,gour=&packet->gour[2];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j+2],0);
   }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no GIF tag (the page's recorder says the tags as calls) */
+#else
   packet->tag[0]=SPTEX_TAG[0]+192;
   packet->tag[1]=(SPTEX_TAG[1]&~15ULL)|7;
+#endif
   sprite=packet->sprites;
   for (side = 0; side < 2; side++) {
    for (j = 0; j < 12; j++) {

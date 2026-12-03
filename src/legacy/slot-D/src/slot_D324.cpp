@@ -42,7 +42,8 @@ extern "C" U*AddChunkShadowPacket__9CClothObjPUiPA3_f(Cloth312*s,U*p,Matrix312*s
  if(!s->world){GetLocalToWorldMatrix__C9CClothObjR7CMatrix(s,&m);sceVu0MulMatrix(&m,shadow,&m);}
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  if(dw2_scene_on())return ShadowPC(s,p,shadow,&m);
-#endif
+    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
  for(Prim312**it=s->prims.Begin();it!=s->prims.End();it++){
   if(index<2){
    p=Pair312(p,0x10000000,0);bool world=s->world;*p++=0x60018111;*p++=0;
@@ -50,14 +51,11 @@ extern "C" U*AddChunkShadowPacket__9CClothObjPUiPA3_f(Cloth312*s,U*p,Matrix312*s
    if(world)*(Matrix312*)p=*shadow;else *(Matrix312*)p=m;p+=16;
   }
   Prim312*prim=*it;Packet312*packet=prim->packet;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-  p[0]=0x40000000|packet->qwc;p[1]=(__UINTPTR_TYPE__)(U*)packet->data;p[2]=0;p[3]=0;   /* the DMA path's word (pointers64.md) */
-#else
   p[0]=0x40000000|packet->qwc;p[1]=(U)packet->data;p[2]=0;p[3]=0;
-#endif
   U*buffer=prim->buffer[prim->index];int count=prim->qwc;
   p[4]=0x40000000|count;p[5]=(U)buffer;p[6]=0;p[7]=0;p+=8;
   index++;
  }
  return p;
+#endif
 }

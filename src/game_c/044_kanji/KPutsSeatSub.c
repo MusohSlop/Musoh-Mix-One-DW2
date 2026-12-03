@@ -96,6 +96,11 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
         SeatHeader *header = &band->header;
         SeatPacket *packet = &band->body;
         int left,top;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF quadword or GIF tag (KPutsVifTrans's recorder reads the band's PRIM and vertices) */
+        left=gScreenX+x;
+        top=gScreenY+y;
+#else
         header->dma[0]=0x11000000;
         left=gScreenX+x;
         header->tag[0]=KGR_TAG[0];
@@ -104,6 +109,7 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
         header->dma[2]=0;
         top=gScreenY+y;
         header->dma[3]=0x50000006;
+#endif
         packet->prim=0x34c;
         switch (i) {
         case 0:

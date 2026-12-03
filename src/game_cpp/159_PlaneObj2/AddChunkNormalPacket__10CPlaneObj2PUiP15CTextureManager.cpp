@@ -168,7 +168,8 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         }
         return p;
     }
-#endif
+    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
 
     cols1 = m_pData->m_cols + 1;
     row = 0;
@@ -264,4 +265,5 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         p = PostsetChunk(p);
     }
     return p;
+#endif
 }
