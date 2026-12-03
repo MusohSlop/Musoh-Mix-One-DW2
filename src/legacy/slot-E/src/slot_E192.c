@@ -1,5 +1,9 @@
 typedef struct{char pad[502];unsigned short alpha;char pad2[92];float near_range,far_range;} Environment;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct{char pad[16017];unsigned char stage;} MainData;typedef struct{char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_10[494];unsigned short intensity;} Sheet;
+#else
 typedef struct{char pad[16017];unsigned char stage;} MainData;typedef struct{char pad[510];unsigned short intensity;} Sheet;
+#endif
 struct Thunder{char pad[24];float flash,volume;int duration,delay,unknown,type,frame;char pad2[12];};struct ThunderInfo{struct Thunder list[8];int idle,sound,thunder_sound;float timer;};
 extern MainData maindata;extern Sheet*_psSheetObj;extern unsigned char _byStgEfctSEID;extern struct ThunderInfo _sThunderInfo;extern char gPlayerData[];
 extern void*memset(void*,int,unsigned);extern void set_sight_stage_range(float,float),incdec_light_cof(int,float*),msSeOnIdEnv(int,int,int,int,int),msSeModifyIdEnv(int,unsigned char,int,int),msSeOffIdEnv(int,int),_InitThunder(Environment*,struct Thunder*,int);extern int rand(void),g_GetWeatherType(void*);

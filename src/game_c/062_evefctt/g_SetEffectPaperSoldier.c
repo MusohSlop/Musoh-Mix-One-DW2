@@ -2,6 +2,22 @@
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union { u128 value; float element[4]; } Vector;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Sheet {
+    char prefix[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_prefix_10[416];
+    float rotation[3];          /* 0x1b0 */
+    int pad1bc;
+    float texcoord[4][2];       /* 0x1c0 */
+    char pad1e0[0x10];
+    unsigned short kind;        /* 0x1f0 */
+    unsigned short pad1f2;
+    unsigned short enabled;     /* 0x1f4 */
+    char pad1f6[0xe];
+    unsigned short frame, start, end, width, x, height, limit; /* 0x204 */
+    char pad212[0x4e];
+    void (*update)(struct Sheet *); /* 0x260 */
+} Sheet;
+#else
 typedef struct Sheet {
     char prefix[0x1b0];
     float rotation[3];          /* 0x1b0 */
@@ -16,6 +32,7 @@ typedef struct Sheet {
     char pad212[0x4e];
     void (*update)(struct Sheet *); /* 0x260 */
 } Sheet;
+#endif
 
 extern u64 HEI_TEX;
 extern int _arnForcePos[20][2];

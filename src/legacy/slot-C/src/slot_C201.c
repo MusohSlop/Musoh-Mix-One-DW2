@@ -2,7 +2,11 @@ typedef unsigned char u8;
 typedef unsigned long long u64;
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef int IVec[4] __attribute__((aligned(16)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Sheet {u8 prefix[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_prefix_10[336];Vec position;u8 middle[80];float uv[8];u8 tail[128];void(*update)(struct Sheet*);void(*draw)(struct Sheet*);} Sheet;
+#else
 typedef struct Sheet {u8 prefix[352];Vec position;u8 middle[80];float uv[8];u8 tail[128];void(*update)(struct Sheet*);void(*draw)(struct Sheet*);} Sheet;
+#endif
 extern u8 maindata[];
 extern u64 SUN_TEX;
 extern float GsWSMATRIX[4][4],Fog_inf[6],sun_clip_min[4],sun_clip_max[4];

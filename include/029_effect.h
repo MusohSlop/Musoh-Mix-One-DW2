@@ -55,6 +55,33 @@ typedef struct SheetClamp {           /* 48 bytes */
     u64 registers[4];
 } SheetClamp;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the list node's next and prev pointers (0x08, 0x0c; slot_B_unlinkreal's ListNode) named, the packets
+   16-aligned, the 8 bytes after draw only the PS2's alignment: 0x280 bytes on x86-64 (draw at 0x278) */
+typedef struct Sheet {                /* 624 bytes */
+    unsigned char header[8];          /* 0x000 */
+    void *dw2_next, *dw2_prev;        /* 0x008 */
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    SheetPacket packet[2];            /* 0x010 */
+    SheetClamp clamp;                 /* 0x130 */
+    Vector position;                  /* 0x160 */
+    float corner[4][4];               /* 0x170 */
+    Vector rotation;                  /* 0x1b0 */
+    float uv[8];                      /* 0x1c0 */
+    float scale[4];                   /* 0x1e0 */
+    u16 state[17];                    /* 0x1f0 */
+    unsigned char extra[14];          /* 0x212 */
+    Vector anchor;                    /* 0x220 */
+    unsigned char extra2[32];         /* 0x230 */
+    float phase;                      /* 0x250 */
+    float length;                     /* 0x254 */
+    float speed;                      /* 0x258 */
+    unsigned char extra3[4];          /* 0x25c */
+    void (*update)(struct Sheet *);   /* 0x260 */
+    void (*draw)(struct Sheet *);     /* 0x264 */
+    unsigned char tail[16 - 2 * sizeof(void *)];
+} Sheet;
+#else
 typedef struct Sheet {                /* 624 bytes */
     unsigned char header[16];         /* 0x000 */
     SheetPacket packet[2];            /* 0x010 */
@@ -76,6 +103,7 @@ typedef struct Sheet {                /* 624 bytes */
     void (*draw)(struct Sheet *);     /* 0x264 */
     unsigned char tail[8];
 } Sheet;
+#endif
 
 extern u64 SHEET_TAG[2];
 typedef unsigned int u128 __attribute__((mode(TI)));

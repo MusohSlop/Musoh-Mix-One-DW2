@@ -130,6 +130,54 @@ PC_SDK_PATCH = {
     )},
 }
 
+# Native plan Step 9, 64-bit (lane native-m64-types): the SDK-assisted units' views of the effect sheet (include/
+# 029_effect.h's Sheet: 0x270 bytes on the PS2, 0x280 on x86-64) name the list node's next and prev pointers (0x08,
+# 0x0c) and align the packets at 0x10 to 16 in 64-bit, as the views in the repository do; the 32-bit layout is the
+# same (the pointers are 4 bytes where the header's bytes were, the marker 1-aligned).
+_M64_A10 = 'char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));'
+_M64_HEAD = 'void *dw2_p8[2];' + _M64_A10
+_M64_RAMBU_TYPES = (    # slot-B/types.h, which the rambuwa units include, with its Sheet so
+    'typedef unsigned char B;\n'
+    'typedef unsigned long long U64;\n'
+    'typedef unsigned int Quad __attribute__((mode(TI)));\n'
+    'typedef union Vector{float v[4];Quad quad;}Vector;\n'
+    'typedef struct DrawRecord {B prefix[32];U64 primitive,texture;B tail[96];}DrawRecord;\n'
+    'typedef struct Sheet {\n'
+    ' B prefix[8];' + _M64_HEAD + 'DrawRecord records[2];B unused130[64];\n'
+    ' Vector vertices[4],rotation;\n'
+    ' float uv[4][2];Vector scale;\n'
+    ' unsigned int unused1f0;unsigned short mode;B unused1f6[4];unsigned short phase;\n'
+    ' B unused1fc[100];void(*update)(struct Sheet*);void(*draw)(struct Sheet*);\n'
+    '}Sheet;\n'
+    'extern Sheet*getList(int);\n'
+    'extern void set_sheet_obj(Sheet*,const Vector*,U64,int,float,float);\n'
+    'extern void set_rambuWA(Sheet*),draw_sheet(Sheet*);\n')
+_M64_CHARGE = [(' unsigned char header[16];struct Packet packet[2];',
+                ' unsigned char header[8];' + _M64_HEAD + 'struct Packet packet[2];'),
+               ('typedef char SheetSize[sizeof(struct Sheet)==624?1:-1];',
+                'typedef char SheetSize[sizeof(struct Sheet)==(sizeof(void *)==8?0x280:624)?1:-1];')]
+_M64_GURD = [(' unsigned char first[16];Env env[2];', ' unsigned char first[8];' + _M64_HEAD + 'Env env[2];')]
+_M64_E410 = [(' char prefix[0x10];SheetPacket packets[2];', ' char prefix[8];' + _M64_HEAD + 'SheetPacket packets[2];')]
+_M64_E412 = [(' char prefix[16];Packet packets[2];', ' char prefix[8];' + _M64_HEAD + 'Packet packets[2];')]
+_M64_RAMBU = [('#include "types.h"', _M64_RAMBU_TYPES)]
+for _name, _pairs in {
+        'charge_splitparams.c': _M64_CHARGE, 'charge_part_splitparams.c': _M64_CHARGE,
+        'A407_helper_order.c': _M64_CHARGE,
+        'init_gurd.c': _M64_GURD, 'init_hajiki.c': _M64_GURD,
+        'fire_smoke.c': [('typedef struct{char pad0[0x160];Vector position;',
+                          'typedef struct{char pad0[8];' + _M64_HEAD + 'char dw2_pad0_10[0x150];Vector position;')],
+        'E410_vertices.c': _M64_E410, 'E411_vertices.c': _M64_E410,
+        'E412_splitparams.c': _M64_E412, 'E413_stores.c': _M64_E412, 'E414_natural.c': _M64_E412,
+        'C364_lensflare.c': [(' char pad0[0x160];float position[4];',
+                              ' char pad0[8];' + _M64_HEAD + 'char dw2_pad0_10[0x150];float position[4];')],
+        'C368_hexpoli.c': [(' char pad0[0x10];Packet packet[2];', ' char pad0[8];' + _M64_HEAD + 'Packet packet[2];')],
+        'csel_poli_index.c': [('struct Sheet {char prefix[48];',
+                               'struct Sheet {char prefix[8];' + _M64_HEAD + 'char dw2_prefix_10[32];')],
+        'rambuwa0_tail01.c': _M64_RAMBU, 'rambuwa1_schedule07.c': _M64_RAMBU, 'rambuwa2_family.c': _M64_RAMBU,
+        'rambuwa3_family.c': _M64_RAMBU,
+}.items():
+    PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
+
 
 def sdk_copy(unit):
     """SDK-assisted units build from a copy whose sdk_*.h includes read ee_macros.h (verify_all.build);
