@@ -41,8 +41,9 @@ trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64
 they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
 
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
-- **native-m64-data** and **native-m64-types**, second runs from 09ee4651 (64-bit, game side: vertex animations,
-  water, the cloth loader, maindata, group_info; the cloth and other C++ classes, C types, the pointer casts).
+- **native-m64-types**, third run from d86ee5ce (64-bit, game side: CHumanObj, CEffect3D, native-m64-data's
+  leftovers, the C types with the SDK-assisted units' views through `PC_SDK_PATCH`, the casts' rest).
+  native-m64-data is done (second run merged 0b1a0149; native-m64-types' second run merged f7abc34d).
 - **native-m64-port** (from 478f74ce: the `-m64` switch, the link's x86-64 checks, port/src for 64-bit, a digest
   that compares a 64-bit run with the 32-bit baselines; owns port/ and the build tools for its run).
 - **native-libm** (from 478f74ce: the game's float maths as the port's own, newlib's, so Linux and Windows agree bit
@@ -57,8 +58,12 @@ resolve NATIVE_PLAN.md conflicts by keeping both entries), then record baselines
 Main's next items: integrating the four running lanes (exit test, merge, new baselines); the 30-minute attract loop
 (heap where it started; standing5's attract test, under the lock); the measurement after Step 9 (CPU per thread,
 `tools/pc_port/cpu_threads.sh`, real time under the lock, on a quiet guest); the docs and settings items of the
-final audit (BUILD_PLAN.md, host READMEs, HANDOFF and host_linux.c's header still name `dw2host.dll`, dw2.ini
-defaults, the launcher; effects/README.md row 5 still says the port does not draw the blur); then the final audit on
+final audit (BUILD_PLAN.md and effects/README.md row 5 done at dc147cfd; left, all in port/, after lane
+native-m64-port hands port/ back: host_linux.c's header names `dw2host.dll`; `native=` / `DW2_NATIVE`
+(`dw2_native_on` in native_model.c and native_stage.c, host_linux.c's `ini_get("native")`) still switches families
+whose packet path is gone since Step 6: make them always on and drop the setting; the launcher's renderer box has
+one entry and `settings.c` writes `renderer=vulkan`, which nothing reads: drop both; then re-read the two host
+READMEs against the program); then the final audit on
 five releases, Linux and Windows, 32- and 64-bit (Windows under Wine on the guest, and a run on Daniel's PC from
 Downloads if he does it). Four SDK-assisted units compile from `artifacts/sdk_assisted` outside the repository
 (native-m64-types' hand-back: shift_same_lifetimes.c, set_damage_effects.c, player_move_pointer.c,
