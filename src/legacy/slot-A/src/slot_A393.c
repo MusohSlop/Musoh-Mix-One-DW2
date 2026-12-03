@@ -16,8 +16,12 @@ void init_texture_anim(void)
             float zero=0.0f;
             animation->time=zero;
             animation->phase=zero;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            reference+=animation->count;   /* PC (64-bit): each address stays its offset from Stg_free_objp (anim_move_texture_main) */
+#else
             for(n=0;n<animation->count;++n,++reference)
                 reference->address+=(unsigned)Stg_free_objp;
+#endif
             animation=(struct Animation *)reference;
         }
     }
