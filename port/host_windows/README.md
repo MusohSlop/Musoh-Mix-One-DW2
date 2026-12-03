@@ -152,6 +152,7 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_HOSTSTATUS=1` | a line every 5 s: game frames, heap top, vertical blanks, where the game thread is and the functions on its stack |
 | `DW2_HOSTPROFILE=1` | samples the game thread and the port's threads 1000 times a second; every 10 s the busiest functions of each (time in Windows or a driver under the program's function that called) |
 | `DW2_DIGESTMAP=file` | with `DW2_DIGEST`: the Linux program's symbols (`nm -p`), so the tick digest hashes the game's pointers as the Linux program has them and the two programs' digests compare tick for tick (`tools/pc_port/win_ab.sh`) |
+| `DW2_CANONTEST=in,out` | a test of the above: the words of a digest dump (`DW2_DIGESTDUMP`) as this program hashes them, into `out`; the program then ends |
 | `DW2_FIXED_SEED=1` | the PS2 timers the game seeds its chance from stay at 0: the same demo and the same battle behaviour every run (for runs that are to repeat exactly) |
 | `DW2_SHOTS=SEC,SEC:KEY,...` | screenshots at those seconds after the start; `SEC:KEY` sends a key instead (116-119 are F5-F8, 122 is F11) |
 | `DW2_SHOTBURST=N` | each screenshot is N pictures in a row |

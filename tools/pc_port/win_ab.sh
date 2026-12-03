@@ -32,7 +32,8 @@ env WINEDEBUG=-all DW2_NOCRASHBOX=1 DW2_NOMOVIE=1 DW2_RESOLUTION=1 DW2_ASPECT=16
     xvfb-run -a -s '-screen 0 1280x800x24' timeout -s KILL $SECS sh -c 'wine ./dw2-'$REG'.exe; wineserver -w' \
     > $D/run.out 2>&1
 # (the program runs as a process of its own beside `wine`, which the time limit ends: the prefix's processes end
-# with it. WINEPREFIX names the prefix, ~/.wine by default; only this script uses Wine on the guest.)
+# with it. WINEPREFIX names the prefix, ~/.wine by default: two runs at once need a prefix each, or the first to
+# end ends the other.)
 wineserver -k 2>/dev/null
 cp dw2.log $D/ 2>/dev/null
 echo "$T: $(wc -l < $D/digest.txt) ticks, $(ls $D/*.ppm 2>/dev/null | wc -l) frames; $(grep -c 'crash\|fatal' $D/dw2.log) crash lines"

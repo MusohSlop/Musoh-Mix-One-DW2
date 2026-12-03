@@ -19,8 +19,8 @@ REGION=${3:-us}
 if [ ! -f "$LINK/objects_win.txt" ] || [ "$LINK/win_plan.json" -nt "$LINK/objects_win.txt" ]; then
     python3 "$HERE/../../tools/pc_port/pc_win.py" "$LINK" --jobs "${JOBS:-6}"
 fi
-mkdir -p "$OUT/obj"
-O=$OUT/obj
+O=$OUT/obj-$REGION                       # (a folder each: releases may be built side by side into one OUT_DIR)
+mkdir -p "$O"
 CC=i686-w64-mingw32-gcc
 CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -Wno-prio-ctor-dtor -I$HERE -I$HERE/../include -fno-omit-frame-pointer
         -msse2 -mfpmath=sse -mincoming-stack-boundary=2 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 -DDW2_HOST_WINDOWS"
@@ -68,13 +68,15 @@ $CC -mwindows -o "$OUT/dw2-$REGION.exe" @"$LINK/objects_win.txt" $HOST "$O/launc
     grep -v "^\s*$" "$O/link.log" | head -60 >&2; exit 1; }
 grep -i "warning" "$O/link.log" | head -5 || true
 
-# dw2.exe, which starts the release's program, and the settings launcher (settings.c)
-$CC -O2 -Wall -mwindows -o "$OUT/dw2.exe" "$HERE/launcher.c" "$O/launcher.res.o" -Wl,--dynamicbase -Wl,--nxcompat \
+# dw2.exe, which starts the release's program, and the settings launcher (settings.c); made apart and moved into
+# place (another release's build may be writing them at the same time)
+$CC -O2 -Wall -mwindows -o "$O/dw2.exe" "$HERE/launcher.c" "$O/launcher.res.o" -Wl,--dynamicbase -Wl,--nxcompat \
     -Wl,--no-insert-timestamp -static-libgcc
 (cd "$HERE" && i686-w64-mingw32-windres settings.rc -O coff -o "$O/settings.res.o")
 $CC -O2 -Wall -mwindows -I"$HERE" -I"$HERE/../include" -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 \
-    -o "$OUT/dw2-launcher.exe" "$HERE/settings.c" "$O/settings.res.o" -lcomctl32 -lshell32 -lole32 -lgdi32 -luser32 \
+    -o "$O/dw2-launcher.exe" "$HERE/settings.c" "$O/settings.res.o" -lcomctl32 -lshell32 -lole32 -lgdi32 -luser32 \
     -Wl,--dynamicbase -Wl,--nxcompat -Wl,--no-insert-timestamp -static-libgcc -static
+mv -f "$O/dw2.exe" "$O/dw2-launcher.exe" "$OUT/"
 rm -rf "$O/vk"
 i686-w64-mingw32-objdump -p "$OUT/dw2-$REGION.exe" | grep 'DLL Name' | sed "s/^/  dw2-$REGION.exe needs /"
 ls -l "$OUT"

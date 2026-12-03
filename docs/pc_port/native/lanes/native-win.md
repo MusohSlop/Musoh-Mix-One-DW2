@@ -74,9 +74,13 @@ run on Windows, the tests.
   `dw2-*.exe`, which runs the disc's release) and the settings launcher. Deleted: `linux_abi.c`, `signals.c`, the
   ELF loader and the PS2 address map in `host_main.c`, the launcher's reservation and fixed image base, the RAM
   section and mirrors, `DW2_WATCHPAGE`, `dw2host.dll`, the `dw2win.elf` link and `port_win/` compile in pc_link.py.
-  Crash log from `SetUnhandledExceptionFilter`, the only handler. Under Wine on the guest the US program runs in
-  lockstep with the tick digest equal to the Linux baseline (see Log for the frames). Tests and the per-release
-  builds: Log and the hand-back.
+  Crash log from `SetUnhandledExceptionFilter`, the only handler. Under Wine on the guest (`tools/pc_port/win_ab.sh`)
+  the US program runs Free Mode in lockstep: 30 of 30 frames identical to main's Linux baseline (620c06595) and the
+  digest PASS (8,829 ticks; 7 lone one-tick differences in battle, from tick 7,580: see Log). The Linux build is
+  unchanged (Free Mode against the same baseline: every tick, 30/30 frames). All five releases build.
+- Next (main's or a later lane's): the float maths (Log, "Left"), a run on Daniel's Windows, the docs that still
+  describe dw2host.dll (BUILD_PLAN.md, HANDOFF.md, host_linux.c's header comment), the 64-bit Windows build
+  (x86_64-w64-mingw32, with the -m64 work).
 
 ## Log
 
@@ -153,3 +157,25 @@ run on Windows, the tests.
 - Decided (agent): the game's own named sections (`.rodata.loading`, `.sdata.*`, `.strings.*`, `.trace_newline`,
   `.sbss`) go into `.rdata` and `.data` in the PE script (they were 50 output sections of their own).
 - Decided (agent): `host_exit` ends the process without running the C++ static destructors, as the old host did.
+- Decided (agent): **the Wine runs use `DW2_ASPECT=16:10`** (win_ab.sh): the Linux program without a dw2.ini takes
+  the shape nearest its screen (xvfb's 1280x800: 16:10, 64 columns more on each side), the Windows one 4:3, and the
+  view's width is part of what the game simulates (SetView): at 4:3 the frames differed from tick 800 (the help
+  line's crawl) and the digest from tick 5225; at 16:10 every frame is identical.
+- Decided (agent): **mmap's "anywhere" is top-down** (posix.c, MEM_TOP_DOWN), as Linux maps. Bottom-up, the
+  port's large buffers (dw2_big_alloc: the frame's packet buffers, hashed as their PS2 addresses) lay at 0x0a....,
+  and a unit's number 0x0a5c0000 was taken for a pointer into them: the digest differed for single ticks in battle
+  (7580, 7592, 7860, ... the same in every run) while dumps of those ticks were identical. Found by hashing twice
+  (the state did not change while hashed) and writing the live canonical words of tick 7580 (one word of 207,900
+  differed). Also a test switch, DW2_CANONTEST=in,out (the host's canonical words of a dump).
+- Found: a run of the Windows program under Wine at a relocated base (0x00120000) ran correctly for 9,800 ticks
+  (the base relocations work); the digest there differed only by game numbers taken for pointers (above).
+- Found (the float maths, left for main): glibc's i386 `sinf` and `powf` are not `(float)sin(double)` /
+  `(float)pow(...)` (1.4 % and 0.06 % of 4 million inputs differ), MinGW's are; msvcrt's `acos` and `tan` (Wine's
+  here, Microsoft's on Windows) differ from glibc's in the last bits of the double. `atanf`, `fmodf`, `asin`,
+  `atan2`, `log` agree on the inputs tried. A Linux build with double-based `sinf`/`powf` gives the baseline's
+  digest and frames in Free Mode (they are the opening's CoreShader's and InitLocusData's). For bit-identical
+  results on any Windows the port should own these functions in both programs (fdlibm-style, mathfix.c) and record
+  new opening baselines: a change to the Linux program's pictures, main's decision.
+- Found (DW2_CRASHTEST=200 under Wine): `[host] crash: exception c0000005 at ... (the game thread)`, `writing
+  address 00000004`, the registers, the backtrace by frame pointers (vblank_tick, dw2_vblank_poll, ..., TITLE_Main,
+  main, _game_thread@4) and the code addresses on the stack, then `crash log <date>.txt` and exit code 4.

@@ -243,10 +243,13 @@ void *px_mmap(void *addr, u32 len, int prot, int flags, int fd, long off)
         host_log("mmap: only anonymous memory at an address of Windows' choosing is provided");
         return (void *)-1;
     }
-    /* the address is a hint, as on Linux: where it is free, else anywhere */
+    /* The address is a hint, as on Linux: where it is free, else anywhere. Anywhere is from the top down, as Linux
+       maps: the port's large buffers (dw2_big_alloc: the frame's packet buffers, whose pointers the tick digest
+       hashes as their PS2 addresses) then lie high, where the game's numbers do not fall (bottom-up they lay at
+       0x0a.., and a number of a unit, 0x0a5c0000, was taken for a pointer into them). */
     p = addr ? VirtualAlloc(addr, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot)) : 0;
     if (!p)
-        p = VirtualAlloc(0, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot));
+        p = VirtualAlloc(0, len, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, win_prot(prot));
     return p ? p : (void *)-1;
 }
 

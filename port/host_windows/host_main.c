@@ -528,6 +528,33 @@ int win_canon(u32 w, u32 lo, u32 hi, u32 *out)
     return 1;
 }
 
+/* DW2_CANONTEST=in,out (a test of the above): the words of a digest dump (DW2_DIGESTDUMP) as this program hashes
+   them, heap at 0xa4000000 as a digest run has it, into out; the program then ends */
+static void canon_test(void)
+{
+    char spec[2 * MAX_PATH], *comma;
+    u32 size, i, *w;
+    u8 *in;
+    HANDLE f;
+    DWORD put;
+    if (!GetEnvironmentVariableA("DW2_CANONTEST", spec, sizeof spec) || !(comma = strchr(spec, ',')))
+        return;
+    *comma = 0;
+    if (!(in = read_file_opt(spec, &size)))
+        host_fatal("DW2_CANONTEST: cannot read %s", spec);
+    w = (u32 *)in;
+    for (i = 0; i < size / 4; i++) {
+        u32 c;
+        if (win_canon(w[i], 0xa4000000u, 0xa4000000u + 0x01b112b0u, &c))
+            w[i] = c;
+    }
+    f = CreateFileA(comma + 1, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    WriteFile(f, in, size & ~3u, &put, 0);
+    CloseHandle(f);
+    host_log("DW2_CANONTEST: %u words", size / 4);
+    ExitProcess(0);
+}
+
 /* ---------------------------------------------------------------- the crash log's report
 
    The only handler the program installs (native plan section 15): an exception nothing handled, on any thread,
@@ -1328,6 +1355,7 @@ __attribute__((constructor(100))) static void host_first(void)
     image_ranges();
     host_log("the program: %08x-%08x", img_lo, img_hi);
     SetUnhandledExceptionFilter(crash_filter);
+    canon_test();
     find_game_files();
     if (host_region != dw2_image_region_v)
         become(host_region);
