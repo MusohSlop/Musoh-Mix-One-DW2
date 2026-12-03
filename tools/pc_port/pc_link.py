@@ -23,10 +23,6 @@ import abi_shims  # noqa: E402
 
 # SSE arithmetic: single-precision floats stay single (x87 would keep 80-bit intermediates; the EE does not).
 PC_FP = ['-msse2', '-mfpmath=sse']
-# EE address range holding .vutext and .vudata in every region, and where the PC build places it (the top of the
-# emulated RAM, above the heap: port/src/ps2mem.c heap_hi, port/src/cdvd.c)
-VU_SECTIONS = (0x00320000, 0x003d0000)   # .vutext and .vudata lie in 0x3294f0..0x3cf600 in all five regions
-VU_RELOCATE = 0x01f50000                  # so they end below 0x02000000
 # Frame pointers and no sibling calls: backtraces walk through game code. (Until 2026-12-01 an ABI shim also read
 # the calling function's own arguments from its frame; the shims are gone, native plan 10.3.)
 # -fkeep-static-functions: a ledger function whose source writes it `static` and calls it from no other function
@@ -40,7 +36,7 @@ PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-section
             '-ftrivial-auto-var-init=zero'] + PC_FP
 
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
-# writes registers now mapped by port/src/ps2mem.c. Anything that waits on hardware the PC never changes, the
+# wrote registers (no register page is mapped since native plan Step 9.1). Anything that waits on hardware the PC never changes, the
 # kernel, the C runtime and the SIF RPC services stay with port/. Where port/src defines the same function, the
 # port's wins (stage 3 weakens the library copy).
 # (graphdev left on 2026-12-02: the game calls the renderer's display and image calls instead, port/src/display.c)
@@ -163,12 +159,9 @@ class Canon:
                 self.aliases[alias] = (n, address - base)
                 return alias
         alias = 'dw2_abs_%x' % address
-        if VU_SECTIONS[0] <= address < VU_SECTIONS[1]:
-            # the VU programs (.vutext/.vudata, loaded from the user's disc) live at VU_RELOCATE + offset, because
-            # the PC image occupies their original addresses (port/src/cdvd.c dw2_load_vu_sections)
-            self.aliases[alias] = (None, VU_RELOCATE + address - VU_SECTIONS[0])
-        else:
-            self.aliases[alias] = (None, address)
+        # an address the PS2 image has no symbol at (the VU programs' in .vutext/.vudata, which the old packet path
+        # names: plain numbers since native plan 9.6, nothing is loaded there; docs/pc_port/native/memory/port.md)
+        self.aliases[alias] = (None, address)
         return alias
 
 
@@ -475,9 +468,18 @@ def stage2(built, a, out):
     print('stage 2: destructors: %d calls into GCC 2.9 destructors shimmed, %d owned destructors wrapped'
           % (len(dtor_shims), len(dtor_wraps)))
     lines = ['/* Aliases for references into the middle of an object or to absolute addresses. */']
+    # An address inside an object (symbol + offset) is assigned inside an output section: at the top level of a
+    # script ld makes `sym + n` an absolute symbol, which a relocatable image (PIE, the default since native plan
+    # Step 9.6) does not relocate: the reference then reads the link-time address (seen: pad_bit_mapping, gstatus +
+    # 256, read as zeros, and START did nothing). An absolute address (dw2_abs_*: the VU programs' EE addresses,
+    # names only) stays a plain number.
     for alias, (base, off) in sorted(canon.aliases.items()):
-        lines.append('%s = %s;' % (alias, '%s + %d' % (base, off) if base else '0x%x' % off))
+        if not base:
+            lines.append('%s = 0x%x;' % (alias, off))
     (out / 'aliases.ld').write_text('\n'.join(lines) + '\n')
+    # (link_script puts these in the program's .data output section)
+    (out / 'aliases_inner.ld').write_text(''.join('    %s = %s + %d;\n' % (alias, base, off)
+                                                  for alias, (base, off) in sorted(canon.aliases.items()) if base))
     print('stage 2:', dict(stats), ' aliases:', len(canon.aliases))
 
 
@@ -614,7 +616,7 @@ def abi_stage(built, a, out):
 CODE_BASE = 0x13000000
 
 
-def link_script(cc, pie=False):
+def link_script(cc, pie=False, inner=''):
     """The linker's default i386 script with the code (.init, .plt, .text, .fini) moved after .bss, to CODE_BASE.
 
     Everything the game can hand to DMA (read-only data, data, bss, and the heap after them) stays in the RAM
@@ -640,22 +642,20 @@ def link_script(cc, pie=False):
     s, code = cut(s, '  .init           :', '  PROVIDE (etext = .);')
     s, unwind = cut(s, '  .eh_frame_hdr   :', '  .exception_ranges   : ONLY_IF_RO')
     at = s.index('  . = DATA_SEGMENT_END (.);') + len('  . = DATA_SEGMENT_END (.);')
-    # The Linux program has its host linked in (port/host_linux/build.sh). The host's own data (half a megabyte,
-    # most of it tables that start as zeros) is nothing the game transfers or addresses: build.sh gathers it into
-    # sections of these names (host.ld) and they go here, after the code. Inside the window it took that much
-    # from the heap, which then was smaller than the PS2's. (No other link has such sections.)
-    host = ('  . = ALIGN(CONSTANT (MAXPAGESIZE));\n  .host_rodata    : { *(.host_rodata) }\n'
-            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n  .host_data      : { *(.host_data) }\n'
-            '  .host_bss       : { *(.host_bss) }\n')
-    # the bounds of the data (from .rodata) and of the code, for the tick digest's canonical words (ps2mem.c)
+    # the bounds of the data (from .rodata) and of the code, for the tick digest's canonical words (heap.c)
     s = s.replace('  .rodata         :', '  PROVIDE (__dw2_data_start = ADDR (.rodata));\n  .rodata         :', 1)
+    # addresses inside objects (stage 2's aliases_inner.ld) are assigned in .data, so that they are relative to the
+    # image: at the top level of a script ld makes `sym + n` absolute, which a relocatable image does not relocate
+    if inner:
+        if '    SORT(CONSTRUCTORS)\n  }' not in s:
+            raise RuntimeError('no .data output section in the default linker script of ' + cc)
+        s = s.replace('    SORT(CONSTRUCTORS)\n  }', '    SORT(CONSTRUCTORS)\n' + inner + '  }', 1)
     at = s.index('  . = DATA_SEGMENT_END (.);') + len('  . = DATA_SEGMENT_END (.);')
     # the code: at CODE_BASE in the fixed layout; in a relocatable image (--pie) on the next page, at no address
     start = '  . = ALIGN(CONSTANT (MAXPAGESIZE));' if pie else '  . = 0x%08x;' % CODE_BASE
     return (s[:at] + '\n' + start + '\n  PROVIDE (__dw2_code_start = .);\n' + dynamic +
             '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + code + '  PROVIDE (__dw2_code_end = .);\n' +
-            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + unwind +
-            host + s[at:])
+            '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + unwind + s[at:])
 
 
 def region_define(region):
@@ -783,12 +783,11 @@ def stage3(built, a, out, defs, unresolved):
     objs = [b['object'] for b in built if b['object']]
     (out / 'objects.txt').write_text('\n'.join(objs + [str(o) for o in port_objs] + [str(so)]) + '\n')
     script = out / 'pc.ld'
-    script.write_text(link_script(a.cc, a.pie))
-    # The fixed layout: the data inside the emulated PS2 RAM window (port/src/ps2mem.c) where the PS2 program starts,
-    # above the game's fixed packet buffers (0x100000-0x1fffff); the code outside it (link_script). --pie: a
-    # relocatable image the loader puts anywhere (address randomisation, native plan Step 9.6); the game's code is
-    # built without -fpie, so its absolute addresses become text relocations (-z notext). build.sh links with the
-    # same flags (link_flags.txt).
+    script.write_text(link_script(a.cc, a.pie, (out / 'aliases_inner.ld').read_text() if (out / 'aliases_inner.ld').exists() else ''))
+    # The default: a relocatable image the loader puts anywhere (address randomisation, native plan Step 9.6); the
+    # game's code is built without -fpie, so its absolute addresses become text relocations (-z notext). --no-pie:
+    # the old fixed layout (the data at 0x00200000, where the PS2 program starts; the code at CODE_BASE), kept for
+    # comparisons with older builds. build.sh links with the same flags (link_flags.txt).
     layout = ['-pie', '-Wl,-z,notext'] if a.pie else ['-no-pie', '-Wl,-Ttext-segment=0x00200000']
     (out / 'link_flags.txt').write_text(' '.join(layout) + '\n')
     cmd = [a.cc, '-m32', layout[0], '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
@@ -839,14 +838,16 @@ def main():
     ap.add_argument('--region', default='us')
     ap.add_argument('--jobs', type=int, default=12)
     ap.add_argument('--cc', default='gcc')
-    ap.add_argument('--pie', action='store_true',
-                    help='link a relocatable image, at no fixed address (native plan Step 9.6)')
+    ap.add_argument('--no-pie', action='store_true',
+                    help='link the old fixed layout (data at 0x00200000, code at 0x13000000) instead of a relocatable '
+                    'image at no fixed address (the default since native plan Step 9.6: address randomisation)')
     ap.add_argument('--cxx', default='g++')
     ap.add_argument('--pal', action='store_true', help='a European release with its PS2 timing, 50 ticks a second '
                     '(-D DW2_PAL=1); the default is the 60 ticks of the US game for every release')
     ap.add_argument('--no-rename', action='store_true', help='stage 1 only: report the symbols as compiled')
     ap.add_argument('--no-link', action='store_true', help='stop after the symbol report')
     a = ap.parse_args()
+    a.pie = not a.no_pie
     a.model = True
     out = Path(a.out)
     objdir = out / 'obj'
@@ -884,8 +885,9 @@ def main():
     strong = {n: v for n, v in defs.items() if any(k not in 'VWvwC' for u, k in v)}
     dup = {n: v for n, v in defs.items() if sum(1 for u, k in v if k in 'TtDdBbRr') > 1}
     aliases = set()
-    if (out / 'aliases.ld').exists():
-        aliases = {l.split(' = ')[0] for l in (out / 'aliases.ld').read_text().splitlines() if ' = ' in l}
+    for f in ('aliases.ld', 'aliases_inner.ld'):
+        if (out / f).exists():
+            aliases |= {l.split(' = ')[0].strip() for l in (out / f).read_text().splitlines() if ' = ' in l}
     unresolved = {n: v for n, v in refs.items() if n not in defs and n not in aliases}
     sdk = set()
     for r in function_rows(a.region):

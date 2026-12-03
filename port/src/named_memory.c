@@ -9,13 +9,33 @@
      at +0xff0. On the PS2 the stage clipper's list shares those bytes; the PC has kept them apart since lane
      native-memory moved the list, and nothing reads a snapshot before move_comalgo writes it.
 
-   (The frame's four packet buffers, gPacket and gVif1Packet at PS2 RAM 0x100000..0x200000 (set_main_callback),
-   stay in the window until render.c no longer masks a sent packet's address to 28 bits: lane native-lists.) */
+   The frame's four packet buffers (gPacket and gVif1Packet at PS2 RAM 0x100000..0x200000, set_main_callback): one
+   1 MB block of port memory, each buffer at its PS2 offset in it (dw2_packet_buffer). The game reserves room in
+   them for the natives' job data and fills it; the renderer names a packet by its whole address (render.c). The
+   tick digest hashes a pointer into the block as the PS2 address it stands for (dw2_packet_canon). */
 
 /* the snapshots: 8160 bytes, a port object's BSS (after every game object's, so no game address moves) */
 unsigned char dw2_enemy_check[2 * 255 * 16] __attribute__((aligned(16)));
 
 void *dw2_big_alloc(unsigned int size);
+
+/* the frame's packet buffers: PS2 RAM 0x100000..0x200000 as port memory */
+static char *packet_block;
+void *dw2_packet_buffer(unsigned int ps2)
+{
+    if (!packet_block)
+        packet_block = dw2_big_alloc(0x100000u);
+    return packet_block + (ps2 - 0x100000u);
+}
+
+/* a word of the game's state that points into the packet block, as the PS2 address it stands for (the digest's
+   canonical words, heap.c dw2_canon_word); 0 if it does not point there */
+unsigned int dw2_packet_canon(unsigned int w)
+{
+    if (packet_block && w - (unsigned int)packet_block < 0x100000u)
+        return w - (unsigned int)packet_block + 0x100000u;
+    return 0;
+}
 
 /* The stage clipper's draw-link list: room for 441 nodes, the last one the node that starts at 0x70002260 on the
    PS2. */
