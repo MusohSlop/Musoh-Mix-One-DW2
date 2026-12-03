@@ -52,7 +52,7 @@ CEffect2D, the scenes (the vtable slot that eight and then 22 views name `int un
 units), CModelData (0x18-0x20 are counts), CBaseModelObj/CLightModelObj/CModelObj (fog word at 0x120 named so the
 derived part starts at 0x124, 16-aligned in 64-bit), CHorseObj, the CPtrArray templates. Goal 2: 54 lines in 31 game
 units, every integer cast of a pointer sum/compare/test that goes back into a pointer is `__UINTPTR_TYPE__` /
-`__INTPTR_TYPE__` (pointers64.md regenerated: 225 lines, "now (64-bit)" 82, from 282 and 139). Types disagreeing in
+`__INTPTR_TYPE__` (pointers64.md regenerated on the branch with main bf7dd69e2 merged: 227 lines, "now (64-bit)" 82 against 139). Types disagreeing in
 64-bit: us 99, jp 96, eu/fr/de 102. Decided (agent) calls in the brief's Log. Left: CHumanObj
 and CEffect3D, ~95 C type names (Sheet's `next` pointer at 8 first), the sums kept in integers and every "pointer
 kept in an integer" row, eleven Sheet views and others whose units live outside the repository (main's). Tests: the
