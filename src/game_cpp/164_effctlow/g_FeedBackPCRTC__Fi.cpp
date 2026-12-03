@@ -57,7 +57,7 @@ void g_FeedBackPCRTC(int frame)
 
         p = _pgsDBuff;
         DBuffEntry *end = p + 2;
-        do { p->fields.flags |= 1; p++; } while ((int)p < (int)end);
+        do { p->fields.flags |= 1; p++; } while ((__INTPTR_TYPE__)p < (__INTPTR_TYPE__)end);
     }
     r_display_word(R_DW_BUFFER0, sSysDisp1[frame].dispfb);
     r_display_word(R_DW_RECT0, sSysDisp1[frame].display.value);

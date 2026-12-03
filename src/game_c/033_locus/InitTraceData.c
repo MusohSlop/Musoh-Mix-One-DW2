@@ -15,7 +15,11 @@ void InitTraceData(TraceData *trace, int type)
         for (j = 0; j < 3; j++) {
             for (k = 7; k >= 0; k--)
                 trace->history[i][j][k] = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            point = (int *)(i * sizeof(trace->point[0]) + (__UINTPTR_TYPE__)trace) + j * 4;
+#else
             point = (int *)(i * sizeof(trace->point[0]) + (unsigned int)trace) + j * 4;
+#endif
             point[TracePointWord] = 0;
             point[TracePointWord + 1] = 0;
             point[TracePointWord + 2] = 0;
@@ -28,10 +32,18 @@ void InitTraceData(TraceData *trace, int type)
     trace->color[2] = gLocusColor[type][2];
     trace->color[3] = gLocusColor[type][3];
     for (i = 0; i < 2; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        ((int *)((__UINTPTR_TYPE__)trace + i * sizeof(Locus)))[TraceTex0HighWord] =
+#else
         ((int *)((unsigned int)trace + i * sizeof(Locus)))[TraceTex0HighWord] =
+#endif
             (int)(gLocusTex0 >> 32) + (type << 6);
         for (j = 0; j < 34; j++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            point = (int *)((__UINTPTR_TYPE__)trace + (i * sizeof(Locus) + j * sizeof(LocusVertex)));
+#else
             point = (int *)((unsigned int)trace + (i * sizeof(Locus) + j * sizeof(LocusVertex)));
+#endif
             point += 4;
             point[TraceRedWord - 4] = gLocusColor[type][0];
             point[TraceRedWord - 3] = gLocusColor[type][1];

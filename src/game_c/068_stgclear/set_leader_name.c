@@ -102,7 +102,11 @@ void set_leader_name(int army)
                        deletes the empty test. */
 #if DW2_REGION >= DW2_REGION_US
 #else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    if ((__INTPTR_TYPE__)cl0_leader_xy < 0) slot++; else slot++;
+#else
                     if ((int)cl0_leader_xy < 0) slot++; else slot++;
+#endif
 #endif
                     break;
                 }

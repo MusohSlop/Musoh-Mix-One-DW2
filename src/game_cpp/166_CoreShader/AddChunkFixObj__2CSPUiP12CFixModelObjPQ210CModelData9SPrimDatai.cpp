@@ -28,7 +28,11 @@ u32 *CS::AddChunkFixObj(u32 *packet, CFixModelObj *object,
     sceVu0InversMatrix(inverse.data, object->world.data);
     inverse.data[3][0] = inverse.data[3][1] = inverse.data[3][2] = 0.0f;
     for (int i = 0; i < 3; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        g_vecLightDir[i].x = -*(float *)((i << 2) + (__UINTPTR_TYPE__)CSceneManager::m_pLightManager);
+#else
         g_vecLightDir[i].x = -*(float *)((i << 2) + (u32)CSceneManager::m_pLightManager);
+#endif
         g_vecLightDir[i].y = -CSceneManager::m_pLightManager->parallel[1][i];
         g_vecLightDir[i].z = -CSceneManager::m_pLightManager->parallel[2][i];
         g_vecLightDir[i] *= inverse;

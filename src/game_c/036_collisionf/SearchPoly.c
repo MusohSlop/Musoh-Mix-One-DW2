@@ -3,7 +3,11 @@
 
 static __inline__ const CVector *VertexAt(const CVector *vertices, unsigned int index)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    return (const CVector *)(index * sizeof(*vertices) + (__UINTPTR_TYPE__)vertices);
+#else
     return (const CVector *)(index * sizeof(*vertices) + (unsigned int)vertices);
+#endif
 }
 
 /* Height of the first polygon of block whose xz-projection contains point (80000 if none). */

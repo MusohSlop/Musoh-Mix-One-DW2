@@ -54,7 +54,11 @@ void set_u_info(void)
             for (u = 0; u < 9; u++) {
                 /* FAKEMATCH: group address as integer offset + base: expands the add as (plus off base),
                    so the inner-loop giv init is addu a0,t1,t3 (offset first) as in the original. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                unit = &((MiniGroup *)(g * sizeof(MiniGroup) + (__INTPTR_TYPE__)unit_group))->units[u].unit;
+#else
                 unit = &((MiniGroup *)(g * sizeof(MiniGroup) + (int)unit_group))->units[u].unit;
+#endif
                 if (!unit->dead) {
                     if (count >= 324)
                         return;

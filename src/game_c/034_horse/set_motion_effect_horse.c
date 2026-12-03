@@ -103,7 +103,11 @@ void set_motion_effect_horse(HorseInfo *h)
 
         if (link->depth < 128.0f) size2 = 48;
         {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        SmehBone *b = (SmehBone *)(bone * sizeof(SmehBone) + (__UINTPTR_TYPE__)link->model);
+#else
         SmehBone *b = (SmehBone *)(bone * sizeof(SmehBone) + (unsigned int)link->model);
+#endif
         m = b->matrix[DW2_FRAME_PARITY ^ 1] + 12;
         }
         pos[0][0] = m[0];

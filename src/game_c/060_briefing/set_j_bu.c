@@ -169,7 +169,11 @@ int set_j_bu(int side) {
   {
    const char *row_entry = (const char *)&group_info + i * (int)sizeof(GroupInfo);
    unsigned int row_offset = side * sizeof(group_info[0]);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   entry = (GroupInfo *)(row_offset + (__UINTPTR_TYPE__)row_entry);
+#else
    entry = (GroupInfo *)(row_offset + (unsigned int)row_entry);
+#endif
   }
 #if DW2_REGION >= DW2_REGION_US
   if(!entry->soldiers)continue;

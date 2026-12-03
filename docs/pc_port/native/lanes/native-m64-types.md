@@ -99,6 +99,17 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   0x140, model 0x148, current 0x150, activeFlag 0x154, fog 0x158; CLightModelObj's part from 0x160 (32-bit 0x124,
   16-aligned): envPrimTable 0x170, envelope 0x178; CModelObj/CHumanObj/CHorseObj parts from 0x190 (32-bit 0x140).
   100 types disagree (US).
+- 2026-12-03, run 2 commit 3 (goal 2, first pass): 54 lines in 31 game units and 166_CoreShader.h, the casts of
+  pointers64.md's "pointer arithmetic in an integer" (where the sum goes back into a pointer), "pointer compared /
+  tested as a number" rows: each integer cast on the line is `__UINTPTR_TYPE__` / `__INTPTR_TYPE__` under the PC guard
+  (the compiler's own names for uintptr_t / intptr_t: no header needed in any unit, the same types in 32-bit). The
+  casts audit (game units) went from 176 to 119 sites (game_c 76 -> 38, game_cpp 70 -> 56, legacy 26 -> 22, include
+  4 -> 3). Left by hand: the sums kept in an integer (`int address = index * 192 + (int)buffer` in
+  Update__9CHorseObj, the `reinterpret_cast<unsigned>` model/scene sites of 177_ModelObj, 157_HumanObj, the
+  Scene01/02/10 Init position addresses, get_rand_army's `group_address`, SetPobjAddr's `no`, InitTraceData's
+  offsets, MakeLocusPacket), long one-line legacy functions (result_refrection.c:20, fobjdata_address.c,
+  slot_B_water_pointer.c, slot_F37.c, slot_F41.c), Scene07's `Assign` (`data = (unsigned int)m`), csel's `fog`;
+  and every "pointer kept in an integer" row (a field or variable to retype).
 - **For lane native-m64-data (CClothData's loader):** CClothData in 64-bit (every view agrees): 0x00-0x2c as in the
   file (ints and floats, unchanged), then the pointers 8 bytes each from 0x30: m_flags 0x30, m_quads 0x38,
   m_basePos 0x40, m_baseNormal 0x48, m_weights 0x50, m_tex 0x58, m_collision 0x60; size 0x68. SClothTex: addr 0x00
@@ -183,7 +194,13 @@ information stripped (objcopy --strip-debug; objdump -dr -s) before and after.
 - Decided (agent), 2026-12-03 (run 2): an `#if` PC block that only adds a member (a zero-length alignment marker,
   a named padding word) inside a class is used where duplicating a long class would add nothing: the PS2's
   preprocessed text is unchanged (verify5 proves the match).
-- 2026-12-03 (run 2): verify5 failures that are the same at the parent 09ee46519: `slot_D287` (Update__8CScene10,
+- Decided (agent), 2026-12-03 (run 2): **a pointer cast is widened only where the result goes back into a pointer
+  (or is compared or tested)**: `(unsigned int)p` -> `(__UINTPTR_TYPE__)p` on such lines, every integer cast on the
+  line alike (an int offset widened to the pointer's size adds the same way; `sizeof(int)` is not touched). Where the
+  sum is kept in an `int` variable or field, widening the cast alone would hide the truncation from the casts audit,
+  so those stay for a retyping by hand.
+- 2026-12-03 (run 2): verify5 failures that are the same at the parent 09ee46519: `slot_E135` (draw_stagesel,
+  MISMATCH @0x24) in fr/de; `slot_D287` (Update__8CScene10,
   MISMATCH @0x230) in eu/fr/de; `SetFlash__9CEffect2D.cpp` and `Update__9CEffect2D.cpp` in eu/fr/de.
 - 2026-12-03: `check_jump_attack.c` fails verify5 in us/eu/fr/de at the parent as well (the function is gone in
   those releases); the legacy picks give the same counts at the parent (jp/us 18, eu/fr 16, de 15 exact).

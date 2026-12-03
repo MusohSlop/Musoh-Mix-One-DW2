@@ -100,7 +100,11 @@ void default_data_revision(void)
         /* Walk the two contiguous side rows with the native EE address. */
         group = &group_def_data[0][0];
         for (side = 0; side < 2; side++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            for (i = 0; i < GROUPS_PER_SIDE; i++, group = (GroupDef *)((__UINTPTR_TYPE__)group + sizeof(*group))) {
+#else
             for (i = 0; i < GROUPS_PER_SIDE; i++, group = (GroupDef *)((unsigned int)group + sizeof(*group))) {
+#endif
                 int attack = group->attack + attack_bonus;
                 int defense = group->defense + bonus;
                 int hp;

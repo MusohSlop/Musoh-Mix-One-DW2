@@ -9,9 +9,21 @@ static inline void SetPointRow(CLightManager *lm, int index, float x, float y, f
     int ox = index * 16 + 48;
     int oy = index * 16 + 52;
     int oz = index * 16 + 56;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    float *px = (float *)(ox + (__INTPTR_TYPE__)lm);
+#else
     float *px = (float *)(ox + (int)lm);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    float *py = (float *)(oy + (__INTPTR_TYPE__)lm);
+#else
     float *py = (float *)(oy + (int)lm);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    float *pz = (float *)(oz + (__INTPTR_TYPE__)lm);
+#else
     float *pz = (float *)(oz + (int)lm);
+#endif
     *px = x;
     *py = y;
     *pz = z;

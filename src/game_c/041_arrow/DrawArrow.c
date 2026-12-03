@@ -27,7 +27,11 @@ static __inline__ ArrowDrawRecord *arrow_record(int index)
 {
     int offset=index<<6;
     int bank=DW2_FRAME_PARITY;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    return (ArrowDrawRecord *)(offset+bank*0xfd0+(__UINTPTR_TYPE__)gArrowLW);
+#else
     return (ArrowDrawRecord *)(offset+bank*0xfd0+(unsigned int)gArrowLW);
+#endif
 }
 void DrawArrow(void)
 {

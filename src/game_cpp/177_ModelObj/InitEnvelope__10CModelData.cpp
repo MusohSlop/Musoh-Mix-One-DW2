@@ -88,7 +88,11 @@ bool CModelData::InitEnvelope()
             SShapeData *next=shape+1;
             Inverse__7CMatrix(&inverse);
             if (object->node->targets > 0) do {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                sceVu0MulMatrix(((CMatrix *)((__UINTPTR_TYPE__)(j<<6)+(__UINTPTR_TYPE__)shape->matrices))->m,inverse.m,GetSkeleton(target->node)->matrix.m);
+#else
                 sceVu0MulMatrix(((CMatrix *)((unsigned)(j<<6)+(unsigned)shape->matrices))->m,inverse.m,GetSkeleton(target->node)->matrix.m);
+#endif
                 Trace__FPCce("Skeleton[%d] Target %d\n",i,target->node);
                 target=(STargetData *)((char *)target+(target->count+1)*sizeof(STargetData));
             } while (++j<object->node->targets);
@@ -118,7 +122,11 @@ process_envelope:
             words+=10;
             pk=pk+words/4;
             SEnvelopeVertexRef *refs=(SEnvelopeVertexRef *)pk;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            SSkeletonObj *sk=(SSkeletonObj *)((__INTPTR_TYPE__)skeleton+(__INTPTR_TYPE__)(node*sizeof(SSkeletonObj)));
+#else
             SSkeletonObj *sk=(SSkeletonObj *)((int)skeleton+(int)(node*sizeof(SSkeletonObj)));
+#endif
             SEnvelopeData *envelope=sk->envelope;
             if (count) {
                 SBlendVertex *vertices=envelope->output;
