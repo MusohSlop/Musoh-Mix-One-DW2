@@ -7,7 +7,9 @@ typedef unsigned char u_char;
 
 extern u_int gDither[4];
 static u_int gSetDIMX[32];
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* (PC: no IOP modules to load: init_system) */
 static u_int iop_modules[11];
+#endif
 extern u_int gPacket[8];
 extern u_int gVif1Packet[16];
 extern u_int gDBuff[204];
@@ -53,12 +55,14 @@ static u_int gSetDIMX[32] = {
     0x00008001, 0x10000000, 0x0000000e, 0x00000000,
     0x60717160, 0x60717160, 0x00000044
 };
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
 /* .data 44 B */
 static u_int iop_modules[11] = {
     (u_int)"\\MODULES\\SIO2MAN.IRX", (u_int)"\\MODULES\\MCMAN.IRX", (u_int)"\\MODULES\\MCSERV.IRX", (u_int)"\\MODULES\\PADMAN.IRX",
     (u_int)"\\MODULES\\LIBSD.IRX", (u_int)"\\MODULES\\MODHSYN.IRX", (u_int)"\\MODULES\\MODMIDI.IRX", (u_int)"\\MODULES\\MODMSIN.IRX",
     (u_int)"\\MODULES\\CDROM\\KOEIADS.IRX", (u_int)"\\MODULES\\CDROM\\KESSOUND.IRX"
 };
+#endif
 /* .data 32 B */
 u_int gPacket[8] = {
     0

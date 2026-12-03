@@ -45,13 +45,10 @@ PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-section
 # port's wins (stage 3 weakens the library copy).
 # (graphdev left on 2026-12-02: the game calls the renderer's display and image calls instead, port/src/display.c)
 # (The VIF and VU device units 216-219, devvu0, devvu1, devvif0 and devvif1, left with their last game callers: lane
-# native-libs, 2026-12-02. The packet libraries libgifpk and libvifpk stay while port/src (render.c, native_stage.c,
-# native_model.c) keeps the frame's lists and the natives' jobs in packets.)
-PC_LIBRARY_TUS = ('libgifpk', 'libvifpk')
-# Of those, only the functions port/src still calls (render.c's marks, native_stage.c, native_model.c); the game calls none
-# of them since lane native-libs (its builders record renderer calls: port/src/draw2d.c).
-PC_LIBRARY_KEEP = {'sceGifPkCnt', 'sceGifPkTerminate', 'sceVif1PkAddCode', 'sceVif1PkAddDataN', 'sceVif1PkAddUpkData32N',
-                   'sceVif1PkAlign', 'sceVif1PkCloseUpkCode', 'sceVif1PkCnt', 'sceVif1PkOpenUpkCode', 'sceVif1PkTerminate'}
+# native-libs, 2026-12-02. The packet libraries libgifpk and libvifpk left when port/src stopped writing the frame's
+# lists and the natives' jobs into packets: lane native-lists, 2026-12-02.)
+PC_LIBRARY_TUS = ()
+PC_LIBRARY_KEEP = set()
 
 
 def pc_library_tu(tu):

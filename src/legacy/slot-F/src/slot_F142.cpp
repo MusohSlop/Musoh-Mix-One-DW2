@@ -23,12 +23,19 @@ extern "C" int SetupOpeningTexture__Fv(){
 #else
  FixTexture__15CTextureManageri(&textures,0);FlushCache(0);sceGsSyncPath(0,0);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* PC: g_displayList keeps the picture's three drawing-state words (value, address: its texture's TEX0 and sampling),
+    which CScene00::RenderScene and OnHandleVSync record with g_sprite (no DMA, VIF or GIF words) */
+ {U64*d=(U64*)g_displayList;U64*src=textures.textures.items[0]->regs;d[0]=src[2];d[1]=src[3];d[2]=src[4];d[3]=src[5];d[4]=src[6];d[5]=src[7];}
+ InitColor(&g_sprite);
+ r_sync(0);MEMFREE(data);return 1;
+#else
  U*p=g_displayList;p[0]=0x10000004;p[1]=0;p+=2;*p++=0x13000000;*p++=0x50000004;
  p=AddEnv(p,textures.textures.items[0]->regs);
  InitColor(&g_sprite);
  p[0]=0x4000000d;p[1]=(U)&g_sprite;p+=2;*p++=0;*p++=0x5000000d;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;r_sync(0);MEMFREE(data);return 1;
 #else
  p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;FlushCache(0);sceGsSyncPath(0,0);MEMFREE(data);return 1;
 #endif

@@ -1,4 +1,7 @@
 #include "166_CoreShader.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_draw2d.h"     /* PC: the fans recorded into the opening's list */
+#endif
 
 union SGifQword {
     u64 d[2];
@@ -61,6 +64,14 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         float fogNear, fogScale;
         int qwc = active->count * 3 + 1;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: the fan recorded into the opening's list (port/include/dw2_draw2d.h): PRIM `prim`, per vertex ST (with Q),
+           RGBAQ, XYZF2 */
+        (void)qwc;
+        d2_list_begin();
+        d2_direct();
+        d2_tag(1, prim);
+#else
         p[1] = 0;
         p[0] = qwc | 0x10000000;
         p += 2;
@@ -69,6 +80,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         ((SGifQword *)p)->d[0] = (u64)active->count | ((u64)1 << 15) | ((u64)1 << 46) | ((u64)prim << 47) | ((u64)3 << 60);
         ((SGifQword *)p)->d[1] = 0x412;
         p += 4;
+#endif
         camera = CSceneManager::m_pCamera;
         fogScale = camera->m_fFogScale;
         fogNear = camera->m_fFogNear;
@@ -89,16 +101,33 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
                     vec[3] = 0.0f;
                 else if (255.0f < fog)
                     vec[3] = 255.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                {
+                    float st[4] __attribute__((aligned(16)));
+                    int c[4] __attribute__((aligned(16))), x[4] __attribute__((aligned(16)));
+                    sceVu0ScaleVector(st, node->v.st, q);
+                    d2_st(st[0], st[1], st[2], 1);
+                    sceVu0FTOI0Vector(c, node->v.color);
+                    d2_p_rgba(c[0], c[1], c[2], c[3]);
+                    sceVu0FTOI4Vector(x, vec);
+                    d2_p_xyzf(x[0], x[1], x[2], x[3]);
+                }
+#else
                 sceVu0ScaleVector((float *)p, node->v.st, q);
                 p += 4;
                 sceVu0FTOI0Vector((int *)p, node->v.color);
                 p += 4;
                 sceVu0FTOI4Vector((int *)p, vec);
                 p += 4;
+#endif
                 if (++k >= active->count)
                     break;
             }
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        d2_tag_end();
+        d2_list_end(p);
+#endif
     }
     return p;
 }

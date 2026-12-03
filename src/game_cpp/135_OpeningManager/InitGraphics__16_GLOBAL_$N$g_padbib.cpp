@@ -52,8 +52,8 @@ extern "C" CSceneManager*_16_GLOBAL_$N$g_pad$g_pScene;
 #define ASP _16_GLOBAL_$N$g_pad$g_fAspect
 #define DL _16_GLOBAL_$N$g_pad$g_pDisplayList
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC: the list sent is a command list too (port/src/render.c): its records read where it is sent */
-extern "C" void r_list_open_raw(void *base, unsigned int bytes), r_list_read_raw(const void *list);
+/* PC: a command list (port/src/render.c): what is drawn is recorded into it, nothing written into the buffer */
+extern "C" void r_list_begin(void *base, unsigned int bytes);
 extern "C" void r_send(int chan, const void *tag);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -108,15 +108,20 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     g_gsDBuff.clear1.data[4]=g_gsDBuff.clear0.data[4]=0x3f80000080000000ULL;
     _16_GLOBAL_$N$g_pad$g_pScene->SetDisplayInfo(640,H,2048,2048,ASP,MAXZ,PF);
     if(!depth32) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        r_list_begin(DL,0x80000);   /* (PC: the list the dither set-up is recorded into: port/src/render.c) */
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        SetupDefaultDTHE__2PUPUi(DL);  /* (PC: recorded into the list; nothing written into it) */
+#else
         unsigned*p=(unsigned*)SetupDefaultDTHE__2PUPUi(DL);
         p[0]=0x70000000;
         p[1]=0;
         p[2]=0;
         p[3]=0;
+#endif
         FlushCache(0);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-        r_list_open_raw(DL,0x80000);
-        r_list_read_raw(DL);
         r_send(0,DL);   /* (the render thread plays the list: port/src/render.c) */
 #else
         sceDmaSend(g_pDmaVif,DL);

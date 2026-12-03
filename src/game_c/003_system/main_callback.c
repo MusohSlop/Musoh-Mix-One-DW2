@@ -109,21 +109,15 @@ int main_callback(int cause)
     sceGsSwapDBuffDc(db, giDispFrame);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    {
-        extern void d2_check_sent(int again);    /* (DW2_D2CHECK: port/src/draw2d.c) */
-        d2_check_sent(gbMainRun);
-    }
-#endif
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     if (gbMainRun) {
-        if (*(unsigned short *)gPacket[SPR_FRAME ^ 1].word[1])
+        if (r_list_entries((void *)gPacket[SPR_FRAME ^ 1].word[1]))   /* (PC: the frame's command list) */
             r_send(1, (void *)gPacket[SPR_FRAME ^ 1].word[1]);
-        if (*gVif1Packet[SPR_FRAME ^ 1].current)
+        if (r_list_entries(gVif1Packet[SPR_FRAME ^ 1].current))
             r_send(0, gVif1Packet[SPR_FRAME ^ 1].current);
     } else {
-        if (*(unsigned short *)gPacket[SPR_FRAME].word[1])
+        if (r_list_entries((void *)gPacket[SPR_FRAME].word[1]))
             r_send(1, (void *)gPacket[SPR_FRAME].word[1]);
-        if (*gVif1Packet[SPR_FRAME].current)
+        if (r_list_entries(gVif1Packet[SPR_FRAME].current))
             r_send(0, gVif1Packet[SPR_FRAME].current);
         SPR_FRAME ^= 1;
         d2_packet_reset(&gPacket[SPR_FRAME], 1);

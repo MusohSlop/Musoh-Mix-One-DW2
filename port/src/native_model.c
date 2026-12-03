@@ -33,15 +33,9 @@ typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
-void r_list_code(void *packet, unsigned int code);         /* render.c: a MARK and its list entry */
-void r_list_mark(const void *at, unsigned int imm);
+void r_list_job(void *packet, unsigned int imm);           /* render.c: a job at the place the frame's packet is written up to */
 int snprintf(char *out, unsigned int size, const char *format, ...);
-void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size);
-void sceVif1PkCnt(void *pk, unsigned int flag);
-void sceVif1PkAddCode(void *pk, unsigned int code);
-void *sceVif1PkTerminate(void *pk);
-void sceVif1PkAlign(void *pk, int bit, int pos);
-void sceVif1PkRef(void *pk, const void *addr, unsigned int qwc, unsigned int opt1, unsigned int opt2, unsigned int flag);
+#include "dw2_render.h"
 extern float GsWSMATRIX[4][4];
 
 /* ---------------------------------------------------------------- switches */
@@ -383,6 +377,48 @@ static int compute(const njob *jb, u32 *ends)
     return 1;
 }
 
+/* ---------------------------------------------------------------- the draws
+
+   What DRAW_POLY and DRAW_POLY_NW kick, computed above into `out`, given to the renderer as draws (dw2_render.h): per
+   batch its two drawing-state words (qw 1-2), the vertices' primitive (qw 3, the model's own GIF tag as the program
+   copied it: its PRIM when it carries one), then per vertex S, T, Q, the colour, the screen position in sixteenths of
+   a pixel, its depth and fog four bits up and the "no triangle ends here" bit 15 of the fourth word, as the drawing
+   chip took them. The draws are named by the block they are of (r_object). */
+static r_vertex *vtx;
+static void emit(const u32 *o, u32 qwc, u32 name, u32 size)
+{
+    u32 at = 0;
+    if (!vtx)
+        vtx = dw2_big_alloc(256 * sizeof *vtx);
+    r_object(name, size / 16);
+    while (at < qwc) {
+        const u32 *b = o + at * 4;
+        u32 count = b[12] & 0x7fff, j;
+        r_material m;
+        r_state_pairs((const unsigned long long *)(b + 4), 2);
+        __builtin_memset(&m, 0, sizeof m);
+        if (b[13] >> 14 & 1)
+            r_material_word(&m, 0, b[13] >> 15 & 0x7ff);
+        for (j = 0; j < count && j < 256; j++) {
+            const u32 *w = b + (4 + 3 * j) * 4;
+            r_vertex *v = &vtx[j];
+            __builtin_memcpy(&v->u, w, 4);
+            __builtin_memcpy(&v->v, w + 1, 4);
+            __builtin_memcpy(&v->q, w + 2, 4);
+            v->rgba = (w[4] & 0xff) | (w[5] & 0xff) << 8 | (w[6] & 0xff) << 16 | (w[7] & 0xff) << 24;
+            v->x = (float)(w[8] & 0xffff) / 16.0f;
+            v->y = (float)(w[9] & 0xffff) / 16.0f;
+            v->z = w[10] >> 4 & 0xffffff;
+            v->fog = (unsigned char)(w[11] >> 4);
+            v->skip = w[11] >> 15 & 1;
+            v->pad[0] = v->pad[1] = 0;
+        }
+        if (m.set || count)
+            r_draw(&m, vtx, (int)j);
+        at += 4 + 3 * count;
+    }
+}
+
 /* ---------------------------------------------------------------- a unit's weapon
 
    disp_unit draws a unit's weapons right after the unit (draw_weapon): a DIRECT write of the weapon's TEX0, an
@@ -486,7 +522,14 @@ static void weapon_mark(int s, int i)
     w = &wjobs[s][i];
     if (!w->refs) {                             /* the weapons' TEX0 (draw_weapon's DIRECT): a GIF tag and TEX0_2 */
         u32 *t = (u32 *)w->tex;
-        dw2_draw_native(t, 2, (u32)t, 32);
+        r_material m;
+        unsigned long long tex0 = t[4] | (unsigned long long)t[5] << 32;
+        r_object((u32)t, 2);
+        __builtin_memset(&m, 0, sizeof m);
+        if (!r_material_word(&m, 7, tex0))        /* (TEX0_2 given as its register, not as a pair) */
+            r_state_word(7, tex0);
+        if (m.set)
+            r_draw(&m, 0, 0);
         return;
     }
     if (unit_ok && w->count <= 64 && w->bone + 3 < MAX_BONES * 4) {
@@ -513,7 +556,7 @@ static void weapon_mark(int s, int i)
         }
         used = 0;
         for (r = 0; r < w->count; r++) {
-            dw2_draw_native(out + used * 4, ends[r] - used, (u32)w->refs[r].data, w->refs[r].qwc * 16);
+            emit(out + used * 4, ends[r] - used, (u32)w->refs[r].data, w->refs[r].qwc * 16);
             used = ends[r];
         }
         return;
@@ -545,10 +588,7 @@ int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
     w->count = 0;
     w->tex[0] = 0x8001u; w->tex[1] = 0x10000000u; w->tex[2] = 7; w->tex[3] = 0;   /* NLOOP 1, EOP; TEX0_2 */
     w->tex[4] = (u32)tex0; w->tex[5] = (u32)(tex0 >> 32); w->tex[6] = 0; w->tex[7] = 0;
-    sceVif1PkCnt(pk, 0);
-    sceVif1PkAlign(pk, 2, 0);
-    r_list_code(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
-    sceVif1PkTerminate(pk);
+    r_list_job(pk, 0xc800u | (u32)s << 12 | (u32)k);
     return 1;
 }
 
@@ -589,10 +629,7 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
     wjobs[s][k].count = wp->count;
     wjobs[s][k].y = y;
     wjobs[s][k].bone = bone;
-    sceVif1PkCnt(pk, 0);
-    sceVif1PkAlign(pk, 2, 0);
-    r_list_code(pk, 0x07000000u | 0xc800u | (u32)s << 12 | (u32)k);
-    sceVif1PkTerminate(pk);
+    r_list_job(pk, 0xc800u | (u32)s << 12 | (u32)k);
     return 1;
 }
 
@@ -601,9 +638,6 @@ static void native_mark(unsigned int imm);
 void dw2_native_mark(unsigned int imm)
 {
     extern volatile unsigned int r_send_at[4];    /* (render.c: where the render thread is) */
-    int dw2_native_scene_mark(unsigned int imm);   /* the C++ scenes' jobs: two MARKs each (native_stage.c) */
-    if (dw2_native_scene_mark(imm))
-        return;
     r_send_at[2] = imm;
     r_send_at[3] = 1;
     native_mark(imm);
@@ -655,9 +689,10 @@ static void native_mark(unsigned int imm)
     stats[0]++;
     unit_ok = 1;
     unit_drawn = jb->unit;
-    dw2_draw_native(jb->unit + 4, 3, (u32)jb->unit, 64);        /* qw 1-3: TEX0 and ALPHA, as DIRECT 3 gave them */
+    r_object((u32)jb->unit, 4);                 /* qw 2-3: TEX0 and ALPHA, as DIRECT 3 gave them */
+    r_state_pairs((const unsigned long long *)(jb->unit + 8), 2);
     for (r = 0; r < h->ref_count; r++) {
-        dw2_draw_native(out + at * 4, ends[r] - at, (u32)h->refs[r].data, h->refs[r].qwc * 16);
+        emit(out + at * 4, ends[r] - at, (u32)h->refs[r].data, h->refs[r].qwc * 16);
         at = ends[r];
     }
     if (stats[0] % 100000 == 1) {
@@ -702,10 +737,7 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     jobs[s][k].unit_qwc = unit[13 * 4 + 2] * 4 + 14;
     /* a data tag holding the MARK: aligned past the tag itself (the game's chains do not send a tag's upper
        half to the VIF), then closed, as draw_weapon builds its own */
-    sceVif1PkCnt(pk, 0);
-    sceVif1PkAlign(pk, 2, 0);
-    r_list_code(pk, 0x07000000u | 0xc000u | (u32)s << 12 | (u32)k);
-    sceVif1PkTerminate(pk);
+    r_list_job(pk, 0xc000u | (u32)s << 12 | (u32)k);
     last_native = 1;
     return 1;
 }
