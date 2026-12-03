@@ -60,17 +60,19 @@ unhandled-exception filter, the only handler (`DW2_CRASHTEST` under Wine: report
 Windows program's tick digest hashes pointers as the Linux program has them (`DW2_DIGESTMAP`), and
 `tools/pc_port/win_ab.sh` runs it headless under Wine in lockstep: US Free Mode against `620c06595`, all 9,762
 ticks equal and 30 of 30 frames identical; the opening all 8,279 ticks equal and 53 of 55 frames identical (2700
-and 2800 differ by at most 7 in a channel: the float maths, below); the Linux build of the branch the same as its
+and 2800 differ by 1 or 2 in red or green in the blurred background, at most 7: cause not found, see the brief's
+Log); the Linux build of the branch the same as its
 baseline (9,115 ticks, 30/30); all five
 releases build (every unit by MinGW, no unresolved name). Decisions (agent): the lane brief's Log
 (names without MinGW's underscore, `-mabi=sysv` for C++ members, weak definitions, `#pragma interface`, the
 constructors' order, one exe per release, image base 0x60000000, the digest's pointers, anonymous memory high,
 `DW2_ASPECT=16:10` in the Wine runs as the Linux program has it under xvfb). **Left for main:** (1) the
 float maths: glibc's i386 `sinf` and `powf` differ from MinGW's (and from `(float)sin(double)`) in about 1.4 % and
-0.06 % of inputs, and msvcrt's `acos`, `tan` (Wine's or Microsoft's) from glibc's in the last bits; Free Mode is
-untouched (a Linux build with double-based `sinf`/`powf` gives the baseline's digest and frames) but the opening's
-CoreShader calls them: to be bit-identical on any Windows, the port should own these functions in both programs
-(fdlibm-style, in mathfix.c), with new opening baselines; (2) a run on Daniel's Windows (his excluded folder:
+0.06 % of inputs, and msvcrt's `acos`, `tan` (Wine's or Microsoft's) from glibc's in the last bits of the double;
+none shows in Free Mode or the opening (a Linux build with double-based `sinf`/`powf` gives the baselines exactly;
+acosf/tanf agree after rounding), but to be bit-identical on any Windows the port should own these functions in
+both programs (fdlibm-style, in mathfix.c); the opening's frames 2700/2800 (above) are open; (2) a run on Daniel's
+Windows (his excluded folder:
 `tools/pc_port/win_fetch.sh` now fetches `dw2.exe` and `dw2-<r>.exe`); (3) docs: BUILD_PLAN.md (lines about
 dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment.
 

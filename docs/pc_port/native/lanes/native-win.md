@@ -77,7 +77,8 @@ run on Windows, the tests.
   Crash log from `SetUnhandledExceptionFilter`, the only handler. Under Wine on the guest (`tools/pc_port/win_ab.sh`)
   the US program runs Free Mode in lockstep: every one of the baseline's 9,762 ticks equal to main's Linux baseline
   (620c06595) and 30 of 30 frames identical; the attract opening every one of its 8,279 ticks equal and 53 of 55
-  frames identical (frames 2700 and 2800 differ by at most 2 and 7 in a channel: the float maths, Log). The Linux
+  frames identical (frames 2700 and 2800 differ by 1 or 2 in red or green in the blurred background, at most 7:
+  cause not found, Log). The Linux
   build is unchanged (Free Mode against the same baseline: every tick, 30/30 frames). All five releases build.
 - Next (main's or a later lane's): the float maths (Log, "Left"), a run on Daniel's Windows, the docs that still
   describe dw2host.dll (BUILD_PLAN.md, HANDOFF.md, host_linux.c's header comment), the 64-bit Windows build
@@ -181,10 +182,19 @@ run on Windows, the tests.
 - Found (the float maths, left for main): glibc's i386 `sinf` and `powf` are not `(float)sin(double)` /
   `(float)pow(...)` (1.4 % and 0.06 % of 4 million inputs differ), MinGW's are; msvcrt's `acos` and `tan` (Wine's
   here, Microsoft's on Windows) differ from glibc's in the last bits of the double. `atanf`, `fmodf`, `asin`,
-  `atan2`, `log` agree on the inputs tried. A Linux build with double-based `sinf`/`powf` gives the baseline's
-  digest and frames in Free Mode (they are the opening's CoreShader's and InitLocusData's). For bit-identical
-  results on any Windows the port should own these functions in both programs (fdlibm-style, mathfix.c) and record
-  new opening baselines: a change to the Linux program's pictures, main's decision.
+  `atan2`, `log` agree on the inputs tried, and after rounding to float (mathfix.c's acosf, tanf, asinf, logf)
+  acos, tan, asin and log agree on 4 million inputs. A Linux build with double-based `sinf`/`powf` gives the
+  baseline's digest and frames in Free Mode and the opening (55 of 55): they do not show in these runs. Still, the
+  Windows program takes sin, acos and tan from msvcrt (Wine's here, Microsoft's on Windows): for bit-identical
+  results on any Windows the port should own these functions in both programs (fdlibm-style, mathfix.c), a change
+  to the Linux program's results only where glibc's `sinf`/`powf` round otherwise: main's decision.
+- Open (left): the opening's frames 2700 and 2800 under Wine differ from the Linux baseline by 1 (some 2, at most
+  7) in red or green over 10 to 20 % of the pixels, in the blurred background (the digest is equal at every tick,
+  the other 53 frames identical). Not the C library's sinf/powf (the Linux variant above is identical there) nor
+  acosf/tanf/asinf/logf (equal after rounding). Candidates: the x87 code of MinGW's own sqrt/atan2/log against
+  glibc's, a difference of codegen between the two GCC 14 builds in the blur's float code, or the order of the
+  opening's texture copies on the drawing thread. Next step: DW2_SENDHASH on both programs around tick 2700 (the
+  drawing thread's commands hashed as queued) says whether the commands or the GPU differ.
 - Found (DW2_CRASHTEST=200 under Wine): `[host] crash: exception c0000005 at ... (the game thread)`, `writing
   address 00000004`, the registers, the backtrace by frame pointers (vblank_tick, dw2_vblank_poll, ..., TITLE_Main,
   main, _game_thread@4) and the code addresses on the stack, then `crash log <date>.txt` and exit code 4.
