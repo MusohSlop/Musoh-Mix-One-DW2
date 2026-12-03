@@ -75,6 +75,8 @@ def propose_address(s):
     if b == 'pc-branch':
         return 'already the PC branch', 'done'
     if cat == 'spr-frame':
+        if f.startswith('artifacts/') and s['func'] == 'check_hit_part':
+            return 'nothing: port/src/frame_parity.c defines check_hit_part again (pc_link weakens this copy)', 'done'
         if f.startswith('port/'):
             return ('read `dw2_frame_parity` (the variable that replaces the word), in the same change as the game '
                     'sites', 'now, with main (native_*.c)')
@@ -111,6 +113,8 @@ def propose_address(s):
                     'renderer call, CSR\'s FIELD bit from the platform (dw2_gs_field)', 'Step 6')
         return 'a register outside the GS page: replace with the platform\'s value', 'Step 9.1'
     if cat == 'cache':
+        if re.search(r'\bi?(FlushCache|SyncDCache|InvalidDCache)\s*\(\s*(int|void)?\s*\)', s.get('text') or ''):
+            return 'nothing: a declaration, no call (the PC build calls none: nm -u, native plan 9.3)', 'done'
         return 'delete the call under the PC guard (FlushCache and its relatives are empty on the PC)', 'now (Step 9.3)'
     return 'not classified', '?'
 
