@@ -28,13 +28,33 @@ public:
     int Quad(unsigned int i, int k) const { return m_quads[i].v[k]; }
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CVector3N {               /* PC: the end pointer at 0x04 and the count at 0x08 (141_ClothObj.h) */
+public:
+    CVector *m_data, *m_end;
+    int m_count;
+    CVector &operator[](unsigned int i) { return m_data[i]; }
+};
+#else
 class CVector3N {
 public:
     CVector *m_data;
     int m_count, m_pad;
     CVector &operator[](unsigned int i) { return m_data[i]; }
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CClothObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char m_pad0[92]; void *dw2_p5c;
+    char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); const CClothData *m_data;   /* 0x60 */
+    char m_pad64[0]; void *dw2_p64[4097]; char dw2_m_pad64_4068[4]; void *dw2_p406c[4098]; char dw2_m_pad64_8074[4]; void *dw2_p8078[2];
+    CVector3N m_pos;            /* 0x8080 */
+    CVector3N m_normal;         /* 0x808c */
+    void CalcNormalVector();
+};
+#else
 class CClothObj {
 public:
     char m_pad0[0x60];
@@ -44,6 +64,7 @@ public:
     CVector3N m_normal;         /* 0x808c */
     void CalcNormalVector();
 };
+#endif
 
 void CClothObj::CalcNormalVector()
 {

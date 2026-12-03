@@ -6,12 +6,24 @@ template <class T> static inline void SetBeginOf(CUt::CPtrArray2<T, 4096> &a, T 
     /* FAKEMATCH: (never & 2) is 0; x stays a copy pseudo of it, and the dead store
        ends the block so combine cannot fold the copy into the m_begin store.  The dead
        store's two loads are block locals in v0/v1 while x is live, so x takes a0 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int never = (__INTPTR_TYPE__)it != 0;
+#else
     int never = (int)it != 0;
+#endif
     T **x = it + (never & 2);
     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        int never2 = (__INTPTR_TYPE__)it > 0;
+#else
         int never2 = (int)it > 0;
+#endif
         if (never2 & 2)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            a.m_item[0] = (T *)((__INTPTR_TYPE__)a.m_item[1] + (__INTPTR_TYPE__)a.m_item[2]);
+#else
             a.m_item[0] = (T *)((int)a.m_item[1] + (int)a.m_item[2]);
+#endif
     }
     a.m_begin = x;
 }
@@ -20,16 +32,28 @@ template <class T> static inline void SetBeginOfA(CUt::CPtrArray2<T, 4096> &a, T
 {
     /* FAKEMATCH: as SetBeginOf; a second dead store ends the block after the m_begin
        store, so sched1 cannot hoist End()'s m_count load above it */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int never = (__INTPTR_TYPE__)it != 0;
+#else
     int never = (int)it != 0;
+#endif
     T **x = it + (never & 2);
     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        int never2 = (__INTPTR_TYPE__)it > 0;
+#else
         int never2 = (int)it > 0;
+#endif
         if (never2 & 2)
             a.m_end = 0;
     }
     a.m_begin = x;
     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        int never3 = (__INTPTR_TYPE__)it < 0;
+#else
         int never3 = (int)it < 0;
+#endif
         if (never3 & 2)
             a.m_end = 0;
     }
@@ -40,7 +64,11 @@ template <class T> static inline void DeadPre(CUt::CPtrArray2<T, 4096> &a, T **i
     /* FAKEMATCH: a dead store (never0 & 2 is 0) through the spilled m_prim2 base; its
        one reload is deleted with the block but advances reload's round-robin, so the
        next movstr scratches start at a1 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int never0 = (__INTPTR_TYPE__)it < 0;
+#else
     int never0 = (int)it < 0;
+#endif
     if (never0 & 2)
         a.m_end = 0;
 }

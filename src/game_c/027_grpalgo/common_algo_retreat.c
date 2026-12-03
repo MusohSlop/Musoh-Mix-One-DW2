@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "ee_macros.h"
 
 typedef struct Leader {
@@ -17,7 +20,11 @@ typedef struct Group {
     unsigned char state, pad3, target;
     unsigned char pad4[2];
     unsigned char direction, pad5[21];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(Leader) leader;
+#else
     Leader *leader;
+#endif
 } Group;
 
 extern int check_base_pos(Group *group);
@@ -34,7 +41,11 @@ void common_algo_retreat(Group *g, int side)
 
     g->stamina -= 4;
     if (check_base_pos(g)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (DW2_REL(g->leader)->kind == 3) {
+#else
         if (g->leader->kind == 3) {
+#endif
             g->stamina = 0;
             g->state = 0;
         } else {
@@ -46,7 +57,11 @@ void common_algo_retreat(Group *g, int side)
             }
             g->angle = angle;
             radius = 9000000.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL(g->leader)->state == 8) {
+#else
             if (g->leader->state == 8) {
+#endif
                 radius = 2250000.0f;
             }
             if (check_near_group_detour(g, side, &g->target, out, 0, radius) && out[0] == 255) {

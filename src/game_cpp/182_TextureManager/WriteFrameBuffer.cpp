@@ -36,6 +36,9 @@ enum {
  TransferDirectCode = 0x50000000 | TransferQwc
 };
 struct RegEnv {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));   /* PC: a GIF packet, qword-aligned in 64-bit */
+#endif
  Q tag,regs,texflush,addressTexflush,tex1,addressTex1;
  union { Q bits; GsTex0 fields; } tex0;
  Q addressTex0,mip1,addressMip1,mip2,addressMip2;

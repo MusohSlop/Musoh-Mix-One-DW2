@@ -2,6 +2,9 @@
 #define DW2_071_GAGEDISP_H
 /* gagedisp.c: player / enemy gauge display. Layouts follow the exact GDISP_InitPlayer (legacy slot_E291). */
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"                /* DW2_MAIN_UNIT: maindata's word at 0x3e30 */
+#endif
 typedef unsigned long long u64;
 
 /* Region layout of the enemy gauge (US: 16 sprites, 0xf00-byte ASCII text packets, morale pips from sprite 8,
@@ -155,7 +158,11 @@ typedef struct GdCorps {
 typedef struct GdMainData {
     GdCorps corps[2][12];
     char pad3d80[0x3e30 - 0x3d80];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int dw2_player_off;         /* 0x3e30: the player's unit, its offset from unit_group (DW2_MAIN_UNIT) */
+#else
     GdUnit *player;             /* 0x3e30 */
+#endif
     char pad3e34[8];
     int side;                   /* 0x3e3c */
 } GdMainData;
@@ -167,7 +174,11 @@ typedef struct GdGroupName {
 
 typedef struct GdGroupEntry {
     char pad0[0x4c];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GdGroupName) info;          /* 0x4c */
+#else
     GdGroupName *info;          /* 0x4c */
+#endif
 } GdGroupEntry;
 
 typedef struct GdGroupInfo {

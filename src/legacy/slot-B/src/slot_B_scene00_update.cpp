@@ -7,7 +7,11 @@ extern Sprite g_sprite;extern FU::CFile g_fileMain;extern LoadRange g_sdfRange[]
 extern int g_nFadeIn,g_nFadeOut,g_nFadeStep,g_nLoadRangeNum,g_nLoadCount;
 extern unsigned char*g_pCurrentArena;
 void SetFadeOut(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CScene00 {void*unknown;int state;public:void SetupObjects();int Update();};
+#else
 class CScene00 {int unknown,state;public:void SetupObjects();int Update();};
+#endif
 static inline void add_colors(int*a,int*b,int*c,int*d,int step){int i;for(i=0;i<3;i++){a[i]+=step;b[i]+=step;c[i]+=step;d[i]+=step;}}
 static inline void sub_colors(int*a,int*b,int*c,int*d,int step){int i;for(i=0;i<3;i++){a[i]-=step;b[i]-=step;c[i]-=step;d[i]-=step;}}
 int CScene00::Update(){

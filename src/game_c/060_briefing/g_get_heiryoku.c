@@ -1,4 +1,7 @@
 /* briefing.c: g_get_heiryoku (troop strength of a general's army) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 typedef unsigned char u8;
 
@@ -12,7 +15,11 @@ typedef struct GroupInfo {
     u8 pad27[58 - 39];
     u8 leader;              /* 0x3a */
     u8 pad3b[76 - 59];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupDef) def;          /* 0x4c */
+#else
     GroupDef *def;          /* 0x4c */
+#endif
 } GroupInfo;
 typedef struct General {
     u8 pad0[0x258];
@@ -38,7 +45,11 @@ int g_get_heiryoku(int side, int general, int mode)
     total = (&group_info[0][0] + group + side * 255)->soldiers;
 #else
     if (mode == 0)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        total = DW2_REL((&group_info[0][0] + group + side * 255)->def)->soldiers;
+#else
         total = (&group_info[0][0] + group + side * 255)->def->soldiers;
+#endif
     else
         total = (&group_info[0][0] + group + side * 255)->soldiers;
 #endif
@@ -59,7 +70,11 @@ int g_get_heiryoku(int side, int general, int mode)
 #else
         if (mode == 0) {
             if (info->leader == leader)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                total += DW2_REL(info->def)->soldiers;
+#else
                 total += info->def->soldiers;
+#endif
         } else if (info->leader == leader) {
             total += info->soldiers;
         }

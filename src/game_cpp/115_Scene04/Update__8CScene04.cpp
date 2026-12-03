@@ -7,7 +7,11 @@
 struct Obj282{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];virtual ~Obj282();virtual void Update();};
 struct Motion282{void*data;int first,end,current;};
 struct Actor282{char pad0[86];unsigned char visible,pad1,draw;char pad2[143];Motion282 motion;char pad3[16];char*matrices[2];char pad4[8];int selected;bool active;void Visible(bool b){visible=b;}void Active(bool b){active=b;}void Draw(bool b){draw=b;}void Enable(bool b){draw=b;active=b;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene282{void*unknown;Actor282*first,*actor;int id;};
+#else
 struct Scene282{int unknown;Actor282*first,*actor;int id;};
+#endif
 extern Obj282 *_10CBaseScene$m_pEffect3D,*_10CBaseScene$m_pLocus,*_10CBaseScene$m_pEffect2D;
 extern Actor282 *_10CBaseScene$m_soldierArray[4099];
 extern int _13CSceneManager$m_nCurrentTick,S04_SOLDIER_NUM,hit_count282,hit_frames282[2][9],hit_soldiers282[2][9];

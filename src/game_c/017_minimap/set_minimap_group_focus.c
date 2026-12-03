@@ -28,7 +28,11 @@ void set_minimap_group_focus(float *pos, float *scale)
         for (i = 0; i < 8; i++) {
             for (k = 0; k < 3; k++) {
                 if (fb->active) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    md = (float *)((mm->size << 4) + (__INTPTR_TYPE__)map);
+#else
                     md = (float *)((mm->size << 4) + (int)map);
+#endif
                     c.v[0] = pos[0] + fb->x * md[0] / 80000.0f;
                     c.v[1] = pos[1] + (80000.0f - fb->z) * md[1] / 80000.0f;
                     t = fb->timer;

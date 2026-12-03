@@ -342,6 +342,12 @@ batch back to the interpreter when a value leaves the finite range. `DW2_VUCHECK
 every register, flag and memory word. With pair predecoding and UNPACK by quadword, VIF1 time at character
 select went from 29 ms a frame to 5.5; `DW2_VUHLE=0` turns the native routine off.
 
+*(Since 2026-12-03, NATIVE_PLAN Step 14.4, the Windows program is native: one PE executable per release,
+`dw2-us.exe` ... `dw2-de.exe`, compiled by MinGW-w64 from the same sources, with `dw2.exe` starting the one for the
+disc found. There is no `dw2host.dll`, `dw2win.elf`, ELF loader, Linux C library layer (`linux_abi.c`) or signal
+emulation (`signals.c`) any more, and no PS2 address range held free. The paragraph below describes the first
+Windows build, as it was.)*
+
 **Windows (2026-11-28).** `port/host_windows` (see its README.md) runs the same image on Windows: `dw2.exe`
 holds the PS2 address range free at process creation, `dw2host.dll` maps it, loads `dw2win.elf`, gives its ~65
 Linux C library imports Linux behaviour, delivers the vertical blank asynchronously into the game thread, maps CPU
@@ -982,7 +988,8 @@ attract demo battle. What came up on the way:
     `host_main.c`). `volume=` (`DW2_VOLUME`): 0 to 100 percent of everything the host plays (`audio.c scale`).
   * The folder: `Downloads\Dynasty Warriors 2 PC` with the launcher, `dw2.exe`, `dw2host.dll`, the five
     images, a `README.txt`, an empty `game files` and an empty `save folder`. No disc image, no saves, no
-    settings file.
+    settings file. (Since Step 14.4, 2026-12-03: the launcher, `dw2.exe` and the five `dw2-<r>.exe` in place of
+    `dw2host.dll` and the images; the folder is refreshed only when Daniel says so.)
   * **`save folder`** (Daniel, after: a folder for the save file as well, titled the save folder). The memory
     card is the folder `save folder` beside the program (`find_saves` in `host_main.c` names it to
     `port/src/memcard.c` through `DW2_SAVES` and makes it); a folder with `saves\card1`, where the card was

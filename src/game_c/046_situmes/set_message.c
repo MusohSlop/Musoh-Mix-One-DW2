@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "046_situmes.h"
 
 
@@ -45,7 +48,11 @@ static __inline__ void situ_kill_area(int side, int area0, int area1)
     int i;
 
     for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (!group->hidden && DW2_REL(group->data)->state == 6 && group->map_x >= x0 && group->map_x <= x1
+#else
         if (!group->hidden && group->data->state == 6 && group->map_x >= x0 && group->map_x <= x1
+#endif
             && group->map_y >= y0 && group->map_y <= y1)
             scenario_kill_group_one(group);
     }
@@ -57,9 +64,21 @@ static __inline__ void situ_wake_army(int side, int army, int guard)
     int i;
 
     for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (group->hidden && (unsigned int)(DW2_REL(group->data)->kind - 1) < 2 && group->army == army) {
+#else
         if (group->hidden && (unsigned int)(group->data->kind - 1) < 2 && group->army == army) {
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            DW2_REL(group->data)->kind = 1;
+#else
             group->data->kind = 1;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            DW2_REL(group->data)->guard = guard;
+#else
             group->data->guard = guard;
+#endif
         }
     }
 }
@@ -127,11 +146,19 @@ int set_message(int line)
 
 
         for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (!group->hidden && group->army == timer && DW2_REL(group->data)->cell)
+#else
             if (!group->hidden && group->army == timer && group->data->cell)
+#endif
                 group->mode = 4;
         }
     } else if (id == 251) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        DW2_REL(group_info[kind][timer].data)->appear = 3;
+#else
         group_info[kind][timer].data->appear = 3;
+#endif
         group_info[kind][timer].alert = 0;
     } else if (id == 252) {
         situ_wake_army(0, kind, timer);

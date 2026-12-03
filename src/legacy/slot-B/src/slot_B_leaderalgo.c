@@ -1,4 +1,11 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {float x,z;char pad[16];float angle;char gap[2];unsigned char cell[2];char gap2[6];signed char kind;char gap3[9];unsigned char side,mode,unknown,target,index,unit_index,health;char gap4[21];DW2_REL32(unsigned char) data;} Group;
+#else
 typedef struct {float x,z;char pad[16];float angle;char gap[2];unsigned char cell[2];char gap2[6];signed char kind;char gap3[9];unsigned char side,mode,unknown,target,index,unit_index,health;char gap4[21];unsigned char*data;} Group;
+#endif
 typedef struct {char pre[8];signed char cell[2],block[2];char gap[9];unsigned char side;char gap2[3];unsigned char enemy,mode;char gap3[49];unsigned char health;char gap4[71];float angle;char gap5[8];float pos[4];} Unit;
 extern Group group_info[2][255];extern int fptosi(float);
 extern void change_map_info_group(unsigned char*,signed char*,int,int);
@@ -15,7 +22,11 @@ void leader_algo(Group*g,Unit*u,void*context){int enemy;
  else if(u->mode==4||u->mode==5){if(g->mode==0)u->mode=0;else if(g->mode==1)u->mode=1;}
  enemy=u->side^1;g->health=u->health;
  switch(u->mode){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ case 0:if(DW2_REL(g->data)[19]==3)return leader_algo_spart_move_normal_unit(g,u,context,enemy);return leader_algo_normal_unit(g,u,context,enemy);
+#else
  case 0:if(g->data[19]==3)return leader_algo_spart_move_normal_unit(g,u,context,enemy);return leader_algo_normal_unit(g,u,context,enemy);
+#endif
  case 1:return leader_algo_attack_unit(g,u,context,enemy);
  case 2:return common_algo_battle1_unit(g,u,context,enemy);
  case 3:return common_algo_battle2_unit(g,u,context,enemy);

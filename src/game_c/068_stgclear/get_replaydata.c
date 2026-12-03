@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "region.h"
 #if DW2_REGION == DW2_REGION_FR
 #define CL0_GROW 0x120 /* France: the Clear0 work area before the replay matrices is 288 B larger */
@@ -31,13 +34,21 @@ static inline int HasReplayRecord(int side,int index){
  if(!side){
   int i=0;
   Army *p;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(!DW2_REL(get_group(0,maindata.army[0][0].leader)->data)->side)first=0;
+#else
   if(!get_group(0,maindata.army[0][0].leader)->data->side)first=0;
+#endif
   else{
    goto again;
    for(;;){
    again:
     ++i;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if(i<11){ p=&maindata.army[0][i]; if(DW2_REL(get_group(0,p->leader)->data)->side)continue; first=i; }
+#else
     if(i<11){ p=&maindata.army[0][i]; if(get_group(0,p->leader)->data->side)continue; first=i; }
+#endif
     break;
    }
   }
@@ -79,12 +90,28 @@ void get_replaydata(int frame){
     cl0buf->replay_index[side][used]=index;
     cl0buf->opponent[side][used]=-1;
     group = &group_info[side][record->leader];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if(!DW2_REL(group->data)->side)cl0buf->has_player=1;
+#else
     if(!group->data->side)cl0buf->has_player=1;
+#endif
     /* The shared GroupData view leaves the facing byte at +0x04 unnamed. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    name_id=DW2_REL(group->data)->name;
+#else
     name_id=group->data->name;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    cl0buf->direction[side][used]=DW2_REL(group->data)->pad0[4];
+#else
     cl0buf->direction[side][used]=group->data->pad0[4];
+#endif
     if(record->appeared>0){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+     if(DW2_REL(group->data)->appear==4)cl0buf->ranks[side][used]=2;
+#else
      if(group->data->appear==4)cl0buf->ranks[side][used]=2;
+#endif
      else cl0buf->ranks[side][used]=3;
     }else{
      int other=side^1,other_index,other_used=0;
@@ -93,7 +120,11 @@ void get_replaydata(int frame){
      for(other_index=0;other_index<12;++other_index){
       if(!HasReplayRecord(other,other_index))continue;
       other_record=&maindata.army[other][other_index];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+      if(name_id==DW2_REL(get_group(other,other_record->leader)->data)->name){
+#else
       if(name_id==get_group(other,other_record->leader)->data->name){
+#endif
        cl0buf->opponent[other][other_used]=used;
        cl0buf->ranks[side][used]=4;
        break;

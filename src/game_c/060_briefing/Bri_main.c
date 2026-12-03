@@ -796,7 +796,11 @@ block_176:
                 }
                 temp_a1_4 = ((u64)side << 0x18) | 0x100808080ULL;
                 for (i = 0; i < BRI_MODE_GLYPHS; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    BriGlyph *glyph = (BriGlyph *)(DW2_FRAME_PARITY * BRI_MODE_SIZE + ((__INTPTR_TYPE__)brbuf + 0x20) + i * 0x90);
+#else
                     BriGlyph *glyph = (BriGlyph *)(DW2_FRAME_PARITY * BRI_MODE_SIZE + ((int)brbuf + 0x20) + i * 0x90);
+#endif
                     glyph->reg[2] = temp_a1_4;
                     glyph->reg[5] = temp_a1_4;
                     glyph->reg[8] = temp_a1_4;
@@ -818,7 +822,11 @@ block_176:
                                         loading_text, BRI_LOOP_GLYPHS, 81);
                     temp_a3_2 = 0x100808080ULL;
                     for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        BriGlyph *glyph = (BriGlyph *)(side * BRI_LOOP_SIZE + ((__INTPTR_TYPE__)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
+#else
                         BriGlyph *glyph = (BriGlyph *)(side * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
+#endif
                         glyph->reg[2] = temp_a3_2;
                         glyph->reg[5] = temp_a3_2;
                         glyph->reg[8] = temp_a3_2;
@@ -834,7 +842,11 @@ block_176:
                 if ((brbuf->loading_time / temp_a2) & 1) temp_hi_2 = temp_a2 - temp_hi_2;
                 temp_a0_8 = ((s64)temp_hi_2 << 0x18) | 0x100808080ULL;
                 for (i = 0; i < BRI_LOOP_GLYPHS; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    BriGlyph *glyph = (BriGlyph *)(DW2_FRAME_PARITY * BRI_LOOP_SIZE + ((__INTPTR_TYPE__)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
+#else
                     BriGlyph *glyph = (BriGlyph *)(DW2_FRAME_PARITY * BRI_LOOP_SIZE + ((int)brbuf + BRI_LOOP_OFS + 0x20) + i * 0x90);
+#endif
                     glyph->reg[2] = temp_a0_8;
                     glyph->reg[5] = temp_a0_8;
                     glyph->reg[8] = temp_a0_8;
@@ -885,7 +897,11 @@ block_176:
             temp_s2_4 = ((s64)0xC000 << 0x11);
             brbuf->loading_time = (s32) (brbuf->loading_time + 1);
             set_briefing_model(1);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            temp_s0 = (void *)(DW2_FRAME_PARITY * 0x70 + (__INTPTR_TYPE__)brbuf + 0x3C00 - BRI_SHIFT + BRI_BASE);
+#else
             temp_s0 = (void *)(DW2_FRAME_PARITY * 0x70 + (int)brbuf + 0x3C00 - BRI_SHIFT + BRI_BASE);
+#endif
             temp_s1 = (s32) counter_345 >> 3;
             BRI_FIELD(temp_s0, s64 *, 8) = (s64) (((u64)(g_get_blink(temp_s1, 0x40) + 0x10) << 0x10) | temp_s2_4);
             BRI_FIELD(temp_s0, s64 *, 0x18) = (s64) (((u64)(g_get_blink(temp_s1 + 0x20, 0x40) + 0x10) << 0x10) | temp_s2_4);

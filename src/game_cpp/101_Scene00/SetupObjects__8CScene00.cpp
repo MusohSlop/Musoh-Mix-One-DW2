@@ -16,7 +16,7 @@
 
 extern "C" void exit(int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-extern "C" int CreateFromSDF__10CClothDataPUI80i(void *, void *, int);   /* as defined (154_GrayOut) */
+extern "C" void *CreateFromSDF__10CClothDataPUI80i(void *, void *, int);   /* as defined (154_GrayOut; the record's address) */
 #endif
 extern float g_fPI;
 
@@ -61,9 +61,13 @@ public:
     void *field0c;
     void *field10;
     void *field14;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int field18, field1c, field20;      /* PC: counts (CModelData::Create), not pointers */
+#else
     void *field18;
     void *field1c;
     void *field20;
+#endif
     char pad24[0xc];
     int GetNodeNum() { return header->node_count; }
     CModelData()
@@ -81,6 +85,34 @@ public:
 
 class CMotionData;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix root;                       /* 0x00 */
+    CVector position;                   /* 0x40 */
+    float scale;                        /* 0x50 */
+    short texture;                      /* 0x54 */
+    unsigned char visible;              /* 0x56 */
+    unsigned char active;               /* 0x57 */
+    unsigned char flags;                /* 0x58 */
+    char padding[3];
+                                        /* vtable 0x5c */
+    virtual ~CBaseObj();
+    CBaseObj(int material) : position(0, 0, 0, 1)
+    {
+        scale = 1;
+        texture = material;
+        visible = 1;
+        active = 1;
+        flags = 0;
+    }
+    CMatrix &GetMatrix() { return root; }
+    void SetVisible(bool b) { visible = b; }
+    void RotateX(float angle);
+    void RotateY(float angle);
+    void RotateZ(float angle);
+};
+#else
 class CBaseObj {
 public:
     CMatrix root;                       /* 0x00 */
@@ -107,6 +139,7 @@ public:
     void RotateY(float angle);
     void RotateZ(float angle);
 };
+#endif
 
 struct SMatrixSet {                     /* 0xc0 bytes per node */
     CMatrix local, related, world;
@@ -117,6 +150,48 @@ struct SBaseMatrix {                    /* 0x50 bytes per node */
     CVector vector;
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseModelObj : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    struct SMotionInfo {
+        CMotionData *data;
+        int first, last, current;
+        SMotionInfo();
+    };
+    CMatrix currentWorld[2];            /* 0x060 */
+    CBaseModelObj *parent;              /* 0x0e0 */
+    int parentIndex;                    /* 0x0e4 */
+    SMotionInfo motion;                 /* 0x0e8 */
+    SMotionInfo previousMotion;         /* 0x0f8 */
+    SMatrixSet *matrices[2];            /* 0x108 */
+    SBaseMatrix *base;                  /* 0x110 */
+    CModelData *model;                  /* 0x114 */
+    int current;                        /* 0x118 */
+    int activeFlag;                     /* 0x11c */
+    int dw2_fog;                        /* 0x120: PC, named so the derived part starts where every view has it */
+
+    virtual ~CBaseModelObj();
+    void SetMotion(CMotionData *motionData);
+    void SetActive(bool b) { activeFlag = b; }
+    CModelData *GetModelData() { return model; }
+    CBaseModelObj(CModelData *data, CMotionData *motionData, int material) : CBaseObj(material)
+    {
+        model = data;
+        root.RotateX(g_fPI);
+        SetActive(true);
+        current = 0;
+        parent = 0;
+        for (int i = 0; i < 2; i++) {
+            matrices[i] = new SMatrixSet[GetModelData()->GetNodeNum()];
+            if (!matrices[i])
+                exit(0);
+        }
+        base = new SBaseMatrix[model->GetNodeNum()];
+        if (motionData)
+            SetMotion(motionData);
+    }
+};
+#else
 class CBaseModelObj : public CBaseObj {
 public:
     struct SMotionInfo {
@@ -156,7 +231,36 @@ public:
             SetMotion(motionData);
     }
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CLightModelObj : public CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    class CEnvelopePrim {               /* 0x18 bytes */
+    public:
+        void *dw2_p0[2]; char pad8[8]; void *dw2_p10[2];   /* PC: the prim, vertex and packet pointers */
+        ~CEnvelopePrim();
+    };
+    char pad124[12];                    /* PC: 0x120 is the base's fog word (CModelData::Create's view) */
+    CEnvelopePrim *envPrimTable;        /* 0x130 */
+    void *envelope;                     /* 0x134 */
+    char pad138[8];
+
+    virtual ~CLightModelObj();
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char InitEnvelope();   /* as defined: a bool */
+#else
+    int InitEnvelope();
+#endif
+    CLightModelObj(CModelData *data, CMotionData *motionData, int material)
+        : CBaseModelObj(data, motionData, material)
+    {
+        envPrimTable = 0;
+        envelope = 0;
+        InitEnvelope();
+    }
+};
+#else
 class CLightModelObj : public CBaseModelObj {
 public:
     class CEnvelopePrim {               /* 0x18 bytes */
@@ -183,12 +287,21 @@ public:
         InitEnvelope();
     }
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CModelObj : public CLightModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    virtual ~CModelObj();
+    CModelObj(CModelData *data, CMotionData *motionData) : CLightModelObj(data, motionData, -1) {}
+};
+#else
 class CModelObj : public CLightModelObj {
 public:
     virtual ~CModelObj();
     CModelObj(CModelData *data, CMotionData *motionData) : CLightModelObj(data, motionData, -1) {}
 };
+#endif
 
 /* HumanObj.h (TU 158): CHumanObj = CLightModelObj body + two weapon CModelObj + cloth list.
    Offsets from the instructions (GetLeftWeapon 0x290, GetRightWeapon 0x150, cloth 0x3d4). */
@@ -201,6 +314,22 @@ struct SMotionInfo2 {                   /* 0x10 bytes */
     SMotionInfo2() { data = 0; current = 0; last = 0; first = 0; }
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CHumanObj : public CLightModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    SMotionInfo2 motion2;               /* 0x140 */
+    CModelObj rightWeapon;              /* 0x150 */
+    CModelObj leftWeapon;               /* 0x290 */
+    int field3d0;                       /* 0x3d0 */
+    CClothObj *cloth[4];                /* 0x3d4 */
+    int clothNum;                       /* 0x3e4 */
+    int pad3e8[2];                      /* sizeof 0x3f0 (new CHumanObj) */
+
+    virtual ~CHumanObj();
+    CHumanObj(CModelData *body, CModelData *weapon, int material);
+    void AttachCloth(CClothObj *cloth);
+};
+#else
 class CHumanObj : public CLightModelObj {
 public:
     SMotionInfo2 motion2;               /* 0x140 */
@@ -215,6 +344,7 @@ public:
     CHumanObj(CModelData *body, CModelData *weapon, int material);
     void AttachCloth(CClothObj *cloth);
 };
+#endif
 
 /* The constructor is inline in HumanObj.h (Scene00 SetupObjects inlines it); the out-of-line
    backup copy (0x2ed390) is built by defining DW2_HUMANOBJ_CTOR_LINKAGE empty. */
@@ -285,6 +415,23 @@ struct CTexture {
     short GetHeight() { return header->height; }
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CTextureManager {
+public:
+    CU::CPtrArray<CTexture, 4096> m_textures;   /* 0x0000 */
+    char pad4004[0]; void *dw2_p4004[2];
+    CU::CPtrArray<void, 4096> m_files;          /* 0x400c */
+    char pad8010[0]; void *dw2_p8010[2];
+    short m_current, m_frame, m_context, m_bank, m_buffer[2], m_depth[2];
+                                                /* vtable 0x8028 */
+    virtual ~CTextureManager();
+    virtual void Init(int width, int height);
+    virtual void Clear();
+    virtual int AddTextureFromFTX(UI80 *data);
+    virtual int AddTextureFromDIB(const char *name);
+    void FixTexture(int index);
+};
+#else
 class CTextureManager {
 public:
     CU::CPtrArray<CTexture, 4096> m_textures;   /* 0x0000 */
@@ -300,6 +447,7 @@ public:
     virtual int AddTextureFromDIB(const char *name);
     void FixTexture(int index);
 };
+#endif
 
 class CMotionHeader {
 public:
@@ -322,23 +470,49 @@ public:
     void SetTextureID(unsigned int texture);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CClothObj : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CClothObj(int material);
+    void Activate(bool active);
+};
+#else
 class CClothObj : public CBaseObj {
 public:
     CClothObj(int material);
     void Activate(bool active);
 };
+#endif
 
 struct SEulerClothDefs {
     char pad[0x4c];
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CEulerClothObj : public CClothObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); public:
+    char pad60[0]; void *dw2_p60[4098]; char dw2_pad60_4068[4]; void *dw2_p406c[4098]; char dw2_pad60_8074[4]; void *dw2_p8078[4]; char dw2_pad60_8088[4]; void *dw2_p808c[2]; char dw2_pad60_8094[4]; void *dw2_p8098[2]; char dw2_pad60_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad60_80a4[20]; void *dw2_p80b8[4096]; char dw2_pad60_c0b8[4]; void *dw2_pc0bc[2]; char dw2_pad60_c0c4[12]; char dw2_ac0d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_pc0d0[2]; char dw2_pad60_c0d8[4]; void *dw2_pc0dc[2]; char dw2_pad60_c0e4[4]; void *dw2_pc0e8[4096]; char dw2_pad60_100e8[4]; void *dw2_p100ec[2]; char dw2_pad60_100f4[12];
+    CEulerClothObj(const CClothData &data, const CBaseModelObj *owner, const SEulerClothDefs &defs);
+    void SetWind(const CVector &wind);
+};
+#else
 class CEulerClothObj : public CClothObj {
 public:
     char pad60[0x10100 - 0x60];
     CEulerClothObj(const CClothData &data, const CBaseModelObj *owner, const SEulerClothDefs &defs);
     void SetWind(const CVector &wind);
 };
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CHorseObj : public CLightModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    SMotionInfo2 motion2;               /* 0x140 */
+
+    virtual ~CHorseObj();
+    CHorseObj(CModelData *data, int material) : CLightModelObj(data, 0, material) {}
+};
+#else
 class CHorseObj : public CLightModelObj {
 public:
     SMotionInfo2 motion2;               /* 0x140 */
@@ -346,6 +520,7 @@ public:
     virtual ~CHorseObj();
     CHorseObj(CModelData *data, int material) : CLightModelObj(data, 0, material) {}
 };
+#endif
 
 struct SColor {
     unsigned char r, g, b, a;

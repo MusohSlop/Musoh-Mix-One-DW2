@@ -88,7 +88,11 @@ static inline void init_select_motion(Motion *motion)
        the arm; until then its use of count ranks count above i in global-alloc (refs 6, live 43),
        which gives the original's count = t2, i = t3. The original has no such statement. */
     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        int never = (__INTPTR_TYPE__)frame != 0;
+#else
         int never = (int)frame != 0;
+#endif
         if (never & 2) {
             motion->flag = count;
         }
@@ -112,7 +116,11 @@ static inline void init_select_motion(Motion *motion)
                the arm. The original is the plain loop. */
             again:
                 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    int never = (__INTPTR_TYPE__)frame != 0;
+#else
                     int never = (int)frame != 0;
+#endif
                     if (never & 2) {
                         entry->param = 0;
                         j = 0;

@@ -97,7 +97,11 @@ static u_int cl1buf[1];
 static u_int cl2_data_max[2];
 static u_int cl2buf[1];
 static u_int cl3buf[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int stgclear_unit[2] __attribute__((aligned(16)));
+#else
 extern u_int stgclear_unit[1];
+#endif
 
 #if DW2_REGION == DW2_REGION_FR
 /* .data 126 B */
@@ -582,6 +586,13 @@ static u_int cl3buf[1] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int stgclear_unit[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int stgclear_unit[1] = {
     0
 };
+#endif

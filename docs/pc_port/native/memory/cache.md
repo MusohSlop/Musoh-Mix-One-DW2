@@ -51,13 +51,13 @@ Empty functions on the PC (port/src/platform.c). Step 9.3 deletes the calls unde
 | src/game_c/068_stgclear/stgclear1_init.c:47 | stgclear1_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/068_stgclear/stgclear2_init.c:35 | stgclear2_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/068_stgclear/stgclear3_init.c:91 | stgclear3_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp:55 | Create__10CBaseSceness | all | _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)sceDmaGetChan(1);*channel\|=0x40;FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp:59 | Create__10CBaseSceness | all | _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)sceDmaGetChan(1);*channel\|=0x40;FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp:90 | OnHandleVSync | all | iFlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:723 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:734 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:745 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:754 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:766 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:898 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:909 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:920 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:929 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:941 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp:126 | InitGraphics__16_GLOBAL_$N$g_padbib | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp:98 | InitGraphics__16_GLOBAL_$N$g_padbib | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_cpp/135_OpeningManager/RunOpening.cpp:133 | RunOpening | all | g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);sceGsSwapDBuff(&g_gsDBuff,g_nActiveBuff); | nothing: the PS2 branch of a PC guard | done |
@@ -101,6 +101,6 @@ Empty functions on the PC (port/src/platform.c). Step 9.3 deletes the calls unde
 | src/legacy/slot-E/src/slot_E309.c:7 | - | all | void g_set_vifcode4(DmaHeader*packet,unsigned bytes){FlushCache(0);init_vif(packet,(bytes>>4)-1);} | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-F/artifacts/slot_F_trials/F242/advance_compare.c:13 | - | jp,us | ...0]=r;}b=p[2];if(b!=g){b=b<g?b+2:b-2;p[2]=b;}}sceGsSetDefLoadImage(&image,base,s->width/64,0,0,0,s->width,200);FlushCache(0);sceGsExecLoad | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-F/artifacts/slot_F_trials/F242/advance_compare.c:6 | - | jp,us | extern void sceGsSetDefLoadImage(LoadImage*,short,short,short,short,short,short,short),FlushCache(int),sceGsExecLoadImage(LoadImage*,void*); | nothing: a declaration, no call (the PC build calls none: nm -u, native plan 9.3) | done |
-| src/legacy/slot-F/src/slot_F142.cpp:24 | SetupOpeningTexture__Fv | all | FixTexture__15CTextureManageri(&textures,0);FlushCache(0);sceGsSyncPath(0,0); | nothing: the PS2 branch of a PC guard | done |
-| src/legacy/slot-F/src/slot_F142.cpp:40 | SetupOpeningTexture__Fv | all | p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;FlushCache(0);sceGsSyncPath(0,0);MEMFREE(data);return 1; | nothing: the PS2 branch of a PC guard | done |
+| src/legacy/slot-F/src/slot_F142.cpp:28 | SetupOpeningTexture__Fv | all | FixTexture__15CTextureManageri(&textures,0);FlushCache(0);sceGsSyncPath(0,0); | nothing: the PS2 branch of a PC guard | done |
+| src/legacy/slot-F/src/slot_F142.cpp:44 | SetupOpeningTexture__Fv | all | p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;FlushCache(0);sceGsSyncPath(0,0);MEMFREE(data);return 1; | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-F/src/slot_F142.cpp:6 | - | all | ...extern "C" {void*memset(void*,int,unsigned),*malloc(unsigned);void MEMFREE(void*),exit(int),FlushCache(int);int sceGsSyncPath(int,int);ex | nothing: a declaration, no call (the PC build calls none: nm -u, native plan 9.3) | done |

@@ -199,12 +199,15 @@ def types_of(dies):
 
 
 def compile_dwarf(text, cxx, m64, work):
+    # -femit-class-debug-always: a class with virtuals is described in every unit, not only where its key function is
     src = work / ('v.ii' if cxx else 'v.i')
     src.write_text(text, encoding='latin1')
     obj = work / 'v.o'
     flags = pc_syntax.CXX_FLAGS if cxx else pc_syntax.C_FLAGS
     cmd = ['g++' if cxx else 'gcc', '-m64' if m64 else '-m32'] + ([] if m64 else ['-malign-double']) + \
-        ['-w', '-fpermissive', '-g', '-gdwarf-4', '-fno-eliminate-unused-debug-types', '-O0', '-c', '-x',
+        ['-w', '-fpermissive', '-g', '-gdwarf-4', '-fno-eliminate-unused-debug-types'] + \
+        (['-femit-class-debug-always'] if cxx else []) + \
+        ['-O0', '-c', '-x',
          'c++-cpp-output' if cxx else 'cpp-output'] + flags + [str(src), '-o', str(obj)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:
@@ -257,19 +260,29 @@ def judge(views):
     found = []
     if len(distinct) < 2:
         return distinct, found
+    def empty(v):       # an empty class (size 1) or one with only a vtable pointer: nothing to disagree about
+        return v['size32'] <= 1 or (v['size32'] <= 4 and all(p.endswith('__vptr') or s <= 1
+                                                              for p, o, s, o64, s64, k in v['leaves']))
     at = collections.defaultdict(set)       # offset32 -> {offset64}
     for units, v in distinct:
+        if empty(v):
+            continue
         for p, o, s, o64, s64, k in v['leaves']:
-            at[o].add(o64)
+            if s:                           # (a zero-length marker: where it sits does not matter)
+                at[o].add(o64)
     for o in sorted(at):
         if len(at[o]) > 1:
             found.append(dict(kind='moved apart', off32=o, off64=sorted(at[o])))
     ptrs = {}                               # (offset32, bytes) of each view's pointers, first view naming it
     for i, (units, v) in enumerate(distinct):
+        if empty(v):
+            continue
         for p, o, s, o64, s64, k in v['leaves']:
             if k in ('ptr', 'ptrs'):
                 ptrs.setdefault((o, s if k == 'ptrs' else 4), (i, p))
     for i, (units, v) in enumerate(distinct):
+        if empty(v):
+            continue
         for (po, ps), (j, pp) in sorted(ptrs.items()):
             for p, lo, s, o64, s64, k in v['leaves']:
                 if k == 'array' or s == 0 or lo >= po + ps or po >= lo + s:
@@ -281,7 +294,8 @@ def judge(views):
                 break
     sizes = collections.defaultdict(set)
     for units, v in distinct:
-        sizes[v['size32']].add(v['size64'])
+        if not empty(v):
+            sizes[v['size32']].add(v['size64'])
     for s32, s64 in sizes.items():
         if len(s64) > 1:
             found.append(dict(kind='sizes', size32=s32, size64=sorted(s64)))

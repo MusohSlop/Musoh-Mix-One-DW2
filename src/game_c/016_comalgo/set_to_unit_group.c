@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* set_to_unit_group: deploy group g into the 9-unit slot u (leader + 8 followers placed on the
    formation around it).  wave6/big5 first draft from m2c; layouts after include/026_unitalgo.h. */
@@ -27,7 +30,11 @@ typedef struct SgGroup {
     int score;                                       /* 0x40 */
     short a44, a46, a48;                             /* 0x44 */
     u8 a4a, level;                                   /* 0x4a */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(SgDef) def;                                      /* 0x4c */
+#else
     SgDef *def;                                      /* 0x4c */
+#endif
 } SgGroup;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct SgUnit {
@@ -158,7 +165,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
         us->index = index;
         us->inactive = 0;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    us->def = DW2_REL(g->def);
+#else
     us->def = g->def;
+#endif
     u = &us->unit[0];
     u->hpmax = u->hp = g->hp;
     {
@@ -173,11 +184,19 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
         if (rest < n) rest = n;
         u->cell[1] = g->from[1];
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (DW2_REL(g->def)->type != 4) {
+#else
     if (g->def->type != 4) {
+#endif
         can_put_block(g, place, g->flags);
         u->desiredHeading = g->angle;
     } else {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        u->desiredHeading = sg_wrap(ee_div_s(DW2_REL(g->def)->direction * 45.0f * SG_PI, 180.0f));
+#else
         u->desiredHeading = sg_wrap(ee_div_s(g->def->direction * 45.0f * SG_PI, 180.0f));
+#endif
     }
     {
         float z;
@@ -220,7 +239,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u->a2a = unit_data_table[us->def->character].speed;
     if (!MOD_ON(NO_ITEM_USE))       /* (0x21db74: the store is not made; the leader carries no items to use) */
         u->level = g->level;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    u->a2b = DW2_REL(g->def)->morale;
+#else
     u->a2b = g->def->morale;
+#endif
     u->a2c = 0;
     u->army = g->army;
     u->flags = g->flags;
@@ -229,7 +252,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u->defense = us->def->defense;
     u->life = us->def->hp;
     u->a2f = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if (DW2_REL(g->def)->type == 0) {
+#else
     if (g->def->type == 0) {
+#endif
         u->a23 = 9;
         u->a24 = 7;
 #if DW2_REGION >= DW2_REGION_US
@@ -275,7 +302,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             u->world.v[1] = -100000.0f;
             u->dst[1] = z;
             u->world.v[3] = 1.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL(g->def)->type == 4 || place) {
+#else
             if (g->def->type == 4 || place) {
+#endif
                 u->world.v[0] = x;
                 u->world.v[2] = z;
             } else {
@@ -310,7 +341,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             u->army = g->army;
             u->flags = g->flags;
             u->a2e = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL(g->def)->type == 0) {
+#else
             if (g->def->type == 0) {
+#endif
                 int hp, lv;
                 if (maindata.character == 13 && g->index < FIRST_RESERVED_GROUP) u->a27 = 3;
                 else if (maindata.character == 27 && g->index < FIRST_RESERVED_GROUP) u->a27 = 12;

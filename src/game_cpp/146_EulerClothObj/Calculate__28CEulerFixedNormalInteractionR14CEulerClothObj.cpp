@@ -18,11 +18,29 @@ struct CVector {
     void Normalize();
     float Length() { return sqrtf(x * x + y * y + z * z); }
 } __attribute__((aligned(16)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct CVector4Array {          /* PC: the end pointer at 0x04 and the count at 0x08 (141_ClothObj.h) */
+    CVector *m_data, *m_end;
+    int m_count;
+    CVector &operator[](int i) { return m_data[i]; }
+};
+#else
 struct CVector4Array {
     CVector *m_data;
     int m_count, m_max;
     CVector &operator[](int i) { return m_data[i]; }
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct CEulerClothObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[2];
+    CVector4Array position;     /* 0x8080 */
+    CVector4Array normal;       /* 0x808c */
+    CVector4Array velocity;     /* 0x8098 */
+    void SubForce(int, const CVector &);
+    void AddForce(int, const CVector &);
+};
+#else
 struct CEulerClothObj {
     char pad[0x8080];
     CVector4Array position;     /* 0x8080 */
@@ -31,6 +49,7 @@ struct CEulerClothObj {
     void SubForce(int, const CVector &);
     void AddForce(int, const CVector &);
 };
+#endif
 struct CEulerFixedNormalInteraction {
     void *vtable;
     int origin, tip, first, second;

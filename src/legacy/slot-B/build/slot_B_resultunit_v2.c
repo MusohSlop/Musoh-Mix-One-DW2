@@ -1,4 +1,7 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
 #endif
 typedef unsigned long long U64;
@@ -14,11 +17,19 @@ typedef struct Units{Unit unit[9];unsigned char p,leader;short id;unsigned char 
 typedef struct Units{Unit unit[9];unsigned char p,leader;short id;unsigned char p1[12];}Units;
 #endif
 typedef struct Meta{unsigned char p[6],spawn,p1[9],type,p2,style;}Meta;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Group{unsigned char p[0x1e],x,z,p1[6],count,p2;short timer,leaderhp,total,hp;unsigned char side,mode,p3[3],index,p4[5],ko,p5[2];unsigned short kills;unsigned int value;unsigned char p6[8];DW2_REL32(Meta) meta;}Group;
+#else
 typedef struct Group{unsigned char p[0x1e],x,z,p1[6],count,p2;short timer,leaderhp,total,hp;unsigned char side,mode,p3[3],index,p4[5],ko,p5[2];unsigned short kills;unsigned int value;unsigned char p6[8];Meta*meta;}Group;
+#endif
 typedef struct Cell{unsigned char p[10],count[2],p1[4];}Cell;
 extern Units*unit_group;extern unsigned int gGameMode;extern unsigned char field_wall_data[33][33];extern Cell map_info[256];
 extern int rand(void),check_player_around_unit(Unit*);extern void set_situation_data(int,int,int,float,float),change_player_service_point(int),calc_army_morale_for_dead_unit(Group*,int,int),set_situation_morale_dead(Group*,int),close_io_field(Group*),KillHorse(void*),leader_change(Group*,Units*),set_and_change_unit_cnt(int,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void result_refrection_unit(Group*g){Units*units=&unit_group[g->index];Unit*u=units->unit;int i,total=0,count=0;g->leaderhp=u->hp;for(i=0;i<9;i++,u++){if(!u->state.b.dead){if(u->hp>0)total+=u->hp;else{u->state.b.dead=1;if(!DW2_REL(g->meta)->type&&i){if(!(rand()&3))set_situation_data(rand()%3+41,u->id,units->unit[0].id,u->pos[0],u->pos[2]);set_situation_data(40,u->id,0,u->pos[0],u->pos[2]);change_player_service_point(-500);}calc_army_morale_for_dead_unit(g,i,1);u->hp=0;if(units->leader==i){if((unsigned char)i==0){set_situation_morale_dead(g,unit_group[units->unit[0].state.b.killgroup].id);if(DW2_REL(g->meta)->style==5)close_io_field(g);if(DW2_REL(g->meta)->spawn&&!(rand()&1))
+#else
 void result_refrection_unit(Group*g){Units*units=&unit_group[g->index];Unit*u=units->unit;int i,total=0,count=0;g->leaderhp=u->hp;for(i=0;i<9;i++,u++){if(!u->state.b.dead){if(u->hp>0)total+=u->hp;else{u->state.b.dead=1;if(!g->meta->type&&i){if(!(rand()&3))set_situation_data(rand()%3+41,u->id,units->unit[0].id,u->pos[0],u->pos[2]);set_situation_data(40,u->id,0,u->pos[0],u->pos[2]);change_player_service_point(-500);}calc_army_morale_for_dead_unit(g,i,1);u->hp=0;if(units->leader==i){if((unsigned char)i==0){set_situation_morale_dead(g,unit_group[units->unit[0].state.b.killgroup].id);if(g->meta->style==5)close_io_field(g);if(g->meta->spawn&&!(rand()&1))
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 g->mode=MOD_PICK(GUARDS_STAY,4,0);   /* GUARDS DO NOT RETREAT (0x23ba70) */
 #else

@@ -1,7 +1,11 @@
 struct Motion243{int pad[2],current,end;};
 struct Obj243{char pad[92];virtual ~Obj243();virtual void Update();};
 struct Actor243:Obj243{char pad2[136];Motion243 motion;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene243{void*unknown;Actor243*actor;};
+#else
 struct Scene243{int unknown;Actor243*actor;};
+#endif
 extern Obj243 *_10CBaseScene$m_pEffect3D,*_10CBaseScene$m_pEffect2D;
 extern void *_10CBaseScene$m_pCameraMotion;
 extern char _10CBaseScene$m_clothArray[16396];

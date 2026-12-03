@@ -55,7 +55,11 @@ void GSPRM_InitGourTexPacket_EXT(GsprmGourTexStrip *p, u_long64 tex0, GsprmTexIn
 
         init_gourtex(&p->q[i].tex0, tex0, 1);
         /* integer sum: the original rebuilds the quad pointer as (i*112 + p) + 0x90 after the call */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        q = (GsprmGourTexQuad *)(i * 112 + (__INTPTR_TYPE__)p + 144);
+#else
         q = (GsprmGourTexQuad *)(i * 112 + (int)p + 144);
+#endif
         q->v[0].xyz.x = (gScreenX + t->x) << 4;
         q->v[0].xyz.y = (gScreenY + t->y / gResV_div) << 4;
         q->v[0].xyz.z = z;

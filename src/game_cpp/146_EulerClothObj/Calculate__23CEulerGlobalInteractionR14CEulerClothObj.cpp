@@ -25,6 +25,20 @@ public:
     float (*Data())[4] { return m_data; }
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CEulerClothObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char m_pad0000[92]; void *dw2_p5c;
+    char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); CEulerParticleInfo *m_info; /* 0x60 */
+    char m_pad0064[0]; void *dw2_p64[4097]; char dw2_m_pad0064_4068[4]; void *dw2_p406c[4098]; char dw2_m_pad0064_8074[4]; void *dw2_p8078[4]; char dw2_m_pad0064_8088[4];
+    CVector4Array m_velocity;   /* 0x808c */
+    char m_pad8090[0]; void *dw2_p8090; char dw2_m_pad8090_8094[4];
+    CVector4Array m_position;   /* 0x8098 */
+    char m_pad809c[0]; void *dw2_p809c; char dw2_m_pad809c_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_m_pad809c_80a4[20]; void *dw2_p80b8[4096]; char dw2_m_pad809c_c0b8[4]; void *dw2_pc0bc[2]; char dw2_m_pad809c_c0c4[12];
+    char dw2_ac0d0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    CVector4Array m_force;      /* 0xc0d0 */
+};
+#else
 class CEulerClothObj {
 public:
     char m_pad0000[0x60];
@@ -36,6 +50,7 @@ public:
     char m_pad809c[0xc0d0 - 0x809c];
     CVector4Array m_force;      /* 0xc0d0 */
 };
+#endif
 
 class CEulerGlobalInteraction {
 public:
@@ -43,6 +58,9 @@ public:
     float m_drag;               /* 0x04 */
     float m_dragY;              /* 0x08 */
     float m_pad0c;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));  /* PC: the wind is a 16-aligned CVector (ctor) */
+#endif
     CVector m_wind;             /* 0x10 */
     float m_gravity[4] __attribute__((aligned(16)));  /* 0x20 */
     void Calculate(CEulerClothObj &obj);

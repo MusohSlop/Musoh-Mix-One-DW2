@@ -99,7 +99,7 @@ A literal register address, or a macro that names one, used as an address. 182 n
 | src/game_c/003_system/set_main_callback.c:57 | set_main_callback | all | *(volatile int *)0x10000010 = 0x83; | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/003_system/set_main_callback.c:58 | set_main_callback | all | *(volatile int *)0x10000810 = 0x83; | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/003_system/set_main_callback.c:72 | set_main_callback | all | giVSyncCnt = (*(volatile u64 *)0x12001000 >> 13) & 1; | nothing: the PS2 branch of a PC guard | done |
-| src/game_c/016_comalgo/init_comalgo.c:62 | init_comalgo | all | srand(*(volatile unsigned*)0x10000800); | nothing: the PS2 branch of a PC guard | done |
+| src/game_c/016_comalgo/init_comalgo.c:66 | init_comalgo | all | srand(*(volatile unsigned*)0x10000800); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/016_comalgo/load_comalgo.c:57 | load_comalgo | us,eu,fr,de | srand(*(volatile unsigned *)0x10000800); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/042_maindata/get_can_use_demo.c:37 | get_can_use_demo | all | srand(*(volatile int *)0x10000800); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/057_movie/msPlayMovie.c:36 | msPlayMovie | eu,fr,de | *(volatile unsigned int *)0x10000010=131; | nothing: the PS2 branch of a PC guard | done |
@@ -113,4 +113,4 @@ A literal register address, or a macro that names one, used as an address. 182 n
 | src/game_cpp/164_effctlow/g_FeedBackPCRTC__Fi.cpp:99 | - | all | *GS_EXTWRITE = 1; | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-A/src/slot_A190.c:25 | - | jp,us | ...*env;c->enabled=enabled;c->alpha=alpha;if(enabled){env=&Crtc1DispEnv[FeedBackID][giDispFrame];*(volatile u64*)0x12000070=env->buffer.valu | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-E/src/slot_E133.c:27 | msPlayMovie | jp,us | *(volatile unsigned int *)0x10000010=131; | nothing: the PS2 branch of a PC guard | done |
-| src/legacy/slot-F/src/slot_F216.c:18 | g_SetBlurPCRTC__Fi | all | if(!enable) *(volatile u64 *)0x120000d0=0; | nothing: the PS2 branch of a PC guard | done |
+| src/legacy/slot-F/src/slot_F216.c:22 | g_SetBlurPCRTC__Fi | all | if(!enable) *(volatile u64 *)0x120000d0=0; | nothing: the PS2 branch of a PC guard | done |

@@ -182,7 +182,11 @@ void TITLE_Init(int mode, int flag)
         TitleCrystalCol[i][2] = 208.0f;
         TitleCrystalCol[i][3] = 255.0f;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    CRYSTAL_Init((void *)(__INTPTR_TYPE__)(game_gulTexData[3].adr >> 6), &TitleFontTexInfo);
+#else
     CRYSTAL_Init((void *)(int)(game_gulTexData[3].adr >> 6), &TitleFontTexInfo);
+#endif
     for (k = 7; k >= 0; k--) {
         TitlePadDataTable[k] = 0;
     }

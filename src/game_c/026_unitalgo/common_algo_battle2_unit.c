@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "ee_macros.h"
 #include "026_unitalgo.h"
 
@@ -31,7 +34,11 @@ void common_algo_battle2_unit(Group *g, Unit *u, Units *units, int enemy)
                 g->retreat = 6000;
                 g->mode = 3;
                 u->mode = 4;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if ((!g->unknown || units->data[18] == 1 || units->data[18] == 3 || DW2_REL(g->data)[18] == 6)
+#else
                 if ((!g->unknown || units->data[18] == 1 || units->data[18] == 3 || g->data[18] == 6)
+#endif
                     && *(unsigned short *)g->cell == *(unsigned short *)g->cell2) {
                     block[0] = g->cell2[0] - dir_to_block[g->dir][0];
                     block[1] = g->cell2[1] - dir_to_block[g->dir][2];

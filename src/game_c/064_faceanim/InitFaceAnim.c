@@ -28,7 +28,11 @@ void InitFaceAnim(FaceAnimSet *set, int count, FaceMotionData *data)
     FaceAnim *anim;
 
     for (i = 0; i < 4; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        anim = (FaceAnim *)((i << 5) + (__UINTPTR_TYPE__)set);
+#else
         anim = (FaceAnim *)((i << 5) + (unsigned int)set);
+#endif
         offset = (data->clip_count + 4) / 4 * 16;
         if (i > 0) {
             /* FAKEMATCH: the rounding of `(size + 15) / 16 * 16` is written out with its -1 in a local

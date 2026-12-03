@@ -11,8 +11,20 @@ typedef unsigned char u_char;
 
 static u_int horse_model[8];
 static u_int horse_tim[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gModelHorse[36] __attribute__((aligned(16)));
+#else
 extern u_int gModelHorse[16];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gHorseMotion[8] __attribute__((aligned(16)));
+#else
 extern u_int gHorseMotion[4];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gHorseInfo[16388] __attribute__((aligned(16)));
+extern u_int gHorseInfoBack[16388] __attribute__((aligned(16)));
+#else
 #if DW2_REGION >= DW2_REGION_EU
 extern u_int gHorseInfo[8192];
 extern u_int gHorseInfoBack[8192];
@@ -22,6 +34,7 @@ extern u_int gHorseInfoBack[6144];
 #else
 extern u_int gHorseInfo[8192];
 extern u_int gHorseInfoBack[8192];
+#endif
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void *gHorseInfoTop[1];
@@ -50,13 +63,36 @@ static u_int horse_tim[8] = {
 #endif
 };
 /* .data 64 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 96 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gModelHorse[36] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gModelHorse[16] = {
     0
 };
+#endif
 /* .data 16 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gHorseMotion[8] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gHorseMotion[4] = {
     0
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit HorseInfo tables, declared up to 33280 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gHorseInfo[16388] __attribute__((aligned(16))) = {
+    0
+};
+u_int gHorseInfoBack[16388] __attribute__((aligned(16))) = {
+    0
+};
+#else
 #if DW2_REGION >= DW2_REGION_EU
 /* .data 32768 B */
 u_int gHorseInfo[8192] = {
@@ -81,6 +117,7 @@ u_int gHorseInfoBack[8192] = {
 #endif
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .sdata 4 B */
 void *gHorseInfoTop[1] = {

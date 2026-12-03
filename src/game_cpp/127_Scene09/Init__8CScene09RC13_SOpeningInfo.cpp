@@ -8,7 +8,11 @@ struct Motion09{MotionData09*data;int first,end,current;void Range(MotionData09*
 struct BaseObj09{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
 struct Actor09:BaseObj09{char pad2[128];Actor09*parent;int bone;Motion09 motion;char pad3[28];ModelData09*model;int pad4;int active;char pad5[32];
  void Attach(Actor09*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData09*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Cloth09{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad0[86];unsigned char visible;char pad[5]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12];int reset;void Visible(bool b){visible=b;}};
+#else
 struct Cloth09{char pad0[86];unsigned char visible;char pad[0x80b0-87];int reset;void Visible(bool b){visible=b;}};
+#endif
 struct Human09:Actor09{Motion09 secondary;Actor09 weapon[2];int pad6;Cloth09*cloth[4];int count;
  void SetSecondary(MotionData09*m){secondary.data=m;if(m)secondary.Range(m);}void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
 extern MotionData09 *_13CSceneManager$m_motionArray[515];
@@ -44,7 +48,11 @@ static __inline__ void Dual(Human09*a,ModelData09*mr,ModelData09*ml,MotionData09
 }
 struct Scene09Info{int leader[3],stage,time,weather;};
 struct _SOpeningInfo{char pad[160];Scene09Info scene09;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CScene09 { public: void *unknown;Human09*actors[3];void Init(const _SOpeningInfo&); };
+#else
 class CScene09 { public: int unknown;Human09*actors[3];void Init(const _SOpeningInfo&); };
+#endif
 extern Human09 *_10CBaseScene$m_leaderArray[4099];
 extern int _13CSceneManager$m_nCurrentTick;
 extern unsigned char _vFadeColor[4];

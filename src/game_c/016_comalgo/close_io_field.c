@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -21,7 +24,11 @@ typedef struct {
     u8 pad3a[6];
     int points;
     u8 pad44[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_REL32(GroupDef) data;
+#else
     GroupDef *data;
+#endif
 } Group;
 
 typedef union {
@@ -113,7 +120,11 @@ static inline int target_is_down(Group *group)
         result = group->inactive != 0;
     }
     if (result) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        int appearance = DW2_REL(group->data)->appearance;
+#else
         int appearance = group->data->appearance;
+#endif
         if (appearance == 1 || appearance == 2 || appearance == 4)
             result = 0;
     }
@@ -150,7 +161,11 @@ void close_io_field(Group *self)
     int has_target = 1;
     Group *group;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    decode_field_cell(DW2_REL(self->data), pos);
+#else
     decode_field_cell(self->data, pos);
+#endif
     if (self->side == 0) {
         mask = 16;
         message = 53;
@@ -164,7 +179,11 @@ void close_io_field(Group *self)
 
     group = group_info[self->side];
     for (i = 0; i < 255; i++, group++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (!group->inactive && DW2_REL(group->data)->state == 6 &&
+#else
         if (!group->inactive && group->data->state == 6 &&
+#endif
             group->cell[0] == x && group->cell[1] == z)
             group->mode = 4;
     }
@@ -178,11 +197,23 @@ void close_io_field(Group *self)
     if (has_target) {
         Group *message_target = target_group(self);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (DW2_REL(message_target->data)->state >= 5)
+#else
         if (message_target->data->state >= 5)
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            message_target = get_group(message_target->side, DW2_REL(message_target->data)->leader);
+#else
             message_target = get_group(message_target->side, message_target->data->leader);
+#endif
 
         if (!target_is_down(message_target)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            set_situation_data(message, DW2_REL(message_target->data)->character, 0, self->x, self->z);
+#else
             set_situation_data(message, message_target->data->character, 0, self->x, self->z);
+#endif
         }
         if (targets_player(self)) {
             change_player_service_point(100);
@@ -190,8 +221,16 @@ void close_io_field(Group *self)
             int opponent_side = self->side ^ 1;
             Group *opponent = get_group(opponent_side, self->target);
             Group *opponent_leader;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (DW2_REL(opponent->data)->state >= 5)
+#else
             if (opponent->data->state >= 5)
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                opponent_leader = get_group(opponent_side, DW2_REL(opponent->data)->leader);
+#else
                 opponent_leader = get_group(opponent_side, opponent->data->leader);
+#endif
             else
                 opponent_leader = opponent;
             opponent_leader->points = Clamp(99999, opponent_leader->points + 100);

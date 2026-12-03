@@ -1,3 +1,6 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#endif
 #include "ee_macros.h"
 #include "026_unitalgo.h"
 #include "region.h"
@@ -17,7 +20,11 @@ void leader_algo_attack_unit(Group *g, Unit *u, Units *units, int enemy)
     int done = 0;
 
     if (!e->busy && check_influence(g, e, 1)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        if (DW2_REL(g->data)[18] != 4) {
+#else
         if (g->data[18] != 4) {
+#endif
             g->ex = e->x;
             g->ez = e->z;
             if (get_move_target(g, &e->x, 1) || !e->active) {

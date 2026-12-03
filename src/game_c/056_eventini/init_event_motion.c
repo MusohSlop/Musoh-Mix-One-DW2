@@ -56,7 +56,11 @@ void init_event_motion(void)
                the original's two NOPs; jump2 then deletes the arm. The original is the plain loop. */
         again:
             {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                int never = (__INTPTR_TYPE__)p != 0;
+#else
                 int never = (int)p != 0;
+#endif
                 if (never & 2) {
                     e->data = 0;
                     k = 0;

@@ -37,7 +37,11 @@ class CBaseObj{CMatrix matrix;CVector position;float scale;short texture;unsigne
 #endif
 struct Record534{CVector a,b;char tail[16];};
 class CEffect3D:public CBaseObj{char pad0[16];Record534 first[10][20];char pad1[0x2600-0x25f0];Record534 second[400];char pad2[0x7d90-0x7100];Record534 third[20][20];char pad3[0xc940-0xc890];Record534 fourth[20],fifth;char pad4[0xcd90-0xcd30];Record534 sixth[20];public:virtual~CEffect3D();void ClearParticle();CEffect3D():CBaseObj(0){ClearParticle();}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CEffect2D:public CBaseObj{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[CEFFECT2D_SIZE-96];public:virtual~CEffect2D();void ClearFrameBuffEffect();CEffect2D():CBaseObj(0){ClearFrameBuffEffect();}};
+#else
 class CEffect2D:public CBaseObj{char pad[CEFFECT2D_SIZE-96];public:virtual~CEffect2D();void ClearFrameBuffEffect();CEffect2D():CBaseObj(0){ClearFrameBuffEffect();}};
+#endif
 struct LocusRow534{CMatrix matrices[10];char pad[80];};
 class CLocus:public CBaseObj{char pad0[32];LocusRow534 rows[6];CMatrix matrix;public:virtual~CLocus();void ClearLocus();CLocus():CBaseObj(0){ClearLocus();}};
 extern CEffect3D*_10CBaseScene$m_pEffect3D;extern CEffect2D*_10CBaseScene$m_pEffect2D;extern CLocus*_10CBaseScene$m_pLocus;
