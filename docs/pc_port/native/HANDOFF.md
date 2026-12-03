@@ -82,6 +82,10 @@ frame_parity.c's second check_hit_part gone, the launcher's renderer box and `re
   then `digest_compare.py A/digest.txt B/digest.txt` and `shot_compare.py A B`. Other releases: region_run.sh,
   standing5.sh, pads/<r>_free.txt. A digest that differs only by pointer moves: `DW2_DIGESTDUMP=N` in both runs and
   compare the dumps (every differing word off by the same amount).
+- The Windows programs against the Linux baselines: `WIN=DIR LIN=... BASE=~/dw2-baselines/native-<sha> GF=...
+  OUT=... sh tools/pc_port/standing5.sh check "us jp eu fr de" "free soak"` after `port/host_windows/build.sh DIR
+  $B/pc-<r> <r>` for each release (under Wine, xvfb, a prefix per release; about two hours for all ten). At
+  93883442 with the code-range rule in win_canon: 10 passed.
 - Baselines per main commit: `tools/pc_port/base_run.sh SHA` in a guest copy of that commit (check it out in
   `..\worktrees\mainbase`, sync with `guest.sh mainbase`), stored in `~/dw2-baselines/main/<sha>/<pad>/`. Current:
   **`~/dw2-baselines/main/938834423/{us_free,us_soak,opening}`**, all three and standing5's records made by

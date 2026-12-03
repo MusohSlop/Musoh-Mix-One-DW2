@@ -216,6 +216,13 @@ Final tests after merging main e63700e8 (native-m64-data and native-m64-types me
   4, 7, 8, 11 and glibc's 33), `source` PASS (0 pointer uses, 0 mirrors; the sound word's 6 `| 0x20000000` named).
   Left for the audit: item 1 (native-byname), the 64-bit programs (native-m64-run), and the hand-played battle
   (Daniel's).
+- **The Windows programs pass the five-release standing tests under Wine** (standing5.sh's new `WIN=DIR`: Free Mode
+  and soak against the Linux records in `native-938834423`, the digest canonicalised by DW2_DIGESTMAP): 10 passed,
+  frames 30 of 30 in every Free Mode. The first run passed US/EU/FR/DE Free Mode only; the rest differed in closed
+  windows (JP Free Mode 312 ticks; soaks 1,948 to 5,399 ticks) where game numbers such as 0x600102xx (group_info)
+  fall in the Windows image's code at its preferred base and were hashed as code pointers. win_canon now takes a word
+  in the code range as a pointer only at a function's start (the game holds function pointers, never a place inside
+  one); digest runs only. Float traps are not surveyed on Windows (DW2_FPESITES is Linux's).
 
 **Main, 2026-12-03 (night): native-m64-port, native-libm and native-initwords' second run merged; the attract loop.**
 - Merged: native-m64-port (b7c663dd: the `-m64` switch; port/ is main's again), native-initwords' second run
