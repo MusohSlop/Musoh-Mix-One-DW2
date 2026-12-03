@@ -196,7 +196,8 @@ window. The image is relocatable and Windows puts it where it likes (`DYNAMIC_BA
 **The C library.** MinGW's directly: memory and string functions, the maths, MinGW's C99 formatted output (glibc's
 formatting), `atoi`. `posix.c` has the POSIX calls `port/src` makes with the Linux values it was written with:
 descriptors on Windows handles (`open`'s Linux flags, `pread` at an offset for the music stream's thread), anonymous
-memory, `clock_gettime` and `nanosleep` (a high-resolution waitable timer), a directory listing in the layout
+memory (from 0xb0000000 down, where the game's numbers seldom fall: the digest takes a word pointing into the
+port's buffers for a pointer), `clock_gettime` and `nanosleep` (a high-resolution waitable timer), a directory listing in the layout
 `memcard.c` reads, `getenv` from the environment Windows keeps (the host sets the disc's paths there), threads that
 start with their creator's floating-point modes (Windows starts a thread with 53-bit x87 precision and its own
 MXCSR), a stable `qsort` as glibc's (equal elements keep their order: the smoke's depth sort), `backtrace` by the

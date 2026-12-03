@@ -75,9 +75,9 @@ run on Windows, the tests.
   ELF loader and the PS2 address map in `host_main.c`, the launcher's reservation and fixed image base, the RAM
   section and mirrors, `DW2_WATCHPAGE`, `dw2host.dll`, the `dw2win.elf` link and `port_win/` compile in pc_link.py.
   Crash log from `SetUnhandledExceptionFilter`, the only handler. Under Wine on the guest (`tools/pc_port/win_ab.sh`)
-  the US program runs Free Mode in lockstep: 30 of 30 frames identical to main's Linux baseline (620c06595) and the
-  digest PASS (8,829 ticks; 7 lone one-tick differences in battle, from tick 7,580: see Log). The Linux build is
-  unchanged (Free Mode against the same baseline: every tick, 30/30 frames). All five releases build.
+  the US program runs Free Mode in lockstep: every one of the baseline's 9,762 ticks equal to main's Linux baseline
+  (620c06595) and 30 of 30 frames identical. The Linux build is unchanged (Free Mode against the same baseline:
+  every tick, 30/30 frames). All five releases build.
 - Next (main's or a later lane's): the float maths (Log, "Left"), a run on Daniel's Windows, the docs that still
   describe dw2host.dll (BUILD_PLAN.md, HANDOFF.md, host_linux.c's header comment), the 64-bit Windows build
   (x86_64-w64-mingw32, with the -m64 work).
@@ -161,12 +161,16 @@ run on Windows, the tests.
   the shape nearest its screen (xvfb's 1280x800: 16:10, 64 columns more on each side), the Windows one 4:3, and the
   view's width is part of what the game simulates (SetView): at 4:3 the frames differed from tick 800 (the help
   line's crawl) and the digest from tick 5225; at 16:10 every frame is identical.
-- Decided (agent): **mmap's "anywhere" is top-down** (posix.c, MEM_TOP_DOWN), as Linux maps. Bottom-up, the
-  port's large buffers (dw2_big_alloc: the frame's packet buffers, hashed as their PS2 addresses) lay at 0x0a....,
-  and a unit's number 0x0a5c0000 was taken for a pointer into them: the digest differed for single ticks in battle
-  (7580, 7592, 7860, ... the same in every run) while dumps of those ticks were identical. Found by hashing twice
-  (the state did not change while hashed) and writing the live canonical words of tick 7580 (one word of 207,900
-  differed). Also a test switch, DW2_CANONTEST=in,out (the host's canonical words of a dump).
+- Decided (agent): **mmap's "anywhere" is high: from 0xb0000000 downwards** (posix.c), beside the heap's place in a
+  digest run (0xa4000000), as Linux maps high. Bottom-up, the port's large buffers (dw2_big_alloc: the frame's
+  packet buffers, hashed as their PS2 addresses) lay at 0x0a......, and a unit's number 0x0a5c0000 was taken for a
+  pointer into them: the digest differed for single ticks in battle (7580, 7592, 7860, ... the same in every run)
+  while dumps of those ticks were identical. Found by hashing twice (the state did not change while hashed) and
+  writing the live canonical words of tick 7580 (one word of 207,900 differed). Wine's MEM_TOP_DOWN then gave
+  0x3ddd0000 and below (small positive floats: one tick, 9537, still differed), and Wine reports the upper 2 GB as
+  one reservation of its own while it allocates there on request, so the search tries each place. Also a test
+  switch, DW2_CANONTEST=in,out (the host's canonical words of a dump), and a log line for each allocation of 1 MB
+  or more.
 - Found: a run of the Windows program under Wine at a relocated base (0x00120000) ran correctly for 9,800 ticks
   (the base relocations work); the digest there differed only by game numbers taken for pointers (above).
 - Found (the float maths, left for main): glibc's i386 `sinf` and `powf` are not `(float)sin(double)` /

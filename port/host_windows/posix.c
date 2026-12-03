@@ -243,13 +243,46 @@ void *px_mmap(void *addr, u32 len, int prot, int flags, int fd, long off)
         host_log("mmap: only anonymous memory at an address of Windows' choosing is provided");
         return (void *)-1;
     }
-    /* The address is a hint, as on Linux: where it is free, else anywhere. Anywhere is from the top down, as Linux
-       maps: the port's large buffers (dw2_big_alloc: the frame's packet buffers, whose pointers the tick digest
-       hashes as their PS2 addresses) then lie high, where the game's numbers do not fall (bottom-up they lay at
-       0x0a.., and a number of a unit, 0x0a5c0000, was taken for a pointer into them). */
+    /* The address is a hint, as on Linux: where it is free, else anywhere. Anywhere is from 0xb0000000 downwards,
+       beside the heap's place in a digest run (heap.c: 0xa4000000), where the game's numbers seldom fall (tiny
+       negative floats), as Linux maps high: the port's large buffers (dw2_big_alloc: the frame's packet buffers,
+       whose pointers the tick digest hashes as their PS2 addresses) must not lie where a number of the game could
+       be taken for a pointer into them. Bottom-up they lay at 0x0a.. (a unit's 0x0a5c0000 was), Wine's
+       MEM_TOP_DOWN gives 0x3ddd0000 and below (small positive floats), and above 0xc0000000 Wine has nothing to
+       give. (A 32-bit Windows without the upper 2 GB gives what it has.) */
     p = addr ? VirtualAlloc(addr, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot)) : 0;
+    if (!p) {
+        static u32 below = 0xb0000000u;
+        static CRITICAL_SECTION lock;
+        static volatile LONG init;
+        u32 at = below, size = (len + 0xffffu) & ~0xffffu;
+        MEMORY_BASIC_INFORMATION mi;
+        if (InterlockedCompareExchange(&init, 1, 0) == 0) {
+            InitializeCriticalSection(&lock);
+            init = 2;
+        }
+        while (init != 2)
+            Sleep(0);
+        EnterCriticalSection(&lock);
+        /* (tried at each place: Wine reports the upper 2 GB as one reservation of its own and still allocates
+           there; what is committed is skipped whole, anything else a megabyte at a time) */
+        while (!p && at > 0x80000000u + size) {
+            at = (at - size) & ~0xffffu;
+            p = VirtualAlloc((void *)at, len, MEM_RESERVE | MEM_COMMIT, win_prot(prot));
+            if (!p && VirtualQuery((void *)at, &mi, sizeof mi) && mi.State == MEM_COMMIT &&
+                (u32)mi.AllocationBase < at)
+                at = (u32)mi.AllocationBase;                           /* (next: below what is there) */
+            else if (!p)
+                at = at + size - (1u << 20);
+        }
+        if (p)
+            below = at;
+        LeaveCriticalSection(&lock);
+    }
     if (!p)
         p = VirtualAlloc(0, len, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, win_prot(prot));
+    if (p && len >= (1u << 20))
+        host_log("memory: %u KB at %08x", len >> 10, (u32)p);
     return p ? p : (void *)-1;
 }
 
