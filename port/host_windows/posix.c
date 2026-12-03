@@ -539,7 +539,7 @@ static int readable_frame(const u32 *fp)
 int host_backtrace_from(const u32 *fp, void **buf, int n)
 {
     int k = 0;
-    while (k < n && readable_frame(fp)) {
+    while (k < n && readable_frame(fp) && fp[1]) {     /* (a return address of 0: the thread's first frame) */
         const u32 *up = (const u32 *)fp[0];
         buf[k++] = (void *)fp[1];
         if (up <= fp || (u32)up - (u32)fp > 0x100000u)
