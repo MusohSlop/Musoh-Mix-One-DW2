@@ -121,13 +121,12 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
                 m.Translate(m_pos);
                 p = dw2_scene_matrix(p, 274, &m, 4, 1);
             }
-            {
-                unsigned long nloop = (unsigned long)n2 | ((unsigned long)1 << 15);
-                unsigned long tag = nloop | ((unsigned long)1 << 46) | ((unsigned long)0x1c << 47) | ((unsigned long)3 << 60);
-                q[0] = (unsigned int)tag;
-                q[1] = (unsigned int)(tag >> 32);
-                q[2] = GifVertexRegisters;
-                q[3] = 0;
+            {   /* the strip's run (port/include/dw2_native.h), where the PS2 had its GIF tag */
+                dw2_run *r = (dw2_run *)q;
+                r->count = (unsigned int)n2;
+                r->kind = DW2_RUN_VERTICES_PRIM;
+                r->prim = 0x1c;
+                r->flags = DW2_RUN_LAST;
                 q += 4;
             }
             base = m_pData->m_vertex + row * n;

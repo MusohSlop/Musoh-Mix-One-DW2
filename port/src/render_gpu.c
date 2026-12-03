@@ -3567,32 +3567,6 @@ void dw2_draw_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm,
         gray_take(sbp);                     /* (CGrayOut::GrayGetScene: a whole frame buffer) */
 }
 
-/* port/src/native_model.c, native_stage.c: what a native program computed, in the layout the vector unit left it
-   for the drawing chip; `name` and `size` stand for it where the GPU renderer pairs what two ticks drew. Read into
-   the renderer's draws (port/src/render.c, dw2_native_draw); what that reader does not know is not drawn. */
-int dw2_native_draw(const u32 *qw, u32 n, dw2_uptr name, u32 size);
-void dw2_draw_native(const u32 *qw, unsigned int n, dw2_uptr name, unsigned int size)
-{
-    static unsigned int done, left;
-    if (!n)
-        return;
-    draw_start();
-    if (dw2_native_draw(qw, n, name, size)) {
-        if (++done % 200000 == 1) {
-            char line[80];
-            snprintf(line, sizeof line, "%u packets as draws, %u not drawn", done, left);
-            dw2_log("renderer: ", line);
-        }
-        return;
-    }
-    if (left++ < 8) {
-        char line[120];
-        extern int dw2_render_unknown;
-        snprintf(line, sizeof line, "a packet not drawn: %08x %08x %08x %08x (name %08x, word %02x)", qw[0], qw[1], qw[2], qw[3], (u32)name, dw2_render_unknown);
-        dw2_log("renderer: ", line);
-    }
-}
-
 
 /* ---------------------------------------------------------------- frame output */
 

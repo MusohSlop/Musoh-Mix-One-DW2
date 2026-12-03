@@ -42,7 +42,6 @@ void r_list_mark(const void *at, unsigned int imm);
 void r_list_scene(const void *at, unsigned int s, unsigned int k);    /* render.c: the opening's scene jobs */
 int r_list_scene_last(const void *at, unsigned int s, unsigned int k);
 int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
-void dw2_draw_native(const u32 *qw, unsigned int n, __UINTPTR_TYPE__ name, unsigned int size);
 
 /* ---------------------------------------------------------------- the vector unit's arithmetic */
 
@@ -773,15 +772,19 @@ static int lay_segment(const u32 *w, u32 nw, u32 *at)
     return 2;
 }
 
-/* a GIF tag the stage's file holds in a block's data (a group's A+D tag before its two pairs, a set's vertices' tag)
-   read into the run (dw2_run) that takes its place in the program's input, as the game's cells hold them; 0 if of a
-   kind the programs' output has no run for (the block is then not drawn: logged) */
+/* a GIF tag a file holds in its data (the stage file's blocks: a group's A+D tag before its two pairs, a set's
+   vertices' tag; the models' prim packets: the batch's tag at TOP) read into the run (dw2_run) that takes its place
+   in the program's input, as the game's own data holds them; 0 if of a kind the programs' output has no run for (not
+   drawn: logged). A run already (the game's data under its PC guard: its second word a run's kind, where a tag's bits
+   32-45 are zero) is left as it is. */
 static int file_run(u32 *q)
 {
     unsigned long long lo = q[0] | (unsigned long long)q[1] << 32;
     u32 nloop = (u32)lo & 0x7fff, pre = (u32)(lo >> 46) & 1, prim = (u32)(lo >> 47) & 0x7ff;
-    u32 flg = (u32)(lo >> 58) & 3, nreg = (u32)(lo >> 60) & 15, kind;
+    u32 flg = (u32)(lo >> 58) & 3, nreg = (u32)(lo >> 60) & 15, end = (u32)(lo >> 15) & 1, kind;
     dw2_run *r = (dw2_run *)q;
+    if (r->kind >= DW2_RUN_PAIRS && r->kind <= DW2_RUN_COLOURED_PRIM)
+        return 1;
     if (!nloop && !pre)
         kind = DW2_RUN_PAIRS;                                         /* (nothing: an empty run) */
     else if (flg)
@@ -794,7 +797,8 @@ static int file_run(u32 *q)
         kind = pre ? DW2_RUN_COLOURED_PRIM : DW2_RUN_COLOURED;        /* RGBAQ, XYZF2 */
     else
         return 0;
-    r->flags = q[3] & DW2_RUN_LIST;     /* (the set's list bit, in the tag's fourth word, past its NREG registers) */
+    r->flags = (q[3] & DW2_RUN_LIST) | (end ? DW2_RUN_LAST : 0);   /* (the stage sets' list bit: in the tag's fourth
+                                                                       word, past its NREG registers) */
     r->count = nloop;
     r->kind = kind;
     r->prim = pre ? prim : 0;
@@ -1022,7 +1026,6 @@ static u32 kick_used;
 #define KICKS 4096
 static const u32 *kick_at[KICKS];
 static u32 kick_len[KICKS], nkicks;
-static unsigned char kick_runs[KICKS];               /* 1: the kick is runs (dw2_run), drawn by their names */
 static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size);
 
 /* the clipper's memory before its first triangle of a batch: the draw environment's projection at qw 104-107 and
@@ -1093,7 +1096,6 @@ static int sm_kick(u32 a, u32 n)
     for (k = 0; k < n; k++)
         __builtin_memcpy(kick_mem + (kick_used + k) * 4, sm_mem + ((a + k) & 127) * 4, 16);
     kick_at[nkicks] = kick_mem + kick_used * 4;
-    kick_runs[nkicks] = 1;
     kick_len[nkicks++] = n;
     kick_used += n;
     return 1;
@@ -1821,7 +1823,6 @@ static void brief_mark(unsigned int imm)
         if (!n || nkicks >= KICKS)
             goto bad;
         kick_at[nkicks] = out_mem + used * 4;
-        kick_runs[nkicks] = 1;
         kick_len[nkicks++] = n;
         used += n;
         nseg++;
@@ -1893,7 +1894,6 @@ void dw2_native_cells_mark(unsigned int imm)
     if (lay_out(j->batch, j->qwc * 4) && (n = run_stage(prog, out_mem, OUT_QW, &clip)) != 0 && nkicks < KICKS) {
         u32 k;
         kick_at[nkicks] = out_mem;
-        kick_runs[nkicks] = 1;
         kick_len[nkicks++] = n;
         count();
         for (k = 0; k < nkicks; k++)
@@ -1933,29 +1933,6 @@ static void mem_use(u32 **mem)
         sm_mem = dw2_big_alloc(128 * 16);
         kick_mem = dw2_big_alloc(KICK_QW * 16);
     }
-}
-
-/* a packet in VU memory from qw a, as XGKICK reads it, onto the kick list; 0 if full */
-static int vm_kick(u32 a)
-{
-    u32 n = 0, guard = 0, k;
-    for (;;) {
-        const u32 *tag = arrow_vm + ((a + n) & 1023) * 4;
-        u32 nloop = tag[0] & 0x7fff, eop = (tag[0] >> 15) & 1, flg = (tag[1] >> 26) & 3, nreg = tag[1] >> 28;
-        if (!nreg) nreg = 16;
-        n += 1 + (flg == 0 ? nloop * nreg : flg == 1 ? (nloop * nreg + 1) / 2 : nloop);
-        if (eop || ++guard > 64 || n > 1024)
-            break;
-    }
-    if (n > 1024 || kick_used + n > KICK_QW || nkicks >= KICKS)
-        return 0;
-    for (k = 0; k < n; k++)
-        __builtin_memcpy(kick_mem + (kick_used + k) * 4, arrow_vm + ((a + k) & 1023) * 4, 16);
-    kick_at[nkicks] = kick_mem + kick_used * 4;
-    kick_runs[nkicks] = 0;
-    kick_len[nkicks++] = n;
-    kick_used += n;
-    return 1;
 }
 
 /* ---- runs (port/include/dw2_native.h): a program's output by name
@@ -2006,7 +1983,6 @@ static int vm_runs(u32 a)
     for (k = 0; k < n; k++)
         __builtin_memcpy(kick_mem + (kick_used + k) * 4, arrow_vm + ((a + k) & 1023) * 4, 16);
     kick_at[nkicks] = kick_mem + kick_used * 4;
-    kick_runs[nkicks] = 1;
     kick_len[nkicks++] = n;
     kick_used += n;
     return 1;
@@ -2489,7 +2465,7 @@ static void sh_begin(u32 top)
     top &= 1023;
     h = sh_fnv(h, &sh_at, 1);
     h = sh_fnv(h, arrow_vm, 20 * 4);
-    n = (sh_at & 0xffff) >= 0x2000 ? 5 : 4 * (arrow_vm[top * 4] & 0x7fff) + 2;
+    n = (sh_at & 0xffff) >= 0x2000 ? 5 : 4 * ((const dw2_run *)(arrow_vm + top * 4))->count + 2;
     if (n > 273)
         n = 273;
     for (k = 0; k < n; k++)
@@ -2506,32 +2482,8 @@ static void sh_end(u32 pc)
     long write(int fd, const void *buf, __SIZE_TYPE__ n);
     if (sh_fd < 0 || ((sh_in & 63) && (sh_at & 0xffff) < 0x2000))     /* (ParticleVu1: every run) */
         return;
-    for (k = 0; k < nkicks; k++) {             /* (the GS reads no fourth word of a packed ST: not hashed) */
-        const u32 *q = kick_at[k], *end = q + kick_len[k] * 4;
-        if (kick_runs[k]) {                    /* (runs: every word) */
-            h = sh_fnv(h, q, kick_len[k] * 4);
-            continue;
-        }
-        while (q < end) {
-            u32 nloop = q[0] & 0x7fff, flg = (q[1] >> 26) & 3, nreg = q[1] >> 28, i, r;
-            u32 regs[2] = { q[2], q[3] };
-            h = sh_fnv(h, q, 4);
-            q += 4;
-            if (!nreg)
-                nreg = 16;
-            if (flg != 0) {
-                u32 n = flg == 1 ? (nloop * nreg + 1) / 2 : nloop;
-                n = n * 4 > (u32)(end - q) ? (u32)(end - q) / 4 : n;
-                h = sh_fnv(h, q, n * 4);
-                q += n * 4;
-            } else
-                for (i = 0; i < nloop && q < end; i++)
-                    for (r = 0; r < nreg && q < end; r++, q += 4) {
-                        u32 reg = (regs[r / 8] >> (r % 8 * 4)) & 15;
-                        h = sh_fnv(h, q, reg == 2 ? 3 : 4);
-                    }
-        }
-    }
+    for (k = 0; k < nkicks; k++)               /* (the runs the program kicked: every word) */
+        h = sh_fnv(h, kick_at[k], kick_len[k] * 4);
     h = sh_fnv(h, &pc, 1);
     k = (u32)snprintf(line, sizeof line, "%08x %08x\n", sh_in, h);
     write(sh_fd, line, k);
@@ -2554,10 +2506,7 @@ static int eng_end(u32 pc)
     u32 k;
     sh_end(pc);
     for (k = 0; k < nkicks; k++)
-        if (kick_runs[k])
-            runs_draw(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k]);
-        else
-            dw2_draw_native(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k] * 16);
+        runs_draw(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k]);
     sc_pc = pc;
     return 1;
 }
@@ -2568,6 +2517,11 @@ static int eng_end(u32 pc)
 #define INC(r) (EV[r] = (EV[r] + 1) & 0xffff)
 #define MAT4(d, a0, a1, a2, a3, v, w) do { ER.acc = vmul(a0, B(v, 0)); ER.acc = vmadd(ER.acc, a1, B(v, 1)); \
         ER.acc = vmadd(ER.acc, a2, B(v, 2)); d = vmadd(ER.acc, a3, w); } while (0)
+
+/* the primitives FixEngine and ShadowEngine give their output runs (the PS2's programs wrote a GIF tag's upper word with
+   them, from their LOI 0x301e4000 and 0x30224000): a textured, fogged, shaded strip; a blended strip */
+#define FIX_PRIM 0x3cu
+#define SHADOW_PRIM 0x44u
 
 /* NoLightEngine: unlit, textured; the vertex colour as it is */
 static int nolight(int from_start)
@@ -2633,7 +2587,7 @@ static int nolight(int from_start)
         if (n > 4096)
             return 0;
     }
-    if (!vm_kick(vi[2]))
+    if (!vm_runs(vi[2]))
         return 0;
     return eng_end(0x210);
 }
@@ -2688,8 +2642,8 @@ static int fixengine(int from_start)
     {
         u32 a = (vi[2] & 1023) * 4, w[4];
         __builtin_memcpy(w, &f[20], 16);
-        arrow_vm[a] = w[0]; arrow_vm[a + 2] = w[2]; arrow_vm[a + 3] = w[3];
-        arrow_vm[a + 1] = fbits(f[21][1]);
+        arrow_vm[a] = w[0]; arrow_vm[a + 2] = FIX_PRIM; arrow_vm[a + 3] = w[3];
+        arrow_vm[a + 1] = DW2_RUN_VERTICES_PRIM;          /* (the PS2 wrote the LOI above as the tag's upper word) */
     }
     vi[10] = (vi[2] + 1) & 0xffff;
     ER.clip = 0;
@@ -2751,7 +2705,7 @@ static int fixengine(int from_start)
         if (n > 4096)
             return 0;
     }
-    if (!vm_kick(vi[2]))
+    if (!vm_runs(vi[2]))
         return 0;
     return eng_end(0x358);
 }
@@ -2839,11 +2793,11 @@ static int shadow_engine(void)
         {
             u32 a = (vi[2] & 1023) * 4, w[4];
             __builtin_memcpy(w, &f[30], 16);
-            arrow_vm[a] = w[0]; arrow_vm[a + 2] = w[2]; arrow_vm[a + 3] = w[3];
+            arrow_vm[a] = w[0]; arrow_vm[a + 2] = SHADOW_PRIM; arrow_vm[a + 3] = w[3];
         }
         MULA(f[1], f[17], 0); vi[10] = (vi[2] + 1) & 0xffff;
         MADDA(f[2], f[17], 1); vi[11] = arrow_vm[15 * 4] & 0xffff;
-        MADDA(f[3], f[17], 2); arrow_vm[(vi[2] & 1023) * 4 + 1] = fbits(f[31][1]);
+        MADDA(f[3], f[17], 2); arrow_vm[(vi[2] & 1023) * 4 + 1] = DW2_RUN_VERTICES_PRIM;
         f[18] = vmadd(ER.acc, f[4], B(vf0, 3));
         if (!vi[7])
             return 0;
@@ -2903,7 +2857,7 @@ static int shadow_engine(void)
         {
             u32 a = (vi[2] & 1023) * 4, w[4];
             __builtin_memcpy(w, &f[30], 16);
-            arrow_vm[a] = w[0]; arrow_vm[a + 2] = w[2]; arrow_vm[a + 3] = w[3];
+            arrow_vm[a] = w[0]; arrow_vm[a + 2] = SHADOW_PRIM; arrow_vm[a + 3] = w[3];
         }
         f[4] = vmadd(ER.acc, f[16], B(f[20], 3)); vi[10] = (vi[2] + 1) & 0xffff;
         f[22] = lanes(f[22], vsub(vf0, B(f[21], 3)), LW); vi[11] = arrow_vm[15 * 4] & 0xffff;
@@ -2911,7 +2865,7 @@ static int shadow_engine(void)
         MADDA(f[10], f[21], 1); LD(14, vi[8] + 279);
         MADDA(f[11], f[21], 2); LD(15, vi[8] + 280);
         f[23] = vmadd(ER.acc, f[12], B(vf0, 3)); LD(16, vi[8] + 281);
-        MULA(f[13], f[21], 0); arrow_vm[(vi[2] & 1023) * 4 + 1] = fbits(f[31][1]);
+        MULA(f[13], f[21], 0); arrow_vm[(vi[2] & 1023) * 4 + 1] = DW2_RUN_VERTICES_PRIM;
         MADDA(f[14], f[21], 1);
         MADDA(f[15], f[21], 2);
         f[24] = vmadd(ER.acc, f[16], B(vf0, 3));
@@ -2962,7 +2916,7 @@ static int shadow_engine(void)
                 return 0;
         }
     }
-    if (!vm_kick(vi[2]))                                                  /* KICK */
+    if (!vm_runs(vi[2]))                                                  /* KICK */
         return 0;
     return eng_end(0x208);
 }
@@ -3128,7 +3082,7 @@ static int parallel_engine(void)
                 return 0;
         }
     }
-    if (!vm_kick(vi[2]))                                                  /* KICK */
+    if (!vm_runs(vi[2]))                                                  /* KICK */
         return 0;
     return eng_end(0x2d0);
 }
@@ -3386,7 +3340,7 @@ static int point_engine(void)
                 return 0;
         }
     }
-    if (!vm_kick(vi[2]))                                                  /* KICK */
+    if (!vm_runs(vi[2]))                                                  /* KICK */
         return 0;
     return eng_end(0x510);
 }
@@ -3836,9 +3790,11 @@ static struct {
     int dbf;
 } sc;
 
-/* a batch's streams at TOP, each vector as the VIF's unpack writes it (V3: w 0; V2: x y x y; S: all four) */
+/* a batch's streams at TOP, each vector as the VIF's unpack writes it (V3: w 0; V2: x y x y; S: all four); for an
+   engine, the batch's GIF tag at TOP (the model file's, a flag's strip) read into its run (file_run) */
 static void sc_lay(const sdec *d, u32 top)
 {
+    static u32 odd;
     u32 g, k;
     for (g = 0; g < d->nseg; g++) {
         const sseg *e = &d->seg[g];
@@ -3858,6 +3814,8 @@ static void sc_lay(const sdec *d, u32 top)
             }
             }
         }
+        if (e->fmt == SF_V4 && e->at == 0 && !sc.particle && !file_run(arrow_vm + (top & 1023) * 4))
+            never(&odd, "a scene batch whose tag has no run", (u32)(__UINTPTR_TYPE__)d->pk, arrow_vm[(top & 1023) * 4 + 1]);
     }
 }
 

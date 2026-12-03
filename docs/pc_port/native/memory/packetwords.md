@@ -11,7 +11,7 @@ file, its functions and its words: another word, even in the same function, is a
 | | sites | functions |
 |---|---:|---:|
 | outside the exceptions (to guard out) | 0 | 0 |
-| read on the PC (main's port side) | 9 | 4 |
+| read on the PC (main's port side) | 5 | 3 |
 | documented: not packet words, or SDK units | 43 | 35 |
 | data: words in initialisers (not built at run time) | 38 | 8 |
 
@@ -26,15 +26,11 @@ field) is named; main's port-side step makes the reader take the value by name.
 
 | site | function | word | reader | why |
 |---|---|---|---|---|
-| include/141_ClothObj.h:280 | CClothObj::CClothPrim::CClothPrim | UNPACK V3-32 num 0 addr 0x0 flg | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| include/141_ClothObj.h:285 | CClothObj::CClothPrim::CClothPrim | MSCNT | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:198 | CClothData::CreateFlagData | UNPACK V4-32 num 0 addr 0x0 flg | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program's kick (sh_end:2389) | a flag's strip packet: the UNPACK to TOPS (decoded) and the strip's GIF tag with its register list (in the unpacked data, kicked by the scene program) |
-| src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:200 | CClothData::CreateFlagData | GIF tag nloop 0 eop prim 0x1c flg PACKED nreg 3 (two 32-bit words) | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program's kick (sh_end:2389) | a flag's strip packet: the UNPACK to TOPS (decoded) and the strip's GIF tag with its register list (in the unpacked data, kicked by the scene program) |
-| src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:201 | CClothData::CreateFlagData | register list 0x412 | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program's kick (sh_end:2389) | a flag's strip packet: the UNPACK to TOPS (decoded) and the strip's GIF tag with its register list (in the unpacked data, kicked by the scene program) |
-| src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:202 | CClothData::CreateFlagData | register list 0x412 (two 32-bit words) | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670), the program's kick (sh_end:2389) | a flag's strip packet: the UNPACK to TOPS (decoded) and the strip's GIF tag with its register list (in the unpacked data, kicked by the scene program) |
-| src/game_cpp/159_PlaneObj2/AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager.cpp:126 | CPlaneObj2::AddChunkNormalPacket | GIF tag nloop 0 prim 0x1c flg PACKED nreg 3 | port/src/native_stage.c:3696 dw2_scene_image | the plane's batch built by the frame (its GIF tag first), copied as the program reads it at TOP |
-| src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:28 | CreateEnvelope | UNPACK V3-32 num 0 addr 0x0 | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:38 | CreateEnvelope | MSCNT | port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3670) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
+| include/141_ClothObj.h:280 | CClothObj::CClothPrim::CClothPrim | UNPACK V3-32 num 0 addr 0x0 flg | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
+| include/141_ClothObj.h:285 | CClothObj::CClothPrim::CClothPrim | MSCNT | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
+| src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:199 | CClothData::CreateFlagData | UNPACK V4-32 num 0 addr 0x0 flg | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | a flag's strip packet: the UNPACK to TOPS, decoded by the scenes' natives (the strip's run after it is read by name) |
+| src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:28 | CreateEnvelope | UNPACK V3-32 num 0 addr 0x0 | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
+| src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:38 | CreateEnvelope | MSCNT | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
 
 ## Documented: not packet words
 

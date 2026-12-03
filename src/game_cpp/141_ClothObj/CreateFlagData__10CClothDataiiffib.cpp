@@ -20,6 +20,7 @@ struct SFlagStripHeader {
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"
+#include "dw2_native.h"
 /* PC: the record's pointer words stay 4 bytes on x86-64, offsets from the record (a chunk's from the chunk), as
    CClothData::Create keeps them (slot_D298; 141_ClothObj.h's view) */
 struct SClothChunk {
@@ -196,10 +197,19 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         pkt->vif[1] = 0;
         pkt->vif[2] = 0;
         pkt->vif[3] = VifUnpackV4_32 | VifTops | ((w * 2 * StripVertexQwords + 1) << 16);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: the strip's run (port/include/dw2_native.h) where the PS2 had its GIF tag: its vertices, a strip
+           shaded and textured (fogged when vertical) */
+        pkt->gif[0] = w * 2;
+        pkt->gif[1] = DW2_RUN_VERTICES_PRIM;
+        pkt->gif[2] = vertical ? 0x5c : 0x1c;
+        pkt->gif[3] = DW2_RUN_LAST;
+#else
         pkt->gif[0] = (w * 2) | GifEnd;
         pkt->gif[1] = vertical ? 0x302e4000 : 0x300e4000;
         pkt->gif[2] = GifVertexRegisters;
         pkt->gif[3] = 0;
+#endif
         uv = (float *)(pkt + 1);
         for (i = 0; i < w; i++) {
             float u = (float)i / (float)(w - 1);
