@@ -47,16 +47,42 @@ typedef struct {
     float pitch;                /* 0x44 */
     int value;                  /* 0x48 */
     unsigned char speed;        /* 0x4c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): every pointer of the unit is a pointer member in every view of it (m64_views.py); the motion
+       frame (the Frame of check_chara_coregion.c and the motion units) starts at 0x50: its pointers are 0x70-0x88,
+       0x1fc and 0x21c of the unit */
+    char pad4d[0x23];
+    void *dw2_p70;              /* 0x70: frame motions */
+    U32 *status;                /* 0x74: frame entry */
+    void *dw2_p78;              /* 0x78: frame animations */
+    void *dw2_p7c;              /* 0x7c: frame animation */
+    void *dw2_p80;              /* 0x80: frame motion set */
+    void *dw2_p84;              /* 0x84: frame ride */
+#else
     char pad4d[0x27];
     U32 *status;                /* 0x74 */
     char pad78[0x10];
+#endif
     Mount *mount;               /* 0x88 */
     short motion;               /* 0x8c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: 0x90 (the frame's 0x40) and 0x1a0 16-aligned in 64-bit, as the views that read vectors there have them
+       (no-ops in 32-bit) */
+    char pad8e[2];
+    char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char pad90[4];
+    float desiredHeading;       /* 0x94 */
+    char pad98[8];
+    float wx, wy, wz;           /* 0xa0 */
+    char padac[0xf4];
+    char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#else
     char pad8e[6];
     float desiredHeading;       /* 0x94 */
     char pad98[8];
     float wx, wy, wz;           /* 0xa0 */
     char padac[0xf4];
+#endif
     float pos[4];               /* 0x1a0 */
     char pad1b0[0x30];
     unsigned char active;       /* 0x1e0 */
@@ -66,7 +92,13 @@ typedef struct {
     short moveX, moveZ;         /* 0x1ec, 0x1ee */
     char pad1f0[0x0c];
     UnitExtra *extra;           /* 0x1fc */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char pad200[0x1c];
+    void *dw2_p21c;             /* 0x21c: frame partner */
+    char pad220[0x30];
+#else
     char pad200[0x50];
+#endif
 } Unit;                         /* 0x250 */
 
 typedef struct {

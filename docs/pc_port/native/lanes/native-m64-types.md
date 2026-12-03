@@ -54,5 +54,45 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
 ## State
 
 - 2026-12-03: lane opened by main from e300363f (branch `native-m64-types`, worktree `..\worktrees\native-m64-types`).
+- 2026-12-03, commit 1: tools `m64_views.py` (do the views of one object agree in 64-bit: member offsets from both
+  builds' DWARF) and `m64_split.py` (give every view the object's pointers and 64-bit alignments, PS2 text in the
+  `#else`). Done: the battle unit (`Unit`, 0x250: 28 of 30 views agree in all five releases; the two left are SDK
+  units outside the repository), its motion frame (`Frame`, unit + 0x50: all views agree), `unit_algo_one.c`
+  compiles for x86-64 (its size checks pointer-size aware: 0x250/0x280, the group 0x14e0/0x16a0).
+- Next: the unit group (0x14e0) under its ~19 names (`m64_split.py` run "grp" prepared: pointer list = the
+  unit's nine pointers per element + 0x14dc; the element types of the group views need the unit's pointers by
+  their own names: slot_D609 `soldier`/`leader`, slot_D479, slot_C128, set_u_info, init_minimap, GDISP_*,
+  save_comalgo `Soldier`, set_to_unit_group, set_from_unit_group `actors`; SituUnit is in a header); then the C++
+  scene/model classes; 146_EulerClothObj; the casts.
+
+## How to run the two tools (on the guest, in a `guest.sh` copy)
+
+    python3 tools/pc_port/m64_views.py --out $OUT/v [--region r] [--type NAME ...]     # findings per type name
+    python3 tools/pc_port/m64_split.py --views $OUT/v/views64.json --type 'NAME[:SIZES] ...' [--add OFF ...] \
+        [--align] [--align-at OFF[:N] ...] --write PRISTINE --patch X.diff
+
+One object can have several type names and one name several objects: pick the views by name and 32-bit size.
+Run the split once per release's views (a region's own definitions), in place, then diff against PRISTINE and
+`git apply` the diff on the Windows side. The 32-bit proof: every object of the US link identical with the debug
+information stripped (objcopy --strip-debug; objdump -dr -s) before and after.
 
 ## Log
+
+- Decided (agent), 2026-12-03: **"one definition per object" is done as views that agree, not one header per
+  object.** The views name the same offsets with different names (unit_algo_one's `kind` is 0x1b, the header's
+  0x16), so one shared definition would mean rewriting every function body that uses them. Instead each view gets,
+  under the PC guard, every pointer of the object as a pointer member (`void *dw2_pXX` split out of its padding)
+  and the 64-bit alignments the most aligned view has (`char dw2_aXX[0] __attribute__((aligned(16 in 64-bit, 1 in
+  32-bit)))`), so every view gives every member the same 64-bit offset; `m64_views.py` proves it per object and
+  release. The 32-bit layout is untouched (proved by identical objects). The object's pointer list is the union of
+  what its views name; a pointer no view names stays unknown (the casts audit and the -m64 survey catch those).
+- Decided (agent), 2026-12-03: the canonical 64-bit layout aligns where any view aligns (a VU vector read through
+  that view may be loaded with an aligned SSE move); the markers only add alignment in 64-bit.
+- Decided (agent), 2026-12-03: `Group` / `group_info` (the army table, 0x50 per group, saved by `save_comalgo` into
+  the suspend block) and `maindata` are file-backed/saved or digest-hashed structures: lane native-m64-data's
+  (its brief keeps maindata's layout). This lane leaves their pointer fields alone.
+- 2026-12-03: two units of the PC link compile from `artifacts/sdk_assisted` (outside the repository, main's
+  guest copy): `shift_same_lifetimes.c`, `set_damage_effects.c`; their `Unit` views still pad over the unit's
+  pointers. Main's to change (or to move into the repository).
+- 2026-12-03: `check_jump_attack.c` fails verify5 in us/eu/fr/de at the parent as well (the function is gone in
+  those releases); the legacy picks give the same counts at the parent (jp/us 18, eu/fr 16, de 15 exact).

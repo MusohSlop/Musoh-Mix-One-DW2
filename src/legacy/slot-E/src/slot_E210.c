@@ -6,7 +6,11 @@
 #endif
 typedef unsigned long long u64;
 typedef struct {char pad[3552],back[2][112],font[464];float direction[4],position[4],camera[4],target[4];} Clear3;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[32]; void *dw2_p20; void *dw2_p24; void *dw2_p28; void *dw2_p2c; void *dw2_p30; void *dw2_p34; void *dw2_p38; char dw2_pad_3c[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float direction[4],position[4];} Frame;
+#else
 typedef struct {char pad[64];float direction[4],position[4];} Frame;
+#endif
 typedef struct {char pad[80];Frame frame;} Unit;
 extern Clear3 *cl3buf;
 extern Unit *stgclear_unit;

@@ -1,7 +1,11 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "mods.h"   /* the PC build's Modifications (PC only: a legacy unit has no include path) */
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit{unsigned char p[0x10];short max,charge;unsigned char active,p1[2],type,p2[9],flags,p3,skill,weapon,p4[13];unsigned short timer;unsigned char p5[60]; void *dw2_p70;unsigned int*status;unsigned char p6[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_p6_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p6_8c_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p6_8c_1a0[68];unsigned int state;}Unit;
+#else
 typedef struct Unit{unsigned char p[0x10];short max,charge;unsigned char active,p1[2],type,p2[9],flags,p3,skill,weapon,p4[13];unsigned short timer;unsigned char p5[0x40];unsigned int*status;unsigned char p6[0x16c];unsigned int state;}Unit;
+#endif
 extern int rand(void),check_jump_attack(void*,Unit*,Unit*);
 extern unsigned char battle_percentage[2][10][9];extern unsigned short available_flag[2][8];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

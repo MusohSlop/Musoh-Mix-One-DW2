@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit {unsigned char p0[8];signed char block[2];unsigned char p1[0x2c];unsigned short v36,v38,v3a;unsigned char p2[52]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_p2_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p2_8c_90[16];float pos[4];unsigned char p3[240]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p3_1a0[32];unsigned char height[1];} Unit;
+#else
 typedef struct Unit {unsigned char p0[8];signed char block[2];unsigned char p1[0x2c];unsigned short v36,v38,v3a;unsigned char p2[0x64];float pos[4];unsigned char p3[0x110];unsigned char height[1];} Unit;
+#endif
 typedef struct Main {unsigned char p[0x3e30];Unit*player;} Main;
 extern Main maindata;
 extern int can_warp_block(float*,int);

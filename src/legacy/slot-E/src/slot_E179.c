@@ -1,5 +1,9 @@
 typedef struct {short value,max;} Timer;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[12];short life,old_life,max_life,muso;char pad2[92]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_pad2_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_pad2_8c_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_pad2_8c_1a0[92]; void *dw2_p1fc; char dw2_pad2_200[28]; void *dw2_p21c; char dw2_pad2_220[32];Timer timers[3];char tail[4];} Unit;
+#else
 typedef struct {char pad[12];short life,old_life,max_life,muso;char pad2[556];Timer timers[3];char tail[4];} Unit;
+#endif
 typedef struct {char pad[408];unsigned short flags;} PlayerState;
 typedef struct {char pad[18];short arrows;char pad2[16];PlayerState *state;} PlayerData;
 typedef struct {char pad[15920];Unit *player;} MainData;

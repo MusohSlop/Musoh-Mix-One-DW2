@@ -1,5 +1,9 @@
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit{unsigned char p0[0x14];unsigned char active,side,p1,type,killeractive,killergroup,p2,group;unsigned char p3[9];unsigned char charid;unsigned char p4[7];unsigned char ko50;unsigned char p5[2];unsigned short kills;unsigned char p6[0x16];int value;unsigned char p7[36]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_p7_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p7_8c_90[272];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];}Unit;
+#else
 typedef struct Unit{unsigned char p0[0x14];unsigned char active,side,p1,type,killeractive,killergroup,p2,group;unsigned char p3[9];unsigned char charid;unsigned char p4[7];unsigned char ko50;unsigned char p5[2];unsigned short kills;unsigned char p6[0x16];int value;unsigned char p7[0x154];float pos[4];}Unit;
+#endif
 typedef struct Meta{unsigned char p[0x10];unsigned char type;unsigned char p1[9];unsigned short value;}Meta;
 typedef struct Group{Unit leader;unsigned char p[0x1322];short id;unsigned char p1[8];Meta*meta;}Group;
 typedef struct Info{unsigned char p[0x33];unsigned char last;unsigned char p1[0x1c];}Info;

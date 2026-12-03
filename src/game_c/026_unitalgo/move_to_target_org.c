@@ -3,6 +3,30 @@
 #include "036_collisionf.h"
 typedef unsigned int U;
 typedef CVector Vector;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {
+    char prefix[0x16];
+    unsigned char weapon, type;
+    char gap18[2];
+    unsigned char category, army;
+    char gap1c[0x1a];
+    unsigned short targetIndex;
+    unsigned short targetHistory[2];
+    char gap3c[0x10];
+    unsigned char moveMode;
+    char gap4d[35]; void *dw2_p70;
+    U *status;
+    char gap78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_gap78_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_gap78_8c_90[4];
+    float desiredHeading;
+    char gap98[0x108];
+    Vector position;
+    char gap1b0[0x34];
+    U state;
+    char gap1e8[4];
+    short moveX, moveZ;
+    char gap1f0[12]; void *dw2_p1fc; char dw2_gap1f0_200[28]; void *dw2_p21c; char dw2_gap1f0_220[48];
+} Unit;
+#else
 typedef struct {
     char prefix[0x16];
     unsigned char weapon, type;
@@ -25,6 +49,7 @@ typedef struct {
     short moveX, moveZ;
     char gap1f0[0x60];
 } Unit;
+#endif
 typedef struct {
     char prefix[0x13];
     unsigned char appear;

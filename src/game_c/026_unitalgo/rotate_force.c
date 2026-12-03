@@ -5,7 +5,11 @@
 #else
 #define TURN_STEP 0.174532935f
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit{unsigned char pad[0x18];unsigned char unit_id,group_id,pad1[2],inactive,active,pad2[3],flags;unsigned char pad3[0x1e];float desired;unsigned char pad4[44]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad4_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad4_8c_90[4];float angle;unsigned char pad5[0x108];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];unsigned char tail[76]; void *dw2_p1fc; unsigned char dw2_tail_200[28]; void *dw2_p21c; unsigned char dw2_tail_220[48];}Unit;
+#else
 typedef struct Unit{unsigned char pad[0x18];unsigned char unit_id,group_id,pad1[2],inactive,active,pad2[3],flags;unsigned char pad3[0x1e];float desired;unsigned char pad4[0x50];float angle;unsigned char pad5[0x108];float pos[4];unsigned char tail[0xa0];}Unit;
+#endif
 typedef struct Group{Unit unit[9];unsigned char pad[16];}Group;
 extern Group*unit_group;extern int get_direction(float*,float*,float*);
 
