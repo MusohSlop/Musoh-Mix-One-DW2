@@ -46,10 +46,26 @@ static u_int fragPotRot[32];
 extern u_int nullVector[4];
 extern u_int shipSpeed[1];
 static u_int pMovingMobj[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pMobjHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pMobjHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pMobjTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pMobjTail[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pBobjHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pBobjHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pBobjTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pBobjTail[1];
+#endif
 static u_char eventTable[8];
 static u_char eventInitFlag[4];
 static u_char fragRockTable[1];
@@ -257,21 +273,49 @@ static u_int pMovingMobj[1] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pMobjHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pMobjHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pMobjTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pMobjTail[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pBobjHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pBobjHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pBobjTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pBobjTail[1] = {
     0
 };
+#endif
 /* .sbss 8 B, size from next symbol */
 static u_char eventTable[8];
 /* .sbss 4 B, size from next symbol */

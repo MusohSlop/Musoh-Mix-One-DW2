@@ -68,7 +68,11 @@ extern u_int mem_lev_skill_name[4];
 extern u_int mem_lev_to[3];
 static u_int demo_use_pc_stage[20];
 static u_int demo_use_pc_table[20];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int maindata[8020] __attribute__((aligned(16)));
+#else
 extern u_int maindata[4008];
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern char *general_char[1];
 #else
@@ -746,9 +750,16 @@ static u_int demo_use_pc_table[20] = {
     0x01010101, 0x01010101, 0x01010101, 0x01010101
 };
 /* .data 16032 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 16036 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int maindata[8020] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int maindata[4008] = {
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .sdata 4 B */
 char *general_char[1] = {

@@ -25,8 +25,16 @@ extern u_char sym____8CScene00[] __asm__("_$_8CScene00");
 extern u_char sym____Q22FU5CFile[] __asm__("_$_Q22FU5CFile");
 
 extern u_int g_sprite[52];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int g_fileLoading[24] __attribute__((aligned(16)));
+#else
 extern u_int g_fileLoading[10];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int g_fileMain[24] __attribute__((aligned(16)));
+#else
 extern u_int g_fileMain[10];
+#endif
 extern u_int g_sdfRange[968];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern const struct __dw2_vte sym__vt_Q22FU5CFile[2] __asm__("_vt$Q22FU5CFile");
@@ -57,13 +65,27 @@ u_int g_sprite[52] = {
     0
 };
 /* .data 40 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 48 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int g_fileLoading[24] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int g_fileLoading[10] = {
     0
 };
+#endif
 /* .data 40 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 48 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int g_fileMain[24] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int g_fileMain[10] = {
     0
 };
+#endif
 /* .data 3872 B */
 u_int g_sdfRange[968] = {
     0

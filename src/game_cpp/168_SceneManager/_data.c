@@ -30,9 +30,21 @@ extern u_char sym____10CSdfReader[] __asm__("_$_10CSdfReader");
 extern u_char sym____13CSceneManager[] __asm__("_$_13CSceneManager");
 extern u_char sym____7CCamera[] __asm__("_$_7CCamera");
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_motionArray[1030] __asm__("_13CSceneManager$m_motionArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_motionArray[515] __asm__("_13CSceneManager$m_motionArray");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_modelArray[8196] __asm__("_13CSceneManager$m_modelArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelArray");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_objArray[1036] __asm__("_13CSceneManager$m_objArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray");
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern const struct __dw2_vte sym__vt_13CSceneManager[10] __asm__("_vt$13CSceneManager");
 #else
@@ -45,24 +57,65 @@ extern const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader");
 #endif
 static u_int sym_nH_1050[1] __asm__("nH.1050");
 extern u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurrentTick");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_pSceneReader[2] __asm__("_13CSceneManager$m_pSceneReader") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_pSceneReader[1] __asm__("_13CSceneManager$m_pSceneReader");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_pSpriteManager[2] __asm__("_13CSceneManager$m_pSpriteManager") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_pSpriteManager[1] __asm__("_13CSceneManager$m_pSpriteManager");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_pTexManager[2] __asm__("_13CSceneManager$m_pTexManager") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_pTexManager[1] __asm__("_13CSceneManager$m_pTexManager");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_pLightManager[2] __asm__("_13CSceneManager$m_pLightManager") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_pLightManager[1] __asm__("_13CSceneManager$m_pLightManager");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__13CSceneManager_m_pCamera[2] __asm__("_13CSceneManager$m_pCamera") __attribute__((aligned(16)));
+#else
 extern u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera");
+#endif
 
 /* .data 2060 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 4120 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_motionArray[1030] __asm__("_13CSceneManager$m_motionArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_motionArray[515] __asm__("_13CSceneManager$m_motionArray") = {
     0
 };
+#endif
 /* .data 2060 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32776 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_modelArray[8196] __asm__("_13CSceneManager$m_modelArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelArray") = {
     0
 };
+#endif
 /* .data 2060 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 4112 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_objArray[1036] __asm__("_13CSceneManager$m_objArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray") = {
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .rodata 80 B */
 const struct __dw2_vte sym__vt_13CSceneManager[10] __asm__("_vt$13CSceneManager") = {
@@ -104,25 +157,60 @@ u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurren
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_pSceneReader[2] __asm__("_13CSceneManager$m_pSceneReader") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_pSceneReader[1] __asm__("_13CSceneManager$m_pSceneReader") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_pSpriteManager[2] __asm__("_13CSceneManager$m_pSpriteManager") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_pSpriteManager[1] __asm__("_13CSceneManager$m_pSpriteManager") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_pTexManager[2] __asm__("_13CSceneManager$m_pTexManager") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_pTexManager[1] __asm__("_13CSceneManager$m_pTexManager") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_pLightManager[2] __asm__("_13CSceneManager$m_pLightManager") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_pLightManager[1] __asm__("_13CSceneManager$m_pLightManager") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__13CSceneManager_m_pCamera[2] __asm__("_13CSceneManager$m_pCamera") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera") = {
     0
 };
+#endif
 /* __ti13CSceneManager (.sbss, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
 #if DW2_REGION == DW2_REGION_FR
 /* 0x3e240c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */

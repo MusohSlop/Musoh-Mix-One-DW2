@@ -8,7 +8,11 @@ typedef unsigned char u_char;
 
 static u_int event_motion_sec[64];
 static u_int event_mov_sec[64];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gEventMotion[8] __attribute__((aligned(16)));
+#else
 extern u_int gEventMotion[4];
+#endif
 
 /* .data 256 B */
 static u_int event_motion_sec[64] = {
@@ -87,6 +91,13 @@ static u_int event_mov_sec[64] = {
 #endif
 };
 /* .data 16 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gEventMotion[8] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gEventMotion[4] = {
     0
 };
+#endif

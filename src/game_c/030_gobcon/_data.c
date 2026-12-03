@@ -7,17 +7,61 @@ typedef unsigned char u_char;
 
 
 static u_int gobjFile[32];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pGobjHeapHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pGobjHeapHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pGobjHeap[2] __attribute__((aligned(16)));
+#else
 extern u_int pGobjHeap[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pGobjHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pGobjHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pGobjTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pGobjTail[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pPobjHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pPobjHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pPobjTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pPobjTail[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pSobjHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pSobjHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pSobjTail[2] __attribute__((aligned(16)));
+#else
 extern u_int pSobjTail[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pFragBoxHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pFragBoxHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pFragPotHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pFragPotHead[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int pFragRockHead[2] __attribute__((aligned(16)));
+#else
 extern u_int pFragRockHead[1];
+#endif
 extern u_int fragBoxNum[1];
 extern u_int fragPotNum[1];
 extern u_int fragRockNum[1];
@@ -54,49 +98,126 @@ static u_int gobjFile[32] = {
 #endif
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pGobjHeapHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pGobjHeapHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pGobjHeap[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pGobjHeap[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pGobjHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pGobjHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pGobjTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pGobjTail[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pPobjHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pPobjHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pPobjTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pPobjTail[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pSobjHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pSobjHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pSobjTail[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pSobjTail[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pFragBoxHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pFragBoxHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pFragPotHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pFragPotHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int pFragRockHead[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int pFragRockHead[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
 u_int fragBoxNum[1] = {
     0

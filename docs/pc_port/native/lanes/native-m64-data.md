@@ -138,3 +138,50 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
   - For main's -m64 digest: group_info's word at 0x4c of every group holds a small offset on x86-64 where the
     32-bit build holds a pointer into the data; canonicalise it (as the Def's offset from group_def_data) to
     compare a 32-bit and a 64-bit run.
+  - The vertex animations (Stg_vanip): on the PC init_vertex_anim leaves the list's words (offsets from the list)
+    and the animation's data and vertex-list words (offsets from the animation) as read, and makes each word of
+    the vertex list, which the file keeps from its part, an offset from the animation: one base for
+    anim_move_vertex_main. The record's word at 0x0c, the game object, keeps the object's offset in the game
+    object block plus one (`DW2_VAN_GOBJ`, `DW2_VAN_GOBJ_WORD`). Readers changed: anim_move_vertex_main,
+    draw_vertex_anim_object_one, draw_event_flag (020_stage.h's VertexAnimObject), vertex_anim_object_clip2,
+    slot_A49 (link_van_with_gob), slot_A52, slot_A376, slot_A110, slot_A77, slot_B_event_init (event_flag_off).
+  - Decided (agent): the game object's word keeps an offset in the object block, not an index or a side table:
+    every game object comes from the one block OpenGobjectFile allocates (pGobjHeapHead; NewGobject), so the
+    offset is bounded and needs no new global; plus one so that 0 stays "none".
+  - The water (slot_A419, init_water_object): the records' pointers and objects and each {uv, count} pair's uv
+    stay the file's offsets from Stg_wtrp; renew_water_anim (slot_B_water_pointer) and draw_water_object_one
+    (slot_A97) add the base. water_object_clip2, anim_move_water (slot_A111) and every_stage_anim_renew read
+    only numbers. (init_pointer2elements in slot_B_water_pointer views a 4-byte list word as a pointer, but no
+    unit calls it.)
+  - CClothData::Create (slot_D298), the loader side: the record's seven words (0x2c-0x44) and each packet's data
+    word are declared `DW2_REL32`; on x86-64 they keep the target's byte offset from the record itself
+    (`DW2_REL_FROM(rec, rec->m)`, `DW2_REL_SET_FROM`, `DW2_REL_WORD`), so the record keeps its 0x48 bytes and
+    the packet 16. The 32-bit objects are the same as before. For lane native-m64-types: the cloth classes'
+    views of CClothData (CalcNormalVector's m_flags 0x2c, m_quads 0x30; CreateFlagData's 0x2c-0x44 and
+    SClothChunk.packet; slot_A283's data 0x40) read these words with DW2_REL_FROM(record, ...) on x86-64, and
+    CreateFlagData, which builds a record in memory, stores them with DW2_REL_SET_FROM.
+  - Decided (agent): the cloth record's words keep offsets from the record on x86-64 only, like the army table's,
+    because their readers are the other lane's views this run: the 32-bit build stays exactly as it is and the
+    readers change once, together with their views.
+  - Found this run: the data units define as `u_int x[1] = {0}` the many globals the game keeps pointers in at
+    run time (Stg_vanip, pGobjHeapHead, unit_group, the scene managers' pointers, ...), and as `u_int x[N]` the
+    zero-filled structures whose views hold pointers (the C++ scene arrays, gModelData, Mc2Data, ...). The first
+    run typed only tables whose words are pointers in the image; on x86-64 these are 4 bytes where the game
+    writes 8, or smaller than their 64-bit views. tools/pc_port/m64_extern_sizes.py compares, from the x86-64
+    debug information of every unit of a release's link, each global's definition with the declarations the units
+    use: 110 variables in US (108-110 per release) declared larger than defined. `--fix` gives each zero-filled
+    one, under `#if <PC> && __SIZEOF_POINTER__ == 8`, `u_int name[W] __attribute__((aligned(16)))`: W the 64-bit
+    size where it is exactly twice the PS2 size (pointers), else room to spare (twice plus 16 bytes, or the
+    largest view); gHorseInfo/gHorseInfoBack and Mc2Data (region-dependent definitions) by hand. The 32-bit
+    build compiles the PS2 text.
+  - Decided (agent): room to spare for a zero-filled structure (twice its PS2 size plus 16 bytes) rather than the
+    largest 64-bit view measured today: lane native-m64-types is still giving the views their 64-bit layouts, and
+    a definition larger than every view costs only memory. Rerun m64_extern_sizes.py after their changes.
+  - Declared larger in 32-bit too, so not a 64-bit matter (main's to judge; the 32-bit build keeps them as they
+    are, and on x86-64 the zero-filled ones among them got room like the rest: maindata, Fog_inf, g_gsDBuff,
+    m_modelArray; icon_sys and dir_to_block hold values, situation_data's and main_gulClutData's definitions
+    depend on the release, and none of the four grows with 8-byte pointers): situation_data
+    (2296 defined, 2576 viewed), _13CSceneManager$m_modelArray (2060 defined, a CPtrArray<CModelData, 4096> of
+    16388 viewed in 131_StageRender), gHorseInfo in US (24576 defined, 32768 viewed by slot_B_smallnext),
+    main_gulClutData in EU/FR/DE (19456, viewed with the US size 23040 by slot_A59), maindata (init_comalgo's view
+    is 4 bytes longer), icon_sys (+4), dir_to_block (+4), Fog_inf (+8), g_gsDBuff (+16).

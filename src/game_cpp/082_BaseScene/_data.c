@@ -23,12 +23,36 @@ extern u_char __tf7CCamera[];
 extern u_char sym____10CBaseScene[] __asm__("_$_10CBaseScene");
 extern u_char sym____7CCamera[] __asm__("_$_7CCamera");
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_leaderArray[8198] __asm__("_10CBaseScene$m_leaderArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_leaderArray[4099] __asm__("_10CBaseScene$m_leaderArray");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_horseArray[8198] __asm__("_10CBaseScene$m_horseArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_horseArray[4099] __asm__("_10CBaseScene$m_horseArray");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_soldierArray[8198] __asm__("_10CBaseScene$m_soldierArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_soldierArray[4099] __asm__("_10CBaseScene$m_soldierArray");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_clothDataArray[8204] __asm__("_10CBaseScene$m_clothDataArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_clothDataArray[4099] __asm__("_10CBaseScene$m_clothDataArray");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_clothArray[8198] __asm__("_10CBaseScene$m_clothArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_clothArray[4099] __asm__("_10CBaseScene$m_clothArray");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_stageArray[8204] __asm__("_10CBaseScene$m_stageArray") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_stageArray[4099] __asm__("_10CBaseScene$m_stageArray");
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern const struct __dw2_vte sym__vt_10CBaseScene[12] __asm__("_vt$10CBaseScene");
 #else
@@ -39,39 +63,105 @@ extern const struct __dw2_vte sym__vt_7CCamera[2] __asm__("_vt$7CCamera");
 #else
 extern const u_int sym__vt_7CCamera[4] __asm__("_vt$7CCamera");
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_pData[2] __asm__("_10CBaseScene$m_pData") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_pData[1] __asm__("_10CBaseScene$m_pData");
+#endif
 extern u_int sym__10CBaseScene_m_pOpeningInfo[1] __asm__("_10CBaseScene$m_pOpeningInfo");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_pLocus[2] __asm__("_10CBaseScene$m_pLocus") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_pLocus[1] __asm__("_10CBaseScene$m_pLocus");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_pEffect2D[2] __asm__("_10CBaseScene$m_pEffect2D") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_pEffect2D[1] __asm__("_10CBaseScene$m_pEffect2D");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_pEffect3D[2] __asm__("_10CBaseScene$m_pEffect3D") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_pEffect3D[1] __asm__("_10CBaseScene$m_pEffect3D");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_pLightMotion[2] __asm__("_10CBaseScene$m_pLightMotion") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_pLightMotion[1] __asm__("_10CBaseScene$m_pLightMotion");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__10CBaseScene_m_pCameraMotion[2] __asm__("_10CBaseScene$m_pCameraMotion") __attribute__((aligned(16)));
+#else
 extern u_int sym__10CBaseScene_m_pCameraMotion[1] __asm__("_10CBaseScene$m_pCameraMotion");
+#endif
 static u_char ALPHA_RSQRT3[4];
 
 /* .data 16396 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32792 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_leaderArray[8198] __asm__("_10CBaseScene$m_leaderArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_leaderArray[4099] __asm__("_10CBaseScene$m_leaderArray") = {
     0
 };
+#endif
 /* .data 16396 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32792 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_horseArray[8198] __asm__("_10CBaseScene$m_horseArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_horseArray[4099] __asm__("_10CBaseScene$m_horseArray") = {
     0
 };
+#endif
 /* .data 16396 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32792 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_soldierArray[8198] __asm__("_10CBaseScene$m_soldierArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_soldierArray[4099] __asm__("_10CBaseScene$m_soldierArray") = {
     0
 };
+#endif
 /* .data 16396 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32784 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_clothDataArray[8204] __asm__("_10CBaseScene$m_clothDataArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_clothDataArray[4099] __asm__("_10CBaseScene$m_clothDataArray") = {
     0
 };
+#endif
 /* .data 16396 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32792 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_clothArray[8198] __asm__("_10CBaseScene$m_clothArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_clothArray[4099] __asm__("_10CBaseScene$m_clothArray") = {
     0
 };
+#endif
 /* .data 16396 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 32784 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_stageArray[8204] __asm__("_10CBaseScene$m_stageArray") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_stageArray[4099] __asm__("_10CBaseScene$m_stageArray") = {
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .rodata 96 B */
 const struct __dw2_vte sym__vt_10CBaseScene[12] __asm__("_vt$10CBaseScene") = {
@@ -105,33 +195,75 @@ const u_int sym__vt_7CCamera[4] __asm__("_vt$7CCamera") = {
 };
 #endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_pData[2] __asm__("_10CBaseScene$m_pData") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_pData[1] __asm__("_10CBaseScene$m_pData") = {
     0
 };
+#endif
 /* .sdata 4 B */
 u_int sym__10CBaseScene_m_pOpeningInfo[1] __asm__("_10CBaseScene$m_pOpeningInfo") = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_pLocus[2] __asm__("_10CBaseScene$m_pLocus") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_pLocus[1] __asm__("_10CBaseScene$m_pLocus") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_pEffect2D[2] __asm__("_10CBaseScene$m_pEffect2D") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_pEffect2D[1] __asm__("_10CBaseScene$m_pEffect2D") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_pEffect3D[2] __asm__("_10CBaseScene$m_pEffect3D") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_pEffect3D[1] __asm__("_10CBaseScene$m_pEffect3D") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_pLightMotion[2] __asm__("_10CBaseScene$m_pLightMotion") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_pLightMotion[1] __asm__("_10CBaseScene$m_pLightMotion") = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int sym__10CBaseScene_m_pCameraMotion[2] __asm__("_10CBaseScene$m_pCameraMotion") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__10CBaseScene_m_pCameraMotion[1] __asm__("_10CBaseScene$m_pCameraMotion") = {
     0
 };
+#endif
 /* .sbss 4 B, size from next symbol */
 static u_char ALPHA_RSQRT3[4];
 #if DW2_REGION == DW2_REGION_FR

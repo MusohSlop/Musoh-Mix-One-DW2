@@ -15,8 +15,16 @@ extern u_int main_gulClutData[4864];
 extern u_int main_gulClutData[5760];
 #endif
 extern u_int ending_gulClutData[2368];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gulTexData[2] __attribute__((aligned(16)));
+#else
 extern u_int gulTexData[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int gulClutData[2] __attribute__((aligned(16)));
+#else
 extern u_int gulClutData[1];
+#endif
 static u_char tex_buff_num[8];
 static u_char clut_buff_num[4];
 static u_char LoadImageEnv[96];
@@ -47,13 +55,27 @@ u_int ending_gulClutData[2368] = {
     0
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gulTexData[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gulTexData[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+u_int gulClutData[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gulClutData[1] = {
     0
 };
+#endif
 /* .sbss 8 B, size from next symbol */
 static u_char tex_buff_num[8];
 /* .sbss 4 B, size from next symbol */
