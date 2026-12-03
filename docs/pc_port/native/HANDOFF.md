@@ -35,8 +35,8 @@ native-layouts, -effects, -tests, -vu0, -memory, -stage, -vu1, -scenes, -texture
 
 **native-lists is merged (e33f1882)**: no packet in the frame's lists, the opening records through draw2d, the
 packet libraries and `iop_modules` out of the link; `nm` finds none of the audit's patterns but `dw2_ps2mem_*`.
-Its digests differ from the 68b20760 baselines only by the static data's -0x1040 move (proved by dumps): **record
-main's baselines again at e33f1882 (or later) before the next comparison.** Left from it (small, main's or a later
+Its digests differ from the 68b20760 baselines only by the static data's -0x1040 move (proved by dumps): **main's baselines at e33f1882 are
+recorded (frames identical to 68b20760's): compare against those.** Left from it (small, main's or a later
 lane's): `gif_scan` for the VU programs' kicks (`dw2_native_draw`: each translated program emits draws itself),
 about 45 init functions' and per-frame builders' leftover packet words (list in its brief's Log; some tags are
 still read), platform.c's `sceSif*` stubs perhaps without a caller. Step 6's measurement is in its Log (CPU no
@@ -79,7 +79,7 @@ its state is named in `r_display` (display.c).
   compare the dumps (every differing word off by the same amount).
 - Baselines per main commit: `tools/pc_port/base_run.sh SHA` in a guest copy of that commit (check it out in
   `..\worktrees\mainbase`, sync with `guest.sh mainbase`), stored in `~/dw2-baselines/main/<sha>/<pad>/`. Current:
-  **`~/dw2-baselines/main/68b20760/{us_free,us_soak,opening}`** (the opening recorded by hand with tick_ab.sh as
+  **`~/dw2-baselines/main/e33f1882/{us_free,us_soak,opening}`** (the opening recorded by hand with tick_ab.sh as
   above and copied there).
 - Only real-time runs take the guest's lock (`flock /tmp/dw2-vm.lock`); lockstep runs and builds do not. At most
   two heavy processes per lane. Lanes stop their guest processes and delete bulky files before handing back.
@@ -89,6 +89,6 @@ its state is named in `r_display` (display.c).
   `DW2_BACKTRACE_AT`, `DW2_PEEK`, `DW2_POKE`, `DW2_D2CHECK=1` (draw2d recordings against the packets, until
   native-lists removes it).
 
-## Audit symbols left at 68b20760 (US `nm`, the final audit's patterns)
+## Audit symbols left at e33f1882 (US `nm`, the final audit's patterns)
 
 `dw2_ps2mem_ctor`, `dw2_ps2mem_init` (native-map). (native-lists removed the rest at e33f1882.)
