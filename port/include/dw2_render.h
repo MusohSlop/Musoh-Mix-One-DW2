@@ -183,9 +183,11 @@ void r_record_cancel(void);
    What the screen shows: two pictures (screen 0 and screen 1), each a rectangle of a buffer placed on the screen and
    magnified, the first mixed over the second; whether the screen is interlaced, and whether each field is a whole
    picture. The game shows screen 1 (its double buffer, swapped every vertical blank); screen 0 and the write-back of
-   it into a buffer are the feedback blur's (which the renderer does not draw yet: Daniel's decision of 2026-12-02,
-   docs/pc_port/native/effects/feedback_blur.md). It takes effect at once, not in the order of the draws: the screen
+   it into a buffer are the feedback blur's (docs/pc_port/native/effects/feedback_blur.md: drawn as the PS2 shows it
+   since Daniel's decision of 2026-12-02). It takes effect at once, not in the order of the draws: the screen
    changes when the game says, ahead of the drawing still queued (the render thread reads it as it shows a frame).
+   The feedback's part also goes to the drawing in order when the double buffer turns (r_display_feedback, below),
+   so the frame that turn ends is mixed as the game asked.
 
    The game's records of its display (the display halves of its double buffers, the feedback's) hold the words of
    the PS2's display set-up, a layout the game's own code reads and writes: r_display_word reads one by what it is
@@ -218,6 +220,9 @@ enum { R_DW_MODE = 1,                       /* the screens shown and how they mi
 
 void r_display_word(int what, unsigned long long value);
 void r_display_put(const void *record);     /* mode, interlace, screen 1's buffer and rectangle, background (5 words) */
+/* the feedback's mix and write-back (flags: 1 screen 0 mixed, 2 by the fixed alpha, 4 written back, the alpha in
+   bits 8-15; the blocks screen 0 reads and the write-back writes) to the drawing, in order (display.c calls it) */
+void r_display_feedback(unsigned int flags, unsigned int read_block, unsigned int write_block);
 int r_display_field(void);                  /* the field the screen shows now (0 or 1; platform.c) */
 int r_vsync(void);                          /* wait for the next vertical blank; the field then (platform.c) */
 int r_sync(int mode);                       /* 0: wait until everything sent is drawn; 1: whether something is not

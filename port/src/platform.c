@@ -390,6 +390,18 @@ static unsigned int fnv_canon(unsigned int h, const void *p, unsigned int n)
     return h;
 }
 
+/* the canonical words of an object, to a file (DW2_DIGESTDUMP) */
+static void canon_dump(int d, const void *p, unsigned int n)
+{
+    const unsigned int *w = (const unsigned int *)p;
+    unsigned int c[256], i, k;
+    for (i = 0; i < n / 4; i += k) {
+        for (k = 0; k < 256 && i + k < n / 4; k++)
+            c[k] = dw2_canon_word(w[i + k]);
+        write(d, c, k * 4);
+    }
+}
+
 extern unsigned char maindata[], group_info[], gPlayerData[];
 extern unsigned char *unit_group;
 extern unsigned int dw2_rand_next;            /* services.c: the game's rand() */
@@ -428,6 +440,19 @@ static void digest(int waited)
                 write(d, gPlayerData, 0x30);
                 if (unit_group)
                     write(d, unit_group, 145 * 5344);
+                write(d, &dw2_rand_next, 4);
+                close(d);
+            }
+            /* and the words as the hash took them (dw2_canon_word), to find a word hashed raw that differs between
+               runs although the raw dumps differ only by where memory lies */
+            snprintf(name, sizeof name, "digest-%d.canon", at);
+            d = open(name, 0x241, 0644);
+            if (d >= 0) {
+                canon_dump(d, maindata, 0x3e00);
+                canon_dump(d, group_info, 0x9f60);
+                canon_dump(d, gPlayerData, 0x30);
+                if (unit_group)
+                    canon_dump(d, unit_group, 145 * 5344);
                 write(d, &dw2_rand_next, 4);
                 close(d);
             }
@@ -686,6 +711,13 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
 {
     struct dw2_itimerval t;
     const char *w = getenv("DW2_WATCHDOG");
+#ifdef DW2_HOST_WINDOWS
+    /* (both are signals of the Linux program; the Windows host has its own profiler, DW2_HOSTPROFILE, and its
+       status line, DW2_HOSTSTATUS, says where a stuck game thread is) */
+    if (w || getenv("DW2_PROFILE"))
+        dw2_log("DW2_WATCHDOG and DW2_PROFILE: the Linux program's (on Windows: DW2_HOSTPROFILE, DW2_HOSTSTATUS)", 0);
+    (void)watchdog; (void)prof_sample; (void)prof_report;
+#else
     if (getenv("DW2_PROFILE")) {
         struct dw2_sigaction_p sa;
         prof_addr = dw2_big_alloc(PROF_BINS * 4);
@@ -712,6 +744,7 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
         signal(27, watchdog);                 /* SIGPROF */
         setitimer(2, &d, 0);                  /* ITIMER_PROF */
     }
+#endif
     (void)t;                                  /* (no timer signal: the game's waits run the blanks, dw2_vblank_poll) */
     if (getenv("DW2_LOCKSTEP")) {
         /* The signal model's first tick came 16 ms after the start, before the game waited for anything or added

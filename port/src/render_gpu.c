@@ -193,7 +193,8 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
 
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10 };
+static unsigned int g_fbk[3];                    /* the display's feedback, in order with the drawing (RC_FEEDBACK) */
 static volatile unsigned int dw2_draw_clock;     /* the tick the drawing is of (dw2_draw_tick) */
 static void frame_switch(u32 was, u32 now);
 static void frame_out(int done_fbp, int to_file);
@@ -2644,10 +2645,149 @@ save:
     }
 }
 
+/* ---------------------------------------------------------------- the feedback blur
+
+   The stage intro and opening scene 06 (docs/pc_port/native/effects/feedback_blur.md): the PS2's display mixes
+   screen 0, a buffer of an earlier picture, over the frame by the fixed alpha a = ALP / 255, and writes the mix back
+   into a buffer: shown(t) = a x shown(t - k) + (1 - a) x drawn(t). The game names the buffers (screen 0's, the
+   write-back's) by where they lie in GS memory; here each buffer written back is a history texture at the internal
+   resolution, kept by that block (the stage intro turns through four, a pair per field, so each field reads the one
+   its parity wrote two frames before; the opening reads and writes one). The game's frame buffer stays as drawn, as
+   on the PS2: the mix goes into a target of its own (ID_FB), which is shown instead. Its state comes in order with
+   the drawing (RC_FEEDBACK). Rounding: the GS manual does not give the merge circuit's. Here, with F = ALP / 255 in
+   128ths, the nearest (116 for 232, 95 for 190): out = frame - [frame x F / 128] + [history x F / 128], each product
+   truncated as the GS's own arithmetic truncates (the texture function's modulate; the sums exact): a still picture
+   stays exact, and a trail fades out to the frame (the host's fixed blend in one pass rounds to the nearest instead,
+   which left trails over black stuck at 5 / 255). */
+#define ID_FB 12
+#define FB_HIST 4
+static struct { u32 block; int tex, w, h; } g_fbh[FB_HIST];
+static int g_fbh_next, g_fb_frame = -1, g_fb_fw, g_fb_fh;
+static int g_fb_from = -1;                  /* the frame target whose mix ID_FB holds, or -1 */
+
+static int fb_tex(int tex, int w, int h)    /* a texture of w x h (black), or `tex` if it is that already */
+{
+    if (tex >= 0)
+        g_free_later(tex);
+    __builtin_memset(g_px, 0, (unsigned int)(w * h) * 4u);
+    return gpu->texture(-1, w, h, g_px);
+}
+
+/* tex (tw x th texels, a target's copy, `wide` columns on each side) onto target `to` (w x h of the game's pixels),
+   texel for pixel: `sign` 0 as it is; 1 or -1 its colour times scale / 128, truncated (the texture function's
+   modulate), added to or taken from what is there (the colour only) */
+static void fb_draw(int to, int tex, int tw, int th, int w, int h, int wide, int sign, int scale)
+{
+    dw2_gpu_draw d;
+    dw2_gpu_vertex v[6];
+    int k;
+    u32 c = (u32)scale & 255;
+    __builtin_memset(&d, 0, sizeof d);
+    __builtin_memset(v, 0, sizeof v);
+    d.target = to; d.ztarget = -1; d.texture = tex;
+    d.textured = 1; d.texels = 1; d.texfunc = sign ? R_MODULATE : R_DECAL; d.texture_alpha = 1;
+    d.wrap_u = d.wrap_v = R_CLAMP;
+    d.tw = tw; d.th = th;
+    d.ztest = R_ALWAYS;
+    d.wmask = 15;
+    if (sign) {                             /* (A - B) x 1 + D: (Cs - 0) + Cd, or (0 - Cs) + Cd */
+        d.blend_on = 1; d.blend_c = R_FIXED; d.blend_d = R_DST; d.blend_fixed = 128;
+        d.blend_a = sign > 0 ? R_SRC : R_ZERO; d.blend_b = sign > 0 ? R_ZERO : R_SRC;
+        d.wmask = 7;
+    }
+    d.wide = wide > 0;
+    d.sc[0] = 0; d.sc[1] = 0; d.sc[2] = w - 1; d.sc[3] = h - 1;
+    for (k = 0; k < 6; k++) {
+        static const u8 cx[6] = { 0, 1, 0, 1, 1, 0 }, cy[6] = { 0, 0, 1, 0, 1, 1 };
+        v[k].x = cx[k] ? (float)(w + wide) : (float)-wide;
+        v[k].y = cy[k] ? (float)h : 0.0f;
+        v[k].rgba = sign ? (c | c << 8 | c << 16 | 0x80000000u) : 0x80808080u;
+        /* (a pixel's centre is at its coordinate here; a copy's texel centres half a texel on: hires sampling) */
+        v[k].s = v[k].x + (float)wide + 0.5f; v[k].t = v[k].y + 0.5f; v[k].q = 1.0f;
+        v[k].f = 255.0f;
+    }
+    d.v = v; d.nv = 6;
+    gpu->draw(&d);
+    g_stats[0]++;
+}
+
+/* the frame in target ti is finished: the target to show it from (ti, or ID_FB with the mix) */
+static int g_feedback(int ti)
+{
+    static int told;
+    dw2_gpu_texalpha as32 = { 32, 0, 0, 0 };
+    u32 f = g_fbk[0], alpha = ((f >> 8 & 255) * 128 + 127) / 255;   /* (F: ALP / 255 in 128ths, the nearest) */
+    int w = gt[ti].w, h = gt[ti].h, wide = g_wide, tw = w + 2 * wide, src = ti, k;
+    g_fb_from = -1;
+    if (!(f & 5)) {                         /* nothing mixed, nothing written back: the histories go */
+        for (k = 0; k < FB_HIST; k++)
+            if (g_fbh[k].tex >= 0 && g_fbh[k].w) {
+                g_free_later(g_fbh[k].tex);
+                g_fbh[k].tex = -1;
+                g_fbh[k].w = 0;
+            }
+        if (g_fb_frame >= 0) {
+            g_free_later(g_fb_frame);
+            g_fb_frame = -1;
+            gpu->target(ID_FB, 8, 8, 1, 0); /* (the picture-sized target's memory back) */
+        }
+        return ti;
+    }
+    if (dw2_host->version < 11 || !gpu->texture_copy || tw * h > 1024 * 1024 || w <= 0 || h <= 0) {
+        if (!(told & 1) && (told |= 1))
+            dw2_log("gs gpu: the feedback blur needs the host's texture copies; not drawn", 0);
+        return ti;
+    }
+    g_flush();
+    if (f & 1) {                            /* screen 0 over the frame */
+        for (k = 0; k < FB_HIST; k++)
+            if (g_fbh[k].w && g_fbh[k].block == g_fbk[1])
+                break;
+        if (!(f & 2)) {
+            if (!(told & 2)) {
+                told |= 2;
+                dw2_log("gs gpu: the feedback mixed by screen 0's own alpha (not seen in the game): not drawn", 0);
+            }
+        } else if (k < FB_HIST && g_fbh[k].w == tw && g_fbh[k].h == h) {
+            if (g_fb_frame < 0 || g_fb_fw != tw || g_fb_fh != h) {
+                g_fb_frame = fb_tex(g_fb_frame, tw, h);
+                g_fb_fw = tw; g_fb_fh = h;
+            }
+            gpu->texture_copy(g_fb_frame, 0, 0, tw, h, ti, -wide, 0, &as32);
+            gpu->target(ID_FB, w, h, g_ymul, 0);
+            /* frame - frame x F / 128 + history x F / 128, each product truncated */
+            fb_draw(ID_FB, g_fb_frame, tw, h, w, h, wide, 0, 0);
+            fb_draw(ID_FB, g_fb_frame, tw, h, w, h, wide, -1, (int)alpha);
+            fb_draw(ID_FB, g_fbh[k].tex, tw, h, w, h, wide, 1, (int)alpha);
+            src = ID_FB;
+            g_fb_from = ti;
+        }
+    }
+    if (f & 4) {                            /* the shown picture written back */
+        for (k = 0; k < FB_HIST; k++)
+            if (g_fbh[k].w && g_fbh[k].block == g_fbk[2])
+                break;
+        if (k == FB_HIST) {
+            for (k = 0; k < FB_HIST; k++)
+                if (!g_fbh[k].w)
+                    break;
+            if (k == FB_HIST)
+                k = g_fbh_next++ % FB_HIST;
+            g_fbh[k].block = g_fbk[2];
+        }
+        if (g_fbh[k].w != tw || g_fbh[k].h != h) {
+            g_fbh[k].tex = fb_tex(g_fbh[k].w ? g_fbh[k].tex : -1, tw, h);
+            g_fbh[k].w = tw; g_fbh[k].h = h;
+        }
+        gpu->texture_copy(g_fbh[k].tex, 0, 0, tw, h, src, -wide, 0, &as32);
+    }
+    return src;
+}
+
 static int gpu_frame(int done_fbp)
 {
     const r_screen *s = shown_screen();
-    int field = shown_field(), w, h, magh, i, ti = -1, shown = 0, fps;
+    int field = shown_field(), w, h, magh, i, ti = -1, si = -1, shown = 0, fps;
     u32 fbp = (done_fbp >= 0 ? (u32)done_fbp : s->base) * 32, fbw = s->width;
     int dbx = (int)s->x, dby = (int)s->y;
     static unsigned int frames;
@@ -2669,6 +2809,7 @@ static int gpu_frame(int done_fbp)
     for (i = 0; i < GT_N; i++)
         if (gt[i].used && !gt[i].depth && gt[i].bp == fbp && gt[i].bw == fbw)
             ti = i;
+    si = ti;                                /* the target shown: the frame's, or the feedback's mix of it */
     if (ti >= 0 && gt[ti].live) {
         gtgt *t = &gt[ti];
         if (dbx + w > t->w) w = t->w - dbx;
@@ -2677,8 +2818,13 @@ static int gpu_frame(int done_fbp)
         gpu_pending(1);
         frames++;
         if (done_fbp >= 0)
-            g_frameshot(ti, dbx, dby, w, h);
-        if (done_fbp >= 0 && fps >= 120 && g_can_between(ti, w, h)) {
+            si = g_feedback(ti);
+        else if (g_fb_from == ti)
+            si = ID_FB;                     /* (shown again: with the mix it had) */
+        if (done_fbp >= 0)
+            g_frameshot(si, dbx, dby, w, h);
+        /* (no pictures between two ticks while the feedback runs: the PS2 mixes once a field) */
+        if (done_fbp >= 0 && fps >= 120 && !(g_fbk[0] & 5) && g_can_between(ti, w, h)) {
             /* n pictures a tick (the setting counts 60 a tick): n - 1 between the tick before and this one, each
                a step further, and this tick's own; shown a tick's n-th apart, the first at once */
             int n = fps / 60, j;
@@ -2700,7 +2846,7 @@ static int gpu_frame(int done_fbp)
             pend_add(ti, dbx, dby, w, h, now + (n - 1) * step);
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
             long long t0 = dw2_now_us();
-            gpu->show(ti, dbx, dby, w, h);
+            gpu->show(si, dbx, dby, w, h);
             dw2_draw_show_us[1] = dw2_draw_show_us[0];
             dw2_draw_show_us[0] = (unsigned int)(dw2_now_us() - t0);
         } else {
@@ -2712,8 +2858,12 @@ static int gpu_frame(int done_fbp)
         if (ti >= 0) {
             if (dbx + w > gt[ti].w) w = gt[ti].w - dbx;
             if (dby + h > gt[ti].h) h = gt[ti].h - dby;
+            if (done_fbp >= 0)
+                si = g_feedback(ti);
+            else if (g_fb_from == ti)
+                si = ID_FB;
             if (!dw2_draw_present_hold)
-                gpu->show(ti, dbx, dby, w, h);
+                gpu->show(si, dbx, dby, w, h);
             gt[ti].dirty = 0;               /* (as when its picture went back to the GS's memory for the display) */
         } else if (!dw2_draw_present_hold && dw2_host->present) {   /* no picture there: black */
             static u8 *black;
@@ -3032,6 +3182,9 @@ static void render_cmd(const u32 *p, u32 nqw)
         return;
     case RC_GRAY:                            /* gray_take */
         g_gray(0, 0, p[1]);
+        return;
+    case RC_FEEDBACK:                        /* r_display_feedback (render.c): read when the frame is shown */
+        g_fbk[0] = p[1]; g_fbk[1] = p[2]; g_fbk[2] = p[3];
         return;
     case RC_DRAW: {
         const r_material *m = (const r_material *)(p + 4);

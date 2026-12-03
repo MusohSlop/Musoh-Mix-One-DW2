@@ -59,10 +59,81 @@ releases' objects identical to main's tree but InitOpening's anonymous-namespace
 from the 620c06595 soak baseline at ticks 16172-16185 and 16416-16429 (the baseline's, for main); opening 55/55
 frames; standing5 free PASS jp/eu/fr/de.
 
+**native-blur (2026-12-03): the feedback blur is drawn as the PS2 shows it** (Daniel's decision of 2026-12-02;
+lane brief docs/pc_port/native/lanes/native-blur.md, note effects/feedback_blur.md). Commits 0191b8d2 (code),
+38989498 (notes). No game unit changed: `SetFeedBack`/`StopFeedBack`/`g_FeedBackPCRTC` already reported screen 0
+and the write-back by name, and EN1/ALP come with each display record. `display.c` sends the feedback's state in
+order at each double-buffer turn when it changed (`r_display_feedback`, `RC_FEEDBACK`; nothing before the first
+feedback); `render_gpu.c` `g_feedback` keeps a history texture per block written back (four in the stage intro, a
+pair per field: k = 2; one in the opening: k = 1) and shows frame - [frame x F/128] + [history x F/128] (F = 116 for
+ALP 232, 95 for 190) from target 12; the game's frame buffer stays as drawn. No host change (lane native-win's
+files untouched; the Windows host builds). Tests (lockstep, Linux, guest):
+- US Free Mode against `620c06595/us_free`: digest equal on all 9,762 ticks; 28 of 30 frames identical, 2200 and
+  2400 differ: the stage intro (ticks about 2200-2550), trails by eye. MOD_INTRO_BLUR_FIX on: digest equal, 30 of
+  30 frames identical (the intro too).
+- US opening against `620c06595/opening`: digest equal on all 8,279 ticks; 53 of 55 frames identical, 2700 and 2800
+  differ: scene 06 (by 2900 identical again).
+- US soak against a rebuild of the branch point: 28 of 30 frames identical, 1400 and 1600 differ (the soak's stage
+  intro). Digest (16,512 ticks): equal but ticks 5625-12904, where the dump of tick 8000 shows 533 differing
+  words, all pointers into one port buffer that moved by 0x42000 between the runs (group_info and unit_group words
+  0x5662xxxx / 0x5666xxxx, nodes 0x20 apart: most likely the stage clipper's link list, `dw2_stage_link_start`,
+  memory mapped and not taken to a canonical word as the packet buffers are). Not the blur's: a rebuild of the
+  branch point against main's own baseline differs over the same stretch, the same build twice is equal, and runs
+  without frame shots (base against branch, to 8,147 ticks) are equal throughout. **For main:** canonicalise that
+  buffer in `dw2_canon_word` (named_memory.c, as `dw2_packet_canon`), or the soak's digest will keep moving with
+  the renderer's memory maps.
+- DE, EU, FR Free Mode, branch against a branch-point build of the same release: digest equal (9,124, 9,005, 9,415
+  ticks); only the intro frames differ (DE and EU 2200-2500, FR 2200-2450; EU 2550 and FR 2500 by 1 and 3 levels
+  in 2 and 149 pixels, the intro's last mixed frames); 59, 58 and 59 of 66 frames identical. JP (its title is skipped by
+  START after 70 ticks): digest equal on 5,558 ticks, frames 4870-4940 differ (the title), 73 identical.
+- After merging main at 77676a3d (native-m64-data), the US tests again: Free Mode, MOD_INTRO_BLUR_FIX and the
+  opening as above, tick for tick and frame for frame (blur against fix: only ticks 2200-2550 differ, 2550 by 1 in
+  2 pixels); the soak against `620c06595/us_soak`: 28 of 30 frames identical (1400, 1600: the intro), digest the
+  same pointer stretch 5625-12904 and the windows of 4-14 ticks from 12956 that the branch point's own rebuild
+  shows against that baseline. No game unit edited, so no verify5; the Windows host builds (before that merge;
+  the merge changed nothing in port/).
+- Frames for Daniel (PNG, in the session scratchpad `native-blur\png\`): `free_blur_2250.png`, `free_blur_2400.png`,
+  `free_blur_2500.png` with `free_fix_*` (the same ticks with MOD_INTRO_BLUR_FIX); `open_blur_2700.png`,
+  `open_blur_2800.png` with `open_base_*`; `de_blur_2250.png` (with `de_base_2250.png`), `fr_blur_2250.png`,
+  `eu_blur_2400.png`, `jp_blur_4900.png` (with `jp_base_4900.png`).
+- Decided (agent): the game's state, not new renderer calls in the game's units; the state sent in order; histories
+  by the block written back; the mix in a target of its own; the products truncated (the host's one-pass blend
+  rounds to the nearest and left a grey ghost at 5 / 255 after the intro); no pictures between ticks while the
+  feedback runs; histories given back when the feedback is off (the brief's Log has the reasons).
+
 **2026-12-03: native-map merged (e300363f); Step 9 done for Linux (adec08c9, 620c0659); lanes native-m64-data,
 native-m64-types and native-win run** (briefs in docs/pc_port/native/lanes/). Main next: the -m64 switch when the
 64-bit lanes have the sources ready, Step 9's exit test on five releases and the attract loop, the measurement
 after Step 9, the docs and settings items, the feedback blur. Main's baselines: `~/dw2-baselines/main/620c06595/`.
+
+**Step 14.4, lane native-win (2026-12-03): the game is a native Windows executable per release.** `dw2-us.exe`,
+`dw2-jp.exe`, `dw2-eu.exe`, `dw2-fr.exe`, `dw2-de.exe`: the game's units, `port/src` and the host compiled by
+MinGW-w64 i686 and linked into one PE (relocatable, `DYNAMIC_BASE`, NX; only Windows DLLs: GDI32, KERNEL32, msvcrt,
+SETUPAPI, USER32, WINMM, and the Vulkan loader loaded by name). pc_link.py writes `win_plan.json` (every unit in link
+order with what stages 2 to 3 did to its object) instead of linking `dw2win.elf`; `tools/pc_port/pc_win.py`
+compiles everything again with MinGW and replays those decisions on the COFF objects; `port/host_windows/build.sh`
+links (the commands are as before). `dw2.exe` starts the first `dw2-*.exe`, which starts the disc's release in its
+place. Deleted: `linux_abi.c`, `signals.c`, the ELF loader and the PS2 address map of `host_main.c`, the launcher's
+reservation and fixed image base, `dw2host.dll`, `DW2_WATCHPAGE`, the `port_win` compile. Crashes: an
+unhandled-exception filter, the only handler (`DW2_CRASHTEST` under Wine: report, crash log file, exit code 4).
+`posix.c` has the few POSIX calls of port/src on Windows; the thread block is the executable's static TLS. The
+Windows program's tick digest hashes pointers as the Linux program has them (`DW2_DIGESTMAP`), and
+`tools/pc_port/win_ab.sh` runs it headless under Wine in lockstep: US Free Mode against `620c06595`, all 9,762
+ticks equal and 30 of 30 frames identical (and against the Linux build of the same tree, after merging main
+70845be0: 11,844 ticks equal, 30/30); the opening all 8,279 ticks equal and 55 of 55 frames identical; the Linux
+build of the branch the same as its
+baseline (all 9,762 ticks, 30/30); all five
+releases build (every unit by MinGW, no unresolved name). Decisions (agent): the lane brief's Log
+(names without MinGW's underscore, `-mabi=sysv` for C++ members, weak definitions, `#pragma interface`, the
+constructors' order, one exe per release, image base 0x60000000, the digest's pointers, anonymous memory high,
+`DW2_ASPECT=16:10` in the Wine runs as the Linux program has it under xvfb). **Left for main:** (1) the
+float maths: glibc's i386 `sinf` and `powf` differ from MinGW's (and from `(float)sin(double)`) in about 1.4 % and
+0.06 % of inputs, and msvcrt's `acos`, `tan` (Wine's or Microsoft's) from glibc's in the last bits of the double;
+none shows in Free Mode or the opening (a Linux build with double-based `sinf`/`powf` gives the baselines exactly;
+acosf/tanf agree after rounding), but to be bit-identical on any Windows the port should own these functions in
+both programs (fdlibm-style, in mathfix.c); (2) a run on Daniel's Windows (his excluded folder:
+`tools/pc_port/win_fetch.sh` now fetches `dw2.exe` and `dw2-<r>.exe`); (3) docs: BUILD_PLAN.md (lines about
+dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment.
 
 **Step 9, main (2026-12-03): the PS2 address map is gone on Linux.** After native-map's 9.1-9.5:
 - adec08c9: the renderer names what it draws by its whole address (draw2d.c d2_name, render.c's list lookups had

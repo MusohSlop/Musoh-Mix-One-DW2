@@ -107,3 +107,13 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
 - 2026-12-03: lane native-blur opens (the feedback blur, Daniel's decision of 2026-12-02): it owns `display.c`,
   `render_gpu.c`, `render.c`, `dw2_render.h` and the feedback's game units (InitFeedBack/SetFeedBack/StopFeedBack,
   g_InitPCRTC/g_FeedBackPCRTC, g_SetBlurPCRTC, and scene 06's or the stage title's if needed); not the Vulkan host.
+- 2026-12-03: lanes native-win (merged at a55fc1a7) and native-blur (merged at d36f7c03) have handed back: the
+  Windows host, the renderer files and the feedback's units are main's again. Lanes native-m64-data and
+  native-m64-types run a second time from 09ee4651 with the same ownership as above, except that maindata and
+  Group/group_info are native-m64-data's this run, and the cloth classes' views native-m64-types' (CClothData::Create's
+  loader native-m64-data's).
+- 2026-12-03: lanes native-m64-port and native-libm open from bc6c9a2b. native-m64-port owns `port/` (all of it),
+  `pc_link.py`, `pc_win.py`, `abi_shims.py`, `pc_model.py`, the hosts' build scripts and the A/B tools, for the
+  `-m64` switch and the port's 64-bit work; native-libm owns `port/src/mathfix.c`, a maths file beside it and its
+  test tool, with small separate link-order hunks in pc_link.py / pc_win.py / the build scripts. Neither edits game
+  sources.

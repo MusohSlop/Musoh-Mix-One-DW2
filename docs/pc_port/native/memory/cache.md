@@ -14,16 +14,16 @@ Empty functions on the PC (port/src/platform.c). Step 9.3 deletes the calls unde
 | src/game_c/003_system/SetGraphicMode.c:117 | SetGraphicMode | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/003_system/movie_endingfunc.c:35 | movie_endingfunc | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/003_system/set_main_callback.c:16 | - | all | extern void DisableIntc(int), EnableIntc(int), FlushCache(int); | nothing: a declaration, no call (the PC build calls none: nm -u, native plan 9.3) | done |
-| src/game_c/003_system/set_main_callback.c:45 | set_main_callback | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_c/005_texture/LoadClut0.c:132 | LoadClut0 | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_c/003_system/set_main_callback.c:48 | set_main_callback | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_c/005_texture/LoadClut0.c:140 | LoadClut0 | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/005_texture/LoadClut0ToAdr.c:146 | LoadClut0ToAdr | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/005_texture/LoadPixel.c:103 | LoadPixel | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/005_texture/LoadPixelToAdr.c:76 | LoadPixelToAdr | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_c/005_texture/LoadTim2Clt.c:111 | LoadTim2Clt | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_c/005_texture/LoadTim2Clt.c:115 | LoadTim2Clt | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/005_texture/LoadTim2ImgToAdr.c:62 | LoadTim2ImgToAdr | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/007_gmain/GameMain.c:94 | GameMain | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_c/016_comalgo/save_comalgo.c:32 | - | us,eu,fr,de | extern void save_engi_data(void),FlushCache(int); | nothing: a declaration, no call (the PC build calls none: nm -u, native plan 9.3) | done |
-| src/game_c/016_comalgo/save_comalgo.c:95 | save_comalgo | us,eu,fr,de | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_c/016_comalgo/save_comalgo.c:103 | save_comalgo | us,eu,fr,de | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_c/016_comalgo/save_comalgo.c:40 | - | us,eu,fr,de | extern void save_engi_data(void),FlushCache(int); | nothing: a declaration, no call (the PC build calls none: nm -u, native plan 9.3) | done |
 | src/game_c/044_kanji/KanjiLoadUV.c:100 | - | jp,us | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/044_kanji/KanjiLoadUV.c:86 | - | jp,us | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/044_kanji/PutKanji.cpp:49 | - | all | ...ph[kc.current].last=slot;kc.used[slot]=1;font_cell(slot,column,row);id=find_kanji(code);data=KanjiFont+id*288;FlushCache(0);r_image_load_ | already the PC branch | done |
@@ -51,7 +51,7 @@ Empty functions on the PC (port/src/platform.c). Step 9.3 deletes the calls unde
 | src/game_c/068_stgclear/stgclear1_init.c:47 | stgclear1_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/068_stgclear/stgclear2_init.c:35 | stgclear2_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_c/068_stgclear/stgclear3_init.c:91 | stgclear3_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp:51 | Create__10CBaseSceness | all | _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)sceDmaGetChan(1);*channel\|=0x40;FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/game_cpp/082_BaseScene/Create__10CBaseSceness.cpp:55 | Create__10CBaseSceness | all | _13CSceneManager$m_pTexManager->Create(width,height);unsigned*channel=(unsigned*)sceDmaGetChan(1);*channel\|=0x40;FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp:90 | OnHandleVSync | all | iFlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:723 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp:734 | CScene00::SetupObjects | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
@@ -95,7 +95,7 @@ Empty functions on the PC (port/src/platform.c). Step 9.3 deletes the calls unde
 | src/legacy/slot-E/src/slot_E142.c:12 | - | all | extern void sceGifPkEnd(void*,int,int,int),sceGifPkTerminate(void*),sceVif1PkEnd(void*,int),sceVif1PkTerminate(void*),iFlushCache(int),SetSw | nothing: a declaration, no call (the PC build calls none: nm -u, native plan 9.3) | done |
 | src/legacy/slot-E/src/slot_E142.c:23 | NowLoading | all | iFlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-E/src/slot_E145.c:17 | g_make_moji_vifgt | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
-| src/legacy/slot-E/src/slot_E213.c:20 | stgclear_model_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
+| src/legacy/slot-E/src/slot_E213.c:28 | stgclear_model_init | all | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-E/src/slot_E22.c:16 | GrayGetScene__8CGrayOuts | jp,us | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-E/src/slot_E22.c:29 | GrayGetScene__8CGrayOuts | jp,us | FlushCache(0); | nothing: the PS2 branch of a PC guard | done |
 | src/legacy/slot-E/src/slot_E309.c:7 | - | all | void g_set_vifcode4(DmaHeader*packet,unsigned bytes){FlushCache(0);init_vif(packet,(bytes>>4)-1);} | nothing: the PS2 branch of a PC guard | done |
