@@ -101,6 +101,15 @@ SSO_HEADER = ('#define set_sheet_obj dw2_set_sheet_obj_ps2\n#include "%s"\n#unde
 PC_SDK_PATCH = {
     # AGGRESSIVE AI, battle_algo_unit_archer (0x237da0)
     'battle_archer_direct.c': [('(u->active&&u->type==6)', '(u->active&&MOD_AI_TYPE(u->type)==6)')],
+    # the frame parity word (the PS2's scratchpad 0x70003ffc) is port/src/frame_parity.c's variable on the PC, as
+    # include/frame_parity.h has it for the units in the repository (native plan section 15: no PS2 address in the
+    # PC build's preprocessed source); in order, each text then present once
+    'check_hit_part_frame.c': [
+        (' int frame; if(!hit)return 0; frame=*(volatile int*)0x70003ffc;',
+         ' extern int dw2_frame_parity; int frame; if(!hit)return 0; frame=*(volatile int*)&dw2_frame_parity;'),
+        ('plane[1].v,part->matrix[*(volatile int*)0x70003ffc]', 'plane[1].v,part->matrix[*(volatile int*)&dw2_frame_parity]'),
+        (' frame=*(volatile int*)0x70003ffc;', ' frame=*(volatile int*)&dw2_frame_parity;'),
+        ('plane[3].v,part->matrix[*(volatile int*)0x70003ffc]', 'plane[3].v,part->matrix[*(volatile int*)&dw2_frame_parity]')],
     # native plan 10.3: a declaration that disagrees with the definition (abi_report.json), said as defined, the
     # call's arguments as the EE passed them (it kept integers and floats apart)
     'E434_fragmentradius.c': [('extern void effect_smoke(FragmentVector*,float,int,int,int,int);',
