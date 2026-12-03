@@ -790,7 +790,6 @@ def stage3(built, a, out, defs, unresolved):
     # built without -fpie, so its absolute addresses become text relocations (-z notext). build.sh links with the
     # same flags (link_flags.txt).
     layout = ['-pie', '-Wl,-z,notext'] if a.pie else ['-no-pie', '-Wl,-Ttext-segment=0x00200000']
-    layout.append('-Wl,--wrap=main')            # port/src/runtime.c: the game's stack in PS2 RAM, for now
     (out / 'link_flags.txt').write_text(' '.join(layout) + '\n')
     cmd = [a.cc, '-m32', layout[0], '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
            '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
