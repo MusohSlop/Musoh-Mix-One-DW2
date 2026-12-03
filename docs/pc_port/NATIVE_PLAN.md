@@ -34,6 +34,11 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
+**Decided by Daniel (2026-12-03): the build guest gets Wine and the 64-bit MinGW compiler** (Debian's `wine`,
+`wine32:i386`, `gcc-mingw-w64-x86-64-posix`, `g++-mingw-w64-x86-64-posix`). Step 14.4's native Windows executables
+run headless under Wine on the guest in lockstep and are compared tick for tick with the Linux build (this PC's
+Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Windows executables.
+
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
 **2026-12-03: native-map merged (e300363f); lanes native-m64-data and native-m64-types run** (briefs in

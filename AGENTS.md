@@ -99,3 +99,8 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   definitions and views and the pointer casts in game code (memory/layouts64.md, pointers64.md). `include/*.h`,
   `memory_report.py`, `m64_audit.py`: shared between the two, small separate hunks. Neither edits `port/`,
   `pc_link.py` or the hosts (main's).
+- 2026-12-03: lane native-win opens from main after Step 9 (Linux) is committed: it owns `port/host_windows/` (all of
+  it), the Windows parts of `pc_link.py` (the target switch and the Windows link: small separate hunks; main edits
+  pc_link.py too, for the -m64 switch), `dw2_host.h`'s thread-block part and port/src hunks under
+  `#ifdef DW2_HOST_WINDOWS`; `runtime.c` and `platform.c` shared (small separate hunks). It edits no game source and
+  no renderer file.
