@@ -205,7 +205,8 @@ none shows in Free Mode or the opening (a Linux build with double-based `sinf`/`
 acosf/tanf agree after rounding), but to be bit-identical on any Windows the port should own these functions in
 both programs (fdlibm-style, in mathfix.c); (2) a run on Daniel's Windows (his excluded folder:
 `tools/pc_port/win_fetch.sh` now fetches `dw2.exe` and `dw2-<r>.exe`); (3) docs: BUILD_PLAN.md (lines about
-dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment.
+dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment. (Main, 2026-12-03: BUILD_PLAN.md
+and effects/README.md row 5 done; host_linux.c's header waits for lane native-m64-port, which owns port/.)
 
 **Step 9, main (2026-12-03): the PS2 address map is gone on Linux.** After native-map's 9.1-9.5:
 - adec08c9: the renderer names what it draws by its whole address (draw2d.c d2_name, render.c's list lookups had
