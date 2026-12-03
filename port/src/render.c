@@ -18,7 +18,7 @@ void dw2_log(const char *a, const char *b);
 void d2_late_play(void (*fn)(const void *), const void *arg);   /* (draw2d.c) */
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10 };
 #define MQ ((sizeof(r_material) + 15) / 16)
 #define CHUNK 16384                                 /* vertices in one command */
 
@@ -1129,6 +1129,18 @@ int r_draw_env(const void *record)
     record_ref(3, w + 4, w[0] & 0x7fff);
     r_send_piece(dw2_render_piece());
     return 0;
+}
+
+/* The display's feedback as it stands when the game turns its double buffer (display.c, r_dbuff_swap): a piece of
+   its own among the game's sends, so the drawing reads it in order, just before the drawing set-up that ends the
+   frame it is shown with (render_gpu.c, g_feedback). flags: 1 screen 0 mixed over the picture, 2 by the fixed
+   alpha, 4 the mix written back, the alpha in bits 8-15; the blocks screen 0 reads and the write-back writes. */
+void r_display_feedback(unsigned int flags, unsigned int read_block, unsigned int write_block)
+{
+    u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_FEEDBACK, flags, read_block, write_block };
+    r_record_begin();
+    put(q, 2);
+    r_send_piece(dw2_render_piece());
 }
 
 /* (the library's u_long casts of shorts: sign-extended) */

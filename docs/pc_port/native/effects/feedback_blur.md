@@ -52,7 +52,34 @@ area. No StoreImage, no draw.
 
 ## How the port does it today
 
-**It does not.** `port/src/gs_gpu.h` `gpu_frame` (and `gs.c` `frame_out` for a frame dump) show the buffer of
+**Since lane native-blur (2026-12-03), as the PS2 shows it** (Daniel's decision (b) of 2026-12-02, below). No game
+unit changed: the game's own PC branches already gave the renderer everything (`SetFeedBack`, `StopFeedBack` and
+`g_FeedBackPCRTC` write screen 0 and the write-back with `r_display_word`; the mode word with EN1 and ALP comes with
+each display record `r_dbuff_swap` / `r_dbuff1_swap` puts).
+
+- `display.c` `feedback_send`: at each turn of a double buffer, when they changed since the last turn, the mix
+  (EN1, MMOD, ALP), the block screen 0 reads and whether and where the write-back writes go to the drawing as a
+  piece of their own among the game's sends (`render.c` `r_display_feedback`, command `RC_FEEDBACK`), so they reach
+  the drawing thread just before the drawing set-up that ends the frame they are shown with. Nothing is sent before
+  the first feedback (the queue elsewhere is as it was).
+- `render_gpu.c` `g_feedback`, when a frame is finished: each block written back is a history texture at the
+  internal resolution (`texture_copy`), kept by that block, four at most (the stage intro turns through four, a
+  pair per field; the opening uses one). With EN1 and MMOD 1, the frame is copied into a target of its own
+  (`ID_FB` = 12; the game's frame buffer stays as drawn, as on the PS2) and the history of screen 0's block drawn
+  over it: frame - [frame x F / 128] + [history x F / 128]. With the write-back on, the picture
+  shown (the mix, or the plain frame in the warm-up frames) goes into the history of the write-back's block. With
+  both off the histories are given back. The frame shot (`DW2_TICKSHOTS`) and the window show the mix; no pictures
+  between two ticks are made while the feedback runs (DW2_OPT_FPS 120 shows the tick's own then).
+- Rounding: F = round(ALP x 128 / 255): 116 for 232 (0.906 against 0.910), 95 for 190 (0.742 against 0.745).
+  Each product is truncated, as the GS truncates its own arithmetic (three draws: the frame as it is, then the two
+  products by the texture function's modulate, taken off and added exactly by the blend). A still picture stays
+  exact and a trail fades out to the frame. (The host's fixed blend in one pass rounds to the nearest: tried
+  first, it left trails over black stuck at 5 / 255, round(0.906 x 5) = 5, a grey ghost over the whole frame
+  after the intro's fade-out.)
+- `MOD_INTRO_BLUR_FIX` skips `SetFeedBack(1, 232)` as before: EN1 never comes on, the frames are shown as drawn
+  (the warm-up's write-back still fills the histories, which nothing reads).
+
+Until then (kept for the record): `port/src/gs_gpu.h` `gpu_frame` (and `gs.c` `frame_out` for a frame dump) show the buffer of
 circuit 2 when PMODE.EN2 is set (circuit 1 only when EN2 is clear) and never read PMODE.EN1, ALP or the EXT
 registers; the game's register writes land in the privileged-register page and nothing looks at them. So the
 stage intro and opening scene 06 show on the PC without trails, as with `MOD_INTRO_BLUR_FIX`. (The software GS
@@ -104,3 +131,7 @@ The port has never shown this blur. Options: (a) keep it absent (today's picture
 meaningless), (b) restore it as the PS2 shows it, behind the mod switch (on by default as on the PS2), with the
 merge rounding chosen as above. Until then the native renderer keeps (a), which is what pixel-identical with the
 current port means.
+
+**Daniel chose (b) on 2026-12-02**: added as the PS2 shows it, as its own change, compared by eye (lane native-blur;
+"How the port does it today" above). The game's functions needed no renderer call of their own (step 3 of the
+replacement): they already reported the registers by name.
