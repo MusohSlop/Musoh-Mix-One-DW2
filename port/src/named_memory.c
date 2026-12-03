@@ -28,26 +28,33 @@ void *dw2_packet_buffer(unsigned int ps2)
     return packet_block + (ps2 - 0x100000u);
 }
 
-/* a word of the game's state that points into the packet block, as the PS2 address it stands for (the digest's
-   canonical words, heap.c dw2_canon_word); 0 if it does not point there */
-unsigned int dw2_packet_canon(unsigned int w)
-{
-    if (packet_block && w - (unsigned int)packet_block < 0x100000u)
-        return w - (unsigned int)packet_block + 0x100000u;
-    return 0;
-}
-
 /* The stage clipper's draw-link list: room for 441 nodes, the last one the node that starts at 0x70002260 on the
    PS2. */
 struct StageLink;
 struct StageLink *dw2_stage_link_last;
+static char *links;
+static unsigned int links_size;
 struct StageLink *dw2_stage_link_start(unsigned int node_size)
 {
-    static char *links;
     if (!links) {
-        links = dw2_big_alloc(441 * node_size);
+        links_size = 441 * node_size;
+        links = dw2_big_alloc(links_size);
         dw2_stage_link_last = (struct StageLink *)(links + 440 * node_size);
     }
     return (struct StageLink *)links;
+}
+
+/* a word of the game's state that points into the packet block or the stage clipper's list, as the PS2 address it
+   stands for (the digest's canonical words, heap.c dw2_canon_word); 0 if it points into neither. Both blocks are
+   anonymous memory at whatever address the system gives: hashed raw, a pointer into the list (the units keep their
+   draw links) made the digest differ between two runs of one program (2026-12-03: the soak's windows 244 ticks
+   apart, a stretch of the soak in lane native-blur's runs). */
+unsigned int dw2_packet_canon(unsigned int w)
+{
+    if (packet_block && w - (unsigned int)packet_block < 0x100000u)
+        return w - (unsigned int)packet_block + 0x100000u;
+    if (links && w - (unsigned int)links < links_size)
+        return w - (unsigned int)links + 0x70000000u;
+    return 0;
 }
 
