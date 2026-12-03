@@ -1,9 +1,10 @@
 #!/bin/sh
-# libm_agree.sh PC_LINK_DIR [N]: the maths functions of the Linux and the Windows programs agree, bit for bit
+# libm_agree.sh PC_LINK_DIR [N|list]: the maths functions of the Linux and the Windows programs agree, bit for bit
 # (lane native-libm; port/src/mathfix.c and newlib_libm.c). Run on the build guest in a checkout, after pc_link.py
 # and port/host_windows/build.sh (or pc_win.py) have built PC_LINK_DIR.
 #   1. The list: every name of glibc's libm that the release's game and port objects (objects.txt) use, and every
 #      one the Windows objects leave to the C library (win_undef.txt). The port must define each: "list OK".
+#      With N = list the script stops here (a release built for Linux only).
 #   2. tools/pc_port/libm_agree.c linked with the Linux program's own port objects (PC_LINK_DIR/port/) by gcc -m32,
 #      and with the Windows program's (PC_LINK_DIR/obj_win/port/) by i686-w64-mingw32-gcc, run natively and under
 #      Wine (a Wine prefix of its own) with N inputs per function (default 4,194,304) and the edges, under the game
@@ -35,8 +36,9 @@ fi
 if [ -s "$O/missing.names" ] || [ -s "$O/missing_win.names" ]; then
     echo "list FAILED: from the C library on Linux: $(tr '\n' ' ' < "$O/missing.names"); on Windows: $(tr '\n' ' ' < "$O/missing_win.names")"
 else
-    echo "list OK: the port defines every one (Linux and Windows)"
+    echo "list OK: the port defines every one (Linux$([ -f "$LINK/win_undef.txt" ] && echo " and Windows"))"
 fi
+[ "$N" = list ] && exit 0
 
 # 2. the two programs
 gcc -m32 -O2 -msse2 -mfpmath=sse -no-pie -w "$HERE/libm_agree.c" "$LINK/port/mathfix.o" "$LINK/port/newlib_libm.o" \

@@ -103,3 +103,65 @@ on the branch, and a final message: the functions owned, the agreement test's nu
   names and the C library's through dlsym on Linux), runs it natively and under Wine in a prefix of its own, under
   the game thread's MXCSR (0xffc0: round toward zero, FTZ, DAZ) and the C runtime's (0x1f80), and compares a hash of
   all results per function; the counts against glibc / msvcrt and against the program before are printed beside.
+- Found (the agreement test, US objects at bb5c5871): the Linux and Windows programs' results are identical for all
+  9 functions under both MXCSRs (4,206,564 inputs per one-argument function, 4,429,504 pairs for powf and fmodf,
+  edges included). The change to the Linux program (results that differ from what it computed before), under the
+  game thread's MXCSR, where the earlier result was finite: acosf 17.8 % (none by more than 1 ulp), asinf 12.2 %
+  (8.5 % by 2-3 ulp), atanf 43.4 % (4 by more than 1 ulp: denormals flushed), sinf 18.3 % and cosf 18.4 % (0.3 % and
+  0.2 % by more than 1 ulp: huge arguments, newlib's float reduction), tanf 9.1 % (0.5 % by more than 1 ulp), sqrtf
+  50.0 % (newlib rounds to nearest where the earlier truncated; 2,249 denormal arguments), powf 13.3 % (1.6 % by
+  more than 1 ulp; old newlib's `t = x-1` for x near -1 with a huge y gives the largest float where glibc gives 0, the
+  PS2's library too), fmodf 0.7 % (denormal results flushed to zero by the edge rule's comparisons under DAZ). Under
+  the C runtime's MXCSR (round to nearest): acosf 2.3 % and atanf 2.5 % (none by more than 1 ulp), asinf 11.8 %
+  (8.2 % by 2-3 ulp), sinf 8.1 %, cosf 8.1 % and tanf 3.5 % (0.1-0.3 % by more than 1 ulp), powf 10.7 %, sqrtf and
+  fmodf 0. The rest of each count is the finite
+  edges where the library gave NaN or infinity. Windows before (MinGW's sinf/cosf = (float)sin(double) of msvcrt's
+  x87 code) differed more: sinf 52 % under the game's MXCSR, wrong by up to the whole range for huge arguments.
+- Found: **which function changes the US Free Mode run: tanf alone.** A scratch build whose mathfix.c takes the earlier
+  implementation per function from `DW2_LIBM_OLD=mask` (one program, one layout): all old = the baseline's frames;
+  new sinf+cosf, atanf, powf+fmodf, or acosf alone change nothing in 9,000-12,000 ticks; new tanf alone gives
+  exactly the full change (frames 2000 and 5400, digest ticks 8086-8235). tanf is SetView's (the view's projection)
+  among others: a last-bit change of the projection moves edges by a pixel.
+- Found: **the digest's long stretches against main's baseline are pointer moves, not the game.** The port's added
+  code moves the image's data by 64 bytes, and the digest hashes a pointer into the image's data as its offset in
+  the image (heap.c dw2_canon_word), so every such pointer (group_info's 102 entries x 5 words, one word per
+  unit_group entry) hashes differently from the first tick it is set (US Free Mode: tick 2555). Dumps
+  (DW2_DIGESTDUMP) of the branch point's build and this lane's at ticks 3000 and 11000: 510 and 536 words differ,
+  every one by -0x40 (canonical 0x00267d40 -> 0x00267d00 ...). With the layout the same (the scratch build, earlier
+  maths against this lane's maths), the state differs only at ticks 8086-8235 of Free Mode: unit_group[7]'s matrix
+  and position at 8100 (17 words: 0.983181 -> 0.983574, x 70522.9 -> 70520.9), equal again from 8236.
+- Found (for main): **the opening's frames 2700 and 2800 (the feedback blur, scene 06) are not repeatable run to run.**
+  Two runs of one Linux build: digest equal on all 11,637 common ticks, frame 2700 differs in 169 pixels by 1,
+  frame 2800 in 865 pixels by up to 2. The same frames differ against main's baseline (2,303 and 690 pixels) and
+  between the Windows program under Wine and the Linux one (32 and 11,113 pixels, by 1-2), with the digest equal:
+  the differences there are this, not the maths (and probably what native-win saw before its merge, Log of
+  lanes/native-win.md). The rest of the opening's 55 frames are identical in every pair.
+- Found (test harness): the Windows runs need `LINUXPROG` (or `OUT`) set for win_ab.sh, or the Windows program hashes
+  without DW2_DIGESTMAP (its own canonical words, "without DW2_DIGESTMAP" in its dw2.log) and its digest differs
+  from the Linux one wherever a pointer is hashed. A first queue of runs after merging main lacked it; those Windows
+  runs were repeated.
+- **Results after merging main b01a9873** (US; Linux lockstep on the guest; "base" = this tree with main's
+  mathfix.c and no newlib_libm.c, i.e. main's program; "earlier maths" = the scratch build with every function the
+  earlier one, `DW2_LIBM_OLD=0x1ff`, which has this lane's layout):
+  - base against `~/dw2-baselines/main/bc6c9a2b9`: Free Mode all 11,789 ticks equal and 30/30 frames; opening all
+    12,095 ticks equal, 53/55 frames (2700, 2800: the blur's run-to-run differences); soak all 29,330 ticks equal
+    and 30/30 frames. So main's baselines still hold for b01a9873.
+  - Free Mode, this lane against base: digest differs from tick 2555 to the end (15,393 compared) = pointer moves
+    (dump at 6000: 529 words, every one -0x40), except ticks 8086-8235 where the game differs (against the earlier
+    maths with the same layout: only those 150 ticks differ, all 15,405 others equal); frames 28 of 30 identical:
+    2000 (3 pixels by 1), 5400 (4,268 pixels, largest 117: edges moved by a pixel all over the picture, tanf's
+    projection; identical to the eye).
+  - Opening, this lane against base: digest from tick 5573 = pointer moves (dump at 7000: 533 words, every one
+    -0x40); against the earlier maths with the same layout every one of 15,252 ticks equal: **the maths change
+    nothing in the opening**; frames 53 of 55 (2700, 2800: the blur, as between two runs of one program).
+  - Soak, this lane against base: digest from tick 1657 to the end (30,917 compared) = pointer moves (dump at
+    16100: 538 words, every one -0x40); frames 23 of 30 identical: 1000 (7 pixels by 1), 4800 (2,264 pixels,
+    largest 160), 5000 (2,720, 203), 5200 (3,798, 138), 5400 (6,475, 93), 5800 (294, 87), 6000 (395, 40): the
+    same kind of one-pixel moves of edges (identical to the eye; PNGs below). Against the earlier maths with the
+    same layout: the game differs only at ticks 26386-26389 (4 of 30,942), the frames as against base; the earlier
+    maths against base: 30/30 frames.
+  - Soak, the Windows program under Wine against the Linux one (both this lane's): 30/30 frames identical; digest
+    equal but for windows 15477-15713, 15721-15957, 15965-16206, 16209-16395, 16453-16639, 16941-16974,
+    23325-23341 (31,488 compared). Dumps at 16100: **one word** differs, group_info+0xc60, 0x60010200 in the Linux
+    program, 0x131d4220 in the Windows one: a game number that lies inside the Windows image (preferred base
+    0x60000000) and was hashed as a code pointer. Not the maths (for main below).
