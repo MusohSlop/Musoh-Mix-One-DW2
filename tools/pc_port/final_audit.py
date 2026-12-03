@@ -103,9 +103,15 @@ def source(a):
     for s in rows:
         if s['kind'] != 'number':
             print('  %-7s %s:%d %s  [%s]' % (s['kind'], s['file'], s['line'], s['text'][:110], ','.join(s['regions'])))
+    # `| 0x20000000` that makes no address (NATIVE_PLAN 15: the line's `| 0x20000000` is the uncached mirror of
+    # section 1 item 6): named here, so the verdict never passes over one silently
+    flags = [s for s in rows if s['kind'] == 'number' and s['value'] == '0x20000000']
+    for s in flags:
+        print('  bit 29, not an address: %s:%d %s' % (s['file'], s['line'], s['text'][:100]))
     bad = c['pointer'] + c['mirror']
-    print('VERDICT source: %s (%d pointer uses of a PS2 address, %d mirrors; %d numbers listed in source.json)'
-          % ('PASS' if not bad and not errors else 'FAIL', c['pointer'], c['mirror'], c['number']))
+    print('VERDICT source: %s (%d pointer uses of a PS2 address, %d mirrors; %d `| 0x20000000` naming no address, '
+          'listed above; %d other numbers in source.json)'
+          % ('PASS' if not bad and not errors else 'FAIL', c['pointer'], c['mirror'], len(flags), c['number'] - len(flags)))
     return 0 if not bad and not errors else 1
 
 
@@ -206,14 +212,20 @@ def run(a):
         gf = Path(a.gf) / r / 'disc.bin'                  # DW2_GAMEFILES names the disc (region_run.sh)
         if not gf.is_file():
             gf = Path.home() / 'gamefiles' / r / 'disc.bin'
+        # A 32-bit program's load address has 8 bits of randomisation (256 places), so two runs coincide about one
+        # time in 256: a coincidence takes more runs (up to five), and each of the image, heap and stack must be
+        # seen at two places at least.
+        pats = (('image', re.escape(exe.name) + r'$'), ('heap', r'\[heap\]'), ('stack', r'\[stack\]'))
         runs = [one_run(exe, a.secs, str(gf)) for _ in (1, 2)]
+        while all(x['maps'] for x in runs) and len(runs) < 5 and any(
+                len(set(first_of(x['maps'], p) for x in runs)) < 2 for _, p in pats):
+            runs.append(one_run(exe, a.secs, str(gf)))
         if not all(x['maps'] for x in runs):
             print('%s: FAIL (the program was not running after %d s; discs from %s)' % (r, a.secs, gf))
             ok = False
             continue
-        own = {k: [first_of(x['maps'], p) for x in runs]
-               for k, p in (('image', re.escape(exe.name) + r'$'), ('heap', r'\[heap\]'), ('stack', r'\[stack\]'))}
-        moved = all(v[0] and v[1] and v[0] != v[1] for v in own.values())
+        own = {k: [first_of(x['maps'], p) for x in runs] for k, p in pats}
+        moved = all(all(v) and len(set(v)) >= 2 for v in own.values())
         starts = [set(l.split()[0].split('-')[0] for l in x['maps'] if not re.search(r'\[(vdso|vvar|vsyscall)\]', l))
                   for x in runs]
         same = sorted(starts[0] & starts[1])
@@ -221,9 +233,10 @@ def run(a):
         extra = [s for s in caught if s not in CRASH_SIGNALS | LIBC_SIGNALS]
         good = moved and not extra
         ok &= good
-        print('%s: %s  image/heap/stack %s; %d of %d mappings at the same address in both runs (i386 mmap randomisation '
-              'is 8 bits: 1 MB-aligned allocator blocks and a few libraries coincide by chance)%s; signals caught %s%s'
-              % (r, 'ok  ' if good else 'FAIL', ' '.join('%s %s/%s' % (k, v[0], v[1]) for k, v in own.items()),
+        print('%s: %s  %d runs: image/heap/stack %s; %d of %d mappings at the same address in the first two runs (i386 '
+              'mmap randomisation is 8 bits: 1 MB-aligned allocator blocks and a few libraries coincide by chance)%s; '
+              'signals caught %s%s'
+              % (r, 'ok  ' if good else 'FAIL', len(runs), ' '.join('%s %s' % (k, '/'.join(v)) for k, v in own.items()),
                  len(same), len(starts[0]), (' (' + ' '.join(same[:6]) + ')') if same else '', caught,
                  (' (neither the crash logger\'s nor the C library\'s: %s)' % extra) if extra else ''))
     print('VERDICT run: %s' % ('PASS' if ok else 'FAIL'))
