@@ -4,12 +4,13 @@
 
    On Linux the game image is an ordinary program, so the host is part of it and no loader: a constructor here runs
    before the game's main, finds the disc, opens the window and the renderer, and hands the game its services
-   (dw2_host, port/include/dw2_host.h), as dw2host.dll does on Windows. What the two hosts share is the renderer
-   (vk.c, through linux_shim.h) and the file dw2.ini, with the same keys.
+   (dw2_host, port/include/dw2_host.h), as port/host_windows/host_main.c does in each Windows executable. What the
+   two hosts share is the renderer (vk.c, through linux_shim.h) and the file dw2.ini, with the same keys.
 
    The window, the controllers and the sound device are SDL2's (libSDL2-2.0.so.0, loaded when the program starts:
-   the program is 32-bit, and so must the library be). SDL knows an Xbox pad, a PlayStation pad and a Steam Deck's
-   own controls as the same "game controller", A at the bottom: A is cross, B circle, X square, Y triangle.
+   the 32-bit program loads the 32-bit library, the 64-bit program the 64-bit one). SDL knows an Xbox pad, a
+   PlayStation pad and a Steam Deck's own controls as the same "game controller", A at the bottom: A is cross, B
+   circle, X square, Y triangle.
 
    A Steam Deck: its screen is 1280x800, 16:10. With no aspect= in dw2.ini the picture takes the shape of the
    screen it starts on (4:3, 16:10, 16:9 or 21:9, the nearest), and on a screen no taller than 800 lines the game
