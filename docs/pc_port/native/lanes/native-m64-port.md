@@ -73,8 +73,15 @@ needs, the tests with numbers, every "Decided (agent)".
   `pointer`, 95 `widen`); the calls into port/src: 2 (koeiPlayMovie's callbacks from slot_E133/E83). The 64-bit
   Windows program links (`PC_WIN_FLAGS=--keep-going sh port/host_windows/build.sh`: PE32+, image base 0x140000000,
   high-entropy ASLR, the same DLLs as the 32-bit one); it cannot run on the guest (no wine64). 32-bit Linux and
-  Windows Free Mode equal to main's baseline (numbers in the commit). Next: the final tests (soak, opening,
-  standing5 free on five releases), then the hand-back.
+  Windows Free Mode equal to main's baseline (numbers in the commit).
+- 2026-12-03, **handed back** (main had not moved: nothing to merge). Final tests in NATIVE_PLAN's Progress entry
+  and the hand-back commit. **Left:** the game side's list below (the 64-bit lanes: 54 `pointer` calls, 95 `widen`
+  C-library sizes, msPlayMovie's callbacks, SPrimData and the model header views; 146_EulerClothObj's two units
+  come with native-m64-types' run 2); then
+  run the 64-bit program again (`--m64` without `--keep-going` once stage 2b is empty) with the wide digest against
+  a 32-bit run, the soak and the opening, and the 64-bit Windows program under wine64 (main: the guest's packages,
+  Daniel's word). **For main:** regenerate pointers64.md after merging the three 64-bit lanes (the port rows are done
+  here, port.md "The 64-bit rows").
 
 ## How to build and run the 64-bit program (guest)
 
@@ -89,8 +96,8 @@ needs, the tests with numbers, every "Decided (agent)".
 
 The guest has no 64-bit SDL2 or Vulkan driver: the 64-bit program runs without its host (DW2_NOHOST: no window, no
 sound, no frames; the digest is written). A crash: `ulimit -c unlimited`, then a core file and
-`python3 corerip.py core ./dw2-us` (the lane's scratch tool: registers and the frame chain by addr2line; the guest
-has no gdb).
+`python3 tools/pc_port/core_where.py core.PID ./dw2-us` (registers and the frame chain by addr2line; the guest has
+no gdb).
 
 ## Log
 
@@ -157,6 +164,15 @@ has no gdb).
   `mesa-vulkan-drivers:amd64` on the guest, the 64-bit Windows program `wine64`.
 - Decided (agent): the 64-bit program installs its crash report from constructor 102 (a fault in a start-up
   function is reported); the 32-bit program's order of start-up and of its float mode is unchanged.
+- Decided (agent): pointers64.md is not regenerated on this branch (memory_report.py rewrites five shared reports
+  that lanes native-m64-data and native-m64-types regenerate on their own merges; port.md's "The 64-bit rows" says
+  which port rows are done). Main regenerates it after merging the three lanes.
+- Decided (agent): the other releases' Free Mode is checked against main's standing5 records of bc6c9a2b9 where they
+  exist when the run reaches them (main was still recording fr and de); DE, which had none yet, against a build of
+  the branch point (bc6c9a2b9, main's guest copy `~/wt/mainbase` copied) run the same way.
+- Final tests (2026-12-03): see NATIVE_PLAN's Progress entry (US Free Mode, soak, opening; standing5 us/jp/eu/fr
+  PASS; DE against the branch point: digest equal on 9,118 ticks, 30 of 30 frames). The opening's frames 2700 and
+  2800 (scene 06's blur) differ between two runs of one build, the branch point's included (for main).
 
 ## For the 64-bit lanes (game units the 64-bit program needs; from `pc_link.py --m64`, US, main bc6c9a2b)
 
