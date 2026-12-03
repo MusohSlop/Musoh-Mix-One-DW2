@@ -52,13 +52,12 @@ enum {
 #define STAGE_DRAW_VIF_MSCAL 0x14000408
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC: the register writes handed to the natives, which make the VIF's words for them only when the stage is not
-   drawn natively (port/src/native_stage.c, dw2_native_gs) */
+/* PC: the register writes handed to the natives (port/src/native_stage.c, dw2_native_gs), which read the n (value,
+   address) pairs from quadword 3: no VIF code, and no GIF tag in quadword 2 */
 extern int dw2_native_gs(void *, int);
 static inline void BeginAlpha(void *packet)
 {
     StagePkQuad *p = d2_reserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_ALPHA_REGS));
-    p[2].l[0] = STAGE_DRAW_GIF_TAG(STAGE_ALPHA_REGS); p[2].l[1] = STAGE_GIF_AD;
     p[3].l[0] = 0x8000000044ULL; p[3].l[1] = STAGE_GS_ALPHA_2;
     p[4].l[0] = 0x5000f; p[4].l[1] = STAGE_GS_TEST_2;
     p[5].l[0] = 0; p[5].l[1] = STAGE_GS_DTHE;
@@ -68,7 +67,6 @@ static inline void BeginAlpha(void *packet)
 static inline StagePkQuad *BeginTest(void *packet)
 {
     StagePkQuad *p = d2_reserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_TEST_REGS));
-    p[2].l[0] = STAGE_DRAW_GIF_TAG(STAGE_TEST_REGS); p[2].l[1] = STAGE_GIF_AD;
     p[3].l[0] = 0; p[3].l[1] = STAGE_GS_ALPHA_2;
     p[4].l[0] = 0; p[4].l[1] = STAGE_GS_FOGCOL;
     dw2_native_gs(p, STAGE_TEST_REGS);

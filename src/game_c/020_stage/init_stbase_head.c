@@ -22,10 +22,16 @@ extern Quad *sceVif1PkReserve(void *packet, int qwc);
 Quad *init_stbase_head(void *packet, int addr)
 {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* (no caller on the PC: the cells are written as the program reads them, draw_one_cell's draw_one_cell_image;
+       the room and the counts as below, without the VIF's UNPACK and the GIF tags) */
     Quad *p = d2_reserve(packet, 24);
+    (void)addr;
+    __builtin_memset(p, 0, 6 * sizeof(Quad));
+    Pinf.last = p;
+    Pinf.b += 5;
+    return p;
 #else
     Quad *p = sceVif1PkReserve(packet, 24);
-#endif
     unsigned int unpack;
 
     p[0].q = (u128){0};
@@ -45,4 +51,5 @@ Quad *init_stbase_head(void *packet, int addr)
     Pinf.last = p;
     Pinf.b += 5;
     return p;
+#endif
 }

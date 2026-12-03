@@ -75,7 +75,11 @@ void draw_model_vu1(void *arg0) {
             ((MdlPacketWord *)temp_s4)[13].w[1] = (s32)(packetAddress + blockOffset);
         }
         ((MdlPacketWord *)temp_s4)[13].w[3] = 0x80;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* (PC: the bones' UNPACK in quadword 4 not written: port/src/native_model.c reads the unit's quadwords by place) */
+#else
         ((MdlPacketWord *)temp_s4)[4].w[3] = (s32) ((((M2C_FIELD(arg0, s16 *, 0x22) * 4) + 9) << 0x10) | 0x6C000004);
+#endif
         ((MdlPacketWord *)temp_s4)[13].w[2] = (s32) M2C_FIELD(arg0, s16 *, 0x22);
     } else if ((short)temp_v1 >= MDL_FRAME_MAX) {
         M2C_FIELD(arg0, u16 *, 0x2C) = MDL_FRAME_MAX_U;

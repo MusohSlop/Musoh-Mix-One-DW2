@@ -45,7 +45,9 @@ void close_stage_base_data(void *packet)
             return;
         }
     }
-#endif
+    (void)size;
+    Blk_num = 0;    /* (without the stage natives nothing reads a cells batch: no VU1 since Step 6) */
+#else
     p->q = (u128){0};
     p->w[0] = size | 0x10000000;
     p->w[3] = 0x01000404;
@@ -58,4 +60,5 @@ void close_stage_base_data(void *packet)
     end->q = (u128){0};
     end->w[0] = 0x17000000;
     Blk_num = 0;
+#endif
 }

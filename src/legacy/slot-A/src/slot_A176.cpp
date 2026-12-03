@@ -8,4 +8,10 @@ extern "C" void Init__13SSpritePacket(Sprite*);
 namespace FU{class CFile{char bytes[32];int count;public:virtual ~CFile();CFile(){memset(bytes,0,32);count=0;}};}
 extern Sprite g_sprite;extern FU::CFile g_fileLoading,g_fileMain;
 inline void*operator new(unsigned,void*p){return p;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* (PC: no GIF tag: the loading sprite is recorded by field, OnHandleVSync__Fi.cpp LoadingSprite, its primitive named
+   there) */
+extern "C" void _GLOBAL_$I$g_sprite(){int uv[4]={0,0,512,64};g_sprite.SetUV(uv);Init__13SSpritePacket(&g_sprite);Rect screen;screen=MakeScreen(64,88,uv[2]+64,uv[3]/2+88);g_sprite.SetPos(screen);new(&g_fileLoading)FU::CFile;new(&g_fileMain)FU::CFile;}
+#else
 extern "C" void _GLOBAL_$I$g_sprite(){int uv[4]={0,0,512,64};g_sprite.tag=0x30ae400000008004ULL;g_sprite.regs=0x413;g_sprite.SetUV(uv);Init__13SSpritePacket(&g_sprite);Rect screen;screen=MakeScreen(64,88,uv[2]+64,uv[3]/2+88);g_sprite.SetPos(screen);new(&g_fileLoading)FU::CFile;new(&g_fileMain)FU::CFile;}
+#endif

@@ -19,8 +19,12 @@ struct SLoadPacket {
     u64 trxdir, addr_trxdir;
     SLoadPacket()
     {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* (PC: no GIF tag: the set-up is read from its BITBLTBUF on, WriteFrameBuffer.cpp dw2_xfer_late) */
+#else
         tag = 0x1000000000008004ULL;
         regs = 14;
+#endif
         bitbltbuf.d = 0;
         addr_bitbltbuf = 0x50;
         trxpos = 0;
@@ -108,8 +112,12 @@ static inline SLoadPacket *TransferAt(SLoadPacket *packets, unsigned index)
 
 static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* (PC: no GIF tag: the register block is read from its TEXFLUSH on, legacy slot_F57 RegEnvLate) */
+#else
     env->tag = 0x1000000000008005ULL;
     env->regs = 14;
+#endif
     env->texflush = 1;
     env->addr_texflush = 0x3f;
     env->texture = *GetTexInfo__8CTexture(s);

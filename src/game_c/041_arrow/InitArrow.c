@@ -30,10 +30,15 @@ void InitArrow(void)
         arrow->pad3e = 0;
         arrow->frame = 0;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* (PC: the model's and the lists' VIF quadwords not written: port/src/native_stage.c draw_arrow lays out the model
+       from its quadword 1 and the list from its quadword 1, and the lists' MSCAL is the job's) */
+#else
     gArrowModel.vif[0] = 0x11000000;
     gArrowModel.vif[1] = 0;
     gArrowModel.vif[2] = 0;
     gArrowModel.vif[3] = 0x6c8401a8;
+#endif
     gArrowModel.tag[0] = 0x1000000000000001ULL;
     gArrowModel.tag[1] = 0xe;
     gArrowModel.tag[2] = gWeaponTex0;
@@ -47,6 +52,12 @@ void InitArrow(void)
     gArrowModel.tag2[4] = 0x313dc0000000800cULL;
     gArrowModel.tag2[5] = 0x412;
     for (i = 0; i < 2; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        gArrowLW[i].head[4] = ARROW_MAX;
+        gArrowLW[i].head[5] = 0;
+        gArrowLW[i].head[6] = 0;
+        gArrowLW[i].head[7] = 0;
+#else
         gArrowLW[i].head[0] = 0x11000000;
         gArrowLW[i].head[1] = 0;
         gArrowLW[i].head[2] = 0;
@@ -59,6 +70,7 @@ void InitArrow(void)
         gArrowLW[i].tail[1] = 0;
         gArrowLW[i].tail[2] = 0;
         gArrowLW[i].tail[3] = 0;
+#endif
     }
     gArrowNowNum = 0;
 }

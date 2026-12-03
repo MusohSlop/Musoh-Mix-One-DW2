@@ -16,8 +16,8 @@ extern GifPacket<8> _2PU$g_setupShadow;
 /* (PC: the packets' VIF codes and GIF tags are not written: the list records their drawing-state words, which are read
    by field, legacy slot_F07 and slot_C198) */
 extern "C" void _GLOBAL_$I$_2PU$g_enableAlphaEnv(void) {
-    const u64 tag3 = (0x10000000ULL << 32) | 0x8003;
 #if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
+    const u64 tag3 = (0x10000000ULL << 32) | 0x8003;
     _2PU$g_enableAlphaEnv.fields.vif[0] = 0;
     _2PU$g_enableAlphaEnv.fields.vif[1] = 0;
     _2PU$g_enableAlphaEnv.fields.vif[2] = 0x13000000;
