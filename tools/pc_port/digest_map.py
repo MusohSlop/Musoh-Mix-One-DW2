@@ -27,6 +27,10 @@ sys.path.insert(0, str(ROOT / 'tools/pc_port'))
 import m64_views  # noqa: E402
 
 HASHED = (('maindata', 0x3e00), ('group_info', 0x9f60), ('gPlayerData', 0x30))
+# the type that lays out an object whose 64-bit definition is larger (a data unit sizes it for its largest view,
+# lane native-m64-data): a unit that declares it, and the type's name there
+TYPES = {'maindata': ('027_grpalgo_battle_algo.c', 'MainData'),
+         'gPlayerData': ('007_gmain_GameMain.c', 'PlayerData')}
 GROUPS, GROUP32 = 145, 5344
 
 
@@ -120,6 +124,7 @@ def main():
     ap.add_argument('--exe64', required=True)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    Path(a.out).unlink(missing_ok=True)          # (no map of another build is left behind when this one fails)
     s32, s64 = nm(a.exe32), nm(a.exe64)
     at32 = {n: v for n, v, z, t in s32}
     at64 = {n: v for n, v, z, t in s64}
@@ -128,10 +133,21 @@ def main():
     size32 = {n: z for n, v, z, t in s32}
     size64 = {n: z for n, v, z, t in s64}
     for k, (name, length) in enumerate(HASHED):
-        if size32.get(name) != size64.get(name):
-            raise SystemExit('digest_map: %s has %s bytes in 32-bit and %s in 64-bit: its layout needs a type'
+        if size32.get(name) == size64.get(name):
+            lines += ['obj %d %x 0 0 0' % (k, length), 'seg c 0 0 %x' % length]
+            continue
+        if name not in TYPES:
+            raise SystemExit('digest_map: %s has %s bytes in 32-bit and %s in 64-bit: its layout needs a type (TYPES)'
                              % (name, size32.get(name), size64.get(name)))
-        lines += ['obj %d %x 0 0 0' % (k, length), 'seg c 0 0 %x' % length]
+        part, tname = TYPES[name]
+        t32, m32 = type_leaves(find_object(a.link32, part), tname)
+        t64, m64 = type_leaves(find_object(a.link64, part), tname)
+        segs_k = [s for s in segments(m32, m64) if s[1] < length]
+        segs_k = [s[:3] + [min(s[3], length - s[1])] for s in segs_k]
+        lines.append('obj %d %x 0 0 0' % (k, length))
+        lines += ['seg %s %x %x %x' % tuple(s) for s in segs_k]
+        print('digest_map: %s laid out by %s (%#x -> %#x bytes, %d parts, %d pointers in the hashed %#x)'
+              % (name, tname, t32, t64, len(segs_k), sum(1 for s in segs_k if s[0] == 'p'), length))
     # the unit groups
     g32, l32 = type_leaves(find_object(a.link32, 'unit_algo_one.c'), 'UnitGroup')
     g64, l64 = type_leaves(find_object(a.link64, 'unit_algo_one.c'), 'UnitGroup')
