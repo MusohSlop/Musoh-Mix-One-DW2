@@ -35,7 +35,7 @@ ld -m elf_i386 -r -T "$HERE/host.ld" "$OUT/obj/host_linux.o" "$OUT/obj/vk.o" -o 
 # to it is kept local (hide.map: every function here that libc, libm or libstdc++ also has, and the two operator
 # deletes host_linux.c defines).
 # the image's layout as pc_link.py linked it: fixed (data at 0x00200000) or relocatable (--pie)
-LAYOUT=$(cat "$LINK/link_flags.txt" 2>/dev/null || echo "-no-pie -Wl,-Ttext-segment=0x00200000 -Wl,--wrap=main")
+LAYOUT=$(cat "$LINK/link_flags.txt" 2>/dev/null || echo "-no-pie -Wl,-Ttext-segment=0x00200000")
 LINK_ARGS="@$LINK/objects.txt $OUT/obj/host.o $LINK/aliases.ld -Wl,--as-needed /usr/lib32/libstdc++.so.6 -Wl,--no-as-needed -lm -ldl -lpthread
            -Wl,--no-warn-rwx-segments -Wl,-T,$LINK/pc.ld"
 $CC -m32 $LAYOUT -o "$OUT/obj/probe" $LINK_ARGS

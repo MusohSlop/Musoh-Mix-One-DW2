@@ -35,15 +35,12 @@ static d2_state *d2_now(void)
 
 /* ---------------------------------------------------------------- the recording */
 
-/* the address a builder's buffer is named by (as the 2D reader named a reference's data) */
+/* the name of a builder's buffer: its address. (The 2D reader masked it to the PS2's RAM window and read bit 31 as
+   the scratchpad; there is no window, mirror or scratchpad any more, and a buffer on the host's stack or in an
+   arena above 0x80000000 has an address like any other.) */
 static u32 d2_name(const void *p)
 {
-    u32 a = (u32)p;
-    if (a & 0x80000000u)                            /* the scratchpad */
-        return 0x70000000u + (a & 0x3fffu);
-    if ((a & 0xf0000000u) == 0x70000000u)
-        return a;
-    return a & 0x01ffffffu;
+    return (u32)p;
 }
 
 static void d2_flush(d2_state *d)
