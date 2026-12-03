@@ -3,6 +3,9 @@
  * (BUILD_PLAN.md phase 1 step 3) and prove each change with tools/data_check.py --region R. */
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 
 extern u_int defIQM[16];
@@ -20,15 +23,51 @@ extern u_int _refBot0[26];
 extern u_int _refBot1[26];
 extern u_int _refBot2[26];
 extern u_int _mbcont[162];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_forwFrame[1];
+#else
 extern u_int _forwFrame[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_backFrame[1];
+#else
 extern u_int _backFrame[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_zFrame[1];
+#else
 extern u_int _zFrame[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_forwTop[1];
+#else
 extern u_int _forwTop[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_backTop[1];
+#else
 extern u_int _backTop[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_zTop[1];
+#else
 extern u_int _zTop[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_forwBot[1];
+#else
 extern u_int _forwBot[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_backBot[1];
+#else
 extern u_int _backBot[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *_zBot[1];
+#else
 extern u_int _zBot[1];
+#endif
 extern u_int _isTop32dirty[1];
 extern u_int _tmp_flag[1];
 extern u_int _ipucmd[1];
@@ -194,42 +233,105 @@ u_int _refBot2[26] = {
 u_int _mbcont[162] = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_forwFrame[1] = {
+    _refFrame0
+};
+#else
 /* .sdata 4 B */
 u_int _forwFrame[1] = {
     (u_int)_refFrame0
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_backFrame[1] = {
+    _refFrame1
+};
+#else
 /* .sdata 4 B */
 u_int _backFrame[1] = {
     (u_int)_refFrame1
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_zFrame[1] = {
+    _refFrame2
+};
+#else
 /* .sdata 4 B */
 u_int _zFrame[1] = {
     (u_int)_refFrame2
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_forwTop[1] = {
+    _refTop0
+};
+#else
 /* .sdata 4 B */
 u_int _forwTop[1] = {
     (u_int)_refTop0
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_backTop[1] = {
+    _refTop1
+};
+#else
 /* .sdata 4 B */
 u_int _backTop[1] = {
     (u_int)_refTop1
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_zTop[1] = {
+    _refTop2
+};
+#else
 /* .sdata 4 B */
 u_int _zTop[1] = {
     (u_int)_refTop2
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_forwBot[1] = {
+    _refBot0
+};
+#else
 /* .sdata 4 B */
 u_int _forwBot[1] = {
     (u_int)_refBot0
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_backBot[1] = {
+    _refBot1
+};
+#else
 /* .sdata 4 B */
 u_int _backBot[1] = {
     (u_int)_refBot1
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+void *_zBot[1] = {
+    _refBot2
+};
+#else
 /* .sdata 4 B */
 u_int _zBot[1] = {
     (u_int)_refBot2
 };
+#endif
 /* .sdata 4 B */
 u_int _isTop32dirty[1] = {
     0x00000001

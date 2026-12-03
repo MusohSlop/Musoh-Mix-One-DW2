@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 #if DW2_REGION == DW2_REGION_FR
 /* Unresolved pointer words (kept as numbers; need a binding or a definition elsewhere):
@@ -33,27 +36,252 @@ extern u_char sym__10CBaseScene_m_stageArray[] __asm__("_10CBaseScene$m_stageArr
 
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *stage_file_name[8];
+#else
 extern u_int stage_file_name[8];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *chara_name[256];
+#else
 extern u_int chara_name[256];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *point_name[25];
+#else
 extern u_int point_name[25];
+#endif
 extern u_int char_homeland[7];
 extern u_int stage_homeland[12];
 extern u_int pc_first_status[56];
 static u_char general_rank[47];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *general_name[47];
+#else
 extern u_int general_name[47];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *mem_lev_skill_name[4];
+#else
 extern u_int mem_lev_skill_name[4];
+#endif
 extern u_int mem_lev_to[3];
 static u_int demo_use_pc_stage[20];
 static u_int demo_use_pc_table[20];
 extern u_int maindata[4008];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *general_char[1];
+#else
 extern u_int general_char[1];
+#endif
 static u_int demo_use_stage_table[2];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 32 B */
+char *stage_file_name[8] = {
+    "koukin", "koroukan", "kanto", "chouhan",
+    "sekiheki", "gappi", "iryou", "gojougen"
+};
+#else
 /* .data 32 B */
 u_int stage_file_name[8] = {
     (u_int)"koukin", (u_int)"koroukan", (u_int)"kanto", (u_int)"chouhan",
     (u_int)"sekiheki", (u_int)"gappi", (u_int)"iryou", (u_int)"gojougen"
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 1024 B */
+char *chara_name[256] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Zhao Yun", "Guan Yu", "Zhang Fei", "Xiahou Dun",
+    "Dian Wei", "Xu Zhu", "Zhou Yu", "Lu Xun",
+    "Taishi Ci", "Diao Chan", "Zhuge Liang", "Cao Cao",
+    "Lu Bu", "Sun Shang Xiang", "Liu Bei", "Sun Jian",
+    "Sun Quan", "Dong Zhuo", "Yuan Shao", "Ma Chao",
+    "Huang Zhong", "Xiahou Yuan", "Zhang Liao", "Sima Yi",
+    "Lu Meng", "Gan Ning", "Jiang Wei", "Zhang Jiao",
+    "Cao Ren", "Cheng Pu", "Huang Gai", "Han Dang",
+    "Zhang Bao", "Zhang Liang", "Zhang Man Cheng", "Bo Zhang",
+    "Cao Hong", "Yan Liang", "Wen Chou", "Zhang He",
+    "Gongsun Zan", "Hua Xiong", "Xu Rong", "Gao Shun",
+    "Li Ru", "Li Jue", "Jia Xu", "Guo Si",
+    "Hu Zhen", "Xu Huang", "Yu Jin", "Chun Yuqiong",
+    "Yue Jin", "Li Dian", "Xiahou En", "Cheng Yu",
+    "Xun You", "Zhou Tai", "Ling Tong", "Xu Sheng",
+    "Ding Feng", "Pang De", "Huang Quan", "Guan Xing",
+    "Zhang Bao", "Shamoke", "Deng Ai", "Zhong Hui",
+    "Wei Yan", "Ma Dai", "Guan Suo", "Yuan Tan",
+    "Yuan Xi", "Yuan Shang", "Ju Shou", "Gao Lan",
+    "Zhao Cen", "Niou Fu", "Fan Chou", "Wang Fang",
+    "Li Meng", "He Jin", "Zhu Jun", "Lu Zhi",
+    "Huangfu Song", "Zhang Chao", "Liu Yan", "Zou Jing",
+    "Cheng Yuanzhi", "Deng Mao", "Guan Hai", "Pei Yuan Shao",
+    "He Yi", "Yan Zheng", "Gao Sheng", "Liu Yan",
+    "Song Xian", "Wei Xu", "Shi Huan", "Lu Wei Kuang",
+    "Xun Chen", "Han Meng", "Han Xun", "Zhou Cang",
+    "Guan Ping", "Sun Qian", "Mi Zhu", "Mi Fang",
+    "Liu Feng", "Chen Dao", "Liao Hua", "Liu Qi",
+    "Cao Pi", "Cao Zhang", "Zhu Huan", "Zhu Ran",
+    "Jiang Qin", "Dong Xi", "Pan Zhang", "Yan Yan",
+    "Wu Lan", "Lei Tong", "Zhang Ji", "",
+    "", "Capit. catapulte", "Capit. Garde Porte", "Garde du corps",
+#elif DW2_REGION == DW2_REGION_DE
+    "Zhao Yun", "Guan Yu", "Zhang Fei", "Xiahou Dun",
+    "Dian Wei", "Xu Zhu", "Zhou Yu", "Lu Xun",
+    "Taishi Ci", "Diao Chan", "Zhuge Liang", "Cao Cao",
+    "Lu Bu", "Sun Shang Xiang", "Liu Bei", "Sun Jian",
+    "Sun Quan", "Dong Zhuo", "Yuan Shao", "Ma Chao",
+    "Huang Zhong", "Xiahou Yuan", "Zhang Liao", "Sima Yi",
+    "Lu Meng", "Gan Ning", "Jiang Wei", "Zhang Jiao",
+    "Cao Ren", "Cheng Pu", "Huang Gai", "Han Dang",
+    "Zhang Bao", "Zhang Liang", "Zhang Man Cheng", "Bo Zhang",
+    "Cao Hong", "Yan Liang", "Wen Chou", "Zhang He",
+    "Gongsun Zan", "Hua Xiong", "Xu Rong", "Gao Shun",
+    "Li Ru", "Li Jue", "Jia Xu", "Guo Si",
+    "Hu Zhen", "Xu Huang", "Yu Jin", "Chun Yuqiong",
+    "Yue Jin", "Li Dian", "Xiahou En", "Cheng Yu",
+    "Xun You", "Zhou Tai", "Ling Tong", "Xu Sheng",
+    "Ding Feng", "Pang De", "Huang Quan", "Guan Xing",
+    "Zhang Bao", "Shamoke", "Deng Ai", "Zhong Hui",
+    "Wei Yan", "Ma Dai", "Guan Suo", "Yuan Tan",
+    "Yuan Xi", "Yuan Shang", "Ju Shou", "Gao Lan",
+    "Zhao Cen", "Niou Fu", "Fan Chou", "Wang Fang",
+    "Li Meng", "He Jin", "Zhu Jun", "Lu Zhi",
+    "Huangfu Song", "Zhang Chao", "Liu Yan", "Zou Jing",
+    "Cheng Yuanzhi", "Deng Mao", "Guan Hai", "Pei Yuan Shao",
+    "He Yi", "Yan Zheng", "Gao Sheng", "Liu Yan",
+    "Song Xian", "Wei Xu", "Shi Huan", "Lu Wei Kuang",
+    "Xun Chen", "Han Meng", "Han Xun", "Zhou Cang",
+    "Guan Ping", "Sun Qian", "Mi Zhu", "Mi Fang",
+    "Liu Feng", "Chen Dao", "Liao Hua", "Liu Qi",
+    "Cao Pi", "Cao Zhang", "Zhu Huan", "Zhu Ran",
+    "Jiang Qin", "Dong Xi", "Pan Zhang", "Yan Yan",
+    "Wu Lan", "Lei Tong", "Zhang Ji", "",
+    "", "Katapultf|hrer", "Torhauptmann", "Leibw{chter",
+#elif DW2_REGION >= DW2_REGION_US
+    "Zhao Yun", "Guan Yu", "Zhang Fei", "Xiahou Dun",
+    "Dian Wei", "Xu Zhu", "Zhou Yu", "Lu Xun",
+    "Taishi Ci", "Diao Chan", "Zhuge Liang", "Cao Cao",
+    "Lu Bu", "Sun Shang Xiang", "Liu Bei", "Sun Jian",
+    "Sun Quan", "Dong Zhuo", "Yuan Shao", "Ma Chao",
+    "Huang Zhong", "Xiahou Yuan", "Zhang Liao", "Sima Yi",
+    "Lu Meng", "Gan Ning", "Jiang Wei", "Zhang Jiao",
+    "Cao Ren", "Cheng Pu", "Huang Gai", "Han Dang",
+    "Zhang Bao", "Zhang Liang", "Zhang Man Cheng", "Bo Zhang",
+    "Cao Hong", "Yan Liang", "Wen Chou", "Zhang He",
+    "Gongsun Zan", "Hua Xiong", "Xu Rong", "Gao Shun",
+    "Li Ru", "Li Jue", "Jia Xu", "Guo Si",
+    "Hu Zhen", "Xu Huang", "Yu Jin", "Chun Yuqiong",
+    "Yue Jin", "Li Dian", "Xiahou En", "Cheng Yu",
+    "Xun You", "Zhou Tai", "Ling Tong", "Xu Sheng",
+    "Ding Feng", "Pang De", "Huang Quan", "Guan Xing",
+    "Zhang Bao", "Shamoke", "Deng Ai", "Zhong Hui",
+    "Wei Yan", "Ma Dai", "Guan Suo", "Yuan Tan",
+    "Yuan Xi", "Yuan Shang", "Ju Shou", "Gao Lan",
+    "Zhao Cen", "Niou Fu", "Fan Chou", "Wang Fang",
+    "Li Meng", "He Jin", "Zhu Jun", "Lu Zhi",
+    "Huangfu Song", "Zhang Chao", "Liu Yan", "Zou Jing",
+    "Cheng Yuanzhi", "Deng Mao", "Guan Hai", "Pei Yuan Shao",
+    "He Yi", "Yan Zheng", "Gao Sheng", "Liu Yan",
+    "Song Xian", "Wei Xu", "Shi Huan", "Lu Wei Kuang",
+    "Xun Chen", "Han Meng", "Han Xun", "Zhou Cang",
+    "Guan Ping", "Sun Qian", "Mi Zhu", "Mi Fang",
+    "Liu Feng", "Chen Dao", "Liao Hua", "Liu Qi",
+    "Cao Pi", "Cao Zhang", "Zhu Huan", "Zhu Ran",
+    "Jiang Qin", "Dong Xi", "Pan Zhang", "Yan Yan",
+    "Wu Lan", "Lei Tong", "Zhang Ji", "",
+    "", "Catapult Chief", "Gate Captain", "Bodyguard",
+#else
+    "\346\342\211_", "\212\326\211H", "\222\243\224\362", "\211\304\214\362\223\325",
+    "\223T\350\350", "\213\226\222\226", "\216\374\340\357", "\227\244\221\273",
+    "\221\276\216j\216\234", "\346\270\220\344", "\217\224\212\213\227\272", "\221\202\221\200",
+    "\230C\225z", "\221\267\217\256\215\201", "\227\253\224\365", "\221\267\214\230",
+    "\221\267\214\240", "\223\237\221\354", "\345\315\217\320", "\224n\222\264",
+    "\211\251\222\211", "\211\304\214\362\225\243", "\222\243\227\311", "\216i\224n\234\362",
+    "\230C\226\326", "\212\303\224J", "\233I\210\333", "\222\243\212p",
+    "\221\202\220m", "\222\366\225\201", "\211\251\212W", "\212\330\223\226",
+    "\222\243\225\363", "\222\243\227\300", "\222\243\231\326\220\254", "\224g\215\313",
+    "\221\202\215^", "\212\347\227\307", "\225\266\217X", "\222\243\215P",
+    "\214\366\221\267\216Z", "\211\330\227Y", "\217\231\211h", "\215\202\217\207",
+    "\227\233\216\362", "\227\233\212j", "\346\311\213\347", "\212s\372\366",
+    "\214\323\347f", "\217\231\215W", "\230\260\213\326", "\217~\230\260\340\371",
+    "\212y\220i", "\227\233\223T", "\211\304\214\362\211\266", "\222\366\372c",
+    "\344\244\235\277", "\216\374\221\327", "\227\275\223\235", "\217\231\220\267",
+    "\222\232\225\362", "\226M\223\277", "\211\251\214\240", "\212\326\213\273",
+    "\222\243\344\232", "\215\271\226\200\236h", "\373\271\344\210", "\217\337\211\357",
+    "\351\260\211\204", "\224n\221\320", "\212\326\215\365", "\345\315\346\235",
+    "\345\315\340\206", "\345\315\217\256", "\237\234\216\366", "\215\202\227\227",
+    "\346\342\233\250", "\213\215\225\343", "\236\346\342f", "\211\244\225\373",
+    "\227\233\226\326", "\211\275\220i", "\216\351\231M", "\341\270\220A",
+    "\215c\225\341\220\223", "\222\243\222\264", "\227\253\340\201", "\347\276\226\365",
+    "\222\366\211\223\216u", "\373\271\226\316", "\212\307\210\345", "\345\350\214\263\217\320",
+    "\211\275\213V", "\214\265\220\255", "\215\202\217\270", "\227\253\211\204",
+    "\221v\214\233", "\351\260\221\261", "\216j\237\320", "\230C\210\320\236D",
+    "\344\244\373\252", "\212\330\226\322", "\212\330\344\244", "\216\374\221q",
+    "\212\326\225\275", "\221\267\212\243", "\342\364\216\261", "\342\364\226F",
+    "\227\253\225\225", "\222\302\223\236", "\234@\211\273", "\227\253\373g",
+    "\221\202\230\241", "\221\202\217\262", "\216\351\212\272", "\216\351\221R",
+    "\217\323\213\324", "\223\237\217P", "\340N\340\366", "\214\265\212\347",
+    "\214\340\227\226", "\227\213\223\272", "\222\243\215\317", "",
+    "", "\224\255\220\316\216\324\225\272\222\267", "\213\222\223_\225\272\222\267", "\214\354\211q\225\272",
+#endif
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+#if DW2_REGION == DW2_REGION_FR
+    "Priv\262", "Caporal", "Sergent", "Major",
+    "Capitaine", "Garde", "Capitaine de la garde", "Femme garde",
+    "Femme capitaine", "Archer 1", "Capit. archer 1", "Archer 2",
+    "Capit. archer 2", "Arbal\262trier 1", "Capit. arbal\262trier 1", "Arbal\262trier 2",
+    "Garde de la porte", "Soldat", "Capitaine", "G\262n\262ral",
+    "Archer 1", "Capit. archer 1", "Femme archer 1", "Femme capit. archer 1",
+#elif DW2_REGION == DW2_REGION_DE
+    "Gefreiter", "Obergefreiter", "Feldwebel", "Major",
+    "Hauptmann", "Wachsoldat", "Wachenf|hrer", "Wachsoldatin",
+    "Wachf|hrerin", "Bogensch|tze", "Erster Bogensch|tze", "Bogensch|tze",
+    "Erster Bogensch|tze", "Armbrustsch|tze", "Erster Armbrustsch|tze", "Arbalester",
+    "Torwache", "Soldat", "Hauptmann", "General",
+    "Bogensch|tze", "Erster Bogensch|tze", "Bogensch|tzin", "Erste Bogensch|tzin",
+#elif DW2_REGION >= DW2_REGION_US
+    "Private", "Corporal", "Sergeant", "Major",
+    "Captain", "Guard", "Guard Captain", "Lady Guard",
+    "Lady Captain", "Bowman", "First Bow", "Archer",
+    "First Archer", "Crossbow", "First Crossbow", "Arbalester",
+    "Gate Guard", "Trooper", "Captain", "General",
+    "Bowman", "First Bow", "Lady Bowman", "First Lady Bow",
+#else
+    "\225\272\221\262", "\214\336\222\267", "\217Y\222\267", "\221\262\224\214",
+    "\225\224\213\310\217\253", "\220e\211q\221\340", "\220e\211q\221\340\222\267", "\213\337\211q\225\272",
+    "\213\337\211q\225\272\222\267", "\213|\225\272", "\213|\225\272\222\267", "\213\255\213|\225\272",
+    "\213\255\213|\225\272\222\267", "\234W\225\272", "\234W\225\272\222\267", "\230A\234W\225\272",
+    "\213\222\223_\225\272", "\211\251\213\320\225\272", "\211\251\213\320\225\272\222\267", "\211\251\213\320\217\253",
+    "\211\251\213\320\213|\225\272", "\211\251\213\320\213|\225\272\222\267", "\213\337\211q\213|\225\272", "\213\337\211q\213|\225\272\222\267",
+#endif
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", ""
+};
+#else
 /* .data 1024 B */
 u_int chara_name[256] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -245,6 +473,45 @@ u_int chara_name[256] = {
     (u_int)"", (u_int)"", (u_int)"", (u_int)"",
     (u_int)"", (u_int)"", (u_int)"", (u_int)""
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 100 B */
+char *point_name[25] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Porte Nord", "Porte Ouest", "Porte Sud", "Porte du Vent",
+    "Porte de l'Eclair", "Passe de la Porte de Fer", "Passe de Fan Shui", "Passe de Hu Lao",
+    "Forteresse de Qinglong", "Forteresse de Baihu", "Forteresse de Zhuque", "Forteresse de Xuanwu",
+    "Porte de la forteresse de Yan Jin", "Porte ext\262rieure de Wu Chao", "Forteresse de Wu Chao", "Forteresse centrale",
+    "He Fei, Porte Ouest ext\262rieure", "He Fei, Porte Sud ext\262rieure", "He Fei, Porte Ouest int\262rieure", "He Fei, Pote Sud int\262rieure",
+    "Wu Zhang, Forteresse Ouest", "Wu Zhang, Forteresse est", "Wu Zhang, Porte Ouest", "Wu Zhang, Porte Est",
+    "Porte du Dragon"
+#elif DW2_REGION == DW2_REGION_DE
+    "Nordtor", "Westtor", "S|dtor", "Windtor",
+    "Blitztor", "Eisentorpass", "Fan-Shui-Tor", "Hu-Lao-Tor",
+    "Qinglong-Festung", "Baihu-Festung", "Zhuque-Festung", "Xuanwu-Festung",
+    "Yan-Jin-Festungstor", "Wu-Chao-Au_entor", "Wu Chao-Festung", "Zentrale Festung",
+    "He Fei, [u_eres Westtor", "He Fei, [u_eres S|dttor", "He Fei, Inneres Westtor", "He Fei, Inneres S|dttor",
+    "Wu Zhang, Westliche Festung", "Wu Zhang, ]stliche Festung", "Wu Zhang, Westtor", "Wu Zhang, Osttor",
+    "Drachentor"
+#elif DW2_REGION >= DW2_REGION_US
+    "North Gate", "West Gate", "South Gate", "Wind Gate",
+    "Lightning Gate", "Iron Gate Pass", "Fan Shui Gate", "Hu Lao Gate",
+    "Qinglong Stronghold", "Baihu Stronghold", "Zhuque Stronghold", "Xuanwu Stronghold",
+    "Yan Jin Stronghold Gate", "Wu Chao Outer Gate", "Wu Chao Stronghold", "Central Stronghold",
+    "He Fei, Outer West Gate", "He Fei, Outer South Gate", "He Fei, Inner West Gate", "He Fei, Inner South Gate",
+    "Wu Zhang, West Stronghold", "Wu Zhang, East Stronghold", "Wu Zhang, West Gate", "Wu Zhang, East Gate",
+    "Dragon Gate"
+#else
+    "\226k\226\345", "\220\274\226\345", "\223\354\226\345", "\225\227\220_\226\345",
+    "\227\213\220_\226\345", "\223S\226\345\213\254", "\372\366\220\205\212\326", "\214\325\230S\212\326",
+    "\220\302\227\264\215\324", "\224\222\214\325\215\324", "\216\351\220\235\215\324", "\214\272\225\220\215\324",
+    "\211\204\222\303\215\324\226\345", "\211G\221\203\212O\226\345", "\211G\221\203\215\324", "\222\206\211\233\215\324",
+    "\215\207\224\354\217\351\220\274\212O\226\345", "\215\207\224\354\217\351\223\354\212O\226\345", "\215\207\224\354\217\351\220\274\223\340\226\345", "\215\207\224\354\217\351\223\354\223\340\226\345",
+    "\214\334\217\344\214\264\220\274\215\324", "\214\334\217\344\214\264\223\214\215\324", "\214\334\217\344\214\264\220\274\226\345", "\214\334\217\344\214\264\223\214\226\345",
+    "\211\347\227\264\226\345"
+#endif
+};
+#else
 /* .data 100 B */
 u_int point_name[25] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -281,6 +548,7 @@ u_int point_name[25] = {
     (u_int)"\211\347\227\264\226\345"
 #endif
 };
+#endif
 /* .data 28 B */
 u_int char_homeland[7] = {
     0x00020202, 0x01010000, 0x00020301, 0x01020103,
@@ -316,6 +584,64 @@ static u_char general_rank[47] = {
     0x0a, 0x09, 0x09, 0x09, 0x09, 0x08, 0x08, 0x07, 0x07, 0x06, 0x06, 0x05,
     0x05, 0x04, 0x04, 0x03, 0x03, 0x02, 0x02, 0x02, 0x02, 0x01, 0x00
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 188 B */
+char *general_name[47] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Grand", "Seigneur", "Cavalier", "Chars",
+    "Environs", "1er Est", "1er Sud", "1er Ouest",
+    "1er Nord", "2\263me Est", "2\263me Sud", "2\263me Ouest",
+    "2\263me Nord", "3\263me Est", "3\263me Sud", "3\263me Ouest",
+    "3\263me Nord", "4\263me Est", "4\263me Sud", "4\263me Ouest",
+    "4\263me Nord", "Gauche", "Droite", "Avant",
+    "Arri\263re", "1er Elites", "2\263me Elites", "3\263me Elites",
+    "4\263me Elites", "1er Lanciers", "2\263me Lanciers", "3\263me Lanciers",
+    "4\263me Lanciers", "1er Cavalerie", "2\263me Cavalerie", "3\263me Cavalerie",
+    "4\263me Cavalerie", "1er Piquiers", "2\263me Piquiers", "3\263me Piquiers",
+    "4\263me Piquiers", "1er Infanterie", "2\263me Infanterie", "3\263me Infanterie",
+    "4\263me Infanterie", "Sous", ""
+#elif DW2_REGION == DW2_REGION_DE
+    "Obergeneral", "F|rst", "Ritter", "Streitwagen",
+    "Vorhut", "1. Ost", "1. S|d", "1. West",
+    "1. Nord", "2. Ost", "2. S|d", "2. West",
+    "2. Nord", "3. Ost", "3. S|d", "3. West",
+    "3. Nord", "4. Ost", "4. S|d", "4. West",
+    "4. Nord", "Links", "Rechts", "Vorderseite",
+    "R|ckseite", "1. Elite", "2. Elite", "3. Elite",
+    "4. Elite", "1. Lanzen", "2. Lanzen", "3. Lanzen",
+    "4. Lanzen", "1. Kavallerie", "2. Kavallerie", "3. Kavallerie",
+    "4. Kavallerie", "1. Speer", "2. Speer", "3. Speer",
+    "4. Speer", "1. Infanterie", "2. Infanterie", "3. Infanterie",
+    "4. Infanterie", "Untergeneral", ""
+#elif DW2_REGION >= DW2_REGION_US
+    "Grand", "Lord", "Knight", "Chariot",
+    "Perimeter", "1st East", "1st South", "1st West",
+    "1st North", "2nd East", "2nd South", "2nd West",
+    "2nd North", "3rd East", "3rd South", "3rd West",
+    "3rd North", "4th East", "4th South", "4th West",
+    "4th North", "Left", "Right", "Front",
+    "Rear", "1st Elite", "2nd Elite", "3rd Elite",
+    "4th Elite", "1st Lance", "2nd Lance", "3rd Lance",
+    "4th Lance", "1st Horse", "2nd Horse", "3rd Horse",
+    "4th Horse", "1st Spear", "2nd Spear", "3rd Spear",
+    "4th Spear", "1st Foot", "2nd Foot", "3rd Foot",
+    "4th Foot", "Sub", ""
+#else
+    "\221\345", "\223V\214\366", "\351~\213R", "\216\324\213R",
+    "\211q", "\220\252\223\214", "\220\252\223\354", "\220\252\220\274",
+    "\220\252\226k", "\222\301\223\214", "\222\301\223\354", "\222\301\220\274",
+    "\222\301\226k", "\210\300\223\214", "\210\300\223\354", "\210\300\220\274",
+    "\210\300\226k", "\225\275\223\214", "\225\275\223\354", "\225\275\220\274",
+    "\225\275\226k", "\215\266", "\211E", "\221O",
+    "\214\343", "\220\252\227\270", "\222\301\214R", "\210\300\211\223",
+    "\225\343\215\221", "\214\232\210\320", "\214\232\225\220", "\220U\210\320",
+    "\220U\225\220", "\225\261\210\320", "\225\261\225\220", "\227g\210\320",
+    "\227g\225\220", "\217\272\225\220", "\217\272\225\266", "\223\242\213t",
+    "\224j\227\270", "\210\320\223\214", "\210\320\223\354", "\210\320\220\274",
+    "\210\320\226k", "\225\316", ""
+#endif
+};
+#else
 /* .data 188 B */
 u_int general_name[47] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -372,6 +698,21 @@ u_int general_name[47] = {
     (u_int)"\210\320\226k", (u_int)"\225\316", (u_int)""
 #endif
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 16 B */
+char *mem_lev_skill_name[4] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Fantassin", "Combattants", "Guerriers", "Elite"
+#elif DW2_REGION == DW2_REGION_DE
+    "Soldaten", "K{mpfer", "Krieger", "Elite"
+#elif DW2_REGION >= DW2_REGION_US
+    "Peon", "Fighters", "Warriors", "Elite"
+#else
+    "\216G\225\272", "\213\255\216\322", "\222B\220l", "\217C\227\205"
+#endif
+};
+#else
 /* .data 16 B */
 u_int mem_lev_skill_name[4] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -384,6 +725,7 @@ u_int mem_lev_skill_name[4] = {
     (u_int)"\216G\225\272", (u_int)"\213\255\216\322", (u_int)"\222B\220l", (u_int)"\217C\227\205"
 #endif
 };
+#endif
 /* .data 12 B */
 u_int mem_lev_to[3] = {
     0xca101cc8, 0x1dcb101f, 0x1125cd11
@@ -407,6 +749,18 @@ static u_int demo_use_pc_table[20] = {
 u_int maindata[4008] = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+char *general_char[1] = {
+#if DW2_REGION == DW2_REGION_FR
+    "G\262n\262ral"
+#elif DW2_REGION >= DW2_REGION_US
+    "General"
+#else
+    "\217\253\214R"
+#endif
+};
+#else
 /* .sdata 4 B */
 u_int general_char[1] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -417,6 +771,7 @@ u_int general_char[1] = {
     (u_int)"\217\253\214R"
 #endif
 };
+#endif
 /* .sdata 8 B */
 static u_int demo_use_stage_table[2] = {
     0x01010101, 0x01010101

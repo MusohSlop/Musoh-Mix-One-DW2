@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 #if DW2_REGION >= DW2_REGION_EU
 extern u_char KPutsSeatCaution[];
@@ -58,12 +61,36 @@ static u_int cl3_mj_xy[24];
 #endif
 static u_int cl3_data_max[3];
 static u_int WinPoseRotY[28];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *const stgclear_explain[8];
+#else
 static const u_int stgclear_explain[8];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *const cl0_moji[5];
+#else
 static const u_int cl0_moji[5];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *const cl1_moji[14];
+#else
 static const u_int cl1_moji[14];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *const cl2_moji[9];
+#else
 static const u_int cl2_moji[9];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *const cl3_moji[4];
+#else
 static const u_int cl3_moji[4];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *const cl3_data[3];
+#else
 static const u_int cl3_data[3];
+#endif
 static u_int cl0_leader_xy[2];
 static u_int cl0buf[1];
 static u_int cl1buf[1];
@@ -330,6 +357,27 @@ static u_int WinPoseRotY[28] = {
     0x3e44980a, 0x3e20d97c
 };
 /* snum.291 (.data, 12 B): function-local static, defined by its function source */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 32 B */
+static char *const stgclear_explain[8] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Appuyez sur le touche \277 pour abandonner la relecture.", "Appuyez sur le touche \277 pour afficher l'\262cran suivant. Appuyez sur le touche \301 pour relire.", "Appuyez sur le touche \277 pour arr\264ter le jeu.", "Appuyez sur le touche \277 pour afficher l'\262cran suivant.",
+    "Appuyez sur le touche \277 pour afficher l'\262cran suivant.", "Appuyez sur le touche \277 pour afficher la bataille suivante.", "Appuyez sur le touche \277.", "Appuyez sur le touche \277 pour arr\264ter le jeu."
+#elif DW2_REGION == DW2_REGION_DE
+    "Wiederholung abbrechen: \277-Taste dr|cken.", "Weiter zum n{chsten Bildschirm: \277-Taste dr|cken. Informationen erneut abspielen: \301-Taste dr|cken.", "Spiel beenden: \277-Taste dr|cken.", "N{chster Bildschirm: \277-Taste dr|cken.",
+    "N{chster Bildschirm: \277-Taste dr|cken.", "N{chste Schlacht: \277-Taste dr|cken.", "Bitte dr|cken Sie \277-Taste.", "Spiel beenden: \277-Taste dr|cken."
+#elif DW2_REGION >= DW2_REGION_EU
+    "Skip the replay by pressing the \277 button.", "Advance to the next screen by pressing the \277 button. Replay the review by pressing the \301 button.", "End the game by pressing the \277 button.", "Advance to the next screen by pressing the \277 button.",
+    "Advance to the next screen by pressing the \277 button.", "Advance to the next Battle by pressing the \277 button.", "Please press the \277 button.", "End the game by pressing the \277 button."
+#elif DW2_REGION >= DW2_REGION_US
+    "Skip the replay by pressing the | button.", "Advance to the next screen by pressing the | button. Replay the review by pressing the ~ button.", "End the game by pressing the | button.", "Advance to the next screen by pressing the | button.",
+    "Advance to the next screen by pressing the | button.", "Advance to the next Battle by pressing the | button.", "Please press the | button.", "End the game by pressing the | button."
+#else
+    "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\203\212\203v\203\214\203C\202\360\203X\203L\203b\203v\202\305\202\253\202\334\202\267\201B", "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\216\237\202\314\211\346\226\312\202\311\220i\202\335\202\334\202\267\201B\201\242\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\203\212\203v\203\214\203C\202\360\214J\202\350\225\324\202\265\202\334\202\267\201B", "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\203Q\201[\203\200\202\360\217I\227\271\202\265\202\334\202\267\201B", "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\216\237\202\314\211\346\226\312\202\311\220i\202\335\202\334\202\267\201B",
+    "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\216\237\202\314\211\346\226\312\202\311\220i\202\335\202\334\202\267\201B", "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\216\237\202\314\220\355\217\352\202\311\220i\202\335\202\334\202\267\201B", "\201\233\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B", "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\203Q\201[\203\200\202\360\217I\227\271\202\265\202\334\202\267\201B"
+#endif
+};
+#else
 /* .rodata 32 B */
 static const u_int stgclear_explain[8] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -349,6 +397,25 @@ static const u_int stgclear_explain[8] = {
     (u_int)"\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\216\237\202\314\211\346\226\312\202\311\220i\202\335\202\334\202\267\201B", (u_int)"\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\216\237\202\314\220\355\217\352\202\311\220i\202\335\202\334\202\267\201B", (u_int)"\201\233\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B", (u_int)"\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\203Q\201[\203\200\202\360\217I\227\271\202\265\202\334\202\267\201B"
 #endif
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 20 B */
+static char *const cl0_moji[5] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Moral g\262n\262ral", "Officier d'unit\262", "Moral", "Moral",
+    "Officier d'unit\262"
+#elif DW2_REGION == DW2_REGION_DE
+    "Kampfmoral gesamt", "Offizier der Einheit", "Kampfmoral", "Kampfmoral",
+    "Offizier der Einheit"
+#elif DW2_REGION >= DW2_REGION_US
+    "Overall morale", "Unit Officer", "Morale", "Morale",
+    "Unit Officer"
+#else
+    "\221S\214R\216m\213C", "\214R\222c\222\267", "\216m\213C", "\216m\213C",
+    "\214R\222c\222\267"
+#endif
+};
+#else
 /* .rodata 20 B */
 static const u_int cl0_moji[5] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -365,6 +432,30 @@ static const u_int cl0_moji[5] = {
     (u_int)"\214R\222c\222\267"
 #endif
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 56 B */
+static char *const cl1_moji[14] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Points", "Nb \262lim.", "Adversaires de taille", "TEMPS UTILISE",
+    "SPECIAL", "Points", " ", "0000",
+    "0000", "0000", "00' 00", "0000",
+#elif DW2_REGION == DW2_REGION_DE
+    "Punkte", "Anzahl K.O.s", "W|rdige Gegner", "ZEIT",
+    "SPEZIAL", "Punkte", " ", "0000",
+    "0000", "0000", "00' 00", "0000",
+#elif DW2_REGION >= DW2_REGION_US
+    "Points", "K.O. Count", "Worthy Opponents", "CLEAR TIME",
+    "SPECIAL", "Points", " ", "0000",
+    "0000", "0000", "00' 00", "0000",
+#else
+    "\225\220\214M\203|\203C\203\223\203g", "\202j\201D\202n\201D\202b\202n\202t\202m\202s", "\220S\202\311\216c\202\351\215D\223G\216\350\202\275\202\277", "\202b\202k\202d\202`\202q\201@\202s\202h\202l\202d",
+    "\202r\202o\202d\202b\202h\202`\202k", "\212l\223\276\225\220\214M\203|\203C\203\223\203g", "\220l", "0000",
+    "0000", "0000", "00\201f00", "0000",
+#endif
+    "0000", "00000"
+};
+#else
 /* .rodata 56 B */
 static const u_int cl1_moji[14] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -386,6 +477,26 @@ static const u_int cl1_moji[14] = {
 #endif
     (u_int)"0000", (u_int)"00000"
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 36 B */
+static char *const cl2_moji[9] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Points", "Classe", "Gardes", "Nombre",
+    "Classe", "Titre", " ", "000000",
+#elif DW2_REGION == DW2_REGION_DE
+    "Punkte", "Klasse", "Wachen", "Anzahl",
+    "Klasse", "Titel", " ", "000000",
+#elif DW2_REGION >= DW2_REGION_US
+    "Points", "Class", "Guards", "Number",
+    "Class", "Title", " ", "000000",
+#else
+    "\225\220\214M", "\212K\213\211", "\214\354\211q\225\272", "\220l\220\224",
+    "\212K\213\211", "\217\314\215\206", "\220l", "000000",
+#endif
+    "0"
+};
+#else
 /* .rodata 36 B */
 static const u_int cl2_moji[9] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -403,6 +514,21 @@ static const u_int cl2_moji[9] = {
 #endif
     (u_int)"0"
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 16 B */
+static char *const cl3_moji[4] = {
+#if DW2_REGION == DW2_REGION_FR
+    "H\262ros", "Officier", "Points", "Nb \262lim."
+#elif DW2_REGION == DW2_REGION_DE
+    "Helden", "Offizier", "Punkte", "Anzahl K.O.s"
+#elif DW2_REGION >= DW2_REGION_US
+    "Heroes", "Officer", "Points", "K.O. Count"
+#else
+    "\226\263\221o\217\\\214\206", "\225\220\217\253", "\225\220\214M", "\202j\201D\202n\201D"
+#endif
+};
+#else
 /* .rodata 16 B */
 static const u_int cl3_moji[4] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -415,10 +541,18 @@ static const u_int cl3_moji[4] = {
     (u_int)"\226\263\221o\217\\\214\206", (u_int)"\225\220\217\253", (u_int)"\225\220\214M", (u_int)"\202j\201D\202n\201D"
 #endif
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 12 B */
+static char *const cl3_data[3] = {
+    "00", "00000", "0000"
+};
+#else
 /* .rodata 12 B */
 static const u_int cl3_data[3] = {
     (u_int)"00", (u_int)"00000", (u_int)"0000"
 };
+#endif
 /* .sdata 8 B */
 static u_int cl0_leader_xy[2] = {
 #if DW2_REGION >= DW2_REGION_US

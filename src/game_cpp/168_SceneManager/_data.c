@@ -4,6 +4,10 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct __dw2_vte { short delta, index; void *fn; };   /* cxx_virtual.py's vtable entry */
+#endif
 
 extern u_char Clear__10CSdfReader[];
 extern u_char Clear__13CSceneManager[];
@@ -29,8 +33,16 @@ extern u_char sym____7CCamera[] __asm__("_$_7CCamera");
 extern u_int sym__13CSceneManager_m_motionArray[515] __asm__("_13CSceneManager$m_motionArray");
 extern u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelArray");
 extern u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_13CSceneManager[10] __asm__("_vt$13CSceneManager");
+#else
 extern const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_10CSdfReader[3] __asm__("_vt$10CSdfReader");
+#else
 extern const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader");
+#endif
 static u_int sym_nH_1050[1] __asm__("nH.1050");
 extern u_int sym__13CSceneManager_m_nCurrentTick[1] __asm__("_13CSceneManager$m_nCurrentTick");
 extern u_int sym__13CSceneManager_m_pSceneReader[1] __asm__("_13CSceneManager$m_pSceneReader");
@@ -51,6 +63,16 @@ u_int sym__13CSceneManager_m_modelArray[515] __asm__("_13CSceneManager$m_modelAr
 u_int sym__13CSceneManager_m_objArray[515] __asm__("_13CSceneManager$m_objArray") = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 80 B */
+const struct __dw2_vte sym__vt_13CSceneManager[10] __asm__("_vt$13CSceneManager") = {
+    { 0, 0, __tf13CSceneManager }, { 0, 0, sym____13CSceneManager },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__13CSceneManagerss },
+    { 0, 0, Clear__13CSceneManager }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__13CSceneManager },
+    { 0, 0, RenderScene__13CSceneManagerPUi }, { 0, 0, CreateFromSdfReader__13CSceneManager }
+};
+#else
 /* .rodata 80 B */
 const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager") = {
     0x00000000, (u_int)__tf13CSceneManager, 0x00000000, (u_int)sym____13CSceneManager,
@@ -59,11 +81,20 @@ const u_int sym__vt_13CSceneManager[20] __asm__("_vt$13CSceneManager") = {
     0x00000000, (u_int)CreateFromSDF__13CSceneManagerPUI80, 0x00000000, (u_int)Update__13CSceneManager,
     0x00000000, (u_int)RenderScene__13CSceneManagerPUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 24 B */
+const struct __dw2_vte sym__vt_10CSdfReader[3] __asm__("_vt$10CSdfReader") = {
+    { 0, 0, __tf10CSdfReader }, { 0, 0, sym____10CSdfReader },
+    { 0, 0, Clear__10CSdfReader }
+};
+#else
 /* .rodata 24 B */
 const u_int sym__vt_10CSdfReader[6] __asm__("_vt$10CSdfReader") = {
     0x00000000, (u_int)__tf10CSdfReader, 0x00000000, (u_int)sym____10CSdfReader,
     0x00000000, (u_int)Clear__10CSdfReader
 };
+#endif
 /* .sdata 4 B */
 static u_int sym_nH_1050[1] __asm__("nH.1050") = {
     0x000000e0
@@ -95,27 +126,63 @@ u_int sym__13CSceneManager_m_pCamera[1] __asm__("_13CSceneManager$m_pCamera") = 
 /* __ti13CSceneManager (.sbss, 8 B): emitted by the compiler (C++ type_info node or exception frame table) */
 #if DW2_REGION == DW2_REGION_FR
 /* 0x3e240c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3e240c[] = { __tf7CCamera };
+#else
 const u_int anon_3e240c[] = { (u_int)__tf7CCamera };
+#endif
 /* 0x3e2414 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3e2414[] = { sym____7CCamera };
+#else
 const u_int anon_3e2414[] = { (u_int)sym____7CCamera };
+#endif
 #elif DW2_REGION == DW2_REGION_DE
 /* 0x3e223c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3e223c[] = { __tf7CCamera };
+#else
 const u_int anon_3e223c[] = { (u_int)__tf7CCamera };
+#endif
 /* 0x3e2244 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3e2244[] = { sym____7CCamera };
+#else
 const u_int anon_3e2244[] = { (u_int)sym____7CCamera };
+#endif
 #elif DW2_REGION >= DW2_REGION_EU
 /* 0x3e0c4d .rodata 3 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3e0c4d[] = { 0xda, 0x2c, 0x00 };   /* "\332," */
 /* 0x3e0c54 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3e0c54[] = { sym____7CCamera };
+#else
 const u_int anon_3e0c54[] = { (u_int)sym____7CCamera };
+#endif
 #elif DW2_REGION >= DW2_REGION_US
 /* 0x3dd30c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3dd30c[] = { __tf7CCamera };
+#else
 const u_int anon_3dd30c[] = { (u_int)__tf7CCamera };
+#endif
 /* 0x3dd314 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3dd314[] = { sym____7CCamera };
+#else
 const u_int anon_3dd314[] = { (u_int)sym____7CCamera };
+#endif
 #else
 /* 0x3b6e1c .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3b6e1c[] = { __tf7CCamera };
+#else
 const u_int anon_3b6e1c[] = { (u_int)__tf7CCamera };
+#endif
 /* 0x3b6e24 .rodata 4 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *const anon_3b6e24[] = { sym____7CCamera };
+#else
 const u_int anon_3b6e24[] = { (u_int)sym____7CCamera };
+#endif
 #endif

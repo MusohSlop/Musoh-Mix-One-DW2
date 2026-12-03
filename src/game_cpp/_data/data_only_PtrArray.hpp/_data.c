@@ -4,6 +4,10 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct __dw2_vte { short delta, index; void *fn; };   /* cxx_virtual.py's vtable entry */
+#endif
 
 extern u_char AddChunkAlphaPacket__10CPlaneObj2PUiP15CTextureManager[];
 extern u_char AddChunkAlphaPacket__12CFixModelObjPUiP15CTextureManager[];
@@ -125,30 +129,123 @@ extern u_char sym____9CHorseObj[] __asm__("_$_9CHorseObj");
 extern u_char sym____9CHumanObj[] __asm__("_$_9CHumanObj");
 extern u_char sym____9CModelObj[] __asm__("_$_9CModelObj");
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_9CEffect3D[7] __asm__("_vt$9CEffect3D");
+#else
 extern const u_int sym__vt_9CEffect3D[14] __asm__("_vt$9CEffect3D");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_6CLocus[7] __asm__("_vt$6CLocus");
+#else
 extern const u_int sym__vt_6CLocus[14] __asm__("_vt$6CLocus");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene01[12] __asm__("_vt$8CScene01");
+#else
 extern const u_int sym__vt_8CScene01[24] __asm__("_vt$8CScene01");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene02[12] __asm__("_vt$8CScene02");
+#else
 extern const u_int sym__vt_8CScene02[24] __asm__("_vt$8CScene02");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene03[12] __asm__("_vt$8CScene03");
+#else
 extern const u_int sym__vt_8CScene03[24] __asm__("_vt$8CScene03");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene05[12] __asm__("_vt$8CScene05");
+#else
 extern const u_int sym__vt_8CScene05[24] __asm__("_vt$8CScene05");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene06[12] __asm__("_vt$8CScene06");
+#else
 extern const u_int sym__vt_8CScene06[24] __asm__("_vt$8CScene06");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene07[12] __asm__("_vt$8CScene07");
+#else
 extern const u_int sym__vt_8CScene07[24] __asm__("_vt$8CScene07");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene08[12] __asm__("_vt$8CScene08");
+#else
 extern const u_int sym__vt_8CScene08[24] __asm__("_vt$8CScene08");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene09[12] __asm__("_vt$8CScene09");
+#else
 extern const u_int sym__vt_8CScene09[24] __asm__("_vt$8CScene09");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CScene10[12] __asm__("_vt$8CScene10");
+#else
 extern const u_int sym__vt_8CScene10[24] __asm__("_vt$8CScene10");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_9CHorseObj[11] __asm__("_vt$9CHorseObj");
+#else
 extern const u_int sym__vt_9CHorseObj[22] __asm__("_vt$9CHorseObj");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_9CHumanObj[11] __asm__("_vt$9CHumanObj");
+#else
 extern const u_int sym__vt_9CHumanObj[22] __asm__("_vt$9CHumanObj");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_10CPlaneObj2[7] __asm__("_vt$10CPlaneObj2");
+#else
 extern const u_int sym__vt_10CPlaneObj2[14] __asm__("_vt$10CPlaneObj2");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_13CM2TexManager[6] __asm__("_vt$13CM2TexManager");
+#else
 extern const u_int sym__vt_13CM2TexManager[12] __asm__("_vt$13CM2TexManager");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_9CModelObj[11] __asm__("_vt$9CModelObj");
+#else
 extern const u_int sym__vt_9CModelObj[22] __asm__("_vt$9CModelObj");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_14CLightModelObj[11] __asm__("_vt$14CLightModelObj");
+#else
 extern const u_int sym__vt_14CLightModelObj[22] __asm__("_vt$14CLightModelObj");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_13CBaseModelObj[11] __asm__("_vt$13CBaseModelObj");
+#else
 extern const u_int sym__vt_13CBaseModelObj[22] __asm__("_vt$13CBaseModelObj");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_13CFixModelObj2[4] __asm__("_vt$13CFixModelObj2");
+#else
 extern const u_int sym__vt_13CFixModelObj2[8] __asm__("_vt$13CFixModelObj2");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_12CFixModelObj[4] __asm__("_vt$12CFixModelObj");
+#else
 extern const u_int sym__vt_12CFixModelObj[8] __asm__("_vt$12CFixModelObj");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_8CBaseObj[7] __asm__("_vt$8CBaseObj");
+#else
 extern const u_int sym__vt_8CBaseObj[14] __asm__("_vt$8CBaseObj");
+#endif
 static u_char sym__16_GLOBAL__N_g_pad_g_fDelta[4] __asm__("_16_GLOBAL_$N$g_pad$g_fDelta");
 static u_char vOldLegPosition[32];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 56 B */
+const struct __dw2_vte sym__vt_9CEffect3D[7] __asm__("_vt$9CEffect3D") = {
+    { 0, 0, __tf9CEffect3D }, { 0, 0, sym____9CEffect3D },
+    { 0, 0, Update__9CEffect3D }, { 0, 0, AddChunkNormalPacket__9CEffect3DPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__9CEffect3DPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__8CBaseObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }
+};
+#else
 /* .rodata 56 B */
 const u_int sym__vt_9CEffect3D[14] __asm__("_vt$9CEffect3D") = {
     0x00000000, (u_int)__tf9CEffect3D, 0x00000000, (u_int)sym____9CEffect3D,
@@ -156,6 +253,16 @@ const u_int sym__vt_9CEffect3D[14] __asm__("_vt$9CEffect3D") = {
     0x00000000, (u_int)AddChunkAlphaPacket__9CEffect3DPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 56 B */
+const struct __dw2_vte sym__vt_6CLocus[7] __asm__("_vt$6CLocus") = {
+    { 0, 0, __tf6CLocus }, { 0, 0, sym____6CLocus },
+    { 0, 0, Update__6CLocus }, { 0, 0, AddChunkNormalPacket__6CLocusPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__6CLocusPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__8CBaseObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }
+};
+#else
 /* .rodata 56 B */
 const u_int sym__vt_6CLocus[14] __asm__("_vt$6CLocus") = {
     0x00000000, (u_int)__tf6CLocus, 0x00000000, (u_int)sym____6CLocus,
@@ -163,6 +270,18 @@ const u_int sym__vt_6CLocus[14] __asm__("_vt$6CLocus") = {
     0x00000000, (u_int)AddChunkAlphaPacket__6CLocusPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene01[12] __asm__("_vt$8CScene01") = {
+    { 0, 0, __tf8CScene01 }, { 0, 0, sym____8CScene01 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene01 },
+    { 0, 0, RenderScene__10CBaseScenePUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene01RC13_SOpeningInfo }, { 0, 0, Finish__8CScene01 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene01[24] __asm__("_vt$8CScene01") = {
     0x00000000, (u_int)__tf8CScene01, 0x00000000, (u_int)sym____8CScene01,
@@ -172,6 +291,18 @@ const u_int sym__vt_8CScene01[24] __asm__("_vt$8CScene01") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene01RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene01
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene02[12] __asm__("_vt$8CScene02") = {
+    { 0, 0, __tf8CScene02 }, { 0, 0, sym____8CScene02 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene02 },
+    { 0, 0, RenderScene__10CBaseScenePUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene02RC13_SOpeningInfo }, { 0, 0, Finish__8CScene02 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene02[24] __asm__("_vt$8CScene02") = {
     0x00000000, (u_int)__tf8CScene02, 0x00000000, (u_int)sym____8CScene02,
@@ -181,6 +312,18 @@ const u_int sym__vt_8CScene02[24] __asm__("_vt$8CScene02") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene02RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene02
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene03[12] __asm__("_vt$8CScene03") = {
+    { 0, 0, __tf8CScene03 }, { 0, 0, sym____8CScene03 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene03 },
+    { 0, 0, RenderScene__10CBaseScenePUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene03RC13_SOpeningInfo }, { 0, 0, Finish__8CScene03 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene03[24] __asm__("_vt$8CScene03") = {
     0x00000000, (u_int)__tf8CScene03, 0x00000000, (u_int)sym____8CScene03,
@@ -190,6 +333,18 @@ const u_int sym__vt_8CScene03[24] __asm__("_vt$8CScene03") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene03RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene03
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene05[12] __asm__("_vt$8CScene05") = {
+    { 0, 0, __tf8CScene05 }, { 0, 0, sym____8CScene05 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene05 },
+    { 0, 0, RenderScene__10CBaseScenePUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene05RC13_SOpeningInfo }, { 0, 0, Finish__8CScene05 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene05[24] __asm__("_vt$8CScene05") = {
     0x00000000, (u_int)__tf8CScene05, 0x00000000, (u_int)sym____8CScene05,
@@ -199,6 +354,18 @@ const u_int sym__vt_8CScene05[24] __asm__("_vt$8CScene05") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene05RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene05
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene06[12] __asm__("_vt$8CScene06") = {
+    { 0, 0, __tf8CScene06 }, { 0, 0, sym____8CScene06 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene06 },
+    { 0, 0, RenderScene__8CScene06PUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene06RC13_SOpeningInfo }, { 0, 0, Finish__8CScene06 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene06[24] __asm__("_vt$8CScene06") = {
     0x00000000, (u_int)__tf8CScene06, 0x00000000, (u_int)sym____8CScene06,
@@ -208,6 +375,18 @@ const u_int sym__vt_8CScene06[24] __asm__("_vt$8CScene06") = {
     0x00000000, (u_int)RenderScene__8CScene06PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene06RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene06
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene07[12] __asm__("_vt$8CScene07") = {
+    { 0, 0, __tf8CScene07 }, { 0, 0, sym____8CScene07 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene07 },
+    { 0, 0, RenderScene__8CScene07PUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene07RC13_SOpeningInfo }, { 0, 0, Finish__8CScene07 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene07[24] __asm__("_vt$8CScene07") = {
     0x00000000, (u_int)__tf8CScene07, 0x00000000, (u_int)sym____8CScene07,
@@ -217,6 +396,18 @@ const u_int sym__vt_8CScene07[24] __asm__("_vt$8CScene07") = {
     0x00000000, (u_int)RenderScene__8CScene07PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene07RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene07
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene08[12] __asm__("_vt$8CScene08") = {
+    { 0, 0, __tf8CScene08 }, { 0, 0, sym____8CScene08 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene08 },
+    { 0, 0, RenderScene__10CBaseScenePUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene08RC13_SOpeningInfo }, { 0, 0, Finish__8CScene08 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene08[24] __asm__("_vt$8CScene08") = {
     0x00000000, (u_int)__tf8CScene08, 0x00000000, (u_int)sym____8CScene08,
@@ -226,6 +417,18 @@ const u_int sym__vt_8CScene08[24] __asm__("_vt$8CScene08") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene08RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene08
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene09[12] __asm__("_vt$8CScene09") = {
+    { 0, 0, __tf8CScene09 }, { 0, 0, sym____8CScene09 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene09 },
+    { 0, 0, RenderScene__8CScene09PUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene09RC13_SOpeningInfo }, { 0, 0, Finish__8CScene09 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene09[24] __asm__("_vt$8CScene09") = {
     0x00000000, (u_int)__tf8CScene09, 0x00000000, (u_int)sym____8CScene09,
@@ -235,6 +438,18 @@ const u_int sym__vt_8CScene09[24] __asm__("_vt$8CScene09") = {
     0x00000000, (u_int)RenderScene__8CScene09PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene09RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene09
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_8CScene10[12] __asm__("_vt$8CScene10") = {
+    { 0, 0, __tf8CScene10 }, { 0, 0, sym____8CScene10 },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__8CScene10 },
+    { 0, 0, RenderScene__8CScene09PUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, Init__8CScene10RC13_SOpeningInfo }, { 0, 0, Finish__8CScene10 }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_8CScene10[24] __asm__("_vt$8CScene10") = {
     0x00000000, (u_int)__tf8CScene10, 0x00000000, (u_int)sym____8CScene10,
@@ -244,6 +459,18 @@ const u_int sym__vt_8CScene10[24] __asm__("_vt$8CScene10") = {
     0x00000000, (u_int)RenderScene__8CScene09PUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)Init__8CScene10RC13_SOpeningInfo, 0x00000000, (u_int)Finish__8CScene10
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 88 B */
+const struct __dw2_vte sym__vt_9CHorseObj[11] __asm__("_vt$9CHorseObj") = {
+    { 0, 0, __tf9CHorseObj }, { 0, 0, sym____9CHorseObj },
+    { 0, 0, Update__9CHorseObj }, { 0, 0, AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__14CLightModelObjPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__14CLightModelObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }, { 0, 0, AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager },
+    { 0, 0, SetBaseFrame__13CBaseModelObj }, { 0, 0, SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader },
+    { 0, 0, SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader }
+};
+#else
 /* .rodata 88 B */
 const u_int sym__vt_9CHorseObj[22] __asm__("_vt$9CHorseObj") = {
     0x00000000, (u_int)__tf9CHorseObj, 0x00000000, (u_int)sym____9CHorseObj,
@@ -253,6 +480,18 @@ const u_int sym__vt_9CHorseObj[22] __asm__("_vt$9CHorseObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 88 B */
+const struct __dw2_vte sym__vt_9CHumanObj[11] __asm__("_vt$9CHumanObj") = {
+    { 0, 0, __tf9CHumanObj }, { 0, 0, sym____9CHumanObj },
+    { 0, 0, Update__9CHumanObj }, { 0, 0, AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__9CHumanObjPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__9CHumanObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }, { 0, 0, AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager },
+    { 0, 0, SetBaseFrame__13CBaseModelObj }, { 0, 0, SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader },
+    { 0, 0, SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader }
+};
+#else
 /* .rodata 88 B */
 const u_int sym__vt_9CHumanObj[22] __asm__("_vt$9CHumanObj") = {
     0x00000000, (u_int)__tf9CHumanObj, 0x00000000, (u_int)sym____9CHumanObj,
@@ -262,6 +501,16 @@ const u_int sym__vt_9CHumanObj[22] __asm__("_vt$9CHumanObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 56 B */
+const struct __dw2_vte sym__vt_10CPlaneObj2[7] __asm__("_vt$10CPlaneObj2") = {
+    { 0, 0, __tf10CPlaneObj2 }, { 0, 0, sym____10CPlaneObj2 },
+    { 0, 0, Update__10CPlaneObj2 }, { 0, 0, AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__10CPlaneObj2PUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__8CBaseObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }
+};
+#else
 /* .rodata 56 B */
 const u_int sym__vt_10CPlaneObj2[14] __asm__("_vt$10CPlaneObj2") = {
     0x00000000, (u_int)__tf10CPlaneObj2, 0x00000000, (u_int)sym____10CPlaneObj2,
@@ -269,12 +518,33 @@ const u_int sym__vt_10CPlaneObj2[14] __asm__("_vt$10CPlaneObj2") = {
     0x00000000, (u_int)AddChunkAlphaPacket__10CPlaneObj2PUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 48 B */
+const struct __dw2_vte sym__vt_13CM2TexManager[6] __asm__("_vt$13CM2TexManager") = {
+    { 0, 0, __tf13CM2TexManager }, { 0, 0, sym____13CM2TexManager },
+    { 0, 0, Init__15CTextureManagerii }, { 0, 0, Clear__15CTextureManager },
+    { 0, 0, AddTextureFromFTX__13CM2TexManagerPUI80 }, { 0, 0, AddTextureFromDIB__15CTextureManagerPCc }
+};
+#else
 /* .rodata 48 B */
 const u_int sym__vt_13CM2TexManager[12] __asm__("_vt$13CM2TexManager") = {
     0x00000000, (u_int)__tf13CM2TexManager, 0x00000000, (u_int)sym____13CM2TexManager,
     0x00000000, (u_int)Init__15CTextureManagerii, 0x00000000, (u_int)Clear__15CTextureManager,
     0x00000000, (u_int)AddTextureFromFTX__13CM2TexManagerPUI80, 0x00000000, (u_int)AddTextureFromDIB__15CTextureManagerPCc
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 88 B */
+const struct __dw2_vte sym__vt_9CModelObj[11] __asm__("_vt$9CModelObj") = {
+    { 0, 0, __tf9CModelObj }, { 0, 0, sym____9CModelObj },
+    { 0, 0, Update__14CLightModelObj }, { 0, 0, AddChunkNormalPacket__9CModelObjPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__9CModelObjPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__14CLightModelObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }, { 0, 0, AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager },
+    { 0, 0, SetBaseFrame__13CBaseModelObj }, { 0, 0, SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader },
+    { 0, 0, SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader }
+};
+#else
 /* .rodata 88 B */
 const u_int sym__vt_9CModelObj[22] __asm__("_vt$9CModelObj") = {
     0x00000000, (u_int)__tf9CModelObj, 0x00000000, (u_int)sym____9CModelObj,
@@ -284,6 +554,18 @@ const u_int sym__vt_9CModelObj[22] __asm__("_vt$9CModelObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 88 B */
+const struct __dw2_vte sym__vt_14CLightModelObj[11] __asm__("_vt$14CLightModelObj") = {
+    { 0, 0, __tf14CLightModelObj }, { 0, 0, sym____14CLightModelObj },
+    { 0, 0, Update__14CLightModelObj }, { 0, 0, AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__14CLightModelObjPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__14CLightModelObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }, { 0, 0, AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager },
+    { 0, 0, SetBaseFrame__13CBaseModelObj }, { 0, 0, SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader },
+    { 0, 0, SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader }
+};
+#else
 /* .rodata 88 B */
 const u_int sym__vt_14CLightModelObj[22] __asm__("_vt$14CLightModelObj") = {
     0x00000000, (u_int)__tf14CLightModelObj, 0x00000000, (u_int)sym____14CLightModelObj,
@@ -293,6 +575,18 @@ const u_int sym__vt_14CLightModelObj[22] __asm__("_vt$14CLightModelObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 88 B */
+const struct __dw2_vte sym__vt_13CBaseModelObj[11] __asm__("_vt$13CBaseModelObj") = {
+    { 0, 0, __tf13CBaseModelObj }, { 0, 0, sym____13CBaseModelObj },
+    { 0, 0, Update__13CBaseModelObj }, { 0, 0, AddChunkNormalPacket__13CBaseModelObjPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__13CBaseModelObjPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__8CBaseObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }, { 0, 0, AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager },
+    { 0, 0, SetBaseFrame__13CBaseModelObj }, { 0, 0, SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader },
+    { 0, 0, SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader }
+};
+#else
 /* .rodata 88 B */
 const u_int sym__vt_13CBaseModelObj[22] __asm__("_vt$13CBaseModelObj") = {
     0x00000000, (u_int)__tf13CBaseModelObj, 0x00000000, (u_int)sym____13CBaseModelObj,
@@ -302,16 +596,42 @@ const u_int sym__vt_13CBaseModelObj[22] __asm__("_vt$13CBaseModelObj") = {
     0x00000000, (u_int)SetBaseFrame__13CBaseModelObj, 0x00000000, (u_int)SetCurrentFrame__13CBaseModelObjPQ211CMotionData12SFrameHeader,
     0x00000000, (u_int)SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 32 B */
+const struct __dw2_vte sym__vt_13CFixModelObj2[4] __asm__("_vt$13CFixModelObj2") = {
+    { 0, 0, __tf13CFixModelObj2 }, { 0, 0, sym____13CFixModelObj2 },
+    { 0, 0, AddChunkNormalPacket__13CFixModelObj2PUiP15CTextureManager }, { 0, 0, AddChunkAlphaPacket__13CFixModelObj2PUiP15CTextureManager }
+};
+#else
 /* .rodata 32 B */
 const u_int sym__vt_13CFixModelObj2[8] __asm__("_vt$13CFixModelObj2") = {
     0x00000000, (u_int)__tf13CFixModelObj2, 0x00000000, (u_int)sym____13CFixModelObj2,
     0x00000000, (u_int)AddChunkNormalPacket__13CFixModelObj2PUiP15CTextureManager, 0x00000000, (u_int)AddChunkAlphaPacket__13CFixModelObj2PUiP15CTextureManager
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 32 B */
+const struct __dw2_vte sym__vt_12CFixModelObj[4] __asm__("_vt$12CFixModelObj") = {
+    { 0, 0, __tf12CFixModelObj }, { 0, 0, sym____12CFixModelObj },
+    { 0, 0, AddChunkNormalPacket__12CFixModelObjPUiP15CTextureManager }, { 0, 0, AddChunkAlphaPacket__12CFixModelObjPUiP15CTextureManager }
+};
+#else
 /* .rodata 32 B */
 const u_int sym__vt_12CFixModelObj[8] __asm__("_vt$12CFixModelObj") = {
     0x00000000, (u_int)__tf12CFixModelObj, 0x00000000, (u_int)sym____12CFixModelObj,
     0x00000000, (u_int)AddChunkNormalPacket__12CFixModelObjPUiP15CTextureManager, 0x00000000, (u_int)AddChunkAlphaPacket__12CFixModelObjPUiP15CTextureManager
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 56 B */
+const struct __dw2_vte sym__vt_8CBaseObj[7] __asm__("_vt$8CBaseObj") = {
+    { 0, 0, __tf8CBaseObj }, { 0, 0, sym____8CBaseObj },
+    { 0, 0, __pure_virtual }, { 0, 0, __pure_virtual },
+    { 0, 0, __pure_virtual }, { 0, 0, AddChunkShadowPacket__8CBaseObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }
+};
+#else
 /* .rodata 56 B */
 const u_int sym__vt_8CBaseObj[14] __asm__("_vt$8CBaseObj") = {
     0x00000000, (u_int)__tf8CBaseObj, 0x00000000, (u_int)sym____8CBaseObj,
@@ -319,6 +639,7 @@ const u_int sym__vt_8CBaseObj[14] __asm__("_vt$8CBaseObj") = {
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
+#endif
 /* .sbss 4 B, size from next symbol */
 static u_char sym__16_GLOBAL__N_g_pad_g_fDelta[4] __asm__("_16_GLOBAL_$N$g_pad$g_fDelta");
 /* .bss 32 B, size from next symbol */

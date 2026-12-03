@@ -4,11 +4,22 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 
 extern u_int ost[3640];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *omenu[76];
+#else
 extern u_int omenu[76];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *advice_msg[72];
+#else
 extern u_int advice_msg[72];
+#endif
 #if DW2_REGION >= DW2_REGION_FR
 extern u_char bgmtest_title[855];
 #elif DW2_REGION >= DW2_REGION_US
@@ -16,15 +27,31 @@ extern u_char bgmtest_title[741];
 #else
 extern u_char bgmtest_title[437];
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *bgmplay_msg[19];
+#else
 extern u_int bgmplay_msg[19];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *cote_msg[9];
+#else
 extern u_int cote_msg[9];
+#endif
 extern u_int cote_msg_xy[16];
 extern u_int cote_key_conv[8];
 extern u_int opedl_rgb[48];
 extern u_int opedl_xy[144];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *oped_msg[11];
+#else
 extern u_int oped_msg[11];
+#endif
 extern u_int oped_char2modelno[28];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *oped_charname[28];
+#else
 extern u_int oped_charname[28];
+#endif
 extern u_int oped_char_msid[28];
 extern u_int oe_scsel_max[12];
 extern u_int oe_extinpmap[28];
@@ -40,8 +67,16 @@ extern u_int mojitb[9];
 extern u_int LS3_TAG[4];
 extern u_int LS5_TAG[4];
 extern u_int oid[1056];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *ostage_name[11];
+#else
 extern u_int ostage_name[11];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern char *numalp[10];
+#else
 extern u_int numalp[10];
+#endif
 #if DW2_REGION >= DW2_REGION_US
 extern u_int gstatus_init[2024];
 extern u_int gstatus2[38412];
@@ -1232,6 +1267,112 @@ u_int ost[3640] = {
     0x00000000, 0x00000000, 0x00000000, 0x00000000,
     0x00000000, 0x0000004c
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 304 B */
+char *omenu[76] = {
+#if DW2_REGION == DW2_REGION_FR
+    "OPTION", "OPTIONS DE JEU", "MANETTE", "SON",
+    "SCORES", "CARTE MEMOIRE (PS2)", "REGLAGE ECRAN", "MODIFIER INTRO",
+    "QUITTER", "DIFFICULTE", "FACILE", "NORMAL",
+    "DIFFICILE", "PAR DEFAUT", "QUITTER", "MODIFIER",
+    "VIBRATION", "OFF", "ON", "TYPE FLECHE",
+    "NORMAL", "INVERSE", "PAR DEFAUT", "QUITTER",
+    "HAUT PARLEUR", "STEREO", "MONO", "VOLUME FOND SONORE",
+    "VOLUME EFFETS SONORES", "TEST FOND SONORE", "PAR DEFAUT", "QUITTER",
+    "POINTS", "NB ELIM.", "TEMPS UTILISE", "QUITTER",
+    "ENREGISTRER", "CHARGER", "QUITTER", "TOUCHE START: VALEUR DEFAUT",
+    "TOUCHE O: QUITTER", "MODIFIER", "JEU", "TYPE DE JEU",
+    "TYPE1", "TYPE2", "TYPE3", "TYPE4",
+    "TOUS", "ALEATOIRE", "EDITER", "REPETER",
+    "OFF", "ON", "QUITTER", "TOUCHE START: QUITTER",
+    "GRADE", "NOM", "POINTS", "NB ELIM.",
+    "TEMPS UTILISE", "APPUYER SUR LE TOUCHE O POUR QUITTER", "SCENE 1", "SCENE 2",
+    "SCENE 3", "SCENE 4", "SCENE 5", "SCENE 6",
+    "SCENE 7", "SCENE 8", "SCENE 9", "SCENE 10",
+    "  JEU  ", "JEU", "SELECTIONNER PERSONNAGE", "APPUYER SUR LE TOUCHE START POUR QUITTER"
+#elif DW2_REGION == DW2_REGION_DE
+    "OPTION", "SPIELOPTIONEN", "CONTROLLER", "SOUND",
+    "DATENS[TZE", "SPEICHERKARTE (PS2)", "BILDSCHIRM", "ER]FFNUNG BEARBEITEN",
+    "BEENDEN", "SCHWIERIGKEITSGRAD", "EINFACH", "NORMAL",
+    "SCHWIERIG", "VORGABE", "BEENDEN", "BEARBEITEN",
+    "VIBRATION", "AUS", "EIN", "BOGENTYP",
+    "NORMAL", "UMGEKEHRT", "VORGABE", "BEENDEN",
+    "LAUTSPRECHER", "STEREO", "MONO", "BGM-LAUTST[RKE",
+    "SE-LAUTST[RKE", "BGM-TEST", "VORGABE", "BEENDEN",
+    "PUNKT", "ANZAHL K.O.S", "ZEIT", "BEENDEN",
+    "SPEICHERN", "LADEN", "BEENDEN", "START-TASTE: VORGABE",
+    "O-TASTE: BEENDEN", "BEARBEITEN", "SPIELEN", "SPIELTYP",
+    "TYP1", "TYP2", "TYP3", "TYP4",
+    "ALLE", "ZUF[LLIG", "BEARBEITEN", "WIEDERHOLEN",
+    "AUS", "EIN", "BEENDEN", "BEENDEN: START-TASTE",
+    "RANG", "NAME", "PUNKT", "ANZAHL K.O.S",
+    "ZEIT", "DR^CKEN O-TASTE BEENDEN", "SZENE 1", "SZENE 2",
+    "SZENE 3", "SZENE 4", "SZENE 5", "SZENE 6",
+    "SZENE 7", "SZENE 8", "SZENE 9", "SZENE 10",
+    "SPIELEN", "SPIELEN", "PERSON W[HLEN", "BEENDEN - START-TASTE DR^CKEN"
+#elif DW2_REGION >= DW2_REGION_EU
+    "OPTION", "GAME OPTIONS", "CONTROLLER", "SOUND",
+    "RECORDS", "MEMORY CARD (PS2)", "SCREEN ADJUST", "OPENING EDIT",
+    "EXIT", "DIFFICULTY", "EASY", "NORMAL",
+    "HARD", "DEFAULT", "EXIT", "EDIT",
+    "VIBRATION", "OFF", "ON", "BOW TYPE",
+    "NORMAL", "REVERSE", "DEFAULT", "EXIT",
+    "SPEAKER", "STEREO", "MONAURAL", "BGM VOLUME",
+    "SE VOLUME", "BGM TEST", "DEFAULT", "EXIT",
+    "POINT", "K.O.COUNT", "CLEAR TIME", "EXIT",
+    "SAVE", "LOAD", "EXIT", "START BUTTON: DEFAULT SETTING",
+    "O BUTTON: EXIT", "EDIT", "PLAY", "PLAY TYPE",
+    "TYPE1", "TYPE2", "TYPE3", "TYPE4",
+    "ALL", "RANDOM", "EDIT", "REPEAT",
+    "OFF", "ON", "EXIT", "START BUTTON: EXIT",
+    "RANK", "NAME", "POINT", "K.O.COUNT",
+    "CLEAR TIME", "PUSH O BUTTON TO EXIT", "SCENE  1", "SCENE  2",
+    "SCENE  3", "SCENE  4", "SCENE  5", "SCENE  6",
+    "SCENE  7", "SCENE  8", "SCENE  9", "SCENE 10",
+    "  PLAY  ", "PLAY", "SELECT CHARACTER", "PUSH START BUTTON TO EXIT"
+#elif DW2_REGION >= DW2_REGION_US
+    "OPTION", "GAME OPTIONS", "CONTROLLER", "SOUND",
+    "RECORDS", "MEMORY CARD (#$ &)", "SCREEN ADJUST", "OPENING EDIT",
+    "EXIT", "DIFFICULTY", "EASY", "NORMAL",
+    "HARD", "DEFAULT", "EXIT", "EDIT",
+    "VIBRATION", "OFF", "ON", "BOW TYPE",
+    "NORMAL", "REVERSE", "DEFAULT", "EXIT",
+    "SPEAKER", "STEREO", "MONAURAL", "BGM VOLUME",
+    "SE VOLUME", "BGM TEST", "DEFAULT", "EXIT",
+    "POINT", "K.O.COUNT", "CLEAR TIME", "EXIT",
+    "SAVE", "LOAD", "EXIT", "START:DEFAULT SETTING",
+    "O:EXIT", "EDIT", "PLAY", "PLAY TYPE",
+    "TYPE1", "TYPE2", "TYPE3", "TYPE4",
+    "ALL", "RANDOM", "EDIT", "REPEAT",
+    "OFF", "ON", "EXIT", "START:EXIT",
+    "RANK", "NAME", "POINT", "K.O.COUNT",
+    "CLEAR TIME", "PUSH O TO EXIT", "SCENE 1", "SCENE 2",
+    "SCENE 3", "SCENE 4", "SCENE 5", "SCENE 6",
+    "SCENE 7", "SCENE 8", "SCENE 9", "SCENE 10",
+    "PLAY", "PLAY", "SELECT CHARACTER", "PUSH START TO EXIT"
+#else
+    "OPTION", "GAME OPTIONS", "CONTROLLER", "SOUND",
+    "RECORDS", "MEMORY CARD (#$&)", "SCREEN ADJUST", "OPENING EDIT",
+    "EXIT", "DIFFICULTY", "EASY", "NORMAL",
+    "HARD", "DEFAULT", "EXIT", "EDIT",
+    "VIBRATION", "OFF", "ON", "BOW TYPE",
+    "NORMAL", "REVERSE", "DEFAULT", "EXIT",
+    "SPEAKER", "STEREO", "MONAURAL", "BGM VOLUME",
+    "SE VOLUME", "BGM TEST", "DEFAULT", "EXIT",
+    "POINT", "K.O.COUNT", "CLEAR TIME", "EXIT",
+    "SAVE", "LOAD", "EXIT", "START:DEFAULT SETTING",
+    "X:EXIT", "EDIT", "PLAY", "PLAY TYPE",
+    "TYPE1", "TYPE2", "TYPE3", "TYPE4",
+    "ALL", "RANDOM", "EDIT", "REPEAT",
+    "OFF", "ON", "EXIT", "START:EXIT",
+    "RANK", "NAME", "POINT", "K.O.COUNT",
+    "CLEAR TIME", "PUSH X TO EXIT", "SCENE 1", "SCENE 2",
+    "SCENE 3", "SCENE 4", "SCENE 5", "SCENE 6",
+    "SCENE 7", "SCENE 8", "SCENE 9", "SCENE 10",
+    "PLAY", "PLAY", "SELECT CHARACTER", "PUSH START TO EXIT"
+#endif
+};
+#else
 /* .data 304 B */
 u_int omenu[76] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -1336,6 +1477,100 @@ u_int omenu[76] = {
     (u_int)"PLAY", (u_int)"PLAY", (u_int)"SELECT CHARACTER", (u_int)"PUSH START TO EXIT"
 #endif
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 288 B */
+char *advice_msg[72] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Affiche et modifie les param\263tres qui affectent tout le jeu.", "Affiche et modifie les param\263tres de la manette.", "Affiche et modifie les param\263tres Fond sonore et Effets sonores.", "Affiche les meilleurs scores du jeu.",
+    "Enregistre, charge les donn\262es du jeu.", "R\263gle la position de l'\262cran.", "Affiche et modifie les param\263tres d'introduction.", "Affiche le menu principal.",
+    "Modifie le niveau de difficult\262 \261 l'aide de la touche directionnelle.", "R\262tablit les valeurs par d\262faut des param\263tres Options de jeu \261 l'aide du touche \277.", "Affiche le menu d'options.", "",
+#elif DW2_REGION == DW2_REGION_DE
+    "Einstellungen einsehen und {ndern, die das gesamte Spiel betreffen.", "Die Controller-Einstellungen einsehen und {ndern.", "Die Einstellungen f|r Hintergrundmusik (BGM) und Soundeffekte (SE) einsehen und {ndern.", "Die Spieldatens{tze einsehen.",
+    "Spieldaten speichern oder laden.", "Die Bildschirmposition einstellen.", "Er}ffnungseinstellungen einsehen und {ndern.", "Zur|ck zum Hauptmen|.",
+    "Den Schwierigkeitsgrad des Spiels mit dem Richtungstaste einstellen.", "Die Spieloptionen mit \277-Taste auf die Standardwerte zur|cksetzen.", "Zur|ck zum Optionsmen|.", "",
+#elif DW2_REGION >= DW2_REGION_EU
+    "Review and adjust settings which affect the entire game.", "Review and adjust the Controller settings.", "Review and adjust the BGM and SE settings.", "Review the game records.",
+    "Save, Load game data.", "Adjust screen positioning.", "Review and adjust Opening settings.", "Return to main menu.",
+    "Adjust the game difficulty using the directional button.", "Return Game Options settings to default using the \277 button.", "Return to the option menu.", "",
+#elif DW2_REGION >= DW2_REGION_US
+    "Review and adjust settings which affect the entire game.", "Review and adjust the Controller settings.", "Review and adjust the BGM and SE settings.", "Review the game records.",
+    "Save, Load game data.", "Adjust screen positioning.", "Review and adjust Opening settings.", "Return to main menu.",
+    "Adjust the game difficulty using the directional button.", "Return Game Options settings to default using the | button.", "Return to the option menu.", "",
+#else
+    "\203Q\201[\203\200\221S\224\312\202\311\212\326\202\267\202\351\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\203R\203\223\203g\203\215\201[\203\211\202\314\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\202a\202f\202l\201A\202r\202d\202\314\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\203v\203\214\203C\202\265\202\275\213L\230^\202\360\214\251\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\267\201B",
+    "\203Q\201[\203\200\203f\201[\203^\202\314\203Z\201[\203u\201A\203\215\201[\203h\202\360\215s\202\242\202\334\202\267\201B", "\211\346\226\312\210\312\222u\202\314\222\262\220\256\202\360\215s\202\242\202\334\202\267\201B", "\203I\201[\203v\203j\203\223\203O\202\314\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\203\201\203C\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B",
+    "\203Q\201[\203\200\202\314\223\357\210\325\223x\202\360\220\335\222\350\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B", "\203Q\201[\203\200\203I\203v\203V\203\207\203\223\202\314\220\335\222\350\202\360\225W\217\200\202\314\220\335\222\350\202\311\226\337\202\265\202\334\202\267\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", "\203I\203v\203V\203\207\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B", "",
+#endif
+    "", "", "", "",
+#if DW2_REGION == DW2_REGION_FR
+    "R\263gle les boutons de la manette.", "Active/d\262sactive la fonction de vibration de la manette.", "Modifie les touches de vis\262e de la fl\263che \261 l'aide de la touche directionnelle.", "R\262tablit les valeurs par d\262faut des param\263tres de la manette.",
+    "Affiche le menu d'options.", "", "", "",
+    "S\262lectionne le haut-parleur \261 l'aide de la touche directionnelle.", "R\263gle le volume Fond sonore \261 l'aide de la touche directionnelle.", "R\263gle le volume Effets sonores \261 l'aide de la touche directionnelle.", "Affiche les valeurs Fond sonore.",
+    "R\262tablit les valeurs par d\262faut des param\263tres Son.", "Affiche le menu d'options.", "", "",
+    "Affiche le classement des 10 meilleurs officiers par nombre de points.", "Affiche le classement des 10 meilleurs officiers par nombre d'ennemis \262limin\262s.", "Affiche le classement des 10 meilleurs officiers par temps utilis\262.", "Affiche le menu d'options.",
+#elif DW2_REGION == DW2_REGION_DE
+    "Controller-Kn}pfe einstellen.", "Vibrationsfunktion des Controllers aktivieren/deaktivieren.", "Die Zielsteuerung des Bogens mit dem Richtungstaste einstellen.", "Die Einstellungen des Controllers auf die Standardwerte zur|cksetzen.",
+    "Zur|ck zum Optionsmen|.", "", "", "",
+    "Den Lautsprechertyp mit dem Richtungstaste einstellen.", "Die Lautst{rke der Hintergrundmusik mit dem Richtungstaste einstellen.", "Die Lautst{rke der Soundeffekte mit dem Richtungstaste einstellen.", "Hintergrundmusik einsehen.",
+    "Die Soundeinstellungen auf die Standardwerte zur|cksetzen.", "Zur|ck zum Optionsmen|.", "", "",
+    "Die 10 punktbesten Offiziere einsehen", "Die 10 Offiziere mit den meisten K.O.s einsehen", "Die 10 zeitbesten Offiziere einsehen", "Zur|ck zum Optionsmen|.",
+#elif DW2_REGION >= DW2_REGION_US
+    "Adjust controller buttons.", "Turn the controller's vibration function On/Off.", "Adjust the bow's targeting controls using the directional button.", "Return the Controller settings to default.",
+    "Return to the option menu.", "", "", "",
+    "Select the speaker type using the directional button.", "Adjust BGM volume using the directional button.", "Adjust SE volume using the directional button.", "Review game BGMs.",
+    "Return the Sound settings to default.", "Return to the option menu.", "", "",
+    "Review the Officer Point Best 10 Hall of Fame.", "Review the Officer K.O. Best 10 Hall of Fame.", "Review the Officer Time Best 10 Hall of Fame.", "Return to the option menu.",
+#else
+    "\203R\203\223\203g\203\215\201[\203\211\202\314\203{\203^\203\223\212\204\202\350\223\226\202\304\202\360\225\317\215X\202\305\202\253\202\334\202\267\201B", "\203R\203\223\203g\203\215\201[\203\211\202\314\220U\223\256\213@\224\\\202\314\203I\203\223\201E\203I\203t\202\360\220\335\222\350\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B", "\213|\215\\\202\246\216\236\202\314\225\373\214\374\203L\201[\202\314\223\374\227\315\203^\203C\203v\202\360\220\335\222\350\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B", "\203R\203\223\203g\203\215\201[\203\211\202\314\220\335\222\350\202\360\225W\217\200\202\314\220\335\222\350\202\311\226\337\202\265\202\334\202\267\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B",
+    "\203I\203v\203V\203\207\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B", "", "", "",
+    "\203X\203s\201[\203J\201[\202\314\203^\203C\203v\202\360\214\210\222\350\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B", "\202a\202f\202l\202\314\203{\203\212\203\205\201[\203\200\202\360\222\262\220\256\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\222\262\220\256\202\265\202\304\202\255\202\276\202\263\202\242\201B", "\202r\202d\202\314\203{\203\212\203\205\201[\203\200\202\360\222\262\220\256\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\222\262\220\256\202\265\202\304\202\255\202\276\202\263\202\242\201B", "\203Q\201[\203\200\222\206\202\305\216g\202\355\202\352\202\304\202\242\202\351\202a\202f\202l\202\360\222\256\202\255\202\261\202\306\202\252\202\305\202\253\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\221\360\202\265\202\304\201\233\203{\203^\203\223\202\360\211\237\202\265\202\304\202\255\202\276\202\263\202\242\201B",
+    "\203T\203E\203\223\203h\202\314\220\335\222\350\202\360\225W\217\200\202\314\220\335\222\350\202\311\226\337\202\265\202\334\202\267\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", "\203I\203v\203V\203\207\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B", "", "",
+    "\225\220\214M\203|\203C\203\223\203g\202\314\203x\203X\203g\202P\202O\202\360\214\251\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\267\201B", "\202j\201D\202n\201D\202b\202n\202t\202m\202s\202\314\203x\203X\203g\202P\202O\202\360\214\251\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\267\201B", "\202b\202k\202d\202`\202q\201@\202s\202h\202l\202d\202\314\203x\203X\203g\202P\202O\202\360\214\251\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\267\201B", "\203I\203v\203V\203\207\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B",
+#endif
+    "", "", "", "",
+#if DW2_REGION == DW2_REGION_FR
+    "Enregistre tous les meilleurs scores et les param\263tres \261 l'aide du touche \277.", "Charge tous les meilleurs scores et les param\263tres \261 l'aide du touche \277.", "Affiche le menu d'options.", "",
+#elif DW2_REGION == DW2_REGION_DE
+    "Alle Datens{tze und Einstellungen mit \277-Taste speichern.", "Alle Datens{tze und Einstellungen mit \277-Taste laden.", "Zur|ck zum Optionsmen|.", "",
+#elif DW2_REGION >= DW2_REGION_EU
+    "Save all records and settings using the \277 button.", "Load all records and settings using the \277 button.", "Return to the option menu.", "",
+#elif DW2_REGION >= DW2_REGION_US
+    "Save all records and settings using the | button.", "Load all records and settings using the | button.", "Return to the option menu.", "",
+#else
+    "\212e\216\355\220\335\222\350\201A\203\214\203R\201[\203h\202\360\203Z\201[\203u\202\265\202\334\202\267\201B\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\203Z\201[\203u\202\265\202\334\202\267\201B", "\212e\216\355\220\335\222\350\201A\203\214\203R\201[\203h\202\360\203\215\201[\203h\202\265\202\334\202\267\201B\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\203\215\201[\203h\202\265\202\334\202\267\201B", "\203I\203v\203V\203\207\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B", "",
+#endif
+    "", "", "", "",
+    "", "", "", "",
+    "", "", "", "",
+#if DW2_REGION == DW2_REGION_FR
+    "S\262lectionne le personnage de l'introduction.", "Lance la s\262quence d'introduction.", "S\262lectionne le type de jeu \261 l'aide de la touche directionnelle.", "Activez ou non la s\262quence d'introduction en boucle \261 l'aide de la touche directionnelle.",
+    "Affiche le menu d'options.", "", "", "",
+    "Maintenez le touche \261 modifier et affectez-lui une nouvelle commande \261 l'aide de la touche directionnelle.", "S\262lectionnez une partie \261 l'aide de la touche directionnelle.", "", "Repositionne l'\262cran. Appuyez sur touche Start pour r\262tablir la position par d\262faut ou sur touche \276 pour revenir au menu.",
+    "S\262lectionnez une sc\263ne \261 l'aide de la touche directionnelle.", "S\262lectionnez un personnage \261 l'aide de la touche directionnelle.", "Appuyez sur le touche \277 pour afficher l'introduction.", ""
+#elif DW2_REGION == DW2_REGION_DE
+    "Person f|r Er}ffnung w{hlen", "Er}ffnungssequenz starten.", "Spielstil mit dem Richtungstaste w{hlen.", "Mit dem Richtungstaste w{hlen, ob die Er}ffnungssequenz als Schleife wiederholt werden soll.",
+    "Zur|ck zum Optionsmen|.", "", "", "",
+    "Halten Sie den Taste gedr|ckt, den Sie {ndern wollen,  und verwenden Sie den Richtungstaste, um den gew|nschten Befehl f|r diesen Taste zu w{hlen. Dr|cken Sie den Start-Taste, um zum Men| zur|ckzukehren.", "Den Abschnitt mit dem Richtungstaste w{hlen.", "", "Den Bildschirm neu positionieren. Start-Taste dr|cken, um Standardeinstellung zu w{hlen. \276-Taste dr|cken, um zum Men| zur|ckzukehren.",
+    "W{hlen Sie mit dem Richtungstaste eine Szene.", "W{hlen Sie mit dem Richtungstaste eine Person.", "Dr|cken Sie \277-Taste, um zur Er}ffnung zu gehen.", ""
+#elif DW2_REGION >= DW2_REGION_EU
+    "Select Opening character.", "Begin the opening sequence.", "Select play style using the directional button.", "Select whether or not to loop the opening sequence using the directional button.",
+    "Return to the option menu.", "", "", "",
+    "While pressing the button you wish to change, use the directional button to choose the command for that button. Press the Start button to return to the menu.", "Select stage using the directional button.", "", "Reposition the screen. Press Start for default. Press the \276 button to return to the menu.",
+    "Use the directional button to select a scene.", "Select character using the directional button.", "Press the \277 button to go to the Opening.", ""
+#elif DW2_REGION >= DW2_REGION_US
+    "Select Opening character.", "Begin the opening sequence.", "Select play style using the directional button.", "Select whether or not to loop the opening sequence using the directional button.",
+    "Return to the option menu.", "", "", "",
+    "While pressing the button you wish to change, use the directional button to choose the command for that button. Press the Start button to return to the menu.", "Select stage using the directional button.", "", "Reposition the screen. Press Start for default. Press the { button to return to the menu.",
+    "Use the directional button to select a scene.", "Select character using the directional button.", "Press the | button to go to the Opening.", ""
+#else
+    "\203I\201[\203v\203j\203\223\203O\202\314\203L\203\203\203\211\203N\203^\201[\202\360\220\335\222\350\202\305\202\253\202\334\202\267\201B", "\203I\201[\203v\203j\203\223\203O\202\360\216\300\215s\202\265\202\334\202\267\201B", "\203I\201[\203v\203j\203\223\203O\202\314\203v\203\214\203C\225\373\226@\202\360\220\335\222\350\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B", "\203I\201[\203v\203j\203\223\203O\202\360\214J\202\350\225\324\202\265\216\300\215s\202\267\202\351\202\251\202\307\202\244\202\251\202\360\220\335\222\350\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B",
+    "\203I\203v\203V\203\207\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B", "", "", "",
+    "\225\317\215X\202\265\202\275\202\242\203{\203^\203\223\202\360\211\237\202\265\202\310\202\252\202\347\201A\225\373\214\374\203L\201[\217\343\211\272\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\203{\203^\203\223\202\360\227\243\202\267\202\306\214\210\222\350\202\265\202\334\202\267\201B\203X\203^\201[\203g\203{\203^\203\223\202\360\211\237\202\267\202\306\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B", "\225\373\214\374\203L\201[\215\266\211E\202\305\203X\203e\201[\203W\202\252\220\330\202\350\221\326\202\355\202\350\202\334\202\267\201B", "", "\225\373\214\374\203L\201[\202\305\211\346\226\312\202\314\210\312\222u\202\360\222\262\220\256\202\265\202\304\202\255\202\276\202\263\202\242\201B\203X\203^\201[\203g\203{\203^\203\223\202\360\211\237\202\267\202\306\225W\217\200\202\314\210\312\222u\202\311\226\337\202\350\202\334\202\267\201B\201~\203{\203^\203\223\202\360\211\237\202\267\202\306\217I\227\271\202\265\202\334\202\267\201B",
+    "\225\373\214\374\203L\201[\202\305\220\335\222\350\202\265\202\275\202\242\203V\201[\203\223\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", "\225\373\214\374\203L\201[\202\305\203L\203\203\203\211\203N\203^\201[\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", "\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\203I\201[\203v\203j\203\223\203O\202\360\216\300\215s\202\265\202\334\202\267\201B", ""
+#endif
+};
+#else
 /* .data 288 B */
 u_int advice_msg[72] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -1427,6 +1662,7 @@ u_int advice_msg[72] = {
     (u_int)"\225\373\214\374\203L\201[\202\305\220\335\222\350\202\265\202\275\202\242\203V\201[\203\223\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", (u_int)"\225\373\214\374\203L\201[\202\305\203L\203\203\203\211\203N\203^\201[\202\360\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", (u_int)"\201\233\203{\203^\203\223\202\360\211\237\202\267\202\306\201A\203I\201[\203v\203j\203\223\203O\202\360\216\300\215s\202\265\202\334\202\267\201B", (u_int)""
 #endif
 };
+#endif
 #if DW2_REGION == DW2_REGION_FR
 /* .data 855 B */
 u_char bgmtest_title[855] = {
@@ -1684,6 +1920,36 @@ u_char bgmtest_title[437] = {
     0x81, 0x40, 0x81, 0x40, 0x00
 #endif
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 76 B */
+char *bgmplay_msg[19] = {
+#if DW2_REGION == DW2_REGION_FR
+    "TEMPETE JAUNE", "SUR LE CHAMP DE BATAILLE", "TEMPS DE CRISE", "REVIREMENT DE SITUATION",
+    "POUVOIR & GLOIRE", "SOUFFLE DIVIN", "ATTAQUE SURPRISE", "NAVIRES EN FLAMMES",
+    "DESTRUCTION", "GRAVITE", "TERRE SACREE", "DYNASTY WARRIORS",
+    "JEU DIFFICILE", "OPPRESSION", "CONCLUSION", "VENT DE LA MORT",
+    "CELEBRATION DE LA VICTOIRE", "COUR DES GUERRIERS", "TERRE SANS FRONTIERES"
+#elif DW2_REGION == DW2_REGION_DE
+    "GELBER STURM", "IN DIE SCHLACHT", "KRISE", "GEGEN DIE ^BERMACHT",
+    "KRAFT UND HERRLICHKEIT", "G]TTLICHER WIND", "^BERRASCHUNGSANGRIFF", "IN FLAMMEN",
+    "ZEIT ZUM STERBEN", "SCHWERKRAFT", "HEILIGER BODEN", "DYNASTY WARRIORS",
+    "HARTES SPIEL", "UNTERDR^CKUNG", "ZUSAMMENFASSUNG", "TODESHIEB",
+    "SIEGESPARADE", "EHRENHALLE DER KRIEGER", "DAS ENDLOSE FELD"
+#elif DW2_REGION >= DW2_REGION_US
+    "YELLOW STORM", "JUMP INTO THE BATTLEFIELD", "CRISIS", "AGAINST ALL ODDS",
+    "POWER & GLORY", "DIVINE WIND", "SURPRISE ATTACK", "IN FLAMES",
+    "KILLING TIME", "GRAVITY", "SACRED GROUND", "DYNASTY WARRIORS",
+    "ROUGH PLAY", "OPPRESSION", "IN CONCLUSION", "DEATHBLOW",
+    "VICTORY JUBILEE", "HALL OF WARRIORS", "THE BOUNDLESS GROUND"
+#else
+    "\201u\202x\202d\202k\202k\202n\202v\201@\202r\202s\202n\202q\202l\201v", "\201u\202i\202t\202l\202o\201@\202h\202m\202s\202n\201@\202s\202g\202d\201@\202a\202`\202s\202s\202k\202d\202e\202h\202d\202k\202c\201v", "\201u\202b\202q\202h\202r\202h\202r\201v", "\201u\202`\202f\202`\202h\202m\202r\202s\201@\202`\202k\202k\201@\202n\202c\202c\202r\201v",
+    "\201u\202o\202n\202v\202d\202q\201@\201\225\201@\202f\202k\202n\202q\202x\201v", "\201u\202c\202h\202u\202h\202m\202d\201@\202v\202h\202m\202c\201v", "\201u\202r\202t\202q\202o\202q\202h\202r\202d\201@\202`\202s\202s\202`\202b\202j\201v", "\201u\202h\202m\201@\202e\202k\202`\202l\202d\202r\201v",
+    "\201u\202j\202h\202k\202k\202h\202m\202f\201@\202s\202h\202l\202d\201v", "\201u\202f\202q\202`\202u\202h\202s\202x\201v", "\201u\202r\202`\202b\202q\202d\202c\201@\202f\202q\202n\202t\202m\202c\201v", "\201u\202c\202x\202m\202`\202r\202s\202x\201@\202v\202`\202q\202q\202h\202n\202q\202r\201v",
+    "\201u\202q\202n\202t\202f\202g\201@\202o\202k\202`\202x\201v", "\201u\202n\202o\202o\202q\202d\202r\202r\202h\202n\202m\201v", "\201u\202h\202m\201@\202b\202n\202m\202b\202k\202t\202r\202h\202n\202m\201v", "\201u\202c\202d\202`\202s\202g\202a\202k\202n\202v\201v",
+    "\201u\202u\202h\202b\202s\202n\202q\202x\201@\202i\202t\202a\202h\202k\202d\202d\201v", "\201u\202g\202`\202k\202k\201@\202n\202e\201@\202v\202`\202q\202q\202h\202n\202q\202r\201v", "\201u\202s\202g\202d\201@\202a\202n\202t\202m\202c\202k\202d\202r\202r\201@\202f\202q\202n\202t\202m\202c\201v"
+#endif
+};
+#else
 /* .data 76 B */
 u_int bgmplay_msg[19] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -1712,6 +1978,29 @@ u_int bgmplay_msg[19] = {
     (u_int)"\201u\202u\202h\202b\202s\202n\202q\202x\201@\202i\202t\202a\202h\202k\202d\202d\201v", (u_int)"\201u\202g\202`\202k\202k\201@\202n\202e\201@\202v\202`\202q\202q\202h\202n\202q\202r\201v", (u_int)"\201u\202s\202g\202d\201@\202a\202n\202t\202m\202c\202k\202d\202r\202r\201@\202f\202q\202n\202t\202m\202c\201v"
 #endif
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 36 B */
+char *cote_msg[9] = {
+#if DW2_REGION == DW2_REGION_FR
+    "AUCUN", "ATTAQUER", "CHARGER", "SPECIAL",
+    "SAUTER", "DEPLACER", "FLECHE", "CARTE",
+    "NOM"
+#elif DW2_REGION == DW2_REGION_DE
+    "KEINE", "ATTACKE", "ANGRIFF", "SPEZIAL",
+    "SPRINGEN", "VERSCHIEBEN", "BOGEN", "KARTE",
+    "NAME"
+#elif DW2_REGION >= DW2_REGION_US
+    "NONE", "ATTACK", "CHARGE", "SPECIAL",
+    "JUMP", "SHIFT", "BOW", "MAP",
+    "NAME"
+#else
+    "\202m\202n\202m\202d", "\202`\202s\202s\202`\202b\202j", "\202b\202g\202`\202q\202f\202d", "\202r\202o\202d\202b\202h\202`\202k",
+    "\202i\202t\202l\202o", "\202r\202g\202h\202e\202s", "\202a\202n\202v", "\202l\202`\202o",
+    "\202m\202`\202l\202d"
+#endif
+};
+#else
 /* .data 36 B */
 u_int cote_msg[9] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -1732,6 +2021,7 @@ u_int cote_msg[9] = {
     (u_int)"\202m\202`\202l\202d"
 #endif
 };
+#endif
 /* .data 64 B */
 u_int cote_msg_xy[16] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -1854,6 +2144,28 @@ u_int opedl_xy[144] = {
     0x00000072, 0x00000154, 0x00000072, 0x0000000f
 #endif
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 44 B */
+char *oped_msg[11] = {
+#if DW2_REGION == DW2_REGION_FR
+    "Combat fant\272me", "Duel", "Embuscade", "Force meurtri\263re",
+    "Manoeuvres dilatoires", "Seigneur de la guerre", "Affrontement", "Combat des rois",
+    "Rivaux", "H\262ros", "Attaque concert\262e"
+#elif DW2_REGION == DW2_REGION_DE
+    "Imitator", "Veteran", "Blitz", "Zerst}rer",
+    "Mehrfachtalent", "Kriegsherr", "Unbezwingbar", "Unbesiegbar",
+    "Rivale", "Unvergleichlich", "Zusammenarbeit"
+#elif DW2_REGION >= DW2_REGION_US
+    "Shadow Fighting", "Duel", "Ambush", "Juggernaut",
+    "Evasive Maneuvers", "Warlord", "The Clash", "Battle Royal",
+    "The Rivals", "The Heroes", "Concert"
+#else
+    "\211\211\225\220", "\227\373\225\220", "\210\352\221M", "\224\255\224j",
+    "\227\325\213@", "\214R\216t", "\214\203\223\313", "\223\226\220\347",
+    "\217h\223G", "\226\263\221o", "\211\211\221t"
+#endif
+};
+#else
 /* .data 44 B */
 u_int oped_msg[11] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -1874,6 +2186,7 @@ u_int oped_msg[11] = {
     (u_int)"\217h\223G", (u_int)"\226\263\221o", (u_int)"\211\211\221t"
 #endif
 };
+#endif
 /* .data 112 B */
 u_int oped_char2modelno[28] = {
     0x00000005, 0x0000000a, 0x00000001, 0x0000000b,
@@ -1884,6 +2197,28 @@ u_int oped_char2modelno[28] = {
     0x00000014, 0x00000016, 0x00000017, 0x00000010,
     0x00000004, 0x0000001b, 0x00000006, 0x00000002
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 112 B */
+char *oped_charname[28] = {
+#if DW2_REGION >= DW2_REGION_US
+    "Zhao Yun", "Guan Yu", "Zhang Fei", "Huang Zhong",
+    "Ma Chao", "Zhuge Liang", "Jiang Wei", "Liu Bei",
+    "Xiahou Dun", "Dian Wei", "Xu Zhu", "Xiahou Yuan",
+    "Zhang Liao", "Sima Yi", "Cao Cao", "Zhou Yu",
+    "Lu Xun", "Taishi Ci", "Lu Meng", "Gan Ning",
+    "Sun Shang Xiang", "Sun Jian", "Sun Quan", "Lu Bu",
+    "Diao Chan", "Dong Zhuo", "Yuan Shao", "Zhang Jiao"
+#else
+    "\346\342\211_", "\212\326\211H", "\222\243\224\362", "\211\251\222\211",
+    "\224n\222\264", "\217\224\212\213\227\272", "\233I\210\333", "\227\253\224\365",
+    "\211\304\214\362\223\325", "\223T\350\350", "\213\226\222\226", "\211\304\214\362\225\243",
+    "\222\243\227\311", "\216i\224n\234\362", "\221\202\221\200", "\216\374\340\357",
+    "\227\244\221\273", "\221\276\216j\216\234", "\230C\226\326", "\212\303\224J",
+    "\221\267\217\256\215\201", "\221\267\214\230", "\221\267\214\240", "\230C\225z",
+    "\346\270\220\344", "\223\237\221\354", "\345\315\217\320", "\222\243\212p"
+#endif
+};
+#else
 /* .data 112 B */
 u_int oped_charname[28] = {
 #if DW2_REGION >= DW2_REGION_US
@@ -1904,6 +2239,7 @@ u_int oped_charname[28] = {
     (u_int)"\346\270\220\344", (u_int)"\223\237\221\354", (u_int)"\345\315\217\320", (u_int)"\222\243\212p"
 #endif
 };
+#endif
 /* .data 112 B */
 u_int oped_char_msid[28] = {
     0x00000000, 0x00000001, 0x00000002, 0x00000014,
@@ -2575,6 +2911,28 @@ u_int oid[1056] = {
 #endif
     0x00000020, 0x00000020, 0x00000020
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 44 B */
+char *ostage_name[11] = {
+#if DW2_REGION == DW2_REGION_FR
+    "L\262gende du royaume Wei", "L\262gende du royaume Wu", "L\262gende du royaume Shu", "R\262volte des Turbans Jaunes",
+    "Bataille de la Passe de Hu Lao", "Bataille de Guan Du", "Bataille de Chang Ban", "Bataille de Chi Bi",
+    "Bataille de He Fei", "Bataille de Yi Ling", "Bataille des plaines de Wu Zhang"
+#elif DW2_REGION == DW2_REGION_DE
+    "Die Legende der Wei", "Die Legende der Wu", "Die Legende der Shu", "Der Aufstand der Gelben Turbane",
+    "Die Schlacht am Hu-Lao-Tor", "Die Schlacht bei Guan Du", "Die Schlacht bei Chang Ban", "Die Schlacht bei Chi Bi",
+    "Die Schlacht bei He Fei", "Die Schlacht bei Yi Ling", "Die Schlacht auf der Wu-Zhang-Ebene"
+#elif DW2_REGION >= DW2_REGION_US
+    "The Legend of Wei", "The Legend of Wu", "The Legend of Shu", "The Yellow Turbans",
+    "Hu Lao Gate", "Guan Du", "Chang Ban", "Chi Bi",
+    "He Fei", "Yi Ling", "Wu Zhang Plains"
+#else
+    "\351\260\223`", "\214\340\223`", "\345\206\223`", "\211\251\213\320\202\314\227\220",
+    "\214\325\230S\212\326\202\314\220\355\202\242", "\212\257\223n\202\314\220\355\202\242", "\222\267\215\342\202\314\220\355\202\242", "\220\324\225\307\202\314\220\355\202\242",
+    "\215\207\224\354\202\314\220\355\202\242", "\210\316\227\313\202\314\220\355\202\242", "\214\334\217\344\214\264\202\314\220\355\202\242"
+#endif
+};
+#else
 /* .data 44 B */
 u_int ostage_name[11] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -2595,6 +2953,29 @@ u_int ostage_name[11] = {
     (u_int)"\215\207\224\354\202\314\220\355\202\242", (u_int)"\210\316\227\313\202\314\220\355\202\242", (u_int)"\214\334\217\344\214\264\202\314\220\355\202\242"
 #endif
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 40 B */
+char *numalp[10] = {
+#if DW2_REGION == DW2_REGION_FR
+    " 1ER ", " 2EME", " 3EME", " 4EME",
+    " 5EME", " 6EME", " 7EME", " 8EME",
+    " 9EME", "10EME"
+#elif DW2_REGION == DW2_REGION_DE
+    " 1.", " 2.", " 3.", " 4.",
+    " 5.", " 6.", " 7.", " 8.",
+    " 9.", "10."
+#elif DW2_REGION >= DW2_REGION_US
+    " 1ST", " 2ND", " 3RD", " 4TH",
+    " 5TH", " 6TH", " 7TH", " 8TH",
+    " 9TH", "10TH"
+#else
+    "\201@\202P\202r\202s", "\201@\202Q\202m\202c", "\201@\202R\202q\202c", "\201@\202S\202s\202g",
+    "\201@\202T\202s\202g", "\201@\202U\202s\202g", "\201@\202V\202s\202g", "\201@\202W\202s\202g",
+    "\201@\202X\202s\202g", "\202P\202O\202s\202g"
+#endif
+};
+#else
 /* .data 40 B */
 u_int numalp[10] = {
 #if DW2_REGION == DW2_REGION_FR
@@ -2615,6 +2996,7 @@ u_int numalp[10] = {
     (u_int)"\201@\202X\202s\202g", (u_int)"\202P\202O\202s\202g"
 #endif
 };
+#endif
 /* .data 8096 B */
 #if DW2_REGION >= DW2_REGION_US
 u_int gstatus_init[2024] = {
