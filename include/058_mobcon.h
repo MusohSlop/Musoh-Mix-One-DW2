@@ -134,7 +134,11 @@ extern unsigned long long eventTable;
 extern void *pFragRockHead;
 extern int fragRockNum;
 extern MobjVector fragRockAc[], fragRockOffset[], fragRockRot[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern float get_height2(float *, float *, void *, int);   /* PC (64-bit): the ground out-pointer (0 here) */
+#else
 extern float get_height2(float *, float *, int, int);
+#endif
 extern void sceVu0ScaleVector(MobjVector, MobjVector, float);
 extern int CheckInCobj(MobjVector);
 extern void effect_smoke(float *, int, int, int, int, float);
@@ -212,7 +216,11 @@ extern void SetFragPotTable(int);   /* as defined */
 extern void SetFragPotTable(unsigned char);
 #endif
 extern void SetTableState(int, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 
 /* Inline copy of CheckMobjEventFlag. */
 static __inline__ int mobcon_check_event_flag(int no)

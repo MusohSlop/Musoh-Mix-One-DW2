@@ -52,8 +52,16 @@ static u_int g_nFadeOut[1];
 static u_int g_nFadeStep[1];
 static u_int g_nLoadRangeNum[1];
 static u_int g_nLoadCount[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pArena[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pArena[4];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pCurrentArena[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pCurrentArena[4];
+#endif
 static u_char g_displayList[256];
 static u_char bUseTexture[232];
 static u_char bUseModel[352];
@@ -168,9 +176,17 @@ static u_int g_nLoadCount[1] = {
     0
 };
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pArena[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pArena[4];
+#endif
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pCurrentArena[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pCurrentArena[4];
+#endif
 /* .bss 256 B, size from next symbol */
 static u_char g_displayList[256];
 /* .bss 232 B, size from next symbol */

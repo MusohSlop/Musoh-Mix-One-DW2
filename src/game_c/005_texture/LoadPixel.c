@@ -26,7 +26,11 @@ extern sceGsLoadImage LoadImageEnv;
 extern TexBuffData *gulTexData;
 
 extern void FlushCache(int), SetDraw(int), WaitLoadImage(void), free(void *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *, const void *, __SIZE_TYPE__), *pMalloc(unsigned int);
+#else
 extern void *memcpy(void *, const void *, unsigned int), *pMalloc(unsigned int);
+#endif
 extern int sceGsExecLoadImage(sceGsLoadImage *, u128 *);
 extern int sceGsSetDefLoadImage(sceGsLoadImage *, short, short, short, short, short, short, short);
 

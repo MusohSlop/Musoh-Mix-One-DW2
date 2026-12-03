@@ -107,7 +107,13 @@ typedef struct Sheet {                /* 624 bytes */
 
 extern u64 SHEET_TAG[2];
 typedef unsigned int u128 __attribute__((mode(TI)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+typedef struct sceVif1Packet { u128 *pBase; u32 *pCur; u32 pad[__SIZEOF_POINTER__ == 8 ? 4 : 6]; } sceVif1Packet;
+#else
 typedef struct sceVif1Packet { u128 *pBase; u32 *pCur; u32 pad[6]; } sceVif1Packet;
+#endif
 extern sceVif1Packet gVif1Packet[];
 extern u64 gDither[];
 extern u128 EffDimxReg[3], EffDimxRegD[3], RetDimxReg[3];
@@ -168,7 +174,11 @@ void init_rambuWA(float *position, float *rotation, int type);   /* as defined *
 #else
 void init_rambuWA(float *position, float *rotation, u16 type);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+float get_height2(float *position, float *rotation, void *a, int b);   /* PC (64-bit): the ground out-pointer (0 here) */
+#else
 float get_height2(float *position, float *rotation, int a, int b);
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): a cont-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
@@ -191,7 +201,11 @@ typedef struct RambuEffect {
     sceVu0FVECTOR position;           /* 0x20 */
 } RambuEffect;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memset(void *dst, int value, __SIZE_TYPE__ size);
+#else
 void *memset(void *dst, int value, unsigned int size);
+#endif
 void GetViewPos(float *position);
 void GetViewZd(float *direction);
 unsigned int fptoui(float value);

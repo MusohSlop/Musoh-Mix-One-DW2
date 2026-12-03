@@ -431,6 +431,30 @@ for _name, _pairs in {
 }.items():
     PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
 
+# Native plan Step 9, 64-bit (lane native-m64-run): the C library's size_t as `__SIZE_TYPE__` in the units' own
+# declarations (an `unsigned int` size leaves the upper half of the register undefined on x86-64; the same type on
+# i386), as tools/pc_port/m64_size_decls.py does for the units in the repository.
+for _name, _pairs in {
+        'E440_snowhelper.c': [('extern void *memset(void*,int,unsigned);', 'extern void *memset(void*,int,__SIZE_TYPE__);')],
+        'E441_rain.c': [('extern void *memset(void*,int,unsigned);', 'extern void *memset(void*,int,__SIZE_TYPE__);')],
+        'E442_heavyorder.c': [('extern void *memset(void*,int,unsigned);', 'extern void *memset(void*,int,__SIZE_TYPE__);')],
+        'C344_efsmoke.c': [('extern void *memset(void *,int,unsigned int);', 'extern void *memset(void *,int,__SIZE_TYPE__);')],
+        'A400_snapshot_wide.c': [('extern void *memset(void *,int,unsigned int);',
+                                  'extern void *memset(void *,int,__SIZE_TYPE__);')],
+        # (and a pointer the call passes as 0 where the declaration said int: get_height2's ground out-pointer)
+        'E434_fragmentradius.c': [('extern float get_height2(FragmentVector*,FragmentVector*,int,int);',
+                                   'extern float get_height2(FragmentVector*,FragmentVector*,void*,int);')],
+        # (the cube's vertex addresses summed in a pointer-sized integer: m64_audit.py casts)
+        'E430_normaloffset.c': [
+            ('*a=(CrystalVector *)((unsigned int)(face->vertex[0] << 4)+(unsigned int)vertices);',
+             '*a=(CrystalVector *)((unsigned int)(face->vertex[0] << 4)+(__UINTPTR_TYPE__)vertices);'),
+            ('*b=(CrystalVector *)((unsigned int)(face->vertex[1] << 4)+(unsigned int)vertices);',
+             '*b=(CrystalVector *)((unsigned int)(face->vertex[1] << 4)+(__UINTPTR_TYPE__)vertices);'),
+            ('*c=(CrystalVector *)((unsigned int)(face->vertex[2] << 4)+(unsigned int)vertices);',
+             '*c=(CrystalVector *)((unsigned int)(face->vertex[2] << 4)+(__UINTPTR_TYPE__)vertices);')],
+}.items():
+    PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
+
 
 def sdk_copy(unit):
     """SDK-assisted units build from a copy whose sdk_*.h includes read ee_macros.h (verify_all.build);

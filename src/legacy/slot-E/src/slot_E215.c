@@ -6,7 +6,11 @@ typedef struct {char pad[510];unsigned short intensity;} Sheet;
 #endif
 extern Sheet *_psSheetObj;
 extern unsigned char _byStgEfctSEID;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern void *memset(void*,int,unsigned);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void msSeOnIdEnv(int,int,int,int,unsigned char),msSeModifyIdEnv(int,unsigned char,unsigned char,unsigned int),incdec_light_cof(int,float*);
 #define msSeModifyIdEnv(a,b,c,d) (msSeModifyIdEnv)(a,b,c,(unsigned char)(d))   /* PC: as defined; the caller passes a byte */

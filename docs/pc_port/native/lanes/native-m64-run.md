@@ -65,5 +65,68 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
 
 - 2026-12-03: lane opened by main (branch `native-m64-run`, worktree `..\worktrees\native-m64-run`); it takes over
   native-m64-types' and native-m64-port's 64-bit leftovers (both lanes done).
+- 2026-12-03, commit 1: `pc_link.py --m64` links **without `--keep-going`**: stage 2b is empty on System V and
+  Microsoft x64 (149 -> 0 calls; abi_report_port.json empty), every US unit compiles. The 64-bit US program runs
+  Free Mode headless (DW2_NOHOST, the wide map) to tick 1593 (was 40) with every tick's wide digest equal to the
+  32-bit run's, then faults in the character select (set_draw_model: the display model's views disagree on
+  x86-64). Next: the display model (native-m64-types' "Left": canonical layout, m64_split over its ~34 views, the
+  raw `+0x3b0`/`+0x1270`/`+0x2140` offsets), then run again; see the Log for the tools and how to run.
+
+## How to run (guest)
+
+    sh tools/pc_port/guest.sh native-m64-run 'python3 tools/pc_port/pc_link.py --m64 --out $OUT/pc64-us --evidence /tmp/regions/link-us --region us --jobs 6'
+    sh port/host_linux/build.sh $OUT/lin64 $OUT/pc64-us us
+    # the 32-bit run with DW2_ALLOCLOG (once; the 32-bit objects do not change), the map, the 64-bit run: as
+    # native-m64-port's brief, "How to build and run the 64-bit program"
+    python3 tools/pc_port/m64_audit.py casts --out $OUT/audit      # pointer/integer casts that truncate
+    python3 tools/pc_port/m64_extern_sizes.py --region us jp eu fr de > LIST; ... --fix LIST   # globals' room
+    python3 tools/pc_port/m64_size_decls.py [--write DIR]          # the C library's size_t declarations
 
 ## Log
+
+- 2026-12-03, commit 1 (stage 2b, the frame packets, the globals' room):
+  - **`widen` (96 calls)**: new `tools/pc_port/m64_size_decls.py` finds every declaration of a C library function
+    that takes a size_t (memset, memcpy, memmove, qsort, strncpy, ...) in the game's units and the headers they
+    include, and gives the PC compile `__SIZE_TYPE__` there (PS2 line in the #else; in place inside a PC branch):
+    101 declarations in 95 files (the 96 calls of the US report and the other releases' units alike); the five
+    SDK-assisted units (A400, C344, E440-E442) through PC_SDK_PATCH pairs.
+  - **`pointer` (54 calls)**, each toward what the value is: the frame parity an int (set_List_control,
+    draw_vu1_part, OptionScreenAdjustCommonPut, KPutsHdSet's font kind, init_LensFlare_Hex, GetHeightFobj's mode,
+    DetectULineBlock's cells, OpenFobjectData's stage), a pointer where a pointer is passed (get_height2's ground,
+    RideHorse's horse, init_env_packet's matrix, set_situation_minimap, SetArrow, search_around_ud_target's
+    index/history, init_object_packet, CRYSTAL_Init's texture info, sec_read's result, KPutsLoop/g_kPutsLoop's
+    text, init_splash_ship_table's table, kept as a pointer in the ship object), pointer-sized integers where the
+    PS2 kept a pointer in an int (SetActuator's "duration", SetItem's unit, the items' ItemData and actor words);
+    the pillar of slot_D12 is slot_E230's FireCommand (its lifetime the int), not a list object; the movie
+    callbacks are pointers (msPlayMovie, slot_E133, slot_E83: koeiPlayMovie's abort_cb/frame_cb).
+  - The casts the program met: E430_normaloffset (PC_SDK_PATCH), fobjdata_address and Bri_draw (sums in
+    `__UINTPTR_TYPE__`).
+  - **The frame packets**: gPacket's views are four pointers (32 bytes a packet on x86-64; the data unit 64 bytes;
+    main_callback reads `.base`, slot_A135 steps by 32); gVif1Packet keeps a 32-byte stride on x86-64 (the views
+    with pointers: Vif1Packet, the headers' sceVif1Packet and 230_libvifpk.h's, 32 bytes there).
+  - **The globals' room**: `m64_extern_sizes.py` now counts a data unit's statics (pc_statics.py makes them the
+    game's globals) and `--fix` grows them (and statics with zeros); run on all five releases: 32 data units
+    fixed (brbuf, csel_buff, ocp, ecp, the stage-clear buffers, movie callbacks, _sMotEveData, kc's KanjiFont,
+    ...); by hand: 043_miyalist's list pointers and ZsortEffectObj (8 bytes, 6400), kc (+0x1400) and tmpno,
+    bankData and gInitMotTblData laid out for x86-64, gItemBuf (64 x 0x3f0). Left as they are (32-bit
+    mismatches too, not 64-bit: the views are larger in both widths): dir_to_block, icon_sys, bf_stageXY,
+    GdEnTexInfo, situation_data, EU main_gulClutData.
+  - The items' views agree on x86-64 (ItemData at 0x60, holder 0x68, the shadow at 0x78, 0x3f0 an item: 049_item.h,
+    SetItem.c, slot_C166).
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072, debug stripped);
+    verify5 for 376 game units and 69 legacy units: the same as at the parent commit in every release (jp 421/421,
+    us 443/443, eu/fr/de 440/443 with set_unit_kind.c and __8CGrayOutii.c failing at the parent too; legacy jp 170,
+    us 161 (9 failed claims), eu/fr/de 153 (14), as at the parent); data_check.py for the 28 edited data units in
+    five releases: 140 of 140 MATCH, as at the parent; the 64-bit link: stage 2b empty, no `--keep-going`; the
+    64-bit US Free Mode run (headless, wide map): 1593 ticks, digest equal to the 32-bit run's on all of them.
+- Decided (agent): the `widen` class is fixed by a tool over every game source and header, not only the units of
+  the US report (the other releases' units have the same declarations). Reason: one rule, every release.
+- Decided (agent): a call that passes a pointer where the definition takes an int (or the reverse) is fixed toward
+  what the value is: a definition whose parameter is really a frame number takes an int and its callers keep
+  theirs; one whose value is really a pointer takes a pointer; where the PS2 kept a pointer in an int field
+  (an item's ItemData and dropping unit, the pad's "duration") the PC keeps a pointer-sized integer
+  (`__INTPTR_TYPE__`), so the 32-bit objects stay the same.
+- Decided (agent): the frame packets keep a 32-byte stride on x86-64 (gVif1Packet's two packets at +0 and +32;
+  the port uses three pointers of a packet): most of its ~60 views are 32-byte arrays; the few typed views with
+  pointers are made 32 bytes on x86-64. gPacket's two packets are 32 bytes each on x86-64 (four pointers), its
+  two 16-byte views (slot_A135, slot_E142) step by 32 there.

@@ -8,7 +8,11 @@ extern unsigned short map_target_index[512];
 extern unsigned char map_target_data[2560];
 extern void*sec_read(int,int);
 extern void free(void*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*memcpy(void*,const void*,__SIZE_TYPE__);
+#else
 extern void*memcpy(void*,const void*,unsigned);
+#endif
 void read_data(void){
  unsigned i;unsigned char*p;
  for(i=0;i<2;i++){

@@ -174,7 +174,11 @@ extern int wait_vsync(void);
 extern void kSndWrapFlush(int);
 extern void KPutsVifTrans(void);
 extern void *memalign(unsigned int, unsigned int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 
 extern void OptionAdviceOnOff(int, int, u32);
 extern void OCommandMsgOnOff(int, int, int, int, int);

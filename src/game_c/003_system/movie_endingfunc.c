@@ -1,7 +1,13 @@
 #include "frame_parity.h"
 #include "003_system.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+typedef struct Vif1Packet { void *base; void *current; u32 rest[__SIZEOF_POINTER__ == 8 ? 4 : 6]; } Vif1Packet;
+#else
 typedef struct Vif1Packet { void *base; void *current; u32 rest[6]; } Vif1Packet;
+#endif
 extern Vif1Packet gVif1Packet[2];
 extern int gVU1DmaChan;
 extern int sceGsSyncPath(int mode, unsigned short timeout);

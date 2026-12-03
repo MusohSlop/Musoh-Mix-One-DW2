@@ -3,7 +3,11 @@
 #include "058_mobcon.h"
 
 extern Bobj *pBobjHead;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void SetItem(int, float *, int, __INTPTR_TYPE__);   /* (the unit that drops it: 0 here) */
+#else
 extern void SetItem(int, float *, int, int);
+#endif
 extern void msSeOn3D(unsigned int, unsigned int, unsigned char, float *);
 
 /* Inline copy of SetFragment. */

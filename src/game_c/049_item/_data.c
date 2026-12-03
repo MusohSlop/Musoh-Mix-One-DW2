@@ -36,11 +36,23 @@ static struct dw2_row_gItemData gItemData[24];
 static u_int gItemData[72];
 #endif
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int pgItemModelData[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_int pgItemModelData[1];
+#endif
 #if DW2_REGION == DW2_REGION_FR
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char gItemBuf[__SIZEOF_POINTER__ == 8 ? 64512 : 63520];   /* x86-64: 64 items of 0x3f0 bytes (049_item.h ItemBuf) */
+#else
 static u_char gItemBuf[63520];
+#endif
+#else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char gItemBuf[__SIZEOF_POINTER__ == 8 ? 64512 : 63536];   /* x86-64: 64 items of 0x3f0 bytes (049_item.h ItemBuf) */
 #else
 static u_char gItemBuf[63536];
+#endif
 #endif
 
 /* .data 12 B */
@@ -117,13 +129,28 @@ static u_int gItemData[72] = {
 };
 #endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+static u_int pgItemModelData[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 static u_int pgItemModelData[1] = {
     0
 };
+#endif
 #if DW2_REGION == DW2_REGION_FR
 /* .bss 63520 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char gItemBuf[__SIZEOF_POINTER__ == 8 ? 64512 : 63520];   /* x86-64: 64 items of 0x3f0 bytes (049_item.h ItemBuf) */
+#else
 static u_char gItemBuf[63520];
+#endif
 #else
 /* .bss 63536 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char gItemBuf[__SIZEOF_POINTER__ == 8 ? 64512 : 63536];   /* x86-64: 64 items of 0x3f0 bytes (049_item.h ItemBuf) */
+#else
 static u_char gItemBuf[63536];
+#endif
 #endif

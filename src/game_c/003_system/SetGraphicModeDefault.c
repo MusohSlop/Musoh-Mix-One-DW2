@@ -31,5 +31,9 @@ int check_player_arrow(void) {return gPlayerData.arrow_count>0;}
 extern void sceVu0TransMatrix(void *,void *,void *);
 void TransMatrix(void *matrix,void *translation) {sceVu0TransMatrix(matrix,matrix,translation);}
 extern unsigned char part_convP[80];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *,int,__SIZE_TYPE__);
+#else
 extern void *memset(void *,int,unsigned int);
+#endif
 void clear_part_convP(void) {memset(part_convP,0,80);}

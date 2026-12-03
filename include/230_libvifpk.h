@@ -15,10 +15,16 @@ typedef struct {
 	u_long128 *pBase;
 	u_long128 *pDmaTag;
 	u_int *pVifCode;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+	u_int dw2_numlen_pads[__SIZEOF_POINTER__ == 8 ? 0 : 4];   /* (numlen, pad11-13: unused on the PC) */
+#else
 	u_int numlen;
 	u_int pad11;
 	u_int pad12;
 	u_int pad13;
+#endif
 } sceVif1Packet;
 
 void sceVif1PkInit(sceVif1Packet *pPacket, u_long128 *pBase);

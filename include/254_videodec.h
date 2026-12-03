@@ -102,7 +102,11 @@ extern int kpmVideoDecInputCount(VideoDec *);
 extern int decBs0(VideoDec *);
 extern void proceedAudio(void);
 extern int cpy2area(unsigned char *pd0, int d0, unsigned char *pd1, int d1, unsigned char *ps0, int s0, unsigned char *ps1, int s1);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern void *memcpy(void *, const void *, unsigned int);
+#endif
 extern int mpegError(sceMpeg *, void *, void *);
 extern int mpegNodata(sceMpeg *, void *, void *);
 extern int mpegStopDMA(sceMpeg *, void *, void *);

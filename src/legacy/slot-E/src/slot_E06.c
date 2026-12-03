@@ -18,7 +18,7 @@ extern void sceVu0Normalize(void *, const void *);
 extern void sceVu0OuterProduct(void *, const void *, const void *);
 extern void Mult__7CMatrixRC7CMatrix(void *, const void *);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-extern void *Create__10CClothDataPUI80i(void *, void *, int);   /* the cloth record's address (slot_D298) */
+extern void *Create__10CClothDataPUI80i(void *, int, int);   /* the cloth record's address (slot_D298), its texture (an int: the callers pass 0 for data) */
 #else
 extern int Create__10CClothDataPUI80i(void *, void *, int);
 #endif
@@ -27,7 +27,11 @@ extern void _$_16CCollisionObject(void *, int);
 extern void _$_17CEulerInteraction(void *, int);
 extern void _$_t8_CVector1Z7CVector(void *, int);
 extern void _$_t8_CVector1Z21CHalfProjectionMatrix(void *, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 void FinishStage__2SRv(void) { g_nStageID=-1; }
 void SetStageVisible__2SRb(int visible) { g_bVisible=visible; }
 void UpdateFloor__2SRv(void) { Update__10CPlaneObj2(g_planeObj); }
@@ -40,8 +44,8 @@ void SetClip__7CCameraff(void *self,float near_clip,float far_clip) { *(float *)
 void SetFov__7CCameraf(void *self,float fov) { *(float *)((u8 *)self+0x1a4)=fov;MakeClipMatrix__7CCamera(self); }
 void _$_6CKzPad(void *self,int flags) { if(flags&1) __builtin_delete(self); }
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-void *CreateFromSDF__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=0;return Create__10CClothDataPUI80i(self,data,size); }
-void *CreateFromData__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=2;return Create__10CClothDataPUI80i(self,data,size); }
+void *CreateFromSDF__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=0;return Create__10CClothDataPUI80i(self,(int)(__INTPTR_TYPE__)data,size); }
+void *CreateFromData__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=2;return Create__10CClothDataPUI80i(self,(int)(__INTPTR_TYPE__)data,size); }
 #else
 int CreateFromSDF__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=0;return Create__10CClothDataPUI80i(self,data,size); }
 int CreateFromData__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=2;return Create__10CClothDataPUI80i(self,data,size); }

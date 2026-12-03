@@ -11,8 +11,20 @@
 #include "dw2_render.h"
 #include "dw2_draw2d.h"
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the packet as d2_packet_init (port/src/draw2d.c) and sceGifPacket have it: where it is written up
+   to, where it begins, its open tag, its GIF tag (four pointers; 16 bytes in 32-bit as on the PS2) */
+typedef struct GifPacket { u32 *current; void *base; void *tag; void *giftag; } GifPacket;
+#else
 typedef struct GifPacket { u32 word[4]; } GifPacket;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+typedef struct Vif1Packet { void *base; unsigned short *current; u32 rest[__SIZEOF_POINTER__ == 8 ? 4 : 6]; } Vif1Packet;
+#else
 typedef struct Vif1Packet { void *base; unsigned short *current; u32 rest[6]; } Vif1Packet;
+#endif
 typedef struct PadData { unsigned short data, trg, rep; char pad[28]; } PadData;
 typedef struct Pmode { unsigned en1:1, en2:1, rest:30; } Pmode;
 typedef struct GsDthe { u64 dthe:1, pad:63; } GsDthe;
@@ -110,13 +122,13 @@ int main_callback(int cause)
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     if (gbMainRun) {
-        if (r_list_entries((void *)gPacket[SPR_FRAME ^ 1].word[1]))   /* (PC: the frame's command list) */
-            r_send(1, (void *)gPacket[SPR_FRAME ^ 1].word[1]);
+        if (r_list_entries(gPacket[SPR_FRAME ^ 1].base))   /* (PC: the frame's command list) */
+            r_send(1, gPacket[SPR_FRAME ^ 1].base);
         if (r_list_entries(gVif1Packet[SPR_FRAME ^ 1].current))
             r_send(0, gVif1Packet[SPR_FRAME ^ 1].current);
     } else {
-        if (r_list_entries((void *)gPacket[SPR_FRAME].word[1]))
-            r_send(1, (void *)gPacket[SPR_FRAME].word[1]);
+        if (r_list_entries(gPacket[SPR_FRAME].base))
+            r_send(1, gPacket[SPR_FRAME].base);
         if (r_list_entries(gVif1Packet[SPR_FRAME].current))
             r_send(0, gVif1Packet[SPR_FRAME].current);
         SPR_FRAME ^= 1;

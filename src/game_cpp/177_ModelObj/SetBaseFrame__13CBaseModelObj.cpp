@@ -1,6 +1,10 @@
 /* ModelObj.cpp: CBaseModelObj::SetBaseFrame. Layouts in include/177_ModelObj.h (CModelData::header is
    read through the union with the raw block). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern "C" void *memset(void *, int, unsigned int);
+#endif
 
 #include "177_ModelObj.h"
 

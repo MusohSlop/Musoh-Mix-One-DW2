@@ -8,7 +8,11 @@ typedef struct {char pad[510];unsigned short intensity;} Sheet;
 extern MainData maindata;
 extern Sheet *_psSheetObj;
 extern unsigned char _byStgEfctSEID;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern void *memset(void*,int,unsigned);
+#endif
 extern void set_sight_stage_range(float,float),incdec_light_cof(int,float*);
 extern void msSeOnIdEnv(int,int,int,int,int),msSeModifyIdEnv(int,unsigned char,int,int);
 void _UpDateRainEnv(Environment *env,float amount) {

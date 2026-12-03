@@ -17,7 +17,11 @@ typedef struct Evrob100 {char header[0x10];Model100 model;char gap[0x1a0];Parame
 #endif
 extern unsigned char unit_data_table[256][7];
 extern void dismount_horse(Model100*),init_motion_table(Motion100*,int),change_motion_type(Motion100*,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int RideHorse(Model100*,void*);   /* (the horse: 0 here) */
+#else
 extern int RideHorse(Model100*,int);
+#endif
 extern float get_height2(float*,float*,int*,int);
 extern void set_motion(float,int,Motion100*);
 static __inline__ void Setup(Evrob100 *object,u16 id,u16 type,u8 horse,s8 bodytype,u8 motion,u8 loop,s8 horsetype,u8 horsemotion,float x,float y,float z,float angle,float frame,float horseframe)

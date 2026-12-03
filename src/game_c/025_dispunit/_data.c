@@ -8,7 +8,11 @@ typedef unsigned char u_char;
 
 static u_int gMaxDispUnitGame[8];
 static u_int gStageClutTable[10];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gInitMotTblData[130] __attribute__((aligned(16)));   /* x86-64: init_motion_table.c's DispUnit, 520 bytes */
+#else
 static u_int gInitMotTblData[124];
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
 extern u_int gModelData[628] __attribute__((aligned(16)));
 #else
@@ -33,7 +37,11 @@ extern u_int gDData[1];
 #endif
 static u_int gMaxDispCnt[1];
 static u_char gDispListCnt[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gDispList[516] __attribute__((aligned(16)));   /* x86-64: declared up to 1536 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gDispList[1024];
+#endif
 
 /* .data 32 B */
 static u_int gMaxDispUnitGame[8] = {
@@ -55,6 +63,16 @@ static u_int gStageClutTable[10] = {
     0x00000001, 0x00000100
 };
 /* .data 496 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: the same values at init_motion_table.c's DispUnit offsets (its five pointers 8 bytes) */
+static u_int gInitMotTblData[130] __attribute__((aligned(16))) = {
+    [2] = 0x3f800000, 0x40c90fdb,
+    [18] = 0x01ff0000,
+    [93] = 0x3f800000, [97] = 0x3f800000, [99] = 0x3f800000, [101] = 0x3f800000,
+    [105] = 0xff000000,
+    [117] = 0x40c90fdb, [119] = 0x437a0000
+};
+#else
 static u_int gInitMotTblData[124] = {
     0x00000000, 0x00000000, 0x3f800000, 0x40c90fdb,
     [15] = 0x01ff0000,
@@ -64,6 +82,7 @@ static u_int gInitMotTblData[124] = {
     0xff000000,
     [111] = 0x40c90fdb, 0x00000000, 0x437a0000
 };
+#endif
 /* .data 1248 B */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
 /* x86-64: room for the 64-bit object, declared up to 1872 bytes (tools/pc_port/m64_extern_sizes.py) */
@@ -123,4 +142,8 @@ static u_int gMaxDispCnt[1] = {
 /* .sbss 4 B, size from next symbol */
 static u_char gDispListCnt[4];
 /* .bss 1024 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gDispList[516] __attribute__((aligned(16)));   /* x86-64: declared up to 1536 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gDispList[1024];
+#endif

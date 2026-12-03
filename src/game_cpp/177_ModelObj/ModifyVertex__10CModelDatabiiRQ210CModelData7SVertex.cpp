@@ -1,6 +1,10 @@
 /* ModelObj.cpp: read or replace one vertex in the VIF primitive streams. */
 #include "177_ModelObj.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern "C" void *memcpy(void *, const void *, unsigned);
+#endif
 struct SVertexPacketHeader {
     unsigned int command;
     unsigned int count : 15;

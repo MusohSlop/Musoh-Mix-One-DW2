@@ -6,7 +6,11 @@ typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
 typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
 
 void sceVu0Normalize(float *dst, float *src);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void SetArrow(float *position, float *rotation, void *type);   /* PC (64-bit): the owner, a pointer (0 here) */
+#else
 void SetArrow(float *position, float *rotation, int type);
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the pobj pointer at 0x08 named (general_object_clip2's Gobject) */
@@ -319,7 +323,11 @@ void _EventMoveShipUnit(void);
 int KPutsPlconClear(int id);
 void init_sight_stage_range(void);
 void SetCameraZAng(float angle);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void init_splash_ship_table(void *mode);   /* PC (64-bit): the splash table's address (0: none) */
+#else
 void init_splash_ship_table(int mode);
+#endif
 void SetAmbient(float *color);
 void g_StopStgEfctAllSE(void);
 void msSeAllOff(void);
@@ -347,7 +355,13 @@ typedef struct EventScript {
 } EventScript;
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[__SIZEOF_POINTER__ == 8 ? 4 : 6]; } sceVif1Packet;
+#else
 typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[6]; } sceVif1Packet;
+#endif
 extern sceVif1Packet gVif1Packet[];
 extern sceVu0FMATRIX GsWSMATRIX;
 void sceVif1PkRef(sceVif1Packet *packet, void *address, unsigned int size, unsigned int opt1, unsigned int opt2, unsigned int flag);

@@ -6,7 +6,11 @@ extern void *sec_read(int sector, int count);
 extern u64 load_tim_to_adr(void *tim, u64 address, int a2, int a3);
 extern void free(void *);
 extern void *memalign(unsigned int, unsigned int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 extern void KLMake(u64 left, u64 right);
 extern void KLVifTrans(int frame);
 extern void KPutsInitSub(void *packet, int kind);

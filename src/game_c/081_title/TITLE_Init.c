@@ -71,7 +71,11 @@ extern TitleFadePacket TitleFadePkt[2];
 extern u64 TitlePadDataTable[8];
 extern TitleBuffData main_gulClutData[];
 extern TitleBuffData game_gulTexData[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 extern void change_gulbufdata(int);
 extern void TITLE_ReadData(void);
 extern void GSPRM_InitVif1Code(unsigned int *, unsigned int);

@@ -6,7 +6,12 @@
 #define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
 #endif
 typedef unsigned long long U64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the item's holder at 0x64 is a pointer (049_item.h ItemBuf: 0x68), so the shadow is at 0x78 */
+typedef struct Item166 {char pad[0x40];float position[4];char gap50[8];float height;short age,visible;void*model;void*hidden;char gap68[8];unsigned char shadow[0x370];} __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 4))) Item166;
+#else
 typedef struct Item166 {char pad[0x40];float position[4];char gap50[8];float height;short age,visible;void*model;int hidden;char gap68[8];unsigned char shadow[0x370];}Item166;
+#endif
 extern Item166 gItemBuf[64];extern unsigned char gVif1Packet[2][32];
 extern void sceVif1PkCnt(void*,int),sceVif1PkAlign(void*,int,int),sceVif1PkAddCode(void*,unsigned),sceVif1PkOpenDirectCode(void*,int),sceVif1PkAddDirectDataN(void*,void*,int),sceVif1PkCloseDirectCode(void*);
 extern void*sceVif1PkTerminate(void*);

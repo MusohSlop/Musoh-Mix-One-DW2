@@ -222,7 +222,11 @@ public:
 #endif
 
 extern "C" void *memalign(unsigned, unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern "C" void *memset(void *, int, unsigned);
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 class CLightModelObj : public CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));

@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C"{void SetPrevMatrix__13CBaseModelObj(void*),UpdateEnvelope__14CLightModelObj(void*),sceVu0MulMatrix(float [4][4],float [4][4],float [4][4]);void*memcpy(void*,const void*,__SIZE_TYPE__);}
+#else
 extern "C"{void SetPrevMatrix__13CBaseModelObj(void*),UpdateEnvelope__14CLightModelObj(void*),sceVu0MulMatrix(float [4][4],float [4][4],float [4][4]);void*memcpy(void*,const void*,unsigned);}
+#endif
 struct Matrix{float rows[4][4];};struct Triple{Matrix a,b,c;};struct MotionHeader{char pad[32];void*frames[0];};struct MotionData{MotionHeader*header;};struct MotionInfo{MotionData*data;int first,last,current;void*Frame(){return data->header->frames[current];}void Advance(){current++;if(current>last)current=first;}};struct Node{char pad[6];unsigned short base;};struct ModelMatrix{Matrix a,b;Node*node;char pad[12];};struct Header{char pad[16];int count;};struct Model{Header*header;void*prims;ModelMatrix*matrices;int Count(){return header->count;}ModelMatrix*GetMatrix(int i){return matrices+i;}};
 struct VEntry{short adjust,pad;void(*fn)(void*,void*);};struct Horse{Matrix matrix;float pos[4],scale;short texture;unsigned char active,visible,flags;char pad0[3];VEntry*vtable;Matrix first[2];void*parent;int parentIndex;MotionInfo motion,prevMotion;Triple*matrices[2];void*envelopes;Model*model;int current,update;char pad1[32];MotionInfo root;Triple*GetMatrix(int i){return i+matrices[current];}};
 

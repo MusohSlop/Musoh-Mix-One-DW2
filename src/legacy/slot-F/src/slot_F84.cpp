@@ -1,5 +1,9 @@
 typedef unsigned U;typedef unsigned long long U64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" {void*__opRA3_A3_f__7CMatrix(void*);void sceVu0CopyMatrix(void*,void*);void Translate__7CMatrixRC7CVector(void*,void*);void*memcpy(void*,const void*,__SIZE_TYPE__);}
+#else
 extern "C" {void*__opRA3_A3_f__7CMatrix(void*);void sceVu0CopyMatrix(void*,void*);void Translate__7CMatrixRC7CVector(void*,void*);void*memcpy(void*,const void*,unsigned);}
+#endif
 struct Matrix{float m[16];Matrix(const Matrix&v){sceVu0CopyMatrix(this,__opRA3_A3_f__7CMatrix((void*)&v));}};
 struct Vector{float x,y,z,w;};struct Obj{Matrix world;Vector position;float scale;};
 static inline int ThreeComponentWords(int n){return n*3+1;}

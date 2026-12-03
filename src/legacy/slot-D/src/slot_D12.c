@@ -12,8 +12,10 @@ extern void (*movie_appfunc)(void);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): cont-list objects (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
    0x20 on x86-64 */
-struct PillarObject { unsigned char reserved[8]; void *dw2_next, *dw2_prev; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_reserved10[8]; void *sheet; };
-extern void _SetEffectFirePillarSheet(struct PillarObject *,void *);
+/* (the pillar is slot_E230's FireCommand {position[4], objects[2], lifetime}, not a list object: the lifetime is
+   _SetEffectFirePillarSheet's int) */
+struct PillarObject { float position[4]; void *objects[2]; int sheet; };
+extern void _SetEffectFirePillarSheet(struct PillarObject *,int);
 struct SplashObject { unsigned char reserved[8]; void *dw2_next, *dw2_prev; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned short timer; };
 #else
 struct PillarObject { unsigned char reserved[0x18]; void *sheet; };

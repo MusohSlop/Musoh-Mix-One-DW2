@@ -12,6 +12,31 @@ extern u_int EvrobLiveID[50];
 #endif
 extern u_int ViewRotForEffect[4];
 extern u_int ViewRotMatForEffLight[16];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: the lists' pointers are 8 bytes (getList.c: the pools, the tops and ends; ZsortEffectObj 800 pointers) */
+static u_char SheetObjStack[8] __attribute__((aligned(8)));
+static u_char TopOfSheetObj[8] __attribute__((aligned(8)));
+static u_char EndOfSheetObj[8] __attribute__((aligned(8)));
+static u_char EffectObjStack[8] __attribute__((aligned(8)));
+static u_char TopOfEffectObj[8] __attribute__((aligned(8)));
+static u_char EndOfEffectObj[8] __attribute__((aligned(8)));
+static u_char EffLightObjStack[8] __attribute__((aligned(8)));
+static u_char TopOfEffLightObj[8] __attribute__((aligned(8)));
+static u_char EndOfEffLightObj[8] __attribute__((aligned(8)));
+static u_char Vu1PartObjStack[8] __attribute__((aligned(8)));
+static u_char TopOfVu1PartObj[8] __attribute__((aligned(8)));
+static u_char EndOfVu1PartObj[8] __attribute__((aligned(8)));
+static u_char ContObjStack[8] __attribute__((aligned(8)));
+static u_char TopOfContObj[8] __attribute__((aligned(8)));
+static u_char EndOfContObj[8] __attribute__((aligned(8)));
+static u_char EvrobObjStack[8] __attribute__((aligned(8)));
+static u_char TopOfEvrobObj[8] __attribute__((aligned(8)));
+static u_char EndOfEvrobObj[8] __attribute__((aligned(8)));
+static u_char EvContObjStack[8] __attribute__((aligned(8)));
+static u_char TopOfEvContObj[8] __attribute__((aligned(8)));
+static u_char EndOfEvContObj[8] __attribute__((aligned(8)));
+static u_char ZsortEffectObj[6400] __attribute__((aligned(8)));
+#else
 static u_char SheetObjStack[4];
 static u_char TopOfSheetObj[4];
 static u_char EndOfSheetObj[4];
@@ -34,6 +59,7 @@ static u_char EvContObjStack[4];
 static u_char TopOfEvContObj[4];
 static u_char EndOfEvContObj[4];
 static u_char ZsortEffectObj[3200];
+#endif
 
 /* .data 200 B */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
@@ -55,6 +81,53 @@ u_int ViewRotMatForEffLight[16] = {
     0
 };
 /* i.207 (.sbss, 4 B): function-local static, defined by its function source */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: the lists' pointers are 8 bytes (getList.c: the pools, the tops and ends; ZsortEffectObj 800 pointers) */
+/* .sbss 4 B, size from next symbol */
+static u_char SheetObjStack[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char TopOfSheetObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EndOfSheetObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EffectObjStack[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char TopOfEffectObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EndOfEffectObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EffLightObjStack[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char TopOfEffLightObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EndOfEffLightObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char Vu1PartObjStack[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char TopOfVu1PartObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EndOfVu1PartObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char ContObjStack[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char TopOfContObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EndOfContObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EvrobObjStack[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char TopOfEvrobObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EndOfEvrobObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EvContObjStack[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char TopOfEvContObj[8] __attribute__((aligned(8)));
+/* .sbss 4 B, size from next symbol */
+static u_char EndOfEvContObj[8] __attribute__((aligned(8)));
+/* .bss 3200 B, size from next symbol */
+static u_char ZsortEffectObj[6400] __attribute__((aligned(8)));
+#else
 /* .sbss 4 B, size from next symbol */
 static u_char SheetObjStack[4];
 /* .sbss 4 B, size from next symbol */
@@ -99,3 +172,4 @@ static u_char TopOfEvContObj[4];
 static u_char EndOfEvContObj[4];
 /* .bss 3200 B, size from next symbol */
 static u_char ZsortEffectObj[3200];
+#endif

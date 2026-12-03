@@ -5,7 +5,11 @@ extern struct Work216 g_aPadWorkData[2];
 extern unsigned g_ui32PadVTimer;
 extern int g_n32VSyncPadCounter;
 extern int scePadGetState(int,int),scePadRead(int,int,void*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*memcpy(void*,const void*,__SIZE_TYPE__);
+#else
 extern void*memcpy(void*,const void*,unsigned);
+#endif
 void CheckPadVSyncCallBack(void){
  unsigned i;
  g_ui32PadVTimer++;

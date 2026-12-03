@@ -6,7 +6,11 @@ typedef struct{char pad[16017];unsigned char stage;} MainData;typedef struct{cha
 #endif
 struct Thunder{char pad[24];float flash,volume;int duration,delay,unknown,type,frame;char pad2[12];};struct ThunderInfo{struct Thunder list[8];int idle,sound,thunder_sound;float timer;};
 extern MainData maindata;extern Sheet*_psSheetObj;extern unsigned char _byStgEfctSEID;extern struct ThunderInfo _sThunderInfo;extern char gPlayerData[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*memset(void*,int,__SIZE_TYPE__);extern void set_sight_stage_range(float,float),incdec_light_cof(int,float*),msSeOnIdEnv(int,int,int,int,int),msSeModifyIdEnv(int,unsigned char,int,int),msSeOffIdEnv(int,int),_InitThunder(Environment*,struct Thunder*,int);extern int rand(void),g_GetWeatherType(void*);
+#else
 extern void*memset(void*,int,unsigned);extern void set_sight_stage_range(float,float),incdec_light_cof(int,float*),msSeOnIdEnv(int,int,int,int,int),msSeModifyIdEnv(int,unsigned char,int,int),msSeOffIdEnv(int,int),_InitThunder(Environment*,struct Thunder*,int);extern int rand(void),g_GetWeatherType(void*);
+#endif
 void _UpDateScuallEnv(Environment*env,float amount){float color[4];int volumes[8],i,max;struct Thunder*t;
 memset(color,0,sizeof(color));env->alpha=(unsigned char)(amount*32.0f);set_sight_stage_range(env->near_range-(env->near_range-1500.0f)*amount,env->far_range-(env->far_range-2500.0f)*amount);color[0]=color[1]=color[2]=amount*-0.125f;incdec_light_cof(6,color);color[0]=color[1]=color[2]=amount*-0.75f;incdec_light_cof(8,color);
 if(_byStgEfctSEID==255){if(maindata.stage==6){_byStgEfctSEID=6;msSeOnIdEnv(0,6,127,64,6);}}else if(maindata.stage==6)msSeModifyIdEnv(0,(unsigned char)(_psSheetObj->intensity*127/300),64,_byStgEfctSEID);

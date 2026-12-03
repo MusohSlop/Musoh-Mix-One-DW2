@@ -4,7 +4,11 @@
 /* SceneManager.cpp: scene resources; shared constructor layouts follow exact CBaseScene::Create. */
 inline void*operator new(unsigned,void*p){return p;}
 inline void*operator new[](unsigned,void*p){return p;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" {void*memset(void*,int,__SIZE_TYPE__);void Unit__7CVector(void*),Unit__7CMatrix(void*);void* sceDmaGetChan(int);void FlushCache(int);}
+#else
 extern "C" {void*memset(void*,int,unsigned);void Unit__7CVector(void*),Unit__7CMatrix(void*);void* sceDmaGetChan(int);void FlushCache(int);}
+#endif
 extern float g_fPI;
 struct Array{void*items[4096];int count;void*begin,*end;Array(){memset(items,0,sizeof(items));count=0;}};
 class CTextureManager{public:Array textures,files;short current,frame,context,bank,buffer[2],depth[2];virtual~CTextureManager();virtual int Init(int,int);CTextureManager(){buffer[0]=buffer[1]=0;}};

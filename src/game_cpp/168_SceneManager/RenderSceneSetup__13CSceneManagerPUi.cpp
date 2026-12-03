@@ -3,7 +3,11 @@
 #include "dw2_draw2d.h"
 #include "dw2_native.h"
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern "C" void *memcpy(void *, const void *, unsigned);
+#endif
 
 static inline u32 *AddLightChunk(CLightManager *light, u32 *packet)
 {

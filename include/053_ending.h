@@ -26,7 +26,13 @@
 #define ENDING_LOGO_SECTOR_RIGHT    0xef22
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[__SIZEOF_POINTER__ == 8 ? 4 : 6]; } sceVif1Packet;
+#else
 typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[6]; } sceVif1Packet;
+#endif
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 /* Koei logo packets, double buffered by frame. */

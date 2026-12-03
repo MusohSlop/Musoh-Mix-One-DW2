@@ -14,7 +14,11 @@ extern int sceClose(int);
 void Close__2FUi(int fd){sceClose(fd);}
 extern void SetMotion__13CBaseModelObjP11CMotionDataii(void*,int**,int,int);
 void SetMotion__13CBaseModelObjP11CMotionData(void*s,int**m){SetMotion__13CBaseModelObjP11CMotionDataii(s,m,0,(*m)[7]-1);}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*memset(void*,int,__SIZE_TYPE__);
+#else
 extern void*memset(void*,int,unsigned);
+#endif
 void InitDeformVertex__10CModelData(unsigned*s){memset((void*)s[5],0,s[7]*32);}
 extern char _vt$13CFixModelObj2[],_vt$9CModelObj[];
 extern void _$_12CFixModelObj(void*,int),_$_14CLightModelObj(void*,int);

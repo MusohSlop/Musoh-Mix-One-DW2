@@ -92,8 +92,10 @@ def one(job):
             if size is None:
                 continue
             decl = 'DW_AT_declaration' in d['attrs']
-            if not decl and 'DW_AT_external' not in named['attrs']:
-                continue            # a static: no other unit sees it
+            if not decl and 'DW_AT_external' not in named['attrs'] and \
+                    not str(unit['source']).endswith('_data.c'):
+                continue            # a static: no other unit sees it (a data unit's statics are the game's
+                                    # globals: the PC link makes them global, tools/pc_port/pc_statics.py)
             out.append(('decl' if decl else 'def', name, size, str(unit['source']), type_name(dies, mv.aref(d))))
     except Exception as e:
         out.append(('error', str(unit['source']), str(e)[-200:], 0, ''))
@@ -147,7 +149,27 @@ def rewrite(unit, lines, names, allowed):
             depth += 1
         elif s.startswith('#endif'):
             depth -= 1
-        m = re.match(r'^(extern\s+)?u_int\s+(\w+)\s*\[([^\]]*)\](\s*__asm__\("([^"]*)"\))?\s*(=\s*\{\s*)?(.*)$', ln)
+        st = re.match(r'^static\s+u_(?:char|int)\s+(\w+)\s*\[(\d+)\]\s*;\s*$', ln)
+        if st and st.group(1) in names:
+            # a data unit's static (zeros; its tentative declaration and its definition alike): the game's global
+            # (pc_statics.py), grown as an u_int array
+            d, decl, _ = names[st.group(1)]
+            words = decl // 4 if decl == 2 * d else (max(decl, 2 * d + 16) + 15) // 16 * 4
+            if depth:
+                say('HAND %s:%d %s: inside a conditional' % (unit, i + 1, st.group(1)))
+                out.append(ln)
+            else:
+                out += [PC64, 'static u_int %s[%d] __attribute__((aligned(16)));   /* x86-64: declared up to %d '
+                              'bytes (tools/pc_port/m64_extern_sizes.py) */' % (st.group(1), words, decl),
+                        '#else', ln, '#endif']
+                done.add(st.group(1))
+            i += 1
+            continue
+        m = re.match(r'^(extern\s+)?(static\s+)?u_int\s+(\w+)\s*\[([^\]]*)\](\s*__asm__\("([^"]*)"\))?\s*(=\s*\{\s*)?(.*)$',
+                     ln)
+        static = m and m.group(2) or ''         # (a data unit's static with its zeros: as an extern-visible global)
+        m = m and re.match(r'^(extern\s+)?u_int\s+(\w+)\s*\[([^\]]*)\](\s*__asm__\("([^"]*)"\))?\s*(=\s*\{\s*)?(.*)$',
+                           re.sub(r'^static\s+', '', ln))
         name = m and (m.group(5) or m.group(2))
         if not m or name not in names:
             out.append(ln)
@@ -183,7 +205,7 @@ def rewrite(unit, lines, names, allowed):
             continue
         out += [PC64, '/* x86-64: room for the 64-bit object, declared up to %d bytes (tools/pc_port/'
                       'm64_extern_sizes.py) */' % decl,
-                'u_int %s[%d]%s __attribute__((aligned(16))) = {' % (m.group(2), words, m.group(4) or ''),
+                static + 'u_int %s[%d]%s __attribute__((aligned(16))) = {' % (m.group(2), words, m.group(4) or ''),
                 '    0', '};', '#else']
         out += lines[i:j + 1] + ['#endif']
         done.add(name)

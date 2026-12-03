@@ -8,7 +8,11 @@ extern int sceGsSyncPath(int, int);
 extern void FlushCache(int);
 extern void free(void *);
 extern void *memalign(unsigned int, unsigned int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 
 void FillFB16Extra(int x, int y, int width, int height)
 {

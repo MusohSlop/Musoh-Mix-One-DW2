@@ -38,7 +38,11 @@ extern u64 HEI_TEX;
 extern int _arnForcePos[20][2];
 extern int rand(void);
 extern Sheet *getList(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern float get_height2(Vector *, Vector *, void *, int);   /* PC (64-bit): the ground out-pointer (0 here) */
+#else
 extern float get_height2(Vector *, Vector *, int, int);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void set_sheet_obj(Sheet *, Vector *, u64, unsigned short, float, float);
 #define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */

@@ -29,7 +29,11 @@ static u_int OP_MODEL_MAX_ETC_NUM[1];
 #else
 static u_char sym_name_437[8] __asm__("name.437");
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int ocp[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char ocp[4];
+#endif
 #if DW2_REGION == DW2_REGION_DE
 static u_char sym_msg_440[256] __asm__("msg.440");
 #elif DW2_REGION >= DW2_REGION_EU
@@ -216,7 +220,11 @@ static u_int OP_MODEL_MAX_ETC_NUM[1] = {
 static u_char sym_name_437[8] __asm__("name.437");
 #endif
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int ocp[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char ocp[4];
+#endif
 #if DW2_REGION == DW2_REGION_DE
 /* .bss 256 B, size from next symbol */
 static u_char sym_msg_440[256] __asm__("msg.440");

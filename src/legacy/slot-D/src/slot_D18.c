@@ -3,7 +3,11 @@
 #endif
 struct FaceSector18 {int sector, length; int other[2];};
 extern struct FaceSector18 face_mot_sec[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *sec_read(int,int);   /* PC (64-bit): it returns the buffer, a pointer */
+#else
 extern int sec_read(int,int);
+#endif
 extern int SetSectorReadList(int,int,void *);
 void ReadFaceMotion(int index){sec_read(face_mot_sec[index].sector,face_mot_sec[index].length);}
 void ReadFaceMotionNB(int index,void *buffer){SetSectorReadList(face_mot_sec[index].sector,face_mot_sec[index].length,buffer);}

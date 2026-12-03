@@ -11,7 +11,11 @@ static u_int _nCmnEveCam[46];
 static u_int _nStgEve[192];
 static u_int _nGateEve[192];
 static u_int _ucCmnSelCam[7];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int _sMotEveData[1028] __attribute__((aligned(16)));   /* x86-64: declared up to 2552 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char _sMotEveData[2048];
+#endif
 static u_char _sRunArc[240];
 static u_char _sMeteorData[416];
 static u_char _sMeteorMger[64];
@@ -494,7 +498,11 @@ static u_int _ucCmnSelCam[7] = {
     0x110e0e0e, 0x0e0f0e0e, 0x0e110e0f
 };
 /* .bss 2048 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int _sMotEveData[1028] __attribute__((aligned(16)));   /* x86-64: declared up to 2552 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char _sMotEveData[2048];
+#endif
 /* .bss 240 B */
 static u_char _sRunArc[240];
 /* .bss 416 B */

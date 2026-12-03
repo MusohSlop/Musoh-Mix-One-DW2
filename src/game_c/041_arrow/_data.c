@@ -8,7 +8,11 @@ typedef unsigned char u_char;
 static u_int gArrowModel[532];
 static u_int gAtkDataArrow[24];
 static u_char gArrowNowNum[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gArrowBuf[1604] __attribute__((aligned(16)));   /* x86-64: declared up to 4000 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gArrowBuf[3200];
+#endif
 static u_char gArrowLW[8096];
 
 /* .data 2128 B */
@@ -152,6 +156,10 @@ static u_int gAtkDataArrow[24] = {
 /* .sbss 4 B, size from next symbol */
 static u_char gArrowNowNum[4];
 /* .bss 3200 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gArrowBuf[1604] __attribute__((aligned(16)));   /* x86-64: declared up to 4000 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gArrowBuf[3200];
+#endif
 /* .bss 8096 B, size from next symbol */
 static u_char gArrowLW[8096];

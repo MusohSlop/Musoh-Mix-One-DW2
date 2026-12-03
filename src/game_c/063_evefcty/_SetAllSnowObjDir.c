@@ -4,7 +4,11 @@ typedef struct SnowMatrix {float m[4][4];} SnowMatrix __attribute__((aligned(16)
 typedef struct SnowSheet {unsigned char prefix[0x160];SnowVector position;unsigned char gap170[0x86];unsigned short alpha;unsigned char gap1f8[6];unsigned short fade,shade,mode;unsigned char gap204[0x1c];SnowVector velocity;unsigned char gap230[0x20];float distance,fog_near,fog_far;} SnowSheet;
 extern SnowVector _arvObjPos[512],_arvObjOldDir[32],_arvObjNowDir[32];extern int _unDispFlag[64];
 extern void _InitStgEfctObj(SnowSheet*,int),get_fog_param(float*,float*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int rand(void);extern void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern int rand(void);extern void *memset(void*,int,unsigned);
+#endif
 extern void sceVu0RotMatrix(SnowMatrix*,const SnowMatrix*,const SnowVector*),sceVu0ApplyMatrix(SnowVector*,const SnowMatrix*,const SnowVector*);
 static inline void random_direction(SnowVector *out){
  SnowMatrix rotated,identity;SnowVector angles;

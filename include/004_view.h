@@ -47,7 +47,11 @@ typedef struct View {
 typedef float VuVector[4] __attribute__((aligned(16)));
 typedef float VuMatrix[4][4] __attribute__((aligned(16)));
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *dst, int value, __SIZE_TYPE__ size);
+#else
 extern void *memset(void *dst, int value, unsigned int size);
+#endif
 extern void sceVu0ApplyMatrix(VuVector v0, VuMatrix m, VuVector v1);
 
 extern void sceVu0CameraMatrix(VuMatrix m, VuVector p, VuVector zd, VuVector yd);

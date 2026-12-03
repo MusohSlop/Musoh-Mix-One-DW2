@@ -3,7 +3,11 @@
    positions, normals, per-i chunk descriptors and per-i VIF/GIF strip packets. */
 
 extern "C" void *memalign(unsigned int, unsigned int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern "C" void *memset(void *, int, unsigned int);
+#endif
 
 struct CVector {
     float x, y, z, w;

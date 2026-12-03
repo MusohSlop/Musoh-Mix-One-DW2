@@ -72,7 +72,11 @@ extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WE
 extern "C" void SetParallelLight__13CSceneManager(CScene10*);
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
 extern "C" void sceVu0ApplyMatrix(float*,CMatrix*,float*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern "C" void *memset(void*,int,unsigned int);
+#endif
 #define SINGLE(i,am,wm) \
  SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
  Single(s->actors[i],MDL(w[i]),MOT(wm));

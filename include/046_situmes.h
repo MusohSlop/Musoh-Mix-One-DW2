@@ -339,7 +339,11 @@ typedef struct SituPlayer {
     unsigned char pad12[0x13];
     unsigned char mes_timer;        /* 0x25 */
 } SituPlayer;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern float get_height2(float *, float *, void *, int);   /* PC (64-bit): the ground out-pointer (0 here) */
+#else
 extern float get_height2(float *, float *, int, int);
+#endif
 extern void msSeOn(int, int, int, int, int);
 extern void g_InitEvScheduler(void *, int);
 

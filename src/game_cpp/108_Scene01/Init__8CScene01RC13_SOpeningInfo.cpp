@@ -79,7 +79,11 @@ extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WE
 extern "C" void SetParallelLight__13CSceneManager(Scene01*);
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
 extern "C" void Unit__7CMatrix(CMatrix*),RotateX__7CMatrixf(CMatrix*,float),RotateY__7CMatrixf(CMatrix*,float),sceVu0ApplyMatrix(float*,CMatrix*,float*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern "C" void *memset(void*,int,unsigned int);
+#endif
 
 static __inline__ int Locus(int n,int w,Actor01*a){return CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,n,w,Shown(a),0,1)?n+1:n;}
 extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening){

@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" {void*memset(void*,int,__SIZE_TYPE__);float sqrtf(float);}
+#else
 extern "C" {void*memset(void*,int,unsigned);float sqrtf(float);}
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Array{void*items[4096];int count;void*pad[2];Array(){memset(items,0,16384);count=0;}};
 #else

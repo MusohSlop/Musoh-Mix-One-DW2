@@ -10,7 +10,11 @@ extern void _$_10CPlaneObj2(void *,int);
 extern void _$_11CPlaneData2(void *,int);
 extern void Activate__9CClothObjb(void *,int);
 extern void CreateSpringInteraction__14CEulerClothObjiiff(void *,int,int,float,float);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *,int,__SIZE_TYPE__);
+#else
 extern void *memset(void *,int,unsigned int);
+#endif
 void _$_8CGrayOut(void *self,int flags) { Clear__8CGrayOut(self);if(flags&1)__builtin_delete(self); }
 void _$_11CPlaneData2(void *self,int flags) { *(void **)((u8 *)self+12)=_vt$11CPlaneData2;Clear__11CPlaneData2(self);if(flags&1)__builtin_delete(self); }
 void _$_9CHumanObj(void *self,int flags) { *(void **)((u8 *)self+0x5c)=_vt$9CHumanObj;_$_9CModelObj((u8 *)self+0x290,2);_$_9CModelObj((u8 *)self+0x150,2);_$_14CLightModelObj(self,flags); }

@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" {extern char _vt$12CFixModelObj[],_vt$8CBaseObj[],_vt$15CTextureManager[];extern float g_fPI;void Unit__7CMatrix(void*),RotateX__7CMatrixf(void*,float),SetDefaultMatrix__12CFixModelObj(void*);void*memset(void*,int,__SIZE_TYPE__);}
+#else
 extern "C" {extern char _vt$12CFixModelObj[],_vt$8CBaseObj[],_vt$15CTextureManager[];extern float g_fPI;void Unit__7CMatrix(void*),RotateX__7CMatrixf(void*,float),SetDefaultMatrix__12CFixModelObj(void*);void*memset(void*,int,unsigned);}
+#endif
 struct Fix{float matrix[16];void*model;int active,extra;void*vtable;};
 struct Vector{float x,y,z,w;void Set(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}};
 struct Base{float matrix[16];Vector position;float scale;short texture;unsigned char active,visible,flags;char pad[3];void*vtable;};

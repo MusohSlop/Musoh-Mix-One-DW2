@@ -12,7 +12,11 @@ extern struct Algo202 algo_buff;
 extern unsigned char field_wall_data[33][33],block_data[80][80];
 extern void*sec_read(int,int);
 extern void free(void*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*memcpy(void*,const void*,__SIZE_TYPE__);
+#else
 extern void*memcpy(void*,const void*,unsigned);
+#endif
 extern void calc_block_cnt(void);
 void init_map_info(void){
  unsigned i,j,k;void*p;

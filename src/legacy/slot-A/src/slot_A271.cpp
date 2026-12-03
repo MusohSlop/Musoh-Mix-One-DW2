@@ -1,6 +1,10 @@
 extern "C" float (*__opRA3_A3_f__7CMatrix(void*))[4];
 extern "C" void sceVu0CopyMatrix(void*,const void*),sceVu0CopyVector(void*,const void*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern "C" void *memset(void*,int,unsigned int);
+#endif
 struct Matrix {float data[4][4] __attribute__((aligned(16)));Matrix(const Matrix &other){sceVu0CopyMatrix(data,__opRA3_A3_f__7CMatrix((void*)&other));}};
 struct Vector {float data[4] __attribute__((aligned(16)));Vector(){memset(data,0,16);data[3]=1.0f;}};
 struct Color {unsigned char r,g,b,a;};

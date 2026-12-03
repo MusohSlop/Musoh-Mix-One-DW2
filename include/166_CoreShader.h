@@ -11,7 +11,11 @@ extern "C" {
 void sceVu0CopyMatrix(void *, const void *);
 void sceVu0InversMatrix(void *, const void *);
 void sceVu0MulMatrix(void *, const void *, const void *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 void *memcpy(void *, const void *, unsigned int);
+#endif
 void sceVu0ScaleVector(float *v0, float *v1, float t);
 void sceVu0ApplyMatrix(float *v0, float m0[4][4], float *v1);
 void sceVu0FTOI0Vector(int *v0, float *v1);

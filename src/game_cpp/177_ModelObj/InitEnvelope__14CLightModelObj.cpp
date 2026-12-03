@@ -1,7 +1,11 @@
 /* ModelObj.cpp: CLightModelObj envelope packet allocation. */
 #include "177_ModelObj.h"
 extern "C" void *memalign(unsigned, unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern "C" void *memset(void *, int, unsigned);
+#endif
 
 
 namespace {

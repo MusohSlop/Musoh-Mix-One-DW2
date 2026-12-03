@@ -66,7 +66,11 @@ typedef struct HorseInfo {
     HorseMotionEntry *table;            /* 0x20 */
     HorseMotion *motion;                /* 0x24 */
     char pad28[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *motion_data;                  /* 0x30: the motion data (set_interpolate_motion), a pointer (64-bit) */
+#else
     int motion_data;                    /* 0x30 */
+#endif
     HorseLink *link;                    /* 0x34 */
     char pad38[4];
     short current;                      /* 0x3c */

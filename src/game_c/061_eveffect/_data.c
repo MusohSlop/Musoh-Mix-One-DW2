@@ -13,11 +13,23 @@ static u_char g_uchFireGObjPosNum[31];
 static u_char g_ushFireGObjPosOffset[62];
 static u_int sym_vShipFireOffset_303[28] __asm__("vShipFireOffset.303");
 extern u_int g_bEventNow[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pFogStage[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pFogStage[4];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pFalls[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pFalls[4];
+#endif
 static u_char g_pEvSplashShipObj[8];
 static u_char g_cShipIdx[24];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pFireGObjTable[384] __attribute__((aligned(16)));   /* x86-64: declared up to 1536 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pFireGObjTable[768];
+#endif
 static u_char g_achFireEffectType[200];
 
 /* .data 28 B */
@@ -468,14 +480,26 @@ u_int g_bEventNow[1] = {
     0
 };
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pFogStage[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pFogStage[4];
+#endif
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pFalls[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pFalls[4];
+#endif
 /* .sbss 8 B, size from next symbol */
 static u_char g_pEvSplashShipObj[8];
 /* .bss 24 B, size from next symbol */
 static u_char g_cShipIdx[24];
 /* .bss 768 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int g_pFireGObjTable[384] __attribute__((aligned(16)));   /* x86-64: declared up to 1536 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char g_pFireGObjTable[768];
+#endif
 /* .bss 200 B, size from next symbol */
 static u_char g_achFireEffectType[200];

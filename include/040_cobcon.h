@@ -119,7 +119,11 @@ extern void sceVu0TransMatrix(Matrix *, const Matrix *, const Vector *);
 extern void sceVu0ApplyMatrix(Vector *, const Matrix *, const Vector *);
 extern void sceVu0OuterProduct(Vector *, const Vector *, const Vector *);
 extern void sceVu0Normalize(Vector *, const Vector *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern void *memcpy(void *, const void *, unsigned int);
+#endif
 extern int SetBoundingBox(Object *, int);
 extern int SetCobjList(Object *, int, int);
 extern int fptosi(float);

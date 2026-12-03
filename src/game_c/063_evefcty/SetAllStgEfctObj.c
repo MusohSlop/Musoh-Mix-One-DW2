@@ -5,7 +5,11 @@ extern void g_StopStgEfctAllSE(void),_ChangeWeather(SplashSheet*),GetViewPos(Eff
 extern void _UpDateSnowEnv(SplashSheet*,float),_UpDateRainEnv(SplashSheet*,float),_UpDateScuallEnv(SplashSheet*,float),_UpDateWindEnv(SplashSheet*,float),_UpDateFireEnv(SplashSheet*,float);
 extern void _SetAllSnowObjDir(SplashSheet*,EffectVector*,EffectVector*,int);
 extern int _SetAllStgEfctObjPos(SplashSheet*,EffectVector*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern void *memset(void*,int,unsigned);
+#endif
 extern void init_sight_stage_range(void),incdec_light_cof(int,EffectVector*);
 static __inline__ void stop_weather(SplashSheet *sheet){
  EffectVector zero;

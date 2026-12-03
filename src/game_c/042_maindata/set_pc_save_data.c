@@ -27,7 +27,11 @@ typedef struct MainData {
 } MainData;
 
 extern MainData maindata;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern void *memcpy(void *, const void *, unsigned int);
+#endif
 
 static __inline__ int clamp(int v, int lo, int hi)
 {

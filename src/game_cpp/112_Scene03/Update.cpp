@@ -61,7 +61,11 @@ struct Skeleton247{char pad[128];Node247*node;char pad2[12];};
 struct ModelHeader247{char pad[16];int count;};
 struct ModelData247{union{ModelHeader247*header;char*raw;};int pad;Skeleton247*skeleton;int GetNodeCount(){return header->count;}Skeleton247*GetSkeleton(int i){return &skeleton[i];}};
 extern "C" {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void*memset(void*,int,__SIZE_TYPE__);
+#else
 void*memset(void*,int,unsigned int);
+#endif
 void RotateX__7CMatrixf(Matrix247*,float);void RotateY__7CMatrixf(Matrix247*,float);void RotateZ__7CMatrixf(Matrix247*,float);
 void Translate__7CMatrixRC7CVector(Matrix247*,const Vector&);
 }

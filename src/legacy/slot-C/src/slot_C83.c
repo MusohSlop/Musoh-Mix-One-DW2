@@ -15,7 +15,11 @@ extern struct {unsigned char prefix[16],opened[44];EventSet83 *events;unsigned c
 #endif
 extern struct {unsigned char pad[0x3e38],leader,gap[0x5f];int side;} maindata;
 extern int gGameMode;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_situation_minimap(int,void*),start_event(int,Group83 *,int);
+#else
 extern void set_situation_minimap(int,int),start_event(int,Group83 *,int);
+#endif
 extern int check_dead_for_leader_down(Group83 *),check_leader_killed_player(Group83 *);
 void scenario_meet_dead(void)
 {

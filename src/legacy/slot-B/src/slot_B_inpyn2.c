@@ -9,7 +9,11 @@ typedef struct {
     int clear[14];
 } InpYN;
 extern InpYN *iyncp;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *,int,__SIZE_TYPE__);
+#else
 extern void *memset(void *,int,unsigned int);
+#endif
 static __inline__ int open_two(const char*text,int x,int y,int selected,int choices,int wait){
     if (!iyncp->active) {
         int i;

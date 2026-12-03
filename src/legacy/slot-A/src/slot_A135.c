@@ -9,7 +9,7 @@ extern char gPacket[32],gVif1Packet[64];
 extern volatile int gbMainRun;
 extern void flush_dprint(void*),sceGifPkEnd(void*,int,int,int),sceGifPkTerminate(void*),sceVif1PkEnd(void*,int),sceVif1PkTerminate(void*),FlushCache(int),ResetActuator(void),SectorReadListCallback(void);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-int wait_vsync(void){volatile int*active=(volatile int*)DW2_FRAME_PARITY_ADDR;flush_dprint(gPacket+*active*16);gbMainRun=0;
+int wait_vsync(void){volatile int*active=(volatile int*)DW2_FRAME_PARITY_ADDR;flush_dprint(gPacket+*active*(__SIZEOF_POINTER__ == 8 ? 32 : 16));gbMainRun=0;
 #else
 int wait_vsync(void){volatile int*active=(volatile int*)DW2_FRAME_PARITY_ADDR;flush_dprint(gPacket+*active*16);sceGifPkEnd(gPacket+*active*16,0,0,0);sceGifPkTerminate(gPacket+*active*16);sceVif1PkEnd(gVif1Packet+*active*32,0);sceVif1PkTerminate(gVif1Packet+*active*32);FlushCache(0);gbMainRun=0;
 #endif

@@ -35,7 +35,11 @@ typedef struct {
 extern Army group_def_data[2];
 extern Main maindata;
 extern unsigned char algo_buff[80], char_homeland[28];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern void *memcpy(void *, const void *, unsigned);
+#endif
 extern void *memalign(int, int);
 extern void free(void *);
 

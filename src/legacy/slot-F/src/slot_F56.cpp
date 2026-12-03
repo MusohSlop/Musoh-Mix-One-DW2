@@ -5,7 +5,11 @@ typedef struct{void*header;void*unused;Matrix*matrix;} Model;
 typedef struct {float m[16];Model*model;} Obj;
 extern "C" {
 extern float g_fPI;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern void *memset(void*,int,unsigned int);
+#endif
 extern void RotateX__7CMatrixf(Matrix*,float),RotateY__7CMatrixf(Matrix*,float),RotateZ__7CMatrixf(Matrix*,float),Translate__7CMatrixRC7CVector(Matrix*,Vector*);
 extern void* __opRA3_A3_f__7CMatrix(Matrix*);
 extern void sceVu0CopyMatrix(void*,void*);

@@ -20,7 +20,11 @@ void SetDraw(int);                           /* extern */
 void WaitLoadImage(void);                            /* extern */
 void free(void*);                               /* extern */
 void get_buff_w(int, u16 *, u16 *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memcpy(void*,const void*,__SIZE_TYPE__);                /* extern */
+#else
 void *memcpy(void*,const void*,unsigned int);                /* extern */
+#endif
 void *pMalloc(unsigned int);                                 /* extern */
 typedef struct sceGsLoadImage sceGsLoadImage;
 typedef unsigned int qword __attribute__((mode(TI)));

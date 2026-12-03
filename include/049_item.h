@@ -40,7 +40,12 @@ typedef struct ItemBuf {
     float vy;                       /* 0x54 */
     float ground;                   /* 0x58 */
     short timer, f5e;               /* 0x5c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __INTPTR_TYPE__ active;         /* 0x60: the item's ItemData (SetItem), pointer-sized (64-bit: 0x60, holder 0x68,
+                                       f68 0x70, shadow 0x78) */
+#else
     int active;                     /* 0x60 */
+#endif
     ItemHolder *holder;             /* 0x64 */
     int f68, f6c;                   /* 0x68 */
     ItemShadow shadow;              /* 0x70 */
@@ -88,11 +93,19 @@ typedef struct ItemPickerUnit {
 
 typedef struct ItemPicker {
     unsigned char pad[0x20];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __INTPTR_TYPE__ id;             /* 0x20: the picker's actor (SetItemResult), pointer-sized (64-bit) */
+#else
     int id;                         /* 0x20 */
+#endif
     ItemPickerUnit *unit;           /* 0x24 */
 } ItemPicker;
 
 extern void msSeOn(int, int, int, int, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void SetItemResult(int, __INTPTR_TYPE__);   /* PC (64-bit): the actor, pointer-sized */
+#else
 extern void SetItemResult(int, int);
+#endif
 
 #endif

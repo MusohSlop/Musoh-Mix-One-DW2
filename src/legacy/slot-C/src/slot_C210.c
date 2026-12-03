@@ -1,5 +1,9 @@
 typedef float Vec[4] __attribute__((aligned(16)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memmove(void*,const void*,__SIZE_TYPE__);
+#else
 extern void *memmove(void*,const void*,unsigned int);
+#endif
 extern void sceVu0ApplyMatrix(float*,const float*,const float*);
 void TraceVector(const float*hit,float locus[2][3][8],const float*matrix,float scale){
  Vec first,second;int i,j;float(*right)[8]=locus[1];

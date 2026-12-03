@@ -9,13 +9,29 @@ typedef unsigned char u_char;
 static u_int mini_map_data[8];
 static u_int map_file_sec[36];
 static u_char map_buff[57408];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int group_buff[53044] __attribute__((aligned(16)));   /* x86-64: declared up to 110160 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char group_buff[106080];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int pgroup_buff[204] __attribute__((aligned(16)));   /* x86-64: declared up to 408 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char pgroup_buff[400];
+#endif
 static u_char player_buff[400];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int player_buff_child[836] __attribute__((aligned(16)));   /* x86-64: declared up to 1728 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char player_buff_child[1664];
+#endif
 static u_char map_u_buff[6208];
 static u_char map_u_buff4[7232];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int unit_buff[33700] __attribute__((aligned(16)));   /* x86-64: declared up to 69984 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char unit_buff[67392];
+#endif
 static u_char compass[288];
 static u_char m_a_env_on[320];
 static u_char focus_buff[9984];
@@ -83,19 +99,35 @@ static u_int map_file_sec[36] = {
 /* .bss 57408 B, size from next symbol */
 static u_char map_buff[57408];
 /* .bss 106080 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int group_buff[53044] __attribute__((aligned(16)));   /* x86-64: declared up to 110160 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char group_buff[106080];
+#endif
 /* .bss 400 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int pgroup_buff[204] __attribute__((aligned(16)));   /* x86-64: declared up to 408 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char pgroup_buff[400];
+#endif
 /* .bss 400 B, size from next symbol */
 static u_char player_buff[400];
 /* .bss 1664 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int player_buff_child[836] __attribute__((aligned(16)));   /* x86-64: declared up to 1728 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char player_buff_child[1664];
+#endif
 /* .bss 6208 B, size from next symbol */
 static u_char map_u_buff[6208];
 /* .bss 7232 B, size from next symbol */
 static u_char map_u_buff4[7232];
 /* .bss 67392 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int unit_buff[33700] __attribute__((aligned(16)));   /* x86-64: declared up to 69984 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char unit_buff[67392];
+#endif
 /* .bss 288 B, size from next symbol */
 static u_char compass[288];
 /* .bss 320 B, size from next symbol */

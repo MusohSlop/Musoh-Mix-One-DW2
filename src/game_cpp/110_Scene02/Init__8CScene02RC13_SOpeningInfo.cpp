@@ -57,7 +57,11 @@ extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(CEffect2D*,unsigned char
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
 extern "C" void sceVu0ApplyMatrix(float*,CMatrix*,float*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern "C" void *memset(void*,int,unsigned int);
+#endif
 static __inline__ int Bone(Human251*a){int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;return bone;}
 static __inline__ int Locus(int n,int w,Actor251*a){if(CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,n,w,a->visible?a:0,0,1))n++;return n;}
 void CScene02::Init(const _SOpeningInfo&opening){

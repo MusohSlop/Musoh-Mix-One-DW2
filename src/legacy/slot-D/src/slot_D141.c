@@ -1,6 +1,10 @@
 struct Unit141{unsigned char pad0[8];signed char fieldx,fieldy,blockx,blocky;unsigned char pad1[8],mounted,pad2,kind;};
 extern unsigned char field_wall_data[33][33],block_data[80][80];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int RideHorse(struct Unit141*,void*);   /* (the horse: 0 here) */
+#else
 extern int RideHorse(struct Unit141*,int);
+#endif
 void set_unit_kind(struct Unit141*p,unsigned kind){
  switch(kind){
  case 0:case 1:p->kind=1;break;
