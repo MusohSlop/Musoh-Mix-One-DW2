@@ -41,6 +41,31 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Lane native-initwords, 2026-12-03 (first run, on its branch): section 1 item 1's game side, the census and the
+guards.**
+- **`tools/pc_port/packet_words.py`** (scan, report): every unit pc_link.link_items compiles in five releases
+  (10,217 units, 3,205 distinct preprocessed texts), compiled by the guest's gcc to GIMPLE (`-O0
+  -fdump-tree-gimple-lineno`: macros, enumerators and constant expressions folded, each statement with its file, line
+  and function): VIF codes by command and operands, 64-bit GIF tags by shape, stores into GIF-tag bit-fields, the
+  register list after a tag, copies of named template tables (GT_TAG, VGT_TAG, REGSET_TAG ...), comparisons; static
+  initialisers listed apart as data. Documented exceptions: numbers of a packet word's shape, and the words the PC
+  reads, each with its reader. Generated doc: docs/pc_port/native/memory/packetwords.md. Section 15's game-side check
+  of item 1: **`packet_words.py: 0 sites outside the documented exceptions`** (VERDICT line).
+- Census: at the branch point 363 run-time sites outside the exceptions in 91 functions; now **0 (PASS)**. Guarded out
+  (PC guard, PS2 text in the `#else`): the 2D builders' init words (fade, minimap, kanji, options, menus, briefing,
+  character and stage select, stage clear, crystal, shadow, events, aiming mark, stage effects, far scene, the tag
+  helpers init_*_tag), and the scenes' packet paths for the natives off (no VU1 since Step 6: they drew nothing).
+- **Read on the PC (for main's port-side step), 102 sites in 44 functions**, each row in packetwords.md with its
+  reader: the stage natives' inputs (env_mark's MSCAL/MSCNT, the cells' UNPACKs and tags, register writes counted
+  by their tag, VU qw 98-107), the model packets (native_model.c draw_batch/emit), the arrows and particles (as VU
+  data), the trail's PRIM in its tag word, the scenes' frame vertex packets (sc_decode) and the plane's image, the GS
+  records of textures/PacketUtils/SetGsRegster/set_dimx (render.c r_draw_env, dw2_render_play, r_image_load_init).
+- Tests (guest, US 32-bit, side by side with the branch point's build, both `DW2_DIGESTREL=1`): Free Mode 9,967 ticks
+  every tick equal, 30/30 frames; soak 28,864 ticks equal, 30/30; opening 14,074 ticks equal, 54/55 (frame 2700, the
+  blur's, 146 pixels by 1: differs between two runs of one program too); JP, EU, FR, DE Free Mode (standing5 runs of region builds of both trees side by side): 9,013, 9,092, 9,040, 9,000 ticks every tick equal, 30/30 frames each, no float trap; verify5 of every edited unit
+  (46 wave units, 23 legacy units): every wave function matches in five releases, legacy as at the parent (eu, fr,
+  de: 1 failed claim each before and after).
+
 **Main, 2026-12-03 (evening): the 64-bit game lanes' second runs merged, a final-audit tool, lane native-initwords.**
 - Merged native-m64-data (0b1a0149; the lane is done) and native-m64-types' second run (f7abc34d). Exit test of the
   merged tree, guest, against bc6c9a2b's build beside it (both `DW2_DIGESTREL=1`, side by side, loaded guest): Free
