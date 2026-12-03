@@ -131,3 +131,14 @@ the PC (for main), the tests item by item, every "Decided (agent)".
   units match in five releases; the 23 legacy units as at the parent (jp, us 32 exact; eu, fr, de 31 exact and 1
   failed claim, the same before the edit). The guards change no word the digest hashes (maindata, group_info,
   gPlayerData, unit_group, the seed), so no dump comparison was needed.
+- Main moved during the hand-back (native-m64-types' third run, 9fb8131b): merged (198cd54b; NATIVE_PLAN.md's
+  Progress kept both entries). Five units both changed (CModelObj/CLightModelObj/CBaseModelObj::AddChunk,
+  CLightModelObj::AddChunkShadowPacket, CClothObj::AddChunk) merged without a conflict: that lane's 64-bit hunks in
+  their packet paths (`__UINTPTR_TYPE__` for the DMA words) now sit inside this lane's PS2-only `#else`, dead on the
+  PC; main may drop them. Decided (agent): after the merge, the US build of the merged tree is compared with main's
+  tree (9fb8131b) built beside it (Free Mode lockstep side by side, census, verify5 of the five co-edited units);
+  the soak, opening and regions are those of the pre-merge tree above, since native-m64-types' run left the 32-bit
+  objects of all five releases identical to main's (its hand-back) and the merge adds nothing else to the game.
+  Results: both trees 2042 of 2042 units, 0 failed; Free Mode 11,275 ticks compared, every tick equal, 30 of 30
+  frames identical; census VERDICT PASS (packetwords.md regenerated from the merged tree: line numbers of five rows
+  moved); verify5 of the five co-edited units: 5 of 5 functions match in jp, us, eu, fr, de.

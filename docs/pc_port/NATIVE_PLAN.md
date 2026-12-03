@@ -64,7 +64,9 @@ guards.**
   every tick equal, 30/30 frames; soak 28,864 ticks equal, 30/30; opening 14,074 ticks equal, 54/55 (frame 2700, the
   blur's, 146 pixels by 1: differs between two runs of one program too); JP, EU, FR, DE Free Mode (standing5 runs of region builds of both trees side by side): 9,013, 9,092, 9,040, 9,000 ticks every tick equal, 30/30 frames each, no float trap; verify5 of every edited unit
   (46 wave units, 23 legacy units): every wave function matches in five releases, legacy as at the parent (eu, fr,
-  de: 1 failed claim each before and after).
+  de: 1 failed claim each before and after). Main moved during the hand-back (native-m64-types' third run): merged (198cd54b); the merged
+  tree against main's 9fb8131b built beside: Free Mode 11,275 ticks equal, 30/30, census PASS, the five co-edited units
+  match in five releases.
 
 **native-m64-types third run handed back (2026-12-03, branch `native-m64-types`, main fe2941d25 merged in; brief
 lanes/native-m64-types.md).** Views that now agree in 64-bit, all five releases: CHumanObj, CEffect3D (0xd4c0 on
