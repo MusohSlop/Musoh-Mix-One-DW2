@@ -79,12 +79,16 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
     glyph = FindGlyph(character, font);
     if (glyph == GlyphCellCount)
         return 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: no VIF quadword or GIF tag (the glyph's recorder reads the sprite's words) */
+#else
     packet->tag[0] = VGT_TAG[0];
     packet->vif[0] = VifFlush;
     packet->vif[3] = VifDirect | GlyphGifQwords;
     packet->vif[1] = 0;
     packet->vif[2] = 0;
     packet->tag[1] = VGT_TAG[1];
+#endif
     sprite = &packet->sprite;
 
     sprite->texture = OTexGet(97, font);

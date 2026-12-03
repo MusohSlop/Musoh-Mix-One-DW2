@@ -26,12 +26,16 @@ void set_sheet_obj(Sheet *sheet, const Vector *position, float width, float heig
     for (i = 0; i < 2; i++) {
         SheetPacket *packet = &sheet->packet[i];
         SheetVertexList *body = &packet->body;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF quadword or GIF tag (d2s_ref_sheet records the words after them) */
+#else
         packet->vif[0] = 0;
         packet->vif[1] = 0;
         packet->vif[2] = 0;
         packet->vif[3] = 0x50000008;
         packet->tag[0] = SHEET_TAG[0] + 1;
         packet->tag[1] = SHEET_TAG[1];
+#endif
         body->texture = texture;
         if (texture) {
             body->prim = 604;

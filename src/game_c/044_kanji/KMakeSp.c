@@ -31,12 +31,16 @@ void KMakeSp(unsigned int handle, int mode, int c)
         return;
     kc.entry[handle].end = index;
     packet = (GlyphPacket *)KspbufSelect(1, kc.sp_enabled);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: no VIF quadword or GIF tag (KPutsVifTrans's recorder reads the glyph's words after them) */
+#else
     packet->tag[0] = VGT_TAG[0];
     packet->vif[0] = 0x11000000;
     packet->vif[3] = 0x50000008;
     packet->vif[1] = 0;
     packet->vif[2] = 0;
     packet->tag[1] = VGT_TAG[1];
+#endif
     sprite = &packet->sprite;
     {
 #if DW2_REGION >= DW2_REGION_EU
@@ -125,12 +129,16 @@ void KMakeSp(unsigned int handle, int mode, int force)
     }
     kc.entry[handle].end = index;
     packet = (GlyphPacket *)KspbufSelect(1, kc.sp_enabled);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: no VIF quadword or GIF tag (KPutsVifTrans's recorder reads the glyph's words after them) */
+#else
     packet->tag[0] = VGT_TAG[0];
     packet->vif[0] = 0x11000000;
     packet->vif[3] = 0x50000008;
     packet->vif[1] = 0;
     packet->vif[2] = 0;
     packet->tag[1] = VGT_TAG[1];
+#endif
     sprite = &packet->sprite;
     {
         u64 t = TEX0(gTex[2].address >> 6, 16, 0x14, 10, 10, 1, 0, 0, 2, 0, 0, 4);

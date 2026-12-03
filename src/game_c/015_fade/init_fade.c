@@ -33,6 +33,12 @@ void init_fade(void)
 
     for (i = 0; i < 2; i++) {
         p = &fade_buff[i];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no VIF code or GIF tag (d2s_ref_fade records the fade from TEST_2, the alpha pairs and the tile) */
+        a = fade_buff[i].alpha;
+        p->prim = GS_TEST_DEPTH_GEQUAL | GS_TEST_ATST_NE;
+        p->primReg = GS_REG_TEST_2;
+#else
         p->dma[0] = VIF_FLUSH;
         *(u128 *)&fade_buff[i].tag = (u128){0};
         a = fade_buff[i].alpha;
@@ -45,6 +51,7 @@ void init_fade(void)
         p->dma[1] = 0;
         p->primReg = GS_REG_TEST_2;
         p->dma[2] = 0;
+#endif
         SetAlphaEnv(a, 2, 128, 64, 1);
         t = &fade_buff[i].tile;
         init_tile_tag(t, 1);

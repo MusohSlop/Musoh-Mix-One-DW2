@@ -29,8 +29,12 @@ void Ls5Make(int frame, unsigned int index, int on, int x0, int y0, int x1, int 
     if (index < 24) {
         LinePacket *p = GetLinePacket(frame, index);
         ocp->active[index] = on;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        p->primitive = 0x34a;   /* PC: no VIF quadword or GIF tag (the line's recorder reads the words after them) */
+#else
         p->vif[0] = 0x11000000; p->vif[1] = 0; p->vif[2] = 0; p->vif[3] = 0x50000007;
         p->tag[0] = LS5_TAG[0]; p->tag[1] = LS5_TAG[1]; p->primitive = 0x34a;
+#endif
         p->vertex[0].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green, opedl_rgb[color].blue, alpha, 1);
         p->vertex[1].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green, opedl_rgb[color].blue, alpha, 1);
         p->vertex[2].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green, opedl_rgb[color].blue, alpha, 1);
