@@ -112,3 +112,8 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   native-m64-types run a second time from 09ee4651 with the same ownership as above, except that maindata and
   Group/group_info are native-m64-data's this run, and the cloth classes' views native-m64-types' (CClothData::Create's
   loader native-m64-data's).
+- 2026-12-03: lanes native-m64-port and native-libm open from bc6c9a2b. native-m64-port owns `port/` (all of it),
+  `pc_link.py`, `pc_win.py`, `abi_shims.py`, `pc_model.py`, the hosts' build scripts and the A/B tools, for the
+  `-m64` switch and the port's 64-bit work; native-libm owns `port/src/mathfix.c`, a maths file beside it and its
+  test tool, with small separate link-order hunks in pc_link.py / pc_win.py / the build scripts. Neither edits game
+  sources.

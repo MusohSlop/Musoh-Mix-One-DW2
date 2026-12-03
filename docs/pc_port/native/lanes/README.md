@@ -25,6 +25,8 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-m64-types | `native-m64-types`, `..\worktrees\native-m64-types` | [native-m64-types.md](native-m64-types.md): 64-bit: one definition per object, the pointer casts in game code (first run merged at 09ee4651; second run from there: cloth, the other C++ classes, C types, the casts) |
 | native-win | `native-win`, `..\worktrees\native-win` | [native-win.md](native-win.md): Step 14.4: the game as a native Windows executable per release; no ELF loader, linux_abi.c or signals.c; done, merged (a55fc1a7) |
 | native-blur | `native-blur`, `..\worktrees\native-blur` | [native-blur.md](native-blur.md): the feedback blur (stage intro, opening scene 06) as the PS2 shows it; done, merged (d36f7c03) |
+| native-m64-port | `native-m64-port`, `..\worktrees\native-m64-port` | [native-m64-port.md](native-m64-port.md): 64-bit: the `-m64` switch, the link's x86-64 checks, port/src for 64-bit, a digest across widths; owns port/ and the build tools for its run |
+| native-libm | `native-libm`, `..\worktrees\native-libm` | [native-libm.md](native-libm.md): the game's float maths as the port's own (newlib's), the same in the Linux and Windows programs |
 
 ## Rules every lane keeps
 
