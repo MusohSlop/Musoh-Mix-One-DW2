@@ -76,6 +76,32 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
   the vertex list's per-part offsets), the water (slot_A419), CClothData::Create (slot_D298, loader side), maindata
   0x3e30 (decided by main: the offset from unit_group behind one accessor; maindata is this lane's this run), Group /
   group_info's pointer fields (the suspend block's layout kept); then files.md, data64.md, pointers64.md regenerated.
+- 2026-12-03, second run handed back (main 478f74ce merged in). **Done:**
+  - maindata 0x3e30 (0de196da): the offset from unit_group on the PC, `DW2_MAIN_UNIT`; 29 units and 3 headers.
+  - Group / group_info and algo_buff (6fbf75ff): the Def (0x4c) and the scenario row (0x3c) are `DW2_REL32`,
+    4-byte offsets into the static data on x86-64, pointers on the 32-bit PC (objects unchanged); the suspend
+    block's layout is the same in both builds and a save loads in either (`tools/pc_port/m64_rel32.py`).
+  - The vertex animations and the water (9214b566): the stage file's words stay offsets on the PC, the vertex list
+    rebased to the animation, the game object's word an offset in the object block (`DW2_VAN_GOBJ`).
+  - CClothData::Create, the loader side (9214b566, and the CreateFromSDF/CreateFromData wrappers' return type at
+    the hand-back): `DW2_REL32` words, offsets from the record on x86-64. **The readers are lane
+    native-m64-types'** (files.md's row says which).
+  - Found and done: the data units' zero-filled globals sized for x86-64 (801f5c18, `m64_extern_sizes.py`): 110
+    variables a release were declared larger than defined on x86-64; four are left, each so in 32-bit too.
+  - The two "file offset made a pointer"-kind rows left outside files.md's loaders: set_effects'
+    effect_bone_matrix and get_rand_army's leader_appearance keep the address in an integer as wide as a pointer.
+- **Left, and for whom:**
+  - native-m64-types: the cloth classes' views of CClothData (DW2_REL_FROM / DW2_REL_SET_FROM, files.md);
+    the game-object views (`Obj` in slot_A49/A52/A376 with its `next` pointer, 020_stage.h's StageModel padding
+    over it) must agree in 64-bit; init_comalgo's AdvanceRecord keeps a pointer in an unsigned int; slot_A49 and
+    slot_A56 step through unit_group by 5344 bytes and read the unit's word at 0x74 by address (the unit is 0x16a0
+    bytes on x86-64).
+  - native-m64-port (the digest across widths): group_info's word at 0x4c of each group is an offset on x86-64
+    where the 32-bit build holds a data pointer (canonicalise it as the Def's offset from group_def_data);
+    maindata 0x3e30 is outside the hashed 0x3e00 bytes. After the views change, run `m64_extern_sizes.py` again:
+    a data unit whose zero-filled structure grew past its room shows there.
+  - main: four globals are declared larger than defined in 32-bit too (situation_data, main_gulClutData in
+    EU/FR/DE, icon_sys, dir_to_block; Log).
 
 ## Log
 
@@ -185,3 +211,19 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
     16388 viewed in 131_StageRender), gHorseInfo in US (24576 defined, 32768 viewed by slot_B_smallnext),
     main_gulClutData in EU/FR/DE (19456, viewed with the US size 23040 by slot_A59), maindata (init_comalgo's view
     is 4 bytes longer), icon_sys (+4), dir_to_block (+4), Fog_inf (+8), g_gsDBuff (+16).
+- Second run, hand-back tests (branch with main 478f74ce merged, guest, against main's tip built beside it,
+  lockstep with DW2_DIGESTREL=1, runs side by side):
+  - US Free Mode PASS (12067 ticks compared, 0 differing), 30/30 frames; soak PASS (21204, 0), 30/30 frames;
+    opening PASS twice (9389 and 9466 ticks, 0 differing), frames 52/55 and 53/55: frames 1000, 2700 and 2800 differ
+    between main's own two runs as well.
+  - JP, EU, FR, DE Free Mode PASS (7160, 9557, 9649, 9014 ticks, 0 differing), 30/30 frames each, no crash.
+  - The final tree's 32-bit US objects (2070) identical to those of the build the runs used.
+  - verify5 over every unit edited this run or including an edited header (151 wave units, 49 legacy): all match
+    where they match at main 478f74ce (__8CGrayOutii.c's two functions in eu/fr/de, and four legacy claims there,
+    fail at main as well).
+  - pointers64.md regenerated (memory_report.py on the merged tree): no "file offset made a pointer" row; "pointer
+    kept in an integer" 31 -> 27; data64.md still has no row. layouts64.md and the other generated docs were left
+    to their owners (they changed with main's port and the other lane's views).
+  - Decided (agent): the default digest is not the measure for a change that moves the image's data (it counts a
+    data pointer from the image's start); every A/B of this run compared with DW2_DIGESTREL=1 against the parent
+    built beside it, as the run's instructions asked, and not against the stored baselines.
