@@ -74,9 +74,11 @@ needs, the tests with numbers, every "Decided (agent)".
   Windows program links (`PC_WIN_FLAGS=--keep-going sh port/host_windows/build.sh`: PE32+, image base 0x140000000,
   high-entropy ASLR, the same DLLs as the 32-bit one); it cannot run on the guest (no wine64). 32-bit Linux and
   Windows Free Mode equal to main's baseline (numbers in the commit).
-- 2026-12-03, **handed back** (main had not moved: nothing to merge). Final tests in NATIVE_PLAN's Progress entry
-  and the hand-back commit; main moved meanwhile (native-m64-data and native-m64-types merged): merged (e63700e8),
-  the tests run again (Progress entry). After the merge every US unit compiles for x86-64 (2042 of 2042). **Left:**
+- 2026-12-03, **handed back.** Main moved during the final tests (native-m64-data and native-m64-types merged):
+  merged (e63700e8), the final tests run again on the merged tree (Progress entry: all passed); then main's
+  fe2941d2 (docs and final_audit.py only, nothing the tests build) merged too. After the merge every US unit
+  compiles for x86-64 (2042 of 2042). (A second copy of this lane's agent, started by main's message for about five
+  minutes, wrote a first version of this entry; it is kept, corrected.) **Left:**
   the game side's list below (the 64-bit lanes: 54 `pointer` calls, 96 `widen` C-library sizes, msPlayMovie's
   callbacks, SPrimData and the model header views); then
   run the 64-bit program again (`--m64` without `--keep-going` once stage 2b is empty) with the wide digest against
