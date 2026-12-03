@@ -8,11 +8,19 @@ typedef unsigned char u_char;
 
 extern float g_fPI;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CTextureManager {
+public:
+    char pad0[0]; void *dw2_p0[4096]; char dw2_pad0_4000[4]; void *dw2_p4004[4098]; char dw2_pad0_800c[4]; void *dw2_p8010[2]; char dw2_pad0_8018[16]; void *dw2_p8028; char dw2_pad0_802c[4];
+    int m_baseTexture;          /* 0x8030 */
+};
+#else
 class CTextureManager {
 public:
     char pad0[0x8030];
     int m_baseTexture;          /* 0x8030 */
 };
+#endif
 
 class CModelData;
 
@@ -45,6 +53,27 @@ public:
 };
 
 /* old g++ places the vtable pointer after the members of the first polymorphic class */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CFixModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix m_matrix;           /* 0x00 */
+    CModelData *m_pModel;       /* 0x40 */
+    int m_bVisible;             /* 0x44 */
+    int m_bChunk;               /* 0x48 */
+                                /* vtable 0x4c */
+    virtual ~CFixModelObj();
+    virtual U *Render(U *, CTextureManager *);
+    virtual U *RenderAlpha(U *, CTextureManager *);
+    CFixModelObj()
+    {
+        m_pModel = 0;
+        m_bVisible = 1;
+        m_bChunk = 0;
+        m_matrix.RotateX(g_fPI);
+    }
+    void SetDefaultMatrix();
+};
+#else
 class CFixModelObj {
 public:
     CMatrix m_matrix;           /* 0x00 */
@@ -64,6 +93,7 @@ public:
     }
     void SetDefaultMatrix();
 };
+#endif
 
 class CFixModelObj2 : public CFixModelObj {
 public:
@@ -72,6 +102,32 @@ public:
     CFixModelObj2() { m_texture = 0; }
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix root;               /* 0x00 */
+    CVector position;           /* 0x40 */
+    float scale;                /* 0x50 */
+    short texture;              /* 0x54 */
+    unsigned char visible;      /* 0x56 */
+    unsigned char active;       /* 0x57 */
+    unsigned char flags;        /* 0x58 */
+    char padding[3];
+                                /* vtable 0x5c */
+    virtual ~CBaseObj();
+    CBaseObj(int material) : position(0, 0, 0, 1)
+    {
+        scale = 1;
+        texture = material;
+        visible = 1;
+        active = 1;
+        flags = 0;
+    }
+    CMatrix &GetMatrix() { return root; }
+    void SetTexture(int id) { texture = id; }
+    void RotateX(float angle);
+};
+#else
 class CBaseObj {
 public:
     CMatrix root;               /* 0x00 */
@@ -96,6 +152,7 @@ public:
     void SetTexture(int id) { texture = id; }
     void RotateX(float angle);
 };
+#endif
 
 struct CPlaneVertex;
 
@@ -110,6 +167,23 @@ public:
     void SetRowColumn(int rows, int cols, float width, float depth);
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CPlaneObj2 : public CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CPlaneData2 *m_pData;       /* 0x60 */
+    float m_u, m_v;             /* 0x64 */
+    float m_du, m_dv;           /* 0x6c */
+    virtual ~CPlaneObj2();
+    CPlaneObj2(CPlaneData2 &data, int material) : CBaseObj(material)
+    {
+        m_pData = &data;
+        m_du = 1.0f / 600.0f;
+        m_dv = 1.0f / 600.0f;
+        m_u = m_v = 0;
+    }
+    void SetAccel(float du, float dv) { m_dv = dv; m_du = du; }
+};
+#else
 class CPlaneObj2 : public CBaseObj {
 public:
     CPlaneData2 *m_pData;       /* 0x60 */
@@ -125,6 +199,7 @@ public:
     }
     void SetAccel(float du, float dv) { m_dv = dv; m_du = du; }
 };
+#endif
 
 /* stage object placement table entry (POSTBL_*): rotation, then translation */
 struct SPosTbl {

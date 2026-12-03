@@ -133,9 +133,13 @@ def split_decl(body, name, lo, size, ptrs):
         at = p if isinstance(p, int) else p[1]
         if (at - cur) % esz or at % 4:
             return None, 'offset 0x%x not on an element of %s' % (at, name)
+        if isinstance(p, int) and at == cur and pieces and pieces[-1][0] == 'ptr' and pieces[-1][2] + 4 * pieces[-1][1] == p:
+            pieces[-1] = ('ptr', pieces[-1][1] + 1, pieces[-1][2])     # a run of pointers: one array
+            cur = p + 4
+            continue
         pieces.append(('pad', (at - cur) // esz, cur))
         if isinstance(p, int):
-            pieces.append(('ptr', p, p))
+            pieces.append(('ptr', 1, p))
             cur = p + 4
         else:
             pieces.append(('align', at, at))
@@ -147,7 +151,7 @@ def split_decl(body, name, lo, size, ptrs):
     out = '%s[%d]' % (name, pieces[0][1])                  # the first piece keeps the name (even as [0])
     for i, (k, v, at) in enumerate(pieces[1:], 1):
         if k == 'ptr':
-            out += '; void *dw2_p%x' % v
+            out += '; void *dw2_p%x' % at + ('[%d]' % v if v > 1 else '')
         elif k == 'align':
             out += '; ' + MARK % v
         elif v or (more and i == len(pieces) - 1):
@@ -175,7 +179,9 @@ def mark_before(body, name, at):
 
 def bare(spec):
     """a declaration's type specifier without the comments and line breaks before it"""
-    return ' '.join(re.sub(r'/\*.*?\*/|//[^\n]*', ' ', spec, flags=re.S).split())
+    spec = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', spec, flags=re.S)
+    spec = re.sub(r'\b(?:public|private|protected)\s*:', ' ', spec)
+    return ' '.join(spec.split())
 
 
 def main():
@@ -209,7 +215,8 @@ def main():
         return s in [int(x, 0) for x in sizes.split(',')]
     views = []
     for spec in a.type.split():            # NAME or NAME:SIZES, several names for one object
-        name, _, sizes = spec.partition(':')
+        mm = re.match(r'(.*?)(?::((?:0x)?[0-9a-fA-F][0-9a-fA-Fx,-]*))?$', spec)
+        name, sizes = mm.group(1), mm.group(2) or ''
         row = next((r for r in d['types'] if r['type'] == name), None)
         if row is None or not row['distinct']:
             print('   (no views of %s in %s: not in this release, or run m64_views.py --type %s)' % (name, a.views, name))
@@ -338,7 +345,7 @@ def main():
             for (s0, s1, b, e) in sorted(defs, reverse=True):
                 body = new_text[b:e]
                 done = [x for pp in need.values() for x in pp
-                        if ('dw2_p%x;' % x if isinstance(x, int) else 'dw2_a%x[' % x[1]) in body]
+                        if re.search(r'\bdw2_%s%x\b' % (('p', x) if isinstance(x, int) else ('a', x[1])), body)]
                 if done:
                     continue        # split already (by the run for another release)
                 ok = True

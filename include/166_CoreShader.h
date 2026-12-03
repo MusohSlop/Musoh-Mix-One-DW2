@@ -89,10 +89,17 @@ public:
     CVector color[4];           /* 0x60 */
     CVector *GetColors() { return color; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CFixModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix world;
+};
+#else
 class CFixModelObj {
 public:
     CMatrix world;
 };
+#endif
 struct SDisplayInfo {
     int width, height, x, y;
     float scale, depth;

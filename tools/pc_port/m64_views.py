@@ -272,7 +272,7 @@ def judge(views):
     for i, (units, v) in enumerate(distinct):
         for (po, ps), (j, pp) in sorted(ptrs.items()):
             for p, lo, s, o64, s64, k in v['leaves']:
-                if k == 'array' or lo >= po + ps or po >= lo + s:
+                if k == 'array' or s == 0 or lo >= po + ps or po >= lo + s:
                     continue            # no overlap
                 if k in ('ptr', 'ptrs') and (po - lo) % 4 == 0:
                     continue            # pointer over pointer

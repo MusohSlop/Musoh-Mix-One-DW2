@@ -17,7 +17,11 @@ public:
  bool Create(UI80 *, bool);
 };
 namespace CU { template<class T, int N> struct CPtrArray {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ T *items[N]; int count; T **dw2_begin, **dw2_end;   /* PC: begin and end are pointers (the full views name them) */
+#else
  T *items[N]; int count, pad[2];
+#endif
  void Add(T *p) { items[count++] = p; }
 }; }
 class CTextureManager { public:
