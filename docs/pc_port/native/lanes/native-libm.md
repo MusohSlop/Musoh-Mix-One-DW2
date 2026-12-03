@@ -59,6 +59,12 @@ on the branch, and a final message: the functions owned, the agreement test's nu
   units 260-285) and `mathfix.c` (the public names with the finite edges). The list (US): acosf asinf atanf fmodf
   powf sinf sqrtf tanf, the same in the Linux and Windows objects; owned also cosf and sincosf. Test tool
   `tools/pc_port/libm_agree.sh` (+ `libm_agree.c`). US results in the Log ("Results").
+- 2026-12-03: main b01a9873 merged (9c07ce9c). **Done; handed back.** Goals 1-4 done: the list (the same eight
+  names in all five releases, Linux and Windows), the implementations, the agreement (identical bit for bit, both
+  MXCSRs), the lockstep tests (Log, "Results after merging main" and "Results, the other four releases").
+  Not equal tick for tick: the Windows program's digest in short windows of the opening and the soak (a game
+  number hashed as a pointer, the host's canonical words; frames identical) and the opening's blur frames (not
+  repeatable in either program): both main's (Log, "For main"). Next (main): merge, record new baselines.
 
 ## Log
 
@@ -165,3 +171,35 @@ on the branch, and a final message: the functions owned, the agreement test's nu
     23325-23341 (31,488 compared). Dumps at 16100: **one word** differs, group_info+0xc60, 0x60010200 in the Linux
     program, 0x131d4220 in the Windows one: a game number that lies inside the Windows image (preferred base
     0x60000000) and was hashed as a code pointer. Not the maths (for main below).
+  - Free Mode, Windows against Linux: every one of 15,405 ticks equal, 30/30 frames. Opening, Windows against
+    Linux: 53/55 frames (2700, 2800: the blur); digest equal to tick 16882, then 16883-18123 and 22495-23402
+    differ (23,402 compared): dumps at 17000, three words of group_info (+0xbc0, +0xc10, +0xc60), 0x600101xx /
+    0x600102xx hashed by the Windows program as code pointers, the soak's case. Two Linux runs of the opening: all
+    17,856 common ticks equal.
+  - Frames for Daniel (PNG, main's program / this lane's / the difference, white where it differs; session
+    scratchpad `native-libm\png\`): `free_main_5400.png`, `free_libm_5400.png`, `free_diff_5400.png` (and 2000),
+    `soak_{main,libm,diff}_{1000,4800,5000,5200,5400,5800,6000}.png`. Each is the same picture with edges one
+    pixel apart (largest channel difference at an edge: 203); nothing appears, vanishes or moves visibly.
+  - libm_agree.sh on the merged US objects: list OK (Linux and Windows); all 9 functions identical on both
+    programs under 0xffc0 and 0x1f80 (the counts against before as at bb5c5871).
+- **Results, the other four releases** (after the merge; `standing5.sh check "jp eu fr de" free` against
+  `~/dw2-baselines/native-bc6c9a2b9`, and the scratch build with the earlier maths and this lane's layout run the
+  same way): the list of every release is the same eight names, list OK. standing5: 0 passed, 4 failed, no float
+  trap, no crash; the scratch build with the earlier maths gives 30 of 30 frames equal to standing5's for all four.
+  Against it (same layout):
+  - JP: digest equal on all 9,115 ticks; frames 29/30 (5600: 14 pixels by 1). (standing5's digest stretch, 4,163
+    ticks, is the pointer move.)
+  - EU and FR: the game differs from tick 7263 to the end of the run (9,104 / 9,011 compared); frames 25/30: 1800 (10
+    pixels by 1), 5400 (about 5,260 pixels, largest 114), 5600 (about 6,980, 198), 5800 (8,014, 198), 6000 (about
+    7,770, 198), one-pixel edge moves as in the US frames (`eu_{main,libm,diff}_5800.png`: identical to the eye).
+  - DE: the same five frames with the same counts; digest differs from 2552, a pointer move in this pair (dumps at
+    5000: 510 words of group_info, one raw delta) and the game from about 7263 as EU/FR (dump at 8000: 6,755 words,
+    unit_group and maindata values).
+- For main: (1) the opening's blur frames 2700/2800 are not repeatable run to run (above); (2) the Windows program
+  hashes game numbers 0x600xxxxx (group_info +0xbc0, +0xc10, +0xc60 in the opening and the soak) as code pointers
+  because its preferred image base is 0x60000000: its digest then differs from the Linux one in windows although
+  the dumps agree; a base elsewhere (or excluding such words) would fix it; (3) the digest's data pointers are
+  offsets in the image, so any change to the port's size moves them (every lane adding port code will see the
+  long stretches of pointer moves); new baselines at the merge of this lane are needed anyway (the maths change
+  the US Free Mode at ticks 8086-8235, the soak at 26386-26389, EU/FR/DE from 7263, and frames everywhere by a
+  pixel at edges).
