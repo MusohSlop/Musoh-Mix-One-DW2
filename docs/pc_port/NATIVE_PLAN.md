@@ -100,7 +100,7 @@ Lanes (2026-12-02, morning):
 - **native-gpu**: done, merged (main, after native-vu0b): the display by name, no sceGs* call, render_gpu.c,
   dw2_gpu_api by name.
 - **native-lists**, **native-map** (opened 2026-12-02 from 462afce0): Step 6's last part (the opening's lists and the natives' jobs without packets; `nm` clean) and Step 9 items 1-7, 32-bit (the address map taken apart). Baselines: `~/dw2-baselines/main/68b20760`.
-- **native-map**: handed back (branch `native-map`, below): Step 9.1-9.5 done on 32 bits (registers, scratchpad, mirrors unmapped; no cache call; zero-initialised locals, host stack; the heap an arena); 9.6-9.7 wait for the renderer to stop masking addresses.
+- **native-map**: handed back (branch `native-map`, below): Step 9.1-9.5 done on 32 bits (registers, scratchpad, mirrors unmapped; no cache call; zero-initialised locals; the heap an arena); the host stack, 9.6 and 9.7 wait for the renderer to stop masking addresses.
 - **native-lists**: handed back (branch `native-lists`, below): no packet anywhere (the lists as entries, the opening's builders
   record, the readers and DW2_D2CHECK gone, `nm` clean); left: gif_scan for the VU programs' kicks, other inits' packet words.
 - (done) **native-gpu**, **native-libs**, **native-vu0b** (opened 2026-12-02 from 8ffe73f5): Step 6's port side (the
@@ -149,28 +149,32 @@ stage, arrow, particle and scene natives' output, as the programs left it for th
 of the other init functions and of native-libs' per-frame builders (the brief's Log lists them).
 
 **native-map (2026-12-02): Step 9, 32-bit, first part: the register pages, the scratchpad and the mirrors unmapped;
-no cache call; every game local zeroed and the game on the host's stack; the heap an arena.** Branch `native-map`
-from 462afce0, main merged at af213b52. Unmapped (Linux and Windows hosts): the EE register page, VU memory, the
-scratchpad, both uncached mirrors; their named uses in `port/src/named_memory.c` (the frame parity word, the stage
-clipper's list and, found only by the survey, 016_comalgo's data word `enemy_for_check_org` = 0x70000000:
-move_comalgo's snapshots). Deleted from the PC build: every FlushCache/iFlushCache call (nm -u of every object:
-none), platform.c's empty definitions. Game units are compiled with `-ftrivial-auto-var-init=zero`, the game thread
-runs on the host's stack, `--wrap=main` is gone. One place behaved differently with zero: CollisionDetectUnitLine's
-`up` (z and w never set; the outer product's 0 * up.z is 0 on the EE, a NaN on the PC when the stale word was a NaN
-pattern): **Decided (agent):** guarded to 0 in source, as the EE computes; the US soak therefore differs from the
-baselines from tick 32436 (bisected to that one unit; main's soak baseline to be re-recorded). The heap is
-`heap_arena` (ps2mem.c): in the window by default; anywhere with DW2_HEAPAT or HEAP_ANYWHERE (proved with dumps
-of single ticks, `tools/pc_port/dump_compare.py`: every differing word a heap pointer at the same offset; frames
-identical). The tick digest hashes pointers into moved memory as their window addresses (`dw2_canon_word`;
+no cache call; every game local zeroed; the heap an arena.** Branch `native-map` from 462afce0, main merged at
+af213b52. Unmapped (Linux and Windows hosts): the EE register page, VU memory, the scratchpad, both uncached
+mirrors; their named uses in `port/src/named_memory.c` (the frame parity word, the stage clipper's list and, found
+only by the survey, 016_comalgo's data word `enemy_for_check_org` = 0x70000000: move_comalgo's snapshots).
+Deleted from the PC build: every FlushCache/iFlushCache call (nm -u of every object: none), platform.c's empty
+definitions. Game units are compiled with `-ftrivial-auto-var-init=zero`. One place behaved differently with zero:
+CollisionDetectUnitLine's `up` (z and w never set; the outer product's 0 * up.z is 0 on the EE, a NaN on the PC
+when the stale word was a NaN pattern; it is also what trapped floats in EU/FR/DE Free Mode, dw2m_OuterProduct).
+**Decided (agent):** guarded to 0 in source, as the EE computes; the US soak therefore differs from main's soak
+baselines from tick 32436 (bisected to that one unit; main's soak baseline to be re-recorded). The game's stack
+stays in PS2 RAM (`--wrap=main`): on the host's stack the simulation was the same, but 30 of the opening's 55
+frames differed, because draw2d.c's d2_name reads bit 31 of a stack object's address as the scratchpad. The heap
+is `heap_arena` (ps2mem.c): in the window by default; anywhere with DW2_HEAPAT or HEAP_ANYWHERE (proved with
+dumps of single ticks, `tools/pc_port/dump_compare.py`: every differing word a heap pointer at the same offset;
+frames identical). The tick digest hashes pointers into moved memory as their window addresses (`dw2_canon_word`;
 DW2_DIGESTREL=1 for layout-free offsets). `pc_link.py --pie` links a relocatable image (text relocations; off by
 default); the Windows loader relocates an ET_DYN image (built, not run: Defender). Not done, waiting for the
-renderer to name what it draws by whole addresses (render.c `list_sent`/`r_list_open` `& 0x0fffffff`, draw2d.c
-`d2_name` `& 0x01ffffff` and bit 31): the heap anywhere by default, PIE and address randomisation, the frame's
-packet buffers off 0x100000, the VU sections off the window, then Step 9.7's deletions (ps2mem.c, ps2mem.h,
-host.ld, the launcher's reservation, linux_abi.c's PE header copy, DW2_WATCHPAGE). Tests against main's baselines
-of e33f1882 (US, lockstep): Free Mode every tick equal, 30/30 frames; the soak equal to tick 32435, then the 9.4
-guard, 30/30 frames, no fault to tick 49327; RESULTS_OPENING; RESULTS_REGIONS; RESULTS_ATTRACT. verify5: every
-edited unit matches as at its parent in five releases. Details: docs/pc_port/native/lanes/native-map.md.
+renderer to name what it draws by whole addresses (render.c `list_sent`/`r_list_entries` `& 0x0fffffff`, draw2d.c
+`d2_name` `& 0x01ffffff` and bit 31; main's files): the host stack, the heap anywhere by default, PIE and address
+randomisation, the frame's packet buffers off 0x100000, the VU sections off the window, then Step 9.7's deletions
+(ps2mem.c, ps2mem.h, host.ld, the launcher's reservation, linux_abi.c's PE header copy, DW2_WATCHPAGE). Tests
+against main's baselines of e33f1882 (guest, lockstep): US Free Mode every tick equal, 30/30 frames; the soak
+equal to tick 32435, then the guard, 30/30 frames, no fault; the opening (alone) every tick equal, 55/55 frames;
+JP, EU, FR, DE Free Mode against e33f1882 builds: digest equal, 30/30 frames each, no float trap; the attract loop
+(30 minutes, real time, movies): no fault, five openings returned with everything they allocated freed. verify5:
+every edited unit matches as at its parent in five releases. Details: docs/pc_port/native/lanes/native-map.md.
 
 **native-vu0b (2026-12-02): Step 7.2's rest: the VU0 interpreter deleted, the resident routines as C functions.**
 Branch `native-vu0b` from 8ffe73f5 (main 50be5a61 merged). `port/src/native_vu0.c` holds SIN, COS, SIN_COS, ATAN2,

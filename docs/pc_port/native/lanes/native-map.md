@@ -59,18 +59,21 @@ item, what is left for the 64-bit lane.
 ## State
 
 - 2026-12-02: lane opened by main (branch `native-map` from 462afce0, worktree `..\worktrees\native-map`).
-- Done and committed: 9.1 (no register page), 9.2 (no scratchpad; `port/src/named_memory.c`), 9.3 (no mirror; no
-  cache call left in any object of the link; platform.c's FlushCache gone), 9.4 (zero-init, host stack, no
-  `--wrap=main`; CollisionDetectUnitLine's stale `up` guarded: see the Log), 9.5 (the heap is `heap_arena`, in the
-  window by default), the Windows loader for a PIE image, `pc_link.py --pie` (off), dump_compare.py,
-  data_false_pointers.py (0 numbers). Main merged at af213b52 (lane native-lists).
-- Blocked on the renderer (render.c `list_sent` / `list_open` `& 0x0fffffff`, draw2d.c `d2_name` `& 0x01ffffff` and
-  bit 31; main's files): the heap anywhere (HEAP_ANYWHERE), PIE by default, the packet buffers off 0x100000 (code in
-  the Log), the VU sections and their aliases off the window, then 9.7's deletions.
-- Next: the US A/B of the merged branch against main's e33f1882 baselines (the soak is expected to differ from tick
-  32436: the 9.4 guard), the four other releases (their 68b20760 Free Mode recorded:
-  `~/dw2-baselines/native-map/68b20760/<r>`; re-record from e33f1882 for a frame-exact comparison), the attract loop,
-  the Progress entry, hand back.
+- Handed back 2026-12-03 (main merged at af213b52). Done: 9.1 (no register page), 9.2 (no scratchpad;
+  `port/src/named_memory.c`), 9.3 (no mirror; no cache call in any object of the link; platform.c's FlushCache
+  gone), 9.4 (game units zero-initialised; CollisionDetectUnitLine's stale `up` guarded: see the Log; the stack
+  stays in PS2 RAM), 9.5 (the heap is `heap_arena`, in the window by default), the Windows loader for a PIE image,
+  `pc_link.py --pie` (off), dump_compare.py, data_false_pointers.py (0 numbers), the address lists regenerated.
+- Left, all waiting for the renderer to name what it draws by whole addresses (render.c `r_list_entries` and
+  `list_sent` `& 0x0fffffff`; draw2d.c `d2_name` `& 0x01ffffff` and bit 31 as the scratchpad; main's files): the
+  game thread on the host's stack (delete runtime.c's __wrap_main and `--wrap=main`), HEAP_ANYWHERE 1 and
+  dw2_big_alloc without its hint, the frame's packet buffers off 0x100000 (code in the Log), the VU sections and
+  `dw2_abs_*` aliases off the window (pc_link VU_RELOCATE, cdvd.c), `--pie` by default and address randomisation
+  (then the data-moved proof and a DW2_DIGESTREL comparison), then 9.7's deletions. Main's soak baseline needs
+  re-recording after the merge (the 9.4 guard changes the soak from tick 32436).
+- The 64-bit lane: everything in port.md's "64" rows and the memory lists' 64-bit lists is untouched; this lane
+  added `(u_int)dw2_enemy_check` in 016_comalgo's data (a 32-bit pointer word: data64.md's kind) and the ELF32
+  loader paths in host_main.c.
 
 ## Log
 
@@ -150,3 +153,11 @@ item, what is left for the 64-bit lane.
   "still allocated", no out-of-memory. Open: the opening's lockstep frames, 25 of 55 identical (digest equal; main's
   own e33f1882 build gives 55 of 55 in the same run conditions). Not the zero-init (off everywhere: still 25), not
   dw2_big_alloc's hint (restored: still 25). Being bisected over the lane's commits.
+- The opening (2026-12-03): after the merge its lockstep frames were 25 of 55 identical against main's e33f1882
+  baseline (digest equal), while main's own build gave 55/55 in the same conditions. Bisected over the lane's
+  commits (opening runs alone, against 68b20760's baseline): 9.1-9.3 55/55; 9.4 25/55; not the zero-init (off
+  everywhere: 25), not dw2_big_alloc's hint (restored: 25). The host stack: draw2d.c's d2_name names a recording by
+  its object's address, bit 31 taken for the scratchpad; the opening builds some packets in locals, which on a
+  stack near 0xff000000 all got scratchpad names. Decided (agent): the game's stack stays in PS2 RAM
+  (`__wrap_main`, `--wrap=main`) until the renderer names by whole addresses; the zero-init stays (it is what
+  removed the stale values' effect). With it: the opening 55/55, digest equal.

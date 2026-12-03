@@ -45,7 +45,7 @@ address independence, 9.7 delete); "64" marks what x86-64 needs besides.
 | pc_link.py:28-29, 156-159 | `VU_SECTIONS` / `VU_RELOCATE`: absolute aliases for the VU programs' addresses | deleted with the VU programs | Step 6, then 9.6 |
 | pc_link.py:603, 607-640 | `CODE_BASE` 0x13000000 and the link script that moves the code out of the window | an ordinary link script (no fixed addresses), PIE when address randomisation goes on | 9.6 |
 | pc_link.py:786 | `-Ttext-segment=0x00200000`: the data at the PS2 program's start | dropped (9.6 proves it by linking the data 0x10000000 higher first) | 9.6 |
-| pc_link.py:787, build.sh:38 | `--wrap=main` (runtime.c's stack) | dropped with 9.4 | 9.4 |
+| pc_link.py:787, build.sh:38 | `--wrap=main` (runtime.c's stack) | dropped once the renderer names by whole addresses (native-map: the opening's frames) | 9.6 |
 | pc_link.py: every `-m32` (459, 592, 613, 672, 738, 772, 782), build.sh:18, 28 (`ld -m elf_i386`), 39, 49 | the 32-bit target | `-m64` (and `elf_x86_64`) behind one switch, with the lists below done | 64 |
 | pc_link.py:476-521 (abi_shims.py) | every call's declaration checked against its definition **on i386**: sizes of stack words, x87 float returns | the same check with x86-64's rules: arguments in registers (an unprototyped call that passes fewer arguments reads a register, not a stack word), floats in SSE registers (the x87 return problem of abi_shims.py:275 is gone), structures by value by size class | 64 |
 | pc_link.py:545-600 | narrow returns (bool, char, short) extended by a wrapper, as the EE does | still needed on x86-64 (the callee leaves the upper bits there too); the wrapper's types become x86-64's | 64 |
@@ -68,8 +68,8 @@ address independence, 9.7 delete); "64" marks what x86-64 needs besides.
 - Done: the register pages (ps2mem.c:161-162 rows, host_main.c:225: nothing mapped at 0x10000000 or 0x11000000;
   `DW2_REG32/64` gone), the scratchpad (nothing at 0x70000000; its uses named in `port/src/named_memory.c`,
   including move_comalgo's snapshots, a data word of 016_comalgo the audit could not see), the mirrors (nothing at
-  0x20100000 or 0x30100000), the game's stack (`--wrap=main` gone, game units built with
-  `-ftrivial-auto-var-init=zero`), the backtraces' frame test (the calling thread's stack), `dw2_big_alloc`'s hint,
+  0x20100000 or 0x30100000), the uninitialised locals (game units built with `-ftrivial-auto-var-init=zero`; the stack stays in
+  PS2 RAM for the renderer's names), the backtraces' frame test (the calling thread's stack), `dw2_big_alloc`'s hint,
   the Windows loader for a relocatable image (ET_DYN: bias, R_386_RELATIVE and PC32; built, not run).
 - The heap is `heap_arena` (ps2mem.c): in the window by default (`HEAP_ANYWHERE 0`), anywhere with DW2_HEAPAT or
   the switch. Proven anywhere: dumps of single ticks (dump_compare.py) and frames.
