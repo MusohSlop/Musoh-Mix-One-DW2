@@ -41,6 +41,32 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-03 (afternoon): four lanes merged, the digest made reproducible, two lanes opened.**
+- Merged: native-m64-data (77676a3d), native-m64-types (09ee4651: the merged Linux program's .text/.data/.bss
+  byte-identical to the parent's), native-win (a55fc1a7: Linux and Windows-under-Wine Free Mode equal to the
+  baseline and to each other tick for tick), native-blur (d36f7c03: only the intro's and scene 06's frames differ;
+  the Windows program draws the blur as the Linux one does). Memory reports regenerated (70845be0).
+- **The lockstep digest was not reproducible run to run, and the game was.** Runs of one program differed in
+  stretches (the soak 5626-12904 or windows 244 ticks apart, the opening's windows from about 6800): the canonical
+  dumps showed the game's state equal and two words of unit_group hashed differently, the float -1220.0
+  (0xc4988000), which the digest took for a pointer into the port's 1 MB packet block when the system happened to map
+  the block over that address (about one run in seven; address randomisation and the frame shots' own maps decide).
+  Fixed (2583725d): in digest runs the port's large blocks are asked for from 0xb0000000 down, above the arena, as the
+  Windows host does; pointers into the stage clipper's list are canonical too (bf7dd69e), and `DW2_DIGESTDUMP`
+  writes the words as hashed (digest-N.canon). Six randomised runs side by side then agreed tick for tick. The
+  620c06595 soak baseline was one of the bad runs: **main's baselines are now `~/dw2-baselines/main/bc6c9a2b9/`** and
+  standing5's records `~/dw2-baselines/native-bc6c9a2b9` (five releases, free and soak; `tools/pc_port/baselines.sh`).
+  Five releases compiled with 0 failed; against 620c06595 Free Mode and the opening every tick equal, frames 28/30 and
+  53/55 (the blur's: free 2200/2400, opening 2700/2800).
+- pc_syntax.py: one folder per SDK-assisted unit's text, reused (bc6c9a2b; 70,000 folders had piled up in /tmp).
+- **Decided (agent): the port owns the game's float maths**, newlib's single-precision functions (the PS2's
+  library) and fdlibm's double ones, the same code in the Linux and Windows programs (lane native-win found glibc's
+  sinf/powf and msvcrt's acos/tan disagree in the last bits): Linux and Windows then agree bit for bit on any
+  Windows; the Linux program's results may move where glibc rounded otherwise, which is measured (lane native-libm).
+- **Decided (agent): main's -m64 work runs as lane native-m64-port** (the switch, the link's x86-64 checks,
+  port/src, a digest that compares a 64-bit run with the 32-bit baselines), beside the second runs of native-m64-data
+  and native-m64-types, so the three meet when the game side compiles.
+
 **native-m64-types handed back (2026-12-03, branch `native-m64-types`; brief lanes/native-m64-types.md): the
 first objects' views agree in 64-bit.** Tools: `m64_views.py` (per type name, from the DWARF of a -m32 and a -m64
 compile: do the views of an object give every member one 64-bit offset; "hidden pointer" = a view pads over another

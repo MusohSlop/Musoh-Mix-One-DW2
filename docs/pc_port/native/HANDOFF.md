@@ -29,21 +29,24 @@ section and docs/pc_port/native/lanes/. Read them in that order.
 
 ## Where things are (2026-12-03)
 
-Done: Steps 1-8, 9 for Linux (no PS2 address mapped, a relocatable image with address randomisation, ps2mem.c gone:
-main adec08c9 and 620c0659 after native-map's merge e300363f), 10.1-10.3. Merged lanes: native-layouts, -effects,
--tests, -vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs, -lists, -map. **Main's
-baselines: `~/dw2-baselines/main/620c06595/{us_free,us_soak,opening}`** (the data moved at 620c0659; e300363f's
-baselines are kept for comparing older trees). Daniel approved Wine and the 64-bit MinGW compiler on the guest
+Done: Steps 1-8, 9 (Linux: main adec08c9, 620c0659; Windows: native-win), 10.1-10.3, 14.4 (a native Windows
+executable per release, native-win merged a55fc1a7), the feedback blur (native-blur merged d36f7c03; frames for
+Daniel's by-eye check in the session scratchpad `native-blur\png\`). Merged lanes: native-layouts, -effects, -tests,
+-vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs, -lists, -map, -win, -blur, and the
+64-bit lanes' first runs. **Main's baselines: `~/dw2-baselines/main/bc6c9a2b9/{us_free,us_soak,opening}`**, and
+standing5's records for five releases (free, soak) in `~/dw2-baselines/native-bc6c9a2b9` (since 2583725d the digest
+is reproducible run to run: NATIVE_PLAN Progress, "Main, 2026-12-03 (afternoon)"; older baselines are kept for older
+trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64-bit MinGW compiler on the guest
 (installed 2026-12-03). The other four releases' discs are on the guest in `/tmp/maingf/<r>/disc.bin` (main's;
 they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
 
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
-- **native-m64-data** and **native-m64-types** (64-bit, game side: the data units' pointer words and file-backed
-  structures; one definition per object and the pointer casts). Main then does the `-m64` switch (pc_link.py, the
-  hosts' build scripts, pc_model.py, abi_shims.py: memory/port.md "The link").
-- **native-win** (Step 14.4: native Windows executables per release; it also takes the Windows side of Step 9.7, the
-  launcher's reservation and the RAM section, which live in the ELF loader it deletes). Test under Wine on the guest.
-- **native-blur** (the feedback blur, Daniel's decision, compared by eye).
+- **native-m64-data** and **native-m64-types**, second runs from 09ee4651 (64-bit, game side: vertex animations,
+  water, the cloth loader, maindata, group_info; the cloth and other C++ classes, C types, the pointer casts).
+- **native-m64-port** (from 478f74ce: the `-m64` switch, the link's x86-64 checks, port/src for 64-bit, a digest
+  that compares a 64-bit run with the 32-bit baselines; owns port/ and the build tools for its run).
+- **native-libm** (from 478f74ce: the game's float maths as the port's own, newlib's, so Linux and Windows agree bit
+  for bit).
 
 **To resume a lane**: look at its branch (`git log main..<lane>`) and its brief's State; start a new subagent with
 the same prompt shape as before (work only in its worktree; its brief; the rules above; the guest rules below;
@@ -51,11 +54,15 @@ temporary files in a scratchpad subfolder of its own; hand-back = commits, State
 message). If a lane's work looks finished, run its exit test yourself and merge it (`git merge --no-ff <lane>`,
 resolve NATIVE_PLAN.md conflicts by keeping both entries), then record baselines at the merge.
 
-Main's next items: Step 9's exit test on the other four releases (a base-against-new Free Mode comparison was
-running: /tmp/r5.sh on the guest) and the 30-minute attract loop (heap where it started); the measurement after Step 9
-(CPU per thread, real time under the lock); the -m64 switch; integrating the four lanes; the docs and settings items
-of the final audit (BUILD_PLAN.md, host READMEs, dw2.ini defaults, the launcher); then the final audit on five
-releases, Linux and Windows (Windows under Wine on the guest, and a run on Daniel's PC from Downloads if he does it).
+Main's next items: integrating the four running lanes (exit test, merge, new baselines); the 30-minute attract loop
+(heap where it started; standing5's attract test, under the lock); the measurement after Step 9 (CPU per thread,
+`tools/pc_port/cpu_threads.sh`, real time under the lock, on a quiet guest); the docs and settings items of the
+final audit (BUILD_PLAN.md, host READMEs, HANDOFF and host_linux.c's header still name `dw2host.dll`, dw2.ini
+defaults, the launcher; effects/README.md row 5 still says the port does not draw the blur); then the final audit on
+five releases, Linux and Windows, 32- and 64-bit (Windows under Wine on the guest, and a run on Daniel's PC from
+Downloads if he does it). Four SDK-assisted units compile from `artifacts/sdk_assisted` outside the repository
+(native-m64-types' hand-back: shift_same_lifetimes.c, set_damage_effects.c, player_move_pointer.c,
+battle_archer_direct.c); their views still pad over pointers: bring them into the repository or type them there.
 
 ## Tools
 
@@ -74,8 +81,8 @@ releases, Linux and Windows (Windows under Wine on the guest, and a run on Danie
   compare the dumps (every differing word off by the same amount).
 - Baselines per main commit: `tools/pc_port/base_run.sh SHA` in a guest copy of that commit (check it out in
   `..\worktrees\mainbase`, sync with `guest.sh mainbase`), stored in `~/dw2-baselines/main/<sha>/<pad>/`. Current:
-  **`~/dw2-baselines/main/e33f1882/{us_free,us_soak,opening}`** (the opening recorded by hand with tick_ab.sh as
-  above and copied there).
+  **`~/dw2-baselines/main/bc6c9a2b9/{us_free,us_soak,opening}`**, all three and standing5's records made by
+  `tools/pc_port/baselines.sh SHA` (builds five releases, runs the three side by side, `standing5.sh record`).
 - Only real-time runs take the guest's lock (`flock /tmp/dw2-vm.lock`); lockstep runs and builds do not. At most
   two heavy processes per lane. Lanes stop their guest processes and delete bulky files before handing back.
 - No Python on Windows: run Python on the guest. Use the Edit tool for source edits (sed with `\n` in a replacement
