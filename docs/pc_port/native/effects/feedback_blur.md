@@ -66,13 +66,16 @@ each display record `r_dbuff_swap` / `r_dbuff1_swap` puts).
   internal resolution (`texture_copy`), kept by that block, four at most (the stage intro turns through four, a
   pair per field; the opening uses one). With EN1 and MMOD 1, the frame is copied into a target of its own
   (`ID_FB` = 12; the game's frame buffer stays as drawn, as on the PS2) and the history of screen 0's block drawn
-  over it with the host's fixed blend: (history - frame) x F / 128 + frame. With the write-back on, the picture
+  over it: frame - [frame x F / 128] + [history x F / 128]. With the write-back on, the picture
   shown (the mix, or the plain frame in the warm-up frames) goes into the history of the write-back's block. With
   both off the histories are given back. The frame shot (`DW2_TICKSHOTS`) and the window show the mix; no pictures
   between two ticks are made while the feedback runs (DW2_OPT_FPS 120 shows the tick's own then).
-- Rounding: F = round(ALP x 128 / 255): 116 for 232 (0.906 against 0.910), 95 for 190 (0.742 against 0.745);
-  the host's blend rounds each channel to the nearest. A static picture stays exact; a trail over black stops at
-  5 (out of 255) instead of fading out, until the feedback ends (round(0.906 x 5) = 5).
+- Rounding: F = round(ALP x 128 / 255): 116 for 232 (0.906 against 0.910), 95 for 190 (0.742 against 0.745).
+  Each product is truncated, as the GS truncates its own arithmetic (three draws: the frame as it is, then the two
+  products by the texture function's modulate, taken off and added exactly by the blend). A still picture stays
+  exact and a trail fades out to the frame. (The host's fixed blend in one pass rounds to the nearest: tried
+  first, it left trails over black stuck at 5 / 255, round(0.906 x 5) = 5, a grey ghost over the whole frame
+  after the intro's fade-out.)
 - `MOD_INTRO_BLUR_FIX` skips `SetFeedBack(1, 232)` as before: EN1 never comes on, the frames are shown as drawn
   (the warm-up's write-back still fills the histories, which nothing reads).
 

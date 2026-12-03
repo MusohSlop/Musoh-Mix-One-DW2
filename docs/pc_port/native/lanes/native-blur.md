@@ -75,10 +75,15 @@ on the branch (with the PNG paths for Daniel), and a final message: what was don
   buffers, a pair per field) and k = 1 for the opening (one buffer) without telling them apart.
 - Decided (agent): **the mix goes into a target of its own (12)**, shown and shot instead of the frame buffer; the
   game's frame buffer stays as drawn, as on the PS2 (scene 06's own zoom blur reads its targets).
-- Decided (agent): **rounding**: the host's fixed blend with F = round(ALP x 128 / 255) (116, 95), rounded to the
-  nearest per channel: the nearest the renderer's blend (A - B) x C / 128 + D offers. Consequence: a trail over
-  black stops at 5 / 255 instead of reaching 0 while the feedback runs.
+- Decided (agent): **the weight** F = round(ALP x 128 / 255) (116 for 232, 95 for 190): the nearest the renderer's
+  arithmetic in 128ths offers. (First with the host's fixed blend, rounded to the nearest: replaced, below.)
 - Decided (agent): **no pictures between two ticks while the feedback runs** (120 pictures a second): the PS2 mixes
   once a field; in-between pictures without the mix would flicker against the mixed ones.
+- Decided (agent), after the first test: **the mix truncates its products** (frame - [frame x F / 128] + [history x
+  F / 128], three draws: the frame, then the two products by the texture function's modulate, which truncates,
+  taken off and added exactly) instead of the host's one-pass fixed blend, which rounds to the nearest: with that a
+  trail over black stuck at up to 5 / 255 (round(0.906 x 5) = 5) and the frame after the intro's fade-out showed a
+  faint grey ghost of its streaks over every pixel (Free Mode tick 2550: 100 % of pixels off by up to 5). Truncation
+  is the GS's own rule for its arithmetic; a still picture stays exact, the ghost goes (2550: 2 pixels off by 1).
 - Decided (agent): **the histories are given back when the mix and the write-back are both off** (the game always
   fills them again in warm-up frames before it reads them), and the wide picture's side columns are mixed too.
