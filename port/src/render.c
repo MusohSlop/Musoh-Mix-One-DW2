@@ -497,13 +497,12 @@ void dw2_render_play(unsigned int imm)
             const void *d = (const void *)p[2];
             u32 word = p[3];
 #endif
-            if (p[1] == 3) {                    /* (r_draw_env: the record, its primitive when it gives one, its words) */
-                const u32 *head = (const u32 *)d - 4;
+            if ((p[1] & 0xff) == 3) {           /* (r_draw_state: the set-up, its primitive when it gives one, its words) */
                 r_object((dw2_uptr)d - 16, word + 1);
-                if (head[1] >> 14 & 1) {
+                if (p[1] >> 8) {                /* (the primitive + 1, by name: r_draw_state) */
                     r_material m;
                     __builtin_memset(&m, 0, sizeof m);
-                    r_material_word(&m, 0, head[1] >> 15 & 0x7ff);
+                    r_material_word(&m, 0, (p[1] >> 8) - 1);
                     r_draw(&m, 0, 0);
                 }
                 r_state_pairs((const u64 *)d, word);
@@ -687,7 +686,7 @@ void r_draw(const r_material *m, const r_vertex *v, int n)
 /* ---------------------------------------------------------------- references read when played
 
    A reference recorded in place of data that is read when the stream reaches it: a drawing set-up record's words
-   (r_draw_env: kind 3), a transfer's pixels (r_state_pixels: kind 2), a builder's block (r_record_late: kind 4). The
+   (r_draw_state: kind 3), a transfer's pixels (r_state_pixels: kind 2), a builder's block (r_record_late: kind 4). The
    game's 2D builders record their draws themselves (port/src/draw2d.c). */
 static void record_ref(u32 kind, const void *data, dw2_uptr word)
 {
@@ -734,7 +733,7 @@ void r_record_late(void (*fn)(const void *), const void *arg)
 }
 
 /* the recording so far as a piece of its own, played when the stream reaches the quadword the caller puts in its
-   place (r_draw_env, r_image_load, below): its number */
+   place (r_draw_state, r_image_load, below): its number */
 unsigned int dw2_render_piece(void)
 {
     u32 k = rec_seq++ & (REC_PIECES - 1);
@@ -942,7 +941,7 @@ static void list_play(const rlist *l)
 
    What the game sends goes to the render thread in the order it is sent: a packet's list (r_send of a
    packet that has one, on the VIF1 or the GIF channel) or a recorded 2D piece (the draw environment, an image
-   load: r_draw_env, r_image_load). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
+   load: r_draw_state, r_image_load). The thread plays each where the DMA controller ran a transfer before (port/src/dmac.c, gone):
    the natives at their jobs, the 2D pieces, the packets' DIRECT and GIF data, into the GS thread's queue. The game
    sees a channel busy until what it sent on it has been played, as it saw a transfer: it waits for that before
    writing a packet again (r_send_wait), and main_callback's frame is let end before the game goes on
@@ -1100,7 +1099,7 @@ void r_send(int chan, const void *tag)
     send_add(S_LIST, (u32)chan & 1, l, 0, dw2_script_clock() + 1);
 }
 
-/* r_draw_env, r_image_load: the recorded 2D piece k, on the GIF channel */
+/* r_draw_state, r_image_load: the recorded 2D piece k, on the GIF channel */
 void r_send_piece(unsigned int k)
 {
     send_add(S_PIECE, 1, 0, k, 0);
@@ -1135,22 +1134,22 @@ void r_send_settle(void)
 
    A drawing set-up record the game sends on its own (its double buffer's, r_dbuff_swap, or the frame's dither:
    set_dimx), and an image load or store with its set-up record (the layout the SDK's library gave them: the game fills
-   and keeps them, LoadImageEnv and the rest). Their words are (value, address) pairs after a first quadword whose
-   first word counts them; they are read into the renderer's draws and state words (r_state_pairs, above) and the piece
-   that becomes goes to the render thread in its place among the game's sends (r_send_piece): the drawing set-up
-   reaches the drawing before the scene sent after it. Each first waits until what was sent on the GIF channel before
-   has been played, as the library waited for the channel. (Before Step 6's end these were the SDK's sceGsPutDrawEnv,
-   sceGsExecLoadImage, sceGsExecStoreImage, port/src/gslib.c; until lane native-lists they were read as GIF data.) */
+   and keeps them, LoadImageEnv and the rest). Their words are (value, address) pairs, counted by the caller (r_draw_state)
+   or by the record's kind (an image's four transfer words); they are read into the renderer's draws and state words
+   (r_state_pairs, above) and the piece that becomes goes to the render thread in its place among the game's sends
+   (r_send_piece): the drawing set-up reaches the drawing before the scene sent after it. Each first waits until what
+   was sent on the GIF channel before has been played, as the library waited for the channel. No GIF tag or VIF code
+   is written into these records or read from them (lane native-byname: the library's tags stayed in their places
+   until then). (Before Step 6's end these were the SDK's sceGsPutDrawEnv, sceGsExecLoadImage, sceGsExecStoreImage,
+   port/src/gslib.c; until lane native-lists they were read as GIF data.) */
 
-/* record: the set-up's words, counted by the record's first word (its second word's bit 14 and the 11 bits above say a
-   primitive the record also gives: SetGsRegster's). Read when the piece is played (the game writes the
-   set-up again after sending it, as the DMA read it late). */
-int r_draw_env(const void *record)
+/* pairs: the set-up's n words; with has_prim the primitive it starts (SetGsRegster's), by name. Read when the piece is
+   played (the game writes the set-up again after sending it, as the DMA read it late). */
+int r_draw_state(const void *pairs, unsigned int n, int has_prim, unsigned int prim)
 {
-    const u32 *w = (const u32 *)record;
     r_send_wait(1);
     r_record_begin();
-    record_ref(3, w + 4, w[0] & 0x7fff);
+    record_ref(3 | (has_prim ? ((prim & 0x7ff) + 1) << 8 : 0), pairs, n);
     r_send_piece(dw2_render_piece());
     return 0;
 }
@@ -1170,28 +1169,31 @@ void r_display_feedback(unsigned int flags, unsigned int read_block, unsigned in
 /* (the library's u_long casts of shorts: sign-extended) */
 static u64 sx64(int v) { return (u64)(long long)v; }
 
-/* an image load's set-up record (6 quadwords: a tag and the transfer's four words, then the image's tag, whose
-   NLOOP is the image's quadword count); 0 for an image too large for one */
+/* the quadwords of a w x h image of the format (the texel's size: 32, 24, 16, 8 or 4 bits); 0 for a format the
+   game does not load */
+static int image_qwc(int format, int w, int h)
+{
+    switch (format) {
+    case 0x00: case 0x30: return w * h >> 2;
+    case 0x01: case 0x31: return w * h * 3 >> 4;
+    case 0x02: case 0x0a: case 0x32: case 0x3a: return w * h >> 3;
+    case 0x13: case 0x1b: return w * h >> 4;
+    case 0x14: case 0x24: case 0x2c: return w * h >> 5;
+    }
+    return 0;
+}
+
+/* an image load's set-up record (6 quadwords: the transfer's four words in quadwords 1-4, as the library laid them
+   out; the places of its tags, quadwords 0 and 5, left empty); 0 for an image too large for one */
 int r_image_load_init(void *record, short base, short width, short format, short x, short y, short w, short h)
 {
     u64 *lp = (u64 *)record;
-    int size = 0;
-    switch (format) {
-    case 0x00: case 0x30: size = w * h >> 2; break;
-    case 0x01: case 0x31: size = w * h * 3 >> 4; break;
-    case 0x02: case 0x0a: case 0x32: case 0x3a: size = w * h >> 3; break;
-    case 0x13: case 0x1b: size = w * h >> 4; break;
-    case 0x14: case 0x24: case 0x2c: size = w * h >> 5; break;
-    }
-    if (size > 32767) {
+    if (image_qwc(format, w, h) > 32767) {
         dw2_log("images: ", "a load too large for one transfer, not set up");
         return 0;
     }
-    /* (the tags whole: the library set their fields only, and a record on the caller's stack, PutKanji's and
-       KanjiLoadUV's in the Japanese release, kept whatever the stack held in the others, which the reader then took
-       for a prim, a flag or a count) */
-    lp[0] = 4 | 1ull << 60;
-    lp[1] = 0xe;
+    lp[0] = 0;
+    lp[1] = 0;
     lp[2] = sx64(base) << 32 | sx64(width) << 48 | sx64(format) << 56;
     lp[3] = 0x50;
     lp[4] = sx64(x) << 32 | sx64(y) << 48;
@@ -1200,33 +1202,35 @@ int r_image_load_init(void *record, short base, short width, short format, short
     lp[7] = 0x52;
     lp[8] = 0;
     lp[9] = 0x53;
-    lp[10] = (u64)(size & 0x7fff) | 1ull << 15 | 2ull << 58;
+    lp[10] = 0;
     lp[11] = 0;
     return 6;
 }
 
 /* the image: the set-up's four words are read now (the caller's record may be on its stack: the Japanese release's
-   PutKanji and KanjiLoadUV), the texels when the piece is played */
+   PutKanji and KanjiLoadUV), the texels when the piece is played: as many quadwords as the image's size and format
+   (BITBLTBUF's DPSM, TRXREG's RRW and RRH) take */
 int r_image_load(const void *record, const void *texels)
 {
-    const u32 *lp = (const u32 *)record;
+    const u64 *lp = (const u64 *)record;
+    int format = (int)(lp[2] >> 56 & 0x3f), w = (short)(lp[6] & 0xffff), h = (short)(lp[6] >> 32 & 0xffff);
     r_send_wait(1);
     r_record_begin();
     r_object((dw2_uptr)record, 5);
-    r_state_pairs((const u64 *)(lp + 4), 4);           /* (BITBLTBUF, TRXPOS, TRXREG, TRXDIR, as r_image_load_init laid them out) */
-    r_state_pixels((const unsigned int *)texels, lp[20] & 0x7fff);
+    r_state_pairs(lp + 2, 4);           /* (BITBLTBUF, TRXPOS, TRXREG, TRXDIR, as r_image_load_init laid them out) */
+    r_state_pixels((const unsigned int *)texels, (unsigned int)image_qwc(format, w, h));
     r_send_piece(dw2_render_piece());
     return 0;
 }
 
-/* an image store's set-up record (7 quadwords: the words of the transfer back) */
+/* an image store's set-up record (7 quadwords: the words of the transfer back in quadwords 2-6, as the library laid
+   them out; the places of its VIF codes and tag, quadwords 0 and 1, left empty) */
 int r_image_store_init(void *record, short base, short width, short format, short x, short y, short w, short h)
 {
-    u32 *v = (u32 *)record;
     u64 *sp = (u64 *)record;
-    v[0] = 0; v[1] = 0x06008000; v[2] = 0x13000000; v[3] = 0x50000006;
-    sp[2] = 5 | 1ull << 15 | 1ull << 60;
-    sp[3] = 0xe;
+    sp[0] = 0; sp[1] = 0;
+    sp[2] = 0;
+    sp[3] = 0;
     sp[4] = sx64(base) | sx64(width) << 16 | sx64(format) << 24;
     sp[5] = 0x50;
     sp[6] = sx64(x) | sx64(y) << 16;

@@ -14,7 +14,7 @@ extern void sceDmaSend(void*,void*),sceGsSyncPath(int,int),FlushCache(int);
 /* PC: the same GIF data, sent as the draw environment is (port/src/gslib.c): no DMA chain */
 extern int sceGsPutDrawEnv(void*);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-void set_dimx(int i){r_draw_env(gSetDIMX[i]+16);r_sync(0);}
+void set_dimx(int i){r_draw_state(gSetDIMX[i]+32,1,0,0);r_sync(0);}   /* (PC: the dither pair after the data's tag, one word) */
 #else
 void set_dimx(int i){sceGsPutDrawEnv(gSetDIMX[i]+16);sceGsSyncPath(0,0);}
 #endif
@@ -34,9 +34,9 @@ void set_dimx2(void*p,int i){Quad tag;sceVif1PkCnt(p,0);sceVif1PkAlign(p,2,0);sc
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* (PC: the record r_draw_env reads (port/src/render.c): its tag's NLOOP, PRE and PRIM, then the pair; no DMA tag before
-   it, no register list) */
-void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[1].l[0]=0x1000400000008001ULL;tags[2].l[0]=value;tags[2].l[1]=reg;r_draw_env(&tags[1]);r_sync(0);}
+/* (PC: the pair, one word, and the primitive it starts (PRIM 0), by name (port/src/render.c, r_draw_state); no DMA tag,
+   no GIF tag) */
+void SetGsRegster(u64 reg,u64 value){Quad pair;pair.l[0]=value;pair.l[1]=reg;r_draw_state(&pair,1,1,0);r_sync(0);}
 #else
 void SetGsRegster(u64 reg,u64 value){Quad tags[4];tags[0].l[0]=0x70000002;tags[0].l[1]=0;tags[1].l[0]=0x1000400000008001ULL;tags[1].l[1]=14;tags[2].l[0]=value;tags[2].l[1]=reg;sceGsPutDrawEnv(&tags[1]);sceGsSyncPath(0,0);}
 #endif

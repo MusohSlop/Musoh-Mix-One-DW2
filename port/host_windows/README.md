@@ -75,7 +75,6 @@ game has SCREEN ADJUST, which moves the picture on a television and has nothing 
 
 | `dw2.ini` | Variable | Values |
 |---|---|---|
-| `native` | `DW2_NATIVE` | `all` (default): the PC does the PS2's vector-unit programs, and reads its drawing packets itself. `none`, or a list of `models`, `stage`, `clipped`, `effects`, `vu0`, `render`, `2d`: those only, the rest the PS2's way (for tests: the pictures are the same) |
 | `resolution` | `DW2_RESOLUTION` | `1` to `6` times 640x448 (`5` is 3200x2240, `6` is 3840x2688), or `auto` (default): the smallest that covers the screen's height |
 | `fps` | `DW2_FPS` | `30`, `60` (default), `120` or `unlocked`. The game always runs its 60 ticks; over 60 the pictures between two ticks are made up (Vulkan renderer): one a tick at 120, and unlocked three (240 pictures a second) without vsync, or with vsync as many whole pictures a tick as the display shows (60 at 60 Hz, 120 at 144 Hz, 240 at 240 Hz) |
 | `vsync` | `DW2_VSYNC` | `0` (default): the newest picture at each refresh, no waiting, no tearing. `1`: wait for the refresh (only for a display at least as fast as `fps`) |

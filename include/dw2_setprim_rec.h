@@ -210,14 +210,14 @@ static __inline__ void d2s_ref_reg_as(void *pk, const void *p, d2_u64 value)
     d2_close(pk);
 }
 
-/* a round shadow (039_shadow's ShadowPacket, 22 quadwords, InitShadow's tag: a fan with PRIM given in the tag, then ten
+/* a round shadow (039_shadow's ShadowPacket, 22 quadwords: a fan of PRIM 0x26d, InitShadow's (a triangle fan, Gouraud, fogged, blended, the second set-up), then ten
    packed RGBAQ and XYZF2 quadwords) */
 static __inline__ void d2s_ref_shadow(void *pk, const void *p)
 {
     const unsigned int *q = (const unsigned int *)p;
     int i;
     d2_open(p, 22);
-    d2_tag(1, 0x2136c0000000800aULL >> 47 & 0x7ff);
+    d2_tag(1, 0x26d);
     for (i = 0; i < 10; i++) {
         d2_rgba_packed(q + (2 + i * 2) * 4);
         d2_xyz_packed(4, q + (3 + i * 2) * 4);
@@ -280,8 +280,8 @@ static __inline__ void d2s_ref_page(void *pk, const void *p, int qwc, int sprite
 }
 
 /* a weapon trail (033_locus's packet, InitLocusData: 108 quadwords): three state words (TEX0_2, ALPHA_2, TEST_2), then a strip
-   with PRIM in its tag and 34 packed vertices: STQ, RGBAQ, XYZ2. The PRIM is the one value read from a tag word: the
-   game keeps it there (InitLocusData writes it, set_locus_tex_on sets and clears its texture bit) */
+   of the PRIM the game keeps in the word after them (the strip tag's place: InitLocusData writes it, set_locus_tex_on
+   sets and clears its texture bit) and 34 packed vertices: STQ, RGBAQ, XYZ2 */
 static __inline__ void d2s_ref_locus(void *pk, const void *p)
 {
     const unsigned int *q = (const unsigned int *)p + 4 * 6;
@@ -290,7 +290,7 @@ static __inline__ void d2s_ref_locus(void *pk, const void *p)
     d2_tag(0, 0);
     d2_ads(d2s_words(p) + 4, 3);
     d2_tag_end();
-    d2_tag(1, d2s_words(p)[10] >> 47 & 0x7ff);   /* (PRIM where the game keeps it: set_locus_tex_on turns its TME on and off) */
+    d2_tag(1, d2s_words(p)[10] & 0x7ff);         /* (the strip's PRIM, as the game keeps it) */
     for (i = 0; i < 34; i++, q += 12) {
         float s, t, w;
         __builtin_memcpy(&s, q, 4);

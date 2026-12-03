@@ -464,11 +464,6 @@ static void find_game_files(void)
     DIR *d;
     int k, n;
     snprintf(game_pref, sizeof game_pref, "%.7s", ini_get("game", "auto"));
-    {   /* native= (DW2_NATIVE): what the game does natively (port/src/native_model.c, dw2_native_on) */
-        const char *nv = ini_get("native", "");
-        if (nv[0])
-            setenv("DW2_NATIVE", nv, 1);
-    }
     if (*pref)
         snprintf(files_dir, sizeof files_dir - 2, pref[0] == '/' ? "%s" : "%s%s", pref[0] == '/' ? pref : host_dir, pref);
     else {
