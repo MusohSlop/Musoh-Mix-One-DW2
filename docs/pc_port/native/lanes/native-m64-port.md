@@ -69,6 +69,12 @@ needs, the tests with numbers, every "Decided (agent)".
   link folder. Stage 2b stops the 64-bit link on 165 calls (54 a pointer passed as an int or the reverse, 95 a C
   library size passed as `unsigned int`, 16 compiler-made calls: see the Log for the list); the program then stops
   at tick 40 in TITLE_Init's call of CRYSTAL_Init, one of those 54.
+- 2026-12-03, commit 2 (tests of commit 1 as committed): the compiler-made calls no longer listed (149 calls: 54
+  `pointer`, 95 `widen`); the calls into port/src: 2 (koeiPlayMovie's callbacks from slot_E133/E83). The 64-bit
+  Windows program links (`PC_WIN_FLAGS=--keep-going sh port/host_windows/build.sh`: PE32+, image base 0x140000000,
+  high-entropy ASLR, the same DLLs as the 32-bit one); it cannot run on the guest (no wine64). 32-bit Linux and
+  Windows Free Mode equal to main's baseline (numbers in the commit). Next: the final tests (soak, opening,
+  standing5 free on five releases), then the hand-back.
 
 ## How to build and run the 64-bit program (guest)
 
@@ -188,5 +194,7 @@ them in `abi_report.json` (stage 2b) and `abi_report_port.json` (calls into port
   177_ModelObj.h: a file record of 16 bytes whose `packet` word Create relocates in place; on x86-64 the record is 24
   bytes and the file's 16: it needs DW2_FILE_PTR as the other model headers have; port/src native_stage.c
   dw2_scene_load reads it as the game's struct, so it follows); the model header and weapon views of
-  native_model.c (`nheader`/`nref`, `refs` and `data` pointer words of the model file: the same question, for
-  native-m64-data's model items).
+  native_model.c (`nheader`/`nref`, the weapon's `{tex[2], unused, count, refs}`) have the layout of
+  draw_model_vu1.c's MdlPacketHeader/MdlPacketReference in both widths (the pointer at 16, resp. 8; 24 bytes on
+  x86-64): if native-m64-data keeps those words as offsets from the model block (DW2_FILE_PTR), the port's two
+  readers (native_model.c `model_shape`, `native_mark`, `weapon_mark`; native_dev.c) change with them.
