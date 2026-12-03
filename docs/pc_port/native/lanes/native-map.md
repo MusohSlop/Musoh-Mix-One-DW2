@@ -142,3 +142,11 @@ item, what is left for the 64-bit lane.
 - The 9.4 guard confirmed: e33f1882's own Free Mode runs of EU, FR and DE (recorded for this lane's comparison)
   trap floats at two sites, both in dw2m_OuterProduct (vu0lib.c:106-107, x and y of the cross product): the NaN
   that CollisionDetectUnitLine's stale up.z fed in. This branch's runs of the same releases have no float trap.
+- Final A/B after the merge (guest, lockstep, against main's e33f1882 baselines): US Free Mode every tick equal,
+  30/30 frames; the soak equal to tick 32435, then the 9.4 guard (from 32436), 30/30 frames, no fault to 49327
+  ticks; JP, EU, FR, DE Free Mode (`standing5.sh check` against e33f1882 builds recorded by this lane): digest the
+  same, 30/30 frames each, no float trap (the base has two in EU/FR/DE); the attract loop (30 minutes real time,
+  under the lock, movies on): no fault, the opening returned five times "with everything it allocated freed", no
+  "still allocated", no out-of-memory. Open: the opening's lockstep frames, 25 of 55 identical (digest equal; main's
+  own e33f1882 build gives 55 of 55 in the same run conditions). Not the zero-init (off everywhere: still 25), not
+  dw2_big_alloc's hint (restored: still 25). Being bisected over the lane's commits.
