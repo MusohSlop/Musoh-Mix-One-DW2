@@ -390,6 +390,18 @@ static unsigned int fnv_canon(unsigned int h, const void *p, unsigned int n)
     return h;
 }
 
+/* the canonical words of an object, to a file (DW2_DIGESTDUMP) */
+static void canon_dump(int d, const void *p, unsigned int n)
+{
+    const unsigned int *w = (const unsigned int *)p;
+    unsigned int c[256], i, k;
+    for (i = 0; i < n / 4; i += k) {
+        for (k = 0; k < 256 && i + k < n / 4; k++)
+            c[k] = dw2_canon_word(w[i + k]);
+        write(d, c, k * 4);
+    }
+}
+
 extern unsigned char maindata[], group_info[], gPlayerData[];
 extern unsigned char *unit_group;
 extern unsigned int dw2_rand_next;            /* services.c: the game's rand() */
@@ -428,6 +440,19 @@ static void digest(int waited)
                 write(d, gPlayerData, 0x30);
                 if (unit_group)
                     write(d, unit_group, 145 * 5344);
+                write(d, &dw2_rand_next, 4);
+                close(d);
+            }
+            /* and the words as the hash took them (dw2_canon_word), to find a word hashed raw that differs between
+               runs although the raw dumps differ only by where memory lies */
+            snprintf(name, sizeof name, "digest-%d.canon", at);
+            d = open(name, 0x241, 0644);
+            if (d >= 0) {
+                canon_dump(d, maindata, 0x3e00);
+                canon_dump(d, group_info, 0x9f60);
+                canon_dump(d, gPlayerData, 0x30);
+                if (unit_group)
+                    canon_dump(d, unit_group, 145 * 5344);
                 write(d, &dw2_rand_next, 4);
                 close(d);
             }
