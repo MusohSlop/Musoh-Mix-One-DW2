@@ -2,6 +2,7 @@
 #include "020_stage.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
+#include "dw2_fileptr.h"
 #endif
 
 typedef union StagePkQuad {
@@ -139,7 +140,12 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
     float *env;
     float base;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): the table keeps the list's offset from itself (include/020_stage.h) */
+    list = DW2_FILE_PTR(StageRefList, Stg_free_objp, Stg_free_objp->list[model->object]);
+#else
     list = *(StageRefList **)((unsigned char *)list + sizeof(Stg_free_objp->count));
+#endif
     if (mode == 1 && model->alpha > 90) {
         BeginAlpha(packet);
     }
@@ -156,7 +162,11 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
             continue;
         count = entry->flags & 0xff;
         {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            StagePacketRef *data = DW2_FILE_PTR(StagePacketRef, list, entry->refs);   /* (from its list) */
+#else
             StagePacketRef *data = (StagePacketRef *)entry->refs;
+#endif
 
             base = data->light_value;
             ref = data;

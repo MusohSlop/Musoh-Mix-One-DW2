@@ -4,11 +4,19 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct __dw2_vte { short delta, index; void *fn; };   /* cxx_virtual.py's vtable entry */
+#endif
 
 extern u_char __tf11CPlaneData2[];
 extern u_char sym____11CPlaneData2[] __asm__("_$_11CPlaneData2");
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_11CPlaneData2[2] __asm__("_vt$11CPlaneData2");
+#else
 extern const u_int sym__vt_11CPlaneData2[4] __asm__("_vt$11CPlaneData2");
+#endif
 static const u_int POSTBL_KANTO1_KANTO_TREE[150];
 static const u_int POSTBL_KANTO1_KANTO_POT[48];
 static const u_int POSTBL_KOUKIN1_KOUKIN_TREE[66];
@@ -26,10 +34,17 @@ static u_char g_fogColor[4];
 static u_char g_planeObj[128];
 static u_char g_planeData[16];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 16 B */
+const struct __dw2_vte sym__vt_11CPlaneData2[2] __asm__("_vt$11CPlaneData2") = {
+    { 0, 0, __tf11CPlaneData2 }, { 0, 0, sym____11CPlaneData2 }
+};
+#else
 /* .rodata 16 B */
 const u_int sym__vt_11CPlaneData2[4] __asm__("_vt$11CPlaneData2") = {
     0x00000000, (u_int)__tf11CPlaneData2, 0x00000000, (u_int)sym____11CPlaneData2
 };
+#endif
 /* .rodata 600 B */
 static const u_int POSTBL_KANTO1_KANTO_TREE[150] = {
     0x00000000, 0x00000000, 0x00000000, 0x44262094,

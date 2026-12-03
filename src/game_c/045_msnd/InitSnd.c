@@ -21,7 +21,13 @@ typedef struct SoundFile {
     unsigned int sector, size;
     unsigned int reserved[2];
 } SoundFile;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the sector number fills the name's whole word, so that msPlayMovie's pointer view of it (MovieInfo.path,
+   handed to koeiPlayMovie) is the number on x86-64 too (sMovieInfo is typed: 057_movie/_data.c) */
+typedef union {char*name;__UINTPTR_TYPE__ lsn;} MovieId;
+#else
 typedef union {char*name;U lsn;} MovieId;
+#endif
 typedef struct {MovieId id;U size;} Movie;
 typedef struct Bank {
     unsigned int count, first_voice;

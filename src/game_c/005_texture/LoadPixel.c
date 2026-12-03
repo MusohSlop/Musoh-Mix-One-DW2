@@ -89,7 +89,7 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     memcpy(pixels, cursor, payload_size);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     r_image_load_init(env,
-        ((const TexBuffData *)(off + (int)gulTexData))->address >> 6,
+        ((const TexBuffData *)((const char *)gulTexData + off))->address >> 6,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
 #else
     sceGsSetDefLoadImage(env,
@@ -97,7 +97,7 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    DW2_TEXTURE_LOAD(((const TexBuffData *)(off + (int)gulTexData))->address >> 6, blocks, psm, x, y, width, height, pixels);
+    DW2_TEXTURE_LOAD(((const TexBuffData *)((const char *)gulTexData + off))->address >> 6, blocks, psm, x, y, width, height, pixels);
 #endif
 #if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* PC: no data cache to write back */
     FlushCache(0);
@@ -120,6 +120,16 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
         short tw, th;
         const unsigned char *texture_bank;
         u64 address_and_color, width_format, height_stride;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1   /* (the table's address not made a number: 64-bit) */
+        entry = (const TexBuffData *)((const char *)gulTexData + off);
+        offset = off;
+        tw = pixel_exponent(entry->width);
+        entry2 = (const TexBuffData *)((const char *)gulTexData + offset);
+        texture_bank = (const unsigned char *)gulTexData;
+        th = pixel_exponent(entry2->height);
+        address_and_color =
+            (((const TexBuffData *)(texture_bank + offset))->address >> 6) | (1ULL << 34);
+#else
         entry = (const TexBuffData *)(off + (int)gulTexData);
         offset = off;
         tw = pixel_exponent(entry->width);
@@ -128,6 +138,7 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
         th = pixel_exponent(entry2->height);
         address_and_color =
             (((const TexBuffData *)(offset + (int)texture_bank))->address >> 6) | (1ULL << 34);
+#endif
         width_format = ((u64)tw << 26) | (psm_high >> 28);
         {
             u64 result = address_and_color | width_format;

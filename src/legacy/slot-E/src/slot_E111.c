@@ -22,9 +22,15 @@ void init_free_model_data(u32 *data,u64 *textures) {
     int count=data[0],i;
     u32 *entry=data+1;
     for(i=0;i<count;++i,entry+=2) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC (64-bit): the entry keeps its object's offset from the list (include/020_stage.h) */
+        u32 *object=(u32 *)((u8 *)data+(int)entry[0]);
+        u32 flags=entry[1];
+#else
         u32 *object=(u32 *)(entry[0]+(u32)data);
         u32 flags=entry[1];
         entry[0]=(u32)object;
+#endif
         if(!(flags&0x30000000) && (flags&255))relocate_object_packets(object,flags&255,textures);
     }
 }

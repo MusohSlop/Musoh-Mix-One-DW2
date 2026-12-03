@@ -2,6 +2,7 @@
 #include "020_stage.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
+#include "dw2_fileptr.h"
 #endif
 
 typedef struct DrawModelEnvironment {
@@ -22,8 +23,14 @@ void draw_model2(StageVif1Packet *packet, StageFreeObjects *objects, int index, 
     unsigned int qwc;
 
     /* The pointer table follows the count word. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): the table keeps the list's offset from itself (include/020_stage.h) */
+    (void)selection;
+    list = DW2_FILE_PTR(StageRefList, objects, objects->list[index]);
+#else
     selection = *(StageRefList **)((unsigned char *)selection + sizeof(objects->count));
     list = selection;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     env = d2_reserve(packet, sizeof(DrawModelEnvironment) / sizeof(unsigned int));
 #else
@@ -37,7 +44,11 @@ void draw_model2(StageVif1Packet *packet, StageFreeObjects *objects, int index, 
         if (entry->flags & 0x30000000)
             continue;
         count = entry->flags & 0xff;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        ref = DW2_FILE_PTR(StageQword, list, entry->refs);   /* (from its list) */
+#else
         ref = (StageQword *)entry->refs;
+#endif
         for (j = 0; j < count; j++) {
             qwc = ref->w[0];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

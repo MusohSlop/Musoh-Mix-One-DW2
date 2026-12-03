@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 
 static u_int msCommonHdFile[16];
@@ -36,14 +39,26 @@ static u_char envVol[26];
 static u_int plVol[];
 static u_int faVol[];
 static u_char sysVol[13];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static void *seVol[9];
+#else
 static u_int seVol[9];
+#endif
 static u_int gBgmReq[4];
 static u_int briefingVoiceIndex[8];
 static u_int msSeIdTable[3];
 static u_int sym_batch_189[22] __asm__("batch.189");
 static u_int sym_batch_211[8] __asm__("batch.211");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *pSeName[1];
+#else
 static u_int pSeName[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static char *pBgmName[1];
+#else
 static u_int pBgmName[1];
+#endif
 extern u_int g_bgmLocation[1];
 extern u_int g_seLocation[1];
 extern u_int menuLoadVoice[1];
@@ -949,12 +964,21 @@ static u_char sysVol[13] = {
     0x50, 0x50, 0x50, 0x50, 0x50, 0x50, 0x50, 0x50, 0x50, 0x50, 0x00, 0x00,
     0x00
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 36 B */
+static void *seVol[9] = {
+    atkPlVol, atkEnVol, movPlVol, movEnVol,
+    genVol, envVol, plVol, faVol,
+    sysVol
+};
+#else
 /* .data 36 B */
 static u_int seVol[9] = {
     (u_int)atkPlVol, (u_int)atkEnVol, (u_int)movPlVol, (u_int)movEnVol,
     (u_int)genVol, (u_int)envVol, (u_int)plVol, (u_int)faVol,
     (u_int)sysVol
 };
+#endif
 /* .data 16 B */
 static u_int gBgmReq[4] = {
     0x00000000, 0x00000000, 0x00000000, 0x00003fff
@@ -982,22 +1006,50 @@ static u_int sym_batch_211[8] __asm__("batch.211") = {
     0x09800001, 0x00003fff, 0x0a800001, 0x00003fff,
     0x09810001, 0x00000000, 0x0a810001
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+static char *pSeName[1] = {
+    "\\LINKDATA.BNS;1"
+};
+#else
 /* .sdata 4 B */
 static u_int pSeName[1] = {
     (u_int)"\\LINKDATA.BNS;1"
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .sdata 4 B */
+static char *pBgmName[1] = {
+    "\\BGM.BNS;1"
+};
+#else
 /* .sdata 4 B */
 static u_int pBgmName[1] = {
     (u_int)"\\BGM.BNS;1"
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* .sdata 4 B */
+u_int g_bgmLocation[1] = {
+    0   /* 64-bit: a sector number; the first value is never read */
+};
+#else
 /* .sdata 4 B */
 u_int g_bgmLocation[1] = {
     (u_int)"\\BGM.BNS;1"
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* .sdata 4 B */
+u_int g_seLocation[1] = {
+    0   /* 64-bit: a sector number; the first value is never read */
+};
+#else
 /* .sdata 4 B */
 u_int g_seLocation[1] = {
     (u_int)"\\LINKDATA.BNS;1"
 };
+#endif
 /* .sdata 4 B */
 u_int menuLoadVoice[1] = {
     0

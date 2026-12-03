@@ -1,5 +1,8 @@
 #include "021_frame.h"
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
+#endif
 /* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
    times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
 #ifndef PAL_SCALE
@@ -20,10 +23,18 @@ void set_motion(float blend, int motion, Frame *frame)
     motions = frame->motions;
     frame->motion = motion;
     frame->entry = &motions[motion];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): an entry keeps its motion set's offset from itself (init_motion_data2, InitSelectCharaModels) */
+    if (!((gGameMode & 6) && !(gGameMode & 0x10)) && !motion)
+        frame->motion_set = DW2_FILE_PTR(MotionSet, &motions[frame->alt_motion], motions[frame->alt_motion].param);
+    else
+        frame->motion_set = DW2_FILE_PTR(MotionSet, frame->entry, frame->entry->param);
+#else
     if (!((gGameMode & 6) && !(gGameMode & 0x10)) && !motion)
         frame->motion_set = (MotionSet *)motions[frame->alt_motion].param;
     else
         frame->motion_set = (MotionSet *)frame->entry->param;
+#endif
     if ((float)frame->motion_set->frames <= blend)
         blend = (float)frame->motion_set->frames - PAL_SCALE(1.0f);
     set = frame->motion_set;

@@ -4,6 +4,10 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct __dw2_vte { short delta, index; void *fn; };   /* cxx_virtual.py's vtable entry */
+#endif
 
 extern u_char Clear__10CBaseScene[];
 extern u_char CreateFromSDF__13CSceneManagerPUI80[];
@@ -25,8 +29,16 @@ extern u_int sym__10CBaseScene_m_soldierArray[4099] __asm__("_10CBaseScene$m_sol
 extern u_int sym__10CBaseScene_m_clothDataArray[4099] __asm__("_10CBaseScene$m_clothDataArray");
 extern u_int sym__10CBaseScene_m_clothArray[4099] __asm__("_10CBaseScene$m_clothArray");
 extern u_int sym__10CBaseScene_m_stageArray[4099] __asm__("_10CBaseScene$m_stageArray");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_10CBaseScene[12] __asm__("_vt$10CBaseScene");
+#else
 extern const u_int sym__vt_10CBaseScene[24] __asm__("_vt$10CBaseScene");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_7CCamera[2] __asm__("_vt$7CCamera");
+#else
 extern const u_int sym__vt_7CCamera[4] __asm__("_vt$7CCamera");
+#endif
 extern u_int sym__10CBaseScene_m_pData[1] __asm__("_10CBaseScene$m_pData");
 extern u_int sym__10CBaseScene_m_pOpeningInfo[1] __asm__("_10CBaseScene$m_pOpeningInfo");
 extern u_int sym__10CBaseScene_m_pLocus[1] __asm__("_10CBaseScene$m_pLocus");
@@ -60,6 +72,17 @@ u_int sym__10CBaseScene_m_clothArray[4099] __asm__("_10CBaseScene$m_clothArray")
 u_int sym__10CBaseScene_m_stageArray[4099] __asm__("_10CBaseScene$m_stageArray") = {
     0
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 96 B */
+const struct __dw2_vte sym__vt_10CBaseScene[12] __asm__("_vt$10CBaseScene") = {
+    { 0, 0, __tf10CBaseScene }, { 0, 0, sym____10CBaseScene },
+    { 0, 0, SetDisplayInfo__13CSceneManageriiiiffs }, { 0, 0, Create__10CBaseSceness },
+    { 0, 0, Clear__10CBaseScene }, { 0, 0, ReadFromSDF__13CSceneManagerPCc },
+    { 0, 0, CreateFromSDF__13CSceneManagerPUI80 }, { 0, 0, Update__10CBaseScene },
+    { 0, 0, RenderScene__10CBaseScenePUi }, { 0, 0, CreateFromSdfReader__13CSceneManager },
+    { 0, 0, __pure_virtual }, { 0, 0, __pure_virtual }
+};
+#else
 /* .rodata 96 B */
 const u_int sym__vt_10CBaseScene[24] __asm__("_vt$10CBaseScene") = {
     0x00000000, (u_int)__tf10CBaseScene, 0x00000000, (u_int)sym____10CBaseScene,
@@ -69,10 +92,18 @@ const u_int sym__vt_10CBaseScene[24] __asm__("_vt$10CBaseScene") = {
     0x00000000, (u_int)RenderScene__10CBaseScenePUi, 0x00000000, (u_int)CreateFromSdfReader__13CSceneManager,
     0x00000000, (u_int)__pure_virtual, 0x00000000, (u_int)__pure_virtual
 };
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 16 B */
+const struct __dw2_vte sym__vt_7CCamera[2] __asm__("_vt$7CCamera") = {
+    { 0, 0, __tf7CCamera }, { 0, 0, sym____7CCamera }
+};
+#else
 /* .rodata 16 B */
 const u_int sym__vt_7CCamera[4] __asm__("_vt$7CCamera") = {
     0x00000000, (u_int)__tf7CCamera, 0x00000000, (u_int)sym____7CCamera
 };
+#endif
 /* .sdata 4 B */
 u_int sym__10CBaseScene_m_pData[1] __asm__("_10CBaseScene$m_pData") = {
     0

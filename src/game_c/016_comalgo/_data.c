@@ -62,7 +62,11 @@ extern u_int map_info[1024];
 extern u_int group_info[10200];
 extern u_int block_data[1600];
 extern u_int algo_buff[20];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *enemy_for_check_org[1];
+#else
 extern u_int enemy_for_check_org[1];
+#endif
 extern u_int unit_group[1];
 extern u_int enemy_for_check[1];
 static u_char group_def_data[16320];
@@ -547,8 +551,8 @@ u_int algo_buff[20] = {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the snapshots move_comalgo writes, in the scratchpad from 0x70000000 on the PS2 (port/src/scratchpad.c) */
 extern unsigned char dw2_enemy_check[];
-u_int enemy_for_check_org[1] = {
-    (u_int)dw2_enemy_check
+void *enemy_for_check_org[1] = {   /* (a pointer: typed for x86-64, tools/pc_port/data64.py) */
+    dw2_enemy_check
 };
 #else
 u_int enemy_for_check_org[1] = {
