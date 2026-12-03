@@ -1,6 +1,10 @@
 #include "ee_macros.h"
 typedef struct Object{unsigned char p[0x3c];unsigned short kind;}Object;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit{float x,z;unsigned char p[12],active,p1[5],state,p2[85]; void *dw2_p70;unsigned int*status;unsigned char p3[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84;Object*object;unsigned char p4[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p4_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p4_1a0[76];short dx,dz;}Unit;
+#else
 typedef struct Unit{float x,z;unsigned char p[12],active,p1[5],state,p2[0x59];unsigned int*status;unsigned char p3[16];Object*object;unsigned char p4[0x160];short dx,dz;}Unit;
+#endif
 typedef struct Group{unsigned char p[0x10];float target[2],angle;unsigned char dir;}Group;
 extern unsigned char block_data[80][80];extern int fptosi(float),reach_pos_unit(Unit*,float*);extern void move_to_target_org(Unit*,float*,int),rotate_direction_unit(Unit*,float);
 static __inline__ float normalize(float x){if(x>3.1415927410125732f)x-=6.2831854820251465f;else if(x<=-3.1415927410125732f)x+=6.2831854820251465f;return x;}

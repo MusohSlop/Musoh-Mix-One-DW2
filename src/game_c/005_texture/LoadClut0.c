@@ -96,7 +96,11 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
                tile_buffer in global alloc and takes s1 as in the original. */
             tile = (u32)(u8)row >> 8;
             next_row = row + 1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1   /* (the buffer's address not made a number: 64-bit) */
+            bank_width = ((Palette *)((char *)gulClutData.data + ((bank_index + row) << 5)))->width;
+#else
             bank_width = ((Palette *)(((bank_index + row) << 5) + (u32)gulClutData.data))->width;
+#endif
             rounded_width_blocks = (s64)((bank_width + 63) / 64);
             if (tiles_per_palette != 0) {
                 transfer_blocks = rounded_width_blocks;
@@ -114,7 +118,11 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
                     last_word = source_tile->words[3];
                     source_tile++;
                     tile_buffer->words[3] = last_word;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    bank = (Palette *)((char *)gulClutData.data + bank_offset);
+#else
                     bank = (Palette *)(bank_offset + (u32)gulClutData.data);
+#endif
                     address_blocks = bank->address >> 6;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
                     r_image_load_init(env, (s16)address_blocks,
@@ -146,7 +154,11 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
     }
     free(tile_buffer);
     free(palette_data);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    first_bank = (Palette *)((char *)gulClutData.data + first_bank_offset);
+#else
     first_bank = (Palette *)(first_bank_offset + (u32)gulClutData.data);
+#endif
     {
         u64 base_blocks = first_bank->address >> 6;
         u64 format = (u64)(s64)first_bank->psm << 51;

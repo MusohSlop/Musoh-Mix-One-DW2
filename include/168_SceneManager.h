@@ -104,7 +104,14 @@ public:
 
 class CTextureManager {
 public:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the two pointer arrays as pointers (items, count, begin, end each), as the full views have them, so the
+       64-bit offsets agree (m64_views.py) */
+    void *dw2_textures[4096]; int dw2_textureCount; void *dw2_textureBegin, *dw2_textureEnd;
+    void *dw2_files[4096]; int dw2_fileCount; void *dw2_fileBegin, *dw2_fileEnd;
+#else
     unsigned char m_data[0x8018];
+#endif
     short m_nLastTexture;       /* 0x8018 */
     short m_pad801a;
     unsigned short m_nBuffer;   /* 0x801c: double-buffer side */

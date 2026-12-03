@@ -17,9 +17,9 @@ pages, the scratchpad and the mirrors are unmapped, no cache call is compiled; s
 | [registers.md](registers.md) | EE (0x10000000), VU (0x11000000) and GS (0x12000000) register pages | 106 | 6 | 6 (defines in PS2 branches) | 0 |
 | [cache.md](cache.md) | FlushCache / SyncDCache / InvalidDCache calls (empty on the PC) | 96 | 0 | 0 | 0 |
 | [port.md](port.md) | the port's own address map: the mapping, heap, stack, link script, Windows host, the build's i386 ABI | 37 | 35 | 7 | see the rows |
-| [files.md](files.md) | structures read from disc or laid over a buffer: PS2 size, pointer fields, asserted or not | 15 | 15 | 0 | 15 (64-bit only) |
+| [files.md](files.md) | structures read from disc or laid over a buffer: PS2 size, pointer fields, asserted or not | 15 | 4 (+1 shared, +1 other lane) | 0 | 4 (64-bit only) |
 | [pointers64.md](pointers64.md) | 64-bit: pointer/integer conversions in game and port code | 347 | 347 | 107 | 179 |
-| [data64.md](data64.md) | 64-bit: pointer words in the data units (`(u_int)symbol` in `u_int` tables) | 644 lines, 1280 words | all | (packet tables only) | all |
+| [data64.md](data64.md) | 64-bit: pointer words in the data units (`(u_int)symbol` in `u_int` tables) | 644 lines, 1280 words | 0 (typed: tools/pc_port/data64.py) | - | - |
 | [layouts64.md](layouts64.md) | 64-bit: structures whose size or alignment moves; partial views of one object | 559 types | | | |
 
 "Sites" counts every hit of the audit in the five releases' sources; rows marked done are PS2-only branches, SDK

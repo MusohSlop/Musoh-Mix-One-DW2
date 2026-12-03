@@ -30,12 +30,21 @@ struct SMotion {
     bool IsPlaying() { return m_nCurrent != m_nEnd; }
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char m_pad0[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_m_pad0_60[128]; void *dw2_pe0; char dw2_m_pad0_e4[4];
+    SMotion m_motion;               /* 232 */
+    bool IsMotionPlaying() { return m_motion.IsPlaying(); }
+};
+#else
 class CBaseModelObj {
 public:
     char m_pad0[232];
     SMotion m_motion;               /* 232 */
     bool IsMotionPlaying() { return m_motion.IsPlaying(); }
 };
+#endif
 
 class CSceneManager {
 public:

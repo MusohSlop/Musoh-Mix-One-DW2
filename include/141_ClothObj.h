@@ -108,6 +108,17 @@ public:
 /* model matrices: three CMatrix per joint, the joint matrix is the third */
 struct SJointMatrix { CMatrix local, world, joint; };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    char m_pad0[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_m_pad0_60[128]; void *dw2_pe0; char dw2_m_pad0_e4[4]; void *dw2_pe8; char dw2_m_pad0_ec[12]; void *dw2_pf8; char dw2_m_pad0_fc[12];
+    SJointMatrix *m_matrices[2];    /* 0x108 */
+    char m_pad110[0]; void *dw2_p110; void *dw2_p114;
+    int m_current;                  /* 0x118 */
+    bool m_active;                  /* 0x11c */
+    CMatrix &JointMatrix(int joint) const { return m_matrices[m_current][joint].joint; }
+};
+#else
 class CBaseModelObj {
 public:
     char m_pad0[0x108];
@@ -117,6 +128,7 @@ public:
     bool m_active;                  /* 0x11c */
     CMatrix &JointMatrix(int joint) const { return m_matrices[m_current][joint].joint; }
 };
+#endif
 
 class CClothData {
 public:
@@ -145,6 +157,34 @@ public:
     bool GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &pos, CVector3N &normal, bool local) const;
 };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CBaseObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+public:
+    CMatrix m_matrix;               /* 0x00 */
+    struct SPosition {
+        float x, y, z, w;
+        void Set(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    } m_position;                   /* 0x40 */
+    float m_scale;                  /* 0x50 */
+    short m_texture;                /* 0x54 */
+    unsigned char m_active, m_visible, m_flags;
+    CBaseObj()
+    {
+        m_position.Set(0.0f, 0.0f, 0.0f, 1.0f);
+        m_scale = 1.0f;
+        m_texture = 0;
+        m_active = 1;
+        m_visible = 1;
+        m_flags = 0;
+    }
+    virtual ~CBaseObj();
+    virtual void Update() = 0;
+    virtual void Render3() = 0;
+    virtual void Render4() = 0;
+    virtual void Virtual5();
+    virtual void Virtual6();
+};
+#else
 class CBaseObj {
 public:
     CMatrix m_matrix;               /* 0x00 */
@@ -171,6 +211,7 @@ public:
     virtual void Virtual5();
     virtual void Virtual6();
 };
+#endif
 
 class CClothObj : public CBaseObj {
 public:

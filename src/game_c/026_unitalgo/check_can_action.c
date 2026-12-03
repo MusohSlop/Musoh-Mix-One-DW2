@@ -23,6 +23,31 @@ typedef struct MotionInfo {
     unsigned char pad06[4], frames, pad0b;
 } MotionInfo;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Unit {
+    unsigned char p[12];
+    short hp;
+    unsigned char p1[2];
+    short max, charge;
+    unsigned char index, p2, kind, action, source_unit, source_group, p3[4];
+    unsigned char power, toughness, p4, flags, p5, skill, weapon, character;
+    unsigned char p6[8], recovery, anger, p7[2];
+    short timer;
+    unsigned char p8[0x1c];
+    float frame;
+    unsigned char p9[28]; void *dw2_p70;
+    MotionStatus *status;
+    unsigned char p10[0]; void *dw2_p78;
+    MotionInfo *motion_info;
+    unsigned char p11[0]; void *dw2_p80; void *dw2_p84; void *dw2_p88;
+    short motion;
+    unsigned char p12[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p12_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p12_1a0[68];
+    unsigned int control;
+    unsigned char p13[20]; void *dw2_p1fc; unsigned char dw2_p13_200[2];
+    short age;
+    unsigned char p14[24]; void *dw2_p21c; unsigned char dw2_p14_220[48];
+} Unit;
+#else
 typedef struct Unit {
     unsigned char p[12];
     short hp;
@@ -46,6 +71,7 @@ typedef struct Unit {
     short age;
     unsigned char p14[0x4c];
 } Unit;
+#endif
 
 typedef struct Group {
     Unit unit[9];

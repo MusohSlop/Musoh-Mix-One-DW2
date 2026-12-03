@@ -36,6 +36,22 @@ extern void init_env_packet(void *, StageMatrix, int, int);
 extern void set_stage_effect_light_for_stage(void *, int);
 
 /* Free-object table: refs[i] -> { count, { packet list, flags } [count] } */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the file's offsets stay offsets (include/dw2_fileptr.h): list[i] from the table, refs from its
+   list; the loaders (init_all_free_object_data, init_free_model_data, init_briefing_object) leave them as read */
+typedef struct StageRefEntry {
+    unsigned int refs;
+    unsigned int flags;
+} StageRefEntry;
+typedef struct StageRefList {
+    int count;
+    StageRefEntry entry[1];
+} StageRefList;
+typedef struct StageFreeObjects {
+    int count;
+    unsigned int list[1];
+} StageFreeObjects;
+#else
 typedef struct StageRefEntry {
     unsigned int *refs;
     unsigned int flags;
@@ -48,6 +64,7 @@ typedef struct StageFreeObjects {
     int count;
     StageRefList *list[1];
 } StageFreeObjects;
+#endif
 extern StageFreeObjects *Stg_free_objp;
 extern VertexAnimObject *pEvent_flags;
 

@@ -4,6 +4,10 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+struct __dw2_vte { short delta, index; void *fn; };   /* cxx_virtual.py's vtable entry */
+#endif
 
 extern u_char AddChunkAlphaPacket__9CEffect2DPUiP15CTextureManager[];
 extern u_char AddChunkNormalPacket__9CEffect2DPUiP15CTextureManager[];
@@ -13,8 +17,21 @@ extern u_char Update__9CEffect2D[];
 extern u_char __tf9CEffect2D[];
 extern u_char sym____9CEffect2D[] __asm__("_$_9CEffect2D");
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern const struct __dw2_vte sym__vt_9CEffect2D[7] __asm__("_vt$9CEffect2D");
+#else
 extern const u_int sym__vt_9CEffect2D[14] __asm__("_vt$9CEffect2D");
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .rodata 56 B */
+const struct __dw2_vte sym__vt_9CEffect2D[7] __asm__("_vt$9CEffect2D") = {
+    { 0, 0, __tf9CEffect2D }, { 0, 0, sym____9CEffect2D },
+    { 0, 0, Update__9CEffect2D }, { 0, 0, AddChunkNormalPacket__9CEffect2DPUiP15CTextureManager },
+    { 0, 0, AddChunkAlphaPacket__9CEffect2DPUiP15CTextureManager }, { 0, 0, AddChunkShadowPacket__8CBaseObjPUiPA3_f },
+    { 0, 0, ClipTest__8CBaseObjR7CMatrix }
+};
+#else
 /* .rodata 56 B */
 const u_int sym__vt_9CEffect2D[14] __asm__("_vt$9CEffect2D") = {
     0x00000000, (u_int)__tf9CEffect2D, 0x00000000, (u_int)sym____9CEffect2D,
@@ -22,6 +39,7 @@ const u_int sym__vt_9CEffect2D[14] __asm__("_vt$9CEffect2D") = {
     0x00000000, (u_int)AddChunkAlphaPacket__9CEffect2DPUiP15CTextureManager, 0x00000000, (u_int)AddChunkShadowPacket__8CBaseObjPUiPA3_f,
     0x00000000, (u_int)ClipTest__8CBaseObjR7CMatrix
 };
+#endif
 #if DW2_REGION == DW2_REGION_FR
 /* 0x3dee40 .rodata 13 B: unnamed and referenced by no code (an unused literal the compiler emitted); defined here, bound to its address by _data.unit.json */
 const char anon_3dee40[] = "10CSdfReader";

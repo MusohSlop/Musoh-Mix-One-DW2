@@ -1,6 +1,10 @@
 #include "035_particle.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define MEMBER_OFFSET(type, member) ((unsigned int)__builtin_offsetof(type, member))   /* (no pointer made a number) */
+#else
 #define MEMBER_OFFSET(type, member) ((unsigned int)&((type *)0)->member)
+#endif
 #define BLOCK_WORD(bytes, member) \
  (*(unsigned int *)((bytes) + MEMBER_OFFSET(VuPart, block) + MEMBER_OFFSET(PBlock, member)))
 

@@ -4,6 +4,9 @@
 #include "region.h"
 typedef unsigned int u_int;
 typedef unsigned char u_char;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (x86-64): tables that hold pointers are typed (tools/pc_port/data64.py) */
+#endif
 
 extern u_char force_can_play_char[];
 extern u_char force_can_play_gi_char[];
@@ -25,7 +28,11 @@ static u_int TitleLoadCharaData[11];
 #endif
 static u_int TitleFontTexInfo[8];
 static u_int TitleCrystalDefRot[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static void *TitleUrawazaSetFunc[8];
+#else
 static u_int TitleUrawazaSetFunc[8];
+#endif
 static const u_int TitleUrawazaPad[128];
 static u_int TitleBgColor[1];
 static u_int TitleStartDisp[1];
@@ -114,11 +121,19 @@ static u_int TitleFontTexInfo[8] = {
 static u_int TitleCrystalDefRot[4] = {
     0x3ca0d97c, 0x3c8efa35, 0x3c80adfd
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* .data 32 B */
+static void *TitleUrawazaSetFunc[8] = {
+    force_can_play_char, force_can_play_gi_char, force_can_play_go_char, force_can_play_shoku_char,
+    force_can_use_sound, force_can_use_op_edit, force_can_select_force, force_can_play_stage
+};
+#else
 /* .data 32 B */
 static u_int TitleUrawazaSetFunc[8] = {
     (u_int)force_can_play_char, (u_int)force_can_play_gi_char, (u_int)force_can_play_go_char, (u_int)force_can_play_shoku_char,
     (u_int)force_can_use_sound, (u_int)force_can_use_op_edit, (u_int)force_can_select_force, (u_int)force_can_play_stage
 };
+#endif
 /* .rodata 512 B */
 static const u_int TitleUrawazaPad[128] = {
 #if DW2_REGION >= DW2_REGION_EU

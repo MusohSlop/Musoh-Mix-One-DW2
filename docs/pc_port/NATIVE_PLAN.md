@@ -41,6 +41,24 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**native-m64-types handed back (2026-12-03, branch `native-m64-types`; brief lanes/native-m64-types.md): the
+first objects' views agree in 64-bit.** Tools: `m64_views.py` (per type name, from the DWARF of a -m32 and a -m64
+compile: do the views of an object give every member one 64-bit offset; "hidden pointer" = a view pads over another
+view's pointer) and `m64_split.py` (splits each view's padding around the object's pointers and 64-bit alignments,
+PS2 text in the `#else`). **Decided (agent): one definition per object is done as views that agree** (the views
+name the same offsets differently, so one shared header would mean rewriting the function bodies); 64-bit-only
+alignment markers (`aligned(16)` in 64-bit, `aligned(1)` in 32-bit); C++ objects 16-aligned as a whole. Done, all
+five releases: the battle unit (0x250: 39 views under 10 names), its motion frame, the unit group (0x14e0: 33 views
+under 19 names), CBaseObj, the model object family, CModelData, CFixModelObj, CSdfReader, CPlaneObj2
+(CTextureManager 7 of 8); `unit_algo_one.c` compiles for x86-64. Every commit: the 32-bit objects byte-identical
+to the parent's (debug stripped), Free Mode A/B identical, verify5. Left: the other ~110 disagreeing type names
+(the cloth classes and 146_EulerClothObj first), the casts of pointers64.md (goal 2, not started), four SDK-assisted
+units outside the repository (main's; pointer lists in the brief). Final tests (main 099b0fa1 merged): all five
+releases' objects identical to main's tree but InitOpening's anonymous-namespace tag; US Free Mode PASS against
+620c06595 and tick-equal with main's build; soak 30/30 frames and tick-equal with main's build, which itself differs
+from the 620c06595 soak baseline at ticks 16172-16185 and 16416-16429 (the baseline's, for main); opening 55/55
+frames; standing5 free PASS jp/eu/fr/de.
+
 **2026-12-03: native-map merged (e300363f); Step 9 done for Linux (adec08c9, 620c0659); lanes native-m64-data,
 native-m64-types and native-win run** (briefs in docs/pc_port/native/lanes/). Main next: the -m64 switch when the
 64-bit lanes have the sources ready, Step 9's exit test on five releases and the attract loop, the measurement
@@ -103,6 +121,24 @@ dw2host.dll, dw2win.elf, signals.c), HANDOFF.md, host_linux.c's header comment.
 - **Decided (agent):** the Windows side of Step 9.7 (the launcher's reservation, the RAM section and mirrors in
   host_main.c, `DW2_WATCHPAGE`) goes with lane native-win's rewrite (Step 14.4 deletes the ELF loader that holds it)
   rather than being patched in code about to be deleted.
+
+**native-m64-data (2026-12-03): handed back (branch `native-m64-data`, main 9c82a1b9 merged in).** The data units'
+pointer words are typed for x86-64 under the PC guard: 155 tables in 31 units (string and function tables as
+pointer arrays, rows as structures, 39 vtables as `struct __dw2_vte`), by `tools/pc_port/data64.py` (plan, apply,
+check); data64.md has no row left and all 113 data units compile for the PC in five releases at -m32 and -m64 with
+no pointer/integer conversion. File-backed structures (memory/files.md, "State after lane native-m64-data"): on the
+PC a relocated word keeps a 32-bit offset and its readers add the base (`include/dw2_fileptr.h`, DW2_FILE_PTR):
+done for the motion tables' param, the model header (every relocator in both release groups and both readers), the
+free-object files (stage, items, briefing objects and stage; include/020_stage.h), the texture animations, and the
+texture loaders' and WriteFrameBuffer's integer addresses. Open: the vertex animations (a game object's address in
+a file record's word), the water, CClothData::Create, maindata 0x3e30 (shared with native-m64-types; proposal in
+files.md); MotionData207 is native-m64-types'. For main's `-m64` switch nothing in port/ was needed by this lane;
+port/src/native_model.c's `nheader`/`nref` views of the model items (a pointer each) must follow the items' 64-bit
+layout. Tests: the 32-bit image's sections identical after the data units; verify5 for every edited game unit and
+legacy slot (all match where they matched at the parent); data_check_all 180/180 in five releases; lockstep against
+main's e300363f baselines: Free Mode PASS 30/30, soak PASS 30/30, opening PASS 55/55; the other four releases'
+Free Mode against main 9c82a1b9 built alongside: JP, EU, FR, DE digest PASS (13016, 10077, 10695, 12131 ticks
+  compared, 0 differing), 30/30 frames each, no crash.
 
 **Decided by Daniel (2026-12-02): the feedback blur is added after Step 5.** The PS2 blends the previous picture into the new one with
 the display circuits in two places: the stage intro (the "stage intro blur" of Step 5's exit test) and opening scene

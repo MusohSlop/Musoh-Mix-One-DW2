@@ -8,6 +8,16 @@ public:
     } environments[2];
     CTexture() { fields[0]=0;fields[2]=0;fields[1]=0;fields[3]=0; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+class CM2TexManager {
+    CTexture *textures[4096];
+    int count;
+    unsigned char padding[0]; void *dw2_p4004[4098]; unsigned char dw2_padding_800c[4]; void *dw2_p8010[2]; unsigned char dw2_padding_8018[16]; void *dw2_p8028;
+    int reference;
+public:
+    int MakeRefTexture();
+};
+#else
 class CM2TexManager {
     CTexture *textures[4096];
     int count;
@@ -16,6 +26,7 @@ class CM2TexManager {
 public:
     int MakeRefTexture();
 };
+#endif
 int CM2TexManager::MakeRefTexture() {
     CTexture *texture=new CTexture;
     texture->fields[3]=1;

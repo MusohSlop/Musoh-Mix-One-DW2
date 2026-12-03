@@ -3,6 +3,7 @@
 #include "020_stage.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
+#include "dw2_fileptr.h"
 #endif
 
 typedef struct BriefingRef {
@@ -33,8 +34,14 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
     int size;
     float base;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): the table keeps the list's offset from itself (include/020_stage.h) */
+    (void)selection;
+    list = DW2_FILE_PTR(StageRefList, Briefing_objp, Briefing_objp->list[index]);
+#else
     selection = *(StageRefList **)((unsigned char *)selection + sizeof(Briefing_objp->count));
     list = selection;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     env = d2_reserve(packet, 76);
 #else
@@ -50,7 +57,11 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
             continue;
         count = entry->flags & 0xff;
         {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            BriefingRef *header = DW2_FILE_PTR(BriefingRef, list, entry->refs);   /* (from its list) */
+#else
             BriefingRef *header = (BriefingRef *)entry->refs;
+#endif
             base = header->light_value;
             ref = header;
         }

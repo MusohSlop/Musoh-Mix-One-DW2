@@ -1,6 +1,32 @@
 #include "017_minimap.h"
 
 /* In the battle unit array, each minimap view starts a 0x250-byte record. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the battle unit's pointers and 64-bit alignments, as every view of it has them (m64_views.py) */
+#define DW2_A16 __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)))
+typedef struct MiniGroupUnit {
+    MiniUnit unit;
+    unsigned char tail[0x70 - sizeof(MiniUnit)];
+    void *dw2_p70, *dw2_p74, *dw2_p78, *dw2_p7c, *dw2_p80, *dw2_p84, *dw2_p88;
+    unsigned char dw2_tail_8c[4];
+    char dw2_a90[0] DW2_A16;
+    unsigned char dw2_tail_90[0x110];
+    char dw2_a1a0[0] DW2_A16;
+    unsigned char dw2_tail_1a0[0x5c];
+    void *dw2_p1fc;
+    unsigned char dw2_tail_200[0x1c];
+    void *dw2_p21c;
+    unsigned char dw2_tail_220[0x30];
+} MiniGroupUnit;
+
+typedef struct MiniGroup {
+    MiniGroupUnit units[9];
+    unsigned char side, leader;
+    short index;
+    unsigned char tail[8];
+    void *dw2_p14dc;
+} MiniGroup;
+#else
 typedef struct MiniGroupUnit {
     MiniUnit unit;
     unsigned char tail[0x250 - sizeof(MiniUnit)];
@@ -12,6 +38,7 @@ typedef struct MiniGroup {
     short index;
     unsigned char tail[12];
 } MiniGroup;
+#endif
 
 extern MiniGroup *unit_group;
 
