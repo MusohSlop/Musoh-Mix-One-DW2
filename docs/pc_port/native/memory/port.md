@@ -62,3 +62,21 @@ address independence, 9.7 delete); "64" marks what x86-64 needs besides.
 | launcher.c:14-20 | `dw2_window_reserve[0x01f00000]`, image base 0x00100000 | deleted with the window | 9.7 |
 | linux_abi.c:83-100 | the PE headers copied back to 0x00100000 for CreateThread | deleted with the window | 9.7 |
 | signals.c:499-520, 644 | `DW2_WATCHPAGE`, and the PS2-range test of a faulting address | deleted (NATIVE_PLAN 13 item 7) | 9.7 |
+
+## Where these rows stand (lane native-map, 2026-12-02)
+
+- Done: the register pages (ps2mem.c:161-162 rows, host_main.c:225: nothing mapped at 0x10000000 or 0x11000000;
+  `DW2_REG32/64` gone), the scratchpad (nothing at 0x70000000; its uses named in `port/src/named_memory.c`,
+  including move_comalgo's snapshots, a data word of 016_comalgo the audit could not see), the mirrors (nothing at
+  0x20100000 or 0x30100000), the game's stack (`--wrap=main` gone, game units built with
+  `-ftrivial-auto-var-init=zero`), the backtraces' frame test (the calling thread's stack), `dw2_big_alloc`'s hint,
+  the Windows loader for a relocatable image (ET_DYN: bias, R_386_RELATIVE and PC32; built, not run).
+- The heap is `heap_arena` (ps2mem.c): in the window by default (`HEAP_ANYWHERE 0`), anywhere with DW2_HEAPAT or
+  the switch. Proven anywhere: dumps of single ticks (dump_compare.py) and frames.
+- `pc_link.py --pie` links the image relocatable (no CODE_BASE, no -Ttext-segment, `-z notext`; build.sh takes
+  the flags from link_flags.txt). Off by default.
+- Waiting for the renderer to name what it draws by whole addresses (render.c `list_sent`, `r_list_tag`,
+  `list_events`; draw2d.c `d2_name`: lane native-lists' files): the heap anywhere, the data and code at no fixed
+  address (PIE), the frame's packet buffers off 0x100000 (named_memory.c has the code ready in the lane's log), the
+  VU programs' load and aliases (`VU_RELOCATE`, cdvd.c) once the opening's builders no longer refer to them; then
+  the window, ps2mem.h, host.ld, the launcher's reservation, linux_abi.c's PE header copy and DW2_WATCHPAGE (9.7).

@@ -59,5 +59,65 @@ item, what is left for the 64-bit lane.
 ## State
 
 - 2026-12-02: lane opened by main (branch `native-map` from 462afce0, worktree `..\worktrees\native-map`).
+- Done and committed: 9.1 (no register page), 9.2 (no scratchpad; `port/src/named_memory.c`), 9.3 (no mirror; the
+  cache calls out of every C unit), 9.4 (zero-init, host stack, no `--wrap=main`), 9.5 (the heap is `heap_arena`,
+  in the window by default), the Windows loader for a PIE image, `pc_link.py --pie` (off), dump_compare.py,
+  data_false_pointers.py (0 numbers).
+- Open in 9.4: the soak differs from main's baseline from tick 32436 (one unit's contact test: range 1e6 against
+  173196); the cause is the zero-init of some game unit (zero-init alone on the PS2-RAM stack differs the same way);
+  being bisected by unit groups (`zi.sh` in the lane's scratch folder: the pre-9.4 tree with the flag for a regex
+  of units).
+- Blocked on lane native-lists (render.c, draw2d.c name what they draw by PS2-masked addresses): the heap anywhere,
+  PIE / address randomisation, the packet buffers and VU sections off the window, then 9.7's deletions.
+- Next: the soak cause; then the five releases (base recorded: `~/dw2-baselines/native-map/68b20760/<r>`, by
+  standing5.sh record from a 68b20760 build), the attract loop, merge main, hand back.
 
 ## Log
+
+- Lists regenerated (guest, 2026-12-02): registers.md 108 sites, 8 open (6 GS defines of PS2 branches and unused
+  SDK headers, 2 the mappings); scratchpad.md 48 / 5 (check_hit_part's matched copy, overridden; render.c's SPR
+  bit); mirrors.md 12 / 0; cache.md 114 / 74. Not committed as regenerated: the audit scans the guest copy, which
+  links `artifacts/` from mainscratch; regenerate at hand-back.
+- Order of work: 9.1 registers, 9.2+9.3 scratchpad and mirrors unmapped, 9.3 cache calls, 9.4 zero-init and host
+  stack, 9.5 heap arena, 9.6 (packet buffers named, ...).
+- 9.2: the audit missed a data word: `enemy_for_check_org` (016_comalgo `_data.c`) is 0x70000000 on the PS2
+  (move_comalgo's snapshots). Unmapped, US Free Mode faulted at the first battle tick. Now `dw2_enemy_check`
+  (port/src/named_memory.c). A pattern audit cannot see such words; the survey after each unmapping is the test.
+- 9.3: `nm -u` on every object of the link is the check for cache calls: the audit marked calls inside PC branches
+  as done (StartOpening.c, movie_endingfunc.c, slot_D296, advance_compare, slot_A135/A92/C311/F142).
+- Decided (agent): the cache calls of the opening's C++ units (082_BaseScene, 101_Scene00, 135_OpeningManager,
+  168_SceneManager, 182_TextureManager) stay until lane native-lists hands back: they are its files and the calls
+  are empty functions; editing them now would only make merge conflicts.
+- Decided (agent): the scratchpad and mirror unmappings went into one commit (two-line host changes, one survey).
+- 9.4: zero-init alone and zero-init with the host stack each gave every tick equal to main's baseline (US Free
+  Mode, 13k ticks): no uninitialised read changes the game, so no source guard was needed.
+- Decided (agent): the tick digest hashes a pointer into the moved memory (the heap arena, the packet buffers) as
+  the address it had in the window build (`dw2_canon_word`, ps2mem.c; `fnv_canon`, platform.c). A build whose
+  memory lies elsewhere then hashes exactly as main's baselines do, tick for tick, instead of being judged by one
+  tick's dump. (The 2026-12-01 problem, numbers in the heap's range taken for pointers, came from the window's low
+  range; the arena lies high, where no game number falls.)
+- Decided (agent): the heap arena is the release's PS2 heap size, 64 KB aligned (as the window heap was, so
+  memalign's padding and every block's offset stay as they were). It is 0.5 MB larger than the window's heap was.
+- 9.5 finding: the canonical digest cannot tell a pointer from a number that falls into the arena's range. Seen:
+  0x90009109 and 0xa5000300 in the units' and groups' state; and a 32-bit process's own mappings lie at
+  0xc0000000-0xf7ffffff, where the game's negative floats are (-113.5 is 0xc2e30000). So the digest is exact only
+  while the heap lies where it did; for a heap elsewhere the proof is dumps of single ticks
+  (`tools/pc_port/dump_compare.py`, every differing word a heap pointer at the same offset) plus frames. With the
+  arena at 0xa4000000: dumps at ticks 2600, 5040, 12710 pass (596-937 words each, all heap pointers at equal
+  offsets), 30/30 frames identical; the canonical digest differs only at ticks 11732-11738 and 12708-12940, each
+  traced to such a number (0xa5000300 at group_info+0x1a70 at 12710).
+- 9.5/9.6 blocker (lane native-lists' files): the renderer names and finds what it draws by PS2-masked addresses.
+  render.c `list_sent` (`tag &= 0x0fffffff`), `r_list_tag` (`t[1] & 0x01ffffff`, bit 31 as the scratchpad),
+  `list_events` (`e->a & 0x01ffffff` twice), draw2d.c `d2_name` (`a & 0x01ffffff`, bit 31 as the scratchpad).
+  Observed: the frame's packet buffers moved out of 0x100000 (named, mmap'd): "lists: a packet sent without its
+  list, not drawn", no frame at all; the data linked 0x10000000 higher: frame 5400 of Free Mode differs (12.7 %);
+  a heap above 0x80000000 gives every heap object the name 0x7000xxxx (the interpolation pairs runs by name).
+  Until those lines use whole addresses the heap stays in the window by default (`HEAP_ANYWHERE 0`, ps2mem.c),
+  the packet buffers at 0x100000 and the data at 0x00200000.
+- Decided (agent): the heap code is the arena's now (heap_arena), placed in the window by default and anywhere with
+  DW2_HEAPAT (tests) or HEAP_ANYWHERE; flipping it is one line once render.c and draw2d.c use whole addresses.
+- Search for pointers used as numbers (game sources the PC build compiles): signed casts of pointers compared with
+  0 are FAKEMATCH dead stores (`(int)it > 0` in 141_ClothObj, `& 2` of a bool) or identical arms (set_leader_name);
+  `(int)p < (int)end` loops compare within one object (no object straddles 0x80000000); no pointer is hashed,
+  divided or taken modulo. The PS2-masked addresses are all in the port's renderer (above). data_false_pointers.py:
+  0 words are numbers (it now reads the PS2 text of a PC guard in a data unit).
