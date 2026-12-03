@@ -68,6 +68,12 @@ files untouched; the Windows host builds). Tests (lockstep, Linux, guest):
   ticks); only the intro frames differ (DE and EU 2200-2500, FR 2200-2450; EU 2550 and FR 2500 by 1 and 3 levels
   in 2 and 149 pixels, the intro's last mixed frames); 59, 58 and 59 of 66 frames identical. JP (its title is skipped by
   START after 70 ticks): digest equal on 5,558 ticks, frames 4870-4940 differ (the title), 73 identical.
+- After merging main at 77676a3d (native-m64-data), the US tests again: Free Mode, MOD_INTRO_BLUR_FIX and the
+  opening as above, tick for tick and frame for frame (blur against fix: only ticks 2200-2550 differ, 2550 by 1 in
+  2 pixels); the soak against `620c06595/us_soak`: 28 of 30 frames identical (1400, 1600: the intro), digest the
+  same pointer stretch 5625-12904 and the windows of 4-14 ticks from 12956 that the branch point's own rebuild
+  shows against that baseline. No game unit edited, so no verify5; the Windows host builds (before that merge;
+  the merge changed nothing in port/).
 - Frames for Daniel (PNG, in the session scratchpad `native-blur\png\`): `free_blur_2250.png`, `free_blur_2400.png`,
   `free_blur_2500.png` with `free_fix_*` (the same ticks with MOD_INTRO_BLUR_FIX); `open_blur_2700.png`,
   `open_blur_2800.png` with `open_base_*`; `de_blur_2250.png` (with `de_base_2250.png`), `fr_blur_2250.png`,
