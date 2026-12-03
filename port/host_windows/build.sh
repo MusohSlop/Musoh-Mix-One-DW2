@@ -1,59 +1,80 @@
 #!/bin/sh
-# Build the Windows host (build guest, MinGW-w64 i686 cross compiler) and assemble the program folder:
+# Build the Windows program of one release (build guest, MinGW-w64 i686; native plan Step 14.4):
 #   sh port/host_windows/build.sh OUT_DIR PC_LINK_DIR [REGION]
-# PC_LINK_DIR is a tools/pc_port/pc_link.py --out directory; its dw2win.elf is the game image of REGION (jp, us, eu,
-# fr or de; us when not given), the release pc_link.py --region built. OUT_DIR gets
-#   dw2.exe          the launcher (holds the PS2 address range, launcher.c)
-#   dw2host.dll      the host: loader, Linux C library, signals, window, pad
-#   dw2-REGION.elf   the game image of that release (run the script once per release into the same OUT_DIR)
+# PC_LINK_DIR is a tools/pc_port/pc_link.py --out directory of REGION (jp, us, eu, fr or de; us when not given).
+# The game's units and port/src are compiled once more by MinGW from its win_plan.json (tools/pc_port/pc_win.py, run
+# here when its objects are missing or older than the plan) and linked with the host (this folder) into one
+# ordinary Windows executable. OUT_DIR gets
+#   dw2-REGION.exe   the game of that release (run the script once per release into the same OUT_DIR)
+#   dw2.exe          what the user starts: it starts the first dw2-*.exe there, which runs the release of the disc
 #   dw2-launcher.exe the settings launcher (settings.c; "DW2 Launcher.exe" in a folder for use)
-# The user adds gamefiles\<region>\ with their own disc image (see port/host_windows/README.md).
+# The user adds "game files" with their own disc image (see port/host_windows/README.md).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=$1
 LINK=$2
 REGION=${3:-us}
 [ -n "$OUT" ] && [ -n "$LINK" ] || { echo "usage: build.sh OUT_DIR PC_LINK_DIR [REGION]" >&2; exit 2; }
-[ -f "$LINK/dw2win.elf" ] || { echo "no $LINK/dw2win.elf (run tools/pc_port/pc_link.py first)" >&2; exit 2; }
-mkdir -p "$OUT"
+[ -f "$LINK/win_plan.json" ] || { echo "no $LINK/win_plan.json (run tools/pc_port/pc_link.py first)" >&2; exit 2; }
+if [ ! -f "$LINK/objects_win.txt" ] || [ "$LINK/win_plan.json" -nt "$LINK/objects_win.txt" ]; then
+    python3 "$HERE/../../tools/pc_port/pc_win.py" "$LINK" --jobs "${JOBS:-6}"
+fi
+mkdir -p "$OUT/obj"
+O=$OUT/obj
 CC=i686-w64-mingw32-gcc
-CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -I$HERE -I$HERE/../include -fno-omit-frame-pointer
-        -msse2 -mfpmath=sse -mincoming-stack-boundary=2 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1"
+CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -Wno-prio-ctor-dtor -I$HERE -I$HERE/../include -fno-omit-frame-pointer
+        -msse2 -mfpmath=sse -mincoming-stack-boundary=2 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 -DDW2_HOST_WINDOWS"
 # the GPU renderer's shaders (vk.c) as SPIR-V arrays, and the Vulkan headers apart from the guest's own C headers
-mkdir -p "$OUT/vk"
-ln -sfn /usr/include/vulkan "$OUT/vk/vulkan"
-ln -sfn /usr/include/vk_video "$OUT/vk/vk_video"
-glslangValidator -V --quiet --vn render_vert_spv -o "$OUT/vk/render_vert.h" "$HERE/render.vert"
-glslangValidator -V --quiet --vn render_frag_spv -o "$OUT/vk/render_frag.h" "$HERE/render.frag"
-# the DLL at a fixed high address, outside every PS2 range the host maps
-$CC $CFLAGS -isystem "$OUT/vk" -shared -o "$OUT/dw2host.dll" "$HERE/host_main.c" "$HERE/signals.c" "$HERE/linux_abi.c" \
-    "$HERE/video.c" "$HERE/input.c" "$HERE/audio.c" "$HERE/vk.c" \
-    -Wl,--image-base,0x60000000 -Wl,--disable-dynamicbase -Wl,--out-implib,"$OUT/libdw2host.a" \
-    -static-libgcc -static -lwinmm -lgdi32 -luser32 -lsetupapi
-# the launcher: an ordinary Windows program at image base 0x00100000 whose 31 MB array covers the PS2 range
-(cd "$HERE" && i686-w64-mingw32-windres launcher.rc -O coff -o "$OUT/launcher.res.o")
-$CC -O2 -mwindows -o "$OUT/dw2.exe" "$HERE/launcher.c" "$OUT/launcher.res.o" -L"$OUT" -ldw2host \
-    -Wl,--image-base,0x00100000 -Wl,--disable-dynamicbase -Wl,--large-address-aware -Wl,--stack=0x100000 \
-    -Wl,--no-insert-timestamp -static-libgcc     # (no build time in the file: the same source, the same launcher)
-# its image is unmapped at start (host_main.c): the C runtime's TLS callback must not run for later threads
-python3 - "$OUT/dw2.exe" <<'EOF'
-import struct, sys
-p = sys.argv[1]
-b = bytearray(open(p, 'rb').read())
-opt = struct.unpack_from('<I', b, 0x3c)[0] + 24
-assert struct.unpack_from('<H', b, opt)[0] == 0x10b        # PE32
-tls = opt + 96 + 9 * 8                                       # data directory 9: TLS
-struct.pack_into('<II', b, tls, 0, 0)
-open(p, 'wb').write(bytes(b))
-lo = struct.unpack_from('<I', b, opt + 28)[0]; size = struct.unpack_from('<I', b, opt + 56)[0]
-print('  dw2.exe image %08x-%08x, TLS directory removed' % (lo, lo + size))
-assert lo == 0x00100000 and lo + size >= 0x02000000
-EOF
-# the settings launcher (settings.c): an ordinary small Windows program beside the game
-(cd "$HERE" && i686-w64-mingw32-windres settings.rc -O coff -o "$OUT/settings.res.o")
-$CC -O2 -Wall -mwindows -I"$HERE" -I"$HERE/../include" -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1     -o "$OUT/dw2-launcher.exe" "$HERE/settings.c" "$OUT/settings.res.o" -lcomctl32 -lshell32 -lole32 -lgdi32 -luser32     -Wl,--no-insert-timestamp -static-libgcc -static
-rm -f "$OUT/libdw2host.a" "$OUT/launcher.res.o" "$OUT/settings.res.o"
-rm -rf "$OUT/vk"
-cp "$LINK/dw2win.elf" "$OUT/dw2-$REGION.elf"
-i686-w64-mingw32-objdump -p "$OUT/dw2host.dll" | grep 'DLL Name' | sed 's/^/  dw2host.dll needs /'
+mkdir -p "$O/vk"
+ln -sfn /usr/include/vulkan "$O/vk/vulkan"
+ln -sfn /usr/include/vk_video "$O/vk/vk_video"
+glslangValidator -V --quiet --vn render_vert_spv -o "$O/vk/render_vert.h" "$HERE/render.vert"
+glslangValidator -V --quiet --vn render_frag_spv -o "$O/vk/render_frag.h" "$HERE/render.frag"
+HOST=""
+for f in host_main posix video input audio vk; do
+    $CC $CFLAGS -isystem "$O/vk" -c "$HERE/$f.c" -o "$O/$f.o"
+    HOST="$HOST $O/$f.o"
+done
+(cd "$HERE" && i686-w64-mingw32-windres launcher.rc -O coff -o "$O/launcher.res.o")
+
+# The C library's names the game and the port use (pc_win.py: win_undef.txt; they are compiled without MinGW's
+# leading underscore): MinGW's own under its name (memcpy is MinGW's _memcpy), the formatted output MinGW's C99
+# one (glibc's formatting: __mingw_snprintf), and none for what the host defines itself (posix.c) or what the
+# compiler names in MinGW's own way already (___chkstk_ms).
+MLIB=/usr/i686-w64-mingw32/lib
+{
+    i686-w64-mingw32-nm --defined-only $HOST
+    i686-w64-mingw32-nm --defined-only $MLIB/crt2.o $MLIB/libmingw32.a $MLIB/libmingwex.a $MLIB/libmsvcrt.a \
+        $MLIB/libkernel32.a "$($CC -print-libgcc-file-name)" 2>/dev/null
+} | awk 'NF == 3 {print $3}' | sort -u > "$O/defined_names.txt"
+{
+    cat "$LINK/win_link.ld"
+    echo "/* the C library's names (build.sh) */"
+    sort -u "$LINK/win_undef.txt" | comm -23 - "$O/defined_names.txt" | while read -r n; do
+        case "$n" in
+            printf|fprintf|sprintf|snprintf|vprintf|vfprintf|vsprintf|vsnprintf)
+                echo "PROVIDE ($n = ___mingw_$n); EXTERN (___mingw_$n);" ;;
+            *)  echo "PROVIDE ($n = _$n); EXTERN (_$n);" ;;
+        esac
+    done
+} > "$O/link.ld"
+
+# One program: the game's and the port's objects in the Linux program's order, then the host's. Relocatable,
+# randomised by Windows (--dynamicbase); its preferred place is high, where the game's numbers do not fall (the tick
+# digest's canonical words, port/src/heap.c). Its symbol table stays in the file (the crash log's names).
+$CC -mwindows -o "$OUT/dw2-$REGION.exe" @"$LINK/objects_win.txt" $HOST "$O/launcher.res.o" \
+    -Wl,-T,"$O/link.ld" -Wl,--image-base,0x60000000 -Wl,--dynamicbase -Wl,--nxcompat -Wl,--large-address-aware \
+    -Wl,--no-insert-timestamp -static -static-libgcc -lwinmm -lgdi32 -luser32 -lsetupapi 2> "$O/link.log" || {
+    grep -v "^\s*$" "$O/link.log" | head -60 >&2; exit 1; }
+grep -i "warning" "$O/link.log" | head -5 || true
+
+# dw2.exe, which starts the release's program, and the settings launcher (settings.c)
+$CC -O2 -Wall -mwindows -o "$OUT/dw2.exe" "$HERE/launcher.c" "$O/launcher.res.o" -Wl,--dynamicbase -Wl,--nxcompat \
+    -Wl,--no-insert-timestamp -static-libgcc
+(cd "$HERE" && i686-w64-mingw32-windres settings.rc -O coff -o "$O/settings.res.o")
+$CC -O2 -Wall -mwindows -I"$HERE" -I"$HERE/../include" -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 \
+    -o "$OUT/dw2-launcher.exe" "$HERE/settings.c" "$O/settings.res.o" -lcomctl32 -lshell32 -lole32 -lgdi32 -luser32 \
+    -Wl,--dynamicbase -Wl,--nxcompat -Wl,--no-insert-timestamp -static-libgcc -static
+rm -rf "$O/vk"
+i686-w64-mingw32-objdump -p "$OUT/dw2-$REGION.exe" | grep 'DLL Name' | sed "s/^/  dw2-$REGION.exe needs /"
 ls -l "$OUT"

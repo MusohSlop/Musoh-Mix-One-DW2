@@ -1,5 +1,5 @@
 # tick_ab_win.ps1 -Bin DIR -Tag T [-Seconds S] [-Region us] [-Pad FILE] [-Env "K=V;K=V"]: one lockstep run of the
-# Windows program in DIR (dw2.exe, dw2host.dll, dw2-REGION.elf: tools/pc_port/win_fetch.sh) on this PC's GPU, the
+# Windows program in DIR (dw2.exe, dw2-REGION.exe: tools/pc_port/win_fetch.sh) on this PC's GPU, the
 # frames taken by tick (DW2_TICKSHOTS) and the tick digest written, as tools/pc_port/tick_ab.sh does on the Linux
 # guest. Writes DIR\ab\T: frame-N.ppm, digest.txt, dw2.log. A window opens on the desktop for the run.
 # Compare two runs with tools/pc_port/ab_compare_win.ps1. Daniel agreed to test windows on his desktop (2026-12-02).

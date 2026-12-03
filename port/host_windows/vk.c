@@ -1,4 +1,4 @@
-/* port/host_windows/vk.c: Vulkan (dw2host.dll): the window's pictures and the renderer's drawing.
+/* port/host_windows/vk.c: Vulkan (the Windows program, and the Linux one): the pictures and the drawing.
 
    Two users:
    * the movie player hands over finished RGB pictures (vk_present_rgb), which are scaled into the window;

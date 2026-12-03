@@ -220,7 +220,14 @@ def evidence_units(evidence):
     return out
 
 
+# What stages 2, 2b and 3 did to each object, in order: tools/pc_port/pc_win.py does the same to the objects it
+# compiles for Windows (win_plan.json), so both programs are linked from the same decisions.
+WIN_OPS = collections.defaultdict(list)
+
+
 def objcopy(obj, renames, localize=(), weaken=(), globalize=()):
+    WIN_OPS[str(obj)].append(dict(renames=dict(renames), localize=list(localize), weaken=list(weaken),
+                                  globalize=list(globalize)))
     args = []
     if renames:
         f = Path(str(obj) + '.ren')
@@ -352,6 +359,7 @@ def stage2(built, a, out):
                     al = min(addr & -addr, 64) if addr else 64
                     if al > 4:
                         align[sec] = max(al, align.get(sec, 0))
+                        WIN_OPS[str(obj)].append(dict(align={ren.get(n, n): al}))   # (pc_win.py: by symbol)
             if align:
                 r = subprocess.run(['objcopy'] + ['--set-section-alignment=%s=%d' % kv for kv in sorted(align.items())]
                                    + [obj], capture_output=True, text=True)
@@ -690,15 +698,14 @@ def stage3(built, a, out, defs, unresolved):
         return None
 
     port_srcs = sorted((ROOT / 'port/src').rglob('*.c')) + sorted((ROOT / 'port/src').rglob('*.cpp'))
-    wobj = out / 'port_win'
-    wobj.mkdir(exist_ok=True)
-    work = [(src, pobj / (src.stem + '.o'), []) for src in port_srcs] + \
-           [(src, wobj / (src.stem + '.o'), ['-D', 'DW2_HOST_WINDOWS']) for src in port_srcs]
+    # (port/ for the Windows host, port_win/, was compiled here until native plan Step 14.4: the Windows program is
+    # compiled by MinGW from win_plan.json, tools/pc_port/pc_win.py)
+    work = [(src, pobj / (src.stem + '.o'), []) for src in port_srcs]
     with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         errs = list(ex.map(lambda w: port_compile(*w), work))
     for (src, o, extra), e in zip(work, errs):
         if e:
-            raise RuntimeError('port compile%s failed: %s\n%s' % (' (Windows host)' if extra else '', src, e))
+            raise RuntimeError('port compile failed: %s\n%s' % (src, e))
     for src in port_srcs:
         o = pobj / (src.stem + '.o')
         port_objs.append(o)
@@ -796,15 +803,7 @@ def stage3(built, a, out, defs, unresolved):
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
     if r.returncode == 0:
-        # The same program for the Windows host (port/host_windows loads this ELF image): only port/ differs,
-        # compiled with DW2_HOST_WINDOWS (thread data through the host's thread block, not ELF TLS).
-        wobjs = [wobj / (src.stem + '.o') for src in port_srcs]
-        (out / 'objects_win.txt').write_text('\n'.join(objs + [str(o) for o in wobjs] + [str(so)]) + '\n')
-        wcmd = [c.replace(str(out / 'objects.txt'), str(out / 'objects_win.txt')) if c.startswith('@') else c for c in cmd]
-        wcmd[wcmd.index(str(out / 'dw2'))] = str(out / 'dw2win.elf')
-        rw = subprocess.run(wcmd, capture_output=True, text=True)
-        print('stage 3: image for the Windows host: %s' % ('OK -> ' + str(out / 'dw2win.elf') if rw.returncode == 0
-                                                          else 'FAILED\n' + rw.stderr[-1500:]))
+        win_plan(built, a, out, port_srcs)
     errs = [l for l in r.stderr.splitlines() if 'undefined reference' in l or 'multiple definition' in l]
     kinds = collections.Counter(re.sub(r".*?(undefined reference|multiple definition) to? ?[`'](.*?)'.*", r'\1: \2', l) for l in errs)
     print('stage 3: port objects %d, stubs %s; link %s' % (len(port_objs), dict(nstub),
@@ -813,6 +812,31 @@ def stage3(built, a, out, defs, unresolved):
         print('   %4d  %s' % (v, k))
     if r.returncode and not errs:
         print(r.stderr[-1500:])
+
+
+def win_plan(built, a, out, port_srcs):
+    """win_plan.json: what tools/pc_port/pc_win.py needs to build the same program for Windows (native plan Step
+    14.4): every unit as compiled here, in the link's order, with what stages 2 to 3 did to its object (WIN_OPS), the
+    generated sources, and the port's. pc_win.py compiles each with MinGW and does the same to it."""
+    items = {it['unit']['id']: it for it in getattr(a, 'items', [])}
+    gen = {'dtor_shims': 'dtor_shims.c', 'abi_shims': 'abi_shims.c', 'game_ctors': 'game_ctors.c'}
+    units = []
+    for b in built:
+        if not b['object']:
+            continue
+        u = dict(id=b['unit'], group=b['group'], object=b['object'], ops=WIN_OPS.get(str(b['object']), []))
+        if b['unit'] in gen:
+            u['generated'] = str(out / gen[b['unit']])
+        elif b['unit'] in items:
+            u['unit'] = items[b['unit']]['unit']
+        else:
+            raise RuntimeError('win_plan: no unit for ' + b['unit'])
+        units.append(u)
+    plan = dict(region=a.region, pal=bool(a.pal), static_binds=getattr(a, 'static_binds', {}), units=units,
+                port=[str(p.relative_to(ROOT)) for p in port_srcs], stubs=str(out / 'stubs.c'),
+                aliases=str(out / 'aliases.ld'), aliases_inner=str(out / 'aliases_inner.ld'))
+    (out / 'win_plan.json').write_text(json.dumps(plan, indent=0, default=str) + '\n')
+    print('stage 3: win_plan.json: %d units for the Windows program (tools/pc_port/pc_win.py)' % len(units))
 
 
 def libvu0_names(built):
@@ -853,6 +877,7 @@ def main():
     objdir = out / 'obj'
     objdir.mkdir(parents=True, exist_ok=True)
     items = link_items(a.region)
+    a.items = items
     # only where the object at that address has the static's own name: a data unit holds it. (A file-scope static
     # standing for a function's own static, `fmt` for the original's `fmt.438`, is that unit's alone and stays.)
     canon0 = Canon(a.region)

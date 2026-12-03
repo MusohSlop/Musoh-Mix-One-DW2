@@ -84,6 +84,8 @@ int rand(void) { return (int)((dw2_rand_next = dw2_rand_next * 1103515245u + 123
 dw2_host_api *dw2_host;
 #ifndef DW2_HOST_WINDOWS
 __thread unsigned char dw2_thread_block_storage[DW2_HOST_TLS_BYTES] __attribute__((aligned(16)));
+#else   /* the Windows program: in the executable's static thread-local data (dw2_host.h) */
+unsigned char dw2_thread_block_storage[DW2_HOST_TLS_BYTES] __attribute__((section(".tls$dw2"), aligned(16)));
 #endif
 
 /* The columns a wide picture has on each side of the game's 640 (the GPU renderer at 16:9 or 21:9; 0 otherwise).

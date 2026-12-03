@@ -1,27 +1,36 @@
-# DW2 PC port: Windows host
+# DW2 PC port: Windows program
 
-The game image is the same program as the Linux PC build (`tools/pc_port/pc_link.py`), linked once more
-with `port/` compiled for this host (`dw2win.elf`). On Windows, `dw2.exe` and `dw2host.dll` load it and give it
-what it expects from Linux: the PS2 address space at its PS2 addresses, the C library names it imports,
-signals, threads, and a window and pad through `dw2_host.h`.
+Each release of the game is one ordinary Windows executable, `dw2-us.exe`, `dw2-eu.exe`, `dw2-jp.exe`, `dw2-fr.exe`,
+`dw2-de.exe`: the game's units and `port/src` compiled by MinGW-w64 and linked with this folder's host (window, pad,
+sound, the Vulkan renderer's Windows side, the settings), as the Linux program is with `port/host_linux` (native plan
+Step 14.4). Nothing is loaded at run time but Windows' own DLLs and the Vulkan loader.
 
 ## Build (build guest)
 
 ```sh
-python3 tools/pc_port/pc_link.py --out /tmp/pc-us --evidence LINKRUN/build/link --region us --jobs 14
+python3 tools/pc_port/pc_link.py --out /tmp/pc-us --evidence LINKRUN/build/link --region us --jobs 6
 sh port/host_windows/build.sh /tmp/win /tmp/pc-us us
 ```
 
-`LINKRUN` is a verified `tools/link_build.py --region us --data` run. One game image is built per release (`us`,
-`jp`, `eu`, `fr`, `de`: the same two commands with that region and its own link run, into the same `/tmp/win`). The guest's MinGW-w64 i686 cross
-compiler builds the host; the Vulkan renderer also needs the guest's `libvulkan-dev` (headers) and
+`LINKRUN` is a verified `tools/link_build.py --region us --data` run. One program is built per release (`us`, `jp`,
+`eu`, `fr`, `de`: the same two commands with that region and its own link run, into the same `/tmp/win`). The guest's
+MinGW-w64 i686 cross compiler builds it all; the Vulkan renderer also needs the guest's `libvulkan-dev` (headers) and
 `glslang-tools` (the shaders become SPIR-V arrays at build time). `/tmp/win` then holds the program folder:
 
 | File | What it is |
 |---|---|
-| `dw2.exe` | the launcher the user starts (`launcher.c`) |
-| `dw2host.dll` | the host (`host_main.c`, `linux_abi.c`, `signals.c`, `video.c`, `vk.c`, `input.c`, `audio.c`) |
-| `dw2-us.elf`, `dw2-jp.elf`, ... | the game image of each release built (`dw2-<region>.elf`) |
+| `dw2-us.exe`, `dw2-jp.exe`, ... | the game of each release built: game, port and host (`host_main.c`, `posix.c`, `video.c`, `vk.c`, `input.c`, `audio.c`) |
+| `dw2.exe` | what the user starts (`launcher.c`): it starts the first `dw2-*.exe` there, which runs the release of the disc found |
+| `dw2-launcher.exe` | the settings launcher (`settings.c`) |
+
+How the program is made: `pc_link.py` builds the Linux program and writes `win_plan.json` beside it, every unit in
+the link's order with what its stages did to the unit's object (the canonical names, the C++ name pairing, local,
+global and weak names, the data's alignment, the narrow-return and destructor wrappers). `build.sh` runs
+`tools/pc_port/pc_win.py` on it, which compiles every unit and `port/src` again with `i686-w64-mingw32-gcc`/`g++`
+into COFF objects and does the same to them (its text says how and why: names without MinGW's leading underscore,
+`-mabi=sysv` for member functions, GCC's structure layout, weak definitions, the constructors' order), then links
+them with the host. The C library is MinGW's (msvcrt and MinGW's own C99 formatted output); `posix.c` has the few
+POSIX calls of `port/src` that Windows lacks.
 
 ## Run
 
@@ -87,8 +96,8 @@ shows the folder the game files are looked for in and what it finds there (the f
 each with what it is for; one release is enough), with Browse to name another folder; the picture settings, text
 and voice language, movies, volume, and the camera stick; and Play, which saves and starts `dw2.exe`. It reads and
 writes `dw2.ini`, leaving the lines it does not know as they are, and knows a disc as the host does (`disc_id.h`).
-A folder for use holds the launcher, `dw2.exe`, `dw2host.dll`, the five `dw2-*.elf`, an empty `game files` and an
-empty `save folder`.
+A folder for use holds the launcher, `dw2.exe`, the five `dw2-*.exe`, an empty `game files` and an empty
+`save folder`.
 
 ### Languages
 
@@ -140,10 +149,9 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 
 | Switch | What it does |
 |---|---|
-| `DW2_HOSTSTATUS=1` | a line every 5 s: game frames, heap top, vertical blanks, signal delivery, where the game thread is and the image functions on its stack |
-| `DW2_HOSTPROFILE=1` | samples every thread that runs image code 1000 times a second; every 10 s the busiest functions of each (time in the host or Windows under the image function that called) |
-| `DW2_HOSTTRACE=1` | lists the image's initialisers as they run |
-| `DW2_WATCHPAGE=hex` | reports the first write to that page and the image functions on the writer's stack |
+| `DW2_HOSTSTATUS=1` | a line every 5 s: game frames, heap top, vertical blanks, where the game thread is and the functions on its stack |
+| `DW2_HOSTPROFILE=1` | samples the game thread and the port's threads 1000 times a second; every 10 s the busiest functions of each (time in Windows or a driver under the program's function that called) |
+| `DW2_DIGESTMAP=file` | with `DW2_DIGEST`: the Linux program's symbols (`nm -p`), so the tick digest hashes the game's pointers as the Linux program has them and the two programs' digests compare tick for tick (`tools/pc_port/win_ab.sh`) |
 | `DW2_FIXED_SEED=1` | the PS2 timers the game seeds its chance from stay at 0: the same demo and the same battle behaviour every run (for runs that are to repeat exactly) |
 | `DW2_SHOTS=SEC,SEC:KEY,...` | screenshots at those seconds after the start; `SEC:KEY` sends a key instead (116-119 are F5-F8, 122 is F11) |
 | `DW2_SHOTBURST=N` | each screenshot is N pictures in a row |
@@ -159,7 +167,6 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 | `DW2_CRASHTEST=N` or `N,jump` | a fault in game code, or a jump to nowhere, at vertical blank N (to try the crash log) |
 | `DW2_HEAPCHECK=1` | every allocator call checks the whole heap; the first damage is reported with its owner (slow) |
 | `DW2_HEAPSPAN=1` | when the attract opening ends: what it left allocated, by who asked for it, or that it left nothing (a check only: nothing is freed for it; without the switch a line appears only if something is left) |
-| `DW2_HOSTSTATUS=1` | every five seconds: where the game thread is, the tick counters and the delivery state |
 | `DW2_KICKLOG=N`, `DW2_DIRECTLOG=N` | after vertical blank N: each kind of GS packet a VU1 program kicks, or the VIF sends directly, once |
 | `DW2_GSLOG_NOT=HEX` | with `DW2_GSLOG`: leave out primitives drawn to that FRAME value |
 | `DW2_CAMLOG=1` | a line a tick in `dw2.log` while a battle runs: the right stick, the camera's place from the player, its pitch and yaw |
@@ -169,53 +176,48 @@ The port's environment switches work here too (`DW2_PAD`, `DW2_FRAMES`, `DW2_TRA
 Without a debugger these find most problems: a hang shows in the status line's stack, a slow scene in the
 profile.
 
+
+`DW2_WATCHDOG`, `DW2_PROFILE` and the float survey `DW2_FPESITES` are signals of the Linux program and do nothing
+here (use `DW2_HOSTSTATUS` and `DW2_HOSTPROFILE`).
+
 ## How it works
 
-**Address space.** The image uses PS2 addresses as host addresses: main RAM at 0x00100000-0x02000000, its
-uncached mirrors at 0x20100000 and 0x30100000, the EE registers, VU memory, GS privileged registers and the
-scratchpad. In a 32-bit Windows process the kernel places the PEB, the TEBs, the first stacks, the process
-parameters and the first heaps at the lowest free addresses before any code runs, which is inside the RAM
-range. So `dw2.exe` is built at image base 0x00100000 with a 31 MB array that covers the range, and the kernel
-puts all of that above 0x02000000. `dw2host_run` then unmaps the launcher's image and maps one 32 MB
-page-file section at the window and both mirrors.
+**One program.** `host_main.c` has the first constructor (`host_first`, before the port's own, which read the disc):
+the folder, `dw2.log`, the crash filter, the game files and with them the release. A disc of another release starts
+that release's program in this one's place, with the same environment, and this one waits for it and ends with its
+exit code (`become`; the option screen's TEXT row does the same through `host_restart`). Then the port's and the
+game's constructors run, in the Linux program's order, and `main` opens the window, the Vulkan renderer, the pad and
+the sound, points `dw2_host` at them (`dw2_host.h`) and starts the game's `main` on a thread with a 16 MB stack and
+the floating-point modes the port's constructors set (the EE's rounding and flushing); the first thread runs the
+window. The image is relocatable and Windows puts it where it likes (`DYNAMIC_BASE`; its preferred base is high,
+0x60000000, where the game's numbers do not fall: the tick digest takes a word that points into the program for a pointer). No PS2 address is mapped and no address range is held.
 
-Two consequences:
+**The C library.** MinGW's directly: memory and string functions, the maths, MinGW's C99 formatted output (glibc's
+formatting), `atoi`. `posix.c` has the POSIX calls `port/src` makes with the Linux values it was written with:
+descriptors on Windows handles (`open`'s Linux flags, `pread` at an offset for the music stream's thread), anonymous
+memory, `clock_gettime` and `nanosleep` (a high-resolution waitable timer), a directory listing in the layout
+`memcard.c` reads, `getenv` from the environment Windows keeps (the host sets the disc's paths there), threads that
+start with their creator's floating-point modes (Windows starts a thread with 53-bit x87 precision and its own
+MXCSR), a stable `qsort` as glibc's (equal elements keep their order: the smoke's depth sort), `backtrace` by the
+frame pointers and `dlsym` from the program's symbol table. There are no signals: the vertical blank is the game's
+own waits (native plan 10.2) and nothing else needs one; `pthread_sigmask` has nothing to block.
 
-* Windows keeps reading the program's PE headers at 0x00100000. Thread creation takes its default stack sizes
-  from them, and fails with `ERROR_BAD_EXE_FORMAT` without them. Window creation reads them too. The first
-  page of PS2 RAM therefore starts with a copy of the launcher's headers, with every data directory cleared.
-  The game later writes over that page, so every thread is created at start-up. `pthread_create` hands out
-  threads from a pool of 32 parked ones (`linux_abi.c`), and a later `CreateThread` puts the headers back for
-  the call.
-* `launcher.c` is an ordinary Windows program with the C runtime, version information and a manifest.
-  `build.sh` removes the runtime's TLS directory, so no later thread start calls into the unmapped image. A
-  launcher without the C runtime, version information or manifest was quarantined by Microsoft Defender's
-  cloud heuristic as `Trojan:Win32/Prowloc.A!cl`. That was a false positive about its shape: a 6 KB program,
-  one import, a huge empty section.
+**Thread-local data.** `DW2_THREAD_BLOCK()` (`dw2_host.h`) is in the executable's static TLS (`.tls`), which Windows
+gives every thread: three loads, no call (MinGW's `__thread` is emulated, a call each use).
 
-**Imports.** The image imports about 65 names from glibc, libm and libstdc++. `linux_abi.c` binds each to a
-function with the Linux i386 behaviour: descriptors on Windows handles, `mmap`, `clock_gettime`, `nanosleep`,
-formatted output (MinGW's C99 printf), `backtrace` and `dlsym` from the ELF symbol table, threads with the
-creator's floating-point modes. Image code is always called on a 16-byte aligned stack (`call_image4`), as
-the i386 System V ABI requires.
+**Crashes.** The program's only handler is an unhandled-exception filter (`SetUnhandledExceptionFilter`): what and
+where, the registers, the calls that led there by the frame pointers and the code addresses on the stack, each named
+by the program's own symbol table (the executable keeps it), into `dw2.log`; then the crash log file beside the
+program and exit code 4. `DW2_CRASHTEST=N` tries it.
 
-**Signals** (`signals.c`). SIGALRM from `setitimer` is the PS2 vertical blank, and game code busy-waits for
-it, so it must arrive asynchronously. A high-resolution timer thread suspends the game thread. When the game
-thread is in the image's code, the timer thread pushes a frame on its stack and resumes it in
-`sig_trampoline`, which runs the handler and continues the interrupted context with `NtContinue`. While the
-game thread is in a host call that may lock or block, the tick waits and that call runs it on the way out.
-`pause` and the sleeps wake for it. CPU exceptions go through a vectored handler: access violations, the SSE
-float exceptions and single steps of the float survey (`DW2_FPESITES`, `port/src/runtime.c`). Each becomes the Linux
-handler call with a Linux i386 `siginfo` and `ucontext` (general registers, x87 and FXSAVE state), and what
-the handler changes is copied back.
-
-**Thread-local data.** The host gives every thread that runs image code a zeroed 4 KB block at `%fs:0x14`
-(`dw2_host.h`). Port code compiled with `DW2_HOST_WINDOWS` keeps its per-thread state there instead of in ELF
-TLS.
+**Tests.** The program runs headless under Wine on the build guest in lockstep with the same environment as the
+Linux program (`tools/pc_port/win_ab.sh`): its tick digest and its frames compare with the Linux program's baselines.
+`DW2_DIGESTMAP` (the Linux program's symbols) makes its canonical words the Linux program's: this program lays out
+its data and code otherwise, so a pointer into them is hashed as the address of the same object in the Linux
+program (`dw2_win_canon`, `port/src/heap.c`).
 
 **Window, pad and sound.** `video.c` owns the window and the picture settings. `vk.c` is the Vulkan side: the
-swapchain, the pictures the software GS and the movie player hand to `dw2_host->present`, and the GPU renderer the
-port's GS draws through (`dw2_host->gpu`, see `port/src/gs_gpu.h`). The driver's calls run with the default
-floating-point modes, not the EE's. Without Vulkan `video.c` paints each frame with GDI. `input.c` reads XInput and the keyboard for `dw2_host->pad`. `audio.c` plays what the port renders
-(`dw2_host->audio_start`) with waveOut. The device is opened at start-up, because Windows creates threads for
-it.
+swapchain, the movie player's pictures handed to `dw2_host->present`, and the GPU renderer the port draws through
+(`dw2_host->gpu`). `input.c` reads XInput, PlayStation controllers and the keyboard for `dw2_host->pad`. `audio.c`
+plays what the port renders (`dw2_host->audio_start`) with waveOut; without an output device the mixer still runs
+at its pace, as in the Linux program.

@@ -1,11 +1,9 @@
-/* port/host_windows/audio.c: the sound output (dw2host.dll).
+/* port/host_windows/audio.c: the sound output (Windows program).
 
    The port renders 48 kHz stereo 16-bit sound (port/src/audio.c) and asks for it to be played with
    dw2_host->audio_start. This host plays it with waveOut: four buffers of 1024 frames (about 85 ms queued), each
    refilled by calling the port's render function from this file's thread as soon as the device hands it back.
-
-   The device and the thread are opened at start-up, before the game runs: Windows creates threads for the audio
-   device, and once the game runs no thread can be created (host_main.c map_ps2_space). */
+   The device and the thread are opened at start-up, before the game runs. */
 #include "host.h"
 #include <mmsystem.h>
 
@@ -25,11 +23,10 @@ static DWORD WINAPI audio_thread(void *arg)
 {
     int i;
     (void)arg;
-    lx_thread_setup();
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
     WaitForSingleObject(start_event, INFINITE);
     for (i = 0; i < NBUF; i++) {
-        CALL_IMAGE2(render_fn, bufs[i], FRAMES);
+        render_fn(bufs[i], FRAMES);
         scale((short *)bufs[i], (int)(sizeof bufs[i] / 2));
         hdr[i].lpData = (LPSTR)bufs[i];
         hdr[i].dwBufferLength = sizeof bufs[i];
@@ -41,7 +38,7 @@ static DWORD WINAPI audio_thread(void *arg)
         for (i = 0; i < NBUF; i++)
             if (hdr[i].dwFlags & WHDR_DONE) {
                 hdr[i].dwFlags &= ~WHDR_DONE;
-                CALL_IMAGE2(render_fn, bufs[i], FRAMES);
+                render_fn(bufs[i], FRAMES);
                 scale((short *)bufs[i], (int)(sizeof bufs[i] / 2));
                 waveOutWrite(dev, &hdr[i], sizeof hdr[i]);
             }
@@ -97,10 +94,43 @@ void audio_init(void)
     host_log("sound: waveOut, %d Hz stereo", RATE);
 }
 
+/* no sound device: the mixer is still run at its pace, so the game's sound commands are taken up (as the Linux
+   program does, port/host_linux/host_linux.c audio_silent), with the floating-point modes of the thread that
+   started the sound, as a Linux thread has its creator's */
+static u32 silent_mxcsr;
+static u16 silent_fcw;
+
+static DWORD WINAPI audio_silent(void *arg)
+{
+    static short buf[2 * 800];
+    HANDLE timer = CreateWaitableTimerExW(0, 0, 0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
+    (void)arg;
+    __asm__ volatile("ldmxcsr %0" : : "m"(silent_mxcsr));
+    __asm__ volatile("fldcw %0" : : "m"(silent_fcw));
+    for (;;) {
+        LARGE_INTEGER due;
+        render_fn(buf, 800);
+        due.QuadPart = -166670;                 /* 16.667 ms */
+        if (timer && SetWaitableTimer(timer, &due, 0, 0, 0, FALSE))
+            WaitForSingleObject(timer, INFINITE);
+        else
+            Sleep(17);
+    }
+    return 0;
+}
+
 void audio_start(int rate, void (*render)(short *out, int frames))
 {
-    if (!dev || render_fn)
+    if (render_fn)
         return;
+    if (!dev) {
+        render_fn = render;
+        __asm__ volatile("stmxcsr %0" : "=m"(silent_mxcsr));
+        __asm__ volatile("fnstcw %0" : "=m"(silent_fcw));
+        if (!CreateThread(0, 256 << 10, audio_silent, 0, 0, 0))
+            host_log("sound: cannot start the silent mixer's thread");
+        return;
+    }
     if (rate != RATE)
         host_log("sound: the port renders at %d Hz, the device plays %d Hz", rate, RATE);
     render_fn = render;

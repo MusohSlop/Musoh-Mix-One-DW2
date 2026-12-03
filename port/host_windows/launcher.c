@@ -1,26 +1,42 @@
-/* port/host_windows/launcher.c: dw2.exe, the program the user starts (Windows host).
+/* port/host_windows/launcher.c: dw2.exe, the program the user starts (and the settings launcher's Play).
 
-   The game image uses PS2 addresses as host addresses: main RAM at 0x00100000..0x02000000 and its mirrors
-   (port/src/ps2mem.c). In a 32-bit Windows process the kernel puts the PEB, the TEBs, the first stacks, the
-   process parameters and the first heaps at the lowest free addresses before any of the program's code runs,
-   which is inside that range. This executable's own image covers the range (a 31 MB uninitialised array), so
-   all of that lands above 0x02000000 instead. WinMain hands over to the host DLL, which unmaps this image and
-   maps the PS2 address space in its place (host_main.c). Control never comes back here, and build.sh removes
-   the C runtime's thread-local-storage callback from the image so that no later thread start calls into it. */
+   Each release of the game is its own program beside this one, dw2-us.exe, dw2-eu.exe, dw2-jp.exe, dw2-fr.exe,
+   dw2-de.exe (native plan Step 14.4). Each looks at the game files itself, and when the disc found is another
+   release's it starts that release's program in its place (host_main.c become). So this one only starts the first
+   of them that is here, with the same command line, waits for the game to end and ends with its exit code. */
 #include <windows.h>
-
-__declspec(dllimport) void __stdcall dw2host_run(void *launcher_base);
-
-/* with the image base 0x00100000 (build.sh) this array spans the rest of the PS2 RAM range */
-__attribute__((used)) char dw2_window_reserve[0x01f00000];
+#include <stdio.h>
 
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, int show)
 {
-    (void)previous; (void)command_line; (void)show;
-    if ((unsigned int)instance != 0x00100000u) {
-        MessageBoxA(0, "dw2.exe was not loaded at its fixed address.", "Dynasty Warriors 2", MB_OK | MB_ICONERROR);
+    static const char *const keys[5] = { "us", "eu", "jp", "fr", "de" };
+    char dir[MAX_PATH], exe[MAX_PATH + 16], *slash;
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    DWORD code = 1;
+    int k;
+    (void)instance; (void)previous; (void)command_line; (void)show;
+    GetModuleFileNameA(0, dir, sizeof dir);
+    slash = strrchr(dir, '\\');
+    if (slash) slash[1] = 0; else dir[0] = 0;
+    for (k = 0; k < 5; k++) {
+        snprintf(exe, sizeof exe, "%sdw2-%s.exe", dir, keys[k]);
+        if (GetFileAttributesA(exe) != INVALID_FILE_ATTRIBUTES)
+            break;
+    }
+    if (k == 5) {
+        MessageBoxA(0, "No game program (dw2-us.exe, dw2-eu.exe, dw2-jp.exe, dw2-fr.exe or dw2-de.exe) is beside dw2.exe.",
+                    "Dynasty Warriors 2", MB_OK | MB_ICONERROR);
         return 1;
     }
-    dw2host_run(instance);
-    return 0;
+    memset(&si, 0, sizeof si);
+    si.cb = sizeof si;
+    if (!CreateProcessA(exe, GetCommandLineA(), 0, 0, TRUE, 0, 0, dir, &si, &pi)) {
+        MessageBoxA(0, "The game program could not be started.", "Dynasty Warriors 2", MB_OK | MB_ICONERROR);
+        return 1;
+    }
+    AllowSetForegroundWindow(pi.dwProcessId);
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    GetExitCodeProcess(pi.hProcess, &code);
+    return (int)code;
 }

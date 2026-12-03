@@ -686,6 +686,13 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
 {
     struct dw2_itimerval t;
     const char *w = getenv("DW2_WATCHDOG");
+#ifdef DW2_HOST_WINDOWS
+    /* (both are signals of the Linux program; the Windows host has its own profiler, DW2_HOSTPROFILE, and its
+       status line, DW2_HOSTSTATUS, says where a stuck game thread is) */
+    if (w || getenv("DW2_PROFILE"))
+        dw2_log("DW2_WATCHDOG and DW2_PROFILE: the Linux program's (on Windows: DW2_HOSTPROFILE, DW2_HOSTSTATUS)", 0);
+    (void)watchdog; (void)prof_sample; (void)prof_report;
+#else
     if (getenv("DW2_PROFILE")) {
         struct dw2_sigaction_p sa;
         prof_addr = dw2_big_alloc(PROF_BINS * 4);
@@ -712,6 +719,7 @@ __attribute__((constructor(102))) static void dw2_platform_init(void)
         signal(27, watchdog);                 /* SIGPROF */
         setitimer(2, &d, 0);                  /* ITIMER_PROF */
     }
+#endif
     (void)t;                                  /* (no timer signal: the game's waits run the blanks, dw2_vblank_poll) */
     if (getenv("DW2_LOCKSTEP")) {
         /* The signal model's first tick came 16 ms after the start, before the game waited for anything or added

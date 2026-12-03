@@ -290,6 +290,14 @@ __attribute__((constructor)) static void dw2_runtime_init(void)
     const char *e = getenv("DW2_FPESITES");
     int i;
     dw2_fpu_mode();
+#ifdef DW2_HOST_WINDOWS
+    /* The Windows program installs no handler of its own: a fault goes to the host's exception filter, which writes
+       the crash log (port/host_windows/host_main.c), and the float survey is the Linux program's. */
+    (void)sigs; (void)sa; (void)i;
+    if (e)
+        dw2_log("DW2_FPESITES: the float survey runs in the Linux program only", 0);
+    return;
+#endif
     for (i = 0; e && e[i] && i < (int)sizeof fpe_path - 1; i++)
         fpe_path[i] = e[i];
     for (i = 0; i < 32; i++)

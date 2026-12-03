@@ -99,7 +99,7 @@ static int ini_save(void)
 static char files_pref[MAX_PATH];        /* gamefiles= ("" for the folder beside the program) */
 static char files_dir[MAX_PATH + 8];     /* where that is, with its backslash */
 static char disc[DW2_REGIONS][MAX_PATH + 64], undub[MAX_PATH + 64];
-static int image_there[DW2_REGIONS];     /* dw2-<key>.elf is beside the program */
+static int image_there[DW2_REGIONS];     /* dw2-<key>.exe is beside the program */
 
 static int is_dir(const char *p)
 {
@@ -180,7 +180,7 @@ static int files_scan(void)
         FindClose(h);
     }
     for (r = 0; r < DW2_REGIONS; r++) {
-        snprintf(path, sizeof path, "%sdw2-%s.elf", dir, dw2_regions[r].key);
+        snprintf(path, sizeof path, "%sdw2-%s.exe", dir, dw2_regions[r].key);
         image_there[r] = GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
         n += disc[r][0] && image_there[r];
     }
@@ -454,7 +454,7 @@ static void play(void)
     memset(&si, 0, sizeof si);
     si.cb = sizeof si;
     if (!CreateProcessA(exe, 0, 0, 0, FALSE, 0, 0, dir, &si, &pi)) {
-        MessageBoxA(win, "dw2.exe could not be started.\n\nIt belongs beside this launcher, with dw2host.dll and the dw2-*.elf files.",
+        MessageBoxA(win, "dw2.exe could not be started.\n\nIt belongs beside this launcher, with the dw2-*.exe programs.",
                     "Dynasty Warriors 2", MB_ICONWARNING);
         return;
     }

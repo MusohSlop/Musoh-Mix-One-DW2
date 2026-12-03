@@ -1,14 +1,12 @@
 /* dw2_host.h: what a host program offers the game image (PC build only).
 
-   The Linux build is a complete program: it has no window and reads its pad from a script (DW2_PAD). On
-   Windows the same image is loaded by a host program (port/host_windows) that owns the window, the
-   controller and the sound device. The host fills this table and stores its address in dw2_host before the
-   image's initialisers run; the port calls through it when it is set. A null entry means "not offered".
+   The game and the port are linked with a host (port/host_linux, port/host_windows) into one program that owns
+   the window, the controller and the sound device. The host fills this table and stores its address in dw2_host
+   once its window is up; the port calls through it when it is set. A null entry means "not offered".
 
-   Thread-local data: an image built for the Windows host (-DDW2_HOST_WINDOWS) cannot use ELF thread-local
-   storage (the %gs segment belongs to Windows there). The host gives every thread it creates for the image a
-   zeroed block of DW2_HOST_TLS_BYTES at %fs:0x14 (the TEB's ArbitraryUserPointer); DW2_THREAD_BLOCK() is that
-   block. On Linux it is an ordinary __thread object. */
+   Thread-local data: DW2_THREAD_BLOCK() is a zeroed block of DW2_HOST_TLS_BYTES of the calling thread's own. On
+   Linux it is an ordinary __thread object; in the Windows program (-DDW2_HOST_WINDOWS) the executable's static
+   thread-local data (below). */
 #ifndef DW2_HOST_H
 #define DW2_HOST_H
 
@@ -163,12 +161,20 @@ typedef struct dw2_host_api {
 extern dw2_host_api *dw2_host;
 
 #ifdef DW2_HOST_WINDOWS
-static __inline__ void *dw2_thread_block(void) __attribute__((const, always_inline));
+/* The Windows program (native plan Step 14.4): the block is part of the executable's static thread-local data (its
+   .tls section, port/src/services.c), which Windows gives every thread of the process: the thread's slot array at
+   %fs:0x2c, the executable's slot _tls_index, and the block's place from _tls_start. (MinGW's own __thread is
+   emulated: a call to __emutls_get_address for each use.) The names are assembler names, the same for the port
+   (compiled without MinGW's leading underscore) and the host. */
+extern unsigned char dw2_thread_block_storage[DW2_HOST_TLS_BYTES] __asm__("dw2_thread_block_storage");
+extern char dw2_tls_start[] __asm__("__tls_start");
+extern unsigned int dw2_tls_index __asm__("__tls_index");
+static __inline__ void *dw2_thread_block(void) __attribute__((always_inline));
 static __inline__ void *dw2_thread_block(void)
 {
-    void *p;
-    __asm__("movl %%fs:0x14, %0" : "=r"(p));
-    return p;
+    char **slots;
+    __asm__("movl %%fs:0x2c, %0" : "=r"(slots));
+    return slots[dw2_tls_index] + (dw2_thread_block_storage - (unsigned char *)dw2_tls_start);
 }
 #define DW2_THREAD_BLOCK() dw2_thread_block()
 #else

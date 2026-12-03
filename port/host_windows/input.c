@@ -1,4 +1,4 @@
-/* port/host_windows/input.c: the pad (dw2host.dll).
+/* port/host_windows/input.c: the pad (Windows program).
 
    dw2_host->pad reports a DualShock 2 to the port's scePadRead (port/src/services.c): button bits (bit set =
    pressed; select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square from bit 0) and the
@@ -342,7 +342,6 @@ void input_rumble(int port, int small, int large)
         return;
     rumble_now[port][0] = small; rumble_now[port][1] = large;
     who = pad_who[port];
-    sig_host_enter();                       /* (the game thread takes no signal inside the driver) */
     if (who >= 0 && who < 4 && xi_set_state) {
         xi_vibration v;
         v.left = (WORD)(large * 257);
@@ -351,7 +350,6 @@ void input_rumble(int port, int small, int large)
     } else if (who >= 4 && who < 4 + PS_MAX) {
         ps_rumble(&ps[who - 4], small, large);
     }
-    sig_host_leave();
 }
 
 /* the program ends, or its window is left: nothing goes on shaking */
