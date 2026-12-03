@@ -1068,8 +1068,8 @@ fail:
 
 /* ---------------------------------------------------------------- the start, before the game's main */
 
-/* The game's C++ code frees with operator delete what it allocated with its own allocator (port/src/ps2mem.c, the
-   PS2's heap). The C++ library's operator delete would hand that to the C library's free, which this program keeps
+/* The game's C++ code frees with operator delete what it allocated with its own allocator (port/src/heap.c, an arena
+   of the PS2's heap size). The C++ library's operator delete would hand that to the C library's free, which this program keeps
    apart from the game's (build.sh): so the two are the game's here. */
 extern void dw2_game_free(void *p) __asm__("free");
 void dw2_operator_delete(void *p) __asm__("_ZdlPv");

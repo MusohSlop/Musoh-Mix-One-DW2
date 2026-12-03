@@ -34,13 +34,39 @@ The test for any leftover is simple: if the code describes how a PS2 chip behave
 
 ## Progress (kept up to date)
 
+**Decided by Daniel (2026-12-03): the build guest gets Wine and the 64-bit MinGW compiler** (Debian's `wine`,
+`wine32:i386`, `gcc-mingw-w64-x86-64-posix`, `g++-mingw-w64-x86-64-posix`). Step 14.4's native Windows executables
+run headless under Wine on the guest in lockstep and are compared tick for tick with the Linux build (this PC's
+Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Windows executables.
+
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**2026-12-03: native-map merged (e300363f); lanes native-m64-data and native-m64-types run** (briefs in
-docs/pc_port/native/lanes/: the data units' pointer words and the file-backed structures; one definition per object
-and the game code's pointer casts). Main: Step 9 items 6-7 (the renderer names by whole addresses, the game thread
-on the host's stack, the data, packet buffers and heap at any address, ASLR, ps2mem.c deleted), then the `-m64`
-switch, then Step 14.4.
+**2026-12-03: native-map merged (e300363f); Step 9 done for Linux (adec08c9, 620c0659); lanes native-m64-data,
+native-m64-types and native-win run** (briefs in docs/pc_port/native/lanes/). Main next: the -m64 switch when the
+64-bit lanes have the sources ready, Step 9's exit test on five releases and the attract loop, the measurement
+after Step 9, the docs and settings items, the feedback blur. Main's baselines: `~/dw2-baselines/main/620c06595/`.
+
+**Step 9, main (2026-12-03): the PS2 address map is gone on Linux.** After native-map's 9.1-9.5:
+- adec08c9: the renderer names what it draws by its whole address (draw2d.c d2_name, render.c's list lookups had
+  masked to the window and read bit 31 as the scratchpad); the game thread runs on the host's stack (`__wrap_main`
+  and `--wrap=main` gone). US lockstep against e33f1882: Free Mode and the opening every tick equal, 30/30 and 55/55
+  frames (the opening was 25/55 with the host stack and the old masks).
+- 620c0659: the frame's packet buffers in port memory at their PS2 offsets (named_memory.c, set_main_callback's PC
+  branch), the heap an arena anywhere, no VU section loaded (their five references are plain numbers), PIE by
+  default with address randomisation, `ps2mem.c` (now `heap.c`: the arena, the digest's canonical words,
+  dw2_big_alloc), `ps2mem.h` and `host_linux/host.ld` deleted. Found by bisecting a Free Mode divergence at tick
+  5421 (PIE, not the packet buffers) and a page-protection watch: an alias for an address inside an object
+  (`pad_bit_mapping` = `gstatus + 256`) assigned at a linker script's top level is absolute, so a relocatable image
+  never relocated it and START read zeros; such aliases are now assigned inside `.data` (pc.ld). **Decided
+  (agent):** host.ld goes (the plan's item 7) although the host's data then moves the game's `.data`/`.bss`
+  pointers once; proved by dumps. Tests (US, lockstep, against e300363f): Free Mode 30/30, the opening 55/55, the
+  soak 30/30 frames identical; digest differences from ticks 2555/5573 proved pointer moves (dumps of Free Mode tick
+  3000 and opening tick 6000: 510 `.bss` and 423 heap words, each at the same offset); two runs' process maps: no
+  mapping at any PS2 range, the image at a different address each time; `nm`: the only absolute symbols are the five
+  VU addresses; verify5: set_main_callback matches in five releases; the Windows host builds.
+- **Decided (agent):** the Windows side of Step 9.7 (the launcher's reservation, the RAM section and mirrors in
+  host_main.c, `DW2_WATCHPAGE`) goes with lane native-win's rewrite (Step 14.4 deletes the ELF loader that holds it)
+  rather than being patched in code about to be deleted.
 
 **Decided by Daniel (2026-12-02): the feedback blur is added after Step 5.** The PS2 blends the previous picture into the new one with
 the display circuits in two places: the stage intro (the "stage intro blur" of Step 5's exit test) and opening scene

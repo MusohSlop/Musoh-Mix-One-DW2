@@ -23,6 +23,8 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-map | `native-map`, `..\worktrees\native-map` | [native-map.md](native-map.md): Step 9 items 1-5 (32-bit): the PS2 address map taken apart; done, merged (items 6-7 are main's) |
 | native-m64-data | `native-m64-data`, `..\worktrees\native-m64-data` | [native-m64-data.md](native-m64-data.md): 64-bit: the data units' pointer words typed, the file-backed structures behind offsets |
 | native-m64-types | `native-m64-types`, `..\worktrees\native-m64-types` | [native-m64-types.md](native-m64-types.md): 64-bit: one definition per object, the pointer casts in game code |
+| native-win | `native-win`, `..\worktrees\native-win` | [native-win.md](native-win.md): Step 14.4: the game as a native Windows executable per release; no ELF loader, linux_abi.c or signals.c |
+| native-blur | `native-blur`, `..\worktrees\native-blur` | [native-blur.md](native-blur.md): the feedback blur (stage intro, opening scene 06) as the PS2 shows it; owns the renderer files for its run |
 
 ## Rules every lane keeps
 

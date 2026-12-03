@@ -31,10 +31,13 @@ void set_main_callback(void)
 #endif
     DisableIntc(2);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    d2_packet_init(&gPacket[0], (void *)0x100000, 1);    /* (the frame's packets: port/src/draw2d.c) */
-    d2_packet_init(&gPacket[1], (void *)0x110000, 1);
-    d2_packet_init(&gVif1Packet[0], (void *)0x120000, 0);
-    d2_packet_init(&gVif1Packet[1], (void *)0x190000, 0);
+    {   /* the frame's packets (port/src/draw2d.c), in port memory at their PS2 offsets (named_memory.c) */
+        extern void *dw2_packet_buffer(unsigned int ps2);
+        d2_packet_init(&gPacket[0], dw2_packet_buffer(0x100000), 1);
+        d2_packet_init(&gPacket[1], dw2_packet_buffer(0x110000), 1);
+        d2_packet_init(&gVif1Packet[0], dw2_packet_buffer(0x120000), 0);
+        d2_packet_init(&gVif1Packet[1], dw2_packet_buffer(0x190000), 0);
+    }
 #else
     sceGifPkInit(&gPacket[0], (void *)0x100000);
     sceGifPkInit(&gPacket[1], (void *)0x110000);

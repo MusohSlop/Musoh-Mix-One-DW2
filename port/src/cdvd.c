@@ -360,15 +360,11 @@ int sceWrite(int fd, const void *buf, int n)
 
 int sceFsReset(void) { return 0; }
 
-/* ---------------------------------------------------------------- VU code from the user's executable
+/* ---------------------------------------------------------------- reading the disc image at a byte offset
 
-   The VU microprograms are DMA chains in the executable's .vutext and .vudata sections (docs/pc_port/
-   vu1_programs.md); they are game code with no source in the tree. The PC link resolves references to them to
-   their original EE addresses (aliases.ld, dw2_abs_*), which lie in the emulated RAM below the PC image. At
-   start-up those two sections are copied there from the boot executable on the user's disc (BOOT2 in
-   SYSTEM.CNF). The chains hold no absolute addresses; the PC image occupies their EE addresses, so they go to the
-   top of the emulated RAM instead (EE 0x320000 + k at 0x1f50000 + k, so 0x1f594f0..0x1fff600 for the five
-   regions), where pc_link points the references. */
+   (The VU microprograms in the boot executable's .vutext and .vudata sections were copied into the emulated RAM
+   here until native plan Step 9.6. Nothing reads VU microcode since Step 6: the natives draw what the programs
+   drew, and the few references the old packet path still makes are plain numbers, the programs' EE addresses.) */
 
 static unsigned int rd32(const unsigned char *p) { return le32(p); }
 
@@ -387,52 +383,6 @@ static int iso_read(unsigned int lsn, unsigned int off, unsigned int n, unsigned
         n -= k;
     }
     return 0;
-}
-
-__attribute__((constructor(110))) static void dw2_load_vu_sections(void)
-{
-    unsigned char buf[2048], sh[40 * 64], names[1024];
-    unsigned int lsn, size, shoff, shnum, shstr, i;
-    char path[64];
-    const char *p;
-    int k = 0;
-    if (!getenv("DW2_GAMEFILES") && open(default_disc(), 0) < 0)
-        return;                                    /* no disc: the game reports it when it starts */
-    if (iso_find("SYSTEM.CNF", &lsn, &size) || iso_read(lsn, 0, size < 2047 ? size : 2047, buf))
-        return;
-    buf[size < 2047 ? size : 2047] = 0;
-    for (p = (const char *)buf; *p && !(p[0] == 'B' && p[1] == 'O' && p[2] == 'O' && p[3] == 'T' && p[4] == '2'); p++)
-        ;
-    while (*p && *p != ':')
-        p++;
-    if (*p == ':')
-        p++;
-    while (*p == '\\' || *p == '/')
-        p++;
-    while (*p && *p != '\r' && *p != '\n' && *p != ';' && k < 60)
-        path[k++] = *p++;
-    path[k] = 0;
-    if (!k || iso_find(path, &lsn, &size) || iso_read(lsn, 0, 52, buf) || rd32(buf) != 0x464c457fu)
-        return;
-    shoff = rd32(buf + 32);
-    shnum = buf[48] | buf[49] << 8;
-    shstr = buf[50] | buf[51] << 8;
-    if (shnum > 64 || iso_read(lsn, shoff, shnum * 40, sh))
-        return;
-    if (iso_read(lsn, rd32(sh + shstr * 40 + 16), 1023, names))
-        return;
-    names[1023] = 0;
-    for (i = 0; i < shnum; i++) {
-        const unsigned char *s = sh + i * 40;
-        const char *nm = (const char *)names + rd32(s);
-        unsigned int addr = rd32(s + 12), off = rd32(s + 16), n = rd32(s + 20);
-        if ((unsigned int)((const unsigned char *)nm - names) >= 1000)
-            continue;
-        /* EE addresses 0x320000..0x3d0000 are placed at 0x1f50000 + offset (pc_link.py VU_SECTIONS/VU_RELOCATE) */
-        if ((nm[0] == '.' && nm[1] == 'v' && nm[2] == 'u' && (nm[3] == 't' || nm[3] == 'd')) &&
-            addr >= 0x00320000u && addr + n <= 0x003d0000u)
-            iso_read(lsn, off, n, (unsigned char *)(0x01f50000u + addr - 0x00320000u));
-    }
 }
 
 /* ---------------------------------------------------------------- a mod disc: other voices, other movies

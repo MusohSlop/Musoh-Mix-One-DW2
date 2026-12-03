@@ -870,7 +870,7 @@ int r_list_entries(const void *base)
 {
     int i;
     for (i = 0; i < nlists; i++)
-        if (lists[i].base == ((u32)base & 0x0fffffffu))
+        if (lists[i].base == (u32)base)              /* (a packet is named by its whole address: no mirror bits) */
             return (int)lists[i].n;
     return 0;
 }
@@ -878,7 +878,6 @@ int r_list_entries(const void *base)
 static rlist *list_sent(u32 tag)
 {
     int i;
-    tag &= 0x0fffffffu;
     for (i = 0; i < nlists; i++)
         if (lists[i].base == tag)
             break;

@@ -6,9 +6,7 @@
    game's sceGsSyncV on the PS2) waits for the next tick. With DW2_WATCHDOG=N in the environment, a CPU-time signal prints a backtrace after N
    seconds and exits (the build guest has no debugger).
    SIF/IOP: the IOP is not emulated; module loads, reboots and syncs succeed at once.
-   GS / DMA / VIF / VU: headless for now. DMA channel pointers are the PS2 register addresses (mapped by
-   ps2mem.c); sceDmaSend accepts a packet and does nothing with it yet (the renderer is phase 5). */
-#include "ps2mem.h"
+   (No GS, DMA, VIF or VU: the game's frames are the renderer's command lists, port/src/render.c.) */
 
 typedef unsigned int dw2_size_t;
 typedef void (*dw2_sighandler)(int);
@@ -377,7 +375,7 @@ static unsigned int fnv(unsigned int h, const void *p, unsigned int n)
     return h;
 }
 
-/* the game's state word by word, each as dw2_canon_word gives it (ps2mem.c: a pointer into the heap's arena as the
+/* the game's state word by word, each as dw2_canon_word gives it (heap.c: a pointer into the heap's arena as the
    address it had when the heap lay in the PS2 RAM window, Step 9.5), so builds whose memory lies elsewhere hash
    the same; everything else as it is */
 unsigned int dw2_canon_word(unsigned int w);

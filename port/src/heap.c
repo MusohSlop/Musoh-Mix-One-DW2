@@ -1,102 +1,28 @@
-/* port/src/ps2mem.c: the PS2 address space inside the 32-bit PC process (PC build only).
+/* port/src/heap.c: the game's heap, an arena from the host at any address (native plan Step 9.5), and the port's
+   own large buffers (PC build only).
 
-   Game code uses fixed PS2 addresses directly: packet buffers in main RAM (0x100000 ...). Nothing else of the
-   PS2 map is: no uncached mirror of RAM (Step 9.3: no unit of the PC build forms one), no hardware register page
-   (Step 9.1: the timers are dw2_timer_count, platform.c; the display is named state, display.c; nothing reads
-   the DMA, INTC or VU pages) and no scratchpad (Step 9.2). An access to any of them faults with its address in
-   the crash log.
-
-   * Main RAM is one memory object of 32 MB, mapped at 0x00100000..0x02000000.
-   * The program's data is linked at 0x00200000 (tools/pc_port/pc_link.py), inside that window, as the PS2 program
-     is; its code is outside it (0x13000000), so that the heap is as large as on the PS2. Before anything else
-     runs, the loaded image is copied into the RAM object and every writable page of it is remapped in place from
-     the object.
-   * The heap (malloc, memalign, free, ...) is an arena (heap_arena, Step 9.5), for now still in the window.
-   (What the PS2 keeps in the scratchpad has names: port/src/scratchpad.c.)
-   A 32-bit process on a 64-bit Linux kernel can map the whole 4 GB range except the lowest 64 KB. */
-#include "ps2mem.h"
+   Until Step 9.7 this file was ps2mem.c and mapped the PS2's 32 MB of main RAM at 0x00100000 with the program's
+   data linked into it, the uncached mirrors, the hardware register pages and the scratchpad. None of that is left:
+   the image is an ordinary relocatable program (address randomisation on), the frame's packet buffers and what
+   the PS2 kept in the scratchpad are named port memory (named_memory.c, frame_parity.c), no unit forms a mirror
+   address and nothing reads a hardware register. */
 
 typedef unsigned int dw2_size_t;
 void *mmap(void *addr, dw2_size_t len, int prot, int flags, int fd, long off);
-int memfd_create(const char *name, unsigned int flags);
-int ftruncate(int fd, long len);
-long pwrite(int fd, const void *buf, dw2_size_t n, long off);
-int open(const char *path, int flags, ...);
-long read(int fd, void *buf, dw2_size_t n);
-int close(int fd);
 void dw2_log(const char *a, const char *b);
 void _exit(int);
 char *getenv(const char *name);
 
 #define PROT_RW 3              /* PROT_READ | PROT_WRITE */
-#define PROT_RWX 7
-#define MAP_SHARED 0x01
 #define MAP_PRIVATE 0x02
-#define MAP_FIXED 0x10
 #define MAP_ANONYMOUS 0x20
 
-static int ram_fd = -1;
 static unsigned int heap_lo, heap_hi;   /* the allocator's arena (heap_arena) */
 
-static void map_fixed(unsigned int address, unsigned int size, int prot, int fd, long offset, const char *what)
-{
-    void *p = mmap((void *)address, size, prot, MAP_FIXED | (fd >= 0 ? MAP_SHARED : (MAP_PRIVATE | MAP_ANONYMOUS)), fd, offset);
-    if (p != (void *)address) {
-        dw2_log("cannot map the PS2 address range for ", what);
-        _exit(5);
-    }
-}
-
-static unsigned int hex(const char **s)
-{
-    unsigned int v = 0;
-    for (;;) {
-        char c = **s;
-        if (c >= '0' && c <= '9') v = v * 16 + (unsigned int)(c - '0');
-        else if (c >= 'a' && c <= 'f') v = v * 16 + (unsigned int)(c - 'a' + 10);
-        else break;
-        (*s)++;
-    }
-    return v;
-}
-
-/* The program's own mappings inside the RAM window, from /proc/self/maps. */
-static int image_maps(unsigned int (*ranges)[3], int max)
-{
-    static char buf[16384];
-    long n;
-    int fd = open("/proc/self/maps", 0), count = 0;
-    const char *p;
-    if (fd < 0)
-        return 0;
-    n = read(fd, buf, sizeof buf - 1);
-    close(fd);
-    if (n <= 0)
-        return 0;
-    buf[n] = 0;
-    for (p = buf; *p && count < max;) {
-        unsigned int lo = hex(&p), hi;
-        p++;
-        hi = hex(&p);
-        p++;
-        if (lo >= DW2_RAM_BASE && hi <= DW2_RAM_SIZE) {
-            ranges[count][0] = lo;
-            ranges[count][1] = hi;
-            ranges[count][2] = p[1] == 'w';
-            count++;
-        }
-        while (*p && *p != '\n')
-            p++;
-        if (*p)
-            p++;
-    }
-    return count;
-}
 
 /* The PS2 heap runs from the program's _end to the 64 KB stack under 0x1ff0000: 27.07 MB on the US disc, less on
    the European ones, whose programs are larger. A PC heap smaller than the release's own runs out where the PS2
-   does not (large static buffers in port/ belong in dw2_big_alloc; the Linux host's data lies outside the
-   window, port/host_linux/host.ld). */
+   does not, so the arena has the release's PS2 heap size. */
 #ifndef DW2_REGION
 #define DW2_REGION 1
 #endif
@@ -117,19 +43,13 @@ static void heap_check(void)
    offset from the start (memalign's padding depends on the address modulo the alignment). dw2_heap_canon is where
    the window's heap started (_end of the image linked at 0x00200000, rounded to 64 KB).
 
-   Where it lies:
-   * by default, still there, in the PS2 RAM window: from dw2_heap_canon to DW2_HEAP_TOP, the window build's own
-     heap. The renderer names what it draws by address with the PS2's masks (port/src/render.c, draw2d.c:
-     & 0x0fffffff, & 0x01ffffff, bit 31 read as the scratchpad), so a heap elsewhere would give many objects one
-     name; lane native-lists owns those files. HEAP_ANYWHERE 1 once they use whole addresses.
-   * with DW2_HEAPAT=hex (tests), or HEAP_ANYWHERE: an arena of this release's PS2 heap size (out-of-memory
-     behaviour and heap_check as on the PS2; the window's heap is 0.5 MB smaller), where the host maps it (DW2_HEAPAT
-     the address asked for, 0 anywhere). A 32-bit process's own mappings lie around 0xc0000000 to 0xf7ffffff,
-     where many of the game's negative floats fall (-113.5 is 0xc2e30000): the tick digest's canonical words
-     (dw2_canon_word) take a number in the arena's range for a pointer, so a run that compares digests puts the
-     arena where few game numbers lie (the lane used 0xa4000000; at a tick where the digest still differs, a dump
-     of the tick decides: tools/pc_port/dump_compare.py). */
-#define HEAP_ANYWHERE 0
+   Where it lies: an arena of this release's PS2 heap size (out-of-memory behaviour and heap_check as on the PS2),
+   where the host maps it. The renderer names what it draws by whole addresses, so the heap need not be in the PS2
+   window. DW2_HEAPAT=hex asks for an address (tests). A 32-bit process's own mappings lie around 0xc0000000 to
+   0xf7ffffff, where many of the game's negative floats fall (-113.5 is 0xc2e30000): the tick digest's canonical
+   words (dw2_canon_word) take a number in the arena's range for a pointer, so a run that writes a digest
+   (DW2_DIGEST) and names no address puts the arena at 0xa4000000, where few game numbers lie; at a tick where the
+   digest still differs, a dump of the tick decides (tools/pc_port/dump_compare.py). */
 extern char _end[], __executable_start[];
 unsigned int dw2_heap_canon;
 static void heap_arena(void)
@@ -141,10 +61,9 @@ static void heap_arena(void)
     for (; e && *e; e++)
         if ((*e >= '0' && *e <= '9') || ((*e | 32) >= 'a' && (*e | 32) <= 'f'))
             hint = hint * 16 + (unsigned int)(*e <= '9' ? *e - '0' : (*e | 32) - 'a' + 10);
-    if (!HEAP_ANYWHERE && !getenv("DW2_HEAPAT")) {
-        heap_lo = dw2_heap_canon;                  /* (the window is mapped: ps2mem's own, or the Windows host's) */
-        heap_hi = DW2_HEAP_TOP;
-    } else {
+    if (!getenv("DW2_HEAPAT") && getenv("DW2_DIGEST"))
+        hint = 0xa4000000u;                        /* (a digest run: away from the process's own mappings) */
+    {
         p = mmap((void *)hint, size + 0x10000u, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
         if (p == (char *)-1) {
             dw2_log("cannot allocate the game's heap", 0);
@@ -170,6 +89,7 @@ static void heap_arena(void)
    moved image) or are the window build's own, where canonical and raw words are the same. */
 extern char __dw2_data_start[], __dw2_code_start[], __dw2_code_end[];
 char *getenv(const char *name);
+unsigned int dw2_packet_canon(unsigned int w);
 unsigned int dw2_canon_word(unsigned int w)
 {
     static int rel;                          /* 0: not read yet, 1: off, 2: on (BSS: no port .data moves the game's) */
@@ -181,6 +101,11 @@ unsigned int dw2_canon_word(unsigned int w)
         return rel == 2 ? 0xb0000000u + (w - (unsigned int)__dw2_data_start) : w - (unsigned int)__executable_start + 0x00200000u;
     if (w - (unsigned int)__dw2_code_start < (unsigned int)__dw2_code_end - (unsigned int)__dw2_code_start)
         return rel == 2 ? 0xc0000000u + (w - (unsigned int)__dw2_code_start) : w - (unsigned int)__dw2_code_start + 0x13000000u;
+    {   /* the frame's packet buffers (named_memory.c): as their PS2 addresses, 0x100000.. (in both modes) */
+        unsigned int p = dw2_packet_canon(w);
+        if (p)
+            return p;
+    }
     return w;
 }
 
@@ -190,50 +115,13 @@ int dw2_in_heap(unsigned int a)
     return a - heap_lo < heap_hi - heap_lo;
 }
 
-#ifdef DW2_HOST_WINDOWS
-/* The Windows host (port/host_windows) maps the RAM object at the window and loads this image into it, before any
-   of the image's code runs. */
-void dw2_ps2mem_init(void)
+/* the arena, made once: before main (the constructor below) or at the first allocation, whichever comes first */
+static void dw2_heap_init(void)
 {
     if (heap_hi)
         return;
     heap_arena();
 }
-#else
-void dw2_ps2mem_init(void)
-{
-    unsigned int maps[32][3], image_lo = 0xffffffffu, image_hi = 0, cursor;
-    int n, i;
-    if (ram_fd >= 0)
-        return;
-    ram_fd = memfd_create("dw2-ps2-ram", 0);
-    if (ram_fd < 0 || ftruncate(ram_fd, DW2_RAM_SIZE) != 0) {
-        dw2_log("cannot create the PS2 main RAM object", 0);
-        _exit(5);
-    }
-    n = image_maps(maps, 32);
-    for (i = 0; i < n; i++) {
-        if (maps[i][0] < image_lo) image_lo = maps[i][0];
-        if (maps[i][1] > image_hi) image_hi = maps[i][1];
-        /* the image's current contents into the RAM object, so every alias starts with them */
-        pwrite(ram_fd, (void *)maps[i][0], maps[i][1] - maps[i][0], (long)maps[i][0]);
-    }
-    if (!n)
-        image_lo = image_hi = DW2_RAM_BASE;
-    /* free parts of the window: below and above the image */
-    cursor = DW2_RAM_BASE;
-    if (image_lo > cursor)
-        map_fixed(cursor, image_lo - cursor, PROT_RW, ram_fd, (long)cursor, "main RAM");
-    image_hi = (image_hi + 0xfffu) & ~0xfffu;           /* brk is after the code, outside the window */
-    if (image_hi < DW2_RAM_SIZE)
-        map_fixed(image_hi, DW2_RAM_SIZE - image_hi, PROT_RW, ram_fd, (long)image_hi, "main RAM");
-    /* the program's writable pages, in place, from the RAM object */
-    for (i = 0; i < n; i++)
-        if (maps[i][2])
-            map_fixed(maps[i][0], maps[i][1] - maps[i][0], PROT_RW, ram_fd, (long)maps[i][0], "program data");
-    heap_arena();
-}
-#endif
 
 /* Large port buffers (frame dumps, the named buffers of named_memory.c): anonymous memory anywhere, so they do not
    take the game's heap. */
@@ -247,9 +135,9 @@ void *dw2_big_alloc(dw2_size_t size)
     return p;
 }
 
-__attribute__((constructor(101))) static void dw2_ps2mem_ctor(void)
+__attribute__((constructor(101))) static void dw2_heap_ctor(void)
 {
-    dw2_ps2mem_init();
+    dw2_heap_init();
 }
 
 /* ---------------------------------------------------------------- the heap, in its arena
@@ -258,7 +146,7 @@ __attribute__((constructor(101))) static void dw2_ps2mem_ctor(void)
    {next, prev, prev_size, size}: size (a multiple of 16, bit 0 = free) and the size of the block physically
    before it, so free() merges a block with both neighbours, and a free block at the top gives its space back.
    next/prev link the free list and are only meaningful while the block is free. It serves the whole process
-   (libc and libstdc++ included), so it must work before main (dw2_ps2mem_init runs on first use).
+   (libc and libstdc++ included), so it must work before main (dw2_heap_init runs on first use).
 
    memalign beyond 16 bytes over-allocates and stores, just below the aligned address, the block's address and an
    odd marker (a header's prev_size is never odd), so free() finds the block again. */
@@ -276,7 +164,7 @@ static void unlock(void) { }
 
 static void heap_init(void)
 {
-    dw2_ps2mem_init();
+    dw2_heap_init();
     if (!heap_top)
         heap_top = heap_lo;
 }
