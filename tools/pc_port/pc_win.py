@@ -63,13 +63,21 @@ class Coff:
             raise RuntimeError('%s: not an i386 COFF object' % path)
         self.strtab = self.symptr + 18 * self.nsyms
         self.sections = []                   # [(name, characteristics)], numbered from 1
+        self.raw = []                        # [(data offset, relocations offset, relocation count)]
         for k in range(nsec):
             at = 20 + optsize + 40 * k
             raw = bytes(b[at:at + 8])
             name = raw.rstrip(b'\0').decode('latin1')
             if name.startswith('/'):
                 name = self._str(int(name[1:]))
-            self.sections.append((name, struct.unpack_from('<I', b, at + 36)[0]))
+            chars = struct.unpack_from('<I', b, at + 36)[0]
+            self.sections.append((name, chars))
+            data, rel = struct.unpack_from('<II', b, at + 20)
+            nrel = struct.unpack_from('<H', b, at + 32)[0]
+            if chars & 0x01000000 and nrel == 0xffff:          # IMAGE_SCN_LNK_NRELOC_OVFL: the count is the first
+                nrel = struct.unpack_from('<I', b, rel)[0]     # relocation's address, and it counts itself
+                rel, nrel = rel + 10, nrel - 1
+            self.raw.append((data, rel, nrel))
         self.symbols = []                    # dicts: index, name, value, sec, type, scl, naux
         i = 0
         while i < self.nsyms:
@@ -99,6 +107,34 @@ class Coff:
         return {s['name'] for s in self.symbols if s['scl'] == C_EXT and s['sec'] == 0}
 
     def make_undefined(self, sym):
+        """The definition becomes a reference: the symbol undefined, and the object's own references to it moved
+        onto the symbol. (On PE the assembler binds a reference to a global defined in the same object to that
+        object's section, not to the symbol: g_scene00's constructor built the object's own copy while the scene
+        table pointed at the data unit's, and the opening crashed on a null vtable.) A relocation against the
+        definition's section that lands in [the symbol, the next symbol of that section) is moved onto the symbol,
+        its addend less the symbol's offset; debug sections keep theirs."""
+        sec, value = sym['sec'], sym['value']
+        if sec > 0:
+            secsym = [s['index'] for s in self.symbols if s['sec'] == sec and s['scl'] == C_STAT and
+                      s['name'] == self.sections[sec - 1][0] and s['value'] == 0]
+            later = sorted(s['value'] for s in self.symbols if s['sec'] == sec and s['value'] > value and
+                           s['name'] != self.sections[sec - 1][0])
+            end = later[0] if later else 1 << 32
+            for k, (name, chars) in enumerate(self.sections):
+                if name.startswith('.debug') or not secsym:
+                    continue
+                data, rel, nrel = self.raw[k]
+                for r in range(nrel):
+                    at = rel + 10 * r
+                    va, si, typ = struct.unpack_from('<IIH', self.b, at)
+                    if si not in secsym or typ not in (0x06, 0x07, 0x14):   # DIR32, DIR32NB, REL32
+                        continue
+                    addend = struct.unpack_from('<i', self.b, data + va)[0]
+                    target = addend + 4 if typ == 0x14 else addend       # (REL32: the addend is from the field's end)
+                    if not value <= target < end and not (value == 0 and target < end and typ == 0x14):
+                        continue
+                    struct.pack_into('<I', self.b, at + 4, sym['index'])
+                    struct.pack_into('<i', self.b, data + va, addend - value)
         at = self.symptr + 18 * sym['index'] + 8
         struct.pack_into('<IhHBB', self.b, at, 0, 0, sym['type'], C_EXT, sym['naux'])
 

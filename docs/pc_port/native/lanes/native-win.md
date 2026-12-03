@@ -76,8 +76,9 @@ run on Windows, the tests.
   section and mirrors, `DW2_WATCHPAGE`, `dw2host.dll`, the `dw2win.elf` link and `port_win/` compile in pc_link.py.
   Crash log from `SetUnhandledExceptionFilter`, the only handler. Under Wine on the guest (`tools/pc_port/win_ab.sh`)
   the US program runs Free Mode in lockstep: every one of the baseline's 9,762 ticks equal to main's Linux baseline
-  (620c06595) and 30 of 30 frames identical. The Linux build is unchanged (Free Mode against the same baseline:
-  every tick, 30/30 frames). All five releases build.
+  (620c06595) and 30 of 30 frames identical; the attract opening every one of its 8,279 ticks equal and 53 of 55
+  frames identical (frames 2700 and 2800 differ by at most 2 and 7 in a channel: the float maths, Log). The Linux
+  build is unchanged (Free Mode against the same baseline: every tick, 30/30 frames). All five releases build.
 - Next (main's or a later lane's): the float maths (Log, "Left"), a run on Daniel's Windows, the docs that still
   describe dw2host.dll (BUILD_PLAN.md, HANDOFF.md, host_linux.c's header comment), the 64-bit Windows build
   (x86_64-w64-mingw32, with the -m64 work).
@@ -108,7 +109,11 @@ run on Windows, the tests.
 - Decided (agent): **weak definitions**: a COFF weak definition binds its own object's references to itself (tested
   under Wine: two copies of a variable), so pc_win.py picks the ELF link's winner (the first strong definition, else
   the first weak one in link order) and makes every other copy an undefined reference in its object (the symbol
-  table patched; its bytes stay, unused): 21 in the US link.
+  table patched; its bytes stay, unused): 21 in the US link. On PE the assembler also binds an object's references
+  to a global it defines itself to its section, not to the symbol, so those relocations are moved onto the
+  (now undefined) symbol too: without that the opening crashed (InitScene: g_scene00's constructor, in the
+  `_GLOBAL__I_g_pad` unit whose weak copy loses to the data unit's, built its own copy; the scene table points at
+  the data unit's, whose vtable stayed null). Free Mode never reaches the opening, so its lockstep had passed.
 - Decided (agent): **`#pragma interface` is dropped for MinGW** (pc_syntax.compile_with_model, MinGW only): on PE
   targets g++ makes every function of such a file a linkonce copy emitted only where used, so a unit's own functions
   vanished (slot_A272's AddSmokePacket and 23 others). Without it MinGW emits the inline functions it does not inline

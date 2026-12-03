@@ -59,7 +59,9 @@ unhandled-exception filter, the only handler (`DW2_CRASHTEST` under Wine: report
 `posix.c` has the few POSIX calls of port/src on Windows; the thread block is the executable's static TLS. The
 Windows program's tick digest hashes pointers as the Linux program has them (`DW2_DIGESTMAP`), and
 `tools/pc_port/win_ab.sh` runs it headless under Wine in lockstep: US Free Mode against `620c06595`, all 9,762
-ticks equal and 30 of 30 frames identical; the Linux build of the branch the same (9,115 ticks, 30/30); all five
+ticks equal and 30 of 30 frames identical; the opening all 8,279 ticks equal and 53 of 55 frames identical (2700
+and 2800 differ by at most 7 in a channel: the float maths, below); the Linux build of the branch the same as its
+baseline (9,115 ticks, 30/30); all five
 releases build (every unit by MinGW, no unresolved name). Decisions (agent): the lane brief's Log
 (names without MinGW's underscore, `-mabi=sysv` for C++ members, weak definitions, `#pragma interface`, the
 constructors' order, one exe per release, image base 0x60000000, the digest's pointers, anonymous memory high,
