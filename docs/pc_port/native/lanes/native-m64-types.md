@@ -214,6 +214,18 @@ NATIVE_PLAN.md on the branch, and a final message: which objects have one defini
   memory_report.py ran on the merged tree (main's to regenerate; this lane committed only layouts64.md and
   pointers64.md). The DMA path's packet words in game C++ (AddChunk's `packet[1]`, 177_ModelObj's `p[1]`,
   166_CoreShader) truncate on x86-64 when `dw2_scene_on()` is off.
+- 2026-12-03: run 3 merged into main (81e34a85). Main's checks before the merge: the 32-bit objects of main and the
+  branch in five releases (guest, debug stripped): identical but InitOpening, whose disassembly with the
+  `dw2_anon_` tag masked is identical; a read-only review of the diff (guards and PS2 text, every new PC_SDK_PATCH
+  pair applied to its archive file, the cloth design): no rule broken, three 64-bit views missed, each confirmed by a
+  second reader. **First in the next run:** (1) `Data309` in slot_D311.cpp:9 (RecoverInitialState__9CClothObj) and
+  slot_D319.cpp:10 (Activate__9CClothObjb), cloth-record views with plain pointers (flags, positions, normals) where
+  CClothData has `DW2_REL32_IN` words at 0x2c/0x34/0x38; (2) `Packet312` in slot_D324.cpp:3
+  (AddChunkShadowPacket__9CClothObj, ShadowPC), the texture packet's view with `U *data` where the packet's word is
+  an offset from the packet (slot_D298, SClothTex); (3) four game-object views in the PS2 layout: slot_E195.c:1
+  (`GObj`), slot_E266.c:1 (`Object`), init_effect_data.c:14-19 (`FireGobj`), slot_B_event_init.c:3
+  (`EventObject`, its flags at 0x1c, ORed in the PC branch through `DW2_VAN_GOBJ`), against prev/next/pobj at
+  0x00/0x08/0x10 and the type/group byte at 0x27, flags at 0x28 on x86-64.
 
 ## How to run the two tools (on the guest, in a `guest.sh` copy)
 
