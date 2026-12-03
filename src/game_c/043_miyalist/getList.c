@@ -1,8 +1,21 @@
 typedef struct ListObj {unsigned short active,index,type,pad6;struct ListObj *next,*prev;} ListObj;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_listobj.h"
+/* PC (64-bit): each pool's element as its objects are on x86-64 (include/dw2_listobj.h) */
+typedef struct Obj624 {ListObj head;unsigned char body[DW2_LIST_SHEET_BYTES-sizeof(ListObj)];} Obj624;
+typedef struct Obj2912 {ListObj head;unsigned char body[DW2_LIST_VU1_BYTES-sizeof(ListObj)];} Obj2912;
+typedef struct Obj112 {ListObj head;unsigned char body[DW2_LIST_CONT_BYTES-sizeof(ListObj)];} Obj112;
+typedef struct Obj656 {ListObj head;unsigned char body[DW2_LIST_EVROB_BYTES-sizeof(ListObj)];} Obj656;
+typedef char dw2_size_Obj624[sizeof(Obj624) == DW2_LIST_SHEET_BYTES ? 1 : -1];
+typedef char dw2_size_Obj2912[sizeof(Obj2912) == DW2_LIST_VU1_BYTES ? 1 : -1];
+typedef char dw2_size_Obj112[sizeof(Obj112) == DW2_LIST_CONT_BYTES ? 1 : -1];
+typedef char dw2_size_Obj656[sizeof(Obj656) == DW2_LIST_EVROB_BYTES ? 1 : -1];
+#else
 typedef struct Obj624 {ListObj head;unsigned char body[624-16];} Obj624;
 typedef struct Obj2912 {ListObj head;unsigned char body[2912-16];} Obj2912;
 typedef struct Obj112 {ListObj head;unsigned char body[112-16];} Obj112;
 typedef struct Obj656 {ListObj head;unsigned char body[656-16];} Obj656;
+#endif
 extern Obj624 *SheetObjStack,*EffectObjStack,*EffLightObjStack;
 extern Obj2912 *Vu1PartObjStack;
 extern Obj112 *ContObjStack,*EvContObjStack;

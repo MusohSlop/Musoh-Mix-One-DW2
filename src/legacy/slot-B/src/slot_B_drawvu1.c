@@ -1,4 +1,10 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a vu1-part-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned
+   at 0x20 on x86-64 */
+typedef struct VuPart {unsigned char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char dw2_pad10[0xae6];unsigned short active;} VuPart;
+#else
 typedef struct VuPart {unsigned char pad[0xaf6];unsigned short active;} VuPart;
+#endif
 extern int gGameMode;
 extern void particle_matrix_send(void*,void*);
 extern void send_myself_vu1(void*,void*);

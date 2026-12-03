@@ -220,6 +220,217 @@ for _name, _pairs in {
 }.items():
     PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
 
+# Native plan Step 9, 64-bit (lane native-m64-types, run 4): the effect lists' objects (include/dw2_listobj.h) in the
+# SDK-assisted units: every object's list node names its next and prev pointers (0x08, 0x0c) and its data starts
+# 16-aligned at 0x20 in 64-bit; a cont-list object's callback is at 0x80 (12 bytes of room in 64-bit before it where
+# its kind has no pointers at 0x5c/0x60); a splash sheet's pointer at 0x250 is named and the 4 unused bytes after it
+# are not kept in 64-bit. The 32-bit layouts are the same (the markers and the room are empty, the pointers 4 bytes
+# where the header's bytes were). A unit whose view is in an included header (slot-E's E423/E425/E432_types.h,
+# slot-D's hit/mark_order_types.h) gets the header's text, so changed, in place of its #include (the PC copy only).
+_M64_P64 = 'char dw2_pad64[__SIZEOF_POINTER__ == 8 ? 12 : 0];'
+_M64_SPLASH_TYPES = (    # slot-E/E423_types.h
+    'typedef unsigned long long EffectTexture;\n'
+    'typedef struct EffectVector {float v[4];} EffectVector __attribute__((aligned(16)));\n'
+    'typedef struct SplashSource {unsigned char prefix[0x30];EffectVector direction,position;} SplashSource;\n'
+    'typedef struct SplashSheet {\n'
+    ' unsigned char prefix[0x160];EffectVector position;\n'
+    ' unsigned char gap170[0x48];float rotation;\n'
+    ' unsigned char gap1bc[0x34];unsigned short state;\n'
+    ' unsigned char gap1f2[10];unsigned short life,fade_count,unused200,mode;\n'
+    ' unsigned short frame,start,end,delay,tick,width,height;\n'
+    ' unsigned char gap212[14];EffectVector velocity,parameters,direction;\n'
+    ' unsigned char gap250[8];float height_override;unsigned char gap25c[4];\n'
+    ' void(*update)(struct SplashSheet*),(*draw)(struct SplashSheet*);\n'
+    '} SplashSheet;\n'
+    'extern SplashSheet *getList(int);\n'
+    'extern void set_sheet_obj(SplashSheet*,EffectVector*,float,float,EffectTexture,unsigned short);\n'
+    'extern void set_fog_sheet_obj(SplashSheet*),Setsheet_objST(SplashSheet*);\n'
+    'extern void sceVu0Normalize(EffectVector*,const EffectVector*),sceVu0ScaleVector(EffectVector*,const EffectVector*,float);\n'
+    'extern int rand(void);\n'
+    'extern EffectTexture SMOKE1_TEX;\n'
+    'extern void ExecSplashFallsSmokeRise(SplashSheet*);\n')
+_M64_E425_TYPES = _M64_SPLASH_TYPES.replace(    # slot-E/E425_types.h
+    ' unsigned char gap1bc[0x34];unsigned short state;\n unsigned char gap1f2[10];',
+    ' unsigned char gap1bc[0x24];EffectVector scale;unsigned short state;\n'
+    ' unsigned char gap1f2[4];unsigned short alpha;unsigned char gap1f8[4];')
+_M64_E432_TYPES = _M64_SPLASH_TYPES.replace(    # slot-E/E432_types.h
+    'typedef struct SplashSource {unsigned char prefix[0x30];EffectVector direction,position;}',
+    'typedef struct SplashSource {unsigned char prefix[0x20];EffectVector base,direction,position;}').replace(
+    ' unsigned char gap1f2[10];', ' unsigned short state2;unsigned char gap1f4[8];')
+
+
+def _m64_splash(text):
+    return (text.replace('SplashSource {unsigned char prefix[0x30];',
+                         'SplashSource {unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x20];')
+            .replace('SplashSource {unsigned char prefix[0x20];',
+                     'SplashSource {unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x10];')
+            .replace(' unsigned char prefix[0x160];EffectVector position;',
+                     ' unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x150];EffectVector position;')
+            .replace(' unsigned char gap250[8];float height_override;',
+                     ' void *dw2_p250;unsigned char dw2_gap254[__SIZEOF_POINTER__ == 8 ? 0 : 4];float height_override;'))
+
+
+_M64_ORDER_TYPES = (    # slot-D/mark_order_types.h; hit_order_types.h is it with state[17], extra[14] and four lines more
+    'typedef unsigned int u32;\n'
+    'typedef unsigned long long u64;\n'
+    'typedef unsigned int u128 __attribute__((mode(TI)));\n'
+    'typedef union Vector679 {u128 bits;float v[4];} Vector679;\n'
+    'struct Vertex679 {u64 st;u32 color;float q;u64 xyz;};\n'
+    'struct Packet679 {u32 vif[4];u64 tag[2],prim,texture;struct Vertex679 vertex[4];};\n'
+    'struct Clamp679 {u32 vif[4];u64 registers[4];};\n'
+    'struct Sheet679 {\n'
+    ' unsigned char header[16];\n'
+    ' struct Packet679 packet[2];\n'
+    ' struct Clamp679 clamp;\n'
+    ' Vector679 position;\n'
+    ' float corner[4][4];\n'
+    ' Vector679 rotation;\n'
+    ' float uv[8],scale[4];\n'
+    ' unsigned short state[16];\n'
+    ' unsigned char extra[16];\n'
+    ' Vector679 anchor;\n'
+    ' unsigned char extra2[32];\n'
+    ' float phase;\n'
+    ' unsigned char extra3[12];\n'
+    ' void (*update)(struct Sheet679 *);\n'
+    ' void (*draw)(struct Sheet679 *);\n'
+    '};\n'
+    'extern struct Sheet679 *getList(int);\n'
+    'extern u64 PIYO_TEX;\n'
+    'extern void set_sheet_obj(struct Sheet679*,const Vector679*,u64,unsigned short,float,float);\n'
+    'extern void draw_sheet(struct Sheet679*),set_markpoint(struct Sheet679*),set_piyo(struct Sheet679*);\n'
+    'extern void GetViewRot(Vector679*);\n'
+    'extern int rand(void);\n'
+    'static __inline__ void SetAlpha680(struct Sheet679 *sheet)\n'
+    '{\n'
+    ' unsigned int i=0;\n'
+    ' struct Packet679 *packet=sheet->packet;\n'
+    ' for(;i<2;i++,packet++){\n'
+    '  if(packet->texture)packet->prim=636;\n'
+    '  else packet->prim=620;\n'
+    ' }\n'
+    '}\n'
+    'static __inline__ void SetPiyoUV680(struct Sheet679 *sheet)\n'
+    '{\n'
+    ' sheet->uv[0]=0.001953125f;sheet->uv[1]=0.126953125f;\n'
+    ' sheet->uv[2]=0.001953125f;sheet->uv[3]=0.248046875f;\n'
+    ' sheet->uv[4]=0.123046875f;sheet->uv[5]=0.126953125f;\n'
+    ' sheet->uv[6]=0.123046875f;sheet->uv[7]=0.248046875f;\n'
+    '}\n')
+_M64_HIT_TYPES = _M64_ORDER_TYPES.replace(' unsigned short state[16];\n unsigned char extra[16];\n',
+                                          ' unsigned short state[17];\n unsigned char extra[14];\n') + (
+    'extern u64 HIT_TEX;\n'
+    'extern void set_hit(struct Sheet679*);\n'
+    'extern void init_hit_vu1_part(const Vector679*,Vector679*);\n'
+    'extern void sceVu0Normalize(Vector679*,const Vector679*),sceVu0ScaleVector(Vector679*,const Vector679*,float);\n')
+_M64_EVENT_TYPES = (    # slot-E/event_vu_types.h
+    'typedef unsigned short EventU16;\n'
+    'typedef struct EventSheet {\n'
+    ' unsigned char prefix[0x160];float position[4];\n'
+    ' unsigned char gap170[0x86];EventU16 alpha;\n'
+    ' unsigned char gap1f8[4];EventU16 life,fade_start,unused200,limit;\n'
+    ' unsigned char gap204[0x1c];float velocity[4];\n'
+    '} EventSheet;\n'
+    'extern int g_bEventNow;\n'
+    'extern void UnlinkList(EventSheet*);\n')
+_M64_EVENT_EXT = (    # slot-E/event_vu_extended.h (E421_types.h is it with g_IsStgEfctEvent(EventEffect*))
+    'typedef struct EventVector {float v[4];} EventVector;\n'
+    'typedef struct EventModel {unsigned char prefix[28];unsigned int flags;EventVector position;} EventModel;\n'
+    'typedef struct EventManager {unsigned char prefix[0x6d0];int type;} EventManager;\n'
+    'typedef struct EventEffect {\n'
+    ' unsigned char prefix[0x160];EventVector position;\n'
+    ' unsigned char gap170[0x8c];unsigned short life,fade_count,unused200,mode;\n'
+    ' unsigned short frame,start,end,delay,tick,width,height;\n'
+    ' unsigned char gap212[14];EventVector velocity,parameters,direction;\n'
+    ' EventModel *target;\n'
+    '} EventEffect;\n'
+    'extern int g_bEventNow;\n'
+    'extern int g_IsStgEfctEvent(void);\n'
+    'extern EventManager *g_EventGetManagerPtr(void);\n'
+    'extern void UnlinkList(EventEffect*),Setsheet_objST(EventEffect*);\n'
+    'extern void GetViewPos(EventVector*),GetViewAtp(EventVector*);\n'
+    'extern void sceVu0Normalize(EventVector*,const EventVector*);\n'
+    'extern void sceVu0ScaleVector(EventVector*,const EventVector*,float);\n'
+    'extern void *g_pFogStage;\n')
+_M64_E421_TYPES = _M64_EVENT_EXT.replace('g_IsStgEfctEvent(void)', 'g_IsStgEfctEvent(EventEffect*)')
+_M64_E422_TYPES = _M64_EVENT_EXT.replace(    # slot-E/E422_types.h
+    'typedef struct EventVector {float v[4];} EventVector;',
+    'typedef struct EventVector {float v[4];} EventVector __attribute__((aligned(16)));').replace(
+    ' unsigned char gap170[0x8c];unsigned short life,',
+    ' unsigned char gap170[0x86];unsigned short alpha;unsigned char gap1f8[4];unsigned short life,')
+
+
+def _m64_event(text):
+    """the event effects' sheet and its target, a game object (058_mobcon.h's Gobj: prev, next and pobj pointers,
+    its flags at 0x1c and position at 0x20 at 0x28 and 0x30 on x86-64)"""
+    return (text.replace('typedef struct EventModel {unsigned char prefix[28];unsigned int flags;EventVector position;}',
+                         'typedef struct EventModel {void *dw2_prev,*dw2_next,*dw2_pobj;unsigned char prefix[16];'
+                         'unsigned int flags;' + _M64_A10.replace('a10', 'a20') + 'EventVector position;}')
+            .replace(' unsigned char prefix[0x160];EventVector position;',
+                     ' unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x150];EventVector position;')
+            .replace(' unsigned char prefix[0x160];float position[4];',
+                     ' unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x150];float position[4];'))
+
+
+_M64_SHEET679 = (' unsigned char header[16];\n struct Packet679 packet[2];',
+                 ' unsigned char header[8];' + _M64_HEAD + '\n struct Packet679 packet[2];')
+_M64_RAMBU_EFFECT = [(' unsigned char header[16];\n unsigned short active,variant;',
+                      ' unsigned char header[8];' + _M64_HEAD + '\n unsigned short active,variant;'),
+                     (' unsigned char parameters[52];\n void (*update)(struct RambuEffect *);',
+                      ' unsigned char parameters[52];' + _M64_P64 + '\n void (*update)(struct RambuEffect *);')]
+for _name, _pairs in {
+        'E423_splashinit.c': [('#include "E423_types.h"', _m64_splash(_M64_SPLASH_TYPES))],
+        'E432_fallslife.c': [('#include "E432_types.h"', _m64_splash(_M64_E432_TYPES))],
+        'E425_smoke0.c': [('#include "E425_types.h"', _m64_splash(_M64_E425_TYPES))],
+        'E439_riseorder.c': [('#include "E425_types.h"', _m64_splash(_M64_E425_TYPES))],
+        **{name: [('#include "event_vu_types.h"', _m64_event(_M64_EVENT_TYPES))]
+           for name in ('E416_dust.c', 'E417_foglife.c', 'E418_smoke.c')},
+        **{name: [('#include "event_vu_extended.h"', _m64_event(_M64_EVENT_EXT))]
+           for name in ('E419_fireone.c', 'E420_fogsheet.c')},
+        'E421_context.c': [('#include "E421_types.h"', _m64_event(_M64_E421_TYPES))],
+        'E422_blast.c': [('#include "E422_types.h"', _m64_event(_M64_E422_TYPES))],
+        'hit_fields.c': [('#include "hit_order_types.h"', _M64_HIT_TYPES.replace(*_M64_SHEET679))],
+        'mark_order.c': [('#include "mark_order_types.h"', _M64_ORDER_TYPES.replace(*_M64_SHEET679))],
+        'piyo_order.c': [('#include "mark_order_types.h"', _M64_ORDER_TYPES.replace(*_M64_SHEET679))],
+        'kiri_p1230.c': [_M64_SHEET679],
+        'E444_windpointers.c': [('typedef struct WindSheet {char prefix[16];SheetPacket packets[2];',
+                                 'typedef struct WindSheet {char prefix[8];' + _M64_HEAD + 'SheetPacket packets[2];')],
+        'fireship_splitparams.c': [
+            ('typedef struct ShipObject{unsigned char prefix[0x5c];ShipList*list;}ShipObject;',
+             'typedef struct ShipObject{unsigned char prefix[8];' + _M64_HEAD
+             + 'unsigned char dw2_prefix10[0x4c];ShipList*list;}ShipObject;'),
+            (' unsigned char prefix[0x1b8];unsigned state;',
+             ' unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x1a8];unsigned state;')],
+        'E429_stopblastscope.c': [
+            ('typedef struct BlastEvent {unsigned char prefix[16];unsigned short counter,mode;unsigned char gap14[12];'
+             'BlastVector position;unsigned char gap30[52];void(*update)(struct BlastEvent*,int);} BlastEvent;',
+             'typedef struct BlastEvent {unsigned char prefix[8];' + _M64_HEAD + 'unsigned short counter,mode;'
+             'unsigned char gap14[12];BlastVector position;unsigned char gap30[52];' + _M64_P64
+             + 'void(*update)(struct BlastEvent*,int);} BlastEvent;')],
+        'effect_rambu_locals.c': [
+            ('typedef struct Effect {unsigned char p[16];unsigned short active,color;unsigned char p2[12];Q pos;'
+             'unsigned char p3[52];void(*update)(struct Effect*);}Effect;',
+             'typedef struct Effect {unsigned char p[8];' + _M64_HEAD + 'unsigned short active,color;'
+             'unsigned char p2[12];Q pos;unsigned char p3[52];' + _M64_P64 + 'void(*update)(struct Effect*);}Effect;')],
+        'A400_snapshot_wide.c': [   # the event robot's reference position (0x1b0) at 0x1e0 on x86-64
+            ('struct SmokeObject { unsigned char prefix[16]; unsigned short timer; };',
+             'struct SmokeObject { unsigned char prefix[8]; ' + _M64_HEAD + ' unsigned short timer; };'),
+            ('struct EventObject { unsigned char prefix[432]; Vector position; };',
+             'struct EventObject { unsigned char prefix[8]; ' + _M64_HEAD
+             + ' unsigned char dw2_prefix10[0x70]; void *dw2_p80[7]; unsigned char dw2_9c[4];'
+             + _M64_A10.replace('a10', 'aa0') + ' unsigned char dw2_a0[0x1b0-0xa0]; Vector position; };')],
+        **{name: [('typedef struct Sheet325 {\n unsigned char prefix[0x160];',
+                   'typedef struct Sheet325 {\n unsigned char prefix[8];' + _M64_HEAD
+                   + 'unsigned char dw2_prefix10[0x150];')]
+           for name in ('C327_smoke.c', 'C328_hit.c', 'C329_typedef.c', 'C330_sibuki_aligned.c', 'C335_chargeincrement.c',
+                        'C338_partnew.c', 'C340_kiri.c', 'C341_ramsmo.c', 'C343_gurd.c', 'C344_efsmoke.c')},
+        'C287_sdk.c': _M64_RAMBU_EFFECT, 'C293_light.c': _M64_RAMBU_EFFECT,
+        'C288_sdk.c': _M64_RAMBU_EFFECT + [(' unsigned char header[16];\n SheetEnvironment environment[2];',
+                                            ' unsigned char header[8];' + _M64_HEAD
+                                            + '\n SheetEnvironment environment[2];')],
+}.items():
+    PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
+
 
 def sdk_copy(unit):
     """SDK-assisted units build from a copy whose sdk_*.h includes read ee_macros.h (verify_all.build);

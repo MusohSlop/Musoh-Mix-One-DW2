@@ -15,6 +15,26 @@ typedef struct {
  U gifTag[4];
  VifDoubleBuffer buffer;
 } ParticleDrawPacket;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a vu1-part-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned
+   at 0x20 on x86-64 */
+typedef struct Part {
+ unsigned char list[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+ U dma[4];
+ U64 environmentTag[2];
+ U64 primitive,primitiveAddress,tex0,tex0Address,tex1,tex1Address;
+ U64 test,testAddress,clamp,clampAddress;
+ U64 alphaEnvironment[8];
+ PBlock block[10];
+ ParticleDrawPacket drawPacket;    /* 0x980 */
+ MatrixPacket billboard;           /* 0x9f0 */
+ MatrixPacket worldToScreen;       /* 0xa40 */
+ MatrixPacket worldToCamera;       /* 0xa90 */
+ PVector position;                /* 0xae0 */
+ unsigned short alpha,age,count,visibleInMode2;
+ float size,speed,life;
+} Part;
+#else
 typedef struct Part {
  unsigned char list[0x10];
  U dma[4];
@@ -31,6 +51,7 @@ typedef struct Part {
  unsigned short alpha,age,count,visibleInMode2;
  float size,speed,life;
 } Part;
+#endif
 /* FAKEMATCH: reading the tag through a union member gives the loads alias set 0, so they
    stay ordered against the int packet stores as in the original (strict aliasing on). */
 extern union { U64 tag[2]; } PARTENVSET_TAG;

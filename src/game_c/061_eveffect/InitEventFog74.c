@@ -1,10 +1,22 @@
 #include "ee_macros.h"
 #include "061_eveffect.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a cont-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
+   0x20 on x86-64 */
+typedef struct FogEvent {
+    unsigned char prefix[8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char dw2_prefix10[6];
+    unsigned short mode;
+} FogEvent;
+#else
 typedef struct FogEvent {
     unsigned char prefix[22];
     unsigned short mode;
 } FogEvent;
+#endif
 
 static __inline__ void create_fog(EffectVector *position, EffectVector *velocity,
                                   unsigned short mode, int alpha, int style)

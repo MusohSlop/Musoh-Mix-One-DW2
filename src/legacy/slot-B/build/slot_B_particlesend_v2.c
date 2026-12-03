@@ -1,7 +1,13 @@
 typedef struct Packet{unsigned int p[8];}Packet;
 typedef struct Matrix{float m[4][4];}Matrix;
 typedef struct Block{unsigned int p[56];}Block;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a vu1-part-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned
+   at 0x20 on x86-64 */
+typedef struct Part{unsigned char p[8];void*dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned int initial[44];Block blocks[10];unsigned int colors[28];Matrix matrix0;unsigned int p2[4];unsigned int data0[4];Matrix matrix1;unsigned int data1[4];Matrix matrix2;unsigned char p3[20];unsigned short count;}Part;
+#else
 typedef struct Part{unsigned char p[0x10];unsigned int initial[44];Block blocks[10];unsigned int colors[28];Matrix matrix0;unsigned int p2[4];unsigned int data0[4];Matrix matrix1;unsigned int data1[4];Matrix matrix2;unsigned char p3[20];unsigned short count;}Part;
+#endif
 extern Packet gVif1Packet[2];extern Matrix GsWSMATRIX,GsWCMATRIX;
 extern void sceVif1PkCnt(Packet*,int),sceVif1PkAlign(Packet*,int,int),sceVif1PkAddDataN(Packet*,void*,int),sceVif1PkTerminate(Packet*),GetViewZd(float*),CreateViewingMatrix(Part*,float*),sceVu0CopyMatrix(Matrix*,Matrix*);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

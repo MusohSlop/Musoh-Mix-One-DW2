@@ -10,6 +10,38 @@ typedef struct EventBaseParameters {
     s32 x, y, z, angle;
 } EventBaseParameters;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the list objects' x86-64 layout (include/dw2_listobj.h): the scheduler a cont-list object (command
+   and camera at 0x70/0x78, the run callback at 0x80), the actor an event robot (the battle unit at 0x20, its
+   frame's pointers named: unit_algo_one.c's Unit, 048_event.h's EvMotion; parameters at 0x2a0, callbacks 0x2c0) */
+typedef struct EventScript {
+    u16 reserved00, id;
+    char reserved04[4];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    u16 frame, next_frame;
+    char reserved14[0x48];
+    s16 *command;
+    void *camera;
+} EventScript;
+
+typedef struct EventMotionState {
+    float frame;
+    char reserved04[8];
+    float move_angle;
+    float move_speed;
+    float vertical_speed;
+    char reserved18[8];
+    void *dw2_p20[6];
+    struct EventMotionState *horse;
+    char reserved3c[4];
+    char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char dw2_reserved40[4];
+    float heading;
+    char reserved48[8];
+    float position[4];
+} EventMotionState;
+#else
 typedef struct EventScript {
     u16 reserved00, id;
     char reserved04[12];
@@ -32,6 +64,7 @@ typedef struct EventMotionState {
     char reserved48[8];
     float position[4];
 } EventMotionState;
+#endif
 
 typedef struct EventMotionModel {
     char reserved00[0x14];
@@ -56,6 +89,20 @@ typedef struct EventActorParameters {
 
 typedef void (*EventCallback)(void *);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct EventMotionActor {
+    char reserved00[0x8];
+    void *dw2_next, *dw2_prev;
+    EventMotionModel model;
+    char reservedc0[0x1fc - 0xb0];
+    void *dw2_p1fc;
+    char dw2_reserved200[0x1c];
+    void *dw2_p21c;
+    char dw2_reserved220[0x30];
+    EventActorParameters parameters;
+    EventCallback update, draw;
+} EventMotionActor;
+#else
 typedef struct EventMotionActor {
     char reserved00[0x10];
     EventMotionModel model;
@@ -63,6 +110,7 @@ typedef struct EventMotionActor {
     EventActorParameters parameters;
     EventCallback update, draw;
 } EventMotionActor;
+#endif
 
 typedef struct EventManager {
     char reserved000[0x6a4];

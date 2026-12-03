@@ -2,6 +2,28 @@
 typedef unsigned long long U64;
 typedef unsigned int Q __attribute__((mode(TI)));
 typedef union Vector { Q value; float component[4]; } Vector;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a vu1-part-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned
+   at 0x20, the callbacks at 0xb68/0xb70 on x86-64 */
+typedef struct Part {
+ unsigned char prefix[0x8];
+ void *dw2_next,*dw2_prev;
+ char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+ unsigned char dw2_prefix10[0x980];
+ float texcoords[4][4];
+ unsigned char packet[0x110];
+ Vector position;
+ unsigned short opacity,age,count,mode;
+ float size,speed,life,rate;
+ unsigned char gap[8];
+ Vector goal;
+ unsigned char tail[32];
+ int id,state;
+ unsigned char gap2[16];
+ void (*update)(struct Part *);
+ void (*draw)(struct Part *,int);
+} Part;
+#else
 typedef struct Part {
  unsigned char prefix[0x990];
  float texcoords[4][4];
@@ -17,6 +39,7 @@ typedef struct Part {
  void (*update)(struct Part *);
  void (*draw)(struct Part *,int);
 } Part;
+#endif
 extern Part* getList(int);
 extern Part* part_convP[20];
 extern void converge_vu1_part_cont(Part*),draw_vu1_part(Part*,int);

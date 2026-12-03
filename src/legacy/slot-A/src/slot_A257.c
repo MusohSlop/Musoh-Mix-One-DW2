@@ -1,3 +1,12 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct EventData13 {
+ unsigned char reserved0[928]; void *dw2_p3a0[20]; unsigned char dw2_reserved0_3f0[12]; void *dw2_p3fc[2]; unsigned char dw2_reserved0_404[4]; void *dw2_p408; unsigned char dw2_reserved0_40c[4]; void *dw2_p410; unsigned char dw2_reserved0_414[52]; void *dw2_p448[2]; unsigned char dw2_reserved0_450[4]; void *dw2_p454; unsigned char dw2_reserved0_458[4]; void *dw2_p45c; unsigned char dw2_reserved0_460[52]; void *dw2_p494[2]; unsigned char dw2_reserved0_49c[4]; void *dw2_p4a0; unsigned char dw2_reserved0_4a4[4]; void *dw2_p4a8; unsigned char dw2_reserved0_4ac[52]; void *dw2_p4e0[2]; unsigned char dw2_reserved0_4e8[4]; void *dw2_p4ec; unsigned char dw2_reserved0_4f0[4]; void *dw2_p4f4; unsigned char dw2_reserved0_4f8[52]; void *dw2_p52c[2]; unsigned char dw2_reserved0_534[4]; void *dw2_p538; unsigned char dw2_reserved0_53c[4]; void *dw2_p540; unsigned char dw2_reserved0_544[52]; void *dw2_p578[2]; unsigned char dw2_reserved0_580[4]; void *dw2_p584; unsigned char dw2_reserved0_588[4]; void *dw2_p58c; unsigned char dw2_reserved0_590[52]; void *dw2_p5c4[2]; unsigned char dw2_reserved0_5cc[4]; void *dw2_p5d0; unsigned char dw2_reserved0_5d4[4]; void *dw2_p5d8; unsigned char dw2_reserved0_5dc[216]; void *dw2_p6b4; unsigned char dw2_reserved0_6b8[16]; int field06c8;
+ unsigned char reserved1[0x10]; int field06dc;
+ unsigned char reserved2[0x14]; int field06f4;
+ unsigned char reserved3[0]; void *dw2_p6f8[54]; void *dw2_p7d0; unsigned char dw2_reserved3_7d4[16]; int field07e4;
+ unsigned char reserved4[8]; unsigned char field07f0[16];
+};
+#else
 struct EventData13 {
  unsigned char reserved0[0x6c8]; int field06c8;
  unsigned char reserved1[0x10]; int field06dc;
@@ -5,6 +14,7 @@ struct EventData13 {
  unsigned char reserved3[0xec]; int field07e4;
  unsigned char reserved4[8]; unsigned char field07f0[16];
 };
+#endif
 extern struct EventData13 _sMotEveData;
 struct FadeType { short id,flag; unsigned char reserved[28]; };
 

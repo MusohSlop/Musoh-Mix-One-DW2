@@ -1,10 +1,19 @@
 #include "033_locus.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the members' offsets as offsetof (no pointer kept in an int) */
+enum {
+    TracePointWord = sizeof(((TraceData *)0)->history) / sizeof(int),
+    TraceTex0HighWord = __builtin_offsetof(TraceData, locus[0].tbp) / sizeof(int),
+    TraceRedWord = __builtin_offsetof(TraceData, locus[0].vertex[0].r) / sizeof(int)
+};
+#else
 enum {
     TracePointWord = sizeof(((TraceData *)0)->history) / sizeof(int),
     TraceTex0HighWord = (unsigned int)&((TraceData *)0)->locus[0].tbp / sizeof(int),
     TraceRedWord = (unsigned int)&((TraceData *)0)->locus[0].vertex[0].r / sizeof(int)
 };
+#endif
 
 void InitTraceData(TraceData *trace, int type)
 {

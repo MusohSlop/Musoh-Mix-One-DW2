@@ -2,12 +2,24 @@
 typedef struct PVector {float v[4];} PVector __attribute__((aligned(16)));
 typedef struct Vertex {float pos[4],velocity[4];int color[4];} Vertex;
 typedef struct Block {unsigned char p[16];Vertex vertex[4];unsigned char p1[16];} Block;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a vu1-part-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned
+   at 0x20 on x86-64 */
+typedef struct Part {
+ unsigned char p[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+ unsigned char dw2_p10[0xb0];Block block[10];unsigned char p1[0x170];
+ unsigned short alpha,age,count,mode;
+ float size,speed,life,rate;unsigned char gap[8];
+ PVector origin;unsigned char tail[32];int id,state;
+} Part;
+#else
 typedef struct Part {
  unsigned char p[0xc0];Block block[10];unsigned char p1[0x170];
  unsigned short alpha,age,count,mode;
  float size,speed,life,rate;unsigned char gap[8];
  PVector origin;unsigned char tail[32];int id,state;
 } Part;
+#endif
 extern Part *part_convP[];
 extern void UnlinkList(Part*);
 extern void sceVu0Normalize(float*,float*),sceVu0ScaleVector(float*,float*,float);

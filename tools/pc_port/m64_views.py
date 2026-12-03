@@ -309,6 +309,8 @@ def main():
     ap.add_argument('--region', default='us')
     ap.add_argument('--only', nargs='*', help='only units whose source path contains one of these')
     ap.add_argument('--type', nargs='*', help='print these types\' views in full')
+    ap.add_argument('--keep-all', action='store_true',
+                    help='keep every type\'s distinct views in views64.json (to find one object under other names)')
     a = ap.parse_args()
     items = pc_syntax.units_for(['game_c', 'game_cpp'], a.region)
     if a.only:
@@ -331,7 +333,7 @@ def main():
                          findings=found,
                          distinct=[dict(units=u, size32=v['size32'], size64=v['size64'],
                                         leaves=[list(x) for x in v['leaves']]) for u, v in distinct]
-                         if found or a.type and name in a.type else []))
+                         if found or a.keep_all or a.type and name in a.type else []))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     errs = [dict(unit=r['unit'], error=r.get('error')) for r in res if r['status'] == 'error']

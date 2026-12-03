@@ -66,7 +66,11 @@ void InitSplashShip(int no, ShipObject *ship)
     if (part == 0)
         return;
     g_cShipIdx[no] = no;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    switch (*(unsigned short *)((unsigned char *)ship + (__SIZEOF_POINTER__ == 8 ? 0x22 : 0x12))) {   /* the stage (slot_E233), after the list node */
+#else
     switch (*(unsigned short *)((unsigned char *)ship + 0x12)) {
+#endif
     case 3:
         switch (*(unsigned short *)((unsigned char *)part + 0x0e)) {
         case 15:

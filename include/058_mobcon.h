@@ -58,6 +58,22 @@ typedef struct Gobj {
 #endif
 
 /* Collision object. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Cobj {
+    unsigned char prefix[0]; void *dw2_p0[3];
+    Gobj *gobj;                     /* 0x0c */
+    unsigned char gap10[0]; void *dw2_p10; unsigned char dw2_gap10_14[2];
+    unsigned short flags;           /* 0x16 */
+    unsigned char gap18[5];
+    unsigned char kind;             /* 0x1d */
+    unsigned char gap1e[2];
+    union {
+        MobjVector pos; /* 0x20 */
+        struct { float x, height; } p;
+    } u;
+    MobjVector rot;     /* 0x30 */
+} Cobj;
+#else
 typedef struct Cobj {
     unsigned char prefix[12];
     Gobj *gobj;                     /* 0x0c */
@@ -72,6 +88,7 @@ typedef struct Cobj {
     } u;
     MobjVector rot;     /* 0x30 */
 } Cobj;
+#endif
 
 typedef struct Mobj {
     MobjVector pos;                 /* 0x00 */

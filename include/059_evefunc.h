@@ -100,7 +100,12 @@ typedef struct MotEveData {
     int bgm_count;                    /* 0x6a8 */
     int bgm_target;                   /* 0x6ac */
     int bgm_start;                    /* 0x6b0 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char *dw2_cursor;        /* 0x6b4: the message text cursor (slot_E165's EventState) */
+    unsigned char dw2_pad6b8[16];
+#else
     unsigned char pad6b4[20];
+#endif
     int stack_count;                  /* 0x6c8 */
     float angle;                      /* 0x6cc */
     int kind;                         /* 0x6d0 */
@@ -112,7 +117,11 @@ typedef struct MotEveData {
     void *common_file[23];            /* 0x73c */
     void *stage_file[12];             /* 0x798 */
     struct EventNameFile { int count; int offset[196]; int name[1]; } *name_file;  /* 0x7c8 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *dw2_p7cc;                   /* 0x7cc: a pointer (slot_D27's EventData27, slot_E420's mouth archive) */
+#else
     unsigned char pad7cc[4];
+#endif
     void *common_work;                /* 0x7d0 */
     int plcon_id[2];                  /* 0x7d4 */
     int plcon_on[2];                  /* 0x7dc */
@@ -178,21 +187,52 @@ typedef struct EveFire {              /* argument of g_SetEffectFixFire and frie
 
 typedef struct EvrobRef { unsigned char pad[4304]; char *object[2]; } EvrobRef;
 typedef struct EvrobInfo { unsigned char pad[12]; EvrobRef *ref; } EvrobInfo;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the event robot is its list node and the battle unit at 0x10 (0x20 on x86-64; unit_algo_one.c's
+   Unit, include/dw2_listobj.h): the node's and the unit's pointers named, the unit's 0x90 16-aligned */
+typedef struct Evrob {
+    unsigned char pad[8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char dw2_pad10[0x70];
+    void *dw2_p80[5];
+    EvrobInfo *info;                  /* 0x94 */
+    void *dw2_p98;
+    unsigned char dw2_pad9c[4];
+    char dw2_aa0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad98[0x1b0 - 0xa0];
+    sceVu0FVECTOR position;           /* 0x1b0 */
+} Evrob;
+#else
 typedef struct Evrob {
     unsigned char pad[148];
     EvrobInfo *info;                  /* 0x94 */
     unsigned char pad98[280];
     sceVu0FVECTOR position;           /* 0x1b0 */
 } Evrob;
+#endif
 extern Evrob *EvrobLiveID[];
 
 /* Model block at Evrob+0x60 (only the fields used here). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the battle unit's frame (the unit's 0x50: 048_event.h's EvMotion), its pointers named */
+typedef struct EvrobModel {
+    unsigned char pad[0x20];
+    void *dw2_p20[6];
+    struct EvrobModel *parent;        /* 0x38 */
+    unsigned char pad3c[4];
+    char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char dw2_pad40[4];
+    float rot_y;                      /* 0x44 */
+} EvrobModel;
+#else
 typedef struct EvrobModel {
     unsigned char pad[56];
     struct EvrobModel *parent;        /* 0x38 */
     unsigned char pad3c[8];
     float rot_y;                      /* 0x44 */
 } EvrobModel;
+#endif
 
 typedef struct RunArc {
     int id;
@@ -202,6 +242,29 @@ typedef struct RunArc {
 
 extern RunArc _sRunArc[20];
 /* Aim block at Evrob+0x10 (only the fields used here). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the battle unit (unit_algo_one.c's Unit), its pointers named and its 0x90 16-aligned; the unit at
+   the robot's 0x20 and its frame at the robot's 0x70 on x86-64 (include/dw2_listobj.h) */
+typedef struct EvrobAim {
+    unsigned char pad[0x70];
+    void *dw2_p70[7];
+    unsigned char dw2_pad8c[4];
+    char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float base_x;                     /* 0x90 */
+    float base_y;                     /* 0x94 */
+    unsigned char pad98[0x1fc - 0x98];
+    void *dw2_p1fc;
+    unsigned char dw2_pad200[0x1c];
+    void *dw2_p21c;
+    float aim_x;                      /* 0x220 */
+    float aim_y;                      /* 0x224 */
+    unsigned char pad228[8];
+    float target_x;                   /* 0x230 */
+    float target_y;                   /* 0x234 */
+} EvrobAim;
+#define EVROB_AIM(evrob) ((EvrobAim *)((char *)(evrob) + (__SIZEOF_POINTER__ == 8 ? 0x20 : 0x10)))
+#define EVROB_MODEL(evrob) ((EvrobModel *)((char *)(evrob) + (__SIZEOF_POINTER__ == 8 ? 0x70 : 0x60)))
+#else
 typedef struct EvrobAim {
     unsigned char pad[144];
     float base_x;                     /* 0x90 */
@@ -215,6 +278,7 @@ typedef struct EvrobAim {
 } EvrobAim;
 #define EVROB_AIM(evrob) ((EvrobAim *)((char *)(evrob) + 0x10))
 #define EVROB_MODEL(evrob) ((EvrobModel *)((char *)(evrob) + 0x60))
+#endif
 
 void g_InitEvSandSmoke0(void);
 void g_InitEvSandSmoke1(void);
@@ -261,6 +325,19 @@ void g_StopStgEfctAllSE(void);
 void msSeAllOff(void);
 extern int g_bEventNow;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the event scheduler (a cont-list object: include/dw2_listobj.h), its list node's pointers named
+   and its data 16-aligned at 0x20 on x86-64 */
+typedef struct EventScript {
+    unsigned char pad[8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned short frame;             /* 0x10 */
+    unsigned short wait;              /* 0x12 */
+    unsigned char pad14[72];
+    short *cmd;                       /* 0x5c */
+} EventScript;
+#else
 typedef struct EventScript {
     unsigned char pad[16];
     unsigned short frame;             /* 0x10 */
@@ -268,6 +345,7 @@ typedef struct EventScript {
     unsigned char pad14[72];
     short *cmd;                       /* 0x5c */
 } EventScript;
+#endif
 
 typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[6]; } sceVif1Packet;
 extern sceVif1Packet gVif1Packet[];

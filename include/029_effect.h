@@ -170,6 +170,19 @@ void init_rambuWA(float *position, float *rotation, u16 type);
 #endif
 float get_height2(float *position, float *rotation, int a, int b);
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a cont-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
+   0x20 on x86-64 */
+typedef struct RambuEffect {
+    unsigned char header[8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    u16 count;                        /* 0x10 */
+    u16 type;                         /* 0x12 */
+    unsigned char reserved[12];
+    sceVu0FVECTOR position;           /* 0x20 */
+} RambuEffect;
+#else
 typedef struct RambuEffect {
     unsigned char header[16];
     u16 count;                        /* 0x10 */
@@ -177,6 +190,7 @@ typedef struct RambuEffect {
     unsigned char reserved[12];
     sceVu0FVECTOR position;           /* 0x20 */
 } RambuEffect;
+#endif
 void *memset(void *dst, int value, unsigned int size);
 void GetViewPos(float *position);
 void GetViewZd(float *direction);

@@ -11,6 +11,26 @@ typedef struct FireChipGroup {
     FireChip chip[4];
 } FireChipGroup;            /* 0xe0 */
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a vu1-part-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned
+   at 0x20 on x86-64 */
+typedef struct FireChipPtcl {
+    char prefix[8];
+    void *dw2_next, *dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    char dw2_prefix10[0xa0];
+    FireChipGroup group[11];    /* 0xb0 */
+    char padab0[0xa0];
+    unsigned short alpha;       /* 0xaf0 */
+    unsigned short life;        /* 0xaf2 */
+    unsigned short count;       /* 0xaf4 */
+    char padaf6[6];
+    float gravity;              /* 0xafc */
+    float speed;                /* 0xb00 */
+    char padb04[0x3c];
+    int limit;                  /* 0xb40 */
+} FireChipPtcl;
+#else
 typedef struct FireChipPtcl {
     char prefix[0xb0];
     FireChipGroup group[11];    /* 0xb0 */
@@ -24,6 +44,7 @@ typedef struct FireChipPtcl {
     char padb04[0x3c];
     int limit;                  /* 0xb40 */
 } FireChipPtcl;
+#endif
 
 extern int g_bEventNow;
 extern void UnlinkList(void *);

@@ -2,7 +2,13 @@
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union {u128 q;float f[4];} Vector __attribute__((aligned(16)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a cont-list object (include/dw2_listobj.h): the list node's pointers named, the data 16-aligned at
+   0x20 on x86-64 */
+typedef struct {char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned short counter,mode;char pad2[12];Vector position;} EventBlast;
+#else
 typedef struct {char pad[16];unsigned short counter,mode;char pad2[12];Vector position;} EventBlast;
+#endif
 typedef struct {char data[112];} SheetVertices;
 typedef struct {char header[32];SheetVertices vertices;} SheetPacket;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

@@ -1,6 +1,17 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the game object's list and pobj pointers (general_object_clip2's Gobject); its vectors from 0x20
+   (0x30 on x86-64) 16-aligned as 058_mobcon.h's Gobj has them */
+typedef struct Object {struct Object *prev;struct Object *next;void *dw2_pobj;char pad[4];unsigned char type;char pad2[10];unsigned char id;unsigned flags;char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad3[24];float y;} Object;
+#else
 typedef struct Object {int unused;struct Object *next;char pad[8];unsigned char type;char pad2[10];unsigned char id;unsigned flags;char pad3[24];float y;} Object;
+#endif
 typedef struct {int active,id,frame;Object *base,*arm;float armY;Object *weight;float weightY;Object *stone;float yaw,pitch,speed;int timer;char gap[20];int state;} Catapult;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 059_evefunc.h's MotEveData: the catapults after the 20 ship pointers, at 0x440 on x86-64 */
+extern struct {char pad[928];void *dw2_ships[20];Catapult catapults[7];} _sMotEveData;
+#else
 extern struct {char pad[1008];Catapult catapults[7];} _sMotEveData;
+#endif
 extern Object *pGobjHead;
 static inline float wrap(float v){float result;if(v>3.14159265f)result=v-6.2831853f;else{result=v;if(result<=-3.14159265f)result+=6.2831853f;}return result;}
 void g_EventShootCatapult(short *command){

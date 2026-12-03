@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Cobj{unsigned char pad[0]; void *dw2_p0[5]; unsigned char dw2_pad_14[12]; char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad_20[32];float minx,pad1,minz,pad2,maxx,pad3,maxz;}Cobj;
+#else
 typedef struct Cobj{unsigned char pad[0x40];float minx,pad1,minz,pad2,maxx,pad3,maxz;}Cobj;
+#endif
 typedef struct Node{struct Node*next;Cobj*object;}Node;
 typedef struct Cell{unsigned int pad;Node*head[4];unsigned char pad2[12];}Cell;
 extern Cell fieldObj[16][16];extern int SetCobjListInField(Cobj*,int,int,int);

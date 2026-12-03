@@ -7,7 +7,11 @@ typedef struct Weapon{Hit*hit;unsigned int p;int part;unsigned char p2[0xeb4];}W
 typedef struct Part{unsigned char p[0x90];}Part;
 typedef struct Unit{unsigned char p[8];Info*info;Part*parts;unsigned char p1[8];Motion*motion;unsigned char p2[0x1244];Weapon weapon[2];}Unit;
 typedef struct Player{unsigned char p[0x18];short x,z;unsigned char p2[16];Unit*unit;}Player;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Cobj{unsigned char p[0]; void *dw2_p0[5]; unsigned char dw2_p_14[12];char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];unsigned char p1[16];float min[4],max[4];}Cobj;
+#else
 typedef struct Cobj{unsigned char p[0x20];float pos[4];unsigned char p1[16];float min[4],max[4];}Cobj;
+#endif
 typedef struct Bobj{struct Bobj*next;Cobj*owner;unsigned char p[2],state,p1,x,z;}Bobj;
 extern Player gPlayerData;extern Bobj*pBobjHead;extern signed char gHitPartID[];extern Chara gCharaParam[];
 extern int abs(int);extern int check_hit_part(Part*,Hit*,float*,float);extern void SetBobjBroken(Bobj*);

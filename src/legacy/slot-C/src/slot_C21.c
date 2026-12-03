@@ -1,3 +1,16 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a cont-list object (include/dw2_listobj.h): its list node's pointers named, its data 16-aligned at
+   0x20, first/second/run at 0x70/0x78/0x80 on x86-64 */
+typedef struct {
+    unsigned char prefix[0x8];
+    void *dw2_next,*dw2_prev;
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned short active,phase;
+    unsigned char gap[0x48];
+    void *first,*second;
+    void (*run)(void*);
+} EvScheduler;
+#else
 typedef struct {
     unsigned char prefix[0x10];
     unsigned short active,phase;
@@ -5,6 +18,7 @@ typedef struct {
     void *first,*second;
     void (*run)(void*);
 } EvScheduler;
+#endif
 typedef struct { unsigned char prefix[0x14];int a,b,c; } EventData;
 extern int g_EventStartData(EventData*);
 extern EvScheduler *getList(int);

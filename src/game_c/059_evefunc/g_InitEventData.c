@@ -24,6 +24,19 @@
 #endif
 typedef struct {int active;char pad[72];} Effect76;
 typedef struct {int active;char pad[16];} Effect20;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): _sMotEveData (059_evefunc.h's MotEveData): the ship objects at 0x3a0, the catapults' objects, the
+   event files' and work pointers named (0x9f0 bytes on x86-64) */
+typedef struct {int active;char pad[8];void *dw2_p0c[2];char dw2_pad14[4];void *dw2_p18;char dw2_pad1c[4];void *dw2_p20;char dw2_pad24[0x28];} dw2_Effect76;
+typedef struct {
+ char prefix[336];float colors[3][4],direction[4],ambient[4],fade;int counter;
+ char pad0[24],splash[320];int array0[20],array1[20];void *array2[20];
+ dw2_Effect76 effects[7];Effect20 small_effects[8];
+ int value1700,pad1[2],value1712,pad2[0]; void *dw2_p6b4; int dw2_pad2_6b8[1],value1724;
+ char pad3[44];int enabled,counter1776,cinema;
+ char pad4[0]; void *dw2_p6f8[54]; void *dw2_p7d0; char dw2_pad4_7d4[8];int messages[2],stack_depth,value2024,pad5;unsigned char branches[8];
+} EventState;
+#else
 typedef struct {
  char prefix[336];float colors[3][4],direction[4],ambient[4],fade;int counter;
  char pad0[24],splash[320];int array0[20],array1[20],array2[20];
@@ -32,6 +45,7 @@ typedef struct {
  char pad3[44];int enabled,counter1776,cinema;
  char pad4[228];int messages[2],stack_depth,value2024,pad5;unsigned char branches[8];
 } EventState;
+#endif
 typedef struct {int id;char pad[8];} RunArc;
 extern EventState _sMotEveData;
 extern RunArc _sRunArc[20];
