@@ -13,7 +13,7 @@ pages, the scratchpad and the mirrors are unmapped, no cache call is compiled; s
 | List | What | Sites | Open | Waits for Step 6 | Can be done now |
 | --- | --- | ---: | ---: | ---: | ---: |
 | [scratchpad.md](scratchpad.md) | the frame parity word 0x70003ffc, the stage clipper's draw-link list, other scratchpad addresses | 47 | 0 | 0 | 0 |
-| [mirrors.md](mirrors.md) | uncached mirrors (| 0x20000000, | 0x30000000), physical and SPR-bit DMA addresses, 0x70000000 window tests | 13 | 1 | 1 (render.c) | 0 |
+| [mirrors.md](mirrors.md) | uncached mirrors (\| 0x20000000, \| 0x30000000), physical and SPR-bit DMA addresses, 0x70000000 window tests | 13 | 1 | 1 (render.c) | 0 |
 | [registers.md](registers.md) | EE (0x10000000), VU (0x11000000) and GS (0x12000000) register pages | 106 | 6 | 6 (defines in PS2 branches) | 0 |
 | [cache.md](cache.md) | FlushCache / SyncDCache / InvalidDCache calls (empty on the PC) | 96 | 0 | 0 | 0 |
 | [port.md](port.md) | the port's own address map: the mapping, heap, stack, link script, Windows host, the build's i386 ABI | 37 | 35 | 7 | see the rows |
