@@ -2,6 +2,7 @@
 #include "020_stage.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
+#include "dw2_fileptr.h"
 #endif
 
 static __inline__ void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
@@ -35,7 +36,11 @@ void draw_vertex_anim_object_one(void *packet, VertexAnimObject *object)
     StageMatrix world;
     StageMatrix local;
     unsigned short oflags = object->flags;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    StageModel *model = DW2_VAN_GOBJ(StageModel, object->model);
+#else
     StageModel *model = object->model;
+#endif
     float *env;
     unsigned int *ref, size;
     int i, n;
@@ -53,7 +58,11 @@ void draw_vertex_anim_object_one(void *packet, VertexAnimObject *object)
     }
     env = InitializeEnvironment(packet, world, model->light, model->flags);
     n = object->count;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    ref = DW2_FILE_PTR(unsigned int, object, object->refs);   /* (from the animation) */
+#else
     ref = object->refs;
+#endif
     for (i = 0; i < n; i++) {
         size = ref[0];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
