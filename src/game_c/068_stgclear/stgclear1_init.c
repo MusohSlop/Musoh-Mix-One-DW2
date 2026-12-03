@@ -57,7 +57,11 @@ value=maindata[0x3df4/4];g_IntMinMaxClip(&value,-1600,cl1_data_max[4]);cl1buf->v
 value=maindata[0x3df8/4];g_IntMinMaxClip(&value,-cl1_data_max[5],cl1_data_max[5]);cl1buf->values[5]=0;cl1buf->targets[5]=value;
 value=maindata[0x3de0/4];g_IntMinMaxClip(&value,-cl1_data_max[6],cl1_data_max[6]);cl1buf->values[6]=0;cl1buf->targets[6]=value;
 g_init_font_moji(cl1buf->font);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+for(i=0;i<2;i++){g_set_DefMenuEnv(cl1buf->env[i]);g_make_mode_moji_vifgt(cl1buf->modes[i]);p=&cl1buf->packets[i];g_set_vifcode4(p,272);g_init_briefing_stagename_back(p->background);g=&p->gour;init_gour(g,1);g_ivector_SetInitData(xy,cl1_xy,gResV_div);g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);g_set_GourXYZ(g,xy,0xfff8);g->q[1]=0x180ffa0a0ULL;g->q[3]=0x180600000ULL;g->q[5]=0x180ffa0a0ULL;g->q[7]=0x180600000ULL;g_init_briefing_back(cl1buf->backs[i]);}
+#else
 for(i=0;i<2;i++){g_set_DefMenuEnv(cl1buf->env[i]);g_make_mode_moji_vifgt(cl1buf->modes[i]);p=&cl1buf->packets[i];g_set_vifcode4(p,272);p->tag[0]=GR_TAG[0]+3;p->tag[1]=GR_TAG[1];g_init_briefing_stagename_back(p->background);g=&p->gour;init_gour(g,1);g_ivector_SetInitData(xy,cl1_xy,gResV_div);g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);g_set_GourXYZ(g,xy,0xfff8);g->q[1]=0x180ffa0a0ULL;g->q[3]=0x180600000ULL;g->q[5]=0x180ffa0a0ULL;g->q[7]=0x180600000ULL;g_init_briefing_back(cl1buf->backs[i]);}
+#endif
 g_set_briefing_stagename(cl1buf->font);
 for(i=0,j=0;i<14;i++){short*pos=cl1_mj_xy[i];if(i<7||i>13){g_set_font_moji3(cl1buf->font,cl1_moji[i],pos,0);}else{g_strcpy2(cl1buf->text,cl1_moji[i]);if(i!=10)cl1buf->text_ids[j]=g_kPutNum3(cl1buf->font,cl1buf->text,pos,cl1buf->values[j]);else{value=cl1buf->values[j];g_IntMinMaxClip(&value,0,cl1_data_max[j]);cl1buf->text[5]+=value%10;value/=10;cl1buf->text[4]+=value%6;value/=6;cl1buf->text[1]+=value%10;cl1buf->text[0]+=value/10;cl1buf->text_ids[j]=g_set_font_moji3(cl1buf->font,cl1buf->text,pos,0);}j++;}}
 g_kWindowCol(15,15);for(i=0;i<cl1buf->count;i++)

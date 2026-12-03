@@ -116,7 +116,8 @@ unsigned int *CClothObj::AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim
         }
         return packet;
     }
-#endif
+    return packet;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     for (it = prims.Begin(); it != prims.End(); it++) {
         CClothPrim *prim = *it;
         if (prim->tex->texture != texture) {
@@ -152,4 +153,5 @@ unsigned int *CClothObj::AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim
         packet += 8;
     }
     return packet;
+#endif
 }

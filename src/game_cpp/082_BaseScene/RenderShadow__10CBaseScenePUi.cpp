@@ -68,8 +68,9 @@ extern "C" U *RenderShadow__10CBaseScenePUi(void *self, U *p)
         p = dw2_scene_engine(p, DW2_SHADOW_ENGINE, 0);
         p = dw2_scene_word(p, 15, (unsigned int)(int)(signed char)(alpha >> 1));
         p = dw2_scene_start(p, 0);
-    } else {
-#endif
+    }
+    /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     p = Engine(p, ShadowEngine);
     *p++ = 0x10000000;
     *p++ = 0x6201000f;
@@ -80,8 +81,6 @@ extern "C" U *RenderShadow__10CBaseScenePUi(void *self, U *p)
     p = End(p);
     *p++ = 0x14000000;
     *p++ = 0;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    }
 #endif
     p = SetupShadow__2PUPUi(p);
     for (int i = 0; i < _10CBaseScene$m_leaderArray.count; i++) {

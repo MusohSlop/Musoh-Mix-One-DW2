@@ -49,7 +49,8 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
         }
         return p;
     }
-#endif
+    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     if (model->useFog) {
         p[0]=0x10000001;p[1]=0;p+=2;
         *p++=0x11000000;*p++=0x60010013;
@@ -132,4 +133,5 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
         }
     }
     return p;
+#endif
 }

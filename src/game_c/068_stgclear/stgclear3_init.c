@@ -183,8 +183,12 @@ void stgclear3_init(void)
         g_make_mode_moji_vifgt(cl3buf->modes[i]);
         p = &cl3buf->packets[i];
         g_set_vifcode4(p, 192);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag (the page's recorder says the tags as calls) */
+#else
         p->tag[0] = GR_TAG[0] + 2;
         p->tag[1] = GR_TAG[1];
+#endif
         g_init_briefing_stagename_back(p->background);
         g_init_briefing_back(cl3buf->backs[i]);
     }

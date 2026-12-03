@@ -93,11 +93,19 @@ static __inline__ void sprt_fog(Sprite *p, short *xy, short *uv, int z)
     g_ivector_SetInitData(v,uv,1);g_ivector_SLL_4(v);
     g_set_SprtUV(p,v);
 }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the select packet's GIF tags are not written (its recorders read the words after them) */
+static __inline__ void sptex_tag(u64 *tag, int n)
+{
+    (void)tag, (void)n;
+}
+#else
 static __inline__ void sptex_tag(u64 *tag, int n)
 {
     tag[0] = SPTEX_TAG[0] + n;
     tag[1] = (SPTEX_TAG[1] & ~15ULL) | 7;
 }
+#endif
 static __inline__ void gour_col(Gour *p, u64 c)
 {
     p->v[3].rgba = c; p->v[2].rgba = c; p->v[1].rgba = c; p->v[0].rgba = c;
@@ -202,7 +210,11 @@ void init_stagesel(void)
   g_ivector_SetInitData(iv,ss_init_data+4,1);g_ivector_SLL_4(iv);
   g_set_SprtUV(p,iv);
   p->color=0x180b0b0b0ULL;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no GIF tag */
+#else
   pk->tag1[0]=GR_TAG[0]+1;pk->tag1[1]=GR_TAG[1];
+#endif
   g=&pk->waku;
   init_gour(g,1);
   ss_set_waku_def(iv);g_ivector_SLL_4(iv);
@@ -231,7 +243,11 @@ void init_stagesel(void)
     else p->color=0x100303030ULL;
    }
   }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no GIF tag */
+#else
   pk->tag3[0]=GT_TAG[0]+4;pk->tag3[1]=(GT_TAG[1]&~0xfULL)|7;
+#endif
   t=pk->gt;
   for(j=12;j<16;j++,t++){
    n=j*9;
@@ -242,7 +258,11 @@ void init_stagesel(void)
    g_set_GourtUV(t,iv);
    gourt_col(t,0x180404040ULL);
   }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: no GIF tag */
+#else
   pk->tag4[0]=FL3_TAG[0]+1;pk->tag4[1]=FL3_TAG[1];
+#endif
   tri=&pk->tri;
 tri->prim=0x34b;  tri->c0=0x18080ffffULL;tri->c1=0x14080ffffULL;tri->c2=0x14080ffffULL;
   triangle_rect(tri);

@@ -49,7 +49,8 @@ unsigned int *CBaseModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *pr
         }
         return p;
     }
-#endif
+    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+#else
     if (model->useFog) {
         p[0] = DMA_CNT | 1;
         p[1] = 0;
@@ -121,4 +122,5 @@ unsigned int *CBaseModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *pr
         p += 4;
     }
     return p;
+#endif
 }

@@ -122,7 +122,6 @@ void draw_farscene(void){
      p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
     }
     size=count*80;
-   Fscenes[DW2_FRAME_PARITY].h3.code[3]=0x50000000|(size/16);
     fs_record(packet,&Fscenes[DW2_FRAME_PARITY].h3,(size+sizeof(Header152))>>4,count,0);
     any=1;
    }
@@ -168,7 +167,6 @@ void draw_farscene(void){
     p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
    }
    size=count*80;
-   Fscenes[DW2_FRAME_PARITY].h1.code[3]=0x50000000|(size/16);
    fs_record(packet,&Fscenes[DW2_FRAME_PARITY].h1,(size+sizeof(Header152))>>4,count,0);
    any=1;
   }

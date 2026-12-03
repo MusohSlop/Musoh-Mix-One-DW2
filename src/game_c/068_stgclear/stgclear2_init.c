@@ -38,9 +38,17 @@ setup_View();stgclear_model_init(cl2buf->model2,cl2buf->model3,cl2buf->model0,cl
 i=maindata[0x3de8/4]+maindata[0x3de4/4];g_IntMinMaxClip(&i,-cl2_data_max,cl2_data_max);cl2buf->values[0]=i;set_general_name_id(i);
 j=maindata[0x3de0/4];g_IntMinMaxClip(&j,-cl1_data_max[6],cl1_data_max[6]);i+=j;g_IntMinMaxClip(&i,0,99999);cl2buf->total=i;
 cl2buf->name_id=((unsigned char*)maindata)[0x3e90];cl2buf->button=maindata[0x3e04/4];cl2buf->stats[0]=maindata[0x3ddc/4];cl2buf->stats[1]=maindata[0x3dd4/4];cl2buf->stats[2]=maindata[0x3dd8/4];stgclear2_set_go_param(1);g_init_font_moji(cl2buf->font);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+for(i=0;i<2;i++){g_set_DefMenuEnv(cl2buf->env[i]);g_make_mode_moji_vifgt(cl2buf->modes[i]);p=&cl2buf->packets[i];g_set_vifcode4(p,1440);
+#else
 for(i=0;i<2;i++){g_set_DefMenuEnv(cl2buf->env[i]);g_make_mode_moji_vifgt(cl2buf->modes[i]);p=&cl2buf->packets[i];g_set_vifcode4(p,1440);p->tag[0]=SPTEX_TAG[0]+18;p->tag[1]=(SPTEX_TAG[1]&~15ULL)|7;
+#endif
 for(j=0;j<18;j++){spr=&p->sprites[j];g_init_SpriTex(spr,bf_s_xy[j][8]+80);g_ivector_SetInitData(xy,(int*)bf_s_xy[j],gResV_div);STG_BF_Y(xy);switch(j){case 6:xy[2]=xy[0]+cl2buf->stats[0]*21/400*6;break;case 7:xy[2]=xy[0]+cl2buf->stats[1]*21/255*6;break;case 8:xy[2]=xy[0]+cl2buf->stats[2]*21/255*6;break;case 9:xy[2]=xy[0]+cl2buf->stats[3]*21/400*6;break;case 10:xy[2]=xy[0]+cl2buf->stats[4]*21/255*6;break;case 11:xy[2]=xy[0]+cl2buf->stats[5]*21/255*6;break;}g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);g_set_SprtXYZ(spr,xy,0xfff8);g_ivector_SetInitData(xy,(int*)&bf_s_xy[j][4],1);g_ivector_SLL_4(xy);g_set_SprtUV(spr,xy);}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+g_init_briefing_stagename_back(p->base.background);g=&p->base.gour;init_gour(g,1);g_ivector_SetInitData(xy,(int*)cl2_g_xy,gResV_div);g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);g_set_GourXYZ(g,xy,0xfff8);g->q[1]=0x180ffa0a0ULL;g->q[3]=0x180600000ULL;g->q[5]=0x180ffa0a0ULL;g->q[7]=0x180600000ULL;g_init_briefing_back(cl2buf->backs[i]);}
+#else
 p->base.tag[0]=GR_TAG[0]+3;p->base.tag[1]=GR_TAG[1];g_init_briefing_stagename_back(p->base.background);g=&p->base.gour;init_gour(g,1);g_ivector_SetInitData(xy,(int*)cl2_g_xy,gResV_div);g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);g_set_GourXYZ(g,xy,0xfff8);g->q[1]=0x180ffa0a0ULL;g->q[3]=0x180600000ULL;g->q[5]=0x180ffa0a0ULL;g->q[7]=0x180600000ULL;g_init_briefing_back(cl2buf->backs[i]);}
+#endif
 g_set_briefing_stagename(cl2buf->font);j=0;for(i=0;i<9;i++){short*pos=cl2_mj_xy[i];if(i<7||i>8)g_set_font_moji3(cl2buf->font,cl2_moji[i],pos,0);else{g_strcpy2(cl2buf->text,cl2_moji[i]);cl2buf->text_ids[j]=g_kPutNum3(cl2buf->font,cl2buf->text,pos,cl2buf->values[j]);j++;}}
 g_set_font_moji3(cl2buf->font,chara_name[cl2buf->name_id],cl2_mj_xy[9],0);cl2buf->field=cl2buf->button=-1;stgclear2_set_bu_kai();for(i=0;i<2;i++)cl2buf->goei[i]=-1;stgclear2_set_goei(1);cl2buf->counter=0;
 }

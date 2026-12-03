@@ -81,6 +81,18 @@ static __inline__ void sprt_fog(Sprite *p, short *xy, short *uv, int z)
     g_ivector_SetInitData(v,uv,1);g_ivector_SLL_4(v);
     g_set_SprtUV(p,v);
 }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the select packet's GIF tags are not written (its recorders read the sprites' and quads' words and say the
+   tags as calls) */
+static __inline__ void sptex_tag(u64 *tag, int n)
+{
+    (void)tag, (void)n;
+}
+static __inline__ void gr_tag(u64 *tag, int n)
+{
+    (void)tag, (void)n;
+}
+#else
 static __inline__ void sptex_tag(u64 *tag, int n)
 {
     tag[0] = SPTEX_TAG[0] + n;
@@ -91,6 +103,7 @@ static __inline__ void gr_tag(u64 *tag, int n)
     tag[0] = GR_TAG[0] + n;
     tag[1] = GR_TAG[1];
 }
+#endif
 static __inline__ void gourt_col(GourT *p, u64 c0, u64 c1, u64 c2, u64 c3)
 {
     p->v[0].color = c0; p->v[1].color = c1; p->v[2].color = c2; p->v[3].color = c3;
@@ -162,7 +175,11 @@ void init_charsel(void)
         g_set_vifcode4(pk, 0xd60);
 #if DW2_REGION >= DW2_REGION_EU
         /* Europe: the tag2 and tag0 GIF tags are written in place, like tag1 and tag5 (not through gr_tag / sptex_tag). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag */
+#else
         pk->tag2[0] = GR_TAG[0] + 1; pk->tag2[1] = GR_TAG[1];
+#endif
 #else
         gr_tag(pk->tag2, 1);
 #endif
@@ -177,7 +194,11 @@ void init_charsel(void)
         g_set_GourXYZ(g, work->vec, 0xfff0);
         cs_set_rgb0(g);
 #if DW2_REGION >= DW2_REGION_EU
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag */
+#else
         pk->tag0[0] = SPTEX_TAG[0] + 19; pk->tag0[1] = (SPTEX_TAG[1] & ~15ULL) | 7;
+#endif
 #else
         sptex_tag(pk->tag0, 19);
 #endif
@@ -196,8 +217,12 @@ void init_charsel(void)
             g_set_SprtUV(p, work->vec);
             r++;
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag */
+#else
         pk->tag1[0] = GT_TAG[0] + 4;
         pk->tag1[1] = (GT_TAG[1] & ~0xfULL) | 7;
+#endif
         t = pk->gt;
         for (j = 0; j < 4; j++, t++) {
             g_init_GourTex(t, cs_init_data[r][8] + 0x50);
@@ -217,7 +242,11 @@ void init_charsel(void)
         }
         fog_init(pk->fog, fog, work->fog_phase, pk->tag3);
         g_SelLR_init(pk->tag4, pk->sel, cs_init_data[19], 4, 0xffff);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        /* PC: no GIF tag */
+#else
         pk->tag5[0] = GR_TAG[0] + 6; pk->tag5[1] = GR_TAG[1];
+#endif
         for (j = 0; j < 6; j++) {
             g = &pk->cursor[j];
             init_gour(g, 1);
