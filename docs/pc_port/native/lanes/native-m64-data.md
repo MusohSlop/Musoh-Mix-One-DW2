@@ -56,5 +56,48 @@ NATIVE_PLAN.md on the branch, and a final message: what is typed, what remains f
 ## State
 
 - 2026-12-03: lane opened by main from e300363f (branch `native-m64-data`, worktree `..\worktrees\native-m64-data`).
+- 2026-12-03, handed back (main 9c82a1b9 merged in):
+  - **Goal 1 done.** Every pointer word of the data units is typed under the PC guard (155 tables in 31 units;
+    `tools/pc_port/data64.py plan|apply|check`); `data64.py check` compiles all 113 game data units for the PC in all
+    five releases at -m32 and -m64 with no error and no pointer/integer conversion; data64.md has 0 rows. The
+    32-bit image's non-debug sections were byte-identical to the parent's. No reader needed a typed view (they
+    declare pointer types already) except InitSnd's MovieId (the sector number written over the name). The data units
+    hold no DMA packet table with a pointer word.
+  - **Goal 2, done** (memory/files.md "State after lane native-m64-data"): include/dw2_fileptr.h; MotionEntry.param
+    (three loaders, set_motion), the model header (four relocators in the two release groups, two readers), the
+    free-object files (stage, item models, briefing objects and stage; include/020_stage.h), the texture animations,
+    the texture loaders' and WriteFrameBuffer's integer addresses, set_vu1_part_data's offsetof.
+  - **Goal 2, open**: the vertex animations (Stg_vanip: its 0x0c word holds a game object's address, which needs an
+    index or a side table, and the vertex list's per-part offsets), the water (slot_A419), CClothData::Create
+    (slot_D298, with native-m64-types' C++ object definitions), maindata 0x3e30 (shared with native-m64-types:
+    proposal in files.md). MotionData207 is native-m64-types' (an in-memory C++ view, not a file).
+  - Next for whoever continues: init_vertex_anim's family first (readers listed in files.md), then the water.
 
 ## Log
+
+- Decided (agent): a generator of its own (`tools/pc_port/data64.py`) instead of extending tools/data_units.py: the
+  data units were merged over five releases by data_regions.py and edited since; data64.py transforms the existing
+  text (the PS2 text untouched in each #else) and re-checks it, where redrafting would risk the PS2 text.
+- Decided (agent): a table's row is found from its words in every release (the shortest repeat whose columns are all
+  pointers/zeros or all numbers); where the words cannot show it (sMovieInfo's all-zero second column) the row comes
+  from the readers (data64.py ROWS). Vtables take cxx_virtual.py's `struct __dw2_vte`.
+- Decided (agent): g_seLocation/g_bgmLocation are sector numbers whose PS2 first value is a name's address that
+  nothing reads (InitSnd sets them first): 0 on x86-64 only, the 32-bit PC build keeps the PS2 text, so its bytes
+  stay the same.
+- Decided (agent): data units are proved against the PS2 with tools/data_check_all.py in five releases (verify5.sh
+  checks functions; a data unit has none).
+- Decided (agent): on the PC an offset is kept from the base its readers already hold (the table, the list, the
+  header, or the entry itself for MotionEntry.param, whose motion sets lie in three different loaded files), as a
+  signed 32-bit offset; all those buffers come from the game heap.
+- Decided (agent): SelectModelItem's size assertion only with 4-byte pointers: it is the model's item array in
+  memory (pMemAlign), not file layout; its readers' one definition is native-m64-types'.
+- Decided (agent): MotionData207 left to native-m64-types (a view of an in-memory C++ object), maindata 0x3e30
+  proposed, not changed (maindata's one definition is that lane's; the fix touches about 15 views).
+- 2026-12-03, the model header: the first Free Mode run crashed at character select; init_draw_model (slot_A177)
+  also reads the header's bone table, and JP/US link slot_A173's init_stage_model, not 024_ddinit's (EU/FR/DE):
+  every relocator and reader must be found in all five releases' link (pc_link.link_items).
+- Tests at hand-back (merged with main 9c82a1b9, against main's e300363f baselines): Free Mode digest PASS (12787
+  ticks compared, 0 differing), 30/30 frames; soak PASS (29926 ticks, 0 differing), 30/30 frames; opening PASS
+  (12936 ticks, 0 differing), 55/55 frames; the other four releases' Free Mode against main 9c82a1b9 built here
+  (lockstep, side by side): JP, EU, FR, DE digest PASS (13016, 10077, 10695, 12131 ticks compared, 0 differing),
+  30/30 frames each, no crash.

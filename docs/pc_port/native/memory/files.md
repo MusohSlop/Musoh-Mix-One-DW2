@@ -10,6 +10,33 @@ itself on the PS2, `(T *)((char *)base + field)` on the PC) is used where it is 
 leaves the field alone under the PC guard. None of it waits for Step 6; all of it is needed for 64-bit only (the
 32-bit PC build is exact as it is).
 
+## State after lane native-m64-data (2026-12-03)
+
+On the PC a word of a file's layout that the PS2 code turns into a pointer keeps an offset, and its readers add the
+base with `DW2_FILE_PTR(T, base, off)` (include/dw2_fileptr.h; a signed 32-bit offset). Every relocator of a
+structure is changed in every release's source (JP/US and EU/FR/DE can link different units: init_stage_model is
+slot_A173 in JP/US), and every reader found (grep of the PC link's units in all five releases).
+
+| Row | State |
+| --- | --- |
+| `init_vertex_anim` | **open**: items (from Stg_vanip), data, the vertex list (from each part) and the record's 0x0c word, which `link_van_with_gob` (slot_A49) fills with a game object's address (read by slot_A376, A52, draw_event_flag, draw_vertex_anim_object_one, vertex_anim_object_clip2): that word cannot hold an x86-64 pointer, so it needs an index or a side table (with the gob list's owner), and the vertex list's per-part offsets need rebasing to one base. Readers: anim_move_vertex_main, slot_A110/A376/A49/A52/A77, draw_event_flag (pEvent_flags->refs), draw_vertex_anim_object_one, vertex_anim_object_clip2. |
+| `init_briefing_object` | **done** (533cfe66): groups from the file, ObjectEntry.data from its group, kept; draw_briefing_object adds them; the assertions hold under -m64. |
+| `InitSelectCharaModels` | **done** (983c821e): the header's two words kept (set_draw_model, init_draw_model read them), MotionEntry.param kept as the set's offset from its entry (set_motion). SelectModelItem is not file layout (the model's item array): asserted only with 4-byte pointers. |
+| `init_event_motion` | **done** (983c821e): EventMotEnt is a MotionEntry; its param the stream's offset from the entry. |
+| `init_motion_data2` | **done** (983c821e): as InitSelectCharaModels (set_motion is the only reader of param). |
+| `init_texture_anim` | **done** (170b5fe7): each span keeps its offset from Stg_free_objp; anim_move_texture_main adds it. |
+| `init_water_object` | **open** (slot_A419): WaterRecord.pointers from Stg_wtrp and the words it points at; its readers (every_stage_anim_renew in slot_A77, the water's clip and draw code) were not changed. |
+| `init_all_free_object_data`, `initialize_model`, `init_free_model_data` | **done** (533cfe66): list offsets from the table, packet offsets from their list; include/020_stage.h's StageRefEntry/StageFreeObjects are offsets under the PC guard; readers draw_general_object_one, draw_model2 (the item models), draw_event_flag (free-object part), draw_briefing_stage (slot_A123). |
+| `setup_model` | **done** (983c821e), with the same header relocated by init_select_model, init_stage_model (024_ddinit and slot_A173) and InitResultModel (slot_A191). The item arrays the loaders build (the model's own memory) now hold a typed pointer and are sized by their type; their readers' views (ModelItem, nheader in port/src/native_model.c) are lane native-m64-types' and main's. |
+| `set_draw_model` | **done** (983c821e), and init_draw_model (slot_A177), the second reader of the header's bone table. |
+| `CClothData::Create` | **open** (slot_D298): the cloth record's buffers are offsets from the raw SCENE.SDF data made pointers in a record the C++ cloth classes read (CClothData's layout: lane native-m64-types' object definitions); to do with them. |
+| `CTexture::WriteFrameBuffer` | **done** (983c821e): `&env[context]` and char * arithmetic; not a file structure (an offset inside the object). |
+| `LoadClut0`, `LoadTim2Clt`, `LoadPixel` | **done** (983c821e): char * arithmetic on the tables. |
+| `MotionData207` | **not this lane's** (decided): a view of an in-memory C++ object (the scene's motion data and Motion207 inside an actor at fixed offsets), not a file; it goes with the C++ objects' one definition (native-m64-types). |
+| maindata `w3e30` | **open, shared**: 0x3e30 is the player's `Unit *` (`&unit_group[slot]`, written by init_comalgo, load_comalgo, set_army_data) in about 15 views; 0x3e34-0x3e36 are used (result, escape, retreat), so the pointer cannot grow. Proposal: on the PC the word keeps the offset from `unit_group` and the views read it through one accessor (maindata's one definition, lane native-m64-types); the digest then hashes an offset where it hashed a heap address (dw2_canon_word in main's ps2mem.c canonicalises that today). |
+
+The table below is lane native-memory's inventory (2026-12-02), unchanged.
+
 | Loader (file) | Structure, PS2 size | Pointer fields | Asserted |
 | --- | --- | --- | --- |
 | `init_vertex_anim` (019_stage2; the stage file's vertex animations, `Stg_vanip`) | AnimationList 8 (+4 per item), Animation 52, Part 48, Chunk 16 | `AnimationList.items[i]` (offset from the list), `Animation.data` (from the animation), `Animation.vertices`, and every word of the vertex list (from the part) | yes (4da2795c) |
