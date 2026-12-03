@@ -139,3 +139,6 @@ item, what is left for the 64-bit lane.
   `dw2_packet_buffer(0x100000)` etc. (named_memory.c: a 1 MB `dw2_big_alloc` block with the PS2 offsets), and
   dw2_canon_word maps that block to 0x100000. Tried on this branch: "a packet sent without its list" (render.c
   masks the sent address to 28 bits), so taken out again.
+- The 9.4 guard confirmed: e33f1882's own Free Mode runs of EU, FR and DE (recorded for this lane's comparison)
+  trap floats at two sites, both in dw2m_OuterProduct (vu0lib.c:106-107, x and y of the cross product): the NaN
+  that CollisionDetectUnitLine's stale up.z fed in. This branch's runs of the same releases have no float trap.
