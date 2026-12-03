@@ -1449,8 +1449,10 @@ and nothing draws at 120 between ticks whose runs have no names (effects from th
 Headless test input: `DW2_PAD="900:start,..."`
 (vertical blank: button; a script by blank count drifts with loading times; from the title, `start`, `down`,
 `cross` opens OPTIONS and `start`, `cross` MUSOU MODE), and `DW2_STICKS="tick:rx,ry,lx,ly;..."` for the analog
-sticks (0 to 255 each, 128 the middle; `port/src/services.c`). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
-`DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_NANSTEP` (`DW2_X87`, `DW2_VU0TEST` and `DW2_VU0CHECK` went with the VU0 interpreter, native plan Step 7.2).
+sticks (0 to 255 each, 128 the middle; `port/src/services.c`). Diagnostics: `DW2_TRACE=cd,snd`, `DW2_PROFILE`,
+`DW2_BACKTRACE_AT`, `DW2_PEEK`, `DW2_WATCHDOG` (`DW2_X87`, `DW2_VU0TEST` and `DW2_VU0CHECK` went with the VU0
+interpreter, native plan Step 7.2; `DW2_TRACE`'s `dma` and `vu`, `DW2_GSLOG`, `DW2_VU1DUMP` and `DW2_NANSTEP` with the
+graphics hardware and the instruction stepper, Step 6).
 
 ### Phase 6. Sound and movies
 
