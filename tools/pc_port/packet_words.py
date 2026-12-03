@@ -19,8 +19,13 @@ a statement of a function that writes a packet word:
   giftag  a 64-bit word shaped as a GIF tag (bits 16-45 zero, PRE/PRIM/FLG/NREG not all zero, FLG not 3), the
           same as part of a value or a call argument, a 128-bit constant holding one, or a store into a field of a
           structure laid out as a GIF tag (bit-fields of 15 and 1 bits first: NLOOP, EOP, then PRE, PRIM, FLG,
-          NREG, the register nibbles);
-  regs    the constant stored right after a GIF tag into the same object (the tag's register list);
+          NREG, the register nibbles); a tag built 32 bits at a time: two stores into an object's words 2n and
+          2n + 1 (`gifTag[0]`, `gifTag[1]`, or MEM[(int *)p + 8B] and + 12B) whose constants, or constant parts
+          (`(w * 2) | 0x8000`), make one; a read-modify-write of a tag word reached by its address or an index (or
+          a member named as a tag) that sets or clears EOP or replaces NLOOP (`((u32 *)last)[20] |= 0x8000`,
+          `*p &= 0xffff8000`: a member named otherwise, `unit->action |= 0x8000`, is a flag word);
+  regs    the constant stored right after a GIF tag into the same object (the tag's register list), or the 32-bit
+          pair after a tag built 32 bits at a time;
   copy    a read of a table whose file-scope initialiser holds such words (a packet template: KGR_TAG,
           VGT_TAG, REGSET_TAG ...), in a function: the template's words copied into a packet;
   test    a comparison with such a word (code that reads packet words).
@@ -33,12 +38,14 @@ never sets: a number with bit 31 set is a mask or a negative number far more oft
 initialisers of the preprocessed text (data units, static tables) are listed apart as `data` (words in the image,
 not built at run time; some are templates a function copies). One row per site (file, line, function, the word,
 the releases); DIR/sites.json. Each site is then matched with the documented exceptions below (EXCEPTIONS: words
-that are numbers, not packet words, and words the PC reads, with the reader), and with candidate readers: reads of
-the same field or global in the GIMPLE of every PC unit and in port/src.
+that are numbers, not packet words, and words the PC reads, with the reader; each names its file, its functions and
+its words, so that another word of the same file or function is a site outside them), and with candidate readers:
+reads of the same field or global in the GIMPLE of every PC unit and in port/src.
 
 report: docs/pc_port/native/memory/packetwords.md from DIR/sites.json. The VERDICT line (scan and report) counts
-the run-time sites (vif, giftag, regs, test) outside the documented exceptions: section 15's game-side check of
-item 1 is "packet_words.py: 0 sites outside the documented exceptions".
+the run-time sites (vif, giftag, regs, copy, test) outside the documented exceptions, and the faults of the
+exceptions' table (a row without its function or value filter, a row that matches no site): section 15's game-side
+check of item 1 is "packet_words.py: 0 sites outside the documented exceptions".
 """
 import argparse, collections, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
@@ -51,73 +58,109 @@ REGIONS = ('us', 'jp', 'eu', 'fr', 'de')
 DOC = ROOT / 'docs/pc_port/native/memory/packetwords.md'
 RUNTIME_KINDS = ('vif', 'giftag', 'regs', 'copy', 'test')
 
-# The documented exceptions: (file regex, function regex or None, value regex or None, class, why, reader).
-# class 'number': the word is not a packet word (the census matches its shape only); 'read': the PC reads it (the
-# reader's file:line), a site for main's port-side step; 'sdk': in an SDK-assisted unit outside the repository
-# (changed only through pc_syntax.PC_SDK_PATCH, main's).
+# The documented exceptions: (file regex, function regex, value regex, class, why, reader). Every row names its
+# functions and its words (the census's description of the word): a new word, or another word of the same file, is a
+# site outside the exceptions. class 'number': the word is not a packet word (the census matches its shape only);
+# 'read': the PC reads it (the reader's file:line), a site for main's port-side step; 'sdk': in an SDK-assisted unit
+# outside the repository (changed only through pc_syntax.PC_SDK_PATCH, main's).
 EXCEPTIONS = [
     # numbers of a packet word's shape
-    (r'include/ee_float\.h$', r'^ee_(number|sqrtf|fdiv)$', None, 'number',
+    (r'include/ee_float\.h$', r'^ee_(number|sqrtf|fdiv)$', r'^UNPACK V4-5 mask num 128 addr 0x0$', 'number',
      'the float exponent mask 0x7f800000 (Inf/NaN tests of the EE float model)', None),
     (r'src/game_c/045_msnd/|slot-B/.*slot_B_(ms|voiceoff)|slot-C/src/slot_C(308|309|60a|63|66|67|86)\.c$|slot-D/src/slot_D601\.c$',
-     None, None, 'number', 'the sound driver\'s command words (a command number in bits 24-31, bit 29 a note flag), '
-     'queued for the sound thread: not VIF codes', None),
-    (r'src/game_c/046_situmes/scenario_', None, None, 'number', 'a unit group\'s 64-bit flag word compared', None),
-    (r'src/game_c/021_frame/normal_action\.c$', r'^normal_action$', None, 'number', 'a motion\'s bit field compared', None),
-    (r'src/game_c/005_texture/Load(Clut0|Clut0ToAdr|Tim2Clt)\.c$', None, None, 'number',
+     r'^(ModifyId|NoteWord|ProgramWord|MenuWord|msSeOnId|msVoiceOff|msSeModifyIdEvent|msSeSetVolume)$',
+     r'^(DIRECT 0x0|UNPACK S-32 (mask )?num 0 addr 0x0|STMASK|FLUSH)$', 'number',
+     'the sound driver\'s command words (a command number in bits 24-31, bit 29 a note flag), queued for the sound '
+     'thread: not VIF codes', None),
+    (r'src/game_c/046_situmes/scenario_', r'^scenario_\w+$', r'^GIF tag nloop 0 prim\? 0x[0-9a-f]+ flg REGLIST nreg 16$',
+     'number', 'a unit group\'s 64-bit flag word compared', None),
+    (r'src/game_c/021_frame/normal_action\.c$', r'^normal_action$', r'^OFFSET 0x0$', 'number',
+     'a motion\'s bit field compared', None),
+    (r'src/game_c/005_texture/Load(Clut0|Clut0ToAdr|Tim2Clt)\.c$', r'^(LoadClut0|LoadClut0ToAdr|LoadTim2Clt)$',
+     r'^GIF tag nloop 0 flg PACKED nreg 8$', 'number',
      'a texture descriptor for r_texture_game (base blocks at bit 37, the load flag in bits 63/48-63): no GIF tag', None),
-    (r'src/game_c/044_kanji/KPutsSeatColor\.c$', None, None, 'number', 'an RGBAQ colour with alpha 0x30 (not STROW)', None),
-    (r'src/game_c/079_crystal/CRYSTAL_MakeCubePacket\.c$', r'^CRYSTAL_MakeCubePacket$', r'prim\?', 'number',
+    (r'src/game_c/044_kanji/KPutsSeatColor\.c$', r'^KPutsSeatColor$', r'^STROW$', 'number',
+     'an RGBAQ colour with alpha 0x30 (not STROW)', None),
+    (r'src/game_c/079_crystal/CRYSTAL_MakeCubePacket\.c$', r'^CRYSTAL_MakeCubePacket$',
+     r'^GIF tag nloop 0 prim\? 0x414 flg PACKED nreg 16$', 'number',
      'a BITBLTBUF value (the destination stride and format in bits 48-61)', None),
-    (r'src/game_c/079_crystal/CRYSTAL_MakeCubePacket\.c$', r'^CRYSTAL_RecordCube$', None, 'number',
+    (r'src/game_c/079_crystal/CRYSTAL_MakeCubePacket\.c$', r'^CRYSTAL_RecordCube$',
+     r'^GIF tag nloop 1 eop prim 0x2(1c|4c) flg PACKED nreg (9|6)$', 'number',
      'the recorder takes the PRIM bits of the face\'s tag constants (CubeTextureTag, CubeSpecularTag) as numbers; '
      'nothing is written', None),
+    (r'src/game_cpp/182_TextureManager/AddTextureFromDIB\.cpp$', r'^CTextureManager::AddTextureFromDIB$',
+     r'^GIF tag nloop 0 flg PACKED nreg 4$', 'number',
+     'TEX0 (TBW in bits 14-19, CLD 2 in bits 61-63) built for the texture\'s header: a register value, not a tag', None),
+    (r'slot-A/src/slot_A122\.c$|slot-A/src/slot_A172\.c$', r'^(disp_shadows|InitDrawVU1)$',
+     r'^a word of (gDispShadowHead|gInitVU1Packet) ', 'number',
+     'the template\'s address handed to d2s_ref_env (include/dw2_setprim_rec.h:348), which reads only its A+D pairs '
+     'from quadword 2: none of its packet words is copied or read', None),
     # read on the PC: the natives (port/src/native_stage.c, native_model.c) and the renderer's records (render.c) still
     # take these words as their input; main's port-side step (section 1 item 1) makes them read the values by name
-    (r'src/game_c/020_stage/init_env_packet\.c$', None, None, 'read',
+    (r'src/game_c/020_stage/init_env_packet\.c$', r'^init_env_packet$', r'^(MSCAL 0x(700|500|770|448)|MSCNT)$', 'read',
      'the stage program\'s start (MSCAL) and continuation (MSCNT) in the environment\'s last quadword, read as data',
      'port/src/native_stage.c:508 env_mark (dw2_native_env:231)'),
-    (r'src/game_c/020_stage/draw_briefing_object\.c$|slot-A/src/slot_A123\.c$', None, None, 'read',
-     'the briefing map\'s program start (MSCAL 0x380) put into the environment\'s last quadword',
+    (r'src/game_c/020_stage/draw_briefing_object\.c$|slot-A/src/slot_A123\.c$', r'^draw_briefing_(object|stage)$',
+     r'^MSCAL 0x380$', 'read', 'the briefing map\'s program start (MSCAL 0x380) put into the environment\'s last quadword',
      'port/src/native_stage.c:508 env_mark, 1778 brief_mark'),
-    (r'src/game_c/020_stage/(draw_one_cell|close_stage_base_data|init_stbase_head)\.c$|slot-A/src/slot_A183\.c$', None,
-     None, 'read', 'the stage cells\' batches: their UNPACKs to TOPS, STCYCL, MSCNT and the vertices\' GIF tags, taken '
-     'by the stage natives as the program\'s input', 'port/src/native_stage.c:220 (the cells\' job), 760 lay_segment, '
-     '550 third, 812 base_code (the GIF tags\' NLOOP)'),
-    (r'src/game_c/020_stage/draw_general_object_one\.c$|slot-A/src/slot_A(87|89|91|94|147|184)\.c$', None, None, 'read',
-     'the stage\'s register writes: a GIF tag (A+D) whose NLOOP counts the (value, address) pairs that follow',
-     'port/src/native_stage.c:259 dw2_native_direct, 273 dw2_native_gs (r_state_pairs counted by the record\'s word)'),
-    (r'slot-A/src/slot_A(182|185|88)\.c$', None, None, 'read',
-     'the 13 quadwords uploaded to VU qw 98-107 (fog constants, the vertices\' GIF tag, the matrices), the stage '
-     'program\'s input', 'port/src/native_stage.c:242-246 dw2_native_drawenv, 1828 drawenv_mark'),
-    (r'src/game_c/008_mdlview/draw_model_vu1\.c$|slot-A/src/slot_A17[27]\.c$|slot-A/src/slot_A122\.c$', None, None,
-     'read', 'the models\' packets (UNPACKs and the batches\' GIF tags) and INITIALIZE\'s set-up, the model natives\' '
-     'input', 'port/src/native_model.c:236 draw_batch, 388 emit (the GIF tag\'s NLOOP and PRIM); '
-     'native_stage.c:289 dw2_native_initdraw'),
-    (r'src/game_c/041_arrow/InitArrow\.c$', None, None, 'read',
-     'the arrow model\'s and lists\' VIF codes and GIF tag templates, read by the arrows\' program as VU data',
-     'port/src/native_stage.c:1945 draw_arrow, 1923 vm_kick (the tags\' NLOOP, FLG, NREG)'),
-    (r'src/game_c/035_particle/set_vu1_part_obj\.c$', None, None, 'read',
-     'the particles\' environment tag (PARTENVSET_TAG), read by the particles\' program as VU data',
-     'port/src/native_stage.c:2256 dw2_native_particle_env'),
-    (r'slot-B/artifacts/slot_B_resume053/particle_data_typedself\.cpp$', None, r'GIF tag|register list', 'read',
+    (r'src/game_c/020_stage/draw_one_cell\.c$', r'^draw_one_cell_image$',
+     r'^GIF tag nloop (2 flg PACKED nreg 1|4 prim 0x23c flg PACKED nreg 3)$', 'read',
+     'a stage cell\'s two GIF tags (its A+D pairs\', its vertices\') in the batch laid out as the program reads it',
+     'port/src/native_stage.c:216 dw2_native_cell_image, 539 lay_out, 550 third, 812 base_code (the tags kicked)'),
+    (r'src/game_c/020_stage/(draw_one_cell|close_stage_base_data)\.c$|slot-A/src/slot_A183\.c$',
+     r'^(FlushCells|close_stage_base_data|flush_blocks)$', r'^GIF tag word: EOP set ', 'read',
+     'the batch\'s last vertices\' tag ended (EOP) at the batch\'s close',
+     'port/src/native_stage.c:539 lay_out, 812 base_code (the tags kicked)'),
+    (r'slot-A/src/slot_A(182|185|88)\.c$', r'^(set_stage_draw_env|draw_stage_transparent|set_world_env)$',
+     r'^GIF tag nloop 0 eop prim 0x27d flg PACKED nreg 3$', 'read',
+     'the vertices\' GIF tag of the 10 quadwords uploaded to VU qw 98-107, the stage program\'s input',
+     'port/src/native_stage.c:1828 drawenv_mark (1831: denv.gif)'),
+    (r'src/game_c/041_arrow/InitArrow\.c$', r'^InitArrow$',
+     r'^(GIF tag nloop (1 flg PACKED nreg 1|51 prim 0x23b flg PACKED nreg 3|12 eop prim 0x27b flg PACKED nreg 3)|'
+     r'register list 0x(e|412))$', 'read',
+     'the arrow model\'s GIF tag templates and their register lists, read by the arrows\' program as VU data',
+     'port/src/native_stage.c:1945 draw_arrow (the model from qw 1), 1923 vm_kick (the tags\' NLOOP, FLG, NREG)'),
+    (r'src/game_c/035_particle/set_vu1_part_obj\.c$', r'^set_vu1_part_obj$',
+     r'^(GIF tag nloop 40 eop prim 0x254 flg PACKED nreg 9|register list 0x424242421) \(two 32-bit words\)$', 'read',
+     'the particles\' draw packet\'s GIF tag and its register list (drawPacket.gifTag), read by the particles\' '
+     'program as VU data', 'port/src/native_stage.c:2265 dw2_native_particle_env (the texture coordinates and the tag)'),
+    (r'slot-B/artifacts/slot_B_resume053/particle_data_typedself\.cpp$', r'^MakeParticleDataPS2$',
+     r'^(GIF tag nloop 1 eop prim 0x5c flg PACKED nreg 9|register list 0x424242421)$', 'read',
      'the particle\'s GIF tag (qw 16 of the 9 copied), read by ParticleVu1 as VU data',
      'port/src/native_stage.c:3637 dw2_scene_block, 2389 sh_end (the tag\'s NLOOP, FLG, NREG)'),
-    (r'src/game_c/033_locus/InitLocusData\.c$|slot-C/src/slot_C02\.c$', None, None, 'read',
-     'the trail\'s packet: its tag word carries the PRIM the game changes (set_locus_tex_on)',
-     'include/dw2_setprim_rec.h:293 (the trail\'s recorder reads PRIM from the tag word)'),
-    (r'src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj\.cpp$|include/141_ClothObj\.h$|'
-     r'src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib\.cpp$', None, None, 'read',
-     'a frame\'s vertex packets (an envelope\'s, a cloth\'s): UNPACKs to TOPS and the MSCNT, decoded by the scenes\' '
-     'natives', 'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3669)'),
-    (r'src/game_cpp/159_PlaneObj2/AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager\.cpp$', None, None, 'read',
+    (r'src/game_c/033_locus/InitLocusData\.c$', r'^InitLocusData$', r'^GIF tag nloop 34 eop prim 0x24c flg PACKED nreg 3$',
+     'read', 'the trail\'s strip tag: the word keeps the PRIM the game changes (set_locus_tex_on)',
+     'include/dw2_setprim_rec.h:293 d2s_ref_locus (the PRIM, bits 47-57 of the tag word)'),
+    (r'slot-C/src/slot_C02\.c$', r'^set_locus_tex_on$', r'^GIF tag nloop 0 prim\? 0x10 flg PACKED nreg 16$', 'read',
+     'the trail\'s PRIM: its texture bit (TME) set and cleared in the strip tag\'s word',
+     'include/dw2_setprim_rec.h:293 d2s_ref_locus (the PRIM, bits 47-57 of the tag word)'),
+    (r'include/141_ClothObj\.h$', r'^CClothObj::CClothPrim::CClothPrim$', r'^(UNPACK V3-32 num 0 addr 0x0 flg|MSCNT)$',
+     'read', 'a cloth\'s frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes\' natives',
+     'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3669)'),
+    (r'src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj\.cpp$', r'^CreateEnvelope$',
+     r'^(UNPACK V3-32 num 0 addr 0x0|MSCNT)$', 'read',
+     'an envelope\'s frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes\' natives',
+     'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3669)'),
+    (r'src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib\.cpp$', r'^CClothData::CreateFlagData$',
+     r'^(UNPACK V4-32 num 0 addr 0x0 flg|GIF tag nloop 0 eop prim 0x1c flg PACKED nreg 3 \(two 32-bit words\)|'
+     r'register list 0x412( \(two 32-bit words\))?)$', 'read',
+     'a flag\'s strip packet: the UNPACK to TOPS (decoded) and the strip\'s GIF tag with its register list (in the '
+     'unpacked data, kicked by the scene program)',
+     'port/src/native_stage.c:3406 sc_decode (dw2_scene_batch:3669), the program\'s kick (sh_end:2389)'),
+    (r'src/game_cpp/159_PlaneObj2/AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager\.cpp$',
+     r'^CPlaneObj2::AddChunkNormalPacket$', r'^GIF tag nloop 0 prim 0x1c flg PACKED nreg 3$', 'read',
      'the plane\'s batch built by the frame (its GIF tag first), copied as the program reads it at TOP',
      'port/src/native_stage.c:3695 dw2_scene_image'),
-    (r'src/game_cpp/182_TextureManager/(Create|AddTextureFromDIB)\.cpp$|slot-E/src/slot_E33\.cpp$|'
-     r'src/game_cpp/185_PacketUtils/|slot-A/src/slot_A176\.cpp$|slot-A/src/slot_A92\.c$', None, None, 'read',
-     'GS environment and image-transfer records (a GIF tag and its A+D pairs or image block), read as records',
-     'port/src/render.c:1124 r_draw_env (the tag\'s NLOOP), 477 dw2_render_play (its PRIM), 1151 r_image_load_init; '
-     'draw2d.c d2_list_ads / d2_late (the opening\'s late blocks)'),
+    (r'src/game_cpp/182_TextureManager/AddTextureFromDIB\.cpp$', r'^(SetTag|CTextureManager::AddTextureFromDIB)$',
+     r'^GIF tag nloop 0 flg IMAGE nreg 16$', 'read',
+     'a texture image\'s GIF tag (IMAGE): its NLOOP counts the texels\' quadwords',
+     'src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp:86 dw2_list_xfer (gifTagLow & GifLoopCountMask)'),
+    (r'slot-A/src/slot_A92\.c$', r'^set_dimx$', r'^a word of gSetDIMX ', 'read',
+     'the dither record (gSetDIMX): its tag\'s NLOOP counts its A+D pairs',
+     'port/src/render.c:1124 r_draw_env (the NLOOP), 492 dw2_render_play (PRE and PRIM)'),
+    (r'slot-A/src/slot_A92\.c$', r'^SetGsRegster$', r'^GIF tag nloop 1 eop prim 0x0 flg PACKED nreg 1$', 'read',
+     'the register write\'s record: its tag\'s NLOOP counts its A+D pair, PRE and PRIM say a primitive',
+     'port/src/render.c:1124 r_draw_env (the NLOOP), 492 dw2_render_play (PRE and PRIM)'),
 ]
 
 VIF_OPS = {0x01: 'STCYCL', 0x02: 'OFFSET', 0x03: 'BASE', 0x04: 'ITOP', 0x05: 'STMOD', 0x06: 'MSKPATH3', 0x07: 'MARK',
@@ -298,15 +341,105 @@ def lhs_base(lhs):
     return m.group(1) if m else lhs
 
 
+# GIMPLE's temporaries (_5, D.2891, p.4_19, CubeTextureTag.10_2)
+TEMP = re.compile(r'(?:_\d+|D\.\d+|[A-Za-z_]\w*\.\d+(?:_\d+)?)$')
+# read-modify-writes of a GIF tag's low word: (operator, the constant's low 32 bits) -> what it does
+TAG_RMW = {('|', 0x8000): 'EOP set (|= 0x8000)', ('&', 0xffff7fff): 'EOP cleared (&= ~0x8000)',
+           ('&', 0xffff8000): 'NLOOP replaced (&= ~0x7fff)'}
+
+
+def word_ref(lhs):
+    """(base, 32-bit word index) of a store into one 32-bit word of an object: `A[3]` (an element of an array whose
+    elements may be 32-bit words) or `MEM[(unsigned int *)p + 8B]`; None otherwise."""
+    m = re.match(r'^MEM\[\(([\w ]+) \*\)(\S+?)(?: \+ (\d+)B)?\]$', lhs)
+    if m:
+        t, off = m.group(1), int(m.group(3) or 0)
+        if 'int' not in t or 'long' in t or 'short' in t or off % 4:
+            return None
+        return m.group(2), off // 4
+    m = re.match(r'^(.+)\[(\d+)\]$', lhs)
+    return (m.group(1), int(m.group(2))) if m else None
+
+
+def word_stores(lhs, rhs, consts, loads, rmw, w32, paired, local):
+    """The GIF tag words a store builds 32 bits at a time (a function's state in consts, loads, rmw, w32, paired):
+    two 32-bit stores into one object's words 2n and 2n + 1 whose constants (or constant parts: `n | 0x8000`) make a
+    GIF tag, and the pair after such a tag (its register list); a read-modify-write of a tag word's EOP bit or NLOOP
+    (`((u32 *)Pinf.last)[20] |= 0x8000`). [(kind, description)]."""
+    out = []
+    if TEMP.match(lhs) or lhs in local:
+        # a temporary or a local: its constant part, whether it is a load, a read-modify-write of tag bits
+        for k in [k for k in w32 if re.match(r'^\*?%s(?:$|->|\.|\[| )' % re.escape(lhs), k)]:
+            del w32[k]                      # (a pointer moved: its words are another object's)
+        m = re.match(r'^(-?\d+)$', rhs) or re.match(r'^(?:(\S+) ([|+]) (-?\d+)|(-?\d+) ([|+]) (\S+))$', rhs)
+        consts.pop(lhs, None)
+        rmw.pop(lhs, None)
+        loads.discard(lhs)
+        cast = re.match(r'^\([\w ]+\) (\S+)$', rhs)
+        if cast:                            # (a conversion: what the value was)
+            x = cast.group(1)
+            if x in consts:
+                consts[lhs] = consts[x]
+            if x in rmw:
+                rmw[lhs] = rmw[x]
+            if x in loads:
+                loads.add(lhs)
+        elif m and m.lastindex == 1:
+            consts[lhs] = int(m.group(1))
+        elif m:
+            x, op, c = (m.group(1), m.group(2), int(m.group(3))) if m.group(1) else (m.group(6), m.group(5), int(m.group(4)))
+            consts[lhs] = c
+            if op == '|' and x in rmw:
+                rmw[lhs] = rmw[x]
+            elif x in loads and (op, c & 0xffffffff) in TAG_RMW:
+                rmw[lhs] = TAG_RMW[(op, c & 0xffffffff)]
+        else:
+            m = re.match(r'^(\S+) & (-?\d+)$', rhs)
+            if m and m.group(1) in loads and ('&', int(m.group(2)) & 0xffffffff) in TAG_RMW:
+                rmw[lhs] = TAG_RMW[('&', int(m.group(2)) & 0xffffffff)]
+            elif ' ' not in rhs and re.search(r'^\*|^MEM\[|->|\.|\[', rhs) and not TEMP.match(rhs):
+                loads.add(lhs)
+        return out
+    mem = MEMBER.findall(lhs)
+    if rhs in rmw and (re.search(r'\]$', lhs) or lhs.startswith('*') or
+                       (mem and re.search(r'tag|Tag|TAG|gif|Gif|GIF', mem[-1]))):
+        # (a word reached by its address or an index, or a member named as a tag: a member named otherwise with bit
+        # 15 set or cleared is a flag word, `unit->action |= 0x8000`)
+        out.append(('giftag', 'GIF tag word: %s' % rmw[rhs]))
+    ref = word_ref(lhs)
+    v = int(rhs) if re.match(r'^-?\d+$', rhs) else consts.get(rhs)
+    if ref is None or v is None or not -0x80000000 <= v <= 0xffffffff:
+        return out
+    base, i = ref
+    words = w32.setdefault(base, {})
+    words[i] = v & 0xffffffff
+    p = i & ~1
+    if (base, p) in paired or p not in words or p + 1 not in words:
+        return out
+    tag = gif_name(words[p] | words[p + 1] << 32)
+    if tag:
+        paired.add((base, p))
+        out.append(('giftag', tag + ' (two 32-bit words)'))
+        p += 2                              # its register list, when already written
+    elif (base, p - 2) not in paired:
+        return out
+    if (base, p) not in paired and p in words and p + 1 in words and (words[p] or words[p + 1]):
+        paired.add((base, p))
+        out.append(('regs', 'register list 0x%x (two 32-bit words)' % (words[p] | words[p + 1] << 32)))
+    return out
+
+
 def scan_gimple(g, tagf, otherf):
     """Sites and reads of one unit's GIMPLE. sites: (file, line, func, kind, word, text); reads: {member: [(file, line)]},
     globals read: {name: [(file, line)]}."""
     sites, reads = [], collections.defaultdict(set)
     func, last, local = None, None, set()
     pending_tag = None          # (base, func) of the last GIF tag store, for its register list
+    consts, loads, rmw, w32, paired = {}, set(), {}, {}, set()
     for raw in g.split('\n'):
         if HEADER.match(raw):
             func, last, pending_tag = func_name(raw), None, None
+            consts, loads, rmw, w32, paired = {}, set(), {}, {}, set()
             local = set(re.findall(r'[(,]\s*[^,()]*?(\w+)\s*(?=[,)])', raw.split(' (', 1)[1] if ' (' in raw else ''))
             continue
         if func is None:
@@ -369,6 +502,7 @@ def scan_gimple(g, tagf, otherf):
                   and re.match(r'^\s*-?\d+\s*;?\s*$', rhs) and int(re.sub(r'[^\d-]', '', rhs)) != 0):
                 words.append(('regs', 'register list 0x%x' % (int(re.sub(r'[^\d-]', '', rhs)) & 0xffffffffffffffff)))
                 pending_tag = (pending_tag[0], None)
+            words += word_stores(lhs.strip(), rhs.strip().rstrip(';').strip(), consts, loads, rmw, w32, paired, local)
         if not words:
             continue
         hs = sorted(handles(lhs, local)) if lhs else []
@@ -465,11 +599,25 @@ def port_reads():
 
 
 def exception_of(s):
-    for fre, fnre, vre, cls, why, reader in EXCEPTIONS:
-        if re.search(fre, s['file']) and (fnre is None or re.search(fnre, s['function'] or '')) and \
-                (vre is None or re.search(vre, s['word'])):
-            return dict(cls=cls, why=why, reader=reader)
+    for n, (fre, fnre, vre, cls, why, reader) in enumerate(EXCEPTIONS):
+        if fnre is None or vre is None:
+            continue                        # (not an exception: every row names its functions and words)
+        if re.search(fre, s['file']) and re.search(fnre, s['function'] or '') and re.search(vre, s['word']):
+            return dict(cls=cls, why=why, reader=reader, row=n)
     return None
+
+
+def exception_problems(rows):
+    """The table's faults: a row without its function or value filter (it would pass any word of its files), a row
+    that matches no site (stale: its words are gone, or its filters are wrong)."""
+    used = {r['exception']['row'] for r in rows if r.get('exception')}
+    out = []
+    for n, (fre, fnre, vre, cls, why, reader) in enumerate(EXCEPTIONS):
+        if fnre is None or vre is None:
+            out.append('exception %d (%s) has no %s filter' % (n, fre, 'function' if fnre is None else 'value'))
+        elif n not in used:
+            out.append('exception %d (%s, %s, %s) matches no site' % (n, fre, fnre, vre))
+    return out
 
 
 def verdict(rows):
@@ -544,17 +692,23 @@ def scan(a):
     out.mkdir(parents=True, exist_ok=True)
     (out / 'sites.json').write_text(json.dumps(dict(units=len(pre), texts=len(keys), errors=errors, sites=rows),
                                                indent=1) + '\n')
-    summary(rows, errors)
-    return 0 if not verdict(rows) and not errors else 1
+    return summary(rows, errors)
 
 
 def summary(rows, errors):
+    """Print the counts and the VERDICT line; 0 for PASS (no site outside the exceptions, no error, no fault in the
+    exceptions' table), 1 for FAIL."""
     c = collections.Counter(r['kind'] for r in rows)
     op = verdict(rows)
+    bad = exception_problems(rows)
     fns = collections.Counter((r['file'], r['function']) for r in op)
     print('sites: %s; outside the exceptions: %d sites in %d functions; errors %d' % (dict(c), len(op), len(fns), len(errors)))
-    print('VERDICT packet_words: %s (%d run-time sites outside the documented exceptions)'
-          % ('PASS' if not op and not errors else 'FAIL', len(op)))
+    for p in bad:
+        print('EXCEPTIONS: ' + p)
+    ok = not op and not errors and not bad
+    print('VERDICT packet_words: %s (%d run-time sites outside the documented exceptions; %d faults in the exceptions)'
+          % ('PASS' if ok else 'FAIL', len(op), len(bad)))
+    return 0 if ok else 1
 
 
 # -------------------------------------------------------------------------------------------------------- report
@@ -573,13 +727,17 @@ def report(a):
     read = [r for r in run if r['exception'] and r['exception']['cls'] == 'read']
     nums = [r for r in run if r['exception'] and r['exception']['cls'] != 'read']
     data = [r for r in rows if r['kind'] == 'data']
+    bad = exception_problems(rows)
     L = ['# Packet words the PC build writes (section 1 item 1, the game side)', '',
          'Generated by `tools/pc_port/packet_words.py` (lane native-initwords): `scan --out DIR` on the build guest, then',
          '`report --scan DIR`. Do not edit by hand. One row per site: a statement of the PC build\'s preprocessed game',
          'source (five releases) that writes a VIF code or a GIF tag, compiled to GIMPLE so that every macro, enumerator',
-         'and constant expression is folded (the tool\'s docstring has the rules).', '',
-         '**VERDICT: %s** (%d run-time sites outside the documented exceptions; %d preprocessed units, %d texts, %d errors).'
-         % ('PASS' if not op and not d['errors'] else 'FAIL', len(op), d['units'], d['texts'], len(d['errors'])), '',
+         'and constant expression is folded (the tool\'s docstring has the rules). Every documented exception names its',
+         'file, its functions and its words: another word, even in the same function, is a site outside them.', '',
+         '**VERDICT: %s** (%d run-time sites outside the documented exceptions; %d faults in the exceptions; %d '
+         'preprocessed units, %d texts, %d errors).'
+         % ('PASS' if not op and not d['errors'] and not bad else 'FAIL', len(op), len(bad), d['units'], d['texts'],
+            len(d['errors'])), '',
          '| | sites | functions |', '|---|---:|---:|']
     for name, rs in (('outside the exceptions (to guard out)', op), ('read on the PC (main\'s port side)', read),
                      ('documented: not packet words, or SDK units', nums), ('data: words in initialisers (not built at run time)', data)):
@@ -618,13 +776,14 @@ def report(a):
     for r in data:
         L.append('| %s:%d | %s | %s | %s |' % (r['file'], r['line'], md(r['word']), ','.join(r['regions']),
                                              md('`%s`' % r['text'][:100])))
+    if bad:
+        L += ['', '## Faults in the exceptions', '']
+        L += ['- ' + md(p) for p in bad]
     if d['errors']:
         L += ['', '## Errors', '']
         L += ['- %s (%s): %s' % (e['source'], e['region'], md(e['error'])[:200]) for e in d['errors']]
-    Path(a.doc).write_text('\n'.join(L) + '\n', encoding='utf-8', newline='\n') if sys.version_info >= (3, 10) else \
-        Path(a.doc).write_bytes(('\n'.join(L) + '\n').encode('utf-8'))
-    summary(rows, d['errors'])
-    return 0 if not op and not d['errors'] else 1
+    Path(a.doc).write_bytes(('\n'.join(L) + '\n').encode('utf-8'))
+    return summary(rows, d['errors'])
 
 
 def dump(a):
