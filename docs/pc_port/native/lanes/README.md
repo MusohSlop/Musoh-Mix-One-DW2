@@ -27,6 +27,7 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-blur | `native-blur`, `..\worktrees\native-blur` | [native-blur.md](native-blur.md): the feedback blur (stage intro, opening scene 06) as the PS2 shows it; done, merged (d36f7c03) |
 | native-m64-port | `native-m64-port`, `..\worktrees\native-m64-port` | [native-m64-port.md](native-m64-port.md): 64-bit: the `-m64` switch, the link's x86-64 checks, port/src for 64-bit, a digest across widths; owns port/ and the build tools for its run |
 | native-libm | `native-libm`, `..\worktrees\native-libm` | [native-libm.md](native-libm.md): the game's float maths as the port's own (newlib's), the same in the Linux and Windows programs |
+| native-initwords | `native-initwords`, `..\worktrees\native-initwords` | [native-initwords.md](native-initwords.md): section 1 item 1, game side: no VIF code or GIF tag written on the PC (a census tool, the init functions' and builders' packet words guarded out) |
 
 ## Rules every lane keeps
 

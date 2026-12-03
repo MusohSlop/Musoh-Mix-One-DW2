@@ -41,6 +41,47 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-03 (evening): the 64-bit game lanes' second runs merged, a final-audit tool, lane native-initwords.**
+- Merged native-m64-data (0b1a0149; the lane is done) and native-m64-types' second run (f7abc34d). Exit test of the
+  merged tree, guest, against bc6c9a2b's build beside it (both `DW2_DIGESTREL=1`, side by side, loaded guest): Free
+  Mode 6,791 ticks and soak 11,839 every tick equal, 30/30 frames each; the opening 3,403 ticks equal, 27/29 frames
+  (2700 and 2800, the blur's, which differ between two runs of one program too); five releases 0 failed; verify5 of
+  the six game units both lanes edited: 6 of 6 functions match in each release. standing5's records at bc6c9a2b
+  (`~/dw2-baselines/native-bc6c9a2b9`): free and soak in five releases, 10 passed, no float trap.
+- native-m64-types' third run opened (d86ee5ce): CHumanObj, CEffect3D, native-m64-data's leftovers, the C types,
+  the SDK-assisted units' views. **Decided (main): the SDK-assisted units stay outside the repository** (the
+  matching project's own archive); their PC changes are `PC_SDK_PATCH` entries in pc_syntax.py (the PC compile's
+  copy only, so the PS2 match cannot move).
+- **`tools/pc_port/final_audit.py`** (cf674271 and after): section 15's lines a program can check. `image` at
+  bc6c9a2b: PASS in five releases (item 8's files gone and not included, `nm` clean, no `.vutext`/`.vudata`, PIE,
+  `abi_report.json` empty, linux_abi.c and signals.c gone, the SSE mask); `run`: the program, its heap and its stack
+  at different addresses run to run (repeated up to five runs, as a 32-bit program's load address has 8 bits of
+  randomisation), signals caught only the crash logger's (4, 7, 8, 11) and glibc's own (33); `source` (10,217
+  preprocessed units of five releases): one leftover found and fixed, check_hit_part_frame.c's PC copy read the
+  frame parity at 0x70003ffc (a `PC_SDK_PATCH` entry: it reads `dw2_frame_parity`). An adversarial review (four
+  lenses, a skeptic per finding: 12 findings, 2 confirmed) made the run check repeat on a chance coincidence and the
+  source verdict name each `| 0x20000000` that makes no address. **Decided (agent): the source line reads "no
+  `| 0x20000000` that makes an address"**: the six left are bit 29 of the sound driver's note word (msSeOn3DEnv,
+  msVoiceOn3D, slot_B_voiceoff, slot_C66/67/86), the line's intent is section 1 item 6's uncached mirror, and spelling
+  the same bit differently in six matched units would prove nothing. **Decided (agent): `port/tests/ref` stays** (the
+  old VU0 replay as port/tests/vu0_equal.c's oracle for decision 3, bit-identical VU0 maths; no program build reads
+  port/tests); the audit's item-8 line is about the program's sources.
+- Found by the review (not the tool's lines; main's next port items once native-m64-port hands port/ back):
+  section 1 item 1 is not yet true: render.c's `gif_scan` reads the VU programs' output as GIF data
+  (`dw2_native_draw`), native_stage.c's `env_mark` reads VIF codes; the game still writes packet words nobody reads
+  (lane native-initwords, below). The Windows mmap (posix.c) places blocks from a fixed 0xb0000000 down in every run
+  (address randomisation for the Windows audit line). runtime.c's crash report still reads arguments in the old RAM
+  window 0x00100000-0x01ffffc0 and runs without its own stack. Dead IPU/DMA register words in
+  `src/game_cpp/_data/data_only_var.c/_data.c` (never read). port/src/frame_parity.c's second check_hit_part can go
+  now that the SDK copy reads the variable.
+- **Lane native-initwords opened** (brief lanes/native-initwords.md): a census of the VIF codes and GIF tags the PC
+  build still writes (`packet_words.py`, to become item 1's game-side audit check), and those writes guarded out
+  function by function where nothing on the PC reads them.
+- Two mistakes of main's on the guest: a `pkill -x dw2-us` killed every lane's US runs for a moment (the lanes were
+  told; main's exit test was run again); and the messages telling them started a second copy of each running lane
+  agent in its worktree for about five minutes (native-m64-types' copy touched the cloth files; stopped, the lanes'
+  own agents went on). Lane agents of a workflow are not reached by a message: note in a lane's brief instead.
+
 **Main, 2026-12-03 (afternoon): four lanes merged, the digest made reproducible, two lanes opened.**
 - Merged: native-m64-data (77676a3d), native-m64-types (09ee4651: the merged Linux program's .text/.data/.bss
   byte-identical to the parent's), native-win (a55fc1a7: Linux and Windows-under-Wine Free Mode equal to the
@@ -1353,7 +1394,7 @@ The migration is finished when every line below is true for all five releases, o
 - [ ] The files named in section 1, item 8, are gone, and nothing includes them.
 - [ ] `nm` on the image shows no symbol matching `sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)`, `dw2_vu`, `dw2_gs`, `dw2_dma`, `iop_`, `spu_` or `ps2mem`.
 - [ ] The image has no `.vutext` or `.vudata` section.
-- [ ] A search of the PC build's preprocessed game source finds no `0x1000`, `0x1100`, `0x1200` or `0x7000` address constant used as a pointer, and no `| 0x20000000`.
+- [ ] A search of the PC build's preprocessed game source finds no `0x1000`, `0x1100`, `0x1200` or `0x7000` address constant used as a pointer, and no `| 0x20000000` that makes an address (the uncached mirror; bit 29 of the sound driver's note word is a number, and `tools/pc_port/final_audit.py source` names each such site in its verdict).
 - [ ] The process map has no mapping at a fixed address; address randomisation is on.
 - [ ] No signal or exception handler is installed except the crash logger.
 - [ ] SSE exceptions are masked.
