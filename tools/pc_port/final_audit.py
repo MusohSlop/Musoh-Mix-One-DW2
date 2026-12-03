@@ -4,6 +4,7 @@
     python3 tools/pc_port/final_audit.py source --out DIR [--regions us,jp,eu,fr,de] [--jobs 6]
     python3 tools/pc_port/final_audit.py image  --lin LIN --pc PC [--regions ...] [--win WIN]
     python3 tools/pc_port/final_audit.py run    --lin LIN [--regions ...] [--secs 25]
+    python3 tools/pc_port/final_audit.py port
 
 source: every game unit the PC link compiles in each release (pc_link.link_items), preprocessed as the PC build
 compiles it (m64_audit.preprocess, -m32), is searched for a PS2 address constant used as a pointer (a hardware page
@@ -25,6 +26,10 @@ when no mapping of the program, its heap or its anonymous blocks is at the same 
 [vdso]/[vvar] pages are the kernel's and named apart), and the signals the process catches are only the crash
 logger's (SIGSEGV, SIGBUS, SIGILL, SIGFPE). The SSE exception mask is a static check in the report (runtime.c
 dw2_fpu_mode: MXCSR 0x1f80 | RC | FTZ | DAZ, every exception masked; only DW2_FPESITES, a diagnostic, arms them).
+
+port: section 1 item 1, the port side: tools/pc_port/port_words.py's census of port/ (and the port's headers in
+include/) for code that builds or takes apart a VIF code or a GIF tag; its VERDICT line (0 sites outside the
+documented exceptions, which name a format a file carries or a number of the same shape).
 """
 import argparse, collections, concurrent.futures as cf, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -243,9 +248,20 @@ def run(a):
     return 0 if ok else 1
 
 
+def port(a):
+    """section 1 item 1, the port side: port/ builds and reads no VIF code or GIF tag (tools/pc_port/port_words.py)"""
+    r = subprocess.run([sys.executable, str(ROOT / 'tools/pc_port/port_words.py')], capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    for l in lines[:-1]:
+        print(l)
+    print(lines[-1] if lines else 'VERDICT port: FAIL (port_words.py gave nothing: %s)' % r.stderr[-300:])
+    return r.returncode
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('port')
     s = sub.add_parser('source')
     s.add_argument('--out', required=True)
     s.add_argument('--jobs', type=int, default=6)
@@ -260,8 +276,8 @@ def main():
     for p in (s, i, r):
         p.add_argument('--regions', default=','.join(REGIONS))
     a = ap.parse_args()
-    a.regions = [x for x in a.regions.split(',') if x]
-    sys.exit(dict(source=source, image=image, run=run)[a.cmd](a))
+    a.regions = [x for x in getattr(a, 'regions', '').split(',') if x]
+    sys.exit(dict(source=source, image=image, run=run, port=port)[a.cmd](a))
 
 
 if __name__ == '__main__':

@@ -41,15 +41,16 @@ void InitLocusData(void *data)
     for(j=0;j<2;j++,packet++) {
         Qword *q=(Qword *)packet->vertices;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-        /* (PC: the three state words' pairs and the strip tag's word, which keeps the PRIM the trail's recorder reads
-           (include/dw2_setprim_rec.h, d2s_ref_locus); no VIF quadword, no A+D tag, no register lists) */
+        /* (PC: the three state words' pairs, and in the strip tag's place the strip's PRIM by itself (a triangle strip,
+           Gouraud, blended, the second set-up: 0x24c; set_locus_tex_on turns its texture bit on and off), which the
+           trail's recorder reads by name (include/dw2_setprim_rec.h, d2s_ref_locus); no VIF quadword, no GIF tag) */
         packet->tags[2]=gLocusTex0;
         packet->tags[3]=7;
         packet->tags[4]=0x48;
         packet->tags[5]=0x43;
         packet->tags[6]=0x51ff9;
         packet->tags[7]=0x48;
-        packet->tags[8]=0x3126400000008022ULL;
+        packet->tags[8]=0x24c;
 #else
         packet->dma[0]=0x11000000;
         packet->dma[1]=0;

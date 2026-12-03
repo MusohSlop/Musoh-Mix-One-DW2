@@ -16,6 +16,26 @@ extern "C" {
 
 enum { DW2_NO_LIGHT_ENGINE = 1, DW2_FIX_ENGINE, DW2_SHADOW_ENGINE, DW2_PARALLEL_ENGINE, DW2_POINT_ENGINE };
 
+/* The stage's drawing program a stage set-up starts (init_env_packet's mode, the briefing map's), named in the word
+   of the set-up's last quadword where the PS2 had its MSCAL (and the MSCNT after it): read by port/src/native_stage.c
+   (env_mark). Stage_base_code (the briefing map: MSCAL 0x380), Stage_base_code2 (SECOND, mode 1: 0x500), THIRD (mode
+   0: 0x700), FIRST (mode 3: 0x448), FOURTH (mode 2: 0x770); 0 none. */
+enum { DW2_STAGE_NONE, DW2_STAGE_BASE, DW2_STAGE_SECOND, DW2_STAGE_THIRD, DW2_STAGE_FIRST, DW2_STAGE_FOURTH };
+
+/* A run: what the game's data for the natives holds, under its PC guard, in a quadword where the PS2's held a GIF tag
+   the vector unit's program copied into what it drew (the arrows' model): `count` drawing-state pairs (value, address)
+   or `count` vertices after it, the vertices' primitive (the PRIM register's value) when the run gives one, and
+   whether the program's output ends with it. A vertex is three quadwords: S, T, Q; the colour; the position (x, y in
+   sixteenths of a pixel, the depth and fog four bits up, the ADC bit 15 of the fourth word). The program reads `count`
+   from the run's first word as it read the tag's loop count; port/src/native_stage.c draws the runs by these names. */
+typedef struct dw2_run { unsigned int count, kind, prim, last; } dw2_run;
+enum { DW2_RUN_PAIRS = 1, DW2_RUN_VERTICES, DW2_RUN_VERTICES_PRIM,
+       DW2_RUN_QUADS };   /* (`count` quads of the primitive `prim`: a colour, then four corners of two quadwords each, S, T, Q and the
+                             position: the particles') */
+/* the run as two 64-bit words, for data kept as such (the arrows' model) */
+#define DW2_RUN_LO(count, kind) ((unsigned long long)(kind) << 32 | (unsigned long long)(count))
+#define DW2_RUN_HI(prim, last) ((unsigned long long)(last) << 32 | (unsigned long long)(prim))
+
 /* 1 if the C++ scenes are drawn natively (DW2_NATIVE with models) */
 int dw2_scene_on(void);
 /* CModelData::Create: its prim_count batches (CModelData::SPrimData, 16 bytes each: packet, qwc, ...), decoded once */

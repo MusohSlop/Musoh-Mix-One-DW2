@@ -4,6 +4,7 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
 #include "dw2_fileptr.h"
+#include "dw2_native.h"
 #endif
 
 typedef struct BriefingRef {
@@ -49,7 +50,11 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
 #endif
     base = 0.0f;
     init_env_packet(env, world, 0, 0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    env->tail.w[0] = DW2_STAGE_BASE;    /* (PC: the briefing map's program, by name: port/include/dw2_native.h) */
+#else
     env->tail.w[0] = 0x14000380;
+#endif
     n = list->count;
     entry = list->entry;
     for (i = 0; i < n; i++, entry++) {

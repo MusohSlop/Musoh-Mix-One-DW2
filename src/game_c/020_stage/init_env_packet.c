@@ -1,6 +1,9 @@
 /* stage.c: init_env_packet */
 #include "ee_macros.h"
 #include "020_stage.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 
 typedef union EnvQuad {
     StageQuad q;
@@ -57,6 +60,15 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
     packet->unpack.w[3] = 0x6c100000;
 #endif
     packet->light[3][3] = 1.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: the program the set-up starts, by name, where the PS2 had its MSCAL and MSCNT (port/include/dw2_native.h) */
+    packet->tail.w[0] = mode == 0 ? DW2_STAGE_THIRD : mode == 1 ? DW2_STAGE_SECOND : mode == 2 ? DW2_STAGE_FOURTH :
+                        mode == 3 ? DW2_STAGE_FIRST : DW2_STAGE_NONE;
+    {   /* the set-up handed to the natives, read when the stream reaches it (port/src/native_stage.c) */
+        extern int dw2_native_env(void *);
+        dw2_native_env(packet);
+    }
+#else
     if (mode == 0)
         packet->tail.w[0] = 0x14000700;
     else if (mode == 1)
@@ -66,11 +78,5 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
     else if (mode == 3)
         packet->tail.w[0] = 0x14000448;
     packet->tail.w[1] = 0x17000000;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    {   /* the set-up handed to the natives, read when the stream reaches it; the VIF's words for it are written
-           there only when the stage is not drawn natively (port/src/native_stage.c) */
-        extern int dw2_native_env(void *);
-        dw2_native_env(packet);
-    }
 #endif
 }

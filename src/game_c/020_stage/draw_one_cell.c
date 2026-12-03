@@ -64,19 +64,11 @@ static __inline__ Quad *stage_base_head(void *packet, int addr)
 #endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC: with the stage drawn natively, a batch of cells is written as the program reads it at TOP (the cell count;
+/* PC: a batch of cells is written as the program reads it at TOP (the cell count;
    per cell its header, then its positions, normals, colours and texture coordinates as whole quadwords), without
    the UNPACK words the VIF needed, and handed to the natives at its close (port/src/native_stage.c,
-   dw2_native_cell_image); otherwise the PS2's packet as below. */
-extern int dw2_native_on(const char *family);
+   dw2_native_cell_image); the PS2's packet below. */
 extern void dw2_native_cell_image(void *start, void *end);
-static int cells_native = -1;
-static __inline__ int cells_as_image(void)
-{
-    if (cells_native < 0)
-        cells_native = dw2_native_on("stage");
-    return cells_native;
-}
 
 /* the batch's close: the count in its third quadword; its first two become the MARK's (dw2_native_cell_image) */
 static __inline__ void cells_image_close(Quad *p, Quad *end)
@@ -118,7 +110,7 @@ static inline void FlushCells(void *packet)
 }
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* draw_one_cell's batch as the program reads it (see cells_as_image): the same values, in whole quadwords */
+/* draw_one_cell's batch as the program reads it (above): the same values, in whole quadwords */
 static void draw_one_cell_image(CellVertex *v0, float *pos, void *packet)
 {
     CellVertex *v1 = v0 + 161;
@@ -208,9 +200,7 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     int i;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (cells_as_image())
-        draw_one_cell_image(v0, pos, packet);
-    /* (otherwise nothing: without the stage natives nothing reads a cells batch, no VU1 since Step 6) */
+    draw_one_cell_image(v0, pos, packet);
 #else
     tex += v0->tex;
     if (!Blk_num) {

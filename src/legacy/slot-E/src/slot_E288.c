@@ -24,7 +24,6 @@ void draw_weapon(struct Weapon *first,struct Weapon *second){
  u64 tag[2] __attribute__((aligned(16)));
  if(!first&&!second)return;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- {extern void dw2_dev_weapon(const void*);dw2_dev_weapon(first);dw2_dev_weapon(second);}   /* (development: DW2_MODELDUMP) */
  extern int dw2_native_weapon(void*,const void*,unsigned int,unsigned int);
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

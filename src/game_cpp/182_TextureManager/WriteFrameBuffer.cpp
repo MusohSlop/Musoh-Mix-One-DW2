@@ -72,8 +72,8 @@ static void dw2_list_load(Transfer *t, const ImagePacket *image)
 }
 #include "dw2_draw2d.h"
 /* (the PC build: a transfer the list referenced, recorded into the opening's list (port/include/dw2_draw2d.h): its set-up
-   (a GIF tag, then BITBLTBUF, TRXPOS, TRXREG, TRXDIR), then the image (its GIF tag, whose loop count is the texels'
-   quadwords, then the texels, read when played)) */
+   (BITBLTBUF, TRXPOS, TRXREG, TRXDIR), then the image's texels after its tag's place, read when played: as many
+   quadwords as the transfer's size and format take, which its tag counted on the PS2) */
 static void dw2_xfer_late(const void *a)
 {
  const Transfer *t = (const Transfer *)a;
@@ -81,9 +81,21 @@ static void dw2_xfer_late(const void *a)
  d2_ads((const d2_u64 *)&t->bitblt, 4);
  d2_tag_end();
 }
+static unsigned dw2_image_qwc(const Transfer *t)
+{
+ unsigned w = (unsigned)(t->trxreg & 0xfff), h = (unsigned)(t->trxreg >> 32 & 0xfff);
+ switch (t->bitblt.fields.DPSM) {
+ case 0x00: case 0x30: return w * h >> 2;
+ case 0x01: case 0x31: return w * h * 3 >> 4;
+ case 0x02: case 0x0a: case 0x32: case 0x3a: return w * h >> 3;
+ case 0x13: case 0x1b: return w * h >> 4;
+ case 0x14: case 0x24: case 0x2c: return w * h >> 5;
+ }
+ return 0;
+}
 static void dw2_list_xfer(const Transfer *t, const ImagePacket *image)
 {
- unsigned n = image->gifTagLow & GifLoopCountMask;
+ unsigned n = dw2_image_qwc(t);
  d2_ref(t, TransferQwc);
  d2_late(dw2_xfer_late, t);         /* (the set-up read when the list is played, as the DMA read it) */
  d2_ref(image, n + 1);
