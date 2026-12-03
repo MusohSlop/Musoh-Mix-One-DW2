@@ -208,6 +208,14 @@ Final tests after merging main e63700e8 (native-m64-data and native-m64-types me
   (free and soak, five releases: 10 passed, no float trap) in `~/dw2-baselines/native-938834423`. Against bc6c9a2b
   exactly what native-libm reported: the digest from tick 2555 (Free Mode), 1657 (soak) and 5573 (opening) to the end
   (pointers that moved: native-libm's dumps, every differing word -0x40), frames 28/30, 23/30 and 53/55.
+- The host READMEs and BUILD_PLAN's diagnostics re-read against the program (5543e48a, a01de09e): switches Step 6
+  deleted taken out, the float maths newlib's, Z/C as L3/R3 on Linux; `native=` and its README row are native-byname's.
+- A preview of the final audit at 93883442 (32-bit, five releases): `image` PASS (now also: each Windows executable
+  DYNAMIC_BASE and NX_COMPAT with its `.reloc`, so Windows places it at random, and the Windows host's only handler
+  the crash filter), `run` PASS (randomisation 2, no MAP_FIXED, image/heap/stack moved run to run, signals only
+  4, 7, 8, 11 and glibc's 33), `source` PASS (0 pointer uses, 0 mirrors; the sound word's 6 `| 0x20000000` named).
+  Left for the audit: item 1 (native-byname), the 64-bit programs (native-m64-run), and the hand-played battle
+  (Daniel's).
 
 **Main, 2026-12-03 (night): native-m64-port, native-libm and native-initwords' second run merged; the attract loop.**
 - Merged: native-m64-port (b7c663dd: the `-m64` switch; port/ is main's again), native-initwords' second run
