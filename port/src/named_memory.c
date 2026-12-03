@@ -49,12 +49,12 @@ struct StageLink *dw2_stage_link_start(unsigned int node_size)
    anonymous memory at whatever address the system gives: hashed raw, a pointer into the list (the units keep their
    draw links) made the digest differ between two runs of one program (2026-12-03: the soak's windows 244 ticks
    apart, a stretch of the soak in lane native-blur's runs). */
-unsigned int dw2_packet_canon(unsigned int w)
+unsigned int dw2_packet_canon(__UINTPTR_TYPE__ w)
 {
-    if (packet_block && w - (unsigned int)packet_block < 0x100000u)
-        return w - (unsigned int)packet_block + 0x100000u;
-    if (links && w - (unsigned int)links < links_size)
-        return w - (unsigned int)links + 0x70000000u;
+    if (packet_block && w - (__UINTPTR_TYPE__)packet_block < 0x100000u)
+        return (unsigned int)(w - (__UINTPTR_TYPE__)packet_block) + 0x100000u;
+    if (links && w - (__UINTPTR_TYPE__)links < links_size)
+        return (unsigned int)(w - (__UINTPTR_TYPE__)links) + 0x70000000u;
     return 0;
 }
 

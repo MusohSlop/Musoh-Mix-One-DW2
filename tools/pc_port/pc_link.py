@@ -35,6 +35,41 @@ PC_EXTRA = ['-fno-pie', '-fcommon', '-g', '-ffunction-sections', '-fdata-section
             '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls', '-fkeep-static-functions',
             '-ftrivial-auto-var-init=zero'] + PC_FP
 
+# The target (--m64, native plan section 13 "64-bit"): the 32-bit program (i386, the default, built exactly as before
+# the switch) or the 64-bit one (x86-64). Every compile and link of this script takes march() and pic(); the hosts'
+# build scripts read the choice from the link directory (width.txt). On x86-64 a relocatable image needs position-
+# independent code: the absolute 32-bit addresses of -fno-pie code (R_X86_64_32S) cannot be relocated above 4 GB,
+# so -z notext, which lets the 32-bit image keep them as text relocations, does not apply there.
+M64 = False
+PIE = True
+
+
+def march():
+    return '-m64' if M64 else '-m32'
+
+
+def pic():
+    return '-fpie' if M64 and PIE else '-fno-pie'
+
+
+def target_flags(cmd):
+    """a compile command of the 32-bit program (pc_syntax.command, PC_EXTRA) made for the chosen target"""
+    if not M64:
+        return cmd
+    return [march() if x == '-m32' else pic() if x == '-fno-pie' else x for x in cmd]
+
+
+# The host's C runtime, libm and libstdc++ (their names are never stubbed; the link takes libstdc++ by path)
+HOST_LIBS32 = ('/usr/lib32/libstdc++.so.6', '/lib32/libc.so.6', '/usr/lib32/libc.so.6', '/usr/lib32/libm.so.6',
+               '/lib32/libm.so.6')
+HOST_LIBS64 = ('/usr/lib/x86_64-linux-gnu/libstdc++.so.6', '/lib/x86_64-linux-gnu/libc.so.6',
+               '/usr/lib/x86_64-linux-gnu/libc.so.6', '/usr/lib/x86_64-linux-gnu/libm.so.6',
+               '/lib/x86_64-linux-gnu/libm.so.6')
+
+
+def host_libs():
+    return HOST_LIBS64 if M64 else HOST_LIBS32
+
 # SDK library units compiled for the PC from their matched source: pure C that builds structures and packets, or
 # wrote registers (no register page is mapped since native plan Step 9.1). Anything that waits on hardware the PC never changes, the
 # kernel, the C runtime and the SIF RPC services stay with port/. Where port/src defines the same function, the
@@ -103,6 +138,7 @@ def compile_unit(item, args, objdir):
         # each object in a section of its own (not COMMON), so stage 2 can give it its original alignment
         a.extra_flag.append('-fno-common')
     cmd, cxx = pc_syntax.command(unit, a)
+    cmd = target_flags(cmd)
     obj = objdir / (safe(item['unit']['id']) + '.o')
     cmd = [str(obj) if x == '/dev/null' else x for x in cmd]
     binds = getattr(args, 'static_binds', {}).get(item['unit']['id']) if item['group'] != 'data' else None
@@ -315,6 +351,9 @@ def stage2(built, a, out):
     # `operator new(unsigned)` paired with the only "operator new" it found, the placement one).
     runtime = {'_Znwj': '__builtin_new', '_Znaj': '__builtin_vec_new', '_ZdlPv': '__builtin_delete',
                '_ZdaPv': '__builtin_vec_delete', '_ZnwjPv': '__nw__FUiPv', '_ZnajPv': '__vn__FUiPv'}
+    if M64:     # (size_t is unsigned long on x86-64: operator new(unsigned long))
+        runtime.update({'_Znwm': '__builtin_new', '_Znam': '__builtin_vec_new', '_ZnwmPv': '__nw__FUiPv',
+                        '_ZnamPv': '__vn__FUiPv'})
     def cxx_target(n):
         if n in runtime:
             return runtime[n]
@@ -468,7 +507,7 @@ def stage2(built, a, out):
             text.append('void dw2_t%d(void *self, int flags) __asm__("%s");' % (k, target))
         text.append('void %s(void *self) { %s(self, %d); }' % (shim, cname[target], flags))
     (out / 'dtor_shims.c').write_text('\n'.join(text) + '\n')
-    r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w', '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls',
+    r = subprocess.run([a.cc, march(), '-O1', '-g', pic(), '-w', '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls',
                         '-c', str(out / 'dtor_shims.c'), '-o', str(out / 'dtor_shims.o')], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError('destructor shim compile failed: ' + r.stderr[-800:])
@@ -501,6 +540,8 @@ def abi_stage(built, a, out):
     declarations are now corrected in the sources under the PC guard (native plan, Step 10.3), so a disagreement
     stops the link: abi_report.json lists it, and its declaration is to be corrected the same way."""
     code = [b for b in built if b['object'] and b['group'] != 'data']
+    abi_shims.CLASSIFY64 = M64          # (x86-64: structures by value by their eight-byte classes)
+    abi = 'sysv64' if M64 else 'i386'
     with cf.ThreadPoolExecutor(a.jobs) as ex:
         sigs = list(ex.map(lambda b: abi_shims.object_sigs(b['object']), code))
     defs = collections.defaultdict(collections.Counter)
@@ -509,6 +550,7 @@ def abi_stage(built, a, out):
         for n, sig in d.items():
             defs[ren.get(n, n)][repr(sig)] += 1
     report, kinds_count = [], collections.Counter()
+    win64 = []          # --m64: the same calls with the Windows program's rules (Microsoft x64)
     classes = set()
     unproto = []        # (unit, name in the source, final name, parameters of the definition): unprototyped calls
     for b, (d, c) in zip(code, sigs):
@@ -516,30 +558,58 @@ def abi_stage(built, a, out):
         for n, csig in c.items():
             final = ren.get(n, n)
             if final not in defs:
+                # (a call the compiler made itself, a structure copy's memcpy, has a declaration without parameters)
+                if M64 and final in abi_shims.LIBC64 and csig[3] and csig[1]:
+                    # a call into the C library: its size_t is 8 bytes (a unit's own `unsigned int` passes 4)
+                    dsig = abi_shims.LIBC64[final]
+                    kinds = abi_shims.compare(dsig, csig, abi)
+                    if kinds:
+                        for k in kinds:
+                            kinds_count[k] += 1
+                        report.append(dict(kind=sorted(kinds), callee=final + ' (C library)', unit=b['unit'],
+                                           definition=dsig, caller=csig))
                 continue
             dsig = eval(defs[final].most_common(1)[0][0])
             if not csig[3]:
-                if any(p[0] in 'fs' or p in ('i8s', 'i8u') for p in dsig[1]):
+                if any(p[0] in 'fsv' or p in ('i8s', 'i8u') for p in dsig[1]):
                     report.append(dict(kind=['unprototyped'], callee=final, unit=b['unit'], definition=dsig,
                                        caller=csig))
                     kinds_count['unprototyped'] += 1
                 if dsig[1] and not dsig[2]:
                     unproto.append((b, n, final, len(dsig[1])))
                 continue
-            kinds = abi_shims.compare(dsig, csig)
+            if M64:
+                wk = abi_shims.compare(dsig, csig, 'win64')
+                if wk:
+                    win64.append(dict(kind=sorted(wk), callee=final, unit=b['unit'], definition=dsig, caller=csig))
+            kinds = abi_shims.compare(dsig, csig, abi)
             if not kinds:
                 continue
             for k in kinds:
                 kinds_count[k] += 1
             report.append(dict(kind=sorted(kinds), callee=final, unit=b['unit'], definition=dsig, caller=csig))
     (out / 'abi_report.json').write_text(json.dumps(report, indent=1) + '\n')
+    a.abi_calls = [(b, {ren_n: csig for ren_n, csig in ((b.get('ren', {}).get(n, n), cs) for n, cs in c.items())})
+                   for b, (d, c) in zip(code, sigs)]
+    a.abi_defs = set(defs)
+    if M64:
+        # (not a stop for the Linux program; pc_win.py refuses a 64-bit Windows program while it lists a call)
+        (out / 'abi_report_win64.json').write_text(json.dumps(win64, indent=1) + '\n')
+        print('stage 2b: %d calls disagree with their definition under the Windows program\'s rules (Microsoft x64, '
+              'abi_report_win64.json)' % len(win64))
+    def stop(text):
+        # (--keep-going: link anyway, to see what else the program needs; such a program is not one to run)
+        if not getattr(a, 'keep_going', False):
+            raise RuntimeError(text)
+        print('stage 2b: NOT RUNNABLE, linked for the record only (--keep-going):', text.split('\n')[0])
     if report:
-        raise RuntimeError('%d calls whose declaration disagrees with the definition on i386 (%s; %s): correct '
-                           'the declaration under the PC guard (native plan, 10.3)\n  ' % (
-                               len(report), dict(kinds_count), out / 'abi_report.json') +
-                           '\n  '.join('%s calls %s: %s' % (r['unit'].split('@')[0], r['callee'], ','.join(r['kind']))
-                                       for r in report[:40]))
-    print('stage 2b: every call agrees with its definition on i386 (abi_report.json is empty)')
+        stop('%d calls whose declaration disagrees with the definition on %s (%s; %s): correct '
+             'the declaration under the PC guard (native plan, 10.3)\n  ' % (
+                 len(report), abi, dict(kinds_count), out / 'abi_report.json') +
+             '\n  '.join('%s calls %s: %s' % (r['unit'].split('@')[0], r['callee'], ','.join(r['kind']))
+                         for r in report[:40]))
+    else:
+        print('stage 2b: every call agrees with its definition on %s (abi_report.json is empty)' % abi)
     text = ['/* GENERATED by tools/pc_port/pc_link.py (abi_shims.py): the narrow returns below. */']
     # Unprototyped calls with too few arguments (abi_shims.py, the module text): none may reach the link.
     sources = {}
@@ -558,11 +628,12 @@ def abi_stage(built, a, out):
             short.append('%s: line %d: %s is called with %d argument%s and takes %d'
                          % (b['unit'], line, n, passed, '' if passed == 1 else 's', want))
     if short:
-        raise RuntimeError('unprototyped calls that pass fewer arguments than the function takes (on the PC the '
-                           'callee reads stack words nobody wrote; give the call its arguments under a PC guard):\n  '
-                           + '\n  '.join(sorted(set(short))))
-    print('stage 2b: %d unprototyped calls checked: every one passes all the arguments its function takes'
-          % len(unproto))
+        stop('unprototyped calls that pass fewer arguments than the function takes (on the PC the '
+             'callee reads stack words nobody wrote; give the call its arguments under a PC guard):\n  '
+             + '\n  '.join(sorted(set(short))))
+    else:
+        print('stage 2b: %d unprototyped calls checked: every one passes all the arguments its function takes'
+              % len(unproto))
     # Narrow returns. A function that returns bool, char or short leaves the rest of the register as it is on
     # i386; on the EE the callee extends the value to the whole register, and the game reads such a result as an
     # int wherever a declaration says so. The shims above cover the calls made by name. A call through a vtable
@@ -610,7 +681,7 @@ def abi_stage(built, a, out):
     text += ['/* narrow returns, extended as the EE does it (pc_link.py, abi_stage) */'] + narrow
     (out / 'abi_shims.c').write_text('\n'.join(text) + '\n')
     so = out / 'abi_shims.o'
-    r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w', '-fno-omit-frame-pointer'] + PC_FP +
+    r = subprocess.run([a.cc, march(), '-O1', '-g', pic(), '-w', '-fno-omit-frame-pointer'] + PC_FP +
                        ['-c', str(out / 'abi_shims.c'), '-o', str(so)],
                        capture_output=True, text=True)
     if r.returncode:
@@ -631,7 +702,7 @@ def link_script(cc, pie=False, inner=''):
     window, whose DMA addresses are the low 25 bits. Code is never transferred, and outside the window it leaves the
     heap as large as on the PS2: the PC image's code is 1.5 MB, its data larger than the PS2's, and the US PS2
     heap from _end to the stack is 27 MB."""
-    r = subprocess.run([cc, '-m32', '-Wl,--verbose', '-x', 'c', '/dev/null', '-o', '/dev/null'], capture_output=True,
+    r = subprocess.run([cc, march(), '-Wl,--verbose', '-x', 'c', '/dev/null', '-o', '/dev/null'], capture_output=True,
                        text=True)
     text = r.stdout
     lines = text.split('\n')
@@ -666,6 +737,38 @@ def link_script(cc, pie=False, inner=''):
             '  . = ALIGN(CONSTANT (MAXPAGESIZE));\n' + unwind + s[at:])
 
 
+def port_abi(port_objs, a, out):
+    """--m64: the game's calls into port/src (the SDK's functions the port defines, its own dw2_ entry points) with
+    x86-64's rules, as stage 2b checks the calls between game units: a pointer the game passes as an int (the EE's
+    4-byte pointers) is cut to its low half on x86-64. abi_report_port.json; a stop unless --keep-going."""
+    defs = {}
+    for o in port_objs:
+        d, c = abi_shims.object_sigs(str(o))
+        for n, sig in d.items():
+            defs.setdefault(n, sig)
+    report = []
+    for b, calls in getattr(a, 'abi_calls', []):
+        for n, csig in calls.items():
+            if n in getattr(a, 'abi_defs', ()) or n not in defs or not csig[3]:
+                continue
+            if not csig[1] and defs[n][1]:
+                continue        # (an implicit declaration without parameters: operator new as C++ calls it)
+            kinds = abi_shims.compare(defs[n], csig, 'sysv64')
+            if kinds:
+                report.append(dict(kind=sorted(kinds), callee=n + ' (port)', unit=b['unit'], definition=defs[n],
+                                   caller=csig))
+    (out / 'abi_report_port.json').write_text(json.dumps(report, indent=1) + '\n')
+    if report:
+        text = ('%d calls of the game into port/src disagree with the port\'s definition on x86-64 (%s): %s'
+                % (len(report), out / 'abi_report_port.json',
+                   ', '.join(sorted({'%s (%s)' % (r['callee'], ','.join(r['kind'])) for r in report})[:30])))
+        if not getattr(a, 'keep_going', False):
+            raise RuntimeError(text)
+        print('stage 3: NOT RUNNABLE (--keep-going):', text)
+    else:
+        print('stage 3: every call of the game into port/src agrees with its definition on x86-64')
+
+
 def region_define(region):
     """DW2_REGION=<n> for the port's own sources (port/src), as the game units get it (include/region.h)."""
     return 'DW2_REGION=%d' % ('jp', 'us', 'eu', 'fr', 'de').index(region)
@@ -682,7 +785,7 @@ def stage3(built, a, out, defs, unresolved):
 
     def port_compile(src, o, extra):
         cc = a.cxx if src.suffix == '.cpp' else a.cc
-        cmd = [cc, '-m32', '-g', '-O2', '-fno-pie', '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
+        cmd = [cc, march(), '-g', '-O2', pic(), '-w'] + PC_FP + ['-nostdinc', '-I', str(ROOT / 'port/include'),
                '-I', str(ROOT / 'include'), '-D', 'DW2_PLATFORM=1', '-D', region_define(a.region)] + \
               (['-D', 'DW2_PAL=1'] if a.pal else []) + vuc + extra + ['-c', str(src), '-o', str(o)]
         # an object is kept while nothing it was made from has changed
@@ -710,14 +813,17 @@ def stage3(built, a, out, defs, unresolved):
         o = pobj / (src.stem + '.o')
         port_objs.append(o)
         provided |= {n for k, n in nm(str(o))[0]}
+    if M64:
+        port_abi(port_objs, a, out)
     canon_data = {}
     inv_path = ROOT / ('config/data_inventory.json' if a.region == 'jp' else f'config/regions/{a.region}/data_inventory.json')
     for sd in json.loads(inv_path.read_text())['symbols']:
         canon_data.setdefault(sd['name'], sd['size'])
     known = set(defs) | provided
     # Names the host C runtime, libm and libstdc++ define are left to them (never stubbed).
-    host = {'_start', '__dso_handle', '_init', '_fini', 'environ', '__libc_csu_init'}
-    for lib in ('/usr/lib32/libstdc++.so.6', '/lib32/libc.so.6', '/usr/lib32/libc.so.6', '/usr/lib32/libm.so.6', '/lib32/libm.so.6'):
+    host = {'_start', '__dso_handle', '_init', '_fini', 'environ', '__libc_csu_init',
+            '_GLOBAL_OFFSET_TABLE_'}       # (the linker's: position-independent code, --m64)
+    for lib in host_libs():
         if Path(lib).exists():
             r = subprocess.run(['nm', '-D', '--defined-only', lib], capture_output=True, text=True)
             host |= {l.split()[-1].split('@')[0] for l in r.stdout.splitlines() if l.strip()}
@@ -747,7 +853,7 @@ def stage3(built, a, out, defs, unresolved):
             nstub['functions'] += 1
     (out / 'stubs.c').write_text('\n'.join(stubs) + '\n')
     so = pobj / 'stubs.o'
-    r = subprocess.run([a.cc, '-m32', '-g', '-fno-pie', '-w', '-c', str(out / 'stubs.c'), '-o', str(so)], capture_output=True, text=True)
+    r = subprocess.run([a.cc, march(), '-g', pic(), '-w', '-c', str(out / 'stubs.c'), '-o', str(so)], capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError('stub compile failed: ' + r.stderr[-600:])
     # The port's definitions override the library units built for PC (and any game copy): weaken those.
@@ -781,7 +887,7 @@ def stage3(built, a, out, defs, unresolved):
     text += ['__attribute__((constructor(60000))) static void dw2_game_ctors(void)', '{']
     text += ['    dw2_gc%d();' % k for k in range(len(calls))] + ['}']
     (out / 'game_ctors.c').write_text('\n'.join(text) + '\n')
-    r = subprocess.run([a.cc, '-m32', '-O1', '-g', '-fno-pie', '-w', '-c', str(out / 'game_ctors.c'), '-o', str(out / 'game_ctors.o')],
+    r = subprocess.run([a.cc, march(), '-O1', '-g', pic(), '-w', '-c', str(out / 'game_ctors.c'), '-o', str(out / 'game_ctors.o')],
                        capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError('start-up list compile failed: ' + r.stderr[-600:])
@@ -795,10 +901,15 @@ def stage3(built, a, out, defs, unresolved):
     # game's code is built without -fpie, so its absolute addresses become text relocations (-z notext). --no-pie:
     # the old fixed layout (the data at 0x00200000, where the PS2 program starts; the code at CODE_BASE), kept for
     # comparisons with older builds. build.sh links with the same flags (link_flags.txt).
+    # (x86-64: the code is position-independent, -fpie, and the image needs no text relocations.)
     layout = ['-pie', '-Wl,-z,notext'] if a.pie else ['-no-pie', '-Wl,-Ttext-segment=0x00200000']
+    if M64 and a.pie:
+        layout = ['-pie']
     (out / 'link_flags.txt').write_text(' '.join(layout) + '\n')
-    cmd = [a.cc, '-m32', layout[0], '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
-           '/usr/lib32/libstdc++.so.6', '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
+    # the target, for the hosts' build scripts (port/host_linux/build.sh, port/host_windows/build.sh, pc_win.py)
+    (out / 'width.txt').write_text('64\n' if M64 else '32\n')
+    cmd = [a.cc, march(), layout[0], '-o', str(out / 'dw2'), '@' + str(out / 'objects.txt'), str(out / 'aliases.ld'),
+           host_libs()[0], '-lm', '-rdynamic', '-Wl,--no-warn-rwx-segments',
            '-Wl,-T,' + str(script)] + layout[1:]
     r = subprocess.run(cmd, capture_output=True, text=True)
     (out / 'link.log').write_text(r.stdout + r.stderr)
@@ -832,7 +943,7 @@ def win_plan(built, a, out, port_srcs):
         else:
             raise RuntimeError('win_plan: no unit for ' + b['unit'])
         units.append(u)
-    plan = dict(region=a.region, pal=bool(a.pal), static_binds=getattr(a, 'static_binds', {}), units=units,
+    plan = dict(region=a.region, pal=bool(a.pal), m64=M64, static_binds=getattr(a, 'static_binds', {}), units=units,
                 port=[str(p.relative_to(ROOT)) for p in port_srcs], stubs=str(out / 'stubs.c'),
                 aliases=str(out / 'aliases.ld'), aliases_inner=str(out / 'aliases_inner.ld'))
     (out / 'win_plan.json').write_text(json.dumps(plan, indent=0, default=str) + '\n')
@@ -870,8 +981,14 @@ def main():
                     '(-D DW2_PAL=1); the default is the 60 ticks of the US game for every release')
     ap.add_argument('--no-rename', action='store_true', help='stage 1 only: report the symbols as compiled')
     ap.add_argument('--no-link', action='store_true', help='stop after the symbol report')
+    ap.add_argument('--m64', action='store_true', help='build the 64-bit program (x86-64: -m64, position-independent '
+                    'code, x86-64\'s calling rules in stage 2b); the default is the 32-bit one (i386)')
+    ap.add_argument('--keep-going', action='store_true', help='link even when stage 2b lists calls whose declaration '
+                    'disagrees with the definition (abi_report.json), to see what else the program needs')
     a = ap.parse_args()
     a.pie = not a.no_pie
+    global M64, PIE
+    M64, PIE = a.m64, a.pie
     a.model = True
     out = Path(a.out)
     objdir = out / 'obj'
@@ -891,12 +1008,18 @@ def main():
         built = list(ex.map(lambda i: compile_unit(i, a, objdir), items))
     bad = [b for b in built if not b['object']]
     print('compiled', len(built) - len(bad), 'of', len(built), 'units;', len(bad), 'failed')
+    for b in bad[:5]:
+        print('  FAIL', b['unit'], b['error'][-200:].replace('\n', ' | '))
+    if bad:
+        (out / 'failed.json').write_text(json.dumps(bad, indent=1) + '\n')
+        if M64 and not a.keep_going:
+            # (the 32-bit link takes a failed unit's object of the last build; a 64-bit one has none, and its
+            # functions would be stubs: the program would not be the game)
+            sys.exit('pc_link: %d units do not compile for x86-64 (failed.json); --keep-going links without them' % len(bad))
     if not a.no_rename:
         stage2(built, a, out)
         abi_stage(built, a, out)
         libvu0_names(built)
-    for b in bad[:5]:
-        print('  FAIL', b['unit'], b['error'][-200:].replace('\n', ' | '))
     defs = collections.defaultdict(list)
     refs = collections.defaultdict(list)
     for b in built:

@@ -25,7 +25,7 @@ struct dw2_ts { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_ts *req, struct dw2_ts *rem);
 long long dw2_now_us(void);
 extern unsigned int dw2_times[8];
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 /* A short wait between threads: spin first (the other side is usually microseconds away), then sleep. A 20 us
    nanosleep takes far longer than 20 us (timer slack; half a millisecond on Windows; more in a virtual machine),
    and the renderer waits like this many times per frame. The spin is kept to about a tenth of a millisecond: a
@@ -54,7 +54,7 @@ static __inline__ void relax(unsigned int *spins, const struct dw2_ts *nap)
 }
 int atoi(const char *s);
 int open(const char *path, int flags, ...);
-long write(int fd, const void *buf, unsigned int n);
+long write(int fd, const void *buf, __SIZE_TYPE__ n);
 int close(int fd);
 void dw2_log(const char *a, const char *b);
 static int ifloor(float f) { int i = (int)f; return i - (f < (float)i); }
@@ -202,6 +202,15 @@ static void note_shown(void);
 static long long presented_at;
 static int is_shown(u32 fbp);
 #include "dw2_render.h"
+#include "dw2_word.h"
+/* A block of data the draws are of is named by its address, whole (r_object): rname. Its hash takes both halves
+   of a 64-bit address (RN_HASH; on i386 the address itself). */
+typedef dw2_uptr rname;
+#if __SIZEOF_POINTER__ == 8
+#define RN_HASH(a) ((u32)(a) ^ (u32)((rname)(a) >> 32))
+#else
+#define RN_HASH(a) ((u32)(a))
+#endif
 /* the screen the display shows (screen 1 while it is on, else screen 0), and whether each field is a whole picture
    (port/src/display.c) */
 static const r_screen *shown_screen(void) { return &r_display_state.screen[r_display_state.on[1] ? 1 : 0]; }
@@ -290,7 +299,7 @@ typedef struct gstate {                    /* everything two primitives must sha
 
 typedef struct graw { dw2_gpu_vertex v; u32 kick; } graw;
 typedef struct grun { gstate st; int type, first, n, match, ref; u32 sig, look, key; float cx, cy, ext; } grun;
-typedef struct gref { u32 addr, size, key; } gref;      /* a block of data the tick drew from (r_object) */
+typedef struct gref { dw2_uptr addr; u32 size, key; } gref;      /* a block of data the tick drew from (r_object) */
 #define REF_MAX 8192
 
 static const dw2_gpu_api *gpu;
@@ -1485,12 +1494,12 @@ extern char GdPlPkt[] __attribute__((weak)), GdEnPkt[] __attribute__((weak)), Gd
    packets in two buffers in turn, so a block is marked every other tick, and it is drawn two ticks after.) */
 #define MARK_MAX 1600
 #define MARK_TICKS 4
-static struct { u32 addr, size, tick; int side; } g_marks[MARK_MAX];
+static struct { rname addr; u32 size, tick; int side; } g_marks[MARK_MAX];
 static int g_nmark;
 
 void dw2_gpu_wide_mark(const void *at, unsigned int size, int side)
 {
-    u32 addr = (u32)at;
+    rname addr = (rname)at;
     int i, spare = -1;
     for (i = 0; i < g_nmark; i++) {
         if (g_marks[i].addr == addr)
@@ -1509,7 +1518,7 @@ void dw2_gpu_wide_mark(const void *at, unsigned int size, int side)
     g_marks[i].addr = addr; g_marks[i].size = size; g_marks[i].side = side; g_marks[i].tick = g_tick;
 }
 
-static int g_hud_side(u32 addr)
+static int g_hud_side(rname addr)
 {
     static const struct { char *at; u32 size; int side; } hud[] = {
         { GdPlPkt, 14784, -1 },            /* the player's gauge and name: bottom left */
@@ -1522,7 +1531,7 @@ static int g_hud_side(u32 addr)
     };
     unsigned int i;
     for (i = 0; i < sizeof hud / sizeof hud[0]; i++)
-        if (hud[i].at && addr - (u32)hud[i].at < hud[i].size)
+        if (hud[i].at && addr - (rname)hud[i].at < hud[i].size)
             return hud[i].side;
     for (i = 0; i < (unsigned int)g_nmark; i++)
         if (addr - g_marks[i].addr < g_marks[i].size && g_marks[i].tick + MARK_TICKS >= g_tick)
@@ -1530,7 +1539,7 @@ static int g_hud_side(u32 addr)
     return 0;
 }
 
-static void g_source(u32 addr, u32 qwc)
+static void g_source(rname addr, u32 qwc)
 {
     int side = addr ? g_hud_side(addr) : 0;
     if (side != g_hud) {
@@ -1680,20 +1689,20 @@ static float g_dist2(const grun *a, const grun *b)
 }
 
 #define TW_N 16384
-static struct { u32 a, b; } *g_twin;       /* twins: a block and the other copy of it */
+static struct { rname a, b; } *g_twin;       /* twins: a block and the other copy of it */
 
-static u32 tw_get(u32 a)
+static rname tw_get(rname a)
 {
-    u32 h = (a * 0x9e3779b1u) >> 18, n;
+    u32 h = (RN_HASH(a) * 0x9e3779b1u) >> 18, n;
     for (n = 0; n < 32 && g_twin[h].a; n++, h = (h + 1) & (TW_N - 1))
         if (g_twin[h].a == a)
             return g_twin[h].b;
     return 0;
 }
 
-static void tw_set(u32 a, u32 b)
+static void tw_set(rname a, rname b)
 {
-    u32 h = (a * 0x9e3779b1u) >> 18, n;
+    u32 h = (RN_HASH(a) * 0x9e3779b1u) >> 18, n;
     for (n = 0; n < 32 && g_twin[h].a && g_twin[h].a != a; n++)
         h = (h + 1) & (TW_N - 1);
     if (n < 32) {
@@ -1707,55 +1716,56 @@ static u32 mix32(u32 h, u32 v) { h = (h ^ v) * 0x9e3779b1u; return h ^ (h >> 15)
 /* the names of a tick's blocks; `other` is the adjacent tick's list (for which addresses both use) */
 static void g_ref_names(gref *r, int n, const gref *other, int no)
 {
-    static u32 *set, *cnt;
-    u32 unit = 0;
+    static rname *set, *cnt;
+    rname unit = 0;
     int i, k;
     if (!set) {
-        set = dw2_big_alloc(32768 * sizeof(u32));
-        cnt = dw2_big_alloc(32768 * 2 * sizeof(u32));
+        set = dw2_big_alloc(32768 * sizeof(rname));
+        cnt = dw2_big_alloc(32768 * 2 * sizeof(rname));
     }
-    __builtin_memset(set, 0, 32768 * sizeof(u32));
-    __builtin_memset(cnt, 0, 32768 * 2 * sizeof(u32));
+    __builtin_memset(set, 0, 32768 * sizeof(rname));
+    __builtin_memset(cnt, 0, 32768 * 2 * sizeof(rname));
     for (i = 0; i < no; i++) {
-        u32 h = (other[i].addr * 0x9e3779b1u) >> 17;
+        u32 h = (RN_HASH(other[i].addr) * 0x9e3779b1u) >> 17;
         for (k = 0; k < 64 && set[h] && set[h] != other[i].addr; k++)
             h = (h + 1) & 32767;
         set[h] = other[i].addr;
     }
     for (i = 0; i < n; i++) {                /* how often the tick draws from each address */
-        u32 h = (r[i].addr * 0x9e3779b1u) >> 17;
+        u32 h = (RN_HASH(r[i].addr) * 0x9e3779b1u) >> 17;
         for (k = 0; k < 64 && cnt[h * 2] && cnt[h * 2] != r[i].addr; k++)
             h = (h + 1) & 32767;
         cnt[h * 2] = r[i].addr;
         cnt[h * 2 + 1]++;
     }
     for (i = 0; i < n; i++) {
-        u32 a = r[i].addr, h = (a * 0x9e3779b1u) >> 17, both = 0, t, name, uses = 1;
+        rname a = r[i].addr, t, name;
+        u32 h = (RN_HASH(a) * 0x9e3779b1u) >> 17, both = 0, uses = 1;
         for (k = 0; k < 64 && set[h]; k++, h = (h + 1) & 32767)
             if (set[h] == a) {
                 both = 1;
                 break;
             }
-        h = (a * 0x9e3779b1u) >> 17;
+        h = (RN_HASH(a) * 0x9e3779b1u) >> 17;
         for (k = 0; k < 64 && cnt[h * 2]; k++, h = (h + 1) & 32767)
             if (cnt[h * 2] == a) {
-                uses = cnt[h * 2 + 1];
+                uses = (u32)cnt[h * 2 + 1];
                 break;
             }
         t = both ? 0 : tw_get(a);
         if (t) {                             /* a unit's own block */
             name = a < t ? a : t;
             unit = name;
-            r[i].key = mix32(0x1234567u, name);
+            r[i].key = mix32(0x1234567u, RN_HASH(name));
         } else if (both) {
             /* the same block in both ticks: a piece of the stage (drawn once: its address names it), or a
                model's, shared by the units of its kind (the unit's block before it tells them apart) */
             name = a;
-            r[i].key = mix32(mix32(0x1234567u, name), uses > 1 ? unit : 0);
+            r[i].key = mix32(mix32(0x1234567u, RN_HASH(name)), uses > 1 ? RN_HASH(unit) : 0);
         } else {                             /* new, twin not known yet: a block of its own, no partner */
             name = a;
             unit = a;
-            r[i].key = mix32(0x7654321u, name);
+            r[i].key = mix32(0x7654321u, RN_HASH(name));
         }
         if (!r[i].key)
             r[i].key = 1;
@@ -1765,28 +1775,29 @@ static void g_ref_names(gref *r, int n, const gref *other, int no)
 /* learn twins from two adjacent ticks' lists */
 static void g_ref_twins(const gref *c, int nc, const gref *p, int np)
 {
-    static u32 *set;
+    static rname *set;
     int i, j, k, pass;
     if (!set)
-        set = dw2_big_alloc(32768 * 2 * sizeof(u32));
+        set = dw2_big_alloc(32768 * 2 * sizeof(rname));
     for (pass = 0; pass < 2; pass++) {       /* each list's addresses: set[0..] the previous tick's, then this one's */
         const gref *l = pass ? c : p;
         int n = pass ? nc : np;
-        u32 *sp = set + pass * 32768;
-        __builtin_memset(sp, 0, 32768 * sizeof(u32));
+        rname *sp = set + pass * 32768;
+        __builtin_memset(sp, 0, 32768 * sizeof(rname));
         for (i = 0; i < n; i++) {
-            u32 h = (l[i].addr * 0x9e3779b1u) >> 17;
+            u32 h = (RN_HASH(l[i].addr) * 0x9e3779b1u) >> 17;
             for (k = 0; k < 64 && sp[h] && sp[h] != l[i].addr; k++)
                 h = (h + 1) & 32767;
             sp[h] = l[i].addr;
         }
     }
-#define IN(pass, a) ({ u32 h_ = ((a) * 0x9e3779b1u) >> 17; int f_ = 0, k_; \
+#define IN(pass, a) ({ u32 h_ = (RN_HASH(a) * 0x9e3779b1u) >> 17; int f_ = 0, k_; \
         for (k_ = 0; k_ < 64 && set[(pass) * 32768 + h_]; k_++, h_ = (h_ + 1) & 32767) \
             if (set[(pass) * 32768 + h_] == (a)) { f_ = 1; break; } f_; })
     /* the block beside it, the same size, that the other tick drew from and this one did not */
     for (i = 0; i < nc; i++) {
-        u32 a = c[i].addr, sz = c[i].size;
+        rname a = c[i].addr;
+        u32 sz = c[i].size;
         if (IN(0, a) || tw_get(a))
             continue;
         if (IN(0, a - sz) && !IN(1, a - sz)) { tw_set(a, a - sz); tw_set(a - sz, a); }
@@ -1794,7 +1805,7 @@ static void g_ref_twins(const gref *c, int nc, const gref *p, int np)
     }
     /* the block at the same place in the list, between blocks that are the same in both lists */
     for (i = 0, j = 0; i < nc && j < np; ) {
-        u32 a = c[i].addr, b = p[j].addr;
+        rname a = c[i].addr, b = p[j].addr;
         if (a == b || tw_get(a) == b) {
             i++; j++;
             continue;
@@ -3175,7 +3186,11 @@ static void render_cmd(const u32 *p, u32 nqw)
         return;
     case RC_OBJECT:                          /* what the draws are of (r_object) */
         if (gpu_on)
+#if __SIZEOF_POINTER__ == 8
+            g_source((rname)p[1] | (rname)p[3] << 32, p[2]);    /* (the address's high half in the fourth word) */
+#else
             g_source(p[1], p[2]);
+#endif
         return;
     case RC_TICK:                            /* dw2_draw_tick */
         dw2_draw_clock = p[1];
@@ -3555,8 +3570,8 @@ void dw2_draw_store_image(unsigned int sbp, unsigned int sbw, unsigned int spsm,
 /* port/src/native_model.c, native_stage.c: what a native program computed, in the layout the vector unit left it
    for the drawing chip; `name` and `size` stand for it where the GPU renderer pairs what two ticks drew. Read into
    the renderer's draws (port/src/render.c, dw2_native_draw); what that reader does not know is not drawn. */
-int dw2_native_draw(const u32 *qw, u32 n, u32 name, u32 size);
-void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned int size)
+int dw2_native_draw(const u32 *qw, u32 n, dw2_uptr name, u32 size);
+void dw2_draw_native(const u32 *qw, unsigned int n, dw2_uptr name, unsigned int size)
 {
     static unsigned int done, left;
     if (!n)
@@ -3573,7 +3588,7 @@ void dw2_draw_native(const u32 *qw, unsigned int n, unsigned int name, unsigned 
     if (left++ < 8) {
         char line[120];
         extern int dw2_render_unknown;
-        snprintf(line, sizeof line, "a packet not drawn: %08x %08x %08x %08x (name %08x, word %02x)", qw[0], qw[1], qw[2], qw[3], name, dw2_render_unknown);
+        snprintf(line, sizeof line, "a packet not drawn: %08x %08x %08x %08x (name %08x, word %02x)", qw[0], qw[1], qw[2], qw[3], (u32)name, dw2_render_unknown);
         dw2_log("renderer: ", line);
     }
 }

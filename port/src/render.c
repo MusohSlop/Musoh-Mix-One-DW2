@@ -5,6 +5,7 @@
    plays it (port/src/render_gpu.c, render_cmd). Calls come from the thread that feeds that queue at the time (the one
    reading the game's drawing stream). */
 #include "dw2_render.h"
+#include "dw2_word.h"
 
 typedef unsigned int u32;
 typedef unsigned long long u64;
@@ -13,7 +14,7 @@ void dw2_render_enqueue(const void *qw, unsigned int count);    /* render_gpu.c 
 void r_state_pixels(const unsigned int *qw, unsigned int n);
 void *dw2_big_alloc(unsigned int size);
 char *getenv(const char *name);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
 void d2_late_play(void (*fn)(const void *), const void *arg);   /* (draw2d.c) */
 
@@ -383,7 +384,7 @@ static int gif_scan(const u32 *q, u32 n, int play)
     return 1;
 }
 
-int dw2_native_draw(const u32 *qw, u32 n, u32 name, u32 size)
+int dw2_native_draw(const u32 *qw, u32 n, dw2_uptr name, u32 size)
 {
     if (!gif_scan(qw, n, 0))
         return 0;
@@ -485,22 +486,32 @@ void dw2_render_play(unsigned int imm)
         if (c[2] != RENDER_MARK)
             break;
         if (p[0] == RC_REF) {
+#if __SIZEOF_POINTER__ == 8
+            /* (64-bit: the address and the word in the quadword after the command's: record_ref) */
+            const u32 *x = rec + ((from + i + 2) & (REC_QW - 1)) * 4;
+            const void *d;
+            dw2_uptr word;
+            __builtin_memcpy(&d, x, 8);
+            __builtin_memcpy(&word, x + 2, 8);
+#else
             const void *d = (const void *)p[2];
+            u32 word = p[3];
+#endif
             if (p[1] == 3) {                    /* (r_draw_env: the record, its primitive when it gives one, its words) */
                 const u32 *head = (const u32 *)d - 4;
-                r_object((u32)d - 16, p[3] + 1);
+                r_object((dw2_uptr)d - 16, word + 1);
                 if (head[1] >> 14 & 1) {
                     r_material m;
                     __builtin_memset(&m, 0, sizeof m);
                     r_material_word(&m, 0, head[1] >> 15 & 0x7ff);
                     r_draw(&m, 0, 0);
                 }
-                r_state_pairs((const u64 *)d, p[3]);
+                r_state_pairs((const u64 *)d, word);
             }
             else if (p[1] == 2)
-                r_state_pixels((const unsigned int *)d, p[3]);
+                r_state_pixels((const unsigned int *)d, word);
             else if (p[1] == 4)                 /* (r_record_late) */
-                d2_late_play((void (*)(const void *))p[2], (const void *)p[3]);
+                d2_late_play((void (*)(const void *))d, (const void *)word);
         } else if (((from + i) & (REC_QW - 1)) + len <= REC_QW) {
             dw2_render_enqueue(c, len);
         } else {
@@ -516,7 +527,8 @@ void dw2_render_play(unsigned int imm)
 /* a word of the drawing state that is no part of a material (the drawing area, its origin and clip, the
    dither, a transfer's set-up): read into the drawing state by name (r_state, r_state_set), the one place a word
    of the drawing chip is read by its number besides r_material_word */
-static u32 last_obj[2], last_obj_size[2];     /* (the stream thread's, the recording thread's: a check's report) */
+static dw2_uptr last_obj[2];
+static u32 last_obj_size[2];     /* (the stream thread's, the recording thread's: a check's report) */
 void r_state_word(int reg, unsigned long long value)
 {
     if (reg >= 0x4c && reg <= 0x4f) {          /* FRAME, ZBUF: a format the GS has, else say whose packet it was */
@@ -526,8 +538,8 @@ void r_state_word(int reg, unsigned long long value)
         static u32 told;
         if (!ok && told++ < 12) {
             char line[120];
-            snprintf(line, sizeof line, "register %02x = %016llx from the packet at %08x (%u quadwords)%s", reg, value,
-                     last_obj[recording()], last_obj_size[recording()], recording() ? ", recorded" : "");
+            snprintf(line, sizeof line, "register %02x = %016llx from the packet at " DW2_PX " (%u quadwords)%s", reg, value,
+                     DW2_PXA(last_obj[recording()]), last_obj_size[recording()], recording() ? ", recorded" : "");
             dw2_log("2d: an impossible buffer format: ", line);
         }
     }
@@ -611,7 +623,7 @@ void r_state_set(const r_state *s)
 
 /* the pixels of a transfer the state words set up (r_state_word), n quadwords: the packet period's textures (Step 5
    makes them r_texture_create) */
-static void record_ref(u32 kind, const void *data, u32 qwc);
+static void record_ref(u32 kind, const void *data, dw2_uptr word);
 void r_state_pixels(const unsigned int *qw, unsigned int n)
 {
     static u32 *buf[2];
@@ -633,11 +645,15 @@ void r_state_pixels(const unsigned int *qw, unsigned int n)
     }
 }
 
-void r_object(unsigned int id, unsigned int size)
+void r_object(dw2_uptr id, unsigned int size)
 {
     last_obj[recording()] = id;
     last_obj_size[recording()] = size;
+#if __SIZEOF_POINTER__ == 8
+    u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_OBJECT, (u32)id, size, (u32)(id >> 32) };
+#else
     u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_OBJECT, id, size, 0 };
+#endif
     put(q, 2);
 }
 
@@ -673,10 +689,18 @@ void r_draw(const r_material *m, const r_vertex *v, int n)
    A reference recorded in place of data that is read when the stream reaches it: a drawing set-up record's words
    (r_draw_env: kind 3), a transfer's pixels (r_state_pixels: kind 2), a builder's block (r_record_late: kind 4). The
    game's 2D builders record their draws themselves (port/src/draw2d.c). */
-static void record_ref(u32 kind, const void *data, u32 qwc)
+static void record_ref(u32 kind, const void *data, dw2_uptr word)
 {
-    u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_REF, kind, (u32)data, qwc };
+#if __SIZEOF_POINTER__ == 8
+    /* (64-bit: the address and the word, 8 bytes each, in a quadword of their own after the command's) */
+    u32 q[12] __attribute__((aligned(16))) = { 0, 2, RENDER_MARK, 0, RC_REF, kind, 0, 0 };
+    __builtin_memcpy(q + 8, &data, 8);
+    __builtin_memcpy(q + 10, &word, 8);
+    put(q, 3);
+#else
+    u32 q[8] __attribute__((aligned(16))) = { 0, 1, RENDER_MARK, 0, RC_REF, kind, (u32)data, word };
     put(q, 2);
+#endif
 }
 
 /* n drawing-state words as the game's records keep them, (value, address) pairs: each into a material (an empty draw
@@ -704,7 +728,7 @@ void r_state_pairs(const unsigned long long *pairs, unsigned int n)
 void r_record_late(void (*fn)(const void *), const void *arg)
 {
     if (recording())
-        record_ref(4, (const void *)fn, (u32)arg);
+        record_ref(4, (const void *)fn, (dw2_uptr)arg);
     else
         d2_late_play(fn, arg);
 }
@@ -738,8 +762,8 @@ unsigned int dw2_render_piece(void)
    DMA controller walked the packets' chains of DMA tags and VIF codes: dmac.c, deleted; until lane native-lists the
    opening's display lists were read as those records where they were sent: render.c at 1817c529.) */
 enum { LE_JOB = 1, LE_PIECE, LE_SCENE };
-typedef struct lent { u32 at, kind, a, b; } lent;
-typedef struct rlist { u32 base, *const *cur, end; int gif; lent *e; u32 n, sorted, opened; } rlist;   /* cur: the packet's write pointer; 0: a list of fixed room (end) */
+typedef struct lent { dw2_uptr at; u32 kind, a, b; } lent;
+typedef struct rlist { dw2_uptr base; u32 *const *cur; dw2_uptr end; int gif; lent *e; u32 n, sorted, opened; } rlist;   /* cur: the packet's write pointer; 0: a list of fixed room (end) */
 #define LISTS 16
 #define LIST_E (1u << 17)
 static rlist lists[LISTS];
@@ -749,7 +773,7 @@ static u32 opened;                                   /* (lists begun, ever: a li
 /* d2_packet_init/reset (port/src/draw2d.c): the frame's packet starts again, its list with it */
 void r_list_open(void *packet, int gif)
 {
-    u32 base = ((u32 *)packet)[1];
+    dw2_uptr base = (dw2_uptr)((void **)packet)[1];     /* (the packet's start: draw2d.c d2_packet_init) */
     int i;
     for (i = 0; i < nlists && lists[i].base != base; i++)
         ;
@@ -768,12 +792,12 @@ void r_list_open(void *packet, int gif)
 }
 
 /* the list that holds the place `at` (a packet's: between its start and where it is written up to) */
-static rlist *list_at(u32 at)
+static rlist *list_at(dw2_uptr at)
 {
     rlist *l = 0;
     int i;
     for (i = 0; i < nlists; i++)            /* (the latest begun: a list on the stack is begun again where an older one lay) */
-        if (at >= lists[i].base && (lists[i].cur ? at <= (u32)*lists[i].cur + 64 : at < lists[i].end) &&
+        if (at >= lists[i].base && (lists[i].cur ? at <= (dw2_uptr)*lists[i].cur + 64 : at < lists[i].end) &&
             (!l || lists[i].opened > l->opened))
             l = &lists[i];
     return l;
@@ -781,7 +805,7 @@ static rlist *list_at(u32 at)
 
 static void list_add(const void *at, u32 kind, u32 a, u32 b)
 {
-    rlist *l = list_at((u32)at);
+    rlist *l = list_at((dw2_uptr)at);
     lent *e;
     if (!l)
         return;
@@ -792,7 +816,7 @@ static void list_add(const void *at, u32 kind, u32 a, u32 b)
         return;
     }
     e = &l->e[l->n++];
-    e->at = (u32)at; e->kind = kind; e->a = a; e->b = b;
+    e->at = (dw2_uptr)at; e->kind = kind; e->a = a; e->b = b;
     if (l->n > 1 && e[-1].at > e->at)
         l->sorted = 0;
 }
@@ -806,17 +830,17 @@ void r_list_scene(const void *at, unsigned int s, unsigned int k) { list_add(at,
 /* the list's last entry is that scene job, at `at` (nothing was added since) */
 int r_list_scene_last(const void *at, unsigned int s, unsigned int k)
 {
-    rlist *l = list_at((u32)at);
+    rlist *l = list_at((dw2_uptr)at);
     const lent *e;
     if (!l || !l->n)
         return 0;
     e = &l->e[l->n - 1];
-    return e->kind == LE_SCENE && e->a == s && e->b == k && e->at == (u32)at;
+    return e->kind == LE_SCENE && e->a == s && e->b == k && e->at == (dw2_uptr)at;
 }
 /* a recorded piece at `at` (r_record_at): 1 if the place is in a list */
 static int list_piece_at(const void *at, u32 k)
 {
-    rlist *l = list_at((u32)at);
+    rlist *l = list_at((dw2_uptr)at);
     u32 n = l ? l->n : 0;
     list_add(at, LE_PIECE, k, 0);
     return l && l->n != n;
@@ -824,12 +848,12 @@ static int list_piece_at(const void *at, u32 k)
 /* the list's last entry is piece k at `at` (nothing added after it) */
 static int list_piece_last(const void *at, u32 k)
 {
-    rlist *l = list_at((u32)at);
+    rlist *l = list_at((dw2_uptr)at);
     const lent *e;
     if (!l || !l->n)
         return 0;
     e = &l->e[l->n - 1];
-    return e->kind == LE_PIECE && e->a == k && e->at == (u32)at;
+    return e->kind == LE_PIECE && e->a == k && e->at == (dw2_uptr)at;
 }
 
 /* A list the game keeps without a packet of the libraries (the opening's display lists: RunOpening's, the loading
@@ -838,7 +862,7 @@ static int list_piece_last(const void *at, u32 k)
 void r_list_begin(void *base, unsigned int bytes)
 {
     static int recycle;
-    u32 b = (u32)base;
+    dw2_uptr b = (dw2_uptr)base;
     int i;
     for (i = 0; i < nlists && lists[i].base != b; i++)
         ;
@@ -870,12 +894,12 @@ int r_list_entries(const void *base)
 {
     int i;
     for (i = 0; i < nlists; i++)
-        if (lists[i].base == (u32)base)              /* (a packet is named by its whole address: no mirror bits) */
+        if (lists[i].base == (dw2_uptr)base)              /* (a packet is named by its whole address: no mirror bits) */
             return (int)lists[i].n;
     return 0;
 }
 
-static rlist *list_sent(u32 tag)
+static rlist *list_sent(dw2_uptr tag)
 {
     int i;
     for (i = 0; i < nlists; i++)
@@ -1063,12 +1087,12 @@ void r_send(int chan, const void *tag)
 {
     rlist *l;
     r_send_wait(chan);                               /* (a packet is not sent again while it is being played) */
-    l = list_sent((u32)tag);
+    l = list_sent((dw2_uptr)tag);
     if (!l || l->gif != (chan == 1)) {
         static u32 told;
         if (told++ < 10) {
             char line[64];
-            snprintf(line, sizeof line, "%08x on channel %d", (u32)tag, chan);
+            snprintf(line, sizeof line, DW2_PX " on channel %d", DW2_PXA(tag), chan);
             dw2_log("lists: a packet sent without its list, not drawn: ", line);
         }
         return;
@@ -1188,7 +1212,7 @@ int r_image_load(const void *record, const void *texels)
     const u32 *lp = (const u32 *)record;
     r_send_wait(1);
     r_record_begin();
-    r_object((u32)record, 5);
+    r_object((dw2_uptr)record, 5);
     r_state_pairs((const u64 *)(lp + 4), 4);           /* (BITBLTBUF, TRXPOS, TRXREG, TRXDIR, as r_image_load_init laid them out) */
     r_state_pixels((const unsigned int *)texels, lp[20] & 0x7fff);
     r_send_piece(dw2_render_piece());

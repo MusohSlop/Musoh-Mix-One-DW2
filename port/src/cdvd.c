@@ -5,7 +5,7 @@
    reads return the 2048-byte Mode 2 Form 1 payload, so sector numbers are the PS2's own: the game addresses
    LINKDATA.BNS and BGM.BNS by sector after finding them with sceCdSearchFile. ISO 9660 lookups serve
    sceCdSearchFile and the sceOpen/sceRead file calls for "cdrom0:" paths. Reads complete at once. */
-typedef unsigned int dw2_size_t;
+typedef __SIZE_TYPE__ dw2_size_t;
 int open(const char *path, int flags, ...);
 long pread(int fd, void *buf, dw2_size_t n, long offset);
 long lseek(int fd, long off, int whence);
@@ -240,7 +240,7 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, void *mode)
         static const unsigned char z[16];
         unsigned char hdr[16];
         unsigned int k;
-        for (k = 0; k < 4; k++) { hdr[k] = (unsigned char)(sectors >> (8 * k)); hdr[4 + k] = (unsigned char)((unsigned int)buf >> (8 * k)); }
+        for (k = 0; k < 4; k++) { hdr[k] = (unsigned char)(sectors >> (8 * k)); hdr[4 + k] = (unsigned char)((unsigned int)(__UINTPTR_TYPE__)buf >> (8 * k)); }
         for (k = 8; k < 16; k++) hdr[k] = 0;
         (void)z;
         trace_read(lsn, 0xffff, hdr);   /* entry: sector count and buffer, little-endian */

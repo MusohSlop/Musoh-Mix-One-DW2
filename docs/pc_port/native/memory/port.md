@@ -80,3 +80,31 @@ address independence, 9.7 delete); "64" marks what x86-64 needs besides.
   address (PIE), the frame's packet buffers off 0x100000 (named_memory.c has the code ready in the lane's log), the
   VU programs' load and aliases (`VU_RELOCATE`, cdvd.c) once the opening's builders no longer refer to them; then
   the window, ps2mem.h, host.ld, the launcher's reservation, linux_abi.c's PE header copy and DW2_WATCHPAGE (9.7).
+
+## The 64-bit rows (lane native-m64-port, 2026-12-03)
+
+- The switch: `pc_link.py --m64` (every compile and link of the script through `march()`/`pic()`, the default
+  linker script of `gcc -m64`, the x86-64 libraries, `width.txt` in the link folder), `port/host_linux/build.sh`
+  (`-m64 -fpie`, `ld -m elf_x86_64`, the x86-64 C library for hide.map), `pc_win.py` and
+  `port/host_windows/build.sh` (x86_64-w64-mingw32: Microsoft x64's calling rules, no `-mabi=sysv` or
+  `-mincoming-stack-boundary`, AMD64 COFF relocations, MinGW's own C library names). The 64-bit program is
+  position-independent (`-fpie` everywhere, `-pie` without `-z notext`). The 32-bit program builds as before
+  (`tools/pc_port/obj_compare.py`: every object identical but the ones a change of port/src meant to change).
+- The checks: stage 2b with System V x86-64's rules (abi_shims.py `compare(..., 'sysv64')`: arguments matched by
+  register and stack place, structures by their eight-byte classes; `pointer`, `widen`, `words`, `ret`), the
+  same calls under Microsoft x64's rules into `abi_report_win64.json` (pc_win.py refuses the 64-bit Windows program
+  while it lists a call), the game's calls of the C library's size_t functions (`LIBC64`), and the game's calls
+  into port/src (`abi_report_port.json`). The narrow-return wrappers are generated as before (their types are
+  x86-64's through the same `ctype`).
+- pc_model.py: the same rewrite for both targets (`long` -> `long long`, 4-byte C++ bool, GCC 2.9's aligned
+  typedefs); `-malign-double` changes nothing on x86-64. The views of the 64-bit lanes were measured with exactly
+  this rewrite (m64_views.py), and Windows' x86-64 `long` is 4 bytes, so the rewrite is what keeps the EE's 64-bit
+  `long` there.
+- port/src: `dw2_word.h` (`dw2_uptr`, `DW2_PX`); heap.c's arena (twice the PS2 heap in 64-bit), allocator (32-byte
+  headers in 64-bit with the allocation number) and debug walks; runtime.c's crash report and float survey on
+  x86-64's contexts (the report from constructor 102 in 64-bit); render.c's references (RC_REF: the address in a
+  quadword of its own in 64-bit), object names (RC_OBJECT: the high half in the fourth word) and lists by whole
+  address; render_gpu.c's block names (`rname`); draw2d.c `d2_name`; the natives' names; named_memory.c's
+  `dw2_packet_canon`; movie.c's callbacks and sector number; mods.c's held words; platform.c's probe and profiler;
+  the C library's size_t in every declaration of port/src.
+- The digest across widths: `port/src/digest64.c`, `tools/pc_port/digest_map.py`, heap.c `DW2_ALLOCLOG`.

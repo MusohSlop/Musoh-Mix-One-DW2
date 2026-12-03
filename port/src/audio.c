@@ -22,7 +22,7 @@ char *getenv(const char *name);
 void *memset(void *p, int c, __SIZE_TYPE__ n);
 void dw2_log(const char *a, const char *b);
 int open(const char *path, int flags, ...);
-long write(int fd, const void *buf, unsigned int n);
+long write(int fd, const void *buf, __SIZE_TYPE__ n);
 
 #define OUT_RATE 48000
 #define SRC_RATE 44100

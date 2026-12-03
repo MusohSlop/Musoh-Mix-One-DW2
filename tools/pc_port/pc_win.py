@@ -44,6 +44,28 @@ import pc_link  # noqa: E402
 PREFIX = 'i686-w64-mingw32-'
 CC, CXX, OBJCOPY = PREFIX + 'gcc', PREFIX + 'g++', PREFIX + 'objcopy'
 WIN_FLAGS = ['-fno-leading-underscore', '-mabi=sysv', '-mno-ms-bitfields', '-mincoming-stack-boundary=2']
+MARCH = '-m32'
+MACHINES = (0x14c,)
+
+
+def target(m64):
+    """The 64-bit program (pc_link.py --m64: win_plan.json says so) is MinGW-w64 x86-64's: Microsoft x64's calling
+    rules everywhere (one convention: `this` is the first argument, as GCC 2.9's and the hand-written C callers pass
+    it, so no -mabi=sysv), a 16-byte aligned stack, and no leading underscore anyway."""
+    global PREFIX, CC, CXX, OBJCOPY, WIN_FLAGS, MARCH, MACHINES
+    if not m64:
+        return
+    PREFIX = 'x86_64-w64-mingw32-'
+    CC, CXX, OBJCOPY = PREFIX + 'gcc', PREFIX + 'g++', PREFIX + 'objcopy'
+    WIN_FLAGS = ['-fno-leading-underscore', '-mno-ms-bitfields']
+    MARCH = '-m64'
+    MACHINES = (0x8664,)
+    pc_link.M64, pc_link.PIE = True, False      # (-m64; a PE image is relocated by its base relocations: no -fpie)
+
+
+# MinGW x86-64's size_t is `unsigned long long`: the allocation operators' names there, as the ELF objects name them
+# (stage 2 renamed the ELF names; win_plan.json's renames are in those)
+SIZE_T_NAMES64 = {'_Znwy': '_Znwm', '_Znay': '_Znam', '_ZnwyPv': '_ZnwmPv', '_ZnayPv': '_ZnamPv'}
 
 # ---------------------------------------------------------------- COFF objects
 
@@ -59,8 +81,9 @@ class Coff:
         self.b = bytearray(self.path.read_bytes())
         b = self.b
         machine, nsec, _, self.symptr, self.nsyms, optsize, _ = struct.unpack_from('<HHIIIHH', b, 0)
-        if machine != 0x14c:
-            raise RuntimeError('%s: not an i386 COFF object' % path)
+        if machine not in MACHINES:
+            raise RuntimeError('%s: not a COFF object of the target (machine %#x)' % (path, machine))
+        self.amd64 = machine == 0x8664
         self.strtab = self.symptr + 18 * self.nsyms
         self.sections = []                   # [(name, characteristics)], numbered from 1
         self.raw = []                        # [(data offset, relocations offset, relocation count)]
@@ -127,14 +150,24 @@ class Coff:
                 for r in range(nrel):
                     at = rel + 10 * r
                     va, si, typ = struct.unpack_from('<IIH', self.b, at)
-                    if si not in secsym or typ not in (0x06, 0x07, 0x14):   # DIR32, DIR32NB, REL32
-                        continue
-                    addend = struct.unpack_from('<i', self.b, data + va)[0]
-                    target = addend + 4 if typ == 0x14 else addend       # (REL32: the addend is from the field's end)
-                    if not value <= target < end and not (value == 0 and target < end and typ == 0x14):
+                    if self.amd64:
+                        # ADDR64 (an 8-byte addend), ADDR32, ADDR32NB, REL32 and REL32_1..5 (from the field's end
+                        # and 1..5 bytes more)
+                        if si not in secsym or typ not in (0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09):
+                            continue
+                        fmt = '<q' if typ == 0x01 else '<i'
+                        rel32 = typ >= 0x04
+                        bias = typ if rel32 else 0
+                    else:
+                        if si not in secsym or typ not in (0x06, 0x07, 0x14):   # DIR32, DIR32NB, REL32
+                            continue
+                        fmt, rel32, bias = '<i', typ == 0x14, 4 if typ == 0x14 else 0
+                    addend = struct.unpack_from(fmt, self.b, data + va)[0]
+                    target = addend + bias                               # (REL32: the addend is from the field's end)
+                    if not value <= target < end and not (value == 0 and target < end and rel32):
                         continue
                     struct.pack_into('<I', self.b, at + 4, sym['index'])
-                    struct.pack_into('<i', self.b, data + va, addend - value)
+                    struct.pack_into(fmt, self.b, data + va, addend - value)
         at = self.symptr + 18 * sym['index'] + 8
         struct.pack_into('<IhHBB', self.b, at, 0, 0, sym['type'], C_EXT, sym['naux'])
 
@@ -152,6 +185,12 @@ def replay(obj, ops):
     """Do to a COFF object what pc_link did to the ELF one (pc_link.WIN_OPS); returns the names it weakened (as they
     are named at the end)."""
     weak = set()
+    if MARCH == '-m64':
+        have = {s['name'] for s in Coff(obj).symbols} & set(SIZE_T_NAMES64)
+        if have:
+            f = Path(str(obj) + '.ren64')
+            f.write_text(''.join('%s %s\n' % (n, SIZE_T_NAMES64[n]) for n in sorted(have)))
+            objcopy(obj, ['--redefine-syms=' + str(f)])
     for op in ops:
         if 'align' in op:
             coff = Coff(obj)
@@ -180,6 +219,10 @@ def replay(obj, ops):
             g = Path(str(obj) + '.glob')
             g.write_text(''.join(n + '\n' for n in op['globalize']))
             objcopy(obj, ['--globalize-symbols=' + str(g)])
+    if MARCH == '-m64' and 'main' in {s['name'] for s in Coff(obj).symbols}:
+        # (MinGW x86-64 names have no leading underscore: the game's main and the host's would be one name; the
+        # host calls the game's as dw2_game_main, host_main.c)
+        objcopy(obj, ['--redefine-sym=main=dw2_game_main'])
     return weak
 
 
@@ -213,7 +256,7 @@ def order_ctors(obj, k):
 # ---------------------------------------------------------------- compiling
 
 def compile_c(src, obj, flags):
-    r = subprocess.run([CC, '-m32'] + flags + WIN_FLAGS + ['-c', str(src), '-o', str(obj)], capture_output=True, text=True)
+    r = subprocess.run([CC, MARCH] + flags + WIN_FLAGS + ['-c', str(src), '-o', str(obj)], capture_output=True, text=True)
     return None if r.returncode == 0 else r.stderr[-800:]
 
 
@@ -221,11 +264,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('link', help='a pc_link.py --out directory')
     ap.add_argument('--jobs', type=int, default=6)
+    ap.add_argument('--keep-going', action='store_true', help='build the 64-bit program although '
+                    'abi_report_win64.json lists calls (not a program to run)')
     ap.add_argument('--port-only', action='store_true', help='keep the game\'s objects of the last run; compile only '
                     'port/src and the stubs again (a change to port/ alone)')
     a = ap.parse_args()
     out = Path(a.link).resolve()
     plan = json.loads((out / 'win_plan.json').read_text())
+    target(plan.get('m64'))
+    if plan.get('m64') and not a.keep_going:
+        report = out / 'abi_report_win64.json'
+        calls = json.loads(report.read_text()) if report.exists() else []
+        if calls:
+            sys.exit('pc_win: %d calls disagree with their definition under Microsoft x64\x27s rules (%s): the 64-bit '
+                     'Windows program would pass them wrongly (--keep-going builds it anyway)' % (len(calls), report))
     objdir = out / 'obj_win'
     if a.port_only and (out / 'objects_win.txt').exists():
         return port_only(a, out, plan, objdir)

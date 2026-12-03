@@ -33,7 +33,7 @@ int dw2_disc_read(unsigned int lsn, unsigned int count, unsigned char *out);
 struct dw2_ts { long tv_sec, tv_nsec; };
 int nanosleep(const struct dw2_ts *req, struct dw2_ts *rem);
 void dw2_vblank_poll(void);                /* platform.c: the vertical blanks due run here too (Step 10.2) */
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 char *getenv(const char *name);
 typedef struct { unsigned int lsn, size; char name[16]; unsigned char date[8]; } dw2_cdl_file;
 int sceCdSearchFile(dw2_cdl_file *file, const char *name);
@@ -319,7 +319,9 @@ static void demux(void)
 int dw2_mod_movie(unsigned int *lsn, unsigned int *size);                    /* cdvd.c: the mod disc's movies */
 int dw2_mod_read(unsigned int lsn, unsigned int count, unsigned char *out);
 
-int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int frame_cb, int disp_x, int disp_y)
+/* (the two callbacks are pointers: in the 64-bit program the caller must pass them whole, msPlayMovie) */
+int koeiPlayMovie(int a0, const char *path, int mode, int a3, int (*abort_cb)(void), void (*frame_cb)(int), int disp_x,
+                  int disp_y)
 {
     dw2_cdl_file f;
     u32 lsn, left;
@@ -330,8 +332,8 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
     /* The game looks every movie up once at start-up and keeps its start sector and size in sMovieInfo in place
        of the name and mode its data holds: the second and third arguments are those (a sector number is below
        the RAM's first address; a name is not). */
-    if ((u32)path < 0x00100000u) {
-        f.lsn = (u32)path;
+    if ((__UINTPTR_TYPE__)path < 0x00100000u) {
+        f.lsn = (u32)(__UINTPTR_TYPE__)path;
         f.size = (u32)mode;
     } else if (!sceCdSearchFile(&f, path)) {
         dw2_log("movie: not on the disc: ", path);
@@ -367,8 +369,8 @@ int koeiPlayMovie(int a0, const char *path, int mode, int a3, int abort_cb, int 
     V.a_st[0].h1 = V.a_st[0].h2 = V.a_st[1].h1 = V.a_st[1].h2 = 0;
     V.shown = 0;
     V.abort = 0;
-    V.abort_cb = (int (*)(void))abort_cb;
-    V.frame_cb = (void (*)(int))frame_cb;
+    V.abort_cb = abort_cb;
+    V.frame_cb = frame_cb;
     dw2_mpeg_reset();
     koeiAdsInit(0);                        /* the sound output, if the game has not started it yet */
     dw2_draw_present_hold = 1;               /* the window is the movie's until it ends */

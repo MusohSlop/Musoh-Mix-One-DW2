@@ -70,7 +70,7 @@ static float speed(int which)
 /* DW2_CAMLOG=1: a line a tick to the log, in hundredths: the right stick, the camera's place from the player
    (x, height, z), its pitch and yaw, and where it looks from the player (height) */
 char *getenv(const char *name);
-int snprintf(char *out, unsigned int size, const char *format, ...);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
 unsigned int dw2_vblanks(void);
 static void cam_log(const float *target)

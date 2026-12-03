@@ -103,7 +103,7 @@ void r_origin(float x, float y);
 
 /* What the draws after this are of: `id` names it, the same thing from one tick to the next (a model's block, a
    stage block, a sprite's owner), with the size of its data, so pictures between two ticks can move it. */
-void r_object(unsigned int id, unsigned int size);
+void r_object(__UINTPTR_TYPE__ id, unsigned int size);       /* (id: an address, whole) */
 
 /* a draw: the material's given fields, then the vertices (prim's vertex queue goes on from the draw before when
    R_SET_PRIM is not given, as a strip that goes on) */
