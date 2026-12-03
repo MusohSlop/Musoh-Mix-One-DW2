@@ -10,12 +10,16 @@
 typedef unsigned long long u64;
 typedef struct {unsigned header,type,qwords;char pad[36];u64 texture;} Command;
 typedef struct {unsigned qwords;char pad[28];int count;char pad2[12];} Primitive;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {unsigned data;unsigned flags;} ObjectEntry;   /* PC (64-bit): data keeps its offset from the group (include/020_stage.h) */
+#else
 typedef struct {Primitive *data;unsigned flags;} ObjectEntry;
+#endif
 typedef struct {int count;ObjectEntry entries[1];} ObjectGroup;
 typedef struct {int count;unsigned groups[1];} ObjectFile;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (native plan Step 9, 64-bit): the sizes these have in the briefing's object file; ObjectEntry.data is a file
-   offset made a pointer in place, so it must stay 4 bytes */
+   offset (made a pointer in place on the PS2; kept as the offset on the PC), so it stays 4 bytes */
 typedef char dw2_size_Command[sizeof(Command) == 56 ? 1 : -1];
 typedef char dw2_size_Primitive[sizeof(Primitive) == 48 ? 1 : -1];
 typedef char dw2_size_ObjectEntry[sizeof(ObjectEntry) == 8 ? 1 : -1];
@@ -45,16 +49,24 @@ static inline void relocate_group(ObjectGroup *group,u64 *textures) {
  ObjectEntry *entry=group->entries;
  for(i=0;i<n;i++,entry++) {
   unsigned flags=entry->flags;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  if(!(flags&0x30000000) && (flags&255))patch_primitives((Primitive*)((char*)group+(int)entry->data),flags&255,textures);
+#else
   entry->data=(Primitive*)((unsigned)entry->data+(unsigned)group);
   if(!(flags&0x30000000) && (flags&255))patch_primitives(entry->data,flags&255,textures);
+#endif
  }
 }
 static inline void relocate_file(ObjectFile *file,u64 *textures) {
  int i,n=file->count;
  unsigned *entry=file->groups;
  for(i=0;i<n;i++,entry++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  relocate_group((ObjectGroup*)((char*)file+(int)*entry),textures);   /* PC (64-bit): the file keeps each group's offset */
+#else
   *entry+=(unsigned)file;
   relocate_group((ObjectGroup*)*entry,textures);
+#endif
  }
 }
 void init_briefing_object(void) {

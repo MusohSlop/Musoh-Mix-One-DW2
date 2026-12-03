@@ -2,6 +2,7 @@
 #include "020_stage.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
+#include "dw2_fileptr.h"
 #endif
 
 typedef struct EventEnvPacket {
@@ -60,7 +61,12 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
     model = object->model;
     /* Same slot-then-list cursor as draw_briefing_object. */
     list = (StageRefList *)((unsigned char *)Stg_free_objp + (unsigned int)model->object * sizeof(Stg_free_objp->list[0]));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): the table keeps the list's offset from itself (include/020_stage.h) */
+    list = DW2_FILE_PTR(StageRefList, Stg_free_objp, Stg_free_objp->list[model->object]);
+#else
     list = *(StageRefList **)((unsigned char *)list + sizeof(Stg_free_objp->count));
+#endif
     /* FAKEMATCH: "(total << 1) & 1" is always 0.  combine drops the term, finds no insn in this block for
      * the register's death note and emits a USE of it at the block head; that insn has no code but takes
      * the second issue slot beside the flags load, so the mode = 0 move issues with the model load. */
@@ -70,7 +76,11 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
     for (i = 0; i < total; i++, entry++) {
         if (!(entry->flags & 0x30000000)) {
             n = entry->flags & 0xff;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            ref = DW2_FILE_PTR(StageQword, list, entry->refs);   /* (from its list) */
+#else
             ref = (StageQword *)entry->refs;
+#endif
             for (j = 0; j < n; j++) {
                 size = ref->w[0];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
