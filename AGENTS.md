@@ -132,3 +132,5 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   sizes, include/dw2_fileptr.h, PC_SDK_PATCH, the m64 tools, digest_map.py, abi_shims.py, pc_link.py, pc_win.py,
   pc_model.py, the build scripts, digest64.c, heap.c, small 64-bit hunks elsewhere). Main keeps posix.c, runtime.c,
   frame_parity.c, settings.c and the rest.
+- 2026-12-03 (evening): native-byname is done (three runs merged, last d484b2f0); its files are main's again.
+  native-m64-run keeps the 64-bit work everywhere.

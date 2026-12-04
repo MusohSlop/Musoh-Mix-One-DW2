@@ -41,6 +41,24 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-04: native-byname merged (runs 2-3); baselines at 3b2708a2 and d484b2f0; the final audit's 32-bit
+dry run passes every program-checkable line.**
+- native-byname's second run merged 3b2708a2 and its third d484b2f0 (the brief's Log has the lane's tests); the lane
+  is done and its files are main's again (AGENTS.md). Section 1 item 1: `packet_words.py` PASS with no read rows,
+  `final_audit.py port` PASS (0 sites outside the 26 documented).
+- Baselines (`baselines.sh`): 3b2708a2 against 22ae7f19 and d484b2f0 against 3b2708a2 equal on every tick (US
+  Free Mode, soak, opening; 30/30, 30/30 and 53/55 frames, the two opening frames the blur's run-to-run variance);
+  five releases compile with 0 failed units; standing5 record 10 passed, no float trap. Main's baselines are now
+  `~/dw2-baselines/main/d484b2f0e` and `~/dw2-baselines/native-d484b2f0e`.
+- New `tools/pc_port/final_audit_all.sh SHA BASE [WIDTHS]`: one command for every section-15 line a program can
+  check. At d484b2f0, 32-bit: the five releases build (Linux and Windows); `final_audit.py image`, `run`, `source`,
+  `port` and `packet_words.py scan` PASS; standing5 check 10 passed on Linux and 10 passed for the Windows programs
+  under Wine. Lines it leaves: the hand-played battle (Daniel's), the docs re-read, dw2.ini and the launcher (read),
+  the 64-bit programs (native-m64-run, still running).
+- Decided (agent): the audit driver runs on the guest against standing5 records made by `baselines.sh` at the same
+  commit, so a pass means the tree audited equals its own five-release records and those equal the previous main's
+  tick for tick; this keeps the audit one command a fresh session can repeat.
+
 **Lane native-byname, 2026-12-03 (third run, on its branch; brief lanes/native-byname.md): section 1 item 1's last
 words read by name; `dw2_scene_on` gone.**
 - **No word the PC reads is a packet word**: packet_words.py PASS with no "read" rows (5 sites in 3 functions -> 0).
