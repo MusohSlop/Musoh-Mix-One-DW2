@@ -108,6 +108,12 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   digest's: a stale pointer mapped through a later block, records of the field heaps at offsets not in proportion,
   padding bytes and a freed unit block that each program filled with its own earlier data. Digest runs across
   widths now set DW2_DIGESTHEAP=1 in both programs (heap.c). Next: the opening at 16699, the soak at 21237.
+- 2026-12-04, first run handed back (main d2a4c8278 merged in at e656973f2): the 64-bit US program, headless,
+  against the 32-bit one with DW2_DIGESTHEAP=1 in both: Free Mode equal on all 41125 ticks (PASS); the soak 41234
+  ticks, no crash, equal to tick 21236; the opening 22057 ticks, no crash, equal to tick 16698. The 32-bit program
+  is main's (lockstep A/B PASS). Left: the soak from tick 21237 and the opening from tick 16699 (not looked at yet);
+  carve hooks for the gobj, fobj, line and unit-line heaps when a digest word points there; the hosted runs
+  (shot_compare); goal 2 (jp, eu, fr, de Free Mode in 64-bit); goal 3 (the 64-bit Windows program under wine64).
 
 ## How to run (guest)
 
@@ -392,3 +398,25 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   shown by the lockstep A/B, not by object identity: heap.o changes.
 - Decided (agent): CHumanObj's `field3d0` (the attached object) is a pointer on x86-64. CHumanObj::Update reads a
   pointer at 0x4d0, and the constructor's `= 0` must clear all of it.
+- 2026-12-04, hand-back (merge e656973f2 of main d2a4c8278):
+  - Conflicts: InitEnvelope__14CLightModelObj.cpp (this branch's 64-bit vertices, then main's PC packets),
+    AddTextureFromDIB.cpp (main's `#if !PC` tag and register words around this branch's 64-bit quadword offset),
+    slot_F47/F48 (a 64-bit `ref_prim` taking the self-relative word, main's 32-bit `ref_prim` in the PC branch).
+    native_stage.c merged on its own; the 64-bit dw2_scene_load hunk is unchanged.
+  - Memory docs regenerated from this tree (cache, layouts64, pointers64, registers, scratchpad). Regenerated at
+    main's tree they already differed from main's committed copies (port/ has no casts left: 41 rows, not 150);
+    on this branch pointers64 has 15 rows ("now (64-bit)" 26 -> 7) and layouts64 593 types moved, 181 with
+    several views (main's tree: 560 and 182).
+  - Tests:
+    - 32-bit US objects: 2070 of 2071 identical to main's (debug stripped); heap.o differs (DW2_DIGESTHEAP).
+    - 32-bit lockstep A/B, main's program against this one without the variable: Free Mode 18963 ticks and the
+      opening 22040 ticks, every tick's digest equal (PASS).
+    - 64-bit US link: 2042 of 2042 units compiled, 0 failed.
+    - 64-bit US headless, new 32-bit references, DW2_DIGESTHEAP=1 in both: Free Mode 41125 ticks equal (PASS);
+      the soak 41234 ticks (32-bit 41228), no crash, equal to tick 21236; the opening 22057 ticks (32-bit
+      22051), no crash, equal to tick 16698.
+    - verify5, every game unit this branch edits or whose header it edits (601 wave units, 272 legacy ids):
+      jp 645/645, us 670/670, eu/fr/de 664/670 functions; the six that fail (set_unit_kind, PushHorseInfo,
+      horse_action, init_horse, two in __8CGrayOutii) fail the same at main's tree. Legacy: jp 643 exact and 0
+      failed claims, us 628/14, eu 600/39, fr and de 599/40, the same numbers at main's tree.
+    - data_check, the 33 data units this branch edits: 165/165 MATCH (five releases).

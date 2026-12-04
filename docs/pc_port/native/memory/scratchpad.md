@@ -8,10 +8,10 @@ The PC build keeps two things there: the frame parity word at 0x70003ffc (which 
 
 | site | function | regions | text | change | when | how |
 |---|---|---|---|---|---|---|
-| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:11 | check_hit_part | all | int frame; if(!hit)return 0; frame=*(volatile int*)0x70003ffc; | nothing: port/src/frame_parity.c defines check_hit_part again (pc_link weakens this copy) | done |  |
-| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:15 | check_hit_part | all | sceVu0ApplyMatrix(plane[1].v,part->matrix[*(volatile int*)0x70003ffc]->v,point.v); | nothing: port/src/frame_parity.c defines check_hit_part again (pc_link weakens this copy) | done |  |
-| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:16 | check_hit_part | all | frame=*(volatile int*)0x70003ffc; | nothing: port/src/frame_parity.c defines check_hit_part again (pc_link weakens this copy) | done |  |
-| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:19 | check_hit_part | all | sceVu0ApplyMatrix(plane[3].v,part->matrix[*(volatile int*)0x70003ffc]->v,point.v); | nothing: port/src/frame_parity.c defines check_hit_part again (pc_link weakens this copy) | done |  |
+| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:11 | check_hit_part | all | int frame; if(!hit)return 0; frame=*(volatile int*)0x70003ffc; | nothing: its PC copy reads `dw2_frame_parity` (pc_syntax.py PC_SDK_PATCH, the archive text unchanged) | done |  |
+| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:15 | check_hit_part | all | sceVu0ApplyMatrix(plane[1].v,part->matrix[*(volatile int*)0x70003ffc]->v,point.v); | nothing: its PC copy reads `dw2_frame_parity` (pc_syntax.py PC_SDK_PATCH, the archive text unchanged) | done |  |
+| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:16 | check_hit_part | all | frame=*(volatile int*)0x70003ffc; | nothing: its PC copy reads `dw2_frame_parity` (pc_syntax.py PC_SDK_PATCH, the archive text unchanged) | done |  |
+| artifacts/sdk_assisted/dw2-sdk-matching/slot-B/check_hit_part_frame.c:19 | check_hit_part | all | sceVu0ApplyMatrix(plane[3].v,part->matrix[*(volatile int*)0x70003ffc]->v,point.v); | nothing: its PC copy reads `dw2_frame_parity` (pc_syntax.py PC_SDK_PATCH, the archive text unchanged) | done |  |
 | include/037_stageclp.h:118 | - | header | if ((unsigned int)NowDtLink > 0x70002260) { \ | nothing: the PS2 branch of a PC guard | done |  |
 | include/037_stageclp.h:120 | - | header | NowDtLink = (StageLink *)0x70000000; \ | nothing: the PS2 branch of a PC guard | done |  |
 | include/037_stageclp.h:161 | stage_push_link_zw | header | if ((unsigned int)NowDtLink > 0x70002260) { | nothing: the PS2 branch of a PC guard | done |  |
@@ -23,12 +23,12 @@ The PC build keeps two things there: the frame parity word at 0x70003ffc (which 
 | src/game_c/037_stageclp/init_stglink_pointer.c:10 | init_stglink_pointer | all | NowDtLink = (void *)0x70000000; | nothing: the PS2 branch of a PC guard | done |  |
 | src/game_c/037_stageclp/stage_clip_and_draw_transparent.c:19 | stage_clip_and_draw_transparent | all | NowDtLink = (void *)0x70000000; | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A122.c:7 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
-| src/legacy/slot-A/src/slot_A123.c:7 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
+| src/legacy/slot-A/src/slot_A123.c:8 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A135.c:5 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A147.c:7 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A155.c:4 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A172.c:7 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
-| src/legacy/slot-A/src/slot_A185.c:7 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
+| src/legacy/slot-A/src/slot_A185.c:8 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A22.c:7 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A232.c:4 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
 | src/legacy/slot-A/src/slot_A53.c:7 | - | all | #define DW2_FRAME_PARITY_ADDR 0x70003ffc | nothing: the PS2 branch of a PC guard | done |  |
