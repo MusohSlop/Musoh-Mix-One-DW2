@@ -54,6 +54,10 @@
 #define CSEL_MODE_N 10
 #endif
 #define CSEL_VEC_OFS (CSEL_PKT_OFS + 0x5d10)       /* csel_buff->vec: 0x7a80 in JP/US/EU */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#undef CSEL_VEC_OFS
+#define CSEL_VEC_OFS (CSEL_PKT_OFS + 0x5d10 + (__SIZEOF_POINTER__ == 8 ? 28 * 0x40 : 0))   /* PC: 28 units of 0x290 on x86-64 */
+#endif
 
 #if DW2_REGION >= DW2_REGION_US
 #define CSEL_PAD_DECIDE 0x4000
@@ -98,6 +102,20 @@ extern void g_ivector_ADD_gScreen(int *vector);
 
 
 /* csel_buff (character select work area, 0x7ac4 bytes). Field names from pad_charsel. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the select screen's characters are battle units (unit_algo_one.c's Unit: 0x290 bytes on x86-64)
+   and a model is the unit's motion frame (021_frame.h's Frame): its pointers 8 bytes, its vectors 16-aligned */
+typedef struct CselModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); /* 0x200 */
+    char pad0[0x20]; void *dw2_p20[5];
+    void *disp;                     /* 0x34 */
+    void *dw2_p38; char pad1[4]; char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float rot[4];                   /* 0x40 */
+    float pos[4];                   /* 0x50 */
+    char pad2[96]; void *dw2_pc0[3]; char dw2_pad2_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2_d0[192];
+    unsigned char shown;            /* 0x190 */
+    char pad3[0x1ac - 0x191]; void *dw2_p1ac; char dw2_pad1b0[0x1cc - 0x1b0]; void *dw2_p1cc; char dw2_pad1d0[0x200 - 0x1d0];
+} CselModel;
+#else
 typedef struct CselModel {          /* 0x200 */
     char pad0[0x34];
     void *disp;                     /* 0x34 */
@@ -108,6 +126,7 @@ typedef struct CselModel {          /* 0x200 */
     unsigned char shown;            /* 0x190 */
     char pad3[0x200 - 0x191];
 } CselModel;
+#endif
 typedef struct CselObj {            /* 0x250 */
     char pad0[0x26];
     unsigned char chara;            /* 0x26 */

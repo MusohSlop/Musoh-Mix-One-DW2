@@ -23,8 +23,16 @@ extern struct dw2_row_sMovieInfo sMovieInfo[17];
 extern u_int sMovieInfo[34];
 #endif
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int movie_abortfunc[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_int movie_abortfunc[1];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int movie_appfunc[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_int movie_appfunc[1];
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #if DW2_REGION >= DW2_REGION_EU
@@ -82,10 +90,24 @@ u_int sMovieInfo[34] = {
 };
 #endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+static u_int movie_abortfunc[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 static u_int movie_abortfunc[1] = {
     0
 };
+#endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+static u_int movie_appfunc[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 static u_int movie_appfunc[1] = {
     0
 };
+#endif

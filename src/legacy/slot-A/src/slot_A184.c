@@ -3,7 +3,11 @@
 #endif
 typedef unsigned long long u64;typedef union {u64 l[2];unsigned int w[4];float f[4];} Quad;
 typedef struct Link {void*object;unsigned type;struct Link*next;float value;} Link;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern unsigned char maindata[];extern Quad*sceVif1PkReserve(void*,int);extern void draw_general_object_one(void*,void*,int),draw_water_object_one(void*,void*,int),draw_vertex_anim_object_one(void*,void*),init_env_packet(void*,void*,int,int);
+#else
 extern unsigned char maindata[];extern Quad*sceVif1PkReserve(void*,int);extern void draw_general_object_one(void*,void*,int),draw_water_object_one(void*,void*,int),draw_vertex_anim_object_one(void*,void*),init_env_packet(void*,int,int,int);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the register writes handed to the natives (port/src/native_stage.c, dw2_native_gs: the pairs from quadword 3;
    no VIF code, no GIF tag) */

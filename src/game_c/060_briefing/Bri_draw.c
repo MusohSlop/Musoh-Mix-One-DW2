@@ -93,7 +93,7 @@ void Bri_draw(void)
     d2s_ref_line5(packet, (char *)brbuf + (0x3cc0 - BRI_SHIFT + BRI_BASE) + SPR_FRAME * 256);
     d2s_ref_line5(packet, ((struct BriHeaderPackets*)brbuf)->frame[SPR_FRAME]+128);
     bri_record(packet, (char *)brbuf + 0x21c0 + BRI_BASE + SPR_FRAME * (BRI_PACKET_QWC * 16));
-    p = (char *)(SPR_FRAME * sizeof(((struct BriFramePackets*)0)->packets[0]) + (unsigned int)brbuf);
+    p = (char *)(SPR_FRAME * sizeof(((struct BriFramePackets*)0)->packets[0]) + (__UINTPTR_TYPE__)brbuf);
     for (j = 0; j < BRI_MODE_GLYPHS; j++, p += 144)
         d2s_ref_glyph(packet, p);
 #else

@@ -47,7 +47,12 @@ bool CModelData::Create(int textureBase)
     SPrimData *prim=prims;
     for (unsigned int i=0;i<(unsigned int)header->prim_count;i++,prim++) {
         prim->texture+=textureBase;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): the word holds the file's quadword offset from the header; it is given the packet */
+        prim->packet=(unsigned int *)((char *)header+(unsigned int)prim->packet.dw2_off*16);
+#else
         prim->packet=(unsigned int *)((char *)header+(unsigned int)prim->packet*16);
+#endif
     }
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     dw2_scene_load(prims, header->prim_count);   /* PC: each batch decoded once, for the natives */

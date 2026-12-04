@@ -1,5 +1,17 @@
 #include "010_motion.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct RunMotionModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[8]; void *dw2_p8;
+    MotionBone *bones;          /* 0x0c */
+    unsigned char pad10[0]; void *dw2_p10[4]; unsigned char dw2_pad10_20[2];
+    short bone_count;           /* 0x22 */
+    unsigned char pad24[3];
+    signed char interpolated;   /* 0x27 */
+    unsigned char pad28[8]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad28_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad28_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_2130[24]; void *dw2_p2148; unsigned char dw2_pad28_214c[28]; void *dw2_p2168; unsigned char dw2_pad28_216c[28]; void *dw2_p2188; unsigned char dw2_pad28_218c[28]; void *dw2_p21a8; unsigned char dw2_pad28_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad28_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad28_21c4[20];
+    int custom;                 /* 0x21d8 */
+} RunMotionModel;
+#else
 typedef struct RunMotionModel {
     unsigned char pad0[12];
     MotionBone *bones;          /* 0x0c */
@@ -10,7 +22,19 @@ typedef struct RunMotionModel {
     unsigned char pad28[0x21d8 - 0x28];
     int custom;                 /* 0x21d8 */
 } RunMotionModel;
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct MotionPlayer { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float frame;                /* 0x00 */
+    unsigned char pad4[4];
+    float step;                 /* 0x08 EU: frames per tick, read by the interpolation */
+    unsigned char padc[20]; void *dw2_p20;
+    int *flags;                 /* 0x24 */
+    unsigned char pad28[0]; void *dw2_p28[2];
+    int *data;                  /* 0x30 */
+} MotionPlayer;
+#else
 typedef struct MotionPlayer {
     float frame;                /* 0x00 */
     unsigned char pad4[4];
@@ -20,6 +44,7 @@ typedef struct MotionPlayer {
     unsigned char pad28[8];
     int *data;                  /* 0x30 */
 } MotionPlayer;
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void set_interpolate_motion(int *motion, RunMotionModel *model, int first, int last, float rate);

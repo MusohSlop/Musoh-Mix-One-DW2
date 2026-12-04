@@ -9,7 +9,11 @@ void KWindowMojiSize(int pitch, int size);
 void KWindowMojiSize(int size);
 #endif
 void KWindowPos(int x, int y);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 void *memcpy(void *, const void *, unsigned int);
+#endif
 char *strstr(const char *, const char *);
 
 enum { FIXED_NAME_BASE = 196 };

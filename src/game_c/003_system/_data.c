@@ -10,7 +10,12 @@ static u_int gSetDIMX[32];
 #if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* (PC: no IOP modules to load: init_system) */
 static u_int iop_modules[11];
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: the two frame packets are four pointers each (main_callback.c, set_main_callback.c: GifPacket) */
+extern u_int gPacket[16] __attribute__((aligned(16)));
+#else
 extern u_int gPacket[8];
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
 extern u_int gVif1Packet[36] __attribute__((aligned(16)));
 #else
@@ -54,7 +59,11 @@ extern u_int gVU1DmaChan[2] __attribute__((aligned(16)));
 extern u_int gVU1DmaChan[1];
 #endif
 extern u_int giDispFrame[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gUserCallBack[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gUserCallBack[4];
+#endif
 static u_char Crtc1DispEnv[64];
 
 /* .data 16 B */
@@ -80,9 +89,15 @@ static u_int iop_modules[11] = {
 };
 #endif
 /* .data 32 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int gPacket[16] __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int gPacket[8] = {
     0
 };
+#endif
 /* .data 64 B */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
 /* x86-64: room for the 64-bit object, declared up to 96 bytes (tools/pc_port/m64_extern_sizes.py) */
@@ -220,6 +235,10 @@ u_int giDispFrame[1] = {
     0
 };
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gUserCallBack[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gUserCallBack[4];
+#endif
 /* .bss 64 B, size from next symbol */
 static u_char Crtc1DispEnv[64];

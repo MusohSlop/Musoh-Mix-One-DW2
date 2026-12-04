@@ -2,7 +2,12 @@
 #include "dw2_setprim_rec.h"
 #endif
 typedef unsigned long long u64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the weather sheet, a sheet-list object (include/dw2_listobj.h): the list node's pointers named, its data 16-aligned at 0x20 on x86-64 */
+typedef struct {char pad[8];void *dw2_p8[2];char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_pad10[0x1f0];unsigned short state,type;char pad1[76];float amount;} Environment;
+#else
 typedef struct {char pad[512];unsigned short state,type;char pad1[76];float amount;} Environment;
+#endif
 typedef struct {char header[64];u64 tag[2];char particles[1024][32];} Buffer;
 typedef struct {char data[32];} VifPacket;
 extern int g_bEventNow,_isEventDynamic;

@@ -18,7 +18,11 @@ extern u_int gSecReadListCnt[1];
 extern u_int gSecReadListNow[1];
 extern u_int gLockTime[1];
 static u_int gCdRMode[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gSecReadList[2052] __attribute__((aligned(16)));   /* x86-64: declared up to 6144 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gSecReadList[4096];
+#endif
 
 /* .sdata 8 B */
 static u_int gDataSector[2] = {
@@ -52,4 +56,8 @@ static u_int gCdRMode[1] = {
     0x0000010a
 };
 /* .bss 4096 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gSecReadList[2052] __attribute__((aligned(16)));   /* x86-64: declared up to 6144 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char gSecReadList[4096];
+#endif

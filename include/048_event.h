@@ -15,7 +15,7 @@ typedef struct EvMotionData {
 /* PC (64-bit): the event robot's model is the battle unit (unit_algo_one.c's Unit) and its motion the unit's frame
    at 0x50: their pointers named (0x20-0x38 of the frame), the frame's 0x40 16-aligned as the unit's 0x90 is; the
    robot's list node's pointers named and the model 16-aligned at 0x20 on x86-64 (include/dw2_listobj.h) */
-typedef struct EvMotion {
+typedef struct EvMotion { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     float frame;                /* 0x00 */
     char pad04[0x1c];
     void *dw2_p20[4];

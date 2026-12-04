@@ -1,5 +1,11 @@
 struct Display{int width,height,cx,cy;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): members at their x86-64 offsets (the classes' layouts as the C++ units compile them on
+   x86-64: tools/pc_port/m64_views.py); pointer members are 8 bytes */
+struct Effect{char pad[53368];void *state;char pad2[72];unsigned char flag;};
+#else
 struct Effect{char pad[52536];int state;char pad2[36];unsigned char flag;};
+#endif
 extern struct Display*g_pDisplayInfo;
 extern unsigned *SetZTestGSReg__9CEffect3DPUi(void*,unsigned*),*ResetZTestGSReg__9CEffect3DPUi(void*,unsigned*),*_SetFlareScreenPacket__FPUiiiii(unsigned*,int,int,int,int),*_SetDazzleSprPacket__FPUii(unsigned*,int);
 extern int fptosi(float);

@@ -59,7 +59,12 @@ struct STexInfo {
 };
 
 /* Per-buffer register environment (112 bytes). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
 struct SRegEnv {
+    char dw2_a0[0] __attribute__((aligned(16)));   /* PC (64-bit): qword-aligned, 128 bytes, as the other views of CTexture (WriteFrameBuffer.cpp) */
+#else
+struct SRegEnv {
+#endif
     u64 tag, regs;
     u64 texflush, addr_texflush;
     STexInfo texture;
@@ -69,10 +74,18 @@ struct SRegEnv {
 };
 
 /* Each image slot contains a quadword offset until relocation. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): an image word of the header stays 4 bytes and keeps the file's quadword offset from the header
+   (Create does not relocate it; the readers add the header) */
+union SImageRef {
+    int quadword_offset;
+};
+#else
 union SImageRef {
     int quadword_offset;
     u128 *image;
 };
+#endif
 
 struct THeader {
     short mipnum;              /* 0: mipmap levels - 1 */
@@ -175,10 +188,14 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
     int i, j;
 
     s->header = (THeader *)data;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    (void)relocate;
+#else
     if (relocate) {
         for (int r = 0; r < s->header->MipNum() + s->header->clutnum; r++)
             s->header->images[r].image = data + s->header->images[r].quadword_offset;
     }
+#endif
     for (j = 0; j < 2; j++) {
         if (!CreateEnv(s, &s->env[j]))
             return false;

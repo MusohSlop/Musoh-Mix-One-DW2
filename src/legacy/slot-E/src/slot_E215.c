@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the weather sheet, a sheet-list object (include/dw2_listobj.h): the list node's pointers named, its data 16-aligned at 0x20 on x86-64 */
+typedef struct {char pad[8];void *dw2_p8[2];char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_pad10[0x240];float brightness;} Environment;
+#else
 typedef struct {char pad[592];float brightness;} Environment;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct {char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_10[494];unsigned short intensity;} Sheet;
 #else
@@ -6,7 +11,11 @@ typedef struct {char pad[510];unsigned short intensity;} Sheet;
 #endif
 extern Sheet *_psSheetObj;
 extern unsigned char _byStgEfctSEID;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern void *memset(void*,int,unsigned);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void msSeOnIdEnv(int,int,int,int,unsigned char),msSeModifyIdEnv(int,unsigned char,unsigned char,unsigned int),incdec_light_cof(int,float*);
 #define msSeModifyIdEnv(a,b,c,d) (msSeModifyIdEnv)(a,b,c,(unsigned char)(d))   /* PC: as defined; the caller passes a byte */

@@ -9,11 +9,15 @@ typedef struct {u64 prefix[6];unsigned char side,pad31,flags,leader,index,unit,p
 typedef struct {u64 prefix[6];unsigned char side,pad31,flags,leader,index,unit,pad36,pad37,pad38,hidden,army;char gap[0x11];GroupData128*data;} Group128;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct {char prefix[0x15];unsigned char side;char gap[0x37];unsigned char army;char tail[34]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_tail_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_1a0[92]; void *dw2_p1fc; char dw2_tail_200[28]; void *dw2_p21c; char dw2_tail_220[48];} Unit128;
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char prefix[0x15];unsigned char side;char gap[0x37];unsigned char army;char tail[34]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_tail_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_90[128]; void *dw2_p110[3]; char dw2_dw2_tail_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_tail_90_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_1a0[92]; void *dw2_p1fc; char dw2_tail_200[28]; void *dw2_p21c; char dw2_tail_220[48];} Unit128;
 #else
 typedef struct {char prefix[0x15];unsigned char side;char gap[0x37];unsigned char army;char tail[0x202];} Unit128;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Unit128 unit[9];unsigned char side;char pad[11];GroupData128*data;} Units128;
+#else
 typedef struct {Unit128 unit[9];unsigned char side;char pad[11];GroupData128*data;} Units128;
+#endif
 typedef struct {u64 prefix[0x4c];int appeared,deadtime;char gap[8];short flag;unsigned char inactive;char tail[0x1d];} Army128;
 extern Group128 group_info[2][255];
 extern Units128 *unit_group;

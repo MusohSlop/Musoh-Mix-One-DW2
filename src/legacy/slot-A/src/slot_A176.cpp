@@ -1,5 +1,9 @@
 typedef unsigned int u32;typedef unsigned long long u64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void*memset(void*,int,__SIZE_TYPE__);
+#else
 extern "C" void*memset(void*,int,unsigned);
+#endif
 struct Display{int width,height,cx,cy;};extern "C" Display*g_pDisplayInfo;
 struct Rect{int x,y,right,bottom;Rect(){}};
 static inline Rect MakeScreen(int x,int y,int right,int bottom){Rect r;r.x=(g_pDisplayInfo->cx-g_pDisplayInfo->width/2+x)<<4;r.y=(g_pDisplayInfo->cy-g_pDisplayInfo->height/2+y)<<4;r.right=(g_pDisplayInfo->cx-g_pDisplayInfo->width/2+right)<<4;r.bottom=(g_pDisplayInfo->cy-g_pDisplayInfo->height/2+bottom)<<4;return r;}

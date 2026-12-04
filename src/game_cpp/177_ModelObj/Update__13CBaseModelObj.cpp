@@ -1,6 +1,10 @@
 /* ModelObj.cpp: advance animation and compose the current skeleton matrices. */
 #include "177_ModelObj.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern "C" void *memcpy(void *, const void *, unsigned);
+#endif
 extern "C" void sceVu0ScaleVector(float *, const float *, float);
 extern "C" void sceVu0MulMatrix(float (*)[4], const float (*)[4], const float (*)[4]);
 extern "C" void __aml__7CMatrixRC7CMatrix(CMatrix *, const CMatrix *);

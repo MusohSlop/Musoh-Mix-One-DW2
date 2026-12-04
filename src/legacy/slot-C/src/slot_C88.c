@@ -1,6 +1,10 @@
 typedef struct Record88 {int character,first,second,third;} Record88;
 extern struct {char pad[0x140];Record88 records[330];} gstatus;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memmove(void*,const void*,__SIZE_TYPE__);
+#else
 extern void *memmove(void*,const void*,unsigned int);
+#endif
 static __inline__ void InsertDescending(Record88 *records,int offset,int character,int first,int second,int third)
 {
  Record88 *slot=0,*record=records+offset;

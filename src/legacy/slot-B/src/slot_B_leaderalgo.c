@@ -6,7 +6,11 @@ typedef struct {float x,z;char pad[16];float angle;char gap[2];unsigned char cel
 #else
 typedef struct {float x,z;char pad[16];float angle;char gap[2];unsigned char cell[2];char gap2[6];signed char kind;char gap3[9];unsigned char side,mode,unknown,target,index,unit_index,health;char gap4[21];unsigned char*data;} Group;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pre[8];signed char cell[2],block[2];char gap[9];unsigned char side;char gap2[3];unsigned char enemy,mode;char gap3[49];unsigned char health;char gap4[__SIZEOF_POINTER__ == 8 ? 71 + 0x20 : 71];float angle;char gap5[8];float pos[4];} Unit;   /* (64-bit: the frame at 0x50: angle at 0xb4, pos at 0xc0) */
+#else
 typedef struct {char pre[8];signed char cell[2],block[2];char gap[9];unsigned char side;char gap2[3];unsigned char enemy,mode;char gap3[49];unsigned char health;char gap4[71];float angle;char gap5[8];float pos[4];} Unit;
+#endif
 extern Group group_info[2][255];extern int fptosi(float);
 extern void change_map_info_group(unsigned char*,signed char*,int,int);
 extern void leader_algo_spart_move_normal_unit(Group*,Unit*,void*,int),leader_algo_normal_unit(Group*,Unit*,void*,int),leader_algo_attack_unit(Group*,Unit*,void*,int),common_algo_battle1_unit(Group*,Unit*,void*,int),common_algo_battle2_unit(Group*,Unit*,void*,int),leader_algo_retreat_unit(Group*,Unit*,void*,int),leader_algo_evacuate_unit(Group*,Unit*,void*,int);

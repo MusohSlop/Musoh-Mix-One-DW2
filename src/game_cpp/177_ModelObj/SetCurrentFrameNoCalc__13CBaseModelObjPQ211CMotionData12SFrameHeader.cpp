@@ -1,8 +1,16 @@
 /* ModelObj.cpp: decode compact, full and matrix animation keys. */
 #include "177_ModelObj.h"
 extern "C" {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 void *memcpy(void *, const void *, unsigned);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memset(void *, int, __SIZE_TYPE__);
+#else
 void *memset(void *, int, unsigned);
+#endif
 void RotateX__7CMatrixf(CMatrix *, float);
 void RotateY__7CMatrixf(CMatrix *, float);
 void RotateZ__7CMatrixf(CMatrix *, float);

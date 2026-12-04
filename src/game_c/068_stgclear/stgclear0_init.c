@@ -15,7 +15,7 @@
    shorts. Read with the US width (8), the fourth heading got the row before's size as its position and a width
    of 0, and KPuts wrapped the German "Kampfmoral" for ever (DE soak, stage clear, 2026-12-01). */
 #define STG0_XY_W 9
-#define STG0_MOJI_ARG(i) ((int)cl0_mj_xy[8])
+#define STG0_MOJI_ARG(i) ((int)(__INTPTR_TYPE__)cl0_mj_xy[8])   /* (the low word on x86-64: a nonzero flag) */
 #else
 #define STG0_XY_W STG_XY_W
 #define STG0_MOJI_ARG(i) 0

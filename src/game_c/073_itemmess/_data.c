@@ -14,7 +14,11 @@ static u_int IMES_DispTable[96];
 #endif
 static u_int IMES_InfoVert[32];
 static u_char IMES_InfoCash[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int IMES_InfoMan[52] __attribute__((aligned(16)));   /* x86-64: declared up to 144 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char IMES_InfoMan[96];
+#endif
 static u_char IMES_InfoPkt[5088];
 
 /* .data 448 B */
@@ -183,6 +187,10 @@ static u_int IMES_InfoVert[32] = {
 /* .sbss 4 B, size from next symbol */
 static u_char IMES_InfoCash[4];
 /* .bss 96 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int IMES_InfoMan[52] __attribute__((aligned(16)));   /* x86-64: declared up to 144 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char IMES_InfoMan[96];
+#endif
 /* .bss 5088 B, size from next symbol */
 static u_char IMES_InfoPkt[5088];

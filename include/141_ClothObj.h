@@ -4,7 +4,11 @@
    GetCurrentFixedVertex 0x2e5188, Update 0x2e63a0, dtor, AddChunk, CalcNormalVector). */
 extern "C" {
 void *memalign(unsigned int align, unsigned int size);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memset(void *p, int c, __SIZE_TYPE__ n);
+#else
 void *memset(void *p, int c, unsigned int n);
+#endif
 void sceVu0CopyVector(float *dst, float *src);
 void sceVu0CopyMatrix(float (*dst)[4], float (*src)[4]);
 void sceVu0MulMatrix(float (*m0)[4], float (*m1)[4], float (*m2)[4]);

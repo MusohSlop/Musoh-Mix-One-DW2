@@ -17,13 +17,24 @@ void SetNextFrame__16CCollisionObjectRC13CBaseModelObji(void *self,const void *m
     u8 *matrices;
     *(int *)((u8 *)self+0x240)=frame;
     node=*(u8 **)((u8 *)self+0x248);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): members at their x86-64 offsets (the classes' layouts as the C++ units compile them on
+   x86-64: tools/pc_port/m64_views.py); pointer members are 8 bytes */
+    model=(const u8 *)model+8*(*(const int *)((const u8 *)model+0x150));
+    matrices=*(u8 *const *)((const u8 *)model+0x130);
+#else
     model=(const u8 *)model+4*(*(const int *)((const u8 *)model+0x118));
     matrices=*(u8 *const *)((const u8 *)model+0x108);
+#endif
     sceVu0MulMatrix((u8 *)self+0x200,matrices+*(int *)node*192+128,node+32);
 }
 int AddTextureFromFTX__13CM2TexManagerPUI80(void *self,void *data) {
     if (!AddTextureFromFTX__15CTextureManagerPUI80(self,data)) return 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    if (*(int *)((u8 *)self+0x1004c)==0) *(int *)((u8 *)self+0x1004c)=*(int *)((u8 *)self+0x8000);
+#else
     if (*(int *)((u8 *)self+0x8030)==0) *(int *)((u8 *)self+0x8030)=*(int *)((u8 *)self+0x4000);
+#endif
     return 1;
 }
 void *CreateFromFile__10CClothDataPCci(const char *name,int mode) {

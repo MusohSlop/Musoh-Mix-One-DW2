@@ -18,7 +18,12 @@ public:
     SMotionInfo2 motion2;               /* 0x140 */
     CModelObj rightWeapon;              /* 0x150 */
     CModelObj leftWeapon;               /* 0x290 */
+#if __SIZEOF_POINTER__ == 8
+    void *field3d0;                     /* 0x4d0 on x86-64: the attached object (CHumanObj::Update reads a pointer
+                                           here); zeroed whole, as the PS2 zeroed its 4-byte word */
+#else
     int field3d0;                       /* 0x3d0 */
+#endif
     CClothObj *cloth[4];                /* 0x3d4 */
     int clothNum;                       /* 0x3e4 */
     int pad3e8[2];                      /* sizeof 0x3f0 (new CHumanObj) */

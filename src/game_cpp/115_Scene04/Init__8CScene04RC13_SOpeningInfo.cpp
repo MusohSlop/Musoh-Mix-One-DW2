@@ -9,11 +9,23 @@ struct Motion251{MotionData251*data;int first,end,current;void Assign(MotionData
 struct Actor251;
 struct Matrix246{float values[16];};
 struct Vector246{float x,y,z,w;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
+struct BaseObj251{char dw2_a0[0] __attribute__((aligned(16)));Matrix246 root;Vector246 position;float scale;short texture;unsigned char visible,enabled,draw;char padding[3];virtual~BaseObj251();void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
+#else
 struct BaseObj251{Matrix246 root;Vector246 position;float scale;short texture;unsigned char visible,enabled,draw;char padding[3];virtual~BaseObj251();void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
+#endif
 struct MatrixSet246{Matrix246 local,related,world;};
 struct BaseMatrix246{Matrix246 matrix;Vector246 vector;};
 struct BaseModel246:BaseObj251{Matrix246 world[2];BaseModel246*parent;int bone;Motion251 motion,previousMotion;MatrixSet246*matrices[2];BaseMatrix246*base;ModelData251*model;int current;int active;virtual~BaseModel246();void Attach(BaseModel246*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData251*p){model=p;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj, CLightModelObj: 0x190 bytes on x86-64) at its x86-64 offsets: parent 0xf0,
+   the motion 0x100 (24 bytes), the model 0x148, active 0x154; the pads cover the previous motion, the matrices
+   and the light model's pointers (tools/pc_port/m64_views.py) */
+struct Actor251:BaseModel246{char lightTail[48];void Show(bool b){visible=b;active=b;}void Enable(bool b){SetActive(true);SetDraw(b);}};
+#else
 struct Actor251:BaseModel246{char lightTail[32];void Show(bool b){visible=b;active=b;}void Enable(bool b){SetActive(true);SetDraw(b);}};
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Cloth251{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12];int reset;};
 #else

@@ -25,7 +25,11 @@ typedef struct {
 
 typedef struct {
     int state, oldstate, error, command, unknown, mode;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char tail[__SIZEOF_POINTER__ == 8 ? 64 : 52];   /* (64-bit: the two actuators' data pointers 8 bytes: 0x58 a port) */
+#else
     char tail[52];
+#endif
 } Info;
 
 extern Pad g_aPadData[2], *g_pPadData;

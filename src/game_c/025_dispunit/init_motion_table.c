@@ -4,6 +4,38 @@ typedef unsigned int U;
 typedef struct MotionEntry { U flags; char pad[12]; } MotionEntry;
 typedef struct Animation Animation;
 typedef struct Motion { unsigned short count; short flag; char *data; MotionEntry *moves; Animation *attacks; } Motion;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct DispUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    long long pad0;
+    float scale;
+    char pad1[0x14];
+    MotionEntry *frames;
+    MotionEntry *frame;
+    Animation *attacks;
+    char pad2[0]; void *dw2_p2c[4];
+    short motionIndex;
+    char pad3[2];
+    char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float coord[4];
+    float pos[4];
+    char pad4[0x60];
+    void *work0;
+    void *work1;
+    char pad5[0]; void *dw2_pc8; char dw2_pad5_cc[4];
+    char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char buf0[0x40];
+    char buf1[0x40];
+    float pos0[4];
+    float pos1[4];
+    char ground[0x10];
+    float height[3];
+    unsigned short frameCount;
+    signed char motionType;
+    char pad6[4];
+    unsigned char variant;
+    char pad7[24]; void *dw2_p1ac; char dw2_pad7_1b0[28]; void *dw2_p1cc;
+    float coord0[4];
+    float coord1[4];
+} DispUnit;
+#else
 typedef struct DispUnit {
     long long pad0;
     float scale;
@@ -34,6 +66,7 @@ typedef struct DispUnit {
     float coord0[4];
     float coord1[4];
 } DispUnit;
+#endif
 extern DispUnit gInitMotTblData;
 extern Motion gHorseMotion, gEventMotion, gMotionData[];
 extern int gMotionTable[];

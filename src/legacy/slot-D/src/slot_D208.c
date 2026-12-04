@@ -1,8 +1,14 @@
 extern unsigned char field_wall_data[33][33];
 extern int fptosi(float),rand(void);
 extern int check_wall_and_breakable(unsigned char*,unsigned char*,int,unsigned char,unsigned char);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): arg4 and arg5 are the index and history pointers (src/game_c/016_comalgo/get_target_unit.c) */
+extern int search_target_point(float*,unsigned char*,void*,void*,void*,int);
+int search_around_ud_target(float*position,void*target,unsigned char flags,void*arg4,void*arg5,int mask,int arg7){
+#else
 extern int search_target_point(float*,unsigned char*,void*,int,int,int);
 int search_around_ud_target(float*position,void*target,unsigned char flags,int arg4,int arg5,int mask,int arg7){
+#endif
  unsigned char here[2],point[2];
  int dirs[4][2]={{0,1},{1,0},{0,-1},{-1,0}};
  int found=0,i,index;

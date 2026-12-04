@@ -7,7 +7,11 @@ typedef unsigned char u_char;
 
 
 static u_int iynid[168];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int iyncp[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char iyncp[4];
+#endif
 
 /* .data 672 B */
 static u_int iynid[168] = {
@@ -138,4 +142,8 @@ static u_int iynid[168] = {
     0x00000000, 0x00000018, 0x00000018
 };
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int iyncp[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char iyncp[4];
+#endif

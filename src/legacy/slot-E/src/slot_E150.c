@@ -1,5 +1,9 @@
 typedef unsigned long long u64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[__SIZEOF_POINTER__ == 8 ? 0x68 : 84];unsigned char index,unused,stopped,direction,pad2,moving;short timer,angle;} MovingObject;   /* PC (64-bit): a Mobj, index at 0x68 */
+#else
 typedef struct {char pad[84];unsigned char index,unused,stopped,direction,pad2,moving;short timer,angle;} MovingObject;
+#endif
 extern unsigned int gGameMode;
 extern float shipSpeed;
 extern u64 eventTable;

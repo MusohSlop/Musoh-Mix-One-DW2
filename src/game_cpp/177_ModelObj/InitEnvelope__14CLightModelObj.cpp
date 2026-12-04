@@ -1,7 +1,11 @@
 /* ModelObj.cpp: CLightModelObj envelope packet allocation. */
 #include "177_ModelObj.h"
 extern "C" void *memalign(unsigned, unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern "C" void *memset(void *, int, unsigned);
+#endif
 
 
 namespace {
@@ -15,7 +19,12 @@ struct SEnvelopePacketHeader {
 static inline bool CreateEnvelope(CLightModelObj::CEnvelopePrim *env, SPrimData *source)
 {
     env->prim = source;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): the packet word converts to its pointer first (include/177_ModelObj.h) */
+    const SEnvelopePacketHeader *packet = (const SEnvelopePacketHeader *)(unsigned int *)source->packet;
+#else
     const SEnvelopePacketHeader *packet = (const SEnvelopePacketHeader *)source->packet;
+#endif
     env->count = packet->streamTagLow & 0x7fff;
     int words = env->count * 6;
     int padding = 4 - ((words + 2) & 3);
@@ -23,7 +32,11 @@ static inline bool CreateEnvelope(CLightModelObj::CEnvelopePrim *env, SPrimData 
     int overheadWords = padding + 2;
     env->qwc = (unsigned int)(words + overheadWords) >> 2;
     // The file vertex references follow the primitive packet.
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    env->vertices = (unsigned int *)((UI80 *)(unsigned int *)source->packet + source->qwc);
+#else
     env->vertices = (unsigned int *)((UI80 *)source->packet + source->qwc);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     /* PC: this frame's vertices from word 1, handed to the natives by name (dw2_scene_stream in the AddChunks): no
        UNPACK before them, no MSCNT after */

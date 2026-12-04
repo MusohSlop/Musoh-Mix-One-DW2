@@ -5,7 +5,14 @@ typedef short s16;
 typedef int s32;
 typedef long long s64;
 typedef float f32;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the actor is the unit's motion frame (021_frame.h's Frame: its motion at 0x58, its angles at 0x60 on
+   x86-64); the player's 0x0c is before its pointers */
+#define DW2_BOW(o) (__SIZEOF_POINTER__ == 4 ? (o) : (o) == 0x3C ? 0x58 : (o) == 0x40 ? 0x60 : (o) == 0x44 ? 0x64 : (o))
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + DW2_BOW(offset)))
+#else
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+#endif
 
 typedef struct BowAimSettings {
     struct GameStatus common;

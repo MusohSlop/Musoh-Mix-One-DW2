@@ -16,7 +16,12 @@ extern void SetGraphicMode(int,int,int,int),msSeOff(int);
 void SetGraphicModeDefault(void) {SetGraphicMode(640,DW2_RES_V,2,1);}
 void IntoBriefingPlayer(void) {msSeOff(0);}
 unsigned int get_attack_se(unsigned short se) {return se;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a model is 0x30 bytes on x86-64 (024_ddinit.h's Model: its pointers 8 bytes) */
+typedef struct ModelData {unsigned char unknown[__SIZEOF_POINTER__ == 8 ? 48 : 32];} ModelData;
+#else
 typedef struct ModelData {unsigned char unknown[32];} ModelData;
+#endif
 extern ModelData gModelData[39];
 ModelData *GetModelData(int index) {return &gModelData[index];}
 void UnlinkList(unsigned short *list) {*list=3;}
@@ -31,5 +36,9 @@ int check_player_arrow(void) {return gPlayerData.arrow_count>0;}
 extern void sceVu0TransMatrix(void *,void *,void *);
 void TransMatrix(void *matrix,void *translation) {sceVu0TransMatrix(matrix,matrix,translation);}
 extern unsigned char part_convP[80];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *,int,__SIZE_TYPE__);
+#else
 extern void *memset(void *,int,unsigned int);
+#endif
 void clear_part_convP(void) {memset(part_convP,0,80);}

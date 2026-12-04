@@ -1,7 +1,15 @@
 #include "044_kanji.h"
 extern unsigned int tmpno[256];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *,const void *,__SIZE_TYPE__);
+#else
 extern void *memcpy(void *,const void *,unsigned int);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *,int,__SIZE_TYPE__);
+#else
 extern void *memset(void *,int,unsigned int);
+#endif
 void KPutsVifcodeSort(void)
 {
 #if DW2_REGION >= DW2_REGION_US

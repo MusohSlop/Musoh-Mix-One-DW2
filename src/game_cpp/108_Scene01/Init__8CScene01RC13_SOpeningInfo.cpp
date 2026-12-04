@@ -6,8 +6,20 @@ struct MotionHeader01{char pad0[28];int frames;};
 struct ModelData01{ModelHeader01*data;};
 struct MotionData01{MotionHeader01*data;};
 struct Motion01{MotionData01*data;int first,end,current;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
+struct BaseObj01{char dw2_a0[0] __attribute__((aligned(16)));char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
+#else
 struct BaseObj01{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj, CLightModelObj: 0x190 bytes on x86-64) at its x86-64 offsets: parent 0xf0,
+   the motion 0x100 (24 bytes), the model 0x148, active 0x154; the pads cover the previous motion, the matrices
+   and the light model's pointers (tools/pc_port/m64_views.py) */
+struct Actor01:BaseObj01{char pad2[128];Actor01*parent;int bone;Motion01 motion;char pad3[48];ModelData01*model;int pad4;int active;char pad5[56];
+#else
 struct Actor01:BaseObj01{char pad2[128];Actor01*parent;int bone;Motion01 motion;char pad3[28];ModelData01*model;int pad4;int active;char pad5[32];
+#endif
  void Attach(Actor01*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData01*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Cloth01{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12];int reset;};
@@ -79,7 +91,11 @@ extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WE
 extern "C" void SetParallelLight__13CSceneManager(Scene01*);
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
 extern "C" void Unit__7CMatrix(CMatrix*),RotateX__7CMatrixf(CMatrix*,float),RotateY__7CMatrixf(CMatrix*,float),sceVu0ApplyMatrix(float*,CMatrix*,float*);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern "C" void *memset(void*,int,unsigned int);
+#endif
 
 static __inline__ int Locus(int n,int w,Actor01*a){return CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,n,w,Shown(a),0,1)?n+1:n;}
 extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening){

@@ -13,7 +13,18 @@
 #endif
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the fields this unit reads by offset, at their x86-64 places: the display model's (include/
+   008_mdlview.h), its unit's motion frame's (021_frame.h) and its unit's (unit_algo_one.c); the 32-bit offsets
+   are the PS2's. (Each offset below names one field of one of the three: no two of them share an offset here.) */
+#define DW2_DMV1(o) (__SIZEOF_POINTER__ == 4 ? (o) : (o) == 0x18 ? 0x28 : (o) == 0x1C ? 0x30 : (o) == 0x22 ? 0x3a \
+    : (o) == 0x2C ? 0x44 : (o) == 0x21D4 ? 0x2238 : (o) == 0x21D8 ? 0x223c : (o) == 0x21DC ? 0x2240 \
+    : (o) == 0x191 ? 0x1c1 : (o) == 0x198 ? 0x1c8 : (o) == 0x1C0 ? 0x1f8 \
+    : (o) == 0x240 ? 0x280 : (o) == 0x244 ? 0x284 : (o) == 0x248 ? 0x288 : (o))
+#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + DW2_DMV1(offset)))
+#else
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+#endif
 /* VIF packets expose the same 16-byte word as GS doublewords and command words. */
 typedef union MdlPacketWord { s64 d[2]; s32 w[4]; } MdlPacketWord;
 
@@ -34,7 +45,11 @@ typedef struct MdlPacketHeader {
     MdlPacketReference *references;
 } MdlPacketHeader;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct MdlUnitPk { u8 pad0[8]; void *dw2_p8[2]; s8 *packet[2]; } MdlUnitPk;   /* PC: the packets at 0x18 on x86-64 */
+#else
 typedef struct MdlUnitPk { u8 pad0[0x10]; s8 *packet[2]; } MdlUnitPk;
+#endif
 
 void GetAmbient(float *);
 void SetAmbient(float *);
@@ -156,10 +171,18 @@ block_40:
         }
     }
     if (!(gGameMode & 4) && ((gGameMode & 0x12) != 2)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        set_stage_light(M2C_FIELD(arg0, u32 *, 0x21DC), (float *)(M2C_FIELD(arg0, void **, 0x18) + (__SIZEOF_POINTER__ == 8 ? 0x180 : 0x150)), (float *)(arg0 + (__SIZEOF_POINTER__ == 8 ? 0x2170 : 0x2130)));
+#else
         set_stage_light(M2C_FIELD(arg0, u32 *, 0x21DC), (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150), (float *)(arg0 + 0x2130));
+#endif
     }
     var_s1 = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    SetLightWithLocal((float (*)[4])(temp_s4 + 0x50), (float (*)[4])(temp_s4 + 0x90), (float *)(M2C_FIELD(arg0, void **, 0x18) + (__SIZEOF_POINTER__ == 8 ? 0x180 : 0x150)));
+#else
     SetLightWithLocal((float (*)[4])(temp_s4 + 0x50), (float (*)[4])(temp_s4 + 0x90), (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150));
+#endif
     SetAmbient(sp);
 #if DW2_PLATFORM == DW2_PLATFORM_PC
     {   /* the skinned model drawn without the vector unit, when it can be (port/src/native_model.c) */

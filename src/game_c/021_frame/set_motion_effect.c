@@ -9,11 +9,19 @@
 typedef float SmeVector[4] __attribute__((aligned(16)));
 
 /* Bones of the mounted horse's model (0x90 bytes, double-buffered matrices). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct SmeBone { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[0x80];
+    SmeVector *matrix[2];
+    unsigned char pad88[0]; void *dw2_p88; unsigned char dw2_pad88_8c[4];
+} SmeBone;
+#else
 typedef struct SmeBone {
     unsigned char pad0[0x80];
     SmeVector *matrix[2];
     unsigned char pad88[8];
 } SmeBone;
+#endif
 
 extern SmeVector gShootPosition[2];
 extern int use_player_bow(void);

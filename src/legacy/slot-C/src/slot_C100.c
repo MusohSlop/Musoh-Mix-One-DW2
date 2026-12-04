@@ -4,7 +4,7 @@ typedef signed char s8;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the event robot's model is the battle unit and its motion the unit's frame (048_event.h): the
    frame's pointers named, its 0x40 16-aligned; the robot's list node's pointers named */
-typedef struct Motion100 {float frame;char pad[0x1c];void *dw2_p20[6];struct Motion100 *weapon;char gap[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_gap40[4];float angle;char gap2[8];float position[4];} Motion100;
+typedef struct Motion100 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float frame;char pad[0x1c];void *dw2_p20[6];struct Motion100 *weapon;char gap[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_gap40[4];float angle;char gap2[8];float position[4];} Motion100;
 typedef struct Model100 {char pad[0x14];u8 id,pad15,visible,kind,pad18,pad19,state,pad1b,flag1c,flag1d;char pad1e[7];u8 model,a,b,type,flag29,c;char gap[0x25];Motion100 motion;} Model100;
 typedef struct Evrob100 {char header[0x8];void *dw2_next,*dw2_prev;Model100 model;} Evrob100;
 #else
@@ -14,7 +14,11 @@ typedef struct Evrob100 {char header[0x10];Model100 model;} Evrob100;
 #endif
 extern unsigned char unit_data_table[256][7];
 extern void dismount_horse(Model100*),init_motion_table(Motion100*,int),change_motion_type(Motion100*,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int RideHorse(Model100*,void*);   /* (the horse: 0 here) */
+#else
 extern int RideHorse(Model100*,int);
+#endif
 extern float get_height2(float*,float*,int*,int);
 extern void set_motion(float,int,Motion100*);
 void setup_evrob_obj(Evrob100 *object,u16 id,u16 type,u8 horse,s8 bodytype,u8 motion,u8 loop,s8 horsetype,u8 horsemotion,float x,float y,float z,float angle,float frame,float horseframe)

@@ -32,7 +32,11 @@ typedef struct GobjFileData {
 
 typedef struct {
     struct Gobject *prev, *next;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __INTPTR_TYPE__ pobj;       /* 0x08: the Pobject's number, then its address (SetPobjAddr): pointer-sized */
+#else
     int pobj;                   /* 0x08 */
+#endif
     unsigned short id;          /* 0x0c */
     short no;                   /* 0x0e */
     unsigned char b0f, b10, b16, b17;   /* 0x10 */
@@ -119,7 +123,11 @@ void OpenGobjectFile(int stage)
     rock = 0;
     size = data->heap_size;
     free(data);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    pGobjHeapHead = malloc(size * (__SIZEOF_POINTER__ == 8 ? 2 : 1));   /* (64-bit: the records are larger, at most twice) */
+#else
     pGobjHeapHead = malloc(size);
+#endif
     if (pGobjHeapHead == 0)
         return;
     pGobjHeap = pGobjHeapHead;

@@ -137,8 +137,16 @@ extern char *sysname;
 extern char *iconname_cr;
 extern int lkpos[4][2];
 extern void *sec_read(int pos, int size);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
+#else
 extern void *memcpy(void *dst, const void *src, unsigned int n);
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *dst, int c, __SIZE_TYPE__ n);
+#else
 extern void *memset(void *dst, int c, unsigned int n);
+#endif
 extern char *strcpy(char *dst, const char *src);
 extern int sprintf(char *buf, const char *fmt, ...);
 

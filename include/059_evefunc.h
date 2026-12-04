@@ -6,7 +6,11 @@ typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
 typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
 
 void sceVu0Normalize(float *dst, float *src);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void SetArrow(float *position, float *rotation, void *type);   /* PC (64-bit): the owner, a pointer (0 here) */
+#else
 void SetArrow(float *position, float *rotation, int type);
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the pobj pointer at 0x08 named (general_object_clip2's Gobject) */
@@ -216,7 +220,7 @@ extern Evrob *EvrobLiveID[];
 /* Model block at Evrob+0x60 (only the fields used here). */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the battle unit's frame (the unit's 0x50: 048_event.h's EvMotion), its pointers named */
-typedef struct EvrobModel {
+typedef struct EvrobModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char pad[0x20];
     void *dw2_p20[6];
     struct EvrobModel *parent;        /* 0x38 */
@@ -245,14 +249,14 @@ extern RunArc _sRunArc[20];
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the battle unit (unit_algo_one.c's Unit), its pointers named and its 0x90 16-aligned; the unit at
    the robot's 0x20 and its frame at the robot's 0x70 on x86-64 (include/dw2_listobj.h) */
-typedef struct EvrobAim {
+typedef struct EvrobAim { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char pad[0x70];
     void *dw2_p70[7];
     unsigned char dw2_pad8c[4];
     char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     float base_x;                     /* 0x90 */
     float base_y;                     /* 0x94 */
-    unsigned char pad98[0x1fc - 0x98];
+    unsigned char pad98[120]; void *dw2_p110[3]; unsigned char dw2_pad98_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad98_120[220];
     void *dw2_p1fc;
     unsigned char dw2_pad200[0x1c];
     void *dw2_p21c;
@@ -319,7 +323,11 @@ void _EventMoveShipUnit(void);
 int KPutsPlconClear(int id);
 void init_sight_stage_range(void);
 void SetCameraZAng(float angle);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void init_splash_ship_table(void *mode);   /* PC (64-bit): the splash table's address (0: none) */
+#else
 void init_splash_ship_table(int mode);
+#endif
 void SetAmbient(float *color);
 void g_StopStgEfctAllSE(void);
 void msSeAllOff(void);
@@ -347,7 +355,13 @@ typedef struct EventScript {
 } EventScript;
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[__SIZEOF_POINTER__ == 8 ? 4 : 6]; } sceVif1Packet;
+#else
 typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[6]; } sceVif1Packet;
+#endif
 extern sceVif1Packet gVif1Packet[];
 extern sceVu0FMATRIX GsWSMATRIX;
 void sceVif1PkRef(sceVif1Packet *packet, void *address, unsigned int size, unsigned int opt1, unsigned int opt2, unsigned int flag);

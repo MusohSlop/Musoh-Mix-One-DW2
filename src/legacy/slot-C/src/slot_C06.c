@@ -5,7 +5,11 @@ extern int NowBgmVolumGet(void);
 extern int kesSndHSynGetChStat(int,int,unsigned char *);
 extern int msSeIdTable[3];
 extern struct { unsigned int flags; int number; int loop; int volume; } gBgmReq;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_situation_minimap(int,void*);
+#else
 extern void set_situation_minimap(int,int);
+#endif
 extern unsigned char group_info[40800];
 extern void start_event(int,void *,int);
 extern void *pgItemModelData;

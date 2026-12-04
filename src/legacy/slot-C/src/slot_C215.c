@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Node{struct Node*prev,*next;void *unused;unsigned short key;}Node;   /* PC (64-bit): VertexHeader, its vertices pointer at 0x10, id at 0x18 */
+#else
 typedef struct Node{struct Node*prev,*next;unsigned unused;unsigned short key;}Node;
+#endif
 Node*LinkVertex(Node*head,Node*node,int key){
  Node*p=head;node->key=key;
  if(!head){node->prev=0;node->next=0;return node;}

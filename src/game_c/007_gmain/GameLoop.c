@@ -11,7 +11,12 @@
 #endif
 extern int wait_vsync(void);
 typedef unsigned int Quad __attribute__((mode(TI)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the player's frame (021_frame.h Frame): angle at 0x64, its vectors from 0x70, pivot at 0x180 */
+struct Actor459 {char p0[__SIZEOF_POINTER__ == 8 ? 0x64 : 0x44];float angle;char p1[8];Quad position;char p2[__SIZEOF_POINTER__ == 8 ? 0x100 : 0xf0];Quad previous,base;char p3[0x24];int flags;short state;};
+#else
 struct Actor459 {char p0[0x44];float angle;char p1[8];Quad position;char p2[0xf0];Quad previous,base;char p3[0x24];int flags;short state;};
+#endif
 struct Player459 {char p[32];void *unit;struct Actor459 *actor;char tail[8];};
 #if DW2_REGION >= DW2_REGION_US
 struct Main459 {char p[0x3e64];int time;char p2[0x29];unsigned char side;char p3[0xa];unsigned short continued;};

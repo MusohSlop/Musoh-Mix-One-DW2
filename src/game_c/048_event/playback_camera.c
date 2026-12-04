@@ -1,7 +1,11 @@
 /* Draft imported from legacy dw2-worktrees/slot-C/src/slot_C155.c (wave 2, n5c). */
 #include "ee_float.h"
 typedef struct Camera155 {char pad0[0x28];float roll;char pad2c[4];float position[4],target[4];char gap50[0x44];float fov;} Camera155;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Manager155 {char pad[__SIZEOF_POINTER__ == 8 ? 0x80c : 0x6f4];int wide;} Manager155;   /* (059_evefunc.h MotEveData: 0x6f4 at 0x80c on x86-64) */
+#else
 typedef struct Manager155 {char pad[0x6f4];int wide;} Manager155;
+#endif
 extern Manager155*g_EventGetManagerPtr(void);
 extern float normalize_ang(float);
 static __inline__ float Curve(float *c,float t){return c[0]*t*t*t+c[1]*t*t+c[2]*t+c[3];}

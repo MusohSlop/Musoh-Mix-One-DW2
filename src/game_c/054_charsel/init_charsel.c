@@ -54,7 +54,11 @@ extern FileSec stfog_file_sec[3];
 extern u64 SPTEX_TAG[2], GR_TAG[2], GT_TAG[2];
 extern short cs_init_data[][9], ss_init_fogdata0[4][4], ss_init_fogdata1[12][4];
 extern int *gulClutData;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memalign(unsigned int, unsigned int), *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memalign(unsigned int, unsigned int), *memset(void *, int, unsigned int);
+#endif
 extern void FlushCache(int), free(void *);
 extern void *sec_read(int, int);
 extern u64 load_tim(void *, unsigned short, unsigned short, int, int, int);

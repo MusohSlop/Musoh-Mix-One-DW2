@@ -5,7 +5,7 @@ typedef struct {char pad[32]; void *dw2_p20; void *dw2_p24; void *dw2_p28; void 
 typedef struct {char pad[64];float direction[4],position[4];} Frame;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct {char pad0[22];unsigned char kind,motion;char pad1[4];unsigned char flag;char pad2[9];unsigned char char_id,param1,param2;char pad3[39];Frame frame;char pad4[240]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4_1a0[92]; void *dw2_p1fc; char dw2_pad4_200[28]; void *dw2_p21c; char dw2_pad4_220[48];} Unit;
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad0[22];unsigned char kind,motion;char pad1[4];unsigned char flag;char pad2[9];unsigned char char_id,param1,param2;char pad3[39];Frame frame;char pad4[96]; void *dw2_p110[3]; char dw2_pad4_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4_1a0[92]; void *dw2_p1fc; char dw2_pad4_200[28]; void *dw2_p21c; char dw2_pad4_220[48];} Unit;
 #else
 typedef struct {char pad0[22];unsigned char kind,motion;char pad1[4];unsigned char flag;char pad2[9];unsigned char char_id,param1,param2;char pad3[39];Frame frame;char pad4[416];} Unit;
 #endif

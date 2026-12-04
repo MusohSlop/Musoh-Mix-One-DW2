@@ -4,12 +4,12 @@
 typedef unsigned char u8; typedef unsigned short u16;
 typedef struct MainData { u8 pad[15836]; int hp; u8 pad2[88]; u8 player; u8 pad3[15]; int service; } MainData;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit { u8 pad[16]; u16 hp; u8 pad1[54]; int service; u8 rest[36]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; u8 dw2_rest_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_dw2_rest_8c_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_dw2_rest_8c_1a0[92]; void *dw2_p1fc; u8 dw2_rest_200[28]; void *dw2_p21c; u8 dw2_rest_220[48]; } Unit;
+typedef struct Unit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 pad[16]; u16 hp; u8 pad1[54]; int service; u8 rest[36]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; u8 dw2_rest_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_dw2_rest_8c_90[128]; void *dw2_p110[3]; u8 dw2_dw2_dw2_rest_8c_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_dw2_dw2_rest_8c_90_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_dw2_rest_8c_1a0[92]; void *dw2_p1fc; u8 dw2_rest_200[28]; void *dw2_p21c; u8 dw2_rest_220[48]; } Unit;
 #else
 typedef struct Unit { u8 pad[16]; u16 hp; u8 pad1[54]; int service; u8 rest[516]; } Unit;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Group { Unit units[9]; u8 pad[12]; void *dw2_p14dc; } Group;
+typedef struct Group { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); Unit units[9]; u8 pad[12]; void *dw2_p14dc; } Group;
 #else
 typedef struct Group { Unit units[9]; u8 pad[16]; } Group;
 #endif

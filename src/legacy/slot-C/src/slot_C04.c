@@ -49,7 +49,12 @@ extern void Mc2ClearMcMsgNo(void);
 extern void IncreaseSpecialPower(void *, int);
 extern void change_player_service_point(int, void *);
 extern unsigned char *ocp;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the context is the frame, an int (OptionScreenAdjustLoop; OCommandMsgOnOff's frame) */
+extern void OCommandMsgOnOff(int, int, int, int, int);
+#else
 extern void OCommandMsgOnOff(void *, int, int, int, int);
+#endif
 void OSeMove(void) { msSeOnMenu(0, 0x70); }
 void OSeMaru(void) { msSeOnMenu(3, 0x70); }
 void OSeBatsu(void) { msSeOnMenu(4, 0x70); }
@@ -66,7 +71,11 @@ void ItemResultSERVICE_UP(int amount, unsigned char *actor)
     else
         *(int *)(actor + 0x48) += amount;
 }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void OptionScreenAdjustCommonPut(int context)
+#else
 void OptionScreenAdjustCommonPut(void *context)
+#endif
 {
     OCommandMsgOnOff(context, *(int *)(ocp + 0x38d7c),
                     *(int *)(ocp + 0x38d84), 1, 0);

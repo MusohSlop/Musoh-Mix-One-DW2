@@ -29,7 +29,11 @@ extern int sceSifCallRpc(sceSifClientData *cd, u_int fno, u_int mode, void *send
                          void *receive, int rsize, void (*end_func)(void *), void *end_para);
 extern int sceSifCheckStatRpc(sceSifClientData *cd);
 extern void FlushCache(int op);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
+#else
 extern void *memcpy(void *dst, const void *src, u_int n);
+#endif
 
 extern int kssmWaitRpcReady(int wait);
 extern int kssmRemote(int wait, int fno, int size);

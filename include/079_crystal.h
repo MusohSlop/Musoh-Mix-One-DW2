@@ -40,7 +40,11 @@ extern void SetCameraVsAng(float);
 extern void SetView(void);
 extern void sceVu0Normalize(CrystalVector *, const CrystalVector *);
 extern void GSPRM_InitVif1Code(CrystalPacket *, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void GSPRM_InitSprtPacket(CrystalSprite *, CrystalTexture, void *, int);   /* PC (64-bit): the texture info, a pointer */
+#else
 extern void GSPRM_InitSprtPacket(CrystalSprite *, CrystalTexture, int, int);
+#endif
 extern void sceVu0TransMatrix(CrystalMatrix *, const CrystalMatrix *, const CrystalVector *);
 extern void sceVu0MulMatrix(CrystalMatrix *, const CrystalMatrix *, const CrystalMatrix *);
 extern void sceVif1PkRef(void *, void *, int, int, int, int);

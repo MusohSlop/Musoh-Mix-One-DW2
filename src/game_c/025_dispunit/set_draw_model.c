@@ -5,6 +5,18 @@
 #include "dw2_fileptr.h"
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct DrawMotion { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[32]; void *dw2_p20;
+    const MotionEntry *entry;
+    unsigned char pad28[0]; void *dw2_p28[5]; unsigned char dw2_pad28_3c[4];
+    GsCoord coordinate;
+    char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char padd0[0x80];
+    float pivot[4];
+    unsigned char pad160[0x10];
+    float ground_normal[4];
+} DrawMotion;
+#else
 typedef struct DrawMotion {
     unsigned char pad0[0x24];
     const MotionEntry *entry;
@@ -15,7 +27,21 @@ typedef struct DrawMotion {
     unsigned char pad160[0x10];
     float ground_normal[4];
 } DrawMotion;
+#endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Draw { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[8]; void *dw2_p8;
+    GsCoord *coordinates;
+    unsigned char pad10[0]; void *dw2_p10[2];
+    DrawMotion *motion;
+    Model *model;
+    unsigned short coordinate_count;
+    short bone_count;
+    unsigned char pad24[12]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad24_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad24_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_2130[24]; void *dw2_p2148; unsigned char dw2_pad24_214c[28]; void *dw2_p2168; unsigned char dw2_pad24_216c[28]; void *dw2_p2188; unsigned char dw2_pad24_218c[28]; void *dw2_p21a8; unsigned char dw2_pad24_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad24_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad24_21c4[16];
+    short palette;
+} Draw;
+#else
 typedef struct Draw {
     unsigned char pad0[0x0c];
     GsCoord *coordinates;
@@ -27,6 +53,7 @@ typedef struct Draw {
     unsigned char pad24[0x21b0];
     short palette;
 } Draw;
+#endif
 
 extern void GsInitCoordinate2(GsCoord *, GsCoord *);
 

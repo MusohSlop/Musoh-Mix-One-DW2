@@ -7,12 +7,12 @@
 typedef unsigned long long U64;
 typedef union State{U64 packed;struct{unsigned char killer,killgroup,mode,p,dead,visible,p2[2];}b;}State;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit{unsigned char p[8];signed char x,z;unsigned char p1[2];short hp;unsigned char p2[8],type,p3;State state;unsigned char p4[5],id,p5[7],ko,p6[2];unsigned short kills;unsigned char p7[0x16];unsigned int value;unsigned char p8[36]; void *dw2_p70;unsigned int*flags;unsigned char p9[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84;void*horse;unsigned char p10[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p10_90[272];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];unsigned char p11[0x30];unsigned char airborne;unsigned char p12[27]; void *dw2_p1fc; unsigned char dw2_p12_200[28]; void *dw2_p21c; unsigned char dw2_p12_220[48];}Unit;
+typedef struct Unit{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char p[8];signed char x,z;unsigned char p1[2];short hp;unsigned char p2[8],type,p3;State state;unsigned char p4[5],id,p5[7],ko,p6[2];unsigned short kills;unsigned char p7[0x16];unsigned int value;unsigned char p8[36]; void *dw2_p70;unsigned int*flags;unsigned char p9[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84;void*horse;unsigned char p10[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p10_90[128]; void *dw2_p110[3]; unsigned char dw2_dw2_p10_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p10_90_120[128];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];unsigned char p11[0x30];unsigned char airborne;unsigned char p12[27]; void *dw2_p1fc; unsigned char dw2_p12_200[28]; void *dw2_p21c; unsigned char dw2_p12_220[48];}Unit;
 #else
 typedef struct Unit{unsigned char p[8];signed char x,z;unsigned char p1[2];short hp;unsigned char p2[8],type,p3;State state;unsigned char p4[5],id,p5[7],ko,p6[2];unsigned short kills;unsigned char p7[0x16];unsigned int value;unsigned char p8[0x28];unsigned int*flags;unsigned char p9[0x10];void*horse;unsigned char p10[0x114];float pos[4];unsigned char p11[0x30];unsigned char airborne;unsigned char p12[0x6f];}Unit;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Units{Unit unit[9];unsigned char p,leader;short id;unsigned char p1[8]; void *dw2_p14dc;}Units;
+typedef struct Units{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Unit unit[9];unsigned char p,leader;short id;unsigned char p1[8]; void *dw2_p14dc;}Units;
 #else
 typedef struct Units{Unit unit[9];unsigned char p,leader;short id;unsigned char p1[12];}Units;
 #endif

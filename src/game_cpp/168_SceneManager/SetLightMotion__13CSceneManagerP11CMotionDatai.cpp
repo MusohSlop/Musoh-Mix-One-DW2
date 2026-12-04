@@ -31,7 +31,12 @@ static inline void SetPointRow(CLightManager *lm, int index, float x, float y, f
 
 void CSceneManager::SetLightMotion(CMotionData *motion, int index)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): the frame word converts to its pointer first (include/168_SceneManager.h) */
+    SLightFrame *frame = (SLightFrame *)(void *)motion->m_pHeader->frames[index];
+#else
     SLightFrame *frame = (SLightFrame *)motion->m_pHeader->frames[index];
+#endif
     SParallelKey *key = frame->keys.parallel;
     CMatrix matrix;
     unsigned int i;

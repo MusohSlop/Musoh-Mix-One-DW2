@@ -5,7 +5,12 @@ struct Scene245{void*unknown;};
 struct Scene245{int unknown;};
 #endif
 struct Sprite245;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the sprite manager's first sprite pointer at 0x8010 (4096 pointers before it: tools/pc_port/m64_views.py) */
+struct Manager245{char pad[0x8010];Sprite245*sprite;};
+#else
 struct Manager245{char pad[0x400c];Sprite245*sprite;};
+#endif
 struct Frame245{char pad[28];int end;};
 struct Camera245{Frame245*data;};
 extern Obj245 *_10CBaseScene$m_pEffect3D,*_10CBaseScene$m_pEffect2D,*_10CBaseScene$m_pLocus;

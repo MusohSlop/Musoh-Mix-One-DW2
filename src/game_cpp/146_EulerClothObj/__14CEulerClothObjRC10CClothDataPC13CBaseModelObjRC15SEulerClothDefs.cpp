@@ -2,7 +2,11 @@
  * Written from the asm (wave6/big2c); layouts from the exact destructor (slot_F120) and Create*Interaction units. */
 extern "C" {
 void *memalign(unsigned, unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memset(void *, int, __SIZE_TYPE__);
+#else
 void *memset(void *, int, unsigned);
+#endif
 void Unit__7CVector(void *);
 void *__opRA3_f__7CVector(void *);
 void sceVu0CopyVector(void *, void *);

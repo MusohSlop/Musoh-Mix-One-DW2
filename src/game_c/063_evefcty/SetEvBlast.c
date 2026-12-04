@@ -22,7 +22,11 @@ extern Vector gZeroVector;
 extern void UnlinkList(EventBlast*),UpdateEvBlast(void),draw_sheet(void);
 extern Sheet *getList(int);
 extern int rand(void);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memcpy(void*,const void*,__SIZE_TYPE__);
+#else
 extern void *memcpy(void*,const void*,unsigned);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void set_sheet_obj(Sheet*,Vector*,u64,unsigned short,float,float);
 #define set_sheet_obj(s, p, w, h, t, a) (set_sheet_obj)(s, p, t, a, w, h)   /* PC: the definition takes the texture and alpha before the floats, as most callers pass them */

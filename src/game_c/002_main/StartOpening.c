@@ -14,7 +14,11 @@ extern struct {char pad[5600];int x,y;} gstatus;
 extern volatile int gResH;
 extern int sceCdReadClock(Clock*),RunOpening(Opening*,int,int),wait_vsync(void);
 extern void srand(unsigned),MakeOpeningInfo(Opening*,int,int),stop_main_callback(void),SetGraphicModeDefault(void),SetDisplayPosition(int,int),set_main_callback(void),FlushCache(int),free(void*),SetClearColor(int,int,int),SetCrtOnOff(int,int,int,int),kSndWrapFlush(int),init_main_reload(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*memalign(unsigned,unsigned),*memset(void*,int,__SIZE_TYPE__);
+#else
 extern void*memalign(unsigned,unsigned),*memset(void*,int,unsigned);
+#endif
 
 extern int sceGsSetDefLoadImage(ImageLoad*,short,short,short,short,short,short,short);
 

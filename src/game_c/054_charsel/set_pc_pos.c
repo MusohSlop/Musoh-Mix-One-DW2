@@ -2,11 +2,20 @@
 #include "054_charsel.h"
 #include "042_maindata.h"
 typedef float CVec[4] __attribute__((aligned(16)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the unit's motion frame (021_frame.h's Frame; 054_charsel.h's CselModel) */
+typedef struct CselMotion { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+ unsigned char pad0[0x20]; void *dw2_p20[5]; void *model; void *dw2_p38; unsigned char pad38[4]; char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+ float w40,angle,w48,one4c,x,w54,z,one5c;
+ unsigned char pad60[96]; void *dw2_pc0[3]; unsigned char dw2_pad60_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad60_d0[220]; void *dw2_p1ac; unsigned char dw2_pad1b0[0x1cc-0x1b0]; void *dw2_p1cc; unsigned char dw2_pad1d0[0x200-0x1d0];
+} CselMotion;
+#else
 typedef struct CselMotion {
  unsigned char pad0[0x34]; void *model; unsigned char pad38[8];
  float w40,angle,w48,one4c,x,w54,z,one5c;
  unsigned char pad60[0x200-0x60];
 } CselMotion;
+#endif
 typedef struct CselCharacter {
  unsigned char pad0[0x16],b16,b17,pad18[4],b1c,pad1d[9];
  unsigned char chara,b27,b28,pad29[0x50-0x29];

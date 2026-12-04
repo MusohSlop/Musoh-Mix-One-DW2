@@ -31,6 +31,10 @@ HASHED = (('maindata', 0x3e00), ('group_info', 0x9f60), ('gPlayerData', 0x30))
 # lane native-m64-data): a unit that declares it, and the type's name there
 TYPES = {'maindata': ('027_grpalgo_battle_algo.c', 'MainData'),
          'gPlayerData': ('007_gmain_GameMain.c', 'PlayerData')}
+# an object that is an array of records holding DW2_REL32 words (dw2_fileptr.h: 4 bytes in both programs, a pointer
+# in the 32-bit one, its target's offset from group_info in the 64-bit one; seg kind r): the record type, element by
+# element
+ARRAYS = {'group_info': ('042_maindata_init_army_data.c', 'GroupInfo')}
 GROUPS, GROUP32 = 145, 5344
 
 
@@ -52,6 +56,9 @@ def leaves(dies, t, at, path, out, depth=0):
     if t is None or depth > 16:
         return
     if t['tag'] in m64_views.AGG:
+        if any(dies[c]['tag'] == 'DW_TAG_member' and m64_views.aname(dies[c]) == 'dw2_off' for c in t['children']):
+            out.append((path, at, 4, 'rel'))         # a DW2_REL32 word (dw2_fileptr.h, the 64-bit program)
+            return
         for c in t['children']:
             m = dies[c]
             if m['tag'] not in ('DW_TAG_member', 'DW_TAG_inheritance') or 'DW_AT_external' in m['attrs'] \
@@ -103,7 +110,11 @@ def segments(l32, l64):
         if p not in by64:
             raise SystemExit('digest_map: %s has no 64-bit member' % p)
         o64, s64, k64 = by64[p]
-        if k == 'ptr' or k64 == 'ptr':
+        if k64 == 'rel':
+            if not (k == 'ptr' and s == 4):
+                raise SystemExit('digest_map: %s is a DW2_REL32 word in 64-bit and not a pointer in 32-bit' % p)
+            segs.append(['r', o, o64, 4])
+        elif k == 'ptr' or k64 == 'ptr':
             if not (k == 'ptr' and k64 == 'ptr' and s == 4 and s64 == 8):
                 raise SystemExit('digest_map: %s is a pointer in one program only (%s %d, %s %d)' % (p, k, s, k64, s64))
             segs.append(['p', o, o64, 4])
@@ -133,6 +144,19 @@ def main():
     size32 = {n: z for n, v, z, t in s32}
     size64 = {n: z for n, v, z, t in s64}
     for k, (name, length) in enumerate(HASHED):
+        if name in ARRAYS:
+            part, tname = ARRAYS[name]
+            t32, m32 = type_leaves(find_object(a.link32, part), tname)
+            t64, m64 = type_leaves(find_object(a.link64, part), tname)
+            if length % t32 or size64.get(name) != length // t32 * t64:
+                raise SystemExit('digest_map: %s is not an array of %s (%#x bytes, element %#x / %#x)'
+                                 % (name, tname, length, t32, t64))
+            segs_k = segments(m32, m64)
+            lines.append('obj %d %x %x %x %d' % (k, length, t32, t64, length // t32))
+            lines += ['seg %s %x %x %x' % tuple(s) for s in segs_k]
+            print('digest_map: %s laid out as %d %s (%#x -> %#x bytes, %d parts, %d DW2_REL32 words)'
+                  % (name, length // t32, tname, t32, t64, len(segs_k), sum(1 for s in segs_k if s[0] == 'r')))
+            continue
         if size32.get(name) == size64.get(name):
             lines += ['obj %d %x 0 0 0' % (k, length), 'seg c 0 0 %x' % length]
             continue

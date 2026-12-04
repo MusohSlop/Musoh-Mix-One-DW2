@@ -17,7 +17,11 @@ void FlushCache(int);
 void SetDraw(int);
 void WaitLoadImage(void);
 void free(void *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 void *memcpy(void *, const void *, unsigned int);
+#endif
 void *pMalloc(unsigned int);
 
 typedef struct sceGsLoadImage sceGsLoadImage;

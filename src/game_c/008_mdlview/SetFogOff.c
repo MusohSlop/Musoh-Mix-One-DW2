@@ -1,7 +1,11 @@
 #include "ee_macros.h"
 
 /* SetFogOff: write the "fog off" parameter qword (0, 0, 255, 0) to VU0 data memory qword 1054. */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 
 void SetFogOff(void)
 {

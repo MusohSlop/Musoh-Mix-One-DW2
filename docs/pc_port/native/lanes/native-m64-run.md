@@ -65,5 +65,358 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
 
 - 2026-12-03: lane opened by main (branch `native-m64-run`, worktree `..\worktrees\native-m64-run`); it takes over
   native-m64-types' and native-m64-port's 64-bit leftovers (both lanes done).
+- 2026-12-03, commit 1: `pc_link.py --m64` links **without `--keep-going`**: stage 2b is empty on System V and
+  Microsoft x64 (149 -> 0 calls; abi_report_port.json empty), every US unit compiles. The 64-bit US program runs
+  Free Mode headless (DW2_NOHOST, the wide map) to tick 1593 (was 40) with every tick's wide digest equal to the
+  32-bit run's, then faults in the character select (set_draw_model: the display model's views disagree on
+  x86-64). Next: the display model (native-m64-types' "Left": canonical layout, m64_split over its ~34 views, the
+  raw `+0x3b0`/`+0x1270`/`+0x2140` offsets), then run again; see the Log for the tools and how to run.
+- 2026-12-03, commit 2: canonical x86-64 layouts for the display model, the battle unit with its frame and
+  GsCoord, the horse, the event robot and the character select; the raw-offset (m2c) units remapped. The 64-bit
+  US program runs Free Mode headless through the character select and the briefing into the battle load (tick
+  5038), the wide digest equal to the 32-bit run's to tick 2555 (the briefing; from there group_info's DW2_REL32
+  words, which the map did not know: the digest's map learns them next). It faults in OpenULineFile (the field
+  objects' heaps: records carved at their PS2 sizes from a file-sized block, fieldObj's 32-byte cells). Next: the
+  field objects (fieldObj cells, the fobj/line/uline/gobj/cobj heaps and their records' views), then run again.
+- 2026-12-04, commit 3: the field objects, the horse as a frame, the pads, the event manager, the weapon loci, the
+  cobj and line collision records, the arrows, the digest's DW2_REL32 words and arena-range numbers. The 64-bit
+  US program runs Free Mode headless to the end of the script (41150 ticks, no crash) with the wide digest equal
+  to the 32-bit headless run's (ab/ref32, 35132 ticks) through tick 8675. At 8676 only the rand word differs
+  (a rand() call more or less in 64-bit; not yet found). Next: the rand difference at 8676 (rt.sh: the rand
+  trace with the calling functions), then on through Free Mode; then the soak and the opening (the C++ units
+  with raw offsets, slot_A02-A05, A15, A23, ...), the other releases, wine64.
+- 2026-12-04, commit 4: **Free Mode headless is digest-equal**: the 64-bit US program's wide digest equals the 32-bit
+  headless run's on all 35132 ticks of the reference (run 41125 ticks, no crash). Fixed: set_conv_goal's view of a
+  vu1 particle (the charge converge restarted every frame: 256 rand() calls more), the weather sheet's views (the
+  snow never started), and the 64-bit digest's pointers into blocks the game has freed. The soak (us_soak.txt, 700
+  s): 41234 ticks, no crash, equal to tick 6456. The opening (PAD=/dev/null): crashes at tick 978 in InitScene
+  (slot_E29's view of a GCC 2.9 vtable: 16-byte entries on x86-64); 88 C units view the opening's C++ objects by
+  32-bit offsets (cxxc list in the Log). Next: the soak at 6457, the opening's C views.
+
+- 2026-12-04, commit 5 (the opening's C++ objects): the 64-bit US opening (PAD=/dev/null) runs 11787 ticks (was
+  978) with the wide digest equal to the 32-bit headless run's through tick 9760, then faults in
+  Update__9CHumanObj (Scene01 again: an attached object's table pointer is null). The C views of the opening's
+  C++ objects (GCC 2.9 vtables, the scenes, the actors, the models, the effects, the cloth, the horse) take the
+  x86-64 offsets of the C++ model (cxx_virtual.py); new tools/pc_port/m64_dwarf.py checks the views against each
+  other from the objects' DWARF. Free Mode stays digest-equal (PASS); the soak is equal to tick 6733 (was 6456).
+  Next: the opening at 9761 (the units' frame motion pointers 0x180 apart: a stale pointer mapped through a later
+  allocation, or a block whose content moved: the two allocation logs agree record for record), the crash at
+  11787, the soak at 6734.
+- 2026-12-04, commit 6 (the digest across widths, the attached object): the opening runs to its end (22058 ticks,
+  no crash; was 11787) equal to tick 16698; the soak equal to tick 21236 (was 6733); Free Mode equal on all 41125
+  ticks. The crash was CHumanObj's attached-object word (4 bytes zeroed of an 8-byte pointer). The rest were the
+  digest's: a stale pointer mapped through a later block, records of the field heaps at offsets not in proportion,
+  padding bytes and a freed unit block that each program filled with its own earlier data. Digest runs across
+  widths now set DW2_DIGESTHEAP=1 in both programs (heap.c). Next: the opening at 16699, the soak at 21237.
+- 2026-12-04, first run handed back (main d2a4c8278 merged in at e656973f2): the 64-bit US program, headless,
+  against the 32-bit one with DW2_DIGESTHEAP=1 in both: Free Mode equal on all 41125 ticks (PASS); the soak 41234
+  ticks, no crash, equal to tick 21236; the opening 22057 ticks, no crash, equal to tick 16698. The 32-bit program
+  is main's (lockstep A/B PASS). Left: the soak from tick 21237 and the opening from tick 16699 (not looked at yet);
+  carve hooks for the gobj, fobj, line and unit-line heaps when a digest word points there; the hosted runs
+  (shot_compare); goal 2 (jp, eu, fr, de Free Mode in 64-bit); goal 3 (the 64-bit Windows program under wine64).
+
+## How to run (guest)
+
+    sh tools/pc_port/guest.sh native-m64-run 'python3 tools/pc_port/pc_link.py --m64 --out $OUT/pc64-us --evidence /tmp/regions/link-us --region us --jobs 6'
+    sh port/host_linux/build.sh $OUT/lin64 $OUT/pc64-us us
+    # the 32-bit run with DW2_ALLOCLOG (once; the 32-bit objects do not change), the map, the 64-bit run: as
+    # native-m64-port's brief, "How to build and run the 64-bit program"
+    # both runs of a digest comparison with DW2_DIGESTHEAP=1 (heap.c: zeroed blocks, the freed unit block kept)
+    python3 tools/pc_port/m64_audit.py casts --out $OUT/audit      # pointer/integer casts that truncate
+    python3 tools/pc_port/m64_extern_sizes.py --region us jp eu fr de > LIST; ... --fix LIST   # globals' room
+    python3 tools/pc_port/m64_size_decls.py [--write DIR]          # the C library's size_t declarations
 
 ## Log
+
+- 2026-12-03, commit 1 (stage 2b, the frame packets, the globals' room):
+  - **`widen` (96 calls)**: new `tools/pc_port/m64_size_decls.py` finds every declaration of a C library function
+    that takes a size_t (memset, memcpy, memmove, qsort, strncpy, ...) in the game's units and the headers they
+    include, and gives the PC compile `__SIZE_TYPE__` there (PS2 line in the #else; in place inside a PC branch):
+    101 declarations in 95 files (the 96 calls of the US report and the other releases' units alike); the five
+    SDK-assisted units (A400, C344, E440-E442) through PC_SDK_PATCH pairs.
+  - **`pointer` (54 calls)**, each toward what the value is: the frame parity an int (set_List_control,
+    draw_vu1_part, OptionScreenAdjustCommonPut, KPutsHdSet's font kind, init_LensFlare_Hex, GetHeightFobj's mode,
+    DetectULineBlock's cells, OpenFobjectData's stage), a pointer where a pointer is passed (get_height2's ground,
+    RideHorse's horse, init_env_packet's matrix, set_situation_minimap, SetArrow, search_around_ud_target's
+    index/history, init_object_packet, CRYSTAL_Init's texture info, sec_read's result, KPutsLoop/g_kPutsLoop's
+    text, init_splash_ship_table's table, kept as a pointer in the ship object), pointer-sized integers where the
+    PS2 kept a pointer in an int (SetActuator's "duration", SetItem's unit, the items' ItemData and actor words);
+    the pillar of slot_D12 is slot_E230's FireCommand (its lifetime the int), not a list object; the movie
+    callbacks are pointers (msPlayMovie, slot_E133, slot_E83: koeiPlayMovie's abort_cb/frame_cb).
+  - The casts the program met: E430_normaloffset (PC_SDK_PATCH), fobjdata_address and Bri_draw (sums in
+    `__UINTPTR_TYPE__`).
+  - **The frame packets**: gPacket's views are four pointers (32 bytes a packet on x86-64; the data unit 64 bytes;
+    main_callback reads `.base`, slot_A135 steps by 32); gVif1Packet keeps a 32-byte stride on x86-64 (the views
+    with pointers: Vif1Packet, the headers' sceVif1Packet and 230_libvifpk.h's, 32 bytes there).
+  - **The globals' room**: `m64_extern_sizes.py` now counts a data unit's statics (pc_statics.py makes them the
+    game's globals) and `--fix` grows them (and statics with zeros); run on all five releases: 32 data units
+    fixed (brbuf, csel_buff, ocp, ecp, the stage-clear buffers, movie callbacks, _sMotEveData, kc's KanjiFont,
+    ...); by hand: 043_miyalist's list pointers and ZsortEffectObj (8 bytes, 6400), kc (+0x1400) and tmpno,
+    bankData and gInitMotTblData laid out for x86-64, gItemBuf (64 x 0x3f0). Left as they are (32-bit
+    mismatches too, not 64-bit: the views are larger in both widths): dir_to_block, icon_sys, bf_stageXY,
+    GdEnTexInfo, situation_data, EU main_gulClutData.
+  - The items' views agree on x86-64 (ItemData at 0x60, holder 0x68, the shadow at 0x78, 0x3f0 an item: 049_item.h,
+    SetItem.c, slot_C166).
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072, debug stripped);
+    verify5 for 376 game units and 69 legacy units: the same as at the parent commit in every release (jp 421/421,
+    us 443/443, eu/fr/de 440/443 with set_unit_kind.c and __8CGrayOutii.c failing at the parent too; legacy jp 170,
+    us 161 (9 failed claims), eu/fr/de 153 (14), as at the parent); data_check.py for the 28 edited data units in
+    five releases: 140 of 140 MATCH, as at the parent; the 64-bit link: stage 2b empty, no `--keep-going`; the
+    64-bit US Free Mode run (headless, wide map): 1593 ticks, digest equal to the 32-bit run's on all of them.
+- Decided (agent): the `widen` class is fixed by a tool over every game source and header, not only the units of
+  the US report (the other releases' units have the same declarations). Reason: one rule, every release.
+- Decided (agent): a call that passes a pointer where the definition takes an int (or the reverse) is fixed toward
+  what the value is: a definition whose parameter is really a frame number takes an int and its callers keep
+  theirs; one whose value is really a pointer takes a pointer; where the PS2 kept a pointer in an int field
+  (an item's ItemData and dropping unit, the pad's "duration") the PC keeps a pointer-sized integer
+  (`__INTPTR_TYPE__`), so the 32-bit objects stay the same.
+- Decided (agent): the frame packets keep a 32-byte stride on x86-64 (gVif1Packet's two packets at +0 and +32;
+  the port uses three pointers of a packet): most of its ~60 views are 32-byte arrays; the few typed views with
+  pointers are made 32 bytes on x86-64. gPacket's two packets are 32 bytes each on x86-64 (four pointers), its
+  two 16-byte views (slot_A135, slot_E142) step by 32 there.
+- 2026-12-03, commit 2 (canonical layouts, the m2c units):
+  - **The display model** (0x21e0 -> 0x2250 on x86-64): its six pointers at 0x08-0x1c, the two sides 16-aligned
+    (0x3b0 -> 0x3d0, the side 0xec0 -> 0xed0 with its range and model pointers at +0xeb0/+0xeb8, the second side at
+    0x1270 -> 0x12a0), the faces at 0x2140 -> 0x2180 (a face 0x28, its data a pointer), 0x21c0/0x21c4 8-aligned.
+    m64_split over its views (32 files) and by hand (008_mdlview.h MdlSide, InitDispBuffer, set_disp_model's
+    faces, SetWeaponLocus, slot_D31, disp_unit's weapon offsets, 055_weapon.h).
+  - **GsCoord** 0x90 -> 0xa0 (16-aligned; workm at 0x80, parent 0x90, dirty 0x98), and with it the **battle
+    unit's frame** (frame+0x40 the GsCoord, its pointers at 0xc0-0xc8 -> 0xe0-0xf0, 0x1e8 -> 0x230) and the
+    **battle unit**, 0x250 -> 0x290 (the group 0x14e0 -> 0x1730): runs A-E of m64_split over the frame, horse,
+    unit-record, event-motion, frame-prefix and coordinate views (MotionBone, CuMotion, DrawMotion, IvMotion,
+    EffectBone, Part, ...), hand splits where a view names a non-pointer over a pointer (calc_unit_matrix's hwork,
+    battle_algo_unit_range1_attack, AppearUnitItem, check_hit, CheckHitBrokenObject, 028_attack.h), the size
+    checks (unit_algo_one.c, DW2_GROUP_BYTES), the event robot element 0x290 -> 0x2e0 (dw2_listobj.h).
+  - **HorseInfo** (pointers at 0x20-0x34, 0xc0-0xc8, 0x1f0; 0x40 and 0xd0 16-aligned), the **character select**
+    (CselModel; csel_buff's 28 models at CSEL_VEC_OFS + 28 * 0x40 on x86-64), Model 0x20 -> 0x30, Motion 0x10 ->
+    0x20, ModelData 48, HorseModel, gInitMotTblData laid out for x86-64.
+  - **The m2c units** that address by raw offsets (draw_model_vu1, set_effects, BowAiming): a PC macro maps each
+    32-bit offset to the canonical 64-bit one (`DW2_DMV1`, `DW2_EFX`, `DW2_BOW`; identity on 32-bit) and
+    M2C_FIELD is redefined through it; lines whose base differs get a `__SIZEOF_POINTER__` choice.
+  - Allocations by `sizeof` (slot_A177's coordinates, slot_B_fragments_v2); draw_charsel passes the fog phases'
+    address itself on x86-64 (the PS2 carried it in an int).
+  - **The briefing**: brbuf's three (JP four) event pointers sit between 4-byte words the alphas use; on x86-64
+    they are kept beside the buffer (Bri_init's `dw2_bri_event_data`, set_jr_moji reads them there), so the
+    buffer's layout stays the PS2's; set_jr_moji's address sum in `__INTPTR_TYPE__`.
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072); verify5 for the 226
+    game units edited or including an edited header and 49 legacy units: jp 231/231, us 236/236, eu/fr/de
+    233/236 (PushHorseInfo, horse_action, init_horse fail at the parent too), legacy jp 68 exact (0 failed
+    claims), us 67 (1), eu 64 (4), fr/de 63 (5), as at the parent; data_check.py for 025_dispunit/_data.c: MATCH
+    in all five releases; the 64-bit US Free Mode run: 5038 ticks, digest equal to tick 2555.
+- Decided (agent): the display model, the GsCoord, the battle unit's frame and the battle unit take canonical
+  x86-64 layouts (every pointer 8 bytes, the 16-byte vectors 16-aligned), and every view and raw offset is moved
+  to them; the battle unit grows to 0x290 and its group to 0x1730. Reason: the frame's GsCoord pointers must be 8
+  bytes, and one layout for all views is the only one the ~200 views can agree on.
+- Decided (agent): m2c units with raw offsets get a per-unit PC macro mapping each 32-bit offset to the canonical
+  one (identity on 32-bit), not a rewrite: the PS2 text stays as it is and the 32-bit objects do not change.
+- Decided (agent): brbuf's event pointers live beside the buffer on x86-64 (one global), not inside it: the
+  4-byte slots are followed by words other units read at fixed offsets, so widening them would move every later
+  offset of ~38 units.
+- 2026-12-04, commit 3 (field objects, the horse, collisions, arrows, the digest):
+  - **The field objects**: the fobj/line/uline/gobj/cobj heaps carved at their 64-bit record sizes (twice the PS2
+    block where the file size bounds them), fieldObj's cells hold 8-byte pointers, Mobj's three cobj pointers,
+    LineRef/LineHeader (032_fobcon.h) and the cobj Polygon (040_cobcon.h, stride 0x30) with every view of them:
+    CamPolygon carries the same two extra words, LineData and LineSelection (036_collisionf.h) and
+    CheckInLineBox (slot_C211) read the line run at its 64-bit offsets, CheckInBox (slot_A285) the cobj box at
+    0x60.
+  - **The horse is a Frame** (the frame's 0x38 pointer, 0x50 on x86-64): RideMount on the 0xa0 coordinate nodes
+    (021_frame.h), the horse's motion at 0x58 (slot_B_reachpos, stop_cavarly, 026_unitalgo.h Mount with the
+    heading at 0x64), renew_frame_horse, normal_action, the horse tables sized exactly (034_horse/_data.c).
+  - The pads' info 0x58 per port (bInitPad, slot_D462); the event manager's views at MotEveData's 64-bit offsets
+    (pc_syntax `_m64_event`, 0x7e8; _SetEvScheduler, playback_camera); revise_motion_final's Unit pad 0x64; the
+    fragment record 80 bytes; the display list's entries 16 bytes (displist_refcount's field_88 an
+    `__INTPTR_TYPE__`, so the 32-bit object stays the same); the weapon loci (TraceData) at 0x3d0 and 0x12a0
+    (slot_B_setdispmodel, slot_B_dispweapon: the weapon slot was overwritten at tick 5414); Arrow and ArrowMove
+    16-aligned (0x50 records: CheckArrowHitUnit walked them at 0x48).
+  - **The digest**: digest_map's 'r' kind (DW2_REL32 words, group_info laid out as GroupInfo records); the 64-bit
+    digest maps every word in the 32-bit arena's range the way dw2_canon_word does in the 32-bit program, numbers
+    included (heap.c `dw2_heap_size32`); m64_audit `--all-regions`; new tools/pc_port/m64_roots.py (which
+    globals reach a differing word).
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072); verify5 for the 168
+    game units edited or including an edited header: jp 167/167, us 168/168, eu/fr/de 165/168 (PushHorseInfo,
+    horse_action, init_horse fail at the parent too); verify5 for the 71 legacy units: jp 131 exact (0 failed
+    claims), us 128 (3), eu/fr/de 126 (5), the same as at the parent ae1828c5c; displist_refcount exact in all
+    five; data_check.py for 034_horse/_data.c: MATCH (7/7) in all five releases; the 64-bit US Free Mode run:
+    41150 ticks, no crash, digest equal to the 32-bit reference (35132 ticks) through tick 8675; at 8676 only
+    the rand word differs.
+- Decided (agent): the field heaps get twice the PS2 block on x86-64 (records carved at their 64-bit sizes); a
+  file-sized block cannot hold the wider records and nothing reads the heap's bytes by offset.
+- Decided (agent): fieldObj's cells hold 8-byte pointers and Mobj keeps its three cobj pointers as pointers: the
+  canonical layout, as for the battle unit.
+- Decided (agent): the headless reference is the 32-bit headless run (ab/ref32), not a hosted one: same script,
+  same pads, tick for tick.
+- Decided (agent): the digest map gets an 'r' kind for DW2_REL32 words (32-bit offsets on both programs) rather
+  than treating them as pointers or as numbers.
+- Decided (agent): the 64-bit digest maps every word that falls in the 32-bit arena's range as the 32-bit
+  program's dw2_canon_word does (it cannot tell numbers from pointers either); otherwise a float or count that
+  happens to lie in 0xa4000000.. differs for no reason.
+- Decided (agent): the horse is treated as a Frame (it is one: the same views read it), with the frame's
+  canonical layout; RideMount works on the 0xa0 coordinate nodes.
+- Decided (agent): the horse tables in 034_horse/_data.c are sized exactly (as the PS2 data) in the PC branch so
+  the x86-64 data does not run over; data_check keeps the PS2 bytes.
+- Decided (agent): the pad info is 0x58 per port on x86-64 (its two pointers 8 bytes), the event manager's views
+  use MotEveData's 64-bit offsets (0x7e8) through PC_SDK_PATCH, the fragment record is 80 bytes and the display
+  list's entries 16 bytes, all by the canonical layout.
+- Decided (agent): the weapon loci sit 16-aligned at 0x3d0 and 0x12a0 (the display model's canonical layout of
+  commit 2); the two InitTraceData calls take a `__SIZEOF_POINTER__` choice.
+- Decided (agent): the cobj Polygon has stride 0x30 on x86-64 and CamPolygon, its view, carries the same two
+  extra words; the line run's offsets (LineSelection, CheckInLineBox) and the cobj box (CheckInBox) follow.
+- Decided (agent): Arrow and ArrowMove are 16-aligned on x86-64 (0x50 records), as SetArrow2's view with its
+  16-byte vectors already lays them out.
+- Decided (agent): BowPlayer's lock is left for later: its pointer sits in a 4-byte slot that action.c also uses
+  as an int (aiming), and Free Mode does not reach it before the current divergence.
+- Decided (agent): m64_audit compiles each source in every release (`--all-regions`), so a view used only by one
+  release is not missed; m64_roots.py added to name the globals that reach a differing word.
+- 2026-12-04, commit 4 (Free Mode equal):
+  - set_conv_goal (035_particle): its ConvPart view of a vu1 particle gets the x86-64 offsets (goal 0xb20, state
+    0xb54): it wrote the goal over the particle's life and rate, so the charge converge ended at once and was made
+    again every frame (rand trace: 256 calls of set_vu1_part_data's rand() at tick 8675 in 64-bit only).
+  - The weather sheet (`_psSheetObj`, a sheet-list object): its views in slot_E216 (_ChangeWeather), E174, E192,
+    E215, E217, D52, D47, _SetAllSnowObjDir and (PC_SDK_PATCH) E440_snowhelper, E441_rain, E442_heavyorder name
+    the list node's pointers and start the data at 0x20, as g_InitStageEffectWeather already did (_ChangeWeather
+    read the sheet's state at the PS2 offset and never started the snow: tick 10308).
+  - digest64.c: a pointer into a block the game has freed (the units' model pointers after the stage's models go:
+    tick 19474) is mapped through the latest allocation seen at that place, as the 32-bit program's
+    dw2_canon_word maps any address.
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072); verify5 for
+    set_conv_goal.c and _SetAllSnowObjDir.c: 2/2 in all five releases; for the 7 legacy units: 8 exact functions,
+    0 failed claims in all five releases; the 64-bit US Free Mode run: 41125 ticks, digest equal to the 32-bit
+    headless run on all 35132 (PASS); the soak 41234 ticks, equal to tick 6456; the opening crashes at tick 978.
+- Decided (agent): the weather sheet's views shift by the list node's growth (+0x10 from 0x10 on), its floats at
+  0x250-0x258 included (0x260-0x268): the weather sheet has no target pointer there, and g_InitStageEffectWeather
+  (native-m64-types) already reads its fog range at 0x264.
+- Decided (agent): the digest maps a pointer into a freed block by the latest allocation seen holding that address,
+  not as "unknown": the 32-bit digest hashes such a pointer by its address, and the game keeps them (harmless) in
+  units of a finished stage.
+- Decided (agent): a 32-bit headless run is made once per test (pad script) with DW2_ALLOCLOG for that test's map
+  (alloc_soak32.bin, alloc_open32.bin): the allocation order is the test's own.
+- 2026-12-04, commit 5 (the opening's C++ objects):
+  - **GCC 2.9 vtables** viewed from C (slot_E29's InitScene and the scenes' calls through the table): 16-byte
+    entries on x86-64 (the delta word and the function pointer); the scene globals sized from the class sizes
+    (`sizeof` of the x86-64 class, 168_SceneManager.h, the scenes' _data.c), CGrayOut's image a pointer
+    (154_GrayOut, RunOpening's last word 8 bytes).
+  - **The models**: SPrimData 16-byte records whose packet words are self-relative (DW2_REL32_IN, F43/F44/F45,
+    177_ModelObj.h, Create__10CModelDatai, F47/F48, ModifyVertex), the envelope's vertex references
+    self-relative (InitEnvelope of CModelData and CLightModelObj, F244's inner_lifetime), the texture image
+    words as quadword offsets (182_TextureManager), the skeleton nodes 0xa0 (CModelData's skeleton at 16, the
+    horse's node view 155_HorseObj.h), the motion frame words self-relative (SetLightMotion, the horse's
+    HorseMotionData), the cloth data's words through DW2_REL32_IN (F37/F41, CreateFixedNormalInteraction,
+    F179/F173), CVector3N::MulAdd's count after its two pointers (ee_macros_native.h, in place in the PC macro).
+  - **The actors and scenes**: every C view of CBaseObj / CBaseModelObj / CLightModelObj / CHumanObj / CHorseObj
+    at the C++ model's offsets (CBaseObj 0x70 with its table pointer at 0x60, CBaseModelObj 0x160,
+    CLightModelObj 0x190, CHumanObj 0x510: motion2 0x190, the weapons 0x1b0/0x340, horse 0x4d0, cloth 0x4d8,
+    count 0x4f8): the scenes' Init/Update views (108-129), D243-D288, D586-D588, E123, A61/A83/A85/A109/A117/
+    A124/A158/A168/A271-A275, F53/F59/F70, slot_E30's human, the Scene03/04/08 actor tails (48 bytes to 0x190),
+    D250/D258's secondary motion, slot_G02's smoke model, 095_plane's owner and effect; the views marked
+    16-aligned where the class is (a `dw2_a0[0]` marker).
+  - **The effects and managers**: CEffect3D's index at 0x70 (spark34's view wrote over it), the sprite manager's
+    sprites at 0x8010 (D245, Scene06), CPtrArray clears by `sizeof` (F142/F174/F74), the locus owner at 712
+    (096_locus), Scene05's six model pointers and Scene03's saved model pointer widened in their data units
+    (pModelData 48 bytes, 16-aligned; pModelData.1632/1635 8 bytes), Scene10's actor array stepped by 8.
+  - The C views of C++ objects in raw offsets (cxxc list) moved to the views64 offsets; OptionAdviceStandard's
+    draw_evrob; native_stage.c's dw2_scene_load (one 64-bit hunk in native-byname's file: SPrimData's packet
+    word read as a self-relative offset on x86-64, described in the hand-back).
+  - New **tools/pc_port/m64_dwarf.py**: `layout OBJ [NAMES]` prints a struct's size and member offsets as the
+    compiler laid them out (objdump --dwarf=info, the units build with -g); `agree DIR [--min N]` lists every
+    struct name whose same-named member sits at different offsets in different objects of a link. Over the
+    64-bit US objects: 232 reports, mostly per-file names for different things; the real ones (Scene08's
+    Actor251, D250/D258, Scene03's Part, Scene04) are fixed.
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072, debug stripped);
+    verify5 for the 51 game units edited or including an edited header: 56/56 functions MATCH in all five
+    releases; for the 114 legacy units: jp 377 exact (0 failed claims), us 374 (2), eu/fr/de 355 (19), the same
+    as at the parent 31536e93d (verify5 there: jp 377 (0), us 374 (2), eu/fr/de 355 (19)); data_check.py for the 4
+    edited data units (112_Scene03, 118_Scene05, 131_StageRender, 135_OpeningManager _data.c): MATCH in all five
+    releases (20 of 20); the 64-bit US runs (headless, wide map): Free Mode 18971 ticks in 330 s, digest equal on
+    all (PASS); the soak 41234 ticks, no crash, equal to tick 6733; the opening 11787 ticks, equal to tick 9760,
+    then a fault in Update__9CHumanObj.
+- Decided (agent): a GCC 2.9 vtable viewed from C has 16-byte entries on x86-64 (a delta and a function pointer,
+  as the x86-64 compiler lays out the table); the C views index it by `2 * sizeof(void *)`.
+- Decided (agent): the scene globals (the scene objects the opening manager keeps in data units) are sized from
+  the x86-64 class sizes, not grown by a fixed factor: one rule, the compiler's.
+- Decided (agent): the locus owner pointer sits at 712 on x86-64 (the owner's canonical layout); CGrayOut's image
+  is a pointer (8 bytes), and RunOpening's last word holds it.
+- Decided (agent): texture image words stay 4-byte quadword offsets on x86-64 (the file's layout), read as offsets
+  from the texture header, not widened to pointers.
+- Decided (agent): the C views of C++ objects in raw 32-bit offsets are moved to the views64 offsets (the C++
+  model's), and views of a 16-aligned class carry a zero-size aligned marker so their size and offsets follow.
+- Decided (agent): SPrimData stays a 16-byte record on x86-64 with self-relative packet words (DW2_REL32_IN), as the
+  file holds it; the motion frame words (the horse's included), the cloth data's words and the envelope's vertex
+  references are self-relative words too, so the loaded files keep their PS2 layout.
+- Decided (agent): the actor views take the C++ model's offsets (CLightModelObj 0x190, CHumanObj 0x510) and are
+  checked with m64_dwarf.py `agree`; a tail that reaches 0x190 is 48 bytes after the 0x160 base.
+- Decided (agent): CPtrArray clears use `sizeof` of the array (the PS2 constant was the 32-bit size); the sprite
+  manager's sprites sit at 0x8010 (CPtrArray 0x8008, padded to 8).
+- Decided (agent): Scene05's pModelData and Scene03's pModelData.1632/1635 are widened in their data units (the
+  statics hold pointers); data_check keeps the PS2 bytes.
+- Decided (agent): the skeleton node is 0xa0 bytes on x86-64 (its three trailing pointers), in the horse's view as
+  in CModelData's.
+- Decided (agent): CVector3N::MulAdd reads its count after the two pointers (`2 * sizeof(void *)`), in place in
+  ee_macros_native.h's PC macro (the macro has no PS2 text).
+- 2026-12-04, commit 6 (the digest across widths, the attached object):
+  - **CHumanObj's attached object** (0x4d0 on x86-64, `field3d0` in 158_HumanObj.h and Scene00's copy): a pointer
+    on x86-64, so the constructor zeroes all 8 bytes. With an int only the low half was zeroed; in the opening's
+    second Scene01 the high half held an earlier block's bytes, and Update__9CHumanObj called through it (tick
+    11787).
+  - **digest64.c, unchanged words**: a pointer word whose raw value has not changed keeps its canonical word when a
+    later block now covers the address, as the 32-bit word does. The opening's units kept frame motion pointers
+    into a freed block. At tick 9761 the next scene's arena covered the place, and the "latest allocation" rule
+    moved the canonical words by 0x180.
+  - **digest64.c, carved records** (new include/dw2_carve.h, `dw2_carve64`): the 64-bit branches of the cobj
+    heap's carvers report each record's two sizes: NewCobject 128/96, SetCobjPoly's polygons 0x30/0x20 and vertex
+    lists, NewMobjList 0x80/0x60 and NewBobjList 0x20/0x10 in 058_mobcon and slot_D33. A pointer into a carved
+    record maps to the 32-bit sizes of the records before it. At soak tick 6734 a unit's ground pointer into the
+    cobj heap had been scaled in proportion and was 0xb0a0 off. The gobj, fobj, line and unit-line heaps have no
+    hook yet: add one when a digest word points there.
+  - **heap.c, DW2_DIGESTHEAP=1** (digest runs across widths, both programs):
+    - Every block is given out zeroed. A unit's padding bytes, never written by the game, held each program's
+      earlier data in the opening's second demo battle (tick 16261).
+    - The unit groups' block is kept after end_comalgo frees it, until the game points unit_group elsewhere. The
+      digest hashes unit_group's memory every tick.
+    - Without the variable nothing changes. heap.o differs from the branch point's; the lockstep A/B below shows
+      the 32-bit program unchanged.
+  - Tests:
+    - 32-bit US objects: 2071 of 2072 identical to the branch point's (debug stripped); heap.o differs (the
+      DW2_DIGESTHEAP code).
+    - 32-bit lockstep A/B, the branch point's program against this one without the variable: Free Mode 18967 ticks
+      and the opening 22049 ticks, every tick's digest equal (PASS).
+    - verify5 for SetupObjects__8CScene00, __9CHumanObj (158), SetCobjPoly, NewBobjList and NewMobjList: 5/5 MATCH
+      in jp, us, eu, fr and de. slot_D33 and slot_B_cobject_alloc: 2 exact functions, 0 failed claims in all five.
+    - 64-bit US headless with new 32-bit references (DW2_DIGESTHEAP=1 in both):
+      - Free Mode 41125 ticks, equal on all (PASS).
+      - The soak 41233 ticks, no crash, equal to tick 21236.
+      - The opening 22058 ticks, no crash, equal to tick 16698.
+- Decided (agent): the 64-bit digest keeps a pointer word's canonical word while its raw value is unchanged and a
+  later block covers the address. The 32-bit digest maps an address the same way whatever lies there now, so an
+  unchanged word must stay unchanged.
+- Decided (agent): records carved from the field heaps report their two sizes through a 64-bit-only hook
+  (dw2_carve.h) and are not inferred: a heap mixes record kinds of different growth, and only the carver knows
+  which kind it cuts. The cobj heap is done because the units' ground pointer reaches it; the other heaps are left
+  until a digest word needs them.
+- Decided (agent): digest runs across widths set DW2_DIGESTHEAP=1 in both programs (zeroed blocks; the unit
+  groups' block held after its free). The digest reads bytes the game never wrote and memory the game freed, and
+  neither can be reproduced across widths. The variable gate keeps the 32-bit program's behaviour unchanged,
+  shown by the lockstep A/B, not by object identity: heap.o changes.
+- Decided (agent): CHumanObj's `field3d0` (the attached object) is a pointer on x86-64. CHumanObj::Update reads a
+  pointer at 0x4d0, and the constructor's `= 0` must clear all of it.
+- 2026-12-04, hand-back (merge e656973f2 of main d2a4c8278):
+  - Conflicts: InitEnvelope__14CLightModelObj.cpp (this branch's 64-bit vertices, then main's PC packets),
+    AddTextureFromDIB.cpp (main's `#if !PC` tag and register words around this branch's 64-bit quadword offset),
+    slot_F47/F48 (a 64-bit `ref_prim` taking the self-relative word, main's 32-bit `ref_prim` in the PC branch).
+    native_stage.c merged on its own; the 64-bit dw2_scene_load hunk is unchanged.
+  - Memory docs regenerated from this tree (cache, layouts64, pointers64, registers, scratchpad). Regenerated at
+    main's tree they already differed from main's committed copies (port/ has no casts left: 41 rows, not 150);
+    on this branch pointers64 has 15 rows ("now (64-bit)" 26 -> 7) and layouts64 593 types moved, 181 with
+    several views (main's tree: 560 and 182).
+  - Tests:
+    - 32-bit US objects: 2070 of 2071 identical to main's (debug stripped); heap.o differs (DW2_DIGESTHEAP).
+    - 32-bit lockstep A/B, main's program against this one without the variable: Free Mode 18963 ticks and the
+      opening 22040 ticks, every tick's digest equal (PASS).
+    - 64-bit US link: 2042 of 2042 units compiled, 0 failed.
+    - 64-bit US headless, new 32-bit references, DW2_DIGESTHEAP=1 in both: Free Mode 41125 ticks equal (PASS);
+      the soak 41234 ticks (32-bit 41228), no crash, equal to tick 21236; the opening 22057 ticks (32-bit
+      22051), no crash, equal to tick 16698.
+    - verify5, every game unit this branch edits or whose header it edits (601 wave units, 272 legacy ids):
+      jp 645/645, us 670/670, eu/fr/de 664/670 functions; the six that fail (set_unit_kind, PushHorseInfo,
+      horse_action, init_horse, two in __8CGrayOutii) fail the same at main's tree. Legacy: jp 643 exact and 0
+      failed claims, us 628/14, eu 600/39, fr and de 599/40, the same numbers at main's tree.
+    - data_check, the 33 data units this branch edits: 165/165 MATCH (five releases).

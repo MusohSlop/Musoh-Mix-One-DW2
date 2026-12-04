@@ -6,7 +6,11 @@ typedef struct {
 } Dialog;
 extern Dialog *iyncp;
 extern void *memalign(unsigned int,unsigned int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void*,int,__SIZE_TYPE__);
+#else
 extern void *memset(void*,int,unsigned int);
+#endif
 extern void KPutsInitSub(void*,int);
 extern void IYNMake(int,int,int,int,int);
 void InpYNInit(void)

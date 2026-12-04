@@ -23,7 +23,12 @@ int fade_proc(void *pk,int id){int done;if(fade_data[0]){fade_data[0]--;done=0;}
 #else
 int fade_proc(void){int done;if(fade_data[0]){fade_data[0]--;done=0;}else done=1;fade_set_alpha();return done;}
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): gPlayerData's frame pointer at 0x28, the frame's motion at 0x58 (021_frame.h Frame) */
+void ExitBriefingPlayer(void){void*p=*(void**)(gPlayerData+(__SIZEOF_POINTER__ == 8 ? 40 : 36));unsigned int motion=*(unsigned short*)((u8*)p+(__SIZEOF_POINTER__ == 8 ? 0x58 : 60));if(motion-123<2)msSeOnId(0,30,80,64,60,1);}
+#else
 void ExitBriefingPlayer(void){void*p=*(void**)(gPlayerData+36);unsigned int motion=*(unsigned short*)((u8*)p+60);if(motion-123<2)msSeOnId(0,30,80,64,60,1);}
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 void run_frame(void *p){run_frame0(p);}   /* PC: the pointer its caller passes, which run_frame0 reads (the EE left it in $a0) */
 #else

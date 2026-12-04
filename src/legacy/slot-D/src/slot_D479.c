@@ -9,12 +9,12 @@ struct Unit469 {float pos[2],prev[2],target[2];unsigned char pad0[6],from[2],pad
 #endif
 struct Cell469 {unsigned char departures[2],arrivals[2],pad[4],groups[2],units[2];int mask;};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-struct Soldier478 {unsigned char pad[10];signed char x,z;unsigned char pad12[16],active,visible,pad30[82]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad30_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_1a0[92]; void *dw2_p1fc; unsigned char dw2_pad30_200[28]; void *dw2_p21c; unsigned char dw2_pad30_220[48];};
+struct Soldier478 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char pad[10];signed char x,z;unsigned char pad12[16],active,visible,pad30[82]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad30_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_90[128]; void *dw2_p110[3]; unsigned char dw2_dw2_pad30_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad30_90_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad30_1a0[92]; void *dw2_p1fc; unsigned char dw2_pad30_200[28]; void *dw2_p21c; unsigned char dw2_pad30_220[48];};
 #else
 struct Soldier478 {unsigned char pad[10];signed char x,z;unsigned char pad12[16],active,visible,pad30[562];};
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-struct Battle478 {struct Soldier478 units[9];unsigned char pad[12]; void *dw2_p14dc;};
+struct Battle478 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));struct Soldier478 units[9];unsigned char pad[12]; void *dw2_p14dc;};
 #else
 struct Battle478 {struct Soldier478 units[9];unsigned char pad[16];};
 #endif

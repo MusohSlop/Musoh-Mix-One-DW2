@@ -15,7 +15,11 @@ static u_int sym_size_192[10] __asm__("size.192");
 static u_int sym_fcol_193[10] __asm__("fcol.193");
 #endif
 static u_int gNLcnt[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int NowLoadDispFunc[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char NowLoadDispFunc[4];
+#endif
 
 #if DW2_REGION >= DW2_REGION_EU
 #else
@@ -55,4 +59,8 @@ static u_int gNLcnt[1] = {
     0
 };
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int NowLoadDispFunc[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char NowLoadDispFunc[4];
+#endif

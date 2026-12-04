@@ -4,7 +4,11 @@ typedef struct {
     short value;
 } ItemResultEntry;
 typedef struct {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char prefix[__SIZEOF_POINTER__ == 8 ? 0x280 : 0x240];   /* (64-bit: a unit, past its 0x230-byte frame) */
+#else
     unsigned char prefix[0x240];
+#endif
     ItemResultEntry result[3];
 } ItemResultState;
 

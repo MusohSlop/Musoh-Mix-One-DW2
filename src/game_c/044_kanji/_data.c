@@ -20,15 +20,39 @@ static u_int sym_abcd_426[32] __asm__("abcd.426");
 #else
 static u_int sym_abcd_444[32] __asm__("abcd.444");
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int KanjiFont[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char KanjiFont[4];
+#endif
 #if DW2_REGION >= DW2_REGION_EU
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char kc[425776 + (__SIZEOF_POINTER__ == 8 ? 0x1400 : 0)];   /* x86-64: KanjiContext is 5104 bytes larger (m64_extern_sizes.py) */
+#else
 static u_char kc[425776];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char tmpno[__SIZEOF_POINTER__ == 8 ? 1024 : 512];   /* x86-64: declared as 1024 bytes (KPutsVifcodeSort.c) */
+#else
 static u_char tmpno[512];
+#endif
 #elif DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char kc[231856 + (__SIZEOF_POINTER__ == 8 ? 0x1400 : 0)];   /* x86-64: KanjiContext is 5104 bytes larger (m64_extern_sizes.py) */
+#else
 static u_char kc[231856];
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char tmpno[__SIZEOF_POINTER__ == 8 ? 1024 : 512];   /* x86-64: declared as 1024 bytes (KPutsVifcodeSort.c) */
+#else
 static u_char tmpno[512];
+#endif
+#else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char kc[126672 + (__SIZEOF_POINTER__ == 8 ? 0x1400 : 0)];   /* x86-64: KanjiContext is 5104 bytes larger (m64_extern_sizes.py) */
 #else
 static u_char kc[126672];
+#endif
 static u_char tmpno[1024];
 #endif
 
@@ -275,20 +299,44 @@ static u_int sym_abcd_444[32] __asm__("abcd.444") = {
 /* msk.451 (.data, 64 B): function-local static, defined by its function source */
 #endif
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int KanjiFont[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char KanjiFont[4];
+#endif
 #if DW2_REGION >= DW2_REGION_EU
 /* .bss 425776 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char kc[425776 + (__SIZEOF_POINTER__ == 8 ? 0x1400 : 0)];   /* x86-64: KanjiContext is 5104 bytes larger (m64_extern_sizes.py) */
+#else
 static u_char kc[425776];
+#endif
 /* .bss 512 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char tmpno[__SIZEOF_POINTER__ == 8 ? 1024 : 512];   /* x86-64: declared as 1024 bytes (KPutsVifcodeSort.c) */
+#else
 static u_char tmpno[512];
+#endif
 #elif DW2_REGION >= DW2_REGION_US
 /* .bss 231856 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char kc[231856 + (__SIZEOF_POINTER__ == 8 ? 0x1400 : 0)];   /* x86-64: KanjiContext is 5104 bytes larger (m64_extern_sizes.py) */
+#else
 static u_char kc[231856];
+#endif
 /* .bss 512 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char tmpno[__SIZEOF_POINTER__ == 8 ? 1024 : 512];   /* x86-64: declared as 1024 bytes (KPutsVifcodeSort.c) */
+#else
 static u_char tmpno[512];
+#endif
 #else
 /* .bss 126672 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+static u_char kc[126672 + (__SIZEOF_POINTER__ == 8 ? 0x1400 : 0)];   /* x86-64: KanjiContext is 5104 bytes larger (m64_extern_sizes.py) */
+#else
 static u_char kc[126672];
+#endif
 /* .bss 1024 B, size from next symbol */
 static u_char tmpno[1024];
 #endif

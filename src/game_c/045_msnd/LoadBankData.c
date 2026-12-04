@@ -24,7 +24,12 @@ extern SoundFile95 msBriefingHdFile[],msBriefingBdFile[];
 #define HEADER_SECTORS(n) ((n)/2048+1)
 #endif
 extern SoundFile95 msCommonHdFile[],msCommonBdFile[],msMenuHdFile[],msMenuBdFile[],msEnvHdFile[],msEnvBdFile[],msFaHdFile[],msFaBdFile[],msPlHdFile[],msPlBdFile[];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the header word is InitSnd.c's Bank iop pointer: a bank is 0x18 bytes on x86-64 */
+extern struct {unsigned int count,first;__INTPTR_TYPE__ header;int body;} bankData[7];
+#else
 extern struct {unsigned int count,first;int header,body;} bankData[7];
+#endif
 extern unsigned char menuPortDef[][3];
 extern int g_seLocation,menuLoadVoice,briefingVoiceIndex[8];
 extern unsigned int stageNo,selectPlayer;

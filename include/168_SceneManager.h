@@ -53,9 +53,19 @@ typedef struct SLightFrame {
         SPointKey point[1];
     } keys;                     /* 0x10 */
 } SLightFrame;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): a motion keeps its header as the file has it: each frame word (count of them from 0x20) keeps the
+   frame's offset from the word itself (include/dw2_fileptr.h, DW2_REL32_IN; CMotionData::Create and Read store
+   them so) and reads and converts like the pointer; 0 stays a null pointer */
+#include "dw2_fileptr.h"
+typedef struct SMotionHeader {
+    char pad[32];
+    DW2_REL32_IN(void, 0) frames[1];      /* 0x20 */
+#else
 typedef struct SMotionHeader {
     char pad[32];
     void *frames[1];            /* 0x20 */
+#endif
 } SMotionHeader;
 class CMotionData {
 public:

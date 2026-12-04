@@ -22,7 +22,11 @@ void OpenCobjectFile(int stage)
     data = sec_read(cobjFile[stage].sector, 1);
     size = data->heap_size;
     free(data);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    pCobjHeapHead = malloc(size * (__SIZEOF_POINTER__ == 8 ? 2 : 1));   /* (64-bit: the records are larger, at most twice) */
+#else
     pCobjHeapHead = malloc(size);
+#endif
     if (pCobjHeapHead == 0)
         return;
     pCobjHeap = pCobjHeapHead;

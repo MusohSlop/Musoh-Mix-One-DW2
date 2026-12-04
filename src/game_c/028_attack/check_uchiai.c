@@ -7,6 +7,34 @@ typedef struct UAttack {
     unsigned char pad6[4];
     unsigned char start, end;
 } UAttack;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct UMotion { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    float frame;
+    unsigned char pad4[0x18 - 4];
+    int p18;
+    float p1c;
+    unsigned char pad20[0]; void *dw2_p20;
+    int *flags;
+    unsigned char pad28[0]; void *dw2_p28;
+    UAttack *attack;
+    unsigned char pad30[0]; void *dw2_p30[3];
+    short kind;
+    unsigned char pad3e[2]; char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad3e_40[4];
+    float dir;
+    unsigned char pad48[0x50 - 0x48];
+    float x, y, z, w;
+    unsigned char pad60[96]; void *dw2_pc0[3]; unsigned char dw2_pad60_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad60_d0[128];
+    UVec position;
+    unsigned char pad160[0x190 - 0x160];
+    unsigned char active;
+    unsigned char pad191[27]; void *dw2_p1ac; unsigned char dw2_pad191_1b0[4];
+    short p1b4;
+    unsigned char pad1b6[2];
+    unsigned char pad1b8[0x1c4 - 0x1b8];
+    float p1c4, p1c8;
+    struct UMotion *partner;
+} UMotion;
+#else
 typedef struct UMotion {
     float frame;
     unsigned char pad4[0x18 - 4];
@@ -33,6 +61,7 @@ typedef struct UMotion {
     float p1c4, p1c8;
     struct UMotion *partner;
 } UMotion;
+#endif
 typedef struct UInfo {
     unsigned char pad0[0x17];
     unsigned char type;

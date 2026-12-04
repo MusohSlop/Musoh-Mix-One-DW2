@@ -4,8 +4,8 @@
 typedef unsigned char B;typedef unsigned short H;typedef unsigned int U;
 typedef struct Vec {float x,y,z,w;} Vec;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit {
- B pad0[20];B special,pad15,kind,weapon;B pad18[8];B range,flags,pad22,skill,attack;B pad25[13];H timer;B pad34[8];float distance,desiredAngle;B pad44[8];B moveMode,pad4d[3];float frame;B pad54[28]; void *dw2_p70;U*motionFlags;B pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88;short motionId;B pad8e[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); B dw2_pad8e_90[4];float angle;B pad98[264]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Vec position;B pad1b0[48],effects,pad1e1[3];U control;B pad1e8[4];short dx,dz;B pad1f0[12]; void *dw2_p1fc;short guardTimer;B tail[26]; void *dw2_p21c; B dw2_tail_220[48];
+typedef struct Unit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+ B pad0[20];B special,pad15,kind,weapon;B pad18[8];B range,flags,pad22,skill,attack;B pad25[13];H timer;B pad34[8];float distance,desiredAngle;B pad44[8];B moveMode,pad4d[3];float frame;B pad54[28]; void *dw2_p70;U*motionFlags;B pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88;short motionId;B pad8e[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); B dw2_pad8e_90[4];float angle;B pad98[120]; void *dw2_p110[3]; B dw2_pad98_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); B dw2_pad98_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));Vec position;B pad1b0[48],effects,pad1e1[3];U control;B pad1e8[4];short dx,dz;B pad1f0[12]; void *dw2_p1fc;short guardTimer;B tail[26]; void *dw2_p21c; B dw2_tail_220[48];
 } Unit;
 #else
 typedef struct Unit {

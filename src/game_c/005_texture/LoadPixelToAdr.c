@@ -17,7 +17,11 @@ typedef struct {
 
 extern void FlushCache(int), SetDraw(int), WaitLoadImage(void), free(void *);
 extern void get_buff_w(int, unsigned short *, unsigned short *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *pMalloc(unsigned int), *memcpy(void *, const void *, __SIZE_TYPE__);
+#else
 extern void *pMalloc(unsigned int), *memcpy(void *, const void *, unsigned int);
+#endif
 extern int sceGsSetDefLoadImage(sceGsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(sceGsLoadImage *, u128 *);
 extern sceGsLoadImage LoadImageEnv;

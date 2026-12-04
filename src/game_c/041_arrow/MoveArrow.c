@@ -8,7 +8,12 @@
 #else
 #define FR(n) (n)
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 0x50 bytes, 16-aligned, as SetArrow2's view with its vectors (041_arrow.h) */
+typedef struct __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 4))) ArrowMove {
+#else
 typedef struct ArrowMove {
+#endif
     float velocity[4],position[4],previous[4];
     void *owner; int frame,attack;
     unsigned short active,reserved;

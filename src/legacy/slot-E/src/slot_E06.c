@@ -18,7 +18,7 @@ extern void sceVu0Normalize(void *, const void *);
 extern void sceVu0OuterProduct(void *, const void *, const void *);
 extern void Mult__7CMatrixRC7CMatrix(void *, const void *);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-extern void *Create__10CClothDataPUI80i(void *, void *, int);   /* the cloth record's address (slot_D298) */
+extern void *Create__10CClothDataPUI80i(void *, int, int);   /* the cloth record's address (slot_D298), its texture (an int: the callers pass 0 for data) */
 #else
 extern int Create__10CClothDataPUI80i(void *, void *, int);
 #endif
@@ -27,7 +27,11 @@ extern void _$_16CCollisionObject(void *, int);
 extern void _$_17CEulerInteraction(void *, int);
 extern void _$_t8_CVector1Z7CVector(void *, int);
 extern void _$_t8_CVector1Z21CHalfProjectionMatrix(void *, int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 void FinishStage__2SRv(void) { g_nStageID=-1; }
 void SetStageVisible__2SRb(int visible) { g_bVisible=visible; }
 void UpdateFloor__2SRv(void) { Update__10CPlaneObj2(g_planeObj); }
@@ -40,14 +44,20 @@ void SetClip__7CCameraff(void *self,float near_clip,float far_clip) { *(float *)
 void SetFov__7CCameraf(void *self,float fov) { *(float *)((u8 *)self+0x1a4)=fov;MakeClipMatrix__7CCamera(self); }
 void _$_6CKzPad(void *self,int flags) { if(flags&1) __builtin_delete(self); }
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-void *CreateFromSDF__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=0;return Create__10CClothDataPUI80i(self,data,size); }
-void *CreateFromData__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=2;return Create__10CClothDataPUI80i(self,data,size); }
+void *CreateFromSDF__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=0;return Create__10CClothDataPUI80i(self,(int)(__INTPTR_TYPE__)data,size); }
+void *CreateFromData__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=2;return Create__10CClothDataPUI80i(self,(int)(__INTPTR_TYPE__)data,size); }
 #else
 int CreateFromSDF__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=0;return Create__10CClothDataPUI80i(self,data,size); }
 int CreateFromData__10CClothDataPUI80i(void *self,void *data,int size) { *(int *)self=2;return Create__10CClothDataPUI80i(self,data,size); }
 #endif
 void _$_24CCylinderCollisionObject(void *self,int flags) { _$_16CCollisionObject(self,flags); }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): members at their x86-64 offsets (the classes' layouts as the C++ units compile them on
+   x86-64: tools/pc_port/m64_views.py); pointer members are 8 bytes */
+void ZeroClear__9CVector3N(void *self) { memset(*(void **)self,0,*(unsigned int *)((u8 *)self+16)*16); }
+#else
 void ZeroClear__9CVector3N(void *self) { memset(*(void **)self,0,*(unsigned int *)((u8 *)self+8)*16); }
+#endif
 void _$_9CVector3N(void *self,int flags) { _$_t8_CVector1Z7CVector(self,flags); }
 void __aml__7CMatrixRC7CMatrix(void *self,const void *matrix) { Mult__7CMatrixRC7CMatrix(self,matrix); }
 void __ami__7CVectorRC7CVector(void *self,const void *v) { sceVu0SubVector(self,self,v); }
@@ -61,5 +71,10 @@ void ClearWorldWind__23CEulerGlobalInteraction(void) { _23CEulerGlobalInteractio
 void _$_23CEulerGlobalInteraction(void *self,int flags) { _$_17CEulerInteraction(self,flags); }
 void _$_31CDiagonalHalfProjectionMatrix3N(void *self,int flags) { _$_t8_CVector1Z21CHalfProjectionMatrix(self,flags); }
 void OuterProduct__FRA3_fRA3_CfT1(void *dest,const void *a,const void *b) { sceVu0OuterProduct(dest,a,b); }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* (CGrayOut's image pointer at 16: RunOpening.cpp's class keeps it 8 bytes on x86-64) */
+void *__8CGrayOutii(void *self,int a,int b) { int *p=(int *)self;p[0]=a;p[1]=b;p[2]=-1;p[3]=70;*(void **)(p+4)=0;bGrayStart=0;return self; }
+#else
 void *__8CGrayOutii(void *self,int a,int b) { int *p=(int *)self;p[0]=a;p[1]=b;p[2]=-1;p[3]=70;p[4]=0;bGrayStart=0;return self; }
+#endif
 int IsGrayStart__8CGrayOut(void *self) { return bGrayStart && *(int *)((u8 *)self+8)==-1; }

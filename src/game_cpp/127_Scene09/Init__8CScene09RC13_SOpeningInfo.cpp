@@ -5,8 +5,20 @@ struct MotionHeader09{char pad0[28];int frames;};
 struct ModelData09{ModelHeader09*data;};
 struct MotionData09{MotionHeader09*data;};
 struct Motion09{MotionData09*data;int first,end,current;void Range(MotionData09*m){data=m;int last=m->data->frames-1;current=0;first=0;end=last;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
+struct BaseObj09{char dw2_a0[0] __attribute__((aligned(16)));char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
+#else
 struct BaseObj09{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj, CLightModelObj: 0x190 bytes on x86-64) at its x86-64 offsets: parent 0xf0,
+   the motion 0x100 (24 bytes), the model 0x148, active 0x154; the pads cover the previous motion, the matrices
+   and the light model's pointers (tools/pc_port/m64_views.py) */
+struct Actor09:BaseObj09{char pad2[128];Actor09*parent;int bone;Motion09 motion;char pad3[48];ModelData09*model;int pad4;int active;char pad5[56];
+#else
 struct Actor09:BaseObj09{char pad2[128];Actor09*parent;int bone;Motion09 motion;char pad3[28];ModelData09*model;int pad4;int active;char pad5[32];
+#endif
  void Attach(Actor09*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData09*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Cloth09{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad0[86];unsigned char visible;char pad[5]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12];int reset;void Visible(bool b){visible=b;}};

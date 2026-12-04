@@ -31,7 +31,11 @@ static u_int g_nStageID[1];
 static u_int g_fRotate[1];
 static u_int g_bVisible[1];
 static u_char g_fogColor[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_char g_planeObj[144] __attribute__((aligned(16)));   /* x86-64: CPlaneObj2 is 0x90 bytes (131_StageRender) */
+#else
 static u_char g_planeObj[128];
+#endif
 static u_char g_planeData[16];
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -230,7 +234,11 @@ static u_int g_bVisible[1] = {
 /* .sbss 4 B, size from next symbol */
 static u_char g_fogColor[4];
 /* .bss 128 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_char g_planeObj[144] __attribute__((aligned(16)));   /* x86-64: CPlaneObj2 is 0x90 bytes (131_StageRender) */
+#else
 static u_char g_planeObj[128];
+#endif
 /* .bss 16 B, size from next symbol */
 static u_char g_planeData[16];
 #if DW2_REGION == DW2_REGION_FR

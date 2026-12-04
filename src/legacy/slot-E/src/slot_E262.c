@@ -1,7 +1,15 @@
 typedef unsigned char u8;typedef unsigned short u16;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a Mobj (cobj at 0x50, index at 0x68), its Cobject (link at 0x18, kind at 0x31) and Gobject (attr at
+   0x28) */
+typedef struct {void *dw2_p0[3];char pad[16];unsigned flags;} Model;
+typedef struct {void *dw2_p0[3];Model *model;void *dw2_p10;char pad2[9];u8 kind;} Falling;
+typedef struct {char pad[16];float x,y,z;char pad2[36];void *dw2_p40[2];Falling *fall;void *dw2_link[2];u8 kind;char pad4[5];u16 frame,limit;} FallWork;
+#else
 typedef struct {char pad[28];unsigned flags;} Model;
 typedef struct {char pad[12];Model *model;char pad2[13];u8 kind;} Falling;
 typedef struct {char pad[16];float x,y,z;char pad2[44];Falling *fall;char pad3[8];u8 kind;char pad4[5];u16 frame,limit;} FallWork;
+#endif
 extern unsigned char maindata[];
 extern void GetViewPos(float *);
 extern int rand(void),fptosi(float);

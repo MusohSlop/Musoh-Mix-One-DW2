@@ -6,7 +6,8 @@
 
 casts: every unit the PC link compiles in any of the five releases (each source once, in the first release that
 builds it: jp, us, eu, fr, de), the data units included, and port/src, is preprocessed and rewritten as the PC
-build does it (pc_syntax / pc_model / cxx_virtual) and compiled with -m64 -fsyntax-only, keeping only the
+build does it (pc_syntax / pc_model / cxx_virtual) and compiled with -m64 -fsyntax-only (with --all-regions, in
+every release that builds it, so that one release's own #if branches are seen too), keeping only the
 diagnostics that a 32-bit pointer would not give: a pointer cast to a narrower integer, an integer cast to a
 pointer from a narrower integer, and an implicit pointer/integer conversion. Each is one site (file, line, the
 message, the line's text). The 32-bit build compiles the same text without any of them.
@@ -110,9 +111,10 @@ def casts(a):
     for r in REGIONS:
         for it in pc_link.link_items(r):
             p = os.path.abspath(it['unit']['source'])
-            if p in done:
+            key = (p, r) if a.all_regions else p
+            if key in done:
                 continue
-            done.add(p)
+            done.add(key)
             jobs.append(('game', it['unit'], r))
     for p in sorted((ROOT / 'port/src').rglob('*.c')):
         jobs.append(('port', dict(source=p), 'us'))
@@ -235,6 +237,8 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--region', default='us')
+    ap.add_argument('--all-regions', action='store_true',
+                    help='casts: compile each source in every release that builds it (its own #if branches)')
     a = ap.parse_args()
     casts(a) if a.mode == 'casts' else layout(a)
 

@@ -35,7 +35,11 @@ typedef struct FobjHeader {
     int id, block_count;
     FVector minimum, maximum;
     PolyBlock *blocks;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    int flags; void *dw2_p38; int reserved1;   /* 0x38: the object's data (fobjdata_address), a pointer */
+#else
     int flags, reserved[2];
+#endif
 } FobjHeader;
 
 extern unsigned char *pFobjHeap;
@@ -67,7 +71,12 @@ typedef struct LineRef {
     struct LineRef *previous, *next;
     FVector *link_a;        /* 0x08 */
     FVector *link_b;        /* 0x0c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));   /* two vectors (the bounds) */
     unsigned char pad10[32];
+#else
+    unsigned char pad10[32];
+#endif
     LineHeader *header;     /* 0x30 */
     unsigned short start;   /* 0x34 */
     unsigned short count;   /* 0x36 */
@@ -98,7 +107,11 @@ typedef struct ULineBlock {
 } ULineBlock;
 
 typedef struct FobCell {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *head[6];          /* the field objects, the four collision lists, the vertices: pointers */
+#else
     unsigned char head[0x18];
+#endif
     struct LineRef *lines;  /* 0x18 */
     ULineBlock **ublocks;   /* 0x1c: 5x5 sub-cells */
 } FobCell;

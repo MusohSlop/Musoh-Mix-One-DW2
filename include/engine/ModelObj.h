@@ -3,7 +3,11 @@
 /* Engine model object classes (ModelObj.h, TU 178): layouts recovered from
    SetMotion__13CBaseModelObjP11CMotionDataii; only the members it uses. */
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern "C" void *memset(void *, int, unsigned int);
+#endif
 
 class CVector {
 public:
@@ -40,7 +44,13 @@ struct SNodePose {
 struct CModelNode {             /* 0x90 bytes */
     char pad0[0x80];
     SNodePose *pose;            /* 0x80 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): CModelData::SSkeletonObj, 0xa0 bytes on x86-64: the node pointer, then the targets, shape and
+       envelope pointers */
+    void *dw2_tail[3];
+#else
     char pad84[0x0c];
+#endif
 };
 
 struct SModelHeader {

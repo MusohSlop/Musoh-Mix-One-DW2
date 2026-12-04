@@ -1,7 +1,12 @@
 #include "ee_macros.h"
 #include "079_crystal.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): mode is the title font's texture info (TITLE_Init passes &TitleFontTexInfo; GSPRM_InitSprtPacket) */
+void CRYSTAL_Init(void *work, void *mode)
+#else
 void CRYSTAL_Init(void *work, int mode)
+#endif
 {
     CrystalVector interest, position;
     int i, j, k;

@@ -1,5 +1,9 @@
 struct FileHeader{unsigned short type;unsigned size;unsigned short reserved1,reserved2;unsigned offset;};
 struct Dib{unsigned size;int width,height;short planes,depth;unsigned compression,imageSize;int xpixels,ypixels;unsigned colors,important;char palette[1024];char*pixels;int Width(){return width;}int Height(){return height;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" {void*memcpy(void*,const void*,__SIZE_TYPE__);char*strcat(char*,const char*);char*strcpy(char*,const char*);void free(void*);void*memalign(unsigned,unsigned);int sceOpen(const char*,int),sceRead(int,void*,int),sceLseek(int,int,int),sceClose(int);void Trace__FPCce(const char*,...);}
+#else
 extern "C" {void*memcpy(void*,const void*,unsigned);char*strcat(char*,const char*);char*strcpy(char*,const char*);void free(void*);void*memalign(unsigned,unsigned);int sceOpen(const char*,int),sceRead(int,void*,int),sceLseek(int,int,int),sceClose(int);void Trace__FPCce(const char*,...);}
+#endif
 static inline void ReadHeader(int fd,FileHeader&h){char data[14];sceRead(fd,data,14);memcpy(&h.size,data+2,4);memcpy(&h.offset,data+10,4);}
 extern "C" int Read__7CWinDibPCc(Dib*s,const char*name){char path[256];FileHeader header;if(s->pixels){free(s->pixels);s->pixels=0;}strcpy(path,"host0:");strcat(path,name);int fd=sceOpen(path,1);if(fd<0){Trace__FPCce("(CWinDib::Read) Cannot open file %s.\n",name);return 0;}ReadHeader(fd,header);int size=header.size-header.offset;sceRead(fd,s,40);if(s->depth==8)sceRead(fd,s->palette,1024);s->pixels=(char*)memalign(16,size);if(!s->pixels){sceClose(fd);return 0;}sceLseek(fd,header.offset,0);char*buffer=(char*)memalign(16,size);sceRead(fd,buffer,size);sceClose(fd);int bytes=s->depth/8;for(int y=0;y<s->Height();y++)memcpy(s->pixels+s->Width()*y*bytes,buffer+s->Width()*(s->Height()-y-1)*bytes,s->Width()*bytes);free(buffer);Trace__FPCce("(CWinDib::Read) Load bitmap file %s (%d, %d) (depth = %d)\n",name,s->Width(),s->Height(),s->depth);return 1;}

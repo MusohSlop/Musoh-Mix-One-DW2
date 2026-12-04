@@ -10,7 +10,13 @@ struct Motion251 {
     int first, end, current;
     void Assign(MotionData251 *m) { data = m; if (m) { int last = m->data->frames - 1; current = 0; first = 0; end = last; } }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
 struct BaseObj251 {
+    char dw2_a0[0] __attribute__((aligned(16)));
+#else
+struct BaseObj251 {
+#endif
     char pad0[86];
     unsigned char visible, pad1, draw;
     char pad2[3];
@@ -22,11 +28,22 @@ struct Actor251 : BaseObj251 {
     Actor251 *parent;
     int bone;
     Motion251 motion;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj, CLightModelObj: 0x190 bytes on x86-64) at its x86-64 offsets: parent 0xf0,
+   the motion 0x100 (24 bytes), the model 0x148, active 0x154; the pads cover the previous motion, the matrices
+   and the light model's pointers (tools/pc_port/m64_views.py) */
+    char pad3[48];
+#else
     char pad3[28];
+#endif
     ModelData251 *model;
     int pad4;
     int active;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    char pad5[56];
+#else
     char pad5[32];
+#endif
     void Attach(Actor251 *p, int n) { parent = p; bone = n; }
     void Detach() { parent = 0; }
     void SetActive(bool b) { active = b; }

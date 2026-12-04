@@ -17,13 +17,23 @@ typedef struct {
     float radius,height;
     short param, field5e;
     ItemData *data;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    __INTPTR_TYPE__ flags;          /* PC (64-bit): the unit that dropped it (ItemBuf's holder at 0x68) */
+    int type,ground;
+#else
     int flags,type,ground;
+#endif
     unsigned char tail[0x370];
 } Item;
 extern Item gItemBuf[64];
 extern ItemData gItemData[24];
 extern float get_height2(u128*,u128*,int*,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the units that drop an item pass themselves here (the item keeps the low word, as the PS2 did) */
+int SetItem(unsigned int type,const u128 *position,int param,__INTPTR_TYPE__ flags)
+#else
 int SetItem(unsigned int type,const u128 *position,int param,int flags)
+#endif
 {
     int i;
     Item *item;

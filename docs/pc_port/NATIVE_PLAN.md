@@ -63,6 +63,23 @@ dry run passes every program-checkable line.**
   is; video.c's dead GDI picture and PNG writer removed (US under Wine, free and soak: 2 passed). Left for that line:
   the 64-bit programs in both READMEs once native-m64-run is merged.
 
+**native-m64-run first run handed back (2026-12-04, branch `native-m64-run`, main d2a4c8278 merged in; brief
+lanes/native-m64-run.md).** The 64-bit US program, headless, against the 32-bit one tick for tick with the wide
+digest (digest64.c maps pointers by allocation serial; DW2_DIGESTHEAP=1 in both programs): Free Mode equal on all
+41125 ticks (PASS); the soak runs 41234 ticks with no crash, equal to tick 21236; the opening runs 22057 ticks with no
+crash, equal to tick 16698. Fixed on the way: stage 2b empty (`pc_link.py --m64` without `--keep-going`), the frame
+packets and the globals' room; canonical x86-64 layouts for the display model, the battle unit and its frame, the
+horse, the field objects, the opening's C++ objects (checked against DWARF by tools/pc_port/m64_dwarf.py);
+self-relative words for the model, motion, cloth and envelope packets; CHumanObj's attached object a pointer; the
+digest across widths (unchanged words kept, carved records of the cobj heap through include/dw2_carve.h, zeroed
+blocks under DW2_DIGESTHEAP). Tests: 32-bit US objects 2070 of 2071 identical to main's (heap.o, the variable's
+code), lockstep A/B against main PASS (Free Mode 18963 ticks, the opening 22040); verify5 for every edited unit
+equal to main's tree (wave jp/us all, eu/fr/de 664/670, the same six failing at main; legacy failed claims
+0/14/39/40/40 as at main); data units 165/165. Left (next run of the lane): the soak from tick 21237, the opening
+from 16699, the hosted runs (shot_compare), the other four releases in 64-bit, the 64-bit Windows program under
+wine64. For main: platform.c's DW2_UNITLOG reads raw offsets 0x21e0/0x3b0/0xec0 (32-bit only); native_stage.c's
+dw2_scene_load has a 64-bit hunk from this lane.
+
 **Lane native-byname, 2026-12-03 (third run, on its branch; brief lanes/native-byname.md): section 1 item 1's last
 words read by name; `dw2_scene_on` gone.**
 - **No word the PC reads is a packet word**: packet_words.py PASS with no "read" rows (5 sites in 3 functions -> 0).

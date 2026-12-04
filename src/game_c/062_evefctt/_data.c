@@ -7,7 +7,11 @@ typedef unsigned char u_char;
 
 static u_int _arnForcePos[40];
 static u_int _bUnlinkPillar[1];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int _pfPos[4] __attribute__((aligned(16)));   /* x86-64: declared up to 16 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char _pfPos[8];
+#endif
 
 /* .data 160 B */
 static u_int _arnForcePos[40] = {
@@ -27,4 +31,8 @@ static u_int _bUnlinkPillar[1] = {
     0
 };
 /* .sbss 8 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int _pfPos[4] __attribute__((aligned(16)));   /* x86-64: declared up to 16 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char _pfPos[8];
+#endif

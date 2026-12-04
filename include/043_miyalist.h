@@ -18,7 +18,7 @@ typedef struct Effect {
 } Effect;
 typedef struct EvrobObj {
  unsigned short active;unsigned char pad2[6];struct EvrobObj *next;void *dw2_prev;DW2_LIST_A10;
- unsigned char pad0c[0x270];DW2_LIST_PAD(dw2_unit,0x30);void (*dw2_update)(struct EvrobObj*);void (*draw)(struct EvrobObj*);
+ unsigned char pad0c[0x270];DW2_LIST_PAD(dw2_unit,0x40);void (*dw2_update)(struct EvrobObj*);void (*draw)(struct EvrobObj*);
 } EvrobObj;
 typedef struct Vu1PartObj {
  unsigned short active;unsigned char pad2[6];struct Vu1PartObj *next;void *dw2_prev;DW2_LIST_A10;

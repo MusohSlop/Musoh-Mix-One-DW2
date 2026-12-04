@@ -35,7 +35,11 @@ typedef struct {
 } EnemySnapshot;
 
 typedef struct {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    u8 pad0[__SIZEOF_POINTER__ == 8 ? 0xc0 : 0xa0];   /* (64-bit: the unit's frame at 0x50, its position at 0x70 in it) */
+#else
     u8 pad0[0xa0];
+#endif
     float x, y, z;
 } LeaderUnit;
 

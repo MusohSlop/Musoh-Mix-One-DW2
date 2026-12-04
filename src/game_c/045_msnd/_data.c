@@ -29,7 +29,11 @@ static u_int msPlBdFile[112];
 static u_int msBgmFile[19];
 static u_char portDef[27];
 static u_int menuPortDef[3];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int bankData[42] __attribute__((aligned(16)));   /* x86-64: Bank {count, first_voice, iop, spu} is 24 bytes (InitSnd.c) */
+#else
 static u_int bankData[28];
+#endif
 static u_char atkPlVol[34];
 static u_char atkEnVol[34];
 static u_char movPlVol[14];
@@ -79,7 +83,11 @@ static u_char sym_vol_330[1] __asm__("vol.330");
 static u_char sym_volMax_331[1] __asm__("volMax.331");
 static u_int sym_cnt_332[1] __asm__("cnt.332");
 static u_int sym_fadeInFlag_333[1] __asm__("fadeInFlag.333");
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int pIOPbuffer[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char pIOPbuffer[4];
+#endif
 static u_char fadeBgmFlag[4];
 static u_char fadeBgmNo[4];
 static u_char fadeBgmLoop[4];
@@ -910,6 +918,13 @@ static u_int menuPortDef[3] = {
     0x640d0a64, 0x01640101, 0x1c016401
 };
 /* .data 112 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: the seven banks as InitSnd.c's Bank lays them out (its iop pointer 8 bytes, 8-aligned) */
+static u_int bankData[42] __attribute__((aligned(16))) = {
+    1, 8, 0, 0, 0, 0,  2, 0, 0, 0, 0, 0,  2, 2, 0, 0, 0, 0,  1, 4, 0, 0, 0, 0,
+    1, 5, 0, 0, 0, 0,  1, 6, 0, 0, 0, 0,  1, 7
+};
+#else
 static u_int bankData[28] = {
     0x00000001, 0x00000008, 0x00000000, 0x00000000,
     0x00000002, 0x00000000, 0x00000000, 0x00000000,
@@ -919,6 +934,7 @@ static u_int bankData[28] = {
     0x00000001, 0x00000006, 0x00000000, 0x00000000,
     0x00000001, 0x00000007
 };
+#endif
 /* .data 34 B */
 static u_char atkPlVol[34] = {
     0x60, 0x60, 0x60, 0x60, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f,
@@ -1117,7 +1133,11 @@ static u_int sym_fadeInFlag_333[1] __asm__("fadeInFlag.333") = {
     0
 };
 /* .sbss 4 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int pIOPbuffer[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_char pIOPbuffer[4];
+#endif
 /* .sbss 4 B, size from next symbol */
 static u_char fadeBgmFlag[4];
 /* .sbss 4 B, size from next symbol */

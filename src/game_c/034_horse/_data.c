@@ -22,8 +22,15 @@ extern u_int gHorseMotion[8] __attribute__((aligned(16)));
 extern u_int gHorseMotion[4];
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
-extern u_int gHorseInfo[16388] __attribute__((aligned(16)));
-extern u_int gHorseInfoBack[16388] __attribute__((aligned(16)));
+/* x86-64: HORSE_MAX HorseInfo of 0x250 bytes (034_horse.h), exactly: the digest map (digest64.c) takes a pointer
+   into the table in proportion to the 32-bit one (0x200 a horse) */
+#if DW2_REGION >= DW2_REGION_US && DW2_REGION < DW2_REGION_EU
+#define DW2_HORSE_WORDS (48 * 0x250 / 4)
+#else
+#define DW2_HORSE_WORDS (64 * 0x250 / 4)
+#endif
+extern u_int gHorseInfo[DW2_HORSE_WORDS] __attribute__((aligned(16)));
+extern u_int gHorseInfoBack[DW2_HORSE_WORDS] __attribute__((aligned(16)));
 #else
 #if DW2_REGION >= DW2_REGION_EU
 extern u_int gHorseInfo[8192];
@@ -85,11 +92,11 @@ u_int gHorseMotion[4] = {
 };
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
-/* x86-64: room for the 64-bit HorseInfo tables, declared up to 33280 bytes (tools/pc_port/m64_extern_sizes.py) */
-u_int gHorseInfo[16388] __attribute__((aligned(16))) = {
+/* x86-64: the 64-bit HorseInfo tables (see above) */
+u_int gHorseInfo[DW2_HORSE_WORDS] __attribute__((aligned(16))) = {
     0
 };
-u_int gHorseInfoBack[16388] __attribute__((aligned(16))) = {
+u_int gHorseInfoBack[DW2_HORSE_WORDS] __attribute__((aligned(16))) = {
     0
 };
 #else

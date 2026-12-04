@@ -141,6 +141,13 @@ unsigned int dw2_canon_word(unsigned int w)
 }
 
 #if __SIZEOF_POINTER__ == 8
+/* the 32-bit program's arena size (heap_arena: the release's PS2 heap, 16-byte rounded), for the 64-bit
+   program's digest: the 32-bit digest takes a number in that arena's range for a pointer (digest64.c) */
+unsigned int dw2_heap_size32(void)
+{
+    return (PS2_HEAP_SIZE + 15u) & ~15u;
+}
+
 /* the arena's bounds (the 64-bit program's digest, digest64.c) */
 void dw2_heap_bounds(dw2_uptr *lo, dw2_uptr *hi)
 {
@@ -313,11 +320,14 @@ void dw2_alloc_log_flush(void)
     allog[1] = 0;
 }
 
+static void release_units(void);
+static int digest_heap(void);
 static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
 {
     dw2_block *b;
     unsigned int need;
     heap_init();
+    release_units();
     if (align < 16)
         align = 16;
     need = ((unsigned int)n + HDR + 15u) & ~15u;
@@ -386,9 +396,13 @@ static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
         ((dw2_uptr *)user)[-1] = (dw2_uptr)b;
         ((unsigned int *)((dw2_uptr *)user - 1))[-1] = ALIGNED_MARK;
         alloc_log(user, n, align);
+        if (digest_heap())
+            __builtin_memset((void *)user, 0, n);
         return (void *)user;
     }
     alloc_log((dw2_uptr)b + HDR, n, align);
+    if (digest_heap())
+        __builtin_memset((char *)b + HDR, 0, n);
     return (char *)b + HDR;
 }
 
@@ -628,9 +642,36 @@ void *aligned_alloc(dw2_size_t align, dw2_size_t n) { return alloc_aligned(n, al
 int posix_memalign(void **out, dw2_size_t align, dw2_size_t n) { *out = alloc_aligned(n, align); return *out ? 0 : 12; }
 void *valloc(dw2_size_t n) { return alloc_aligned(n, 4096); }
 
+/* DW2_DIGESTHEAP=1 (a digest run across widths): the heap as the digest compares it in both programs.
+   - A block is given out zeroed: the digest hashes the units' padding bytes, which the game never writes, and in a
+     block made over memory used before (the opening's second demo battle) each program's padding held whatever its
+     own earlier blocks left there (the digests differed from tick 16261 to the end with the game the same).
+   - The unit groups' block is kept when the game frees it (end_comalgo) until the game points unit_group
+     elsewhere: the digest hashes the memory at unit_group every tick (platform.c) and the game keeps the pointer
+     after the free, so otherwise each program hashes whatever its own later allocations put there, and the 64-bit
+     program's blocks are larger and lie elsewhere.
+   Without the variable nothing changes. */
+extern unsigned char *unit_group;
+static void *held_units;
+static void heap_release(void *p);
+static int digest_heap(void)
+{
+    static int on = -1;
+    if (on < 0)
+        on = getenv("DW2_DIGESTHEAP") != 0;
+    return on;
+}
+static void release_units(void)
+{
+    if (held_units && (void *)unit_group != held_units) {
+        void *p = held_units;
+        held_units = 0;
+        heap_release(p);
+    }
+}
+
 void free(void *p)
 {
-    dw2_block *b, *nb;
     if (!p)
         return;
     if (heap_checking()) {
@@ -638,6 +679,17 @@ void free(void *p)
         DW2_FRAME(fp);
         heap_verify("free", fp, 0, p);
     }
+    release_units();
+    if (p == (void *)unit_group && digest_heap()) {
+        held_units = p;
+        return;
+    }
+    heap_release(p);
+}
+
+static void heap_release(void *p)
+{
+    dw2_block *b, *nb;
 #if __SIZEOF_POINTER__ == 8
     dw2_heap_changes++;
 #endif

@@ -30,7 +30,7 @@ static void cavalry_tu_prelude(void*g,Unit*u,Unit*t){int special,allowed,skill,w
 #define JUMP_ATTACK(g,u,t) check_jump_attack(g,u,t)
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Unit {
+typedef struct Unit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char pad00[0x10];
     short max, charge;
     unsigned char index, pad15[2], action;
@@ -38,7 +38,7 @@ typedef struct Unit {
     unsigned short timer;
     unsigned char pad34[60]; void *dw2_p70;
     unsigned int *motion_flags;
-    unsigned char pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad78_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad78_8c_90[272]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad78_8c_1a0[68];
+    unsigned char pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; unsigned char dw2_pad78_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad78_8c_90[128]; void *dw2_p110[3]; unsigned char dw2_dw2_dw2_pad78_8c_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_dw2_pad78_8c_90_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_pad78_8c_1a0[68];
     unsigned int control;
     unsigned char pad1e8[20]; void *dw2_p1fc; unsigned char dw2_pad1e8_200[28]; void *dw2_p21c; unsigned char dw2_pad1e8_220[48];
 } Unit;

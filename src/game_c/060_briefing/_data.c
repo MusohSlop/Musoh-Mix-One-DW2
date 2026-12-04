@@ -398,7 +398,11 @@ static char *now_loading_moji[1];
 #else
 static u_int now_loading_moji[1];
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int brbuf[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_int brbuf[1];
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 static char *sonkenJr_str[1];
 #else
@@ -2686,9 +2690,16 @@ static u_int now_loading_moji[1] = {
 };
 #endif
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+static u_int brbuf[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 static u_int brbuf[1] = {
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .sdata 4 B */
 static char *sonkenJr_str[1] = {

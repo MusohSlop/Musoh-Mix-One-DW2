@@ -4,8 +4,16 @@
 #define DW2_FRAME_PARITY_ADDR 0x70003ffc
 #define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[128];float *matrix[2];char tail[0]; void *dw2_p88; char dw2_tail_8c[4];} Bone;
+#else
 typedef struct {char pad[128];float *matrix[2];char tail[8];} Bone;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[8]; void *dw2_p8;Bone *bones;char pad16[0]; void *dw2_p10[4]; char dw2_pad16_20[2];short count;char pad36[8];short lock;char pad46[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad46_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad46_3b0[3760]; void *dw2_p1260[2]; char dw2_pad46_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad46_1270[3760]; void *dw2_p2120[2]; char dw2_pad46_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad46_2130[24]; void *dw2_p2148; char dw2_pad46_214c[28]; void *dw2_p2168; char dw2_pad46_216c[28]; void *dw2_p2188; char dw2_pad46_218c[28]; void *dw2_p21a8; char dw2_pad46_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad46_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad46_21c4[20];int kind;} Object;
+#else
 typedef struct {char pad[12];Bone *bones;char pad16[18];short count;char pad36[8];short lock;char pad46[8664-46];int kind;} Object;
+#endif
 extern void get_lw(Bone*),swing_object(Object*);
 void calc_lwm(Object *object) {
  unsigned i;Bone *bone;float saved[4];

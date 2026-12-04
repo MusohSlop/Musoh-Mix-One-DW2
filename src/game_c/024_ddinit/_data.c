@@ -15,7 +15,11 @@ static u_int player_motion_file[112];
 static u_int gStageMotionTable[152];
 static u_int gStageModelTable[184];
 static u_int gReadClutType[8];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_int gPlayerMotion[2] __attribute__((aligned(16)));   /* x86-64: declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+#else
 static u_int gPlayerMotion[1];
+#endif
 static u_int gFreeTexBuff[2];
 static u_int sym_head_size_192[1] __asm__("head_size.192");
 #if DW2_REGION >= DW2_REGION_EU
@@ -491,9 +495,16 @@ static u_int gReadClutType[8] = {
     0x00000003, 0x00000003, 0x00000004, 0x00000002
 };
 /* .sdata 4 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* x86-64: room for the 64-bit object, declared up to 8 bytes (tools/pc_port/m64_extern_sizes.py) */
+static u_int gPlayerMotion[2] __attribute__((aligned(16))) = {
+    0
+};
+#else
 static u_int gPlayerMotion[1] = {
     0
 };
+#endif
 /* .sdata 8 B */
 static u_int gFreeTexBuff[2] = {
     0

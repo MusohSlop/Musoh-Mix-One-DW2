@@ -1,6 +1,13 @@
 struct Obj259{char pad[92];virtual ~Obj259();virtual void Update();};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor's matrices at 0x130, its current buffer at 0x150; the scene's vtable pointer and three
+   actors 32 bytes */
+struct Actor259{char pad[0x130];char*matrices[2];char pad2[16];int selected;};
+struct Scene259{char pad[32];Actor259*actors[12];int cut;int ticks[6];};
+#else
 struct Actor259{char pad[264];char*matrices[2];char pad2[8];int selected;};
 struct Scene259{char pad[16];Actor259*actors[12];int cut;int ticks[6];};
+#endif
 extern Obj259 *_10CBaseScene$m_pEffect3D,*_10CBaseScene$m_pLocus;
 extern int _13CSceneManager$m_nCurrentTick,hit_count259;
 extern int *_pnHitArray[6];

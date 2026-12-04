@@ -1,6 +1,6 @@
 typedef unsigned char u8;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct {char pad[8];signed char row,col;char pad2[13];u8 kind;char pad3[4];u8 dead;char pad4[83]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_pad4_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_pad4_8c_90[272];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float x,y,z;} Unit;
+typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[8];signed char row,col;char pad2[13];u8 kind;char pad3[4];u8 dead;char pad4[83]; void *dw2_p70; void *dw2_p74; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88; char dw2_pad4_8c[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_pad4_8c_90[128]; void *dw2_p110[3]; char dw2_dw2_dw2_pad4_8c_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_dw2_dw2_pad4_8c_90_120[128];char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float x,y,z;} Unit;
 #else
 typedef struct {char pad[8];signed char row,col;char pad2[13];u8 kind;char pad3[4];u8 dead;char pad4[387];float x,y,z;} Unit;
 #endif

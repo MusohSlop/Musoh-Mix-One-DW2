@@ -12,7 +12,12 @@ extern void SetGraphicMode(int,int,int,int),msSeOff(int);
 void SetGraphicModeDefault(void) {SetGraphicMode(640,216,2,1);}
 void IntoBriefingPlayer(void) {msSeOff(0);}
 unsigned int get_attack_se(unsigned short se) {return se;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a model is 0x30 bytes on x86-64 (024_ddinit.h's Model: its pointers 8 bytes) */
+typedef struct ModelData {unsigned char unknown[__SIZEOF_POINTER__ == 8 ? 48 : 32];} ModelData;
+#else
 typedef struct ModelData {unsigned char unknown[32];} ModelData;
+#endif
 extern ModelData gModelData[39];
 ModelData *GetModelData(int index) {return &gModelData[index];}
 void UnlinkList(unsigned short *list) {*list=3;}
@@ -21,11 +26,19 @@ typedef struct FogInfo {float unknown[2];float near_value,far_value;float unknow
 extern FogInfo Fog_inf;
 void set_fog_param(float near_value,float far_value) {Fog_inf.near_value=near_value;Fog_inf.far_value=far_value;}
 void get_fog_param(float *near_value,float *far_value) {*near_value=Fog_inf.near_value;*far_value=Fog_inf.far_value;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct PlayerData {unsigned char unknown0[0x12];short arrow_count;unsigned char unknown1[12]; void *dw2_p20;void *motion;unsigned char unknown2[0]; void *dw2_p28[2];} PlayerData;
+#else
 typedef struct PlayerData {unsigned char unknown0[0x12];short arrow_count;unsigned char unknown1[0x10];void *motion;unsigned char unknown2[8];} PlayerData;
+#endif
 extern PlayerData gPlayerData;
 int check_player_arrow(void) {return gPlayerData.arrow_count>0;}
 extern void sceVu0TransMatrix(void *,void *,void *);
 void TransMatrix(void *matrix,void *translation) {sceVu0TransMatrix(matrix,matrix,translation);}
 extern unsigned char part_convP[80];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *,int,__SIZE_TYPE__);
+#else
 extern void *memset(void *,int,unsigned int);
+#endif
 void clear_part_convP(void) {memset(part_convP,0,80);}

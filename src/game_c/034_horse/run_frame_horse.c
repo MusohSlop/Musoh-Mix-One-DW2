@@ -4,7 +4,7 @@
 extern void revise_motion_pos(HorseLink *);
 extern float revise_motion_dir(HorseInfo *);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-extern void set_interpolate_motion(int, HorseLink *, int, int, float);
+extern void set_interpolate_motion(void *, HorseLink *, int, int, float);
 #define set_interpolate_motion(m, l, f, e, flag, t) (set_interpolate_motion)(m, l, f, e, t)   /* (the definition takes no flag) */
 #else
 extern void set_interpolate_motion(int, HorseLink *, int, int, int, float);

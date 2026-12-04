@@ -11,7 +11,11 @@ struct Main57 {unsigned char pad[0x1e94];int death_time;unsigned char gap0[0x1fa
 extern struct Main57 maindata;
 extern unsigned char group_info[2][255][80];
 extern int check_dead_for_leader_down(void *);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void set_situation_minimap(int,void*),scenario_game_dead(void),scenario_game_over(void);
+#else
 extern void set_situation_minimap(int,int),scenario_game_dead(void),scenario_game_over(void);
+#endif
 extern int set_situation_data_priority(int,int,int,float,float);
 void check_game_end(void) {
  if(gGameMode&0xf0)return;

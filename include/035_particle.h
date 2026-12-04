@@ -32,7 +32,11 @@ extern int rand(void),fptosi(float);
 extern VuPart *part_convP[20];
 extern unsigned char gVif1Packet[2][32];
 extern int gGameMode;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern void *memset(void *, int, unsigned int);
+#endif
 extern void *sceDmaGetChan(int);
 extern void sceDmaSend(void *, void *);
 extern void sceVif1PkCnt(void *, int);

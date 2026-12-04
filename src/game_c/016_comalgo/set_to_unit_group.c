@@ -37,7 +37,7 @@ typedef struct SgGroup {
 #endif
 } SgGroup;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct SgUnit {
+typedef struct SgUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     float dst[2];               /* 0x00: formation target x,z (leader: heading) */
     signed char cell[2];        /* 0x08 */
     signed char block[2];       /* 0x0a */
@@ -64,7 +64,7 @@ typedef struct SgUnit {
     float desiredHeading;       /* 0x94 */
     char pad98[8];
     SgVec world;               /* 0xa0 */
-    char padb0[240]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_padb0_1a0[64];
+    char padb0[96]; void *dw2_p110[3]; char dw2_padb0_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_padb0_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_padb0_1a0[64];
     u8 active;                  /* 0x1e0 */
     char pad1e1[27]; void *dw2_p1fc; char dw2_pad1e1_200[28]; void *dw2_p21c; char dw2_pad1e1_220[48];
 } SgUnit;                       /* 0x250 */
@@ -101,6 +101,15 @@ typedef struct SgUnit {
     char pad1e1[0x6f];
 } SgUnit;                       /* 0x250 */
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct SgUnits { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    SgUnit unit[ACTORS_PER_GROUP];
+    u8 side, leader;            /* 0x14d0 */
+    short index, inactive;       /* 0x14d2 */
+    char pad14d6[6];
+    SgDef *def;                 /* 0x14dc */
+} SgUnits;
+#else
 typedef struct SgUnits {
     SgUnit unit[ACTORS_PER_GROUP];
     u8 side, leader;            /* 0x14d0 */
@@ -108,6 +117,7 @@ typedef struct SgUnits {
     char pad14d6[6];
     SgDef *def;                 /* 0x14dc */
 } SgUnits;
+#endif
 typedef struct { u8 attack, p1, defense, kind, level, speed, sub; } SgUnitData;
 typedef struct {
     int capacity, level, skill;

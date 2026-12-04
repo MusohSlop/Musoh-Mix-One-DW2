@@ -2,6 +2,12 @@ extern "C"{void Unit__7CMatrix(void*),Scale__7CMatrixfff(void*,float,float,float
 struct Vector{float x,y,z,w;Vector(float a,float b,float c,float d):x(a),y(b),z(c),w(d){}};
 struct Node{char pad[4];unsigned short parent,base;char pad2[8];Vector scale,rotation,translation;};
 struct Matrix{float m[16];Matrix(const Matrix&v){sceVu0CopyMatrix(this,__opRA3_A3_f__7CMatrix((void*)&v));}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): members at their x86-64 offsets (the classes' layouts as the C++ units compile them on
+   x86-64: tools/pc_port/m64_views.py); pointer members are 8 bytes */
+struct ModelMatrix{Matrix a,b;Node*node;void*tail[3];void SetBase(){Unit__7CMatrix(this);Scale__7CMatrixfff(this,node->scale.x,node->scale.y,node->scale.z);RotateX__7CMatrixf(this,node->rotation.x);RotateY__7CMatrixf(this,node->rotation.y);RotateZ__7CMatrixf(this,node->rotation.z);Vector v(node->translation.x,node->translation.y,node->translation.z,0);Translate__7CMatrixRC7CVector(this,&v);}};
+#else
 struct ModelMatrix{Matrix a,b;Node*node;char tail[12];void SetBase(){Unit__7CMatrix(this);Scale__7CMatrixfff(this,node->scale.x,node->scale.y,node->scale.z);RotateX__7CMatrixf(this,node->rotation.x);RotateY__7CMatrixf(this,node->rotation.y);RotateZ__7CMatrixf(this,node->rotation.z);Vector v(node->translation.x,node->translation.y,node->translation.z,0);Translate__7CMatrixRC7CVector(this,&v);}};
+#endif
 struct Header{char pad[12];unsigned char independent;char pad2[3];int count;};struct Model{Header*header;void*prim;ModelMatrix*matrices;int Count(){return header->count;}ModelMatrix*GetMatrix(int i){return matrices+i;}};
 extern "C" void CalcL2GMatrix__10CModelData(Model*s){if(s->header->independent){for(int i=0;i<s->Count();i++){ModelMatrix*m=s->GetMatrix(i);m->SetBase();}}else{for(int i=0;i<s->Count();i++){ModelMatrix*m=s->GetMatrix(i);m->SetBase();int parent=m->node->parent;if(parent!=_10CModelData$ROOT_OBJ_ID)__aml__7CMatrixRC7CMatrix(m,s->GetMatrix(parent));}}for(int i=0;i<s->Count();i++){ModelMatrix*m=s->GetMatrix(i);if(m->node->parent==_10CModelData$ROOT_OBJ_ID)Unit__7CMatrix(&m->b);else {int base=m->node->base;if(base!=0xffff){Matrix inv(s->matrices[base].a);Inverse__7CMatrix(&inv);sceVu0MulMatrix(&m->b,&inv,m);}}}}

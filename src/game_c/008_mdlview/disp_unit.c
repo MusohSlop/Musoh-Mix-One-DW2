@@ -26,13 +26,25 @@ void disp_unit(void)
             continue;
         if (*unit->motion->state & 0x80000000) {
             if (unit->motion->motion == 68 || unit->motion->motion == 78)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                model = gModelWeapon + (__SIZEOF_POINTER__ == 8 ? 0x480 : 0x300);   /* PC: model 24 (0x30 a model on x86-64) */
+#else
                 model = gModelWeapon + 0x300;
+#endif
             else
                 model = 0;
             if (unit->weapon->type == 14)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                tex = gModelWeapon + (__SIZEOF_POINTER__ == 8 ? 0x2a0 : 0x1c0);   /* PC: model 14 */
+#else
                 tex = gModelWeapon + 0x1c0;
+#endif
             else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                tex = gModelWeapon + (__SIZEOF_POINTER__ == 8 ? 0x2d0 : 0x1e0);   /* PC: model 15 */
+#else
                 tex = gModelWeapon + 0x1e0;
+#endif
         } else {
             model = unit->side[0].model;
             tex = unit->side[1].model;

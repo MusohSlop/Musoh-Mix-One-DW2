@@ -8,7 +8,11 @@ struct Load292{char bytes[96];} __attribute__((aligned(16)));
 extern int _16_GLOBAL_$N$g_pad$g_nScreenHeight;
 extern char *_16_GLOBAL_$N$g_pad$g_pDisplayList[2];
 extern struct DBuff292 g_gsDBuff;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*memset(void*,int,__SIZE_TYPE__);
+#else
 extern void*memset(void*,int,unsigned int);
+#endif
 extern void sceGsSetDefLoadImage(struct Load292*,short,short,short,short,short,short,short);
 extern int FlushCache(int),sceGsExecLoadImage(struct Load292*,void*),sceGsSyncPath(int,int);
 static inline short Page296(U frame){return (frame&511)<<5;}

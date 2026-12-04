@@ -6,7 +6,12 @@
 /* Draft imported from legacy dw2-worktrees/slot-D/src/slot_D349.cpp (wave 2, n5c). */
 typedef unsigned int U;typedef unsigned long long U64;
 struct Opening348{int words[53],canStart;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the last word holds the grabbed image's pointer (legacy slot_E09/E22 GrayOut: memalign'd), 8 bytes */
+class CGrayOut{public:int width,height,state,rate;void *pad;int Active()const{return state!=-1;}CGrayOut(int,int);~CGrayOut();int Init();void Clear();int IsGrayStart();void GrayGetScene(short);void GrayOut(short);};
+#else
 class CGrayOut{public:int width,height,state,rate,pad;int Active()const{return state!=-1;}CGrayOut(int,int);~CGrayOut();int Init();void Clear();int IsGrayStart();void GrayGetScene(short);void GrayOut(short);};
+#endif
 struct Scene348{virtual~Scene348();virtual void Graphics();virtual void Unknown24();virtual void Release();virtual void Unknown40();virtual void Unknown48();virtual int Update();virtual U*Render(U*);virtual void Unknown72();virtual void Setup(Opening348*);virtual void Finish();};
 struct View348{char pad[192];int flag;char tail[44];};
 struct Disp348{char pad[16];U frame;char tail[20];};

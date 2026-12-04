@@ -4,7 +4,12 @@
    One definition for every 177 unit (include/178_ModelObj.h belongs to TU 178 and keeps its own).
    Field names are descriptive; offsets from the instructions. */
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+#include "dw2_fileptr.h"
 typedef unsigned int UI80 __attribute__((mode(TI)));
+#else
+typedef unsigned int UI80 __attribute__((mode(TI)));
+#endif
 
 struct CMatrix { float m[4][4]; };
 
@@ -78,7 +83,14 @@ struct SModelHeader {
 class CModelData {
 public:
     struct SPrimData {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): a prim record keeps its 16 bytes as the file has them (the model block holds prim_count of them
+   in a row, and CModelData::Create relocates them in place); its packet word keeps the packet's offset from the
+   word itself (include/dw2_fileptr.h, DW2_REL32_IN) and reads and converts like the pointer */
+        DW2_REL32_IN(unsigned int, 0) packet;
+#else
         unsigned int *packet;
+#endif
         unsigned int qwc;
         union {
             unsigned int key;
@@ -126,7 +138,14 @@ struct SMatrixSet { CMatrix local, related, world; };   /* 0xc0 bytes per node *
 class CMotionData {
 public:
     struct SFrameHeader { int unknown; unsigned int count; int reserved[2]; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): a motion keeps its header as the file has it: each frame word (count of them from 0x20) keeps the
+   frame's offset from the word itself (include/dw2_fileptr.h, DW2_REL32_IN; CMotionData::Create and Read store
+   them so) and reads and converts like the pointer; 0 stays a null pointer */
+    struct SHeader { char pad0[32]; DW2_REL32_IN(SFrameHeader, 0) frames[1]; } *header;
+#else
     struct SHeader { char pad0[32]; SFrameHeader *frames[1]; } *header;
+#endif
 };
 
 struct SBaseMatrix { CMatrix matrix; float scale[4]; };
@@ -222,7 +241,11 @@ public:
 #endif
 
 extern "C" void *memalign(unsigned, unsigned);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern "C" void *memset(void *, int, __SIZE_TYPE__);
+#else
 extern "C" void *memset(void *, int, unsigned);
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 class CLightModelObj : public CBaseModelObj { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));

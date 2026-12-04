@@ -12,7 +12,12 @@ extern void SetMotionFace(void*,int,int,int);   /* as defined */
 #else
 extern void SetMotionFace(void*,unsigned char,unsigned char,int);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the display model's face motions are at 0x2180 on x86-64 (include/008_mdlview.h's layout) */
+void set_face_anim(unsigned char id,unsigned char a,unsigned char b){struct Rob31 *p=EvrobLiveID[id];if(p&&p->model)SetMotionFace(p->model+(__SIZEOF_POINTER__ == 8 ? 0x2180 : 0x2140),a,b,10);}
+#else
 void set_face_anim(unsigned char id,unsigned char a,unsigned char b){struct Rob31 *p=EvrobLiveID[id];if(p&&p->model)SetMotionFace(p->model+0x2140,a,b,10);}
+#endif
 struct Font31 {int handles[50];int active[50];};
 extern void KPutsPlconClear(int),KPutsSeatClear(void),KPutsClear(void),KPutsStandard(void),FlushCache(int),KPutsPlAlphaSet(int,int,int);
 void g_clear_font_moji(struct Font31 *font,unsigned index){if(index<50&&font->active[index]>0){KPutsPlconClear(font->handles[index]);font->active[index]=0;}}

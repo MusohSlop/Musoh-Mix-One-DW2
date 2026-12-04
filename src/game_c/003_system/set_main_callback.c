@@ -4,8 +4,20 @@
 #include "dw2_draw2d.h"
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the packet as d2_packet_init (port/src/draw2d.c) and sceGifPacket have it: where it is written up
+   to, where it begins, its open tag, its GIF tag (four pointers; 16 bytes in 32-bit as on the PS2) */
+typedef struct GifPacket { u32 *current; void *base; void *tag; void *giftag; } GifPacket;
+#else
 typedef struct GifPacket { u32 word[4]; } GifPacket;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a frame packet keeps 32 bytes (gVif1Packet[2], whose other views are 32-byte arrays); the port uses
+   its first three pointers (port/src/draw2d.c d2_packet_init) */
+typedef struct Vif1Packet { void *base; void *current; u32 rest[__SIZEOF_POINTER__ == 8 ? 4 : 6]; } Vif1Packet;
+#else
 typedef struct Vif1Packet { void *base; void *current; u32 rest[6]; } Vif1Packet;
+#endif
 extern GifPacket gPacket[2];
 extern Vif1Packet gVif1Packet[2];
 extern int giIntcHandlerID;

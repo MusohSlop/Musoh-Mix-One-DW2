@@ -24,7 +24,13 @@ struct CLightManager {
     char pad70[0x30];
     int type;                   /* 0xa0 */
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
 struct CShadowObj {
+    char dw2_a0[0] __attribute__((aligned(16)));
+#else
+struct CShadowObj {
+#endif
     char pad0[88];
     unsigned char visible;      /* 0x58 */
     char pad59[3];

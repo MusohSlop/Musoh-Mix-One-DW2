@@ -5,6 +5,16 @@
  * Matrix and packet helpers are recovered from their out-of-line siblings. */
 #include "ee_macros.h"
 #include "060_briefing.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#if __SIZEOF_POINTER__ == 8
+/* (64-bit) the event markers' records (read as text by set_jr_moji): their pointers do not fit the buffer's 4-byte
+   words, so they are kept here */
+void *dw2_bri_event_data[4];
+#define BRI_EVENT_DATA(j) (dw2_bri_event_data[j])
+#else
+#define BRI_EVENT_DATA(j) (brbuf->event_data[j])
+#endif
+#endif
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long long u64;
@@ -494,13 +504,21 @@ void Bri_init(int mode)
     set_objalpha(0);set_briefing_model(0);brbuf->frame_count=0;
     if(mode==1){
         for(j=0;j<BRI_EVENTS;j++){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            BRI_EVENT_DATA(j)=0;
+#else
             brbuf->event_data[j]=0;
+#endif
             if(((BriSitu *)situ_save_data)[j].active){
                 ((BriEvents *)brbuf)->event_position[brbuf->frame_count][0]=((BriSitu *)situ_save_data)[j].x/100.0f-400.0f;
                 ((BriEvents *)brbuf)->event_position[brbuf->frame_count][1]=0.0f;
                 ((BriEvents *)brbuf)->event_position[brbuf->frame_count][2]=((BriSitu *)situ_save_data)[j].z/100.0f-400.0f;
                 ((BriEvents *)brbuf)->event_position[brbuf->frame_count][3]=1.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                BRI_EVENT_DATA(brbuf->frame_count)=&((BriSitu *)situ_save_data)[j];
+#else
                 brbuf->event_data[brbuf->frame_count]=&((BriSitu *)situ_save_data)[j];
+#endif
                 brbuf->frame_count++;
             }
         }

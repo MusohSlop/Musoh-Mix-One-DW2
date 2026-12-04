@@ -18,12 +18,28 @@ struct MipLevels {
 };
 struct TexInfo { char pad[32]; MipLevels mip; };
 struct ImagePacket { U gifTagLow; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): an image word of the header stays 4 bytes and keeps the file's quadword offset from the header
+   (Create does not relocate it; the readers add the header) */
+struct HeaderImages {
+ int quadwordOffset[0];
+ ImagePacket *operator[](int i) const { return (ImagePacket *)((const char *)this - 0x50 + quadwordOffset[i] * 16); }
+};
+struct Header {
+ short additionalMipCount,clutCount;
+ char pad[12];
+ TexInfo textureInfo;
+ HeaderImages images;
+};
+typedef char dw2_header_images_at_0x50[__builtin_offsetof(Header, images) == 0x50 ? 1 : -1];
+#else
 struct Header {
  short additionalMipCount,clutCount;
  char pad[12];
  TexInfo textureInfo;
  ImagePacket *images[0];
 };
+#endif
 struct Transfer {
  Q tag,regs;
  union { Q bits; GsBitbltbuf fields; } bitblt;

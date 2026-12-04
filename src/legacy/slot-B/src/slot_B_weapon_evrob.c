@@ -1,7 +1,7 @@
 typedef struct { unsigned char pad[16]; unsigned char second, first; } WeaponFields;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC (64-bit): the event robot's parameters at 0x260, 0x2a0 on x86-64 (include/dw2_listobj.h) */
-typedef struct { unsigned char pad[__SIZEOF_POINTER__ == 8 ? 0x2a0 : 0x260]; WeaponFields weapon; } WeaponObject;
+/* PC (64-bit): the event robot's parameters at 0x260, 0x2b0 on x86-64 (include/dw2_listobj.h) */
+typedef struct { unsigned char pad[__SIZEOF_POINTER__ == 8 ? 0x2b0 : 0x260]; WeaponFields weapon; } WeaponObject;
 #else
 typedef struct { unsigned char pad[0x260]; WeaponFields weapon; } WeaponObject;
 #endif

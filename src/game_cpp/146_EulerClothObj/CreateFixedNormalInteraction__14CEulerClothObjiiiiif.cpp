@@ -35,12 +35,24 @@ struct Array {
     int count;
     void Append(void *p) { items[count++] = p; }
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CClothData keeps its words as the file has them; m_flags (0x2c), m_basePos (0x34) and
+   m_baseNormal (0x38) keep their targets' offsets from the record (include/141_ClothObj.h, DW2_REL32_IN) */
+#include "dw2_fileptr.h"
+struct Data {
+    char pad[44];
+    DW2_REL32_IN(unsigned char, 0x2c) flags;
+    int gap;
+    DW2_REL32_IN(CVector, 0x34) positions;
+    DW2_REL32_IN(CVector, 0x38) normals;
+#else
 struct Data {
     char pad[44];
     unsigned char *flags;
     int gap;
     CVector *positions;
     CVector *normals;
+#endif
     CVector &Get(int i) { return positions[i]; }
     CVector &Normal(int i) { return normals[i]; }
     bool IsFixed(int i) { return (flags[i] & 1) != 0; }

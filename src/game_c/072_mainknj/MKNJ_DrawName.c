@@ -75,6 +75,18 @@ typedef struct MknjCharInfo {
     u8 kind;                    /* 0x25 */
 } MknjCharInfo;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct MknjChar { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    u8 pad0[8];
+    MknjCharInfo *info;         /* 0x08 */
+    GsCoord *coordinates;       /* 0x0c */
+    u8 pad10[0]; void *dw2_p10[4]; u8 dw2_pad10_20[6];
+    signed char active;         /* 0x26 */
+    u8 pad27[5];
+    short timer;                /* 0x2c */
+    u8 pad2e[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_3b0[3760]; void *dw2_p1260[2]; u8 dw2_pad2e_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_1270[3760]; void *dw2_p2120[2]; u8 dw2_pad2e_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_2130[24]; void *dw2_p2148; u8 dw2_pad2e_214c[28]; void *dw2_p2168; u8 dw2_pad2e_216c[28]; void *dw2_p2188; u8 dw2_pad2e_218c[28]; void *dw2_p21a8; u8 dw2_pad2e_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); u8 dw2_pad2e_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); u8 dw2_pad2e_21c4[28];
+} MknjChar;
+#else
 typedef struct MknjChar {
     u8 pad0[8];
     MknjCharInfo *info;         /* 0x08 */
@@ -85,6 +97,7 @@ typedef struct MknjChar {
     short timer;                /* 0x2c */
     u8 pad2e[8626];
 } MknjChar;
+#endif
 
 typedef struct MknjFog {
     u8 prefix[16];
@@ -156,7 +169,11 @@ static __inline__ unsigned int MojiIndex(int ch)
 
 /* The original forms each letter address as (k * 112 + nt) + 144: the product first, then nt, then the offset of
    letter[] (integer arithmetic gives that order; &nt->letter[k] adds nt + 144 first). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define LETTER(nt, k) ((MknjLetter *)((k) * 112 + (__INTPTR_TYPE__)(nt) + 144))   /* pointer-sized (64-bit) */
+#else
 #define LETTER(nt, k) ((MknjLetter *)((k) * 112 + (int)(nt) + 144))
+#endif
 
 void MKNJ_DrawName(void)
 {

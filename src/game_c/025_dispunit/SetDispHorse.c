@@ -8,10 +8,27 @@ typedef struct RiderMotionEntry {
 } RiderMotionEntry;
 
 typedef struct RiderMotion {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char pad0[__SIZEOF_POINTER__ == 8 ? 0x78 : 0x74];   /* (64-bit: the unit's frame at 0x50, its second pointer at 0x28) */
+#else
     unsigned char pad0[0x74];
+#endif
     const RiderMotionEntry *entry;
 } RiderMotion;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct HorseDisplay { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+    unsigned char pad0[8];
+    void *owner;
+    GsCoord *coord;
+    unsigned char pad10[0]; void *dw2_p10[2];
+    HorseInfo *unit;
+    unsigned char pad1c[0]; void *dw2_p1c; unsigned char dw2_pad1c_20[6];
+    signed char visible;
+    unsigned char mode;
+    unsigned char tail[8]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_tail_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_tail_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_2130[24]; void *dw2_p2148; unsigned char dw2_tail_214c[28]; void *dw2_p2168; unsigned char dw2_tail_216c[28]; void *dw2_p2188; unsigned char dw2_tail_218c[28]; void *dw2_p21a8; unsigned char dw2_tail_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_tail_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_tail_21c4[28];
+} HorseDisplay;
+#else
 typedef struct HorseDisplay {
     unsigned char pad0[8];
     void *owner;
@@ -23,6 +40,7 @@ typedef struct HorseDisplay {
     unsigned char mode;
     unsigned char tail[0x21e0 - 0x28];
 } HorseDisplay;
+#endif
 
 extern HorseDisplay *gDData;
 extern int gMaxDispCnt;

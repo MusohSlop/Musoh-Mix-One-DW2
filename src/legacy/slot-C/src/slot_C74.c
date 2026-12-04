@@ -1,7 +1,11 @@
 extern int gGameMode;
 extern struct {unsigned char active,pad1,event,pad3;int timer,text;unsigned char padc,count;unsigned short ids[32];unsigned char tail[2498];} situation_data;
 extern int KPutsR2LChk(int),set_message(int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void KWindowSetCentering(int),set_situation_minimap(int,void*),KPutsSeatCaution(int,int),KPutsClearL2L(int);
+#else
 extern void KWindowSetCentering(int),set_situation_minimap(int,int),KPutsSeatCaution(int,int),KPutsClearL2L(int);
+#endif
 void set_situation_disp(void) {
  if(gGameMode&0xf2) {
   if(situation_data.ids[0]!=0x107&&situation_data.ids[0]!=0x108)return;

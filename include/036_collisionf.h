@@ -65,9 +65,16 @@ typedef struct FobjNode {
     void *previous;
     struct FobjNode *next;
     int id, type;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));   /* (032_fobcon.h FobjHeader) */
+    float bounds[8];
+    FobjPolygon *polygon;
+    int dw2_flags; void *dw2_p38; int dw2_count;
+#else
     float bounds[8];
     FobjPolygon *polygon;
     char tail[12];
+#endif
 } FobjNode;
 
 typedef struct FobjVertex {
@@ -114,11 +121,23 @@ extern int DetectULineBlock(const float *start, const float *end, const float *d
                             int x, int z, void *block);
 
 /* Collision-object polygon (CalcPolyCamera). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: 040_cobcon.h Polygon whole (its original vertices and last word), so the stride is that record's on x86-64
+   (0x30; 0x20 on 32 bits as before) */
+typedef struct CamPolygon {
+    CVector plane;              /* 0x00 */
+    CVector *vertex;            /* 0x10 */
+    int count;                  /* 0x14 */
+    void *dw2_original;         /* 0x18 */
+    int dw2_reserved;           /* 0x1c */
+} CamPolygon;
+#else
 typedef struct CamPolygon {
     CVector plane;              /* 0x00 */
     CVector *vertex;            /* 0x10 */
     int count;                  /* 0x14 */
 } CamPolygon;
+#endif
 
 extern int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const CVector *end,
                           const CVector *direction, CamPolygon *polygon, unsigned char kind);
@@ -128,6 +147,23 @@ typedef struct LineRecord {
     CVec4 vertex[3];
 } LineRecord;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: 032_fobcon.h's LineHeader and LineRef (x86-64: the lines at 0x10; the run's header at 0x40 after the four
+   pointers and the 16-aligned bounds at 0x20) */
+typedef struct LineData {
+    void *dw2_p0[2];
+    LineRecord *lines;          /* 0x08 */
+    unsigned short count;       /* 0x0c */
+} LineData;
+
+typedef struct LineSelection {
+    unsigned char prefix[__SIZEOF_POINTER__ == 8 ? 0x40 : 0x30];
+    LineData *data;             /* 0x30 */
+    short first, count;         /* 0x34 */
+    unsigned short mode, closed;/* 0x38 */
+    short start, end;           /* 0x3c */
+} LineSelection;
+#else
 typedef struct LineData {
     unsigned char prefix[8];
     LineRecord *lines;          /* 0x08 */
@@ -141,6 +177,7 @@ typedef struct LineSelection {
     unsigned short mode, closed;/* 0x38 */
     short start, end;           /* 0x3c */
 } LineSelection;
+#endif
 
 extern int ioEdge;
 /* plane: polygon plane (CamPolygon) or line-record plane; vertices/count: its vertex list

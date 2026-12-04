@@ -23,7 +23,11 @@ typedef struct BriefingBuf {
     unsigned char pad3fb0[0x62d0 - 0x3fb0];
     JrPos pos[3];               /* 0x62d0 */
     JrRect rect[44 + BRI_TAIL / 8]; /* 0x6300 (EU: 256-byte text buffers) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    int dw2_text[3];            /* 0x6460: (64-bit) the pointers are kept in dw2_bri_event_data (Bri_init) */
+#else
     char *text[3];              /* 0x6460 */
+#endif
     unsigned char pad646c[0x6694 - 0x646c];
     int count;                  /* 0x6694 */
 } BriefingBuf;
@@ -38,7 +42,11 @@ typedef struct BriefingBuf {
     unsigned char pad3f88[0x6370 - 0x3f88 - 200];
     JrPos pos[4];               /* 0x6370 */
     JrRect rect[21];            /* 0x63b0 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    int dw2_text[4];            /* 0x6458: (64-bit) the pointers are kept in dw2_bri_event_data (Bri_init) */
+#else
     char *text[4];              /* 0x6458 */
+#endif
     unsigned char pad6468[0x6690 - 0x6468];
     int count;                  /* 0x6690 */
 } BriefingBuf;
@@ -46,6 +54,16 @@ typedef struct BriefingBuf {
 #endif
 
 extern BriefingBuf *brbuf;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#if __SIZEOF_POINTER__ == 8
+/* (64-bit) the event pointers do not fit the buffer's 4-byte words (the marker alphas follow): Bri_init keeps them
+   beside it */
+extern void *dw2_bri_event_data[4];
+#define JR_TEXT(i) ((char *)dw2_bri_event_data[i])
+#else
+#define JR_TEXT(i) (brbuf->text[i])
+#endif
+#endif
 extern float GsWSMATRIX[4][4];
 extern volatile int gScreenX, gScreenY, gResV_div;
 extern void sceVu0RotTransPers(int *v0, float m0[4][4], float *v1, int mode);
@@ -108,15 +126,27 @@ void set_jr_moji(void)
     short y;
 
     for (i = 0; i < brbuf->count; i++) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (__INTPTR_TYPE__)brbuf + 0x62d0 + BRI_BASE), 0);
+#else
         sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x62d0 + BRI_BASE), 0);
+#endif
         v[0] = (v[0] >> 4) - gScreenX;
         t = ((v[1] >> 4) - gScreenY) * gResV_div;
         v[1] = t;
         KWindowMojiSize(14, 36);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        brbuf->rect[i].w = KPutsDotStrLen(JR_TEXT(i)) <= 608 ? KPutsDotStrLen(JR_TEXT(i)) : 608;
+#else
         brbuf->rect[i].w = KPutsDotStrLen(brbuf->text[i]) <= 608 ? KPutsDotStrLen(brbuf->text[i]) : 608;
+#endif
         brbuf->rect[i].x = v[0] - (brbuf->rect[i].w >> 1);
         brbuf->rect[i].y = v[1] - 30;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        brbuf->rect[i].h = KPutsDotStrLen(JR_TEXT(i)) > 608 ? 36 : 18;
+#else
         brbuf->rect[i].h = KPutsDotStrLen(brbuf->text[i]) > 608 ? 36 : 18;
+#endif
         if (brbuf->rect[i].x < 16)
             brbuf->rect[i].x = 16;
         if (brbuf->rect[i].x + brbuf->rect[i].w > 624)
@@ -156,7 +186,11 @@ void set_jr_moji(void)
         }
     }
     for (i = 0; i < brbuf->count; i++)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        set_font(&brbuf->fonts, JR_TEXT(i), brbuf->rect[i].x, brbuf->rect[i].y, brbuf->rect[i].w,
+#else
         set_font(&brbuf->fonts, brbuf->text[i], brbuf->rect[i].x, brbuf->rect[i].y, brbuf->rect[i].w,
+#endif
                  brbuf->rect[i].h, 14, 18, 0);
 }
 #else
@@ -194,7 +228,11 @@ void set_jr_moji(void)
 #endif
         v[0] = (v[0] >> 4) - gScreenX;
         v[1] = ((v[1] >> 4) - gScreenY) * gResV_div;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        brbuf->rect[i].w = KPutsStrLen(JR_TEXT(i)) * 18;
+#else
         brbuf->rect[i].w = KPutsStrLen(brbuf->text[i]) * 18;
+#endif
         brbuf->rect[i].x = v[0] - (brbuf->rect[i].w >> 1);
         brbuf->rect[i].y = brbuf->rect[i].y0 = v[1] - 30;
         if (brbuf->rect[i].x < 16)
@@ -226,6 +264,10 @@ void set_jr_moji(void)
         }
     } while (moved > 0);
     for (i = 0; i < brbuf->count; i++)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        set_font(&brbuf->fonts, JR_TEXT(i), brbuf->rect[i].x, brbuf->rect[i].y, brbuf->rect[i].w, 18, 0);
+#else
         set_font(&brbuf->fonts, brbuf->text[i], brbuf->rect[i].x, brbuf->rect[i].y, brbuf->rect[i].w, 18, 0);
+#endif
 }
 #endif
