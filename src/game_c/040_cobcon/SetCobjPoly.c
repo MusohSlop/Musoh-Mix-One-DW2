@@ -1,5 +1,8 @@
 #include "040_cobcon.h"
 #include "ee_macros.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+#include "dw2_carve.h"   /* PC (64-bit): the records carved from the cobj heap, for the digest */
+#endif
 
 typedef struct CobjImageVertex {
     float x, y, z;
@@ -29,16 +32,25 @@ void *SetCobjPoly(Cobject *c, void *data)
     sceVu0RotMatrix(&m, &m, (Vector *)c->rotation);
     sceVu0TransMatrix(&m, &m, (Vector *)c->position);
     poly = (Polygon *)((pCobjHeap += n * sizeof(Polygon)) - n * sizeof(Polygon));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    DW2_CARVE(poly, n * sizeof(Polygon), n * 0x20);
+#endif
     if (poly != 0) {
     c->poly = poly;
     for (i = 0; i < n; i++) {
         poly->count = src->count;
         src++;
         v = (Vector *)((pCobjHeap += poly->count * sizeof(Vector)) - poly->count * sizeof(Vector));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+        DW2_CARVE(v, poly->count * sizeof(Vector), poly->count * sizeof(Vector));
+#endif
         if (v == 0)
             return 0;
         if (c->kind == 1) {
             ov = (Vector *)((pCobjHeap += poly->count * sizeof(Vector)) - poly->count * sizeof(Vector));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+            DW2_CARVE(ov, poly->count * sizeof(Vector), poly->count * sizeof(Vector));
+#endif
             if (ov == 0)
                 return 0;
             poly->original = ov;

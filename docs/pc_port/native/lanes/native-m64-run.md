@@ -102,6 +102,12 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   Next: the opening at 9761 (the units' frame motion pointers 0x180 apart: a stale pointer mapped through a later
   allocation, or a block whose content moved: the two allocation logs agree record for record), the crash at
   11787, the soak at 6734.
+- 2026-12-04, commit 6 (the digest across widths, the attached object): the opening runs to its end (22058 ticks,
+  no crash; was 11787) equal to tick 16698; the soak equal to tick 21236 (was 6733); Free Mode equal on all 41125
+  ticks. The crash was CHumanObj's attached-object word (4 bytes zeroed of an 8-byte pointer). The rest were the
+  digest's: a stale pointer mapped through a later block, records of the field heaps at offsets not in proportion,
+  padding bytes and a freed unit block that each program filled with its own earlier data. Digest runs across
+  widths now set DW2_DIGESTHEAP=1 in both programs (heap.c). Next: the opening at 16699, the soak at 21237.
 
 ## How to run (guest)
 
@@ -109,6 +115,7 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     sh port/host_linux/build.sh $OUT/lin64 $OUT/pc64-us us
     # the 32-bit run with DW2_ALLOCLOG (once; the 32-bit objects do not change), the map, the 64-bit run: as
     # native-m64-port's brief, "How to build and run the 64-bit program"
+    # both runs of a digest comparison with DW2_DIGESTHEAP=1 (heap.c: zeroed blocks, the freed unit block kept)
     python3 tools/pc_port/m64_audit.py casts --out $OUT/audit      # pointer/integer casts that truncate
     python3 tools/pc_port/m64_extern_sizes.py --region us jp eu fr de > LIST; ... --fix LIST   # globals' room
     python3 tools/pc_port/m64_size_decls.py [--write DIR]          # the C library's size_t declarations
@@ -339,3 +346,49 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   in CModelData's.
 - Decided (agent): CVector3N::MulAdd reads its count after the two pointers (`2 * sizeof(void *)`), in place in
   ee_macros_native.h's PC macro (the macro has no PS2 text).
+- 2026-12-04, commit 6 (the digest across widths, the attached object):
+  - **CHumanObj's attached object** (0x4d0 on x86-64, `field3d0` in 158_HumanObj.h and Scene00's copy): a pointer
+    on x86-64, so the constructor zeroes all 8 bytes. With an int only the low half was zeroed; in the opening's
+    second Scene01 the high half held an earlier block's bytes, and Update__9CHumanObj called through it (tick
+    11787).
+  - **digest64.c, unchanged words**: a pointer word whose raw value has not changed keeps its canonical word when a
+    later block now covers the address, as the 32-bit word does. The opening's units kept frame motion pointers
+    into a freed block. At tick 9761 the next scene's arena covered the place, and the "latest allocation" rule
+    moved the canonical words by 0x180.
+  - **digest64.c, carved records** (new include/dw2_carve.h, `dw2_carve64`): the 64-bit branches of the cobj
+    heap's carvers report each record's two sizes: NewCobject 128/96, SetCobjPoly's polygons 0x30/0x20 and vertex
+    lists, NewMobjList 0x80/0x60 and NewBobjList 0x20/0x10 in 058_mobcon and slot_D33. A pointer into a carved
+    record maps to the 32-bit sizes of the records before it. At soak tick 6734 a unit's ground pointer into the
+    cobj heap had been scaled in proportion and was 0xb0a0 off. The gobj, fobj, line and unit-line heaps have no
+    hook yet: add one when a digest word points there.
+  - **heap.c, DW2_DIGESTHEAP=1** (digest runs across widths, both programs):
+    - Every block is given out zeroed. A unit's padding bytes, never written by the game, held each program's
+      earlier data in the opening's second demo battle (tick 16261).
+    - The unit groups' block is kept after end_comalgo frees it, until the game points unit_group elsewhere. The
+      digest hashes unit_group's memory every tick.
+    - Without the variable nothing changes. heap.o differs from the branch point's; the lockstep A/B below shows
+      the 32-bit program unchanged.
+  - Tests:
+    - 32-bit US objects: 2071 of 2072 identical to the branch point's (debug stripped); heap.o differs (the
+      DW2_DIGESTHEAP code).
+    - 32-bit lockstep A/B, the branch point's program against this one without the variable: Free Mode 18967 ticks
+      and the opening 22049 ticks, every tick's digest equal (PASS).
+    - verify5 for SetupObjects__8CScene00, __9CHumanObj (158), SetCobjPoly, NewBobjList and NewMobjList: 5/5 MATCH
+      in jp, us, eu, fr and de. slot_D33 and slot_B_cobject_alloc: 2 exact functions, 0 failed claims in all five.
+    - 64-bit US headless with new 32-bit references (DW2_DIGESTHEAP=1 in both):
+      - Free Mode 41125 ticks, equal on all (PASS).
+      - The soak 41233 ticks, no crash, equal to tick 21236.
+      - The opening 22058 ticks, no crash, equal to tick 16698.
+- Decided (agent): the 64-bit digest keeps a pointer word's canonical word while its raw value is unchanged and a
+  later block covers the address. The 32-bit digest maps an address the same way whatever lies there now, so an
+  unchanged word must stay unchanged.
+- Decided (agent): records carved from the field heaps report their two sizes through a 64-bit-only hook
+  (dw2_carve.h) and are not inferred: a heap mixes record kinds of different growth, and only the carver knows
+  which kind it cuts. The cobj heap is done because the units' ground pointer reaches it; the other heaps are left
+  until a digest word needs them.
+- Decided (agent): digest runs across widths set DW2_DIGESTHEAP=1 in both programs (zeroed blocks; the unit
+  groups' block held after its free). The digest reads bytes the game never wrote and memory the game freed, and
+  neither can be reproduced across widths. The variable gate keeps the 32-bit program's behaviour unchanged,
+  shown by the lockstep A/B, not by object identity: heap.o changes.
+- Decided (agent): CHumanObj's `field3d0` (the attached object) is a pointer on x86-64. CHumanObj::Update reads a
+  pointer at 0x4d0, and the constructor's `= 0` must clear all of it.
