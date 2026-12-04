@@ -9,4 +9,10 @@ extern void *memset(void*,int,__SIZE_TYPE__);
 #else
 extern void *memset(void*,int,unsigned);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): members at their x86-64 offsets (the classes' layouts as the C++ units compile them on
+   x86-64: tools/pc_port/m64_views.py); pointer members are 8 bytes */
+void _GLOBAL_$I$_13CSceneManager$m_motionArray(void){memset(_13CSceneManager$m_motionArray.items,0,4096);_13CSceneManager$m_motionArray.count=0;memset(_13CSceneManager$m_modelArray.items,0,4096);_13CSceneManager$m_modelArray.count=0;memset(_13CSceneManager$m_objArray.items,0,4096);_13CSceneManager$m_objArray.count=0;}
+#else
 void _GLOBAL_$I$_13CSceneManager$m_motionArray(void){memset(_13CSceneManager$m_motionArray.items,0,2048);_13CSceneManager$m_motionArray.count=0;memset(_13CSceneManager$m_modelArray.items,0,2048);_13CSceneManager$m_modelArray.count=0;memset(_13CSceneManager$m_objArray.items,0,2048);_13CSceneManager$m_objArray.count=0;}
+#endif

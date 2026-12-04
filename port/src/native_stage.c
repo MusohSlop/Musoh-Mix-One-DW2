@@ -3500,14 +3500,22 @@ static const sdec *sc_find(const u32 *pk, u32 qwc)
 void dw2_scene_load(const void *prims, int count)
 {
     /* the prims as CModelData::SPrimData has them (include/177_ModelObj.h): the packet's address, its quadwords */
+#if __SIZEOF_POINTER__ == 8
+    /* x86-64: the record keeps its 16 bytes; its packet word keeps the packet's offset from the word itself */
+    const struct { int packet; u32 qwc, key; unsigned short material, texture; } *p = prims;
+#define DW2_SCENE_PACKET(p) ((p)->packet ? (const u32 *)((const char *)&(p)->packet + (p)->packet) : (const u32 *)0)
+#else
     const struct { const u32 *packet; u32 qwc, key; unsigned short material, texture; } *p = prims;
+#define DW2_SCENE_PACKET(p) ((p)->packet)
+#endif
     int k;
     if (!dw2_scene_on())
         return;
     sc_alloc();
     for (k = 0; k < count; k++, p++)
         if (p->packet)
-            sc_decode(sc_entry(p->packet), p->packet, p->qwc);
+            sc_decode(sc_entry(DW2_SCENE_PACKET(p)), DW2_SCENE_PACKET(p), p->qwc);
+#undef DW2_SCENE_PACKET
 }
 
 /* the job the next operations join: a new one at the place p of the scene's list, unless the list's last entry is the

@@ -8,7 +8,12 @@ typedef struct {
     short id;
     u8 active,visible,flag,padding[3];
     void *vtable;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CPlaneObj2's members from 0x70 (CBaseObj is 16-aligned on x86-64): m_pData 0x70, m_u 0x78 */
+    char dw2_a68[0] __attribute__((aligned(16))); void *data;
+#else
     void *data;
+#endif
     float u,v,du,dv;
 } Plane;
 extern "C" {

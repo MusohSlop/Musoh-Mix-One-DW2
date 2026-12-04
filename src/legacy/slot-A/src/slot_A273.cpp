@@ -5,7 +5,12 @@ struct CMatrix {MatrixRaw data __attribute__((aligned(16)));CMatrix(){Unit__7CMa
 inline CMatrix::CMatrix(const CMatrix&other){sceVu0CopyMatrix(data,const_cast<CMatrix&>(other));}
 inline CMatrix::operator MatrixRaw&(){return data;}
 struct Particle {float pos[4],vel[4],size,rot;unsigned char alpha;char pad[7];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CEffect3D at its x86-64 offsets (tools/pc_port/m64_views.py) */
+struct Effect {char pad[53312];Particle sun;int active,timer;char fields[90];unsigned char color[4];};
+#else
 struct Effect {char pad[52480];Particle sun;int active,timer;char fields[50];unsigned char color[4];};
+#endif
 struct Color {unsigned char r,g,b,a;};
 extern void*camera;
 extern float texcoords[2][4][4],positions[4][4];

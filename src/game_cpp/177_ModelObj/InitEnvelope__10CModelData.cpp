@@ -25,7 +25,13 @@ struct SEnvelopePacketHeader {
 // The loader replaces each file index with a pointer to the blended vertex.
 union SEnvelopeVertexRef {
     unsigned int index;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): a reference keeps its 4-byte word in the file's packet: the loader stores there the blended
+   vertex's offset from the word itself (include/dw2_fileptr.h, DW2_REL32_IN), which reads like the pointer */
+    DW2_REL32_IN(SBlendVertex, 0) vertex;
+#else
     SBlendVertex *vertex;
+#endif
 };
 }
 
@@ -114,8 +120,14 @@ process_envelope:
                the load gets an anti dependence on that store and sched1 issues it before the packet load. */
             int node=((unsigned short *)&prim->state)[1];
             envelopeCount++;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+            /* PC (64-bit): the packet word converts to its pointer first (include/177_ModelObj.h) */
+            UI80 *pk=(UI80 *)(unsigned int *)prim->packet;
+            int count=((SEnvelopePacketHeader *)(unsigned int *)prim->packet)->count;
+#else
             UI80 *pk=(UI80 *)prim->packet;
             int count=((SEnvelopePacketHeader *)prim->packet)->count;
+#endif
             // Written in place: the first quadword count keeps its own +3 rounding (no cse fold to +13).
             int words=count*2;
             words+=count;

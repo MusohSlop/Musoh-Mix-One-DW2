@@ -11,7 +11,12 @@ extern "C" {void*memset(void*,int,unsigned),*malloc(unsigned);void MEMFREE(void*
 struct File{char data[40];};extern File g_fileLoading;
 struct Texture{char head[16];U64 regs[8];};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the array's 4096 pointers are 32768 bytes; all of them cleared, as on the PS2 */
+struct Array{Texture*items[4096];int count;void*pad[2];Array(){memset(items,0,sizeof items);count=0;}};
+#else
 struct Array{Texture*items[4096];int count;void*pad[2];Array(){memset(items,0,16384);count=0;}};
+#endif
 #else
 struct Array{Texture*items[4096];int count,pad[2];Array(){memset(items,0,16384);count=0;}};
 #endif

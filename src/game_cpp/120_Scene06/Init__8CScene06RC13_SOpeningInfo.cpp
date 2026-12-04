@@ -2,7 +2,13 @@
 struct ModelHeader206 { char pad0[16]; int bones; };
 struct ModelData206 { ModelHeader206 *data; };
 struct MotionData206;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
 struct BaseObj206 {
+    char dw2_a0[0] __attribute__((aligned(16)));
+#else
+struct BaseObj206 {
+#endif
     char pad0[86];
     unsigned char visible, pad1, draw;
     char pad2[3];
@@ -13,12 +19,24 @@ struct Actor206 : BaseObj206 {
     char pad2[128];
     Actor206 *parent;
     int bone;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj, CLightModelObj: 0x190 bytes on x86-64) at its x86-64 offsets: parent 0xf0,
+   the motion 0x100 (24 bytes), the model 0x148, active 0x154; the pads cover the previous motion, the matrices
+   and the light model's pointers (tools/pc_port/m64_views.py) */
+    void *motion[3];
+    char pad3[48];
+#else
     char motion[16];
     char pad3[28];
+#endif
     ModelData206 *model;
     int pad4;
     bool active;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    char pad5[56];
+#else
     char pad5[32];
+#endif
     void Attach(Actor206 *p, int n) { parent = p; bone = n; }
     void Detach() { parent = 0; }
     void SetActive(bool b) { active = b; }
@@ -31,7 +49,11 @@ struct Cloth206 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 
 struct Cloth206 { char pad[0x80b0]; bool reset; };
 #endif
 struct Human206 : Actor206 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    void *secondary[3];
+#else
     char secondary[16];
+#endif
     Actor206 weapon[2];
     int pad6;
     Cloth206 *cloth[4];
@@ -46,7 +68,12 @@ struct Scene206 { int unknown; Human206 *actor; };
 struct SceneInfo206 { int leader; int time; int weather; };
 struct OpeningInfo206 { char pad0[88]; SceneInfo206 scene; };
 struct Sprite206 { char pad[240]; int id, pad2, enabled; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the sprite manager's first sprite pointer at 0x8010 (4096 pointers before it: tools/pc_port/m64_views.py) */
+struct SpriteManager206 { char pad[0x8010]; Sprite206 *sprite; };
+#else
 struct SpriteManager206 { char pad[0x400c]; Sprite206 *sprite; };
+#endif
 struct Locus206;
 struct Effect2D206;
 struct Color206 { unsigned char r, g, b, a; };

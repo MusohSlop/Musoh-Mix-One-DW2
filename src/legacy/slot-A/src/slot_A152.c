@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Scene{void *vt;int state;};   /* PC (64-bit): the GCC 2.9 vtable pointer 8 bytes (CScene00: its state at 8) */
+#else
 struct Scene{int vt,state;};
+#endif
 extern int tick,loadIndex;
 extern const void*openingInfo;
 extern void *sceneData,*g_pArena;

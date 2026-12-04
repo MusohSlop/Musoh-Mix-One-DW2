@@ -93,6 +93,16 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   (slot_E29's view of a GCC 2.9 vtable: 16-byte entries on x86-64); 88 C units view the opening's C++ objects by
   32-bit offsets (cxxc list in the Log). Next: the soak at 6457, the opening's C views.
 
+- 2026-12-04, commit 5 (the opening's C++ objects): the 64-bit US opening (PAD=/dev/null) runs 11787 ticks (was
+  978) with the wide digest equal to the 32-bit headless run's through tick 9760, then faults in
+  Update__9CHumanObj (Scene01 again: an attached object's table pointer is null). The C views of the opening's
+  C++ objects (GCC 2.9 vtables, the scenes, the actors, the models, the effects, the cloth, the horse) take the
+  x86-64 offsets of the C++ model (cxx_virtual.py); new tools/pc_port/m64_dwarf.py checks the views against each
+  other from the objects' DWARF. Free Mode stays digest-equal (PASS); the soak is equal to tick 6733 (was 6456).
+  Next: the opening at 9761 (the units' frame motion pointers 0x180 apart: a stale pointer mapped through a later
+  allocation, or a block whose content moved: the two allocation logs agree record for record), the crash at
+  11787, the soak at 6734.
+
 ## How to run (guest)
 
     sh tools/pc_port/guest.sh native-m64-run 'python3 tools/pc_port/pc_link.py --m64 --out $OUT/pc64-us --evidence /tmp/regions/link-us --region us --jobs 6'
@@ -267,3 +277,65 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   units of a finished stage.
 - Decided (agent): a 32-bit headless run is made once per test (pad script) with DW2_ALLOCLOG for that test's map
   (alloc_soak32.bin, alloc_open32.bin): the allocation order is the test's own.
+- 2026-12-04, commit 5 (the opening's C++ objects):
+  - **GCC 2.9 vtables** viewed from C (slot_E29's InitScene and the scenes' calls through the table): 16-byte
+    entries on x86-64 (the delta word and the function pointer); the scene globals sized from the class sizes
+    (`sizeof` of the x86-64 class, 168_SceneManager.h, the scenes' _data.c), CGrayOut's image a pointer
+    (154_GrayOut, RunOpening's last word 8 bytes).
+  - **The models**: SPrimData 16-byte records whose packet words are self-relative (DW2_REL32_IN, F43/F44/F45,
+    177_ModelObj.h, Create__10CModelDatai, F47/F48, ModifyVertex), the envelope's vertex references
+    self-relative (InitEnvelope of CModelData and CLightModelObj, F244's inner_lifetime), the texture image
+    words as quadword offsets (182_TextureManager), the skeleton nodes 0xa0 (CModelData's skeleton at 16, the
+    horse's node view 155_HorseObj.h), the motion frame words self-relative (SetLightMotion, the horse's
+    HorseMotionData), the cloth data's words through DW2_REL32_IN (F37/F41, CreateFixedNormalInteraction,
+    F179/F173), CVector3N::MulAdd's count after its two pointers (ee_macros_native.h, in place in the PC macro).
+  - **The actors and scenes**: every C view of CBaseObj / CBaseModelObj / CLightModelObj / CHumanObj / CHorseObj
+    at the C++ model's offsets (CBaseObj 0x70 with its table pointer at 0x60, CBaseModelObj 0x160,
+    CLightModelObj 0x190, CHumanObj 0x510: motion2 0x190, the weapons 0x1b0/0x340, horse 0x4d0, cloth 0x4d8,
+    count 0x4f8): the scenes' Init/Update views (108-129), D243-D288, D586-D588, E123, A61/A83/A85/A109/A117/
+    A124/A158/A168/A271-A275, F53/F59/F70, slot_E30's human, the Scene03/04/08 actor tails (48 bytes to 0x190),
+    D250/D258's secondary motion, slot_G02's smoke model, 095_plane's owner and effect; the views marked
+    16-aligned where the class is (a `dw2_a0[0]` marker).
+  - **The effects and managers**: CEffect3D's index at 0x70 (spark34's view wrote over it), the sprite manager's
+    sprites at 0x8010 (D245, Scene06), CPtrArray clears by `sizeof` (F142/F174/F74), the locus owner at 712
+    (096_locus), Scene05's six model pointers and Scene03's saved model pointer widened in their data units
+    (pModelData 48 bytes, 16-aligned; pModelData.1632/1635 8 bytes), Scene10's actor array stepped by 8.
+  - The C views of C++ objects in raw offsets (cxxc list) moved to the views64 offsets; OptionAdviceStandard's
+    draw_evrob; native_stage.c's dw2_scene_load (one 64-bit hunk in native-byname's file: SPrimData's packet
+    word read as a self-relative offset on x86-64, described in the hand-back).
+  - New **tools/pc_port/m64_dwarf.py**: `layout OBJ [NAMES]` prints a struct's size and member offsets as the
+    compiler laid them out (objdump --dwarf=info, the units build with -g); `agree DIR [--min N]` lists every
+    struct name whose same-named member sits at different offsets in different objects of a link. Over the
+    64-bit US objects: 232 reports, mostly per-file names for different things; the real ones (Scene08's
+    Actor251, D250/D258, Scene03's Part, Scene04) are fixed.
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072, debug stripped);
+    verify5 for the 51 game units edited or including an edited header: 56/56 functions MATCH in all five
+    releases; for the 114 legacy units: jp 377 exact (0 failed claims), us 374 (2), eu/fr/de 355 (19), the same
+    as at the parent 31536e93d (verify5 there: jp 377 (0), us 374 (2), eu/fr/de 355 (19)); data_check.py for the 4
+    edited data units (112_Scene03, 118_Scene05, 131_StageRender, 135_OpeningManager _data.c): MATCH in all five
+    releases (20 of 20); the 64-bit US runs (headless, wide map): Free Mode 18971 ticks in 330 s, digest equal on
+    all (PASS); the soak 41234 ticks, no crash, equal to tick 6733; the opening 11787 ticks, equal to tick 9760,
+    then a fault in Update__9CHumanObj.
+- Decided (agent): a GCC 2.9 vtable viewed from C has 16-byte entries on x86-64 (a delta and a function pointer,
+  as the x86-64 compiler lays out the table); the C views index it by `2 * sizeof(void *)`.
+- Decided (agent): the scene globals (the scene objects the opening manager keeps in data units) are sized from
+  the x86-64 class sizes, not grown by a fixed factor: one rule, the compiler's.
+- Decided (agent): the locus owner pointer sits at 712 on x86-64 (the owner's canonical layout); CGrayOut's image
+  is a pointer (8 bytes), and RunOpening's last word holds it.
+- Decided (agent): texture image words stay 4-byte quadword offsets on x86-64 (the file's layout), read as offsets
+  from the texture header, not widened to pointers.
+- Decided (agent): the C views of C++ objects in raw 32-bit offsets are moved to the views64 offsets (the C++
+  model's), and views of a 16-aligned class carry a zero-size aligned marker so their size and offsets follow.
+- Decided (agent): SPrimData stays a 16-byte record on x86-64 with self-relative packet words (DW2_REL32_IN), as the
+  file holds it; the motion frame words (the horse's included), the cloth data's words and the envelope's vertex
+  references are self-relative words too, so the loaded files keep their PS2 layout.
+- Decided (agent): the actor views take the C++ model's offsets (CLightModelObj 0x190, CHumanObj 0x510) and are
+  checked with m64_dwarf.py `agree`; a tail that reaches 0x190 is 48 bytes after the 0x160 base.
+- Decided (agent): CPtrArray clears use `sizeof` of the array (the PS2 constant was the 32-bit size); the sprite
+  manager's sprites sit at 0x8010 (CPtrArray 0x8008, padded to 8).
+- Decided (agent): Scene05's pModelData and Scene03's pModelData.1632/1635 are widened in their data units (the
+  statics hold pointers); data_check keeps the PS2 bytes.
+- Decided (agent): the skeleton node is 0xa0 bytes on x86-64 (its three trailing pointers), in the horse's view as
+  in CModelData's.
+- Decided (agent): CVector3N::MulAdd reads its count after the two pointers (`2 * sizeof(void *)`), in place in
+  ee_macros_native.h's PC macro (the macro has no PS2 text).

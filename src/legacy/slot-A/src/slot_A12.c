@@ -18,7 +18,12 @@ extern void _$_8CScene09(void *,s32);
 #define DESTRUCTOR(name,table,off,parent) extern u8 table[]; void name(void *self,s32 flags) {*(void **)((u8 *)self+off)=table;parent(self,flags);}
 DESTRUCTOR(_$_8CScene04,_vt$8CScene04,0,_$_10CBaseScene)
 DESTRUCTOR(_$_8CScene01,_vt$8CScene01,0,_$_10CBaseScene)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj's vtable pointer at 0x60 on x86-64 (CLocus, CEffect3D, CEffect2D) */
+DESTRUCTOR(_$_6CLocus,_vt$6CLocus,0x60,_$_8CBaseObj)
+#else
 DESTRUCTOR(_$_6CLocus,_vt$6CLocus,0x5c,_$_8CBaseObj)
+#endif
 DESTRUCTOR(_$_8CScene08,_vt$8CScene08,0,_$_10CBaseScene)
 DESTRUCTOR(_$_8CScene03,_vt$8CScene03,0,_$_10CBaseScene)
 DESTRUCTOR(_$_8CScene10,_vt$8CScene10,0,_$_8CScene09)
@@ -26,6 +31,14 @@ DESTRUCTOR(_$_8CScene00,_vt$8CScene00,0,_$_10CBaseScene)
 DESTRUCTOR(_$_8CScene06,_vt$8CScene06,0,_$_10CBaseScene)
 DESTRUCTOR(_$_8CScene07,_vt$8CScene07,0,_$_10CBaseScene)
 DESTRUCTOR(_$_8CScene02,_vt$8CScene02,0,_$_10CBaseScene)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+DESTRUCTOR(_$_9CEffect3D,_vt$9CEffect3D,0x60,_$_8CBaseObj)
+#else
 DESTRUCTOR(_$_9CEffect3D,_vt$9CEffect3D,0x5c,_$_8CBaseObj)
+#endif
 DESTRUCTOR(_$_8CScene05,_vt$8CScene05,0,_$_10CBaseScene)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+DESTRUCTOR(_$_9CEffect2D,_vt$9CEffect2D,0x60,_$_8CBaseObj)
+#else
 DESTRUCTOR(_$_9CEffect2D,_vt$9CEffect2D,0x5c,_$_8CBaseObj)
+#endif

@@ -1,13 +1,22 @@
 #include "region.h"
 class CModelData;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
+struct Obj {char dw2_a0[0] __attribute__((aligned(16)));char pad[92];virtual ~Obj();virtual void Update();};
+#else
 struct Obj {char pad[92];virtual ~Obj();virtual void Update();};
+#endif
 struct Header {char pad[28];int frames;};
 struct Motion {Header* header;};
 struct MotionState {Motion* data;int current,end,other;void Start(Motion*m){data=m;int last=m->header->frames-1;other=0;current=0;end=last;}void Set(Motion*m){data=m;if(m){int last=m->header->frames-1;other=0;current=0;end=last;}}};
 struct Model {char pad[0x80b0];bool active;};
 struct Matrix247{float values[16];};
 struct Vector247{float x,y,z,w;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+struct BaseObj247{char dw2_a0[0] __attribute__((aligned(16)));Matrix247 root;Vector247 position;float scale;short texture;unsigned char visible,active,enabled;char pad[3];virtual~BaseObj247();void Visible(bool b){visible=b;}void Enable(bool b){enabled=b;}};
+#else
 struct BaseObj247{Matrix247 root;Vector247 position;float scale;short texture;unsigned char visible,active,enabled;char pad[3];virtual~BaseObj247();void Visible(bool b){visible=b;}void Enable(bool b){enabled=b;}};
+#endif
 struct PrimaryMotion247{Motion*data;int first,last,counter;
 #if DW2_REGION >= DW2_REGION_EU
 void Set(Motion*m,int f){data=m;int l=m->header->frames;first=f;last=l;counter=f;}
@@ -20,7 +29,14 @@ struct BaseModel247:BaseObj247{Matrix247 world[2];BaseModel247*parent;int bone;P
 void SetMotionAt(Motion*m,int f);
 #endif
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj, CLightModelObj: 0x190 bytes on x86-64) at its x86-64 offsets: parent 0xf0,
+   the motion 0x100 (24 bytes), the model 0x148, active 0x154; the pads cover the previous motion, the matrices
+   and the light model's pointers (tools/pc_port/m64_views.py) */
+struct Part:BaseModel247{char lightTail[48];};
+#else
 struct Part:BaseModel247{char lightTail[32];};
+#endif
 struct Actor:Part{MotionState motion;Part sub[2];int pad976;Model*models[4];int count;void SetExtra(Motion*m){motion.data=m;if(m)motion.Start(m);}};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 class CScene03 { public: void *unknown; int phase,deadlines[3],finish,type;Actor*a,*b;int Update(); };

@@ -6,7 +6,12 @@ inline CMatrix::CMatrix(const CMatrix&other){sceVu0CopyMatrix(data,const_cast<CM
 inline CMatrix::operator MatrixRaw&(){return data;}
 struct Particle {float pos[4],vel[4],size,rot;unsigned char alpha;char pad[7];};
 struct Color {unsigned char r,g,b,a;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CEffect3D at its x86-64 offsets (tools/pc_port/m64_views.py) */
+struct Effect {char pad[9744];Particle smoke[400];char pad2[3840];Color color;};
+#else
 struct Effect {char pad[9728];Particle smoke[400];char pad2[3200];Color color;};
+#endif
 
 extern void*camera;
 extern float smoke_positions[4][4],smoke_texcoords[32][4][4];

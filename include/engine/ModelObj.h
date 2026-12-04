@@ -44,7 +44,13 @@ struct SNodePose {
 struct CModelNode {             /* 0x90 bytes */
     char pad0[0x80];
     SNodePose *pose;            /* 0x80 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): CModelData::SSkeletonObj, 0xa0 bytes on x86-64: the node pointer, then the targets, shape and
+       envelope pointers */
+    void *dw2_tail[3];
+#else
     char pad84[0x0c];
+#endif
 };
 
 struct SModelHeader {

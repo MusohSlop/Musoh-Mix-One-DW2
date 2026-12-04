@@ -4,7 +4,12 @@ extern "C" {void*memset(void*,int,__SIZE_TYPE__);float sqrtf(float);}
 extern "C" {void*memset(void*,int,unsigned);float sqrtf(float);}
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the array's 4096 pointers are 32768 bytes; all of them cleared, as on the PS2 */
+struct Array{void*items[4096];int count;void*pad[2];Array(){memset(items,0,sizeof items);count=0;}};
+#else
 struct Array{void*items[4096];int count;void*pad[2];Array(){memset(items,0,16384);count=0;}};
+#endif
 #else
 struct Array{void*items[4096];int count,pad[2];Array(){memset(items,0,16384);count=0;}};
 #endif

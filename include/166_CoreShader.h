@@ -2,7 +2,12 @@
 #ifndef INCLUDE_166_CORESHADER_H
 #define INCLUDE_166_CORESHADER_H
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+#include "dw2_fileptr.h"
 typedef unsigned char u8;
+#else
+typedef unsigned char u8;
+#endif
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned long long u64;
@@ -58,7 +63,14 @@ public:
 class CModelData {
 public:
     struct SPrimData {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): a prim record keeps its 16 bytes as the file has them (the model block holds prim_count of them
+   in a row, and CModelData::Create relocates them in place); its packet word keeps the packet's offset from the
+   word itself (include/dw2_fileptr.h, DW2_REL32_IN) and reads and converts like the pointer */
+        DW2_REL32_IN(u32, 0) data;         /* 0x00 */
+#else
         u32 *data;              /* 0x00 */
+#endif
         u32 size;               /* 0x04 */
         u16 flags, node, material, texture; /* 0x08..0x0e */
     };

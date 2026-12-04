@@ -12,7 +12,13 @@ struct LMatrix {
     float (&get())[4][4] { return data; }
 };
 struct Bone { char pad[128]; Matrix matrix; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the model object's matrix pointers at 0x130 and its current index at 0x150 (CBaseModelObj on x86-64:
+   tools/pc_port/m64_views.py) */
+struct Model { char dw2_a0[0] __attribute__((aligned(16))); char pad[0x130]; Bone *bones[4]; int current; Bone *GetBone(int n) { return &bones[current][n]; } };
+#else
 struct Model { char pad[264]; Bone *bones[4]; int current; Bone *GetBone(int n) { return &bones[current][n]; } };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the positions 16-aligned, the base object's vtable pointer named (include/dw2_effect3d.h) */
 struct SmokeObj { Model *model; u8 type; char pad[11]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4][4]; };

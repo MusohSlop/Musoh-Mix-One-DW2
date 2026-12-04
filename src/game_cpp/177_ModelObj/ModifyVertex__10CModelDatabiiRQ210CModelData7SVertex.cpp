@@ -15,11 +15,20 @@ struct SVertexPacketHeader {
 void CModelData::ModifyVertex(bool read, int primitive, int vertex, SVertex &value)
 {
     SPrimData *prim = &prims[primitive];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): the packet word converts to its pointer first (include/177_ModelObj.h) */
+    const SVertexPacketHeader *header = reinterpret_cast<const SVertexPacketHeader *>((unsigned int *)prim->packet);
+#else
     const SVertexPacketHeader *header = reinterpret_cast<const SVertexPacketHeader *>(prim->packet);
+#endif
     unsigned flags = prim->state.fields.flags;
     int count = header->count;
     int n = count;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    unsigned char *p = reinterpret_cast<unsigned char *>((unsigned int *)prim->packet) + sizeof(*header);
+#else
     unsigned char *p = reinterpret_cast<unsigned char *>(prim->packet) + sizeof(*header);
+#endif
     typedef float TexCoord[2];
     float *uv = reinterpret_cast<TexCoord *>(p)[vertex];
     unsigned char *color = 0;

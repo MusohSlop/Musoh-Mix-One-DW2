@@ -10,13 +10,41 @@ typedef unsigned char u_char;
 
 
 extern u_int g_pad[80];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene02[6] __asm__("_16_GLOBAL_$N$g_pad$g_scene02") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene02[3] __asm__("_16_GLOBAL_$N$g_pad$g_scene02");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene03[12] __asm__("_16_GLOBAL_$N$g_pad$g_scene03") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene03[9] __asm__("_16_GLOBAL_$N$g_pad$g_scene03");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene04[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene04") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene04[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene04");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene07[54] __asm__("_16_GLOBAL_$N$g_pad$g_scene07") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene07[29] __asm__("_16_GLOBAL_$N$g_pad$g_scene07");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene08[40] __asm__("_16_GLOBAL_$N$g_pad$g_scene08") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene08[23] __asm__("_16_GLOBAL_$N$g_pad$g_scene08");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene09[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene09") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene09[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene09");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene10[12] __asm__("_16_GLOBAL_$N$g_pad$g_scene10") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene10[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene10");
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void *sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_pad$g_sceneTable");
 #else
@@ -45,10 +73,26 @@ extern u_int sym__16_GLOBAL__N_g_pad_g_pScene[2] __asm__("_16_GLOBAL_$N$g_pad$g_
 #else
 extern u_int sym__16_GLOBAL__N_g_pad_g_pScene[1] __asm__("_16_GLOBAL_$N$g_pad$g_pScene");
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene00[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene00") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene00[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene00");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene01[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene01") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene01[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene01");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene05[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene05") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene05[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene05");
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+extern u_int sym__16_GLOBAL__N_g_pad_g_scene06[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene06") __attribute__((aligned(16)));
+#else
 extern u_int sym__16_GLOBAL__N_g_pad_g_scene06[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene06");
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern char *sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad$g_pSettingFileName");
 #else
@@ -72,33 +116,75 @@ u_int g_pad[80] = {
     0
 };
 /* .data 12 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene02[6] __asm__("_16_GLOBAL_$N$g_pad$g_scene02") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene02[3] __asm__("_16_GLOBAL_$N$g_pad$g_scene02") = {
     0
 };
+#endif
 /* .data 36 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene03[12] __asm__("_16_GLOBAL_$N$g_pad$g_scene03") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene03[9] __asm__("_16_GLOBAL_$N$g_pad$g_scene03") = {
     0
 };
+#endif
 /* .data 16 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene04[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene04") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene04[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene04") = {
     0
 };
+#endif
 /* .data 116 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene07[54] __asm__("_16_GLOBAL_$N$g_pad$g_scene07") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene07[29] __asm__("_16_GLOBAL_$N$g_pad$g_scene07") = {
     0
 };
+#endif
 /* .data 92 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene08[40] __asm__("_16_GLOBAL_$N$g_pad$g_scene08") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene08[23] __asm__("_16_GLOBAL_$N$g_pad$g_scene08") = {
     0
 };
+#endif
 /* .data 16 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene09[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene09") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene09[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene09") = {
     0
 };
+#endif
 /* .data 32 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene10[12] __asm__("_16_GLOBAL_$N$g_pad$g_scene10") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene10[8] __asm__("_16_GLOBAL_$N$g_pad$g_scene10") = {
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .data 44 B */
 void *sym__16_GLOBAL__N_g_pad_g_sceneTable[11] __asm__("_16_GLOBAL_$N$g_pad$g_sceneTable") = {
@@ -184,21 +270,45 @@ u_int sym__16_GLOBAL__N_g_pad_g_pScene[1] __asm__("_16_GLOBAL_$N$g_pad$g_pScene"
 };
 #endif
 /* .sdata 8 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene00[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene00") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene00[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene00") = {
     0
 };
+#endif
 /* .sdata 8 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene01[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene01") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene01[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene01") = {
     0
 };
+#endif
 /* .sdata 8 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene05[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene05") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene05[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene05") = {
     0
 };
+#endif
 /* .sdata 8 B */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+u_int sym__16_GLOBAL__N_g_pad_g_scene06[4] __asm__("_16_GLOBAL_$N$g_pad$g_scene06") __attribute__((aligned(16))) = {
+    0
+};
+#else
 u_int sym__16_GLOBAL__N_g_pad_g_scene06[2] __asm__("_16_GLOBAL_$N$g_pad$g_scene06") = {
     0
 };
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* .sdata 4 B */
 char *sym__16_GLOBAL__N_g_pad_g_pSettingFileName[1] __asm__("_16_GLOBAL_$N$g_pad$g_pSettingFileName") = {

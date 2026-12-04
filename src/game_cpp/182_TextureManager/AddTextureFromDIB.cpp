@@ -47,7 +47,13 @@ struct STexInfo {
 struct ImagePacket {
  U64 tag; union { U64 d; int w[2]; } regs;
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): an image word of the header stays 4 bytes and keeps the file's quadword offset from the header
+   (Create does not relocate it; the readers add the header) */
+union SImageRef { int quadwordOffset; };
+#else
 union SImageRef { int quadwordOffset; ImagePacket *image; };
+#endif
 struct Header {
  short additionalMipCount, paletteCount, psm, palettePsm;
  short width, height, imageSize, paletteSize;
@@ -99,8 +105,13 @@ int CTextureManager::AddTextureFromDIB(const char*name){
     texture->addrMip1 = 52;
     texture->addrMip2 = 54;
     image->tag = ((textureQwords - 1) | 0x8000) | 0x800000000000000ULL;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    h->images[0].quadwordOffset = image - reinterpret_cast<ImagePacket *>(h);
+    h->images[1].quadwordOffset = image + textureQwords - reinterpret_cast<ImagePacket *>(h);
+#else
     h->images[0].image = image;
     h->images[1].image = image + textureQwords;
+#endif
     image->regs.d = 0;
     Header *tex = h;
  Byte*dst=(Byte*)(image+1),*src=dib.pixels;int count=dib.width*dib.height;
@@ -130,7 +141,11 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  }
 
  if(paletteQwords){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+  ImagePacket *pal = reinterpret_cast<ImagePacket *>(tex) + tex->images[1].quadwordOffset;
+#else
   ImagePacket *pal = tex->images[1].image;
+#endif
   SetTag(pal, paletteQwords - 1);
   int i;
   RGBA *p = dib.palette;

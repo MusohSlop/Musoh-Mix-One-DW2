@@ -9,7 +9,12 @@ typedef float HMatrix[4][4];
 typedef struct HorseVEntry {
     short delta;
     short index;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): the frame is passed as its pointer (CBaseModelObj::SetCurrentFrame) */
+    void (*func)(void *self, void *arg);
+#else
     void (*func)(void *self, int arg);
+#endif
 } HorseVEntry;
 
 typedef struct HorseMotionHeader {
@@ -26,7 +31,13 @@ typedef struct HorseNodeDesc {      /* 144 bytes */
     unsigned char pad[64];
     float local[4][4];              /* 0x40 */
     HorseParentRef *ref;            /* 0x80 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    /* PC (64-bit): CModelData::SSkeletonObj, 0xa0 bytes on x86-64: the node pointer, then the targets, shape and
+       envelope pointers (include/engine/ModelObj.h) */
+    void *dw2_tail[3];
+#else
     unsigned char pad84[12];
+#endif
 } HorseNodeDesc;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -49,9 +60,19 @@ typedef struct HorseNodeMatrix {    /* 192 bytes */
     float composed[4][4];           /* 0x80 */
 } HorseNodeMatrix;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): a motion keeps its header as the file has it: each frame word keeps the frame's offset from the
+   word itself (include/dw2_fileptr.h, DW2_REL32_IN; CMotionData::Create and Read store them so) and reads
+   and converts like the pointer; 0 stays a null pointer */
+#include "dw2_fileptr.h"
+typedef struct HorseMotionData {
+    int header[8];
+    DW2_REL32_IN(void, 0) frame[1];             /* 0x20 */
+#else
 typedef struct HorseMotionData {
     int header[8];
     int frame[1];                   /* 0x20 */
+#endif
 } HorseMotionData;
 
 typedef struct HorseMotion {

@@ -3,7 +3,13 @@ typedef unsigned int U;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_native.h"
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CBaseObj is 16-aligned on x86-64, its derived members from 0x70 (include/141_ClothObj.h) */
 struct Obj207r {
+    char dw2_a0[0] __attribute__((aligned(16)));
+#else
+struct Obj207r {
+#endif
     char pad0[86];
     unsigned char visible;
     char pad1[5];

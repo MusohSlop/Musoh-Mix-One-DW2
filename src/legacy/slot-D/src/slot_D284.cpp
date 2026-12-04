@@ -1,6 +1,11 @@
 struct Obj282{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];virtual ~Obj282();virtual void Update();};
 struct Motion282{void*data;int first,end,current;};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj) at its x86-64 offsets: the motion 0x100, the matrices 0x130, current 0x150 */
+struct Actor282{char dw2_a0[0] __attribute__((aligned(16)));char pad0[86];unsigned char visible,pad1,draw;char pad2[167];Motion282 motion;char pad3[24];char*matrices[2];char pad4[16];int selected;bool active;void Visible(bool b){visible=b;}void Active(bool b){active=b;}void Draw(bool b){draw=b;}void Enable(bool b){draw=b;active=b;}};
+#else
 struct Actor282{char pad0[86];unsigned char visible,pad1,draw;char pad2[143];Motion282 motion;char pad3[16];char*matrices[2];char pad4[8];int selected;bool active;void Visible(bool b){visible=b;}void Active(bool b){active=b;}void Draw(bool b){draw=b;}void Enable(bool b){draw=b;active=b;}};
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Scene282{void*unknown;Actor282*first,*actor;int id;};
 #else

@@ -1,6 +1,23 @@
 typedef unsigned char u8;
 typedef unsigned int u32;
 typedef struct { short adjust,flags; u32 *(*call)(void *,u32 *,void *); } VEntry;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the human at its x86-64 offsets (CBaseObj 0x70 with its table pointer at 0x60, a weapon model 0x190
+   from 0x1b0, the horse pointer 0x4d0, the cloth pointers 0x4d8, their count 0x4f8: tools/pc_port/m64_views.py) */
+typedef struct {
+    char dw2_a0[0] __attribute__((aligned(16)));
+    u8 prefix[86];
+    u8 active;
+    u8 padding[5];
+    VEntry *vtable;
+} Base;
+typedef struct { Base base; u8 padding[288]; } Model;
+typedef struct {
+    Base base;
+    u8 prefix[320];
+    Model weapons[2];
+    void *unused;
+#else
 typedef struct {
     u8 prefix[86];
     u8 active;
@@ -13,6 +30,7 @@ typedef struct {
     u8 prefix[240];
     Model weapons[2];
     int unused;
+#endif
     Base *attachments[4];
     int count;
 } Human;

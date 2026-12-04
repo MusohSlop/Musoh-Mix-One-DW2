@@ -7,7 +7,12 @@ typedef unsigned char u_char;
 
 static u_int _nWeaponHitFrame[6];
 static u_char _nHitCnt[4];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): six CModelData pointers (Init__8CScene05 stores them, Finish reads them): 48 bytes on x86-64 */
+static u_char pModelData[48] __attribute__((aligned(16)));
+#else
 static u_char pModelData[32];
+#endif
 
 /* .data 24 B */
 static u_int _nWeaponHitFrame[6] = {
@@ -17,4 +22,8 @@ static u_int _nWeaponHitFrame[6] = {
 /* .sbss 4 B, size from next symbol */
 static u_char _nHitCnt[4];
 /* .bss 32 B, size from next symbol */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+static u_char pModelData[48] __attribute__((aligned(16)));
+#else
 static u_char pModelData[32];
+#endif

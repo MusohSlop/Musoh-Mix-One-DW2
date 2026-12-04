@@ -867,7 +867,7 @@ static __inline__ void dw2n_interpolate_node(void *out, const void *a, const voi
    does one, keeping w; from two on, each w becomes 1: the block's VF3 starts as VF0) */
 static __inline__ void dw2n_vector3n_muladd(void *self, float scale, const void *other)
 {
-    unsigned int count = *(unsigned int *)((char *)self + 8), i;
+    unsigned int count = *(unsigned int *)((char *)self + 2 * sizeof(void *)), i; /* after the data and end pointers */
     char *p = *(char **)self;
     const char *q = *(char *const *)other;
     if (count < 2) {

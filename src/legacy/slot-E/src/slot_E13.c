@@ -7,7 +7,13 @@ extern u8 *_pgsDBuff;
 void RestrictInLine__14CEulerClothObjiRC7CVector(void *self,int index,const void *direction) {
     Vector16 copy;
     Restriction *r;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): members at their x86-64 offsets (the classes' layouts as the C++ units compile them on
+   x86-64: tools/pc_port/m64_views.py); pointer members are 8 bytes */
+ self=(u8 *)self+0x18158;
+#else
     self=(u8 *)self+0xc0dc;
+#endif
     r=&(*(Restriction **)self)[index];
     sceVu0CopyVector(&copy,__opRA3_f__7CVector(direction));
     r->direction=copy;
@@ -16,7 +22,11 @@ void RestrictInLine__14CEulerClothObjiRC7CVector(void *self,int index,const void
 void RestrictInPlane__14CEulerClothObjiRC7CVector(void *self,int index,const void *direction) {
     Vector16 copy;
     Restriction *r;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+ self=(u8 *)self+0x18158;
+#else
     self=(u8 *)self+0xc0dc;
+#endif
     r=&(*(Restriction **)self)[index];
     sceVu0CopyVector(&copy,__opRA3_f__7CVector(direction));
     r->direction=copy;

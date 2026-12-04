@@ -28,20 +28,40 @@ struct Cloth207 { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 
 #else
 struct Cloth207 { char pad[0x80b0]; bool reset; };
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor (CBaseModelObj, CLightModelObj: 0x190 bytes on x86-64) at its x86-64 offsets: parent 0xf0,
+   the motion 0x100 (24 bytes), the model 0x148, active 0x154; the pads cover the previous motion, the matrices
+   and the light model's pointers (tools/pc_port/m64_views.py) */
 struct Actor207 {
+    char dw2_a0[0] __attribute__((aligned(16)));
+#else
+struct Actor207 {
+#endif
     char pad0[86];
     unsigned char visible, pad1, draw;
     char pad2[3];
     void *vtbl;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    char pad3[136];
+#else
     char pad3[128];
+#endif
     Actor207 *parent;           /* 0xe0 */
     int bone;                   /* 0xe4 */
     Motion207 motion;           /* 0xe8 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    char pad4[48];
+#else
     char pad4[28];
+#endif
     ModelData207 *model;        /* 0x114 */
     int pad5;
     int active;                /* 0x11c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    char pad6[56];
+#else
     char pad6[32];
+#endif
     void Visible(bool b) { visible = b; }
     void Enable(bool b) { active = b; draw = b; }
     void Show(bool b) { active = b; visible = b; }
@@ -74,7 +94,11 @@ extern Human207 *_10CBaseScene$m_soldierArray[];
 extern int _13CSceneManager$m_nCurrentTick, nMaxSoldier;
 extern bool _23CEulerGlobalInteraction$s_bUseWorldWind;
 struct Sprite207 { char pad[240]; int id, pad2, enabled; };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+struct SpriteManager207 { char pad[0x8010]; Sprite207 *sprite; };
+#else
 struct SpriteManager207 { char pad[0x400c]; Sprite207 *sprite; };
+#endif
 extern SpriteManager207 *_13CSceneManager$m_pSpriteManager;
 extern void *_13CSceneManager$m_pLightManager, *_13CSceneManager$m_pCamera;
 extern "C" int rand(void);

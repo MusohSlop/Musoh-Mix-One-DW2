@@ -1,6 +1,12 @@
 extern "C" {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor's mode (CBaseModelObj's active flag) at 0x154; the scene's first word is its vtable pointer */
+struct Actor {char pad[86];unsigned char flag86;char pad2;unsigned char flag88;char pad3[251];bool mode;};
+struct Scene {void *unknown;struct Actor *hero,*other;int kind;};
+#else
 struct Actor {char pad[86];unsigned char flag86;char pad2;unsigned char flag88;char pad3[195];bool mode;};
 struct Scene {int unknown;struct Actor *hero,*other;int kind;};
+#endif
 extern struct Actor *horses[4096],*soldiers[4096];extern int S04_SOLDIER_NUM;extern float g_fPI;
 extern void *locus,*effect2d,*effect3d;
 extern void AttachHorse__9CHumanObjP9CHorseObj(struct Actor*,void*),RotateX__7CMatrixf(struct Actor*,float),DeleteLocus__6CLocusi(void*,int),ClearLocus__6CLocus(void*),ClearParticle__9CEffect3D(void*),ClearFrameBuffEffect__9CEffect2D(void*),FinishStage__2SRv(void),scene_trace(const char*,...);

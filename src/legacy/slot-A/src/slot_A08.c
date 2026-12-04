@@ -21,5 +21,13 @@ u32 *SetFrameBuffGSReg__9CEffect2DPUi(void *self,u32 *p) {d2_u64 q[8];(void)self
 #else
 u32 *SetFrameBuffGSReg__9CEffect2DPUi(void *self,u32 *p) {u64 *q;(void)self;*p++=0x10000005;*p++=0;*p++=0x13000000;*p++=0x50000005;q=(u64 *)p;q[0]=0x1000000000008004ULL;q[1]=14;q[2]=0x44;q[3]=0x42;q[4]=0x50042;q[5]=0x47;q[6]=0x60;q[7]=0x14;q[8]=0x10100008cULL;q[9]=0x4e;return p+20;}
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): members at their x86-64 offsets (the classes' layouts as the C++ units compile them on
+   x86-64: tools/pc_port/m64_views.py); pointer members are 8 bytes */
+/* (CLocus: the basis matrix at 0x1170, the entries from 0x90) */
+void MakeBasisMatrix__6CLocus(void *self) {float *p=(float *)((u8 *)self+0x1170);p[0]=-.5f;p[1]=1.5f;p[2]=-1.5f;p[3]=.5f;p[4]=1.f;p[5]=-2.5f;p[6]=2.f;p[7]=-.5f;p[8]=-.5f;p[9]=0.f;p[10]=.5f;p[11]=0.f;p[12]=0.f;p[13]=1.f;p[14]=0.f;p[15]=0.f;}
+void SetLocusColor__6CLocusiPUcT2(void *self,s32 i,const u8 *a,const u8 *b) {if(i<6){u8 *p=(u8 *)self+(i*720+144);p[0x2bc]=a[0];p[0x2bd]=a[1];p[0x2be]=a[2];p[0x2bf]=a[3];p[0x2c0]=b[0];p[0x2c1]=b[1];p[0x2c2]=b[2];p[0x2c3]=a[3];}}
+#else
 void MakeBasisMatrix__6CLocus(void *self) {float *p=(float *)((u8 *)self+0x1160);p[0]=-.5f;p[1]=1.5f;p[2]=-1.5f;p[3]=.5f;p[4]=1.f;p[5]=-2.5f;p[6]=2.f;p[7]=-.5f;p[8]=-.5f;p[9]=0.f;p[10]=.5f;p[11]=0.f;p[12]=0.f;p[13]=1.f;p[14]=0.f;p[15]=0.f;}
 void SetLocusColor__6CLocusiPUcT2(void *self,s32 i,const u8 *a,const u8 *b) {if(i<6){u8 *p=(u8 *)self+(i*720+128);p[0x2bc]=a[0];p[0x2bd]=a[1];p[0x2be]=a[2];p[0x2bf]=a[3];p[0x2c0]=b[0];p[0x2c1]=b[1];p[0x2c2]=b[2];p[0x2c3]=a[3];}}
+#endif

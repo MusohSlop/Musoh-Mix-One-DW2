@@ -48,6 +48,17 @@ void OptionAdviceStandard(void)
     if (*(int *)(ocp+0x38d7c) == 6) KWindowPos(0,336);
     else KWindowPos(0,400);
 }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): an event robot (include/dw2_listobj.h): its battle unit at 0x20 (active at 0x210 of it, the
+   position at 0x1d0: include/026_unitalgo.h), its parameters at 0x2b0 */
+void draw_evrob(unsigned char *object)
+{
+    unsigned char *weapon = object + (__SIZEOF_POINTER__ == 8 ? 0x2b0 : 0x260);
+    unsigned char *model = object + (__SIZEOF_POINTER__ == 8 ? 0x20 : 16);
+    if (!model[__SIZEOF_POINTER__ == 8 ? 0x210 : 0x1e0] && bInViewVolume(object + (__SIZEOF_POINTER__ == 8 ? 0x1f0 : 0x1b0)))
+        SetDispModelWeapon(model,weapon[16],weapon[17]);
+}
+#else
 void draw_evrob(unsigned char *object)
 {
     unsigned char *weapon = object + 0x260;
@@ -55,6 +66,7 @@ void draw_evrob(unsigned char *object)
     if (!model[0x1e0] && bInViewVolume(object + 0x1b0))
         SetDispModelWeapon(model,weapon[16],weapon[17]);
 }
+#endif
 void FlushSndReq(int wait)
 {
     if (uSndBatchCnt) {

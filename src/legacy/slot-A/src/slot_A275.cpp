@@ -7,7 +7,12 @@ inline CMatrix::operator MatrixRaw&(){return data;}
 typedef float VectorRaw[4];
 struct CVector {VectorRaw data __attribute__((aligned(16)));operator VectorRaw&(){return data;}};
 struct Particle {CVector pos,vel;float size,rot;unsigned char alpha;char pad[7];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): CEffect3D at its x86-64 offsets (tools/pc_port/m64_views.py) */
+struct Effect {char pad[128];Particle spark[10][20];unsigned char mode;};
+#else
 struct Effect {char pad[112];Particle spark[10][20];unsigned char mode;};
+#endif
 struct Color {unsigned char r,g,b,a;};
 extern void*camera;
 extern float texcoords[4][4],positions[2][4][4];

@@ -1,5 +1,10 @@
 struct Obj266{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];virtual ~Obj266();virtual void Update();void Visible(bool b){visible=b;}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor's active flag (CBaseModelObj) at 0x154 */
+struct Actor266{char pad0[86];unsigned char visible,pad1,draw;char pad3[251];bool active;void Visible(bool b){visible=b;}void Enable(bool b){active=b;draw=b;}};
+#else
 struct Actor266{char pad0[86];unsigned char visible,pad1,draw;char pad3[195];bool active;void Visible(bool b){visible=b;}void Enable(bool b){active=b;draw=b;}};
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Scene266{void*unknown;Actor266*actors[7];Actor266*soldiers[16];int ticks[4];int cut;};
 #else
