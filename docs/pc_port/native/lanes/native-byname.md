@@ -249,3 +249,14 @@ after, the tests item by item, every "Decided (agent)".
   3583's two values swapped between the programs.
 - Decided (agent): pointers64.md (native-m64-run's generated table) is not regenerated in this lane: its generator
   compiles every unit for x86-64 and that lane edits it now; its two ref_prim rows go at main's merge.
+- 2026-12-03 (third run, final tests at 123df7b40, main 3b2708a2f built beside (US) and region builds of both trees
+  (JP 2010, EU/FR/DE 2055 units, 0 failed), both `DW2_DIGESTREL=1 DW2_SENDHASH=1`, side by side; main had not moved):
+  US opening 14,608 ticks every tick equal, 53/55 frames (2700/2800, the blur), 14,399 draw hashes of which 36 differ,
+  all with the same command counts (the blur's windows 2667-2809, 13343-13492 and lone ticks 2133/12824, 3583/14274;
+  a second run: 2133 equal, 3583's values swapped: variance); Free Mode 13,808 ticks every tick equal, 30/30, 13,778
+  hashes all equal; soak 29,219 ticks every tick equal, 30/30, 29,181 hashes all equal. JP, EU, FR, DE Free Mode
+  (region_run.sh, 330 s): digest every tick equal (8,464, 12,305, 12,582, 13,307), 30/30 frames and every hash equal
+  in each (8,434, 12,267, 12,544, 13,269), no float trap. The Windows host builds (port/host_windows/build.sh:
+  dw2-us.exe, dw2.exe, dw2-launcher.exe; not run: Defender). packet_words.py PASS (read rows 5 -> 0, vif sites 30 ->
+  25); `final_audit.py port` PASS (0 outside 26 documented). verify5: 29 wave units and 14 legacy units (16
+  functions) match in all five releases (the commit message lists them).
