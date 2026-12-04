@@ -275,6 +275,12 @@ public:
             int n = t->VertexCount();
             int q = (n * 6 + 5) / 4;
             qwc = q;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* PC: this frame's vertices from word 1 (CLOTH_UPDATE_PACKET), handed to the natives by name
+               (dw2_scene_stream in AddChunk): no UNPACK before them, no MSCNT after */
+            for (int j = 0; j < 2; j++)
+                buf[j] = (unsigned int *)memalign(16, qwc * 16);
+#else
             int words = q * 4 - 2;
             int rest = words - n * 6;
             unsigned int vif = SCE_VIF1_SET_UNPACK(n * 2 + 1 | 0x8000, n * 2, 0x08, 0);
@@ -286,6 +292,7 @@ public:
                 for (int k = 0; k < rest; k++)
                     *p++ = 0;
             }
+#endif
         }
         ~CClothPrim();
     };

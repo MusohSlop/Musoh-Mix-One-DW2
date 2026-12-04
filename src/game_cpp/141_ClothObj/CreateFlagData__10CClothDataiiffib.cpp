@@ -193,10 +193,21 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         c->reserved[1] = 0;
         c->reserved[2] = 0;
         c->packet = pkt;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        {   /* PC: the strip's stream by name (port/include/dw2_native.h) where the PS2 had its UNPACK: the run, the
+               texture coordinates and the colours after it, four-word vectors to TOP */
+            dw2_stream *s = (dw2_stream *)pkt->vif;
+            s->form = DW2_STREAM_V4;
+            s->cont = 0;
+            s->at = 0;
+            s->count = w * 2 * StripVertexQwords + 1;
+        }
+#else
         pkt->vif[0] = 0;
         pkt->vif[1] = 0;
         pkt->vif[2] = 0;
         pkt->vif[3] = VifUnpackV4_32 | VifTops | ((w * 2 * StripVertexQwords + 1) << 16);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
         /* PC: the strip's run (port/include/dw2_native.h) where the PS2 had its GIF tag: its vertices, a strip
            shaded and textured (fogged when vertical) */

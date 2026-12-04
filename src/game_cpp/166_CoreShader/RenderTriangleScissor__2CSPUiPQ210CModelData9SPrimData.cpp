@@ -109,12 +109,12 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
     u32 size = prim->size;
     u32 *chunk = prim->data;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (dw2_scene_on())
-        return dw2_scene_batch(p, chunk, size);     /* PC: the batch as a scene job */
-#endif
+    return dw2_scene_batch(p, chunk, size);     /* PC: the batch as a scene job */
+#else
     p[2] = 0;
     p[3] = 0;
     p[0] = size | 0x40000000;
     p[1] = (u32)chunk;
     return p + 4;
+#endif
 }

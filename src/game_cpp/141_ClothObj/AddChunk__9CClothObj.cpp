@@ -89,6 +89,12 @@ public:
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_native.h"
+/* PC: a cloth's vertex count, as CClothPrim's constructor takes it (SClothTex::VertexCount, 141_ClothObj.h) */
+static inline unsigned int ClothVertexCount(const CClothTex *t)
+{
+    unsigned int n = t->addr[1] & 0x7fff;
+    return n ? n : t->addr[4] & 0x7fff;
+}
 #endif
 
 static inline void Put1(unsigned int *&p, unsigned int a) { *p = a; p++; }
@@ -107,26 +113,26 @@ unsigned int *CClothObj::AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim
         GetLocalToWorldMatrix(matrix);
     }
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (dw2_scene_on()) {
-        /* PC: the matrix (copied, as it was into the packet), the cloth's texture coordinates and colours and this
-           frame's vertices as scene jobs (port/include/dw2_native.h) */
-        for (it = prims.Begin(); it != prims.End(); it++) {
-            CClothPrim *prim = *it;
-            if (prim->tex->texture != texture) {
-                texture = prim->tex->texture;
-                packet = manager->AddChunk(packet, texture, 0);
-            }
-            if (count < 2) {
-                packet = dw2_scene_mode(packet, 0);
-                packet = dw2_scene_matrix(packet, 274, &matrix, 4, 1);
-            }
-            count++;
-            packet = dw2_scene_batch(packet, prim->tex->addr, prim->tex->size);
-            packet = dw2_scene_batch(packet, prim->buf[prim->index], prim->qwc);
+    /* PC: the matrix (copied, as it was into the packet), the cloth's texture coordinates and colours and this
+       frame's vertices as scene jobs (port/include/dw2_native.h) */
+    for (it = prims.Begin(); it != prims.End(); it++) {
+        CClothPrim *prim = *it;
+        if (prim->tex->texture != texture) {
+            texture = prim->tex->texture;
+            packet = manager->AddChunk(packet, texture, 0);
         }
-        return packet;
+        if (count < 2) {
+            packet = dw2_scene_mode(packet, 0);
+            packet = dw2_scene_matrix(packet, 274, &matrix, 4, 1);
+        }
+        count++;
+        packet = dw2_scene_batch(packet, prim->tex->addr, prim->tex->size);
+        {   /* this frame's n positions and n normals (three floats each) to TOP + 2n + 1, then continued */
+            unsigned int n = ClothVertexCount(prim->tex);
+            packet = dw2_scene_stream(packet, prim->buf[prim->index] + 1, n * 2 + 1, n * 2, DW2_STREAM_V3, 1);
+        }
     }
-    return packet;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+    return packet;
 #else
     for (it = prims.Begin(); it != prims.End(); it++) {
         CClothPrim *prim = *it;

@@ -4,7 +4,7 @@ extern "C" void sceVu0CopyMatrix(void*,const void*);
 /* PC: the packet as the PS2 wrote it, its 9 quadwords (qw 8-16) then handed over as a scene job (port/include/dw2_native.h) */
 #include "dw2_native.h"
 static U*MakeParticleDataPS2(U*p,float uv[4][4],float pos[4][4]);
-U*g_MakeParticleDataPacketCNT(U*p,float uv[4][4],float pos[4][4]){if(!dw2_scene_on())return MakeParticleDataPS2(p,uv,pos);MakeParticleDataPS2(p,uv,pos);return dw2_scene_block(p,8,p+4,9,1);}
+U*g_MakeParticleDataPacketCNT(U*p,float uv[4][4],float pos[4][4]){MakeParticleDataPS2(p,uv,pos);return dw2_scene_block(p,8,p+4,9,1);}
 #define g_MakeParticleDataPacketCNT MakeParticleDataPS2
 static
 #endif

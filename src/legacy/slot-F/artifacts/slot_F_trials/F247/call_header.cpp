@@ -18,8 +18,7 @@ static inline void AddCall(u32*&packet,u32*engine){packet[0]=0x50000000;packet[1
 u32*CSceneManager::RenderScene(u32*packet){
  packet=RenderSceneSetup(packet);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- if(dw2_scene_on())packet=dw2_scene_engine(packet,!m_pLightManager->mode?DW2_PARALLEL_ENGINE:DW2_POINT_ENGINE,1);
-/* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+ packet=dw2_scene_engine(packet,!m_pLightManager->mode?DW2_PARALLEL_ENGINE:DW2_POINT_ENGINE,1);
 #else
  if(!m_pLightManager->mode)AddCall(packet,ParallelEngine);else AddCall(packet,PointEngine);
  *packet++=0;*packet++=0;
