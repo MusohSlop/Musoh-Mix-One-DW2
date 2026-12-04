@@ -187,7 +187,8 @@ game's constructors run, in the Linux program's order, and `main` opens the wind
 the sound, points `dw2_host` at them (`dw2_host.h`) and starts the game's `main` on a thread with a 16 MB stack and
 the floating-point modes the port's constructors set (the EE's rounding and flushing); the first thread runs the
 window. The image is relocatable and Windows puts it where it likes (`DYNAMIC_BASE`; its preferred base is high,
-0x60000000, where the game's numbers do not fall: the tick digest takes a word that points into the program for a pointer). No PS2 address is mapped and no address range is held.
+0x60000000, where the game's numbers seldom fall: the tick digest takes a word that points into the program's data,
+or at one of its functions' first instruction, for a pointer). No PS2 address is mapped and no address range is held.
 
 **The C library.** MinGW's directly: memory and string functions, MinGW's C99 formatted output (glibc's
 formatting), `atoi`. The float maths (`sinf`, `powf`, ...) are not MinGW's but newlib's single-precision ones, the
@@ -214,7 +215,10 @@ program and exit code 4. `DW2_CRASHTEST=N` tries it.
 Linux program (`tools/pc_port/win_ab.sh`): its tick digest and its frames compare with the Linux program's baselines.
 `DW2_DIGESTMAP` (the Linux program's symbols) makes its canonical words the Linux program's: this program lays out
 its data and code otherwise, so a pointer into them is hashed as the address of the same object in the Linux
-program (`dw2_win_canon`, `port/src/heap.c`).
+program (`win_canon` in `host_main.c`, called by the digest in `port/src/heap.c`). A word in the code's range is
+taken for a pointer only when it is a function's first instruction: other words there are numbers (a float in a
+game structure can fall in that range on Windows and not on Linux). Five releases' standing tests
+(`tools/pc_port/standing5.sh` with `WIN=`) run the Windows programs under Wine against the Linux programs' records.
 
 **Window, pad and sound.** `video.c` owns the window and the picture settings. `vk.c` is the Vulkan side: the
 swapchain, the movie player's pictures handed to `dw2_host->present`, and the GPU renderer the port draws through
