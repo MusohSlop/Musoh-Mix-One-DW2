@@ -188,6 +188,9 @@ for _name, _pairs in {
         # 0x1fc, 0x21c, 16-aligned from 0x90 and 0x120) and its group (0x14e0; 0x1730: nine units, a pointer at
         # 0x14dc), as unit_algo_one.c's Unit and UnitGroup
         'shift_same_lifetimes.c': [
+            # the rider's horse is a frame (021_frame.h): its motion at 0x3c, 0x58 on x86-64 (rotate_to_target_cavarly.c)
+            ('typedef struct {char p[0x3c];unsigned short action;} Mount;',
+             'typedef struct {char p[sizeof(void *)==8?0x58:0x3c];unsigned short action;} Mount;'),
             (' char p2[0xc];unsigned char team;char p3[0x27];unsigned *status;',
              ' char p2[0xc];unsigned char team;char p3[0x23];void *dw2_p70;unsigned *status;'),
             (' char p4[0x10];Mount *mount;short action;char p5[6];float angle;',

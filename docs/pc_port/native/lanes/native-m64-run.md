@@ -124,6 +124,12 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   named offsets per width. The soak is still equal only to tick 21236. 32-bit US: 2071 of 2071 objects identical to
   main's. verify5: the 8 wave units match in all five releases; the 5 legacy units match in jp/us, and in eu/fr/de
   all but slot_E225 (which fails there at the parent commit too: a jp/us-only unit).
+- 2026-12-04, second run, commit 8: **the soak and the opening are digest-equal to their ends** (US, headless,
+  DW2_DIGESTHEAP=1 in both): the soak 41231 ticks, all 41227 common ticks equal (PASS); the opening 22056 ticks,
+  all 22037 equal (PASS); Free Mode 41127 ticks, all 41121 equal (PASS). The soak's 21237 was the SDK-assisted
+  shift_move_90_same_dir (shift_same_lifetimes.c): its view of the rider's horse read the motion at 0x3c, which is
+  0x58 on x86-64, so the 64-bit program took the rand() branch (a PC_SDK_PATCH pair in pc_syntax.py). The opening's
+  19488 went with it. 32-bit US: 2071 of 2071 objects identical to main's.
 
 ## How to run (guest)
 
@@ -450,3 +456,7 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   - The opening's 16699 divergence: only the rand word. A rand trace (services.c rand() with the caller, patched
     in a scratch tree only) showed _SetEvSandSmoke0Sub's random_size calls in the 32-bit program only:
     bInViewVolume was given the robot at +480.
+  - The soak's 21237 divergence: only the rand word. The rand trace put an extra rand() in shift_move_90_same_dir
+    at tick 21236 in the 64-bit program; a trace of its call sites (scratch tree only) showed both programs calling
+    it from move_to_target_org, so the difference was inside: the SDK-assisted body's `Mount` view (the rider's
+    horse, a frame) had the motion at 0x3c in both widths. No other SDK-assisted source declares a horse view.
