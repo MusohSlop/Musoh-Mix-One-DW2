@@ -15,7 +15,7 @@ typedef struct {float time;char pad[48];Model *model;char pad1[4];short motion;c
    the cont-list object with their list nodes' pointers named; the unit at 0x20 on x86-64 (include/dw2_listobj.h) */
 typedef struct {char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_pad10[0x50];Frame frame;} Unit;
 typedef struct {char pad[8];void *dw2_next,*dw2_prev;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned short timer;} Effect;
-#define DW2_EVROB_POSITION (__SIZEOF_POINTER__ == 8 ? 480 : 432)
+#define DW2_EVROB_POSITION (__SIZEOF_POINTER__ == 8 ? 496 : 432)   /* (64-bit: the unit at 0x20, its frame at +0x50, the pivot at frame+0x180) */
 #else
 typedef struct {char pad[96];Frame frame;} Unit;
 typedef struct {char pad[16];unsigned short timer;} Effect;

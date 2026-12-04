@@ -114,6 +114,16 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   is main's (lockstep A/B PASS). Left: the soak from tick 21237 and the opening from tick 16699 (not looked at yet);
   carve hooks for the gobj, fobj, line and unit-line heaps when a digest word points there; the hosted runs
   (shot_compare); goal 2 (jp, eu, fr, de Free Mode in 64-bit); goal 3 (the 64-bit Windows program under wine64).
+- 2026-12-04, second run, commit 7 (the robot position, the bow lock, raw offsets): the opening is equal through
+  tick 19487 (was 16698; run 22053 ticks, no crash): slot_E225 (the linked SetEvSandSmoke0) tested the event
+  robot's view volume at 480, not 496 (the unit at 0x20, its frame at +0x50, the pivot at frame+0x180), so the
+  64-bit program skipped _SetEvSandSmoke0Sub's rand() calls. BowPlayer's lock (gPlayerData+0x1c, an int to
+  action.c and init_player) is a heap-arena offset plus one on x86-64 (dw2_fileptr.h DW2_HEAP_AT/WORD/HEAP32;
+  the digest's seg kind `h`). Raw 32-bit frame offsets mapped in slot_C (RenewItemResult: the input word),
+  slot_A122 (disp_shadows), slot_A113 (set_minimap), slot_A17 (IMES_MoveInfo); platform.c's DW2_UNITLOG takes
+  named offsets per width. The soak is still equal only to tick 21236. 32-bit US: 2071 of 2071 objects identical to
+  main's. verify5: the 8 wave units match in all five releases; the 5 legacy units match in jp/us, and in eu/fr/de
+  all but slot_E225 (which fails there at the parent commit too: a jp/us-only unit).
 
 ## How to run (guest)
 
@@ -420,3 +430,23 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
       horse_action, init_horse, two in __8CGrayOutii) fail the same at main's tree. Legacy: jp 643 exact and 0
       failed claims, us 628/14, eu 600/39, fr and de 599/40, the same numbers at main's tree.
     - data_check, the 33 data units this branch edits: 165/165 MATCH (five releases).
+- 2026-12-04, second run:
+  - Decided (agent): BowPlayer's lock stays in its 4-byte slot at gPlayerData+0x1c on x86-64, as the target's
+    heap-arena offset plus one (dw2_fileptr.h DW2_HEAP_AT / DW2_HEAP_WORD; heap.c exports the arena start on
+    64-bit only). action.c (`aiming = 0`) and init_player (`state = 0`) use the same word as an int, so moving the
+    pointer elsewhere would split one value in two. PlayerData declares it DW2_HEAP32(void); digest_map.py turns
+    such a member into seg kind `h`, which digest64.c maps through the arena like a pointer.
+  - Decided (agent): platform.c's DW2_UNITLOG takes named offsets per width (UL_* macros: the display model 0x2250,
+    its sides at 0x3d0); on 64-bit it skips the packet dump (no PS2 packet layout to read).
+  - Decided (agent): the event robot's view-volume position is 496 on x86-64 in slot_E225 and SetEvSandSmoke0.c
+    (504 = 496 + 8 for g_InitEvBlast's EvRobot pad); the wave unit's views copy slot_E225's, the one linked.
+  - Decided (agent): raw 32-bit offsets in linked legacy units are fixed per unit in their PC branch (a
+    `__SIZEOF_POINTER__ == 8 ? 64 : 32` choice or a small offset map such as slot_A122's DW2_SHF). Leads come from
+    a scan of the linked legacy units for `*(T *)(p + N)` outside pointer-size conditionals (kept in the scratch
+    tools, not committed: most hits are packet or data buffers whose layout is the same in both widths).
+  - Checked, nothing to do: ZsortEffectObj (6400 bytes on x86-64) and _sMotEveData (1028 words) were sized in the
+    first run (the data units); CCamera, CLightManager, CSprite, CFixModelObj, CWinDib and the packet buffers in
+    A53, A22, G06, F06, F103, A123, A96, C25 and D27 have the same offsets in both widths.
+  - The opening's 16699 divergence: only the rand word. A rand trace (services.c rand() with the caller, patched
+    in a scratch tree only) showed _SetEvSandSmoke0Sub's random_size calls in the 32-bit program only:
+    bInViewVolume was given the robot at +480.

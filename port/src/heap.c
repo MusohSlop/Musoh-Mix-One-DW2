@@ -20,6 +20,10 @@ char *getenv(const char *name);
 #define MAP_ANONYMOUS 0x20
 
 static dw2_uptr heap_lo, heap_hi;       /* the allocator's arena (heap_arena) */
+#if __SIZEOF_POINTER__ == 8
+/* the arena's start, for a heap pointer the game keeps in a 4-byte word (dw2_fileptr.h DW2_HEAP_AT) */
+char *dw2_heap_base;
+#endif
 
 
 /* The PS2 heap runs from the program's _end to the 64 KB stack under 0x1ff0000: 27.07 MB on the US disc, less on
@@ -82,6 +86,9 @@ static void heap_arena(void)
         heap_lo = ((dw2_uptr)p + 0xffffu) & ~(dw2_uptr)0xffffu;
         heap_hi = heap_lo + size;
     }
+#if __SIZEOF_POINTER__ == 8
+    dw2_heap_base = (char *)heap_lo;
+#endif
     snprintf(line, sizeof line, DW2_PX "-" DW2_PX " (%u KB)", DW2_PXA(heap_lo), DW2_PXA(heap_hi), (unsigned int)(heap_hi - heap_lo) / 1024);
     dw2_log("heap: the arena at ", line);
     heap_check();

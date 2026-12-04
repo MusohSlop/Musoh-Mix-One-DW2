@@ -13,7 +13,9 @@
        obj K SIZE32 STRIDE32 STRIDE64 COUNT    object K (0 maindata, 1 group_info, 2 gPlayerData, 3 the unit groups)
        seg KIND OFF32 OFF64 LEN                its parts per element: c copied, p a pointer (LEN 4), z zero,
                                                r a DW2_REL32 word (4 bytes in both: its target's offset from
-                                               group_info here, dw2_fileptr.h; a pointer in the 32-bit program)
+                                               group_info here, dw2_fileptr.h; a pointer in the 32-bit program),
+                                               h a DW2_HEAP32 word (its target's offset in the heap arena plus
+                                               one here; a pointer in the 32-bit program)
        sym OFF64 SIZE64 CANON32 SIZE32         a symbol of this program (OFF64 from __executable_start) and the
                                                32-bit program's canonical address of the same symbol
    A heap pointer: the block it points into is found by its allocation number; DW2_ALLOCMAP names the 32-bit
@@ -448,7 +450,7 @@ const unsigned char *dw2_wide_object(int k, unsigned int *size)
         u32 room = o->count ? o->stride32 : o->size32;
         for (i = 0; i < o->nseg; i++) {
             const dseg *g = &segs[o->first + i];
-            if (g->off32 + (g->kind == 'p' || g->kind == 'r' ? 4 : g->len) > room)
+            if (g->off32 + (g->kind == 'p' || g->kind == 'r' || g->kind == 'h' ? 4 : g->len) > room)
                 continue;
             if (g->kind == 'c')
                 __builtin_memcpy(s32 + g->off32, s64 + g->off64, g->len);
@@ -458,6 +460,13 @@ const unsigned char *dw2_wide_object(int k, unsigned int *size)
                 __builtin_memcpy(&off, s64 + g->off64, 4);
                 w = off ? canon_kept(k, (u32)(s32 + g->off32 - out), (dw2_uptr)group_info + (dw2_uptr)(long)off,
                                      canon_ptr) : 0;
+                __builtin_memcpy(s32 + g->off32, &w, 4);
+            } else if (g->kind == 'h') {     /* a DW2_HEAP32 word (dw2_fileptr.h): its target's arena offset plus one */
+                u32 off, w;
+                dw2_uptr lo, hi;
+                __builtin_memcpy(&off, s64 + g->off64, 4);
+                dw2_heap_bounds(&lo, &hi);
+                w = off ? canon_kept(k, (u32)(s32 + g->off32 - out), lo + off - 1u, canon_ptr) : 0;
                 __builtin_memcpy(s32 + g->off32, &w, 4);
             } else if (g->kind == 'p') {
                 dw2_uptr v;
