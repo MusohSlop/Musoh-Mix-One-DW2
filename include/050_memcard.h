@@ -64,6 +64,52 @@
 #define MC2_WIN_Y 64
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the work pointer past the PS2 object (at 0xb0; the data unit gives Mc2Data 368 bytes), its 4-byte
+   word left in place, so that the memory card units' own views of Mc2Data (gaps sized by the PS2 offsets) keep
+   every other member where this declaration has it (tools/pc_port/m64_globals.py) */
+typedef volatile union {
+    struct {
+        int state;            /* 0x00 */
+        int pending;          /* 0x04 */
+        int retries;          /* 0x08 */
+        int command;          /* 0x0c */
+        int result;           /* 0x10 */
+        int port;             /* 0x14 */
+        int slot;             /* 0x18 */
+        int type;             /* 0x1c  async: mceGetInfoApdx */
+        int free;             /* 0x20  async: mceGetInfoApdx */
+        int formatted;        /* 0x24  async: mceGetInfoApdx */
+        int handle;           /* 0x28 */
+        int add_directory;    /* 0x2c */
+        int first[MC2_FILES];  /* 0x30 */
+        int second[MC2_FILES]; /* 0x44 (US 0x48) */
+        int free_true;        /* 0x58 (US 0x60) */
+        unsigned int dw2_work32;   /* 0x5c (US 0x64): the PS2 object's work pointer, unused on x86-64 */
+        int msg_prev;         /* 0x60  message shown in window 1 */
+        int message;          /* 0x64  message requested for window 1 (26 = none) */
+        int msg_text;         /* 0x68  KPuts handle of window 1 (MC2_TEXT_NONE = none) */
+        int msg_prev2;        /* 0x6c */
+        int message2;         /* 0x70 */
+        int msg_text2;        /* 0x74 */
+        int language;         /* 0x78 (US 0x80) */
+        int moji_size;        /* 0x7c (US 0x84) */
+#if DW2_REGION >= DW2_REGION_US
+        int moji_pitch;       /* US 0x88  second KWindowMojiSize argument */
+#endif
+        int win_x;            /* 0x80 (US 0x8c) */
+        int win_y;            /* 0x84 */
+        int win_w;            /* 0x88 */
+        int win_h;            /* 0x8c */
+        int inputx;           /* 0x90 */
+        int inputy;           /* 0x94 (US 0xa0) */
+#if DW2_REGION >= DW2_REGION_US
+        int us_extra[2];      /* US 0xa4, 0xa8  cleared by Mc2InitData */
+#endif
+    };
+    struct { unsigned char dw2_at_b0[0xb0]; void *work; };
+} MC2DATA;
+#else
 typedef volatile struct {
     int state;            /* 0x00 */
     int pending;          /* 0x04 */
@@ -102,6 +148,7 @@ typedef volatile struct {
     int us_extra[2];      /* US 0xa4, 0xa8  cleared by Mc2InitData */
 #endif
 } MC2DATA;
+#endif
 
 extern MC2DATA Mc2Data;
 

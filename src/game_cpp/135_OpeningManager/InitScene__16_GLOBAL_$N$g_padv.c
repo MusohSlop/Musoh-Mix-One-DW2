@@ -1,7 +1,13 @@
 typedef unsigned char u8;
 #include "region.h"
 typedef struct { int width,height; } DisplayInfo;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a GCC 2.9 vtable (tools/pc_port/cxx_virtual.py): entries {short delta, index; function}, 16 bytes on
+   x86-64; Init is entry 3 */
+typedef struct { u8 pad[3 * (__SIZEOF_POINTER__ == 8 ? 16 : 8)]; short adjust; short unused; int (*initialize)(void *,short,short); } SceneVtable;
+#else
 typedef struct { u8 pad[24]; short adjust; short unused; int (*initialize)(void *,short,short); } SceneVtable;
+#endif
 typedef struct { SceneVtable *vtable; } Scene;
 extern DisplayInfo *g_pDisplayInfo;
 extern int _16_GLOBAL_$N$g_pad$g_nWaitCount;

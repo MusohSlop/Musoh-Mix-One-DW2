@@ -3,7 +3,7 @@ typedef struct __attribute__((aligned(16))) {float v[4];}Vector;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct Unit {
  unsigned char pad0[0x14],role,pad15[2],side,pad18[9],status,pad22[2],character,pad25[0x40-0x25];
- float desired;unsigned char pad44[44]; void *dw2_p70;unsigned *attribute;unsigned char pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88;short motion;unsigned char pad8e[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad8e_90[4];float yaw;unsigned char pad98[0x1a0-0x98];Vector position;unsigned char pad1b0[0x30],effects,pad1e1[3];unsigned state;unsigned char pad1e8[4];short dx,dz;
+ float desired;unsigned char pad44[44]; void *dw2_p70;unsigned *attribute;unsigned char pad78[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84; void *dw2_p88;short motion;unsigned char pad8e[2]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad8e_90[4];float yaw;unsigned char pad98[120]; void *dw2_p110[3]; unsigned char dw2_pad98_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad98_120[128];Vector position;unsigned char pad1b0[0x30],effects,pad1e1[3];unsigned state;unsigned char pad1e8[4];short dx,dz;
 } Unit;
 #else
 typedef struct Unit {

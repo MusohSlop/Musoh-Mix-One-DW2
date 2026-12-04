@@ -130,6 +130,13 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   shift_move_90_same_dir (shift_same_lifetimes.c): its view of the rider's horse read the motion at 0x3c, which is
   0x58 on x86-64, so the 64-bit program took the rand() branch (a PC_SDK_PATCH pair in pc_syntax.py). The opening's
   19488 went with it. 32-bit US: 2071 of 2071 objects identical to main's.
+- 2026-12-04, second run, commit 9 (the other releases): **eu, fr and de Free Mode are digest-equal in 64-bit**
+  (headless, DW2_DIGESTHEAP=1 in both, each against its own 32-bit run): eu 41156 ticks all equal, fr 41152, de
+  41154 (PASS). jp runs 40579 ticks with no crash, equal to tick 20835 (was 9169). The other releases link wave
+  or other legacy units where the US takes a legacy unit with a 64-bit view; those views are copied over (see the
+  Log; new tools/pc_port/m64_globals.py). Mc2Data keeps its PS2 offsets on x86-64 (the work pointer past the
+  object). US 64-bit still equal to the ends: the soak 41227 ticks, the opening 22037, Free Mode 41112 (PASS).
+  32-bit objects identical to the branch point's: us 2071/2071, eu/fr/de 2084/2084, jp 2039/2039.
 
 ## How to run (guest)
 
@@ -460,3 +467,50 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     at tick 21236 in the 64-bit program; a trace of its call sites (scratch tree only) showed both programs calling
     it from move_to_target_org, so the difference was inside: the SDK-assisted body's `Mount` view (the rider's
     horse, a frame) had the motion at 0x3c in both widths. No other SDK-assisted source declares a horse view.
+- 2026-12-04, second run, commit 9 (the other releases' units):
+  - The other releases link wave units, or other legacy units (slot_B_horse*, slot_B_kc, ...), where the US link
+    takes a legacy unit that has a 64-bit PC branch. Their views kept the PS2 offsets on x86-64. Two class tools
+    find them:
+    - tools/pc_port/m64_globals.py (new) pairs the members of every view of one global (or of what a global
+      pointer points to) in the 32-bit and 64-bit objects' DWARF, and reports a view whose shift falls below
+      another view's at a lower offset. US: 4 globals disagree (Mc2Data; CSceneManager's arrays and gEventMotion
+      are benign: arrays of ints seen as one struct). EU: 5 (adds _sMotEveData, benign likewise).
+    - A scratch scan (relviews, not committed) lists the functions a release links from another source than the
+      US link, where the US source has a PC branch and the release's has none. Its EU list gave
+      Update__9CEffect2D_2.c (slot_A50), SetFlash__9CEffect2D_2.c (slot_A's accessor table),
+      __8CGrayOutii.c (slot_E06), InitScene (slot_E29) and Init__8CGrayOut.c (slot_E09). The C++ units it also
+      listed (AddFrameBuffEffect*, AddChunkFrameBuffSpr, g_SetActiveBuffForEffect) use the class members and need
+      nothing; TDSP_MoveNum and morale_auto_inclease differ from the US by mods only; ExecSplashFallsSmokeRise
+      uses 061_eveffect.h's SplashSheet, which has the 64-bit layout.
+    - The digest dumps (DW2_DIGESTDUMP=N, both widths, at the first differing tick) found the rest: EU 7971 the
+      bow vector (unit+0x230: bow_action.c had no PC view, slot_A198 has one), JP 9170 the jump-attack status
+      (check_jump_attack.c's PC view kept the 32-bit pad before the 16-aligned members).
+  - Decided (agent): the non-US units take the US legacy units' 64-bit views, copied under the same guard into
+    the wave unit (`#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8`), the PS2 text in
+    the #else. Verbatim matches were copied by a scratch script; region-specific bodies (SetFlash's EU alpha) keep
+    their region conditional inside the PC branch.
+  - Decided (agent): Mc2Data (050_memcard.h) keeps every member at its PS2 offset on x86-64, with `work` (the
+    only pointer, at 0xac) moved past the object's 0xb0 bytes through an anonymous union. 62 memcard units and
+    C294 view it by PS2 offsets; moving one pointer is cheaper than giving all of them a second layout.
+  - Decided (agent): KPutsStbSet's second parameter is an int on x86-64 (KWindowMCol.c's JP body and
+    slot_B_kc): its callers pass 0 and 11 and KPutsMain uses it as the first glyph cell, not as a pointer. The
+    four callers stay as they are.
+  - Decided (agent): cd_read's second parameter is declared `void *` in the PC branch of KPutsInit.c and
+    KPutsTexPalInit.c (where the size goes, 0 for none: slot_A333), as everywhere else in the port.
+  - Decided (agent): the dw2_carve.h hooks for the gobj, fobj, line and unit-line heaps are not added: no digest
+    word pointed into those heaps in any run (US soak, opening and Free Mode, jp/eu/fr/de Free Mode all equal).
+  - Decided (agent): digest_map.py --win64 makes the 64-bit Windows program's map from its own symbols
+    (x86_64-w64-mingw32-nm) with the 64-bit Linux program's sizes; digest64.c's symbol offsets are from the image's
+    __executable_start (pc_win.py defines it), so the same code serves both.
+  - Tests (commit 9):
+    - 32-bit objects identical to the branch point's (debug stripped): us 2071/2071, eu, fr and de 2084/2084, jp
+      2039/2039.
+    - 64-bit US headless: the soak 41231 ticks, 41227 compared, 0 differ; the opening 22057 ticks, 22037 compared,
+      0 differ; Free Mode 41112 ticks, 0 differ (PASS each).
+    - 64-bit Free Mode headless, each release against its own 32-bit run: eu 41156 compared, fr 41152, de 41154, 0
+      differ (PASS); jp 40579 ticks, no crash, ticks 20836 to the end differ (was 9170).
+    - verify5 for the 71 wave units edited or including 050_memcard.h and slot_B_horseaction, slot_B_horseback,
+      slot_B_kc: jp 164/164 and 13 exact, 0 failed claims; us 180/185, eu/fr/de 178/185; legacy us 0 exact / 9
+      failed claims, eu/fr/de 2 / 7. The same check at the parent commit (HEAD's versions of the 18 files) gives
+      the same numbers and the same failing functions: check_jump_attack (JP-only unit), KWindowMCol's four
+      (JP body), __8CGrayOutii's two in eu/fr/de; the three legacy units match in jp only, at the parent too.
