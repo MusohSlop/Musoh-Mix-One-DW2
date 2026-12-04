@@ -16,4 +16,9 @@ extern WeaponModel gModelWeapon[25];
 extern WeaponRange gWeaponRange[25];
 extern DisplayWeapons*set_disp_model(WeaponUnit*);
 extern void InitTraceData(void*,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the two weapon loci (TraceData) sit 16-aligned at 0x3d0 and 0x12a0 (slot_B_initbuffer.c's view) */
+DisplayWeapons*SetDispModelWeapon(WeaponUnit*unit,int first,int second){DisplayWeapons*p=set_disp_model(unit);if(!p)return 0;p->first.slot=32;if(first<25){p->first.model=&gModelWeapon[first];p->first.range=&gWeaponRange[first];p->first.id=first;}else{p->first.id=first<32?first:31;p->first.model=0;p->first.range=0;}p->second.slot=33;if(second<25){p->second.model=&gModelWeapon[second];p->second.range=&gWeaponRange[second];p->second.id=second;}else{p->second.id=second<32?second:31;p->second.model=0;p->second.range=0;}InitTraceData((unsigned char*)p+(__SIZEOF_POINTER__ == 8 ? 0x3d0 : 0x3b0),unit->type);InitTraceData((unsigned char*)p+(__SIZEOF_POINTER__ == 8 ? 0x12a0 : 0x1270),unit->type);return p;}
+#else
 DisplayWeapons*SetDispModelWeapon(WeaponUnit*unit,int first,int second){DisplayWeapons*p=set_disp_model(unit);if(!p)return 0;p->first.slot=32;if(first<25){p->first.model=&gModelWeapon[first];p->first.range=&gWeaponRange[first];p->first.id=first;}else{p->first.id=first<32?first:31;p->first.model=0;p->first.range=0;}p->second.slot=33;if(second<25){p->second.model=&gModelWeapon[second];p->second.range=&gWeaponRange[second];p->second.id=second;}else{p->second.id=second<32?second:31;p->second.model=0;p->second.range=0;}InitTraceData((unsigned char*)p+0x3b0,unit->type);InitTraceData((unsigned char*)p+0x1270,unit->type);return p;}
+#endif

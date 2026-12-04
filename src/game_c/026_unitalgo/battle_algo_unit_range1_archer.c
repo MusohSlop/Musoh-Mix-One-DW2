@@ -2,7 +2,12 @@
 /* SDK-assisted transfer of retained D655; only scalar abs helper changed. */
 #include "ee_macros.h"
 typedef unsigned int U;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the frame at 0x50: its motion pointer at 0x78, controls at 0x214, aim from 0x260 */
+typedef struct Unit655{unsigned char pad0[20],active,pad1[2],type,pad2[9],flags,pad3,skill,pad4[14];unsigned short timer;char pad5[12];float heading,pitch;char pad6[__SIZEOF_POINTER__ == 8 ? 48 : 44];U*status;char pad7[__SIZEOF_POINTER__ == 8 ? 404 : 364];U state;char pad8[__SIZEOF_POINTER__ == 8 ? 72 : 56];float aimPitch,aimHeading,pad9[2],targetPitch,targetHeading;}Unit655;
+#else
 typedef struct Unit655{unsigned char pad0[20],active,pad1[2],type,pad2[9],flags,pad3,skill,pad4[14];unsigned short timer;char pad5[12];float heading,pitch;char pad6[44];U*status;char pad7[364];U state;char pad8[56];float aimPitch,aimHeading,pad9[2],targetPitch,targetHeading;}Unit655;
+#endif
 extern int rand(void);
 void battle_algo_unit_range1_archer(void*context,Unit655*u,Unit655*target){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

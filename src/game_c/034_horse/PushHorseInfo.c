@@ -6,7 +6,7 @@
 #define HORSE_MAX 64
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct HorseInfo { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char unknown[32]; void *dw2_p20[2]; unsigned char dw2_unknown_28[8]; void *dw2_p30[2]; unsigned char dw2_unknown_38[136]; void *dw2_pc0[3]; unsigned char dw2_dw2_unknown_38_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_unknown_38_d0[288];void *rider;int active,field_1f8;short field_1fc,field_1fe;} HorseInfo;
+typedef struct HorseInfo { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char unknown[32]; void *dw2_p20[2]; void *dw2_p28[2]; void *dw2_p30[2]; void *dw2_p38; unsigned char dw2_unknown_3c[132]; void *dw2_pc0[3]; unsigned char dw2_dw2_unknown_38_cc[4]; char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_unknown_38_d0[220]; void *dw2_p1ac; unsigned char dw2_dw2_unknown_38_1b0[28]; void *dw2_p1cc; unsigned char dw2_dw2_unknown_38_1d0[32];void *rider;int active,field_1f8;short field_1fc,field_1fe;} HorseInfo;
 #else
 typedef struct HorseInfo {unsigned char unknown[0x1f0];void *rider;int active,field_1f8;short field_1fc,field_1fe;} HorseInfo;
 #endif

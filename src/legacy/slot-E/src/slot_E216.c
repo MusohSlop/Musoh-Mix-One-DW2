@@ -4,7 +4,11 @@ extern char gPlayerData[];
 extern int rand(void),g_GetWeatherType(void*);
 extern void _InitAllSnow(Environment*),_InitAllRain(Environment*),_InitAllHeavyRain(Environment*),_InitAllWind(Environment*);
 void _ChangeWeather(Environment *env) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ int weather=g_GetWeatherType(*(char**)(gPlayerData+(__SIZEOF_POINTER__ == 8 ? 40 : 36))+(__SIZEOF_POINTER__ == 8 ? 0x180 : 336));
+#else
  int weather=g_GetWeatherType(*(char**)(gPlayerData+36)+336);
+#endif
  if(!env->state) {
   switch(weather) {
   case 1:_InitAllSnow(env);break;

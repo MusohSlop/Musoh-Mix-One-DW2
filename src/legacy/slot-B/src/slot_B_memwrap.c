@@ -26,7 +26,11 @@ typedef struct FogInfo {float unknown[2];float near_value,far_value;float unknow
 extern FogInfo Fog_inf;
 void set_fog_param(float near_value,float far_value) {Fog_inf.near_value=near_value;Fog_inf.far_value=far_value;}
 void get_fog_param(float *near_value,float *far_value) {*near_value=Fog_inf.near_value;*far_value=Fog_inf.far_value;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct PlayerData {unsigned char unknown0[0x12];short arrow_count;unsigned char unknown1[12]; void *dw2_p20;void *motion;unsigned char unknown2[0]; void *dw2_p28[2];} PlayerData;
+#else
 typedef struct PlayerData {unsigned char unknown0[0x12];short arrow_count;unsigned char unknown1[0x10];void *motion;unsigned char unknown2[8];} PlayerData;
+#endif
 extern PlayerData gPlayerData;
 int check_player_arrow(void) {return gPlayerData.arrow_count>0;}
 extern void sceVu0TransMatrix(void *,void *,void *);

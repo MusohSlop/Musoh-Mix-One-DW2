@@ -110,7 +110,11 @@ typedef struct CuInfo {
     unsigned char type;         /* 0x17 */
     char pad18[14];
     unsigned char charid;       /* 0x26 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char pad27[(__SIZEOF_POINTER__ == 8 ? 0x230 : 0x1f0) - 0x27];   /* (64-bit: a horse's rider at 0x230, 034_horse.h) */
+#else
     char pad27[0x1f0 - 0x27];
+#endif
     struct CuInfo *rider;       /* 0x1f0 */
 } CuInfo;
 

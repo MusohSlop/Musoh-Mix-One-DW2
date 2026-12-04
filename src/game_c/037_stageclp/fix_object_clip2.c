@@ -1,15 +1,27 @@
 #include "037_stageclp.h"
 
 typedef struct FixObject {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *pad0;                 /* 0x00 */
+#else
     int pad0;                   /* 0x00 */
+#endif
     struct FixObject *next;     /* 0x04 */
     int pad8[2];
     VuVector lo;                /* 0x10 */
     VuVector hi;                /* 0x20 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *pad30;
+#else
     int pad30;
+#endif
     unsigned int attr;          /* 0x34 */
 } FixObject;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct FieldCell { FixObject *object; void *pad[7]; } FieldCell;
+#else
 typedef struct FieldCell { FixObject *object; int pad[7]; } FieldCell;
+#endif
 extern FieldCell fieldObj[][16];
 
 /* z0 is the row counter itself: the insn count at gcse decides the hash-table size, whose

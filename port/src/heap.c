@@ -141,6 +141,13 @@ unsigned int dw2_canon_word(unsigned int w)
 }
 
 #if __SIZEOF_POINTER__ == 8
+/* the 32-bit program's arena size (heap_arena: the release's PS2 heap, 16-byte rounded), for the 64-bit
+   program's digest: the 32-bit digest takes a number in that arena's range for a pointer (digest64.c) */
+unsigned int dw2_heap_size32(void)
+{
+    return (PS2_HEAP_SIZE + 15u) & ~15u;
+}
+
 /* the arena's bounds (the 64-bit program's digest, digest64.c) */
 void dw2_heap_bounds(dw2_uptr *lo, dw2_uptr *hi)
 {

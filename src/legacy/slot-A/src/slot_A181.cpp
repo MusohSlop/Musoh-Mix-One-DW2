@@ -3,7 +3,12 @@
 #endif
 extern "C" {
 typedef struct Model Model;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a battle unit: its frame (at 0x50) has the ride/rider pointers at 0x98/0xa0 and active at 0x210 */
+typedef struct Actor {char p[23];unsigned char kind;char p2[__SIZEOF_POINTER__ == 8 ? 0x80 : 108];Model *model;void *extra;char p3[__SIZEOF_POINTER__ == 8 ? 0x168 : 340];unsigned char active,hidden;} Actor;
+#else
 typedef struct Actor {char p[23];unsigned char kind;char p2[108];Model *model;void *extra;char p3[340];unsigned char active,hidden;} Actor;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Model { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[8];Actor *actor;char pad2[0]; void *dw2_pc[5]; char dw2_pad2_20[6];signed char active;char pad3[7];short distance;char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char pad4[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4_3b0[3760]; void *dw2_p1260[2]; char dw2_pad4_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4_1270[3760]; void *dw2_p2120[2]; char dw2_pad4_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad4_2130[24]; void *dw2_p2148; char dw2_pad4_214c[28]; void *dw2_p2168; char dw2_pad4_216c[28]; void *dw2_p2188; char dw2_pad4_218c[28]; void *dw2_p21a8; char dw2_pad4_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad4_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad4_21c4[28];};
 #else

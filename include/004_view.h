@@ -98,6 +98,21 @@ extern float DistVector3D(VuVector a, VuVector b);
 extern float DistVector2D(VuVector a, VuVector b);
 
 /* Collision object returned by the camera collision tests (fields used here only). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): a Gobject (attr at 0x28) and a Cobject (link at 0x18, flags at 0x2a) */
+typedef struct ColliModel {
+    void *dw2_p0[3];
+    char pad0c[16];
+    unsigned int flags;         /* 0x1c */
+} ColliModel;
+typedef struct ColliObj {
+    void *dw2_p0[3];
+    ColliModel *model;          /* 0x0c */
+    void *dw2_p10;
+    char pad14[2];
+    unsigned short flags;       /* 0x16 */
+} ColliObj;
+#else
 typedef struct ColliModel {
     char pad0[28];
     unsigned int flags;         /* 0x1c */
@@ -108,6 +123,7 @@ typedef struct ColliObj {
     char pad10[6];
     unsigned short flags;       /* 0x16 */
 } ColliObj;
+#endif
 extern int CollisionDetectFobjCamera(VuVector hit, VuVector normal, VuVector from, VuVector to);
 extern ColliObj *CollisionDetectCobjCameraTrans(VuVector hit, VuVector normal, VuVector from, VuVector to,
                                                 float *dist);

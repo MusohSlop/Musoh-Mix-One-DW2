@@ -4,8 +4,16 @@ typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ?
 #else
 typedef struct {char pad[12];short life,old_life,max_life,muso;char pad2[556];Timer timers[3];char tail[4];} Unit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[__SIZEOF_POINTER__ == 8 ? 0x1c8 : 408];unsigned short flags;} PlayerState;   /* (64-bit: 021_frame.h Frame, input at 0x1c8) */
+#else
 typedef struct {char pad[408];unsigned short flags;} PlayerState;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct {char pad[18];short arrows;char pad2[12]; void *dw2_p20;PlayerState *state;} PlayerData;
+#else
 typedef struct {char pad[18];short arrows;char pad2[16];PlayerState *state;} PlayerData;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"
 typedef struct {char pad[15920];int dw2_player_off;} MainData;   /* the player's unit: DW2_MAIN_UNIT */

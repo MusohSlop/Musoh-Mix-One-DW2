@@ -18,6 +18,10 @@ void SyncVSync(void) { int n=giVSyncCnt; while(giVSyncCnt==n) {} }
 void release_stage_light(void) {free(Stage_lightp);}
 void KPutsExit(void) {free(KanjiFont);}
 void InitAreaSe(void) {pAreaSeHead=0;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void *get_player_info_adr(void) {return unit_group+(__SIZEOF_POINTER__ == 8 ? 144*0x1730 : 0xbbe00);   /* (the player's group; 64-bit groups 0x1730 bytes) */}
+#else
 void *get_player_info_adr(void) {return unit_group+0xbbe00;}
+#endif
 void PopHorseInfo(void) {gHorseInfoTop=gHorseInfo;}
 void init_sight_stage_range(void) {Far_plus=0;init_stage_fog();}

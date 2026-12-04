@@ -381,7 +381,11 @@ def _m64_event(text):
             .replace(' unsigned char prefix[0x160];EventVector position;',
                      ' unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x150];EventVector position;')
             .replace(' unsigned char prefix[0x160];float position[4];',
-                     ' unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x150];float position[4];'))
+                     ' unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x150];float position[4];')
+            # (the event manager, 059_evefunc.h's MotEveData: its kind at 0x7e8 on x86-64, after its pointers)
+            .replace('typedef struct EventManager {unsigned char prefix[0x6d0];int type;} EventManager;',
+                     'typedef struct EventManager {unsigned char prefix[__SIZEOF_POINTER__ == 8 ? 0x7e8 : 0x6d0];'
+                     'int type;} EventManager;'))
 
 
 _M64_SHEET679 = (' unsigned char header[16];\n struct Packet679 packet[2];',
@@ -455,7 +459,10 @@ for _name, _pairs in {
                                   'extern void *memset(void *,int,__SIZE_TYPE__);')],
         # (and a pointer the call passes as 0 where the declaration said int: get_height2's ground out-pointer)
         'E434_fragmentradius.c': [('extern float get_height2(FragmentVector*,FragmentVector*,int,int);',
-                                   'extern float get_height2(FragmentVector*,FragmentVector*,void*,int);')],
+                                   'extern float get_height2(FragmentVector*,FragmentVector*,void*,int);'),
+                                  # (the fragment's Gobject: its three pointers, alpha at 0x26, attr at 0x28)
+                                  ('typedef struct FragmentModel {unsigned char prefix[26],alpha,pad1b;',
+                                   'typedef struct FragmentModel {void *dw2_p0[3];unsigned char prefix[14],alpha,pad1b;')],
         # (a coordinate node, 009_gsfunc.h's GsCoord: its two world-matrix pointers and its parent 8 bytes, the node
         # 0xa0 bytes and 16-aligned on x86-64; the display model's pointers 0x10/0x14 before its unit at 0x18)
         **{name: [('char pad80[8];struct Coord *parent;unsigned char dirty;char tail[3];} Coord;',
@@ -473,18 +480,24 @@ for _name, _pairs in {
              'typedef struct {char pad0[16];float x,y,z;char pad1[112 + (__SIZEOF_POINTER__ == 8 ? 12 : 0)];'
              'unsigned char dirty;} __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 4))) Bone;'),
             ('typedef struct {char pad0[12];Bone *bone;char pad1[8];Unit *unit;} Object;',
-             'typedef struct {char pad0[12];Bone *bone;void *dw2_p10[2];Unit *unit;} Object;')],
-        # (the horse, 034_horse.h's HorseInfo: its pointers at 0x20, 0x24, 0x30, 0x34 and its GsCoord's at
-        # 0xc0-0xc8 8 bytes, 16-aligned at 0x40 and 0xd0 on x86-64)
+             'typedef struct {char pad0[12];Bone *bone;void *dw2_p10[2];Unit *unit;} Object;'),
+            # (the display model's actor, 021_frame.h Frame: its angle at 0x64 and position at 0x70 on x86-64, after
+            # the pointers 0x20-0x38; 0x50 is the rider/horse pointer there)
+            ('typedef struct {char pad0[0x44];float heading;char pad1[8];float x,y,z;} Unit;',
+             'typedef struct {char pad0[__SIZEOF_POINTER__ == 8 ? 0x64 : 0x44];float heading;char pad1[8];float x,y,z;}'
+             ' Unit;')],
+        # (the horse, 034_horse.h's HorseInfo, a frame (021_frame.h Frame): its pointers at 0x20-0x38, 0x1ac and
+        # its GsCoord's at 0xc0-0xc8 8 bytes, 16-aligned at 0x40 and 0xd0 on x86-64)
         'horse_normal_explicit_defaults.c': [
             ('char p2[4];unsigned *status;char p3[8];Motion *motion;\n'
              ' char p4[8];short action;char p5[6];float heading;char p6[8];float position[4];\n'
              ' char p7[240];',
-             'void *dw2_p20;unsigned *status;char p3[8];Motion *motion;\n'
-             ' void *dw2_p34;char p4[4];short action;char p5[2];' + _M64_A10.replace('a10', 'a40')
+             'void *dw2_p20;unsigned *status;char p3[0];void *dw2_p28[2];Motion *motion;\n'
+             ' void *dw2_p34;void *dw2_p38;short action;char p5[2];' + _M64_A10.replace('a10', 'a40')
              + 'char dw2_p5_40[4];float heading;char p6[8];float position[4];\n'
              ' char p7[0xc0-0x60];void *dw2_pc0[3];char dw2_p7_cc[4];' + _M64_A10.replace('a10', 'ad0')
-             + 'char dw2_p7_d0[0x150-0xd0];')],
+             + 'char dw2_p7_d0[0x150-0xd0];'),
+            (' char p9[36];float desired;', ' char p9[20];void *dw2_p1ac;char dw2_p9_1b0[12];float desired;')],
         # (the cube's vertex addresses summed in a pointer-sized integer: m64_audit.py casts)
         'E430_normaloffset.c': [
             ('*a=(CrystalVector *)((unsigned int)(face->vertex[0] << 4)+(unsigned int)vertices);',
@@ -493,6 +506,55 @@ for _name, _pairs in {
              '*b=(CrystalVector *)((unsigned int)(face->vertex[1] << 4)+(__UINTPTR_TYPE__)vertices);'),
             ('*c=(CrystalVector *)((unsigned int)(face->vertex[2] << 4)+(unsigned int)vertices);',
              '*c=(CrystalVector *)((unsigned int)(face->vertex[2] << 4)+(__UINTPTR_TYPE__)vertices);')],
+        # (a field cell, fieldObj's element: eight pointers, 64 bytes on x86-64)
+        'line_bounds_expr4.c': [
+            ('typedef struct Cell {unsigned char prefix[24];LineHeader *lines;unsigned int other;} Cell;',
+             'typedef struct Cell {void *prefix[6];LineHeader *lines;void *other;} Cell;')],
+        # (views of the moving map objects under other names, found by tools/pc_port/m64_roots.py: a Mobj's three
+        # cobj pointers at 0x50/0x58/0x60 and its index at 0x68, a Cobject's position at 0x40 (link at 0x18), a
+        # Gobject's position at 0x30 (cells at 0x20))
+        'E426_mobjsnapshot.c': [
+            ('typedef struct InnerMobj {unsigned char prefix[0x20];MobjVector position;',
+             'typedef struct InnerMobj {void *dw2_p0[3];unsigned char prefix_c[0x14];MobjVector position;'),
+            ('typedef struct WrappedMobj {unsigned char prefix[12];InnerMobj *inner;unsigned char gap10[16];',
+             'typedef struct WrappedMobj {void *dw2_p0[3];InnerMobj *inner;void *dw2_p10;unsigned char gap14[12];'),
+            ('unsigned char gap4c[8],id,unused55,enabled;} MovingMobj;',
+             'void *dw2_link[2];unsigned char id,unused55,enabled;} MovingMobj;')],
+        'E433_mobjlist.c': [
+            ('typedef struct WrappedMobj {unsigned char prefix[0x20];MobjVector position;} WrappedMobj;',
+             'typedef struct WrappedMobj {void *dw2_p0[5];unsigned char prefix14[12];MobjVector position;} WrappedMobj;'),
+            ('unsigned char gap4c[8],id,type,state;} MovingMobj;',
+             'void *dw2_link[2];unsigned char id,type,state;} MovingMobj;')],
+        'C305_sdk.c': [
+            ('typedef struct {char pad0[0x14];unsigned char cell_x,cell_z,part_x,part_z;char gap18[8];float position[4];',
+             'typedef struct {void *dw2_p0[3];char pad0c[8];unsigned char cell_x,cell_z,part_x,part_z;char gap18[8];'
+             'char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float position[4];')],
+        # (the player's frame, 021_frame.h Frame: controls at 0x1c4, the ground pointer at 0x1ac, input_direction
+        # at 0x1f4 on x86-64)
+        'pad_poll.c': [
+            ('struct PadModel {unsigned char pad0[404];unsigned controls;unsigned other;short inputX,inputZ;'
+             'unsigned char pad416[28];float direction;};',
+             'struct PadModel {unsigned char pad0[__SIZEOF_POINTER__ == 8 ? 0x1c4 : 404];unsigned controls;'
+             'unsigned other;short inputX,inputZ;unsigned char pad416[12];void *dw2_p1ac;unsigned char dw2_pad1b0[12];'
+             'float direction;};')],
+        # (a Mobj's Cobject and that Cobject's Gobject, one view for both on the PS2: their vectors sit apart on
+        # x86-64, so one view each)
+        'connected_order.c': [
+            ('struct ConnectedObject {\n unsigned char pad0[12];struct ConnectedObject *geometry;\n'
+             ' unsigned char pad16[20];float height;unsigned char pad40[8];float angle,orientation;\n'
+             ' unsigned char pad56[8];float extent[7];\n};',
+             'struct ConnectedGeometry {void *dw2_p0[3];unsigned char pad0c[0x14];'
+             'char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));'
+             'float pos_x,height,pos_z,pos_w;float angle,orientation;};\n'
+             'struct ConnectedObject {void *dw2_p0[3];struct ConnectedGeometry *geometry;void *dw2_p10;'
+             'unsigned char pad14[12];char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));'
+             'float pos_x,height,pos_z,pos_w;float angle,orientation,rot_z,rot_w;float extent[7];};'),
+            (' unsigned char pad0[4];float initialHeight;unsigned char pad8[64];\n',
+             ' unsigned char pad0[4];float initialHeight;unsigned char pad8[56];void *dw2_p40[2];\n'),
+            ('extern void ResetGobjAndCobj(struct ConnectedObject*,struct ConnectedObject*,int);',
+             'extern void ResetGobjAndCobj(struct ConnectedGeometry*,struct ConnectedObject*,int);'),
+            (' struct ConnectedObject *object,*geometry;',
+             ' struct ConnectedObject *object;struct ConnectedGeometry *geometry;')],
 }.items():
     PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
 

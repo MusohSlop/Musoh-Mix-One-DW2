@@ -44,6 +44,22 @@ typedef union MotionBits {
 } MotionBits;
 
 /* Ride link of a mounted unit (fields used here). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the horse model's coordinate nodes (009_gsfunc GsCoord, 0xa0 bytes on x86-64): dirty at 0x98, node 1 at
+   0xa0, node 10 at 0x640 */
+typedef struct RideMount {
+    unsigned char pad0[16];
+    float dx;                    /* 0x10 */
+    unsigned char pad14[4];
+    float dz;                    /* 0x18 */
+    unsigned char pad1c[__SIZEOF_POINTER__ == 8 ? 124 : 112];
+    unsigned char moved;         /* 0x8c */
+    unsigned char pad8d[__SIZEOF_POINTER__ == 8 ? 7 : 3];
+    float angle;                 /* 0x90 */
+    unsigned char pad94[__SIZEOF_POINTER__ == 8 ? 0x640 - 0xa4 : 1292];
+    float head_angle;            /* 0x5a0 */
+} RideMount;
+#else
 typedef struct RideMount {
     unsigned char pad0[16];
     float dx;                    /* 0x10 */
@@ -56,6 +72,7 @@ typedef struct RideMount {
     unsigned char pad94[1292];
     float head_angle;            /* 0x5a0 */
 } RideMount;
+#endif
 struct Frame;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct RideInfo { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));

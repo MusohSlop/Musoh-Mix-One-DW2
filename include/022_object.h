@@ -104,11 +104,21 @@ typedef struct BowUnitInfo {
 } BowUnitInfo;
 struct BowUnit;
 typedef struct BowTarget {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): a battle unit, its frame (021_frame.h Frame) at 0x50: the motion state pointer at 0x78, the
+       display model at 0x98, the pivot at 0x1d0, active at 0x210 */
+    unsigned char pad0[__SIZEOF_POINTER__ == 8 ? 0x78 : 116];
+    int *state;                 /* 0x74 */
+    unsigned char pad78[__SIZEOF_POINTER__ == 8 ? 0x18 : 12];
+    struct BowUnit *unit;       /* 0x84 */
+    unsigned char pad88[__SIZEOF_POINTER__ == 8 ? 0x130 : 280];
+#else
     unsigned char pad0[116];
     int *state;                 /* 0x74 */
     unsigned char pad78[12];
     struct BowUnit *unit;       /* 0x84 */
     unsigned char pad88[280];
+#endif
     float pos[4];               /* 0x1a0 */
     unsigned char pad1b0[48];
     unsigned char alive;        /* 0x1e0 */

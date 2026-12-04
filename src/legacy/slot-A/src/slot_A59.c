@@ -19,4 +19,8 @@ float view_get_height(void*x,void*z){int one=1;int*list=&one;return get_height2(
 #else
 float view_get_height(int x,int z){int one=1;int*list=&one;return get_height2(x,z,&list,1);}
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void init_player(void){Player*d=&gPlayerData;u8*p=get_player_info_adr();d->info=p;d->motion=p+80;init_player_pos(p+(__SIZEOF_POINTER__ == 8 ? 0xc0 : 160),p+(__SIZEOF_POINTER__ == 8 ? 0xb0 : 144));   /* (the unit frame's GsCoord: 64-bit unit+0xb0) */d->timer=20;d->flags=0;d->other=0;d->state=0;d->model=SetDispModel(d->info);InitAimingTarget();}
+#else
 void init_player(void){Player*d=&gPlayerData;u8*p=get_player_info_adr();d->info=p;d->motion=p+80;init_player_pos(p+160,p+144);d->timer=20;d->flags=0;d->other=0;d->state=0;d->model=SetDispModel(d->info);InitAimingTarget();}
+#endif

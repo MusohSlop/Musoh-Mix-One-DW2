@@ -8,7 +8,11 @@ typedef struct RiderMotionEntry {
 } RiderMotionEntry;
 
 typedef struct RiderMotion {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char pad0[__SIZEOF_POINTER__ == 8 ? 0x78 : 0x74];   /* (64-bit: the unit's frame at 0x50, its second pointer at 0x28) */
+#else
     unsigned char pad0[0x74];
+#endif
     const RiderMotionEntry *entry;
 } RiderMotion;
 

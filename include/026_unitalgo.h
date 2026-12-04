@@ -10,12 +10,22 @@ typedef unsigned int U32;
 typedef struct { float v[4]; } __attribute__((aligned(16))) UVector;
 typedef struct { UVector m[4]; } UMatrix;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the horse's frame (021_frame.h Frame: its motion at 0x58, its angle at 0x64) */
+typedef struct {
+    char pad0[__SIZEOF_POINTER__ == 8 ? 0x58 : 0x3c];
+    unsigned short kind;        /* 0x3c */
+    char pad3e[__SIZEOF_POINTER__ == 8 ? 10 : 6];
+    float heading;              /* 0x44 */
+} Mount;
+#else
 typedef struct {
     char pad0[0x3c];
     unsigned short kind;        /* 0x3c */
     char pad3e[6];
     float heading;              /* 0x44 */
 } Mount;
+#endif
 
 typedef struct {
     char pad0[0x16];

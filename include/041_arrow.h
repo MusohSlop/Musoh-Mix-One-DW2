@@ -55,7 +55,12 @@ typedef struct ArrowUnit {
 typedef struct AttackData { unsigned char bytes[32]; } AttackData;
 
 /* One flying arrow (0x40 bytes). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 0x50 bytes, 16-aligned, as SetArrow2's view with its vectors (owner at 0x30, frame 0x38) */
+typedef struct __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 4))) Arrow {
+#else
 typedef struct Arrow {
+#endif
     unsigned char pad0[16];
     float pos[4];               /* 0x10 */
     unsigned char pad20[16];

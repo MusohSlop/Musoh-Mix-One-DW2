@@ -4,9 +4,18 @@
 #define DW2_FRAME_PARITY_ADDR 0x70003ffc
 #define DW2_FRAME_PARITY (*(int *)DW2_FRAME_PARITY_ADDR)
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Frames{unsigned char pad[__SIZEOF_POINTER__ == 8 ? 0xd00 : 0xbc0];float*matrix[2];}Frames;   /* (64-bit: GsCoord 0xa0 bytes: coord[20].workm) */
+#else
 typedef struct Frames{unsigned char pad[0xbc0];float*matrix[2];}Frames;
+#endif
 typedef struct Model{unsigned char pad[12];Frames*frames;}Model;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 034_horse.h HorseInfo (a frame: its pointers from 0x20, the local matrices 16-aligned) */
+typedef struct Horse{unsigned char pad[0x20];void *dw2_p20[5];Model*model;struct Horse*horse;unsigned char pad2[4];char dw2_a40[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float matrix[16];unsigned char pad3[0x40];void *dw2_pc0[3];unsigned char dw2_pcc[4];char dw2_ad0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char dw2_pd0[0xc0];unsigned char displayed;unsigned char pad4[3];int state,pad5;short frame,end;unsigned char pad6[0xc];void *dw2_p1ac;unsigned char dw2_pad1b0[0x1c];void *dw2_p1cc;unsigned char dw2_pad1d0[0x20];void*rider;int active,timer;}Horse;
+#else
 typedef struct Horse{unsigned char pad[0x34];Model*model;struct Horse*horse;unsigned char pad2[4];float matrix[16];unsigned char pad3[0x110];unsigned char displayed;unsigned char pad4[3];int state,pad5;short frame,end;unsigned char pad6[0x50];void*rider;int active,timer;}Horse;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct Bone{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char pad[128]; void *dw2_p80[2];float*parent;}Bone;
 #else

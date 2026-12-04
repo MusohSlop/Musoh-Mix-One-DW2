@@ -11,7 +11,9 @@
 
    The map (tools/pc_port/digest_map.py, from the two programs' symbols and DWARF), lines of text:
        obj K SIZE32 STRIDE32 STRIDE64 COUNT    object K (0 maindata, 1 group_info, 2 gPlayerData, 3 the unit groups)
-       seg KIND OFF32 OFF64 LEN                its parts per element: c copied, p a pointer (LEN 4), z zero
+       seg KIND OFF32 OFF64 LEN                its parts per element: c copied, p a pointer (LEN 4), z zero,
+                                               r a DW2_REL32 word (4 bytes in both: its target's offset from
+                                               group_info here, dw2_fileptr.h; a pointer in the 32-bit program)
        sym OFF64 SIZE64 CANON32 SIZE32         a symbol of this program (OFF64 from __executable_start) and the
                                                32-bit program's canonical address of the same symbol
    A heap pointer: the block it points into is found by its allocation number; DW2_ALLOCMAP names the 32-bit
@@ -31,6 +33,7 @@ void *dw2_big_alloc(unsigned int size);
 int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 unsigned int dw2_packet_canon(__UINTPTR_TYPE__ w);                      /* named_memory.c */
 void dw2_heap_bounds(dw2_uptr *lo, dw2_uptr *hi);                       /* heap.c */
+unsigned int dw2_heap_size32(void);                                     /* heap.c */
 extern unsigned int dw2_heap_changes;
 void dw2_heap_each(void (*fn)(void *ctx, dw2_uptr block, dw2_uptr end, unsigned int serial, unsigned int asked),
                    void *ctx);
@@ -201,7 +204,7 @@ static int group_off(const dobj *o, u32 d64, u32 *d32)
     u32 g = d64 / o->stride64, r = d64 % o->stride64, i;
     for (i = 0; i < o->nseg; i++) {
         const dseg *s = &segs[o->first + i];
-        u32 n64 = s->kind == 'p' ? 8 : s->len;
+        u32 n64 = s->kind == 'p' ? 8 : s->kind == 'r' ? 4 : s->len;
         if (r >= s->off64 && r < s->off64 + n64 && s->kind != 'z') {
             *d32 = g * o->stride32 + s->off32 + (s->kind == 'p' ? 0 : r - s->off64);
             return 1;
@@ -301,16 +304,35 @@ const unsigned char *dw2_wide_object(int k, unsigned int *size)
         u32 room = o->count ? o->stride32 : o->size32;
         for (i = 0; i < o->nseg; i++) {
             const dseg *g = &segs[o->first + i];
-            if (g->off32 + (g->kind == 'p' ? 4 : g->len) > room)
+            if (g->off32 + (g->kind == 'p' || g->kind == 'r' ? 4 : g->len) > room)
                 continue;
             if (g->kind == 'c')
                 __builtin_memcpy(s32 + g->off32, s64 + g->off64, g->len);
-            else if (g->kind == 'p') {
+            else if (g->kind == 'r') {     /* a DW2_REL32 word (dw2_fileptr.h): its target's offset from group_info */
+                int off;
+                u32 w;
+                __builtin_memcpy(&off, s64 + g->off64, 4);
+                w = off ? canon_ptr((dw2_uptr)group_info + (dw2_uptr)(long)off) : 0;
+                __builtin_memcpy(s32 + g->off32, &w, 4);
+            } else if (g->kind == 'p') {
                 dw2_uptr v;
                 u32 w;
                 __builtin_memcpy(&v, s64 + g->off64, 8);
                 w = canon_ptr(v);
                 __builtin_memcpy(s32 + g->off32, &w, 4);
+            }
+        }
+    }
+    /* a number that falls into the 32-bit run's arena (a digest run puts it at 0xa4000000: heap.c heap_arena),
+       as the 32-bit program's dw2_canon_word takes it: for a pointer (a member of bytes such as a group's 00 02 00 a5
+       is one). The pointers above are canonical already, none of them in that range. */
+    if (heap_canon32) {
+        u32 lo32 = 0xa4000000u, n32 = dw2_heap_size32(), w;
+        for (i = 0; i + 4 <= o->size32; i += 4) {
+            __builtin_memcpy(&w, out + i, 4);
+            if (w - lo32 < n32) {
+                w = w - lo32 + heap_canon32;
+                __builtin_memcpy(out + i, &w, 4);
             }
         }
     }

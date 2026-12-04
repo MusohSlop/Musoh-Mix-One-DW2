@@ -113,9 +113,16 @@ typedef struct EventMotionActor {
 #endif
 
 typedef struct EventManager {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC (64-bit): 059_evefunc.h MotEveData: bgm_fade at 0x7b8, the text cursor pointer at 0x7c8 */
+    char reserved000[__SIZEOF_POINTER__ == 8 ? 0x7b8 : 0x6a4];
+    int bgm_fade, bgm_count, bgm_target, bgm_start;
+    void *dw2_p6b4; char reserved6b8[16];
+#else
     char reserved000[0x6a4];
     int bgm_fade, bgm_count, bgm_target, bgm_start;
     char reserved6b4[20];
+#endif
     int stack_count;
     float angle;
     int kind, name_stage, mode;

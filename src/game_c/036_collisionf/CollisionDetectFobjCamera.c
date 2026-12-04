@@ -52,7 +52,11 @@ int CollisionDetectFobjCamera(CVec4 position_out, CVec4 normal_out,
             ee_vadd_xyzw(sample, sample, step);
             continue;
         }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        offset = x * (__SIZEOF_POINTER__ == 8 ? 64 : 32) + z * (__SIZEOF_POINTER__ == 8 ? 1024 : 512);
+#else
         offset = x * 32 + z * 512;
+#endif
         cell = (const FieldCell *)((char *)fieldObj + offset);
         previous_x = x;
         previous_z = z;

@@ -30,11 +30,28 @@ typedef struct MainData {
 extern MainData maindata;
 
 typedef struct PlayerUnit {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char pad0[__SIZEOF_POINTER__ == 8 ? 0x64 : 0x44];   /* (64-bit: 021_frame.h Frame, angle at 0x64, pos at 0x70) */
+#else
     unsigned char pad0[0x44];
+#endif
     float angle;              /* 0x44 */
     unsigned char pad48[8];
     VuVector pos;             /* 0x50 */
 } PlayerUnit;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct PlayerData {
+#if DW2_REGION >= DW2_REGION_US
+    unsigned char pad0[0x12];
+    short w12;                /* 0x12 US: set from maindata.w3e00 on a continue */
+    unsigned char pad14[12]; void *dw2_p20;
+#else
+    unsigned char pad0[32]; void *dw2_p20;
+#endif
+    PlayerUnit *unit;         /* 0x24 */
+    unsigned char pad28[0]; void *dw2_p28[2];
+} PlayerData;
+#else
 typedef struct PlayerData {
 #if DW2_REGION >= DW2_REGION_US
     unsigned char pad0[0x12];
@@ -46,6 +63,7 @@ typedef struct PlayerData {
     PlayerUnit *unit;         /* 0x24 */
     unsigned char pad28[8];
 } PlayerData;
+#endif
 extern PlayerData gPlayerData;
 
 extern int gGameMode;

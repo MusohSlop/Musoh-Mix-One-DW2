@@ -78,6 +78,13 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   words, which the map did not know: the digest's map learns them next). It faults in OpenULineFile (the field
   objects' heaps: records carved at their PS2 sizes from a file-sized block, fieldObj's 32-byte cells). Next: the
   field objects (fieldObj cells, the fobj/line/uline/gobj/cobj heaps and their records' views), then run again.
+- 2026-12-04, commit 3: the field objects, the horse as a frame, the pads, the event manager, the weapon loci, the
+  cobj and line collision records, the arrows, the digest's DW2_REL32 words and arena-range numbers. The 64-bit
+  US program runs Free Mode headless to the end of the script (41150 ticks, no crash) with the wide digest equal
+  to the 32-bit headless run's (ab/ref32, 35132 ticks) through tick 8675. At 8676 only the rand word differs
+  (a rand() call more or less in 64-bit; not yet found). Next: the rand difference at 8676 (rt.sh: the rand
+  trace with the calling functions), then on through Free Mode; then the soak and the opening (the C++ units
+  with raw offsets, slot_A02-A05, A15, A23, ...), the other releases, wine64.
 
 ## How to run (guest)
 
@@ -175,3 +182,58 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
 - Decided (agent): brbuf's event pointers live beside the buffer on x86-64 (one global), not inside it: the
   4-byte slots are followed by words other units read at fixed offsets, so widening them would move every later
   offset of ~38 units.
+- 2026-12-04, commit 3 (field objects, the horse, collisions, arrows, the digest):
+  - **The field objects**: the fobj/line/uline/gobj/cobj heaps carved at their 64-bit record sizes (twice the PS2
+    block where the file size bounds them), fieldObj's cells hold 8-byte pointers, Mobj's three cobj pointers,
+    LineRef/LineHeader (032_fobcon.h) and the cobj Polygon (040_cobcon.h, stride 0x30) with every view of them:
+    CamPolygon carries the same two extra words, LineData and LineSelection (036_collisionf.h) and
+    CheckInLineBox (slot_C211) read the line run at its 64-bit offsets, CheckInBox (slot_A285) the cobj box at
+    0x60.
+  - **The horse is a Frame** (the frame's 0x38 pointer, 0x50 on x86-64): RideMount on the 0xa0 coordinate nodes
+    (021_frame.h), the horse's motion at 0x58 (slot_B_reachpos, stop_cavarly, 026_unitalgo.h Mount with the
+    heading at 0x64), renew_frame_horse, normal_action, the horse tables sized exactly (034_horse/_data.c).
+  - The pads' info 0x58 per port (bInitPad, slot_D462); the event manager's views at MotEveData's 64-bit offsets
+    (pc_syntax `_m64_event`, 0x7e8; _SetEvScheduler, playback_camera); revise_motion_final's Unit pad 0x64; the
+    fragment record 80 bytes; the display list's entries 16 bytes (displist_refcount's field_88 an
+    `__INTPTR_TYPE__`, so the 32-bit object stays the same); the weapon loci (TraceData) at 0x3d0 and 0x12a0
+    (slot_B_setdispmodel, slot_B_dispweapon: the weapon slot was overwritten at tick 5414); Arrow and ArrowMove
+    16-aligned (0x50 records: CheckArrowHitUnit walked them at 0x48).
+  - **The digest**: digest_map's 'r' kind (DW2_REL32 words, group_info laid out as GroupInfo records); the 64-bit
+    digest maps every word in the 32-bit arena's range the way dw2_canon_word does in the 32-bit program, numbers
+    included (heap.c `dw2_heap_size32`); m64_audit `--all-regions`; new tools/pc_port/m64_roots.py (which
+    globals reach a differing word).
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072); verify5 for the 168
+    game units edited or including an edited header: jp 167/167, us 168/168, eu/fr/de 165/168 (PushHorseInfo,
+    horse_action, init_horse fail at the parent too); verify5 for the 71 legacy units: jp 131 exact (0 failed
+    claims), us 128 (3), eu/fr/de 126 (5), the same as at the parent ae1828c5c; displist_refcount exact in all
+    five; data_check.py for 034_horse/_data.c: MATCH (7/7) in all five releases; the 64-bit US Free Mode run:
+    41150 ticks, no crash, digest equal to the 32-bit reference (35132 ticks) through tick 8675; at 8676 only
+    the rand word differs.
+- Decided (agent): the field heaps get twice the PS2 block on x86-64 (records carved at their 64-bit sizes); a
+  file-sized block cannot hold the wider records and nothing reads the heap's bytes by offset.
+- Decided (agent): fieldObj's cells hold 8-byte pointers and Mobj keeps its three cobj pointers as pointers: the
+  canonical layout, as for the battle unit.
+- Decided (agent): the headless reference is the 32-bit headless run (ab/ref32), not a hosted one: same script,
+  same pads, tick for tick.
+- Decided (agent): the digest map gets an 'r' kind for DW2_REL32 words (32-bit offsets on both programs) rather
+  than treating them as pointers or as numbers.
+- Decided (agent): the 64-bit digest maps every word that falls in the 32-bit arena's range as the 32-bit
+  program's dw2_canon_word does (it cannot tell numbers from pointers either); otherwise a float or count that
+  happens to lie in 0xa4000000.. differs for no reason.
+- Decided (agent): the horse is treated as a Frame (it is one: the same views read it), with the frame's
+  canonical layout; RideMount works on the 0xa0 coordinate nodes.
+- Decided (agent): the horse tables in 034_horse/_data.c are sized exactly (as the PS2 data) in the PC branch so
+  the x86-64 data does not run over; data_check keeps the PS2 bytes.
+- Decided (agent): the pad info is 0x58 per port on x86-64 (its two pointers 8 bytes), the event manager's views
+  use MotEveData's 64-bit offsets (0x7e8) through PC_SDK_PATCH, the fragment record is 80 bytes and the display
+  list's entries 16 bytes, all by the canonical layout.
+- Decided (agent): the weapon loci sit 16-aligned at 0x3d0 and 0x12a0 (the display model's canonical layout of
+  commit 2); the two InitTraceData calls take a `__SIZEOF_POINTER__` choice.
+- Decided (agent): the cobj Polygon has stride 0x30 on x86-64 and CamPolygon, its view, carries the same two
+  extra words; the line run's offsets (LineSelection, CheckInLineBox) and the cobj box (CheckInBox) follow.
+- Decided (agent): Arrow and ArrowMove are 16-aligned on x86-64 (0x50 records), as SetArrow2's view with its
+  16-byte vectors already lays them out.
+- Decided (agent): BowPlayer's lock is left for later: its pointer sits in a 4-byte slot that action.c also uses
+  as an int (aiming), and Free Mode does not reach it before the current divergence.
+- Decided (agent): m64_audit compiles each source in every release (`--all-regions`), so a view used only by one
+  release is not missed; m64_roots.py added to name the globals that reach a differing word.

@@ -20,7 +20,11 @@ LineRecord *SetLineHeader(LineRecord *data, LineHeader *header, int index, int *
     end = index + count;
     link[0] = data->first;
     id = data->id;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    offset = data->column * (__SIZEOF_POINTER__ == 8 ? 64 : 32) + data->row * (__SIZEOF_POINTER__ == 8 ? 1024 : 512);
+#else
     offset = data->column * 32 + data->row * 512;
+#endif
     cell = (FobCell *)((char *)fieldObj + offset);
     *next = end;
     link[1] = data->last;

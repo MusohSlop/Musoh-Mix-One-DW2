@@ -25,7 +25,11 @@ typedef struct Unit{char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 
 #else
 typedef struct Unit{unsigned char p[8];Info*info;Part*parts;unsigned char p1[8];Motion*motion;unsigned char p2[0x1244];Weapon weapon[2];}Unit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Player{unsigned char p[0x18];short x,z;unsigned char p2[4]; void *dw2_p20[3];Unit*unit;}Player;
+#else
 typedef struct Player{unsigned char p[0x18];short x,z;unsigned char p2[16];Unit*unit;}Player;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct Cobj{unsigned char p[0]; void *dw2_p0[5]; unsigned char dw2_p_14[12];char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float pos[4];unsigned char p1[16];float min[4],max[4];}Cobj;
 #else

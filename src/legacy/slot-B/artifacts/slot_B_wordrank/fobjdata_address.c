@@ -1,5 +1,10 @@
 typedef struct FobjDataEntry {unsigned int offset;unsigned char count;unsigned char unknown[3];} FobjDataEntry;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 032_fobcon.h FobjHeader, its bounds 16-aligned and its blocks pointer at 0x40: the data at 0x50 */
+typedef struct FobjHeader {void *prev,*next;int id,block_count;char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char bounds[0x20];void *blocks;int flags;void *data;int count;} FobjHeader;
+#else
 typedef struct FobjHeader {void *prev,*next;int id;unsigned char unknown[0x2c];void *data;int count;} FobjHeader;
+#endif
 extern unsigned char *Stg_objp;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the stage number comes in unused (slot_B_openfobj), the textures argument is a pointer,

@@ -1,5 +1,10 @@
 #include "ee_macros.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the horse's frame (021_frame.h Frame: its motion at 0x58) */
+typedef struct Object{unsigned char p[__SIZEOF_POINTER__ == 8 ? 0x58 : 0x3c];unsigned short kind;}Object;
+#else
 typedef struct Object{unsigned char p[0x3c];unsigned short kind;}Object;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct Unit{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float x,z;unsigned char p[12],active,p1[5],state,p2[85]; void *dw2_p70;unsigned int*status;unsigned char p3[0]; void *dw2_p78; void *dw2_p7c; void *dw2_p80; void *dw2_p84;Object*object;unsigned char p4[4]; char dw2_a90[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p4_90[128]; void *dw2_p110[3]; unsigned char dw2_dw2_p4_90_11c[4]; char dw2_a120[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_dw2_p4_90_120[128]; char dw2_a1a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_p4_1a0[76];short dx,dz;}Unit;
 #else

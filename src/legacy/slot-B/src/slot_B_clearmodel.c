@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 021_frame.h Frame: display at 0x48, active at 0x1c0 */
+typedef struct UnitOwner {unsigned char unknown[0x20];void *dw2_p20[5];void *owner;unsigned char unknown1[__SIZEOF_POINTER__ == 8 ? 0x170 : 0x158];unsigned char flag;} UnitOwner;
+#else
 typedef struct UnitOwner {unsigned char unknown[0x34];void *owner;unsigned char unknown1[0x158];unsigned char flag;} UnitOwner;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct ModelCoordinate { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char unknown[128]; void *dw2_p80[2];void *parent;} ModelCoordinate;
 #else

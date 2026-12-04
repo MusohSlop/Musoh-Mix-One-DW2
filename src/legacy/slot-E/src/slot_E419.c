@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct { char pad[32]; void *dw2_p20; char *stage; } PlayerData;
+#else
 typedef struct { char pad[36]; char *stage; } PlayerData;
+#endif
 extern PlayerData gPlayerData;
 extern unsigned char _byStgEfctWindMode, _byStgEfctFireMode;
 extern int g_GetWeatherType(void *);

@@ -46,7 +46,11 @@ typedef struct {
 typedef struct CobjGobj {
     struct CobjGobj *prev;      /* 0x00 */
     struct CobjGobj *next;      /* 0x04 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *pad;                  /* 0x08: the Gobject's Pobject (030_gobcon.h), a pointer */
+#else
     unsigned char pad[4];
+#endif
     unsigned short id;          /* 0x0c */
     unsigned char pad2[2];
     unsigned char no;           /* 0x10 */
@@ -68,6 +72,9 @@ typedef struct Cobject {
     unsigned char kind;         /* 0x1d */
     unsigned char subtype;      /* 0x1e */
     unsigned char number;       /* 0x1f */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_a20[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));   /* the vectors: 16-aligned */
+#endif
     float position[4];          /* 0x20 */
     float rotation[4];          /* 0x30 */
     float minimum[4];           /* 0x40 */

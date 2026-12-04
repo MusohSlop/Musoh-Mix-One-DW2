@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 16-byte entries as in SortDispList (slot_A181.cpp) */
+typedef struct DisplayListEntry { void *object; int sort; unsigned char unknown[__SIZEOF_POINTER__ == 8 ? 4 : 8]; } DisplayListEntry;
+#else
 typedef struct DisplayListEntry { void *object; int sort; unsigned char unknown[8]; } DisplayListEntry;
+#endif
 extern DisplayListEntry gDispList[64];
 extern int gDispListCnt;
 

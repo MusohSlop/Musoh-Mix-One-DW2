@@ -30,7 +30,11 @@ typedef struct IvInfo {
     char pad18[6];
     unsigned char level;        /* 0x1e */
     unsigned char rank;         /* 0x1f */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char pad20[(__SIZEOF_POINTER__ == 8 ? 0x230 : 0x1f0) - 0x20];   /* (64-bit: a horse's rider at 0x230, 034_horse.h) */
+#else
     char pad20[0x1f0 - 0x20];
+#endif
     struct IvInfo *rider;       /* 0x1f0 */
 } IvInfo;
 

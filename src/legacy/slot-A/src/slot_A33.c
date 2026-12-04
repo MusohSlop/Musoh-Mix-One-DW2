@@ -12,4 +12,8 @@ extern u128 Ambient;
 typedef struct {u128 vector,color;} Light;
 extern Light gLightInfo[];
 void minimap_disp(int mode){mm_data[1]=mode;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+void SetPlayerMotion(int motion){set_motion(motion,*(void**)(gPlayerData+(__SIZEOF_POINTER__ == 8 ? 40 : 36)),0);}
+#else
 void SetPlayerMotion(int motion){set_motion(motion,*(void**)(gPlayerData+36),0);}
+#endif

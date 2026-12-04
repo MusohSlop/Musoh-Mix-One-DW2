@@ -49,7 +49,11 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
             blocks = (&fieldObj[0][0] + cx + cz * 16)->uline;
             if (blocks) {
                 oz = z % 5;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                block = *(void **)((char *)blocks + ((oz * 5 + ox) << (__SIZEOF_POINTER__ == 8 ? 3 : 2)));   /* (the 25 sub-cells' pointers) */
+#else
                 block = *(void **)((char *)blocks + ((oz * 5 + ox) << 2));
+#endif
             }
             if (blocks && block) {
                 hit = DetectULineBlock(start, end, direction, ox, oz, block);

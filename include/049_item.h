@@ -27,7 +27,11 @@ typedef float ItemVector[4] __attribute__((aligned(16)));
 typedef struct ItemHolder {
     unsigned char prefix[28];
     unsigned char alive;            /* 0x1c */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char gap1d[__SIZEOF_POINTER__ == 8 ? 0x1b3 : 0x183];   /* (64-bit: a unit, its frame at 0x50: pos at 0x1d0, busy at 0x210) */
+#else
     unsigned char gap1d[0x183];
+#endif
     ItemVector pos;                 /* 0x1a0 */
     unsigned char gap1b0[0x30];
     unsigned char busy;             /* 0x1e0 */
@@ -68,7 +72,11 @@ typedef struct ItemResultEntry {
 } ItemResultEntry;
 
 typedef struct ItemResultState {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char prefix[__SIZEOF_POINTER__ == 8 ? 0x280 : 0x240];   /* (64-bit: a unit, past its 0x230-byte frame) */
+#else
     unsigned char prefix[0x240];
+#endif
     ItemResultEntry result[3];
 } ItemResultState;
 
@@ -87,7 +95,11 @@ extern unsigned int *sceVif1PkTerminate(void *);
 
 
 typedef struct ItemPickerUnit {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char pad[__SIZEOF_POINTER__ == 8 ? 0x180 : 0x150];   /* (64-bit: 021_frame.h Frame, pivot at 0x180) */
+#else
     unsigned char pad[0x150];
+#endif
     ItemVector pos;                 /* 0x150 */
 } ItemPickerUnit;
 

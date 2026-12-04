@@ -1,6 +1,14 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Obj {void*p;struct Obj*next;unsigned char pad[8];char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));float lo[4],hi[4];}Obj;   /* PC (64-bit): FobjHeader, min at 0x20 */
+#else
 typedef struct Obj {void*p;struct Obj*next;unsigned char pad[8];float lo[4],hi[4];}Obj;
+#endif
 typedef struct Poly {void*p;struct Poly*next;void*data;}Poly;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Cell {Obj*obj;void *p[4];Poly*poly;void *p2[2];}Cell;
+#else
 typedef struct Cell {Obj*obj;unsigned char p[16];Poly*poly;unsigned char p2[8];}Cell;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): b is get_height2's mode, an int (SearchPolyBlock's `all`) */
 extern Cell fieldObj[16][16];extern float SearchPolyBlock(Obj*,void*,float*,void*,int);

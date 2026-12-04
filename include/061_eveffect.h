@@ -110,12 +110,22 @@ typedef struct SplashSheet {
 } SplashSheet;
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct ShipPart {          /* PC (64-bit): a Gobject: id at 0x1c, attr at 0x28, position at 0x30 */
+    void *dw2_p0[3];
+    unsigned char prefix_c[4], id, gap11[11];
+    unsigned int flags;     /* 0x1c */
+    EffectVector position;  /* 0x20 */
+    EffectVector rotation;  /* 0x30 */
+} ShipPart;
+#else
 typedef struct ShipPart {
     unsigned char prefix[16], id, gap11[11];
     unsigned int flags;     /* 0x1c */
     EffectVector position;  /* 0x20 */
     EffectVector rotation;  /* 0x30 */
 } ShipPart;
+#endif
 typedef struct ShipModel {
     unsigned char prefix[0x1e0];
     ShipPart *parts[1];

@@ -42,14 +42,25 @@ typedef struct EvRobot {
 #endif
 
 typedef struct PlayerModel {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char pad0[__SIZEOF_POINTER__ == 8 ? 0x180 : 336];   /* (64-bit: 021_frame.h Frame, pivot at 0x180) */
+#else
     char pad0[336];
+#endif
     float position[4];
 } PlayerModel;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct PlayerData {
+    char pad0[32]; void *dw2_p20;
+    PlayerModel *model;
+} PlayerData;
+#else
 typedef struct PlayerData {
     char pad0[36];
     PlayerModel *model;
 } PlayerData;
+#endif
 
 extern EvRobot *EvrobLiveID[];
 extern PlayerData gPlayerData;

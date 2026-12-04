@@ -1,8 +1,15 @@
 #include "ee_macros.h"
 /* Self-contained: this unit predates include/026_unitalgo.h and keeps its own view of CavUnit. */
 typedef struct {float x,y,z,w;} Vec;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 021_frame.h Frame (a horse is one; a unit has its frame at 0x50): motion pointer 0x78, horse 0xa0,
+   motion 0xa8, angle 0xb4, pivot 0x1d0, input 0x21c */
+typedef struct {char pad[__SIZEOF_POINTER__ == 8 ? 0x58 : 60];unsigned short motion;} Horse;
+typedef struct {char p0[__SIZEOF_POINTER__ == 8 ? 0x78 : 116];unsigned int *status;char p1[__SIZEOF_POINTER__ == 8 ? 32 : 16];Horse *horse;unsigned short motion;char p2[__SIZEOF_POINTER__ == 8 ? 10 : 6];float heading;char p3[__SIZEOF_POINTER__ == 8 ? 280 : 264];Vec position;char p4[60];short inputX,inputZ;} CavUnit;
+#else
 typedef struct {char pad[60];unsigned short motion;} Horse;
 typedef struct {char p0[116];unsigned int *status;char p1[16];Horse *horse;unsigned short motion;char p2[6];float heading;char p3[264];Vec position;char p4[60];short inputX,inputZ;} CavUnit;
+#endif
 extern int get_direction(float*,Vec*,Vec*),fptosi(float);
 static __inline__ float Normalize(float angle) {
  if(angle>3.1415927410125732f)return angle-6.2831854820251465f;

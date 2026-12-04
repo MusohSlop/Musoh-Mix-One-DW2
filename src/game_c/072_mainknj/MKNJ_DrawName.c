@@ -169,7 +169,11 @@ static __inline__ unsigned int MojiIndex(int ch)
 
 /* The original forms each letter address as (k * 112 + nt) + 144: the product first, then nt, then the offset of
    letter[] (integer arithmetic gives that order; &nt->letter[k] adds nt + 144 first). */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define LETTER(nt, k) ((MknjLetter *)((k) * 112 + (__INTPTR_TYPE__)(nt) + 144))   /* pointer-sized (64-bit) */
+#else
 #define LETTER(nt, k) ((MknjLetter *)((k) * 112 + (int)(nt) + 144))
+#endif
 
 void MKNJ_DrawName(void)
 {

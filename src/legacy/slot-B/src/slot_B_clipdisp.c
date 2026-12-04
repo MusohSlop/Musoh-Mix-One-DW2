@@ -1,6 +1,15 @@
 typedef struct DispModel DispModel;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): 021_frame.h Frame: display at 0x48, horse at 0x50, pivot at 0x180, active at 0x1c0 */
+typedef struct UnitOwner{unsigned char p[0x20];void *dw2_p20[5];DispModel*owner;struct UnitOwner*attached;unsigned char p1[__SIZEOF_POINTER__ == 8 ? 0x128 : 0x114];float pos[4];unsigned char p2[0x30];unsigned char flag;}UnitOwner;
+#else
 typedef struct UnitOwner{unsigned char p[0x34];DispModel*owner;struct UnitOwner*attached;unsigned char p1[0x114];float pos[4];unsigned char p2[0x30];unsigned char flag;}UnitOwner;
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Info{unsigned char p[0x17],flag,p1[__SIZEOF_POINTER__ == 8 ? 0x218 : 0x1d8];__INTPTR_TYPE__ blocked;}Info;   /* PC (64-bit): a horse's rider at 0x230 (034_horse.h) */
+#else
 typedef struct Info{unsigned char p[0x17],flag,p1[0x1d8];int blocked;}Info;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct Coord{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char p[128]; void *dw2_p80[2];void*parent;}Coord;
 #else

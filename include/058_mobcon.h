@@ -98,7 +98,11 @@ typedef struct Mobj {
     struct Mobj *prev;              /* 0x40 */
     struct Mobj *next;              /* 0x44 */
     Cobj *cobj;                     /* 0x48 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    void *dw2_link[2];              /* (the connected cobjs: CobjMobj's cobj[1..2]; 64-bit: index at 0x68, 0x80 bytes) */
+#else
     unsigned char gap4c[8];
+#endif
     unsigned char index;            /* 0x54 */
     unsigned char type;             /* 0x55 */
     unsigned char landed;           /* 0x56 */
@@ -119,6 +123,10 @@ typedef struct Bobj {
     unsigned char active;           /* 0x0b */
     short gapc;
     unsigned short count;           /* 0x0e */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    char dw2_end[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));   /* (64-bit: 32 bytes, the heap's
+                                       records stay 16-aligned as on the PS2) */
+#endif
 } Bobj;
 
 extern void sceVu0TransMatrix(void *, void *, void *);

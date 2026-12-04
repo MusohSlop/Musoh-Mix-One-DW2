@@ -14,7 +14,7 @@ typedef union HorseInput {
 typedef struct RHorse { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     unsigned char pad0[32]; void *dw2_p20;
     HorseMotion *motion;
-    unsigned char pad28[8]; void *dw2_p30[2]; unsigned char dw2_pad28_38[4];
+    unsigned char pad28[0]; void *dw2_p28[5];
     short kind;
     unsigned char pad3e[2];
     HVec rot;
@@ -29,11 +29,11 @@ typedef struct RHorse { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__
     unsigned char fixed;
     unsigned char pad191[0x198 - 0x191];
     HorseInput input;
-    unsigned char pad1a0[0x1b0 - 0x1a0];
+    unsigned char pad1a0[12]; void *dw2_p1ac;
     unsigned short count;
     unsigned char pad1b2[0x1bc - 0x1b2];
     float angle;
-    unsigned char pad1c0[0x1f0 - 0x1c0];
+    unsigned char pad1c0[12]; void *dw2_p1cc; unsigned char dw2_pad1d0[0x20];
     HorseUnit *rider;
     unsigned char tail[0xc];
 } RHorse;
@@ -70,7 +70,11 @@ typedef struct RHorse {
 typedef struct HorseRiderState {
     unsigned char pad0[0x17];
     unsigned char type;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char pad18[(__SIZEOF_POINTER__ == 8 ? 0x50 + 0x58 : 0x8c) - 0x18];   /* (64-bit: 021_frame.h Frame's motion at 0x58) */
+#else
     unsigned char pad18[0x8c - 0x18];
+#endif
     short motion;
 } HorseRiderState;
 

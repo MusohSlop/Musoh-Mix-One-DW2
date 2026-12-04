@@ -1,4 +1,8 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+struct Actuator462 {int active,phase,time,unknown;__INTPTR_TYPE__ remaining;};   /* (remaining: the data pointer less one, 8 bytes on x86-64) */
+#else
 struct Actuator462 {int active,phase,time,unknown,remaining;};
+#endif
 struct Pad462 {int unknown0,enabled,unknown8,unknown12;unsigned int count;char unknown20[16];struct Actuator462 actuators[2];};
 extern struct Pad462 g_aPadInfo[2];
 extern int g_ui32PadVTimer;

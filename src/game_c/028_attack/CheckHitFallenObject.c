@@ -10,15 +10,29 @@ enum {
     FALLEN_OBJECT_TYPE = 5,
     FALLEN_OBJECT_LANDED = 2
 };
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+typedef struct Collision {          /* PC (64-bit): a Cobject, position at 0x40 */
+    void *dw2_p0[5];
+    unsigned char pad0[12];
+    MobjVector position;
+    unsigned char pad30[0x10];
+    MobjVector minimum, maximum;
+} Collision;
+#else
 typedef struct Collision {
     unsigned char pad0[0x20];
     MobjVector position;
     unsigned char pad30[0x10];
     MobjVector minimum, maximum;
 } Collision;
+#endif
 
 typedef struct Model {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char pad0[__SIZEOF_POINTER__ == 8 ? 0x180 : 0x150];   /* (64-bit: 021_frame.h Frame, pivot at 0x180) */
+#else
     unsigned char pad0[0x150];
+#endif
     MobjVector pivot;
 } Model;
 
@@ -50,7 +64,11 @@ typedef struct Display {
 #endif
 
 typedef struct Moving {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unsigned char pad0[__SIZEOF_POINTER__ == 8 ? 0x48 : 0x44];   /* (64-bit: 058_mobcon.h Mobj, next at 0x48, index at 0x68) */
+#else
     unsigned char pad0[0x44];
+#endif
     struct Moving *next;
     Collision *object;
     Collision *first_link;
