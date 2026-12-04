@@ -5,7 +5,7 @@ extern u32 *SetZBuffGSReg__9CEffect3DPUi(void*,u32*),*SetAlphaGSReg__9CEffect3DP
 #endif
 u32*AddChunkAlphaPacket__9CEffect3DPUiP15CTextureManager(char*s,u32*p,void*t){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-if(dw2_scene_on())p=dw2_scene_start(p,0x2000);   /* PC: ParticleVu1 started as a scene job */
+p=dw2_scene_start(p,0x2000);   /* PC: ParticleVu1 started as a scene job */
 #else
 {*p++=0x10000000;*p++=0;*p++=0;*p++=0x14000400;}
 #endif

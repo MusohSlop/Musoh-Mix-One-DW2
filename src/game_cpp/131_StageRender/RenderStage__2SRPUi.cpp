@@ -53,9 +53,7 @@ extern "C" U *RenderStage__2SRPUi(U *p)
     if (g_nStageID == -1 || !g_bVisible)
         return p;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (dw2_scene_on())
-        return RenderStagePC(p);
-    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+    return RenderStagePC(p);
 #else
     arr = _10CBaseScene$m_stageArray.m_data;
     if (arr[2]->m_bVisible) {

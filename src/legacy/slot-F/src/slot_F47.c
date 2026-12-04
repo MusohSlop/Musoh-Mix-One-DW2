@@ -11,15 +11,15 @@ typedef struct{char pad[64];Model*model;char pad2[12];int texture;}Obj;
 #endif
 extern u32*AddChunk__15CTextureManagerPUiii(void*,u32*,int,int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC: each batch's reference as a scene job when the scenes are drawn natively (port/include/dw2_native.h) */
+/* PC: each batch's reference as a scene job (port/include/dw2_native.h) */
 #include "dw2_native.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
 /* PC (64-bit): a prim record's packet word keeps the packet's offset from the word itself (include/177_ModelObj.h) */
-static u32*ref_prim(u32*p,const u32*word,u32 count){const void*address=(const char*)word+(int)*word;if(dw2_scene_on())return dw2_scene_batch(p,address,count);p[0]=count|0x40000000;p[1]=(u32)(unsigned long)address;p[2]=0;p[3]=0;return p+4;}
+static u32*ref_prim(u32*p,const u32*word,u32 count){return dw2_scene_batch(p,(const char*)word+(int)*word,count);}
 u32*AddChunkNormalPacket__13CFixModelObj2PUiP15CTextureManager(Obj*s,u32*p,void*t){Prim*prim=s->model->prims+s->model->header->normalIndex;Prim*end=prim+s->model->header->normalCount;p=AddChunk__15CTextureManagerPUiii(t,p,s->texture,0);for(;prim!=end;prim++)p=ref_prim(p,&prim->address,prim->count);return p;}
 u32*AddChunkAlphaPacket__13CFixModelObj2PUiP15CTextureManager(Obj*s,u32*p,void*t){Prim*prim=s->model->prims+s->model->header->alphaIndex;Prim*end=prim+s->model->header->alphaCount;p=AddChunk__15CTextureManagerPUiii(t,p,s->texture,0);for(;prim!=end;prim++)p=ref_prim(p,&prim->address,prim->count);return p;}
 #else
-static u32*ref_prim(u32*p,u32 address,u32 count){if(dw2_scene_on())return dw2_scene_batch(p,(const void*)address,count);p[0]=count|0x40000000;p[1]=address;p[2]=0;p[3]=0;return p+4;}
+static u32*ref_prim(u32*p,u32 address,u32 count){return dw2_scene_batch(p,(const void*)address,count);}
 u32*AddChunkNormalPacket__13CFixModelObj2PUiP15CTextureManager(Obj*s,u32*p,void*t){Prim*prim=s->model->prims+s->model->header->normalIndex;Prim*end=prim+s->model->header->normalCount;p=AddChunk__15CTextureManagerPUiii(t,p,s->texture,0);for(;prim!=end;prim++)p=ref_prim(p,prim->address,prim->count);return p;}
 u32*AddChunkAlphaPacket__13CFixModelObj2PUiP15CTextureManager(Obj*s,u32*p,void*t){Prim*prim=s->model->prims+s->model->header->alphaIndex;Prim*end=prim+s->model->header->alphaCount;p=AddChunk__15CTextureManagerPUiii(t,p,s->texture,0);for(;prim!=end;prim++)p=ref_prim(p,prim->address,prim->count);return p;}
 #endif

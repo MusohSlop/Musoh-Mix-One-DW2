@@ -19,9 +19,8 @@
    EE's rounding, products and sums rounded one at a time in the program's order), so each GS packet is the one
    the vector unit kicks, word for word, but the fourth word of each STQ, which the GS does not read. A model
    whose arithmetic leaves the finite range is not drawn (logged: none seen in the measured runs); one whose blocks
-   are not the shape described in model_format.md is left to the vector unit (logged, none seen).
-
-   DW2_NATIVE=models turns it on (a list of families, docs/pc_port/NATIVE_PLAN.md 4.3). */
+   are not the shape described in model_format.md is not drawn (logged, none seen). Always on (the `native=` switch
+   went with lane native-byname: no other path draws them since Step 6). */
 typedef unsigned int u32;
 typedef int s32;
 typedef unsigned short u16;
@@ -30,49 +29,12 @@ typedef float v4 __attribute__((vector_size(16), may_alias));
 typedef int v4i __attribute__((vector_size(16), may_alias));
 typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 
-char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
 void dw2_log(const char *a, const char *b);
 void r_list_job(void *packet, unsigned int imm);           /* render.c: a job at the place the frame's packet is written up to */
 int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 #include "dw2_render.h"
 extern float GsWSMATRIX[4][4];
-
-/* ---------------------------------------------------------------- switches */
-
-/* DW2_NATIVE (dw2.ini native=): a list of the families done natively, of models, stage, clipped, effects, vu0,
-   render, 2d; unset or "all", every one; "none" (or any list without a family), the packet path for it */
-int dw2_native_on(const char *family)
-{
-    static char list[256];
-    static int read;
-    const char *p;
-    int n = 0;
-    if (!read) {
-        const char *e = getenv("DW2_NATIVE");
-        if (!e || !e[0] || !__builtin_strcmp(e, "all"))
-            e = "models,stage,clipped,effects,vu0,render,2d";
-        int k;
-        for (k = 0; e && e[k] && k < (int)sizeof list - 1; k++)
-            list[k] = e[k];
-        read = 1;
-    }
-    while (family[n])
-        n++;
-    for (p = list; *p;) {
-        const char *w = p;
-        int k = 0;
-        while (*p && *p != ',' && *p != ' ')
-            p++;
-        while (w + k < p && family[k] && w[k] == family[k])
-            k++;
-        if (k == n && w + k == p)
-            return 1;
-        if (*p)
-            p++;
-    }
-    return 0;
-}
 
 /* ---------------------------------------------------------------- the frame's models
 
@@ -201,6 +163,7 @@ static int unit_ok;                          /* the last unit's MARK was drawn h
 static const u32 *unit_drawn;
 static float unit_fog;
 
+static u32 batch_count(const u32 *in);           /* (below: the model file's batch header) */
 /* the model's blocks are this program's batches (game thread, when the packet is built) */
 static int model_shape(const nheader *h)
 {
@@ -224,7 +187,7 @@ static int model_shape(const nheader *h)
                 return 0;
             if (w[i + 1 + n * 4] != 0x14000000u && w[i + 1 + n * 4] != 0x14000002u)
                 return 0;                         /* MSCAL INIT_POLY or DRAW_POLY */
-            if (4 + 5 * (w[i + 1 + 12] & 0x7fff) > n)
+            if (4 + 5 * batch_count(w + i + 1) > n)
                 return 0;
             i += 1 + n * 4 + 1;
         }
@@ -232,11 +195,29 @@ static int model_shape(const nheader *h)
     return 1;
 }
 
+/* A batch of the model file (model_format.md): its vertices' count and primitive, as the file holds them (the
+   vertices' GIF tag in its quadword 3, a format the file carries: read here and in the shape checks only). The
+   batch's output (`o` below) holds them by name in its quadword 3 (o[12] the count, o[13] 1 when the batch gives its
+   primitive, o[14] the PRIM register's value), the two drawing-state pairs in quadwords 1-2, and nothing in quadword
+   0; emit() reads that. */
+static u32 batch_count(const u32 *in)
+{
+    return in[12] & 0x7fff;
+}
+static void batch_head(const u32 *in, u32 *o, u32 count)
+{
+    __builtin_memset(o, 0, 16);
+    o[12] = count;
+    o[13] = in[13] >> 14 & 1;
+    o[14] = in[13] >> 15 & 0x7ff;
+    o[15] = 0;
+}
+
 /* one batch at `in`, its packet at `o`; the quadwords written, or 0 if a value left the finite range */
 static u32 draw_batch(const u32 *in, u32 *o, const u32 *unit, float fog, float depth)
 {
     const u32 *qw13 = unit + 13 * 4;
-    u32 count = in[12] & 0x7fff, j, clip = 0;
+    u32 count = batch_count(in), j, clip = 0;
     float w26 = depth < 0 ? -depth : depth;
     v4 c12 = ld(unit + 9 * 4), c13 = ld(unit + 10 * 4), c14 = ld(unit + 11 * 4), c15 = ld(unit + 12 * 4);
     const v4 lim = { 255.0f, 255.0f, 255.0f, 255.0f }, zero = { 0, 0, 0, 0 };
@@ -244,6 +225,7 @@ static u32 draw_batch(const u32 *in, u32 *o, const u32 *unit, float fog, float d
         float y = (float)(s32)in[9] + (float)(s32)qw13[1];
         __builtin_memcpy(o, in, 64);
         o[9] = (u32)ftoi((v4){ 0, y, 0, 0 }, 1.0f)[1];
+        batch_head(in, o, count);
     }
     for (j = 0; j < count; j++) {
         const u32 *e = in + (4 + j) * 4;
@@ -379,11 +361,11 @@ static int compute(const njob *jb, u32 *ends)
 
 /* ---------------------------------------------------------------- the draws
 
-   What DRAW_POLY and DRAW_POLY_NW kick, computed above into `out`, given to the renderer as draws (dw2_render.h): per
-   batch its two drawing-state words (qw 1-2), the vertices' primitive (qw 3, the model's own GIF tag as the program
-   copied it: its PRIM when it carries one), then per vertex S, T, Q, the colour, the screen position in sixteenths of
-   a pixel, its depth and fog four bits up and the "no triangle ends here" bit 15 of the fourth word, as the drawing
-   chip took them. The draws are named by the block they are of (r_object). */
+   What DRAW_POLY and DRAW_POLY_NW computed above into `out`, given to the renderer as draws (dw2_render.h): per
+   batch its two drawing-state words (qw 1-2), the vertex count and the primitive by name (qw 3: batch_head), then per
+   vertex S, T, Q, the colour, the screen position in sixteenths of a pixel, its depth and fog four bits up and the
+   "no triangle ends here" bit 15 of the fourth word (the vertex's ADC bit), as the drawing chip took them. The draws
+   are named by the block they are of (r_object). */
 static r_vertex *vtx;
 static void emit(const u32 *o, u32 qwc, __UINTPTR_TYPE__ name, u32 size)
 {
@@ -393,12 +375,12 @@ static void emit(const u32 *o, u32 qwc, __UINTPTR_TYPE__ name, u32 size)
     r_object(name, size / 16);
     while (at < qwc) {
         const u32 *b = o + at * 4;
-        u32 count = b[12] & 0x7fff, j;
+        u32 count = b[12], j;
         r_material m;
         r_state_pairs((const unsigned long long *)(b + 4), 2);
         __builtin_memset(&m, 0, sizeof m);
-        if (b[13] >> 14 & 1)
-            r_material_word(&m, 0, b[13] >> 15 & 0x7ff);
+        if (b[13])
+            r_material_word(&m, 0, b[14]);
         for (j = 0; j < count && j < 256; j++) {
             const u32 *w = b + (4 + 3 * j) * 4;
             r_vertex *v = &vtx[j];
@@ -434,13 +416,13 @@ static void emit(const u32 *o, u32 qwc, __UINTPTR_TYPE__ name, u32 size)
    as DRAW_POLY's; the vertex lies beyond the far plane when z - I is not negative (I 4192000 for the first vertex
    of a batch, 4185600 for the rest); its XYZF2 gets the ADC bit when it does, or when its screen x or y is over
    2388 or under -1708 (the program's two CLIPW against the guard window). */
-typedef struct { const nref *refs; u32 count, y, bone; u32 tex[8] __attribute__((aligned(16))); } wjob;   /* (refs 0: a TEX0 in tex) */
+typedef struct { const nref *refs; u32 count, y, bone; unsigned long long tex0; } wjob;   /* (refs 0: the weapons' TEX0, by name) */
 static wjob (*wjobs)[JOBS / 2];              /* [SLOTS], dw2_big_alloc */
 
 static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 y12, u32 bone)
 {
     const u32 *qw13 = unit + 13 * 4;
-    u32 count = in[12] & 0x7fff, j;
+    u32 count = batch_count(in), j;
     v4 c12 = ld(unit + 9 * 4), c13 = ld(unit + 10 * 4), c14 = ld(unit + 11 * 4), c15 = ld(unit + 12 * 4);
     const v4 lim = { 255.0f, 255.0f, 255.0f, 255.0f }, zero = { 0, 0, 0, 0 };
     const v4 *S = &screen_rows[bone], *L = &light_rows[bone];
@@ -448,6 +430,7 @@ static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 
         float y = (float)(s32)in[9] + (float)(s32)y12;
         __builtin_memcpy(o, in, 64);
         o[9] = (u32)ftoi((v4){ 0, y, 0, 0 }, 1.0f)[1];
+        batch_head(in, o, count);
     }
     for (j = 0; j < count; j++) {
         const u32 *st = in + (4 + j) * 4, *d = in + (4 + count + 2 * j) * 4;
@@ -520,11 +503,10 @@ static void weapon_mark(int s, int i)
     if (!wjobs || i >= nwjobs[s])
         return;
     w = &wjobs[s][i];
-    if (!w->refs) {                             /* the weapons' TEX0 (draw_weapon's DIRECT): a GIF tag and TEX0_2 */
-        u32 *t = (u32 *)w->tex;
+    if (!w->refs) {                             /* the weapons' TEX0 (draw_weapon's DIRECT on the PS2: TEX0_2) */
         r_material m;
-        unsigned long long tex0 = t[4] | (unsigned long long)t[5] << 32;
-        r_object((__UINTPTR_TYPE__)t, 2);
+        unsigned long long tex0 = w->tex0;
+        r_object((__UINTPTR_TYPE__)&w->tex0, 2);
         __builtin_memset(&m, 0, sizeof m);
         if (!r_material_word(&m, 7, tex0))        /* (TEX0_2 given as its register, not as a pair) */
             r_state_word(7, tex0);
@@ -575,7 +557,7 @@ int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
 {
     int s, k;
     wjob *w;
-    if (!last_native || !dw2_native_on("models"))
+    if (!last_native)
         return 0;
     s = slot_now();
     if (!wjobs)
@@ -586,8 +568,7 @@ int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
     w = &wjobs[s][k];
     w->refs = 0;
     w->count = 0;
-    w->tex[0] = 0x8001u; w->tex[1] = 0x10000000u; w->tex[2] = 7; w->tex[3] = 0;   /* NLOOP 1, EOP; TEX0_2 */
-    w->tex[4] = (u32)tex0; w->tex[5] = (u32)(tex0 >> 32); w->tex[6] = 0; w->tex[7] = 0;
+    w->tex0 = tex0;
     r_list_job(pk, 0xc800u | (u32)s << 12 | (u32)k);
     return 1;
 }
@@ -599,7 +580,7 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
     const struct { u32 tex[2]; u32 unused, count; const nref *refs; } *wp = weapon;
     u32 r;
     int s, k;
-    if (!last_native || !dw2_native_on("models"))
+    if (!last_native)
         return 0;
     for (r = 0; r < wp->count; r++) {          /* this program's batches only */
         const u32 *d = wp->refs[r].data;
@@ -614,7 +595,7 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
                 return 0;
             n = (code >> 16) & 0xff;
             if (!n) n = 256;
-            if (i + 1 + n * 4 + 1 > nw || d[i + 1 + n * 4] != 0x1400000au || 4 + 3 * (d[i + 1 + 12] & 0x7fff) > n)
+            if (i + 1 + n * 4 + 1 > nw || d[i + 1 + n * 4] != 0x1400000au || 4 + 3 * batch_count(d + i + 1) > n)
                 return 0;
             i += 1 + n * 4 + 1;
         }
@@ -711,8 +692,6 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     int s, k;
     static u32 nocam, full, shape;
     last_native = 0;
-    if (!dw2_native_on("models"))
-        return 0;
     /* (the vector unit draws what is not taken here: with the camera and fog the named state hands it, but
        none of these is seen in the measured runs) */
     s = slot_now();

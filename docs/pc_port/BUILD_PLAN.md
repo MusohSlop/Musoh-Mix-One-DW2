@@ -1,12 +1,21 @@
 # DW2 PC port: build plan
 
-Status: plan written 2026-11-27. Phases 0-2 done; phase 3 (first PC build) runs headless on the build guest and in a
-window on Windows (port/host_windows, 2026-11-28);
-phase 5 in progress (software GS and VU interpreter, see "Phase 5 progress" below).
+Status: plan written 2026-11-27; phases 0-8 done. Since 2026-11-30 the work follows [NATIVE_PLAN.md](NATIVE_PLAN.md),
+which replaced the emulated hardware this plan's phase 5 built.
+
+**The program as it now is (2026-12-04).** One native program per release, for Linux (`dw2-us` ... `dw2-de`,
+`port/host_linux`, started by `start.sh`) and for Windows (`dw2-us.exe` ... `dw2-de.exe`, `port/host_windows`, with
+`dw2.exe` and the launcher `dw2-launcher.exe`): the game's units and `port/src` compiled for x86 and linked with the
+host. The game draws through the Vulkan 1.3 renderer by name (runs, stage programs, textures; no GS, VIF or GIF
+words built or read: NATIVE_PLAN section 1); VU0 maths is native and bit-identical; the SPU's mixer and reverb are
+the port's; the float maths is newlib's (`port/src/newlib_libm.c`). Nothing emulated is left: no software GS, no VU
+interpreter, no PS2 address range, no `dw2host.dll` or ELF loader, no `renderer=`/`DW2_RENDERER`/`DW2_GDI`
+setting. How to build, run and set the program up: `port/host_linux/README.txt` and `port/host_windows/README.md`;
+the settings in `dw2.ini` are those two files' tables. The sections below are the plan as it was carried out, with
+its log: where they name the software GS, `ps2mem.c`, `dw2host.dll`, the `.elf` images, GDI or `renderer`, they
+describe a step on the way that NATIVE_PLAN later removed.
 Numbers marked *measured* come from the ledger, the link reports, the cheat inventory or the
 data-sizing pass. Effort figures marked *guess* are guesses.
-
-Moving off emulated hardware: [NATIVE_PLAN.md](NATIVE_PLAN.md) (2026-11-30) is the plan and order of work.
 
 Related documents: [LINKING.md](../LINKING.md) (what is linked from source today),
 [cheat_inventory.md](cheat_inventory.md) and [cheat_inventory.json](cheat_inventory.json) (474 PCSX2
@@ -977,7 +986,7 @@ attract demo battle. What came up on the way:
   * `settings.c` is the launcher (`DW2 Launcher.exe`; `dw2-launcher.exe` from `build.sh`): one window, plain
     Win32, no game data. Game files: the folder, Browse and Default, and a list of the five releases and the
     UNDUB disc, each FOUND or not found with what it is for, and whether the port's own file for a disc found is
-    there. Graphics: renderer, resolution, frame rate, screen mode, aspect ratio, anti-aliasing, V-Sync. Sound
+    there. Graphics: resolution, frame rate, screen mode, aspect ratio, anti-aliasing, V-Sync (a renderer box until 2026-12-03). Sound
     and language: text (among the releases found), voices and movies (Japanese and subtitled only with the
     UNDUB disc and a game it serves), volume. Controls: the camera stick and its two speeds. Save, and Play
     (saves, starts `dw2.exe`, closes; off while no release is found).
@@ -1449,8 +1458,10 @@ and nothing draws at 120 between ticks whose runs have no names (effects from th
 Headless test input: `DW2_PAD="900:start,..."`
 (vertical blank: button; a script by blank count drifts with loading times; from the title, `start`, `down`,
 `cross` opens OPTIONS and `start`, `cross` MUSOU MODE), and `DW2_STICKS="tick:rx,ry,lx,ly;..."` for the analog
-sticks (0 to 255 each, 128 the middle; `port/src/services.c`). Diagnostics: `DW2_TRACE=cd,dma,vu`, `DW2_PROFILE`, `DW2_BACKTRACE_AT`, `DW2_PEEK`,
-`DW2_WATCHDOG`, `DW2_GSLOG`, `DW2_VU1DUMP`, `DW2_NANSTEP` (`DW2_X87`, `DW2_VU0TEST` and `DW2_VU0CHECK` went with the VU0 interpreter, native plan Step 7.2).
+sticks (0 to 255 each, 128 the middle; `port/src/services.c`). Diagnostics: `DW2_TRACE=cd,snd`, `DW2_PROFILE`,
+`DW2_BACKTRACE_AT`, `DW2_PEEK`, `DW2_WATCHDOG` (`DW2_X87`, `DW2_VU0TEST` and `DW2_VU0CHECK` went with the VU0
+interpreter, native plan Step 7.2; `DW2_TRACE`'s `dma` and `vu`, `DW2_GSLOG`, `DW2_VU1DUMP` and `DW2_NANSTEP` with the
+graphics hardware and the instruction stepper, Step 6).
 
 ### Phase 6. Sound and movies
 

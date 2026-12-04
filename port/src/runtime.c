@@ -82,7 +82,7 @@ static void dw2_hex(char *out, unsigned int v)
     out[8] = 0;
 }
 
-extern char __executable_start[], etext[];
+extern char __executable_start[], etext[], _end[];
 
 #if __SIZEOF_POINTER__ == 8
 /* x86-64 Linux: siginfo's si_addr at +16; ucontext's gregs at +40, 8 bytes each (RBP 10, RSP 15, RIP 16). */
@@ -173,7 +173,7 @@ void dw2_crash_report(int sig, void *info, void *context)
         args[62] = 0;
         dw2_log("  return address and arguments ", args);
         for (k = 0; k < 3; k++) {     /* the callers' frames: return address, three arguments, and the first
-                                         64 bytes the first argument points at when it is in the PS2 RAM */
+                                         64 bytes each argument points at when it is in the heap or the image */
             unsigned int up = fp2[0], p0, j;
             char row[160];
             if (up <= (unsigned int)fp2 || (up & 3) || up - (unsigned int)fp2 > 0x10000)
@@ -191,7 +191,7 @@ void dw2_crash_report(int sig, void *info, void *context)
                 unsigned int a;
                 for (a = 0; a < 3; a++) {
                     p0 = fp2[2 + a];
-                    if (((p0 >= 0x00100000u && p0 < 0x01ffffc0u) || dw2_in_heap(p0)) && !(p0 & 3)) {
+                    if ((dw2_in_heap(p0) || (p0 >= (unsigned int)__executable_start && p0 + 64 <= (unsigned int)_end)) && !(p0 & 3)) {
                         for (j = 0; j < 16; j++) {
                             dw2_hex(row + 9 * j, ((const unsigned int *)p0)[j]);
                             row[9 * j + 8] = ' ';
@@ -364,7 +364,8 @@ __attribute__((constructor(102))) static void dw2_crash_early(void)
     for (i = 0; i < 32; i++)
         sa.mask[i] = 0;
     sa.action = dw2_crash_report;
-    sa.flags = 4;                                     /* SA_SIGINFO */
+    sa.flags = 4 | 0x08000000;                       /* SA_SIGINFO | SA_ONSTACK: host_linux.c gives the main thread a
+                                                         stack of its own for this (the game's own may be what broke) */
     sa.restorer = 0;
     for (i = 0; i < 4; i++)
         sigaction(sigs[i], &sa, 0);
@@ -391,7 +392,8 @@ __attribute__((constructor)) static void dw2_runtime_init(void)
     for (i = 0; i < 32; i++)
         sa.mask[i] = 0;
     sa.action = dw2_crash_report;
-    sa.flags = 4;                                     /* SA_SIGINFO */
+    sa.flags = 4 | 0x08000000;                       /* SA_SIGINFO | SA_ONSTACK: host_linux.c gives the main thread a
+                                                         stack of its own for this (the game's own may be what broke) */
     sa.restorer = 0;
     for (i = 0; i < 3; i++)
         sigaction(sigs[i], &sa, 0);

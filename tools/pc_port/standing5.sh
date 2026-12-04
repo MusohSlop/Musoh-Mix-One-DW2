@@ -19,6 +19,7 @@
 # the counts; nothing of the game's pictures or sound. check compares and prints PASS or FAIL per test and release,
 # then one summary line; the exit status is 0 only when everything passed. A release whose disc is not at
 # $GF/<r>/disc.bin (GF defaults to $OUT/gf; the US one may be ~/gamefiles/us/disc.bin) is reported as SKIP.
+# WIN=DIR: the Windows programs DIR/dw2-<r>.exe under Wine (region_run.sh), checked against the Linux baselines.
 #
 # Times are wall-clock limits for the guest (14 cores, software Vulkan); the lockstep runs compare their common
 # ticks, and a run must reach FREE_TICKS / SOAK_TICKS for the comparison to count.
@@ -73,6 +74,7 @@ digest_check() {   # digest_check NEW BASE MINTICKS -> sets why, returns 0 on pa
     why="digest differs: $(grep -m1 'ticks' "$1.cmp")"; return 1
 }
 fpe_check() {   # fpe_check FILE -> appends to why, returns 1 when a site trapped
+    if [ -n "$WIN" ]; then why="$why; float traps not surveyed (Windows)"; return 0; fi
     if [ -s "$1" ]; then why="$why; float traps at $(wc -l < "$1") sites"; return 1; fi
     why="$why; no float trap"; return 0
 }

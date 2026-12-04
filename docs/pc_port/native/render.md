@@ -28,9 +28,9 @@ lane native-gpu); there is no GIF tag, GS register or GS memory any
 more. Textures come from the loaders' table (`texstore.c`), a target's picture used as a texture is a copy on the
 host, and a load into a buffer's place goes into its target.
 
-`DW2_NATIVE=render` sends what the native VU programs compute (`native_model.c`, `native_stage.c`) through the
-renderer: `dw2_native_draw` reads the layout those programs leave their output in (as the vector unit left it
-for the drawing chip) into draws. That reader goes when those files write `r_vertex` themselves.
+What the native VU programs compute (`native_model.c`, `native_stage.c`) reaches the renderer as draws by name: the
+models emit `r_vertex` themselves, the stage, arrow, particle and scene programs' output is drawn from its runs
+(`runs_draw`; lane native-byname: no GIF data is read since its second run).
 
 ## Checked
 
@@ -74,7 +74,7 @@ and asks for the field and the blanks with `r_display_field`, `r_vsync`; `r_sync
 effect at once (the render thread reads it when it shows a frame), as the display registers did. The game's records
 (its double buffers, LoadImageEnv and the other image set-ups) keep their layout: the game's code reads and changes
 their words, so the port fills them as the SDK's library did and reads them by name where they take effect
-(`r_draw_env`, `r_image_load`, `r_image_store` in render.c). No GS library unit is linked into the PC build and the
+(`r_draw_state`, `r_image_load`, `r_image_store` in render.c; since lane native-byname with the word counts and primitive said by the caller, no tag read). No GS library unit is linked into the PC build and the
 GS's register page (0x12000000) is not mapped.
 
 Since lane native-libs (2026-12-02) the game's 2D builders say what their packets held as `port/include/dw2_draw2d.h`
@@ -101,5 +101,37 @@ Since lane native-lists (2026-12-02) nothing is written into the game's packets 
 - `DW2_SENDHASH=1` logs a hash of the drawing thread's commands per lockstep tick (`=TICK`: that tick's commands): the
   measure each step of the lane was compared with.
 
-What still reads GIF data: `gif_scan` behind `dw2_native_draw`, for the VU programs' kicks the stage, arrow, particle
-and scene natives compute (their output as the programs left it for the drawing chip).
+(Then `gif_scan` behind `dw2_native_draw` still read the stage, arrow, particle and scene natives' kicks as GIF data;
+lane native-byname's second run took it out: below.)
+
+## Reading by name (lane native-byname, 2026-12-03)
+
+Section 1 item 1's port side. The `native=` switch (`DW2_NATIVE`, `dw2_native_on`, dw2.ini `native=` on both hosts) is
+gone: every family is drawn natively, there being no other path since Step 6. What the renderer and the natives took
+from GIF tags or VIF codes they now take by name:
+
+- **Drawing set-ups** (`r_draw_state(pairs, n, has_prim, prim)`, which replaces `r_draw_env(record)`): the double
+  buffers say how many words their records hold (display.c, by record; the library's tag quadwords are left empty),
+  set_dimx hands its one dither pair, SetGsRegster its pair and the primitive it starts (PRIM 0). Image loads count
+  their texels' quadwords from the transfer's size and format (`image_qwc`); the load and store records keep no tag or
+  VIF code. The opening's texture transfers (WriteFrameBuffer.cpp `dw2_list_xfer`) count theirs from the transfer's
+  TRXREG and DPSM; AddTextureFromDIB writes no image tag on the PC.
+- **The trail** (d2s_ref_locus): the strip's PRIM is kept by itself in the strip tag's place (InitLocusData 0x24c;
+  set_locus_tex_on turns its texture bit 4 on and off). The round shadow's PRIM is the constant 0x26d.
+- **The stage's set-ups**: the program a set-up starts is named (`DW2_STAGE_*`, port/include/dw2_native.h) where the
+  MSCAL and MSCNT were (init_env_packet, the briefing map).
+- **Runs** (`dw2_run`, port/include/dw2_native.h): where a program copied a GIF tag from its input into what it drew,
+  the game's PC data holds a run by name (a count of pairs or vertices, the primitive, the last run); the arrows
+  (InitArrow), the battle particles (set_vu1_part_obj) and the opening's particles (MakeParticleDataPS2, ParticleVu1)
+  are drawn from their runs by `runs_draw` (native_stage.c), draw for draw what `gif_scan` made of the tags.
+- **The battle's models**: the model file's batch header (its vertex count and primitive, in the GIF tag the file
+  carries) is read once per batch as the file's format (`batch_count`, `batch_head`), and the output names them; the
+  weapons' TEX0 is a field.
+
+Second run: the rest. The stage's cells and set-ups hold runs (draw_one_cell_image; set_stage_draw_env,
+draw_stage_transparent and set_world_env's vertex template; no EOP at a batch's close), the stage file's blocks' and
+the model files' prims' tags are read into runs when laid out at the MARK (`file_run`: the files' format), the plane's
+and the flag's strips are runs by name; THIRD, Stage_base_code, SECOND, FIRST, FOURTH, the clipper and the scenes'
+five engines copy and kick runs (FixEngine and ShadowEngine name their primitive), and `runs_draw` draws every
+kick: `gif_scan`, `dw2_native_draw` and `dw2_draw_native` are deleted. `tools/pc_port/port_words.py`
+(`final_audit.py port`) passes.

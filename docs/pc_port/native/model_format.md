@@ -1,8 +1,9 @@
 # Battle models: the data the vector unit drew from
 
-Native plan, Step 1 (docs/pc_port/NATIVE_PLAN.md). Read off real models with `DW2_MODELDUMP=1`
-(port/src/native_dev.c) and from MPG_Start's microcode (the listing of `tools/pc_port/vu1_programs.py`).
-Drawn natively by port/src/native_model.c with `DW2_NATIVE=models`.
+Native plan, Step 1 (docs/pc_port/NATIVE_PLAN.md). Read off real models with `DW2_MODELDUMP=1` (port/src/native_dev.c, a
+development tool deleted by lane native-byname once the loader was done) and from MPG_Start's microcode (the listing of
+`tools/pc_port/vu1_programs.py`).
+Drawn natively by port/src/native_model.c (always: the `native=` switch went with lane native-byname).
 
 ## The frame
 

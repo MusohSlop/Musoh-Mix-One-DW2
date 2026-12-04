@@ -41,6 +41,83 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-04: native-byname merged (runs 2-3); baselines at 3b2708a2 and d484b2f0; the final audit's 32-bit
+dry run passes every program-checkable line.**
+- native-byname's second run merged 3b2708a2 and its third d484b2f0 (the brief's Log has the lane's tests); the lane
+  is done and its files are main's again (AGENTS.md). Section 1 item 1: `packet_words.py` PASS with no read rows,
+  `final_audit.py port` PASS (0 sites outside the 26 documented).
+- Baselines (`baselines.sh`): 3b2708a2 against 22ae7f19 and d484b2f0 against 3b2708a2 equal on every tick (US
+  Free Mode, soak, opening; 30/30, 30/30 and 53/55 frames, the two opening frames the blur's run-to-run variance);
+  five releases compile with 0 failed units; standing5 record 10 passed, no float trap. Main's baselines are now
+  `~/dw2-baselines/main/d484b2f0e` and `~/dw2-baselines/native-d484b2f0e`.
+- New `tools/pc_port/final_audit_all.sh SHA BASE [WIDTHS]`: one command for every section-15 line a program can
+  check. At d484b2f0, 32-bit: the five releases build (Linux and Windows); `final_audit.py image`, `run`, `source`,
+  `port` and `packet_words.py scan` PASS; standing5 check 10 passed on Linux and 10 passed for the Windows programs
+  under Wine. Lines it leaves: the hand-played battle (Daniel's), the docs re-read, dw2.ini and the launcher (read),
+  the 64-bit programs (native-m64-run, still running).
+- Decided (agent): the audit driver runs on the guest against standing5 records made by `baselines.sh` at the same
+  commit, so a pass means the tree audited equals its own five-release records and those equal the previous main's
+  tick for tick; this keeps the audit one command a fresh session can repeat.
+- The docs line of section 15, read at abe2cc02: dw2.ini's defaults and the launcher hold no removed setting; the
+  Windows README's digest passage brought up to the code-range rule; BUILD_PLAN.md opens with the program as it now
+  is; video.c's dead GDI picture and PNG writer removed (US under Wine, free and soak: 2 passed). Left for that line:
+  the 64-bit programs in both READMEs once native-m64-run is merged.
+
+**Lane native-byname, 2026-12-03 (third run, on its branch; brief lanes/native-byname.md): section 1 item 1's last
+words read by name; `dw2_scene_on` gone.**
+- **No word the PC reads is a packet word**: packet_words.py PASS with no "read" rows (5 sites in 3 functions -> 0).
+  The scenes' frame vertices (a cloth's, an envelope's) are streams the game names, `dw2_scene_stream(p, data, at,
+  count, form, cont)` (port/include/dw2_native.h); CClothPrim (include/141_ClothObj.h) and CreateEnvelope write no
+  UNPACK or MSCNT on the PC; a flag's strip holds `dw2_stream` where its UNPACK was. sc_decode decodes only the
+  files' packets (the model files', the cloth file's: port_words.py's file-format row).
+- **`dw2_scene_on()` is gone** with the dead fallbacks behind it in its 24 game units: their PC branches keep only the
+  scene path (the PS2 text unchanged in the `#else`, verify5).
+- Censuses: packet_words.py PASS (0 outside, 0 read); `final_audit.py port` PASS (0 outside 26 documented).
+- Tests: in the brief's Log (US Free Mode, soak, opening against main 3b2708a2f built beside, every tick equal and the
+  draw hashes equal outside the opening's run-to-run variance; JP/EU/FR/DE Free Mode; the Windows host builds;
+  verify5 for 29 wave and 14 legacy units). Left for main: regenerate pointers64.md at the merge (slot_F47/F48's
+  ref_prim rows went with the fallback).
+
+**Lane native-byname, 2026-12-03 (second run, on its branch; brief lanes/native-byname.md): section 1 item 1's port
+side, part two: no gif_scan.**
+- **Every native output is drawn by its runs' names** (`runs_draw`, native_stage.c): render.c's `gif_scan` and
+  `dw2_native_draw`, render_gpu.c's `dw2_draw_native`, `vm_kick` and the clipper's tag walk are deleted. The stage's
+  cells and set-ups hold runs (`dw2_run`) where the PS2 had GIF tags (draw_one_cell_image, set_stage_draw_env,
+  draw_stage_transparent, set_world_env; no EOP at the batches' close); the stage file's blocks and the model files'
+  prim packets have their tags read into runs when laid out at the MARK (`file_run`, a file format); the five stage
+  programs, the clipper and the scenes' five engines copy and kick runs; the plane's and the flag's strips are runs
+  by name in the game.
+- **Censuses**: `final_audit.py port` (port_words.py) **PASS** (27 sites in 13 functions -> 0 outside 26 documented);
+  packet_words.py PASS, read rows 17 sites in 11 functions -> 5 in 3 (the scenes' frame vertex packets' UNPACK/MSCNT:
+  CClothPrim, CreateEnvelope, CreateFlagData; the lane's next run, then `dw2_scene_on` and the dead fallbacks).
+- Tests: in the brief's Log (US Free Mode, soak, opening against main 22ae7f19d beside, every tick and every draw hash
+  equal outside the opening's blur; JP/EU/FR/DE Free Mode; the Windows host builds; verify5 for the 8 edited units).
+
+**Lane native-byname, 2026-12-03 (first run, on its branch; brief lanes/native-byname.md): section 1 item 1's port
+side, part one.**
+- **`native=` is gone** (`dw2_native_on`, `DW2_NATIVE`, dw2.ini's key on both hosts, the game's three calls): every
+  family is drawn natively; `dw2_scene_on()` returns 1 until the scenes' fallbacks go.
+- **Read by name now**: the drawing set-ups (`r_draw_state(pairs, n, has_prim, prim)` replaces `r_draw_env`; the double
+  buffers, set_dimx, SetGsRegster; no tag or VIF code in the image records), the opening's texture transfers (texels
+  counted from TRXREG/DPSM; AddTextureFromDIB writes no tag), the trail's PRIM (kept by itself), the shadow's PRIM,
+  the stage set-up's program (`DW2_STAGE_*`), and **runs** (`dw2_run`, port/include/dw2_native.h) where the arrows',
+  the battle particles' and ParticleVu1's programs copied GIF tags (InitArrow, set_vu1_part_obj, MakeParticleDataPS2),
+  drawn by `runs_draw` (native_stage.c) draw for draw as gif_scan drew the tags; the models' output carries the model
+  file's batch header by name. native_dev.c (a VIF lister) is deleted. packet_words.py: PASS, read rows 42 sites in 23
+  functions -> 17 in 11.
+- **Port census**: `tools/pc_port/port_words.py` (`final_audit.py port`): FAIL, 27 sites in 13 functions, all the
+  stage programs' and the scenes' kicks still read by `gif_scan` (render.c) and their inputs' tags (third, base_code,
+  second, shape4, sm_kick, vm_kick, sh_begin/sh_end, lay_segment, sc_decode): the lane's next run (its State, Next).
+- Tests (guest, US 32-bit, main 938834423 merged and built beside, both `DW2_DIGESTREL=1 DW2_SENDHASH=1`, side by side;
+  the sendhash hashes the drawing thread's commands per tick, so equal hashes mean the same draws): Free Mode 13,373
+  ticks every tick equal, 30/30 frames, 13,343 hashes all equal; soak 32,044 equal, 30/30, 32,006 hashes all equal;
+  opening 13,890 equal, 53/55 (2700/2800, the blur), hashes differ only in the blur's windows of both loops
+  (2649-2809, 13341-13498, equal command counts), as between two runs of main's program (measured: 19 such ticks);
+  JP, EU, FR, DE Free Mode (region builds of both trees, 2010/2055/2055/2055 units, 0 failed; 330 s side by side):
+  30/30 frames and every sendhash equal in each (10,335, 13,152, 13,391, 14,050 hashes), no float trap; the digest
+  every tick equal in JP, EU, DE (10,365, 13,190, 14,088 ticks); FR's moves from tick 2510 by the static data's
+  pointers only (dumps of tick 3000: 510 words, every one a `.data` pointer moved by -0x1000, as earlier lanes saw); verify5: 10 wave units and 6 legacy units match in five releases; packet_words.py PASS.
+
 **Lane native-initwords, 2026-12-03 (second run, on its branch): the census's two gaps the review found.**
 - **`packet_words.py`** now sees a GIF tag built 32 bits at a time (two stores into an object's words 2n and 2n + 1
   whose constants or constant parts make a tag, and the register list after it: set_vu1_part_obj's gifTag[0..3],
@@ -195,6 +272,34 @@ Final tests after merging main e63700e8 (native-m64-data and native-m64-types me
   2700 and 2800 by 87 and 9 pixels of level 1 (scene 06, which varies from run to run as above).
 - standing5 check free against `~/dw2-baselines/native-bc6c9a2b9`: 5 passed (us 9,085 ticks, jp 9,031, eu 9,004,
   fr 9,018, de 9,129: digest same, 30 of 30 frames each, no float trap).
+
+**Main, 2026-12-03 (late night): the final-audit review's port leftovers; new baselines at 93883442.**
+- 93883442: the Windows mmap places the port's blocks from 0xb0000000 down only in digest runs (otherwise where
+  Windows chooses, randomised); the crash report dumps arguments that lie in the heap or the image (not the old RAM
+  window 0x00100000-0x01ffffc0) and its handlers run on their own stack; frame_parity.c holds only the parity word
+  (the SDK copy of check_hit_part reads it); the launcher's one-entry renderer box gone; host_linux.c's header without
+  `dw2host.dll`. Against b5be3551 beside it: Free Mode 10,729, soak 23,244 and opening 8,732 ticks every one equal;
+  frames 30/30, 30/30, 53/55 (the blur's 2700/2800); the Windows host builds.
+- **Baselines at 93883442** (`tools/pc_port/baselines.sh 938834423 bc6c9a2b9`): five releases 0 failed; US Free Mode
+  11,121 ticks, soak 26,817, opening 9,974, no crash line, in `~/dw2-baselines/main/938834423`; standing5's records
+  (free and soak, five releases: 10 passed, no float trap) in `~/dw2-baselines/native-938834423`. Against bc6c9a2b
+  exactly what native-libm reported: the digest from tick 2555 (Free Mode), 1657 (soak) and 5573 (opening) to the end
+  (pointers that moved: native-libm's dumps, every differing word -0x40), frames 28/30, 23/30 and 53/55.
+- The host READMEs and BUILD_PLAN's diagnostics re-read against the program (5543e48a, a01de09e): switches Step 6
+  deleted taken out, the float maths newlib's, Z/C as L3/R3 on Linux; `native=` and its README row are native-byname's.
+- A preview of the final audit at 93883442 (32-bit, five releases): `image` PASS (now also: each Windows executable
+  DYNAMIC_BASE and NX_COMPAT with its `.reloc`, so Windows places it at random, and the Windows host's only handler
+  the crash filter), `run` PASS (randomisation 2, no MAP_FIXED, image/heap/stack moved run to run, signals only
+  4, 7, 8, 11 and glibc's 33), `source` PASS (0 pointer uses, 0 mirrors; the sound word's 6 `| 0x20000000` named).
+  Left for the audit: item 1 (native-byname), the 64-bit programs (native-m64-run), and the hand-played battle
+  (Daniel's).
+- **The Windows programs pass the five-release standing tests under Wine** (standing5.sh's new `WIN=DIR`: Free Mode
+  and soak against the Linux records in `native-938834423`, the digest canonicalised by DW2_DIGESTMAP): 10 passed,
+  frames 30 of 30 in every Free Mode. The first run passed US/EU/FR/DE Free Mode only; the rest differed in closed
+  windows (JP Free Mode 312 ticks; soaks 1,948 to 5,399 ticks) where game numbers such as 0x600102xx (group_info)
+  fall in the Windows image's code at its preferred base and were hashed as code pointers. win_canon now takes a word
+  in the code range as a pointer only at a function's start (the game holds function pointers, never a place inside
+  one); digest runs only. Float traps are not surveyed on Windows (DW2_FPESITES is Linux's).
 
 **Main, 2026-12-03 (night): native-m64-port, native-libm and native-initwords' second run merged; the attract loop.**
 - Merged: native-m64-port (b7c663dd: the `-m64` switch; port/ is main's again), native-initwords' second run

@@ -100,75 +100,71 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
     CPlaneVertex *v0, *v1, *base;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (dw2_scene_on()) {
-        /* PC: each row as a scene job: the vertex mode, the matrix (the first two rows; copied, as it was into the
-           packet) and the row's batch built as the program reads it at TOP (in the frame's room), each quadword as the PS2's unpacks
-           wrote it: the GIF tag; the texture coordinates (V2: u v u v); the colours (V4-8, signed); the positions,
-           then the normals (V3: w 0) */
-        cols1 = m_pData->m_cols + 1;
-        p = tm->AddChunk(p, m_texture, 0);
-        n2 = cols1 * 2;
-        n = n2 >> 1;
-        for (row = 0; row < m_pData->m_rows; row++) {
-            unsigned int *image = (unsigned int *)dw2_scene_room(1 + 4 * n2), *q = image;
-            if (!image)
-                return p;
-            p = dw2_scene_mode(p, 0);
-            if (row < 2) {
-                CMatrix m;
-                sceVu0CopyMatrix(m.m, *this);
-                m.m[3][3] = m_scale;
-                m.Translate(m_pos);
-                p = dw2_scene_matrix(p, 274, &m, 4, 1);
-            }
-            {
-                unsigned long nloop = (unsigned long)n2 | ((unsigned long)1 << 15);
-                unsigned long tag = nloop | ((unsigned long)1 << 46) | ((unsigned long)0x1c << 47) | ((unsigned long)3 << 60);
-                q[0] = (unsigned int)tag;
-                q[1] = (unsigned int)(tag >> 32);
-                q[2] = GifVertexRegisters;
-                q[3] = 0;
-                q += 4;
-            }
-            base = m_pData->m_vertex + row * n;
-            for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
-                float uv0[2], uv1[2];
-                uv0[0] = v0->u + m_uOffset;
-                uv0[1] = v0->v + m_vOffset;
-                uv1[0] = v1->u + m_uOffset;
-                uv1[1] = v1->v + m_vOffset;
-                q[0] = q[2] = *(unsigned int *)&uv0[0];
-                q[1] = q[3] = *(unsigned int *)&uv0[1];
-                q[4] = q[6] = *(unsigned int *)&uv1[0];
-                q[5] = q[7] = *(unsigned int *)&uv1[1];
-                q += 8;
-            }
-            for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
-                q[0] = (int)(signed char)v0->r; q[1] = (int)(signed char)v0->g;
-                q[2] = (int)(signed char)v0->b; q[3] = (int)(signed char)v0->a;
-                q[4] = (int)(signed char)v1->r; q[5] = (int)(signed char)v1->g;
-                q[6] = (int)(signed char)v1->b; q[7] = (int)(signed char)v1->a;
-                q += 8;
-            }
-            for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
-                q[0] = *(unsigned int *)&v0->pos.x; q[1] = *(unsigned int *)&v0->pos.y;
-                q[2] = *(unsigned int *)&v0->pos.z; q[3] = 0;
-                q[4] = *(unsigned int *)&v1->pos.x; q[5] = *(unsigned int *)&v1->pos.y;
-                q[6] = *(unsigned int *)&v1->pos.z; q[7] = 0;
-                q += 8;
-            }
-            for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
-                q[0] = *(unsigned int *)&v0->normal.x; q[1] = *(unsigned int *)&v0->normal.y;
-                q[2] = *(unsigned int *)&v0->normal.z; q[3] = 0;
-                q[4] = *(unsigned int *)&v1->normal.x; q[5] = *(unsigned int *)&v1->normal.y;
-                q[6] = *(unsigned int *)&v1->normal.z; q[7] = 0;
-                q += 8;
-            }
-            p = dw2_scene_image(p, image, 1 + 4 * n2);
+    /* PC: each row as a scene job: the vertex mode, the matrix (the first two rows; copied, as it was into the
+       packet) and the row's batch built as the program reads it at TOP (in the frame's room), each quadword as the PS2's unpacks
+       wrote it: the GIF tag; the texture coordinates (V2: u v u v); the colours (V4-8, signed); the positions,
+       then the normals (V3: w 0) */
+    cols1 = m_pData->m_cols + 1;
+    p = tm->AddChunk(p, m_texture, 0);
+    n2 = cols1 * 2;
+    n = n2 >> 1;
+    for (row = 0; row < m_pData->m_rows; row++) {
+        unsigned int *image = (unsigned int *)dw2_scene_room(1 + 4 * n2), *q = image;
+        if (!image)
+            return p;
+        p = dw2_scene_mode(p, 0);
+        if (row < 2) {
+            CMatrix m;
+            sceVu0CopyMatrix(m.m, *this);
+            m.m[3][3] = m_scale;
+            m.Translate(m_pos);
+            p = dw2_scene_matrix(p, 274, &m, 4, 1);
         }
-        return p;
+        {   /* the strip's run (port/include/dw2_native.h), where the PS2 had its GIF tag */
+            dw2_run *r = (dw2_run *)q;
+            r->count = (unsigned int)n2;
+            r->kind = DW2_RUN_VERTICES_PRIM;
+            r->prim = 0x1c;
+            r->flags = DW2_RUN_LAST;
+            q += 4;
+        }
+        base = m_pData->m_vertex + row * n;
+        for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
+            float uv0[2], uv1[2];
+            uv0[0] = v0->u + m_uOffset;
+            uv0[1] = v0->v + m_vOffset;
+            uv1[0] = v1->u + m_uOffset;
+            uv1[1] = v1->v + m_vOffset;
+            q[0] = q[2] = *(unsigned int *)&uv0[0];
+            q[1] = q[3] = *(unsigned int *)&uv0[1];
+            q[4] = q[6] = *(unsigned int *)&uv1[0];
+            q[5] = q[7] = *(unsigned int *)&uv1[1];
+            q += 8;
+        }
+        for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
+            q[0] = (int)(signed char)v0->r; q[1] = (int)(signed char)v0->g;
+            q[2] = (int)(signed char)v0->b; q[3] = (int)(signed char)v0->a;
+            q[4] = (int)(signed char)v1->r; q[5] = (int)(signed char)v1->g;
+            q[6] = (int)(signed char)v1->b; q[7] = (int)(signed char)v1->a;
+            q += 8;
+        }
+        for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
+            q[0] = *(unsigned int *)&v0->pos.x; q[1] = *(unsigned int *)&v0->pos.y;
+            q[2] = *(unsigned int *)&v0->pos.z; q[3] = 0;
+            q[4] = *(unsigned int *)&v1->pos.x; q[5] = *(unsigned int *)&v1->pos.y;
+            q[6] = *(unsigned int *)&v1->pos.z; q[7] = 0;
+            q += 8;
+        }
+        for (i = 0, v0 = base, v1 = base + n; i < n; i++, v0++, v1++) {
+            q[0] = *(unsigned int *)&v0->normal.x; q[1] = *(unsigned int *)&v0->normal.y;
+            q[2] = *(unsigned int *)&v0->normal.z; q[3] = 0;
+            q[4] = *(unsigned int *)&v1->normal.x; q[5] = *(unsigned int *)&v1->normal.y;
+            q[6] = *(unsigned int *)&v1->normal.z; q[7] = 0;
+            q += 8;
+        }
+        p = dw2_scene_image(p, image, 1 + 4 * n2);
     }
-    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+    return p;
 #else
 
     cols1 = m_pData->m_cols + 1;

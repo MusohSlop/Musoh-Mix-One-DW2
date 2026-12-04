@@ -75,6 +75,7 @@ Keyboard:
   J        square                     K           cross
   L        circle                     I           triangle
   Q  E     L1  R1                     1  3        L2  R2
+  Z  C     L3  R3
   Enter    START                      Backspace   SELECT
   F11 or Alt+Enter   full screen      F12         screenshot
 

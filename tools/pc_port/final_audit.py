@@ -4,6 +4,7 @@
     python3 tools/pc_port/final_audit.py source --out DIR [--regions us,jp,eu,fr,de] [--jobs 6]
     python3 tools/pc_port/final_audit.py image  --lin LIN --pc PC [--regions ...] [--win WIN]
     python3 tools/pc_port/final_audit.py run    --lin LIN [--regions ...] [--secs 25]
+    python3 tools/pc_port/final_audit.py port
 
 source: every game unit the PC link compiles in each release (pc_link.link_items), preprocessed as the PC build
 compiles it (m64_audit.preprocess, -m32), is searched for a PS2 address constant used as a pointer (a hardware page
@@ -17,7 +18,8 @@ verdict line counts the pointer uses and the mirrors.
 image: the files of section 1 item 8 are gone and nothing includes them; `nm` of each LIN/dw2-<r> has no symbol of
 the audit's pattern; no `.vutext`/`.vudata` section; the program is position-independent; PC/pc-<r>/abi_report.json
 is empty; port/host_windows/linux_abi.c and signals.c are gone; with --win, each WIN/dw2-<r>.exe is a PE whose
-imports name only Windows DLLs.
+imports name only Windows DLLs, marked DYNAMIC_BASE and NX_COMPAT (HIGH_ENTROPY_VA too when 64-bit) with its .reloc
+kept, so the loader places it at random, and the Windows host installs no handler but its crash filter.
 
 run: each LIN/dw2-<r> started twice in its default settings (no lockstep, no digest: address randomisation as a
 player has it) for --secs seconds under xvfb; at the end of each run /proc/<pid>/maps and status are read. Passes
@@ -25,6 +27,10 @@ when no mapping of the program, its heap or its anonymous blocks is at the same 
 [vdso]/[vvar] pages are the kernel's and named apart), and the signals the process catches are only the crash
 logger's (SIGSEGV, SIGBUS, SIGILL, SIGFPE). The SSE exception mask is a static check in the report (runtime.c
 dw2_fpu_mode: MXCSR 0x1f80 | RC | FTZ | DAZ, every exception masked; only DW2_FPESITES, a diagnostic, arms them).
+
+port: section 1 item 1, the port side: tools/pc_port/port_words.py's census of port/ (and the port's headers in
+include/) for code that builds or takes apart a VIF code or a GIF tag; its VERDICT line (0 sites outside the
+documented exceptions, which name a format a file carries or a number of the same shape).
 """
 import argparse, collections, concurrent.futures as cf, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -161,9 +167,28 @@ def image(a):
         line(empty, '%s empty' % rep)
         if a.win:
             w = Path(a.win) / ('dw2-%s.exe' % r)
-            dlls = sorted(set(re.findall(r'DLL Name:\s*(\S+)', sh('objdump -p %s 2>/dev/null' % w))))
+            pe = sh('objdump -p %s 2>/dev/null' % w)
+            dlls = sorted(set(re.findall(r'DLL Name:\s*(\S+)', pe)))
             line(w.exists() and dlls and all(re.match(r'(?i)(kernel32|user32|gdi32|msvcrt|winmm|setupapi|ole32|advapi32|shell32|comdlg32|xinput\S*|vulkan-1)\.dll$', d) for d in dlls),
                  '%s: a PE importing %s' % (w.name, ', '.join(dlls) or 'nothing (missing?)'))
+            # address randomisation on Windows: the loader moves an image marked DYNAMIC_BASE that kept its
+            # relocations (.reloc); a 64-bit image also takes HIGH_ENTROPY_VA. NX_COMPAT: no executable data.
+            flags = set(re.findall(r'^\s+(DYNAMIC_BASE|NX_COMPAT|HIGH_ENTROPY_VA)\s*$', pe, re.M))
+            wide = 'pe-x86-64' in pe or 'PE32+' in pe
+            want = {'DYNAMIC_BASE', 'NX_COMPAT'} | ({'HIGH_ENTROPY_VA'} if wide else set())
+            stripped = re.search(r'relocations stripped', pe) is not None
+            reloc = re.search(r'^\s*\d+\s+\.reloc\s', sh('objdump -h %s 2>/dev/null' % w), re.M) is not None
+            line(want <= flags and reloc and not stripped,
+                 '%s: randomised by the loader (%s; .reloc %s)' % (w.name, ', '.join(sorted(flags)) or 'no flags',
+                                                                  'kept' if reloc and not stripped else 'MISSING'))
+    if a.win:
+        # the Windows program's only handler is the crash filter (host_main.c): no vectored handler, no C signal
+        hw = sh("grep -rnE '\\b(SetUnhandledExceptionFilter|AddVectoredExceptionHandler|AddVectoredContinueHandler|"
+                "_set_se_translator|signal)\\s*\\(' port/host_windows port/src 2>/dev/null").strip().splitlines()
+        filt = [h for h in hw if 'SetUnhandledExceptionFilter' in h]
+        other = [h for h in hw if 'SetUnhandledExceptionFilter' not in h and 'host_windows' in h]
+        line(len(filt) == 1 and not other, 'Windows handlers: the crash filter alone (%s)%s'
+             % (filt[0].split(':')[0] if filt else 'none found', ('; also: ' + ' | '.join(other)[:400]) if other else ''))
     rt = (ROOT / 'port/src/runtime.c').read_text(errors='replace')
     line('0x1f80u | (3u << 13) | (1u << 15) | (1u << 6)' in rt, 'SSE exceptions masked: runtime.c dw2_fpu_mode loads MXCSR 0x1f80|RC|FTZ|DAZ')
     print('VERDICT image: %s' % ('PASS' if ok else 'FAIL'))
@@ -243,9 +268,20 @@ def run(a):
     return 0 if ok else 1
 
 
+def port(a):
+    """section 1 item 1, the port side: port/ builds and reads no VIF code or GIF tag (tools/pc_port/port_words.py)"""
+    r = subprocess.run([sys.executable, str(ROOT / 'tools/pc_port/port_words.py')], capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    for l in lines[:-1]:
+        print(l)
+    print(lines[-1] if lines else 'VERDICT port: FAIL (port_words.py gave nothing: %s)' % r.stderr[-300:])
+    return r.returncode
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('port')
     s = sub.add_parser('source')
     s.add_argument('--out', required=True)
     s.add_argument('--jobs', type=int, default=6)
@@ -260,8 +296,8 @@ def main():
     for p in (s, i, r):
         p.add_argument('--regions', default=','.join(REGIONS))
     a = ap.parse_args()
-    a.regions = [x for x in a.regions.split(',') if x]
-    sys.exit(dict(source=source, image=image, run=run)[a.cmd](a))
+    a.regions = [x for x in getattr(a, 'regions', '').split(',') if x]
+    sys.exit(dict(source=source, image=image, run=run, port=port)[a.cmd](a))
 
 
 if __name__ == '__main__':

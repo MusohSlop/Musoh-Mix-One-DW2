@@ -520,6 +520,12 @@ int win_canon(u32 w, u32 lo, u32 hi, u32 *out)
                           w - (u32)(haddr)win_code_start >= (u32)(haddr)win_code_end - (u32)(haddr)win_code_start))
         return 0;
     s = sym_at(w);
+    /* into the code: the game's state holds a function's start (a function pointer), never a place inside one; a
+       word inside a function is a number of the game that falls in this image (0x6001xxxx, under Wine at the
+       preferred base, in the soak's group_info) and is hashed as the number, as the Linux program hashes it */
+    if (s && w - (u32)(haddr)win_code_start < (u32)(haddr)win_code_end - (u32)(haddr)win_code_start &&
+        w != (u32)s->addr)
+        return 0;
     l = s ? table_slot(&linux_syms, s->name, s->dup) : 0;
     if (!l || !l->name) {
         static int told;

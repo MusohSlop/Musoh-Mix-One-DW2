@@ -1,4 +1,7 @@
 #include "035_particle.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_native.h"
+#endif
 typedef unsigned int U;
 typedef unsigned long long U64;
 typedef struct VifHeader { U cycle,nop0,nop1,unpack; } VifHeader;
@@ -75,7 +78,13 @@ void set_vu1_part_obj(Part *part,const PVector *position,U64 tex0,unsigned short
  part->drawPacket.texcoords[1][0]=0.0f;part->drawPacket.texcoords[1][1]=1.0f;part->drawPacket.texcoords[1][2]=1.0f;part->drawPacket.texcoords[1][3]=0.0f;
  part->drawPacket.texcoords[2][0]=1.0f;part->drawPacket.texcoords[2][1]=0.0f;part->drawPacket.texcoords[2][2]=1.0f;part->drawPacket.texcoords[2][3]=0.0f;
  part->drawPacket.texcoords[3][0]=1.0f;part->drawPacket.texcoords[3][1]=1.0f;part->drawPacket.texcoords[3][2]=1.0f;part->drawPacket.texcoords[3][3]=0.0f;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* PC: in the GIF tag's place the run it began, by name (port/include/dw2_native.h): 40 quads (a colour, then four
+    corners) of PRIM 0x254 (a triangle strip, textured, blended, the second set-up), the program's last run */
+ part->drawPacket.gifTag[0]=40;part->drawPacket.gifTag[1]=DW2_RUN_QUADS;part->drawPacket.gifTag[2]=0x254;part->drawPacket.gifTag[3]=1;
+#else
  part->drawPacket.gifTag[3]=4;part->drawPacket.gifTag[2]=0x24242421;part->drawPacket.gifTag[1]=0x912a4000;part->drawPacket.gifTag[0]=0x8028;
+#endif
 #if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
  part->drawPacket.buffer.offset = 0x03000014;
  part->drawPacket.buffer.base = 0x020001f4;

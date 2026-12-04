@@ -13,7 +13,7 @@
    port fills them as the SDK's library did (r_dbuff_init and the rest below, from its matched source in
    src/library/194-214_graphdev, so every word is what the library wrote), and reads them by name where they take
    effect: r_display_put for a display record, the drawing set-up through the renderer's state words (render.c,
-   r_draw_env). */
+   r_draw_state, with the number of words the record holds: the places of the library's GIF tags are left empty). */
 #include "dw2_render.h"
 #include "pc_mods.h"
 
@@ -169,13 +169,34 @@ static void clear_init(u64 *c, short ztest, short x, short y, short w, short h)
     c[10] = ztest ? (1ull << 16 | (u64)(ztest & 3) << 17) : (1ull << 16 | 1ull << 17);
 }
 
-static void tag_init(u64 *t, int nloop)
+/* The number of drawing-state words a double buffer's record holds per picture (the set-ups' and, with the clear, the
+   clear's: 16 or 22; the opening's 8 or 14), by record: what its tag counted in the library's layout, said here by
+   name. The tag's place (a quadword before the words) is left empty. */
+static struct { const void *db; u32 words; } dbs[8];
+static void words_put(const void *db, u32 words, u64 *tag0, u64 *tag1)
 {
-    t[0] = (u64)nloop | 1ull << 15 | 1ull << 60;   /* the set-up's words follow, one a quadword */
-    t[1] = 0xe;
+    int k;
+    for (k = 0; k < 8 && dbs[k].db && dbs[k].db != db; k++)
+        ;
+    if (k == 8) {
+        dw2_log("display: ", "more than 8 double buffers: the oldest forgotten");
+        k = 7;
+    }
+    dbs[k].db = db;
+    dbs[k].words = words;
+    tag0[0] = tag0[1] = tag1[0] = tag1[1] = 0;
+}
+static u32 words_of(const void *db, u32 most)
+{
+    int k;
+    for (k = 0; k < 8 && dbs[k].db; k++)
+        if (dbs[k].db == db)
+            return dbs[k].words;
+    dw2_log("display: ", "a double buffer swapped before it was set up: all its words sent");
+    return most;
 }
 
-/* the records, in u64 words: display 0, 1 (5 each), then per picture a tag, the set-ups, the clear */
+/* the records, in u64 words: display 0, 1 (5 each), then per picture a tag's place, the set-ups, the clear */
 enum { DC_TAG0 = 10, DC_DRAW01 = 12, DC_DRAW02 = 28, DC_CLEAR0 = 44, DC_TAG1 = 56, DC_DRAW11 = 58, DC_DRAW12 = 74,
        DC_CLEAR1 = 90 };
 enum { D1_TAG0 = 10, D1_DRAW0 = 12, D1_CLEAR0 = 28, D1_TAG1 = 40, D1_DRAW1 = 42, D1_CLEAR1 = 58 };
@@ -197,8 +218,7 @@ void r_dbuff_init(void *db, short psm, short w, short h, short ztest, short zpsm
         clear_init(d + DC_CLEAR0, ztest, (short)(2048 - (w >> 1)), (short)(2048 - (h >> 1)), w, h);
         clear_init(d + DC_CLEAR1, ztest, (short)(2048 - (w >> 1)), (short)(2048 - (h >> 1)), w, h);
     }
-    tag_init(d + DC_TAG0, clear ? 22 : 16);
-    tag_init(d + DC_TAG1, clear ? 22 : 16);
+    words_put(db, clear ? 22 : 16, d + DC_TAG0, d + DC_TAG1);
     fbp = zbuf_base(psm, w, h);
     if ((r_display_interlace == 1 && r_display_frame_mode == 1) || r_display_interlace == 0) {
         set_fbp(d + 5 + 2, 0, (u32)(short)(fbp >> 1));   /* the second picture after the first */
@@ -220,8 +240,7 @@ void r_dbuff1_init(void *db, short psm, short w, short h, short ztest, short zps
         clear_init(d + D1_CLEAR0, ztest, (short)(2048 - (w >> 1)), (short)(2048 - (h >> 1)), w, h);
         clear_init(d + D1_CLEAR1, ztest, (short)(2048 - (w >> 1)), (short)(2048 - (h >> 1)), w, h);
     }
-    tag_init(d + D1_TAG0, clear ? 14 : 8);
-    tag_init(d + D1_TAG1, clear ? 14 : 8);
+    words_put(db, clear ? 14 : 8, d + D1_TAG0, d + D1_TAG1);
     fbp = zbuf_base(psm, w, h);
     if ((r_display_interlace == 1 && r_display_frame_mode == 1) || r_display_interlace == 0) {
         set_fbp(d + 5 + 2, 0, (u32)(short)(fbp >> 1));
@@ -258,7 +277,7 @@ int r_dbuff_swap(void *db, int id)
     u64 *d = (u64 *)db;
     r_display_put(d + (id & 1) * 5);
     feedback_send();
-    return r_draw_env(d + ((id & 1) ? DC_TAG1 : DC_TAG0));
+    return r_draw_state(d + ((id & 1) ? DC_TAG1 : DC_TAG0) + 2, words_of(db, 22), 0, 0);
 }
 
 int r_dbuff1_swap(void *db, int id)
@@ -266,7 +285,7 @@ int r_dbuff1_swap(void *db, int id)
     u64 *d = (u64 *)db;
     r_display_put(d + (id & 1) * 5);
     feedback_send();
-    return r_draw_env(d + ((id & 1) ? D1_TAG1 : D1_TAG0));
+    return r_draw_state(d + ((id & 1) ? D1_TAG1 : D1_TAG0) + 2, words_of(db, 14), 0, 0);
 }
 
 /* A drawing set-up record's origin: the screen's centre (centre_x, centre_y) at its scissor's middle, half a line

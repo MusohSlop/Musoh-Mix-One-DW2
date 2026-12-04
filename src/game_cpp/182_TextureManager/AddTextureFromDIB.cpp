@@ -62,8 +62,12 @@ struct Header {
 };
 static inline void SetTag(ImagePacket *p, int size)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ (void)p; (void)size;   /* PC: no tag (the texels' count is the transfer's size: WriteFrameBuffer.cpp, dw2_list_xfer) */
+#else
  p->tag = (size | 0x8000) | 0x800000000000000ULL;
  p->regs.d = 0;
+#endif
 }
 
 static inline short TexBufWidth(int w){return w>64?w/64:1;}
@@ -104,7 +108,9 @@ int CTextureManager::AddTextureFromDIB(const char*name){
     texture->tex0 = tex0;
     texture->addrMip1 = 52;
     texture->addrMip2 = 54;
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)   /* (PC: no tag: the texels' count is the transfer's size) */
     image->tag = ((textureQwords - 1) | 0x8000) | 0x800000000000000ULL;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
     h->images[0].quadwordOffset = image - reinterpret_cast<ImagePacket *>(h);
     h->images[1].quadwordOffset = image + textureQwords - reinterpret_cast<ImagePacket *>(h);
@@ -112,7 +118,9 @@ int CTextureManager::AddTextureFromDIB(const char*name){
     h->images[0].image = image;
     h->images[1].image = image + textureQwords;
 #endif
+#if !(defined(DW2_PLATFORM) && DW2_PLATFORM == 1)
     image->regs.d = 0;
+#endif
     Header *tex = h;
  Byte*dst=(Byte*)(image+1),*src=dib.pixels;int count=dib.width*dib.height;
 

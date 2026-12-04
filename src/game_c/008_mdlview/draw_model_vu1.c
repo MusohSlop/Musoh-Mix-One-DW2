@@ -194,12 +194,6 @@ block_40:
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
     /* (a model the natives do not take is not drawn: there is no vector unit to send it to) */
     header = M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C);
-#if DW2_PLATFORM == DW2_PLATFORM_PC
-    {   /* development: DW2_MODELDUMP lists a model's packets (port/src/native_dev.c) */
-        extern void dw2_dev_model(const void *, const void *, int);
-        dw2_dev_model(header, temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE);
-    }
-#endif
     (void)reference;
 #else
     sceVif1PkRef(temp_s6, (u_long128 *)temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE, 0, 0, 0);

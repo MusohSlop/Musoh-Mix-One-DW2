@@ -245,10 +245,12 @@ int r_dbuff1_swap(void *db, int id);
 void r_half_offset(void *draw, short centre_x, short centre_y, short half);
 void r_half_offset2(void *draw, short centre_x, short centre_y, short half);
 
-/* A drawing set-up record the game sends (a tag and its words), and images: a load's set-up record (r_image_load_init:
-   where in which buffer, w x h; 6 quadwords) and the load of `texels` with it; a store's record and the rectangle it
-   names read back into `dst`, as the buffer stores it. */
-int r_draw_env(const void *record);
+/* A drawing set-up the game sends on its own (its double buffer's: r_dbuff_swap; the frame's dither: set_dimx; a
+   register write: SetGsRegster): n drawing-state words as (value, address) pairs, read when the piece is played, and
+   with has_prim the primitive it starts (`prim`: the PRIM register's value). Images: a load's set-up record
+   (r_image_load_init: where in which buffer, w x h; 6 quadwords, the four transfer words in quadwords 1-4) and the load
+   of `texels` with it; a store's record and the rectangle it names read back into `dst`, as the buffer stores it. */
+int r_draw_state(const void *pairs, unsigned int n, int has_prim, unsigned int prim);
 int r_image_load_init(void *record, short base, short width, short format, short x, short y, short w, short h);
 int r_image_load(const void *record, const void *texels);
 int r_image_store_init(void *record, short base, short width, short format, short x, short y, short w, short h);
