@@ -58,6 +58,10 @@ dry run passes every program-checkable line.**
 - Decided (agent): the audit driver runs on the guest against standing5 records made by `baselines.sh` at the same
   commit, so a pass means the tree audited equals its own five-release records and those equal the previous main's
   tick for tick; this keeps the audit one command a fresh session can repeat.
+- The docs line of section 15, read at abe2cc02: dw2.ini's defaults and the launcher hold no removed setting; the
+  Windows README's digest passage brought up to the code-range rule; BUILD_PLAN.md opens with the program as it now
+  is; video.c's dead GDI picture and PNG writer removed (US under Wine, free and soak: 2 passed). Left for that line:
+  the 64-bit programs in both READMEs once native-m64-run is merged.
 
 **Lane native-byname, 2026-12-03 (third run, on its branch; brief lanes/native-byname.md): section 1 item 1's last
 words read by name; `dw2_scene_on` gone.**
