@@ -85,6 +85,13 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   (a rand() call more or less in 64-bit; not yet found). Next: the rand difference at 8676 (rt.sh: the rand
   trace with the calling functions), then on through Free Mode; then the soak and the opening (the C++ units
   with raw offsets, slot_A02-A05, A15, A23, ...), the other releases, wine64.
+- 2026-12-04, commit 4: **Free Mode headless is digest-equal**: the 64-bit US program's wide digest equals the 32-bit
+  headless run's on all 35132 ticks of the reference (run 41125 ticks, no crash). Fixed: set_conv_goal's view of a
+  vu1 particle (the charge converge restarted every frame: 256 rand() calls more), the weather sheet's views (the
+  snow never started), and the 64-bit digest's pointers into blocks the game has freed. The soak (us_soak.txt, 700
+  s): 41234 ticks, no crash, equal to tick 6456. The opening (PAD=/dev/null): crashes at tick 978 in InitScene
+  (slot_E29's view of a GCC 2.9 vtable: 16-byte entries on x86-64); 88 C units view the opening's C++ objects by
+  32-bit offsets (cxxc list in the Log). Next: the soak at 6457, the opening's C views.
 
 ## How to run (guest)
 
@@ -237,3 +244,26 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   as an int (aiming), and Free Mode does not reach it before the current divergence.
 - Decided (agent): m64_audit compiles each source in every release (`--all-regions`), so a view used only by one
   release is not missed; m64_roots.py added to name the globals that reach a differing word.
+- 2026-12-04, commit 4 (Free Mode equal):
+  - set_conv_goal (035_particle): its ConvPart view of a vu1 particle gets the x86-64 offsets (goal 0xb20, state
+    0xb54): it wrote the goal over the particle's life and rate, so the charge converge ended at once and was made
+    again every frame (rand trace: 256 calls of set_vu1_part_data's rand() at tick 8675 in 64-bit only).
+  - The weather sheet (`_psSheetObj`, a sheet-list object): its views in slot_E216 (_ChangeWeather), E174, E192,
+    E215, E217, D52, D47, _SetAllSnowObjDir and (PC_SDK_PATCH) E440_snowhelper, E441_rain, E442_heavyorder name
+    the list node's pointers and start the data at 0x20, as g_InitStageEffectWeather already did (_ChangeWeather
+    read the sheet's state at the PS2 offset and never started the snow: tick 10308).
+  - digest64.c: a pointer into a block the game has freed (the units' model pointers after the stage's models go:
+    tick 19474) is mapped through the latest allocation seen at that place, as the 32-bit program's
+    dw2_canon_word maps any address.
+  - Tests: 32-bit US objects identical to the branch point's (obj_compare.py: 2072 of 2072); verify5 for
+    set_conv_goal.c and _SetAllSnowObjDir.c: 2/2 in all five releases; for the 7 legacy units: 8 exact functions,
+    0 failed claims in all five releases; the 64-bit US Free Mode run: 41125 ticks, digest equal to the 32-bit
+    headless run on all 35132 (PASS); the soak 41234 ticks, equal to tick 6456; the opening crashes at tick 978.
+- Decided (agent): the weather sheet's views shift by the list node's growth (+0x10 from 0x10 on), its floats at
+  0x250-0x258 included (0x260-0x268): the weather sheet has no target pointer there, and g_InitStageEffectWeather
+  (native-m64-types) already reads its fog range at 0x264.
+- Decided (agent): the digest maps a pointer into a freed block by the latest allocation seen holding that address,
+  not as "unknown": the 32-bit digest hashes such a pointer by its address, and the game keeps them (harmless) in
+  units of a finished stage.
+- Decided (agent): a 32-bit headless run is made once per test (pad script) with DW2_ALLOCLOG for that test's map
+  (alloc_soak32.bin, alloc_open32.bin): the allocation order is the test's own.

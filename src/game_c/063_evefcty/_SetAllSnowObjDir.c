@@ -1,7 +1,12 @@
 #include "ee_macros.h"
 typedef struct SnowVector {float v[4];} SnowVector __attribute__((aligned(16)));
 typedef struct SnowMatrix {float m[4][4];} SnowMatrix __attribute__((aligned(16)));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the weather sheet, a sheet-list object (include/dw2_listobj.h): the list node's pointers named, its data 16-aligned at 0x20 on x86-64 */
+typedef struct SnowSheet {unsigned char prefix[8];void *dw2_p8[2];char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char dw2_prefix10[0x150];SnowVector position;unsigned char gap170[0x86];unsigned short alpha;unsigned char gap1f8[6];unsigned short fade,shade,mode;unsigned char gap204[0x1c];SnowVector velocity;unsigned char gap230[0x20];float distance,fog_near,fog_far;} SnowSheet;
+#else
 typedef struct SnowSheet {unsigned char prefix[0x160];SnowVector position;unsigned char gap170[0x86];unsigned short alpha;unsigned char gap1f8[6];unsigned short fade,shade,mode;unsigned char gap204[0x1c];SnowVector velocity;unsigned char gap230[0x20];float distance,fog_near,fog_far;} SnowSheet;
+#endif
 extern SnowVector _arvObjPos[512],_arvObjOldDir[32],_arvObjNowDir[32];extern int _unDispFlag[64];
 extern void _InitStgEfctObj(SnowSheet*,int),get_fog_param(float*,float*);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

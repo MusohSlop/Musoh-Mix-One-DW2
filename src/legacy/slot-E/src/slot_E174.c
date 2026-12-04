@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the weather sheet, a sheet-list object (include/dw2_listobj.h): the list node's pointers named, its data 16-aligned at 0x20 on x86-64 */
+typedef struct {char pad[8];void *dw2_p8[2];char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char dw2_pad10[0x244];float near_range,far_range;} Environment;
+#else
 typedef struct {char pad[596];float near_range,far_range;} Environment;
+#endif
 typedef struct {char pad[16017];unsigned char stage;} MainData;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct {char pad[8]; void *dw2_p8[2]; char dw2_a10[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad_10[494];unsigned short intensity;} Sheet;

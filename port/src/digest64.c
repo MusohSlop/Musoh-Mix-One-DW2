@@ -163,9 +163,21 @@ typedef struct { dw2_uptr block, end; u32 serial, asked; } hblk;
 static hblk *blocks;
 static u32 nblocks, cap_blocks, built_at = 0xffffffffu;
 
+/* every block seen live, by allocation number: a pointer the game keeps into a block it has since freed (the
+   units' model pointers after a stage's models go) is the 32-bit program's word for the same place in the same
+   allocation, as dw2_canon_word gives any address there */
+static hblk *seen;
+static u32 seen_cap;
+
 static void take(void *ctx, dw2_uptr block, dw2_uptr end, unsigned int serial, unsigned int asked)
 {
     (void)ctx;
+    if (serial && serial < seen_cap) {
+        seen[serial].block = block;
+        seen[serial].end = end;
+        seen[serial].serial = serial;
+        seen[serial].asked = asked;
+    }
     if (nblocks < cap_blocks) {
         blocks[nblocks].block = block;
         blocks[nblocks].end = end;
@@ -182,6 +194,8 @@ static const hblk *block_at(dw2_uptr p)
         if (!blocks) {
             cap_blocks = 1u << 20;
             blocks = dw2_big_alloc(cap_blocks * sizeof *blocks);
+            seen_cap = nallocs + 1;
+            seen = dw2_big_alloc(seen_cap * sizeof *seen);
         }
         nblocks = 0;
         dw2_heap_each(take, 0);
@@ -195,7 +209,20 @@ static const hblk *block_at(dw2_uptr p)
         else
             hi = m;
     }
-    return lo < nblocks && blocks[lo].block <= p ? &blocks[lo] : 0;
+    if (lo < nblocks && blocks[lo].block <= p)
+        return &blocks[lo];
+    {   /* not in a live block: the latest allocation seen that held the address */
+        static u32 last;
+        u32 k;
+        if (last && last < seen_cap && seen[last].block <= p && p < seen[last].end)
+            return &seen[last];
+        for (k = seen_cap; k-- > 1;)
+            if (seen[k].serial && seen[k].block <= p && p < seen[k].end) {
+                last = k;
+                return &seen[k];
+            }
+    }
+    return 0;
 }
 
 /* the unit groups' element map: an offset inside one group of this program as the 32-bit one's */

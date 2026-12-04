@@ -447,6 +447,14 @@ for _name, _pairs in {
 }.items():
     PC_SDK_PATCH.setdefault(_name, []).extend(_pairs)
 
+# Native plan Step 9, 64-bit (lane native-m64-run): the weather sheet (_psSheetObj, a sheet-list object) in the snow
+# and rain units: its list node's pointers named, its data 16-aligned at 0x20 on x86-64, as the units in the
+# repository have it (slot_E216's _ChangeWeather, slot_D52, _SetAllSnowObjDir, ...).
+for _name in ('E440_snowhelper.c', 'E441_rain.c', 'E442_heavyorder.c'):
+    PC_SDK_PATCH.setdefault(_name, []).append(
+        ('typedef struct SnowSheet {unsigned char prefix[0x160];',
+         'typedef struct SnowSheet {unsigned char prefix[8];' + _M64_HEAD + 'unsigned char dw2_prefix10[0x150];'))
+
 # Native plan Step 9, 64-bit (lane native-m64-run): the C library's size_t as `__SIZE_TYPE__` in the units' own
 # declarations (an `unsigned int` size leaves the upper half of the register undefined on x86-64; the same type on
 # i386), as tools/pc_port/m64_size_decls.py does for the units in the repository.
