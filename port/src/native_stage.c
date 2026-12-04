@@ -3431,9 +3431,11 @@ static int particle_vu1(void)
 
    A model's prim packets (CModelData::SPrimData::packet: a GIF tag, texture coordinates, colours, positions and
    normals, each in the form the program reads, and the MSCNT that runs it) are decoded once, when the model is
-   created (dw2_scene_load), into the streams' places and forms (`sdec`); a frame's own vertices (an envelope's, a
-   cloth's) are packets of the same kind, decoded the first time they are met. The data is read where it lies when
-   the stream reaches the MARK, as the DMA read it: models' vertices changed after loading are drawn as changed. */
+   created (dw2_scene_load), into the streams' places and forms (`sdec`); a cloth's texture packets (the cloth file's)
+   likewise, the first time they are met. A frame's own vertices (an envelope's, a cloth's) are streams the game
+   names (dw2_scene_stream: their place, count, form and the continue), and so is a flag's strip (dw2_stream in its
+   first quadword, CreateFlagData). The data is read where it lies when the stream reaches the MARK, as the DMA read
+   it: models' vertices changed after loading are drawn as changed. */
 
 enum { SC_MEM, SC_WORD, SC_TMEM, SC_TWORD, SC_BATCH, SC_ENGINE, SC_START, SC_CONT };
 typedef struct { u16 kind, n; u32 at, val; const void *src; } sop;
@@ -3455,11 +3457,6 @@ static u32 sc_s;                       /* their slot */
 static int sc_full;                    /* this frame's table is full: the rest is dropped (logged) */
 static sdec *sc_decs;                  /* the decoded packets, by address */
 
-int dw2_scene_on(void)
-{
-    return 1;                          /* (always: the `native=` switch is gone, lane native-byname) */
-}
-
 static void sc_alloc(void)
 {
     if (!sc_ops) {
@@ -3472,16 +3469,49 @@ static void sc_alloc(void)
     }
 }
 
-/* a packet's streams: each UNPACK to TOPS (V4-32, V3-32, V2-32, V4-8, S-32, unmasked) and where its data lies, then
-   the MSCNT that ends it (and nothing but padding after); 0 if it holds anything else */
+/* a named stream (dw2_stream's form, place, count and continue) as the one segment of d, its data at d->pk + off;
+   0 if out of the program's input */
+typedef char sc_stream_forms[SF_V4 == DW2_STREAM_V4 - 1 && SF_V3 == DW2_STREAM_V3 - 1 && SF_V2 == DW2_STREAM_V2 - 1 &&
+                             SF_V4B == DW2_STREAM_V4_U8 - 1 && SF_S == DW2_STREAM_S - 1 ? 1 : -1];
+static int sc_named(sdec *d, u32 off, u32 form, u32 at, u32 count, u32 cont)
+{
+    sseg *g = &d->seg[0];
+    d->nseg = 0;
+    d->cont = 0;
+    d->ok = 0;
+    if (form < DW2_STREAM_V4 || form > DW2_STREAM_S || !count || count > 256 || at > 1023 || cont > 1)
+        return 0;
+    g->fmt = (u8)(form - DW2_STREAM_V4);
+    g->usn = form == DW2_STREAM_V4_U8;
+    g->at = (u16)at;
+    g->num = (u16)count;
+    g->off = (u16)off;
+    g->code = off ? d->pk[off - 1] : 0;                 /* (what sc_find compares: the record's last word) */
+    d->nseg = 1;
+    d->cont = (u8)cont;
+    d->ok = 1;
+    return 1;
+}
+
+/* a packet's streams: a stream named in its first quadword (dw2_stream: a flag's strip; its form where a file's
+   packet has a VIF code, UNPACK, or a NOP 0), its data after it; else (the files' packets) each UNPACK to TOPS
+   (V4-32, V3-32, V2-32, V4-8, S-32, unmasked) and where its data lies, then the MSCNT that ends it (and nothing but
+   padding after); 0 if it holds anything else */
 static int sc_decode(sdec *d, const u32 *pk, u32 qwc)
 {
+    static const u8 form_words[] = { 4, 3, 2, 1, 1 };
     u32 nw = qwc * 4, i = 0;
     d->pk = pk;
     d->qwc = qwc;
     d->nseg = 0;
     d->cont = 0;
     d->ok = 0;
+    if (qwc && pk[0] >= DW2_STREAM_V4 && pk[0] <= DW2_STREAM_S) {
+        const dw2_stream *s = (const dw2_stream *)pk;
+        if (!sc_named(d, 4, s->form, s->at, s->count, s->cont) || s->count * form_words[s->form - 1] > nw - 4)
+            return d->ok = 0;
+        return 1;
+    }
     while (i < nw) {
         u32 c = pk[i], cmd = (c >> 24) & 0x7f, num = (c >> 16) & 0xff, words;
         sseg *g;
@@ -3573,8 +3603,6 @@ void dw2_scene_load(const void *prims, int count)
     /* the prims as CModelData::SPrimData has them (include/177_ModelObj.h): the packet's address, its quadwords */
     const struct { const u32 *packet; u32 qwc, key; unsigned short material, texture; } *p = prims;
     int k;
-    if (!dw2_scene_on())
-        return;
     sc_alloc();
     for (k = 0; k < count; k++, p++)
         if (p->packet)
@@ -3753,6 +3781,28 @@ unsigned int *dw2_scene_batch(unsigned int *p, const void *packet, unsigned int 
     p = sc_tag(p);
     if (c) {
         __builtin_memcpy(c, d, sizeof *d);
+        sc_op(SC_BATCH, 0, 0, c, 0);
+    }
+    return p;
+}
+
+unsigned int *dw2_scene_stream(unsigned int *p, const void *data, unsigned int at, unsigned int count, int form,
+                               int cont)
+{
+    static u32 shape;
+    sdec d;
+    void *c;
+    sc_alloc();
+    d.pk = (const u32 *)data;
+    d.qwc = 0;
+    if (!sc_named(&d, 0, (u32)form, at, count, (u32)cont)) {
+        never(&shape, "a scene stream of another shape", (u32)form << 16 | at, count);
+        return p;
+    }
+    c = sc_room(sizeof d);
+    p = sc_tag(p);
+    if (c) {
+        __builtin_memcpy(c, &d, sizeof d);
         sc_op(SC_BATCH, 0, 0, c, 0);
     }
     return p;

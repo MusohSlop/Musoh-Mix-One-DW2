@@ -98,20 +98,8 @@ EXCEPTIONS = [
     (r'slot-A/src/slot_A92\.c$', r'^set_dimx$', r'^a word of gSetDIMX ', 'number',
      'the dither pair after the data\'s tag (gSetDIMX[i] + 32) handed to r_draw_state (port/src/render.c) as one word, '
      'by count: none of its packet words is copied or read', None),
-    # read on the PC: the natives (port/src/native_stage.c, native_model.c) and the renderer's records (render.c) still
-    # take these words as their input; main's port-side step (section 1 item 1) makes them read the values by name
-    (r'include/141_ClothObj\.h$', r'^CClothObj::CClothPrim::CClothPrim$', r'^(UNPACK V3-32 num 0 addr 0x0 flg|MSCNT)$',
-     'read', 'a cloth\'s frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes\' natives',
-     'port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741)'),
-    (r'src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj\.cpp$', r'^CreateEnvelope$',
-     r'^(UNPACK V3-32 num 0 addr 0x0|MSCNT)$', 'read',
-     'an envelope\'s frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes\' natives',
-     'port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741)'),
-    (r'src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib\.cpp$', r'^CClothData::CreateFlagData$',
-     r'^UNPACK V4-32 num 0 addr 0x0 flg$', 'read',
-     'a flag\'s strip packet: the UNPACK to TOPS, decoded by the scenes\' natives (the strip\'s run after it is '
-     'read by name)',
-     'port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741)'),
+    # read on the PC (class 'read': a word the PC still takes as its input, with its reader): none since lane
+    # native-byname's third run (the scenes' frame streams and the flag's strip named, dw2_scene_stream / dw2_stream)
 ]
 
 VIF_OPS = {0x01: 'STCYCL', 0x02: 'OFFSET', 0x03: 'BASE', 0x04: 'ITOP', 0x05: 'STMOD', 0x06: 'MSKPATH3', 0x07: 'MARK',

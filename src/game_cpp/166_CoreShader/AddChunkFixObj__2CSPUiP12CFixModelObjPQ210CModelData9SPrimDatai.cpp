@@ -41,25 +41,22 @@ u32 *CS::AddChunkFixObj(u32 *packet, CFixModelObj *object,
     g_matL2W = object->world;
     g_matW2L = inverse;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (dw2_scene_on()) {
-        /* PC: the object's matrix (qw 15-18), the clip and screen matrices (qw 0-7) and the MSCAL 0 as scene jobs; after
-           the batches the camera's matrices back at qw 0-7 */
-        u32 *data;
-        packet = dw2_scene_block(packet, 15, object, 4, 0);
-        data = g_microMatrix.AddChunk(packet) - 32;
-        packet = dw2_scene_block(packet, 0, data, 8, 1);
-        packet = dw2_scene_start(packet, 0);
-        for (int i = 0; i < count; i++, prim++) {
-            if (prim->texture != lastTexture) {
-                lastTexture = prim->texture;
-                packet = textures->AddChunk(packet, lastTexture, 0);
-            }
-            packet = RenderTriangleScissor(packet, prim);
+    /* PC: the object's matrix (qw 15-18), the clip and screen matrices (qw 0-7) and the MSCAL 0 as scene jobs; after
+       the batches the camera's matrices back at qw 0-7 */
+    u32 *data;
+    packet = dw2_scene_block(packet, 15, object, 4, 0);
+    data = g_microMatrix.AddChunk(packet) - 32;
+    packet = dw2_scene_block(packet, 0, data, 8, 1);
+    packet = dw2_scene_start(packet, 0);
+    for (int i = 0; i < count; i++, prim++) {
+        if (prim->texture != lastTexture) {
+            lastTexture = prim->texture;
+            packet = textures->AddChunk(packet, lastTexture, 0);
         }
-        data = camera->AddChunk(packet) - 32;
-        return dw2_scene_block(packet, 0, data, 8, 1);
+        packet = RenderTriangleScissor(packet, prim);
     }
-    return packet;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+    data = camera->AddChunk(packet) - 32;
+    return dw2_scene_block(packet, 0, data, 8, 1);
 #else
     packet[1] = (u32)object;
     packet[0] = 0x40000004;

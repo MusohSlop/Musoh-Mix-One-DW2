@@ -11,7 +11,7 @@ file, its functions and its words: another word, even in the same function, is a
 | | sites | functions |
 |---|---:|---:|
 | outside the exceptions (to guard out) | 0 | 0 |
-| read on the PC (main's port side) | 5 | 3 |
+| read on the PC (main's port side) | 0 | 0 |
 | documented: not packet words, or SDK units | 43 | 35 |
 | data: words in initialisers (not built at run time) | 38 | 8 |
 
@@ -24,13 +24,7 @@ None.
 A word the PC reads is not guarded out: the reader (a native reading its inputs, a recorder reading a
 field) is named; main's port-side step makes the reader take the value by name.
 
-| site | function | word | reader | why |
-|---|---|---|---|---|
-| include/141_ClothObj.h:280 | CClothObj::CClothPrim::CClothPrim | UNPACK V3-32 num 0 addr 0x0 flg | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| include/141_ClothObj.h:285 | CClothObj::CClothPrim::CClothPrim | MSCNT | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | a cloth's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp:199 | CClothData::CreateFlagData | UNPACK V4-32 num 0 addr 0x0 flg | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | a flag's strip packet: the UNPACK to TOPS, decoded by the scenes' natives (the strip's run after it is read by name) |
-| src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:28 | CreateEnvelope | UNPACK V3-32 num 0 addr 0x0 | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
-| src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp:38 | CreateEnvelope | MSCNT | port/src/native_stage.c:3477 sc_decode (dw2_scene_batch:3741) | an envelope's frame vertex packets: the UNPACK to TOPS and the MSCNT, decoded by the scenes' natives |
+None.
 
 ## Documented: not packet words
 

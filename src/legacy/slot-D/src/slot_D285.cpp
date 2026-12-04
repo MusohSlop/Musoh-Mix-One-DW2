@@ -38,8 +38,7 @@ extern "C" U*RenderScene__8CScene09PUi(Scene256*s,U*p){
  p=AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc(_10CBaseScene$m_pEffect2D,p,_13CSceneManager$m_pTexManager,1);
  p=RenderShadow__10CBaseScenePUi(s,p);p=RenderObject__2SRPUi(p);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- if(dw2_scene_on())p=dw2_scene_engine(p,_13CSceneManager$m_pLightManager->type==0?DW2_PARALLEL_ENGINE:DW2_POINT_ENGINE,1);
-/* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+ p=dw2_scene_engine(p,_13CSceneManager$m_pLightManager->type==0?DW2_PARALLEL_ENGINE:DW2_POINT_ENGINE,1);
 #else
  if(_13CSceneManager$m_pLightManager->type==0)p=Engine253(p,ParallelEngine);else p=Engine253(p,PointEngine);
  *p++=0;*p++=0;p=End253(p);*p++=0x14000000;*p++=0;

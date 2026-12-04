@@ -24,6 +24,14 @@ static inline bool CreateEnvelope(CLightModelObj::CEnvelopePrim *env, SPrimData 
     env->qwc = (unsigned int)(words + overheadWords) >> 2;
     // The file vertex references follow the primitive packet.
     env->vertices = (unsigned int *)((UI80 *)source->packet + source->qwc);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* PC: this frame's vertices from word 1, handed to the natives by name (dw2_scene_stream in the AddChunks): no
+       UNPACK before them, no MSCNT after */
+    for (int buffer = 0; buffer < 2; buffer++) {
+        env->packets[buffer] = (unsigned int *)memalign(16, env->qwc * 16);
+        if (!env->packets[buffer]) return false;
+    }
+#else
     for (int buffer = 0; buffer < 2;) {
         unsigned int unpackV3_32 = 0x68000000;
         env->packets[buffer] = (unsigned int *)memalign(16, env->qwc * 16);
@@ -44,6 +52,7 @@ static inline bool CreateEnvelope(CLightModelObj::CEnvelopePrim *env, SPrimData 
         }
         buffer = nextBuffer;
     }
+#endif
     return true;
 }
 

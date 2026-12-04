@@ -67,8 +67,9 @@ EXCEPTIONS = [
      'the tags\' places (file_run); nothing is kicked or sent'),
     (r'port/src/native_stage\.c$', r'^sc_decode$', r'^vifcmd$',
      'the model files\' prim packets (CModelData: UNPACKs to TOPS and an MSCNT, as the file holds them), decoded once '
-     'at load into the streams\' places; and the frame packets the game still builds so (a cloth\'s, an envelope\'s, '
-     'a flag\'s: packet_words.py\'s read rows, which name sc_decode as their reader)'),
+     'at load into the streams\' places, and the cloth file\'s texture packets (CClothData::Create\'s, the same '
+     'form) the first time they are met; a flag\'s strip, which the game builds, names its stream instead (dw2_stream, '
+     'taken by its fields), as the frames\' vertices do (dw2_scene_stream)'),
     (r'port/src/native_model\.c$', r'^(model_shape|dw2_native_weapon|batch_count|batch_head)$', r'^(vifcmd|nloop)$',
      'the model file\'s blocks (docs/pc_port/native/model_format.md): batches of [UNPACK V4-32][data][MSCAL], the '
      'vertices\' count and primitive in the batch\'s quadword 3 as the file holds them; checked when a model is queued, '

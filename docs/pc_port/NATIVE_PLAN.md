@@ -41,6 +41,21 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Lane native-byname, 2026-12-03 (third run, on its branch; brief lanes/native-byname.md): section 1 item 1's last
+words read by name; `dw2_scene_on` gone.**
+- **No word the PC reads is a packet word**: packet_words.py PASS with no "read" rows (5 sites in 3 functions -> 0).
+  The scenes' frame vertices (a cloth's, an envelope's) are streams the game names, `dw2_scene_stream(p, data, at,
+  count, form, cont)` (port/include/dw2_native.h); CClothPrim (include/141_ClothObj.h) and CreateEnvelope write no
+  UNPACK or MSCNT on the PC; a flag's strip holds `dw2_stream` where its UNPACK was. sc_decode decodes only the
+  files' packets (the model files', the cloth file's: port_words.py's file-format row).
+- **`dw2_scene_on()` is gone** with the dead fallbacks behind it in its 24 game units: their PC branches keep only the
+  scene path (the PS2 text unchanged in the `#else`, verify5).
+- Censuses: packet_words.py PASS (0 outside, 0 read); `final_audit.py port` PASS (0 outside 26 documented).
+- Tests: in the brief's Log (US Free Mode, soak, opening against main 3b2708a2f built beside, every tick equal and the
+  draw hashes equal outside the opening's run-to-run variance; JP/EU/FR/DE Free Mode; the Windows host builds;
+  verify5 for 29 wave and 14 legacy units). Left for main: regenerate pointers64.md at the merge (slot_F47/F48's
+  ref_prim rows went with the fallback).
+
 **Lane native-byname, 2026-12-03 (second run, on its branch; brief lanes/native-byname.md): section 1 item 1's port
 side, part two: no gif_scan.**
 - **Every native output is drawn by its runs' names** (`runs_draw`, native_stage.c): render.c's `gif_scan` and

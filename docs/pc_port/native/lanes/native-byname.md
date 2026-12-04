@@ -111,6 +111,29 @@ after, the tests item by item, every "Decided (agent)".
     format and continue, in AddChunk__9CClothObj, slot_D324 and the envelopes' AddChunk callers, the packets' VIF
     words guarded out: about 8 C++ units and a header that lane native-m64-run also edits); then `dw2_scene_on()`
     and the game's dead fallbacks (Goal 5: 24 game units call it).
+- 2026-12-03, third run (from main 3b2708a2f; the Log's last entry has the tests):
+  - **Goal 1 done**: packet_words.py PASS with **no "read" rows** (5 sites in 3 functions -> 0; its vif sites 30 -> 25).
+    The scenes' frame vertices are streams the game names: `dw2_scene_stream(p, data, at, count, form, cont)`
+    (port/include/dw2_native.h) in AddChunk__9CClothObj, slot_D324 (the cloth's shadow) and the envelopes' three
+    AddChunk callers (CLightModelObj::AddChunk, CModelObj::AddChunk, CLightModelObj::AddChunkShadowPacket): this
+    frame's n positions and n normals from the buffer's word 1, V3, to TOP + 2n + 1, then continued. CClothPrim's
+    constructor (include/141_ClothObj.h lines 278-283 and 295, a PC branch inside the inline constructor) and
+    CreateEnvelope (InitEnvelope__14CLightModelObj) allocate the buffers and write no UNPACK and no MSCNT on the PC.
+    A flag's strip (CreateFlagData) holds `dw2_stream {form, cont, at, count}` where the PS2 had its UNPACK;
+    sc_decode takes it by its fields (and keeps decoding the cloth file's and model files' packets: a file format,
+    port_words.py's row).
+  - **Goal 5 done**: `dw2_scene_on()` is gone (port/src/native_stage.c, port/include/dw2_native.h, dw2_scene_load's
+    test) with the dead fallbacks behind it in its 24 game units: RenderShadow__10CBaseScene, CScene07::RenderScene,
+    SR::RenderObject, SR::RenderStage, CClothObj::AddChunk, CPlaneObj2::AddChunkNormalPacket, CS::AddChunkFixObj,
+    CS::RenderTriangleScissor (its DMA reference now in the `#else`), CSceneManager::RenderSceneSetup, the four
+    ModelObj AddChunks, slot_A121, A171, D255, D285, D324, E18, F47, F48 (ref_prim's DMA reference), the trials
+    unit call_header (F247), particle_data_typedself, particle_matrix_cursor. The PC branches keep only the scene
+    path; the PS2 text is unchanged in the `#else`.
+  - Censuses: packet_words.py PASS (0 outside, 0 read, 0 faults); `final_audit.py port` PASS (0 outside 26
+    documented).
+  - **Left** (for main): docs/pc_port/native/memory/pointers64.md (memory_report.py, native-m64-run's generator) still
+    lists slot_F47/F48's ref_prim DMA words (rows 27-28), gone with the fallback: regenerate at the merge. Item 1's
+    lane work is done; nothing is left in this brief's goals.
 
 ## Log
 - 2026-12-03 (first run). Decided (agent): the per-change picture test is the renderer's command stream, not only the
@@ -201,3 +224,39 @@ after, the tests item by item, every "Decided (agent)".
   wave units draw_one_cell, close_stage_base_data, AddChunkNormalPacket, CreateFlagData and the legacy units
   slot_A182, A183, A185, A88 match in all five releases. packet_words.py PASS (read rows 17 sites in 11 functions ->
   5 in 3); port_words.py / `final_audit.py port` PASS (27 sites in 13 functions -> 0 outside 26 documented).
+- 2026-12-03 (third run). Decided (agent): the frames' vertices are named by one general call,
+  `dw2_scene_stream(p, data, at, count, form, cont)` (the stream's place, count, form and continue, as the second run's
+  Next said), not a cloth-only call: the cloth's and the envelopes' streams are the same (2n V3 vectors to TOP + 2n + 1,
+  then MSCNT) and the forms are the ones sc_decode knew. The buffers keep their layout (the vertices from word 1, so
+  CLOTH_UPDATE_PACKET and the envelopes' writers are unchanged); word 0 and the words after the vertices are left
+  unwritten on the PC (nothing reads them; the digest does not cover the heap). The stream is recorded as the one
+  segment of an `sdec`, the same operation (SC_BATCH) the decoded packet was, so the MARK reads the same memory.
+- Decided (agent): the flag's strip names its stream in its own first quadword (`dw2_stream`), because the cloth's
+  AddChunk (and slot_D324) cannot tell a flag's texture packet from the cloth file's: both are an SClothTex record
+  (address, quadwords), and no field of it says which. sc_decode takes a first word 1..5 (a stream's form; a file's
+  packet begins with its UNPACK or a NOP 0) as the record, as file_run takes a run already written; `cont` sits in word
+  1 and is 0 there, because SClothTex::VertexCount looks for the vertex count in word 1 first.
+- Decided (agent): the stream's vertex count in AddChunk__9CClothObj and slot_D324 is taken as CClothPrim's constructor
+  takes it (SClothTex::VertexCount: the texture packet's NLOOP, word 1 or 4; a small static helper over the unit's own
+  view) rather than a new CClothPrim field, a structure whose views native-m64-run keeps.
+- Decided (agent): CS::RenderTriangleScissor's shared tail (the batch's DMA reference after the PC's early return) moved
+  into an `#else`, since the PC branch now always returns; the PS2 text is unchanged. slot_F47/F48's ref_prim keeps
+  only the scene call.
+- Decided (agent): one commit for Goal 1's last rows and Goal 5 (they touch the same PC branches: the cloth's and the
+  envelopes' AddChunks); a first build with Goal 1 alone passed both censuses (vif sites 30 -> 25) before Goal 5 went in.
+- Decided (agent): the opening's lone draw-hash ticks (2133/12824 and 3583/14274: one tick a loop, the same command
+  counts) are run-to-run variance like the blur's windows: a second side-by-side run had tick 2133 equal and tick
+  3583's two values swapped between the programs.
+- Decided (agent): pointers64.md (native-m64-run's generated table) is not regenerated in this lane: its generator
+  compiles every unit for x86-64 and that lane edits it now; its two ref_prim rows go at main's merge.
+- 2026-12-03 (third run, final tests at 123df7b40, main 3b2708a2f built beside (US) and region builds of both trees
+  (JP 2010, EU/FR/DE 2055 units, 0 failed), both `DW2_DIGESTREL=1 DW2_SENDHASH=1`, side by side; main had not moved):
+  US opening 14,608 ticks every tick equal, 53/55 frames (2700/2800, the blur), 14,399 draw hashes of which 36 differ,
+  all with the same command counts (the blur's windows 2667-2809, 13343-13492 and lone ticks 2133/12824, 3583/14274;
+  a second run: 2133 equal, 3583's values swapped: variance); Free Mode 13,808 ticks every tick equal, 30/30, 13,778
+  hashes all equal; soak 29,219 ticks every tick equal, 30/30, 29,181 hashes all equal. JP, EU, FR, DE Free Mode
+  (region_run.sh, 330 s): digest every tick equal (8,464, 12,305, 12,582, 13,307), 30/30 frames and every hash equal
+  in each (8,434, 12,267, 12,544, 13,269), no float trap. The Windows host builds (port/host_windows/build.sh:
+  dw2-us.exe, dw2.exe, dw2-launcher.exe; not run: Defender). packet_words.py PASS (read rows 5 -> 0, vif sites 30 ->
+  25); `final_audit.py port` PASS (0 outside 26 documented). verify5: 29 wave units and 14 legacy units (16
+  functions) match in all five releases (the commit message lists them).

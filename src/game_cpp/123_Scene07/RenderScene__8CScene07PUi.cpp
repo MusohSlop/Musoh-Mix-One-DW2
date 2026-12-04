@@ -53,9 +53,8 @@ extern "C" U *RenderScene__8CScene07PUi(Scene207r *s, U *p)
     p = RenderShadow__10CBaseScenePUi(s, p);
     p = RenderObject__2SRPUi(p);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (dw2_scene_on())                /* PC: the engine as a scene job */
-        p = dw2_scene_engine(p, _13CSceneManager$m_pLightManager->type == 0 ? DW2_PARALLEL_ENGINE : DW2_POINT_ENGINE, 1);
-    /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+    /* PC: the engine as a scene job */
+    p = dw2_scene_engine(p, _13CSceneManager$m_pLightManager->type == 0 ? DW2_PARALLEL_ENGINE : DW2_POINT_ENGINE, 1);
 #else
     if (_13CSceneManager$m_pLightManager->type == 0)
         p = Engine207(p, ParallelEngine);

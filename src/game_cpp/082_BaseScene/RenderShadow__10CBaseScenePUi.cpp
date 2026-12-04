@@ -64,12 +64,10 @@ extern "C" U *RenderShadow__10CBaseScenePUi(void *self, U *p)
     color.z = _13CSceneManager$m_pLightManager->color[2].z;
     unsigned char alpha = (unsigned int)(color.Length() * ALPHA_RSQRT3);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if (dw2_scene_on()) {              /* PC: the engine, the alpha (qw 15, S-8) and the MSCAL 0 as scene jobs */
-        p = dw2_scene_engine(p, DW2_SHADOW_ENGINE, 0);
-        p = dw2_scene_word(p, 15, (unsigned int)(int)(signed char)(alpha >> 1));
-        p = dw2_scene_start(p, 0);
-    }
-    /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+    /* PC: the engine, the alpha (qw 15, S-8) and the MSCAL 0 as scene jobs */
+    p = dw2_scene_engine(p, DW2_SHADOW_ENGINE, 0);
+    p = dw2_scene_word(p, 15, (unsigned int)(int)(signed char)(alpha >> 1));
+    p = dw2_scene_start(p, 0);
 #else
     p = Engine(p, ShadowEngine);
     *p++ = 0x10000000;

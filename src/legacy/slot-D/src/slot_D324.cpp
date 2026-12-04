@@ -21,7 +21,7 @@ static inline U*Pair312(U*p,U x,U y){p[0]=x;p[1]=y;return p+2;}
 extern "C" void sceVu0MulMatrix(Matrix312*,Matrix312*,Matrix312*);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_native.h"
-/* PC, the scenes drawn natively: the matrix (copied, as it was into the packet), the batch and this frame's
+/* PC: the matrix (copied, as it was into the packet), the batch and this frame's
    vertices as scene jobs (port/include/dw2_native.h) */
 static U*ShadowPC(Cloth312*s,U*p,Matrix312*shadow,Matrix312*m){
  int index=0;
@@ -29,7 +29,8 @@ static U*ShadowPC(Cloth312*s,U*p,Matrix312*shadow,Matrix312*m){
   if(index<2){p=dw2_scene_mode(p,0);p=dw2_scene_matrix(p,274,s->world?shadow:m,4,1);}
   Prim312*prim=*it;
   p=dw2_scene_batch(p,prim->packet->data,prim->packet->qwc);
-  p=dw2_scene_batch(p,prim->buffer[prim->index],prim->qwc);
+  {U n=prim->packet->data[1]&0x7fff;if(!n)n=prim->packet->data[4]&0x7fff;   /* (the cloth's vertex count, as CClothPrim's constructor takes it) */
+   p=dw2_scene_stream(p,prim->buffer[prim->index]+1,n*2+1,n*2,DW2_STREAM_V3,1);}   /* this frame's positions and normals to TOP + 2n + 1, then continued */
   index++;
  }
  return p;
@@ -41,8 +42,7 @@ extern "C" U*AddChunkShadowPacket__9CClothObjPUiPA3_f(Cloth312*s,U*p,Matrix312*s
  Matrix312 m;Unit__7CMatrix(&m);int index=0;
  if(!s->world){GetLocalToWorldMatrix__C9CClothObjR7CMatrix(s,&m);sceVu0MulMatrix(&m,shadow,&m);}
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
- if(dw2_scene_on())return ShadowPC(s,p,shadow,&m);
-    return p;   /* PC: without the scene natives (DW2_NATIVE without models) nothing draws: no packet path since Step 6 */
+ return ShadowPC(s,p,shadow,&m);
 #else
  for(Prim312**it=s->prims.Begin();it!=s->prims.End();it++){
   if(index<2){
