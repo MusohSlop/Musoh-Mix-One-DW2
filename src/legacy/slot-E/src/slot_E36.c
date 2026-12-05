@@ -1,5 +1,11 @@
 typedef unsigned char u8;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the model's active word where CBaseModelObj has it (include/177_ModelObj.h activeFlag: 0x154 in 64-bit). At
+   0x11c the 64-bit program read inside the model's matrices: no cloth was activated or reset at a scene's start */
+typedef struct { u8 pad[__SIZEOF_POINTER__ == 8 ? 0x154 : 284]; int bound; } Parent;
+#else
 typedef struct { u8 pad[284]; int bound; } Parent;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
     u8 pad0[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60; Parent *parent;

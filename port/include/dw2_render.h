@@ -60,7 +60,13 @@ typedef struct r_material {
     unsigned char texfunc, texture_alpha;           /* texture_alpha 0: the texel's alpha is 0x80 (RGB) */
     /* R_SET_SAMPLER: filtering. Bits as the game's data holds them: 5 linear when magnified, 6-8 when reduced, 0
        level of detail by Q, 2-4 levels, 9 automatic base, 19-20 the level's shift, 32-43 its bias */
+#if __SIZEOF_POINTER__ == 8
+    /* (64-bit: at the 32-bit program's offset, 4-aligned, so that the material is the same bytes in both programs
+       and DW2_SENDHASH compares their commands across widths) */
+    unsigned long long sampler __attribute__((packed, aligned(4)));
+#else
     unsigned long long sampler;
+#endif
     /* R_SET_WRAP */
     unsigned char wrap_u, wrap_v;
     unsigned short region[4];                       /* u0 u1 v0 v1 (clamp) or mask, fix (repeat) */

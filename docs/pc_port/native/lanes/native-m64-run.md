@@ -717,3 +717,40 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     site, and StillControl and EnidingEnd already had that layout.
   - Decided (agent): draw_charsel's CharSelectWork gives the fog phases init_charsel's place (offset of `side` + 4)
     instead of the whole CselBuff, so the DWARF check sees one place.
+- 2026-12-05, third run, commit 16 (the opening's frames, the hosted checks):
+  - The opening's title (frames 990-1012) was missing in 64-bit: slot_F142's SetupOpeningTexture read CTexture's
+    register environment 16 bytes early (0x10; x86-64 keeps it at 0x20, WriteFrameBuffer.cpp's RegEnv), so the
+    loading picture's texture word was the environment's tag.
+  - The hosted soak's minimap (frames 4800-6000): render_gpu.c's HUD side table (g_hud_side) gave the minimap's
+    globals their 32-bit sizes; the data units give them twice the room in 64-bit (UnitBuff, GroupBuff and
+    PlayerGroup hold a pointer), so unit_buff's last markers stayed where 4:3 has them in the wide picture. The 64-bit
+    sizes (nm -S of the US link) under `__SIZEOF_POINTER__ == 8`. dw2_render.h's r_material keeps `sampler` at the
+    32-bit program's offset (packed, 4-aligned) in 64-bit, so a material is the same bytes in both programs and
+    DW2_SENDHASH compares commands across widths.
+  - The opening's feathers from tick 2002 (frame 2100: 3931 pixels): CScene03::Update's view of the actor's cloth
+    (`Model {char pad[0x80b0]; bool active;}`) set the reset flag at its 32-bit place, inside the cloth's second
+    primitive list on x86-64 (m_reset is at 0x10104), so the cloths of the third cut were not reset and Activate
+    moved them through the world matrix instead of to their rest positions. Found by logging CClothObj::Update and
+    InitClothActivity in both widths (a temporary build: the reset flag differed before the stage-5
+    InitClothActivity). slot_E36's and slot_F288's views of the cloth's parent read its active word at 0x11c (x86-64:
+    0x154, 177_ModelObj.h activeFlag); fixed too (they skipped cloths whose model word at 0x11c was zero).
+  - A scan for large views that are the same in both widths (structs of 0x8000 bytes or more with every member at
+    its 32-bit offset in the 64-bit object) listed only pointer-free game data and Scene03's Model; at 0x110 bytes
+    and more it lists 638 structs, almost all pointer-free records (MainData, save blocks, packets); not followed
+    one by one.
+  - New tools/pc_port/sendhash_compare.py: two runs' DW2_SENDHASH lines tick for tick, and with --frames each frame
+    that differs marked by whether the commands of every tick up to it were the same. m64_check.sh's hosted runs set
+    DW2_SENDHASH and their verdict is the digests, the commands and the frames (below). New test `w32` (the 32-bit
+    Windows program under Wine against the 32-bit Linux hosted run); `win` for any release when asked; BASE32 may
+    hold %r (one base folder per release).
+  - Decided (agent): the hosted tests across widths judge the frames by the commands: PASS when the renderer gets the
+    same commands at every tick (DW2_SENDHASH) and each frame is identical or drawn from the same commands. The
+    guest's 32-bit programs draw with Debian's i386 lavapipe (Wine 10's old wow64 too), the 64-bit ones with the
+    amd64 lavapipe; from the same commands their pictures differ by one level in a few pixels and more where a
+    feedback effect carries it (Free Mode's stage title, tick 2400: 208 pixels). GALLIUM_OVERRIDE_CPU_CAPS (sse2,
+    sse3, sse4.1, avx) and LP_NATIVE_VECTOR_WIDTH=128 set equal in both programs make tick 2200 identical but not
+    2400 (the i386 build's own C code). No setting of the guest makes the two rasterizers equal, so a
+    pixel-for-pixel rule across widths would always fail there; the commands are the program's part of the picture.
+    win (64-bit, amd64 lavapipe on both sides) and w32 (32-bit, i386 on both) still need identical frames.
+  - Decided (agent): the HUD sizes in render_gpu.c and the material's layout in dw2_render.h (native-byname's files)
+    are small 64-bit-only hunks, as the brief allows; the 32-bit objects of both are unchanged.
