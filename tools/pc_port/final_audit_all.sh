@@ -4,8 +4,8 @@
 # a copy of that commit (check it out in ..\worktrees\mainbase, then tools/pc_port/guest.sh mainbase '...'):
 #     sh tools/pc_port/guest.sh mainbase 'sh tools/pc_port/final_audit_all.sh d484b2f0e ~/dw2-baselines/native-d484b2f0e'
 # BASE: standing5.sh's records of the five releases (baselines.sh SHA makes them in ~/dw2-baselines/native-SHA).
-# WIDTHS: "32" (default) or "32 64" (the 64-bit programs too: built, image and run; their tick digest against the
-# 32-bit program is native-m64-run's wide digest, digest_map.py, not standing5's).
+# WIDTHS: "32" (default) or "32 64" (the 64-bit programs too: built, image and run; then their tick digest against
+# the 32-bit programs' with tools/pc_port/m64_check.sh over the five releases, its default tests per release).
 #
 # Per width it builds the five releases (pc_link.py, the Linux and the Windows program) into /tmp/audit-SHA/wW, then
 # runs final_audit.py image (with --win), run, and once source, port and packet_words.py scan; then standing5.sh check
@@ -51,5 +51,11 @@ if [ -x $O/w32/lin/dw2-us ]; then
     grep -E "^(us|jp|eu|fr|de) .*FAIL" $O/standing-win.txt | tee -a $S
     rm -rf $O/st-lin $O/st-win
 fi
+case " $WIDTHS " in *" 64 "*)
+    OUT=$O/m64c GF=$GF sh tools/pc_port/m64_check.sh "$R5" > $O/m64_check.txt 2>&1
+    say "64-bit against 32-bit (m64_check.sh, five releases): $(tail -1 $O/m64_check.txt)"
+    grep -E "^(us|jp|eu|fr|de) .* (FAIL|SKIP) " $O/m64_check.txt | tee -a $S
+    rm -rf $O/m64c ;;
+esac
 say "not checked here: the hand-played battle (Daniel's), BUILD_PLAN.md and the host READMEs re-read, dw2.ini's"
-say "defaults and the launcher without the removed settings (read them), the 64-bit wide digest (native-m64-run)"
+say "defaults and the launcher without the removed settings (read them)"

@@ -41,6 +41,21 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-05: native-m64-run's second run merged 04f8f0d4; the CPU measurement after Step 9 (32-bit).**
+- The lane's hand-back (its Progress entry, its brief's Log): the 64-bit US program headless digest-equal to the
+  32-bit one in Free Mode, the soak and the opening on every tick; EU/FR/DE Free Mode equal, JP to tick 21662; the
+  64-bit Windows US program under wine64 equal to the 64-bit Linux one (40672 ticks, 30/30 frames);
+  `tools/pc_port/m64_check.sh` runs the 64-bit checks of one commit. The 32-bit objects are identical in every
+  release. `final_audit_all.sh SHA BASE "32 64"` now calls m64_check.sh over the five releases.
+- CPU per thread after Step 9 (`cpu_threads.sh`, the guest, real time under the lock, US Free Mode 180 s with the
+  host, software Vulkan, two runs): the game's threads 112.7 and 104.9 s, the process 458.0 and 453.1 s (llvmpipe's
+  fourteen threads about 340 s: the guest's software rasterizer, which a real GPU does not use). Against the
+  measurements during Steps 6-8 (game threads 113.6-123.4 s): no worse. The process is higher than then (395-431 s)
+  because the guest's 1280x800 screen now gives the 16:10 picture (64 columns each side) to the rasterizer.
+- The 64-bit half: the hosted 64-bit program (as a user runs it, without DW2_DIGESTHEAP) dies twice with SIGSEGV in
+  draw_stage_by_link_base_main (slot_A183, d2_reserve) a few minutes into Free Mode. Given to native-m64-run's
+  third run with the hosted frames, speed and the 64-bit measurement.
+
 **Main, 2026-12-04 (morning): native-m64-run's first run merged cb2d72e3; baselines there; its second run started.**
 - The lane's hand-back (its Progress entry below, its brief's Log): the 64-bit US program runs Free Mode headless
   digest-equal to the 32-bit program on every tick (41125); the soak and the opening run to their ends, equal to

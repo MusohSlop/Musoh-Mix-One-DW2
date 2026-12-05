@@ -42,8 +42,11 @@ they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\
 
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
 - **native-m64-run** (the 64-bit program runs Free Mode, the soak and the opening with its wide digest equal to the
-  32-bit runs, five releases, Linux and Windows), second run since 2026-12-04: run 1 merged cb2d72e3 (US Free Mode
-  digest-equal on every tick; soak and opening run to their ends, equal to ticks 21236 and 16698).
+  32-bit runs, five releases, Linux and Windows), third run since 2026-12-05: runs 1 and 2 merged cb2d72e3 and
+  04f8f0d4 (US Free Mode, soak, opening headless digest-equal on every tick; EU/FR/DE Free Mode; the 64-bit
+  Windows US program under wine64 equal to 64-bit Linux, 30/30 frames). Run 3: the hosted 64-bit program's crash
+  in the stage draw without DW2_DIGESTHEAP (found by main's CPU measurement), its frames and speed, JP, wine64 for
+  five releases, m64_check.sh all PASS, the 64-bit CPU measurement.
 Done and merged today: native-byname (three runs, last d484b2f0: section 1 item 1's port side; `packet_words.py`
 and `final_audit.py port` PASS, no read rows left), native-m64-data, native-m64-types (four runs, last 9711c122), native-m64-port (b7c663dd),
 native-libm (8b534069: newlib's float maths, Decided (agent)), native-initwords (b602c3d6). The guest has
@@ -55,11 +58,11 @@ temporary files in a scratchpad subfolder of its own; hand-back = commits, State
 message). If a lane's work looks finished, run its exit test yourself and merge it (`git merge --no-ff <lane>`,
 resolve NATIVE_PLAN.md conflicts by keeping both entries), then record baselines at the merge.
 
-Main's next items: integrating native-m64-run's second run (exit test, merge, new baselines with
+Main's next items: integrating native-m64-run's third run (exit test, merge, new baselines with
 `tools/pc_port/baselines.sh SHA PREV`; regenerate docs/pc_port/native/memory/pointers64.md with its
-memory_report.py, as its first run did); the measurement after Step 9 (CPU per thread, `tools/pc_port/cpu_threads.sh`,
-real time under the lock, on a quiet guest); re-read
-the two host READMEs against the program; then the final audit on five releases, Linux and Windows, 32- and 64-bit
+memory_report.py, as its runs did); the 64-bit half of the measurement after Step 9 (the 32-bit half done at
+04f8f0d4: Progress, "Main, 2026-12-05"; the lane measures 64-bit once its program runs hosted); the 64-bit programs
+in both host READMEs; then the final audit on five releases, Linux and Windows, 32- and 64-bit
 (`tools/pc_port/final_audit_all.sh SHA BASE "32 64"` in a guest copy of the commit runs every program-checkable
 line: builds, `final_audit.py image|run|source|port`, `packet_words.py scan`, standing5 on Linux and under Wine;
 its 32-bit dry run at d484b2f0 passed every line, about five hours with the baselines before it;
