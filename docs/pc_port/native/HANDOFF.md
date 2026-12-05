@@ -47,6 +47,20 @@ Running when this was written (subagents of this session, workflows; they stop w
   Windows US program under wine64 equal to 64-bit Linux, 30/30 frames). Run 3: the hosted 64-bit program's crash
   in the stage draw without DW2_DIGESTHEAP (found by main's CPU measurement), its frames and speed, JP, wine64 for
   five releases, m64_check.sh all PASS, the 64-bit CPU measurement.
+- **Baselines at 271856a98** against cb2d72e3e (`baselines.sh 271856a98 cb2d72e3e` in `~/wt/mainbase`, about 2.5
+  hours, started 2026-12-05). If the session stopped first: `~/dw2-baselines/main/271856a98` is incomplete or
+  missing; run it again (the 32-bit objects did not change at the 64-bit merges, so cb2d72e3e's baselines stand
+  meanwhile).
+
+**If this session was cut off (usage limit)**: the lane's subagent died with it. Its worktree keeps whatever it
+committed (`git log main..native-m64-run`) and maybe uncommitted edits (`git status` there: finish or commit them
+as the lane would, after its tests). Start its run again with the prompt in
+`docs/pc_port/native/lanes/prompts/native-m64-run-run3.js` (a Workflow script; set SCRATCH; the same goal list: the hosted crash in draw_stage_by_link_base_main first; Progress,
+"Main, 2026-12-05", has the crash's stack), telling it where its last commit left off. Stop nothing on the guest by
+name; leftover guest processes of the lane are under `~/wt/native-m64-run` (`ps -eo pid,args | grep native-m64-run`).
+Daniel's open points for the very end: a hand-played battle, his word to refresh Downloads, the blur frames by eye;
+and he asked (2026-12-05) that geometry, texture and text bugs get fixed: the 64-bit frames must be 30 of 30 (item 2
+of the lane's run 3), and any he reports from playing are traced and fixed before the audit is called done.
 Done and merged today: native-byname (three runs, last d484b2f0: section 1 item 1's port side; `packet_words.py`
 and `final_audit.py port` PASS, no read rows left), native-m64-data, native-m64-types (four runs, last 9711c122), native-m64-port (b7c663dd),
 native-libm (8b534069: newlib's float maths, Decided (agent)), native-initwords (b602c3d6). The guest has
