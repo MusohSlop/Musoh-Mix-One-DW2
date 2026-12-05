@@ -153,7 +153,13 @@ static __inline__ int finite4(v4 x) { return finite3(x) && finite_lane(x[3]); }
    unit's alpha), XYZF2 (screen x, y, z times 16, and (fog + n0.w) times 16 with the ADC bit when the triangle
    ending here lies beyond the far plane). */
 typedef struct { u32 first, qwc; const u32 *data; u32 last; } nref;
+#if __SIZEOF_POINTER__ == 8
+/* (64-bit: the header is the game's Model (set_draw_model, slot_A63 setup_model): its third member is the model
+   file's pointer, 8 bytes, then the count and the items, which are these references at 24 bytes each) */
+typedef struct { u32 tag[2]; const void *file; u32 ref_count; const nref *refs; } nheader;
+#else
 typedef struct { u32 tag[2]; u32 reserved, ref_count; const nref *refs; } nheader;
+#endif
 
 #define MAX_BONES 64
 static v4 light_rows[MAX_BONES * 4];         /* per bone: rows 0-2 of the normal transform (row 3 unused) */
@@ -577,7 +583,11 @@ int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
    quadword 12 and of the blocks), 0 if not (nothing added) */
 int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int bone)
 {
+#if __SIZEOF_POINTER__ == 8
+    const struct { u32 tex[2]; const void *file; u32 count; const nref *refs; } *wp = weapon;   /* (a Model: nheader) */
+#else
     const struct { u32 tex[2]; u32 unused, count; const nref *refs; } *wp = weapon;
+#endif
     u32 r;
     int s, k;
     if (!last_native)

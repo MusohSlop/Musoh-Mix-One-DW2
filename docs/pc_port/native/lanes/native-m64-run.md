@@ -155,6 +155,9 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
 - 2026-12-04, second run, commit 12 (goal 5): new tools/pc_port/m64_check.sh runs the 64-bit checks of one commit in
   one command (both links and Linux programs, the maps, headless and hosted runs in pairs, the Windows program
   under Wine). US "free hfree win": free PASS, win PASS (30/30 frames), hfree FAIL (the models).
+- 2026-12-04, second run, commit 13: the 64-bit program draws the skinned models (native_model.c read the Model's
+  count and items at their 32-bit places); hosted Free Mode frames still 23 of 30 identical: stage geometry and
+  the character select's background differ (native_stage.c, for native-byname), and ticks 13320-14641 (hosted).
 
 ## How to run (guest)
 
@@ -605,3 +608,22 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     us "free hfree win"`: build PASS; free PASS (17169 compared, 0 differ); hfree FAIL (16532 compared, 13320-14641
     differ, 23/30 frames: the models, see commit 11); win PASS (16337 compared, 0 differ, 30/30 frames); "3
     passed, 1 failed". Its 32-bit link: 2071 of 2071 objects identical to the branch point's.
+- 2026-12-04, second run, commit 13 (the skinned models in 64-bit):
+  - native_model.c's model header is the game's Model (draw_model_vu1 passes the draw's model; slot_A63's
+    setup_model makes its items, which are the references): on x86-64 the Model's third member, the model file's
+    pointer, is 8 bytes, so the count is at 16 and the items at 24, where nheader (and dw2_native_weapon's view
+    of a weapon's Model) read them at 12 and 16. Every skinned model failed model_shape ("a model of another
+    shape") and was not drawn. Both views take the Model's 64-bit layout under `#if __SIZEOF_POINTER__ == 8`
+    (the 32-bit text as it was, in the #else).
+  - Decided (agent): the fix is made here, in native-byname's file, as two 64-bit-only typedefs (the
+    32-bit objects do not change), rather than waiting for that lane: the hosted 64-bit runs cannot be compared
+    frame by frame without the characters.
+  - Left in the frames (64-bit hosted Free Mode against the 32-bit one, 23 of 30 identical): stage geometry
+    (frame 5400: a hillside missing, the far terrain), the character select's background (frames 1800/2000, low
+    differences over the whole picture) and small ones at 1600, 2200, 2400 and 4600; and the digest at ticks
+    13320-14641 (hosted only). Left for native-byname / the next run (native_stage.c's 64-bit reads).
+  - Tests (commit 13): 64-bit US hosted Free Mode (450 s, a separate guest tree): 23917 ticks, 0 "NOT DRAWN"
+    lines (were 383), every model natively ("to the vector unit: 0 (shape), 0 (range)"); digest against the
+    hosted 32-bit run: 23917 compared, 13320-14641 differ (as before); frames 23 of 30 identical against the 32-bit
+    run (the characters drawn now: frames 1600, 1800, 2000 and 5400 changed against the run before this fix).
+    32-bit US objects 2071 of 2071 identical to the branch point's.
