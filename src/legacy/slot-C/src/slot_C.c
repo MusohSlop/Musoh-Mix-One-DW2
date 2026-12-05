@@ -22,7 +22,12 @@ void RenewItemResult(ItemResultState *state)
         if (entry->remaining > 0) {
             entry->remaining--;
             if (entry->remaining <= 0)
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                /* PC (64-bit): the frame's input (021_frame.h Frame 0x198) at 0x1c8 */
+                *(unsigned short *)(body + (__SIZEOF_POINTER__ == 8 ? 0x1c8 : 0x198)) &= ~(1 << (i + 2));
+#else
                 *(unsigned short *)(body + 0x198) &= ~(1 << (i + 2));
+#endif
         }
     }
 }

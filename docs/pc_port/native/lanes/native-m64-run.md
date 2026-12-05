@@ -114,9 +114,60 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   is main's (lockstep A/B PASS). Left: the soak from tick 21237 and the opening from tick 16699 (not looked at yet);
   carve hooks for the gobj, fobj, line and unit-line heaps when a digest word points there; the hosted runs
   (shot_compare); goal 2 (jp, eu, fr, de Free Mode in 64-bit); goal 3 (the 64-bit Windows program under wine64).
+- 2026-12-04, second run, commit 7 (the robot position, the bow lock, raw offsets): the opening is equal through
+  tick 19487 (was 16698; run 22053 ticks, no crash): slot_E225 (the linked SetEvSandSmoke0) tested the event
+  robot's view volume at 480, not 496 (the unit at 0x20, its frame at +0x50, the pivot at frame+0x180), so the
+  64-bit program skipped _SetEvSandSmoke0Sub's rand() calls. BowPlayer's lock (gPlayerData+0x1c, an int to
+  action.c and init_player) is a heap-arena offset plus one on x86-64 (dw2_fileptr.h DW2_HEAP_AT/WORD/HEAP32;
+  the digest's seg kind `h`). Raw 32-bit frame offsets mapped in slot_C (RenewItemResult: the input word),
+  slot_A122 (disp_shadows), slot_A113 (set_minimap), slot_A17 (IMES_MoveInfo); platform.c's DW2_UNITLOG takes
+  named offsets per width. The soak is still equal only to tick 21236. 32-bit US: 2071 of 2071 objects identical to
+  main's. verify5: the 8 wave units match in all five releases; the 5 legacy units match in jp/us, and in eu/fr/de
+  all but slot_E225 (which fails there at the parent commit too: a jp/us-only unit).
+- 2026-12-04, second run, commit 8: **the soak and the opening are digest-equal to their ends** (US, headless,
+  DW2_DIGESTHEAP=1 in both): the soak 41231 ticks, all 41227 common ticks equal (PASS); the opening 22056 ticks,
+  all 22037 equal (PASS); Free Mode 41127 ticks, all 41121 equal (PASS). The soak's 21237 was the SDK-assisted
+  shift_move_90_same_dir (shift_same_lifetimes.c): its view of the rider's horse read the motion at 0x3c, which is
+  0x58 on x86-64, so the 64-bit program took the rand() branch (a PC_SDK_PATCH pair in pc_syntax.py). The opening's
+  19488 went with it. 32-bit US: 2071 of 2071 objects identical to main's.
+- 2026-12-04, second run, commit 9 (the other releases): **eu, fr and de Free Mode are digest-equal in 64-bit**
+  (headless, DW2_DIGESTHEAP=1 in both, each against its own 32-bit run): eu 41156 ticks all equal, fr 41152, de
+  41154 (PASS). jp runs 40579 ticks with no crash, equal to tick 20835 (was 9169). The other releases link wave
+  or other legacy units where the US takes a legacy unit with a 64-bit view; those views are copied over (see the
+  Log; new tools/pc_port/m64_globals.py). Mc2Data keeps its PS2 offsets on x86-64 (the work pointer past the
+  object). US 64-bit still equal to the ends: the soak 41227 ticks, the opening 22037, Free Mode 41112 (PASS).
+  32-bit objects identical to the branch point's: us 2071/2071, eu/fr/de 2084/2084, jp 2039/2039.
+- 2026-12-04, second run, commit 10 (jp, the kanji context): jp 64-bit Free Mode equal to tick 21662 (was 20835; run
+  40585 ticks, no crash): 044_kanji.h's JP kc view had an 8-byte sub_table on x86-64 (the event's timing went
+  through the kanji context). At 21663 one unit's and its group's movement byte differ (2 in the 32-bit run, 1 in
+  the 64-bit: unit_algo_one's `unit->item && (unit->item->flags & 8)`), not yet followed. jp 32-bit objects
+  2039/2039 identical.
+- 2026-12-04, second run, commit 11 (the 64-bit Windows program, the hosted runs): **the 64-bit Windows US program
+  runs under Wine in lockstep with the 64-bit Linux program**: hosted Free Mode, 52788 ticks, no crash, the digest
+  equal on all 40672 common ticks (PASS), 30 of 30 frames identical. It hung at start-up (the C runtime's
+  argument copies allocate from the port's heap before host_first, and mmap logged through a lock not yet made),
+  then numbered its heap blocks two ahead of the Linux programs (those two allocations): the log lock is made on
+  first use and host_first renumbers the heap (64-bit Windows only). Hosted US runs of the 64-bit Linux program
+  against the 32-bit one: the soak 39295 ticks all equal (PASS), 18 of 30 frames identical; Free Mode 39609
+  compared, ticks 13320-14641 differ (headless they do not), 23 of 30 frames; the opening 3592 ticks in 420 s
+  (the 32-bit run 20004), all equal, 6 of 30 frames. The frames differ because the 64-bit program does not draw
+  the skinned models (native_model.c, native-byname's file; see the Log).
+- 2026-12-04, second run, commit 12 (goal 5): new tools/pc_port/m64_check.sh runs the 64-bit checks of one commit in
+  one command (both links and Linux programs, the maps, headless and hosted runs in pairs, the Windows program
+  under Wine). US "free hfree win": free PASS, win PASS (30/30 frames), hfree FAIL (the models).
+- 2026-12-04, second run, commit 13: the 64-bit program draws the skinned models (native_model.c read the Model's
+  count and items at their 32-bit places); hosted Free Mode frames still 23 of 30 identical: stage geometry and
+  the character select's background differ (native_stage.c, for native-byname), and ticks 13320-14641 (hosted).
+- 2026-12-04, second run, hand-back: **the 64-bit Windows programs of eu, fr, de and jp run Free Mode under Wine equal
+  to their 32-bit and 64-bit Linux runs** on every tick they reached in 700 s (eu 18545, fr 18539, de 20025, jp 13760),
+  run as the headless Linux runs are (region_run.sh's Windows mode, with its 16:10 picture, leaves the headless
+  runs at the battle's start). Left: jp from tick 21663 (Linux, the item flag); the 64-bit program's stage geometry
+  and character select background (native_stage.c); hosted Free Mode's ticks 13320-14641 and the hosted opening's
+  speed; the hosted soak and opening frames again with the models drawn.
 
 ## How to run (guest)
 
+    sh tools/pc_port/m64_check.sh [REGIONS] [TESTS]        # the 64-bit checks of this commit in one command
     sh tools/pc_port/guest.sh native-m64-run 'python3 tools/pc_port/pc_link.py --m64 --out $OUT/pc64-us --evidence /tmp/regions/link-us --region us --jobs 6'
     sh port/host_linux/build.sh $OUT/lin64 $OUT/pc64-us us
     # the 32-bit run with DW2_ALLOCLOG (once; the 32-bit objects do not change), the map, the 64-bit run: as
@@ -420,3 +471,180 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
       horse_action, init_horse, two in __8CGrayOutii) fail the same at main's tree. Legacy: jp 643 exact and 0
       failed claims, us 628/14, eu 600/39, fr and de 599/40, the same numbers at main's tree.
     - data_check, the 33 data units this branch edits: 165/165 MATCH (five releases).
+- 2026-12-04, second run:
+  - Decided (agent): BowPlayer's lock stays in its 4-byte slot at gPlayerData+0x1c on x86-64, as the target's
+    heap-arena offset plus one (dw2_fileptr.h DW2_HEAP_AT / DW2_HEAP_WORD; heap.c exports the arena start on
+    64-bit only). action.c (`aiming = 0`) and init_player (`state = 0`) use the same word as an int, so moving the
+    pointer elsewhere would split one value in two. PlayerData declares it DW2_HEAP32(void); digest_map.py turns
+    such a member into seg kind `h`, which digest64.c maps through the arena like a pointer.
+  - Decided (agent): platform.c's DW2_UNITLOG takes named offsets per width (UL_* macros: the display model 0x2250,
+    its sides at 0x3d0); on 64-bit it skips the packet dump (no PS2 packet layout to read).
+  - Decided (agent): the event robot's view-volume position is 496 on x86-64 in slot_E225 and SetEvSandSmoke0.c
+    (504 = 496 + 8 for g_InitEvBlast's EvRobot pad); the wave unit's views copy slot_E225's, the one linked.
+  - Decided (agent): raw 32-bit offsets in linked legacy units are fixed per unit in their PC branch (a
+    `__SIZEOF_POINTER__ == 8 ? 64 : 32` choice or a small offset map such as slot_A122's DW2_SHF). Leads come from
+    a scan of the linked legacy units for `*(T *)(p + N)` outside pointer-size conditionals (kept in the scratch
+    tools, not committed: most hits are packet or data buffers whose layout is the same in both widths).
+  - Checked, nothing to do: ZsortEffectObj (6400 bytes on x86-64) and _sMotEveData (1028 words) were sized in the
+    first run (the data units); CCamera, CLightManager, CSprite, CFixModelObj, CWinDib and the packet buffers in
+    A53, A22, G06, F06, F103, A123, A96, C25 and D27 have the same offsets in both widths.
+  - The opening's 16699 divergence: only the rand word. A rand trace (services.c rand() with the caller, patched
+    in a scratch tree only) showed _SetEvSandSmoke0Sub's random_size calls in the 32-bit program only:
+    bInViewVolume was given the robot at +480.
+  - The soak's 21237 divergence: only the rand word. The rand trace put an extra rand() in shift_move_90_same_dir
+    at tick 21236 in the 64-bit program; a trace of its call sites (scratch tree only) showed both programs calling
+    it from move_to_target_org, so the difference was inside: the SDK-assisted body's `Mount` view (the rider's
+    horse, a frame) had the motion at 0x3c in both widths. No other SDK-assisted source declares a horse view.
+- 2026-12-04, second run, commit 9 (the other releases' units):
+  - The other releases link wave units, or other legacy units (slot_B_horse*, slot_B_kc, ...), where the US link
+    takes a legacy unit that has a 64-bit PC branch. Their views kept the PS2 offsets on x86-64. Two class tools
+    find them:
+    - tools/pc_port/m64_globals.py (new) pairs the members of every view of one global (or of what a global
+      pointer points to) in the 32-bit and 64-bit objects' DWARF, and reports a view whose shift falls below
+      another view's at a lower offset. US: 4 globals disagree (Mc2Data; CSceneManager's arrays and gEventMotion
+      are benign: arrays of ints seen as one struct). EU: 5 (adds _sMotEveData, benign likewise).
+    - A scratch scan (relviews, not committed) lists the functions a release links from another source than the
+      US link, where the US source has a PC branch and the release's has none. Its EU list gave
+      Update__9CEffect2D_2.c (slot_A50), SetFlash__9CEffect2D_2.c (slot_A's accessor table),
+      __8CGrayOutii.c (slot_E06), InitScene (slot_E29) and Init__8CGrayOut.c (slot_E09). The C++ units it also
+      listed (AddFrameBuffEffect*, AddChunkFrameBuffSpr, g_SetActiveBuffForEffect) use the class members and need
+      nothing; TDSP_MoveNum and morale_auto_inclease differ from the US by mods only; ExecSplashFallsSmokeRise
+      uses 061_eveffect.h's SplashSheet, which has the 64-bit layout.
+    - The digest dumps (DW2_DIGESTDUMP=N, both widths, at the first differing tick) found the rest: EU 7971 the
+      bow vector (unit+0x230: bow_action.c had no PC view, slot_A198 has one), JP 9170 the jump-attack status
+      (check_jump_attack.c's PC view kept the 32-bit pad before the 16-aligned members).
+  - Decided (agent): the non-US units take the US legacy units' 64-bit views, copied under the same guard into
+    the wave unit (`#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8`), the PS2 text in
+    the #else. Verbatim matches were copied by a scratch script; region-specific bodies (SetFlash's EU alpha) keep
+    their region conditional inside the PC branch.
+  - Decided (agent): Mc2Data (050_memcard.h) keeps every member at its PS2 offset on x86-64, with `work` (the
+    only pointer, at 0xac) moved past the object's 0xb0 bytes through an anonymous union. 62 memcard units and
+    C294 view it by PS2 offsets; moving one pointer is cheaper than giving all of them a second layout.
+  - Decided (agent): KPutsStbSet's second parameter is an int on x86-64 (KWindowMCol.c's JP body and
+    slot_B_kc): its callers pass 0 and 11 and KPutsMain uses it as the first glyph cell, not as a pointer. The
+    four callers stay as they are.
+  - Decided (agent): cd_read's second parameter is declared `void *` in the PC branch of KPutsInit.c and
+    KPutsTexPalInit.c (where the size goes, 0 for none: slot_A333), as everywhere else in the port.
+  - Decided (agent): the dw2_carve.h hooks for the gobj, fobj, line and unit-line heaps are not added: no digest
+    word pointed into those heaps in any run (US soak, opening and Free Mode, jp/eu/fr/de Free Mode all equal).
+  - Decided (agent): digest_map.py --win64 makes the 64-bit Windows program's map from its own symbols
+    (x86_64-w64-mingw32-nm) with the 64-bit Linux program's sizes; digest64.c's symbol offsets are from the image's
+    __executable_start (pc_win.py defines it), so the same code serves both.
+  - Tests (commit 9):
+    - 32-bit objects identical to the branch point's (debug stripped): us 2071/2071, eu, fr and de 2084/2084, jp
+      2039/2039.
+    - 64-bit US headless: the soak 41231 ticks, 41227 compared, 0 differ; the opening 22057 ticks, 22037 compared,
+      0 differ; Free Mode 41112 ticks, 0 differ (PASS each).
+    - 64-bit Free Mode headless, each release against its own 32-bit run: eu 41156 compared, fr 41152, de 41154, 0
+      differ (PASS); jp 40579 ticks, no crash, ticks 20836 to the end differ (was 9170).
+    - verify5 for the 71 wave units edited or including 050_memcard.h and slot_B_horseaction, slot_B_horseback,
+      slot_B_kc: jp 164/164 and 13 exact, 0 failed claims; us 180/185, eu/fr/de 178/185; legacy us 0 exact / 9
+      failed claims, eu/fr/de 2 / 7. The same check at the parent commit (HEAD's versions of the 18 files) gives
+      the same numbers and the same failing functions: check_jump_attack (JP-only unit), KWindowMCol's four
+      (JP body), __8CGrayOutii's two in eu/fr/de; the three legacy units match in jp only, at the parent too.
+- 2026-12-04, second run, commit 10 (jp):
+  - jp's 20836: the AI's unit batch (unit_algo_one: `(kind + index) % 8 == maindata.time % 8`) stopped moving in
+    the 64-bit program at tick 20835: gGameMode had 0x10 (an event's fade), so move_comalgo did not count the
+    time. A trace (scratch tree only: start_event, the event scheduler, move_comalgo) put set_message's event
+    (mode 13) at tick 20833 in the 64-bit program and 20881 in the 32-bit one: the situation message's timing
+    reads the kanji context, and 044_kanji.h's JP kc view had `void *sub_table` at 0x12e28, 8 bytes on x86-64,
+    so every member after it (the loop, the seats, the entries, the sprites) was 4 bytes later than in the
+    units that declare it as a word (KWindowMCol, slot_B_kc). m64_globals.py found it ("kc: 64 views; 45
+    disagree"; none after the fix).
+  - Decided (agent): kc.sub_table is a 4-byte word on x86-64 in every view (044_kanji.h's JP layout as well as
+    KWindowMCol and slot_B_kc), matching KPutsStbSet's int.
+  - Tests (commit 10): jp 32-bit objects 2039/2039 identical; jp 64-bit Free Mode 40585 ticks, no crash, equal to
+    tick 21662; m64_globals over jp: kc agrees (was 45 of 64 views apart); verify5 for the 29 units that include
+    044_kanji.h: jp 25/25, us 28/28, eu/fr/de 29/29 (the same at the parent).
+  - jp 21663 (not followed yet): only group_info's movement byte of one side-1 group (+0x36: 2 against 1) and its
+    leader's unit+0x4c (movement) differ. unit_algo_one sets movement to 2 when the unit's item word (+0x1fc, a
+    pointer) is set and the item's flags (+0x16) have bit 8. Leads: what the unit's item points to in JP (the
+    049_item records) and its views; JP-only region branches in shared sources (the JP link takes the same objects
+    as the US one but four SDK copies, fdiff in the scratch tools).
+- 2026-12-04, second run, commit 11 (the 64-bit Windows program; the hosted runs):
+  - The 64-bit Windows program (port/host_windows/build.sh from the --m64 link; its map by digest_map.py
+    --win64) hung under Wine before its first log line: Wine's backtrace put it in host_log's
+    EnterCriticalSection on log_lock, called from mmap (posix.c, "memory: ... KB at") from heap_arena from
+    malloc from the MinGW start-up's duplicate_ppstrings, which copies the arguments before any constructor
+    runs, so before host_first's log_open made the lock.
+    The 32-bit Windows program is left as it is. Fixed under `#ifdef _WIN64` in host_main.c: log_lock_init()
+    makes the lock once, from host_log or log_open, whichever comes first.
+  - Then the Windows program's digest left the Linux one's at tick 5039 (the battle load, the first heap
+    pointers hashed): digest dumps of both (DW2_DIGESTDUMP) had every heap pointer of the units marked 0xdead;
+    the allocation logs of both (DW2_ALLOCLOG) differ only by two allocations at the start of the Windows one
+    (those same argument copies), so every later block's number was two ahead of the 32-bit run's log that
+    DW2_ALLOCMAP pairs it with. New heap.c dw2_heap_renumber() (64-bit only): the blocks so far get no number,
+    numbering starts again at 1 and the log's held records are dropped; host_first calls it first thing (Windows
+    64-bit only). After it the two logs have 1910 records alike, and tick 5039 dumps alike.
+  - Decided (agent): the start-up allocations are dropped by renumbering in the Windows host rather than by
+    keeping the C runtime off the port's heap: the heap is the one malloc of the program (heap.c), and the
+    Linux programs, whose logs pair, are left as they are.
+  - The hosted runs (scratch hosted.sh: tick_ab.sh with the host under xvfb, the frames at pads/ticks.txt, the
+    64-bit run mapped through the hosted 32-bit run's allocation log): the frames that differ have the
+    characters missing in the 64-bit program. Its dw2.log says "native models: NOT DRAWN: (to the vector unit) a
+    model of another shape" (383 times in Free Mode): native_model.c's model_shape() reads the model's packet
+    header and references as nheader/nref with 8-byte `refs` and `data` pointers, where the loaded model file
+    keeps its PS2 16-byte records (4-byte words) on x86-64 too, so no batch passes the shape test. Some stage
+    geometry is missing too. The fix belongs to native-byname (its file): read those words as the 64-bit
+    program keeps them (as native_stage.c's dw2_scene_load does for SPrimData). The hosted 64-bit opening is
+    also slow (3592 ticks in 420 s against the 32-bit run's 20004; 17.3 million scene outputs drawn against
+    50.6 million in the same time), and hosted Free Mode differs at ticks 13320-14641 only (headless runs are
+    equal there): both left with the drawing.
+  - Tests (commit 11):
+    - 64-bit Windows US under Wine, hosted Free Mode (region_run.sh WIN=, 900 s): 52788 ticks, no crash; against
+      the 64-bit Linux hosted run 40672 compared, 0 differ (PASS); 30 of 30 frames identical. Headless, both
+      64-bit programs with dumps at 5039: 11175 ticks compared, 0 differ; allocation logs 1910 records alike.
+    - Hosted, 64-bit Linux against 32-bit Linux (US, DW2_DIGESTHEAP=1 in both): the soak 39295 compared, 0
+      differ (PASS), 18/30 frames identical; Free Mode 39609 compared, 13320-14641 differ, 23/30 frames; the
+      opening 3592 compared (all the 64-bit run reached), 0 differ, 6/30 frames.
+    - 32-bit US objects 2071 of 2071 identical to the branch point's (debug stripped): heap.c's change is 64-bit only,
+      host_main.c's Windows 64-bit only.
+- 2026-12-04, second run, commit 12 (goal 5, one command):
+  - New `tools/pc_port/m64_check.sh [REGIONS] [TESTS]` (on the guest, in a checkout): per release both links
+    (pc_link.py and --m64), both Linux programs, the wide map, then each test in both widths in pairs (the 32-bit
+    runs first, with DW2_ALLOCLOG; the 64-bit ones through it), digest_compare.py, and for the hosted tests and
+    the Windows one shot_compare.py. Tests: free, soak, open (headless), hfree, hsoak, hopen (with the host,
+    frames), win (the 64-bit Windows program under Wine, hosted Free Mode, against the 64-bit Linux hosted run;
+    US). BASE32=DIR adds the 32-bit object identity (obj_compare.py). Prints PASS/FAIL/SKIP per release and
+    test; exit 0 only when all ran and passed.
+  - Decided (agent): the Windows check compares with the 64-bit Linux program's hosted run (both hash in the
+    32-bit layout through their own maps), so one Linux run serves the two 64-bit programs and the Wine run needs
+    no 32-bit Windows program.
+  - Tests (commit 12): `OUT=/tmp/native-m64-run/m64c GF=/tmp/maingf FREE_SECS=300 sh tools/pc_port/m64_check.sh
+    us "free hfree win"`: build PASS; free PASS (17169 compared, 0 differ); hfree FAIL (16532 compared, 13320-14641
+    differ, 23/30 frames: the models, see commit 11); win PASS (16337 compared, 0 differ, 30/30 frames); "3
+    passed, 1 failed". Its 32-bit link: 2071 of 2071 objects identical to the branch point's.
+- 2026-12-04, second run, commit 13 (the skinned models in 64-bit):
+  - native_model.c's model header is the game's Model (draw_model_vu1 passes the draw's model; slot_A63's
+    setup_model makes its items, which are the references): on x86-64 the Model's third member, the model file's
+    pointer, is 8 bytes, so the count is at 16 and the items at 24, where nheader (and dw2_native_weapon's view
+    of a weapon's Model) read them at 12 and 16. Every skinned model failed model_shape ("a model of another
+    shape") and was not drawn. Both views take the Model's 64-bit layout under `#if __SIZEOF_POINTER__ == 8`
+    (the 32-bit text as it was, in the #else).
+  - Decided (agent): the fix is made here, in native-byname's file, as two 64-bit-only typedefs (the
+    32-bit objects do not change), rather than waiting for that lane: the hosted 64-bit runs cannot be compared
+    frame by frame without the characters.
+  - Left in the frames (64-bit hosted Free Mode against the 32-bit one, 23 of 30 identical): stage geometry
+    (frame 5400: a hillside missing, the far terrain), the character select's background (frames 1800/2000, low
+    differences over the whole picture) and small ones at 1600, 2200, 2400 and 4600; and the digest at ticks
+    13320-14641 (hosted only). Left for native-byname / the next run (native_stage.c's 64-bit reads).
+  - Tests (commit 13): 64-bit US hosted Free Mode (450 s, a separate guest tree): 23917 ticks, 0 "NOT DRAWN"
+    lines (were 383), every model natively ("to the vector unit: 0 (shape), 0 (range)"); digest against the
+    hosted 32-bit run: 23917 compared, 13320-14641 differ (as before); frames 23 of 30 identical against the 32-bit
+    run (the characters drawn now: frames 1600, 1800, 2000 and 5400 changed against the run before this fix).
+    32-bit US objects 2071 of 2071 identical to the branch point's.
+- 2026-12-04, second run, hand-back (the other releases' 64-bit Windows programs; main 7c4e796f0 merged, docs only):
+  - eu, fr, de and jp: each release's 64-bit Windows program built from its --m64 link (port/host_windows/build.sh,
+    digest_map.py --win64) and run under Wine, Free Mode, against that release's headless 32-bit and 64-bit Linux
+    runs. Run through region_run.sh's Windows mode, each left the 32-bit run at the battle's start (eu, fr, de at
+    5225, jp at 6103) and ran on with no crash (37305-40317 ticks). Run as the Linux headless runs are made (no
+    DW2_ASPECT=16:10, no DW2_RESOLUTION, no frames: scratch wq.sh), the same programs are equal on every tick they
+    reached in 700 s: eu 18545, fr 18539, de 20025, jp 13760 (PASS each, against both the 32-bit and the 64-bit
+    Linux run; Wine without a picture size is slower). The digest dumps at eu's 5225 (allocation logs alike, 1909
+    records) agree; what region_run's Windows settings change was not split further (the 16:10 view is the
+    likely one: the game's own view decides what it sees).
+  - Decided (agent): the Windows programs of the other releases are compared with the headless Linux runs under
+    the headless runs' settings; the US check (m64_check.sh win) compares hosted with hosted, where both programs
+    have the 16:10 picture.
+  - The guest's /tmp (a 16 GB tmpfs) filled up during these runs (each Wine prefix takes 1.4 GB there): de's and
+    jp's first runs could not start. The lane's prefixes are made per run and deleted after it.

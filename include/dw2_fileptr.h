@@ -35,6 +35,26 @@ extern unsigned char *dw2_gobj_heap_head __asm__("pGobjHeapHead");
 #define DW2_VAN_GOBJ(T, word) ((word) ? (T *)(dw2_gobj_heap_head + (word) - 1) : (T *)0)
 #define DW2_VAN_GOBJ_WORD(p) ((p) ? (unsigned int)((unsigned char *)(p) - dw2_gobj_heap_head) + 1u : 0u)
 
+/* A pointer into the game's heap that the PS2 keeps in a 4-byte slot which other code also uses as an int (it
+   clears it with `= 0`, tests it for non-zero): the player's bow lock at gPlayerData+0x1c (BowLockOn; action.c's
+   `aiming`, init_player's `state`). On x86-64 the slot keeps the target's offset from the heap arena's start plus
+   one (0: none), so the int uses stay as they are; on the 32-bit PC build it is the plain pointer.
+
+       DW2_HEAP_AT(T, word)        the T * the slot holds
+       DW2_HEAP_WORD(p)            the slot's value for p
+       DW2_HEAP32(T) name;         the slot's declaration in the type the 64-bit tick digest reads
+                                   (tools/pc_port/digest_map.py: seg kind h) */
+#if __SIZEOF_POINTER__ == 8
+extern char *dw2_heap_base;                            /* port/src/heap.c */
+#define DW2_HEAP_AT(T, word) ((word) ? (T *)(dw2_heap_base + (unsigned int)(word) - 1u) : (T *)0)
+#define DW2_HEAP_WORD(p) ((p) ? (unsigned int)((char *)(p) - dw2_heap_base) + 1u : 0u)
+#define DW2_HEAP32(T) struct __attribute__((packed)) { unsigned int dw2_hoff; T *dw2_t[0]; }
+#else
+#define DW2_HEAP_AT(T, word) ((T *)(word))
+#define DW2_HEAP_WORD(p) (p)
+#define DW2_HEAP32(T) T *
+#endif
+
 /* A pointer word of a record that is saved whole or hashed by the tick digest, and that every view steps through
    by its PS2 size: the army table's group (group_info, 0x50 bytes: its Def at 0x4c) and algo_buff (0x50 bytes: its
    scenario row at 0x3c), both copied into the suspend block by save_comalgo. On x86-64 the member keeps a 32-bit

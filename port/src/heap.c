@@ -20,6 +20,10 @@ char *getenv(const char *name);
 #define MAP_ANONYMOUS 0x20
 
 static dw2_uptr heap_lo, heap_hi;       /* the allocator's arena (heap_arena) */
+#if __SIZEOF_POINTER__ == 8
+/* the arena's start, for a heap pointer the game keeps in a 4-byte word (dw2_fileptr.h DW2_HEAP_AT) */
+char *dw2_heap_base;
+#endif
 
 
 /* The PS2 heap runs from the program's _end to the 64 KB stack under 0x1ff0000: 27.07 MB on the US disc, less on
@@ -82,6 +86,9 @@ static void heap_arena(void)
         heap_lo = ((dw2_uptr)p + 0xffffu) & ~(dw2_uptr)0xffffu;
         heap_hi = heap_lo + size;
     }
+#if __SIZEOF_POINTER__ == 8
+    dw2_heap_base = (char *)heap_lo;
+#endif
     snprintf(line, sizeof line, DW2_PX "-" DW2_PX " (%u KB)", DW2_PXA(heap_lo), DW2_PXA(heap_hi), (unsigned int)(heap_hi - heap_lo) / 1024);
     dw2_log("heap: the arena at ", line);
     heap_check();
@@ -416,6 +423,23 @@ void dw2_heap_each(void (*fn)(void *ctx, dw2_uptr block, dw2_uptr end, unsigned 
     for (b = (dw2_block *)heap_lo; (dw2_uptr)b < heap_top && bsize(b) >= 16; b = after(b))
         if (!(b->size & FREE))
             fn(ctx, (dw2_uptr)b, (dw2_uptr)b + bsize(b), b->serial, b->asked);
+}
+
+/* the allocations from here on numbered from 1, the earlier blocks given none and left out of DW2_ALLOCLOG: the
+   64-bit Windows host calls it first thing (host_main.c host_first), after the C runtime's own start-up has
+   allocated from this heap (crtexe.c's copies of the arguments), so that the game's blocks have the numbers the
+   Linux programs give them (the 32-bit run's allocation log, DW2_ALLOCMAP, is paired with them by number) */
+void dw2_heap_renumber(void)
+{
+    dw2_block *b;
+    heap_init();
+    for (b = (dw2_block *)heap_lo; (dw2_uptr)b < heap_top && bsize(b) >= 16; b = after(b))
+        if (!(b->size & FREE))
+            b->serial = 0;
+    alloc_serial = 0;
+    dw2_heap_changes++;
+    if (allog && allog[0] != 0xffffffffu)
+        allog[1] = 1;                     /* (the log's records held so far: the marker only) */
 }
 #endif
 

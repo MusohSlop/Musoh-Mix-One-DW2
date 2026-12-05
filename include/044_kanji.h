@@ -93,7 +93,11 @@ typedef struct KanjiContext {
     unsigned int moji_h;        /* 0x12e1c */
     int last_x;                 /* 0x12e20 */
     int last_y;                 /* 0x12e24 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    unsigned int sub_table;     /* 0x12e28 (PC 64-bit: a 4-byte word, the first glyph cell KPutsStbSet stores: 0 or 11) */
+#else
     void *sub_table;            /* 0x12e28 */
+#endif
     int x;                      /* 0x12e2c */
     int y;                      /* 0x12e30 */
     int field_12e34;            /* 0x12e34 */

@@ -169,6 +169,28 @@ typedef struct BowUnit {
     unsigned char pad3c[0x21e0 - 0x3c];
 } BowUnit;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the player (gPlayerData, 007_gmain.h PlayerData). The lock at 0x1c is a 4-byte slot that action.c clears as
+   an int (`aiming`) and init_player as `state`: on x86-64 it keeps the target's heap offset (dw2_fileptr.h
+   DW2_HEAP_AT); the player's pointers follow at 0x20-0x38 */
+#include "dw2_fileptr.h"
+typedef struct BowPlayer {
+    unsigned char pad0[28];
+#if __SIZEOF_POINTER__ == 8
+    unsigned int lock;          /* 0x1c: DW2_HEAP_AT(BowTarget, lock) */
+    void *dw2_p20;
+    BowActor *actor;            /* 0x24 */
+    void *dw2_p28;
+    BowUnit *unit;              /* 0x2c */
+#else
+    BowTarget *lock;            /* 0x1c */
+    unsigned char pad20[4];
+    BowActor *actor;            /* 0x24 */
+    unsigned char pad28[4];
+    BowUnit *unit;              /* 0x2c */
+#endif
+} BowPlayer;
+#else
 typedef struct BowPlayer {
     unsigned char pad0[28];
     BowTarget *lock;            /* 0x1c */
@@ -177,6 +199,7 @@ typedef struct BowPlayer {
     unsigned char pad28[4];
     BowUnit *unit;              /* 0x2c */
 } BowPlayer;
+#endif
 extern BowUnit *gDData;
 
 #endif

@@ -23,7 +23,11 @@ void KPutsInit(void){memset(&kc,0,KC_SIZE);kc.loop=0x40080;KPutsInitSub(&kc,2);K
 typedef struct PrintState {unsigned char pad[0x12e38];unsigned int flags,width;unsigned char tail[0xc090];} PrintState;
 extern PrintState kc;
 extern void*KanjiFont;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern void*cd_read(char*,void*);   /* PC (64-bit): the second parameter is where the size goes (0: not wanted; slot_A333) */
+#else
 extern void*cd_read(char*,int);
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void*memset(void*,int,__SIZE_TYPE__);
 #else

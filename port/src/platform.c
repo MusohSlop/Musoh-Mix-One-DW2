@@ -73,11 +73,43 @@ int write(int fd, const void *buf, __SIZE_TYPE__ n);
 int close(int fd);
 extern unsigned char *gDData __attribute__((weak));
 extern int gGameMode __attribute__((weak));
+/* the display model's fields the probe reads (008_mdlview.h MdlUnit and MdlSide, 024_ddinit.h Model and Block):
+   the PS2's offsets, and on x86-64 the canonical layout's (the model's six pointers at 0x08-0x30, the sides
+   16-aligned at 0x3d0, 0xed0 bytes each, a Model's count after its texture and data pointer). A model's packet
+   word (its Block's word 2) is a PS2 address only in the 32-bit window build; on x86-64 the packets are not
+   dumped. */
+#if __SIZEOF_POINTER__ == 8
+int dw2_in_heap(__UINTPTR_TYPE__ a);                 /* heap.c */
+#define UL_UNIT 0x2250
+#define UL_ACTIVE 0x3e
+#define UL_COORDS 0x38
+#define UL_BONES 0x3a
+#define UL_MODEL(i) (0x3d0 + (i) * 0xed0 + 0xeb8)
+#define UL_COUNT 16
+#define UL_PARTS 24
+#define UL_IN_RAM(a) dw2_in_heap(a)
+#define UL_PACKETS(a) 0
+#define UL_PX "%lx"
+#define UL_PV unsigned long
+#else
+#define UL_UNIT 0x21e0
+#define UL_ACTIVE 0x26
+#define UL_COORDS 0x20
+#define UL_BONES 0x22
+#define UL_MODEL(i) (0x3b0 + (i) * 0xec0 + 0xeb4)
+#define UL_COUNT 12
+#define UL_PARTS 16
+#define UL_IN_RAM(a) ((a) >= 0x100000 && (a) < 0x2000000)  /* (a PS2 RAM address: the 32-bit window build's) */
+#define UL_PACKETS(a) UL_IN_RAM(a)
+#define UL_PX "%x"
+#define UL_PV unsigned int
+#endif
 static void unit_probe(void)
 {
     static int every = -2;
     char line[160];
-    unsigned int units = 0, horses = 0, i, w[2] = { 0, 0 }, n[2] = { 0, 0 };
+    unsigned int units = 0, horses = 0, i, n[2] = { 0, 0 };
+    __UINTPTR_TYPE__ w[2] = { 0, 0 };
     if (every == -2) {
         const char *e = getenv("DW2_UNITLOG");
         every = e ? atoi(e) : 0;
@@ -85,28 +117,29 @@ static void unit_probe(void)
     if (every <= 0 || vblank_count % (unsigned int)every || !&gDData || !gDData)
         return;
     for (i = 0; i < 28; i++) {
-        if (gDData[i * 0x21e0 + 0x26]) units |= 1u << i;
-        if (gDData[(i + 28) * 0x21e0 + 0x26]) horses |= 1u << i;
+        if (gDData[i * UL_UNIT + UL_ACTIVE]) units |= 1u << i;
+        if (gDData[(i + 28) * UL_UNIT + UL_ACTIVE]) horses |= 1u << i;
     }
     for (i = 0; i < 2; i++) {
-        w[i] = *(unsigned int *)(gDData + 0x3b0 + i * 0xec0 + 0xeb4);
-        if (w[i] >= 0x100000 && w[i] < 0x2000000)
-            n[i] = *(unsigned int *)(__UINTPTR_TYPE__)(w[i] + 12);     /* (a PS2 RAM address: the 32-bit window build's) */
+        w[i] = *(__UINTPTR_TYPE__ *)(gDData + UL_MODEL(i));
+        if (UL_IN_RAM(w[i]))
+            n[i] = *(unsigned int *)(w[i] + UL_COUNT);
     }
-    snprintf(line, sizeof line, "mode %x units %07x horses %07x coords %d bones %d weapon %x (%u) %x (%u)", (unsigned int)gGameMode, units,
-             horses, *(short *)(gDData + 0x20), *(short *)(gDData + 0x22), w[0], n[0], w[1], n[1]);
+    snprintf(line, sizeof line, "mode %x units %07x horses %07x coords %d bones %d weapon " UL_PX " (%u) " UL_PX " (%u)", (unsigned int)gGameMode, units,
+             horses, *(short *)(gDData + UL_COORDS), *(short *)(gDData + UL_BONES), (UL_PV)w[0], n[0], (UL_PV)w[1], n[1]);
     dw2_log("units: ", line);
     {   /* once: the start of the first weapon's first packet (the VIF codes of a rigid model) */
         static int dumped;
         if (!dumped && n[0] && n[0] < 64) {
-            unsigned int refs = *(unsigned int *)(__UINTPTR_TYPE__)(w[0] + 16), q;
-            if (refs >= 0x100000 && refs < 0x2000000) {
-                unsigned int qwc = *(unsigned int *)(__UINTPTR_TYPE__)(refs + 4), pk = *(unsigned int *)(__UINTPTR_TYPE__)(refs + 8);
+            __UINTPTR_TYPE__ refs = *(__UINTPTR_TYPE__ *)(w[0] + UL_PARTS);
+            unsigned int q;
+            if (UL_IN_RAM(refs)) {
+                unsigned int qwc = *(unsigned int *)(refs + 4), pk = *(unsigned int *)(refs + 8);
                 dumped = 1;
-                snprintf(line, sizeof line, "tex0 %08x%08x refs %x qwc %u packet %x", *(unsigned int *)(__UINTPTR_TYPE__)(w[0] + 4),
-                         *(unsigned int *)(__UINTPTR_TYPE__)w[0], refs, qwc, pk);
+                snprintf(line, sizeof line, "tex0 %08x%08x refs " UL_PX " qwc %u packet %x", *(unsigned int *)(w[0] + 4),
+                         *(unsigned int *)w[0], (UL_PV)refs, qwc, pk);
                 dw2_log("weapon: ", line);
-                for (q = 0; q < 24 && q < qwc && pk >= 0x100000 && pk < 0x2000000; q++) {
+                for (q = 0; q < 24 && q < qwc && UL_PACKETS(pk); q++) {
                     const unsigned int *d = (const unsigned int *)(__UINTPTR_TYPE__)(pk + q * 16);
                     snprintf(line, sizeof line, "%02u: %08x %08x %08x %08x", q, d[0], d[1], d[2], d[3]);
                     dw2_log("weapon: ", line);

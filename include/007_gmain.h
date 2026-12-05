@@ -40,14 +40,17 @@ typedef struct PlayerUnit {
     VuVector pos;             /* 0x50 */
 } PlayerUnit;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_fileptr.h"
 typedef struct PlayerData {
 #if DW2_REGION >= DW2_REGION_US
     unsigned char pad0[0x12];
     short w12;                /* 0x12 US: set from maindata.w3e00 on a continue */
-    unsigned char pad14[12]; void *dw2_p20;
+    unsigned char pad14[8];
 #else
-    unsigned char pad0[32]; void *dw2_p20;
+    unsigned char pad0[28];
 #endif
+    DW2_HEAP32(void) dw2_lock;    /* 0x1c: the bow's lock (022_object.h BowPlayer; x86-64: a heap offset) */
+    void *dw2_p20;
     PlayerUnit *unit;         /* 0x24 */
     unsigned char pad28[0]; void *dw2_p28[2];
 } PlayerData;

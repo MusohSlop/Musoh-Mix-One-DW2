@@ -18,7 +18,12 @@ struct Actor251{char dw2_a0[0] __attribute__((aligned(16)));char pad0[86];unsign
 #else
 struct Actor251{char pad0[86];unsigned char visible,pad1,draw;char pad2[135];Actor251*parent;int bone;Motion251 motion;char pad3[28];Data251*model;int pad4;bool active;char pad5[32];void Visible(bool b){visible=b;}void Active(bool b){active=b;}void Enable(bool b){draw=b;active=b;}};
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the cloth at its x86-64 offsets, as the other scenes have it */
+struct Cloth251{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[92]; void *dw2_p5c; char dw2_a60[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); void *dw2_p60[4098]; char dw2_pad_4068[4]; void *dw2_p406c[4098]; char dw2_pad_8074[4]; void *dw2_p8078[4]; char dw2_pad_8088[4]; void *dw2_p808c[2]; char dw2_pad_8094[4]; void *dw2_p8098[2]; char dw2_pad_80a0[4]; char dw2_a80a4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad_80a4[12];bool reset;};
+#else
 struct Cloth251{char pad[0x80b0];bool reset;};
+#endif
 struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){int n=count;if(n>0){Cloth251**p=cloth;do{(*p++)->reset=true;}while(--n);}}};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Scene251{void*unknown;Human251*actors[3];int cut;int ticks[3];};
