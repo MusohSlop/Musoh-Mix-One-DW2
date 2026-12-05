@@ -175,6 +175,15 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   41213 ticks), the ending's work area on x86-64 (all its views, 9416/3856 bytes), the minimap's unit markers,
   the item timers (hosted Free Mode's ticks 13320-14641), the opening's texture environments (the hosted opening
   as fast as the 32-bit one: 17637 ticks in 420 s against 13070). New `m64_dwarf.py cross`.
+- 2026-12-05, third run, commit 16 (the opening's frames, the hosted checks): the opening's title (slot_F142's view of
+  CTexture's register environment), the cloths of the opening's third cut (CScene03::Update's reset flag at 0x10104;
+  slot_E36's and slot_F288's views of the cloth parent's active word at 0x154), the hosted soak's minimap (the HUD
+  side table's 64-bit sizes, render_gpu.c), the material's layout (dw2_render.h). New sendhash_compare.py; the
+  hosted tests of m64_check.sh judge frames by the renderer's commands (Decided, Log); new test `w32`.
+- 2026-12-05, third run, commit 17: the stage's vertex-animated objects (vertex_anim_object_clip2's VaInfo read the
+  game object's attr at its 32-bit place: the flags on the opening's wall were never drawn) and the box shadows
+  (Object_shadow's three views: 0x380-byte boxes, the Shadow at 16, the model position at 0x30). The hosted opening:
+  commands equal on all but 6 single ticks of 6022, frames 26/55 identical and the other 29 from equal commands.
 
 ## How to run (guest)
 
