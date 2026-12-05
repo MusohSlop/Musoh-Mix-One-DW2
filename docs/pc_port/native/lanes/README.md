@@ -29,7 +29,7 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-libm | `native-libm`, `..\worktrees\native-libm` | [native-libm.md](native-libm.md): the game's float maths as the port's own (newlib's), the same in the Linux and Windows programs; done, merged (8b534069) |
 | native-initwords | `native-initwords`, `..\worktrees\native-initwords` | [native-initwords.md](native-initwords.md): section 1 item 1, game side: no VIF code or GIF tag written on the PC (a census tool, the init functions' and builders' packet words guarded out); done (737290f9, b602c3d6); the words still read are native-byname's |
 | native-byname | `native-byname`, `..\worktrees\native-byname` | [native-byname.md](native-byname.md): section 1 item 1, port side: the natives and the renderer read their inputs by name (no VIF code or GIF tag read), the natives emit draws (no gif_scan), `native=` gone, a port-side census; done (runs 1-3 merged 22ae7f19, 3b2708a2, d484b2f0: both censuses PASS) |
-| native-m64-run | `native-m64-run`, `..\worktrees\native-m64-run` | [native-m64-run.md](native-m64-run.md): 64-bit: the 64-bit program runs Free Mode, the soak and the opening (wide digest equal to the 32-bit runs), five releases, Linux and Windows; owns the 64-bit work everywhere |
+| native-m64-run | `native-m64-run`, `..\worktrees\native-m64-run` | [native-m64-run.md](native-m64-run.md): 64-bit: the 64-bit program runs Free Mode, the soak and the opening (wide digest equal to the 32-bit runs), five releases, Linux and Windows; owns the 64-bit work everywhere; run 1 merged cb2d72e3, run 2 running |
 
 ## Rules every lane keeps
 

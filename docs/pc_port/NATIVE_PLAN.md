@@ -41,6 +41,17 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-04 (morning): native-m64-run's first run merged cb2d72e3; baselines there; its second run started.**
+- The lane's hand-back (its Progress entry below, its brief's Log): the 64-bit US program runs Free Mode headless
+  digest-equal to the 32-bit program on every tick (41125); the soak and the opening run to their ends, equal to
+  ticks 21236 and 16698. Its 32-bit objects equal main's but heap.o (`DW2_DIGESTHEAP`, off unless set).
+- Baselines at cb2d72e3 against d484b2f0: US Free Mode, soak and opening equal on every tick (30/30, 30/30, 53/55,
+  the blur); five releases compile with 0 failed; standing5 record 10 passed; and the merge's five Linux programs
+  checked against d484b2f0's records (standing5 check): 10 passed, frames 30 of 30 in every release. Main's
+  baselines are now `~/dw2-baselines/main/cb2d72e3e` and `native-cb2d72e3e`.
+- Second run (since 2026-12-04): the soak and the opening to their ends, Free Mode in the other four releases,
+  hosted runs with frames, the 64-bit Windows programs under wine64, then one command for the 64-bit checks.
+
 **Main, 2026-12-04: native-byname merged (runs 2-3); baselines at 3b2708a2 and d484b2f0; the final audit's 32-bit
 dry run passes every program-checkable line.**
 - native-byname's second run merged 3b2708a2 and its third d484b2f0 (the brief's Log has the lane's tests); the lane
