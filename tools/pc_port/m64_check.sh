@@ -16,10 +16,11 @@
 #   hfree, hsoak, hopen
 #          the same with the host (window, software Vulkan under xvfb): the digests, the renderer's commands of
 #          every tick (DW2_SENDHASH) and the frames at the ticks file's ticks, pixel for pixel (sendhash_compare.py
-#          --frames). PASS when the commands are the same at every tick and every frame is identical or was drawn
-#          from the same commands: the guest's 32-bit program draws with Debian's i386 lavapipe, the 64-bit one with
-#          the amd64 lavapipe, and these differ by a level here and there from the same commands (native-m64-run's
-#          brief, 2026-12-05). The report gives both counts. win and w32 (one lavapipe each) need identical frames.
+#          --frames). PASS when no more than 3 ticks in a row differ in their commands (two runs of one program
+#          differ at a few single ticks) and every frame is identical or was drawn from the same commands at its
+#          tick: the guest's 32-bit program draws with Debian's i386 lavapipe, the 64-bit one with the amd64
+#          lavapipe, and these differ by a level here and there from the same commands (native-m64-run's brief,
+#          2026-12-05). The report gives both counts. win and w32 (one lavapipe each) need identical frames.
 #   win    the 64-bit Windows program (port/host_windows/build.sh from the --m64 link, its own map: digest_map.py
 #          --win64) under Wine, Free Mode with its host, against the 64-bit Linux program's hosted Free Mode run
 #          (hfree, run for it if not asked for): digests and frames. In the defaults of the US only; any release when

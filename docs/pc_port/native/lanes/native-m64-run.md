@@ -754,3 +754,24 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     win (64-bit, amd64 lavapipe on both sides) and w32 (32-bit, i386 on both) still need identical frames.
   - Decided (agent): the HUD sizes in render_gpu.c and the material's layout in dw2_render.h (native-byname's files)
     are small 64-bit-only hunks, as the brief allows; the 32-bit objects of both are unchanged.
+- 2026-12-05, third run, commit 17 (the stage's flags and box shadows, found by the opening's commands):
+  - The opening's last frames (from tick 5803, the attract stage at Hu Lao Gate): the flags on the wall were not drawn
+    in 64-bit. A backtrace of the block's reference in the 32-bit run (draw_stage -> stage_clip_and_draw ->
+    draw_stage_by_link_object -> draw_vertex_anim_object_one) led to vertex_anim_object_clip2, whose VaInfo read the
+    game object's attr at 28; GobjBody has it at 0x28 in 64-bit (the list and pobj pointers), so the
+    vertex-animated objects never went on the draw list.
+  - From tick 5898 one 10-vertex fan differed (every vertex at one point in 64-bit): disp_boxpot_shadow (slot_A162).
+    The box shadows' array (Object_shadow, 32 boxes) had three views: init_object_shadows steps 0x380 with the
+    Shadow at 16, draw_general_object_one's StageShadowBox was 0x388 bytes in 64-bit (a pointer and 0x37c), and
+    slot_A162's Box 0x388 with the Shadow at 20; the model's position was read at +32 (GobjBody pos: 0x30 in 64-bit).
+    All three now keep 0x380 bytes with the Shadow at 16 in 64-bit; the position at 0x30.
+  - The hosted opening against the 32-bit run after these: commands equal on all but 6 of 6022 ticks, each a single
+    tick; frames 26 of 55 identical, the other 29 drawn from equal commands (at most 818 pixels, a level or two).
+  - Two runs of one program differ in their commands at a few single ticks (two 32-bit hosted openings: 5 of about
+    6000 ticks: 1796, 2133, 2674, 2757, 2763; another pair of 64-bit runs at 2809). The detail at 2674 (DW2_SENDHASH=
+    2674 in both widths) has every command equal: a reference read when the drawing thread plays it (render.c) sees
+    the game's data as far as the game has got by then.
+  - Decided (agent): sendhash_compare.py passes the commands when no more than 3 ticks in a row differ (the run-to-run
+    single ticks pass, a missing or changed object differs on every tick it is drawn and fails), and judges each
+    frame by the commands of its own tick. Not looked at further: where the play-time reads come from (render.c's
+    references, native-byname's file).

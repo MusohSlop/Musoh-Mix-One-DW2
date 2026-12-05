@@ -18,10 +18,19 @@ typedef struct StagePacketRef {
     float light_value;
 } StagePacketRef;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: a box keeps its 0x380 bytes in 64-bit too (the model pointer and 8 bytes, the Shadow at 16): init_object_shadows
+   (slot_D33) and disp_boxpot_shadow (slot_A162) step 0x380 and find the Shadow at 16 */
+typedef struct StageShadowBox {
+    StageModel *model;
+    unsigned char rest[0x380 - sizeof(StageModel *)];
+} StageShadowBox;                   /* 0x380 */
+#else
 typedef struct StageShadowBox {
     StageModel *model;
     unsigned char rest[0x37c];
 } StageShadowBox;                   /* 0x380 */
+#endif
 
 extern int Boxpot_cnt;
 extern StageShadowBox Object_shadow[32];
