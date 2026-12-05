@@ -152,9 +152,13 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   compared, ticks 13320-14641 differ (headless they do not), 23 of 30 frames; the opening 3592 ticks in 420 s
   (the 32-bit run 20004), all equal, 6 of 30 frames. The frames differ because the 64-bit program does not draw
   the skinned models (native_model.c, native-byname's file; see the Log).
+- 2026-12-04, second run, commit 12 (goal 5): new tools/pc_port/m64_check.sh runs the 64-bit checks of one commit in
+  one command (both links and Linux programs, the maps, headless and hosted runs in pairs, the Windows program
+  under Wine). US "free hfree win": free PASS, win PASS (30/30 frames), hfree FAIL (the models).
 
 ## How to run (guest)
 
+    sh tools/pc_port/m64_check.sh [REGIONS] [TESTS]        # the 64-bit checks of this commit in one command
     sh tools/pc_port/guest.sh native-m64-run 'python3 tools/pc_port/pc_link.py --m64 --out $OUT/pc64-us --evidence /tmp/regions/link-us --region us --jobs 6'
     sh port/host_linux/build.sh $OUT/lin64 $OUT/pc64-us us
     # the 32-bit run with DW2_ALLOCLOG (once; the 32-bit objects do not change), the map, the 64-bit run: as
@@ -586,3 +590,18 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
       opening 3592 compared (all the 64-bit run reached), 0 differ, 6/30 frames.
     - 32-bit US objects 2071 of 2071 identical to the branch point's (debug stripped): heap.c's change is 64-bit only,
       host_main.c's Windows 64-bit only.
+- 2026-12-04, second run, commit 12 (goal 5, one command):
+  - New `tools/pc_port/m64_check.sh [REGIONS] [TESTS]` (on the guest, in a checkout): per release both links
+    (pc_link.py and --m64), both Linux programs, the wide map, then each test in both widths in pairs (the 32-bit
+    runs first, with DW2_ALLOCLOG; the 64-bit ones through it), digest_compare.py, and for the hosted tests and
+    the Windows one shot_compare.py. Tests: free, soak, open (headless), hfree, hsoak, hopen (with the host,
+    frames), win (the 64-bit Windows program under Wine, hosted Free Mode, against the 64-bit Linux hosted run;
+    US). BASE32=DIR adds the 32-bit object identity (obj_compare.py). Prints PASS/FAIL/SKIP per release and
+    test; exit 0 only when all ran and passed.
+  - Decided (agent): the Windows check compares with the 64-bit Linux program's hosted run (both hash in the
+    32-bit layout through their own maps), so one Linux run serves the two 64-bit programs and the Wine run needs
+    no 32-bit Windows program.
+  - Tests (commit 12): `OUT=/tmp/native-m64-run/m64c GF=/tmp/maingf FREE_SECS=300 sh tools/pc_port/m64_check.sh
+    us "free hfree win"`: build PASS; free PASS (17169 compared, 0 differ); hfree FAIL (16532 compared, 13320-14641
+    differ, 23/30 frames: the models, see commit 11); win PASS (16337 compared, 0 differ, 30/30 frames); "3
+    passed, 1 failed". Its 32-bit link: 2071 of 2071 objects identical to the branch point's.
