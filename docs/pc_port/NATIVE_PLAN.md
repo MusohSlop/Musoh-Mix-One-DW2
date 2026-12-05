@@ -91,6 +91,39 @@ from 16699, the hosted runs (shot_compare), the other four releases in 64-bit, t
 wine64. For main: platform.c's DW2_UNITLOG reads raw offsets 0x21e0/0x3b0/0xec0 (32-bit only); native_stage.c's
 dw2_scene_load has a 64-bit hunk from this lane.
 
+**native-m64-run second run handed back (2026-12-04, branch `native-m64-run`, main 7c4e796f0 merged in; brief
+lanes/native-m64-run.md).** The 64-bit programs against the 32-bit ones, tick for tick with the wide digest
+(DW2_DIGESTHEAP=1 in both):
+- US headless: the soak (41227 ticks compared), the opening (22037) and Free Mode (41112) equal to their ends (PASS
+  each; were equal to 21236 and 16698). Fixed: the event robot's position (slot_E225), BowPlayer's lock as a heap
+  offset (dw2_fileptr.h DW2_HEAP32), raw frame offsets in slot_C, A122, A113, A17 and platform.c's DW2_UNITLOG,
+  shift_move_90_same_dir's horse motion at 0x58 (a PC_SDK_PATCH pair).
+- Free Mode in the other releases, each against its own 32-bit run: eu 41156, fr 41152, de 41154 ticks equal
+  (PASS); jp 40585 ticks, no crash, equal to tick 21662. Their wave units (and legacy units the US link does not
+  take) got the US legacy units' 64-bit views; Mc2Data keeps its PS2 offsets with the work pointer past the
+  object; 044_kanji.h's JP kc.sub_table a 4-byte word. New tools/pc_port/m64_globals.py compares every unit's
+  view of one global between the 32-bit and 64-bit DWARF.
+- The 64-bit Windows US program under Wine, hosted Free Mode: 52788 ticks, no crash, the digest equal to the 64-bit
+  Linux program's on all 40672 common ticks (PASS), 30 of 30 frames identical (host_main.c: the log lock made on
+  first use; heap.c dw2_heap_renumber after the C runtime's start-up allocations; both 64-bit only).
+- The 64-bit Windows programs of eu, fr, de and jp under Wine, Free Mode run as the headless Linux runs are: equal to
+  their 32-bit and 64-bit Linux runs on every tick reached in 700 s (eu 18545, fr 18539, de 20025, jp 13760; PASS).
+- Hosted (frames by tick) 64-bit against 32-bit Linux: the soak 39295 ticks equal (PASS), 18/30 frames; Free Mode
+  23/30 frames, ticks 13320-14641 differ; the opening 6/30 frames and slow (3592 ticks in 420 s). The skinned
+  models were not drawn (native_model.c read the Model's count and items at their 32-bit places; fixed under
+  `__SIZEOF_POINTER__ == 8`, a hunk in native-byname's file): now every model is drawn, Free Mode still 23/30
+  frames (stage geometry, the character select's background).
+- New `tools/pc_port/m64_check.sh [REGIONS] [TESTS]`: the 64-bit checks of one commit in one command (both links,
+  both Linux programs, the maps, the runs in pairs, digest_compare and shot_compare, the Windows program under Wine;
+  BASE32= for the 32-bit object identity).
+- The 32-bit programs: objects identical to the branch point's in all five releases (us 2071, eu/fr/de 2084, jp
+  2039); verify5 for every edited unit as at the parent commit.
+- Left: jp from tick 21663 (one group's movement byte: unit_algo_one's item flag; leads in the brief); the
+  64-bit program's stage geometry and the character select's background (native_stage.c, native-byname); the
+  hosted opening's speed and hosted Free Mode's 13320-14641; the hosted soak and opening frames again now that the
+  models are drawn. For main: regenerate the 64-bit generated docs (pointers64.md, layouts64.md) at the merge if
+  they follow the units; the guest's /tmp filled up once during this run (Wine prefixes, 1.4 GB each; freed).
+
 **Lane native-byname, 2026-12-03 (third run, on its branch; brief lanes/native-byname.md): section 1 item 1's last
 words read by name; `dw2_scene_on` gone.**
 - **No word the PC reads is a packet word**: packet_words.py PASS with no "read" rows (5 sites in 3 functions -> 0).

@@ -158,6 +158,12 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
 - 2026-12-04, second run, commit 13: the 64-bit program draws the skinned models (native_model.c read the Model's
   count and items at their 32-bit places); hosted Free Mode frames still 23 of 30 identical: stage geometry and
   the character select's background differ (native_stage.c, for native-byname), and ticks 13320-14641 (hosted).
+- 2026-12-04, second run, hand-back: **the 64-bit Windows programs of eu, fr, de and jp run Free Mode under Wine equal
+  to their 32-bit and 64-bit Linux runs** on every tick they reached in 700 s (eu 18545, fr 18539, de 20025, jp 13760),
+  run as the headless Linux runs are (region_run.sh's Windows mode, with its 16:10 picture, leaves the headless
+  runs at the battle's start). Left: jp from tick 21663 (Linux, the item flag); the 64-bit program's stage geometry
+  and character select background (native_stage.c); hosted Free Mode's ticks 13320-14641 and the hosted opening's
+  speed; the hosted soak and opening frames again with the models drawn.
 
 ## How to run (guest)
 
@@ -627,3 +633,18 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     hosted 32-bit run: 23917 compared, 13320-14641 differ (as before); frames 23 of 30 identical against the 32-bit
     run (the characters drawn now: frames 1600, 1800, 2000 and 5400 changed against the run before this fix).
     32-bit US objects 2071 of 2071 identical to the branch point's.
+- 2026-12-04, second run, hand-back (the other releases' 64-bit Windows programs; main 7c4e796f0 merged, docs only):
+  - eu, fr, de and jp: each release's 64-bit Windows program built from its --m64 link (port/host_windows/build.sh,
+    digest_map.py --win64) and run under Wine, Free Mode, against that release's headless 32-bit and 64-bit Linux
+    runs. Run through region_run.sh's Windows mode, each left the 32-bit run at the battle's start (eu, fr, de at
+    5225, jp at 6103) and ran on with no crash (37305-40317 ticks). Run as the Linux headless runs are made (no
+    DW2_ASPECT=16:10, no DW2_RESOLUTION, no frames: scratch wq.sh), the same programs are equal on every tick they
+    reached in 700 s: eu 18545, fr 18539, de 20025, jp 13760 (PASS each, against both the 32-bit and the 64-bit
+    Linux run; Wine without a picture size is slower). The digest dumps at eu's 5225 (allocation logs alike, 1909
+    records) agree; what region_run's Windows settings change was not split further (the 16:10 view is the
+    likely one: the game's own view decides what it sees).
+  - Decided (agent): the Windows programs of the other releases are compared with the headless Linux runs under
+    the headless runs' settings; the US check (m64_check.sh win) compares hosted with hosted, where both programs
+    have the 16:10 picture.
+  - The guest's /tmp (a 16 GB tmpfs) filled up during these runs (each Wine prefix takes 1.4 GB there): de's and
+    jp's first runs could not start. The lane's prefixes are made per run and deleted after it.
