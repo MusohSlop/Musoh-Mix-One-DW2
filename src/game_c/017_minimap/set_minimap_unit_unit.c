@@ -37,6 +37,18 @@ typedef struct MarkerPacket {
 } MarkerPacket;
 
 /* unit data fields used here (unit_group entries) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the battle unit's angle and reference position where its 64-bit layout has them (0xb4, 0x1d0: the unit's
+   pointers, 026_unitalgo.h) */
+typedef struct MiniUnitInfo {
+    unsigned char pad00[21];
+    unsigned char side, pad16, rank;
+    unsigned char pad18[__SIZEOF_POINTER__ == 8 ? 156 : 124];
+    float angle;
+    unsigned char pad98[__SIZEOF_POINTER__ == 8 ? 280 : 264];
+    float x, pad1a4, z;
+} MiniUnitInfo;
+#else
 typedef struct MiniUnitInfo {
     unsigned char pad00[21];
     unsigned char side, pad16, rank;
@@ -45,6 +57,7 @@ typedef struct MiniUnitInfo {
     unsigned char pad98[264];
     float x, pad1a4, z;
 } MiniUnitInfo;
+#endif
 extern void sceVu0MulMatrix(MiniMatrix *, MiniMatrix *, MiniMatrix *);
 
 #define UINFO(p) ((MiniUnitInfo *)(p))

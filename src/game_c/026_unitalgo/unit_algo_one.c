@@ -4,7 +4,12 @@
 typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;
 typedef struct {u32 flags;} UnitFlags;
 typedef struct {char prefix[10];u8 packedFrame;} Animation;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the unit's ground, a collision object (040_cobcon.h Cobject): its flags at 0x2a on x86-64 */
+typedef struct {char prefix[__SIZEOF_POINTER__ == 8 ? 0x2a : 22];u16 flags;} UnitItem;
+#else
 typedef struct {char prefix[22];u16 flags;} UnitItem;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: every pointer of the unit a pointer member and its 64-bit alignments, as in every view of it (m64_views.py) */
 typedef struct Unit{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));

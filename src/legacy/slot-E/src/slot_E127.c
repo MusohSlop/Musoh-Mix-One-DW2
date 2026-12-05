@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the line at 0xeb8 on x86-64 (EnidingInit's view there; the kingdom at 0xec8, include/053_ending.h) */
+typedef struct {unsigned char pad[__SIZEOF_POINTER__ == 8 ? 3768 : 3720];int line,page;unsigned char pad2[8];int kingdom;} Ending;
+#else
 typedef struct {unsigned char pad[3720];int line,page;unsigned char pad2[8];int kingdom;} Ending;
+#endif
 extern Ending *ecp;
 extern unsigned int pline[3][8][2];
 void EcArgControl(int tick) {

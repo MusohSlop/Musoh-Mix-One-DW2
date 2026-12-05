@@ -5,11 +5,21 @@ typedef struct {int active;u8 rest[36];} StillAnime;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_setprim_rec.h"
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: on x86-64 the animations at 0xb88 (JP 0xb98) and the line at 0x247c, as EnidingInit's and StillControl's
+   views have them there */
+#if DW2_REGION >= DW2_REGION_US
+typedef struct {u8 header[2][160];u8 packets[2][8][144];u8 pad[__SIZEOF_POINTER__ == 8 ? 328 : 296];StillAnime animation[8];u8 gap[__SIZEOF_POINTER__ == 8 ? 6068 : 6060];int line;} Ending;
+#else
+typedef struct {u8 header[2][160];u8 packets[2][8][144];u8 pad[__SIZEOF_POINTER__ == 8 ? 344 : 304];StillAnime animation[8];} Ending;
+#endif
+#else
 #if DW2_REGION >= DW2_REGION_US
 /* US: animation at 0xb68; the current text line sits after the 0x17a8-byte message buffer (0x2454). */
 typedef struct {u8 header[2][160];u8 packets[2][8][144];u8 pad[296];StillAnime animation[8];u8 gap[6060];int line;} Ending;
 #else
 typedef struct {u8 header[2][160];u8 packets[2][8][144];u8 pad[304];StillAnime animation[8];} Ending;
+#endif
 #endif
 typedef struct {u8 data[32];} VifPacket;
 extern Ending *ecp;

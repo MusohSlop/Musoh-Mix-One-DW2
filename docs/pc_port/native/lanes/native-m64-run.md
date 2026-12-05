@@ -164,6 +164,17 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   runs at the battle's start). Left: jp from tick 21663 (Linux, the item flag); the 64-bit program's stage geometry
   and character select background (native_stage.c); hosted Free Mode's ticks 13320-14641 and the hosted opening's
   speed; the hosted soak and opening frames again with the models drawn.
+- 2026-12-05, third run, commit 14 (the user's crash): the 64-bit program run as a player runs it (no
+  DW2_DIGESTHEAP, the heap anywhere) no longer dies in draw_stage_by_link_base_main: slot_A183's view of a type-2
+  link's fix object read its packets and count at their 32-bit places (56, 64), where x86-64 keeps the maximum's
+  floats and the low half of the blocks pointer; a positive low half (most player runs) made a count of millions.
+  heap.c's new DW2_HEAPFILL (64-bit) and m64_check.sh's new "user" test (DW2_HEAPAT high, every block filled with
+  0xa5) run the program as a player does.
+- 2026-12-05, third run, commit 15 (views): the character select's fog phases (frames 1600-2000 now identical),
+  CHumanObj's cloth count, the horse frame's motion kind, the unit's ground flags (jp Free Mode equal to its end,
+  41213 ticks), the ending's work area on x86-64 (all its views, 9416/3856 bytes), the minimap's unit markers,
+  the item timers (hosted Free Mode's ticks 13320-14641), the opening's texture environments (the hosted opening
+  as fast as the 32-bit one: 17637 ticks in 420 s against 13070). New `m64_dwarf.py cross`.
 
 ## How to run (guest)
 
@@ -648,3 +659,61 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     have the 16:10 picture.
   - The guest's /tmp (a 16 GB tmpfs) filled up during these runs (each Wine prefix takes 1.4 GB there): de's and
     jp's first runs could not start. The lane's prefixes are made per run and deleted after it.
+- 2026-12-05, third run, commit 14 (the crash main found):
+  - Main's hosted 64-bit US run without DW2_DIGESTHEAP died with SIGSEGV, fault address 0 (a non-canonical address:
+    #GP) in draw_stage_by_link_base_main (slot_A183.c, d2_reserve inlined) after about 200000 stage batches. The
+    lane's runs never did: a digest run puts the arena at 0xa4000000 (heap.c), so every pointer's low half has bit
+    31 set. Run with the arena high (DW2_HEAPAT=7f0010000000) the old program crashed the same way (r13
+    0x3f800000459c4000: two floats taken for a pointer).
+  - Cause: slot_A183's Cell view reads a type-2 link's object, a fix object (032_fobcon.h FobjHeader), with its
+    packets at 56 and their count at 64, the 32-bit places. On x86-64 OpenFobjectData keeps them at 0x50 and 0x58;
+    56 and 64 are the maximum's floats and the low half of the blocks pointer. With the arena at 0xa4.. that "count"
+    was negative and the fix objects were skipped (a hillside missing in the hosted frames, frame 5400); with the
+    arena anywhere else it was millions and the loop ran off the packets. The view takes FobjHeader's x86-64
+    offsets under `__SIZEOF_POINTER__ == 8`.
+  - New heap.c DW2_HEAPFILL=N (64-bit only; not with DW2_DIGESTHEAP): every block given out and every block freed
+    filled with byte N, so a pointer written as an int or a block read after its free shows. Old program, hosted
+    Free Mode with DW2_HEAPFILL=0xa5: no crash in 28570 ticks (lockstep) and 300 s (real time): nothing else depends
+    on zeroed or reused blocks in what Free Mode reaches.
+  - New m64_check.sh test "user" (in every release's defaults): hosted Free Mode, 64-bit, DW2_HEAPAT=7f0010000000
+    DW2_HEAPFILL=0xa5, no DW2_DIGESTHEAP; PASS when it runs FREE_SECS with no crash past tick USER_TICKS (10000);
+    its frames against the 32-bit hfree run are reported.
+  - Decided (agent): the user-like test puts the arena at a fixed high address rather than leaving it to ASLR, so
+    a run repeats; 0x7f0010000000 gives the positive low halves most player runs have.
+  - Decided (agent): DW2_HEAPFILL is 64-bit only (the 32-bit program's heap.c object stays identical) and is a
+    check, not a default: the program the player runs leaves blocks as the C library gives them.
+- 2026-12-05, third run, commit 15 (views found by the frames, the JP run and a new DWARF check):
+  - New `m64_dwarf.py cross DIR32 DIR64`: members (by struct and member name, anonymous structs by their typedef)
+    at one offset in two units' 32-bit objects but at different offsets in the same two units' 64-bit objects.
+    US: CharSelectWork.fog_phase (draw_charsel against init_charsel), Ending.anime/line/page (the ending's views),
+    Human.count (slot_B_resetcloth_for), Motion.kind (slot_B_slaveform_v6), Entry.flags/Model.entries (slot_A96's
+    draw_free_object_VU1, which nothing calls: left). After the fixes only the last two are listed (us, jp).
+  - draw_charsel: CharSelectWork put the fog phases after the whole CselBuff, which x86-64 pads to 16 bytes, 12
+    bytes past where init_charsel keeps them (after `side`); the character select's clouds were drawn with zero
+    phases (frames 1600, 1800, 2000). slot_B_resetcloth_for: CHumanObj's cloth pointers at 0x4d8 and count 0x4f8.
+    slot_B_slaveform_v6: the horse frame's motion kind at 0x58.
+  - jp from tick 21663: unit_algo_one's UnitItem (the unit's ground, a Cobject: 040_cobcon.h) read its flags at
+    22, inside a pointer on x86-64 (0x2a); 026_unitalgo.h's UnitExtra (the same object, player_algo_manual) too.
+    jp 64-bit Free Mode is equal to its 32-bit run to its end (41213 ticks).
+  - Hosted Free Mode's ticks 13320-14641 (hosted only because only the hosted run's player picks up that item): a
+    digest dump at 13320 of both widths differed in one unit's item flags and item timers. slot_C11's
+    ItemResultSET_STATUS wrote them at 0x1e8 and 0x240; on x86-64 the unit keeps them at 0x218 and 0x280 (where
+    049_item.h and draw_model_vu1 read them).
+  - The hosted soak's frames 4800-6000: the minimap's unit markers were missing; set_minimap_unit_unit's
+    MiniUnitInfo read the unit's angle and reference position at 0x94/0x1a0 (x86-64: 0xb4/0x1d0).
+  - The hosted opening's speed (3592 ticks in 420 s against 20004; profile: tn_texels, block_of, tn_colour, the
+    texture decoder) and its wrong weapon textures: WriteFrameBufferImmediate.cpp wrote the textures' GS base and
+    palette into its own view of CTexture's register environments at 0x48/0xb8, where x86-64 keeps them at
+    0x20/0xa0 (16-aligned, as slot_A29 and WriteFrameBuffer.cpp have them): every model texture of the opening was
+    drawn from GS address 0, decoded again on every draw. After: 17637 ticks in 420 s (the 32-bit run 13070 beside
+    it), the textures' "under another format's load" decodes 116 (were 6458).
+  - The ending (no test reaches it): EnidingInit allocated the PS2's 9376 bytes (JP 3808) while include/053_ending.h's
+    EndingWork is larger on x86-64 (eight still pointers, two text pointers), and the views disagreed (still_anime_set
+    0xb68, StillControl 0xb88). All views (EnidingInit, MojiControl, still_anime_set, ending_funccall, the JP
+    Soukatsu/Gi/Go/Shoku message makers, slot_E127) now take EndingWork's x86-64 layout; the area is sizeof (9416,
+    JP 3856 bytes).
+  - Decided (agent): the ending keeps EndingWork's natural x86-64 layout (views padded to it, the allocation by
+    size) rather than the PS2 offsets with the pointers moved past the end (as Mc2Data): only views change, no use
+    site, and StillControl and EnidingEnd already had that layout.
+  - Decided (agent): draw_charsel's CharSelectWork gives the fog phases init_charsel's place (offset of `side` + 4)
+    instead of the whole CselBuff, so the DWARF check sees one place.

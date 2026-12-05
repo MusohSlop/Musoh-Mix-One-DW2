@@ -24,7 +24,12 @@ void EndingPreMsgMake_Soukatsu(void)
  lines=append_message_us(ecp->text,ecp->buffer);pad_lines(ecp->text,8-ending_clamp(lines,8)+1);
 }
 #else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the text pointers at 0xcd8 on x86-64 (include/053_ending.h's EndingWork there) */
+typedef struct {char prefix[__SIZEOF_POINTER__ == 8 ? 0xcd8 : 0xcb0];char *text,*cursor;char buffer[0x1d8];int character,leader;unsigned kingdom,kills;char gap[0x30];int score;} Ending125;
+#else
 typedef struct {char prefix[0xcb0];char *text,*cursor;char buffer[0x1d8];int character,leader;unsigned kingdom,kills;char gap[0x30];int score;} Ending125;
+#endif
 extern Ending125 *ecp;
 extern char *e_soukatsu_msg[2][6],*e_kuni_name[3],*chara_name[256];
 extern unsigned pline[3][16];

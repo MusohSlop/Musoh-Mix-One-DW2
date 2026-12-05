@@ -10,10 +10,20 @@ typedef struct {int active,unused,x,y,target_x,target_y,dx,dy,duration,tick;} St
 #else
 #define STILL_SCREEN_H 448
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: on x86-64 the animations after the eight still pointers' and textures' room (0xb88, JP 0xb98), as StillControl
+   and include/053_ending.h have them */
+#if DW2_REGION >= DW2_REGION_US
+typedef struct {unsigned char pad[__SIZEOF_POINTER__ == 8 ? 2952 : 2920];StillAnime anime[8];} Ending;
+#else
+typedef struct {unsigned char pad[__SIZEOF_POINTER__ == 8 ? 2968 : 2928];StillAnime anime[8];} Ending;
+#endif
+#else
 #if DW2_REGION >= DW2_REGION_US
 typedef struct {unsigned char pad[2920];StillAnime anime[8];} Ending;   /* US: anime at 0xb68 */
 #else
 typedef struct {unsigned char pad[2928];StillAnime anime[8];} Ending;
+#endif
 #endif
 extern Ending *ecp;
 extern int still_wxy[8][2];
