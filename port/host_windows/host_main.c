@@ -37,6 +37,20 @@ extern int dw2_game_main(int argc, char **argv, char **envp) __asm__("main");
 static HANDLE log_file = INVALID_HANDLE_VALUE;
 static CRITICAL_SECTION log_lock;
 static int log_console;
+#ifdef _WIN64
+/* (64-bit: the C runtime allocates before host_first (crtexe.c duplicate_ppstrings), the port's malloc lays out
+   its arena then (heap.c heap_arena) and mmap logs it: the lock is made by whichever comes first) */
+static void log_lock_init(void)
+{
+    static volatile LONG init;
+    if (InterlockedCompareExchange(&init, 1, 0) == 0) {
+        InitializeCriticalSection(&log_lock);
+        init = 2;
+    }
+    while (init != 2)
+        Sleep(0);
+}
+#endif
 
 void host_log_write(const char *s, unsigned int n)
 {
@@ -58,6 +72,9 @@ void host_log(const char *fmt, ...)
     if (n < 0) n = 0;
     if (n > (int)sizeof buf - 2) n = sizeof buf - 2;
     buf[n++] = '\n';
+#ifdef _WIN64
+    log_lock_init();
+#endif
     EnterCriticalSection(&log_lock);
     host_log_write("[host] ", 7);
     host_log_write(buf, (unsigned int)n);
@@ -184,7 +201,11 @@ void host_fatal(const char *fmt, ...)
 static void log_open(void)
 {
     char path[MAX_PATH + 16];
+#ifdef _WIN64
+    log_lock_init();
+#else
     InitializeCriticalSection(&log_lock);
+#endif
     snprintf(path, sizeof path, "%sdw2.log", host_dir);
     log_file = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     /* started from a terminal: also write there */
@@ -1377,6 +1398,10 @@ static void find_saves(void)
 __attribute__((constructor(100))) static void host_first(void)
 {
     char *slash;
+#ifdef _WIN64
+    extern void dw2_heap_renumber(void);
+    dw2_heap_renumber();      /* (the game's allocations numbered as the Linux programs number them: heap.c) */
+#endif
     GetModuleFileNameA(0, host_dir, sizeof host_dir);
     slash = strrchr(host_dir, '\\');
     if (slash) slash[1] = 0; else host_dir[0] = 0;

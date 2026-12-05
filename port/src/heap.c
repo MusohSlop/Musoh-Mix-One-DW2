@@ -424,6 +424,23 @@ void dw2_heap_each(void (*fn)(void *ctx, dw2_uptr block, dw2_uptr end, unsigned 
         if (!(b->size & FREE))
             fn(ctx, (dw2_uptr)b, (dw2_uptr)b + bsize(b), b->serial, b->asked);
 }
+
+/* the allocations from here on numbered from 1, the earlier blocks given none and left out of DW2_ALLOCLOG: the
+   64-bit Windows host calls it first thing (host_main.c host_first), after the C runtime's own start-up has
+   allocated from this heap (crtexe.c's copies of the arguments), so that the game's blocks have the numbers the
+   Linux programs give them (the 32-bit run's allocation log, DW2_ALLOCMAP, is paired with them by number) */
+void dw2_heap_renumber(void)
+{
+    dw2_block *b;
+    heap_init();
+    for (b = (dw2_block *)heap_lo; (dw2_uptr)b < heap_top && bsize(b) >= 16; b = after(b))
+        if (!(b->size & FREE))
+            b->serial = 0;
+    alloc_serial = 0;
+    dw2_heap_changes++;
+    if (allog && allog[0] != 0xffffffffu)
+        allog[1] = 1;                     /* (the log's records held so far: the marker only) */
+}
 #endif
 
 static dw2_block *block_of(void *p)

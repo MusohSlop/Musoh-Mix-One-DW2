@@ -142,6 +142,16 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   through the kanji context). At 21663 one unit's and its group's movement byte differ (2 in the 32-bit run, 1 in
   the 64-bit: unit_algo_one's `unit->item && (unit->item->flags & 8)`), not yet followed. jp 32-bit objects
   2039/2039 identical.
+- 2026-12-04, second run, commit 11 (the 64-bit Windows program, the hosted runs): **the 64-bit Windows US program
+  runs under Wine in lockstep with the 64-bit Linux program**: hosted Free Mode, 52788 ticks, no crash, the digest
+  equal on all 40672 common ticks (PASS), 30 of 30 frames identical. It hung at start-up (the C runtime's
+  argument copies allocate from the port's heap before host_first, and mmap logged through a lock not yet made),
+  then numbered its heap blocks two ahead of the Linux programs (those two allocations): the log lock is made on
+  first use and host_first renumbers the heap (64-bit Windows only). Hosted US runs of the 64-bit Linux program
+  against the 32-bit one: the soak 39295 ticks all equal (PASS), 18 of 30 frames identical; Free Mode 39609
+  compared, ticks 13320-14641 differ (headless they do not), 23 of 30 frames; the opening 3592 ticks in 420 s
+  (the 32-bit run 20004), all equal, 6 of 30 frames. The frames differ because the 64-bit program does not draw
+  the skinned models (native_model.c, native-byname's file; see the Log).
 
 ## How to run (guest)
 
@@ -538,3 +548,41 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     pointer) is set and the item's flags (+0x16) have bit 8. Leads: what the unit's item points to in JP (the
     049_item records) and its views; JP-only region branches in shared sources (the JP link takes the same objects
     as the US one but four SDK copies, fdiff in the scratch tools).
+- 2026-12-04, second run, commit 11 (the 64-bit Windows program; the hosted runs):
+  - The 64-bit Windows program (port/host_windows/build.sh from the --m64 link; its map by digest_map.py
+    --win64) hung under Wine before its first log line: Wine's backtrace put it in host_log's
+    EnterCriticalSection on log_lock, called from mmap (posix.c, "memory: ... KB at") from heap_arena from
+    malloc from the MinGW start-up's duplicate_ppstrings, which copies the arguments before any constructor
+    runs, so before host_first's log_open made the lock.
+    The 32-bit Windows program is left as it is. Fixed under `#ifdef _WIN64` in host_main.c: log_lock_init()
+    makes the lock once, from host_log or log_open, whichever comes first.
+  - Then the Windows program's digest left the Linux one's at tick 5039 (the battle load, the first heap
+    pointers hashed): digest dumps of both (DW2_DIGESTDUMP) had every heap pointer of the units marked 0xdead;
+    the allocation logs of both (DW2_ALLOCLOG) differ only by two allocations at the start of the Windows one
+    (those same argument copies), so every later block's number was two ahead of the 32-bit run's log that
+    DW2_ALLOCMAP pairs it with. New heap.c dw2_heap_renumber() (64-bit only): the blocks so far get no number,
+    numbering starts again at 1 and the log's held records are dropped; host_first calls it first thing (Windows
+    64-bit only). After it the two logs have 1910 records alike, and tick 5039 dumps alike.
+  - Decided (agent): the start-up allocations are dropped by renumbering in the Windows host rather than by
+    keeping the C runtime off the port's heap: the heap is the one malloc of the program (heap.c), and the
+    Linux programs, whose logs pair, are left as they are.
+  - The hosted runs (scratch hosted.sh: tick_ab.sh with the host under xvfb, the frames at pads/ticks.txt, the
+    64-bit run mapped through the hosted 32-bit run's allocation log): the frames that differ have the
+    characters missing in the 64-bit program. Its dw2.log says "native models: NOT DRAWN: (to the vector unit) a
+    model of another shape" (383 times in Free Mode): native_model.c's model_shape() reads the model's packet
+    header and references as nheader/nref with 8-byte `refs` and `data` pointers, where the loaded model file
+    keeps its PS2 16-byte records (4-byte words) on x86-64 too, so no batch passes the shape test. Some stage
+    geometry is missing too. The fix belongs to native-byname (its file): read those words as the 64-bit
+    program keeps them (as native_stage.c's dw2_scene_load does for SPrimData). The hosted 64-bit opening is
+    also slow (3592 ticks in 420 s against the 32-bit run's 20004; 17.3 million scene outputs drawn against
+    50.6 million in the same time), and hosted Free Mode differs at ticks 13320-14641 only (headless runs are
+    equal there): both left with the drawing.
+  - Tests (commit 11):
+    - 64-bit Windows US under Wine, hosted Free Mode (region_run.sh WIN=, 900 s): 52788 ticks, no crash; against
+      the 64-bit Linux hosted run 40672 compared, 0 differ (PASS); 30 of 30 frames identical. Headless, both
+      64-bit programs with dumps at 5039: 11175 ticks compared, 0 differ; allocation logs 1910 records alike.
+    - Hosted, 64-bit Linux against 32-bit Linux (US, DW2_DIGESTHEAP=1 in both): the soak 39295 compared, 0
+      differ (PASS), 18/30 frames identical; Free Mode 39609 compared, 13320-14641 differ, 23/30 frames; the
+      opening 3592 compared (all the 64-bit run reached), 0 differ, 6/30 frames.
+    - 32-bit US objects 2071 of 2071 identical to the branch point's (debug stripped): heap.c's change is 64-bit only,
+      host_main.c's Windows 64-bit only.
