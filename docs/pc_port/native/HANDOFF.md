@@ -33,8 +33,8 @@ Done: Steps 1-8, 9 (Linux: main adec08c9, 620c0659; Windows: native-win), 10.1-1
 executable per release, native-win merged a55fc1a7), the feedback blur (native-blur merged d36f7c03; frames for
 Daniel's by-eye check in the session scratchpad `native-blur\png\`). Merged lanes: native-layouts, -effects, -tests,
 -vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs, -lists, -map, -win, -blur, and the
-64-bit lanes' first runs. **Main's baselines: `~/dw2-baselines/main/cb2d72e3e/{us_free,us_soak,opening}`**
-(native-m64-run's first merge; newlib's maths), and standing5's records for five releases (free, soak) in `~/dw2-baselines/native-cb2d72e3e`
+64-bit lanes' first runs. **Main's baselines: `~/dw2-baselines/main/271856a98/{us_free,us_soak,opening}`**
+(native-m64-run's second merge; newlib's maths), and standing5's records for five releases (free, soak) in `~/dw2-baselines/native-271856a98`
 (since 2583725d the digest is reproducible run to run: NATIVE_PLAN Progress, "Main, 2026-12-03 (afternoon)"; older
 baselines are kept for older trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64-bit MinGW compiler on the guest
 (installed 2026-12-03). The other four releases' discs are on the guest in `/tmp/maingf/<r>/disc.bin` (main's;
@@ -47,10 +47,6 @@ Running when this was written (subagents of this session, workflows; they stop w
   Windows US program under wine64 equal to 64-bit Linux, 30/30 frames). Run 3: the hosted 64-bit program's crash
   in the stage draw without DW2_DIGESTHEAP (found by main's CPU measurement), its frames and speed, JP, wine64 for
   five releases, m64_check.sh all PASS, the 64-bit CPU measurement.
-- **Baselines at 271856a98** against cb2d72e3e (`baselines.sh 271856a98 cb2d72e3e` in `~/wt/mainbase`, about 2.5
-  hours, started 2026-12-05). If the session stopped first: `~/dw2-baselines/main/271856a98` is incomplete or
-  missing; run it again (the 32-bit objects did not change at the 64-bit merges, so cb2d72e3e's baselines stand
-  meanwhile).
 
 **If this session was cut off (usage limit)**: the lane's subagent died with it. Its worktree keeps whatever it
 committed (`git log main..native-m64-run`) and maybe uncommitted edits (`git status` there: finish or commit them
@@ -108,7 +104,7 @@ frame_parity.c's second check_hit_part gone, the launcher's renderer box and `re
   93883442 with the code-range rule in win_canon: 10 passed.
 - Baselines per main commit: `tools/pc_port/base_run.sh SHA` in a guest copy of that commit (check it out in
   `..\worktrees\mainbase`, sync with `guest.sh mainbase`), stored in `~/dw2-baselines/main/<sha>/<pad>/`. Current:
-  **`~/dw2-baselines/main/cb2d72e3e/{us_free,us_soak,opening}`**, all three and standing5's records made by
+  **`~/dw2-baselines/main/271856a98/{us_free,us_soak,opening}`**, all three and standing5's records made by
   `tools/pc_port/baselines.sh SHA` (builds five releases, runs the three side by side, `standing5.sh record`).
 - Only real-time runs take the guest's lock (`flock /tmp/dw2-vm.lock`); lockstep runs and builds do not. At most
   two heavy processes per lane. Lanes stop their guest processes and delete bulky files before handing back.
