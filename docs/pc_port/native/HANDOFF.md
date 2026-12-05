@@ -37,8 +37,10 @@ Daniel's by-eye check in the session scratchpad `native-blur\png\`). Merged lane
 (native-m64-run's second merge; newlib's maths), and standing5's records for five releases (free, soak) in `~/dw2-baselines/native-271856a98`
 (since 2583725d the digest is reproducible run to run: NATIVE_PLAN Progress, "Main, 2026-12-03 (afternoon)"; older
 baselines are kept for older trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64-bit MinGW compiler on the guest
-(installed 2026-12-03). The other four releases' discs are on the guest in `/tmp/maingf/<r>/disc.bin` (main's;
-they vanish when the guest restarts: copy them again from `pc-windows\gamefiles\<r>\disc.bin`).
+(installed 2026-12-03). The five releases' discs are kept on the guest's disk in `~/gf/<r>/disc.bin` (since
+2026-12-05; they survive a restart), linked as `/tmp/maingf` (after a guest restart: `ln -sfn ~/gf /tmp/maingf` and
+`ln -sfn ~/regions /tmp/regions`). The guest is started with `local-runtime\Start-Dw2BuildGuest.ps1` (PowerShell)
+when ssh refuses the connection (this PC restarted).
 
 Running when this was written (subagents of this session, workflows; they stop when the session ends):
 - **native-m64-run** (the 64-bit program runs Free Mode, the soak and the opening with its wide digest equal to the
@@ -46,7 +48,10 @@ Running when this was written (subagents of this session, workflows; they stop w
   04f8f0d4 (US Free Mode, soak, opening headless digest-equal on every tick; EU/FR/DE Free Mode; the 64-bit
   Windows US program under wine64 equal to 64-bit Linux, 30/30 frames). Run 3: the hosted 64-bit program's crash
   in the stage draw without DW2_DIGESTHEAP (found by main's CPU measurement), its frames and speed, JP, wine64 for
-  five releases, m64_check.sh all PASS, the 64-bit CPU measurement.
+  five releases, m64_check.sh all PASS, the 64-bit CPU measurement. The first session of run 3 was cut off after
+  commits 14 (0684870c9, the hosted crash) and 15 (adac42204: fog, item timers, the opening's speed, jp to its
+  end); run 3 was started again on 2026-12-05 for what is left (frames 30/30, wine64 five releases, m64_check
+  PASS, the 64-bit CPU measurement).
 
 **If this session was cut off (usage limit)**: the lane's subagent died with it. Its worktree keeps whatever it
 committed (`git log main..native-m64-run`) and maybe uncommitted edits (`git status` there: finish or commit them
