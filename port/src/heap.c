@@ -329,6 +329,9 @@ void dw2_alloc_log_flush(void)
 
 static void release_units(void);
 static int digest_heap(void);
+#if __SIZEOF_POINTER__ == 8
+static void heap_fill(void *p, dw2_size_t n);
+#endif
 static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
 {
     dw2_block *b;
@@ -405,11 +408,19 @@ static void *alloc_aligned(dw2_size_t n, dw2_size_t align)
         alloc_log(user, n, align);
         if (digest_heap())
             __builtin_memset((void *)user, 0, n);
+#if __SIZEOF_POINTER__ == 8
+        else
+            heap_fill((void *)user, n);
+#endif
         return (void *)user;
     }
     alloc_log((dw2_uptr)b + HDR, n, align);
     if (digest_heap())
         __builtin_memset((char *)b + HDR, 0, n);
+#if __SIZEOF_POINTER__ == 8
+    else
+        heap_fill((char *)b + HDR, n);
+#endif
     return (char *)b + HDR;
 }
 
@@ -685,6 +696,36 @@ static int digest_heap(void)
         on = getenv("DW2_DIGESTHEAP") != 0;
     return on;
 }
+#if __SIZEOF_POINTER__ == 8
+/* DW2_HEAPFILL=N (64-bit, a check; not with DW2_DIGESTHEAP): every block given out, and every block freed, filled with
+   the byte N (0x..: hex). With a byte such as 0xa5 a pointer of which the game wrote only four bytes (an int's room
+   on x86-64) is no address at all, and the first use faults where it is read; a block read after its free reads the
+   pattern. tools/pc_port/m64_check.sh's "user" test runs hosted Free Mode with it and the arena high in the address
+   space (DW2_HEAPAT), as a player's run has the heap (no DW2_DIGESTHEAP). */
+static void heap_fill(void *p, dw2_size_t n)
+{
+    static int fill = -2;
+    if (fill == -2) {
+        const char *e;
+        fill = -1;                                   /* (before getenv: it may allocate) */
+        e = getenv("DW2_HEAPFILL");
+        if (e && *e) {
+            int v = 0, base = 10;
+            if (e[0] == '0' && (e[1] == 'x' || e[1] == 'X'))
+                e += 2, base = 16;
+            for (; *e; e++) {
+                int d = *e >= '0' && *e <= '9' ? *e - '0' : (*e | 0x20) >= 'a' && (*e | 0x20) <= 'f' ? (*e | 0x20) - 'a' + 10 : 99;
+                if (d >= base)
+                    break;
+                v = v * base + d;
+            }
+            fill = v & 0xff;
+        }
+    }
+    if (fill >= 0 && n)
+        __builtin_memset(p, fill, n);
+}
+#endif
 static void release_units(void)
 {
     if (held_units && (void *)unit_group != held_units) {
@@ -708,6 +749,12 @@ void free(void *p)
         held_units = p;
         return;
     }
+#if __SIZEOF_POINTER__ == 8
+    {
+        dw2_block *b = block_of(p);
+        heap_fill(p, (b->size & ~FREE) - (dw2_size_t)((char *)p - (char *)b));
+    }
+#endif
     heap_release(p);
 }
 
