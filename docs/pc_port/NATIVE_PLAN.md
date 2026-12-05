@@ -41,6 +41,16 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-05 (night): Downloads refreshed with the 32-bit Windows build of 271856a9, on Daniel's word.**
+- Daniel asked for a build to try while the 64-bit lane works, and said "Yes, refresh it". `Downloads\Dynasty
+  Warriors 2 PC` now holds `DW2 Launcher.exe`, `dw2.exe` and `dw2-us/jp/eu/fr/de.exe`, built at 271856a9 from the
+  baselines' objects (`port/host_windows/build.sh`; the 32-bit programs that passed the final audit's 32-bit run at
+  d484b2f0 and are unchanged since in behaviour: baselines). The 1 December build's files (`dw2host.dll`, the
+  `.elf` images, the old `dw2.exe` and launcher, the README) were moved to `Downloads\Dynasty Warriors 2 PC - old
+  build 2026-12-01`; `game files`, `save folder` and the credits stayed. The folder's README is now in the
+  repository (`port/host_windows/README.txt`), without the Software renderer it still offered. Daniel's hand-played
+  battle can use it; what he reports is traced and fixed before the audit is called done.
+
 **Main, 2026-12-05: native-m64-run's second run merged 04f8f0d4; the CPU measurement after Step 9 (32-bit).**
 - The lane's hand-back (its Progress entry, its brief's Log): the 64-bit US program headless digest-equal to the
   32-bit one in Free Mode, the soak and the opening on every tick; EU/FR/DE Free Mode equal, JP to tick 21662; the

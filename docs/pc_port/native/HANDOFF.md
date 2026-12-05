@@ -54,7 +54,8 @@ as the lane would, after its tests). Start its run again with the prompt in
 `docs/pc_port/native/lanes/prompts/native-m64-run-run3.js` (a Workflow script; set SCRATCH; the same goal list: the hosted crash in draw_stage_by_link_base_main first; Progress,
 "Main, 2026-12-05", has the crash's stack), telling it where its last commit left off. Stop nothing on the guest by
 name; leftover guest processes of the lane are under `~/wt/native-m64-run` (`ps -eo pid,args | grep native-m64-run`).
-Daniel's open points for the very end: a hand-played battle, his word to refresh Downloads, the blur frames by eye;
+Daniel's open points for the very end: a hand-played battle (Downloads holds the 32-bit build of 271856a9 since
+2026-12-05, on his word; a later refresh needs his word again), the blur frames by eye;
 and he asked (2026-12-05) that geometry, texture and text bugs get fixed: the 64-bit frames must be 30 of 30 (item 2
 of the lane's run 3), and any he reports from playing are traced and fixed before the audit is called done.
 Done and merged today: native-byname (three runs, last d484b2f0: section 1 item 1's port side; `packet_words.py`
