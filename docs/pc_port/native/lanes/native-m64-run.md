@@ -137,6 +137,11 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   Log; new tools/pc_port/m64_globals.py). Mc2Data keeps its PS2 offsets on x86-64 (the work pointer past the
   object). US 64-bit still equal to the ends: the soak 41227 ticks, the opening 22037, Free Mode 41112 (PASS).
   32-bit objects identical to the branch point's: us 2071/2071, eu/fr/de 2084/2084, jp 2039/2039.
+- 2026-12-04, second run, commit 10 (jp, the kanji context): jp 64-bit Free Mode equal to tick 21662 (was 20835; run
+  40585 ticks, no crash): 044_kanji.h's JP kc view had an 8-byte sub_table on x86-64 (the event's timing went
+  through the kanji context). At 21663 one unit's and its group's movement byte differ (2 in the 32-bit run, 1 in
+  the 64-bit: unit_algo_one's `unit->item && (unit->item->flags & 8)`), not yet followed. jp 32-bit objects
+  2039/2039 identical.
 
 ## How to run (guest)
 
@@ -514,3 +519,22 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
       failed claims, eu/fr/de 2 / 7. The same check at the parent commit (HEAD's versions of the 18 files) gives
       the same numbers and the same failing functions: check_jump_attack (JP-only unit), KWindowMCol's four
       (JP body), __8CGrayOutii's two in eu/fr/de; the three legacy units match in jp only, at the parent too.
+- 2026-12-04, second run, commit 10 (jp):
+  - jp's 20836: the AI's unit batch (unit_algo_one: `(kind + index) % 8 == maindata.time % 8`) stopped moving in
+    the 64-bit program at tick 20835: gGameMode had 0x10 (an event's fade), so move_comalgo did not count the
+    time. A trace (scratch tree only: start_event, the event scheduler, move_comalgo) put set_message's event
+    (mode 13) at tick 20833 in the 64-bit program and 20881 in the 32-bit one: the situation message's timing
+    reads the kanji context, and 044_kanji.h's JP kc view had `void *sub_table` at 0x12e28, 8 bytes on x86-64,
+    so every member after it (the loop, the seats, the entries, the sprites) was 4 bytes later than in the
+    units that declare it as a word (KWindowMCol, slot_B_kc). m64_globals.py found it ("kc: 64 views; 45
+    disagree"; none after the fix).
+  - Decided (agent): kc.sub_table is a 4-byte word on x86-64 in every view (044_kanji.h's JP layout as well as
+    KWindowMCol and slot_B_kc), matching KPutsStbSet's int.
+  - Tests (commit 10): jp 32-bit objects 2039/2039 identical; jp 64-bit Free Mode 40585 ticks, no crash, equal to
+    tick 21662; m64_globals over jp: kc agrees (was 45 of 64 views apart); verify5 for the 29 units that include
+    044_kanji.h: jp 25/25, us 28/28, eu/fr/de 29/29 (the same at the parent).
+  - jp 21663 (not followed yet): only group_info's movement byte of one side-1 group (+0x36: 2 against 1) and its
+    leader's unit+0x4c (movement) differ. unit_algo_one sets movement to 2 when the unit's item word (+0x1fc, a
+    pointer) is set and the item's flags (+0x16) have bit 8. Leads: what the unit's item points to in JP (the
+    049_item records) and its views; JP-only region branches in shared sources (the JP link takes the same objects
+    as the US one but four SDK copies, fdiff in the scratch tools).
