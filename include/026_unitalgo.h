@@ -27,10 +27,18 @@ typedef struct {
 } Mount;
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the unit's ground, a collision object (040_cobcon.h Cobject: five pointers first, its flags at 0x2a) */
+typedef struct {
+    char pad0[__SIZEOF_POINTER__ == 8 ? 0x2a : 0x16];
+    unsigned short flags;       /* 0x16 */
+} UnitExtra;
+#else
 typedef struct {
     char pad0[0x16];
     unsigned short flags;       /* 0x16 */
 } UnitExtra;
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));

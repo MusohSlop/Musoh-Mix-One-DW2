@@ -9,7 +9,14 @@ extern "C" {void*memset(void*,int,__SIZE_TYPE__),*malloc(unsigned);void MEMFREE(
 extern "C" {void*memset(void*,int,unsigned),*malloc(unsigned);void MEMFREE(void*),exit(int),FlushCache(int);int sceGsSyncPath(int,int);extern int _2FU$SECTOR_SIZE;int OpenB__Q22FU5CFilePCc(void*,const char*),GetSectorSize__Q22FU5CFile(void*);void ReadB__Q22FU5CFilePvUiUi(void*,void*,unsigned,unsigned);int Init__15CTextureManagerii(void*,int,int),AddTextureFromFTX__15CTextureManagerPUI80(void*,void*);void FixTexture__15CTextureManageri(void*,int);}
 #endif
 struct File{char data[40];};extern File g_fileLoading;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: CTexture's register environment where its class has it (WriteFrameBuffer.cpp's RegEnv: 0x20 in 64-bit, the
+   header pointer 8 bytes and the environment 16-aligned): read 16 bytes early, the loading picture's first word was
+   the environment's tag and its texture word was not set (the opening's title not drawn) */
+struct Texture{char head[__SIZEOF_POINTER__ == 8 ? 32 : 16];U64 regs[8];};
+#else
 struct Texture{char head[16];U64 regs[8];};
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
 /* PC (64-bit): the array's 4096 pointers are 32768 bytes; all of them cleared, as on the PS2 */

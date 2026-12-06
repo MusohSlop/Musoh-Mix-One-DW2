@@ -24,7 +24,13 @@ typedef struct {
 } FontBlocks;
 
 extern sceVif1Packet gVif1Packet[2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the fog phases where init_charsel keeps them, right after `side` (0x7ac4; 0x81c4 on x86-64, where CselBuff
+   itself is padded to 16 bytes, so after the whole CselBuff they would lie 12 bytes later) */
+typedef struct { char state[__builtin_offsetof(CselBuff, side) + sizeof(int)]; int fog_phase[3]; } CharSelectWork;
+#else
 typedef struct { CselBuff state; int fog_phase[3]; } CharSelectWork;
+#endif
 extern CselBuff *csel_buff;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 extern void kiri_move(SpritePacket *, int *, int, int);   /* as defined */

@@ -1,9 +1,18 @@
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the text pointers where EnidingInit's view has them on x86-64 (0xcc8, JP 0xcd8: the still pointers' room) */
+#if DW2_REGION >= DW2_REGION_US
+typedef struct {char prefix[2624];unsigned handles[50];char pad[__SIZEOF_POINTER__ == 8 ? 448 : 416];char *text,*cursor;} EndingData;
+#else
+typedef struct {char prefix[2624];unsigned handles[51];char pad[__SIZEOF_POINTER__ == 8 ? 460 : 420];char *text,*cursor;} EndingData;
+#endif
+#else
 #if DW2_REGION >= DW2_REGION_US
 /* US: 50 line handles ("none" 128), one byte per character, lines 40 frames apart at y 364. */
 typedef struct {char prefix[2624];unsigned handles[50];char pad[416];char *text,*cursor;} EndingData;
 #else
 typedef struct {char prefix[2624];unsigned handles[51];char pad[420];char *text,*cursor;} EndingData;
+#endif
 #endif
 extern EndingData *ecp;
 #if DW2_REGION >= DW2_REGION_EU

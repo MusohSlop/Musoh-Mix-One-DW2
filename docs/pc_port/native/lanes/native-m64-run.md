@@ -164,6 +164,35 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   runs at the battle's start). Left: jp from tick 21663 (Linux, the item flag); the 64-bit program's stage geometry
   and character select background (native_stage.c); hosted Free Mode's ticks 13320-14641 and the hosted opening's
   speed; the hosted soak and opening frames again with the models drawn.
+- 2026-12-05, third run, commit 14 (the user's crash): the 64-bit program run as a player runs it (no
+  DW2_DIGESTHEAP, the heap anywhere) no longer dies in draw_stage_by_link_base_main: slot_A183's view of a type-2
+  link's fix object read its packets and count at their 32-bit places (56, 64), where x86-64 keeps the maximum's
+  floats and the low half of the blocks pointer; a positive low half (most player runs) made a count of millions.
+  heap.c's new DW2_HEAPFILL (64-bit) and m64_check.sh's new "user" test (DW2_HEAPAT high, every block filled with
+  0xa5) run the program as a player does.
+- 2026-12-05, third run, commit 15 (views): the character select's fog phases (frames 1600-2000 now identical),
+  CHumanObj's cloth count, the horse frame's motion kind, the unit's ground flags (jp Free Mode equal to its end,
+  41213 ticks), the ending's work area on x86-64 (all its views, 9416/3856 bytes), the minimap's unit markers,
+  the item timers (hosted Free Mode's ticks 13320-14641), the opening's texture environments (the hosted opening
+  as fast as the 32-bit one: 17637 ticks in 420 s against 13070). New `m64_dwarf.py cross`.
+- 2026-12-05, third run, commit 16 (the opening's frames, the hosted checks): the opening's title (slot_F142's view of
+  CTexture's register environment), the cloths of the opening's third cut (CScene03::Update's reset flag at 0x10104;
+  slot_E36's and slot_F288's views of the cloth parent's active word at 0x154), the hosted soak's minimap (the HUD
+  side table's 64-bit sizes, render_gpu.c), the material's layout (dw2_render.h). New sendhash_compare.py; the
+  hosted tests of m64_check.sh judge frames by the renderer's commands (Decided, Log); new test `w32`.
+- 2026-12-05, third run, commit 17: the stage's vertex-animated objects (vertex_anim_object_clip2's VaInfo read the
+  game object's attr at its 32-bit place: the flags on the opening's wall were never drawn) and the box shadows
+  (Object_shadow's three views: 0x380-byte boxes, the Shadow at 16, the model position at 0x30). The hosted opening:
+  commands equal on all but 6 single ticks of 6022, frames 26/55 identical and the other 29 from equal commands.
+- 2026-12-05, third run, commits 18-20: the battle particles' corners (C342_viewing, PC_SDK_PATCH), the landing smoke
+  (slot_A155), the item messages (IMES_InfoMan): the US hosted Free Mode and soak with every command equal.
+- 2026-12-06, third run resumed after the split (native-m64-rel took jp/eu/fr/de and wine64 for five releases):
+  **the full US m64_check of commit 20 passes, 11 of 11** (build, ident 2071/2071, free, soak, open, hfree, hsoak,
+  hopen, user, win, w32; the Log has the numbers; the summary in the guest's ~/wt/native-m64-run-keep/m64us.txt).
+  **The 64-bit CPU measurement** (cpu_threads.sh, US Free Mode 180 s, hosted, alternated 64 32 64 32): the game's
+  threads 92.1 and 107.3 s in 64-bit against 113.3 and 108.6 s in 32-bit; the process 342.9 and 413.2 s against 454.3
+  and 428.8 s: no worse. cpu_threads.sh now measures its own run (the process in its folder), not the newest
+  `./dw2-us` on the shared guest. Lane done; base-* kept on the guest for native-m64-rel.
 
 ## How to run (guest)
 
@@ -648,3 +677,186 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     have the 16:10 picture.
   - The guest's /tmp (a 16 GB tmpfs) filled up during these runs (each Wine prefix takes 1.4 GB there): de's and
     jp's first runs could not start. The lane's prefixes are made per run and deleted after it.
+- 2026-12-05, third run, commit 14 (the crash main found):
+  - Main's hosted 64-bit US run without DW2_DIGESTHEAP died with SIGSEGV, fault address 0 (a non-canonical address:
+    #GP) in draw_stage_by_link_base_main (slot_A183.c, d2_reserve inlined) after about 200000 stage batches. The
+    lane's runs never did: a digest run puts the arena at 0xa4000000 (heap.c), so every pointer's low half has bit
+    31 set. Run with the arena high (DW2_HEAPAT=7f0010000000) the old program crashed the same way (r13
+    0x3f800000459c4000: two floats taken for a pointer).
+  - Cause: slot_A183's Cell view reads a type-2 link's object, a fix object (032_fobcon.h FobjHeader), with its
+    packets at 56 and their count at 64, the 32-bit places. On x86-64 OpenFobjectData keeps them at 0x50 and 0x58;
+    56 and 64 are the maximum's floats and the low half of the blocks pointer. With the arena at 0xa4.. that "count"
+    was negative and the fix objects were skipped (a hillside missing in the hosted frames, frame 5400); with the
+    arena anywhere else it was millions and the loop ran off the packets. The view takes FobjHeader's x86-64
+    offsets under `__SIZEOF_POINTER__ == 8`.
+  - New heap.c DW2_HEAPFILL=N (64-bit only; not with DW2_DIGESTHEAP): every block given out and every block freed
+    filled with byte N, so a pointer written as an int or a block read after its free shows. Old program, hosted
+    Free Mode with DW2_HEAPFILL=0xa5: no crash in 28570 ticks (lockstep) and 300 s (real time): nothing else depends
+    on zeroed or reused blocks in what Free Mode reaches.
+  - New m64_check.sh test "user" (in every release's defaults): hosted Free Mode, 64-bit, DW2_HEAPAT=7f0010000000
+    DW2_HEAPFILL=0xa5, no DW2_DIGESTHEAP; PASS when it runs FREE_SECS with no crash past tick USER_TICKS (10000);
+    its frames against the 32-bit hfree run are reported.
+  - Decided (agent): the user-like test puts the arena at a fixed high address rather than leaving it to ASLR, so
+    a run repeats; 0x7f0010000000 gives the positive low halves most player runs have.
+  - Decided (agent): DW2_HEAPFILL is 64-bit only (the 32-bit program's heap.c object stays identical) and is a
+    check, not a default: the program the player runs leaves blocks as the C library gives them.
+- 2026-12-05, third run, commit 15 (views found by the frames, the JP run and a new DWARF check):
+  - New `m64_dwarf.py cross DIR32 DIR64`: members (by struct and member name, anonymous structs by their typedef)
+    at one offset in two units' 32-bit objects but at different offsets in the same two units' 64-bit objects.
+    US: CharSelectWork.fog_phase (draw_charsel against init_charsel), Ending.anime/line/page (the ending's views),
+    Human.count (slot_B_resetcloth_for), Motion.kind (slot_B_slaveform_v6), Entry.flags/Model.entries (slot_A96's
+    draw_free_object_VU1, which nothing calls: left). After the fixes only the last two are listed (us, jp).
+  - draw_charsel: CharSelectWork put the fog phases after the whole CselBuff, which x86-64 pads to 16 bytes, 12
+    bytes past where init_charsel keeps them (after `side`); the character select's clouds were drawn with zero
+    phases (frames 1600, 1800, 2000). slot_B_resetcloth_for: CHumanObj's cloth pointers at 0x4d8 and count 0x4f8.
+    slot_B_slaveform_v6: the horse frame's motion kind at 0x58.
+  - jp from tick 21663: unit_algo_one's UnitItem (the unit's ground, a Cobject: 040_cobcon.h) read its flags at
+    22, inside a pointer on x86-64 (0x2a); 026_unitalgo.h's UnitExtra (the same object, player_algo_manual) too.
+    jp 64-bit Free Mode is equal to its 32-bit run to its end (41213 ticks).
+  - Hosted Free Mode's ticks 13320-14641 (hosted only because only the hosted run's player picks up that item): a
+    digest dump at 13320 of both widths differed in one unit's item flags and item timers. slot_C11's
+    ItemResultSET_STATUS wrote them at 0x1e8 and 0x240; on x86-64 the unit keeps them at 0x218 and 0x280 (where
+    049_item.h and draw_model_vu1 read them).
+  - The hosted soak's frames 4800-6000: the minimap's unit markers were missing; set_minimap_unit_unit's
+    MiniUnitInfo read the unit's angle and reference position at 0x94/0x1a0 (x86-64: 0xb4/0x1d0).
+  - The hosted opening's speed (3592 ticks in 420 s against 20004; profile: tn_texels, block_of, tn_colour, the
+    texture decoder) and its wrong weapon textures: WriteFrameBufferImmediate.cpp wrote the textures' GS base and
+    palette into its own view of CTexture's register environments at 0x48/0xb8, where x86-64 keeps them at
+    0x20/0xa0 (16-aligned, as slot_A29 and WriteFrameBuffer.cpp have them): every model texture of the opening was
+    drawn from GS address 0, decoded again on every draw. After: 17637 ticks in 420 s (the 32-bit run 13070 beside
+    it), the textures' "under another format's load" decodes 116 (were 6458).
+  - The ending (no test reaches it): EnidingInit allocated the PS2's 9376 bytes (JP 3808) while include/053_ending.h's
+    EndingWork is larger on x86-64 (eight still pointers, two text pointers), and the views disagreed (still_anime_set
+    0xb68, StillControl 0xb88). All views (EnidingInit, MojiControl, still_anime_set, ending_funccall, the JP
+    Soukatsu/Gi/Go/Shoku message makers, slot_E127) now take EndingWork's x86-64 layout; the area is sizeof (9416,
+    JP 3856 bytes).
+  - Decided (agent): the ending keeps EndingWork's natural x86-64 layout (views padded to it, the allocation by
+    size) rather than the PS2 offsets with the pointers moved past the end (as Mc2Data): only views change, no use
+    site, and StillControl and EnidingEnd already had that layout.
+  - Decided (agent): draw_charsel's CharSelectWork gives the fog phases init_charsel's place (offset of `side` + 4)
+    instead of the whole CselBuff, so the DWARF check sees one place.
+- 2026-12-05, third run, commit 16 (the opening's frames, the hosted checks):
+  - The opening's title (frames 990-1012) was missing in 64-bit: slot_F142's SetupOpeningTexture read CTexture's
+    register environment 16 bytes early (0x10; x86-64 keeps it at 0x20, WriteFrameBuffer.cpp's RegEnv), so the
+    loading picture's texture word was the environment's tag.
+  - The hosted soak's minimap (frames 4800-6000): render_gpu.c's HUD side table (g_hud_side) gave the minimap's
+    globals their 32-bit sizes; the data units give them twice the room in 64-bit (UnitBuff, GroupBuff and
+    PlayerGroup hold a pointer), so unit_buff's last markers stayed where 4:3 has them in the wide picture. The 64-bit
+    sizes (nm -S of the US link) under `__SIZEOF_POINTER__ == 8`. dw2_render.h's r_material keeps `sampler` at the
+    32-bit program's offset (packed, 4-aligned) in 64-bit, so a material is the same bytes in both programs and
+    DW2_SENDHASH compares commands across widths.
+  - The opening's feathers from tick 2002 (frame 2100: 3931 pixels): CScene03::Update's view of the actor's cloth
+    (`Model {char pad[0x80b0]; bool active;}`) set the reset flag at its 32-bit place, inside the cloth's second
+    primitive list on x86-64 (m_reset is at 0x10104), so the cloths of the third cut were not reset and Activate
+    moved them through the world matrix instead of to their rest positions. Found by logging CClothObj::Update and
+    InitClothActivity in both widths (a temporary build: the reset flag differed before the stage-5
+    InitClothActivity). slot_E36's and slot_F288's views of the cloth's parent read its active word at 0x11c (x86-64:
+    0x154, 177_ModelObj.h activeFlag); fixed too (they skipped cloths whose model word at 0x11c was zero).
+  - A scan for large views that are the same in both widths (structs of 0x8000 bytes or more with every member at
+    its 32-bit offset in the 64-bit object) listed only pointer-free game data and Scene03's Model; at 0x110 bytes
+    and more it lists 638 structs, almost all pointer-free records (MainData, save blocks, packets); not followed
+    one by one.
+  - New tools/pc_port/sendhash_compare.py: two runs' DW2_SENDHASH lines tick for tick, and with --frames each frame
+    that differs marked by whether the commands of every tick up to it were the same. m64_check.sh's hosted runs set
+    DW2_SENDHASH and their verdict is the digests, the commands and the frames (below). New test `w32` (the 32-bit
+    Windows program under Wine against the 32-bit Linux hosted run); `win` for any release when asked; BASE32 may
+    hold %r (one base folder per release).
+  - Decided (agent): the hosted tests across widths judge the frames by the commands: PASS when the renderer gets the
+    same commands at every tick (DW2_SENDHASH) and each frame is identical or drawn from the same commands. The
+    guest's 32-bit programs draw with Debian's i386 lavapipe (Wine 10's old wow64 too), the 64-bit ones with the
+    amd64 lavapipe; from the same commands their pictures differ by one level in a few pixels and more where a
+    feedback effect carries it (Free Mode's stage title, tick 2400: 208 pixels). GALLIUM_OVERRIDE_CPU_CAPS (sse2,
+    sse3, sse4.1, avx) and LP_NATIVE_VECTOR_WIDTH=128 set equal in both programs make tick 2200 identical but not
+    2400 (the i386 build's own C code). No setting of the guest makes the two rasterizers equal, so a
+    pixel-for-pixel rule across widths would always fail there; the commands are the program's part of the picture.
+    win (64-bit, amd64 lavapipe on both sides) and w32 (32-bit, i386 on both) still need identical frames.
+  - Decided (agent): the HUD sizes in render_gpu.c and the material's layout in dw2_render.h (native-byname's files)
+    are small 64-bit-only hunks, as the brief allows; the 32-bit objects of both are unchanged.
+- 2026-12-05, third run, commit 17 (the stage's flags and box shadows, found by the opening's commands):
+  - The opening's last frames (from tick 5803, the attract stage at Hu Lao Gate): the flags on the wall were not drawn
+    in 64-bit. A backtrace of the block's reference in the 32-bit run (draw_stage -> stage_clip_and_draw ->
+    draw_stage_by_link_object -> draw_vertex_anim_object_one) led to vertex_anim_object_clip2, whose VaInfo read the
+    game object's attr at 28; GobjBody has it at 0x28 in 64-bit (the list and pobj pointers), so the
+    vertex-animated objects never went on the draw list.
+  - From tick 5898 one 10-vertex fan differed (every vertex at one point in 64-bit): disp_boxpot_shadow (slot_A162).
+    The box shadows' array (Object_shadow, 32 boxes) had three views: init_object_shadows steps 0x380 with the
+    Shadow at 16, draw_general_object_one's StageShadowBox was 0x388 bytes in 64-bit (a pointer and 0x37c), and
+    slot_A162's Box 0x388 with the Shadow at 20; the model's position was read at +32 (GobjBody pos: 0x30 in 64-bit).
+    All three now keep 0x380 bytes with the Shadow at 16 in 64-bit; the position at 0x30.
+  - The hosted opening against the 32-bit run after these: commands equal on all but 6 of 6022 ticks, each a single
+    tick; frames 26 of 55 identical, the other 29 drawn from equal commands (at most 818 pixels, a level or two).
+  - Two runs of one program differ in their commands at a few single ticks (two 32-bit hosted openings: 5 of about
+    6000 ticks: 1796, 2133, 2674, 2757, 2763; another pair of 64-bit runs at 2809). The detail at 2674 (DW2_SENDHASH=
+    2674 in both widths) has every command equal: a reference read when the drawing thread plays it (render.c) sees
+    the game's data as far as the game has got by then.
+  - Decided (agent): sendhash_compare.py passes the commands when no more than 3 ticks in a row differ (the run-to-run
+    single ticks pass, a missing or changed object differs on every tick it is drawn and fails), and judges each
+    frame by the commands of its own tick. Not looked at further: where the play-time reads come from (render.c's
+    references, native-byname's file).
+- 2026-12-05, third run, commit 18 (the battle particles' corners): m64_check over the US (BASE32 main's tree, FREE_SECS
+  900) passed free, soak, open, user, win and w32 but failed hfree, hsoak and hopen on their commands: stretches of
+  about 30 ticks in every battle (Free Mode 1651 ticks from 7703, the soak 746 from 4912, the opening 2293 from 2133).
+  The first (Free Mode 7703, DW2_SENDHASH=7703): eight 160-vertex draws differing in x and y only. A temporary trace
+  (render.c's r_draw logging the return addresses as offsets from itself, resolved with nm: backtrace_symbols does
+  not reach the game's static functions) put them in native_stage.c's particle_run, whose billboard comes from the
+  Part's matrix0 + 16 (slot_B_particlesend_v2). CreateViewingMatrix (the SDK-assisted C342_viewing) wrote the corners
+  at 0xa00, the 32-bit place; x86-64 has the list node's pointers first (0x20), so 0xa10. A PC_SDK_PATCH pair gives
+  its ViewPart342 the list head (`prefix[8]` + `_M64_HEAD` + 0x9f0). 32-bit US objects 2071/2071 identical.
+- 2026-12-05, third run, commit 19 (the landing smoke): the stretches left (Free Mode 454 ticks from 8256, the opening
+  469, the soak 581) were five 4-vertex sheet draws differing in alpha only (0x5f against 0x2f). Traced through
+  draw_sheet (temporary, its state words and update function): set_ef_smoke sheets made with opacity 48 in 64-bit, 96
+  in 32-bit. slot_A155's set_smoke_bound picks 48 or 96 by the display model's depth, read at 8480 + 16 (0x2130);
+  021_frame.h's RideInfo has it at 0x2170 on x86-64. Fixed under the PC guard. Free Mode 8256, the soak 4912 and
+  the opening 6277 then had every command equal.
+  - The hosted opening's tick 3513 differs in single ticks run after run: the uploads of a picture the game fetched
+    from the frame buffer (render_gpu.c g_store, the opening's picture that turns grey): the fetched pixels are the
+    rasterizer's (the two lavapipes), not the program's. A single tick passes the stretch rule.
+  - Wine's 16:10 picture and the simulation: **the 32-bit program does the same.** The 32-bit US Free Mode run headless
+    and the same program hosted under xvfb's 1280x800 screen (16:10 picture) differ from tick 5225 (the battle's
+    start) to the end; the 32-bit program hosted with DW2_ASPECT=4:3 equals the headless run on all 6625 ticks it ran.
+    So the wider view changes what the game simulates (in both widths, Linux and Windows alike); it is not a 64-bit
+    matter. For main (the widescreen settings): whether the game's view decisions should keep the 4:3 view's
+    culling when the picture is wider.
+- 2026-12-05, third run, commit 20 (the item messages): with commits 18 and 19 the US hosted Free Mode and soak have
+  every command equal (50593 and 39406 ticks, 0 differ); the opening had one stretch left (9140-9146, 37 commands
+  fewer in 64-bit): IMES_DrawInfo's pop-up over a unit that picked up an item was not drawn. Its view (ImesInfo) keeps
+  the position 16-aligned at 0x20 (48 bytes an info on x86-64), slot_A16's and slot_A17's Info (IMES_SetInfo,
+  IMES_MoveInfo) had it at 24 (40 bytes), so the 64-bit draw read the position two floats late and clipped the
+  pop-up. Their Info gets the alignment under the PC guard, and IMES_InitInfo's view (wave and slot_F95) steps 48
+  bytes in 64-bit (it cleared 0, 32 and 64: two infos' active words were never cleared there).
+- 2026-12-06, third run resumed after the split (lane native-m64-rel opened from 04229db12 for jp, eu, fr, de and the
+  five 64-bit Windows programs under wine64; this lane kept the US check and the CPU measurement):
+  - m64_check.sh us "free soak open hfree hsoak hopen win w32 user" at commit 20 (OUT=/tmp/native-m64-run,
+    BASE32=~/wt/native-m64-run-keep/base-%r, started 02:10, done 03:47 guest time): **11 passed, 0 failed.** build
+    PASS; ident 2071 of 2071 32-bit objects identical; free 41124 ticks compared, 0 differ; soak 41228, 0; open
+    22040, 0; hfree 37061, 0, commands 37030 ticks 0 differ, frames 26/30 identical and 4 from equal commands (2400:
+    3657 pixels, the stage title's feedback); hsoak 31566, 0, commands 31527 ticks 0 differ, frames 21/30 + 9; hopen
+    12541, 0, commands 12401 ticks 16 single ticks differ (longest stretch 1), frames 26/55 + 29; user (heap high,
+    filled with 0xa5) 37883 ticks, no crash, frames 26/30 identical to 32_hfree's; win (the 64-bit Windows program
+    under wine64 against the 64-bit Linux hosted run) 27241 ticks equal, 30/30 frames identical; w32 (32-bit) 24505
+    ticks equal, 30/30 frames identical. The summary stays at /tmp/native-m64-run/m64us.txt and
+    ~/wt/native-m64-run-keep/m64us.txt (native-m64-rel reads US's win from it).
+  - The CPU measurement after Step 9, 64-bit: tools/pc_port/cpu_threads.sh (US Free Mode, 180 s real time under the
+    lock, hosted with the guest's lavapipe) on the US programs of commit 20, alternated, each started when the
+    guest's 1-minute load fell under 6 (the other lane and main's 32-bit audit at nice 10 ran meanwhile; the load
+    after each run includes the run itself, about 2.5):
+
+        run      start (load 1/5/15)   end (load 1/5/15)    game threads   process
+        64-bit   03:52  5.90 13.03 16.13  03:55  8.80 11.39 14.94     92.1 s     342.9 s
+        32-bit   04:11  5.95 10.47 12.87  04:14 12.36 12.00 13.07    113.3 s     454.3 s
+        64-bit   04:16  5.60  9.73 12.12  04:19 12.27 11.31 12.33    107.3 s     413.2 s
+        32-bit   04:22  5.00  8.40 10.97  04:26 12.61  9.61 10.95    108.6 s     428.8 s
+
+    The 64-bit program's game threads (92.1, 107.3 s) are no more than the 32-bit one's (113.3, 108.6 s; main's
+    32-bit measurement of 2026-12-05: 112.7 and 104.9); the process (most of it llvmpipe's fourteen threads, the
+    guest's software rasterizer) 342.9 and 413.2 s against 454.3 and 428.8 s. Within the shared guest's spread:
+    no worse.
+  - cpu_threads.sh took the newest `./dw2-REGION` process on the guest (pgrep -n) and killed it at the end; with
+    other lanes' lockstep runs (which do not take the lock) of the same program it could measure, and kill, another
+    lane's run. It now takes the process whose working folder is its own program folder.
+  - Decided (agent): the CPU runs wait (up to 30 minutes each) for the guest's 1-minute load to fall under 6 before
+    they start, rather than stopping anyone's work: the guest is shared and the brief asks for the lowest load, not
+    an idle guest; the load before and after each run is in the table.
+  - Decided (agent): no further fixes this run: every test of the US check passed. Nothing in the game sources
+    changed, so no verify5 run (the game units of commits 19 and 20 were verified in five releases with those
+    commits; commit 18 is a PC_SDK_PATCH pair).

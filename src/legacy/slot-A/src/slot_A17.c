@@ -4,7 +4,12 @@ extern int GdMrGageLen;
 extern u8 gPlayerData[];
 extern int MKNJ_NameDisp;
 extern unsigned int IMES_InfoCash;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): the position 16-aligned as IMES_DrawInfo has it (ImesInfo: at 0x20, 48 bytes an info on x86-64) */
+typedef struct {int active,kind,time;void *owner;float position[4] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 4)));} Info;
+#else
 typedef struct {int active,kind,time;void *owner;float position[4];} Info;
+#endif
 extern Info IMES_InfoMan[];
 typedef struct {int active,time,kind,frame;float position[4];} Ban;
 extern Ban EInf_BanMan;

@@ -177,6 +177,11 @@ for _name, _pairs in {
                           'typedef struct{char pad0[8];' + _M64_HEAD + 'char dw2_pad0_10[0x150];Vector position;')],
         'E410_vertices.c': _M64_E410, 'E411_vertices.c': _M64_E410,
         'E412_splitparams.c': _M64_E412, 'E413_stores.c': _M64_E412, 'E414_natural.c': _M64_E412,
+        # CreateViewingMatrix: the particle's billboard corners after its list node (035_particle.h VuPart,
+        # slot_B_particlesend_v2's Part: matrix0 + 16), 0x10 later on x86-64
+        'C342_viewing.c': [('typedef struct ViewPart342 {unsigned char prefix[0xa00];',
+                            'typedef struct ViewPart342 {unsigned char prefix[8];' + _M64_HEAD
+                            + 'unsigned char dw2_prefix_10[0x9f0];')],
         'C364_lensflare.c': [(' char pad0[0x160];float position[4];',
                               ' char pad0[8];' + _M64_HEAD + 'char dw2_pad0_10[0x150];float position[4];')],
         'C368_hexpoli.c': [(' char pad0[0x10];Packet packet[2];', ' char pad0[8];' + _M64_HEAD + 'Packet packet[2];')],

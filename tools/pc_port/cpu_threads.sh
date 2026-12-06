@@ -15,7 +15,9 @@ flock /tmp/dw2-vm.lock sh -c '
   env DW2_NOMOVIE=1 DW2_RESOLUTION=1 DW2_FIXED_SEED=1 DW2_PAD="$(cat "$2")" \
       xvfb-run -a -s "-screen 0 1280x800x24" ./dw2-$3 > /dev/null 2>&1 &
   sleep 3
-  p=$(pgrep -n -f "^./dw2-$3")
+  p=; here=$(pwd -P)   # (this run only: other runs of ./dw2-$3 on the shared guest have their own folders)
+  for q in $(pgrep -f "^./dw2-$3"); do [ "$(readlink /proc/$q/cwd)" = "$here" ] && p=$q; done
+  [ -n "$p" ] || { echo "cpu_threads.sh: no ./dw2-$3 running in $here" >&2; exit 1; }
   sleep $(( $4 - 3 ))
   hz=$(getconf CLK_TCK)
   for t in /proc/$p/task/*; do

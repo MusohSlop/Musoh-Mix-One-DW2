@@ -3,7 +3,13 @@
 #endif
 typedef unsigned int u128 __attribute__((mode(TI)));typedef unsigned long long u64;typedef union {u128 q;u64 l[2];unsigned int w[4];} Quad;
 typedef struct {int a,b;unsigned int *last;int d;Quad *start;} PacketInfo;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: a type-2 link's object is a fix object (032_fobcon.h FobjHeader): on x86-64 its packets at 0x50, their count at
+   0x58 (OpenFobjectData writes them there) */
+typedef struct {char pad[__SIZEOF_POINTER__ == 8 ? 0x50 : 56];Quad *packets;int count;} Cell;
+#else
 typedef struct {char pad[56];Quad *packets;int count;} Cell;
+#endif
 typedef struct Link {Cell *cell;int type;struct Link *next;float x,z;} Link;
 extern PacketInfo Pinf;extern int Blk_num;extern Quad*sceVif1PkReserve(void*,int);extern void draw_one_cell(Cell*,float*,void*,int),sceVif1PkRef(void*,void*,int,int,int,int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1

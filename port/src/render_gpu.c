@@ -1525,9 +1525,18 @@ static int g_hud_side(rname addr)
         { GdEnPkt, 22496, -1 },            /* the enemy officer's: top left */
         { GdMrPkt, 1344, 1 },              /* morale: top right */
         { KCntPkt, 9600, 1 },              /* the K.O. count: bottom right */
+#if __SIZEOF_POINTER__ == 8
+        /* (64-bit: the map's records hold a pointer (017_minimap.h: UnitBuff 216 bytes, GroupBuff 216, PlayerGroup
+           408), and the data units give these globals twice the room: their sizes there. The 32-bit sizes left
+           unit_buff's last markers out of the map's side: in a wide picture they stayed where 4:3 has them.) */
+        { map_buff, 57408, 1 }, { map_u_buff, 6208, 1 }, { map_u_buff4, 7232, 1 }, { group_buff, 212176, 1 },
+        { pgroup_buff, 816, 1 }, { focus_buff, 9984, 1 }, { unit_buff, 134800, 1 }, { player_buff, 400, 1 },
+        { player_buff_child, 3344, 1 }, { compass, 288, 1 },      /* the map: right */
+#else
         { map_buff, 57408, 1 }, { map_u_buff, 6208, 1 }, { map_u_buff4, 7232, 1 }, { group_buff, 106080, 1 },
         { pgroup_buff, 400, 1 }, { focus_buff, 9984, 1 }, { unit_buff, 67392, 1 }, { player_buff, 400, 1 },
         { player_buff_child, 1664, 1 }, { compass, 288, 1 },      /* the map: right */
+#endif
     };
     unsigned int i;
     for (i = 0; i < sizeof hud / sizeof hud[0]; i++)

@@ -1,5 +1,12 @@
 typedef unsigned U;typedef unsigned long long Q;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the register environments as CTexture has them (slot_A29, WriteFrameBuffer.cpp): qword-aligned on x86-64, so
+   env[0] at 0x20 and env[1] at 0xa0 there (their transfer pointers 8 bytes); 16 and 0x80 on 32 bits */
+struct Header{short type;};struct TexInfo{char pad[32];short tbp[6];char pad2[4];short width[6];};struct RegEnv{char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));char pad[48];Q tex0,pad1,mip1,pad2,mip2;char tail[__SIZEOF_POINTER__ == 8 ? 32 : 24];};struct Texture{Header*header;char pad[8];int flags;RegEnv env[2];};
+typedef char check_regenv_size[sizeof(RegEnv) == (__SIZEOF_POINTER__ == 8 ? 0x80 : 0x70) ? 1 : -1];
+#else
 struct Header{short type;};struct TexInfo{char pad[32];short tbp[6];char pad2[4];short width[6];};struct RegEnv{char pad[48];Q tex0,pad1,mip1,pad2,mip2;char tail[24];};struct Texture{Header*header;char pad[8];int flags;RegEnv env[2];};
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: a command list (port/src/render.c): what is drawn is recorded into it, nothing written into the buffer */
 extern "C" void r_list_begin(void *base, unsigned int bytes);

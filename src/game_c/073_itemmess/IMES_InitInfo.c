@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC (64-bit): an info is 48 bytes on x86-64 (IMES_DrawInfo's ImesInfo: the owner pointer, the position 16-aligned) */
+typedef unsigned long long u64;struct Tex{int fields[8];};struct Clut{u64 words[4];};struct Info{int state;char pad[__SIZEOF_POINTER__ == 8 ? 44 : 28];};
+#else
 typedef unsigned long long u64;struct Tex{int fields[8];};struct Clut{u64 words[4];};struct Info{int state;char pad[28];};
+#endif
 extern struct Info IMES_InfoMan[3];extern int IMES_InfoCash;extern char IMES_InfoPkt[2][3][848];extern struct Clut*gulClutData;
 #include "region.h"
 #if DW2_REGION >= DW2_REGION_EU

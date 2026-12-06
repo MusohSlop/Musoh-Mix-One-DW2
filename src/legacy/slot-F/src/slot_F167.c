@@ -1,4 +1,9 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the text pointers at 0xcd8 on x86-64 (include/053_ending.h's EndingWork there) */
+typedef struct {char prefix[__SIZEOF_POINTER__ == 8 ? 0xcd8 : 0xcb0];char *text,*cursor;char buffer[0x1d8];int character,leader;unsigned kingdom,kills;int stat1,unused1,stat2,stat3,unused2,flag1,flag2,flag3;int extra[2];unsigned choice;int choiceFlag;} Ending146;
+#else
 typedef struct {char prefix[0xcb0];char *text,*cursor;char buffer[0x1d8];int character,leader;unsigned kingdom,kills;int stat1,unused1,stat2,stat3,unused2,flag1,flag2,flag3;int extra[2];unsigned choice;int choiceFlag;} Ending146;
+#endif
 extern Ending146 *ecp;
 extern char *e_parts_msg[26],*chara_name[256];
 extern unsigned pline[3][16];

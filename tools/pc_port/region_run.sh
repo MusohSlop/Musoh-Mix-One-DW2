@@ -67,6 +67,6 @@ while [ -n "$STOP" ] && kill -0 $PID 2>/dev/null; do
 done
 wait $PID
 [ -n "$WIN" ] && wineserver -k 2>/dev/null
-cp dw2.log crash* digest-*.bin $D/ 2>/dev/null
+cp dw2.log crash* digest-*.bin digest-*.canon $D/ 2>/dev/null
 cd $D && rm -rf "$RUNDIR"
 echo "$T: $(cat $D/digest.txt 2>/dev/null | wc -l) ticks, $(ls $D/frame-*.ppm 2>/dev/null | wc -l) frames, $(grep -c 'crash\|fatal' $D/dw2.log 2>/dev/null) crash lines; $(grep 'native stage' $D/dw2.log 2>/dev/null | tail -1 | cut -c1-120)"

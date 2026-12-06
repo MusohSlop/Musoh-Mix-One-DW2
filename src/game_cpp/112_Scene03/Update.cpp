@@ -9,7 +9,15 @@ struct Obj {char pad[92];virtual ~Obj();virtual void Update();};
 struct Header {char pad[28];int frames;};
 struct Motion {Header* header;};
 struct MotionState {Motion* data;int current,end,other;void Start(Motion*m){data=m;int last=m->header->frames-1;other=0;current=0;end=last;}void Set(Motion*m){data=m;if(m){int last=m->header->frames-1;other=0;current=0;end=last;}}};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+/* PC (64-bit): the actor's cloth (CClothObj) and its reset flag at the x86-64 offset (m_reset 0x10104,
+   include/141_ClothObj.h). At 0x80b0 the 64-bit program set a byte of the cloth's second primitive list and left
+   the cloths of scene 3's third cut unreset (the opening's feathers from tick 2002 not where the 32-bit program
+   has them) */
+struct Model {char pad[0x10104];bool active;};
+#else
 struct Model {char pad[0x80b0];bool active;};
+#endif
 struct Matrix247{float values[16];};
 struct Vector247{float x,y,z,w;};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
