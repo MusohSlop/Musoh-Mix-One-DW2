@@ -9,7 +9,8 @@
    environment variable, and changed while the game runs with the function keys:
      resolution=auto|1..6       DW2_RESOLUTION  F5 lower, F6 higher: the internal resolution, x 640x448
                                                 (auto: the smallest that covers the screen's height; 5 covers 4K)
-     fps=30|60|120              DW2_FPS         F7   pictures per second; the game always runs its 60 ticks
+     fps=30|60|120              DW2_FPS         F7   pictures per second; the game always runs its 60 ticks (with vsync
+                                                never more than the display shows)
      vsync=0|1                  DW2_VSYNC       wait for the display's refresh (off: newest picture, no tearing)
      antialiasing=off|2x|4x     DW2_AA          draw 1.5 or 2 times as large each way and scale down (draw_scale)
      window=window|fullscreen|borderless  DW2_WINDOW  F11 or Alt+Enter: a window, or the whole screen (fullscreen
@@ -97,6 +98,12 @@ static int display_hz(void)
     }
     return hz;
 }
+/* the game's pictures a tick the display shows with vsync (a 119 Hz or 59 Hz display counts as 120 or 60) */
+static int display_room(void)
+{
+    int n = (display_hz() + 2) / 60;
+    return n < 1 ? 1 : n > 4 ? 4 : n;
+}
 #define WM_DW2_APPLY (WM_APP + 3)          /* the settings changed on another thread: the window takes them up */
 #define WM_DW2_SHOW (WM_APP + 4)           /* a run that carries on for another: its window, now (video_show_window) */
 extern int host_resume;                    /* host_main.c: this run carries on for the run before */
@@ -132,8 +139,8 @@ static void settings_save(void)
                  "; Dynasty Warriors 2: picture settings (F5/F6 resolution, F7 frame rate change them too)\r\n"
                  "; resolution: 1 to 6 times 640x448, or auto (the smallest that covers the screen; 5 = 3200x2240 for 4K)\r\n"
                  "resolution=%s\r\n"
-                 "; fps: 30, 60 or 120 pictures per second, or unlocked (240; with vsync what the display shows); over 60\r\n"
-                 ";      the pictures between two of the game's are made up; the game's speed never changes\r\n"
+                 "; fps: 30, 60 or 120 pictures per second, or unlocked (240); with vsync never more than the display shows;\r\n"
+                 ";      over 60 the pictures between two of the game's are made up; the game's speed never changes\r\n"
                  "fps=%s\r\n"
                  "; vsync: 1 waits for the display's refresh\r\n"
                  "vsync=%d\r\n"
@@ -262,10 +269,16 @@ int video_option(int which)
 {
     if (which == DW2_OPT_FPS) {          /* the pictures a second the port's GS is to make */
         int n;
-        if (set.fps < FPS_UNLOCKED || !(vk_on))
-            return set.fps > 120 ? 60 : set.fps;
-        n = set.vsync ? display_hz() / 60 : 4;
-        return 60 * (n < 1 ? 1 : n > 4 ? 4 : n);
+        if (set.fps < FPS_UNLOCKED || !(vk_on)) {
+            n = set.fps > 120 ? 60 : set.fps;
+            /* With vsync, no more pictures than the display shows, as for unlocked: at 120 on a 60 Hz display
+               every second picture waited in the swapchain's queue, the game's thread with it, and a press was
+               seen that much later (Daniel's report of 2026-12-06: input delay in the menus). */
+            if (set.vsync && vk_on && n > 60 * display_room())
+                n = 60 * display_room();
+            return n;
+        }
+        return 60 * (set.vsync ? display_room() : 4);
     }
     return which == DW2_OPT_SCALE ? set.scale : which == DW2_OPT_WIDE ? (vk_on ? vk_pad() : 0) : 0;
 }

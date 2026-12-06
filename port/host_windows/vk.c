@@ -60,6 +60,8 @@ VKFN(X)
 static PFN_vkAcquireFullScreenExclusiveModeEXT vkAcquireFullScreenExclusiveModeEXT;
 static PFN_vkReleaseFullScreenExclusiveModeEXT vkReleaseFullScreenExclusiveModeEXT;
 static PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR vkGetPhysicalDeviceSurfaceCapabilities2KHR;
+/* VK_KHR_present_id and VK_KHR_present_wait, when the device has them (show: at most one picture waits to be shown) */
+static PFN_vkWaitForPresentKHR vkWaitForPresentKHR;
 
 typedef struct img {
     VkImage im;
@@ -125,6 +127,13 @@ static struct {
     VkPipeline r_pipe;
     VkDescriptorSet r_set;
     unsigned int shows;
+    /* With vsync (FIFO) the swapchain queues the pictures it has not shown yet, up to all its images but one, and
+       the game's thread runs on ahead of the screen by as many: a press is seen that much later. Where the device
+       can say when a picture is on the screen, each picture waits until the one before it is (show). */
+    int pwait;                               /* the device has present_id and present_wait */
+    int sc_fifo;                             /* the swapchain waits for the refresh */
+    int pwait_skip;                          /* pictures not to wait for after a wait timed out (a hidden window) */
+    uint64_t present_id, sc_first_id;        /* the last picture's id; the first id of the swapchain */
 } V;
 
 /* pad: columns of the GS's pixels the image has on each side of the target's own w (wide pictures) */
@@ -525,6 +534,8 @@ static void swapchain_make(void)
     ci.preTransform = caps.currentTransform;
     ci.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
     ci.presentMode = step ? quick : mode;
+    V.sc_fifo = ci.presentMode == VK_PRESENT_MODE_FIFO_KHR;
+    V.sc_first_id = V.present_id + 1;
     ci.clipped = VK_TRUE;
     ci.oldSwapchain = old;
     if (excl) {                              /* the window covers its monitor (video.c): take the screen for it */
@@ -575,6 +586,7 @@ static void swapchain_make(void)
             step = mode == VK_PRESENT_MODE_FIFO_KHR && quick != VK_PRESENT_MODE_FIFO_KHR;
             if (step)
                 ci.presentMode = quick;
+            V.sc_fifo = ci.presentMode == VK_PRESENT_MODE_FIFO_KHR;
             if (vkGetPhysicalDeviceSurfaceCapabilitiesKHR(V.pd, V.surf, &caps) >= 0 && caps.currentExtent.width != 0xffffffffu)
                 ci.imageExtent = caps.currentExtent;
             V.sc_ext = ci.imageExtent;
@@ -625,6 +637,8 @@ static void show(img *src, int sx, int sy, int sw, int sh, int aw, int ah)
     VkImageMemoryBarrier b = { VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER };
     VkClearColorValue black = { { 0, 0, 0, 1 } };
     VkPresentInfoKHR pi = { VK_STRUCTURE_TYPE_PRESENT_INFO_KHR };
+    VkPresentIdKHR pid = { VK_STRUCTURE_TYPE_PRESENT_ID_KHR };
+    uint64_t id = 0;
     VkSemaphore acq, done;
     uint32_t idx = 0;
     int cw, ch, dw, dh, dx, dy, tries;
@@ -701,12 +715,34 @@ static void show(img *src, int sx, int sy, int sw, int sh, int aw, int ah)
     pi.swapchainCount = 1;
     pi.pSwapchains = &V.sc;
     pi.pImageIndices = &idx;
+    if (V.pwait) {
+        id = ++V.present_id;
+        pid.swapchainCount = 1;
+        pid.pPresentIds = &id;
+        pi.pNext = &pid;
+    }
     r = vkQueuePresentKHR(V.q, &pi);
     if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR || r == VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT ||
         r == VK_ERROR_SURFACE_LOST_KHR)
         V.sc_stale = 1;
     else if (r < 0)
         host_fatal("vulkan: present failed (%d)", (int)r);
+    if (V.pwait && V.sc_fifo && r == VK_SUCCESS && id > V.sc_first_id) {
+        /* the picture before this one on the screen: then at most this one waits in the queue. Not longer than
+           two fields: a window nobody sees may never show it, and then a second of pictures does not wait. */
+        if (V.pwait_skip > 0)
+            V.pwait_skip--;
+        else {
+            VkResult w = vkWaitForPresentKHR(V.dev, V.sc, id - 1, 34000000ull);
+            if (w == VK_TIMEOUT)
+                V.pwait_skip = 60;
+            else if (w < 0 && w != VK_ERROR_OUT_OF_DATE_KHR && w != VK_ERROR_SURFACE_LOST_KHR &&
+                     w != VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT) {
+                host_log("vulkan: waiting for a picture to be shown failed (%d); pictures no longer wait", (int)w);
+                V.pwait = 0;
+            }
+        }
+    }
     V.shows++;
     InterlockedIncrement(&video_frames);
     {   /* DW2_SHOWLOG=1: every 300 pictures, the time between them (average, shortest, longest, in microseconds) */
@@ -1515,7 +1551,10 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     static const char *iext[3] = { "VK_KHR_surface", "VK_KHR_win32_surface", "VK_KHR_get_surface_capabilities2" };
     int niext = 2;
 #endif
-    static const char *dext[2] = { "VK_KHR_swapchain", "VK_EXT_full_screen_exclusive" };
+    static const char *dext[4] = { "VK_KHR_swapchain" };
+    int ndext = 1, has_pid = 0, has_pwait = 0;
+    VkPhysicalDevicePresentIdFeaturesKHR fpid = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR };
+    VkPhysicalDevicePresentWaitFeaturesKHR fpw = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR };
     static VkExtensionProperties ext[512];
     uint32_t next = 512;
     int caps2 = 0;
@@ -1616,12 +1655,37 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
     dci.queueCreateInfoCount = 1;
     dci.pQueueCreateInfos = &qci;
     next = 512;
-    if (caps2 && vkEnumerateDeviceExtensionProperties(V.pd, 0, &next, ext) >= 0)
-        for (i = 0; i < next; i++)
-            if (!strcmp(ext[i].extensionName, dext[1])) V.fse = 1;
-    dci.enabledExtensionCount = V.fse ? 2 : 1;
+    if (vkEnumerateDeviceExtensionProperties(V.pd, 0, &next, ext) >= 0)
+        for (i = 0; i < next; i++) {
+            if (caps2 && !strcmp(ext[i].extensionName, "VK_EXT_full_screen_exclusive")) V.fse = 1;
+            if (!strcmp(ext[i].extensionName, "VK_KHR_present_id")) has_pid = 1;
+            if (!strcmp(ext[i].extensionName, "VK_KHR_present_wait")) has_pwait = 1;
+        }
+    if (V.fse)
+        dext[ndext++] = "VK_EXT_full_screen_exclusive";
+    if (has_pid && has_pwait) {              /* (show: a picture waits for the one before it to be on the screen) */
+        h13.pNext = &fpid;
+        fpid.pNext = &fpw;
+        vkGetPhysicalDeviceFeatures2(V.pd, &h2);
+        h13.pNext = 0;
+        if (fpid.presentId && fpw.presentWait) {
+            dext[ndext++] = "VK_KHR_present_id";
+            dext[ndext++] = "VK_KHR_present_wait";
+            fpid.pNext = &fpw;
+            fpw.pNext = 0;
+            f13.pNext = &fpid;
+            V.pwait = 1;
+        }
+    }
+    dci.enabledExtensionCount = (uint32_t)ndext;
     dci.ppEnabledExtensionNames = dext;
-    if (vkCreateDevice(V.pd, &dci, 0, &V.dev) < 0) {
+    if (V.pwait && vkCreateDevice(V.pd, &dci, 0, &V.dev) < 0) {   /* not with them: as before, then */
+        V.pwait = 0;
+        f13.pNext = 0;
+        dci.enabledExtensionCount = (uint32_t)(ndext - 2);
+        V.dev = 0;
+    }
+    if (!V.dev && vkCreateDevice(V.pd, &dci, 0, &V.dev) < 0) {
         host_log("vulkan: no device");
         goto fail;
     }
@@ -1632,6 +1696,11 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
         if (!vkAcquireFullScreenExclusiveModeEXT || !vkReleaseFullScreenExclusiveModeEXT || !vkGetPhysicalDeviceSurfaceCapabilities2KHR)
             V.fse = 0;
     }
+    if (V.pwait) {
+        vkWaitForPresentKHR = (PFN_vkWaitForPresentKHR)vkGetDeviceProcAddr(V.dev, "vkWaitForPresentKHR");
+        V.pwait = vkWaitForPresentKHR != 0;
+    }
+    host_log("vulkan: pictures %s for the one before them to be shown", V.pwait ? "wait" : "cannot wait");
     vkGetDeviceQueue(V.dev, V.qf, 0, &V.q);
     vkGetPhysicalDeviceMemoryProperties(V.pd, &V.memp);
     InitializeCriticalSection(&V.lock);

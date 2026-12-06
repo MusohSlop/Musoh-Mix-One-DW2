@@ -699,11 +699,13 @@ static void become(int r, int resume)
 
 static int fps_now(void)
 {
-    int n;
+    /* with vsync, no more of the game's pictures a tick than the display shows (a 119 Hz display counts as 120):
+       a picture more waits in the swapchain's queue, and the game's thread and the presses with it */
+    int room = (screen_hz + 2) / 60;
+    room = room < 1 ? 1 : room > 4 ? 4 : room;
     if (set.fps < FPS_UNLOCKED)
-        return set.fps;
-    n = set.vsync ? screen_hz / 60 : 4;
-    return 60 * (n < 1 ? 1 : n > 4 ? 4 : n);
+        return set.vsync && set.fps > 60 * room ? 60 * room : set.fps;
+    return 60 * (set.vsync ? room : 4);
 }
 
 int video_option(int which)
