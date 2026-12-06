@@ -41,6 +41,70 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (evening): the wide picture and the simulation (native-m64-run's finding of 2026-12-05).**
+- The finding: US Free Mode hosted at 16:10 differs from the headless run (and from the hosted run at
+  `DW2_ASPECT=4:3`) from tick 5225, in both widths. Main's lockstep runs of the 32-bit program of db4edd218 at 4:3
+  and 16:10 side by side, `DW2_DIGESTDUMP=5225`: the words that differ are only the units' soldiers' display-frame
+  links (Unit + 0x84) and the frame-held state of three soldiers (position, matrices): one soldier has a display
+  frame at 4:3 and not at 16:10, another the other way.
+- The cause: `unit_algo_one` gives a soldier a place in the display list (`SetDispList`, which hands out the pool's
+  display frames: the model, its matrices, motion and collision) when `bInViewVolumeXZ` finds it in the view
+  volume; on the PC that volume is as wide as the picture (SetView.c, make_stage_clip_matrix.c). A wider picture
+  holds more soldiers, so the limited pool's frames go to others, and what the game simulates in full changes.
+- Decided (agent): keep it. Keeping the 4:3 view volume for this test would leave the extra columns without
+  soldiers (they would pop in at the 4:3 edges), against Daniel's widescreen rule (no cropping: the wider picture
+  shows the battle as it is). The difference is the game's own level of detail working on the wider view, not a
+  port fault. At 4:3 the PC program simulates exactly as the PS2 game. The standing tests compare like with like
+  (each compares runs made at the same picture shape: standing5's records and checks both through region_run's
+  xvfb 1280x800). Nothing to change; for Daniel's information in the final report.
+
+**Main, 2026-12-06 (later): the final audit's 32-bit half passes every line; the European event camera's last
+frame fixed.**
+- The audit's Windows-under-Wine half ended 9 passed, 1 failed: the US soak, at the same 8 ticks against
+  271856a98's outlier record as the Linux half. The audit deletes its run folders, so main ran the same Windows US
+  program (`/tmp/audit-db4edd218/w32/win`) again against `~/dw2-baselines/native-db4edd218`: PASS, digest the same on
+  42138 ticks. With the Linux half's check of the same record (the entry below), every program-checkable line of the
+  32-bit audit at db4edd218 passes, five releases, Linux and Windows.
+- **The event camera on the European discs** (found by native-m64-rel through eu's hsoak, commands differing from
+  tick 16065 in both widths; its brief's Log has the trace): `_SetEvScheduler`'s European branch lets the camera's
+  frame run to its length x 60/50 and the PC steps it by 1 a tick, so it meets the length exactly;
+  `playback_camera` clamps only a frame past the length, and its key search runs past the last key into whatever
+  follows the camera in the heap (a view straight down and a fov of 1e26 for that tick in the 32-bit program). It
+  happens at the end of every event camera on eu, fr and de; US and JP clamp to length - 1, and the PS2's 1.2 steps
+  pass over the length. Decided (agent): fix it in the 32-bit program as well (main's call, the lane keeps the
+  32-bit programs identical): a frame at or past the camera's length plays the frame before it, as
+  `playback_camera` already does past the length, so only the broken tick changes (Daniel asked 2026-12-05 for
+  geometry bugs to be fixed; US logic at 60 ticks on every disc). The hunk is the lane's tested one, under
+  `DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_EU && !DW2_PAL`.
+  Tests: verify5 of the unit, five releases match; all five 32-bit links 0 failed; obj_compare against the audit's
+  objects: us 2071/2071 and jp 2039/2039 identical, eu, fr, de 2083/2084 (only _SetEvScheduler's); standing5 on
+  Linux, eu fr de free and soak against native-db4edd218: 6 passed (the digest does not see the camera; the free
+  run's 30 frames the same). So the audit's lines carry over except the eu/fr/de builds and objects, which the
+  64-bit half's run on the merged tree builds again. The lane's own test with the same clamp: eu hsoak's commands
+  equal on all 38548 ticks.
+
+**Main, 2026-12-06: the 64-bit work split in two lanes; the final audit's 32-bit half run early; the 271856a98
+US soak record an outlier.**
+- native-m64-run's third run was cut off twice (a usage limit; this PC restarting, which also stops the guest:
+  `local-runtime\Start-Dw2BuildGuest.ps1`). Its rest is split: native-m64-run finishes US (done on its branch,
+  536a0f17f: m64_check.sh us, 11 tests, 11 passed; CPU per thread, US Free Mode 180 s alternated, game threads 64-bit
+  92.1 and 107.3 s against 32-bit 113.3 and 108.6 s); lane native-m64-rel (brief lanes/native-m64-rel.md) takes jp,
+  eu, fr, de through m64_check and the five 64-bit Windows programs under wine64 (jp: 9 tests, 9 passed).
+- Decided (agent): the final audit's 32-bit half runs now at db4edd218 rather than after the 64-bit merge: main has
+  changed only docs since 271856a98, and the 64-bit lanes keep the 32-bit objects identical (obj_compare in every
+  m64_check). After the merge the 32-bit lines carry over on object identity; the source, port and packet_words lines
+  are cheap and run again on the merged tree.
+- `final_audit_all.sh db4edd218 ~/dw2-baselines/native-271856a98 32`: five releases build (Linux and Windows, 0
+  failed units); `image`, `run`, `source`, `port`, `packet_words` PASS; standing5 on Linux 9 passed, 1 failed: the US
+  soak differs from its record at ticks 14726-14733 only. The same program run twice again equals the audit run tick
+  for tick, and the audit run equals the US soak records of 22ae7f19, 3b2708a2, cb2d72e3 and d484b2f0 over their whole
+  length; only 271856a98's record has the eight ticks (a stretch that rejoins: a hashed word briefly different in
+  that one recording run, made while the 64-bit lane loaded the guest; not reproduced).
+- Decided (agent): the audit's standing records are now `~/dw2-baselines/native-db4edd218` (271856a98's, with the US
+  soak digest of the audit run; NOTE.txt there says so); 271856a98's are kept as they were. If an eight-tick stretch
+  that rejoins shows again in any record, it is chased with DW2_DIGESTDUMP at its first tick in both runs
+  (the reruns' dump at 14727 is in /tmp/mainsoak while the guest stays up).
+
 **Main, 2026-12-05 (night): Downloads refreshed with the 32-bit Windows build of 271856a9, on Daniel's word.**
 - Daniel asked for a build to try while the 64-bit lane works, and said "Yes, refresh it". `Downloads\Dynasty
   Warriors 2 PC` now holds `DW2 Launcher.exe`, `dw2.exe` and `dw2-us/jp/eu/fr/de.exe`, built at 271856a9 from the

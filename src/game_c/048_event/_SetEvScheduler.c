@@ -894,6 +894,14 @@ apply_actor_bounds:
             if (var_f2_2 <= var_f12) {
                 var_f12 = var_f2_2 - 1.0f;
             }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_EU && !DW2_PAL
+            /* PC (a European disc at 60 ticks): the frame steps by 1 and so meets the camera's length (its keys are
+               in 50ths; the PS2's 1.2 steps pass over it). playback_camera then looks for a key past the last and
+               reads what lies after the camera (a garbage view for that tick). The frame before it, as
+               playback_camera does past the length. */
+            if (var_f12 >= (float)FIELD(temp_a0_7, u32 *, 8))
+                var_f12 = (float)FIELD(temp_a0_7, u32 *, 8) - 1.0f;
+#endif
             playback_camera(temp_a0_7, &camera, var_f12);
             camera.pos.v.w = 1.0f;
             camera.at.v.w = 1.0f;
