@@ -35,6 +35,15 @@
 #include <ucontext.h>
 #include <time.h>
 
+/* the libraries the program needs are of its own width (the messages a missing one gives) */
+#ifdef __x86_64__
+#define HOST_WIDTH "64-bit"
+#define HOST_SDL_PACKAGES "libsdl2-2.0-0 (Debian, Ubuntu), sdl2 (Arch), SDL2 (Fedora)"
+#else
+#define HOST_WIDTH "32-bit"
+#define HOST_SDL_PACKAGES "libsdl2-2.0-0:i386 (Debian, Ubuntu), lib32-sdl2 (Arch), SDL2.i686 (Fedora)"
+#endif
+
 /* ---------------------------------------------------------------- SDL2, by name */
 
 typedef struct { int freq; uint16_t format; uint8_t channels, silence; uint16_t samples, padding; uint32_t size;
@@ -995,7 +1004,7 @@ static void *window_thread(void *arg)
     SDL_Vulkan_GetDrawableSize(window, &w, &h);
     win_w = w; win_h = h;
     if (!vk_init(window, draw_scale(), set.vsync, getenv("DW2_SHARP") != 0)) {
-        host_log("the Vulkan renderer could not start: a graphics driver with Vulkan 1.3 is needed (32-bit)");
+        host_log("the Vulkan renderer could not start: a graphics driver with Vulkan 1.3 is needed (" HOST_WIDTH ")");
         goto fail;
     }
     vk_set_pad(wide_pad[aspect_now()]);
@@ -1163,7 +1172,7 @@ __attribute__((constructor)) static void host_start(void)
     if (getenv("DW2_NOHOST"))
         return;
     {   /* a copy beside the program first (lib/), then the system's, then Steam's own runtime (a Steam Deck in
-           desktop mode has the 32-bit SDL2 nowhere else) */
+           desktop mode has SDL2 nowhere else) */
 #ifdef __x86_64__
         static const char *const steam[2] = { "%s/.local/share/Steam/ubuntu12_32/steam-runtime/usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0",
                                               "%s/.steam/root/ubuntu12_32/steam-runtime/usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0" };
@@ -1182,9 +1191,9 @@ __attribute__((constructor)) static void host_start(void)
         }
     }
     if (!sdl)
-        host_fatal("The SDL2 library was not found (libSDL2-2.0.so.0, the 32-bit one).\n\nOn a Steam Deck start the game from "
-                   "Steam (add it as a non-Steam game). On other systems install the 32-bit SDL2 package: "
-                   "libsdl2-2.0-0:i386 (Debian, Ubuntu), lib32-sdl2 (Arch), SDL2.i686 (Fedora).");
+        host_fatal("The SDL2 library was not found (libSDL2-2.0.so.0, the " HOST_WIDTH " one).\n\nOn a Steam Deck start the game "
+                   "from Steam (add it as a non-Steam game). On other systems install the " HOST_WIDTH " SDL2 package: "
+                   HOST_SDL_PACKAGES ".");
 #define X(ret, name, args) name = dlsym(sdl, #name); if (!name) host_fatal("The SDL2 library has no %s: it is too old.", #name);
     SDL_FUNCS(X)
 #undef X
@@ -1202,7 +1211,7 @@ __attribute__((constructor)) static void host_start(void)
     pthread_mutex_unlock(&ready_lock);
     if (ready < 0)
         host_fatal("The window or the Vulkan renderer could not be started.\n\nThe game needs a graphics driver with Vulkan 1.3 "
-                   "for 32-bit programs. See dw2.log beside the program.");
+                   "for " HOST_WIDTH " programs. See dw2.log beside the program.");
     api.version = DW2_HOST_API_VERSION;
     api.present = host_present;
     api.pad = host_pad;

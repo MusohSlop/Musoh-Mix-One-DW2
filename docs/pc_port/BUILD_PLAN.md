@@ -3,10 +3,11 @@
 Status: plan written 2026-11-27; phases 0-8 done. Since 2026-11-30 the work follows [NATIVE_PLAN.md](NATIVE_PLAN.md),
 which replaced the emulated hardware this plan's phase 5 built.
 
-**The program as it now is (2026-12-04).** One native program per release, for Linux (`dw2-us` ... `dw2-de`,
+**The program as it now is (2026-12-06).** One native program per release, for Linux (`dw2-us` ... `dw2-de`,
 `port/host_linux`, started by `start.sh`) and for Windows (`dw2-us.exe` ... `dw2-de.exe`, `port/host_windows`, with
 `dw2.exe` and the launcher `dw2-launcher.exe`): the game's units and `port/src` compiled for x86 and linked with the
-host. The game draws through the Vulkan 1.3 renderer by name (runs, stage programs, textures; no GS, VIF or GIF
+host. Each builds as a 32-bit (i386) and a 64-bit (x86-64, `pc_link.py --m64`) program from the same sources; the
+two simulate tick for tick the same (`tools/pc_port/m64_check.sh`, NATIVE_PLAN section 13). The game draws through the Vulkan 1.3 renderer by name (runs, stage programs, textures; no GS, VIF or GIF
 words built or read: NATIVE_PLAN section 1); VU0 maths is native and bit-identical; the SPU's mixer and reverb are
 the port's; the float maths is newlib's (`port/src/newlib_libm.c`). Nothing emulated is left: no software GS, no VU
 interpreter, no PS2 address range, no `dw2host.dll` or ELF loader, no `renderer=`/`DW2_RENDERER`/`DW2_GDI`
