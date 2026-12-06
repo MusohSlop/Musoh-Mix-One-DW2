@@ -105,3 +105,16 @@ each release's m64_check line (test by test), the wine64 runs' tick counts, the 
                   if (var_f12 >= (float)FIELD(temp_a0_7, u32 *, 8))
                       var_f12 = (float)FIELD(temp_a0_7, u32 *, 8) - 1.0f;
       #endif
+- The same clamp in a scratch tree for fr and de (m64_check.sh <r> hsoak): fr 36277 ticks, commands 36230 ticks 0
+  differ; de 36399 ticks, commands 36352 ticks 0 differ (PASS both; before it 4338 and 13827 ticks differed, from
+  16065 as in eu). Main took the hunk unchanged (0c80898c0, with verify5 of the unit and the eu/fr/de 32-bit
+  objects 2083/2084 against the audit's, only _SetEvScheduler's); merged here at 1f05d57b4.
+- Decided (agent): after the merge the final run is eu, fr and de again with all their tests (the camera's code
+  changed for them); jp keeps its run at 438cdf5cb: between that commit and the merge the only change to src,
+  include, port, tools or config is the hunk under `DW2_REGION >= DW2_REGION_EU`, so jp's program is the same.
+- Decided (agent): the Windows programs' runs stay 700 s, as m64_check.sh runs them, and "to their ends" is read as
+  the brief allows: each 64-bit Windows program reached further than its 32-bit Windows program in the same time
+  (us 27241 against 24505, native-m64-run's check; jp 29724 / 27514; eu 26403 / 23878; fr 31322 / 27505; de 37591 /
+  34262), equal to the 64-bit Linux hosted run on every common tick with 30 of 30 frames identical. Free Mode's pad
+  ends near tick 41150; a run to it under Wine takes about 1000 s, and with the hosted Linux runs it is compared
+  with, about an hour a release; not done.
