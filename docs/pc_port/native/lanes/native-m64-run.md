@@ -784,3 +784,34 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
     single ticks pass, a missing or changed object differs on every tick it is drawn and fails), and judges each
     frame by the commands of its own tick. Not looked at further: where the play-time reads come from (render.c's
     references, native-byname's file).
+- 2026-12-05, third run, commit 18 (the battle particles' corners): m64_check over the US (BASE32 main's tree, FREE_SECS
+  900) passed free, soak, open, user, win and w32 but failed hfree, hsoak and hopen on their commands: stretches of
+  about 30 ticks in every battle (Free Mode 1651 ticks from 7703, the soak 746 from 4912, the opening 2293 from 2133).
+  The first (Free Mode 7703, DW2_SENDHASH=7703): eight 160-vertex draws differing in x and y only. A temporary trace
+  (render.c's r_draw logging the return addresses as offsets from itself, resolved with nm: backtrace_symbols does
+  not reach the game's static functions) put them in native_stage.c's particle_run, whose billboard comes from the
+  Part's matrix0 + 16 (slot_B_particlesend_v2). CreateViewingMatrix (the SDK-assisted C342_viewing) wrote the corners
+  at 0xa00, the 32-bit place; x86-64 has the list node's pointers first (0x20), so 0xa10. A PC_SDK_PATCH pair gives
+  its ViewPart342 the list head (`prefix[8]` + `_M64_HEAD` + 0x9f0). 32-bit US objects 2071/2071 identical.
+- 2026-12-05, third run, commit 19 (the landing smoke): the stretches left (Free Mode 454 ticks from 8256, the opening
+  469, the soak 581) were five 4-vertex sheet draws differing in alpha only (0x5f against 0x2f). Traced through
+  draw_sheet (temporary, its state words and update function): set_ef_smoke sheets made with opacity 48 in 64-bit, 96
+  in 32-bit. slot_A155's set_smoke_bound picks 48 or 96 by the display model's depth, read at 8480 + 16 (0x2130);
+  021_frame.h's RideInfo has it at 0x2170 on x86-64. Fixed under the PC guard. Free Mode 8256, the soak 4912 and
+  the opening 6277 then had every command equal.
+  - The hosted opening's tick 3513 differs in single ticks run after run: the uploads of a picture the game fetched
+    from the frame buffer (render_gpu.c g_store, the opening's picture that turns grey): the fetched pixels are the
+    rasterizer's (the two lavapipes), not the program's. A single tick passes the stretch rule.
+  - Wine's 16:10 picture and the simulation: **the 32-bit program does the same.** The 32-bit US Free Mode run headless
+    and the same program hosted under xvfb's 1280x800 screen (16:10 picture) differ from tick 5225 (the battle's
+    start) to the end; the 32-bit program hosted with DW2_ASPECT=4:3 equals the headless run on all 6625 ticks it ran.
+    So the wider view changes what the game simulates (in both widths, Linux and Windows alike); it is not a 64-bit
+    matter. For main (the widescreen settings): whether the game's view decisions should keep the 4:3 view's
+    culling when the picture is wider.
+- 2026-12-05, third run, commit 20 (the item messages): with commits 18 and 19 the US hosted Free Mode and soak have
+  every command equal (50593 and 39406 ticks, 0 differ); the opening had one stretch left (9140-9146, 37 commands
+  fewer in 64-bit): IMES_DrawInfo's pop-up over a unit that picked up an item was not drawn. Its view (ImesInfo) keeps
+  the position 16-aligned at 0x20 (48 bytes an info on x86-64), slot_A16's and slot_A17's Info (IMES_SetInfo,
+  IMES_MoveInfo) had it at 24 (40 bytes), so the 64-bit draw read the position two floats late and clipped the
+  pop-up. Their Info gets the alignment under the PC guard, and IMES_InitInfo's view (wave and slot_F95) steps 48
+  bytes in 64-bit (it cleared 0, 32 and 64: two infos' active words were never cleared there).
