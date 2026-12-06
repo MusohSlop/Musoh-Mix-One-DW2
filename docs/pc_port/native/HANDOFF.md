@@ -34,7 +34,8 @@ executable per release, native-win merged a55fc1a7), the feedback blur (native-b
 Daniel's by-eye check in the session scratchpad `native-blur\png\`). Merged lanes: native-layouts, -effects, -tests,
 -vu0, -memory, -stage, -vu1, -scenes, -textures, -hw, -hw2, -vu0b, -gpu, -libs, -lists, -map, -win, -blur, and the
 64-bit lanes' first runs. **Main's baselines: `~/dw2-baselines/main/271856a98/{us_free,us_soak,opening}`**
-(native-m64-run's second merge; newlib's maths), and standing5's records for five releases (free, soak) in `~/dw2-baselines/native-271856a98`
+(native-m64-run's second merge; newlib's maths), and standing5's records for five releases (free, soak) in
+`~/dw2-baselines/native-db4edd218` (271856a98's with its outlier US soak digest replaced: Progress, "Main, 2026-12-06")
 (since 2583725d the digest is reproducible run to run: NATIVE_PLAN Progress, "Main, 2026-12-03 (afternoon)"; older
 baselines are kept for older trees, but never trust 620c06595's soak digest). Daniel approved Wine and the 64-bit MinGW compiler on the guest
 (installed 2026-12-03). The five releases' discs are kept on the guest's disk in `~/gf/<r>/disc.bin` (since

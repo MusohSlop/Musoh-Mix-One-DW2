@@ -41,6 +41,28 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06: the 64-bit work split in two lanes; the final audit's 32-bit half run early; the 271856a98
+US soak record an outlier.**
+- native-m64-run's third run was cut off twice (a usage limit; this PC restarting, which also stops the guest:
+  `local-runtime\Start-Dw2BuildGuest.ps1`). Its rest is split: native-m64-run finishes US (done on its branch,
+  536a0f17f: m64_check.sh us, 11 tests, 11 passed; CPU per thread, US Free Mode 180 s alternated, game threads 64-bit
+  92.1 and 107.3 s against 32-bit 113.3 and 108.6 s); lane native-m64-rel (brief lanes/native-m64-rel.md) takes jp,
+  eu, fr, de through m64_check and the five 64-bit Windows programs under wine64 (jp: 9 tests, 9 passed).
+- Decided (agent): the final audit's 32-bit half runs now at db4edd218 rather than after the 64-bit merge: main has
+  changed only docs since 271856a98, and the 64-bit lanes keep the 32-bit objects identical (obj_compare in every
+  m64_check). After the merge the 32-bit lines carry over on object identity; the source, port and packet_words lines
+  are cheap and run again on the merged tree.
+- `final_audit_all.sh db4edd218 ~/dw2-baselines/native-271856a98 32`: five releases build (Linux and Windows, 0
+  failed units); `image`, `run`, `source`, `port`, `packet_words` PASS; standing5 on Linux 9 passed, 1 failed: the US
+  soak differs from its record at ticks 14726-14733 only. The same program run twice again equals the audit run tick
+  for tick, and the audit run equals the US soak records of 22ae7f19, 3b2708a2, cb2d72e3 and d484b2f0 over their whole
+  length; only 271856a98's record has the eight ticks (a stretch that rejoins: a hashed word briefly different in
+  that one recording run, made while the 64-bit lane loaded the guest; not reproduced).
+- Decided (agent): the audit's standing records are now `~/dw2-baselines/native-db4edd218` (271856a98's, with the US
+  soak digest of the audit run; NOTE.txt there says so); 271856a98's are kept as they were. If an eight-tick stretch
+  that rejoins shows again in any record, it is chased with DW2_DIGESTDUMP at its first tick in both runs
+  (the reruns' dump at 14727 is in /tmp/mainsoak while the guest stays up).
+
 **Main, 2026-12-05 (night): Downloads refreshed with the 32-bit Windows build of 271856a9, on Daniel's word.**
 - Daniel asked for a build to try while the 64-bit lane works, and said "Yes, refresh it". `Downloads\Dynasty
   Warriors 2 PC` now holds `DW2 Launcher.exe`, `dw2.exe` and `dw2-us/jp/eu/fr/de.exe`, built at 271856a9 from the
