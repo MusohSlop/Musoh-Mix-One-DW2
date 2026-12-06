@@ -116,6 +116,26 @@ from 16699, the hosted runs (shot_compare), the other four releases in 64-bit, t
 wine64. For main: platform.c's DW2_UNITLOG reads raw offsets 0x21e0/0x3b0/0xec0 (32-bit only); native_stage.c's
 dw2_scene_load has a 64-bit hunk from this lane.
 
+**native-m64-run third run handed back (2026-12-06, branch `native-m64-run`, main acced1b61 merged in; brief
+lanes/native-m64-run.md).** Commits 14-20: the player-like 64-bit crash (slot_A183's type-2 link view; heap.c
+DW2_HEAPFILL and m64_check.sh's `user` test), views found by the hosted runs (the character select's fog, the item
+timers and messages, the minimap's markers, the opening's textures, title and cloths, the stage's vertex-animated
+objects and box shadows, the battle particles' corners, the landing smoke), the ending's work area on x86-64, jp
+Free Mode equal to its end; sendhash_compare.py (the hosted tests judge frames by the renderer's commands across
+widths: Decided (agent), the brief's Log). After the split (native-m64-rel: jp, eu, fr, de and wine64 for five
+releases):
+- `m64_check.sh us "free soak open hfree hsoak hopen win w32 user"` at 04229db12: **11 passed, 0 failed**: 32-bit
+  objects 2071/2071 identical; headless free/soak/open 41124/41228/22040 ticks, 0 differ; hosted free/soak/open
+  37061/31566/12541 ticks digest-equal, commands 0/0/16 single ticks differ, frames 26/30, 21/30, 26/55 identical
+  and the rest from equal commands; user 37883 ticks, no crash; win (64-bit Windows under wine64) 27241 ticks, 30/30
+  frames; w32 24505 ticks, 30/30 frames.
+- CPU per thread after Step 9, 64-bit (`cpu_threads.sh`, US Free Mode 180 s hosted, alternated, each started at a
+  1-minute load under 6 on the shared guest): game threads 92.1 and 107.3 s (64-bit) against 113.3 and 108.6 s
+  (32-bit); the process 342.9 and 413.2 s against 454.3 and 428.8 s: no worse. cpu_threads.sh now measures the
+  process in its own folder (it took the newest `./dw2-us` on the guest, which could be another lane's).
+- Left: nothing of the US; jp/eu/fr/de and wine64 are native-m64-rel's. The guest keeps
+  ~/wt/native-m64-run-keep/base-* (the 32-bit objects for BASE32) and m64us.txt until native-m64-rel hands back.
+
 **native-m64-run second run handed back (2026-12-04, branch `native-m64-run`, main 7c4e796f0 merged in; brief
 lanes/native-m64-run.md).** The 64-bit programs against the 32-bit ones, tick for tick with the wide digest
 (DW2_DIGESTHEAP=1 in both):

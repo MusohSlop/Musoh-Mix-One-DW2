@@ -184,6 +184,15 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   game object's attr at its 32-bit place: the flags on the opening's wall were never drawn) and the box shadows
   (Object_shadow's three views: 0x380-byte boxes, the Shadow at 16, the model position at 0x30). The hosted opening:
   commands equal on all but 6 single ticks of 6022, frames 26/55 identical and the other 29 from equal commands.
+- 2026-12-05, third run, commits 18-20: the battle particles' corners (C342_viewing, PC_SDK_PATCH), the landing smoke
+  (slot_A155), the item messages (IMES_InfoMan): the US hosted Free Mode and soak with every command equal.
+- 2026-12-06, third run resumed after the split (native-m64-rel took jp/eu/fr/de and wine64 for five releases):
+  **the full US m64_check of commit 20 passes, 11 of 11** (build, ident 2071/2071, free, soak, open, hfree, hsoak,
+  hopen, user, win, w32; the Log has the numbers; the summary in the guest's ~/wt/native-m64-run-keep/m64us.txt).
+  **The 64-bit CPU measurement** (cpu_threads.sh, US Free Mode 180 s, hosted, alternated 64 32 64 32): the game's
+  threads 92.1 and 107.3 s in 64-bit against 113.3 and 108.6 s in 32-bit; the process 342.9 and 413.2 s against 454.3
+  and 428.8 s: no worse. cpu_threads.sh now measures its own run (the process in its folder), not the newest
+  `./dw2-us` on the shared guest. Lane done; base-* kept on the guest for native-m64-rel.
 
 ## How to run (guest)
 
@@ -815,3 +824,39 @@ on the branch, and a final message: how far each 64-bit program runs, the wide d
   IMES_MoveInfo) had it at 24 (40 bytes), so the 64-bit draw read the position two floats late and clipped the
   pop-up. Their Info gets the alignment under the PC guard, and IMES_InitInfo's view (wave and slot_F95) steps 48
   bytes in 64-bit (it cleared 0, 32 and 64: two infos' active words were never cleared there).
+- 2026-12-06, third run resumed after the split (lane native-m64-rel opened from 04229db12 for jp, eu, fr, de and the
+  five 64-bit Windows programs under wine64; this lane kept the US check and the CPU measurement):
+  - m64_check.sh us "free soak open hfree hsoak hopen win w32 user" at commit 20 (OUT=/tmp/native-m64-run,
+    BASE32=~/wt/native-m64-run-keep/base-%r, started 02:10, done 03:47 guest time): **11 passed, 0 failed.** build
+    PASS; ident 2071 of 2071 32-bit objects identical; free 41124 ticks compared, 0 differ; soak 41228, 0; open
+    22040, 0; hfree 37061, 0, commands 37030 ticks 0 differ, frames 26/30 identical and 4 from equal commands (2400:
+    3657 pixels, the stage title's feedback); hsoak 31566, 0, commands 31527 ticks 0 differ, frames 21/30 + 9; hopen
+    12541, 0, commands 12401 ticks 16 single ticks differ (longest stretch 1), frames 26/55 + 29; user (heap high,
+    filled with 0xa5) 37883 ticks, no crash, frames 26/30 identical to 32_hfree's; win (the 64-bit Windows program
+    under wine64 against the 64-bit Linux hosted run) 27241 ticks equal, 30/30 frames identical; w32 (32-bit) 24505
+    ticks equal, 30/30 frames identical. The summary stays at /tmp/native-m64-run/m64us.txt and
+    ~/wt/native-m64-run-keep/m64us.txt (native-m64-rel reads US's win from it).
+  - The CPU measurement after Step 9, 64-bit: tools/pc_port/cpu_threads.sh (US Free Mode, 180 s real time under the
+    lock, hosted with the guest's lavapipe) on the US programs of commit 20, alternated, each started when the
+    guest's 1-minute load fell under 6 (the other lane and main's 32-bit audit at nice 10 ran meanwhile; the load
+    after each run includes the run itself, about 2.5):
+
+        run      start (load 1/5/15)   end (load 1/5/15)    game threads   process
+        64-bit   03:52  5.90 13.03 16.13  03:55  8.80 11.39 14.94     92.1 s     342.9 s
+        32-bit   04:11  5.95 10.47 12.87  04:14 12.36 12.00 13.07    113.3 s     454.3 s
+        64-bit   04:16  5.60  9.73 12.12  04:19 12.27 11.31 12.33    107.3 s     413.2 s
+        32-bit   04:22  5.00  8.40 10.97  04:26 12.61  9.61 10.95    108.6 s     428.8 s
+
+    The 64-bit program's game threads (92.1, 107.3 s) are no more than the 32-bit one's (113.3, 108.6 s; main's
+    32-bit measurement of 2026-12-05: 112.7 and 104.9); the process (most of it llvmpipe's fourteen threads, the
+    guest's software rasterizer) 342.9 and 413.2 s against 454.3 and 428.8 s. Within the shared guest's spread:
+    no worse.
+  - cpu_threads.sh took the newest `./dw2-REGION` process on the guest (pgrep -n) and killed it at the end; with
+    other lanes' lockstep runs (which do not take the lock) of the same program it could measure, and kill, another
+    lane's run. It now takes the process whose working folder is its own program folder.
+  - Decided (agent): the CPU runs wait (up to 30 minutes each) for the guest's 1-minute load to fall under 6 before
+    they start, rather than stopping anyone's work: the guest is shared and the brief asks for the lowest load, not
+    an idle guest; the load before and after each run is in the table.
+  - Decided (agent): no further fixes this run: every test of the US check passed. Nothing in the game sources
+    changed, so no verify5 run (the game units of commits 19 and 20 were verified in five releases with those
+    commits; commit 18 is a PC_SDK_PATCH pair).
