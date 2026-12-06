@@ -15,7 +15,20 @@ sh port/host_windows/build.sh /tmp/win /tmp/pc-us us
 `LINKRUN` is a verified `tools/link_build.py --region us --data` run. One program is built per release (`us`, `jp`,
 `eu`, `fr`, `de`: the same two commands with that region and its own link run, into the same `/tmp/win`). The guest's
 MinGW-w64 i686 cross compiler builds it all; the Vulkan renderer also needs the guest's `libvulkan-dev` (headers) and
-`glslang-tools` (the shaders become SPIR-V arrays at build time). `/tmp/win` then holds the program folder:
+`glslang-tools` (the shaders become SPIR-V arrays at build time).
+
+The 64-bit program (native plan Step 9) is built the same way with `--m64`, into folders of its own:
+
+```sh
+python3 tools/pc_port/pc_link.py --m64 --out /tmp/pc64-us --evidence LINKRUN/build/link --region us --jobs 6
+sh port/host_windows/build.sh /tmp/win64 /tmp/pc64-us us
+```
+
+`build.sh` reads the width from the link folder (`width.txt`) and then uses the guest's MinGW-w64 x86-64 compiler
+(`x86_64-w64-mingw32-gcc`/`g++`, posix threads), the Microsoft x64 calling rules for the game's calls into `port/src`
+(pc_link.py writes them) and image base 0x140000000. The 64-bit programs play exactly as the 32-bit ones: every
+release's tick digest is the same on every tick (`tools/pc_port/m64_check.sh`, the `win` test for the Windows one
+under wine64). `/tmp/win` (or `/tmp/win64`) then holds the program folder:
 
 | File | What it is |
 |---|---|

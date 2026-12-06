@@ -110,4 +110,9 @@ them. Elsewhere, if the game says SDL2 is missing, install the 32-bit SDL2 packa
 libsdl2-2.0-0:i386 (Debian, Ubuntu), lib32-sdl2 (Arch), SDL2.i686 (Fedora); for Vulkan,
 your graphics driver's 32-bit Vulkan package (the one Steam asks for).
 
+The 64-bit build of the game (its package says 64-bit) needs the same libraries in their
+ordinary 64-bit form instead: libsdl2-2.0-0 (Debian, Ubuntu), sdl2 (Arch), SDL2
+(Fedora), and your graphics driver's Vulkan package. A Steam Deck has them too. It plays
+exactly as the 32-bit build.
+
 The folder can be moved or copied anywhere; nothing is installed.
