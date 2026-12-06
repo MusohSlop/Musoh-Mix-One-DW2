@@ -25,10 +25,17 @@ mkdir -p "$O"
 # the target pc_link.py built (its width.txt): i686 (the default) or x86-64 (no -mincoming-stack-boundary: Windows
 # keeps a 64-bit stack 16-byte aligned; no --large-address-aware: every x86-64 image is)
 if [ "$(cat "$LINK/width.txt" 2>/dev/null)" = 64 ]; then
-    T=x86_64-w64-mingw32 STACK= BIG= BASE=0x140000000 U=
+    T=x86_64-w64-mingw32 STACK= BIG= BASE=0x140000000 U= ARCH=amd64
 else
-    T=i686-w64-mingw32 STACK=-mincoming-stack-boundary=2 BIG=-Wl,--large-address-aware BASE=0x60000000 U=_
+    T=i686-w64-mingw32 STACK=-mincoming-stack-boundary=2 BIG=-Wl,--large-address-aware BASE=0x60000000 U=_ ARCH=x86
 fi
+# The manifests of dw2.exe and the launcher name the program's processor (x86 in the files): a 64-bit program that
+# asks for the x86 Common Controls cannot start (0xc000007b). Their copies in $O name the target's, and the
+# resources are compiled from there.
+for f in launcher settings; do
+    cp "$HERE/$f.rc" "$O/$f.rc"
+    sed "s/processorArchitecture=\"x86\"/processorArchitecture=\"$ARCH\"/g" "$HERE/$f.manifest" > "$O/$f.manifest"
+done
 CC=$T-gcc
 CFLAGS="-O2 -g -Wall -Wno-unused-function -Wno-unused-variable -Wno-prio-ctor-dtor -I$HERE -I$HERE/../include -fno-omit-frame-pointer
         -msse2 -mfpmath=sse $STACK -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 -DDW2_HOST_WINDOWS"
@@ -43,7 +50,7 @@ for f in host_main posix video input audio vk; do
     $CC $CFLAGS -isystem "$O/vk" -c "$HERE/$f.c" -o "$O/$f.o"
     HOST="$HOST $O/$f.o"
 done
-(cd "$HERE" && $T-windres launcher.rc -O coff -o "$O/launcher.res.o")
+(cd "$O" && $T-windres launcher.rc -O coff -o "$O/launcher.res.o")
 
 # The C library's names the game and the port use (pc_win.py: win_undef.txt; they are compiled without MinGW's
 # leading underscore): MinGW's own under its name (memcpy is MinGW's _memcpy), the formatted output MinGW's C99
@@ -80,7 +87,7 @@ grep -i "warning" "$O/link.log" | head -5 || true
 # place (another release's build may be writing them at the same time)
 $CC -O2 -Wall -mwindows -o "$O/dw2.exe" "$HERE/launcher.c" "$O/launcher.res.o" -Wl,--dynamicbase -Wl,--nxcompat \
     -Wl,--no-insert-timestamp -static-libgcc
-(cd "$HERE" && $T-windres settings.rc -O coff -o "$O/settings.res.o")
+(cd "$O" && $T-windres settings.rc -O coff -o "$O/settings.res.o")
 $CC -O2 -Wall -mwindows -I"$HERE" -I"$HERE/../include" -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 \
     -o "$O/dw2-launcher.exe" "$HERE/settings.c" "$O/settings.res.o" -lcomctl32 -lshell32 -lole32 -lgdi32 -luser32 \
     -Wl,--dynamicbase -Wl,--nxcompat -Wl,--no-insert-timestamp -static-libgcc -static
