@@ -30,6 +30,7 @@ session that owns `main`) does Steps 5 and 6 and integrates the lanes.
 | native-initwords | `native-initwords`, `..\worktrees\native-initwords` | [native-initwords.md](native-initwords.md): section 1 item 1, game side: no VIF code or GIF tag written on the PC (a census tool, the init functions' and builders' packet words guarded out); done (737290f9, b602c3d6); the words still read are native-byname's |
 | native-byname | `native-byname`, `..\worktrees\native-byname` | [native-byname.md](native-byname.md): section 1 item 1, port side: the natives and the renderer read their inputs by name (no VIF code or GIF tag read), the natives emit draws (no gif_scan), `native=` gone, a port-side census; done (runs 1-3 merged 22ae7f19, 3b2708a2, d484b2f0: both censuses PASS) |
 | native-m64-run | `native-m64-run`, `..\worktrees\native-m64-run` | [native-m64-run.md](native-m64-run.md): 64-bit: the 64-bit program runs Free Mode, the soak and the opening (wide digest equal to the 32-bit runs), five releases, Linux and Windows; owns the 64-bit work everywhere; runs 1-2 merged cb2d72e3, 04f8f0d4; run 3 running |
+| native-m64-rel | `native-m64-rel`, `..\worktrees\native-m64-rel` | [native-m64-rel.md](native-m64-rel.md): 64-bit: jp, eu, fr and de through m64_check, the five 64-bit Windows programs under wine64 (split from native-m64-run's third run) |
 
 ## Rules every lane keeps
 
@@ -98,4 +99,3 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
   `scratchpad/<lane>/` only and never writes or deletes anything at the scratchpad's top level (main's helpers
   live there) or in another lane's folder. (On 2026-12-01 a lane's script replaced main's `g.sh` there and
   broke main's running tests.)
-| native-m64-rel | `native-m64-rel`, `..\worktrees\native-m64-rel` | [native-m64-rel.md](native-m64-rel.md): 64-bit: jp, eu, fr and de through m64_check, the five 64-bit Windows programs under wine64 (split from native-m64-run's third run) |
