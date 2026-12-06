@@ -59,6 +59,24 @@ each release's m64_check line (test by test), the wine64 runs' tick counts, the 
   6), user 39684 ticks no crash, win 35708 compared 0 differ (the Windows program reached 37591 ticks, 30/30), w32
   31942 compared 0 differ (34262 ticks, 30/30); hsoak digest 33684 0 differ, commands 13827 ticks differ in 13
   stretches from 16065.
+- 2026-12-06, hand-back, **final run at 1f05d57b4** (main 0c80898c0's camera clamp merged; `m64_check.sh <r> "free
+  soak hfree hsoak win w32 user"`, BASE32 native-m64-run-keep/base-<r>, 700 s each): **eu, fr and de pass every
+  test**; ident 2083/2084 in each, the one object `_SetEvScheduler` (main's change, the same one object main's own
+  compare lists):
+  - eu: free 41156 0 differ, soak 41257 0 differ, hfree 32478 0 differ (commands 32439 ticks 0 differ, 24/30 + 6
+    from equal commands), hsoak 34447 0 differ (commands 34400 ticks 0 differ, 20/30 + 10), user 40675 ticks no
+    crash, win 37554 compared 0 differ (30/30), w32 32478 compared 0 differ (34562 ticks, 30/30).
+  - fr: free 41152 0 differ, soak 41251 0 differ, hfree 35305 0 differ (commands 35266 0 differ, 24/30 + 6), hsoak
+    37252 0 differ (commands 37205 0 differ, 21/30 + 9), user 40605 no crash, win 37670 compared 0 differ (30/30),
+    w32 34418 compared 0 differ (30/30).
+  - de: free 41154 0 differ, soak 41255 0 differ, hfree 35405 0 differ (commands 35366 0 differ, 24/30 + 6), hsoak
+    37314 0 differ (commands 37267 0 differ, 21/30 + 9), user 40635 no crash, win 37818 compared 0 differ (30/30),
+    w32 34541 compared 0 differ (30/30).
+  - jp: its nine at 438cdf5cb stand (no source jp builds changed since; State above).
+  - The 64-bit Windows programs under wine64, hosted Free Mode, 700 s, against the 64-bit Linux hosted run: us 27241
+    ticks (native-m64-run's check; its 32-bit Windows program 24505), jp 29724 (27514), eu 37554 (34562), fr 37670
+    (34418), de 37818 (34541); every common tick equal, 30 of 30 frames identical in each.
+  Left: nothing of this lane's goal. This lane made no program change (main made the one fix it found).
 
 ## Log
 
