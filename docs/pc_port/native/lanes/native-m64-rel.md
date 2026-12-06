@@ -51,6 +51,14 @@ each release's m64_check line (test by test), the wine64 runs' tick counts, the 
   memory there. With the fix in both widths (a scratch tree, not committed: it changes the 32-bit program of eu, fr
   and de, which this lane must not) eu hsoak passes: 38595 ticks, commands 38548 ticks 0 differ. **For main**: the
   hunk in the Log.
+- 2026-12-06, at c0106caf6 (no program change): **fr and de pass eight of nine each, hsoak failing as eu's.** fr:
+  build, ident 2084/2084, free 41153 0 differ, soak 41254 0 differ, hfree 35021 0 differ (commands 34982 ticks 0
+  differ, 24/30 + 6), user 40557 ticks no crash, win 31322 compared 0 differ (30/30), w32 27505 compared 0 differ
+  (30/30); hsoak digest 36884 0 differ, commands 4338 ticks differ in 13 stretches from 16065. de: build, ident
+  2084/2084, free 41151 0 differ, soak 41254 0 differ, hfree 31942 0 differ (commands 31903 ticks 0 differ, 24/30 +
+  6), user 39684 ticks no crash, win 35708 compared 0 differ (the Windows program reached 37591 ticks, 30/30), w32
+  31942 compared 0 differ (34262 ticks, 30/30); hsoak digest 33684 0 differ, commands 13827 ticks differ in 13
+  stretches from 16065.
 
 ## Log
 
