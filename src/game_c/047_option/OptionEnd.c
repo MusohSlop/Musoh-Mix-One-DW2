@@ -1,6 +1,13 @@
 #define OC_REGION_ONLY
 #include "047_option.h"
 extern unsigned char *ocp;
+#ifdef OC_MODEL64
+#define OEN_MODEL OC_MODEL64   /* PC, 64-bit: the model block is in oc_model64 (047_option.h) */
+#define OEN_DRAW  OC_DRAW64
+#else
+#define OEN_MODEL (ocp+OC_OFS(0x36980))
+#define OEN_DRAW  (ocp+OC_OFS(0x36b90))
+#endif
 extern int gGameMode;
 extern int KPutsLoopChk(void);
 extern void KPutsLoopClear(void),KPutsStbSet(int,int),KPutsSeatClearFast(void),KPutsClear(void),KPutsStandard(void),FreeModelData(void*),FreeDispData(void*),InpYnReset(void),kSndWrapBGMstop(void),OBGMTestPlayingKPuts(int),kSndWrapFlush(int),free(void*);
@@ -16,4 +23,4 @@ if(KPutsLoopChk())KPutsLoopClear();
 #else
 KPutsStbSet(0,0);   /* JP only: the US build has no KPutsStbSet */
 #endif
-KPutsSeatClearFast();KPutsClear();KPutsStandard();gGameMode=0;FreeModelData(ocp+OC_OFS(0x36980));FreeDispData(ocp+OC_OFS(0x36b90));InpYnReset();kSndWrapBGMstop();OBGMTestPlayingKPuts(0);kSndWrapFlush(1);*(int*)(ocp+OC_OFS(0x38ee8)+OC_GROW)=0;free(ocp);}
+KPutsSeatClearFast();KPutsClear();KPutsStandard();gGameMode=0;FreeModelData(OEN_MODEL);FreeDispData(OEN_DRAW);InpYnReset();kSndWrapBGMstop();OBGMTestPlayingKPuts(0);kSndWrapFlush(1);*(int*)(ocp+OC_OFS(0x38ee8)+OC_GROW)=0;free(ocp);}

@@ -42,13 +42,21 @@ void OptionPlayLoop(void)
     } while (gstatus.keep_playing);
     OptionInit(1);
 }
+#ifdef OC_MODEL64
+/* PC, 64-bit: the model's drawing state and motion are in oc_model64 (047_option.h) */
+#define OMP_COORD ((unsigned char *)OC_MOTION64+OC_COORD64)
+#define OMP_DRAW  OC_DRAW64
+#else
+#define OMP_COORD (*(unsigned char **)(ocp+OC_OFS(0x36ba8))+64)
+#define OMP_DRAW  (ocp+OC_OFS(0x36b90))
+#endif
 void OModelPut(void)
 {
-    set_coord_matrix(*(unsigned char **)(ocp+OC_OFS(0x36ba8))+64);
-    set_coordinate(ocp+OC_OFS(0x36b90));
-    calc_lwm(ocp+OC_OFS(0x36b90));
+    set_coord_matrix(OMP_COORD);
+    set_coordinate(OMP_DRAW);
+    calc_lwm(OMP_DRAW);
     InitDrawVU1();
-    draw_model_vu1(ocp+OC_OFS(0x36b90));
+    draw_model_vu1(OMP_DRAW);
 }
 void SetItemResult(int item,unsigned char *actor)
 {

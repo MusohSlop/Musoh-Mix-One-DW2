@@ -9,8 +9,26 @@
 #endif
 typedef unsigned long long u64;
 typedef struct Model87 {u64 texture;char pad[24];} Model87;
+#ifdef OC_MODEL64
+/* PC, 64-bit: the model, its motion and its drawing state are kept in oc_model64 (047_option.h), the motion's
+   coordinate where the 64-bit GsMotion has it */
+#include "009_gsfunc.h"
+typedef struct Motion87 {char pad[OC_COORD64];float position[4],rotation[4];} Motion87;
+typedef struct Option87 {char pad[OC_OFS(0x38d68)];int mode;} Option87;
+unsigned char oc_model64[OC_MODEL64_BYTES] __attribute__((aligned(16)));
+_Static_assert(__builtin_offsetof(GsMotion, coordinate) == OC_COORD64, "OC_COORD64");
+_Static_assert(__builtin_offsetof(GsCoord, dirty) == OC_DIRTY64, "OC_DIRTY64");
+_Static_assert(sizeof(GsMotion) <= 0x400 - 0x40, "the motion fits before the drawing state");
+#define OGR_MODEL  ((Model87 *)OC_MODEL64)
+#define OGR_MOTION ((Motion87 *)OC_MOTION64)
+#define OGR_DRAW   OC_DRAW64
+#else
 typedef struct Motion87 {char pad[0x40];float position[4],rotation[4];char tail[0x190];} Motion87;
 typedef struct Option87 {char pad[OC_OFS(0x36980)];Model87 model;Motion87 motion;char draw[0x21d8];int mode;} Option87;
+#define OGR_MODEL  (&ocp->model)
+#define OGR_MOTION (&ocp->motion)
+#define OGR_DRAW   (ocp->draw)
+#endif
 extern Option87 *ocp;
 extern int OptionGrp[5],gGameMode;
 extern u64 *gulTexData,bg1_tex0,bg2_tex0,bg3_tex0,bg4_tex0;
@@ -32,24 +50,24 @@ void OptionGrpRead(void)
   int model[4]={OC_GRP_MODEL,224,0,0};
   int texture[4]={OC_GRP_TEXTURE,33,0,0};
   gGameMode=4;
-  init_model_data(&ocp->model,model);
-  ocp->model.texture=init_model_texture(texture,5,409);
-  init_draw_model(ocp->draw,&ocp->model);
-  ocp->motion.position[0]=0;
-  ocp->motion.position[1]=0;
-  ocp->motion.position[2]=0;
-  ocp->motion.position[3]=1;
-  ocp->motion.rotation[0]=0;
-  ocp->motion.rotation[1]=0;
-  ocp->motion.rotation[2]=0;
+  init_model_data(OGR_MODEL,model);
+  OGR_MODEL->texture=init_model_texture(texture,5,409);
+  init_draw_model(OGR_DRAW,OGR_MODEL);
+  OGR_MOTION->position[0]=0;
+  OGR_MOTION->position[1]=0;
+  OGR_MOTION->position[2]=0;
+  OGR_MOTION->position[3]=1;
+  OGR_MOTION->rotation[0]=0;
+  OGR_MOTION->rotation[1]=0;
+  OGR_MOTION->rotation[2]=0;
 #if DW2_REGION >= DW2_REGION_EU
   ocp->mode=2;
-  ocp->motion.rotation[3]=1;
+  OGR_MOTION->rotation[3]=1;
 #else
-  ocp->motion.rotation[3]=1;
+  OGR_MOTION->rotation[3]=1;
   ocp->mode=2;
 #endif
-  InitMotTbl(&ocp->motion);
-  set_draw_model(ocp->draw,&ocp->model,&ocp->motion,0);
+  InitMotTbl(OGR_MOTION);
+  set_draw_model(OGR_DRAW,OGR_MODEL,OGR_MOTION,0);
  }
 }

@@ -155,7 +155,7 @@ static int pco_has[8];              /* pco_ps2 and pco_pc hold the page */
 static int pco_plain = -1;          /* the page that is shown as the PS2 has it just now (PcOptionEditOpen) */
 
 static __inline__ int *PcoValue(int r) { return (int *)&gstatus + pco_row[r].page * 8 + pco_slot[r]; }
-static __inline__ OptionMessageList *PcoList(int id) { return (OptionMessageList *)(ocp + OC_OFS(0x38eec + OC_GROW)) + id; }
+static __inline__ OptionMessageList *PcoList(int id) { return (OptionMessageList *)(ocp + OC_LIST_AT) + id; }
 static __inline__ u8 *PcoPacket(int frame, int index) { return ocp + 0x140 + frame * OC_FRAME_SIZE + index * 0x90; }
 static __inline__ int PcoLabelText(int r) { return PCO_TEXT + PCO_STRIDE * r; }
 static __inline__ int PcoChoiceText(int r, int k) { return PCO_TEXT + PCO_STRIDE * r + 1 + k; }

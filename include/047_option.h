@@ -82,10 +82,41 @@ extern unsigned char pc_ost0[];
 #define OC_LIST_GROW  ((OC_LISTS - 173) * 8)
 #undef OC_OFS
 #if DW2_REGION >= DW2_REGION_EU
-#define OC_OFS(o) (((o) >= 0x4af8c ? (o) + 0x25200 : (o) >= 0x35180 ? (o) + 0x1bd80 : (o) >= 0x1a960 ? (o) + 0xdec0 : (o)) + \
-                   ((o) >= 0x39454 + OC_GROW ? OC_LIST_GROW : 0))
+#define OC_OFS32(o) (((o) >= 0x4af8c ? (o) + 0x25200 : (o) >= 0x35180 ? (o) + 0x1bd80 : (o) >= 0x1a960 ? (o) + 0xdec0 : (o)) + \
+                     ((o) >= 0x39454 + OC_GROW ? OC_LIST_GROW : 0))
 #else
-#define OC_OFS(o) ((o) + ((o) >= 0x39454 + OC_GROW ? OC_LIST_GROW : 0))
+#define OC_OFS32(o) ((o) + ((o) >= 0x39454 + OC_GROW ? OC_LIST_GROW : 0))
+#endif
+#if __SIZEOF_POINTER__ == 8
+/* The 64-bit program: a list entry ({int flags; message *head}) is 16 bytes, the lists start on an 8-byte
+   boundary, and a pool message is 104 bytes (`next` at 96 instead of 92), so the work area grows from the lists on.
+   OC_OFS maps an offset of the 32-bit layout (OC_OFS32) onto the 64-bit one: unchanged before the lists, entry by
+   entry through the lists and the pool, by their whole growth after the pool. Every unit's view of the work area
+   is checked against this map by tools/pc_port/ocp_views.py (Daniel's report of 2026-12-06: Options crashed). */
+#define OC_L32        OC_OFS32(0x38eec + OC_GROW)
+#define OC_P32        (OC_L32 + OC_LISTS * 8)
+#define OC_E32        (OC_P32 + OC_PACKETS * 96)
+#define OC_L64        ((OC_L32 + 7) / 8 * 8)
+#define OC_P64        (OC_L64 + OC_LISTS * 16)
+#define OC_E64        (OC_P64 + OC_PACKETS * 104)
+#define OC_M64(f)     ((f) <= OC_L32 ? (f) : \
+                       (f) < OC_P32 ? OC_L64 + ((f) - OC_L32) / 8 * 16 + (((f) - OC_L32) % 8 ? 8 : 0) : \
+                       (f) < OC_E32 ? OC_P64 + ((f) - OC_P32) / 96 * 104 + \
+                                      (((f) - OC_P32) % 96 < 92 ? ((f) - OC_P32) % 96 : ((f) - OC_P32) % 96 + 4) : \
+                       OC_E64 + ((f) - OC_E32))
+#define OC_OFS(o)     OC_M64(OC_OFS32(o))
+/* The option model's block (OC_OFS(0x36980): its model, motion and drawing state, 0x23e8 bytes in the 32-bit
+   layout) holds types with pointers that the rest of the game shares, larger in 64-bit than the block: the 64-bit
+   program keeps them apart, in oc_model64 (OptionGrpRead.c), and the units that use them take them from there. */
+extern unsigned char oc_model64[];
+#define OC_MODEL64_BYTES 0x3400
+#define OC_MODEL64    ((void *)oc_model64)                   /* the model (Model, 024_ddinit.h) */
+#define OC_MOTION64   ((void *)(oc_model64 + 0x40))          /* its motion (GsMotion, 009_gsfunc.h) */
+#define OC_DRAW64     ((void *)(oc_model64 + 0x400))         /* its drawing state (Draw, set_draw_model.c) */
+#define OC_COORD64    0x60      /* GsMotion's coordinate (0x40 in 32-bit) */
+#define OC_DIRTY64    0x98      /* GsCoord's dirty (0x8c in 32-bit) */
+#else
+#define OC_OFS(o)     OC_OFS32(o)
 #endif
 #else
 #define OC_LISTS      173
@@ -122,10 +153,21 @@ extern unsigned char pc_ost0[];
 #define OC_MC_ERIA_PARAMS int, int, int, int, int, int, int, int, int
 #endif
 #define OC_TEXT_STAGE (OC_TEXT_COUNT - 1)   /* last handle: the stage name on the records page */
+#define OC_MSG_STRIDE (OC_OFS(0x39454 + OC_GROW + 96) - OC_OFS(0x39454 + OC_GROW))   /* a pool message: 96 bytes (104 in 64-bit) */
+/* where the message lists start, for code that indexes them from a raw pointer (OMsgNode, PcoList). OC_OFS maps
+   the lists' 32-bit offset as the end of what comes before them, which is what a view's gap up to them needs; the
+   64-bit entries themselves start on the next 8-byte boundary, as a view's member of the entries' type does. */
+#ifdef OC_L64
+#define OC_LIST_AT    OC_L64
+#else
+#define OC_LIST_AT    OC_OFS(0x38eec + OC_GROW)
+#endif
 #if DW2_PLATFORM == DW2_PLATFORM_PC
 #undef OC_ALLOC_SIZE
 #if DW2_REGION >= DW2_REGION_US
 #define OC_ALLOC_SIZE OC_OFS(0x4aff0)
+#elif __SIZEOF_POINTER__ == 8
+#define OC_ALLOC_SIZE OC_OFS(0x4af80)     /* (after the pool: the 32-bit size and the lists' and pool's growth) */
 #else
 #define OC_ALLOC_SIZE (0x4af80 + OC_LIST_GROW)
 #endif

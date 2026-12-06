@@ -9,7 +9,7 @@
 #endif
 typedef struct Msg {int active,style,packet,animation[20];struct Msg*next;} Msg;
 typedef struct {int flags;Msg*head;} List;
-typedef struct {char prefix[OC_OFS(0x38d74)];int ticks,previous,menu,next,row,history[8];char gap[0xf4 + OC_GROW];int text[2],seat;char gap2[64];int abort;List list[OC_LISTS];char gap3[0xed4];int busy;} Option;
+typedef struct {char prefix[OC_OFS(0x38d74)];int ticks,previous,menu,next,row,history[8];char gap[0xf4 + OC_GROW];int text[2],seat;char gap2[64];int abort;List list[OC_LISTS];char gap3[OC_OFS(0x39454 + OC_GROW + 0xed4)-OC_OFS(0x39454 + OC_GROW)];int busy;} Option;
 extern Option *ocp;
 typedef struct {int unused,id,x,y,width,height;unsigned short type,special;} Command;
 typedef struct {Command main,sub[7];} Row;
