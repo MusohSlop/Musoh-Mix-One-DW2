@@ -41,6 +41,36 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (night): the final audit passes every line a program or a reading can check, 32- and 64-bit,
+five releases, Linux and Windows. Left: Daniel's hand-played battle and his by-eye look at the blur frames.**
+- Merged: native-m64-run (1fd6b9081) and native-m64-rel (f316e21e7); both lanes are done, no lane runs. The memory
+  reports regenerated on the merged tree (ea37d4a9f: pointers64.md 15 lines, all known and listed; layouts64.md 1573
+  types, 596 with a 64-bit layout of their own). Both host READMEs describe the 64-bit programs (8ce68b990).
+- `final_audit_all.sh f316e21e7 ~/dw2-baselines/native-db4edd218 64` with `BASE32` = the 32-bit half's objects of
+  db4edd218: the five releases build 64-bit (Linux and Windows, 0 failed units: us 2042, jp 2010, eu/fr/de 2055);
+  `image`, `run`, `source`, `port`, `packet_words` PASS; m64_check over five releases 27 passed, 3 failed. The
+  three are eu, fr and de `ident`, 2083 of 2084 objects identical against db4edd218's 32-bit objects: the camera fix
+  0c80898c0 (the entry below: at that commit the one differing object of each was `_SetEvScheduler`'s, and us/jp are
+  2071/2071 and 2039/2039 identical here, so the lanes' merges changed no 32-bit object). Every other test PASS: us
+  free, soak, open, hfree, hsoak, hopen, user and win (frames 30 of 30 under wine64); jp, eu, fr, de free, soak,
+  user, the same simulation in both widths on every compared tick.
+- With the 32-bit half (db4edd218, the entries below), every line of section 15 that a program checks passes for
+  both widths. The 32-bit lines carry over to f316e21e7 on object identity (us, jp) and on the camera fix's own
+  tests (eu, fr, de: standing5 free and soak 6 passed).
+- The docs line, read again after the merges: BUILD_PLAN.md's opening names the two widths; the Linux host's
+  messages for a missing SDL2 or Vulkan named the 32-bit libraries in the 64-bit program too and now name the
+  program's own width and packages (`HOST_WIDTH`, `HOST_SDL_PACKAGES` in host_linux.c; both widths built on the guest,
+  the strings checked in each: 32-bit `libsdl2-2.0-0:i386 ...`, 64-bit `libsdl2-2.0-0 ...`); dw2.ini's defaults and
+  the launcher hold no removed setting (unchanged since abe2cc02's read). Section 15's boxes ticked except the one
+  with the hand-played battle.
+- Saves between the widths: checked on paper only, no run. The save structures (SaveBlock, GameFlowStatus2,
+  GameStatus) are not among layouts64's changed types, the saved pointer words stay 4 bytes in the 64-bit program
+  (`DW2_REL32`, offsets from group_info) and load_comalgo rebuilds them on load. The READMEs make no claim about it.
+- Left for Daniel (nothing left that the agent can check): a hand-played battle (Downloads holds the 32-bit build of
+  271856a9; a refresh to f316e21e7's needs his word), the blur frames by eye (session scratchpad `native-blur\png\`),
+  and any geometry, texture or text bug he finds, which is traced and fixed before the audit is called done. For his
+  information: at 16:10 and wider the battle simulates its soldiers as the wider view needs (the entry below).
+
 **Main, 2026-12-06 (evening): the wide picture and the simulation (native-m64-run's finding of 2026-12-05).**
 - The finding: US Free Mode hosted at 16:10 differs from the headless run (and from the hosted run at
   `DW2_ASPECT=4:3`) from tick 5225, in both widths. Main's lockstep runs of the 32-bit program of db4edd218 at 4:3
@@ -1864,17 +1894,17 @@ Keep the existing five-region PS2 proof running for any change that touches `src
 
 The migration is finished when every line below is true for all five releases, on Windows and Linux.
 
-- [ ] The files named in section 1, item 8, are gone, and nothing includes them.
-- [ ] `nm` on the image shows no symbol matching `sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)`, `dw2_vu`, `dw2_gs`, `dw2_dma`, `iop_`, `spu_` or `ps2mem`.
-- [ ] The image has no `.vutext` or `.vudata` section.
-- [ ] A search of the PC build's preprocessed game source finds no `0x1000`, `0x1100`, `0x1200` or `0x7000` address constant used as a pointer, and no `| 0x20000000` that makes an address (the uncached mirror; bit 29 of the sound driver's note word is a number, and `tools/pc_port/final_audit.py source` names each such site in its verdict).
-- [ ] The process map has no mapping at a fixed address; address randomisation is on.
-- [ ] No signal or exception handler is installed except the crash logger.
-- [ ] SSE exceptions are masked.
-- [ ] `abi_report.json` is empty.
-- [ ] On Windows the game is a native executable; `linux_abi.c` is gone.
+- [x] The files named in section 1, item 8, are gone, and nothing includes them.
+- [x] `nm` on the image shows no symbol matching `sce(Dma|Vif|Gif|Gs|Dev|Vu0|Vpu)`, `dw2_vu`, `dw2_gs`, `dw2_dma`, `iop_`, `spu_` or `ps2mem`.
+- [x] The image has no `.vutext` or `.vudata` section.
+- [x] A search of the PC build's preprocessed game source finds no `0x1000`, `0x1100`, `0x1200` or `0x7000` address constant used as a pointer, and no `| 0x20000000` that makes an address (the uncached mirror; bit 29 of the sound driver's note word is a number, and `tools/pc_port/final_audit.py source` names each such site in its verdict).
+- [x] The process map has no mapping at a fixed address; address randomisation is on.
+- [x] No signal or exception handler is installed except the crash logger.
+- [x] SSE exceptions are masked.
+- [x] `abi_report.json` is empty.
+- [x] On Windows the game is a native executable; `linux_abi.c` is gone.
 - [ ] The survey, the tick digest and a hand-played battle pass.
-- [ ] `BUILD_PLAN.md`, `port/host_windows/README.md` and `port/host_linux/README.txt` describe the program as it now is, and the removed settings are gone from `dw2.ini`'s defaults and the launcher.
+- [x] `BUILD_PLAN.md`, `port/host_windows/README.md` and `port/host_linux/README.txt` describe the program as it now is, and the removed settings are gone from `dw2.ini`'s defaults and the launcher.
 
 ## 16. Order of work, risks and decisions
 

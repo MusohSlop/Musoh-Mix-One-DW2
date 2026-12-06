@@ -1,4 +1,4 @@
-# Handoff: the native conversion (updated 2026-12-03, main at the commit that changes this file)
+# Handoff: the native conversion (updated 2026-12-06, main at the commit that changes this file)
 
 A fresh session continues from this file, NATIVE_PLAN.md's Progress (top of section "Progress"), AGENTS.md's last
 section and docs/pc_port/native/lanes/. Read them in that order.
@@ -27,7 +27,23 @@ section and docs/pc_port/native/lanes/. Read them in that order.
 - Measure CPU per thread after Step 6 and after Step 9 (on the guest: real-time runs under the lock; on Daniel's
   PC `run_profile.ps1` if he runs it).
 
-## Where things are (2026-12-03)
+## Where things are (2026-12-06, night)
+
+The final audit (NATIVE_PLAN section 15) passes every line a program or a reading can check, 32- and 64-bit, five
+releases, Linux and Windows (Progress, "Main, 2026-12-06 (night)"). Every step is done and every lane merged; **no
+lane runs**. Main's tree: f316e21e7 and the docs and host-message commits after it. Standing5's records:
+`~/dw2-baselines/native-db4edd218` (valid for f316e21e7: us and jp's 32-bit objects identical, eu/fr/de differ only
+by the event camera fix, checked against these records). The audit's run folders on the guest:
+`/tmp/audit-db4edd218` (32-bit half) and `/tmp/audit-f316e21e7` (64-bit half, its summary.txt); both are scratch.
+
+Left, all Daniel's: a hand-played battle (Downloads holds the 32-bit build of 271856a9; a refresh to the current
+tree needs his word), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or
+text bug he reports, traced and fixed (game code under the PC guard, verify5 in five releases) before the audit is
+called done. To answer a report: reproduce it headless where it can be (region_run.sh, `DW2_SHOTS`), fix it, then
+`standing5.sh check` and m64_check for the release it touches, and if the 32-bit objects change, record new
+baselines (`tools/pc_port/baselines.sh SHA PREV`).
+
+## Where things were (2026-12-03, kept for its history)
 
 Done: Steps 1-8, 9 (Linux: main adec08c9, 620c0659; Windows: native-win), 10.1-10.3, 14.4 (a native Windows
 executable per release, native-win merged a55fc1a7), the feedback blur (native-blur merged d36f7c03; frames for
