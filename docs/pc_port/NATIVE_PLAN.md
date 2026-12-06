@@ -41,6 +41,23 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (evening): the wide picture and the simulation (native-m64-run's finding of 2026-12-05).**
+- The finding: US Free Mode hosted at 16:10 differs from the headless run (and from the hosted run at
+  `DW2_ASPECT=4:3`) from tick 5225, in both widths. Main's lockstep runs of the 32-bit program of db4edd218 at 4:3
+  and 16:10 side by side, `DW2_DIGESTDUMP=5225`: the words that differ are only the units' soldiers' display-frame
+  links (Unit + 0x84) and the frame-held state of three soldiers (position, matrices): one soldier has a display
+  frame at 4:3 and not at 16:10, another the other way.
+- The cause: `unit_algo_one` gives a soldier a place in the display list (`SetDispList`, which hands out the pool's
+  display frames: the model, its matrices, motion and collision) when `bInViewVolumeXZ` finds it in the view
+  volume; on the PC that volume is as wide as the picture (SetView.c, make_stage_clip_matrix.c). A wider picture
+  holds more soldiers, so the limited pool's frames go to others, and what the game simulates in full changes.
+- Decided (agent): keep it. Keeping the 4:3 view volume for this test would leave the extra columns without
+  soldiers (they would pop in at the 4:3 edges), against Daniel's widescreen rule (no cropping: the wider picture
+  shows the battle as it is). The difference is the game's own level of detail working on the wider view, not a
+  port fault. At 4:3 the PC program simulates exactly as the PS2 game. The standing tests compare like with like
+  (each compares runs made at the same picture shape: standing5's records and checks both through region_run's
+  xvfb 1280x800). Nothing to change; for Daniel's information in the final report.
+
 **Main, 2026-12-06 (later): the final audit's 32-bit half passes every line; the European event camera's last
 frame fixed.**
 - The audit's Windows-under-Wine half ended 9 passed, 1 failed: the US soak, at the same 8 ticks against
