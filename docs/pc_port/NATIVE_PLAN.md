@@ -41,6 +41,20 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (night, last): the 64-bit programs added to Downloads, on Daniel's word ("Give me the 64bit
+versions in the downloads").**
+- Decided (agent): beside the 32-bit folders, not in their place, so a fault can be tried in both widths: `Downloads\
+  Dynasty Warriors 2 PC 64-bit` (`DW2 Launcher.exe`, `dw2.exe`, `dw2-us/jp/eu/fr/de.exe`, the README and credits, its
+  own `save folder`; its `dw2.ini` is a copy of the 32-bit folder's with `gamefiles=` naming that folder's `game files`,
+  so the discs are not copied twice), `Downloads\Dynasty Warriors 2 Linux 64-bit` and
+  `Dynasty-Warriors-2-Linux-64-bit.tar.gz` (made on the guest, runnable modes kept). The 32-bit folders are unchanged.
+- Built on the guest from 46d2e5856 with `pc_link.py --m64`, five releases, 0 failed units; every object identical
+  to the 64-bit audit's (f316e21e7: us 2071, jp 2039, eu/fr/de 2084 of as many); `dw2.exe` and the launcher
+  byte-identical to the audited ones; the five games differ from the audited ones, with the debug information
+  stripped, only in the build time the crash log quotes (`__TIME__`) and the PE checksum, so the audit's 64-bit lines
+  and m64_check (Progress, "Main, 2026-12-06 (night)") hold for them. The Linux programs carry the 64-bit
+  missing-library messages. Every copied file's SHA-256 equals the guest's.
+
 **Main, 2026-12-06 (night, later): Downloads refreshed with the 32-bit build of 46d2e5856, on Daniel's word ("Yes,
 refresh it"), for his hand-played battle.**
 - Built on the guest from 46d2e5856 (the tree the audit passed plus the host-message and docs commits): five releases,
