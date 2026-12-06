@@ -163,6 +163,29 @@ dry run passes every program-checkable line.**
   is; video.c's dead GDI picture and PNG writer removed (US under Wine, free and soak: 2 passed). Left for that line:
   the 64-bit programs in both READMEs once native-m64-run is merged.
 
+**native-m64-rel handed back (2026-12-06, branch `native-m64-rel`, main dd56fa6e0 merged in; brief
+lanes/native-m64-rel.md).** jp, eu, fr and de through `m64_check.sh <r> "free soak hfree hsoak win w32 user"` (the
+US check's tests; the opening is US only), and the five 64-bit Windows programs under wine64:
+- jp (at 438cdf5cb): nine of nine PASS: ident 2039/2039, free 41223 and soak 41222 ticks 0 differ, hfree 22625 and
+  hsoak 22559 0 differ with every command equal, user 33485 ticks no crash, win and w32 30/30 frames.
+- eu, fr, de (final run at 1f05d57b4): every test PASS: free (41156, 41152, 41154 ticks) and soak (41257, 41251,
+  41255) 0 differ; hfree (32478, 35305, 35405) and hsoak (34447, 37252, 37314) 0 differ with every command equal;
+  user (40675, 40605, 40635 ticks) no crash; win and w32 30/30 frames. ident 2083/2084 in each: `_SetEvScheduler`,
+  main's camera fix (0c80898c0), the one object main's own compare lists.
+- The fault the lane found: eu, fr and de hsoak's commands differed from tick 16065 (3231, 4338 and 13827 ticks)
+  with equal digests. Both widths read past the event camera's last key at the end of every event camera on a
+  European disc at 60 ticks (`_SetEvScheduler`'s 60/50 frame limit meets `playback_camera`'s length), each reading
+  other memory; traced with temporary builds (command dumps, backtraces of the draws, a watchpoint on the view). The
+  lane left the 32-bit program to main, which took the tested clamp (0c80898c0); with it the three hsoak runs have
+  every command equal.
+- The 64-bit Windows programs, hosted Free Mode 700 s, equal to the 64-bit Linux hosted run on every common tick, 30
+  of 30 frames: us 27241 ticks (native-m64-run's check), jp 29724, eu 37554, fr 37670, de 37818; each further than
+  its 32-bit Windows program in the same time (24505, 27514, 34562, 34418, 34541). Not run to the pad's end (about
+  tick 41150; "Decided (agent)" in the brief).
+- The lane changed no program file. Decided (agent): its brief's Log (the tests named per release; the camera fix
+  left to main; jp not rerun after the merge; the Windows runs at m64_check's 700 s). Its guest files are deleted;
+  native-m64-run-keep/base-* are no longer needed by this lane.
+
 **native-m64-run first run handed back (2026-12-04, branch `native-m64-run`, main d2a4c8278 merged in; brief
 lanes/native-m64-run.md).** The 64-bit US program, headless, against the 32-bit one tick for tick with the wide
 digest (digest64.c maps pointers by allocation serial; DW2_DIGESTHEAP=1 in both programs): Free Mode equal on all
