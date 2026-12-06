@@ -36,6 +36,9 @@ lane runs**. Main's tree: f316e21e7 and the docs and host-message commits after 
 by the event camera fix, checked against these records). The audit's run folders on the guest:
 `/tmp/audit-db4edd218` (32-bit half) and `/tmp/audit-f316e21e7` (64-bit half, its summary.txt); both are scratch.
 
+After the audit, main fixed Daniel's report of the 64-bit build (launcher, menus, input delay; Progress, "Main,
+2026-12-06 (late night)"); Downloads does not have those fixes until he gives the word for a refresh.
+
 Left, all Daniel's: a hand-played battle (Downloads holds the 32-bit build of 46d2e5856 since 2026-12-06, Windows
 and Linux, and the 64-bit build beside it in "... 64-bit" folders; a later refresh needs his word again), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or
 text bug he reports, traced and fixed (game code under the PC guard, verify5 in five releases) before the audit is

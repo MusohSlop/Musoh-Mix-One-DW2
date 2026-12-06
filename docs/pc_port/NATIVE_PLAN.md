@@ -41,6 +41,24 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (late night): Daniel's report fixed ("Launcher crashes, there's input delay on the menus, and
+going into any menu also crashes the game"); not yet in Downloads (a refresh needs his word).**
+- Launcher (fbaea6462): the 64-bit launcher and dw2.exe carried an x86 Common Controls manifest and stopped at start
+  (0xc000007b); build.sh now writes the target's processor into them.
+- Menus, 64-bit (cedaf9ed9): the option work area (ocp) kept models, motions and drawing state at PS2 offsets where the
+  64-bit structures overlap. Decided (agent): one 64-bit block per option model (`oc_model64`, 0x3400 bytes: model,
+  GsMotion at +0x40, Draw at +0x400) and the rest mapped by OC_OFS; code that indexes the message lists from a raw
+  pointer uses OC_LIST_AT (the 8-byte-aligned start), views use members. `tools/pc_port/ocp_views.py` checks every
+  view against the map (five releases: 0 off, 0 errors).
+- FreeDispData, 64-bit (4b3fe1bed): its view of the drawing state was wrong in 64-bit, so every 64-bit model free
+  freed the motion and leaked the buffers; leaving Options then broke the heap (the crash on EXIT).
+- Input delay (fc9b7384d): fps=120 with V-Sync on a 60 Hz display queued pictures in the FIFO swapchain. Decided
+  (agent): with V-Sync the rate is capped at the display's, and where the driver offers present-wait each picture
+  waits for the one before it to be shown. The wait is untested on real hardware (lavapipe lacks it).
+- Tests: verify5 of every edited unit in five releases; 32-bit objects identical to the audited links in five
+  releases; standing5 free 10 passed (Linux and Wine); m64_check 12 passed; the 64-bit Options tour with
+  DW2_HEAPCHECK=1, Free Mode and the soak: no heap error, no crash.
+
 **Main, 2026-12-06 (night, last): the 64-bit programs added to Downloads, on Daniel's word ("Give me the 64bit
 versions in the downloads").**
 - Decided (agent): beside the 32-bit folders, not in their place, so a fault can be tried in both widths: `Downloads\
