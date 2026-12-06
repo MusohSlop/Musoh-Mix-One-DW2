@@ -41,6 +41,21 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (night, later): Downloads refreshed with the 32-bit build of 46d2e5856, on Daniel's word ("Yes,
+refresh it"), for his hand-played battle.**
+- Built on the guest from 46d2e5856 (the tree the audit passed plus the host-message and docs commits): five releases,
+  0 failed units; the objects against db4edd218's audited 32-bit objects us 2071/2071, jp 2039/2039 identical, eu, fr,
+  de 2083/2084 (the event camera fix). standing5 check, Free Mode, five releases against native-db4edd218: Linux 5
+  passed, the Windows programs under Wine 5 passed (digest the same, frames 30 of 30 each).
+- `Downloads\Dynasty Warriors 2 PC`: `DW2 Launcher.exe`, `dw2.exe`, `dw2-us/jp/eu/fr/de.exe` replaced (the 2026-12-05
+  ones moved to `Dynasty Warriors 2 PC - old build 2026-12-05`); `game files`, `save folder`, `dw2.ini`, the README
+  (the same as port/host_windows/README.txt) and the credits stay. `Downloads\Dynasty Warriors 2 Linux`: the five
+  native programs and port/host_linux/README.txt replace the 2026-12-01 build (moved, with its .tar.gz, to `Dynasty
+  Warriors 2 Linux - old build 2026-12-01`); `Dynasty-Warriors-2-Linux.tar.gz` made again on the guest (runnable
+  modes kept). Every copied file's SHA-256 equals the guest's build. 32-bit only: the 64-bit programs pass the same
+  checks (the entry below) and can be added on request.
+- Not run on Windows here (Defender, the standing rule): the hand-played battle is Daniel's.
+
 **Main, 2026-12-06 (night): the final audit passes every line a program or a reading can check, 32- and 64-bit,
 five releases, Linux and Windows. Left: Daniel's hand-played battle and his by-eye look at the blur frames.**
 - Merged: native-m64-run (1fd6b9081) and native-m64-rel (f316e21e7); both lanes are done, no lane runs. The memory
