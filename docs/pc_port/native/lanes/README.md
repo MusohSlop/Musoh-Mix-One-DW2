@@ -98,3 +98,4 @@ One guest serves everyone (14 cores; the root disk is nearly full, so do not kee
   `scratchpad/<lane>/` only and never writes or deletes anything at the scratchpad's top level (main's helpers
   live there) or in another lane's folder. (On 2026-12-01 a lane's script replaced main's `g.sh` there and
   broke main's running tests.)
+| native-m64-rel | `native-m64-rel`, `..\worktrees\native-m64-rel` | [native-m64-rel.md](native-m64-rel.md): 64-bit: jp, eu, fr and de through m64_check, the five 64-bit Windows programs under wine64 (split from native-m64-run's third run) |

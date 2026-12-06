@@ -134,3 +134,8 @@ native-vu0, native-layouts and native-tests, each in `..\worktrees\<lane>` on br
   frame_parity.c, settings.c and the rest.
 - 2026-12-03 (evening): native-byname is done (three runs merged, last d484b2f0); its files are main's again.
   native-m64-run keeps the 64-bit work everywhere.
+- 2026-12-06: native-m64-run's third run is split: native-m64-run finishes US (the full US m64_check, its fixes, the
+  64-bit CPU measurement); lane native-m64-rel opens from native-m64-run's 04229db12 for jp, eu, fr and de (m64_check)
+  and the five 64-bit Windows programs under wine64. native-m64-rel owns the release-specific 64-bit fixes; units both
+  releases use, the m64 tools and port/ stay native-m64-run's (native-m64-rel changes them only when a check cannot
+  pass otherwise, in small separate commits).
