@@ -41,6 +41,31 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (later): the final audit's 32-bit half passes every line; the European event camera's last
+frame fixed.**
+- The audit's Windows-under-Wine half ended 9 passed, 1 failed: the US soak, at the same 8 ticks against
+  271856a98's outlier record as the Linux half. The audit deletes its run folders, so main ran the same Windows US
+  program (`/tmp/audit-db4edd218/w32/win`) again against `~/dw2-baselines/native-db4edd218`: PASS, digest the same on
+  42138 ticks. With the Linux half's check of the same record (the entry below), every program-checkable line of the
+  32-bit audit at db4edd218 passes, five releases, Linux and Windows.
+- **The event camera on the European discs** (found by native-m64-rel through eu's hsoak, commands differing from
+  tick 16065 in both widths; its brief's Log has the trace): `_SetEvScheduler`'s European branch lets the camera's
+  frame run to its length x 60/50 and the PC steps it by 1 a tick, so it meets the length exactly;
+  `playback_camera` clamps only a frame past the length, and its key search runs past the last key into whatever
+  follows the camera in the heap (a view straight down and a fov of 1e26 for that tick in the 32-bit program). It
+  happens at the end of every event camera on eu, fr and de; US and JP clamp to length - 1, and the PS2's 1.2 steps
+  pass over the length. Decided (agent): fix it in the 32-bit program as well (main's call, the lane keeps the
+  32-bit programs identical): a frame at or past the camera's length plays the frame before it, as
+  `playback_camera` already does past the length, so only the broken tick changes (Daniel asked 2026-12-05 for
+  geometry bugs to be fixed; US logic at 60 ticks on every disc). The hunk is the lane's tested one, under
+  `DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_EU && !DW2_PAL`.
+  Tests: verify5 of the unit, five releases match; all five 32-bit links 0 failed; obj_compare against the audit's
+  objects: us 2071/2071 and jp 2039/2039 identical, eu, fr, de 2083/2084 (only _SetEvScheduler's); standing5 on
+  Linux, eu fr de free and soak against native-db4edd218: 6 passed (the digest does not see the camera; the free
+  run's 30 frames the same). So the audit's lines carry over except the eu/fr/de builds and objects, which the
+  64-bit half's run on the merged tree builds again. The lane's own test with the same clamp: eu hsoak's commands
+  equal on all 38548 ticks.
+
 **Main, 2026-12-06: the 64-bit work split in two lanes; the final audit's 32-bit half run early; the 271856a98
 US soak record an outlier.**
 - native-m64-run's third run was cut off twice (a usage limit; this PC restarting, which also stops the guest:
