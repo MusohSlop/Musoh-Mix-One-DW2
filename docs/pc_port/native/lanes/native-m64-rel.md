@@ -36,5 +36,20 @@ each release's m64_check line (test by test), the wine64 runs' tick counts, the 
 ## State
 
 - 2026-12-06: opened by main from native-m64-run's 04229db12 (main db4edd218 merged in).
+- 2026-12-06, at 438cdf5cb (no change yet): **jp passes all nine**: `m64_check.sh jp "free soak hfree hsoak win w32
+  user"` (BASE32 native-m64-run-keep/base-jp, 700 s each): build, ident 2039/2039, free 41223 ticks 0 differ, soak
+  41222 0 differ, hfree 22625 0 differ (commands 22594 ticks 0 differ, frames 28/30 identical, 2 from equal
+  commands), hsoak 22559 0 differ (commands 0 differ, 28/30), user 33485 ticks no crash (28/30 against 32_hfree),
+  win 25149 compared 0 differ (the Windows program reached 29724 ticks, 30/30 frames), w32 22625 compared 0 differ
+  (27514 ticks, 30/30). eu, fr, de running.
 
 ## Log
+
+- Decided (agent): "its default tests" for these four releases are the brief's list, as the US check has them
+  (headless free and soak, hosted hfree and hsoak, win, w32, user; the opening is US only): `m64_check.sh <r> "free
+  soak hfree hsoak win w32 user"`, passed by name. m64_check.sh's own default for them stays "free soak user"
+  (native-m64-run's file; changing it is not needed for any check to pass).
+- The long runs go from a frozen copy of the synced tree (~/wt/native-m64-rel-keep/tree): guest.sh empties
+  ~/wt/native-m64-rel on every sync, which would pull the scripts from under a running check.
+- `m64_dwarf.py cross` over jp's two links: only the two US leftovers (Entry.flags, Model.entries of slot_A96's
+  draw_free_object_VU1, which nothing calls).
