@@ -42,6 +42,15 @@ each release's m64_check line (test by test), the wine64 runs' tick counts, the 
   commands), hsoak 22559 0 differ (commands 0 differ, 28/30), user 33485 ticks no crash (28/30 against 32_hfree),
   win 25149 compared 0 differ (the Windows program reached 29724 ticks, 30/30 frames), w32 22625 compared 0 differ
   (27514 ticks, 30/30). eu, fr, de running.
+- 2026-12-06, at 59d7a3af5: **eu passes eight of nine**: build, ident 2084/2084, free 40937 compared 0 differ, soak
+  41016 0 differ, hfree 23321 0 differ (commands 0 differ, 24/30 + 6 from equal commands), user 10133 ticks no crash
+  (a loaded guest; run again alone: 33902 ticks, no crash), win 26403 compared 0 differ (30/30 frames), w32 23321
+  compared 0 differ (23878 ticks, 30/30). **hsoak FAIL on its commands** (digest 23336 ticks 0 differ; commands
+  3231 ticks differ in 9 stretches from 16065). Not a 64-bit fault: **both widths read past the event camera's keys**
+  at the end of every event camera on a European disc at 60 ticks (Log, "the event camera"), and read different
+  memory there. With the fix in both widths (a scratch tree, not committed: it changes the 32-bit program of eu, fr
+  and de, which this lane must not) eu hsoak passes: 38595 ticks, commands 38548 ticks 0 differ. **For main**: the
+  hunk in the Log.
 
 ## Log
 
@@ -53,3 +62,38 @@ each release's m64_check line (test by test), the wine64 runs' tick counts, the 
   ~/wt/native-m64-rel on every sync, which would pull the scripts from under a running check.
 - `m64_dwarf.py cross` over jp's two links: only the two US leftovers (Entry.flags, Model.entries of slot_A96's
   draw_free_object_VU1, which nothing calls).
+- eu's user run reached only 10133 ticks in its 700 s (PASS by 133 ticks) while the guest's load average was about 15
+  on 14 cores (main's audit, native-m64-run's US check and this lane's runs together); the same run alone the next
+  hour: 33902 ticks, no crash (the 64-bit hosted runs make about 45 ticks a second). The user test's tick floor
+  (USER_TICKS 10000) is near what a run makes on a loaded guest; not changed (native-m64-run's file).
+- **The event camera (eu hsoak).** Found by the commands: at 16065 the 64-bit run had 72 commands fewer (stage
+  blocks drawn through draw_stage_by_link_base_main with other screen positions, other general objects in the link
+  lists). Temporary builds of the eu programs (port objects compiled by hand into a copy of the link, not
+  committed): a DW2_SENDHASH dump of every word of the tick's commands, then backtraces of r_draw (the render
+  thread: brief_mark/runs_draw), of dw2_native_ref (draw_stage_by_link_base_main, draw_general_object_one), the view
+  and clip matrices per tick (only tick 16064 differs: the 32-bit view looks straight down, the 64-bit one
+  straight ahead), an mprotect watchpoint on GameView.rot (written by SetCameraPos/SetCameraInt from
+  _SetEvScheduler), and a logging copy of playback_camera. At 16064 an event camera with two keys (times 1.0 and
+  2.0, length 2) is played at frame 2.0: _SetEvScheduler's European branch lets the frame run to keys x 60 / 50
+  (2.4), the PC steps it by 1 a tick (the PS2 by 1.2 at 50 Hz), so it meets the length exactly; playback_camera
+  clamps only frame > length, and its key search `for(index=0; values[index] <= frame; index += stride);` runs past
+  the last key (index 1010 to 4260 floats on) into whatever follows the camera in the heap: the interest's height
+  1.3e24 and a fov of 1e26 in the 32-bit run, other values in the 64-bit run. Every event camera's end does it on
+  eu, fr and de (US and JP clamp to length - 1; the PS2's 1.2 steps pass the length but for a float coincidence).
+  The later stretches (same command counts, other contents) are the same: with the clamp below in both widths, eu
+  hsoak's commands are equal on all 38548 ticks.
+- Decided (agent): the fix is main's, not this lane's: it changes the 32-bit program of eu, fr and de
+  (_SetEvScheduler's object), which this lane keeps identical to main's (and main's final audit of db4edd218 runs on
+  those programs now), and it is a fault of the PC's 60-tick European timing in both widths, not a 64-bit one. The
+  tested hunk, after `if (var_f2_2 <= var_f12) { var_f12 = var_f2_2 - 1.0f; }` near the end of
+  src/game_c/048_event/_SetEvScheduler.c (verify5 not run on it: it changes no PS2 text; the guard is false for every
+  PS2 build):
+
+      #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_EU && !DW2_PAL
+                  /* PC (a European disc at 60 ticks): the frame steps by 1 and so meets the camera's length (its
+                     keys are in 50ths; the PS2's 1.2 steps pass over it). playback_camera then looks for a key past
+                     the last and reads what lies after the camera (a garbage view for that tick). The frame before
+                     it, as playback_camera does past the length. */
+                  if (var_f12 >= (float)FIELD(temp_a0_7, u32 *, 8))
+                      var_f12 = (float)FIELD(temp_a0_7, u32 *, 8) - 1.0f;
+      #endif
