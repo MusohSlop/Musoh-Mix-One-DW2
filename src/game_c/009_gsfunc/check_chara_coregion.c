@@ -1,4 +1,5 @@
 #include "021_frame.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 
 /* check_chara_coregion: keep characters from overlapping.  Each living character (55..0) is
    tested against the others (all 56 for an ally with the flag set, else the enemy half 55..28);
@@ -72,9 +73,9 @@ void check_chara_coregion(void)
     float range, own_radius, other_radius, distance, push, a, s, c, r, x, z;
     int i, count, own_kind, other_kind;
 
-    unit = &gDData[55];
+    unit = &gDData[DISP_SLOTS - 1];
     base = gDData;
-    for (i = 55; i >= 0; i--, unit--) {
+    for (i = DISP_SLOTS - 1; i >= 0; i--, unit--) {
         Frame *motion;
         if (!unit->active) continue;
         if (load_motion(unit, &motion)) continue;
@@ -85,9 +86,9 @@ void check_chara_coregion(void)
         own[1] = motion->pivot_y;
         own[2] = motion->pivot_z;
         own[3] = motion->pivot_w;
-        if (i >= 28 || !unit->info->allied) count = 28;
-        else count = 56;
-        target = &base[55];
+        if (i >= DISP_UNITS || !unit->info->allied) count = DISP_UNITS;
+        else count = DISP_SLOTS;
+        target = &base[DISP_SLOTS - 1];
         for (; count > 0; count--, target--) {
             if (unit == target) continue;
             /* FAKEMATCH: own_kind doubles as the active-flag scratch; the second set drops the sched1
@@ -95,7 +96,7 @@ void check_chara_coregion(void)
             own_kind = target->active;
             if (!own_kind) continue;
             if (load_motion(target, &opponent)) continue;
-            if (count >= 28 && motion->motion == 82) continue;
+            if (count >= DISP_UNITS && motion->motion == 82) continue;
             other[0] = opponent->pivot_x;
             other[1] = opponent->pivot_y;
             other[2] = opponent->pivot_z;

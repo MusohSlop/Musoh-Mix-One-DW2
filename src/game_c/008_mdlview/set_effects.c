@@ -3,6 +3,7 @@
 /* Effect dispatch draft with the original VU0 transform family restored. */
 #include "004_view.h"
 #include "region.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 #if DW2_PAL
 extern int fptosi(float) __attribute__((const));
 /* EU: the rambu camera starts on the first 50 Hz frame (current / 1.2 == 1) */
@@ -387,5 +388,5 @@ void set_effects(void) {
         }
         var_v1 = sp24;
         var_s1 = sp20;
-    } while (var_v1 < 0x1C);
+    } while (var_v1 < DISP_UNITS);
 }

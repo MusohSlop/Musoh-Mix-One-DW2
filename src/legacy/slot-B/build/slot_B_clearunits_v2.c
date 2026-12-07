@@ -17,4 +17,9 @@ typedef struct DispModel {unsigned char unknown[8];void *field8;ModelCoordinate 
 extern void revise_motion_pos(DispModel *);
 static inline void clear_model(DispModel *p){if(p){if(p->counter>0)revise_motion_pos(p);p->coord->parent=0;p->flag=0;p->field8=0;p->field24=0;p->counter=0;if(p->unit){p->unit->flag=0;p->unit->owner=0;p->unit=0;}}}
 extern DispModel *gDData;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "disp_slots.h"     /* PC: the battle's own number of slots (EVERY UNIT DRAWN) */
+void ClearDispUnitAll(void){int i=DISP_SLOTS-1;DispModel *p=&gDData[i];for(;i>=0;i--,p--)if(p->flag)clear_model(p);}
+#else
 void ClearDispUnitAll(void){int i=55;DispModel *p=&gDData[i];for(;i>=0;i--,p--)if(p->flag)clear_model(p);}
+#endif

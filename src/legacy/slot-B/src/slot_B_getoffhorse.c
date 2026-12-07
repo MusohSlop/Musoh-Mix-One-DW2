@@ -27,4 +27,10 @@ typedef struct Display{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__
 typedef struct Display{unsigned char pad[12];Bone*bones;unsigned char pad2[8];Horse*owner;unsigned char tail[0x21c4];}Display;
 #endif
 extern Display*gDData;
-void GetOffHorse(Horse*u){Horse*h=u->horse;if(h){if(u->displayed){Display*d=gDData;int i;for(i=0;i<28;i++,d++)if(d->owner==u)break;if(i<28){if(d->bones->parent!=u->matrix){d->bones->parent=u->matrix;if(h->displayed){float*p=h->model->frames->matrix[*(unsigned int*)DW2_FRAME_PARITY_ADDR];u->matrix[4]=p[12];u->matrix[5]=p[13];u->matrix[6]=p[14];}}}}u->horse=0;h->frame=0;h->end=0;h->state=0;h->rider=0;h->timer=0;if(!h->displayed)h->active=0;}}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "disp_slots.h"     /* PC: DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN) */
+#else
+#define DISP_UNITS 28
+#define DISP_SLOTS 56
+#endif
+void GetOffHorse(Horse*u){Horse*h=u->horse;if(h){if(u->displayed){Display*d=gDData;int i;for(i=0;i<DISP_UNITS;i++,d++)if(d->owner==u)break;if(i<DISP_UNITS){if(d->bones->parent!=u->matrix){d->bones->parent=u->matrix;if(h->displayed){float*p=h->model->frames->matrix[*(unsigned int*)DW2_FRAME_PARITY_ADDR];u->matrix[4]=p[12];u->matrix[5]=p[13];u->matrix[6]=p[14];}}}}u->horse=0;h->frame=0;h->end=0;h->state=0;h->rider=0;h->timer=0;if(!h->displayed)h->active=0;}}

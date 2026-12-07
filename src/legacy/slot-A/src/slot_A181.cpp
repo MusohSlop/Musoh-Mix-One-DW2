@@ -15,8 +15,16 @@ struct Model { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 1
 struct Model {char pad[8];Actor *actor;char pad2[26];signed char active;char pad3[7];short distance;char pad4[8624];};
 #endif
 struct __attribute__((aligned(16))) Entry {Actor *actor;int distance;Entry(const Entry &o):actor(o.actor),distance(o.distance){} Entry &operator=(const Entry &o){actor=o.actor;distance=o.distance;return *this;}};
-extern int gMaxDispCnt,gDispListCnt;extern Model *gDData;extern Entry gDispList[64];extern void ClearDispModel(Model*);extern Model *SetDispModel(Actor*);
-void SortDispList(void){int i,j;Model*m=gDData;Entry *p;for(i=0;i<gMaxDispCnt;i++,m++){if(m->active){int distance=m->distance;Actor*a=m->actor;if(gDispListCnt<64){Entry *e=&gDispList[gDispListCnt];e->actor=a;e->distance=distance;if(a->kind&&!a->extra)e->distance=distance+5000;gDispListCnt++;}else a->hidden=1;}}p=gDispList;for(i=0;i<gDispListCnt-1;i++,p++){{int k=i+1;Entry*q=&gDispList[k];for(;k<gDispListCnt;k++,q++){if(p->distance<q->distance){Entry tmp=*q;*q=*p;*p=tmp;}}}}if(gMaxDispCnt<gDispListCnt){j=gDispListCnt-gMaxDispCnt;p=gDispList;for(i=0;i<j;i++,p++){if(p->actor->active){
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "disp_slots.h"     /* PC: DISP_LIST entries in use, the pool's for a battle with more (EVERY UNIT DRAWN) */
+extern int gMaxDispCnt,gDispListCnt;extern Model *gDData;extern Entry gDispList[64];
+#define gDispList DW2_DISP_LIST(Entry, gDispList)
+#else
+#define DISP_LIST 64
+extern int gMaxDispCnt,gDispListCnt;extern Model *gDData;extern Entry gDispList[64];
+#endif
+extern void ClearDispModel(Model*);extern Model *SetDispModel(Actor*);
+void SortDispList(void){int i,j;Model*m=gDData;Entry *p;for(i=0;i<gMaxDispCnt;i++,m++){if(m->active){int distance=m->distance;Actor*a=m->actor;if(gDispListCnt<DISP_LIST){Entry *e=&gDispList[gDispListCnt];e->actor=a;e->distance=distance;if(a->kind&&!a->extra)e->distance=distance+5000;gDispListCnt++;}else a->hidden=1;}}p=gDispList;for(i=0;i<gDispListCnt-1;i++,p++){{int k=i+1;Entry*q=&gDispList[k];for(;k<gDispListCnt;k++,q++){if(p->distance<q->distance){Entry tmp=*q;*q=*p;*p=tmp;}}}}if(gMaxDispCnt<gDispListCnt){j=gDispListCnt-gMaxDispCnt;p=gDispList;for(i=0;i<j;i++,p++){if(p->actor->active){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 if(!MOD_ON(NO_MODEL_CULL))   /* NO MODEL DISAPPEARING (0x230d70) */
 #endif

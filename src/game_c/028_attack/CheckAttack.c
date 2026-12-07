@@ -32,6 +32,20 @@ typedef struct DData {
  union {U64 mask;} hitmask;Info*info;void*parts;unsigned char pad10[8];Motion*motion;unsigned char pad1c[10];signed char active;unsigned char pad27[5];short mode;unsigned char pad2e[0x21e0-0x2e];
 } DData;
 #endif
+#include "disp_slots.h"   /* DISP_UNITS slots for units (EVERY UNIT DRAWN on the PC) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: an attacker's hits on the targets from slot 64 on are the pool's (disp_slots.h dw2_hit_more, only for a
+   battle with more than 64 slots); the slot's own mask holds the first 64, as on the PS2 */
+#define HIT_MORE(i, j) dw2_hit_more[(i) * DW2_HIT_MORE_WORDS + (((j) - 64) >> 6)]
+static __inline__ void hit_forget_more(int i){unsigned int k;for(k=0;k<DW2_HIT_MORE_WORDS;k++)dw2_hit_more[i*DW2_HIT_MORE_WORDS+k]=0;}
+#define HIT_SEEN(i, j) ((j) < 64 ? (unit->hitmask.mask&((U64)1<<(j)))!=0 : (int)(HIT_MORE(i, j)>>((j)&63)&1))
+#define HIT_MARK(i, j) do{if((j)<64)unit->hitmask.mask|=(U64)result<<(j);else HIT_MORE(i, j)|=(U64)1<<((j)&63);}while(0)
+#define HIT_FORGET(i) do{unit->hitmask.mask=0;if(DISP_UNITS>64)hit_forget_more(i);}while(0)
+#else
+#define HIT_SEEN(i, j) (unit->hitmask.mask&(hit<<j))
+#define HIT_MARK(i, j) unit->hitmask.mask|=result<<j
+#define HIT_FORGET(i) unit->hitmask.mask=0
+#endif
 typedef struct Player {unsigned char pad0[0x14];short combo,comboCurrent;} Player;
 extern Player gPlayerData;extern DData*gDData;
 extern void CheckHitBrokenObject(void),CheckArrowHitUnit(void),CheckInvolve(void),CheckHitFallenObject(void),combo_disp_start(unsigned short);
@@ -40,23 +54,23 @@ extern int check_hit(DData*,DData*);
 void CheckAttack(void){
  AtkVector difference;DData*unit=gDData;int i;
  gPlayerData.comboCurrent=0;
- for(i=0;i<27;i++,unit++){
+ for(i=0;i<DISP_UNITS-1;i++,unit++){
   Motion*motion;Motion*initial;int kind;
   if(!unit->active)continue;
   initial=unit->motion;
   kind=initial->kind;
   motion=initial;
-  if(kind<128){unit->hitmask.mask=0;motion->cooldown=250.0f;continue;}
-  if(motion->frame<=motion->step || motion->frame<motion->attack->start || motion->attack->end<motion->frame)unit->hitmask.mask=0;
+  if(kind<128){HIT_FORGET(i);motion->cooldown=250.0f;continue;}
+  if(motion->frame<=motion->step || motion->frame<motion->attack->start || motion->attack->end<motion->frame)HIT_FORGET(i);
   if(motion->attack->start<=motion->frame && motion->frame<=motion->attack->end){
    DData*target;int j;int hit,stop;
    if(!unit->info->side)CheckHitBrokenObject();
    target=gDData;motion=unit->motion;
-   for(j=0,hit=1,stop=2;j<28;j++,target++){
+   for(j=0,hit=1,stop=2;j<DISP_UNITS;j++,target++){
     Motion*other;int result;
     if(i==j)continue;
     if(!target->active)continue;
-    if(unit->hitmask.mask&(hit<<j))continue;
+    if(HIT_SEEN(i, j))continue;
     if(unit->info->team==target->info->team)continue;
     if(unit->mode<2)continue;
     other=target->motion;
@@ -69,11 +83,11 @@ void CheckAttack(void){
      if(motion->kind!=136 && !(motion->attack->flags&8))continue;
     }
     result=check_hit(unit,target);
-    if(result==hit){unit->hitmask.mask|=result<<j;motion=unit->motion;}
+    if(result==hit){HIT_MARK(i, j);motion=unit->motion;}
     else {motion=unit->motion;if(result==stop)break;}
    }
   }
-  if(motion->attack->end<=motion->frame)unit->hitmask.mask=0;
+  if(motion->attack->end<=motion->frame)HIT_FORGET(i);
  }
  CheckArrowHitUnit();
  {unsigned short combo=gPlayerData.comboCurrent;if(gPlayerData.comboCurrent){gPlayerData.combo=combo;combo_disp_start(combo);}}

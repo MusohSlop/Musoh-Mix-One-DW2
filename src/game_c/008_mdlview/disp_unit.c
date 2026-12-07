@@ -1,5 +1,6 @@
 #include "ee_macros.h"
 #include "008_mdlview.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 
 void disp_unit(void)
 {
@@ -14,13 +15,13 @@ void disp_unit(void)
             SetAimingTarget(gPlayerData.player->aim);
     }
     unit = gDData;
-    for (i = 0; i < 56; i++, unit++) {
+    for (i = 0; i < DISP_SLOTS; i++, unit++) {
         if (!unit->active)
             continue;
         if (!(gGameMode & 2) && !i && (*unit->motion->state & 0x80000000))
             continue;
         draw_model_vu1(unit);
-        if (i >= 28)
+        if (i >= DISP_UNITS)
             continue;
         if (unit->weapon->kind == 27 && unit->motion->motion >= 57 && unit->motion->motion < 61)
             continue;
@@ -52,7 +53,7 @@ void disp_unit(void)
         draw_weapon(model, tex);
     }
     unit = gDData;
-    for (i = 0; i < 28; i++, unit++) {
+    for (i = 0; i < DISP_UNITS; i++, unit++) {
         if (unit->active) {
             for (j = 0; j < 2; j++)
                 DrawLocus(&unit->side[j]);
@@ -61,7 +62,7 @@ void disp_unit(void)
     if ((gGameMode & 0x12) == 2) {
         set_stage_draw_env(gVif1Packet + MDL_DBUF_ID * 32, 0);
         unit = gDData;
-        for (i = 0; i < 28; i++, unit++) {
+        for (i = 0; i < DISP_UNITS; i++, unit++) {
             if (!unit->active)
                 continue;
             if (unit->side[0].event < 25)

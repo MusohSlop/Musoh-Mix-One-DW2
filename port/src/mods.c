@@ -116,6 +116,7 @@ void dw2_mods_save(void)
 #include "pc_mods_data.h"
 void *memcpy(void *dst, const void *src, __SIZE_TYPE__ n);
 extern int gMaxDispCnt, MKNJ_NameDisp, TitleWorldTimer;
+extern int dw2_disp_more;                  /* disp_slots.c: slots beyond the PS2's 28 */
 extern void *movie_abortfunc[1];
 int movie_skip_key(void);
 extern unsigned char gAtkDataInvolve[], scenario_data[], unit_data_table[], gstatus[], mem_lev_to[], gMotionTable[],
@@ -201,8 +202,11 @@ void dw2_mods_tick(void)
     static char inventory_held;
     unsigned int i;
     {
-        int v = 27;
-        hold(MOD(MAX_UNITS), &gMaxDispCnt, &v, 4, &units);
+        /* EVERY UNIT DRAWN: in a battle whose slots were made with it on (disp_slots.c), all of them, while it
+           stays on; MORE UNITS RENDERED otherwise */
+        int all = MOD(ALL_UNITS) && dw2_disp_more;
+        int v = all ? 28 + dw2_disp_more : 27;
+        hold(all || MOD(MAX_UNITS), &gMaxDispCnt, &v, 4, &units);
     }
     if (MOD(NAME_LIFE))
         MKNJ_NameDisp = 1;

@@ -1,6 +1,7 @@
 #include "frame_parity.h"
 #include "033_locus.h"
 #include "region.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 
 /* Europe (PAL, 50 Hz): per-frame rates are x1.2. */
 #if DW2_PAL
@@ -236,5 +237,5 @@ block_29:
         }
         var_v1 = sp0;
         var_s5 = sp4;
-    } while (var_v1 < 0x1C);
+    } while (var_v1 < DISP_UNITS);
 }

@@ -89,6 +89,12 @@ as any character and the bodyguards. L1/R1 change the page, the help line says w
 each one does. Everything is off unless you turn it on; no restart is needed.
 The choices are kept in the save folder, in modifications.ini.
 
+One of them is this version's own: VISUALS > Every Unit Drawn. The PS2 game draws
+only the nearest 20 or so soldiers in view (24 on the European discs), and the
+others are left out of the fighting as well. With it on, every soldier in view is
+drawn and fights. It takes effect from the next battle, and a big fight then asks
+more of the computer.
+
 
 WHERE THINGS ARE KEPT
 ---------------------

@@ -113,7 +113,29 @@ extern struct { u8 pad[0x3e30]; MknjCharInfo *player; } maindata;
 extern MknjChar *gDData;
 extern u64 sprt_tex0;
 extern int MKNJ_NameDisp;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: a plate for each of DISP_UNITS slots: the game's 28 (MKNJ_InitName), or the pool's for a battle with more
+   (EVERY UNIT DRAWN, disp_slots.h), copies of the game's made when the battle's slots are */
+#include "disp_slots.h"
 extern MknjNamePacket MKNJ_NamePkt[2][28];
+typedef char dw2_mknj_plate_check[sizeof(MknjNamePacket) == MKNJ_PLATE_SIZE ? 1 : -1];
+#define MKNJ_SLOTS DISP_UNITS
+#define MKNJ_PKT(f, i) (dw2_mknj_plates ? (MknjNamePacket *)dw2_mknj_plates + (f) * DISP_UNITS + (i) : &MKNJ_NamePkt[f][i])
+void *malloc(__SIZE_TYPE__ n);
+void dw2_mknj_plates_open(void)
+{
+    MknjNamePacket *p = malloc(sizeof *p * 2 * DISP_UNITS);
+    int f, i;
+    for (f = 0; f < 2; f++)
+        for (i = 0; i < DISP_UNITS; i++)
+            p[f * DISP_UNITS + i] = MKNJ_NamePkt[f][i % 28];
+    dw2_mknj_plates = p;
+}
+#else
+extern MknjNamePacket MKNJ_NamePkt[2][28];
+#define MKNJ_SLOTS 28
+#define MKNJ_PKT(f, i) (&MKNJ_NamePkt[f][i])
+#endif
 extern sceVu0FVECTOR MKNJ_NamePoint;
 extern sceVu0FMATRIX GsWSMATRIX;
 extern sceVu0FVECTOR GSPRM_ClipMinv, GSPRM_ClipMaxv;
@@ -217,10 +239,10 @@ void MKNJ_DrawName(void)
         tex0[0] = base | ((gulClutData[516] >> 6) << 37);
         tex0[1] = base | ((gulClutData[520] >> 6) << 37);
     }
-    for (i = 0; i < 28; i++) {
+    for (i = 0; i < MKNJ_SLOTS; i++) {
         int dbuf = MKNJ_DBUF;
         MknjChar *cd = &gDData[i];
-        MknjNamePacket *pkt = &MKNJ_NamePkt[dbuf][i];
+        MknjNamePacket *pkt = MKNJ_PKT(dbuf, i);
         MknjCharInfo *info;
         GsCoord *coordinates;
         GsCoord *nameCoord;
@@ -490,10 +512,10 @@ void MKNJ_DrawName(void)
         tex0[0] = base | ((gulClutData[516] >> 6) << 37);
         tex0[1] = base | ((gulClutData[520] >> 6) << 37);
     }
-    for (i = 0; i < 28; i++) {
+    for (i = 0; i < MKNJ_SLOTS; i++) {
         int dbuf = MKNJ_DBUF;
         MknjChar *cd = &gDData[i];
-        MknjNamePacket *pkt = &MKNJ_NamePkt[dbuf][i];
+        MknjNamePacket *pkt = MKNJ_PKT(dbuf, i);
         MknjCharInfo *info;
         MknjTex *tex;
         GsCoord *coordinates;

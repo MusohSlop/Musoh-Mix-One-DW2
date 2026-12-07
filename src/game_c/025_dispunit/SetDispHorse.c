@@ -2,6 +2,7 @@
 #include "009_gsfunc.h"
 #include "024_ddinit.h"
 #include "034_horse.h"
+#include "disp_slots.h"   /* the horses' slots follow the DISP_UNITS of the units (EVERY UNIT DRAWN on the PC) */
 
 typedef struct RiderMotionEntry {
     int flags;
@@ -52,11 +53,11 @@ HorseDisplay *SetDispHorse(HorseInfo *owner)
 {
     HorseInfo *unit;
     int limit;
-    int i, free_slot = 28 + gMaxDispCnt, count;
-    HorseDisplay *model = gDData + 28, *base;
+    int i, free_slot = DISP_UNITS + gMaxDispCnt, count;
+    HorseDisplay *model = gDData + DISP_UNITS, *base;
 
     unit = owner;
-    i = 28;
+    i = DISP_UNITS;
     /* FAKEMATCH: empty single-pass loop is a scheduling barrier that keeps the
        count and base copies after the prologue stores and setup arithmetic */
     do { } while (0);
@@ -68,7 +69,7 @@ next_slot:
         i++;
         model++;
 slot_test:
-        limit = 28 + count;
+        limit = DISP_UNITS + count;
         if (i >= limit)
             goto slots_exhausted;
         if (!model->visible) {
@@ -118,7 +119,7 @@ found:
                       (((const RiderMotion *)rider)->entry->flags & 0x08000000))) {
             int i;
             HorseDisplay *other = gDData;
-            for (i = 0; i < 28; i++, other++) {
+            for (i = 0; i < DISP_UNITS; i++, other++) {
                 if (rider == other->owner) {
                     other->coord->parent = &model->coord[20];
                     break;

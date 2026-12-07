@@ -3,6 +3,7 @@
 #include "009_gsfunc.h"
 #include "020_stage.h"
 #include "247_libvu0.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 
 typedef unsigned int U;
 typedef unsigned long long u64;
@@ -143,15 +144,15 @@ void CheckDispUnit(void)
     if ((gGameMode & 0x12) != 2 && !gPlayerData.body->visible)
         gPlayerData.disp = SetDispModel(gPlayerData.unit);
     {
-        unsigned int last_slot_offset = 55 * sizeof(*disp);
+        unsigned int last_slot_offset = (DISP_SLOTS - 1) * sizeof(*disp);
         char *first_slot = (char *)gDData;
 
         disp = (Disp *)(first_slot + last_slot_offset);
     }
-    for (i = 55; i >= 0; i--, disp--) {
+    for (i = DISP_SLOTS - 1; i >= 0; i--, disp--) {
         if (!disp->visible)
             continue;
-        if (i < 28) {
+        if (i < DISP_UNITS) {
             int level;
             Packet *packet;
 

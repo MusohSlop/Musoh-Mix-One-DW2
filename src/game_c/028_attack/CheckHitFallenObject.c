@@ -1,6 +1,7 @@
 #include "ee_macros.h"
 #include "042_maindata.h"
 #include "058_mobcon.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 
 typedef unsigned long long U64;
 
@@ -113,7 +114,7 @@ void CheckHitFallenObject(void)
     }
 
     d = gDData;
-    for (n = 0; n < 27; n++, d++) {
+    for (n = 0; n < DISP_UNITS - 1; n++, d++) {
         if (d->active) {
             FragEntry *f = pFragRockHead;
             int i;

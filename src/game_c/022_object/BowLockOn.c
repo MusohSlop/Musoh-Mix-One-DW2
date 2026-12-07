@@ -1,4 +1,5 @@
 #include "022_object.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the lock is read and written through dw2_fileptr.h (x86-64: a heap offset in the 4-byte slot; 022_object.h) */
@@ -20,11 +21,11 @@ void BowLockOn(BowPlayer *player)
     if (!unit) {
         BowUnit *units;
         float best = 2.0f;
-        int i, found = 28;
+        int i, found = DISP_UNITS;
 
         unit = gDData;
         units = unit;
-        for (i = 0; i < 28; i++, unit++) {
+        for (i = 0; i < DISP_UNITS; i++, unit++) {
             if (unit->active && unit->info->kind && unit->info->side != self->info->side
                 && !(*unit->actor->state & 0x2440)) {
                 float x = ee_fabs_mask(unit->screen[0]) / unit->screen[2];
@@ -36,7 +37,7 @@ void BowLockOn(BowPlayer *player)
                 }
             }
         }
-        if (found < 28) {
+        if (found < DISP_UNITS) {
             unit = &units[found];
             player->lock = DW2_HEAP_WORD((BowTarget *)unit->info);
         } else
@@ -71,11 +72,11 @@ void BowLockOn(BowPlayer *player)
     if (!unit) {
         BowUnit *units;
         float best = 2.0f;
-        int i, found = 28;
+        int i, found = DISP_UNITS;
 
         unit = gDData;
         units = unit;
-        for (i = 0; i < 28; i++, unit++) {
+        for (i = 0; i < DISP_UNITS; i++, unit++) {
             if (unit->active && unit->info->kind && unit->info->side != self->info->side
                 && !(*unit->actor->state & 0x2440)) {
                 float x = ee_fabs_mask(unit->screen[0]) / unit->screen[2];
@@ -87,7 +88,7 @@ void BowLockOn(BowPlayer *player)
                 }
             }
         }
-        if (found < 28) {
+        if (found < DISP_UNITS) {
             unit = &units[found];
             player->lock = (BowTarget *)unit->info;
         } else

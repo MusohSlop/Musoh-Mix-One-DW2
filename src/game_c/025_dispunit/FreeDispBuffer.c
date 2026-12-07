@@ -4,6 +4,7 @@ typedef struct DispData { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER
 #else
 typedef struct DispData { char pad0[38]; signed char used; char pad27[0x21e0 - 39]; } DispData;
 #endif
+#include "disp_slots.h"
 extern DispData *gDData;
 extern void ClearDispModel(DispData *);
 extern void FreeDispData(DispData *);
@@ -14,7 +15,7 @@ void FreeDispBuffer(void)
     int i;
     DispData *data;
 
-    i = 55;
+    i = DISP_SLOTS - 1;
     data = gDData + i;
 
     for (; i >= 0; i--) {
@@ -23,8 +24,11 @@ void FreeDispBuffer(void)
         data--;
     }
     data = gDData;
-    for (i = 55; i >= 0; i--, data++) {
+    for (i = DISP_SLOTS - 1; i >= 0; i--, data++) {
         FreeDispData(data);
     }
     free(gDData);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    dw2_disp_closed();
+#endif
 }

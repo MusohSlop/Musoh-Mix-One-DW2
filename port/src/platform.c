@@ -66,7 +66,9 @@ static void run_handlers(int cause)
 }
 
 /* DW2_UNITLOG=N: every N vertical blanks, the display slots (008_mdlview's gDData): the game mode, which of the
-   28 unit slots and the 28 horse slots are shown, and the first unit's two weapon models (pointer, packet count) */
+   first 28 unit slots and of the first 28 horse slots are shown, how many of all the battle's are (EVERY UNIT DRAWN
+   gives it more than 28 of each: disp_slots.c), and the first unit's two weapon models (pointer, packet count) */
+extern int dw2_disp_more;                   /* disp_slots.c: slots beyond the PS2's 28 */
 int snprintf(char *s, __SIZE_TYPE__ n, const char *f, ...);
 int open(const char *path, int flags, ...);
 int write(int fd, const void *buf, __SIZE_TYPE__ n);
@@ -107,8 +109,9 @@ int dw2_in_heap(__UINTPTR_TYPE__ a);                 /* heap.c */
 static void unit_probe(void)
 {
     static int every = -2;
-    char line[160];
-    unsigned int units = 0, horses = 0, i, n[2] = { 0, 0 };
+    char line[224];
+    unsigned int units = 0, horses = 0, shown = 0, rode = 0, i, n[2] = { 0, 0 };
+    unsigned int slots = 28u + (unsigned int)dw2_disp_more;
     __UINTPTR_TYPE__ w[2] = { 0, 0 };
     if (every == -2) {
         const char *e = getenv("DW2_UNITLOG");
@@ -116,17 +119,24 @@ static void unit_probe(void)
     }
     if (every <= 0 || vblank_count % (unsigned int)every || !&gDData || !gDData)
         return;
-    for (i = 0; i < 28; i++) {
-        if (gDData[i * UL_UNIT + UL_ACTIVE]) units |= 1u << i;
-        if (gDData[(i + 28) * UL_UNIT + UL_ACTIVE]) horses |= 1u << i;
+    for (i = 0; i < slots; i++) {
+        if (gDData[i * UL_UNIT + UL_ACTIVE]) {
+            shown++;
+            if (i < 28) units |= 1u << i;
+        }
+        if (gDData[(i + slots) * UL_UNIT + UL_ACTIVE]) {
+            rode++;
+            if (i < 28) horses |= 1u << i;
+        }
     }
     for (i = 0; i < 2; i++) {
         w[i] = *(__UINTPTR_TYPE__ *)(gDData + UL_MODEL(i));
         if (UL_IN_RAM(w[i]))
             n[i] = *(unsigned int *)(w[i] + UL_COUNT);
     }
-    snprintf(line, sizeof line, "mode %x units %07x horses %07x coords %d bones %d weapon " UL_PX " (%u) " UL_PX " (%u)", (unsigned int)gGameMode, units,
-             horses, *(short *)(gDData + UL_COORDS), *(short *)(gDData + UL_BONES), (UL_PV)w[0], n[0], (UL_PV)w[1], n[1]);
+    snprintf(line, sizeof line, "mode %x units %07x horses %07x (%u and %u of %u) coords %d bones %d weapon " UL_PX " (%u) " UL_PX " (%u)",
+             (unsigned int)gGameMode, units, horses, shown, rode, slots, *(short *)(gDData + UL_COORDS),
+             *(short *)(gDData + UL_BONES), (UL_PV)w[0], n[0], (UL_PV)w[1], n[1]);
     dw2_log("units: ", line);
     {   /* once: the start of the first weapon's first packet (the VIF codes of a rigid model) */
         static int dumped;

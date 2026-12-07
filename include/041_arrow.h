@@ -4,8 +4,9 @@
 #include "ee_macros.h"
 
 #define ARROW_MAX 50
-#define ARROW_UNIT_MAX 56
-#define ARROW_HIT_UNIT_MAX 28
+#include "disp_slots.h"   /* the display slots: DISP_UNITS units, then horses (EVERY UNIT DRAWN on the PC) */
+#define ARROW_UNIT_MAX DISP_SLOTS
+#define ARROW_HIT_UNIT_MAX DISP_UNITS
 
 typedef struct ArrowUnitInfo {
     unsigned char pad0[21];

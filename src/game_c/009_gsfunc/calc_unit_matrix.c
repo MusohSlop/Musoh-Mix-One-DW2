@@ -6,6 +6,7 @@
 #include "ee_macros.h"
 #include "ee_float.h"
 #include "region.h"
+#include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
 /* Europe runs at 50 Hz: per-frame speeds, steps and the motion thresholds tied to them are the US value
    times 1.2 (folded in single precision: 14.0f * 1.2f is 16.8f's 0x41866667). */
 #ifndef PAL_SCALE
@@ -185,7 +186,7 @@ void calc_unit_matrix(void)
     float h, dist;
     int i, mode, flag, no;
 
-    for (i = 55, d = &gDData[i]; i >= 0; i--, d--) {
+    for (i = DISP_SLOTS - 1, d = &gDData[i]; i >= 0; i--, d--) {
         CuCoord *c;
         unsigned int j;
         if (!d->active) continue;
@@ -239,11 +240,11 @@ void calc_unit_matrix(void)
 
     if (!(gGameMode & 6) || (gGameMode & 0x10)) {
         check_chara_coregion();
-        for (i = 0, d = gDData; i < 56; i++, d++) {
+        for (i = 0, d = gDData; i < DISP_SLOTS; i++, d++) {
             if (!d->active) continue;
             m = d->motion;
             if (m->horse) continue;
-            if (i < 28) {
+            if (i < DISP_UNITS) {
                 /* WALK THROUGH GATES (0x2118d4): the player's own walls are not asked for, as for anyone else */
                 flag = MOD_PICK(WALK_GATES, d->info->type, 1) ? 1 : 2;
                 ee_copy16(from, m->pos);
@@ -342,7 +343,7 @@ void calc_unit_matrix(void)
     }
 
     if (!(gGameMode & 4)) {
-        for (i = 55, d = &gDData[i]; i >= 0; i--, d--) {
+        for (i = DISP_SLOTS - 1, d = &gDData[i]; i >= 0; i--, d--) {
             CuChara *cp;
             if (!d->active) continue;
             m = d->motion;
@@ -381,7 +382,7 @@ set_y:
         }
     }
 
-    for (i = 0, d = gDData; i < 56; i++, d++) {
+    for (i = 0, d = gDData; i < DISP_SLOTS; i++, d++) {
         if (!d->active) continue;
         {
             CuCoord *mc = &d->motion->coord;

@@ -8,6 +8,7 @@
    address and nothing reads a hardware register. */
 
 #include "dw2_word.h"
+#include "dw2_host.h"                  /* DW2_THREAD_BLOCK: which thread has the display slots' pool open */
 /* (a size the game passes: the low 32 bits of the register, whatever width the caller's declaration gives it) */
 typedef unsigned int dw2_size_t;
 void *mmap(void *addr, __SIZE_TYPE__ len, int prot, int flags, int fd, long off);
@@ -20,6 +21,17 @@ char *getenv(const char *name);
 #define MAP_ANONYMOUS 0x20
 
 static dw2_uptr heap_lo, heap_hi;       /* the allocator's arena (heap_arena) */
+/* The display slots' pool (EVERY UNIT DRAWN, disp_slots.c): memory just above the arena, from the same mapping, so a
+   pointer into it is a heap offset a 4-byte word can keep (dw2_fileptr.h). While the game's thread has it open
+   (dw2_heap_pool), malloc and memalign take from it in order and free gives nothing back; opening it again starts
+   it over. It is not the arena: a battle loaded without the switch never touches it and the heap is the PS2's. */
+#if __SIZEOF_POINTER__ == 8
+#define POOL_SIZE 0x03000000u
+#else
+#define POOL_SIZE 0x02000000u
+#endif
+static dw2_uptr pool_lo, pool_hi, pool_at;
+static void *pool_thread;          /* the thread that has it open (its DW2_THREAD_BLOCK), or 0 */
 #if __SIZEOF_POINTER__ == 8
 /* the arena's start, for a heap pointer the game keeps in a 4-byte word (dw2_fileptr.h DW2_HEAP_AT) */
 char *dw2_heap_base;
@@ -78,13 +90,15 @@ static void heap_arena(void)
     if (!getenv("DW2_HEAPAT") && getenv("DW2_DIGEST"))
         hint = 0xa4000000u;                        /* (a digest run: away from the process's own mappings) */
     {
-        p = mmap((void *)hint, size + 0x10000u, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        p = mmap((void *)hint, size + 0x10000u + POOL_SIZE, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
         if (p == (char *)-1) {
             dw2_log("cannot allocate the game's heap", 0);
             _exit(5);
         }
         heap_lo = ((dw2_uptr)p + 0xffffu) & ~(dw2_uptr)0xffffu;
         heap_hi = heap_lo + size;
+        pool_lo = pool_at = heap_hi;
+        pool_hi = pool_lo + POOL_SIZE;
     }
 #if __SIZEOF_POINTER__ == 8
     dw2_heap_base = (char *)heap_lo;
@@ -162,6 +176,32 @@ void dw2_heap_bounds(dw2_uptr *lo, dw2_uptr *hi)
     *hi = heap_hi;
 }
 #endif
+
+/* the display slots' pool (above): 1 opens it for this thread, from its start; 0 closes it. Returns the bytes
+   taken since it was last opened. */
+static void dw2_heap_init(void);
+unsigned int dw2_heap_pool(int on)
+{
+    dw2_heap_init();
+    if (on)
+        pool_at = pool_lo;
+    pool_thread = on ? DW2_THREAD_BLOCK() : 0;
+    return (unsigned int)(pool_at - pool_lo);
+}
+
+static void *pool_take(dw2_size_t n, dw2_size_t align)
+{
+    dw2_uptr p;
+    if (align < 16)
+        align = 16;
+    p = (pool_at + align - 1) & ~(dw2_uptr)(align - 1);
+    if (p + n > pool_hi) {
+        dw2_log("heap: the display slots' pool is full", 0);
+        _exit(5);
+    }
+    pool_at = p + ((n + 15u) & ~15u);
+    return (void *)p;
+}
 
 /* an address inside the game's heap (the crash log's argument dumps, runtime.c) */
 int dw2_in_heap(dw2_uptr a)
@@ -593,6 +633,8 @@ static void span_mark(void *p, void *fp)
 void *malloc(dw2_size_t n)
 {
     void *fp, *p;
+    if (pool_thread && DW2_THREAD_BLOCK() == pool_thread)
+        return pool_take(n, 16);
     DW2_FRAME(fp);
     p = alloc_aligned(n, 16);
     heap_log(n, p, fp);
@@ -603,6 +645,8 @@ void *malloc(dw2_size_t n)
 void *memalign(dw2_size_t align, dw2_size_t n)
 {
     void *fp, *p;
+    if (pool_thread && DW2_THREAD_BLOCK() == pool_thread)
+        return pool_take(n, align);
     DW2_FRAME(fp);
     p = alloc_aligned(n, align);
     heap_log(n, p, fp);
@@ -739,6 +783,8 @@ void free(void *p)
 {
     if (!p)
         return;
+    if (pool_hi && (dw2_uptr)p - pool_lo < POOL_SIZE)
+        return;                             /* (the display slots' pool: given back when it opens again) */
     if (heap_checking()) {
         void *fp;
         DW2_FRAME(fp);
@@ -795,11 +841,12 @@ static void heap_release(void *p)
 
 void *calloc(dw2_size_t a, dw2_size_t b)
 {
-    dw2_size_t n = a * b, i;
-    unsigned char *p = malloc(n);
+    /* (memalign, not malloc: GCC makes a malloc whose block is then zeroed a call to calloc, which made this function
+       jump to itself for ever in the 32-bit programs; nothing called calloc until EVERY UNIT DRAWN's slots) */
+    dw2_size_t n = a * b;
+    unsigned char *p = memalign(16, n);
     if (p)
-        for (i = 0; i < n; i++)
-            p[i] = 0;
+        __builtin_memset(p, 0, n);
     return p;
 }
 

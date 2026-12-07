@@ -18,11 +18,20 @@ u64 StoreClearColor(void) { return gClearColor; }
 void LoadClearColor(u64 color) { gClearColor = color; }
 void set_user_callback(void (*callback)(void)) { gUserCallBack = callback; }
 void reset_user_callback(void) { gUserCallBack = 0; }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "disp_slots.h"     /* PC: up to the battle's own number of slots (EVERY UNIT DRAWN) */
+void SetMaxDispCnt(int count)
+{
+    if (count < 0) count = 0;
+    gMaxDispCnt = count < DISP_UNITS + 1 ? count : DISP_UNITS;
+}
+#else
 void SetMaxDispCnt(int count)
 {
     if (count < 0) count = 0;
     gMaxDispCnt = count < 29 ? count : 28;
 }
+#endif
 void *GetGobjHeap(int size) { pGobjHeap += size; return pGobjHeap - size; }
 void *GetFobjHeap(int size) { pFobjHeap += size; return pFobjHeap - size; }
 void *GetLineHeap(int size) { pLineHeap += size; return pLineHeap - size; }
