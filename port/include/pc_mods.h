@@ -9,6 +9,7 @@
 enum {
     MOD_NO_INTERLACE,
     MOD_DRAW_DISTANCE,
+    MOD_NO_FOG,
     MOD_MAX_UNITS,
     MOD_ALL_UNITS,
     MOD_NO_MODEL_CULL,
@@ -78,5 +79,5 @@ enum {
 extern int dw2_mods[DW2_MOD_COUNT];
 #define MOD(x) (dw2_mods[MOD_##x])
 /* their names in the file that keeps them (port/src/mods.c) */
-#define DW2_MOD_NAMES "no_interlace", "draw_distance", "max_units", "all_units", "no_model_cull", "no_black_bars", "widescreen", "fov", "high_camera", "intro_blur_fix", "no_hud", "healthbars", "name_life", "no_turnlock", "no_musou_pause", "l1_camera", "ride_anywhere", "mounted_pickup", "inf_time", "no_ko_steal", "skip_with_x", "no_idle_timer", "items_60s", "cpu_hit_sparks", "guard_same_motion", "no_item_glow", "minimap_officers", "cpu_juggle", "player_juggle", "no_meet_events", "he_jin_event", "ally_healthbars", "cpu_inventory", "no_item_use", "army_advance", "reveal_hidden", "gates_forever", "aggressive_ai", "higher_ai", "full_musou", "scaling_override", "scaling_cleared", "very_hard", "guards_stay", "no_guard_break", "ai_attacks", "officer_kos", "anti_air_fix", "better_archers", "officers_stay", "all_resurrect", "full_strings", "ai_walk", "cpu_guards", "guard_formation", "walk_gates", "cpu_features", "player_knockdown", "cpu_kill_msg", "cpu_messages", "cpu_stats", "weather", "play_as", "guard_model", "guard_motion", "guard_color_fix"
+#define DW2_MOD_NAMES "no_interlace", "draw_distance", "no_fog", "max_units", "all_units", "no_model_cull", "no_black_bars", "widescreen", "fov", "high_camera", "intro_blur_fix", "no_hud", "healthbars", "name_life", "no_turnlock", "no_musou_pause", "l1_camera", "ride_anywhere", "mounted_pickup", "inf_time", "no_ko_steal", "skip_with_x", "no_idle_timer", "items_60s", "cpu_hit_sparks", "guard_same_motion", "no_item_glow", "minimap_officers", "cpu_juggle", "player_juggle", "no_meet_events", "he_jin_event", "ally_healthbars", "cpu_inventory", "no_item_use", "army_advance", "reveal_hidden", "gates_forever", "aggressive_ai", "higher_ai", "full_musou", "scaling_override", "scaling_cleared", "very_hard", "guards_stay", "no_guard_break", "ai_attacks", "officer_kos", "anti_air_fix", "better_archers", "officers_stay", "all_resurrect", "full_strings", "ai_walk", "cpu_guards", "guard_formation", "walk_gates", "cpu_features", "player_knockdown", "cpu_kill_msg", "cpu_messages", "cpu_stats", "weather", "play_as", "guard_model", "guard_motion", "guard_color_fix"
 #endif

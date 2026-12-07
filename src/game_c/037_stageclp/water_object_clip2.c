@@ -49,6 +49,10 @@ void water_object_clip2(int mode)
                 renew_water_anim(base, object);
             }
             stage_push_link(object, 6);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            if (StLink == 0)        /* PC: the push filled the list and drew it (the PS2's range never fills it) */
+                continue;
+#endif
             StLink->z = param->z;
         }
     }

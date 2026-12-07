@@ -11,6 +11,7 @@
    officers' item table, a unit's entry in the bodyguard table): dw2_mods_changed puts the table's words in or
    takes them out again, keeping what the game had. */
 #include "pc_mods.h"
+#include "mods.h"                  /* DW2_NOFOG_FAR */
 
 int open(const char *path, int flags, ...);
 int read(int fd, void *buf, __SIZE_TYPE__ n);
@@ -150,12 +151,21 @@ static void hold_byte(int on, unsigned char *at, int value, Kept *k)
    while a word of the game's memory reads as it does when an event's controller is running (the head of the
    list of them, TopOfEvContObj, is then a place in their buffer, and 0 otherwise): then the game's code is
    as it was, so an event sets the range it wants. dw2_mod_far says the far range is in force; dw2_mod_fog is
-   the range the game meant meanwhile, put back when the modification is switched off. */
-extern float Fog_inf[6];                            /* 020_stage: [2] near, [3] far */
+   the range the game meant meanwhile, put back when the modification is switched off.
+
+   NO FOG (the port's) does the same with a range past the map's far corner (DW2_NOFOG_FAR, include/mods.h), and
+   besides: the fog's value at the far end (Fog_inf[0]) is held at the near end's, 255, so the game's own fog
+   arithmetic (stage_calc_fog_fab) gives no fog at any distance for the stage, the models, the shadows and the
+   effects, events included; the stage's clip range (Far_plus, the cells and objects drawn: make_stage_clip_matrix,
+   calc_wview_clip_corner) reaches as far, and SetView's depth range does (MOD_PICK there). Units are drawn as far
+   as the range, as the game draws them up to its fog's far end (bInViewVolumeXZ, CheckDispUnit). */
+extern float Fog_inf[6];                            /* 020_stage: [0] fog at the far end, [2] near, [3] far */
+extern float Far_plus;                              /* 037_stageclp: the stage's clip range beyond 5000 */
 extern unsigned char TopOfEvContObj[sizeof(void *)];
 int dw2_mod_far;
 float dw2_mod_fog[2];
 static char fog_held;
+static float fog_now[2];                            /* the range held while fog_held */
 #define FOG_NEAR 9800.0f
 #define FOG_FAR 10800.0f
 
@@ -166,32 +176,44 @@ void dw2_mod_fog_game(float *near_far)
         return;
     dw2_mod_fog[0] = near_far[0];
     dw2_mod_fog[1] = near_far[1];
-    near_far[0] = FOG_NEAR;
-    near_far[1] = FOG_FAR;
+    near_far[0] = fog_now[0];
+    near_far[1] = fog_now[1];
 }
 
 static void fog_tick(void)
 {
+    static Kept fog_end;
+    static char plus_held;
     __UINTPTR_TYPE__ event_runs;           /* (the list's head: a pointer) */
-    int far;
+    int far, nofog = MOD(NO_FOG), wanted = nofog || MOD(DRAW_DISTANCE);
+    float want_near = nofog ? DW2_NOFOG_FAR - 1000.0f : FOG_NEAR, want_far = nofog ? DW2_NOFOG_FAR : FOG_FAR;
+    float none = 255.0f;
     memcpy(&event_runs, TopOfEvContObj, sizeof event_runs);
-    far = MOD(DRAW_DISTANCE) && !event_runs;
+    far = wanted && !event_runs;
     if (far) {
-        if (!fog_held || Fog_inf[2] != FOG_NEAR || Fog_inf[3] != FOG_FAR) {     /* the game's own (an event's) */
+        if (!fog_held || Fog_inf[2] != fog_now[0] || Fog_inf[3] != fog_now[1]) {   /* the game's own (an event's) */
             dw2_mod_fog[0] = Fog_inf[2];
             dw2_mod_fog[1] = Fog_inf[3];
         }
-        Fog_inf[2] = FOG_NEAR;
-        Fog_inf[3] = FOG_FAR;
+        fog_now[0] = Fog_inf[2] = want_near;
+        fog_now[1] = Fog_inf[3] = want_far;
         fog_held = 1;
-    } else if (fog_held && !MOD(DRAW_DISTANCE)) {
-        if (Fog_inf[2] == FOG_NEAR && Fog_inf[3] == FOG_FAR) {
+    } else if (fog_held && !wanted) {
+        if (Fog_inf[2] == fog_now[0] && Fog_inf[3] == fog_now[1]) {
             Fog_inf[2] = dw2_mod_fog[0];
             Fog_inf[3] = dw2_mod_fog[1];
         }
         fog_held = 0;
     }
     dw2_mod_far = far;
+    hold(nofog, &Fog_inf[0], &none, sizeof none, &fog_end);
+    if (nofog) {
+        Far_plus = DW2_NOFOG_FAR - 5000.0f;
+        plus_held = 1;
+    } else if (plus_held) {                 /* (the game's: its fog's far end, less 5000, set_sight_stage_range) */
+        Far_plus = (fog_held ? dw2_mod_fog[1] : Fog_inf[3]) - 5000.0f;
+        plus_held = 0;
+    }
 }
 
 /* every vertical blank (port/src/platform.c), on the game's thread */

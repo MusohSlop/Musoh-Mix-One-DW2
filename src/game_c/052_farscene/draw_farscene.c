@@ -40,6 +40,13 @@ static void fs_record(void *packet,Header152 *h,int qwc,int n,int gour){
  d2_close(packet);
 }
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC, a wide picture: the strips are tiled over the columns beside the 640 too (port/src/services.c dw2_pc_wide), more
+   of the same panorama as the camera's view is wider, never a tile stretched; drawn in batches of the game's four
+   records (fs_record copies their words), and marked so that the renderer does not cut them at the 640 */
+extern int dw2_pc_wide(void);
+extern void dw2_gpu_wide_mark(const void *at, unsigned int size, int side);
+#endif
 static __inline__ void SetXY(Sprite152*p,int*v){p->xy0.x=v[0];p->xy0.y=v[1];p->xy0.z=1;p->xy1.x=v[2];p->xy1.y=v[3];p->xy1.z=1;}
 /* Inlined body of the established calcOffsetFScene helper. */
 static __inline__ void CalcOffset(float *x,float *y){
@@ -65,8 +72,8 @@ void draw_farscene(void){
  if(vertical>0)return;
  {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-  float clipped;
-  int any=0;
+  float clipped,pad=(float)dw2_pc_wide();
+  int any=0,total;
   height=-vertical;
   width=gResH;
   resv=gResV;
@@ -106,23 +113,28 @@ void draw_farscene(void){
   sceVu0ITOF0Vector(v,fixed);
   xoff-=(v[3]+1.0f)*tile;
   bottomoff-=(v[1]+1.0f)*tile;
+  while(xoff>-pad){xoff-=tile;phase--;}           /* (a wide picture: from the left column on) */
+  while(bottomoff>-pad)bottomoff-=tile;
+  if(pad>0)dw2_gpu_wide_mark(&Fscenes[DW2_FRAME_PARITY],sizeof(Scene152),2);
   if(maindata.stage==6||maindata.stage==7){
    offset=0;
    if(maindata.stage==6)offset=40.0f;
    texture=2;
    if(height-offset>0){
-    p=Fscenes[DW2_FRAME_PARITY].bottom;
-    count=0;
-    for(;count<4 && !(screenx+bottomoff>screenx+width);count++,p++){
-     v[0]=bottomoff+screenx;
-     v[1]=lower-offset;
-     v[2]=(screenx+tile)+bottomoff;
-     v[3]=upper-offset;
-     sceVu0FTOI4Vector(fixed,v);bottomoff+=tile;SetXY(p,fixed);
-     p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
-    }
-    size=count*80;
-    fs_record(packet,&Fscenes[DW2_FRAME_PARITY].h3,(size+sizeof(Header152))>>4,count,0);
+    do{
+     p=Fscenes[DW2_FRAME_PARITY].bottom;
+     count=0;
+     for(;count<4 && !(screenx+bottomoff>screenx+width+pad);count++,p++){
+      v[0]=bottomoff+screenx;
+      v[1]=lower-offset;
+      v[2]=(screenx+tile)+bottomoff;
+      v[3]=upper-offset;
+      sceVu0FTOI4Vector(fixed,v);bottomoff+=tile;SetXY(p,fixed);
+      p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
+     }
+     size=count*80;
+     fs_record(packet,&Fscenes[DW2_FRAME_PARITY].h3,(size+sizeof(Header152))>>4,count,0);
+    }while(count==4 && !(screenx+bottomoff>screenx+width+pad));
     any=1;
    }
    {
@@ -130,8 +142,8 @@ void draw_farscene(void){
     offset=500.0f;
     sun_y=height-th+24.0f;
     if(sun_y+32.0f>0 &&sun_y<resv){
-     float right=width-offset;
-     if(horizontal<offset+64.0f||horizontal>1024.0f-right){
+     float right=width+pad-offset;                 /* (the sun: seen in the side columns too) */
+     if(horizontal<offset+64.0f+pad||horizontal>1024.0f-right){
       q=&Fscenes[DW2_FRAME_PARITY].corner;
       q->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
       if(horizontal>1024.0f-right)v[0]=screenx+(offset+1024.0f-horizontal);
@@ -153,21 +165,24 @@ void draw_farscene(void){
    }
   }
   if(maindata.stage!=7){
-   p=Fscenes[DW2_FRAME_PARITY].top;
-   count=0;
-   for(;count<4 && !(screenx+width<screenx+xoff);count++,p++){
-    v[2]=(screenx+tile)+xoff;
-    v[1]=(screeny+height)-th;
-    v[3]=screeny+height;
-    p->tag[2]=Fscene_tex0[texture+((phase+count)&1)];
-    v[0]=xoff+screenx;
-    xoff+=tile;
-    sceVu0FTOI4Vector(fixed,v);
-    SetXY(p,fixed);
-    p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
-   }
-   size=count*80;
-   fs_record(packet,&Fscenes[DW2_FRAME_PARITY].h1,(size+sizeof(Header152))>>4,count,0);
+   total=0;
+   do{
+    p=Fscenes[DW2_FRAME_PARITY].top;
+    count=0;
+    for(;count<4 && !(screenx+width+pad<screenx+xoff);count++,p++,total++){
+     v[2]=(screenx+tile)+xoff;
+     v[1]=(screeny+height)-th;
+     v[3]=screeny+height;
+     p->tag[2]=Fscene_tex0[texture+((phase+total)&1)];
+     v[0]=xoff+screenx;
+     xoff+=tile;
+     sceVu0FTOI4Vector(fixed,v);
+     SetXY(p,fixed);
+     p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
+    }
+    size=count*80;
+    fs_record(packet,&Fscenes[DW2_FRAME_PARITY].h1,(size+sizeof(Header152))>>4,count,0);
+   }while(count==4 && !(screenx+width+pad<screenx+xoff));
    any=1;
   }
  if(any)d2_source_none(packet);

@@ -8,9 +8,10 @@ typedef struct { const char *name; int value; int chara; } PcmChoice;   /* chara
 enum { PCM_LIST_NONE, PCM_LIST_WEATHER, PCM_LIST_NPC, PCM_LIST_GUARD_MODEL, PCM_LIST_GUARD_MOTION };
 #if DW2_REGION == DW2_REGION_FR
 static const char *const pcm_category[5] = { "VISUELS", "JOUABILITE", "DIFFICULTE", "FONCTIONS CPU", "EXTRAS" };
-static const PcmRow pcm_row[66] = {
+static const PcmRow pcm_row[67] = {
     { MOD_NO_INTERLACE, 0, PCM_LIST_NONE, "Sans entrelacement", "Dessine les deux trames \261 l'identique : plus de tremblement." },
     { MOD_DRAW_DISTANCE, 0, PCM_LIST_NONE, "Distance d'affichage", "Augmente la distance d'affichage et du brouillard." },
+    { MOD_NO_FOG, 0, PCM_LIST_NONE, "Sans brouillard", "Plus de brouillard : tout le champ de bataille est dessin\262, jusqu'au bord de la carte." },
     { MOD_MAX_UNITS, 0, PCM_LIST_NONE, "Plus d'unit\262s affich\262es", "Jusqu'\261 27 unit\262s dessin\262es \261 la fois au lieu de 20." },
     { MOD_ALL_UNITS, 0, PCM_LIST_NONE, "Toutes les unit\262s", "Toutes les unit\262s en vue sont affich\262es et combattent. Effet \261 la prochaine bataille." },
     { MOD_NO_MODEL_CULL, 0, PCM_LIST_NONE, "Pas de disparition", "Les unit\262s ne disparaissent plus avec la distance en plein combat." },
@@ -86,9 +87,10 @@ static const PcmChoice pcm_guard_model[39] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2,
 static const PcmChoice pcm_guard_motion[24] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 }, { 0, 7, 7 }, { 0, 8, 8 }, { 0, 9, 9 }, { 0, 10, 10 }, { 0, 11, 11 }, { 0, 12, 12 }, { 0, 13, 13 }, { "Arc", 14, -1 }, { "Arbal\263te", 15, -1 }, { "Ep\262e de soldat", 16, -1 }, { "Ep\262e", 17, -1 }, { "Ep\262e de souverain", 18, -1 }, { "Dame", 19, -1 }, { "Lance de soldat", 20, -1 }, { "Lance", 21, -1 }, { "Hallebarde de soldat", 22, -1 }, { "Hallebarde", 23, -1 } };
 #elif DW2_REGION == DW2_REGION_DE
 static const char *const pcm_category[5] = { "GRAFIK", "SPIELABLAUF", "SCHWIERIGKEIT", "CPU-FUNKTIONEN", "EXTRAS" };
-static const PcmRow pcm_row[66] = {
+static const PcmRow pcm_row[67] = {
     { MOD_NO_INTERLACE, 0, PCM_LIST_NONE, "Kein Zeilensprung", "Zeichnet beide Halbbilder gleich: kein Zittern mehr." },
     { MOD_DRAW_DISTANCE, 0, PCM_LIST_NONE, "Sichtweite", "Erh}ht die Zeichen- und Nebelweite." },
+    { MOD_NO_FOG, 0, PCM_LIST_NONE, "Kein Nebel", "Kein Entfernungsnebel: das ganze Schlachtfeld wird gezeichnet, bis zum Kartenrand." },
     { MOD_MAX_UNITS, 0, PCM_LIST_NONE, "Mehr Einheiten sichtbar", "Bis zu 27 Einheiten werden gleichzeitig gezeichnet statt 20." },
     { MOD_ALL_UNITS, 0, PCM_LIST_NONE, "Alle Einheiten", "Alle Einheiten im Blick werden gezeigt und k{mpfen. Ab der n{chsten Schlacht." },
     { MOD_NO_MODEL_CULL, 0, PCM_LIST_NONE, "Kein Verschwinden", "Einheiten verschwinden mitten im Kampf nicht mehr mit der Entfernung." },
@@ -164,9 +166,10 @@ static const PcmChoice pcm_guard_model[39] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2,
 static const PcmChoice pcm_guard_motion[24] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 }, { 0, 7, 7 }, { 0, 8, 8 }, { 0, 9, 9 }, { 0, 10, 10 }, { 0, 11, 11 }, { 0, 12, 12 }, { 0, 13, 13 }, { "Bogen", 14, -1 }, { "Armbrust", 15, -1 }, { "Soldatenschwert", 16, -1 }, { "Schwert", 17, -1 }, { "Herrscherschwert", 18, -1 }, { "Dame", 19, -1 }, { "Soldatenspeer", 20, -1 }, { "Speer", 21, -1 }, { "Soldatenhellebarde", 22, -1 }, { "Hellebarde", 23, -1 } };
 #elif DW2_REGION == DW2_REGION_JP
 static const char *const pcm_category[5] = { "\211\346\226\312", "\203\126\203\130\203\145\203\200", "\223\357\210\325\223\170", "\202\142\202\157\202\164\213\100\224\134", "\202\273\202\314\221\274" };
-static const PcmRow pcm_row[66] = {
+static const PcmRow pcm_row[67] = {
     { MOD_NO_INTERLACE, 0, PCM_LIST_NONE, "\203\103\203\223\203\136\201\133\203\214\201\133\203\130\226\263\214\370", "\223\361\202\302\202\314\203\164\203\102\201\133\203\213\203\150\202\360\223\257\202\266\210\312\222\165\202\311\202\246\202\252\202\253\201\101\211\346\226\312\202\314\227\150\202\352\202\360\202\310\202\255\202\265\202\334\202\267\201\102" },
     { MOD_DRAW_DISTANCE, 0, PCM_LIST_NONE, "\211\223\202\255\202\334\202\305\225\134\216\246", "\211\223\202\255\202\314\214\151\220\106\202\334\202\305\225\134\216\246\202\265\201\101\202\253\202\350\202\340\211\223\202\255\202\310\202\350\202\334\202\267\201\102" },
+    { MOD_NO_FOG, 0, PCM_LIST_NONE, "\202\253\202\350\202\360\202\310\202\255\202\267", "\202\253\202\350\202\360\202\310\202\255\202\265\201\101\203\175\203\142\203\166\202\314\222\133\202\334\202\305\220\355\217\352\221\123\221\314\202\360\225\134\216\246\202\265\202\334\202\267\201\102" },
     { MOD_MAX_UNITS, 0, PCM_LIST_NONE, "\225\134\216\246\220\154\220\224\202\360\221\235\202\342\202\267", "\223\257\216\236\202\311\225\134\216\246\202\267\202\351\220\154\220\224\202\360\202\121\202\117\220\154\202\251\202\347\202\121\202\126\220\154\202\311\221\235\202\342\202\265\202\334\202\267\201\102" },
     { MOD_ALL_UNITS, 0, PCM_LIST_NONE, "\221\123\210\365\202\360\225\134\216\246", "\214\251\202\246\202\351\225\272\216\155\202\360\221\123\210\365\225\134\216\246\202\265\201\101\221\123\210\365\202\252\220\355\202\242\202\334\202\267\201\102\216\237\202\314\220\355\223\254\202\251\202\347\227\114\214\370\202\305\202\267\201\102" },
     { MOD_NO_MODEL_CULL, 0, PCM_LIST_NONE, "\225\272\216\155\202\252\217\301\202\246\202\351\202\314\202\360\226\150\202\256", "\220\355\223\254\222\206\202\311\211\223\202\255\202\314\225\272\216\155\202\252\213\175\202\311\217\301\202\246\202\351\202\314\202\360\226\150\202\254\202\334\202\267\201\102" },
@@ -242,9 +245,10 @@ static const PcmChoice pcm_guard_model[39] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2,
 static const PcmChoice pcm_guard_motion[24] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 }, { 0, 7, 7 }, { 0, 8, 8 }, { 0, 9, 9 }, { 0, 10, 10 }, { 0, 11, 11 }, { 0, 12, 12 }, { 0, 13, 13 }, { "\213\174", 14, -1 }, { "\234\127", 15, -1 }, { "\225\272\216\155\202\314\214\225", 16, -1 }, { "\214\225", 17, -1 }, { "\214\116\216\345\202\314\214\225", 18, -1 }, { "\217\227\220\253", 19, -1 }, { "\225\272\216\155\202\314\221\204", 20, -1 }, { "\221\204", 21, -1 }, { "\225\272\216\155\202\314\202\331\202\261", 22, -1 }, { "\202\331\202\261", 23, -1 } };
 #else
 static const char *const pcm_category[5] = { "VISUALS", "GAMEPLAY", "DIFFICULTY", "CPU FEATURES", "EXTRAS" };
-static const PcmRow pcm_row[66] = {
+static const PcmRow pcm_row[67] = {
     { MOD_NO_INTERLACE, 0, PCM_LIST_NONE, "No Interlacing", "Draws both fields alike: no shaking between the two." },
     { MOD_DRAW_DISTANCE, 0, PCM_LIST_NONE, "Draw Distance", "Increases the rendering and fog range." },
+    { MOD_NO_FOG, 0, PCM_LIST_NONE, "No Fog", "No distance fog: the whole battlefield is drawn, out to the edge of the map." },
     { MOD_MAX_UNITS, 0, PCM_LIST_NONE, "More Units Rendered", "Up to 27 units are drawn at once instead of 20." },
     { MOD_ALL_UNITS, 0, PCM_LIST_NONE, "Every Unit Drawn", "Every unit in view is drawn and fights, not just the nearest. From the next battle." },
     { MOD_NO_MODEL_CULL, 0, PCM_LIST_NONE, "No Model Disappearing", "Units no longer vanish with distance in the middle of a fight." },
@@ -319,7 +323,7 @@ static const PcmChoice pcm_weather[6] = { { "Clear", 0, -1 }, { "Snow", 1, -1 },
 static const PcmChoice pcm_guard_model[39] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 }, { 0, 7, 7 }, { 0, 8, 8 }, { 0, 9, 9 }, { 0, 10, 10 }, { 0, 11, 11 }, { 0, 12, 12 }, { 0, 13, 13 }, { 0, 14, 14 }, { 0, 15, 15 }, { 0, 16, 16 }, { 0, 17, 17 }, { 0, 18, 18 }, { 0, 19, 19 }, { 0, 20, 20 }, { 0, 21, 21 }, { 0, 22, 22 }, { 0, 23, 23 }, { 0, 24, 24 }, { 0, 25, 25 }, { 0, 26, 26 }, { 0, 27, 27 }, { "Private", 28, -1 }, { "Major", 29, -1 }, { "Lady", 30, -1 }, { "Sergeant", 31, -1 }, { "Bowman", 32, -1 }, { "First Bow", 33, -1 }, { "Trooper", 34, -1 }, { "Captain", 35, -1 }, { "Caped General", 36, -1 }, { "Armored General", 37, -1 }, { "Strategist", 38, -1 } };
 static const PcmChoice pcm_guard_motion[24] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 }, { 0, 7, 7 }, { 0, 8, 8 }, { 0, 9, 9 }, { 0, 10, 10 }, { 0, 11, 11 }, { 0, 12, 12 }, { 0, 13, 13 }, { "Bow", 14, -1 }, { "Crossbow", 15, -1 }, { "Peon Sword", 16, -1 }, { "Sword", 17, -1 }, { "Ruler Sword", 18, -1 }, { "Lady", 19, -1 }, { "Peon Spear", 20, -1 }, { "Spear", 21, -1 }, { "Peon Halberd", 22, -1 }, { "Halberd", 23, -1 } };
 #endif
-#define PCM_ROWS 66
+#define PCM_ROWS 67
 #define PCM_CATEGORIES 5
 /* PLAY AS: the characters 28 to 253, by the game's own names (chara_name) */
 #define PCM_NPC_FIRST 28

@@ -17,6 +17,8 @@
 #define MOD_PICK(x, game, mod) (dw2_mods[MOD_##x] ? (mod) : (game))
 #define MOD_VALUE(x) (dw2_mods[MOD_##x])
 #define MOD_IF(cond, game, mod) ((cond) ? (mod) : (game))
+/* NO FOG: the far range the battlefield is drawn to (past the map's far corner: 160 cells of 500) */
+#define DW2_NOFOG_FAR 120000.0f
 #else
 #define MOD_ON(x) 0
 #define MOD_PICK(x, game, mod) (game)

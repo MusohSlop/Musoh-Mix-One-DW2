@@ -101,7 +101,8 @@ void SetView(void)
     sceVu0TransMatrix(inverse, world, position);
     sceVu0InversMatrix(world, inverse);
     sceVu0ViewScreenMatrix(sc, PROJECTION, ((float)gResH / 640.0f), ((float)gResV / 480.0f),
-                           2048.0f, 2048.0f, zero, 65535.0f, 64.0f, 12000.0f);
+                           2048.0f, 2048.0f, zero, 65535.0f, 64.0f,
+                           MOD_PICK(NO_FOG, 12000.0f, DW2_NOFOG_FAR));   /* NO FOG: depth to the map's far corner */
     clip_height = DW2_CLIP_H;
     proj = PROJECTION;
     ee_unit_matrix(vc);
