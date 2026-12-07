@@ -41,7 +41,42 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-06 (latest): Downloads refreshed with the build of a641a3df4, 32- and 64-bit, Windows and Linux, on
+**Main, 2026-12-07 (latest): two mods of Daniel's and a widescreen sky fix (1afa5ef18, eb0f4774b); not in Downloads
+(that needs his word).**
+- EVERY UNIT DRAWN (Daniel: "If a unit is supposed to be able to be on the battlefield, it can now be seen"; then "ALL
+  units need to be active and viewable"): a battle loaded with it on gets 128 display slots for units and 128 for
+  horses, a 256-entry display list, name plates and per-attacker hit masks past the 64th slot, all from a pool beside
+  the heap (heap.c `dw2_heap_pool`, port/src/disp_slots.c). Decided (agent): the pool, not bigger arrays in the
+  program: the first build's 856 KB of name-plate arrays moved every heap address the digest numbers by 0xd0000 and
+  broke mod-off standing5 (proved with .canon dumps at ticks 5039 and 9100: every differing word off by exactly
+  0xd0000), and the old rule stands (no PC branch of a game unit adds static data). The pool is used only by the
+  thread that opened it (its `DW2_THREAD_BLOCK`), so the loading thread's other allocations stay in the arena.
+- heap.c: GCC turns malloc-then-zero into a call to calloc, so the port's calloc compiled to a jump to itself; the
+  32-bit programs hung at tick 5038 the first time anything called calloc (the display slots). calloc now uses
+  memalign.
+- NO FOG (Daniel: "removes any distance fog so the entire map environment can be seen"): far plane DW2_NOFOG_FAR
+  (120000) in battle and events. With the far plane past the PS2's range the stage pushes more than 441 draw links
+  between flushes; stage_push_link flushes and leaves StLink 0, and water_object_clip2 wrote through it (a latent PS2
+  bug). Decided (agent): a 32768-link list from another block while DRAW DISTANCE or NO FOG reaches past the PS2's
+  range (named_memory.c, mapped by the digest like the 441-link one) and a PC guard in water_object_clip2 (verify5
+  3 of 3 in five releases with draw_farscene and SetView).
+- Sky (Daniel: the sky switched between a full-width and a 4:3 picture in widescreen): draw_farscene's PC branch tiles
+  the panorama's strips over the columns beside the 640 and marks them so the renderer does not cut them; nothing
+  stretched. **Not yet seen by eye**: the scripted runs' camera never shows sky; Daniel to check in game.
+- Tests (each commit's message has them): five releases, 32- and 64-bit, Linux and Wine: standing5 free mod off PASS
+  in us/jp/eu/de; m64_check 10 of 10 free and 2 of 2 soak; mod-on runs of each mod in five releases and both widths,
+  and the soak with both mods and the heap checked, without a crash.
+- FR's standing5 failed at one tick only: the mods' text grew .rodata by a page and every canonical pointer the digest
+  numbers moved by 0x1000 (DW2_DIGESTDUMP .canon dumps: every differing word off by exactly 0x1000; frames 30 of 30
+  the same). Decided (agent): FR's free and soak records re-recorded from eb0f4774b's mod-off build; standing5's
+  records are now `~/dw2-baselines/native-eb0f4774b` (a copy of native-db4edd218 with FR's replaced). Recorded:
+  free 9202 ticks, 30 frames; soak 42058 ticks; no float trap. Checked against them: free PASS (Linux and Wine),
+  soak PASS (42012 ticks).
+- Guest: /tmp is a 16 GB RAM disk; a full five-release test folder takes about 2 GB. Delete finished runs' folders.
+- Open with Daniel: groups past the PS2's 144 on the field (nearest 144 first, or all at once), and Japanese voices
+  for the US release (dw2.ini voice=undub, movies=subtitled).
+
+**Main, 2026-12-06: Downloads refreshed with the build of a641a3df4, 32- and 64-bit, Windows and Linux, on
 Daniel's word ("Yes, refresh it").**
 - Built on the guest from a fresh copy of a641a3df4 (~/wt/rel1206): five releases, both widths. 32-bit objects
   identical to the audited 46d2e5856 links and to the tested ones (us 2071, jp 2039, eu/fr/de 2084); 64-bit objects

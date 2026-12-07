@@ -1,4 +1,4 @@
-# Handoff: the native conversion (updated 2026-12-06, main at the commit that changes this file)
+# Handoff: the native conversion (updated 2026-12-07, main at the commit that changes this file)
 
 A fresh session continues from this file, NATIVE_PLAN.md's Progress (top of section "Progress"), AGENTS.md's last
 section and docs/pc_port/native/lanes/. Read them in that order.
@@ -38,6 +38,12 @@ by the event camera fix, checked against these records). The audit's run folders
 
 After the audit, main fixed Daniel's report of the 64-bit build (launcher, menus, input delay; Progress, "Main,
 2026-12-06 (late night)"); Downloads holds that build (a641a3df4) in all four folders since his word.
+
+2026-12-07: Daniel's mods EVERY UNIT DRAWN (1afa5ef18) and NO FOG with the widescreen sky fix (eb0f4774b) are
+committed and tested (Progress, "Main, 2026-12-07"); they are not in Downloads. Standing5's records are now
+`~/dw2-baselines/native-eb0f4774b` (FR re-recorded after a proved 0x1000 page shift; the other releases' records
+are native-db4edd218's). The sky fix still needs Daniel's eye in game. Waiting on his answers: groups past the
+PS2's 144, and Japanese voices for the US release. The guest's /tmp is a 16 GB RAM disk: delete finished runs.
 
 Left, all Daniel's: a hand-played battle (Downloads holds the 32-bit build of 46d2e5856 since 2026-12-06, Windows
 and Linux, and the 64-bit build beside it in "... 64-bit" folders; a later refresh needs his word again), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or
