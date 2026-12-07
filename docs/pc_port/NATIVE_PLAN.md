@@ -41,8 +41,18 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
+**Main, 2026-12-06 (latest): Downloads refreshed with the build of a641a3df4, 32- and 64-bit, Windows and Linux, on
+Daniel's word ("Yes, refresh it").**
+- Built on the guest from a fresh copy of a641a3df4 (~/wt/rel1206): five releases, both widths. 32-bit objects
+  identical to the audited 46d2e5856 links and to the tested ones (us 2071, jp 2039, eu/fr/de 2084); 64-bit objects
+  identical to the ones m64_check passed. The 64-bit launcher's manifest names amd64.
+- The four folders' programs replaced (`DW2 Launcher.exe`, `dw2.exe`, `dw2-<r>.exe`; the Linux `dw2-<r>`), the
+  replaced ones moved to `<folder> - old build 2026-12-06`; the two Linux .tar.gz made again on the guest from the old
+  ones with the new programs (the same file list) and the old ones moved beside their programs. ini, saves, game
+  files, READMEs, credits and Daniel's logs untouched. All 26 copied files' SHA-256 equal the guest's.
+
 **Main, 2026-12-06 (late night): Daniel's report fixed ("Launcher crashes, there's input delay on the menus, and
-going into any menu also crashes the game"); not yet in Downloads (a refresh needs his word).**
+going into any menu also crashes the game"); in Downloads since the entry above.**
 - Launcher (fbaea6462): the 64-bit launcher and dw2.exe carried an x86 Common Controls manifest and stopped at start
   (0xc000007b); build.sh now writes the target's processor into them.
 - Menus, 64-bit (cedaf9ed9): the option work area (ocp) kept models, motions and drawing state at PS2 offsets where the

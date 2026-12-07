@@ -37,7 +37,7 @@ by the event camera fix, checked against these records). The audit's run folders
 `/tmp/audit-db4edd218` (32-bit half) and `/tmp/audit-f316e21e7` (64-bit half, its summary.txt); both are scratch.
 
 After the audit, main fixed Daniel's report of the 64-bit build (launcher, menus, input delay; Progress, "Main,
-2026-12-06 (late night)"); Downloads does not have those fixes until he gives the word for a refresh.
+2026-12-06 (late night)"); Downloads holds that build (a641a3df4) in all four folders since his word.
 
 Left, all Daniel's: a hand-played battle (Downloads holds the 32-bit build of 46d2e5856 since 2026-12-06, Windows
 and Linux, and the 64-bit build beside it in "... 64-bit" folders; a later refresh needs his word again), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or
