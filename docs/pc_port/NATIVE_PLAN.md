@@ -41,8 +41,18 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-07 (latest): two mods of Daniel's and a widescreen sky fix (1afa5ef18, eb0f4774b); not in Downloads
-(that needs his word).**
+**Main, 2026-12-07 (latest): Downloads refreshed with the build of 4836be2e6, on Daniel's word ("Yes, refresh it").**
+- Built on the guest from a copy of 4836be2e6 (~/wt/rel1207, /tmp/rel1207): five releases, both widths; every object
+  identical to the tested build of the entry below (us 2072, jp 2040, eu/fr/de 2085; 32- and 64-bit). The 64-bit
+  launcher's manifest names amd64.
+- Downloads\Dynasty Warriors 2 (Daniel's layout since 2026-12-06: `Windows`, `Windows 32-bit`, `Linux.tar.gz`,
+  `Linux 32-bit.tar.gz`, `START HERE.txt`): both Windows folders' `DW2 Launcher.exe`, `dw2.exe`, `dw2-<r>.exe` and
+  README.txt replaced; the two archives made again on the guest from the old ones with the new programs and README
+  (the same file lists). The replaced files are in `Downloads\Dynasty Warriors 2 - old build 2026-12-07`. ini, saves,
+  game files, credits and Daniel's logs untouched. All 18 copied files' SHA-256 equal the guest's.
+
+**Main, 2026-12-07: two mods of Daniel's and a widescreen sky fix (1afa5ef18, eb0f4774b); in Downloads since the
+entry above.**
 - EVERY UNIT DRAWN (Daniel: "If a unit is supposed to be able to be on the battlefield, it can now be seen"; then "ALL
   units need to be active and viewable"): a battle loaded with it on gets 128 display slots for units and 128 for
   horses, a 256-entry display list, name plates and per-attacker hit masks past the 64th slot, all from a pool beside

@@ -40,7 +40,7 @@ After the audit, main fixed Daniel's report of the 64-bit build (launcher, menus
 2026-12-06 (late night)"); Downloads holds that build (a641a3df4) in all four folders since his word.
 
 2026-12-07: Daniel's mods EVERY UNIT DRAWN (1afa5ef18) and NO FOG with the widescreen sky fix (eb0f4774b) are
-committed and tested (Progress, "Main, 2026-12-07"); they are not in Downloads. Standing5's records are now
+committed and tested (Progress, "Main, 2026-12-07"); Downloads holds their build (4836be2e6) since Daniel's word. Standing5's records are now
 `~/dw2-baselines/native-eb0f4774b` (FR re-recorded after a proved 0x1000 page shift; the other releases' records
 are native-db4edd218's). The sky fix still needs Daniel's eye in game. Waiting on his answers: groups past the
 PS2's 144, and Japanese voices for the US release. The guest's /tmp is a 16 GB RAM disk: delete finished runs.
