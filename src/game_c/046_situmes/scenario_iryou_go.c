@@ -1,5 +1,6 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: the events go by where the PS2 would have each group (DW2_PS2_OFF_FIELD) */
 #endif
 #include "region.h"
 #include "region.h"
@@ -91,7 +92,7 @@ void scenario_iryou_go(void){
 #endif
  if(!algo_buff.fire){g=&group_info[0][2];if(!check_dead_for_leader(g)&&!check_dead_for_leader(&group_info[1][3])){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-  if(algo_buff.command_event&&(maindata.character==7?IRYOU_PLAYER->count>=50:g->command==145)&&(g->u.flags&0xffff000000000000ULL)==0x0403000000000000ULL){
+  if(algo_buff.command_event&&(maindata.character==7?IRYOU_PLAYER->count>=50:DW2_PS2_OFF_FIELD(g,g->command))&&(g->u.flags&0xffff000000000000ULL)==0x0403000000000000ULL){
 #else
   if(algo_buff.command_event&&(maindata.character==7?maindata.player->count>=50:g->command==145)&&(g->u.flags&0xffff000000000000ULL)==0x0403000000000000ULL){
 #endif

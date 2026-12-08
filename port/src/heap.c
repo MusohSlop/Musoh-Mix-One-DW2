@@ -25,12 +25,16 @@ static dw2_uptr heap_lo, heap_hi;       /* the allocator's arena (heap_arena) */
    pointer into it is a heap offset a 4-byte word can keep (dw2_fileptr.h). While the game's thread has it open
    (dw2_heap_pool), malloc and memalign take from it in order and free gives nothing back; opening it again starts
    it over. It is not the arena: a battle loaded without the switch never touches it and the heap is the PS2's. */
+/* (POOL_SIZE in a run that writes a digest, where the mapping keeps the place and size it had before EVERY UNIT DRAWN
+   put every group on the field; POOL_BIG otherwise, room for DISP_UNITS_MAX slots of each kind: address space,
+   which takes memory only as the slots are used) */
 #if __SIZEOF_POINTER__ == 8
 #define POOL_SIZE 0x03000000u
 #else
 #define POOL_SIZE 0x02000000u
 #endif
-static dw2_uptr pool_lo, pool_hi, pool_at;
+#define POOL_BIG 0x10000000u
+static dw2_uptr pool_lo, pool_hi, pool_at, pool_size;
 static void *pool_thread;          /* the thread that has it open (its DW2_THREAD_BLOCK), or 0 */
 #if __SIZEOF_POINTER__ == 8
 /* the arena's start, for a heap pointer the game keeps in a 4-byte word (dw2_fileptr.h DW2_HEAP_AT) */
@@ -89,8 +93,9 @@ static void heap_arena(void)
             hint = hint * 16 + (unsigned int)(*e <= '9' ? *e - '0' : (*e | 32) - 'a' + 10);
     if (!getenv("DW2_HEAPAT") && getenv("DW2_DIGEST"))
         hint = 0xa4000000u;                        /* (a digest run: away from the process's own mappings) */
+    pool_size = getenv("DW2_DIGEST") ? POOL_SIZE : POOL_BIG;
     {
-        p = mmap((void *)hint, size + 0x10000u + POOL_SIZE, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        p = mmap((void *)hint, size + 0x10000u + pool_size, PROT_RW, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
         if (p == (char *)-1) {
             dw2_log("cannot allocate the game's heap", 0);
             _exit(5);
@@ -98,7 +103,7 @@ static void heap_arena(void)
         heap_lo = ((dw2_uptr)p + 0xffffu) & ~(dw2_uptr)0xffffu;
         heap_hi = heap_lo + size;
         pool_lo = pool_at = heap_hi;
-        pool_hi = pool_lo + POOL_SIZE;
+        pool_hi = pool_lo + pool_size;
     }
 #if __SIZEOF_POINTER__ == 8
     dw2_heap_base = (char *)heap_lo;
@@ -187,6 +192,13 @@ unsigned int dw2_heap_pool(int on)
         pool_at = pool_lo;
     pool_thread = on ? DW2_THREAD_BLOCK() : 0;
     return (unsigned int)(pool_at - pool_lo);
+}
+
+/* the pool's size (disp_slots.c: how many display slots it holds) */
+unsigned int dw2_heap_pool_size(void)
+{
+    dw2_heap_init();
+    return (unsigned int)pool_size;
 }
 
 static void *pool_take(dw2_size_t n, dw2_size_t align)
@@ -783,7 +795,7 @@ void free(void *p)
 {
     if (!p)
         return;
-    if (pool_hi && (dw2_uptr)p - pool_lo < POOL_SIZE)
+    if (pool_hi && (dw2_uptr)p - pool_lo < pool_size)
         return;                             /* (the display slots' pool: given back when it opens again) */
     if (heap_checking()) {
         void *fp;

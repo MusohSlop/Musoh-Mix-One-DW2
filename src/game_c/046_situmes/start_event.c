@@ -3,6 +3,7 @@
 #endif
 #include "ee_macros.h"
 #include "046_situmes.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 
 void start_event(int mode, SituGroup *group, int arg)
 {
@@ -39,7 +40,7 @@ void start_event(int mode, SituGroup *group, int arg)
         else
             event.side = 0;
     } else {
-        SituUnit *unit = &unit_group[group->unit];
+        SituUnit *unit = &unit_group[DW2_SLOT(group->unit)];
         ee_copy16(&event.position, &unit->position);
         event.heading = unit->heading;
         event.kind = unit->kind;

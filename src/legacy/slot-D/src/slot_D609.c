@@ -1,4 +1,11 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits */
+#else
+#define DW2_SLOT(lv) (lv)          /* the PS2: the byte (a legacy unit has no include path) */
+#define DW2_SLOT_SET(lv, v) ((lv) = (v))
+#define DW2_FIELD_SLOTS 145
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -56,7 +63,7 @@ void scenario_power_up(int side,int index,int type)
  SetPower(&DW2_REL(group->data)[0xc],DW2_MAIN_UNIT(unsigned char,maindata.dw2_player_off)[0x1f],factor);
  DW2_REL(group->data)[0xd]=Limit255((DW2_MAIN_UNIT(unsigned char,maindata.dw2_player_off)[0x1e]*factor/10));
  if(group->bytes[0x35]>=145)return;
- unit=&unit_group[group->bytes[0x35]].leader;
+ unit=&unit_group[DW2_SLOT(group->bytes[0x35])].leader;
  leader=unit;
  unit->bytes[0x1e]=Limit255((DW2_MAIN_UNIT(unsigned char,maindata.dw2_player_off)[0x1f]*factor/10));
  unit->bytes[0x1f]=Limit255((DW2_MAIN_UNIT(unsigned char,maindata.dw2_player_off)[0x1e]*factor/10));
@@ -64,7 +71,7 @@ void scenario_power_up(int side,int index,int type)
  SetPower(&group->data[0xc],maindata.power[0x1f],factor);
  group->data[0xd]=Limit255((maindata.power[0x1e]*factor/10));
  if(group->bytes[0x35]>=145)return;
- unit=&unit_group[group->bytes[0x35]].leader;
+ unit=&unit_group[DW2_SLOT(group->bytes[0x35])].leader;
  leader=unit;
  unit->bytes[0x1e]=Limit255((maindata.power[0x1f]*factor/10));
  unit->bytes[0x1f]=Limit255((maindata.power[0x1e]*factor/10));

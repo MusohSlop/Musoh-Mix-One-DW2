@@ -310,12 +310,15 @@ void d2_packet_init(void *pk, void *base, int gif)
 {
     void **p = (void **)pk;
     p[1] = base;
+    p[0] = base;                            /* (nothing written yet: dw2_packet_used) */
     d2_packet_reset(pk, gif);
 }
 
+void dw2_packet_used(const void *base, const void *end);   /* (named_memory.c) */
 void d2_packet_reset(void *pk, int gif)
 {
     void **p = (void **)pk;
+    dw2_packet_used(p[1], p[0]);
     p[0] = p[1];
     p[2] = 0;
     r_list_open(pk, gif);

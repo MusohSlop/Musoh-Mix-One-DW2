@@ -2,6 +2,7 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #include "046_situmes.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: the events go by where the PS2 would have each group (DW2_PS2_OFF_FIELD) */
 #include "region.h"
 #if DW2_PAL
 #define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
@@ -180,7 +181,7 @@ void scenario_sekiheki_go(void)
 
         group = &group_info[1][0];
         if (current_time >= algo_buff.time + FR(18000) && group->map_x == 5 && group->map_y == 13
-            && maindata.army[1][group->army].state != 2 && group->unit == 145) {
+            && maindata.army[1][group->army].state != 2 && DW2_PS2_OFF_FIELD(group, group->unit)) {
             algo_buff.time = current_time;
             algo_buff.flag[6] = 1;
             situ_push_message(273, 0, 0, 0, 0);

@@ -21,13 +21,54 @@ unsigned char dw2_enemy_check[2 * 255 * 16] __attribute__((aligned(16)));
 
 void *dw2_big_alloc(unsigned int size);
 
-/* the frame's packet buffers: PS2 RAM 0x100000..0x200000 as port memory */
+/* the frame's packet buffers: PS2 RAM 0x100000..0x200000 as port memory. In a run that writes a digest, one 1 MB
+   block with each buffer at its PS2 offset, as the digest's canonical words have them. Otherwise each buffer has
+   PACKET_ROOM of its own (address space, which takes memory only as a frame fills it): the PS2's buffers lie end
+   to end, so a frame that writes past its own (EVERY UNIT DRAWN with hundreds of units in view: their job data,
+   draw2d.c d2_reserve) wrote into the frame the renderer was reading, whose stage cells then came apart (lane
+   2026-12-08: a crash in native_stage.c third; 2.5 MB measured with 734 units drawn, so about 11 MB for all 3072).
+   dw2_packet_used logs each buffer's most and any frame past its room. */
+#define PACKET_ROOM (32u << 20)
+static const unsigned int packet_ps2[4] = { 0x100000u, 0x110000u, 0x120000u, 0x190000u };
 static char *packet_block;
+static int packet_wide;
+char *getenv(const char *name);
+void dw2_log(const char *a, const char *b);
+int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 void *dw2_packet_buffer(unsigned int ps2)
 {
-    if (!packet_block)
-        packet_block = dw2_big_alloc(0x100000u);
+    unsigned int i;
+    if (!packet_block) {
+        packet_wide = !getenv("DW2_DIGEST");
+        packet_block = dw2_big_alloc(packet_wide ? 4u * PACKET_ROOM : 0x100000u);
+    }
+    if (packet_wide)
+        for (i = 0; i < 4; i++)
+            if (packet_ps2[i] == ps2)
+                return packet_block + i * PACKET_ROOM;
     return packet_block + (ps2 - 0x100000u);
+}
+
+/* d2_packet_reset (draw2d.c): the packet that began at BASE was written up to END */
+void dw2_packet_used(const void *base, const void *end)
+{
+    static unsigned int most[4];
+    unsigned int off = (unsigned int)((const char *)base - packet_block), i, used, room;
+    if (!packet_block || off >= (packet_wide ? 4u * PACKET_ROOM : 0x100000u))
+        return;
+    i = packet_wide ? off / PACKET_ROOM : (off >= 0x90000u ? 3u : off >= 0x20000u ? 2u : off >= 0x10000u ? 1u : 0u);
+    room = packet_wide ? PACKET_ROOM : (i < 3 ? packet_ps2[i + 1] : 0x200000u) - packet_ps2[i];
+    if ((const char *)end < (const char *)base)
+        return;
+    used = (unsigned int)((const char *)end - (const char *)base);
+    if (used > room || used >= most[i] + 0x10000u) {
+        char line[112];
+        if (used > most[i])
+            most[i] = used;
+        snprintf(line, sizeof line, "the frame's packet %u (PS2 %x): %u KB of its %u KB%s", i, packet_ps2[i],
+                 used >> 10, room >> 10, used > room ? ": PAST ITS ROOM" : "");
+        dw2_log("packets: ", line);
+    }
 }
 
 /* The stage clipper's draw-link list: room for 441 nodes, the last one the node that starts at 0x70002260 on the
@@ -69,8 +110,11 @@ struct StageLink *dw2_stage_link_start(unsigned int node_size)
    apart, a stretch of the soak in lane native-blur's runs). */
 unsigned int dw2_packet_canon(__UINTPTR_TYPE__ w)
 {
-    if (packet_block && w - (__UINTPTR_TYPE__)packet_block < 0x100000u)
+    if (packet_block && !packet_wide && w - (__UINTPTR_TYPE__)packet_block < 0x100000u)
         return (unsigned int)(w - (__UINTPTR_TYPE__)packet_block) + 0x100000u;
+    if (packet_block && packet_wide && w - (__UINTPTR_TYPE__)packet_block < 4u * PACKET_ROOM)
+        return (unsigned int)(w - (__UINTPTR_TYPE__)packet_block) % PACKET_ROOM
+               + packet_ps2[(unsigned int)(w - (__UINTPTR_TYPE__)packet_block) / PACKET_ROOM];
     if (links && w - (__UINTPTR_TYPE__)links < links_size)
         return (unsigned int)(w - (__UINTPTR_TYPE__)links) + 0x70000000u;
     if (far_links && w - (__UINTPTR_TYPE__)far_links < far_size)

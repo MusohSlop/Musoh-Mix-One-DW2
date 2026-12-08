@@ -3,6 +3,7 @@
 #endif
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 #include "region.h"
 /* Europe (50 Hz): frame counts are x5/6. */
 #if DW2_PAL
@@ -56,7 +57,7 @@ void leader_algo_spart_move_normal_unit(Group *g, Unit *u, Units *units, int ene
                 } else if (check_near_group_detour(g, enemy, &g->target, &found, 0, 9000000.0f) && found == 255) {
                     g->mode = 1;
                     u->mode = 1;
-                    u->enemy = group_info[enemy][g->target].unit_index;
+                    DW2_SLOT_SET(u->enemy, DW2_SLOT(group_info[enemy][g->target].unit_index));
                 }
             }
         }

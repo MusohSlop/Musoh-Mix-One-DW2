@@ -1,4 +1,11 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits */
+#else
+#define DW2_SLOT(lv) (lv)          /* the PS2: the byte (a legacy unit has no include path) */
+#define DW2_SLOT_SET(lv, v) ((lv) = (v))
+#define DW2_FIELD_SLOTS 145
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -21,7 +28,7 @@ void leader_algo(Group*g,Unit*u,void*context){int enemy;
  {float a=u->angle;g->angle=wrap(a);}
  if(g->cell[0]!=u->cell[0]||g->cell[1]!=u->cell[1]){change_map_info_group(g->cell,u->cell,g->side,g->kind);g->cell[0]=u->cell[0];g->cell[1]=u->cell[1];}
  g->x=u->pos[0];g->z=u->pos[2];
- if(g->mode==2){if(u->mode!=2&&u->mode!=3){u->mode=2;u->enemy=group_info[g->side^1][g->target].unit_index;}}
+ if(g->mode==2){if(u->mode!=2&&u->mode!=3){u->mode=2;DW2_SLOT_SET(u->enemy,DW2_SLOT(group_info[g->side^1][g->target].unit_index));}}
  else if(g->mode==4)u->mode=5;
  else if(u->mode==4||u->mode==5){if(g->mode==0)u->mode=0;else if(g->mode==1)u->mode=1;}
  enemy=u->side^1;g->health=u->health;

@@ -3,12 +3,13 @@
 #endif
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 
 void common_algo_battle2_unit(Group *g, Unit *u, Units *units, int enemy)
 {
     float center[4];
     signed char block[2];
-    int ei = group_info[enemy][g->target].unit_index;
+    int ei = DW2_SLOT(group_info[enemy][g->target].unit_index);
     int found;
     Unit *t;
 
@@ -58,7 +59,7 @@ void common_algo_battle2_unit(Group *g, Unit *u, Units *units, int enemy)
     }
     found = 0;
     if (u->enemy < 145 && u->target < 9) {
-        t = &unit_group[u->enemy].unit[u->target];
+        t = &unit_group[DW2_SLOT(u->enemy)].unit[u->target];
         found = check_contact_unit(g, u, units, t) != 0;
     } else {
         t = unit_group->unit;
@@ -72,7 +73,7 @@ void common_algo_battle2_unit(Group *g, Unit *u, Units *units, int enemy)
             move_to_target_org(u, units->unit[units->leader].pos, units->unit[units->leader].speed);
         }
     } else {
-        u->enemy = units->unit[units->leader].enemy;
+        DW2_SLOT_SET(u->enemy, DW2_SLOT(units->unit[units->leader].enemy));
         u->mode = 2;
         u->attack = 4;
         u->range = 1000000.0f;

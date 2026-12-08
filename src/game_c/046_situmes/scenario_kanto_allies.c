@@ -2,6 +2,7 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #include "046_situmes.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: the events go by where the PS2 would have each group (DW2_PS2_OFF_FIELD) */
 #include "region.h"
 #if DW2_PAL
 #define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
@@ -101,7 +102,7 @@ void scenario_kanto_allies(void)
     }
     if (!algo_buff.flag[8]) {
         other = &group_info[1][6];
-        if (check_dead_for_leader(other) && group_info[1][0].unit == 145) {
+        if (check_dead_for_leader(other) && DW2_PS2_OFF_FIELD(&group_info[1][0], group_info[1][0].unit)) {
             algo_buff.flag[8] = 1;
             situ_push_message(271, 0, 0, 42500.0f, 52500.0f);
             situ_push_message(241, 1, -300, 0, 0);
@@ -212,7 +213,7 @@ void scenario_kanto_allies(void)
 #endif
         other = &group_info[0][0];
         for (j = 0; j < 255; j++, other++) {
-            if (!other->hidden && other->unit == 145 && other->map_x == 11 && other->map_y == 3)
+            if (!other->hidden && DW2_PS2_OFF_FIELD(other, other->unit) && other->map_x == 11 && other->map_y == 3)
                 other->wait--;
         }
     }

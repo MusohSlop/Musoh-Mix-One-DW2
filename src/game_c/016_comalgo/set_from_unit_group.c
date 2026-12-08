@@ -1,5 +1,6 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: every group on the field */
 #endif
 typedef unsigned char u8;
 struct Def{char pad[18];u8 character;};
@@ -30,7 +31,11 @@ void set_from_unit_group(struct Unit*p,struct Battle*b){
   if(angle>3.1415927410125732f)angle-=6.2831854820251465f;else if(angle<=-3.1415927410125732f)angle+=6.2831854820251465f;p->angle=angle;}
  else{p->x=a->x;p->z=a->z;p->from[0]=a->grid[0];p->from[1]=a->grid[1];angle=a->angle;
   if(angle>3.1415927410125732f)angle-=6.2831854820251465f;else if(angle<=-3.1415927410125732f)angle+=6.2831854820251465f;p->angle=angle;}p->hp=a->hp;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ if(b->selected){p->count=0;p->current=0;p->hp=0;p->killer=unit_group[DW2_SLOT(b->actors[0].target)].killer;}
+#else
  if(b->selected){p->count=0;p->current=0;p->hp=0;p->killer=unit_group[b->actors[0].target].killer;}
+#endif
  dead_check(p,b->selected);b->killer=255;b->status=1;p->mode=145;p->flag=((u8*)b)[34];set_from_unit_block_check(p);
  for(i=0,a=b->actors;i<9;i++,a++){if(!a->dead&&a->type==4)KillHorse(a->horse);}
 }

@@ -525,11 +525,17 @@ static u32 third(u32 *out, u32 room, u32 *clipp)
         if (!groups || groups > 64)
             return 0;
         for (g = 0; g < groups; g++) {
-            u32 sets = QWU(base)[0] & 0xffffu, s, t = base + 4;
+            u32 sets, s, t = base + 4;
+            if (base > 0x106)
+                return 0;
+            sets = QWU(base)[0] & 0xffffu;
             if (!sets || sets > 256)
                 return 0;
             for (s = 0; s < sets; s++) {
-                u32 nv = ((const dw2_run *)QWU(t))->count;            /* (a run: dw2_native.h) */
+                u32 nv;
+                if (t > 0x106)                          /* (past the input: not a cells batch, as below) */
+                    return 0;
+                nv = ((const dw2_run *)QWU(t))->count;            /* (a run: dw2_native.h) */
                 if (!nv)
                     return 0;
                 t += 1 + 4 * nv;

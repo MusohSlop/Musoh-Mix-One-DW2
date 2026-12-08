@@ -1,5 +1,6 @@
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 
 static __inline__ float WrapAngle(float angle)
 {
@@ -92,10 +93,10 @@ int check_near_unit(Unit *unit, Units *ownGroup, int targetGroup)
     }
     if (result == 1 || result == 3) {
         unit->target = selected;
-        unit->enemy = targetGroup;
+        DW2_SLOT_SET(unit->enemy, targetGroup);
     } else if (result == 0) {
         unsigned char leader = enemy->leader;
-        unit->enemy = targetGroup;
+        DW2_SLOT_SET(unit->enemy, targetGroup);
         unit->target = leader;
     }
     if (result == 2) {

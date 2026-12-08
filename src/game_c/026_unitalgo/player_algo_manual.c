@@ -1,5 +1,6 @@
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 #include "region.h"
 /* Europe (50 Hz): frame counts are x5/6. */
 #if DW2_PAL
@@ -51,7 +52,7 @@ void player_algo_manual(Unit *u, Group *g, Units *units)
                 if (check_start_battle(g, enemy, 1)) {
                     g->mode = 2;
                     g->timer = FR(240);
-                    u->enemy = group_info[enemy][g->target].unit_index;
+                    DW2_SLOT_SET(u->enemy, DW2_SLOT(group_info[enemy][g->target].unit_index));
                     u->mode = 2;
                     g->mode = 2;
                 }

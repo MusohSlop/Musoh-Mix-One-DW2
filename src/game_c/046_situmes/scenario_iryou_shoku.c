@@ -2,6 +2,7 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #include "046_situmes.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: the events go by where the PS2 would have each group (DW2_PS2_OFF_FIELD) */
 #include "region.h"
 #if DW2_PAL
 #define FR(n) ((n) * 5 / 6) /* 60 Hz frame count at 50 Hz */
@@ -140,7 +141,7 @@ void scenario_iryou_shoku(void)
                 }
             }
             group = &group_info[1][2];
-            if (group->unit == 145 && found) {
+            if (DW2_PS2_OFF_FIELD(group, group->unit) && found) {
                 algo_buff.flag[5] = 1;
                 situ_push_message(211, 0, 0, 0, 0);
                 maindata.retreat = 1;

@@ -41,7 +41,47 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-07 (latest): Downloads refreshed with the build of 4836be2e6, on Daniel's word ("Yes, refresh it").**
+**Main, 2026-12-08 (latest): EVERY UNIT DRAWN puts every group on the field, and draws up to 3072 units; the frame's
+packet buffers get room of their own (the crash it found, and a latent overflow of NO FOG's).**
+- Daniel: "ALL units need to be active and viewable on the battlefield"; to the question of a step to 144 groups
+  first: "go straight to all of them". A battle loaded with the switch on gets DW2_FIELD_MAX (912) group slots
+  instead of the PS2's 145 (include/field_slots.h, port/src/field_slots.c): every group is on the field from the
+  start (276 in the US free battle, 330 on the soak's stage, measured; the PS2 has about 20). A slot is a number of
+  up to 16 bits: its low byte where the game keeps it, its high byte in a shadow at the same offset (unit_group's
+  block, group_info, the groups' snapshots), through DW2_SLOT / DW2_SLOT_SET at every site that stores, copies or
+  indexes with a slot (16 016_comalgo/026_unitalgo/046_situmes/071_gagedisp units and 13 legacy units; the legacy
+  ones define the PS2's fallbacks in place, having no include path). Decided (agent): only slots whose low byte is
+  0-143 are given (4 x 144), so the game's tests of the byte alone (== 145, < 145, >= 145) keep their meaning and
+  need no change. Decided (agent): the stage's events go by where the PS2 would have the group (DW2_PS2_OFF_FIELD:
+  not on the field, or with every group on it, further than check_player_around brings groups onto it), so story
+  events fire as on the PS2 (they push messages and count waits; checked one by one).
+- The display: DISP_UNITS_MAX 3072 (every soldier of the biggest battle) and a list of twice that, from the pool,
+  now POOL_BIG (256 MB of address space) in a run without a digest. Decided (agent): a run that writes a digest keeps
+  the pool's and the slots' old sizes (POOL_SIZE, 128 slots), so the mapping at 0xa4000000 and the digest's
+  canonical words are as before; heap.c dw2_heap_pool_size tells disp_slots.c which.
+- The crash it found: with both mods on, frames hold 2.4-3.4 MB of the natives' job data (d2_reserve) in the
+  frame's packet buffer, whose PS2 room is 448 KB, end to end with the next; the frame ran into the one the renderer
+  was reading, and native_stage.c third() walked its broken cells off the end (gdb on the guest, installed today from
+  Debian's archive). NO FOG alone does it too (2.58 MB with 128 slots in the soak): a latent overflow of the build in
+  Downloads. Decided (agent): in a run without a digest each of the four buffers has 32 MB of its own
+  (named_memory.c PACKET_ROOM; address space, used as a frame fills it); a digest run keeps the PS2 layout, so
+  lockstep runs with NO FOG still overflow and are not evidence of mod-on behaviour (the unlocked runs are).
+  dw2_packet_used logs each buffer's most and any frame past its room. third() stops at its bound (its result is
+  the same: such input always ended in `return 0`).
+- Decided by Daniel (2026-12-08): "the main focus should be only the 64bit version": mods are built and tested
+  64-bit; the 32-bit build stays the mod-off reference (standing5, m64_check).
+- Tests (guest, ~/wt/au7, /tmp/au8): verify5 on the 29 game units and 13 legacy units edited, five releases: wave
+  28 of 28 (jp) and 29 of 29 (us eu fr de), legacy 16 functions exact, 0 failed claims, in each. Mod off: standing5
+  free 5 of 5 on Linux and 5 of 5 under Wine against native-eb0f4774b (digests and 30 of 30 frames the same);
+  m64_check free 10 of 10 and soak 2 of 2 (0 differing ticks). Mod on, 64-bit: lockstep free in five releases, all
+  groups on the field, no lost slot, no heap damage (DW2_HEAPCHECK); unlocked (3072 slots, both mods) free in five
+  releases, the soak (1500 s, heap checked) and Wine: no crash, at most 583 units drawn at once (us), packets at most
+  3358 KB of 32768. Lockstep soak with both mods: 30159 ticks, heap clean (its packets past their room, as above).
+- platform.c's DW2_UNITLOG probe also logs the groups (alive, on the field, could be).
+- Not done: the minimap (017_minimap set_u_info) still shows the PS2's first 144 slots; Downloads not refreshed
+  (Daniel's word each time).
+
+**Main, 2026-12-07: Downloads refreshed with the build of 4836be2e6, on Daniel's word ("Yes, refresh it").**
 - Built on the guest from a copy of 4836be2e6 (~/wt/rel1207, /tmp/rel1207): five releases, both widths; every object
   identical to the tested build of the entry below (us 2072, jp 2040, eu/fr/de 2085; 32- and 64-bit). The 64-bit
   launcher's manifest names amd64.

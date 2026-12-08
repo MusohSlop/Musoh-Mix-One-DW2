@@ -1,5 +1,6 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: every group on the field */
 #endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
@@ -71,7 +72,15 @@ static inline void *AdvanceRecord(void *record, unsigned int size){
 }
 void init_comalgo(void){
  int side,i,j;u8 army;Group*g;Def*d;float position[2];u8 point[2];u8 playerPoint[2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ unit_group=dw2_field_open(sizeof(*unit_group));
+#else
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ unit_group=dw2_field_open(sizeof(*unit_group));
+#else
  unit_group=memalign(16,(PLAYER_DEPLOYMENT_SLOT+1)*sizeof(*unit_group));
+#endif
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  algo_buff.f13=0;algo_buff.f3=0;algo_buff.f2=0;DW2_REL_SET(algo_buff.scenario,scenario_data[maindata.scenario]);algo_buff.f12=0;algo_buff.f4=0;algo_buff.f14=0;
 #else
@@ -86,7 +95,11 @@ void init_comalgo(void){
  srand(*(volatile unsigned*)0x10000800);
 #endif
  COMALGO_INIT_MAP_INFO();
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ {Unit*u=unit_group;int k;for(k=DW2_FIELD_SLOTS-1;k>=0;k--,u++){u->index=NO_GROUP_INDEX;u->inactive=1;}}
+#else
  {Unit*u=unit_group;int k;for(k=PLAYER_DEPLOYMENT_SLOT;k>=0;k--,u++){u->index=NO_GROUP_INDEX;u->inactive=1;}}
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  init_maindata_for_algo();maindata.dw2_player_off=DW2_MAIN_UNIT_OFF(&unit_group[PLAYER_DEPLOYMENT_SLOT]);init_player_for_algo(playerPoint);
 #else
@@ -181,9 +194,15 @@ void init_comalgo(void){
   if (g->inactive || !check_player_around(g))
    continue;
   {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   for (j = 0; j < DW2_FIELD_SLOTS; j++) {
+    if (!DW2_SLOT_KEPT(j) && unit_group[j].index == NO_GROUP_INDEX) {
+     DW2_SLOT_SET(g->slot, j);
+#else
    for (j = 0; j < PLAYER_DEPLOYMENT_SLOT; j++) {
     if (unit_group[j].index == NO_GROUP_INDEX) {
      g->slot = j;
+#endif
      set_to_unit_group(g, &unit_group[j], 1);
      break;
     }

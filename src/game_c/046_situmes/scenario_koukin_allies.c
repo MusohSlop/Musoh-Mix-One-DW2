@@ -2,6 +2,7 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #include "046_situmes.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: the events go by where the PS2 would have each group (DW2_PS2_OFF_FIELD) */
 
 void scenario_koukin_allies(void)
 {
@@ -120,7 +121,7 @@ void scenario_koukin_allies(void)
     if (algo_buff.flag[11] && !algo_buff.flag[12] && !(maindata.time & 1)) {
         group = &group_info[0][0];
         for (j = 0; j < 255; j++, group++) {
-            if (!group->hidden && group->unit == 145 && group->map_x == 13 && group->map_y == 11)
+            if (!group->hidden && DW2_PS2_OFF_FIELD(group, group->unit) && group->map_x == 13 && group->map_y == 11)
                 group->wait--;
         }
     }

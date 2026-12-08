@@ -1,6 +1,7 @@
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "026_unitalgo.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 
 typedef struct BattleUnitDefinition {
     unsigned char pad00[0x12];
@@ -21,7 +22,7 @@ static __inline__ void reset_unit_attack(Unit *u)
 
 void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
 {
-    int ei = group_info[enemy][g->target].unit_index;
+    int ei = DW2_SLOT(group_info[enemy][g->target].unit_index);
     int e, i, found;
     Unit *p, *t, *t0;
     float center[4];
@@ -29,7 +30,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
     float heading;
 
     if (u->index == units->leader) {
-        if (ei >= 145 || !check_contact_group(g, g->target, 1)) {
+        if (DW2_OFF_FIELD(ei) || !check_contact_group(g, g->target, 1)) {
             g->mode = 1;
             reset_unit_attack(u);
             center[0] = u->pos[0];
@@ -44,20 +45,20 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         reset_unit_attack(u);
         return;
     }
-    if (u->enemy == 145) u->enemy = ei;
-    e = u->enemy;
+    if (u->enemy == 145) DW2_SLOT_SET(u->enemy, ei);
+    e = DW2_SLOT(u->enemy);
     found = 0;
     for (i = 0, p = unit_group[e].unit; i < 9; p++, i++) {
         if (check_contact_unit(g, u, units, p)) {
             u->target = i;
             found = 1;
-            u->enemy = e;
+            DW2_SLOT_SET(u->enemy, e);
             break;
         }
     }
     if (found) {
         if (BATTLE_UNIT_TYPE(units) != 4) {
-            t = &unit_group[u->enemy].unit[u->target];
+            t = &unit_group[DW2_SLOT(u->enemy)].unit[u->target];
             move_to_target_org(u, t->pos, t->speed);
         }
         if (u->index == units->leader) g->mode = 2;
@@ -66,7 +67,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         u->aflags &= 0xfe;
         return;
     }
-    u->enemy = ei;
+    DW2_SLOT_SET(u->enemy, ei);
     switch (check_near_unit(u, units, ei)) {
     case 0:
         if (BATTLE_UNIT_TYPE(units) == 4) return;

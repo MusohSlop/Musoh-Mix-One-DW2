@@ -2,6 +2,7 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #include "071_gagedisp.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 
 extern GdMainData maindata;
 extern GdGroup *unit_group;
@@ -22,7 +23,7 @@ void GDISP_MoveEnemy(void)
     int show = 0;
 
     if (player->group < 145 && player->index < 9) {
-        GdGroup *group = &unit_group[player->group];
+        GdGroup *group = &unit_group[DW2_SLOT(player->group)];
 
         unit = &group->units[player->index];
         if (unit->active && unit->team == 1) {
@@ -51,9 +52,9 @@ void GDISP_MoveEnemy(void)
         GdEnMaxLenNow = max;
         GdEnTeamID = team_id;
         tmp = unit->unit_id;
-        if (tmp != GdEnUnitID || unit->group_id != GdEnGroupeID) {
+        if (tmp != GdEnUnitID || DW2_SLOT(unit->group_id) != GdEnGroupeID) {
             GdEnUnitID = tmp;
-            GdEnGroupeID = unit->group_id;
+            GdEnGroupeID = DW2_SLOT(unit->group_id);
             bound = unit->max < unit->life_back ? unit->max : unit->life_back;
             GdEnLifeLenTimer = (bound - life) * 2;
         } else {

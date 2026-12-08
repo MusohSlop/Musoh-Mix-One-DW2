@@ -2,6 +2,7 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #include "046_situmes.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: the events go by where the PS2 would have each group (DW2_PS2_OFF_FIELD) */
 
 void scenario_kanto_enemy(void)
 {
@@ -126,7 +127,7 @@ void scenario_kanto_enemy(void)
         if (maindata.map != 18 && !check_dead_for_leader(group = &group_info[0][6])) {
             leader = group - 6;
 
-            if (leader->unit == 145) {
+            if (DW2_PS2_OFF_FIELD(leader, leader->unit)) {
                 SituGroupInfo *other = leader;
 
                 for (i = 0; i < 255; i++, other++) {
@@ -145,7 +146,7 @@ void scenario_kanto_enemy(void)
     if (!algo_buff.flag[10]) {
         SituGroupInfo *group = &group_info[0][6];
 
-        if (check_dead_for_leader_down(group) && group[-6].unit == 145) {
+        if (check_dead_for_leader_down(group) && DW2_PS2_OFF_FIELD(&group[-6], group[-6].unit)) {
             algo_buff.flag[10] = 1;
             algo_buff.flag[11] = 1;
             situ_push_message(271, 0, 0, 42500.0f, 52500.0f);

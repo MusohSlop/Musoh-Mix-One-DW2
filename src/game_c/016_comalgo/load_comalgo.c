@@ -1,6 +1,7 @@
 /* US-only (SLUS_200.79 0x21eb68): the Japanese build has no load_comalgo (resume a suspended battle from gstatus2). */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: every group on the field */
 #endif
 #include "region.h"
 
@@ -78,7 +79,11 @@ void load_comalgo(void)
 #else
     srand(*(volatile unsigned *)0x10000800);
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    unit_group = dw2_field_open(sizeof(Unit));
+#else
     unit_group = memalign(16, 145 * sizeof(Unit));
+#endif
     if (maindata.mode == 7) save = &gstatus2.free;
     else save = &gstatus2.musou;
     SetEventTable(save->event);
@@ -112,7 +117,11 @@ void load_comalgo(void)
     env_sound_set(1);
     read_data(0);
     init_map_info(0);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    {Unit *u = unit_group; int k; for (k = DW2_FIELD_SLOTS - 1; k >= 0; k--, u++) {u->index = 255; u->inactive = 1;}}
+#else
     {Unit *u = unit_group; int k; for (k = 144; k >= 0; k--, u++) {u->index = 255; u->inactive = 1;}}
+#endif
     point[0] = group_info.g[0][maindata.player].from[0];
     point[1] = group_info.g[0][maindata.player].from[1];
     set_map_info();
@@ -126,9 +135,15 @@ void load_comalgo(void)
             continue;
         }
         if (g->inactive || !check_player_around(g)) continue;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        for (j = 0; j < DW2_FIELD_SLOTS; j++) {
+            if (!DW2_SLOT_KEPT(j) && unit_group[j].index == 255) {
+                DW2_SLOT_SET(g->slot, j);
+#else
         for (j = 0; j < 144; j++) {
             if (unit_group[j].index == 255) {
                 g->slot = j;
+#endif
                 set_to_unit_group(g, &unit_group[j], 1);
                 break;
             }

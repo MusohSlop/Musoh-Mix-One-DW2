@@ -1,4 +1,11 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits */
+#else
+#define DW2_SLOT(lv) (lv)          /* the PS2: the byte (a legacy unit has no include path) */
+#define DW2_SLOT_SET(lv, v) ((lv) = (v))
+#define DW2_FIELD_SLOTS 145
+#endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 typedef unsigned long long u64;
@@ -31,12 +38,12 @@ void scenario_treason(int side,int army)
   if(source->army==army&&i!=maindata.leader){
    if(!source->hidden){
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    GroupData128 *data=DW2_REL(target->data);newarmy=target->army;*target=*source;DW2_REL_SET(target->data,data);target->army=newarmy;data->state=0;target->side=other;target->pad37=0;target->pad38=255;
+    GroupData128 *data=DW2_REL(target->data);newarmy=target->army;*target=*source;DW2_SLOT_SET(target->unit,DW2_SLOT(source->unit));DW2_REL_SET(target->data,data);target->army=newarmy;data->state=0;target->side=other;target->pad37=0;target->pad38=255;
 #else
     GroupData128 *data=target->data;newarmy=target->army;*target=*source;target->data=data;target->army=newarmy;data->state=0;target->side=other;target->pad37=0;target->pad38=255;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    if(target->unit<=144){Units128 *units=&unit_group[target->unit];units->side=other;units->data=DW2_REL(target->data);{Unit128 *unit=units->unit;for(i=0;i<9;i++,unit++){unit->side=other;unit->army=newarmy;}}}
+    if(target->unit<=144){Units128 *units=&unit_group[DW2_SLOT(target->unit)];units->side=other;units->data=DW2_REL(target->data);{Unit128 *unit=units->unit;for(i=0;i<9;i++,unit++){unit->side=other;unit->army=newarmy;}}}
 #else
     if(target->unit<=144){Units128 *units=&unit_group[target->unit];units->side=other;units->data=target->data;{Unit128 *unit=units->unit;for(i=0;i<9;i++,unit++){unit->side=other;unit->army=newarmy;}}}
 #endif

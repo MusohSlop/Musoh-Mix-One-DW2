@@ -1,6 +1,7 @@
 /* First complete SDK-assisted body; only IEEE abs is reconstructed SDK assembly. */
 #include "ee_macros.h"
 #include "036_collisionf.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 typedef unsigned int U;
 typedef CVector Vector;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -82,7 +83,7 @@ void move_to_target_org(Unit *unit,const Vector *destination,unsigned char desti
  float angle;
  int mode,canMove;Vector *position;
  if (unit->category == 5) mode = 4;
- else mode = unit_group[unit->army].data->appear == 3 ? 4 : 0;
+ else mode = unit_group[DW2_SLOT(unit->army)].data->appear == 3 ? 4 : 0;
  get_target_unit(&unit->position, destination, &target, unit->moveMode,
                  &unit->targetIndex, unit->targetHistory, destinationId, mode);
  position=&unit->position;

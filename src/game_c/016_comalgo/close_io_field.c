@@ -1,6 +1,7 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -100,7 +101,7 @@ static inline Group *target_group(Group *group)
 {
     Group *target;
     if (group->unit_slot < NO_UNIT_GROUP) {
-        UnitGroup *units = &unit_group[unit_group[group->unit_slot].unit[0].target.ids.group];
+        UnitGroup *units = &unit_group[DW2_SLOT(unit_group[DW2_SLOT(group->unit_slot)].unit[0].target.ids.group)];
         int index = units->index;
         if (index < NO_GROUP_INDEX)
             return get_group(units->side, index);
@@ -113,7 +114,7 @@ static inline int target_is_down(Group *group)
 {
     int result = 0;
     if (group->unit_slot < NO_UNIT_GROUP) {
-        Unit *unit = &unit_group[group->unit_slot].unit[0];
+        Unit *unit = &unit_group[DW2_SLOT(group->unit_slot)].unit[0];
         if (unit->dead && ((*unit->status & 64) || !unit->visible))
             result = 1;
     } else {
@@ -137,7 +138,7 @@ static inline int targets_player(Group *group)
     if (group->unit_slot < NO_UNIT_GROUP) {
         /* FAKEMATCH: a 64-bit copy of the packed target makes the movn condition DImode, so combine
            cannot fold result = 1 into an SImode store-flag and the li stays in this arm. */
-        long packed = unit_group[group->unit_slot].unit[0].target.packed;
+        long packed = unit_group[DW2_SLOT(group->unit_slot)].unit[0].target.packed;
         result = 1;
         if (packed != (PLAYER_UNIT_GROUP << 8))
             result = 0;
@@ -189,7 +190,7 @@ void close_io_field(Group *self)
     }
 
     if (self->unit_slot < NO_UNIT_GROUP) {
-        if (unit_group[self->unit_slot].unit[0].target.ids.group == NO_UNIT_GROUP)
+        if (unit_group[DW2_SLOT(self->unit_slot)].unit[0].target.ids.group == NO_UNIT_GROUP)
             has_target = 0;
     } else if (self->target == NO_GROUP_INDEX) {
         has_target = 0;

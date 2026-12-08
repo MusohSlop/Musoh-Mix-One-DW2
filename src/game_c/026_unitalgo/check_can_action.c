@@ -1,6 +1,7 @@
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 
 #include "region.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 /* Europe (50 Hz): frame counts are x5/6. */
 #if DW2_PAL
 #define FR(n) ((n) * 5 / 6)
@@ -154,7 +155,7 @@ int check_can_action(Unit *u)
         if (MOD_PICK(AGGRESSIVE_AI, u->anger < 4, 0) || u->hp <= 0 || !(available_flag[horse][u->weapon] & 0x100) ||
             u->character >= MOD_PICK(AGGRESSIVE_AI, 28, 127) || fptosi(u->frame) / 8 != 1 || u->source_group >= 145 || u->source_unit >= 9)
             goto done;
-        source = &unit_group[u->source_group].unit[u->source_unit];
+        source = &unit_group[DW2_SLOT(u->source_group)].unit[u->source_unit];
         if ((source->status->words.motion_flags & 0x2000) && (source->motion < 128 || !(source->motion_info->flags & 8)))
             goto done;
         {
@@ -183,7 +184,7 @@ int check_can_action(Unit *u)
         u->control = 0;
         if (u->age < 9) {
             if (u->source_group < 145 && u->source_unit < 9) {
-                source = &unit_group[u->source_group].unit[u->source_unit];
+                source = &unit_group[DW2_SLOT(u->source_group)].unit[u->source_unit];
                 if (u->toughness) {
                     int toughness = u->toughness;
                     int power = source->power;

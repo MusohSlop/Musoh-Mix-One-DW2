@@ -75,6 +75,7 @@ int write(int fd, const void *buf, __SIZE_TYPE__ n);
 int close(int fd);
 extern unsigned char *gDData __attribute__((weak));
 extern int gGameMode __attribute__((weak));
+extern unsigned char group_info[] __attribute__((weak));
 /* the display model's fields the probe reads (008_mdlview.h MdlUnit and MdlSide, 024_ddinit.h Model and Block):
    the PS2's offsets, and on x86-64 the canonical layout's (the model's six pointers at 0x08-0x30, the sides
    16-aligned at 0x3d0, 0xed0 bytes each, a Model's count after its texture and data pointer). A model's packet
@@ -138,6 +139,33 @@ static void unit_probe(void)
              (unsigned int)gGameMode, units, horses, shown, rode, slots, *(short *)(gDData + UL_COORDS),
              *(short *)(gDData + UL_BONES), (UL_PV)w[0], n[0], (UL_PV)w[1], n[1]);
     dw2_log("units: ", line);
+    if (&group_info) {   /* the battle's groups (016_comalgo's Info, 0x50 bytes): alive, on the field, could be */
+        unsigned int s, j, alive[2] = { 0, 0 }, field[2] = { 0, 0 }, could[2] = { 0, 0 };
+        static unsigned int most;
+        for (s = 0; s < 2; s++)
+            for (j = 0; j < 255; j++) {
+                const unsigned char *g = group_info + (s * 255 + j) * 0x50;
+                const unsigned char *d;
+#if __SIZEOF_POINTER__ == 8
+                int off = *(const int *)(g + 0x4c);
+                d = off ? (const unsigned char *)group_info + off : 0;
+#else
+                d = (const unsigned char *)(__UINTPTR_TYPE__)*(const unsigned int *)(g + 0x4c);
+#endif
+                if (!d || g[0x39])
+                    continue;
+                alive[s]++;
+                if (g[0x35] != 145)
+                    field[s]++;
+                if (d[0x12])
+                    could[s]++;
+            }
+        if (could[0] + could[1] > most)
+            most = could[0] + could[1];
+        snprintf(line, sizeof line, "alive %u+%u on the field %u+%u could be %u+%u (most %u)", alive[0], alive[1],
+                 field[0], field[1], could[0], could[1], most);
+        dw2_log("groups: ", line);
+    }
     {   /* once: the start of the first weapon's first packet (the VIF codes of a rigid model) */
         static int dumped;
         if (!dumped && n[0] && n[0] < 64) {

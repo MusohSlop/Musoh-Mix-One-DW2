@@ -1,4 +1,4 @@
-# Handoff: the native conversion (updated 2026-12-07, main at the commit that changes this file)
+# Handoff: the native conversion (updated 2026-12-08, main at the commit that changes this file)
 
 A fresh session continues from this file, NATIVE_PLAN.md's Progress (top of section "Progress"), AGENTS.md's last
 section and docs/pc_port/native/lanes/. Read them in that order.
@@ -42,8 +42,16 @@ After the audit, main fixed Daniel's report of the 64-bit build (launcher, menus
 2026-12-07: Daniel's mods EVERY UNIT DRAWN (1afa5ef18) and NO FOG with the widescreen sky fix (eb0f4774b) are
 committed and tested (Progress, "Main, 2026-12-07"); Downloads holds their build (4836be2e6) since Daniel's word. Standing5's records are now
 `~/dw2-baselines/native-eb0f4774b` (FR re-recorded after a proved 0x1000 page shift; the other releases' records
-are native-db4edd218's). The sky fix still needs Daniel's eye in game. Waiting on his answers: groups past the
-PS2's 144, and Japanese voices for the US release. The guest's /tmp is a 16 GB RAM disk: delete finished runs.
+are native-db4edd218's). The sky fix still needs Daniel's eye in game. Waiting on his answer: Japanese voices for the
+US release. The guest's /tmp is a 16 GB RAM disk: delete finished runs.
+
+2026-12-08: EVERY UNIT DRAWN now puts every group on the field (912 group slots, 16-bit slot numbers through
+include/field_slots.h) and has 3072 display slots, and each frame packet buffer has 32 MB of its own outside digest
+runs (the crash it found; NO FOG alone overflowed the PS2's 448 KB too, so the build in Downloads has that latent
+bug: a refresh needs Daniel's word). Progress, "Main, 2026-12-08". Daniel: focus on the 64-bit build; the 32-bit
+one stays the mod-off reference. Mod-on behaviour is judged from unlocked runs (`LOCK=0` region_run.sh): a digest
+run keeps 128 display slots and the PS2 packet layout. The guest has gdb now. If the guest refuses ssh after a PC
+restart: start it, then `ln -sfn ~/gf /tmp/maingf; ln -sfn ~/regions /tmp/regions`.
 
 Left, all Daniel's: a hand-played battle (Downloads holds the 32-bit build of 46d2e5856 since 2026-12-06, Windows
 and Linux, and the 64-bit build beside it in "... 64-bit" folders; a later refresh needs his word again), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or

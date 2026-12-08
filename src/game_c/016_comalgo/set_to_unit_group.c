@@ -1,5 +1,6 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: every group on the field */
 #endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* set_to_unit_group: deploy group g into the 9-unit slot u (leader + 8 followers placed on the
@@ -219,7 +220,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u->block[0] = fptosi(g->x) / 1000;
     u->block[1] = fptosi(g->z) / 1000;
     u->dst[0] = sg_wrap(ee_div_s(g->direction * 45.0f * SG_PI, 180.0f));
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    DW2_SLOT_SET(u->slot, DW2_SLOT(g->slot));
+#else
     u->slot = g->slot;
+#endif
     u->action = us->def->category;
     u->index = 0;
     u->side = g->side;
@@ -338,7 +343,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             u->wait = 0;
             u->face = u->pitch = 0.0f;
             u->mode = us->unit[us->leader].mode;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            DW2_SLOT_SET(u->slot, DW2_SLOT(g->slot));
+#else
             u->slot = g->slot;
+#endif
             u->kills = 0;
             u->totalKills = 0;
             u->locus = locus;

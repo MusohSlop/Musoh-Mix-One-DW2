@@ -2,6 +2,7 @@
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
 #endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 struct Def469 {unsigned char p0[6],linked,p7;unsigned short hp;unsigned char leader,p11[4],parent,rank,p17,character,behavior,p20[6];unsigned short value;unsigned char p28[4];};
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 struct Unit469 {float pos[2],prev[2],target[2];unsigned char pad0[6],from[2],pad1[2],dest[2],pad2[2],units,bit;unsigned short timer;short hp,current,max;unsigned char team,moveMask,wait,killer,pad3,mode,flags,unknown,targetUnit,dead,pad4,kills;unsigned short timer2,totalKills;int score;unsigned char pad5[8];DW2_REL32(struct Def469) definition;};
@@ -17,7 +18,7 @@ struct Battle469 {unsigned char pad[0x1c],active,alive,pad2[0x56];unsigned int*f
 struct GroupTable {struct Unit469 side[2][255];};extern struct GroupTable group_info;extern struct Cell469 map_info[256];extern struct Battle469*unit_group;extern unsigned int gGameMode;
 extern void result_refrection_unit(struct Unit469*),data_revision_for_dmg(struct Unit469*),set_and_change_unit_cnt(int,int),calc_army_morale_for_dead_unit(struct Unit469*,int,int),set_situation_kill_fifty(int,int,int,int,struct Unit469*);
 extern void dead_check(struct Unit469*,int);
-static __inline__ int IsLost469(struct Unit469*p){int lost=0;if(p->mode<145){struct Battle469*b=&unit_group[p->mode];if(b->active&&((*b->flags&0x40)||!b->alive))lost=1;}else lost=p->dead!=0;return lost;}
+static __inline__ int IsLost469(struct Unit469*p){int lost=0;if(p->mode<145){struct Battle469*b=&unit_group[DW2_SLOT(p->mode)];if(b->active&&((*b->flags&0x40)||!b->alive))lost=1;}else lost=p->dead!=0;return lost;}
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 static __inline__ int Protected469(struct Unit469*p){return (DW2_REL(p->definition)->rank==1&&p->team==1)||p->units>=2;}
 #else
@@ -37,7 +38,7 @@ static __inline__ void HandleParentLoss(struct Unit469*p){
 #else
   leader = (struct Unit469*)(p->team*sizeof(group_info.side[0]) + p->definition->parent*sizeof(struct Unit469)); leader = (struct Unit469*)((char*)leader + (unsigned int)&group_info);
 #endif
-  if(leader->mode<145){struct Battle469*b=&unit_group[leader->mode];if(b->active&&((*b->flags&0x40)||!b->alive))lost=1;}else lost=leader->dead!=0;
+  if(leader->mode<145){struct Battle469*b=&unit_group[DW2_SLOT(leader->mode)];if(b->active&&((*b->flags&0x40)||!b->alive))lost=1;}else lost=leader->dead!=0;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
   if(lost){unsigned char behavior=DW2_REL(leader->definition)->behavior;if((unsigned)(behavior-1)<2||behavior==4)lost=0;if(lost)p->moveMask=4;}
 #else

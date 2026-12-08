@@ -23,6 +23,7 @@
 void dw2_log(const char *a, const char *b);
 int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 unsigned int dw2_heap_pool(int on);
+unsigned int dw2_heap_pool_size(void);
 void *malloc(__SIZE_TYPE__ n);
 void *memset(void *p, int c, __SIZE_TYPE__ n);
 
@@ -50,8 +51,11 @@ void dw2_disp_open(void)
     if (!big)
         return;
     dw2_heap_pool(1);       /* (malloc takes from the pool until dw2_disp_made) */
-    dw2_disp_more = DISP_UNITS_MAX - 28;
-    dw2_disp_list_more = DISP_LIST_MAX - 64;
+    {   /* (the pool's room: DISP_UNITS_MAX slots of each kind, or in a digest run the 128 it held before) */
+        int units = dw2_heap_pool_size() >= 0x10000000u ? DISP_UNITS_MAX : DISP_UNITS_DIGEST;
+        dw2_disp_more = units - 28;
+        dw2_disp_list_more = units * 2 - 64;
+    }
     dw2_disp_list_at = malloc(DISP_LIST_MAX * 16);
     memset(dw2_disp_list_at, 0, DISP_LIST_MAX * 16);
     dw2_hit_more = malloc(sizeof *dw2_hit_more * DISP_UNITS_MAX * DW2_HIT_MORE_WORDS);

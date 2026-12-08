@@ -1,5 +1,6 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: every group on the field */
 #endif
 #include "region.h"
 #if DW2_PAL
@@ -70,5 +71,9 @@ void end_comalgo(void){
  maindata.serviceBonus=service;
  {int points=Clamp(99999,total);
  maindata.total=points;(group_info[0] + maindata.player)->score=points;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ dw2_field_close(unit_group);
+#else
  free(unit_group);
+#endif
 }

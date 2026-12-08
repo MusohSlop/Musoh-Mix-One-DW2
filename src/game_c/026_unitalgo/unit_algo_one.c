@@ -1,6 +1,7 @@
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "ee_macros.h"
 #include "region.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 typedef unsigned char u8;typedef unsigned short u16;typedef unsigned int u32;
 typedef struct {u32 flags;} UnitFlags;
 typedef struct {char prefix[10];u8 packedFrame;} Animation;
@@ -70,7 +71,7 @@ void unit_algo_one(Unit*unit,GroupInfo*info,UnitGroup*group){
     if(phase==fptosi(unit->frame)/8&&unit->mode!=2&&unit->mode!=3){
      float range=unit_attack_range[unit->weapon];
      if(unit->distance<=range*range&&sdk_abs(unit->targetAngle-unit->angle)<0.7853981852531433f&&MOD_IF(MOD_ON(ANTI_AIR_FIX)||MOD_ON(AGGRESSIVE_AI),unit->targetGroup<=144,0)&&unit->targetUnit<9){   /* ANTI AIR FIX (0x23b1c4) */
-      Unit*target=&unit_group[unit->targetGroup].units[unit->targetUnit];
+      Unit*target=&unit_group[DW2_SLOT(unit->targetGroup)].units[unit->targetUnit];
       if((!unit->hidden||!target->hidden)&&(!target->inactive||target->dying)&&!(target->behavior->flags&0x2000))set_damage(unit,target);
      }
     }

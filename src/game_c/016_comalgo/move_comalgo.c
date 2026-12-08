@@ -1,5 +1,9 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_fileptr.h"   /* DW2_REL32: a saved record's pointer word on x86-64 */
+#include "field_slots.h"   /* EVERY UNIT DRAWN: every group on the field */
+#define MC_SLOTS DW2_FIELD_SLOTS
+#else
+#define MC_SLOTS 145
 #endif
 typedef unsigned char u8;
 
@@ -105,7 +109,7 @@ void move_comalgo(void)
     Snapshot *snap;
 
     g = unit_group;
-    for (i = 0; i < 145; i++, g++) {
+    for (i = 0; i < MC_SLOTS; i++, g++) {
         if (!g->inactive) {
             Unit *u = g->unit;
             for (l = 0; l < 9; l++, u++) {
@@ -160,7 +164,11 @@ void move_comalgo(void)
             snap->row = info->row;
             snap->col = info->col;
             snap->field_flags = info->field_flags;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            DW2_SLOT_SET(snap->slot, DW2_SLOT(info->slot));
+#else
             snap->slot = info->slot;
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
             snap->style = DW2_REL(info->definition)->style;
 #else
@@ -174,9 +182,15 @@ void move_comalgo(void)
         for (i = 0; i < 2; i++)
             for (j = 0; j < 255; j++, info++) {
                 if (!info->dead && info->slot == 145 && check_player_around(info)) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                    for (k = 0; k < DW2_FIELD_SLOTS; k++)
+                        if (!DW2_SLOT_KEPT(k) && (unit_group + k)->inactive) {
+                            DW2_SLOT_SET(info->slot, k);
+#else
                     for (k = 0; k < 144; k++)
                         if ((unit_group + k)->inactive) {
                             info->slot = k;
+#endif
                             set_to_unit_group(info, &unit_group[k], maindata.elapsed == 0);
                             break;
                         }
@@ -185,7 +199,7 @@ void move_comalgo(void)
     }
 
     g = unit_group;
-    for (i = 0; i < 145; i++, g++) {
+    for (i = 0; i < MC_SLOTS; i++, g++) {
         if (!g->inactive && g->info_index < 255) {
             if (g->side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
             unit_algo(g);
@@ -217,7 +231,7 @@ void move_comalgo(void)
             result_refrection(info);
 
     g = unit_group;
-    for (i = 0; i < 145; i++, g++)
+    for (i = 0; i < MC_SLOTS; i++, g++)
         unit_to_group(g);
 
     change_map_info_status();

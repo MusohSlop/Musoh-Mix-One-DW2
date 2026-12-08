@@ -1,4 +1,5 @@
 #include "region.h"
+#include "field_slots.h"   /* EVERY UNIT DRAWN: a slot of up to 16 bits (DW2_SLOT: the byte on the PS2) */
 /* Europe turns 12 degrees a step (Japan and the US 10). */
 #if DW2_PAL
 #define TURN_STEP 0.20943951f
@@ -30,7 +31,7 @@ extern Group*unit_group;extern int get_direction(float*,float*,float*);
 void rotate_force(Unit *u)
 {
     if (u->flags & 128) {
-        Unit *t = &unit_group[u->group_id].unit[u->unit_id];
+        Unit *t = &unit_group[DW2_SLOT(u->group_id)].unit[u->unit_id];
         if (!t->inactive && t->active) {
             float dir[4];
             if (!get_direction(dir, u->pos, t->pos)) {

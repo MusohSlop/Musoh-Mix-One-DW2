@@ -17,8 +17,11 @@
    game's own list and name plates), so that with the switch off every object lies where it did; with it on, the
    list, the name plates and the hits beyond slot 64 are taken from the pool with the slots. */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-#define DISP_UNITS_MAX 128
-#define DISP_LIST_MAX 256
+/* (3072: every soldier of the biggest battle, 330 groups of 9 on the field at once with every group on it
+   (field_slots.h), can be in view; 128 in a run that writes a digest, whose memory keeps its old size: heap.c) */
+#define DISP_UNITS_MAX 3072
+#define DISP_UNITS_DIGEST 128
+#define DISP_LIST_MAX (DISP_UNITS_MAX * 2)
 extern int dw2_disp_more, dw2_disp_list_more;  /* 0 (the PS2's numbers), or the battle's slots and entries beyond them */
 #define DISP_UNITS (28 + dw2_disp_more)
 #define DISP_LIST (64 + dw2_disp_list_more)
