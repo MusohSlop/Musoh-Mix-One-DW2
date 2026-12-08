@@ -41,7 +41,17 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-08 (latest): EVERY UNIT DRAWN puts every group on the field, and draws up to 3072 units; the frame's
+**Main, 2026-12-08 (latest): Downloads refreshed with the build of 18185f890, on Daniel's word ("Yes, refresh it").**
+- Built on the guest from a copy of 18185f890 (~/wt/rel1208, /tmp/rel1208): five releases, both widths; every object
+  identical to the tested build of the entry below (us 2073, jp 2041, eu/fr/de 2086; 32- and 64-bit). The 64-bit
+  launcher's manifest names amd64.
+- Downloads\Dynasty Warriors 2: both Windows folders' `DW2 Launcher.exe`, `dw2.exe` and `dw2-<r>.exe` replaced; the
+  two Linux archives made again on the guest from the old ones with the new programs (the same 12-entry file lists).
+  READMEs unchanged (equal to the repo's). The replaced files are in `Downloads\Dynasty Warriors 2 - old build
+  2026-12-08`. ini, saves, game files, credits and Daniel's logs untouched. All 16 copied files' SHA-256 equal the
+  guest's, and all are still in place after the copy.
+
+**Main, 2026-12-08: EVERY UNIT DRAWN puts every group on the field, and draws up to 3072 units; the frame's
 packet buffers get room of their own (the crash it found, and a latent overflow of NO FOG's).**
 - Daniel: "ALL units need to be active and viewable on the battlefield"; to the question of a step to 144 groups
   first: "go straight to all of them". A battle loaded with the switch on gets DW2_FIELD_MAX (912) group slots

@@ -47,8 +47,8 @@ US release. The guest's /tmp is a 16 GB RAM disk: delete finished runs.
 
 2026-12-08: EVERY UNIT DRAWN now puts every group on the field (912 group slots, 16-bit slot numbers through
 include/field_slots.h) and has 3072 display slots, and each frame packet buffer has 32 MB of its own outside digest
-runs (the crash it found; NO FOG alone overflowed the PS2's 448 KB too, so the build in Downloads has that latent
-bug: a refresh needs Daniel's word). Progress, "Main, 2026-12-08". Daniel: focus on the 64-bit build; the 32-bit
+runs (the crash it found; NO FOG alone overflowed the PS2's 448 KB too, the build in Downloads before 2026-12-08 had that
+latent bug; Downloads holds 18185f890's build since Daniel's word). Progress, "Main, 2026-12-08". Daniel: focus on the 64-bit build; the 32-bit
 one stays the mod-off reference. Mod-on behaviour is judged from unlocked runs (`LOCK=0` region_run.sh): a digest
 run keeps 128 display slots and the PS2 packet layout. The guest has gdb now. If the guest refuses ssh after a PC
 restart: start it, then `ln -sfn ~/gf /tmp/maingf; ln -sfn ~/regions /tmp/regions`.
