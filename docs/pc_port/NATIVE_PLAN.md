@@ -41,7 +41,14 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-10 (latest): standing5's US records at 745d31a37.**
+**Main, 2026-12-10 (latest): Downloads refreshed with the build of 4405247fa (Daniel's word).**
+- On Daniel's "Yes, refresh it": five releases, both widths, Windows and Linux, built on the guest (/tmp/rel1210,
+  every link 0 failed); a 240 s battle with both mods from the 64-bit Linux release: nothing dropped, no crash,
+  51 models in 0.3 ms a picture (skinned on the GPU). All 16 files are the new build's (SHA-256 checked). Replaced
+  files and Daniel's last log in `Downloads\Dynasty Warriors 2 - old build 2026-12-10`. Next: his battle log from
+  this build says whether the GPU skinning is fast enough on his PC.
+
+**Main, 2026-12-10: standing5's US records at 745d31a37.**
 - `~/dw2-baselines/native-745d31a37`: a copy of native-eb0f4774b with us/free and us/soak recorded by 745d31a37's
   build (9086 and 42117 ticks, 30 frames, no float trap; the page shift proved in the entry below). A second run
   checked against them: free and soak PASS, 30 of 30 frames the same. jp/eu/fr/de keep eb0f4774b's records and will

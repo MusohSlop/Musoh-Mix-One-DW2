@@ -62,7 +62,8 @@ Warriors 2\Windows\dw2.log`): on the guest both mods spend nearly all their time
 2026-12-10: on Daniel's "Move it to the GPU", the battle's models are skinned by the host's GPU whenever EVERY UNIT
 DRAWN or NO FOG is on and fps is below 120 (Progress, "Main, 2026-12-10"; native_model.c skin_ready, render_gpu.c
 g_skin, vk.c gpu_skin_draw, port/host_windows/skin.vert; `DW2_SKIN=0` turns it off). Mods off: unchanged. Whether it
-is fast enough on his PC waits on his next battle log (the timing lines). Standing5's records are now
+is fast enough on his PC waits on his next battle log (the timing lines); Downloads holds 4405247fa's build since
+Daniel's word. Standing5's records are now
 `~/dw2-baselines/native-745d31a37` (US free and soak re-recorded after a proved page shift from the larger port code;
 jp/eu/fr/de still eb0f4774b's and expected to show the same shift).
 
