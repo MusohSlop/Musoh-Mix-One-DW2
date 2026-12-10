@@ -50,6 +50,12 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
   reads. Guest, both mods, crowded: about 2,700 draws of 136,000 primitives a picture; on the guest's software
   Vulkan most of the recording time is its showing (the software GPU's work), so his PC's line decides.
 - Tests (guest, US): mod off: standing5 free PASS (Linux 32-bit, 30 frames the same); m64_check free, hfree PASS.
+- Downloads refreshed with the build of 85c1bcfd0 on Daniel's word ("Yes, refresh it"): five releases, both widths,
+  Windows and Linux, built on the guest (/tmp/rel1209b, every link 0 failed; a 240 s battle with both mods: nothing
+  dropped, no crash; that crowd reached 268 models and 11,851 draws of 599,054 primitives a picture). The launcher
+  was open on Daniel's PC and could not be written; its bytes and dw2.exe's equal the new build's, so all 16 files
+  are the new build's (SHA-256 checked). Replaced files and his battle log in `Downloads\Dynasty Warriors 2 - old
+  build 2026-12-09b`.
 
 **Main, 2026-12-09: Downloads refreshed with the build of c37b8ac02, on Daniel's word ("let me know when
 it's ready and refresh the download folder").**
