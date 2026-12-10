@@ -11,7 +11,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 11
+#define DW2_HOST_API_VERSION 12
 
 /* (version 3) The host's GPU renderer: what the port's renderer (port/src/render_gpu.c) draws through, so the image
    never rasterises itself (port/host_windows/vk.c is the Vulkan implementation, also the Linux host's). The host
@@ -60,6 +60,28 @@ typedef struct dw2_gpu_draw {
     const dw2_gpu_vertex *v;        /* triangles, three vertices each */
     int nv;
 } dw2_gpu_draw;
+
+/* (version 12) Skinned batches the host's GPU computes (Daniel, 2026-12-10: "Move it to the GPU", for the crowds of
+   EVERY UNIT DRAWN and NO FOG; port/src/native_model.c says when). A batch's quadwords are the model file's, as the
+   vector unit's DRAW_POLY (kind 0, two bones a vertex) or DRAW_POLY_NW (kind 1, one bone: the rows from `bone` on)
+   reads them (docs/pc_port/native/model_format.md); the host keeps them in the GPU's memory by `mesh` and
+   `mesh_bytes` (and a look at their first and last words). Its unit's block is at byte `unit` of the call's `units`:
+   the fog, the alpha, the depth ranges and the light colours, then per bone four rows to the screen, then four of
+   the normal transform (port/src/native_model.c skin_ready has the layout). The shader (port/host_windows/skin.vert)
+   gives each vertex what the vector unit gives it, from the same arithmetic in the GPU's own rounding, and draws the
+   batch's triangles of `prim` (3 a list, 4 a strip, 5 a fan). */
+typedef struct dw2_gpu_skin_row {
+    const void *mesh;
+    unsigned int mesh_bytes;
+    unsigned int count, kind, prim, bone;   /* count: the batch's vertices (3..256) */
+    unsigned int unit;
+} dw2_gpu_skin_row;
+typedef struct dw2_gpu_skin {               /* what the batches of one call share */
+    int ofx, ofy;                   /* the drawing area's origin (sixteenths of a pixel) */
+    unsigned int zmax;              /* the depth buffer's largest value; z = min(z, zmax) * zscale */
+    float zscale;
+    int fst, iip, thalf;            /* texture coordinates in texels; colours interpolated; half a line down */
+} dw2_gpu_skin;
 
 /* (version 11) how texture_copy makes a target's alpha the texture's: the texture's bits a texel (32, 24 or 16)
    and, for 24 and 16 bits, the alpha a texel gets (alpha0; alpha1 for a 16-bit texel with its top bit set), black
@@ -119,6 +141,11 @@ typedef struct dw2_gpu_api {
        picture as a texture (the crystals, the opening's passes, the grey-out). (version 11) `alpha` says how the
        target's alpha becomes the texture's. */
     void (*texture_copy)(int handle, int x, int y, int w, int h, int target, int sx, int sy, const dw2_gpu_texalpha *alpha);
+    /* (version 12) n skinned batches with one drawing state, in order: drawn with d, then with `failed` when not 0
+       (the pixels that fail the alpha test, as render_gpu.c g_flush's second draw); their units' blocks are the
+       unit_bytes at `units` */
+    void (*skin_draw)(const dw2_gpu_draw *d, const dw2_gpu_draw *failed, const dw2_gpu_skin *s, const dw2_gpu_skin_row *rows,
+                      int n, const void *units, unsigned int unit_bytes);
 } dw2_gpu_api;
 
 typedef struct dw2_host_api {

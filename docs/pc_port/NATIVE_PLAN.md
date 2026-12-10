@@ -41,7 +41,45 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-09 (latest): Daniel's battle log, and a second timing line.**
+**Main, 2026-12-10 (latest): the battle's models skinned on the GPU with EVERY UNIT DRAWN or NO FOG.**
+- Daniel asked "Is the graphics being processed by the GPU or the CPU?" and, told that his crowded battle was
+  bound by the CPU's work (his log: 226 models, 513k primitives, 16 pictures a second; 852 models, 1.94M, 5), chose
+  "Move it to the GPU".
+- Decided (agent): the GPU computes the models' vertices only with EVERY UNIT DRAWN or NO FOG on, and only while
+  the drawing thread puts no pictures between two ticks (fps below 120: those need every vertex's place, and the
+  CPU path keeps them). With both mods off nothing changes, so the mod-off tests stay pixel-identical. A model with
+  a batch that goes on with the strip before it (no PRIM of its own) stays on the CPU. `DW2_SKIN=0` turns the GPU
+  path off (tests).
+- How: INIT_POLY stays on the CPU (native_model.c init_poly: the bones' screen and light rows, the fog, the near
+  cuts). The model thread sends the unit's block (skin_ready: fog, alpha, near cuts, light colours, rows; render.c
+  r_skin_unit) and, per batch, its state words, its PRIM and a reference to the batch's quadwords in the model file
+  (r_skin). The drawing thread builds the state as for any draw and collects the batches that follow each other
+  with one state (render_gpu.c g_skin: a crowd is a few hundred batches a model, ten-odd triangles each); they go
+  to the host as one call, dw2_host.h version 12 skin_draw, before any other call into the host (its table is
+  wrapped: g_api). vk.c keeps each batch once in a device-local buffer (by address, size and a look at its words)
+  and draws a call's batches as one draw with port/host_windows/skin.vert: a table of the batches in the ring,
+  searched by the triangle; the shader reads the batch and the unit's block as storage buffers and gives each
+  vertex DRAW_POLY's or DRAW_POLY_NW's arithmetic, then the drawing thread's (origin, depth scale, flat colour, the
+  "no triangle ends here" bit), in the GPU's rounding. render.frag is unchanged. Weapons follow their unit.
+- Guest, lockstep Free Mode with both mods, GPU against `DW2_SKIN=0`, frames at ticks 2000-8000: 5 of 7 identical,
+  the character select 95 pixels apart (largest 22), a battle crowd 527 of 138,240 (largest 66, single edge
+  pixels). Draws a picture as the CPU path's (19 models: 927 against 925; a draw per batch, tried first, was 5,422);
+  the model thread's time for them 0.1 ms against 1.0. On the guest the software GPU does the vertices' work, so
+  its pictures a second say nothing of Daniel's PC; his next log will.
+- The two runs' digests part at the battle's first tick (5039): a dump of that tick (DW2_DIGESTDUMP) differs in
+  1,532 words, every one a pointer into one 770 KB block that lies 0x2b56000 lower in the GPU run (the software
+  Vulkan's shader compiler takes mappings of its own, and the system placed the block elsewhere); the game is the
+  same, as the frames say. Port buffers keep their order on both paths anyway (vtx is allocated in native_mark;
+  r_skin_unit's buffer is the program's; the drawing thread's are allocated at the first skinned unit).
+- Mods off: m64_check us free/soak/hfree 4 of 4 PASS. standing5 us free and soak FAIL on the digest alone (free's
+  30 frames the same, no float trap), from a proved page shift: the port code grew 40 KB, so the program's data
+  starts 0x7000 higher (_edata 0x3f77a to 0x4677a) and the area after its bss 0x10000 higher. Dumps of both builds
+  (cd303054e against this one) at Free Mode ticks 2555 and 9100 and soak tick 42000 differ only in words moved by
+  exactly 0x7000 (old values 0x267d00-0x2c1110, the globals) or 0x10000 (0x558024 upwards); every other word is
+  equal. Decided (agent): standing5's US free and soak records are re-recorded with this build (the next entry
+  names them); the other releases' records will show the same shift until they are re-recorded.
+
+**Main, 2026-12-09: Daniel's battle log, and a second timing line.**
 - His log (64-bit Windows, RTX 4080 SUPER, internal resolution x5, a 6264x3789 window, both mods): menus 59
   pictures a second; the battle 16: the game 9.9 ms, models and stage 34.4 ms (waiting for room 12.4), the
   drawing thread's recording 37.5 ms a picture.

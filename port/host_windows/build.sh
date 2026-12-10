@@ -45,6 +45,7 @@ ln -sfn /usr/include/vulkan "$O/vk/vulkan"
 ln -sfn /usr/include/vk_video "$O/vk/vk_video"
 glslangValidator -V --quiet --vn render_vert_spv -o "$O/vk/render_vert.h" "$HERE/render.vert"
 glslangValidator -V --quiet --vn render_frag_spv -o "$O/vk/render_frag.h" "$HERE/render.frag"
+glslangValidator -V --quiet --vn skin_vert_spv -o "$O/vk/skin_vert.h" "$HERE/skin.vert"
 HOST=""
 for f in host_main posix video input audio vk; do
     $CC $CFLAGS -isystem "$O/vk" -c "$HERE/$f.c" -o "$O/$f.o"

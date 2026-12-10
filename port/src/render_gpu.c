@@ -193,7 +193,8 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
 
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10,
+       RC_SKIN_UNIT = 11, RC_SKIN = 12 };
 static unsigned int g_fbk[3];                    /* the display's feedback, in order with the drawing (RC_FEEDBACK) */
 static volatile unsigned int dw2_draw_clock;     /* the tick the drawing is of (dw2_draw_tick) */
 static void frame_switch(u32 was, u32 now);
@@ -350,38 +351,53 @@ void dw2_gpu_timing(unsigned int out[8])
     out[7] = g_stats[1];                   /* readbacks */
 }
 
+/* the host's draw for primitives with state st (no vertices yet) */
+static void g_draw_of(const gstate *st, dw2_gpu_draw *dp)
+{
+    u32 f = st->flags;
+    __builtin_memset(dp, 0, sizeof *dp);
+    dp->target = st->target; dp->ztarget = st->ztarget; dp->texture = st->texture;
+    /* the material by name */
+    dp->textured = (f & G_TME) != 0; dp->texels = (f & G_FST) != 0; dp->texfunc = (unsigned char)(f >> G_TFX_SHIFT & 3);
+    dp->texture_alpha = (f & G_TCC) != 0; dp->linear = (f & G_LINEAR) != 0;
+    dp->wrap_u = (unsigned char)(f >> G_WMS_SHIFT & 3); dp->wrap_v = (unsigned char)(f >> G_WMT_SHIFT & 3);
+    dp->atest_on = (f & G_ATE) != 0; dp->atest = (unsigned char)(f >> G_ATST_SHIFT & 7); dp->failed = (f & G_FAILED) != 0;
+    dp->ztest_on = (st->depth & 4) != 0; dp->zwrite = (st->depth & 8) != 0; dp->ztest = (st->depth & 3) == 0 ? R_NEVER : (st->depth & 3) == 1 ? R_ALWAYS : (st->depth & 3) == 2 ? R_GEQUAL : R_GREATER;
+    dp->blend_on = (st->blend >> 16) & 1;
+    dp->blend_a = st->blend & 3; dp->blend_b = st->blend >> 2 & 3; dp->blend_c = st->blend >> 4 & 3;
+    dp->blend_d = st->blend >> 6 & 3; dp->blend_fixed = (unsigned char)(st->blend >> 8);
+    dp->fog = (f & G_FGE) != 0; dp->alpha_bit = (f & G_FBA) != 0; dp->one_bit_alpha = (f & G_A16) != 0;
+    dp->wide = st->wide != 0; dp->gray = (f & G_GRAY) != 0;
+    dp->wmask = st->wmask;
+    __builtin_memcpy(dp->sc, st->sc, sizeof dp->sc);
+    dp->aref = st->aref; dp->fogcol = st->fogcol;
+    __builtin_memcpy(dp->clamp, st->clamp, sizeof dp->clamp);
+    dp->tw = st->tw; dp->th = st->th;
+}
+
+/* the second draw of primitives whose alpha test still writes something where it fails: those pixels, with the
+   fail action's masks; 0 if there is none */
+static int g_draw_failed(const gstate *st, dw2_gpu_draw *d)
+{
+    if (!st->fail)
+        return 0;
+    d->failed = 1;
+    if (st->fail == 1) d->zwrite = 0;
+    else if (st->fail == 2) d->wmask = 0;
+    else { d->wmask &= 7; d->zwrite = 0; }
+    return 1;
+}
+
 static void g_flush(void)
 {
     dw2_gpu_draw d;
     if (!gb_n)
         return;
-    u32 f = gb_st.flags;
-    __builtin_memset(&d, 0, sizeof d);
-    d.target = gb_st.target; d.ztarget = gb_st.ztarget; d.texture = gb_st.texture;
-    /* the material by name */
-    d.textured = (f & G_TME) != 0; d.texels = (f & G_FST) != 0; d.texfunc = (unsigned char)(f >> G_TFX_SHIFT & 3);
-    d.texture_alpha = (f & G_TCC) != 0; d.linear = (f & G_LINEAR) != 0;
-    d.wrap_u = (unsigned char)(f >> G_WMS_SHIFT & 3); d.wrap_v = (unsigned char)(f >> G_WMT_SHIFT & 3);
-    d.atest_on = (f & G_ATE) != 0; d.atest = (unsigned char)(f >> G_ATST_SHIFT & 7); d.failed = (f & G_FAILED) != 0;
-    d.ztest_on = (gb_st.depth & 4) != 0; d.zwrite = (gb_st.depth & 8) != 0; d.ztest = (gb_st.depth & 3) == 0 ? R_NEVER : (gb_st.depth & 3) == 1 ? R_ALWAYS : (gb_st.depth & 3) == 2 ? R_GEQUAL : R_GREATER;
-    d.blend_on = (gb_st.blend >> 16) & 1;
-    d.blend_a = gb_st.blend & 3; d.blend_b = gb_st.blend >> 2 & 3; d.blend_c = gb_st.blend >> 4 & 3;
-    d.blend_d = gb_st.blend >> 6 & 3; d.blend_fixed = (unsigned char)(gb_st.blend >> 8);
-    d.fog = (f & G_FGE) != 0; d.alpha_bit = (f & G_FBA) != 0; d.one_bit_alpha = (f & G_A16) != 0;
-    d.wide = gb_st.wide != 0; d.gray = (f & G_GRAY) != 0;
-    d.wmask = gb_st.wmask;
-    __builtin_memcpy(d.sc, gb_st.sc, sizeof d.sc);
-    d.aref = gb_st.aref; d.fogcol = gb_st.fogcol;
-    __builtin_memcpy(d.clamp, gb_st.clamp, sizeof d.clamp);
-    d.tw = gb_st.tw; d.th = gb_st.th;
+    g_draw_of(&gb_st, &d);
     d.v = gb_v; d.nv = gb_n;
     g_host[0]++; G_HOST(1, gpu->draw(&d));
     g_stats[0]++;
-    if (gb_st.fail) {                      /* the pixels that fail the alpha test, with the fail action's masks */
-        d.failed = 1;
-        if (gb_st.fail == 1) d.zwrite = 0;
-        else if (gb_st.fail == 2) d.wmask = 0;
-        else { d.wmask &= 7; d.zwrite = 0; }
+    if (g_draw_failed(&gb_st, &d)) {
         g_host[0]++; G_HOST(1, gpu->draw(&d));
     }
     gb_n = 0;
@@ -1634,6 +1650,156 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     g_step(&g_st, type, gq, &g_nv, &v);
 }
 
+/* ---------------------------------------------------------------- skinned batches (render.c r_skin)
+
+   A batch the host's GPU computes (dw2_host.h dw2_gpu_skin), drawn with the state its material and state words
+   left, as gpu_vertex would draw its vertices: the drawing state built, the target marked drawn, a scene draw (in a
+   wide picture over the whole width, as g_emit does with what is not flat). Its primitives are not kept for the
+   pictures between two ticks (the model thread computes on the CPU when there are such pictures: dw2_skin_gpu).
+
+   A battle's crowd is a few hundred batches a model, ten-odd triangles each: batches that follow each other with
+   one drawing state wait in `sk` and go to the host as one call (one draw there), with the units' blocks they need
+   (RC_SKIN_UNIT, kept in sk.units until their batches are drawn). Every other call into the host draws them first
+   (the g_api wrappers below), so the host's drawing keeps this thread's order. */
+volatile int dw2_skin_gpu;                 /* the drawing thread can draw skinned batches now (native_model.c reads it) */
+#define SK_ROWS 8192
+#define SK_UNITS (2u << 20)
+static struct {
+    int n;                                 /* batches waiting */
+    gstate st;                             /* their drawing state */
+    dw2_gpu_skin_row *row;
+    u8 *units;                             /* the units' blocks: lo the first the waiting batches need, cur the last */
+    u32 used, cur, lo, have;
+} sk;
+static const dw2_gpu_api *gpu_host;        /* the host's own table (gpu is g_api, its calls behind g_skin_flush) */
+
+static void g_skin_flush(void)
+{
+    dw2_gpu_draw d, df;
+    dw2_gpu_skin s;
+    if (!sk.n)
+        return;
+    g_draw_of(&sk.st, &d);
+    df = d;
+    s.ofx = sk.st.ofx; s.ofy = sk.st.ofy;
+    s.zmax = sk.st.zmax; s.zscale = sk.st.zscale;
+    s.fst = sk.st.fst; s.iip = sk.st.iip; s.thalf = sk.st.thalf;
+    g_host[0]++;
+    g_stats[0]++;
+    G_HOST(1, gpu_host->skin_draw(&d, g_draw_failed(&sk.st, &df) ? &df : 0, &s, sk.row, sk.n, sk.units + sk.lo, sk.used - sk.lo));
+    sk.n = 0;
+    if (sk.cur) {                          /* only the last unit's block is kept (its weapons may follow) */
+        __builtin_memmove(sk.units, sk.units + sk.cur, sk.used - sk.cur);
+        sk.used -= sk.cur;
+        sk.cur = 0;
+    }
+    sk.lo = 0;
+}
+
+/* RC_SKIN_UNIT: a unit's block (qwc quadwords) for the batches after it */
+static void g_skin_unit(const u32 *block, u32 qwc)
+{
+    u32 n = qwc * 16;
+    if (!sk.units) {
+        sk.units = dw2_big_alloc(SK_UNITS);
+        sk.row = dw2_big_alloc(SK_ROWS * sizeof *sk.row);
+    }
+    if (!qwc || n > SK_UNITS / 2) {
+        sk.have = 0;
+        return;
+    }
+    if (sk.used + n > SK_UNITS) {
+        g_skin_flush();
+        sk.used = sk.cur = 0;              /* (the last block is not needed any more: this one follows it) */
+    }
+    __builtin_memcpy(sk.units + sk.used, block, n);
+    sk.cur = sk.used;
+    sk.used += n;
+    sk.have = 1;
+}
+
+static void g_skin(const u32 *p)
+{
+    dw2_gpu_skin_row *r;
+    gstate ws;
+    int type = (int)rs.prim.type, count = (int)p[1];
+    if (!gpu_on || !gpu_host || dw2_host->version < 12 || !gpu_host->skin_draw || !sk.have)
+        return;
+    if (g_dirty)
+        g_state_build(cur_setup(), cur_prim());
+    g_dirty = 0;
+    g_newprim = 1;                          /* (what is drawn after it starts its own primitive) */
+    g_nv = 0;
+    g_run = 0;
+    g_over[g_side] = 1;                     /* (nothing of this tick for a picture between two ticks) */
+    if (g_st.target < 0 || g_st.skip || (type != 3 && type != 4 && type != 5) || count < 3 || count > 256)
+        return;
+    gt[g_st.target].dirty = 1;
+    gt[g_st.target].live = 1;
+    gt[g_st.target].gen++;
+    ws = g_st;
+    if (g_wide) {
+        ws.wide = !dw2_opening_runs;
+        g_bg = 0;
+        if (ws.wide)
+            g_bars_black = 0;
+    }
+    g_flush();                              /* (in order with what came before) */
+    if (sk.n && (sk.n >= SK_ROWS || __builtin_memcmp(&sk.st, &ws, sizeof ws)))
+        g_skin_flush();
+    if (!sk.n) {
+        sk.st = ws;
+        sk.lo = sk.cur;
+    }
+    r = &sk.row[sk.n++];
+#if __SIZEOF_POINTER__ == 8
+    r->mesh = (const void *)((dw2_uptr)p[4] | (dw2_uptr)p[5] << 32);
+#else
+    r->mesh = (const void *)(dw2_uptr)p[4];
+#endif
+    r->mesh_bytes = p[2];
+    r->count = (u32)count;
+    r->kind = p[3] & 1;
+    r->prim = (u32)type;
+    r->bone = p[3] >> 8;
+    r->unit = sk.cur - sk.lo;
+    dw2_draw_stats[0] += (unsigned int)(type == 3 ? count / 3 : count - 2);
+}
+
+/* the host's table as this file calls it: every call but option draws the waiting skinned batches first */
+static dw2_gpu_api g_api;
+static void w_target(int id, int w, int h, int ymul, int depth) { g_skin_flush(); gpu_host->target(id, w, h, ymul, depth); }
+static int w_texture(int handle, int w, int h, const unsigned int *rgba) { g_skin_flush(); return gpu_host->texture(handle, w, h, rgba); }
+static void w_texture_part(int handle, int x, int y, int w, int h, const unsigned int *rgba)
+{
+    g_skin_flush();
+    gpu_host->texture_part(handle, x, y, w, h, rgba);
+}
+static void w_texture_free(int handle) { g_skin_flush(); gpu_host->texture_free(handle); }
+static void w_draw(const dw2_gpu_draw *d) { g_skin_flush(); gpu_host->draw(d); }
+static void w_read(int t, int x, int y, int w, int h, unsigned int *rgba) { g_skin_flush(); gpu_host->read(t, x, y, w, h, rgba); }
+static void w_write(int t, int x, int y, int w, int h, const unsigned int *rgba) { g_skin_flush(); gpu_host->write(t, x, y, w, h, rgba); }
+static void w_show(int t, int x, int y, int w, int h) { g_skin_flush(); gpu_host->show(t, x, y, w, h); }
+static void w_flush(void) { g_skin_flush(); gpu_host->flush(); }
+static void w_texture_copy(int handle, int x, int y, int w, int h, int target, int sx, int sy, const dw2_gpu_texalpha *alpha)
+{
+    g_skin_flush();
+    gpu_host->texture_copy(handle, x, y, w, h, target, sx, sy, alpha);
+}
+static const dw2_gpu_api *g_api_of(const dw2_gpu_api *host)
+{
+    if (dw2_host->version < 12 || !host->skin_draw)
+        return host;                        /* (an older host: no skinned batches, its table as it is) */
+    gpu_host = host;
+    g_api = *host;
+    g_api.target = w_target; g_api.texture = w_texture; g_api.texture_part = w_texture_part;
+    g_api.texture_free = w_texture_free; g_api.draw = w_draw; g_api.read = w_read; g_api.write = w_write;
+    g_api.show = w_show; g_api.flush = w_flush;
+    if (host->texture_copy)
+        g_api.texture_copy = w_texture_copy;
+    return &g_api;
+}
+
 /* ---------------------------------------------------------------- the picture between two ticks */
 
 static u32 g_sig(const grun *r)
@@ -2847,6 +3013,14 @@ static int gpu_frame(int done_fbp)
         if (dbx + w > t->w) w = t->w - dbx;
         if (dby + h > t->h) h = t->h - dby;
         fps = gpu->option(DW2_OPT_FPS);
+        {   /* skinned batches on the GPU while there are no pictures between two ticks (DW2_SKIN=0: never) */
+            static int env = -1;
+            if (env < 0) {
+                const char *e = getenv("DW2_SKIN");
+                env = !e || atoi(e) != 0;
+            }
+            dw2_skin_gpu = env && dw2_host->version >= 12 && gpu->skin_draw && fps < 120;
+        }
         gpu_pending(1);
         frames++;
         if (done_fbp >= 0)
@@ -3005,7 +3179,7 @@ static void gpu_start(void)
     int i;
     if (!dw2_host || dw2_host->version < 3 || !dw2_host->gpu)
         return;
-    gpu = dw2_host->gpu;
+    gpu = g_api_of(dw2_host->gpu);
     g_own = dw2_big_alloc(16384);
     g_px = dw2_big_alloc(1024 * 1024 * 4);
     gb_v = dw2_big_alloc(GB_MAX * sizeof *gb_v);
@@ -3221,6 +3395,14 @@ static void render_cmd(const u32 *p, u32 nqw)
         return;
     case RC_FEEDBACK:                        /* r_display_feedback (render.c): read when the frame is shown */
         g_fbk[0] = p[1]; g_fbk[1] = p[2]; g_fbk[2] = p[3];
+        return;
+    case RC_SKIN_UNIT:                       /* r_skin_unit: the unit's block for the skinned batches after it */
+        if (gpu_on && gpu_host && 1 + p[1] <= nqw)
+            g_skin_unit(p + 4, p[1]);
+        return;
+    case RC_SKIN:                            /* r_skin: a skinned batch */
+        if (nqw >= 2)
+            g_skin(p);
         return;
     case RC_DRAW: {
         const r_material *m = (const r_material *)(p + 4);

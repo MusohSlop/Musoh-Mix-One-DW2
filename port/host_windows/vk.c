@@ -30,6 +30,7 @@
 #endif
 #include "render_vert.h"
 #include "render_frag.h"
+#include "skin_vert.h"
 #include "dw2_render.h"                /* (the tests' names, r_test) */
 
 extern volatile LONG video_frames;   /* pictures shown (video.c; the status line) */
@@ -50,7 +51,7 @@ extern volatile LONG video_frames;   /* pictures shown (video.c; the status line
     X(vkCmdBeginRendering) X(vkCmdEndRendering) X(vkCmdBindPipeline) X(vkCmdBindVertexBuffers) \
     X(vkCmdBindDescriptorSets) X(vkCmdPushConstants) X(vkCmdSetViewport) X(vkCmdSetScissor) \
     X(vkCmdSetDepthTestEnable) X(vkCmdSetDepthWriteEnable) X(vkCmdSetDepthCompareOp) X(vkCmdSetBlendConstants) \
-    X(vkCmdDraw) X(vkCmdBlitImage) X(vkCmdCopyBufferToImage) X(vkCmdCopyImageToBuffer) X(vkCmdClearColorImage) \
+    X(vkCmdDraw) X(vkCmdBlitImage) X(vkCmdCopyBuffer) X(vkCmdCopyBufferToImage) X(vkCmdCopyImageToBuffer) X(vkCmdClearColorImage) \
     X(vkCmdClearDepthStencilImage) X(vkDeviceWaitIdle) X(vkResetCommandBuffer) X(vkGetPhysicalDeviceFeatures2) \
     X(vkEnumerateInstanceExtensionProperties) X(vkEnumerateDeviceExtensionProperties) X(vkGetDeviceProcAddr)
 #define X(n) static PFN_##n n;
@@ -78,6 +79,9 @@ typedef struct img {
 #define NTEX 16384                         /* (textures: their images share large memory blocks, img_create_tex) */
 #define NPIPE 256
 #define COLOR_FMT VK_FORMAT_R8G8B8A8_UNORM
+#define PIPE_SKIN 0x4000u                  /* a pipeline's key: skin.vert's (gpu_skin_draw) */
+#define MESH_BYTES (128u << 20)            /* the skinned batches' meshes (within every device's storage range) */
+#define MESH_N 65536                       /* ... their table */
 #define DEPTH_FMT VK_FORMAT_D32_SFLOAT
 
 static struct {
@@ -104,6 +108,7 @@ static struct {
     VkCommandBuffer cb[CBN], cur;
     VkFence fence[CBN];
     int cb_i, cb_busy[CBN], cb_bound;       /* cb_bound: the vertex buffer is bound in the open buffer */
+    int cb_sset;                             /* the skinned batches' storage set (set 1) is bound in it */
     VkSemaphore sem_acq[8], sem_done[8];
     int sem_i;
     VkBuffer ring, rbuf;
@@ -114,7 +119,12 @@ static struct {
     VkDescriptorPool dpool;
     VkSampler sampler;
     VkPipelineLayout playout;
-    VkShaderModule vs, fs;
+    VkShaderModule vs, fs, svs;              /* svs: skin.vert, the skinned batches' (gpu_skin_draw) */
+    VkDescriptorSetLayout ssl;               /* set 1: the meshes and the ring as storage buffers */
+    VkDescriptorPool spool;
+    VkDescriptorSet sset;
+    VkBuffer mbuf;                           /* the skinned batches' meshes, in the GPU's own memory */
+    VkDeviceMemory mmem;
     struct { uint32_t key; VkPipeline p; } pipe[NPIPE];
     int npipe;
     img soft, rb, up;                        /* software pictures; read and write staging at the game's size */
@@ -339,6 +349,7 @@ static VkCommandBuffer cmd(void)
         CHECK(vkBeginCommandBuffer(V.cb[k], &bi));
         V.cur = V.cb[k];
         V.cb_bound = 0;
+        V.cb_sset = 0;
     }
     return V.cur;
 }
@@ -1073,10 +1084,12 @@ static VkPipeline pipeline_for(uint32_t key)
         host_fatal("vulkan: more than %d pipelines", NPIPE);
     memset(st, 0, sizeof st);
     st[0].sType = st[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    st[0].stage = VK_SHADER_STAGE_VERTEX_BIT; st[0].module = V.vs; st[0].pName = "main";
+    st[0].stage = VK_SHADER_STAGE_VERTEX_BIT; st[0].module = (key & PIPE_SKIN) ? V.svs : V.vs; st[0].pName = "main";
     st[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT; st[1].module = V.fs; st[1].pName = "main";
-    vi.vertexBindingDescriptionCount = 1; vi.pVertexBindingDescriptions = &vb;
-    vi.vertexAttributeDescriptionCount = 4; vi.pVertexAttributeDescriptions = va;
+    if (!(key & PIPE_SKIN)) {                /* (skin.vert reads its vertices from the storage buffers) */
+        vi.vertexBindingDescriptionCount = 1; vi.pVertexBindingDescriptions = &vb;
+        vi.vertexAttributeDescriptionCount = 4; vi.pVertexAttributeDescriptions = va;
+    }
     ia.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
     vp.viewportCount = 1; vp.scissorCount = 1;
     rs.polygonMode = VK_POLYGON_MODE_FILL;
@@ -1278,47 +1291,26 @@ static int draw_flags(const dw2_gpu_draw *d)
     return f;
 }
 
-static void gpu_draw(const dw2_gpu_draw *d)
+/* the push constants: render.vert and render.frag read the first 64 bytes, skin.vert all of them */
+typedef struct pcblock {
+    float xf[4], fogcol[4];
+    int clampv[4], tsize[2], flags, aref;
+    uint32_t table;                          /* (skin.vert) the table's word offset in the ring, */
+    int ubase;                               /* the word where a row's unit offset counts from, */
+    int nrows, mode, ofx, ofy;               /* its rows; fst 32, iip 64, thalf 128; the drawing area's origin */
+    uint32_t zmax;
+    float zscale;
+    int spare[4];
+} pcblock;
+#define PC_BYTES ((uint32_t)sizeof(pcblock))
+
+/* what a draw of either kind sets before it draws: the scissor, the depth test, the blend constants and the push
+   constants' first 64 bytes; 0 when its scissor leaves nothing of the target */
+static int draw_state(const dw2_gpu_draw *d, struct tgt *t, struct tgt *z, int pre, pcblock *pc)
 {
-    struct tgt *t, *z;
-    struct { float xf[4], fogcol[4]; int clampv[4], tsize[2], flags, aref; } pc;
     VkRect2D sc;
-    VkPipeline p;
-    VkDescriptorSet set;
-    uint32_t key, at;
-    int pre = 0, flags = draw_flags(d), s, zi = d->ztarget, x0, y0, x1, y1, lim_w, lim_h;
-    unsigned int abcd = (unsigned int)(d->blend_a & 3) | (d->blend_b & 3) << 2 | (d->blend_c & 3) << 4 | (d->blend_d & 3) << 6;
+    int flags = draw_flags(d), s = V.scale, x0, y0, x1, y1, lim_w, lim_h;
     float bc[4];
-    ENTER;
-    t = &T[d->target];
-    z = zi >= 0 ? &T[zi] : 0;
-    if (!t->used || (z && z->used != 2) || d->nv <= 0) {
-        LEAVE;
-        return;
-    }
-    s = V.scale;
-    /* the vertices first: room for them may end the open command buffer */
-    at = ring_alloc((uint32_t)d->nv * 32, 32);
-    memcpy(V.ring_map + at, d->v, (size_t)d->nv * 32);
-    if (!V.r_on || V.r_t != d->target || V.r_z != zi)
-        render_begin(d->target, zi);
-    key = abcd | (unsigned int)(d->blend_on != 0) << 8 | (d->wmask & 15) << 9 | (z ? 0x2000u : 0);
-    if (!(key & 0x100))
-        key &= ~0xffu;
-    else {
-        VkPipelineColorBlendAttachmentState unused;
-        blend_for(key & 0xff, &unused, &pre);
-    }
-    p = pipeline_for(key);
-    if (p != V.r_pipe) {
-        vkCmdBindPipeline(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, p);
-        V.r_pipe = p;
-    }
-    set = d->texture >= 0 && d->texture < ntx ? (TX[d->texture].hires ? TX[d->texture].hset : TX[d->texture].set) : white_set;
-    if (set != V.r_set) {
-        vkCmdBindDescriptorSets(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, V.playout, 0, 1, &set, 0, 0);
-        V.r_set = set;
-    }
     lim_w = t->i.w; lim_h = t->i.h;
     if (z && z->i.w < lim_w) lim_w = z->i.w;
     if (z && z->i.h < lim_h) lim_h = z->i.h;
@@ -1330,10 +1322,8 @@ static void gpu_draw(const dw2_gpu_draw *d)
     if (y0 < 0) y0 = 0;
     if (x1 > lim_w) x1 = lim_w;
     if (y1 > lim_h) y1 = lim_h;
-    if (x1 <= x0 || y1 <= y0) {
-        LEAVE;
-        return;
-    }
+    if (x1 <= x0 || y1 <= y0)
+        return 0;
     sc.offset.x = x0; sc.offset.y = y0;
     sc.extent.width = (uint32_t)(x1 - x0); sc.extent.height = (uint32_t)(y1 - y0);
     vkCmdSetScissor(V.cur, 0, 1, &sc);
@@ -1347,25 +1337,229 @@ static void gpu_draw(const dw2_gpu_draw *d)
     /* Window coordinate x is at picture column x * scale + 0.5: the columns of one of the GS's pixels sample x,
        x + 1/scale, ..., so the first is the GS's own sample point and a sprite that covers the GS's pixels x0..x1
        covers exactly their columns. A row of the draw buffer is ymul * scale rows of the picture. */
-    pc.xf[0] = 2.0f / (float)(t->w + 2 * t->pad);
-    pc.xf[1] = 2.0f / (float)t->h;
-    pc.xf[2] = (1.0f + (float)(2 * t->pad * s)) / (float)t->i.w - 1.0f;
-    pc.xf[3] = 1.0f / (float)t->i.h - 1.0f;
-    pc.fogcol[0] = (float)(d->fogcol & 255); pc.fogcol[1] = (float)((d->fogcol >> 8) & 255);
-    pc.fogcol[2] = (float)((d->fogcol >> 16) & 255); pc.fogcol[3] = (float)d->blend_fixed;
-    memcpy(pc.clampv, d->clamp, sizeof pc.clampv);
-    pc.tsize[0] = d->tw; pc.tsize[1] = d->th;
+    pc->xf[0] = 2.0f / (float)(t->w + 2 * t->pad);
+    pc->xf[1] = 2.0f / (float)t->h;
+    pc->xf[2] = (1.0f + (float)(2 * t->pad * s)) / (float)t->i.w - 1.0f;
+    pc->xf[3] = 1.0f / (float)t->i.h - 1.0f;
+    pc->fogcol[0] = (float)(d->fogcol & 255); pc->fogcol[1] = (float)((d->fogcol >> 8) & 255);
+    pc->fogcol[2] = (float)((d->fogcol >> 16) & 255); pc->fogcol[3] = (float)d->blend_fixed;
+    memcpy(pc->clampv, d->clamp, sizeof pc->clampv);
+    pc->tsize[0] = d->tw; pc->tsize[1] = d->th;
     flags |= pre << 20;
     if (d->blend_c >= 2) flags |= 1 << 22;
     if (d->texture >= 0 && d->texture < ntx && TX[d->texture].hires) flags |= 1 << 25;
-    pc.flags = flags;
-    pc.aref = d->aref;
-    vkCmdPushConstants(V.cur, V.playout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof pc, &pc);
+    pc->flags = flags;
+    pc->aref = d->aref;
+    return 1;
+}
+
+/* a draw's pipeline key (blend, write mask, depth buffer) and what the shader does before the blender (pre) */
+static uint32_t draw_key(const dw2_gpu_draw *d, int has_z, int *pre)
+{
+    unsigned int abcd = (unsigned int)(d->blend_a & 3) | (d->blend_b & 3) << 2 | (d->blend_c & 3) << 4 | (d->blend_d & 3) << 6;
+    uint32_t key = abcd | (unsigned int)(d->blend_on != 0) << 8 | (d->wmask & 15) << 9 | (has_z ? 0x2000u : 0);
+    *pre = 0;
+    if (!(key & 0x100))
+        key &= ~0xffu;
+    else {
+        VkPipelineColorBlendAttachmentState unused;
+        blend_for(key & 0xff, &unused, pre);
+    }
+    return key;
+}
+
+static void gpu_draw(const dw2_gpu_draw *d)
+{
+    struct tgt *t, *z;
+    pcblock pc;
+    VkPipeline p;
+    VkDescriptorSet set;
+    uint32_t key, at;
+    int pre = 0, zi = d->ztarget;
+    ENTER;
+    t = &T[d->target];
+    z = zi >= 0 ? &T[zi] : 0;
+    if (!t->used || (z && z->used != 2) || d->nv <= 0) {
+        LEAVE;
+        return;
+    }
+    /* the vertices first: room for them may end the open command buffer */
+    at = ring_alloc((uint32_t)d->nv * 32, 32);
+    memcpy(V.ring_map + at, d->v, (size_t)d->nv * 32);
+    if (!V.r_on || V.r_t != d->target || V.r_z != zi)
+        render_begin(d->target, zi);
+    key = draw_key(d, z != 0, &pre);
+    p = pipeline_for(key);
+    if (p != V.r_pipe) {
+        vkCmdBindPipeline(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, p);
+        V.r_pipe = p;
+    }
+    set = d->texture >= 0 && d->texture < ntx ? (TX[d->texture].hires ? TX[d->texture].hset : TX[d->texture].set) : white_set;
+    if (set != V.r_set) {
+        vkCmdBindDescriptorSets(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, V.playout, 0, 1, &set, 0, 0);
+        V.r_set = set;
+    }
+    if (!draw_state(d, t, z, pre, &pc)) {
+        LEAVE;
+        return;
+    }
+    vkCmdPushConstants(V.cur, V.playout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 64, &pc);
     vkCmdDraw(V.cur, (uint32_t)d->nv, 1, at / 32, 0);
     LEAVE;
 }
 
-/* ---------------------------------------------------------------- a target's pixels at the game's resolution */
+/* ---------------------------------------------------------------- skinned batches (dw2_gpu_skin; skin.vert)
+
+   The meshes are the model files' batches as they lie in the game's memory: each is copied once into mbuf (through
+   the ring) and found again by its address, size and a look at its words; a batch whose words changed at the same
+   address (another stage's model) is copied again. When mbuf or the table is full, everything is let go once the GPU
+   is done with it, and the meshes come back as they are drawn. A call's batches are one draw: a table in the ring,
+   a row a batch {first triangle, mesh, unit, count | kind << 9 | prim << 10 | bone << 16}, which skin.vert searches
+   by its triangle, with the units' blocks after it. */
+static struct mesh { const void *p; uint32_t bytes, look, off; } *MC;
+static uint32_t mesh_pos, mesh_count;
+#define SROW_MAX 65536
+static uint32_t *SROW;                     /* [SROW_MAX][4]: the call's table, before it goes into the ring */
+
+static uint32_t mesh_look(const uint32_t *w, uint32_t bytes)
+{
+    uint32_t n = bytes / 4, h = 2166136261u, i;
+    for (i = 0; i < 16 && i < n; i++)
+        h = (h ^ w[i]) * 16777619u;
+    for (i = n > 16 ? n - 16 : 0; i < n; i++)
+        h = (h ^ w[i]) * 16777619u;
+    return h;
+}
+
+static void mesh_forget(void)
+{
+    submit(1, 0, 0);                         /* (nothing drawn from the old meshes is still to come) */
+    memset(MC, 0, MESH_N * sizeof *MC);
+    mesh_pos = mesh_count = 0;
+}
+
+/* the mesh's word offset in mbuf; ~0 when it does not fit (mesh_forget makes room), ~1 when it can never */
+static uint32_t mesh_get(const void *p, uint32_t bytes)
+{
+    uint32_t look, h, at, need = (bytes + 15) & ~15u;
+    VkBufferCopy cp;
+    VkBufferMemoryBarrier b = { VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER };
+    if (!bytes || need > MESH_BYTES / 4)
+        return ~1u;
+    look = mesh_look((const uint32_t *)p, bytes);
+    h = (uint32_t)(((uintptr_t)p >> 4) * 2654435761u) & (MESH_N - 1);
+    for (;;) {
+        struct mesh *e = &MC[h];
+        if (!e->p)
+            break;
+        if (e->p == p && e->bytes == bytes) {
+            if (e->look == look)
+                return e->off / 4;
+            break;                           /* the same place, other words: copied again, here */
+        }
+        h = (h + 1) & (MESH_N - 1);
+    }
+    if (mesh_pos + need > MESH_BYTES || mesh_count >= MESH_N / 2)
+        return ~0u;
+    render_end();
+    at = ring_alloc(need, 16);
+    memcpy(V.ring_map + at, p, bytes);
+    cp.srcOffset = at; cp.dstOffset = mesh_pos; cp.size = need;
+    vkCmdCopyBuffer(cmd(), V.ring, V.mbuf, 1, &cp);
+    b.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    b.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+    b.srcQueueFamilyIndex = b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    b.buffer = V.mbuf; b.offset = mesh_pos; b.size = need;
+    vkCmdPipelineBarrier(V.cur, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_VERTEX_SHADER_BIT, 0, 0, 0, 1, &b, 0, 0);
+    if (!MC[h].p)
+        mesh_count++;
+    MC[h].p = p; MC[h].bytes = bytes; MC[h].look = look; MC[h].off = mesh_pos;
+    mesh_pos += need;
+    return MC[h].off / 4;
+}
+
+/* one draw of the table (word offset `table` in the ring, n rows, tri triangles; the units' blocks from word ubase) */
+static void skin_rows_draw(const dw2_gpu_draw *d, const dw2_gpu_skin *s, uint32_t table, int n, uint32_t tri, uint32_t ubase)
+{
+    struct tgt *t = &T[d->target], *z = d->ztarget >= 0 ? &T[d->ztarget] : 0;
+    pcblock pc;
+    VkPipeline p;
+    VkDescriptorSet set;
+    int pre = 0;
+    if (!V.r_on || V.r_t != d->target || V.r_z != d->ztarget)
+        render_begin(d->target, d->ztarget);
+    if (!V.cb_sset) {
+        vkCmdBindDescriptorSets(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, V.playout, 1, 1, &V.sset, 0, 0);
+        V.cb_sset = 1;
+    }
+    p = pipeline_for(draw_key(d, z != 0, &pre) | PIPE_SKIN);
+    if (p != V.r_pipe) {
+        vkCmdBindPipeline(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, p);
+        V.r_pipe = p;
+    }
+    set = d->texture >= 0 && d->texture < ntx ? (TX[d->texture].hires ? TX[d->texture].hset : TX[d->texture].set) : white_set;
+    if (set != V.r_set) {
+        vkCmdBindDescriptorSets(V.cur, VK_PIPELINE_BIND_POINT_GRAPHICS, V.playout, 0, 1, &set, 0, 0);
+        V.r_set = set;
+    }
+    if (!draw_state(d, t, z, pre, &pc))
+        return;
+    pc.table = table;
+    pc.ubase = (int)ubase;
+    pc.nrows = n;
+    pc.mode = (s->fst ? 32 : 0) | (s->iip ? 64 : 0) | (s->thalf ? 128 : 0);
+    pc.ofx = s->ofx; pc.ofy = s->ofy;
+    pc.zmax = s->zmax;
+    pc.zscale = s->zscale;
+    pc.spare[0] = pc.spare[1] = pc.spare[2] = pc.spare[3] = 0;
+    vkCmdPushConstants(V.cur, V.playout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, PC_BYTES, &pc);
+    vkCmdDraw(V.cur, tri * 3, 1, 0, 0);
+}
+
+static void gpu_skin_draw(const dw2_gpu_draw *d, const dw2_gpu_draw *failed, const dw2_gpu_skin *s, const dw2_gpu_skin_row *rows,
+                          int n, const void *units, unsigned int unit_bytes)
+{
+    struct tgt *t, *z;
+    uint32_t tri = 0, at, ub = (unit_bytes + 15) & ~15u;
+    int i, k = 0, forgot = 0;
+    ENTER;
+    t = &T[d->target];
+    z = d->ztarget >= 0 ? &T[d->ztarget] : 0;
+    if (!t->used || (z && z->used != 2) || n <= 0 || n > SROW_MAX || !V.mbuf || !SROW || ub > RING_BYTES / 4) {
+        LEAVE;
+        return;
+    }
+    for (i = 0; i < n; i++) {
+        const dw2_gpu_skin_row *r = &rows[i];
+        uint32_t ntri = r->prim == 3 ? r->count / 3 : r->count > 2 ? r->count - 2 : 0, mesh;
+        if (!ntri || r->count > 256 || r->unit + 16 > unit_bytes)
+            continue;
+        mesh = mesh_get(r->mesh, r->mesh_bytes);
+        if (mesh == ~0u && !forgot) {        /* mbuf full: let everything go, and this call's meshes come again */
+            mesh_forget();
+            forgot = 1;
+            i = -1; k = 0; tri = 0;
+            continue;
+        }
+        if (mesh >= ~1u)
+            continue;
+        SROW[k * 4] = tri;
+        SROW[k * 4 + 1] = mesh;
+        SROW[k * 4 + 2] = r->unit / 4;
+        SROW[k * 4 + 3] = r->count | (r->kind & 1) << 9 | (r->prim & 7) << 10 | r->bone << 16;
+        k++;
+        tri += ntri;
+    }
+    if (k) {
+        at = ring_alloc((uint32_t)k * 16 + ub, 16);
+        memcpy(V.ring_map + at, SROW, (size_t)k * 16);
+        memcpy(V.ring_map + at + (uint32_t)k * 16, units, unit_bytes);
+        skin_rows_draw(d, s, at / 4, k, tri, (at + (uint32_t)k * 16) / 4);
+        if (failed)
+            skin_rows_draw(failed, s, at / 4, k, tri, (at + (uint32_t)k * 16) / 4);
+    }
+    LEAVE;
+}
 
 static void gpu_read(int id, int x, int y, int w, int h, unsigned int *rgba)
 {
@@ -1438,7 +1632,7 @@ static void gpu_flush(void)
 
 int video_option(int which);
 static const dw2_gpu_api api = { gpu_target, gpu_texture, gpu_texture_part, gpu_texture_free, gpu_draw, gpu_read, gpu_write, gpu_show,
-                                 gpu_flush, video_option, gpu_texture_copy };
+                                 gpu_flush, video_option, gpu_texture_copy, gpu_skin_draw };
 const dw2_gpu_api *vk_gpu_api(void) { return V.ok ? &api : 0; }
 
 /* ---------------------------------------------------------------- screenshots (PNG, stored blocks) */
@@ -1724,7 +1918,8 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
         CHECK(vkCreateSemaphore(V.dev, &sci2, 0, &V.sem_acq[i]));
         CHECK(vkCreateSemaphore(V.dev, &sci2, 0, &V.sem_done[i]));
     }
-    buf_create(&V.ring, &V.ring_mem, &V.ring_map, RING_BYTES, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT);
+    buf_create(&V.ring, &V.ring_mem, &V.ring_map, RING_BYTES, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT |
+               VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);
     V.rbuf_size = 8u << 20;
     buf_create(&V.rbuf, &V.rbuf_mem, &V.rbuf_map, V.rbuf_size, VK_BUFFER_USAGE_TRANSFER_DST_BIT);
     {
@@ -1733,7 +1928,8 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
         VkDescriptorPoolSize ps = { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 2 * NTEX + NTGT + 8 };
         VkDescriptorPoolCreateInfo dpci = { VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO };
         VkSamplerCreateInfo smp = { VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO };
-        VkPushConstantRange pr = { VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 64 };
+        VkPushConstantRange pr = { VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, PC_BYTES };
+        VkDescriptorSetLayout sets[2];
         VkPipelineLayoutCreateInfo plci = { VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
         VkShaderModuleCreateInfo smi = { VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO };
         static const unsigned int white_px = 0xffffffffu;
@@ -1744,13 +1940,49 @@ int vk_init(HWND wnd, int scale, int vsync, int sharp)
         smp.magFilter = smp.minFilter = VK_FILTER_NEAREST;
         smp.addressModeU = smp.addressModeV = smp.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
         CHECK(vkCreateSampler(V.dev, &smp, 0, &V.sampler));
-        plci.setLayoutCount = 1; plci.pSetLayouts = &V.dsl;
+        {   /* set 1 (skin.vert): the meshes and the ring, as storage buffers */
+            VkDescriptorSetLayoutBinding sb[2] = { { 0, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, VK_SHADER_STAGE_VERTEX_BIT, 0 },
+                                                   { 1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, VK_SHADER_STAGE_VERTEX_BIT, 0 } };
+            VkDescriptorPoolSize sps = { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 2 };
+            VkDescriptorSetAllocateInfo sai = { VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO };
+            VkDescriptorBufferInfo bi[2];
+            VkWriteDescriptorSet wr = { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
+            VkBufferCreateInfo bci = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+            VkMemoryRequirements mr;
+            VkMemoryAllocateInfo mai = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
+            lci.bindingCount = 2; lci.pBindings = sb;
+            CHECK(vkCreateDescriptorSetLayout(V.dev, &lci, 0, &V.ssl));
+            lci.bindingCount = 1; lci.pBindings = &b;
+            dpci.maxSets = 1; dpci.poolSizeCount = 1; dpci.pPoolSizes = &sps;
+            CHECK(vkCreateDescriptorPool(V.dev, &dpci, 0, &V.spool));
+            sai.descriptorPool = V.spool; sai.descriptorSetCount = 1; sai.pSetLayouts = &V.ssl;
+            CHECK(vkAllocateDescriptorSets(V.dev, &sai, &V.sset));
+            bci.size = MESH_BYTES;
+            bci.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+            CHECK(vkCreateBuffer(V.dev, &bci, 0, &V.mbuf));
+            vkGetBufferMemoryRequirements(V.dev, V.mbuf, &mr);
+            mai.allocationSize = mr.size;
+            mai.memoryTypeIndex = mem_type(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+            CHECK(vkAllocateMemory(V.dev, &mai, 0, &V.mmem));
+            CHECK(vkBindBufferMemory(V.dev, V.mbuf, V.mmem, 0));
+            bi[0].buffer = V.mbuf; bi[0].offset = 0; bi[0].range = VK_WHOLE_SIZE;
+            bi[1].buffer = V.ring; bi[1].offset = 0; bi[1].range = VK_WHOLE_SIZE;
+            wr.dstSet = V.sset; wr.dstBinding = 0; wr.descriptorCount = 2;
+            wr.descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER; wr.pBufferInfo = bi;
+            vkUpdateDescriptorSets(V.dev, 1, &wr, 0, 0);
+            MC = (struct mesh *)VirtualAlloc(0, MESH_N * sizeof *MC, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+            SROW = (uint32_t *)VirtualAlloc(0, SROW_MAX * 16, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        }
+        sets[0] = V.dsl; sets[1] = V.ssl;
+        plci.setLayoutCount = 2; plci.pSetLayouts = sets;
         plci.pushConstantRangeCount = 1; plci.pPushConstantRanges = &pr;
         CHECK(vkCreatePipelineLayout(V.dev, &plci, 0, &V.playout));
         smi.codeSize = sizeof render_vert_spv; smi.pCode = render_vert_spv;
         CHECK(vkCreateShaderModule(V.dev, &smi, 0, &V.vs));
         smi.codeSize = sizeof render_frag_spv; smi.pCode = render_frag_spv;
         CHECK(vkCreateShaderModule(V.dev, &smi, 0, &V.fs));
+        smi.codeSize = sizeof skin_vert_spv; smi.pCode = skin_vert_spv;
+        CHECK(vkCreateShaderModule(V.dev, &smi, 0, &V.svs));
         TX = (struct tex *)VirtualAlloc(0, NTEX * sizeof *TX, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
         {
             static const unsigned int black_px = 0xff000000u;

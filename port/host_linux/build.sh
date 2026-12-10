@@ -27,6 +27,7 @@ CFLAGS="$M -O2 -g -Wall -Wno-unused-function -Wno-unused-variable $PIC -fno-omit
         -Dmalloc=__libc_malloc -Dcalloc=__libc_calloc -Drealloc=__libc_realloc -Dfree=__libc_free"
 glslangValidator -V --quiet --vn render_vert_spv -o "$OUT/obj/render_vert.h" "$HERE/../host_windows/render.vert"
 glslangValidator -V --quiet --vn render_frag_spv -o "$OUT/obj/render_frag.h" "$HERE/../host_windows/render.frag"
+glslangValidator -V --quiet --vn skin_vert_spv -o "$OUT/obj/skin_vert.h" "$HERE/../host_windows/skin.vert"
 $CC $CFLAGS -c "$HERE/../host_windows/vk.c" -o "$OUT/obj/vk.o"
 $CC $CFLAGS -c "$HERE/host_linux.c" -o "$OUT/obj/host_linux.o"
 # The host's two objects as one. (Until native plan Step 9.7 a script, host.ld, gathered their data into sections

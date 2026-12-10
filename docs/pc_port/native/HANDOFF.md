@@ -59,6 +59,11 @@ moved to 311+ in front of the camera (native_stage.c dw2_near_range). dw2.log no
 (platform.c timing_line); his report of a slow battle waits on his log from a crowded battle (`Downloads\Dynasty
 Warriors 2\Windows\dw2.log`): on the guest both mods spend nearly all their time in the drawing thread's recording.
 
+2026-12-10: on Daniel's "Move it to the GPU", the battle's models are skinned by the host's GPU whenever EVERY UNIT
+DRAWN or NO FOG is on and fps is below 120 (Progress, "Main, 2026-12-10"; native_model.c skin_ready, render_gpu.c
+g_skin, vk.c gpu_skin_draw, port/host_windows/skin.vert; `DW2_SKIN=0` turns it off). Mods off: unchanged. Whether it
+is fast enough on his PC waits on his next battle log (the timing lines).
+
 Left, all Daniel's: a hand-played battle (Downloads holds the newest build he gave his word for, 32- and 64-bit,
 Windows and Linux; a later refresh needs his word again), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or
 text bug he reports, traced and fixed (game code under the PC guard, verify5 in five releases) before the audit is

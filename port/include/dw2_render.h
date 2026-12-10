@@ -115,6 +115,13 @@ void r_object(__UINTPTR_TYPE__ id, unsigned int size);       /* (id: an address,
    R_SET_PRIM is not given, as a strip that goes on) */
 void r_draw(const r_material *m, const r_vertex *v, int n);
 
+/* Skinned batches the GPU computes (port/src/native_model.c, with EVERY UNIT DRAWN or NO FOG: dw2_host.h
+   dw2_gpu_skin): a unit's block (qwc quadwords, r_skin_unit), then each batch of its model by the batch's quadwords
+   in the model file (`bytes` of them at `mesh`; kind 0 a body, 1 a weapon on the rows of `bone`), drawn with the
+   material and state given before it as a draw of `count` vertices would be. */
+void r_skin_unit(const void *block, unsigned int qwc);
+void r_skin(const void *mesh, unsigned int bytes, unsigned int count, unsigned int kind, unsigned int bone);
+
 /* the renderer takes draws now (the GPU renderer runs, and the port's native drawing is on) */
 int r_ready(void);
 

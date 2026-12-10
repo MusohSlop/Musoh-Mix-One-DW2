@@ -19,7 +19,8 @@ void dw2_log(const char *a, const char *b);
 void d2_late_play(void (*fn)(const void *), const void *arg);   /* (draw2d.c) */
 
 #define RENDER_MARK 0x44573249u
-enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10 };
+enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10,
+       RC_SKIN_UNIT = 11, RC_SKIN = 12 };
 #define MQ ((sizeof(r_material) + 15) / 16)
 #define CHUNK 16384                                 /* vertices in one command */
 
@@ -530,6 +531,32 @@ void r_draw(const r_material *m, const r_vertex *v, int n)
         if (!n)
             break;
     }
+}
+
+/* skinned batches (dw2_render.h): the unit's block whole in the command, a batch by its place in the model file.
+   (Its buffer is the program's own, not dw2_big_alloc's: a run that writes a digest places those one after the
+   other, and one more would move every later one, the sound blocks among them, and with them the digest.) */
+void r_skin_unit(const void *block, unsigned int qwc)
+{
+    static u32 cmd[2][(2 + 1024) * 4] __attribute__((aligned(16)));
+    u32 *c = cmd[recording()];
+    if (qwc > 1024)
+        return;
+    c[0] = 0; c[1] = 1 + qwc; c[2] = RENDER_MARK; c[3] = 0;
+    c[4] = RC_SKIN_UNIT; c[5] = qwc; c[6] = 0; c[7] = 0;
+    __builtin_memcpy(c + 8, block, qwc * 16);
+    put(c, 2 + qwc);
+}
+
+void r_skin(const void *mesh, unsigned int bytes, unsigned int count, unsigned int kind, unsigned int bone)
+{
+    dw2_uptr p = (dw2_uptr)mesh;
+    u32 q[12] __attribute__((aligned(16))) = { 0, 2, RENDER_MARK, 0, RC_SKIN, count, bytes, (kind & 1) | bone << 8,
+                                               (u32)p, 0, 0, 0 };
+#if __SIZEOF_POINTER__ == 8
+    q[9] = (u32)(p >> 32);
+#endif
+    put(q, 3);
 }
 
 /* ---------------------------------------------------------------- references read when played
