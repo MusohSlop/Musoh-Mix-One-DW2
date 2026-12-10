@@ -41,7 +41,17 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-09 (latest): Downloads refreshed with the build of c37b8ac02, on Daniel's word ("let me know when
+**Main, 2026-12-09 (latest): Daniel's battle log, and a second timing line.**
+- His log (64-bit Windows, RTX 4080 SUPER, internal resolution x5, a 6264x3789 window, both mods): menus 59
+  pictures a second; the battle 16: the game 9.9 ms, models and stage 34.4 ms (waiting for room 12.4), the
+  drawing thread's recording 37.5 ms a picture.
+- A second `timing:` line: models a picture and the time computing them (native_model.c dw2_model_time), draws and
+  primitives, the time in the host's draw calls and in its showing (render_gpu.c dw2_gpu_timing), decodes, uploads,
+  reads. Guest, both mods, crowded: about 2,700 draws of 136,000 primitives a picture; on the guest's software
+  Vulkan most of the recording time is its showing (the software GPU's work), so his PC's line decides.
+- Tests (guest, US): mod off: standing5 free PASS (Linux 32-bit, 30 frames the same); m64_check free, hfree PASS.
+
+**Main, 2026-12-09: Downloads refreshed with the build of c37b8ac02, on Daniel's word ("let me know when
 it's ready and refresh the download folder").**
 - Built on the guest from a copy of c37b8ac02 (~/wt/rel1209, /tmp/rel1209): five releases, 32- and 64-bit, Linux
   and Windows, every link 0 failed; the 64-bit Linux US program ran a battle with both mods (240 s, nothing

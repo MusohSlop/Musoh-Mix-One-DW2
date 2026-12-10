@@ -646,6 +646,8 @@ void dw2_native_mark(unsigned int imm)
     r_send_at[3] = 0;
 }
 
+unsigned int dw2_model_time[2];               /* models computed, microseconds computing them (dw2.log's timing line) */
+long long dw2_now_us(void);
 static void native_mark(unsigned int imm)
 {
     int s = (int)((imm >> 12) & (SLOTS - 1)), i = JOB_INDEX(imm);
@@ -653,6 +655,8 @@ static void native_mark(unsigned int imm)
     const nheader *h;
     static u32 ends[256];
     u32 r, at = 0;
+    long long t0;
+    int ok;
     if ((imm & 0xc000) == 0x8000) {             /* the game thread's draws (port/src/render.c) */
         void dw2_render_play(unsigned int imm);
         dw2_render_play(imm);
@@ -682,7 +686,11 @@ static void native_mark(unsigned int imm)
     if (!out)
         out = dw2_big_alloc(OUT_QW * 16);
     unit_ok = 0;
-    if (h->ref_count > 256 || !compute(jb, ends)) {     /* (a value out of the finite range; on the PS2 the vector unit's) */
+    t0 = dw2_now_us();
+    ok = h->ref_count <= 256 && compute(jb, ends);
+    dw2_model_time[0]++;
+    dw2_model_time[1] += (unsigned int)(dw2_now_us() - t0);
+    if (!ok) {                                  /* (a value out of the finite range; on the PS2 the vector unit's) */
         static u32 range;
         stats[2]++;
         never(&range, "a model whose arithmetic leaves the finite range", (u32)(__UINTPTR_TYPE__)jb->unit, h->ref_count);

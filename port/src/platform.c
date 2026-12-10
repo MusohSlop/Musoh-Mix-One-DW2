@@ -118,10 +118,11 @@ extern int dw2_frame_parity;
 extern unsigned int dw2_settle_us;
 static long long now_us(void);
 extern unsigned int dw2_times[8];
+void dw2_gpu_timing(unsigned int out[8]);      /* render_gpu.c */
 static void timing_line(void)
 {
     static long long last;
-    static unsigned int pictures, parity = 2, t0[8], settle0, nap0;
+    static unsigned int pictures, parity = 2, t0[8], settle0, nap0, g0[8], m0[2];
     long long now;
     unsigned int p = (unsigned int)*(volatile int *)&dw2_frame_parity & 1;
     if (p != parity) {
@@ -132,7 +133,7 @@ static void timing_line(void)
         return;
     now = now_us();
     if (last && pictures) {
-        char line[240];
+        char line[320];
         unsigned int wall = (unsigned int)(now - last), tick = dw2_times[6] - t0[6], nap = nap_us - nap0;
         unsigned int game = wall > tick + nap ? wall - tick - nap : 0, n = pictures;
         snprintf(line, sizeof line, "%u.%u s, %u pictures (%u a second); a picture: the game %u.%u ms, waiting for its drawing %u.%u ms; "
@@ -143,12 +144,32 @@ static void timing_line(void)
                  (dw2_times[5] - t0[5]) / n / 1000, (dw2_times[5] - t0[5]) / n / 100 % 10,
                  (dw2_times[2] - t0[2]) / n / 1000, (dw2_times[2] - t0[2]) / n / 100 % 10);
         dw2_log("timing: ", line);
+        {   /* the drawing thread's share (render_gpu.c dw2_gpu_timing) */
+            unsigned int g[8], d[8], k;
+            dw2_gpu_timing(g);
+            for (k = 0; k < 8; k++)
+                d[k] = g[k] - g0[k];
+            extern unsigned int dw2_model_time[2];          /* native_model.c */
+            unsigned int mn = dw2_model_time[0] - m0[0], mu = dw2_model_time[1] - m0[1];
+            snprintf(line, sizeof line, "a picture: %u models, %u.%u ms computing them; %u draws of %u primitives, %u.%u ms "
+                     "handing them to the GPU's driver, %u.%u ms showing (%u shows); %u textures decoded, %u uploads, %u reads",
+                     mn / n, mu / n / 1000, mu / n / 100 % 10,
+                     d[0] / n, d[4] / n, d[1] / n / 1000, d[1] / n / 100 % 10, d[2] / n / 1000, d[2] / n / 100 % 10,
+                     d[3], d[5] / n, d[6] / n, d[7]);
+            dw2_log("timing: ", line);
+        }
     }
     last = now;
     pictures = 0;
     __builtin_memcpy(t0, dw2_times, sizeof t0);
     settle0 = dw2_settle_us;
     nap0 = nap_us;
+    dw2_gpu_timing(g0);
+    {
+        extern unsigned int dw2_model_time[2];
+        m0[0] = dw2_model_time[0];
+        m0[1] = dw2_model_time[1];
+    }
 }
 
 static void unit_probe(void)

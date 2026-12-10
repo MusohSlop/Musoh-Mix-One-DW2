@@ -338,6 +338,18 @@ static int disp_rows(void);
 static unsigned int g_stats[8];            /* draws, readbacks, uploads, decodes, partial decodes, in-between pictures,
                                               pairings dropped, textures found by their content */
 
+/* dw2.log's timing line (platform.c): the drawing thread's calls into the host's renderer, counted and timed */
+static unsigned int g_host[4];             /* draws handed to the host, microseconds in them, in its showing, shows */
+#define G_HOST(k, call) do { long long t0_ = dw2_now_us(); call; g_host[k] += (unsigned int)(dw2_now_us() - t0_); } while (0)
+void dw2_gpu_timing(unsigned int out[8])
+{
+    out[0] = g_host[0]; out[1] = g_host[1]; out[2] = g_host[2]; out[3] = g_host[3];
+    out[4] = dw2_draw_stats[0];            /* primitives */
+    out[5] = g_stats[3] + g_stats[4];      /* textures decoded (whole, in part) */
+    out[6] = g_stats[2];                   /* uploads */
+    out[7] = g_stats[1];                   /* readbacks */
+}
+
 static void g_flush(void)
 {
     dw2_gpu_draw d;
@@ -363,14 +375,14 @@ static void g_flush(void)
     __builtin_memcpy(d.clamp, gb_st.clamp, sizeof d.clamp);
     d.tw = gb_st.tw; d.th = gb_st.th;
     d.v = gb_v; d.nv = gb_n;
-    gpu->draw(&d);
+    g_host[0]++; G_HOST(1, gpu->draw(&d));
     g_stats[0]++;
     if (gb_st.fail) {                      /* the pixels that fail the alpha test, with the fail action's masks */
         d.failed = 1;
         if (gb_st.fail == 1) d.zwrite = 0;
         else if (gb_st.fail == 2) d.wmask = 0;
         else { d.wmask &= 7; d.zwrite = 0; }
-        gpu->draw(&d);
+        g_host[0]++; G_HOST(1, gpu->draw(&d));
     }
     gb_n = 0;
 }
@@ -2444,7 +2456,7 @@ static void gpu_pending(int now)
     while (g_pend_at < g_npend && (now || dw2_now_us() >= g_pend[g_pend_at].due)) {
         int k = g_pend_at++;
         if (!dw2_draw_present_hold && (!now || k == g_npend - 1))
-            gpu->show(g_pend[k].id, g_pend[k].x, g_pend[k].y, g_pend[k].w, g_pend[k].h);
+            { g_host[3]++; G_HOST(2, gpu->show(g_pend[k].id, g_pend[k].x, g_pend[k].y, g_pend[k].w, g_pend[k].h)); }
     }
 }
 
@@ -2727,7 +2739,7 @@ static void fb_draw(int to, int tex, int tw, int th, int w, int h, int wide, int
         v[k].f = 255.0f;
     }
     d.v = v; d.nv = 6;
-    gpu->draw(&d);
+    g_host[0]++; G_HOST(1, gpu->draw(&d));
     g_stats[0]++;
 }
 
@@ -2859,14 +2871,14 @@ static int gpu_frame(int done_fbp)
                 g_ic_id = g_ic_ids[j - 1];
                 g_replay(ti);
                 if (j == 1)
-                    gpu->show(g_ic_id, dbx, dby, w, h);
+                    { g_host[3]++; G_HOST(2, gpu->show(g_ic_id, dbx, dby, w, h)); }
                 else
                     pend_add(g_ic_id, dbx, dby, w, h, now + (j - 1) * step);
             }
             pend_add(ti, dbx, dby, w, h, now + (n - 1) * step);
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
             long long t0 = dw2_now_us();
-            gpu->show(si, dbx, dby, w, h);
+            { g_host[3]++; G_HOST(2, gpu->show(si, dbx, dby, w, h)); }
             dw2_draw_show_us[1] = dw2_draw_show_us[0];
             dw2_draw_show_us[0] = (unsigned int)(dw2_now_us() - t0);
         } else {
@@ -2883,7 +2895,7 @@ static int gpu_frame(int done_fbp)
             else if (g_fb_from == ti)
                 si = ID_FB;
             if (!dw2_draw_present_hold)
-                gpu->show(si, dbx, dby, w, h);
+                { g_host[3]++; G_HOST(2, gpu->show(si, dbx, dby, w, h)); }
             gt[ti].dirty = 0;               /* (as when its picture went back to the GS's memory for the display) */
         } else if (!dw2_draw_present_hold && dw2_host->present) {   /* no picture there: black */
             static u8 *black;
