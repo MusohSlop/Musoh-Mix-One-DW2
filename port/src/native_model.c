@@ -43,7 +43,14 @@ extern float GsWSMATRIX[4][4];
    the frame's table when its packet is built and computed when the stream reaches its MARK. The tables are kept in
    four slots by the frame's number, so a stream the DMA thread reads late still finds its own. */
 #define SLOTS 4
-#define JOBS 4096
+/* (4096 and 2048 until 2026-12-09: EVERY UNIT DRAWN gives a battle 3072 slots for units and 3072 for horses, each a
+   model, and a unit's weapons and their textures up to three jobs more. A job's number has its low 11 bits in the
+   MARK's place and the rest above bit 16 of the job's word, r_list_job keeping all 32: with 12 bits a model from the
+   2048th on had the weapons' bit 0x800 set.) */
+#define JOBS 8192
+#define WJOBS (JOBS * 2)
+#define JOB_MARK(base, s, k) ((base) | (u32)(s) << 12 | ((u32)(k) & 0x7ff) | ((u32)(k) >> 11) << 16)
+#define JOB_INDEX(imm) ((int)(((imm) & 0x7ff) | ((imm) >> 16) << 11))
 #define OUT_QW (64 * 1024)
 typedef struct { const u32 *unit; const void *header; const u32 *camera; float depth; u32 unit_qwc; } njob;
 static njob (*jobs)[JOBS];                  /* [SLOTS] (dw2_big_alloc: statics this large would take the game's heap) */
@@ -80,12 +87,13 @@ static float depth_range;
 static u32 camera_frame;
 
 /* InitDrawVU1 (through native_stage.c): the camera of this frame's models, and INITIALIZE's entry */
+float dw2_near_range(const u32 *ws, float range);   /* native_stage.c: the constant for this camera (NO FOG) */
 void dw2_native_camera_set(const u32 *camera, int entry)
 {
     camera_at = camera;
     slot_now();
     camera_frame = frames;
-    depth_range = entry == 0x0c ? 4185600.0f : entry == 0x0e ? 4192000.0f : 4166400.0f;
+    depth_range = dw2_near_range(camera, entry == 0x0c ? 4185600.0f : entry == 0x0e ? 4192000.0f : 4166400.0f);
 }
 void dw2_native_fog(float *base, float *scale);  /* native_stage.c */
 
@@ -168,6 +176,7 @@ static unsigned int stats[4];                /* drawn natively; given to the vec
 static int unit_ok;                          /* the last unit's MARK was drawn here (its weapons follow it) */
 static const u32 *unit_drawn;
 static float unit_fog;
+static float unit_near[2];                   /* the weapons' depth ranges, first vertex and the rest (dw2_near_range) */
 
 static u32 batch_count(const u32 *in);           /* (below: the model file's batch header) */
 /* the model's blocks are this program's batches (game thread, when the packet is built) */
@@ -341,6 +350,8 @@ static int compute(const njob *jb, u32 *ends)
         fog = t;
     }
     unit_fog = fog;
+    unit_near[0] = dw2_near_range(jb->camera, 4192000.0f);
+    unit_near[1] = dw2_near_range(jb->camera, 4185600.0f);
     for (r = 0; r < h->ref_count; r++) {
         const u32 *w = h->refs[r].data;
         u32 nw = h->refs[r].qwc * 4, i = 0;
@@ -423,7 +434,7 @@ static void emit(const u32 *o, u32 qwc, __UINTPTR_TYPE__ name, u32 size)
    of a batch, 4185600 for the rest); its XYZF2 gets the ADC bit when it does, or when its screen x or y is over
    2388 or under -1708 (the program's two CLIPW against the guard window). */
 typedef struct { const nref *refs; u32 count, y, bone; unsigned long long tex0; } wjob;   /* (refs 0: the weapons' TEX0, by name) */
-static wjob (*wjobs)[JOBS / 2];              /* [SLOTS], dw2_big_alloc */
+static wjob (*wjobs)[WJOBS];              /* [SLOTS], dw2_big_alloc */
 
 static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 y12, u32 bone)
 {
@@ -454,7 +465,7 @@ static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 
         nrm = nrm + L[2] * SPLAT(n, 2);
         if (!finite4(pos) || !finite3(nrm) || !finite_lane(n[3]))
             return 0;
-        z_minus_i = pos[2] - (j == 0 ? 4192000.0f : 4185600.0f);
+        z_minus_i = pos[2] - unit_near[j != 0];
         beyond = !(z_minus_i < 0.0f);
         if (pos[3] == 0.0f) {
             u32 u, sg;
@@ -568,14 +579,14 @@ int dw2_native_weapon_tex(void *pk, unsigned long long tex0)
     s = slot_now();
     if (!wjobs)
         wjobs = dw2_big_alloc(SLOTS * sizeof *wjobs);
-    if (nwjobs[s] >= JOBS / 2)
+    if (nwjobs[s] >= WJOBS)
         return 0;
     k = nwjobs[s]++;
     w = &wjobs[s][k];
     w->refs = 0;
     w->count = 0;
     w->tex0 = tex0;
-    r_list_job(pk, 0xc800u | (u32)s << 12 | (u32)k);
+    r_list_job(pk, JOB_MARK(0xc800u, s, k));
     return 1;
 }
 
@@ -613,14 +624,14 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
     s = slot_now();
     if (!wjobs)
         wjobs = dw2_big_alloc(SLOTS * sizeof *wjobs);
-    if (nwjobs[s] >= JOBS / 2)
+    if (nwjobs[s] >= WJOBS)
         return 0;
     k = nwjobs[s]++;
     wjobs[s][k].refs = wp->refs;
     wjobs[s][k].count = wp->count;
     wjobs[s][k].y = y;
     wjobs[s][k].bone = bone;
-    r_list_job(pk, 0xc800u | (u32)s << 12 | (u32)k);
+    r_list_job(pk, JOB_MARK(0xc800u, s, k));
     return 1;
 }
 
@@ -637,7 +648,7 @@ void dw2_native_mark(unsigned int imm)
 
 static void native_mark(unsigned int imm)
 {
-    int s = (int)((imm >> 12) & (SLOTS - 1)), i = (int)(imm & 0xfff);
+    int s = (int)((imm >> 12) & (SLOTS - 1)), i = JOB_INDEX(imm);
     const njob *jb;
     const nheader *h;
     static u32 ends[256];
@@ -653,7 +664,7 @@ static void native_mark(unsigned int imm)
         return;
     }
     if ((imm & 0xc800) == 0xc800) {
-        weapon_mark(s, i & 0x7ff);
+        weapon_mark(s, i);
         return;
     }
     if ((imm & 0xc000) != 0xc000 || !jobs || i >= njobs[s]) {
@@ -726,7 +737,7 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     jobs[s][k].unit_qwc = unit[13 * 4 + 2] * 4 + 14;
     /* a data tag holding the MARK: aligned past the tag itself (the game's chains do not send a tag's upper
        half to the VIF), then closed, as draw_weapon builds its own */
-    r_list_job(pk, 0xc000u | (u32)s << 12 | (u32)k);
+    r_list_job(pk, JOB_MARK(0xc000u, s, k));
     last_native = 1;
     return 1;
 }

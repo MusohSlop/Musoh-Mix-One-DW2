@@ -670,9 +670,9 @@ static void list_add(const void *at, u32 kind, u32 a, u32 b)
 }
 
 /* a job of the port's natives (its number: native_model.c, native_stage.c) at the place `at` */
-void r_list_mark(const void *at, unsigned int imm) { list_add(at, LE_JOB, imm & 0xffff, 0); }
+void r_list_mark(const void *at, unsigned int imm) { list_add(at, LE_JOB, imm, 0); }
 /* a job at the place the frame's packet `packet` is written up to */
-void r_list_job(void *packet, unsigned int imm) { list_add(*(u32 **)packet, LE_JOB, imm & 0xffff, 0); }
+void r_list_job(void *packet, unsigned int imm) { list_add(*(u32 **)packet, LE_JOB, imm, 0); }
 /* a job of the opening's scenes (slot s, job k: native_stage.c) at the place `at` */
 void r_list_scene(const void *at, unsigned int s, unsigned int k) { list_add(at, LE_SCENE, s, k); }
 /* the list's last entry is that scene job, at `at` (nothing was added since) */
@@ -959,9 +959,10 @@ void r_send_piece(unsigned int k)
    frame, before the game came back to the buffers it reads (the unit slots, the text printer's letters, the effect
    packets, the 2D buffers: one copy each, written again every frame). The wait ends after a second at most, and
    says so, so that a send that waits on something else cannot hold the game. */
+unsigned int dw2_settle_us;                         /* (the time the game's thread waited here: platform.c's timing line) */
 void r_send_settle(void)
 {
-    long long until = dw2_now_us() + 1000000;
+    long long began = dw2_now_us(), until = began + 1000000;
     struct dw2_timespec nap = { 0, 20000 };
     unsigned int spins = 0;
     while (s_pending[0] || s_pending[1]) {
@@ -973,10 +974,12 @@ void r_send_settle(void)
             static unsigned int told;
             if (told++ < 20)
                 dw2_log("lists: ", "a frame's sends were not played within a second of its vertical blank");
-            return;
+            break;
         }
         nap_grown(&nap, spins - SPINS);
     }
+    if (spins)
+        dw2_settle_us += (unsigned int)(dw2_now_us() - began);
 }
 
 /* ---------------------------------------------------------------- the game's drawing set-ups and images

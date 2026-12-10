@@ -107,6 +107,50 @@ int dw2_in_heap(__UINTPTR_TYPE__ a);                 /* heap.c */
 #define UL_PX "%x"
 #define UL_PV unsigned int
 #endif
+/* Every 10 s (600 vertical blanks) a line in the log on where a picture's time goes, for a report of a slow game:
+   the pictures the game finished, and for one of them on average the game's own work (its thread's time but for
+   the vertical-blank handlers and its sleeps), its wait for the last picture's drawing to be played (r_send_settle),
+   the time the render thread took to play it (the models and the stage computed in C, VIF1's share of dw2_times)
+   with its waits for room in the drawing thread's queue, and the drawing thread's time recording and sending the
+   draws to the GPU. A line is written only while pictures are being made. */
+static unsigned int nap_us;             /* the time the game's thread slept for a vertical blank (vblank_nap) */
+extern int dw2_frame_parity;
+extern unsigned int dw2_settle_us;
+static long long now_us(void);
+extern unsigned int dw2_times[8];
+static void timing_line(void)
+{
+    static long long last;
+    static unsigned int pictures, parity = 2, t0[8], settle0, nap0;
+    long long now;
+    unsigned int p = (unsigned int)*(volatile int *)&dw2_frame_parity & 1;
+    if (p != parity) {
+        parity = p;
+        pictures++;
+    }
+    if (vblank_count % 600)
+        return;
+    now = now_us();
+    if (last && pictures) {
+        char line[240];
+        unsigned int wall = (unsigned int)(now - last), tick = dw2_times[6] - t0[6], nap = nap_us - nap0;
+        unsigned int game = wall > tick + nap ? wall - tick - nap : 0, n = pictures;
+        snprintf(line, sizeof line, "%u.%u s, %u pictures (%u a second); a picture: the game %u.%u ms, waiting for its drawing %u.%u ms; "
+                 "models and stage %u.%u ms (waiting for room %u.%u); recording the draws %u.%u ms",
+                 wall / 1000000, wall / 100000 % 10, n, (unsigned int)((unsigned long long)n * 1000000 / (wall ? wall : 1)),
+                 game / n / 1000, game / n / 100 % 10, (dw2_settle_us - settle0) / n / 1000, (dw2_settle_us - settle0) / n / 100 % 10,
+                 (dw2_times[0] - t0[0]) / n / 1000, (dw2_times[0] - t0[0]) / n / 100 % 10,
+                 (dw2_times[5] - t0[5]) / n / 1000, (dw2_times[5] - t0[5]) / n / 100 % 10,
+                 (dw2_times[2] - t0[2]) / n / 1000, (dw2_times[2] - t0[2]) / n / 100 % 10);
+        dw2_log("timing: ", line);
+    }
+    last = now;
+    pictures = 0;
+    __builtin_memcpy(t0, dw2_times, sizeof t0);
+    settle0 = dw2_settle_us;
+    nap0 = nap_us;
+}
+
 static void unit_probe(void)
 {
     static int every = -2;
@@ -648,6 +692,7 @@ static void vblank_tick(void)
             }
         }
     }
+    timing_line();
     last_end = now_us();
     dw2_times[6] += (unsigned int)(last_end - tick_start);
     dw2_times[7]++;
@@ -719,11 +764,12 @@ void dw2_vblank_poll(void)
 /* sleep until the next field boundary (at most 2 ms at a time, so a waiting loop looks at its flag again) */
 static void vblank_nap(void)
 {
-    long long left = vb_due - now_us();
+    long long t0 = now_us(), left = vb_due - t0;
     struct dw2_timespec nap = { 0, 200000 };
     if (left > 2000) left = 2000;
     if (left > 200) nap.tv_nsec = (long)(left * 1000);
     nanosleep(&nap, 0);
+    nap_us += (unsigned int)(now_us() - t0);
 }
 
 /* wait for the next vertical blank: its handlers have run when this returns (r_vsync) */

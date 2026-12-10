@@ -41,7 +41,31 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-08 (latest): Downloads refreshed with the build of 18185f890, on Daniel's word ("Yes, refresh it").**
+**Main, 2026-12-09 (latest): models no longer vanish with NO FOG or EVERY UNIT DRAWN; the log times each picture.**
+- Daniel: "with both or even one of the new mods on, the game can't display everything. Several models begin
+  dissapearing", and "the game is running incredibly slowly within the battle".
+- Stage objects (fences, gates, trees, items, banners): native_stage.c kept 1,024 blocks a frame and silently
+  dropped the rest; NO FOG needs up to about 1,940 (measured on the guest with a probe). Now 16,384, the block's
+  index carried in the mark's high bits (BJOB_MARK), and a full table logs once instead of dropping quietly.
+  render.c's list marks keep their 32 bits. native_model.c: bodies up to 8,192 a frame and weapons 16,384 (they
+  were 2,048 each; a body's index of 2,048 and more would have taken the weapon bit), indices in the high bits too.
+- The nearest units (the player too) and their floating weapons: the VU programs' near-cut constants (4185600,
+  4192000, 4166400) are clip z values for SetView's projection with its far distance 12000. NO FOG's far distance
+  (DW2_NOFOG_FAR, 120000) moved the cut from about 89 to 311 and more in front of the camera. Decided (agent):
+  dw2_near_range (native_stage.c) reads the camera's far distance from its matrix and, past 13000 only, gives the
+  z that cuts at the PS2's distance; the stage programs' vf01.w, the bodies' depth range and the weapons' per-vertex
+  test use it. Without NO FOG every value is the constant as before.
+- The log: every 600 vertical blanks while pictures are made, a `timing:` line (platform.c timing_line): pictures a
+  second; a picture's game time, the game thread's wait for the drawing (r_send_settle, now timed), the models'
+  and stage's time with its waits for room, and the drawing thread's recording time. Guest (software Vulkan): mods
+  off or EVERY UNIT DRAWN alone 43-53 a second; both mods 5-13, nearly all of it the drawing thread. Daniel's own
+  log is to say where his time goes.
+- Tests (guest, US, 64-bit): NO FOG, EVERY UNIT DRAWN and both, real time, 330 s each: no block dropped, no crash;
+  the screenshots show the player and the soldiers at the camera. Mod off (32-bit objects change only in port
+  files): standing5 free and soak (us, Linux, against native-eb0f4774b) PASS, free's 30 frames the same; m64_check
+  us free, soak, hfree PASS (0 differing ticks; hfree 26 frames identical, 4 from equal commands).
+
+**Main, 2026-12-08: Downloads refreshed with the build of 18185f890, on Daniel's word ("Yes, refresh it").**
 - Built on the guest from a copy of 18185f890 (~/wt/rel1208, /tmp/rel1208): five releases, both widths; every object
   identical to the tested build of the entry below (us 2073, jp 2041, eu/fr/de 2086; 32- and 64-bit). The 64-bit
   launcher's manifest names amd64.

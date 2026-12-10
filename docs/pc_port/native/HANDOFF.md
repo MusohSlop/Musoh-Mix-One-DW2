@@ -53,8 +53,14 @@ one stays the mod-off reference. Mod-on behaviour is judged from unlocked runs (
 run keeps 128 display slots and the PS2 packet layout. The guest has gdb now. If the guest refuses ssh after a PC
 restart: start it, then `ln -sfn ~/gf /tmp/maingf; ln -sfn ~/regions /tmp/regions`.
 
-Left, all Daniel's: a hand-played battle (Downloads holds the 32-bit build of 46d2e5856 since 2026-12-06, Windows
-and Linux, and the 64-bit build beside it in "... 64-bit" folders; a later refresh needs his word again), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or
+2026-12-09: Daniel's report of vanishing models with the mods on is fixed in port code (Progress, "Main, 2026-12-09"):
+the stage's block table (1,024 a frame, silently dropping the rest) and the near cut, which NO FOG's far plane had
+moved to 311+ in front of the camera (native_stage.c dw2_near_range). dw2.log now has a `timing:` line every 10 s
+(platform.c timing_line); his report of a slow battle waits on his log from a crowded battle (`Downloads\Dynasty
+Warriors 2\Windows\dw2.log`): on the guest both mods spend nearly all their time in the drawing thread's recording.
+
+Left, all Daniel's: a hand-played battle (Downloads holds the newest build he gave his word for, 32- and 64-bit,
+Windows and Linux; a later refresh needs his word again), the blur frames by eye (session scratchpad `native-blur\png\`), and any geometry, texture or
 text bug he reports, traced and fixed (game code under the PC guard, verify5 in five releases) before the audit is
 called done. To answer a report: reproduce it headless where it can be (region_run.sh, `DW2_SHOTS`), fix it, then
 `standing5.sh check` and m64_check for the release it touches, and if the 32-bit objects change, record new

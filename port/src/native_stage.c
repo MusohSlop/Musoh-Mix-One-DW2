@@ -461,6 +461,38 @@ static void mul_matrix(const u32 *m)
 #undef Q
 }
 
+/* The depth range of the vector unit's programs with the camera `ws` (its world-to-screen matrix, columns): a
+   vertex whose clip z is past it lies nearer than the near plane and is not drawn. The programs' constants (4185600,
+   4192000, 4166400, and 4192000 for a weapon's first vertex) are for SetView's projection, 65535 x 64 at the near
+   distance 64 and 0 at the far distance 12000, where they cut at 88.6, 70.4 and 143.2. NO FOG (SetView's PC branch)
+   puts the far distance at DW2_NOFOG_FAR, and with the same constants the cut moved out to 311 and more: the units
+   and objects nearest the camera, the player too, were not drawn (2026-12-09). The camera says its far distance:
+   its z row is cz times its w row plus az (sceVu0ViewScreenMatrix), F = -az / cz. With the PS2's (F below 13000:
+   every camera without NO FOG) the constant is returned as it is; with a farther one, the z that cuts at the same
+   distance. */
+float dw2_near_range(const u32 *ws, float range)
+{
+    const float *m = (const float *)ws;          /* m[c * 4 + r]: column c, row r */
+    float cz, az, far, at;
+    int k, best = 0;
+    if (!ws)
+        return range;
+    for (k = 1; k < 3; k++)
+        if (__builtin_fabsf(m[k * 4 + 3]) > __builtin_fabsf(m[best * 4 + 3]))
+            best = k;
+    if (!(__builtin_fabsf(m[best * 4 + 3]) > 1e-6f))
+        return range;
+    cz = m[best * 4 + 2] / m[best * 4 + 3];
+    az = m[3 * 4 + 2] - cz * m[3 * 4 + 3];
+    if (!(cz < 0.0f))
+        return range;
+    far = -az / cz;
+    if (!(far > 13000.0f))
+        return range;
+    at = 64.0f + (4194240.0f - range) * (12000.0f - 64.0f) / 4194240.0f;   /* (the distance the constant cuts at) */
+    return az + cz * at;
+}
+
 /* MPG_Start's INITIALIZE (InitDrawVU1's MSCALF 0x0c, 0x0e, 0x10): the depth range into vf01.w (and qw 383.w, which
    the native models do not read: they take it from their job), vf29 255, the camera and light quadwords into
    vf04-15, I 255 */
@@ -468,7 +500,7 @@ static void initialize(const u32 *q, u32 entry)
 {
     u32 depth = entry == 0x0c ? 0x4a7f7800u : entry == 0x0e ? 0x4a7fdc00u : 0x4a7e4c00u;  /* 4185600, 4192000, 4166400 */
     int k;
-    st_set(1, (v4){ 0, 0, 0, bitsf(depth) }, 1);
+    st_set(1, (v4){ 0, 0, 0, dw2_near_range(q, bitsf(depth)) }, 1);   /* (NO FOG: dw2_near_range) */
     st_set(29, (v4){ 255.0f, 255.0f, 255.0f, 255.0f }, 15);
     for (k = 0; k < 12; k++)
         st_set(4 + k, *(const v4u *)(q + k * 4), 15);
@@ -692,7 +724,12 @@ static u32 third(u32 *out, u32 room, u32 *clipp)
    the block before, as the vector unit's are) is set. The block itself still goes into the VIF, each MSCNT turned
    into a MARK that only flips the double buffer, for the vector unit's memory as the stream would leave it. */
 
-#define BJOBS 1024
+/* (1024 until 2026-12-09: the stage's objects in view with NO FOG, and the items and banners with EVERY UNIT DRAWN,
+   took up to 1940 a frame, and the blocks past the 1024th were not drawn: fences, gates and trees went missing. The
+   index's low 11 bits are in the MARK's place, the rest above bit 16 of the job's word: r_list_job keeps all 32.) */
+#define BJOBS 16384
+#define BJOB_MARK(s, k) (0x4800u | (u32)(s) << 12 | ((u32)(k) & 0x7ff) | ((u32)(k) >> 11) << 16)
+#define BJOB_INDEX(imm) ((int)(((imm) & 0x7ff) | ((imm) >> 16) << 11))
 typedef struct { const u32 *data; u32 qwc; } bjob;
 static bjob (*bjobs)[BJOBS];
 
@@ -707,8 +744,11 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
     s = slot_now();
     if (!bjobs)
         bjobs = dw2_big_alloc(SLOTS * sizeof *bjobs);
-    if (nbjobs[s] >= BJOBS)
+    if (nbjobs[s] >= BJOBS) {
+        static u32 full;
+        never(&full, "a frame with more blocks than its table holds", qwc, frames);
         return 0;
+    }
     k = nbjobs[s]++;
     bjobs[s][k].data = data;
     bjobs[s][k].qwc = qwc;
@@ -722,7 +762,7 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
         snap_used[s] += qwc * 16;
         bjobs[s][k].data = copy;
     }
-    r_list_job(pk, 0x4800u | (u32)s << 12 | (u32)k);
+    r_list_job(pk, BJOB_MARK(s, k));
     return 1;
 }
 
@@ -1800,7 +1840,7 @@ static void count(void)
 static void brief_mark(unsigned int imm)
 {
     static u32 shape, lost;
-    int s = (int)((imm >> 12) & (SLOTS - 1)), i = (int)(imm & 0x7ff);
+    int s = (int)((imm >> 12) & (SLOTS - 1)), i = BJOB_INDEX(imm);
     const bjob *j;
     u32 nw, at = 0, used = 0, clip, nseg = 0;
     int r, prog;
