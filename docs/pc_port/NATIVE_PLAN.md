@@ -41,7 +41,17 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-09 (latest): models no longer vanish with NO FOG or EVERY UNIT DRAWN; the log times each picture.**
+**Main, 2026-12-09 (latest): Downloads refreshed with the build of c37b8ac02, on Daniel's word ("let me know when
+it's ready and refresh the download folder").**
+- Built on the guest from a copy of c37b8ac02 (~/wt/rel1209, /tmp/rel1209): five releases, 32- and 64-bit, Linux
+  and Windows, every link 0 failed; the 64-bit Linux US program ran a battle with both mods (240 s, nothing
+  dropped, no crash, timing lines written).
+- Downloads\Dynasty Warriors 2: both Windows folders' `DW2 Launcher.exe`, `dw2.exe` and `dw2-<r>.exe` replaced, the
+  two Linux archives remade from the old ones with the new programs (12 entries each). The replaced files are in
+  `Downloads\Dynasty Warriors 2 - old build 2026-12-09`. ini, saves, game files, READMEs, credits and Daniel's logs
+  untouched. All 16 files' SHA-256 equal the guest's, and all are in place after the copy.
+
+**Main, 2026-12-09: models no longer vanish with NO FOG or EVERY UNIT DRAWN; the log times each picture.**
 - Daniel: "with both or even one of the new mods on, the game can't display everything. Several models begin
   dissapearing", and "the game is running incredibly slowly within the battle".
 - Stage objects (fences, gates, trees, items, banners): native_stage.c kept 1,024 blocks a frame and silently
