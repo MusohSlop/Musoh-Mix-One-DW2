@@ -41,7 +41,13 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-10 (latest): the battle's models skinned on the GPU with EVERY UNIT DRAWN or NO FOG.**
+**Main, 2026-12-10 (latest): standing5's US records at 745d31a37.**
+- `~/dw2-baselines/native-745d31a37`: a copy of native-eb0f4774b with us/free and us/soak recorded by 745d31a37's
+  build (9086 and 42117 ticks, 30 frames, no float trap; the page shift proved in the entry below). A second run
+  checked against them: free and soak PASS, 30 of 30 frames the same. jp/eu/fr/de keep eb0f4774b's records and will
+  show the same kind of shift until `tools/pc_port/baselines.sh` records them again.
+
+**Main, 2026-12-10: the battle's models skinned on the GPU with EVERY UNIT DRAWN or NO FOG.**
 - Daniel asked "Is the graphics being processed by the GPU or the CPU?" and, told that his crowded battle was
   bound by the CPU's work (his log: 226 models, 513k primitives, 16 pictures a second; 852 models, 1.94M, 5), chose
   "Move it to the GPU".
@@ -77,7 +83,7 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
   (cd303054e against this one) at Free Mode ticks 2555 and 9100 and soak tick 42000 differ only in words moved by
   exactly 0x7000 (old values 0x267d00-0x2c1110, the globals) or 0x10000 (0x558024 upwards); every other word is
   equal. Decided (agent): standing5's US free and soak records are re-recorded with this build (the next entry
-  names them); the other releases' records will show the same shift until they are re-recorded.
+  names them: native-745d31a37); the other releases' records will show the same shift until they are re-recorded.
 
 **Main, 2026-12-09: Daniel's battle log, and a second timing line.**
 - His log (64-bit Windows, RTX 4080 SUPER, internal resolution x5, a 6264x3789 window, both mods): menus 59
