@@ -41,7 +41,14 @@ Defender stops them outside Downloads); the 64-bit compiler builds the 64-bit Wi
 
 **Handoff (2026-12-02): a fresh session starts at docs/pc_port/native/HANDOFF.md.**
 
-**Main, 2026-12-10 (latest): Downloads refreshed with the build of 4405247fa (Daniel's word).**
+**Main, 2026-12-10 (latest): Daniel: "Framerates are still choppy and slow"; a handoff for the next session.**
+- His log of 4405247fa's build: 160 models, 434k primitives, 21 pictures a second (226 models were 16 before);
+  computing the models 0.4 ms (was 7.6), but the game 14.3 ms, waiting for its drawing 24.6, the render thread 23.3,
+  the drawing thread 22.6 (10,069 draws), showing 0.5. The game waits for the render thread every picture
+  (r_send_settle), so a picture costs game plus render, about 38 ms, three refreshes at vsync 60, and alternating
+  refresh counts make it choppy. Directions and tests: docs/pc_port/native/PERF_HANDOFF.md.
+
+**Main, 2026-12-10: Downloads refreshed with the build of 4405247fa (Daniel's word).**
 - On Daniel's "Yes, refresh it": five releases, both widths, Windows and Linux, built on the guest (/tmp/rel1210,
   every link 0 failed); a 240 s battle with both mods from the 64-bit Linux release: nothing dropped, no crash,
   51 models in 0.3 ms a picture (skinned on the GPU). All 16 files are the new build's (SHA-256 checked). Replaced

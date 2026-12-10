@@ -63,7 +63,9 @@ Warriors 2\Windows\dw2.log`): on the guest both mods spend nearly all their time
 DRAWN or NO FOG is on and fps is below 120 (Progress, "Main, 2026-12-10"; native_model.c skin_ready, render_gpu.c
 g_skin, vk.c gpu_skin_draw, port/host_windows/skin.vert; `DW2_SKIN=0` turns it off). Mods off: unchanged. Whether it
 is fast enough on his PC waits on his next battle log (the timing lines); Downloads holds 4405247fa's build since
-Daniel's word. Standing5's records are now
+Daniel's word. His answer: "Framerates are still choppy and slow" (21 a second at 160 models, from 16). That task's
+own handoff is docs/pc_port/native/PERF_HANDOFF.md: the game's thread waits for the render thread every picture
+(r_send_settle), so a picture costs both, and vsync rounds it to 3 refreshes. Standing5's records are now
 `~/dw2-baselines/native-745d31a37` (US free and soak re-recorded after a proved page shift from the larger port code;
 jp/eu/fr/de still eb0f4774b's and expected to show the same shift).
 
