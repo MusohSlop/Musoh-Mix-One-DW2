@@ -1,0 +1,1296 @@
+{
+ "USA": {
+  "counts": {
+   "reloc_only": 2421,
+   "identical": 755,
+   "structural": 62,
+   "operand": 320,
+   "small_edit": 46,
+   "moderate": 89,
+   "removed": 11
+  },
+  "bytes": {
+   "reloc_only": 744688,
+   "identical": 53996,
+   "structural": 38956,
+   "operand": 212200,
+   "small_edit": 66524,
+   "moderate": 58764,
+   "removed": 8600
+  },
+  "new_count": 44,
+  "new_bytes": 20672,
+  "new": [
+   [
+    "0x20e098",
+    348,
+    "GameLoopSave"
+   ],
+   [
+    "0x21cf70",
+    296,
+    "load_player_for_algo"
+   ],
+   [
+    "0x21eb68",
+    1548,
+    "load_comalgo"
+   ],
+   [
+    "0x2213b8",
+    268,
+    "save_engi_data"
+   ],
+   [
+    "0x2214c8",
+    1188,
+    "save_comalgo"
+   ],
+   [
+    "0x2598e8",
+    84,
+    "continue_start_player_data"
+   ],
+   [
+    "0x25cbf8",
+    456,
+    "tango_tani_kaigyou"
+   ],
+   [
+    "0x2607a8",
+    292,
+    "KPutsDotStrLen"
+   ],
+   [
+    "0x260e80",
+    100,
+    "mojidumewx"
+   ],
+   [
+    "0x267bf0",
+    568,
+    "scenario_load_stage_status"
+   ],
+   [
+    "0x267e28",
+    280,
+    "scenario_open_door_load"
+   ],
+   [
+    "0x2880b8",
+    152,
+    "ItemResultSaveGame"
+   ],
+   [
+    "0x289d90",
+    708,
+    "Mc2ExtIcoMakeOpen2048"
+   ],
+   [
+    "0x28a058",
+    860,
+    "Mc2ExtIcoMakeWrite2048"
+   ],
+   [
+    "0x28aab0",
+    832,
+    "Mc2ExtGameMakeOpen2048"
+   ],
+   [
+    "0x28adf0",
+    932,
+    "Mc2ExtGameMakeWrite2048"
+   ],
+   [
+    "0x28b960",
+    864,
+    "Mc2ExtGameMakeOpen2"
+   ],
+   [
+    "0x28bcc0",
+    416,
+    "Mc2ExtGameMakeWrite2"
+   ],
+   [
+    "0x28be60",
+    560,
+    "Mc2ExtGameMakeClose2"
+   ],
+   [
+    "0x28c090",
+    656,
+    "Mc2ExtGameLoadOpen2"
+   ],
+   [
+    "0x28c320",
+    852,
+    "Mc2ExtGameLoadRead2"
+   ],
+   [
+    "0x28c678",
+    560,
+    "Mc2ExtGameLoadClose2"
+   ],
+   [
+    "0x28c8a8",
+    832,
+    "Mc2ExtGameMakeOpen2_2048"
+   ],
+   [
+    "0x28cbe8",
+    952,
+    "Mc2ExtGameMakeWrite2_2048"
+   ],
+   [
+    "0x28cfa0",
+    244,
+    "LocalMcGetInfo"
+   ],
+   [
+    "0x28fcd8",
+    308,
+    "MMcLoad2Game0"
+   ],
+   [
+    "0x28fe10",
+    316,
+    "MMcLoad2Game1"
+   ],
+   [
+    "0x28ff50",
+    808,
+    "MMcLoad2Game2"
+   ],
+   [
+    "0x290278",
+    308,
+    "MMcLoad2Game3"
+   ],
+   [
+    "0x290a68",
+    216,
+    "MCardInitGame2048"
+   ],
+   [
+    "0x291398",
+    232,
+    "continue_main"
+   ],
+   [
+    "0x291480",
+    1280,
+    "control_cont_proc"
+   ],
+   [
+    "0x291de0",
+    12,
+    "coninue_preper"
+   ],
+   [
+    "0x291df0",
+    8,
+    "now_continue_process"
+   ],
+   [
+    "0x291df8",
+    80,
+    "Mc2InitWorkBuffer2048"
+   ],
+   [
+    "0x292738",
+    220,
+    "MMcSave2Game0"
+   ],
+   [
+    "0x292818",
+    176,
+    "MMcSave2Game1"
+   ],
+   [
+    "0x2928c8",
+    220,
+    "MMcSave2Game2"
+   ],
+   [
+    "0x2929a8",
+    168,
+    "MMcSave2Game3"
+   ],
+   [
+    "0x29e578",
+    8,
+    "GetEventTable"
+   ],
+   [
+    "0x29e580",
+    8,
+    "SetEventTable"
+   ],
+   [
+    "0x2a9b60",
+    208,
+    "moving_cut_disposal"
+   ],
+   [
+    "0x2aeeb0",
+    296,
+    "g_set_font_moji_special"
+   ],
+   [
+    "0x2c1c48",
+    952,
+    "GSPRM_InitGourTexPacket_EXT"
+   ]
+  ],
+  "by_group": {
+   "library": {
+    "reloc_only": 141664,
+    "identical": 23240,
+    "operand": 17320
+   },
+   "game_c": {
+    "reloc_only": 452644,
+    "structural": 38956,
+    "identical": 19108,
+    "operand": 173148,
+    "small_edit": 64024,
+    "moderate": 56768,
+    "removed": 8600
+   },
+   "game_cpp": {
+    "operand": 21732,
+    "reloc_only": 150380,
+    "identical": 11648,
+    "moderate": 1996,
+    "small_edit": 2500
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_only": 1440,
+    "identical": 9488
+   },
+   "exact": {
+    "reloc_only": 412780,
+    "structural": 24116,
+    "identical": 31932,
+    "operand": 131328,
+    "moderate": 36208,
+    "small_edit": 27512,
+    "removed": 8088
+   },
+   "nonmatching": {
+    "reloc_only": 176620,
+    "operand": 67984,
+    "small_edit": 37604,
+    "identical": 3760,
+    "moderate": 17716,
+    "structural": 14840
+   },
+   "exact-macro": {
+    "reloc_only": 153848,
+    "operand": 12888,
+    "identical": 8816,
+    "moderate": 4840,
+    "removed": 512,
+    "small_edit": 1408
+   }
+  },
+  "order_inversions": 10,
+  "region_funcs": 3737,
+  "text_size": 1235816
+ },
+ "Europe": {
+  "counts": {
+   "reloc_only": 2333,
+   "identical": 691,
+   "operand": 336,
+   "structural": 102,
+   "moderate": 150,
+   "small_edit": 76,
+   "removed": 16
+  },
+  "bytes": {
+   "reloc_only": 644008,
+   "identical": 46372,
+   "operand": 196700,
+   "structural": 53184,
+   "moderate": 123100,
+   "small_edit": 110860,
+   "removed": 9504
+  },
+  "new_count": 49,
+  "new_bytes": 22792,
+  "new": [
+   [
+    "0x200b88",
+    128,
+    "OpeningLogoPlay"
+   ],
+   [
+    "0x20df70",
+    332,
+    "GameLoopSave"
+   ],
+   [
+    "0x21ce88",
+    348,
+    "load_player_for_algo"
+   ],
+   [
+    "0x21ea40",
+    1548,
+    "load_comalgo"
+   ],
+   [
+    "0x221290",
+    268,
+    "save_engi_data"
+   ],
+   [
+    "0x2213a0",
+    1188,
+    "save_comalgo"
+   ],
+   [
+    "0x2599b0",
+    84,
+    "continue_start_player_data"
+   ],
+   [
+    "0x25ccb8",
+    348,
+    "KPutsDotStrLen"
+   ],
+   [
+    "0x25ce18",
+    512,
+    "tango_tani_kaigyou"
+   ],
+   [
+    "0x260f90",
+    160,
+    "mojidumewx"
+   ],
+   [
+    "0x267d38",
+    568,
+    "scenario_load_stage_status"
+   ],
+   [
+    "0x267f70",
+    280,
+    "scenario_open_door_load"
+   ],
+   [
+    "0x277a98",
+    588,
+    "OMakeMsgVifgt2"
+   ],
+   [
+    "0x288160",
+    152,
+    "ItemResultSaveGame"
+   ],
+   [
+    "0x289e38",
+    708,
+    "Mc2ExtIcoMakeOpen2048"
+   ],
+   [
+    "0x28a100",
+    860,
+    "Mc2ExtIcoMakeWrite2048"
+   ],
+   [
+    "0x28ab58",
+    832,
+    "Mc2ExtGameMakeOpen2048"
+   ],
+   [
+    "0x28ae98",
+    932,
+    "Mc2ExtGameMakeWrite2048"
+   ],
+   [
+    "0x28ba08",
+    864,
+    "Mc2ExtGameMakeOpen2"
+   ],
+   [
+    "0x28bd68",
+    416,
+    "Mc2ExtGameMakeWrite2"
+   ],
+   [
+    "0x28bf08",
+    560,
+    "Mc2ExtGameMakeClose2"
+   ],
+   [
+    "0x28c138",
+    656,
+    "Mc2ExtGameLoadOpen2"
+   ],
+   [
+    "0x28c3c8",
+    852,
+    "Mc2ExtGameLoadRead2"
+   ],
+   [
+    "0x28c720",
+    560,
+    "Mc2ExtGameLoadClose2"
+   ],
+   [
+    "0x28c950",
+    832,
+    "Mc2ExtGameMakeOpen2_2048"
+   ],
+   [
+    "0x28cc90",
+    952,
+    "Mc2ExtGameMakeWrite2_2048"
+   ],
+   [
+    "0x28d048",
+    244,
+    "LocalMcGetInfo"
+   ],
+   [
+    "0x28fd80",
+    308,
+    "MMcLoad2Game0"
+   ],
+   [
+    "0x28feb8",
+    316,
+    "MMcLoad2Game1"
+   ],
+   [
+    "0x28fff8",
+    808,
+    "MMcLoad2Game2"
+   ],
+   [
+    "0x290320",
+    308,
+    "MMcLoad2Game3"
+   ],
+   [
+    "0x290b30",
+    220,
+    "MCardInitGame2048"
+   ],
+   [
+    "0x291468",
+    232,
+    "continue_main"
+   ],
+   [
+    "0x291550",
+    1380,
+    "control_cont_proc"
+   ],
+   [
+    "0x291f18",
+    12,
+    "coninue_preper"
+   ],
+   [
+    "0x291f28",
+    8,
+    "now_continue_process"
+   ],
+   [
+    "0x291f30",
+    80,
+    "Mc2InitWorkBuffer2048"
+   ],
+   [
+    "0x292870",
+    220,
+    "MMcSave2Game0"
+   ],
+   [
+    "0x292950",
+    176,
+    "MMcSave2Game1"
+   ],
+   [
+    "0x292a00",
+    220,
+    "MMcSave2Game2"
+   ],
+   [
+    "0x292ae0",
+    168,
+    "MMcSave2Game3"
+   ],
+   [
+    "0x29e730",
+    8,
+    "GetEventTable"
+   ],
+   [
+    "0x29e738",
+    8,
+    "SetEventTable"
+   ],
+   [
+    "0x2a9cf8",
+    212,
+    "moving_cut_disposal"
+   ],
+   [
+    "0x2ad818",
+    308,
+    "g_make_moji_vifgt2"
+   ],
+   [
+    "0x2af198",
+    296,
+    "g_set_font_moji_special"
+   ],
+   [
+    "0x2c1de8",
+    952,
+    "GSPRM_InitGourTexPacket_EXT"
+   ],
+   [
+    "0x2ca3f0",
+    296,
+    "GOVER_Init"
+   ],
+   [
+    "0x2d2768",
+    484,
+    "Init__9CEffect2D"
+   ]
+  ],
+  "by_group": {
+   "library": {
+    "reloc_only": 137620,
+    "identical": 23056,
+    "operand": 19256,
+    "small_edit": 1224,
+    "moderate": 1068
+   },
+   "game_c": {
+    "reloc_only": 363480,
+    "operand": 160652,
+    "structural": 52040,
+    "moderate": 117556,
+    "identical": 12452,
+    "small_edit": 97564,
+    "removed": 9504
+   },
+   "game_cpp": {
+    "operand": 16792,
+    "reloc_only": 142908,
+    "identical": 10864,
+    "structural": 1144,
+    "moderate": 4476,
+    "small_edit": 12072
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_only": 1440,
+    "identical": 9488
+   },
+   "exact": {
+    "reloc_only": 381076,
+    "structural": 32564,
+    "operand": 125196,
+    "moderate": 59188,
+    "identical": 28236,
+    "small_edit": 37156,
+    "removed": 8548
+   },
+   "nonmatching": {
+    "operand": 53944,
+    "reloc_only": 131148,
+    "small_edit": 65428,
+    "moderate": 46980,
+    "structural": 18476,
+    "removed": 444,
+    "identical": 2104
+   },
+   "exact-macro": {
+    "operand": 17560,
+    "reloc_only": 130344,
+    "identical": 6544,
+    "small_edit": 8276,
+    "moderate": 16932,
+    "structural": 2144,
+    "removed": 512
+   }
+  },
+  "order_inversions": 10,
+  "region_funcs": 3737,
+  "text_size": 1237544
+ },
+ "France": {
+  "counts": {
+   "reloc_only": 2319,
+   "identical": 691,
+   "operand": 341,
+   "structural": 107,
+   "moderate": 157,
+   "small_edit": 73,
+   "removed": 16
+  },
+  "bytes": {
+   "reloc_only": 635136,
+   "identical": 46372,
+   "operand": 200016,
+   "structural": 58172,
+   "moderate": 126340,
+   "small_edit": 108188,
+   "removed": 9504
+  },
+  "new_count": 49,
+  "new_bytes": 22792,
+  "new": [
+   [
+    "0x200b88",
+    128,
+    "OpeningLogoPlay"
+   ],
+   [
+    "0x20df70",
+    332,
+    "GameLoopSave"
+   ],
+   [
+    "0x21ce88",
+    348,
+    "load_player_for_algo"
+   ],
+   [
+    "0x21ea40",
+    1548,
+    "load_comalgo"
+   ],
+   [
+    "0x221290",
+    268,
+    "save_engi_data"
+   ],
+   [
+    "0x2213a0",
+    1188,
+    "save_comalgo"
+   ],
+   [
+    "0x2599b0",
+    84,
+    "continue_start_player_data"
+   ],
+   [
+    "0x25ccb8",
+    348,
+    "KPutsDotStrLen"
+   ],
+   [
+    "0x25ce18",
+    512,
+    "tango_tani_kaigyou"
+   ],
+   [
+    "0x260f90",
+    160,
+    "mojidumewx"
+   ],
+   [
+    "0x267d38",
+    568,
+    "scenario_load_stage_status"
+   ],
+   [
+    "0x267f70",
+    280,
+    "scenario_open_door_load"
+   ],
+   [
+    "0x277a98",
+    588,
+    "OMakeMsgVifgt2"
+   ],
+   [
+    "0x2881f8",
+    152,
+    "ItemResultSaveGame"
+   ],
+   [
+    "0x289ed0",
+    708,
+    "Mc2ExtIcoMakeOpen2048"
+   ],
+   [
+    "0x28a198",
+    860,
+    "Mc2ExtIcoMakeWrite2048"
+   ],
+   [
+    "0x28abf0",
+    832,
+    "Mc2ExtGameMakeOpen2048"
+   ],
+   [
+    "0x28af30",
+    932,
+    "Mc2ExtGameMakeWrite2048"
+   ],
+   [
+    "0x28baa0",
+    864,
+    "Mc2ExtGameMakeOpen2"
+   ],
+   [
+    "0x28be00",
+    416,
+    "Mc2ExtGameMakeWrite2"
+   ],
+   [
+    "0x28bfa0",
+    560,
+    "Mc2ExtGameMakeClose2"
+   ],
+   [
+    "0x28c1d0",
+    656,
+    "Mc2ExtGameLoadOpen2"
+   ],
+   [
+    "0x28c460",
+    852,
+    "Mc2ExtGameLoadRead2"
+   ],
+   [
+    "0x28c7b8",
+    560,
+    "Mc2ExtGameLoadClose2"
+   ],
+   [
+    "0x28c9e8",
+    832,
+    "Mc2ExtGameMakeOpen2_2048"
+   ],
+   [
+    "0x28cd28",
+    952,
+    "Mc2ExtGameMakeWrite2_2048"
+   ],
+   [
+    "0x28d0e0",
+    244,
+    "LocalMcGetInfo"
+   ],
+   [
+    "0x28fe18",
+    308,
+    "MMcLoad2Game0"
+   ],
+   [
+    "0x28ff50",
+    316,
+    "MMcLoad2Game1"
+   ],
+   [
+    "0x290090",
+    808,
+    "MMcLoad2Game2"
+   ],
+   [
+    "0x2903b8",
+    308,
+    "MMcLoad2Game3"
+   ],
+   [
+    "0x290bc8",
+    220,
+    "MCardInitGame2048"
+   ],
+   [
+    "0x291500",
+    232,
+    "continue_main"
+   ],
+   [
+    "0x2915e8",
+    1380,
+    "control_cont_proc"
+   ],
+   [
+    "0x291fb0",
+    12,
+    "coninue_preper"
+   ],
+   [
+    "0x291fc0",
+    8,
+    "now_continue_process"
+   ],
+   [
+    "0x291fc8",
+    80,
+    "Mc2InitWorkBuffer2048"
+   ],
+   [
+    "0x292908",
+    220,
+    "MMcSave2Game0"
+   ],
+   [
+    "0x2929e8",
+    176,
+    "MMcSave2Game1"
+   ],
+   [
+    "0x292a98",
+    220,
+    "MMcSave2Game2"
+   ],
+   [
+    "0x292b78",
+    168,
+    "MMcSave2Game3"
+   ],
+   [
+    "0x29e9c0",
+    8,
+    "GetEventTable"
+   ],
+   [
+    "0x29e9c8",
+    8,
+    "SetEventTable"
+   ],
+   [
+    "0x2a9f78",
+    212,
+    "moving_cut_disposal"
+   ],
+   [
+    "0x2ada98",
+    308,
+    "g_make_moji_vifgt2"
+   ],
+   [
+    "0x2af418",
+    296,
+    "g_set_font_moji_special"
+   ],
+   [
+    "0x2c2068",
+    952,
+    "GSPRM_InitGourTexPacket_EXT"
+   ],
+   [
+    "0x2ca670",
+    296,
+    "GOVER_Init"
+   ],
+   [
+    "0x2d29e8",
+    484,
+    "Init__9CEffect2D"
+   ]
+  ],
+  "by_group": {
+   "library": {
+    "reloc_only": 137620,
+    "identical": 23056,
+    "operand": 19256,
+    "small_edit": 1224,
+    "moderate": 1068
+   },
+   "game_c": {
+    "reloc_only": 354608,
+    "operand": 163968,
+    "structural": 57028,
+    "moderate": 120796,
+    "identical": 12452,
+    "small_edit": 94892,
+    "removed": 9504
+   },
+   "game_cpp": {
+    "operand": 16792,
+    "reloc_only": 142908,
+    "identical": 10864,
+    "structural": 1144,
+    "moderate": 4476,
+    "small_edit": 12072
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_only": 1440,
+    "identical": 9488
+   },
+   "exact": {
+    "reloc_only": 376636,
+    "structural": 32820,
+    "operand": 127588,
+    "moderate": 62560,
+    "identical": 28236,
+    "small_edit": 35576,
+    "removed": 8548
+   },
+   "nonmatching": {
+    "operand": 54868,
+    "reloc_only": 126716,
+    "small_edit": 64336,
+    "moderate": 46848,
+    "structural": 23208,
+    "removed": 444,
+    "identical": 2104
+   },
+   "exact-macro": {
+    "operand": 17560,
+    "reloc_only": 130344,
+    "identical": 6544,
+    "small_edit": 8276,
+    "moderate": 16932,
+    "structural": 2144,
+    "removed": 512
+   }
+  },
+  "order_inversions": 10,
+  "region_funcs": 3737,
+  "text_size": 1238184
+ },
+ "Germany": {
+  "counts": {
+   "reloc_only": 2314,
+   "identical": 691,
+   "operand": 348,
+   "structural": 104,
+   "moderate": 159,
+   "small_edit": 72,
+   "removed": 16
+  },
+  "bytes": {
+   "reloc_only": 634004,
+   "identical": 46372,
+   "operand": 200476,
+   "structural": 53640,
+   "moderate": 132984,
+   "small_edit": 106748,
+   "removed": 9504
+  },
+  "new_count": 49,
+  "new_bytes": 22792,
+  "new": [
+   [
+    "0x200b88",
+    128,
+    "OpeningLogoPlay"
+   ],
+   [
+    "0x20df70",
+    332,
+    "GameLoopSave"
+   ],
+   [
+    "0x21ce88",
+    348,
+    "load_player_for_algo"
+   ],
+   [
+    "0x21ea40",
+    1548,
+    "load_comalgo"
+   ],
+   [
+    "0x221290",
+    268,
+    "save_engi_data"
+   ],
+   [
+    "0x2213a0",
+    1188,
+    "save_comalgo"
+   ],
+   [
+    "0x2599b0",
+    84,
+    "continue_start_player_data"
+   ],
+   [
+    "0x25ccb8",
+    348,
+    "KPutsDotStrLen"
+   ],
+   [
+    "0x25ce18",
+    512,
+    "tango_tani_kaigyou"
+   ],
+   [
+    "0x260f90",
+    160,
+    "mojidumewx"
+   ],
+   [
+    "0x267d38",
+    568,
+    "scenario_load_stage_status"
+   ],
+   [
+    "0x267f70",
+    280,
+    "scenario_open_door_load"
+   ],
+   [
+    "0x277a98",
+    588,
+    "OMakeMsgVifgt2"
+   ],
+   [
+    "0x2881f8",
+    152,
+    "ItemResultSaveGame"
+   ],
+   [
+    "0x289ed0",
+    708,
+    "Mc2ExtIcoMakeOpen2048"
+   ],
+   [
+    "0x28a198",
+    860,
+    "Mc2ExtIcoMakeWrite2048"
+   ],
+   [
+    "0x28abf0",
+    832,
+    "Mc2ExtGameMakeOpen2048"
+   ],
+   [
+    "0x28af30",
+    932,
+    "Mc2ExtGameMakeWrite2048"
+   ],
+   [
+    "0x28baa0",
+    864,
+    "Mc2ExtGameMakeOpen2"
+   ],
+   [
+    "0x28be00",
+    416,
+    "Mc2ExtGameMakeWrite2"
+   ],
+   [
+    "0x28bfa0",
+    560,
+    "Mc2ExtGameMakeClose2"
+   ],
+   [
+    "0x28c1d0",
+    656,
+    "Mc2ExtGameLoadOpen2"
+   ],
+   [
+    "0x28c460",
+    852,
+    "Mc2ExtGameLoadRead2"
+   ],
+   [
+    "0x28c7b8",
+    560,
+    "Mc2ExtGameLoadClose2"
+   ],
+   [
+    "0x28c9e8",
+    832,
+    "Mc2ExtGameMakeOpen2_2048"
+   ],
+   [
+    "0x28cd28",
+    952,
+    "Mc2ExtGameMakeWrite2_2048"
+   ],
+   [
+    "0x28d0e0",
+    244,
+    "LocalMcGetInfo"
+   ],
+   [
+    "0x28fe18",
+    308,
+    "MMcLoad2Game0"
+   ],
+   [
+    "0x28ff50",
+    316,
+    "MMcLoad2Game1"
+   ],
+   [
+    "0x290090",
+    808,
+    "MMcLoad2Game2"
+   ],
+   [
+    "0x2903b8",
+    308,
+    "MMcLoad2Game3"
+   ],
+   [
+    "0x290bc8",
+    220,
+    "MCardInitGame2048"
+   ],
+   [
+    "0x291500",
+    232,
+    "continue_main"
+   ],
+   [
+    "0x2915e8",
+    1380,
+    "control_cont_proc"
+   ],
+   [
+    "0x291fb0",
+    12,
+    "coninue_preper"
+   ],
+   [
+    "0x291fc0",
+    8,
+    "now_continue_process"
+   ],
+   [
+    "0x291fc8",
+    80,
+    "Mc2InitWorkBuffer2048"
+   ],
+   [
+    "0x292908",
+    220,
+    "MMcSave2Game0"
+   ],
+   [
+    "0x2929e8",
+    176,
+    "MMcSave2Game1"
+   ],
+   [
+    "0x292a98",
+    220,
+    "MMcSave2Game2"
+   ],
+   [
+    "0x292b78",
+    168,
+    "MMcSave2Game3"
+   ],
+   [
+    "0x29e7c0",
+    8,
+    "GetEventTable"
+   ],
+   [
+    "0x29e7c8",
+    8,
+    "SetEventTable"
+   ],
+   [
+    "0x2a9de0",
+    212,
+    "moving_cut_disposal"
+   ],
+   [
+    "0x2ad900",
+    308,
+    "g_make_moji_vifgt2"
+   ],
+   [
+    "0x2af280",
+    296,
+    "g_set_font_moji_special"
+   ],
+   [
+    "0x2c1f88",
+    952,
+    "GSPRM_InitGourTexPacket_EXT"
+   ],
+   [
+    "0x2ca590",
+    296,
+    "GOVER_Init"
+   ],
+   [
+    "0x2d2908",
+    484,
+    "Init__9CEffect2D"
+   ]
+  ],
+  "by_group": {
+   "library": {
+    "reloc_only": 137620,
+    "identical": 23056,
+    "operand": 19256,
+    "small_edit": 1224,
+    "moderate": 1068
+   },
+   "game_c": {
+    "reloc_only": 353476,
+    "operand": 164428,
+    "structural": 52496,
+    "moderate": 127440,
+    "identical": 12452,
+    "small_edit": 93452,
+    "removed": 9504
+   },
+   "game_cpp": {
+    "operand": 16792,
+    "reloc_only": 142908,
+    "identical": 10864,
+    "structural": 1144,
+    "moderate": 4476,
+    "small_edit": 12072
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_only": 1440,
+    "identical": 9488
+   },
+   "exact": {
+    "reloc_only": 375504,
+    "structural": 32976,
+    "operand": 126832,
+    "moderate": 65732,
+    "identical": 28236,
+    "small_edit": 34136,
+    "removed": 8548
+   },
+   "nonmatching": {
+    "operand": 56084,
+    "reloc_only": 126716,
+    "small_edit": 64336,
+    "moderate": 50320,
+    "structural": 18520,
+    "removed": 444,
+    "identical": 2104
+   },
+   "exact-macro": {
+    "operand": 17560,
+    "reloc_only": 130344,
+    "identical": 6544,
+    "small_edit": 8276,
+    "moderate": 16932,
+    "structural": 2144,
+    "removed": 512
+   }
+  },
+  "order_inversions": 10,
+  "region_funcs": 3737,
+  "text_size": 1237992
+ }
+}

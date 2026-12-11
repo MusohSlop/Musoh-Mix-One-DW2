@@ -1,0 +1,162 @@
+{
+ "France": {
+  "counts": {
+   "reloc_only": 2439,
+   "identical": 934,
+   "operand": 346,
+   "small_edit": 1,
+   "moderate": 13,
+   "structural": 4
+  },
+  "bytes": {
+   "reloc_only": 797748,
+   "identical": 88636,
+   "operand": 302512,
+   "small_edit": 900,
+   "moderate": 10828,
+   "structural": 2864
+  },
+  "new_count": 0,
+  "new_bytes": 0,
+  "new": [],
+  "by_group": {
+   "library": {
+    "reloc_only": 141624,
+    "identical": 23240,
+    "operand": 17320
+   },
+   "game_c": {
+    "reloc_only": 494504,
+    "identical": 53308,
+    "operand": 247380,
+    "small_edit": 900,
+    "moderate": 10828,
+    "structural": 2864
+   },
+   "new": {
+    "reloc_only": 6048,
+    "operand": 16428,
+    "identical": 316
+   },
+   "game_cpp": {
+    "operand": 21384,
+    "reloc_only": 155572,
+    "identical": 11772
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_only": 1440,
+    "identical": 9488
+   },
+   "exact": {
+    "reloc_only": 445096,
+    "identical": 50704,
+    "operand": 166420,
+    "small_edit": 900,
+    "moderate": 3484,
+    "structural": 176
+   },
+   "nonmatching": {
+    "reloc_only": 189556,
+    "identical": 10420,
+    "operand": 109964,
+    "moderate": 7344,
+    "structural": 2688
+   },
+   "new": {
+    "reloc_only": 6048,
+    "operand": 16428,
+    "identical": 316
+   },
+   "exact-macro": {
+    "reloc_only": 155608,
+    "operand": 9700,
+    "identical": 17708
+   }
+  },
+  "order_inversions": 0,
+  "region_funcs": 3737,
+  "text_size": 1238184
+ },
+ "Germany": {
+  "counts": {
+   "reloc_only": 2432,
+   "identical": 928,
+   "operand": 356,
+   "small_edit": 2,
+   "moderate": 17,
+   "structural": 2
+  },
+  "bytes": {
+   "reloc_only": 790736,
+   "identical": 88428,
+   "operand": 304224,
+   "small_edit": 3252,
+   "moderate": 16084,
+   "structural": 764
+  },
+  "new_count": 0,
+  "new_bytes": 0,
+  "new": [],
+  "by_group": {
+   "library": {
+    "reloc_only": 141624,
+    "identical": 23240,
+    "operand": 17320
+   },
+   "game_c": {
+    "reloc_only": 487472,
+    "identical": 53120,
+    "operand": 249092,
+    "small_edit": 3252,
+    "moderate": 16084,
+    "structural": 764
+   },
+   "new": {
+    "reloc_only": 6068,
+    "operand": 16428,
+    "identical": 296
+   },
+   "game_cpp": {
+    "operand": 21384,
+    "reloc_only": 155572,
+    "identical": 11772
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_only": 1440,
+    "identical": 9488
+   },
+   "exact": {
+    "reloc_only": 439984,
+    "identical": 50516,
+    "operand": 163032,
+    "small_edit": 3252,
+    "moderate": 9784,
+    "structural": 212
+   },
+   "nonmatching": {
+    "reloc_only": 187636,
+    "identical": 10420,
+    "operand": 115064,
+    "moderate": 6300,
+    "structural": 552
+   },
+   "new": {
+    "reloc_only": 6068,
+    "operand": 16428,
+    "identical": 296
+   },
+   "exact-macro": {
+    "reloc_only": 155608,
+    "operand": 9700,
+    "identical": 17708
+   }
+  },
+  "order_inversions": 0,
+  "region_funcs": 3737,
+  "text_size": 1237992
+ }
+}

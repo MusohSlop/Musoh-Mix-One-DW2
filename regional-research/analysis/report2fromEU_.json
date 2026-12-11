@@ -1,0 +1,959 @@
+{
+ "France": {
+  "counts": {
+   "reloc_anon": 42,
+   "reloc_only": 2646,
+   "identical": 934,
+   "operand": 97,
+   "small_edit": 1,
+   "moderate": 13,
+   "structural": 4
+  },
+  "bytes": {
+   "reloc_anon": 31308,
+   "reloc_only": 979524,
+   "identical": 88636,
+   "operand": 89428,
+   "small_edit": 900,
+   "moderate": 10828,
+   "structural": 2864
+  },
+  "by_group": {
+   "library": {
+    "reloc_anon": 2060,
+    "reloc_only": 156408,
+    "identical": 23240,
+    "operand": 476
+   },
+   "game_c": {
+    "reloc_only": 629944,
+    "identical": 53308,
+    "operand": 85720,
+    "reloc_anon": 26220,
+    "small_edit": 900,
+    "moderate": 10828,
+    "structural": 2864
+   },
+   "new": {
+    "reloc_only": 18408,
+    "reloc_anon": 1008,
+    "operand": 3060,
+    "identical": 316
+   },
+   "game_cpp": {
+    "reloc_only": 174764,
+    "identical": 11772,
+    "reloc_anon": 2020,
+    "operand": 172
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_anon": 164,
+    "reloc_only": 628,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 549796,
+    "identical": 50704,
+    "operand": 43984,
+    "reloc_anon": 17736,
+    "small_edit": 900,
+    "moderate": 3484,
+    "structural": 176
+   },
+   "nonmatching": {
+    "reloc_only": 251244,
+    "identical": 10420,
+    "reloc_anon": 7676,
+    "moderate": 7344,
+    "operand": 40600,
+    "structural": 2688
+   },
+   "new": {
+    "reloc_only": 18408,
+    "reloc_anon": 1008,
+    "operand": 3060,
+    "identical": 316
+   },
+   "exact-macro": {
+    "reloc_only": 159448,
+    "identical": 17708,
+    "operand": 1136,
+    "reloc_anon": 4724
+   }
+  },
+  "operand_top": [
+   [
+    73,
+    "Bri_main",
+    7980,
+    {
+     "op23": 21,
+     "op2b": 17,
+     "op09": 26,
+     "op39": 4,
+     "op31": 4,
+     "op0a": 1
+    }
+   ],
+   [
+    51,
+    "Bri_set",
+    4468,
+    {
+     "op23": 25,
+     "op2b": 8,
+     "op09": 4,
+     "op29": 6,
+     "op21": 8
+    }
+   ],
+   [
+    48,
+    "set_etc_moji",
+    2040,
+    {
+     "op23": 20,
+     "op2b": 14,
+     "op09": 12,
+     "op20": 2
+    }
+   ],
+   [
+    47,
+    "set_jr_moji",
+    1340,
+    {
+     "op23": 25,
+     "op09": 9,
+     "op25": 3,
+     "op29": 2,
+     "op21": 7,
+     "op2b": 1
+    }
+   ],
+   [
+    33,
+    "set_menu_moji",
+    1376,
+    {
+     "op23": 18,
+     "op2b": 8,
+     "op09": 7
+    }
+   ],
+   [
+    32,
+    "stgclear0_init",
+    1580,
+    {
+     "op0d": 11,
+     "op09": 20,
+     "op2b": 1
+    }
+   ],
+   [
+    31,
+    "set_sh_moji",
+    2128,
+    {
+     "op23": 17,
+     "op2b": 10,
+     "op09": 4
+    }
+   ],
+   [
+    27,
+    "get_replaydata1",
+    1732,
+    {
+     "op2b": 7,
+     "op23": 3,
+     "op39": 4,
+     "op0d": 8,
+     "op09": 4,
+     "op31": 1
+    }
+   ],
+   [
+    25,
+    "Bri_init",
+    7200,
+    {
+     "op09": 22,
+     "op2b": 1,
+     "op39": 2
+    }
+   ],
+   [
+    22,
+    "set_butaijyoho",
+    1760,
+    {
+     "op09": 8,
+     "op23": 8,
+     "op2b": 5,
+     "op20": 1
+    }
+   ],
+   [
+    21,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21
+    }
+   ],
+   [
+    18,
+    "stgclear0_set",
+    1444,
+    {
+     "op23": 3,
+     "op2b": 3,
+     "op0d": 8,
+     "op09": 4
+    }
+   ],
+   [
+    18,
+    "set_complement_pos",
+    920,
+    {
+     "op23": 6,
+     "op09": 3,
+     "op39": 3,
+     "op0d": 2,
+     "op31": 4
+    }
+   ],
+   [
+    15,
+    "set_stagesel",
+    1608,
+    {
+     "op23": 10,
+     "op2b": 2,
+     "op09": 3
+    }
+   ],
+   [
+    15,
+    "Bri_draw",
+    704,
+    {
+     "op09": 10,
+     "op23": 3,
+     "op31": 2
+    }
+   ],
+   [
+    14,
+    "stgclear0_draw",
+    544,
+    {
+     "op09": 11,
+     "op23": 3
+    }
+   ],
+   [
+    13,
+    "set_BriLoopMoji",
+    580,
+    {
+     "op23": 6,
+     "op09": 6,
+     "op20": 1
+    }
+   ],
+   [
+    13,
+    "pad_stagesel",
+    488,
+    {
+     "op23": 3,
+     "op2b": 10
+    }
+   ],
+   [
+    12,
+    "set_seigenjikan",
+    1548,
+    {
+     "op09": 5,
+     "op28": 1,
+     "op20": 2,
+     "op23": 2,
+     "op2b": 2
+    }
+   ],
+   [
+    11,
+    "set_complement_rot",
+    552,
+    {
+     "op0d": 4,
+     "op09": 2,
+     "op39": 2,
+     "op2b": 2,
+     "op31": 1
+    }
+   ],
+   [
+    11,
+    "set_briefing_model",
+    868,
+    {
+     "op2b": 3,
+     "op23": 6,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "init_stagesel",
+    2496,
+    {
+     "op09": 8,
+     "op0d": 2
+    }
+   ],
+   [
+    10,
+    "Bri_fade_loop",
+    420,
+    {
+     "op09": 1,
+     "op23": 5,
+     "op2b": 4
+    }
+   ],
+   [
+    9,
+    "MKNJ_DrawName",
+    2324,
+    {
+     "op09": 8,
+     "op0a": 1
+    }
+   ],
+   [
+    8,
+    "g_Briefing",
+    300,
+    {
+     "op23": 4,
+     "op2b": 2,
+     "op09": 2
+    }
+   ],
+   [
+    7,
+    "set_leader_name",
+    628,
+    {
+     "op09": 2,
+     "op0d": 3,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    7,
+    "draw_stagesel",
+    476,
+    {
+     "op09": 5,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    7,
+    "OptionMCardLoop",
+    264,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "OptionMCardInit",
+    88,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MusouMCardKPutsEria",
+    136,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MusouMCardGameStartInit",
+    204,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "Mc2InitData",
+    232,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MCardInitGame2048",
+    220,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MCardInitGame",
+    204,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MCardEndGame",
+    188,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    6,
+    "set_objalpha",
+    432,
+    {
+     "op09": 6
+    }
+   ],
+   [
+    6,
+    "set_menu_VS",
+    1712,
+    {
+     "op09": 2,
+     "op23": 2,
+     "op2b": 2
+    }
+   ],
+   [
+    6,
+    "TITLE_ReadData",
+    496,
+    {
+     "op0d": 6
+    }
+   ],
+   [
+    6,
+    "StageClear",
+    2352,
+    {
+     "op09": 6
+    }
+   ],
+   [
+    5,
+    "set_leader_index",
+    484,
+    {
+     "op0d": 3,
+     "op09": 1,
+     "op2b": 1
+    }
+   ]
+  ]
+ },
+ "Germany": {
+  "counts": {
+   "reloc_anon": 71,
+   "reloc_only": 2610,
+   "identical": 928,
+   "operand": 107,
+   "small_edit": 2,
+   "moderate": 17,
+   "structural": 2
+  },
+  "bytes": {
+   "reloc_anon": 57336,
+   "reloc_only": 946484,
+   "identical": 88428,
+   "operand": 91140,
+   "small_edit": 3252,
+   "moderate": 16084,
+   "structural": 764
+  },
+  "by_group": {
+   "library": {
+    "reloc_anon": 2060,
+    "reloc_only": 156408,
+    "identical": 23240,
+    "operand": 476
+   },
+   "game_c": {
+    "reloc_only": 596884,
+    "identical": 53120,
+    "operand": 87432,
+    "reloc_anon": 52248,
+    "small_edit": 3252,
+    "moderate": 16084,
+    "structural": 764
+   },
+   "new": {
+    "reloc_only": 18428,
+    "reloc_anon": 1008,
+    "operand": 3060,
+    "identical": 296
+   },
+   "game_cpp": {
+    "reloc_only": 174764,
+    "identical": 11772,
+    "reloc_anon": 2020,
+    "operand": 172
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_anon": 164,
+    "reloc_only": 628,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 537680,
+    "identical": 50516,
+    "operand": 40596,
+    "reloc_anon": 24740,
+    "small_edit": 3252,
+    "moderate": 9784,
+    "structural": 212
+   },
+   "nonmatching": {
+    "reloc_only": 240592,
+    "identical": 10420,
+    "reloc_anon": 16408,
+    "moderate": 6300,
+    "operand": 45700,
+    "structural": 552
+   },
+   "new": {
+    "reloc_only": 18428,
+    "reloc_anon": 1008,
+    "operand": 3060,
+    "identical": 296
+   },
+   "exact-macro": {
+    "reloc_only": 149156,
+    "identical": 17708,
+    "operand": 1136,
+    "reloc_anon": 15016
+   }
+  },
+  "operand_top": [
+   [
+    78,
+    "Bri_main",
+    7980,
+    {
+     "op23": 21,
+     "op2b": 17,
+     "op09": 31,
+     "op39": 4,
+     "op31": 4,
+     "op0a": 1
+    }
+   ],
+   [
+    51,
+    "Bri_set",
+    4468,
+    {
+     "op23": 25,
+     "op2b": 8,
+     "op09": 4,
+     "op29": 6,
+     "op21": 8
+    }
+   ],
+   [
+    48,
+    "set_etc_moji",
+    2040,
+    {
+     "op23": 20,
+     "op2b": 14,
+     "op09": 12,
+     "op20": 2
+    }
+   ],
+   [
+    47,
+    "set_jr_moji",
+    1340,
+    {
+     "op23": 25,
+     "op09": 9,
+     "op25": 3,
+     "op29": 2,
+     "op21": 7,
+     "op2b": 1
+    }
+   ],
+   [
+    41,
+    "set_charsel",
+    2592,
+    {
+     "op23": 3,
+     "op09": 15,
+     "op2b": 11,
+     "op25": 3,
+     "op31": 9
+    }
+   ],
+   [
+    39,
+    "stgclear1_set",
+    1172,
+    {
+     "op23": 15,
+     "op2b": 11,
+     "op09": 13
+    }
+   ],
+   [
+    36,
+    "set_menu_moji",
+    1376,
+    {
+     "op23": 18,
+     "op2b": 8,
+     "op09": 10
+    }
+   ],
+   [
+    31,
+    "stgclear2_set",
+    876,
+    {
+     "op23": 12,
+     "op2b": 10,
+     "op09": 9
+    }
+   ],
+   [
+    31,
+    "set_sh_moji",
+    2128,
+    {
+     "op23": 17,
+     "op2b": 10,
+     "op09": 4
+    }
+   ],
+   [
+    26,
+    "Bri_init",
+    7200,
+    {
+     "op09": 23,
+     "op2b": 1,
+     "op39": 2
+    }
+   ],
+   [
+    22,
+    "stgclear3_init",
+    1920,
+    {
+     "op09": 10,
+     "op23": 10,
+     "op2b": 2
+    }
+   ],
+   [
+    21,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21
+    }
+   ],
+   [
+    19,
+    "stgclear2_set_go_param",
+    388,
+    {
+     "op23": 6,
+     "op09": 4,
+     "op2b": 9
+    }
+   ],
+   [
+    17,
+    "Bri_draw",
+    704,
+    {
+     "op09": 12,
+     "op23": 3,
+     "op31": 2
+    }
+   ],
+   [
+    15,
+    "set_stagesel",
+    1608,
+    {
+     "op23": 10,
+     "op2b": 2,
+     "op09": 3
+    }
+   ],
+   [
+    13,
+    "set_BriLoopMoji",
+    580,
+    {
+     "op23": 6,
+     "op09": 6,
+     "op20": 1
+    }
+   ],
+   [
+    13,
+    "pad_stagesel",
+    488,
+    {
+     "op23": 3,
+     "op2b": 10
+    }
+   ],
+   [
+    13,
+    "pad_charsel",
+    852,
+    {
+     "op23": 2,
+     "op31": 2,
+     "op2b": 7,
+     "op39": 2
+    }
+   ],
+   [
+    12,
+    "set_seigenjikan",
+    1548,
+    {
+     "op09": 5,
+     "op28": 1,
+     "op20": 2,
+     "op23": 2,
+     "op2b": 2
+    }
+   ],
+   [
+    11,
+    "stgclear1_init",
+    1440,
+    {
+     "op09": 7,
+     "op2b": 4
+    }
+   ],
+   [
+    11,
+    "set_briefing_model",
+    868,
+    {
+     "op2b": 3,
+     "op23": 6,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "Bri_fade_loop",
+    420,
+    {
+     "op09": 1,
+     "op23": 5,
+     "op2b": 4
+    }
+   ],
+   [
+    9,
+    "set_ps_cursor",
+    176,
+    {
+     "op09": 4,
+     "op23": 3,
+     "op2b": 2
+    }
+   ],
+   [
+    9,
+    "set_end_charsel",
+    580,
+    {
+     "op23": 5,
+     "op2b": 3,
+     "op09": 1
+    }
+   ],
+   [
+    9,
+    "draw_charsel",
+    484,
+    {
+     "op09": 7,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    9,
+    "MKNJ_DrawName",
+    2324,
+    {
+     "op09": 8,
+     "op0a": 1
+    }
+   ],
+   [
+    8,
+    "set_pc_pos",
+    1352,
+    {
+     "op23": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    8,
+    "g_Briefing",
+    300,
+    {
+     "op23": 4,
+     "op2b": 2,
+     "op09": 2
+    }
+   ],
+   [
+    7,
+    "stgclear2_set_gauge",
+    408,
+    {
+     "op09": 1,
+     "op23": 6
+    }
+   ],
+   [
+    7,
+    "OptionMCardLoop",
+    264,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "OptionMCardInit",
+    88,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MusouMCardKPutsEria",
+    136,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MusouMCardGameStartInit",
+    204,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "Mc2InitData",
+    232,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MCardInitGame2048",
+    220,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MCardInitGame",
+    204,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    7,
+    "MCardEndGame",
+    188,
+    {
+     "op09": 7
+    }
+   ],
+   [
+    6,
+    "stgclear2_set_goei",
+    216,
+    {
+     "op23": 3,
+     "op09": 3
+    }
+   ],
+   [
+    6,
+    "set_objalpha",
+    432,
+    {
+     "op09": 6
+    }
+   ],
+   [
+    6,
+    "set_menu_VS",
+    1712,
+    {
+     "op09": 2,
+     "op23": 2,
+     "op2b": 2
+    }
+   ]
+  ]
+ }
+}

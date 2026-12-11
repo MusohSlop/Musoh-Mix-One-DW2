@@ -1,0 +1,435 @@
+{
+ "Germany": {
+  "counts": {
+   "reloc_only": 2585,
+   "identical": 990,
+   "operand": 64,
+   "reloc_anon": 74,
+   "moderate": 16,
+   "structural": 6,
+   "small_edit": 2
+  },
+  "bytes": {
+   "reloc_only": 952044,
+   "identical": 100528,
+   "operand": 57848,
+   "reloc_anon": 69292,
+   "moderate": 16436,
+   "structural": 3876,
+   "small_edit": 4112
+  },
+  "by_group": {
+   "library": {
+    "reloc_only": 157932,
+    "identical": 23312,
+    "operand": 476,
+    "reloc_anon": 464
+   },
+   "game_c": {
+    "reloc_only": 600592,
+    "identical": 65044,
+    "operand": 55952,
+    "reloc_anon": 64420,
+    "moderate": 16436,
+    "structural": 3876,
+    "small_edit": 4112
+   },
+   "new": {
+    "reloc_only": 18844,
+    "reloc_anon": 2388,
+    "identical": 312,
+    "operand": 1248
+   },
+   "game_cpp": {
+    "reloc_only": 174676,
+    "identical": 11860,
+    "reloc_anon": 2020,
+    "operand": 172
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_only": 792,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 541568,
+    "identical": 59400,
+    "operand": 25560,
+    "reloc_anon": 25728,
+    "moderate": 10168,
+    "structural": 408,
+    "small_edit": 4112
+   },
+   "nonmatching": {
+    "reloc_only": 242092,
+    "identical": 12344,
+    "reloc_anon": 26160,
+    "operand": 30124,
+    "structural": 3468,
+    "moderate": 6268
+   },
+   "new": {
+    "reloc_only": 18844,
+    "reloc_anon": 2388,
+    "identical": 312,
+    "operand": 1248
+   },
+   "exact-macro": {
+    "reloc_only": 148748,
+    "identical": 18984,
+    "operand": 268,
+    "reloc_anon": 15016
+   }
+  },
+  "operand_top": [
+   [
+    39,
+    "stgclear1_set",
+    1172,
+    {
+     "op23": 15,
+     "op2b": 11,
+     "op09": 13
+    }
+   ],
+   [
+    31,
+    "stgclear2_set",
+    876,
+    {
+     "op23": 12,
+     "op2b": 10,
+     "op09": 9
+    }
+   ],
+   [
+    22,
+    "stgclear3_init",
+    1920,
+    {
+     "op09": 10,
+     "op23": 10,
+     "op2b": 2
+    }
+   ],
+   [
+    21,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21
+    }
+   ],
+   [
+    19,
+    "stgclear2_set_go_param",
+    388,
+    {
+     "op23": 6,
+     "op09": 4,
+     "op2b": 9
+    }
+   ],
+   [
+    15,
+    "set_stagesel",
+    1608,
+    {
+     "op23": 10,
+     "op2b": 2,
+     "op09": 3
+    }
+   ],
+   [
+    14,
+    "Bri_main",
+    7980,
+    {
+     "op09": 13,
+     "op0a": 1
+    }
+   ],
+   [
+    13,
+    "pad_stagesel",
+    488,
+    {
+     "op23": 3,
+     "op2b": 10
+    }
+   ],
+   [
+    11,
+    "stgclear1_init",
+    1440,
+    {
+     "op09": 7,
+     "op2b": 4
+    }
+   ],
+   [
+    11,
+    "init_stagesel",
+    2496,
+    {
+     "op09": 9,
+     "op0d": 2
+    }
+   ],
+   [
+    9,
+    "MKNJ_DrawName",
+    2324,
+    {
+     "op09": 8,
+     "op0a": 1
+    }
+   ],
+   [
+    8,
+    "draw_stagesel",
+    476,
+    {
+     "op09": 6,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    7,
+    "stgclear2_set_gauge",
+    408,
+    {
+     "op09": 1,
+     "op23": 6
+    }
+   ],
+   [
+    6,
+    "stgclear2_set_goei",
+    216,
+    {
+     "op23": 3,
+     "op09": 3
+    }
+   ],
+   [
+    6,
+    "TITLE_ReadData",
+    496,
+    {
+     "op0d": 6
+    }
+   ],
+   [
+    5,
+    "stgclear3_set",
+    388,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "set_leader_index",
+    484,
+    {
+     "op0d": 3,
+     "op09": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "get_replaydata",
+    2020,
+    {
+     "op09": 1,
+     "op2b": 2,
+     "op0d": 2
+    }
+   ],
+   [
+    5,
+    "TITLE_Init",
+    1164,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "GDISP_InitEnemy",
+    676,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "DMES_InitFont",
+    456,
+    {
+     "op09": 4,
+     "op0a": 1
+    }
+   ],
+   [
+    4,
+    "stgclear3_draw",
+    212,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "stgclear1_draw",
+    212,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "ss_set_stname_marker_def",
+    200,
+    {
+     "op23": 4
+    }
+   ],
+   [
+    4,
+    "OptionInit",
+    2112,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "OptionEditSubWindow",
+    452,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "InitWeaponTexture",
+    340,
+    {
+     "op0d": 4
+    }
+   ],
+   [
+    4,
+    "GDISP_DrawEnemy",
+    864,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "DMES_MoveDrawFont",
+    228,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    3,
+    "still_load",
+    364,
+    {
+     "op0d": 3
+    }
+   ],
+   [
+    3,
+    "set_menu_moji",
+    1376,
+    {
+     "op09": 3
+    }
+   ],
+   [
+    3,
+    "TITLE_LoadDraw",
+    316,
+    {
+     "op09": 3
+    }
+   ],
+   [
+    3,
+    "SMES_ReadMessData",
+    624,
+    {
+     "op0d": 3
+    }
+   ],
+   [
+    3,
+    "GDISP_InitPlayer",
+    844,
+    {
+     "op09": 3
+    }
+   ],
+   [
+    2,
+    "g_ReadEventMessageData",
+    68,
+    {
+     "op0d": 2
+    }
+   ],
+   [
+    2,
+    "STGTL_ReadData",
+    340,
+    {
+     "op0d": 2
+    }
+   ],
+   [
+    2,
+    "MKNJ_InitName",
+    388,
+    {
+     "op0d": 1,
+     "op09": 1
+    }
+   ],
+   [
+    2,
+    "KoeiLogo",
+    712,
+    {
+     "op0d": 2
+    }
+   ],
+   [
+    2,
+    "InitItem",
+    268,
+    {
+     "op0d": 2
+    }
+   ],
+   [
+    2,
+    "GSPRM_InitGourTexPacket_EXT",
+    952,
+    {
+     "op19": 1,
+     "op0a": 1
+    }
+   ]
+  ]
+ }
+}

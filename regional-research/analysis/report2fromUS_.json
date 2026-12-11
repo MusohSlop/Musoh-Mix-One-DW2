@@ -1,0 +1,458 @@
+{
+ "Europe": {
+  "counts": {
+   "reloc_anon": 350,
+   "reloc_only": 2286,
+   "identical": 694,
+   "operand": 171,
+   "moderate": 115,
+   "small_edit": 69,
+   "structural": 47,
+   "removed": 5
+  },
+  "bytes": {
+   "reloc_anon": 255832,
+   "reloc_only": 601048,
+   "identical": 46756,
+   "operand": 113952,
+   "moderate": 85732,
+   "small_edit": 82980,
+   "structural": 14952,
+   "removed": 536
+  },
+  "by_group": {
+   "library": {
+    "reloc_anon": 1888,
+    "reloc_only": 152292,
+    "identical": 23056,
+    "operand": 2696,
+    "small_edit": 1224,
+    "moderate": 1068
+   },
+   "game_c": {
+    "reloc_only": 299848,
+    "operand": 106808,
+    "moderate": 81676,
+    "identical": 12836,
+    "small_edit": 70556,
+    "reloc_anon": 225620,
+    "structural": 12748,
+    "removed": 536
+   },
+   "new": {
+    "small_edit": 1628,
+    "structural": 1060,
+    "reloc_only": 15456,
+    "moderate": 508,
+    "reloc_anon": 1008,
+    "operand": 1012
+   },
+   "game_cpp": {
+    "reloc_anon": 27316,
+    "reloc_only": 133452,
+    "identical": 10864,
+    "operand": 3436,
+    "structural": 1144,
+    "small_edit": 9572,
+    "moderate": 2480
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_anon": 164,
+    "reloc_only": 628,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 410616,
+    "moderate": 42244,
+    "operand": 49144,
+    "identical": 28620,
+    "reloc_anon": 99104,
+    "small_edit": 29732,
+    "structural": 7536,
+    "removed": 484
+   },
+   "nonmatching": {
+    "operand": 50836,
+    "reloc_only": 113452,
+    "small_edit": 44752,
+    "reloc_anon": 73476,
+    "moderate": 30888,
+    "structural": 4212,
+    "removed": 52,
+    "identical": 2104
+   },
+   "exact-macro": {
+    "operand": 12312,
+    "reloc_only": 60896,
+    "reloc_anon": 82080,
+    "identical": 6544,
+    "small_edit": 6868,
+    "moderate": 12092,
+    "structural": 2144
+   },
+   "new": {
+    "small_edit": 1628,
+    "structural": 1060,
+    "reloc_only": 15456,
+    "moderate": 508,
+    "reloc_anon": 1008,
+    "operand": 1012
+   }
+  },
+  "operand_top": [
+   [
+    46,
+    "Bri_main",
+    7980,
+    {
+     "op23": 21,
+     "op2b": 17,
+     "op31": 4,
+     "op09": 4
+    }
+   ],
+   [
+    35,
+    "Bri_set",
+    4468,
+    {
+     "op23": 25,
+     "op2b": 8,
+     "op09": 2
+    }
+   ],
+   [
+    30,
+    "stgclear1_set",
+    1172,
+    {
+     "op23": 15,
+     "op2b": 11,
+     "op09": 4
+    }
+   ],
+   [
+    30,
+    "init_model_texture2",
+    1652,
+    {
+     "op09": 30
+    }
+   ],
+   [
+    28,
+    "set_etc_moji",
+    2040,
+    {
+     "op23": 17,
+     "op2b": 11
+    }
+   ],
+   [
+    24,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21,
+     "op09": 3
+    }
+   ],
+   [
+    24,
+    "set_jr_moji",
+    1340,
+    {
+     "op23": 24
+    }
+   ],
+   [
+    23,
+    "set_sh_moji",
+    2128,
+    {
+     "op23": 15,
+     "op2b": 8
+    }
+   ],
+   [
+    22,
+    "stgclear2_set",
+    876,
+    {
+     "op23": 12,
+     "op2b": 10
+    }
+   ],
+   [
+    20,
+    "set_menu_moji",
+    1376,
+    {
+     "op23": 15,
+     "op2b": 5
+    }
+   ],
+   [
+    19,
+    "stgclear2_set_go_param",
+    388,
+    {
+     "op23": 6,
+     "op09": 4,
+     "op2b": 9
+    }
+   ],
+   [
+    14,
+    "stgclear3_init",
+    1920,
+    {
+     "op09": 2,
+     "op23": 10,
+     "op2b": 2
+    }
+   ],
+   [
+    9,
+    "set_briefing_model",
+    868,
+    {
+     "op2b": 3,
+     "op23": 6
+    }
+   ],
+   [
+    9,
+    "Bri_fade_loop",
+    420,
+    {
+     "op23": 5,
+     "op2b": 4
+    }
+   ],
+   [
+    8,
+    "game_flow_movie_play",
+    184,
+    {
+     "op09": 8
+    }
+   ],
+   [
+    8,
+    "StillControl",
+    356,
+    {
+     "op0a": 2,
+     "op09": 6
+    }
+   ],
+   [
+    7,
+    "still_anime",
+    516,
+    {
+     "op0b": 3,
+     "op09": 4
+    }
+   ],
+   [
+    7,
+    "stgclear2_set_bu_kai",
+    212,
+    {
+     "op23": 2,
+     "op2b": 5
+    }
+   ],
+   [
+    7,
+    "stgclear1_init",
+    1440,
+    {
+     "op09": 3,
+     "op2b": 4
+    }
+   ],
+   [
+    7,
+    "set_BriLoopMoji",
+    580,
+    {
+     "op23": 6,
+     "op09": 1
+    }
+   ],
+   [
+    7,
+    "TITLE_ReadData",
+    496,
+    {
+     "op0d": 6,
+     "op09": 1
+    }
+   ],
+   [
+    6,
+    "set_objalpha",
+    432,
+    {
+     "op09": 6
+    }
+   ],
+   [
+    6,
+    "OptionGcXYGet",
+    352,
+    {
+     "op0d": 6
+    }
+   ],
+   [
+    5,
+    "ending_main",
+    248,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "GrayOut__8CGrayOuts",
+    424,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "Bri_init",
+    7200,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "Bri_draw",
+    704,
+    {
+     "op23": 3,
+     "op31": 2
+    }
+   ],
+   [
+    4,
+    "readMpeg",
+    772,
+    {
+     "op23": 3,
+     "op2b": 1
+    }
+   ],
+   [
+    4,
+    "g_EventInitCinemaScope",
+    480,
+    {
+     "op09": 2,
+     "op0d": 2
+    }
+   ],
+   [
+    4,
+    "army_data_calc",
+    1256,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "RideHorse",
+    388,
+    {
+     "op09": 2,
+     "op0a": 2
+    }
+   ],
+   [
+    4,
+    "MojiControl",
+    536,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "InitWeaponTexture",
+    340,
+    {
+     "op0d": 4
+    }
+   ],
+   [
+    3,
+    "still_load",
+    364,
+    {
+     "op0d": 3
+    }
+   ],
+   [
+    3,
+    "still_anime_set",
+    188,
+    {
+     "op09": 3
+    }
+   ],
+   [
+    3,
+    "stgclear2_set_goei",
+    216,
+    {
+     "op23": 3
+    }
+   ],
+   [
+    3,
+    "set_butaijyoho",
+    1760,
+    {
+     "op23": 3
+    }
+   ],
+   [
+    3,
+    "get_replaydata1",
+    1732,
+    {
+     "op09": 3
+    }
+   ],
+   [
+    3,
+    "get_jh_id",
+    352,
+    {
+     "op09": 2,
+     "op2b": 1
+    }
+   ],
+   [
+    3,
+    "Update__8CScene10",
+    936,
+    {
+     "op09": 2,
+     "op0a": 1
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,1865 @@
+{
+ "USA": {
+  "counts": {
+   "reloc_anon": 357,
+   "reloc_only": 2232,
+   "identical": 755,
+   "structural": 62,
+   "operand": 152,
+   "small_edit": 46,
+   "moderate": 89,
+   "removed": 11
+  },
+  "bytes": {
+   "reloc_anon": 264020,
+   "reloc_only": 614292,
+   "identical": 53996,
+   "structural": 38956,
+   "operand": 78576,
+   "small_edit": 66524,
+   "moderate": 58764,
+   "removed": 8600
+  },
+  "by_group": {
+   "library": {
+    "reloc_anon": 2064,
+    "reloc_only": 156444,
+    "identical": 23240,
+    "operand": 476
+   },
+   "game_c": {
+    "reloc_only": 314924,
+    "structural": 38956,
+    "reloc_anon": 234968,
+    "identical": 19108,
+    "operand": 75900,
+    "small_edit": 64024,
+    "moderate": 56768,
+    "removed": 8600
+   },
+   "game_cpp": {
+    "operand": 2200,
+    "reloc_only": 142924,
+    "identical": 11648,
+    "reloc_anon": 26988,
+    "moderate": 1996,
+    "small_edit": 2500
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_anon": 164,
+    "reloc_only": 628,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 397480,
+    "structural": 24116,
+    "reloc_anon": 99896,
+    "identical": 31932,
+    "operand": 46732,
+    "moderate": 36208,
+    "small_edit": 27512,
+    "removed": 8088
+   },
+   "nonmatching": {
+    "reloc_only": 147464,
+    "small_edit": 37604,
+    "identical": 3760,
+    "reloc_anon": 69560,
+    "moderate": 17716,
+    "structural": 14840,
+    "operand": 27580
+   },
+   "exact-macro": {
+    "reloc_only": 68720,
+    "reloc_anon": 94400,
+    "identical": 8816,
+    "moderate": 4840,
+    "removed": 512,
+    "operand": 3616,
+    "small_edit": 1408
+   }
+  },
+  "operand_top": [
+   [
+    36,
+    "ending_arg_init",
+    584,
+    {
+     "op2b": 24,
+     "op09": 1,
+     "op23": 11
+    }
+   ],
+   [
+    21,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21
+    }
+   ],
+   [
+    16,
+    "OptionEditInputSub1",
+    352,
+    {
+     "op23": 8,
+     "op2b": 8
+    }
+   ],
+   [
+    16,
+    "Mc2ClearMcMsgNo",
+    176,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    16,
+    "MCardKPutsClearGame",
+    172,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    13,
+    "possel_move",
+    436,
+    {
+     "op23": 7,
+     "op2b": 6
+    }
+   ],
+   [
+    13,
+    "OptionEditPlayLoop",
+    1112,
+    {
+     "op09": 1,
+     "op2b": 9,
+     "op0d": 3
+    }
+   ],
+   [
+    13,
+    "MMcChDirSub",
+    1472,
+    {
+     "op2b": 6,
+     "op09": 7
+    }
+   ],
+   [
+    13,
+    "Bri_draw",
+    704,
+    {
+     "op09": 10,
+     "op23": 1,
+     "op31": 2
+    }
+   ],
+   [
+    12,
+    "scene_move",
+    584,
+    {
+     "op23": 4,
+     "op2b": 8
+    }
+   ],
+   [
+    12,
+    "OptionOcInit",
+    280,
+    {
+     "op0d": 3,
+     "op09": 2,
+     "op0b": 1,
+     "op2b": 2,
+     "op3f": 4
+    }
+   ],
+   [
+    12,
+    "OptionEditInit",
+    844,
+    {
+     "op0d": 2,
+     "op09": 2,
+     "op2b": 6,
+     "op3f": 1,
+     "op23": 1
+    }
+   ],
+   [
+    11,
+    "OptionEditAnime",
+    796,
+    {
+     "op37": 1,
+     "op23": 6,
+     "op2b": 4
+    }
+   ],
+   [
+    10,
+    "OptionRecordEnd",
+    736,
+    {
+     "op2b": 4,
+     "op09": 2,
+     "op0b": 1,
+     "op23": 3
+    }
+   ],
+   [
+    10,
+    "OptionOpEdCommonPut",
+    2296,
+    {
+     "op23": 7,
+     "op09": 1,
+     "op2b": 2
+    }
+   ],
+   [
+    10,
+    "OptionEditInput",
+    1092,
+    {
+     "op37": 1,
+     "op2b": 6,
+     "op23": 3
+    }
+   ],
+   [
+    10,
+    "MMcCardChkSub",
+    1532,
+    {
+     "op2b": 8,
+     "op09": 2
+    }
+   ],
+   [
+    8,
+    "chrsel_move",
+    248,
+    {
+     "op23": 4,
+     "op2b": 4
+    }
+   ],
+   [
+    8,
+    "OptionRecordCommonPut",
+    1196,
+    {
+     "op0d": 2,
+     "op2b": 4,
+     "op09": 2
+    }
+   ],
+   [
+    8,
+    "OptionOpEdInit",
+    1512,
+    {
+     "op2b": 3,
+     "op09": 1,
+     "op0d": 4
+    }
+   ],
+   [
+    8,
+    "OptionEditInputSub2",
+    316,
+    {
+     "op23": 8
+    }
+   ],
+   [
+    7,
+    "OptionEditMessagePut",
+    276,
+    {
+     "op09": 1,
+     "op23": 4,
+     "op2b": 2
+    }
+   ],
+   [
+    6,
+    "set_objalpha",
+    432,
+    {
+     "op09": 5,
+     "op23": 1
+    }
+   ],
+   [
+    6,
+    "OptionOpEdKaoChg",
+    888,
+    {
+     "op23": 2,
+     "op2b": 4
+    }
+   ],
+   [
+    6,
+    "OptionOpEdEnd",
+    1176,
+    {
+     "op0d": 2,
+     "op2b": 4
+    }
+   ],
+   [
+    6,
+    "MusouMCardGameStart",
+    620,
+    {
+     "op09": 1,
+     "op23": 4,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "still_load",
+    364,
+    {
+     "op0d": 3,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "OptionScreenAdjustEnd",
+    1008,
+    {
+     "op09": 1,
+     "op23": 3,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "OptionEditEnd",
+    868,
+    {
+     "op09": 2,
+     "op23": 1,
+     "op2b": 1,
+     "op0d": 1
+    }
+   ],
+   [
+    5,
+    "MMcSizeChkSub",
+    1244,
+    {
+     "op2b": 5
+    }
+   ],
+   [
+    5,
+    "MMcSaveInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcOpenSub",
+    676,
+    {
+     "op0a": 2,
+     "op2b": 3
+    }
+   ],
+   [
+    5,
+    "MMcLoadInp",
+    284,
+    {
+     "op0a": 1,
+     "op23": 3,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "MMcFormatInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcCreateInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "KPutsLoopClear",
+    180,
+    {
+     "op25": 2,
+     "op23": 1,
+     "op0d": 2
+    }
+   ],
+   [
+    4,
+    "set_briefing_model",
+    868,
+    {
+     "op23": 2,
+     "op09": 2
+    }
+   ],
+   [
+    4,
+    "pad_charsel",
+    852,
+    {
+     "op09": 1,
+     "op0c": 3
+    }
+   ],
+   [
+    4,
+    "g_Briefing",
+    284,
+    {
+     "op23": 3,
+     "op09": 1
+    }
+   ],
+   [
+    4,
+    "RideHorse",
+    388,
+    {
+     "op09": 2,
+     "op0a": 2
+    }
+   ]
+  ]
+ },
+ "Europe": {
+  "counts": {
+   "reloc_anon": 361,
+   "reloc_only": 2115,
+   "identical": 691,
+   "operand": 193,
+   "structural": 102,
+   "moderate": 150,
+   "small_edit": 76,
+   "removed": 16
+  },
+  "bytes": {
+   "reloc_anon": 230616,
+   "reloc_only": 521908,
+   "identical": 46372,
+   "operand": 88184,
+   "structural": 53184,
+   "moderate": 123100,
+   "small_edit": 110860,
+   "removed": 9504
+  },
+  "by_group": {
+   "library": {
+    "reloc_anon": 1888,
+    "reloc_only": 152292,
+    "identical": 23056,
+    "operand": 2696,
+    "small_edit": 1224,
+    "moderate": 1068
+   },
+   "game_c": {
+    "reloc_only": 239068,
+    "operand": 80024,
+    "structural": 52040,
+    "reloc_anon": 205040,
+    "moderate": 117556,
+    "identical": 12452,
+    "small_edit": 97564,
+    "removed": 9504
+   },
+   "game_cpp": {
+    "operand": 5464,
+    "reloc_only": 130548,
+    "identical": 10864,
+    "reloc_anon": 23688,
+    "structural": 1144,
+    "moderate": 4476,
+    "small_edit": 12072
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_anon": 164,
+    "reloc_only": 628,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 365604,
+    "structural": 32564,
+    "operand": 48064,
+    "reloc_anon": 92604,
+    "moderate": 59188,
+    "identical": 28236,
+    "small_edit": 37156,
+    "removed": 8548
+   },
+   "nonmatching": {
+    "operand": 27564,
+    "reloc_only": 99600,
+    "small_edit": 65428,
+    "reloc_anon": 57928,
+    "moderate": 46980,
+    "structural": 18476,
+    "removed": 444,
+    "identical": 2104
+   },
+   "exact-macro": {
+    "operand": 11908,
+    "reloc_only": 56076,
+    "reloc_anon": 79920,
+    "identical": 6544,
+    "small_edit": 8276,
+    "moderate": 16932,
+    "structural": 2144,
+    "removed": 512
+   }
+  },
+  "operand_top": [
+   [
+    36,
+    "ending_arg_init",
+    584,
+    {
+     "op2b": 24,
+     "op09": 1,
+     "op23": 11
+    }
+   ],
+   [
+    30,
+    "init_model_texture2",
+    1652,
+    {
+     "op09": 30
+    }
+   ],
+   [
+    24,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21,
+     "op09": 3
+    }
+   ],
+   [
+    23,
+    "stgclear2_set",
+    876,
+    {
+     "op23": 12,
+     "op2b": 10,
+     "op09": 1
+    }
+   ],
+   [
+    19,
+    "stgclear2_set_go_param",
+    388,
+    {
+     "op23": 6,
+     "op09": 4,
+     "op2b": 9
+    }
+   ],
+   [
+    16,
+    "Mc2ClearMcMsgNo",
+    176,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    16,
+    "MCardKPutsClearGame",
+    172,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    15,
+    "Bri_draw",
+    704,
+    {
+     "op09": 10,
+     "op23": 3,
+     "op31": 2
+    }
+   ],
+   [
+    13,
+    "MMcChDirSub",
+    1472,
+    {
+     "op2b": 6,
+     "op09": 7
+    }
+   ],
+   [
+    11,
+    "set_briefing_model",
+    868,
+    {
+     "op2b": 3,
+     "op23": 6,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "MMcCardChkSub",
+    1532,
+    {
+     "op2b": 8,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "Bri_fade_loop",
+    420,
+    {
+     "op09": 1,
+     "op23": 5,
+     "op2b": 4
+    }
+   ],
+   [
+    9,
+    "StillControl",
+    356,
+    {
+     "op0a": 2,
+     "op09": 7
+    }
+   ],
+   [
+    8,
+    "still_anime",
+    516,
+    {
+     "op09": 5,
+     "op0b": 3
+    }
+   ],
+   [
+    8,
+    "game_flow_movie_play",
+    184,
+    {
+     "op09": 8
+    }
+   ],
+   [
+    7,
+    "set_objalpha",
+    432,
+    {
+     "op09": 6,
+     "op23": 1
+    }
+   ],
+   [
+    6,
+    "OptionGcXYGet",
+    352,
+    {
+     "op0d": 6
+    }
+   ],
+   [
+    6,
+    "MusouMCardGameStart",
+    620,
+    {
+     "op09": 1,
+     "op23": 4,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "still_load",
+    364,
+    {
+     "op0d": 3,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "ending_main",
+    248,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "MMcSizeChkSub",
+    1244,
+    {
+     "op2b": 5
+    }
+   ],
+   [
+    5,
+    "MMcSaveInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcOpenSub",
+    676,
+    {
+     "op0a": 2,
+     "op2b": 3
+    }
+   ],
+   [
+    5,
+    "MMcLoadInp",
+    284,
+    {
+     "op0a": 1,
+     "op23": 3,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "MMcFormatInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcCreateInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "GrayOut__8CGrayOuts",
+    424,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    4,
+    "still_anime_set",
+    188,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "readMpeg",
+    772,
+    {
+     "op23": 3,
+     "op2b": 1
+    }
+   ],
+   [
+    4,
+    "pad_charsel",
+    852,
+    {
+     "op09": 1,
+     "op0c": 3
+    }
+   ],
+   [
+    4,
+    "g_EventInitCinemaScope",
+    480,
+    {
+     "op09": 2,
+     "op0d": 2
+    }
+   ],
+   [
+    4,
+    "army_data_calc",
+    1256,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "InitWeaponTexture",
+    340,
+    {
+     "op0d": 4
+    }
+   ],
+   [
+    4,
+    "InitItem",
+    268,
+    {
+     "op0d": 2,
+     "op09": 2
+    }
+   ],
+   [
+    3,
+    "get_replaydata1",
+    1732,
+    {
+     "op09": 3
+    }
+   ],
+   [
+    3,
+    "get_jh_id",
+    352,
+    {
+     "op09": 2,
+     "op2b": 1
+    }
+   ],
+   [
+    3,
+    "g_ReadEventMessageData",
+    68,
+    {
+     "op0d": 2,
+     "op09": 1
+    }
+   ],
+   [
+    3,
+    "charsel_main",
+    420,
+    {
+     "op09": 3
+    }
+   ],
+   [
+    3,
+    "Update__8CScene10",
+    936,
+    {
+     "op09": 2,
+     "op0a": 1
+    }
+   ],
+   [
+    3,
+    "Update__8CScene07",
+    856,
+    {
+     "op09": 3
+    }
+   ]
+  ]
+ },
+ "France": {
+  "counts": {
+   "reloc_anon": 360,
+   "reloc_only": 2101,
+   "identical": 691,
+   "operand": 199,
+   "structural": 107,
+   "moderate": 157,
+   "small_edit": 73,
+   "removed": 16
+  },
+  "bytes": {
+   "reloc_anon": 230064,
+   "reloc_only": 512768,
+   "identical": 46372,
+   "operand": 92320,
+   "structural": 58172,
+   "moderate": 126340,
+   "small_edit": 108188,
+   "removed": 9504
+  },
+  "by_group": {
+   "library": {
+    "reloc_anon": 1888,
+    "reloc_only": 152292,
+    "identical": 23056,
+    "operand": 2696,
+    "small_edit": 1224,
+    "moderate": 1068
+   },
+   "game_c": {
+    "reloc_only": 229928,
+    "operand": 84160,
+    "structural": 57028,
+    "reloc_anon": 204488,
+    "moderate": 120796,
+    "identical": 12452,
+    "small_edit": 94892,
+    "removed": 9504
+   },
+   "game_cpp": {
+    "operand": 5464,
+    "reloc_only": 130548,
+    "identical": 10864,
+    "reloc_anon": 23688,
+    "structural": 1144,
+    "moderate": 4476,
+    "small_edit": 12072
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_anon": 164,
+    "reloc_only": 628,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 361164,
+    "structural": 32820,
+    "operand": 50456,
+    "reloc_anon": 92604,
+    "moderate": 62560,
+    "identical": 28236,
+    "small_edit": 35576,
+    "removed": 8548
+   },
+   "nonmatching": {
+    "operand": 29308,
+    "reloc_only": 94900,
+    "small_edit": 64336,
+    "reloc_anon": 57376,
+    "moderate": 46848,
+    "structural": 23208,
+    "removed": 444,
+    "identical": 2104
+   },
+   "exact-macro": {
+    "operand": 11908,
+    "reloc_only": 56076,
+    "reloc_anon": 79920,
+    "identical": 6544,
+    "small_edit": 8276,
+    "moderate": 16932,
+    "structural": 2144,
+    "removed": 512
+   }
+  },
+  "operand_top": [
+   [
+    36,
+    "ending_arg_init",
+    584,
+    {
+     "op2b": 24,
+     "op09": 1,
+     "op23": 11
+    }
+   ],
+   [
+    30,
+    "init_model_texture2",
+    1652,
+    {
+     "op09": 30
+    }
+   ],
+   [
+    30,
+    "get_replaydata1",
+    1732,
+    {
+     "op2b": 7,
+     "op23": 3,
+     "op39": 4,
+     "op0d": 8,
+     "op09": 7,
+     "op31": 1
+    }
+   ],
+   [
+    24,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21,
+     "op09": 3
+    }
+   ],
+   [
+    23,
+    "stgclear2_set",
+    876,
+    {
+     "op23": 12,
+     "op2b": 10,
+     "op09": 1
+    }
+   ],
+   [
+    19,
+    "stgclear2_set_go_param",
+    388,
+    {
+     "op23": 6,
+     "op09": 4,
+     "op2b": 9
+    }
+   ],
+   [
+    18,
+    "stgclear0_set",
+    1444,
+    {
+     "op23": 3,
+     "op2b": 3,
+     "op0d": 8,
+     "op09": 4
+    }
+   ],
+   [
+    18,
+    "set_complement_pos",
+    920,
+    {
+     "op23": 6,
+     "op09": 3,
+     "op39": 3,
+     "op0d": 2,
+     "op31": 4
+    }
+   ],
+   [
+    17,
+    "Bri_draw",
+    704,
+    {
+     "op09": 12,
+     "op23": 3,
+     "op31": 2
+    }
+   ],
+   [
+    16,
+    "Mc2ClearMcMsgNo",
+    176,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    16,
+    "MCardKPutsClearGame",
+    172,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    14,
+    "stgclear0_draw",
+    544,
+    {
+     "op09": 11,
+     "op23": 3
+    }
+   ],
+   [
+    14,
+    "pad_stagesel",
+    488,
+    {
+     "op23": 3,
+     "op2b": 10,
+     "op0c": 1
+    }
+   ],
+   [
+    13,
+    "MMcChDirSub",
+    1472,
+    {
+     "op2b": 6,
+     "op09": 7
+    }
+   ],
+   [
+    11,
+    "set_complement_rot",
+    552,
+    {
+     "op0d": 4,
+     "op09": 2,
+     "op39": 2,
+     "op2b": 2,
+     "op31": 1
+    }
+   ],
+   [
+    11,
+    "set_briefing_model",
+    868,
+    {
+     "op2b": 3,
+     "op23": 6,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "MMcCardChkSub",
+    1532,
+    {
+     "op2b": 8,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "Bri_fade_loop",
+    420,
+    {
+     "op09": 1,
+     "op23": 5,
+     "op2b": 4
+    }
+   ],
+   [
+    9,
+    "StillControl",
+    356,
+    {
+     "op0a": 2,
+     "op09": 7
+    }
+   ],
+   [
+    8,
+    "still_anime",
+    516,
+    {
+     "op09": 5,
+     "op0b": 3
+    }
+   ],
+   [
+    8,
+    "game_flow_movie_play",
+    184,
+    {
+     "op09": 8
+    }
+   ],
+   [
+    7,
+    "set_objalpha",
+    432,
+    {
+     "op09": 6,
+     "op23": 1
+    }
+   ],
+   [
+    7,
+    "draw_stagesel",
+    476,
+    {
+     "op09": 5,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    6,
+    "set_leader_index",
+    484,
+    {
+     "op0d": 3,
+     "op09": 2,
+     "op2b": 1
+    }
+   ],
+   [
+    6,
+    "OptionGcXYGet",
+    352,
+    {
+     "op0d": 6
+    }
+   ],
+   [
+    6,
+    "MusouMCardGameStart",
+    620,
+    {
+     "op09": 1,
+     "op23": 4,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "still_load",
+    364,
+    {
+     "op0d": 3,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "get_replaydata",
+    2020,
+    {
+     "op09": 1,
+     "op2b": 2,
+     "op0d": 2
+    }
+   ],
+   [
+    5,
+    "ending_main",
+    248,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "MMcSizeChkSub",
+    1244,
+    {
+     "op2b": 5
+    }
+   ],
+   [
+    5,
+    "MMcSaveInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcOpenSub",
+    676,
+    {
+     "op0a": 2,
+     "op2b": 3
+    }
+   ],
+   [
+    5,
+    "MMcLoadInp",
+    284,
+    {
+     "op0a": 1,
+     "op23": 3,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "MMcFormatInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcCreateInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "GrayOut__8CGrayOuts",
+    424,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "DMES_InitFont",
+    456,
+    {
+     "op09": 4,
+     "op0a": 1
+    }
+   ],
+   [
+    4,
+    "still_anime_set",
+    188,
+    {
+     "op09": 4
+    }
+   ],
+   [
+    4,
+    "ss_set_stname_marker_def",
+    200,
+    {
+     "op23": 4
+    }
+   ],
+   [
+    4,
+    "readMpeg",
+    772,
+    {
+     "op23": 3,
+     "op2b": 1
+    }
+   ]
+  ]
+ },
+ "Germany": {
+  "counts": {
+   "reloc_anon": 358,
+   "reloc_only": 2098,
+   "identical": 691,
+   "operand": 206,
+   "structural": 104,
+   "moderate": 159,
+   "small_edit": 72,
+   "removed": 16
+  },
+  "bytes": {
+   "reloc_anon": 229380,
+   "reloc_only": 512320,
+   "identical": 46372,
+   "operand": 92780,
+   "structural": 53640,
+   "moderate": 132984,
+   "small_edit": 106748,
+   "removed": 9504
+  },
+  "by_group": {
+   "library": {
+    "reloc_anon": 1888,
+    "reloc_only": 152292,
+    "identical": 23056,
+    "operand": 2696,
+    "small_edit": 1224,
+    "moderate": 1068
+   },
+   "game_c": {
+    "reloc_only": 229480,
+    "operand": 84620,
+    "structural": 52496,
+    "reloc_anon": 203804,
+    "moderate": 127440,
+    "identical": 12452,
+    "small_edit": 93452,
+    "removed": 9504
+   },
+   "game_cpp": {
+    "operand": 5464,
+    "reloc_only": 130548,
+    "identical": 10864,
+    "reloc_anon": 23688,
+    "structural": 1144,
+    "moderate": 4476,
+    "small_edit": 12072
+   }
+  },
+  "by_state": {
+   "exact-asm": {
+    "reloc_anon": 164,
+    "reloc_only": 628,
+    "identical": 9488,
+    "operand": 648
+   },
+   "exact": {
+    "reloc_only": 360716,
+    "structural": 32976,
+    "operand": 49700,
+    "reloc_anon": 91920,
+    "moderate": 65732,
+    "identical": 28236,
+    "small_edit": 34136,
+    "removed": 8548
+   },
+   "nonmatching": {
+    "operand": 30524,
+    "reloc_only": 94900,
+    "small_edit": 64336,
+    "reloc_anon": 57376,
+    "moderate": 50320,
+    "structural": 18520,
+    "removed": 444,
+    "identical": 2104
+   },
+   "exact-macro": {
+    "operand": 11908,
+    "reloc_only": 56076,
+    "reloc_anon": 79920,
+    "identical": 6544,
+    "small_edit": 8276,
+    "moderate": 16932,
+    "structural": 2144,
+    "removed": 512
+   }
+  },
+  "operand_top": [
+   [
+    36,
+    "ending_arg_init",
+    584,
+    {
+     "op2b": 24,
+     "op09": 1,
+     "op23": 11
+    }
+   ],
+   [
+    32,
+    "stgclear2_set",
+    876,
+    {
+     "op23": 12,
+     "op2b": 10,
+     "op09": 10
+    }
+   ],
+   [
+    30,
+    "init_model_texture2",
+    1652,
+    {
+     "op09": 30
+    }
+   ],
+   [
+    24,
+    "setup_loat_tex",
+    1296,
+    {
+     "op0d": 21,
+     "op09": 3
+    }
+   ],
+   [
+    19,
+    "stgclear2_set_go_param",
+    388,
+    {
+     "op23": 6,
+     "op09": 4,
+     "op2b": 9
+    }
+   ],
+   [
+    19,
+    "Bri_draw",
+    704,
+    {
+     "op09": 14,
+     "op23": 3,
+     "op31": 2
+    }
+   ],
+   [
+    17,
+    "pad_charsel",
+    852,
+    {
+     "op09": 1,
+     "op0c": 3,
+     "op23": 2,
+     "op31": 2,
+     "op2b": 7,
+     "op39": 2
+    }
+   ],
+   [
+    16,
+    "Mc2ClearMcMsgNo",
+    176,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    16,
+    "MCardKPutsClearGame",
+    172,
+    {
+     "op23": 6,
+     "op0b": 2,
+     "op09": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    14,
+    "pad_stagesel",
+    488,
+    {
+     "op23": 3,
+     "op2b": 10,
+     "op0c": 1
+    }
+   ],
+   [
+    13,
+    "MMcChDirSub",
+    1472,
+    {
+     "op2b": 6,
+     "op09": 7
+    }
+   ],
+   [
+    11,
+    "set_briefing_model",
+    868,
+    {
+     "op2b": 3,
+     "op23": 6,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "MMcCardChkSub",
+    1532,
+    {
+     "op2b": 8,
+     "op09": 2
+    }
+   ],
+   [
+    10,
+    "Bri_fade_loop",
+    420,
+    {
+     "op09": 1,
+     "op23": 5,
+     "op2b": 4
+    }
+   ],
+   [
+    9,
+    "set_ps_cursor",
+    176,
+    {
+     "op09": 4,
+     "op23": 3,
+     "op2b": 2
+    }
+   ],
+   [
+    9,
+    "set_pc_pos",
+    1352,
+    {
+     "op09": 1,
+     "op23": 2,
+     "op2b": 6
+    }
+   ],
+   [
+    9,
+    "set_end_charsel",
+    580,
+    {
+     "op23": 5,
+     "op2b": 3,
+     "op09": 1
+    }
+   ],
+   [
+    9,
+    "draw_charsel",
+    484,
+    {
+     "op09": 7,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    9,
+    "StillControl",
+    356,
+    {
+     "op0a": 2,
+     "op09": 7
+    }
+   ],
+   [
+    8,
+    "still_anime",
+    516,
+    {
+     "op09": 5,
+     "op0b": 3
+    }
+   ],
+   [
+    8,
+    "game_flow_movie_play",
+    184,
+    {
+     "op09": 8
+    }
+   ],
+   [
+    7,
+    "set_objalpha",
+    432,
+    {
+     "op09": 6,
+     "op23": 1
+    }
+   ],
+   [
+    6,
+    "set_leader_index",
+    484,
+    {
+     "op0d": 3,
+     "op09": 2,
+     "op2b": 1
+    }
+   ],
+   [
+    6,
+    "draw_stagesel",
+    476,
+    {
+     "op09": 4,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    6,
+    "OptionGcXYGet",
+    352,
+    {
+     "op0d": 6
+    }
+   ],
+   [
+    6,
+    "MusouMCardGameStart",
+    620,
+    {
+     "op09": 1,
+     "op23": 4,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "still_load",
+    364,
+    {
+     "op0d": 3,
+     "op23": 1,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "stgclear3_set",
+    388,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "get_replaydata",
+    2020,
+    {
+     "op09": 1,
+     "op2b": 2,
+     "op0d": 2
+    }
+   ],
+   [
+    5,
+    "ending_main",
+    248,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "cs_set_rgb0",
+    180,
+    {
+     "op28": 1,
+     "op24": 4
+    }
+   ],
+   [
+    5,
+    "MMcSizeChkSub",
+    1244,
+    {
+     "op2b": 5
+    }
+   ],
+   [
+    5,
+    "MMcSaveInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcOpenSub",
+    676,
+    {
+     "op0a": 2,
+     "op2b": 3
+    }
+   ],
+   [
+    5,
+    "MMcLoadInp",
+    284,
+    {
+     "op0a": 1,
+     "op23": 3,
+     "op2b": 1
+    }
+   ],
+   [
+    5,
+    "MMcFormatInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "MMcCreateInp",
+    292,
+    {
+     "op0a": 2,
+     "op23": 3
+    }
+   ],
+   [
+    5,
+    "GrayOut__8CGrayOuts",
+    424,
+    {
+     "op09": 5
+    }
+   ],
+   [
+    5,
+    "DMES_InitFont",
+    456,
+    {
+     "op09": 4,
+     "op0a": 1
+    }
+   ],
+   [
+    4,
+    "still_anime_set",
+    188,
+    {
+     "op09": 4
+    }
+   ]
+  ]
+ }
+}

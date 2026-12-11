@@ -1,5 +1,7 @@
 # Shin Sangoku Musou (Japan) / Dynasty Warriors 2
 
+The native PC port is under [port/](port/). Regional comparison notes are under [regional-research/](regional-research/). Build inputs and local runtime files are supplied separately.
+
 An exact function-matching project for the PS2 executable `SLPM_620.05`: 3,704 functions and 1,183,728 function bytes. `status/progress.json` and `status/ledger.json` contain the latest full rebuild totals. Only whole-function equality from `tools/check.py`, including referenced owned data, counts. Plain C/C++, reviewed shared macros and original assembly are reported separately.
 
 Follow [docs/PROCESS.md](docs/PROCESS.md) and [docs/WAVE_AGENT.md](docs/WAVE_AGENT.md). The v2 process replaces the original slot/address-band process. Existing exact sources stay frozen; agents own original translation units in separate local worktrees. Keep ongoing work, checkpoints, and Git commits on the PC.
