@@ -1,10 +1,10 @@
-# Dynasty Warriors 2
+# Musoh Mix One - DW2
 
-A matching decompilation of the Japanese PS2 release (Shin Sangoku Musou, SLPM_620.05) and a native PC port for Windows, Linux and Steam Deck.
+A matching decompilation of the Japanese PS2 release of Dynasty Warriors 2 (Shin Sangoku Musou, SLPM_620.05) and a native PC port for Windows, Linux and Steam Deck.
 
 ## PC port v0.2
 
-[Download v0.2](https://github.com/MusohSlop/DW2-decomp/releases/tag/v0.2) and extract the archive for your platform into a writable folder. Place your own supported disc image in `game files`. No game images are included.
+[Download v0.2](https://github.com/MusohSlop/Musoh-Mix-One-DW2/releases/tag/v0.2) and extract the archive for your platform into a writable folder. Place your own supported disc image in `game files`. No game images are included.
 
 - **Windows x64** • Run `DW2 Launcher.exe` and select Play.
 - **Linux x64** • Run `Dynasty Warriors 2.sh`.
@@ -14,7 +14,7 @@ When updating, back up your existing `save folder` and settings first. Keep your
 
 ## Source and documentation
 
-The [port](port/) shares the [decompiled game code](src/) and [headers](include/). Choose the complete port source archive for both, or the decompilation archive for the matching project alone. Native builds need local game data and toolchains. The source downloads contain no disc images.
+The [port](port/) shares the [decompiled game code](src/) and [headers](include/). Download [Musoh Mix One - DW2 PC Port Source](https://github.com/MusohSlop/Musoh-Mix-One-DW2/releases/download/v0.2/DW2-v0.2-PC-Port-Source.zip) for both, or [DW2 Decompiled Source](https://github.com/MusohSlop/Musoh-Mix-One-DW2/releases/download/v0.2/DW2-Decompiled-Source.zip) for the matching project alone. Native builds need local game data and toolchains. The source downloads contain no disc images.
 
 - [Matching progress](status/progress.json) and [function inventory](functions.csv)
 - [Matching setup](docs/MATCHING_SETUP.md) and [verification handoff](docs/LOCAL_HANDOFF.md)
