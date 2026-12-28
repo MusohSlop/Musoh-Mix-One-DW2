@@ -120,8 +120,8 @@ void OptionCsr1Put(int frame, int enabled)
 }
 
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-/* PC: the same cursor at a place of the caller's (the rows of the MODIFICATIONS screen are text windows, not rows
-   of the table: port/include/pc_mods_menu.h). x and y are where a row's text begins. */
+/* PC: the same cursor on the scrolling rows of MODIFICATIONS (port/include/pc_mods_menu.h).
+   x and y are where a row's text begins. */
 void PcOptionCsr1At(int frame, int enabled, int x, int y)
 {
     OptionSprite *sprite;

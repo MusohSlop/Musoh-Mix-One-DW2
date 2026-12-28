@@ -1,6 +1,12 @@
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 #include "region.h"
 #include "platform.h"
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+#include "dw2_unit_view.h"
+#include "dw2_event_view.h"
+#else
+#define dw2_picture_projection PROJECTION
+#endif
 #if DW2_REGION >= DW2_REGION_EU
 #define DW2_CLIP_H 276.0f
 #else
@@ -70,7 +76,18 @@ void SetView(void)
     /* WIDER FIELD OF VIEW (0x20263c, 0x202650): the tangent of the half angle is divided by 0.75 */
     /* (an angle of 0: the EE's division by zero gives the largest value, not infinity: ee_float.h; the French
        soak's float survey trapped here and in setScreenClipMatrix, which divides by this) */
-    PROJECTION = EE_FDIV(w, tanf(view->fov * 3.1415927f / 180.0f * 0.5f) / MOD_PICK(FOV, 1.0f, 0.75f));
+    int pad = dw2_pc_wide();
+    float tangent = tanf(view->fov * 3.1415927f / 180.0f * 0.5f);
+    /* Keep the view used by game logic. Changing it changes which
+       footsteps play and which dust effects consume the battle RNG. */
+    PROJECTION = EE_FDIV(w, tangent / MOD_PICK(FOV, 1.0f, 0.75f));
+    dw2_picture_projection = PROJECTION;
+    if (dw2_wide_event(gGameMode, pad)) {
+        /* Fit the scripted aperture without applying the battle FOV a
+           second time. Officer close-ups need the full original height. */
+        float zoom = dw2_stage_event() ? dw2_event_zoom(pad, (int)h) : 1.0f;
+        dw2_picture_projection = EE_FDIV(w * zoom, tangent);
+    }
 #else
     PROJECTION = (w / tanf(view->fov * 3.1415927f / 180.0f * 0.5f));
 #endif
@@ -100,26 +117,26 @@ void SetView(void)
     zero = 0.0f;
     sceVu0TransMatrix(inverse, world, position);
     sceVu0InversMatrix(world, inverse);
-    sceVu0ViewScreenMatrix(sc, PROJECTION, ((float)gResH / 640.0f), ((float)gResV / 480.0f),
+    sceVu0ViewScreenMatrix(sc, dw2_picture_projection, ((float)gResH / 640.0f), ((float)gResV / 480.0f),
                            2048.0f, 2048.0f, zero, 65535.0f, 64.0f,
-                           MOD_PICK(NO_FOG, 12000.0f, DW2_NOFOG_FAR));   /* NO FOG: depth to the map's far corner */
+                           DW2_VIEW_FAR);
     clip_height = DW2_CLIP_H;
     proj = PROJECTION;
     ee_unit_matrix(vc);
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-    /* PC: a wide picture (16:9, 21:9) has dw2_pc_wide() more columns on each side of the 640, drawn with the same
-       projection. The clip volume and the camera volume, which decide what is drawn at all, are as wide. */
-    {
-        extern int dw2_pc_wide(void);
-        w = (proj / w) * (640.0f / (640.0f + 2.0f * (float)dw2_pc_wide()));   /* (no overflow when proj is the
-                                                                                 largest value; proj / w at 4:3) */
-    }
+    /* Both volumes have the same aspect. Only the particle clip
+       matrix follows the picture. Actor admission stays on the wider
+       simulation volume so the whole cast is ready at the edges. */
+    float aspect = 640.0f / (640.0f + 2.0f * (float)pad);
+    vc[0][0] = (dw2_picture_projection / w) * aspect;
+    vc[1][1] = dw2_picture_projection / clip_height;
+    w = (proj / w) * aspect;
 #else
     w = (proj / w);
-#endif
     clip_height = proj / clip_height;
     vc[0][0] = w;
     vc[1][1] = clip_height;
+#endif
     set_clip_depth(vc, 1.0000305f, -2.0000305f, zero);
     ee_unit_matrix(cm);
     cm[0][0] = w;
@@ -130,6 +147,9 @@ void SetView(void)
     sceVu0MulMatrix(GsVCMATRIX, cm, world);
     sceVu0MulMatrix(GsWSMATRIX, sc, world);
     sceVu0MulMatrix(GsWCMATRIX, vc, world);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    dw2_unit_view_step(cm[0][0], cm[1][1], ry - view->v60.v.y, rx - view->v60.v.x);
+#endif
     ee_copy16(&view->v50, position);
     ee_copy16(&view->v60, &view->rot);
     if (!(gGameMode & 3)) {

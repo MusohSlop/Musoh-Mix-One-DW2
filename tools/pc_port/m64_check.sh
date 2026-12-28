@@ -92,7 +92,7 @@ spec() {   # spec TEST R: "PAD TICKS SECS HOST" of a run, or nothing when the re
         user) [ -f $PADS/${2}_free.txt ] && echo "$PADS/${2}_free.txt $PADS/ticks.txt $FREE_SECS 1" ;;
         free) [ -f $PADS/${2}_free.txt ] && echo "$PADS/${2}_free.txt $PADS/ticks.txt $FREE_SECS $h" ;;
         soak) [ -f $PADS/${2}_soak.txt ] && echo "$PADS/${2}_soak.txt $PADS/ticks.txt $SOAK_SECS $h" ;;
-        open) [ $2 = us ] && echo "/dev/null $PADS/opening_ticks.txt $OPEN_SECS $h" ;;
+        open) echo "/dev/null $PADS/opening_ticks.txt $OPEN_SECS $h" ;;   # every release (EU, FR, DE: 2026-12-20)
     esac
 }
 

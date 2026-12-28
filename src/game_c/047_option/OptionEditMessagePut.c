@@ -16,6 +16,10 @@ typedef struct {
 
 extern EditOption *ocp;
 extern int cote_msg_xy[8][2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_prompts_draw.h"
+extern int cote_key_conv[8];        /* the pad's button of each command's place, by its bit */
+#endif
 extern int OptionEditMessagePutSub(int, int, int, int);
 
 static __inline__ void SetEditEnable(unsigned int id, int value)
@@ -33,6 +37,11 @@ void OptionEditMessagePut(void)
             ocp->messages[i].handle = OptionEditMessagePutSub(ocp->messages[i].handle, ocp->messages[i].value,
                                                               cote_msg_xy[i][0], cote_msg_xy[i][1]);
             ocp->messages[i].previous = ocp->messages[i].value;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* the player's own button before its command */
+            if ((unsigned int)ocp->messages[i].handle < 256)
+                dw2_prompts_beside[ocp->messages[i].handle] = (unsigned char)(1 + cote_key_conv[i]);
+#endif
         }
         SetEditEnable(i + 16, 1);
     }

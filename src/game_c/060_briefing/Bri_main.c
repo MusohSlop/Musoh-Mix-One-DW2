@@ -11,6 +11,13 @@ typedef int s128 __attribute__((mode(TI))); typedef unsigned int u128 __attribut
 #include "060_briefing.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_setprim_rec.h"
+#include "pc_battle_menu.h"
+struct PcPauseMenu dw2_pause_menu;
+
+/* Start still targets Fight. Only up/down can reach the extra pause row. */
+#define BRI_NAV_COUNT (brbuf->menu_count + (brbuf->mode6618 == 1))
+#else
+#define BRI_NAV_COUNT brbuf->menu_count
 #endif
 #define BRI_FIELD(p,t,o) (*(t)((char *)(p)+(o)))
 void Bri_draw();                          /* extern */
@@ -254,6 +261,10 @@ s32 Bri_main(void) {
     brbuf->text_limit = BRI_TEXT_LIMIT;
     brbuf->item_selection = 4;
     brbuf->menu_old = -1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    dw2_pause_menu.prompt = PC_PAUSE_NORMAL;
+    dw2_pause_menu.exit_ids[0] = dw2_pause_menu.exit_ids[1] = -1;
+#endif
     brbuf->next_stage = brbuf->stage6628;
     loop_text = set_BriLoopMoji();
     result = Bri_fade_loop(0);
@@ -375,13 +386,38 @@ block_16:
             temp_v1_4 = temp_v1_3 + var_v0_2;
             switch (temp_v1_4) {                    /* switch 2 */
             case 0:                                 /* switch 2 */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                if (dw2_pause_menu.prompt != PC_PAUSE_NORMAL) {
+                    /* Only new presses count here. Back or Start dismisses the prompt. */
+                    if (pad_tr & (BRI_PAD_CANCEL | 8)) {
+                        dw2_pause_menu.prompt = PC_PAUSE_NORMAL;
+                        briefing_se(4, 0x70);
+                    } else if (pad_tr & BRI_PAD_DECIDE) {
+                        if (dw2_pause_menu.prompt == PC_PAUSE_CONFIRM) {
+                            result = 3; /* existing abort path, including the fade and stage cleanup */
+                            briefing_se(3, 0x70);
+                        } else {
+                            dw2_pause_menu.prompt = PC_PAUSE_NORMAL;
+                            briefing_se(4, 0x70);
+                        }
+                    } else if (pad_tr & 0x50) {
+                        dw2_pause_menu.prompt = dw2_pause_menu.prompt == PC_PAUSE_CANCEL
+                            ? PC_PAUSE_CONFIRM : PC_PAUSE_CANCEL;
+                        briefing_se(1, 0x70);
+                    } else {
+                        break;
+                    }
+                    menu_changed = 1;
+                    break;
+                }
+#endif
                 if (repeat_wait == 0) {
                     if (pad_data & 0x10) {
                         repeat_wait = 0xA;
-                        brbuf->menu[0] = (brbuf->menu[0] + brbuf->menu_count - 1) % brbuf->menu_count;
+                        brbuf->menu[0] = (brbuf->menu[0] + BRI_NAV_COUNT - 1) % BRI_NAV_COUNT;
                         briefing_se(1, 0x70);
                     } else if (pad_data & 0x40) {
-                        temp_hi = (s32) (brbuf->menu[0] + 1) % (s32) brbuf->menu_count;
+                        temp_hi = (s32) (brbuf->menu[0] + 1) % (s32) BRI_NAV_COUNT;
                         brbuf->menu[0] = temp_hi;
                         repeat_wait = 0xA;
                         briefing_se(1, 0x70);
@@ -406,6 +442,15 @@ block_16:
                 }
                 if (pad_tr & BRI_PAD_DECIDE) {
                     if (result == 0) {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+                        if (brbuf->mode6618 == 1 && brbuf->menu[0] == PC_PAUSE_EXIT_ROW) {
+                            dw2_pause_menu.prompt = PC_PAUSE_CANCEL;
+                            menu_changed = update_text = 1;
+                            repeat_wait = 0;
+                            briefing_se(3, 0x70);
+                            break;
+                        }
+#endif
                         if (brbuf->menu[0] < brbuf->menu_count - 1) {
                             brbuf->next_stage = brbuf->menu[0] + 1;
                         } else {

@@ -2,6 +2,14 @@
 #include "region.h"
 
 #if DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+
+int Mc2ExtGameMakeWrite2(int step)
+{
+    return dw2_card_write(step, Mc2Data.work, MC2_WORK_BYTES);
+}
+#else
 /* Mc2Data: the audited volatile object of include/050_memcard.h, in slot_C28's shape (work at US 0x64). */
 extern volatile struct {
     int state,pending,retries,command,result,port,slot,type,free,formatted;
@@ -36,6 +44,7 @@ static __inline__ int GetMemoryCardResult(void)
     return result;
 }
 
+#define WriteResult() GetMemoryCardResult()
 int Mc2ExtGameMakeWrite2(int step)
 {
     int i;
@@ -58,7 +67,7 @@ int Mc2ExtGameMakeWrite2(int step)
         break;
     case 1:
         if (SyncMemoryCard()==1) {
-            if (GetMemoryCardResult()<0 && Mc2Data.retries<2) {
+            if (WriteResult()<0 && Mc2Data.retries<2) {
                 Mc2Data.retries++;
                 Mc2Data.state--;
             } else {
@@ -71,4 +80,5 @@ int Mc2ExtGameMakeWrite2(int step)
     }
     return result;
 }
+#endif
 #endif

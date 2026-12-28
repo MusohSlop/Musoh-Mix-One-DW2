@@ -17,13 +17,16 @@
 #define MOD_PICK(x, game, mod) (dw2_mods[MOD_##x] ? (mod) : (game))
 #define MOD_VALUE(x) (dw2_mods[MOD_##x])
 #define MOD_IF(cond, game, mod) ((cond) ? (mod) : (game))
-/* NO FOG: the far range the battlefield is drawn to (past the map's far corner: 160 cells of 500) */
+/* At 0% fog the range extends past the map's far corner (160 cells of 500). */
 #define DW2_NOFOG_FAR 120000.0f
+extern float dw2_mod_view_far;
+#define DW2_VIEW_FAR dw2_mod_view_far
 #else
 #define MOD_ON(x) 0
 #define MOD_PICK(x, game, mod) (game)
 #define MOD_VALUE(x) 0
 #define MOD_IF(cond, game, mod) (game)
+#define DW2_VIEW_FAR 12000.0f
 #endif
 /* AGGRESSIVE AI: at the places it changes, a unit's type reads as 3 */
 #define MOD_AI_TYPE(t) MOD_PICK(AGGRESSIVE_AI, t, 3)

@@ -6,6 +6,10 @@
    reading the game's drawing stream). */
 #include "dw2_render.h"
 #include "dw2_word.h"
+#if __SIZEOF_POINTER__ == 8
+#include "dw2_scene.h"
+int dw2_render_try_unit(const unsigned int *, unsigned int, const void *, unsigned int);
+#endif
 
 typedef unsigned int u32;
 typedef unsigned long long u64;
@@ -20,7 +24,7 @@ void d2_late_play(void (*fn)(const void *), const void *arg);   /* (draw2d.c) */
 
 #define RENDER_MARK 0x44573249u
 enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10,
-       RC_SKIN_UNIT = 11, RC_SKIN = 12 };
+       RC_SKIN_UNIT = 11, RC_SKIN = 12, RC_SKIN_LIST = 13 };
 #define MQ ((sizeof(r_material) + 15) / 16)
 #define CHUNK 16384                                 /* vertices in one command */
 
@@ -536,27 +540,89 @@ void r_draw(const r_material *m, const r_vertex *v, int n)
 /* skinned batches (dw2_render.h): the unit's block whole in the command, a batch by its place in the model file.
    (Its buffer is the program's own, not dw2_big_alloc's: a run that writes a digest places those one after the
    other, and one more would move every later one, the sound blocks among them, and with them the digest.) */
-void r_skin_unit(const void *block, unsigned int qwc)
+void r_skin_unit(const void *block, unsigned int qwc, const void *slot, const void *model, unsigned int serial)
 {
-    static u32 cmd[2][(2 + 1024) * 4] __attribute__((aligned(16)));
+    static u32 cmd[2][(3 + 1024) * 4] __attribute__((aligned(16)));
     u32 *c = cmd[recording()];
+    u32 extra = slot != 0;
     if (qwc > 1024)
         return;
-    c[0] = 0; c[1] = 1 + qwc; c[2] = RENDER_MARK; c[3] = 0;
-    c[4] = RC_SKIN_UNIT; c[5] = qwc; c[6] = 0; c[7] = 0;
-    __builtin_memcpy(c + 8, block, qwc * 16);
-    put(c, 2 + qwc);
+    c[0] = 0; c[1] = 1 + extra + qwc; c[2] = RENDER_MARK; c[3] = 0;
+    c[4] = RC_SKIN_UNIT; c[5] = qwc; c[6] = extra; c[7] = serial;
+    if (extra) {
+        u64 ids[2] = { (dw2_uptr)slot, (dw2_uptr)model };
+        __builtin_memcpy(c + 8, ids, 16);
+    }
+#if __SIZEOF_POINTER__ == 8
+    if (c == cmd[0] && __atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE) &&
+        dw2_render_try_unit(c, 2 + extra, block, qwc)) return;
+#endif
+    __builtin_memcpy(c + 8 + extra * 4, block, qwc * 16);
+    put(c, 2 + extra + qwc);
 }
 
-void r_skin(const void *mesh, unsigned int bytes, unsigned int count, unsigned int kind, unsigned int bone)
+void r_skin_list_send(r_skin_list *list, unsigned int count)
+{
+    u32 *c = list->header;
+    if (!count || count > R_SK_MAX)
+        return;
+    c[0] = 0; c[1] = 1 + 2 * count; c[2] = RENDER_MARK; c[3] = 0;
+    c[4] = RC_SKIN_LIST; c[5] = count; c[6] = 0; c[7] = 0;
+    put(c, 2 + 2 * count);
+}
+
+#if __SIZEOF_POINTER__ == 8
+/* A cell's three commands are consecutive. Publish all their words at
+   once when the queue has room. The full recording, tracing and split
+   paths still use the same individual commands. */
+void r_skin_cell(__UINTPTR_TYPE__ name, u32 size, const void *block, u32 qwc,
+                 r_skin_list *list, u32 count)
+{
+    int dw2_render_try_cell(__UINTPTR_TYPE__, u32, const void *, u32, const r_skin_item *, u32);
+    if (!recording() && __atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE) &&
+        dw2_render_try_cell(name, size, block, qwc, list->rows, count)) {
+        last_obj[0] = name;
+        last_obj_size[0] = size;
+        return;
+    }
+    r_object(name, size);
+    r_skin_unit(block, qwc, 0, 0, 0);
+    r_skin_list_send(list, count);
+}
+#endif
+
+/* A complete immutable model list is defined once per slot in the queue.
+   A later hit needs only the command header. Zero in word 6 means uncached. */
+void r_skin_template(r_skin_list *list, unsigned int count, unsigned int slot)
+{
+    u32 ref[8] __attribute__((aligned(16)));
+    u32 *c = list ? list->header : ref;
+    c[0] = 0; c[1] = list ? 1 + 2 * count : 1; c[2] = RENDER_MARK; c[3] = 0;
+    c[4] = RC_SKIN_LIST; c[5] = count; c[6] = slot + 1; c[7] = 0;
+    put(c, 1 + c[1]);
+}
+
+void r_skin(const void *mesh, unsigned int bytes, unsigned int count, unsigned int kind, unsigned int bone,
+            const unsigned long long *pairs, unsigned int prim)
 {
     dw2_uptr p = (dw2_uptr)mesh;
-    u32 q[12] __attribute__((aligned(16))) = { 0, 2, RENDER_MARK, 0, RC_SKIN, count, bytes, (kind & 1) | bone << 8,
-                                               (u32)p, 0, 0, 0 };
+    u32 q[12 + MQ * 4] __attribute__((aligned(16))) = { 0, 2 + MQ, RENDER_MARK, 0, RC_SKIN, count, bytes,
+                                                        (kind & 1) | bone << 8, (u32)p };
+    r_material *m = (r_material *)(q + 12);
+    int a = pairs[1] & 255, b = pairs[3] & 255;
+    /* A model normally sets CLAMP and TEX2 in one context. They touch independent
+       fields. Carry them and PRIM on the batch instead of sending three empty draws.
+       For any other state keep the general reader and its ordering. */
+    if ((a & ~1) != 0x08 || ((b & ~1) != 0x16 && (b & ~1) != 0x06) || ((a ^ b) & 1) ||
+        !r_material_word(m, a, pairs[0]) || !r_material_word(m, b, pairs[2])) {
+        __builtin_memset(m, 0, sizeof *m);
+        r_state_pairs(pairs, 2);
+    }
+    r_material_word(m, 0, prim);
 #if __SIZEOF_POINTER__ == 8
     q[9] = (u32)(p >> 32);
 #endif
-    put(q, 3);
+    put(q, 3 + MQ);
 }
 
 /* ---------------------------------------------------------------- references read when played
@@ -888,7 +954,9 @@ static void *render_thread(void *arg)
             }
             __sync_synchronize();
             s_tail = t + 1;
-            __sync_fetch_and_sub(&s_pending[ch], 1);
+            if (__sync_fetch_and_sub(&s_pending[ch], 1) == 1 &&
+                dw2_host && dw2_host->version >= 14 && dw2_host->wake_word)
+                dw2_host->wake_word(&s_pending[ch]);
             dw2_field_update();
             idle = 0;
             continue;
@@ -898,7 +966,10 @@ static void *render_thread(void *arg)
             continue;
         }
         dw2_field_update();                          /* GS CSR FIELD follows real time (platform.c) */
-        nap_grown(&nap, idle - SPINS);
+        if (dw2_host && dw2_host->version >= 14 && dw2_host->wait_word)
+            dw2_host->wait_word(&s_head, t);
+        else
+            nap_grown(&nap, idle - SPINS);
     }
     return 0;
 }
@@ -923,6 +994,18 @@ static void send_add(u32 kind, u32 chan, rlist *l, u32 k, u32 tick)
     __sync_fetch_and_add(&s_pending[chan], 1);
     __sync_synchronize();
     s_head = h + 1;
+    if (dw2_host && dw2_host->version >= 14 && dw2_host->wake_word)
+        dw2_host->wake_word(&s_head);
+}
+
+/* Never release the game's mutable packets early. An address wait closes the
+   gap between observing the last pending send and parking the game thread. */
+static void send_park(u32 ch, const struct dw2_timespec *nap, u32 spins)
+{
+    if (dw2_host && dw2_host->version >= 14 && dw2_host->wait_word) {
+        u32 pending = __atomic_load_n(&s_pending[ch], __ATOMIC_ACQUIRE);
+        if (pending) dw2_host->wait_word(&s_pending[ch], pending);
+    } else nap_grown(nap, spins);
 }
 
 /* 1 while something sent on the channel (0 VIF1, 1 GIF) is not played yet */
@@ -952,7 +1035,7 @@ void r_send_wait(int chan)
                      r_send_at[2] & 0xffff, r_send_at[3] ? "inside it" : "done", g[0], g[1]);
             dw2_log("a send is not played: ", line);
         }
-        nap_grown(&nap, spins - SPINS);
+        send_park(chan & 1, &nap, spins - SPINS);
     }
     dw2_render_waiting = was;
 }
@@ -1003,7 +1086,7 @@ void r_send_settle(void)
                 dw2_log("lists: ", "a frame's sends were not played within a second of its vertical blank");
             break;
         }
-        nap_grown(&nap, spins - SPINS);
+        send_park(s_pending[0] ? 0 : 1, &nap, spins - SPINS);
     }
     if (spins)
         dw2_settle_us += (unsigned int)(dw2_now_us() - began);

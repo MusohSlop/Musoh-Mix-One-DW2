@@ -165,6 +165,44 @@ static void kpc_glyph(sceVif1Packet *pk, void *g)
  d2_close(pk);
 }
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* a text that names a button, with the symbol of the player's own (port/include/dw2_prompts_draw.h); 0: none is in it */
+#include "dw2_prompts_draw.h"
+extern int dw2_pc_loop_wide;
+static int kpc_prompts(sceVif1Packet *pk, EnvironmentPacket *env, int id)
+{
+ static dw2_prompt_glyph g[KC_SPRITES];
+ dw2_prompt_line line = { pk, d2s_words(env->writes), 8, gResV_div, 0, dw2_prompts_centred[id], gScreenX, 0, 0, 0 };
+ const SpAnim *run = &kc.sp_anim[kc.entry[id].start][0];
+ int j, n = 0, at = 0;
+ if (run->active && run->mode == 6 && run->time > 0) {      /* (KPutsSPControlLoop, which has moved it on since) */
+  line.period = run->time;
+  line.from = gScreenX - dw2_pc_loop_wide;
+  line.span = 640 + 2 * dw2_pc_loop_wide;
+  at = line.from - (run->counter - run->step + run->time) % run->time;
+ }
+ for (j = (int)kc.entry[id].start; j <= (int)kc.entry[id].end && n < KC_SPRITES; j++, n++) {
+  GlyphPacket *p = (GlyphPacket *)KspbufSelect(2, j);
+  g[n].name = p;
+  g[n].w = d2s_words(&p->tex0);
+  g[n].x = at + kc.sp_anim[j][0].from_x;
+#if DW2_REGION >= DW2_REGION_US
+  g[n].code = &dw2_prompts_cell[kc.sprite[j].pad[1] & 2047];
+  g[n].n = 1;
+#else
+  g[n].code = &dw2_prompts_cell[kc.sprite[j].first & 2047];
+  g[n].n = kc.sprite[j].last - kc.sprite[j].first + 1;
+  if (g[n].n < 1 || g[n].n > 42) g[n].n = 1;
+#endif
+ }
+ if (n && dw2_prompts_beside[id]) {
+  const unsigned long long *a = g[0].w;
+  dw2_prompts_beside_draw(&line, (const char *)g[0].name + 16, dw2_prompts_beside[id], (float)(a[4] & 0xffff) / 16,
+                          (float)(a[4] >> 16 & 0xffff) / 16, (float)(a[10] >> 16 & 0xffff) / 16, (unsigned int)a[2]);
+ }
+ return dw2_prompts_text(&line, g, n);
+}
+#endif
 static inline RegisterPacket *FramePacket(RegisterPacket *base,int frame){return base+frame;}
 void KPutsVifTrans(void){
  int frame;
@@ -242,6 +280,9 @@ void KPutsVifTrans(void){
       kpc_reg(packet,normal);mode=0;
      }
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    if(dw2_prompts_on()&&kpc_prompts(packet,sprite,i))continue;
+#endif
     for(j=(int)kc.entry[i].start;j<=(int)kc.entry[i].end;j++)kpc_glyph(packet,KspbufSelect(2,j));
    }
   }

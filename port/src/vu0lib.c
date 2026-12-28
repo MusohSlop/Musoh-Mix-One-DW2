@@ -15,7 +15,7 @@
      * The clip tests use the VU sticky zero and sign flags: a difference <= 0 counts as outside.
      * FTOI conversions truncate and saturate like the VU (C casts are undefined out of range). */
 
-/* scalar code only: vectorized loops compare NaN lanes before the checks (and trap under DW2_FPESITES) */
+/* Disable auto-vectorization: it can compare NaN lanes before the checks. */
 #pragma GCC optimize("no-tree-vectorize")
 
 typedef float vec[4];
@@ -74,8 +74,34 @@ static int ftoi(float f, float scale)
     return (int)v;
 }
 
+#if __SIZEOF_POINTER__ == 8
+typedef float lib_row __attribute__((vector_size(16)));
+typedef int lib_bits __attribute__((vector_size(16)));
+
+/* Match vin before arithmetic, including vclamp's positive result for either
+   sign of NaN. Infinities retain their sign. Inputs may be unaligned. */
+static inline lib_row read_row(const float *src)
+{
+    lib_bits bits, mag, finite;
+    __builtin_memcpy(&bits, src, sizeof bits);
+    mag = bits & 0x7fffffff;
+    finite = mag < 0x7f800000;
+    return (lib_row)((bits & finite) | (0x7f7fffff & ~finite) |
+                     ((mag == 0x7f800000) & bits & (int)0x80000000u));
+}
+#endif
+
 static void apply(float *out, const vec *m, const float *v)
 {
+#if __SIZEOF_POINTER__ == 8
+    /* The game runs with round-to-zero, DAZ and FTZ. Keep each multiply
+       separate from the next add and finish all loads before writing out. */
+    lib_row x = read_row(v), acc = read_row(m[0]) * x[0];
+    acc = acc + read_row(m[1]) * x[1];
+    acc = acc + read_row(m[2]) * x[2];
+    acc = acc + read_row(m[3]) * x[3];
+    __builtin_memcpy(out, &acc, sizeof acc);
+#else
     float r[4];
     int i;
     for (i = 0; i < 4; i++) {           /* operands read as the VU does (Inf/NaN as the largest value), each step clamped */
@@ -86,6 +112,7 @@ static void apply(float *out, const vec *m, const float *v)
     }
     for (i = 0; i < 4; i++)
         out[i] = r[i];
+#endif
 }
 
 void dw2m_ApplyMatrix(float *v0, vec *m0, float *v1) { apply(v0, m0, v1); }

@@ -4,6 +4,9 @@
 #else
 #define WORK_BYTES 26624
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "050_memcard.h"
+#else
 extern struct {
     int state;
     int field04,field08,field0c,field10,field14,field18;
@@ -23,6 +26,7 @@ extern struct {
 } Mc2Data;
 extern void *memalign(unsigned int,unsigned int);
 extern void MusouMCardKPuts(void);
+#endif
 
 void Mc2InitWorkBuffer(void)
 {

@@ -46,11 +46,15 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
                 return 0;
             lastx = x;
             lastz = z;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            blocks = fieldObj[cz][cx].uline;
+#else
             blocks = (&fieldObj[0][0] + cx + cz * 16)->uline;
+#endif
             if (blocks) {
                 oz = z % 5;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-                block = *(void **)((char *)blocks + ((oz * 5 + ox) << (__SIZEOF_POINTER__ == 8 ? 3 : 2)));   /* (the 25 sub-cells' pointers) */
+                block = blocks[oz * 5 + ox];
 #else
                 block = *(void **)((char *)blocks + ((oz * 5 + ox) << 2));
 #endif

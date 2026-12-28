@@ -27,6 +27,47 @@ static void opt_line(void *pk, const void *p)
  d2_tag_end();
  d2_close(pk);
 }
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* a label that names a button, with the symbol of the player's own (port/include/dw2_prompts_draw.h); 0: none is in it */
+#include "dw2_prompts_draw.h"
+extern int gScreenX, gResV_div;
+extern unsigned char mojimember[3][48];
+extern unsigned int mojinummax[3], OFontUVSize[3];
+extern struct { int u, v; unsigned int columns; } mojitb[3];
+extern unsigned long long OTexGet(int id, int font);
+static int opt_code(const d2_u64 *w)
+{
+ int font, u = (int)(w[3] >> 4 & 0x3ff) - 1, v = (int)(w[3] >> 20 & 0x3ff) - 1;
+ for (font = 0; font < 3; font++) {
+  int step = (int)OFontUVSize[font], x = u - mojitb[font].u, y = v - mojitb[font].v;
+  if (w[0] == OTexGet(97, font) && x >= 0 && y >= 0 && x % step == 0 && y % step == 0 &&
+      (unsigned)(x / step) < mojitb[font].columns) {
+   unsigned int k = (unsigned)(y / step) * mojitb[font].columns + (unsigned)(x / step);
+   if (k < mojinummax[font]) return mojimember[font][k];
+  }
+ }
+ return 0;
+}
+static int opt_prompts(void *pk, const void *env, const Message97 *message, unsigned int style, int frame)
+{
+ enum { LETTERS = 64 };
+ static dw2_prompt_glyph g[LETTERS];
+ static unsigned short code[LETTERS];
+ dw2_prompt_line line = { pk, d2s_words(env) + 4, 8, gResV_div, 1, 0, gScreenX, 0, 0, 0 };
+ int n = 0;
+ for (; message; message = message->next) {
+  if (message->style != (int)style) continue;
+  if (n == LETTERS) return 0;
+  g[n].name = &ocp->packet[frame][message->packet];
+  g[n].w = d2s_words(g[n].name) + 4;
+  code[n] = (unsigned short)opt_code(g[n].w);
+  g[n].code = &code[n];
+  g[n].n = 1;
+  g[n++].x = 0;
+ }
+ return n && dw2_prompts_text(&line, g, n);
+}
+#endif
 #define OPT_REF_ENV(p) d2s_ref_env(packet, p, 8)
 #define OPT_REF_MSG(p) d2s_ref_glyph(packet, p)
 #define OPT_REF_LINE(p) opt_line(packet, p)
@@ -50,6 +91,9 @@ void OptionVifTrans(int frame)
    }
    if(state!=2){OPT_REF_ENV(second);state=2;}
  draw_messages_pc:
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+   if(dw2_prompts_on()&&opt_prompts(packet,state?second:first,list->head,style,frame))continue;
+#endif
    for(message=list->head;message;message=message->next)
     if(message->style==style)OPT_REF_MSG(&ocp->packet[frame][message->packet]);
   }

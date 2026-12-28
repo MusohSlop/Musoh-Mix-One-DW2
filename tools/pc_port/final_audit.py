@@ -2,7 +2,7 @@
 """The native plan's final audit (docs/pc_port/NATIVE_PLAN.md section 15), the lines a program can check (build guest).
 
     python3 tools/pc_port/final_audit.py source --out DIR [--regions us,jp,eu,fr,de] [--jobs 6]
-    python3 tools/pc_port/final_audit.py image  --lin LIN --pc PC [--regions ...] [--win WIN]
+    python3 tools/pc_port/final_audit.py image  --lin LIN --pc PC [--regions ...] [--win WIN] [--win-mode auto|shared|split]
     python3 tools/pc_port/final_audit.py run    --lin LIN [--regions ...] [--secs 25]
     python3 tools/pc_port/final_audit.py port
 
@@ -17,7 +17,8 @@ verdict line counts the pointer uses and the mirrors.
 
 image: the files of section 1 item 8 are gone and nothing includes them; `nm` of each LIN/dw2-<r> has no symbol of
 the audit's pattern; no `.vutext`/`.vudata` section; the program is position-independent; PC/pc-<r>/abi_report.json
-is empty; port/host_windows/linux_abi.c and signals.c are gone; with --win, each WIN/dw2-<r>.exe is a PE whose
+is empty; port/host_windows/linux_abi.c and signals.c are gone; with --win, the shared WIN/dw2.exe or
+each split WIN/dw2-<r>.exe is a PE whose
 imports name only Windows DLLs, marked DYNAMIC_BASE and NX_COMPAT (HIGH_ENTROPY_VA too when 64-bit) with its .reloc
 kept, so the loader places it at random, and the Windows host installs no handler but its crash filter.
 
@@ -165,9 +166,17 @@ def image(a):
         except (OSError, ValueError):
             empty = False
         line(empty, '%s empty' % rep)
-        if a.win:
-            w = Path(a.win) / ('dw2-%s.exe' % r)
-            pe = sh('objdump -p %s 2>/dev/null' % w)
+    if a.win:
+        # Use the same game selection as the replays. A shared image is checked
+        # once, while each release still needs its own Linux and ABI checks.
+        games = subprocess.run(['sh', str(ROOT / 'tools/pc_port/region_run.sh'), '--windows-games',
+                                a.win, *a.regions], env=dict(os.environ, WIN_MODE=a.win_mode),
+                               capture_output=True, text=True)
+        if games.returncode or not games.stdout.strip():
+            line(False, games.stderr.strip() or 'no Windows game selected')
+        for name in games.stdout.splitlines():
+            w = Path(a.win) / name
+            pe = subprocess.run(['objdump', '-p', w], capture_output=True, text=True, errors='replace').stdout
             dlls = sorted(set(re.findall(r'DLL Name:\s*(\S+)', pe)))
             line(w.exists() and dlls and all(re.match(r'(?i)(kernel32|user32|gdi32|msvcrt|winmm|setupapi|ole32|advapi32|shell32|comdlg32|xinput\S*|vulkan-1)\.dll$', d) for d in dlls),
                  '%s: a PE importing %s' % (w.name, ', '.join(dlls) or 'nothing (missing?)'))
@@ -175,13 +184,15 @@ def image(a):
             # relocations (.reloc); a 64-bit image also takes HIGH_ENTROPY_VA. NX_COMPAT: no executable data.
             flags = set(re.findall(r'^\s+(DYNAMIC_BASE|NX_COMPAT|HIGH_ENTROPY_VA)\s*$', pe, re.M))
             wide = 'pe-x86-64' in pe or 'PE32+' in pe
+            if name == 'dw2.exe':
+                line(wide, 'dw2.exe: shared x64 game')
             want = {'DYNAMIC_BASE', 'NX_COMPAT'} | ({'HIGH_ENTROPY_VA'} if wide else set())
             stripped = re.search(r'relocations stripped', pe) is not None
-            reloc = re.search(r'^\s*\d+\s+\.reloc\s', sh('objdump -h %s 2>/dev/null' % w), re.M) is not None
+            sections = subprocess.run(['objdump', '-h', w], capture_output=True, text=True, errors='replace').stdout
+            reloc = re.search(r'^\s*\d+\s+\.reloc\s', sections, re.M) is not None
             line(want <= flags and reloc and not stripped,
                  '%s: randomised by the loader (%s; .reloc %s)' % (w.name, ', '.join(sorted(flags)) or 'no flags',
                                                                   'kept' if reloc and not stripped else 'MISSING'))
-    if a.win:
         # the Windows program's only handler is the crash filter (host_main.c): no vectored handler, no C signal
         hw = sh("grep -rnE '\\b(SetUnhandledExceptionFilter|AddVectoredExceptionHandler|AddVectoredContinueHandler|"
                 "_set_se_translator|signal)\\s*\\(' port/host_windows port/src 2>/dev/null").strip().splitlines()
@@ -289,6 +300,7 @@ def main():
     i.add_argument('--lin', required=True)
     i.add_argument('--pc', required=True)
     i.add_argument('--win')
+    i.add_argument('--win-mode', choices=('auto', 'shared', 'split'), default=os.getenv('WIN_MODE', 'auto'))
     r = sub.add_parser('run')
     r.add_argument('--lin', required=True)
     r.add_argument('--secs', type=int, default=25)

@@ -1,4 +1,11 @@
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+void MCardKPutsClearGame(void)
+{
+    dw2_card_clear_text();
+}
+#else
 #if DW2_REGION >= DW2_REGION_US
 #define TEXT_NONE 128
 #else
@@ -44,3 +51,4 @@ void MCardKPutsClearGame(void)
         Mc2Data.slot2 = TEXT_NONE;
     }
 }
+#endif

@@ -187,32 +187,45 @@ static __inline__ void stage_init_link(void)
 
 #include "platform.h"
 #if DW2_PLATFORM == DW2_PLATFORM_PC
+#include "region.h"
+#include "dw2_scene.h"
 extern int dw2_pc_wide(void);   /* port/src/services.c: columns a wide picture has on each side of the 640 */
+/* Use the same selection volume for the map lookup and the per-cell
+   tests. 317 cuts off three columns on each side even at rest. */
+static __inline__ dw2_stage_view stage_view(void)
+{
+    dw2_stage_view bounds;
+    bounds.width = 321.0f + (float)dw2_pc_wide();
+    bounds.height = DW2_REGION >= DW2_REGION_EU ? 281.0f : 241.0f;
+    bounds.back = 0.0f;
+#if __SIZEOF_POINTER__ == 8
+    dw2_scene_stage_bounds(&bounds, PROJECTION);
+#endif
+    return bounds;
+}
 #endif
 /* Inline copy of the exact calc_wview_clip_corner (inlined into stage_clip_and_draw; the
    out-of-line copy is emitted after it, as for the other inline helpers of this file).
    Native division: built with 2.9-ee-990721-divnop, which prints the nop;nop prefix. */
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-#include "mods.h"
-#endif
 static __inline__ void stage_calc_wview_clip_corner(VuMatrix out)
 {
     VuVector corner;
     VuMatrix m;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-    /* DRAW DISTANCE, WIDER FIELD OF VIEW (0x253d24): the stage is kept for the whole angle of view, not half */
-    float half = GetViewFov() * ((MOD_ON(DRAW_DISTANCE) || MOD_ON(FOV)) ? 1.0f : 0.5f);
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    /* Select cells with the simulation view, including the uphill and
+       downhill corners when a pitched camera pans across a ridge.
+       This selection also drives stage animation on the next tick. */
+    dw2_stage_view bounds = stage_view();
+    float z = Far_plus + 5000.0f;
+    float span = (z + bounds.back) / PROJECTION;
+    float x = span * bounds.width;
+    float y = span * bounds.height;
 #else
     float half = GetViewFov() * 0.5f;
-#endif
     float z = Far_plus + 5000.0f;
-#if DW2_PLATFORM == DW2_PLATFORM_PC
-    /* PC: a wide picture (16:9, 21:9) shows more of the stage at the sides (004_view/SetView.c) */
-    float x = z * tanf(half) * (640.0f + 2.0f * (float)dw2_pc_wide()) / 640.0f;
-#else
     float x = z * tanf(half);
-#endif
     float y = z / PROJECTION * (gResV + 2);
+#endif
 
     ee_unit_matrix(m);
     corner[0] = x;
@@ -221,9 +234,15 @@ static __inline__ void stage_calc_wview_clip_corner(VuMatrix out)
     corner[3] = 1.0f;
     ee_copy16(m[0], corner);
     m[0][0] = -x;
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+    m[0][1] = -y;
+    ee_copy16(m[1], corner);
+    m[1][1] = -y;
+#else
     m[0][1] = 0.0f;
     ee_copy16(m[1], corner);
     m[1][1] = 0.0f;
+#endif
     ee_copy16(m[2], corner);
     m[2][0] = -x;
     ee_copy16(m[3], corner);

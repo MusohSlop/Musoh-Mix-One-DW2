@@ -42,6 +42,10 @@ void *SetULine(void *data)
     ULinePoint *point;
     LineSeg *line;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* The native cross product reads all three components of up. */
+    up.f[2] = up.f[3] = 0.0f;
+#endif
     count = entry->point_count;
     next = 0;
     cell = 0;
@@ -85,8 +89,17 @@ void *SetULine(void *data)
                 *slot = block;
             block->kind = kind;
             record = following;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* Records count points. Collision tests count segments. Only
+               the last block lacks a following point for its final segment.
+               Keep the full point count for advancing the file cursor, as
+               SetLineHeader does for the other kind of field line. */
+            blockEnd = i + block_count;
+            block->count = blockEnd < count ? block_count : count - i - 1;
+#else
             block->count = block_count;
             blockEnd = i + block_count;
+#endif
             block->start = i;
             block->header = header;
         }

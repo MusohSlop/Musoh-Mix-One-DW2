@@ -57,11 +57,52 @@ Another folder can be named in dw2.ini:   gamefiles=/path/to/your/folder
 
 SETTINGS
 --------
-The game's own option screen has them: Options > GRAPHICS (resolution, frame rate,
-screen mode, V-Sync, aspect ratio 4:3 / 16:10 / 16:9 / 21:9, anti-aliasing),
-Options > SOUND (text and voice language), Options > CONTROLLER (camera stick and
-its speeds). They are kept in dw2.ini next to the program, which can also be edited
-by hand; volume=0..100 there sets the overall volume.
+Change these in the game. They are kept in dw2.ini next to the program, which you
+can also edit by hand.
+
+Options > GRAPHICS
+  Resolution      Higher numbers give a sharper picture but need a faster
+                  graphics card.
+  Frame rate      30, 60, 120, 240 (64-bit game) or Unlocked. Higher numbers
+                  give smoother motion but need a faster PC. The game speed
+                  stays the same.
+  Screen mode     Window, Full screen or Borderless. Full screen and Borderless
+                  both fill the screen.
+  V-Sync          On keeps the picture in step with your screen. Off can make
+                  the controls respond faster.
+  Aspect ratio    4:3, 16:10, 16:9 or 21:9. Choose the shape that matches your
+                  screen. A wide battle shows more of the field on each side.
+                  In-game cutscenes use their own camera settings. Stage and
+                  gate scenes use space in the black bars to keep entrances
+                  outside the shot. Officer close-ups keep the full height.
+                  NO BLACK BARS IN EVENTS hides any remaining bars. The
+                  WIDER FIELD OF VIEW setting still applies to battles.
+  Anti-aliasing   Smooths jagged edges. FXAA is the fastest. MSAA 2x and 4x
+                  look cleaner but need a faster graphics card. The game lists
+                  only the choices your graphics card can use.
+
+Options > SOUND
+  Text            The language of the menus and text. Each disc you have adds
+                  its language.
+  Voice           The language of the voices. Japanese voices need the UNDUB
+                  disc, unless you play the Japanese disc.
+
+Options > GAME OPTIONS
+  Button prompts  Automatic follows the last device used. See CONTROLS below
+                  to choose a fixed layout or the original disc labels.
+  Movies          Original plays the character movies on your disc. Subtitled
+                  plays them in Japanese with English subtitles (needs the
+                  UNDUB disc).
+
+Options > CONTROLLER
+  Camera stick    Lets the right stick turn the camera during battle.
+  Camera speed    X is how fast it turns left and right. Y is how fast it tilts
+                  up and down.
+
+For the volume of the whole game, set volume= in dw2.ini to a number from 0 to 100.
+
+During battle, press START and choose Exit Battle below Fight. Confirming
+returns to the main menu without saving the battle. Cancel is selected first.
 
 
 CONTROLS
@@ -69,6 +110,19 @@ CONTROLS
 Any controller SDL knows works: Xbox pads, PlayStation pads (DUALSHOCK 4, DualSense),
 the Steam Deck's own. The game's vibration works on those that have motors (OPTIONS in
 the game turns it on and off).
+
+SDL handles Switch Pro Controllers and Joy-Cons. On a full controller, B (bottom)
+is cross, A (right) is circle, Y (left) is square and X (top) is triangle.
+In Steam, leave "Use Nintendo Button Layout" off for this layout.
+
+Options > GAME OPTIONS > BUTTON PROMPTS defaults to AUTOMATIC. Release the
+current controller and press a button or move a stick on the next one. A bound
+key switches to keyboard labels. If SDL or Steam hides the controller type, choose
+PLAYSTATION, XBOX, SWITCH, STEAM or KEYBOARD here. ORIGINAL keeps the button signs
+from the disc. This setting only changes the labels.
+
+The title screen always shows the game's original Start message. Press your
+Start button or use Enter on the default keyboard layout.
 
 Keyboard:
   Arrows   directional buttons        W A S D     left stick
@@ -82,27 +136,33 @@ Keyboard:
 
 MODIFICATIONS
 -------------
-OPTION > MODIFICATIONS in the game's own menu turns on and off the cheats and
-modifications made by Michaelmusou (see "MODIFICATIONS CREDITS.txt"): visuals,
-gameplay, difficulty, the computer's features for the player, the weather, playing
-as any character and the bodyguards. L1/R1 change the page, the help line says what
-each one does. Everything is off unless you turn it on; no restart is needed.
-The choices are kept in the save folder, in modifications.ini.
+OPTION > MODIFICATIONS includes the changes by Michaelmusou (see
+"MODIFICATIONS CREDITS.txt") and the PC visibility controls. L1 and R1
+switch categories. The help line explains the selected setting. Leaving
+the menu saves your choices to modifications.ini in the save folder.
 
-Two of them are this version's own. VISUALS > Every Unit Drawn: the PS2 game draws
-only the nearest 20 or so soldiers in view (24 on the European discs), and the
-others are left out of the fighting as well. With it on, every soldier in view is
-drawn and fights. It takes effect from the next battle, and a big fight then asks
-more of the computer.
+Under VISUALS, left and right adjust the sliders by one percentage point.
+L2 and R2 adjust them by ten. On the keyboard use the left and right arrows
+or the 1 and 3 keys.
 
-VISUALS > No Fog takes away the distance fog: the whole battlefield is drawn, out
-to the edge of the map. It too asks more of the computer.
+  UNIT COUNT   0% keeps the original stage limit. 100% draws every unit
+               in view. At 50%, half of the units above the original limit
+               can join the fight. Changes apply from the next battle.
+  FOG          0% removes distance fog and extends the view across the map.
+               100% uses each stage's original fog, including weather.
+
+For the old Every Unit Drawn and No Fog combination, use 100% units and
+0% fog. Existing settings load automatically. Larger crowds and longer
+sight lines can increase the load on the computer.
 
 
 WHERE THINGS ARE KEPT
 ---------------------
+Use Options > Save Data to save or load your progress. To make a backup,
+close the game and copy the entire save folder.
+
   dw2.ini        the settings
-  save folder/   your saved games (the memory card's files); copy it to keep them
+  save folder/   your saved games and modifications.ini
   screenshots/   F12
   dw2.log        what the last run reported; look here first if something fails
   crash log <date> <time>.txt

@@ -21,6 +21,9 @@
 
    The setting is the host's (DW2_OPT_CAMSTICK, on unless the user turns it off: Options > CONTROLLER). */
 #include "dw2_host.h"
+#include "dw2_scene.h"
+#include "dw2_unit_view.h"
+#include "dw2_event_view.h"
 
 /* scePadRead's newest sticks (services.c): right x, right y, left x, left y; 0x80 is the centre */
 unsigned char dw2_pad_sticks[4] = { 0x80, 0x80, 0x80, 0x80 };
@@ -30,6 +33,7 @@ extern struct { float up[4], zd[4], rot[4], pos[4], at[4]; char more[0xa8 - 0x50
 extern int ViewDebFlag;
 
 #define TURN_RATE 0.047f            /* radians a tick at full stick and speed 7: about 160 degrees a second */
+#define STICK_RESPONSE 0.35f
 #define TILT_RATE 0.024f            /* about 80 degrees a second */
 #define TILT_UP (-0.60f)            /* how far the view tilts up from the game's own: to some 17 degrees over
                                        level, where the player still stands at the picture's lower edge */
@@ -67,6 +71,47 @@ static float speed(int which)
     return 0.3f + 0.1f * (float)(v < 0 ? 0 : v > 15 ? 15 : v);
 }
 
+/* SetView writes these once for each camera on the game thread. */
+float dw2_picture_projection;
+float dw2_unit_band_x, dw2_unit_band_y;
+
+/* Rotating an edge ray with tangent 1/s by a small angle a moves its
+   projection out by (s + 1/s) tan(a) / (1 - tan(a)/s). Bound camera cuts
+   and degenerate projections so a cut cannot pull in the whole stage. */
+static float edge_motion(float s, float angle)
+{
+    float t, margin;
+    if (!(s > 0.25f && s < 16.0f)) return 0;
+    if (angle > 0.11f) angle = 0.11f;
+    t = angle + angle * angle * angle * (1.0f / 3);
+    margin = t * (s + 1.0f / s) / (1.0f - t / s);
+    return margin > 0.32f ? 0.32f : margin;
+}
+
+void dw2_unit_view_step(float sx, float sy, float yaw, float pitch)
+{
+    float x, y, stick;
+    if (!dw2_full_crowd()) {
+        dw2_unit_band_x = dw2_unit_band_y = 0;
+        return;
+    }
+    yaw = __builtin_fabsf(yaw);
+    if (yaw > 3.14159265f) yaw = __builtin_fabsf(yaw - 6.28318531f);
+    /* A wall can stop the camera while the stick is still turning. Keep
+       enough space for the first step after the camera clears that wall.
+       One tick can add 0.35 * 1.8 * TURN_RATE, plus a little for movement. */
+    stick = __builtin_fabsf(vel_x) * TURN_RATE * speed(DW2_OPT_CAMSPEED_X);
+    if (yaw < stick) yaw = stick;
+    x = edge_motion(sx, (1.0f - STICK_RESPONSE) * yaw + 0.033f);
+    y = edge_motion(sy, __builtin_fabsf(pitch) + 0.009f);
+    /* Ease inward through a reversal. The two fields on opposite sides
+       of a brief stop may still need the same pose. */
+    if (x < 0.92f * dw2_unit_band_x) x = 0.92f * dw2_unit_band_x;
+    if (y < 0.85f * dw2_unit_band_y) y = 0.85f * dw2_unit_band_y;
+    dw2_unit_band_x = x > 0.08f ? x : 0.08f;
+    dw2_unit_band_y = y > 0.038f ? y : 0.038f;
+}
+
 /* DW2_CAMLOG=1: a line a tick to the log, in hundredths: the right stick, the camera's place from the player
    (x, height, z), its pitch and yaw, and where it looks from the player (height) */
 char *getenv(const char *name);
@@ -100,6 +145,10 @@ void dw2_pc_camera_orbit(const float *target)
     }
     if (ViewDebFlag || GameView.mode)
         return;
+#if __SIZEOF_POINTER__ == 8
+    if (__atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE))
+        dw2_scene_orbit(target);
+#endif
     /* the stick: -1..1 each way, nothing inside the dead circle, small movements fine */
     x = ((float)dw2_pad_sticks[0] - 127.5f) / 127.5f;
     y = ((float)dw2_pad_sticks[1] - 127.5f) / 127.5f;
@@ -113,8 +162,8 @@ void dw2_pc_camera_orbit(const float *target)
         x *= k;
         y *= k;
     }
-    vel_x += (x - vel_x) * 0.35f;
-    vel_y += (y - vel_y) * 0.35f;
+    vel_x += (x - vel_x) * STICK_RESPONSE;
+    vel_y += (y - vel_y) * STICK_RESPONSE;
     if (x == 0.0f && vel_x < 0.004f && vel_x > -0.004f) vel_x = 0.0f;
     if (y == 0.0f && vel_y < 0.004f && vel_y > -0.004f) vel_y = 0.0f;
     if (vel_y != 0.0f) {

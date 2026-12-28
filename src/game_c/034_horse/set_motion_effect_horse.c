@@ -17,16 +17,25 @@ typedef struct { char pad0[0x80]; float *matrix[2]; char pad88[8]; } SmehBone;
 #endif
 typedef struct { SmehBone bone[20]; } SmehModel;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
-    char pad0[8]; void *dw2_p8;
-    SmehModel *model;                   /* 0x0c */
-    char pad10[0]; void *dw2_p10[4]; char dw2_pad10_20[12];
-    short life;                         /* 0x2c */
-    char pad2e[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_3b0[3760]; void *dw2_p1260[2]; char dw2_pad2e_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_1270[3760]; void *dw2_p2120[2]; char dw2_pad2e_2128[8];
-    char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float depth;                        /* 0x2130 */
-    char pad2134[20]; void *dw2_p2148; char dw2_pad2134_214c[28]; void *dw2_p2168; char dw2_pad2134_216c[28]; void *dw2_p2188; char dw2_pad2134_218c[28]; void *dw2_p21a8; char dw2_pad2134_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad2134_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad2134_21c4[24];
-    unsigned int flags;                 /* 0x21dc */
+#include "dw2_display_layout.h"
+typedef struct {
+    char pad0[8];
+    void *owner;
+    SmehModel *model;
+    void *packet[2], *motion, *model_data;
+    char pad20[12];
+    short life;
+    char pad2e[2];
+    Dw2DisplayGeometry geometry;
+    float depth;
+    char pad2134[12];
+    Dw2DisplayFaces faces;
+    char pad21c4[0x21dc - 0x21c4];
+    unsigned int flags;
 } SmehLink;
+DW2_DISPLAY_STRIDE(SmehLink, SmehLink);
+DW2_DISPLAY_CHECK(SmehLinkDepth, DW2_DISPLAY_AT(SmehLink, depth, 0x2130, 0x2170));
+DW2_DISPLAY_CHECK(SmehLinkFlags, DW2_DISPLAY_AT(SmehLink, flags, 0x21dc, 0x2240));
 #else
 typedef struct {
     char pad0[0xc];

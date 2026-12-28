@@ -165,6 +165,30 @@ static __inline__ void Color2(Graphic*p,u64 alpha){
  p->vertex[3].rgbaq=(p->vertex[3].rgbaq&0xffffffff00ffffffULL)|(alpha<<24);
 }
 static __inline__ void ImageAlpha(int frame,int id,u64 alpha){if(id<96)Color2(&GetPacket(frame,ocp->list[id].head->packet)->graphic,alpha);}
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+/* The two SOUND OPTIONS meters have separate packets. Borrow their
+   end caps, track and fill during Modifications, without touching volume. */
+int PcOptionMeterWidth(void)
+{
+    return oid[8].x + oid[8].w;
+}
+
+void PcOptionMeter(int frame, int meter, int x, int y, int percent, int alpha)
+{
+    int start = meter == 1 ? 6 : 10;
+    int id;
+    for (id = start; id < start + 4; ++id) {
+        int w = oid[id].w;
+        if (id == start + 3)
+            w = (oid[start + 1].w * percent + 50) / 100;
+        ImageEnable(id, w && alpha);
+        if (!w || !alpha) continue;
+        ImagePos(frame, id, x + oid[id].x, y + oid[id].y, w, oid[id].h);
+        ImageMode(frame, id, alpha < 128 || oid[id].blend);
+        ImageAlpha(frame, id, alpha);
+    }
+}
+#endif
 static __inline__ void ClearShadow(void)
 {
     int n;

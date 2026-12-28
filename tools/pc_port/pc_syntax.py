@@ -605,6 +605,43 @@ def sdk_copy(unit):
     return p
 
 
+def compile_preprocessed(command, source):
+    """Reuse only the pre-binding compiler result within a unified build.
+
+    At this point region conditionals, native ABI rewrites and static symbol
+    bindings are in the input. Paths of the temporary input and output are
+    the only compiler arguments that can differ on a cache hit. Always copy
+    the object: each region's subsequent link edits its own symbol table.
+    """
+    import hashlib
+    import os
+    import shutil
+    import tempfile
+
+    cache = os.environ.get('DW2_BUILD_CACHE')
+    if not cache or '-c' not in command or '-o' not in command:
+        return subprocess.run(command, capture_output=True, text=True, cwd=str(ROOT))
+
+    flags = command[:-1]
+    output = Path(flags[flags.index('-o') + 1])
+    if str(output) == os.devnull:
+        return subprocess.run(command, capture_output=True, text=True, cwd=str(ROOT))
+    flags[flags.index('-o') + 1] = ''
+    digest = hashlib.sha256(json.dumps(flags).encode())
+    digest.update(source.encode('latin1'))
+    saved = Path(cache) / (digest.hexdigest() + '.o')
+    if saved.is_file():
+        shutil.copyfile(saved, output)
+        return subprocess.CompletedProcess(command, 0, stdout='', stderr='')
+
+    result = subprocess.run(command, capture_output=True, text=True, cwd=str(ROOT))
+    if not result.returncode:
+        with tempfile.NamedTemporaryFile(dir=cache, delete=False) as tmp:
+            tmp.write(output.read_bytes())
+        os.replace(tmp.name, saved)
+    return result
+
+
 def compile_with_model(cmd, cxx, compiler='2.9-ee-991111', statics=None):
     """Preprocess with the host compiler, apply the EE data model (pc_model.rewrite: 64-bit long), then compile
     the rewritten text with -malign-double (8-byte members 8-aligned, as on the EE)."""
@@ -645,8 +682,10 @@ def compile_with_model(cmd, cxx, compiler='2.9-ee-991111', statics=None):
     std = [x for x in cmd if x.startswith(('-std=', '-f', '-msse', '-mfpmath=', '-mabi=', '-mno-ms-bitfields',
                                            '-mincoming-stack-boundary=', '-Wa,')) or x == '-g']
     comp = cmd[:mode_end] + ['-w', '-malign-double', '-x', 'c++-cpp-output' if cxx else 'cpp-output'] + std + [name]
-    r2 = subprocess.run(comp, capture_output=True, text=True, cwd=str(ROOT))
-    Path(name).unlink()
+    try:
+        r2 = compile_preprocessed(comp, text)
+    finally:
+        Path(name).unlink()
     r2.statics = getattr(r, 'statics', set())
     return r2
 

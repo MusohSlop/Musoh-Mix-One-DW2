@@ -34,6 +34,9 @@ extern VifPacket gVif1Packet[2];
 extern void GetViewRot(float *),sceVu0TransMatrix(FMat,FMat,float *),sceVu0MulMatrix(FMat,FMat,FMat);
 extern void sceVu0ApplyMatrix(float *,FMat,float *),sceVu0ScaleVector(float *,float *,float),sceVu0FTOI4Vector(int *,float *);
 extern int sceVu0ClipAll(float *,float *,FMat,float *,int);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_wide_clip.h"
+#endif
 extern void sceVif1PkRef(VifPacket *,void *,int,int,int,int);
 #define FRAME (DW2_FRAME_PARITY)
 static __inline__ float project_fog_vertex(int *iv, FMat world, float *position)

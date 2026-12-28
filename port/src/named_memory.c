@@ -17,7 +17,7 @@
 /* the snapshots: 8160 bytes, a port object's BSS (after every game object's, so no game address moves) */
 unsigned char dw2_enemy_check[2 * 255 * 16] __attribute__((aligned(16)));
 
-#include "pc_mods.h"                   /* MOD(NO_FOG): the stage clipper's list (below) */
+#include "pc_mods.h"                   /* The stage clipper's list (below) */
 
 void *dw2_big_alloc(unsigned int size);
 
@@ -77,13 +77,12 @@ struct StageLink;
 struct StageLink *dw2_stage_link_last;
 static char *links;
 static unsigned int links_size;
-/* While DRAW DISTANCE or NO FOG reaches past the PS2's range (mods.c), the stage draws more blocks and objects than
+/* While a lower fog setting reaches past the PS2's range (mods.c), the stage draws more blocks and objects than
    441 links hold between two flushes, and a flush leaves StLink 0 where water_object_clip2 writes next: those
    frames take a list of FAR_LINKS from another block, chosen where a list starts (a frame's start or a flush). */
 #define FAR_LINKS 32768u
 static char *far_links;
 static unsigned int far_size;
-extern int dw2_mod_far;                       /* mods.c */
 struct StageLink *dw2_stage_link_start(unsigned int node_size)
 {
     if (!links) {
@@ -91,7 +90,7 @@ struct StageLink *dw2_stage_link_start(unsigned int node_size)
         links = dw2_big_alloc(links_size);
         dw2_stage_link_last = (struct StageLink *)(links + 440 * node_size);
     }
-    if (dw2_mod_far || MOD(NO_FOG)) {
+    if (MOD(FOG_PERCENT) < 100) {
         if (!far_links) {
             far_size = FAR_LINKS * node_size;
             far_links = dw2_big_alloc(far_size);

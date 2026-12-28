@@ -19,6 +19,7 @@ unsigned char oc_model64[OC_MODEL64_BYTES] __attribute__((aligned(16)));
 _Static_assert(__builtin_offsetof(GsMotion, coordinate) == OC_COORD64, "OC_COORD64");
 _Static_assert(__builtin_offsetof(GsCoord, dirty) == OC_DIRTY64, "OC_DIRTY64");
 _Static_assert(sizeof(GsMotion) <= 0x400 - 0x40, "the motion fits before the drawing state");
+_Static_assert(0x400 + 0x2240 <= OC_MODEL64_BYTES, "the drawing state and its kind fit in the block");
 #define OGR_MODEL  ((Model87 *)OC_MODEL64)
 #define OGR_MOTION ((Motion87 *)OC_MOTION64)
 #define OGR_DRAW   OC_DRAW64
@@ -66,6 +67,9 @@ void OptionGrpRead(void)
 #else
   OGR_MOTION->rotation[3]=1;
   ocp->mode=2;
+#endif
+#ifdef OC_MODEL64
+  OC_KIND64=ocp->mode;   /* the drawing state's kind, which in the 32-bit block is this word (047_option.h) */
 #endif
   InitMotTbl(OGR_MOTION);
   set_draw_model(OGR_DRAW,OGR_MODEL,OGR_MOTION,0);

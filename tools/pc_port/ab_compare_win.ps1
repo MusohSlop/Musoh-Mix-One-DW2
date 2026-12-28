@@ -1,23 +1,72 @@
-# ab_compare_win.ps1 A B: two runs of tick_ab_win.ps1 (their ab\TAG folders) compared without Python: the frames
-# taken at the same tick byte for byte, and the tick digests line by line (the places where they differ, one-tick
-# shifts at screen changes counted apart, as tools/pc_port/digest_compare.py does). For the pixels of a frame that
-# differs, copy both to the guest and use shot_compare.py.
-param([Parameter(Mandatory = $true)][string]$A, [Parameter(Mandatory = $true)][string]$B)
-$same = 0; $diff = @()
-foreach ($fa in Get-ChildItem $A -Filter '*.ppm' | Sort-Object { [int]($_.BaseName -replace '\D', '') }) {
-    $fb = Join-Path $B $fa.Name
-    if (-not (Test-Path $fb)) { $diff += "$($fa.Name): missing in B"; continue }
-    if ((Get-FileHash $fa.FullName).Hash -eq (Get-FileHash $fb).Hash) { $same++ } else { $diff += "$($fa.Name): differs" }
+# Compare two isolated replay folders. Use -Mode Frames for different
+# executable layouts when matching address maps are unavailable.
+param(
+    [Parameter(Mandatory = $true)][string]$A,
+    [Parameter(Mandatory = $true)][string]$B,
+    [ValidateSet('Both', 'Frames', 'Ticks')][string]$Mode = 'Both'
+)
+$ErrorActionPreference = 'Stop'
+
+function Compare-Dw2Frames([string]$First, [string]$Second) {
+    $frames = @(Get-ChildItem -LiteralPath $First -File -Filter 'frame-*.ppm')
+    $others = @(Get-ChildItem -LiteralPath $Second -File -Filter 'frame-*.ppm')
+    if (!$frames.Count -or !$others.Count) { throw 'Expected frame captures in both folders.' }
+    $matched = 0
+    foreach ($file in $frames) {
+        $path = Join-Path $Second $file.Name
+        if (!$file.Length -or !(Test-Path -LiteralPath $path -PathType Leaf)) {
+            Write-Warning "Missing or empty frame $($file.Name)"
+        } elseif ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $path).Hash) {
+            Write-Warning "Different frame $($file.Name)"
+        } else {
+            $matched++
+        }
+    }
+    if ($matched -ne $frames.Count -or $matched -ne $others.Count) {
+        throw "$matched identical frames in sets of $($frames.Count) and $($others.Count)."
+    }
+    "$matched identical frames."
 }
-$diff | Select-Object -First 8
-"$same of $($same + $diff.Count) frames identical"
-$da = @(Get-Content (Join-Path $A 'digest.txt')); $db = @(Get-Content (Join-Path $B 'digest.txt'))
-$n = [Math]::Min($da.Count, $db.Count)
-$bad = @(); for ($i = 0; $i -lt $n; $i++) { if ($da[$i] -ne $db[$i]) { $bad += $i } }
-$runs = @(); $start = -1; $prev = -2
-foreach ($i in $bad) { if ($i -ne $prev + 1) { if ($start -ge 0) { $runs += ,@($start, $prev) }; $start = $i }; $prev = $i }
-if ($start -ge 0) { $runs += ,@($start, $prev) }
-$long = @($runs | Where-Object { $_[1] - $_[0] -ge 1 })
-"ticks: $($da.Count) and $($db.Count), compared $n; differing ticks $($bad.Count) in $($runs.Count) places"
-foreach ($r in $long | Select-Object -First 4) { "  ticks $($r[0] + 1) to $($r[1] + 1) differ" }
-if ($long.Count -eq 0) { 'PASS: the same simulation (lone one-tick shifts at screen changes only)' } else { 'FAIL: the simulation differs' }
+
+function Read-Dw2Digest([string]$Folder) {
+    $path = Join-Path $Folder 'digest.txt'
+    $tick = 0
+    foreach ($row in [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $path).Path)) {
+        $tick++
+        if ($row -notmatch '^(\d+)\s+([0-9a-f]{8})$' -or [long]$Matches[1] -ne $tick) {
+            throw "Invalid digest at tick $tick in $path"
+        }
+        $Matches[2]
+    }
+    if (!$tick) { throw "Empty digest in $path" }
+}
+
+function Compare-Dw2Ticks([string]$First, [string]$Second) {
+    $left = @(Read-Dw2Digest $First)
+    $right = @(Read-Dw2Digest $Second)
+    $count = [Math]::Min($left.Count, $right.Count)
+    # Runs end on a wall clock. Compare the common ticks, allowing isolated
+    # one-tick screen changes just as digest_compare.py does.
+    $isolated = 0
+    $runs = 0
+    $i = 0
+    while ($i -lt $count) {
+        if ($left[$i] -eq $right[$i]) {
+            $i++
+            continue
+        }
+        $start = $i
+        do { $i++ } while ($i -lt $count -and $left[$i] -ne $right[$i])
+        if ($i - $start -eq 1) {
+            $isolated++
+        } else {
+            $runs++
+            if ($runs -le 4) { Write-Warning "Ticks $($start + 1) through $i differ." }
+        }
+    }
+    "$count common ticks out of $($left.Count) and $($right.Count), $isolated isolated differences."
+    if ($runs) { throw "$runs runs of consecutive differing ticks." }
+}
+
+if ($Mode -ne 'Ticks') { Compare-Dw2Frames $A $B }
+if ($Mode -ne 'Frames') { Compare-Dw2Ticks $A $B }

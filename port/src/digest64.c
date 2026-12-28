@@ -14,7 +14,7 @@
        seg KIND OFF32 OFF64 LEN                its parts per element: c copied, p a pointer (LEN 4), z zero,
                                                r a DW2_REL32 word (4 bytes in both: its target's offset from
                                                group_info here, dw2_fileptr.h; a pointer in the 32-bit program),
-                                               h a DW2_HEAP32 word (its target's offset in the heap arena plus
+                                               h a DW2_UNIT32 word (its target's offset in unit_group plus
                                                one here; a pointer in the 32-bit program)
        sym OFF64 SIZE64 CANON32 SIZE32         a symbol of this program (OFF64 from __executable_start) and the
                                                32-bit program's canonical address of the same symbol
@@ -25,6 +25,7 @@
    16 bits) and the digest will say so. */
 #if __SIZEOF_POINTER__ == 8
 #include "dw2_word.h"
+#include "dw2_fileptr.h"
 
 char *getenv(const char *name);
 int open(const char *path, int flags, ...);
@@ -461,12 +462,12 @@ const unsigned char *dw2_wide_object(int k, unsigned int *size)
                 w = off ? canon_kept(k, (u32)(s32 + g->off32 - out), (dw2_uptr)group_info + (dw2_uptr)(long)off,
                                      canon_ptr) : 0;
                 __builtin_memcpy(s32 + g->off32, &w, 4);
-            } else if (g->kind == 'h') {     /* a DW2_HEAP32 word (dw2_fileptr.h): its target's arena offset plus one */
+            } else if (g->kind == 'h') {     /* same base and bounds as the game's unit reference */
                 u32 off, w;
-                dw2_uptr lo, hi;
+                void *unit;
                 __builtin_memcpy(&off, s64 + g->off64, 4);
-                dw2_heap_bounds(&lo, &hi);
-                w = off ? canon_kept(k, (u32)(s32 + g->off32 - out), lo + off - 1u, canon_ptr) : 0;
+                unit = dw2_unit_at(off, 1);
+                w = unit ? canon_kept(k, (u32)(s32 + g->off32 - out), (dw2_uptr)unit, canon_ptr) : 0;
                 __builtin_memcpy(s32 + g->off32, &w, 4);
             } else if (g->kind == 'p') {
                 dw2_uptr v;

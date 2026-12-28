@@ -68,7 +68,8 @@ static void run_handlers(int cause)
 /* DW2_UNITLOG=N: every N vertical blanks, the display slots (008_mdlview's gDData): the game mode, which of the
    first 28 unit slots and of the first 28 horse slots are shown, how many of all the battle's are (EVERY UNIT DRAWN
    gives it more than 28 of each: disp_slots.c), and the first unit's two weapon models (pointer, packet count) */
-extern int dw2_disp_more;                   /* disp_slots.c: slots beyond the PS2's 28 */
+extern int dw2_disp_more, dw2_disp_ready;   /* disp_slots.c: only probe a live display buffer */
+void dw2_disp_report(void);
 int snprintf(char *s, __SIZE_TYPE__ n, const char *f, ...);
 int open(const char *path, int flags, ...);
 int write(int fd, const void *buf, __SIZE_TYPE__ n);
@@ -107,7 +108,7 @@ int dw2_in_heap(__UINTPTR_TYPE__ a);                 /* heap.c */
 #define UL_PX "%x"
 #define UL_PV unsigned int
 #endif
-/* Every 10 s (600 vertical blanks) a line in the log on where a picture's time goes, for a report of a slow game:
+/* Every 600 vertical blanks (60 when profiling), a line on where a picture's time goes:
    the pictures the game finished, and for one of them on average the game's own work (its thread's time but for
    the vertical-blank handlers and its sleeps), its wait for the last picture's drawing to be played (r_send_settle),
    the time the render thread took to play it (the models and the stage computed in C, VIF1's share of dw2_times)
@@ -122,6 +123,7 @@ void dw2_gpu_timing(unsigned int out[8]);      /* render_gpu.c */
 static void timing_line(void)
 {
     static long long last;
+    static unsigned int interval;
     static unsigned int pictures, parity = 2, t0[8], settle0, nap0, g0[8], m0[2];
     long long now;
     unsigned int p = (unsigned int)*(volatile int *)&dw2_frame_parity & 1;
@@ -129,7 +131,9 @@ static void timing_line(void)
         parity = p;
         pictures++;
     }
-    if (vblank_count % 600)
+    if (!interval)
+        interval = getenv("DW2_GPUSTATS") ? 60 : 600;
+    if (vblank_count % interval)
         return;
     now = now_us();
     if (last && pictures) {
@@ -183,7 +187,7 @@ static void unit_probe(void)
         const char *e = getenv("DW2_UNITLOG");
         every = e ? atoi(e) : 0;
     }
-    if (every <= 0 || vblank_count % (unsigned int)every || !&gDData || !gDData)
+    if (every <= 0 || vblank_count % (unsigned int)every || !dw2_disp_ready || !&gDData || !gDData)
         return;
     for (i = 0; i < slots; i++) {
         if (gDData[i * UL_UNIT + UL_ACTIVE]) {
@@ -204,6 +208,7 @@ static void unit_probe(void)
              (unsigned int)gGameMode, units, horses, shown, rode, slots, *(short *)(gDData + UL_COORDS),
              *(short *)(gDData + UL_BONES), (UL_PV)w[0], n[0], (UL_PV)w[1], n[1]);
     dw2_log("units: ", line);
+    dw2_disp_report();
     if (&group_info) {   /* the battle's groups (016_comalgo's Info, 0x50 bytes): alive, on the field, could be */
         unsigned int s, j, alive[2] = { 0, 0 }, field[2] = { 0, 0 }, could[2] = { 0, 0 };
         static unsigned int most;
@@ -351,13 +356,14 @@ static void peek(void)
 /* The display's field follows real time, as on the hardware: it changes once per field (16.683 ms), at the end of
    vertical blank, about 1.4 ms after the vertical-blank-start interrupt. During that interrupt FIELD still shows
    the field that just ended; set_main_callback starts its counter at FIELD, and main_callback spins until FIELD
-   differs from the counter's parity, which holds at every tick in steady state. When it does not (ticks were
-   missed), the handler waits until FIELD changes, at most 1.4 ms, and they agree again. A clock thread keeps
-   FIELD current during such waits. */
+   differs from the counter's parity. A delayed tick can miss the change entirely and wait for the next one.
+   A clock thread keeps FIELD current during such waits. Native Windows battles select the preceding field
+   directly in r_callback_field. */
 struct dw2_timespec { long tv_sec, tv_nsec; };
 int clock_gettime(int clock, struct dw2_timespec *ts);
 #include "region.h"
 #include "dw2_regions.h"
+#include "dw2_scene.h"
 #define FIELD_US ((long long)DW2_FIELD_US_OF(DW2_PAL))        /* 16.683 ms, or 20 ms with PAL timing */
 static volatile long long field_epoch;
 
@@ -380,6 +386,16 @@ static int lockstep;
    one is to be drawn (r_display_field) */
 static volatile int display_field;
 int r_display_field(void) { return display_field; }
+int r_callback_field(unsigned int counter)
+{
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+    if (!lockstep)
+        return dw2_scene_prior_field(vblank_count, counter, display_field);
+#else
+    (void)counter;
+#endif
+    return display_field;
+}
 static void field_set(int odd)
 {
     display_field = odd != 0;
@@ -623,6 +639,11 @@ static void digest(int waited)
     }
 }
 
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+static long long settle_start;
+static unsigned int settle_overruns, settle_kept, settle_peak, settle_extended, deferred;
+#endif
+
 static void vblank_tick(void)
 {
     static long long last_end, tick_start;
@@ -665,6 +686,9 @@ static void vblank_tick(void)
         field_set((int)(vblank_count & 1));           /* (and the new field after them) */
     {
         void r_send_settle(void);              /* render.c: the frame just sent is played before the game goes on */
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+        settle_start = now_us();
+#endif
         r_send_settle();
     }
     dw2_draw_vsync();
@@ -714,6 +738,15 @@ static void vblank_tick(void)
         }
     }
     timing_line();
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+    if ((settle_overruns || deferred) && vblank_count % 120 == 0) {
+        char line[144];
+        snprintf(line, sizeof line, "tick %u overruns %u kept after packet wait %u peak %u us extended %u deferred %u",
+                 vblank_count, settle_overruns, settle_kept, settle_peak, settle_extended, deferred);
+        dw2_log("battle clock: ", line);
+        settle_overruns = settle_kept = settle_peak = settle_extended = deferred = 0;
+    }
+#endif
     last_end = now_us();
     dw2_times[6] += (unsigned int)(last_end - tick_start);
     dw2_times[7]++;
@@ -726,7 +759,9 @@ static void vblank_tick(void)
    the disc reads (cdvd.c) and the movie's frame wait (movie.c). A poll runs one tick for every field boundary
    passed since the last one ended, back to back (the game counts them: giVSyncCnt, the play time), but not the
    boundaries that passed while a handler ran: the PS2's interrupt controller drops a vertical blank that arrives
-   during its handler, and so did the signal model. In lockstep a poll gives a blank only to a wait, at most one a
+   during its handler, and so did the signal model. A short overrun during the PC-only wait after the handlers
+   can leave one boundary due for the next game wait in a native 240 Hz battle. If exactly two blanks are already
+   due at such a wait, the game can consume them in separate polls. In lockstep a poll gives a blank only to a wait, at most one a
    field. Work that runs for several fields without a poll shows as a late poll (DW2_LATELOG=1 logs where).
    What the signal could interrupt and a poll cannot is code between waits; the game disables interrupts there
    anyway (EE_DI) or does nothing that a handler reads half-done (the lockstep runs, which deliver only at waits,
@@ -773,11 +808,45 @@ void dw2_vblank_poll(void)
         if (late > 30)
             vb_due = t - (t - vb_due) % FIELD_US;    /* a stall (a debugger, a dragged window): one blank for it */
     }
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+    int waited = game_waits && !load_waits;
+#endif
     while (vb_due <= t && n++ < 32) {
         vblank_tick();
         vb_due += FIELD_US;
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+        /* Two callbacks in a single wait would send the same battle
+           snapshot twice, then skip the following camera sample. Let
+           the game build the next snapshot before the second callback. */
+        if (n == 1 && vb_due <= t && waited && dw2_scene_recent(vblank_count)) {
+            long long next = dw2_scene_defer_second(vb_due, t, now_us(), FIELD_US);
+            if (next) {
+                vb_due = next;
+                ++deferred;
+                return;
+            }
+        }
+#endif
     }
     t = now_us();
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+    /* On the PC the game also waits for the drawing thread after both
+       interrupt handlers return. If a wait spans two boundaries, drop
+       the older one. Leave at most one due at the current time, so the
+       next deadline stays a full field away. The game consumes the blank
+       after the usual packet ownership barrier, never in this callback. */
+    if (vb_due <= t && dw2_scene_recent(vblank_count)) {
+        unsigned int slip = (unsigned int)(t - vb_due);
+        ++settle_overruns;
+        if (slip > settle_peak) settle_peak = slip;
+        if (dw2_scene_keep_blank(vb_due, settle_start, t, FIELD_US, waited && n == 1)) {
+            ++settle_kept;
+            if (slip >= FIELD_US / 2) ++settle_extended;
+            vb_due = t;
+            return;
+        }
+    }
+#endif
     while (vb_due <= t)                         /* (boundaries during the handlers are dropped) */
         vb_due += FIELD_US;
 }
@@ -787,6 +856,19 @@ static void vblank_nap(void)
 {
     long long t0 = now_us(), left = vb_due - t0;
     struct dw2_timespec nap = { 0, 200000 };
+#if __SIZEOF_POINTER__ == 8 && defined(DW2_HOST_WINDOWS)
+    /* A short Windows timer can wake several hundred microseconds
+       late. Only guard the last part of a real battle wait. Recheck
+       the game flag and the clock on each return to the caller. */
+    if (left > 0 && left <= 2500 && !lockstep && game_waits && !load_waits &&
+        dw2_scene_recent(vblank_count)) {
+        if (left <= 500) {
+            __builtin_ia32_pause();
+            return;
+        }
+        left -= 500;
+    }
+#endif
     if (left > 2000) left = 2000;
     if (left > 200) nap.tv_nsec = (long)(left * 1000);
     nanosleep(&nap, 0);

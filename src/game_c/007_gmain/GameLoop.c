@@ -3,6 +3,9 @@
 /* GameLoop (0x20dfa0). Self-contained declarations; TODO move into include/007_gmain.h. */
 #include "ee_macros.h"
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_event_view.h"
+#endif
 /* Europe runs at 50 Hz: frame counts are 5/6 of the 60 Hz values. */
 #if DW2_PAL
 #define GLOOP_FR(n) ((n) * 5 / 6)
@@ -90,7 +93,21 @@ int GameLoop(void)
     }
    }else if((gGameMode&0x10)&&fade_set_time()){Toggle(0x10);Toggle(2);}
   }else if(gGameMode&2){
-   set_minimap();MoveArrow();horse_action();MobjListCont();set_List_control(Frame());CheckDispUnit();calc_unit_matrix();SetView();every_stage_anim_renew();
+   set_minimap();MoveArrow();horse_action();MobjListCont();set_List_control(Frame());
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+   if (dw2_wide_event(gGameMode, dw2_pc_wide())) {
+    /* The director has just set this frame's camera. Release slots
+       against that view, then admit the cast before their first draw. */
+    SetView();
+    CheckDispUnit();
+    dw2_event_actors();
+    calc_unit_matrix();
+   } else
+#endif
+   {
+    CheckDispUnit();calc_unit_matrix();SetView();
+   }
+   every_stage_anim_renew();
    if(fade_set_time()){
     if(g_EventGetFadeFlag())g_EventSetFadeFlag(0);
     else if(!g_EventGetEndFlag()&&g_EventGetCancelFlag()&&(pad_tr&MOD_PICK(SKIP_WITH_X,8,0x4008))){   /* SKIP WITH X (0x20e810) */

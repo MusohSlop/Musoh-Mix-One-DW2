@@ -1,16 +1,27 @@
 #include "010_motion.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+#include "dw2_scene.h"
+#endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct RunMotionModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
-    unsigned char pad0[8]; void *dw2_p8;
-    MotionBone *bones;          /* 0x0c */
-    unsigned char pad10[0]; void *dw2_p10[4]; unsigned char dw2_pad10_20[2];
-    short bone_count;           /* 0x22 */
+#include "dw2_display_layout.h"
+typedef struct RunMotionModel {
+    unsigned char pad0[8];
+    void *owner;
+    MotionBone *bones;
+    void *packet[2], *motion, *model;
+    unsigned char pad20[2];
+    short bone_count;
     unsigned char pad24[3];
-    signed char interpolated;   /* 0x27 */
-    unsigned char pad28[8]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad28_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad28_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad28_2130[24]; void *dw2_p2148; unsigned char dw2_pad28_214c[28]; void *dw2_p2168; unsigned char dw2_pad28_216c[28]; void *dw2_p2188; unsigned char dw2_pad28_218c[28]; void *dw2_p21a8; unsigned char dw2_pad28_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad28_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad28_21c4[20];
-    int custom;                 /* 0x21d8 */
+    signed char interpolated;
+    unsigned char pad28[8];
+    Dw2DisplayGeometry geometry;
+    Dw2DisplayMotionBlock face_motion;
+    unsigned char pad21c4[0x21d8 - 0x21c4];
+    int custom;
 } RunMotionModel;
+DW2_DISPLAY_CHECK(RunMotionModelSize, sizeof(RunMotionModel) == (__SIZEOF_POINTER__ == 8 ? 0x2240 : 0x21dc));
+DW2_DISPLAY_CHECK(RunMotionModelCustom, DW2_DISPLAY_AT(RunMotionModel, custom, 0x21d8, 0x223c));
 #else
 typedef struct RunMotionModel {
     unsigned char pad0[12];
@@ -96,6 +107,9 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
         if (-frame < step)
             step = -frame;
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+        dw2_scene_motion(data, model, model->bones, last, frame, MOTION_STEP_MUL(1.0f, step));
+#endif
         {
             int index = first;
             int component;
@@ -118,11 +132,17 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
             }
         }
     } else {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+        dw2_scene_motion(data, model, model->bones, last, frame, 0);
+#endif
         run_frame_motion(frame, data, model, first, last, flag);
     }
     if (done)
         model->interpolated = 1;
     if (player->frame >= 0.0f)
         model->interpolated = 0;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    dw2_scene_end_motion(model);
+#endif
     RunFaceMotion(model);
 }

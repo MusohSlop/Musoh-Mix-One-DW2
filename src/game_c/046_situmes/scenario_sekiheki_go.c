@@ -89,8 +89,14 @@ void scenario_sekiheki_go(void)
                group, as the original folds them into its base register (the shared loop cursor). */
             other = &group_info[0][7];
             situ_change_order(other, -86);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* Both reinforcements are in the second army's 255-entry row. */
+            situ_push_message(253, group_info[1][10].army, 2, 0, 0);
+            situ_push_message(253, group_info[1][11].army, 2, 0, 0);
+#else
             situ_push_message(253, other[258].army, 2, 0, 0);
             situ_push_message(253, other[259].army, 2, 0, 0);
+#endif
         }
     }
     if (!algo_buff.flag[3]) {

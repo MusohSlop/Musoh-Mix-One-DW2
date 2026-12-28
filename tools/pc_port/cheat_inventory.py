@@ -1,8 +1,10 @@
 import sys, struct, csv, re, json, bisect, collections
-ROOT = r"F:\Claude Decomps\DW2\decomp"
+import os
+from pathlib import Path
+ROOT = str(Path(__file__).resolve().parents[2])
 
-PNACH = r"C:\Users\grays\OneDrive\Documents\PCSX2\cheats\SLUS-20079_5B6053E9 DW2.pnach"
-ELF = ROOT + r"\inputs\extracted\SLUS_200.79"
+PNACH = os.environ['DW2_PNACH']
+ELF = os.path.join(ROOT, 'inputs', 'extracted', 'SLUS_200.79')
 
 # ---- ELF ----
 b = open(ELF, "rb").read()
@@ -34,7 +36,7 @@ END = max(ad + sz for n, ad, sz, off, typ in SECS)
 
 # ---- functions ----
 funcs = []
-for r in csv.DictReader(open(ROOT + r"\config\regions\us\functions.csv")):
+for r in csv.DictReader(open(os.path.join(ROOT, 'config', 'regions', 'us', 'functions.csv'))):
     funcs.append((int(r["address"], 16), int(r["size"]), r["name"], r["tu"]))
 funcs.sort()
 fstarts = [f[0] for f in funcs]

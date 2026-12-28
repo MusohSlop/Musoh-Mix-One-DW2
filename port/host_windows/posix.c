@@ -167,8 +167,16 @@ int px_mkdir(const char *path, unsigned int mode)
     return CreateDirectoryA(path, 0) ? 0 : -1;
 }
 
-/* directories: the entry as port/src/memcard.c reads it (glibc's i386 struct dirent) */
-typedef struct { u32 ino; int off; u16 reclen; u8 type; char name[256]; } px_dirent;
+/* rename as POSIX has it: the new name replaces an existing file (memcard.c puts a finished save in place) */
+int px_rename(const char *from, const char *to) PORT(rename);
+int px_rename(const char *from, const char *to)
+{
+    return MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ? 0 : -1;
+}
+
+/* directories: the entry as port/src/memcard.c reads it (glibc's struct dirent of the same width: i386's in the
+   32-bit program, x86-64's in the 64-bit one, the name at 11 or 19) */
+typedef struct { __UINTPTR_TYPE__ ino; __INTPTR_TYPE__ off; u16 reclen; u8 type; char name[256]; } px_dirent;
 typedef struct { HANDLE find; WIN32_FIND_DATAA data; int first; px_dirent out; } px_dir;
 
 void *px_opendir(const char *path) PORT(opendir);
@@ -322,7 +330,7 @@ int px_clock_gettime(int clock, struct px_timespec *ts)
         FILETIME ft;
         unsigned long long t;
         GetSystemTimePreciseAsFileTime(&ft);
-        t = (((unsigned long long)ft.dwHighDateTime << 32) | ft.dwLowDateTime) - 116444736000000000ULL;
+        t = host_time_count(ft) - 116444736000000000ULL;
         ts->tv_sec = (long)(t / 10000000ULL);
         ts->tv_nsec = (long)(t % 10000000ULL) * 100;
     } else {                                /* CLOCK_MONOTONIC */

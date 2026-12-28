@@ -42,6 +42,21 @@ static dw2_size_t dw2_len(const char *s)
 
 void dw2_log(const char *a, const char *b)
 {
+#if defined(DW2_HOST_WINDOWS) && __SIZEOF_POINTER__ == 8
+    /* A write to stderr goes straight to WriteFile. Send a whole
+       timing record at once, even with the host logging concurrently.
+       Keep long messages intact and never allocate in a crash report. */
+    char line[512];
+    dw2_size_t na = dw2_len(a), nb = b ? dw2_len(b) : 0;
+    if (na <= sizeof line - 7 && nb <= sizeof line - 7 - na) {
+        __builtin_memcpy(line, "[dw2] ", 6);
+        __builtin_memcpy(line + 6, a, na);
+        if (nb) __builtin_memcpy(line + 6 + na, b, nb);
+        line[6 + na + nb] = '\n';
+        write(2, line, 7 + na + nb);
+        return;
+    }
+#endif
     write(2, "[dw2] ", 6);
     write(2, a, dw2_len(a));
     if (b)

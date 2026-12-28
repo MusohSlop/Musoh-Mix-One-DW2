@@ -8,6 +8,7 @@
 #include "059_evefunc.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_draw2d.h"
+#include "dw2_event_view.h"
 #endif
 
 typedef struct CineTile {
@@ -36,6 +37,16 @@ enum {
 
 extern CineData _sCineData[2];
 extern CineManager _sCineMger;
+
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* g_GetEventDataPtr selects the five common officer scripts first.
+   They use close-up cameras and need all the room above a weapon.
+   The stage and gate scripts queue their cast outside the shot. */
+int dw2_stage_event(void)
+{
+    return _sMotEveData.kind >= 5;
+}
+#endif
 
 void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
 {
@@ -72,13 +83,25 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
         return;
     {   /* the bars as the renderer's draws, in the order of their packet (docs/pc_port/native/layouts/fade_screen.md) */
         CineData *c = &_sCineData[index];
-        int i;
+        int i, pad = dw2_stage_event() ? dw2_pc_wide() : 0;
+        const int lines = 216 + 2 * (CINE_Y_SHIFT / GS_XY_PIXEL);
         d2_open(c, sizeof(CineData) / sizeof(u128));
         d2_tag(0, 0);                   /* TEST_2 */
         d2_ad((int)c->alpha_reg, c->alpha);
         d2_tag_end();
         for (i = 0; i < 2; i++) {       /* two tiles: PRIM, RGBAQ, two XYZ2 */
-            CineTile *t = &c->tile[i];
+            CineTile tile = c->tile[i];
+            CineTile *t = &tile;
+            if (pad > 0) {
+                int max_bar = dw2_event_bar(pad, lines);
+                int height = (t->y1 - t->y0) * max_bar / CINE_BAR_HEIGHT;
+                if (height <= 0)
+                    continue;
+                if (i == 0)
+                    t->y1 = t->y0 + height;
+                else
+                    t->y0 = t->y1 - height;
+            }
             d2_tag(0, 0);
             d2_word(0, t->primitive);
             d2_word(1, t->color);

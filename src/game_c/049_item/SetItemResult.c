@@ -1,4 +1,8 @@
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define OC_REGION_ONLY
+#include "047_option.h"   /* OC_MODEL64: the option model's block in 64-bit */
+#endif
 extern struct {
     int state,pending,field08,command,result;
     unsigned char rest[132];
@@ -21,7 +25,11 @@ extern void calc_lwm(void *);
 extern void InitDrawVU1(void);
 extern void draw_model_vu1(void *);
 typedef struct { int unknown; int amount; void (*apply)(int,void *); } ItemData;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_US
+extern ItemData gItemData[25];  /* Entry 24 is the battle save pickup. */
+#else
 extern ItemData gItemData[24];
+#endif
 extern void IMES_SetInfo(int,void *);
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
@@ -43,11 +51,20 @@ void OptionPlayLoop(void)
 }
 void OModelPut(void)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && defined(OC_MODEL64)
+    /* PC, 64-bit: the model's motion and drawing state are in oc_model64, as 047_option/OModelPut.c has them */
+    set_coord_matrix((unsigned char *)OC_MOTION64+OC_COORD64);
+    set_coordinate(OC_DRAW64);
+    calc_lwm(OC_DRAW64);
+    InitDrawVU1();
+    draw_model_vu1(OC_DRAW64);
+#else
     set_coord_matrix(*(unsigned char **)(ocp+0x36ba8)+64);
     set_coordinate(ocp+0x36b90);
     calc_lwm(ocp+0x36b90);
     InitDrawVU1();
     draw_model_vu1(ocp+0x36b90);
+#endif
 }
 void SetItemResult(int item,unsigned char *actor)
 {

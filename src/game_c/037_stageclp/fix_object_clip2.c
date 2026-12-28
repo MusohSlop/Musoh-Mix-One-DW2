@@ -33,6 +33,14 @@ void fix_object_clip2(int x0, int z0, int x1, int z1)
     FieldCell *cell;
     FixObject *object;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* Large fixed pieces can cross a 5000-unit bucket boundary. Visit
+       the same neighbour ring as general objects, then test the boxes. */
+    if (x0 > 0) --x0;
+    if (z0 > 0) --z0;
+    if (x1 < 15) ++x1;
+    if (z1 < 15) ++z1;
+#endif
     for (; z0 <= z1; z0++) {
         cell = &fieldObj[z0][x0];
         for (x = x0; x <= x1; x++, cell++) {

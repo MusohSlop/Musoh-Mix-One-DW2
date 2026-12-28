@@ -1,3 +1,7 @@
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#define OC_REGION_ONLY
+#include "047_option.h"   /* OC_MODEL64: the option model's block in 64-bit (PC only: a legacy unit has no include path) */
+#endif
 extern struct {
     int state,pending,field08,command,result;
     unsigned char rest[132];
@@ -42,11 +46,22 @@ void OptionPlayLoop(void)
 }
 void OModelPut(void)
 {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && defined(OC_MODEL64)
+    /* PC, 64-bit: the model's motion and drawing state are in oc_model64, as 047_option/OModelPut.c has them (the
+       US and Japanese releases link this unit: crash of 2026-12-15 on the Options EDIT screen, the motion
+       pointer read where the 32-bit block keeps it, 0 in the 64-bit one) */
+    set_coord_matrix((unsigned char *)OC_MOTION64+OC_COORD64);
+    set_coordinate(OC_DRAW64);
+    calc_lwm(OC_DRAW64);
+    InitDrawVU1();
+    draw_model_vu1(OC_DRAW64);
+#else
     set_coord_matrix(*(unsigned char **)(ocp+0x36ba8)+64);
     set_coordinate(ocp+0x36b90);
     calc_lwm(ocp+0x36b90);
     InitDrawVU1();
     draw_model_vu1(ocp+0x36b90);
+#endif
 }
 void SetItemResult(int item,unsigned char *actor)
 {

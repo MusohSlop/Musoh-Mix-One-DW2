@@ -45,6 +45,24 @@ typedef struct GsMotion {
 } GsMotion;
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: the draw block as set_draw_model (025_dispunit) lays it out, which in 64-bit moves every field after the
+   first pointer (motion 0x28, count 0x38: read at the 32-bit places, the count was half a pointer and the Options
+   EDIT screen never left set_coordinate); the 32-bit offsets are the PS2's */
+typedef struct GsDraw {
+    char pad0[8];
+    void *dw2_owner;            /* 0x08 / 0x08 */
+    GsCoord *coordinates;       /* 0x0c / 0x10 */
+    void *dw2_packet[2];        /* 0x10 / 0x18 */
+    GsMotion *motion;           /* 0x18 / 0x28 */
+    void *dw2_model;            /* 0x1c / 0x30 */
+    short count;                /* 0x20 / 0x38 */
+} GsDraw;
+#ifndef __cplusplus
+_Static_assert(__builtin_offsetof(GsDraw, motion) == (__SIZEOF_POINTER__ == 8 ? 0x28 : 0x18), "GsDraw motion");
+_Static_assert(__builtin_offsetof(GsDraw, count) == (__SIZEOF_POINTER__ == 8 ? 0x38 : 0x20), "GsDraw count");
+#endif
+#else
 typedef struct GsDraw {
     char pad0[12];
     GsCoord *coordinates;       /* 0x0c */
@@ -53,6 +71,7 @@ typedef struct GsDraw {
     char pad1c[4];
     short count;                /* 0x20 */
 } GsDraw;
+#endif
 
 extern int gGameMode;
 #endif

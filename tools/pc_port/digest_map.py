@@ -88,8 +88,8 @@ def leaves(dies, t, at, path, out, depth=0):
         if any(dies[c]['tag'] == 'DW_TAG_member' and m64_views.aname(dies[c]) == 'dw2_off' for c in t['children']):
             out.append((path, at, 4, 'rel'))         # a DW2_REL32 word (dw2_fileptr.h, the 64-bit program)
             return
-        if any(dies[c]['tag'] == 'DW_TAG_member' and m64_views.aname(dies[c]) == 'dw2_hoff' for c in t['children']):
-            out.append((path, at, 4, 'heap'))        # a DW2_HEAP32 word (dw2_fileptr.h: a heap offset plus one)
+        if any(dies[c]['tag'] == 'DW_TAG_member' and m64_views.aname(dies[c]) == 'dw2_unit_off' for c in t['children']):
+            out.append((path, at, 4, 'unit'))        # a DW2_UNIT32 word (dw2_fileptr.h: a field offset plus one)
             return
         for c in t['children']:
             m = dies[c]
@@ -146,9 +146,9 @@ def segments(l32, l64):
             if not (k == 'ptr' and s == 4):
                 raise SystemExit('digest_map: %s is a DW2_REL32 word in 64-bit and not a pointer in 32-bit' % p)
             segs.append(['r', o, o64, 4])
-        elif k64 == 'heap':
+        elif k64 == 'unit':
             if not (k == 'ptr' and s == 4):
-                raise SystemExit('digest_map: %s is a DW2_HEAP32 word in 64-bit and not a pointer in 32-bit' % p)
+                raise SystemExit('digest_map: %s is a DW2_UNIT32 word in 64-bit and not a pointer in 32-bit' % p)
             segs.append(['h', o, o64, 4])
         elif k == 'ptr' or k64 == 'ptr':
             if not (k == 'ptr' and k64 == 'ptr' and s == 4 and s64 == 8):

@@ -1,39 +1,41 @@
-/* pc_mods_menu.h: the MODIFICATIONS screen of the option menu (PC build only).
+/* pc_mods_menu.h: the MODIFICATIONS page of OPTION, included by pc_option_rows.h in OptionInit.c.
 
-   Included at the end of pc_option_rows.h, so in src/game_c/047_option/OptionInit.c: it uses that file's views of
-   the option table and work area, and the game's own parts of the option screen.
-
-   OPTION        MODIFICATIONS   the ninth row of the main menu (pc_option_rows.h, PcoMainPage; the table has
-                                 eight: 047_option.h, OC_PAGE_PTR)
-
-   The screen is built the way the game builds RECORDS (OptionRecordsInit, OptionRecordCommonPut,
-   OptionRecordInput, OptionRecordEnd): the row's label flies to the title's place while the other rows fade, a
-   band comes up behind a list of text windows, the green arrows stand beside what the directional button
-   changes, PUSH O TO EXIT stands below and the help line runs under it. What is its own:
-
-     * the list is longer than the screen (PCM_VISIBLE rows of it are up; it moves a row at a time), in five
-       categories (the first line; left and right change it while the cursor is on it, L1 and R1 anywhere);
-     * a row is a modification (pc_mods_text.h, written by tools/pc_port/mods_table.py): its name, and OFF/ON or
-       the name of a list's choice; left, right and the confirm button change it at once, with no restart: the
-       value is a word the game's code reads where the modification applies (pc_mods.h, port/src/mods.c);
-     * the cursor is the option screen's, put beside the row (OptionCsr1Put.c, PcOptionCsr1At). */
+   The title and the exit prompt use the option table. The changing rows use GAME OPTIONS' label and
+   choice fonts, positions, shadows and cursors. Record their glyphs as we build them. The table's
+   shared message pool cannot hold nine long labels alongside the other pages and their animations.
+   The game still owns the names, help window, sounds, settings and save file. */
 #ifndef PC_MODS_MENU_H
 #define PC_MODS_MENU_H
-#include "pc_mods.h"
+#include "pc_mod_settings.h"
 #include "pc_mods_text.h"
+#include "dw2_setprim_rec.h"
+#include "dw2_prompts_draw.h"
 
 extern char *chara_name[256];
 extern volatile u64 pad_tr, pad_rp;
-extern void dw2_mods_save(void), dw2_mods_changed(int id);
-extern void KPutsStandard(void), KWindowSize(int, int), KWindowPos(int, int), KWindowSetCentering(int);
-extern void KWindowMojiSize(OC_MOJI_PARAMS), KWindowBCol(int), KPutsPlconClear(int), KPutsPlMozaikuOnOff(int, int);
-extern void KPutsPlAnimeSet(int, int, int), KPutsSeatNoClear(int), KPutsClear(void);
-extern int KPuts(const char *), KPutsSeatXYWHT(int, int, int, int, int), KPutsLoop(char *), KPutsLoopChk(void), KPutsLoopClear(void);
+extern int gResV_div, gScreenX;
+extern void KPutsStandard(void), KPutsClear(void), KPutsVifTrans(void);
+extern int KPutsLoop(char *), KPutsLoopChk(void), KPutsLoopClear(void);
+#if DW2_REGION == DW2_REGION_JP
+extern void KWindowSize(int, int), KWindowPos(int, int), KWindowSetCentering(int);
+extern void KWindowMojiSize(OC_MOJI_PARAMS), KPutsPlconClear(int), KPutsPlMozaikuOnOff(int, int);
+extern void KPutsFade(unsigned int, int, int);
+extern int KPuts(const char *);
+#endif
 extern void OptionAdviceStandard(void), OptionCsr1Put(int, int), OptionCsr23Put(int, int), OptionCsr23FreePut(int, int, int, int, int);
 extern void PcOptionCsr1At(int frame, int enabled, int x, int y);
+extern int PcOptionMeterWidth(void);
+extern void PcOptionMeter(int frame, int meter, int x, int y, int percent, int alpha);
 extern void OptionSetAnimeCommandFade(int, int, int, int), OCommandMsgSetAnime(int, int, int, int, int, int, int);
 extern void OCommandMsgSetPos(int, int, int, int, int), OptionAnimeBackElastic(int), OptionAnimeCommandMsg(int);
-extern void OptionVifTrans(int), KPutsVifTrans(void), kSndWrapFlush(int), OSeMove(void), OSeMaru(void), OSeBatsu(void);
+extern void OptionVifTrans(int), kSndWrapFlush(int), OSeMove(void), OSeBatsu(void);
+extern void OptionAnimeCommandMsgFade(int, int *, u64 *);
+extern unsigned char ToUpper(unsigned char);
+#if DW2_REGION >= DW2_REGION_EU
+extern int OMakeMsgVifgt2(int, OptionMessagePacket *, unsigned int, unsigned int, int, int, int);
+#else
+extern int OMakeMsgVifgt(int, OptionMessagePacket *, unsigned int, int, int, int);
+#endif
 extern int wait_vsync(void);
 
 /* the pad's buttons as the option screen reads them (pad_tr: pressed this frame; pad_rp: with repeat) */
@@ -47,41 +49,28 @@ enum { PCM_UP = 0x10, PCM_RIGHT = 0x20, PCM_DOWN = 0x40, PCM_LEFT = 0x80, PCM_L2
 #define PCM_CONFIRM PCM_CIRCLE
 #endif
 
-/* the places (the screen's lines; a PAL release has 512 of them), as RECORDS has its own */
-enum { PCM_VISIBLE = 9 };
+enum { PCM_VISIBLE = 9, PCM_FADE = OC_FR(16) };
 #if DW2_REGION >= DW2_REGION_EU
-enum { PCM_Y0 = 104, PCM_STEP = 31, PCM_SEAT_Y = 104, PCM_SEAT_H = 286, PCM_SEAT_T = 26, PCM_EXIT_Y = 408, PCM_CAT_Y = 66 };
+enum { PCM_EXIT_Y = 408 };
 #else
-enum { PCM_Y0 = 96, PCM_STEP = 28, PCM_SEAT_Y = 96, PCM_SEAT_H = 264, PCM_SEAT_T = 32, PCM_EXIT_Y = 376, PCM_CAT_Y = 60 };
+enum { PCM_EXIT_Y = 376 };
 #endif
-#if DW2_REGION == DW2_REGION_FR
-enum { PCM_EXIT_X = 104 };
-#elif DW2_REGION == DW2_REGION_DE
-enum { PCM_EXIT_X = 182 };
-#elif DW2_REGION >= DW2_REGION_EU
-enum { PCM_EXIT_X = 152 };
-#else
-enum { PCM_EXIT_X = 206 };
-#endif
-#if DW2_REGION >= DW2_REGION_US
-enum { PCM_LABEL_X = 64, PCM_VALUE_X = 404, PCM_GLYPH = 12, PCM_GLYPH_H = 24 };
-#define PCM_MOJI() KWindowMojiSize(PCM_GLYPH, PCM_GLYPH_H)
-#define PCM_CAT_MOJI() KWindowMojiSize(14, 24)
-#else
-enum { PCM_LABEL_X = 56, PCM_VALUE_X = 404, PCM_GLYPH = 16, PCM_GLYPH_H = 16 };
-#define PCM_MOJI() KWindowMojiSize(PCM_GLYPH)
-#define PCM_CAT_MOJI() KWindowMojiSize(20)
-#endif
-/* the category's name stands on a line of its own under the title, in the middle (the title is as long as the
-   line in some languages), with the arrows beside it */
-enum { PCM_CAT_X = 160, PCM_CAT_W = 320, PCM_ARROW_X = 176, PCM_ARROW_Y = PCM_CAT_Y + 8, PCM_ARROW_W = 280 };
 
-static int pcm_cat, pcm_sel = -1, pcm_top;      /* the category; the row of it the cursor is on (-1: the category line) */
-static int pcm_rows[PCM_ROWS], pcm_n;           /* the category's rows, as indices of pcm_row */
-static int pcm_text[PCM_VISIBLE][2], pcm_cat_text, pcm_seat;
-static int pcm_width[PCM_VISIBLE];              /* a row's value as it is written now: how wide */
-static int pcm_redraw;                          /* 2: take the texts down; 1: put them up (a frame later, as RECORDS does) */
-static int pcm_helped;                          /* the help line that runs: 1 + row index, -1 the category's, 0 none */
+typedef struct {
+    const char *label;
+    char value[96];
+    int y, label_width, value_width, meter, percent, locked;
+#if DW2_REGION == DW2_REGION_JP
+    int name_handle;
+#endif
+} PcmLine;
+
+static int pcm_cat, pcm_sel = -1, pcm_top;   /* selected row within a category, -1 for the category itself */
+static int pcm_rows[PCM_ROWS], pcm_n;
+static const char *pcm_helped;
+static int pcm_dirty;
+static PcmLine pcm_line[1 + PCM_VISIBLE];    /* category, then the visible settings */
+static int pcm_count, pcm_right, pcm_meter_x;
 
 static void PcmCollect(void)
 {
@@ -92,11 +81,12 @@ static void PcmCollect(void)
             pcm_rows[pcm_n++] = r;
 }
 
-/* how many values a row has (0 is off), and the stored value of each: a switch 0 or 1; a list's choice k (from
-   1) is the number the game takes plus 1, PLAY AS the character's own number (28 on) */
+/* Modes store their zero-based index. Game lists keep the original values. */
 static int PcmCount(const PcmRow *r)
 {
+    if (r->list >= PCM_LIST_MODE) return pcm_modes[r->list - PCM_LIST_MODE].count;
     switch (r->list) {
+    case PCM_LIST_PERCENT: return 101;
     case PCM_LIST_WEATHER: return 1 + (int)(sizeof pcm_weather / sizeof pcm_weather[0]);
     case PCM_LIST_NPC: return 1 + PCM_NPC_LAST - PCM_NPC_FIRST + 1;
     case PCM_LIST_GUARD_MODEL: return 1 + (int)(sizeof pcm_guard_model / sizeof pcm_guard_model[0]);
@@ -113,7 +103,7 @@ static const PcmChoice *PcmList(const PcmRow *r)
 
 static int PcmStored(const PcmRow *r, int k)
 {
-    if (!k || r->list == PCM_LIST_NONE)
+    if (!k || r->list == PCM_LIST_NONE || r->list == PCM_LIST_PERCENT || r->list >= PCM_LIST_MODE)
         return k;
     if (r->list == PCM_LIST_NPC)
         return PCM_NPC_FIRST + k - 1;
@@ -123,6 +113,8 @@ static int PcmStored(const PcmRow *r, int k)
 static int PcmChoiceOf(const PcmRow *r)
 {
     int v = dw2_mods[r->id], n = PcmCount(r), k;
+    if (r->list == PCM_LIST_PERCENT)
+        return v < 0 ? 0 : v > 100 ? 100 : v;
     for (k = 0; k < n; k++)
         if (PcmStored(r, k) == v)
             return k;
@@ -140,15 +132,24 @@ static void PcmAppend(char *out, int *n, int size, const char *s)
 static void PcmValueText(const PcmRow *r, int k, char *out, int size)
 {
     int n = 0;
-    PcmAppend(out, &n, size, k ? "\033FA" : "\033FB");
-    if (!k) {
-        PcmAppend(out, &n, size, PCM_OFF);
+    if (r->list == PCM_LIST_PERCENT) {
+        if (k == 100) out[n++] = '1';
+        if (k >= 10) out[n++] = '0' + k / 10 % 10;
+        out[n++] = '0' + k % 10;
+        out[n++] = '%';
+        out[n] = 0;
+    } else if (r->list >= PCM_LIST_MODE) {
+        PcmAppend(out, &n, size, pcm_modes[r->list - PCM_LIST_MODE].text[k]);
+    } else if (r->id == MOD_HIGHER_AI && !k && MOD(VERY_HARD)) {
+        PcmAppend(out, &n, size, PCM_PARTIAL);
+    } else if (!k) {
+        PcmAppend(out, &n, size, PCT_OFF);
     } else if (r->list == PCM_LIST_NONE) {
-        PcmAppend(out, &n, size, PCM_ON);
+        PcmAppend(out, &n, size, PCT_ON);
     } else if (r->list == PCM_LIST_NPC) {
         int id = PcmStored(r, k), d;
-        PcmAppend(out, &n, size, chara_name[id]);
-        if (id >= 0x80) {               /* the troops share their names: the number tells them apart */
+        if (chara_name[id]) PcmAppend(out, &n, size, chara_name[id]);
+        if (id >= 0x80 || !n) {        /* shared or empty names, including the two unnamed officer slots */
 #if DW2_REGION == DW2_REGION_JP
             char num[] = "\201\100\202\117\202\117\202\117";    /* a full-width space and three full-width digits */
             for (d = 0; d < 3; d++)
@@ -158,7 +159,7 @@ static void PcmValueText(const PcmRow *r, int k, char *out, int size)
             for (d = 0; d < 3; d++)
                 num[1 + d] = (char)('0' + (id / (d == 0 ? 100 : d == 1 ? 10 : 1)) % 10);
 #endif
-            PcmAppend(out, &n, size, num);
+            PcmAppend(out, &n, size, n ? num : num + (DW2_REGION == DW2_REGION_JP ? 2 : 1));
         }
     } else {
         const PcmChoice *c = &PcmList(r)[k - 1];
@@ -166,73 +167,221 @@ static void PcmValueText(const PcmRow *r, int k, char *out, int size)
     }
 }
 
-static void PcmWindow(int x, int y, int w)
+static int PcmLength(const char *s)
 {
-    KPutsStandard();
-    KWindowSize(w, PCM_GLYPH_H + 4);
-    KWindowPos(x, y);
-    KWindowSetCentering(0);
-    PCM_MOJI();
+    int n = 0;
+    while (s[n]) n++;
+    return n;
 }
 
-static void PcmDropTexts(void)
-{
-    int i, j;
-    for (i = 0; i < PCM_VISIBLE; i++)
-        for (j = 0; j < 2; j++) {
-            KPutsPlconClear(pcm_text[i][j]);
-            pcm_text[i][j] = OC_NO_TEXT;
-        }
-    KPutsPlconClear(pcm_cat_text);
-    pcm_cat_text = OC_NO_TEXT;
-}
-
-static void PcmPutValue(int i)
-{
-    char line[96];
-    const PcmRow *r = &pcm_row[pcm_rows[pcm_top + i]];
-    KPutsPlconClear(pcm_text[i][1]);
-    PcmValueText(r, PcmChoiceOf(r), line, sizeof line);
-    PcmWindow(PCM_VALUE_X, PCM_Y0 + i * PCM_STEP, 640 - PCM_VALUE_X);
-    pcm_text[i][1] = KPuts(line);
-    {   /* (after the colour's three bytes; a Japanese sign is two bytes and one place) */
-        int len = 0;
-        while (line[3 + len])
-            len++;
 #if DW2_REGION == DW2_REGION_JP
-        len /= 2;
-#endif
-        pcm_width[i] = len * PCM_GLYPH;
-    }
-}
-
-static void PcmPutTexts(int appear)
+/* Japanese names in chara_name use the game's full-width character set.
+   Keep them in the native text window, in the same column as other choices. */
+static void PcmDropNames(void)
 {
     int i;
-    PcmDropTexts();
-    KPutsStandard();
-    KWindowSize(PCM_CAT_W, PCM_GLYPH_H + 4);
-    KWindowPos(PCM_CAT_X, PCM_CAT_Y);
-    KWindowSetCentering(1);
-    PCM_CAT_MOJI();
-    pcm_cat_text = KPuts(pcm_category[pcm_cat]);
-    KPutsPlMozaikuOnOff(pcm_cat_text, 1);
-    for (i = 0; i < PCM_VISIBLE && pcm_top + i < pcm_n; i++) {
-        char line[96];
-        int n = 0;
-        PcmAppend(line, &n, sizeof line, "\033FF");
-        PcmAppend(line, &n, sizeof line, pcm_row[pcm_rows[pcm_top + i]].label);
-        PcmWindow(PCM_LABEL_X, PCM_Y0 + i * PCM_STEP, PCM_VALUE_X - PCM_LABEL_X);
-        pcm_text[i][0] = KPuts(line);
-        PcmPutValue(i);
-        if (appear) {
-            KPutsPlAnimeSet(pcm_text[i][0], 1, 2 * i + OC_FR(16));
-            KPutsPlAnimeSet(pcm_text[i][1], 1, 2 * i + 1 + OC_FR(16));
-        } else {
-            KPutsPlMozaikuOnOff(pcm_text[i][0], 1);
-            KPutsPlMozaikuOnOff(pcm_text[i][1], 1);
-        }
+    for (i = 0; i < pcm_count; ++i) {
+        if (pcm_line[i].name_handle != OC_NO_TEXT)
+            KPutsPlconClear(pcm_line[i].name_handle);
+        pcm_line[i].name_handle = OC_NO_TEXT;
     }
+}
+
+static void PcmName(PcmLine *line)
+{
+    char name[100];
+    int n = 0;
+    PcmAppend(name, &n, sizeof name, "\033FB");
+    PcmAppend(name, &n, sizeof name, line->value);
+    KPutsStandard();
+    KWindowSize(line->value_width + 4, 24);
+    KWindowPos(pcm_right - line->value_width, line->y);
+    KWindowSetCentering(0);
+    KWindowMojiSize(16);
+    line->name_handle = KPuts(name);
+    KPutsPlMozaikuOnOff(line->name_handle, 1);
+}
+#endif
+
+/* Use DIFFICULTY as the template, as PcOptionSetup does for GRAPHICS.
+   The longest toggle text determines the name's limit even when the short
+   choice is showing. A change of value must never move the label. */
+static void PcmLayout(void)
+{
+    const ORow *model = &ost[1].row[0];
+    const OItem *key = &model->main, *value = &model->sub[0];
+    int pitch = ost[1].row[1].main.y - key->y;
+    int step = OC_GW(OFontSize[value->font_size]);
+    int i, room;
+#if DW2_REGION == DW2_REGION_JP
+    PcmDropNames();
+#endif
+    pcm_right = value->x + step * PcmLength(omenu[value->msg]);
+    pcm_meter_x = pcm_right - 4 * step - 8 - PcOptionMeterWidth();
+    room = pcm_right - key->x - 44;    /* the left arrow needs 28 pixels and a gap */
+    pcm_count = 1 + (pcm_n - pcm_top < PCM_VISIBLE ? pcm_n - pcm_top : PCM_VISIBLE);
+    for (i = 0; i < pcm_count; ++i) {
+        PcmLine *line = &pcm_line[i];
+        int n = 0, reserve;
+        line->meter = line->locked = 0;
+        if (!i) {
+            line->label = PCM_CATEGORY;
+            PcmAppend(line->value, &n, sizeof line->value, pcm_category[pcm_cat]);
+            reserve = 15;
+        } else {
+            const PcmRow *r = &pcm_row[pcm_rows[pcm_top + i - 1]];
+            int choice = PcmChoiceOf(r);
+            line->label = r->label;
+            PcmValueText(r, choice, line->value, sizeof line->value);
+            line->locked = dw2_mods_lock(r->id);
+            reserve = r->list == PCM_LIST_NONE ? 3 : 13;
+            if (r->id == MOD_HIGHER_AI) reserve = PcmLength(PCM_PARTIAL);
+            if (r->list >= PCM_LIST_MODE) {
+                const PcmMode *mode = &pcm_modes[r->list - PCM_LIST_MODE];
+                int k;
+                reserve = 0;
+                for (k = 0; k < mode->count; ++k) {
+                    int len = PcmLength(mode->text[k]);
+                    if (len > reserve) reserve = len;
+                }
+            }
+            if (r->list == PCM_LIST_PERCENT) {
+                line->meter = r->id == MOD_UNIT_PERCENT ? 1 : 2;
+                line->percent = choice;
+                reserve = (pcm_right - pcm_meter_x + step - 1) / step;
+            }
+        }
+        line->y = key->y + pitch * i;
+        line->label_width = PcmLength(line->label) * OC_GW(OFontSize[key->font_size]);
+        if (line->label_width > room - reserve * step)
+            line->label_width = room - reserve * step;
+        n = PcmLength(line->value);
+#if DW2_REGION == DW2_REGION_JP
+        line->name_handle = OC_NO_TEXT;
+        if ((u8)line->value[0] >= 0x80) {
+            line->value_width = n / 2 * 16;
+            PcmName(line);
+            continue;
+        }
+#endif
+        line->value_width = n * step;
+        if (line->value_width > room - line->label_width)
+            line->value_width = room - line->label_width;
+    }
+    pcm_dirty = 0;
+}
+
+/* a line's letters kept for the button prompts (dw2_prompts_draw.h) instead of drawn, while pcm_keep is not -1 */
+enum { PCM_KEEP = 96 };
+static u64 pcm_kept[PCM_KEEP][14];
+static u16 pcm_code[PCM_KEEP];
+static int pcm_keep = -1;
+
+static void PcmGlyph(int frame, u64 *w, int shadow, int fade, int code)
+{
+    if (shadow)     /* OCommandKageMake */
+        w[2] = w[5] = w[8] = w[11] = 0x180101010ULL;
+    if (fade < PCM_FADE) {
+        int anim[10] = {1, 2, 0, 128, (int)w[1], 0, 0, 0, PCM_FADE, fade};
+        OptionAnimeCommandMsgFade(frame, anim, w);
+    }
+    if (pcm_keep >= 0) {
+        if (pcm_keep < PCM_KEEP) {
+            pcm_code[pcm_keep] = (u16)code;
+            memcpy(pcm_kept[pcm_keep++], w, sizeof pcm_kept[0]);
+        }
+        return;
+    }
+    d2_tag(0, 0);
+    d2s_gourtex_words(w);
+    d2_tag_end();
+}
+
+/* Same character conversion and glyph builders as OMsg2Vifgt. Keep the
+   normal height and fit just the horizontal advance for long captions.
+   The scratch packet is consumed by the recorder before the next glyph. */
+static void PcmLetters(int frame, const OItem *item, const char *s, int x, int y, int width, int shadow, int fade)
+{
+    int height = OFontSize[item->font_size], count = PcmLength(s), i;
+    for (i = 0; i < count; ++i) {
+        OptionMessagePacket p;
+        u64 *w = p.words + 4;
+        int c = ToUpper((u8)s[i]);
+        int at = i * width / count, advance = (i + 1) * width / count - at;
+#if DW2_REGION >= DW2_REGION_EU
+        /* PAL replaced the % cell with accented letters. Use two small
+           zeroes and a slanted I from that same gold number font. */
+        if (c == '%') {
+            int half = advance / 2;
+            if (OMakeMsgVifgt2('0', &p, half, 8, item->font, x + at, y))
+                PcmGlyph(frame, w, shadow, fade, c);
+            if (OMakeMsgVifgt2('0', &p, half, 8, item->font, x + at + half, y + 8))
+                PcmGlyph(frame, w, shadow, fade, c);
+            if (OMakeMsgVifgt2('I', &p, half, height, item->font, x + at, y)) {
+                w[4] += half * 16;
+                w[7] += half * 16;
+                PcmGlyph(frame, w, shadow, fade, c);
+            }
+            continue;
+        }
+        if (!OMakeMsgVifgt2(c, &p, advance, height, item->font, x + at, y)) continue;
+#else
+        if (!OMakeMsgVifgt(c, &p, height, item->font, x + at, y)) continue;
+        /* On these releases the builder makes square quads. Adjust the
+           two right vertices only, keeping the whole texture cell. */
+        w[7] -= (height - advance) * 16;
+        w[13] -= (height - advance) * 16;
+#endif
+        PcmGlyph(frame, w, shadow, fade, c);
+    }
+}
+
+static void PcmText(int frame, const OItem *item, const char *s, int x, int y, int width, int shadow, int fade)
+{
+    if (dw2_prompts_on()) {
+        dw2_prompt_line line = { 0, (u64 *)(ocp + 0xa0) + 4, 8, gResV_div, 1, 0, gScreenX, 0, 0, 0 };
+        dw2_prompt_glyph g[PCM_KEEP];
+        int i, n;
+        pcm_keep = 0;
+        PcmLetters(frame, item, s, x, y, width, shadow, fade);
+        n = pcm_keep;
+        pcm_keep = -1;
+        for (i = 0; i < n; ++i) {
+            g[i].name = 0;
+            g[i].w = pcm_kept[i];
+            g[i].code = &pcm_code[i];
+            g[i].n = 1;
+            g[i].x = 0;
+        }
+        if (dw2_prompts_text(&line, g, n)) return;
+    }
+    PcmLetters(frame, item, s, x, y, width, shadow, fade);
+}
+
+static int PcmSelectedLine(void)
+{
+    return pcm_sel < 0 ? 0 : pcm_sel - pcm_top + 1;
+}
+
+static void PcmDrawRows(int frame, int fade)
+{
+    const ORow *model = &ost[1].row[0];
+    int i, x = model->main.x;
+    d2_open_inline();
+    d2s_env_words(ocp + 0xa0, 8);   /* OptionVifTrans's second environment, for the option letters */
+    for (i = 0; i < pcm_count; ++i) {
+        const PcmLine *line = &pcm_line[i];
+        int opacity = line->locked ? (fade * 9 + 8) / 16 : fade;
+        int raised = !line->locked && i == PcmSelectedLine() && fade == PCM_FADE;
+        if (raised)
+            PcmText(frame, &model->main, line->label, x + 2, line->y + 2, line->label_width, 1, fade);
+        PcmText(frame, &model->main, line->label, x - raised, line->y - raised, line->label_width, 0, opacity);
+#if DW2_REGION == DW2_REGION_JP
+        if (line->name_handle != OC_NO_TEXT) continue;
+#endif
+        PcmText(frame, &model->sub[0], line->value, pcm_right - line->value_width, line->y, line->value_width, 0, opacity);
+    }
+    d2_close(gVif1Packet[frame]);
 }
 
 static void PcmCategory(int step)
@@ -242,7 +391,7 @@ static void PcmCategory(int step)
     pcm_top = 0;
     if (pcm_sel >= pcm_n)
         pcm_sel = pcm_n - 1;
-    pcm_redraw = 2;
+    pcm_dirty = 1;
     OSeMove();
 }
 
@@ -250,28 +399,43 @@ static void PcmChange(int step)
 {
     const PcmRow *r = &pcm_row[pcm_rows[pcm_sel]];
     int n = PcmCount(r), k = PcmChoiceOf(r);
-    k = ((k + step) % n + n) % n;
-    dw2_mods[r->id] = PcmStored(r, k);
-    if (r->id == MOD_WIDESCREEN && PcoHost()) {
-        /* WIDESCREEN is the host's own wide picture (GRAPHICS, ASPECT RATIO): on is 16:9, off 4:3. A host that
-           cannot draw wide keeps 4:3, and the row says so. */
-        dw2_host->set_setting(DW2_OPT_ASPECT, dw2_mods[r->id] ? 1 : 0);
-        dw2_mods[r->id] = dw2_host->setting(DW2_OPT_ASPECT) != 0;
+    if (r->list == PCM_LIST_PERCENT) {
+        int next = k + step;
+        if (next < 0) next = 0;
+        if (next >= n) next = n - 1;
+        if (next == k) return;
+        k = next;
+    } else {
+        k = ((k + step) % n + n) % n;
     }
-    dw2_mods_changed(r->id);
-    PcmPutValue(pcm_sel - pcm_top);
-    KPutsPlMozaikuOnOff(pcm_text[pcm_sel - pcm_top][1], 1);
+    if (!dw2_mods_set(r->id, PcmStored(r, k))) return;
+    pcm_dirty = 1;
     OSeMove();
 }
 
-/* the help line: the row's, or the category line's */
+/* Let the player highlight a dimmed setting to see what controls it. */
+static const char *PcmAdvice(void)
+{
+    const PcmRow *row;
+    if (pcm_sel < 0) return PCM_CATEGORY_HELP;
+    row = &pcm_row[pcm_rows[pcm_sel]];
+    switch (dw2_mods_lock(row->id)) {
+    case DW2_MOD_ALL_UNITS: return PCM_COUNT_HELP;
+    case DW2_MOD_HIDDEN_MAP: return PCM_HUD_HELP;
+    case DW2_MOD_AGGRESSIVE: return PCM_AI_HELP;
+    case DW2_MOD_VERY_HARD: return PCM_HARD_HELP;
+    case DW2_MOD_BOTH_PRESETS: return PCM_BOTH_HELP;
+    }
+    if (row->id == MOD_HIGHER_AI && MOD(VERY_HARD)) return PCM_PARTIAL_HELP;
+    return row->help;
+}
+
 static void PcmHelp(void)
 {
-    int want = pcm_sel < 0 ? -1 : 1 + pcm_rows[pcm_sel];
-    if (want == pcm_helped && KPutsLoopChk())
-        return;
+    const char *want = PcmAdvice();
+    if (want == pcm_helped && KPutsLoopChk()) return;
     OptionAdviceStandard();
-    KPutsLoop((char *)(pcm_sel < 0 ? PCM_CATEGORY_HELP : pcm_row[pcm_rows[pcm_sel]].help));
+    KPutsLoop((char *)want);
     pcm_helped = want;
 }
 
@@ -292,36 +456,47 @@ static void PcmMessage(int frame, int id, int x, int y, int kind)
     }
 }
 
-static int PcmRowY(void)
+static void PcmDraw(int frame, int fade)
 {
-    extern int *PcOptionModsItem(void);      /* pc_option_rows.h: the row's x and y in the main menu, as shown */
-    return PcOptionModsItem()[1];
+    const PcmLine *sel;
+    int cursor = fade == PCM_FADE, width;
+    if (pcm_dirty) PcmLayout();
+    sel = &pcm_line[PcmSelectedLine()];
+    OCommandMsgOnOff(frame, 0, OC(int, OC_TIP), 0, 1);
+    PcmMessage(frame, PCO_MODS_TEXT + 97, 16, 20, 2);
+    PcmMessage(frame, 61 + 97, (640 - PcmLength(omenu[61]) * (int)OC_GW(OFontSize[0])) / 2, PCM_EXIT_Y, 0);
+    PcOptionCsr1At(frame, cursor, ost[1].row[0].main.x - 1, sel->y - 1);
+    width = sel->meter ? pcm_right - pcm_meter_x : sel->value_width;
+    OptionCsr23FreePut(frame, cursor && !sel->locked, pcm_right - width - 28, sel->y - 2 * gResV_div, width + 36);
 }
 
-static void PcmDraw(int frame)
+static void PcmSpin(int frame, int fade)
 {
-    int id = PCO_MODS_TEXT + 97;
-    OCommandMsgOnOff(frame, 0, OC(int, OC_TIP), 0, 1);      /* the main menu's rows stay away */
-    PcmMessage(frame, id, 16, 20, 2);
-    PcmMessage(frame, 61 + 97, PCM_EXIT_X, PCM_EXIT_Y, 0);  /* PUSH O TO EXIT (the table's own text) */
-    if (pcm_sel < 0) {
-        PcOptionCsr1At(frame, 0, 0, 0);
-        OptionCsr23FreePut(frame, 1, PCM_ARROW_X, PCM_ARROW_Y, PCM_ARROW_W);
-    } else {
-        int y = PCM_Y0 + (pcm_sel - pcm_top) * PCM_STEP;
-        PcOptionCsr1At(frame, 1, PCM_LABEL_X, y + 2);
-        OptionCsr23FreePut(frame, 1, PCM_VALUE_X - 26, y + 8, pcm_width[pcm_sel - pcm_top] + 34);
-    }
-}
-
-static void PcmSpin(int frame)
-{
+    int i;
     OptionAnimeBackElastic(frame);
     OptionAnimeCommandMsg(frame);
     OC(int, OC_TICKS)++;
+    for (i = 0; i < pcm_count && fade > 0; ++i) {
+        const PcmLine *line = &pcm_line[i];
+        if (line->meter)
+            PcOptionMeter(frame, line->meter, pcm_meter_x, line->y, line->percent, fade * 128 / PCM_FADE);
+    }
     OptionVifTrans(frame);
+    for (i = 6; i <= 13; ++i) PcoList(i)->flags = 0;
+    if (fade > 0) PcmDrawRows(frame, fade);
     KPutsVifTrans();
     kSndWrapFlush(1);
+}
+
+/* A shoulder button can move from the end of a long list into
+   another category whose selected row is also below the first page. */
+static void PcmScroll(void)
+{
+    int old = pcm_top;
+    if (pcm_sel < 0) pcm_top = 0;
+    else if (pcm_sel < pcm_top) pcm_top = pcm_sel;
+    else if (pcm_sel >= pcm_top + PCM_VISIBLE) pcm_top = pcm_sel - PCM_VISIBLE + 1;
+    if (pcm_top != old) pcm_dirty = 1;
 }
 
 static int PcmInput(void)
@@ -334,24 +509,12 @@ static int PcmInput(void)
     if (tr & PCM_L1) { PcmCategory(-1); return 0; }
     if (tr & PCM_R1) { PcmCategory(1); return 0; }
     if (rp & PCM_UP) {
-        if (pcm_sel >= 0) {
-            pcm_sel--;
-            if (pcm_sel >= 0 && pcm_sel < pcm_top) { pcm_top = pcm_sel; pcm_redraw = 2; }
-        } else {                                /* from the category line round to the last row */
-            pcm_sel = pcm_n - 1;
-            if (pcm_sel >= pcm_top + PCM_VISIBLE) { pcm_top = pcm_sel - PCM_VISIBLE + 1; pcm_redraw = 2; }
-        }
+        pcm_sel = pcm_sel < 0 ? pcm_n - 1 : pcm_sel - 1;
         OSeMove();
         return 0;
     }
     if (rp & PCM_DOWN) {
-        if (pcm_sel + 1 < pcm_n) {
-            pcm_sel++;
-            if (pcm_sel >= pcm_top + PCM_VISIBLE) { pcm_top = pcm_sel - PCM_VISIBLE + 1; pcm_redraw = 2; }
-        } else {
-            pcm_sel = -1;
-            if (pcm_top) { pcm_top = 0; pcm_redraw = 2; }
-        }
+        pcm_sel = pcm_sel + 1 < pcm_n ? pcm_sel + 1 : -1;
         OSeMove();
         return 0;
     }
@@ -370,69 +533,55 @@ static int PcmInput(void)
 /* the row was confirmed: the screen, until it is left */
 static void PcModsLoop(int frame)
 {
-    int id = PCO_MODS_TEXT + 97, i, first, x = PcOptionModsItem()[0], y = PcmRowY(), done = 0;
-    for (i = 0; i < PCM_VISIBLE; i++)
-        pcm_text[i][0] = pcm_text[i][1] = OC_NO_TEXT;
-    pcm_cat_text = OC_NO_TEXT;
+    const int *place = PcOptionModsItem();
+    int id = PCO_MODS_TEXT + 97, first, x = place[0], y = place[1];
+    int fade = 0, done = 0;
+    pcm_count = 0;
     pcm_helped = 0;
-    pcm_redraw = 0;
-    dw2_mods[MOD_WIDESCREEN] = PcoHost() && dw2_host->setting(DW2_OPT_ASPECT) != 0;
+    pcm_dirty = 1;
     PcmCollect();
     if (pcm_sel >= pcm_n)
         pcm_sel = pcm_n - 1;
+    PcmScroll();
     OptionCsr1Put(frame, 0);
     OptionCsr23Put(frame, 0);
     OptionAdviceOnOff(frame, 0, 65535);
     OptionSetAnimeCommandFade(frame, 1, 0, id);
     OCommandMsgSetAnime(frame, id, 4, x, y, 16, 20);
-    PcmPutTexts(1);
-    KWindowBCol(4);
-    pcm_seat = KPutsSeatXYWHT(0, PCM_SEAT_Y, 640, PCM_SEAT_H, PCM_SEAT_T);
-    KWindowBCol(0);
     for (first = 1; PcoList(id)->head && PcoList(id)->head->animation[1].active; first = 0) {
         if (!first) {
             frame = wait_vsync();
             if (OptionAbort())
                 break;
         }
-        PcmSpin(frame);
+        PcmSpin(frame, 0);
     }
     while (!done) {
         frame = wait_vsync();
         if (OptionAbort())
             break;
-        PcmDraw(frame);
+        done = PcmInput();
+        PcmScroll();
+        if (fade < PCM_FADE) ++fade;
+        PcmDraw(frame, fade);
         PcmHelp();
-        if (pcm_redraw == 2) {
-            PcmDropTexts();
-            pcm_redraw = 1;
-        } else if (pcm_redraw == 1) {
-            PcmPutTexts(0);
-            pcm_redraw = 0;
-        } else {
-            done = PcmInput();
-        }
-        PcmSpin(frame);
+        PcmSpin(frame, fade);
     }
     dw2_mods_save();
-    /* down again, as RECORDS goes */
     frame = wait_vsync();
-    OptionCsr23FreePut(frame, 0, PCM_ARROW_X, PCM_ARROW_Y, PCM_ARROW_W);
+    OptionCsr23FreePut(frame, 0, 0, 0, 0);
     PcOptionCsr1At(frame, 0, 0, 0);
     if (KPutsLoopChk())
         KPutsLoopClear();
     PcoList(61 + 97)->flags = 0;
-    for (i = 0; i < PCM_VISIBLE; i++) {
-        int j;
-        for (j = 0; j < 2; j++) {
-            KPutsPlAnimeSet(pcm_text[i][j], 2, 2 * i + j + OC_FR(16));
-            KPutsPlAnimeSet(pcm_text[i][j], 3, 2 * i + j + OC_FR(16));
-            pcm_text[i][j] = OC_NO_TEXT;
-        }
+#if DW2_REGION == DW2_REGION_JP
+    {
+        int i;
+        for (i = 0; i < pcm_count; ++i)
+            if (pcm_line[i].name_handle != OC_NO_TEXT)
+                KPutsFade(pcm_line[i].name_handle, 1, PCM_FADE);
     }
-    KPutsPlconClear(pcm_cat_text);
-    pcm_cat_text = OC_NO_TEXT;
-    KPutsSeatNoClear(pcm_seat);
+#endif
     OptionSetAnimeCommandFade(frame, 2, 0, id);
     OCommandMsgSetAnime(frame, id, 3, 16, 20, x - 1, y - 1);
     for (first = 1; PcoList(id)->head && PcoList(id)->head->animation[1].active; first = 0) {
@@ -441,7 +590,8 @@ static void PcModsLoop(int frame)
             if (OptionAbort())
                 break;
         }
-        PcmSpin(frame);
+        if (fade > 0) --fade;
+        PcmSpin(frame, fade);
     }
     KPutsClear();
     KPutsStandard();

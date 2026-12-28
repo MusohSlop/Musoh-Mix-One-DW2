@@ -81,9 +81,19 @@ void SetPlane__9CEffect3DPfiP13CBaseModelObj(Obj*,Vector*,int,Actor*);
 #if DW2_REGION >= DW2_REGION_EU
 /* SLES_500.57: case 3 starts motion 42 at frame 21 and rebuilds the base matrices from the skeleton nodes. */
 struct Node247{char pad[16];float scale[3];float pad1;float rotate[3];float pad2;float translate[3];};
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* PC: CModelData::SSkeletonObj (include/177_ModelObj.h) has three pointers after node, and CModelData the prim
+   pointer before skeleton: 0xa0-byte records at 0x10 in 64-bit. With the PS2's 0x90 the second node on was read
+   from the wrong record, and the attract opening ended at a null node (EU, FR, DE x64) */
+struct Skeleton247{char pad[128];Node247*node;void*tail[3];};
+struct ModelHeader247{char pad[16];int count;};
+struct ModelData247{union{ModelHeader247*header;char*raw;};void*prims;Skeleton247*skeleton;
+#else
 struct Skeleton247{char pad[128];Node247*node;char pad2[12];};
 struct ModelHeader247{char pad[16];int count;};
-struct ModelData247{union{ModelHeader247*header;char*raw;};int pad;Skeleton247*skeleton;int GetNodeCount(){return header->count;}Skeleton247*GetSkeleton(int i){return &skeleton[i];}};
+struct ModelData247{union{ModelHeader247*header;char*raw;};int pad;Skeleton247*skeleton;
+#endif
+  int GetNodeCount(){return header->count;}Skeleton247*GetSkeleton(int i){return &skeleton[i];}};
 extern "C" {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 void*memset(void*,int,__SIZE_TYPE__);

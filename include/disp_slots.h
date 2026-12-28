@@ -7,9 +7,9 @@
    gMaxDispUnitGame, 20 in the US and Japanese releases) are drawn, and only units in a slot are drawn, hit, pushed,
    knocked down and given a shadow or a name.
 
-   PC: EVERY UNIT DRAWN (a Modifications switch, port/src/disp_slots.c) gives a battle loaded while it is on
-   DISP_UNITS_MAX slots of each kind and a list of DISP_LIST_MAX, in memory of their own beside the heap, so every
-   unit the game puts in view is drawn and takes part. Otherwise the numbers are the PS2's and the slots are where the
+   PC: UNIT COUNT above 0% gives a battle DISP_UNITS_MAX slots of each kind and a list of DISP_LIST_MAX, in
+   memory of their own beside the heap. SortDispList keeps the nearest units up to a share of the extra units in
+   view. At 100% they all take part. At 0% the numbers are the PS2's and the slots are where the
    PS2 had them, in the game's heap. DISP_UNITS and DISP_LIST are the battle's own numbers, set when its slots are
    made (InitDispBuffer) and kept until they are freed (FreeDispBuffer).
 
@@ -32,10 +32,13 @@ extern void *dw2_disp_list_at;
 /* CheckAttack: an attacker's hits on the targets from slot 64 on, (DISP_UNITS_MAX - 64) / 64 words for each slot */
 extern unsigned long long *dw2_hit_more;
 #define DW2_HIT_MORE_WORDS ((DISP_UNITS_MAX - 64 + 63) / 64)
+/* One past the last extended word touched in the current swing, per slot. */
+extern unsigned char dw2_hit_words_used[DISP_UNITS_MAX];
 /* the name plates (MKNJ_DrawName.c): the pool's, two frames' of DISP_UNITS, or 0 for the game's MKNJ_NamePkt */
 extern void *dw2_mknj_plates;
 void dw2_mknj_plates_open(void);   /* MKNJ_DrawName.c: the pool's plates, copied from the game's */
-/* the slots' memory: big when EVERY UNIT DRAWN is on, the game's heap otherwise (port/src/disp_slots.c) */
+int dw2_disp_budget(int eligible, int capacity);   /* how many of the sorted candidates can take a slot */
+/* the slots' memory: expanded above 0%, the game's heap otherwise (port/src/disp_slots.c) */
 void dw2_disp_battle(void);     /* InitDispData: the slots InitDispBuffer makes next are a battle's (not a menu's) */
 void dw2_disp_open(void);       /* InitDispBuffer, before the slots are made: choose the numbers and the memory */
 void dw2_disp_made(void);       /* after they are made: further allocations go to the heap again */

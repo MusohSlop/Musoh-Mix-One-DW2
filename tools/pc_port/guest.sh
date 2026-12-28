@@ -14,10 +14,13 @@ set -e
 NAME=$1; shift || true
 [ -n "$NAME" ] || { echo "usage: guest.sh NAME [COMMAND]"; exit 2; }
 cd "$(dirname "$0")/../.."
-RT="/f/Claude Decomps/DW2/local-runtime"
+RT="${DW2_LOCAL_RUNTIME:-../local-runtime}"
 K=${TMPDIR:-/tmp}/dw2-guest-$$; mkdir -p "$K" && cp "$RT/dw2-vm-ssh" "$RT/known_hosts" "$K/" && chmod 600 "$K/dw2-vm-ssh"
 trap 'rm -rf "$K"' EXIT              # (ssh reads a known-hosts path with a space as two files)
 SSH() { ssh -F /dev/null -i "$K/dw2-vm-ssh" -o BatchMode=yes -o ConnectTimeout=10 -o UserKnownHostsFile="$K/known_hosts" -o StrictHostKeyChecking=yes -p 22647 dw2@127.0.0.1 "$@"; }
+# (without these every link silently leaves game functions as stubs: HANDOFF.md, "The guest's toolchain")
+SSH 'test -s ~/wt/mainscratch/build/sdk_rebuild/results.json && test -e ~/wt/mainscratch/tools/ee-gcc/ee' || {
+    echo "guest.sh: the guest's ~/wt/mainscratch is missing or incomplete (docs/pc_port/native/HANDOFF.md)" >&2; exit 2; }
 git ls-files --cached --others --exclude-standard -z | tar cf - --null -T - | \
   SSH "rm -rf ~/wt/$NAME && mkdir -p ~/wt/$NAME/build ~/wt/$NAME/inputs /tmp/$NAME && cd ~/wt/$NAME && tar xf - && ln -sfn ~/wt/mainscratch/build/sdk_rebuild build/sdk_rebuild && ln -sfn ~/wt/mainscratch/inputs/extracted inputs/extracted && mkdir -p artifacts && ln -sfn ~/wt/mainscratch/artifacts/sdk_assisted artifacts/sdk_assisted && for d in ee-gcc ee-gcc-variants mips-binutils; do for e in ~/wt/mainscratch/tools/\$d/*; do [ -e tools/\$d/\$(basename \$e) ] || ln -s \$e tools/\$d/; done; done"
 [ -n "$1" ] && SSH "cd ~/wt/$NAME && export LANE=$NAME OUT=/tmp/$NAME && $1"

@@ -92,10 +92,33 @@ static __inline__ float dw2n_div_q(float s, float t)
     return dw2n_out(a / b);
 }
 
+#if __SIZEOF_POINTER__ == 8
+typedef float dw2n_vec __attribute__((vector_size(16)));
+typedef int dw2n_ivec __attribute__((vector_size(16)));
+
+/* The game thread's MXCSR flushes denormals and rounds toward zero. A product
+   or sum of finite inputs thus saturates on overflow. Sanitize packed game
+   data once on load, preserving signs, including those of NaN bit patterns. */
+static __inline__ dw2n_vec dw2n_row(const dw2n_q *q)
+{
+    dw2n_ivec u, bad;
+    __builtin_memcpy(&u, q, sizeof u);
+    bad = (u & 0x7f800000) == 0x7f800000;
+    return (dw2n_vec)(u ^ ((u ^ 0x7f7fffff) & bad & 0x7fffffff));
+}
+#endif
+
 /* m x v (the ACC chain MULA x, MADDA y, MADDA z, MADD w) for the lanes of one output row */
 static __inline__ dw2n_q dw2n_xform(const dw2n_q *m, const dw2n_q *v)
 {
     dw2n_q r;
+#if __SIZEOF_POINTER__ == 8
+    dw2n_vec b = dw2n_row(v), acc = dw2n_row(m) * b[0];
+    acc = acc + dw2n_row(m + 1) * b[1];
+    acc = acc + dw2n_row(m + 2) * b[2];
+    acc = acc + dw2n_row(m + 3) * b[3];
+    __builtin_memcpy(&r, &acc, sizeof r);
+#else
     int k;
     for (k = 0; k < 4; k++) {
         float acc = dw2n_mul(m[0].f[k], v->f[0]);
@@ -103,6 +126,7 @@ static __inline__ dw2n_q dw2n_xform(const dw2n_q *m, const dw2n_q *v)
         acc = dw2n_madd(acc, m[2].f[k], v->f[2]);
         r.f[k] = dw2n_madd(acc, m[3].f[k], v->f[3]);
     }
+#endif
     return r;
 }
 
@@ -119,17 +143,27 @@ static __inline__ void dw2n_copy16(void *destination, const void *source)
 static __inline__ void dw2n_vsub_xyzw(void *out, const void *left, const void *right)
 {
     dw2n_q a = dw2n_load(left), b = dw2n_load(right), r;
+#if __SIZEOF_POINTER__ == 8
+    dw2n_vec diff = dw2n_row(&a) - dw2n_row(&b);
+    __builtin_memcpy(&r, &diff, sizeof r);
+#else
     int k;
     for (k = 0; k < 4; k++)
         r.f[k] = dw2n_sub(a.f[k], b.f[k]);
+#endif
     dw2n_store(out, &r);
 }
 static __inline__ void dw2n_vadd_xyzw(void *out, const void *left, const void *right)
 {
     dw2n_q a = dw2n_load(left), b = dw2n_load(right), r;
+#if __SIZEOF_POINTER__ == 8
+    dw2n_vec sum = dw2n_row(&a) + dw2n_row(&b);
+    __builtin_memcpy(&r, &sum, sizeof r);
+#else
     int k;
     for (k = 0; k < 4; k++)
         r.f[k] = dw2n_add(a.f[k], b.f[k]);
+#endif
     dw2n_store(out, &r);
 }
 
@@ -147,17 +181,30 @@ static __inline__ void dw2n_vadd_clamp02(void *out, const void *left, const void
 static __inline__ void dw2n_vscale_xyz(void *out, const void *source, float factor)
 {
     dw2n_q a = dw2n_load(source);
+#if __SIZEOF_POINTER__ == 8
+    dw2n_q f = { { factor, factor, factor, 0 } };
+    dw2n_vec scaled = dw2n_row(&a) * dw2n_row(&f);
+    /* W can be a flag word. Preserve all its bits, even a NaN payload. */
+    __builtin_memcpy(a.f, &scaled, 12);
+#else
     int k;
     for (k = 0; k < 3; k++)
         a.f[k] = dw2n_mul(a.f[k], factor);
+#endif
     dw2n_store(out, &a);
 }
 static __inline__ void dw2n_vscale_xyzw(void *out, const void *source, float factor)
 {
     dw2n_q a = dw2n_load(source);
+#if __SIZEOF_POINTER__ == 8
+    dw2n_q f = { { factor, factor, factor, factor } };
+    dw2n_vec scaled = dw2n_row(&a) * dw2n_row(&f);
+    __builtin_memcpy(&a, &scaled, sizeof a);
+#else
     int k;
     for (k = 0; k < 4; k++)
         a.f[k] = dw2n_mul(a.f[k], factor);
+#endif
     dw2n_store(out, &a);
 }
 
@@ -165,8 +212,13 @@ static __inline__ void dw2n_vscale_xyzw(void *out, const void *source, float fac
 static __inline__ float dw2n_vdot3(const void *left, const void *right)
 {
     dw2n_q a = dw2n_load(left), b = dw2n_load(right);
+#if __SIZEOF_POINTER__ == 8
+    dw2n_vec p = dw2n_row(&a) * dw2n_row(&b);
+    return (p[0] + p[1]) + p[2];
+#else
     float x = dw2n_mul(a.f[0], b.f[0]), y = dw2n_mul(a.f[1], b.f[1]), z = dw2n_mul(a.f[2], b.f[2]);
     return dw2n_add(dw2n_add(x, y), z);
+#endif
 }
 
 /* ee_unit_matrix (_nomem): the identity, row 3 stored first */
@@ -432,6 +484,17 @@ extern dw2n_clip_state dw2n_clip;
 /* VCLIPw.xyz: x > |w| 1, x < -|w| 2, y 4 and 8, z 16 and 32 */
 static __inline__ unsigned int dw2n_clipw(const dw2n_q *p, float w)
 {
+#if __SIZEOF_POINTER__ == 8
+    /* Expand the positive and negative XYZ masks into alternating VU bits.
+       The input row and the separate W operand can contain packed data. */
+    static const unsigned char spread[8] = { 0, 1, 4, 5, 16, 17, 20, 21 };
+    unsigned int mag = dw2n_bits(w) & 0x7fffffffu;
+    float limit = dw2n_float(mag < 0x7f800000u ? mag : 0x7f7fffffu);
+    dw2n_vec v = dw2n_row(p), a = { limit, limit, limit, limit };
+    int pos = __builtin_ia32_movmskps((dw2n_vec)(v > a));
+    int neg = __builtin_ia32_movmskps((dw2n_vec)(v < -a));
+    return spread[pos & 7] | (spread[neg & 7] << 1);
+#else
     double ww = dw2n_in(w), x = dw2n_in(p->f[0]), y = dw2n_in(p->f[1]), z = dw2n_in(p->f[2]);
     unsigned int f = 0;
     if (ww < 0)
@@ -443,6 +506,7 @@ static __inline__ unsigned int dw2n_clipw(const dw2n_q *p, float w)
     if (z > ww) f |= 16;
     if (z < -ww) f |= 32;
     return f;
+#endif
 }
 
 /* ee_vu0_load_wc_matrices */
@@ -485,12 +549,18 @@ static __inline__ void dw2n_clip_bbox8(int which, int *first, int *second)
     for (k = 0; k < 8; k++) {
         dw2n_q r;
         const dw2n_q *c = &dw2n_clip.corner[k];
+#if __SIZEOF_POINTER__ == 8
+        dw2n_q point = *c;
+        point.f[3] = 1.0f;
+        r = dw2n_xform(m, &point);
+#else
         for (lane = 0; lane < 4; lane++) {
             float acc = dw2n_mul(m[0].f[lane], c->f[0]);
             acc = dw2n_madd(acc, m[1].f[lane], c->f[1]);
             acc = dw2n_madd(acc, m[2].f[lane], c->f[2]);
             r.f[lane] = dw2n_madd(acc, m[3].f[lane], 1.0f);
         }
+#endif
         f[k >> 2] = f[k >> 2] << 6 | dw2n_clipw(&r, r.f[3]);
     }
     *first = (int)f[0];

@@ -9,13 +9,14 @@
      OPTION        GRAPHICS      the page below, where the PS2 game has SCREEN ADJUST (which moves the picture
                                  on a television and does nothing here)
      GRAPHICS      RESOLUTION    640X448 ... 3840X2688            dw2_host.h DW2_OPT_SCALE
-                   FRAME RATE    30  60  120  UNLOCKED            DW2_OPT_FPS (1000: as many as the display shows)
+                   FRAME RATE    30  60  120  240  UNLOCKED            DW2_OPT_FPS (1000: as many as the display shows)
                    SCREEN MODE   WINDOW  FULL SCREEN  BORDERLESS  DW2_OPT_WINDOW
                    VSYNC         OFF  ON                          DW2_OPT_VSYNC
                    ASPECT RATIO  4:3  16:10  16:9  21:9           DW2_OPT_ASPECT (0, 3, 1, 2)
-                   ANTI-ALIASING OFF  2X  4X                      DW2_OPT_AA
+                   ANTI-ALIASING OFF  FXAA  MSAA 2X  MSAA 4X       DW2_OPT_AA
                    DEFAULT, EXIT (as GAME OPTIONS has them)
      GAME OPTIONS  MOVIES        ORIGINAL  SUBTITLED              DW2_OPT_MOVIES  (only with a mod disc: DW2_OPT_MOD)
+                   BUTTON PROMPTS  AUTOMATIC  PLAYSTATION  XBOX  SWITCH  STEAM  KEYBOARD  ORIGINAL   DW2_OPT_PROMPTS
      CONTROLLER    CAMERA STICK  OFF  ON                          DW2_OPT_CAMSTICK
                    CAMERA SPEED X, CAMERA SPEED Y   a bar each, as the volumes have   DW2_OPT_CAMSPEED_X, _Y
      SOUND         TEXT          the releases that can run        DW2_OPT_TEXT    (that release's game takes this
@@ -27,18 +28,19 @@
    memory card saves), only while its page is on the screen, with what gstatus held there put back after; it
    follows the host every frame (the host's function keys change the settings too).
 
-   Texts: a text of the table is omenu[n] with message id 97 + n; row i here has the label 77 + 7 i and the
-   choices after it, six at most (PCO_STRIDE; 047_option.h OC_LISTS). The message pool has about a hundred glyphs to spare, so a page's
+   Texts: a text of the table is omenu[n] with message id 97 + n; the rows here have
+   the numbers from 77 on, each its label and then its choices (PcoLabelText; below PCO_MODS_TEXT). The message pool has about a hundred glyphs to spare, so a page's
    labels have glyphs only while the page is on the screen, and of a row's choices only the one it shows. */
 #ifndef PC_OPTION_ROWS_H
 #define PC_OPTION_ROWS_H
 #include "dw2_host.h"
+#include "pc_aa.h"
 #include "pc_option_text.h"             /* PCT_*: every text below, in the release's language */
 #include "pc_mods_text.h"               /* PCM_*: the MODIFICATIONS screen's (pc_mods_menu.h, at the end) */
 
-enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 6, PCO_STRIDE = 7 /* a row's texts: its label and its choices */,
+enum { PCO_TEXT = 77, PCO_END = 76, PCO_CHOICES = 7, PCO_FOUND = 6 /* the most choices of a row whose choices are found (dyn) */,
        PCO_GRAPHICS = 6 /* the page of the display rows: SCREEN ADJUST's in the PS2 game */,
-       PCO_DYN_TEXT = 1, PCO_DYN_VOICE = 2 /* PcoRow.dyn: the choices are found when the screen opens */ };
+       PCO_DYN_TEXT = 1, PCO_DYN_VOICE = 2, PCO_DYN_AA = 3 /* PcoRow.dyn: the choices are found when the screen opens */ };
 
 typedef struct {
     int page;                       /* the page of ost it is on; a page's rows stand together here, in order */
@@ -57,6 +59,8 @@ typedef struct {
 
 static PcoRow pco_row[] = {
     { 1, PCT_MOVIES, PCT_MOVIES_HELP, DW2_OPT_MOVIES, 0, 2, { PCT_MOVIES_0, PCT_MOVIES_1 }, { 0, 1 }, DW2_OPT_MOD },
+    { 1, PCT_PROMPTS, PCT_PROMPTS_HELP, DW2_OPT_PROMPTS, 0, 7,
+      { PCT_PROMPTS_0, "PLAYSTATION", "XBOX", "SWITCH", "STEAM", PCT_PROMPTS_5, PCT_PROMPTS_6 }, { 0, 1, 2, 3, 4, 5, 6 } },
     { 2, PCT_CAMSTICK, PCT_CAMSTICK_HELP, DW2_OPT_CAMSTICK, 1, 2, { PCT_OFF, PCT_ON }, { 0, 1 } },
     { 3, PCT_TEXT, PCT_TEXT_HELP,
       DW2_OPT_TEXT, 0, 0, { 0 }, { 0 }, 0, PCO_DYN_TEXT },
@@ -70,24 +74,30 @@ static PcoRow pco_row[] = {
 #endif
     /* the setting counts in ticks: every second tick, every tick, every tick and one picture between. With PAL
        timing a tick is 1/50 s (dw2_regions.h), so there the same three settings are 25, 50 and 100 pictures */
+#if __SIZEOF_POINTER__ == 8
+    { PCO_GRAPHICS, PCT_FPS, PCT_FPS_HELP, DW2_OPT_FPS, 60, 5,
+#if DW2_PAL
+      { "25", "50", "100", "240", PCT_UNLOCKED }, { 30, 60, 120, 240, 1000 } },
+#else
+      { "30", "60", "120", "240", PCT_UNLOCKED }, { 30, 60, 120, 240, 1000 } },
+#endif
+#else
     { PCO_GRAPHICS, PCT_FPS, PCT_FPS_HELP, DW2_OPT_FPS, 60, 4,
 #if DW2_PAL
       { "25", "50", "100", PCT_UNLOCKED }, { 30, 60, 120, 1000 } },
 #else
       { "30", "60", "120", PCT_UNLOCKED }, { 30, 60, 120, 1000 } },
 #endif
+#endif
     { PCO_GRAPHICS, PCT_MODE, PCT_MODE_HELP, DW2_OPT_WINDOW, 0, 3, { PCT_MODE_0, PCT_MODE_1, PCT_MODE_2 }, { 0, 1, 2 } },
     { PCO_GRAPHICS, PCT_VSYNC, PCT_VSYNC_HELP, DW2_OPT_VSYNC, 0, 2, { PCT_OFF, PCT_ON }, { 0, 1 } },
     { PCO_GRAPHICS, PCT_ASPECT, PCT_ASPECT_HELP, DW2_OPT_ASPECT, 0, 4, { "4:3", "16:10", "16:9", "21:9" }, { 0, 3, 1, 2 } },
-    { PCO_GRAPHICS, PCT_AA, PCT_AA_HELP, DW2_OPT_AA, 0, 3, { PCT_OFF, "2X", "4X" }, { 0, 1, 2 } },
-    /* (rows with a label and no choice texts go last: a row's texts are numbered 77 + 7 x its place here, and the
-       message lists end at OC_LISTS) */
+    { PCO_GRAPHICS, PCT_AA, PCT_AA_HELP, DW2_OPT_AA, 0, 0, { 0 }, { 0 }, 0, PCO_DYN_AA },
     { 2, PCT_CAMX, PCT_CAMX_HELP,
       DW2_OPT_CAMSPEED_X, 7, 16, { 0 }, { 0 }, 0, 0, 1 },
     { 2, PCT_CAMY, PCT_CAMY_HELP,
       DW2_OPT_CAMSPEED_Y, 7, 16, { 0 }, { 0 }, 0, 0, 2 },
 };
-typedef char pco_texts_fit[PCO_TEXT + PCO_STRIDE * (int)(sizeof pco_row / sizeof pco_row[0] - 1) + 97 < OC_LISTS ? 1 : -1];
 #define PCO_ROWS ((int)(sizeof pco_row / sizeof pco_row[0]))
 /* where a page's rows go in (before its DEFAULT), by page */
 static const signed char pco_at[8] = { -1, 1, 3, 4, -1, -1, 0, -1 };
@@ -105,14 +115,22 @@ static int pco_hide[sizeof pco_row / sizeof pco_row[0]];    /* a row with nothin
 static void PcoDynamic(void)
 {
     static const char *const name[5] = { PCT_LANG_JP, PCT_LANG_EN, PCT_LANG_EN, PCT_LANG_FR, PCT_LANG_DE };
-    int index[PCO_CHOICES], lang[PCO_CHOICES], r, k, n;
+    int index[PCO_FOUND], lang[PCO_FOUND], r, k, n;
     for (r = 0; r < (int)(sizeof pco_row / sizeof pco_row[0]); r++) {
         PcoRow *d = &pco_row[r];
         pco_hide[r] = 0;
         if (!d->dyn)
             continue;
         n = 0;
-        if (d->dyn == PCO_DYN_TEXT && dw2_host->version >= 7) {
+        if (d->dyn == PCO_DYN_AA) {
+            static const char *const labels[DW2_AA_COUNT] = { PCT_OFF, "FXAA", "MSAA 2X", "MSAA 4X" };
+            unsigned int have = (unsigned int)dw2_host->setting(DW2_OPT_AA_HAVE);
+            for (k = 0; k < DW2_AA_COUNT; ++k)
+                if (have & (1u << k)) {
+                    d->text[n] = labels[k];
+                    d->value[n++] = k;
+                }
+        } else if (d->dyn == PCO_DYN_TEXT && dw2_host->version >= 7) {
             unsigned int have = (unsigned int)dw2_host->setting(DW2_OPT_TEXT_HAVE);
             for (k = 0; k < 5; k++)
                 if (have >> k & 1) {    /* (both English releases there: say which) */
@@ -121,7 +139,7 @@ static void PcoDynamic(void)
                 }
             d->reset = DW2_REGION;      /* DEFAULT leaves the text as it is */
         } else if (d->dyn == PCO_DYN_VOICE && dw2_host->version >= 7) {
-            n = dw2_voice_choices(index, lang, PCO_CHOICES);
+            n = dw2_voice_choices(index, lang, PCO_FOUND);
             for (k = 0; k < n; k++) {
                 d->text[k] = name[lang[k] > 4 ? 1 : lang[k]];
                 d->value[k] = index[k];
@@ -157,8 +175,14 @@ static int pco_plain = -1;          /* the page that is shown as the PS2 has it 
 static __inline__ int *PcoValue(int r) { return (int *)&gstatus + pco_row[r].page * 8 + pco_slot[r]; }
 static __inline__ OptionMessageList *PcoList(int id) { return (OptionMessageList *)(ocp + OC_LIST_AT) + id; }
 static __inline__ u8 *PcoPacket(int frame, int index) { return ocp + 0x140 + frame * OC_FRAME_SIZE + index * 0x90; }
-static __inline__ int PcoLabelText(int r) { return PCO_TEXT + PCO_STRIDE * r; }
-static __inline__ int PcoChoiceText(int r, int k) { return PCO_TEXT + PCO_STRIDE * r + 1 + k; }
+static int PcoLabelText(int r)
+{
+    int n = PCO_TEXT;
+    while (--r >= 0)
+        n += 1 + (pco_row[r].bar ? 0 : pco_row[r].dyn ? PCO_FOUND : pco_row[r].count);
+    return n;
+}
+static __inline__ int PcoChoiceText(int r, int k) { return PcoLabelText(r) + 1 + k; }
 
 static int PcoHost(void)
 {
@@ -437,10 +461,9 @@ void PcOptionBuilt(void)
     PcoMakeText(0, PCM_TITLE, &PCO_MAIN->row[PCO_MODS_ROW].main);
 }
 
-/* Another text language is another release's game (its own program and disc). The host starts it in this one's
-   place and it opens here, on this row (PcOptionResume), with the settings and the game in hand of this one:
-   gstatus, with the rows of the port taken out of it again, and gstatus2 (the same in the US, European, French
-   and German games; Japan's are its own, so going to and from Japanese carries neither). */
+/* Save real profile values before the host restarts on the same row.
+   The temporary PC option rows borrow slots from the profile. */
+#include "dw2_game_status.h"
 extern unsigned char pco_gstatus2[] __asm__("gstatus2") __attribute__((weak));
 extern int dw2_pc_resume(void), dw2_pc_carry(int op, int slot, void *data, int size);
 static int pco_resume;              /* frames until the run before is told that this screen is up */
@@ -453,10 +476,10 @@ static void PcoCarryOn(void)
             *PcoValue(r) = pco_kept[r];
             pco_shown[r] = -1;
         }
-    dw2_pc_carry(0, 0, &gstatus, 2024 * 4);
+    dw2_pc_carry(DW2_STORE_STATUS, DW2_PROFILE_SLOT, &gstatus, DW2_PROFILE_BYTES);
 #if DW2_REGION >= DW2_REGION_US
     if (pco_gstatus2)
-        dw2_pc_carry(0, 1, pco_gstatus2, 38412 * 4);
+        dw2_pc_carry(DW2_STORE_STATUS, DW2_BATTLE_SLOT, pco_gstatus2, DW2_BATTLE_BYTES);
 #endif
     dw2_host->set_setting(DW2_OPT_RESTART, 1);      /* (comes back only if the host could not start it) */
 }
@@ -657,10 +680,11 @@ int PcOptionPageShift(int page)
 /* OCommandKageMake: the page a text number is a label of these rows on, or -1 */
 int PcOptionRowPage(int n)
 {
-    int r = (n - PCO_TEXT) / PCO_STRIDE;
+    int r = 0;
+    while (r < PCO_ROWS && PcoLabelText(r) != n) r++;
     if (n == PCO_MODS_TEXT)
         return 0;                           /* MODIFICATIONS, on the main menu */
-    if (!pco_on || n < PCO_TEXT || (n - PCO_TEXT) % PCO_STRIDE || r >= PCO_ROWS || pco_slot[r] < 0)
+    if (!pco_on || r == PCO_ROWS || pco_slot[r] < 0)
         return -1;
     return pco_row[r].page;
 }

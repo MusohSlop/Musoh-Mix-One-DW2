@@ -24,6 +24,7 @@
 #define _GNU_SOURCE
 #include "linux_shim.h"
 #include "dw2_regions.h"
+#include "pc_aa.h"
 #include <stdarg.h>
 #include <unistd.h>
 #include <dirent.h>
@@ -34,6 +35,7 @@
 #include <execinfo.h>
 #include <ucontext.h>
 #include <time.h>
+#include "dw2_prompts.h"
 
 /* the libraries the program needs are of its own width (the messages a missing one gives) */
 #ifdef __x86_64__
@@ -98,6 +100,9 @@ void vk_present_rgb(const unsigned char *rgb, int w, int h);
 void vk_resized(void);
 void vk_screenshot(void);
 void vk_set_scale(int s);
+int vk_aa_modes(void);
+int vk_aa_mode(void);
+void vk_set_aa(int mode);
 void vk_set_vsync(int on);
 void vk_set_pad(int p);
 int vk_pad(void);
@@ -282,25 +287,31 @@ static void ini_set(const char *key, const char *value)
         line[nline++] = s;
 }
 
+/* written beside the file and put in its place (rename), as the Windows host does: written in place, a full disk or
+   a quit in the middle left dw2.ini cut short (gamefiles= and the rest lost) */
 static void ini_save(void)
 {
-    char path[MAX_PATH + 16];
+    char path[MAX_PATH + 16], tmp[MAX_PATH + 24];
     FILE *f;
-    int i;
+    int i, bad = 0;
     snprintf(path, sizeof path, "%sdw2.ini", host_dir);
-    f = fopen(path, "w");
+    snprintf(tmp, sizeof tmp, "%sdw2.ini.tmp", host_dir);
+    f = fopen(tmp, "w");
     if (!f)
         return;
     for (i = 0; i < nline; i++)
-        fprintf(f, "%s\n", line[i]);
-    fclose(f);
+        if (fprintf(f, "%s\n", line[i]) < 0) bad = 1;
+    if (fflush(f) != 0) bad = 1;
+    if (fclose(f) != 0) bad = 1;
+    if (bad || rename(tmp, path) != 0)
+        unlink(tmp);
 }
 
 /* ---------------------------------------------------------------- the settings */
 
 /* aspect: 0 4:3, 1 16:9, 2 21:9, 3 16:10 (as the Windows host numbers them); -1: the shape of the screen */
-static struct { int scale, auto_scale, fps, vsync, window, aspect, camstick, cam_x, cam_y, aa, volume, voice, movies; } set =
-    { 1, 1, 60, 0, 0, -1, 1, 7, 7, 0, 100, 0, 0 };
+static struct { int scale, auto_scale, fps, vsync, window, aspect, camstick, cam_x, cam_y, aa, volume, voice, movies, prompts; } set =
+    { 1, 1, 60, 0, 0, -1, 1, 7, 7, 0, 100, 0, 0, 0 };
 static const int wide_pad[4] = { 0, 107, 240, 64 };
 static const char *const aspect_name[4] = { "4:3", "16:9", "21:9", "16:10" };
 #define FPS_UNLOCKED 1000
@@ -318,11 +329,6 @@ static int auto_scale(void)
     return s;
 }
 
-static int draw_scale(void)
-{
-    int s = set.aa == 2 ? set.scale * 2 : set.aa == 1 ? (set.scale * 3 + 1) / 2 : set.scale;
-    return s > 12 ? 12 : s;
-}
 
 /* the picture's shape: the setting, or the nearest of the four to the screen's */
 static int aspect_now(void)
@@ -346,10 +352,10 @@ static void settings_read(void)
     set.auto_scale = (v[0] | 32) == 'a';
     if (!set.auto_scale) set.scale = atoi(v) < 1 ? 1 : atoi(v) > 6 ? 6 : atoi(v);
     v = ini_get("fps", "60");
-    set.fps = (v[0] | 32) == 'u' ? FPS_UNLOCKED : atoi(v) >= 120 ? 120 : atoi(v) >= 60 ? 60 : atoi(v) > 0 ? 30 : 60;
+    set.fps = (v[0] | 32) == 'u' ? FPS_UNLOCKED : sizeof(void *) == 8 && atoi(v) == 240 ? 240 : atoi(v) >= 120 ? 120 : atoi(v) >= 60 ? 60 : atoi(v) > 0 ? 30 : 60;
     set.vsync = atoi(ini_get("vsync", "0")) != 0;
     v = ini_get("antialiasing", "off");
-    set.aa = v[0] == '4' ? 2 : v[0] == '2' ? 1 : 0;
+    set.aa = dw2_aa_parse(v);
     v = ini_get("window", screen_h <= 800 ? "fullscreen" : "window");
     set.window = (v[0] | 32) == 'f' ? 1 : (v[0] | 32) == 'b' ? 2 : 0;
     v = ini_get("aspect", "auto");
@@ -364,30 +370,37 @@ static void settings_read(void)
     v = ini_get("movies", "original");
     set.movies = (v[0] | 32) == 's';
     snprintf(voice_pref, sizeof voice_pref, "%.7s", ini_get("voice", "disc"));
+    set.prompts = dw2_prompts_parse(ini_get("prompts", "auto"));
+    if (set.prompts < 0) set.prompts = 0;
     if (set.auto_scale)
         set.scale = auto_scale();
 }
 
+/* (the game thread (option screen) and the window thread (F11, Alt+Enter, quitting) both save: one at a time) */
+static pthread_mutex_t settings_lock = PTHREAD_MUTEX_INITIALIZER;
 static void settings_save(void)
 {
     char t[16];
+    pthread_mutex_lock(&settings_lock);
     if (!nline)
         line[nline++] = strdup("; Dynasty Warriors 2: settings (the game's option screen changes them: Options > GRAPHICS, SOUND, CONTROLLER)");
     snprintf(t, sizeof t, "%d", set.scale);
     ini_set("resolution", set.auto_scale ? "auto" : t);
-    ini_set("fps", set.fps >= FPS_UNLOCKED ? "unlocked" : set.fps >= 120 ? "120" : set.fps >= 60 ? "60" : "30");
+    ini_set("fps", set.fps >= FPS_UNLOCKED ? "unlocked" : set.fps == 240 ? "240" : set.fps >= 120 ? "120" : set.fps >= 60 ? "60" : "30");
     ini_set("vsync", set.vsync ? "1" : "0");
-    ini_set("antialiasing", set.aa == 2 ? "4x" : set.aa == 1 ? "2x" : "off");
+    ini_set("antialiasing", dw2_aa_name(set.aa));
     ini_set("window", set.window == 1 ? "fullscreen" : set.window == 2 ? "borderless" : "window");
     ini_set("aspect", set.aspect < 0 ? "auto" : aspect_name[set.aspect]);
     ini_set("camera_stick", set.camstick ? "1" : "0");
     snprintf(t, sizeof t, "%d", set.cam_x); ini_set("camera_speed_x", t);
     snprintf(t, sizeof t, "%d", set.cam_y); ini_set("camera_speed_y", t);
+    ini_set("prompts", dw2_prompts_name(set.prompts));
     ini_set("voice", voice_pref);
     ini_set("movies", set.movies ? "subtitled" : "original");
     snprintf(t, sizeof t, "%d", set.volume); ini_set("volume", t);
     ini_set("game", game_pref);
     ini_save();
+    pthread_mutex_unlock(&settings_lock);
 }
 
 /* ---------------------------------------------------------------- the game files */
@@ -679,7 +692,8 @@ static void become(int r, int resume)
         unsetenv("DW2_PAD");
         unsetenv("DW2_STICKS");
     }
-    unsetenv("DW2_GAMEFILES");
+    if (!files_fixed)
+        unsetenv("DW2_GAMEFILES");      /* (a disc the player named stays the one the next program runs) */
     unsetenv("DW2_VOICE_COUNT");
     for (i = 1; i < 6; i++) {
         snprintf(name, sizeof name, "DW2_VOICE_%d", i);
@@ -703,6 +717,8 @@ static int fps_now(void)
        a picture more waits in the swapchain's queue, and the game's thread and the presses with it */
     int room = (screen_hz + 2) / 60;
     room = room < 1 ? 1 : room > 4 ? 4 : room;
+    if (set.fps == 240)
+        return !set.vsync || room >= 4 ? 240 : 60;
     if (set.fps < FPS_UNLOCKED)
         return set.vsync && set.fps > 60 * room ? 60 * room : set.fps;
     return 60 * (set.vsync ? room : 4);
@@ -726,8 +742,11 @@ static int host_setting(int which)
     case DW2_OPT_CAMSTICK: return set.camstick;
     case DW2_OPT_CAMSPEED_X: return set.cam_x;
     case DW2_OPT_CAMSPEED_Y: return set.cam_y;
-    case DW2_OPT_AA: return set.aa;
+    case DW2_OPT_PROMPTS: return set.prompts;
+    case DW2_OPT_AA: return vk_aa_mode();
+    case DW2_OPT_AA_HAVE: return vk_aa_modes();
     case DW2_OPT_RESUME: return host_resume;
+    case DW2_OPT_QUIT: return 1;
     case DW2_OPT_ASPECT: return aspect_now();
     case DW2_OPT_ASPECT_MAX: return 3;
     case DW2_OPT_FPS: return set.fps;
@@ -746,15 +765,16 @@ static void host_set_setting(int which, int value)
         set.auto_scale = value <= 0;
         set.scale = value <= 0 ? auto_scale() : value > 6 ? 6 : value;
         break;
-    case DW2_OPT_FPS: set.fps = value >= FPS_UNLOCKED ? FPS_UNLOCKED : value >= 120 ? 120 : value >= 60 ? 60 : 30; break;
+    case DW2_OPT_FPS: set.fps = value >= FPS_UNLOCKED ? FPS_UNLOCKED : value == 240 && sizeof(void *) == 8 ? 240 : value >= 120 ? 120 : value >= 60 ? 60 : 30; break;
     case DW2_OPT_WINDOW: set.window = value == 1 ? 1 : value == 2 ? 2 : 0; apply_window = 1; break;
     case DW2_OPT_VSYNC: set.vsync = value != 0; break;
-    case DW2_OPT_AA: set.aa = value < 0 ? 0 : value > 2 ? 2 : value; break;
+    case DW2_OPT_AA: set.aa = dw2_aa_mode(value); vk_set_aa(set.aa); break;
     case DW2_OPT_ASPECT: set.aspect = value >= 1 && value <= 3 ? value : 0; break;
     case DW2_OPT_CAMSPEED_X: set.cam_x = value < 0 ? 0 : value > 15 ? 15 : value; break;
     case DW2_OPT_CAMSPEED_Y: set.cam_y = value < 0 ? 0 : value > 15 ? 15 : value; break;
     case DW2_OPT_CAMSTICK: set.camstick = value != 0; break;
     case DW2_OPT_MOVIES: set.movies = value != 0; break;
+    case DW2_OPT_PROMPTS: set.prompts = value > 0 && value <= DW2_PROMPTS_MAX ? value : 0; break;
     case DW2_OPT_VOICE:
         set.voice = value > 0 && value < voice_count ? value : voice_default;
         snprintf(voice_pref, sizeof voice_pref, "%s", voice[set.voice].key);
@@ -777,10 +797,17 @@ static void host_set_setting(int which, int value)
         if (!value)
             host_resume = 0;
         return;
+    case DW2_OPT_QUIT:                  /* the title menu's QUIT: as closing the window (SDL_QUIT, below) */
+        if (value) {
+            settings_save();
+            host_log("closed");
+            _exit(0);
+        }
+        return;
     default:
         return;
     }
-    vk_set_scale(draw_scale());
+    vk_set_scale(set.scale);
     vk_set_vsync(set.vsync);
     vk_set_pad(wide_pad[aspect_now()]);
     settings_save();
@@ -788,26 +815,47 @@ static void host_set_setting(int which, int value)
 
 static void host_present(const unsigned char *rgb, int w, int h) { vk_present_rgb(rgb, w, h); }
 
-/* ---- the pad: the first two game controllers, and the keyboard with the first */
+/* ---- the pad: the first two game controllers, and the keyboard with the first. The controller that is being used
+   comes first (pads_choose), so one that lies idle, or a Steam Deck's own controls, does not keep player one. */
 static void *pads[4];
+/* pads_scan runs on the window thread and closes controllers there; host_pad and rumble_send use them on the game
+   thread: both hold this lock */
+static pthread_mutex_t pads_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static void pads_scan(void)
 {
-    int i, k, n = SDL_NumJoysticks();
-    for (k = 0; k < 4; k++)
+    int i, k, j, n;
+    pthread_mutex_lock(&pads_lock);
+    n = SDL_NumJoysticks();
+    for (k = 0, j = 0; k < 4; k++) {            /* the ones that stay keep their order, from port 1 up */
         if (pads[k] && !SDL_GameControllerGetAttached(pads[k])) {
             SDL_GameControllerClose(pads[k]);
             pads[k] = 0;
             host_log("controllers: one is gone");
         }
-    for (k = 0; k < 4; k++)                     /* (the ones that stay keep their places) */
-        if (pads[k])
-            return;
-    for (i = 0, k = 0; i < n && k < 4; i++)
-        if (SDL_IsGameController(i) && (pads[k] = SDL_GameControllerOpen(i)) != 0) {
-            host_log("controllers: %s", SDL_GameControllerName(pads[k]) ? SDL_GameControllerName(pads[k]) : "a game controller");
-            k++;
+        if (pads[k]) {
+            void *p = pads[k];
+            pads[k] = 0;
+            pads[j++] = p;
         }
+    }
+    /* then any not open yet (SDL gives a controller that is already open the same handle, counted once more):
+       before 2026-12-20 nothing new was opened while one stayed, so a pad that was unplugged and plugged in again
+       beside a Steam Deck's own controls was never seen, and the one left could sit on the second port */
+    for (i = 0; i < n && j < 4; i++) {
+        void *p;
+        if (!SDL_IsGameController(i) || (p = SDL_GameControllerOpen(i)) == 0)
+            continue;
+        for (k = 0; k < j && pads[k] != p; k++)
+            ;
+        if (k < j) {
+            SDL_GameControllerClose(p);         /* (already in its place) */
+            continue;
+        }
+        pads[j++] = p;
+        host_log("controllers: %s", SDL_GameControllerName(p) ? SDL_GameControllerName(p) : "a game controller");
+    }
+    pthread_mutex_unlock(&pads_lock);
 }
 
 static unsigned char stick(int v) { v = (v + 32768) >> 8; return (unsigned char)(v < 0 ? 0 : v > 255 ? 255 : v); }
@@ -818,7 +866,7 @@ static int (*sdl_rumble)(void *, uint16_t, uint16_t, uint32_t);
 static int rumble_set[2][2];
 static uint32_t rumble_at[2];
 static uint32_t (*sdl_ticks)(void);
-static void rumble_send(int port)
+static void rumble_send(int port)      /* (pads_lock held) */
 {
     void *p = port >= 0 && port < 2 ? pads[port] : 0;
     if (p && sdl_rumble)
@@ -836,44 +884,163 @@ static void host_rumble(int port, int small, int large)
     if (rumble_set[port][0] == small && rumble_set[port][1] == large)
         return;
     rumble_set[port][0] = small; rumble_set[port][1] = large;
+    pthread_mutex_lock(&pads_lock);
     rumble_send(port);
+    pthread_mutex_unlock(&pads_lock);
+}
+
+/* What kind of controller it is, for the prompts: SDL's type (which sees through Steam's virtual controllers where it
+   can), then the maker's number. The calls are of SDL 2.0.12 and later and may be missing. */
+static int (*sdl_type)(void *);
+static uint16_t (*sdl_vendor)(void *), (*sdl_product)(void *);
+static int steam_deck(void)
+{
+    const char *deck = getenv("SteamDeck");
+    return deck && *deck == '1';
+}
+
+static int pad_kind(void *p, int *form)
+{
+    int t = sdl_type ? sdl_type(p) : 0;
+    unsigned int v = sdl_vendor ? sdl_vendor(p) : 0;
+    *form = t == 7 || t == 11 ? 1 : t == 12 ? 2 : 0;        /* DualSense, left or right Joy-Con */
+    if (t == 3 || t == 4 || t == 7) return DW2_PROMPT_PS;
+    if (t == 5 || t == 11 || t == 12 || t == 13) return DW2_PROMPT_SWITCH;
+    unsigned int product = sdl_product && (v == 0x054c || v == 0x057e || v == 0x28de) ? sdl_product(p) : 0;
+    *form = dw2_vendor_form(v, product);
+    if (v == 0x28de && product == 0x11ff) {   /* Steam's virtual pad, and SDL cannot say of what */
+        return steam_deck() ? DW2_PROMPT_STEAM : DW2_PROMPT_XBOX;
+    }
+    return dw2_vendor_kind(v);
+}
+
+/* the buttons as the prompts' codes (dw2_prompts.h), and the sticks */
+static unsigned int pad_read(void *p, int axis[4])
+{
+    static const struct { signed char button; unsigned char code; } map[] = {
+        { CB_UP, 0 }, { CB_DOWN, 1 }, { CB_LEFT, 2 }, { CB_RIGHT, 3 }, { CB_START, 4 }, { CB_BACK, 5 }, { CB_LSTICK, 6 },
+        { CB_RSTICK, 7 }, { CB_LSHOULDER, 8 }, { CB_RSHOULDER, 9 }, { CB_A, 12 }, { CB_B, 13 }, { CB_X, 14 }, { CB_Y, 15 } };
+    unsigned int w = 0, i;
+    for (i = 0; i < sizeof map / sizeof map[0]; i++)
+        if (SDL_GameControllerGetButton(p, map[i].button)) w |= 1u << map[i].code;
+    if (SDL_GameControllerGetAxis(p, CA_LT) > 4000) w |= 1u << 16;
+    if (SDL_GameControllerGetAxis(p, CA_RT) > 4000) w |= 1u << 17;
+    axis[0] = SDL_GameControllerGetAxis(p, CA_LX); axis[1] = SDL_GameControllerGetAxis(p, CA_LY);
+    axis[2] = SDL_GameControllerGetAxis(p, CA_RX); axis[3] = SDL_GameControllerGetAxis(p, CA_RY);
+    return w;
+}
+
+/* Read each controller once. Use the selected sample for both the game
+   and the prompts, even if SDL receives another event before the next poll.
+   The caller holds pads_lock. */
+static unsigned int pads_choose(int axis[4])
+{
+    static struct { void *p; int on; } was[4];
+    unsigned int word[4] = {0};
+    int axes[4][4] = {{0}};
+    int i, k, on[4], take = 0;
+    for (i = 0; i < 4; i++) {
+        int a = 0, before = 1;
+        if (pads[i]) {
+            word[i] = pad_read(pads[i], axes[i]);
+            a = word[i] != 0;
+            /* Count a button in the first report. A stick resting off
+               centre must return to neutral before it can take over. */
+            before = !a;
+            for (k = 0; k < 4; k++) a |= axes[i][k] > 16000 || axes[i][k] < -16000;
+            for (k = 0; k < 4; k++)
+                if (was[k].p == pads[i]) before = was[k].on;
+        }
+        on[i] = a;
+        if (i && a && !before && !on[0] && !take) take = i;
+    }
+    for (i = 0; i < 4; i++) { was[i].p = pads[i]; was[i].on = on[i]; }
+    if (take) {
+        void *p = pads[take];
+        if (sdl_rumble) sdl_rumble(pads[0], 0, 0, 0);
+        for (i = take; i > 0; i--) pads[i] = pads[i - 1];
+        pads[0] = p;
+        host_log("controllers: player 1 takes up %s", SDL_GameControllerName(p) ? SDL_GameControllerName(p) : "another controller");
+    }
+    memcpy(axis, axes[take], sizeof axes[take]);
+    return word[take];
+}
+
+/* ---- the prompts (dw2_host_api.prompt): here the bindings are fixed, so only the kind changes */
+static dw2_last_used used;
+static int first_kind, first_form;       /* the first controller's; 0: none */
+/* Game button index to pad_read bit, shared by gameplay and prompt labels. */
+static const unsigned char pad_binding[16] = { 5, 6, 7, 4, 0, 3, 1, 2, 16, 17, 8, 9, 15, 13, 12, 14 };
+
+static int host_prompt(int button, char *text, int size)
+{
+    static const char *const key[16] = { "BACKSPACE", "Z", "C", "ENTER", "^", ">", "v", "<", "1", "3", "Q", "E", "I", "L", "K", "J" };
+    static int shown, changes;
+    int kind = dw2_prompt_kind(&used, set.prompts, first_kind), form = kind == first_kind ? first_form : 0, c;
+    if (button < 0) {
+        if (shown != (kind | form << 8)) { shown = kind | form << 8; changes = (changes + 1) & 0xffff; }
+        return kind | changes << 8;
+    }
+    if (button > 15 || !text || size < 1) return -1;
+    if (kind == DW2_PROMPT_KEYS) {
+        snprintf(text, (size_t)size, "%s", key[button]);
+        return 256 + button;
+    }
+    c = pad_binding[button];
+    if (kind == DW2_PROMPT_SWITCH && c >= 12 && c <= 15) {
+        /* (the player's own SDL_GAMECONTROLLER_USE_BUTTON_LABELS=1 has A and B, X and Y the other way round) */
+        const char *labels = getenv("SDL_GAMECONTROLLER_USE_BUTTON_LABELS");
+        if (labels && *labels == '1') c ^= 1;
+    }
+    snprintf(text, (size_t)size, "%s", dw2_pad_label(kind, form, c));
+    return c;
 }
 
 static int host_pad(int port, unsigned int *buttons, unsigned char sticks[4])
 {
     /* by the pad's bit: select l3 r3 start up right down left l2 r2 l1 r1 triangle circle cross square */
-    static const signed char cb[16] = { CB_BACK, CB_LSTICK, CB_RSTICK, CB_START, CB_UP, CB_RIGHT, CB_DOWN, CB_LEFT, -1, -1,
-                                        CB_LSHOULDER, CB_RSHOULDER, CB_Y, CB_B, CB_A, CB_X };
     static const unsigned char key[16] = { SC_BACKSPACE, SC_A + 25, SC_A + 2, SC_RETURN, SC_UP, SC_RIGHT, SC_DOWN, SC_LEFT, SC_1, SC_3,
                                            SC_A + 16, SC_A + 4, SC_A + 8, SC_A + 11, SC_A + 10, SC_A + 9 };
     unsigned int b = 0;
-    void *p = port >= 0 && port < 2 ? pads[port] : 0;
-    int present = 0, i;
+    void *p;
+    int present = 0, i, axis[4] = { 0, 0, 0, 0 };
+    unsigned int word = 0, keys = 0;
     sticks[0] = sticks[1] = sticks[2] = sticks[3] = 0x80;
+    pthread_mutex_lock(&pads_lock);
+    if (port == 0) {
+        word = pads_choose(axis);
+        first_kind = pads[0] ? pad_kind(pads[0], &first_form) : 0;
+    }
+    p = port >= 0 && port < 2 ? pads[port] : 0;
     if (p && port < 2 && (rumble_set[port][0] || rumble_set[port][1]) && sdl_ticks && sdl_ticks() - rumble_at[port] > 500)
         rumble_send(port);                  /* still on: before SDL's second runs out */
     if (p) {
         present = 1;
+        if (port) word = pad_read(p, axis);
         for (i = 0; i < 16; i++)
-            if (cb[i] >= 0 && SDL_GameControllerGetButton(p, cb[i]))
-                b |= 1u << i;
-        if (SDL_GameControllerGetAxis(p, CA_LT) > 4000) b |= 1u << 8;
-        if (SDL_GameControllerGetAxis(p, CA_RT) > 4000) b |= 1u << 9;
-        sticks[0] = stick(SDL_GameControllerGetAxis(p, CA_RX));
-        sticks[1] = stick(SDL_GameControllerGetAxis(p, CA_RY));
-        sticks[2] = stick(SDL_GameControllerGetAxis(p, CA_LX));
-        sticks[3] = stick(SDL_GameControllerGetAxis(p, CA_LY));
+            if (word & (1u << pad_binding[i])) b |= 1u << i;
+        sticks[0] = stick(axis[2]);
+        sticks[1] = stick(axis[3]);
+        sticks[2] = stick(axis[0]);
+        sticks[3] = stick(axis[1]);
     }
+    pthread_mutex_unlock(&pads_lock);
     if (port == 0) {
         const uint8_t *k = SDL_GetKeyboardState(0);
         present = 1;
         if (focused && k) {
             for (i = 0; i < 16; i++)
-                if (k[key[i]]) b |= 1u << i;
-            if (k[SC('A')]) sticks[2] = 0x00;
-            if (k[SC('D')]) sticks[2] = 0xff;
-            if (k[SC('W')]) sticks[3] = 0x00;
-            if (k[SC('S')]) sticks[3] = 0xff;
+                if (k[key[i]]) { b |= 1u << i; keys |= 1u << i; }
+            if (k[SC('A')]) { sticks[2] = 0x00; keys |= 1u << 16; }
+            if (k[SC('D')]) { sticks[2] = 0xff; keys |= 1u << 17; }
+            if (k[SC('W')]) { sticks[3] = 0x00; keys |= 1u << 18; }
+            if (k[SC('S')]) { sticks[3] = 0xff; keys |= 1u << 19; }
+        }
+        {   /* (a pad's number: how many times the first one changed) */
+            static void *last;
+            static int number;
+            if (p != last) { last = p; number = (number & 0xffff) + 1; }
+            dw2_prompt_watch(&used, p ? number : 0, word, axis[0], axis[1], axis[2], axis[3], keys);
         }
     }
     *buttons |= b;
@@ -970,14 +1137,22 @@ static void *shot_thread(void *arg)
     return 0;
 }
 
+static void sdl_hints(void)              /* before SDL_Init */
+{
+    SDL_SetHint("SDL_HINT_NO_SIGNAL_HANDLERS", "1");
+    SDL_SetHint("SDL_NO_SIGNAL_HANDLERS", "1");
+    /* the face buttons by their place: SDL 2 otherwise takes a Nintendo pad's by their letters, and its right-hand A
+       would be cross (a value set in the environment still wins) */
+    SDL_SetHint("SDL_GAMECONTROLLER_USE_BUTTON_LABELS", "0");
+}
+
 static void *window_thread(void *arg)
 {
     sdl_display_mode dm;
     sdl_event ev;
     int w, h, scale;
     (void)arg;
-    SDL_SetHint("SDL_HINT_NO_SIGNAL_HANDLERS", "1");
-    SDL_SetHint("SDL_NO_SIGNAL_HANDLERS", "1");
+    sdl_hints();
     if (SDL_Init(SDL_INIT_VIDEO_ | SDL_INIT_AUDIO_ | SDL_INIT_GAMECONTROLLER_ | SDL_INIT_EVENTS_) < 0) {
         host_log("SDL: %s", SDL_GetError());
         goto fail;
@@ -995,6 +1170,13 @@ static void *window_thread(void *arg)
     w = (640 + 2 * wide_pad[aspect_now()]) * scale;
     h = 480 * scale;
     if (w > screen_w) { h = h * screen_w / w; w = screen_w; }
+    /* A compositor can keep the initial surface size even with the
+       desktop fullscreen flag. Start at the Deck's reported resolution
+       so Vulkan never needs to upscale a window-sized 768x480 surface. */
+    if (set.window && steam_deck()) {
+        w = screen_w;
+        h = screen_h;
+    }
     window = SDL_CreateWindow("Dynasty Warriors 2", 0x2FFF0000, 0x2FFF0000, w, h,
                               SDL_WINDOW_VULKAN_ | SDL_WINDOW_RESIZABLE_ | (set.window ? SDL_WINDOW_FULLSCREEN_DESKTOP_ : 0));
     if (!window) {
@@ -1005,10 +1187,11 @@ static void *window_thread(void *arg)
         SDL_ShowCursor(0);
     SDL_Vulkan_GetDrawableSize(window, &w, &h);
     win_w = w; win_h = h;
-    if (!vk_init(window, draw_scale(), set.vsync, getenv("DW2_SHARP") != 0)) {
+    if (!vk_init(window, set.scale, set.vsync, getenv("DW2_SHARP") != 0)) {
         host_log("the Vulkan renderer could not start: a graphics driver with Vulkan 1.3 is needed (" HOST_WIDTH ")");
         goto fail;
     }
+    vk_set_aa(set.aa);
     vk_set_pad(wide_pad[aspect_now()]);
     pads_scan();
     if (getenv("DW2_SHOTS")) {
@@ -1107,6 +1290,9 @@ extern dw2_host_api *dw2_host;           /* port/src/services.c */
 extern int dw2_image_region, dw2_image_pal;    /* port/src/cdvd.c: the release this program is */
 static dw2_host_api api;
 
+/* The standalone input test supplies SDL virtual devices, with no game
+   executable, disc or window. It needs neither startup constructor. */
+#ifndef DW2_TEST_LINUX_INPUT
 /* First of all, before the port's own start-up (port/src: its constructors have the numbers 101 and up, and one
    of them, cdvd.c's 110, reads the game's VU programs from the disc): the folder, the log, the settings file, the
    disc and with it the release, which may be another program's. */
@@ -1201,6 +1387,9 @@ __attribute__((constructor)) static void host_start(void)
 #undef X
     sdl_rumble = dlsym(sdl, "SDL_GameControllerRumble");     /* (SDL 2.0.9; without it, no vibration) */
     sdl_ticks = dlsym(sdl, "SDL_GetTicks");
+    sdl_type = dlsym(sdl, "SDL_GameControllerGetType");
+    sdl_vendor = dlsym(sdl, "SDL_GameControllerGetVendor");
+    sdl_product = dlsym(sdl, "SDL_GameControllerGetProduct");
     /* the game's interrupts are signals for its own thread: the host's threads take none */
     sigfillset(&all);
     sigdelset(&all, SIGSEGV); sigdelset(&all, SIGBUS); sigdelset(&all, SIGILL); sigdelset(&all, SIGFPE);
@@ -1224,6 +1413,8 @@ __attribute__((constructor)) static void host_start(void)
     api.bind = host_bind;
     api.carry = host_carry;
     api.rumble = host_rumble;
+    api.prompt = host_prompt;
     dw2_host = &api;
     host_log("the host is up: window %dx%d, the game starts", win_w, win_h);
 }
+#endif /* DW2_TEST_LINUX_INPUT */

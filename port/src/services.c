@@ -95,6 +95,18 @@ int dw2_pc_wide(void)
     return dw2_host && dw2_host->version >= 5 && dw2_host->gpu ? dw2_host->gpu->option(DW2_OPT_WIDE) : 0;
 }
 
+/* sceVu0ClipAll with the wide picture's columns beside the game's 640 (dw2_wide_clip.h). 4:3: the game's own test. */
+int dw2m_ClipAll(float *lo, float *hi, float (*m)[4], float (*v)[4], int n);     /* vu0lib.c */
+int dw2_clip_all_wide(const float *lo, const float *hi, const float *m, const float *v, int n)
+{
+    float a[4] __attribute__((aligned(16))), b[4] __attribute__((aligned(16))), pad = (float)dw2_pc_wide();
+    __builtin_memcpy(a, lo, 16);
+    __builtin_memcpy(b, hi, 16);
+    a[0] -= pad;
+    b[0] += pad;
+    return dw2m_ClipAll(a, b, (float (*)[4])m, (float (*)[4])v, n);
+}
+
 /* This run was started by the run before to carry on in the option screen (another text language was chosen
    there: port/include/pc_option_rows.h), and what that run handed over (dw2_host.h carry). */
 int dw2_pc_resume(void)

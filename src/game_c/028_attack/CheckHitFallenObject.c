@@ -43,15 +43,20 @@ typedef struct Unit {
 } Unit;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Display { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#include "dw2_display_layout.h"
+typedef struct Display {
     unsigned char pad0[8];
     Unit *unit;
-    unsigned char pad0c[0]; void *dw2_pc[3];
+    void *coord, *packet[2];
     Model *model;
-    unsigned char pad1c[0]; void *dw2_p1c; unsigned char dw2_pad1c_20[6];
+    void *model_data;
+    unsigned char pad20[6];
     signed char active;
-    unsigned char pad27[9]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad27_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad27_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad27_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad27_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad27_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad27_2130[24]; void *dw2_p2148; unsigned char dw2_pad27_214c[28]; void *dw2_p2168; unsigned char dw2_pad27_216c[28]; void *dw2_p2188; unsigned char dw2_pad27_218c[28]; void *dw2_p21a8; unsigned char dw2_pad27_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad27_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad27_21c4[28];
+    unsigned char pad27[9];
+    Dw2DisplayTail tail;
 } Display;
+DW2_DISPLAY_STRIDE(Display, Display);
+DW2_DISPLAY_CHECK(DisplayActive, DW2_DISPLAY_AT(Display, active, 0x26, 0x3e));
 #else
 typedef struct Display {
     unsigned char pad0[8];

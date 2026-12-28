@@ -19,7 +19,8 @@
 # the counts; nothing of the game's pictures or sound. check compares and prints PASS or FAIL per test and release,
 # then one summary line; the exit status is 0 only when everything passed. A release whose disc is not at
 # $GF/<r>/disc.bin (GF defaults to $OUT/gf; the US one may be ~/gamefiles/us/disc.bin) is reported as SKIP.
-# WIN=DIR: the Windows programs DIR/dw2-<r>.exe under Wine (region_run.sh), checked against the Linux baselines.
+# WIN=DIR runs the Windows game under Wine against the Linux baselines. region_run.sh
+# accepts WIN_MODE=shared for dw2.exe or split for dw2-<r>.exe and auto-detects by default.
 #
 # Times are wall-clock limits for the guest (14 cores, software Vulkan); the lockstep runs compare their common
 # ticks, and a run must reach FREE_TICKS / SOAK_TICKS for the comparison to count.
@@ -33,7 +34,7 @@ FREE_SECS=${FREE_SECS:-600}; FREE_TICKS=${FREE_TICKS:-9000}
 SOAK_SECS=${SOAK_SECS:-2700}; SOAK_TICKS=${SOAK_TICKS:-42000}
 ATTRACT_SECS=${ATTRACT_SECS:-1260}
 export OUT AB
-RUN="sh $TREE/tools/pc_port/region_run.sh"
+RUN="$TREE/tools/pc_port/region_run.sh"
 fails=0; passes=0; skips=0
 say() { echo "$1"; }
 result() {   # result REGION TEST PASS|FAIL|SKIP WHY
@@ -94,7 +95,8 @@ for r in $REGIONS; do
         D=$AB/$r-$t
         case $t in
         free)
-            STOP=$FREE_TICKS LOCK=1 $RUN $r-free $r ${r}_free.txt $FREE_SECS "DW2_FPESITES=$AB/$r-free.fpe" > /dev/null
+            STOP=$FREE_TICKS LOCK=1 sh "$RUN" $r-free $r ${r}_free.txt $FREE_SECS "DW2_FPESITES=$AB/$r-free.fpe" > /dev/null \
+                || { result "$r" "$t" FAIL "region run failed"; continue; }
             ok=1; digest_check "$D/digest.txt" "$B/free.digest" $FREE_TICKS || ok=0
             frame_hashes "$D" > "$D/frames.txt"
             nf=$(wc -l < "$D/frames.txt")
@@ -115,7 +117,8 @@ for r in $REGIONS; do
             [ $ok = 1 ] && result $r free PASS "$why" || result $r free FAIL "$why"
             ;;
         soak)
-            STOP=$SOAK_TICKS TICKS=/dev/null LOCK=1 $RUN $r-soak $r ${r}_soak.txt $SOAK_SECS "DW2_FPESITES=$AB/$r-soak.fpe" > /dev/null
+            STOP=$SOAK_TICKS TICKS=/dev/null LOCK=1 sh "$RUN" $r-soak $r ${r}_soak.txt $SOAK_SECS "DW2_FPESITES=$AB/$r-soak.fpe" > /dev/null \
+                || { result "$r" "$t" FAIL "region run failed"; continue; }
             ok=1; digest_check "$D/digest.txt" "$B/soak.digest" $SOAK_TICKS || ok=0
             [ "$MODE" = record ] && [ $ok = 1 ] && cp "$D/digest.txt" "$B/soak.digest"
             c=$(grep -c 'crash\|fatal' "$D/dw2.log" 2>/dev/null); [ "${c:-0}" = 0 ] || { ok=0; why="$why; $c crash lines"; }
@@ -124,7 +127,8 @@ for r in $REGIONS; do
             ;;
         attract)
             TICKS=$TREE/tools/pc_port/pads/attract_ticks.txt MOVIES=1 LOCK=0 flock /tmp/dw2-vm.lock \
-                $RUN $r-attract $r "" $ATTRACT_SECS > /dev/null
+                sh "$RUN" $r-attract $r "" $ATTRACT_SECS > /dev/null \
+                || { result "$r" "$t" FAIL "region run failed"; continue; }
             ok=1
             c=$(grep -c 'crash\|fatal' "$D/dw2.log" 2>/dev/null)
             nf=$(ls "$D"/frame-*.ppm 2>/dev/null | wc -l)

@@ -3,6 +3,14 @@
 #include "050_memcard.h"
 
 #if DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+
+int Mc2ExtGameLoadRead2(int step)
+{
+    return dw2_card_read(step, gstatus2, sizeof gstatus2, DW2_CARD_BATTLE_PAYLOAD);
+}
+#else
 extern unsigned short gstatus2[0x25830 / 2];
 
 /* Checksum over the first 0x25820 bytes: stored sum and its complement follow. */
@@ -68,4 +76,5 @@ int Mc2ExtGameLoadRead2(int step)
     }
     return result;
 }
+#endif
 #endif

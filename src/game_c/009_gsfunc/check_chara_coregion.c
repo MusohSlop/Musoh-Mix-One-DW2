@@ -16,17 +16,24 @@ typedef struct CcInfo {
 } CcInfo;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct CcUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#include "dw2_display_layout.h"
+typedef struct CcUnit {
     char pad00[8];
-    CcInfo *info;               /* 0x08 */
-    char pad0c[0]; void *dw2_pc[3];
-    Frame *motion;           /* 0x18 */
-    char pad1c[0]; void *dw2_p1c; char dw2_pad1c_20[6];
-    signed char active;         /* 0x26 */
-    char pad27[9]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_3b0[3760]; void *dw2_p1260[2]; char dw2_pad27_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_1270[3760]; void *dw2_p2120[2]; char dw2_pad27_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_2130[24]; void *dw2_p2148; char dw2_pad27_214c[28]; void *dw2_p2168; char dw2_pad27_216c[28]; void *dw2_p2188; char dw2_pad27_218c[28]; void *dw2_p21a8; char dw2_pad27_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad27_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad27_21c4[20];
-    int kind;                   /* 0x21d8 */
+    CcInfo *info;
+    void *coord, *packet[2];
+    Frame *motion;
+    void *model;
+    char pad20[6];
+    signed char active;
+    char pad27[9];
+    Dw2DisplayGeometry geometry;
+    Dw2DisplayMotionBlock face_motion;
+    unsigned char pad21c4[0x21d8 - 0x21c4];
+    int kind;
     char pad21dc[4];
-} CcUnit;                       /* 0x21e0 */
+} CcUnit;
+DW2_DISPLAY_STRIDE(CcUnit, CcUnit);
+DW2_DISPLAY_CHECK(CcUnitKind, DW2_DISPLAY_AT(CcUnit, kind, 0x21d8, 0x223c));
 #else
 typedef struct CcUnit {
     char pad00[8];
@@ -42,6 +49,43 @@ typedef struct CcUnit {
 #endif
 
 extern CcUnit *gDData;
+
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_LINEAR_CONTACTS)
+#define CC_INDEXED
+/* One bit per active slot without a rider, in the original descending order.
+   Two ordinary bodies can touch only inside 100 units on both axes. In
+   128-unit cells this leaves the same cell and its two neighbours. Folding
+   cell numbers modulo 32 can only add candidates. Directional shapes always
+   take the full test, as do coordinates outside the conversion range. */
+typedef unsigned long long CcBits;
+typedef struct {
+    CcBits x[32], z[32], all, special;
+} CcGroup;
+
+static inline int cc_cell(float x)
+{
+    if (!(x >= -16777216.0f && x <= 16777216.0f)) return -1;
+    return (int)(x * (1.0f / 128.0f)) & 31;
+}
+
+static inline void cc_insert(CcGroup *g, int k, const CcUnit *u)
+{
+    int x = cc_cell(u->motion->pivot_x), z = cc_cell(u->motion->pivot_z);
+    CcBits bit = 1ull << (k & 63);
+    g->all |= bit;
+    if (u->kind == 1 || x < 0 || z < 0)
+        g->special |= bit;
+    else {
+        g->x[x] |= bit;
+        g->z[z] |= bit;
+    }
+}
+
+static inline CcBits cc_near(const CcBits *axis, int cell)
+{
+    return axis[(cell + 31) & 31] | axis[cell] | axis[(cell + 1) & 31];
+}
+#endif
 
 static inline Frame *load_motion(CcUnit *unit, Frame **out)
 {
@@ -73,12 +117,49 @@ void check_chara_coregion(void)
     float range, own_radius, other_radius, distance, push, a, s, c, r, x, z;
     int i, count, own_kind, other_kind;
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* Only positions change here. Keep the original descending slot order and
+       read the live motion at contact time, including earlier pushes this tick. */
+    unsigned short live[DISP_UNITS_MAX * 2];
+    int len = 0, low, k;
+#ifdef CC_INDEXED
+    CcGroup groups[(DISP_UNITS_MAX * 2 + 63) / 64];
+    unsigned short head[512] = {0}, link[DISP_UNITS_MAX * 2];
+    int pos, upper = 0;
+    base = gDData;
+    for (i = DISP_SLOTS - 1; i >= 0; --i) {
+        unsigned int hash;
+        unit = &base[i];
+        if (!unit->active || unit->motion->rider) continue;
+        if (!(len & 63)) __builtin_memset(&groups[len / 64], 0, sizeof *groups);
+        cc_insert(&groups[len / 64], len, unit);
+        hash = ((__UINTPTR_TYPE__)unit->motion >> 5) & 511;
+        link[len] = head[hash];
+        head[hash] = len + 1;
+        live[len++] = (unsigned short)i;
+        if (i >= DISP_UNITS) upper = len;
+    }
+    for (pos = 0; pos < len; ++pos) {
+        Frame *motion;
+        int cx, cz, start, end;
+        CcBits pending = 0;
+        i = live[pos];
+        unit = &base[i];
+        motion = unit->motion;
+#else
+    for (k = DISP_SLOTS - 1; k >= 0; --k)
+        if (gDData[k].active)
+            live[len++] = (unsigned short)k;
+#endif
+#endif
+#ifndef CC_INDEXED
     unit = &gDData[DISP_SLOTS - 1];
     base = gDData;
     for (i = DISP_SLOTS - 1; i >= 0; i--, unit--) {
         Frame *motion;
         if (!unit->active) continue;
         if (load_motion(unit, &motion)) continue;
+#endif
         if (motion->motion == 82 || motion->motion == 79 || motion->motion == 80
             || (unsigned short)(motion->motion - 103) < 7)
             continue;
@@ -88,8 +169,33 @@ void check_chara_coregion(void)
         own[3] = motion->pivot_w;
         if (i >= DISP_UNITS || !unit->info->allied) count = DISP_UNITS;
         else count = DISP_SLOTS;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        low = DISP_SLOTS - count;
+#ifdef CC_INDEXED
+        cx = cc_cell(own[0]);
+        cz = cc_cell(own[2]);
+        end = low ? upper : len;
+        start = 0;
+        for (;;) {
+            while (!pending && start < end) {
+                const CcGroup *g = &groups[start / 64];
+                pending = unit->kind == 1 || cx < 0 || cz < 0 ? g->all :
+                          g->special | (cc_near(g->x, cx) & cc_near(g->z, cz));
+                start += 64;
+            }
+            if (!pending) break;
+            k = start - 64 + __builtin_ctzll(pending);
+            if (k >= end) break;
+            pending &= pending - 1;
+#else
+        for (k = 0; k < len && live[k] >= low; ++k) {
+#endif
+            target = &base[live[k]];
+            count = live[k] - low + 1;
+#else
         target = &base[DISP_SLOTS - 1];
         for (; count > 0; count--, target--) {
+#endif
             if (unit == target) continue;
             /* FAKEMATCH: own_kind doubles as the active-flag scratch; the second set drops the sched1
                birth boost on the own-kind load and its extra refs win v0 over the const 1 in global-alloc */
@@ -101,6 +207,14 @@ void check_chara_coregion(void)
             other[1] = opponent->pivot_y;
             other[2] = opponent->pivot_z;
             other[3] = opponent->pivot_w;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* Same strict radius test as below for two radius-50 circles.
+               The directional shapes still take the full path. */
+            if (unit->kind != 1 && target->kind != 1 &&
+                (ee_fabs_mask(own[0] - other[0]) > 100.0f ||
+                 ee_fabs_mask(own[2] - other[2]) > 100.0f))
+                continue;
+#endif
             ee_vsub_xyzw(delta, own, other);
             own_kind = unit->kind;
             other_kind = target->kind;
@@ -158,6 +272,19 @@ void check_chara_coregion(void)
                 motion->z += delta[2];
                 motion->pivot_x += delta[0];
                 motion->pivot_z += delta[2];
+#ifdef CC_INDEXED
+                /* A later unit must see this push immediately. Register the
+                   new cells for every slot sharing the motion. Old bits are
+                   harmless since the final test reads the live position. */
+                if (cx != cc_cell(motion->pivot_x) || cz != cc_cell(motion->pivot_z)) {
+                    int j = head[((__UINTPTR_TYPE__)motion >> 5) & 511];
+                    for (; j; j = link[j - 1]) {
+                        const CcUnit *u = &base[live[j - 1]];
+                        if (u->motion == motion)
+                            cc_insert(&groups[(j - 1) / 64], j - 1, u);
+                    }
+                }
+#endif
                 break;
             }
         }

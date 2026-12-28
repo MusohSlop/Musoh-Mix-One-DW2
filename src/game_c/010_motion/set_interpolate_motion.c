@@ -3,12 +3,20 @@
 extern float fmodf(float, float);
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct InterpolateModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
-    unsigned char pad0[8]; void *dw2_p8;
+#include "dw2_display_layout.h"
+typedef struct InterpolateModel {
+    unsigned char pad0[8];
+    void *owner;
     MotionBone *bones;
-    unsigned char pad10[0]; void *dw2_p10[4]; unsigned char dw2_pad10_20[16]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad10_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad10_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad10_2130[24]; void *dw2_p2148; unsigned char dw2_pad10_214c[28]; void *dw2_p2168; unsigned char dw2_pad10_216c[28]; void *dw2_p2188; unsigned char dw2_pad10_218c[28]; void *dw2_p21a8; unsigned char dw2_pad10_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad10_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad10_21c4[12];
+    void *packet[2], *motion, *model;
+    unsigned char pad20[16];
+    Dw2DisplayGeometry geometry;
+    Dw2DisplayMotionBlock face_motion;
+    unsigned char pad21c4[0x21d0 - 0x21c4];
     float root_height;
 } InterpolateModel;
+DW2_DISPLAY_CHECK(InterpolateModelSize, sizeof(InterpolateModel) == (__SIZEOF_POINTER__ == 8 ? 0x2240 : 0x21d4));
+DW2_DISPLAY_CHECK(InterpolateModelRootHeight, DW2_DISPLAY_AT(InterpolateModel, root_height, 0x21d0, 0x2234));
 #else
 typedef struct InterpolateModel {
     unsigned char pad0[12];

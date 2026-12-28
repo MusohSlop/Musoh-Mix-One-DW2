@@ -17,6 +17,7 @@ int snprintf(char *out, dw2_size_t size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
 #include "region.h"
 #include "dw2_regions.h"
+#include "dw2_disc_geometry.h"
 void *dw2_big_alloc(unsigned int size);
 void _exit(int status);
 
@@ -29,34 +30,57 @@ static int read_sector(unsigned int lsn, unsigned char *out);
 /* the image the ISO 9660 lookups read: the disc, or for a moment the mod disc (mod_find) */
 static int (*iso_rs)(unsigned int lsn, unsigned char *out) = read_sector;
 
-/* which release this image is (the host checks it against the disc it found) */
+/* The unified host sets this from the boot filename before opening the disc.
+   A single-release host starts with its compiled region and checks the pair. */
+#ifdef DW2_UNIFIED
+int dw2_image_region = -1;
+#else
 int dw2_image_region = DW2_REGION;
+#endif
 int dw2_image_pal = DW2_PAL;             /* 1: this image keeps a European release's 50 ticks a second */
 
 /* without DW2_GAMEFILES (the host always sets it): gamefiles/<region>/disc.bin */
 static const char *default_disc(void)
 {
     static char path[40];
-    snprintf(path, sizeof path, "gamefiles/%s/disc.bin", dw2_regions[DW2_REGION].key);
+    snprintf(path, sizeof path, "gamefiles/%s/disc.bin", dw2_regions[dw2_image_region].key);
     return path;
+}
+
+static int image_sector(void *file, int raw, unsigned int lsn, unsigned char *out)
+{
+    long offset = raw ? (long)lsn * 2352 + 24 : (long)lsn * 2048;
+    return pread(*(int *)file, out, 2048, offset) == 2048;
+}
+
+/* Use the same layout for a disc whether it supplies the game, voices or movies. */
+static int open_image(const char *path, int *raw, unsigned int *sectors)
+{
+    int fd = open(path, 0);
+    long size;
+    if (fd < 0) return -1;
+    size = lseek(fd, 0, 2);
+    *raw = dw2_disc_geometry(size, &fd, image_sector, 0);
+    if (*raw < 0) {
+        close(fd);
+        return -1;
+    }
+    *sectors = (unsigned int)(size / (*raw ? 2352 : 2048));
+    return fd;
 }
 
 static void disc_open(void)
 {
     const char *path = getenv("DW2_GAMEFILES");
-    long size;
     if (disc_fd >= 0)
         return;
     if (!path)
         path = default_disc();
-    disc_fd = open(path, 0);
+    disc_fd = open_image(path, &raw_sectors, &disc_sectors);
     if (disc_fd < 0) {
         dw2_log("game files not found: put your disc image at ", path);
         _exit(6);
     }
-    size = lseek(disc_fd, 0, 2);
-    raw_sectors = (size % 2352) == 0 && (size % 2048) != 0 ? 1 : ((size % 2352) == 0 && size > 0);
-    disc_sectors = (unsigned int)(size / (raw_sectors ? 2352 : 2048));
 }
 
 /* One 2048-byte sector. Returns 0 on success. */
@@ -65,9 +89,7 @@ static int read_sector(unsigned int lsn, unsigned char *out)
     disc_open();
     if (lsn >= disc_sectors)
         return -1;
-    if (raw_sectors)
-        return pread(disc_fd, out, 2048, (long)lsn * 2352 + 24) == 2048 ? 0 : -1;
-    return pread(disc_fd, out, 2048, (long)lsn * 2048) == 2048 ? 0 : -1;
+    return image_sector(&disc_fd, raw_sectors, lsn, out) ? 0 : -1;
 }
 
 /* count 2048-byte sectors from lsn: for the music stream (audio.c), which reads on its own thread (pread) */
@@ -250,7 +272,9 @@ int sceCdRead(unsigned int lsn, unsigned int sectors, void *buf, void *mode)
         return 0;
     {
         void dw2_lockstep_read(unsigned int sectors);
+        void dw2_heap_reuse(const void *p, unsigned int n);
         dw2_lockstep_read(sectors);
+        dw2_heap_reuse(buf, sectors * 2048);      /* (heap.c: pictures still to be drawn may be of what lies there) */
     }
     if (!raw_sectors) {
         if (pread(disc_fd, buf, sectors * 2048, (long)lsn * 2048) != (long)(sectors * 2048))
@@ -414,26 +438,18 @@ static unsigned int mod_sectors;
 static int mod_open(void)
 {
     const char *path;
-    long size;
     if (mod_fd != -2)
         return mod_fd >= 0;
     path = getenv("DW2_MODFILES");
-    mod_fd = path ? open(path, 0) : -1;
-    if (mod_fd < 0)
-        return 0;
-    size = lseek(mod_fd, 0, 2);
-    mod_raw = (size % 2352) == 0 && (size % 2048) != 0;
-    mod_sectors = (unsigned int)(size / (mod_raw ? 2352 : 2048));
-    return 1;
+    mod_fd = path ? open_image(path, &mod_raw, &mod_sectors) : -1;
+    return mod_fd >= 0;
 }
 
 static int mod_sector(unsigned int lsn, unsigned char *out)
 {
     if (!mod_open() || lsn >= mod_sectors)
         return -1;
-    if (mod_raw)
-        return pread(mod_fd, out, 2048, (long)lsn * 2352 + 24) == 2048 ? 0 : -1;
-    return pread(mod_fd, out, 2048, (long)lsn * 2048) == 2048 ? 0 : -1;
+    return image_sector(&mod_fd, mod_raw, lsn, out) ? 0 : -1;
 }
 
 int dw2_mod_read(unsigned int lsn, unsigned int count, unsigned char *out)
@@ -453,15 +469,6 @@ static int mod_find(const char *name, unsigned int *lsn, unsigned int *size)
         return -1;
     iso_rs = mod_sector;
     r = iso_find(name, lsn, size);
-    iso_rs = read_sector;
-    return r;
-}
-
-static int mod_bytes(unsigned int lsn, unsigned int off, unsigned int n, unsigned char *out)
-{
-    int r;
-    iso_rs = mod_sector;
-    r = iso_read(lsn, off, n, out);
     iso_rs = read_sector;
     return r;
 }
@@ -517,9 +524,7 @@ static int vd_sector(voice_disc *v, unsigned int lsn, unsigned char *out)
 {
     if (v->fd < 0 || lsn >= v->sectors)
         return -1;
-    if (v->raw)
-        return pread(v->fd, out, 2048, (long)lsn * 2352 + 24) == 2048 ? 0 : -1;
-    return pread(v->fd, out, 2048, (long)lsn * 2048) == 2048 ? 0 : -1;
+    return image_sector(&v->fd, v->raw, lsn, out) ? 0 : -1;
 }
 static int vd_rs(unsigned int lsn, unsigned char *out) { return vd_sector(vd_iso, lsn, out); }
 
@@ -561,13 +566,13 @@ static void voice_list(void)
     char name[16];
     int k, n = 0, i;
     unsigned int e;
-    vd[0].lang = DW2_REGION == DW2_REGION_EU ? 1 : DW2_REGION;
+    vd[0].lang = dw2_voice_language(dw2_image_region);
     vd[0].state = 1;
     vd[0].fd = -1;
     nvd = 1;
     for (k = 0; k < SND_TABLES; k++)
         if (snd_game(k))
-            for (e = 0; e < dw2_snd_bytes(DW2_REGION, k); e++)
+            for (e = 0; e < dw2_snd_bytes(dw2_image_region, k); e++)
                 vd[0].tab[k][e] = snd_game(k)[e];
     while (p && *p >= '0' && *p <= '9')
         n = n * 10 + *p++ - '0';
@@ -581,7 +586,7 @@ static void voice_list(void)
             vd[nvd].path[i] = *p++;
         vd[nvd++].path[i] = 0;
     }
-    if (!n && (p = getenv("DW2_MODFILES")) != 0 && DW2_REGION != DW2_REGION_JP) {
+    if (!n && (p = getenv("DW2_MODFILES")) != 0 && dw2_image_region != DW2_REGION_JP) {
         vd[1].lang = 0;                                     /* (a host without the list: the mod disc alone) */
         for (i = 0; *p && i < (int)sizeof vd[0].path - 1; i++)
             vd[1].path[i] = *p++;
@@ -595,15 +600,11 @@ static void voice_tables(voice_disc *v)
 {
     unsigned char eh[52], sh[40 * 64];
     unsigned int lsn, size, link_size, shoff, shnum, i;
-    long bytes;
     int k, r;
     v->state = -1;
-    v->fd = open(v->path, 0);
+    v->fd = open_image(v->path, &v->raw, &v->sectors);
     if (v->fd < 0)
         return;
-    bytes = lseek(v->fd, 0, 2);
-    v->raw = (bytes % 2352) == 0 && (bytes % 2048) != 0;
-    v->sectors = (unsigned int)(bytes / (v->raw ? 2352 : 2048));
     if (vd_find(v, "LINKDATA.BNS", &v->linkdata, &link_size))
         return;
     for (r = 0; r < DW2_REGIONS && vd_find(v, dw2_regions[r].exe, &lsn, &size); r++)
@@ -611,7 +612,7 @@ static void voice_tables(voice_disc *v)
     if (r == DW2_REGIONS)
         return;
     for (k = 0; k < SND_TABLES; k++)
-        if (!snd_game(k) || dw2_snd_bytes(r, k) != dw2_snd_bytes(DW2_REGION, k)) {
+        if (!snd_game(k) || dw2_snd_bytes(r, k) != dw2_snd_bytes(dw2_image_region, k)) {
             dw2_log("voices: a disc's sound banks are another game's: ", v->path);
             return;
         }
@@ -684,7 +685,7 @@ void dw2_voice_poll(void)
     if (want == dw2_voice_src)
         return;
     for (k = 0; k < SND_TABLES; k++)
-        for (e = 0; e < dw2_snd_bytes(DW2_REGION, k); e++)
+        for (e = 0; e < dw2_snd_bytes(dw2_image_region, k); e++)
             snd_game(k)[e] = vd[want].tab[k][e];
     dw2_voice_src = want;
     dw2_log("voices (from the next scene on): ", want ? name[vd[want].lang > 4 ? 1 : vd[want].lang] : "the disc's own");

@@ -25,7 +25,13 @@ int SetTest(u64 *p,u64 test) {p[1]=0x47;p[0]=test;return 4;}
 typedef struct FogInfo {float unknown[2];float near_value,far_value;float unknown_tail[2];} FogInfo;
 extern FogInfo Fog_inf;
 void set_fog_param(float near_value,float far_value) {Fog_inf.near_value=near_value;Fog_inf.far_value=far_value;}
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* Weather reads the game's own values, before the display adjustment. */
+extern void dw2_mod_fog_read(float *, float *);
+void get_fog_param(float *near_value,float *far_value) {dw2_mod_fog_read(near_value,far_value);}
+#else
 void get_fog_param(float *near_value,float *far_value) {*near_value=Fog_inf.near_value;*far_value=Fog_inf.far_value;}
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 typedef struct PlayerData {unsigned char unknown0[0x12];short arrow_count;unsigned char unknown1[12]; void *dw2_p20;void *motion;unsigned char unknown2[0]; void *dw2_p28[2];} PlayerData;
 #else

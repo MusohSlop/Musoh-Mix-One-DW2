@@ -17,6 +17,7 @@ long read(int fd, void *buf, dw2_size_t n);
 long write(int fd, const void *buf, dw2_size_t n);
 long lseek(int fd, long off, int whence);
 int mkdir(const char *path, unsigned int mode);
+int rename(const char *from, const char *to);
 void *opendir(const char *path);
 void *readdir(void *dir);
 int closedir(void *dir);
@@ -36,6 +37,11 @@ static int last_cmd, last_result, seen_card;
 static char cwd[2][256] = { "/", "/" };
 #define MAX_FILES 8
 static int files[MAX_FILES];             /* host descriptor + 1 for each card descriptor */
+/* A file opened to be written anew is written as NAME.dw2tmp and put in place of NAME when it is closed: opened
+   in place with O_TRUNC, the old save was gone from the moment the game began to save, and a crash or a failed
+   write before the close left an empty or partial file (2026-12-20). GetDir does not list these files. */
+#define TMP_SUFFIX ".dw2tmp"
+static char replaces[MAX_FILES][512];    /* the file a descriptor's temporary file replaces at its close, or "" */
 
 static int done(int cmd, int result)
 {
@@ -136,17 +142,28 @@ int sceMcOpen(int port, int slot, const char *name, int mode)
     flags = (mode & 3) == 3 ? O_RDWR : (mode & 2) ? O_WRONLY : O_RDONLY;
     if (mode & 0x200)
         flags |= O_CREAT;
-    if ((mode & 0x200) && (mode & 2))
-        flags |= O_TRUNC;               /* a new save replaces the old file's contents */
-    fd = open(path, flags, 0644);
-    if (fd < 0)
-        return done(MC_OPEN, -4);
     for (k = 0; k < MAX_FILES && files[k]; k++)
         ;
-    if (k == MAX_FILES) {
-        close(fd);
+    if (k == MAX_FILES)
         return done(MC_OPEN, -7);        /* too many open files */
+    replaces[k][0] = 0;
+    if ((mode & 0x200) && (mode & 2)) {
+        /* a new save replaces the old file's contents: written beside it, put in its place at the close */
+        char tmp[512 + sizeof TMP_SUFFIX];
+        int n = 0;
+        flags |= O_TRUNC;
+        append(tmp, &n, sizeof tmp, path);
+        append(tmp, &n, sizeof tmp, TMP_SUFFIX);
+        fd = open(tmp, flags, 0644);
+        if (fd >= 0) {
+            n = 0;
+            append(replaces[k], &n, sizeof replaces[k], path);
+        }
+    } else {
+        fd = open(path, flags, 0644);
     }
+    if (fd < 0)
+        return done(MC_OPEN, -4);
     files[k] = fd + 1;
     return done(MC_OPEN, k);
 }
@@ -160,6 +177,16 @@ int sceMcClose(int fd)
         return done(MC_CLOSE, -4);
     close(h);
     files[fd] = 0;
+    if (replaces[fd][0]) {
+        char tmp[512 + sizeof TMP_SUFFIX];
+        int n = 0, r;
+        append(tmp, &n, sizeof tmp, replaces[fd]);
+        append(tmp, &n, sizeof tmp, TMP_SUFFIX);
+        r = rename(tmp, replaces[fd]);
+        replaces[fd][0] = 0;
+        if (r != 0)
+            return done(MC_CLOSE, -5);   /* the old file stays as it was */
+    }
     return done(MC_CLOSE, 0);
 }
 
@@ -225,8 +252,11 @@ int sceMcChdir(int port, int slot, const char *name, char *cur)
     return done(MC_CHDIR, 0);
 }
 
-/* glibc's i386 struct dirent (readdir, 32-bit offsets) */
-struct dw2_dirent { unsigned int ino; int off; unsigned short reclen; unsigned char type; char name[256]; };
+/* glibc's struct dirent (readdir) of the program's width: i386's (32-bit offsets, the name at 11) or x86-64's (the
+   name at 19; read at 11, the 64-bit Linux program listed d_off's bytes as names and lost "." and "..").
+   The Windows host's readdir (posix.c px_dirent) gives the same layout. */
+struct dw2_dirent { __UINTPTR_TYPE__ ino; __INTPTR_TYPE__ off; unsigned short reclen; unsigned char type; char name[256]; };
+_Static_assert(__builtin_offsetof(struct dw2_dirent, name) == (__SIZEOF_POINTER__ == 8 ? 19 : 11), "dirent name");
 
 /* sceMcTblGetDir: created, modified (8 bytes each), size, attributes, two reserved words, the PDA application
    number, the name */
@@ -269,7 +299,7 @@ static unsigned int file_size(const char *path)
 
 int sceMcGetDir(int port, int slot, const char *name, unsigned mode, int max, void *table)
 {
-    char path[512], dir[512], file[512];
+    char path[512], file[512];
     struct dw2_mc_entry *t = (struct dw2_mc_entry *)table;
     int n = 0, len, k, i;
     void *d;
@@ -290,6 +320,13 @@ int sceMcGetDir(int port, int slot, const char *name, unsigned mode, int max, vo
         while (n < max && (e = (struct dw2_dirent *)readdir(d)) != 0) {
             if (e->name[0] == '.' && (!e->name[1] || (e->name[1] == '.' && !e->name[2])))
                 continue;
+            {   /* a save being written (or one a crash left half written): not on the card */
+                int nl = n_len(e->name), sl = (int)sizeof TMP_SUFFIX - 1, j;
+                for (j = 0; nl >= sl && j < sl && e->name[nl - sl + j] == TMP_SUFFIX[j]; j++)
+                    ;
+                if (nl >= sl && j == sl)
+                    continue;
+            }
             k = 0;
             append(file, &k, sizeof file, path);
             append(file, &k, sizeof file, "/");
@@ -310,9 +347,6 @@ int sceMcGetDir(int port, int slot, const char *name, unsigned mode, int max, vo
     /* one entry: the named file or folder, if it exists */
     for (i = len; i > 0 && path[i - 1] != '/'; i--)
         ;
-    for (k = 0; k < len; k++)
-        dir[k] = path[k];
-    dir[k] = 0;
     d = opendir(path);
     if (d) {
         closedir(d);

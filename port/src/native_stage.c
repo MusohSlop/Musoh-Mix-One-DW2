@@ -32,7 +32,10 @@ typedef float v4u __attribute__((vector_size(16), aligned(4), may_alias));
 
 #include "dw2_native.h"
 #include "dw2_render.h"
+#include "dw2_scene.h"
 #include "dw2_draw2d.h"
+#include "dw2_host.h"
+#include "pc_mods.h"
 
 char *getenv(const char *name);
 void *dw2_big_alloc(unsigned int size);
@@ -53,17 +56,34 @@ static __inline__ v4 vfix(v4 r)
 {
     v4i u = (v4i)r, ex = { 0x7f800000, 0x7f800000, 0x7f800000, 0x7f800000 };
     v4i bad = (v4i)((u & ex) == ex);
+#if __SIZEOF_POINTER__ == 8
+    /* Replace only the magnitude. Keep the sign, including for a NaN in a packed
+       input word. No movemask and branch in each lane group of a matrix multiply. */
+    v4i max = { 0x7f7fffff, 0x7f7fffff, 0x7f7fffff, 0x7f7fffff };
+    return (v4)(u ^ ((u ^ max) & bad & 0x7fffffff));
+#else
     if (__builtin_ia32_movmskps((v4)bad)) {
         v4i fix = (u & (v4i){ (int)0x80000000u, (int)0x80000000u, (int)0x80000000u, (int)0x80000000u }) |
                   (v4i){ 0x7f7fffff, 0x7f7fffff, 0x7f7fffff, 0x7f7fffff };
         return (v4)((bad & fix) | (~bad & u));
     }
     return r;
+#endif
 }
+#if __SIZEOF_POINTER__ == 8
+/* dw2_fpu_mode sets MXCSR to round toward zero. With finite operands, overflow
+   therefore gives signed FLT_MAX already, including on the intermediate product.
+   Keep MULPS then ADDPS, and only fix values entering the operation. */
+static __inline__ v4 vmul(v4 a, v4 b) { return vfix(a) * vfix(b); }
+static __inline__ v4 vmadd(v4 acc, v4 a, v4 b) { return vfix(acc) + vfix(a) * vfix(b); }
+static __inline__ v4 vmax(v4 a, v4 b) { return __builtin_ia32_maxps(vfix(a), vfix(b)); }
+static __inline__ v4 vmin(v4 a, v4 b) { return __builtin_ia32_minps(vfix(a), vfix(b)); }
+#else
 static __inline__ v4 vmul(v4 a, v4 b) { return vfix(vfix(a) * vfix(b)); }
 static __inline__ v4 vmadd(v4 acc, v4 a, v4 b) { return vfix(vfix(acc) + vfix(vfix(a) * vfix(b))); }
 static __inline__ v4 vmax(v4 a, v4 b) { return vfix(__builtin_ia32_maxps(vfix(a), vfix(b))); }
 static __inline__ v4 vmin(v4 a, v4 b) { return vfix(__builtin_ia32_minps(vfix(a), vfix(b))); }
+#endif
 static const u32 lane_mask[16][4] = {
     { 0, 0, 0, 0 }, { 0, 0, 0, ~0u }, { 0, 0, ~0u, 0 }, { 0, 0, ~0u, ~0u },
     { 0, ~0u, 0, 0 }, { 0, ~0u, 0, ~0u }, { 0, ~0u, ~0u, 0 }, { 0, ~0u, ~0u, ~0u },
@@ -102,6 +122,17 @@ static __inline__ float vu_out(double r)
         return bitsf(u & 0x80000000u);
     return f;
 }
+#if __SIZEOF_POINTER__ == 8
+/* FTOI0/FTOI4 scale by an exact power of two. CVTTPS2DQ returns INT_MIN for
+   either overflow; invert that sentinel for positive overflow only. */
+static __inline__ v4 ftoi_finite(v4 x, float scale)
+{
+    v4 sc = x * scale;
+    v4i i = __builtin_ia32_cvttps2dq(sc);
+    return (v4)(i ^ (v4i)(sc >= 2147483648.0f));
+}
+static __inline__ v4 ftoi_lanes(v4 x, float scale) { return ftoi_finite(vfix(x), scale); }
+#else
 static int ftoi_sat(double d)
 {
     if (d >= 2147483647.0) return 2147483647;
@@ -116,6 +147,7 @@ static v4 ftoi_lanes(v4 x, double sc)
         out[i] = bitsf((u32)ftoi_sat(vu_in(x[i]) * sc));
     return out;
 }
+#endif
 
 /* ---------------------------------------------------------------- jobs
 
@@ -137,8 +169,36 @@ static void family_count(int k);
 static sjob (*jobs)[JOBS];
 static int njobs[SLOTS], nbjobs[SLOTS];
 #define SNAP_BYTES (8u << 20)
-static unsigned char *snap[SLOTS];           /* the stage's blocks as the game queued them (dw2_native_ref) */
+/* A large no-fog battle can fill the first page before effects are
+   queued. A published job holds a pointer, so growing a frame must not
+   move earlier blocks. Reuse each slot's pages at the next parity turn. */
+typedef struct snapshot_page {
+    struct snapshot_page *next;
+    unsigned char bytes[SNAP_BYTES] __attribute__((aligned(16)));
+} snapshot_page;
+static snapshot_page *snap[SLOTS], *active_page[SLOTS];
 static u32 snap_used[SLOTS];
+
+static u32 *snap_reserve(u32 s, u32 qwc)
+{
+    snapshot_page *p = active_page[s];
+    u32 *copy;
+    if (!qwc || qwc > SNAP_BYTES / 16) return 0;
+    if (!p || qwc * 16 > SNAP_BYTES - snap_used[s]) {
+        snapshot_page **slot = p ? &p->next : &snap[s];
+        if (!*slot) {
+            snapshot_page *fresh = dw2_big_alloc(sizeof *fresh);
+            if (!fresh) return 0;
+            fresh->next = 0;
+            *slot = fresh;
+        }
+        p = active_page[s] = *slot;
+        snap_used[s] = 0;
+    }
+    copy = (u32 *)(p->bytes + snap_used[s]);
+    snap_used[s] += qwc * 16;
+    return copy;
+}
 #define CAMS 32
 static u32 (*cams)[CAMS][12 * 4];            /* InitDrawVU1's camera, copied when queued as the PS2 copied it */
 static int ncams[SLOTS];
@@ -159,6 +219,7 @@ static int slot_now(void)
         frames++;
         njobs[frames & (SLOTS - 1)] = 0;
         nbjobs[frames & (SLOTS - 1)] = 0;
+        active_page[frames & (SLOTS - 1)] = snap[frames & (SLOTS - 1)];
         snap_used[frames & (SLOTS - 1)] = 0;
         ncams[frames & (SLOTS - 1)] = 0;
     }
@@ -308,6 +369,7 @@ static struct {
     v4 gif;          /* the vertices' run (dw2_run, where the PS2 had their GIF tag template) */
     v4 ws[4];        /* world to screen (GsWSMATRIX): MulMatrix's left factor */
     v4 scrnclip[4];  /* clip to screen (SCRNCLIP2): the clipper's projection */
+    float cz, az;    /* depth = cz + az * Q for this batch's camera */
     int set;         /* one has arrived */
 } denv;
 
@@ -332,8 +394,25 @@ static int st_prog;                    /* the stage program init_env_packet's se
 static unsigned char st_lanes[32];     /* the lanes (8 x, 4 y, 2 z, 1 w) of each register set here */
 static int st_own_I, st_own_clip;
 
+/* the lanes the game's VU0 code has stored since (below): the last to write a register has it, as on the PS2. The
+   game's thread marks them and this state's thread takes them. */
+static unsigned int vu0_new[32], vu0_any;
+static __attribute__((noinline, cold)) void vu0_take(void)
+{
+    int r;
+    __atomic_store_n(&vu0_any, 0, __ATOMIC_SEQ_CST);
+    for (r = 0; r < 32; r++)
+        st_lanes[r] &= (unsigned char)~__atomic_exchange_n(&vu0_new[r], 0, __ATOMIC_ACQ_REL);
+}
+static inline void vu0_check(void)
+{
+    if (__builtin_expect(__atomic_load_n(&vu0_any, __ATOMIC_ACQUIRE), 0))
+        vu0_take();
+}
+
 static void st_set(int r, v4 x, int mask)
 {
+    vu0_check();
     st.vf[r - 1] = lanes(st.vf[r - 1], x, mask);
     st_lanes[r] |= (unsigned char)mask;
 }
@@ -342,18 +421,20 @@ static void st_set(int r, v4 x, int mask)
    VI00-VI31, a quadword each, the value in its first word): the game turns the models' fog off by storing
    (0, 0, 255, 0) to quadword 1054, VF30 (the title and the character select). No VU1 program writes them any more
    (none runs): these are only what that code put there, and the drawing programs read a lane no set-up here has set
-   from them (rd() below; 5,373 reads of vf30 in a US Free Mode run, counted and logged). */
+   from them, or one stored there since (rd() below; 5,373 reads of vf30 in a US Free Mode run, counted and logged).
+   A battle's set-ups leave its fog in VF30, and the character select after it stores there. */
 static u32 vu0_put_vf[32][4], vu0_put_vi[32];
-unsigned int *dw2_stage_vu1_word(unsigned int offset)    /* (native_vu0.c dw2m_vumem_store: the game's VU0 stores) */
+void dw2_stage_vu1_store(unsigned int offset, unsigned int word)   /* (native_vu0.c dw2m_vumem_store) */
 {
-    static unsigned int none;
     offset &= 0x3ffu;
-    if (offset < 0x200u)
-        return &vu0_put_vf[offset >> 4][(offset >> 2) & 3];
-    if (!(offset & 0xcu))
-        return &vu0_put_vi[(offset - 0x200u) >> 4];
-    none = 0;
-    return &none;
+    if (offset < 0x200u) {
+        u32 lane = (offset >> 2) & 3;
+        __atomic_store_n(&vu0_put_vf[offset >> 4][lane], word, __ATOMIC_RELAXED);
+        __atomic_fetch_or(&vu0_new[offset >> 4], 8u >> lane, __ATOMIC_ACQ_REL);
+        __atomic_store_n(&vu0_any, 1, __ATOMIC_SEQ_CST);
+    } else if (!(offset & 0xcu)) {
+        vu0_put_vi[(offset - 0x200u) >> 4] = word;
+    }
 }
 
 /* register r, I and the clip flags as the stage's, models', arrows' and particles' programs read them: what a
@@ -361,7 +442,7 @@ unsigned int *dw2_stage_vu1_word(unsigned int offset)    /* (native_vu0.c dw2m_v
 static u32 vu1_reads;
 static void vu1_note(const char *what, int r, const u32 *w)
 {
-    if (++vu1_reads <= 10 || vu1_reads % 1000 == 0) {
+    if (++vu1_reads <= 10 || vu1_reads % 1000000 == 0) {
         char line[160];
         snprintf(line, sizeof line, "%s %d as the game's VU0 code left it (%08x %08x %08x %08x; %u such)", what, r,
                  w[0], w[1], w[2], w[3], vu1_reads);
@@ -370,6 +451,7 @@ static void vu1_note(const char *what, int r, const u32 *w)
 }
 static v4 rd(int r)
 {
+    vu0_check();
     if (st_lanes[r] != 15) {
         u32 w[4];
         v4 x;
@@ -467,27 +549,32 @@ static void mul_matrix(const u32 *m)
    distance 64 and 0 at the far distance 12000, where they cut at 88.6, 70.4 and 143.2. NO FOG (SetView's PC branch)
    puts the far distance at DW2_NOFOG_FAR, and with the same constants the cut moved out to 311 and more: the units
    and objects nearest the camera, the player too, were not drawn (2026-12-09). The camera says its far distance:
-   its z row is cz times its w row plus az (sceVu0ViewScreenMatrix), F = -az / cz. With the PS2's (F below 13000:
-   every camera without NO FOG) the constant is returned as it is; with a farther one, the z that cuts at the same
-   distance. */
-float dw2_near_range(const u32 *ws, float range)
+   its z row is cz times its w row plus az (sceVu0ViewScreenMatrix), F = -az / cz. Keep the unmodified constant
+   through the original far plane, allowing one unit for matrix rounding. Even a small fog range extension
+   must use the adjusted threshold so nearby geometry keeps the same cutoff. */
+static int depth_projection(const u32 *ws, float *cz, float *az)
 {
     const float *m = (const float *)ws;          /* m[c * 4 + r]: column c, row r */
-    float cz, az, far, at;
     int k, best = 0;
     if (!ws)
-        return range;
+        return 0;
     for (k = 1; k < 3; k++)
         if (__builtin_fabsf(m[k * 4 + 3]) > __builtin_fabsf(m[best * 4 + 3]))
             best = k;
     if (!(__builtin_fabsf(m[best * 4 + 3]) > 1e-6f))
-        return range;
-    cz = m[best * 4 + 2] / m[best * 4 + 3];
-    az = m[3 * 4 + 2] - cz * m[3 * 4 + 3];
-    if (!(cz < 0.0f))
+        return 0;
+    *cz = m[best * 4 + 2] / m[best * 4 + 3];
+    *az = m[3 * 4 + 2] - *cz * m[3 * 4 + 3];
+    return *cz < 0.0f;
+}
+
+float dw2_near_range(const u32 *ws, float range)
+{
+    float cz, az, far, at;
+    if (!depth_projection(ws, &cz, &az))
         return range;
     far = -az / cz;
-    if (!(far > 13000.0f))
+    if (!(far > 12001.0f))
         return range;
     at = 64.0f + (4194240.0f - range) * (12000.0f - 64.0f) / 4194240.0f;   /* (the distance the constant cuts at) */
     return az + cz * at;
@@ -532,26 +619,32 @@ static u32 *in_mem, *out_mem;
 #define QWU(i) (in_mem + (i) * 4)
 #define LDQ(i) (*(const v4u *)(in_mem + (i) * 4))
 
+/* Only a prefix of this 16 KiB allocation typically receives any data. Clear
+   that prefix before a sparse unpack. A complete image can overwrite its own
+   prefix directly. Record writes as we go, including for a rejected segment,
+   so gaps and the missing lanes of V2/V3 remain zero even after a short input. */
+static u32 in_written = IN_QW;
+static void clear_input(u32 overwrite)
+{
+    if (in_written > overwrite)
+        __builtin_memset(QWU(overwrite), 0, (in_written - overwrite) * 16);
+    in_written = overwrite;
+}
+
 /* a cells batch as the program sees it at TOP (0 here); 0 if too long */
 static int lay_out(const u32 *w, u32 nw)
 {
-    if (nw < 12 || nw - 8 > IN_QW * 4)
+    if (nw < 12 || (nw & 3) || nw - 8 > IN_QW * 4)
         return 0;
-    __builtin_memset(in_mem, 0, IN_QW * 16);
+    clear_input((nw - 12) / 4);
     __builtin_memcpy(in_mem, w + 8, (nw - 12) * 4);     /* (the count to the quadword before the end) */
     return 1;
 }
 
-/* run THIRD on in_mem, its GS packet into out (room quadwords); the quadwords written, 0 if it cannot be done here;
-   *clipp: the clip flags, in and out */
-static u32 third(u32 *out, u32 room, u32 *clipp)
+/* Both THIRD implementations consume the same sequence of groups, sets and four vertex arrays. */
+static int third_valid(void)
 {
-    const v4 f0 = { 0.0f, 0.0f, 0.0f, 1.0f };
-    v4 m1, m2, m3, m4, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m16, f30, iv, qv;
-    v4 f8 = f0, f17 = f0, f18 = f0, f20 = f0, f21 = f0, f24 = f0, f25, f26, f27, f28 = f0, f29 = f0, f31 = f0, acc = f0;
-    u32 vi1, vi2, vi3, vi4, vi5, vi6, vi7, vi8, vi9, vi10, vi12, vi13, clip = *clipp, top = 0, k, outn = 0;
-    float q = 0;
-    u32 r[4];
+    const u32 top = 0;
     {   /* every set has vertices (with none the program would count 65535 down) */
         u32 groups = QWU(top)[0] & 0xffffu, base = top + 1, g;
         if (!groups || groups > 64)
@@ -568,7 +661,7 @@ static u32 third(u32 *out, u32 room, u32 *clipp)
                 if (t > 0x106)                          /* (past the input: not a cells batch, as below) */
                     return 0;
                 nv = ((const dw2_run *)QWU(t))->count;            /* (a run: dw2_native.h) */
-                if (!nv)
+                if (!nv || nv > 0x106 / 4)
                     return 0;
                 t += 1 + 4 * nv;
             }
@@ -577,6 +670,257 @@ static u32 third(u32 *out, u32 room, u32 *clipp)
         if (base > 0x106)
             return 0;
     }
+    return 1;
+}
+
+#if __SIZEOF_POINTER__ == 8
+/* THIRD's operands are made finite on entry. As in vmadd, the render thread's
+   round-toward-zero MULPS then ADDPS keeps every intermediate finite. No input
+   repair is needed on a broadcast component or a result of these operations. */
+static __inline__ v4 stage_xyz(v4 a, v4 b, v4 c, v4 p)
+{
+    return (a * B(p, 0) + b * B(p, 1)) + c * B(p, 2);
+}
+
+/* The 6 clip bits are x+, x-, y+, y-, z+, z-. Interleave the comparison masks
+   to keep their exact order, including a zero result on the plane. */
+static __inline__ u32 clip_finite(v4 p)
+{
+    v4 w = B(p, 3);
+    v4 ww = (v4)((v4i)w & 0x7fffffff);
+    v4 plus = (v4)(p > ww), minus = (v4)(p < -ww);
+    u32 xy = __builtin_ia32_movmskps(__builtin_ia32_unpcklps(plus, minus));
+    u32 z = __builtin_ia32_movmskps(__builtin_ia32_unpckhps(plus, minus));
+    return xy | ((z & 3) << 4);
+}
+
+#if !defined(DW2_TEST_THIRD)
+/* Lit battle cells with complete material and primitive records can share
+   the ordered GPU list. Keep partial state and the other stage programs
+   on their existing paths. The record owns all input data.
+   No GPU submission refers to the temporary cell unpacking area. */
+extern volatile int dw2_skin_compute;
+typedef struct {
+    v4 data[18 + 4 * 64];
+    r_skin_list list;
+    u32 qwc, count;
+} gpu_cell;
+static int prepare_cell(gpu_cell *cell, u32 *clipp)
+{
+    static int enabled = -1;
+    v4 *raw = cell->data;
+    u32 groups, base = 1, rows = 0, vertices = 0, g, j, i, last = 0;
+    u32 tag = DW2_RAW_STAGE, clip = 0;
+    u32 group_at[64];
+    if (!dw2_skin_compute) return 0;
+    /* Native camera samples need terrain reprojection even if just one
+       slider, or both, are at the original game setting. */
+    if (!MOD(UNIT_PERCENT) || MOD(FOG_PERCENT) == 100) {
+#if __SIZEOF_POINTER__ == 8
+        if (!__atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE)) return 0;
+#else
+        return 0;
+#endif
+    }
+    if (enabled < 0) {
+        const char *opt = getenv("DW2_GPUSTAGE");
+        enabled = !opt || *opt != '0';
+    }
+    if (!enabled) return 0;
+    groups = QWU(0)[0] & 65535;
+    if (!groups || groups > 64) return 0;
+    for (i = 1; i <= 16; i++)
+        if (i != 8) raw[i < 8 ? i + 2 : i + 1] = vfix(rd(i));
+    raw[1] = vfix((v4){ rd_I(), 0, 0, 0 });
+    __builtin_memcpy((char *)&raw[1] + 8, &tag, 4);
+    raw[2] = vfix(rd(30));
+    for (g = 0; g < groups; g++) {
+        u32 sets, at = base + 4, s;
+        /* Fold third_valid into the read. Each supported set needs a
+           header and at least three vertices with four quadwords each.
+           Commit the counters only after every group passes. */
+        if (at >= 0x106) return 0;
+        group_at[g] = base;
+        sets = QWU(base)[0] & 65535;
+        if (!sets || sets > (0x106 - at) / 13) return 0;
+        const dw2_run *h = (const dw2_run *)QWU(base + 1);
+        const u32 *mat = QWU(base + 2);
+        if (h->kind != DW2_RUN_PAIRS || h->count != 2 || mat[2] != 9 || mat[6] != 7)
+            return 0;
+        for (s = 0; s < sets; s++) {
+            if (at >= 0x106) return 0;
+            const dw2_run *r = (const dw2_run *)QWU(at);
+            const v4u *p = (const v4u *)QWU(at + 1);
+            u32 n = r->count;
+            r_skin_item *row;
+            if (r->kind != DW2_RUN_VERTICES_PRIM || n < 3 || n > 64 - vertices || at + 1 + 4 * n > 0x106 ||
+                (r->prim != 572 && r->prim != 636 && r->prim != 571 && r->prim != 635))
+                return 0;
+            row = &cell->list.rows[rows++];
+            row->mesh = 0;
+            row->bytes = 0;
+            row->count = n;
+            row->flags = R_SK_STAGE | R_SK_CONTEXT | r->prim;
+            row->bone = last = vertices;
+            row->wrap = mat[0] | (unsigned long long)mat[1] << 32;
+            row->descriptor = mat[4] | (unsigned long long)mat[5] << 32;
+            if (n == 4) {
+                /* One lane per corner. DIVPS obeys the thread's round-to-zero
+                   mode. vfix turns a signed infinity from division by zero
+                   into the same signed maximum as the scalar path. */
+                v4 *v = raw + 18 + 4 * vertices;
+                v4 a = vfix(p[0]), b = vfix(p[1]), c = vfix(p[2]), d = vfix(p[3]);
+                v4 ab = __builtin_ia32_unpcklps(a, b), cd = __builtin_ia32_unpcklps(c, d);
+                v4 az = __builtin_ia32_unpckhps(a, b), cz = __builtin_ia32_unpckhps(c, d);
+                v4 x = __builtin_shufflevector(ab, cd, 0, 1, 4, 5);
+                v4 y = __builtin_shufflevector(ab, cd, 2, 3, 6, 7);
+                v4 z = __builtin_shufflevector(az, cz, 0, 1, 4, 5);
+                v4 w = ((raw[3][3] * x + raw[4][3] * y) + raw[5][3] * z) + raw[6][3];
+                v4 q = vfix((v4){ 1, 1, 1, 1 } / w);
+                v[0] = a; v[4] = b; v[8] = c; v[12] = d;
+                for (j = 0; j < 4; j++) {
+                    v[4 * j][3] = (float)j;
+                    v[4 * j + 1] = vfix(p[4 + j]);
+                    v[4 * j + 2] = vfix(p[8 + j]);
+                    v[4 * j + 3] = vfix(p[12 + j]);
+                    v[4 * j + 3][3] = q[j];
+                }
+                vertices += 4;
+            } else for (j = 0; j < n; j++) {
+                v4 *v = raw + 18 + 4 * vertices++;
+                v4 pos = vfix(p[j]);
+                float w = raw[3][3] * pos[0] + raw[4][3] * pos[1];
+                w = w + raw[5][3] * pos[2];
+                w = w + raw[6][3];
+                v[0] = pos;
+                v[0][3] = (float)j;
+                v[1] = vfix(p[n + j]);
+                v[2] = vfix(p[2 * n + j]);
+                v[3] = vfix(p[3 * n + j]);
+                v[3][3] = w == 0 ? bitsf((fbits(w) & 0x80000000u) | 0x7f7fffffu) : 1.0f / w;
+            }
+            at += 1 + 4 * n;
+        }
+        base = at;
+    }
+    for (i = vertices - last > 4 ? vertices - 4 : last; i < vertices; i++) {
+        v4 p = raw[18 + 4 * i];
+        v4 plane = stage_xyz(raw[14], raw[15], raw[16], p) + raw[17];
+        clip = (clip << 6) | clip_finite(plane);
+    }
+    *clipp = clip;
+    /* Match the consumed counters in THIRD, including in the sparse input. */
+    for (g = 0; g < groups; g++)
+        QWU(group_at[g])[0] = 0;
+    QWU(0)[0] = 0;
+    __builtin_memcpy((char *)raw + 12, &vertices, 4);
+    cell->qwc = 18 + vertices * 4;
+    cell->count = rows;
+    return 1;
+}
+
+static void draw_cell(gpu_cell *cell, const void *name, u32 size)
+{
+    r_skin_cell((__UINTPTR_TYPE__)name, size, cell->data, cell->qwc, &cell->list, cell->count);
+}
+
+static int gpu_third(const void *name, u32 size, u32 *clipp)
+{
+    static gpu_cell cell;
+    if (!prepare_cell(&cell, clipp)) return 0;
+    draw_cell(&cell, name, size);
+    return 1;
+}
+#endif
+
+/* Lit, textured stage geometry. Express one complete vertex at a time, so a
+   four-corner ground cell needs four projections, without a fifth throwaway
+   projection in the last iteration. The group header and run flags are raw
+   words. In particular, STQ.w carries the original flags even for NaN patterns. */
+static u32 third(u32 *out, u32 room, u32 *clipp)
+{
+    const v4 zero = { 0, 0, 0, 0 };
+    v4 m[17], fog, limit;
+    u32 groups, base = 1, written = 0, clip = 0;
+    int i;
+    if (!third_valid())
+        return 0;
+    for (i = 1; i <= 16; i++)
+        if (i != 8)
+            m[i] = vfix(rd(i));
+    fog = vfix(rd(30));
+    limit = vfix(B(((v4){ rd_I(), 0, 0, 0 }), 0));
+    groups = QWU(0)[0] & 0xffff;
+    while (groups) {
+        u32 sets = QWU(base)[0] & 0xffff, at = base + 4;
+        if (written + 4 > room)
+            return 0;
+        __builtin_memcpy(out + written * 4, QWU(base + 1), 48);
+        written += 3;
+        while (sets) {
+            u32 n = QWU(at)[0], flags = QWU(at)[3], j;
+            const v4u *pos = (const v4u *)QWU(at + 1);
+            const v4u *norm = pos + n, *colour = norm + n, *uv = colour + n;
+            if (written + 1 + 3 * n + 4 > room)
+                return 0;
+            __builtin_memcpy(out + written * 4, QWU(at), 16);
+            written++;
+            clip = 0;
+            for (j = 0; j < n; j++) {
+                v4 p = vfix(pos[j]), normal = vfix(norm[j]), rgb = vfix(colour[j]), tex = vfix(uv[j]);
+                v4 screen = stage_xyz(m[1], m[2], m[3], p) + m[4];
+                v4 light = __builtin_ia32_maxps(stage_xyz(m[5], m[6], m[7], normal), zero);
+                v4 lit = stage_xyz(m[9], m[10], m[11], light) + m[12];
+                v4 plane_pos = stage_xyz(m[13], m[14], m[15], p) + m[16];
+                v4 rgba = rgb * lit, xyzf, stq;
+                /* The reciprocal and its float conversion both truncate toward
+                   zero, so a single DIVSS gives the same bits for nonzero W. */
+                float q = screen[3] == 0 ? bitsf((fbits(screen[3]) & 0x80000000u) | 0x7f7fffffu)
+                                         : 1.0f / screen[3];
+                u32 *v = out + written * 4;
+                rgba[3] = fog[0];
+                rgba = ftoi_finite(__builtin_ia32_minps(rgba, limit), 1.0f);
+                xyzf = screen * q;
+                xyzf[3] = fog[2] + fog[3] * q;
+                xyzf = lanes(xyzf, __builtin_ia32_maxps(__builtin_ia32_minps(xyzf, limit), zero), 1);
+                xyzf = ftoi_finite(xyzf, 16.0f);
+                clip = ((clip << 6) & 0xffffffu) | clip_finite(plane_pos);
+                stq = tex * q;
+                stq[2] = q;
+                stq[3] = bitsf(flags);
+                __builtin_memcpy(v, &stq, 16);
+                __builtin_memcpy(v + 4, &rgba, 16);
+                __builtin_memcpy(v + 8, &xyzf, 16);
+                if (clip & 0x3ffffu)
+                    v[11] = (v[11] + 0x8000u) & 0xffffu;
+                written += 3;
+            }
+            QWU(base)[0] = --sets;
+            at += 1 + 4 * n;
+        }
+        QWU(0)[0] = --groups;
+        base = at;
+    }
+    *clipp = clip;
+    return written;
+}
+#endif
+
+#if __SIZEOF_POINTER__ != 8 || defined(DW2_TEST_THIRD)
+/* The original instruction order is also the oracle for the x64 stage test. */
+#if __SIZEOF_POINTER__ == 8
+static u32 third_reference(u32 *out, u32 room, u32 *clipp)
+#else
+static u32 third(u32 *out, u32 room, u32 *clipp)
+#endif
+{
+    const v4 f0 = { 0.0f, 0.0f, 0.0f, 1.0f };
+    v4 m1, m2, m3, m4, m5, m6, m7, m9, m10, m11, m12, m13, m14, m15, m16, f30, iv, qv;
+    v4 f8 = f0, f17 = f0, f18 = f0, f20 = f0, f21 = f0, f24 = f0, f25, f26, f27, f28 = f0, f29 = f0, f31 = f0, acc = f0;
+    u32 vi1, vi2, vi3, vi4, vi5, vi6, vi7, vi8, vi9, vi10, vi12, vi13, clip = *clipp, top = 0, k, outn = 0;
+    float q = 0;
+    if (!third_valid())
+        return 0;
     m1 = rd(1); m2 = rd(2); m3 = rd(3); m4 = rd(4); m5 = rd(5); m6 = rd(6); m7 = rd(7);
     m9 = rd(9); m10 = rd(10); m11 = rd(11); m12 = rd(12); m13 = rd(13); m14 = rd(14); m15 = rd(15); m16 = rd(16);
     f30 = rd(30);
@@ -709,6 +1053,7 @@ static u32 third(u32 *out, u32 room, u32 *clipp)
 #undef DIVQ
     return outn;
 }
+#endif
 
 /* ---------------------------------------------------------------- the briefing map: Stage_base_code
 
@@ -749,19 +1094,14 @@ int dw2_native_ref(void *pk, const void *data, unsigned int qwc)
         never(&full, "a frame with more blocks than its table holds", qwc, frames);
         return 0;
     }
+    /* Water and animated objects can change before the render thread
+       reaches their marks. Never retain a live pointer on page overflow. */
+    u32 *copy = snap_reserve(s, qwc);
+    if (!copy) return 0;
+    __builtin_memcpy(copy, data, qwc * 16);
     k = nbjobs[s]++;
-    bjobs[s][k].data = data;
+    bjobs[s][k].data = copy;
     bjobs[s][k].qwc = qwc;
-    /* the block as the game leaves it now: some (water, animated objects) are rewritten by the game while the
-       DMA thread is still behind; the PS2's transfer was always over by then */
-    if (!snap[s])
-        snap[s] = dw2_big_alloc(SNAP_BYTES);
-    if (snap[s] && snap_used[s] + qwc * 16 <= SNAP_BYTES) {
-        u32 *copy = (u32 *)(snap[s] + snap_used[s]);
-        __builtin_memcpy(copy, data, qwc * 16);
-        snap_used[s] += qwc * 16;
-        bjobs[s][k].data = copy;
-    }
     r_list_job(pk, BJOB_MARK(s, k));
     return 1;
 }
@@ -772,7 +1112,7 @@ static int lay_segment(const u32 *w, u32 nw, u32 *at)
 {
     u32 i = *at;
     int any = 0;
-    __builtin_memset(in_mem, 0, IN_QW * 16);       /* (the lanes the unpacks leave alone reach no output) */
+    clear_input(0);
     while (i < nw) {
         u32 code = w[i], cmd = (code >> 24) & 0x7f, n = (code >> 16) & 0xff, a = code & 0x3ff, k;
         if (cmd == 0) {                              /* NOP */
@@ -812,6 +1152,8 @@ static int lay_segment(const u32 *w, u32 nw, u32 *at)
             i += 1 + n * 2;
         } else
             return 0;
+        if (a + n > in_written)
+            in_written = a + n;
         any = 1;
     }
     *at = i;
@@ -851,6 +1193,15 @@ static int file_run(u32 *q)
     return 1;
 }
 
+/* Even an empty tag in a gap can become a run. Other input writes by the
+   drawing programs only update headers that already have a nonzero count. */
+static int stage_file_run(u32 at)
+{
+    if (at >= in_written)
+        in_written = at + 1;
+    return file_run(QWU(at));
+}
+
 /* the tags of one MSCNT segment laid out in in_mem (lay_segment) read into runs, by the layout the program `prog`
    reads: per group a set count (and for Stage_base_code, when its .y is not 0, otherwise always) three header
    quadwords, per set its tag and three (Stage_base_code) or four arrays of its vertex count; 0 another shape */
@@ -865,12 +1216,12 @@ static int file_runs(int prog)
             return 0;
         sets = QWU(base)[0] & 0xffffu;
         head = prog != DW2_STAGE_BASE || (QWU(base)[1] & 0xffffu);
-        if (!sets || sets > 0x7fff || (head && !file_run(QWU(base + 1))))
+        if (!sets || sets > 0x7fff || (head && !stage_file_run(base + 1)))
             return 0;
         t = base + (head ? 4 : 1);
         for (s = 0; s < sets; s++) {
             u32 nv;
-            if (t >= IN_QW || !file_run(QWU(t)))
+            if (t >= IN_QW || !stage_file_run(t))
                 return 0;
             nv = ((const dw2_run *)QWU(t))->count;
             t += 1 + (prog == DW2_STAGE_BASE ? 3 : 4) * nv;
@@ -889,7 +1240,6 @@ static u32 base_code(u32 *out, u32 room, u32 *clipp)
     v4 f8, f17, f18 = f0, f19 = f0, f20 = f0, f24, f25, f26, f27 = f0, acc = f0;
     u32 vi1, vi2, vi3, vi4, vi5, vi6, vi7, vi8, vi9, vi10, vi13, clip = *clipp, top = 0, k;
     float q = 0;
-    u32 r[4];
     {   /* the shape: every count above 0, the data below the output area */
         u32 groups = QWU(top)[0] & 0xffffu, base = top + 1, g;
         if (!groups || groups > 0x7fff)
@@ -1072,7 +1422,7 @@ static u32 kick_used;
 #define KICKS 4096
 static const u32 *kick_at[KICKS];
 static u32 kick_len[KICKS], nkicks;
-static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size);
+static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size, int stage);
 
 /* the clipper's memory before its first triangle of a batch: the draw environment's projection at qw 104-107 and
    Stage_initialize's GIF tag at qw 67 */
@@ -1119,6 +1469,9 @@ static __inline__ float vu_div(float a, float b)
 }
 static __inline__ u32 clip_bits(v4 p)
 {
+#if __SIZEOF_POINTER__ == 8
+    return clip_finite(vfix(p));
+#else
     double wv = vu_in(p[3]), ww = wv < 0 ? -wv : wv;
     double x = vu_in(p[0]), y = vu_in(p[1]), z = vu_in(p[2]);
     u32 c = 0;
@@ -1126,6 +1479,7 @@ static __inline__ u32 clip_bits(v4 p)
     if (y > ww) c |= 4; if (y < -ww) c |= 8;
     if (z > ww) c |= 16; if (z < -ww) c |= 32;
     return c;
+#endif
 }
 #define CLIPW(R, p) ((R)->clip = (((R)->clip << 6) & 0xffffffu) | clip_bits(p))
 static const v4 vf0 = { 0.0f, 0.0f, 0.0f, 1.0f };
@@ -1361,7 +1715,6 @@ static u32 second(u32 *out, u32 room, u32 *clipp)
     vregs *R = &RR;
     v4 *f = R->f;
     u32 *vi = R->vi, top = 0, k;
-    u32 r[4];
     {   /* the shape */
         u32 groups = QWU(top)[0] & 0xffffu, base = top + 1, g;
         if (!groups || groups > 0x7fff)
@@ -1839,6 +2192,17 @@ static void count(void)
    TOP and run */
 static void brief_mark(unsigned int imm)
 {
+#if __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_THIRD)
+    /* Stage files contain up to 64 segments per block. Defer all emission
+       until the complete block has passed validation, just like runs_draw.
+       THIRD has one kick per segment, so either layout can occupy a slot. */
+    static gpu_cell cells[64];
+    static int use_cells = -1;
+    if (use_cells < 0) {
+        const char *opt = getenv("DW2_GPUCELLS");
+        use_cells = !opt || *opt != '0';
+    }
+#endif
     static u32 shape, lost;
     int s = (int)((imm >> 12) & (SLOTS - 1)), i = BJOB_INDEX(imm);
     const bjob *j;
@@ -1865,6 +2229,13 @@ static void brief_mark(unsigned int imm)
             break;
         if (!r || nseg >= 64 || !file_runs(prog))
             goto bad;
+#if __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_THIRD)
+        if (prog == 3 && use_cells && nkicks < KICKS && prepare_cell(&cells[nseg], &clip)) {
+            kick_at[nkicks++] = 0;
+            nseg++;
+            continue;
+        }
+#endif
         n = run_stage(prog, out_mem + used * 4, OUT_QW - used, &clip);
         if (!n || nkicks >= KICKS)
             goto bad;
@@ -1876,8 +2247,15 @@ static void brief_mark(unsigned int imm)
     if (!nseg)
         goto bad;
     count();
-    for (r = 0; r < (int)nkicks; r++)
-        runs_draw(kick_at[r], kick_len[r], (__UINTPTR_TYPE__)j->data, j->qwc);
+    for (r = 0; r < (int)nkicks; r++) {
+#if __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_THIRD)
+        if (prog == 3 && !kick_at[r]) {
+            draw_cell(&cells[r], j->data, j->qwc);
+            continue;
+        }
+#endif
+        runs_draw(kick_at[r], kick_len[r], (__UINTPTR_TYPE__)j->data, j->qwc, 1);
+    }
     wr_clip(clip);
     return;
 bad:
@@ -1893,6 +2271,8 @@ static void drawenv_mark(const u32 *q)
     __builtin_memcpy(&denv.gif, q + 4, 16);
     __builtin_memcpy(denv.ws, q + 8, 64);
     __builtin_memcpy(denv.scrnclip, q + 24, 64);
+    if (!depth_projection(q + 8, &denv.cz, &denv.az))
+        denv.cz = denv.az = 0;
     denv.set = 1;
     stage_initialize();
 }
@@ -1937,13 +2317,21 @@ void dw2_native_cells_mark(unsigned int imm)
     nkicks = 0;
     kick_used = 0;
     sm_loaded = 0;
-    if (lay_out(j->batch, j->qwc * 4) && (n = run_stage(prog, out_mem, OUT_QW, &clip)) != 0 && nkicks < KICKS) {
+    int laid_out = lay_out(j->batch, j->qwc * 4);
+#if __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_THIRD)
+    if (laid_out && prog == 3 && gpu_third(j->batch, j->qwc, &clip)) {
+        count();
+        wr_clip(clip);
+        return;
+    }
+#endif
+    if (laid_out && (n = run_stage(prog, out_mem, OUT_QW, &clip)) != 0 && nkicks < KICKS) {
         u32 k;
         kick_at[nkicks] = out_mem;
         kick_len[nkicks++] = n;
         count();
         for (k = 0; k < nkicks; k++)
-            runs_draw(kick_at[k], kick_len[k], (__UINTPTR_TYPE__)j->batch, j->qwc);
+            runs_draw(kick_at[k], kick_len[k], (__UINTPTR_TYPE__)j->batch, j->qwc, 1);
         wr_clip(clip);
         return;
     }
@@ -1995,9 +2383,23 @@ static u32 run_len(const dw2_run *h)
                 h->kind >= DW2_RUN_COLOURED ? 2 * h->count : 3 * h->count);
 }
 
+/* The projected depth in XYZF is truncated to sixteenths. Textured world
+   geometry still has 1/W. Use it to recover the fraction inside that bin,
+   only when this is the same projection. A different Q or an intentional
+   depth offset keeps the supplied depth. Negative depth cannot wrap. */
+static float stage_depth(u32 word, float q)
+{
+    float packed = (int)word > 0 ? (float)word * (1.0f/16) : 0;
+    if (q > 0 && q < 1 && denv.az > 0) {
+        float z = denv.cz + denv.az * q;
+        if (z >= packed && z < packed + 1.0f/16) return z;
+    }
+    return packed;
+}
+
 /* a vertex as the program wrote it for the drawing chip: its S, T, Q (st), colour (c: a byte a lane) and position
    (p: XYZF2) */
-static void run_vertex(r_vertex *v, const u32 *st, const u32 *c, const u32 *p)
+static void run_vertex(r_vertex *v, const u32 *st, const u32 *c, const u32 *p, int stage)
 {
     __builtin_memcpy(&v->u, st, 4);
     __builtin_memcpy(&v->v, st + 1, 4);
@@ -2005,10 +2407,11 @@ static void run_vertex(r_vertex *v, const u32 *st, const u32 *c, const u32 *p)
     v->rgba = (c[0] & 0xff) | (c[1] & 0xff) << 8 | (c[2] & 0xff) << 16 | (c[3] & 0xff) << 24;
     v->x = (float)(p[0] & 0xffff) / 16.0f;
     v->y = (float)(p[1] & 0xffff) / 16.0f;
-    v->z = p[2] >> 4 & 0xffffff;
+    v->z = stage ? stage_depth(p[2], v->q) : (float)(p[2] >> 4 & 0xffffff);
     v->fog = (unsigned char)(p[3] >> 4 & 0xff);
     v->skip = p[3] >> 15 & 1;
-    v->pad[0] = v->pad[1] = 0;
+    v->stage = stage;
+    v->pad = 0;
 }
 
 /* the runs from VU-memory qw a (the program's memory, 1024 quadwords) up to the last onto the kick list; 0 if full or
@@ -2036,11 +2439,16 @@ static int vm_runs(u32 a)
 
 /* n quadwords of runs drawn, named (r_object) as what they are of: `name` and its `size` in quadwords */
 static r_vertex *run_vs;
-static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size)
+static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size, int stage)
 {
     static const u32 stq1[4] = { 0, 0, 0x3f800000u, 0 };      /* (a coloured vertex: S, T 0 and Q 1, as a tag left them) */
     u32 at = 0;
     static u32 drawn;
+#if __SIZEOF_POINTER__ == 8
+    stage = stage && __atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE);
+#else
+    stage = 0;
+#endif
     if (!run_vs)
         run_vs = dw2_big_alloc(1024 * sizeof *run_vs);
     if (++drawn == 1 || drawn % 100000 == 0) {
@@ -2066,15 +2474,15 @@ static void runs_draw(const u32 *q, u32 n, __UINTPTR_TYPE__ name, u32 size)
             for (j = 0; j < count && j < 256; j++, w += 36) {
                 u32 c;
                 for (c = 0; c < 4; c++)
-                    run_vertex(&run_vs[j * 4 + c], w + 4 + c * 8, w, w + 8 + c * 8);
+                    run_vertex(&run_vs[j * 4 + c], w + 4 + c * 8, w, w + 8 + c * 8, stage);
             }
             j *= 4;
         } else if (h->kind >= DW2_RUN_COLOURED)    /* the colour and the position */
             for (j = 0; j < count && j < 1024; j++, w += 8)
-                run_vertex(&run_vs[j], stq1, w, w + 4);
+                run_vertex(&run_vs[j], stq1, w, w + 4, 0);
         else
             for (j = 0; j < count && j < 1024; j++, w += 12)
-                run_vertex(&run_vs[j], w, w + 4, w + 8);
+                run_vertex(&run_vs[j], w, w + 4, w + 8, stage);
         if (m.set || j)
             r_draw(&m, run_vs, (int)j);
     }
@@ -2212,7 +2620,7 @@ static int draw_arrow(const u32 *model, const u32 *list)
             break;
     }
     for (k = 0; k < nkicks; k++)
-        runs_draw(kick_at[k], kick_len[k], 0x41520000u, kick_len[k]);
+        runs_draw(kick_at[k], kick_len[k], 0x41520000u, kick_len[k], 0);
     /* the vf lanes DRAW_ARROW wrote, for the programs after it (ACC, Q and the integer registers: no program after
        it reads them before writing them) */
     for (k = 16; k <= 19; k++)
@@ -2359,27 +2767,13 @@ static int particle_run(int from_start, const u32 *batch)
     if (!vm_runs(vi[10]))
         return 0;
     for (k = 0; k < nkicks; k++)
-        runs_draw(kick_at[k], kick_len[k], 0x50410000u, kick_len[k]);
+        runs_draw(kick_at[k], kick_len[k], 0x50410000u, kick_len[k], 0);
     for (k = from_start ? 1 : 18; k < 32; k++)       /* (f1-17: what the MSCAL loaded) */
         st_set((int)k, f[k], 15);
     st_I = R->I;
     st_own_I = 1;
     wr_clip(R->clip);
     return 1;
-}
-
-/* a frame's copies of what the builders below hand over by value (the PS2 copied it into the packet): 0 if full */
-static u32 *snap_take(u32 s, const void *data, u32 qwc)
-{
-    u32 *copy;
-    if (!snap[s])
-        snap[s] = dw2_big_alloc(SNAP_BYTES);
-    if (!snap[s] || snap_used[s] + qwc * 16 > SNAP_BYTES)
-        return 0;
-    copy = (u32 *)(snap[s] + snap_used[s]);
-    __builtin_memcpy(copy, data, qwc * 16);
-    snap_used[s] += qwc * 16;
-    return copy;
 }
 
 /* a job at the place the frame's packet pk is written up to */
@@ -2401,7 +2795,8 @@ int dw2_native_particle_env(void *pk, const void *draw, const void *ws, const vo
     __builtin_memcpy(q + 32, wc, 64);
     __builtin_memcpy(q + 48, (const u32 *)draw + 4, 5 * 16);       /* the texture coordinates and the run (dw2_run) */
     s = (u32)slot_now();
-    c = snap_take(s, q, 17);
+    c = snap_reserve(s, 17);
+    if (c) __builtin_memcpy(c, q, sizeof q);
     k = c ? job_new(c, 17, JOB_PARTICLES, &s) : -1;
     if (k < 0) {
         static u32 full;
@@ -2422,10 +2817,10 @@ int dw2_native_particle_blocks(void *pk, const void *first, int count, int strid
     if (count <= 0)
         return 1;
     s = (u32)slot_now();
-    c = snap_take(s, first, 0);
+    /* The consumer walks all blocks as one contiguous job. */
+    c = (u32)count <= SNAP_BYTES / (12 * 16) ? snap_reserve(s, (u32)count * 12) : 0;
     for (i = 0; c && i < count; i++)
-        if (!snap_take(s, (const char *)first + i * stride, 12))
-            c = 0;
+        __builtin_memcpy(c + i * 48, (const char *)first + i * stride, 12 * 16);
     k = c ? job_new(c, (u32)count * 12, JOB_PARTICLES, &s) : -1;
     if (k < 0) {
         static u32 full;
@@ -2552,7 +2947,7 @@ static int eng_end(u32 pc)
     u32 k;
     sh_end(pc);
     for (k = 0; k < nkicks; k++)
-        runs_draw(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k]);
+        runs_draw(kick_at[k], kick_len[k], 0x454e0000u, kick_len[k], 0);
     sc_pc = pc;
     return 1;
 }

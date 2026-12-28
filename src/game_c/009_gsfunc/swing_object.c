@@ -26,13 +26,20 @@ typedef struct SwingInfo {
 } SwingInfo;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct SwingObject { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#include "dw2_display_layout.h"
+typedef struct SwingObject {
     char pad0000[8];
-    SwingInfo *info;            /* 0x08 */
-    GsCoord *coords;         /* 0x0c */
-    char pad0010[0]; void *dw2_p10[4]; char dw2_pad0010_20[16]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad0010_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad0010_3b0[3760]; void *dw2_p1260[2]; char dw2_pad0010_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad0010_1270[3760]; void *dw2_p2120[2]; char dw2_pad0010_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad0010_2130[24]; void *dw2_p2148; char dw2_pad0010_214c[28]; void *dw2_p2168; char dw2_pad0010_216c[28]; void *dw2_p2188; char dw2_pad0010_218c[28]; void *dw2_p21a8; char dw2_pad0010_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad0010_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad0010_21c4[20];
-    int kind;                   /* 0x21d8 */
+    SwingInfo *info;
+    GsCoord *coords;
+    void *packet[2], *motion, *model;
+    char pad20[16];
+    Dw2DisplayGeometry geometry;
+    Dw2DisplayMotionBlock face_motion;
+    unsigned char pad21c4[0x21d8 - 0x21c4];
+    int kind;
 } SwingObject;
+DW2_DISPLAY_CHECK(SwingObjectSize, sizeof(SwingObject) == (__SIZEOF_POINTER__ == 8 ? 0x2240 : 0x21dc));
+DW2_DISPLAY_CHECK(SwingObjectKind, DW2_DISPLAY_AT(SwingObject, kind, 0x21d8, 0x223c));
 #else
 typedef struct SwingObject {
     char pad0000[8];

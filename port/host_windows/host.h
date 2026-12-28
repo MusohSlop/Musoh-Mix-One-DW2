@@ -1,4 +1,4 @@
-/* port/host_windows/host.h: shared declarations of the Windows program's host (dw2-<release>.exe). */
+/* port/host_windows/host.h: shared declarations of the Windows game host. */
 #ifndef DW2_HOST_WINDOWS_HOST_H
 #define DW2_HOST_WINDOWS_HOST_H
 
@@ -10,6 +10,12 @@ typedef unsigned short u16;
 typedef unsigned char u8;
 /* an address as an integer: 4 bytes in the 32-bit program, 8 in the 64-bit one (pc_link.py --m64) */
 typedef UINT_PTR haddr;
+
+/* Windows process and thread counters use 100 ns units. */
+static inline ULONGLONG host_time_count(FILETIME time)
+{
+    return ((ULONGLONG)time.dwHighDateTime << 32) | time.dwLowDateTime;
+}
 
 /* ---------------------------------------------------------------- the program (host_main.c) */
 

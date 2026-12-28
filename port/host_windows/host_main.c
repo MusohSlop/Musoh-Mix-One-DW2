@@ -1,24 +1,16 @@
-/* port/host_windows/host_main.c: the Windows program's start-up, crash log and the game files (dw2-<release>.exe).
-
-   The game, the port (port/src) and this host are one ordinary Windows executable per release, compiled by MinGW
-   and linked together (port/host_windows/build.sh, tools/pc_port/pc_win.py; native plan Step 14.4), as the Linux
-   program is with its host (port/host_linux). Its start:
-
-   1. host_first, the first constructor (before the port's own, which read the disc): the folder, the log, the
-      crash filter, the game files and with them the release. A disc of another release starts that release's
-      program in this one's place (become).
-   2. The port's and the game's constructors, in the Linux program's order (pc_win.py).
-   3. main: the window, the Vulkan renderer, the pad and the sound; dw2_host is pointed at them (dw2_host.h). The
-      game thread runs the game's main; this first thread runs the window.
-
-   Nothing from the game is part of the program: it is built from the decomp, and every game file is read at run
-   time from the user's own disc image in gamefiles\ (port/src/cdvd.c). */
+/* Windows startup, crash reporting and game files.
+   host_first identifies the disc and selects its release before any game
+   constructors run. The unified x64 build does that inside dw2.exe. The
+   older single-release builds can start a sibling executable instead.
+   main owns the window, Vulkan, input and audio. The game has its own thread.
+   All disc files are read at runtime from the user's own images. */
 #include "host.h"
 #include <stdio.h>
 #include <stdarg.h>
 
 haddr img_lo, img_hi, img_text_lo, img_text_hi;   /* the program's image, and its code (.text) */
 char host_dir[MAX_PATH];
+volatile LONG host_resume;         /* the previous game handles errors until the new Options page is ready */
 extern IMAGE_DOS_HEADER __ImageBase;
 HMODULE host_module = (HMODULE)&__ImageBase;
 
@@ -26,6 +18,9 @@ HMODULE host_module = (HMODULE)&__ImageBase;
 extern dw2_host_api *dw2_host_slot __asm__("dw2_host");             /* port/src/services.c */
 extern int dw2_image_region_v __asm__("dw2_image_region");          /* port/src/cdvd.c: the release this is */
 extern int dw2_image_pal_v __asm__("dw2_image_pal");
+#ifdef DW2_UNIFIED
+extern int dw2_select_region(int region);
+#endif
 #ifdef _WIN64      /* (no leading underscore on x86-64: the game's main is renamed apart from this program's own, pc_win.py) */
 extern int dw2_game_main(int argc, char **argv, char **envp) __asm__("dw2_game_main");
 #else
@@ -63,21 +58,20 @@ void host_log_write(const char *s, unsigned int n)
 
 void host_log(const char *fmt, ...)
 {
-    char buf[1024];
+    char buf[7 + 1024] = "[host] ";
     int n;
     va_list ap;
     va_start(ap, fmt);
-    n = vsnprintf(buf, sizeof buf - 2, fmt, ap);
+    n = vsnprintf(buf + 7, sizeof buf - 7, fmt, ap);
     va_end(ap);
     if (n < 0) n = 0;
-    if (n > (int)sizeof buf - 2) n = sizeof buf - 2;
-    buf[n++] = '\n';
+    if (n > (int)sizeof buf - 8) n = sizeof buf - 8;
+    buf[7 + n] = '\n';
 #ifdef _WIN64
     log_lock_init();
 #endif
     EnterCriticalSection(&log_lock);
-    host_log_write("[host] ", 7);
-    host_log_write(buf, (unsigned int)n);
+    host_log_write(buf, 8 + (unsigned int)n);
     LeaveCriticalSection(&log_lock);
 }
 
@@ -193,9 +187,24 @@ void host_fatal(const char *fmt, ...)
         snprintf(all, sizeof all, "%s\n\nA crash log was saved beside the game:\n%s", buf, saved);
     else
         snprintf(all, sizeof all, "%s", buf);
-    if (!(saved && GetEnvironmentVariableA("DW2_NOCRASHBOX", buf, 4)))
+    /* A second modal error in the hidden child would delay recovery in
+       the original window. Unattended tests also need startup errors in the log. */
+    if (!host_resume && !GetEnvironmentVariableA("DW2_NOCRASHBOX", 0, 0))
         MessageBoxA(0, all, "Dynasty Warriors 2", MB_OK | MB_ICONERROR);
     ExitProcess(9);
+}
+
+/* A slow language change can time out while its child still holds the log.
+   Both processes append during the handoff so the original game can report
+   recovery immediately. A normal launch still starts with an empty file. */
+static HANDLE open_run_log(int continuing)
+{
+    char path[MAX_PATH + 16];
+    snprintf(path, sizeof path, "%sdw2.log", host_dir);
+    if (continuing)
+        return CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                           0, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    return CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 }
 
 static void log_open(void)
@@ -206,8 +215,7 @@ static void log_open(void)
 #else
     InitializeCriticalSection(&log_lock);
 #endif
-    snprintf(path, sizeof path, "%sdw2.log", host_dir);
-    log_file = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    log_file = open_run_log(GetEnvironmentVariableA("DW2_RESUME", 0, 0) != 0);
     /* started from a terminal: also write there */
     if (AttachConsole(ATTACH_PARENT_PROCESS) || GetEnvironmentVariableA("DW2_CONSOLE", path, 4)) {
         if (!GetStdHandle(STD_ERROR_HANDLE) || GetStdHandle(STD_ERROR_HANDLE) == INVALID_HANDLE_VALUE)
@@ -220,6 +228,12 @@ void host_exit(int code)
 {
     host_log("exit %d", code);
     input_rumble_off();
+#ifdef _WIN64
+    if (!code) {
+        void vk_finish_screenshot(void);
+        vk_finish_screenshot();
+    }
+#endif
     if (code == 4 || code == 5 || code == 134)   /* the game's crash report, a failed port buffer, abort() */
         host_crash_log(0, 1);
     if (log_file != INVALID_HANDLE_VALUE)
@@ -398,22 +412,9 @@ void *img_symbol(const char *name)
     return 0;
 }
 
-const char *img_symbol_at(haddr addr, u32 *offset)
-{
-    u32 lo = 0, hi;
-    symbols_ready();
-    hi = nsyms;
-    if (!nsyms || addr < img_lo || addr >= img_hi || addr < syms[0].addr)
-        return 0;
-    while (hi - lo > 1) {
-        u32 mid = (lo + hi) / 2;
-        if (syms[mid].addr <= addr) lo = mid; else hi = mid;
-    }
-    *offset = (u32)(addr - syms[lo].addr);
-    return syms[lo].name;
-}
-
-/* the symbol containing addr (img_symbol_at's), or 0 */
+/* Find the last symbol starting at or before this address. The digest
+   already checks its mapped ranges. Other callers check the image or
+   code range first so Windows addresses cannot alias the last symbol. */
 static const img_sym *sym_at(haddr addr)
 {
     u32 lo = 0, hi;
@@ -422,10 +423,19 @@ static const img_sym *sym_at(haddr addr)
     if (!nsyms || addr < syms[0].addr)
         return 0;
     while (hi - lo > 1) {
-        u32 mid = (lo + hi) / 2;
+        u32 mid = lo + (hi - lo) / 2;
         if (syms[mid].addr <= addr) lo = mid; else hi = mid;
     }
     return &syms[lo];
+}
+
+const char *img_symbol_at(haddr addr, u32 *offset)
+{
+    const img_sym *symbol = addr >= img_lo && addr < img_hi ? sym_at(addr) : 0;
+    if (!symbol)
+        return 0;
+    *offset = (u32)(addr - symbol->addr);
+    return symbol->name;
 }
 
 /* ---------------------------------------------------------------- the tick digest's canonical words
@@ -667,6 +677,29 @@ static LONG WINAPI crash_filter(EXCEPTION_POINTERS *x)
 /* ---------------------------------------------------------------- the game thread */
 
 static dw2_host_api host_api;
+#ifdef _WIN64
+static BOOL (WINAPI *wait_address)(volatile VOID *, PVOID, SIZE_T, DWORD);
+static VOID (WINAPI *wake_address)(PVOID);
+static void wait_word(volatile unsigned int *word, unsigned int expected)
+{
+    wait_address(word, &expected, sizeof expected, 1);
+}
+static void wake_word(volatile unsigned int *word) { wake_address((void *)word); }
+static void setup_word_waits(void)
+{
+    HMODULE base = GetModuleHandleW(L"kernelbase.dll");
+    char opt[4];
+    if (!base || (GetEnvironmentVariableA("DW2_WORDWAIT", opt, sizeof opt) == 1 && opt[0] == '0'))
+        return;
+    wait_address = (void *)GetProcAddress(base, "WaitOnAddress");
+    wake_address = (void *)GetProcAddress(base, "WakeByAddressSingle");
+    if (wait_address && wake_address) {
+        host_api.wait_word = wait_word;
+        host_api.wake_word = wake_word;
+        host_log("render: address waits for model jobs and drawing queue space");
+    }
+}
+#endif
 HANDLE host_game_thread;
 static u32 main_mxcsr;
 static u16 main_fcw;
@@ -745,108 +778,165 @@ static DWORD WINAPI status_thread(void *arg)
     return 0;
 }
 
-/* DW2_HOSTPROFILE=1: sample where the game thread and the port's threads are, 1000 times a second; every 10 s write
-   the busiest functions of each thread with their share of its samples; time in Windows or a driver goes to the
-   program's function that called (the first address of the program's code on the stack) */
-int host_port_threads(HANDLE *out, int max);      /* posix.c */
-#define PROF_SLOTS 4096
-typedef struct { haddr fn; u32 count; } prof_slot;
+/* DW2_HOSTPROFILE samples only this game's threads. Code addresses can
+   share a stack with pointers to data. A global such as the draw queue
+   cannot be the function that made a call into the driver. */
+int host_port_threads(HANDLE *out, int max);
+enum { PROFILE_THREADS = 17, PROFILE_BITS = 12, PROFILE_SLOTS = 1 << PROFILE_BITS, PROFILE_TOP = 14 };
 
-static DWORD WINAPI profile_thread(void *arg)
+typedef struct {
+    const img_sym *function;
+    u32 count;
+    int caller;
+} profile_slot;
+
+typedef struct {
+    HANDLE thread;
+    double prior_cpu;
+    long long started;
+    u32 samples;
+    profile_slot slot[PROFILE_SLOTS];
+} thread_profile;
+
+static const img_sym *profile_code(haddr pc)
 {
-    static prof_slot slots[17][PROF_SLOTS];
-    static u32 totals[17];
-    static double cpu_was[17];             /* each thread's CPU seconds at the last report */
-    HANDLE th[17];
-    u32 round = 0;
-    (void)arg;
-    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
-    for (;;) {
-        int n, t;
-        Sleep(1);
-        th[0] = host_game_thread;
-        n = 1 + host_port_threads(th + 1, 16);
-        for (t = 0; t < n; t++) {
-            CONTEXT c;
-            haddr eip;
-            u32 off = 0, h, k;
-            const char *s;
-            if (SuspendThread(th[t]) == (DWORD)-1)
-                continue;
-            c.ContextFlags = CONTEXT_CONTROL;
-            eip = GetThreadContext(th[t], &c) ? CTX_IP(&c) : 0;
-            s = img_symbol_at(eip, &off);
-            if (!s && eip) {              /* outside the image (the host, Windows): the image function that called */
-                const haddr *sp = (const haddr *)CTX_SP(&c);
-                MEMORY_BASIC_INFORMATION mi;
-                haddr via = 0;
-                int w, nw = 0;
-                if (VirtualQuery(sp, &mi, sizeof mi) && mi.State == MEM_COMMIT && !(mi.Protect & PAGE_GUARD))
-                    nw = (int)(((haddr)mi.BaseAddress + mi.RegionSize - (haddr)sp) / sizeof *sp);
-                if (nw > 96) nw = 96;
-                for (w = 0; w < nw && !via; w++)
-                    if (img_symbol_at(sp[w], &off))
-                        via = sp[w] - off;
-                ResumeThread(th[t]);
-                eip = via ? via + 1 : 1;  /* odd: host code, called from that function (1: from nowhere in the image) */
-            } else {
-                ResumeThread(th[t]);
-                eip = s ? eip - off : 1;
-            }
-            h = ((u32)eip * 2654435761u) >> 20;
-            for (k = 0; k < 64; k++, h = (h + 1) & (PROF_SLOTS - 1))
-                if (slots[t][h].fn == eip || !slots[t][h].fn) {
-                    slots[t][h].fn = eip;
-                    slots[t][h].count++;
-                    totals[t]++;
-                    break;
-                }
-        }
-        if (++round % 10000)
-            continue;
-        for (t = 0; t < n; t++) {
-            int r;
-            if (!totals[t])
-                continue;
-            {   /* the thread's processor time (user and kernel), in the last 10 s and in all */
-                FILETIME c0, e0, k0, u0;
-                double cpu = 0;
-                if (GetThreadTimes(th[t], &c0, &e0, &k0, &u0))
-                    cpu = ((double)((unsigned long long)k0.dwHighDateTime << 32 | k0.dwLowDateTime) +
-                           (double)((unsigned long long)u0.dwHighDateTime << 32 | u0.dwLowDateTime)) / 1e7;
-                host_log("profile: thread %d (%s), %u samples, CPU %.2f s in the last 10 s, %.1f s in all", t,
-                         t ? "port" : "game", totals[t], cpu - cpu_was[t], cpu);
-                cpu_was[t] = cpu;
-            }
-            for (r = 0; r < 14; r++) {
-                u32 best = 0, k, off = 0;
-                for (k = 1; k < PROF_SLOTS; k++)
-                    if (slots[t][k].count > slots[t][best].count)
-                        best = k;
-                if (!slots[t][best].count)
-                    break;
-                {
-                    const char *s = slots[t][best].fn == 1 ? "(host or system)" : img_symbol_at(slots[t][best].fn & ~(haddr)1, &off);
-                    host_log("  %5.1f%%  %s%s", 100.0 * slots[t][best].count / totals[t],
-                             slots[t][best].fn != 1 && (slots[t][best].fn & 1) ? "host or system, called from " : "", s ? s : "?");
-                }
-                slots[t][best].count = 0;
-            }
-            memset(slots[t], 0, sizeof slots[t]);
-            totals[t] = 0;
-        }
+    if (pc < img_text_lo || pc >= img_text_hi)
+        return 0;
+    const img_sym *symbol = sym_at(pc);
+    return symbol && symbol->addr >= img_text_lo ? symbol : 0;
+}
+
+/* Outside the game's code, the nearest code address on the stack is
+   a hint to the caller. Keep those samples separate from direct hits. */
+static const img_sym *profile_caller(const haddr *stack)
+{
+    MEMORY_BASIC_INFORMATION page;
+    if (!VirtualQuery(stack, &page, sizeof page) || page.State != MEM_COMMIT ||
+        (page.Protect & (PAGE_GUARD | PAGE_NOACCESS)))
+        return 0;
+    haddr end = (haddr)page.BaseAddress + page.RegionSize;
+    size_t words = (end - (haddr)stack) / sizeof *stack;
+    for (size_t i = 0; i < words && i < 96; ++i) {
+        const img_sym *symbol = profile_code(stack[i]);
+        if (symbol)
+            return symbol;
     }
     return 0;
 }
 
+static void sample_thread(thread_profile *profile)
+{
+    CONTEXT context;
+    if (SuspendThread(profile->thread) == (DWORD)-1)
+        return;
+    context.ContextFlags = CONTEXT_CONTROL;
+    if (!GetThreadContext(profile->thread, &context)) {
+        ResumeThread(profile->thread);
+        return;
+    }
+    const img_sym *function = profile_code(CTX_IP(&context));
+    int caller = !function;
+    if (caller)
+        function = profile_caller((const haddr *)CTX_SP(&context));
+    ResumeThread(profile->thread);
+
+    u32 index = ((u32)(haddr)function * 2654435761u) >> (32 - PROFILE_BITS);
+    for (u32 step = 0; step < 64; ++step) {
+        profile_slot *slot = &profile->slot[(index + step) & (PROFILE_SLOTS - 1)];
+        if (!slot->count || (slot->function == function && slot->caller == caller)) {
+            slot->function = function;
+            slot->caller = caller;
+            ++slot->count;
+            ++profile->samples;
+            return;
+        }
+    }
+}
+
+static double thread_cpu_seconds(HANDLE thread)
+{
+    FILETIME created, exited, kernel, user;
+    if (!GetThreadTimes(thread, &created, &exited, &kernel, &user))
+        return -1;
+    return (host_time_count(kernel) + host_time_count(user)) / 1e7;
+}
+
+static void report_thread(thread_profile *profile, int index)
+{
+    long long now = host_now_us();
+    double elapsed = (now - profile->started) / 1e6;
+    double cpu = thread_cpu_seconds(profile->thread);
+    const char *kind = index ? "port" : "game";
+    if (cpu >= 0 && profile->prior_cpu >= 0)
+        host_log("profile: thread %d (%s), %u samples, CPU %.2f s in %.2f s, %.1f s in all",
+                 index, kind, profile->samples, cpu - profile->prior_cpu, elapsed, cpu);
+    else
+        host_log("profile: thread %d (%s), %u samples in %.2f s, CPU time unavailable",
+                 index, kind, profile->samples, elapsed);
+    profile->started = now;
+    profile->prior_cpu = cpu;
+    for (int row = 0; row < PROFILE_TOP; ++row) {
+        profile_slot *best = profile->slot;
+        for (int k = 1; k < PROFILE_SLOTS; ++k)
+            if (profile->slot[k].count > best->count)
+                best = &profile->slot[k];
+        if (!best->count)
+            break;
+        const char *name = best->function ? best->function->name : "(host or system)";
+        const char *prefix = best->caller && best->function ? "host or system, called from " : "";
+        host_log("  %5.1f%%  %s%s", 100.0 * best->count / profile->samples, prefix, name);
+        best->count = 0;
+    }
+    memset(profile->slot, 0, sizeof profile->slot);
+    profile->samples = 0;
+}
+
+static DWORD WINAPI profile_thread(void *arg)
+{
+    HANDLE threads[PROFILE_THREADS];
+    thread_profile *profiles = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, PROFILE_THREADS * sizeof *profiles);
+    (void)arg;
+    if (!profiles) {
+        host_log("profile: could not allocate sample tables");
+        return 0;
+    }
+    /* Load the symbols before pausing any thread that might own the heap.
+       Sleep(1) does not guarantee 1,000 samples per second under load. */
+    symbols_ready();
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    long long next = host_now_us() + 10000000;
+    for (;;) {
+        Sleep(1);
+        threads[0] = host_game_thread;
+        int n = 1 + host_port_threads(threads + 1, PROFILE_THREADS - 1);
+        for (int t = 0; t < n; ++t) {
+            thread_profile *p = &profiles[t];
+            if (!threads[t])
+                continue;
+            if (threads[t] != p->thread) {
+                if (p->thread)
+                    memset(p, 0, sizeof *p);
+                p->thread = threads[t];
+                p->started = host_now_us();
+                p->prior_cpu = thread_cpu_seconds(p->thread);
+            }
+            sample_thread(p);
+        }
+        long long now = host_now_us();
+        if (now < next)
+            continue;
+        next = now + 10000000;
+        for (int t = 0; t < n; ++t)
+            if (profiles[t].samples)
+                report_thread(&profiles[t], t);
+    }
+}
+
 /* ---------------------------------------------------------------- the game files: which release, which disc
 
-   The folder gamefiles\ beside the program holds the user's disc images, one release to a folder by habit
-   (gamefiles\us, gamefiles\de, ...) though any folder name will do: a disc is known by what is on it, the boot
-   executable in its root directory (dw2_regions.h). Each release has its own program, dw2-<key>.exe, built from
-   that release's source, and the one that belongs to the disc runs (become). With several discs there, `game=` in
-   dw2.ini (or DW2_GAME) says which; left at auto, the first found of US, Europe, Japan, France, Germany. */
-#include "dw2_regions.h"
+   The launcher and the game share the folder and boot-file lookup. The
+   game= preference (or DW2_GAME) chooses between available discs. */
+#include "disc_id.h"
 
 int host_region = -1;                    /* index into dw2_regions: the release that runs */
 static int files_from_scan, mod_from_scan;
@@ -858,68 +948,15 @@ char host_game_pref[8] = "auto";         /* game= in dw2.ini (video.c writes it 
 char host_gamefiles_pref[MAX_PATH];      /* gamefiles= as dw2.ini has it (video.c writes it back) */
 char host_gamefiles_dir[MAX_PATH + 8];
 
-static void gamefiles_dir(void)
-{
-    char *p = host_gamefiles_pref;
-    int n;
-    if (*p) {
-        if (p[1] == ':' || (p[0] == '\\' && p[1] == '\\'))
-            snprintf(host_gamefiles_dir, sizeof host_gamefiles_dir, "%s", p);
-        else
-            snprintf(host_gamefiles_dir, sizeof host_gamefiles_dir, "%s%s", host_dir, p);
-    } else {
-        DWORD a;
-        snprintf(host_gamefiles_dir, sizeof host_gamefiles_dir, "%sgame files", host_dir);
-        a = GetFileAttributesA(host_gamefiles_dir);
-        if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) {
-            char old[MAX_PATH + 8];
-            snprintf(old, sizeof old, "%sgamefiles", host_dir);
-            a = GetFileAttributesA(old);
-            if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY))
-                lstrcpynA(host_gamefiles_dir, old, sizeof host_gamefiles_dir);
-        }
-    }
-    n = lstrlenA(host_gamefiles_dir);
-    while (n > 0 && (host_gamefiles_dir[n - 1] == '\\' || host_gamefiles_dir[n - 1] == '/'))
-        n--;
-    host_gamefiles_dir[n] = '\\';
-    host_gamefiles_dir[n + 1] = 0;
-}
-static char region_disc[DW2_REGIONS][MAX_PATH + 64];
+static DiscFiles discs;
 
-#include "disc_id.h"                     /* image_region: which release a disc image is */
-
-/* every .bin and .iso in a folder: a mod disc (undub*.iso) is remembered apart, a game disc by its release */
-static char mod_disc[MAX_PATH + 64];
-static void scan_folder(const char *dir)
+/* An insufficient buffer returns the required size, not a usable path. */
+static int read_disc_override(const char *name, char *value, DWORD capacity)
 {
-    static const char *pat[2] = { "*.bin", "*.iso" };
-    char path[MAX_PATH + 64];
-    WIN32_FIND_DATAA fd;
-    HANDLE h;
-    int k, r;
-    for (k = 0; k < 2; k++) {
-        snprintf(path, sizeof path, "%s%s", dir, pat[k]);
-        h = FindFirstFileA(path, &fd);
-        if (h == INVALID_HANDLE_VALUE)
-            continue;
-        do {
-            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-                continue;
-            snprintf(path, sizeof path, "%s%s", dir, fd.cFileName);
-            if (!_strnicmp(fd.cFileName, "undub", 5)) {
-                if (!mod_disc[0])
-                    lstrcpynA(mod_disc, path, sizeof mod_disc);
-                continue;
-            }
-            r = image_region(path);
-            if (r >= 0 && !region_disc[r][0]) {
-                lstrcpynA(region_disc[r], path, sizeof region_disc[r]);
-                host_log("found %s: %s", dw2_regions[r].title, path);
-            }
-        } while (FindNextFileA(h, &fd));
-        FindClose(h);
-    }
+    DWORD length = GetEnvironmentVariableA(name, value, capacity);
+    if (length >= capacity)
+        host_fatal("%s is too long.", name);
+    return length != 0;
 }
 
 static u8 *read_file(const char *path, u32 *size)
@@ -933,7 +970,7 @@ static void read_game_pref(void)
     char path[MAX_PATH + 16], *p;
     u32 size;
     u8 *text;
-    int env = GetEnvironmentVariableA("DW2_GAME", path, sizeof path) != 0;
+    int env = read_disc_override("DW2_GAME", path, sizeof host_game_pref);
     if (env)
         lstrcpynA(host_game_pref, path, sizeof host_game_pref);
     snprintf(path, sizeof path, "%sdw2.ini", host_dir);
@@ -968,37 +1005,27 @@ static void find_game_files(void)
 {
     static const int order[DW2_REGIONS] = { 1, 2, 0, 3, 4 };       /* US, Europe, Japan, France, Germany */
     char path[MAX_PATH + 64], have[160];
-    WIN32_FIND_DATAA fd;
-    HANDLE h;
     int k, r, n = 0;
     read_game_pref();
-    gamefiles_dir();
-    if (GetEnvironmentVariableA("DW2_GAMEFILES", path, sizeof path)) {
+    if (!disc_folder(host_gamefiles_dir, sizeof host_gamefiles_dir, host_dir, host_gamefiles_pref))
+        host_fatal("The game files folder path is too long.");
+    if (read_disc_override("DW2_GAMEFILES", path, sizeof path)) {
         files_from_scan = 0;
         host_region = image_region(path);
         if (host_region < 0)
             host_fatal("%s\n\nis not a disc image of Dynasty Warriors 2 (the data track as a .bin with 2352-byte "
                        "sectors, or an .iso).", path);
+        host_log("game files: %s", path);
         return;
     }
     host_log("game files folder: %s", host_gamefiles_dir);
-    scan_folder(host_gamefiles_dir);
-    snprintf(path, sizeof path, "%s*", host_gamefiles_dir);
-    h = FindFirstFileA(path, &fd);
-    if (h != INVALID_HANDLE_VALUE) {
-        do {
-            if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != '.') {
-                snprintf(path, sizeof path, "%s%s\\", host_gamefiles_dir, fd.cFileName);
-                scan_folder(path);
-            }
-        } while (FindNextFileA(h, &fd));
-        FindClose(h);
-    }
+    scan_discs(&discs, host_gamefiles_dir);
     have[0] = 0;
     for (k = 0; k < DW2_REGIONS; k++) {
         r = order[k];
-        if (!region_disc[r][0])
+        if (!discs.game[r][0])
             continue;
+        host_log("found %s: %s", dw2_regions[r].title, discs.game[r]);
         n += snprintf(have + n, sizeof have - n, "%s%s", n ? ", " : "", dw2_regions[r].key);
         if (host_region < 0 || !lstrcmpiA(host_game_pref, dw2_regions[r].key))
             host_region = r;
@@ -1009,7 +1036,9 @@ static void find_game_files(void)
                    "launcher shows what it finds, and can name another folder.", host_gamefiles_dir);
     if (lstrcmpiA(host_game_pref, "auto") && lstrcmpiA(host_game_pref, dw2_regions[host_region].key))
         host_log("game=%s in dw2.ini: no such disc in the game files folder (found: %s)", host_game_pref, have);
-    SetEnvironmentVariableA("DW2_GAMEFILES", region_disc[host_region]);
+    if (!SetEnvironmentVariableA("DW2_GAMEFILES", discs.game[host_region]))
+        host_fatal("Could not set the disc image path for %s.", dw2_regions[host_region].title);
+    host_log("game files: %s", discs.game[host_region]);
     files_from_scan = 1;
 }
 
@@ -1022,8 +1051,12 @@ static void find_mod_files(void)
     char path[MAX_PATH + 64];
     WIN32_FIND_DATAA fd;
     HANDLE h;
-    if (!GetEnvironmentVariableA("DW2_MODFILES", path, sizeof path)) {
-        if (!mod_disc[0]) {
+    if (!read_disc_override("DW2_MODFILES", path, sizeof path)) {
+        /* DW2_GAMEFILES pins one disc. There was no folder scan from
+           which to infer a missing patch or a second voice disc. */
+        if (!files_from_scan)
+            return;
+        if (!discs.undub[0]) {
             snprintf(path, sizeof path, "%s*", host_gamefiles_dir);
             h = FindFirstFileA(path, &fd);
             if (h == INVALID_HANDLE_VALUE)
@@ -1045,20 +1078,29 @@ static void find_mod_files(void)
             FindClose(h);
             return;
         }
-        SetEnvironmentVariableA("DW2_MODFILES", mod_disc);
+        if (!SetEnvironmentVariableA("DW2_MODFILES", discs.undub))
+            host_fatal("Could not set the optional voice disc path.");
         mod_from_scan = 1;
-        lstrcpynA(path, mod_disc, sizeof path);
+        lstrcpynA(path, discs.undub, sizeof path);
     }
     host_mod_present = 1;
     host_log("mod disc: %s", path);
 }
 
-/* the program of a release, beside this one */
+/* Changing the text language restarts the same unified program. */
 static void program_of(int region, char *path, int size)
 {
+#ifdef DW2_UNIFIED
+    DWORD length = GetModuleFileNameA(0, path, size);
+    (void)region;
+    if (!length || length >= (DWORD)size)
+        host_fatal("Cannot resolve the game executable path.");
+#else
     snprintf(path, size, "%sdw2-%s.exe", host_dir, dw2_regions[region < 0 || region >= DW2_REGIONS ? 1 : region].key);
+#endif
 }
 
+#ifndef DW2_UNIFIED
 /* The disc found is another release's: that release's program runs in this one's place, with the same environment
    and command line (as the Linux program executes the other, host_linux.c become). This one waits for it and ends
    with its exit code, so whoever started this one sees the game end. */
@@ -1090,11 +1132,11 @@ static void become(int region)
     GetExitCodeProcess(pi.hProcess, &code);
     ExitProcess(code);
 }
+#endif
 
 /* ---------------------------------------------------------------- languages
 
-   Text: the releases that can run here (a disc found and its image beside the program); the option screen's TEXT
-   row chooses among them and the program starts again with the chosen one (host_restart).
+   The TEXT row lists the available releases. Saving a different choice restarts the game (host_restart).
    Voices: the discs whose sound banks the running game can play. The US, European, French and German games have
    the same banks in the same order, each disc with its own recordings (Europe's are the US disc's); Japan's are
    laid out otherwise and serve only the Japanese game. A mod disc (the UNDUB: Japanese voices in the US layout)
@@ -1112,8 +1154,6 @@ unsigned int host_text_have;             /* bit r: release r can run */
 int host_text_choice = -1;               /* the release the TEXT row shows: the running one until another is set */
 /* files_from_scan: the disc was found under gamefiles (not named by DW2_GAMEFILES); mod_from_scan the same */
 
-static int lang_of(int region) { return region == 2 ? 1 : region; }      /* Europe's release is English */
-
 static void find_languages(void)
 {
     static const int order[DW2_REGIONS] = { 1, 2, 3, 4, 0 };
@@ -1122,26 +1162,30 @@ static void find_languages(void)
     host_text_choice = host_region;
     host_text_have = 1u << host_region;
     snprintf(host_voice[0].key, sizeof host_voice[0].key, "disc");
-    host_voice[0].lang = lang_of(host_region);
+    host_voice[0].lang = dw2_voice_language(host_region);
     host_voice_count = 1;
     for (k = 0; k < DW2_REGIONS; k++) {
         r = order[k];
-        if (r == host_region || !region_disc[r][0])
+        if (r == host_region || !discs.game[r][0])
             continue;
+#ifdef DW2_UNIFIED
+        host_text_have |= 1u << r;
+#else
         program_of(r, val, sizeof val);
         if (GetFileAttributesA(val) != INVALID_FILE_ATTRIBUTES)
             host_text_have |= 1u << r;
+#endif
         if ((r != 0) != family)
             continue;                                       /* (its banks are laid out for the other game) */
-        if (lang_of(r) >= 3)
+        if (dw2_voice_language(r) >= 3)
             continue;                                       /* (French, German: not offered) */
-        for (i = 0; i < host_voice_count && host_voice[i].lang != lang_of(r); i++)
+        for (i = 0; i < host_voice_count && host_voice[i].lang != dw2_voice_language(r); i++)
             ;
         if (i < host_voice_count)
             continue;
         snprintf(host_voice[host_voice_count].key, sizeof host_voice[0].key, "%s", dw2_regions[r].key);
-        host_voice[host_voice_count].lang = lang_of(r);
-        lstrcpynA(host_voice[host_voice_count].path, region_disc[r], sizeof host_voice[0].path);
+        host_voice[host_voice_count].lang = dw2_voice_language(r);
+        lstrcpynA(host_voice[host_voice_count].path, discs.game[r], sizeof host_voice[0].path);
         host_voice_count++;
     }
     if (family && GetEnvironmentVariableA("DW2_MODFILES", val, sizeof val)) {
@@ -1184,117 +1228,47 @@ int host_voice_index(const char *key)
         if (!lstrcmpiA(key, dw2_regions[i].key)) {
             int k;
             for (k = host_voice_default ? 1 : 0; k < host_voice_count; k++)
-                if (host_voice[k].lang == lang_of(i))
+                if (host_voice[k].lang == dw2_voice_language(i))
                     return k;
         }
     return host_voice_default;
 }
 
-/* ---------------------------------------------------------------- another release in this one's place
-
-   Each text language is its own game (its own program image and disc), so choosing another on the option screen's
-   TEXT row is another start of the program. It is made to look like none: the new run opens straight into the
-   option screen on that row, with the settings and the game in hand of this run (host_carry: the image's
-   gstatus and gstatus2, through a file beside the program), and its window stays hidden until that screen is up.
-   This run waits with its last picture on the screen and its sound off, and ends when the new one says it is
-   there (an event the new run finds by the name in DW2_RESUME), or after twenty seconds. */
-#define CARRY_SLOTS 4
-static struct { int size; unsigned char *data; } carry[CARRY_SLOTS];
-static unsigned char carry_mem[200000];
-static int carry_used;
-int host_resume;                         /* this run carries on for the run before (DW2_OPT_RESUME) */
+/* Changing text languages restarts the program. The old window remains
+   available until the child reaches the options page. */
+#include "language_change.h"
+static LanguageChange change;
 static char resume_event[64];
 static DWORD resume_t0;
-HWND host_resume_window;                 /* the window of the run before: this run's goes where it is (video.c) */
+HWND host_resume_window;
 
 int host_carry(int op, int slot, void *data, int size)
 {
-    if (slot < 0 || slot >= CARRY_SLOTS || size <= 0)
-        return 0;
-    if (op == 0) {
-        if (slot == 0) {
-            carry_used = 0;
-            memset(carry, 0, sizeof carry);
-        }
-        if (carry_used + size > (int)sizeof carry_mem)
-            return 0;
-        carry[slot].data = carry_mem + carry_used;
-        carry[slot].size = size;
-        memcpy(carry[slot].data, data, (size_t)size);
-        carry_used += size;
-        return size;
-    }
-    if (!carry[slot].data || carry[slot].size != size)
-        return 0;
-    memcpy(data, carry[slot].data, (size_t)size);
-    return size;
+    return carry_copy(&change.game, op, slot, data, size);
 }
 
-static void carry_path(char *path, int size) { snprintf(path, size, "%sdw2-resume.tmp", host_dir); }
-
-static void carry_write(void)
-{
-    char path[MAX_PATH + 32];
-    int head[2 + CARRY_SLOTS], i;
-    HANDLE f;
-    DWORD w;
-    carry_path(path, sizeof path);
-    f = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
-    if (f == INVALID_HANDLE_VALUE)
-        return;
-    head[0] = 0x52325744;                                   /* "DW2R" */
-    head[1] = host_region != 0;                             /* the family: Japan's game, or the others */
-    for (i = 0; i < CARRY_SLOTS; i++)
-        head[2 + i] = carry[i].size;
-    WriteFile(f, head, sizeof head, &w, 0);
-    WriteFile(f, carry_mem, (DWORD)carry_used, &w, 0);
-    CloseHandle(f);
-}
-
-/* at the start: is this run one that carries on? (DW2_RESUME = "<event>|<window of the run before>") */
+/* Only the new process clears settings derived from the previous scan.
+   A failed launch leaves the original game and its environment intact. */
 static void resume_begin(void)
 {
-    char val[128], path[MAX_PATH + 32], *bar;
-    int head[2 + CARRY_SLOTS], i;
-    HANDLE f;
-    DWORD n = 0;
-    if (!GetEnvironmentVariableA("DW2_RESUME", val, sizeof val))
+    DWORD size = GetEnvironmentVariableA("DW2_RESUME", resume_event, sizeof resume_event);
+    if (!size)
         return;
     SetEnvironmentVariableA("DW2_RESUME", 0);
-    bar = strchr(val, '|');
-    if (!bar)
-        return;
-    *bar = 0;
-    lstrcpynA(resume_event, val, sizeof resume_event);
-    host_resume_window = (HWND)(ULONG_PTR)strtoul(bar + 1, 0, 16);
+    if (size >= sizeof resume_event || !read_language_change(resume_event, &change)) {
+        host_log("the language change is no longer available");
+        ExitProcess(1);
+    }
     host_resume = 1;
     resume_t0 = GetTickCount();
-    carry_path(path, sizeof path);
-    f = CreateFileA(path, GENERIC_READ, 0, 0, OPEN_EXISTING, 0, 0);
-    if (f == INVALID_HANDLE_VALUE)
-        return;
-    if (ReadFile(f, head, sizeof head, &n, 0) && n == sizeof head && head[0] == 0x52325744 &&
-        ReadFile(f, carry_mem, sizeof carry_mem, &n, 0)) {
-        int at = 0;
-        for (i = 0; i < CARRY_SLOTS; i++) {
-            if (head[2 + i] <= 0 || at + head[2 + i] > (int)n)
-                break;
-            carry[i].data = carry_mem + at;
-            carry[i].size = head[2 + i];
-            at += head[2 + i];
-        }
-        carry_used = head[1];                               /* (kept until the release is known: resume_family) */
-    }
-    CloseHandle(f);
-    DeleteFileA(path);
-}
-
-/* once the disc is identified: what a release of the other family kept is not for this one */
-static void resume_family(void)
-{
-    if (host_resume && carry_used != (host_region != 0))
-        memset(carry, 0, sizeof carry);
-    carry_used = 0;
+    host_resume_window = change.previous;
+    SetEnvironmentVariableA("DW2_GAMEFILES", 0);
+    SetEnvironmentVariableA("DW2_GAME", dw2_regions[change.to].key);
+    SetEnvironmentVariableA("DW2_PAD", 0);
+    SetEnvironmentVariableA("DW2_STICKS", 0);
+    if (change.reset_mod)
+        SetEnvironmentVariableA("DW2_MODFILES", 0);
+    /* find_languages replaces the voice list and count for this release. */
 }
 
 /* the option screen of this run is up (DW2_OPT_RESUME set to 0), or it took too long: the window, and the run
@@ -1303,68 +1277,91 @@ void host_resume_done(void)
 {
     void video_show_window(void);
     HANDLE ev;
-    if (!host_resume)
+    /* The options thread and the window timer can both signal readiness. */
+    if (!InterlockedExchange(&host_resume, 0))
         return;
-    host_resume = 0;
+    ev = OpenEventA(EVENT_MODIFY_STATE, FALSE, resume_event);
+    if (!ev) {
+        host_log("the previous game cancelled the language change");
+        ExitProcess(1);
+    }
     host_log("carried on from the run before, %lu ms after this one started", (unsigned long)(GetTickCount() - resume_t0));
     video_show_window();
-    ev = OpenEventA(EVENT_MODIFY_STATE, FALSE, resume_event);
-    if (ev) {
-        SetEvent(ev);
-        CloseHandle(ev);
-    }
+    SetEvent(ev);
+    CloseHandle(ev);
 }
 
-/* Start the program again (another release was chosen): what this run put into the environment for itself goes,
-   so the new run looks at the game files and dw2.ini afresh. Called when the settings are saved. */
-void host_restart(void)
+static void restart_log(int reopen)
 {
-    char exe[MAX_PATH], name[32], evname[64], val[128];
-    STARTUPINFOA si;
-    PROCESS_INFORMATION pi;
-    HANDLE ev;
-    HWND video_window(void);
-    void audio_quiet(void);
-    int i;
-    if (!files_from_scan)
-        return;
-    host_log("starting again as %s", dw2_regions[host_text_choice].title);
-    snprintf(evname, sizeof evname, "Local\\dw2-resume-%lu", (unsigned long)GetCurrentProcessId());
-    ev = CreateEventA(0, TRUE, FALSE, evname);
-    snprintf(val, sizeof val, "%s|%lx", evname, (unsigned long)(ULONG_PTR)video_window());
-    SetEnvironmentVariableA("DW2_RESUME", val);
-    SetEnvironmentVariableA("DW2_PAD", 0);                  /* (a test's scripted input is this run's) */
-    SetEnvironmentVariableA("DW2_STICKS", 0);
-    carry_write();
-    SetEnvironmentVariableA("DW2_GAMEFILES", 0);
-    SetEnvironmentVariableA("DW2_GAME", 0);
-    if (mod_from_scan)
-        SetEnvironmentVariableA("DW2_MODFILES", 0);
-    SetEnvironmentVariableA("DW2_VOICE_COUNT", 0);
-    for (i = 1; i < 6; i++) {
-        snprintf(name, sizeof name, "DW2_VOICE_%d", i);
-        SetEnvironmentVariableA(name, 0);
-    }
-    program_of(host_text_choice, exe, sizeof exe);           /* (the chosen release's program) */
-    memset(&si, 0, sizeof si);
-    si.cb = sizeof si;
-    if (log_file != INVALID_HANDLE_VALUE) {
-        CloseHandle(log_file);                              /* (the new run writes dw2.log) */
+    EnterCriticalSection(&log_lock);
+    if (reopen)
+        log_file = open_run_log(1);
+    else if (log_file != INVALID_HANDLE_VALUE) {
+        CloseHandle(log_file);
         log_file = INVALID_HANDLE_VALUE;
     }
+    LeaveCriticalSection(&log_lock);
+}
+
+/* Return to the current game if launch fails or the child exits before
+   the handoff. A live child can also show its window via its own timer. */
+void host_restart(void)
+{
+    char exe[MAX_PATH], event_name[64];
+    STARTUPINFOA si = { sizeof si };
+    PROCESS_INFORMATION pi;
+    HANDLE ready, state, both[2];
+    DWORD result;
+    HWND video_window(void);
+    void audio_suspend(int);
+    if (!files_from_scan || (unsigned)host_text_choice >= DW2_REGIONS)
+        return;
+    program_of(host_text_choice, exe, sizeof exe);
+    host_log("starting again as %s", dw2_regions[host_text_choice].title);
+    snprintf(event_name, sizeof event_name, "Local\\dw2-resume-%lu-%lu",
+             (unsigned long)GetCurrentProcessId(), (unsigned long)GetTickCount());
+    ready = CreateEventA(0, TRUE, FALSE, event_name);
+    if (!ready)
+        return;
+    change.length = sizeof change;
+    change.from = host_region;
+    change.to = host_text_choice;
+    change.previous = video_window();
+    change.reset_mod = mod_from_scan;
+    state = share_language_change(event_name, &change);
+    if (!state || !SetEnvironmentVariableA("DW2_RESUME", event_name)) {
+        if (state) CloseHandle(state);
+        CloseHandle(ready);
+        return;
+    }
+    restart_log(0);
     if (CreateProcessA(exe, 0, 0, 0, FALSE, 0, 0, host_dir, &si, &pi)) {
+        SetEnvironmentVariableA("DW2_RESUME", 0);
         AllowSetForegroundWindow(pi.dwProcessId);
-        audio_quiet();
-        if (ev) {                                           /* until the new run is on the screen, or is gone */
-            HANDLE both[2];
-            both[0] = ev;
-            both[1] = pi.hProcess;
-            WaitForMultipleObjects(2, both, FALSE, 20000);
-        }
+        audio_suspend(1);
+        both[0] = ready;
+        both[1] = pi.hProcess;
+        result = WaitForMultipleObjects(2, both, FALSE, 20000);
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
+        if (result == WAIT_OBJECT_0)
+            ExitProcess(0);
+        /* A stalled child must not take the current session down with it.
+           Closing the event also cancels a late request to show its window. */
+        CloseHandle(ready);
+        CloseHandle(state);
+        audio_suspend(0);
+        restart_log(1);
+        host_log("language change did not complete (wait status %lu)", (unsigned long)result);
+        return;
+    } else {
+        DWORD error = GetLastError();
+        SetEnvironmentVariableA("DW2_RESUME", 0);
+        restart_log(1);
+        host_log("could not start %s (error %lu)", exe, (unsigned long)error);
     }
-    ExitProcess(0);
+    CloseHandle(state);
+    CloseHandle(ready);
 }
 
 /* The memory card is a folder of files (port/src/memcard.c, which takes its place from DW2_SAVES): "save folder"
@@ -1394,7 +1391,7 @@ static void find_saves(void)
 /* ---------------------------------------------------------------- the start
 
    First of all, before the port's own start-up (its constructors have the numbers 101 and up, and they read the
-   disc): the folder, the log, the crash filter, the disc and with it the release, which may be another program's. */
+   disc): the folder, the log, the crash filter, the disc and with it the release to initialize. */
 __attribute__((constructor(100))) static void host_first(void)
 {
     char *slash;
@@ -1411,18 +1408,22 @@ __attribute__((constructor(100))) static void host_first(void)
     host_log("the program: %p-%p", (void *)img_lo, (void *)img_hi);
     SetUnhandledExceptionFilter(crash_filter);
     canon_test();
+    resume_begin();
     find_game_files();
+    if (host_resume && host_region != change.to) {
+        host_log("the disc for %s is no longer available", dw2_regions[change.to].key);
+        ExitProcess(1);
+    }
+#ifdef DW2_UNIFIED
+    if (!dw2_select_region(host_region))
+        host_fatal("Cannot initialize the game for release %d.", host_region);
+    host_log("shared game: selected %s (%s)", dw2_regions[host_region].key, dw2_regions[host_region].exe);
+#else
     if (host_region != dw2_image_region_v)
         become(host_region);
-    resume_begin();
+#endif
     find_saves();
     find_mod_files();
-    {
-        char gf[MAX_PATH];
-        GetEnvironmentVariableA("DW2_GAMEFILES", gf, sizeof gf);
-        host_log("game files: %s", gf);
-    }
-    resume_family();
     host_pal = dw2_image_pal_v;
     host_log("release: %s, %s ticks a second", dw2_regions[host_region].title, host_pal ? "50" : "60");
     find_languages();
@@ -1435,6 +1436,9 @@ int main(int argc, char **argv)
     HANDLE th;
     (void)argc; (void)argv;
     host_api.version = DW2_HOST_API_VERSION;
+#ifdef _WIN64
+    setup_word_waits();
+#endif
     host_api.present = video_present;
     host_api.pad = input_pad;
     host_api.audio_start = audio_start;
@@ -1442,9 +1446,11 @@ int main(int argc, char **argv)
         int video_setting(int which);
         void video_set_setting(int which, int value);
         int input_bind(int op, int button, char *text, int size);
+        int input_prompt(int button, char *text, int size);
         host_api.setting = video_setting;
         host_api.set_setting = video_set_setting;
         host_api.bind = input_bind;
+        host_api.prompt = input_prompt;
         host_api.carry = host_carry;
         host_api.rumble = input_rumble;
     }

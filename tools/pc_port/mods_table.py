@@ -12,11 +12,11 @@ changed (PC guards in the game's sources; docs/pc_port/BUILD_PLAN.md, "Modificat
 
     (id, kind, English, French, German, Japanese)   each language: (label, help)
 
-kind 'toggle' is off or on; 'list:NAME' takes its choices from a list below (0 is off, the game as it is).
-Texts are written as each release's text windows show them (tools/pc_port/option_text.py has the rules and the
-encoders); a language left out falls back to English.
+kind 'percent' is 0 through 100. 'toggle' is off or on. 'mode' selects an entry in MODES.
+'list:NAME' takes its choices from a list below (0 is off, the game as it is).
+The command font and the help window have different alphabets. Use the same encodings as option_text.py.
 """
-import os, sys
+import os, sys, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import option_text as OT
 import mods_lists as L
@@ -42,34 +42,22 @@ ROWS = [
         ('No Interlacing', 'Draws both fields alike: no shaking between the two.'),
         ('Sans entrelacement', "Dessine les deux trames à l'identique : plus de tremblement."),
         ('Kein Zeilensprung', 'Zeichnet beide Halbbilder gleich: kein Zittern mehr.')),
-    row('VISUALS', 'DRAW_DISTANCE', T,
-        ('Draw Distance', 'Increases the rendering and fog range.'),
-        ("Distance d'affichage", "Augmente la distance d'affichage et du brouillard."),
-        ('Sichtweite', 'Erhöht die Zeichen- und Nebelweite.')),
-    row('VISUALS', 'NO_FOG', T,
-        ('No Fog', 'No distance fog: the whole battlefield is drawn, out to the edge of the map.'),
-        ('Sans brouillard', "Plus de brouillard : tout le champ de bataille est dessiné, jusqu'au bord de la carte."),
-        ('Kein Nebel', 'Kein Entfernungsnebel: das ganze Schlachtfeld wird gezeichnet, bis zum Kartenrand.')),
-    row('VISUALS', 'MAX_UNITS', T,
-        ('More Units Rendered', 'Up to 27 units are drawn at once instead of 20.'),
-        ('Plus d\'unités affichées', "Jusqu'à 27 unités dessinées à la fois au lieu de 20."),
-        ('Mehr Einheiten sichtbar', 'Bis zu 27 Einheiten werden gleichzeitig gezeichnet statt 20.')),
-    row('VISUALS', 'ALL_UNITS', T,
-        ('Every Unit Drawn', 'Every unit in view is drawn and fights, not just the nearest. From the next battle.'),
-        ('Toutes les unités', "Toutes les unités en vue sont affichées et combattent. Effet à la prochaine bataille."),
-        ('Alle Einheiten', 'Alle Einheiten im Blick werden gezeigt und kämpfen. Ab der nächsten Schlacht.')),
+    row('VISUALS', 'UNIT_PERCENT', 'percent',
+        ('Unit Count', '0% keeps the original count. 100% draws all units in view. L2 and R2 change it by 10. Applies next battle.'),
+        ('Unités visibles', "0% garde le nombre initial. 100% affiche toutes les unités en vue. L2 et R2 règlent par 10. Dès la prochaine bataille."),
+        ('Einheiten', '0% zeigt die normale Anzahl, 100% alle Einheiten im Blick. L2 und R2 ändern den Wert um 10. Ab der nächsten Schlacht.')),
+    row('VISUALS', 'FOG_PERCENT', 'percent',
+        ('Fog', '0% clears the fog and shows the whole map. 100% restores the original fog. L2 and R2 change it by 10.'),
+        ('Brouillard', "0% enlève le brouillard et montre toute la carte. 100% rétablit le brouillard initial. L2 et R2 règlent par 10."),
+        ('Nebel', '0% zeigt die ganze Karte ohne Nebel. 100% stellt den normalen Nebel wieder her. L2 und R2 ändern den Wert um 10.')),
     row('VISUALS', 'NO_MODEL_CULL', T,
-        ('No Model Disappearing', 'Units no longer vanish with distance in the middle of a fight.'),
-        ('Pas de disparition', 'Les unités ne disparaissent plus avec la distance en plein combat.'),
-        ('Kein Verschwinden', 'Einheiten verschwinden mitten im Kampf nicht mehr mit der Entfernung.')),
+        ('No Model Disappearing', 'Keeps units already on screen when a crowd exceeds the Unit Count limit.'),
+        ('Pas de disparition', "Garde les unités déjà affichées quand la limite est atteinte."),
+        ('Kein Verschwinden', 'Hält bereits sichtbare Einheiten im Bild, wenn die Grenze erreicht ist.')),
     row('VISUALS', 'NO_BLACK_BARS', T,
         ('No Black Bars In Events', 'Shows the full picture in cinematic events.'),
         ('Sans bandes noires', "Affiche l'image entière pendant les événements."),
         ('Keine schwarzen Balken', 'Zeigt in Ereignissen das ganze Bild.')),
-    row('VISUALS', 'WIDESCREEN', T,
-        ('Widescreen', 'A 16:9 picture that shows more at the sides. The same as GRAPHICS, ASPECT RATIO.'),
-        ('Ecran large', "Image 16:9 qui montre plus sur les côtés. Identique à GRAPHISMES, FORMAT IMAGE."),
-        ('Breitbild', 'Ein 16:9-Bild, das an den Seiten mehr zeigt. Wie das Seitenverhältnis unter GRAFIK.')),
     row('VISUALS', 'FOV', T,
         ('Wider Field Of View', 'The camera sees a wider angle.'),
         ('Champ de vision large', 'La caméra voit un angle plus large.'),
@@ -86,15 +74,31 @@ ROWS = [
         ('No HUD', 'Hides the map, life bar, K.O. count and the rest of the battle display.'),
         ('Sans affichage', 'Masque la carte, la jauge de vie, le compteur de K.O. et le reste.'),
         ('Keine Anzeigen', 'Blendet Karte, Lebensleiste, K.O.-Zähler und die übrigen Anzeigen aus.')),
+    row('VISUALS', 'MINIMAP_OFFICERS', T,
+        ('Officers On The Map', 'Distinguishes officers and sub-officers from troops on the map. Requires the HUD.'),
+        ('Officiers sur la carte', "La carte distingue les officiers et sous-officiers des troupes quand les infos sont affichées."),
+        ('Offiziere auf der Karte', 'Die Karte unterscheidet Offiziere und Unteroffiziere von den Truppen. Das HUD muss sichtbar sein.')),
+    row('VISUALS', 'NAME_DISPLAY', 'mode',
+        ('Names And Life', 'Always On keeps names and life visible. Allied Bars shows health bars for both sides. Both combines them.'),
+        ('Noms et vie', "Toujours garde les noms et la vie visibles. Jauges alliées affiche les jauges des deux camps. Les deux combine ces effets."),
+        ('Namen und Leben', 'Immer zeigt Namen und Leben ständig an. Alle Balken zeigt die Lebensbalken beider Seiten. Beides kombiniert die Effekte.')),
     row('VISUALS', 'HEALTHBARS', T,
         ('Alternate Health Bars', "Units' health bars drawn in another style."),
         ('Jauges alternatives', 'Les jauges de vie des unités dans un autre style.'),
         ('Andere Lebensleisten', 'Die Lebensleisten der Einheiten in einem anderen Stil.')),
     # ---------------------------------------------------------------- gameplay
-    row('GAMEPLAY', 'NAME_LIFE', T,
-        ('Name/Life Always On', 'The name and life indicators of the L2 button are always shown.'),
-        ('Nom/Vie toujours', 'Les indicateurs de nom et de vie de la touche L2 restent affichés.'),
-        ('Name/Leben immer an', 'Die Namens- und Lebensanzeigen der L2-Taste sind immer zu sehen.')),
+    row('GAMEPLAY', 'JUGGLE_HEIGHT', 'mode',
+        ('Juggle Height', 'Vanilla keeps the original heights. CPU launches everyone lower. Player launches everyone higher.'),
+        ('Hauteur de projection', 'Origine garde les hauteurs du jeu. CPU projette tout le monde moins haut. Joueur projette tout le monde plus haut.'),
+        ('Wurfhöhe', 'Standard behält die ursprünglichen Höhen. CPU wirft alle niedrig, Spieler wirft alle hoch.')),
+    row('GAMEPLAY', 'OFFICER_EVENTS', 'mode',
+        ('Officer Events', 'He Jin adds his meeting in the Yellow Turban Rebellion. Off skips officer meeting and defeat scenes.'),
+        ('Scènes des officiers', 'He Jin ajoute sa rencontre chez les Turbans Jaunes. Non passe les scènes de rencontre et de défaite des officiers.'),
+        ('Offiziersszenen', 'He Jin fügt seine Begegnung bei den Gelben Turbanen hinzu. Aus überspringt Begegnungen und Niederlagen der Offiziere.')),
+    row('GAMEPLAY', 'RECOVERY_ITEMS', 'mode',
+        ('Recovery Items', 'Rebalanced reduces officer healing. None prevents health and x2 items after standing up.'),
+        ('Objets au relever', 'Rééquilibrés réduit les soins des officiers. Aucun empêche les objets de vie et x2 au relever.'),
+        ('Items beim Aufstehen', 'Angepasst verringert die Heilung der Offiziere. Keine verhindert Heilung und x2-Items beim Aufstehen.')),
     row('GAMEPLAY', 'NO_TURNLOCK', T,
         ('No Turn Lock', 'You can turn while attacking. Affects everyone, the enemy too.'),
         ('Rotation libre', "On peut se tourner en attaquant. Vaut pour tous, l'ennemi aussi."),
@@ -139,46 +143,10 @@ ROWS = [
         ('Hit Sparks For Everyone', 'The hit and block effects are also shown for computer units.'),
         ('Etincelles pour tous', "Les effets d'impact et de parade s'affichent aussi pour les unités de l'ordinateur."),
         ('Treffereffekte für alle', 'Treffer- und Blockeffekte erscheinen auch bei Computereinheiten.')),
-    row('GAMEPLAY', 'GUARD_SAME_MOTION', T,
-        ('Bodyguards Fight Like You', 'Your bodyguards use your own moves. Bodyguards of the highest rank only.'),
-        ('Gardes comme vous', 'Vos gardes utilisent vos mouvements. Gardes du rang maximal seulement.'),
-        ('Leibwache wie du', 'Die Leibwache nutzt deine Bewegungen. Nur Leibwachen des höchsten Rangs.')),
     row('GAMEPLAY', 'NO_ITEM_GLOW', T,
         ('No Item Glow', 'Your body does not glow while a x2 item is active.'),
         ("Sans lueur d'objet", "Le corps ne brille pas quand un objet x2 est actif."),
         ('Kein Leuchten', 'Der Körper leuchtet nicht, während ein x2-Gegenstand wirkt.')),
-    row('GAMEPLAY', 'MINIMAP_OFFICERS', T,
-        ('Officers On The Map', 'Officers and sub-officers are told apart from the troops on the map.'),
-        ('Officiers sur la carte', 'La carte distingue les officiers et sous-officiers des troupes.'),
-        ('Offiziere auf der Karte', 'Die Karte unterscheidet Offiziere und Unteroffiziere von den Truppen.')),
-    row('GAMEPLAY', 'CPU_JUGGLE', T,
-        ('CPU Juggle For Everyone', 'Every hit launches as low as a computer unit\'s. Not together with Player Juggle.'),
-        ('Projection CPU pour tous', "Chaque coup projette aussi bas que ceux de l'ordinateur. Pas avec Projection joueur."),
-        ('CPU-Wurfhöhe für alle', 'Jeder Treffer wirft so niedrig wie der einer Computereinheit. Nicht mit Spieler-Wurfhöhe.')),
-    row('GAMEPLAY', 'PLAYER_JUGGLE', T,
-        ('Player Juggle For Everyone', 'Every hit launches as high as the player\'s. Not together with CPU Juggle.'),
-        ('Projection joueur pour tous', "Chaque coup projette aussi haut que ceux du joueur. Pas avec Projection CPU."),
-        ('Spieler-Wurfhöhe für alle', 'Jeder Treffer wirft so hoch wie der des Spielers. Nicht mit CPU-Wurfhöhe.')),
-    row('GAMEPLAY', 'NO_MEET_EVENTS', T,
-        ('No Meet/Defeat Events', 'No event scene when you first meet a playable officer or defeat one.'),
-        ('Sans scènes de rencontre', "Pas de scène à la rencontre ou à la défaite d'un officier jouable."),
-        ('Keine Begegnungsszenen', 'Keine Szene, wenn man einen spielbaren Offizier trifft oder besiegt.')),
-    row('GAMEPLAY', 'HE_JIN_EVENT', T,
-        ('He Jin Meet Event', 'Restores the unused meeting with He Jin in the Yellow Turban Rebellion.'),
-        ('Rencontre de He Jin', 'Rétablit la rencontre inutilisée avec He Jin chez les Turbans Jaunes.'),
-        ('Begegnung mit He Jin', 'Stellt die unbenutzte Begegnung mit He Jin bei den Gelben Turbanen wieder her.')),
-    row('GAMEPLAY', 'ALLY_HEALTHBARS', T,
-        ('Allied Troop Health Bars', 'Shows the health bars of allied troops too. It fills the screen.'),
-        ('Jauges des alliés', 'Affiche aussi les jauges de vie des troupes alliées. Charge l\'écran.'),
-        ('Leisten der Verbündeten', 'Zeigt auch die Lebensleisten verbündeter Truppen. Füllt den Bildschirm.')),
-    row('GAMEPLAY', 'CPU_INVENTORY', T,
-        ('Rebalanced CPU Items', 'Officers heal less after standing up.'),
-        ('Objets CPU rééquilibrés', "Les officiers se soignent moins en se relevant."),
-        ('Ausgewogene CPU-Items', 'Offiziere heilen sich nach dem Aufstehen weniger.')),
-    row('GAMEPLAY', 'NO_ITEM_USE', T,
-        ('No Items After Standing Up', 'Nobody uses health or x2 items after standing up. Makes the game much easier.'),
-        ('Sans objets au relever', "Personne n'utilise d'objet de vie ou x2 en se relevant. Rend le jeu bien plus facile."),
-        ('Keine Items beim Aufstehen', 'Niemand nutzt nach dem Aufstehen Lebens- oder x2-Gegenstände. Macht das Spiel viel leichter.')),
     row('GAMEPLAY', 'ARMY_ADVANCE', T,
         ('Army Advance', 'Forces advance to fight the enemy instead of waiting in one place.'),
         ("Avancée de l'armée", "Les forces avancent vers l'ennemi au lieu d'attendre sur place."),
@@ -193,29 +161,41 @@ ROWS = [
         ('Tore ohne Ende', 'Tore bringen gefallene Truppen immer wieder zurück, wer sie auch hält.')),
     # ---------------------------------------------------------------- difficulty
     row('DIFFICULTY', 'AGGRESSIVE_AI', T,
-        ('Aggressive AI', 'The enemy fights better and attacks without pause. Contains the AI mods below it.'),
-        ('IA agressive', "L'ennemi se bat mieux et attaque sans répit. Contient les réglages d'IA suivants."),
-        ('Aggressive KI', 'Der Feind kämpft besser und greift pausenlos an. Enthält die KI-Regeln darunter.')),
+        ('Aggressive AI Preset', 'Enemies attack more often. The five dimmed settings are on while this preset is active.'),
+        ('Profil IA agressive', "Les ennemis attaquent plus souvent. Ce profil active les cinq réglages grisés."),
+        ('Vorgabe aggressive KI', 'Gegner greifen häufiger an. Diese Vorgabe aktiviert die fünf abgedunkelten Optionen.')),
+    row('DIFFICULTY', 'VERY_HARD', T,
+        ('Very Hard Preset', 'Use with Hard difficulty. Boosts enemies and changes scaling, aim, attack strings and some AI ranks.'),
+        ('Profil très difficile', 'A utiliser en Difficile. Renforce les ennemis et modifie la progression, la visée, les combos et certains rangs IA.'),
+        ('Vorgabe sehr schwer', 'Auf Schwer verwenden. Stärkt Gegner und ändert Stufung, Zielen, Kombos und einige KI-Ränge.')),
     row('DIFFICULTY', 'HIGHER_AI', T,
         ('Higher AI Level', 'The computer fights better.'),
         ("Niveau d'IA supérieur", "L'ordinateur se bat mieux."),
         ('Höhere KI-Stufe', 'Der Computer kämpft besser.')),
-    row('DIFFICULTY', 'FULL_MUSOU', T,
-        ('AI Full Musou Attacks', 'The computer always uses long Musou attacks, against everyone.'),
-        ('Musou complet pour l\'IA', "L'ordinateur utilise toujours de longues attaques Musou, contre tous."),
-        ('KI mit vollem Musou', 'Der Computer setzt immer lange Musou-Angriffe ein, gegen jeden.')),
     row('DIFFICULTY', 'SCALING_OVERRIDE', T,
         ('Same Scaling For Everyone', "The difficulty scales as it does for Zhao Yun, whoever you play."),
         ('Même échelle pour tous', "La difficulté suit l'échelle de Zhao Yun, quel que soit le personnage."),
         ('Gleiche Stufung für alle', 'Die Schwierigkeit steigt wie bei Zhao Yun, wen man auch spielt.')),
+    row('DIFFICULTY', 'BETTER_ARCHERS', T,
+        ('Better Aiming Archers', 'Archers aim more accurately and less at random.'),
+        ('Archers plus précis', 'Les archers visent plus juste et moins au hasard.'),
+        ('Genauere Bogenschützen', 'Bogenschützen zielen genauer und weniger zufällig.')),
+    row('DIFFICULTY', 'FULL_STRINGS', T,
+        ('AI Full Attack Strings', 'Troops especially use their whole attack strings.'),
+        ("Enchaînements complets", 'Les troupes surtout utilisent tous leurs enchaînements.'),
+        ('KI mit ganzen Kombos', 'Vor allem Truppen nutzen ihre ganzen Angriffsfolgen.')),
+    row('DIFFICULTY', 'ANTI_AIR_FIX', T,
+        ('Air Juggle Bug Fix', 'The computer no longer juggles you in the air without having hit you.'),
+        ('Correctif de jonglage', "L'ordinateur ne vous fait plus jongler en l'air sans vous avoir touché."),
+        ('Luft-Jonglier-Korrektur', 'Der Computer jongliert einen nicht mehr in der Luft, ohne getroffen zu haben.')),
+    row('DIFFICULTY', 'FULL_MUSOU', T,
+        ('AI Full Musou Attacks', 'The computer always uses long Musou attacks, against everyone.'),
+        ('Musou complet pour l\'IA', "L'ordinateur utilise toujours de longues attaques Musou, contre tous."),
+        ('KI mit vollem Musou', 'Der Computer setzt immer lange Musou-Angriffe ein, gegen jeden.')),
     row('DIFFICULTY', 'SCALING_CLEARED', T,
         ('Scaling As If Musou Cleared', 'The harder scaling of a character who has finished Musou Mode, always.'),
         ('Echelle Musou terminé', "L'échelle plus dure d'un personnage ayant fini le mode Musou, toujours."),
         ('Stufung wie nach Musou', 'Immer die härtere Stufung einer Figur, die den Musou-Modus beendet hat.')),
-    row('DIFFICULTY', 'VERY_HARD', T,
-        ('Very Hard', 'Harder than Hard. Set the difficulty to HARD with it.'),
-        ('Très difficile', 'Plus dur que Difficile. A utiliser avec la difficulté DIFFICILE.'),
-        ('Sehr schwer', 'Schwerer als Schwer. Dazu die Schwierigkeit auf SCHWER stellen.')),
     row('DIFFICULTY', 'GUARDS_STAY', T,
         ('Guards Do Not Retreat', "Guards go on fighting when their leader falls."),
         ('Gardes sans retraite', 'Les gardes continuent le combat quand leur chef tombe.'),
@@ -232,14 +212,6 @@ ROWS = [
         ('Officers Get More K.O.s', 'Officers defeat more troops away from you: morale moves faster.'),
         ('Plus de K.O. des officiers', 'Les officiers battent plus de troupes loin de vous : le moral bouge plus vite.'),
         ('Offiziere mit mehr K.O.', 'Offiziere besiegen fern von dir mehr Truppen: die Moral ändert sich schneller.')),
-    row('DIFFICULTY', 'ANTI_AIR_FIX', T,
-        ('Air Juggle Bug Fix', 'The computer no longer juggles you in the air without having hit you.'),
-        ('Correctif de jonglage', "L'ordinateur ne vous fait plus jongler en l'air sans vous avoir touché."),
-        ('Luft-Jonglier-Korrektur', 'Der Computer jongliert einen nicht mehr in der Luft, ohne getroffen zu haben.')),
-    row('DIFFICULTY', 'BETTER_ARCHERS', T,
-        ('Better Aiming Archers', 'Archers aim more accurately and less at random.'),
-        ('Archers plus précis', 'Les archers visent plus juste et moins au hasard.'),
-        ('Genauere Bogenschützen', 'Bogenschützen zielen genauer und weniger zufällig.')),
     row('DIFFICULTY', 'OFFICERS_STAY', T,
         ('Officers Do Not Retreat', "Sub-officers go on fighting when their force's leader is defeated."),
         ('Officiers sans retraite', 'Les sous-officiers continuent le combat quand le chef de leur force est vaincu.'),
@@ -248,10 +220,6 @@ ROWS = [
         ('Everyone Returns From Gates', 'Sub-officers and troops that do not come back now return from the gates.'),
         ('Tous reviennent des portes', 'Les sous-officiers et les troupes qui ne reviennent pas ressortent des portes.'),
         ('Alle kehren zurück', 'Auch Unteroffiziere und Truppen, die sonst nicht wiederkommen, kehren aus den Toren zurück.')),
-    row('DIFFICULTY', 'FULL_STRINGS', T,
-        ('AI Full Attack Strings', 'Troops especially use their whole attack strings.'),
-        ("Enchaînements complets", 'Les troupes surtout utilisent tous leurs enchaînements.'),
-        ('KI mit ganzen Kombos', 'Vor allem Truppen nutzen ihre ganzen Angriffsfolgen.')),
     # ---------------------------------------------------------------- CPU features
     row('CPU', 'AI_WALK', T,
         ('AI Walk With L2', 'Hold L2 while moving to walk as the computer does. Name/Life moves to R3.'),
@@ -302,18 +270,57 @@ ROWS = [
         ('Bodyguard Model', 'The look of your bodyguards. Highest rank only; the model must be in the battle.'),
         ('Modèle des gardes', "L'apparence de vos gardes. Rang maximal seulement ; le modèle doit être dans la bataille."),
         ('Modell der Leibwache', 'Das Aussehen der Leibwache. Nur höchster Rang; das Modell muss in der Schlacht sein.')),
-    row('EXTRAS', 'GUARD_MOTION', 'list:GUARD_MOTION',
-        ('Bodyguard Weapon', 'The moves and weapon of your bodyguards. Highest rank only; must be in the battle.'),
-        ('Arme des gardes', "Les mouvements et l'arme de vos gardes. Rang maximal seulement ; présents dans la bataille."),
-        ('Waffe der Leibwache', 'Bewegungen und Waffe der Leibwache. Nur höchster Rang; muss in der Schlacht sein.')),
+    row('EXTRAS', 'BODYGUARD_WEAPON', 'list:GUARD_MOTION',
+        ('Bodyguard Weapon', 'Highest rank only. Match Player copies your moves. A specific weapon must be present in the battle.'),
+        ('Arme des gardes', "Rang maximal seulement. Comme vous copie vos mouvements. Une arme choisie doit être présente dans la bataille."),
+        ('Waffe der Leibwache', 'Nur für den höchsten Rang. Wie Spieler übernimmt deine Bewegungen. Die gewählte Waffe muss in der Schlacht sein.')),
     row('EXTRAS', 'GUARD_COLOR_FIX', T,
         ('Bodyguard Color Fix', 'Keep it on when your bodyguards have the model of a playable character.'),
         ('Couleur des gardes', "A garder activé quand les gardes ont le modèle d'un personnage jouable."),
         ('Farbkorrektur Leibwache', 'Eingeschaltet lassen, wenn die Leibwache das Modell einer spielbaren Figur hat.')),
 ]
 
+# The index is the saved value. Zero is the original behavior in every selector.
+# Keep these constants in the settings header so the resolver and menu agree.
+MODES = {
+    'JUGGLE_HEIGHT': [('JUGGLE_NORMAL', 'Vanilla', 'Origine', 'Standard'),
+                      ('JUGGLE_CPU', 'CPU', 'CPU', 'CPU'), ('JUGGLE_PLAYER', 'Player', 'Joueur', 'Spieler')],
+    'OFFICER_EVENTS': [('EVENTS_NORMAL', 'Vanilla', 'Origine', 'Standard'),
+                       ('EVENTS_HE_JIN', 'He Jin', 'He Jin', 'He Jin'), ('EVENTS_OFF', 'Off', 'Non', 'Aus')],
+    'RECOVERY_ITEMS': [('ITEMS_NORMAL', 'Vanilla', 'Origine', 'Standard'),
+                       ('ITEMS_REBALANCED', 'Rebalanced', 'Rééquilibrés', 'Angepasst'), ('ITEMS_NONE', 'None', 'Aucun', 'Keine')],
+    'NAME_DISPLAY': [('NAMES_NORMAL', 'Vanilla', 'Origine', 'Standard'),
+                     ('NAMES_ALWAYS', 'Always On', 'Toujours', 'Immer'), ('NAMES_ALLIES', 'Allied Bars', 'Jauges alliées', 'Alle Balken'),
+                     ('NAMES_BOTH', 'Both', 'Les deux', 'Beides')],
+}
+
+# Existing bodyguard weapon IDs stay at 1 through 24, even though the menu
+# puts Match Player next to the original choice.
+MATCH_PLAYER = 25
+
 # the lists' own words (the names of characters are the game's: chara_name)
 WORDS = {
+    'Match Player': ('Match Player', 'Comme vous', 'Wie Spieler', None),
+    'PARTIAL': ('Partial', 'Partiel', 'Teilweise', None),
+    'COUNT_HELP': ('At 100% Unit Count every unit fits. Lower Unit Count to change this setting.',
+                   'Avec toutes les unités visibles, ce réglage est inutile. Réduisez le nombre pour le modifier.',
+                   'Bei 100% sind alle Einheiten sichtbar. Für diese Option den Wert verringern.', None),
+    'HUD_HELP': ('No HUD hides the map. Turn it off to change the officer markers.',
+                 'Sans affichage masque la carte. Rétablissez les infos pour modifier les repères.',
+                 'Ohne HUD ist die Karte ausgeblendet. Zum Ändern der Markierungen das HUD einblenden.', None),
+    'AI_HELP': ('Aggressive AI turns this on. Turn off that preset to restore your own setting.',
+                'Le profil IA agressive active ce réglage. Désactivez ce profil pour retrouver votre choix.',
+                'Die aggressive KI aktiviert diese Option. Vorgabe ausschalten, um die eigene Wahl wiederherzustellen.', None),
+    'HARD_HELP': ('Very Hard turns this on. Turn off that preset to restore your own setting.',
+                  'Le profil Très difficile active ce réglage. Désactivez ce profil pour retrouver votre choix.',
+                  'Sehr schwer aktiviert diese Option. Vorgabe ausschalten, um die eigene Wahl wiederherzustellen.', None),
+    'BOTH_HELP': ('Both presets turn this on. Turn off both to restore your own setting.',
+                  'Les deux profils activent ce réglage. Désactivez les deux pour retrouver votre choix.',
+                  'Beide Vorgaben aktivieren diese Option. Beide ausschalten, um die eigene Wahl wiederherzustellen.', None),
+    'PARTIAL_HELP': ('Very Hard raises some AI ranks. Turn this on to apply both rank changes.',
+                     'Très difficile améliore certains rangs IA. Activez ce réglage pour modifier tous les rangs.',
+                     'Sehr schwer hebt einige KI-Ränge an. Einschalten, um beide Änderungen zu aktivieren.', None),
+    'CATEGORY': ('CATEGORY', 'CATEGORIE', 'KATEGORIE', None),
     'OFF': ('Off', 'Non', 'Aus', None),
     'ON': ('On', 'Oui', 'Ein', None),
     'Clear': ('Clear', 'Dégagé', 'Klar', None), 'Snow': ('Snow', 'Neige', 'Schnee', None),
@@ -333,8 +340,8 @@ WORDS = {
     'Armored General': ('Armored General', 'Général en armure', 'General in Rüstung', None),
     'Strategist': ('Strategist', 'Stratège', 'Stratege', None),
     'TITLE': ('MODIFICATIONS', 'MODIFICATIONS', 'MODIFIKATIONEN', None),
-    'TITLE_HELP': ('Turn the modifications and cheats On/Off.', 'Active/désactive les modifications et les codes.',
-                   'Modifikationen und Cheats ein-/ausschalten.', None),
+    'TITLE_HELP': ('Adjust the visuals, gameplay and difficulty settings.', 'Modifiez les graphismes, le jeu et la difficulté.',
+                   'Grafik, Spielablauf und Schwierigkeit anpassen.', None),
     'CATEGORY_HELP': ('Select a category using the directional button.', "Sélectionne une catégorie à l'aide de la touche directionnelle.",
                       'Eine Kategorie mit der Richtungstaste wählen.', None),
 }
@@ -357,7 +364,7 @@ def text(entry, lang, part):
     return (t or entry[3])[part]
 
 
-def encode(s, lang, help_line):
+def help_text(s, lang):
     """a C string literal of s as that release's text windows show it"""
     if lang == 'FR':
         return OT.c_string(OT.encode(s, OT.FR_HELP))
@@ -366,6 +373,33 @@ def encode(s, lang, help_line):
     if lang == 'JP':
         return OT.jp_string(jp_text(s))
     return OT.c_string(s.encode('ascii'))
+
+
+# The large italic command sheet has no apostrophe, slash or controller icons.
+# Keep the original explanations (including button icons) in the help window.
+CAPTIONS = {
+    'EN': {'SKIP_WITH_X': 'Skip With X'},
+    'FR': {'NO_ITEM_GLOW': 'Sans halo des objets',
+           'ARMY_ADVANCE': 'Avancée des troupes', 'HIGHER_AI': 'Niveau IA supérieur',
+           'FULL_MUSOU': 'Musou complet pour IA', 'AI_ATTACKS': 'IA offensive'},
+    'DE': {},
+}
+
+
+def caption(s, lang, choice=False):
+    """The exact alphabets shared by the option sheets of these releases."""
+    s = s.upper()
+    if lang == 'FR':
+        s = ''.join(c for c in unicodedata.normalize('NFD', s) if not unicodedata.combining(c))
+    data = OT.encode(s, OT.DE_LABEL if lang == 'DE' else {})
+    allowed = b'0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ.'
+    if lang in ('FR', 'DE'):
+        allowed += b'[]^-'
+    if choice and lang == 'EN':
+        allowed += b':!?-'
+    if not data or len(data) >= 96 or set(data) - set(allowed):
+        raise ValueError('unsupported option text for %s: %r' % (lang, s))
+    return OT.c_string(data)
 
 
 # Japan's text windows have no half-width letters: a text that is not Japanese yet is written in the full-width
@@ -402,15 +436,24 @@ def word(key, lang):
 def main():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ids = [r[1] for r in ROWS]
+    assert len(ids) == len(set(ids)) and {r[1] for r in ROWS if r[2] == 'mode'} == set(MODES)
+    assert sorted(v + 1 for _, v, _ in L.GUARD_MOTION) == list(range(1, MATCH_PLAYER))
+    motions = [('Match Player', MATCH_PLAYER - 1, None)] + L.GUARD_MOTION
     h = ['/* pc_mods.h: the Modifications of the PC build: what the game\'s code asks (PC build only).',
          '   Written by tools/pc_port/mods_table.py from the table there: change them there, not here.',
          '',
-         '   dw2_mods[MOD_x] is 0 while modification x is off (the game as it is on the PS2). A switch is 1 when on; a',
-         '   list holds the number of the choice, from 1. The MODIFICATIONS screen of the option menu changes them',
+         '   A switch is 0 or 1. Selectors use the values below. Percentages range from 0 to 100.',
+         '   The original game has 0% extra units and 100% fog. The MODIFICATIONS screen changes the values',
          '   (port/include/pc_mods_menu.h) and port/src/mods.c keeps them in the save folder. */',
          '#ifndef PC_MODS_H', '#define PC_MODS_H', 'enum {']
     h += ['    MOD_%s,' % i for i in ids]
-    h += ['    DW2_MOD_COUNT', '};', 'extern int dw2_mods[DW2_MOD_COUNT];', '#define MOD(x) (dw2_mods[MOD_##x])',
+    h += ['    DW2_PREF_COUNT,', '    /* Game flags derived from selectors. No separate menu rows or saved keys. */',
+          '    MOD_CPU_JUGGLE = DW2_PREF_COUNT, MOD_PLAYER_JUGGLE, MOD_NO_MEET_EVENTS, MOD_NO_ITEM_USE, MOD_ALLY_HEALTHBARS,',
+          '    DW2_MOD_COUNT', '};']
+    for choices in MODES.values():
+        h.append('enum { ' + ', '.join('DW2_' + c[0] for c in choices) + ' };')
+    h += ['enum { DW2_MATCH_PLAYER = %d };' % MATCH_PLAYER,
+          'extern int dw2_mods[DW2_MOD_COUNT];', '#define MOD(x) (dw2_mods[MOD_##x])',
           '/* their names in the file that keeps them (port/src/mods.c) */',
           '#define DW2_MOD_NAMES ' + ', '.join('"%s"' % i.lower() for i in ids),
           '#endif', '']
@@ -421,39 +464,56 @@ def main():
          '#ifndef PC_MODS_TEXT_H', '#define PC_MODS_TEXT_H', '#include "pc_mods.h"',
          'typedef struct { int id, category, list; const char *label, *help; } PcmRow;',
          'typedef struct { const char *name; int value; int chara; } PcmChoice;   /* chara >= 0: the game\'s name of that character */',
-         'enum { PCM_LIST_NONE, PCM_LIST_WEATHER, PCM_LIST_NPC, PCM_LIST_GUARD_MODEL, PCM_LIST_GUARD_MOTION };']
+         'typedef struct { int count; const char *text[%d]; } PcmMode;' % max(map(len, MODES.values())),
+         'enum { PCM_LIST_NONE, PCM_LIST_PERCENT, PCM_LIST_WEATHER, PCM_LIST_NPC, PCM_LIST_GUARD_MODEL, PCM_LIST_GUARD_MOTION, PCM_LIST_MODE };']
     region = {'EN': None, 'FR': 'DW2_REGION == DW2_REGION_FR', 'DE': 'DW2_REGION == DW2_REGION_DE', 'JP': 'DW2_REGION == DW2_REGION_JP'}
     first = True
     for lang in ('FR', 'DE', 'JP', 'EN'):
         t.append(('#if %s' if first else '#elif %s') % region[lang] if region[lang] else '#else')
         first = False
+        # Japan uses English command labels, with the Japanese text in the advice line.
+        sheet = 'EN' if lang == 'JP' else lang
+        t.append('#define PCM_CATEGORY %s' % caption(word('CATEGORY', sheet), sheet))
         t.append('static const char *const pcm_category[%d] = { %s };' % (
-            len(CATEGORIES), ', '.join(encode(J.CATEGORIES[c[0]] if lang == 'JP' else c[1][LANGS.index(lang)] or c[1][0], lang, False) for c in CATEGORIES)))
+            len(CATEGORIES), ', '.join(caption(c[1][LANGS.index(sheet)], sheet, True) for c in CATEGORIES)))
+        t.append('static const PcmMode pcm_modes[] = {')
+        for key, choices in MODES.items():
+            names = ', '.join(caption(c[1 + LANGS.index(sheet)], sheet, True) for c in choices)
+            t.append('    { %d, { %s } },  /* %s */' % (len(choices), names, key))
+        t.append('};')
+        t.append('#define PCM_PARTIAL %s' % caption(word('PARTIAL', sheet), sheet, True))
         t.append('static const PcmRow pcm_row[%d] = {' % len(ROWS))
         lists = {'WEATHER': 'PCM_LIST_WEATHER', 'NPC': 'PCM_LIST_NPC', 'GUARD_MODEL': 'PCM_LIST_GUARD_MODEL', 'GUARD_MOTION': 'PCM_LIST_GUARD_MOTION'}
         for r in ROWS:
             cat = [c[0] for c in CATEGORIES].index(r[0])
-            lst = lists[r[2][5:]] if r[2].startswith('list:') else 'PCM_LIST_NONE'
-            t.append('    { MOD_%s, %d, %s, %s, %s },' % (r[1], cat, lst, encode(text(r, lang, 0), lang, False), encode(text(r, lang, 1), lang, True)))
+            lst = 'PCM_LIST_PERCENT' if r[2] == 'percent' else 'PCM_LIST_NONE'
+            if r[2] == 'mode':
+                lst = 'PCM_LIST_MODE + %d' % list(MODES).index(r[1])
+            elif r[2].startswith('list:'):
+                lst = lists[r[2][5:]]
+            label = CAPTIONS[sheet].get(r[1], text(r, sheet, 0))
+            advice = text(r, lang, 1)
+            if lang == 'JP':
+                advice = text(r, lang, 0) + '　' + advice
+            t.append('    { MOD_%s, %d, %s, %s, %s },' % (r[1], cat, lst, caption(label, sheet), help_text(advice, lang)))
         t.append('};')
-        for key in ('OFF', 'ON', 'TITLE_HELP', 'CATEGORY_HELP'):
-            t.append('#define PCM_%s %s' % (key, encode(word(key, lang), lang, key.endswith('HELP'))))
-        # (the title is a label in the option screen's own letters: plain capitals in every release)
-        t.append('#define PCM_TITLE %s' % OT.c_string(word('TITLE', lang).encode('ascii')))
+        for key in ('TITLE_HELP', 'CATEGORY_HELP', 'COUNT_HELP', 'HUD_HELP', 'AI_HELP', 'HARD_HELP', 'BOTH_HELP', 'PARTIAL_HELP'):
+            t.append('#define PCM_%s %s' % (key, help_text(word(key, lang), lang)))
+        t.append('#define PCM_TITLE %s' % caption(word('TITLE', sheet), sheet))
         # the lists: a name of the table's, or the game's own name of a character
         usable = [w for w in L.WEATHER if 'Cannot' not in w[0]]
         t.append('static const PcmChoice pcm_weather[%d] = { %s };' % (
-            len(usable), ', '.join('{ %s, %d, -1 }' % (encode(word(n, lang), lang, False), p[0][2] & 0xff) for n, p in usable)))
+            len(usable), ', '.join('{ %s, %d, -1 }' % (caption(word(n, sheet), sheet, True), p[0][2] & 0xff) for n, p in usable)))
         def guard(items):
             out = []
             for n, v, ea in items:
                 if n in OFFICERS and n not in WORDS:
                     out.append('{ 0, %d, %d }' % (v, OFFICERS.index(n)))
                 else:
-                    out.append('{ %s, %d, -1 }' % (encode(word(n, lang), lang, False), v))
+                    out.append('{ %s, %d, -1 }' % (caption(word(n, sheet), sheet, True), v))
             return ', '.join(out)
         t.append('static const PcmChoice pcm_guard_model[%d] = { %s };' % (len(L.GUARD_MODEL), guard(L.GUARD_MODEL)))
-        t.append('static const PcmChoice pcm_guard_motion[%d] = { %s };' % (len(L.GUARD_MOTION), guard(L.GUARD_MOTION)))
+        t.append('static const PcmChoice pcm_guard_motion[%d] = { %s };' % (len(motions), guard(motions)))
     t.append('#endif')
     t += ['#define PCM_ROWS %d' % len(ROWS), '#define PCM_CATEGORIES %d' % len(CATEGORIES),
           '/* PLAY AS: the characters 28 to 253, by the game\'s own names (chara_name) */',
@@ -470,7 +530,7 @@ def main():
     d += ['};', '#endif', '']
     open(os.path.join(root, 'port/include/pc_mods_data.h'), 'w', newline='\n').write('\n'.join(d))
     print('%d modifications in %d categories; lists: weather %d, play as %d, bodyguard model %d, motion %d'
-          % (len(ROWS), len(CATEGORIES), len(usable), len(L.NPC), len(L.GUARD_MODEL), len(L.GUARD_MOTION)))
+          % (len(ROWS), len(CATEGORIES), len(usable), len(L.NPC), len(L.GUARD_MODEL), len(motions)))
 
 
 if __name__ == '__main__':

@@ -1,6 +1,19 @@
 /* Migrated from legacy slot_C297 (docs/wf/migrate.py) for the US guards: one more save file,
    a 0x2c800-byte work buffer, the KWindowMojiSize pitch (20) and the US window x/width (200/420). */
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+void MusouMCardGameStartInit(void)
+{
+    if (!Mc2Data.work) Mc2Data.work = memalign(64, MC2_WORK_BYTES);
+    dw2_card_defaults();
+}
+
+void MCardInitGame(void)
+{
+    MusouMCardGameStartInit();
+}
+#else
 /* EU (SLES_500.57): the default message window sits 20 lines lower. */
 #if DW2_REGION >= DW2_REGION_FR
 #define MC2_WIN_Y_EU 80
@@ -96,3 +109,4 @@ void MCardInitGame(void)
     Mc2Data.bottom=196;
     Mc2Data.edge=INPUT_Y;
 }
+#endif

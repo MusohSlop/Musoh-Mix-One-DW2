@@ -1,4 +1,12 @@
 #include "region.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+int Mc2ClearMcMsgNo(void)
+{
+    dw2_card_clear_text();
+    return 0;
+}
+#else
 #if DW2_REGION >= DW2_REGION_US
 #define TEXT_NONE 128
 #else
@@ -45,3 +53,4 @@ int Mc2ClearMcMsgNo(void)
     }
     return 0;
 }
+#endif

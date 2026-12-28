@@ -167,7 +167,14 @@ DisplayModel *set_disp_model(FrameUnit *owner)
         if (gGameMode & 4)
             draw->root_height = 1.0f;
         else {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* Motion 26 uses gEventMotion and its own reference height.
+               On x64 the frame's kind moved with its pointers. Reading
+               the old byte sent motion 26 into the 24-entry model table. */
+            if ((gGameMode & 0x12) == 2 && (frame->kind == 26 || owner->bytes[0x28] == 26)) {
+#else
             if ((gGameMode & 0x12) == 2 && *((signed char *)owner + 0x1de) == 26) {
+#endif
                 height = character_param(owner->bytes[0x26])->height;
                 base_height = 118.59f;
             } else {

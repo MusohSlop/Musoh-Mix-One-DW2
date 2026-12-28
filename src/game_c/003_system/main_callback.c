@@ -67,7 +67,7 @@ int main_callback(int cause)
     giVSyncCnt++;
     do {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-        giDispFrame = r_display_field();    /* PC: the renderer's display (port/src/display.c) */
+        giDispFrame = r_callback_field(giVSyncCnt);
 #else
         giDispFrame = (*(volatile u64 *)0x12001000 >> 13) & 1;
 #endif

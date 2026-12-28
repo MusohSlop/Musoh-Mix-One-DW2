@@ -34,6 +34,9 @@ void dw2_log(const char *a, const char *b);
 void r_list_job(void *packet, unsigned int imm);           /* render.c: a job at the place the frame's packet is written up to */
 int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 #include "dw2_render.h"
+#include "dw2_host.h"
+#include "dw2_display_layout.h"
+#include "dw2_event_view.h"
 #include "pc_mods.h"
 extern float GsWSMATRIX[4][4];
 
@@ -44,6 +47,7 @@ extern float GsWSMATRIX[4][4];
    the frame's table when its packet is built and computed when the stream reaches its MARK. The tables are kept in
    four slots by the frame's number, so a stream the DMA thread reads late still finds its own. */
 #define SLOTS 4
+#include "dw2_scene.h"
 /* (4096 and 2048 until 2026-12-09: EVERY UNIT DRAWN gives a battle 3072 slots for units and 3072 for horses, each a
    model, and a unit's weapons and their textures up to three jobs more. A job's number has its low 11 bits in the
    MARK's place and the rest above bit 16 of the job's word, r_list_job keeping all 32: with 12 bits a model from the
@@ -53,12 +57,40 @@ extern float GsWSMATRIX[4][4];
 #define JOB_MARK(base, s, k) ((base) | (u32)(s) << 12 | ((u32)(k) & 0x7ff) | ((u32)(k) >> 11) << 16)
 #define JOB_INDEX(imm) ((int)(((imm) & 0x7ff) | ((imm) >> 16) << 11))
 #define OUT_QW (64 * 1024)
-typedef struct { const u32 *unit; const void *header; const u32 *camera; float depth; u32 unit_qwc; } njob;
+typedef struct {
+    const u32 *unit;
+    const void *header;
+    const u32 *camera;
+    float depth;
+    u32 serial, model_epoch;
+    int event_clip;
+} njob;
+static const void *(*pose_slot)[JOBS];       /* allocated only for interpolated skinned models */
 static njob (*jobs)[JOBS];                  /* [SLOTS] (dw2_big_alloc: statics this large would take the game's heap) */
 static int njobs[SLOTS];
 static int nwjobs[SLOTS];
 static int last_parity = -1;
 static u32 frames;                           /* frames the game has started building */
+static u32 generation[SLOTS];                /* same lifetime as this slot's jobs */
+static u32 skin_generation;                  /* renderer's current model frame */
+
+/* The PC model loaders allocate a fresh parts array for each immutable file.
+   A heap change invalidates prior checks even when a new file reuses every
+   address. Only the game thread reads the counter. Queue its value with the
+   job, independently of the frame that owns the GPU uploads. */
+static u32 model_epoch(const void *refs)
+{
+#if __SIZEOF_POINTER__ == 8
+    extern unsigned int dw2_heap_changes;
+    extern int dw2_in_heap(__UINTPTR_TYPE__);
+    /* Display-pool addresses can be recycled outside the regular heap. */
+    return dw2_in_heap((__UINTPTR_TYPE__)refs) ? dw2_heap_changes : 0;
+#else
+    (void)refs;
+    return frames;
+#endif
+}
+
 static u32 *out;                             /* one model's GS packets, on their way (DMA thread) */
 
 extern int dw2_frame_parity;                 /* which packet buffer the game is building (port/src/frame_parity.c) */
@@ -70,6 +102,7 @@ static int slot_now(void)
     if (p != last_parity) {
         last_parity = p;
         frames++;
+        generation[frames & (SLOTS - 1)] = frames;
         njobs[frames & (SLOTS - 1)] = 0;
         nwjobs[frames & (SLOTS - 1)] = 0;
     }
@@ -85,13 +118,18 @@ static int slot_now(void)
      (native_stage.c, dw2_native_fog), read at the model's MARK in the stream's order. */
 static const u32 *camera_at;
 static float depth_range;
+static int camera_event_clip;
 static u32 camera_frame;
 
 /* InitDrawVU1 (through native_stage.c): the camera of this frame's models, and INITIALIZE's entry */
 float dw2_near_range(const u32 *ws, float range);   /* native_stage.c: the constant for this camera (NO FOG) */
 void dw2_native_camera_set(const u32 *camera, int entry)
 {
+    extern int gGameMode;
     camera_at = camera;
+    /* A job can be consumed after the director returns to battle.
+       Capture the choice alongside the matrix on the game thread. */
+    camera_event_clip = entry == 0x0c && dw2_wide_event(gGameMode, dw2_pc_wide());
     slot_now();
     camera_frame = frames;
     depth_range = dw2_near_range(camera, entry == 0x0c ? 4185600.0f : entry == 0x0e ? 4192000.0f : 4166400.0f);
@@ -170,7 +208,7 @@ typedef struct { u32 tag[2]; const void *file; u32 ref_count; const nref *refs; 
 typedef struct { u32 tag[2]; u32 reserved, ref_count; const nref *refs; } nheader;
 #endif
 
-#define MAX_BONES 64
+#define MAX_BONES DW2_SKIN_MAX_BONES
 static v4 light_rows[MAX_BONES * 4];         /* per bone: rows 0-2 of the normal transform (row 3 unused) */
 static v4 screen_rows[MAX_BONES * 4];        /* per bone: the four rows to the screen */
 static unsigned int stats[4];                /* drawn natively; given to the vector unit: shape, range; of the first, on the GPU */
@@ -183,11 +221,19 @@ static u32 unit_nb;                          /* ... its bones */
 
 static u32 batch_count(const u32 *in);           /* (below: the model file's batch header) */
 /* the model's blocks are this program's batches (game thread, when the packet is built) */
-static int model_shape(const nheader *h)
+static int model_shape(const nheader *h, u32 epoch)
 {
+    static struct shape_entry {
+        const nheader *model;
+        const nref *refs;
+        u32 epoch, count;
+    } cache[256];
+    struct shape_entry *e = &cache[(u32)(((__UINTPTR_TYPE__)h >> 3) * 2654435761u) >> 24];
     u32 r;
     if (!h->ref_count)
         return 0;
+    if (epoch && e->epoch == epoch && e->model == h && e->refs == h->refs && e->count == h->ref_count)
+        return 1;
     for (r = 0; r < h->ref_count; r++) {
         const u32 *w = h->refs[r].data;
         u32 nw = h->refs[r].qwc * 4, i = 0;
@@ -210,6 +256,10 @@ static int model_shape(const nheader *h)
             i += 1 + n * 4 + 1;
         }
     }
+    e->epoch = epoch;
+    e->model = h;
+    e->refs = h->refs;
+    e->count = h->ref_count;
     return 1;
 }
 
@@ -297,7 +347,7 @@ static u32 draw_batch(const u32 *in, u32 *o, const u32 *unit, float fog, float d
         if (pos[2] > w26) f |= 16; if (pos[2] < -w26) f |= 32;
         clip = ((clip << 6) | f) & 0xffffffu;
         w18 = fog + n0[3];
-        if (clip & 0x010410u)                     /* this vertex and the two before beyond the far plane */
+        if (clip & 0x010410u)                     /* this vertex or either of the two before beyond the near cut */
             w18 = w18 + 2048.0f;
         scr = pos * (v4){ qv, qv, qv, qv };
         ci = ftoi(col, 1.0f);
@@ -322,7 +372,7 @@ static u32 draw_batch(const u32 *in, u32 *o, const u32 *unit, float fog, float d
 
 /* compute job `jb` into `out`; the blocks' ends (per reference) in ends[]; 0 if a value left the finite range */
 /* INIT_POLY: the unit's rows, its fog and the weapons' depth ranges; 0 if it has no bones or too many */
-static int init_poly(const njob *jb)
+static int init_rows(const njob *jb, int compact)
 {
     const u32 *unit = jb->unit;
     u32 nb = unit[13 * 4 + 2], k, r;
@@ -335,7 +385,11 @@ static int init_poly(const njob *jb)
         nl[r] = ld(unit + (5 + r) * 4);
         wsr[r] = ld(jb->camera + r * 4);
     }
-    for (k = 0; k < nb * 4; k++) {
+    /* The game still needs the origin for fog. The compute path sends
+       the original matrices instead of both sets of transformed rows. */
+    if (compact)
+        screen_rows[3] = mat4_mul(wsr, ld(unit + 17 * 4));
+    else for (k = 0; k < nb * 4; k++) {
         v4 row = ld(unit + (14 + k) * 4);
         light_rows[k] = mat4_mul(nl, row);
         screen_rows[k] = mat4_mul(wsr, row);
@@ -365,7 +419,7 @@ static int compute(const njob *jb, u32 *ends)
     const nheader *h = (const nheader *)jb->header;
     u32 r, used = 0;
     float fog;
-    if (!init_poly(jb))
+    if (!init_rows(jb, 0))
         return 0;
     fog = unit_fog;
     for (r = 0; r < h->ref_count; r++) {
@@ -421,10 +475,11 @@ static void emit(const u32 *o, u32 qwc, __UINTPTR_TYPE__ name, u32 size)
             v->rgba = (w[4] & 0xff) | (w[5] & 0xff) << 8 | (w[6] & 0xff) << 16 | (w[7] & 0xff) << 24;
             v->x = (float)(w[8] & 0xffff) / 16.0f;
             v->y = (float)(w[9] & 0xffff) / 16.0f;
-            v->z = w[10] >> 4 & 0xffffff;
+            /* CPU fallback batches already retain four fractional bits. */
+            v->z = (int)w[10] > 0 ? (float)w[10] * (1.0f/16) : 0;
             v->fog = (unsigned char)(w[11] >> 4);
             v->skip = w[11] >> 15 & 1;
-            v->pad[0] = v->pad[1] = 0;
+            v->stage = v->pad = 0;
         }
         if (m.set || count)
             r_draw(&m, vtx, (int)j);
@@ -434,15 +489,24 @@ static void emit(const u32 *o, u32 qwc, __UINTPTR_TYPE__ name, u32 size)
 
 /* ---------------------------------------------------------------- skinned on the GPU
 
-   Daniel, 2026-12-10, of the battles with EVERY UNIT DRAWN and NO FOG (hundreds of models a picture, all of their
-   vertices computed here): "Move it to the GPU". With either of those two on, and while the drawing thread has no
-   pictures to put between two ticks (render_gpu.c dw2_skin_gpu: they need every vertex's place), INIT_POLY stays
-   here (above) and DRAW_POLY's and DRAW_POLY_NW's vertices are computed by the host's GPU from the model file's
+   With extra units, extended sight or independent 240 Hz views, compatible hosts can prepare the
+   bone rows in pose.comp and compute DRAW_POLY's and DRAW_POLY_NW's vertices on the GPU from the model file's
    batches as they lie in memory (render.c r_skin, port/host_windows/skin.vert): the same arithmetic in the GPU's
-   rounding, so these pictures are not the PS2's to the bit. With both off nothing changes. A model with a batch
+   rounding, so these pictures are not the PS2's to the bit. A model with a batch
    that goes on with the strip before it (no PRIM of its own) is computed here, as is everything else otherwise. */
 extern volatile int dw2_skin_gpu;            /* render_gpu.c */
-static int skin_on(void) { return dw2_skin_gpu && (MOD(ALL_UNITS) || MOD(NO_FOG)); }
+extern volatile int dw2_skin_between;
+extern volatile int dw2_skin_compute;
+static int skin_on(void)
+{
+    if (!dw2_skin_gpu) return 0;
+    if (MOD(UNIT_PERCENT) || MOD(FOG_PERCENT) < 100) return 1;
+#if __SIZEOF_POINTER__ == 8
+    return __atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE);
+#else
+    return 0;
+#endif
+}
 
 /* the batch's header with qw 2 .y moved by y: drawing-state pairs at o + 4 */
 static void skin_head(const u32 *in, u32 *o, u32 y)
@@ -453,9 +517,13 @@ static void skin_head(const u32 *in, u32 *o, u32 y)
 }
 
 /* every batch of these blocks gives its primitive (PRE), with 3..256 vertices */
-static int skin_blocks_ok(const nref *refs, u32 count)
+static int skin_blocks_ok(const nref *refs, u32 count, u32 epoch)
 {
+    static struct block_entry { const nref *refs; u32 epoch, count; } cache[256];
+    struct block_entry *e = &cache[(u32)(((__UINTPTR_TYPE__)refs >> 3) * 2654435761u) >> 24];
     u32 r;
+    if (epoch && e->epoch == epoch && e->refs == refs && e->count == count)
+        return 1;
     for (r = 0; r < count; r++) {
         const u32 *w = refs[r].data;
         u32 nw = refs[r].qwc * 4, i = 0;
@@ -473,34 +541,116 @@ static int skin_blocks_ok(const nref *refs, u32 count)
             i += 1 + n * 4 + 1;
         }
     }
+    e->epoch = epoch;
+    e->refs = refs;
+    e->count = count;
     return 1;
 }
 
+extern unsigned int dw2_draw_tick_sent;                      /* render_gpu.c */
+void dw2_heap_drawn(const void *p, unsigned int tick);       /* heap.c */
+
 /* a unit's blocks: kind 0 its body (y the unit's qw 13 .y), 1 a weapon on the rows of `bone` */
-static void skin_emit(const nref *refs, u32 count, u32 kind, u32 y, u32 bone)
+static void skin_emit(const nref *refs, u32 count, u32 kind, u32 y, u32 bone, u32 epoch)
 {
-    u32 r, head[16];
+    /* Publish complete lists in order, then refer to their slot. The drawing
+       thread owns its own copy, so no pointers into this cache cross threads. */
+    static struct template_entry {
+        const u32 *data;
+        u32 frame, words, kind, y, bone, n, epoch;
+    } *cache;
+    u32 r, head[16] __attribute__((aligned(8)));
+    r_skin_list list __attribute__((aligned(16)));
+#if __SIZEOF_POINTER__ == 8
+    static r_skin_list *decoded;
+    if (!decoded)
+        decoded = dw2_big_alloc(R_SK_SLOTS * sizeof *decoded);
+#endif
+    if (!cache)
+        cache = dw2_big_alloc(R_SK_SLOTS * sizeof *cache);
     for (r = 0; r < count; r++) {
         const u32 *w = refs[r].data;
-        u32 nw = refs[r].qwc * 4, i = 0;
+        u32 nw = refs[r].qwc * 4, i = 0, used = 0;
+        /* One mesh often serves a dozen palette variants. Include the
+           palette and attachment in the probe, then compare the full key. */
+        u32 key = (u32)((__UINTPTR_TYPE__)w >> 3) ^ (y * 0x85ebca6bu) ^ (bone << 13) ^ kind;
+        u32 slot = (key * 2654435761u) >> 23, probe;
+        struct template_entry *e = &cache[slot];
+        int whole = 1;
         r_object((__UINTPTR_TYPE__)w, refs[r].qwc);
+        dw2_heap_drawn(w, dw2_draw_tick_sent);    /* (read by the drawing thread: heap.c keeps it until then) */
+        for (probe = 0; probe < 4; ++probe) {
+            e = &cache[(slot + probe) & (R_SK_SLOTS - 1)];
+            if (e->data == w && e->words == nw && e->kind == kind && e->y == y && e->bone == bone &&
+                e->epoch == epoch) {
+                if (e->frame == skin_generation)
+                    r_skin_template(0, e->n, (u32)(e - cache));
+#if __SIZEOF_POINTER__ == 8
+                else if (epoch) {
+                    /* A new frame needs its own definition in the draw queue.
+                       Reuse only the immutable rows, never a queue reference. */
+                    r_skin_template(&decoded[e - cache], e->n, (u32)(e - cache));
+                    e->frame = skin_generation;
+                }
+#endif
+                break;
+            }
+            if (e->frame != skin_generation) break;
+        }
+        if (probe == 4) e = &cache[slot];
+        else if (e->frame == skin_generation) continue;
         while (i < nw) {
-            u32 code = w[i], n;
+            u32 code = w[i], n, a, b;
             const u32 *in = w + i + 1;
-            r_material mt;
             if (code == 0) {
                 i++;
                 continue;
             }
             n = (code >> 16) & 0xff;
             if (!n) n = 256;
-            skin_head(in, head, y);
-            r_state_pairs((const unsigned long long *)(head + 4), 2);
-            __builtin_memset(&mt, 0, sizeof mt);
-            r_material_word(&mt, 0, in[13] >> 15 & 0x7ff);
-            r_draw(&mt, 0, 0);
-            r_skin(in, n * 16, batch_count(in), kind, bone);
+            a = in[6] & 255;
+            b = in[10] & 255;
+            if ((a & ~1u) == 0x08 && ((b & ~1u) == 0x16 || (b & ~1u) == 0x06) && !((a ^ b) & 1)) {
+                r_skin_item *row = &list.rows[used++];
+                float fy = (float)(s32)in[9] + (float)(s32)y;
+                u32 high = (u32)ftoi((v4){ 0, fy, 0, 0 }, 1.0f)[1];
+                row->mesh = (__UINTPTR_TYPE__)in;
+                row->wrap = in[4] | (unsigned long long)in[5] << 32;
+                row->descriptor = in[8] | (unsigned long long)high << 32;
+                row->bytes = n * 16;
+                row->count = batch_count(in);
+                row->flags = (in[13] >> 15 & 0x7ff) | ((a & 1) ? R_SK_CONTEXT : 0) |
+                             ((b & 0x10) ? R_SK_PALETTE : 0) | (kind ? R_SK_WEAPON : 0);
+                row->bone = bone;              /* validated against MAX_BONES * 4 */
+                if (used == R_SK_MAX && i + 1 + n * 4 + 1 < nw) {
+                    whole = 0;
+                    r_skin_list_send(&list, used);
+                    used = 0;
+                }
+            } else {
+                /* Unusual state writes must still run at their exact place. */
+                whole = 0;
+                if (used) r_skin_list_send(&list, used);
+                used = 0;
+                skin_head(in, head, y);
+                r_skin(in, n * 16, batch_count(in), kind, bone,
+                       (const unsigned long long *)(head + 4), in[13] >> 15 & 0x7ff);
+            }
             i += 1 + n * 4 + 1;
+        }
+        if (used) {
+            if (whole) {
+#if __SIZEOF_POINTER__ == 8
+                if (epoch)
+                    __builtin_memcpy(decoded[e - cache].rows, list.rows, used * sizeof list.rows[0]);
+#endif
+                r_skin_template(&list, used, (u32)(e - cache));
+                e->epoch = epoch;
+                e->frame = skin_generation;
+                e->data = w; e->words = nw;
+                e->kind = kind; e->y = y; e->bone = bone;
+                e->n = used;
+            } else r_skin_list_send(&list, used);
         }
     }
 }
@@ -508,13 +658,15 @@ static void skin_emit(const nref *refs, u32 count, u32 kind, u32 y, u32 bone)
 /* the unit's block (render.c r_skin_unit, skin.vert): fog, alpha, near cut, bones; the weapons' near cuts; the light
    colours; the screen rows, then the light rows */
 static v4 skin_block[6 + 8 * MAX_BONES];
+static int compact_pose;
 static int skin_ready(const njob *jb)
 {
     const nheader *h = (const nheader *)jb->header;
     const u32 *unit = jb->unit;
     float w26 = jb->depth < 0 ? -jb->depth : jb->depth;
     u32 k, nb;
-    if (!skin_blocks_ok(h->refs, h->ref_count) || !init_poly(jb))
+    compact_pose = dw2_skin_compute && (!jb->serial || (jb->serial & DW2_SCENE_TAG));
+    if (!skin_blocks_ok(h->refs, h->ref_count, jb->model_epoch) || !init_rows(jb, compact_pose))
         return 0;
     nb = unit_nb;
     {
@@ -525,9 +677,17 @@ static int skin_ready(const njob *jb)
         q0[3] = nb;
         __builtin_memcpy(&skin_block[0], q0, 16);
     }
-    skin_block[1] = (v4){ unit_near[0], unit_near[1], 0, 0 };
+    skin_block[1] = (v4){ unit_near[0], unit_near[1], 0, (float)jb->event_clip };
     for (k = 0; k < 4; k++)
         skin_block[2 + k] = ld(unit + (9 + k) * 4);
+    if (compact_pose) {
+        u32 tag = DW2_RAW_POSE;
+        __builtin_memcpy((char *)&skin_block[1] + 8, &tag, 4);
+        __builtin_memcpy(skin_block + 6, jb->camera, 64);
+        __builtin_memcpy(skin_block + 10, unit + 5 * 4, 64);
+        __builtin_memcpy(skin_block + 14, unit + 14 * 4, nb * 64);
+        return 1;
+    }
     for (k = 0; k < nb * 4; k++) {
         skin_block[6 + k] = screen_rows[k];
         skin_block[6 + nb * 4 + k] = light_rows[k];
@@ -536,14 +696,15 @@ static int skin_ready(const njob *jb)
 }
 
 /* the unit's block and its batches to the drawing thread */
-static void skin_send(const njob *jb)
+static void skin_send(const njob *jb, const void *slot)
 {
     const nheader *h = (const nheader *)jb->header;
     const u32 *unit = jb->unit;
-    r_skin_unit(skin_block, 6 + 8 * unit_nb);
+    r_skin_unit(skin_block, compact_pose ? 14 + 4 * unit_nb : 6 + 8 * unit_nb,
+                slot, jb->header, slot ? jb->serial : skin_generation);
     r_object((__UINTPTR_TYPE__)jb->unit, 4);
     r_state_pairs((const unsigned long long *)(jb->unit + 8), 2);
-    skin_emit(h->refs, h->ref_count, 0, unit[13 * 4 + 1], 0);
+    skin_emit(h->refs, h->ref_count, 0, unit[13 * 4 + 1], 0, jb->model_epoch);
 }
 
 /* ---------------------------------------------------------------- a unit's weapon
@@ -560,11 +721,12 @@ static void skin_send(const njob *jb)
    For each vertex: position through the bone's four screen rows, normal through its three light rows, the colour
    as DRAW_POLY's; the vertex lies beyond the far plane when z - I is not negative (I 4192000 for the first vertex
    of a batch, 4185600 for the rest); its XYZF2 gets the ADC bit when it does, or when its screen x or y is over
-   2388 or under -1708 (the program's two CLIPW against the guard window). */
-typedef struct { const nref *refs; u32 count, y, bone; unsigned long long tex0; } wjob;   /* (refs 0: the weapons' TEX0, by name) */
+   2388 or under -1708 (the program's two CLIPW against the guard window). As in skin.vert, extend the
+   positive x limit by the extra columns on the right of a wide battle view. */
+typedef struct { const nref *refs; u32 count, y, bone, model_epoch; unsigned long long tex0; } wjob;   /* (refs 0: the weapons' TEX0, by name) */
 static wjob (*wjobs)[WJOBS];              /* [SLOTS], dw2_big_alloc */
 
-static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 y12, u32 bone)
+static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 y12, u32 bone, float guard_right)
 {
     const u32 *qw13 = unit + 13 * 4;
     u32 count = batch_count(in), j;
@@ -618,7 +780,7 @@ static u32 draw_batch_nw(const u32 *in, u32 *o, const u32 *unit, float fog, u32 
         if (scr[0] < -aw) flags |= 2 << 6;
         if (scr[1] < -aw) flags |= 8 << 6;
         aw = 2388.0f;
-        if (scr[0] > aw) flags |= 1;
+        if (scr[0] > guard_right) flags |= 1;
         if (scr[1] > aw) flags |= 4;
         if (beyond || (flags & 0x285))
             wout = wout + 2048.0f;
@@ -659,11 +821,20 @@ static void weapon_mark(int s, int i)
             r_draw(&m, 0, 0);
         return;
     }
-    if (unit_ok && unit_gpu && w->bone + 3 < unit_nb * 4 && skin_blocks_ok(w->refs, w->count)) {
-        skin_emit(w->refs, w->count, 1, w->y, w->bone);
+    if (unit_ok && unit_gpu && w->bone + 3 < unit_nb * 4 && skin_blocks_ok(w->refs, w->count, w->model_epoch)) {
+        skin_emit(w->refs, w->count, 1, w->y, w->bone, w->model_epoch);
         return;
     }
     if (unit_ok && w->count <= 64 && w->bone + 3 < MAX_BONES * 4) {
+        const float guard_right = 2388.0f + dw2_pc_wide();
+        /* A CPU attachment may follow a GPU body. Rebuild from the copy
+           belonging to this body, even when the source packet has moved. */
+        if (unit_gpu && compact_pose) {
+            for (r = 0; r < unit_nb * 4; r++) {
+                screen_rows[r] = mat4_mul(skin_block + 6, skin_block[14 + r]);
+                light_rows[r] = mat4_mul(skin_block + 10, skin_block[14 + r]);
+            }
+        }
         for (r = 0; r < w->count; r++) {
             const u32 *d = w->refs[r].data;
             u32 nw = w->refs[r].qwc * 4, k = 0;
@@ -677,7 +848,7 @@ static void weapon_mark(int s, int i)
                 if (!n) n = 256;
                 if (used + 4 + 3 * 256 > OUT_QW)
                     goto vu;
-                got = draw_batch_nw(d + k + 1, out + used * 4, unit_drawn, unit_fog, w->y, w->bone);
+                got = draw_batch_nw(d + k + 1, out + used * 4, unit_drawn, unit_fog, w->y, w->bone, guard_right);
                 if (!got)
                     goto vu;
                 used += got;
@@ -763,6 +934,7 @@ int dw2_native_weapon(void *pk, const void *weapon, unsigned int y, unsigned int
     wjobs[s][k].count = wp->count;
     wjobs[s][k].y = y;
     wjobs[s][k].bone = bone;
+    wjobs[s][k].model_epoch = model_epoch(wp->refs);
     r_list_job(pk, JOB_MARK(0xc800u, s, k));
     return 1;
 }
@@ -811,9 +983,12 @@ static void native_mark(unsigned int imm)
                      jobs ? njobs[s] : -1, frames, lost);
             dw2_log("native models: ", line);
         }
+        if ((imm & 0xc000) == 0xc000)
+            unit_ok = unit_gpu = 0;             /* (its weapons are dropped, not drawn on the unit before it) */
         return;
     }
     jb = &jobs[s][i];
+    skin_generation = generation[s];
     h = (const nheader *)jb->header;
     if (!out)
         out = dw2_big_alloc(OUT_QW * 16);
@@ -821,10 +996,10 @@ static void native_mark(unsigned int imm)
         vtx = dw2_big_alloc(256 * sizeof *vtx);
     unit_ok = unit_gpu = 0;
     t0 = dw2_now_us();
-    if (skin_on() && skin_ready(jb)) {          /* on the GPU */
+    if ((skin_on() || (jb->event_clip && dw2_skin_gpu)) && skin_ready(jb)) {          /* on the GPU */
         dw2_model_time[0]++;
+        skin_send(jb, jb->serial ? pose_slot[s][i] : 0);
         dw2_model_time[1] += (unsigned int)(dw2_now_us() - t0);
-        skin_send(jb);
         stats[0]++;
         stats[3]++;
         unit_ok = unit_gpu = 1;
@@ -859,10 +1034,11 @@ static void native_mark(unsigned int imm)
 
 /* draw_model_vu1 (PC guard): 1 if the model is to be drawn here and the packet `pk` has its MARK; 0 if the vector
    unit is to draw it (in check mode after a MARK naming it, else nothing was added to `pk`) */
-int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
+int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p, const void *owner, unsigned int serial)
 {
     const u32 *unit = (const u32 *)unit_packet;
     const nheader *h = (const nheader *)header_p;
+    u32 epoch;
     int s, k;
     static u32 nocam, full, shape;
     last_native = 0;
@@ -877,7 +1053,8 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
         never(&full, "(to the vector unit) a frame with too many models", (u32)(__UINTPTR_TYPE__)unit, frames);
         return 0;
     }
-    if (!model_shape(h) || unit[13 * 4 + 2] - 1 >= MAX_BONES) {
+    epoch = model_epoch(h->refs);
+    if (!model_shape(h, epoch) || unit[13 * 4 + 2] - 1 >= MAX_BONES) {
         stats[1]++;
         never(&shape, "(to the vector unit) a model of another shape", (u32)(__UINTPTR_TYPE__)unit, unit[13 * 4 + 2]);
         return 0;
@@ -887,7 +1064,26 @@ int dw2_native_skinned(void *pk, const void *unit_packet, const void *header_p)
     jobs[s][k].header = header_p;
     jobs[s][k].camera = camera_at;
     jobs[s][k].depth = depth_range;
-    jobs[s][k].unit_qwc = unit[13 * 4 + 2] * 4 + 14;
+    jobs[s][k].event_clip = camera_event_clip;
+    jobs[s][k].serial = 0;
+    jobs[s][k].model_epoch = epoch;
+#if __SIZEOF_POINTER__ == 8
+    if (__atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE)) {
+        serial = dw2_scene_ticket(owner, frames);
+        if (serial) {
+            if (!pose_slot)
+                pose_slot = dw2_big_alloc(SLOTS * sizeof *pose_slot);
+            pose_slot[s][k] = owner;
+            jobs[s][k].serial = serial;
+        }
+    } else
+#endif
+    if (dw2_skin_between) {
+        if (!pose_slot)
+            pose_slot = dw2_big_alloc(SLOTS * sizeof *pose_slot);
+        pose_slot[s][k] = owner;
+        jobs[s][k].serial = serial;
+    }
     /* a data tag holding the MARK: aligned past the tag itself (the game's chains do not send a tag's upper
        half to the VIF), then closed, as draw_weapon builds its own */
     r_list_job(pk, JOB_MARK(0xc000u, s, k));

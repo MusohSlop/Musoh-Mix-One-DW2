@@ -1268,11 +1268,12 @@ u_int ost[3640] = {
     0x00000000, 0x0000004c
 };
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "pc_save_text.h"
 /* .data 304 B */
 char *omenu[76] = {
 #if DW2_REGION == DW2_REGION_FR
     "OPTION", "OPTIONS DE JEU", "MANETTE", "SON",
-    "SCORES", "CARTE MEMOIRE (PS2)", "REGLAGE ECRAN", "MODIFIER INTRO",
+    "SCORES", PCS_MENU, "REGLAGE ECRAN", "MODIFIER INTRO",
     "QUITTER", "DIFFICULTE", "FACILE", "NORMAL",
     "DIFFICILE", "PAR DEFAUT", "QUITTER", "MODIFIER",
     "VIBRATION", "OFF", "ON", "TYPE FLECHE",
@@ -1292,7 +1293,7 @@ char *omenu[76] = {
     "  JEU  ", "JEU", "SELECTIONNER PERSONNAGE", "APPUYER SUR LE TOUCHE START POUR QUITTER"
 #elif DW2_REGION == DW2_REGION_DE
     "OPTION", "SPIELOPTIONEN", "CONTROLLER", "SOUND",
-    "DATENS[TZE", "SPEICHERKARTE (PS2)", "BILDSCHIRM", "ER]FFNUNG BEARBEITEN",
+    "DATENS[TZE", PCS_MENU, "BILDSCHIRM", "ER]FFNUNG BEARBEITEN",
     "BEENDEN", "SCHWIERIGKEITSGRAD", "EINFACH", "NORMAL",
     "SCHWIERIG", "VORGABE", "BEENDEN", "BEARBEITEN",
     "VIBRATION", "AUS", "EIN", "BOGENTYP",
@@ -1312,7 +1313,7 @@ char *omenu[76] = {
     "SPIELEN", "SPIELEN", "PERSON W[HLEN", "BEENDEN - START-TASTE DR^CKEN"
 #elif DW2_REGION >= DW2_REGION_EU
     "OPTION", "GAME OPTIONS", "CONTROLLER", "SOUND",
-    "RECORDS", "MEMORY CARD (PS2)", "SCREEN ADJUST", "OPENING EDIT",
+    "RECORDS", PCS_MENU, "SCREEN ADJUST", "OPENING EDIT",
     "EXIT", "DIFFICULTY", "EASY", "NORMAL",
     "HARD", "DEFAULT", "EXIT", "EDIT",
     "VIBRATION", "OFF", "ON", "BOW TYPE",
@@ -1332,7 +1333,7 @@ char *omenu[76] = {
     "  PLAY  ", "PLAY", "SELECT CHARACTER", "PUSH START BUTTON TO EXIT"
 #elif DW2_REGION >= DW2_REGION_US
     "OPTION", "GAME OPTIONS", "CONTROLLER", "SOUND",
-    "RECORDS", "MEMORY CARD (#$ &)", "SCREEN ADJUST", "OPENING EDIT",
+    "RECORDS", PCS_MENU, "SCREEN ADJUST", "OPENING EDIT",
     "EXIT", "DIFFICULTY", "EASY", "NORMAL",
     "HARD", "DEFAULT", "EXIT", "EDIT",
     "VIBRATION", "OFF", "ON", "BOW TYPE",
@@ -1352,7 +1353,7 @@ char *omenu[76] = {
     "PLAY", "PLAY", "SELECT CHARACTER", "PUSH START TO EXIT"
 #else
     "OPTION", "GAME OPTIONS", "CONTROLLER", "SOUND",
-    "RECORDS", "MEMORY CARD (#$&)", "SCREEN ADJUST", "OPENING EDIT",
+    "RECORDS", PCS_MENU, "SCREEN ADJUST", "OPENING EDIT",
     "EXIT", "DIFFICULTY", "EASY", "NORMAL",
     "HARD", "DEFAULT", "EXIT", "EDIT",
     "VIBRATION", "OFF", "ON", "BOW TYPE",
@@ -1483,23 +1484,23 @@ u_int omenu[76] = {
 char *advice_msg[72] = {
 #if DW2_REGION == DW2_REGION_FR
     "Affiche et modifie les param\263tres qui affectent tout le jeu.", "Affiche et modifie les param\263tres de la manette.", "Affiche et modifie les param\263tres Fond sonore et Effets sonores.", "Affiche les meilleurs scores du jeu.",
-    "Enregistre, charge les donn\262es du jeu.", "R\263gle la position de l'\262cran.", "Affiche et modifie les param\263tres d'introduction.", "Affiche le menu principal.",
+    PCS_HELP, "R\263gle la position de l'\262cran.", "Affiche et modifie les param\263tres d'introduction.", "Affiche le menu principal.",
     "Modifie le niveau de difficult\262 \261 l'aide de la touche directionnelle.", "R\262tablit les valeurs par d\262faut des param\263tres Options de jeu \261 l'aide du touche \277.", "Affiche le menu d'options.", "",
 #elif DW2_REGION == DW2_REGION_DE
     "Einstellungen einsehen und {ndern, die das gesamte Spiel betreffen.", "Die Controller-Einstellungen einsehen und {ndern.", "Die Einstellungen f|r Hintergrundmusik (BGM) und Soundeffekte (SE) einsehen und {ndern.", "Die Spieldatens{tze einsehen.",
-    "Spieldaten speichern oder laden.", "Die Bildschirmposition einstellen.", "Er}ffnungseinstellungen einsehen und {ndern.", "Zur|ck zum Hauptmen|.",
+    PCS_HELP, "Die Bildschirmposition einstellen.", "Er}ffnungseinstellungen einsehen und {ndern.", "Zur|ck zum Hauptmen|.",
     "Den Schwierigkeitsgrad des Spiels mit dem Richtungstaste einstellen.", "Die Spieloptionen mit \277-Taste auf die Standardwerte zur|cksetzen.", "Zur|ck zum Optionsmen|.", "",
 #elif DW2_REGION >= DW2_REGION_EU
     "Review and adjust settings which affect the entire game.", "Review and adjust the Controller settings.", "Review and adjust the BGM and SE settings.", "Review the game records.",
-    "Save, Load game data.", "Adjust screen positioning.", "Review and adjust Opening settings.", "Return to main menu.",
+    PCS_HELP, "Adjust screen positioning.", "Review and adjust Opening settings.", "Return to main menu.",
     "Adjust the game difficulty using the directional button.", "Return Game Options settings to default using the \277 button.", "Return to the option menu.", "",
 #elif DW2_REGION >= DW2_REGION_US
     "Review and adjust settings which affect the entire game.", "Review and adjust the Controller settings.", "Review and adjust the BGM and SE settings.", "Review the game records.",
-    "Save, Load game data.", "Adjust screen positioning.", "Review and adjust Opening settings.", "Return to main menu.",
+    PCS_HELP, "Adjust screen positioning.", "Review and adjust Opening settings.", "Return to main menu.",
     "Adjust the game difficulty using the directional button.", "Return Game Options settings to default using the | button.", "Return to the option menu.", "",
 #else
     "\203Q\201[\203\200\221S\224\312\202\311\212\326\202\267\202\351\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\203R\203\223\203g\203\215\201[\203\211\202\314\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\202a\202f\202l\201A\202r\202d\202\314\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\203v\203\214\203C\202\265\202\275\213L\230^\202\360\214\251\202\351\202\261\202\306\202\252\202\305\202\253\202\334\202\267\201B",
-    "\203Q\201[\203\200\203f\201[\203^\202\314\203Z\201[\203u\201A\203\215\201[\203h\202\360\215s\202\242\202\334\202\267\201B", "\211\346\226\312\210\312\222u\202\314\222\262\220\256\202\360\215s\202\242\202\334\202\267\201B", "\203I\201[\203v\203j\203\223\203O\202\314\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\203\201\203C\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B",
+    PCS_HELP, "\211\346\226\312\210\312\222u\202\314\222\262\220\256\202\360\215s\202\242\202\334\202\267\201B", "\203I\201[\203v\203j\203\223\203O\202\314\220\335\222\350\202\360\215s\202\242\202\334\202\267\201B", "\203\201\203C\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B",
     "\203Q\201[\203\200\202\314\223\357\210\325\223x\202\360\220\335\222\350\202\265\202\334\202\267\201B\225\373\214\374\203L\201[\215\266\211E\202\305\221I\202\361\202\305\202\255\202\276\202\263\202\242\201B", "\203Q\201[\203\200\203I\203v\203V\203\207\203\223\202\314\220\335\222\350\202\360\225W\217\200\202\314\220\335\222\350\202\311\226\337\202\265\202\334\202\267\201B\201\233\203{\203^\203\223\202\305\214\210\222\350\202\265\202\334\202\267\201B", "\203I\203v\203V\203\207\203\223\203\201\203j\203\205\201[\202\311\226\337\202\350\202\334\202\267\201B", "",
 #endif
     "", "", "", "",

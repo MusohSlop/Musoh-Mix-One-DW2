@@ -1,4 +1,7 @@
 #version 450
+#ifdef SKIN_TABLE
+#extension GL_EXT_nonuniform_qualifier : require
+#endif
 /* port/host_windows/render.frag: the renderer's pixel arithmetic up to the target (vk.c): texturing with the wrap
    modes and filter the game's data asks for, the texture function, fog, alpha test. A documented exception to the
    renderer speaking by name: the arithmetic that defines the pixels is the PS2 drawing chip's, kept exactly
@@ -15,7 +18,14 @@ layout(location = 2) in float v_fog;
 layout(location = 0, index = 0) out vec4 o_col;
 layout(location = 0, index = 1) out vec4 o_coef;
 
+#ifdef SKIN_TABLE
+layout(location = 3) flat in uint v_texture;
+layout(location = 4) flat in uvec2 v_wrap;
+layout(set = 2, binding = 0) uniform sampler2D materials[32];   /* SKIN_IMAGES in vk.c */
+#define tex materials[nonuniformEXT(v_texture)]
+#else
 layout(set = 0, binding = 0) uniform sampler2D tex;
+#endif
 
 layout(push_constant) uniform PC {
     vec4 xf;
@@ -26,13 +36,18 @@ layout(push_constant) uniform PC {
     int aref;
 } pc;
 
+/* 0 in the pipelines of draws without an alpha test (vk.c PIPE_ATEST): a shader that never discards lets the GPU
+   settle depth before it */
+layout(constant_id = 0) const bool ALPHA_TEST = true;
+
 /* flags */
 const int F_TME = 1, F_FST = 2, F_TCC = 16, F_FGE = 32, F_LINEAR = 64, F_ATE = 2048, F_FAILED = 1 << 15,
           F_FBA = 1 << 17, F_A16 = 1 << 18, F_PABE = 1 << 19, F_DATE = 1 << 24,
           F_HIRES = 1 << 25,            /* the texture has several pixels for each of the GS's texels */
           F_FBTEX = 1 << 26,            /* its alpha is a frame buffer's: made the texture format's (fogcol) */
           F_RAWA = 1 << 27,             /* the output is a texture: alpha as the GS's value / 255 */
-          F_GRAY = 1 << 29;             /* the texel's red and blue go aref steps toward its green (dw2_gpu_draw.gray) */
+          F_GRAY = 1 << 29,             /* the texel's red and blue go aref steps toward its green (dw2_gpu_draw.gray) */
+          F_PIXEL_UV = 1 << 30;         /* MSAA screen primitives keep the GS sample position */
 
 int wrapc(int c, int size, int mode, int lo, int hi)
 {
@@ -45,8 +60,19 @@ int wrapc(int c, int size, int mode, int lo, int hi)
 vec4 texel(ivec2 p)
 {
     int wms = (pc.flags >> 7) & 3, wmt = (pc.flags >> 9) & 3;
-    ivec2 q = ivec2(wrapc(p.x, pc.tsize.x, wms, pc.clampv.x, pc.clampv.y),
-                    wrapc(p.y, pc.tsize.y, wmt, pc.clampv.z, pc.clampv.w));
+    ivec4 bounds = pc.clampv;
+    ivec2 size = pc.tsize;
+#ifdef SKIN_TABLE
+    if ((v_wrap.x & 0x80000000u) != 0u) {
+        if ((v_wrap.x & v_wrap.y & (1u << 26)) != 0u)
+            size = ivec2(1) << ivec2((v_wrap >> 22) & 15u);
+        wms = int(v_wrap.x >> 20) & 3;
+        wmt = int(v_wrap.y >> 20) & 3;
+        bounds = ivec4(v_wrap.x, v_wrap.x >> 10, v_wrap.y, v_wrap.y >> 10) & 1023;
+    }
+#endif
+    ivec2 q = ivec2(wrapc(p.x, size.x, wms, bounds.x, bounds.y),
+                    wrapc(p.y, size.y, wmt, bounds.z, bounds.w));
     return floor(texelFetch(tex, q, 0) * 255.0 + 0.5);
 }
 
@@ -92,6 +118,11 @@ void main()
     int f = pc.flags;
     if ((f & F_TME) != 0) {
         vec2 uv = (f & F_FST) != 0 ? v_stq.xy : v_stq.xy / v_stq.z;
+        /* Aligning tiled sprites to pixel boundaries moves their screen
+           position half a pixel. Undo only the change of texture origin.
+           The flag is uniform over the draw, so gradients are well defined. */
+        if ((f & F_PIXEL_UV) != 0)
+            uv -= 0.5 * (dFdx(uv) + dFdy(uv));
         vec4 t;
         if ((f & F_HIRES) != 0) {
             t = hires(uv);
@@ -130,7 +161,7 @@ void main()
         else { c.rgb = m + c.a; a = tcc ? t.a : c.a; }
         c = min(vec4(c.rgb, a), 255.0);
     }
-    if ((f & F_ATE) != 0) {
+    if (ALPHA_TEST && (f & F_ATE) != 0) {
         int atst = (f >> 12) & 7, a = int(c.a), r = pc.aref;
         bool pass = atst == 0 ? false : atst == 1 ? true : atst == 2 ? a < r : atst == 3 ? a <= r : atst == 4 ? a == r :
                     atst == 5 ? a >= r : atst == 6 ? a > r : a != r;

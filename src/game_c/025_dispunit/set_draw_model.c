@@ -30,17 +30,24 @@ typedef struct DrawMotion {
 #endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Draw { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
-    unsigned char pad0[8]; void *dw2_p8;
+#include "dw2_display_layout.h"
+typedef struct Draw {
+    unsigned char pad0[8];
+    void *owner;
     GsCoord *coordinates;
-    unsigned char pad10[0]; void *dw2_p10[2];
+    void *packet[2];
     DrawMotion *motion;
     Model *model;
     unsigned short coordinate_count;
     short bone_count;
-    unsigned char pad24[12]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad24_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad24_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad24_2130[24]; void *dw2_p2148; unsigned char dw2_pad24_214c[28]; void *dw2_p2168; unsigned char dw2_pad24_216c[28]; void *dw2_p2188; unsigned char dw2_pad24_218c[28]; void *dw2_p21a8; unsigned char dw2_pad24_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad24_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad24_21c4[16];
+    unsigned char pad24[12];
+    Dw2DisplayGeometry geometry;
+    Dw2DisplayMotionBlock face_motion;
+    unsigned char pad21c4[0x21d4 - 0x21c4];
     short palette;
 } Draw;
+DW2_DISPLAY_CHECK(DrawSize, sizeof(Draw) == (__SIZEOF_POINTER__ == 8 ? 0x2240 : 0x21d8));
+DW2_DISPLAY_CHECK(DrawPalette, DW2_DISPLAY_AT(Draw, palette, 0x21d4, 0x2238));
 #else
 typedef struct Draw {
     unsigned char pad0[0x0c];

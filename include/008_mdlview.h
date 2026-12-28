@@ -35,15 +35,8 @@ typedef struct MdlFrames {
 
 /* Per-hand data: weapon locus (sword trail) and the weapon model drawn with it. */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC (64-bit): the side's range pointer at +0xeb0 named (the display model's canonical layout: a side is
-   0xed0 bytes, 16-aligned, on x86-64) */
-typedef struct MdlSide { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
-    unsigned char locus[0xeb0];
-    void *range;                    /* +0xeb0 */
-    void *model;                    /* +0xeb4 */
-    int pad;
-    int event;                      /* +0xebc */
-} MdlSide; /* 0xec0 */
+#include "dw2_display_layout.h"
+typedef Dw2DisplaySide MdlSide;
 #else
 typedef struct MdlSide {
     unsigned char locus[3764];
@@ -54,18 +47,24 @@ typedef struct MdlSide {
 #endif
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct MdlUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+typedef struct MdlUnit {
     unsigned char prefix[8];
-    MdlWeapon *weapon;              /* 0x08 */
-    MdlFrames *frames;              /* 0x0c */
-    unsigned char gap10[0]; void *dw2_p10[2];
-    MdlMotion *motion;              /* 0x18 */
-    unsigned char gap1c[0]; void *dw2_p1c; unsigned char dw2_gap1c_20[6];
-    signed char active;             /* 0x26 */
-    unsigned char gap27[9]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_gap27_30[896];
-    MdlSide side[2];                char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); /* 0x3b0 */
-    unsigned char gap2130[24]; void *dw2_p2148; unsigned char dw2_gap2130_214c[28]; void *dw2_p2168; unsigned char dw2_gap2130_216c[28]; void *dw2_p2188; unsigned char dw2_gap2130_218c[28]; void *dw2_p21a8; unsigned char dw2_gap2130_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_gap2130_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_gap2130_21c4[28];
-} MdlUnit; /* 0x21e0 */
+    MdlWeapon *weapon;
+    MdlFrames *frames;
+    void *packet[2];
+    MdlMotion *motion;
+    void *model;
+    unsigned char gap20[6];
+    signed char active;
+    unsigned char gap27[9];
+    unsigned char screen_and_shadow[0x3b0 - 0x30] DW2_DISPLAY_ALIGN;
+    MdlSide side[2];
+    Dw2DisplayState state;
+} MdlUnit;
+DW2_DISPLAY_STRIDE(MdlUnit, MdlUnit);
+DW2_DISPLAY_CHECK(MdlUnitScreenAndShadow, DW2_DISPLAY_AT(MdlUnit, screen_and_shadow, 0x30, 0x50));
+DW2_DISPLAY_CHECK(MdlUnitSide, DW2_DISPLAY_AT(MdlUnit, side, 0x3b0, 0x3d0));
+DW2_DISPLAY_CHECK(MdlUnitState, DW2_DISPLAY_AT(MdlUnit, state, 0x2130, 0x2170));
 #else
 typedef struct MdlUnit {
     unsigned char prefix[8];

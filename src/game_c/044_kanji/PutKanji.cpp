@@ -1,6 +1,7 @@
 #include "region.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_render.h"     /* PC: the renderer's image and sync calls */
+#include "dw2_prompts_draw.h"
 #endif
 extern "C" {
 #if DW2_REGION >= DW2_REGION_US
@@ -18,6 +19,10 @@ void PutKanji(unsigned int code, unsigned int handle, int mode)
         kc.entry[handle].end = kc.sp_enabled;
         kc.entry[handle].unk10 = kc.x;
         kc.entry[handle].unk14 = kc.y;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        dw2_prompts_centred[handle & 255] = kc.centering != 0;
+        dw2_prompts_beside[handle & 255] = 0;
+#endif
     }
     if (!kc.sprite[kc.sp_enabled].used) {
         kc.sprite[kc.sp_enabled].used = 1;
@@ -28,6 +33,9 @@ void PutKanji(unsigned int code, unsigned int handle, int mode)
         kc.sprite[kc.sp_enabled].unk18 = kc.moji_w;
         kc.sprite[kc.sp_enabled].unk1c = kc.glyph_h;
     }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    dw2_prompts_cell[kc.sprite[kc.sp_enabled].pad[1] & 2047] = (unsigned short)code;
+#endif
     KMakeSp(handle, mode, code);
 }
 #else
@@ -46,7 +54,7 @@ static __inline__ unsigned int find_kanji(unsigned int code){unsigned int low,hi
 static __inline__ unsigned int find_slot(void){unsigned int i;for(i=kc.next;i<kc.limit;i++)if(!kc.used[i])return i;return 0;}
 static __inline__ void font_cell(unsigned int slot,unsigned int&column,unsigned int&row){column=slot%42;row=slot/42;}
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-unsigned int PutKanji(unsigned int code,unsigned int line,unsigned int slot,unsigned int color){unsigned int row,column,id;unsigned char*data;Image image;if(!kc.entry[line].active){kc.entry[line].active=kc.active;kc.entry[line].pad=0;kc.entry[line].start=kc.current;kc.entry[line].end=kc.current;}if(!kc.glyph[kc.current].active){kc.glyph[kc.current].active=1;KspbufSelect(0,kc.current);kc.glyph[kc.current].color=kc.color;kc.glyph[kc.current].first=slot;kc.glyph[kc.current].last=slot;}kc.glyph[kc.current].last=slot;kc.used[slot]=1;font_cell(slot,column,row);id=find_kanji(code);data=KanjiFont+id*288;FlushCache(0);r_image_load_init(&image,(short)(gulTexData->tex0>>6),16,20,(short)(column*24),(short)(row*24),24,24);
+unsigned int PutKanji(unsigned int code,unsigned int line,unsigned int slot,unsigned int color){unsigned int row,column,id;unsigned char*data;Image image;if(!kc.entry[line].active){kc.entry[line].active=kc.active;kc.entry[line].pad=0;kc.entry[line].start=kc.current;kc.entry[line].end=kc.current;dw2_prompts_centred[line&255]=*(unsigned int*)kc.p1!=0;dw2_prompts_beside[line&255]=0;}dw2_prompts_cell[slot&2047]=(unsigned short)code;if(!kc.glyph[kc.current].active){kc.glyph[kc.current].active=1;KspbufSelect(0,kc.current);kc.glyph[kc.current].color=kc.color;kc.glyph[kc.current].first=slot;kc.glyph[kc.current].last=slot;}kc.glyph[kc.current].last=slot;kc.used[slot]=1;font_cell(slot,column,row);id=find_kanji(code);data=KanjiFont+id*288;FlushCache(0);r_image_load_init(&image,(short)(gulTexData->tex0>>6),16,20,(short)(column*24),(short)(row*24),24,24);
 #else
 unsigned int PutKanji(unsigned int code,unsigned int line,unsigned int slot,unsigned int color){unsigned int row,column,id;unsigned char*data;Image image;if(!kc.entry[line].active){kc.entry[line].active=kc.active;kc.entry[line].pad=0;kc.entry[line].start=kc.current;kc.entry[line].end=kc.current;}if(!kc.glyph[kc.current].active){kc.glyph[kc.current].active=1;KspbufSelect(0,kc.current);kc.glyph[kc.current].color=kc.color;kc.glyph[kc.current].first=slot;kc.glyph[kc.current].last=slot;}kc.glyph[kc.current].last=slot;kc.used[slot]=1;font_cell(slot,column,row);id=find_kanji(code);data=KanjiFont+id*288;FlushCache(0);sceGsSetDefLoadImage(&image,(short)(gulTexData->tex0>>6),16,20,(short)(column*24),(short)(row*24),24,24);
 #endif

@@ -75,18 +75,28 @@ typedef struct RideMount {
 #endif
 struct Frame;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct RideInfo { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
-    unsigned char pad0[8]; void *dw2_p8;
-    RideMount *horse;            /* 0x0c */
-    unsigned char pad10[0]; void *dw2_p10[2];
-    struct Frame *body;          /* 0x18 */
-    unsigned char pad1c[0]; void *dw2_p1c; unsigned char dw2_pad1c_20[16]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad1c_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad1c_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad1c_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad1c_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad1c_2128[8];
-    char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float depth;                 /* 0x2130 */
-    unsigned char pad2134[20]; void *dw2_p2148; unsigned char dw2_pad2134_214c[28]; void *dw2_p2168; unsigned char dw2_pad2134_216c[28]; void *dw2_p2188; unsigned char dw2_pad2134_218c[28]; void *dw2_p21a8; unsigned char dw2_pad2134_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2134_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2134_21c4[18];
-    short side;                  /* 0x21d6 */
-    int locked;                  /* 0x21d8 */
-    unsigned int flags;          /* 0x21dc: bits 5-6 ground type */
+#include "dw2_display_layout.h"
+typedef struct RideInfo {
+    unsigned char pad0[8];
+    void *owner;
+    RideMount *horse;
+    void *packet[2];
+    struct Frame *body;
+    void *model;
+    unsigned char pad20[16];
+    Dw2DisplayGeometry geometry;
+    float depth;
+    unsigned char pad2134[12];
+    Dw2DisplayFaces faces;
+    unsigned char pad21c4[0x21d6 - 0x21c4];
+    short side;
+    int locked;
+    unsigned int flags;          /* bits 5-6 select the ground type */
 } RideInfo;
+DW2_DISPLAY_STRIDE(RideInfo, RideInfo);
+DW2_DISPLAY_CHECK(RideInfoDepth, DW2_DISPLAY_AT(RideInfo, depth, 0x2130, 0x2170));
+DW2_DISPLAY_CHECK(RideInfoSide, DW2_DISPLAY_AT(RideInfo, side, 0x21d6, 0x223a));
+DW2_DISPLAY_CHECK(RideInfoFlags, DW2_DISPLAY_AT(RideInfo, flags, 0x21dc, 0x2240));
 #else
 typedef struct RideInfo {
     unsigned char pad0[12];

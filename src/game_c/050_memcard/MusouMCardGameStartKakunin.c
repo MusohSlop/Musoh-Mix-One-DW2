@@ -42,7 +42,18 @@ static __inline__ int GameStartResult(void)
     return Mc2Data.result;
 }
 
-#if DW2_REGION == DW2_REGION_FR /* French: 0xb2 is e-acute in the font */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "pc_save_text.h"
+#define KAKUNIN_TEXT PCS_SPACE
+#define KAKUNIN_PROMPT PCS_BEGIN
+#if DW2_REGION >= DW2_REGION_EU
+#define KAKUNIN_WIN_H 110
+#define KAKUNIN_WIN_Y 116
+#else
+#define KAKUNIN_WIN_H 112
+#define KAKUNIN_WIN_Y 124
+#endif
+#elif DW2_REGION == DW2_REGION_FR /* French: 0xb2 is e-acute in the font */
 #define KAKUNIN_TEXT "M\262moire libre insuffisante sur la Memory Card (carte m\262moire) (8MB) (pour PlayStation 2). Dynasty Warriors II utilise %d Ko de m\262moire libre pour l'enregistrement."
 #define KAKUNIN_PROMPT "Voulez-vous commencer ?"
 #define KAKUNIN_WIN_H 110

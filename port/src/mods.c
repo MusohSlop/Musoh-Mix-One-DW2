@@ -1,16 +1,6 @@
-/* port/src/mods.c: the Modifications' values (PC build only).
-
-   dw2_mods[] is what the game's code asks at the places a modification changes (port/include/pc_mods.h; the
-   places are PC guards in the game's sources). The MODIFICATIONS screen of the option menu changes the values
-   (port/include/pc_mods_menu.h) and tells this file: they are kept as lines "name=value" in modifications.ini in
-   the save folder, read once before the game starts, so a modification is on from the first frame of the next
-   run and from the moment it is chosen in this one. Nothing here needs a restart: a value is a word the game
-   reads when it gets there.
-
-   Some modifications are not a branch in the game's code but a different content of one of its tables (the
-   officers' item table, a unit's entry in the bodyguard table): dw2_mods_changed puts the table's words in or
-   takes them out again, keeping what the game had. */
-#include "pc_mods.h"
+/* Modifications for the PC build. The menu changes preferences, the game
+   reads resolved flags, and dw2_mods_tick applies changes to game tables. */
+#include "pc_mod_settings.h"
 #include "mods.h"                  /* DW2_NOFOG_FAR */
 
 int open(const char *path, int flags, ...);
@@ -21,9 +11,10 @@ char *getenv(const char *name);
 int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 void dw2_log(const char *a, const char *b);
 
-int dw2_mods[DW2_MOD_COUNT];
+int dw2_mods[DW2_MOD_COUNT] = { [MOD_FOG_PERCENT] = 100 };
 int dw2_mod_sparks;                 /* set_damage0, while it makes a hit's effects: HIT SPARKS FOR EVERYONE is on */
-static const char *const mod_name[DW2_MOD_COUNT] = { DW2_MOD_NAMES };
+static int preferred[DW2_PREF_COUNT] = { [MOD_FOG_PERCENT] = 100 };
+static const char *const mod_name[DW2_PREF_COUNT] = { DW2_MOD_NAMES };
 
 static void mods_path(char *out, unsigned int size)
 {
@@ -40,13 +31,134 @@ static int same(const char *a, const char *b, int n)
     return b[n] == 0;
 }
 
-void dw2_mods_changed(int id);
+/* A preset owns only the changes it fully supplies. Very Hard sets the
+   first of the two rank checks, so Higher AI stays editable in that case.
+   Always consult the stored choices, never a previous effective value. */
+int dw2_mods_lock(int id)
+{
+    int ai = preferred[MOD_AGGRESSIVE_AI], hard = preferred[MOD_VERY_HARD];
+    switch (id) {
+    case MOD_NO_MODEL_CULL:
+        if (preferred[MOD_UNIT_PERCENT] == 100) return DW2_MOD_ALL_UNITS;
+        break;
+    case MOD_MINIMAP_OFFICERS:
+        if (preferred[MOD_NO_HUD]) return DW2_MOD_HIDDEN_MAP;
+        break;
+    case MOD_HIGHER_AI:
+    case MOD_ANTI_AIR_FIX:
+        if (ai) return DW2_MOD_AGGRESSIVE;
+        break;
+    case MOD_SCALING_OVERRIDE:
+    case MOD_BETTER_ARCHERS:
+    case MOD_FULL_STRINGS:
+        if (ai && hard) return DW2_MOD_BOTH_PRESETS;
+        if (ai) return DW2_MOD_AGGRESSIVE;
+        if (hard) return DW2_MOD_VERY_HARD;
+        break;
+    }
+    return DW2_MOD_EDITABLE;
+}
+
+/* Resolve once per edit or load. Keep the hot game paths as array reads. */
+static void apply_settings(void)
+{
+    int id;
+    for (id = 0; id < DW2_PREF_COUNT; ++id) {
+        switch (dw2_mods_lock(id)) {
+        case DW2_MOD_EDITABLE: dw2_mods[id] = preferred[id]; break;
+        case DW2_MOD_ALL_UNITS:
+        case DW2_MOD_HIDDEN_MAP: dw2_mods[id] = 0; break;
+        default: dw2_mods[id] = 1; break;
+        }
+    }
+    MOD(CPU_JUGGLE) = MOD(JUGGLE_HEIGHT) == DW2_JUGGLE_CPU;
+    MOD(PLAYER_JUGGLE) = MOD(JUGGLE_HEIGHT) == DW2_JUGGLE_PLAYER;
+    MOD(NO_MEET_EVENTS) = MOD(OFFICER_EVENTS) == DW2_EVENTS_OFF;
+    MOD(NO_ITEM_USE) = MOD(RECOVERY_ITEMS) == DW2_ITEMS_NONE;
+    MOD(ALLY_HEALTHBARS) = MOD(NAME_DISPLAY) == DW2_NAMES_ALLIES || MOD(NAME_DISPLAY) == DW2_NAMES_BOTH;
+}
+
+static int setting_value(int id, int v)
+{
+    if (v < 0) return 0;
+    switch (id) {
+    case MOD_UNIT_PERCENT:
+    case MOD_FOG_PERCENT: return v > 100 ? 100 : v;
+    case MOD_JUGGLE_HEIGHT: return v <= DW2_JUGGLE_PLAYER ? v : DW2_JUGGLE_NORMAL;
+    case MOD_OFFICER_EVENTS: return v <= DW2_EVENTS_OFF ? v : DW2_EVENTS_NORMAL;
+    case MOD_RECOVERY_ITEMS: return v <= DW2_ITEMS_NONE ? v : DW2_ITEMS_NORMAL;
+    case MOD_NAME_DISPLAY: return v <= DW2_NAMES_BOTH ? v : DW2_NAMES_NORMAL;
+    case MOD_BODYGUARD_WEAPON: return v <= DW2_MATCH_PLAYER ? v : 0;
+    case MOD_WEATHER:
+    case MOD_PLAY_AS:
+    case MOD_GUARD_MODEL: return v;
+    default: return v != 0;
+    }
+}
+
+int dw2_mods_set(int id, int value)
+{
+    if ((unsigned)id >= DW2_PREF_COUNT || dw2_mods_lock(id)) return 0;
+    value = setting_value(id, value);
+    if (preferred[id] == value) return 0;
+    preferred[id] = value;
+    apply_settings();
+    return 1;
+}
+
+/* Read both generations of switches. A new key wins even when it is zero,
+   regardless of line order. Aspect ratio always comes from Graphics. */
+typedef struct {
+    int all, more, clear, far, cpu, player, guard, match, hide, hejin;
+    int rebalance, no_items, names, allies;
+} LegacyMods;
+
+static void legacy_value(LegacyMods *old, const char *key, int len, int v)
+{
+    if (same(key, "all_units", len)) old->all = v;
+    else if (same(key, "max_units", len)) old->more = v;
+    else if (same(key, "no_fog", len)) old->clear = v;
+    else if (same(key, "draw_distance", len)) old->far = v;
+    else if (same(key, "cpu_juggle", len)) old->cpu = v;
+    else if (same(key, "player_juggle", len)) old->player = v;
+    else if (same(key, "guard_motion", len)) old->guard = v;
+    else if (same(key, "guard_same_motion", len)) old->match = v;
+    else if (same(key, "no_meet_events", len)) old->hide = v;
+    else if (same(key, "he_jin_event", len)) old->hejin = v;
+    else if (same(key, "cpu_inventory", len)) old->rebalance = v;
+    else if (same(key, "no_item_use", len)) old->no_items = v;
+    else if (same(key, "name_life", len)) old->names = v;
+    else if (same(key, "ally_healthbars", len)) old->allies = v;
+}
+
+static void migrate(const LegacyMods *old, const unsigned char *seen)
+{
+    if (!seen[MOD_UNIT_PERCENT])
+        preferred[MOD_UNIT_PERCENT] = old->all ? 100 : old->more ? 1 : 0;
+    if (!seen[MOD_FOG_PERCENT])
+        preferred[MOD_FOG_PERCENT] = old->clear ? 0 : old->far ? 44 : 100;
+    if (!seen[MOD_JUGGLE_HEIGHT])
+        preferred[MOD_JUGGLE_HEIGHT] = old->player ? DW2_JUGGLE_PLAYER : old->cpu ? DW2_JUGGLE_CPU : DW2_JUGGLE_NORMAL;
+    if (!seen[MOD_BODYGUARD_WEAPON])
+        preferred[MOD_BODYGUARD_WEAPON] = old->guard > 0 && old->guard < DW2_MATCH_PLAYER ?
+            old->guard : old->match ? DW2_MATCH_PLAYER : 0;
+    if (!seen[MOD_OFFICER_EVENTS])
+        preferred[MOD_OFFICER_EVENTS] = old->hide ? DW2_EVENTS_OFF : old->hejin ? DW2_EVENTS_HE_JIN : DW2_EVENTS_NORMAL;
+    if (!seen[MOD_RECOVERY_ITEMS])
+        preferred[MOD_RECOVERY_ITEMS] = old->no_items ? DW2_ITEMS_NONE :
+            old->rebalance ? DW2_ITEMS_REBALANCED : DW2_ITEMS_NORMAL;
+    if (!seen[MOD_NAME_DISPLAY])
+        preferred[MOD_NAME_DISPLAY] = old->names ? (old->allies ? DW2_NAMES_BOTH : DW2_NAMES_ALWAYS) :
+            (old->allies ? DW2_NAMES_ALLIES : DW2_NAMES_NORMAL);
+}
 
 void dw2_mods_load(void)
 {
     static char buf[8192];
     char path[600];
     int fd, n, i, k;
+    LegacyMods old = {0};
+    unsigned char seen[DW2_PREF_COUNT] = {0};
     mods_path(path, sizeof path);
     fd = open(path, 0);
     if (fd < 0)
@@ -56,6 +168,7 @@ void dw2_mods_load(void)
     if (n <= 0)
         return;
     buf[n] = 0;
+    for (k = 0; k < DW2_PREF_COUNT; ++k) preferred[k] = 0;
     for (i = 0; i < n;) {
         int start = i, eq = -1, v = 0, neg = 0;
         while (i < n && buf[i] != '\n' && buf[i] != '\r') {
@@ -64,20 +177,30 @@ void dw2_mods_load(void)
             i++;
         }
         if (eq > start && buf[start] != ';') {
-            int j = eq + 1;
+            int len = eq - start, j = eq + 1, digits;
+            const char *key = buf + start;
             if (j < i && buf[j] == '-') { neg = 1; j++; }
-            for (; j < i && buf[j] >= '0' && buf[j] <= '9'; j++)
-                v = v * 10 + (buf[j] - '0');
-            for (k = 0; k < DW2_MOD_COUNT; k++)
-                if (same(buf + start, mod_name[k], eq - start))
-                    dw2_mods[k] = neg ? -v : v;
+            digits = j;
+            for (; j < i && buf[j] >= '0' && buf[j] <= '9'; j++) {
+                int d = buf[j] - '0';
+                v = v > (__INT_MAX__ - d) / 10 ? __INT_MAX__ : v * 10 + d;
+            }
+            if (j > digits) {
+                for (k = 0; k < DW2_PREF_COUNT; ++k)
+                    if (same(key, mod_name[k], len)) {
+                        preferred[k] = setting_value(k, neg ? -v : v);
+                        seen[k] = 1;
+                        break;
+                    }
+                if (k == DW2_PREF_COUNT)
+                    legacy_value(&old, key, len, neg ? 0 : v);
+            }
         }
         while (i < n && (buf[i] == '\n' || buf[i] == '\r'))
             i++;
     }
-    for (k = 0; k < DW2_MOD_COUNT; k++)
-        if (dw2_mods[k])
-            dw2_mods_changed(k);
+    migrate(&old, seen);
+    apply_settings();
 }
 
 void dw2_mods_save(void)
@@ -85,9 +208,9 @@ void dw2_mods_save(void)
     static char buf[8192];
     char path[600];
     int fd, k, n = 0;
-    n += snprintf(buf + n, sizeof buf - n, "; Dynasty Warriors 2: the Modifications (OPTION, MODIFICATIONS). 0 is off.\r\n");
-    for (k = 0; k < DW2_MOD_COUNT && n < (int)sizeof buf - 80; k++)
-        n += snprintf(buf + n, sizeof buf - n, "%s=%d\r\n", mod_name[k], dw2_mods[k]);
+    n += snprintf(buf + n, sizeof buf - n, "; Dynasty Warriors 2 Modifications. Original settings use unit_percent=0 and fog_percent=100.\r\n");
+    for (k = 0; k < DW2_PREF_COUNT && n < (int)sizeof buf - 80; k++)
+        n += snprintf(buf + n, sizeof buf - n, "%s=%d\r\n", mod_name[k], preferred[k]);
     mods_path(path, sizeof path);
     fd = open(path, 0x241, 0644);               /* O_WRONLY | O_CREAT | O_TRUNC */
     if (fd < 0) {
@@ -105,7 +228,7 @@ void dw2_mods_save(void)
    and when it goes off the table gets back what it held when the modification came on. The tables, by the
    names the game's data has (their US addresses in brackets):
 
-     gMaxDispCnt [3e1cfc]            how many units are drawn at once: 27
+     gMaxDispCnt [3e1cfc]            display slots to scan (the percentage is applied in SortDispList)
      MKNJ_NameDisp [3e2818]          the Name/Life switch of the L2 button: on
      gAtkDataInvolve + 5 [33b025]    the damage of being knocked over by a body: none
      TitleWorldTimer [3e2f70]        the title screen's count toward the movie, demo and opening: held at 0
@@ -146,74 +269,87 @@ static void hold_byte(int on, unsigned char *at, int value, Kept *k)
     hold(on, at, &b, 1, k);
 }
 
-/* DRAW DISTANCE. The cheat stores a far fog range (9800 to 10800) at every vertical blank and takes out the
-   game's own stores of the range (init_stage_fog, and set_sight_stage_range's call of set_fog_param), except
-   while a word of the game's memory reads as it does when an event's controller is running (the head of the
-   list of them, TopOfEvContObj, is then a place in their buffer, and 0 otherwise): then the game's code is
-   as it was, so an event sets the range it wants. dw2_mod_far says the far range is in force; dw2_mod_fog is
-   the range the game meant meanwhile, put back when the modification is switched off.
+/* The stage, weather and events own the base range. Draw at a fraction of
+   that fog, in reciprocal depth (the coordinate used by stage_calc_fog_fab).
+   A linear blend in world units would hide almost all fog throughout most of
+   the slider. At zero the alpha is constant and both clip planes reach beyond
+   the far corner. At 100 the unmodified ranges and alpha pass through. */
+extern float Fog_inf[6];          /* min and max alpha, near and far depth, base and scale */
+extern float Far_plus;            /* stage clip distance beyond 5000 */
+float dw2_mod_view_far = 12000.0f;
+static struct {
+    float near_z, far_z, plus;
+    float drawn_near, drawn_far;
+    int held, percent;
+} fog;
 
-   NO FOG (the port's) does the same with a range past the map's far corner (DW2_NOFOG_FAR, include/mods.h), and
-   besides: the fog's value at the far end (Fog_inf[0]) is held at the near end's, 255, so the game's own fog
-   arithmetic (stage_calc_fog_fab) gives no fog at any distance for the stage, the models, the shadows and the
-   effects, events included; the stage's clip range (Far_plus, the cells and objects drawn: make_stage_clip_matrix,
-   calc_wview_clip_corner) reaches as far, and SetView's depth range does (MOD_PICK there). Units are drawn as far
-   as the range, as the game draws them up to its fog's far end (bInViewVolumeXZ, CheckDispUnit). */
-extern float Fog_inf[6];                            /* 020_stage: [0] fog at the far end, [2] near, [3] far */
-extern float Far_plus;                              /* 037_stageclp: the stage's clip range beyond 5000 */
-extern unsigned char TopOfEvContObj[sizeof(void *)];
-int dw2_mod_far;
-float dw2_mod_fog[2];
-static char fog_held;
-static float fog_now[2];                            /* the range held while fog_held */
-#define FOG_NEAR 9800.0f
-#define FOG_FAR 10800.0f
-
-/* init_stage_fog has stored the stage's range at near_far */
-void dw2_mod_fog_game(float *near_far)
+static float fog_depth(float stage, float clear, int percent)
 {
-    if (!dw2_mod_far)
-        return;
-    dw2_mod_fog[0] = near_far[0];
-    dw2_mod_fog[1] = near_far[1];
-    near_far[0] = fog_now[0];
-    near_far[1] = fog_now[1];
+    if (!percent) return clear;
+    return stage * clear / (stage + (clear - stage) * (percent * 0.01f));
 }
 
-static void fog_tick(void)
+/* Weather effects read, adjust and reapply the range. They must never
+   start from an already extended value. */
+void dw2_mod_fog_read(float *near_z, float *far_z)
+{
+    *near_z = fog.held ? fog.near_z : Fog_inf[2];
+    *far_z = fog.held ? fog.far_z : Fog_inf[3];
+}
+
+static void fog_update(int written)
 {
     static Kept fog_end;
-    static char plus_held;
-    __UINTPTR_TYPE__ event_runs;           /* (the list's head: a pointer) */
-    int far, nofog = MOD(NO_FOG), wanted = nofog || MOD(DRAW_DISTANCE);
-    float want_near = nofog ? DW2_NOFOG_FAR - 1000.0f : FOG_NEAR, want_far = nofog ? DW2_NOFOG_FAR : FOG_FAR;
+    int percent = MOD(FOG_PERCENT);
     float none = 255.0f;
-    memcpy(&event_runs, TopOfEvContObj, sizeof event_runs);
-    far = wanted && !event_runs;
-    if (far) {
-        if (!fog_held || Fog_inf[2] != fog_now[0] || Fog_inf[3] != fog_now[1]) {   /* the game's own (an event's) */
-            dw2_mod_fog[0] = Fog_inf[2];
-            dw2_mod_fog[1] = Fog_inf[3];
+    hold(percent == 0, &Fog_inf[0], &none, sizeof none, &fog_end);
+    if (fog.held && (Fog_inf[2] != fog.drawn_near || Fog_inf[3] != fog.drawn_far))
+        written = 1;
+    if (percent == 100) {
+        if (fog.held && !written) {
+            Fog_inf[2] = fog.near_z;
+            Fog_inf[3] = fog.far_z;
+            Far_plus = fog.plus;
         }
-        fog_now[0] = Fog_inf[2] = want_near;
-        fog_now[1] = Fog_inf[3] = want_far;
-        fog_held = 1;
-    } else if (fog_held && !wanted) {
-        if (Fog_inf[2] == fog_now[0] && Fog_inf[3] == fog_now[1]) {
-            Fog_inf[2] = dw2_mod_fog[0];
-            Fog_inf[3] = dw2_mod_fog[1];
-        }
-        fog_held = 0;
+        fog.held = 0;
+        dw2_mod_view_far = 12000.0f;
+        return;
     }
-    dw2_mod_far = far;
-    hold(nofog, &Fog_inf[0], &none, sizeof none, &fog_end);
-    if (nofog) {
-        Far_plus = DW2_NOFOG_FAR - 5000.0f;
-        plus_held = 1;
-    } else if (plus_held) {                 /* (the game's: its fog's far end, less 5000, set_sight_stage_range) */
-        Far_plus = (fog_held ? dw2_mod_fog[1] : Fog_inf[3]) - 5000.0f;
-        plus_held = 0;
+    if (!fog.held || written) {
+        fog.near_z = Fog_inf[2];
+        fog.far_z = Fog_inf[3];
+        fog.plus = Far_plus;
+    } else if (percent == fog.percent) {
+        return;
     }
+    fog.percent = percent;
+    fog.held = 1;
+    if (percent && !(fog.far_z > fog.near_z && fog.near_z > 0.0f)) {
+        /* Menus before stage initialization have no depth interval. */
+        fog.drawn_near = fog.near_z;
+        fog.drawn_far = fog.far_z;
+        Far_plus = fog.plus;
+    } else {
+        fog.drawn_near = fog_depth(fog.near_z, DW2_NOFOG_FAR - 1000.0f, percent);
+        fog.drawn_far = fog_depth(fog.far_z, DW2_NOFOG_FAR, percent);
+        Far_plus = fog.drawn_far - 5000.0f;
+    }
+    Fog_inf[2] = fog.drawn_near;
+    Fog_inf[3] = fog.drawn_far;
+    /* Move the projection with the stage's range extension. The stage
+       selects cells to 5000 + Far_plus and clips triangles at 6000 +
+       Far_plus. Ending the depth buffer at the fog cutoff makes the
+       last strip project with negative Z, which wraps in packed depth
+       and draws fully fogged terrain in front of nearby objects. */
+    dw2_mod_view_far = 12000.0f + (Far_plus > 0.0f ? Far_plus : 0.0f);
+    if (dw2_mod_view_far > DW2_NOFOG_FAR)
+        dw2_mod_view_far = DW2_NOFOG_FAR;
+}
+
+/* Apply immediately even if a script writes between vertical blanks. */
+void dw2_mod_fog_game(void)
+{
+    fog_update(1);
 }
 
 /* every vertical blank (port/src/platform.c), on the game's thread */
@@ -224,24 +360,24 @@ void dw2_mods_tick(void)
     static char inventory_held;
     unsigned int i;
     {
-        /* EVERY UNIT DRAWN: in a battle whose slots were made with it on (disp_slots.c), all of them, while it
-           stays on; MORE UNITS RENDERED otherwise */
-        int all = MOD(ALL_UNITS) && dw2_disp_more;
-        int v = all ? 28 + dw2_disp_more : 27;
-        hold(all || MOD(MAX_UNITS), &gMaxDispCnt, &v, 4, &units);
+        /* Always visit all slots that can hold an actor. A lower limit on
+           the scan would lose track of actors as the camera turns. */
+        int v = 28 + dw2_disp_more;
+        hold(dw2_disp_more, &gMaxDispCnt, &v, sizeof v, &units);
     }
-    if (MOD(NAME_LIFE))
+    if (MOD(NAME_DISPLAY) == DW2_NAMES_ALWAYS || MOD(NAME_DISPLAY) == DW2_NAMES_BOTH)
         MKNJ_NameDisp = 1;
     if (MOD(NO_IDLE_TIMER))
         TitleWorldTimer = 0;
     hold_byte(MOD(NO_KO_STEAL), gAtkDataInvolve + 5, 0, &ko);
-    hold_byte(MOD(HE_JIN_EVENT), scenario_data + 0x85, 0x0f, &hejin[0]);
     {
         static const unsigned char a[4] = { 0x01, 0x00, 0x00, 0x01 }, b[4] = { 0x01, 0x01, 0x00, 0x01 };
-        hold(MOD(HE_JIN_EVENT), scenario_data + 0xc2, a, 4, &hejin[1]);
-        hold(MOD(HE_JIN_EVENT), scenario_data + 0xec, b, 4, &hejin[2]);
+        int show = MOD(OFFICER_EVENTS) == DW2_EVENTS_HE_JIN;
+        hold_byte(show, scenario_data + 0x85, 0x0f, &hejin[0]);
+        hold(show, scenario_data + 0xc2, a, 4, &hejin[1]);
+        hold(show, scenario_data + 0xec, b, 4, &hejin[2]);
     }
-    if (MOD(CPU_INVENTORY)) {
+    if (MOD(RECOVERY_ITEMS) == DW2_ITEMS_REBALANCED) {
         if (!inventory_held)
             for (i = 0; i < sizeof inventory_was; i++)
                 inventory_was[i] = unit_data_table[mods_cpu_inventory[i].at];
@@ -258,23 +394,16 @@ void dw2_mods_tick(void)
         static const unsigned char w[2] = { 0x40, 0x01 };
         hold(MOD(AI_WALK), gstatus + 0x121, w, 2, &walk[1]);
     }
-    /* the bodyguards: a list's choice is the value plus 1; "fight like you" copies the player's own moves */
     hold_byte(MOD(GUARD_MODEL), mem_lev_to + 10, MOD(GUARD_MODEL) - 1, &model);
-    hold_byte(MOD(GUARD_MOTION) || MOD(GUARD_SAME_MOTION), mem_lev_to + 11,
-              MOD(GUARD_MOTION) ? MOD(GUARD_MOTION) - 1 : gMotionTable[0], &motion);
+    hold_byte(MOD(BODYGUARD_WEAPON), mem_lev_to + 11,
+              MOD(BODYGUARD_WEAPON) == DW2_MATCH_PLAYER ? gMotionTable[0] : MOD(BODYGUARD_WEAPON) - 1, &motion);
     hold_byte(MOD(VERY_HARD), gAtkDataArrow + 9, 0x24, &arrow);
     {   /* SKIP WITH X [3e22b0]: every movie asks movie_skip_key whether to end */
         static Kept skip;
         void *key = (void *)movie_skip_key;
         hold(MOD(SKIP_WITH_X), movie_abortfunc, &key, sizeof key, &skip);
     }
-    fog_tick();
-}
-
-/* a value was changed (or read from the file) */
-void dw2_mods_changed(int id)
-{
-    (void)id;
+    fog_update(0);
 }
 
 __attribute__((constructor(120))) static void mods_start(void)

@@ -14,15 +14,15 @@ extern "C" {
 #endif
 
 /* A vertex. x, y: the game's drawing coordinates in pixels (the drawing area's origin is taken off them: r_origin);
-   z: the game's depth, larger nearer, until the renderer gets a float projection (Step 6); rgba: R in the low
+   z: projected depth, larger nearer. Keep fractions until the D32 buffer. rgba: R in the low
    byte, 0x80 full; u, v, q: the texture coordinate as a fraction of the texture's size (u / q, v / q), or in
    texels when the material says R_TEXELS; fog: 0 (all fog) to 255 (none). `skip`: 1 when the vertex only
    carries the strip on (the triangle it ends is not drawn). */
 typedef struct r_vertex {
-    float x, y;
-    unsigned int z, rgba;
+    float x, y, z;
+    unsigned int rgba;
     float u, v, q;
-    unsigned char fog, skip, pad[2];
+    unsigned char fog, skip, stage, pad; /* stage: projected terrain, including CPU-clipped triangles */
 } r_vertex;
 
 enum r_prim { R_POINTS, R_LINES, R_LINE_STRIP, R_TRIANGLES, R_TRIANGLE_STRIP, R_TRIANGLE_FAN, R_SPRITES };
@@ -109,7 +109,8 @@ void r_origin(float x, float y);
 
 /* What the draws after this are of: `id` names it, the same thing from one tick to the next (a model's block, a
    stage block, a sprite's owner), with the size of its data, so pictures between two ticks can move it. */
-void r_object(__UINTPTR_TYPE__ id, unsigned int size);       /* (id: an address, whole) */
+void r_object(__UINTPTR_TYPE__ id, unsigned int size);       /* (id: an address, whole; size: above bit 24 a
+                                                                 wide picture's mark, draw2d.c dw2_gpu_wide_mark) */
 
 /* a draw: the material's given fields, then the vertices (prim's vertex queue goes on from the draw before when
    R_SET_PRIM is not given, as a strip that goes on) */
@@ -118,9 +119,30 @@ void r_draw(const r_material *m, const r_vertex *v, int n);
 /* Skinned batches the GPU computes (port/src/native_model.c, with EVERY UNIT DRAWN or NO FOG: dw2_host.h
    dw2_gpu_skin): a unit's block (qwc quadwords, r_skin_unit), then each batch of its model by the batch's quadwords
    in the model file (`bytes` of them at `mesh`; kind 0 a body, 1 a weapon on the rows of `bone`), drawn with the
-   material and state given before it as a draw of `count` vertices would be. */
-void r_skin_unit(const void *block, unsigned int qwc);
-void r_skin(const void *mesh, unsigned int bytes, unsigned int count, unsigned int kind, unsigned int bone);
+   its two state pairs and primitive as a draw of `count` vertices would be. */
+void r_skin_unit(const void *block, unsigned int qwc, const void *slot, const void *model, unsigned int serial);
+void r_skin(const void *mesh, unsigned int bytes, unsigned int count, unsigned int kind, unsigned int bone,
+            const unsigned long long *pairs, unsigned int prim);
+
+/* Common model material, already adjusted for the unit's palette. Keep the
+   descriptor itself, avoiding a round trip through the shared handle table. */
+typedef struct r_skin_item {
+    unsigned long long mesh, wrap, descriptor;
+    unsigned short bytes, count, flags, bone;
+} r_skin_item;
+enum { R_SK_CONTEXT = 1 << 11, R_SK_PALETTE = 1 << 12, R_SK_WEAPON = 1 << 13,
+       R_SK_STAGE = 1 << 14,
+       R_SK_MAX = sizeof(void *) == 8 ? 256 : 64, R_SK_SLOTS = 512 };
+typedef struct r_skin_list {
+    unsigned int header[8];
+    r_skin_item rows[R_SK_MAX];
+} r_skin_list;
+void r_skin_list_send(r_skin_list *list, unsigned int count);
+#if __SIZEOF_POINTER__ == 8
+void r_skin_cell(__UINTPTR_TYPE__ name, unsigned int size, const void *block, unsigned int qwc,
+                 r_skin_list *list, unsigned int count);
+#endif
+void r_skin_template(r_skin_list *list, unsigned int count, unsigned int slot);
 
 /* the renderer takes draws now (the GPU renderer runs, and the port's native drawing is on) */
 int r_ready(void);
@@ -237,6 +259,7 @@ void r_display_put(const void *record);     /* mode, interlace, screen 1's buffe
    bits 8-15; the blocks screen 0 reads and the write-back writes) to the drawing, in order (display.c calls it) */
 void r_display_feedback(unsigned int flags, unsigned int read_block, unsigned int write_block);
 int r_display_field(void);                  /* the field the screen shows now (0 or 1; platform.c) */
+int r_callback_field(unsigned int counter); /* the field ending at this frame callback */
 int r_vsync(void);                          /* wait for the next vertical blank; the field then (platform.c) */
 int r_sync(int mode);                       /* 0: wait until everything sent is drawn; 1: whether something is not
                                                yet (platform.c) */

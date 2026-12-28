@@ -18,12 +18,27 @@ typedef struct Motion {
 #endif
 } Motion;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct DData { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
- /* FAKEMATCH: the union gives hitmask accesses alias set 0. The original reloads motion->attack after
-    'hitmask = 0' (the store aliases it) while strict aliasing keeps the gDData load apart from the
-    comboCurrent store (prologue save order); a plain U64 field gives only one of the two. */
- union {U64 mask;} hitmask;Info*info;void*parts;unsigned char pad10[0]; void *dw2_p10[2];Motion*motion;unsigned char pad1c[0]; void *dw2_p1c; unsigned char dw2_pad1c_20[6];signed char active;unsigned char pad27[5];short mode;unsigned char pad2e[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad2e_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad2e_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_2130[24]; void *dw2_p2148; unsigned char dw2_pad2e_214c[28]; void *dw2_p2168; unsigned char dw2_pad2e_216c[28]; void *dw2_p2188; unsigned char dw2_pad2e_218c[28]; void *dw2_p21a8; unsigned char dw2_pad2e_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2e_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2e_21c4[28];
+#include "dw2_display_layout.h"
+typedef struct DData {
+    /* FAKEMATCH: the union gives hitmask accesses alias set 0. The original reloads motion->attack after
+       'hitmask = 0' (the store aliases it) while strict aliasing keeps the gDData load apart from the
+       comboCurrent store (prologue save order); a plain U64 field gives only one of the two. */
+    union { U64 mask; } hitmask;
+    Info *info;
+    void *parts;
+    void *packet[2];
+    Motion *motion;
+    void *model;
+    unsigned char pad20[6];
+    signed char active;
+    unsigned char pad27[5];
+    short mode;
+    unsigned char pad2e[2];
+    Dw2DisplayTail tail;
 } DData;
+DW2_DISPLAY_STRIDE(DData, DData);
+DW2_DISPLAY_CHECK(DDataActive, DW2_DISPLAY_AT(DData, active, 0x26, 0x3e));
+DW2_DISPLAY_CHECK(DDataMode, DW2_DISPLAY_AT(DData, mode, 0x2c, 0x44));
 #else
 typedef struct DData {
  /* FAKEMATCH: the union gives hitmask accesses alias set 0. The original reloads motion->attack after
@@ -34,13 +49,49 @@ typedef struct DData {
 #endif
 #include "disp_slots.h"   /* DISP_UNITS slots for units (EVERY UNIT DRAWN on the PC) */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC: an attacker's hits on the targets from slot 64 on are the pool's (disp_slots.h dw2_hit_more, only for a
-   battle with more than 64 slots); the slot's own mask holds the first 64, as on the PS2 */
-#define HIT_MORE(i, j) dw2_hit_more[(i) * DW2_HIT_MORE_WORDS + (((j) - 64) >> 6)]
-static __inline__ void hit_forget_more(int i){unsigned int k;for(k=0;k<DW2_HIT_MORE_WORDS;k++)dw2_hit_more[i*DW2_HIT_MORE_WORDS+k]=0;}
-#define HIT_SEEN(i, j) ((j) < 64 ? (unit->hitmask.mask&((U64)1<<(j)))!=0 : (int)(HIT_MORE(i, j)>>((j)&63)&1))
-#define HIT_MARK(i, j) do{if((j)<64)unit->hitmask.mask|=(U64)result<<(j);else HIT_MORE(i, j)|=(U64)1<<((j)&63);}while(0)
-#define HIT_FORGET(i) do{unit->hitmask.mask=0;if(DISP_UNITS>64)hit_forget_more(i);}while(0)
+/* The first 64 targets live in the slot. The rest use that attacker's row
+   in the expanded pool. A nonattacking actor visits hit_forget every tick. */
+typedef char HitWordCountFitsByte[DW2_HIT_MORE_WORDS <= 255 ? 1 : -1];
+
+static inline U64 *extra_hits(int attacker)
+{
+    return dw2_hit_more + attacker * DW2_HIT_MORE_WORDS;
+}
+
+static inline int hit_seen(const DData *unit, int attacker, int target)
+{
+    U64 word = target < 64 ? unit->hitmask.mask : extra_hits(attacker)[(target - 64) / 64];
+    return (word & ((U64)1 << (target & 63))) != 0;
+}
+
+static inline void hit_mark(DData *unit, int attacker, int target)
+{
+    U64 bit = (U64)1 << (target & 63);
+    if (target < 64) {
+        unit->hitmask.mask |= bit;
+    } else {
+        int word = (target - 64) / 64;
+        extra_hits(attacker)[word] |= bit;
+        if (dw2_hit_words_used[attacker] <= word)
+            dw2_hit_words_used[attacker] = word + 1;
+    }
+}
+
+static inline void hit_forget(DData *unit, int attacker)
+{
+    int used;
+    unit->hitmask.mask = 0;
+    if (!dw2_hit_more || !dw2_hit_words_used[attacker])
+        return;
+    used = dw2_hit_words_used[attacker];
+    while (used)
+        extra_hits(attacker)[--used] = 0;
+    dw2_hit_words_used[attacker] = 0;
+}
+
+#define HIT_SEEN(i, j) hit_seen(unit, i, j)
+#define HIT_MARK(i, j) hit_mark(unit, i, j)
+#define HIT_FORGET(i) hit_forget(unit, i)
 #else
 #define HIT_SEEN(i, j) (unit->hitmask.mask&(hit<<j))
 #define HIT_MARK(i, j) unit->hitmask.mask|=result<<j

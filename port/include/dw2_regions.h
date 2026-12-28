@@ -1,9 +1,9 @@
 /* dw2_regions.h: the five releases of the game the port runs, for the host (which disc is this?) and the game
    image (which release am I, and where are another release's sound-bank tables?).
 
-   One game image is built per release (tools/pc_port/pc_link.py --region R, DW2_REGION as in include/region.h) and
-   the host loads the one that belongs to the user's disc: dw2-<key>.elf. A disc is known by its boot executable's
-   name in the root directory. Nothing here is game data: names and addresses only. */
+   The boot filename in the disc root identifies the release. Windows x64
+   selects a row at startup. Single-release builds use the same indices as
+   include/region.h. The sound tables themselves come from the user's disc. */
 #ifndef DW2_REGIONS_H
 #define DW2_REGIONS_H
 
@@ -11,7 +11,7 @@
 #define DW2_SND_TABLES 12
 
 typedef struct {
-    const char *key;                     /* the folder under gamefiles\ and the image's name: dw2-<key>.elf */
+    const char *key;                     /* game= setting and legacy image name */
     const char *exe;                     /* the boot executable on the disc */
     const char *title;                   /* what the box says */
     /* the twelve sound-bank tables of 045_msnd in that executable (Common, Menu, Briefing, Env, Fa, Pl: each the HD
@@ -43,6 +43,12 @@ static const dw2_region_info dw2_regions[DW2_REGIONS] = {
 #define DW2_FIELD_US_OF(pal) ((pal) ? 20000 : 16683)
 /* a release's lines per picture (two fields): 448 or 512, both shown as 4:3 */
 #define DW2_LINES_OF(r) ((r) >= 2 ? 512 : 448)
+
+/* The US and UK releases use the same English voice language. */
+static inline int dw2_voice_language(int region)
+{
+    return region == 2 ? 1 : region;
+}
 
 /* the size in bytes of sound-bank table k in release r */
 static inline unsigned int dw2_snd_bytes(int r, int k)

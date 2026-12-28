@@ -20,6 +20,9 @@ enum { CRYSTAL_CAMPAIGN, CRYSTAL_FREE_PLAY, CRYSTAL_OPTIONS };
 enum { TITLE_NEXT_CONTINUE = 2, TITLE_NEXT_FREE_CONTINUE = 4, TITLE_FINISHED = TITLE_STEP_FINISHED };
 enum { MAIN_TITLE = 3, MAIN_CAMPAIGN = 4, MAIN_FREE_PLAY = TITLE_MAIN_FREE_PLAY, MAIN_OPTIONS = TITLE_MAIN_OPTIONS };
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+extern int dw2_title_quit(void);
+#endif
 int TITLE_ModeManage(int *result)
 {
     int next;
@@ -84,6 +87,12 @@ int TITLE_ModeManage(int *result)
                     TitleCrystalTimer = 0;
                 }
             }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* PC: the back button (the one of Circle and Cross that does not decide) or SELECT asks whether to
+               quit the program (port/src/title_quit.c) */
+            else if (pad_tr & ((0x6000 ^ PAD_DECIDE) | 0x1))
+                dw2_title_quit();
+#endif
         }
         TITLE_VSync();
         ++TitleWorldTimer;

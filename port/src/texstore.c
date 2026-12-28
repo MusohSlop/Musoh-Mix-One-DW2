@@ -113,30 +113,6 @@ static u32 tx_get(int p, u32 blk, u32 in)
     }
 }
 
-static void tx_put(int p, u32 blk, u32 in, u32 v)
-{
-    u32 n = (u32)blk_w[p] * blk_h[p], i = blk * n + in;
-    void *a = plane_get(p);
-    switch (p) {
-    case P32: ((u32 *)a)[i] = v; break;
-    case P24: ((u32 *)a)[i] = v & 0xffffff; break;
-    case P16: ((u16 *)a)[i] = (u16)v; break;
-    default: ((u8 *)a)[i] = (u8)v; break;
-    }
-}
-
-/* the texel k of a load's rows, as the GS takes the bytes of an image transfer */
-static u32 src_texel(int p, const u8 *s, u32 k)
-{
-    switch (p) {
-    case P32: return s[k * 4] | s[k * 4 + 1] << 8 | s[k * 4 + 2] << 16 | (u32)s[k * 4 + 3] << 24;
-    case P24: return s[k * 3] | s[k * 3 + 1] << 8 | s[k * 3 + 2] << 16;
-    case P16: return s[k * 2] | s[k * 2 + 1] << 8;
-    case P8: return s[k];
-    default: return (s[k >> 1] >> ((k & 1) * 4)) & 15;
-    }
-}
-
 static u32 stats[8];                           /* loads written, by the waiting ones; transfers no load announced;
                                                   loads never reached; blocks made foreign */
 
@@ -482,6 +458,46 @@ int tn_texels(u32 psm, u32 tbp, u32 tbw, u32 x0, u32 y0, u32 w, u32 h, u32 *out,
     return n;
 
 
+}
+
+/* Full indexed model pages. Resolve the address and ownership once per block,
+   then look up the final colours directly in the caller's TEXA-adjusted palette.
+   As in tn_texels, a missing index is zero (which may be an opaque colour). */
+int tn_indexed(u32 psm, u32 tbp, u32 tbw, u32 w, u32 h, const u32 *palette, u32 *out)
+{
+    int p = plane_of(psm), missing = 0;
+    u32 x, y, bw, bh;
+    if ((p != P4 && p != P8) || !owner || !plane[p])
+        return -1;
+    bw = blk_w[p];
+    bh = blk_h[p];
+    if (w % bw || h % bh)
+        return -1;
+    for (y = 0; y < h; y += bh)
+        for (x = 0; x < w; x += bw) {
+            u32 in, i, j, blk = (tbp + block_of(p, tbw, x, y, &in)) & (NBLK - 1);
+            u32 *dst = out + y * w + x;
+            if (owner[blk] == 1 + p) {
+                const u8 *src = (const u8 *)plane[p] + blk * (bw * bh);
+                for (j = 0; j < bh; j++, src += bw)
+                    for (i = 0; i < bw; i++)
+                        dst[j * w + i] = palette[src[i]];
+            } else if (owner[blk] == FOREIGN && filling[blk] == 1 + p) {
+                for (j = 0; j < bh; j++)
+                    for (i = 0; i < bw; i++) {
+                        u32 v;
+                        missing += !readable(p, blk, j * bw + i, &v);
+                        dst[j * w + i] = palette[v];
+                    }
+            } else {
+                if (owner[blk])
+                    missing += bw * bh;
+                for (j = 0; j < bh; j++)
+                    for (i = 0; i < bw; i++)
+                        dst[j * w + i] = palette[0];
+            }
+        }
+    return missing;
 }
 
 /* tn_palette: the palette a draw of TEX0 t0 reads (CSM1: the GS's 8 x 2 or 16 x 16 layout at CBP) into clut[] as

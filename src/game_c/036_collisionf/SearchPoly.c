@@ -16,6 +16,12 @@ float SearchPoly(FobjPolygon *block, CVector *vertices, const float *point, floa
     CVector edge[4], relative[4], product;
     const CPolygon *polygon = block->polygons;
     int count = block->count, valid, n, i;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_LINEAR_FIELD)
+    if (!count)
+        return 80000.0f;
+    dw2n_q q = { { point[0], 0, point[2], 0 } };
+    dw2n_vec p = dw2n_row(&q);
+#endif
 
     for (n = 0; n < count; n++, polygon++) {
         valid = 1;
@@ -23,6 +29,22 @@ float SearchPoly(FobjPolygon *block, CVector *vertices, const float *point, floa
             continue;
         {
             unsigned int vertex_count = polygon->count;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_LINEAR_FIELD)
+            /* Height queries consume only Y of the cross product. Test each
+               edge as we load it so a miss need not read the remaining
+               vertices. Triangles retain their explicit fourth index. */
+            dw2n_q start = dw2n_load(VertexAt(vertices, polygon->vertex[0]));
+            dw2n_vec a = dw2n_row(&start);
+            for (i = 0; (unsigned int)i < vertex_count; i++) {
+                dw2n_q next = dw2n_load(VertexAt(vertices, polygon->vertex[(i + 1) & 3]));
+                dw2n_vec b = dw2n_row(&next), e = b - a, r = a - p;
+                if (e[2] * r[0] - r[2] * e[0] < 0.0f) {
+                    valid = 0;
+                    break;
+                }
+                a = b;
+            }
+#else
             for (i = 0; i < 3; i++) {
                 const CVector *a = VertexAt(vertices, polygon->vertex[i]);
                 const CVector *b = VertexAt(vertices, polygon->vertex[i + 1]);
@@ -43,6 +65,7 @@ float SearchPoly(FobjPolygon *block, CVector *vertices, const float *point, floa
                 }
                 vertex_count = polygon->count;
             }
+#endif
         }
         if (valid) {
             ee_copy16(plane, &polygon->plane);

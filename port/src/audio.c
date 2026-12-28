@@ -143,7 +143,7 @@ static struct {
     short pcm[2][CHUNK_SAMPLES + 1];     /* decoded, at SRC_RATE; [n] repeats the next chunk's first sample */
     unsigned int have;                   /* samples in pcm */
     unsigned int pos;                    /* 16.16 position in pcm */
-    unsigned char raw[CHUNK_SECTORS * 2048];
+    unsigned char raw[(CHUNK_SECTORS + 1) * 2048];   /* (+1: a chunk that starts partway into a sector, after a loop, spans 17) */
 } *bgm_p;
 #define bgm (*bgm_p)
 
@@ -736,10 +736,15 @@ static void push(unsigned int op, unsigned int a, unsigned int b, unsigned int c
 {
     if (!output_on)
         return;
-    unsigned int k = __sync_fetch_and_add(&ring_reserve, 1);
+    unsigned int k;
+    /* A slot is reserved only when there is room: a reserved slot that is never marked full stops run_commands
+       there for good (every later command was dropped too, so all sound stopped for the session). */
+    do {
+        k = ring_reserve;
+        if (k - ring_read >= RING)
+            return;                       /* the audio side is far behind (no output): drop */
+    } while (!__sync_bool_compare_and_swap(&ring_reserve, k, k + 1));
     snd_cmd *s = &ring[k % RING];
-    if (k - ring_read >= RING)
-        return;                           /* the audio side is far behind (no output): drop */
     s->op = op; s->a = a; s->b = b; s->c = c; s->d = d;
     __sync_synchronize();
     s->full = k + 1;

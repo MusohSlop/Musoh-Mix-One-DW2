@@ -186,8 +186,11 @@ block_40:
     SetAmbient(sp);
 #if DW2_PLATFORM == DW2_PLATFORM_PC
     {   /* the skinned model drawn without the vector unit, when it can be (port/src/native_model.c) */
-        extern int dw2_native_skinned(void *, const void *, const void *);
-        if (dw2_native_skinned(temp_s6, temp_s4, M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)))
+        /* The slot stays put when the two packet buffers alternate. The draw
+           counter restarts when this slot is given to another character. */
+        extern int dw2_native_skinned(void *, const void *, const void *, const void *, unsigned int);
+        if (dw2_native_skinned(temp_s6, temp_s4, M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C),
+                               arg0, M2C_FIELD(arg0, u16 *, 0x2C)))
             return;
     }
 #endif

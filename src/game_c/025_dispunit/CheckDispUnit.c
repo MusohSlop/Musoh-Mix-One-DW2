@@ -4,6 +4,9 @@
 #include "020_stage.h"
 #include "247_libvu0.h"
 #include "disp_slots.h"   /* DISP_UNITS slots for units, then as many for horses (EVERY UNIT DRAWN on the PC) */
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_unit_view.h"
+#endif
 
 typedef unsigned int U;
 typedef unsigned long long u64;
@@ -17,7 +20,9 @@ typedef struct DisplayFrame {
     Disp *display;
     HorseInfo *horse;
     unsigned short action;
-    char gap3e[(__SIZEOF_POINTER__ == 8 ? 0x180 - 0x5a : 0x150 - 0x3e)];
+    char gap3e[(__SIZEOF_POINTER__ == 8 ? 0x70 - 0x5a : 0x50 - 0x3e)];
+    sceVu0FVECTOR root;       /* Frame.x, y, z, w (the point used to enter the list) */
+    char gap60[(__SIZEOF_POINTER__ == 8 ? 0x180 - 0x80 : 0x150 - 0x60)];
     sceVu0FVECTOR pos;
     char gap160[0x30];
     unsigned char visible;
@@ -35,7 +40,8 @@ typedef struct DisplayFrame {
 } DisplayFrame;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-struct Disp { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#include "dw2_display_layout.h"
+struct Disp {
     char pad0[8];
     Owner *owner;
     GsCoord *coord;
@@ -44,15 +50,21 @@ struct Disp { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16
         DisplayFrame *frame;
         HorseInfo *horse;
     } actor;
-    char pad1c[0]; void *dw2_p1c; char dw2_pad1c_20[4];
+    void *model;
+    char pad20[4];
     unsigned short fade;
     signed char visible;
     char pad27[5];
     short moving;
     short level;
     sceVu0FVECTOR screen;
-    char tail[880]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_3b0[3760]; void *dw2_p1260[2]; char dw2_tail_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_1270[3760]; void *dw2_p2120[2]; char dw2_tail_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_tail_2130[24]; void *dw2_p2148; char dw2_tail_214c[28]; void *dw2_p2168; char dw2_tail_216c[28]; void *dw2_p2188; char dw2_tail_218c[28]; void *dw2_p21a8; char dw2_tail_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_tail_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_tail_21c4[28];
+    char pad40[0x3b0 - 0x40];
+    Dw2DisplaySide side[2];
+    Dw2DisplayState state;
 };
+DW2_DISPLAY_STRIDE(Disp, struct Disp);
+DW2_DISPLAY_CHECK(DispScreen, DW2_DISPLAY_AT(struct Disp, screen, 0x30, 0x50));
+DW2_DISPLAY_CHECK(DispSide, DW2_DISPLAY_AT(struct Disp, side, 0x3b0, 0x3d0));
 #else
 struct Disp {
     char pad0[8];
@@ -128,8 +140,13 @@ static __inline__ int check_view(const sceVu0FVECTOR pos, sceVu0FVECTOR screen)
     sceVu0ApplyMatrix(screen, GsVCMATRIX, in);
     z = screen[2];
     w = screen[3];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    ylim = dw2_unit_y(w, PROJECTION, 1);
+    xlim = dw2_unit_x(w, PROJECTION, 1);
+#else
     ylim = w + PROJECTION * 0.6875f;
     xlim = w + PROJECTION * 0.4375f;
+#endif
     if (limit < z && z < Fog_inf.ffar && screen[0] < xlim && -xlim < screen[0] &&
         screen[1] < ylim && -ylim < screen[1])
         return ((int)(z - limit) >> 6) + 1;
@@ -162,6 +179,15 @@ void CheckDispUnit(void)
                 continue;
             }
             level = check_view(disp->actor.frame->pos, disp->screen);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            /* Entries are grounded, but the animated pivot can bob outside
+               the picture even at rest. Keep a visible root without moving
+               the projected pivot used by the display and name plates. */
+            if (!level && dw2_full_crowd()) {
+                sceVu0FVECTOR root_screen;
+                level = check_view(disp->actor.frame->root, root_screen);
+            }
+#endif
             disp->level = level;
             if ((short)level) {
                 packet = disp->packet[DW2_FRAME_PARITY];

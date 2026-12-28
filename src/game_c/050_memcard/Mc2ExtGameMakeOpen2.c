@@ -2,6 +2,14 @@
 #include "050_memcard.h"
 
 #if DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+
+int Mc2ExtGameMakeOpen2(int step)
+{
+    return dw2_card_open_save(step, file2name, gstatus2, sizeof gstatus2, MC2_WORK_BYTES);
+}
+#else
 extern char *file2name;
 /* 0x25830-byte second save image (US .data). */
 typedef struct { unsigned int w[0x25830 / 4]; } GSTATUS2;
@@ -56,4 +64,5 @@ int Mc2ExtGameMakeOpen2(int step)
     }
     return result;
 }
+#endif
 #endif

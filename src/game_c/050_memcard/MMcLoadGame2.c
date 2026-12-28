@@ -1,5 +1,12 @@
 #include "050_memcard.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
 
+int MMcLoadGame2(int mode)
+{
+    return dw2_card_load(mode, Mc2ExtGameLoadRead);
+}
+#else
 /* Two 16-bit checksum words follow the save payload. */
 enum { SavePayloadWords = 0x1f98 / sizeof(unsigned short) };
 
@@ -64,3 +71,4 @@ int MMcLoadGame2(int result)
     }
     return 0;
 }
+#endif

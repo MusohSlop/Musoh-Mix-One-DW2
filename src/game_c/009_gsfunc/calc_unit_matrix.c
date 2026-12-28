@@ -1,4 +1,7 @@
 #include "frame_parity.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+#include "dw2_scene.h"
+#endif
 #include "mods.h"   /* the PC build's Modifications: MOD_ON and the rest are the game as it is on the PS2 */
 /* calc_unit_matrix: per-frame unit motion, coordinate matrices, wall collision and ground height.
    Loop 4 counts up in the source: loop.c reverses it and leaves a dead final value for i after the last loop, so
@@ -120,22 +123,29 @@ typedef struct CuInfo {
 } CuInfo;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct CuUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#include "dw2_display_layout.h"
+typedef struct CuUnit {
     unsigned long long hitmask;
-    CuInfo *info;               /* 0x08 */
-    CuCoord *coords;            /* 0x0c */
-    char pad10[0]; void *dw2_p10[2];
-    CuMotion *motion;           /* 0x18 */
-    char pad1c[0]; void *dw2_p1c;
-    short count;                /* 0x20 */
+    CuInfo *info;
+    CuCoord *coords;
+    void *packet[2];
+    CuMotion *motion;
+    void *model;
+    short count;
     char pad22[4];
-    signed char active;         /* 0x26 */
+    signed char active;
     char pad27[5];
-    short mode;                 /* 0x2c */
-    char pad2e[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_3b0[3760]; void *dw2_p1260[2]; char dw2_pad2e_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_1270[3760]; void *dw2_p2120[2]; char dw2_pad2e_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad2e_2130[24]; void *dw2_p2148; char dw2_pad2e_214c[28]; void *dw2_p2168; char dw2_pad2e_216c[28]; void *dw2_p2188; char dw2_pad2e_218c[28]; void *dw2_p21a8; char dw2_pad2e_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad2e_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad2e_21c4[20];
-    int mounted;                /* 0x21d8 */
-    int cell;                   /* 0x21dc */
+    short mode;
+    char pad2e[2];
+    Dw2DisplayGeometry geometry;
+    Dw2DisplayMotionBlock face_motion;
+    unsigned char pad21c4[0x21d8 - 0x21c4];
+    int mounted;
+    int cell;
 } CuUnit;
+DW2_DISPLAY_STRIDE(CuUnit, CuUnit);
+DW2_DISPLAY_CHECK(CuUnitMounted, DW2_DISPLAY_AT(CuUnit, mounted, 0x21d8, 0x223c));
+DW2_DISPLAY_CHECK(CuUnitCell, DW2_DISPLAY_AT(CuUnit, cell, 0x21dc, 0x2240));
 #else
 typedef struct CuUnit {
     unsigned long long hitmask;
@@ -185,6 +195,9 @@ void calc_unit_matrix(void)
     float (*a)[4], (*b)[4];
     float h, dist;
     int i, mode, flag, no;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+    int sample_scene = dw2_scene_begin(gGameMode);
+#endif
 
     for (i = DISP_SLOTS - 1, d = &gDData[i]; i >= 0; i--, d--) {
         CuCoord *c;
@@ -194,6 +207,9 @@ void calc_unit_matrix(void)
             CuMotion *m = d->motion;
             ee_copy16(m->prev, m->pos);
             m->oldtop = m->top;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+            if (sample_scene) dw2_scene_actor(i, d, d->info, d->coords, d->count);
+#endif
             run_motion(m, d);
         }
         {
@@ -217,10 +233,16 @@ void calc_unit_matrix(void)
             }
         }
         {
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+            extern void dw2m_pose_rows(void *, int);
+            if (sample_scene) dw2_scene_layers();
+            dw2m_pose_rows(d->coords, d->count);
+#else
             for (j = 0, c = d->coords; j < d->count; j++, c++) {
                 if (c->dirty) c->dirty = 0;
                 else ee_vu0_rotzyx_trans(c->matrix, c->angles, c->trans);
             }
+#endif
         }
         {
             CuMotion *m = d->motion;
@@ -384,6 +406,26 @@ set_y:
 
     for (i = 0, d = gDData; i < DISP_SLOTS; i++, d++) {
         if (!d->active) continue;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+        /* Warm the parent links and local rows before the next chain walks.
+           Leave the world matrices in order: riders can depend on mounts. */
+        if (i + 2 < DISP_SLOTS && d[2].active) {
+            int j;
+            CuCoord *next = d[2].coords;
+            for (j = 0; j < d[2].count; j++) {
+                __builtin_prefetch(&next[j].parent);
+                __builtin_prefetch(next[j].matrix);
+            }
+        }
+        /* The links prefetched two slots ahead now give us the output
+           buffers for the next skeleton. Keep their writes in game order. */
+        if (i + 1 < DISP_SLOTS && d[1].active) {
+            int j, frame = CU_FRAME;
+            CuCoord *next = d[1].coords;
+            for (j = 0; j < d[1].count; j++)
+                __builtin_prefetch(next[j].workm[frame], 1);
+        }
+#endif
         {
             CuCoord *mc = &d->motion->coord;
             ee_copy16(rot, mc->angles);
@@ -392,6 +434,9 @@ set_y:
             mc->dirty = 0;
         }
         calc_lwm(d);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8
+        if (sample_scene) dw2_scene_resolve(i, d->coords, &d->motion->coord, CU_FRAME, d->mounted == 1);
+#endif
         d->motion->pos[0] = d->coords[0].workm[CU_FRAME][3][0];
         d->motion->pos[1] = d->coords[0].workm[CU_FRAME][3][1];
         d->motion->pos[2] = d->coords[0].workm[CU_FRAME][3][2];

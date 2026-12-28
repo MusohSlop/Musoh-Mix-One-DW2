@@ -1,0 +1,64 @@
+Dynasty Warriors 2  /  Steam Deck
+=================================
+
+This personal copy includes the game data. Keep it private.
+
+First launch
+------------
+1. In Desktop Mode, extract the archive on the Deck into a writable folder
+   such as /home/deck/Games. Allow 8 GB of free space for the archive and
+   the extracted game together. Keep the extracted folder together.
+2. Open Steam, choose Add a Game > Add a Non-Steam Game and browse to
+   Dynasty Warriors 2.sh. If the picker hides scripts, choose All Files.
+   The script selects the Deck display and controller defaults even
+   when started directly from Desktop Mode.
+3. Leave the forced compatibility tool unchecked. Use a Gamepad layout
+   in Steam Input. Return to Gaming Mode and open the game from Non-Steam.
+
+No Windows launcher, Proton, emulator, terminal or system install is needed.
+If Steam opens and immediately returns to the library, check that the files
+were extracted on the Deck. In Dolphin, Properties > Permissions lets you
+enable execution for the script and the five dw2- programs. The game records
+the last run in dw2.log.
+
+Controls
+--------
+Press Menu at PUSH START. The title keeps the original Start message
+for every controller. During battle, Menu pauses the game. View is Select.
+The left stick moves and the right stick turns the camera. A, B, X and Y
+correspond to Cross, Circle, Square and Triangle. In the US release use A
+to confirm and B to go back. In the Japanese release use B to confirm
+and A to go back.
+
+Options > Game Options > Button Prompts follows the active controller.
+If Steam Input presents a different layout, choose Steam or another label
+set here. This changes the prompts only.
+
+Picture and sound
+-----------------
+The initial profile uses fullscreen 16:10, resolution 2x, FXAA, V-Sync
+and a 60 FPS target. Change these under Options > Graphics. For more
+headroom in crowded scenes, try resolution 1x or reduce Unit Count under
+Modifications > Visuals. The game keeps combat at its normal speed.
+
+Stage and gate cutscenes use the space in the cinematic bars to fit the
+original shot. Officer close-ups retain their full height. To show the
+remaining bars, turn off No Black Bars in Events under Modifications.
+
+The US game starts with English text, Japanese voices and subtitled
+character movies. Options > Sound switches text and voices. Options >
+Game Options switches movies. Keep the five dw2- programs with the game
+files so the language selector can switch releases.
+
+Progress and updates
+--------------------
+Use Options > Save Data to save or load your progress. This package
+includes no saved games. To transfer your progress, close both games and
+back up the Deck's "save folder". Copy the contents of the Windows
+"save folder" into the Deck's "save folder" before starting a new game.
+Keep dw2.ini from this package for handheld graphics. The two copies
+save independently.
+
+Keep the archive and extract updates into a new folder. Copy your saves
+once the new version is ready. The archive includes a file list with SHA-256
+checksums for checking a fresh extraction before the first launch.

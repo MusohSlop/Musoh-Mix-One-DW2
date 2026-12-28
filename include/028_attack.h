@@ -19,9 +19,24 @@ typedef struct Motion {
 #endif
 } Motion;
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct DData { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
- U64 hitmask;Info*info;void*parts;unsigned char pad10[0]; void *dw2_p10[2];Motion*motion;unsigned char pad1c[0]; void *dw2_p1c; unsigned char dw2_pad1c_20[6];signed char active;unsigned char pad27[5];short mode;unsigned char pad2e[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad2e_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad2e_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2e_2130[24]; void *dw2_p2148; unsigned char dw2_pad2e_214c[28]; void *dw2_p2168; unsigned char dw2_pad2e_216c[28]; void *dw2_p2188; unsigned char dw2_pad2e_218c[28]; void *dw2_p21a8; unsigned char dw2_pad2e_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2e_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad2e_21c4[28];
+#include "dw2_display_layout.h"
+typedef struct DData {
+    U64 hitmask;
+    Info *info;
+    void *parts;
+    void *packet[2];
+    Motion *motion;
+    void *model;
+    unsigned char pad20[6];
+    signed char active;
+    unsigned char pad27[5];
+    short mode;
+    unsigned char pad2e[2];
+    Dw2DisplayTail tail;
 } DData;
+DW2_DISPLAY_STRIDE(DData, DData);
+DW2_DISPLAY_CHECK(DDataActive, DW2_DISPLAY_AT(DData, active, 0x26, 0x3e));
+DW2_DISPLAY_CHECK(DDataMode, DW2_DISPLAY_AT(DData, mode, 0x2c, 0x44));
 #else
 typedef struct DData {
  U64 hitmask;Info*info;void*parts;unsigned char pad10[8];Motion*motion;unsigned char pad1c[10];signed char active;unsigned char pad27[5];short mode;unsigned char pad2e[0x21e0-0x2e];

@@ -13,6 +13,7 @@
    With DW2_FRAMES=DIR the displayed frame is written to DIR/frameNNNNN.png every DW2_FRAME_EVERY vertical blanks
    (default 30). */
 #include "dw2_host.h"
+#include "region.h"
 
 typedef unsigned int u32;
 typedef unsigned short u16;
@@ -57,7 +58,6 @@ int open(const char *path, int flags, ...);
 long write(int fd, const void *buf, __SIZE_TYPE__ n);
 int close(int fd);
 void dw2_log(const char *a, const char *b);
-static int ifloor(float f) { int i = (int)f; return i - (f < (float)i); }
 
 /* ---------------------------------------------------------------- the game's buffer arithmetic
 
@@ -194,7 +194,7 @@ static u32 area_blocks(u32 bw, int psm, u32 rows)
 
 #define RENDER_MARK 0x44573249u
 enum { RC_DRAW = 1, RC_OBJECT = 2, RC_PIXELS = 4, RC_REF = 5, RC_STATE = 6, RC_TICK = 8, RC_GRAY = 9, RC_FEEDBACK = 10,
-       RC_SKIN_UNIT = 11, RC_SKIN = 12 };
+       RC_SKIN_UNIT = 11, RC_SKIN = 12, RC_SKIN_LIST = 13 };
 static unsigned int g_fbk[3];                    /* the display's feedback, in order with the drawing (RC_FEEDBACK) */
 static volatile unsigned int dw2_draw_clock;     /* the tick the drawing is of (dw2_draw_tick) */
 static void frame_switch(u32 was, u32 now);
@@ -225,6 +225,7 @@ static u64 disp_key(void)
 extern volatile int dw2_draw_present_hold;
 #include "region.h"
 #include "dw2_regions.h"
+#include "dw2_scene.h"
 /* ---------------------------------------------------------------- the translator: draws on the host's GPU
 
    The primitives are not rasterised here: each becomes triangles for the host (dw2_host->gpu,
@@ -298,7 +299,7 @@ typedef struct gstate {                    /* everything two primitives must sha
     u64 texkey;
 } gstate;
 
-typedef struct graw { dw2_gpu_vertex v; u32 kick; } graw;
+typedef struct graw { dw2_gpu_vertex v; u16 kick, stage; } graw;
 typedef struct grun { gstate st; int type, first, n, match, ref; u32 sig, look, key; float cx, cy, ext; } grun;
 typedef struct gref { dw2_uptr addr; u32 size, key; } gref;      /* a block of data the tick drew from (r_object) */
 #define REF_MAX 8192
@@ -323,12 +324,25 @@ static graw gq[3];
 static grun *g_runs[2], *g_run;
 static graw *g_raws[2], *g_lerp;
 static int g_nrun[2], g_nraw[2], g_side, g_over[2], g_gpu_frame[2];
+static int g_want_history = 1;
+static int scene_capture; /* current tick's retained geometry, never paired with another tick */
+#if __SIZEOF_POINTER__ == 8
+static u32 scene_ticket, scene_phases;
+#endif
 static gref *g_refs[2];
 static int g_nref[2], g_ref = -1;
 /* the pictures still to show for the tick that ended: its in-between ones after the first, then its own */
-#define PEND_MAX 8
+#define PEND_MAX 9
 static struct { int id, x, y, w, h; long long due; } g_pend[PEND_MAX];
 static int g_npend, g_pend_at;
+static int scene_queue;
+static u32 scene_shows, scene_discarded;
+/* Keep the time before a show separate from its cost and attribute the
+   longest interval to the work in progress when the deadline was serviced.
+   Ordinary play logs only one summary per 120 sampled fields. */
+static struct {
+    u32 phase, peak_phase, gap, late, show, last;
+} scene_time;
 extern volatile int dw2_opening_runs;      /* the attract opening runs (dw2_pc_opening, below) */
 static int g_wide;                         /* wide pictures: columns the host's targets have on each side (DW2_OPT_WIDE) */
 static int g_hud;                          /* the side the block being drawn from belongs to: -1 left, 1 right */
@@ -680,11 +694,13 @@ static int gtex_target(u32 tbp, u32 tbw, int psm)
    (gtex_target). A texel or palette the table does not hold reads 0 (tn_why logs it). */
 void tn_xfer(u32 dir, u32 dbp, u32 dbw, u32 dpsm, u32 dx, u32 dy, u32 w, u32 h, u32 tag);
 int tn_texels(u32 psm, u32 tbp, u32 tbw, u32 x0, u32 y0, u32 w, u32 h, u32 *out, unsigned char *sub);
+int tn_indexed(u32 psm, u32 tbp, u32 tbw, u32 w, u32 h, const u32 *palette, u32 *out);
 int tn_palette(u64 t0, u32 *clut, int *is16);
 u64 tn_content(u32 lo, u32 hi);
 void tn_report(char *line, unsigned int size);
 const unsigned int *r_pixels_get(unsigned long long t0, int *w, int *h);   /* render.c */
 static u32 tn_clut[512];                   /* the palette of the texture being decoded */
+static const u32 *tn_entries;              /* current palette, based at its first active entry */
 static int tn_16;                          /* its entries are 16-bit */
 static u32 tn_stats[8];                    /* decodes from the table; a picture the table does not hold; texels under
                                               another format's load; a palette or format the table does not hold */
@@ -715,8 +731,8 @@ static u32 tn_colour(u64 t0, u32 psm, u32 v)
     case PSMCT32: return v;
     case PSMCT24: return v | ((rs.aem && !(v & 0xffffff)) ? 0 : rs.ta0 << 24);
     case PSMCT16: case PSMCT16S: return c16to32(v, rs.aem, rs.ta0, rs.ta1);
-    case PSMT8: case PSMT8H: v = tn_clut[v & 255]; break;
-    default: v = tn_clut[(bits(t0, 56, 5) & 15) * 16 + (v & 15)]; break;
+    case PSMT8: case PSMT8H: v = tn_entries[v & 255]; break;
+    default: v = tn_entries ? tn_entries[v & 15] : tn_clut[(bits(t0, 56, 5) & 15) * 16 + (v & 15)]; break;
     }
     return tn_16 ? c16to32(v, rs.aem, rs.ta0, rs.ta1) : v;
 }
@@ -731,10 +747,12 @@ static u64 tn_clut_hash(u64 t0)
     u32 psm = bits(t0, 20, 6), i, n, at, gen = tn_written();
     u64 h = 0xcbf29ce484222325ull, key = ((t0 >> 37) & 0xffffff) | (u64)(psm == PSMT8) << 24 | 1ull << 40;
     struct tpc *c;
+    tn_entries = 0;
     if (psm == PSMT8H || psm == PSMT4HL || psm == PSMT4HH) {
         tn_stats[3]++;
         tn_why(t0, "a palette format the table does not keep: its entries read 0");
         __builtin_memset(tn_clut, 0, sizeof tn_clut);
+        tn_entries = tn_clut;
         tn_16 = 0;
         return 0x5a5a5a5a5a5a5a5bull;
     }
@@ -762,17 +780,18 @@ static u64 tn_clut_hash(u64 t0)
         c->is16 = tn_16;
         c->h = h;
     } else {
-        __builtin_memcpy(tn_clut + at, c->e, n * 4);
         tn_16 = c->is16;
         h = c->h;
     }
+    /* gtex_get and its optional decode run on one thread. Until the next
+       lookup the cached entries are live. No 1 KiB copy on a cache hit. */
+    tn_entries = c->e;
     return h | 1;
 }
 
 /* the texels (x0, y0, w, h) of t0 as colours into out[], from the table (its palette in tn_clut) */
 static void tn_fetch(u64 t0, int x0, int y0, int w, int h, u32 *out)
 {
-    static unsigned char *sub;
     u32 psm = bits(t0, 20, 6), n = (u32)(w * h), i;
     int x, y, ns, pw, ph;
     const unsigned int *pp;
@@ -783,9 +802,19 @@ static void tn_fetch(u64 t0, int x0, int y0, int w, int h, u32 *out)
         tn_stats[0]++;
         return;
     }
-    if (!sub)
-        sub = dw2_big_alloc(1024 * 1024);
-    ns = tn_texels(psm, bits(t0, 0, 14), bits(t0, 14, 6), (u32)x0, (u32)y0, (u32)w, (u32)h, out, sub);
+    ns = -1;
+    if (!x0 && !y0 && (psm == PSMT4 || psm == PSMT8) && n >= 256) {
+        u32 palette[256], count = psm == PSMT4 ? 16 : 256;
+        for (i = 0; i < count; i++)
+            palette[i] = tn_colour(t0, psm, i);
+        ns = tn_indexed(psm, bits(t0, 0, 14), bits(t0, 14, 6), (u32)w, (u32)h, palette, out);
+    }
+    if (ns < 0) {
+        ns = tn_texels(psm, bits(t0, 0, 14), bits(t0, 14, 6), (u32)x0, (u32)y0, (u32)w, (u32)h, out, 0);
+        if (ns >= 0)
+            for (i = 0; i < n; i++)
+                out[i] = tn_colour(t0, psm, out[i]);
+    }
     if (ns < 0) {
         __builtin_memset(out, 0, n * 4);
         if (ns == -2) {
@@ -797,8 +826,6 @@ static void tn_fetch(u64 t0, int x0, int y0, int w, int h, u32 *out)
         }
         return;
     }
-    for (i = 0; i < n; i++)
-        out[i] = tn_colour(t0, psm, out[i]);
     if (ns) {
         tn_stats[2]++;
         tn_why(t0, "from the table, texels under another format's load read as 0 (not the texture's)");
@@ -811,7 +838,7 @@ static gtex *gtex_get(const rsetup *c)
     u64 t0 = tex_word(c), key, ch, content;
     int found, ti, pw_, ph_;
     u32 tbp = bits(t0, 0, 14), tbw = bits(t0, 14, 6), set, m;
-    int psm = (int)bits(t0, 20, 6), w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), i, x, y;
+    int psm = (int)bits(t0, 20, 6), w = 1 << bits(t0, 26, 4), h = 1 << bits(t0, 30, 4), i;
     gtex *e = 0, *victim = 0;
     if (w > 1024 || h > 1024)
         return 0;
@@ -1138,7 +1165,7 @@ static void gpu_xfer(void)
     int spsm = (int)rs.x.spsm, dpsm = (int)rs.x.dpsm;
     int sx = (int)rs.x.sx, sy = (int)rs.x.sy, dx = (int)rs.x.dx, dy = (int)rs.x.dy;
     int w = (int)rs.x.w, h = (int)rs.x.h, i;
-    u32 m, lo, hi;
+    u32 lo, hi;
     int screen = 0, src = -1;
     if (dir != 0 && dir != 2)
         return;
@@ -1219,6 +1246,12 @@ static int disp_rows(void)
     return h <= 0 || h > 512 ? 256 : h;
 }
 
+/* Only consecutive identical rows within one list can take this shortcut.
+   Resampling a target after a draw must still see its new generation. */
+volatile int dw2_skin_between;
+volatile int dw2_skin_compute;             /* compact poses only for original pictures */
+static int g_static_texture;
+static const gtex *g_static_entry;
 static void g_state_build(const rsetup *c, const rprim *attr)
 {
     int fromfb = 0;
@@ -1290,9 +1323,12 @@ static void g_state_build(const rsetup *c, const rprim *attr)
     n.fst = (int)attr->fst;
     n.tw = 1 << bits(c->tex, 26, 4);
     n.th = 1 << bits(c->tex, 30, 4);
+    g_static_texture = 0;
     if (attr->tme && !notex) {
         gtex *e = gtex_get(c);
         if (e) {
+            g_static_texture = e->valid && !e->part && !e->tsrc && !e->fromfb && !e->tmask;
+            g_static_entry = e;
             e->used_tick = g_tick;
             n.texture = e->handle;
             fromfb = e->fromfb;
@@ -1317,6 +1353,72 @@ static void g_state_build(const rsetup *c, const rprim *attr)
         n.thalf = fromfb;
     }
     g_st = n;
+}
+
+/* Only indexed model textures outside all render targets are stable. A load,
+   a new target layout, a texture eviction or a change of draw state forces
+   the normal path. Preserve the target LRU order even on a hit. */
+typedef struct { u64 span; u32 index; } skin_binding;
+static skin_binding *skin_state(void)
+{
+    typedef struct {
+        rsetup setup;
+        rprim attr;
+        gstate st;
+        const gtex *texture;
+        u64 texa;
+        u32 tick, writes, owners, fog;
+        int ymul;
+        skin_binding binding;
+    } entry;
+#if __SIZEOF_POINTER__ == 8
+    static entry cache[512];
+#else
+    static entry cache[128];
+#endif
+    const rsetup *c = cur_setup();
+    const rprim *a = cur_prim();
+    u32 tn_written(void);
+    u32 psm = bits(c->tex, 20, 6);
+    entry *e;
+    if (!a->tme || (psm != PSMT8 && psm != PSMT4) || dw2_skin_between) {
+        g_state_build(c, a);
+        return 0;
+    }
+#if __SIZEOF_POINTER__ == 8
+    {
+        /* Several strips share a texture and alternate wrap or primitive.
+           Spread those variants out. The full state checks below still
+           decide whether the cached texture and targets can be reused. */
+        u64 key = c->tex ^ (c->tex >> 31) ^
+                  (c->wms | c->wmt << 2 | c->minu << 4 | c->minv << 14) ^
+                  ((u64)(a->type | a->abe << 3 | a->fge << 4 | a->ctxt << 5) << 24);
+        e = &cache[(key * 0x9e3779b97f4a7c15ull) >> 55];
+    }
+#else
+    e = &cache[((c->tex ^ (c->tex >> 31)) * 0x9e3779b97f4a7c15ull) >> 57];
+#endif
+    if (e->texture && e->tick == g_tick && e->owners == g_own_gen && e->writes == tn_written() &&
+        e->texa == texa_key() && e->fog == rs.fogcol && e->ymul == g_ymul && e->st.hud == g_hud &&
+        e->texture->valid && !e->texture->part && !e->texture->fromfb && !e->texture->tsrc &&
+        e->texture->handle == e->st.texture && !__builtin_memcmp(&e->setup, c, sizeof *c) &&
+        !__builtin_memcmp(&e->attr, a, sizeof *a)) {
+        g_st = e->st;
+        gt[g_st.target].age = ++g_age;
+        if (g_st.ztarget >= 0) gt[g_st.ztarget].age = ++g_age;
+        g_static_texture = 1;
+        return &e->binding;
+    }
+    g_state_build(c, a);
+    if (g_static_texture && g_st.texture >= 0 && g_st.target >= 0) {
+        e->setup = *c; e->attr = *a; e->st = g_st;
+        e->texture = g_static_entry;
+        e->texa = texa_key(); e->fog = rs.fogcol; e->ymul = g_ymul;
+        e->tick = g_tick; e->writes = tn_written(); e->owners = g_own_gen;
+        e->binding.span = 0;
+        return &e->binding;
+    }
+    return 0;
 }
 
 /* ---------------------------------------------------------------- primitives */
@@ -1350,6 +1452,28 @@ static void g_bg_bars(const gstate *st, float z)
     }
     gb_n += 12;
     g_bars_black = 1;
+}
+
+/* DW2_SPRITELOG=N: after vertical blank N, each textured sprite once (by its texture coordinates): corners, texture
+   coordinates, texture size, the draw's flags */
+static int sprite_log_from = -1;            /* (draw_start reads it) */
+static __attribute__((noinline, cold)) void sprite_log(const gstate *st, const dw2_gpu_vertex *a, const dw2_gpu_vertex *b,
+                                                       float ua, float va, float ub, float vb)
+{
+    static int n;
+    static float seen[400][4];
+    char line[200];
+    int k;
+    if (n == 400 || !(st->flags & G_TME) || dw2_vblanks() <= (unsigned int)sprite_log_from)
+        return;
+    for (k = 0; k < n; k++)
+        if (seen[k][0] == ua && seen[k][1] == va && seen[k][2] == ub && seen[k][3] == vb)
+            return;
+    seen[n][0] = ua; seen[n][1] = va; seen[n][2] = ub; seen[n][3] = vb;
+    n++;
+    snprintf(line, sizeof line, "x %.3f..%.3f y %.3f..%.3f u %.3f..%.3f v %.3f..%.3f of %d x %d flags %x%s", a->x, b->x,
+             a->y, b->y, ua, ub, va, vb, st->tw, st->th, st->flags, ub < ua || vb < va ? " (backwards)" : "");
+    dw2_log("sprite: ", line);
 }
 
 static void g_emit(const gstate *st, int type, const graw *q)
@@ -1423,28 +1547,8 @@ static void g_emit(const gstate *st, int type, const graw *q)
         const dw2_gpu_vertex *a = &q[0].v, *b = &q[1].v;
         float ua = a->s / a->q, va = a->t / a->q, ub = b->s / b->q, vb = b->t / b->q;
         int k;
-        {   /* DW2_SPRITELOG=N: after vertical blank N, each textured sprite once (by its texture coordinates):
-               corners, texture coordinates, texture size, the draw's flags */
-            static int from = -2, left = 400;
-            static float seen[400][4];
-            if (from == -2) {
-                const char *e = getenv("DW2_SPRITELOG");
-                from = e ? atoi(e) : -1;
-            }
-            if (from >= 0 && left > 0 && (st->flags & G_TME) && dw2_vblanks() > (unsigned int)from) {
-                for (k = 0; k < 400 - left; k++)
-                    if (seen[k][0] == ua && seen[k][1] == va && seen[k][2] == ub && seen[k][3] == vb)
-                        break;
-                if (k == 400 - left) {
-                    char line[200];
-                    seen[k][0] = ua; seen[k][1] = va; seen[k][2] = ub; seen[k][3] = vb;
-                    left--;
-                    snprintf(line, sizeof line, "x %.3f..%.3f y %.3f..%.3f u %.3f..%.3f v %.3f..%.3f of %d x %d flags %x%s", a->x, b->x, a->y, b->y,
-                             ua, ub, va, vb, st->tw, st->th, st->flags, ub < ua || vb < va ? " (backwards)" : "");
-                    dw2_log("sprite: ", line);
-                }
-            }
-        }
+        if (sprite_log_from >= 0)
+            sprite_log(st, a, b, ua, va, ub, vb);
         for (k = 0; k < 6; k++) {
             static const u8 cx[6] = { 0, 1, 0, 1, 1, 0 }, cy[6] = { 0, 0, 1, 0, 1, 1 };
             o[k].x = cx[k] ? b->x : a->x;
@@ -1515,42 +1619,21 @@ extern char GdPlPkt[] __attribute__((weak)), GdEnPkt[] __attribute__((weak)), Gd
             focus_buff[] __attribute__((weak)), unit_buff[] __attribute__((weak)), player_buff[] __attribute__((weak)),
             player_buff_child[] __attribute__((weak)), compass[] __attribute__((weak));
 
-/* Blocks the game's PC code marks for a wide picture (dw2_gpu_wide_mark), as the HUD's groups above are known by
-   their addresses: side -1 or 1 moves the block out with that edge of the picture; 2 leaves it where it is but
-   does not cut it at the game's 640 (text that runs across the whole picture). A mark holds for the tick it is
-   made in and the four after it, so what is drawn every tick is marked every tick. (Four: the game builds its
-   packets in two buffers in turn, so a block is marked every other tick, and it is drawn two ticks after.) */
-#define MARK_MAX 1600
-#define MARK_TICKS 4
-static struct { rname addr; u32 size, tick; int side; } g_marks[MARK_MAX];
-static int g_nmark;
-
-void dw2_gpu_wide_mark(const void *at, unsigned int size, int side)
-{
-    rname addr = (rname)at;
-    int i, spare = -1;
-    for (i = 0; i < g_nmark; i++) {
-        if (g_marks[i].addr == addr)
-            break;
-        if (spare < 0 && g_marks[i].tick + MARK_TICKS < g_tick)
-            spare = i;
-    }
-    if (i == g_nmark) {
-        if (spare >= 0)
-            i = spare;
-        else if (g_nmark < MARK_MAX)
-            g_nmark++;
-        else
-            return;
-    }
-    g_marks[i].addr = addr; g_marks[i].size = size; g_marks[i].side = side; g_marks[i].tick = g_tick;
-}
-
 static int g_hud_side(rname addr)
 {
     static const struct { char *at; u32 size; int side; } hud[] = {
-        { GdPlPkt, 14784, -1 },            /* the player's gauge and name: bottom left */
-        { GdEnPkt, 22496, -1 },            /* the enemy officer's: top left */
+        /* The two left gauges vary with the text packets in 071_gagedisp/_data.c.
+           A US range in a Japanese build also covers the right-side morale
+           gauge. The shared game reserves the largest slot for each name. */
+#if defined(DW2_UNIFIED) || DW2_REGION == DW2_REGION_DE
+        { GdPlPkt, 18368, -1 }, { GdEnPkt, 29664, -1 },
+#elif DW2_REGION == DW2_REGION_FR
+        { GdPlPkt, 17856, -1 }, { GdEnPkt, 28640, -1 },
+#elif DW2_REGION == DW2_REGION_JP
+        { GdPlPkt, 7616, -1 }, { GdEnPkt, 8576, -1 },
+#else
+        { GdPlPkt, 14784, -1 }, { GdEnPkt, 22496, -1 },
+#endif
         { GdMrPkt, 1344, 1 },              /* morale: top right */
         { KCntPkt, 9600, 1 },              /* the K.O. count: bottom right */
 #if __SIZEOF_POINTER__ == 8
@@ -1570,20 +1653,22 @@ static int g_hud_side(rname addr)
     for (i = 0; i < sizeof hud / sizeof hud[0]; i++)
         if (hud[i].at && addr - (rname)hud[i].at < hud[i].size)
             return hud[i].side;
-    for (i = 0; i < (unsigned int)g_nmark; i++)
-        if (addr - g_marks[i].addr < g_marks[i].size && g_marks[i].tick + MARK_TICKS >= g_tick)
-            return 16 + g_marks[i].side;       /* (a marked block: 15, 17 or 18) */
     return 0;
 }
 
+/* what the draws from here on are of: a block's address and size, and above bit 24 its mark (draw2d.c
+   dw2_gpu_wide_mark: 15, 17 or 18) */
 static void g_source(rname addr, u32 qwc)
 {
     int side = addr ? g_hud_side(addr) : 0;
+    if (!side)
+        side = (int)(qwc >> 24);
+    qwc &= 0xffffffu;
     if (side != g_hud) {
         g_hud = side;
         g_dirty = 1;
     }
-    if (!addr || g_nref[g_side] >= REF_MAX) {
+    if (!addr || g_over[g_side] || g_nref[g_side] >= REF_MAX) {
         g_ref = -1;
         return;
     }
@@ -1593,7 +1678,7 @@ static void g_source(rname addr, u32 qwc)
     g_refs[g_side][g_ref].key = 0;
 }
 
-static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
+static void gpu_vertex(s32 x, s32 y, float z, u32 f, int kick, int stage)
 {
     int type = (int)rs.prim.type, i;
     graw v;
@@ -1604,7 +1689,9 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
         if (g_newprim)
             g_nv = 0;
         g_newprim = 0;
-        if (g_nrun[g_side] < RUN_MAX) {
+        /* Once this picture cannot be interpolated (e.g. a GPU-skinned model),
+           no later vertex or reference in it will be read by the interpolator. */
+        if (!g_over[g_side] && g_nrun[g_side] < RUN_MAX) {
             g_run = &g_runs[g_side][g_nrun[g_side]++];
             g_run->st = g_st;
             g_run->type = type;
@@ -1629,7 +1716,7 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
     }
     v.v.x = (float)(x - g_st.ofx) / 16.0f;
     v.v.y = (float)(y - g_st.ofy) / 16.0f;
-    v.v.z = (float)(z > g_st.zmax ? g_st.zmax : z) * g_st.zscale;
+    v.v.z = (z > g_st.zmax ? g_st.zmax : z) * g_st.zscale;
     v.v.rgba = rs.rgba;
     if (g_st.fst) {
         v.v.s = (float)rs.u / 16.0f;
@@ -1645,8 +1732,10 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
                                                the field as the PS2 draws it, half a line lower in every second
                                                one. Here the pictures do not move, so neither may the V. */
     v.v.f = (float)f;
-    v.kick = (u32)kick;
-    g_run_push(&v);
+    v.kick = (u16)kick;
+    v.stage = stage && !g_st.fst;
+    if (!g_over[g_side])
+        g_run_push(&v);
     g_step(&g_st, type, gq, &g_nv, &v);
 }
 
@@ -1654,8 +1743,8 @@ static void gpu_vertex(s32 x, s32 y, u32 z, u32 f, int kick)
 
    A batch the host's GPU computes (dw2_host.h dw2_gpu_skin), drawn with the state its material and state words
    left, as gpu_vertex would draw its vertices: the drawing state built, the target marked drawn, a scene draw (in a
-   wide picture over the whole width, as g_emit does with what is not flat). Its primitives are not kept for the
-   pictures between two ticks (the model thread computes on the CPU when there are such pictures: dw2_skin_gpu).
+   wide picture over the whole width, as g_emit does with what is not flat). Interpolated skinned models retain
+   their unit transforms and ordered spans separately from the ordinary vertices.
 
    A battle's crowd is a few hundred batches a model, ten-odd triangles each: batches that follow each other with
    one drawing state wait in `sk` and go to the host as one call (one draw there), with the units' blocks they need
@@ -1666,12 +1755,245 @@ volatile int dw2_skin_gpu;                 /* the drawing thread can draw skinne
 #define SK_UNITS (2u << 20)
 static struct {
     int n;                                 /* batches waiting */
+    int before;                            /* replay after this many ordinary runs */
     gstate st;                             /* their drawing state */
-    dw2_gpu_skin_row *row;
+    u64 span_id;
+    u32 textures[32], ntex, limit;
+    u32 wraps[64], allow_wrap, stage_sizes, varied;
+    unsigned char indices[SK_ROWS];
+    dw2_gpu_skin_row *row, *scratch;
     u8 *units;                             /* the units' blocks: lo the first the waiting batches need, cur the last */
+    u8 *retained;                         /* contiguous scene inputs until their last use in this field */
     u32 used, cur, lo, have;
+    u32 frame, span_frame, compact, borrowed;
 } sk;
 static const dw2_gpu_api *gpu_host;        /* the host's own table (gpu is g_api, its calls behind g_skin_flush) */
+
+/* A 120 Hz picture reuses this tick's draw order, material spans and mesh
+   references. Only the previous tick's pose blocks outlive presentation.
+   The stable slot, model and consecutive draw number must all agree. */
+/* Terrain can fill the entire 32 MiB model pool on its own. It is
+   immutable and expires with this field, so it needs neither the other
+   history side nor a mixed pose. Keep a single separate copy. */
+#define SCENE_STAGE_BYTES (96u << 20)
+#if __SIZEOF_POINTER__ == 8
+/* The send thread writes complete, immutable terrain blocks. Their
+   commands publish the offsets through q_head. Unlike the command
+   queue, storage stays pinned through all camera samples of a field.
+   Positions count quadwords, including any gap at the wrap. */
+#define CELL_QW (1u << 20)
+static struct {
+    u32 *data;
+    u32 head;
+    u32 consumed __attribute__((aligned(64)));
+    _Atomic(u32) released;
+} cells;
+
+static int cell_reserve(u32 words, u32 *start)
+{
+    u32 at = cells.head, tail = __atomic_load_n(&cells.released, __ATOMIC_ACQUIRE);
+    u32 left = CELL_QW - (at & (CELL_QW - 1));
+    if (left < words) at += left;
+    if (at + words - tail > CELL_QW) return 0;
+    if (!cells.data) cells.data = dw2_big_alloc(CELL_QW * 16);
+    *start = at;
+    cells.head = at + words;
+    return 1;
+}
+
+static u32 *cell_data(u32 at)
+{
+    return cells.data + (at & (CELL_QW - 1)) * 4;
+}
+
+static void cell_release(void)
+{
+    __atomic_store_n(&cells.released, cells.consumed, __ATOMIC_RELEASE);
+}
+
+#define POSE_UNITS 16384
+#define POSE_BYTES (32u << 20)
+#define POSE_ROWS (1024u << 10)
+#else
+#define POSE_UNITS 8192
+#define POSE_BYTES (16u << 20)
+#define POSE_ROWS (512u << 10)
+#endif
+#define POSE_HASH (POSE_UNITS * 2)
+#define POSE_SPANS 16384
+typedef struct {
+    u64 slot, model;
+    u32 serial, at, size, previous;
+} pose_unit;
+typedef struct {
+    u32 count, bytes;
+    u32 hash[POSE_HASH];
+    pose_unit unit[POSE_UNITS];
+    u8 *data;
+} pose_frame;
+#if __SIZEOF_POINTER__ == 8
+typedef struct {
+    dw2_scene_pose pose;
+    u32 at;
+} scene_model;
+#endif
+typedef struct {
+    int before;
+    gstate st;
+    u32 at, size, first, rows, ntex, textures[32];
+    u32 varied, wraps[64], stage;
+    const u8 *terrain;
+    u64 capture_id;
+} pose_span;
+static struct {
+    pose_frame *frame;
+    pose_span *span;
+    dw2_gpu_skin_row *row;
+    u8 *index, *mixed, *stage;
+    u32 stage_bytes;
+    u32 spans, rows, pairs, singles, misses;
+    u64 next_id;
+#if __SIZEOF_POINTER__ == 8
+    u32 model_count;
+    scene_model model[POSE_UNITS];
+#endif
+} poses;
+
+static void pose_overflow(u32 bytes, int rows)
+{
+    if (poses.misses++ < 3) {
+        char line[184];
+        const pose_frame *p = poses.frame ? &poses.frame[g_side] : 0;
+        snprintf(line, sizeof line, "tick %u falling back at %u units, %u model bytes, %u stage bytes, %u rows, %u spans, next %u bytes and %d rows",
+                 dw2_draw_clock, p ? p->count : 0, p ? p->bytes : 0, poses.stage_bytes, poses.rows, poses.spans, bytes, rows);
+        dw2_log("pose history: ", line);
+    }
+    g_over[g_side] = 1;
+}
+
+static u8 *pose_save(const u32 *block, u32 bytes, const u32 *ids, u32 serial)
+{
+    pose_frame *cur, *prev;
+    pose_unit *p;
+    u32 h, i;
+    if (!poses.frame) {
+        poses.frame = dw2_big_alloc(2 * sizeof *poses.frame);
+        __builtin_memset(poses.frame, 0, 2 * sizeof *poses.frame);
+        for (i = 0; i < 2; ++i)
+            poses.frame[i].data = dw2_big_alloc(POSE_BYTES);
+        poses.mixed = dw2_big_alloc(POSE_BYTES);
+        poses.span = dw2_big_alloc(POSE_SPANS * sizeof *poses.span);
+        poses.row = dw2_big_alloc(POSE_ROWS * sizeof *poses.row);
+        poses.index = dw2_big_alloc(POSE_ROWS);
+    }
+    if (scene_capture && bytes >= 32 && block[6] == DW2_RAW_STAGE) {
+        u8 *dst;
+        if (bytes < 18 * 16 || bytes > SCENE_STAGE_BYTES - poses.stage_bytes) {
+            pose_overflow(bytes, 0);
+            return 0;
+        }
+        if (sk.borrowed) {
+            poses.stage_bytes += bytes;
+            return (u8 *)block;
+        }
+        if (!poses.stage) poses.stage = dw2_big_alloc(SCENE_STAGE_BYTES);
+        dst = poses.stage + poses.stage_bytes;
+        __builtin_memcpy(dst, block, bytes);
+        poses.stage_bytes += bytes;
+        return dst;
+    }
+    cur = &poses.frame[g_side];
+    prev = &poses.frame[g_side ^ 1];
+    if (cur->count == POSE_UNITS || bytes > POSE_BYTES - cur->bytes || bytes < 10 * 16) {
+        pose_overflow(bytes, 0);
+        return 0;
+    }
+    p = &cur->unit[cur->count];
+    p->slot = ids ? ids[0] | (u64)ids[1] << 32 : 0;
+    p->model = ids ? ids[2] | (u64)ids[3] << 32 : 0;
+    p->serial = serial;
+    p->at = cur->bytes;
+    p->size = bytes;
+    p->previous = ~0u;
+    __builtin_memcpy(cur->data + cur->bytes, block, bytes);
+    cur->bytes += bytes;
+    h = (u32)((p->slot * 0x9e3779b97f4a7c15ull) >> 50);
+    if (!scene_capture && p->slot && serial > 1) {
+        for (i = h; prev->hash[i]; i = (i + 1) & (POSE_HASH - 1)) {
+            const pose_unit *a = &prev->unit[prev->hash[i] - 1];
+            if (p->slot == a->slot && p->model == a->model && bytes == a->size && (a->serial + 1 == serial || a->serial == serial)) {
+                /* Bone zero's translation in camera space. A cut, a jump
+                   through the near plane or a teleport uses the new pose. */
+                const float *x = (const float *)(prev->data + a->at) + 9 * 4;
+                const float *y = (const float *)block + 9 * 4;
+                if (x[3] > 1 && y[3] > 1 && __builtin_fabsf(x[3] - y[3]) < 1200.0f &&
+                    __builtin_fabsf(x[0] / x[3] - y[0] / y[3]) < 120.0f &&
+                    __builtin_fabsf(x[1] / x[3] - y[1] / y[3]) < 96.0f)
+                    p->previous = a->at;
+                break;
+            }
+        }
+    }
+    if (!scene_capture && p->slot) {
+        while (cur->hash[h]) h = (h + 1) & (POSE_HASH - 1);
+        cur->hash[h] = cur->count + 1;
+    }
+    cur->count++;
+    return scene_capture ? cur->data + p->at : 0;
+}
+
+static void pose_capture(void)
+{
+    u32 size = sk.used - sk.lo;
+    int stage = scene_capture && sk.compact == 2;
+    u32 end = stage ? poses.stage_bytes : poses.frame ? poses.frame[g_side].bytes : 0;
+    pose_span *s;
+    if (!poses.frame || poses.spans >= POSE_SPANS || (u32)sk.n > POSE_ROWS - poses.rows ||
+        size > end) {
+        pose_overflow(size, sk.n);
+        return;
+    }
+    s = &poses.span[poses.spans++];
+    s->stage = stage;
+    s->terrain = stage && sk.borrowed ? sk.retained + sk.lo : 0;
+    s->capture_id = scene_capture ? ((u64)g_tick << 32) | (u32)++poses.next_id : 0;
+    s->before = sk.before;
+    s->st = sk.st;
+    s->at = end - size;
+    s->size = size;
+    s->first = poses.rows;
+    s->rows = (u32)sk.n;
+    s->ntex = sk.ntex;
+    s->varied = sk.varied;
+    if (sk.varied)
+        __builtin_memcpy(s->wraps, sk.wraps, sk.ntex * 2 * sizeof *sk.wraps);
+    __builtin_memcpy(s->textures, sk.textures, sk.ntex * sizeof *s->textures);
+    if (sk.row != poses.row + poses.rows)
+        __builtin_memcpy(poses.row + poses.rows, sk.row, sk.n * sizeof *sk.row);
+    __builtin_memcpy(poses.index + poses.rows, sk.indices, sk.n);
+    poses.rows += sk.n;
+}
+
+/* A captured block already has stable storage for this entire field.
+   Borrow a contiguous range for the original submit, too. If capture
+   fails halfway through a span, preserve all pending units in sk.units. */
+static void skin_detach(void)
+{
+    if (sk.retained) {
+        __builtin_memcpy(sk.units, sk.retained, sk.used);
+        sk.retained = 0;
+    }
+}
+
+static void skin_store(const u32 *block, u32 bytes, u8 *saved)
+{
+    if (!sk.used) sk.retained = saved;
+    if (sk.retained && saved != sk.retained + sk.used) skin_detach();
+    if (!sk.retained) __builtin_memcpy(sk.units + sk.used, block, bytes);
+    sk.cur = sk.used;
+    sk.used += bytes;
+    sk.have = 1;
+}
 
 static void g_skin_flush(void)
 {
@@ -1679,17 +2001,27 @@ static void g_skin_flush(void)
     dw2_gpu_skin s;
     if (!sk.n)
         return;
+    if ((scene_capture || (!sk.compact && dw2_skin_between)) && !g_over[g_side])
+        pose_capture();
     g_draw_of(&sk.st, &d);
     df = d;
     s.ofx = sk.st.ofx; s.ofy = sk.st.ofy;
     s.zmax = sk.st.zmax; s.zscale = sk.st.zscale;
     s.fst = sk.st.fst; s.iip = sk.st.iip; s.thalf = sk.st.thalf;
+    s.textures = sk.textures;
+    s.ntextures = sk.ntex;
+    s.texture_indices = sk.indices;
+    s.model_frame = sk.span_frame;
+    s.wraps = sk.varied ? sk.wraps : 0;
+    s.projection = 0;
+    s.capture_id = scene_capture && !g_over[g_side] ? poses.span[poses.spans - 1].capture_id : 0;
     g_host[0]++;
     g_stats[0]++;
-    G_HOST(1, gpu_host->skin_draw(&d, g_draw_failed(&sk.st, &df) ? &df : 0, &s, sk.row, sk.n, sk.units + sk.lo, sk.used - sk.lo));
+    G_HOST(1, gpu_host->skin_draw(&d, g_draw_failed(&sk.st, &df) ? &df : 0, &s, sk.row, sk.n, (sk.retained ? sk.retained : sk.units) + sk.lo, sk.used - sk.lo));
     sk.n = 0;
     if (sk.cur) {                          /* only the last unit's block is kept (its weapons may follow) */
-        __builtin_memmove(sk.units, sk.units + sk.cur, sk.used - sk.cur);
+        if (sk.retained) sk.retained += sk.cur;
+        else __builtin_memmove(sk.units, sk.units + sk.cur, sk.used - sk.cur);
         sk.used -= sk.cur;
         sk.cur = 0;
     }
@@ -1697,73 +2029,220 @@ static void g_skin_flush(void)
 }
 
 /* RC_SKIN_UNIT: a unit's block (qwc quadwords) for the batches after it */
-static void g_skin_unit(const u32 *block, u32 qwc)
+static void g_skin_unit(const u32 *block, u32 qwc, const u32 *ids, u32 serial, u32 borrowed)
 {
     u32 n = qwc * 16;
     if (!sk.units) {
         sk.units = dw2_big_alloc(SK_UNITS);
-        sk.row = dw2_big_alloc(SK_ROWS * sizeof *sk.row);
+        sk.scratch = sk.row = dw2_big_alloc(SK_ROWS * sizeof *sk.row);
     }
-    if (!qwc || n > SK_UNITS / 2) {
+    if (qwc < 2 || qwc > SK_UNITS / 32) {
         sk.have = 0;
         return;
     }
-    if (sk.used + n > SK_UNITS) {
+    u32 compact = block[6] == DW2_RAW_STAGE ? 2 : block[6] == DW2_RAW_POSE;
+    if (!scene_capture || g_over[g_side]) borrowed = 0;
+    /* A span must use one contiguous allocation. End it on ring wrap,
+       when switching to inline packets, or after a failed capture. */
+    if (sk.used + n > SK_UNITS || sk.compact != compact || borrowed != sk.borrowed ||
+        (borrowed && sk.used && (!sk.retained || sk.retained + sk.used != (const u8 *)block))) {
         g_skin_flush();
         sk.used = sk.cur = 0;              /* (the last block is not needed any more: this one follows it) */
     }
-    __builtin_memcpy(sk.units + sk.used, block, n);
-    sk.cur = sk.used;
-    sk.used += n;
-    sk.have = 1;
+    sk.compact = compact;
+    sk.borrowed = borrowed;
+#if __SIZEOF_POINTER__ == 8
+    /* Pin the snapshot when its first model arrives. A long driver call
+       later in the field must not let the producer recycle this pose. */
+    if (scene_capture && !scene_ticket && ids && (serial & DW2_SCENE_TAG)) {
+        scene_ticket = serial;
+        scene_phases = dw2_scene_acquire(serial);
+    }
+#endif
+    u8 *saved = 0;
+    if ((scene_capture || (!sk.compact && dw2_skin_between)) && !g_over[g_side]) {
+        saved = pose_save(block, n, ids, serial);
+    }
+    sk.frame = ids || dw2_skin_between ? 0 : serial;
+    if (sk.n && sk.span_frame != sk.frame) sk.span_frame = 0;
+    skin_store(block, n, saved);
 }
 
-static void g_skin(const u32 *p)
+static u32 skin_wrap(const gstate *s, int axis)
 {
-    dw2_gpu_skin_row *r;
+    /* The game stores each texture dimension as a four-bit exponent.
+       Keep it beside the clamp for mixed-size terrain materials. */
+    u32 size = 0;
+    if (sk.stage_sizes && sk.compact == 2) {
+        u32 dim = axis ? s->th : s->tw;
+        if (dim && dim <= 32768 && !(dim & (dim - 1)))
+            size = (1u << 26) | ((u32)__builtin_ctz(dim) << 22);
+    }
+    return size | (u32)s->clamp[axis * 2] | ((u32)s->clamp[axis * 2 + 1] << 10) |
+           (((s->flags >> (axis ? G_WMT_SHIFT : G_WMS_SHIFT)) & 3u) << 20);
+}
+
+static __inline__ u32 skin_row(dw2_gpu_skin_row *r, const void *mesh, u32 bytes, u32 count,
+                              u32 kind, u32 bone, u32 type, u32 unit)
+{
+    r->mesh = mesh;
+    r->mesh_bytes = bytes;
+    r->count = count;
+    r->kind = kind;
+    r->prim = type;
+    r->bone = bone;
+    r->unit = unit;
+    return type == 3 ? count / 3 : count - 2;
+}
+
+static __inline__ void skin_append(const void *mesh, u32 bytes, u32 count, u32 kind, u32 bone, u32 type, u32 index)
+{
+    sk.indices[sk.n] = (unsigned char)index;
+    dw2_draw_stats[0] += skin_row(&sk.row[sk.n++], mesh, bytes, count, kind, bone, type, sk.cur - sk.lo);
+}
+
+/* The preceding row selected a static material. Fill the rest of its
+   run in order, charging the target and primitive totals just once.
+   Leave a changed material, malformed row or full span to g_skin. */
+static __inline__ u32 skin_repeat(const r_skin_item *rows, u32 n, u32 kind, u32 type)
+{
+    u32 used = 0, primitives = 0, unit = sk.cur - sk.lo;
+    u32 at = sk.n;
+    unsigned char index = sk.indices[at - 1];
+    if (n > SK_ROWS - at) n = SK_ROWS - at;
+    for (; used < n; ++used) {
+        const r_skin_item *r = rows + used;
+        if (r->flags != rows->flags || r->descriptor != rows->descriptor || r->wrap != rows->wrap ||
+            r->count < 3 || r->count > 256) break;
+        sk.indices[at + used] = index;
+        primitives += skin_row(&sk.row[at + used], (const void *)(dw2_uptr)r->mesh, r->bytes,
+                               r->count, kind, r->bone, type, unit);
+    }
+    sk.n += used;
+    gt[g_st.target].gen += used;
+    dw2_draw_stats[0] += primitives;
+    return used;
+}
+
+/* A successful append establishes a valid material for the next identical
+   row of the same uninterrupted list. */
+static int g_skin(const void *mesh, u32 bytes, u32 count, u32 kind, u32 bone)
+{
     gstate ws;
-    int type = (int)rs.prim.type, count = (int)p[1];
+    skin_binding *binding = 0;
+    int type = (int)rs.prim.type;
+    u32 index = 0;
     if (!gpu_on || !gpu_host || dw2_host->version < 12 || !gpu_host->skin_draw || !sk.have)
-        return;
+        return 0;
+    /* Only a repeated compact material leaves g_dirty clear. The previous
+       row already did the state transition and selected its table entry. */
+    if (!g_dirty && g_static_texture && sk.n && sk.n < SK_ROWS && g_st.target >= 0 && !g_st.skip &&
+        type >= 3 && type <= 5 && count >= 3 && count <= 256) {
+        gt[g_st.target].gen++;
+        index = sk.indices[sk.n - 1];
+        goto append;
+    }
     if (g_dirty)
-        g_state_build(cur_setup(), cur_prim());
+        binding = skin_state();
     g_dirty = 0;
     g_newprim = 1;                          /* (what is drawn after it starts its own primitive) */
     g_nv = 0;
     g_run = 0;
-    g_over[g_side] = 1;                     /* (nothing of this tick for a picture between two ticks) */
+    if (!dw2_skin_between && !scene_capture)
+        g_over[g_side] = 1;
     if (g_st.target < 0 || g_st.skip || (type != 3 && type != 4 && type != 5) || count < 3 || count > 256)
-        return;
+        return 0;
     gt[g_st.target].dirty = 1;
     gt[g_st.target].live = 1;
     gt[g_st.target].gen++;
-    ws = g_st;
+    int wide = g_st.wide;
     if (g_wide) {
-        ws.wide = !dw2_opening_runs;
+        wide = !dw2_opening_runs;
         g_bg = 0;
-        if (ws.wide)
+        if (wide)
             g_bars_black = 0;
     }
-    g_flush();                              /* (in order with what came before) */
-    if (sk.n && (sk.n >= SK_ROWS || __builtin_memcmp(&sk.st, &ws, sizeof ws)))
-        g_skin_flush();
-    if (!sk.n) {
-        sk.st = ws;
-        sk.lo = sk.cur;
+    /* A validated texture binding keeps its slot until this span
+       flushes. Avoid a second copy of the draw state on a hit. */
+    if (!gb_n && sk.n && sk.n < SK_ROWS && binding && binding->span == sk.span_id &&
+        sk.st.wide == wide) {
+        index = binding->index;
+        goto append;
     }
-    r = &sk.row[sk.n++];
-#if __SIZEOF_POINTER__ == 8
-    r->mesh = (const void *)((dw2_uptr)p[4] | (dw2_uptr)p[5] << 32);
-#else
-    r->mesh = (const void *)(dw2_uptr)p[4];
-#endif
-    r->mesh_bytes = p[2];
-    r->count = (u32)count;
-    r->kind = p[3] & 1;
-    r->prim = (u32)type;
-    r->bone = p[3] >> 8;
-    r->unit = sk.cur - sk.lo;
-    dw2_draw_stats[0] += (unsigned int)(type == 3 ? count / 3 : count - 2);
+    ws = g_st;
+    ws.wide = wide;
+    g_flush();                              /* (in order with what came before) */
+    if (sk.n >= SK_ROWS)
+        g_skin_flush();
+    if (sk.n && __builtin_memcmp(&sk.st, &ws, sizeof ws)) {
+        /* Keep the order, including translucent triangles. A second pass on
+           alpha failure must stay beside its own first pass. The wrappers
+           below also split the span before uploads, frees or feedback. */
+        int tex = ws.texture;
+        u64 key = ws.texkey;
+        if (sk.limit > 1 && !sk.st.fail && tex >= 0 && sk.st.texture >= 0) {
+            const u32 bits = (3u << G_WMS_SHIFT) | (3u << G_WMT_SHIFT);
+            u32 u = skin_wrap(&ws, 0), v = skin_wrap(&ws, 1);
+            int varied = sk.allow_wrap && !dw2_skin_between && (u != sk.wraps[0] || v != sk.wraps[1]);
+            if (varied) {
+                ws.flags = (ws.flags & ~bits) | (sk.st.flags & bits);
+                __builtin_memcpy(ws.clamp, sk.st.clamp, sizeof ws.clamp);
+                if (u & v & sk.wraps[0] & sk.wraps[1] & (1u << 26)) {
+                    ws.tw = sk.st.tw;
+                    ws.th = sk.st.th;
+                }
+            }
+            ws.texture = sk.st.texture;
+            ws.texkey = sk.st.texkey;
+            if (!__builtin_memcmp(&sk.st, &ws, sizeof ws)) {
+                while (index < sk.ntex && (sk.textures[index] != (u32)tex ||
+                       sk.wraps[2 * index] != u || sk.wraps[2 * index + 1] != v)) index++;
+                if (index < sk.limit) {
+                    if (index == sk.ntex) {
+                        sk.wraps[2 * index] = u;
+                        sk.wraps[2 * index + 1] = v;
+                        sk.textures[sk.ntex++] = (u32)tex;
+                    }
+                    sk.varied |= varied;
+                    goto append;
+                }
+            }
+            if (varied) {
+                ws.flags = g_st.flags;
+                ws.tw = g_st.tw;
+                ws.th = g_st.th;
+                __builtin_memcpy(ws.clamp, g_st.clamp, sizeof ws.clamp);
+            }
+            ws.texture = tex;
+            ws.texkey = key;
+        }
+        g_skin_flush();
+    }
+    if (!sk.n) {
+        /* Fill the final history range directly. It survives through
+           every view and cannot overlap the next group. Keep scratch
+           for an uncaptured field or a partial last range. */
+        sk.row = scene_capture && !g_over[g_side] && poses.row && poses.rows <= POSE_ROWS - SK_ROWS
+               ? poses.row + poses.rows : sk.scratch;
+        ++sk.span_id;
+        sk.st = ws;
+        sk.span_frame = sk.frame;
+        sk.before = g_nrun[g_side];
+        sk.lo = sk.cur;
+        sk.textures[0] = (u32)ws.texture;
+        sk.wraps[0] = skin_wrap(&ws, 0);
+        sk.wraps[1] = skin_wrap(&ws, 1);
+        sk.varied = 0;
+        sk.ntex = 1;
+        index = 0;
+    }
+append:
+    if (binding) {
+        binding->span = sk.span_id;
+        binding->index = index;
+    }
+    skin_append(mesh, bytes, count, kind, bone, (u32)type, index);
+    return 1;
 }
 
 /* the host's table as this file calls it: every call but option draws the waiting skinned batches first */
@@ -1779,7 +2258,38 @@ static void w_texture_free(int handle) { g_skin_flush(); gpu_host->texture_free(
 static void w_draw(const dw2_gpu_draw *d) { g_skin_flush(); gpu_host->draw(d); }
 static void w_read(int t, int x, int y, int w, int h, unsigned int *rgba) { g_skin_flush(); gpu_host->read(t, x, y, w, h, rgba); }
 static void w_write(int t, int x, int y, int w, int h, const unsigned int *rgba) { g_skin_flush(); gpu_host->write(t, x, y, w, h, rgba); }
-static void w_show(int t, int x, int y, int w, int h) { g_skin_flush(); gpu_host->show(t, x, y, w, h); }
+static void w_show(int t, int x, int y, int w, int h)
+{
+    g_skin_flush();
+    gpu_host->show(t, x, y, w, h);
+#if __SIZEOF_POINTER__ == 8
+    /* Intervals between completed host shows, not GPU scanout. The existing averages
+       can hide a missed refresh. Keep this entirely on the drawing thread. */
+    static long long prev;
+    static u32 hist[1001], samples, late, worst;
+    long long now = dw2_now_us();
+    if (prev && now >= prev) {
+        u32 us = now - prev > 1000000000 ? 1000000000 : (u32)(now - prev);
+        hist[us < 100000 ? (us + 50) / 100 : 1000]++;
+        if (us >= 25000) late++;
+        if (us > worst) worst = us;
+        if (++samples == 600) {
+            u32 i = 0, sum = hist[0], p95;
+            char line[160];
+            while (sum < 570) sum += hist[++i];
+            p95 = i;
+            while (sum < 594) sum += hist[++i];
+            snprintf(line, sizeof line, "600 host intervals: p95 %u.%u%s ms, p99 %u.%u%s ms, max %u.%u ms, %u at least 25 ms",
+                     p95 / 10, p95 % 10, p95 == 1000 ? "+" : "", i / 10, i % 10, i == 1000 ? "+" : "",
+                     worst / 1000, worst / 100 % 10, late);
+            dw2_log("pacing: ", line);
+            __builtin_memset(hist, 0, sizeof hist);
+            samples = late = worst = 0;
+        }
+    }
+    prev = now;
+#endif
+}
 static void w_flush(void) { g_skin_flush(); gpu_host->flush(); }
 static void w_texture_copy(int handle, int x, int y, int w, int h, int target, int sx, int sy, const dw2_gpu_texalpha *alpha)
 {
@@ -1791,7 +2301,17 @@ static const dw2_gpu_api *g_api_of(const dw2_gpu_api *host)
     if (dw2_host->version < 12 || !host->skin_draw)
         return host;                        /* (an older host: no skinned batches, its table as it is) */
     gpu_host = host;
-    g_api = *host;
+    sk.limit = 1;
+    sk.allow_wrap = dw2_host->version >= 15 && host->option(DW2_OPT_GPU_WRAP);
+    sk.stage_sizes = sk.allow_wrap && dw2_host->version >= 18;
+    if (dw2_host->version >= 13) {
+        int limit = host->skin_texture_limit ? host->skin_texture_limit() : 1;
+        sk.limit = limit < 1 ? 1 : limit > 32 ? 32 : (u32)limit;
+        g_api = *host;
+    } else {
+        __builtin_memcpy(&g_api, host, __builtin_offsetof(dw2_gpu_api, skin_texture_limit));
+        g_api.skin_texture_limit = 0;
+    }
     g_api.target = w_target; g_api.texture = w_texture; g_api.texture_part = w_texture_part;
     g_api.texture_free = w_texture_free; g_api.draw = w_draw; g_api.read = w_read; g_api.write = w_write;
     g_api.show = w_show; g_api.flush = w_flush;
@@ -2188,6 +2708,64 @@ static float g_frac = 0.5f;
 static int g_ic_id = ID_IC;
 static const int g_ic_ids[3] = { ID_IC, 10, 11 };
 
+/* Interpolate only the floating-point matrix rows. The two transforms
+   already contain the camera and lighting. Leave flags, bone counts, alpha
+   and clipping constants in the current unit's header alone. */
+static void pose_mix(void)
+{
+    pose_frame *b = &poses.frame[g_side], *a = &poses.frame[g_side ^ 1];
+    u32 i, j;
+    for (i = 0; i < b->count; ++i) {
+        const pose_unit *u = &b->unit[i];
+        const u8 *src = b->data + u->at;
+        u8 *dst = poses.mixed + u->at;
+        if (u->previous == ~0u) {
+            __builtin_memcpy(dst, src, u->size);
+            poses.singles++;
+        } else {
+            typedef float vec4 __attribute__((vector_size(16), may_alias));
+            const vec4 *old = (const vec4 *)(a->data + u->previous);
+            const vec4 *now = (const vec4 *)src;
+            vec4 *out = (vec4 *)dst;
+            __builtin_memcpy(dst, src, 6 * 16);
+            for (j = 6; j < u->size / 16; ++j)
+                out[j] = old[j] + (now[j] - old[j]) * g_frac;
+            poses.pairs++;
+        }
+    }
+}
+
+static void pose_submit(const pose_span *span, const struct dw2_scene_projection *projection)
+{
+    dw2_gpu_draw d, df;
+    dw2_gpu_skin s;
+    const gstate *st = &span->st;
+    if (st->target != g_ic_src)
+        return;
+    g_flush();
+    g_draw_of(st, &d);
+    d.target = g_ic_id;
+    if (d.ztarget >= 0)
+        d.ztarget = ID_IZ;
+    df = d;
+    s.ofx = st->ofx; s.ofy = st->ofy;
+    s.zmax = st->zmax; s.zscale = st->zscale;
+    s.fst = st->fst; s.iip = st->iip; s.thalf = st->thalf;
+    s.textures = span->textures;
+    s.ntextures = span->ntex;
+    s.texture_indices = poses.index + span->first;
+    s.model_frame = 0;
+    s.wraps = span->varied ? span->wraps : 0;
+    s.projection = projection;
+    s.capture_id = span->capture_id;
+    g_host[0]++;
+    g_stats[0]++;
+    G_HOST(1, gpu_host->skin_draw(&d, g_draw_failed(st, &df) ? &df : 0, &s,
+                                  poses.row + span->first, (int)span->rows,
+                                  span->terrain ? span->terrain : (span->stage ? poses.stage : poses.mixed) + span->at,
+                                  span->size));
+}
+
 static u32 mix8f(u32 a, u32 b, float t)
 {
     u32 o = 0;
@@ -2219,6 +2797,7 @@ static void g_half(graw *o, const graw *a, const graw *b)
 
 static void g_replay(int ti)
 {
+    u32 span = 0;
     static u8 *pa, *pb;
     static int tint = -1;                   /* DW2_BETWEENTINT=1 (debug): runs without a partner red, with a dropped
                                                pairing blue */
@@ -2398,11 +2977,15 @@ static void g_replay(int ti)
         }
     }
     /* the others, then everything in the tick's order */
+    if (poses.spans)
+        pose_mix();
     for (i = 0; i < nc; i++) {
         grun *r = &g_runs[cur][i];
         const graw *b = B + r->first;
         graw *o = g_lerp + r->first;
         gstate st;
+        while (span < poses.spans && poses.span[span].before <= i)
+            pose_submit(&poses.span[span++], 0);
         if (r->st.target != ti || r->n <= 0)
             continue;
         if (tint && r->match < 0 && r->st.texture >= 0)     /* red: no partner (a fan), purple: no partner (other),
@@ -2510,6 +3093,8 @@ static void g_replay(int ti)
             }
         }
     }
+    while (span < poses.spans)
+        pose_submit(&poses.span[span++], 0);
     g_flush();
     g_stats[5]++;
 }
@@ -2540,7 +3125,6 @@ static int g_can_between(int ti, int w, int h)
    through the same arithmetic in its shader (G_GRAY). No game code is involved: the fetch of a whole
    frame buffer while the opening runs is the start (dw2_draw_store_image, gray_take, above), and each load of the
    picture's upper part into a buffer after that is a step (gpu_xfer); the loads themselves reach GS memory only. */
-#define GRAY_MARK 0x44573248u
 static int g_gray_h;
 
 static void g_gray(u32 op, u32 level, u32 base)
@@ -2621,9 +3205,26 @@ static void gpu_pending(int now)
 {
     while (g_pend_at < g_npend && (now || dw2_now_us() >= g_pend[g_pend_at].due)) {
         int k = g_pend_at++;
-        if (!dw2_draw_present_hold && (!now || k == g_npend - 1))
-            { g_host[3]++; G_HOST(2, gpu->show(g_pend[k].id, g_pend[k].x, g_pend[k].y, g_pend[k].w, g_pend[k].h)); }
+        int newer_due = scene_queue && k + 1 < g_npend && dw2_now_us() >= g_pend[k+1].due;
+        if (!dw2_draw_present_hold && !newer_due && (!now || k == g_npend - 1)) {
+            g_host[3]++;
+            long long start = scene_queue ? dw2_now_us() : 0;
+            G_HOST(2, gpu->show(g_pend[k].id, g_pend[k].x, g_pend[k].y, g_pend[k].w, g_pend[k].h));
+            if (scene_queue) ++scene_shows;
+            if (start) {
+                u32 finish = (u32)dw2_now_us();
+                u32 gap = finish - scene_time.last;
+                if (scene_time.last && gap > scene_time.gap) {
+                    scene_time.gap = gap;
+                    scene_time.peak_phase = scene_time.phase;
+                    scene_time.show = finish - (u32)start;
+                    scene_time.late = start > g_pend[k].due ? (u32)(start - g_pend[k].due) : 0;
+                }
+                scene_time.last = finish;
+            }
+        } else if (scene_queue) ++scene_discarded;
     }
+    if (g_npend == g_pend_at) g_npend = g_pend_at = scene_queue = 0;
 }
 
 static void pend_add(int id, int x, int y, int w, int h, long long due)
@@ -2638,6 +3239,11 @@ static volatile int g_opening_over;        /* dw2_pc_opening(0): its textures ca
 static void gpu_tick_end(int was_gpu)
 {
     int i;
+#if __SIZEOF_POINTER__ == 8
+    poses.model_count = 0;
+    if (scene_phases) dw2_scene_release();
+    scene_ticket = scene_phases = 0;
+#endif
     if (g_opening_over && --g_opening_over == 0) {
         /* The opening has ended (three ticks ago: nothing drawn with them is on its way any more): the textures
            kept by content (up to 512 of them), the copies of its buffers at the internal resolution and the
@@ -2664,9 +3270,24 @@ static void gpu_tick_end(int was_gpu)
     for (i = 0; i < g_nfree; i++)
         gpu->texture_free(g_free[i]);
     g_nfree = 0;
+    skin_detach();
+#if __SIZEOF_POINTER__ == 8
+    sk.borrowed = 0;
+    cell_release();
+#endif
     g_gpu_frame[g_side] = was_gpu;
     g_side ^= 1;
-    g_nrun[g_side] = g_nraw[g_side] = g_over[g_side] = g_nref[g_side] = 0;
+    if (poses.frame) {
+        pose_frame *next = &poses.frame[g_side];
+        if (next->count)
+            __builtin_memset(next->hash, 0, sizeof next->hash);
+        next->count = next->bytes = 0;
+        poses.stage_bytes = poses.spans = poses.rows = 0;
+    }
+    g_nrun[g_side] = g_nraw[g_side] = g_nref[g_side] = 0;
+    /* At 60 Hz the stage never needs a second copy of every vertex.
+       A switch to 120 collects two complete endpoints before interpolating. */
+    g_over[g_side] = !g_want_history;
     g_ref = -1;
     g_run = 0;
     g_tick++;
@@ -2677,18 +3298,14 @@ static void gpu_tick_end(int was_gpu)
 static unsigned int opening_steps[2];      /* steps of the opening without their picture, and with */
 void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
 {
-    /* DW2_OPENINGLOG=1: for each step that had to go without its picture, what the picture before it took (the
-       time since the step before, VIF1's and the drawing thread's share) */
-    extern unsigned int dw2_times[8];
+    /* DW2_OPENINGLOG=1: for each step that had to go without its picture, what the picture before it took */
     static int on = -1;
-    static long long last;
     extern unsigned int dw2_sync_last[6], r_send_last[2], dw2_draw_show_us[2];
-    static unsigned int lv, lg, pv, pg, pw, lines, hist[16], seen;
+    static unsigned int lines, hist[16], seen;
     opening_steps[drawn != 0]++;
     if (on < 0)
         on = getenv("DW2_OPENINGLOG") != 0;
     if (on) {
-        long long now = dw2_now_us();
         if (!drawn && lines++ < 400) {
             char line[200];
             snprintf(line, sizeof line, "step %u: VIF1 began %u us before the wait and took %u, the wait %u (for the transfer %u), all %u; the last pictures took %u and %u us to show",
@@ -2696,7 +3313,6 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
                      dw2_draw_show_us[0], dw2_draw_show_us[1]);
             dw2_log("opening: caught up ", line);
         }
-
         if (r_send_last[0] != seen) {    /* each VIF1 transfer once: how long they take, in 2 ms classes */
             seen = r_send_last[0];
             hist[r_send_last[1] / 2000 > 15 ? 15 : r_send_last[1] / 2000]++;
@@ -2708,8 +3324,6 @@ void dw2_pc_opening_step(int drawn)        /* RunOpening (PC guard) */
                 __builtin_memset(hist, 0, sizeof hist);
             }
         }
-        pw = (unsigned int)(now - last); pv = dw2_times[0] - lv; pg = dw2_times[2] - lg;
-        last = now; lv = dw2_times[0]; lg = dw2_times[2];
     }
 }
 volatile int dw2_opening_runs;             /* (vu.c: the battle's native VU1 routines are off meanwhile) */
@@ -2816,6 +3430,15 @@ static void g_frameshot(int ti, int x, int y, int w, int h)
             return;
     }
 save:
+    {   /* DW2_SHOTWIDE=1: with the columns of a wide picture beside the game's 640 */
+        static int wide_shots = -1;
+        if (wide_shots < 0)
+            wide_shots = getenv("DW2_SHOTWIDE") != 0;
+        if (wide_shots && g_wide) {
+            x -= g_wide;
+            w += 2 * g_wide;
+        }
+    }
     if (!p || w <= 0 || h <= 0 || w * h > 1024 * 1024)
         return;
     {
@@ -2826,11 +3449,21 @@ save:
         if (!rgb)
             rgb = dw2_big_alloc(1024 * 1024 * 3);
         gpu->flush();
-        gpu->read(ti, x, y, w, rows, g_px);
-        for (k = 0; k < w * rows; k++) {
-            rgb[k * 3] = (u8)g_px[k];
-            rgb[k * 3 + 1] = (u8)(g_px[k] >> 8);
-            rgb[k * 3 + 2] = (u8)(g_px[k] >> 16);
+        {   /* a picture wider than the host reads (1024: DW2_SHOTWIDE at 21:9 has 1120) in pieces of 512 columns */
+            int c, cw;
+            for (c = 0; c < w; c += cw) {
+                int r, j;
+                cw = w <= 1024 ? w : w - c < 512 ? w - c : 512;
+                gpu->read(ti, x + c, y, cw, rows, g_px);
+                for (r = 0; r < rows; r++)
+                    for (j = 0; j < cw; j++) {
+                        u32 px = g_px[r * cw + j];
+                        k = (r * w + c + j) * 3;
+                        rgb[k] = (u8)px;
+                        rgb[k + 1] = (u8)(px >> 8);
+                        rgb[k + 2] = (u8)(px >> 16);
+                    }
+            }
         }
         snprintf(path, sizeof path, "%s/frame-%u.ppm", dir ? dir : ".", n);
         fd = open(path, 0x241, 0644);
@@ -2982,6 +3615,509 @@ static int g_feedback(int ti)
     return src;
 }
 
+#if __SIZEOF_POINTER__ == 8
+/* Build the display sample from this tick's retained geometry. No colour
+   buffer, motion vectors or previous draws supply vertices to this path. */
+typedef float SceneRow __attribute__((vector_size(16), aligned(4), may_alias));
+static void scene_project(SceneRow *out, const SceneRow *m, const SceneRow *delta)
+{
+    int i;
+    for (i = 0; i < 4; ++i) {
+        SceneRow v = delta[i];
+        out[i] = m[0] * v[0] + m[1] * v[1] + m[2] * v[2] + m[3] * v[3];
+    }
+}
+
+/* delta in centred homogeneous screen coordinates. The last input is
+   zero for matrix directions, one for the origin, or 1/Z after division. */
+static inline SceneRow scene_displacement(const dw2_scene_projection *p, float x, float y, float z, float w)
+{
+    const SceneRow *d = (const SceneRow *)p->change;
+    return d[0]*x + d[1]*y + d[2]*z + d[3]*w;
+}
+
+/* Stage_base_code2 and the CPU clipper emit screen-space vertices.
+   Leaving these at the endpoint opens a sky-coloured crack along the
+   neighbouring compute cell when the camera turns. Q is the original
+   reciprocal depth. Adjust S, T, Q and depth together. */
+static inline void scene_corner(dw2_gpu_vertex *v, const gstate *st, const dw2_scene_projection *p)
+{
+    float cx = 2048 - st->ofx * (1.0f/16), cy = 2048 - st->ofy * (1.0f/16);
+    float x = v->x - cx, y = v->y - cy, q = v->q;
+    if (!(q > 0 && q < 1)) return;
+    SceneRow d = scene_displacement(p, x, y, 1, q);
+    if (!(d[2] > -0.999f)) return;
+    float f = 1 / (1 + d[2]);
+    float px = 2048 + (x + d[0]) * f, py = 2048 + (y + d[1]) * f;
+    /* Keep offscreen corners on the same side as the compute path.
+       Only reject non-finite values and overflow of signed fixed point. */
+    if (!(__builtin_fabsf(px) < 134217728 && __builtin_fabsf(py) < 134217728)) return;
+    v->x = cx + ((float)(int)(px * 16) - 32768) * (1.0f/16);
+    v->y = cy + ((float)(int)(py * 16) - 32768) * (1.0f/16);
+    v->s *= f;
+    v->t *= f;
+    v->q *= f;
+    float z = v->z + (v->q - q) * p->az * st->zscale;
+    v->z = z < 0 ? 0 : z > 1 ? 1 : z;
+}
+
+/* Resolve ownership once per field. A moving actor supplies a full set
+   of matrices at every phase, so only its 14-vector header needs to be
+   copied in advance. Preserve unrecognised blocks and any extra payload. */
+static void scene_prepare(const pose_frame *set, u32 ticket)
+{
+    enum { HEADER = 14 * 16, MATRIX = 4 * 16 };
+    poses.model_count = 0;
+    for (u32 i = 0; i < set->count; ++i) {
+        const pose_unit *u = &set->unit[i];
+        const u32 *src = (const u32 *)(set->data + u->at);
+        u8 *dest = poses.mixed + u->at;
+        if (u->size >= HEADER && src[6] == DW2_RAW_POSE && src[3] <= (u->size - HEADER) / MATRIX) {
+            scene_model *model = &poses.model[poses.model_count++];
+            model->at = u->at;
+            model->pose = u->serial == ticket && u->slot ?
+                dw2_scene_find_pose((const void *)u->slot, src[3]) : (dw2_scene_pose){0};
+            if (model->pose.rows && u->size == HEADER + src[3] * MATRIX) {
+                __builtin_memcpy(dest, src, HEADER);
+                continue;
+            }
+        }
+        __builtin_memcpy(dest, src, u->size);
+    }
+}
+
+static u32 scene_build(const pose_frame *set, u32 phase)
+{
+    static const float identity[4][4] = { {1}, {0,1}, {0,0,1}, {0,0,0,1} };
+    float delta[4][4];
+    u32 actors = 0;
+    dw2_scene_camera(phase, delta);
+    int moved = __builtin_memcmp(delta, identity, sizeof delta) != 0;
+    for (u32 i = 0; i < poses.model_count; ++i) {
+        const scene_model *model = &poses.model[i];
+        const SceneRow *base = (const SceneRow *)(set->data + model->at);
+        SceneRow *out = (SceneRow *)(poses.mixed + model->at);
+        if (moved) scene_project(out + 6, base + 6, (const SceneRow *)delta);
+        else __builtin_memcpy(out + 6, base + 6, 64);
+        actors += dw2_scene_sample(&model->pose, phase, out + 14);
+    }
+    return actors;
+}
+
+static void scene_draw(int ti, int id, u32 phase)
+{
+    const dw2_scene_projection *projection = dw2_scene_stage(phase);
+    u32 span = 0;
+    int i, j;
+    graw q[3];
+    g_bg = 1;
+    g_bg_drawn = g_bars_black = 0;
+    g_ic_src = ti;
+    g_ic_id = id;
+    gpu->target(id, gt[ti].w, gt[ti].h, g_ymul, 0);
+    gpu->target(ID_IZ, gt[ti].w, gt[ti].h, g_ymul, 1);
+    for (i = 0; i < g_nrun[g_side]; ++i) {
+        const grun *r = &g_runs[g_side][i];
+        gstate st = r->st;
+        int nv = 0;
+        while (span < poses.spans && poses.span[span].before <= i) {
+            pose_submit(&poses.span[span++], projection);
+            if (scene_queue) gpu_pending(0);
+        }
+        if (st.target != ti || !r->n) continue;
+        st.target = id;
+        if (st.ztarget >= 0) st.ztarget = ID_IZ;
+        for (j = 0; j < r->n; ++j) {
+            const graw *v = &g_raws[g_side][r->first + j];
+            if (projection && v->stage && r->type >= 3 && r->type <= 5) {
+                graw sample = *v;
+                scene_corner(&sample.v, &st, projection);
+                g_step(&st, r->type, q, &nv, &sample);
+            } else g_step(&st, r->type, q, &nv, v);
+        }
+    }
+    while (span < poses.spans) {
+        pose_submit(&poses.span[span++], projection);
+        if (scene_queue) gpu_pending(0);
+    }
+    g_flush();
+}
+
+/* Four samples can still be waiting when the next field supplies five.
+   Rotate the normal six colour targets. Only allocate extras on demand
+   so ordinary play doesn't need nine full-size images. ID_FB (12) and
+   ID_IZ (9) are reserved for feedback and depth. */
+static int scene_target(void)
+{
+    static const int targets[PEND_MAX] = { ID_IC, 10, 11, 13, 14, 15, 16, 17, 18 };
+    static u32 next;
+    u32 busy = 0;
+    int i, id = targets[next];
+    next = (next + 1) % 6;
+    if (g_npend - g_pend_at == PEND_MAX) {
+        ++g_pend_at;
+        ++scene_discarded;
+    }
+    if (g_pend_at) {
+        g_npend -= g_pend_at;
+        __builtin_memmove(g_pend, g_pend + g_pend_at, g_npend * sizeof *g_pend);
+        g_pend_at = 0;
+    }
+    for (i = 0; i < g_npend; ++i) busy |= 1u << g_pend[i].id;
+    if (!(busy & (1u << id))) return id;
+    /* At most PEND_MAX - 1 targets are queued. */
+    for (i = 0; i < PEND_MAX; ++i)
+        if (!(busy & (1u << targets[i]))) return targets[i];
+    return id;
+}
+
+/* A completed field can arrive a few microseconds more than one
+   field early. Do not flush the preceding four views in that case.
+   If every colour target is reserved, wait at most one sample for
+   the oldest target. A larger discontinuity still takes the bounded
+   fallback in scene_target. */
+static void scene_make_room(void)
+{
+    if (g_npend - g_pend_at < PEND_MAX) return;
+    long long now = dw2_now_us(), next = g_pend[g_pend_at].due;
+    if (next - now > 4167) return;
+    while (now < next) {
+        if (next - now > 600) {
+            struct dw2_ts nap = {0, 250000};
+            nanosleep(&nap, 0);
+        } else __builtin_ia32_pause();
+        now = dw2_now_us();
+    }
+    gpu_pending(0);
+}
+
+/* Retain the fractional clock through short variations in readiness.
+   A small overrun must not defer the first sample by another whole
+   interval. Larger stalls can retire elapsed samples before restarting. */
+static int scene_reanchor(long long now, long long due, u32 residue)
+{
+    return !due || now > due + (1000000u + residue) / (240u * 4u);
+}
+
+/* A game tick can be delayed beyond multiple presentation deadlines.
+   Keep its newest pose, but retire fully elapsed slots before starting
+   the new clock. Replaying a whole missed field adds lasting input lag. */
+static u32 scene_first_phase(long long now, long long due, u32 count, u32 last, int queued)
+{
+    if (!due || count < 2) return 0;
+    /* Ordinary pictures clear last. After a break in native sampling
+       the old deadline cannot expire phases of the new battle field.
+       Leave short overruns and any still queued views on their clock. */
+    if (!last && !queued && now - due >= 8 * 4167) return 0;
+    /* A run of short stalls can move the display clock several ticks
+       ahead of gameplay. During catch-up, skip the earliest new
+       pose without disturbing any queued presentation times. */
+    if (due - now > 5 * 4167LL) return 1;
+    if (now <= due) return 0;
+    long long elapsed = (now - due) / 4167;
+    return elapsed >= count ? count - 1 : (u32)elapsed;
+}
+
+static long long scene_first_due(long long now, long long prior)
+{
+    /* Start with two slots of headroom. If the first sample is already
+       due but still usable, present as soon as its draw finishes. Keep
+       a slot to rebuild the queue after a fully missed deadline. */
+    if (!prior) return now + 2000000 / 240;
+    return now - prior < 4167 ? now : now + 1000000 / 240;
+}
+
+/* After a missed slot the restarted clock leaves one whole interval
+   empty. If the previous views fit in half a slot each, use that time
+   for one more phase of this field. Never replay a previous field, rush
+   a recent show, or add work while the queue is backed up. */
+static int scene_resume_early(long long now, long long due, u32 last, int queued, int spare)
+{
+    return spare && !queued && due && now - due >= 4167 && now - due < 8 * 4167 &&
+           last && (u32)now - last >= 4167;
+}
+
+/* A pause in new input can consume the entire preceding field. If the
+   restarted clock gets only its last phase, the next on-time field
+   starts late too. Use the current field from its first phase when
+   both the input and display have been idle for at least half a field
+   beyond their usual deadlines. A busy renderer keeps retiring slots. */
+static u32 scene_resume_index(u32 expired, u32 since_ready, u32 since_show)
+{
+    if (since_ready >= 6 * 4167 && since_ready < 12 * 4167 && since_show >= 3 * 4167)
+        return 0;
+    return expired - 1;
+}
+
+/* If the first view was already late when recording finished, the next
+   interval would otherwise be shorter by the cost of that draw. Keep
+   the first view due immediately. Move only future deadlines, by at
+   most half a slot. Expired slots follow the usual retirement rule. */
+static long long scene_first_draw_delay(long long deadline, long long ready)
+{
+    long long late = ready - deadline;
+    if (late <= 1000000 / (240 * 5) || late >= 4167) return 0;
+    return late < 1000000 / (240 * 2) ? late : 1000000 / (240 * 2);
+}
+
+static long long scene_advance_due(long long due, u32 *residue)
+{
+    u32 step = *residue + 1000000u;
+    *residue = step % 240u;
+    return due + step / 240u;
+}
+
+/* The extra phase precedes the restarted clock. Every later phase
+   keeps the same deadline and fractional remainder. */
+static long long scene_deadline(long long now, long long *due, u32 *residue, int early)
+{
+    if (early) return now;
+    long long deadline = *due;
+    *due = scene_advance_due(*due, residue);
+    return deadline;
+}
+
+static int scene_terrain_corner(const graw *v)
+{
+    return v->stage && v->v.q > 0 && v->v.q < 1;
+}
+
+/* A nearby wall or a short fog range can leave only CPU-clipped terrain
+   in view. scene_draw already reprojects its marked triangles. Look for
+   one on the current target before falling back to an original field. */
+static int scene_cpu_terrain(int target, const grun *runs, int count, const graw *raw)
+{
+    int i, j;
+    for (i = 0; i < count; ++i) {
+        const grun *r = runs + i;
+        const graw *v;
+        if (r->st.target != target || r->st.skip || r->type < 3 || r->type > 5 || r->n < 3)
+            continue;
+        v = raw + r->first;
+        /* Match g_step's lists, strips and fans, including a run's lead-in. */
+        for (j = 2; j < r->n; j += r->type == 3 ? 3 : 1)
+            if (v[j].kick && scene_terrain_corner(&v[j]) && scene_terrain_corner(&v[j - 1]) &&
+                scene_terrain_corner(&v[r->type == 5 ? 0 : j - 2]))
+                return 1;
+    }
+    return 0;
+}
+
+/* When the GPU cannot draw every sample of a field (a large internal picture: 21:9 at x6 with MSAA 4x is 6720 x 2592
+   with four samples a pixel), the samples fill the host's queue and the game itself waits for its drawing
+   (dw2_settle_us, the wait for room in it): 16 to 22 ms a picture, and the battle went on at 32 to 39 ticks a second
+   (Play log, 2026-12-20; a battle at 16:9 x5 that kept its 60 waited 1.4 to 2 ms). So 30 fields whose game
+   waited over 6 ms each on average halve the samples
+   drawn (every second, then only the field's first: 120, then 60 pictures a second), and calm brings them back,
+   after a longer calm each time the step back up made the game wait again within the next 60 fields. */
+static u32 scene_stride = 1;
+extern unsigned int dw2_settle_us;          /* (render.c: the game's thread waiting for the drawing) */
+static void scene_backoff(void)
+{
+    static u32 room_seen, fields, calm, need = 240, since_up = ~0u;
+    static long long last;
+    long long now = dw2_now_us();
+    u32 room, waited;
+    if (now - last > 500000) {              /* (the first field after a menu or a load: the wait counted from here) */
+        room_seen = __atomic_load_n(&dw2_settle_us, __ATOMIC_RELAXED);
+        fields = 0;
+    }
+    last = now;
+    if (++fields < 30)
+        return;
+    fields = 0;
+    room = __atomic_load_n(&dw2_settle_us, __ATOMIC_RELAXED);
+    waited = room - room_seen;
+    room_seen = room;
+    if (since_up != ~0u) since_up += 30;
+    if (waited > 30 * 6000) {
+        if (scene_stride < 4) {
+            if (since_up <= 60 && need < 3600) need *= 2;   /* the step back up was too soon */
+            scene_stride *= 2;
+            dw2_log("native240: the game waited for the GPU: ", scene_stride == 2 ? "every second sample" : "the first sample only");
+        }
+        calm = 0;
+        since_up = ~0u;
+    } else if (scene_stride > 1 && (calm += 30) >= need) {
+        scene_stride /= 2;
+        calm = 0;
+        since_up = 0;
+        dw2_log("native240: ", scene_stride == 2 ? "back to every second sample" : "back to every sample");
+    }
+}
+
+/* Schedule on a continuous microsecond clock. If the driver is late,
+   discard elapsed sample slots instead of delaying simulation to catch up. */
+static int scene_present(int ti, int x, int y, int w, int h)
+{
+    static long long due;
+    static u32 residue, intervals, submitted, skipped, fallback, last_ticket, resets;
+    static int trace = -1;
+    static u32 last_end, last_room, last_sent, last_host;
+    static u32 late, lost, peak_lag, total_cost, fields, resumed, full, prior_ready;
+    static u32 worst_input, worst_send, worst_room, prev_send, prev_room;
+    static int spare;
+    u32 entered = 0, ready = 0, cost[5] = {0}, lag = 0;
+    u32 ticket = 0, n = 0, i, actors = 0, made = 0;
+    pose_frame *set;
+    char line[256];
+    long long now;
+    if (!scene_capture || !poses.frame || !poses.spans) return 0;
+    set = &poses.frame[g_side];
+    for (i = 0; i < set->count; ++i) {
+        const pose_unit *u = &set->unit[i];
+        if (!u->slot || !(u->serial & DW2_SCENE_TAG)) continue;
+        if (ticket && ticket != u->serial) return 0;
+        ticket = u->serial;
+    }
+    if (!ticket) return 0;
+    if (trace < 0) trace = getenv("DW2_SCENE_TRACE") != 0;
+    entered = ready = (u32)dw2_now_us();
+    scene_time.phase = 1;
+    ++intervals;
+    if (!g_over[g_side] && ticket != last_ticket && !(g_fbk[0] & 5) &&
+        (poses.stage_bytes || scene_cpu_terrain(ti, g_runs[g_side], g_nrun[g_side], g_raws[g_side]))) {
+        /* Rebuilding a scene needs a full clear and a stable texture set. */
+        for (i = 0; i < (u32)g_nrun[g_side]; ++i) {
+            const grun *r = &g_runs[g_side][i];
+            if (r->st.target != ti || !r->n) continue;
+            const graw *v = g_raws[g_side] + r->first;
+            if (r->type == 6 && r->n >= 2 && !r->st.skip && !(r->st.blend >> 16) && !(r->st.flags & G_ATE) &&
+                v[0].v.x <= 0 && v[0].v.y <= 0 && v[1].v.x >= w && v[1].v.y >= h)
+                n = ticket == scene_ticket ? scene_phases : 0;
+            break;
+        }
+    }
+    if (n) {
+        last_ticket = ticket;
+        scene_backoff();
+        /* Mesh inputs, light and terrain corners remain immutable for this
+           tick. Only the camera and animated bones vary between samples. */
+        /* Submit the original offscreen field while this thread builds
+           the sampled views. It is still needed for game reads and effects. */
+        gpu->flush();
+        scene_prepare(set, ticket);
+        gpu_pending(0);
+        now = dw2_now_us();
+        if (due - now > (PEND_MAX + 1) * 4167LL) {
+            gpu_pending(1);
+            now = dw2_now_us();
+            due = 0;
+        }
+        ready = (u32)now;
+        u32 since_ready = ready - prior_ready;
+        prior_ready = ready;
+        lag = due ? (u32)(now - due) : 0;
+        if (!trace) {
+            u32 sent = dw2_times[0], room = dw2_times[5];
+            ++fields;
+            if (due && now > due) {
+                if (now - due >= 4167) ++lost;
+                ++late;
+                if (lag > peak_lag) {
+                    peak_lag = lag;
+                    worst_input = since_ready;
+                    worst_send = sent - prev_send;
+                    worst_room = room - prev_room;
+                }
+            }
+            prev_send = sent;
+            prev_room = room;
+        }
+        i = scene_first_phase(now, due, n, scene_time.last, g_pend_at < g_npend);
+        u32 early = n;
+        if (i && scene_resume_early(now, due, scene_time.last, scene_queue, spare)) {
+            early = scene_resume_index(i, since_ready, ready - scene_time.last);
+            if (i > 1 && !early) ++full;
+            i = early;
+        }
+        skipped += i;
+        if (scene_reanchor(now, due, residue)) {
+            if (due) ++resets;
+            due = scene_first_due(now, due);
+            residue = 0;
+        }
+        for (; i < n; ++i) {
+            int id;
+            long long deadline = scene_deadline(now, &due, &residue, i == early);
+            u32 t0 = 0;
+            scene_time.phase = i + 2;
+            if (trace) t0 = (u32)dw2_now_us();
+            gpu_pending(0);
+            /* Even the last sample can expire while the driver presents
+               the first. Never add another late draw to the same stall. */
+            if (dw2_now_us() > due || (i % scene_stride && i != early && (made || i + 1 < n))) {   /* (with
+                scene_stride: a field's last sample when none of the others was drawn) */
+                skipped++;
+                continue;
+            }
+            actors = scene_build(set, i);
+            if (!actors) break;
+            if (scene_queue) gpu_pending(0);
+            scene_make_room();
+            id = scene_target();
+            scene_draw(ti, id, i);
+            /* A queued target should already be on the GPU when its
+               presentation becomes due, even if the next draw is early. */
+            long long recorded = dw2_now_us();
+            if (i == early) ++resumed;
+            else if (!i) due += scene_first_draw_delay(deadline, recorded);
+            if (deadline - recorded > 500) gpu->flush();
+            scene_queue = 1;
+            pend_add(id, x, y, w, h, deadline);
+            gpu_pending(0);
+            if (trace && i < 5) cost[i] = (u32)dw2_now_us() - t0;
+            ++made;
+        }
+    }
+    if (!made) {
+        due = 0;
+        fallback++;
+    }
+    submitted += made;
+    spare = made && (u32)dw2_now_us() - ready < made * (1000000u / (240u * 2u));
+    if (!trace && n) total_cost += (u32)dw2_now_us() - entered;
+    scene_time.phase = 0;
+    if (trace || intervals == 1 || intervals % 120 == 0) {
+        snprintf(line, sizeof line, "tick %u slots %u drawn %u actors %u spans %u invalid %d total %u missed %u fallback %u shows %u discarded %u queued %d resets %u",
+                 dw2_draw_clock, n, made, actors, poses.spans, g_over[g_side], submitted, skipped, fallback,
+                 scene_shows, scene_discarded, g_npend - g_pend_at, resets);
+        dw2_log("native240: ", line);
+        if (trace) {
+            u32 end = (u32)dw2_now_us(), room = dw2_times[5], sent = dw2_times[0], host = g_host[2];
+            if (last_end) {
+                snprintf(line, sizeof line, "tick %u us %u prior %u prep %u views %u %u %u %u %u lag %d send %u room %u host %u gap %u phase %u late %u call %u",
+                         dw2_draw_clock, end, entered - last_end, ready - entered,
+                         cost[0], cost[1], cost[2], cost[3], cost[4], (int)lag, sent - last_sent,
+                         room - last_room, host - last_host, scene_time.gap, scene_time.peak_phase,
+                         scene_time.late, scene_time.show);
+                dw2_log("cadence: ", line);
+            }
+            last_end = end; last_room = room; last_sent = sent; last_host = host;
+            scene_time.phase = scene_time.peak_phase = scene_time.gap = scene_time.late = scene_time.show = 0;
+        } else {
+            snprintf(line, sizeof line, "tick %u models %u model KiB %u terrain KiB %u rows %u",
+                     dw2_draw_clock, set->count, set->bytes >> 10, poses.stage_bytes >> 10, poses.rows);
+            dw2_log("scene inputs: ", line);
+            if (fields) {
+                snprintf(line, sizeof line, "tick %u fields %u ready %u late %u late by a slot %u peak lag %u us mean view loop %u us worst gap %u us phase %u overdue %u us show %u us resumed %u",
+                         dw2_draw_clock, fields, fields - late, late, lost, peak_lag, total_cost / fields,
+                         scene_time.gap, scene_time.peak_phase, scene_time.late, scene_time.show, resumed);
+                dw2_log("scene pacing: ", line);
+                if (lost) {
+                    snprintf(line, sizeof line, "tick %u peak lag %u us between inputs %u us sending %u us waiting for room %u us full restarts %u",
+                             dw2_draw_clock, peak_lag, worst_input, worst_send, worst_room, full);
+                    dw2_log("scene delay: ", line);
+                }
+            }
+            late = lost = peak_lag = total_cost = fields = resumed = full = 0;
+            scene_time.peak_phase = scene_time.gap = scene_time.late = scene_time.show = 0;
+        }
+    }
+    return made != 0;
+}
+#endif
+
 static int gpu_frame(int done_fbp)
 {
     const r_screen *s = shown_screen();
@@ -3013,15 +4149,42 @@ static int gpu_frame(int done_fbp)
         if (dbx + w > t->w) w = t->w - dbx;
         if (dby + h > t->h) h = t->h - dby;
         fps = gpu->option(DW2_OPT_FPS);
-        {   /* skinned batches on the GPU while there are no pictures between two ticks (DW2_SKIN=0: never) */
+        g_skin_flush();
+#if __SIZEOF_POINTER__ == 8
+        {
+            int requested = dw2_host && dw2_host->version >= 5 && dw2_host->setting &&
+                            dw2_host->setting(DW2_OPT_FPS) == 240;
+            static int digest = -1;             /* (read once: this runs for every picture shown) */
+            if (digest < 0) digest = getenv("DW2_DIGEST") != 0;
+            int active = requested && dw2_host->version >= 16 && fps == 240 && !digest;
+            /* Numeric 240 is independent scene sampling. The existing
+               unlocked choice retains its original interpolation mode. */
+            if (requested) fps = 60;
+            if (active != scene_capture) g_over[g_side] = 1;
+            scene_capture = active;
+        }
+#endif
+        {   /* Keep poses separate from ordinary raw vertices on the x64 interpolated path. */
             static int env = -1;
+            static int between = -1;
             if (env < 0) {
                 const char *e = getenv("DW2_SKIN");
                 env = !e || atoi(e) != 0;
+                e = getenv("DW2_POSEINTERP");
+                between = sizeof(void *) == 8 && (!e || atoi(e) != 0) && !getenv("DW2_DIGEST");
             }
-            dw2_skin_gpu = env && dw2_host->version >= 12 && gpu->skin_draw && fps < 120;
+            g_skin_flush();
+            dw2_skin_gpu = env && dw2_host->version >= 12 && gpu->skin_draw && (fps < 120 || between);
+            dw2_skin_between = dw2_skin_gpu && fps >= 120;
+            dw2_skin_compute = dw2_skin_gpu && !dw2_skin_between && sizeof(void *) == 8 && dw2_host->version >= 15 &&
+                               gpu->option(DW2_OPT_GPU_POSE);
         }
-        gpu_pending(1);
+#if __SIZEOF_POINTER__ == 8
+        if (scene_capture && !dw2_skin_compute) scene_capture = 0;
+        __atomic_store_n(&dw2_scene_enabled, scene_capture, __ATOMIC_RELEASE);
+#endif
+        g_want_history = scene_capture || fps >= 120;
+        gpu_pending(!(scene_queue && scene_capture && done_fbp >= 0));
         frames++;
         if (done_fbp >= 0)
             si = g_feedback(ti);
@@ -3030,6 +4193,11 @@ static int gpu_frame(int done_fbp)
         if (done_fbp >= 0)
             g_frameshot(si, dbx, dby, w, h);
         /* (no pictures between two ticks while the feedback runs: the PS2 mixes once a field) */
+#if __SIZEOF_POINTER__ == 8
+        if (done_fbp >= 0 && scene_capture && scene_present(ti, dbx, dby, w, h)) {
+            /* Each submitted picture has a separate camera and skeletons. */
+        } else
+#endif
         if (done_fbp >= 0 && fps >= 120 && !(g_fbk[0] & 5) && g_can_between(ti, w, h)) {
             /* n pictures a tick (the setting counts 60 a tick): n - 1 between the tick before and this one, each
                a step further, and this tick's own; shown a tick's n-th apart, the first at once */
@@ -3052,6 +4220,8 @@ static int gpu_frame(int done_fbp)
             pend_add(ti, dbx, dby, w, h, now + (n - 1) * step);
         } else if (fps > 30 || (frames & 1) || done_fbp < 0) {
             long long t0 = dw2_now_us();
+            if (scene_queue) gpu_pending(1);
+            scene_time.last = 0;
             { g_host[3]++; G_HOST(2, gpu->show(si, dbx, dby, w, h)); }
             dw2_draw_show_us[1] = dw2_draw_show_us[0];
             dw2_draw_show_us[0] = (unsigned int)(dw2_now_us() - t0);
@@ -3061,6 +4231,7 @@ static int gpu_frame(int done_fbp)
         shown = 1;
     } else {                                /* nothing drawn since what was loaded there: shown, no frame shot */
         gpu_pending(1);
+        scene_time.last = 0;
         if (ti >= 0) {
             if (dbx + w > gt[ti].w) w = gt[ti].w - dbx;
             if (dby + h > gt[ti].h) h = gt[ti].h - dby;
@@ -3091,6 +4262,12 @@ static int gpu_frame(int done_fbp)
                      g_stats[7] - last[7], g_stats[5] - last[5], g_stats[6] - last[6], g_nrun[g_side ^ 1], g_nraw[g_side ^ 1]);
             __builtin_memcpy(last, g_stats, sizeof last);
             dw2_log("gs gpu: ", tl);
+            if (poses.pairs || poses.singles || poses.misses) {
+                snprintf(tl, sizeof tl, "matched %u, current pose %u, skipped captures %u",
+                         poses.pairs, poses.singles, poses.misses);
+                dw2_log("interpolation: ", tl);
+                poses.pairs = poses.singles = poses.misses = 0;
+            }
         }
     }
     {   /* the textures' sources (Step 5): a line every 1800 frames */
@@ -3197,11 +4374,11 @@ static void gpu_start(void)
     dw2_log("renderer: the GPU renderer draws", 0);
 }
 
-static void vertex(s32 x, s32 y, u32 z, u32 f, int kick)
+static void vertex(s32 x, s32 y, float z, u32 f, int kick, int stage)
 {
     if (!gpu_on)
         return;                             /* (no GPU renderer: nothing draws; draw_start says so) */
-    gpu_vertex(x, y, z, f, kick);
+    gpu_vertex(x, y, z, f, kick, stage);
 }
 
 /* ---------------------------------------------------------------- transfers */
@@ -3322,7 +4499,7 @@ static void render_state(const r_state *s)
     case R_ST_COLOUR: rs.rgba = s->rgba; __builtin_memcpy(&rs.q, &s->q, 4); return;
     case R_ST_TEXCOORD: __builtin_memcpy(&rs.s, &s->s, 4); __builtin_memcpy(&rs.t, &s->t, 4); return;
     case R_ST_TEXELS: rs.u = s->u; rs.v = s->v; return;
-    case R_ST_VERTEX: vertex((s32)s->x, (s32)s->y, s->z, s->f, (int)s->kick); return;
+    case R_ST_VERTEX: vertex((s32)s->x, (s32)s->y, s->z, s->f, (int)s->kick, 0); return;
     case R_ST_FOG: return;
     case R_ST_TARGET: {
         u32 was = c->fbp;
@@ -3367,6 +4544,46 @@ static void render_state(const r_state *s)
     touched();
 }
 
+/* The three material fields accepted by skin_emit. No command may
+   intervene between rows, so a repeated static material needs no work. */
+static void render_skin_list(const r_skin_item *rows, u32 n)
+{
+    u32 i;
+    int appended = 0;
+    rs.q = 1.0f;
+    for (i = 0; i < n; i++) {
+        const r_skin_item *row = &rows[i];
+        u32 f = row->flags;
+        u32 kind = (f & R_SK_STAGE) ? 2 : !!(f & R_SK_WEAPON);
+        const void *mesh = (const void *)(dw2_uptr)row->mesh;
+        u64 t = row->descriptor, w = row->wrap;
+        if (!i || g_dirty || !g_static_texture || f != row[-1].flags ||
+            t != row[-1].descriptor || w != row[-1].wrap) {
+            rsetup *c = &rs.c[!!(f & R_SK_CONTEXT)];
+            c->wms = w & 3; c->wmt = w >> 2 & 3;
+            c->minu = w >> 4 & 0x3ff; c->maxu = w >> 14 & 0x3ff;
+            c->minv = w >> 24 & 0x3ff; c->maxv = w >> 34 & 0x3ff;
+            if (f & R_SK_PALETTE) {
+                const u64 keep = (0x3full << 20) | (0x7ffffffull << 37);
+                c->tex = (c->tex & ~keep) | (t & keep);
+            } else {
+                c->tex = t & ~(7ull << 34);
+                c->tcc = t >> 34 & 1;
+                c->tfx = t >> 35 & 3;
+            }
+            rs.prim.type = f & 7; rs.prim.iip = f >> 3 & 1;
+            rs.prim.tme = f >> 4 & 1; rs.prim.fge = f >> 5 & 1;
+            rs.prim.abe = f >> 6 & 1; rs.prim.aa1 = f >> 7 & 1;
+            rs.prim.fst = f >> 8 & 1; rs.prim.ctxt = f >> 9 & 1;
+            g_dirty = g_newprim = 1;
+        } else if (appended && sk.n < SK_ROWS && row->count >= 3 && row->count <= 256) {
+            i += skin_repeat(row, n - i, kind, rs.prim.type) - 1;
+            continue;
+        }
+        appended = g_skin(mesh, row->bytes, row->count, kind, row->bone);
+    }
+}
+
 static void render_cmd(const u32 *p, u32 nqw)
 {
     switch (p[0]) {
@@ -3388,7 +4605,7 @@ static void render_cmd(const u32 *p, u32 nqw)
 #endif
         return;
     case RC_TICK:                            /* dw2_draw_tick */
-        dw2_draw_clock = p[1];
+        __atomic_store_n(&dw2_draw_clock, p[1], __ATOMIC_RELEASE);
         return;
     case RC_GRAY:                            /* gray_take */
         g_gray(0, 0, p[1]);
@@ -3397,12 +4614,50 @@ static void render_cmd(const u32 *p, u32 nqw)
         g_fbk[0] = p[1]; g_fbk[1] = p[2]; g_fbk[2] = p[3];
         return;
     case RC_SKIN_UNIT:                       /* r_skin_unit: the unit's block for the skinned batches after it */
-        if (gpu_on && gpu_host && 1 + p[1] <= nqw)
-            g_skin_unit(p + 4, p[1]);
+#if __SIZEOF_POINTER__ == 8
+        if (p[2] == 2 && nqw == 1) {
+            if (gpu_on && gpu_host)
+                g_skin_unit(cell_data(p[3]), p[1], 0, 0, 1);
+            cells.consumed = p[3] + p[1];
+            return;
+        }
+#endif
+        if (gpu_on && gpu_host && p[2] <= 1 && nqw > p[2] && p[1] <= nqw - 1 - p[2])
+            g_skin_unit(p + 4 + 4 * p[2], p[1], p[2] ? p + 4 : 0, p[3], 0);
         return;
+    case RC_SKIN_LIST: {
+        static r_skin_list *slots;
+        const r_skin_item *rows = (const r_skin_item *)(p + 4);
+        u32 count = p[1], slot = p[2];
+        if (!count || count > R_SK_MAX || slot > R_SK_SLOTS)
+            return;
+        if (slot && nqw == 1) {
+            if (!slots || slots[slot - 1].header[0] != count) {
+                dw2_log("skin: ", "undefined model list");
+                return;
+            }
+            rows = slots[slot - 1].rows;
+        } else {
+            if (1 + 2 * count > nqw) return;
+            if (slot) {
+                if (!slots) slots = dw2_big_alloc(R_SK_SLOTS * sizeof *slots);
+                slots[slot - 1].header[0] = count;
+                __builtin_memcpy(slots[slot - 1].rows, rows, count * sizeof *rows);
+            }
+        }
+        render_skin_list(rows, count);
+        return;
+    }
     case RC_SKIN:                            /* r_skin: a skinned batch */
-        if (nqw >= 2)
-            g_skin(p);
+        if (nqw >= 2 + (sizeof(r_material) + 15) / 16) {
+            dw2_uptr mesh = p[4];
+#if __SIZEOF_POINTER__ == 8
+            mesh |= (dw2_uptr)p[5] << 32;
+#endif
+            render_material((const r_material *)(p + 8));
+            rs.q = 1.0f;
+            g_skin((const void *)mesh, p[2], p[1], p[3] & 1, p[3] >> 8);
+        }
         return;
     case RC_DRAW: {
         const r_material *m = (const r_material *)(p + 4);
@@ -3422,30 +4677,42 @@ static void render_cmd(const u32 *p, u32 nqw)
                 rs.q = v->q;
             }
             rs.rgba = v->rgba;
-            vertex((s32)(v->x * 16.0f) & 0xffff, (s32)(v->y * 16.0f) & 0xffff, v->z, v->fog, !v->skip);
+            vertex((s32)(v->x * 16.0f) & 0xffff, (s32)(v->y * 16.0f) & 0xffff, v->z, v->fog, !v->skip, v->stage);
         }
         return;
     }
     }
 }
 
-/* the queue's quadwords: the commands, each gathered whole first (it can lie across the queue's end) */
+/* The consumer owns the span until it publishes q_tail. Read whole commands in place;
+   gather only those split across a chunk boundary or the end of the ring. */
 static struct { u32 left, at, cap; u32 *buf; } rc;
 static void play(const u32 *q, unsigned int n)
 {
     unsigned int i;
     for (i = 0; i < n; i++, q += 4) {
         if (rc.left) {
-            __builtin_memcpy(rc.buf + rc.at * 4, q, 16);
-            rc.at++;
-            if (!--rc.left)
+            u32 take = rc.left < n - i ? rc.left : n - i;
+            __builtin_memcpy(rc.buf + rc.at * 4, q, take * 16);
+            rc.at += take;
+            rc.left -= take;
+            i += take - 1;
+            q += (take - 1) * 4;
+            if (!rc.left)
                 render_cmd(rc.buf, rc.at);
             continue;
         }
         if (q[0] == 0 && q[2] == RENDER_MARK && q[1]) {
+            u32 len = q[1];
             if (q[1] > rc.cap) {
                 rc.cap = q[1] < (1u << 16) ? 1u << 16 : q[1];
                 rc.buf = dw2_big_alloc(rc.cap * 16);
+            }
+            if (len < n - i) {
+                render_cmd(q + 4, len);
+                i += len;
+                q += len * 4;
+                continue;
             }
             rc.left = q[1];
             rc.at = 0;
@@ -3468,24 +4735,20 @@ int pthread_sigmask(int how, const void *set, void *old);
 void dw2_draw_poll(void);
 void dw2_fpu_mode(void);
 
-/* DW2_VSPRESENT=1 (an experiment, off): the host's window gets one picture per vertical blank, the buffer the
-   display registers name once the game has turned them, taken when the drawing thread has drawn everything sent before
-   the blank. That is the hardware's rule, and it is wrong here for now: the game's vertical-blank handler turns
-   the display every blank whether the frame is finished or not, and where the port's frame is late (it never is
-   on the PS2) this showed buffers without their last models and the HUD. The default shows a buffer when the
-   drawing leaves it (frame_switch): always complete, at the pace of the game's work. */
-static volatile int vs_req, vs_on;
-static volatile u32 vs_pos;                  /* the queue's head at the blank */
-static volatile long long vs_time;
-static volatile u64 vs_disp;                 /* the buffer shown at the blank (disp_key) */
-static void vs_ask(void);
 static long long presented_at;
 static void note_shown(void);
 static void frame_out(int done_fbp, int to_file);
 
 #define QUEUE_QW (1u << 20)                 /* 16 MB of quadwords */
 static u32 *queue;
-static volatile u32 q_head, q_tail;
+/* Single producer and single consumer. Keep their publication writes on separate lines. */
+static _Atomic(u32) q_head __attribute__((aligned(64)));
+static _Atomic(u32) q_tail __attribute__((aligned(64)));
+/* Each semaphore has just one waiter. Publish the waiter before checking
+   the queue again. A timeout also services display and readback requests. */
+static _Atomic(u32) room_waiter __attribute__((aligned(64)));
+static _Atomic(u32) work_waiter __attribute__((aligned(64)));
+static const dw2_host_api *queue_wait;
 static volatile long long draw_busy_from;    /* when the drawing thread began the chunk it is drawing, or 0 (dw2_draw_queue_state) */
 
 /* DW2_TIMELINE=N: from vertical blank N, 400 lines: each blank (display buffer, queue) and each turn of the drawing
@@ -3504,11 +4767,8 @@ static int tl_on(void)
     return 1;
 }
 
-static void vs_ask(void)                     /* at a vertical blank (the game thread, in the tick's handler) */
+static void tl_blank(void)                   /* at a vertical blank (the game thread, in the tick's handler) */
 {
-    static int on = -1;
-    if (on < 0)
-        on = getenv("DW2_VSPRESENT") != 0;
     tl_tick = dw2_now_us();
     if (tl_on()) {
         char tl[100];
@@ -3525,43 +4785,9 @@ static void vs_ask(void)                     /* at a vertical blank (the game th
             dw2_log("timeline: ", rl);
         }
     }
-    if (!on || !dw2_host || !dw2_host->present || !queue)
-        return;
-    vs_pos = q_head;
-    vs_disp = disp_key();
-    vs_time = dw2_now_us();
-    __sync_synchronize();
-    vs_req = 1;
-    vs_on = 1;
 }
 
-static void vs_check(void)                   /* the drawing thread, between pieces of the queue and when idle */
-{
-    static u64 last_fb;
-    static unsigned int last_prims, last_xfers;
-    u32 h, t, head;
-    long long now;
-    u64 fb;
-    if (!vs_req)
-        return;
-    h = vs_pos; t = q_tail; head = q_head;
-    if (((t - h) & (QUEUE_QW - 1)) > ((head - h) & (QUEUE_QW - 1)))
-        return;                              /* drawing sent before the blank is still queued */
-    now = dw2_now_us();
-    fb = disp_key();
-    if (fb == vs_disp && now - vs_time < 4000)
-        return;                              /* the game has not turned the display yet */
-    vs_req = 0;
-    presented_at = now;
-    if (fb == last_fb && dw2_draw_stats[0] == last_prims && dw2_draw_stats[1] == last_xfers)
-        return;                              /* the same buffer and nothing drawn since: the same picture */
-    last_fb = fb;
-    last_prims = dw2_draw_stats[0];
-    last_xfers = dw2_draw_stats[1];
-    note_shown();
-    frame_out(-1, 0);
-}
-
+static void *draw_self;                     /* the drawing thread's DW2_THREAD_BLOCK */
 static volatile int view_req;               /* dw2_draw_store_image asks, the drawing thread answers */
 static struct { u32 bp, bw, psm; int x, y, w, h; u8 *dst; } view;
 static void *draw_thread(void *arg)
@@ -3570,6 +4796,7 @@ static void *draw_thread(void *arg)
     unsigned int all[32];
     int i;
     (void)arg;
+    draw_self = DW2_THREAD_BLOCK();
     for (i = 0; i < 32; i++)
         all[i] = 0xffffffffu;
     all[0] &= ~(1u << (27 - 1));            /* SIGPROF: the profiler and the watchdog */
@@ -3577,7 +4804,7 @@ static void *draw_thread(void *arg)
     dw2_fpu_mode();                         /* the EE's float rounding for this thread */
     for (;;) {
         static unsigned int spins;
-        u32 h = q_head, t = q_tail;
+        u32 h = __atomic_load_n(&q_head, __ATOMIC_ACQUIRE), t = __atomic_load_n(&q_tail, __ATOMIC_RELAXED);
         if (h != t) {
             u32 n = h > t ? h - t : QUEUE_QW - t;
             if (n > 4096) n = 4096;
@@ -3589,15 +4816,18 @@ static void *draw_thread(void *arg)
                 draw_busy_from = 0;
                 dw2_times[2] += (unsigned int)(dw2_now_us() - t0);
             }
-            __sync_synchronize();
-            q_tail = (t + n) & (QUEUE_QW - 1);
-            vs_check();
+            /* Pair with the producer's final check before parking. Claim
+               its request once so a delayed producer does not generate a
+               wake syscall for every 64 KiB that the consumer drains. */
+            __atomic_store_n(&q_tail, (t + n) & (QUEUE_QW - 1), __ATOMIC_SEQ_CST);
+            if (queue_wait && __atomic_load_n(&room_waiter, __ATOMIC_SEQ_CST) &&
+                __atomic_exchange_n(&room_waiter, 0, __ATOMIC_ACQ_REL))
+                queue_wait->wake_word((volatile u32 *)&q_tail);
             if (gpu_on)
                 gpu_pending(0);
             dw2_draw_poll();                  /* frame dumps also while busy */
             continue;
         }
-        vs_check();
         if (gpu_on)
             gpu_pending(0);
         if (view_req) {                     /* the game reads a buffer (dw2_draw_store_image): the GPU is this thread's */
@@ -3611,7 +4841,29 @@ static void *draw_thread(void *arg)
             continue;
         }
         dw2_draw_poll();
-        nap_grown(&nap, spins - SPINS / 4);
+        if (queue_wait && !g_npend) {
+            __atomic_store_n(&work_waiter, 1, __ATOMIC_SEQ_CST);
+            if (!view_req && __atomic_load_n(&q_head, __ATOMIC_ACQUIRE) == t)
+                queue_wait->wait_word((volatile u32 *)&q_head, t);
+            __atomic_store_n(&work_waiter, 0, __ATOMIC_RELEASE);
+        } else if (g_pend_at < g_npend) {
+            /* A half-millisecond idle sleep is conspicuous on a 4.167 ms
+               clock (and on 120 and 180 Hz's in-between pictures, which
+               are pending without scene_queue). Leave a short guard at the deadline. This loop still
+               accepts incoming commands and services reads on every turn. */
+            long long left = g_pend[g_pend_at].due - dw2_now_us();
+#ifdef DW2_HOST_WINDOWS
+            const int guard = 550; /* short Windows waits round up */
+#else
+            const int guard = 160;
+#endif
+            if (left <= guard) {
+                __builtin_ia32_pause();
+            } else {
+                struct dw2_ts wait = {0, left > guard + 500 ? NAP_MAX : (long)(left - guard) * 1000};
+                nanosleep(&wait, 0);
+            }
+        } else nap_grown(&nap, spins - SPINS / 4);
     }
     return 0;
 }
@@ -3627,8 +4879,14 @@ static void draw_start(void)
     nofog = getenv("DW2_NOFOG") != 0;
     noz = getenv("DW2_NOZ") != 0;
     notex = getenv("DW2_NOTEX") != 0;
+    {
+        const char *e = getenv("DW2_SPRITELOG");
+        if (e) sprite_log_from = atoi(e);
+    }
     gpu_start();
     queue = dw2_big_alloc(QUEUE_QW * 16);
+    if (dw2_host && dw2_host->version >= 14 && dw2_host->wait_word && dw2_host->wake_word)
+        queue_wait = dw2_host;
     pthread_create(&th, 0, draw_thread, 0);
 }
 
@@ -3679,6 +4937,64 @@ static void sendhash_add(const u32 *qw, unsigned int count)
     sendhash->n++;
 }
 
+static inline void queue_publish(u32 next)
+{
+    __atomic_store_n(&q_head, next, __ATOMIC_RELEASE);
+    if (queue_wait && __atomic_load_n(&work_waiter, __ATOMIC_RELAXED) &&
+        __atomic_exchange_n(&work_waiter, 0, __ATOMIC_ACQ_REL))
+        queue_wait->wake_word((volatile u32 *)&q_head);
+}
+
+#if __SIZEOF_POINTER__ == 8
+/* Same stream as r_object, r_skin_unit, r_skin_list_send. Leave the
+   queue untouched on a wrap or shortage, including a short final row. */
+int dw2_render_try_cell(__UINTPTR_TYPE__ name, u32 size, const void *block, u32 words,
+                        const r_skin_item *rows, u32 count)
+{
+    if (!queue || !sendhash || sendhash->on || !count || count > R_SK_MAX || words > 1024)
+        return 0;
+    u32 h = __atomic_load_n(&q_head, __ATOMIC_RELAXED);
+    u32 t = __atomic_load_n(&q_tail, __ATOMIC_ACQUIRE);
+    u32 n = 6 + count * 2, room = (t - h - 1) & (QUEUE_QW - 1), at = 0;
+    if (n > QUEUE_QW - h || n > room) return 0;
+    /* Never block on terrain storage. If it is still being sampled,
+       send the complete inline packet through the existing queue. */
+    int borrowed = words >= 18 && ((const u32 *)block)[6] == DW2_RAW_STAGE && cell_reserve(words, &at);
+    u32 payload = borrowed ? 0 : words;
+    n += payload;
+    if (n > QUEUE_QW - h || n > room) return 0;
+    u32 *out = queue + h * 4;
+    const u32 first[16] = {
+        0, 1, RENDER_MARK, 0, RC_OBJECT, (u32)name, size, (u32)(name >> 32),
+        0, 1 + payload, RENDER_MARK, 0, RC_SKIN_UNIT, words, borrowed ? 2u : 0u, at
+    };
+    const u32 last[8] = {0, 1 + count * 2, RENDER_MARK, 0, RC_SKIN_LIST, count, 0, 0};
+    __builtin_memcpy(out, first, sizeof first);
+    __builtin_memcpy(borrowed ? cell_data(at) : out + 16, block, words * 16);
+    __builtin_memcpy(out + 16 + payload * 4, last, sizeof last);
+    __builtin_memcpy(out + 24 + payload * 4, rows, count * sizeof *rows);
+    queue_publish((h + n) & (QUEUE_QW - 1));
+    return 1;
+}
+
+/* The producer owns the writable range until queue_publish. Assemble a
+   whole unit directly in it. Startup, wrapping, a full queue and sendhash
+   keep the ordinary path, with no partial writes here. */
+int dw2_render_try_unit(const u32 *header, u32 prefix, const void *block, u32 words)
+{
+    if (!queue || !sendhash || sendhash->on) return 0;
+    u32 h = __atomic_load_n(&q_head, __ATOMIC_RELAXED);
+    u32 t = __atomic_load_n(&q_tail, __ATOMIC_ACQUIRE);
+    u32 count = prefix + words;
+    if (count > QUEUE_QW - h || count > ((t - h - 1) & (QUEUE_QW - 1))) return 0;
+    u32 *out = queue + h * 4;
+    __builtin_memcpy(out, header, prefix * 16);
+    __builtin_memcpy(out + 4 * prefix, block, words * 16);
+    queue_publish((h + count) & (QUEUE_QW - 1));
+    return 1;
+}
+#endif
+
 static void enqueue(const u32 *qw, unsigned int count)
 {
     struct dw2_ts nap = { 0, 50000 };
@@ -3691,18 +5007,23 @@ static void enqueue(const u32 *qw, unsigned int count)
     if (sendhash->on)
         sendhash_add(qw, count);
     while (count) {
-        u32 h = q_head, t = q_tail, room = (t - h - 1) & (QUEUE_QW - 1), n, i;
+        u32 h = __atomic_load_n(&q_head, __ATOMIC_RELAXED), t = __atomic_load_n(&q_tail, __ATOMIC_ACQUIRE);
+        u32 room = (t - h - 1) & (QUEUE_QW - 1), n;
         if (!room) {
             long long t0 = dw2_now_us();
-            nanosleep(&nap, 0);
+            if (queue_wait) {
+                __atomic_store_n(&room_waiter, 1, __ATOMIC_SEQ_CST);
+                if (__atomic_load_n(&q_tail, __ATOMIC_SEQ_CST) == t)
+                    queue_wait->wait_word((volatile u32 *)&q_tail, t);
+                __atomic_store_n(&room_waiter, 0, __ATOMIC_RELEASE);
+            } else nanosleep(&nap, 0);
             dw2_times[5] += (unsigned int)(dw2_now_us() - t0);
             continue;
         }
         n = count < room ? count : room;
         if (n > QUEUE_QW - h) n = QUEUE_QW - h;
         __builtin_memcpy(queue + h * 4, qw, n * 16);
-        __sync_synchronize();
-        q_head = (h + n) & (QUEUE_QW - 1);
+        queue_publish((h + n) & (QUEUE_QW - 1));
         qw += n * 4;
         count -= n;
     }
@@ -3721,12 +5042,38 @@ static void gray_take(u32 base)
 }
 
 /* render.c: a send the game made at lockstep tick `tick` starts now; what it draws is of that tick (DW2_TICKSHOTS) */
+unsigned int dw2_draw_tick_sent;             /* (render thread) the tick of what it is queueing */
 void dw2_draw_tick(unsigned int tick)
 {
     u32 q[8] = { 0, 1, RENDER_MARK, 0, RC_TICK, tick, 0, 0 };
+    dw2_draw_tick_sent = tick;
     if (!queue)
         return;
+#if __SIZEOF_POINTER__ == 8
+    /* With terrain outside the queue, a small field could otherwise
+       overtake the lifetime of the pose pool. Allow a whole field to
+       queue while the preceding field is drawn. Its first marker must
+       have reached the consumer before we start another distinct tick. */
+    static u32 previous;
+    if (tick != previous && cells.data && __atomic_load_n(&dw2_scene_enabled, __ATOMIC_ACQUIRE) &&
+        __atomic_load_n(&dw2_draw_clock, __ATOMIC_ACQUIRE) != previous) {
+        struct dw2_ts nap = {0, 20000};
+        u32 spins = 0;
+        long long start = dw2_now_us();
+        while (__atomic_load_n(&dw2_draw_clock, __ATOMIC_ACQUIRE) != previous && q_head != q_tail)
+            relax(&spins, &nap);
+        dw2_times[5] += (u32)(dw2_now_us() - start);
+    }
+    previous = tick;
+#endif
     enqueue(q, 2);
+}
+
+/* heap.c: may something queued at `tick` still be undrawn? (never to the drawing thread itself, which cannot wait) */
+int dw2_draw_pending(unsigned int tick)
+{
+    return queue && q_head != q_tail && (int)(tick - __atomic_load_n(&dw2_draw_clock, __ATOMIC_ACQUIRE)) >= 0 &&
+           DW2_THREAD_BLOCK() != draw_self;
 }
 
 void dw2_draw_drain(void)
@@ -3863,7 +5210,7 @@ void dw2_draw_vsync(void)
     }
     if (every > 0 && ++ticks % every == 0)
         frame_request = 1;
-    vs_ask();
+    tl_blank();
 }
 
 /* A frame is complete when the game turns its drawing to the other display buffer, in the order of the GIF
@@ -3913,7 +5260,7 @@ static void frame_switch(u32 was, u32 now)
     note_shown();
     if (!is_shown(was) || !is_shown(now))
         return;                             /* an off-screen buffer (a render target) */
-    if (to_host && !vs_on) {
+    if (to_host) {
         /* both contexts' FRAME turn at a frame's start: the second leaves the same buffer again */
         static u32 last_was = ~0u;
         if (was != last_was) {

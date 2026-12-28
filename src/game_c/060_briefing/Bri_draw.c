@@ -38,12 +38,26 @@ struct BriHeaderPackets {char pad[0x3cc0 - BRI_SHIFT + BRI_BASE];char frame[2][2
    (port/include/dw2_draw2d.h; docs/pc_port/native/layouts/briefing.md): 14 sprites, 18 bar sprites, 9 Gouraud quads,
    the 2 selection arrows, the BRI_EVENTS event frames, each group under its own tag. */
 #include "dw2_setprim_rec.h"
-static void bri_record(void *pk, const char *p)
+#include "dw2_prompts_draw.h"
+extern int gResV_div;
+/* sprite 13, the button that turns the Background page: the player's own (it ends where the picture's does) */
+static int bri_button(const d2_u64 *w, const d2_u64 *env)
+{
+    dw2_prompt_line line = { 0, env, 7, gResV_div, 0, 0, 0, 0, 0, 0 };
+    float x = (float)(w[6] & 0xffff) / 16, y = (float)(w[4] >> 16 & 0xffff) / 16, h = (float)(w[6] >> 16 & 0xffff) / 16 - y;
+    int button = DW2_REGION >= DW2_REGION_US ? 14 : 13;
+    float wide = dw2_prompts_symbol(0, 0, button, 0, 0, h, gResV_div, 0);
+    if (wide <= 0 || !(w[2] & 0xffffff))
+        return 0;
+    dw2_prompts_symbol(&line, 0, button, x - wide, y, h, gResV_div, (unsigned int)w[2]);
+    return 1;
+}
+static void bri_record(void *pk, const char *p, const char *env)
 {
     const d2_u64 *w = (const d2_u64 *)p + 2;
     int k;
     d2_open(p, BRI_PACKET_QWC);
-    d2_tag(0, 0); w += 2; for (k = 0; k < 14; k++, w += 8) d2s_sprite_words(w); d2_tag_end();
+    d2_tag(0, 0); w += 2; for (k = 0; k < 14; k++, w += 8) if (k < 13 || !bri_button(w, (const d2_u64 *)env + 4)) d2s_sprite_words(w); d2_tag_end();
     d2_tag(0, 0); w += 2; for (k = 0; k < 18; k++, w += 8) d2s_sprite_words(w); d2_tag_end();
     d2_tag(0, 0); w += 2; for (k = 0; k < 9; k++, w += 10) d2s_gour_words(w); d2_tag_end();
     d2_tag(0, 0); w += 2; for (k = 0; k < 2; k++, w += 10) d2s_gour_words(w); d2_tag_end();
@@ -92,7 +106,8 @@ void Bri_draw(void)
     d2s_ref_env(packet, (char *)brbuf + 0x20a0 + BRI_BASE + SPR_FRAME * 144, 7);
     d2s_ref_line5(packet, (char *)brbuf + (0x3cc0 - BRI_SHIFT + BRI_BASE) + SPR_FRAME * 256);
     d2s_ref_line5(packet, ((struct BriHeaderPackets*)brbuf)->frame[SPR_FRAME]+128);
-    bri_record(packet, (char *)brbuf + 0x21c0 + BRI_BASE + SPR_FRAME * (BRI_PACKET_QWC * 16));
+    bri_record(packet, (char *)brbuf + 0x21c0 + BRI_BASE + SPR_FRAME * (BRI_PACKET_QWC * 16),
+               (char *)brbuf + 0x20a0 + BRI_BASE + SPR_FRAME * 144);
     p = (char *)(SPR_FRAME * sizeof(((struct BriFramePackets*)0)->packets[0]) + (__UINTPTR_TYPE__)brbuf);
     for (j = 0; j < BRI_MODE_GLYPHS; j++, p += 144)
         d2s_ref_glyph(packet, p);

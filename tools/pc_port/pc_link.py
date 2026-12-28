@@ -923,6 +923,8 @@ def stage3(built, a, out, defs, unresolved):
         print('   %4d  %s' % (v, k))
     if r.returncode and not errs:
         print(r.stderr[-1500:])
+    if r.returncode:
+        sys.exit(f'pc_link: stage 3 failed (see {out / "link.log"})')
 
 
 def win_plan(built, a, out, port_srcs):
@@ -993,6 +995,9 @@ def main():
     out = Path(a.out)
     objdir = out / 'obj'
     objdir.mkdir(parents=True, exist_ok=True)
+    # This invocation will replace objects that the previous plan named.
+    # Publish a Windows plan only after the complete native link succeeds.
+    (out / 'win_plan.json').unlink(missing_ok=True)
     items = link_items(a.region)
     a.items = items
     # only where the object at that address has the static's own name: a data unit holds it. (A file-scope static

@@ -1,0 +1,148 @@
+#version 450
+/* One workgroup per unique upload. The CPU computes just the root depth for
+   fog. Six header vectors are followed by camera, light and local bone rows.
+   Output matches the expanded layout read by skin.vert. */
+layout(local_size_x=64) in;
+layout(push_constant) uniform Params {
+    uint list, projected;
+    vec4 change[4];
+    float az;
+} pc;
+layout(std430, set=0, binding=1) readonly buffer Ring { uvec4 src[]; };
+layout(std430, set=0, binding=2) writeonly buffer Poses { uvec4 dst[]; };
+
+/* INIT_POLY runs with round-toward-zero and denormals flushed. Correct an
+   upward rounding of the magnitude by one ULP. For a normal product its
+   mantissa has 23 or 24 discarded bits, so the low word alone is enough
+   to recover the signed residual even when the product exceeds 32 bits. */
+vec4 mul0(vec4 a, float b)
+{
+    precise vec4 p = a * b;
+    uvec4 x = floatBitsToUint(a), z = floatBitsToUint(p);
+    uint y = floatBitsToUint(b);
+    uvec4 ax = (x & 0x7fffffu) | 0x800000u;
+    uint by = (y & 0x7fffffu) | 0x800000u;
+    uvec4 shift = 150u + ((z >> 23) & 255u) - ((x >> 23) & 255u) - ((y >> 23) & 255u);
+    uvec4 rem = ax * by - (((z & 0x7fffffu) | 0x800000u) << (shift & 31u));
+    uvec4 value = z - (rem >> 31);
+    value = mix(z & 0x80000000u, value, greaterThanEqual(z & 0x7fffffffu, uvec4(0x800000u)));
+    return uintBitsToFloat(mix(z & 0x80000000u, value, greaterThan(value & 0x7fffffffu, uvec4(0x7fffffu))));
+}
+
+vec4 add0(vec4 a, vec4 b)
+{
+    bvec4 swap_ = lessThan(abs(a), abs(b));
+    precise vec4 hi = mix(a, b, swap_), lo = mix(b, a, swap_);
+    precise vec4 sum = hi + lo;
+    precise vec4 err = lo - (sum - hi);
+    uvec4 z = floatBitsToUint(sum);
+    uvec4 fix = ((z ^ floatBitsToUint(err)) >> 31) * uvec4(notEqual(err, vec4(0)));
+    uvec4 value = z - fix;
+    return uintBitsToFloat(mix(z & 0x80000000u, value, greaterThan(value & 0x7fffffffu, uvec4(0x7fffffu))));
+}
+
+vec4 transform(uint base, vec4 v)
+{
+    vec4 acc = mul0(uintBitsToFloat(src[base]), v.x);
+    acc = add0(acc, mul0(uintBitsToFloat(src[base+1]), v.y));
+    acc = add0(acc, mul0(uintBitsToFloat(src[base+2]), v.z));
+    return add0(acc, mul0(uintBitsToFloat(src[base+3]), v.w));
+}
+
+/* A lit stage cell has up to 64 vertices. Four input vectors per vertex
+   become two projected vectors, with the previous two clip bits carried
+   only inside the same primitive. */
+shared uint clipped[64];
+
+vec4 row(uint at) { return uintBitsToFloat(src[at]); }
+
+vec4 xyz(uint at, vec4 v)
+{
+    vec4 a = add0(mul0(row(at),v.x), mul0(row(at+1u),v.y));
+    return add0(a, mul0(row(at+2u),v.z));
+}
+
+uvec4 convert0(vec4 v)
+{
+    return mix(uvec4(ivec4(clamp(v, vec4(-2147483648.0), vec4(2147483520.0)))),
+               uvec4(0x7fffffffu), greaterThanEqual(v,vec4(2147483648.0)));
+}
+
+void stage_cell(uvec2 job, uint lane)
+{
+    uint a = job.x, b = a + 18u + lane * 4u;
+    uint n = src[a].w;
+    vec4 p = vec4(0), uv, xyzf;
+    float q;
+    if (lane < n) {
+        p = row(b);
+        /* The game only builds clipped replacement polygons once per
+           field. Keep that triangle mask while projecting both sets of
+           corners. Reclassifying just this half can expose the sky. */
+        vec4 plane = add0(xyz(a+14u, p), row(a+17u));
+        vec4 screen = add0(xyz(a+3u,p), row(a+6u));
+        uv = row(b+3u);
+        q = uv.w;
+        if (src[a+1u].w != 0u)
+            q = screen.w == 0.0 ? uintBitsToFloat((floatBitsToUint(screen.w) & 0x80000000u) | 0x7f7fffffu)
+                                 : 1.0 / screen.w;
+        xyzf = mul0(screen,q);
+        /* Match scene_corner. Start with the very same 1/16 pixel endpoint
+           that the CPU clipper retained. Moving the unrounded point before
+           quantization can put opposite sides of a seam in different cells. */
+        if (pc.projected != 0u && q > 0.0 && q < 1.0) {
+            vec2 xy = trunc(xyzf.xy * 16.0) * (1.0/16.0) - 2048.0;
+            precise vec3 d = pc.change[0].xyz*xy.x + pc.change[1].xyz*xy.y +
+                             pc.change[2].xyz + pc.change[3].xyz*q;
+            if (d.z > -0.999) {
+                float f = 1.0 / (1.0 + d.z);
+                xyzf.xy = 2048.0 + (xy + d.xy) * f;
+                /* A retained corner can move behind the far plane. Match
+                   scene_corner before packing, where negative Z wraps. */
+                xyzf.z = max(0.0, xyzf.z + (q*f - q) * pc.az);
+                q *= f;
+            }
+        }
+        clipped[lane] = any(greaterThan(abs(plane.xyz), vec3(abs(plane.w)))) ? 1u : 0u;
+    }
+    barrier();
+    if (lane >= n) return;
+    uint cut = clipped[lane];
+    if (p.w >= 1.0) cut |= clipped[lane-1u];
+    if (p.w >= 2.0) cut |= clipped[lane-2u];
+    vec4 light = max(xyz(a+7u,row(b+1u)), vec4(0));
+    vec4 lit = add0(xyz(a+10u,light), row(a+13u));
+    vec4 color = row(b+2u), fog = row(a+2u);
+    float limit = row(a+1u).x;
+    vec4 rgba = vec4(mul0(lit,color.x).x, mul0(lit,color.y).y, mul0(lit,color.z).z, fog.x);
+    uvec4 c = convert0(min(rgba,vec4(limit))) & 255u;
+    xyzf.w = clamp(add0(fog.zzzz, mul0(fog.wwww,q)).x, 0.0, limit);
+    uvec4 outpos = convert0(xyzf * 16.0);
+    /* XY and the triangle mask must match clipped replacement vertices.
+       Z goes directly to D32. Integer depth makes close layers such as
+       wooden trim and the wall behind it exchange order as the eye moves. */
+    outpos.z = floatBitsToUint(max(0.0, xyzf.z));
+    if (cut != 0u) outpos.w = (outpos.w + 32768u) & 65535u;
+    dst[job.y + lane*2u] = uvec4(floatBitsToUint(mul0(uv,q).xy), floatBitsToUint(q),
+                                  c.x | (c.y<<8) | (c.z<<16) | (c.w<<24));
+    dst[job.y + lane*2u + 1u] = outpos;
+}
+
+void main()
+{
+    uint i = gl_WorkGroupID.x;
+    uvec4 pair = src[pc.list + (i >> 1)];
+    uvec2 job = (i & 1u) != 0u ? pair.zw : pair.xy;
+    uint n = src[job.x].w * 4u;
+    uint lane = gl_LocalInvocationIndex;
+    if (src[job.x+1u].z == 0x53434750u) {
+        stage_cell(job, lane);
+        return;
+    }
+    if (lane < 6u) dst[job.y + lane] = src[job.x + lane];
+    for (uint k = lane; k < n; k += 64u) {
+        vec4 v = uintBitsToFloat(src[job.x + 14u + k]);
+        dst[job.y + 6u + k] = floatBitsToUint(transform(job.x + 6u, v));
+        dst[job.y + 6u + n + k] = floatBitsToUint(transform(job.x + 10u, v));
+    }
+}

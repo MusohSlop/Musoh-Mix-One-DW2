@@ -98,27 +98,21 @@ void scenario_gappi_gi(void)
             for (i = 0; i < 255; i++, member++) {
                 if (member->army == group->army || member->army == leader->army) {
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-                    if (DW2_REL(member->data)->kind == 2) {
+                    SituGroupData *data = DW2_REL(member->data);
+                    if (data->kind == 2) {
+                        data->kind = 1;
+                        data->appear = 0;
+                        member->alert = 1;
+                        data->guard = 5;
+                    }
 #else
                     if (member->data->kind == 2) {
-#endif
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-                        DW2_REL(member->data)->kind = 1;
-#else
                         member->data->kind = 1;
-#endif
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-                        DW2_REL(member->data)->appear = 0;
-#else
                         member->data->appear = 0;
-#endif
                         member->alert = 1;
-#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-                        DW2_REL(member->data)->guard = 5;
-#else
                         member->data->guard = 5;
-#endif
                     }
+#endif
                 }
             }
           }

@@ -6,6 +6,13 @@
 # inputs/extracted/SLUS_200.79).
 set -e
 O=${OUT:-/tmp}/vu0_equal
-gcc -m32 -O2 -g -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-misleading-indentation -msse2 -mfpmath=sse -DTI=V4SI \
+arch=-m32
+# DW2_TEST_64=1 exercises the packed PC math. The reference global-force
+# loop uses 32-bit pointer increments, so its static buffers must be low.
+if [ "${DW2_TEST_64:-0}" = 1 ]; then
+    arch="-m64 -no-pie"
+    O=${O}_64
+fi
+gcc $arch -O2 -g -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-misleading-indentation -msse2 -mfpmath=sse -DTI=V4SI \
     -Iport/tests/ref -Iport/include port/tests/vu0_equal.c port/src/native_vu0.c port/tests/ref/vu0_interp.c -o "$O" -lm
 "$O" "${1:-1000000}" "${2:-inputs/extracted/SLUS_200.79}" $3

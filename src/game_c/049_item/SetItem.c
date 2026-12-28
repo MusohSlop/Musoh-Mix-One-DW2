@@ -26,7 +26,11 @@ typedef struct {
     unsigned char tail[0x370];
 } Item;
 extern Item gItemBuf[64];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && DW2_REGION >= DW2_REGION_US
+extern ItemData gItemData[25];  /* Entry 24 is the battle save pickup. */
+#else
 extern ItemData gItemData[24];
+#endif
 extern float get_height2(u128*,u128*,int*,int);
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC (64-bit): the units that drop an item pass themselves here (the item keeps the low word, as the PS2 did) */

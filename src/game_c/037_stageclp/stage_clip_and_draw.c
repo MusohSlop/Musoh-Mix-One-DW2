@@ -35,6 +35,14 @@ void stage_clip_and_draw(VuVector pos)
     Draw_cell[1] = cell[0];
     Draw_cell[2] = cell[1];
     Draw_cell[3] = cell[2];
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+    /* Include the adjacent cells around the moving eye. The per-cell
+       planes still make the final selection. Each row has 160 quads. */
+    if (Draw_cell[0] > 0) --Draw_cell[0];
+    if (Draw_cell[1] < 159) ++Draw_cell[1];
+    if (Draw_cell[2] > 0) --Draw_cell[2];
+    if (Draw_cell[3] < 159) ++Draw_cell[3];
+#endif
     x0 = Draw_cell[0] / 10;
     x1 = Draw_cell[1] / 10;
     z0 = Draw_cell[2] / 10;

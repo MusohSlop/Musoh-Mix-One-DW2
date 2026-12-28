@@ -1,6 +1,16 @@
 /* dispunit.c: FreeDispBuffer */
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct DispData { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char pad0[8]; void *dw2_p8[6]; char dw2_pad0_20[6]; signed char used; char pad27[9]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_3b0[3760]; void *dw2_p1260[2]; char dw2_pad27_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_1270[3760]; void *dw2_p2120[2]; char dw2_pad27_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); char dw2_pad27_2130[24]; void *dw2_p2148; char dw2_pad27_214c[28]; void *dw2_p2168; char dw2_pad27_216c[28]; void *dw2_p2188; char dw2_pad27_218c[28]; void *dw2_p21a8; char dw2_pad27_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad27_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); char dw2_pad27_21c4[28]; } DispData;
+#include "dw2_display_layout.h"
+typedef struct DispData {
+    char pad0[8];
+    void *owner, *coord, *packet[2], *motion, *model;
+    char pad20[6];
+    signed char used;
+    char pad27[9];
+    Dw2DisplayTail tail;
+} DispData;
+DW2_DISPLAY_STRIDE(DispData, DispData);
+DW2_DISPLAY_CHECK(DispDataUsed, DW2_DISPLAY_AT(DispData, used, 0x26, 0x3e));
 #else
 typedef struct DispData { char pad0[38]; signed char used; char pad27[0x21e0 - 39]; } DispData;
 #endif

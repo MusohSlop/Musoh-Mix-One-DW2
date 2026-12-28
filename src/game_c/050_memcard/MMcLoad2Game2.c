@@ -3,6 +3,14 @@
 #include "050_memcard.h"
 
 #if DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+
+int MMcLoad2Game2(int mode)
+{
+    return dw2_card_load(mode, Mc2ExtGameLoadRead2);
+}
+#else
 extern unsigned short gstatus2[0x25830 / 2];
 extern int Mc2ExtGameLoadRead2(int);
 
@@ -68,4 +76,5 @@ int MMcLoad2Game2(int result)
     }
     return 0;
 }
+#endif
 #endif

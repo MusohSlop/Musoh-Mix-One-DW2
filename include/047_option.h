@@ -115,6 +115,10 @@ extern unsigned char oc_model64[];
 #define OC_DRAW64     ((void *)(oc_model64 + 0x400))         /* its drawing state (Draw, set_draw_model.c) */
 #define OC_COORD64    0x60      /* GsMotion's coordinate (0x40 in 32-bit) */
 #define OC_DIRTY64    0x98      /* GsCoord's dirty (0x8c in 32-bit) */
+/* The drawing state's kind (calc_lwm, slot_E250.c: 0x21d8 in 32-bit, 0x223c in 64-bit). In the 32-bit block it is the
+   option's mode word, OC_OFS(0x38d68), which OptionGrpRead sets to 2 (every bone in order); kept apart, it is set
+   beside the mode, or calc_lwm reads kind 0 and walks a unit's bone numbers past this model's bones. */
+#define OC_KIND64     (*(int *)(oc_model64 + 0x400 + 0x223c))
 #else
 #define OC_OFS(o)     OC_OFS32(o)
 #endif

@@ -1,5 +1,12 @@
 #include "050_memcard.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
 
+int Mc2ExtGameLoadRead(int step)
+{
+    return dw2_card_read(step, musou_loadp, sizeof *musou_loadp, DW2_CARD_PROFILE_PAYLOAD);
+}
+#else
 /* Checksum over the first 0x1f98 bytes: stored sum and its complement follow. */
 static __inline__ int ValidSave(unsigned short *data)
 {
@@ -63,3 +70,4 @@ int Mc2ExtGameLoadRead(int step)
     }
     return result;
 }
+#endif

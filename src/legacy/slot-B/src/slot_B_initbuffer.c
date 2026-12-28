@@ -1,5 +1,40 @@
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Display{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned long long active;unsigned char pad0[0]; void *dw2_p8[6]; unsigned char dw2_pad0_20[4];unsigned short flags;unsigned char flag,pad1[3];signed char id1,id2;unsigned short state1,state2;char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char pad2[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad2_3b0[3760]; void *dw2_p1260;void *weapon1;unsigned char pad3[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad3_1270[3760]; void *dw2_p2120;void *weapon2;unsigned char pad4[8];char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); float alpha;unsigned int unknown;unsigned char pad5[16]; void *dw2_p2148; unsigned char dw2_pad5_214c[28]; void *dw2_p2168; unsigned char dw2_pad5_216c[28]; void *dw2_p2188; unsigned char dw2_pad5_218c[28]; void *dw2_p21a8; unsigned char dw2_pad5_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad5_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad5_21c4[12];float scale;unsigned int pad6,kind,state;}Display;
+#include "dw2_display_layout.h"
+typedef struct Display {
+    unsigned long long active;
+    void *owner, *coord, *packet[2], *motion, *model;
+    unsigned char pad20[4];
+    unsigned short flags;
+    unsigned char flag, pad1[3];
+    signed char id1, id2;
+    unsigned short state1, state2;
+    unsigned char pad2[0x3b0 - 0x30] DW2_DISPLAY_ALIGN;
+
+    /* InitDispBuffer passes the two trail addresses directly to InitLocusData. */
+    unsigned char dw2_a3b0[0xeb0] DW2_DISPLAY_ALIGN;
+    void *range1, *weapon1;
+    unsigned char pad3[8];
+    unsigned char dw2_a1270[0xeb0] DW2_DISPLAY_ALIGN;
+    void *range2, *weapon2;
+    unsigned char pad4[8];
+
+    float alpha DW2_DISPLAY_ALIGN;
+    unsigned int unknown;
+    unsigned char pad2138[8];
+    Dw2DisplayFaces faces;
+    unsigned char pad21c4[12];
+    float scale;
+    unsigned int pad6, kind, state;
+} Display;
+DW2_DISPLAY_STRIDE(Display, Display);
+DW2_DISPLAY_CHECK(DisplayPad2, DW2_DISPLAY_AT(Display, pad2, 0x30, 0x50));
+DW2_DISPLAY_CHECK(FirstLocus, DW2_DISPLAY_AT(Display, dw2_a3b0, 0x3b0, 0x3d0));
+DW2_DISPLAY_CHECK(DisplayWeapon1, DW2_DISPLAY_AT(Display, weapon1, 0x1264, 0x1288));
+DW2_DISPLAY_CHECK(SecondLocus, DW2_DISPLAY_AT(Display, dw2_a1270, 0x1270, 0x12a0));
+DW2_DISPLAY_CHECK(DisplayWeapon2, DW2_DISPLAY_AT(Display, weapon2, 0x2124, 0x2158));
+DW2_DISPLAY_CHECK(DisplayAlpha, DW2_DISPLAY_AT(Display, alpha, 0x2130, 0x2170));
+DW2_DISPLAY_CHECK(DisplayScale, DW2_DISPLAY_AT(Display, scale, 0x21d0, 0x2234));
+DW2_DISPLAY_CHECK(DisplayState, DW2_DISPLAY_AT(Display, state, 0x21dc, 0x2240));
 #else
 typedef struct Display{unsigned long long active;unsigned char pad0[0x1c];unsigned short flags;unsigned char flag,pad1[3];signed char id1,id2;unsigned short state1,state2;unsigned char pad2[0x1234];unsigned int weapon1;unsigned char pad3[0xebc];unsigned int weapon2;unsigned char pad4[8];float alpha;unsigned int unknown;unsigned char pad5[0x98];float scale;unsigned int pad6,kind,state;}Display;
 #endif

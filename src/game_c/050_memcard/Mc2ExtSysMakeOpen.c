@@ -1,4 +1,7 @@
 #include "050_memcard.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+#endif
 
 int Mc2ExtSysMakeOpen(int step)
 {
@@ -14,8 +17,13 @@ int Mc2ExtSysMakeOpen(int step)
     MC2DATA *card;
     switch (step) {
     case 0:
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        memset(&icon_sys, 0, DW2_CARD_ICON_SYS_BYTES);
+        memcpy(icon_sys.head, "PS2D", sizeof icon_sys.head);
+#else
         memset(&icon_sys, 964, 0);
         strcpy(icon_sys.head, "PS2D");
+#endif
 #if DW2_REGION >= DW2_REGION_US
         /* "DYNASTY WARRIORS2", full-width Shift-JIS */
         sprintf(icon_sys.title, "\x82\x63\x82\x78\x82\x6d\x82\x60\x82\x72\x82\x73\x82\x78\x81\x40\x82\x76\x82\x60\x82\x71\x82\x71\x82\x68\x82\x6e\x82\x71\x82\x72\x82\x51");

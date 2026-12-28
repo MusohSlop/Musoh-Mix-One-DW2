@@ -10,7 +10,24 @@ typedef struct ModelCoordinate { char dw2_a0[0] __attribute__((aligned(__SIZEOF_
 typedef struct ModelCoordinate {unsigned char unknown[0x88];void *parent;} ModelCoordinate;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct DispModel { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char unknown[8];void *field8;ModelCoordinate *coord;unsigned char unknown1[0]; void *dw2_p10[2];UnitOwner *unit;unsigned char unknown2[0]; void *dw2_p1c; unsigned char dw2_unknown2_20[4];short field24;signed char flag;unsigned char unknown3[5];short counter;unsigned char unknown_tail[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_unknown_tail_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_unknown_tail_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_unknown_tail_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_unknown_tail_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_unknown_tail_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_unknown_tail_2130[24]; void *dw2_p2148; unsigned char dw2_unknown_tail_214c[28]; void *dw2_p2168; unsigned char dw2_unknown_tail_216c[28]; void *dw2_p2188; unsigned char dw2_unknown_tail_218c[28]; void *dw2_p21a8; unsigned char dw2_unknown_tail_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_unknown_tail_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_unknown_tail_21c4[28];} DispModel;
+#include "dw2_display_layout.h"
+typedef struct DispModel {
+    unsigned char unknown[8];
+    void *field8;
+    ModelCoordinate *coord;
+    void *packet[2];
+    UnitOwner *unit;
+    void *model;
+    unsigned char pad20[4];
+    short field24;
+    signed char flag;
+    unsigned char pad27[5];
+    short counter;
+    unsigned char pad2e[2];
+    Dw2DisplayTail tail;
+} DispModel;
+DW2_DISPLAY_STRIDE(DispModel, DispModel);
+DW2_DISPLAY_CHECK(DispModelFlag, DW2_DISPLAY_AT(DispModel, flag, 0x26, 0x3e));
 #else
 typedef struct DispModel {unsigned char unknown[8];void *field8;ModelCoordinate *coord;unsigned char unknown1[8];UnitOwner *unit;unsigned char unknown2[8];short field24;signed char flag;unsigned char unknown3[5];short counter;unsigned char unknown_tail[0x21b2];} DispModel;
 #endif

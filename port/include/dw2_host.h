@@ -11,7 +11,7 @@
 #define DW2_HOST_H
 
 #define DW2_HOST_TLS_BYTES 4096
-#define DW2_HOST_API_VERSION 12
+#define DW2_HOST_API_VERSION 20
 
 /* (version 3) The host's GPU renderer: what the port's renderer (port/src/render_gpu.c) draws through, so the image
    never rasterises itself (port/host_windows/vk.c is the Vulkan implementation, also the Linux host's). The host
@@ -81,6 +81,26 @@ typedef struct dw2_gpu_skin {               /* what the batches of one call shar
     unsigned int zmax;              /* the depth buffer's largest value; z = min(z, zmax) * zscale */
     float zscale;
     int fst, iip, thalf;            /* texture coordinates in texels; colours interpolated; half a line down */
+    /* Version 13. For a multi-texture call each row selects one of ntextures handles.
+       The arrays are borrowed until skin_draw returns. One texture uses d->texture as before. */
+    const unsigned int *textures;
+    const unsigned char *texture_indices;
+    unsigned int ntextures;
+    /* Version 14. Nonzero only when the model data for this span is immutable
+       throughout this generation of the game's model jobs. */
+    unsigned int model_frame;
+    /* Version 15. Optional pair of packed U,V clamp words per material.
+       Bits 0..9 min, 10..19 max, 20..21 wrap mode. Version 18 stage
+       tables can set bit 26 in both words and supply the log2 texture
+       dimension on that axis in bits 22..25. */
+    const unsigned int *wraps;
+    /* Version 16. Only sampled stage spans supply a camera. Borrowed
+       until skin_draw returns, as with the texture arrays above. */
+    const struct dw2_scene_projection *projection;
+    /* v17: a nonzero id names immutable rows, indices and (only for
+       RAW_STAGE) input vertices across camera samples of one field.
+       A nonzero high word groups captures from the same field. */
+    unsigned long long capture_id;
 } dw2_gpu_skin;
 
 /* (version 11) how texture_copy makes a target's alpha the texture's: the texture's bits a texel (32, 24 or 16)
@@ -114,13 +134,24 @@ enum { /* 0: unused (it said which renderer draws; only the GPU one is left) */ 
        DW2_OPT_RESTART = 17 /* set to 1: start the program again if another release than the running is chosen */,
        /* (version 8) how fast the right stick turns the camera sideways and tilts it: 0 to 15, 7 as it comes */
        DW2_OPT_CAMSPEED_X = 18, DW2_OPT_CAMSPEED_Y = 19,
-       /* (version 9) anti-aliasing: 0 off, 1 and 2 draw at 1.5 and 2 times the resolution each way and scale the
-          picture down (about 2 and 4 samples for a pixel) */
+       /* Anti-aliasing mode from pc_aa.h. DW2_OPT_AA_HAVE is a bit per supported mode. */
        DW2_OPT_AA = 20,
        /* (version 9) 1: this run was started by the run before (DW2_OPT_RESTART) to carry on in the option
           screen, on the TEXT row. Set to 0 once that screen is up: the host then shows this run's window in
           the place of the other's, and the run before ends. */
-       DW2_OPT_RESUME = 21 };
+       DW2_OPT_RESUME = 21,
+       /* GPU option only. Accept a compact pose with DW2_RAW_POSE in word 6,
+          camera and light matrices at qw 6 and 10, bone rows at qw 14.
+          A host that returns zero continues to receive the expanded rows. */
+       DW2_OPT_GPU_POSE = 22, DW2_OPT_GPU_WRAP = 23, DW2_OPT_AA_HAVE = 24,
+       /* (version 19) the title menu's QUIT (port/src/title_quit.c): reads 1 when the host can end the program
+          for the game; set to 1, the program ends as when its window is closed (the settings are already saved) */
+       DW2_OPT_QUIT = 25,
+       /* (version 20) the button prompts: 0 of the device used last, 1 to 5 always of that kind (dw2_prompts.h
+          DW2_PROMPT_*), 6 the game's own signs */
+       DW2_OPT_PROMPTS = 26 };
+#define DW2_RAW_POSE 0x504f5345u
+#define DW2_RAW_STAGE 0x53434750u
 
 typedef struct dw2_gpu_api {
     /* define target `id` (0..31), or change it (a colour target keeps its picture): w x h of the game's pixels */
@@ -146,6 +177,8 @@ typedef struct dw2_gpu_api {
        unit_bytes at `units` */
     void (*skin_draw)(const dw2_gpu_draw *d, const dw2_gpu_draw *failed, const dw2_gpu_skin *s, const dw2_gpu_skin_row *rows,
                       int n, const void *units, unsigned int unit_bytes);
+    /* Version 13. One unless the host can select a texture per row of an ordered draw. */
+    int (*skin_texture_limit)(void);
 } dw2_gpu_api;
 
 typedef struct dw2_host_api {
@@ -183,6 +216,16 @@ typedef struct dw2_host_api {
        one, which only runs or stops) and `large` 0 to 255 (the heavy one's speed). They stay as set until the next
        call; the host stops them when the program ends or its window is left. Called on the game thread. */
     void (*rumble)(int port, int small, int large);
+    /* Version 14, optional pair. Wait only while the aligned word equals
+       expected. The caller must recheck its predicate after every return. */
+    void (*wait_word)(volatile unsigned int *word, unsigned int expected);
+    void (*wake_word)(volatile unsigned int *word);
+    /* (version 20) what the game's button prompts are to show (port/src/prompts.c). button -1: the kind of device
+       (DW2_PROMPT_*) in the low byte, and above it a number that changes with the kind and with the bindings, so the
+       texts need only be asked for then. 0 to 15 (as in `bind`): the control that pad button is bound to, its label
+       into text; returns its code (dw2_prompts.h), 256 + the key's number for the keyboard, or -1 for none. Called on
+       the game thread. */
+    int (*prompt)(int button, char *text, int size);
 } dw2_host_api;
 
 extern dw2_host_api *dw2_host;

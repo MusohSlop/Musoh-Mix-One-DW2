@@ -36,10 +36,6 @@ static dw2_uptr heap_lo, heap_hi;       /* the allocator's arena (heap_arena) */
 #define POOL_BIG 0x10000000u
 static dw2_uptr pool_lo, pool_hi, pool_at, pool_size;
 static void *pool_thread;          /* the thread that has it open (its DW2_THREAD_BLOCK), or 0 */
-#if __SIZEOF_POINTER__ == 8
-/* the arena's start, for a heap pointer the game keeps in a 4-byte word (dw2_fileptr.h DW2_HEAP_AT) */
-char *dw2_heap_base;
-#endif
 
 
 /* The PS2 heap runs from the program's _end to the 64 KB stack under 0x1ff0000: 27.07 MB on the US disc, less on
@@ -50,7 +46,14 @@ char *dw2_heap_base;
 #endif
 int snprintf(char *out, __SIZE_TYPE__ size, const char *format, ...);
 static const unsigned int ps2_end[5] = { 0x00474914u, 0x004ced54u, 0x00501cd4u, 0x00510214u, 0x00511654u };  /* jp us eu fr de */
+#ifdef DW2_UNIFIED
+/* Windows can allocate argv before host_first has selected a disc. Reserve
+   the largest arena (Japan) then, and use the selected size for digests. */
+extern int dw2_image_region;
+#define PS2_HEAP_SIZE (0x01fe0000u - ps2_end[dw2_image_region < 0 ? 0 : dw2_image_region])
+#else
 #define PS2_HEAP_SIZE (0x01fe0000u - ps2_end[DW2_REGION])
+#endif
 static void heap_check(void)
 {
     unsigned int ps2 = PS2_HEAP_SIZE;
@@ -105,9 +108,6 @@ static void heap_arena(void)
         pool_lo = pool_at = heap_hi;
         pool_hi = pool_lo + pool_size;
     }
-#if __SIZEOF_POINTER__ == 8
-    dw2_heap_base = (char *)heap_lo;
-#endif
     snprintf(line, sizeof line, DW2_PX "-" DW2_PX " (%u KB)", DW2_PXA(heap_lo), DW2_PXA(heap_hi), (unsigned int)(heap_hi - heap_lo) / 1024);
     dw2_log("heap: the arena at ", line);
     heap_check();
@@ -187,9 +187,12 @@ void dw2_heap_bounds(dw2_uptr *lo, dw2_uptr *hi)
 static void dw2_heap_init(void);
 unsigned int dw2_heap_pool(int on)
 {
+    void dw2_draw_drain(void);
     dw2_heap_init();
-    if (on)
+    if (on) {
+        dw2_draw_drain();                   /* (queued pictures may still be of the models it held) */
         pool_at = pool_lo;
+    }
     pool_thread = on ? DW2_THREAD_BLOCK() : 0;
     return (unsigned int)(pool_at - pool_lo);
 }
@@ -288,10 +291,20 @@ typedef struct dw2_block { struct dw2_block *next, *prev; unsigned int prev_size
 #define ALIGNED_MARK 0xa11a11edu
 static dw2_block *free_list;
 static dw2_uptr heap_top;
-/* No lock: every allocation is on the game's thread (the DMA thread never allocates), and a lock would deadlock
-   when the vertical-blank interrupt, which runs on that same thread, frees or allocates. */
-static void lock(void) { }
-static void unlock(void) { }
+/* A spin lock around the free list and the arena's top. Most allocations are the game thread's, but in the Windows
+   program this malloc is the whole program's: the controller thread's Steam scan (input.c steam_scan, every 2 s in a
+   Steam launch) and the window thread's settings saves (settings.c) allocate and free here too, and without the lock
+   they raced the game thread's free list (2026-12-20). Nothing inside a locked region allocates or waits, and the
+   vertical blank no longer interrupts the game's thread (it runs at its waits, platform.c dw2_vblank_poll), so the
+   lock cannot be taken twice by one thread. */
+static volatile int heap_lock_word;
+static void lock(void)
+{
+    while (__atomic_exchange_n(&heap_lock_word, 1, __ATOMIC_ACQUIRE))
+        while (__atomic_load_n(&heap_lock_word, __ATOMIC_RELAXED))
+            __asm__ volatile("pause");
+}
+static void unlock(void) { __atomic_store_n(&heap_lock_word, 0, __ATOMIC_RELEASE); }
 
 static void heap_init(void)
 {
@@ -791,6 +804,46 @@ static void release_units(void)
     }
 }
 
+/* Model data the drawing thread has yet to read. A figure drawn on the GPU goes into the queue as the address of its
+   batches (native_model.c, skin_emit): the drawing thread copies them when it comes to that picture, so when it was
+   behind and the game had let a screen's models go, the next file read into their place was drawn as a figure (the
+   dark triangle over character select after a character was confirmed, 2026-12-22). For each 4 KB page of the arena:
+   the range of such addresses in it and the last tick that drew one. Memory in such a range is given back, or read
+   over from the disc, only once those pictures are drawn; for any other memory this is a look at the table. */
+static struct drawn_page { unsigned int lo, hi, tick; } *drawn;       /* (offsets in the arena, both inclusive) */
+int dw2_draw_pending(unsigned int tick);                              /* render_gpu.c */
+void dw2_draw_drain(void);
+void dw2_heap_drawn(const void *p, unsigned int tick)                 /* (the render thread) */
+{
+    dw2_uptr at = (dw2_uptr)p - heap_lo;
+    struct drawn_page *d;
+    unsigned int off = (unsigned int)at;
+    if (at >= heap_hi - heap_lo)
+        return;
+    if (!drawn)
+        __atomic_store_n(&drawn, dw2_big_alloc((unsigned int)((heap_hi - heap_lo) / 4096 + 1) * sizeof *drawn), __ATOMIC_RELEASE);
+    d = &drawn[at / 4096];
+    if (!d->hi || (d->tick != tick && !dw2_draw_pending(d->tick)))
+        d->lo = d->hi = off;
+    else if (off < d->lo)
+        d->lo = off;
+    else if (off > d->hi)
+        d->hi = off;
+    d->tick = tick;
+}
+void dw2_heap_reuse(const void *p, unsigned int n)
+{
+    const struct drawn_page *table = __atomic_load_n(&drawn, __ATOMIC_ACQUIRE);
+    dw2_uptr at = (dw2_uptr)p - heap_lo, end = at + n, k;
+    if (!table || !n || at >= heap_hi - heap_lo || end > heap_hi - heap_lo)
+        return;
+    for (k = at / 4096; k <= (end - 1) / 4096; k++)
+        if (table[k].hi >= at && table[k].lo < end && table[k].hi && dw2_draw_pending(table[k].tick)) {
+            dw2_draw_drain();
+            return;
+        }
+}
+
 void free(void *p)
 {
     if (!p)
@@ -806,6 +859,10 @@ void free(void *p)
     if (p == (void *)unit_group && digest_heap()) {
         held_units = p;
         return;
+    }
+    {
+        dw2_block *b = block_of(p);
+        dw2_heap_reuse(p, (b->size & ~FREE) - (unsigned int)((char *)p - (char *)b));
     }
 #if __SIZEOF_POINTER__ == 8
     {

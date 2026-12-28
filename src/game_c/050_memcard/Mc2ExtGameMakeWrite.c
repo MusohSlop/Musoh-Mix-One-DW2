@@ -18,6 +18,24 @@
 #define GAME_WRITE_BYTES 0x6800
 #endif
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+
+int Mc2ExtSysMakeWrite(int step)
+{
+    return dw2_card_write(step, &icon_sys, DW2_CARD_ICON_SYS_BYTES);
+}
+
+int Mc2ExtIcoMakeWrite(int step)
+{
+    return dw2_card_write(step, Mc2Data.work, MC2_ICO_WRITE_SIZE);
+}
+
+int Mc2ExtGameMakeWrite(int step)
+{
+    return dw2_card_write(step, Mc2Data.work, DW2_CARD_PRIMARY_BYTES);
+}
+#else
 extern volatile struct {
     int state,pending,retries,command,result,port,slot,type,free,formatted;
     int handle;
@@ -58,6 +76,8 @@ static __inline__ int GetMemoryCardResult(void)
     return result;
 }
 
+#define WriteResult() GetMemoryCardResult()
+#define ICON_IMAGE icon_sys
 int Mc2ExtSysMakeWrite(int step)
 {
     int i;
@@ -70,7 +90,7 @@ int Mc2ExtSysMakeWrite(int step)
         i=0;
         do {
             i++;
-            result=sceMcWrite(Mc2Data.handle,icon_sys,964);
+            result=sceMcWrite(Mc2Data.handle,ICON_IMAGE,964);
             if (!result) break;
         } while (i<2);
         if (result) {
@@ -80,7 +100,7 @@ int Mc2ExtSysMakeWrite(int step)
         break;
     case 1:
         if (SyncMemoryCard()==1) {
-            if (GetMemoryCardResult()<0 && Mc2Data.retries<2) {
+            if (WriteResult()<0 && Mc2Data.retries<2) {
                 Mc2Data.retries++;
                 Mc2Data.state--;
             } else {
@@ -119,7 +139,7 @@ int Mc2ExtIcoMakeWrite(int step)
         break;
     case 1:
         if (SyncMemoryCard()==1) {
-            if (GetMemoryCardResult()<0 && Mc2Data.retries<2) {
+            if (WriteResult()<0 && Mc2Data.retries<2) {
                 Mc2Data.retries++;
                 Mc2Data.state--;
             } else {
@@ -155,7 +175,7 @@ int Mc2ExtGameMakeWrite(int step)
         break;
     case 1:
         if (SyncMemoryCard()==1) {
-            if (GetMemoryCardResult()<0 && Mc2Data.retries<2) {
+            if (WriteResult()<0 && Mc2Data.retries<2) {
                 Mc2Data.retries++;
                 Mc2Data.state--;
             } else {
@@ -168,3 +188,4 @@ int Mc2ExtGameMakeWrite(int step)
     }
     return result;
 }
+#endif

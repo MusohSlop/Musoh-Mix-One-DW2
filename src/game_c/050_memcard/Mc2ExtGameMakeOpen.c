@@ -1,5 +1,12 @@
 #include "050_memcard.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
 
+int Mc2ExtGameMakeOpen(int step)
+{
+    return dw2_card_open_save(step, filename, musou_loadp, sizeof *musou_loadp, DW2_CARD_PRIMARY_BYTES);
+}
+#else
 int Mc2ExtGameMakeOpen(int step)
 {
     int result = 0;
@@ -49,3 +56,4 @@ int Mc2ExtGameMakeOpen(int step)
     }
     return result;
 }
+#endif

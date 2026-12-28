@@ -59,11 +59,15 @@ static void scale(short *buf, int samples)
         buf[i] = (short)(buf[i] * v / 100);
 }
 
-/* no more sound from this run (it waits for the run that takes its place: host_main.c host_restart) */
-void audio_quiet(void)
+/* Keep the old game available until the new language has finished loading. */
+void audio_suspend(int paused)
 {
-    if (dev)
+    if (!dev)
+        return;
+    if (paused)
         waveOutPause(dev);
+    else
+        waveOutRestart(dev);
 }
 
 void audio_init(void)

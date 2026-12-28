@@ -5,6 +5,14 @@
 #include "050_memcard.h"
 
 #if DW2_REGION >= DW2_REGION_US
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_card.h"
+
+int Mc2ExtGameMakeWrite2048(int step)
+{
+    return dw2_card_write_page(step, musou_loadp, sizeof *musou_loadp, DW2_CARD_PRIMARY_BYTES);
+}
+#else
 typedef struct { unsigned int w[4096 / 4]; } MC_BLOCK2048;
 
 
@@ -101,4 +109,5 @@ int Mc2ExtGameMakeWrite2048(int step)
     }
     return result;
 }
+#endif
 #endif

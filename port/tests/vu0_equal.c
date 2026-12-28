@@ -34,7 +34,7 @@ void dw2_ee_ei(void) {}
 void dw2_log(const char *a, const char *b) { printf("log: %s%s\n", a, b ? b : ""); }
 
 /* VU1's registers as port/src/native_stage.c keeps what VU0 code stores there: one copy for the replay
-   (dw2_vu1_reg_word, its name then), one for the native store (dw2_stage_vu1_word) */
+   (dw2_vu1_reg_word, its name then), one for the native store (dw2_stage_vu1_store) */
 static unsigned int put_vf[2][32][4], put_vi[2][32], none_word[2];
 static unsigned int *vu1_word(int side, unsigned int offset)
 {
@@ -47,7 +47,7 @@ static unsigned int *vu1_word(int side, unsigned int offset)
     return &none_word[side];
 }
 unsigned int *dw2_vu1_reg_word(unsigned int offset) { return vu1_word(0, offset); }
-unsigned int *dw2_stage_vu1_word(unsigned int offset) { return vu1_word(1, offset); }
+void dw2_stage_vu1_store(unsigned int offset, unsigned int word) { *vu1_word(1, offset) = word; }
 
 static unsigned long long seed = 0x9e3779b97f4a7c15ull;
 static unsigned int rnd(void)
@@ -447,9 +447,15 @@ static void t_cos(void)
 static void t_sincos(void)
 {
     float a = ra(), r1[2], r2[2];
+    unsigned int clean, after;
     scramble_keep_constants();
     if (rnd() & 1) ee_vu0_sincos(a, &r1[0], &r1[1]); else ee_vu0_sincos_nomem(a, &r1[0], &r1[1]);
+    /* Both results must be complete before restoring the caller's mode with flags clear. */
+    clean = __builtin_ia32_stmxcsr() & ~0x3fu;
+    __builtin_ia32_ldmxcsr(clean | 0x3fu);
     dw2m_sincos(a, &r2[0], &r2[1]);
+    after = __builtin_ia32_stmxcsr();
+    report("sincos MXCSR", &clean, &after, 4);
     report("sincos", r1, r2, 8);
 }
 static void t_atan2(void)
@@ -468,6 +474,7 @@ static void t_rotzyx(void)
 {
     qw ang, tr, m1[4], m2[4];
     float a[4];
+    unsigned int clean, after;
     a[0] = ra(); a[1] = ra(); a[2] = ra(); a[3] = rf();
     memcpy(&ang, a, 16);
     rq(&tr);
@@ -477,10 +484,22 @@ static void t_rotzyx(void)
         ee_vu0_rotzyx(m1, &ang);
         dw2m_rotzyx(m2, &ang);
         report("rotzyx", m1, m2, 64);
+        m2[0] = ang;
+        dw2m_rotzyx(m2, m2);
+        report("rotzyx in place", m1, m2, 64);
     } else {
         ee_vu0_rotzyx_trans(m1, &ang, &tr);
         dw2m_rotzyx_trans(m2, &ang, &tr);
         report("rotzyx_trans", m1, m2, 64);
+        /* Both inputs overlap rows written before the translation row. */
+        m2[0] = ang;
+        m2[1] = tr;
+        clean = __builtin_ia32_stmxcsr() & ~0x3fu;
+        __builtin_ia32_ldmxcsr(clean | 0x3fu);
+        dw2m_rotzyx_trans(m2, m2, m2 + 1);
+        after = __builtin_ia32_stmxcsr();
+        report("rotzyx_trans MXCSR", &clean, &after, 4);
+        report("rotzyx_trans in place", m1, m2, 64);
     }
 }
 static void t_rot_axis(void)
@@ -536,7 +555,10 @@ static void carry_check(const char *name)
 
 static void t_global_force(void)
 {
-    qw pos[9], vel[9], f1[9], f2[9], g, w, c;
+    /* The original replay increments these three pointers as 32-bit words.
+       Keep them in the low, non-PIE image even in the x64 test. */
+    static qw pos[9], vel[9], f1[9];
+    qw f2[9], g, w, c;
     unsigned int n = 1 + rnd() % 8, k;
     for (k = 0; k < 9; k++) { rq(&pos[k]); rq(&vel[k]); }
     rq(&g); rq(&w); rq(&c);
@@ -683,7 +705,7 @@ static void ref_interpolate_node(void *out, void *a, void *b, float t, int rot)
 }
 static void ref_muladd(void *self, float scale, const void *other)
 {
-    unsigned int count = *(unsigned int *)((char *)self + 8);
+    unsigned int count = *(unsigned int *)((char *)self + 2 * sizeof(void *));
     char *p = *(char **)self;
     char *q = *(char *const *)other;
     dw2_ctc2(21, dw2_fbits(scale));
@@ -753,7 +775,7 @@ static void t_interpolate_node(void)
 static void t_muladd(void)
 {
     qw p1[6], p2[6], q[6];
-    struct { void *data; int pad; unsigned int count; } s1, s2, o;
+    struct { void *data, *end; unsigned int count; } s1, s2, o;
     unsigned int n = rnd() % 6, k;
     int alias = (rnd() & 7) == 0;
     float sc = rf();

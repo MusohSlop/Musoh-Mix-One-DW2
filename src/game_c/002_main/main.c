@@ -14,6 +14,30 @@ extern struct {u8 pad[0x3e90];u8 character;u8 pad1[3];int mode;} maindata;
 #endif
 extern void init_system(void),init_main(void),init_main_reload(int),MusouMCardGameStart(void),iMovieSkipSet(int),get_can_use_demo(int*,int*,int*),char_stage_set_for_demo(int,int,int),init_start_player_data(int),engi_mode_flow(int),free_mode_flow(void),OptionMain(void);
 extern int GameMain(void),msPlayMovie(int),StartOpening(int,int),TITLE_Main(int,int),charsel_main(void);
+
+#if DW2_PLATFORM == DW2_PLATFORM_PC
+#include "dw2_game_status.h"
+extern int dw2_pc_resume(void);
+extern int dw2_pc_carry(int op, int slot, void *data, int size);
+_Static_assert(sizeof gstatus == DW2_PROFILE_BYTES, "profile size changed");
+
+/* The disc's own card has already been loaded. A language change may
+   supply compatible, more recent state from the previous process. */
+static int resume_pc_options(void)
+{
+#if DW2_REGION >= DW2_REGION_US
+    extern unsigned char battle[DW2_BATTLE_BYTES] __asm__("gstatus2");
+#endif
+    if (!dw2_pc_resume())
+        return 0;
+    dw2_pc_carry(DW2_RESTORE_STATUS, DW2_PROFILE_SLOT, &gstatus, sizeof gstatus);
+#if DW2_REGION >= DW2_REGION_US
+    dw2_pc_carry(DW2_RESTORE_STATUS, DW2_BATTLE_SLOT, battle, sizeof battle);
+#endif
+    return 1;
+}
+#endif
+
 #if DW2_REGION >= DW2_REGION_EU
 /* OpeningLogoPlay (its own unit, OpeningLogoPlay.c) is inlined here in the original. */
 static inline int OpeningLogoPlay(int mode){
@@ -28,14 +52,23 @@ int main(void){
  for(;;){switch(state){
  case 0:
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-  /* (PC) Started by the run before to carry on in the option screen (another text language was chosen on its
-     TEXT row: port/include/pc_option_rows.h): no logos; the settings and the game in hand as that run had them;
-     straight into the option screen. The title's mode menu follows it as it always does. */
-  {extern int dw2_pc_resume(void),dw2_pc_carry(int,int,void*,int);extern unsigned char dw2_gstatus2_bytes[] __asm__("gstatus2");
-   if(dw2_pc_resume()){dw2_pc_carry(1,0,&gstatus,sizeof gstatus);dw2_pc_carry(1,1,dw2_gstatus2_bytes,38412*4);first=0;skip=1;last=state;previous=last;init_main_reload(1);state=9;break;}}
+  if (resume_pc_options()) {
+      first = 0;
+      skip = 1;
+      last = state;
+      previous = last;
+      init_main_reload(1);
+      state = 9;  /* options */
+      break;
+  }
 #endif
   skip=1;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: START skips the Koei and PAL logos on the first boot too, and goes on to the title as it does later */
+  if(!OpeningLogoPlay(1)){iMovieSkipSet(1);if(!msPlayMovie(2)){iMovieSkipSet(1);if(!msPlayMovie(3))skip=0;}}
+#else
   if(!OpeningLogoPlay(!first)){iMovieSkipSet(1);if(!msPlayMovie(2)){iMovieSkipSet(1);if(!msPlayMovie(3))skip=0;}}
+#endif
   first=0;
   last=state;previous=last;state=3;init_main_reload(1);break;
  case 1:
@@ -81,13 +114,22 @@ int main(void){
  for(;;){switch(state){
  case 0:
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-  /* (PC) Started by the run before to carry on in the option screen (another text language was chosen on its
-     TEXT row: port/include/pc_option_rows.h): no logos; the settings and the game in hand as that run had them;
-     straight into the option screen. The title's mode menu follows it as it always does. */
-  {extern int dw2_pc_resume(void),dw2_pc_carry(int,int,void*,int);extern unsigned char dw2_gstatus2_bytes[] __asm__("gstatus2");
-   if(dw2_pc_resume()){dw2_pc_carry(1,0,&gstatus,sizeof gstatus);dw2_pc_carry(1,1,dw2_gstatus2_bytes,38412*4);first=0;skip=1;last=state;previous=last;init_main_reload(1);state=9;break;}}
+  if (resume_pc_options()) {
+      first = 0;
+      skip = 1;
+      last = state;
+      previous = last;
+      init_main_reload(1);
+      state = 9;  /* options */
+      break;
+  }
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: START skips the Koei logo on the first boot too, and goes on to the title as it does later */
+  iMovieSkipSet(1);skip=1;first=0;
+#else
   iMovieSkipSet(first^1);skip=1;first=0;
+#endif
   if(!msPlayMovie(0)){iMovieSkipSet(1);if(!msPlayMovie(1)){iMovieSkipSet(1);if(!msPlayMovie(2))skip=0;}}
   last=state;previous=last;state=3;init_main_reload(1);break;
  case 1:
@@ -133,13 +175,22 @@ int main(void){
  for(;;){switch(state){
  case 0:
 #if DW2_PLATFORM == DW2_PLATFORM_PC
-  /* (PC) Started by the run before to carry on in the option screen (another text language was chosen on its
-     TEXT row: port/include/pc_option_rows.h): no logos; the settings and the game in hand as that run had them;
-     straight into the option screen. The title's mode menu follows it as it always does. */
-  {extern int dw2_pc_resume(void),dw2_pc_carry(int,int,void*,int);
-   if(dw2_pc_resume()){dw2_pc_carry(1,0,&gstatus,sizeof gstatus);first=0;skip=1;last=state;previous=last;init_main_reload(1);state=7;break;}}
+  if (resume_pc_options()) {
+      first = 0;
+      skip = 1;
+      last = state;
+      previous = last;
+      init_main_reload(1);
+      state = 7;  /* options */
+      break;
+  }
 #endif
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+  /* PC: START skips the Koei logo on the first boot too, and goes on to the title as it does later */
+  iMovieSkipSet(1);skip=1;first=0;
+#else
   iMovieSkipSet(first^1);skip=1;first=0;
+#endif
   if(!msPlayMovie(0)){iMovieSkipSet(1);if(!msPlayMovie(1)){iMovieSkipSet(1);if(!msPlayMovie(2))skip=0;}}
   last=state;previous=last;state=3;init_main_reload(1);break;
  case 1:

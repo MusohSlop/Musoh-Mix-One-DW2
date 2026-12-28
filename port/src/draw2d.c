@@ -65,12 +65,49 @@ void d2_block(void)
     d2_fresh(d2_now());
 }
 
+/* Blocks the game's PC code marks for a wide picture, as the battle HUD's groups are known by their addresses
+   (render_gpu.c g_hud_side): side -1 or 1 moves the block out with that edge of the picture; 2 leaves it where it is
+   but does not cut it at the game's 640 (text that runs across the whole picture). A mark holds for what is recorded
+   in the same tick, and what it says goes to the drawing thread with the block's name. (The drawing thread used to
+   look the marks up itself, by its own clock: when it was some ticks behind, the running help line lost its ends
+   beside the 640, and text parked beside the screen showed there in a block the line had left.) */
+#define MARK_MAX 1600
+static struct { __UINTPTR_TYPE__ at; unsigned int size; int side; } marks[MARK_MAX];
+static unsigned int nmark, marks_tick;
+unsigned int dw2_vblanks(void);              /* (goes on only while the game waits) */
+
+void dw2_gpu_wide_mark(const void *at, unsigned int size, int side)
+{
+    if (marks_tick != dw2_vblanks()) {
+        marks_tick = dw2_vblanks();
+        nmark = 0;
+    }
+    if (nmark && marks[nmark - 1].at == d2_name(at))
+        nmark--;
+    if (nmark == MARK_MAX)
+        return;
+    marks[nmark].at = d2_name(at);
+    marks[nmark].size = size;
+    marks[nmark++].side = side;
+}
+
+/* 0, or 16 + a marked block's side */
+static unsigned int d2_marked(const void *object)
+{
+    unsigned int i;
+    if (nmark && marks_tick == dw2_vblanks())
+        for (i = 0; i < nmark; i++)
+            if (d2_name(object) - marks[i].at < marks[i].size)
+                return (unsigned int)(16 + marks[i].side);
+    return 0;
+}
+
 void d2_open(const void *object, unsigned int qwc)
 {
     d2_state *d;
     r_record_begin();
     d = d2_now();
-    r_object(d2_name(object), qwc);
+    r_object(d2_name(object), qwc | d2_marked(object) << 24);
     d->n = 0;
     d2_fresh(d);
 }

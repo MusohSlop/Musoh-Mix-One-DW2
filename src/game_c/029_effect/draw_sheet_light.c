@@ -2,6 +2,7 @@
 #include "029_effect.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_setprim_rec.h"
+#include "dw2_wide_clip.h"
 #endif
 extern int gGameMode;
 extern sceVu0FMATRIX ViewRotMatForEffLight;

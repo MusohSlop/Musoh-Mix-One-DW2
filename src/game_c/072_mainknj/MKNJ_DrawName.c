@@ -13,6 +13,9 @@
 #include "072_mainknj.h"
 #include "230_libvifpk.h"
 #include "247_libvu0.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "dw2_wide_clip.h"
+#endif
 
 typedef union MknjRect {
     int i[12];
@@ -76,16 +79,21 @@ typedef struct MknjCharInfo {
 } MknjCharInfo;
 
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct MknjChar { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#include "dw2_display_layout.h"
+typedef struct MknjChar {
     u8 pad0[8];
-    MknjCharInfo *info;         /* 0x08 */
-    GsCoord *coordinates;       /* 0x0c */
-    u8 pad10[0]; void *dw2_p10[4]; u8 dw2_pad10_20[6];
-    signed char active;         /* 0x26 */
+    MknjCharInfo *info;
+    GsCoord *coordinates;
+    void *packet[2], *motion, *model;
+    u8 pad20[6];
+    signed char active;
     u8 pad27[5];
-    short timer;                /* 0x2c */
-    u8 pad2e[2]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_3b0[3760]; void *dw2_p1260[2]; u8 dw2_pad2e_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_1270[3760]; void *dw2_p2120[2]; u8 dw2_pad2e_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); u8 dw2_pad2e_2130[24]; void *dw2_p2148; u8 dw2_pad2e_214c[28]; void *dw2_p2168; u8 dw2_pad2e_216c[28]; void *dw2_p2188; u8 dw2_pad2e_218c[28]; void *dw2_p21a8; u8 dw2_pad2e_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); u8 dw2_pad2e_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); u8 dw2_pad2e_21c4[28];
+    short timer;
+    u8 pad2e[2];
+    Dw2DisplayTail tail;
 } MknjChar;
+DW2_DISPLAY_STRIDE(MknjChar, MknjChar);
+DW2_DISPLAY_CHECK(MknjCharTimer, DW2_DISPLAY_AT(MknjChar, timer, 0x2c, 0x44));
 #else
 typedef struct MknjChar {
     u8 pad0[8];
@@ -122,14 +130,22 @@ typedef char dw2_mknj_plate_check[sizeof(MknjNamePacket) == MKNJ_PLATE_SIZE ? 1 
 #define MKNJ_SLOTS DISP_UNITS
 #define MKNJ_PKT(f, i) (dw2_mknj_plates ? (MknjNamePacket *)dw2_mknj_plates + (f) * DISP_UNITS + (i) : &MKNJ_NamePkt[f][i])
 void *malloc(__SIZE_TYPE__ n);
-void dw2_mknj_plates_open(void)
+/* The slots are made (InitDispData) before the game sets up its own plates (MKNJ_InitName), which therefore calls
+   this again: copied only here, the plates of the first battle were blank, without names or life bars. */
+void dw2_mknj_plates_fill(void)
 {
-    MknjNamePacket *p = malloc(sizeof *p * 2 * DISP_UNITS);
+    MknjNamePacket *p = dw2_mknj_plates;
     int f, i;
+    if (!p)
+        return;
     for (f = 0; f < 2; f++)
         for (i = 0; i < DISP_UNITS; i++)
             p[f * DISP_UNITS + i] = MKNJ_NamePkt[f][i % 28];
-    dw2_mknj_plates = p;
+}
+void dw2_mknj_plates_open(void)
+{
+    dw2_mknj_plates = malloc(sizeof(MknjNamePacket) * 2 * DISP_UNITS);
+    dw2_mknj_plates_fill();
 }
 #else
 extern MknjNamePacket MKNJ_NamePkt[2][28];

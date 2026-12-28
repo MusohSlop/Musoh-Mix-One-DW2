@@ -1,4 +1,5 @@
-/* port/host_windows/launcher.c: dw2.exe, the program the user starts (and the settings launcher's Play).
+/* Bootstrap for legacy, single-release builds only. The shared x64 game
+   starts in host_main.c. Both builds use settings.c for the settings launcher.
 
    Each release of the game is its own program beside this one, dw2-us.exe, dw2-eu.exe, dw2-jp.exe, dw2-fr.exe,
    dw2-de.exe (native plan Step 14.4). Each looks at the game files itself, and when the disc found is another

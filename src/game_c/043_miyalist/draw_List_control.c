@@ -1,11 +1,29 @@
 #include "043_miyalist.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_setprim_rec.h"
+#include "dw2_event_view.h"
+extern unsigned int gGameMode;
+
+/* The event actor's draw callback only attaches its model, horse and
+   weapons. Run it before skeletons are resolved for a new camera shot. */
+void dw2_event_actors(void)
+{
+    EvrobObj *actor;
+    for (actor = TopOfEvrobObj; actor; actor = actor->next)
+        if (actor->active == 1 && actor->draw)
+            actor->draw(actor);
+}
 #endif
 void draw_List_control(int buffer)
 {
  int count,i;
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ /* GameLoop attaches wide event actors before calc_unit_matrix. */
+ if ((gGameMode & 0x12) != 2 || !dw2_pc_wide())
+  dw2_event_actors();
+#else
  {EvrobObj *o;for(o=TopOfEvrobObj;o;o=o->next)if(o->active==1&&o->draw)o->draw(o);}
+#endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
  d2s_ref_env(&gVif1Packet[buffer],WaitVU,1);
  d2s_ref_env(&gVif1Packet[buffer],DtheRegOFF,1);

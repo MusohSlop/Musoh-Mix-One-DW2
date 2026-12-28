@@ -143,19 +143,24 @@ typedef struct BowActor {
 } BowActor;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-/* PC (64-bit): the display model's canonical layout (its pointers 8 bytes, the weapon sides 16-aligned, the face
-   motions' tail 8-aligned: as m64_split.py gives the other views; native-m64-run's brief) */
-typedef struct BowUnit { char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
+#include "dw2_display_layout.h"
+typedef struct BowUnit {
     unsigned char pad0[8];
-    BowUnitInfo *info;          /* 0x08 */
-    unsigned char pad0c[0]; void *dw2_pc[3];
-    BowActor *actor;            /* 0x18 */
-    unsigned char pad1c[0]; void *dw2_p1c; unsigned char dw2_pad1c_20[6];
-    signed char active;         /* 0x26 */
-    unsigned char pad27[9]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));
-    float screen[3];            /* 0x30: x, y, w */
-    unsigned char pad3c[0x3b0 - 0x3c]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad3c_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_pad3c_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad3c_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_pad3c_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_pad3c_2130[24]; void *dw2_p2148; unsigned char dw2_pad3c_214c[28]; void *dw2_p2168; unsigned char dw2_pad3c_216c[28]; void *dw2_p2188; unsigned char dw2_pad3c_218c[28]; void *dw2_p21a8; unsigned char dw2_pad3c_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad3c_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_pad3c_21c4[28];
+    BowUnitInfo *info;
+    void *coord, *packet[2];
+    BowActor *actor;
+    void *model;
+    unsigned char pad20[6];
+    signed char active;
+    unsigned char pad27[9];
+    float screen[3] DW2_DISPLAY_ALIGN; /* x, y, w */
+    unsigned char pad3c[0x3b0 - 0x3c];
+    Dw2DisplaySide side[2];
+    Dw2DisplayState state;
 } BowUnit;
+DW2_DISPLAY_STRIDE(BowUnit, BowUnit);
+DW2_DISPLAY_CHECK(BowUnitScreen, DW2_DISPLAY_AT(BowUnit, screen, 0x30, 0x50));
+DW2_DISPLAY_CHECK(BowUnitSide, DW2_DISPLAY_AT(BowUnit, side, 0x3b0, 0x3d0));
 #else
 typedef struct BowUnit {
     unsigned char pad0[8];
@@ -171,13 +176,13 @@ typedef struct BowUnit {
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 /* PC: the player (gPlayerData, 007_gmain.h PlayerData). The lock at 0x1c is a 4-byte slot that action.c clears as
-   an int (`aiming`) and init_player as `state`: on x86-64 it keeps the target's heap offset (dw2_fileptr.h
-   DW2_HEAP_AT); the player's pointers follow at 0x20-0x38 */
+   an int (`aiming`) and init_player as `state`: on x86-64 it keeps the target's field offset plus one
+   (dw2_fileptr.h DW2_UNIT_AT). The player's pointers follow at 0x20-0x38. */
 #include "dw2_fileptr.h"
 typedef struct BowPlayer {
     unsigned char pad0[28];
 #if __SIZEOF_POINTER__ == 8
-    unsigned int lock;          /* 0x1c: DW2_HEAP_AT(BowTarget, lock) */
+    unsigned int lock;          /* 0x1c: DW2_UNIT_AT(BowTarget, lock) */
     void *dw2_p20;
     BowActor *actor;            /* 0x24 */
     void *dw2_p28;

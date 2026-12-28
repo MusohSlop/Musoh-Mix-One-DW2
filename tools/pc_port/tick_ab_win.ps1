@@ -1,25 +1,42 @@
-# tick_ab_win.ps1 -Bin DIR -Tag T [-Seconds S] [-Region us] [-Pad FILE] [-Env "K=V;K=V"]: one lockstep run of the
-# Windows program in DIR (dw2.exe, dw2-REGION.exe: tools/pc_port/win_fetch.sh) on this PC's GPU, the
-# frames taken by tick (DW2_TICKSHOTS) and the tick digest written, as tools/pc_port/tick_ab.sh does on the Linux
-# guest. Writes DIR\ab\T: frame-N.ppm, digest.txt, dw2.log. A window opens on the desktop for the run.
-# Compare two runs with tools/pc_port/ab_compare_win.ps1. Daniel agreed to test windows on his desktop (2026-12-02).
+# One isolated Windows replay. The executable, log, settings, card and all
+# readbacks live in a fresh ab\TAG beside the build. Compare these folders
+# with ab_compare_win.ps1. Set -Visible for an interactive desktop window.
 param(
     [Parameter(Mandatory = $true)][string]$Bin,
-    [Parameter(Mandatory = $true)][string]$Tag,
-    [int]$Seconds = 240,
-    [string]$Region = 'us',
+    [Parameter(Mandatory = $true)][ValidatePattern('^[A-Za-z0-9_-][A-Za-z0-9_.-]*$')][string]$Tag,
+    [ValidateRange(1, 86400)][int]$Seconds = 240,
+    [ValidateSet('us', 'jp', 'eu', 'fr', 'de')][string]$Region = 'us',
     [string]$Pad = '',
-    [string]$Env = ''
+    [string]$Env = '',
+    [string]$GameFiles = '',
+    [switch]$Visible
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-if (-not $Pad) { $Pad = Join-Path $repo "tools\pc_port\pads\$($Region)_free.txt" }
-$ticks = Join-Path $repo 'tools\pc_port\pads\ticks.txt'
-$games = 'F:\Claude Decomps\DW2\pc-windows\gamefiles'
+$Bin = (Resolve-Path -LiteralPath $Bin).Path
+if (-not $Pad) { $Pad = Join-Path $PSScriptRoot "pads\$($Region)_free.txt" }
+$ticks = Join-Path $PSScriptRoot 'pads\ticks.txt'
+if (-not $GameFiles) {
+    $options = @((Join-Path $Bin 'game files'), (Join-Path $Bin 'gamefiles'),
+                 (Join-Path (Split-Path -Parent $repo) 'pc-windows\gamefiles'))
+    $GameFiles = $options | Where-Object { Test-Path -LiteralPath $_ -PathType Container } | Select-Object -First 1
+}
+if (-not $GameFiles) { throw 'Supply -GameFiles with the directory containing the disc images.' }
+$games = (Resolve-Path -LiteralPath $GameFiles).Path
+# The old dw2.exe is a bootstrapper. Start the selected game directly so
+# the process we wait on is the only process created by the replay.
+$game = Join-Path $Bin 'dw2.exe'
+$shared = (Test-Path -LiteralPath $game -PathType Leaf) -and
+    [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($game)).Contains('dw2_select_region')
+if (-not $shared) { $game = Join-Path $Bin "dw2-$Region.exe" }
+if (-not (Test-Path -LiteralPath $game -PathType Leaf)) { throw "No game executable for $Region in $Bin" }
 $out = Join-Path $Bin "ab\$Tag"
-if (Test-Path $out) { Remove-Item -Recurse -Force $out }
-New-Item -ItemType Directory -Force $out | Out-Null
-# the run folder: the program's settings (a window, x1, the release) and nothing of the user's own
+if (Test-Path -LiteralPath $out) { throw "Run already exists. Choose a new -Tag to preserve $out" }
+New-Item -ItemType Directory -Path $out | Out-Null
+$save = Join-Path $out 'save'
+New-Item -ItemType Directory -Path $save | Out-Null
+$exe = Join-Path $out (Split-Path -Leaf $game)
+Copy-Item -LiteralPath $game -Destination $exe
 $ini = @"
 renderer=vulkan
 resolution=1
@@ -34,24 +51,42 @@ volume=0
 gamefiles=$($games -replace '\\','/')
 game=$Region
 "@
-Set-Content -Encoding ascii (Join-Path $Bin 'dw2.ini') $ini
-Remove-Item (Join-Path $Bin 'dw2.log') -ErrorAction SilentlyContinue
+$log = Join-Path $out 'dw2.log'
+[IO.File]::WriteAllText((Join-Path $out 'dw2.ini'), $ini, [Text.Encoding]::Default)
 $vars = @{
     DW2_NOMOVIE = '1'; DW2_RESOLUTION = '1'; DW2_FIXED_SEED = '1'; DW2_LOCKSTEP = '1';
     DW2_DIGEST = (Join-Path $out 'digest.txt'); DW2_SHOTDIR = $out;
-    DW2_TICKSHOTS = (Get-Content $ticks -Raw).Trim(); DW2_PAD = (Get-Content $Pad -Raw).Trim()
+    DW2_TICKSHOTS = (Get-Content -LiteralPath $ticks -Raw).Trim()
+    DW2_PAD = (Get-Content -LiteralPath $Pad -Raw).Trim()
+    DW2_SAVES = $save; DW2_GAME = $Region; DW2_GAMEFILES = $null; DW2_NOCRASHBOX = '1'
 }
-foreach ($kv in ($Env -split ';')) { if ($kv -match '^\s*([^=]+)=(.*)$') { $vars[$matches[1].Trim()] = $matches[2] } }
+if (-not $Visible) { $vars.DW2_REPLAY_HIDDEN = '\\.\DISPLAY1' }
+foreach ($kv in ($Env -split ';')) {
+    if ($kv -match '^\s*([^=]+)=(.*)$') { $vars[$matches[1].Trim()] = $matches[2] }
+}
 $saved = @{}
-foreach ($k in $vars.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $vars[$k]) }
 try {
-    $p = Start-Process -FilePath (Join-Path $Bin 'dw2.exe') -WorkingDirectory $Bin -PassThru
-    if (-not $p.WaitForExit($Seconds * 1000)) { Stop-Process -Id $p.Id -Force; Start-Sleep -Seconds 2 }
+    foreach ($k in $vars.Keys) {
+        $saved[$k] = [Environment]::GetEnvironmentVariable($k)
+        [Environment]::SetEnvironmentVariable($k, $vars[$k])
+    }
+    $style = if ($Visible) { 'Normal' } else { 'Hidden' }
+    $p = Start-Process -FilePath $exe -WorkingDirectory $out -WindowStyle $style -PassThru
+    if (!$p.WaitForExit($Seconds * 1000)) {
+        if (!$p.CloseMainWindow() -or !$p.WaitForExit(5000)) {
+            if (!$p.HasExited) { $p.Kill(); $p.WaitForExit() }
+        }
+    } elseif ($p.ExitCode -ne 0) {
+        throw "Game exited with $($p.ExitCode). See $log"
+    }
 } finally {
-    foreach ($k in $vars.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
+    foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
 }
-Copy-Item (Join-Path $Bin 'dw2.log') $out -ErrorAction SilentlyContinue
-$n = if (Test-Path (Join-Path $out 'digest.txt')) { (Get-Content (Join-Path $out 'digest.txt')).Count } else { 0 }
-$f = (Get-ChildItem $out -Filter '*.ppm' -ErrorAction SilentlyContinue).Count
-$c = if (Test-Path (Join-Path $out 'dw2.log')) { (Select-String -Path (Join-Path $out 'dw2.log') -Pattern 'crash|fatal').Count } else { 0 }
-"$($Tag): $n ticks, $f frames; $c crash lines"
+if ($shared -and !(Select-String -LiteralPath $log -SimpleMatch "shared game: selected $Region (" -Quiet)) {
+    throw "Game did not confirm release $Region. See $log"
+}
+if (Select-String -LiteralPath $log -Pattern 'crash:|fatal:' -Quiet) { throw "Game reported an error. See $log" }
+$n = (Get-Content -LiteralPath (Join-Path $out 'digest.txt') | Measure-Object).Count
+$f = (Get-ChildItem -LiteralPath $out -Filter '*.ppm' | Measure-Object).Count
+if (!$n) { throw "Missing tick data. See $log" }
+"$Tag finished with $n ticks and $f frames."

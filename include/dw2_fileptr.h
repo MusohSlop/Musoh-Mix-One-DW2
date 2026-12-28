@@ -35,24 +35,31 @@ extern unsigned char *dw2_gobj_heap_head __asm__("pGobjHeapHead");
 #define DW2_VAN_GOBJ(T, word) ((word) ? (T *)(dw2_gobj_heap_head + (word) - 1) : (T *)0)
 #define DW2_VAN_GOBJ_WORD(p) ((p) ? (unsigned int)((unsigned char *)(p) - dw2_gobj_heap_head) + 1u : 0u)
 
-/* A pointer into the game's heap that the PS2 keeps in a 4-byte slot which other code also uses as an int (it
-   clears it with `= 0`, tests it for non-zero): the player's bow lock at gPlayerData+0x1c (BowLockOn; action.c's
-   `aiming`, init_player's `state`). On x86-64 the slot keeps the target's offset from the heap arena's start plus
-   one (0: none), so the int uses stay as they are; on the 32-bit PC build it is the plain pointer.
-
-       DW2_HEAP_AT(T, word)        the T * the slot holds
-       DW2_HEAP_WORD(p)            the slot's value for p
-       DW2_HEAP32(T) name;         the slot's declaration in the type the 64-bit tick digest reads
-                                   (tools/pc_port/digest_map.py: seg kind h) */
+/* gPlayerData+0x1c is both a four-byte target reference and an integer cleared by
+   action and init_player. Every Unit Drawn allocates unit_group separately, possibly
+   more than 4 GiB from the heap in either direction. Use the active field itself as
+   the base. Reserve zero for no target, so its first unit is representable too. */
 #if __SIZEOF_POINTER__ == 8
-extern char *dw2_heap_base;                            /* port/src/heap.c */
-#define DW2_HEAP_AT(T, word) ((word) ? (T *)(dw2_heap_base + (unsigned int)(word) - 1u) : (T *)0)
-#define DW2_HEAP_WORD(p) ((p) ? (unsigned int)((char *)(p) - dw2_heap_base) + 1u : 0u)
-#define DW2_HEAP32(T) struct __attribute__((packed)) { unsigned int dw2_hoff; T *dw2_t[0]; }
+extern unsigned int dw2_field_bytes;                 /* port/src/field_slots.c, zero outside a battle */
+static __inline__ unsigned int dw2_unit_word(const void *ptr, unsigned int size)
+{
+    __UINTPTR_TYPE__ off = (__UINTPTR_TYPE__)ptr - (__UINTPTR_TYPE__)dw2_unit_group;
+    if (!ptr || !dw2_unit_group || size > dw2_field_bytes || off > dw2_field_bytes - size) return 0;
+    return (unsigned int)off + 1u;
+}
+static __inline__ void *dw2_unit_at(unsigned int word, unsigned int size)
+{
+    unsigned int off = word - 1u;
+    if (!word || !dw2_unit_group || size > dw2_field_bytes || off > dw2_field_bytes - size) return 0;
+    return dw2_unit_group + off;
+}
+#define DW2_UNIT_AT(T, word) ((T *)dw2_unit_at((word), sizeof(T)))
+#define DW2_UNIT_WORD(p) dw2_unit_word((p), sizeof(*(p)))
+#define DW2_UNIT32(T) struct __attribute__((packed)) { unsigned int dw2_unit_off; T *dw2_t[0]; }
 #else
-#define DW2_HEAP_AT(T, word) ((T *)(word))
-#define DW2_HEAP_WORD(p) (p)
-#define DW2_HEAP32(T) T *
+#define DW2_UNIT_AT(T, word) ((T *)(word))
+#define DW2_UNIT_WORD(p) (p)
+#define DW2_UNIT32(T) T *
 #endif
 
 /* A pointer word of a record that is saved whole or hashed by the tick digest, and that every view steps through

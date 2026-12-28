@@ -47,4 +47,7 @@ void MKNJ_InitName(void)
   }while(name<28);
   frame++;
  }while(frame<2);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+ {extern void dw2_mknj_plates_fill(void);dw2_mknj_plates_fill();}   /* PC: the plates of a battle with more units (MKNJ_DrawName.c) */
+#endif
 }

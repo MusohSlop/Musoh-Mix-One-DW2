@@ -2,6 +2,7 @@
 #include "075_etcinfo.h"
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
 #include "dw2_setprim_rec.h"
+#include "dw2_wide_clip.h"
 #endif
 
 static __inline__ float project_fog_vertex(int *screen, float world[4][4], float *position, float zero)

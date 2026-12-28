@@ -49,7 +49,7 @@ typedef struct PlayerData {
 #else
     unsigned char pad0[28];
 #endif
-    DW2_HEAP32(void) dw2_lock;    /* 0x1c: the bow's lock (022_object.h BowPlayer; x86-64: a heap offset) */
+    DW2_UNIT32(void) dw2_lock;    /* 0x1c: BowPlayer's lock, relative to unit_group on x86-64 */
     void *dw2_p20;
     PlayerUnit *unit;         /* 0x24 */
     unsigned char pad28[0]; void *dw2_p28[2];

@@ -2,6 +2,9 @@
 #include "region.h"
 #define BRI_LAYOUT_ONLY
 #include "060_briefing.h"
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+#include "pc_battle_menu.h"
+#endif
 #if DW2_REGION >= DW2_REGION_US
 typedef struct BriefingBuf {
     unsigned char pad0[0x6320 + BRI_BASE];
@@ -77,6 +80,10 @@ int set_BriLoopMoji(void)
 #endif
         } else if (brbuf->mode6618 == 0) {
             bri_strcpy(brbuf->text, bf_explain[brbuf->cursor == 5 ? 7 : brbuf->cursor]);
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+        } else if (brbuf->mode6618 == 1 && brbuf->cursor == PC_PAUSE_EXIT_ROW) {
+            bri_strcpy(brbuf->text, PC_PAUSE_HELP);
+#endif
         } else {
             bri_strcpy(brbuf->text, bf_explain[brbuf->cursor + 1]);
         }

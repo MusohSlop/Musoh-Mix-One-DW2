@@ -9,6 +9,60 @@ typedef struct BaseCell {
 
 extern int Draw_cell[4];
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1 && __SIZEOF_POINTER__ == 8 && !defined(DW2_TEST_LINEAR_FIELD)
+/* A column supplies two corners to each adjacent cell. Keep positive and
+   negative plane bits in separate nibbles, so each comparison is one SSE
+   mask. The matrix sum follows the VU's x, y, z, w accumulation order. */
+static __inline__ unsigned int field_planes(const dw2n_vec *m, dw2n_vec p)
+{
+    dw2n_vec v = m[0] * p[0] + m[1] * p[1];
+    dw2n_vec w;
+    v = v + m[2] * p[2];
+    v = v + m[3];
+    w = (dw2n_vec){1, 1, 1, 1} * __builtin_fabsf(v[3]);
+    return (__builtin_ia32_movmskps((dw2n_vec)(v > w)) |
+           (__builtin_ia32_movmskps((dw2n_vec)(v < -w)) << 4)) & 0x77;
+}
+
+static __inline__ unsigned int field_edge(const dw2n_vec *m, const BaseCell *cell, float x, float z)
+{
+    dw2n_q a = { { x, cell->y, z, 1 } }, b = { { x, cell[161].y, z + 500.0f, 1 } };
+    dw2n_vec lo = dw2n_row(&a), hi = dw2n_row(&b);
+    unsigned int outside = field_planes(m, lo) & field_planes(m, hi);
+    unsigned int scissor = field_planes(m + 4, lo) | field_planes(m + 4, hi);
+    /* The second volume ignores the positive Z plane (original 0x2f). */
+    return outside | ((scissor & 0x73) << 8);
+}
+
+void mark_field2(BaseCell *cell, float x, float z)
+{
+    dw2n_vec m[8];
+    int i, j, end = Draw_cell[1];
+    unsigned int left = 0;
+    int shared = 0;
+    for (j = 0; j < 8; j++)
+        m[j] = dw2n_row(&dw2n_clip.wc[j]);
+    for (i = Draw_cell[0]; i <= end; i++, cell++, x += 500.0f) {
+        unsigned int right;
+        if (!(cell->flags & 7)) {
+            shared = 0;
+            continue;
+        }
+        if (!shared)
+            left = field_edge(m, cell, x, z);
+        right = field_edge(m, cell + 1, x + 500.0f, z);
+        if (!(left & right & 0x77)) {
+            int flush = NowDtLink == dw2_stage_link_last;
+            stage_push_link_zw(cell, 1, ((left | right) >> 8) != 0, x, z);
+            if (flush)
+                for (j = 0; j < 8; j++)
+                    m[j] = dw2n_row(&dw2n_clip.wc[j]);
+        }
+        left = right;
+        shared = 1;
+    }
+}
+#else
 /* Clip one row of base cells (cell .. Draw_cell[1]) edge by edge and queue visible ones. */
 void mark_field2(BaseCell *cell, float x, float z)
 {
@@ -67,3 +121,4 @@ void mark_field2(BaseCell *cell, float x, float z)
         }
     }
 }
+#endif

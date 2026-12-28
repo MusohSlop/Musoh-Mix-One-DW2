@@ -1,5 +1,11 @@
 #include "050_memcard.h"
 
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+/* A save can finish before the 16-frame fade has ended. Clear the line
+   we are replacing, keeping the normal fade when leaving a window. */
+extern void KPutsPlconClear(unsigned int id);
+#endif
+
 void MusouMCardKPuts(void)
 {
     {
@@ -11,8 +17,12 @@ void MusouMCardKPuts(void)
                 card->msg_prev2 = 26;
                 card->msg_text2 = MC2_TEXT_NONE;
             }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            KPutsPlconClear(card->msg_text);
+#else
             KPutsFade(card->msg_text, 1, 16);
             KPutsPlAnimeSet(card->msg_text, 3, 16);
+#endif
             KPutsStandard();
             KWindowSize(card->win_w, card->win_h);
             KWindowPos(card->win_x, card->win_y);
@@ -50,8 +60,12 @@ void MusouMCardKPuts(void)
                 card->message = 0;
                 card->msg_text = MC2_TEXT_NONE;
             }
+#if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
+            KPutsPlconClear(card->msg_text2);
+#else
             KPutsFade(card->msg_text2, 1, 16);
             KPutsPlAnimeSet(card->msg_text2, 3, 16);
+#endif
             KPutsStandard();
             KWindowSize(card->win_w, card->win_h);
             KWindowPos(card->win_x, card->win_y + card->win_h);

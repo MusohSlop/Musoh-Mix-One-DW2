@@ -22,7 +22,19 @@ typedef struct Bone{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ ==
 typedef struct Bone{unsigned char pad[0x88];float*parent;}Bone;
 #endif
 #if defined(DW2_PLATFORM) && DW2_PLATFORM == 1
-typedef struct Display{ char dw2_a0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1)));unsigned char pad[8]; void *dw2_p8;Bone*bones;unsigned char pad2[0]; void *dw2_p10[2];Horse*owner;unsigned char tail[0]; void *dw2_p1c; unsigned char dw2_tail_20[16]; char dw2_a30[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_30[896]; char dw2_a3b0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_3b0[3760]; void *dw2_p1260[2]; unsigned char dw2_tail_1268[8]; char dw2_a1270[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_1270[3760]; void *dw2_p2120[2]; unsigned char dw2_tail_2128[8]; char dw2_a2130[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 16 : 1))); unsigned char dw2_tail_2130[24]; void *dw2_p2148; unsigned char dw2_tail_214c[28]; void *dw2_p2168; unsigned char dw2_tail_216c[28]; void *dw2_p2188; unsigned char dw2_tail_218c[28]; void *dw2_p21a8; unsigned char dw2_tail_21ac[20]; char dw2_a21c0[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_tail_21c0[4]; char dw2_a21c4[0] __attribute__((aligned(__SIZEOF_POINTER__ == 8 ? 8 : 1))); unsigned char dw2_tail_21c4[28];}Display;
+#include "dw2_display_layout.h"
+typedef struct Display {
+    unsigned char pad[8];
+    void *unit;
+    Bone *bones;
+    void *packet[2];
+    Horse *owner;
+    void *model;
+    unsigned char pad20[16];
+    Dw2DisplayTail tail;
+} Display;
+DW2_DISPLAY_STRIDE(Display, Display);
+DW2_DISPLAY_CHECK(DisplayOwner, DW2_DISPLAY_AT(Display, owner, 0x18, 0x28));
 #else
 typedef struct Display{unsigned char pad[12];Bone*bones;unsigned char pad2[8];Horse*owner;unsigned char tail[0x21c4];}Display;
 #endif
