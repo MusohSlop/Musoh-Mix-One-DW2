@@ -22,3 +22,7 @@ The [port](port/) shares the [decompiled game code](src/) and [headers](include/
 - [Regional comparison notes](regional-research/DW2_region_port_estimate.md)
 
 Build and verification use game data supplied locally.
+
+## Credits
+
+**MichaelMusou** created the original Dynasty Warriors 2 cheats adapted for the [Modifications menu](port/MODIFICATIONS%20CREDITS.txt).
